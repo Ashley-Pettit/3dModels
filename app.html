@@ -12540,12 +12540,12 @@ const handle = async (m, post) => {
         ["Jump", "Press Space.", () => (F.jumpH || 0) > 0.05],
         ["Free view", "Press F to see the whole town from above. Press F again to come back to where you were.", () => F.tutExplored && T.walk],
         ["Get in something", "Walk up to a car, plane or the possum and press E (E again to get out).", () => !!F.drive],
-        ["That's it", "J jumps to a place, Enter chats, K frees the mouse for the menus, O is full screen. Have fun!", null]]
+        ["That's it", "J jumps to a place, Enter chats, a right click frees the mouse for the menus, O is full screen. Have fun!", null]]
       : [["Look around", "Drag the right stick, or the right half of the screen.", () => F.tutTurn > 1.2],
         ["Walk", "Push the left stick the way you want to go.", () => F.tutWalk > 8],
         ["Free view", "Tap Free view at the top to see the whole town. Tap Explore to come back.", () => F.tutExplored && T.walk],
         ["Get in something", "Walk up to a car, plane or the possum and tap the Get in button.", () => !!F.drive],
-        ["That's it", "Jump to (top) takes you to a place. Have fun!", null]];
+        ["That's it", "GPS (top) takes you to a place. Have fun!", null]];
       const card = document.createElement("div"), h = document.createElement("b"), p = document.createElement("span"), row = document.createElement("div"), next = document.createElement("button"), skip = document.createElement("button");
       card.className = "bs-tut"; card.setAttribute("role", "status"); next.type = skip.type = "button"; skip.textContent = "Skip"; row.append(next, skip); card.append(h, p, row);
       $("bsFullBtn").closest(".bs-deskbtns").parentElement.appendChild(card);
@@ -12736,7 +12736,7 @@ const handle = async (m, post) => {
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
-          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Like Google Maps", touch ? "Tap to walk there, drag to look" : "The mouse looks round and scroll walks; K frees the mouse to click where to go");
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Like Google Maps", touch ? "Tap to walk there, drag to look" : "The mouse looks round and scroll walks; a right click frees the mouse to click where to go");
           // (it was called Simple until Ash, 23 December 2026: "'Like Google Maps.' Rather than the word simple")
           if (!touch) { const tag = el("i", "", "Default"); gmb.querySelector("b").append(tag); }
           // (Google Earth, the third style, is picked in Settings only, not here: Ash, 18 December 2026, "settings only not at start". With it
@@ -26554,6 +26554,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 39.2, 19.9, -1.72, 0.0],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", -241.2, -381.3, -2.542, -0.08],
     ["The boat ramp: right across, in whole concrete", "The ramp goes from under the jetty to under the pier, 9.2 m of it in two lanes, with no strip of grass on the jetty's side. The path on to the jetty is one unbroken piece, and the rocks on the left are off the footpath", 331.5, -151, -2.907, -0.16],
     ["Inlet Fish & Chips, and no shop to let", "The west end of the row is all Inlet Fish & Chips: one flat sign, a wall of glass, picnic tables and folded umbrellas, its tower of signs, and one on the side wall by the fenced block", -100, -340, -0.785, 0.05],
@@ -26632,7 +26633,7 @@ const handle = async (m, post) => {
     ["Car parks: the police station", "A double row beside the building, where the cars stood on the lawn", -215, -637, -.09, -.14],
     ["Car parks: Ramsey Boulevard, above the beach", "A row of marked bays behind a kerb, off the road", -722, 211, -1.98, -.12],
     ["Car parks: the golf club", "Gravel, with logs along the sides. The tennis club, the transfer station and Surf Parade have the same", 880, -1118, -.74, -.14],
-    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 39.2, 19.9, -1.72, 0.0],
+    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Like Google Maps lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Like Google Maps or WASD", 39.2, 19.9, -1.72, 0.0],
     ["The boat ramp", "Laid out as in a photo from the air: a wide concrete apron off the car park between the jetty and the timber pier, two lanes down into the water with a low edge each side, green where the tide reaches", 331, -153, -.41, -.2],
     ["The boat ramp's car park", "One sealed car park, where cars stood on gravel and grass: long angled bays for a car and trailer, a row facing the water, gardens, arrows, and the shared path marked across the way in", 326, -221, .55, -.12],
     ["The boat ramp's rock walls", "Pale rock beside the ramp and round the point, dark basalt further along each way. You can climb over them", 372, -158, 1.15, -.05],
@@ -26806,6 +26807,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 5816, -13314, -3.134, 0.1],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", 5789.2, -13196.9, 0.489, -0.08],
     ["Vendors from 1.9 m, and the box shuts at 2.5", "The locals start talking from 1.9 m on foot, where it was 1.7. Walk off and their box still shuts about 2.5 m away", 390.5, 44.5, -2.486, -0.12],
     ["You beat the T-rex… or did you? Slower now", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then the tune goes sour, it gets dark and nothing happens. Far off, a step. Another. The ground trembles and cracks open behind the body, the steps come faster and closer, it all stops, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 20 seconds from the last hit (it was 12). Your 3× button gets you there quicker.", 5789.2, -13196.9, 0.489, -0.08],
@@ -26839,7 +26841,7 @@ const handle = async (m, post) => {
     ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
     ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
     ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 5816, -13314, -3.134, 0.1],
-    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
+    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Like Google Maps lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Like Google Maps or WASD", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
@@ -26884,6 +26886,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 390.5, 44.5, -2.486, -0.12],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", -300.2, -405.8, -3.053, -0.08],
     ["Moorooka Square's corner", "The pavement sits on the ground now, with a kerb right round into Durack Street: it stood in the air, and you waded through it. The clinics, planters, pylon, signs, bins and signals all stop you and your car. Walk up the steps to the clinics' doors.", -215, -444.5, -2.923, -0.05],
     ["Vendors from 1.9 m, and the box shuts at 2.5", "The locals start talking from 1.9 m on foot, where it was 1.7. Walk off and their box still shuts about 2.5 m away", -223.64, -466.56, 1.401, -.06],
@@ -26923,7 +26926,7 @@ const handle = async (m, post) => {
     ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
     ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 390.5, 44.5, -2.486, -0.12],
     ["The vet's sign: tap it to change the joke", "Tap or click the sign itself (up to 45 m off, on foot), write up to three lines and tap Put it up. It's no longer on the vet's card. With the mouse looking round (WASD), aim the middle of the view at the sign and click", -214, -466, 1.99, 0.03],
-    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
+    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Like Google Maps lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Like Google Maps or WASD", 390.5, 44.5, -2.486, -0.12],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
@@ -76932,7 +76935,7 @@ float anNoise(vec2 p) {
       // in a car, in teal: M for Settings, to change the controls style (Ash, 25 November 2026: "In the controls panel show in teal the user
       // can click m to change to a different driving style")
       if ((kind === "car" && inHotrod()) || (kind === "heli" && canSpin())) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "X"; dt.append(kb); dd.textContent = kind === "heli" ? "180: whip round and fly back the other way" : "180: hop and spin round, still going (every 5 s)"; keysList.append(dt, dd); }
-      if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = "Controls style: Simple or WASD"; keysList.append(dt, dd); }
+      if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = "Controls style: Like Google Maps or WASD"; keysList.append(dt, dd); }
       // the stick and the Up and Down buttons say what they do in it
       if (joyName) joyName.textContent = kind === "plane" ? "Fly: up, down, turn" : kind === "heli" ? "Go and turn" : kind === "car" ? "Drive" : kind === "possum" ? "Run and turn" : "Move";
       // (the plane's are Faster and Slower, its power: Ash, 24 November 2026, "I now can't adjust throttle". The helicopter's stay Up and Down)
