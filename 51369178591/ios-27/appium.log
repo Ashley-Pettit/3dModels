@@ -1,0 +1,60 @@
+[Appium] Welcome to Appium v4.1.0
+[Appium] Non-default server args:
+[Appium] { logNoColors: true }
+[Appium] Attempting to load driver xcuitest...
+[HTTP] Appium REST http interface listener started on http://0.0.0.0:4723
+[HTTP] You can provide the following URLs in your client code to connect to this server:
+	http://127.0.0.1:4723/ (only accessible from the same host)
+	http://192.168.64.8:4723/
+[Appium] Available drivers:
+[Appium]   - xcuitest@13.13.0 (automationName 'XCUITest')
+[Appium] No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
+[HTTP] --> GET /status 
+[HTTP] <-- GET /status 200 14 ms - 110
+[HTTP] --> POST /session {"capabilities":{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:bundleId":"com.apple.mobilesafari","appium:noReset":true,"appium:newCommandTimeout":900,"appium:wdaLaunchTimeout":600000,"appium:useNewWDA":false,"appium:waitForIdleTimeout":0,"appium:udid":"E0512A00-C77B-4564-9BF2-EE24E6EBFC23","appium:platformVersion":"27.2","appium:webDriverAgentUrl":"http://127.0.0.1:8100","appium:isHeadless":true,"appium:simulatorStartupTimeout":600000,"appium:reduceMotion":false},"firstMatch":[{}]}}
+[Appium] Attempting to find matching driver for automationName 'XCUITest' and platformName 'iOS'
+[Appium] The 'xcuitest' driver was installed and matched caps.
+[Appium] Will require it at /Users/runner/.appium/node_modules/appium-xcuitest-driver
+[AppiumDriver@903f] Appium v4.1.0 creating new XCUITestDriver (v13.13.0) session
+[AppiumDriver@903f] Checking BaseDriver versions for Appium and XCUITestDriver
+[AppiumDriver@903f] Appium's BaseDriver version is 11.0.3
+[AppiumDriver@903f] XCUITestDriver's BaseDriver version is 11.0.3
+[31a0d0fd][XCUITestDriver@bb39] Session created with session id: 31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4
+[31a0d0fd][XCUITestDriver@bb39] Constructing iOS simulator for Xcode version 27.1 with udid 'E0512A00-C77B-4564-9BF2-EE24E6EBFC23'
+[31a0d0fd][XCUITestDriver@bb39] Determining device to run tests on: udid: 'E0512A00-C77B-4564-9BF2-EE24E6EBFC23', real device: false
+[31a0d0fd][BaseDriver] Subscribing bb3914d9-016d-4358-89df-93f30d0f8773 to topic 'xcuitest:sessionUdidClaimed'
+[31a0d0fd][BaseDriver] Subscribing bb3914d9-016d-4358-89df-93f30d0f8773 to topic 'xcuitest:sessionUdidContended'
+[31a0d0fd][BaseDriver] Subscribing bb3914d9-016d-4358-89df-93f30d0f8773 to topic 'xcuitest:sessionUdidReleased'
+[31a0d0fd][BaseDriver] Unsubscribing bb3914d9-016d-4358-89df-93f30d0f8773 from topic 'xcuitest:sessionUdidContended'
+[31a0d0fd][BaseDriver] Unsubscribing bb3914d9-016d-4358-89df-93f30d0f8773 from topic 'xcuitest:sessionUdidReleased'
+[31a0d0fd][XCUITestDriver@bb39] Using WDA path: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent'
+[31a0d0fd][XCUITestDriver@bb39] Using WDA agent: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent/WebDriverAgent.xcodeproj'
+[31a0d0fd][XCUITestDriver@bb39] Setting up simulator
+[31a0d0fd][XCUITestDriver@bb39] Simulator with UDID 'E0512A00-C77B-4564-9BF2-EE24E6EBFC23' is already booted in headless mode.
+[31a0d0fd][XCUITestDriver@bb39] Setting reduceMotion to false
+[31a0d0fd][XCUITestDriver@bb39] Requesting connection for device E0512A00-C77B-4564-9BF2-EE24E6EBFC23 on local port 8100
+[31a0d0fd][XCUITestDriver@bb39] Successfully requested the connection for E0512A00-C77B-4564-9BF2-EE24E6EBFC23:8100
+[31a0d0fd][XCUITestDriver@bb39] Selected 'existing-url' WebDriverAgent startup strategy
+[31a0d0fd][XCUITestDriver@bb39] Using provided WebdriverAgent at 'http://127.0.0.1:8100'
+[31a0d0fd][XCUITestDriver@bb39] WDA session startup took 3926ms
+[31a0d0fd][XCUITestDriver@bb39] WebDriverAgent version: '17.6.1'
+[31a0d0fd][XCUITestDriver@bb39] Requesting connection for device E0512A00-C77B-4564-9BF2-EE24E6EBFC23 on local port 9100, device port 9100
+[31a0d0fd][XCUITestDriver@bb39] Successfully requested the connection for E0512A00-C77B-4564-9BF2-EE24E6EBFC23:9100
+[31a0d0fd][BaseDriver] Unsubscribing bb3914d9-016d-4358-89df-93f30d0f8773 from topic 'xcuitest:sessionUdidClaimed'
+[31a0d0fd][BaseDriver] Subscribing bb3914d9-016d-4358-89df-93f30d0f8773 to topic 'xcuitest:sessionUdidClaimed'
+[31a0d0fd][AppiumDriver@903f] New XCUITestDriver session created successfully, session 31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4 added to master session list
+[HTTP] <-- POST /session 200 10453 ms - 653
+[31a0d0fd][HTTP] --> POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/appium/settings {"settings":{"waitForIdleTimeout":0,"animationCoolOffTimeout":0}}
+[31a0d0fd][HTTP] <-- POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/appium/settings 200 471 ms - 14
+[31a0d0fd][HTTP] --> POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/element {"using":"-ios class chain","value":"**/XCUIElementTypeButton[`label IN {\"Close\", \"Dismiss\", \"Continue\", \"Not Now\", \"Got It\"}`]"}
+[31a0d0fd][XCUITestDriver@bb39] Got response with status 404: {"value":{"error":"no such element","message":"unable to find an element using 'class chain', value '**/XCUIElementTypeButton[`label IN {\"Close\", \"Dismiss\", \"Continue\", \"Not Now\", \"Got It\"}`]'","traceback":"(\n\t0   WebDriverAgentLib                   0x0000000106ed2f34 FBNoSuchElementErrorResponseForRequest + 252\n\t1   WebDriverAgentLib                   0x0000000106ed2d34 +[FBFindElementCommands handleFindElement:] + 344\n\t2   WebDriverAgentLib                   0x0000000106ea007c -[FBRoute_TargetAction mountRequest:intoResponse:] + 168\n\t3   WebDriverAgentLib                   0x0000000106e7e068 __37-[FBWebServer registerRouteHandlers:]_block_invoke + 460\n\t4   WebDriverAgentLib                   0x0000000106f15208 __56-[FBHTTPServer dispatchMethod:pathAndQuery:body:client:]_block_invoke + 72\n\t5   libdispatch.dylib                   0x00000001e67256a0 _dispatch_call_block_and_release + 24\n\t6   libdispatch.dylib                   0x00000001e673ffb8 _dispatch_client_callout + 12\n\t7   lib…
+[31a0d0fd][HTTP] <-- POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/element 404 749 ms - 1943
+[31a0d0fd][HTTP] --> GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 
+[31a0d0fd][HTTP] <-- GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 200 404 ms - 141032
+[31a0d0fd][HTTP] --> GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 
+[HTTP] <-- GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 200 850 ms - 1478452
+[31a0d0fd][HTTP] --> GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/window/rect 
+[31a0d0fd][HTTP] <-- GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/window/rect 200 1084 ms - 48
+[31a0d0fd][HTTP] --> POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":84,"y":684},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":84,"y":684},{"type":"pointerMove","duration":100,"x":84,"y":684},{"type":"pointerUp","button":0},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100}]}]}
+[31a0d0fd][HTTP] <-- POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions 200 1612 ms - 14
+[31a0d0fd][HTTP] --> POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":84,"y":658},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":84,"y":658},{"type":"pointerMove","duration":100,"x":84,"y":658},{"type":"pointerUp","button":0},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100}]}]}
