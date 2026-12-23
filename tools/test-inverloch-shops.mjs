@@ -92,9 +92,16 @@ test("the app uses it, and it adds no touch listeners", () => {
 
 test("the shopfronts: awnings behind their boards, bars in front of the goods, Ray White, and level signs", () => {
   const model = readFileSync(new URL("../town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1], import.meta.url), "utf8");
-  for (const mark of ["anAwning1", "anWindows1", "anCornerPosts1"]) assert.ok(model.includes("/*" + mark + "*/"), mark + ": run tools/lidar/model_lidar.py");
+  for (const mark of ["anAwning1", "anWindows1", "anCornerPosts1", "anRoofUnits1"]) assert.ok(model.includes("/*" + mark + "*/"), mark + ": run tools/lidar/model_lidar.py");
   assert.doesNotMatch(app, /DRIFT INVERLOCH/); assert.ok(S.SHOPS.some(s => s.n === "Ray White Inverloch") && !S.SHOPS.some(s => /Drift/.test(s.n)));
   assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true, oneSign: true, noBlade: true \}\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
+
+test("Ramsey Boulevard's four shops: single storey, level, one sign and one set of posts each", () => {
+  assert.match(app, /const STRIP = \{ noPath: true, level: true, sky: 17\.2, oneSign: true, noBlade: true \}/);
+  for (const [n, cap] of [["HOTONDO HOMES", "boards"], ["PARADISE PIZZA", "arch"], ["INVERLOCH FISH & CHIPS", "brick"], ["MK THAI", "panels"]]) assert.match(app, new RegExp(`"${n}", "#[^\\]]*\\{ \\.\\.\\.STRIP, cap: "${cap}"`), n);
+  assert.match(app, /globalThis\.anNoPost = \(x, z\)/); const model = readFileSync(new URL("../town3d/inverloch-model-v78-13cee243.js", import.meta.url), "utf8"); assert.equal(model.split("globalThis.anNoPost").length, 2);
+  // the hook covers the four shops' kerb side and stops at the pub
+  const f = new Function("x", "z", "return (" + /globalThis\.anNoPost = (\(x, z\) => \{.*?\});/.exec(app)[1] + ")(x, z)"); assert.ok(f(-92.5, -294.5) && f(-110, -266.5)); assert.ok(!f(-84, -307) && !f(-126, -262)); });
 
 test("2 to 8 A'Beckett Street: no shop to let, one sign each, and what hangs level isn't draped on the ground", () => {
   assert.doesNotMatch(app, /"FOR LEASE", "#/); assert.match(app, /\[0, 15\.8, "INLET FISH & CHIPS",[^\]]*inlet: true, level: true/);

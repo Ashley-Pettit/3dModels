@@ -4488,6 +4488,19 @@ Ash, with an aerial photo and a marked-up screenshot: "Environment centre has tw
   along OpenStreetMap's outline, so the whole building may want shortening, which means re-fitting every sign, door and window.
 
 
+## Inverloch: Ramsey Boulevard's four shops polished (23 December 2026)
+
+Ash, with a picture of Hotondo Homes, Paradise Pizza, Inverloch Fish & Chips and MK Thai: "polish these up". They were one flat 7 m wall that sloped with the
+street, with each name on it twice (three times with the hanging sign), and red posts in among the model's grey ones.
+
+- **Single storey.** `STRIP` in `app.html` (above `ROWS`): `sky` is the top of their parapets in metres off the sea, 15 cm over the model's own roof (17.05), so
+  nothing grey shows over them. In Ash's satellite picture their shadow is about as long as the Environment Centre's, so they're about that tall. Each is level, a small step
+  down from the last, with one sign. Their tops (`parapet`) are our own design, not copies: white boards, a low arch, brick, panels.
+- **Posts.** The model's stop where the app says so (`globalThis.anNoPost`, `apply_no_posts` in `tools/lidar/model_lidar.py`), and each shop stands on its own, one
+  where two shops meet.
+- **The pub's upstairs** has a body 6 m deep behind its wall. It was a sheet standing by itself over the shops' roofs.
+- **Air conditioners** on the model's big buildings are left out where they'd hang off the roof (`apply_roof_units`): two floated over the yard behind these shops.
+
 ## Inverloch: the old red awning across from the pub (20 December 2026)
 
 Ash, at Inlet Fish & Chips: "Move signs up, fix flashing red roof". The model's own red awning still ran under the new verandahs along
