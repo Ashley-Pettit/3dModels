@@ -63,16 +63,19 @@ const world = () => { const F = { pos: { x: 0, y: 2.4, z: 0 }, thumb: false, joy
 const front = s => { const [x0, z0, x1, z1] = Array.isArray(s.f[0]) ? s.f[0] : s.f, L = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / L, nz = -(x1 - x0) / L; return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, nx, nz }; };
 const aim = (a, b) => { const d = b.map((v, i) => v - a[i]), L = Math.hypot(...d); return d.map(v => v / L); };
 
-test("a tap on each shop's window or name board opens its own card", () => { const { F, P, root } = world();
-  for (const s of S.SHOPS) { const q = front(s), eye = { x: q.x + q.nx * 9, y: 2.4, z: q.z + q.nz * 9 }; Object.assign(F.pos, eye);
-    for (const [out, h] of [[0, 1.6], [2.6, 3.4]]) { P.close(); const r = P.tap(eye, aim([eye.x, eye.y, eye.z], [q.x + q.nx * out, h, q.z + q.nz * out]), Infinity); assert.equal(r?.shop.n, s.n, `${s.n}: ${r?.shop.n}`); assert.ok(r.go, "and walks up to it"); const c = root.kids[0]; assert.equal(c.hidden, false); assert.equal(c.all("h2")[0].textContent, s.n); } } });
+test("a tap on each shop's window or name board opens its own card close by, and only walks you there from further off", () => { const { F, P, root } = world();
+  for (const s of S.SHOPS) { const q = front(s), eye = { x: q.x + q.nx * 7, y: 2.4, z: q.z + q.nz * 7 }, off = { x: q.x + q.nx * 14, y: 2.4, z: q.z + q.nz * 14 }, c = root.kids[0], way = (e, out, h) => aim([e.x, e.y, e.z], [q.x + q.nx * out, h, q.z + q.nz * out]);
+    for (const [out, h] of [[0, 1.6], [2.6, 3.4]]) { P.close(); Object.assign(F.pos, eye); const r = P.tap(eye, way(eye, out, h), Infinity); assert.equal(r?.shop.n, s.n, `${s.n}: ${r?.shop.n}`); assert.equal(r.go, null); assert.equal(c.hidden, false); assert.equal(c.all("h2")[0].textContent, s.n); } } });
 
-test("a tap that isn't on a shop leaves you walking, and puts the card away", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 9, y: 2.4, z: q.z + q.nz * 9 }, to = (o, h) => aim([eye.x, eye.y, eye.z], [q.x + q.nx * o, h, q.z + q.nz * o]); Object.assign(F.pos, eye);
+test("from across the street a tap walks you to the shop, with no card", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 14, y: 2.4, z: q.z + q.nz * 14 }; Object.assign(F.pos, eye);
+  const r = P.tap(eye, aim([eye.x, eye.y, eye.z], [q.x, 1.6, q.z]), Infinity); assert.equal(r.shop.n, "Paul the Pieman"); assert.ok(Math.abs(Math.hypot(r.go.x - q.x, r.go.z - q.z) - 3.4) < 0.1, "to its front"); assert.equal(root.kids[0].hidden, true); });
+
+test("a tap that isn't on a shop leaves you walking, and puts the card away", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 7, y: 2.4, z: q.z + q.nz * 7 }, to = (o, h) => aim([eye.x, eye.y, eye.z], [q.x + q.nx * o, h, q.z + q.nz * o]); Object.assign(F.pos, eye);
   assert.ok(P.tap(eye, to(0, 1.6), Infinity)); assert.equal(P.tap(eye, to(4, 0), 6), null, "the ground out the front"); assert.equal(root.kids[0].hidden, true);
-  assert.equal(P.tap(eye, to(0, 1.6), 4), null, "something stands in front of it"); assert.equal(P.tap({ x: q.x + q.nx * 60, y: 2.4, z: q.z + q.nz * 60 }, aim([60, 2.4, 0], [0, 1.6, 0]).map((v, i) => i === 0 ? -q.nx : i === 2 ? -q.nz : 0), Infinity), null, "too far off");
+  assert.equal(P.tap(eye, to(0, 1.6), 3), null, "something stands in front of it"); assert.equal(P.tap({ x: q.x + q.nx * 60, y: 2.4, z: q.z + q.nz * 60 }, aim([60, 2.4, 0], [0, 1.6, 0]).map((v, i) => i === 0 ? -q.nx : i === 2 ? -q.nz : 0), Infinity), null, "too far off");
   const back = { x: q.x - q.nx * 9, y: 2.4, z: q.z - q.nz * 9 }; assert.notEqual(P.tap(back, aim([back.x, back.y, back.z], [q.x, 1.6, q.z]), Infinity)?.shop.n, "Paul the Pieman", "from behind"); });
 
-test("nothing comes or goes while a thumb is on a stick", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 9, y: 2.4, z: q.z + q.nz * 9 }, way = aim([eye.x, eye.y, eye.z], [q.x, 1.6, q.z]), run = n => { for (let i = 0; i < n; i++) P.frame(); }, card = root.kids[0]; Object.assign(F.pos, eye);
+test("nothing comes or goes while a thumb is on a stick", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 7, y: 2.4, z: q.z + q.nz * 7 }, way = aim([eye.x, eye.y, eye.z], [q.x, 1.6, q.z]), run = n => { for (let i = 0; i < n; i++) P.frame(); }, card = root.kids[0]; Object.assign(F.pos, eye);
   F.thumb = true; assert.equal(P.tap(eye, way, Infinity), null); run(3000); assert.equal(card.hidden, true); F.thumb = false;
   P.tap(eye, way, Infinity); F.pos.x += 500; F.thumb = true; run(300); assert.equal(card.hidden, false, "walked off, thumb still down: it waits"); F.thumb = false; run(60); assert.equal(card.hidden, true); });
 
@@ -84,7 +87,7 @@ test("the card's buttons: call, directions, website", () => { const { P, root } 
   P.open(shop("Paperplay")); assert.match(decodeURIComponent(root.kids[0].all("a")[1].href), /Paperplay, 10 A'Beckett Street/); P.open(shop("Benny")); assert.match(root.kids[0].textContent, /No hours or phone number found/); });
 
 test("the app uses it, and it adds no touch listeners", () => {
-  for (const w of ["inverloch-shops.mjs?v=", "shopsAsset.installShops(", "T.shops?.tap(cam,", "T.shops?.frame();", "T.shops?.dispose(); T.shops = null;", "BS.town?.shops?.close()", "T.shops?.places()"]) assert.ok(app.includes(w), w);
+  for (const w of ["inverloch-shops.mjs?v=", "shopsAsset.installShops(T, m, on)", "T.shops?.tap(cam,", "T.shops?.frame();", "T.shops?.dispose(); T.shops = null;", "BS.town?.shops?.close()", "T.shops?.places()"]) assert.ok(app.includes(w), w);
   assert.doesNotMatch(src, /touchstart|touchmove|touchend|pointerdown|pointermove|pointerup|wheel"/); assert.match(src, /held\(\)\) return null/); });
 
 test("the shopfronts: awnings behind their boards, bars in front of the goods, Ray White, and level signs", () => {
@@ -92,3 +95,7 @@ test("the shopfronts: awnings behind their boards, bars in front of the goods, R
   for (const mark of ["anAwning1", "anWindows1", "anCornerPosts1"]) assert.ok(model.includes("/*" + mark + "*/"), mark + ": run tools/lidar/model_lidar.py");
   assert.doesNotMatch(app, /DRIFT INVERLOCH/); assert.ok(S.SHOPS.some(s => s.n === "Ray White Inverloch") && !S.SHOPS.some(s => /Drift/.test(s.n)));
   assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true \}\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
+
+test("A'Beckett Street's angled bays lean with the traffic beside them, which goes east", () => {
+  const [, a, , c, , n, skew] = /bays\((\[-99\.8,[^\]]*\]),(\[[^\]]*\]),(\[[^\]]*\]),(\[[^\]]*\]),(\d+),(-?\.\d+),/.exec(app); assert.equal(+n, 10);
+  assert.ok(JSON.parse(c.replace(/([[,])\./g, "$10."))[0] > JSON.parse(a.replace(/([[,])\./g, "$10."))[0], "the row runs west to east"); assert.ok(+skew < 0, "each nose is further east than its tail"); });

@@ -1651,6 +1651,7 @@ body.bsdizzy #bsTown canvas { animation: bsDizzy 0.8s ease-in-out infinite; }
 .bs-fly-x.bs-edit::after { content: "OFF"; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font: 800 0.66rem var(--ui); letter-spacing: 0.04em; }
 .bs-fly-x.bs-edit[aria-pressed="true"]::after { content: "ON"; background: #3fb950; color: #fff; }
 .bs-fly-x.bs-edit[hidden], body.bsdrive .bs-fly-x.bs-edit, body.flypeek .bs-fly-x.bs-edit { display: none; }
+body.bsadmin .bs-fly-x.bs-edit { display: none; }  /* (the tools have their own close button. It showed through under them on a phone: Ash, 23 December 2026) */
 /* the pencil over the Kit where a town has both (Inverloch, Logan: the Kit sits where the pencil does on a phone) */
 body.bskitpen .bs-fly-x.bs-edit { bottom: calc(378px + env(safe-area-inset-bottom)); }
 .bs-fly-x.bs-edit[aria-pressed="true"] { background: #fff; color: #1b1830; }
@@ -2445,9 +2446,9 @@ body.bsadmin .bs-findme { display: none; }  /* (while editing: the bar runs unde
 .bs-admin-w { display: inline-flex; align-items: center; }
 .bs-admin .bs-admin-w button { width: 38px; padding: 0; font-size: 1.15rem; background: rgba(255, 255, 255, 0.1); }
 .bs-admin-w output { min-width: 56px; text-align: center; font: 700 0.8rem var(--ui); color: var(--bs-ink); font-variant-numeric: tabular-nums; }
-.bs-admin #bsAdminLine, .bs-admin #bsAdminLine:hover { padding: 3px; gap: 0; background: rgba(255, 255, 255, 0.1); }
-.bs-admin #bsAdminLine span { height: 100%; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; opacity: 0.8; }
-.bs-admin #bsAdminLine[aria-pressed="true"] span:first-child, .bs-admin #bsAdminLine[aria-pressed="false"] span:last-child { background: #fff; color: #1b1830; opacity: 1; }
+.bs-admin #bsAdminLine, .bs-admin #bsAdminLine:hover, .bs-admin #bsAdminMarks, .bs-admin #bsAdminMarks:hover { padding: 3px; gap: 0; background: rgba(255, 255, 255, 0.1); }
+.bs-admin #bsAdminLine span, .bs-admin #bsAdminMarks span { height: 100%; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; opacity: 0.8; }
+.bs-admin #bsAdminLine[aria-pressed="true"] span:first-child, .bs-admin #bsAdminLine[aria-pressed="false"] span:last-child, .bs-admin #bsAdminMarks[aria-pressed="true"] span:first-child, .bs-admin #bsAdminMarks[aria-pressed="false"] span:last-child { background: #fff; color: #1b1830; opacity: 1; }
 .bs-admin-note { margin: 0; padding: 3px 9px 4px; color: var(--bs-ink); font: 600 0.76rem/1.35 var(--ui); opacity: 0.86; }
 .bs-admin-note:empty { display: none; }
 /* the map edits password, asked for by Save the first time on a site (16 px, so an iPhone doesn't zoom in on it: the stick rules) */
@@ -3274,9 +3275,9 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-town-list bs-town-floods bs-svc-list" id="bsSvcList" role="menu" aria-label="Layers to show on the map" hidden></div>
     <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" data-key="K" aria-controls="bsTownTide" aria-expanded="false" title="Tide (K)" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x" type="button" id="bsEoBtn" data-key="8" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" title="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot (8)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4-4 4 4-4 4z"/><path d="m2.5 17.5 4-4 4 4-4 4z"/><path d="m8.5 11.5 4 4"/><path d="m10 10 4 4"/><path d="M15 21a6 6 0 0 0 6-6"/><path d="M15 17.5a2.5 2.5 0 0 0 2.5-2.5"/></svg><span>Satellite</span></button><button class="bs-fly-x" type="button" id="bsLidBtn" data-key="0" aria-pressed="false" aria-label="LiDAR: load a 600 m square of the 1 m LiDAR ground where you are" title="LiDAR: load a 600 m square of the 1 m LiDAR ground where you are (0)" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="15" r="1.6"/><circle cx="10" cy="13" r="1.6"/><circle cx="15" cy="14" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="6" cy="20" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/><path d="M12 3v6M9 6.5 12 9l3-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LiDAR</span></button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" data-key="9" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Pipes and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications (9)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg><span class="bs-svc-word">Pipes</span></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
-      <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button></div>
+      <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button><button type="button" class="bs-admin-ic" id="bsAdminX" aria-label="Stop editing" title="Stop editing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
-      <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button></div>
+      <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button><button type="button" id="bsAdminMarks" aria-label="White lines down the middle" aria-pressed="true" hidden><span aria-hidden="true">Lines</span><span aria-hidden="true">No lines</span></button></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
       <form class="bs-admin-pass" id="bsAdminPass" hidden><input class="who" type="text" name="username" autocomplete="username" value="Explore map edits" tabindex="-1" aria-hidden="true" readonly><input type="password" name="password" autocomplete="current-password" placeholder="Map edits password" aria-label="Map edits password" enterkeyhint="go"><button type="submit">Save</button></form>
     </div>
@@ -12591,7 +12592,7 @@ const handle = async (m, post) => {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
         if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") { T.car?.clickCar?.(null, th.x, th.z, !mouse); } return; }  // (a car near enough to get into: the second click or tap gets you in)
         hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; T.shops?.close(); }
-      // a shop under the click: its card comes up, and you walk to its front if it's more than a few steps off (inverloch-shops.mjs). Any other click puts the card away
+      // a shop under the click: its card comes up if you're close to it, or you walk up to it if you're not (inverloch-shops.mjs). Any other click puts the card away
       else { const sh = T.shops?.tap(cam, [dx / dl, dy / dl, dz / dl], hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
       F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
@@ -12714,7 +12715,7 @@ const handle = async (m, post) => {
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
-          card.append(el("h2", "", `Welcome to ${place}`), el("p", "bs-wel-sub", touch ? "Pick where to start, then you're in. You can change it later in Settings." + (T.shops ? " In town, tap a shop for its hours and phone number." : "") : "Pick your controls and where to start, then you're in. You can change these later in Settings."));
+          card.append(el("h2", "", `Welcome to ${place}`), el("p", "bs-wel-sub", touch ? "Pick where to start, then you're in. You can change it later in Settings." + (T.shops ? " In town, walk up to a shop and tap it for its hours and phone number." : "") : "Pick your controls and where to start, then you're in. You can change these later in Settings."));
           // (the name on the same card as everything else: asked on a phone or a computer whenever there's no name yet, even if a name was skipped
           // before, and on a computer always there with your name in it to change: Ash, 2 December 2026, "When I join on mobile it's not
           // asking me for my name. On desktop combine name with the other initial stuff")
@@ -12728,7 +12729,8 @@ const handle = async (m, post) => {
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
-          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Simple", touch ? "Like Google Maps: tap to walk there, drag to look" : "Like Google Maps. The mouse looks round and scroll walks; K frees the mouse to click where to go");
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Like Google Maps", touch ? "Tap to walk there, drag to look" : "The mouse looks round and scroll walks; K frees the mouse to click where to go");
+          // (it was called Simple until Ash, 23 December 2026: "'Like Google Maps.' Rather than the word simple")
           if (!touch) { const tag = el("i", "", "Default"); gmb.querySelector("b").append(tag); }
           // (Google Earth, the third style, is picked in Settings only, not here: Ash, 18 December 2026, "settings only not at start". With it
           // picked, the card says so and keeps it, rather than offering WASD or Simple)
@@ -20705,8 +20707,9 @@ const handle = async (m, post) => {
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
-    const shopping = inv ? import(new URL("inverloch-shops.mjs?v=2", new URL(cfg.assets, document.baseURI)))
-      .catch(error => { console.warn("Inverloch: the shops' details could not be loaded", error); return null; }) : null;
+    // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=3" : "moorooka-shops.mjs?v=1", new URL(TOWN3D, document.baseURI)))
+      .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
@@ -21231,7 +21234,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invTamaraCrescent107To115(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
-        if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
+        if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m, shopsAsset)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (cfg.place === "moo" && T.vetJoke) try { T.signs = townSigns(T); } catch (e) { console.warn("Town model: the vet's sign couldn't start", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) try { invBassHighway(m, BS.B.THREE); } catch (e) { console.warn("Could not draw the Bass Highway approach", e); }
@@ -23066,7 +23069,7 @@ const handle = async (m, post) => {
           }
           invRippleDrive90And92(T, m, BS.B.THREE);
         }
-        if (shopsAsset) try { T.shops = shopsAsset.installShops(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.shops = null; console.warn("Inverloch: the shops can't be tapped", e); }
+        if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
@@ -25399,10 +25402,10 @@ const handle = async (m, post) => {
     ]);
   }
 
-  function townShops(T, m) {
+  function townShops(T, m, details) {  // (details: moorooka-shops.mjs, or null)
     let hairs = 0;
     const THREE = BS.B.THREE, out = [], parts = [], I = new THREE.Matrix4().elements; T.shopTags = [];  // (each shop's name and where its sign is, for the little name tags)
-    const P = [], Nn = [], Cc = [];  // everything plain, in one piece: positions, normals, colours
+    const P = [], Nn = [], Cc = [], doors = [];  // everything plain, in one piece: positions, normals, colours; and the plates on the shops' doors
     const rgb = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
     const shade = (hex, k) => "#" + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, "0")).join("");
     const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -26492,6 +26495,11 @@ const handle = async (m, post) => {
         if (Dn.heater && n > 1) { const hx = x0 + 0.9 + 0.875, y = fy(hx, o); box(hx - 0.2, hx + 0.2, y, y + 0.06, o - 0.2, o + 0.2, "#55585c"); box(hx - 0.04, hx + 0.04, y, y + 2.0, o - 0.04, o + 0.04, "#8a8d90");
           box(hx - 0.38, hx + 0.38, y + 2.0, y + 2.08, o - 0.38, o + 0.38, "#9a9da1"); box(hx - 0.09, hx + 0.09, y + 1.7, y + 2.0, o - 0.09, o + 0.09, "#c4572e"); }  // the patio heater between the first two tables, its glowing head
         if (Dn.bowl) { const bx = door + 0.75, y = fy(bx, 0.45); box(bx - 0.13, bx + 0.13, y, y + 0.08, 0.32, 0.58, "#2f6db5"); box(bx - 0.09, bx + 0.09, y + 0.06, y + 0.085, 0.36, 0.54, "#9fc7e0"); } });  // a dog's water bowl by the door
+      // on its door, its hours and phone number where someone has said, and the street number over it (moorooka-shops.mjs). The door is where
+      // `fronts` paints it: 1 m wide, 62% of the way along (the middle, at the post office)
+      if (details) shops.forEach((s, i) => { const d = where[i] && details.doorOf(s, f); if (!d) return; const [x0, x1] = where[i], cx = x0 + 0.18 + (x1 - x0 - 0.36) * (s.post ? 0.5 : 0.62), o = (f.kind === "row" ? 0.08 : 0.1) + 0.016, { w, h, nw, nh } = details.PLATE;
+        if (f.kind === "strip") lift = Math.max(gnd(x0 + 0.2), gnd((x0 + x1) / 2), gnd(x1 - 0.2)) - base;  // (as its shopfront is)
+        const q = (a, b, y0, y1) => [at(a, y0, o), at(b, y0, o), at(b, y1, o), at(a, y1, o)]; doors.push({ ...d, n: f.n, plate: q(cx - w / 2, cx + w / 2, 1.62, 1.62 + h), num: q(cx - nw / 2, cx + nw / 2, 2.17, 2.17 + nh) }); lift = 0; });
       // a wall's own colour over the model's windows, where the real wall has none (Slipstream's black iron front: Street View)
       if (f.face) box(0, len, -0.4, wallH, 0.02, 0.1, f.face);
       // a beer garden out the front, fenced off from the street (Slipstream Brewing Company: Street View, September 2026; Ash, 2 December
@@ -26543,6 +26551,7 @@ const handle = async (m, post) => {
         out.push({ name: s.n === "POST OFFICE" ? "Moorooka Post Office" : s.n, group: "Shops and places", what: `${s.what}, ${f.addr}`, walk: { x: p[0], z: p[2], yaw: Math.atan2(f.n[0], f.n[1]), pitch: Math.atan2(signY + signH / 2 - 1.7, D) * 0.8 }, target: [q[0], q[2]] }); });
     }
     parts.push({ positions: new Float32Array(P), normals: new Float32Array(Nn), colors: new Float32Array(Cc), matrix: I, color: [1, 1, 1], roughness: 0.7, doubleSide: true });
+    try { const plates = details?.doorPart(doors, I); if (plates) parts.push(plates); } catch (e) { console.warn("Town model: the shops' hours couldn't go on their doors", e); }
     m.addParts(parts);
     return out;
   }
@@ -26570,6 +26579,10 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", -241.2, -381.3, -2.542, -0.08],
     ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", -241.2, -381.3, -2.542, -0.08],
+    ["Shop cards only up close", "Tap a shop from across the street and you just walk to it. Its card, with hours and phone number, comes up when you tap it within about 8 m, and goes when you walk away.", -160.6, -343.9, 3.02, .05],
+    ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", -159.3, -346.5, 3.02, .05],
+    ["The pencil: a close button, and roads without lines", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Pick Road, then No lines, for a road with no white dashes. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", -69.5, -335, 0.35, -0.15],
+    ["A'Beckett Street's angled parking", "Outside Inlet Fish & Chips the bays and the cars in them slanted for driving on the right. They lean the way you come in from the left lane now.", -104, -340, -1.2, -0.2],
     ["A higher verandah, and a straight bakery sign", "Inlet Fish & Chips, and the shops round the corner on Williams Street, have their verandah 0.42 m higher, with the signs on it. A Slice of Paradise's signs are level, where they sloped up the hill with the footpath.", -38, -362, 1.454, 0.05],
     ["Ray White Inverloch", "On Williams Street, just up from Hopetoun Street, where the model had Drift. Tap it for its address and phone number.", -41, -364, -1.012, 0.0],
     ["Shops' awnings and windows don't flicker", "Hopetoun Street, the long verandah on Williams Street and every other shop awning in town: the edge of the awning showed through the board in front of it. The bars down the shop windows and what's on the shelves got the same fix.", -13, -351, 0.588, 0.05],
@@ -26791,6 +26804,8 @@ const handle = async (m, post) => {
   const LOGAN_NEW = [
     ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", 5789.2, -13196.9, 0.489, -0.08],
     ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", 5789.2, -13196.9, 0.489, -0.08],
+    ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", 390.5, 44.5, -2.486, -0.12],
+    ["The pencil closes itself, and Your character comes first", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", 390.5, 44.5, -2.486, -0.12],
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. None on the city's footpaths or driveways any more; 97 trees gone round Logan Central and Browns Plains and 22 street lights moved. Tell me about any you still find.", 390.5, 44.5, -2.486, -0.12],
     ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", 5789.2, -13196.9, 0.489, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", 390.5, 44.5, -2.486, -0.12],
@@ -26858,6 +26873,10 @@ const handle = async (m, post) => {
   const MOO_NEW = [
     ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", -300.2, -405.8, -3.053, -0.08],
     ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", -300.2, -405.8, -3.053, -0.08],
+    ["Tap a shop, real details", "Walk up to a shop and tap it: what it is, its address and, where someone has said, whether it's open now, its hours, phone number and website. 43 have real details, each saying where they came from. The rest just have a name and address. From further off a tap walks you there.", -77.4, -169.7, -1.050, 0.02],
+    ["Hours on the shop doors", "Along Beaudesert Road the doors have the street number over them, and a small plate with the real hours and phone number for the shops that have given them. Read one at Ho Choi.", -77.4, -169.7, -1.050, 0.02],
+    ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", 390.5, 44.5, -2.486, -0.12],
+    ["The pencil closes itself, and Your character comes first", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", 390.5, 44.5, -2.486, -0.12],
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. 1,111 trees gone and 353 street lights moved on to the grass, 88 with no grass to go to gone. Tell me about any you still find.", 390.5, 44.5, -2.486, -0.12],
     ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", -300.2, -405.8, -3.053, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", 390.5, 44.5, -2.486, -0.12],
@@ -59974,6 +59993,8 @@ const handle = async (m, post) => {
     // `edge` is the street's own edge where that isn't a straight line from b to d.
     const bays = (a,b,c,d,n,skew,occupied=[],edge=[b,d]) => {
       const gutter=(u,v) => at(u,v,.23), p=gutter(a,b), q=gutter(c,d);
+      // (skew: how far on along the row a bay's tail is from its nose. A negative one is for traffic running from a to c, which noses in forwards)
+      const span=1-Math.abs(skew), lead=Math.max(0,-skew);
       const far = t => { // that far along the edge
         const part=edge.slice(1).map((v,i) => len(edge[i],v)); let s=t*part.reduce((u,v) => u+v,0), i=0;
         while (i<part.length-1 && s>part[i]) s-=part[i++];
@@ -59989,7 +60010,7 @@ const handle = async (m, post) => {
           road(parking,mix(p,q,u),mix(p,q,v),far(v)); road(parking,mix(p,q,u),far(v),far(u));
         }
         for (const [index,colour] of occupied) {
-          const t=(index+.5)/n*(1-skew), front=mix(p,q,t), rear=mix(b,d,t+skew);
+          const t=lead+(index+.5)/n*span, front=mix(p,q,t), rear=mix(b,d,t+skew);
           const [x,z]=mix(front,rear,.54);
           cars.push({x,z,heading:Math.atan2(front[0]-rear[0],front[1]-rear[1]),colour,kind:0});
         }
@@ -60000,7 +60021,7 @@ const handle = async (m, post) => {
         quad(edge(u,1),edge(v,1),edge(v,-1),edge(u,-1),0xeeeadd,false);
       };
       for(let j=0;j<=n;j++) {
-        const t=j/n*(1-skew), u=mix(p,q,t), v=far(t+skew);
+        const t=lead+j/n*span, u=mix(p,q,t), v=far(t+skew);
         stroke(u,occupied.length ? at(v,u,.17) : v,.09);
       }
       // Shallow concrete channel where the bays meet the street, lying over the edge of both so neither shows through the other.
@@ -60051,7 +60072,8 @@ const handle = async (m, post) => {
     quad([-105.9,-351,.2],[-105.68,-350.87,.2],[-105.68,-351.15,.27],[-105.9,-351.25,.27],kerb,false);  // (the notch between the two kerbs)
     front(shop.slice(0,3).map(([p]) => [p[0],p[1],.25,p[2]-.25]),shop.slice(0,3).map(course),[brick,slab]);
     sheet(shop.slice(2).map(s => [s[0],at(...s,.14),...course(s)]),[slab,brick,slab]);
-    bays([-99.8,-351.07,.25],[-99.8,-346.69,.235],[-68.3,-346.24,.25],[-68.3,-342.28,.235],10,.055,
+    // (Angled for the traffic on this side, which goes east: they slanted for driving on the right. Ash, 23 December 2026: "Abeckett St parking gone American")
+    bays([-99.8,-351.07,.25],[-99.8,-346.69,.235],[-68.3,-346.24,.25],[-68.3,-342.28,.235],10,-.055,
       [[1,0xc5c9cf],[3,0x335575],[6,0xedece8],[7,0x884530]],[[-99.8,-346.69,.235],[-69.96,-342.68,.235],[-68.3,-342.28,.235]]);
     // The paving from the verandah out to the corner's kerb, and the strip between the garden and Williams Street.
     const abeckett = [-61.74,-340.69,.22], williams = [-50.8,-348.2,.30];
@@ -61987,7 +62009,7 @@ float anNoise(vec2 p) {
     const at = (p, d, s) => { let i = 0; while (i < d.length - 2 && d[i + 1] < s) i++; const L = d[i + 1] - d[i] || 1, t = bsClamp((s - d[i]) / L, 0, 1), dx = (p[i * 2 + 2] - p[i * 2]) / L, dz = (p[i * 2 + 3] - p[i * 2 + 1]) / L;
       return { x: p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * t, z: p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * t, dx, dz }; };
     const lines = st => { const p = st.p, w = st.w; if (p.length < 4) return null; const d = along(p), L = d[d.length - 1], q = [];
-      if (st.k === 2 && w >= 6 && L > 3) { const n = Math.max(1, Math.round(L / 12)), gap = L / n; for (let i = 0; i < n; i++) { const c = (i + 0.5) * gap; q.push([c - 1.5, c + 1.5, -0.16, 0.16]); } }
+      if (st.k === 2 && !st.n && w >= 6 && L > 3) { const n = Math.max(1, Math.round(L / 12)), gap = L / n; for (let i = 0; i < n; i++) { const c = (i + 0.5) * gap; q.push([c - 1.5, c + 1.5, -0.16, 0.16]); } }
       if (st.k === 5 && w >= 4 && L >= 2.6) { const deep = Math.min(5.4, w >= 12 ? w / 2 - 0.3 : w - 0.4), n = Math.floor(L / 2.6), off = (L - n * 2.6) / 2;
         for (let i = 0; i <= n; i++) { const s = off + i * 2.6; q.push([s - 0.05, s + 0.05, w / 2 - deep, w / 2]); if (w >= 12) q.push([s - 0.05, s + 0.05, -w / 2, -w / 2 + deep]); } }
       if (!q.length) return null; const pos = [];
@@ -62023,7 +62045,7 @@ float anNoise(vec2 p) {
     const GONE_N = { cars: 2, trees: 2, people: 3, addTree: 2, addCar: 3, addLight: 3, noAdd: 2, addSmallTree: 2, addBush: 2, addFlower: 2, fronts: 2, fences: 2, lights: 2 };
     const blank = () => ({ v: 1, paint: [], gone: Object.fromEntries(Object.keys(GONE_N).map(k => [k, []])) });
     const tidy = o => { const b = blank(); if (!o || typeof o !== "object") return b;
-      for (const s of Array.isArray(o.paint) ? o.paint : []) if (s && [1, 2, 3, 4, 5].includes(s.k) && s.w > 0 && s.w <= 40 && Array.isArray(s.p) && s.p.length >= 2 && s.p.length % 2 === 0 && s.p.every(Number.isFinite)) b.paint.push({ k: s.k, w: +s.w, p: s.p.map(r2) });
+      for (const s of Array.isArray(o.paint) ? o.paint : []) if (s && [1, 2, 3, 4, 5].includes(s.k) && s.w > 0 && s.w <= 40 && Array.isArray(s.p) && s.p.length >= 2 && s.p.length % 2 === 0 && s.p.every(Number.isFinite)) b.paint.push({ k: s.k, w: +s.w, p: s.p.map(r2), ...(s.k === 2 && s.n ? { n: 1 } : {}) });  // (n: a road with no white lines)
       for (const [kind, n] of Object.entries(GONE_N)) for (const g of Array.isArray(o.gone?.[kind]) ? o.gone[kind] : []) if (Array.isArray(g) && g.length === n && g.every(Number.isFinite)) b.gone[kind].push(g.map(r2));
       return b; };
     let mine = blank(), pub = blank(), sent = blank(), sentAt = 0, draft = null, asked = blank(), askedAt = 0, look = null;  // asked: sent to the town planner. look: a suggestion Ash is looking at  // mine: waiting on this device. sent: saved, on its way to everyone
@@ -62103,6 +62125,8 @@ float anNoise(vec2 p) {
     const keep = () => { try { localStorage.setItem("an3d-admin", JSON.stringify(pref)); } catch {} };
     const width = () => { const t = TOOLS[A.tool]; return bsClamp(pref[A.tool + "W"] ?? t.w, t.min, t.max); };
     const straight = () => pref[A.tool + "S"] ?? TOOLS[A.tool].straight;
+    // a road without its white lines (Ash, 23 December 2026: "I want to be able to draw a road without lines"). Inverloch's only: a road drawn in the other towns has none
+    const marks = $("bsAdminMarks"), canMark = () => A.tool === "road" && cfg.place === "inv", bare = () => canMark() && pref.roadBare ? { n: 1 } : {};
     const ops = [];  // what was done since the toolbar opened, newest last, for Undo
     const say = (text, ms) => { note.textContent = text; clearTimeout(say.t); if (ms) say.t = setTimeout(count, ms); };
     // the line under the tools says what the tool in hand does; Save carries how many edits are waiting on this device
@@ -62116,6 +62140,7 @@ float anNoise(vec2 p) {
       const paint = !!A.tool && !!TOOLS[A.tool].k;  /* (Path, Grass and Road. Move was counted as one: it has no width, so picking it stopped here with an error, the line under the tools stayed as it was and, picked first, it never took the touch) */
       $("bsAdminW").hidden = line.hidden = $("bsAdminOpts").hidden = !paint;
       if (paint) { wOut.textContent = width().toFixed(1) + " m"; line.setAttribute("aria-pressed", String(straight())); }
+      marks.hidden = !canMark(); marks.setAttribute("aria-pressed", String(!pref.roadBare));
       document.body.classList.toggle("bsadmin-tool", !!A.tool); count(); };
     // the line being drawn, over the view: instant, while the ground itself catches up a few times a second
     const ink = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ink.setAttribute("class", "bs-admin-ink"); ink.setAttribute("aria-hidden", "true");
@@ -62208,7 +62233,7 @@ float anNoise(vec2 p) {
       if (straight()) { ptr.pts = [ptr.pts[0], ptr.pts[1], g.x, g.z]; ptr.scr = [ptr.sx, ptr.sy, e.clientX, e.clientY]; }
       else { const n = ptr.pts.length; if (Math.hypot(g.x - ptr.pts[n - 2], g.z - ptr.pts[n - 1]) < Math.max(0.25, width() / 8)) return true; ptr.pts.push(g.x, g.z); ptr.scr.push(e.clientX, e.clientY); }
       const o = fly.getBoundingClientRect(); trail.setAttribute("points", ptr.scr.map((v, i) => (v - (i % 2 ? o.top : o.left)).toFixed(1)).join(" "));
-      draft = { k: TOOLS[A.tool].k, w: width(), p: ptr.pts.map(r2) }; live(); return true; };
+      draft = { k: TOOLS[A.tool].k, w: width(), p: ptr.pts.map(r2), ...bare() }; live(); return true; };
     A.up = e => { if (!ptr || e.pointerId !== ptr.id) return false; const p = ptr; ptr = null; trail.setAttribute("points", "");
       if (e.type === "pointercancel") { draft = null; apply(); return true; }
       if (A.tool === "delete") { if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 12) takeOut(e.clientX, e.clientY); return true; }
@@ -62219,7 +62244,7 @@ float anNoise(vec2 p) {
         save(); apply(); count(); say({ addTree: "Tree planted.", addSmallTree: "Small tree planted.", addBush: "Bush planted.", addFlower: "Flowers planted.", addCar: "Car parked.", addLight: "Street light up." }[kind] + " Undo takes it back.", 2500); return true; }
       draft = null; let pts = p.pts ? (straight() ? p.pts : thin(p.pts)).map(r2) : null;
       if (pts && length(pts) < 0.4) pts = A.tool === "grass" ? pts.slice(0, 2) : null;  // a tap: a dot of grass, or nothing
-      if (pts) { mine.paint.push({ k: TOOLS[A.tool].k, w: width(), p: pts }); ops.push({ paint: 1 }); save(); count(); }
+      if (pts) { mine.paint.push({ k: TOOLS[A.tool].k, w: width(), p: pts, ...bare() }); ops.push({ paint: 1 }); save(); count(); }
       else say(p.pts ? "Drag to draw." : "That missed the ground.", 2000);
       apply(); return true; };
     const undo = () => { const o = ops.pop() || (mine.paint.length ? { paint: 1 } : null);
@@ -62420,6 +62445,8 @@ float anNoise(vec2 p) {
       if (b.dataset.tool) { A.tool = A.tool === b.dataset.tool ? null : b.dataset.tool; done(); show(); }
       else if (b.dataset.w) { const t = TOOLS[A.tool]; pref[A.tool + "W"] = r2(bsClamp(width() + t.step * +b.dataset.w, t.min, t.max)); keep(); show(); }
       else if (b === line) { pref[A.tool + "S"] = !straight(); keep(); show(); }
+      else if (b === marks) { pref.roadBare = !pref.roadBare; keep(); show(); }
+      else if (b.id === "bsAdminX") { btn.click(); if (e.detail === 0) btn.focus({ preventScroll: true }); }  // (closed with the keyboard: back to the pencil)
       else if (b.id === "bsAdminUndo") undo();
       else if (b === saveBtn) send();
       else if (b.id === "bsAdminCopy") {  // words for whoever it is pasted to, then the edits themselves
@@ -62532,7 +62559,7 @@ float anNoise(vec2 p) {
   // road now, in the parking lane, and the one parked car in its way goes (hide): Ash, 26 November 2026, "Fix the random bus in
   // Inverloch city. Parked inside cars atm")
   // Inverloch SES's Rescue 31 (Ash, 3 December 2026): tied up beside the end of the boat ramp jetty (invWestJettyParts), nose out to the
-  // inlet, and where Rod is stood to get into it (townCar: on the jetty, far enough back that the view starts behind the boat). Drive it
+  // inlet, and where the GPS takes you for it (on the jetty, far enough back that the view starts behind the boat). Drive it
   // onto land and it's the unit's SES truck
   const TOWN_SES_HOME = { x: 345.76, z: -109.63, h: 0.353 }, TOWN_SES_STAND = [329.35, -144.08];  // (the top of the boat ramp, at the land end of its jetty, 38 m from Rescue 31: Ash, 4 December 2026, "Spawn rod at the top of the boat ramp facing the boat")
   const TOWN_QANTY_HOME = { x: -73.5, z: -277, h: 2.2 };
@@ -64505,9 +64532,9 @@ float anNoise(vec2 p) {
       // controls style ... settings only not at start")
       if (!touch) { const sr = el("div", "bs-me-role"); sr.setAttribute("role", "group"); sr.setAttribute("aria-label", "Controls style");
         const now = bsEarthCtl() ? "earth" : touch || bsSimpleCtl() ? "gmaps" : "std";
-        const say = { std: "WASD controls: walk with the W, A, S and D keys.", gmaps: touch ? "Simple controls: tap to walk there, drag to look." : "Simple controls: click to walk there, hold and drag to look.",
+        const say = { std: "WASD controls: walk with the W, A, S and D keys.", gmaps: touch ? "Like Google Maps: tap to walk there, drag to look." : "Like Google Maps: click to walk there, hold and drag to look.",
           earth: touch ? "Google Earth controls in Free view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt." : "Google Earth controls in Free view: drag to move, scroll to zoom, Shift and drag to tilt and turn, Ctrl and drag to look round." };
-        for (const [v, label] of [["gmaps", "Simple"], ["std", "WASD"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(now === v));
+        for (const [v, label] of [["gmaps", "Like Google Maps"], ["std", "WASD"]]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(now === v));
           bn.onclick = () => { if (now === v) return; meClose(); BS.mapStyle?.(v === "earth" ? "earth" : v === "gmaps"); toast(say[v], 3200); }; sr.append(bn); }
         st.append(el("span", "bs-me-lbl", "Controls style"), sr); }
       if (touch && place === "inv") {
@@ -64707,7 +64734,8 @@ float anNoise(vec2 p) {
       const flat = (id, title, kids) => { kids = kids.filter(k => k && !k.hidden); if (!kids.length) return null; const d = el("section", "bs-me-flat"), h = el("h3", "bs-me-flath"), body = el("div", "bs-me-grpin");
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
-      meBox.append(head, ...[isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("you", "You", [you, as, ht]), grp("towns", "Other towns", [towns]),
+      // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
+      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach ? beachSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
@@ -78709,6 +78737,9 @@ float anNoise(vec2 p) {
         if (step) { F.pos.x = P.x + Math.cos(P.h) * 1.9; F.pos.z = P.z - Math.sin(P.h) * 1.9; F.yaw = P.h + Math.PI; F.pitch = -0.04; }  // out of the left door
         plane = null; showPlane(P); }
       if (was === "car") selectCabin(null);
+      // (sitting it back on its springs, just above, draws the car once more, its turning wheels and lights with it: put away again, or they stood
+      // there without it when whoever you swapped seats with drove off. Ash, 23 December 2026: "the wheels of the car duplicated and got left behind")
+      if (was === "car") { mySpin?.hide(); mySig?.remove(); mySig = null; myBrk?.remove(); myBrk = null; }
       if (was === "car" && car.id) T.invStatic?.park(car.id,car.x,car.z,car.h,car.y,car.p,car.r);
       if (was === "car" && car.own) T.invStatic?.own(car.own, !!car.own.takenBy || !!car.own.rescue);
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
@@ -80710,15 +80741,7 @@ float anNoise(vec2 p) {
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
     C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
-    // Rod starts by Rescue 31 (Ash, 3 December 2026: "when my dad joins spawn him in it", then "teleport to the pier but not into boat"): once
-    // Inverloch has loaded and nothing's asking him anything, he's stood on the boat ramp jetty, facing the boat at its end. Every time he comes into Inverloch
-    { const G = place === "inv" && townIsRod() ? owns.find(o => o.ses) : null;
-      if (G) { let tries = 0; const go = () => { if (BS.town !== T || veh || C.rodIn) return;
-          if (document.querySelector(".ex-load, .bs-askwrap:not([hidden])") || T.tween) { if (++tries < 240) setTimeout(go, 500); return; }
-          C.rodIn = true; const [x, z] = TOWN_SES_STAND; T.standAt?.(x, z, Math.atan2(x - G.x, z - G.z), -0.1);
-          // (on the jetty by the boat, not in it: Ash, 3 December 2026, "When I join as rod, teleport to the pier but not into boat". E gets him in)
-          setTimeout(() => { if (!veh) toast("\ud83d\udea4 Rescue 31 is at the end of the jetty, Rod. Walk down to her and press E (or Get in) to take her out.", 5500); }, 450); };
-        setTimeout(go, 1500); } }
+    // (Rod starts where everyone does. From 3 to 23 December 2026 he was stood on the boat ramp's jetty by Rescue 31. Ash: "Remove spawn rod at boat ramp")
     return C;
   }
   // 10 Phillip Street. Fit the witnessed rear house alone and leave the screened frontage in place.

@@ -4747,14 +4747,32 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Moorooka: tap a shop, and hours on the doors (23 December 2026)
+
+Ash: "Add slightly more detail to business around moorooka. Real detail not invented", then "I should only see the shop info screen if I click it and I'm close to the shop".
+
+- **The card is Inverloch's** (`inverloch-shops.mjs`, below), over Moorooka's fronts (`moorooka-shops.mjs`): 348 businesses, from `MOO_FRONTS`, each with its name, what it is and its address. It has
+  Brisbane's clock and Queensland's public holidays, the Ekka Wednesday included.
+- **Close by only, in both towns:** the card opens when you're within 8 m of the front (`CLOSE`). From further off a tap walks you there.
+- **`DETAILS`** has the rest for 43 of them: hours, phone number, website or a line about it, each with `s`, who said so. **Nothing in it is a guess.** Days nobody gave hours for say "Not given" (`u`). A
+  shop nobody has said anything about has no more than its name and address.
+- **Where they came from, 23 December 2026:** the business's own website (Greencross, Commonwealth Bank, H&R Block, QML, Snap Fitness, Starbucks); Queensland Health's service finder (Inline Physio, Harry's Optometrist,
+  the chiropractor, Moorooka Dental Care's number); healthdirect (TerryWhite, the Medical Hub, David Stephensen); the Australian Good Food Guide (the Biltong & Jerky Shop, the Willow's meals); Must Do Brisbane (Roo
+  Kitchen, Botanicafé's number); Grocerize (Woolworths, Monday to Thursday only). From before: OpenStreetMap and Explore's list of places to eat (`MOO_FOOD`, 16 November 2026) and the Hey Moorooka
+  guide (November 2026). **Not Google listings: their terms don't allow a copy.**
+- **They disagree about:** Moorooka Dental Care (8 or 9 am, so it says to ring). Starbucks lists seven rows without days: five the same, taken as Monday to Friday.
+- **On the doors** (`doorPart`): the street number over the door and a plate with the hours and number, for shops with a glass front and something in `DETAILS`. The facts are real; where they sit on the door
+  is ours. One 1024-wide picture and one more thing to draw, for the whole street.
+- **To add or fix one:** its line in `DETAILS`, by the name on its sign. `node --test tools/test-inverloch-moorooka-shops.mjs`.
+
 ## Inverloch: tap a shop (22 December 2026)
 
 Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and directions. `town3d/inverloch-shops.mjs` has all of it: 59 shops and places, the
 card, and what a tap lands on. Nothing is looked up as you play.
 
 - **Tapping.** `F.on.clickGo` (a quick tap, or a click with Simple controls) asks `T.shops.tap` once it knows no car or person is under the finger. Each shop has its front as a line along
-  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. The card comes up, and
-  you walk to the shop as before if it's more than a few steps off. Any other tap puts the card away, as do Esc, ×, and walking 60 m off.
+  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. Within 8 m the card
+  comes up; from further off you walk to the shop (Ash, 23 December 2026). Any other tap puts the card away, as do Esc, ×, and walking 12 m off.
 - **The sticks.** No touch or pointer listeners of its own. With a thumb on a stick a tap opens nothing and the card doesn't come or go. The card is laid over the
   view, so the page keeps its size.
 - **Telling people:** a line on the phone's welcome card, and one in the controls list on a computer. No pop-up note (Ash, 26 November 2026: "The toasts are often annoying").
@@ -4768,6 +4786,17 @@ card, and what a tap lands on. Nothing is looked up as you play.
 - **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
 
+## The pencil's close button, a road without lines, and Your character first (23 December 2026)
+
+Ash, with a picture of the pencil's button showing through under its tools: "Fix btn under menu. Make it just a close btn to turn off", "I want to be able to draw a road without lines", "Move adjust character
+to top of settings", and "'Like Google Maps.' Rather than the word simple". In every town:
+
+- **The tools have a cross** (`bsAdminX`) beside Save. The pencil (`bsEditBtn`) is out of sight while they're open, and back when they close.
+- **Road** has Lines or No lines in Inverloch, remembered on the device. No lines puts `n: 1` on the stroke (`{k: 2, w, p, n: 1}`): `tidy`, `lines` in `townEditsShim` and
+  `tools/town/add_edits.py` know it, and the Worker keeps whatever it's sent. In Moorooka and Logan a drawn road never had any.
+- **Your character** (what you play as, your name and colour, your height) is the first thing in Settings, over New to check.
+- The Simple controls are called **Like Google Maps** on the start card and in Settings.
+
 ## Inverloch: the shops' awnings, windows and signs (23 December 2026)
 
 Ash, on Hopetoun Street: "Fix overlapping objects and scan for other occurrences", then of the long verandah on Williams Street "Another doub render. Scan plz for more". The model draws every shop
@@ -4780,6 +4809,9 @@ within 420 m of the clock from one recipe, so one mistake was on all of them. Al
   it, the hotel's skirting at its corner, and the edge of the Hub's roof.
 - **`FLICKER_EACH=3 node tools/flicker/check.js inverloch ...`** looks at three places for each pair of colours, not every one. 500 m round the clock took 15 minutes without a graphics chip, not hours.
   Left as they are: views from inside Rescue 31's hull and inside a wall, where nobody stands, and specks under 100 pixels.
+
+The angled bays outside Inlet Fish & Chips (`bays` in `invCentreFootpaths`) lean the way the traffic on that side comes: `skew` is negative for a row that runs from a to c with the traffic. Ash:
+"Abeckett St parking gone American". All 1,697 parked cars were checked against the street beside them: those four were the only ones on a street the wrong way.
 
 And the shops at the corner of A'Beckett and Williams Streets (`ROWS` in `app.html`). Ash: "Move the veradana up a bit more, more the sign with it. Around the corner aswell. Slice bakery, make the
 sign straight".
