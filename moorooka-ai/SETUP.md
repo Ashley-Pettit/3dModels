@@ -96,10 +96,16 @@ server updated, and everything else carries on.
   poster only. When the poster says yes they can send their own contact back. The replier sees it under My jobs.
 - **A job goes to one person.** Saying yes to a reply on a wanted job marks it Taken (the poster can reopen it). A
   service can say yes to as many people as it likes.
+- **Where it is.** Every post has a suburb, shown on its card. It starts at Moorooka, or the last one this device used (`mai:jobsMe` in browser storage).
+- **After a yes.** Either side can share a mobile or email and a street address with the other in My jobs, change them, or stop sharing (`/jobs/share`).
+  Only the other person's device can read them, they're never in the public list, and they're deleted with the post.
 - **Type it in.** The box on the home page and at the top of Local jobs. It uses AI but isn't a chat (Ash, 23 December 2026).
   Post a job and Offer skills go to `/jobs/draft` and open the post ready to check; Find work goes to `/jobs/find`, which picks
   matching posts from the board. If the server can't help, the page does both itself from the words (`guessPost`, `findMatches`).
   Words that aren't a job get a hint, not a post. "Look something up" (home only) opens a results page.
+- **On a phone** the home page shows only Post a job and Find work (Ash, 23 December 2026: "Hide create profile from the front screen in mobile. Also offer
+  skills and look something up. Ideally I'd like to see the vet sign on a standard mobile screen without scrolling down"). Offer skills is on Local jobs,
+  profiles are on Meet locals, and looking something up is the magnifier and the menu. Keep the whole sign on the first screen: 390 x 664 is an iPhone with Safari's bars.
 - **18 or over** is asked once and kept in the browser (`mai:over18`), for Meet locals too. "Change" clears it.
 - **Tidy it up for me.** One Haiku call turns a rough description into a title, details and a category. It counts as
   one question against the visitor's limits and the daily US$ cap.
@@ -107,9 +113,9 @@ server updated, and everything else carries on.
   send 15 replies a day; a post takes up to 25 replies. The admin key removes any post. Hey Moorooka never handles money.
 - Hidden posts: `https://your-worker/jobs?hidden=1&admin=YOUR_ADMIN_KEY`.
 
-## Premium (coming soon)
+## Premium (not built)
 
-The app shows a small "Get Premium" button. For now it only says "Premium is coming soon". The plan: Haiku stays free
+Nothing in the app offers it: the Upgrade button came out on 23 December 2026 (Ash: "Remove upgrade btn"). If it's ever built, the plan was: Haiku stays free
 for everyone; a signed-in, paying person gets Opus. When it's built, the Worker must choose the model itself after
 checking the sign-in and the payment (never trust a model name sent by the page), and it will need a key that is
 allowed to use Opus: today's key is Haiku only.
@@ -141,3 +147,6 @@ page writes the joke on the vet's sign (`JOKES` in `app.html`: three lines each,
 
 To take the pictures again (after the 3D town changes, say): `scene/shoot.cjs`, then `scene/assets.py`; how is at the top of `shoot.cjs`. If the camera or the
 sign moves, `scene/paths.py` gives the new numbers for the CSS.
+
+The picture at the foot of the menu (`assets/town-*.webp`) is the same corner from above, taken the same way with the camera at (-150, 131.6, -560) looking at
+(-215, 36, -380), 44 degrees, and the shadows spread over 330 m.

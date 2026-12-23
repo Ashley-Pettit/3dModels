@@ -195,11 +195,13 @@ export function installKerbs(T, m, plan) {
       const up = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; }, [wide, deep] = plan.size, Att = soil?.geometry.attributes.uv.constructor;  // (the ground's picture covers the whole model, its middle at 0, 0. And the grass is lit as if it were flat, like the ground it joins)
       const parts = [];
       for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], bank: null }; tiles.push(me);
-        if (t.kerb.idx.length) parts.push({ positions: new Float32Array(t.kerb.pos), normals: up(t.kerb.pos.length), colors: new Float32Array(t.kerb.col), indices: t.kerb.idx, matrix: ID, roughness: .95, flatShading: true, onMesh: d => { if (one) { d.material.dispose(); d.material = one; d.castShadow = false; } else { pull(d, -3, -6); one = d.material; } me.meshes.push(d); } });
+        if (t.kerb.idx.length) parts.push({ positions: new Float32Array(t.kerb.pos), normals: up(t.kerb.pos.length), colors: new Float32Array(t.kerb.col), indices: t.kerb.idx, matrix: ID, roughness: .95, flatShading: true, onMesh: d => { if (one) { d.material.dispose(); d.material = one; d.castShadow = false; } else { pull(d, -3, -6); one = d.material; } me.meshes.push(d); d.visible = me.on; } });
         if (soil && t.bank.idx.length) { const P = t.bank.pos, uv = new Float32Array(P.length / 3 * 2); for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3] / wide + .5; uv[i * 2 + 1] = .5 - P[i * 3 + 2] / deep; }
-          parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.bank.idx, matrix: ID, onMesh: d => { d.castShadow = false; d.material.dispose(); d.material = soil.material; d.geometry.setAttribute("uv", new Att(uv, 2)); me.bank = d; me.meshes.push(d); } }); }
+          parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.bank.idx, matrix: ID, onMesh: d => { d.castShadow = false; d.material.dispose(); d.material = soil.material; d.geometry.setAttribute("uv", new Att(uv, 2)); me.bank = d; me.meshes.push(d); d.visible = me.on; } }); }
       }
-      if (parts.length) m.addParts(parts);
+      // (they're laid again in a new model when the graphics change: from scratch, or the kerbs keep the one material from the model that's gone, which has
+      // none of the new one's light on it, and are as black as the road. Ash, 23 December 2026: they'd vanished from a street he was looking at)
+      if (parts.length) { const first = parts[0].onMesh; parts[0].onMesh = d => { one = null; for (const t of tiles) t.meshes.length = 0; first(d); }; m.addParts(parts); }
       (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const y = kerbs.top(x, z); return y != null && y > g ? y : g; } });
       return { ...stats, tiles: tiles.length, corners: corner.length / 9 };
     },

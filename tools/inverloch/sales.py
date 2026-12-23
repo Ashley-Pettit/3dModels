@@ -118,6 +118,47 @@ def place(address, at, taken):
     return best
 
 
+def houses(rows, seen, signs):
+    """The houses on those blocks, for town3d/inverloch-sale-houses.mjs to put a little more detail on (Ash, 23 December 2026: "try to render the houses that
+    are for sale in a little more detail"): [where it is in town.json's list, its ten numbers there, what's along its front, its letterbox]. Along its front:
+    [from, to, 1 or 2], in tenths of a metre from its middle: 1 where a drive runs up to it, 2 where there's some other paving or something stands in the way.
+    The letterbox, on the biggest house of a block only: [x, z, yaw] just inside the block, by the street, near the sign. Sheds are left as they are."""
+    H, first, out = packed("houses", 10), len(TOWN["buildings"]), []
+    for r, sign in zip(rows, signs):
+        lot = Polygon(seen[r["address"]]["block"]).buffer(0); own = sorted((int(i) - first for i in BT.query(lot) if i >= first and BUILT[i].centroid.within(lot) and H[i - first][5] != 1), key=lambda i: -BUILT[i + first].area)
+        for n, i in enumerate(own):
+            if any(o[0] == i for o in out): continue
+            h = H[i]; x, z, hw, hd, t = h[0] / 4, h[1] / 4, h[2] / 20, h[3] / 20, h[4] / 1800 * math.pi; c, s = math.cos(t), math.sin(t); at = lambda a, b: (x + a * c + b * s, z - a * s + b * c); hard = lambda a, b: ground(*at(a, b)) in ("asphalt", "paving")
+            kinds, step = [], .2
+            for k in range(int(hw * 2 / step) + 1):
+                a = -hw + k * step; near = sum(hard(a, hd + b) for b in (.4, .7, 1.0)) >= 2; stands = any(BUILT[j].contains(Point(at(a, hd + b))) for b in (.4, 1.2, 2) for j in BT.query(Point(at(a, hd + b))) if j != i + first)
+                kinds.append(2 if stands else 1 if near and all(hard(a, hd + b) for b in (1.6, 2.6, 3.6, 4.8)) else 2 if near else 0)
+            runs, k = [], 0
+            while k < len(kinds):
+                j = k
+                while j < len(kinds) and kinds[j] == kinds[k]: j += 1
+                if kinds[k]: runs.append([round((-hw + k * step) * 10), round((-hw + (j - 1) * step) * 10), kinds[k]])
+                k = j
+            out.append([i, [int(v) for v in h], runs, letterbox(lot, sign) if n == 0 else 0])
+    return out
+
+
+def letterbox(lot, sign):
+    """Just inside the street edge of the block, a couple of metres along from the sign: [x, z, yaw], or 0 if there's nowhere good."""
+    x, z, yaw = sign; nx, nz = math.sin(yaw), math.cos(yaw); best = None
+    if not lot.contains(Point(x, z)): return 0
+    for side in [k * .25 * s for k in range(6, 25) for s in (1, -1)]:
+        ax, az = x + nz * side, z - nx * side; ray = LineString([(ax, az), (ax + nx * 25, az + nz * 25)]).intersection(lot.exterior)
+        if ray.is_empty or not lot.contains(Point(ax, az)): continue
+        out = min(Point(ax, az).distance(Point(g.coords[0])) for g in getattr(ray, "geoms", [ray])) - .45; px, pz = ax + nx * out, az + nz * out; P = Point(px, pz)
+        if out < -.2 or not lot.contains(P) or ground(px, pz) in ("asphalt", "paving"): continue
+        clear = min(off(BT, P) - 1, off(CARS, P) - 2.2, off(TREES, P) - .8, min((l.distance(P) - w / 2 for l, w in PATHS if l.distance(P) < 20), default=20) - .4, min(l.distance(P) - w / 2 for _, l, w in STREETS) - .8, lot.exterior.distance(P) - .3)
+        if clear < 0: continue
+        bad = abs(side) + .5 * abs(out)
+        if best is None or bad < best[0]: best = (bad, px, pz)
+    return [round(best[1], 1), round(best[2], 1), round(yaw, 3)] if best else 0
+
+
 def build():
     rows = list(csv.DictReader(open(HERE / "sales.csv", encoding="utf8"))); seen = json.loads(PLACES.read_text()) if PLACES.exists() else {}
     for r in rows:
@@ -131,7 +172,8 @@ def build():
         if why.get("at_the_street"): atstreet.append(r["address"])
         if bad > 3: print(f"  look at {r['address']}: {bad:.1f} {why}")
     print("  behind another house, so at the street:", ", ".join(atstreet))
-    return json.dumps({"checked": CHECKED, "sales": out}, separators=(",", ":"), ensure_ascii=False).replace("],[", "],\n[") + "\n"
+    detail = houses(rows, seen, [o[3:6] for o in out]); print(" ", len(detail), "of their houses get more detail,", sum(bool(h[3]) for h in detail), "with a letterbox,", sum(any(q[2] == 1 for q in h[2]) for h in detail), "with a drive up to the front")
+    return json.dumps({"checked": CHECKED, "sales": out, "houses": detail}, separators=(",", ":"), ensure_ascii=False).replace("],[", "],\n[") + "\n"
 
 
 if __name__ == "__main__":
