@@ -2449,6 +2449,10 @@ body.bsadmin .bs-findme { display: none; }  /* (while editing: the bar runs unde
 .bs-admin #bsAdminLine, .bs-admin #bsAdminLine:hover, .bs-admin #bsAdminMarks, .bs-admin #bsAdminMarks:hover { padding: 3px; gap: 0; background: rgba(255, 255, 255, 0.1); }
 .bs-admin #bsAdminLine span, .bs-admin #bsAdminMarks span { height: 100%; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; opacity: 0.8; }
 .bs-admin #bsAdminLine[aria-pressed="true"] span:first-child, .bs-admin #bsAdminLine[aria-pressed="false"] span:last-child, .bs-admin #bsAdminMarks[aria-pressed="true"] span:first-child, .bs-admin #bsAdminMarks[aria-pressed="false"] span:last-child { background: #fff; color: #1b1830; opacity: 1; }
+/* Things: what to put in, one row that slides sideways (two rows of five left a phone 60 px of map to tap) */
+.bs-admin-things { display: flex; gap: 5px; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); padding-right: 22px; } .bs-admin-things[hidden] { display: none; } .bs-admin-things::-webkit-scrollbar { display: none; }
+.bs-admin .bs-admin-things button { flex: 0 0 auto; height: 40px; padding: 0 12px; border-radius: 999px; font-size: 0.74rem; white-space: nowrap; background: rgba(255, 255, 255, 0.1); }
+.bs-admin .bs-admin-things button[aria-pressed="true"], .bs-admin .bs-admin-things button[aria-pressed="true"]:hover { background: #fff; color: #1b1830; }
 .bs-admin-note { margin: 0; padding: 3px 9px 4px; color: var(--bs-ink); font: 600 0.76rem/1.35 var(--ui); opacity: 0.86; }
 .bs-admin-note:empty { display: none; }
 /* the map edits password, asked for by Save the first time on a site (16 px, so an iPhone doesn't zoom in on it: the stick rules) */
@@ -3276,8 +3280,9 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-slides" role="group" aria-label="Street names, tide, time, flood and services"><button class="bs-fly-x bs-ic" type="button" id="bsNamesBtn" data-key="N" aria-pressed="false" aria-label="Street names" title="Show street names (N)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 21h6"/><path d="M5 5h11l3 2.5L16 10H5z"/><path d="M19 12H8l-3 2.5L8 17h11z"/></svg></button><button class="bs-fly-x" type="button" id="bsTideBtn" data-key="K" aria-controls="bsTownTide" aria-expanded="false" title="Tide (K)" hidden>Tide</button><button class="bs-fly-x" type="button" id="bsTimeBtn" aria-controls="bsFlyTimeBox" aria-expanded="false" aria-label="Time of day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="bsTimeBtnT">Time</span></button><button class="bs-fly-x" type="button" id="bsGpsBtn" data-key="I" aria-pressed="false" aria-label="GPS: directions to an address" title="GPS: directions to an address (I)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 20 4l-6.5 16.5-2.3-7.2z"/></svg><span>GPS</span></button><button class="bs-fly-x bs-town-flood" type="button" id="bsTownFlood" data-key="L" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden>Flood</button><button class="bs-fly-x" type="button" id="bsEoBtn" data-key="8" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot" title="Satellite: heat, moisture, ground change, LiDAR and evidence for any spot (8)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4-4 4 4-4 4z"/><path d="m2.5 17.5 4-4 4 4-4 4z"/><path d="m8.5 11.5 4 4"/><path d="m10 10 4 4"/><path d="M15 21a6 6 0 0 0 6-6"/><path d="M15 17.5a2.5 2.5 0 0 0 2.5-2.5"/></svg><span>Satellite</span></button><button class="bs-fly-x" type="button" id="bsLidBtn" data-key="0" aria-pressed="false" aria-label="LiDAR: load a 600 m square of the 1 m LiDAR ground where you are" title="LiDAR: load a 600 m square of the 1 m LiDAR ground where you are (0)" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="15" r="1.6"/><circle cx="10" cy="13" r="1.6"/><circle cx="15" cy="14" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="6" cy="20" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/><path d="M12 3v6M9 6.5 12 9l3-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>LiDAR</span></button><button class="bs-fly-x bs-ic" type="button" id="bsSvcBtn" data-key="9" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" aria-label="Services and site check: pipes, power, lots and applications" title="Pipes and site check: water, sewer, stormwater, power and gas, lots and zoning, development applications (9)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h6.5a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3H21"/><path d="M3 5v6M21 13v6"/></svg><span class="bs-svc-word">Pipes</span></button></div>
     <div class="bs-admin" id="bsAdmin" role="toolbar" aria-label="Edit the map" hidden>
       <div class="bs-admin-row bs-admin-acts"><button type="button" class="bs-admin-ic" id="bsAdminUndo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminCopy" aria-label="Copy edits" title="Copy edits (to paste to Claude)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="bs-admin-ic" id="bsAdminClear" aria-label="Clear all my edits" title="Clear all my edits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="bsAdminSave" aria-label="Save my edits for everyone">Save</button><button type="button" class="bs-admin-ic" id="bsAdminX" aria-label="Stop editing" title="Stop editing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V8a4 4 0 0 1 4-4h2"/><path d="M6 21h6"/><path d="M15 2.8h4.5l-1 3.4h-2.5z"/></svg><span>Light</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
+      <div class="bs-admin-row bs-admin-tools" role="group" aria-label="Tool"><button type="button" data-tool="path" aria-pressed="false"><i style="background:#cfcabd"></i><span>Path</span></button><button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6fa64b"></i><span>Grass</span></button><button type="button" data-tool="road" aria-pressed="false"><i class="rd"></i><span>Road</span></button><button type="button" data-tool="bed" aria-pressed="false" hidden><i class="bd"></i><span>Garden bed</span></button><button type="button" data-tool="park" aria-pressed="false" hidden><i class="pk"></i><span>Car park</span></button><button type="button" data-tool="tree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 7.2 9.8h2.3L5 16.8h14l-4.5-7h2.3z"/><path d="M12 16.8V21"/></svg><span>Tree</span></button><button type="button" data-tool="car" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11.5 6.6 7a2 2 0 0 1 1.9-1.3h7a2 2 0 0 1 1.9 1.3l1.6 4.5"/><rect x="3" y="11.5" width="18" height="5.5" rx="2"/><path d="M6.5 17v2M17.5 17v2"/></svg><span>Car</span></button><button type="button" data-tool="thing" aria-pressed="false" aria-controls="bsAdminThings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18M3 7h18M5 11v7M19 11v7M3 15h18"/></svg><span>Things</span></button><button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Move</span></button><button type="button" data-tool="delete" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 20H10.2l-5.6-5.6a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20"/><path d="m8.6 8.6 6.8 6.8"/></svg><span>Remove</span></button></div>
       <div class="bs-admin-row bs-admin-opts" id="bsAdminOpts" hidden><span class="bs-admin-w" id="bsAdminW" role="group" aria-label="Width" hidden><button type="button" data-w="-1" aria-label="Narrower">&minus;</button><output id="bsAdminWOut"></output><button type="button" data-w="1" aria-label="Wider">+</button></span><button type="button" id="bsAdminLine" aria-label="Straight line" aria-pressed="true" hidden><span aria-hidden="true">Straight</span><span aria-hidden="true">Freehand</span></button><button type="button" id="bsAdminMarks" aria-label="White lines down the middle" aria-pressed="true" hidden><span aria-hidden="true">Lines</span><span aria-hidden="true">No lines</span></button></div>
+      <div class="bs-admin-row bs-admin-things" id="bsAdminThings" role="group" aria-label="What to put in" hidden></div>
       <p class="bs-admin-note" id="bsAdminNote" role="status"></p>
       <form class="bs-admin-pass" id="bsAdminPass" hidden><input class="who" type="text" name="username" autocomplete="username" value="Explore map edits" tabindex="-1" aria-hidden="true" readonly><input type="password" name="password" autocomplete="current-password" placeholder="Map edits password" aria-label="Map edits password" enterkeyhint="go"><button type="submit">Save</button></form>
     </div>
@@ -26561,6 +26566,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Race your friends again", "Walk up to Ash with his flag, pick Let's race, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -1584.5, 393.0, -0.685, -0.1],
+    ["Edit menu: put in and take out more", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Remove and Move now work on Inverloch's own trees, parked cars, street lights and power poles, and Remove on anything drawn, by anyone", -52, -281, 1.2, -0.12],
     ["One lawn round the Environment Centre", "The grass is one lawn from the shops down to the shared path: no brown smudge by the wall, no pale fuzz by the bus stop and no square edges in the Glade. Past the path the foreshore is as it was", -44, -243, 1.061, -0.1],
     ["Bayview roundabout: grass on the corners", "The pale fuzz on the corners is lawn, and the corner with the canopy has concrete with a straight edge. Four parked cars that stood on footpaths are gone", -18, -585, 1.064, -0.1],
     ["The football and netball club rooms, from Rod's photos", "The real pavilion at the Recreation Reserve in place of the grey office block: cream brick with a verandah in the club's gold and blue, two rows of white benches, the raised roof with its row of windows, solar panels, the kiosk, the timekeepers box and the phone tower. Walk along the verandah and round the back", -292.6, -518.4, 2.109, 0.02],
@@ -26821,6 +26827,7 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Race your friends again", "Open GPS, pick Race around Logan, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", 5754.2, -13194.7, 0.292, -0.05],
+    ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", 390.5, 44.5, -2.486, -0.12],
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 5816, -13314, -3.134, 0.1],
@@ -26904,6 +26911,7 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Race your friends again", "Open GPS, pick Race around Moorooka, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -168.7, -278.9, 0.265, -0.05],
+    ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", -223.64, -466.56, 1.401, -.06],
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", -223.64, -466.56, 1.401, -.06],
     ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 390.5, 44.5, -2.486, -0.12],
@@ -62145,7 +62153,10 @@ float anNoise(vec2 p) {
     // small trees or bushes")
     // (and since 20 November 2026, front fences, walls and hedges, the model's own fences, and its street lights: Ash, "As the construction
     // worker let me delete more things": fronts, fences and lights, each the point it was picked by)
-    const GONE_N = { cars: 2, trees: 2, people: 3, addTree: 2, addCar: 3, addLight: 3, noAdd: 2, addSmallTree: 2, addBush: 2, addFlower: 2, fronts: 2, fences: 2, lights: 2 };
+    const GONE_N = { cars: 2, trees: 2, people: 3, addTree: 2, addCar: 3, addLight: 3, noAdd: 2, addSmallTree: 2, addBush: 2, addFlower: 2, fronts: 2, fences: 2, lights: 2,
+      // (since 23 December 2026: Ash, "make sure I can add and remove all normal things". addThing: a bench, a bin, a fence and so on, [x, z, heading, which
+      // (edit-things.mjs)]; poles: Inverloch's own power poles; noPaint: something drawn that's already saved for everyone, by where its line starts)
+      addThing: 4, poles: 2, noPaint: 2 };
     const blank = () => ({ v: 1, paint: [], gone: Object.fromEntries(Object.keys(GONE_N).map(k => [k, []])) });
     const tidy = o => { const b = blank(); if (!o || typeof o !== "object") return b;
       for (const s of Array.isArray(o.paint) ? o.paint : []) if (s && [1, 2, 3, 4, 5].includes(s.k) && s.w > 0 && s.w <= 40 && Array.isArray(s.p) && s.p.length >= 2 && s.p.length % 2 === 0 && s.p.every(Number.isFinite)) b.paint.push({ k: s.k, w: +s.w, p: s.p.map(r2), ...(s.k === 2 && s.n ? { n: 1 } : {}) });  // (n: a road with no white lines)
@@ -62163,21 +62174,30 @@ float anNoise(vec2 p) {
     const layers = () => [pub, sent, fresh, asked, mine, ...(look ? [look] : [])];
     // the trees, parked cars and street lights put in, drawn by the app (each its own small mesh; at most 300), redrawn when they change
     let addMesh = [], addKey = "";
+    // the things themselves, and taking out Inverloch's own trees, street lights and power poles: a file of its own, fetched when the bar's opened or when an
+    // edit needs it. What it brings goes in once no thumb's on a stick (applyStill)
+    let kit = null, own = null, kitting = null; const kitLoad = () => kitting ||= import(new URL("edit-things.mjs?v=1", new URL(TOWN3D, document.baseURI))).then(k => { if (T.dead) return; kit = k; if (cfg.place === "inv" && window.__inv?.scene) own = k.invOwn(window.__inv, (x, z) => m.groundAt(x, z)); thingRow(); applyStill(); }).catch(e => { console.warn("The edit menu's things couldn't be loaded", e); kitting = null; });
+    let thingRow = () => {};
     const drawAdds = L => { const no = L.flatMap(e => e.gone.noAdd), keep = g => !no.some(q => Math.hypot(q[0] - g[0], q[1] - g[1]) < 1.2);
       const items = [...L.flatMap(e => e.gone.addTree).filter(keep).map(g => ["tree", g]), ...L.flatMap(e => e.gone.addCar).filter(keep).map(g => ["car", g]), ...L.flatMap(e => e.gone.addLight).filter(keep).map(g => ["light", g]),
-        ...L.flatMap(e => e.gone.addSmallTree).filter(keep).map(g => ["small", g]), ...L.flatMap(e => e.gone.addBush).filter(keep).map(g => ["bush", g]), ...L.flatMap(e => e.gone.addFlower).filter(keep).map(g => ["flowers", g])].slice(0, 400);
+        ...L.flatMap(e => e.gone.addSmallTree).filter(keep).map(g => ["small", g]), ...L.flatMap(e => e.gone.addBush).filter(keep).map(g => ["bush", g]), ...L.flatMap(e => e.gone.addFlower).filter(keep).map(g => ["flowers", g]),
+        ...(kit ? L.flatMap(e => e.gone.addThing).filter(keep).map(g => ["thing", g]) : [])].slice(0, 400);
       const k = JSON.stringify(items); if (k === addKey) return; addKey = k; addMesh.forEach(h => { try { h.remove(); } catch {} }); addMesh = [];
       const THREE = BS.B.THREE, M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler(), V4 = new THREE.Vector3(), ONE4 = new THREE.Vector3(1, 1, 1), V4b = new THREE.Vector3(), COLS = ["#f2f2ee", "#b8bcc2", "#2d5ea8", "#a8262c", "#5c6670", "#3f6b4a"];
-      for (const [kind, g] of items) { const y = m.groundAt(g[0], g[1]), parts = kind === "tree" || kind === "small" ? townPlaneParts(undefined, "tree") : kind === "car" ? townPlaneParts(COLS[Math.abs(Math.round(g[0] * 7 + g[1] * 3)) % COLS.length], "sedan") : kind === "bush" || kind === "flowers" ? townPlaneParts("m" + Math.abs(Math.round(g[0] * 13 + g[1] * 7)) % 5, kind) : townPlaneParts(undefined, "lightpole");
+      for (const [kind, g] of items) { const y = m.groundAt(g[0], g[1]), parts = kind === "thing" ? kit.thingParts(g[3]) : kind === "tree" || kind === "small" ? townPlaneParts(undefined, "tree") : kind === "car" ? townPlaneParts(COLS[Math.abs(Math.round(g[0] * 7 + g[1] * 3)) % COLS.length], "sedan") : kind === "bush" || kind === "flowers" ? townPlaneParts("m" + Math.abs(Math.round(g[0] * 13 + g[1] * 7)) % 5, kind) : townPlaneParts(undefined, "lightpole");
         const sc = kind === "small" ? 0.55 : 1, mx = M4.compose(V4.set(g[0], y, g[1]), Q4.setFromEuler(E4.set(0, g[2] ?? (g[0] * 3.1 + g[1]) % 6.28, 0, "YXZ")), V4b.set(sc, sc, sc)).elements.slice();
         try { addMesh.push(m.addParts(parts.map(q => ({ ...q, matrix: mx })))); } catch {} } };
     // planting from outside the tools (the possum): into your own edits, as if tapped with the tool
     A.plant = (kind, x, z) => { if (!GONE_N[kind]) return false; mine.gone[kind].push([r2(x), r2(z)]); ops.push({ gone: kind }); save(); apply(); count(); return true; };
     A.adds = () => layers().flatMap(e => [...e.gone.addTree, ...e.gone.addCar]);  // (the possum and the cars could use them later)
+    // (something drawn and saved for everyone, since taken out)
+    const drawn = L => { const no = L.flatMap(e => e.gone.noPaint); return L.flatMap(e => e.paint).filter(s => !no.some(q => q[0] === s.p[0] && q[1] === s.p[1])); };
     const apply = () => { const L = layers(); drawAdds(L);
+      if (!kit && L.some(e => e.gone.addThing.length || (cfg.place === "inv" && (e.gone.trees.length || e.gone.lights.length || e.gone.poles.length)))) kitLoad();
+      own?.setGone({ trees: L.flatMap(e => e.gone.trees), lights: L.flatMap(e => e.gone.lights), poles: L.flatMap(e => e.gone.poles) });
       // (front fences: the app's own houses; the model's fences and street lights: the model, setMore, moorooka-model.js ?v=47)
       if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: L.flatMap(e => e.gone.fences), lights: L.flatMap(e => e.gone.lights) }); }
-      m.setGroundEdits([...L.flatMap(e => e.paint), ...(draft ? [draft] : [])]);
+      m.setGroundEdits([...drawn(L), ...(draft ? [draft] : [])]);
       m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
@@ -62217,11 +62237,11 @@ float anNoise(vec2 p) {
       bed: { k: 4, w: 1.5, min: 0.5, max: 10, step: 0.5, straight: false, col: "#5a4330", say: "Drag to make a garden bed." },
       park: { k: 5, w: 16, min: 5, max: 40, step: 0.5, straight: true, col: "#3a3d42", say: "Drag along a car park: bays are marked down its sides." },
       tree: { put: "addTree", say: "Tap the ground to plant a tree." }, car: { put: "addCar", say: "Tap the ground to park a car, facing the way you're looking." },
-      light: { put: "addLight", say: "Tap the ground to stand a street light, its arm reaching the way you're looking." },
+      thing: { put: "addThing", say: "Pick one, then tap the ground. It faces you." },
       // Move (Ash, 15 November 2026: "more options of what to change including moving those white blocks on the ground", "Concrete, and other things"):
       // tap a thing to pick it up, then tap where it goes
-      move: { say: "Tap something to pick it up (something drawn, a parked car, a tree, or anything put in), then tap where it goes." },
-      delete: { say: "Tap what to take out: a fence, wall or hedge, a street light, a tree, a parked car, a person, or something drawn. Undo puts it back." } };
+      move: { say: cfg.place === "inv" ? "Tap something to pick it up (a car, a tree, a street light, a power pole, or anything put in or drawn), then tap where it goes." : "Tap something to pick it up (something drawn, a parked car, a tree, or anything put in), then tap where it goes." },
+      delete: { say: cfg.place === "inv" ? "Tap what to take out: a tree, a parked car, a street light, a power pole, or anything put in or drawn. Undo puts it back." : cfg.place === "logan" ? "Tap what to take out: anything put in or drawn. Undo puts it back." : "Tap what to take out: a fence, wall or hedge, a street light, a tree, a parked car, a person, or something drawn. Undo puts it back." } };
     if (cfg.place === "inv") { TOOLS.path.w = 1.5; TOOLS.road.w = 6.5; for (const t of ["bed", "park"]) { const b = bar.querySelector(`[data-tool="${t}"]`); if (b) b.hidden = false; } bar.querySelector(".bs-admin-tools")?.classList.add("town10"); }
     else { for (const t of ["bed", "park"]) { delete TOOLS[t]; const b = bar.querySelector(`[data-tool="${t}"]`); if (b) b.hidden = true; } bar.querySelector(".bs-admin-tools")?.classList.remove("town10"); }
     let pref = {}; try { pref = JSON.parse(localStorage.getItem("an3d-admin") || "{}") || {}; } catch {}
@@ -62230,6 +62250,9 @@ float anNoise(vec2 p) {
     const straight = () => pref[A.tool + "S"] ?? TOOLS[A.tool].straight;
     // a road without its white lines (Ash, 23 December 2026: "I want to be able to draw a road without lines"). Inverloch's only: a road drawn in the other towns has none
     const marks = $("bsAdminMarks"), canMark = () => A.tool === "road" && cfg.place === "inv", bare = () => canMark() && pref.roadBare ? { n: 1 } : {};
+    // Things: which one's in hand (a street light is the one there was before, with its arm the way you're looking)
+    const things = $("bsAdminThings"), LIGHT = "light", inHand = () => pref.thing || LIGHT;
+    thingRow = () => { if (!kit || things.childElementCount) return; for (const [id, name] of [[LIGHT, "Street light"], ...kit.THINGS.map(t => [t[1], t[2]])]) { const b = document.createElement("button"); b.type = "button"; b.dataset.thing = id; b.textContent = name; things.append(b); } show(); };
     const ops = [];  // what was done since the toolbar opened, newest last, for Undo
     const say = (text, ms) => { note.textContent = text; clearTimeout(say.t); if (ms) say.t = setTimeout(count, ms); };
     // the line under the tools says what the tool in hand does; Save carries how many edits are waiting on this device
@@ -62243,6 +62266,7 @@ float anNoise(vec2 p) {
       const paint = !!A.tool && !!TOOLS[A.tool].k;  /* (Path, Grass and Road. Move was counted as one: it has no width, so picking it stopped here with an error, the line under the tools stayed as it was and, picked first, it never took the touch) */
       $("bsAdminW").hidden = line.hidden = $("bsAdminOpts").hidden = !paint;
       if (paint) { wOut.textContent = width().toFixed(1) + " m"; line.setAttribute("aria-pressed", String(straight())); }
+      things.hidden = A.tool !== "thing"; for (const b of things.children) b.setAttribute("aria-pressed", String(b.dataset.thing === inHand()));
       marks.hidden = !canMark(); marks.setAttribute("aria-pressed", String(!pref.roadBare));
       document.body.classList.toggle("bsadmin-tool", !!A.tool); count(); };
     // the line being drawn, over the view: instant, while the ground itself catches up a few times a second
@@ -62258,15 +62282,16 @@ float anNoise(vec2 p) {
         if (far > 0.12) { keepPt[at] = 1; todo.push([a, at], [at, b]); } }
       const out = []; for (let i = 0; i < n; i++) if (keepPt[i]) out.push(p[i * 2], p[i * 2 + 1]); return out; };
     const length = p => { let L = 0; for (let i = 2; i < p.length; i += 2) L += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return L; };
-    const strokeAt = (x, z) => { for (let i = mine.paint.length - 1; i >= 0; i--) { const s = mine.paint[i], p = s.p;
+    const strokeAt = (x, z, list = mine.paint) => { for (let i = list.length - 1; i >= 0; i--) { const s = list[i], p = s.p;
         for (let a = 0; a < Math.max(1, p.length / 2 - 1); a++) { const b = Math.min(a + 1, p.length / 2 - 1), ax = p[a * 2], az = p[a * 2 + 1], dx = p[b * 2] - ax, dz = p[b * 2 + 1] - az, L = dx * dx + dz * dz;
           const t = L ? bsClamp(((x - ax) * dx + (z - az) * dz) / L, 0, 1) : 0; if (Math.hypot(x - ax - dx * t, z - az - dz * t) <= s.w / 2) return i; } }
       return -1; };
     // what stands under a tap that the model's own picking doesn't know: a front fence, wall or hedge (T.housesLite), one of the model's
     // fences (m.fenceSegs(): x0, z0, x1, z1 in decimetres; none on the light setting), a street light (window.anLampSpots). Each is a flat panel (a light, a line up
     // its pole): it's hit when the tap is inside it on the screen, or within 26 px of its middle line; the nearest to the eye wins
-    const pickMore = (cx, cy, cam) => { if (cfg.place !== "moo" || !cam) return null;
-      const r0 = box.getBoundingClientRect(), w = r0.width, h = r0.height, f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360);
+    // (and in every town what's been put in, wherever on it the tap lands; and in Inverloch its own trees, parked cars, street lights and power poles)
+    const pickMore = (cx, cy, cam) => { if (!cam) return null;
+      const r0 = box.getBoundingClientRect(), w = r0.width, h = r0.height, f = 1 / Math.tan(((m.fov ? m.fov() : cfg.place === "inv" && window.__inv?.camera?.fov || 50) * Math.PI) / 360);
       const cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
       const P = (x, y, z) => { const ax = x - cam.x, ay = y - cam.y, az = z - cam.z, d = ax * fx + ay * fy + az * fz; return d < 0.5 ? null : [r0.left + w / 2 + (ax * rx + az * rz) / d * f * (h / 2), r0.top + h / 2 - (ax * ux + ay * uy + az * uz) / d * f * (h / 2), d]; };
       const segD = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = bsClamp(((cx - a[0]) * dx + (cy - a[1]) * dy) / L, 0, 1); return [Math.hypot(cx - a[0] - dx * t, cy - a[1] - dy * t), a[2] + (b[2] - a[2]) * t]; };
@@ -62277,6 +62302,17 @@ float anNoise(vec2 p) {
         const [px, depth] = segD(mean(A, D), mean(B, C)), d = inside ? 0 : px; if (d < 26 && (!best || depth < best.depth - 0.5 || (Math.abs(depth - best.depth) <= 0.5 && d < best.px))) best = { ...o, px: d, depth }; };
       const L = layers(), out = k => L.flatMap(e => e.gone[k]), hasNear = (list, x, z, r) => list.some(q => Math.hypot(q[0] - x, q[1] - z) < r);
       const goneF = out("fronts"), goneM = out("fences"), goneL = out("lights");
+      // something standing: a line up its middle, hit within its own width of it (22 px at least)
+      const stand = (o, x, z, y0, y1, wide) => { if (!near(x, z)) return; const g = m.groundAt(x, z), A = P(x, g + y0, z), B = P(x, g + y1, z); if (!A || !B) return; const [px, depth] = segD(A, B), reach = Math.max(22, wide / depth * f * (h / 2)); if (px < reach && (!best || depth < best.depth - 0.5 || (Math.abs(depth - best.depth) <= 0.5 && px < best.px))) best = { ...o, px, depth }; };
+      const noA = out("noAdd"), HIGH = { addTree: [0.3, 5, 1.6], addSmallTree: [0.2, 2.8, 0.9], addCar: [0.4, 1.2, 1.7], addLight: [0, 8.2, 0.3], addBush: [0.1, 0.9, 0.6], addFlower: [0, 0.4, 0.6] };
+      for (const e of L) for (const kind of ADDS) for (const q of e.gone[kind]) { if (hasNear(noA, q[0], q[1], 1.2)) continue; const t = kind === "addThing" ? kit?.thingOf(q[3]) : null, H = t ? [0.1, t[1] === "pole" ? 9 : t[1] === "giveway" || t[1] === "stop" ? 2.8 : 0.9, t[3] ? 1.3 : 0.7] : HIGH[kind]; if (H) stand({ type: "add", add: kind, q, own: e === mine }, q[0], q[1], ...H); }
+      if (cfg.place === "inv") { const goneT = out("trees"), goneP = out("poles"), goneC = [...out("cars"), ...(T.hideCars || []), ...(T.tidyCars || [])];
+        for (const t of own?.trees || []) if (near(t.x, t.z) && !t.gone && !hasNear(goneT, t.x, t.z, 0.6)) stand({ type: "tree", x: t.x, z: t.z }, t.x, t.z, 0.2, t.h * 0.85, t.r * 0.6);
+        for (const t of own?.lights || []) if (near(t.x, t.z) && !t.gone) stand({ type: "light", key: [r2(t.x), r2(t.z)], x: t.x, z: t.z }, t.x, t.z, 0, 8.2, 0.3);
+        for (const t of own?.poles || []) if (near(t.x, t.z) && !t.gone && !hasNear(goneP, t.x, t.z, 0.8)) stand({ type: "pole", key: [r2(t.x), r2(t.z)], x: t.x, z: t.z }, t.x, t.z, 0, 9, 0.3);
+        for (const c of window.__inv?.life?.parkedAt?.values?.() || []) if (near(c.x, c.z) && !hasNear(goneC, c.x, c.z, 0.3)) stand({ type: "car", x: c.x, z: c.z, heading: c.heading }, c.x, c.z, 0.4, 1.2, 1.7);
+        return best; }
+      if (cfg.place !== "moo") return best;
       for (const q of T.housesLite?.fronts || []) if (near(q.mid[0], q.mid[1]) && !hasNear(goneF, q.mid[0], q.mid[1], 1.2)) panel({ type: "front", key: q.mid, name: q.name }, q.x0, q.z0, q.x1, q.z1, 0, q.hi);
       const FS = m.fenceSegs?.(); if (FS) for (let l = 0; l + 3 < FS.length; l += 4) { const x0 = FS[l] / 10, z0 = FS[l + 1] / 10, x1 = FS[l + 2] / 10, z1 = FS[l + 3] / 10, mx = r2((x0 + x1) / 2), mz = r2((z0 + z1) / 2);
         if (Math.hypot(x1 - x0, z1 - z0) < 1 || !near(mx, mz) && !near(x0, z0) || hasNear(goneM, mx, mz, 0.6)) continue; panel({ type: "fence", key: [mx, mz] }, x0, z0, x1, z1, 0, 1.6); }
@@ -62285,39 +62321,50 @@ float anNoise(vec2 p) {
       return best; };
     const takeOut = (cx, cy) => { const g0 = m.groundUnder(cx, cy);
       // something put in (a tree, car or street light): one of yours goes; a published one is taken back out
-      if (g0) { for (const kind of ["addTree", "addCar", "addLight", "addSmallTree", "addBush", "addFlower"]) { const r = kind === "addCar" ? 2.6 : kind === "addTree" ? 1.8 : 1.2;
-          const i = mine.gone[kind].findIndex(q => Math.hypot(q[0] - g0.x, q[1] - g0.z) < r); if (i >= 0) { mine.gone[kind].splice(i, 1); save(); apply(); count(); return say("Taken out.", 2000); }
-          const o = layers().filter(e => e !== mine).flatMap(e => e.gone[kind]).find(q => Math.hypot(q[0] - g0.x, q[1] - g0.z) < r);
+      const by = (kind, q, g) => kind === "addThing" && kit ? kit.onThing(q, g.x, g.z) : Math.hypot(q[0] - g.x, q[1] - g.z) < (kind === "addCar" ? 2.6 : kind === "addTree" ? 1.8 : 1.2);
+      if (g0) { for (const kind of ADDS) {
+          const i = mine.gone[kind].findIndex(q => by(kind, q, g0)); if (i >= 0) { ops.push({ snap: JSON.stringify({ g: mine.gone, p: mine.paint }) }); mine.gone[kind].splice(i, 1); save(); apply(); count(); return say("Taken out.", 2000); }  /* (Undo took back the thing before it: nothing was kept for this one) */
+          const o = layers().filter(e => e !== mine).flatMap(e => e.gone[kind]).find(q => by(kind, q, g0) && !layers().some(e => e.gone.noAdd.some(o => Math.hypot(o[0] - q[0], o[1] - q[1]) < 1.2)));
           if (o) { mine.gone.noAdd.push([o[0], o[1]]); ops.push({ gone: "noAdd" }); save(); apply(); count(); return say("Taken out.", 2000); } } }
       const cam = m.getCamera?.(), more = pickMore(cx, cy, cam), th0 = m.pickThing(cx, cy), g = g0;
       const th = more && (!th0 || !cam || more.depth < Math.hypot(th0.x - cam.x, th0.z - cam.z) - 0.8) ? more : th0;
-      if (th?.type === "front") { mine.gone.fronts.push(th.key); ops.push({ gone: "fronts" }); say(`${th.name} taken out.`, 2500); }
+      if (th?.type === "add") { if (th.own) { const at = mine.gone[th.add].indexOf(th.q); ops.push({ snap: JSON.stringify({ g: mine.gone, p: mine.paint }) }); mine.gone[th.add].splice(at, 1); } else { mine.gone.noAdd.push([th.q[0], th.q[1]]); ops.push({ gone: "noAdd" }); } say("Taken out.", 2000); }
+      else if (th?.type === "pole") { mine.gone.poles.push(th.key); ops.push({ gone: "poles" }); say("Power pole taken out, and the lines to it.", 2500); }
+      else if (th?.type === "front") { mine.gone.fronts.push(th.key); ops.push({ gone: "fronts" }); say(`${th.name} taken out.`, 2500); }
       else if (th?.type === "fence") { mine.gone.fences.push(th.key); ops.push({ gone: "fences" }); say("Fence taken out.", 2500); }
       else if (th?.type === "light") { mine.gone.lights.push(th.key); ops.push({ gone: "lights" }); say("Street light taken out.", 2500); }
       else if (th?.type === "car") { mine.gone.cars.push([r2(th.x), r2(th.z)]); ops.push({ gone: "cars" }); say("Parked car taken out.", 2500); }
       else if (th?.type === "tree") { mine.gone.trees.push([r2(th.x), r2(th.z)]); ops.push({ gone: "trees" }); say("Tree taken out.", 2500); }
       else if (th?.type === "person") { mine.gone.people.push([r2(th.x), r2(th.z), 12]); ops.push({ gone: "people" }); say("No one walks within 12 m of there now.", 3000); }
-      else { const i = g ? strokeAt(g.x, g.z) : -1; if (i < 0) return say("Nothing to take out there. Tap right on it: a fence, a street light, a tree, a parked car, a person, or something drawn.", 3500);
+      else { const i = g ? strokeAt(g.x, g.z) : -1;
+        // (not one of yours: something drawn that's saved for everyone)
+        if (i < 0) { const all0 = g ? drawn(layers().filter(e => e !== mine)).filter(s => !mine.gone.noPaint.some(q => q[0] === s.p[0] && q[1] === s.p[1])) : [], k = g ? strokeAt(g.x, g.z, all0) : -1; if (k >= 0) { mine.gone.noPaint.push([all0[k].p[0], all0[k].p[1]]); ops.push({ gone: "noPaint" }); save(); apply(); return say("Taken out.", 2500); } }
+        if (i < 0) return say("Nothing to take out there. " + (cfg.place === "inv" ? "Tap right on it: a tree, a parked car, a street light, a power pole, or something put in or drawn." : cfg.place === "logan" ? "Tap right on something put in or drawn." : "Tap right on it: a fence, a street light, a tree, a parked car, a person, or something drawn."), 3500);
         ops.push({ back: mine.paint[i], at: i }); mine.paint.splice(i, 1); say("Stroke taken out.", 2500); }
       save(); apply(); };
     // the Move tool: the first tap picks a thing up, the second puts it there (a stroke keeps its shape; a parked car or a tree of the
     // model's is taken out where it was and one put in where it goes; anything put in just moves)
     let held = null;
-    const ADDS = ["addTree", "addCar", "addLight", "addSmallTree", "addBush", "addFlower"], ADD_R = { addCar: 2.6, addTree: 1.8 };
+    const ADDS = ["addThing", "addTree", "addCar", "addLight", "addSmallTree", "addBush", "addFlower"], ADD_R = { addCar: 2.6, addTree: 1.8 };
     const moveTap = (cx, cy) => { const g = m.groundUnder(cx, cy);
       if (held) { if (!g) return say("That missed the ground. Tap where it should go.", 2500); const H = held; held = null;
         ops.push({ snap: JSON.stringify({ g: mine.gone, p: mine.paint }) });  // Undo puts it back where it was (Ash, 6 December 2026, "i cant undo moving a car as consturction worker")
         if (H.stroke) { const s = mine.paint[mine.paint.indexOf(H.stroke)]; if (s) { const dx = g.x - H.x, dz = g.z - H.z; s.p = s.p.map((v, i) => r2(v + (i % 2 ? dz : dx))); } }
-        else if (H.add) { if (H.own) { H.q[0] = r2(g.x); H.q[1] = r2(g.z); } else { mine.gone.noAdd.push([H.q[0], H.q[1]]); mine.gone[H.add].push(H.q.length > 2 ? [r2(g.x), r2(g.z), H.q[2]] : [r2(g.x), r2(g.z)]); } }
+        else if (H.add) { if (H.own) { H.q[0] = r2(g.x); H.q[1] = r2(g.z); } else { mine.gone.noAdd.push([H.q[0], H.q[1]]); mine.gone[H.add].push([r2(g.x), r2(g.z), ...H.q.slice(2)]); } }
+        else if (H.light) { mine.gone.lights.push(H.light); mine.gone.addLight.push([r2(g.x), r2(g.z), r2(BS.fly.yaw + Math.PI)]); }
+        else if (H.pole) { mine.gone.poles.push(H.pole); mine.gone.addThing.push([r2(g.x), r2(g.z), r2(BS.fly.yaw), kit.THINGS.find(t => t[1] === "pole")[0]]); }
         else if (H.car) { mine.gone.cars.push([r2(H.x), r2(H.z)]); mine.gone.addCar.push([r2(g.x), r2(g.z), r2(H.h ?? BS.fly.yaw + Math.PI)]); }
         else if (H.tree) { mine.gone.trees.push([r2(H.x), r2(H.z)]); mine.gone.addTree.push([r2(g.x), r2(g.z)]); }
         save(); apply(); count(); return say(`${H.name} moved. Undo puts it back.`, 2200); }
-      if (!g) return say("That missed the ground.", 2000);
-      for (const kind of ADDS) { const r = ADD_R[kind] || 1.2, i = mine.gone[kind].findIndex(q => Math.hypot(q[0] - g.x, q[1] - g.z) < r);
+      const more = cfg.place === "moo" ? null : pickMore(cx, cy, m.getCamera?.());  // (Inverloch's own, and what's been put in, wherever on it the tap lands)
+      if (more?.type === "add") { held = { add: more.add, own: more.own, q: more.own ? more.q : more.q.slice(), name: more.add === "addCar" ? "Car" : more.add === "addLight" ? "Street light" : more.add === "addThing" ? kit?.thingOf(more.q[3])?.[2] || "Thing" : "Planting" }; return say("Picked up. Now tap where it goes.", 3000); }
+      if (more?.type === "light" || more?.type === "pole") { held = { [more.type]: more.key, name: more.type === "light" ? "Street light" : "Power pole" }; return say(`${held.name} picked up. Now tap where it goes.`, 3000); }
+      if (!g && !more) return say("That missed the ground.", 2000);
+      if (g) for (const kind of ADDS) { const r = ADD_R[kind] || 1.2, i = mine.gone[kind].findIndex(q => Math.hypot(q[0] - g.x, q[1] - g.z) < r);
         if (i >= 0) { held = { add: kind, own: true, q: mine.gone[kind][i], name: kind === "addCar" ? "Car" : kind === "addLight" ? "Street light" : "Planting" }; return say(`Picked up. Now tap where it goes.`, 3000); }
         const o = layers().filter(e => e !== mine).flatMap(e => e.gone[kind]).find(q => Math.hypot(q[0] - g.x, q[1] - g.z) < r);
         if (o) { held = { add: kind, own: false, q: o.slice(), name: kind === "addCar" ? "Car" : kind === "addLight" ? "Street light" : "Planting" }; return say("Picked up. Now tap where it goes.", 3000); } }
-      const th = m.pickThing?.(cx, cy);
+      const th = more || m.pickThing?.(cx, cy);
       if (th?.type === "car") { held = { car: true, x: th.x, z: th.z, h: th.heading, name: "Parked car" }; return say("Parked car picked up. Now tap where it goes.", 3000); }
       if (th?.type === "tree") { held = { tree: true, x: th.x, z: th.z, name: "Tree" }; return say("Tree picked up. Now tap where it goes.", 3000); }
       const i = strokeAt(g.x, g.z); if (i >= 0) { held = { stroke: mine.paint[i], x: g.x, z: g.z, name: ["", "Grass", "Road", "Path"][mine.paint[i].k] || "Stroke" }; return say(`${held.name} picked up. Now tap where that spot should go.`, 3500); }
@@ -62343,8 +62390,10 @@ float anNoise(vec2 p) {
       if (A.tool === "move") { if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 12) moveTap(e.clientX, e.clientY); return true; }
       if (TOOLS[A.tool].put) { if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) >= 12) return true;  // a tap puts one in; a drag moves the view
         const g = m.groundUnder(e.clientX, e.clientY); if (!g) { say("That missed the ground.", 2000); return true; }
-        const kind = TOOLS[A.tool].put, h = r2(BS.fly.yaw + Math.PI); mine.gone[kind].push(kind === "addTree" ? [r2(g.x), r2(g.z)] : [r2(g.x), r2(g.z), h]); ops.push({ gone: kind });
-        save(); apply(); count(); say({ addTree: "Tree planted.", addSmallTree: "Small tree planted.", addBush: "Bush planted.", addFlower: "Flowers planted.", addCar: "Car parked.", addLight: "Street light up." }[kind] + " Undo takes it back.", 2500); return true; }
+        const one = A.tool === "thing" && inHand() !== LIGHT ? kit?.THINGS.find(t => t[1] === inHand()) : null, kind = A.tool === "thing" && !one ? "addLight" : TOOLS[A.tool].put, h = r2(BS.fly.yaw + Math.PI);
+        const row = one && kit.snapRow(one[0], g.x, g.z, layers().flatMap(e => e.gone.addThing));  // (a fence or a hedge carries on from the end of the last)
+        mine.gone[kind].push(one ? [r2(row ? row.x : g.x), r2(row ? row.z : g.z), r2(row ? row.h : BS.fly.yaw), one[0]] : kind === "addTree" ? [r2(g.x), r2(g.z)] : [r2(g.x), r2(g.z), h]); ops.push({ gone: kind });
+        save(); apply(); count(); say(one ? `${one[2]} put in. Undo takes it back.` : { addTree: "Tree planted.", addSmallTree: "Small tree planted.", addBush: "Bush planted.", addFlower: "Flowers planted.", addCar: "Car parked.", addLight: "Street light up." }[kind] + " Undo takes it back.", 2500); return true; }
       draft = null; let pts = p.pts ? (straight() ? p.pts : thin(p.pts)).map(r2) : null;
       if (pts && length(pts) < 0.4) pts = A.tool === "grass" ? pts.slice(0, 2) : null;  // a tap: a dot of grass, or nothing
       if (pts) { mine.paint.push({ k: TOOLS[A.tool].k, w: width(), p: pts, ...bare() }); ops.push({ paint: 1 }); save(); count(); }
@@ -62464,9 +62513,9 @@ float anNoise(vec2 p) {
       for (const [k, one, many] of [[3, "path or concrete", "paths or concrete"], [2, "road", "roads"], [1, "grass", "grass"]]) { const S = e.paint.filter(s => s.k === k); if (!S.length) continue;
         const L = S.reduce((n, s) => n + len(s.p), 0), w = S.reduce((n, s) => n + s.w, 0) / S.length; out.push(`${S.length === 1 ? (k === 1 ? "Grass" : "A " + one) : S.length + " " + many} ${k === 1 ? "painted" : "laid"}, ${Math.max(1, Math.round(L))} m long, ${w.toFixed(1)} m wide`); }
       const n = k => e.gone[k].length, pl = (c, a, b) => c ? `${c} ${c === 1 ? a : b}` : "";
-      const put = [pl(n("addTree"), "tree", "trees"), pl(n("addSmallTree"), "small tree", "small trees"), pl(n("addBush"), "bush", "bushes"), pl(n("addFlower"), "flower bed", "flower beds"), pl(n("addCar"), "parked car", "parked cars"), pl(n("addLight"), "street light", "street lights")].filter(Boolean);
+      const put = [pl(n("addTree"), "tree", "trees"), pl(n("addSmallTree"), "small tree", "small trees"), pl(n("addBush"), "bush", "bushes"), pl(n("addFlower"), "flower bed", "flower beds"), pl(n("addCar"), "parked car", "parked cars"), pl(n("addLight"), "street light", "street lights"), ...(kit ? kit.THINGS.map(t => pl(e.gone.addThing.filter(q => q[3] === t[0]).length, t[2].toLowerCase(), t[2].toLowerCase().replace(/ch$/, "che") + "s")) : [pl(n("addThing"), "thing", "things")])].filter(Boolean);
       if (put.length) out.push("Put in: " + put.join(", "));
-      const gone = [pl(n("fronts"), "front fence", "front fences"), pl(n("fences"), "fence", "fences"), pl(n("lights"), "street light", "street lights"), pl(n("cars"), "parked car", "parked cars"), pl(n("trees"), "tree", "trees"), pl(n("people"), "walker", "walkers"), pl(n("noAdd"), "thing someone put in", "things others put in")].filter(Boolean);
+      const gone = [pl(n("fronts"), "front fence", "front fences"), pl(n("fences"), "fence", "fences"), pl(n("lights"), "street light", "street lights"), pl(n("cars"), "parked car", "parked cars"), pl(n("trees"), "tree", "trees"), pl(n("people"), "walker", "walkers"), pl(n("poles"), "power pole", "power poles"), pl(n("noPaint"), "drawn piece", "drawn pieces"), pl(n("noAdd"), "thing someone put in", "things others put in")].filter(Boolean);
       if (gone.length) out.push("Taken out: " + gone.join(", "));
       return out; };
     const streetNear = async e => { const p = e.paint[0]?.p || KINDS.map(k => e.gone[k][0]).find(Boolean); if (!p) return "";
@@ -62543,9 +62592,10 @@ float anNoise(vec2 p) {
         say(why, 10000); if (bar.hidden) toast(why, 8000); } };
     const on = [], bin = clear.innerHTML;
     const listen = (el, f) => { el.addEventListener("click", f); on.push([el, f]); };
-    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; passBox.hidden = true; passIn.value = ""; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (!open) { A.tool = null; done(); } show(); });
+    listen(btn, () => { const open = bar.hidden; bar.hidden = !open; passBox.hidden = true; passIn.value = ""; btn.setAttribute("aria-pressed", String(open)); document.body.classList.toggle("bsadmin", open); if (open) kitLoad(); else { A.tool = null; done(); } show(); });
     listen(bar, e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.tool) { A.tool = A.tool === b.dataset.tool ? null : b.dataset.tool; done(); show(); }
+      else if (b.dataset.thing) { pref.thing = b.dataset.thing; keep(); show(); if (pref.thing === "fence" || pref.thing === "hedge") say("Tap the ground. Tap by the end of the last one and it joins on.", 5000); }
       else if (b.dataset.w) { const t = TOOLS[A.tool]; pref[A.tool + "W"] = r2(bsClamp(width() + t.step * +b.dataset.w, t.min, t.max)); keep(); show(); }
       else if (b === line) { pref[A.tool + "S"] = !straight(); keep(); show(); }
       else if (b === marks) { pref.roadBare = !pref.roadBare; keep(); show(); }
