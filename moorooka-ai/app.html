@@ -512,7 +512,7 @@ The same box sits on the home page and at the top of Local jobs. */
   .jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero.jhero{margin:18px 0 22px;padding:32px 32px 0;border-radius:28px}
   .hero.jhero h2{font-size:48px}
-  .aj .bubbles{width:max-content;max-width:calc(100vw - 80px)}
+  .aj .bubbles{width:max-content;max-width:calc(100vw - 60px)}
   .aj-eg{flex-wrap:wrap;overflow:visible;margin:12px 0 0;padding:0}
   .aj-eg button:nth-child(n+3){display:none}
   .hero.jhero .lede{font-size:17px;max-width:none}
@@ -521,6 +521,8 @@ The same box sits on the home page and at the top of Local jobs. */
 @media (min-width:900px){
   #p-jobs .col{max-width:960px}
   .sheet[data-kind=form]{width:560px;height:min(84vh,720px)}
+  .aj .bubbles{max-width:calc(100vw - var(--side-w) - 60px)}
+  .jhero .aj .bubbles{max-width:100%}
   .hero.jhero[data-sky] .orb{width:78px;height:78px;right:12%;bottom:34px}
   .hero.jhero[data-sky=day] .orb,.hero.jhero[data-sky=night] .orb{width:46px;height:46px;right:10%;top:44px}
 }
