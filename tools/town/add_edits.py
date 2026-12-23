@@ -31,7 +31,8 @@ num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and abs(
 r2 = lambda v: round(float(v), 2)
 # what can be taken out, and (since 15 November 2026) put in: trees, parked cars and street lights, and published ones taken back out
 # and (since 20 November 2026) front fences, walls and hedges, the model's fences and its street lights taken out
-KINDS = (("cars", 2), ("trees", 2), ("people", 3), ("addTree", 2), ("addCar", 3), ("addLight", 3), ("noAdd", 2), ("addSmallTree", 2), ("addBush", 2), ("addFlower", 2), ("fronts", 2), ("fences", 2), ("lights", 2))
+# and (since 23 December 2026) things put in (a bench, a bin, a fence: town3d/edit-things.mjs), Inverloch's power poles, and strokes already published taken out
+KINDS = (("cars", 2), ("trees", 2), ("people", 3), ("addTree", 2), ("addCar", 3), ("addLight", 3), ("noAdd", 2), ("addSmallTree", 2), ("addBush", 2), ("addFlower", 2), ("fronts", 2), ("fences", 2), ("lights", 2), ("addThing", 4), ("poles", 2), ("noPaint", 2))
 for kind, _ in KINDS:
     cur["gone"].setdefault(kind, [])
 added = {"paint": 0, **{k: 0 for k, _ in KINDS}}
