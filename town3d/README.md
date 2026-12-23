@@ -5225,6 +5225,16 @@ The second of the four (Ash: "Group parked cars and far trees into bigger batche
 
 (Triangles go up a little: a batch is drawn if any of its cars are in view.) Test: `tools/test-inverloch-batches.mjs`.
 
+## Inverloch: shapes packed smaller (24 December 2026)
+
+The last of the four, and **the likeliest to upset the sticks**: Moorooka's packed normals (#1194) were in the lot that came out on 14 December when the stick dropped. Nobody knows which one did it. So by itself, on Ash's iPhone.
+
+- **`apply_pack`** in `tools/lidar/model_lidar.py` (model `?v=39`): each corner of the buildings and of what the app adds was 36 bytes. Which way it faces is 4 now, not 12, and its colour 8, not 12. Where it is isn't touched. 24 in all.
+- Shapes on the graphics chip: 188 MB to 146 at Medium, 227 to 182 at High. Done once, as each piece is made (0.16 s of a 50 s opening in the slow test browser), never in the middle of a game. The same shaders.
+- Not packed: the ground and the streets (long smooth slopes, where it might show), and shapes under 300 corners.
+
+Test: `tools/test-inverloch-pack.mjs`.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
