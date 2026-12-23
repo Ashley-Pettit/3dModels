@@ -40,6 +40,9 @@ const near = (a, b, tol) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= tol;
     ok(s.mode === 'preview' && near(s.cam.heading, HEAD, 0.5), `preview faces ${s.cam.heading.toFixed(1)}° (want ${HEAD}°)`);
     const card = await p.textContent('#card'); ok(!/Loading/.test(card), `preview card: ${card.trim().slice(0, 110)}`);
     await p.screenshot({ path: `${out}/1-preview.png` });
+    ok(/About \d\.\d m deep here/.test(card), 'the card says how deep the sewer main is there, from its levels and the ground');
+    ok(await p.evaluate(() => { const L = document.getElementById('layers'); return L.children.length === 4 && L.scrollWidth <= L.clientWidth; }), 'all four layer buttons fit the screen');
+    await p.click('#aboutBtn'); ok(/Urban Utilities/.test(await p.textContent('#srcs')) && !/Shown to you only/.test(await p.textContent('#srcs')), 'About credits Urban Utilities for the water and sewer, for everyone'); await p.click('#aboutDone');
     ok(!e.length, 'preview: no errors ' + e.join(' | ')); await c.close(); }
 
   // 2. an Android phone: absolute orientation, magnetic
