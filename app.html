@@ -31135,7 +31135,7 @@ const handle = async (m, post) => {
       const list = shown().slice(0, GAPS.length);
       const card = (x, y, col, pin, tilt, text, by) => { const w = 142, h = y > 400 ? 184 : 198; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(tilt); g.fillStyle = "rgba(30,40,50,0.25)"; g.fillRect(-w / 2 + 3, -h / 2 + 4, w, h); g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
         disc(g, 0, -h / 2 + 9, 6, pin); words(g, text, -w / 2 + 8, -h / 2 + 20, w - 16, h - (by ? 48 : 28), 40, 14, "#222", 600); if (by) words(g, "— " + by, -w / 2 + 8, h / 2 - 26, w - 16, 20, 16, 10, "#5a4630", 700); g.restore(); };
-      if (!list.length && loaded) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
+      if (!list.length && loaded && !window.EXPLORE_APP) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
       list.forEach((q, i) => card(...GAPS[i], PAPER[q.c], ["#d33", "#36c", "#2a2", "#e90"][i % 4], ((i * 37) % 7 - 3) * 0.006, q.t, q.n));
       // the glass: two sliding panes that overlap in the middle, the lock, and a pale streak of the street across it
       g.fillStyle = "rgba(70,90,100,0.14)"; g.fillRect(618, 0, 7, 640); g.fillStyle = "rgba(255,255,255,0.30)"; g.fillRect(625, 0, 3, 640); g.fillStyle = "#6d7479"; g.fillRect(580, 618, 34, 18);
@@ -31211,6 +31211,9 @@ const handle = async (m, post) => {
         notes.set(ev.id, { id: ev.id, time: ev.time, n: body.n, t: body.t, c: body.c }); mine.push(ev.id); try { localStorage.setItem("an-board-mine", JSON.stringify(mine.slice(-50))); } catch {}
         tx.value = ""; left.textContent = "240 letters"; msg.textContent = clean !== text ? "Pinned, with the swear words taken out." : "Pinned. It's on the board for 30 days."; list(); draw(); }
       catch { msg.textContent = "That didn't pin. Check your connection and try again."; } finally { $p(".pin").disabled = false; } });
+    // (in the iPhone app the notes are there to read, and to report, but not to pin: a pinned one carried the name and words you typed, and its
+    // privacy page says the app sends neither. Ash, 23 December 2026, asked if pinning should come out of the app: "yes")
+    if (window.EXPLORE_APP) $p(".bd-add").remove();
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
     // a few reads a frame: on foot within 7 m of it, the button; the notes fetched the first time you come near (and each minute after, while open)
     // (not while a thumb is on a stick: the button coming and going as you walk past, and the notes being fetched and drawn, under a held
@@ -64453,7 +64456,11 @@ float anNoise(vec2 p) {
     emoteBtn.onclick = () => { P.menu(); emoteBtn.blur(); };
     let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
-    let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(d, to); } catch {} };  // (the T-rex fight with friends: townCar)
+    // (the iPhone app sends no name you typed and shows none that others did: its privacy page says so. Besides "name" itself (tell and named,
+    // below) and a race's (townRace), some words of the T-rex fight carry one, and one of a seat swap. They're taken out here, both ways)
+    const NAMED = { s: 1, lob: 1, lobin: 1, join: 1, back: 1 }, nameless = (d, id) => { if (!window.EXPLORE_APP || !Array.isArray(d) || !NAMED[d[0]]) return d; const nm = id ? P.nameOf(id) || "A player" : ""; d = d.slice(); d[2] = nm;
+      if (d[0] === "lob" && Array.isArray(d[4])) d[4] = id ? [nm, ...d[4].slice(1).map(() => "Player")] : ["Host", ...d[4].slice(1)]; return d; };
+    let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(nameless(d), to); } catch {} };  // (the T-rex fight with friends: townCar)
     let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
     // (the race's words to the others. On a line of its own: from 11 December 2026 (#1098) to 23 December it sat inside the comment above, so
     // no race reached anyone else)
@@ -65027,8 +65034,8 @@ float anNoise(vec2 p) {
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
         const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { T.race?.got?.(raw, id); } catch (e) { console.warn("Town model: a race message", e); } });
-        const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(raw, id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
-        const [sq, gq] = room.makeAction("swap"); sendSwap = sq; gq((raw, id) => { try { T.car?.swapGot?.(raw, id, peers.get(id)?.name || exSay("A player", "A visitor")); } catch (e) { console.warn("Town model: a swap message", e); } });
+        const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(nameless(raw, id), id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
+        const [sq, gq] = room.makeAction("swap"); sendSwap = sq; gq((raw, id) => { try { if (window.EXPLORE_APP && Array.isArray(raw) && raw[0] === "to") raw[3] = P.nameOf(raw[2]) || "A player"; T.car?.swapGot?.(raw, id, peers.get(id)?.name || exSay("A player", "A visitor")); } catch (e) { console.warn("Town model: a swap message", e); } });
         const [sr, gr] = room.makeAction("ride"); sendRide = sr; gr((raw, id) => { const q = peers.get(id), on = Array.isArray(raw) ? raw[0] : raw, at = Array.isArray(raw) && raw.slice(1, 4).every(Number.isFinite) ? { along: raw[1], side: raw[2], dh: raw[3] } : null;
           if (on) riders.set(id, { possum: on === 2, gold: on === 2 && Array.isArray(raw) && raw[4] === 1, at }); else riders.delete(id);  // (raw[4]: the golden possum)
           if (q?.name && (!on || !riders.get(id)?.told)) { toast(on === 2 ? `${q.name}, the possum, is holding on to you!` : on ? `${q.name} has got in with you.` : `${q.name} has got out.`, 3500); if (on) riders.get(id).told = true; } });
@@ -81744,7 +81751,7 @@ float anNoise(vec2 p) {
   // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
   // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
   function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
-    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
     const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
   // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
   if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }

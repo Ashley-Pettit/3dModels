@@ -12,9 +12,9 @@ What it does:
 - town3d/ is copied without Moorooka and Logan (only Logan's services module, which Inverloch's pipes use) and without
   the old versioned Inverloch models the page doesn't load. About 40 MB, not 180.
 - window.EXPLORE_APP = "ios" goes in before the page's own scripts. app.html reads it to leave out what can't go in the
-  App Store build: free-text chat, names other players typed, map edits other players sent, the Construction worker
-  role, and the player name in the usage note. A little CSS hides the chat button, links to the other towns (not in
-  the app) and the "Make it an app" steps.
+  App Store build: free-text chat, pinning notes to the noticeboard, names other players typed, map edits other players
+  sent, the Construction worker role, and your player name in anything sent. A little CSS hides the chat button, links to
+  the other towns (not in the app) and the "Make it an app" steps.
 - window.EXPLORE_APP_BUILD is shown after the version in Settings ("Version 5a8d1d6 · iPhone app 1.0 (12)").
 """
 import json, os, re, shutil, sys

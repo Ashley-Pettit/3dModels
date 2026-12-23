@@ -5156,3 +5156,14 @@ line, so it was part of the comment. It has its own line now, and `tools/test-in
 
 Tried with two made-up players and two pretend message brokers, every message doubled: a whole race and a second one in Inverloch and Logan, and the car part in Moorooka, on
 the website; and in Inverloch at phone size with either player in the app. Setting up a race changes nothing on the page under a held thumb. Not tried on an iPhone.
+
+## The iPhone app: no pinning notes, and no typed names (23 December 2026)
+
+Ash, asked if note pinning should come out of the iPhone app so its privacy page is right: "yes". The website is as it was. All behind `window.EXPLORE_APP`.
+
+- **Inverloch's noticeboard** in the app is to read, and to report a note. No form, and no "Pin the first note" on an empty board (`townBoard`).
+- **Names.** The page says the app never sends the name you typed. The T-rex fight sent it a few times a second, and showed the names others typed. `nameless` in `townPeers`
+  takes them out both ways; a race's were done with the race (above). `tools/test-inverloch-app-names.mjs`.
+- **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
+- **The privacy page** (`app-ios/pages/privacy/`) also says now: an invite link has your name in it, a note goes out after the app closes by itself, and what you type in
+  the GPS goes to OpenStreetMap's search. It no longer says other players' devices can see your internet address: everything goes through the relays.
