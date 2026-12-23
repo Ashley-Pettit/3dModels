@@ -5204,6 +5204,7 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
 - **Inverloch's noticeboard** in the app is to read, and to report a note. No form, and no "Pin the first note" on an empty board (`townBoard`).
 - **Names.** The page says the app never sends the name you typed. The T-rex fight sent it a few times a second, and showed the names others typed. `nameless` in `townPeers`
   takes them out both ways; a race's were done with the race (above). `tools/test-inverloch-app-names.mjs`.
+- **Links to a spot** (Ash, 23 December 2026: "Create a link to load at specific location /view? https://inverloch.prime3d.au/lions-den. Add the common places"). `?at=x,z,yaw,pitch` on a town's Explore page puts you there on foot in model metres; a fifth number, metres up, opens Free view there instead (`townAtLink`). It's used once and taken off the address. Join a friend > Link to this spot makes one for where you are (`townSpotNow`), through the small page `/<town>/view/`. Inverloch's common places have short addresses at the top of the site (`/lions-den/`, `/skate-park/` and so on), made by `build.py` from `local/inv/places.json`, each with its own link picture, `local/inv/places/<slug>.jpg`: 1200 x 630, taken in Explore from that spot. To add one, add its line and its picture. After changing how a place looks, take its picture again.
 - **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
 - **The privacy page** (`app-ios/pages/privacy/`) also says now: an invite link has your name in it, a note goes out after the app closes by itself, and what you type in
   the GPS goes to OpenStreetMap's search. It no longer says other players' devices can see your internet address: everything goes through the relays.
@@ -5261,3 +5262,10 @@ Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at t
 - **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
   along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
 - Market day keeps the same ways clear of stalls (`gladeWalkingRoute.segments`, `NATIVE_PATHS`), over the grass.
+
+## Inverloch: the Market Day button is on the steps' side of its sign (23 December 2026)
+
+Ash, with a picture: "fix this, button should be on other side of the sign. make sure the button is orit correctly. right now it's incorrect but on the other side that would be correct".
+
+- The stand had been turned round on 14 December ("Spin btn 180 but not stand") and stood behind the sign, its top sloping away from you. It keeps that turn and stands on the
+  steps' side now (`LZ` in `invGladeMarketButton`, 0 rather than -1.24), so its top slopes down towards you as you read the sign over it. The paved pad goes with it.
