@@ -1,0 +1,9 @@
+15:18:29 session on undefined iOS 26.5
+15:18:35 inverloch c6a8259
+15:19:26   open after 33 s {"ready":true,"walk":true,"card":false,"page":"3D model of Inverloch","inner":[402,714],"stickLog":[]}
+15:19:40   page starts at [ 0, 62 ] landed on stick:move
+15:19:44   page starts at [ 0, 62 ] landed on stick:move
+15:19:44   parts of the screen that don't shut out scrolling: []
+15:20:18    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":283,"stalls":1,"fps":[51.2,51.6,54.1,48.9,42.7,45.1],"took":30,"pages":[],"mixed":false}
+15:21:03    held both at once 1 {"err":null,"seen":2,"asked":2,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":1179,"stalls":2,"fps":[51.6,45.3,46.8,47,44.9,49.8,43.6,34.6,44.3],"took":42,"pages":[],"mixed":false}
+15:21:40    held taps 1 {"err":null,"seen":43,"asked":22,"notes":0,"held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":274,"stalls":3,"fps":[48.6,48.5,34.6,42.5,39.7,36.6,42.4],"took":33,"pages":[],"mixed":false}
