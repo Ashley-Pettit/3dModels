@@ -45,4 +45,6 @@ test("and one even slope: over a footpath without a dip after it, up to the stre
     for (let k = 1; k < 20; k++) { const x = p[0] + (q[0] - p[0]) * k / 20, z = p[1] + (q[1] - p[1]) * k / 20, y = at(x, z, true); if (y == null) continue; const h = y - ground(x, z), r = road(x, z); assert.ok(r == null || y > r + .01, "under what it goes over"); assert.ok(h > most - .03, `a dip: ${most} then ${h}`); most = Math.max(most, h); } if (most > .2) up++; }
   assert.ok(up > some.length * .7, `${up} of ${some.length} come up to the street`);
 });
+test("the drives of the homes for sale are laid the same way", () => { const ground = () => 5, { tiles, at } = layJoins({ sale: plan.sale }, { road: (x, z) => away(x, z) < 0 ? 5.22 : null, ground }); assert.ok(plan.sale.length > 5);
+  for (const t of tiles) assert.ok([...t.pos, ...t.soil.pos].every(Number.isFinite)); for (const [, , A, B] of plan.sale) { const y = at((A[6] + B[6]) / 200, (A[7] + B[7]) / 200, true); assert.ok(y > 5.04 && y < 5.3, `${y}`); } });
 test("the app lays them before the kerbs, which look at each", () => { const a = app.indexOf("driveAsset[0].installJoins(T, m, driveAsset[1])"), b = app.indexOf("T.kerbs.laid = T.kerbs.finish("); assert.ok(a > 0 && a < b); assert.match(fs.readFileSync(at("town3d/inverloch-driveways.mjs"), "utf8"), /T\.kerbs\.seen\(/); });

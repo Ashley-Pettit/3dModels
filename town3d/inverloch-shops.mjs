@@ -52,9 +52,9 @@ export const SHOPS = [
   { n: "Inverloch Fire Station", k: "CFA fire brigade", as: "emergency truck volunteer country fire authority", a: "28 A'Beckett Street", t: "In an emergency, ring 000.", w: "https://www.cfa.vic.gov.au/", on: "23 December 2026", f: [[-345.1, -390.4, -353.0, -391.5], [-353.0, -394.5, -368.2, -396.5]] },
   { n: "Inverloch Central Motor Inn", k: "Motel", as: "accommodation hotel stay rooms", a: "32-34 A'Beckett Street", p: "03 5674 3500", h: "Mo-Sa 08:30-20:00; Su 09:00-18:00", t: "Those are the reception's hours. On public holidays it's 9 am to 6 pm.", w: "https://www.inverlochcentralmotorinn.com.au/", s: "own", on: "23 December 2026", f: [-392.8, -398.8, -404.1, -400.3] },
   // the north side, from Williams Street west
-  { n: "A Slice of Paradise Bakery", k: "Bakery", as: "pies bread cakes", a: "3 Williams Street", p: "03 5674 2500", h: "Mo-Fr 06:00-14:00; Sa 06:00-13:30", s: "guide", f: [-53.7, -375.0, -55.1, -366.7] },
+  { n: "A Slice of Paradise Bakery", k: "Bakery", as: "pies bread cakes", a: "3 Williams Street", p: "03 5674 2500", h: "Mo-Fr 06:00-14:00; Sa 06:00-13:30", s: "guide", f: [-54.4, -371.0, -55.4, -364.7] },
   { n: "Stockdale & Leggo", k: "Real estate", a: "2A A'Beckett Street", p: "03 5674 3977", h: "Mo-Sa 09:00-17:00; Su 10:00-16:00", w: "https://www.stockdaleleggo.com.au/agency/stockdale-leggo-inverloch-113", s: "own",
-    f: [[-63.0, -349.7, -68.9, -350.6], [-57.2, -354.4, -63.0, -349.7], [-56.1, -360.9, -57.2, -354.4]] },
+    f: [[-63.0, -349.7, -68.9, -350.6], [-57.2, -354.4, -63.0, -349.7], [-55.45, -364.6, -57.2, -354.4]] },
   { n: "Inverloch Palace", k: "Chinese restaurant", a: "2 A'Beckett Street", f: [-68.9, -350.6, -78.2, -352.0] },
   { n: "Inlet Fish & Chips", k: "Fish and chips", a: "4 A'Beckett Street", p: "03 5674 1820", s: "osm", f: [-78.2, -352.0, -93.8, -354.3] },
   { n: "Paperplay", k: "Toys, papers and stationery", as: "newsagent books cards", a: "Shops E and F, 10 A'Beckett Street", p: "03 5674 1177", h: "Mo-Fr 07:30-17:00; Sa 08:00-16:00; Su 08:00-14:30", ph: "off", t: "It takes the tennis court bookings too.", w: "https://www.newsxpress.com.au/store/paperplay-inverloch", s: "news", f: [-105.6, -354.9, -113.2, -356.9] },

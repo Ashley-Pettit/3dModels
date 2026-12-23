@@ -563,7 +563,7 @@ def main():
         for name, b in new.items():
             Image.fromarray(b).save(os.path.join(SURF, name + '.webp'), lossless=True, quality=100, method=6)
         f = os.path.join(ROOT, 'town3d', 'inverloch-driveways.json'); was = json.load(open(f))      # (`join` is tools/inverloch/join_drives.py's)
-        json.dump(dict(size=T['meta']['size'], over=[r[:5] for r in over], join=was.get('join', [])), open(f, 'w'), separators=(',', ':'))
+        json.dump(dict(size=T['meta']['size'], over=[r[:5] for r in over], join=was.get('join', []), **({'sale': was['sale']} if 'sale' in was else {})), open(f, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__':

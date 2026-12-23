@@ -30,6 +30,23 @@ export function plan(i, row) {
   if (u() < .15) { p.tank = u() < .5 ? -1 : 1; u(); }
   p.top = H + (roof === 0 ? (Math.min(hw, hd) + .5) * .44 : roof === 1 ? Math.min(hw, hd) * .5 : roof === 2 ? 1.4 : .3); return p;
 }
+// a home for sale that the town had nothing for (Ash, 23 December 2026: yes to "add houses to the 30 or so for sale blocks that don't have one"), from "homes" in the list: a box or
+// two put together by the same rules, with its door, garage and balcony where tools/inverloch/sale-homes.json says. Where each came from, and what's a guess, is there and in the README.
+// Its parts share a floor, and each knows where the others are (`covered`), so nothing's put on a wall that's inside the house
+export function home([name, [ox, oz, deg], parts], k = 0) {
+  const a = deg * Math.PI / 180, L = parts.map((q, n) => { const [u, v, w, d, turn = 0] = q.at, th = a + turn * Math.PI / 180, hw = w / 2, hd = d / 2, storeys = q.storeys || 1, H = q.high || (storeys === 2 ? 5.5 : 2.85), wins = [];
+    const p = { i: 200000 + k * 10 + n, name, x: ox + u * Math.cos(a) + v * Math.sin(a), z: oz - u * Math.sin(a) + v * Math.cos(a), w, d, th, hw, hd, H, storeys, roof: q.roof, wc: q.wall, rc: q.tile, wins, door: null, verandah: null, chimney: null, tank: 0, solar: !!q.solar, plain: !!q.plain, second: n > 0,
+      balcony: q.balcony ? { half: q.balcony[0], out: q.balcony[1], roof: false } : null, garage: q.garage ? { a: q.garage[0], b: q.garage[1] } : null, strip: q.roof === 2 ? { a0: -hw + .5, a1: hw - .5, y0: H + .25, y1: H + 1.05 } : null };
+    for (let s = 0; s < storeys && !q.plain; s++) { const y0 = s * 2.75 + .85, y1 = y0 + 1.3, add = (side, h, n, half) => { for (let i = 0; i < n; i++) { const a = -half + (i + .5) / n * half * 2; if (side === "front" && !s && i === q.door) p.door = { a, colour: (k * 3 + 1) % DOORS.length }; else wins.push({ side, a, h, y0, y1 }); } };
+      add("front", .85, Math.max(2, Math.floor(w / 3.2)), hw); add("back", .75, Math.max(1, Math.floor(w / 3.8)), hw); add("right", .7, Math.max(1, Math.floor(d / 4.2)), hd); add("left", .7, Math.max(1, Math.floor(d / 4.2)), hd); }
+    p.top = H + (q.roof === 0 ? (Math.min(hw, hd) + .5) * .44 : q.roof === 1 ? Math.min(hw, hd) * .5 : q.roof === 2 ? 1.4 : .3); return p; });
+  for (const p of L) { const at = place(p); p.covered = (lx, lz, more = .1, over = 0) => { const [x, z] = at(lx, lz); return L.some(q => { if (q === p || q.H < over) return false; const dx = x - q.x, dz = z - q.z, c = Math.cos(q.th), s = Math.sin(q.th); return Math.abs(dx * c - dz * s) < q.hw + more && Math.abs(dx * s + dz * c) < q.hd + more; }); };
+    p.wins = p.wins.filter(w => ![-1, 0, 1].some(e => { const f = FACE[w.side](p)(w.a + e * (w.h + .15), 0, .1); return p.covered(f[0], f[2], .1, w.y0 + .3); }) && !(p.garage && w.side === "front" && w.y0 < 2 && w.a + w.h + .16 > p.garage.a && w.a - w.h - .16 < p.garage.b)); }
+  return L;
+}
+// what's along the front of one of its parts, as `runs` in the list: its garage's drive, and wherever another part of the house is
+export function front(p) { const R = p.garage ? [[(p.garage.a - .2) * 10, (p.garage.b + .2) * 10, 1]] : []; let from = null; for (let a = -p.hw; a <= p.hw + .21; a += .2) { const c = a <= p.hw && p.covered(a, p.hd + .6, .2); if (c && from == null) from = a; else if (!c && from != null) { R.push([from * 10 - 2, a * 10, 2]); from = null; } } return R; }
+
 export const place = p => { const c = Math.cos(p.th), s = Math.sin(p.th); return (lx, lz) => [p.x + lx * c + lz * s, p.z - lx * s + lz * c]; };
 // its walls on the ground, corner by corner as the model lists them
 export const outline = p => { const at = place(p); return [[-p.hw, -p.hd], [p.hw, -p.hd], [p.hw, p.hd], [-p.hw, p.hd]].flatMap(q => at(...q)); };
@@ -39,6 +56,7 @@ const FACE = { front: p => (a, y, o) => [a, y, p.hd + o], back: p => (a, y, o) =
 // where a garage door goes: across the front where a drive comes up to it (runs: [from, to, 1 if a drive, 2 if something else is in the way], tenths of a metre
 // along the front). It takes in every window it touches whole, and never the front door
 export function garage(p, runs) {
+  if (p.garage) return p.garage;
   if (p.verandah || !p.door) return null; const D = [p.door.a - .75, p.door.a + .75], front = p.wins.filter(w => w.side === "front" && w.y0 < 2); let best = null;
   for (const [f, t, kind] of runs) { if (kind !== 1) continue; let a = Math.max(f / 10, -p.hw + .35), b = Math.min(t / 10, p.hw - .35); if (a < D[1] && b > D[0]) { if (D[0] - a > b - D[1]) b = D[0]; else a = D[1]; } if (b - a < 2) continue;
     if (b - a < 2.5) { const c = (a + b) / 2; a = c - 1.25; b = c + 1.25; } if (b - a > 5) { const c = (a + b) / 2; a = c - 2.5; b = c + 2.5; }
@@ -74,6 +92,26 @@ export function roofOf(p) { const { hw, hd, H } = p, S = [], caps = [], eaves = 
     for (const s of long ? ["front", "back"] : ["left", "right"]) eaves.push({ side: s, half: (long ? hw : hd) + o, out: o, y: y0 }); }
   else if (p.roof === 2) { const o = .5, k = 1.1 / p.d, yf = H + 1.35 + o * k, yb = H + .25 - o * k; S.push([[[hw + o, yb, -hd - o], [-hw - o, yb, -hd - o], [-hw - o, yf, hd + o], [hw + o, yf, hd + o]], 1]); eaves.push({ side: "back", half: hw + o, out: o, y: yb }); }
   return { S, caps, eaves }; }
+
+// the lengths of an eave that aren't inside another part of the same house, as high or higher
+export function clear(p, e) { if (!p.covered) return [[-e.half, e.half]]; const f = FACE[e.side](p), out = []; let from = null; for (let a = -e.half, n = Math.ceil(e.half * 20), i = 0; i <= n; i++, a = -e.half + e.half * 2 * i / n) { const q = f(a, 0, e.out), c = p.covered(q[0], q[2], .35, p.H - .01); if (!c && from == null) from = a; if ((c || i === n) && from != null) { if (a - from > .3) out.push([from, a]); from = null; } } return out; }
+
+// the plain shape of a home that isn't in the town's own list, as the model draws one: its base, glass, door, balcony, solar and flat roof. (Its walls and slopes are skin()'s)
+export function shell(p, ground) {
+  const K = kit(p), at = place(p), wall = rgb(WALLS[p.wc]), roof = rgb(ROOFS[p.rc]), glass = rgb(0x30475a), white = rgb(0xf4f3ee), { hw, hd, H } = p, lo = Math.min(...[[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd], [0, 0]].map(q => ground(...at(...q)))) - p.floor - .3;
+  for (const side of ["front", "back", "left", "right"]) { const h = side === "front" || side === "back" ? hw : hd; K.on(side, -h, h, lo, .004, -.02, .01, times(wall, .7), "lrtb"); if (p.roof === 3) K.on(side, -h - .15, h + .15, H, H + .3, 0, .15, times(wall, .92), "lrt"); }
+  if (p.roof === 3) K.quad([-hw - .15, H + .3, hd + .15], [hw + .15, H + .3, hd + .15], [hw + .15, H + .3, -hd - .15], [-hw - .15, H + .3, -hd - .15], roof);
+  const pane = (side, a0, a1, y0, y1, c) => { const f = FACE[side](p); K.quad(f(a0, y0, .05), f(a1, y0, .05), f(a1, y1, .05), f(a0, y1, .05), c); };
+  for (const w of p.wins) pane(w.side, w.a - w.h, w.a + w.h, w.y0, w.y1, glass); if (p.strip) pane("front", p.strip.a0, p.strip.a1, p.strip.y0, p.strip.y1, glass); if (p.door) pane("front", p.door.a - .5, p.door.a + .5, 0, 2.1, rgb(DOORS[p.door.colour]));
+  if (p.balcony) { const { half: v, out: T } = p.balcony, slab = rgb(0xb9b7b0), rail = rgb(0x9fc0cc), foot = Math.min(...[-v, v].map(x => ground(...at(x, hd + T)) - p.floor)) - .1; K.box(-v, v, 2.62, 2.78, hd + .03, hd + T, slab); K.quad([-v, 2.79, hd + T - .06], [v, 2.79, hd + T - .06], [v, 2.79, hd + .13], [-v, 2.79, hd + .13], rgb(0x8b6f52));
+    K.box(-v, v, 2.8, 3.75, hd + T - .05, hd + T - .012, rail); for (const s of [-1, 1]) { K.box(Math.min(s * v, s * (v - .04)) + (s < 0 ? .012 : -.012), Math.max(s * v, s * (v - .04)) + (s < 0 ? .012 : -.012), 2.8, 3.75, hd + .13, hd + T - .07, rail); K.box(s * (v - .1) - .08, s * (v - .1) + .08, foot, 2.61, hd + T - .2, hd + T - .04, white); } }
+  if (p.solar) { const { S } = roofOf(p), n = S.slice(0, 2).map(([q]) => { const [, z0] = at(q[0][0], q[0][2]), [, z1] = at(q[2][0], q[2][2]); return z0 - z1; }), [q] = S[n[0] < n[1] ? 0 : 1], mix = (a, b, t) => a.map((c, i) => c + (b[i] - c) * t), on = (s, t) => { const c = mix(mix(q[0], q[1], s), mix(q[3], q[2], s), t); c[1] += .13; return c; }; K.quad(on(.3, .25), on(.7, .25), on(.7, .72), on(.3, .72), rgb(0x1c2b4a)); }  // (on the side that looks more to the north)
+  return K;
+}
+// paving on the ground, between its drive and its garage: four corners each
+export function paving(quads, ground, colour = 0xaca494) { const P = [], C = [], c = rgb(colour); for (const q of quads) { const L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), n = Math.max(1, Math.ceil(Math.max(L(q[0], q[1]), L(q[3], q[2])) / .8)), m = Math.max(1, Math.ceil(Math.max(L(q[0], q[3]), L(q[1], q[2])) / .8));
+    const at = (i, j) => { const s = i / n, t = j / m, x = (q[0][0] * (1 - s) + q[1][0] * s) * (1 - t) + (q[3][0] * (1 - s) + q[2][0] * s) * t, z = (q[0][1] * (1 - s) + q[1][1] * s) * (1 - t) + (q[3][1] * (1 - s) + q[2][1] * s) * t; return [x, ground(x, z) + .035, z]; };
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; if ((v[1][2] - v[0][2]) * (v[2][0] - v[0][0]) - (v[1][0] - v[0][0]) * (v[2][2] - v[0][2]) < 0) v.reverse(); P.push(...v[0], ...v[1], ...v[2], ...v[0], ...v[2], ...v[3]); for (let k = 0; k < 6; k++) C.push(...c); } } return { P, C }; }
 
 // brick, boards, tiles or iron on its walls and roof: into[kind] gets the flat pieces of each. They stand 2.5 cm off the wall and 3 cm off the roof
 const PER = { brick: [.96, 1.032], boards: [1.2, 1.2], tiles: [1.28, 1.28], iron: [1.6, 1.6] };
@@ -122,7 +160,7 @@ export function dress(p, runs, box, ground, signs = []) {
 
   // the edge of the roof: a board and a gutter along each eave, boards up the ends of a gable, the underside, caps along the ridges, and pipes down to the ground
   const { caps, eaves, S } = roofOf(p);
-  for (const e of eaves) { K.on(e.side, -e.half, e.half, e.y - .17, e.y - .005, e.out - .06, e.out - .02, white, "tb"); K.on(e.side, -e.half - .02, e.half + .02, e.y - .1, e.y + .025, e.out - .02, e.out + .1, gutter); }
+  for (const e of eaves) for (const [l, r] of clear(p, e)) { K.on(e.side, l, r, e.y - .17, e.y - .005, e.out - .06, e.out - .02, white, "tb"); K.on(e.side, l - .02, r + .02, e.y - .1, e.y + .025, e.out - .02, e.out + .1, gutter); }
   if (p.roof === 0) for (const e of eaves) { const f = FACE[e.side](p), y = H - .06, w = e.half - .5; K.quad(f(-w, y, .03), f(w, y, .03), f(e.half - .02, y, .46), f(-e.half + .02, y, .46), times(white, .9)); }
   else for (const [q] of S) K.quad(...[...q].reverse().map(([x, y, z]) => [x, y - .045, z]), times(white, .85));
   const rake = (a, b, col) => { const dx = b[0] - a[0], dz = b[2] - a[2]; for (const s of [0, 1]) { const q = [[a[0], a[1] - .2, a[2]], [b[0], b[1] - .2, b[2]], [b[0], b[1] + .035, b[2]], [a[0], a[1] + .035, a[2]]]; if (s) q.reverse(); K.quad(...q, col); } };
@@ -131,19 +169,19 @@ export function dress(p, runs, box, ground, signs = []) {
   if (p.roof === 3) for (const side of ["front", "back", "left", "right"]) K.on(side, -(side === "front" || side === "back" ? hw : hd) - .21, (side === "front" || side === "back" ? hw : hd) + .21, H + .22, H + .335, .1, .21, dark);
   for (const [a, b] of caps) K.cap([a[0], a[1] + .045, a[2]], [b[0], b[1] + .045, b[2]], .13, .055, times(roofC, 1.1));
   const drop = p.roof === 1 ? .4 : .5, top = eaves[0] ? eaves[0].y - .1 : H + .1;
-  for (const s of [1, -1]) for (const t of p.roof === 2 ? [-1] : [1, -1]) { const side = s > 0 ? "right" : "left", a = (s > 0 ? -1 : 1) * t * (hd - .2), foot = low(s * (hw + .1), t * (hd - .2)) - .05; if (p.tank === s && t < 0) continue; K.on(side, a - .04, a + .04, foot, top - .19, .03, .11, gutter, "tb"); if (p.roof === 0 || (p.roof === 1 && hw < hd)) { K.on(side, a - .04, a + .04, top - .19, top - .11, .03, drop + .08, gutter); K.on(side, a - .04, a + .04, top - .11, top + .02, drop, drop + .08, gutter, "tb"); } }
-  if (p.storeys === 2) for (const side of p.balcony ? ["back", "left", "right"] : ["front", "back", "left", "right"]) { const h = (side === "front" || side === "back" ? hw : hd) + .05; K.on(side, -h, h, 2.72, 2.84, 0, .05, times(wall, .86)); }
+  for (const s of [1, -1]) for (const t of p.roof === 2 ? [-1] : [1, -1]) { const side = s > 0 ? "right" : "left", a = (s > 0 ? -1 : 1) * t * (hd - .2), foot = low(s * (hw + .1), t * (hd - .2)) - .05; if ((p.tank === s && t < 0) || p.covered?.(s * (hw + .1), t * (hd - .2), .3)) continue; K.on(side, a - .04, a + .04, foot, top - .19, .03, .11, gutter, "tb"); if (p.roof === 0 || (p.roof === 1 && hw < hd)) { K.on(side, a - .04, a + .04, top - .19, top - .11, .03, drop + .08, gutter); K.on(side, a - .04, a + .04, top - .11, top + .02, drop, drop + .08, gutter, "tb"); } }
+  if (p.storeys === 2) for (const side of p.balcony ? ["back", "left", "right"] : ["front", "back", "left", "right"]) { if (p.covered && (side === "left" || side === "right") && [-1, 0, 1].some(t => p.covered((side === "left" ? -1 : 1) * hw, t * hd * .9, .2, 2.7))) continue; const h = (side === "front" || side === "back" ? hw : hd) + .05; K.on(side, -h, h, 2.72, 2.84, 0, .05, times(wall, .86)); }
   if (p.chimney) { const { x, z } = p.chimney, y = p.top + .55; K.box(x - .4, x + .4, y + .012, y + .12, z - .4, z + .4, times(rgb(0x9a5f48), .8)); K.box(x - .13, x + .13, y + .12, y + .4, z - .13, z + .13, rgb(0xb5673f)); }
   if (p.verandah) { const { half, out } = p.verandah, z = hd + out + .2; K.box(-half - .22, half + .22, 2.19, 2.31, z + .01, z + .11, gutter); K.box(-half, half, 2.17, 2.29, hd + out - .13, hd + out - .03, white); }
 
   // round the sides: an air conditioner, the meter box, and on some an aerial
-  { const s = p.tank === 1 ? "left" : r() < .5 && p.tank !== -1 ? "left" : "right", a = (s === "left" ? -1 : 1) * (hd - .85), g = low((s === "left" ? -1 : 1) * (hw + .4), -(hd - .85)), f = FACE[s](p), c = rgb(0xdcdcd6); K.on(s, a - .42, a + .42, g + .06, g + .68, .12, .45, c); const m = [a - .1, g + .37], ring = k => { const t = k / 8 * Math.PI * 2; return f(m[0] + Math.cos(t) * .24, m[1] + Math.sin(t) * .24, .47); }; for (let k = 0; k < 8; k++) K.tri(f(...m, .47), ring(k), ring(k + 1), rgb(0x8b8d8b));
-    const o = s === "left" ? "right" : "left", b = (o === "left" ? 1 : -1) * (hd - .75); K.on(o, b - .24, b + .24, .95, 1.6, .02, .17, times(wall, .9)); }
-  if (r() < .5 && p.roof <= 1) { const [x, , z] = caps[0][0].map((v, i) => v * .55 + caps[0][1][i] * .45), y = p.roof === 0 && Math.abs(hw - hd) < .15 ? p.top : caps[0][0][1], c = rgb(0xb4b6b4); K.box(x - .02, x + .02, y - .1, y + 1.5, z - .02, z + .02, c); K.box(x - .5, x + .5, y + 1.4, y + 1.425, z - .012, z + .012, c); for (let i = 0; i < 5; i++) { const q = x - .44 + i * .22, h = .34 - i * .04; K.box(q - .01, q + .01, y + 1.425, y + 1.445, z - h, z + h, c); } }
+  if (!p.plain && !p.second) { const blocked = q => !!p.covered?.((q === "left" ? -1 : 1) * (hw + .3), -(hd - .85), .6), s = blocked("left") ? "right" : blocked("right") || p.tank === 1 ? "left" : r() < .5 && p.tank !== -1 ? "left" : "right", a = (s === "left" ? -1 : 1) * (hd - .85), g = low((s === "left" ? -1 : 1) * (hw + .4), -(hd - .85)), f = FACE[s](p), c = rgb(0xdcdcd6); K.on(s, a - .42, a + .42, g + .06, g + .68, .12, .45, c); const m = [a - .1, g + .37], ring = k => { const t = k / 8 * Math.PI * 2; return f(m[0] + Math.cos(t) * .24, m[1] + Math.sin(t) * .24, .47); }; for (let k = 0; k < 8; k++) K.tri(f(...m, .47), ring(k), ring(k + 1), rgb(0x8b8d8b));
+    const o = s === "left" ? "right" : "left", b = (o === "left" ? 1 : -1) * (hd - .75); if (!p.covered?.((o === "left" ? -1 : 1) * (hw + .1), hd - .75, .4)) K.on(o, b - .24, b + .24, .95, 1.6, .02, .17, times(wall, .9)); }
+  if (r() < .5 && p.roof <= 1 && !p.plain && !p.second) { const [x, , z] = caps[0][0].map((v, i) => v * .55 + caps[0][1][i] * .45), y = p.roof === 0 && Math.abs(hw - hd) < .15 ? p.top : caps[0][0][1], c = rgb(0xb4b6b4); K.box(x - .02, x + .02, y - .1, y + 1.5, z - .02, z + .02, c); K.box(x - .5, x + .5, y + 1.4, y + 1.425, z - .012, z + .012, c); for (let i = 0; i < 5; i++) { const q = x - .44 + i * .22, h = .34 - i * .04; K.box(q - .01, q + .01, y + 1.425, y + 1.445, z - h, z + h, c); } }
 
   // a garden bed along the front, and the letterbox by the street
   const bz = hd + (p.verandah ? p.verandah.out + .3 : .06), greens = [0x5f7d3c, 0x4f6f3a, 0x7c9150, 0x6d8a5a, 0x86955f], blooms = [0xd9678f, 0xf0e9d8, 0xe0b23c, 0x9a7fc0];
-  for (const [f, t] of beds(p, runs, G)) { const n = Math.max(1, Math.round((t - f) / 1.2)), mulch = rgb(0x6d5140), X = i => f + (t - f) * i / n, y = (x, z) => low(x, z) + .07; const kerb = rgb(0xa9a294);
+  for (const [f, t] of p.plain ? [] : beds(p, runs, G)) { const n = Math.max(1, Math.round((t - f) / 1.2)), mulch = rgb(0x6d5140), X = i => f + (t - f) * i / n, y = (x, z) => low(x, z) + .07; const kerb = rgb(0xa9a294);
     for (let i = 0; i < n; i++) { const a = X(i), b = X(i + 1); K.quad([a, y(a, bz + .8), bz + .8], [b, y(b, bz + .8), bz + .8], [b, y(b, bz), bz], [a, y(a, bz), bz], mulch); K.quad([a, y(a, bz + .88) - .3, bz + .88], [b, y(b, bz + .88) - .3, bz + .88], [b, y(b, bz + .88) + .05, bz + .88], [a, y(a, bz + .88) + .05, bz + .88], kerb); K.quad([a, y(a, bz + .88) + .05, bz + .88], [b, y(b, bz + .88) + .05, bz + .88], [b, y(b, bz + .8) + .05, bz + .8], [a, y(a, bz + .8) + .05, bz + .8], kerb); }
     for (let x = f + .4; x < t - .3; x += .75 + r() * .5) { const z = bz + .34 + r() * .16; if (signs.some(q => { const [wx, wz] = at(x, z); return Math.hypot(wx - q.x, wz - q.z) < 1.5; })) continue; const R = .26 + r() * .16, h = .34 + r() * .34, c = times(rgb(greens[Math.floor(r() * greens.length)]), .9 + r() * .25), y0 = y(x, z) - .03, q = r(), pt = (k, m, u) => { const t2 = (k + (m & 1) * .5) / 6 * Math.PI * 2; return [x + Math.cos(t2) * R * u, y0 + h * [0, .55, .9][m], z + Math.sin(t2) * R * u]; };
       for (let k = 0; k < 6; k++) { K.quad(pt(k + 1, 0, .8), pt(k, 0, .8), pt(k, 1, 1), pt(k + 1, 1, 1), c); K.tri(pt(k + 1, 1, 1), pt(k, 1, 1), [x, y0 + h, z], times(c, 1.12)); if (q < .4 && k % 2) { const b = pt(k, 1, .86), s = .035, e = rgb(blooms[Math.floor(q * 10)]); b[1] += h * .22; K.box(b[0] - s, b[0] + s, b[1], b[1] + .06, b[2] - s, b[2] + s, e); } } } }
@@ -168,6 +206,10 @@ export function installSaleHouses(T, m, file, { eye, signs = [] }) {
   const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], P = { list: [], left: [], dead: false }, drawn = m.buildingBlockers?.()?.polygons || [];
   // only the ones the model has really drawn (someone may have modelled one by hand since): their walls are in its own list
   for (const [i, row, runs, box] of file.houses || []) { const p = plan(i, row), o = outline(p); if (!drawn.some(q => q.length === 8 && Math.abs(q[0] - o[0]) < .05 && Math.abs(q[1] - o[1]) < .05 && Math.abs(q[4] - o[4]) < .05 && Math.abs(q[5] - o[5]) < .05)) { P.left.push(i); continue; } p.floor = m.groundAt(p.x, p.z) + .05; P.list.push({ p, runs, box, part: null }); }
+  // the homes the town had nothing for: their plain shapes and paving are one part that's always there, their walls are solid, and the rest comes and goes with the others
+  const ground = (x, z) => m.groundAt(x, z), solid = { P: [], C: [] }, take = k => { for (const v of k.P) solid.P.push(v); for (const v of k.C) solid.C.push(v); };
+  (file.homes || []).forEach((h, k) => { const parts = home(h, k), floor = ground(parts[0].x, parts[0].z) + .05; parts.forEach((p, n) => { p.floor = floor; take(shell(p, ground)); const o = outline(p); T.invStatic?.polygon([0, 1, 2, 3].map(i => [o[i * 2], o[i * 2 + 1]])); P.list.push({ p, runs: front(p), box: n ? 0 : h[4], part: null }); }); if (h[3].length) take(paving(h[3], ground)); });
+  if (solid.P.length) m.addParts([{ positions: Float32Array.from(solid.P), colors: Float32Array.from(solid.C), roughness: .85, matrix: I4 }]);
   const into = { brick: [], boards: [], tiles: [], iron: [] }; for (const h of P.list) skin(h.p, into);
   const flat = (L, key, n, k = 1) => { const out = new Float32Array(n); let i = 0; for (const q of L) for (const v of q[key]) out[i++] = v * k; return out; };
   const parts = Object.entries(into).filter(([, L]) => L.length).map(([kind, L]) => { const { canvas, mean } = pattern(kind), n = L.reduce((s, q) => s + q.P.length, 0); return { positions: flat(L, "P", n), colors: flat(L, "C", n, 1 / mean), uvs: flat(L, "U", n / 3 * 2), map: canvas, roughness: .9, matrix: I4 }; }); if (parts.length) m.addParts(parts);

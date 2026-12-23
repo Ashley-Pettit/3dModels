@@ -37,22 +37,27 @@ export function layDriveways(plan, { road, ground }) {
 const ROW = .35, COLS = 6, LIFT = .022, KERB = .24;      // metres: how often it's measured along the way, strips across it, how far it lies over a path or the street's edge, and how much of the street's side is flat for the kerb's back
 const FALL = 4.5, SHORE = [.25, 1.1], RAMP = .08;        // the ground at its sides: how many metres out for each it's up, no less and no more than; and over a footpath, which it stands just clear of
 const PATH = [.517, .498, .456];                         // (as the model's footpaths come out: the kerbs' ramps are the same)
+// a drive given as the points along its front and the points along the street (sales.py's), as lines across it: straight, then opening out over the last 1.1 m
+function across(A, B) { const end = P => [P[0], P[1], P[P.length - 2], P[P.length - 1]], a = end(A), b = end(B), w = Math.hypot(b[2] - b[0], b[3] - b[1]) || 1, W = Math.hypot(a[2] - a[0], a[3] - a[1]), k = Math.min(.3, Math.max(0, (w - W) / 2 / w)), dx = (b[0] + b[2] - a[0] - a[2]) / 2, dz = (b[1] + b[3] - a[1] - a[3]) / 2, L = Math.hypot(dx, dz) || 1, s = 110 / L; if (L < 250 || !k) return [a, b];
+  const p = i => b[i] + (b[(i + 2) % 4] - b[i]) * k; return [a, [p(0) - dx * s, p(1) - dz * s, p(2) - dx * s, p(3) - dz * s], b]; }
 export function layJoins(plan, { road, ground }) {
   const tiles = new Map(), quads = [], cells = new Map(), lin = c => c / 255, cell = (i, j) => i * 8192 + j, edges = [], sides = [];
   const note = q => { const id = quads.push(q) - 1, x = q.map(v => v[0]), z = q.map(v => v[2]); for (let u = Math.floor(Math.min(...x) / 4); u <= Math.floor(Math.max(...x) / 4); u++) for (let v = Math.floor(Math.min(...z) / 4); v <= Math.floor(Math.max(...z) / 4); v++) { const C = cell(u, v); (cells.get(C) || cells.set(C, []).get(C)).push(id); } };
   const at = (x, z, sheets) => { let best = null; for (const id of cells.get(cell(Math.floor(x / 4), Math.floor(z / 4))) || []) { const q = quads[id]; if (sheets && q.side) continue; for (const [a, b, c] of [[0, 1, 2], [0, 2, 3]]) { const A = q[a], B = q[b], C = q[c], d = (B[0] - A[0]) * (C[2] - A[2]) - (C[0] - A[0]) * (B[2] - A[2]); if (Math.abs(d) < 1e-9) continue;
         const u = ((x - A[0]) * (C[2] - A[2]) - (C[0] - A[0]) * (z - A[2])) / d, v = ((B[0] - A[0]) * (z - A[2]) - (x - A[0]) * (B[2] - A[2])) / d; if (u < -.001 || v < -.001 || u + v > 1.001) continue; const y = A[1] + (B[1] - A[1]) * u + (C[1] - A[1]) * v; if (best == null || y > best) best = y; } } return best; };
   const over = (a, b, c) => (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0, face = (idx, w, q) => { for (const [b, c] of [[1, 2], [2, 3]]) { const f = over(q[0], q[b], q[c]); idx.push(w[0], w[f ? b : c], w[f ? c : b]); } };
-  for (const [colour, high, lines] of plan.join || []) {
+  // (sale: the drives of the homes for sale that weren't in the town, from tools/inverloch/sales.py)
+  for (const [colour, high, lines] of [...(plan.join || []), ...(plan.sale || []).map(([c, h, A, B]) => [c, h, across(A, B)])]) {
     const L = lines.map(q => q.map(v => v / 100)), last = L[L.length - 1], mx = (L[0][0] + L[0][2]) / 2, mz = (L[0][1] + L[0][3]) / 2, k = Math.floor(mx / TILE) + "_" + Math.floor(mz / TILE), up = high / 100 + .013;      // (a centimetre and a bit over the paving, as it starts on top of it)
     let t = tiles.get(k); if (!t) tiles.set(k, t = { x: (Math.floor(mx / TILE) + .5) * TILE, z: (Math.floor(mz / TILE) + .5) * TILE, pos: [], col: [], idx: [], soil: { pos: [], idx: [] } });
     // where it's measured: down each strip from line to line, and on to the street itself if the model has its edge a little further off than the plan does
-    const G = []; for (let i = 0; i <= COLS; i++) { const f = i / COLS, P = L.map(q => [q[0] + (q[2] - q[0]) * f, q[1] + (q[3] - q[1]) * f]), e = P[P.length - 1], w = P[P.length - 2], n = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, ux = (e[0] - w[0]) / n, uz = (e[1] - w[1]) / n;
+    const F = [], G = []; for (let i = 0; i <= COLS; i++) { const f = i / COLS, P = L.map(q => [q[0] + (q[2] - q[0]) * f, q[1] + (q[3] - q[1]) * f]), e = P[P.length - 1], w = P[P.length - 2], n = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, ux = (e[0] - w[0]) / n, uz = (e[1] - w[1]) / n;
       // (the last step up is the street's edge. Some paving counts as road, and a footpath does, so it isn't simply where road starts)
       const first = -Math.min(18, Math.floor(n * 16)); let was = null, o = 0, full = 99; for (let q = first; q < Math.min(26, full + 7); q++) { const X = e[0] + ux * q * .05, Z = e[1] + uz * q * .05, y = road(X, Z), h = y == null ? null : y - ground(X, Z); if (h != null && h > .1 && q > first && (was == null || h - was > .006)) { o = q; if (q >= 0 && full === 99) full = q; } was = h; } e[0] += ux * o * .05; e[1] += uz * o * .05;
       const at = [P[0]]; for (let q = 1; q < P.length; q++) { const [a, b] = [P[q - 1], P[q]], N = Math.max(1, Math.ceil(Math.max(...L.slice(q, q + 1).map(z => Math.max(Math.hypot(z[0] - L[q - 1][0], z[1] - L[q - 1][1]), Math.hypot(z[2] - L[q - 1][2], z[3] - L[q - 1][3])))) / ROW)); for (let j = 1; j <= N; j++) at.push([a[0] + (b[0] - a[0]) * j / N, a[1] + (b[1] - a[1]) * j / N]); }
-      // no lower than the paving, a footpath or the street, and straight from the one to the next: as a string pulled tight over them lies
-      const s = [0]; for (let j = 1; j < at.length; j++) s.push(s[j - 1] + Math.hypot(at[j][0] - at[j - 1][0], at[j][1] - at[j - 1][1])); const g = at.map(p => ground(p[0], p[1])), r = at.map((p, j) => { const y = road(p[0], p[1]); return y != null && y - g[j] > .03 && y - g[j] < .6 ? y - g[j] : 0; }), K = at.length - 1;
+      const s = [0]; for (let j = 1; j < at.length; j++) s.push(s[j - 1] + Math.hypot(at[j][0] - at[j - 1][0], at[j][1] - at[j - 1][1])); const g = at.map(p => ground(p[0], p[1])); F.push({ at, s, g, r: at.map((p, j) => { const y = road(p[0], p[1]); return y != null && y - g[j] > .03 && y - g[j] < .6 ? y - g[j] : 0; }) }); }
+    // no lower than the paving, a footpath (or one that ends between this strip and the next) or the street, and straight from the one to the next: as a string pulled tight over them lies
+    for (let i = 0; i <= COLS; i++) { const { at, s, g } = F[i], r = F[i].r.map((v, j) => { for (const q of [F[i - 1], F[i + 1]]) if (q && q.r[j] > v && q.r[j] < .135) v = q.r[j]; return v; }), K = at.length - 1;
       const least = g.map((v, j) => { let h = v + up; for (const k of j ? [j - 1, j, j + 1] : [0]) if (r[k]) h = Math.max(h, Math.min(v + .6, g[k] + r[k] + LIFT)); return h; });  // (and up by the time the path starts, not part way over it) let edge = K; while (edge > 1 && s[K] - s[edge - 1] < KERB) edge--; if (r[K]) for (let j = Math.max(1, edge - 1); j < K; j++) least[j] = Math.max(least[j], Math.min(g[j] + .6, g[K] + r[K] + LIFT));  // (level with the street over the kerb's flat back)
       if (!r[K]) least[K] = g[K] + .014;      // (it ends on a painted driveway, not a street: down to the ground)
       const top = []; for (let j = 0; j <= K; j++) { while (top.length > 1) { const a = top[top.length - 2], b = top[top.length - 1]; if ((least[b] - least[a]) * (s[j] - s[a]) <= (least[j] - least[a]) * (s[b] - s[a])) top.pop(); else break; } top.push(j); }
@@ -76,42 +81,50 @@ export function layJoins(plan, { road, ground }) {
   return { tiles: [...tiles.values()], at, edges };
 }
 const flatUp = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; }, SAME = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-const theGround = m => { const s = m.insides?.()?.scene; let g = null; s?.traverse(o => { if (!g && o.isMesh && o.name === "terrain" && o.geometry?.attributes?.uv) g = o; }); return g; };
+// the town's own ground, the piece with the middle of the town in it: past Eagles Nest and out to Shack Bay it's pieces with pictures of their own, and they come first
+const theGround = m => { const s = m.insides?.()?.scene; let g = null, any = null; const mid = o => { const q = o.geometry; if (!q.boundingBox) q.computeBoundingBox?.(); const b = q.boundingBox; return !b || b.min.x <= 1 && b.max.x >= -1 && b.min.z <= 1 && b.max.z >= -1; };
+  s?.traverse(o => { if (g || !o.isMesh || o.name !== "terrain" || !o.geometry?.attributes?.uv) return; any ||= o; if (mid(o)) g = o; }); return g || any; }, sceneOf = d => { while (d.parent) d = d.parent; return d; };
 // (before the kerbs are finished: they look at each piece as it goes in)
 export function installJoins(T, m, plan) {
-  const { tiles, at, edges } = layJoins(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground: (x, z) => m.groundAt(x, z) }), meshes = [], parts = [], [wide, deep] = plan.size; let soil = theGround(m); const Att = soil?.geometry.attributes.uv.constructor;
-  for (const t of tiles) {
-    parts.push({ positions: new Float32Array(t.pos), normals: flatUp(t.pos.length), colors: new Float32Array(t.col), indices: t.idx, matrix: SAME, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); meshes.push({ x: t.x, z: t.z, d }); } });
+  const { tiles, at, edges } = layJoins(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground: (x, z) => m.groundAt(x, z) }), meshes = [], parts = [], [wide, deep] = plan.size; let soil = theGround(m), room = m.insides?.()?.scene; const Att = soil?.geometry.attributes.uv.constructor;
+  // (each onMesh runs again when a sharper town takes this one's place: the grass isn't shown there till it has that town's ground. See installDriveways)
+  let town = 0; const keep = (n, q) => { if (n !== town) { town = n; meshes.length = 0; } meshes.push(q); };
+  for (const t of tiles) { let laid = 0, sown = 0;
+    parts.push({ positions: new Float32Array(t.pos), normals: flatUp(t.pos.length), colors: new Float32Array(t.col), indices: t.idx, matrix: SAME, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); keep(laid++, { x: t.x, z: t.z, d }); } });
     if (soil && t.soil.idx.length) { const P = t.soil.pos, uv = new Float32Array(P.length / 3 * 2); for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3] / wide + .5; uv[i * 2 + 1] = .5 - P[i * 3 + 2] / deep; }
-      parts.push({ positions: new Float32Array(P), normals: flatUp(P.length), indices: t.soil.idx, matrix: SAME, onMesh: d => { d.castShadow = false; d.material.dispose(); d.material = soil.material; d.geometry.setAttribute("uv", new Att(uv, 2)); meshes.push({ x: t.x, z: t.z, d, own: true }); } }); }
+      parts.push({ positions: new Float32Array(P), normals: flatUp(P.length), indices: t.soil.idx, matrix: SAME, onMesh: d => { const n = sown++; d.castShadow = false; if (n) d.visible = false; else { d.material.dispose(); d.material = soil.material; } d.geometry.setAttribute("uv", new Att(uv, 2)); keep(n, { x: t.x, z: t.z, d, own: true, fresh: !!n }); } }); }
   }
   if (T.kerbs && edges.length) { const P = [], X = []; edges.forEach(([x, z], i) => { P.push(x, m.groundAt(x, z) + .1, z); if (i % 4 === 0) X.push(i, i + 1, i + 2, i, i + 2, i + 3); }); T.kerbs.seen({ positions: P, indices: X, color: [.5, .5, .5] }); }
-  if (parts.length) { const first = parts[0].onMesh; parts[0].onMesh = d => { meshes.length = 0; first(d); }; m.addParts(parts); }  // (from scratch, when the graphics change and they're laid again)
+  if (parts.length) m.addParts(parts);
   (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const y = at(x, z); return y != null && y > g ? y : g; } });
-  return { meshes, at, count: (plan.join || []).length, show(eye, up) { const far = FAR[T.pair?.quality] || FAR.medium; if (soil && !soil.parent) soil = theGround(m) || soil;
-    for (const q of meshes) { if (q.own && soil && q.d.material !== soil.material) q.d.material = soil.material; q.d.visible = Math.hypot(Math.max(0, Math.abs(eye.x - q.x) - TILE / 2 - 12), Math.max(0, Math.abs(eye.z - q.z) - TILE / 2 - 12), up) < far; } } };
+  return { meshes, at, count: (plan.join || []).length + (plan.sale || []).length, show(eye, up) { const far = FAR[T.pair?.quality] || FAR.medium; const s = m.insides?.()?.scene; if (soil && (s !== room || !soil.parent)) { const g = theGround(m); if (g) { soil = g; room = s; } }
+    for (const q of meshes) { if (q.own && q.d.material !== soil.material && (!q.fresh || sceneOf(q.d) === room)) { if (q.fresh) { q.fresh = false; q.d.material.dispose(); } q.d.material = soil.material; } q.d.visible = !q.fresh && Math.hypot(Math.max(0, Math.abs(eye.x - q.x) - TILE / 2 - 12), Math.max(0, Math.abs(eye.z - q.z) - TILE / 2 - 12), up) < far; } } };
 }
 
 export function installDriveways(T, m, plan) {
-  const ground = (x, z) => m.groundAt(x, z), ID = SAME, up = flatUp, earth = () => theGround(m);
+  const ground = (x, z) => m.groundAt(x, z), ID = SAME, up = flatUp;
+  const earth = () => theGround(m);
   // The ground's own material (the very one, not a copy: the haze is added to a copy a second time, and it breaks), but drawn a touch nearer, as the
   // footpaths are, or seen low and from a way off the path comes through
   const NEAR = { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }, PLAIN = { polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
   const nearer = d => { d.onBeforeRender = () => Object.assign(d.material, NEAR); d.onAfterRender = () => Object.assign(d.material, PLAIN); };
-  let soil = earth(), count = 0; const list = layDriveways(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground }), tiles = [], parts = [], Att = soil?.geometry.attributes.uv.constructor, [wide, deep] = plan.size;
+  let soil = earth(), room = m.insides?.()?.scene, count = 0; const list = layDriveways(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground }), tiles = [], parts = [], Att = soil?.geometry.attributes.uv.constructor, [wide, deep] = plan.size;
   if (!soil) return null;
   // Which of the ground's pictures are in: a phone holds the nearest four. Without its picture there's no driveway on the ground, and the piece over the path was
   // a patch of grass lying across it. (null: can't tell, so show them all)
   const pictures = () => { const u = m.insides().renderer?.properties?.get(soil.material)?.uniforms; if (!u?.uKindRect0) return null; const got = new Set(); for (let i = 0; u["uKindRect" + i]; i++) { const r = u["uKindRect" + i].value; if (r?.w > .5) got.add(Math.round(r.x / BLOCK) + "_" + Math.round(r.y / BLOCK)); } return got; };
-  for (const t of list) { const me = { x: t.x, z: t.z, size: t.size, on: true, meshes: [], own: null }; tiles.push(me);
+  // (each onMesh runs again when a sharper town takes this one's place, on a computer: a piece has that town's ground from then on, not this one's, or it isn't drawn. See inverloch-kerbs.mjs)
+  const keep = (me, town, d) => { if (me.town !== town) { me.town = town; me.meshes = []; me.on = true; } me.meshes.push(d); };
+  for (const t of list) { const me = { x: t.x, z: t.z, size: t.size, on: true, meshes: [], own: null, fresh: false, town: 0 }; let sown = 0, laid = 0; tiles.push(me);
     if (t.own.idx.length) { const P = t.own.pos, uv = new Float32Array(P.length / 3 * 2); for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3] / wide + .5; uv[i * 2 + 1] = .5 - P[i * 3 + 2] / deep; }
-      parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.own.idx, matrix: ID, onMesh: d => { d.castShadow = false; d.material.dispose(); d.material = soil.material; nearer(d); d.geometry.setAttribute("uv", new Att(uv, 2)); me.own = d; me.meshes.push(d); d.visible = me.on; } }); }
-    if (t.built.idx.length) parts.push({ positions: new Float32Array(t.built.pos), normals: up(t.built.pos.length), colors: new Float32Array(t.built.col), indices: t.built.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, NEAR); me.meshes.push(d); d.visible = me.on; } });
+      parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.own.idx, matrix: ID, onMesh: d => { const n = sown++; d.castShadow = false; if (n) d.visible = false; else { d.material.dispose(); d.material = soil.material; } me.fresh = !!n; nearer(d); d.geometry.setAttribute("uv", new Att(uv, 2)); me.own = d; keep(me, n, d); } }); }
+    if (t.built.idx.length) parts.push({ positions: new Float32Array(t.built.pos), normals: up(t.built.pos.length), colors: new Float32Array(t.built.col), indices: t.built.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, NEAR); keep(me, laid++, d); } });
   }
-  if (parts.length) { const first = parts[0].onMesh; parts[0].onMesh = d => { for (const t of tiles) t.meshes.length = 0; first(d); }; m.addParts(parts); }  // (the same)
+  if (parts.length) m.addParts(parts);
   return { tiles, count: plan.over.length,
     frame(eye) { if (++count % 12 === 6) this.show(eye); },
     // only the squares near enough to make out (and if the ground's material has been swapped, for new graphics, so has ours)
     show(eye) { const far = FAR[T.pair?.quality] || FAR.medium, above = eye.y - ground(eye.x, eye.z);
-      T.joins?.show(eye, above); if (!soil.parent) soil = earth() || soil; const got = pictures(); for (const t of tiles) { if (t.own && t.own.material !== soil.material) t.own.material = soil.material; const on = (!got || !t.own || got.has(Math.floor(t.x / BLOCK) + "_" + Math.floor(t.z / BLOCK))) && Math.hypot(Math.max(0, Math.abs(eye.x - t.x) - t.size / 2), Math.max(0, Math.abs(eye.z - t.z) - t.size / 2), above) < far; if (on !== t.on) { t.on = on; for (const d of t.meshes) d.visible = on; } } } };
+      T.joins?.show(eye, above); const s = m.insides?.()?.scene; if (s !== room || !soil.parent) { const g = earth(); if (g) { soil = g; room = s; } }
+      const got = pictures(); for (const t of tiles) { if (t.own && t.own.material !== soil.material && (!t.fresh || sceneOf(t.own) === room)) { if (t.fresh) { t.fresh = false; t.own.material.dispose(); t.own.visible = t.on; } t.own.material = soil.material; } const on = (!got || !t.own || got.has(Math.floor(t.x / BLOCK) + "_" + Math.floor(t.z / BLOCK))) && Math.hypot(Math.max(0, Math.abs(eye.x - t.x) - t.size / 2), Math.max(0, Math.abs(eye.z - t.z) - t.size / 2), above) < far; if (on !== t.on) { t.on = on; for (const d of t.meshes) d.visible = on && !(t.fresh && d === t.own); } } } };
 }

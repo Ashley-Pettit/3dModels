@@ -4921,7 +4921,8 @@ down again and up to the kerb, with a dark step down each side, and didn't line 
   green patch lying on the path. Each piece shows only while its picture is in.
 - **To run it again:** `built_paving.js` on the running town, `join_drives.py`, then `tidy_drives.py` (it won't run on its own work: `git show edf4ec5:town3d/inverloch-driveways.json` has what it started
   from). Then raise the `?v=` of the JSON in `app.html`, which is the start of its sha256.
-- **What it costs:** 29,000 triangles in 44 parts for the whole town, of which only the squares near you are drawn. Worked out once as the town opens (0.25 s in a slow test browser). No pictures.
+- **The drives of the homes for sale** (`sale`, from `sales.py`) are laid the same way.
+- **What it costs:** 32,000 triangles in 48 parts for the whole town, of which only the squares near you are drawn. Worked out once as the town opens (0.25 s in a slow test browser). No pictures.
 
 ## Half the street-parked cars are in driveways, in Moorooka and Inverloch (23 December 2026)
 
@@ -4966,13 +4967,39 @@ Ash: "Add slightly more detail to business around moorooka. Real detail not inve
   is ours. One 1024-wide picture and one more thing to draw, for the whole street.
 - **To add or fix one:** its line in `DETAILS`, by the name on its sign. `node --test tools/test-inverloch-moorooka-shops.mjs`.
 
+## Inverloch: the junction outside the bakery, and the bakery to size (23 December 2026)
+
+Ash, with a picture of Williams Street coming down to Hopetoun and A'Beckett Streets: "Fix this road", and of the bakery: "Check the size and building layouts near the bakery for
+accuracy. Also the colours used". Checked against Street View of October 2025 ([the junction](https://www.google.com/maps/@?api=1&map_action=pano&pano=vgR-PcvhA5teCo03Xq56vw&heading=215) ·
+[the bakery](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMjMZ_PGvUCeNyAvYJ-PKw&heading=262) · [the corner](https://www.google.com/maps/@?api=1&map_action=pano&pano=atfzrXTI8hlRpWYXmHOeyA&heading=330))
+and the satellite picture of 2026. Linked only: nothing in the game is traced from them, and places and sizes are by eye, good to half a metre or so, fitted to OpenStreetMap's streets and walls (ODbL).
+
+What was wrong, and what it is now:
+
+- **The street was pinched to 8 m outside the bakery** (`town.json`'s two one-way lanes overlap where they part), so the kerbs stuck out into it. It's 13 m: the kerbs in
+  `invCentreFootpaths` stand back where they are, with asphalt out to them (`widen`). `T.kerbs.leave(ring)` keeps the town's own kerbs out of a place that has its own.
+- **Three small grey islands and two green ones.** `town3d/inverloch-junction.mjs` draws all five: the long one in front of the bakery (twice the length it was), the round one with its bluestone
+  planter, and Ramsey Boulevard's gardens. The model leaves its own out (`anOwnIslands`, `apply_own_gardens` in `tools/lidar/model_lidar.py`). A car in the middle of any lane clears them by
+  half a metre or more; the tests check it.
+- **No lines past the bakery.** `LINES` in the same file: the middle down to the island, its painted nose, a bike lane each side up to High Street, dashes past the islands, A'Beckett's middle. The give way
+  lines at Hopetoun and A'Beckett are as they were (the model's and `road-lines.mjs`'s).
+- **The bakery had 8.4 m of its wall; it's 6.4 m,** the agent's 10.5 m. OpenStreetMap's outline runs 4 m past the building's end, over the bakery's yard, so that corner is cut back in
+  `town.json` (building 16; `INV_TOWN` too) and the yard drawn: iron fence, bins, tables, an umbrella. The model knows that building by its middle, which moved (`apply_corner_middle`).
+- **Colours:** Stockdale & Leggo's red band along the verandah, with its name on the black one round the corner and a plain black parapet above; the brick a darker red; brown paving under the
+  verandah; bark, shrubs and tussocks where there was lawn; a coast banksia on the point.
+- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. Its own pictures from 2025 are from before The Nest was built, so how the bays meet its front is a guess.
+- **The Local's wall** has a wave of our own on it. The real one is an artist's, so it isn't copied.
+- **Not checked:** the backs of the shops, how high anything is beyond comparing it with a person or a door, and the exact line of the kerbs.
+
+8,000 triangles in three pieces for the junction, and nothing loads or changes as you play. Tests: `tools/test-inverloch-junction.mjs`, `test-inverloch-williams.mjs`, `test-inverloch-shopping-footpaths.cjs`.
+
 ## Inverloch: Williams Street's shops (23 December 2026)
 
 Ash: "Look for shops on william street and draw them more accurately in inverloch", then "include the bakery". `town3d/inverloch-williams.mjs` has all of them, in place of the model's boxes and made-up fronts:
 
 | | |
 |---|---|
-| 3 | A Slice of Paradise Bakery (the last 8.4 m of the corner building's wall; Stockdale & Leggo has the first 12.5) |
+| 3 | A Slice of Paradise Bakery (6.4 m at the end of the corner building's wall; Stockdale & Leggo has the first 10.5) |
 | 1A | The Nest, with Sunni Rae in it |
 | 1 | Serious Surf Stuff |
 | 9 | the Invy Cafe, Al Mare |
@@ -5468,11 +5495,29 @@ Ash: "try to render the houses that are for sale in a little more detail".
   the front; it covers whole windows and never the front door.
 - **Which houses:** every ordinary house on a listed block (`"houses"` in `inverloch-sales.json`, written by `sales.py` with where its drives reach and where its letterbox goes). At load each is looked for
   in the model's own list of walls, and one that isn't there (someone has modelled it by hand) is left alone: 81 of 96 are dressed. **Not done:** listings whose house is one of the town's mapped
-  outlines, and those with no house in the town at all.
+  outlines.
 - **Light:** the walls and roofs are four parts for the whole town, 256 x 256 each, their patterns as light as they are dark so a wall keeps its colour from a distance. The rest of a house
   (about 900 triangles) is made when you're within 120 m, one every 0.3 s, about 1 ms each, and let go past 160 m. Nothing's fetched, and there's nothing new to walk into.
 - Walls stand 2.5 cm off the model's and roofs 3 cm, with everything else at its own depth. `tools/flicker/check.js` sees only what's there when it looks, so call `BS.town.sales.houses.make(h)` for
   the ones you want first.
+
+### The homes for sale that weren't in the town (23 December 2026)
+
+Ash said yes to "add houses to the 30 or so for sale blocks that don't have one ... I'd check first which ones are just land for sale". There were 35. Seven had a hand-modelled house already, ten are
+land (six are listed as land; 6 Bennison Way and 24 Lomandra Drive say so on their pages; 2 and 4 Spinosa Drive were already cleared here as vacant), and 46 Treadwells Road's homestead is just past the
+edge of the map. The other **17 are in `tools/inverloch/sale-homes.json`**, with where each came from (`source`) and what's a guess (`note`):
+
+- **`aerial 2025-..`** (ten): where it stands, its size, its roof's shape and colour, read off Esri's World Imagery (Vantor, 23 February and 13 May 2025) laid over the block, and checked with the
+  outline where there is one. Nothing is traced from it and no picture of it is here.
+- **`outline`** (four): from Microsoft's Global ML Building Footprints (CDLA-Permissive-2.0, February 2026 release). The aerial over these is from March 2022, so it wasn't used (Ash: nothing more than two
+  years old).
+- **`listing`** (three): too new for either, or one of a row. The size and levels are the listing's; where it stands on its block is a guess.
+- Levels, floor areas, garages and balconies are from the listings where they give them, read on 23 December. Where one doesn't say how many levels (14 Plover Way, 40 Honeyeater Circuit, 19 Tower Street,
+  75 Karkalla Drive, 54 Bayview Avenue, 2/75 Wonthaggi Road, 4/1 Powlett Street), it's drawn as one. No photos were looked at, so walls, doors and windows are made up. Blocks: Vicmap Property (State of Victoria, CC BY 4.0).
+
+`home()` puts each together as boxes by the model's own rules, and `shell()` draws what the model would have. They aren't in `town.json`: that would mean planning every kerb again. `sales.py` turns the file into
+`homes` in `inverloch-sales.json`, puts their drives in `inverloch-driveways.json` (`sale`, laid just as `join` is: over the footpath, with the kerb dropped), and writes the line in `app.html` that takes
+away the 14 trees and 3 made up sheds in their way. Their walls are solid (`T.invStatic`). **To add one, or put one right, change the file and run it.**
 
 ## Inverloch: the real tide (23 December 2026)
 
@@ -5637,6 +5682,35 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
 - **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
   east the pictures don't show the bays, only cars between the branches.
 - Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py` then `arcade_line.mjs`, so people walk along the new path.
+
+## Inverloch: nothing coming up through anything else (23 December 2026)
+
+Ash, with a picture of A'Beckett Street west of Alma Street: "look around inverloch for random artifacts like this one. fix accordingly". Old concrete was coming up through new
+grass in jagged bits. Every flat thing within 80 cm of the ground (2.4 million triangles) was looked at from above for places where one goes through another of a different
+colour: about 950 bigger than 0.05 square metres, in five kinds.
+
+- **A'Beckett Street's grass** (`lawn` in `invCentreFootpaths`) was one flat piece every 5 m, 33 cm over the ground, on concrete that's 21 to 39 cm over it. It's laid on the concrete as it
+  really lies.
+- **Paving with the ground coming up through it:** driveways, yards, patios. They're laid flat or from corner to corner, and the ground bulges in between. `anSettle`, in the model
+  (`apply_settle` in `tools/lidar/model_lidar.py`), looks at every piece the app adds and lifts it to just over the ground where the ground comes through, and nowhere else. So a new
+  driveway is right without anyone doing anything. **Not one with an `onMesh`**: check those yourself.
+- **Verandah floors** on about 450 of the model's houses were level with the ground under the middle of the house, so on a slope half of it was under the lawn (`apply_decks`).
+- **The road through the kerb's channel,** 355 places: the channel goes up over it (`build` in `inverloch-kerbs.mjs`). It's about 0.3 s more of the opening in the slow test browser.
+- **Scraps in the ground pictures:** 42 slivers and worms of old concrete and asphalt, and hairlines of grass between two drives (`tools/ground/inverloch/scraps.py`).
+- The Inlet's dining deck is 28 cm higher: The Esplanade, 47 cm over the ground there, came up through its boards.
+
+**On a computer it was worse, about 4,000 places, and the kerbs were gone.** "One ground for the whole visit", below, was found and fixed the same night in another chat, and its ground is the one
+kept. This adds to its fix for the kerbs: the first town's materials get the haze a second time in the next town, and then the shader doesn't compile and nothing's drawn, so the grass up to the
+kerbs and the driveways over the footpaths wait, unseen, until they have the new town's ground (`fresh` in `inverloch-kerbs.mjs` and `inverloch-driveways.mjs`).
+
+The new driveways at the top of A'Beckett Street had the old concrete footpath as a pale line across them. Over the model's own concrete they take their height from it (`clear` in
+`inverloch-abeckett-top.mjs`), and a drive starts as high as the way over the path ends and comes down in 2 m (`down`), so there's no step across it.
+
+Since the coast out to Shack Bay went in, the grass up to the kerbs had the ground picture from there, stretched, wherever the plan leaves the ground to the picture. `earth()` in both files takes the piece
+with the middle of the town in it.
+
+**`tools/flicker/poke.js` finds them.** Run it after adding a lot of paving, at `medium`, `high` and `swap` (the change from Low to High). Some of what it lists is meant: shrubs, and paving that goes in under
+a lawn at its edge. Left as they are: the grass up to a kerb lies over the first hand's width of some driveways and paths. Tests: `tools/test-inverloch-poke.mjs`.
 
 ## Inverloch: Market day stays how Ash leaves it (23 December 2026)
 

@@ -28,7 +28,7 @@ DOORS = [((-2020, -725.5), [[(-2017.05, -724.66), (-2016.28, -729.62)], [(-2018.
 # a house's own ramp to the street that built_paving.js doesn't see (its street isn't there yet when that's run): its outer corners. (4 and 5 Ullathornes Road)
 RAMPS = [((-1925, -140), [(-1922.4, -142.3), (-1924.9, -142.65)]), ((-1933.6, -135.4), [(-1938.0, -133.1), (-1933.7, -132.4)])]
 # one with a footpath that ends on it, 9 Oceanic Drive's: a place on it, and the lines
-ENDS = [((-1964, -612), [[(-1969.0, -616.6), (-1969.2, -611.0)], [(-1964.9, -614.1), (-1965.1, -610.3)], [(-1961.9, -613.95), (-1962.2, -609.8)], [(-1960.8, -614.4), (-1961.2, -609.1)]])]
+ENDS = [((-1964, -612), [[(-1969.9, -616.7), (-1970.1, -611.2)], [(-1964.9, -614.1), (-1965.1, -610.3)], [(-1961.9, -613.95), (-1962.2, -609.8)], [(-1960.8, -614.4), (-1961.2, -609.1)]])]
 
 data = json.load(open(sys.argv[1])); plan = json.load(open(FILE)); town = json.load(open(os.path.join(HERE, '..', '..', 'town3d', 'town.json')))
 flat = [f for f in data['flat'] if f[0] not in ('installDriveways', 'installJoins') and f[7] < .3]

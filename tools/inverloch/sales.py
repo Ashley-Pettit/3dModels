@@ -21,9 +21,10 @@ import numpy as np
 from PIL import Image
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
 
 CHECKED = "2026-12-23"
-HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; T3 = ROOT / "town3d"; OUT = T3 / "inverloch-sales.json"; PLACES = HERE / "sales-places.json"
+HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; T3 = ROOT / "town3d"; OUT = T3 / "inverloch-sales.json"; PLACES = HERE / "sales-places.json"; DRIVES = T3 / "inverloch-driveways.json"
 TOWN = json.loads((T3 / "town.json").read_text(encoding="utf8")); SURF = T3 / "inverloch-surface"; INDEX = json.loads((SURF / "index.json").read_text()); blocks = {}
 
 
@@ -50,6 +51,7 @@ def ground(x, z):
     """What the ground plan paints here: "grass", "asphalt", "paving" or "" (the town's own ground colours)."""
     B, R = INDEX["block"], INDEX["res"]; r, c = math.floor(z / B), math.floor(x / B); k = f"{r}_{c}"
     if k not in blocks: blocks[k] = np.array(Image.open(SURF / f"{k}.webp").convert("RGB")) if k in INDEX["tiles"] else None
+    if DRIVEN is not None and any(DRIVEN.geometries[i].contains(Point(x, z)) for i in DRIVEN.query(Point(x, z))): return "paving"  # (a home's own drive, HOMES)
     if blocks[k] is None: return ""
     p = blocks[k][min(R - 1, int((z - r * B) / B * R)), min(R - 1, int((x - c * B) / B * R))].astype(int); return "" if p.max() < 90 else ("grass", "asphalt", "paving")[int(p.argmax())]
 
@@ -65,9 +67,50 @@ BUILT = [Polygon([(b["p"][i] / 10, b["p"][i + 1] / 10) for i in range(0, len(b["
 for h in packed("houses", 10):
     t, a, b = h[4] / 1800 * math.pi, h[2] / 20, h[3] / 20; c, s = math.cos(t), math.sin(t)
     BUILT.append(Polygon([(h[0] / 4 + u * a * c + v * b * s, h[1] / 4 - u * a * s + v * b * c) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+
+# The homes for sale that the town had nothing for (Ash, 23 December 2026: yes to "add houses to the 30 or so for sale blocks that don't have one ... I'd check first which ones are
+# just land for sale"), from sale-homes.json. Each is laid out square to its street: origin is [x, z, degrees], and everything else is metres from there, u to the right as you look out of
+# its front door... from the street, looking back at it, u runs to your right; v towards the street. parts: at [u, v, wide, deep, turned], and what the model's own houses have (storeys,
+# roof 0 hipped 1 gabled 2 one slope 3 flat, wall and tile as in town.json); door: which window along the front it takes the place of. drives: four corners, the first two at the street
+HOMES = json.loads((HERE / "sale-homes.json").read_text(encoding="utf8")); DRIVEN = None
+
+
+def spot(home, u, v): x, z, a = home["origin"]; a = math.radians(a); return x + u * math.cos(a) + v * math.sin(a), z - u * math.sin(a) + v * math.cos(a)
+
+
+def walls(home, part, out=0):
+    """The corners of one part of a home, `out` metres bigger all round."""
+    u, v, w, d, *t = part["at"]; t = math.radians(t[0] if t else 0); a, b = w / 2 + out, d / 2 + out
+    return [spot(home, u + i * a * math.cos(t) + j * b * math.sin(t), v - i * a * math.sin(t) + j * b * math.cos(t)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+
+def street(x, z): return ground(x, z) == "asphalt" or any(l.distance(Point(x, z)) < max(w, 3 if c == 4 else 0) / 2 - .05 for l, w, c in NEARBY(x, z))  # (asphalt: a court's end is wider than its line)
+
+
+def drive(home, quad):
+    """A drive as it's laid: its four corners in the town, with the end at 60 (as far as it goes) brought back to the edge of the street. And whether it got there."""
+    far = [k for k, (u, v) in enumerate(quad) if abs(v) == 60]
+    if not far: return [spot(home, *q) for q in quad], False
+    q = [list(c) for c in quad]
+    for k in far:
+        u = q[k][0]; way = 1 if q[k][1] > 0 else -1; v = [c[1] for c in quad if abs(c[1]) != 60][0]
+        while abs(v) < 60 and not street(*spot(home, u, v)): v += .1 * way
+        if abs(v) >= 60: sys.exit(f"a drive that never gets to a street: {quad}")
+        q[k][1] = v
+    return [spot(home, *c) for c in q], True
+
+
+ROADS = [(LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, len(r[5]), 2)]), r[3] / 10, r[0]) for r in TOWN["roads"] if len(r[5]) >= 4 and r[0] < 6 and not r[2] & 1]; RT = STRtree([r[0] for r in ROADS])
+NEARBY = lambda x, z: [ROADS[i] for i in RT.query(Point(x, z).buffer(12))]
+LAID = {a: [drive(h, q) for q in h["drives"]] for a, h in HOMES.items()}; FIRST = len(TOWN["buildings"]); SHEDS = packed("houses", 10); NEW = unary_union([Polygon(walls(h, p)) for h in HOMES.values() for p in h["parts"]]); PAVED = unary_union([Polygon(q) for L in LAID.values() for q, _ in L])
+GONE = [i for i, h in enumerate(SHEDS) if BUILT[FIRST + i].distance(NEW) < .8 and BUILT[FIRST + i].intersection(NEW).area > 1 and h[5] == 1]  # (sheds the town made up, where a real house goes)
+for i in GONE: BUILT[FIRST + i] = Polygon([(9e5, 9e5), (9e5 + .1, 9e5), (9e5, 9e5 + .1)])
+CLEAR = [(h[0] / 4, h[1] / 4) for i, h in enumerate(SHEDS) if i in GONE] + [(t[0] / 4, t[1] / 4) for t in packed("trees", 3) if NEW.distance(Point(t[0] / 4, t[1] / 4)) < 1.1 or PAVED.distance(Point(t[0] / 4, t[1] / 4)) < .7]  # (and trees)
+BUILT += [Polygon(walls(h, p)) for h in HOMES.values() for p in h["parts"]]
 BT = STRtree(BUILT); CARS = STRtree([Point(*c[:2] / 4) for c in packed("cars", 4)]); TREES = STRtree([Point(*t[:2] / 4) for t in packed("trees", 3)])
-ROADS = [(plain(TOWN["names"][r[4]]), LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, len(r[5]), 2)]), r[3] / 10, r[0]) for r in TOWN["roads"] if len(r[5]) >= 4]
-PATHS = [(l, w) for _, l, w, c in ROADS if c >= 6]; STREETS = [(n, l, w) for n, l, w, c in ROADS if c <= 5]
+NAMED = [(plain(TOWN["names"][r[4]]), LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, len(r[5]), 2)]), r[3] / 10, r[0]) for r in TOWN["roads"] if len(r[5]) >= 4]
+PATHS = [(l, w) for _, l, w, c in NAMED if c >= 6]; STREETS = [(n, l, w) for n, l, w, c in NAMED if c <= 5]
+DRIVEN = STRtree([Polygon(q) for L in LAID.values() for q, _ in L])
 
 
 BEHIND = 16  # how far back from the road a small block's sign can be before it's "behind another house" (m)
@@ -125,7 +168,7 @@ def houses(rows, seen, signs):
     The letterbox, on the biggest house of a block only: [x, z, yaw] just inside the block, by the street, near the sign. Sheds are left as they are."""
     H, first, out = packed("houses", 10), len(TOWN["buildings"]), []
     for r, sign in zip(rows, signs):
-        lot = Polygon(seen[r["address"]]["block"]).buffer(0); own = sorted((int(i) - first for i in BT.query(lot) if i >= first and BUILT[i].centroid.within(lot) and H[i - first][5] != 1), key=lambda i: -BUILT[i + first].area)
+        lot = Polygon(seen[r["address"]]["block"]).buffer(0); own = sorted((int(i) - first for i in BT.query(lot) if first <= i < first + len(H) and BUILT[i].centroid.within(lot) and H[i - first][5] != 1), key=lambda i: -BUILT[i + first].area)
         for n, i in enumerate(own):
             if any(o[0] == i for o in out): continue
             h = H[i]; x, z, hw, hd, t = h[0] / 4, h[1] / 4, h[2] / 20, h[3] / 20, h[4] / 1800 * math.pi; c, s = math.cos(t), math.sin(t); at = lambda a, b: (x + a * c + b * s, z - a * s + b * c); hard = lambda a, b: ground(*at(a, b)) in ("asphalt", "paving")
@@ -141,6 +184,28 @@ def houses(rows, seen, signs):
                 k = j
             out.append([i, [int(v) for v in h], runs, letterbox(lot, sign) if n == 0 else 0])
     return out
+
+
+def homes(rows, seen, signs):
+    """HOMES for the page: [address, [x, z, degrees], parts, the paving that isn't a drive to the street (four corners each), letterbox]."""
+    out = []
+    for r, sign in zip(rows, signs):
+        a = r["address"]
+        if a not in HOMES: continue
+        h = HOMES[a]; lot = Polygon(seen[a]["block"]).buffer(0)
+        for p in h["parts"]:
+            if Polygon(walls(h, p)).difference(lot).area > .5: print(f"  {a}: a wall is over its boundary")
+            for i in BT.query(Polygon(walls(h, p, .3))):
+                if i < FIRST + len(SHEDS) and BUILT[i].intersection(Polygon(walls(h, p, .3))).area > .01: print(f"  {a}: it runs into what's next door")
+        out.append([a, h["origin"], h["parts"], [[[round(v, 2) for v in c] for c in q] for q, far in LAID[a] if not far], letterbox(lot, sign)])
+    return out
+
+
+def lay():
+    """The drives that reach a street, in inverloch-driveways.json (`sale`: the same rows as `join`): seven points along the garage, seven along the street.
+    (Its colours are light as the page adds it up, not as you'd mix it: 105, 95, 75 is the 0xaca494 of paving() in inverloch-sale-houses.mjs)"""
+    cm = lambda A, B: [v for k in range(7) for v in (round((A[0] + (B[0] - A[0]) * k / 6) * 100), round((A[1] + (B[1] - A[1]) * k / 6) * 100))]; plan = json.loads(DRIVES.read_text())
+    plan["sale"] = [[[87, 35, 25] if HOMES[a].get("drive") == "red" else [105, 95, 75], 3, cm(q[3], q[2]), cm(q[0], q[1])] for a, L in LAID.items() for q, far in L if far]; return json.dumps(plan, separators=(",", ":"))
 
 
 def letterbox(lot, sign):
@@ -173,12 +238,15 @@ def build():
         if bad > 3: print(f"  look at {r['address']}: {bad:.1f} {why}")
     print("  behind another house, so at the street:", ", ".join(atstreet))
     detail = houses(rows, seen, [o[3:6] for o in out]); print(" ", len(detail), "of their houses get more detail,", sum(bool(h[3]) for h in detail), "with a letterbox,", sum(any(q[2] == 1 for q in h[2]) for h in detail), "with a drive up to the front")
-    return json.dumps({"checked": CHECKED, "sales": out, "houses": detail}, separators=(",", ":"), ensure_ascii=False).replace("],[", "],\n[") + "\n"
+    return json.dumps({"checked": CHECKED, "sales": out, "houses": detail, "homes": homes(rows, seen, [o[3:6] for o in out])}, separators=(",", ":"), ensure_ascii=False).replace("],[", "],\n[") + "\n"
 
 
 if __name__ == "__main__":
-    text = build()
-    if "--check" in sys.argv: sys.exit(0 if text == OUT.read_text(encoding="utf8") else "inverloch-sales.json isn't what sales.csv makes: run this without --check")
-    OUT.write_text(text, encoding="utf8"); stamp = hashlib.md5(text.encode()).hexdigest()[:8]; app = ROOT / "app.html"; html = app.read_text(encoding="utf8")
-    new = re.sub(r"inverloch-sales\.json\?v=\w+", f"inverloch-sales.json?v={stamp}", html); app.write_text(new, encoding="utf8") if new != html else None
-    print(len(json.loads(text)["sales"]), "properties,", len(text), "bytes, v", stamp)
+    text, plan, app = build(), lay(), ROOT / "app.html"; html = app.read_text(encoding="utf8"); lat, lon = lambda z: round(-38.637 - z / 111008.5, 8), lambda x: round(145.73 + x / 87072, 8)
+    new = re.sub(r"inverloch-sales\.json\?v=\w+", f"inverloch-sales.json?v={hashlib.md5(text.encode()).hexdigest()[:8]}", html); new = re.sub(r"inverloch-driveways\.json\?v=\w+", f"inverloch-driveways.json?v={hashlib.sha256(plan.encode()).hexdigest()[:8]}", new)
+    # what makes way for the homes: the trees and made up sheds where they and their drives go
+    new, n = re.subn(r"(for \(const \[lat, lon\] of )\[.*?\](\) clearLatLon\.push\(\{ lat, lon, r: 0\.16 \}\); // the homes for sale)", lambda m: m[1] + json.dumps([[lat(z), lon(x)] for x, z in CLEAR]) + m[2], new)
+    if n != 1: sys.exit("app.html has lost its line for what makes way for the homes for sale")
+    if "--check" in sys.argv: sys.exit(0 if text == OUT.read_text(encoding="utf8") and plan == DRIVES.read_text() and new == html else "these aren't what sales.csv and sale-homes.json make: run this without --check")
+    OUT.write_text(text, encoding="utf8"); DRIVES.write_text(plan); app.write_text(new, encoding="utf8"); f = json.loads(text)
+    print(len(f["sales"]), "properties,", len(f["homes"]), "homes built for them,", len(GONE), "sheds and", len(CLEAR) - len(GONE), "trees out of the way,", len(text), "bytes")

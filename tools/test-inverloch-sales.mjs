@@ -15,7 +15,7 @@ test("a link that names a house names the right one", () => {
   const key = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   for (const s of list) if (/homely|barryplant/.test(s.link)) assert.ok(s.link.includes("/" + key(s.address) + "-inverloch-vic-3996"), `${s.address}: ${s.link}`);
 });
-test("only what anyone can read on the listing: no phone numbers, emails or agents' names", () => { assert.doesNotMatch(raw, /@|\b0\d{9}\b|\b0\d{3} \d{3} \d{3}\b|agent"/i); assert.deepEqual(Object.keys(file), ["checked", "sales", "houses"]); });
+test("only what anyone can read on the listing: no phone numbers, emails or agents' names", () => { assert.doesNotMatch(raw, /@|\b0\d{9}\b|\b0\d{3} \d{3} \d{3}\b|agent"/i); assert.deepEqual(Object.keys(file), ["checked", "sales", "houses", "homes"]); });
 test("the list is what sales.csv makes, and the page asks for this one", () => {
   const rows = text("tools/inverloch/sales.csv").trim().split(/\r?\n/).slice(1); assert.equal(rows.length, list.length); for (const s of list) assert.ok(rows.some(r => r.includes(s.link)), s.address);
   assert.ok(app.includes("inverloch-sales.json?v=" + createHash("md5").update(raw).digest("hex").slice(0, 8)), "run tools/inverloch/sales.py");
