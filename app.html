@@ -12880,10 +12880,11 @@ const handle = async (m, post) => {
     return false; }
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
   // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
-  // With a mouse the whole turn is smaller, 1.6 times the way you clicked where a finger's is 3: on a wide screen you click further out to the side
+  // A finger's whole turn is 1.95 times the way you tapped. It was 3 (Ash, 23 December 2026, that night: "The pivot is oversteering on mobile. Dial it back
+  // about 35%"). With a mouse it's smaller again, 1.6: on a wide screen you click further out to the side
   // (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop", which made it 2.1, then that
   // evening "a bit too strong now on desktop but leave as is for mobile")
-  const GO_TURN = 1.2, GO_PAST = 2, GO_PAST_MOUSE = 0.6, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
+  const GO_TURN = 1.2, GO_PAST = 0.95, GO_PAST_MOUSE = 0.6, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -12944,7 +12945,8 @@ const handle = async (m, post) => {
     const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
       // the camera on a click or tap to walk: one turn over 1.2 s (or the walk, if that's shorter), from the way you faced to the way you clicked and
-      // twice as far again past it (Ash, 23 December 2026: "increase the pivot by another x2 and sooner still"; it was as far again, half way round in 0.6 s: "Pivot
+      // about as far again past it (0.95; less with a mouse: GO_PAST). It was twice as far again until the night of 23 December 2026 (Ash: "oversteering on mobile. Dial it
+      // back about 35%"; that morning, "increase the pivot by another x2 and sooner still"; before that it was as far again, half way round in 0.6 s: "Pivot
       // even Stronger: ends 100% past where you tapped", and 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.4 s. It was 50% further, over
       // 2.5 s, half way in 1.25 (Ash, 23 December 2026: "Increase the pivot to 150%, and make it turn earlier"; 21 December, "Dial up the pivot so it's
       // x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
@@ -20734,7 +20736,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=5" : "moorooka-shops.mjs?v=2", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=6" : "moorooka-shops.mjs?v=2", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=daa797f5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
@@ -20766,16 +20768,19 @@ const handle = async (m, post) => {
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
     const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, arcading]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, arcadeAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
+    const williams = inv ? import(new URL("inverloch-williams.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
       // (the model leaves its own out, or keeps it if this one didn't come)
+      globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
-      for (const own of [roomsAsset, denAsset, yachtAsset, skateAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
+      for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, skateAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -21625,9 +21630,10 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBearMarineShowroomRoof(T, m, BS.B.THREE);
         if (inv && m.addParts) invBluetteOnBear(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsCabins(T, m, BS.B.THREE);
-        if (inv && m.addParts) invWilliamsRetailDeck(T, m, BS.B.THREE);
-        if (inv && m.addParts) invWilliamsHighShops(T, m, BS.B.THREE);
-        if (inv && m.addParts) invWilliamsSouthHigh(T, m, BS.B.THREE);
+        // (8, 12 and 14 to 16 Williams Street are inverloch-williams.mjs's now. These older ones are for when it can't be loaded; the clinic behind 12 is still from here)
+        if (inv && m.addParts && !willAsset) invWilliamsRetailDeck(T, m, BS.B.THREE);
+        if (inv && m.addParts && !willAsset) invWilliamsHighShops(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsSouthHigh(T, m, BS.B.THREE, !!willAsset);
         if (inv && m.addParts) invCapeviewFrontage(T, m, BS.B.THREE);
         if (inv && m.addParts) invSurfsideArrival(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
@@ -23147,6 +23153,7 @@ const handle = async (m, post) => {
         if (coastAsset && m.addParts) try { T.coast = coastAsset.installCoast(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: Eagles Nest could not be added", e); }
         if (denAsset && m.addParts) try { T.lionsDen = denAsset.installLionsDen(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), gravel: townGroundShade(6), mulch: townGroundShade(7) }); } catch (e) { console.warn("Inverloch: the Lions Den could not be added", e); }
         if (arcadeAsset && m.addParts && T.block) try { const A = T.arcade = arcadeAsset.installArcade(BS.B.THREE, m, { to: (x, z) => m.fromLatLon(...townLL(x, z)), grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => A.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the inside of the arcade could not be added", e); }
+        if (willAsset && m.addParts) try { T.williams = willAsset.installWilliams(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), windows: BS.W?.invShopWin?.map?.image, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Williams Street's shops could not be added", e); }
         if (skateAsset && m.addParts) try { T.skatePark = skateAsset.installSkatePark(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), asphalt: townGroundShade(5) }); } catch (e) { console.warn("Inverloch: the skate park could not be added", e); }
         if (yachtAsset && m.addParts) try { const Y = T.yachtClub = yachtAsset.installYachtClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => Y.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the yacht club could not be added", e); }  // (you climb over its rock wall)
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
@@ -26630,9 +26637,15 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Inside the arcade: The Larder's courtyard", "Off the walkway in the arcade at 10 A'Beckett: The Larder's black sign, the long table, the barn door, festoon and fairy lights on old timber beams, plants, and a skylight over it, from photos of 2025 and 2026", -120.41, -377.11, 0.154, 0.03],
     ["Inside the arcade", "The arcade at 10 A'Beckett is the real one inside now, not a bare passage: brick shops with maroon windows, Coastal Clippers & Cuts, The Larder's side, slate paving, the glass partition. It runs at the building's own angle, so its door on A'Beckett Street is 2.4 m further west and the car park's 4 m further east. Walk right through. Jeminy, Bliss in Inverloch and Inverloch General Store are on the street now (it said Vaughan's and Beaches & Cream)", -115.78, -391.96, 2.980, 0.0],
+    ["Williams Street: A Slice of Paradise Bakery", "Red brick under a black iron verandah that curls down at the front, the black board with the arch in it on top, blue screens round the tables. Stockdale & Leggo next door has its full length of wall. Tap any shop on the street for who it is", -42.5, -368.6, 1.42, 0.06],
+    ["The Nest, and Sunni Rae in it", "1A Williams Street, new in October 2026 on the empty lot between the bakery and the surf shop: timber hoods with round ends, the white awning, Sunni Rae's pink letters. From one photo of its front, so the back and the far shop are plain. Serious Surf Stuff beside it has its climbing roof, orange wall and sign up on a frame", -42.0, -385.6, 1.6, 0.1],
+    ["Williams Street's east side, redrawn", "From the left: 12 (brown brick, green roof, two gables), 10 (Blue Salt Jewellers up top, Zen Nails and the You Project below), Inverloch Fishing and Outdoors, Gather & Devour, and Ray White's navy gable. You can walk up onto the decks", -42.0, -398.5, -1.78, 0.05],
+    ["The Invy Cafe, out on the footpath", "9 Williams Street: brick and red timber under the deep black Cafe sign, where it really stands. It was a grey box set back on the lawn", -36.2, -457.5, 1.6, 0.08],
+    ["The bank, the vet and the Chutney Bar", "14 to 16 Williams Street: each shop with its own board, and the Red Cross op shop round the corner of High Street", -27.5, -470.5, -1.5, 0.08],
     ["Market day: all 65 stalls", "From the top of the Esplanade steps: go down, press the yellow button, and a stall goes up on every one of the Lions' 65 sites. The steps, the wooden stairs, both picnic shelters, the path by site 63 and two trees moved to where the Lions' drone photo has them, and the bank moved about 8 m with them, so the steps climb it", 11.2, -221.0, -2.959, -0.2],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -78.9, -294.7, 2.522, -0.2],
     ["Go to knows a lot more places", "Press Go to: under the popular places there's War and history, Sport and play, Boats, beaches and walks, Parks and playgrounds, Help and services, Getting around, and Places to stay. Or type what you're after: netball, war, boat ramp, toilets, playground, dog, parking, bus. Jump stands you at the netball courts, the oval, the heritage walk, the surf club and a few more facing the right way", -183.5, -348.3, -0.574, 0.02],
+    ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", -1620, -40.3, 1.440, -0.12],
     ["Eagles Nest, from the lookout", "Inverloch carries on west now: past the RACV resort, The Caves and Eagles Nest, to Shack Bay. This is the lookout on Eagles Nest's headland, with the rock stack below you. The car park, the shelter and the stairs down to the beach are behind you, and you can drive here along the coast road", -5168.6, 3704.6, -2.543, -0.24],
     ["Eagles Nest, up close", "On the rock platform: the stack is as long, wide and high as the LiDAR has it, with its two spires. Walk round it", -5143, 3789, -1.73, 0.17],
     ["The Caves", "Under the cliffs: four hollows in the rock you can step into, two facing you and two round the point", -4296, 2846, 1.02, 0.08],
@@ -26932,6 +26945,7 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", 5754.2, -13194.7, 0.292, -0.05],
+    ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", 5754.2, -13194.7, 0.292, -0.05],
     ["People have arms and legs", "Logan Central, round the council: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", 5754.2, -13194.7, 0.292, -0.05],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", 5754.2, -13194.7, 0.292, -0.05],
@@ -27023,6 +27037,7 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -168.7, -278.9, 0.265, -0.05],
+    ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", -168.7, -278.9, 0.265, -0.05],
     ["People have arms and legs", "Beaudesert Road by the shops: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", -168.7, -278.9, 0.265, -0.05],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -168.7, -278.9, 0.265, -0.05],
@@ -35742,7 +35757,7 @@ const handle = async (m, post) => {
   }
 
   // The former postal shop and the adjoining High Street clinic share one mapped stock row.
-  function invWilliamsSouthHigh(T, model, THREE) {
+  function invWilliamsSouthHigh(T, model, THREE, clinicOnly) {
     const origin = [-22.717,-437.969], angle = -.13, c = Math.cos(angle), s = Math.sin(angle);
     const world = (u,v) => [origin[0]+u*c+v*s,origin[1]-u*s+v*c];
     const ground = (u,v) => model.groundAt(...world(u,v));
@@ -35793,6 +35808,7 @@ const handle = async (m, post) => {
       wall(a(last),a(end),lower,sill,wallColor);
     }
     const main = rect(1.52,1.30,7.08,17.02);
+    if (!clinicOnly) {  // (the shop on the corner)
     shopFace('west',1.52,1.30,18.32,floor,[[2.08,6.5,3],[7.1,11.8,3],[12.7,17.65,3]],brick);
     shopFace('north',1.30,1.52,8.6,floor,[[2.24,7.77,4]],brick);
     wall(main[1],main[2],floor-.31,floor+3.06,brick);
@@ -35815,6 +35831,7 @@ const handle = async (m, post) => {
     ridge(.29,8.60,.20,4.75,floor+2.54,floor+3.79);
     for(const [u,v] of [[.39,.51],[3.45,.51],[7.43,.51],[.39,4.96],[.39,8.40],[.39,12.9],[.39,17.87]]){
       collider(box(u,v,.105,.105,ground(u,v)-.06,floor+2.54,pale));
+    }
     }
     // The clinic's own High Street threshold is toward the east of the corner.
     const annexA=rect(8.59,1.55,7.83,10.45), annexB=rect(16.4,1.56,4.74,5.04);
@@ -35839,7 +35856,7 @@ const handle = async (m, post) => {
       }
     };
     apron(16.42,-2.45,4.08,4.0);
-    apron(.31,-1.35,7.95,2.64);
+    if (!clinicOnly) apron(.31,-1.35,7.95,2.64);
     wall([16.8,.27],[20.35,.27],dental+2.67,dental+2.91,greyGreen);
     quad(P(16.8,.27,dental+2.91),P(20.35,.27,dental+2.91),
       P(20.35,1.55,dental+3.02),P(16.8,1.55,dental+3.02),roofLight);
@@ -50266,7 +50283,7 @@ const handle = async (m, post) => {
     // a shopfront on the model's own wall: found by stepping in from the sign's spot until the model is solid there (or out, until
     // it isn't), then a verandah with its name on the front edge, glass in a frame and a door. One picture holds every name. FoodWorks and
     // Serious Surf Stuff have their own, above
-    { const OWN = /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow)
+    { const OWN = globalThis.anOwnWilliams ? /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL|RAY WHITE INVERLOCH|GATHER & DEVOUR|INVY CAFE)$/ : /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow, and the rest of that street in inverloch-williams.mjs)
        PAL = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"], ["#f4d21f", "#2b2e31"]];
       const solid = (x, z) => { const [X, Z] = block.at(x, z); return !!m.solidAt?.(X, Z); };
       // Inverloch Palace is listed at 2 A'Beckett: the grey wall between Inlet Fish & Chips (4) and Stockdale & Leggo (2A), which
@@ -50309,8 +50326,9 @@ const handle = async (m, post) => {
           [25.2, 31.2, "STOCKDALE & LEGGO", "#1b1c1f", "#ffffff", BRICK, -3, { ...PARADE, noDoor: true }]], 5.7, HIGHER],
         [[133.6, 37.6], [139.4, 32.9], [0.622, 0.783], [[0, 7.47, "STOCKDALE & LEGGO", "#1b1c1f", "#ffffff", BRICK, -3, PARADE]], 5.7, HIGHER],
         [[139.4, 32.9], [142.9, 12.3], [0.986, 0.167], [
-          [0, 6.6, "STOCKDALE & LEGGO", "#1b1c1f", "#ffffff", BRICK, -3, { ...PARADE, noDoor: true }],
-          [6.6, 20.9, "A SLICE OF PARADISE BAKERY", "#c7342c", "#ffffff", 0xdccfb0, -1, { tables: true, level: true, oneSign: true, noBlade: true }]], 5.7, { ...HIGHER, post: 0x2f3236 }],
+          // (the agent's has 12.5 m of this wall, by the street's look, and the bakery the last 8.4: its own front is in inverloch-williams.mjs)
+          [0, globalThis.anOwnWilliams ? 12.5 : 6.6, "STOCKDALE & LEGGO", "#1b1c1f", "#ffffff", BRICK, -3, { ...PARADE, noDoor: true }],
+          ...globalThis.anOwnWilliams ? [] : [[6.6, 20.9, "A SLICE OF PARADISE BAKERY", "#c7342c", "#ffffff", 0xdccfb0, -1, { tables: true, level: true, oneSign: true, noBlade: true }]]], 5.7, { ...HIGHER, post: 0x2f3236 }],
       ];
       const INROW = /^(PARADISE PIZZA|INVERLOCH FISH & CHIPS|MK THAI|INLET FISH & CHIPS|STOCKDALE & LEGGO|SLICE OF PARADISE)$/;
       const onWall = (x, z, nx, nz) => { let k = 0;
@@ -68667,7 +68685,7 @@ float anNoise(vec2 p) {
     // footpath). Ash, 23 December 2026: "In Inverloch now the footpaths have been updated, update how the pedestrians walk". They paced up and down
     // the old shopfront lines, which ran through parking bays by then. Now they follow the footpath round corners and on to the next one, taking any
     // way at a join, never out onto a road; they keep left; and there are always some near you, anywhere in town, not only at the shops
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=989e0905").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=98bd7667").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
         const w = { pts, at, length: at[n - 1], a: l[0], b: l[1] }; (nodes[w.a] ??= []).push([w, 0]); (nodes[w.b] ??= []).push([w, 1]); return w; }).filter(w => w.length > 0.3);
