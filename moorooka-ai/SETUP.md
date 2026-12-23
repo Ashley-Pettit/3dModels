@@ -110,9 +110,9 @@ server updated, and everything else carries on.
   send 15 replies a day; a post takes up to 25 replies. The admin key removes any post. Hey Moorooka never handles money.
 - Hidden posts: `https://your-worker/jobs?hidden=1&admin=YOUR_ADMIN_KEY`.
 
-## Premium (coming soon)
+## Premium (not built)
 
-The app shows a small "Get Premium" button. For now it only says "Premium is coming soon". The plan: Haiku stays free
+Nothing in the app offers it: the Upgrade button came out on 23 December 2026 (Ash: "Remove upgrade btn"). If it's ever built, the plan was: Haiku stays free
 for everyone; a signed-in, paying person gets Opus. When it's built, the Worker must choose the model itself after
 checking the sign-in and the payment (never trust a model name sent by the page), and it will need a key that is
 allowed to use Opus: today's key is Haiku only.

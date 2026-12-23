@@ -150,12 +150,6 @@ svg{flex:none}
 .icon-btn{width:40px;height:40px;border-radius:11px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
 .icon-btn:hover{background:var(--surface)}
 .icon-btn svg{width:21px;height:21px}
-/* Upgrade to Premium: a small pill (top bar on phones, beside the send button on wide screens). It only says "coming soon" for now. */
-.pro{position:relative;flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px 0 9px;border:0;border-radius:999px;background:var(--accent-tint);color:var(--accent-text);font-size:13px;font-weight:600;white-space:nowrap;transition:background var(--t),color var(--t),transform var(--t)}
-.pro::after{content:"";position:absolute;inset:-6px}
-.pro svg{width:14px;height:14px}
-.pro:hover{background:color-mix(in srgb,var(--accent) 18%,var(--card))}
-.pro:active{transform:scale(.97)}
 .top.scrolled{box-shadow:0 1px 0 var(--line)}
 
 /* ---------- home ---------- */
@@ -331,7 +325,6 @@ The same box sits on the home page and at the top of Local jobs. */
 .main.is-home .top:not(.scrolled){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
 .main.is-home .top:not(.scrolled) .icon-btn{color:#fff}
 .main.is-home .top:not(.scrolled) .icon-btn:hover{background:rgba(255,255,255,.14)}
-.main.is-home .top:not(.scrolled) .pro,.main.is-home .top:not(.scrolled) .pro:hover{background:#fff;color:#0D5C3B}
 .skypick{display:flex;gap:6px;margin-top:6px}
 .skypick button{flex:1;border:1px solid var(--line-2);background:var(--card);border-radius:10px;min-height:40px;font-size:13.5px;font-weight:550}
 .skypick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -838,8 +831,6 @@ The same box sits on the home page and at the top of Local jobs. */
 }
 @media (max-width:359px){
   .jhero .bubbles{flex-wrap:wrap}
-  .pro{width:32px;padding:0;justify-content:center}
-  .pro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .bento{grid-template-columns:1fr}
   .d-card{flex-direction:row;align-items:center;gap:12px;min-height:0;padding:12px}
   .d-card .d-top{order:0;gap:0}
@@ -895,7 +886,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v4.4 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v4.5 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -905,7 +896,6 @@ The same box sits on the home page and at the top of Local jobs. */
     <div class="in">
       <button class="icon-btn menu" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button>
       <h1 id="title"><button class="brand" data-home aria-label="Hey Moorooka home"></button></h1>
-      <button type="button" class="pro" data-premium aria-label="Upgrade to Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20Z"/></svg><span>Upgrade</span></button>
       <button class="icon-btn newchat" data-look aria-label="Look something up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg></button>
     </div>
   </header>
@@ -2672,23 +2662,6 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 if(!standalone){ $("#promo").hidden = false; }
 $("#promo").onclick = openInstall;
 document.addEventListener("click", e => { if(e.target.closest("[data-install]")) openInstall(); });
-/* Premium (a stronger AI model for signed-in, paying people) isn't built yet. The free guide stays free for everyone.
-   The sheet makes it clear Premium is cost recovery only: a chargeback for AI costs, not a way to make money. */
-document.addEventListener("click", e => { if(e.target.closest("[data-premium]")) openPremium(); });
-function openPremium(){
-  setDrawer(false);
-  showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
-    <div class="sh-top"><span class="tile" style="--tl:#1F7A55;--td:#6FD3A2">${ico("heart",1.8)}</span><div><h3 id="sheetTitle">Premium</h3><span class="sub">Not for profit, just covering AI costs</span></div></div>
-    <div class="prose">
-      <p>Hey Moorooka is a free community guide, and the free version stays free for everyone.</p>
-      <h4>What Premium would be</h4>
-      <p>A smarter AI model for longer, more detailed answers. Every question to that model costs real money to run.</p>
-      <h4>Why it would cost anything</h4>
-      <ul><li>It isn't designed to make a profit</li><li>The price would only be a chargeback for what the AI costs to run, with nothing added on top</li><li>Premium isn't available yet, so nothing is charged today</li></ul>
-    </div>
-    <div class="actions"><button class="btn primary wide" id="premiumOk">Keep using the free guide</button></div></div>`);
-  $("#premiumOk").onclick = closeSheet;
-}
 $("#aboutBtn").onclick = openAbout;
 function openAbout(){
   setDrawer(false);
