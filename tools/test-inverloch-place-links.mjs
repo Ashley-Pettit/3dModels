@@ -24,7 +24,7 @@ test("the app goes there, once, before anything else decides where you start", (
 });
 test("every place has a short address, its words, its picture and a spot inside the town", () => {
   assert.ok(places.length >= 25); assert.equal(new Set(places.map(p => p.slug)).size, places.length); assert.ok(places.some(p => p.slug === "lions-den"));
-  for (const p of places) { assert.match(p.slug, /^[a-z0-9-]{2,32}$/); assert.ok(p.name && p.what, p.slug); assert.ok(townAtLink("?at=" + p.at.join(",")), p.slug); assert.ok(p.at[0] > -3900 && p.at[0] < 3900 && p.at[1] > -3300 && p.at[1] < 3300, p.slug);
+  for (const p of places) { assert.match(p.slug, /^[a-z0-9-]{2,32}$/); assert.ok(p.name && p.what, p.slug); assert.ok(townAtLink("?at=" + p.at.join(",")), p.slug); assert.ok(p.at[0] > -6500 && p.at[0] < 3900 && p.at[1] > -3300 && p.at[1] < 4400 && (p.at[1] < 3300 || p.at[0] < -3900), p.slug);
     const jpg = new URL(`local/inv/places/${p.slug}.jpg`, root); assert.ok(existsSync(jpg), p.slug); assert.ok(readFileSync(jpg).length < 200000, p.slug + "'s picture is over 200 KB"); }
 });
 test("a place's page keeps its spot whatever a site adds to the link", () => { assert.match(build, /fixed=True\), encoding="utf-8"\)/); assert.match(build, /json\.dumps\(go \+ extra\) if fixed else/); });

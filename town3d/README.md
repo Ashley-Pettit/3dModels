@@ -5450,3 +5450,31 @@ Ash: "add the netall club rooms if you haven't already from rods photos", and "A
 - The town's light turns dark greys navy: the charcoal is a lighter, neutral grey, and the underside of the roof has a little light of its own or the grass turns it green.
 - `inverloch-rec-netball.mjs?v=2` (Bangerz's courts): the real blues, the blue stopping at the drain, and Reilly Street's fence black and 3.6 m.
 - Sponsors' signs say what they say in plain letters: no logos, phone numbers or web addresses. The photos aren't in the repo.
+
+## Inverloch: past the RACV resort, The Caves and Eagles Nest, to Shack Bay (23 December 2026)
+
+Ash: "make the inverloch model slight bigger, as in cover a bit more of inverloch, it should cover a bit past eagles nest, rscv, and the caves and a little bit past it". The model's west
+edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further south now (10.6 by 7.9 km, was 8 by 6.9).
+
+- **The town itself didn't move.** The new ground is 256 more columns and 104 more rows of the same grid, so `town.json`, `height.png`, `ground.webp` and every spot, sign and edit keep their
+  numbers. Checked at 6,000 places in the first model's area: the ground and the roads are the same height to a thousandth of a millimetre. The new part has files of its own in `wider/`:
+
+  | File | What it is |
+  | --- | --- |
+  | `wider/height.png` | the new ground's heights, nothing where `height.png` goes: the model sets that in as it loads |
+  | `wider/west.webp`, `west-2k.webp` (phones), `south.webp` | the new ground's colours |
+  | `wider/town.json` | `join`: the 14 streets and paths cut off at the old edge, carried on. `roads`, `buildings`, `cars`, `trees`: new ones. `fine`: the cliffs' ground at 5 m, not 10 or 20 |
+
+- **Where it's from.** Roads, tracks, paths, ponds, woods and some buildings: OpenStreetMap. Heights: Geoscience Australia's 5 m LiDAR along the coast, its SRTM for the farms inland (the LiDAR
+  stops a paddock or so back from the cliffs). Paddocks, scrub, sand and rock platforms: Sentinel-2, 12 December 2026, 10 m, in the town's own colours. The rest of the buildings, 73 of them:
+  Microsoft's outlines. Tree by tree, the parked cars and the sea bed are made up, as in town.
+- **Built by** `tools/inverloch/wider/fetch.py` (about 60 MB, into a folder outside the repository) then `build.py`. Run `build.py` again if a street in `town.json` moves at the old edge
+  (`tools/test-inverloch-wider.mjs` says so), and raise the `?v=` in `app.html`.
+- **The model** takes it from `apply_wider` in `tools/lidar/model_lidar.py` (**run it again after a rebuild**): a ground grid that isn't centred, a picture for each part, the sea over all of it, the bare
+  cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
+  older model doesn't ask for any of it.
+- **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
+  others are by eye), the stairs at Eagles Nest and Shack Bay, the lookout, the shelter, a sign at each car park. You can't walk through the rock.
+- **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
+  the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
+- **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
