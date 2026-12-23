@@ -4662,6 +4662,23 @@ Cape to Cape Resilience Project, CC BY 4.0).
   planted in September 2026. 14 trees that stood on the old ridge are gone.
 - **Not surveyed:** exactly where the old bank stands, and how steep the sand is (1 in 5).
 
+## Inverloch: the surf beach car park (23 December 2026)
+
+Ash: "Fix the surf beach carpark. Use street view". It was two surfaces that didn't meet: the model's own lane, and a patch laid over the ground beside it
+(`surf-club-landward-arrival.mjs`), whose edge came out as saw teeth all along the lane. There were 8 painted bays, and the gravel path to the beach
+started in the middle of them.
+
+- **It's the 24th lot in `tools/inverloch/lots.py` now**, one surface with the lane cut out from under it, like the others; the patch is gone. The others'
+  bays are set out by rule. This one's were looked up on Google Street View (October 2025, from Surf Parade at both ends) and Google's satellite view, and
+  drawn by hand, good to a metre or two: in and out at the west with a give way sign and a curved centre line, in only at the east, 18 bays nose to the
+  scrub along Surf Parade, 7 and 6 nose to the club, 3 end on at the west. Nothing of Google's is in the repo.
+- **What a lot can have besides** (`LAID` in `lots.py`, laid by `more` in `inverloch-streets.mjs`): `aprons` (concrete, cut to the back of the kerb), `posts`,
+  `trees` and `scrub` (tea-tree), `accessible`, `things` (a trailer, picnic tables, bins, a give way sign, a notice board), `gone` (what else of the
+  model's to cut out), `free` (a bay kept empty), and a corner's fourth number 2: no kerb but a sandy shoulder.
+- **Estimated:** exactly which bay is the accessible one's neighbour, how tall the trees are, and what's parked where. The notice board has no words. Which way
+  you may drive at the east end is read from the arrow painted there.
+- **Not done:** the surf club itself is still a plain box. The real one is cream brick below and blue-grey boards above.
+
 ## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
 
 Ash, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new one, remove the old one.
@@ -4778,7 +4795,7 @@ Ash: "Add slightly more detail to business around moorooka. Real detail not inve
 
 - **The card is Inverloch's** (`inverloch-shops.mjs`, below), over Moorooka's fronts (`moorooka-shops.mjs`): 348 businesses, from `MOO_FRONTS`, each with its name, what it is and its address. It has
   Brisbane's clock and Queensland's public holidays, the Ekka Wednesday included.
-- **Close by only, in both towns:** the card opens when you're within 8 m of the front (`CLOSE`). From further off a tap walks you there.
+- **Close by only, in both towns:** the card opens when you're within 5 m of the front (`CLOSE`; it was 8 until Ash, the same day, "make it 5"). From further off a tap walks you there.
 - **`DETAILS`** has the rest for 43 of them: hours, phone number, website or a line about it, each with `s`, who said so. **Nothing in it is a guess.** Days nobody gave hours for say "Not given" (`u`). A
   shop nobody has said anything about has no more than its name and address.
 - **Where they came from, 23 December 2026:** the business's own website (Greencross, Commonwealth Bank, H&R Block, QML, Snap Fitness, Starbucks); Queensland Health's service finder (Inline Physio, Harry's Optometrist,
@@ -4796,8 +4813,8 @@ Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and 
 card, and what a tap lands on. Nothing is looked up as you play.
 
 - **Tapping.** `F.on.clickGo` (a quick tap, or a click with Simple controls) asks `T.shops.tap` once it knows no car or person is under the finger. Each shop has its front as a line along
-  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. Within 8 m the card
-  comes up; from further off you walk to the shop (Ash, 23 December 2026). Any other tap puts the card away, as do Esc, ×, and walking 12 m off.
+  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. Within 5 m the card
+  comes up; from further off you walk to the shop (Ash, 23 December 2026). Any other tap puts the card away, as do Esc, ×, and walking 9 m off.
 - **The sticks.** No touch or pointer listeners of its own. With a thumb on a stick a tap opens nothing and the card doesn't come or go. The card is laid over the
   view, so the page keeps its size.
 - **Telling people:** a line on the phone's welcome card, and one in the controls list on a computer. No pop-up note (Ash, 26 November 2026: "The toasts are often annoying").
@@ -4865,7 +4882,7 @@ Pictures of 24 places before and after, clouds held still, are the same but for 
   Not joined: pictures, glowing things, road paint, asphalt, `onMesh`, metal, anything parked out of sight, and lists marked `apart` (**mark anything that moves
   every frame**). Handles still work: a joined part that's moved, lit or removed later is taken out of its big piece first, which is slow.
 - **Two footpaths were 430,000 triangles** and nine seconds of the opening, in a slow test browser: the car park by the surf club and Outrigger Reserve's
-  path (`surf-club-landward-arrival.mjs`, `outrigger-public-path.mjs`). They halved each triangle until it fitted the ground to a millimetre, and where the
+  path (`surf-club-landward-arrival.mjs`, gone since 23 December 2026, and `outrigger-public-path.mjs`). They halved each triangle until it fitted the ground to a millimetre, and where the
   ground steps up to a road it never does, so they went on halving along every kerb. They stop at 45 cm now: 30,000 triangles, 0.4 s.
 - **What's too small to see isn't drawn** (`smallThings`): less than a pixel and a half tall on the screen. About 160 pieces from the main street.
 - **The moving things at 11 Norman Road** (124 pieces, 1.4 km from the shops) were moved and drawn every frame from anywhere. From 900 m they rest.
@@ -4886,6 +4903,20 @@ Williams Street, the Esplanade Hotel's corner and Ramsey Boulevard were each in 
 adding a shop with paving in front, is in [inverloch-footpaths.md](inverloch-footpaths.md): in short, clear the model's path first, lay
 one piece, and don't add a slab of its own for each shop.
 
+<<<<<<< HEAD
+## Inverloch: where people walk, Reilly Street's kerb, the Espy's road line and Rescue 31 (23 December 2026)
+
+- **People** (Ash: "In Inverloch now the footpaths have been updated, update how the pedestrians walk"). They paced lines 2.2 m out from the old
+  shopfronts, by then through parking bays. `inverloch-walks.json` is every footpath in town as joined-up lines, 44 km in 35 KB: round the centre it's worked
+  out from what the town really has on the ground, elsewhere from the mapped footpaths, cut at every street. **After changing a footpath, run
+  `tools/walkers/inverloch_surfaces.js` and `inverloch_walks.py` again and raise its `?v=`** (`tools/test-inverloch-walks.mjs` checks both). `townWalkers` takes
+  any way at a join, keeps left, and keeps ten people (six on a phone) within 190 m of you. Eight of the model's own people stood on asphalt and are left out (`strays`).
+- **Reilly Street across from FoodWorks** ("Fix footpath and car"): the town centre's street was narrower than the model's where they meet, so its kerbs
+  stopped 65 cm (west) and 26 cm (east) out in the road. They ease out over the last 13 m (`reillyLayout`, `join`). The yellow car was right; the kerb wasn't.
+- **A'Beckett Street outside the Esplanade Hotel** ("Fix this road line"): the centre's edge cut a dash to a stub. `invABeckettJoin` lays the whole of it.
+- **Rescue 31** (`townSesParts("boat")`): rebuilt from Ash's photo from above. The back deck is open now, 62 cm down, so the boat lifts and noses up less at
+  speed: keep its floor (`FLOOR`) over the water if you change how it rides.
+=======
 ## Inverloch: the big roundabout's approaches (23 December 2026)
 
 Ash, with four pictures of Powlett Street's roundabout and the highway either side: "Fix how the road connects and the lines", "Fix grass rendering on concrete",
@@ -4903,3 +4934,4 @@ Ash, with four pictures of Powlett Street's roundabout and the highway either si
 - The Kongwak road has edge lines all the way north, as the highway does.
 - **`HOLLOW`** in the same file: a hole in the asphalt between three lanes at the end of A'Beckett Street, where the pale ground showed.
 - Tests: `tools/test-inverloch-road-paint.cjs` (no gap in a line, no line on an island, no hole between the outside lines) and `tools/test-inverloch-highway.cjs`.
+>>>>>>> origin/main
