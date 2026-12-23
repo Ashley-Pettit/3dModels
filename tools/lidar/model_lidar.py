@@ -475,6 +475,36 @@ def apply_roof_units(b):
     return b[:m.start()] + test + b[m.start():]
 
 
+LIMBS_MARK = "/*anLimbs1*/"
+
+
+def apply_limbs(b):
+    """Inverloch's: its own people have arms and legs. Each was a cone for the legs, a drum for the body and a ball for the head (Ash, 23 December 2026: "can
+    you add arms and legs to the people. some missing legs"). Two more sets of copies, a pair of legs and a pair of arms each, swinging as they walk; the
+    ones standing about stand still."""
+    if LIMBS_MARK in b:
+        return b
+    swaps = [
+        ("S.cyl(0,0,0,.17,.22,.85,5,P(2765632)),S.cyl(0,.85,0,.24,.2,.6,5,P(16777215),P(16777215));const T=new ae;T.blob(0,1.6,0,.14,.15,.14,5,3,P(14264711));",
+         LIMBS_MARK + "S.box(-.18,.84,-.105,.18,.93,.105,P(2765632)),S.box(-.2,.92,-.12,.2,1.44,.12,P(16777215)),S.box(-.31,1.17,-.075,-.195,1.42,.075,P(16777215)),S.box(.195,1.17,-.075,.31,1.42,.075,P(16777215));"
+         "const T=new ae;T.box(-.055,1.42,-.055,.055,1.5,.055,P(14264711)),T.blob(0,1.6,.01,.115,.145,.125,7,4,P(14264711)),T.blob(0,1.665,-.025,.128,.1,.128,7,3,P(5914160));"
+         "const anL=new ae;anL.box(-.08,-.8,-.09,.08,.02,.09,P(16777215)),anL.box(-.08,-.86,-.095,.08,-.79,.15,P(2565927));const anA=new ae;anA.box(-.045,-.64,-.045,.045,-.06,.045,P(14264711));"),
+        ("R=new je(C(T.build()),E,w),", "R=new je(C(T.build()),E,w),anLg=new je(C(anL.build()),E,w*2),anAm=new je(C(anA.build()),E,w*2),anM=new $t,anN=new $t,"),
+        ("U=[16777215,15255976,12159590,9068354];for(", "U=[16777215,15255976,12159590,9068354];this.anLimbs=(o,m,s)=>{for(let q=-1,k=0;q<2;q+=2,k++)anM.makeRotationX(q*s).setPosition(q*.1,.86,0),anLg.setMatrixAt(o*2+k,anN.multiplyMatrices(m,anM)),"
+         "anM.makeRotationX(-q*s).setPosition(q*.253,1.38,0),anAm.setMatrixAt(o*2+k,anN.multiplyMatrices(m,anM));anLg.instanceMatrix.needsUpdate=anAm.instanceMatrix.needsUpdate=!0};for("),
+        ("R.setColorAt(B,A.set(U[Math.floor(a()*U.length)]))}N.computeBoundingSphere(),R.computeBoundingSphere(),this.group.add(N,R);",
+         "R.setColorAt(B,A.set(U[Math.floor(a()*U.length)])),anAm.setColorAt(B*2,A),anAm.setColorAt(B*2+1,A),A.set([2765632,3817803,6968153,4871020,2236962,9075316][B*7%6]),anLg.setColorAt(B*2,A),anLg.setColorAt(B*2+1,A),this.anLimbs(B,this.tmpM,0)}"
+         "N.computeBoundingSphere(),R.computeBoundingSphere(),anLg.computeBoundingSphere(),anAm.computeBoundingSphere(),this.group.add(N,R,anLg,anAm);"),
+        ("for(const J of[N,R])J.boundingSphere", "for(const J of[N,R,anLg,anAm])J.boundingSphere"),
+        ("n.heads.setMatrixAt(o,this.tmpM)}", "n.heads.setMatrixAt(o,this.tmpM),this.anLimbs(o,this.tmpM,Math.sin(e*n.speed[o]*4.5+o)*.4)}"),
+    ]
+    for was, now in swaps:
+        if b.count(was) != 1:
+            raise SystemExit("Can't find the model's people (%d matches of %s)." % (b.count(was), was[:60]))
+        b = b.replace(was, now)
+    return b
+
+
 def apply_no_posts(b):
     """Inverloch's: no awning posts from the model where the app says it stands its own (globalThis.anNoPost(x, z): Ramsey Boulevard's four shops, whose
     verandahs are level since 23 December 2026)."""
@@ -698,7 +728,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_wider(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))
+            out = apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
