@@ -9,8 +9,7 @@ const smooth = x => { const t = clamp(x); return t * t * (3 - 2 * t); };
 // The furniture positions and silhouettes follow the editable Glade handoff.
 const world = (px, pz) => gladeWorld((px - 1080) * .057, (pz - 478) * .057);
 const picnic = [[1654, 651, .09], [833, -82, .28]];
-const bins = [[660, 164], [1988, 765]];
-const shrubs = [[-27.6, -188.3, .48], [-29.5, -190.2, .55], [-26.2, -190.0, .36], [-27.65, -200.0, .52]];
+const bins = [[580, 169], [1988, 765]];  // (the first pair by the stone shelter's north-east corner, as in the Lions' drone photo)
 const timber = 0x765b48, metal = 0x414c47;
 
 function batch() {
@@ -64,7 +63,7 @@ function stoneFacing(model, outline, top) {
 }
 
 function installFurniture(THREE, model) {
-  const mesh = batch(), cube = new THREE.BoxGeometry(1, 1, 1), leaf = new THREE.IcosahedronGeometry(1, 1);
+  const mesh = batch(), cube = new THREE.BoxGeometry(1, 1, 1);
   const rgb = new THREE.Color(), ground = (x,z) => model.groundAt(x,z);
   const fixtures = (origin, yaw) => {
     const c = Math.cos(yaw), s = Math.sin(yaw), [x, z] = origin;
@@ -97,13 +96,7 @@ function installFurniture(THREE, model) {
       rest(u,0,y+.86,y+.94,.54,.56,lid);
     }
   }
-  shrubs.forEach(([x,z,size], i) => {
-    const { shape } = fixtures([x,z], i * 1.92);
-    for (let j = -1; j <= 1; j++) shape(leaf,j*size*.48,.1*j,ground(x,z)+size*.28,
-      size*.73,size*(.62 - Math.abs(j)*.11),size*.54,[0x425734,0x526648,0x626b4e][j+1]);
-  });
   cube.dispose();
-  leaf.dispose();
   model.addParts([mesh.part()]);
 }
 

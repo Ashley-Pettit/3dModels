@@ -4875,6 +4875,24 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## People with arms and legs (23 December 2026)
+
+Ash: "can you add arms and legs to the people. some missing legs".
+
+- **Inverloch's own 300 or so** (the beach, the jetty, the streets round the clock) were a cone, a drum and a ball. `apply_limbs` in `tools/lidar/model_lidar.py` patches the built model: the same
+  two sets of copies for body and head, better shaped, and two more, a pair of legs and a pair of arms each. They swing as somebody walks (`anLimbs`), and hang still on the ones standing about.
+  Two more draws in all. After building the model, run that file again.
+- **The walkers on the footpaths, every town** (`townWalkers`): their arms were put where their feet are, so they had none. Now each of the five parts hangs from its shoulder or hip.
+  `townPlaneParts(colour, "person", look, true)` gives the legs as parts of their own. Everybody made with it has shoes.
+- **Players' legs** still don't move as they walk: only their arms do.
+
+**Players' own legs, later the same day.** Asked if players' legs should swing as well, Ash said "Yes but keep it low memory". You (once zoomed out) and your friends are made with `stride`, and `townStride` swings
+the legs from the hips against the arms, by how far you've gone. Friends' arms and legs go by how far their drawing has moved since the last frame, so nothing more is sent. A giant takes a third as many steps.
+
+- **Memory:** a pair of arms or legs is one shape used twice: the same numbers, and in Inverloch (whose `addParts` calls `onMesh`) the same copy on the graphics chip too. A player there takes 11.4 KB, down from
+  15.2 KB when the legs were part of the body and each arm had its own; in Moorooka and Logan it's 16.5 KB. Two more draws for each player you can see, no pictures and nothing to load.
+- The Mayor in Logan had his arms on the ground at his feet, as the walkers did. They hang from his shoulders now.
+
 ## Inverloch: driveways joined to the road (23 December 2026)
 
 Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the kerb: "Connect driveways properly in Inverloch".
@@ -4931,6 +4949,38 @@ Ash: "Add slightly more detail to business around moorooka. Real detail not inve
   is ours. One 1024-wide picture and one more thing to draw, for the whole street.
 - **To add or fix one:** its line in `DETAILS`, by the name on its sign. `node --test tools/test-inverloch-moorooka-shops.mjs`.
 
+## Inverloch: Williams Street's shops (23 December 2026)
+
+Ash: "Look for shops on william street and draw them more accurately in inverloch", then "include the bakery". `town3d/inverloch-williams.mjs` has all of them, in place of the model's boxes and made-up fronts:
+
+| | |
+|---|---|
+| 3 | A Slice of Paradise Bakery (the last 8.4 m of the corner building's wall; Stockdale & Leggo has the first 12.5) |
+| 1A | The Nest, with Sunni Rae in it |
+| 1 | Serious Surf Stuff |
+| 9 | the Invy Cafe, Al Mare |
+| 6 | Ray White |
+| 8 | Inverloch Fishing and Outdoors, Gather & Devour |
+| 10 | The You Project, Zen Nails, Blue Salt Jewellers (10B, upstairs) |
+| 12 | the old post office arcade |
+| 14 to 16 | Bendigo Bank, the vet, the Chutney Bar, the foot clinic, The Break Massage, the Red Cross shop |
+
+- **From looking, drawn by hand:** Street View of October 2025 ([bakery](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMjMZ_PGvUCeNyAvYJ-PKw&heading=270) ·
+  [surf shop and 8 to 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=essudwRUqwUemjMvLS87dQ&heading=270) · [12](https://www.google.com/maps/@?api=1&map_action=pano&pano=XpFOMAd6CcKp898ewjqpYg&heading=75) ·
+  [cafe](https://www.google.com/maps/@?api=1&map_action=pano&pano=u-cs7H54WNJont1W8AHMeg&heading=270) · [14 to 16](https://www.google.com/maps/@?api=1&map_action=pano&pano=sF2t2pTcSPR3QCXCpMhIHg&heading=82)). Linked only:
+  no picture or measurement from it is in the game. Sizes are by eye, fitted to OpenStreetMap's walls. Names are in plain lettering, not logos, and there's no red cross on the Red Cross shop: the emblem's protected by law.
+- **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front is from one photo, on
+  the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch). Its back, sides and the shop at the north end are plain, as nothing shows them. A shed the model had behind it is gone.
+- **Who is where, checked 23 December 2026:** Dot + Lu left 12 for 17B A'Beckett Street (its own site and Visit Inverloch), and nobody was found to say who has 12 now, so **12 has no name on it**. Green Heart at 8 is
+  Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site. Shade & Honey, a gallery, opened at 10A on 10 December 2026, but Zen Nails was still
+  trading that month and has the 10A front in the pictures, so **Shade & Honey isn't drawn**.
+- **The cafe** stood 6 m too far back: OpenStreetMap's outline there is another building. In life it's right on the footpath, but the model's path is itself about 5 m too far from the road there, so the cafe is behind that path with
+  concrete out to the kerb. The childcare centre behind it is still a plain box.
+- **2 to 4 is as it was,** from Ash's own photos of 14 December 2026, which are newer.
+- **If the file can't be loaded** the older `invWilliamsRetailDeck`, `invWilliamsHighShops` and `invWilliamsSouthHigh` (the clinic behind 12 always comes from that one) and the made-up fronts come back.
+- 11,000 triangles in five pieces, and one picture for every sign and window (2048 x 768, or two thirds of that on a phone).
+- **To move or change one:** `FRONTS` has each front's two ends, `BODIES` and `THINGS` what you can't walk through. Then run the flicker check and the walks again. Tests: `tools/test-inverloch-williams.mjs`.
+
 ## Inverloch: tap a shop (22 December 2026)
 
 Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and directions. `town3d/inverloch-shops.mjs` has all of it: 59 shops and places, the
@@ -4949,7 +4999,7 @@ card, and what a tap lands on. Nothing is looked up as you play.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
 - **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. `node --test tools/test-inverloch-shops.mjs` taps every one.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
-- **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
+- **Doubtful, as the websites and the signs disagree:** The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
 
 ## The pencil's close button, a road without lines, and Your character first (23 December 2026)
@@ -5312,7 +5362,7 @@ Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at t
 - **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
 - **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
   along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
-- Market day keeps the same ways clear of stalls (`gladeWalkingRoute.segments`, `NATIVE_PATHS`), over the grass.
+- Market day kept the same ways clear of stalls until later that day ("Market day's stalls where they really are", below).
 
 ## Inverloch: the Market Day button is on the steps' side of its sign (23 December 2026)
 
@@ -5320,6 +5370,27 @@ Ash, with a picture: "fix this, button should be on other side of the sign. make
 
 - The stand had been turned round on 14 December ("Spin btn 180 but not stand") and stood behind the sign, its top sloping away from you. It keeps that turn and stands on the
   steps' side now (`LZ` in `invGladeMarketButton`, 0 rather than -1.24), so its top slopes down towards you as you read the sign over it. The paved pad goes with it.
+
+## Inverloch: Market day's stalls where they really are, and the button's slab (23 December 2026)
+
+Ash, with a picture of the lawn coming up through the button's slab: "fix concrete on market day". Then: "look through my whatsapp, try to position the stalls more accurately for market day".
+
+- **The stalls** are on the Lions' own 65 sites now, from the stall finder's peg measurements and GPS survey, 56 of them up (it was 32 at most). How, what it was checked against and which nine
+  are left out and why: `town3d/glade-soundshell.md`, "Market day". `node tools/inverloch/market_sites.mjs <market.json>` puts a new survey in.
+- **The slab** is level and the lawn climbs 49 cm across where it was. It sits on the highest ground under it now, its sides go down past the lowest, and it's 1.4 m further out from the
+  bank, where that's a 27 cm step at the low side. You stand on it (`T.pads`).
+
+## Inverloch: the Glade as the Lions' drone photo has it (23 December 2026)
+
+Ash, of the nine market sites that had something of the model's in them: "Move things around accordingly".
+
+- **Moved:** the bank, the Esplanade steps, the wooden stairs, the shared path's junction, both picnic shelters, the bins, two trees and the Market Day button. All 65 stalls go up.
+  Where each came from and what's still a guess: `town3d/glade-soundshell.md`, "Market day".
+- **The bank was out by about 8 m.** The contours it's shaped from fit the photo exactly once moved, so they were most likely lined up with the model's own coarse ground
+  (Geoscience Australia's, 10 m between heights), which is out by about as much here against the photo, the GPS survey and OpenStreetMap. **Not looked at:** whether that ground is out
+  all over town.
+- `tools/ground/inverloch/reserve_lawn.py` has the lawn's edge on the new path, and leaves the yacht club's sand alone.
+- `tools/test-inverloch-market-sites.mjs` checks every site has its stall, and that the copies of these places in `app.html` and `town.json` agree.
 
 ## Inverloch: Rescue 31 tied up along the jetty's landing (23 December 2026)
 
@@ -5378,6 +5449,106 @@ Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. do
 - Everyone in a game sees the same water unless they've moved their own slider. If the module can't load, the tide is as it was (0.2).
 - **If a stick drops after this,** take the `followTide` lines in `app.html` out first.
 
+## Inverloch: the netball pavilion, and the courts (23 December 2026)
+
+Ash: "add the netall club rooms if you haven't already from rods photos", and "And netball courts". There was nothing in the town where the pavilion stands.
+
+- `town3d/inverloch-netball.mjs`, from Rod's ten photos. Seven were solved together with where he stood, from the courts' painted lines (their sizes are laid down): half the points are within
+  2.3 pixels of 1400. **Measured:** the pavilion (16.85 by 9.1 m, its roof rising from 3.0 to 4.2 m and hanging 3.2 m over towards the courts), every door, window, light and sign on three sides, both sheds and
+  their shelters, two of the light poles (11.8 m), the bollards. **Estimated:** the west side behind its fence, the colours, the vents, the two poles on the Reilly Street side, the exact line of the
+  fence along the skate park, and how the disabled bay is painted.
+- It has its own measurements, the courts': `u` across them and `v` along them (`at`, `uv`).
+- The ground falls 0.35 m along the building (drawn at 1.5 times real): its floor is level at the average, and each door comes down to the ground outside it. The paving follows the ground.
+- The town's light turns dark greys navy: the charcoal is a lighter, neutral grey, and the underside of the roof has a little light of its own or the grass turns it green.
+- `inverloch-rec-netball.mjs?v=2` (Bangerz's courts): the real blues, the blue stopping at the drain, and Reilly Street's fence black and 3.6 m.
+- Sponsors' signs say what they say in plain letters: no logos, phone numbers or web addresses. The photos aren't in the repo.
+
+## Inverloch: past the RACV resort, The Caves and Eagles Nest, to Shack Bay (23 December 2026)
+
+Ash: "make the inverloch model slight bigger, as in cover a bit more of inverloch, it should cover a bit past eagles nest, rscv, and the caves and a little bit past it". The model's west
+edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further south now (10.6 by 7.9 km, was 8 by 6.9).
+
+- **The town itself didn't move.** The new ground is 256 more columns and 104 more rows of the same grid, so `town.json`, `height.png`, `ground.webp` and every spot, sign and edit keep their
+  numbers. Checked at 6,000 places in the first model's area: the ground and the roads are the same height to a thousandth of a millimetre. The new part has files of its own in `wider/`:
+
+  | File | What it is |
+  | --- | --- |
+  | `wider/height.png` | the new ground's heights, nothing where `height.png` goes: the model sets that in as it loads |
+  | `wider/west.webp`, `west-2k.webp` (phones), `south.webp` | the new ground's colours |
+  | `wider/town.json` | `join`: the 14 streets and paths cut off at the old edge, carried on. `roads`, `buildings`, `cars`, `trees`: new ones. `fine`: the cliffs' ground at 5 m, not 10 or 20 |
+
+- **Where it's from.** Roads, tracks, paths, ponds, woods and some buildings: OpenStreetMap. Heights: Geoscience Australia's 5 m LiDAR along the coast, its SRTM for the farms inland (the LiDAR
+  stops a paddock or so back from the cliffs). Paddocks, scrub, sand and rock platforms: Sentinel-2, 12 December 2026, 10 m, in the town's own colours. The rest of the buildings, 73 of them:
+  Microsoft's outlines. Tree by tree, the parked cars and the sea bed are made up, as in town.
+- **Built by** `tools/inverloch/wider/fetch.py` (about 60 MB, into a folder outside the repository) then `build.py`. Run `build.py` again if a street in `town.json` moves at the old edge
+  (`tools/test-inverloch-wider.mjs` says so), and raise the `?v=` in `app.html`.
+- **The model** takes it from `apply_wider` in `tools/lidar/model_lidar.py` (**run it again after a rebuild**): a ground grid that isn't centred, a picture for each part, the sea over all of it, the bare
+  cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
+  older model doesn't ask for any of it.
+- **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
+  others are by eye), the stairs at Eagles Nest and Shack Bay, the lookout, the shelter, a sign at each car park. You can't walk through the rock.
+- **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
+  the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
+- **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
+
+## Inverloch: inside the arcade at 10 A'Beckett Street (23 December 2026)
+
+Ash, with a picture from the street: "try to render inside this arcade, look for photos online"; then "free choice is not there anymore" and "for 3d modelling always ignore sources more than 2
+years out of date unless i ask". It was a bare passage, square to the map.
+
+- **`town3d/inverloch-arcade.mjs`** is the inside: walls, floor, ceilings, two skylights, the shops' windows, The Larder's courtyard. All drawn by hand; no picture of anyone's is in it.
+- **Looked at, on Google Maps:** Coastal Clippers & Cuts' two photos of the walkway, May 2026; a visitor's photo of the courtyard, January 2025; Street View at both ends, October 2025; the
+  satellite view for where the skylights and the ways in are. Left out for their age: Travel Victoria's undated photo of the courtyard and one of October 2021 with FreeChoice's sign (Inverloch General Store now).
+- **It runs at the building's own angle,** about 8 degrees off the map's, which is how the skylights line up with it. So the way in from the car park is 3.9 m further east than it was, and the
+  one on A'Beckett Street 2.4 m further west. `INV_TOWN.b`'s two buildings stand either side of it: `WEST` and `EAST` in the module are the same corners, and the test holds them together.
+- **Estimated:** every size, to 30 cm or so. **Hardly seen:** the front half, between the glass partition and A'Beckett Street, so it has its skylight and the two shops beside it, and nothing
+  made up. Who has the two shops at the south end of the walkway isn't known (Gluten Free 4U is in there somewhere), so they've no names. The way through the partition and the
+  front doors are wider than the real ones, so you can walk through held sideways on a phone.
+- **On the street,** from Street View, October 2025: Jeminy, Bliss in Inverloch, The Larder's sign over the doors, Inverloch General Store. Vaughan's Cafe Deli and Beaches & Cream were guesses.
+- **How it's drawn:** 9,500 triangles in six pieces, three pictures (5 MB on the graphics chip). The sun doesn't light it: with that, ceilings go the green of the grass. `light(u, w, h)` works out how light
+  each spot is from the doors, the skylights and the ceiling lights, once, as it's made. The roof is lit as the others are, and casts a shadow, or the sun gets through onto the footpath out the front.
+- **Feet:** `T.deckAt` has its floor, for you and the people walking about. **Their way through it** is `tools/walkers/arcade_line.mjs` (from `WALK`): run it after `inverloch_walks.py`.
+- Verandah roofs start just inside the shops' faces now, not on the line behind them: where two met, their ends were in the same plane.
+
+Checked: `tools/test-inverloch-arcade.mjs`; walked through and round the courtyard against the town's real walls at every width a view can need; `tools/flicker/check.js inverloch ... -120 -374 24`; by eye at
+phone and desktop size, on Auto and Ultra. Not on a real iPhone.
+
+## Inverloch: what the GPS knows (23 December 2026)
+
+Ash: "update the gps so it knows about new locations including these" and "Scan for other missing things in the gps like netball courts, skate park, war things, boat ramp, as many as you can find".
+Typing "netball", "war" or "toilets" found little or nothing: the popular places could only be picked from the list, not typed.
+
+- **`inverloch-gps.mjs`** is the list, by group, with the other words each place is found by. The popular places are still in `app.html` (`invPlaces`), as some follow the town's own pieces.
+  Toilets, car parks and bus stops are `quiet`: they come up when you type, not in the list before you do.
+- **Where from:** OpenStreetMap, Vicmap Features of Interest and Vicmap Address (State of Victoria, CC BY 4.0), and the town's own pieces. Each one was jumped to and routed to
+  from the town centre, and looked at from above (not the bus stops). Point Smythe is the one with no road from town, and says so.
+- **Search order:** the exact name, then whole words, then beginnings, then nearest. "War" gives the memorial before Warrawee.
+- **The Amazon shipwreck's** pin is by a guide's directions (about 450 m west of the surf club) and the old mouth of Wreck Creek: near it, not surveyed. Neither the wreck nor the BMX jumps are in the model.
+- **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
+- To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
+
+## Inverloch: the top of A'Beckett Street (23 December 2026)
+
+Ash: "look for businesses near the top of abeckett street. before the dentist. add more detail. include the fire station". The motels both call the Sandy Mount Avenue end the top. The model had
+plain two-storey boxes with shop windows there, one for half of the fire station, and nothing at all on Saltwater House's corner.
+
+- **`town3d/inverloch-abeckett-top.mjs`** builds the CFA fire station (28), the Inverloch Central Motor Inn (32 to 34), the telephone exchange (26), the Motel on A'Beckett (24), the Warrawee Club (22),
+  the food van court (20A to D: Invy Kebab's and Coffee at Bev's) and Saltwater House (39), with their driveways, fences, signs and trees. About 27,000 triangles in 17 parts, and five small drawn pictures
+  (bricks, boards, roof tiles, ribs, and the signs).
+- **Where things are:** Vicmap's lots and addresses (CC BY 4.0), OpenStreetMap's outlines (ODbL), and Vicmap's aerial photo read by eye. Good to half a metre or so. Tall roofs lean east in that photo by about 20 cm for
+  each metre up, which is taken off.
+- **What they look like:** looked at in Google Street View (October 2025), the Sentinel-Times' pictures of the brigade (2026) and Saltwater House's own website, and drawn by hand. Widths and heights on the fronts were
+  worked out from their angles. No one's picture or logo is in here. **Guesses:** the backs, the sides you can't see, inside the open bay, and how long the pumper is (the real one is an Isuzu, 27 years old).
+- **The floors are level and the street isn't.** Explore's hills are half as high again as life, so the fire station's lot falls 2.7 m along its front, not 1.8. The bays' floor is at the height of the ground by the west
+  door, the concrete out the front twists down to meet the footpath, and the office is half a metre lower behind the red wall. You and cars stand on all of it through `T.pads`.
+- **Driveways** cross the verge on pieces of their own (`crossover`, `WAYS`), pulled towards you as the model's streets are. The verge's grass opens where the real
+  driveways are now (`lawn` in `invCentreFootpaths`, `app.html`). The ground pieces that only follow the land (`on3`, `over3` and the like) go in as heights over it (`onGround`): the land is up to 10 cm different at
+  each graphics level.
+- **Cards** for all seven, and Avid Dental's hours on the dentist's (its own website, 27 A'Beckett). `s: "council"` is Bass Coast Shire's directory. The fire station has no phone number on its card: the only one
+  found was Google's. https://inverloch.prime3d.au/fire-station opens there.
+- **Left out on purpose:** the mini golf beside the Warrawee Club. It's in Street View, but it's listed as closed for good, and the new one is on Wonthaggi Road.
+- **Not done:** the houses and units at 29 to 37 across the road, which are still the model's own, and the RSL behind the fire station.
+
 ## Inverloch: nothing coming up through anything else (23 December 2026)
 
 Ash, with a picture of A'Beckett Street west of Alma Street: "look around inverloch for random artifacts like this one. fix accordingly". Old concrete was coming up through new
@@ -5392,7 +5563,7 @@ colour: about 950 bigger than 0.05 square metres, in five kinds.
 - **Verandah floors** on about 450 of the model's houses were level with the ground under the middle of the house, so on a slope half of it was under the lawn (`apply_decks`).
 - **The road through the kerb's channel,** 355 places: the channel goes up over it (`build` in `inverloch-kerbs.mjs`). It's about 0.3 s more of the opening in the slow test browser.
 - **Scraps in the ground pictures:** 42 slivers and worms of old concrete and asphalt, and hairlines of grass between two drives (`tools/ground/inverloch/scraps.py`).
-- The Inlet's dining deck is 12 cm higher: The Esplanade came up through its boards.
+- The Inlet's dining deck is 18 cm higher: The Esplanade came up through its boards.
 
 **On a computer it was worse, about 4,000 places, and the kerbs were gone.** There the town opens at Low and a sharper one takes its place, with everything the app has laid put
 into it as it stands. Two things were wrong with that:
@@ -5401,6 +5572,9 @@ into it as it stands. Two things were wrong with that:
   (`globalThis.anFineGround`, `apply_fine_ground`). A phone keeps Medium's all along, as before, so nothing changes there.
 - The kerbs shared one material, and it was the first town's. The second adds its haze to it again and the shader no longer compiles, so nothing was drawn: no kerbs, no grass up to them and no
   driveways over the footpaths, anywhere. **What an `onMesh` hands from one piece to another has to be that town's own** (`town` in `inverloch-kerbs.mjs` and `inverloch-driveways.mjs`).
+
+Since the coast out to Shack Bay went in, the grass up to the kerbs had the ground picture from there, stretched, wherever the plan leaves the ground to the picture. `earth()` in both files takes the piece
+with the middle of the town in it.
 
 **`tools/flicker/poke.js` finds them.** Run it after adding a lot of paving, at `medium`, `high` and `swap` (the change from Low to High). Some of what it lists is meant: shrubs, and paving that goes in under
 a lawn at its edge. Left as they are: the grass up to a kerb lies over the first hand's width of some driveways and paths. Tests: `tools/test-inverloch-poke.mjs`.

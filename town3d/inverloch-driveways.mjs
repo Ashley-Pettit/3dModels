@@ -70,7 +70,9 @@ export function installJoins(T, m, plan) {
 
 export function installDriveways(T, m, plan) {
   const ground = (x, z) => m.groundAt(x, z), ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], up = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; };
-  const earth = () => { const s = m.insides?.()?.scene; let g = null; s?.traverse(o => { if (!g && o.isMesh && o.name === "terrain" && o.geometry?.attributes?.uv) g = o; }); return g; };
+  // the town's own ground, the piece with the middle of the town in it: past Eagles Nest and out to Shack Bay it's pieces with pictures of their own, and they come first
+  const earth = () => { const s = m.insides?.()?.scene; let g = null, any = null; const mid = o => { const q = o.geometry; if (!q.boundingBox) q.computeBoundingBox?.(); const b = q.boundingBox; return !b || b.min.x <= 1 && b.max.x >= -1 && b.min.z <= 1 && b.max.z >= -1; };
+    s?.traverse(o => { if (g || !o.isMesh || o.name !== "terrain" || !o.geometry?.attributes?.uv) return; any ||= o; if (mid(o)) g = o; }); return g || any; };
   // The ground's own material (the very one, not a copy: the haze is added to a copy a second time, and it breaks), but drawn a touch nearer, as the
   // footpaths are, or seen low and from a way off the path comes through
   const NEAR = { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }, PLAIN = { polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };

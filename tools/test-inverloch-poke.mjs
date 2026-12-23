@@ -43,3 +43,9 @@ test("in the town that takes over from the first, the kerbs and driveways have m
   const next = { ...land, material: { n: 2 } }, s2 = room([next]), again = build(log, s2); assert.ok(again.every(d => d.material !== land.material), "none has the first town's ground"); assert.ok(again.some(d => !d.visible), "the grass waits for its own");
   scene = s2; k.show({ x: 15, y: 2, z: 3 }); assert.ok(again.some(d => d.material === next.material)); assert.ok(again.every(d => d.visible));
 });
+test("the grass up to a kerb has the town's ground, not the coast's further west", async () => {
+  const { installKerbs } = await import("../town3d/inverloch-kerbs.mjs"), uv = { constructor: class { constructor(a) { this.array = a; } } }, piece = (n, x0, x1) => ({ isMesh: true, name: "terrain", material: { n }, geometry: { attributes: { uv }, boundingBox: { min: { x: x0, z: -900 }, max: { x: x1, z: 900 } } } });
+  const kids = [piece("west", -6500, -4000), piece("edge", -4000, -2000), piece("town", -1000, 1000)], scene = { traverse(f) { kids.forEach(f); } }; kids.forEach(k => k.parent = scene); const made = [];
+  const m = { groundAt: () => 0, roadSurfaceAt: (x, z) => z >= 0 && z < 7 ? .25 : null, insides: () => ({ scene }), addParts(p) { for (const q of p) { const d = { material: { dispose() {} }, geometry: { setAttribute() {} } }; q.onMesh?.(d); made.push(d.material.n); } } };
+  installKerbs({}, m, { town: "x", size: [100, 100], runs: [{ p: [0, 0, 3000, 0] }], corners: [] }).finish([0, 0, 0]); assert.ok(made.includes("town") && !made.includes("west"));
+});
