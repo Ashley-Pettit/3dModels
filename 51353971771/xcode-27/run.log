@@ -2,3 +2,7 @@
 14:27:18 inverloch 9798304
 14:28:36   open after 72 s {"ready":true,"walk":true,"card":false,"page":"3D model of Inverloch","inner":[402,714],"stickLog":[]}
 14:29:00   page starts at [ 0, 62 ] landed on stick:move
+14:30:22   page starts at [ 0, 62 ] landed on stick:move
+14:30:23   parts of the screen that don't shut out scrolling: []
+14:33:20    MISSED one thumb 1 {"err":"/session/e8b1e545-3b0f-4654-b166-9eba9672ec55/actions: no answer in 100 s","seen":0,"asked":1,"notes":0,"held":null,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":9488,"stalls":172,"fps":[4.7,2.3,11.7,7,6.7,10.9,4.8,6.5,9.4,14.7,16.5,4.3,4.6,10.4,7.6,9.2,13.4,21.6,8.9],"took":153,"pages":[]}
+14:34:33    held both at once 1 {"err":null,"seen":2,"asked":2,"notes":0,"held":11.4,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":3264,"stalls":14,"fps":[39.3,37.7,39.5,37.4,35,35.1,32.3,29.5,26,8.8,11.4],"took":56,"pages":[]}
