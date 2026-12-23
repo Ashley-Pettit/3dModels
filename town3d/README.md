@@ -4949,6 +4949,38 @@ Ash: "Add slightly more detail to business around moorooka. Real detail not inve
   is ours. One 1024-wide picture and one more thing to draw, for the whole street.
 - **To add or fix one:** its line in `DETAILS`, by the name on its sign. `node --test tools/test-inverloch-moorooka-shops.mjs`.
 
+## Inverloch: Williams Street's shops (23 December 2026)
+
+Ash: "Look for shops on william street and draw them more accurately in inverloch", then "include the bakery". `town3d/inverloch-williams.mjs` has all of them, in place of the model's boxes and made-up fronts:
+
+| | |
+|---|---|
+| 3 | A Slice of Paradise Bakery (the last 8.4 m of the corner building's wall; Stockdale & Leggo has the first 12.5) |
+| 1A | The Nest, with Sunni Rae in it |
+| 1 | Serious Surf Stuff |
+| 9 | the Invy Cafe, Al Mare |
+| 6 | Ray White |
+| 8 | Inverloch Fishing and Outdoors, Gather & Devour |
+| 10 | The You Project, Zen Nails, Blue Salt Jewellers (10B, upstairs) |
+| 12 | the old post office arcade |
+| 14 to 16 | Bendigo Bank, the vet, the Chutney Bar, the foot clinic, The Break Massage, the Red Cross shop |
+
+- **From looking, drawn by hand:** Street View of October 2025 ([bakery](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMjMZ_PGvUCeNyAvYJ-PKw&heading=270) ·
+  [surf shop and 8 to 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=essudwRUqwUemjMvLS87dQ&heading=270) · [12](https://www.google.com/maps/@?api=1&map_action=pano&pano=XpFOMAd6CcKp898ewjqpYg&heading=75) ·
+  [cafe](https://www.google.com/maps/@?api=1&map_action=pano&pano=u-cs7H54WNJont1W8AHMeg&heading=270) · [14 to 16](https://www.google.com/maps/@?api=1&map_action=pano&pano=sF2t2pTcSPR3QCXCpMhIHg&heading=82)). Linked only:
+  no picture or measurement from it is in the game. Sizes are by eye, fitted to OpenStreetMap's walls. Names are in plain lettering, not logos, and there's no red cross on the Red Cross shop: the emblem's protected by law.
+- **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front is from one photo, on
+  the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch). Its back, sides and the shop at the north end are plain, as nothing shows them. A shed the model had behind it is gone.
+- **Who is where, checked 23 December 2026:** Dot + Lu left 12 for 17B A'Beckett Street (its own site and Visit Inverloch), and nobody was found to say who has 12 now, so **12 has no name on it**. Green Heart at 8 is
+  Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site. Shade & Honey, a gallery, opened at 10A on 10 December 2026, but Zen Nails was still
+  trading that month and has the 10A front in the pictures, so **Shade & Honey isn't drawn**.
+- **The cafe** stood 6 m too far back: OpenStreetMap's outline there is another building. In life it's right on the footpath, but the model's path is itself about 5 m too far from the road there, so the cafe is behind that path with
+  concrete out to the kerb. The childcare centre behind it is still a plain box.
+- **2 to 4 is as it was,** from Ash's own photos of 14 December 2026, which are newer.
+- **If the file can't be loaded** the older `invWilliamsRetailDeck`, `invWilliamsHighShops` and `invWilliamsSouthHigh` (the clinic behind 12 always comes from that one) and the made-up fronts come back.
+- 11,000 triangles in five pieces, and one picture for every sign and window (2048 x 768, or two thirds of that on a phone).
+- **To move or change one:** `FRONTS` has each front's two ends, `BODIES` and `THINGS` what you can't walk through. Then run the flicker check and the walks again. Tests: `tools/test-inverloch-williams.mjs`.
+
 ## Inverloch: tap a shop (22 December 2026)
 
 Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and directions. `town3d/inverloch-shops.mjs` has all of it: 59 shops and places, the
@@ -4967,7 +4999,7 @@ card, and what a tap lands on. Nothing is looked up as you play.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
 - **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. `node --test tools/test-inverloch-shops.mjs` taps every one.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
-- **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
+- **Doubtful, as the websites and the signs disagree:** The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
 
 ## The pencil's close button, a road without lines, and Your character first (23 December 2026)
