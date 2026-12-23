@@ -20,24 +20,26 @@ export const WALLS = [
   ["a", 20.6, -.12, 12.12, E, [[5.1, 6.9, 0, 2.15, "slide"], [8.3, 10.1, .3, 2.15, "shut"]], ["in", "br"]],
   ["b", 12, 12.68, 20.72, E, [[14, 16.3, .3, 2.15, "shut"], [17.9, 19.7, 1.65, 2.15, "win"]], ["in", "br"]],
   ["a", 12.8, 8.48, 12.12, E, [[8.95, 11.7, 0, 2.2, "slide"]], ["br", "in"]],
-  ["b", 8.6, 6.75, 12.92, E, [[7.3, 8.15, 0, DOOR, "frost"], [8.55, 12.45, 0, 2.2, "wide"]], ["in", "br"]],
+  ["b", 8.6, 6.115, 8.25, E, [[7.3, 8.15, 0, DOOR, "frost"]], ["in", "in"]],
+  ["b", 8.6, 8.25, 12.92, E, [[8.55, 12.45, 0, 2.2, "wide"]], ["in", "br"]],
+  ["a", 6.06, 5.63, 12.12, I, [], ["in", "in"]],
   ["a", 8.25, 8.48, 12.12, E, [[9.6, 10.7, 1.1, 2, "shut"]], ["in", "br"]],
   ["b", 12, -.12, 8.37, E, [[6.95, 8, 0, 2.1, "slide"]], ["in", "br"]],
   ["a", 0, 5.63, 12.12, E, [], ["br", "in"]],
   ["b", 5.75, -.12, 6.15, E, [[5.15, 5.97, 0, DOOR, "shutdoor"]], ["porch", "in"]],
   ["a", 1.15, 4.15, 5.75, E, [[4.45, 5.4, 0, 2.2, "front"]], ["br", "in"]],
-  ["b", 4.15, -.12, 6.855, I, [[2.55, 3.45, 0, DOOR, "door"]], ["in", "porch"]],
+  ["b", 4.15, -.12, 6.855, I, [[2.46, 3.52, 0, DOOR, "door"]], ["in", "porch"]],
   ["a", 0, -.12, 4.2, E, [[.7, 1.3, .3, 2.2, "win"], [2, 3.9, .3, 2.2, "nine"]], ["br", "in"]],
-  ["a", 3.7, 0, 4.15, I, [[1.45, 2.35, 0, DOOR, "door"]], ["in", "ti"]],
-  ["b", 2.62, 3.7, 5.6, I, [[4.25, 5.15, 0, DOOR, "door"]], ["ti", "in"]],
+  ["a", 3.7, 0, 4.15, I, [[1.38, 2.44, 0, DOOR, "door"]], ["in", "ti"]],
+  ["b", 2.62, 3.7, 5.6, I, [[4.17, 5.23, 0, DOOR, "door"]], ["ti", "in"]],
   ["a", 5.6, 2.8, 4.15, I, [], ["in", "in"]],
   ["b", 2.8, 5.6, 6.8, I, [], ["ti", "in"]],
   ["a", 6.8, 0, 4.15, I, [], ["ti", "in"]],
-  ["b", 3.8, 6.8, 16.1, I, [[6.95, 7.85, 0, DOOR, "door"]], ["in", "in"]],
+  ["b", 3.8, 6.8, 16.1, I, [[6.93, 7.97, 0, DOOR, "door"]], ["in", "in"]],
   ["a", 10.9, 0, 3.8, I, [], ["in", "in"]],
   ["a", 6.75, 5.63, 8.6, I, [], ["in", "in"]],
   ["a", 8.1, 3.8, 6.4, I, [], ["in", "in"]],
-  ["a", 13.4, 3.8, 6, I, [[4.62, 5.55, 0, 2.2, "gap"]], ["in", "in"]],
+  ["a", 13.4, 3.8, 6, I, [[4.56, 5.62, 0, 2.2, "gap"]], ["in", "in"]],
   ["b", 6, 13.4, 16.1, I, [], ["in", "in"]],
   ["a", 15.5, 2.7, 6, I, [[2.82, 3.72, 0, DOOR, "door"]], ["in", "in"]],
   ["a", 16.1, 3.8, 6, I, [], ["in", "in"]],
@@ -46,7 +48,7 @@ export const WALLS = [
   ["b", 2.7, 13.95, 16.1, I, [], ["ti", "in"]],
   ["a", 16.1, 2.42, 2.755, I, [], ["ti", "in"]],
   ["b", 2.42, 16.1, 17.2, I, [[16.24, 17.12, 0, DOOR, "door"]], ["ti", "in"]],
-  ["a", 17.2, 0, 7.5, I, [[2.49, 3.35, 0, DOOR, "door"], [3.48, 4.34, 0, DOOR, "door"], [4.55, 5.45, 0, DOOR, "door"]], ["in", "in"]],
+  ["a", 17.2, 0, 7.5, I, [[2.49, 3.35, 0, DOOR, "door"], [3.48, 4.34, 0, DOOR, "door"], [4.49, 5.55, 0, DOOR, "door"]], ["in", "in"]],
   ["b", 3.42, 17.2, 20.6, I, [], ["in", "in"]],
   ["b", 4.4, 17.2, 20.6, I, [], ["in", "in"]],
   ["a", 18.95, 3.42, 4.4, I, [], ["in", "in"]],
@@ -86,6 +88,38 @@ export const floorAt = (x, z) => { const [a, b] = from(x, z); if (a < 0 || a > 1
 export const solids = () => { const out = SOLID.map(s => [...s]); for (const [way, c, s0, s1, t, cuts] of WALLS) { let s = s0; const put = (p, q) => { if (q - p > .02) out.push(way === "b" ? [c - t / 2, c + t / 2, p, q] : [p, q, c - t / 2, c + t / 2]); };
     for (const [p, q, y0, , kind] of [...cuts].sort((m, n) => m[0] - n[0])) { if (y0 > .2 || kind === "slide" || kind === "shutdoor") continue; if (kind === "wide") { put(s, p); s = p + 1.25; continue; } put(s, p); s = q; } put(s, s1); } return out; };
 
+// ---- a tap or a click to walk there, in and round the house (Ash, 24 December 2026: "That needs work, I can't walk around it"). A tap was taken as the ground
+// behind whatever you'd tapped, walls and all, and you walked straight at it, into the nearest wall, with the view swung well past it.
+// what's been tapped: the first wall, window, piece of furniture or floor along the way you're looking, as { a, b, t: how far, in: is it indoors }, or null
+const OPEN = { door: 1, gap: 1, front: 1, frost: 1, wide: 1 }, through = ([p, q, y0, , kind]) => y0 < .2 && OPEN[kind] ? [p, kind === "wide" ? p + 1.25 : q] : null;
+export const pick = (eye, way) => { const [ea, eb] = from(eye.x, eye.z), ey = eye.y - FLOOR, da = way[0] * NORTH[0] + way[2] * NORTH[1], db = way[0] * BACK[0] + way[2] * BACK[1], dy = way[1], home = inside(ea, eb, .3), tall = home ? CEIL : 4.6; let t = Infinity, what = null;
+  for (const [run, c, s0, s1, th, cuts] of WALLS) { const e = run === "b" ? ea : eb, d = run === "b" ? da : db, f = run === "b" ? eb : ea, g = run === "b" ? db : da; if (Math.abs(d) < 1e-6) continue; const u = (c + (e < c ? -th / 2 : th / 2) - e) / d; if (u <= .02 || u >= t) continue; const s = f + g * u, y = ey + dy * u; if (s < s0 || s > s1 || y < -.7 || y > (th > .2 ? tall : CEIL)) continue; if (cuts.some(k => { const w = through(k); return w && s > w[0] && s < w[1] && y < k[3]; })) continue; t = u; what = "wall"; }
+  for (const [a0, a1, b0, b1] of SOLID) { let u0 = .02, u1 = t; const slab = (e, d, p, q) => { if (Math.abs(d) < 1e-6) { if (e < p || e > q) u1 = -1; return; } const m = (p - e) / d, n = (q - e) / d; u0 = Math.max(u0, Math.min(m, n)); u1 = Math.min(u1, Math.max(m, n)); }; slab(ea, da, a0, a1); slab(eb, db, b0, b1); slab(ey, dy, -.1, .8); if (u0 < u1 && u0 > .02) { t = u0; what = "thing"; } }
+  if (dy) { const u = ((dy < 0 ? 0 : CEIL) - ey) / dy, a = ea + da * u, b = eb + db * u; if (u > 0 && u < t && inside(a, b)) { t = u; what = "floor"; } }   // (the ceiling: the floor under it)
+  if (!what) return null; const back = what === "floor" ? 0 : .06 / Math.max(.2, Math.hypot(da, db)), a = ea + da * (t - back), b = eb + db * (t - back); return { a, b, t, in: inside(a, b, .05) }; };
+// the way there: straight if nothing's in between, else round the walls and through the doorways, on a 10 cm grid over the house and a strip round it. Kept to the
+// middle of a doorway where there's room. Gives the corners to walk to in turn as [a, b], the last being as near as you can stand to where you asked; null if you're there
+const CELL = .1, GA = -2.4, GB = -5, GW = 194, GH = 300; let plan = null;
+const planned = () => { if (plan) return plan; const N = GW * GH, room = new Uint8Array(N).fill(3), S = solids(); for (const [r, v] of [[.42, 2], [.3, 1], [.2, 0]]) for (const [a0, a1, b0, b1] of S) { const i0 = Math.max(0, Math.ceil((a0 - r - GA) / CELL)), i1 = Math.min(GW - 1, Math.floor((a1 + r - GA) / CELL)), j0 = Math.max(0, Math.ceil((b0 - r - GB) / CELL)), j1 = Math.min(GH - 1, Math.floor((b1 + r - GB) / CELL)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const a = GA + i * CELL, b = GB + j * CELL, u = Math.max(a0 - a, 0, a - a1), w = Math.max(b0 - b, 0, b - b1); if (u * u + w * w < r * r) { const k = j * GW + i; if (room[k] > v) room[k] = v; } } }
+  const seen = new Uint8Array(N), q = [0]; seen[0] = 1; for (let n = 0; n < q.length; n++) { const k = q[n], i = k % GW, j = (k - i) / GW; for (const [u, w] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + u, y = j + w, c = y * GW + x; if (x >= 0 && y >= 0 && x < GW && y < GH && !seen[c] && room[c]) { seen[c] = 1; q.push(c); } } } for (let k = 0; k < N; k++) if (!seen[k]) room[k] = 0;   // (shut off from the street: the garage)
+  return plan = { room, g: new Float32Array(N), by: new Int32Array(N) }; };
+const roomAt = (P, a, b) => { const i = Math.round((a - GA) / CELL), j = Math.round((b - GB) / CELL); return i < 0 || j < 0 || i >= GW || j >= GH ? 3 : P.room[j * GW + i]; };
+// how much room there is along a straight line: 0 if something's in the way
+const clear = (P, a0, b0, a1, b1) => { const n = Math.ceil(Math.hypot(a1 - a0, b1 - b0) / .05); let v = 3; for (let i = 1; i <= n && v; i++) v = Math.min(v, roomAt(P, a0 + (a1 - a0) * i / n, b0 + (b1 - b0) * i / n)); return v; };
+const stand = (P, a, b) => { const i = Math.max(0, Math.min(GW - 1, Math.round((a - GA) / CELL))), j = Math.max(0, Math.min(GH - 1, Math.round((b - GB) / CELL))); if (P.room[j * GW + i]) return [i, j]; let best = null, d = 1e9; for (let r = 1; r < 34 && r * r <= d; r++) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x += Math.abs(y) === r ? 1 : 2 * r) { const u = i + x, w = j + y; if (u < 0 || w < 0 || u >= GW || w >= GH || !P.room[w * GW + u]) continue; const e = (GA + u * CELL - a) ** 2 / CELL / CELL + (GB + w * CELL - b) ** 2 / CELL / CELL; if (e < d) { d = e; best = [u, w]; } } return best; };
+// where to stand for something tapped: the first spot with room for you, coming back from it towards your eye. So it's always on your side of a wall, however much
+// furniture is in front of it. The front door from out the front is just inside it, not whatever you can see down the hall
+export const spot = (eye, q) => { const P = planned(), [ea, eb] = from(eye.x, eye.z), d = Math.hypot(ea - q.a, eb - q.b), n = Math.ceil(d / .08); if (q.in && eb < -2.5 && q.b > 2.6 && q.a > 4 && q.a < 5.8) return [4.95, 2.6]; for (let i = 0; i < n; i++) { const a = q.a + (ea - q.a) * i / n, b = q.b + (eb - q.b) * i / n; if (roomAt(P, a, b)) return [a, b]; } return [ea, eb]; };
+export const route = (a0, b0, a1, b1) => { const P = planned(), on = (a, b) => a > GA && b > GB && a < GA + (GW - 1) * CELL && b < GB + (GH - 1) * CELL, end = on(a1, b1); if (!on(a0, b0) && !end && clear(P, a0, b0, a1, b1)) return [[a1, b1]];
+  const s = stand(P, a0, b0), e = stand(P, a1, b1); if (!s || !e) return null; const goal = end ? [GA + e[0] * CELL, GB + e[1] * CELL] : [a1, b1]; if (end && roomAt(P, a1, b1)) { goal[0] = a1; goal[1] = b1; } if (clear(P, a0, b0, ...goal) > 1) return [goal];
+  // A*, a step costing more the less room there is
+  const { room, g, by } = P, S0 = s[1] * GW + s[0], E = e[1] * GW + e[0], heap = [], hv = [], N8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]], COST = [0, 3.2, 1.5, 1]; g.fill(Infinity); by.fill(-1);
+  const push = (k, v) => { let n = heap.length; heap.push(k); hv.push(v); while (n) { const p = n - 1 >> 1; if (hv[p] <= v) break; heap[n] = heap[p]; hv[n] = hv[p]; n = p; } heap[n] = k; hv[n] = v; }, pop = () => { const k = heap[0], x = heap.pop(), v = hv.pop(), L = heap.length; if (L) { let n = 0; for (;;) { let c = 2 * n + 1; if (c >= L) break; if (c + 1 < L && hv[c + 1] < hv[c]) c++; if (hv[c] >= v) break; heap[n] = heap[c]; hv[n] = hv[c]; n = c; } heap[n] = x; hv[n] = v; } return k; }, far = k => { const x = Math.abs(k % GW - e[0]), y = Math.abs(Math.floor(k / GW) - e[1]); return Math.max(x, y) + .414 * Math.min(x, y); };
+  g[S0] = 0; push(S0, far(S0)); while (heap.length) { const v = hv[0], k = pop(); if (k === E) break; if (v > g[k] + far(k) + 1e-3) continue; const i = k % GW, j = (k - i) / GW; for (const [u, w, d] of N8) { const x = i + u, y = j + w; if (x < 0 || y < 0 || x >= GW || y >= GH) continue; const c = y * GW + x; if (!room[c] || (u && w && !(room[k + u] && room[k + w * GW]))) continue; const n = g[k] + d * COST[room[c]]; if (n < g[c] - 1e-4) { g[c] = n; by[c] = k; push(c, n + far(c)); } } }
+  if (g[E] === Infinity) return null; const cells = []; for (let k = E; k !== -1; k = by[k]) cells.push([GA + k % GW * CELL, GB + Math.floor(k / GW) * CELL]); cells.reverse(); cells[cells.length - 1] = goal;
+  // pulled tight: from each corner, as far on as you can see with no less room than the way it came
+  const out = []; let at = [a0, b0], i = 0; while (i < cells.length - 1) { let far1 = i + 1, least = 3; for (let j = i + 1; j < cells.length; j++) { least = Math.min(least, roomAt(P, ...cells[j])); if (clear(P, ...at, ...cells[j]) >= Math.max(1, least)) far1 = j; else if (j - far1 > 25) break; } i = far1; at = cells[i]; out.push(at); } return out.length ? out : [goal]; };
+
 export function installOpenHouse(T, m, THREE, { grid, fly } = {}) {
   let seed = 9; const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 374761393 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296; };
   const [ox, oz] = at(6, 10), col = new THREE.Color(), rgb = (h, k = 1) => { col.set(h); return [col.r * k, col.g * k, col.b * k]; };
@@ -101,7 +135,7 @@ export function installOpenHouse(T, m, THREE, { grid, fly } = {}) {
       if (r1 > .001) tri(L, X(a, b, y1), X(a + Math.cos(t) * r1, b + Math.sin(t) * r1, y1), X(a + Math.cos(u) * r1, b + Math.sin(u) * r1, y1), rgb(hex)); } };
 
   // ---- the walls
-  const BRICK = ["#a19287", "#94867b", "#a8998d", "#8d8075", "#9b8c81"], WHITE = "#f1f1ef", TRIM = "#fbfbfa", BLACK = "#1b1d1f", TILE = ["#a3a3a1", "#9b9b99", "#a9a9a7", "#9f9f9e"], FRAME = "#22262a";
+  const BRICK = ["#a19287", "#94867b", "#a8998d", "#8d8075", "#9b8c81"], WHITE = "#ebe8e1", TRIM = "#ffffff", BLACK = "#1b1d1f", TILE = ["#a3a3a1", "#9b9b99", "#a9a9a7", "#9f9f9e"], FRAME = "#22262a";
   const P = (way, c, s, y) => way === "b" ? X(c, s, y) : X(s, c, y);
   const face = (way, c, s0, s1, y0, y1, kind, shade) => { if (s1 - s0 < .005 || y1 - y0 < .005) return;
     if (kind === "br") { const h = .258, w = .84; let r = Math.floor(y0 / h); for (; r * h < y1; r++) { const q0 = Math.max(y0, r * h), q1 = Math.min(y1, (r + 1) * h); if (q1 - q0 < .004) continue; for (let k = Math.floor(s0 / w - .5); (k + (r & 1 ? .5 : 0)) * w < s1; k++) { const e0 = Math.max(s0, (k + (r & 1 ? .5 : 0)) * w), e1 = Math.min(s1, (k + 1 + (r & 1 ? .5 : 0)) * w); if (e1 - e0 > .004) quad(out, P(way, c, e0, q0), P(way, c, e1, q0), P(way, c, e1, q1), P(way, c, e0, q1), rgb(BRICK[Math.floor(rnd() * 5)], .94 + rnd() * .12)); } } return; }
@@ -111,7 +145,8 @@ export function installOpenHouse(T, m, THREE, { grid, fly } = {}) {
     const Y = [y0, ...B.map(q => q[0]).filter(y => y > y0 + .01 && y < y1 - .01), y1]; for (let i = 1; i < Y.length; i++) { const c0 = rgb(WHITE, shade * at1(Y[i - 1])), c1 = rgb(WHITE, shade * at1(Y[i])); quad4(room, P(way, c, s0, Y[i - 1]), P(way, c, s1, Y[i - 1]), P(way, c, s1, Y[i]), P(way, c, s0, Y[i]), c0, c0, c1, c1); } };
   const LOW = -.7, OUTTOP = 2.77;
   for (const [way, c, s0, s1, t, cuts0, faces] of WALLS) { const cuts = [...cuts0].sort((p, q) => p[0] - q[0]);
-    faces.forEach((kind0, side) => { const at0 = c + (side ? t / 2 : -t / 2), shade = way === "b" ? (side ? .98 : .91) : (side ? .945 : .87);
+    faces.forEach((kind0, side) => { const at0 = c + (side ? t / 2 : -t / 2), shade = way === "b" ? (side ? 1 : .88) : (side ? .94 : .8);   // (well apart, so a corner or a doorway shows: it was all one white)
+     
       const lay = (p, q, y0, y1) => { if (kind0 === "porch") { const b1 = way === "b" ? 1.03 : 0; const x0 = Math.min(q, b1), x1 = Math.max(p, b1); if (x0 > p) face(way, at0, p, x0, y0 < .01 ? LOW : y0, y1 > 2.69 ? OUTTOP : y1, "br", 1); if (q > x1) face(way, at0, x1, q, y0, y1, "in", shade); return; }
         if (kind0 === "wet") { let e = p; for (const [u, v] of [...WET, [1e9, 1e9]]) { face(way, at0, e, Math.min(q, Math.max(e, u)), y0, y1, "in", shade); e = Math.max(e, Math.min(q, u)); face(way, at0, e, Math.min(q, Math.max(e, v)), y0, y1, "ti", shade); e = Math.max(e, Math.min(q, v)); if (e >= q) break; } return; }
         const br = kind0 === "br"; face(way, at0, p, q, br && y0 < .01 ? LOW : y0, br && y1 > 2.69 ? OUTTOP : y1, kind0, shade); };
@@ -258,7 +293,14 @@ export function installOpenHouse(T, m, THREE, { grid, fly } = {}) {
   if (grid) for (const [a0, a1, b0, b1] of solids()) grid.polygon([[a0, b0], [a1, b0], [a1, b1], [a0, b1]].map(([a, b]) => at(a, b)));
   (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, y) => x > -2055 || x < -2100 || z > -512 || z < -548 ? y : Math.max(y, floorAt(x, z) ?? y) });
   let near = false; const NEAR = 70, holds = (x, z) => { if (x > -2060 || x < -2095 || z > -515 || z < -545) return false; const [a, b] = from(x, z); return inside(a, b, .3) || (a > 4 && a < 5.9 && b > -.3 && b < 1.3); };
-  return { address: ADDRESS, holds, triangles: [out, room, pane, dark].map(L => L.i.length / 3), bytes: [out, room, pane, dark].reduce((n, L) => n + L.p.length * (L === room ? 6 : 8) + L.i.length * 2, 0),
+  planned();   // (worked out while the town's loading, not at the first tap)
+  // a tap: the spot it's on in the model's x and z, how far off, and what to end up looking at; then the way there from where you are, or null if it's nothing to do
+  // with the house and a straight line does
+  const tap = (eye, way) => { if (Math.hypot(eye.x - ox, eye.z - oz) > 90) return null; const q = pick(eye, way); if (!q) return null; const [x, z] = at(...spot(eye, q)); return { x, z, t: q.t, look: at(q.a, q.b), house: true }; };
+  const way = (x0, z0, x1, z1) => { if (Math.hypot(x0 - ox, z0 - oz) > 90 || Math.hypot(x1 - ox, z1 - oz) > 60) return null; const s = from(x0, z0), e = from(x1, z1), r = route(...s, ...e); return !r || (r.length < 2 && !inside(...s, .3) && !inside(...e, .3)) ? null : r.map(([a, b]) => at(a, b)); };
+  // how much wider to look, 0 to 1: all the way indoors, coming on over the last 2 m to the front door or a sliding one
+  const wide = (x, z) => { const [a, b] = from(x, z); if (inside(a, b)) return 1; let d = 9; for (const [u, v, w, y] of [[4.45, 5.4, .9, 1.2], [8.6, 8.6, 8.55, 9.8]]) d = Math.min(d, Math.hypot(Math.max(u - a, 0, a - v), Math.max(w - b, 0, b - y))); return Math.max(0, 1 - d / 2); };
+  return { address: ADDRESS, holds, tap, way, wide, triangles: [out, room, pane, dark].map(L => L.i.length / 3), bytes: [out, room, pane, dark].reduce((n, L) => n + L.p.length * (L === room ? 6 : 8) + L.i.length * 2, 0),
     frame() { const F = fly?.(); if (!F) return; const d = Math.hypot(F.pos.x - ox, F.pos.z - oz) + Math.max(0, F.pos.y - FLOOR - 20), on = d < (near ? NEAR + 8 : NEAR); if (on === near) return; near = on; parts.setMatrix(2, on ? HERE.slice() : NONE.slice()); parts.setMatrix(3, on ? HERE.slice() : NONE.slice()); parts.setMatrix(1, on ? NONE.slice() : HERE.slice()); },
     dispose() { parts.remove(); } };
 }
