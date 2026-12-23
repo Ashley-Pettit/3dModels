@@ -172,16 +172,27 @@ svg{flex:none}
 .hero h2{margin:10px 0 0;font-family:var(--display);font-size:clamp(44px,13vw,56px);line-height:.95;font-weight:680;letter-spacing:-.04em;font-variation-settings:"opsz" 96}
 .hero .lede{margin:14px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:rgba(255,255,255,.92)}
 .hero-gap{display:none}
-/* the jobs box under the bubbles: type what you need done or what work you're after */
-.jobbox{margin:12px 0 4px;max-width:560px;text-shadow:none}
-.jobbox label{display:block;font-size:13.5px;line-height:1.4;font-weight:500;color:rgba(255,255,255,.92);margin:0 0 8px}
-.jobbox .jb-row{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px 5px 5px 18px;box-shadow:0 8px 24px -10px rgba(4,8,30,.55)}
-.jobbox input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;color:#14231B;padding:8px 0}
-.jobbox input::placeholder{color:#6B7A72}
-.jobbox button{flex:none;width:40px;height:40px;border-radius:999px;border:0;display:grid;place-items:center;background:#0F6B44;color:#fff;transition:background var(--t),opacity var(--t)}
-.jobbox button:disabled{opacity:.4}
-.jobbox button svg{width:18px;height:18px}
-.jobbox .jb-row:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.5),0 8px 24px -10px rgba(4,8,30,.55)}
+/* Say it in your own words: three things you can do, examples to tap, and a button that says what happens next.
+The same box sits on the home page and at the top of Local jobs. */
+.aj{margin:18px 0 4px;max-width:600px;text-shadow:none}
+.aj .bubbles{margin:0 0 12px}
+.aj .bub[aria-pressed=true]{background:#fff;border-color:#fff;color:#0F6B44}
+.aj .bub[aria-pressed=true] .n{background:#0F6B44;color:#fff}
+.aj-box{background:#fff;border-radius:22px;padding:14px 10px 10px 18px;box-shadow:0 12px 32px -12px rgba(4,8,30,.6);transition:box-shadow var(--t)}
+.aj-box:focus-within{box-shadow:0 0 0 4px rgba(255,255,255,.42),0 12px 32px -12px rgba(4,8,30,.6)}
+.aj-box label{display:block;font-size:14px;font-weight:600;color:#0D6B44}
+.aj-box textarea{display:block;width:100%;border:0;outline:0;resize:none;background:none;padding:4px 8px 4px 0;min-height:54px;font-size:17px;line-height:1.45;color:#1C1917}
+.aj-box textarea::placeholder{color:#6F6A65}
+.aj-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.aj-form{border:0;background:none;padding:8px 0;min-height:44px;font-size:14px;color:#57524D;text-decoration:underline;text-decoration-color:#C9C4BF;text-underline-offset:3px;text-align:left}
+.aj-go{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:14px;min-height:46px;padding:10px 17px 10px 14px;background:#0F7A4D;color:#fff;font-size:15.5px;font-weight:600;white-space:nowrap;transition:background var(--t),opacity var(--t)}
+.aj-go svg{width:17px;height:17px}
+.aj-go:hover{background:#13915C}
+.aj-go:disabled{background:#E6EFEA;color:#5F776B}
+.aj-eg{display:flex;gap:8px;margin:12px -20px 0;padding:0 20px 2px;overflow-x:auto;scrollbar-width:none}
+.aj-eg::-webkit-scrollbar{display:none}
+.aj-eg button{flex:none;border:1px solid rgba(255,255,255,.34);background:rgba(6,10,34,.34);color:#fff;border-radius:999px;min-height:40px;padding:7px 15px;font-size:14px;font-weight:500;white-space:nowrap}
+.aj-eg button:hover{background:rgba(6,10,34,.5)}
 /* bubbles in the sky: jobs and profiles, seen without scrolling */
 .bubbles{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px;text-shadow:none}
 .bub{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px 8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.16);color:#fff;font-size:14.5px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:background var(--t),transform var(--t)}
@@ -371,26 +382,162 @@ svg{flex:none}
 .seg{display:flex;gap:4px;background:var(--surface);border-radius:12px;padding:4px;margin:0 0 12px}
 .seg button{flex:1;border:0;background:none;border-radius:9px;min-height:38px;font-size:14px;font-weight:550;color:var(--ink-2);padding:6px 8px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh-sm)}
-.job .jh{display:flex;align-items:flex-start;gap:11px}
-.job .jh .tile{width:40px;height:40px}
-.job .jt{flex:1;min-width:0}
-.job .jt b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.3;overflow-wrap:anywhere}
-.job .jt span{display:block;font-size:13px;color:var(--ink-3);margin-top:2px}
-.job .pr{flex:none;text-align:right;font-family:var(--display);font-weight:650;font-size:17px;letter-spacing:-.02em;line-height:1.2}
-.job .pr small{display:block;font-family:inherit;font-size:11.5px;font-weight:500;color:var(--ink-3);letter-spacing:0}
-.job .kd{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;margin-right:6px;background:var(--accent-tint);color:var(--accent-text)}
-.job .kd.offer{background:color-mix(in srgb,#2F5C96 12%,transparent);color:#2F5C96}
-@media (prefers-color-scheme:dark){.job .kd.offer{color:#8FB4E8;background:color-mix(in srgb,#8FB4E8 15%,transparent)}}
-.job .kd.taken{background:var(--surface-2);color:var(--ink-3)}
-.job.taken{opacity:.72}
-.job .pa .go{color:var(--accent-text);font-weight:600}
+/* The page opens on the same sky as home, so posting a job feels like part of the same place. */
+.hero.jhero{border-radius:24px;margin:10px -8px 18px;padding:22px 20px 0;text-shadow:0 1px 16px rgba(4,8,30,.3)}
+.hero.jhero h2{margin:0;font-size:36px;line-height:1;letter-spacing:-.035em}
+.jhero .jh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+.hero.jhero .lede{margin:10px 0 0;font-size:16px;max-width:34ch}
+.jhero .bub{background:rgba(6,10,34,.34);border-color:rgba(255,255,255,.34)}
+.jhero .bub:hover{background:rgba(6,10,34,.46)}
+.jhero .bub.mini{min-height:40px;padding:7px 14px 7px 11px;font-size:14px}
+.jhero .bub.mini .n{background:#fff;color:#0F6B44}
+.hero.jhero .skyline{height:88px;margin:10px -20px 0;width:calc(100% + 40px)}
+.hero.jhero[data-sky] .orb{width:54px;height:54px;right:9%;top:auto;bottom:26px}
+.hero.jhero[data-sky=day] .orb,.hero.jhero[data-sky=night] .orb{width:34px;height:34px;right:9%;top:96px;bottom:auto}
+.seg .k{margin-left:5px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* A job is a task, so it leads with the task's icon. A service is a person, so it leads with them. */
+.jobs-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.jk{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px;box-shadow:var(--sh-sm);transition:border-color var(--t),box-shadow var(--t)}
+.jk-hit{position:absolute;inset:0;border:0;background:none;border-radius:18px;padding:0}
+.jk-top{display:flex;align-items:flex-start;gap:12px}
+.jk-mark{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center}
+.tile.jk-mark svg{width:22px;height:22px}
+.jk-mark.who{border-radius:50%;font-family:var(--display);font-weight:680;font-size:19px;background:#23407A;color:#fff}
+.jk-t{flex:1;min-width:0}
+.jk-t b{display:block;font-size:17px;font-weight:620;letter-spacing:-.015em;line-height:1.28;overflow-wrap:anywhere;text-wrap:balance}
+.jk-t span{display:block;margin-top:3px;font-size:13.5px;color:var(--ink-3)}
+.jk-pr{flex:none;max-width:92px;text-align:right;font-family:var(--display);font-weight:680;font-size:23px;line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.jk-pr small{display:block;margin-top:5px;font-family:var(--font);font-size:12.5px;font-weight:500;letter-spacing:0;line-height:1.25;color:var(--ink-3)}
+.jk-pr.open small{margin-top:2px;font-size:13px}
+.jk-d{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.jk-foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px}
+.jk-by{flex:1;min-width:0;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
+.jk-by small{display:block;font-size:13px;color:var(--ink-3)}
+.jk-foot .btn{position:relative;min-height:42px;padding:8px 16px;border-radius:999px;font-size:14.5px}
+.jk.mine{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.jk.taken .jk-top,.jk.taken .jk-d{opacity:.55}
+.jk-off{border-radius:999px;padding:6px 13px;background:var(--surface-2);font-size:13.5px;font-weight:600;color:var(--ink-2)}
+@media (hover:hover){.jk:not(.flat):hover{border-color:var(--line-2);box-shadow:var(--sh-md)}}
+.jk.flat{box-shadow:none}
+.jk.flat .jk-d{display:block;white-space:pre-line}
+.jobs-empty{border:1px dashed var(--line-2);border-radius:18px;padding:30px 22px;text-align:center}
+.jobs-empty b{display:block;font-family:var(--display);font-size:20px;font-weight:650;letter-spacing:-.025em}
+.jobs-empty p{margin:6px auto 0;max-width:36ch;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.jobs-empty .btn{margin-top:16px}
+.jobs-note{margin:22px 2px 0;font-size:13.5px;line-height:1.55;color:var(--ink-3);max-width:68ch}
+
+/* sheets with their main button always in reach */
+.sheet[data-kind=form],.sheet[data-kind=view]{padding-bottom:0}
+.sheet[data-kind=form] .inner,.sheet[data-kind=view] .inner{display:flex;flex-direction:column;padding:10px 20px 0}
+.sheet[data-kind=form].on{display:flex;flex-direction:column}
+.sheet[data-kind=form] .inner{flex:1 0 auto}
+.foot{position:sticky;bottom:0;z-index:2;margin:auto -20px 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.foot .row{display:flex;gap:10px}
+.foot .btn{min-height:50px;border-radius:14px;font-size:16px}
+.foot .btn.primary{flex:1}
+.foot .btn.sq{width:50px;padding:0;flex:none}
+.foot .err-line{margin:0 0 10px}
+.jf-h{margin:4px 46px 0 0}
+.jf-h h3{font-size:25px}
+.jf-prog{display:flex;gap:5px;margin:14px 0 18px;padding:0;list-style:none}
+.jf-prog li{flex:1;height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.jf-prog li::after{content:"";display:block;height:100%;border-radius:4px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 260ms var(--ease)}
+.jf-prog li.on::after{transform:none}
+.jf-step{padding-bottom:20px}
+.jf-step .field{margin:0 0 20px}
+.jf-step .field>span,.jf-lab{display:block;margin:0 0 8px;font-size:15px;font-weight:600}
+.jf-lab i,.jf-step .field>span i{font-style:normal;font-weight:400;color:var(--ink-3)}
+.jf-step .field input,.jf-step .field select{height:50px;border-radius:13px}
+.jf-step .field textarea{min-height:132px;border-radius:15px;padding:13px 15px;font-size:17px;line-height:1.45;resize:none;transition:border-color var(--t),box-shadow var(--t)}
+.jf-step .field input:focus,.jf-step .field select:focus,.jf-step .field textarea:focus,.money input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.jf-under{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-10px 0 18px;min-height:40px}
+.jf-under .btn{min-height:40px;padding:7px 14px 7px 11px;border-radius:999px;font-size:14px}
+.jf-under .cnt{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.starts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.starts button{border:1px solid var(--line-2);background:var(--card);border-radius:999px;min-height:40px;padding:7px 14px;font-size:14.5px;color:var(--ink-2)}
+.starts button:hover{background:var(--surface)}
+.private{display:flex;gap:10px;margin:0;font-size:14px;line-height:1.5;color:var(--ink-3)}
+.private svg{width:17px;height:17px;margin-top:2px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px 8px 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);font-size:14.5px;font-weight:500;color:var(--ink-2);transition:background var(--t),border-color var(--t),color var(--t)}
+.cats button svg{width:16px;height:16px;color:var(--ink-3)}
+.cats button:hover{background:var(--surface)}
+.cats button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cats button[aria-pressed=true] svg{color:inherit}
+.money{position:relative;flex:1 1 130px;min-width:0}
+.money::before{content:"$";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-family:var(--display);font-weight:650;font-size:19px;color:var(--ink-3)}
+.money input,.jf-step .field .money input{width:100%;height:50px;padding:0 14px 0 34px;border:1px solid var(--line-2);border-radius:13px;background:var(--card);color:var(--ink);font-family:var(--display);font-weight:650;font-size:19px;-moz-appearance:textfield;appearance:textfield}
+.money input::-webkit-inner-spin-button{display:none}
+.money-row{display:flex;gap:10px}
+.money-row .seg{flex:1 1 170px;margin:0}
+.money-row .seg button{min-height:42px}
+.jf-hint{margin:8px 0 0;font-size:13.5px;color:var(--ink-3)}
+.jf-prev{margin:0 0 8px}
+.jf-edit{display:flex;gap:16px;margin:0 2px 20px}
+.jf-edit button,.quiet{border:0;background:none;padding:8px 0;font-size:14.5px;font-weight:550;color:var(--accent-text);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 35%,transparent);text-underline-offset:3px}
+.quiet{color:var(--ink-3);text-decoration-color:var(--line-2);min-height:44px}
+.age-ok{display:flex;gap:10px;font-size:14px;line-height:1.5;color:var(--ink-3)}
+.age-ok svg{width:17px;height:17px;margin-top:2px;color:var(--accent)}
+.age-ok button{border:0;background:none;padding:0;font-size:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.jv-pr{margin:16px 0 0;font-family:var(--display);font-weight:680;font-size:38px;line-height:1;letter-spacing:-.04em}
+.jv-pr small{margin-left:8px;font-family:var(--font);font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-3)}
+.jv-pr.open{font-size:22px;letter-spacing:-.025em}
+.jv-d{margin:14px 0 0;font-size:16.5px;line-height:1.55;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.jv-f{margin:20px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.jv-f li{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.jv-f svg{width:18px;height:18px;color:var(--ink-3)}
+.jv-tip{margin:16px 0 4px;font-size:14px;line-height:1.55;color:var(--ink-3)}
+.up{text-align:center;padding:26px 0 18px}
+.up .ok{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);animation:pop 420ms var(--ease)}
+.up .ok svg{width:36px;height:36px;stroke-dasharray:30;animation:tick 420ms 160ms var(--ease) backwards}
+.up h3{font-size:28px}
+.up p{margin:8px auto 0;max-width:34ch;font-size:16px;line-height:1.5;color:var(--ink-2)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes tick{from{stroke-dashoffset:30}}
+.mp{border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.mp>.jk-top .jk-t b{font-size:16.5px}
+.mp .reply{background:var(--surface);border-color:transparent}
+.mp>.ra{display:flex;flex-wrap:wrap;gap:8px}
+.mp>.ra .btn{min-height:42px;padding:8px 15px;font-size:14px}
+#jobSeg{scroll-margin-top:calc(var(--top-h) + env(safe-area-inset-top) + 12px)}
+.mp .reply .btn.grey{background:var(--card)}
+.mp-none{margin:12px 0 0;font-size:14.5px;color:var(--ink-3)}
+.mj-h{margin:22px 2px 10px;font-size:16px;font-weight:620;letter-spacing:-.015em}
+.mj-h:first-child{margin-top:8px}
+@media (min-width:700px){
+  .jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero.jhero{margin:18px 0 22px;padding:32px 32px 0;border-radius:28px}
+  .hero.jhero h2{font-size:48px}
+  .aj-eg{flex-wrap:wrap;overflow:visible;margin:12px 0 0;padding:0}
+  .aj-eg button:nth-child(n+3){display:none}
+  .hero.jhero .lede{font-size:17px;max-width:none}
+  .hero.jhero .skyline{height:112px;margin:4px -32px 0;width:calc(100% + 64px)}
+}
+@media (min-width:900px){
+  #p-jobs .col{max-width:960px}
+  .sheet[data-kind=form]{width:560px;height:min(84vh,720px)}
+  .hero.jhero[data-sky] .orb{width:78px;height:78px;right:12%;bottom:34px}
+  .hero.jhero[data-sky=day] .orb,.hero.jhero[data-sky=night] .orb{width:46px;height:46px;right:10%;top:44px}
+}
+@media (max-width:699px){
+  .sheet[data-kind=form]{height:92vh;height:92dvh;max-height:none}
+  .sheet[data-kind=view]{max-height:92vh}
+  .jhero .bubbles{gap:6px;flex-wrap:nowrap}
+  .jhero .aj .bub{flex:1 1 auto;justify-content:center;min-height:44px;padding:8px 6px;font-size:14px;gap:5px}
+  .jhero .aj .bub>svg{display:none}
+  .jhero .bub .n{min-width:18px;height:18px;padding:0 5px;font-size:11.5px}
+}
 /* jobs in the chat: a draft post to check and post, or matching posts from Local jobs */
 .jchat{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh-sm);padding:14px 15px;margin-top:14px}
 .jchat.done{background:var(--accent-tint);border-color:transparent}
 .jchat .jc-top{display:flex;align-items:flex-start;gap:11px}
 .jchat .jc-top .tile{width:40px;height:40px;flex:none}
 .jchat .jc-top>span:not(.tile):not(.jc-pr){flex:1;min-width:0}
-.jchat .jc-top small{display:block;font-size:12px;font-weight:600;color:var(--accent-text);letter-spacing:.01em}
+.jchat .jc-top small{display:block;font-size:13px;font-weight:500;color:var(--ink-3)}
+.jchat .jc-lead{margin:0 0 10px;font-size:14px;color:var(--ink-3)}
+.jchat .jk{border:0;padding:0;background:none}
+.jchat .jk-foot{padding-top:12px}
 .jchat .jc-top b{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .jchat .jc-pr{flex:none;text-align:right;font-family:var(--display);font-weight:650;font-size:17px;line-height:1.2}
 .jchat .jc-pr small{display:block;font-family:inherit;font-size:11.5px;font-weight:500;color:var(--ink-3)}
@@ -398,7 +545,7 @@ svg{flex:none}
 .jchat .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .jchat .tg span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--ink-2)}
 .jchat .jc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.jchat .jc-acts .btn{flex:1 1 auto}
+.jchat .jc-acts .btn{flex:1 1 auto;min-height:48px;border-radius:13px;font-size:15.5px}
 .jchat .jc-list{display:flex;flex-direction:column;margin-top:8px}
 .jchat .jc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .jchat .jc-row:first-child{border-top:0}
@@ -573,6 +720,7 @@ svg{flex:none}
   .main.is-home .page-chat{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 }
 @media (max-width:359px){
+  .jhero .bubbles{flex-wrap:wrap}
   .pro{width:32px;padding:0;justify-content:center}
   .pro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .bento{grid-template-columns:1fr}
@@ -627,7 +775,7 @@ svg{flex:none}
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
     <button class="linkbtn" id="clearChats" hidden>Clear chats</button>
-    <button class="ver" id="ver" aria-label="App version">v3.8 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v3.9 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -652,12 +800,7 @@ svg{flex:none}
         <span class="when" id="when"></span>
         <h2 id="greet">G'day,<br>Moorooka.</h2>
         <p class="lede">Ask about what's on, where to eat or who to call. <span>Answers come from a live web search and link to their sources.</span></p>
-        <nav class="bubbles" id="acts" aria-label="Jobs and neighbours"></nav>
-        <form class="jobbox" id="jobBox" autocomplete="off">
-          <label for="jq">Need a job done, or after work? Type it here.</label>
-          <div class="jb-row"><input id="jq" type="text" maxlength="400" enterkeyhint="send" placeholder="e.g. Mow my lawn Sat, $60">
-          <button type="submit" id="jqGo" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
-        </form>
+        <form class="aj" data-askjob="home" autocomplete="off"></form>
       </div>
       <div class="hero-gap" aria-hidden="true"></div>
       <svg class="skyline" id="skyline" viewBox="0 0 2400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -733,16 +876,17 @@ svg{flex:none}
   <!-- LOCAL JOBS -->
   <section class="page" id="p-jobs" hidden>
     <div class="col">
-      <div class="page-head"><h2>Local jobs</h2><p>Get a hand from someone nearby, or offer your skills to the neighbourhood.</p></div>
-      <div class="meet-lead">
-        <button class="btn primary" id="jobPost"></button>
-        <button class="btn soft" id="jobOffer"></button>
-        <button class="btn grey" id="jobMine" hidden></button>
+      <div class="hero jhero" data-sky="day">
+        <div class="hero-sky" aria-hidden="true"></div><div class="orb" aria-hidden="true"></div>
+        <div class="jh-row"><h2>Local jobs</h2><button class="bub mini" id="jobMine" hidden></button></div>
+        <p class="lede">Say it in your own words and Hey Moorooka writes the post, or finds you a job. No fees.</p>
+        <form class="aj" data-askjob="jobs" autocomplete="off"></form>
+        <svg class="skyline" id="jobSkyline" viewBox="0 0 2400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
       </div>
       <div class="seg" id="jobSeg" role="group" aria-label="Show"></div>
       <div class="chips" id="jobCats" role="group" aria-label="Filter by category"></div>
       <div id="jobList"></div>
-      <p class="note">Hey Moorooka doesn't check who anyone is or handle any money. Agree the price before work starts, pay when it's done (never upfront), and report anything that feels off. Electrical, plumbing and gas work must be done by a licensed tradie in Queensland. For people 18 and over.</p>
+      <p class="jobs-note">Hey Moorooka doesn't check who anyone is or handle any money. Agree the price before work starts, pay when it's done (never upfront), and report anything that feels off. Electrical, plumbing and gas work must be done by a licensed tradie in Queensland. For people 18 and over.</p>
     </div>
   </section>
 
@@ -848,7 +992,11 @@ const P = {
   ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   shareios:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
   plusbox:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
-  down:'<path d="m6 9 6 6 6-6"/>'
+  down:'<path d="m6 9 6 6 6-6"/>',
+  broom:'<path d="M20.5 3.5 13 11"/><path d="M10.5 9 15 13.5 10 21C6.500 19.500 4.500 17.500 3 14Z"/><path d="M7 16.500 9 14.500"/>',
+  truck:'<path d="M2.500 6h11v10.500h-11z"/><path d="M13.500 9.500H18l3.500 3.500v3.500h-8z"/><circle cx="7" cy="17.500" r="2"/><circle cx="17.500" cy="17.500" r="2"/>',
+  roller:'<rect x="3" y="4" width="14" height="6" rx="1.500"/><path d="M17 7h3.500v5H12v3"/><rect x="10.500" y="15" width="3" height="6" rx="1"/>',
+  lock:'<rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
 const ico = (n, sw=2, cls="") => `<svg ${cls?`class="${cls}" `:""}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.spark}</svg>`;
 const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#1F7A55"/><path d="M32 13c-8.5 6.5-13 14-13 21.5a13 13 0 0 0 26 0C45 27 40.5 19.5 32 13Z" fill="#fff"/><path d="M32 26v19" stroke="#1F7A55" stroke-width="3.2" stroke-linecap="round"/></svg>`;
@@ -857,7 +1005,7 @@ const TINT = { food:["#B9512C","#F0A07E"], hair:["#6550B8","#B3A5F2"], shop:["#9
   civic:["#2F5C96","#8FB4E8"], people:["#1F7A55","#6FD3A2"], nature:["#3D7530","#9BD08A"], music:["#AD3866","#F09AB9"], learn:["#2F5C96","#8FB4E8"], help:["#B53A2E","#F29A8F"],
   car:["#3D5A80","#9BB7DD"], trade:["#7A5B33","#D8B98C"], fit:["#0F7C7C","#6CD3D0"], cube:["#5B4BB0","#B3A5F2"] };
 const ART_CAT = {coffee:"food", bowl:"food", pizza:"food", beer:"food", scissors:"hair", comb:"hair", bag:"shop", cart:"shop", bowls:"venue", person:"civic", civic:"civic", briefcase:"civic",
-  hands:"people", people:"people", spark:"hair", globe:"learn", layers:"trade", plus:"venue", check:"venue", leaf:"nature", tree:"nature", paw:"nature", music:"music", book:"learn", train:"learn", heart:"help", health:"help", car:"car", wrench:"trade", dumbbell:"fit", cube:"cube"};
+  hands:"people", people:"people", spark:"hair", globe:"learn", layers:"trade", plus:"venue", check:"venue", leaf:"nature", tree:"nature", paw:"nature", music:"music", book:"learn", train:"learn", heart:"help", health:"help", car:"car", wrench:"trade", dumbbell:"fit", cube:"cube", broom:"fit", truck:"car", roller:"music"};
 const tile = kind => { const [l,d] = TINT[ART_CAT[kind]] || TINT.civic; return `<span class="tile" style="--tl:${l};--td:${d}">${ico(kind,1.8)}</span>`; };
 
 /* ================= navigation ================= */
@@ -880,7 +1028,7 @@ function showPage(p){
   try{ history.replaceState(null, "", p==="chat" ? location.pathname + location.search : "#"+p); }catch(e){}
   setDrawer(false); window.scrollTo(0,0);
   if(p==="meet") loadMeet();
-  if(p==="jobs") loadJobs();
+  if(p==="jobs"){ const k = $("#jobSkyline"); if(!k.firstChild) k.innerHTML = $("#skyline").innerHTML; loadJobs(); }
 }
 let viaKeys = false;
 addEventListener("keydown", e => { if(e.key==="Tab" || e.key==="Enter" || e.key===" ") viaKeys = true; }, true);
@@ -987,7 +1135,7 @@ function syncTheme(){
 function renderSky(){
   const d = brisNow(), h = d.getHours();
   sky = skyForce || skyAt(d);
-  $("#empty").dataset.sky = sky;
+  document.querySelectorAll(".hero").forEach(h => h.dataset.sky = sky);
   const hi = skyForce ? {dawn:"Morning", day:"Afternoon", dusk:"Evening", night:"Evening"}[skyForce] : h < 5 ? "" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 23 ? "Evening" : "";
   $("#greet").innerHTML = hi ? `${hi}, <br>Moorooka.` : `Still up, <br>Moorooka?`;
   $("#when").textContent = d.toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long"}) + ", " + d.toLocaleTimeString("en-AU", {hour:"numeric", minute:"2-digit"}).replace(/\s/g, " ");
@@ -1026,29 +1174,48 @@ function renderBento(){
                : card(`data-install`, "install", "venue", "Get the app", "Put Hey Moorooka on your home screen", "")
   ].join("");
 }
+/* The box people type into to post a job, find work or offer their skills (Ash, 23 December 2026: "It should be easy to see
+how to use ai to do it"). It asks Hey Moorooka in the chat, which answers with a post ready to put up, or matching jobs. */
+const ASKS = {
+  post: {i:"plus", t:"Post a job", lab:"What do you need done?", ph:"Mow my lawn this Saturday, about $60", go:"Write my post", form:"Use a form",
+    eg:["Mow my lawn this Saturday, $60","Help me move a couch on Sunday","Put together a flat-pack wardrobe","Clean my house before Christmas"]},
+  find: {i:"search", t:"Find work", lab:"What work are you after?", ph:"Gardening or odd jobs, free on weekends", go:"Find jobs", form:"Browse all",
+    eg:["Gardening or yard work this weekend","Moving and lifting, I have a ute","Cleaning jobs near Moorooka","Any small jobs going"]},
+  offer: {i:"wrench", t:"Offer skills", lab:"What can you do?", ph:"I walk dogs around Moorooka, $25 an hour", go:"Write my post", form:"Use a form",
+    eg:["I mow lawns on weekends, $50","I tutor maths, $45 an hour","I walk dogs around Moorooka","I'm handy and can hang shelves"]}};
+let askMode = "post";
 function renderActs(){
   const open = jobs ? jobs.filter(j => j.st === "open" && j.k === "want").length : 0;
-  const b = (act, cls, icon, label, extra="") => `<button class="bub${cls}" data-act="${act}">${ico(icon,2.1)}<span>${label}</span>${extra}</button>`;
-  $("#acts").innerHTML = [
-    b("post", " hot", "plus", "Post a job"),
-    b("find", "", "search", "Find a job", open ? `<span class="n" aria-label="${open} open">${open}</span>` : ""),
-    b("offer", "", "wrench", "Offer your skills"),
-    mine ? b("profile", "", "person", "Your profile") : b("profile", "", "hands", "Create a profile")
-  ].join("");
-}
-(function(){
-  const box = $("#jobBox"), inp = $("#jq"), go = $("#jqGo");
-  inp.addEventListener("input", () => { go.disabled = !inp.value.trim(); });
-  box.addEventListener("submit", e => {
-    e.preventDefault();
-    const t = inp.value.trim(); if(!t || busy) return;
-    inp.value = ""; go.disabled = true; inp.blur();
-    newChat(); ask(t, "jobs");
+  document.querySelectorAll("[data-askjob]").forEach(f => {
+    const a = ASKS[askMode], home = f.dataset.askjob === "home";
+    if(!f.firstChild){
+      f.innerHTML = `<div class="bubbles" role="group" aria-label="What would you like to do?"></div>
+        <div class="aj-box"><label for="aj-${f.dataset.askjob}"></label><textarea id="aj-${f.dataset.askjob}" rows="2" maxlength="400" enterkeyhint="go"></textarea>
+        <div class="aj-row"><button type="button" class="aj-form"></button><button type="submit" class="aj-go" disabled></button></div></div>
+        <div class="aj-eg" role="group" aria-label="Examples to try"></div>`;
+      const inp = f.querySelector("textarea"), go = f.querySelector(".aj-go");
+      inp.addEventListener("input", () => { go.disabled = !inp.value.trim(); });
+      inp.addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); f.requestSubmit(); } });
+      f.addEventListener("submit", e => { e.preventDefault(); const t = inp.value.trim(); if(!t || busy) return; inp.value = ""; go.disabled = true; inp.blur(); newChat(); ask(t, "jobs-" + askMode); });
+      f.addEventListener("click", e => {
+        const b = e.target.closest("button"); if(!b) return;
+        if(b.dataset.ask3){ askMode = b.dataset.ask3; if(!home){ jobSeg = askMode === "find" ? "want" : "all"; jobCat = "All"; if(jobs) renderJobs(); } renderActs(); if(isDesktop()) inp.focus(); }
+        else if(b.dataset.eg){ inp.value = b.dataset.eg; go.disabled = false; inp.focus(); }
+        else if(b.classList.contains("aj-form")) runAct(askMode);
+      });
+    }
+    f.querySelector(".bubbles").innerHTML = Object.entries(ASKS).map(([k, x]) => `<button type="button" class="bub" data-ask3="${k}" aria-pressed="${k===askMode}">${ico(x.i,2.1)}<span>${x.t}</span>${k==="find" && open ? `<span class="n" aria-label="${open} open">${open}</span>` : ""}</button>`).join("")
+      + (home ? `<button type="button" class="bub" data-act="profile">${ico(mine ? "person" : "hands",2.1)}<span>${mine ? "Your profile" : "Create a profile"}</span></button>` : "");
+    f.querySelector("label").textContent = a.lab;
+    f.querySelector("textarea").placeholder = a.ph;
+    f.querySelector(".aj-form").textContent = a.form;
+    f.querySelector(".aj-go").innerHTML = `${ico(askMode === "find" ? "search" : "spark",2.1)}${a.go}`;
+    const eg = f.querySelector(".aj-eg"); if(eg.dataset.m !== askMode){ eg.dataset.m = askMode; eg.scrollLeft = 0; eg.innerHTML = a.eg.map(x => `<button type="button" data-eg="${esc(x)}">${esc(x)}</button>`).join(""); }
   });
-})();
+}
 function runAct(act){
   if(act === "post" || act === "offer"){ showPage("jobs"); return openJobForm(act === "post" ? "want" : "offer"); }
-  if(act === "find"){ jobSeg = "want"; jobCat = "All"; showPage("jobs"); return renderJobs(); }
+  if(act === "find"){ askMode = "find"; jobSeg = "want"; jobCat = "All"; showPage("jobs"); renderJobs(); if(jobs) $("#jobSeg").scrollIntoView({block:"start", behavior:"smooth"}); return; }
   if(act === "profile"){ showPage("meet"); return openMeetForm(); }
 }
 function setEmpty(on){
@@ -1121,36 +1288,34 @@ function cleanFind(o){
 }
 // For a server that predates JOBPOST / JOBFIND: a light guess from the question itself, so the cards still appear.
 function guessJobs(q){
-  if(/\b(electric|plumb|gas fit|roof)/i.test(q)) return {};
+  if(LICENSED.test(q)) return {};
   if(/\b(looking for|find|need|want|after|get|any)\b[^.?!]{0,25}\b(work|jobs?|gigs?|cash|income|shifts?)\b|\bearn (some|a bit|extra)|\bside hustle\b/i.test(q))
     return {find: {kind:"want", cats:[], words:[]}};
   if(/\b(need|want|looking for|after|find|get)\b[^.?!]{0,30}\b(someone|somebody|a hand|help with|a person|a guy|cleaner|gardener|handyman|removalist|tutor|dog walker|babysitter|mow(?:ed|ing)?)\b/i.test(q))
-    return {post: {kind:"want", title:"", details: q.trim().slice(0, 400), cat:"", suburb:"Moorooka", price:"", per:"job", rough:true}};
+    return {post: quickDraft(q)};
   return {};
 }
+const LICENSED = /\b(electric|sparky|plumb|gas fit|roof)/i;
+const quickDraft = q => { const details = cap(q.trim().slice(0, 400)); return {kind: /\b(?:i can|i offer|offering|my services|i do)\b/i.test(q) ? "offer" : "want", details, ...guessPost(q)}; };
 
 const draftRefs = new Map();      // a draft card's id -> {msg, el}, so posting it can mark the card as done
 function draftCard(m, key){
   const d = m.post, want = d.kind === "want";
   draftRefs.set(key, m);
-  if(d.done) return `<div class="jchat done"><div class="jc-top">${tile("check")}<span><small>Posted to Local jobs</small><b>${esc(d.title || "Your post")}</b></span></div>
-    <div class="jc-acts"><button class="btn soft" data-jall="mine">${ico("briefcase",2)}See it on Local jobs</button></div></div>`;
-  if(d.rough) return `<div class="jchat"><div class="jc-top">${tile("plus")}<span><small>Local jobs</small><b>Want to post this as a job?</b></span></div>
-    <p class="jc-d">Neighbours nearby can see it and reply privately. You can tidy it up on the next screen.</p>
-    <div class="jc-acts"><button class="btn primary" data-jdraft="${key}">${ico("plus",2)}Post it on Local jobs</button><button class="btn soft" data-jall="want">See jobs</button></div></div>`;
-  return `<div class="jchat"><div class="jc-top">${tile(want ? (JOB_ICON[d.cat]||"plus") : "briefcase")}<span><small>Draft ${want?"job post":"service"} · not posted yet</small><b>${esc(d.title)}</b></span>
-      ${d.price?`<span class="jc-pr">${esc(money(d.price))}<small>${want?(d.per==="hour"?"per hour":"budget"):(d.per==="hour"?"per hour":"from")}</small></span>`:""}</div>
-    <p class="jc-d">${esc(d.details)}</p>
-    <div class="tg">${d.cat?`<span>${esc(d.cat)}</span>`:""}<span>${esc(d.suburb)}</span></div>
-    <div class="jc-acts"><button class="btn primary" data-jdraft="${key}">${ico("check",2)}Check and post</button></div></div>`;
+  if(d.done) return `<div class="jchat done"><div class="jc-top">${tile("check")}<span><b>${esc(d.title || "Your post")}</b><small>Up on Local jobs</small></span></div>
+    <div class="jc-acts"><button class="btn soft" data-jall="mine">See it on Local jobs</button></div></div>`;
+  return `<div class="jchat"><p class="jc-lead">Your post so far. Nothing's up yet.</p>${jobCard(asJob({...d, name:store.get("jobsMe", {}).name || ""}), true)}
+    <div class="jc-acts"><button class="btn primary" data-jdraft="${key}">Check and post</button></div>
+    <p class="jc-lead" style="margin:12px 0 0">Want it changed? Just say so below, like "make it Sunday" or "say $80".</p></div>`;
 }
 function useDraft(key){
   const m = draftRefs.get(key); if(!m || !m.post) return;
   const d = m.post;
   if(!jobs && !jobsBusy) loadJobs();
-  jobDraft = {...jobDraft, kind:d.kind, title:d.title, details:d.details, cat:d.cat, suburb:d.suburb, price:d.price, per:d.per};
-  openJobForm(d.kind, job => { d.done = job.id; d.title = job.t || d.title; delete d.rough; saveChats();
-    document.querySelectorAll(`[data-jcard="${key}"]`).forEach(n => n.innerHTML = draftCard(m, key)); });
+  jobDraft = newDraft({...(jobDraft.name ? {name:jobDraft.name} : {}), kind:d.kind, title:d.title, details:d.details, cat:d.cat, suburb:d.suburb, price:d.price, per:d.per});
+  const lacks = DRAFT_LACKS(jobDraft);
+  openJobForm(d.kind, job => { d.done = job.id; d.title = job.t || d.title; saveChats();
+    document.querySelectorAll(`[data-jcard="${key}"]`).forEach(n => n.innerHTML = draftCard(m, key)); }, lacks ? lacks[0] : 3);
 }
 
 function findMatches(f){
@@ -1170,7 +1335,7 @@ function findRow(j){
 }
 function findCard(f){
   const want = f.kind === "want";
-  const head = `<div class="jc-top">${tile(want?"search":"people")}<span><small>From Local jobs</small><b>${want?"Jobs neighbours want done":"Neighbours offering help"}</b></span></div>`;
+  const head = `<div class="jc-top">${tile(want?"search":"people")}<span><b>${want?"Jobs neighbours want done":"Neighbours offering help"}</b><small>From Local jobs</small></span></div>`;
   if(!jobs) return `<div class="jchat">${head}<p class="jc-d">Looking for posts…</p></div>`;
   if(jobsOff || (jobsMsg && !jobs.length)) return `<div class="jchat">${head}<p class="jc-d">${esc(jobsOff ? "Local jobs isn't switched on yet." : "Local jobs couldn't be loaded just now.")}</p></div>`;
   const hits = findMatches(f), all = (jobs||[]).filter(j => j.st === "open" && j.k === f.kind).length;
@@ -1272,7 +1437,7 @@ function finishAnswer(v, m, isLast){
     + (m.find ? `<div data-jfind>${findCard(m.find)}</div>` : "")
     + (places.length ? `<div class="places">${places.map(placeCard).join("")}</div>` : "")
     + `<div class="acts"><button data-act="copy">${ico("copy",1.9)}Copy</button><button data-act="share">${ico("share",1.9)}Share</button>${isLast?`<button data-act="retry">${ico("redo",1.9)}Retry</button>`:""}</div>`
-    + (isLast && m.follow && m.follow.length ? `<div class="related"><h3>${ico("layers",1.9)}Related</h3>${m.follow.map(f=>`<button class="rel" data-q="${esc(f)}"><span>${esc(f)}</span>${ico("plus",2)}</button>`).join("")}</div>` : "");
+    + (isLast && !m.post && m.follow && m.follow.length ? `<div class="related"><h3>${ico("layers",1.9)}Related</h3>${m.follow.map(f=>`<button class="rel" data-q="${esc(f)}"><span>${esc(f)}</span>${ico("plus",2)}</button>`).join("")}</div>` : "");
   v.el.querySelector('[data-act="copy"]').onclick = () => copyText(m.content);
   v.el.querySelector('[data-act="share"]').onclick = () => shareText(m.content);
   const r = v.el.querySelector('[data-act="retry"]'); if(r) r.onclick = retryLast;
@@ -1283,7 +1448,14 @@ function stripLastExtras(){ document.querySelectorAll("#thread .related, #thread
 /* ================= ask ================= */
 // The jobs box under the hero bubbles (Ash, 6 December 2026: "a specific box there to post a job or find someone to do a
 // job... It's a repeat for usability"). Its questions carry this note to the model, so it heads straight for Local jobs.
-const JOBS_NOTE = "[Typed into the Local jobs box on the home page. Help them post a job they want done, offer their skills, find work, or find someone who offers a service, using JOBPOST or JOBFIND.]\n";
+const JOBS_NOTE = {
+  "jobs-post": "They want a job done. Draft it now with one JOBPOST line, kind \"want\".",
+  "jobs-find": "They are looking for work. Answer with one JOBFIND line, kind \"want\".",
+  "jobs-offer": "They are offering a service. Draft it now with one JOBPOST line, kind \"offer\"."};
+const isJobs = ctx => /^jobs/.test(ctx || "");
+// What the model is sent for one turn: the box's note, and any draft it already wrote (so "make it Sunday" changes that draft).
+const turnText = m => isJobs(m.ctx) ? `[Typed into the Local jobs box. ${JOBS_NOTE[m.ctx] || "Use JOBPOST or JOBFIND."} Never ask them a question back.]\n${m.content}`
+  : m.post && !m.post.done ? `${m.content}\nJOBPOST: ${JSON.stringify({kind:m.post.kind, title:m.post.title, details:m.post.details, cat:m.post.cat, suburb:m.post.suburb, price:Number(m.post.price)||null, per:m.post.per})}` : m.content;
 async function ask(text, ctx){
   text = (text||"").trim(); if(!text || busy) return;
   closeSheet(); showPage("chat");
@@ -1298,7 +1470,7 @@ async function ask(text, ctx){
   // Can this server's AI draft job posts itself (JOBPOST / JOBFIND)? Our own key or preview: yes. The Worker says so in a header.
   let smart = !(store.get("endpoint", "") || CONFIG.endpoint.startsWith("http"));
   try{
-    await runModel(current.msgs.slice(-10).map(m=>({role:m.role, content: m.ctx === "jobs" ? JOBS_NOTE + m.content : m.content})), {
+    await runModel(current.msgs.slice(-10).map(m=>({role:m.role, content: turnText(m)})), {
       text(t){ full += t; v.step.hidden = true; render(); },
       search(q){ v.step.hidden = false; v.st.textContent = q ? `Searching the web for “${q}”` : "Searching the web"; if(q && !searched.includes(q)) { const last = searched[searched.length-1]; if(last && q.startsWith(last)) searched[searched.length-1]=q; else searched.push(q); } },
       source(url,title){ if(url && !sources.some(s=>s.url===url) && sources.length<8){ sources.push({url,title}); renderSources(v, sources); } },
@@ -1320,8 +1492,17 @@ async function ask(text, ctx){
   let {body, post, find} = splitJobs(split.body);
   if(!post && !find && !smart && !aborted){
     ({post = null, find = null} = guessJobs(text));
-    if(!post && !find && ctx === "jobs") post = {kind:"want", title:"", details: text.trim().slice(0, 400), cat:"", suburb:"Moorooka", price:"", per:"job", rough:true};
   }
+  // Typed into the jobs box: there's always a post or matching jobs to show for it, never just a question back.
+  if(!post && !find && isJobs(ctx) && !aborted && !LICENSED.test(text)){
+    if(ctx === "jobs-find") find = {kind:"want", cats:[guessPost(text).cat].filter(Boolean), words:[]};
+    else post = {...quickDraft(text), kind: ctx === "jobs-offer" ? "offer" : "want"};
+    body = "";                                 // it asked something, or wandered off: the card is the answer
+  }
+  // Same in the main chat: a short question back about a job turns into the draft instead.
+  if(!post && !find && smart && !aborted && body.length < 240 && /\?\s*$/.test(body)){ const g = guessJobs(text); if(g.post){ post = g.post; body = ""; } }
+  if(!body.trim() && post) body = "Here's your post. Check it over and put it up.";
+  if(!body.trim() && find) body = "Here's what's on Local jobs.";
   if(!body.trim()){
     current.msgs.pop(); saveChats(); setBusy(false); v.step.hidden = true;
     v.md.innerHTML = `<p style="color:var(--ink-3)">${aborted ? "Stopped." : "No answer came back. Try asking again."}</p>`;
@@ -1527,7 +1708,8 @@ document.addEventListener("click", e => { if(e.target.closest("[data-plan]")) pl
 /* ================= detail sheet ================= */
 const sheet = $("#sheet"); sheet.inert = true;
 let lastFocus = null;
-function showSheet(html){
+function showSheet(html, kind=""){
+  sheet.dataset.kind = kind;
   sheet.innerHTML = `<div class="grab" aria-hidden="true"></div>` + html; lastFocus = document.activeElement;
   sheet.inert = false; $("#scrim").classList.add("on"); sheet.classList.add("on"); sheet.scrollTop = 0;
   $("#sheetClose").onclick = closeSheet; lockScroll(); setTimeout(()=>(viaKeys ? $("#sheetClose") : sheet)?.focus({preventScroll:true}), 60);
@@ -1620,6 +1802,19 @@ document.addEventListener("click", e=>{
 document.addEventListener("keydown", e=>{
   if(e.key==="Escape"){ if(sheet.classList.contains("on")) closeSheet(); else setDrawer(false); }
   if((e.key==="Enter"||e.key===" ") && e.target.matches?.(".cell[role=button]")){ e.preventDefault(); const [k,id]=e.target.dataset.open.split(":"); openSheet(k,id); }
+});
+
+/* ================= 18 or over =================
+Asked once, then kept in this browser's storage (Ash, 23 December 2026: "Add over 18 to browser storage"), for Meet locals
+and Local jobs alike. "Change" is there for a shared phone. */
+const adult = () => store.get("over18", false) === true;
+const ageTick = (id, pub) => `<label class="check-row" data-agerow="${id}" data-pub="${esc(pub)}"><input type="checkbox" id="${id}" data-age><span>I'm 18 or over.${pub ? " " + esc(pub) : ""}</span></label>`;
+const ageRow = (id, pub="") => !adult() ? ageTick(id, pub)
+  : `<div class="age-ok" data-agerow="${id}" data-pub="${esc(pub)}"><input type="checkbox" id="${id}" checked hidden>${ico("check",2.4)}<span>${pub ? esc(pub) + " " : ""}You've said you're 18 or over. <button type="button" data-agechange>Change</button></span></div>`;
+document.addEventListener("change", e => { if(e.target.matches?.("[data-age]")) store.set("over18", e.target.checked); });
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("[data-agechange]"); if(!b) return;
+  const row = b.closest("[data-agerow]"); store.set("over18", false); row.outerHTML = ageTick(row.dataset.agerow, row.dataset.pub);
 });
 
 /* ================= meet locals =================
@@ -1755,7 +1950,7 @@ function openMeetForm(){
       <div class="starters" id="mStart">${STARTERS.map((x,i)=>`<button type="button" data-st="${i}">${esc(x.t)}</button>`).join("")}</div></div>
     ${picks("tags", MEET.tags, "What you're into", "Pick up to 6. These are what people filter the noticeboard by.")}
     ${picks("spots", MEET.spots, "Public places you'd be happy to meet at", "Pick up to 3, at least one. This is where you'd meet: no addresses go on the board.")}
-    <label class="check-row"><input type="checkbox" id="mAge"${d.over18?" checked":""}><span>I'm 18 or over, and I understand my first name, suburb and words here will be public to anyone who opens the app.</span></label>
+    ${ageRow("mAge", "My first name, suburb and words here will be public.")}
     <div class="actions"><button class="btn primary wide" id="mSave">Put my profile up</button></div>
     <p class="fine">You can take it down from this device at any time, and it comes down by itself after 60 days.</p></div>`);
   const count = () => { const v = $("#mAbout").value; $("#mCnt").textContent = `${v.length}/240`; };
@@ -1840,8 +2035,8 @@ An Airtasker-style board: people post a job they want done, or a service they of
 Worker's KV), like Meet locals. The public post never carries contact details. Replying sends your first name, a short
 message, an optional price and your mobile or email to the poster only; when they accept, they can send theirs back.
 Nobody signs in: this device keeps the secrets for its own posts (jobsMine) and replies (jobsSent). */
-const JOB_ICON = {"Cleaning":"spark", "Garden and yard":"leaf", "Handyman":"wrench", "Moving and removals":"car", "Furniture assembly":"cube",
-  "Pet care":"paw", "Tutoring and lessons":"book", "Tech help":"globe", "Errands and deliveries":"cart", "Painting":"layers",
+const JOB_ICON = {"Cleaning":"broom", "Garden and yard":"leaf", "Handyman":"wrench", "Moving and removals":"truck", "Furniture assembly":"cube",
+  "Pet care":"paw", "Tutoring and lessons":"book", "Tech help":"globe", "Errands and deliveries":"cart", "Painting":"roller",
   "Car help":"car", "Events and catering":"music", "Other":"briefcase"};
 let jobs = null, jobsMsg = "", jobsOff = false, jobsBusy = false, jobSeg = "all", jobCat = "All", jobOpenId = null;
 const jobsMine = () => (store.get("jobsMine", []) || []).filter(x => x && x.id && x.token);
@@ -1875,67 +2070,80 @@ async function loadJobs(force){
   jobsBusy = false; renderJobs();
   if(jobOpenId) openJob(jobOpenId);
 }
-function jobCard(j){
-  const mine = !!myJob(j.id), taken = j.st !== "open", offer = j.k === "offer";
-  const replies = j.o ? `${j.o} ${j.o===1?"reply":"replies"}` : "";
-  return `<div class="person job${mine?" mine":""}${taken?" taken":""}">
-    <div class="jh">${tile(JOB_ICON[j.c]||"briefcase")}
-      <span class="jt"><b>${esc(j.t)}</b><span>${esc(j.n)} · ${esc(j.s)} · ${esc(agoJob(j.at))}</span></span>
-      ${j.pr?`<span class="pr">${esc(money(j.pr))}<small>${offer?(j.per==="hour"?"per hour":"from"):(j.per==="hour"?"per hour":"budget")}</small></span>`:""}</div>
-    <p class="ab"><span class="kd${offer?" offer":""}">${offer?"Offering":"Wanted"}</span>${taken?`<span class="kd taken">Taken</span>`:""}${esc(j.d)}${j.more?` <button class="linkbtn" data-jmore="${esc(j.id)}" style="color:var(--accent-text);font-size:inherit">Read more</button>`:""}</p>
-    <div class="tg"><span>${esc(j.c)}</span>${replies?`<span>${esc(replies)}</span>`:""}${mine?`<span>Yours</span>`:""}</div>
-    <div class="pa">${mine
-      ? `<button class="go" data-jmine="${esc(j.id)}">${ico("mail",2)}${j.o?`See ${esc(replies)}`:"Manage"}</button>`
-      : taken ? "" : `<button class="go" data-jreply="${esc(j.id)}">${ico("mail",2)}${offer?"Get in touch":"Make an offer"}</button>`}
-      <button data-jshare="${esc(j.id)}">${ico("share",2)}Share</button>
-      <span class="grow"></span>
-      ${mine ? "" : `<button data-jrep="${esc(j.id)}">${ico("flag",2)}Report</button>`}
-      ${adminKey() && !mine ? `<button data-jadmin="${esc(j.id)}">${ico("x",2.2)}Remove</button>` : ""}</div>
-  </div>`;
+const jobMark = j => j.k === "offer" ? `<span class="jk-mark who" aria-hidden="true">${esc((j.n || "?")[0].toUpperCase())}</span>` : tile(JOB_ICON[j.c]||"briefcase").replace('class="tile"','class="tile jk-mark"');
+const jobPrice = j => j.pr ? `<span class="jk-pr">${esc(money(j.pr))}<small>${j.per==="hour" ? "an hour" : j.k==="offer" ? "and up" : "for the job"}</small></span>`
+  : `<span class="jk-pr open"><small>${j.k==="offer" ? "Ask for a price" : "Open to offers"}</small></span>`;
+const jobTop = j => `<div class="jk-top">${jobMark(j)}<div class="jk-t"><b>${esc(j.t)}</b><span>${esc(j.c)}</span></div>${jobPrice(j)}</div>`;
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+// flat: a preview (the form, a chat draft), with nothing to tap
+function jobCard(j, flat){
+  const mine = !flat && !!myJob(j.id), taken = j.st === "taken", offer = j.k === "offer";
+  const by = `<span class="jk-by">${esc(j.n ? `${j.n}, ${j.s}` : j.s)}<small>${flat ? "Up for 30 days" : esc(cap(agoJob(j.at)))}</small></span>`;
+  const go = flat ? "" : mine ? `<button class="btn primary" data-jmine="${esc(j.id)}">${j.o ? `See ${j.o} ${j.o===1?"reply":"replies"}` : "Manage"}</button>`
+    : taken ? `<span class="jk-off">Taken</span>` : `<button class="btn soft" data-jreply="${esc(j.id)}">${offer?"Get in touch":"Make an offer"}</button>`;
+  return `<article class="jk${mine?" mine":""}${taken?" taken":""}${flat?" flat":""}">${flat ? "" : `<button class="jk-hit" data-jview="${esc(j.id)}" aria-label="${esc(j.t)}, see the details"></button>`}
+    ${jobTop(j)}<p class="jk-d">${esc(j.d)}</p><div class="jk-foot">${by}${go}</div></article>`;
 }
 function renderJobs(){
   renderActs();
-  $("#jobPost").innerHTML = `${ico("plus",2)}Post a job`;
-  $("#jobOffer").innerHTML = `${ico("briefcase",2)}Offer a service`;
-  const nMine = jobsMine().length + jobsSent().length;
-  $("#jobMine").innerHTML = `${ico("person",2)}My jobs`; $("#jobMine").hidden = !nMine;
-  $("#jobPost").hidden = $("#jobOffer").hidden = jobsOff;
+  const got = (jobs||[]).filter(j => myJob(j.id)).reduce((n, j) => n + (j.o||0), 0);
+  $("#jobMine").innerHTML = `${ico("person",2.1)}<span>My jobs</span>${got ? `<span class="n" aria-label="${got} ${got===1?"reply":"replies"}">${got}</span>` : ""}`;
+  $("#jobMine").hidden = !(jobsMine().length + jobsSent().length);
   const list = $("#jobList"), cats = $("#jobCats"), seg = $("#jobSeg");
-  seg.innerHTML = [["all","Everything"],["want","Wanted"],["offer","Offered"]].map(([k,l]) => `<button aria-pressed="${k===jobSeg}" data-jseg="${k}">${l}</button>`).join("");
+  const blank = (h, p, b="") => `<div class="jobs-empty"><b>${esc(h)}</b><p>${esc(p)}</p>${b}</div>`;
   if(jobsBusy && !jobs){ cats.innerHTML = ""; seg.hidden = true; list.innerHTML = `<div class="empty-list"><p style="margin:0">Loading local jobs…</p></div>`; return; }
   if(jobsOff || (jobsMsg && !jobs.length)){
     cats.innerHTML = ""; seg.hidden = true;
-    list.innerHTML = `<div class="empty-list"><p style="margin:0 0 4px"><b>${esc(jobsOff ? "Local jobs isn't switched on yet" : "Local jobs couldn't be loaded")}</b></p>
-      <p style="margin:0;font-size:14px">${esc(jobsOff ? "It needs its server updated first. Everything else in the app works as usual." : jobsMsg)}</p>
-      ${jobsOff ? "" : `<button class="btn soft" style="margin-top:14px" data-jreload>${ico("redo",1.9)}Try again</button>`}</div>`;
+    list.innerHTML = blank(jobsOff ? "Local jobs isn't switched on yet" : "Local jobs couldn't be loaded", jobsOff ? "It needs its server updated first. Everything else in the app works as usual." : jobsMsg,
+      jobsOff ? "" : `<button class="btn soft" data-jreload>${ico("redo",1.9)}Try again</button>`);
     return;
   }
+  const n = k => jobs.filter(j => k === "all" || j.k === k).length;
+  seg.innerHTML = [["all","All"],["want","Jobs"],["offer","Skills"]].map(([k,l]) => `<button aria-pressed="${k===jobSeg}" data-jseg="${k}">${l}<span class="k">${n(k)}</span></button>`).join("");
   seg.hidden = !jobs.length;
+  const postBtn = `<button class="btn primary" data-act="post">${ico("plus",2.2)}Post a job</button>`, offerBtn = `<button class="btn primary" data-act="offer">${ico("wrench",2)}Offer your skills</button>`;
   if(!jobs.length){
     cats.innerHTML = "";
-    list.innerHTML = `<div class="empty-list"><p style="margin:0 0 4px"><b>Nothing posted yet</b></p>
-      <p style="margin:0;font-size:14px">Need a hand with the lawn, a flat-pack or moving a couch? Post it. Got a skill to offer? Put it up.</p></div>`;
+    list.innerHTML = blank("Be the first to post", "Need the lawn mowed, a flat-pack put together or a couch moved? Put it up and a neighbour can reply.", postBtn);
     return;
   }
   const inSeg = jobs.filter(j => jobSeg === "all" || j.k === jobSeg);
   const used = JOBS.cats.filter(c => inSeg.some(j => j.c === c));
-  cats.innerHTML = used.length > 1 ? ["All", ...used].map(c => `<button class="chip" aria-pressed="${c===jobCat}" data-jcat="${esc(c)}">${esc(c)}</button>`).join("") : "";
+  if(jobCat !== "All" && !used.includes(jobCat)) jobCat = "All";
+  cats.innerHTML = used.length > 1 ? ["All", ...used].map(c => `<button class="chip" aria-pressed="${c===jobCat}" data-jcat="${esc(c)}">${c==="All" ? "Any type" : esc(c)}</button>`).join("") : "";
   // open posts first, newest first; taken ones sink to the bottom
   const shown = inSeg.filter(j => jobCat === "All" || j.c === jobCat).sort((a,b) => (a.st!=="open") - (b.st!=="open") || b.at - a.at);
-  if(!shown.length){ list.innerHTML = `<div class="empty-list"><p style="margin:0">Nothing here yet. <button class="linkbtn" data-jseg="all" style="color:var(--accent-text);font-size:inherit">Show everything</button></p></div>`; return; }
-  list.innerHTML = `<div class="people">` + shown.map(jobCard).join("") + `</div>`;
+  if(!shown.length){
+    list.innerHTML = jobSeg === "want" ? blank("No jobs going right now", "Put your skills up instead, so neighbours can find you when something comes along.", offerBtn)
+      : blank("Nobody's offering yet", "Post what you need done and a neighbour can reply to you.", postBtn);
+    return;
+  }
+  list.innerHTML = `<div class="jobs-grid">` + shown.map(j => jobCard(j)).join("") + `</div>`;
 }
 async function moreJob(id){
   try{ const d = await jobsApi("/one?id=" + encodeURIComponent(id)); jobs = (jobs||[]).map(j => j.id===id ? d.job : j); renderJobs(); }
   catch(e){ toast(e.message); }
+}
+// One post, opened up: everything it says, and one clear thing to do about it.
+function jobView(j){
+  const offer = j.k === "offer", taken = j.st !== "open", left = Math.max(1, Math.ceil((j.at + 30*86400000 - Date.now())/86400000));
+  const price = j.pr ? `<p class="jv-pr">${esc(money(j.pr))}<small>${j.per==="hour" ? "an hour" : offer ? "and up" : "for the job"}</small></p>` : `<p class="jv-pr open">${offer ? "Ask for a price" : "Open to offers"}</p>`;
+  return `<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
+    <div class="sh-top">${jobMark(j)}<div><h3 id="sheetTitle">${esc(j.t)}</h3><span class="sub">${esc(j.c)}</span></div></div>
+    ${price}<p class="jv-d">${esc(j.d)}</p>
+    <ul class="jv-f"><li>${ico("person",1.9)}<span>${offer ? "Offered by" : "Posted by"} ${esc(j.n)}, ${esc(agoJob(j.at))}</span></li><li>${ico("pin",1.9)}<span>${esc(j.s)}</span></li><li>${ico("clock",1.9)}<span>${taken ? "Taken, so it isn't taking replies" : `Up for ${left} more ${left===1?"day":"days"}`}</span></li></ul>
+    <p class="jv-tip">Agree the price before work starts, and pay when it's done. Never pay upfront.</p>
+    <div><button class="quiet" data-jrep="${esc(j.id)}">Report this post</button>${adminKey() ? ` &nbsp; <button class="quiet" data-jadmin="${esc(j.id)}">Remove it</button>` : ""}</div>
+    <div class="foot"><div class="row"><button class="btn grey sq" data-jshare="${esc(j.id)}" aria-label="Share this post">${ico("share",2)}</button>
+      ${taken ? `<button class="btn grey" style="flex:1" disabled>Taken</button>` : `<button class="btn primary" data-jreply="${esc(j.id)}">${offer ? `Get in touch with ${esc(j.n)}` : "Make an offer"}</button>`}</div></div></div>`;
 }
 function openJob(id){
   jobOpenId = null;
   const j = (jobs||[]).find(x => x.id === id);
   if(!j){ toast("That post has gone"); return; }
   if(myJob(id)) return openMyJobs(id);
-  showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">${jobCard(j)}</div>`);
-  if(j.more) moreJob(id).then(() => { const k = (jobs||[]).find(x=>x.id===id); if(k && sheet.classList.contains("on")) sheet.querySelector(".inner").innerHTML = jobCard(k); });
+  showSheet(jobView(j), "view");
+  if(j.more) moreJob(id).then(() => { const k = (jobs||[]).find(x=>x.id===id); if(k && sheet.classList.contains("on") && sheet.dataset.kind === "view") { const d = sheet.querySelector(".jv-d"); if(d) d.textContent = k.d; } });
 }
 function shareJob(id){
   const j = (jobs||[]).find(x => x.id === id); if(!j) return;
@@ -1949,91 +2157,177 @@ function reportJob(id){
   });
 }
 
-/* posting: a job you want done, or a service you offer */
-let jobDraft = {kind:"want", name:"", title:"", details:"", cat:"", suburb:"Moorooka", price:"", per:"job", over18:false};
-function openJobForm(kind, onPosted){   // onPosted: a chat draft card waiting to hear it went up
+/* posting: a job you want done, or a service you offer. Three short steps: say it, check the details, see it and post.
+Step 1's words fill in step 2 where they can (guessPost: plain matching on this device, no server call). */
+const newDraft = o => ({kind:"want", name:store.get("jobsMe", {}).name || "", title:"", details:"", cat:"", suburb:"Moorooka", price:"", per:"job", auto:{}, ...o});
+let jobDraft = newDraft();
+const CAT_WORDS = [
+  ["Furniture assembly", /flat.?pack|ikea|assembl|put(?:ting)? (?:it |them )?together/i], ["Pet care", /\b(?:dogs?|cats?|pets?|pupp(?:y|ies)|chooks?)\b/i],
+  ["Garden and yard", /\b(?:mow|lawn|garden|hedg|weed|yard|prun|mulch|gutter|whipper)/i], ["Painting", /\bpaint/i], ["Cleaning", /\b(?:clean|vacuum|mop|iron(?:ing)?\b|wash)/i],
+  ["Tutoring and lessons", /\b(?:tutor|lessons?|teach|maths|homework)/i], ["Events and catering", /\b(?:party|cater|dj\b|wedding|birthday|cake)/i],
+  ["Moving and removals", /\b(?:mov(?:e|ing)\b|couch|sofa|fridge|removal|carry|lift(?:ing)?\b)/i], ["Tech help", /\b(?:computer|laptop|wi-?fi|printer|phone|tv\b|email|website|app\b|ipad)/i],
+  ["Car help", /\b(?:car\b|mechanic|tyres?|ute\b|jump.?start)/i], ["Errands and deliveries", /\b(?:deliver|pick.?up|drop.?off|errand|shopping|groceries)/i],
+  ["Handyman", /\b(?:fix|repair|install|shel(?:f|ves)|hang|handy|door|drill|mount)/i]];
+function guessPost(text){
+  const t = String(text||"").replace(/\s+/g, " ").trim(), pr = t.match(/\$\s?(\d[\d,]*)/);
+  let title = t.replace(/[,\s]*(?:\b(?:for|about|around|paying|budget(?: of)?|pay)\s+)?\$\s?\d[\d,]*(?:\s*(?:\/|per|an?)\s*(?:hr|hour))?/ig, "").split(/[.!?\n,;]/).find(x => x.trim().length > 5) || "";
+  title = title.trim().replace(/^(?:(?:hi|hey|hello|g'day)\s+)?(?:please\s+)?(?:(?:i|we)(?:'m| am|'re| are)?\s+)?(?:(?:need|want|looking for|after|would like|offer(?:ing)?|can|do)\s+)?(?:(?:someone|somebody|a person|a hand|help)\s+)?(?:(?:who can|to|with)\s+)?/i, "")
+    .replace(/\s+(?:in|around|near)\s+(?:Moorooka|Salisbury|Rocklea|Annerley|Yeronga|Tarragindi)\b.*$/i, "").trim();
+  if(title.length > 70) title = title.slice(0, 70).replace(/\s+\S*$/, "");
+  return {title: title.length > 5 ? cap(title) : "", cat: (CAT_WORDS.find(([, rx]) => rx.test(t)) || [""])[0],
+    price: pr ? pr[1].replace(/,/g, "") : "", per: /\$\s?\d[\d,]*\s*(?:\/|per|an?)\s*(?:hr|hour)/i.test(t) ? "hour" : "job",
+    suburb: MEET.suburbs.find(x => new RegExp("\\b" + escRx(x) + "\\b", "i").test(t)) || "Moorooka"};
+}
+// Fill what the person hasn't set themselves: empty, or still what an earlier guess put there.
+function fillGuess(d){
+  const g = guessPost(d.details); d.auto ||= {};
+  for(const k of ["title","cat","price","suburb"]) if(g[k] && (!d[k] || d[k] === d.auto[k] || (k === "suburb" && d[k] === "Moorooka"))) d[k] = d.auto[k] = g[k];
+  if(g.price && d.price === g.price) d.per = g.per;
+}
+const DRAFT_LACKS = d => d.details.length < 20 ? [1, d.kind === "want" ? "Say a bit more about the job, so people know what's involved." : "Say a bit more about what you offer."]
+  : d.title.length < 6 ? [2, "Give it a short title."] : !d.cat ? [2, "Pick the type that fits best."] : null;
+const STARTS = {want: [["Mow the lawn","Mow and edge the front and back lawn, "],["Move a couch","Help move a couch, "],["Clean the house","Clean the house, "],["Build a flat-pack","Put together a flat-pack, "],["Walk the dog","Walk the dog, "]],
+  offer: [["Mowing","Lawn mowing and edging around Moorooka, "],["Cleaning","House cleaning around Moorooka, "],["Tutoring","Tutoring for "],["Dog walking","Dog walking around Moorooka, "],["Odd jobs","Handy with tools and happy to help with odd jobs, "]]};
+const asJob = d => ({id:"", k:d.kind, t:d.title, d:d.details, c:d.cat, s:d.suburb, n:d.name, pr:Number(d.price)||null, per:d.per, at:Date.now(), st:"open", o:0});
+
+function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card waiting to hear it went up
   setDrawer(false);
   const d = jobDraft; if(kind) d.kind = kind;
-  const want = d.kind === "want";
+  const want = d.kind === "want"; let step = start;
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
-    <div class="sh-top">${tile(want?"plus":"briefcase")}<div><h3 id="sheetTitle">${want?"Post a job":"Offer a service"}</h3><span class="sub">${want?"Get a hand from someone nearby":"Let neighbours know what you can do"}</span></div></div>
-    <div class="seg" id="jKind" style="margin-top:14px"><button type="button" data-k="want" aria-pressed="${want}">I need a hand</button><button type="button" data-k="offer" aria-pressed="${!want}">I'm offering</button></div>
-    <div class="warn"><b>No contact details on the post</b>People reply privately with their mobile or email, and only you see it. You choose who to say yes to.</div>
-    <div id="jobErr"></div>
-    <label class="field"><span>${want?"What do you need done?":"What do you offer?"} <span class="cnt" id="jCnt"></span></span><textarea id="jDetails" maxlength="400" placeholder="${want?"Mow and edge a small front and back yard in Moorooka, sometime this weekend. Green bin's there for clippings.":"Lawn mowing and edging around Moorooka and Salisbury. I bring my own mower and take the clippings away."}">${esc(d.details)}</textarea></label>
-    <div class="ai-help"><button type="button" class="btn soft" id="jAi">${ico("spark",2)}Tidy it up for me</button><small>Fills in the title and category for you</small></div>
-    <label class="field"><span>Title</span><input id="jTitle" type="text" maxlength="70" placeholder="${want?"Mow front and back lawn":"Lawn mowing and edging"}" value="${esc(d.title)}"></label>
-    <label class="field"><span>Category</span><select id="jCat"><option value="">Choose one</option>${JOBS.cats.map(c=>`<option${c===d.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></label>
-    <label class="field"><span>Suburb</span><select id="jSub">${MEET.suburbs.map(x=>`<option${x===d.suburb?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
-    <div class="field"><span>${want?"Budget (optional)":"Your rate (optional)"}</span><div class="price-row"><input id="jPrice" type="number" inputmode="numeric" min="1" max="100000" placeholder="$" value="${esc(d.price)}"><select id="jPer"><option value="job"${d.per==="job"?" selected":""}>for the job</option><option value="hour"${d.per==="hour"?" selected":""}>per hour</option></select></div></div>
-    <label class="field"><span>Your first name</span><input id="jName" type="text" maxlength="24" autocomplete="given-name" placeholder="Sam" value="${esc(d.name)}"></label>
-    <label class="check-row"><input type="checkbox" id="jAge"${d.over18?" checked":""}><span>I'm 18 or over, and I understand my first name, suburb and this post will be public to anyone who opens the app.</span></label>
-    <div class="actions"><button class="btn primary wide" id="jSave">${want?"Post the job":"Put my service up"}</button></div>
-    <p class="fine">You can take it down from this device at any time, and it comes down by itself after 30 days.</p></div>`);
-  const grab = () => { d.details=$("#jDetails").value.trim(); d.title=$("#jTitle").value.trim(); d.cat=$("#jCat").value; d.suburb=$("#jSub").value; d.price=$("#jPrice").value; d.per=$("#jPer").value; d.name=$("#jName").value.trim(); d.over18=$("#jAge").checked; };
-  const count = () => { $("#jCnt").textContent = `${$("#jDetails").value.length}/400`; };
-  $("#jDetails").addEventListener("input", count); count();
+    <div class="jf-h"><h3 id="sheetTitle"></h3></div>
+    <ol class="jf-prog" id="jProg" aria-hidden="true"><li></li><li></li><li></li></ol>
+    <div class="jf-step" data-step="1">
+      <div class="seg" id="jKind" role="group" aria-label="What are you posting?"><button type="button" data-k="want" aria-pressed="${want}">I need a hand</button><button type="button" data-k="offer" aria-pressed="${!want}">I'm offering</button></div>
+      <label class="field"><span class="sr">${want?"What do you need done?":"What can you do?"}</span><textarea id="jDetails" maxlength="400" placeholder="${want?"Mow a small front and back yard this weekend. Green bin's there for the clippings. $60":"Lawn mowing around Moorooka and Salisbury. I bring my own mower and take the clippings. $50"}">${esc(d.details)}</textarea></label>
+      <div class="jf-under"><button type="button" class="btn soft" id="jAi">${ico("spark",2)}Tidy it up for me</button><span class="cnt" id="jCnt"></span></div>
+      <div class="starts" id="jStarts">${STARTS[d.kind].map(([l], i) => `<button type="button" data-st="${i}">${esc(l)}</button>`).join("")}</div>
+      <p class="private">${ico("lock",2)}<span>Leave out phone numbers and street addresses. People reply to you privately, and you choose who to say yes to.</span></p>
+    </div>
+    <div class="jf-step" data-step="2" hidden>
+      <label class="field"><span>Title</span><input id="jTitle" type="text" maxlength="70" placeholder="${want?"Mow front and back lawn":"Lawn mowing and edging"}"></label>
+      <div class="field"><span class="jf-lab">Type of ${want?"job":"work"}</span><div class="cats" id="jCats" role="group" aria-label="Type">${JOBS.cats.map(c => `<button type="button" data-c="${esc(c)}">${ico(JOB_ICON[c]||"briefcase",2)}${esc(c)}</button>`).join("")}</div></div>
+      <div class="field"><span class="jf-lab">${want?"What will you pay?":"What do you charge?"} <i>Optional</i></span>
+        <div class="money-row"><div class="money"><input id="jPrice" type="number" inputmode="numeric" min="1" max="100000" aria-label="Dollars"></div>
+        <div class="seg" id="jPer" role="group" aria-label="Price is"><button type="button" data-p="job">${want?"For the job":"Per job"}</button><button type="button" data-p="hour">An hour</button></div></div>
+        <p class="jf-hint">${want?"Leave it blank and people can make you an offer.":"Leave it blank and people can ask."}</p></div>
+      <label class="field"><span>Suburb</span><select id="jSub">${MEET.suburbs.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>
+    </div>
+    <div class="jf-step" data-step="3" hidden>
+      <div class="jf-prev" id="jPrev"></div>
+      <div class="jf-edit"><button type="button" data-go="1">Change the words</button><button type="button" data-go="2">Change the details</button></div>
+      <label class="field"><span>Your first name</span><input id="jName" type="text" maxlength="24" autocomplete="given-name" placeholder="Sam" value="${esc(d.name)}"></label>
+      ${ageRow("jAge", "My first name, suburb and this post will be public.")}
+    </div>
+    <div class="foot"><div id="jobErr" role="alert"></div><div class="row"><button type="button" class="btn grey" id="jBack">Back</button><button type="button" class="btn primary" id="jSave"></button></div></div></div>`, "form");
+  const q = x => sheet.querySelector(x), form = q(".inner");
+  const err = m => { $("#jobErr").innerHTML = m ? `<p class="err-line">${esc(m)}</p>` : ""; };
+  const grab = () => { d.details = $("#jDetails").value.trim(); d.title = $("#jTitle").value.trim(); d.suburb = $("#jSub").value; d.price = $("#jPrice").value; d.name = $("#jName").value.trim(); };
+  const put = () => { $("#jTitle").value = d.title; $("#jSub").value = d.suburb; $("#jPrice").value = d.price; marks(); };
+  const marks = () => { form.querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === d.cat)); form.querySelectorAll("[data-p]").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === d.per)); };
+  const count = () => { const n = $("#jDetails").value.length; $("#jCnt").textContent = n > 300 ? `${400 - n} left` : ""; $("#jStarts").hidden = n > 0; $("#jAi").disabled = n < 8; };
+  const preview = () => { $("#jPrev").innerHTML = jobCard(asJob(d), true); };
+  const go = n => {
+    step = n; err(""); if(n === 3) preview();
+    form.querySelectorAll("[data-step]").forEach(x => x.hidden = +x.dataset.step !== n);
+    [...$("#jProg").children].forEach((x, i) => x.classList.toggle("on", i < n));
+    $("#sheetTitle").textContent = n === 1 ? (want ? "What do you need done?" : "What can you do?") : n === 2 ? "Check the details" : "Ready to post?";
+    $("#jBack").hidden = n === 1; $("#jSave").textContent = n < 3 ? "Next" : want ? "Post the job" : "Post your skills";
+    sheet.scrollTop = 0;
+  };
+  put(); count(); go(start);
   // Kept as you type, so closing the form by accident doesn't lose it: it's still there when you open it again.
-  const form = $("#jSave").closest(".inner"), keep = () => { if(jobDraft === d) grab(); };
-  form.addEventListener("input", keep); form.addEventListener("change", keep);
-  $("#jKind").onclick = e => { const b = e.target.closest("[data-k]"); if(!b || b.dataset.k===d.kind) return; grab(); openJobForm(b.dataset.k, onPosted); };
-  const err = m => { $("#jobErr").innerHTML = m ? `<p class="err-line">${esc(m)}</p>` : ""; if(m) $("#jobErr").scrollIntoView({block:"nearest", behavior:"smooth"}); };
+  form.addEventListener("input", () => { if(jobDraft === d) grab(); count(); if(step === 3) preview(); if($("#jobErr").firstChild) err(""); });
+  form.addEventListener("change", () => { if(jobDraft === d) grab(); });
+  $("#jKind").onclick = e => { const b = e.target.closest("[data-k]"); if(!b || b.dataset.k === d.kind) return; grab(); openJobForm(b.dataset.k, onPosted); };
+  $("#jStarts").onclick = e => { const b = e.target.closest("[data-st]"); if(!b) return; const t = $("#jDetails"); t.value = STARTS[d.kind][b.dataset.st][1]; grab(); count(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
+  $("#jCats").onclick = e => { const b = e.target.closest("[data-c]"); if(!b) return; d.cat = b.dataset.c; d.auto.cat = null; marks(); err(""); };
+  $("#jPer").onclick = e => { const b = e.target.closest("[data-p]"); if(!b) return; d.per = b.dataset.p; marks(); };
+  form.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if(b) go(+b.dataset.go); });
+  $("#jBack").onclick = () => go(step - 1);
   $("#jAi").onclick = async () => {
-    grab(); const rough = [d.title, d.details].filter(Boolean).join(". ");
-    if(rough.length < 8) return err("Write a few words about it first, then tap Tidy it up for me.");
-    const b = $("#jAi"); b.disabled = true; b.innerHTML = `${ico("spark",2)}Tidying…`; err("");
+    grab(); const b = $("#jAi"); b.disabled = true; b.innerHTML = `${ico("spark",2)}Tidying…`; err("");
     try{
-      const r = await jobsApi("/draft", {text: rough, kind: d.kind});
-      if(r.title) $("#jTitle").value = r.title;
+      const r = await jobsApi("/draft", {text: d.details, kind: d.kind});
+      if(!$("#jAi")) return;                                    // closed while it was working
       if(r.details) $("#jDetails").value = r.details;
-      if(r.cat) $("#jCat").value = r.cat;
-      if(r.price && !$("#jPrice").value){ $("#jPrice").value = r.price; $("#jPer").value = r.per; }
-      count(); keep(); toast("Tidied up. Check it over.");
-    }catch(e){ err(e.message); }
-    b.disabled = false; b.innerHTML = `${ico("spark",2)}Tidy it up for me`;
+      grab(); d.auto ||= {};
+      if(r.title) d.title = d.auto.title = r.title;
+      if(r.cat) d.cat = d.auto.cat = r.cat;
+      if(r.price && !d.price){ d.price = d.auto.price = String(r.price); d.per = r.per; }
+      put(); toast("Tidied up. Check it over.");
+    }catch(e){ if($("#jobErr")) err(e.message); }
+    if($("#jAi")){ b.innerHTML = `${ico("spark",2)}Tidy it up for me`; b.disabled = false; count(); }
   };
   $("#jSave").onclick = async () => {
-    grab(); if(!d.cat) return err("Please choose a category.");
-    const btn = $("#jSave"), label = btn.textContent; btn.disabled = true; btn.textContent = "Putting it up…";
+    grab();
+    if(step === 1 && d.details.length >= 20){ fillGuess(d); put(); }
+    const lacks = DRAFT_LACKS(d);
+    if(lacks && lacks[0] <= step){ if(lacks[0] < step) go(lacks[0]); return err(lacks[1]); }
+    if(step < 3) return go(step + 1);
+    if(d.name.length < 2){ err("Add your first name."); return $("#jName").focus(); }
+    if(!$("#jAge").checked) return err("Tick the box to say you're 18 or over.");
+    const btn = $("#jSave"), label = btn.textContent; btn.disabled = true; btn.textContent = "Posting…";
     try{
-      const r = await jobsApi("", {kind:d.kind, name:d.name, title:d.title, details:d.details, cat:d.cat, suburb:d.suburb, price:d.price?Number(d.price):null, per:d.per, over18:d.over18});
+      const r = await jobsApi("", {kind:d.kind, name:d.name, title:d.title, details:d.details, cat:d.cat, suburb:d.suburb, price:d.price?Number(d.price):null, per:d.per, over18:true});
       store.set("jobsMine", [...jobsMine(), {id:r.id, token:r.token, at:Date.now(), job:r.job}]);
+      store.set("jobsMe", {...store.get("jobsMe", {}), name:d.name});
       jobs = [r.job, ...(jobs||[]).filter(x=>x.id!==r.id)];
-      jobDraft = {kind:d.kind, name:d.name, title:"", details:"", cat:"", suburb:d.suburb, price:"", per:"job", over18:false};
-      jobSeg = "all"; jobCat = "All";
-      closeSheet(); renderJobs(); toast(d.kind==="want" ? "Your job is up" : "Your service is up");
+      jobDraft = newDraft({kind:d.kind, suburb:d.suburb});
+      jobSeg = "all"; jobCat = "All"; renderJobs();
       if(onPosted) onPosted(r.job);
-    }catch(e){ err(e.message); btn.disabled = false; btn.textContent = label; }
+      jobDone(want ? "Your job is up" : "Your skills are up", "Neighbours can see it now. Share it to get replies sooner. They'll land in My jobs on this device.",
+        `<button class="btn grey" id="dMine">My jobs</button><button class="btn primary" id="dGo">${ico("share",2)}Share it</button>`, jobCard(r.job, true));
+      $("#dGo").onclick = () => shareJob(r.id); $("#dMine").onclick = () => openMyJobs(r.id);
+    }catch(e){
+      if(!$("#jSave")) return toast(e.message);
+      const at = /out of your details|say a bit more|details under/i.test(e.message) ? 1 : /title|category|suburb/i.test(e.message) ? 2 : 3;
+      if(at !== step) go(at); err(e.message); btn.disabled = false; btn.textContent = step < 3 ? "Next" : label;
+    }
   };
+}
+// The moment it's done: say so, show it, and offer the one useful next thing.
+function jobDone(title, text, btns, card=""){
+  showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
+    <div class="up"><div class="ok">${ico("check",2.6)}</div><h3 id="sheetTitle">${esc(title)}</h3><p>${esc(text)}</p></div>${card ? `<div class="jf-prev" style="margin-bottom:20px">${card}</div>` : ""}
+    <div class="foot"><div class="row">${btns}</div></div></div>`, "view");
 }
 
 /* replying: an offer on a job, or getting in touch about a service */
 function openReplyForm(id){
   const j = (jobs||[]).find(x => x.id === id); if(!j) return;
   const offer = j.k === "offer", last = store.get("jobsMe", {});
+  const starts = offer ? ["I'd like a quote for ", "Are you free this weekend? "] : ["I can do this at the weekend. ", "I've done this before. ", "I have my own tools. "];
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
-    <div class="sh-top">${tile(JOB_ICON[j.c]||"briefcase")}<div><h3 id="sheetTitle">${offer?"Get in touch":"Make an offer"}</h3><span class="sub">${esc(j.t)} · ${esc(j.n)}, ${esc(j.s)}</span></div></div>
-    <div class="warn"><b>Only ${esc(j.n)} sees this</b>Your message and contact go to them privately. If they say yes, you'll see their reply under My jobs.</div>
-    <div id="jobErr"></div>
-    <label class="field"><span>Your message <span class="cnt" id="rCnt"></span></span><textarea id="rMsg" maxlength="400" placeholder="${offer?"Hi, I'd like a quote for mowing a small yard in Moorooka. Are you free next week?":"Hi, I can do this Saturday morning. I've got my own mower and I'll take the clippings."}"></textarea></label>
-    <label class="field"><span>${offer?"Your budget (optional)":"Your price (optional)"}</span><input id="rPrice" type="number" inputmode="numeric" min="1" max="100000" placeholder="$"></label>
+    <div class="jf-h" style="margin-bottom:16px"><h3 id="sheetTitle">${offer?`Get in touch with ${esc(j.n)}`:"Make an offer"}</h3></div>
+    <div class="jf-step">
+    <div class="jk flat" style="margin-bottom:20px">${jobTop(j)}</div>
+    <label class="field" style="margin-bottom:10px"><span>Your message to ${esc(j.n)}</span><textarea id="rMsg" maxlength="400" style="min-height:104px" placeholder="${offer?"Hi, I'd like a quote for mowing a small yard. Are you free next week?":"Hi, I can do this Saturday morning. I've got my own mower and I'll take the clippings."}"></textarea></label>
+    <div class="starts" id="rStarts">${starts.map((x, i) => `<button type="button" data-st="${i}">${esc(x.trim().replace(/\.$/, ""))}</button>`).join("")}</div>
+    <label class="field"><span>${offer?"Your budget":"Your price"} <i>Optional</i></span><div class="money"><input id="rPrice" type="number" inputmode="numeric" min="1" max="100000" placeholder="${j.pr && j.per!=="hour" ? esc(j.pr) : ""}"></div></label>
     <label class="field"><span>Your first name</span><input id="rName" type="text" maxlength="24" autocomplete="given-name" placeholder="Alex" value="${esc(last.name||"")}"></label>
-    <label class="field"><span>Your mobile or email</span><input id="rContact" type="text" maxlength="80" autocomplete="tel" placeholder="0400 000 000" value="${esc(last.contact||"")}"><small>Only ${esc(j.n)} sees this.</small></label>
-    <label class="check-row"><input type="checkbox" id="rAge"><span>I'm 18 or over.</span></label>
-    <div class="actions"><button class="btn primary wide" id="rSend">Send it to ${esc(j.n)}</button></div>
-    <p class="fine">Agree the price before any work starts, and never pay upfront.</p></div>`);
-  const count = () => { $("#rCnt").textContent = `${$("#rMsg").value.length}/400`; };
-  $("#rMsg").addEventListener("input", count); count();
+    <label class="field"><span>Your mobile or email</span><input id="rContact" type="text" maxlength="80" autocomplete="tel" placeholder="0400 000 000" value="${esc(last.contact||"")}"></label>
+    <p class="private" style="margin-bottom:12px">${ico("lock",2)}<span>Only ${esc(j.n)} sees your message and contact.</span></p>
+    ${ageRow("rAge")}</div>
+    <div class="foot"><div id="jobErr" role="alert"></div><div class="row"><button class="btn primary" id="rSend">Send to ${esc(j.n)}</button></div></div></div>`, "form");
+  const err = m => { $("#jobErr").innerHTML = m ? `<p class="err-line">${esc(m)}</p>` : ""; };
+  $("#rStarts").onclick = e => { const b = e.target.closest("[data-st]"); if(!b) return; const t = $("#rMsg"); t.value = (t.value.trim() ? t.value.trim() + " " : "") + starts[b.dataset.st]; b.hidden = true; t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
   $("#rSend").onclick = async () => {
-    const name = $("#rName").value.trim(), contact = $("#rContact").value.trim(), btn = $("#rSend");
-    btn.disabled = true; btn.textContent = "Sending…";
+    const name = $("#rName").value.trim(), contact = $("#rContact").value.trim(), msg = $("#rMsg").value.trim(), btn = $("#rSend");
+    if(msg.length < 10){ err("Write a short message first."); return $("#rMsg").focus(); }
+    if(name.length < 2){ err("Add your first name."); return $("#rName").focus(); }
+    if(!contact){ err(`Add a mobile or email, so ${j.n} can get back to you.`); return $("#rContact").focus(); }
+    if(!$("#rAge").checked) return err("Tick the box to say you're 18 or over.");
+    btn.disabled = true; btn.textContent = "Sending…"; err("");
     try{
-      const r = await jobsApi("/reply", {id, name, msg:$("#rMsg").value.trim(), contact, price:$("#rPrice").value?Number($("#rPrice").value):null, over18:$("#rAge").checked});
+      const r = await jobsApi("/reply", {id, name, msg, contact, price:$("#rPrice").value?Number($("#rPrice").value):null, over18:true});
       store.set("jobsSent", [...jobsSent(), {id, offer:r.offer, token:r.token, title:j.t}]);
       store.set("jobsMe", {name, contact});
       if(r.job) jobs = (jobs||[]).map(x => x.id===id ? {...x, o:r.job.o} : x);
-      closeSheet(); renderJobs(); toast(`Sent to ${j.n}`);
-    }catch(e){ $("#jobErr").innerHTML = `<p class="err-line">${esc(e.message)}</p>`; $("#jobErr").scrollIntoView({block:"nearest", behavior:"smooth"}); btn.disabled = false; btn.textContent = `Send it to ${j.n}`; }
+      renderJobs();
+      jobDone(`Sent to ${j.n}`, `If ${j.n} says yes, you'll see it in My jobs. They can also reach you on ${contact}.`, `<button class="btn grey" id="dMine">My jobs</button><button class="btn primary" id="dGo">Done</button>`);
+      $("#dGo").onclick = closeSheet; $("#dMine").onclick = () => openMyJobs();
+    }catch(e){ if(!$("#rSend")) return toast(e.message); err(e.message); btn.disabled = false; btn.textContent = `Send to ${j.n}`; }
   };
 }
 
@@ -2041,8 +2335,8 @@ function openReplyForm(id){
 async function openMyJobs(focus){
   setDrawer(false);
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
-    <div class="sh-top">${tile("person")}<div><h3 id="sheetTitle">My jobs</h3><span class="sub">Saved on this device</span></div></div>
-    <div id="myJobs"><p class="blurb">Loading…</p></div></div>`);
+    <div class="jf-h"><h3 id="sheetTitle">My jobs</h3></div>
+    <div id="myJobs"><p class="blurb" style="margin-top:14px">Loading…</p></div></div>`);
   const box = () => $("#myJobs");
   const posts = await Promise.all(jobsMine().map(m => jobsApi("/inbox", {id:m.id, token:m.token}).then(d => ({...d, token:m.token}))
     .catch(e => { if(e.status === 404 && !(Date.now() - m.at < 10*60000)) store.set("jobsMine", jobsMine().filter(x => x.id !== m.id)); return null; })));
@@ -2056,16 +2350,16 @@ async function openMyJobs(focus){
   const stateTxt = {new:"New", accepted:"You said yes", declined:"You said no"};
   let html = "";
   if(live.length){
-    html += `<div class="mini-h">Your posts</div>` + live.map(({job:j, offers, token}) => `
-      <div class="reply" style="background:var(--surface)" data-post="${esc(j.id)}">
-        <div class="rh"><b>${esc(j.t)}</b><span>${j.k==="offer"?"Offering":"Wanted"} · ${j.st==="open"?"open":"taken"}${j.hidden?" · hidden after reports":""}</span></div>
+    html += `<div class="mj-h">Your posts</div>` + live.map(({job:j, offers, token}) => `
+      <div class="mp" data-post="${esc(j.id)}">${jobTop(j)}
+        ${j.hidden ? `<p class="mp-none">Hidden for now, because it was reported.</p>` : j.st !== "open" ? `<p class="mp-none">Marked as taken.</p>` : ""}
         ${offers.length ? offers.map(o => `<div class="reply">
-            <div class="rh"><b>${esc(o.name)}</b><span>${esc(agoJob(o.at))}${o.price?" · "+esc(money(o.price)):""}</span></div>
+            <div class="rh"><b>${esc(o.name)}</b><span>${o.price?`offers ${esc(money(o.price))}, `:""}${esc(agoJob(o.at))}</span></div>
             <p>${esc(o.msg)}</p>
             <div class="ct">${contactLink(o.contact)}</div>
             ${o.state==="new" ? `<div class="ra"><button class="btn primary" data-yes="${esc(o.id)}">Say yes</button><button class="btn grey" data-no="${esc(o.id)}">No thanks</button></div>`
               : `<span class="st${o.state==="accepted"?" ok":""}">${stateTxt[o.state]||""}</span>`}
-          </div>`).join("") : `<p style="margin:8px 0 0;font-size:14px;color:var(--ink-3)">No replies yet. Share it to get it seen.</p>`}
+          </div>`).join("") : `<p class="mp-none">No replies yet. Share it so more neighbours see it.</p>`}
         <div class="ra" style="margin-top:12px">
           <button class="btn soft" data-pshare="${esc(j.id)}">${ico("share",2)}Share</button>
           ${j.k==="want" ? `<button class="btn grey" data-pstatus="${j.st==="open"?"taken":"open"}">${j.st==="open"?"Mark as taken":"Reopen"}</button>` : ""}
@@ -2074,14 +2368,14 @@ async function openMyJobs(focus){
   }
   const okSent = sent.filter(x=>!x.gone);
   if(okSent.length){
-    html += `<div class="mini-h">Your replies</div>` + okSent.map(x => `<div class="reply">
+    html += `<div class="mj-h">Replies you've sent</div>` + okSent.map(x => `<div class="reply">
       <div class="rh"><b>${esc(x.title)}</b><span>to ${esc(x.poster)}</span></div>
       ${x.state==="accepted" ? `<span class="st ok">${esc(x.poster)} said yes</span>${x.reply?`<p>${esc(x.reply)}</p>`:""}${x.contact?`<div class="ct">${contactLink(x.contact)}</div>`:`<p>They'll be in touch on the contact you gave.</p>`}`
         : x.state==="declined" ? `<span class="st">${esc(x.poster)} went with someone else</span>`
         : `<span class="st">${x.taken?"Taken by someone else":"Waiting to hear back"}</span>`}
     </div>`).join("");
   }
-  if(!html) html = `<p class="blurb">Nothing here yet. Post a job, offer a service or reply to one, and it'll show up here.</p>`;
+  if(!html) html = `<p class="blurb">Nothing here yet. Post a job, offer your skills or reply to a post, and it'll show up here.</p>`;
   box().innerHTML = html + `<p class="fine">Only this device can see these. If you clear this browser's data they're gone from here.</p>`;
   box().onclick = async e => {
     const post = e.target.closest("[data-post]"); if(!post) return;
@@ -2116,8 +2410,6 @@ function openAccept(id, token, offer){
     }catch(e){ $("#jobErr").innerHTML = `<p class="err-line">${esc(e.message)}</p>`; b.disabled = false; }
   };
 }
-$("#jobPost").onclick = () => openJobForm("want");
-$("#jobOffer").onclick = () => openJobForm("offer");
 $("#jobMine").onclick = () => openMyJobs();
 
 /* ================= owner settings (tap version 5 times, or add ?admin) ================= */
