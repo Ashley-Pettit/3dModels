@@ -5,6 +5,7 @@
 // Which they are, their links and where the boards stand come from inverloch-sales.json, written by tools/inverloch/sales.py: change them there.
 // Each board has its street number on it, so it's plain which house it's for (Ash: "right now its hard to know which of 2 properities are for sale").
 // The board is a drawing of our own: no agency's colours, logo, photos or wording, and nobody's name.
+import { installSaleHouses } from "./inverloch-sale-houses.mjs?v=1";  // (their houses, in a little more detail: raise this when that file changes)
 export const CLOSE = 8;    // how close you have to be for its card (m from the board: it's a little way in from the footpath)
 export const REACH = 45;   // how far off a click on one walks you up to it (Simple controls, as for a shop)
 export const ABOVE = 18;   // how high up you have to be for the pins (m over the ground)
@@ -76,6 +77,9 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
   // (a little light of their own, so the half of them that face away from the sun can still be read)
   m.addParts([{ ...boards(list, y0), map: paint(), roughness: .8, matrix: I4, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
 
+  // their houses. The signs still stand if this fails
+  try { P.houses = installSaleHouses(T, m, file, { eye: () => fly()?.pos, signs: list }); } catch (e) { P.houses = null; console.warn("Inverloch: the detail on the houses for sale could not be added", e); }
+
   // ---- the card
   const style = el("style", "", CSS), card = el("div", "bs-sale"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, off = s => { const F = fly(); return F ? Math.hypot(F.pos.x - s.x, F.pos.z - s.z) : Infinity; };
@@ -83,7 +87,7 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
   P.open = s => { P.sale = s; const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), a = el("a", "", "Open the listing"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(el("span", "tag", "For sale"), el("h2", "", s.address)); if (s.price) who.append(el("p", "pr", s.price)); hd.append(who, x); a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
     const come = T.openHouse?.address === s.address ? [el("p", "in", "This one's open: walk in the front door and look round.")] : [];  // (inverloch-open-house.mjs)
-    card.replaceChildren(hd, ...come, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}.`)); card.hidden = false; };
+    card.replaceChildren(hd, ...come, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. The house here is only a rough model: the listing shows the real one.`)); card.hidden = false; };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
     if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };
@@ -113,7 +117,7 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
   P.layer = { id: "sale", name: "For sale", what: `A pink pin on the ${list.length} properties listed for sale, seen from above. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: "#ff4fa3", on: () => P.on, toggle: () => P.show(!P.on) };
 
   let last = 0;  // (four times a second, and never under a thumb)
-  P.frame = () => { const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(); };
-  P.dispose = () => { P.dead = true; if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
+  P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(); };
+  P.dispose = () => { P.dead = true; P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
   return P;
 }
