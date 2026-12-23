@@ -5250,3 +5250,14 @@ anywhere else, it stays, so the page can be heavier than it needs to be, but nev
 
 This changes how Explore loads, so it went live by itself. If the stick drops on Ash's iPhone, turn it off in `build.py` (use `lbody` in place of
 `own_town(...)`) to see whether it's this.
+
+## Inverloch: the Glade's lawn without the made-up paths (23 December 2026)
+
+Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at the glade, most of these don't exist".
+
+- **Gone, from the Glade's own model:** the path along the lawn, the one from the foot of the steps to the Soundshell, the links to both shelters and the gravel one to the foreshore,
+  with the Foreshore signpost where it turned off. They came with the Soundshell's handoff and aren't on any map.
+- **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
+- **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
+  along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
+- Market day keeps the same ways clear of stalls (`gladeWalkingRoute.segments`, `NATIVE_PATHS`), over the grass.
