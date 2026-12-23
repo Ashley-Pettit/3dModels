@@ -13,5 +13,5 @@ test("a road with no lines keeps its mark, and only a road can have it", () => {
   const p = [0, 0, 20, 0], out = tidy({ paint: [{ k: 2, w: 6.5, p }, { k: 2, w: 6.5, p, n: 1 }, { k: 3, w: 1.5, p, n: 1 }] }).paint;
   assert.deepEqual(out.map(s => s.n), [undefined, 1, undefined]); assert.match(app, /if \(st\.k === 2 && !st\.n && w >= 6/); });
 
-test("Your character is first in Settings, and the simple controls are called Like Google Maps", () => {
-  assert.match(app, /meBox\.append\(head, \.\.\.\[grp\("you", "Your character", \[as, you, ht\]\)/); assert.match(app, /opt\(true, "Like Google Maps"/); assert.match(app, /\["gmaps", "Like Google Maps"\]/); });
+test("Your character is first in Settings, and the mouse controls are called Use mouse", () => {
+  assert.match(app, /meBox\.append\(head, \.\.\.\[grp\("you", "Your character", \[as, you, ht\]\)/); assert.match(app, /opt\(true, "Use mouse"/); assert.match(app, /\["gmaps", "Use mouse"\]/); });

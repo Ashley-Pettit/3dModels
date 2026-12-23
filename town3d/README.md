@@ -5058,7 +5058,8 @@ to top of settings", and "'Like Google Maps.' Rather than the word simple". In e
 - **Road** has Lines or No lines in Inverloch, remembered on the device. No lines puts `n: 1` on the stroke (`{k: 2, w, p, n: 1}`): `tidy`, `lines` in `townEditsShim` and
   `tools/town/add_edits.py` know it, and the Worker keeps whatever it's sent. In Moorooka and Logan a drawn road never had any.
 - **Your character** (what you play as, your name and colour, your height) is the first thing in Settings, over New to check.
-- The Simple controls are called **Like Google Maps** on the start card and in Settings.
+- The Simple controls were called Like Google Maps from here, and **Use mouse** since 24 December 2026 (Ash, with the name crossed out: "Call it use mouse"): on the start card, in Settings
+  and in a car's list of keys. A phone has no choice, so it doesn't show there. In the code it's still `gmaps` and `bsSimpleCtl`.
 
 ## Inverloch: the shops' awnings, windows and signs (23 December 2026)
 
