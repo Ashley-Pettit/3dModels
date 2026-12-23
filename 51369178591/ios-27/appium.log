@@ -60,3 +60,18 @@
 [31a0d0fd][HTTP] --> POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":84,"y":658},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":84,"y":658},{"type":"pointerMove","duration":100,"x":84,"y":658},{"type":"pointerUp","button":0},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100}]}]}
 [31a0d0fd][HTTP] <-- POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions - - ms - -
 [31a0d0fd][HTTP] --> GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 
+[HTTP] <-- GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 200 113310 ms - 1579636
+[31a0d0fd][HTTP] --> GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 
+[HTTP] <-- GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 200 1523 ms - 384888
+[31a0d0fd][HTTP] --> GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 
+[31a0d0fd][HTTP] <-- GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 200 4750 ms - 1850028
+[31a0d0fd][HTTP] --> POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":150,"y":300},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type":"pointerMove","duration":100,"x":150,"y":300},{"type"…
+[HTTP] <-- POST /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions 200 10012 ms - 14
+[31a0d0fd][HTTP] --> GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 
+[31a0d0fd][HTTP] <-- GET /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/screenshot 200 281 ms - 321888
+[31a0d0fd][HTTP] --> DELETE /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4 
+[31a0d0fd][BaseDriver] Unsubscribing bb3914d9-016d-4358-89df-93f30d0f8773 from topic 'xcuitest:sessionUdidClaimed'
+[31a0d0fd][XCUITestDriver@bb39] Releasing connections for E0512A00-C77B-4564-9BF2-EE24E6EBFC23 device on any port number
+[31a0d0fd][XCUITestDriver@bb39] Found cached connections to release: ["E0512A00-C77B-4564-9BF2-EE24E6EBFC23:8100","E0512A00-C77B-4564-9BF2-EE24E6EBFC23:9100"]
+[31a0d0fd][AppiumDriver@903f] Removing session 31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4 from our master session list
+[31a0d0fd][HTTP] <-- DELETE /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4 200 232 ms - 14

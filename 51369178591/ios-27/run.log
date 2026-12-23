@@ -3,3 +3,17 @@
 15:40:35   open after 58 s {"ready":true,"walk":true,"card":false,"page":"3D model of Inverloch","inner":[390,699],"stickLog":[]}
 15:40:49   page starts at [ 0, 47 ] landed on stick:move
 15:45:50   FAILED inverloch 9798304 /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions: no answer in 300 s
+15:47:52 inverloch 9798304+thumb-back
+15:50:56   Safari didn't open the page, try 1
+15:54:14   Safari didn't open the page, try 2
+15:54:54   open after 3 s {"ready":true,"walk":true,"card":false,"page":"3D model of Inverloch","inner":[390,699],"stickLog":[]}
+15:55:10   FAILED inverloch 9798304+thumb-back no Move stick: {"buttons":[["bsFlyX",66,33],["bsShareBtn",35,33]]}
+15:55:56 check on the test: a link held until Safari's menu opens gave 1 cancel(s) [[8096,"touchstart",{"t":[[746375820,150,253,"#link"]],"left":1,"lag":130,"moves":0,"sinceMove":null,"cancelable":false}],[8388,"pointercancel",{"id":746375820,"type":"touch","on":"#link"}],[8388,"touchcancel",{"t":[[746375820,150,253,"#link"]],"left":0,"lag":422,"moves":0,"sinceMove":null,"cancelable":false}]]
+| Town | Build | Test | Drops | Cancels | Not counted | Touches seen/asked | Worst stop, ms |
+|---|---|---|---|---|---|---|---|
+
+
+- inverloch 9798304 failed: /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions: no answer in 300 s
+- inverloch 9798304+thumb-back failed: no Move stick: {"buttons":[["bsFlyX",66,33],["bsShareBtn",35,33]]}
+- - - CHECK Safari's menu: 1 cancel(s)
+
