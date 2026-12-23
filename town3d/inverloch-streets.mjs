@@ -1,5 +1,5 @@
 // Inverloch's boat ramp, its car parks and its road paint (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks", "Look for missing road
-// lines and add"), kept out of app.html as a module of Inverloch's own. The boat ramp and its car park are laid out here; the other 23 car parks come from inverloch-lots.mjs, which
+// lines and add"), kept out of app.html as a module of Inverloch's own. The boat ramp and its car park are laid out here; the others come from inverloch-lots.mjs, which
 // tools/inverloch/lots.py writes. One builder (kit) lays them all.
 //
 // The boat ramp. Where things are: the car park's outline, the lanes, the paths, the slipway and the pier are OpenStreetMap's (way 186249854 and its
@@ -12,7 +12,7 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=2";    // (raise these when the files change)
+import { LOTS } from "./inverloch-lots.mjs?v=5";    // (raise these when the files change)
 import { LINES, SKIP } from "./inverloch-lines.mjs?v=4";
 import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 
