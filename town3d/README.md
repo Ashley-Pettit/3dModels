@@ -5275,3 +5275,16 @@ Ash, with a picture: "fix this, button should be on other side of the sign. make
 Ash, with a picture he'd made in the game: "park the boat like this". The SES boat's home (`TOWN_SES_HOME`) is along the low landing at the end of the boat ramp jetty, on its sea side:
 outboards by the bottom of the steps, nose to the landing's far end, a quarter of a metre off the piles. It was beside the end of the jetty, nose out. Jump to, GPS and the way back after a
 water rescue all follow it.
+
+## Inverloch: no stray lines on the road (23 December 2026)
+
+Ash, with a picture of Ramsey Boulevard across from the fish and chip shop: "fix random white lines". Three things made them:
+
+- **A thin line right across the road.** The model lays a street in pieces, and where two meet, one can stand 2 cm higher. From the lower side you see in under its edge, at the ground
+  28 cm below: white where the ground picture had concrete there, green where it had grass. `tools/ground/inverloch/under_streets.py` paints asphalt under the streets in the ground pictures,
+  from 80 cm in from each edge (70,000 m2 wasn't already), so there's nothing to see down there. No more to draw. **Run it again after a change to the streets** or anything that
+  paints the ground pictures, then `kerbs.py`.
+- **A forked line in a parking bay.** The ticks between the bays along the Environment Centre (`invBunurongCarPark`) ran off the road's edge: that end dropped to the ground and pulled
+  part of the tick under the road. They stop at the kerb's concrete channel.
+- **Centre lines on the grass** at the point of four islands at the Bayview Avenue roundabout (found by looking through the town's paint for more pieces that drop off a road). They stop
+  where the asphalt parts (`road-lines.mjs`).

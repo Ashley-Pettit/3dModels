@@ -20731,7 +20731,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=8", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=9", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20743,7 +20743,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=c7c44146", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=53669ba1", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -20837,7 +20837,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=711d965c" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=f1073ff1" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -26596,6 +26596,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["No stray lines on the road", "Ramsey Boulevard, across from the fish and chip shop: the little forked line in the parking bay is gone, and the thin white one right across the road is the road's own colour now, so you have to look for it. The same goes for the thin white and green lines at the joins in every other street. And the centre lines at the Bayview Avenue roundabout stop at its islands instead of running onto the grass", -82.5, -289.5, 2.634, -0.3],
     ["Rescue 31 along the landing", "At the end of the boat ramp jetty: the SES boat is tied up along the low landing now, outboards by the bottom of the steps, nose to the far end. Walk down the steps and get in", 318.5, -114.5, -2.262, -0.06],
     ["The Glade's lawn, without the made-up paths", "From the top of the Esplanade steps: the paths that ran across the grass, past the Soundshell and to the two shelters are gone. The steps come down onto the lawn. The path along the back of the beach is still there, and so are the wooden stairs", 11.5, -221.5, -2.978, -0.2],
     ["The Market Day button, round the right way", "In the Glade, at the foot of the Esplanade steps: the button stands on the steps' side of its sign now, and its top slopes down towards you as you read the sign. Press it and the stalls go up", 17.10, -207.72, 2.549, -0.16],
@@ -59531,7 +59532,9 @@ const handle = async (m, post) => {
         const D = det(M), c = [0, 1, 2].map(i => det(M.map((row, r) => row.map((x, j) => j === i ? R[r] : x))) / D), edge = v => c[0] + c[1] * v + c[2] * v * v;
         const v0 = pts[0][0], v1 = pts[n - 1][0];
         for (let v = v0; v < v1 - .01; v += 1) { const w = Math.min(v + 1, v1); q([edge(v) - 2.35, v], [edge(w) - 2.35, w], [edge(w) - 2.25, w], [edge(v) - 2.25, v]); }
-        for (let v = Math.ceil(v0 / 6.5) * 6.5; v <= v1; v += 6.5) { const e = edge(v); q([e - 2.3, v - .05], [e - .15, v - .05], [e - .15, v + .05], [e - 2.3, v + .05]); } }
+        // (each tick stops at the kerb's concrete channel. Up to where the curve has the kerb, it ran off the road's edge in places: that end dropped to the ground
+        // and pulled half the tick under the road, so a stray fork of it showed. Ash, 23 December 2026, "fix random white lines")
+        for (let v = Math.ceil(v0 / 6.5) * 6.5; v <= v1; v += 6.5) { const e = edge(v), x = Math.min(e, kerb(v) ?? e) - .4; q([e - 2.3, v - .05], [x, v - .05], [x, v + .05], [e - 2.3, v + .05]); } }
       if (paint.length) m.addParts([{ positions: new Float32Array(paint), color: [.8, .8, .77], roughness: .9, doubleSide: true, matrix: new THREE.Matrix4().elements, roadOverlay: true }]);
     } catch (e) { console.warn("Inverloch: the kerbside bays by the Bunurong centre couldn't be painted", e); }
   }
