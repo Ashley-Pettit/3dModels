@@ -714,6 +714,85 @@ def apply_own_ramp(b):
     return b.replace(was, "of globalThis.anOwnRamp?[]:[[-38.63595,145.73085]])")
 
 
+SETTLE_MARK = "/*anSettle1*/"
+SETTLE = SETTLE_MARK + r"""function anSettle(hf,p){const P=p.positions,I=p.indices,n=P?I?I.length:P.length/3:0;if(n<3||p.onMesh)return p;const M=p.matrix;let own=!1;if(M)for(let i=0;i<16;i++)if(M[i]!==(i%5?0:1))own=!0;
+if(own&&(Math.abs(M[13])>3e3||!M[0]&&!M[1]&&!M[2]))return p;const sg=own&&M[0]*(M[5]*M[10]-M[6]*M[9])-M[4]*(M[1]*M[10]-M[2]*M[9])+M[8]*(M[1]*M[6]-M[2]*M[5])<0?-1:1;
+const K=p.colors,N=p.normals,U=p.uvs,OVER=.008,least=own?.3:.02,v=new Float64Array(9),found=[],lift=d=>d>=.018?d:.018-.01*(1-Math.exp((d-.018)/.08));
+const point=q=>{const a=new Float64Array(11),x=P[q*3],y=P[q*3+1],z=P[q*3+2];if(own){a[0]=M[0]*x+M[4]*y+M[8]*z+M[12];a[1]=M[1]*x+M[5]*y+M[9]*z+M[13];a[2]=M[2]*x+M[6]*y+M[10]*z+M[14]}else a[0]=x,a[1]=y,a[2]=z;if(N)a[3]=N[q*3],a[4]=N[q*3+1],a[5]=N[q*3+2];if(K)a[6]=K[q*3],a[7]=K[q*3+1],a[8]=K[q*3+2];if(U)a[9]=U[q*2],a[10]=U[q*2+1];return a};
+for(let t=0;t+2<n;t+=3){for(let c=0;c<3;c++){const q=(I?I[t+c]:t+c)*3,x=P[q],y=P[q+1],z=P[q+2];if(own){v[c*3]=M[0]*x+M[4]*y+M[8]*z+M[12];v[c*3+1]=M[1]*x+M[5]*y+M[9]*z+M[13];v[c*3+2]=M[2]*x+M[6]*y+M[10]*z+M[14]}else v[c*3]=x,v[c*3+1]=y,v[c*3+2]=z}
+const ux=v[3]-v[0],uy=v[4]-v[1],uz=v[5]-v[2],wx=v[6]-v[0],wy=v[7]-v[1],wz=v[8]-v[2],up=(uz*wx-ux*wz)*sg;if((p.doubleSide?Math.abs(up):up)<least)continue;const nx=uy*wz-uz*wy,nz=ux*wy-uy*wx;if(nx*nx+nz*nz>.12*up*up)continue;
+const d=v[1]-hf.yAt(v[0],v[2]);if(!(d<1&&d>-1))continue;const e=v[4]-hf.yAt(v[3],v[5]),f=v[7]-hf.yAt(v[6],v[8]),low=Math.min(d,e,f),wide=Math.max(Math.abs(ux),Math.abs(uz),Math.abs(wx),Math.abs(wz),Math.abs(ux-wx),Math.abs(uz-wz));if(low>(wide>1.2?.5:OVER)||low<-.45)continue;
+const at=[];let lo=9,hi=-9;@CUT(hf,point(I?I[t]:t),point(I?I[t+1]:t+1),point(I?I[t+2]:t+2),(a,b,c)=>{for(const q of[a,b,c]){const g=hf.yAt(q[0],q[2]),h=q[1]-g;if(h<lo)lo=h;if(h>hi)hi=h;const r=Float64Array.from(q);r[1]=g+lift(h);at.push(r)}});if(lo>=OVER||lo<-.45||hi<-.15)continue;found.push({t,hi,at,on:hi>=0})}
+if(!found.length)return p;const seen=new Set,key=a=>Math.round(a[0]*50)+","+Math.round(a[2]*50),mark=q=>{for(const a of q.at)seen.add(key(a))};for(const q of found)q.on&&mark(q);for(let more=!0;more;){more=!1;for(const q of found)!q.on&&q.at.some(a=>seen.has(key(a)))&&(q.on=more=!0,mark(q))}
+const list=found.filter(q=>q.on);if(!list.length)return p;const gone=new Set(list.map(q=>q.t)),keep=n-n%3-gone.size*3,base=I?P.length/3:keep,size=base+list.reduce((s,q)=>s+q.at.length,0),mk=w=>new Float32Array(size*w),out={positions:mk(3),normals:N&&mk(3),colors:K&&mk(3),uvs:U&&mk(2)};
+const from=[[P,out.positions,3],[N,out.normals,3],[K,out.colors,3],[U,out.uvs,2]].filter(q=>q[0]);let o=0;const idx=I&&[];if(I){for(const[a,b]of from)b.set(a);for(let t=0;t+2<n;t+=3)gone.has(t)||idx.push(I[t],I[t+1],I[t+2]);o=base}else for(let t=0;t+2<n;t+=3){if(gone.has(t))continue;for(const[a,b,w]of from)for(let i=0;i<w*3;i++)b[o*w+i]=a[t*w+i];o+=3}
+const back=own?new @MAT().fromArray(Array.from(M)).invert().elements:null;for(const q of list)for(const a of q.at){const[x,y,z]=a;out.positions[o*3]=back?back[0]*x+back[4]*y+back[8]*z+back[12]:x;out.positions[o*3+1]=back?back[1]*x+back[5]*y+back[9]*z+back[13]:y;out.positions[o*3+2]=back?back[2]*x+back[6]*y+back[10]*z+back[14]:z;if(N)for(let i=0;i<3;i++)out.normals[o*3+i]=a[3+i];if(K)for(let i=0;i<3;i++)out.colors[o*3+i]=a[6+i];if(U)out.uvs[o*2]=a[9],out.uvs[o*2+1]=a[10];idx&&idx.push(o);o++}
+return{...p,...out,indices:idx||void 0}}"""
+
+
+def apply_settle(b):
+    """Inverloch's: no grass coming up through paving. A drive, a yard or a patio is laid flat, or from corner to corner, and the ground bulges up through the
+    middle of it: a jagged patch of lawn in the concrete (Ash, 23 December 2026, with a picture of A'Beckett Street: "look around inverloch for random artifacts like this
+    one"). Every part addParts is given goes through anSettle, on whatever ground this model has (Low and Medium's is coarser than High's). Where the ground
+    comes up through something flat, that triangle is cut along the ground's own folds and lifted to just over it. What's clear of the ground isn't touched,
+    nor what's 45 cm or more under it, nor what's buried and joins on to nothing you can see. Two things one over the other stay that way round.
+    A part with an onMesh isn't (the kerbs' and the driveways' pictures are worked out point by point)."""
+    if SETTLE_MARK in b:
+        return b
+    r = re.compile(r"function ([\w$]+)\(([\w$]+),([\w$]+)\)\{const ([\w$]+)=\3\.positions,[^{}]{0,200}?([\w$]+)=new ([\w$]+)\(\)\.fromArray\(Array\.from\(\3\.matrix\)\)")
+    m = r.findall(b)
+    if len(m) != 1:
+        raise SystemExit("Can't find what lays a part on the ground (%d matches)." % len(m))
+    lay, mat = m[0][0], m[0][5]
+    q = r.search(b)
+    cut = re.findall(r";([\w$]+)\(%s,[\w$]+,[\w$]+,[\w$]+,[\w$]+\)\}return\{positions:new Float32Array" % re.escape(m[0][1]), b[q.start():q.start() + 1500])
+    if len(cut) != 1:
+        raise SystemExit("Can't find what cuts a triangle along the ground (%d matches)." % len(cut))
+    use = re.compile(r"([\w$]+)\.onGround\?\{\.\.\.\1,\.\.\.%s\(this\.hf,\1\),indices:void 0\}:\1," % re.escape(lay))
+    if len(use.findall(b)) != 1:
+        raise SystemExit("Can't find where addParts lays a part on the ground (%d matches)." % len(use.findall(b)))
+    b = use.sub(lambda k: k.group(0)[:-1 - len(k.group(1))] + "anSettle(this.hf,%s)," % k.group(1), b, count=1)
+    return b[:q.start()] + SETTLE.replace("@CUT", cut[0]).replace("@MAT", mat) + b[q.start():]
+
+
+DECK_MARK = "/*anDecks1*/"
+
+
+def apply_decks(b):
+    """Inverloch's: a house's verandah floor clear of the ground. It was level with the ground under the middle of the house, so on a slope half of it was under
+    the lawn, cut off on a slant (about 450 houses). It goes up to the highest ground under it now; where that's more than 70 cm it's left out, and the lawn
+    runs up to the wall."""
+    if DECK_MARK in b:
+        return b
+    # the houses made up for the empty lots, then the ones with a front designed for them, which aren't given the ground: it's handed on
+    a = re.compile(r"([\w$]+)\.box\(-([\w$]+),-\.12,([\w$]+),\2,\.02,\3\+([\w$]+),([\w$]+)\),")
+    c = re.compile(r"([\w$]+)\.box\(([\w$]+)-([\w$]+),-\.12,([\w$]+),\2\+\3,\.02,\4\+([\w$]+),([\w$]+)\),")
+    if len(a.findall(b)) != 1 or len(c.findall(b)) != 1:
+        raise SystemExit("Can't find the verandahs' floors (%d and %d matches)." % (len(a.findall(b)), len(c.findall(b))))
+    fn = lambda at: [k for k in re.finditer(r"function ([\w$]+)\(([\w$,\[\]]+)\)\{", b[:at])][-1]
+    m = a.search(b); f = fn(m.start()); args = f.group(2).split(",")
+    b = b[:m.start()] + "anDeck(%s,%s,-%s,%s,%s,%s+%s,%s)," % (args[0], args[1], m.group(2), m.group(2), m.group(3), m.group(3), m.group(4), m.group(5)) + b[m.end():]
+    m = c.search(b); f = fn(m.start()); name, args = f.group(1), f.group(2)
+    build = args.split(",")[0]
+    b = b[:m.start()] + "anDeck(%s,$hf,%s-%s,%s+%s,%s,%s+%s,%s)," % (build, m.group(2), m.group(3), m.group(2), m.group(3), m.group(4), m.group(4), m.group(5), m.group(6)) + b[m.end():]
+    call = re.compile(r"function ([\w$]+)\(([\w$]+),([\w$]+),([\w$,]+)\)\{(?:(?!function ).)*?[^\w$]%s\((?:[^()]|\([^()]*\))*\)" % re.escape(name), re.S)
+    calls = [k for k in re.finditer(r"(?<![\w$])(?<!function )%s\(" % re.escape(name), b)]
+    if len(calls) != 1:
+        raise SystemExit("Can't find where the designed houses are built (%d matches)." % len(calls))
+    outer = fn(calls[0].start()); hf = outer.group(2).split(",")[1]
+    i, deep = calls[0].end(), 1
+    while deep:
+        deep += {"(": 1, ")": -1}.get(b[i], 0); i += 1
+    b = b[:i - 1] + "," + hf + b[i - 1:]
+    head = "function %s(%s){" % (name, args)
+    if b.count(head) != 1:
+        raise SystemExit("Can't find the designed houses' builder (%d matches)." % b.count(head))
+    b = b.replace(head, "function %s(%s,$hf){" % (name, args), 1)
+    deck = DECK_MARK + "function anDeck(b,f,l,r,n,o,t){let h=-9;const c=Math.ceil((r-l)/.5);for(let i=0;i<=c;i++)for(let j=0;j<=4;j++){const x=l+(r-l)*i/c,z=n+(o-n)*j/4;h=Math.max(h,f.yAt(b.wx(x,z),b.wz(x,z))-(b.oy||0))}if(h>.67)return;b.box(l,-.12,n,r,Math.max(.02,h+.04),o,t)}"  # (one-letter names: tools/test-inverloch-sale-houses.mjs cuts it out of the bundle by its names)
+    at = b.index(head[:-2] + ",$hf){")
+    return b[:at] + deck + b[at:]
+
+
 def apply_glade_bank(b):
     """Inverloch's: the 0.2 m contours the Glade's bank is shaped from sat about 8 m south-east of where they belong. Moved to match the Lions'
     drone photo as the stall finder's GPS survey places it (Ash, 23 December 2026: "Move things around accordingly"): the gap the Esplanade steps leave
@@ -782,6 +861,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
+            out = apply_decks(apply_settle(out))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

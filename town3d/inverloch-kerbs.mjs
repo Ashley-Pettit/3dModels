@@ -143,6 +143,10 @@ export function makeKerbs(plan, { road, ground }) {
       const S = at.filter(s => s >= 0 && s <= r.long).sort((a, b) => a - b); let last = -1, corner = 0;
       for (const s of S) { while (corner < N - 1 && r.far[corner] < s - .03) corner++; if (s - last < (Math.abs(r.far[corner] - s) < .03 ? 1e-6 : .06)) continue;
         while (i < N - 1 && r.far[i] < s - .001) i++; const me = station(s, i, was ? was.e : 0); if (!me) stats.left++; if (last >= 0) lap(was, wasS, me, s, i, 0); was = me; wasS = s; last = s; }
+      // Where the road comes up through the channel between two spots, by a centimetre or three, the channel goes up over it. (Dark bites out of the concrete, in 355
+      // places. Ash, 23 December 2026: "look around inverloch for random artifacts like this one")
+      for (const [p, q] of bits) { const L = q.s - p.s; let up = 0; for (const t of L > 1.2 ? [.25, .5, .75] : [.5]) for (const o of L > .6 ? [.03, .6] : [.03]) { const at = k => (p.kerb[0][k] + (q.kerb[0][k] - p.kerb[0][k]) * t) * (1 - o) + (p.kerb[1][k] + (q.kerb[1][k] - p.kerb[1][k]) * t) * o, d = (road(at(0), at(2)) ?? -99) - at(1) + .014; if (d > up && d < .12) up = d; }
+        if (up) for (const e of [p, q]) for (const v of [e.kerb[0], e.kerb[1]]) v[1] = Math.max(v[1], Math.min(v[1] + up, e.top + .004)); }
       // (a metre or two of it left between other things isn't worth having)
       for (let a = 0; a < bits.length;) { let b = a; while (b + 1 < bits.length && bits[b + 1][0] === bits[b][1]) b++; if (bits[b][1].s - bits[a][0].s > LEAST || r.long < LEAST) for (let k = a; k <= b; k++) { const [p, q] = bits[k]; lay(tile((p.x + q.x) / 2, (p.z + q.z) / 2), p, q, stats); } a = b + 1; }
 
@@ -179,11 +183,17 @@ export function makeKerbs(plan, { road, ground }) {
 }
 
 const FAR = { low: 150, medium: 250, high: 380, ultra: 560 };
+// The scene a piece is in. (On a computer the town opens at Low and a sharper one takes its place, made with all the app has added, so each onMesh below runs
+// again for that one. What's shared between pieces has to be that town's own: the haze is added to a material a second time in the next town, and then it
+// isn't drawn at all. The kerbs, and the grass up to them, had gone from the whole town: 23 December 2026)
+const sceneOf = d => { while (d.parent) d = d.parent; return d; };
 
 // Into the town. `m` is its model, `plan` the JSON. Call `seen` for each piece added while the town is put together, then `finish` once they're all in
 export function installKerbs(T, m, plan) {
-  const ground = (x, z) => m.groundAt(x, z), kerbs = makeKerbs(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground }), ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; let tiles = [], soil = null, one = null, count = 0;
-  const earth = () => { const s = m.insides?.()?.scene; let g = null; s?.traverse(o => { if (!g && o.isMesh && o.name === "terrain" && o.geometry?.attributes?.uv) g = o; }); return g; };
+  const ground = (x, z) => m.groundAt(x, z), kerbs = makeKerbs(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground }), ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; let tiles = [], soil = null, room = null, count = 0; const ones = [];
+  // the town's own ground, the piece with the middle of the town in it: past Eagles Nest and out to Shack Bay it's pieces with pictures of their own, and they come first
+  const earth = () => { const s = m.insides?.()?.scene; let g = null, any = null; const mid = o => { const q = o.geometry; if (!q.boundingBox) q.computeBoundingBox?.(); const b = q.boundingBox; return !b || b.min.x <= 1 && b.max.x >= -1 && b.min.z <= 1 && b.max.z >= -1; };
+    s?.traverse(o => { if (g || !o.isMesh || o.name !== "terrain" || !o.geometry?.attributes?.uv) return; any ||= o; if (mid(o)) g = o; }); return g || any; };
   return {
     seen: p => { try { kerbs.seen(p); } catch {} },
     leave: kerbs.leave,
@@ -191,25 +201,25 @@ export function installKerbs(T, m, plan) {
       const corner = kerbs.cornerParts(), pull = (d, a, b) => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: a, polygonOffsetUnits: b }); };
       const below = kerbs.underParts(); if (below.length) m.addParts([{ positions: below, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -1, -2) }]);
       if (corner.length) m.addParts([{ positions: corner, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -2, -4) }]);
-      const { tiles: list, stats } = kerbs.build(); soil = earth();
+      const { tiles: list, stats } = kerbs.build(); soil = earth(); room = m.insides?.()?.scene;
       const up = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; }, [wide, deep] = plan.size, Att = soil?.geometry.attributes.uv.constructor;  // (the ground's picture covers the whole model, its middle at 0, 0. And the grass is lit as if it were flat, like the ground it joins)
-      const parts = [];
-      for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], bank: null }; tiles.push(me);
-        if (t.kerb.idx.length) parts.push({ positions: new Float32Array(t.kerb.pos), normals: up(t.kerb.pos.length), colors: new Float32Array(t.kerb.col), indices: t.kerb.idx, matrix: ID, roughness: .95, flatShading: true, onMesh: d => { if (one) { d.material.dispose(); d.material = one; d.castShadow = false; } else { pull(d, -3, -6); one = d.material; } me.meshes.push(d); d.visible = me.on; } });
+      const parts = [], keep = (me, town, d) => { if (me.town !== town) { me.town = town; me.meshes = []; me.on = true; } me.meshes.push(d); };  // (town: 0 for the one it opens with, 1 for the next)
+      for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], bank: null, fresh: false, town: 0 }; let laid = 0, sown = 0; tiles.push(me);
+        if (t.kerb.idx.length) parts.push({ positions: new Float32Array(t.kerb.pos), normals: up(t.kerb.pos.length), colors: new Float32Array(t.kerb.col), indices: t.kerb.idx, matrix: ID, roughness: .95, flatShading: true, onMesh: d => { const n = laid++; if (ones[n]) { d.material.dispose(); d.material = ones[n]; d.castShadow = false; } else { pull(d, -3, -6); ones[n] = d.material; } keep(me, n, d); } });
         if (soil && t.bank.idx.length) { const P = t.bank.pos, uv = new Float32Array(P.length / 3 * 2); for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3] / wide + .5; uv[i * 2 + 1] = .5 - P[i * 3 + 2] / deep; }
-          parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.bank.idx, matrix: ID, onMesh: d => { d.castShadow = false; d.material.dispose(); d.material = soil.material; d.geometry.setAttribute("uv", new Att(uv, 2)); me.bank = d; me.meshes.push(d); d.visible = me.on; } }); }
+          parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.bank.idx, matrix: ID, onMesh: d => { const n = sown++; d.castShadow = false; if (n) d.visible = false; else { d.material.dispose(); d.material = soil.material; } me.fresh = !!n;  // (in the next town: not shown till it has that town's ground, below)
+            d.geometry.setAttribute("uv", new Att(uv, 2)); me.bank = d; keep(me, n, d); } }); }
       }
-      // (they're laid again in a new model when the graphics change: from scratch, or the kerbs keep the one material from the model that's gone, which has
-      // none of the new one's light on it, and are as black as the road. Ash, 23 December 2026: they'd vanished from a street he was looking at)
-      if (parts.length) { const first = parts[0].onMesh; parts[0].onMesh = d => { one = null; for (const t of tiles) t.meshes.length = 0; first(d); }; m.addParts(parts); }
+      if (parts.length) m.addParts(parts);
       (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const y = kerbs.top(x, z); return y != null && y > g ? y : g; } });
       return { ...stats, tiles: tiles.length, corners: corner.length / 9 };
     },
     // a few times a second: only the squares near enough to make out. (And if the ground's material has been swapped, for new graphics, so has ours)
     frame(eye) { if (++count % 12 === 0) this.show(eye); },
     show(eye) { const far = FAR[T.pair?.quality] || FAR.medium, up = eye.y - ground(eye.x, eye.z);
-      if (soil && !soil.parent) { soil = earth(); if (soil) for (const t of tiles) if (t.bank) t.bank.material = soil.material; } else if (soil) for (const t of tiles) if (t.bank && t.bank.material !== soil.material) t.bank.material = soil.material;
-      for (const t of tiles) { const on = Math.hypot(Math.max(0, Math.abs(eye.x - t.x) - TILE / 2), Math.max(0, Math.abs(eye.z - t.z) - TILE / 2), up) < far; if (on !== t.on) { t.on = on; for (const d of t.meshes) d.visible = on; } } },
+      const s = m.insides?.()?.scene; if (soil && (s !== room || !soil.parent)) { const g = earth(); if (g) { soil = g; room = s; } }
+      if (soil) for (const t of tiles) if (t.bank && t.bank.material !== soil.material && (!t.fresh || sceneOf(t.bank) === room)) { if (t.fresh) { t.fresh = false; t.bank.material.dispose(); t.bank.visible = t.on; } t.bank.material = soil.material; }
+      for (const t of tiles) { const on = Math.hypot(Math.max(0, Math.abs(eye.x - t.x) - TILE / 2), Math.max(0, Math.abs(eye.z - t.z) - TILE / 2), up) < far; if (on !== t.on) { t.on = on; for (const d of t.meshes) d.visible = on && !(t.fresh && d === t.bank); } } },
     top: kerbs.top, kerbs,
   };
 }
