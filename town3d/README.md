@@ -5528,6 +5528,20 @@ Typing "netball", "war" or "toilets" found little or nothing: the popular places
 - **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
 - To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
 
+## The loading screens: Moorooka Prime and Inverloch Prime (23 December 2026)
+
+Ash: "Update the loading screens to say moorooka prime and similar for Inverloch", then "Add a nice image relevant to the town on the loader. A first person thing of something the
+person will recognise".
+
+- **Moorooka Prime** is over the vet's joke sign on Beaudesert Road, **Inverloch Prime** over the Rotary clock and the war memorial. Both were taken in Explore at eye height, at High, and
+  lightened a little: `town3d/loading/<town>-wide.webp` (1600 x 1000) and `-tall.webp` (900 x 1600, for a screen taller than it's wide), 24 to 57 KB each. Only one is fetched. Where
+  they were taken from is in New to check.
+- **It's drawn twice, and the two have to match.** `build.py`'s `exBoot` is the page's first paint, before the script runs, and `.ex-load.pic` in `app.html` takes over from it. Everything
+  is a set way up from the bottom in both, so nothing moves as it changes over.
+- **To change a picture**, replace the file and put a new `?v=` in `app.html`'s style (`build.py` reads it from there).
+- Logan's is as it was: plain, "Loading Logan 3D model".
+- When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
+
 ## Inverloch: the top of A'Beckett Street (23 December 2026)
 
 Ash: "look for businesses near the top of abeckett street. before the dentist. add more detail. include the fire station". The motels both call the Sandy Mount Avenue end the top. The model had
