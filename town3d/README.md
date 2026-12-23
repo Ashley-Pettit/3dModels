@@ -5258,3 +5258,9 @@ Ash, with a picture: "fix this, button should be on other side of the sign. make
 
 - The stand had been turned round on 14 December ("Spin btn 180 but not stand") and stood behind the sign, its top sloping away from you. It keeps that turn and stands on the
   steps' side now (`LZ` in `invGladeMarketButton`, 0 rather than -1.24), so its top slopes down towards you as you read the sign over it. The paved pad goes with it.
+
+## Inverloch: Rescue 31 tied up along the jetty's landing (23 December 2026)
+
+Ash, with a picture he'd made in the game: "park the boat like this". The SES boat's home (`TOWN_SES_HOME`) is along the low landing at the end of the boat ramp jetty, on its sea side:
+outboards by the bottom of the steps, nose to the landing's far end, a quarter of a metre off the piles. It was beside the end of the jetty, nose out. Jump to, GPS and the way back after a
+water rescue all follow it.
