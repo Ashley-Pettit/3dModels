@@ -13,6 +13,8 @@ reject without filtering, reporting and blocking:
 - Other players show as "Player ABC", never the name they typed.
 - No Construction worker role, and other players' unapproved map changes aren't shown.
 - The player's own name is never sent, to other players or in usage notes.
+- Settings keeps the "Other players can see me" switch. On the website everyone always shows (Ash, 23 December 2026), but the
+  app's privacy and support pages (`pages/`) say it can be turned off: change those first if the switch is ever to go.
 - Settings shows `Version <commit> · iPhone app 1.0 (build)`.
 
 The website is unchanged.
