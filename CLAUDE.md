@@ -246,9 +246,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   iPhone can say. Keep these: a thumb on Move ends the walk and the turn, one on Look has the view from then on, a cancelled touch is never a tap, and a tap
   doesn't walk you while a thumb is on a stick. Later that morning: "Pivot even Stronger: ends 100% past where you tapped", so `GO_PAST` went from 0.75 to
   1, by itself (it's how far the turn goes, nothing about when or how it starts or stops). Later still: "increase the pivot by another x2 and sooner still", so
-  `GO_PAST` went from 1 to 2, `GO_TURN` from 1.6 to 1.2 s and `goEase` leaves quicker (half way in 0.4 s, was 0.6), by itself. Confirmed on his iPhone, 23 December 2026, with that pivot and
-  the lighter shadows (#1414) both live ([`3779ea6`](https://github.com/Ashley-Pettit/3dModels/commit/3779ea6)): "Stick working fine". If the stick drops again, take
-  the pivot out first, then the shadows.
+  `GO_PAST` went from 1 to 2, `GO_TURN` from 1.6 to 1.2 s and `goEase` leaves quicker (half way in 0.4 s, was 0.6), by itself. Asked whether a stick had dropped on his iPhone
+  since the stronger pivot, Ash said on 23 December 2026 (live then: `c6a8259`): "works nicely", and in another chat at 12:39, with the lighter shadows (#1414) live too:
+  "Stick working fine". If one drops after all, the pivot is still the first to take out, then the shadows.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

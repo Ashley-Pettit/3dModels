@@ -4688,7 +4688,8 @@ that 2014 photo". It was the model's own grey box with a lookout tower on it, wh
   lower roofs and the deck with its tables. Also the water tank, the grey shed by the car park and the scrub on the bank. 9,758 triangles, one piece.
 - **Where it comes from:** OpenStreetMap's outline for where it stands. Google Street View, October 2025, for the car park side, its doors and windows worked out
   from their angles (20 cm or so). Photos from the air for the beach side, roofs and deck: 2024, 2025, and the Bass Coast Post of 12 December 2025 (half a
-  metre). All looked at only, nothing copied into the repo. Where a photo's date couldn't be found, it wasn't used.
+  metre). One of the drone shots has no date on it (its article is from 1 November 2024), and how deep the building is comes from Google's satellite view, which shows no
+  date either; both match the December 2025 one. All looked at only, nothing copied into the repo.
 - **A guess:** the window nearest the tower on the west wing is half behind a tree, the west end's windows are three of a size, and the deck's tables are about right in number.
 - **Its sign** is the red and yellow of the patrol flags. The club's badge is its own.
 - **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
