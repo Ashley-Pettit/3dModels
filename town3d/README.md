@@ -5257,3 +5257,40 @@ anywhere else, it stays, so the page can be heavier than it needs to be, but nev
 
 This changes how Explore loads, so it went live by itself. If the stick drops on Ash's iPhone, turn it off in `build.py` (use `lbody` in place of
 `own_town(...)`) to see whether it's this.
+
+## Inverloch: the Glade's lawn without the made-up paths (23 December 2026)
+
+Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at the glade, most of these don't exist".
+
+- **Gone, from the Glade's own model:** the path along the lawn, the one from the foot of the steps to the Soundshell, the links to both shelters and the gravel one to the foreshore,
+  with the Foreshore signpost where it turned off. They came with the Soundshell's handoff and aren't on any map.
+- **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
+- **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
+  along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
+- Market day keeps the same ways clear of stalls (`gladeWalkingRoute.segments`, `NATIVE_PATHS`), over the grass.
+
+## Inverloch: the Market Day button is on the steps' side of its sign (23 December 2026)
+
+Ash, with a picture: "fix this, button should be on other side of the sign. make sure the button is orit correctly. right now it's incorrect but on the other side that would be correct".
+
+- The stand had been turned round on 14 December ("Spin btn 180 but not stand") and stood behind the sign, its top sloping away from you. It keeps that turn and stands on the
+  steps' side now (`LZ` in `invGladeMarketButton`, 0 rather than -1.24), so its top slopes down towards you as you read the sign over it. The paved pad goes with it.
+
+## Inverloch: Rescue 31 tied up along the jetty's landing (23 December 2026)
+
+Ash, with a picture he'd made in the game: "park the boat like this". The SES boat's home (`TOWN_SES_HOME`) is along the low landing at the end of the boat ramp jetty, on its sea side:
+outboards by the bottom of the steps, nose to the landing's far end, a quarter of a metre off the piles. It was beside the end of the jetty, nose out. Jump to, GPS and the way back after a
+water rescue all follow it.
+
+## Inverloch: no stray lines on the road (23 December 2026)
+
+Ash, with a picture of Ramsey Boulevard across from the fish and chip shop: "fix random white lines". Three things made them:
+
+- **A thin line right across the road.** The model lays a street in pieces, and where two meet, one can stand 2 cm higher. From the lower side you see in under its edge, at the ground
+  28 cm below: white where the ground picture had concrete there, green where it had grass. `tools/ground/inverloch/under_streets.py` paints asphalt under the streets in the ground pictures,
+  from 80 cm in from each edge (70,000 m2 wasn't already), so there's nothing to see down there. No more to draw. **Run it again after a change to the streets** or anything that
+  paints the ground pictures, then `kerbs.py`.
+- **A forked line in a parking bay.** The ticks between the bays along the Environment Centre (`invBunurongCarPark`) ran off the road's edge: that end dropped to the ground and pulled
+  part of the tick under the road. They stop at the kerb's concrete channel.
+- **Centre lines on the grass** at the point of four islands at the Bayview Avenue roundabout (found by looking through the town's paint for more pieces that drop off a road). They stop
+  where the asphalt parts (`road-lines.mjs`).

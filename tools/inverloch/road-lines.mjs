@@ -154,14 +154,14 @@ export function plan(roads, names) {
       note(at.x, at.z, r.name, kind, at.t);
     } }
 
-  // ---- between the two lanes into a roundabout in town: a centre line from the point of the splitter island (the model's, drawn where there's more than
-  // 1.2 m between the lanes) to where the lanes meet, and 5 m on along the street. (Not the highway's own, which has a painted median there: invBassHighway in app.html)
+  // ---- between the two lanes into a roundabout in town: a centre line from where the lanes part (up to there and no further: it ran on over the grass to the
+  // point of the splitter island, 23 December 2026), and 5 m on along the street. (Not the highway's own, which has a painted median there: invBassHighway in app.html)
   const led = new Map();  // the ends of streets such a line runs on along: [which ends], so there are no dashes put back there
   for (const r of R) { if (!(r.flags & ONE) || r.flags & RING || r.surf !== 0) continue; const ring = ringAt(endOf(r, 1)); if (!ring || RURAL.some(([x, z]) => Math.hypot(x - ring.x, z - ring.z) < 12) || r.cls === 0) continue;
     const far = endOf(r, 0), twin = R.find(o => o !== r && o.name === r.name && o.flags & ONE && !(o.flags & RING) && ringAt(endOf(o, 0)) === ring && Math.hypot(endOf(o, 1).x - far.x, endOf(o, 1).z - far.z) < 1.5); if (!twin) continue;
     const lane = (o, s) => { const w = Math.min(o.w, o.cls <= 1 ? 5 : 4.5); return w + (o.w - w) * Math.max(0, 1 - s / Math.min(25, o.len / 2)); };  // (s: from where the lanes part)
     const mid = t => { const p = spot(r, t); let best = null; for (let s = 0; s <= twin.len; s += .5) { const q = spot(twin, twin.len - s), d = Math.hypot(q.x - p.x, q.z - p.z); if (!best || d < best.d) best = { d, s, q }; } return { x: (p.x + best.q.x) / 2, z: (p.z + best.q.z) / 2, gap: best.d - lane(r, t) / 2 - lane(twin, best.s) / 2 }; };
-    const pts = []; for (let t = 0; t < r.len; t += .5) { const q = mid(t); if (q.gap > 1.2) { const b = pts.at(-1); if (b) { const p = pts.at(-2) || b; pts[pts.length - 1] = [(b[0] + p[0]) / 2, (b[1] + p[1]) / 2]; } break; } if (Math.hypot(q.x - ring.x, q.z - ring.z) < ring.r + ring.w / 2 + 2) break; pts.push([q.x, q.z]); }
+    const pts = []; for (let t = 0; t < r.len; t += .5) { const q = mid(t); if (q.gap > -.16) break; if (Math.hypot(q.x - ring.x, q.z - ring.z) < ring.r + ring.w / 2 + 2) break; pts.push([q.x, q.z]); }
     const on = R.find(o => o !== r && o !== twin && o.name === r.name && !(o.flags & (ONE | RING)) && [0, 1].some(e => Math.hypot(endOf(o, e).x - far.x, endOf(o, e).z - far.z) < 1.5));
     if (on) { const e = [0, 1].find(k => Math.hypot(endOf(on, k).x - far.x, endOf(on, k).z - far.z) < 1.5); led.set(on, [...(led.get(on) || []), e]); const first = dashesOut(on, e ? on.len : 0, e ? -1 : 1)[0], to = Math.min(on.len - 1, first ? Math.max(0, first[0] - 1) : 5); for (let t = 1; t <= to + .01; t += 1) { const q = back(on, e, t); pts.unshift([q.x, q.z]); } }
     if (pts.length > 2) { stretch(pts, .16); note(pts.at(-1)[0], pts.at(-1)[1], r.name, "to an island", pts.length); } }

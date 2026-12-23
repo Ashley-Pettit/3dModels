@@ -95,6 +95,10 @@ server updated, and everything else carries on.
   poster only. When the poster says yes they can send their own contact back. The replier sees it under My jobs.
 - **A job goes to one person.** Saying yes to a reply on a wanted job marks it Taken (the poster can reopen it). A
   service can say yes to as many people as it likes.
+- **Type it in.** The box on the home page and at the top of Local jobs has three choices (post a job, find work, offer
+  skills). It asks in the chat, which answers with a post ready to put up, or matching jobs. It never asks a question
+  back: if the model does, the page drafts the post itself from what was typed (`quickDraft`).
+- **18 or over** is asked once and kept in the browser (`mai:over18`), for Meet locals too. "Change" clears it.
 - **Tidy it up for me.** One Haiku call turns a rough description into a title, details and a category. It counts as
   one question against the visitor's limits and the daily US$ cap.
 - **Safety.** Two reports from two visitors hide a post; posts expire after 30 days; one visitor can put up 5 posts and
