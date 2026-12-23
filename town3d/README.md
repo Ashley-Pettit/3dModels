@@ -4935,3 +4935,40 @@ Ash, with four pictures of Powlett Street's roundabout and the highway either si
 - **`HOLLOW`** in the same file: a hole in the asphalt between three lanes at the end of A'Beckett Street, where the pale ground showed.
 - Tests: `tools/test-inverloch-road-paint.cjs` (no gap in a line, no line on an island, no hole between the outside lines) and `tools/test-inverloch-highway.cjs`.
 >>>>>>> origin/main
+
+## What costs a phone the most, and lighter shadows (23 December 2026)
+
+Ash: "Do a memory scan for me on what causes lag. I'm interested in shadows. Can we dial that down on anything other than ultra". Counted with
+`node tools/usage/town-cost.js <port> <town> <level>` (every picture, shape and draw the page hands the graphics chip, at phone size, averaged over nine views on foot; Logan's is
+from where it starts). It counts work, not frames a second: the test browser has no graphics chip of its own. MB are the graphics chip's.
+
+| | draws a frame (for shadows) | thousand triangles (for shadows) | pictures, MB (shadows) | shapes, MB |
+|---|---|---|---|---|
+| Inverloch Low | 182 | 1,057 | 121 | 124 |
+| Inverloch Medium | 319 (124) | 1,558 (450) | 169 (32) | 126 |
+| Inverloch High | 350 (130) | 2,011 (535) | 265 (128) | 150 |
+| Inverloch Ultra | 372 (127) | 2,046 (538) | 265 (128) | 152 |
+| Moorooka Low | 106 | 646 | 248 | 98 |
+| Moorooka Medium | 242 (106) | 1,248 (520) | 300 (32) | 117 |
+| Moorooka High | 280 (117) | 1,640 (574) | 331 (32) | 157 |
+| Logan Low | 358 | 1,588 | 56 | 132 |
+| Logan Medium | 404 (40) | 3,437 (708) | 88 (32) | 191 |
+
+On top of that, how many dots are drawn: Low is 1 dot for each point of the screen each way (0.6 in Inverloch), Medium 1.15 to 1.3, High and Ultra 2, so High draws 2.4 times as many as
+Medium.
+
+**Shadows** (`tools/town/shadows.py`, patched into the three models; run it again after a rebuild):
+
+| | before | now |
+|---|---|---|
+| High, Inverloch and Logan | 4096 points across, 128 MB | 2048, 32 MB (Moorooka's already was) |
+| Medium, every town | 2048 over 180 m, 32 MB | 1024 over 110 m, 8 MB |
+| Inverloch Medium, drawn for shadows | 124 pieces, 450,000 triangles | 86, 411,000 |
+| Moorooka Medium | 106, 520,000 | 72, 452,000 |
+| Logan Medium | 40, 708,000 | 25, 629,000 |
+
+Ultra is untouched. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
+middle of a game.
+
+**Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
+stick dropped, so one at a time, each tried on Ash's iPhone.
