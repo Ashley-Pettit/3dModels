@@ -1,0 +1,1 @@
+{ "builds": "origin/main", "towns": "inverloch", "runs": 1, "hold": 10, "only": "", "images": ["macos-26"], "note": "first try: does the test itself work" }

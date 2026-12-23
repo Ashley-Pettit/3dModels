@@ -1,0 +1,68 @@
+// Two thumbs on iPhone Safari, through iOS itself (Appium's XCUITest driver: real touches, not page JavaScript).
+// node tools/sticks/ios/run.mjs <site folder> <build,build> <town,town> <runs of each> [seconds held]
+// The touches are written in advance, so the test knows when each thumb is truly down. A drop is the Move stick letting go before the thumb is due to lift.
+// It counts apart: a cancel from the phone, a lift the page was told of early, and the page letting go by itself with neither.
+import fs from "node:fs"; import path from "node:path"; import { execFileSync as run, spawn } from "node:child_process"; import { serve } from "./server.mjs";
+const [root, builds, towns, runs = "3", hold = "20"] = process.argv.slice(2), HOLD = +hold * 1000, out = process.env.OUT || "stick-results", PORT = 8765, APPIUM = process.env.APPIUM || "http://127.0.0.1:4723", UDID = process.env.UDID, BASE = process.env.BASE || `http://localhost:${PORT}`;
+fs.mkdirSync(out, { recursive: true }); const sleep = ms => new Promise(r => setTimeout(r, ms)), say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const only = (process.env.ONLY || "").split(",").filter(Boolean);
+let events = []; const all = fs.createWriteStream(path.join(out, "events.jsonl")), srv = serve(root, PORT, (page, ev) => { for (const e of ev) { events.push(e); all.write(JSON.stringify([page, ...e]) + "\n"); } });
+const wd = async (method, p, body, ms = 120000) => { const r = await fetch(APPIUM + p, { method, headers: { "content-type": "application/json" }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) }), j = await r.json(); if (!r.ok) throw new Error(`${p}: ${JSON.stringify(j.value).slice(0, 600)}`); return j.value; };
+let sid; const S = (m, p, b, ms) => wd(m, `/session/${sid}${p}`, b, ms), shot = async n => { try { fs.writeFileSync(path.join(out, n + ".png"), Buffer.from(await S("GET", "/screenshot"), "base64")); } catch (e) { say("no picture:", e.message.slice(0, 100)); } };
+const open = async url => { srv.drop(); events = []; if (process.env.REAL) await S("POST", "/execute/sync", { script: "mobile: deepLink", args: [{ url, bundleId: "com.apple.mobilesafari" }] }); else run("xcrun", ["simctl", "openurl", UDID, url]); };
+// one finger is a list of [ms, x, y] while down; the W3C actions want every finger to have the same number of ticks
+const TICK = 100, touch = (fingers, total) => { const n = Math.round(total / TICK); return { actions: fingers.map((f, i) => ({ type: "pointer", id: "f" + i, parameters: { pointerType: "touch" }, actions: Array.from({ length: n + 1 }, (_, k) => f(k * TICK)).flatMap(a => a) })) }; };
+const pause = d => [{ type: "pause", duration: d }];
+// each finger's function gives exactly two actions a tick, so the fingers stay together
+const finger = (path, spans) => { let on = false; return t => { const s = spans.find(([a, b]) => t >= a && t < b); if (s && !on) { on = true; const [x, y] = path(t - s[0], t); return [{ type: "pointerMove", duration: 0, x, y }, { type: "pointerDown", button: 0 }]; }
+  if (!s && on) { on = false; return [{ type: "pointerUp", button: 0 }, ...pause(TICK)]; } if (s) { const [x, y] = path(t - s[0], t); return [{ type: "pointerMove", duration: TICK, x, y }, ...pause(0)]; } return [...pause(TICK), ...pause(0)]; }; };
+const main = async () => {
+  const caps = { platformName: "iOS", "appium:automationName": "XCUITest", "appium:bundleId": "com.apple.mobilesafari", "appium:noReset": true, "appium:newCommandTimeout": 900, "appium:wdaLaunchTimeout": 600000, "appium:useNewWDA": false, "appium:waitForIdleTimeout": 0, ...(UDID ? { "appium:udid": UDID } : {}), ...JSON.parse(process.env.CAPS || "{}") };
+  const s = await wd("POST", "/session", { capabilities: { alwaysMatch: caps, firstMatch: [{}] } }, 900000); sid = s.sessionId; say("session on", s.capabilities?.["appium:deviceName"] || s.capabilities?.deviceName, "iOS", s.capabilities?.["appium:platformVersion"] || s.capabilities?.platformVersion);
+  await S("POST", "/appium/settings", { settings: { waitForIdleTimeout: 0, animationCoolOffTimeout: 0 } }).catch(() => {});
+  const results = [];
+  for (const town of towns.split(",")) for (const build of builds.split(",")) { try {
+    say(town, build); await open(`${BASE}/${build}/3dModels/${town}/explore/?t=${Date.now()}`); const t0 = Date.now(); let st = null;
+    while (Date.now() - t0 < 420000) { await sleep(3000); try { st = await srv.ask("state", null, 8000); if (st.ready) break; } catch { if (Date.now() - t0 > 60000 && !srv.page()) { await shot(`${town}-${build}-nothing-yet`); } } }
+    if (!st?.ready) { await shot(`${town}-${build}-not-ready`); throw new Error("the town didn't open"); }
+    say("  open after", Math.round((Date.now() - t0) / 1000), "s", JSON.stringify(st)); await srv.ask("start", null, 30000); await sleep(8000); await shot(`${town}-${build}-start`);
+    let box = await srv.ask("boxes", null, 30000); if (!box.move) throw new Error("no Move stick: " + JSON.stringify(box)); if (!box.look) say("  no Look stick showing");
+    // where the page sits on the screen: one touch on the Move stick, and where the page says it landed
+    const mid = b => [b[0] + b[2] / 2, b[1] + b[3] / 2], win = await S("GET", "/window/rect"); let off = [0, Math.max(0, (win.height - st.inner[1]) / 2)];
+    for (let k = 0; k < 3; k++) { events = []; const [x, y] = [mid(box.move)[0] + off[0], mid(box.move)[1] + off[1]]; await S("POST", "/actions", touch([finger(() => [Math.round(x), Math.round(y)], [[0, 300]])], 500)); await sleep(1500);
+      const e = events.find(e => e[1] === "touchstart"); if (!e) { say("  the touch didn't land"); off[1] -= 20; continue; } const [, cx, cy, on] = e[2].t[0], d = [Math.round(x) - cx, Math.round(y) - cy]; say("  page starts at", d, "landed on", on); const same = d[0] === off[0] && d[1] === off[1]; off = d; if (same) break; }
+    const P = ([x, y]) => [Math.round(Math.max(1, Math.min(win.width - 2, x + off[0]))), Math.round(Math.max(1, Math.min(win.height - 2, y + off[1])))], M = mid(box.move), L = box.look ? mid(box.look) : [st.inner[0] * 0.8, st.inner[1] * 0.8], V = [st.inner[0] * 0.65, st.inner[1] * 0.35], H = HOLD;
+    // the Move thumb: down, pushed up over 0.3 s, then held with the small shake a thumb has; far: slid well past the stick's edge
+    const push = (r = 45, wob = 4) => t => { const k = Math.min(1, t / 300); return P([M[0] + Math.sin(t / 370) * wob, M[1] - r * k + Math.cos(t / 510) * wob]); };
+    const every = (gap, len, from = 1000) => { const o = []; for (let t = from; t + len < H - 500; t += gap) o.push([t, t + len]); return o; };
+    const jumpAt = box.buttons.find(b => /jump/i.test(b[0]))?.slice(1), tests = {
+      "one thumb": [finger(push(), [[0, H]])],
+      "look held": [finger(push(), [[0, H]]), finger(t => P([L[0] + Math.sin(t / 900) * 35, L[1] + Math.cos(t / 700) * 15]), [[800, H - 800]])],
+      "look hard": [finger(push(), [[0, H]]), finger(t => P([L[0] + (Math.floor(t / 200) % 2 ? 50 : -50), L[1] + (Math.floor(t / 300) % 2 ? 25 : -25)]), every(1500, 1100))],
+      "swipe view": [finger(push(), [[0, H]]), finger(t => P([V[0] - Math.min(1, t / 300) * 110, V[1] + Math.min(1, t / 300) * 30]), every(900, 500))],
+      "taps": [finger(push(), [[0, H]]), finger(() => P(jumpAt || V), every(400, 100))],
+      "past the edge": [finger(push(110, 14), [[0, H]]), finger(t => P([L[0] + (Math.floor(t / 200) % 2 ? 45 : -45), L[1] - 80]), every(1500, 1100))],
+      "both at once": [finger(push(), [[0, H]]), finger(t => P([L[0] + Math.sin(t / 300) * 40, L[1]]), [[0, H]])],
+    };
+    for (let n = 1; n <= +runs; n++) for (const [name, f] of Object.entries(tests)) { if (only.length && !only.includes(name)) continue;
+      await srv.ask("mark", { town, build, name, n }, 30000); await sleep(700); events = []; const w0 = Date.now(); let err = null;
+      try { await S("POST", "/actions", touch(f, H + 300), H * 4 + 60000); } catch (e) { err = e.message.slice(0, 200); } const took = Date.now() - w0; await sleep(1800);
+      const ev = [...events], down = ev.find(e => e[1] === "touchstart" && e[2].t.some(t => t[3] === "stick:move")), id = down?.[2].t.find(t => t[3] === "stick:move")[0], by = down ? down[0] + H - 400 : 0;
+      const mine = k => ev.filter(e => e[1] === k && e[2].t.some(t => t[0] === id)), cancels = ev.filter(e => e[1] === "touchcancel"), early = mine("touchend").filter(e => e[0] < by), lets = ev.filter(e => e[1] === "stick" && down && e[0] > down[0] + 400 && e[0] < by && !e[2].held[0]), zero = ev.filter(e => e[1] === "stick" && down && e[0] > down[0] + 600 && e[0] < by && e[2].held[0] && Math.hypot(...e[2].move) <= 0.05);
+      const stalls = ev.filter(e => e[1] === "stall").map(e => e[2]), fps = ev.filter(e => e[1] === "fps").map(e => e[2].fps), moved = mine("touchend").at(-1)?.[2].moves ?? null, pages = ev.filter(e => /page|webgl|^error|visib/.test(e[1])).map(e => [e[0], e[1], e[2]]);
+      const r = { town, build, name, n, err, landed: !!down, held: down && mine("touchend").length ? +((mine("touchend").at(-1)[0] - down[0]) / 1000).toFixed(1) : null, cancels: cancels.length, cancelOfMove: mine("touchcancel").length, early: early.length, letGo: lets.length, zeroed: zero.length, worstStall: Math.max(0, ...stalls), stalls: stalls.length, fps, took: Math.round(took / 1000), pages };
+      r.drop = !!down && (r.letGo > 0 || r.zeroed > 0 || r.early > 0); results.push(r); fs.writeFileSync(path.join(out, "results.json"), JSON.stringify(results, null, 1));
+      say("  ", r.drop ? "DROP" : r.landed ? "held" : "MISSED", name, n, JSON.stringify({ ...r, town: undefined, build: undefined, name: undefined, n: undefined, drop: undefined, landed: undefined }));
+      if (r.drop || cancels.length || !down) { fs.writeFileSync(path.join(out, `${town}-${build}-${name.replace(/ /g, "-")}-${n}.json`), JSON.stringify({ r, ev }, null, 0)); if (!down) await shot(`${town}-${build}-${name.replace(/ /g, "-")}-${n}-missed`); } }
+    await shot(`${town}-${build}-end`);
+    // the check on the test itself: a thumb is held while another swipes up from the bottom of the screen, which iOS always takes. If this shows no cancel, a clean run means nothing
+    if (!process.env.NOCHECK) { events = []; await S("POST", "/actions", touch([finger(push(), [[0, 4000]]), finger(t => [Math.round(win.width / 2), Math.round(win.height - 2 - Math.min(1, t / 500) * win.height * 0.6)], [[1500, 2600]])], 4300), 60000).catch(e => say("  check:", e.message.slice(0, 200))); await sleep(2500);
+      const c = events.filter(e => e[1] === "touchcancel"); say("   check on the test: swipe home under a held thumb gave", c.length, "cancel(s)", JSON.stringify(events.filter(e => /touch(cancel|end|start)|stick|visib|pagehide/.test(e[1])).slice(0, 14))); results.push({ town, build, name: "CHECK swipe home", cancels: c.length }); await shot(`${town}-${build}-check`); }
+  } catch (e) { say("  FAILED", town, build, e.message); results.push({ town, build, name: "failed", err: e.message }); await shot(`${town}-${build}-failed`); } fs.writeFileSync(path.join(out, "results.json"), JSON.stringify(results, null, 1)); }
+  // a table: drops out of runs
+  const rows = {}; for (const r of results) if ("drop" in r) { const k = `${r.town} | ${r.build} | ${r.name}`, o = rows[k] ||= { runs: 0, drops: 0, cancels: 0, missed: 0, stall: 0 }; if (!r.landed) { o.missed++; continue; } o.runs++; o.drops += r.drop; o.cancels += r.cancels; o.stall = Math.max(o.stall, r.worstStall); }
+  let md = "| Town | Build | Test | Drops | Cancels | Missed | Worst stop, ms |\n|---|---|---|---|---|---|---|\n" + Object.entries(rows).map(([k, o]) => `| ${k} | ${o.drops} of ${o.runs} | ${o.cancels} | ${o.missed} | ${o.stall} |`).join("\n") + "\n\n" + results.filter(r => !("drop" in r)).map(r => `- ${r.town} ${r.build} ${r.name}: ${r.err || r.cancels + " cancel(s)"}`).join("\n") + "\n";
+  fs.writeFileSync(path.join(out, "table.md"), md); console.log(md); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+  await wd("DELETE", "/session/" + sid).catch(() => {}); all.end(); srv.close();
+};
+main().then(() => process.exit(0), e => { console.error(e); process.exit(1); });

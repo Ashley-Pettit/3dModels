@@ -1,0 +1,70 @@
+name: Stick test on iPhone Safari
+
+# Two thumbs on the sticks in Safari on an iPhone simulator, through iOS itself (tools/sticks/ios/README.md). Runs when tools/sticks/ios/params.json
+# changes on a claude/stick-ios-* branch, or by hand. It only reads the repo and never touches the site.
+
+on:
+  push:
+    branches: ["claude/stick-ios-*"]
+    paths: ["tools/sticks/ios/params.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.p.outputs.images }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "images=$(jq -c .images tools/sticks/ios/params.json)" >> "$GITHUB_OUTPUT"
+  sticks:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 2   # (the repo's other Mac jobs need room)
+      matrix:
+        image: ${{ fromJson(needs.plan.outputs.images) }}
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the versions to test
+        run: |
+          for b in $(jq -r .builds tools/sticks/ios/params.json | tr ',' ' '); do node tools/sticks/ios/build.mjs "$b" "$RUNNER_TEMP/sites" | tail -1 | tee -a "$RUNNER_TEMP/built"; done
+      - name: What is on this Mac
+        run: sw_vers; xcodebuild -version; ls /Applications | grep -i xcode; xcrun simctl list runtimes; xcrun simctl list devices available | grep -i iphone; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+      - name: Install Appium
+        run: npm i -g appium@3 >/dev/null && appium driver install xcuitest && appium --version
+      - name: Start an iPhone
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .key as $k | .value[] | select(.name | test("^iPhone")) | . + {rt: $k}] | sort_by(.rt | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | (.a | tonumber) * 100 + (.b | tonumber)) | (map(select(.name | test("Pro$"))) + .) | last(.[] | select(.name | test("Pro$"))) // last(.[]) | .udid')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"; xcrun simctl list devices | grep "$UDID"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -2
+          mkdir -p "$RUNNER_TEMP/out"
+          (xcrun simctl spawn "$UDID" log stream --style compact --level info --predicate '(process == "MobileSafari" OR process CONTAINS "WebContent" OR process == "SpringBoard" OR process == "backboardd") AND (eventMessage CONTAINS[c] "cancel" OR eventMessage CONTAINS[c] "gesture" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memory pressure" OR eventMessage CONTAINS[c] "unresponsive")' > "$RUNNER_TEMP/out/ios.log" 2>&1 &)
+          (appium --log-level warn > "$RUNNER_TEMP/out/appium.log" 2>&1 &)
+          for i in $(seq 40); do curl -sf http://127.0.0.1:4723/status && break; sleep 1; done
+      - name: Hold the sticks
+        env:
+          OUT: ${{ runner.temp }}/out
+        run: |
+          P=tools/sticks/ios/params.json; export ONLY="$(jq -r .only $P)"
+          node tools/sticks/ios/run.mjs "$RUNNER_TEMP/sites" "$(paste -sd, "$RUNNER_TEMP/built")" "$(jq -r .towns $P)" "$(jq -r .runs $P)" "$(jq -r .hold $P)"
+      - name: What iOS said
+        if: always()
+        run: wc -l "$RUNNER_TEMP"/out/*.log; tail -c 3000 "$RUNNER_TEMP/out/appium.log"; gzip -f "$RUNNER_TEMP/out/ios.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sticks-${{ matrix.image }}
+          path: ${{ runner.temp }}/out
