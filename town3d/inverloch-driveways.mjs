@@ -62,7 +62,7 @@ export function layJoins(plan, { road, ground }) {
 // (before the kerbs are finished: they look at each piece as it goes in)
 export function installJoins(T, m, plan) {
   const { tiles, at } = layJoins(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground: (x, z) => m.groundAt(x, z) }), ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], meshes = [];
-  const parts = tiles.map(t => ({ positions: new Float32Array(t.pos), normals: new Float32Array(t.nor), colors: new Float32Array(t.col), indices: t.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); meshes.push({ x: t.x, z: t.z, d }); } }));
+  const parts = tiles.map((t, k) => ({ positions: new Float32Array(t.pos), normals: new Float32Array(t.nor), colors: new Float32Array(t.col), indices: t.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); if (!k) meshes.length = 0; meshes.push({ x: t.x, z: t.z, d }); } }));  // (from scratch, when the graphics change and they're laid again)
   for (const p of parts) T.kerbs?.seen(p);
   if (parts.length) m.addParts(parts); (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const y = at(x, z); return y != null && y > g ? y : g; } });
   return { meshes, at, count: (plan.join || []).length, show(eye, up) { const far = FAR[T.pair?.quality] || FAR.medium; for (const q of meshes) q.d.visible = Math.hypot(Math.max(0, Math.abs(eye.x - q.x) - TILE / 2 - 12), Math.max(0, Math.abs(eye.z - q.z) - TILE / 2 - 12), up) < far; } };
@@ -79,10 +79,10 @@ export function installDriveways(T, m, plan) {
   if (!soil) return null;
   for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], own: null }; tiles.push(me);
     if (t.own.idx.length) { const P = t.own.pos, uv = new Float32Array(P.length / 3 * 2); for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3] / wide + .5; uv[i * 2 + 1] = .5 - P[i * 3 + 2] / deep; }
-      parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.own.idx, matrix: ID, onMesh: d => { d.castShadow = false; d.material.dispose(); d.material = soil.material; nearer(d); d.geometry.setAttribute("uv", new Att(uv, 2)); me.own = d; me.meshes.push(d); } }); }
-    if (t.built.idx.length) parts.push({ positions: new Float32Array(t.built.pos), normals: up(t.built.pos.length), colors: new Float32Array(t.built.col), indices: t.built.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, NEAR); me.meshes.push(d); } });
+      parts.push({ positions: new Float32Array(P), normals: up(P.length), indices: t.own.idx, matrix: ID, onMesh: d => { d.castShadow = false; d.material.dispose(); d.material = soil.material; nearer(d); d.geometry.setAttribute("uv", new Att(uv, 2)); me.own = d; me.meshes.push(d); d.visible = me.on; } }); }
+    if (t.built.idx.length) parts.push({ positions: new Float32Array(t.built.pos), normals: up(t.built.pos.length), colors: new Float32Array(t.built.col), indices: t.built.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, NEAR); me.meshes.push(d); d.visible = me.on; } });
   }
-  if (parts.length) m.addParts(parts);
+  if (parts.length) { const first = parts[0].onMesh; parts[0].onMesh = d => { for (const t of tiles) t.meshes.length = 0; first(d); }; m.addParts(parts); }  // (the same)
   return { tiles, count: plan.over.length,
     frame(eye) { if (++count % 12 === 6) this.show(eye); },
     // only the squares near enough to make out (and if the ground's material has been swapped, for new graphics, so has ours)
