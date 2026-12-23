@@ -6,7 +6,7 @@ town's Explore page through here, which leaves out:
 - lines that are only a comment (they're still in app.html);
 - every function and constant at the top of the app that only another town uses. Nothing is named here: it's found by rule. Something can go when every mention of it
   is inside something that has gone already, or in a statement that starts with the other town's own test: `if (inv ...)` or `if (m.addParts) invX(T, m, BS.B.THREE);` for
-  Inverloch, `if (cfg.place === "moo" ...)` and `if (cfg.place === "logan" ...)` for the others. A mention anywhere else keeps it in, so new code is safe either way,
+  Inverloch, `if (cfg.place === "moo" ...)` and `if (cfg.place === "logan" ...)` for the others, in townModelOn, which sets a town up. A mention anywhere else keeps it in, so new code is safe either way,
   and a new building called the usual way is left out of the other towns by itself.
 
 PAGE_TOWN in app.html says whose page it is. Asked for another town, such a page goes to that town's own page (townModelOpen).
@@ -19,6 +19,7 @@ import subprocess
 import sys
 
 MARK = "const PAGE_TOWN = null;"
+SETUP = "townModelOn"  # (the one function the tests count in. `inv` is an invite in townPeers)
 START = re.compile(r"  (?:(?:async )?function (\w+)\(|(?:const|let) (\w+) = )")
 WORD = re.compile(r"[A-Za-z_$][\w$]*")
 MORE = re.compile(r",\s*[A-Za-z_$][\w$]*\s*=(?![=>])")
@@ -76,9 +77,9 @@ def own_town(body, place):
     for i, l in enumerate(lines):
         names = {w for w in WORD.findall(l) if w in decl and w != owner.get(i)}
         if not names: continue
-        call = "inv" in others and CALL.match(l)
+        setup = owner.get(i) == SETUP; call = setup and "inv" in others and CALL.match(l)
         if call and call[1] in names: calls.add(i); names = {w for w in names if w != call[1]}
-        end = max(statement(l, TEST[t]) for t in others)
+        end = max(statement(l, TEST[t]) for t in others) if setup else 0
         if end: names &= set(WORD.findall(l[end:]))
         for w in names: used[w].add(owner.get(i, ""))
     cut = set(); more = True
