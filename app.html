@@ -20753,11 +20753,13 @@ const handle = async (m, post) => {
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
     const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
+    // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
+    const placing = inv ? import(new URL("inverloch-gps.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Inverloch: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
     const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -23141,7 +23143,7 @@ const handle = async (m, post) => {
         if (yachtAsset && m.addParts) try { const Y = T.yachtClub = yachtAsset.installYachtClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => Y.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the yacht club could not be added", e); }  // (you climb over its rock wall)
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
-        if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
+        if (!OFF.has("gps")) try { T.gpsMore = placesAsset; T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); };
           // and in Jump to's place, top right; Jump to is gone (Ash, 10 December 2026: "Let's remove jump to and instead put gps there").
@@ -26620,6 +26622,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["The Glade's path, and the car park it goes to", "From your satellite picture: one path, along the lawn from the side of the Soundshell to the bottom of the wooden stairs, then down through the park to the car park. It's nearly 3 m wide all the way", -52, -181, -1.466, -0.06],
     ["The car park near the Glade", "Off Ramsey Boulevard, opposite St Kilda Street: in round a grass island, bays under the trees to the left, bays along the foreshore path to the right, and 7 more nose in off the road. No kerbs, sandy edges. You can drive in", -196.2, -135.4, -2.339, -0.12],
+    ["The GPS knows a lot more places", "Open the GPS: under the popular places there's War and history, Sport and play, Boats, beaches and walks, Parks and playgrounds, Help and services, Getting around, and Places to stay. Or type what you're after: netball, war, boat ramp, toilets, playground, dog, parking, bus. Jump stands you at the netball courts, the oval, the heritage walk, the surf club and a few more facing the right way", -183.5, -348.3, -0.574, 0.02],
     ["Eagles Nest, from the lookout", "Inverloch carries on west now: past the RACV resort, The Caves and Eagles Nest, to Shack Bay. This is the lookout on Eagles Nest's headland, with the rock stack below you. The car park, the shelter and the stairs down to the beach are behind you, and you can drive here along the coast road", -5168.6, 3704.6, -2.543, -0.24],
     ["Eagles Nest, up close", "On the rock platform: the stack is as long, wide and high as the LiDAR has it, with its two spires. Walk round it", -5143, 3789, -1.73, 0.17],
     ["The Caves", "Under the cliffs: four hollows in the rock you can step into, two facing you and two round the point", -4296, 2846, 1.02, 0.08],
@@ -68338,10 +68341,36 @@ float anNoise(vec2 p) {
           mooP.push({ name: nice(q.n), what: q.what || "", addr: f.addr || "", x: f.a[0] + (f.b[0] - f.a[0]) * mid + f.n[0] * 1.5, z: f.a[1] + (f.b[1] - f.a[1]) * mid + f.n[1] * 1.5 }); } } } catch {}
       try { for (const q of MOO_FOOD.p || []) { if (!q.n || q.la == null) continue; const [x, z] = m.fromLatLon(q.la, q.lo); mooP.push({ name: q.n, what: (KIND[q.k] || "Food") + (q.c ? ", " + q.c : ""), addr: q.a || "", x, z, food: true }); } } catch {}
       return mooP; };
+    // Inverloch's popular places (Ash, 13 December 2026: "In Inverloch add to the gps common things people would go to, like the pier"). Each
+    // where the model's own data has it: the pier from town.json's piers, the named buildings from its buildings (OpenStreetMap), the post
+    // office from Australia Post's address, and the rest from where the town's own pieces stand. Then the rest, from inverloch-gps.mjs
+    // (Ash, 23 December 2026: "Scan for other missing things in the gps like netball courts, skate park, war things, boat ramp, as many as you can find")
+    const invPlaces = () => { if (cfg.place !== "inv") return []; const LL = (lat, lon) => m.fromLatLon(lat, lon), TL = (x, z) => LL(...townLL(x, z)), M = T.gpsMore;
+      const pop = [
+        { text: "The pier", sub: "The jetty beside the boat ramp", x: 345.0, z: -136.6 },
+        { text: "The boat ramp", sub: "Rescue 31's home, at the top of the ramp", x: TOWN_SES_STAND[0], z: TOWN_SES_STAND[1] },
+        { text: "The surf beach", sub: "Inverloch Surf Life Saving Club", x: -2436, z: 1038 },
+        { text: "Eagles Nest", sub: "The car park above the rock stack, on the coast road", x: -5291, z: 3549 },
+        { text: "The Caves", sub: "The car park above the beach, on the coast road", x: -4331, z: 2660 },
+        { text: "Shack Bay", sub: "The car park, on the coast road", x: -6341, z: 3935 },
+        { text: "RACV Inverloch Resort", sub: "70 Cape Paterson-Inverloch Road", x: -3760, z: 1290, label: "RACV Inverloch Resort" },
+        { text: "The Glade", sub: "The soundshell and the market on market day", x: INV_GLADE_AT[0], z: INV_GLADE_AT[1] },
+        { text: "Bunurong Environment Centre", sub: "Shells, dinosaurs and the Qantassaurus out the front", x: TOWN_QANTY_HOME.x, z: TOWN_QANTY_HOME.z },
+        { text: "The Hub", sub: "Library and visitor information, 16 A'Beckett Street", x: -205, z: -407, label: "The Hub, A'Beckett Street" },
+        { text: "The Esplanade Hotel", sub: "1 A'Beckett Street", ...(([x, z]) => ({ x, z }))(TL(100, 57)), label: "Esplanade Hotel, A'Beckett Street" },
+        { text: "FoodWorks", sub: "The supermarket, Reilly Street", x: -119, z: -455, label: "FoodWorks, Reilly Street" },
+        { text: "The post office", sub: "68 Dixon Street", ...(([x, z]) => ({ x, z }))(LL(-38.631467, 145.716832)), label: "68 Dixon Street" },
+        { text: "The skate park", sub: "Reilly Street", x: -153, z: -441, label: "Skate park, Reilly Street" },
+        { text: "Inverloch RSL", sub: "", x: -346, z: -437 },
+        { text: "Inverloch Bowls Club", sub: "", x: 221, z: -151 },
+        { text: "Anderson Inlet Angling Club", sub: "", x: 1004, z: -277 },
+        { text: "Mitre 10", sub: "Hardware", x: -1092, z: -956 },
+        { text: "The SES shed", sub: "23 Bear Street", x: -996, z: -876.5, label: "23 Bear Street" }];
+      return [...pop.map(p => ({ ...p, words: M?.WORDS?.[p.text] || "" })), ...(M?.PLACES || [])].filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)); };
     // Where you could go, before you type (Ash, 23 November 2026: "On gps if I click it use a big model to show me suggested places I can
     // travel to"): the box opens big with home (Ash), places to eat, shops, the map's own places and people to see, nearest first
     const suggestions = () => { const [hx, hz] = here(), far = (x, z) => Math.hypot(x - hx, z - hz), dist = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`;
-      const near = (list, n) => list.map(p => ({ ...p, d: far(p.x, p.z) })).sort((a, b) => a.d - b.d).slice(0, n).map(p => ({ text: p.text, sub: [dist(p.d), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text }));
+      const near = (list, n) => list.map(p => ({ ...p, d: far(p.x, p.z) })).sort((a, b) => a.d - b.d).slice(0, n).map(p => ({ text: p.text, sub: [dist(p.d), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text, look: p.look }));
       const out = [], group = (head, list) => { if (list.length) out.push({ head }, ...list); }, seen = new Set(), once = p => { const k = p.text.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; };
       try { out.push(...(G.extras?.() || [])); } catch {}  // what was in Jump to, first (set by the town)
       // (more of each, and two more groups: what you can ride or fly, where it waits, and Inverloch's town centre shops. Ash, 25 November
@@ -68350,31 +68379,10 @@ float anNoise(vec2 p) {
         if (isAsh()) { seen.add("6 beaudesert road"); group("Home", [{ text: "6 Beaudesert Road", sub: dist(far(-262.4, -991.1)), x: -262.4, z: -991.1, label: "6 Beaudesert Road, Moorooka" }]); }
         const mp = mooPlaces(); group("Places to eat", near(mp.filter(p => p.food).map(p => ({ text: p.name, sub: p.what, x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name })).filter(once), 10));
         group("Shops", near(mp.filter(p => !p.food).map(p => ({ text: p.name, sub: p.what, x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name })).filter(once), 10)); }
-      // Inverloch's popular places, before you type (Ash, 13 December 2026: "In Inverloch add to the gps common things people would go to,
-      // like the pier"). Each where the model's own data has it: the pier from town.json's piers, the named buildings from its buildings
-      // (OpenStreetMap), the post office from Australia Post's address, and the rest from where the town's own pieces stand
-      if (cfg.place === "inv") try { const LL = (lat, lon) => m.fromLatLon(lat, lon), TL = (x, z) => LL(...townLL(x, z));
-        const pop = [
-          { text: "The pier", sub: "The jetty beside the boat ramp", x: 345.0, z: -136.6 },
-          { text: "The boat ramp", sub: "Rescue 31's home, at the top of the ramp", x: TOWN_SES_STAND[0], z: TOWN_SES_STAND[1] },
-          { text: "The surf beach", sub: "Inverloch Surf Life Saving Club", x: -2436, z: 1038 },
-          { text: "Eagles Nest", sub: "The car park above the rock stack, on the coast road", x: -5291, z: 3549 },
-          { text: "The Caves", sub: "The car park above the beach, on the coast road", x: -4331, z: 2660 },
-          { text: "Shack Bay", sub: "The car park, on the coast road", x: -6341, z: 3935 },
-          { text: "RACV Inverloch Resort", sub: "70 Cape Paterson-Inverloch Road", x: -3760, z: 1290, label: "RACV Inverloch Resort" },
-          { text: "The Glade", sub: "The soundshell and the market on market day", x: INV_GLADE_AT[0], z: INV_GLADE_AT[1] },
-          { text: "Bunurong Environment Centre", sub: "Shells, dinosaurs and the Qantassaurus out the front", x: TOWN_QANTY_HOME.x, z: TOWN_QANTY_HOME.z },
-          { text: "The Hub", sub: "Library and visitor information, 16 A'Beckett Street", x: -205, z: -407, label: "The Hub, A'Beckett Street" },
-          { text: "The Esplanade Hotel", sub: "1 A'Beckett Street", ...(([x, z]) => ({ x, z }))(TL(100, 57)), label: "Esplanade Hotel, A'Beckett Street" },
-          { text: "FoodWorks", sub: "The supermarket, Reilly Street", x: -119, z: -455, label: "FoodWorks, Reilly Street" },
-          { text: "The post office", sub: "68 Dixon Street", ...(([x, z]) => ({ x, z }))(LL(-38.631467, 145.716832)), label: "68 Dixon Street" },
-          { text: "The skate park", sub: "Reilly Street", x: -153, z: -441, label: "Skate park, Reilly Street" },
-          { text: "Inverloch RSL", sub: "", x: -346, z: -437 },
-          { text: "Inverloch Bowls Club", sub: "", x: 221, z: -151 },
-          { text: "Anderson Inlet Angling Club", sub: "", x: 1004, z: -277 },
-          { text: "Mitre 10", sub: "Hardware", x: -1092, z: -956 },
-          { text: "The SES shed", sub: "23 Bear Street", x: -996, z: -876.5, label: "23 Bear Street" }];
-        group("Popular places", near(pop.filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)).filter(once), pop.length)); } catch {}
+      if (cfg.place === "inv") try { const all = invPlaces(), M = T.gpsMore; group("Popular places", near(all.filter(p => !p.group).filter(once), all.length));
+        // (then the rest by what they are, each nearest first; the many small ones, such as toilets and car parks, come up when you type)
+        for (const g of M?.GROUPS || []) group(g, near(all.filter(p => p.group === g && !p.quiet && once(p)), all.length));
+        for (const p of all) for (const n of p.is || []) seen.add(n); for (const n of M?.SAME || []) seen.add(n); } catch {}
       if (cfg.place === "inv") try { const T6 = INV_TOWN.s || [], named = T6.filter(q => typeof q[4] === "string" && q[4].trim()).map(q => { const [x, z] = m.fromLatLon(...townLL(q[0], q[1]));
           const n = q[4].trim(), t = n === n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s&-])[a-z]/g, c => c.toUpperCase()) : n; return { text: t, sub: "In the town centre", x, z, label: `${t}, Inverloch` }; });
         const shops = mooPlaces().map(p => ({ text: p.name, sub: p.what, x: p.x, z: p.z, label: `${p.name}, ${p.addr}` }));  // (who's there now, with what each one is)
@@ -68394,10 +68402,13 @@ float anNoise(vec2 p) {
       return out; };
     // suggestions: places on this map first, then addresses
     const local = q => { const w = q.toLowerCase().trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [];
-      const pl = G.places.filter(p => p.walk && (p.name || "").toLowerCase().includes(w)).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z }));
+      const [hx, hz] = here(), own = invPlaces(), mine = (T.gpsMore?.find?.(q, own, hx, hz) || []).slice(0, 8).map(p => ({ text: p.text, sub: p.sub, x: p.x, z: p.z, label: p.label || p.text, look: p.look }));  // (Inverloch's own list first, by name or by what it is: "toilets", "war", "dog")
+      const same = new Set([...own.flatMap(p => p.is || []), ...(T.gpsMore?.SAME || [])]);
+      const spots = G.places.filter(p => p.walk && (p.name || "").toLowerCase().includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z }));
+      const pl = [...mine, ...spots.filter(p => !mine.some(o => o.text.toLowerCase() === p.text.toLowerCase()))];
       const seen = new Set(pl.map(p => p.text.toLowerCase())), mp = mooPlaces(), hit = p => !seen.has(p.name.toLowerCase()) && !pl.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 25 && (o.text.toLowerCase().includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(o.text.toLowerCase()))) && (seen.add(p.name.toLowerCase()), true);
-      const named = mp.filter(p => p.name.toLowerCase().includes(w)), kind = w.length >= 3 ? mp.filter(p => !p.name.toLowerCase().includes(w) && `${p.what} ${p.also || ""}`.toLowerCase().includes(w)) : [];
-      for (const p of [...named, ...kind]) { if (pl.length >= 6) break; if (hit(p)) pl.push({ text: p.name, sub: [p.what, p.addr].filter(Boolean).join(" · ") || (cfg.place === "inv" ? "In Inverloch" : "In Moorooka"), x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name }); }
+      const named = mp.filter(p => p.name.toLowerCase().includes(w)), kind = w.length >= 3 ? mp.filter(p => !p.name.toLowerCase().includes(w) && (cfg.place === "inv" ? ` ${p.what} ${p.also || ""}`.toLowerCase().includes(" " + w) : `${p.what} ${p.also || ""}`.toLowerCase().includes(w))) : [];
+      for (const p of [...named, ...kind]) { if (pl.length >= (mine.length ? 10 : 6)) break; if (hit(p)) pl.push({ text: p.name, sub: [p.what, p.addr].filter(Boolean).join(" · ") || (cfg.place === "inv" ? "In Inverloch" : "In Moorooka"), x: p.x, z: p.z, label: p.addr ? `${p.name}, ${p.addr}` : p.name }); }
       const sts = net && st.length >= 3 ? [...net.mid].filter(([nm]) => nm.toLowerCase().startsWith(st) || nm.toLowerCase().includes(" " + st)).slice(0, 3).map(([nm, v]) => ({ text: nm, sub: "The street (its middle)", x: v.x, z: v.z })) : [];
       return [...pl, ...sts]; };
     const QLD = cfg.place !== "inv";
@@ -68428,7 +68439,8 @@ float anNoise(vec2 p) {
       if (T.car.drivePath?.(R.pts.slice(Math.max(0, R.i - 2) * 2), { hoon: true })) { R.dest.auto = R.dest.was = true; R.t0 = performance.now(); toast("Autodrive's got it.", 1600); }
       else toast("Autodrive can't take over here. Drive onto the line and try again.", 3000); goShow(); };
     // Jump: on your feet at the place, or the nearest clear spot to it (an address is often inside its building), facing it
-    const jumpThere = (x, z, label) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)); let px = x, pz = z;
+    const jumpThere = (x, z, label, look) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)); let px = x, pz = z;
+      if (look && !blocked(look[0], look[1])) { T.standAt?.(look[0], look[1], look[2]); toast(`You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
       if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
       const moved = Math.hypot(x - px, z - pz) > 0.5; T.standAt?.(px, pz, moved ? Math.atan2(-(x - px), -(z - pz)) : F.yaw); toast(`You're at ${label}.`, 2200); };
     const pick = async i => { const s = items[i]; if (!s) return;
@@ -68442,7 +68454,7 @@ float anNoise(vec2 p) {
           [x, z] = m.fromLatLon(lat, lon); }
         await load(); if (dead) return; const b = net.bb;
         if (!(x > b[0] && x < b[2] && z > b[1] && z < b[3])) return say("That's outside this map. Pick somewhere in town.");
-        if (how === "jump") { G.close(); G.stop?.(); jumpThere(x, z, s.label || s.text); return; }
+        if (how === "jump") { G.close(); G.stop?.(); jumpThere(x, z, s.label || s.text, s.look); return; }
         lastPick = { x, z, label: s.label || s.text, auto: how === "auto" }; G.close();
         // from Free view, back down to Explore first: where you were, or back in what you were in (Ash, 3 December 2026: "When I'm in free
         // view and I use gps, automatically go back to explore")
