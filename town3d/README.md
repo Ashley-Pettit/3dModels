@@ -5491,6 +5491,28 @@ edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further 
   the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
 - **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
 
+## Inverloch: inside the arcade at 10 A'Beckett Street (23 December 2026)
+
+Ash, with a picture from the street: "try to render inside this arcade, look for photos online"; then "free choice is not there anymore" and "for 3d modelling always ignore sources more than 2
+years out of date unless i ask". It was a bare passage, square to the map.
+
+- **`town3d/inverloch-arcade.mjs`** is the inside: walls, floor, ceilings, two skylights, the shops' windows, The Larder's courtyard. All drawn by hand; no picture of anyone's is in it.
+- **Looked at, on Google Maps:** Coastal Clippers & Cuts' two photos of the walkway, May 2026; a visitor's photo of the courtyard, January 2025; Street View at both ends, October 2025; the
+  satellite view for where the skylights and the ways in are. Left out for their age: Travel Victoria's undated photo of the courtyard and one of October 2021 with FreeChoice's sign (Inverloch General Store now).
+- **It runs at the building's own angle,** about 8 degrees off the map's, which is how the skylights line up with it. So the way in from the car park is 3.9 m further east than it was, and the
+  one on A'Beckett Street 2.4 m further west. `INV_TOWN.b`'s two buildings stand either side of it: `WEST` and `EAST` in the module are the same corners, and the test holds them together.
+- **Estimated:** every size, to 30 cm or so. **Hardly seen:** the front half, between the glass partition and A'Beckett Street, so it has its skylight and the two shops beside it, and nothing
+  made up. Who has the two shops at the south end of the walkway isn't known (Gluten Free 4U is in there somewhere), so they've no names. The way through the partition and the
+  front doors are wider than the real ones, so you can walk through held sideways on a phone.
+- **On the street,** from Street View, October 2025: Jeminy, Bliss in Inverloch, The Larder's sign over the doors, Inverloch General Store. Vaughan's Cafe Deli and Beaches & Cream were guesses.
+- **How it's drawn:** 9,500 triangles in six pieces, three pictures (5 MB on the graphics chip). The sun doesn't light it: with that, ceilings go the green of the grass. `light(u, w, h)` works out how light
+  each spot is from the doors, the skylights and the ceiling lights, once, as it's made. The roof is lit as the others are, and casts a shadow, or the sun gets through onto the footpath out the front.
+- **Feet:** `T.deckAt` has its floor, for you and the people walking about. **Their way through it** is `tools/walkers/arcade_line.mjs` (from `WALK`): run it after `inverloch_walks.py`.
+- Verandah roofs start just inside the shops' faces now, not on the line behind them: where two met, their ends were in the same plane.
+
+Checked: `tools/test-inverloch-arcade.mjs`; walked through and round the courtyard against the town's real walls at every width a view can need; `tools/flicker/check.js inverloch ... -120 -374 24`; by eye at
+phone and desktop size, on Auto and Ultra. Not on a real iPhone.
+
 ## Inverloch: what the GPS knows (23 December 2026)
 
 Ash: "update the gps so it knows about new locations including these" and "Scan for other missing things in the gps like netball courts, skate park, war things, boat ramp, as many as you can find".

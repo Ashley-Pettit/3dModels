@@ -58,8 +58,9 @@ export const SHOPS = [
   { n: "Inverloch Palace", k: "Chinese restaurant", a: "2 A'Beckett Street", f: [-68.9, -350.6, -78.2, -352.0] },
   { n: "Inlet Fish & Chips", k: "Fish and chips", a: "4 A'Beckett Street", p: "03 5674 1820", s: "osm", f: [-78.2, -352.0, -93.8, -354.3] },
   { n: "Paperplay", k: "Toys, papers and stationery", as: "newsagent books cards", a: "Shops E and F, 10 A'Beckett Street", p: "03 5674 1177", h: "Mo-Fr 07:30-17:00; Sa 08:00-16:00; Su 08:00-14:30", ph: "off", t: "It takes the tennis court bookings too.", w: "https://www.newsxpress.com.au/store/paperplay-inverloch", s: "news", f: [-105.6, -354.9, -113.2, -356.9] },
-  { n: "Beaches & Cream", k: "Shop", a: "10 A'Beckett Street", f: [-113.2, -356.5, -118.1, -357.1] },
-  { n: "Vaughan's Cafe Deli", k: "Cafe", as: "coffee", a: "Shop H, 10 A'Beckett Street", t: "The Larder gives this address, 10H, as its own now, so Vaughan's may have gone.", f: [-121.5, -357.5, -129.9, -358.5] },
+  { n: "Inverloch General Store", k: "Convenience store", as: "milk drinks lollies", a: "10 A'Beckett Street", f: [-113.2, -356.5, -120.8, -357.4] },
+  { n: "Bliss in Inverloch", k: "Women's clothing", as: "clothes fashion boutique", a: "10C A'Beckett Street", w: "https://www.blissininverloch.com.au/", f: [-123.6, -357.7, -126.7, -358.1] },
+  { n: "Jeminy Hair & Health", k: "Hairdresser", as: "hair haircut salon", a: "10 A'Beckett Street", f: [-126.7, -358.1, -129.9, -358.5] },
   { n: "Homes & Acreage", k: "Real estate", a: "10A A'Beckett Street", p: "1300 077 557", w: "https://homesacreage.com.au/", s: "own", f: [-133.8, -359.2, -140.4, -360.1] },
   { n: "TerryWhite Chemmart", k: "Pharmacy", as: "chemist scripts", a: "1/12 A'Beckett Street", p: "03 5674 1652", h: "Mo-Fr 08:30-17:30; Sa 09:00-14:00; Su 09:00-13:00", w: "https://terrywhitechemmart.com.au/stores/terrywhite-chemmart-inverloch", s: "own",
     x: { "2026-12-24": "08:30-16:30", "2026-12-25": "off", "2026-12-26": "09:00-14:00", "2026-12-28": "09:00-15:00", "2026-12-31": "08:30-16:30", "2027-01-01": "09:00-14:00", "2027-01-26": "09:00-14:00" },
@@ -69,7 +70,8 @@ export const SHOPS = [
   { n: "Inverloch Community House", k: "At the Hub", a: "16 A'Beckett Street", p: "03 5674 2444", h: "Mo-Fr 10:00-14:00", s: "guide", f: [-178.5, -412.0, -180.6, -399.0] },
   // Reilly Street, and behind the shops
   { n: "Soleil Skin & Beauty", k: "Skin and beauty", a: "2 Reilly Street", p: "0493 833 700", h: "Tu-We 09:30-17:30; Th 09:30-19:00; Fr 09:30-18:00; Sa 09:00-13:00", w: "https://www.soleilskinandbeauty.com/", s: "guide", f: [-151.1, -383.8, -148.9, -398.4] },
-  { n: "The Larder", k: "Cafe, deli and food store", as: "coffee breakfast", a: "10H A'Beckett Street", p: "0432 062 388", h: "Mo-Fr 08:00-15:30; Sa-Su 08:00-14:00", t: "The easiest parking is off Reilly Street.", w: "https://www.thelarderinverloch.com.au/", s: "own", f: [-136.9, -396.4, -121.5, -393.9] },
+  { n: "The Larder", k: "Cafe, deli and food store", as: "coffee breakfast", a: "10H A'Beckett Street", p: "0432 062 388", h: "Mo-Fr 08:00-15:30; Sa-Su 08:00-14:00", t: "The easiest parking is off Reilly Street.", w: "https://www.thelarderinverloch.com.au/", s: "own", f: [-136.9, -396.4, -117.5, -393.2] },
+  { n: "Coastal Clippers & Cuts", k: "Barber and hairdresser", as: "hair haircut beard", a: "In the arcade, 10 A'Beckett Street", w: "https://www.coastalclipperscuts.com.au/", f: [-115.5, -384.8, -114.9, -388.8] },
   { n: "Framed Inverloch", k: "Picture framing", a: "Shop K, 10 A'Beckett Street", p: "0409 809 855", t: "By appointment.", w: "https://www.framedinverloch.com/", s: "guide", f: [-111.8, -392.4, -102.8, -390.9] },
   { n: "FoodWorks", k: "Supermarket", as: "groceries food milk bread", a: "10-12 Reilly Street", p: "03 5674 1482", h: "Mo-Sa 07:30-19:30; Su 07:30-19:00", w: "https://inverloch-shop.foodworks.com.au/", s: "own", f: [[-96.6, -439.8, -143.7, -445.3], [-143.7, -445.3, -140.1, -476.1]] },
   // Ramsey Boulevard and The Esplanade
