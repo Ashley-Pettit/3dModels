@@ -4860,3 +4860,16 @@ Williams Street, the Esplanade Hotel's corner and Ramsey Boulevard were each in 
 (`INV_PAVE_CLEAR`) and each place is one piece from the wall to the kerb (`invCentreFootpaths`). How it works, and what to look out for when
 adding a shop with paving in front, is in [inverloch-footpaths.md](inverloch-footpaths.md): in short, clear the model's path first, lay
 one piece, and don't add a slab of its own for each shop.
+
+## Inverloch: where people walk, Reilly Street's kerb, the Espy's road line and Rescue 31 (23 December 2026)
+
+- **People** (Ash: "In Inverloch now the footpaths have been updated, update how the pedestrians walk"). They paced lines 2.2 m out from the old
+  shopfronts, by then through parking bays. `inverloch-walks.json` is every footpath in town as joined-up lines, 44 km in 35 KB: round the centre it's worked
+  out from what the town really has on the ground, elsewhere from the mapped footpaths, cut at every street. **After changing a footpath, run
+  `tools/walkers/inverloch_surfaces.js` and `inverloch_walks.py` again and raise its `?v=`** (`tools/test-inverloch-walks.mjs` checks both). `townWalkers` takes
+  any way at a join, keeps left, and keeps ten people (six on a phone) within 190 m of you. Eight of the model's own people stood on asphalt and are left out (`strays`).
+- **Reilly Street across from FoodWorks** ("Fix footpath and car"): the town centre's street was narrower than the model's where they meet, so its kerbs
+  stopped 65 cm (west) and 26 cm (east) out in the road. They ease out over the last 13 m (`reillyLayout`, `join`). The yellow car was right; the kerb wasn't.
+- **A'Beckett Street outside the Esplanade Hotel** ("Fix this road line"): the centre's edge cut a dash to a stub. `invABeckettJoin` lays the whole of it.
+- **Rescue 31** (`townSesParts("boat")`): rebuilt from Ash's photo from above. The back deck is open now, 62 cm down, so the boat lifts and noses up less at
+  speed: keep its floor (`FLOOR`) over the water if you change how it rides.
