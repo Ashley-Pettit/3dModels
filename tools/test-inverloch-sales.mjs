@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BOARD, CLOSE, boards, hit, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
+import { BOARD, CLOSE, SHEET, boards, hit, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), raw = text("town3d/inverloch-sales.json"), file = JSON.parse(raw), list = read(file), app = text("app.html"), town = JSON.parse(text("town3d/town.json"));
 
@@ -20,11 +20,14 @@ test("the list is what sales.csv makes, and the page asks for this one", () => {
   const rows = text("tools/inverloch/sales.csv").trim().split(/\r?\n/).slice(1); assert.equal(rows.length, list.length); for (const s of list) assert.ok(rows.some(r => r.includes(s.link)), s.address);
   assert.ok(app.includes("inverloch-sales.json?v=" + createHash("md5").update(raw).digest("hex").slice(0, 8)), "run tools/inverloch/sales.py");
 });
-test("each board stands by a street, off the road, facing it, with room to the next", () => {
-  const roads = town.roads.filter(r => r[0] <= 5).map(r => [r[5], r[3] / 20]);
-  for (const s of list) { let best = Infinity, faces = false; for (const [p, half] of roads) for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ux = p[i + 2] / 10 - ax, uz = p[i + 3] / 10 - az, t = Math.max(0, Math.min(1, ((s.x - ax) * ux + (s.z - az) * uz) / (ux * ux + uz * uz || 1))), dx = ax + ux * t - s.x, dz = az + uz * t - s.z, d = Math.hypot(dx, dz) - half; best = Math.min(best, d); if (d < 14 && (dx * s.nx + dz * s.nz) / Math.hypot(dx, dz) > .9) faces = true; }
-    assert.ok(best > 1.8 && best < 14, `${s.address}: ${best.toFixed(1)} m from the road`); assert.ok(faces, `${s.address} doesn't look square at a street`); /* (on a corner the other street can be the nearer one) */ }
+test("each board stands on its own block, off the road, with room to the next, and its number on it", () => {
+  const places = JSON.parse(text("tools/inverloch/sales-places.json")), roads = town.roads.filter(r => r[0] <= 5).map(r => [r[5], r[3] / 20]);
+  const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > z) !== (R[j][1] > z) && x < (R[j][0] - R[i][0]) * (z - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };
+  let street = 0; for (const s of list) { if (!inside(places[s.address].block, s.x, s.z)) { assert.match(s.address, /^Lot |^\d+[A-Za-z]\b|\//, `${s.address} isn't on its own block`); street++; }  // (a unit behind another house has its sign at the street)
+    let best = Infinity; for (const [p, half] of roads) for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ux = p[i + 2] / 10 - ax, uz = p[i + 3] / 10 - az, t = Math.max(0, Math.min(1, ((s.x - ax) * ux + (s.z - az) * uz) / (ux * ux + uz * uz || 1))); best = Math.min(best, Math.hypot(ax + ux * t - s.x, az + uz * t - s.z) - half); } assert.ok(best > 1.6, `${s.address}: ${best.toFixed(1)} m from a road`); }
+  assert.ok(street < 15, `${street} at the street`);
   for (let i = 0; i < list.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(list[i].x - list[j].x, list[i].z - list[j].z) > 2.5, `${list[i].address} and ${list[j].address}`);
+  assert.deepEqual(["12 Bayview Avenue", "2/21 Lavington Street", "7a Halford Street", "Lot 2, 14 Norman Road", "5765-5775 Bass Highway"].map(number), ["12", "2/21", "7A", "Lot 2", "5765-5775"]); assert.ok(SHEET.art[1] + 6 + Math.ceil(list.length / SHEET.cols) * (SHEET.cell[1] + 2) <= SHEET.h + 2, "no room on the drawing for every number");
 });
 test("a click on a board finds it, and one beside or over it doesn't", () => {
   const s = list[0], y0 = list.map(() => 10), eye = { x: s.x + s.nx * 6, y: 11.6, z: s.z + s.nz * 6 }, at = (a, y) => { const d = [s.x + s.nz * a - eye.x, y - eye.y, s.z - s.nx * a - eye.z], l = Math.hypot(...d); return d.map(v => v / l); };
