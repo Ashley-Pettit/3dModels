@@ -12452,13 +12452,13 @@ const handle = async (m, post) => {
         if (e.code === "KeyR") { if (F.hot?.r) F.hot.r(); else { F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } }
       },
       keyup: e => F.keys.delete(e.code),
-      blur: () => { F.keys.clear(); F.held?.clear(); F.rmb = false; F.mw = 0; BS.town?.car?.rexFire?.(false); },
+      blur: () => { F.keys.clear(); F.held?.clear(); F.mw = 0; BS.town?.car?.rexFire?.(false); },
       mousemove: e => { if (document.pointerLockElement === canvas) look(e.movementX, e.movementY, 0.0024); },
       pointerdown: e => {
         // (a thumb the phone has just given back to a stick, landing on the view: the stick has it, so it doesn't look round or steer too)
         if (e.pointerType !== "mouse" && F.joys?.some(j => j.claims?.(e.clientX, e.clientY))) return;
         // desktop: drag to look (no mouse capture, so the buttons can always be clicked)
-        if (e.pointerType === "mouse" && F.mix && e.button === 2) { F.rmb = !F.mouseWalk?.(); /* (Google Maps style on foot: the right button walks you back, below) */ try { canvas.setPointerCapture(e.pointerId); } catch {} if (document.pointerLockElement === canvas) { BS.town?.car?.rexRoll?.(); /* (the boss fight, in the choppa: a barrel roll) */ return; } }
+        if (e.pointerType === "mouse" && F.mix && e.button === 2) { /* (it doesn't walk you: Ash, 23 December 2026, "Remove right click moving forward, that's a bug") */ try { canvas.setPointerCapture(e.pointerId); } catch {} if (document.pointerLockElement === canvas) { BS.town?.car?.rexRoll?.(); /* (the boss fight, in the choppa: a barrel roll) */ return; } }
         if (e.pointerType === "mouse") { F.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), ts: e.timeStamp, b: e.button }; try { canvas.setPointerCapture(e.pointerId); } catch {} canvas.style.cursor = "grabbing";
           // the boss fight: the left button fires, held (anywhere while the mouse is looking round; on the dinosaur when it's free, and in
           // a car you still drive as you hold it)
@@ -12500,7 +12500,7 @@ const handle = async (m, post) => {
         if (t.move) { F.stick.x = bsClamp((e.clientX - t.sx) / 55, -1, 1); F.stick.y = bsClamp(-(e.clientY - t.sy) / 55, -1, 1); }
         else look(e.clientX - t.x, e.clientY - t.y, 0.006);
         t.x = e.clientX; t.y = e.clientY; e.preventDefault(); },
-      pointerup: e => { if (e.button === 2 || !(e.buttons & 2)) F.rmb = false; const D = F.drag; F.drag = null; canvas.style.cursor = F.simple ? "pointer" : "";
+      pointerup: e => { const D = F.drag; F.drag = null; canvas.style.cursor = F.simple ? "pointer" : "";
         if (D?.fire) BS.town?.car?.rexFire?.(false);
         // (a quick right click, the mouse free, in the choppa against Mumma: a barrel roll to that side of the screen)
         if (D && !D.car && e.pointerType === "mouse" && D.b === 2 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 400) BS.town?.car?.rexRoll?.(e.clientX);
@@ -12543,13 +12543,13 @@ const handle = async (m, post) => {
     // on foot in Google Maps style on a computer: the mouse walks you as it drives the car (mwGo, mwSteer: F.mw is 1 ahead, -1 back)
     F.mouseWalk = () => desk && document.pointerLockElement !== canvas && document.body.classList.contains("bsgmap") && !!BS.town?.walk && !BS.town?.car?.in && !BS.town?.admin?.tool && !/\bbsheld\b/.test(document.body.className);
     const mwSteer = D => { F.lookStick.x = mdAxis((D.x ?? D.sx) - innerWidth / 2, innerWidth * 0.25) * 0.75; F.mw = D.b === 2 ? -1 : 1; };
-    const mwGo = D => { D.on = true; F.mdOn = true; F.rmb = false; F.goTo = null; canvas.style.cursor = "crosshair"; mwSteer(D); };
+    const mwGo = D => { D.on = true; F.mdOn = true; F.goTo = null; canvas.style.cursor = "crosshair"; mwSteer(D); };
     // a short tutorial (Ash, 17 November 2026: "At the start offer players a short tutorial to learn the controls"): a card at the top, one
     // thing at a time, each step ticked off by doing it (or Next); Skip ends it. Finished once, it isn't offered again
     F.on.tutorial = () => { F.on.tutEnd?.(); const T = BS.town; if (!T?.on) return; if (!T.walk) T.toMode?.(true);  // (Moorooka opens in Free view: the tutorial starts on foot)
       const STEPS = desk ? [
         ["Look around", "Click the view, then move the mouse.", () => F.tutTurn > 1.2],
-        ["Walk", "Hold W, or hold the right mouse button. A S D step left, back and right.", () => F.tutWalk > 8],
+        ["Walk", "Hold W. A S D step left, back and right.", () => F.tutWalk > 8],
         ["Scroll to move", "Scroll the wheel up to go forwards, down to go back. It works in cars and helicopters too.", () => F.wheelN - F.tutWheel0 >= 3],
         ["Jump", "Press Space.", () => (F.jumpH || 0) > 0.05],
         ["Free view", "Press F to see the whole town from above. Press F again to come back to where you were.", () => F.tutExplored && T.walk],
@@ -12660,10 +12660,10 @@ const handle = async (m, post) => {
     // nothing new needs a key, so the two can become one later. Chosen at the start of each game; the last choice is remembered
     // and a third, Mixed (Ash, 17 November 2026: "Gamer default, add a 3rd one which is a combined thing trying to make mainly gamer but
     // add btns like right click to moves forward or scroll wheel for w s while walking"): Gamer, plus the right button held walks you
-    // forwards and the scroll wheel steps you forwards and back
+    // forwards and the scroll wheel steps you forwards and back (the right button no longer walks you: Ash, 23 December 2026)
     // (then just Mixed, no choosing: Ash, 17 November 2026, "Remove the options but instead just keep mixed. Make scroll wheel up and down
     // always bound to w s so that they work the same in cars and helicopters. At the start offer players a short tutorial")
-    F.ctl = desk ? "mix" : "gamer"; F.simple = desk && bsEarthCtl(); F.mix = desk; F.rmb = false;  // (F.simple: Google Earth style, where the mouse is never taken over)
+    F.ctl = desk ? "mix" : "gamer"; F.simple = desk && bsEarthCtl(); F.mix = desk;  // (F.simple: Google Earth style, where the mouse is never taken over)
     F.goTo = null;
     // (never with Google Maps controls: you drag to look, and the mouse stays free for the menus. Ash, 21 November 2026, "the mouse unlock
     // kicks in so i cant use the menu easily")
@@ -12684,7 +12684,7 @@ const handle = async (m, post) => {
     F.on.swapLock = () => { if (!BS.town?.on || !desk || F.simple || !BS.town.walk) return; if (document.pointerLockElement) { F.userLocked = true; document.exitPointerLock?.(); } else { F.userLocked = false; grab(); } };
     // A quick right click swaps them (Ash, 14 December 2026: "Change K to be right click (toggles mouse between camera or menu pointer)").
     // Only a click: pressed and let go within 0.35 s without the mouse moving, on the view, so a right drag still turns the view, a held
-    // right button still brakes or walks you back, and not in the boss fight, where a right click is a barrel roll.
+    // right button in a car still brakes, and not in the boss fight, where a right click is a barrel roll.
     F.on.rDown = e => { F.rc = null; if (e.pointerType !== "mouse" || e.button !== 2 || !desk || F.simple || !BS.town?.on || BS.town.admin?.tool) return;
       if (!document.pointerLockElement && e.target !== canvas && e.target !== $("bsTown")) return;  // (the view, or the map over it in Free view)
       F.rc = { t: performance.now(), x: e.clientX, y: e.clientY, moved: 0 }; };
@@ -12936,7 +12936,7 @@ const handle = async (m, post) => {
     // (F.pin: a ghost in the T-rex fight being brought back stands still, whatever the stick and the keys say: townCar. The sticks themselves
     // aren't touched, so a thumb held on one walks you off the moment you're let go)
     const pin = !!(F.pin && F.walk); if (pin) { F.goTo = F.faceTo = null; if (F.wv) F.wv = [0, 0]; }
-    const f = pin ? 0 : (has("KeyW", "ArrowUp") || (F.rmb && F.walk) ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0) + F.stick.y + (F.walk && F.mw ? F.mw : 0);
+    const f = pin ? 0 : (has("KeyW", "ArrowUp") ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0) + F.stick.y + (F.walk && F.mw ? F.mw : 0);
     const r = pin ? 0 : (has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0) + F.stick.x;
     const u = (F.walk ? 0 : (has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0)) + F.vert;  // Space up, C down (flying; on foot Space jumps: Ash, 16 November 2026, "On pc remove c and space for up down when walking. Make space bar for jump")
     const lk = Math.min(dt, 0.1);  // the look stick turns you, faster the further it's pushed
@@ -12946,7 +12946,7 @@ const handle = async (m, post) => {
     const lim = F.lim || [-420, 420, -420, 200];  // the area you can fly in (Norman Road has its own)
     // on foot with the keys (a computer): a walk, Shift to run, easing in and out, and a little bob of the head (Ash, 15 November 2026:
     // "On pc make the game feel more natural when walking"); on a phone, the stick, as before
-    const kb = F.walk && !pin && !F.stick.x && !F.stick.y && (F.rmb || F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
+    const kb = F.walk && !pin && !F.stick.x && !F.stick.y && (F.mw || has("KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"));
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
     const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
@@ -13855,7 +13855,7 @@ const handle = async (m, post) => {
       while (!dead && BS.town === T && !signal?.aborted) {
         const fly = BS.fly, now = performance.now();
         if (fly?.joys?.some(joy => joy.held()) || fly?.touches?.size || movementKeys.some(key => fly?.keys?.has(key)) ||
-            fly?.drag || fly?.rmb || fly?.vert || fly?.mw || fly?.boost || fly?.hand || fly?.jumpBtn || fly?.sprint ||
+            fly?.drag || fly?.vert || fly?.mw || fly?.boost || fly?.hand || fly?.jumpBtn || fly?.sprint ||
             T.car?.passengerBoostHeld?.() || T.car?.bossFireHeld?.() || T.mapGestureHeld?.()) lastHeld = now;
         if (now - lastHeld >= 350) break;
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -26596,6 +26596,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Links straight to a place", "Open https://inverloch.prime3d.au/lions-den and you're here, looking at the Lions Den. 25 places have one, with their own picture when you share them: skate-park, jetty, espy, clock, dinosaur and more. For anywhere else, tap Join a friend, then Link to this spot", -175.4, -601.5, 0.864, 0.03],
+    ["Right click doesn't walk you", "On a computer, a right click used to walk you forwards as well. Now it only swaps the mouse between moving the camera and a pointer for the menus. W or the scroll wheel walks you. Right drag still zooms in Free view, and the right button still brakes in a car", 39.2, 19.9, -1.72, 0.0],
     ["The Glade's wooden stairs, on their own", "Below the rainbow playground: the concrete path that ran beside the stairs is gone, and it's grass there now. Boards along the flat, then steps down with handrails. Walk down them", -72.2, -190.2, -1.75, -0.12],
     ["Dinosaur facts in two halves on a phone", "Call the Qantassaurus (Dino, come!) on a phone and walk with him: a long fact comes up in two parts, one after the other, so each covers about half as much of the screen. The same as before on a computer", -70.27, -279.35, 2.2, -0.15],
     ["The Qantassaurus is life size and follows you", "About 1.8 m long and 1 m tall now, like the real one, and he isn't ridden any more. Press Dino, come! (H) and he walks with you, a little way ahead, round walls and fences, and catches up if you drive off. Dino, home sends him back to the Environment Centre. The dinosaur facts come up while he's with you", -70.27, -279.35, 2.2, -0.15],
@@ -26868,6 +26869,7 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Link to this spot", "Tap Join a friend, then Link to this spot: it copies (or shares, on a phone) a link that opens the town right where you're standing, looking the same way. From Free view it opens at the same height", 5754.2, -13194.7, 0.292, -0.05],
+    ["Right click doesn't walk you", "On a computer, a right click used to walk you forwards as well. Now it only swaps the mouse between moving the camera and a pointer for the menus. W or the scroll wheel walks you. Right drag still zooms in Free view, and the right button still brakes in a car", 6178.9, 10932.2, 2.880, 0.0],
     ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", 5754.2, -13194.7, 0.292, -0.05],
     ["Race your friends again", "Open GPS, pick Race around Logan, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", 5754.2, -13194.7, 0.292, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", 390.5, 44.5, -2.486, -0.12],
@@ -26954,6 +26956,7 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Link to this spot", "Tap Join a friend, then Link to this spot: it copies (or shares, on a phone) a link that opens the town right where you're standing, looking the same way. From Free view it opens at the same height", -168.7, -278.9, 0.265, -0.05],
+    ["Right click doesn't walk you", "On a computer, a right click used to walk you forwards as well. Now it only swaps the mouse between moving the camera and a pointer for the menus. W or the scroll wheel walks you. Right drag still zooms in Free view, and the right button still brakes in a car", 390.5, 44.5, -2.486, -0.12],
     ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", -168.7, -278.9, 0.265, -0.05],
     ["Race your friends again", "Open GPS, pick Race around Moorooka, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -168.7, -278.9, 0.265, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", -223.64, -466.56, 1.401, -.06],
@@ -76659,7 +76662,7 @@ float anNoise(vec2 p) {
     // Free view in Google Earth style on a computer (Ash, 18 December 2026)
     const KEYS_EARTH = [[["Drag"], "Move over the town"], [["Scroll", "+", "-"], "Zoom in and out (or right drag)"], [["Double click"], "Zoom in there (right double click: out)"], [["Shift", "Drag"], "Tilt and turn (or the middle button)"], [["Ctrl", "Drag"], "Look round from here"],
       [["R"], "Reset: north up, straight down"], [["F"], "Back to Explore"]];
-    const KEYS_FEW = { walk: [[["W", "A", "S", "D"], "Walk"], [["Right click"], "Walk forwards"], [["Scroll"], "Forwards and back"], [["Shift"], "Run"], [["Space"], "Jump"], [["Mouse"], "Look around"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]],
+    const KEYS_FEW = { walk: [[["W", "A", "S", "D"], "Walk"], [["Right click"], "Mouse as a pointer for the menus, or back"], [["Scroll"], "Forwards and back"], [["Shift"], "Run"], [["Space"], "Jump"], [["Mouse"], "Look around"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]],
       car: [[["W", "S"], "Go, brake or reverse (scroll too)"], [["A", "D"], "Steer"]],
       // (the plane's and the helicopter's in full, keys on one side and what they do on the other: Ash, 27 November 2026, "Polish up the
       // computer key layout. Show the keys bottom left when in helicopter or plane")
