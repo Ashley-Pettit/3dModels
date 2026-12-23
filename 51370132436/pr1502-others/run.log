@@ -38,3 +38,22 @@
 16:06:46    held touch beside the thumb 2 {"err":null,"seen":9,"asked":5,"notes":3,"lastNote":"the game centred the stick under the thumb","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":319,"stalls":1,"fps":[51.5,46.4,51,43.4,47.1],"took":22,"pages":[],"mixed":false}
 16:07:10    held one thumb 3 {"err":null,"seen":1,"asked":1,"notes":3,"lastNote":"the game centred the stick under the thumb","held":10.6,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[51.2,52.8,49.4,48.1,51.1],"took":21,"pages":[],"mixed":false}
 16:07:54    held both at once 3 {"err":null,"seen":2,"asked":2,"notes":3,"lastNote":"the game centred the stick under the thumb","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":227,"stalls":4,"fps":[52.4,50.3,43.3,50.8,47.3,46.7,34.5,37.3,42.8],"took":41,"pages":[],"mixed":false}
+16:08:33    held look held 3 {"err":null,"seen":3,"asked":2,"notes":3,"lastNote":"the game centred the stick under the thumb","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":4949,"stalls":4,"fps":[46.3,50.3,52,51.3,47.5,17.3,21.4],"took":36,"pages":[],"mixed":false}
+16:09:00    held taps 3 {"err":null,"seen":43,"asked":22,"notes":3,"lastNote":"the game centred the stick under the thumb","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[52.8,51.8,53.6,48.8,51.5],"took":24,"pages":[],"mixed":false}
+16:09:25    held touch beside the thumb 3 {"err":null,"seen":9,"asked":5,"notes":3,"lastNote":"the game centred the stick under the thumb","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[54.5,53.9,46.7,45.7],"took":22,"pages":[],"mixed":false}
+16:09:48 check on the test: a link held until Safari's menu opens gave 1 cancel(s) [[4217,"touchstart",{"t":[[-227054586,150,238,"#link"]],"left":1,"lag":13,"moves":0,"sinceMove":null,"cancelable":false}],[5315,"pointercancel",{"id":-227054586,"type":"touch","on":"#link"}],[5315,"touchcancel",{"t":[[-227054586,150,238,"#link"]],"left":0,"lag":1111,"moves":0,"sinceMove":null,"cancelable":false}]]
+| Town | Build | Test | Drops | Cancels | Not counted | Touches seen/asked | Worst stop, ms |
+|---|---|---|---|---|---|---|---|
+| moorooka | 1843278 | one thumb | 0 of 3 | 0 | 0 | 3/3 | 335 |
+| moorooka | 1843278 | both at once | 0 of 3 | 0 | 0 | 6/6 | 1305 |
+| moorooka | 1843278 | look held | 0 of 3 | 0 | 0 | 9/6 | 5546 |
+| moorooka | 1843278 | taps | 0 of 3 | 0 | 0 | 129/66 | 286 |
+| moorooka | 1843278 | touch beside the thumb | 0 of 3 | 0 | 0 | 26/15 | 1045 |
+| logan | 1843278 | one thumb | 0 of 3 | 0 | 0 | 3/3 | 210 |
+| logan | 1843278 | both at once | 0 of 3 | 0 | 0 | 6/6 | 2981 |
+| logan | 1843278 | look held | 0 of 3 | 0 | 0 | 9/6 | 4949 |
+| logan | 1843278 | taps | 0 of 3 | 0 | 0 | 127/66 | 1292 |
+| logan | 1843278 | touch beside the thumb | 0 of 3 | 0 | 0 | 27/15 | 319 |
+
+- - - CHECK Safari's menu: 1 cancel(s)
+
