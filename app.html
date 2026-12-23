@@ -1262,6 +1262,10 @@ body.bstown #bsFlyPeek, body.bstown #bsFlyLock { display: none !important; }
 body.bstown:not(.bswalk) #bsTown { pointer-events: auto; touch-action: none; cursor: grab; --inv-credit-bottom: calc(286px + env(safe-area-inset-bottom)); }
 .bs-town-tide span { flex: none; font: 700 0.8rem var(--ui); color: var(--bs-ink); }
 .bs-town-tide output { min-width: 68px; }
+.bs-town-tide output small { display: block; font-weight: 600; font-size: 0.72rem; white-space: nowrap; }  /* (Inverloch's real tide: when it turns) */
+.bs-town-tide button { flex: none; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; color: #101820; font: 700 0.78rem var(--ui); white-space: nowrap; cursor: pointer; }
+.bs-town-tide button[hidden] { display: none; }
+.bs-town-tide button:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
 body.bstown .bs-fly-time.bs-town-tide { bottom: calc(236px + env(safe-area-inset-bottom)); }
 /* Time and Tide: a button each (tap to show or hide the slider). Under Exit in Explore; under Jump to (and Flood) in a town model */
 .bs-slides { pointer-events: auto; position: absolute; left: 16px; top: calc(60px + env(safe-area-inset-top)); display: flex; gap: 6px; }
@@ -2806,6 +2810,7 @@ body.bsearth #bsLockBtn { display: none !important; }
   /* the time slider (and the tide or flood water) tucked into the bottom right corner, out of the view */
   .bs-fly-time { left: auto; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 340px; max-width: calc(100% - 360px); margin: 0; }
   body.bstown .bs-fly-time.bs-town-tide { bottom: calc(66px + env(safe-area-inset-bottom)); }
+  body.bstown:not(.bswalk) .bs-fly-time.bs-town-tide { right: 76px; }  /* (clear of Free view's zoom buttons, which covered its right end) */
   body.bstown .bs-fly-time[hidden] + .bs-fly-time.bs-town-tide { bottom: calc(16px + env(safe-area-inset-bottom)); }
   /* in a town, above Full screen and Unlock mouse (and the version under them), which sit in the same corner (Ash, 14 December
      2026: "fix tide slider", its bar under those two buttons) */
@@ -3272,7 +3277,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <button class="bs-fly-x" type="button" id="bsFlyX" data-key="Esc">Exit explore</button>
     <button class="bs-fly-x bs-fly-peek" type="button" id="bsFlyPeek" aria-pressed="false">Show weather</button>
     <div class="bs-fly-time" id="bsFlyTimeBox" hidden><input type="range" id="bsFlyTime" min="0" max="1439" step="5" aria-label="Time of day"><output id="bsFlyTimeOut" for="bsFlyTime"></output></div>
-    <div class="bs-fly-time bs-town-tide" id="bsTownTide" hidden><span>Tide</span><input type="range" id="bsTownTideIn" step="0.05" aria-label="Tide level"><output id="bsTownTideOut" for="bsTownTideIn"></output></div>
+    <div class="bs-fly-time bs-town-tide" id="bsTownTide" hidden><span>Tide</span><input type="range" id="bsTownTideIn" step="0.05" aria-label="Tide level"><output id="bsTownTideOut" for="bsTownTideIn"></output><button type="button" id="bsTownTideNow" hidden>Real tide</button></div>
     <div class="bs-height" id="bsHeight" hidden aria-hidden="true"></div>
     <span class="bs-hires" id="bsHiRes" role="status" aria-label="Loading the sharper view" title="Loading the sharper view" hidden><i></i></span>
     <div class="bs-town-mode" id="bsTownMode" role="group" aria-label="Explore or Free view" data-key="F" hidden><button type="button" data-town-mode="walk" aria-pressed="true">Explore</button><button type="button" data-town-mode="free" aria-pressed="false">Free<span class="bs-long"> view</span></button><button type="button" data-town-mode="lidar" aria-pressed="false" title="LiDAR: Queensland's 1 m survey of the ground, in place of the model, where you look" hidden>LiDAR</button></div>
@@ -21972,7 +21977,14 @@ const handle = async (m, post) => {
           ]);
         }
         if (inv && m.addParts) invTamaraCrescent9And11(T, m, BS.B.THREE);
-        tideIn.oninput = () => { m.setTide(+tideIn.value); tideOut.textContent = tideName(+tideIn.value); };
+        const tideNow = $("bsTownTideNow"); tideNow.hidden = true; tideNow.onclick = null; tideBox.removeAttribute("title");
+        tideIn.oninput = () => { if (T.tide) { T.tide.stop(); tideNow.hidden = false; tideBox.removeAttribute("title"); } m.setTide(+tideIn.value); tideOut.textContent = tideName(+tideIn.value); };
+        // Inverloch's tide is the real one, now, until you move the slider (Ash, 23 December 2026): inverloch-tide.mjs works it out, and T.tide.frame moves the water
+        // a little every few minutes, never with a thumb down. "Real tide" on the panel goes back to it. If it can't load, the slider works as it did
+        if (inv && tidal) import(new URL("inverloch-tide.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(K => { if (BS.town !== T) return;
+          T.tide = K.followTide({ set: v => m.setTide(v), held: () => !!(BS.fly?.joys?.some(j => j.held()) || BS.fly?.touches?.size),
+            show: q => { tideIn.value = q.level; const when = document.createElement("small"); when.textContent = q.turn; tideOut.replaceChildren(q.now, when); tideBox.title = q.next; } });
+          tideNow.onclick = () => { tideNow.hidden = true; T.tide.start(); tideNow.blur(); }; }).catch(error => console.warn("Inverloch: the real tide could not be loaded", error));
 
         if (inv && m.addParts) invCorreaPlace25(T, m, BS.B.THREE);
         // ---- Jump: a list of places. It stands you there in Explore (from Free view too); the water and the whole city show from above. First in it (Logan) is
@@ -26599,6 +26611,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The real tide", "The water at Inverloch is at its real height now, and comes in and goes out as it does there: high and low are usually within about ten minutes. You're at the top of the beach by the boat ramp jetty: at low tide the sand runs out past the boat's landing. Press Tide (K, or in Free view on a phone) to see when it turns. Move the slider to choose your own tide, and Real tide to go back", 310, -129.6, -2.942, -0.18],
     ["For sale signs", "A FOR SALE sign stands out the front of 108 properties listed in Inverloch today. Walk up to one (within about 8 m) and click or tap it: its address and price, and a button that opens the real listing in your browser. In your list, three of the four links opened a different house, so those are fixed. Prices and links are as they were on 23 December", 155.6, -588.1, 3.017, -0.03],
     ["Pink pins on what's for sale", "Layers, then For sale: a pink pin on every property for sale, seen from above. It takes you to Free view for you. Click or tap a pin for its listing, and press For sale again to turn them off", 155.6, -588.1, 3.017, -0.03],
     ["Clicks land where you click", "In Inverloch, a click or tap away from the middle of the screen used to land about a quarter too close to the middle: walking to a spot, tapping a shop, and players' name tags. Click a spot near the edge of the screen (Simple controls) and you walk to it", -159.3, -346.5, 3.02, -0.1],
@@ -81328,7 +81341,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.sales?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); T.sales?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
