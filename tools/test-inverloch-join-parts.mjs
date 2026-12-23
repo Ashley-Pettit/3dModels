@@ -1,7 +1,7 @@
 // town3d/join-parts.mjs: the plain pieces of a town joined into fewer, bigger ones. What you see mustn't change.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { joinParts, canJoin, bake, smallThings } from "../town3d/join-parts.mjs";
+import { joinParts, canJoin, bake, bare, smallThings } from "../town3d/join-parts.mjs";
 
 // a stand-in for the model: keeps what it's given, as the triangles you'd see
 const model = () => { const live = new Set(); return { live, add(parts) { const g = { parts: parts.map(p => ({ ...p, matrix: Array.from(p.matrix || [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) })), glow: [] }; live.add(g);
@@ -11,7 +11,7 @@ const seen = M => { const out = []; for (const g of M.live) for (const p of g.pa
 const at = (x, y, z, turn = 0, s = 1) => { const c = Math.cos(turn), n = Math.sin(turn); return [c * s, 0, -n * s, 0, 0, s, 0, 0, n * s, 0, c * s, 0, x, y, z, 1]; };
 const box = (w, h, d, more = {}) => { const v = []; for (const y of [0, h]) for (const [x, z] of [[0, 0], [w, 0], [w, d], [0, d]]) v.push(x, y, z); return { positions: new Float32Array(v), indices: [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 5, 1, 0, 4, 5, 1, 6, 2, 1, 5, 6, 2, 7, 3, 2, 6, 7, 3, 4, 0, 3, 7, 4], color: [.5, .25, 1], ...more }; };
 const tri = (more = {}) => ({ positions: [0, 0, 0, 0, 0, 2, 3, 1, 0], colors: [1, 0, 0, 0, 1, 0, 0, 0, 1], color: [.5, .5, .5], roughness: .85, ...more });
-const street = add => [add([box(4, 3, 6, { matrix: at(10, 1, 20, .4) }), tri({ matrix: at(12, 1, 22, -1, 2) })]), add([box(2, 2, 2, { matrix: at(30, 0, 40), roughness: .95 }), box(1, 1, 1, { matrix: at(31, 0, 44), map: {} })]), add([tri({ matrix: at(900, 0, 900) }), tri({ matrix: at(901, 0, 900), doubleSide: true })])];
+const street = add => [add([box(4, 3, 6, { matrix: at(10, 1, 20, .4), styled: true }), tri({ matrix: at(12, 1, 22, -1, 2) })]), add([box(2, 2, 2, { matrix: at(30, 0, 40), roughness: .95 }), box(1, 1, 1, { matrix: at(31, 0, 44), map: {} })]), add([tri({ matrix: at(900, 0, 900) }), tri({ matrix: at(901, 0, 900), doubleSide: true })])];
 
 test("joined up, the same triangles stand in the same places in the same colours", () => {
   const A = model(), B = model(), J = joinParts(p => B.add(p)); street(p => A.add(p)); street(p => J.add(p)); const s = J.finish();
@@ -47,4 +47,12 @@ test("what's too small to see is hidden, and comes back as you near it; what mov
   inside.scene.children.push({ name: "life", children: [trim, body] }); inside.scene.children[0].children.push(sign); assert.equal(smallThings(model), 3); assert.deepEqual([trim, body, sign].map(o => o.castShadow), [false, true, false]); assert.deepEqual([fence, house, lawn, mine, cart, parked].map(o => o.visible), [false, true, false, false, false, true]); assert.ok(inside.scene.children[1].children[0].visible, "the model's own things aren't touched");
   cart.matrix.elements[14] = -5; smallThings(model); assert.ok(cart.visible); cart.matrix.elements[14] = -2000; smallThings(model); assert.ok(cart.visible, "it has moved: never hidden again");
   inside.camera.position.y = 260; smallThings(model); assert.ok(lawn.visible, "from the air the lawn is there"); inside.camera.position.y = 2.2; inside.camera.position.z = -600; smallThings(model); assert.ok(fence.visible && !mine.visible, "nearer, the fence is back; what something else hid stays hidden");
+});
+
+test("no shadow falls on a bare house, and a styled one, a fence and the ground keep theirs", () => {
+  const house = more => box(9, 2.6, 12, more), louvres = Array.from({ length: 60 }, (_, i) => box(1, .1, .1, { matrix: at(i, 1, 0) }));
+  assert.ok(bare([house()])); assert.ok(bare([house({ matrix: at(5, 9, 5, 1) })])); assert.ok(!bare([house({ styled: true })])); assert.ok(!bare([house({ map: {} })])); assert.ok(!bare([house({ onGround: true })]));
+  assert.ok(!bare([box(9, 1.2, 12)]), "a low wall"); assert.ok(!bare([house(), ...louvres]), "plenty of detail");
+  const B = model(), J = joinParts(p => B.add(p)); J.add([house(), box(9, .02, 3, { onGround: true })]); J.add([house({ styled: true })]); J.finish();
+  assert.deepEqual([...B.live].flatMap(g => g.parts).map(p => !!p.noShade).sort(), [false, false, true]);
 });

@@ -209,7 +209,7 @@ export function installSaleHouses(T, m, file, { eye, signs = [] }) {
   // the homes the town had nothing for: their plain shapes and paving are one part that's always there, their walls are solid, and the rest comes and goes with the others
   const ground = (x, z) => m.groundAt(x, z), solid = { P: [], C: [] }, take = k => { for (const v of k.P) solid.P.push(v); for (const v of k.C) solid.C.push(v); };
   (file.homes || []).forEach((h, k) => { const parts = home(h, k), floor = ground(parts[0].x, parts[0].z) + .05; parts.forEach((p, n) => { p.floor = floor; take(shell(p, ground)); const o = outline(p); T.invStatic?.polygon([0, 1, 2, 3].map(i => [o[i * 2], o[i * 2 + 1]])); P.list.push({ p, runs: front(p), box: n ? 0 : h[4], part: null }); }); if (h[3].length) take(paving(h[3], ground)); });
-  if (solid.P.length) m.addParts([{ positions: Float32Array.from(solid.P), colors: Float32Array.from(solid.C), roughness: .85, matrix: I4 }]);
+  if (solid.P.length) m.addParts([{ positions: Float32Array.from(solid.P), colors: Float32Array.from(solid.C), roughness: .85, matrix: I4, styled: true }]);
   const into = { brick: [], boards: [], tiles: [], iron: [] }; for (const h of P.list) skin(h.p, into);
   const flat = (L, key, n, k = 1) => { const out = new Float32Array(n); let i = 0; for (const q of L) for (const v of q[key]) out[i++] = v * k; return out; };
   const parts = Object.entries(into).filter(([, L]) => L.length).map(([kind, L]) => { const { canvas, mean } = pattern(kind), n = L.reduce((s, q) => s + q.P.length, 0); return { positions: flat(L, "P", n), colors: flat(L, "C", n, 1 / mean), uvs: flat(L, "U", n / 3 * 2), map: canvas, roughness: .9, matrix: I4 }; }); if (parts.length) m.addParts(parts);

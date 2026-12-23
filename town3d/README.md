@@ -5239,6 +5239,15 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: no shadows on the plain houses (24 December 2026)
+
+Ash, with a picture of a bare wall with a ragged dark band under its eaves: "From low res buildings remove shadows. Dont do it for nicely styled ones".
+
+- **The model's own** houses, sheds and cabins (`apply_plain` in `tools/lidar/model_lidar.py`, model `?v=40`) go in pieces that take no shadow. The mapped buildings within 420 m of the town centre and the
+  ones drawn by hand are in pieces of their own and keep theirs.
+- **What the app adds:** `bare` in `join-parts.mjs` tells a bare house by its walls (few triangles, big flat pieces) and marks it `noShade`. About 310 of 370. Give a part `styled: true` to keep its shadows whatever its shape.
+- They still throw shadows on the ground and on each other's gardens.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
