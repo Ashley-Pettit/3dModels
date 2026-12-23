@@ -21,8 +21,7 @@ export function installGlade(THREE, kit, collision) {
     route: gladeWalkingRoute,
     market,
     heightAt(model, x, z, base) {
-      const y = soundshell.heightAt(model, x, z, base);
-      return fitted.get(model)?.heightAt(x, z, y) ?? y;
+      return soundshell.heightAt(model, x, z, base);
     },
     install(model) {
       if (!fitted.has(model)) {
