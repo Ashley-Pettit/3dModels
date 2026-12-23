@@ -250,6 +250,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   since the stronger pivot, Ash said on 23 December 2026 (live then: `c6a8259`): "works nicely", and in another chat at 12:39, with the lighter shadows (#1414) live too:
   "Stick working fine". If one drops after all, the pivot is still the first to take out, then the shadows. That afternoon: "the pivot works great on
   mobile but on desktop it's too strong. Dial down ~30% on desktop", so a mouse click turns 30% less in all (`GO_PAST_MOUSE`, 1.1); a finger's turn wasn't touched.
+- **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
+  21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
+  if the stick drops, take this out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

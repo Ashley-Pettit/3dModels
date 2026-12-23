@@ -5060,3 +5060,18 @@ ressed lock the ghost movement". In every town with the T-rex.
   host takes the later one: each message comes twice, and the slower copy of "out" could land after "back".
 
 Tests: `tools/test-inverloch-revive.mjs` (the count). The rest was tried in a browser with made-up friends, as the other players' connection is blocked there.
+
+## A few more cars driving about (23 December 2026)
+
+Ash, 23 December 2026: "Add a little more traffic and moving cars in the models as long as it won't cause much memory use". Every town (`townTraffic`).
+
+- **They come back.** A car more than 450 m from you stops where it is, to save work, and nothing ever fetched it: standing still for ten minutes in
+  Inverloch left 0.1 of its 7 cars near you on average, and 2.7 of 10 in Moorooka. Now after 8 s it's put on a street nearer you, where you can't see it turn up.
+- **Two more** (`MORE`): 9 in Inverloch and Logan, 9 in Moorooka on a phone (11 on a computer) and its bus.
+- **What it costs:** measured with three more, before settling on two: 0 to 0.8 MB, 8 to 10 draws for each car you can see (shadows included), and about
+  0.1 ms a frame.
+- **The sticks:** two or three more cars on 21 November 2026 were followed by "Joystick bug is back". So these are made one at a time, from 10 s in, and
+  never while a thumb's on a stick. It went out by itself. If the stick drops, take this out before anything older.
+
+Checked by stepping eight minutes of it in each town, with ten cars: 7 near you in Inverloch and Logan, 10 in Moorooka, none sitting still for more than
+14% of the time, and one pair within 2 m of each other for a second.
