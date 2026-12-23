@@ -5435,6 +5435,26 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
 - **Clicks in Inverloch** were worked out for a 50 degree view when its is 60, as its model has no `fov()`: off the middle of the screen they landed about a quarter too near it. `m.fov` is set from
   the model's own camera now, which puts right click to walk, shops, and players' name tags as well.
 
+### Their houses, in a little more detail (23 December 2026)
+
+Ash: "try to render the houses that are for sale in a little more detail".
+
+- `town3d/inverloch-sale-houses.mjs`, loaded by `inverloch-sales.mjs` (raise its `?v=` there). **It's our own detail, not the real house's**: no listing's photos were looked at. The card on each sign
+  says the house here is only a rough model.
+- The town draws its ordinary houses from `town.json`, putting each together from its own number in the list. **`plan()` works that out again**, so frames, sills and curtains land on the windows and
+  the front door's on the door. `tools/test-inverloch-sale-houses.mjs` cuts the live model's own house function out of its bundle and compares every window, door, verandah, balcony, tank and
+  chimney. If it fails after the model is rebuilt, the recipe has changed: bring `plan()` into line.
+- **What's added:** brick or weatherboards (by the wall's colour) and tiles or iron (by the roof's), window frames, sills, curtains and blinds, a front door with a step and a small roof, gutters and
+  downpipes, boards up the gables, ridge caps, an air conditioner, a meter box, some aerials, a garden bed and a letterbox. A **garage door** goes only where the ground plan has a drive running up to
+  the front; it covers whole windows and never the front door.
+- **Which houses:** every ordinary house on a listed block (`"houses"` in `inverloch-sales.json`, written by `sales.py` with where its drives reach and where its letterbox goes). At load each is looked for
+  in the model's own list of walls, and one that isn't there (someone has modelled it by hand) is left alone: 81 of 96 are dressed. **Not done:** listings whose house is one of the town's mapped
+  outlines, and those with no house in the town at all.
+- **Light:** the walls and roofs are four parts for the whole town, 256 x 256 each, their patterns as light as they are dark so a wall keeps its colour from a distance. The rest of a house
+  (about 900 triangles) is made when you're within 120 m, one every 0.3 s, about 1 ms each, and let go past 160 m. Nothing's fetched, and there's nothing new to walk into.
+- Walls stand 2.5 cm off the model's and roofs 3 cm, with everything else at its own depth. `tools/flicker/check.js` sees only what's there when it looks, so call `BS.town.sales.houses.make(h)` for
+  the ones you want first.
+
 ## Inverloch: the real tide (23 December 2026)
 
 Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. don't use too much memory. This is a high risk update. Potential joystick issue."
@@ -5600,3 +5620,15 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
 - **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
   east the pictures don't show the bays, only cars between the branches.
 - Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py` then `arcade_line.mjs`, so people walk along the new path.
+
+## Inverloch: Market day stays how Ash leaves it (23 December 2026)
+
+Ash: "If I turn the market on in Inverloch, leave it on. For all players to see. And vica versa".
+
+- Turned on or off while playing as Ash (the button or Settings), it's kept on his Worker and every player's market follows (`invMarketDay` in
+  `app.html`; `tools/posts-worker/README.md`, "Market day"). Anyone else's press changes only their own screen, as before.
+- Asked for within 400 m of the Glade, then every 30 s there. Nothing is asked for or put up under a held thumb, in a race or in a T-rex fight, and
+  nothing is redone unless Ash changed it. If you're standing where a stall goes, it waits until you move.
+- New for the sticks: with the market left on, the stalls now go up by themselves as you come to the Glade (9 ms on a slow test machine, once). If a
+  stick drops near the Glade, turn Market day off first, then take this out.
+- `node --test tools/test-inverloch-market-day-shared.mjs`.
