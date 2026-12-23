@@ -5021,3 +5021,23 @@ Ash: "Wider and fix broken concrete. Invy boat ramp. Also move the rocks to the 
 - The broken concrete was the path on to the jetty. It was a flat block whose top was level while the ground under it isn't, so grass came through, more at Ultra, where the ground is drawn finer.
   It's laid with the ramp now, in small pieces that follow the ground as it's drawn.
 - The rocks' dark wall stands clear of the foreshore footpath (`ROCKS`).
+
+## The Dino fight: bringing back a ghost (23 December 2026)
+
+Ash, 23 December 2026: "If someone died in the Dino fight I want to be able to res them by standing near their ghost for 5 secs", then "While being
+ressed lock the ghost movement". In every town with the T-rex.
+
+- **How:** anyone living, in the fight or not, stands within 3 m of the ghost for 5 seconds, or stops with the middle of their car within 5.5 m. A blue
+  ring round each ghost says how near, and fills as the seconds go. The row under the bars counts for both of you, and says how far the nearest ghost is.
+- **Who counts:** the ghost's own page (`townRevive`, looked at each frame by `resTick`), from where it sees everyone. The friend's page counts the same
+  way, only to show it. Once it's begun they have 1.2 m more to move about in, and half a second out of sight doesn't lose it.
+- **Standing still:** `F.pin`. The walk ignores the stick, the keys, a tap to walk and Jump while it's on. The sticks' own listeners aren't touched, so
+  a thumb held through it walks you off at the end. You can still look round.
+- **Back:** 50 health, three seconds nothing can hurt you, and 20 seconds to get to a car.
+- **On foot in the T-rex's part:** you used to be out of the fight the moment you got out of your car, so the last one in couldn't have got out to help.
+  You're still in it now within 40 m of a ghost, and for 20 seconds after (`footTil`; the host keeps one for each friend).
+- **A friend on your turret** when you're wrecked is still in it, so a driver and a turret on their own can carry on. It used to end there.
+- **Messages:** the ghost tells the host with the same `join` as before, and everyone with `back`. `join` and `out` carry a number now (`lifeNo`), and the
+  host takes the later one: each message comes twice, and the slower copy of "out" could land after "back".
+
+Tests: `tools/test-inverloch-revive.mjs` (the count). The rest was tried in a browser with made-up friends, as the other players' connection is blocked there.
