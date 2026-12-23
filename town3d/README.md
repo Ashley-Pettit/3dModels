@@ -4906,6 +4906,23 @@ Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the k
   that lie along the street, and more than 8 m.
 - **A new house whose driveway stops short** needs that run again, or its own paving taken to the street's edge.
 
+## Inverloch: built driveways, one clean shape each (24 December 2026)
+
+Ash, with a picture of Albatross Drive: "Fix up the driveways around Inverloch". The pieces that joined the built driveways to the street (just above) went up over the footpath,
+down again and up to the kerb, with a dark step down each side, and didn't line up with the paving they carried on from. All 120 are done again; the 2,600 painted ones were right already.
+
+- **The shape** (`tools/inverloch/tidy_drives.py`, after `join_drives.py`): as wide as the paving where it starts, straight sides, opening out 45 cm each side over the last 1.1 m. `join`
+  in `inverloch-driveways.json` is now [colour, how high the paving lies, lines across it from the paving to the street].
+- **One even slope** (`layJoins`): each strip is a string pulled tight over the paving, the footpath and the street's edge. The grass is brought up to its sides in the ground's own
+  material, as the kerbs' is, and you walk up it.
+- **13 more** had a footpath running across on top of them (`UNDER`): the driveway goes over it now, in its own colour. And 9 Oceanic Drive's, where a footpath ends (`ENDS`).
+- **22 Albatross Drive's** reached across 60% of its garage door. It's as wide as the door now (`DOORS`). By eye from the house as it's built here, not surveyed.
+- **No grass across a far-off footpath:** the piece of a painted driveway that goes over a footpath is the ground's own picture, and a phone holds only the nearest four. Past those it was a
+  green patch lying on the path. Each piece shows only while its picture is in.
+- **To run it again:** `built_paving.js` on the running town, `join_drives.py`, then `tidy_drives.py` (it won't run on its own work: `git show edf4ec5:town3d/inverloch-driveways.json` has what it started
+  from). Then raise the `?v=` of the JSON in `app.html`, which is the start of its sha256.
+- **What it costs:** 29,000 triangles in 44 parts for the whole town, of which only the squares near you are drawn. Worked out once as the town opens (0.25 s in a slow test browser). No pictures.
+
 ## Half the street-parked cars are in driveways, in Moorooka and Inverloch (23 December 2026)
 
 Ash: "Move about 50% of cars in Inverloch and moorooka to be in driveways rather than parked on the side of the road. Leave Logan untouched".
