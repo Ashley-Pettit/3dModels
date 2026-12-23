@@ -94,7 +94,7 @@ test("the shopfronts: awnings behind their boards, bars in front of the goods, R
   const model = readFileSync(new URL("../town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1], import.meta.url), "utf8");
   for (const mark of ["anAwning1", "anWindows1", "anCornerPosts1", "anRoofUnits1"]) assert.ok(model.includes("/*" + mark + "*/"), mark + ": run tools/lidar/model_lidar.py");
   assert.doesNotMatch(app, /DRIFT INVERLOCH/); assert.ok(S.SHOPS.some(s => s.n === "Ray White Inverloch") && !S.SHOPS.some(s => /Drift/.test(s.n)));
-  assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true, oneSign: true, noBlade: true \}\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
+  assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true, oneSign: true, noBlade: true \}\]\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
 
 test("Ramsey Boulevard's four shops: single storey, level, one sign and one set of posts each", () => {
   assert.match(app, /const STRIP = \{ noPath: true, level: true, sky: 17\.2, oneSign: true, noBlade: true \}/);
