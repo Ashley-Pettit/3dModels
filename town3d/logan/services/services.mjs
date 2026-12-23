@@ -86,6 +86,10 @@ const SPARE = 3;    // after a frame's first piece, more are laid only while the
 const LOTS_K = 4;   // the lots are drawn up to this width step (under about 320 m up): above it there are too many to read
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
+// The pipes a town has. What's here turns these on, and only these: Inverloch has water alone, and with the sewer and stormwater on
+// as well there was nothing in its list to turn them off, so Pipes stayed lit and its warning stayed up (Ash, 23 December 2026)
+export const pipesOf = themes => PIPES.filter(t => themes.some(q => q.id === t));
+
 export async function create(ctx) {
   const { T, m, F, ground, base, list, card, toast, esc, touch } = ctx;
   // Logan's two lists (ctx.layers; Ash, 12 December 2026: "The pipes contains things that aren't pipes. So we need some kind of a menu
@@ -534,7 +538,7 @@ export async function create(ctx) {
       const url = new URL("../../../logan/ar/", base).href + `#x=${V.fx.toFixed(1)}&z=${V.fz.toFixed(1)}&h=${Math.round(h)}`;
       if (ctx.ar) ctx.ar(url); else location.href = url; return; }  // (over the model: app.html's townServices)
     if (id === "flood") { flood?.open?.(); return; }  // (Logan's Layers: the flood's own list, opened in its place)
-    if (id === "here") { info = !info; if (info && !on.size) { if (b.dataset.here === "site" && site) on.add("l"); else for (const t of PIPES) on.add(t); } }
+    if (id === "here") { info = !info; if (info && !on.size) { if (b.dataset.here === "site" && site) on.add("l"); else for (const t of pipesOf(index.themes)) on.add(t); } }
     else if (on.has(id)) { on.delete(id); if (!on.size) info = false; } else { on.add(id); if (id === "l" || id === "a") info = true; }  // (the site check is read in What's here)
     if (!on.has("l")) lot = null; if (!info || !(on.has("l") || on.has("a"))) report = [];
     stamp = 0; lastInfo = 0; flush = true; draw(); showCard(); list.querySelector(`[data-svc="${id}"]`)?.focus({ preventScroll: true }); };
