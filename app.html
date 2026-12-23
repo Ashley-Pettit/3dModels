@@ -26595,6 +26595,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Rescue 31 along the landing", "At the end of the boat ramp jetty: the SES boat is tied up along the low landing now, outboards by the bottom of the steps, nose to the far end. Walk down the steps and get in", 342.63, -107.42, 2.181, -0.2],
     ["The Market Day button, round the right way", "In the Glade, at the foot of the Esplanade steps: the button stands on the steps' side of its sign now, and its top slopes down towards you as you read the sign. Press it and the stalls go up", 17.10, -207.72, 2.549, -0.16],
     ["Links straight to a place", "Open https://inverloch.prime3d.au/lions-den and you're here, looking at the Lions Den. 25 places have one, with their own picture when you share them: skate-park, jetty, espy, clock, dinosaur and more. For anywhere else, tap Join a friend, then Link to this spot", -175.4, -601.5, 0.864, 0.03],
     ["Right click doesn't walk you", "On a computer, a right click used to walk you forwards as well. Now it only swaps the mouse between moving the camera and a pointer for the menus. W or the scroll wheel walks you. Right drag still zooms in Free view, and the right button still brakes in a car", 39.2, 19.9, -1.72, 0.0],
@@ -62436,10 +62437,11 @@ float anNoise(vec2 p) {
   // (Inverloch's bus stood in A'Beckett Street over the noses of the cars parked in front of The Hub. It's at the kerb across the
   // road now, in the parking lane, and the one parked car in its way goes (hide): Ash, 26 November 2026, "Fix the random bus in
   // Inverloch city. Parked inside cars atm")
-  // Inverloch SES's Rescue 31 (Ash, 3 December 2026): tied up beside the end of the boat ramp jetty (invWestJettyParts), nose out to the
-  // inlet, and where the GPS takes you for it (on the jetty, far enough back that the view starts behind the boat). Drive it
-  // onto land and it's the unit's SES truck
-  const TOWN_SES_HOME = { x: 345.76, z: -109.63, h: 0.353 }, TOWN_SES_STAND = [329.35, -144.08];  // (the top of the boat ramp, at the land end of its jetty, 38 m from Rescue 31: Ash, 4 December 2026, "Spawn rod at the top of the boat ramp facing the boat")
+  // Inverloch SES's Rescue 31 (Ash, 3 December 2026): tied up along the jetty's low landing, on its sea side, its outboards by the bottom of the
+  // steps and its nose to the landing's far end (Ash, 23 December 2026, with a picture: "park the boat like this"; it was beside the end of the
+  // jetty, nose out). In invWestJettyParts' own measure that's 31.6 m along and 10.15 m west, a quarter of a metre clear of the piles. And where
+  // the GPS takes you for it. Drive it onto land and it's the unit's SES truck
+  const TOWN_SES_HOME = { x: 334.20, z: -101.52, h: -1.2181 }, TOWN_SES_STAND = [329.35, -144.08];  // (the top of the boat ramp, at the land end of its jetty, 43 m from Rescue 31: Ash, 4 December 2026, "Spawn rod at the top of the boat ramp facing the boat")
   const TOWN_QANTY_HOME = { x: -73.5, z: -277, h: 2.2 };
   // where Jump to stands you for a place in Inverloch's own list (model metres), looking at it: the Environment Centre from the lawn on its
   // north side, by the Esplanade, its deck and glass doors in front of you and the Qantassaurus on the grass to the right
@@ -62468,7 +62470,7 @@ float anNoise(vec2 p) {
         // the wildlife van (Ash, 13 December 2026: "I want to be able to drive the wildlife van, give it flashing yellow lights I can turn on"):
         // where the town model drew it, nose to the garage in the driveway of 11 Norman Road (townModelGuests no longer draws it there)
         { x: -1594.05, z: 400.29, h: -0.4668, van: true, name: "The wildlife van", what: "Bunurong Wildlife Care's van, in the driveway of 11 Norman Road, nose to the garage: back it out. Lights (1) turns its flashing yellow lights on and off" },
-        { ...TOWN_SES_HOME, ses: true, name: "Rescue 31 (SES)", what: "Inverloch SES's rescue boat, beside the end of the boat ramp jetty. Drive it onto land and it's the SES truck" }],
+        { ...TOWN_SES_HOME, ses: true, name: "Rescue 31 (SES)", what: "Inverloch SES's rescue boat, along the low landing at the end of the boat ramp jetty. Drive it onto land and it's the SES truck" }],
       more: { planes: [{ x: -1602.1, z: 422, h: 2.6, heli: true, name: "The helicopter", at: "behind 11 Norman Road", what: "On the grass behind 11 Norman Road" }], cars: [{ x: -206.731, z: -362.25, h: -1.683, bus: true, hide: [[-202.84, -361.78], [-211.01, -362.72]], name: "The bus", what: "In A'Beckett Street, at the kerb out the front of The Hub" }] },
       roam: [[-278, -562], [627, -1086], [-108, -190], [48, -175], [-1585, 1221], [575, 1066]], possum: INV_POSSUM, pigeon: INV_PIGEON },
     logan: { planes: [{ x: 5732, z: -12989, h: 1.0, name: "The plane", at: "on the big lawn in Civic Centre Park", what: "On the big open lawn in Civic Centre Park, behind the council, with room to take off" }],
