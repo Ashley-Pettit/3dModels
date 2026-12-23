@@ -26606,6 +26606,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Market day, where the stalls really go", "From beside the top of the Esplanade steps: go down and press the yellow button, and 56 stalls go up on the Lions' own sites, from their drone map and your GPS survey. There were about 30, up to 6 m out. The button's slab is level now, with no grass coming through its corner. It's 1.4 m further from the bank, and you can stand on it", 13.2, -213.2, -2.861, -0.2],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -159.3, -346.5, 3.02, -0.1],
     ["The real tide", "The water at Inverloch is at its real height now, and comes in and goes out as it does there: high and low are usually within about ten minutes. You're at the top of the beach by the boat ramp jetty: at low tide the sand runs out past the boat's landing. Press Tide (K, or in Free view on a phone) to see when it turns. Move the slider to choose your own tide, and Real tide to go back", 310, -129.6, -2.942, -0.18],
     ["For sale signs on the right houses", "Every sign has moved: each one is on its own block now (from Victoria's property map), in front of the middle of its own house, with its street number on it. Before, fewer than half were on their own block. This is 12 Bayview Avenue", 150.8, -588.6, 3.019, -0.04],
@@ -26620,7 +26621,7 @@ const handle = async (m, post) => {
     ["No stray lines on the road", "Ramsey Boulevard, across from the fish and chip shop: the little forked line in the parking bay is gone, and the thin white one right across the road is the road's own colour now, so you have to look for it. The same goes for the thin white and green lines at the joins in every other street. And the centre lines at the Bayview Avenue roundabout stop at its islands instead of running onto the grass", -82.5, -289.5, 2.634, -0.3],
     ["Rescue 31 along the landing", "At the end of the boat ramp jetty: the SES boat is tied up along the low landing now, outboards by the bottom of the steps, nose to the far end. Walk down the steps and get in", 318.5, -114.5, -2.262, -0.06],
     ["The Glade's lawn, without the made-up paths", "From the top of the Esplanade steps: the paths that ran across the grass, past the Soundshell and to the two shelters are gone. The steps come down onto the lawn. The path along the back of the beach is still there, and so are the wooden stairs", 11.5, -221.5, -2.978, -0.2],
-    ["The Market Day button, round the right way", "In the Glade, at the foot of the Esplanade steps: the button stands on the steps' side of its sign now, and its top slopes down towards you as you read the sign. Press it and the stalls go up", 17.10, -207.72, 2.549, -0.16],
+    ["The Market Day button, round the right way", "In the Glade, at the foot of the Esplanade steps: the button stands on the steps' side of its sign now, and its top slopes down towards you as you read the sign. Press it and the stalls go up", 17.10, -207.72, 2.792, -0.16],
     ["Links straight to a place", "Open https://inverloch.prime3d.au/lions-den and you're here, looking at the Lions Den. 25 places have one, with their own picture when you share them: skate-park, jetty, espy, clock, dinosaur and more. For anywhere else, tap Join a friend, then Link to this spot", -175.4, -601.5, 0.864, 0.03],
     ["Right click doesn't walk you", "On a computer, a right click used to walk you forwards as well. Now it only swaps the mouse between moving the camera and a pointer for the menus. W or the scroll wheel walks you. Right drag still zooms in Free view, and the right button still brakes in a car", 39.2, 19.9, -1.72, 0.0],
     ["The Glade's wooden stairs, on their own", "Below the rainbow playground: the concrete path that ran beside the stairs is gone, and it's grass there now. Boards along the flat, then steps down with handrails. Walk down them", -72.2, -190.2, -1.75, -0.12],
@@ -31005,14 +31006,20 @@ const handle = async (m, post) => {
     // the spot: just past the foot of the Esplanade steps (Ash, 10 December 2026: "Make the market day button up just past the stairs"), beside
     // the path so it doesn't block it, clear of every stall and wall; if there's no room there, beside the Soundshell's stand point as before
     const FOOT = [16.95, -206.3], free = (x, z) => !(m.solidAt?.(x, z) || T.solid?.(x, z) || stalls.some(q => Math.hypot(q.x - x, q.z - z) < Math.max(q.width || 3, q.depth || 3) / 2 + 1.6));
-    let at = [[15.2, -204.9], [18.8, -204.9], [15.0, -203.6], [19.0, -203.4]].find(([x, z]) => free(x, z)) || null, face = null;
+    let at = [[15.6, -203.6], [18.8, -204.9], [15.0, -203.6], [19.0, -203.4]].find(([x, z]) => free(x, z)) || null, face = null;
     if (at) face = Math.atan2(FOOT[0] - at[0], (FOOT[1] - 1.2) - at[1]);  // (its head tipped towards you as you come down the steps)
     const rx = Math.cos(J.yaw), rz = -Math.sin(J.yaw), fx = -Math.sin(J.yaw), fz = -Math.cos(J.yaw);
     if (!at) for (const [a, b] of [[2.6, 0.6], [-2.6, 0.6], [3.4, -1], [-3.4, -1], [2, 2.4], [-2, 2.4], [4.5, 0], [-4.5, 0]]) { const x = J.x + rx * a + fx * b, z = J.z + rz * a + fz * b; if (free(x, z)) { at = [x, z]; break; } }
     if (!at) at = [J.x + rx * 2.6, J.z + rz * 2.6];
-    const [X, Z] = at, Y = gy(X, Z), H = Y + 1.05; if (face == null) face = Math.atan2(J.x - X, J.z - Z);
+    const [X, Z] = at; if (face == null) face = Math.atan2(J.x - X, J.z - Z);
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
-    const s = Math.sin(face), c = Math.cos(face), tilt = -0.4, I4 = () => new BS.B.THREE.Matrix4().elements, FAR = new BS.B.THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
+    const s = Math.sin(face), c = Math.cos(face);
+    // the paved pad is level and the lawn isn't: it starts climbing to the bank here, and came up through the pad's corner (Ash, 23 December 2026, with
+    // a picture: "fix concrete on market day"). So the pad sits on the highest ground under it and its sides go down past the lowest, and it's 1.4 m
+    // further out from the bank, where that's a 27 cm step at the low side and not half a metre
+    const SZ = -0.62, PAD = { hw: 1.05, z0: SZ - 0.62, z1: 0.55 }; let lo = Infinity, Y = -Infinity;  // (SZ: how far the sign's frame is behind the button)
+    for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const lx = PAD.hw * (i / 6 - 1), lz = PAD.z0 + (PAD.z1 - PAD.z0) * j / 12, y = gy(X + lx * c + lz * s, Z - lx * s + lz * c); lo = Math.min(lo, y); Y = Math.max(Y, y); }
+    const H = Y + 1.05, tilt = -0.4, I4 = () => new BS.B.THREE.Matrix4().elements, FAR = new BS.B.THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
     // the button's lectern stands on the steps' side of the sign, its top sloping down towards you as you read the sign over it (Ash, 23 December
     // 2026: "button should be on other side of the sign ... right now it's incorrect but on the other side that would be correct". It was turned
     // round on 14 December, "Spin btn 180 but not stand", and stood behind the sign, sloping away from you); LZ is where it stands, in the stand's frame
@@ -31039,8 +31046,8 @@ const handle = async (m, post) => {
     // little gabled roof in green steel with bunting and festoon bulbs along its eave, on a paved pad; in front, standing on its own, a
     // painted steel lectern with a brass edge and the big yellow button on its sloping top
     const TIMBER = lin("#8a6a48"), TIMB2 = lin("#6a4e36"), STEEL = lin("#2f5443"), STEEL2 = lin("#24413a"), BRASS = lin("#b8963e"), ROOFC = lin("#3f6150");
-    const body = mesh(), SZ = -0.62, SW = 0.8;  // (the sign's frame: how far behind the button, and half its width)
-    body.box(upright, -1.05, 1.05, -0.3, 0.035, SZ - 0.62, LZ + 0.55, lin("#8f887c")); body.box(upright, -0.98, 0.98, 0.0, 0.05, SZ - 0.55, LZ + 0.48, lin("#b9b1a3"));  // the paved pad and its edging
+    const body = mesh(), SW = 0.8;  // (half the sign's width)
+    body.box(upright, -PAD.hw, PAD.hw, lo - Y - 0.15, 0.035, PAD.z0, PAD.z1, lin("#8f887c")); body.box(upright, -0.98, 0.98, 0.0, 0.05, PAD.z0 + 0.07, PAD.z1 - 0.07, lin("#b9b1a3"));  // the paved pad and its edging
     for (const x of [-SW, SW]) { body.box(upright, x - 0.12, x + 0.12, 0.05, 0.15, SZ - 0.12, SZ + 0.12, lin("#a39b8e")); body.box(upright, x - 0.065, x + 0.065, 0.15, 2.32, SZ - 0.065, SZ + 0.065, TIMBER);
       body.box(upright, x - 0.075, x + 0.075, 2.26, 2.34, SZ - 0.075, SZ + 0.075, TIMB2); }  // the posts on their footings
     body.box(upright, -SW, SW, 1.3, 1.37, SZ - 0.045, SZ + 0.045, TIMB2); body.box(upright, -SW, SW, 2.13, 2.2, SZ - 0.045, SZ + 0.045, TIMB2);  // (rails above and below the board)
@@ -31082,6 +31089,7 @@ const handle = async (m, post) => {
       sign = m.addParts([false, true].map(on => ({ ...quadUV(), map: draw(on), color: [1, 1, 1], roughness: 0.7, doubleSide: true, matrix: on ? FAR.slice() : I4() })));
     } catch (e) { console.warn("Inverloch: the market day sign couldn't be drawn", e); }
     { const [lx, , lz] = upright(0, 0, LZ); T.invStatic?.post?.(lx, lz, 0.3); } for (const x of [-SW, SW]) { const [px, , pz] = upright(x, 0, SZ); T.invStatic?.post?.(px, pz, 0.14); }  // (you walk round the stand and the sign's posts, not through them)
+    { const v = (PAD.z0 + PAD.z1) / 2, [x, , z] = upright(0, 0, v); (T.pads ??= []).push({ x, z, c, s, hw: PAD.hw, hd: (PAD.z1 - PAD.z0) / 2, top: Y + 0.05 }); }  // (and you stand on the pad, not in it)
     const PIN = (([x, , z]) => [x, z])(upright(0, 0, LZ)), PINY = H + 0.15;
     let lit = null, down = 0;
     const show = () => { const on = !!MK.enabled; if (on === lit) return; lit = on;
@@ -64406,7 +64414,7 @@ float anNoise(vec2 p) {
         sync();
       };
       sync();
-      section.append(el("span", "bs-me-lbl", "The Glade"), toggle, el("p", "", "Illustrative stalls from the August 2026 site plan."));
+      section.append(el("span", "bs-me-lbl", "The Glade"), toggle, el("p", "", "Stalls on the Lions' own numbered sites, from their August 2026 map."));
       return section;
     };
     const beachSection = () => { const section = el("div", "bs-me-sec"), toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(T.beach.on)); toggle.append(el("span", "", "Beach sound"), el("i"));
