@@ -20740,7 +20740,7 @@ const handle = async (m, post) => {
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
     const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
-    const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
+    const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anOwnClub = !!clubAsset;  // (the model leaves its own out, or keeps it if this one didn't come)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
@@ -26568,6 +26568,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Walk right round the Lions Den", "The log across the back corner is gone: walk ahead, between the sheds and the street fence, and you come out by the scoreboard", -180.1, -620.8, 1.426, -0.02],
     ["Pipes turns off when nothing's ticked", "Open Pipes, tick What's here, then untick What's here and Water. The Pipes button goes dark and the Never dig warning goes away, where before both stayed on", -175.40, -350.60, 0.540, -0.3],
     ["Race your friends again", "Walk up to Ash with his flag, pick Let's race, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -1584.5, 393.0, -0.685, -0.1],
     ["The Lions Den, from Rod's photos", "Across the oval from the club rooms: the Lions' long charcoal shed and the new one on its end, with their real signs, in place of the model's box. Also the scoreboard, the Lions' community notice board on the street side, the mulch and the mesh fence", -175.4, -601.5, 0.864, 0.03],

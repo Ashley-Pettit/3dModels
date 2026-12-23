@@ -23,10 +23,16 @@ test("nothing solid is on the oval, the street or another building, and there ar
   for (let u = -3; u < 33.5; u += .25) open(u, 9.6);                     // and behind, between the sheds and the notice board
 });
 
+test("you can walk right round the sheds, with a metre to spare either side", () => {
+  const loop = [[-7, -3.6], [36.5, -3.6], [36.5, 9.7], [-7, 9.7], [-7, -3.6]], edge = (q, [ax, ay], [bx, by]) => { const x = bx - ax, y = by - ay, t = Math.max(0, Math.min(1, ((q[0] - ax) * x + (q[1] - ay) * y) / (x * x + y * y))); return Math.hypot(q[0] - ax - x * t, q[1] - ay - y * t); };
+  for (let i = 0; i < 4; i++) { const [a, b] = [loop[i], loop[i + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .25); for (let k = 0; k <= n; k++) { const q = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n];
+    for (const R of SOLID) { assert.ok(!insideRing(R, ...q), q.join()); R.forEach((p, j) => assert.ok(edge(q, p, R[(j + 1) % R.length]) > .95, `${q.map(x => x.toFixed(2))}: ${edge(q, p, R[(j + 1) % R.length]).toFixed(2)} m`)); } } }
+});
+
 test("the doors fit the walls, and the boards clear the ground", () => {
   const front = [[DOORS.sliding[0], DOORS.sliding[3]], DOORS.door]; for (const [a, b] of front) assert.ok(a < b && a >= OLD.u0 && b < NEW.u0); assert.ok(DOORS.door[0] > DOORS.sliding[3] + 1);
   for (const [a, b] of DOORS.rollers) assert.ok(a > NEW.u0 && b < NEW.u1); assert.ok(DOORS.rollers[0][1] < DOORS.rollers[1][0]); assert.ok(DOORS.end[0] > NEW.v0 && DOORS.end[1] < NEW.v1);
-  assert.ok(NEW.ridge > NEW.eave && NEW.eave > OLD.ridge - .1); assert.ok(HOARD.h0 > .3 && HOARD.h1 < SCREEN.h0); assert.ok(BOARD.v < FENCE.v - 1 && BOARD.v > NEW.v1 + 1); assert.equal(LOGS.length, 3);
+  assert.ok(NEW.ridge > NEW.eave && NEW.eave > OLD.ridge - .1); assert.ok(HOARD.h0 > .3 && HOARD.h1 < SCREEN.h0); assert.ok(BOARD.v < FENCE.v - 1 && BOARD.v > NEW.v1 + 1); assert.equal(LOGS.length, 2);
 });
 
 test("the ground's pieces are convex, and the model's clearings miss the middle of every building", () => {

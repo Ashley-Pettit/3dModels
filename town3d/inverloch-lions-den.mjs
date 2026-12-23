@@ -18,7 +18,8 @@ export const DOORS = { sliding: [0, 3.62, 6.69, 10.33], door: [13.11, 13.8], rol
 const box4 = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]], slant = -.29, on = t => [-4.33 + t * Math.cos(slant), 2.63 + t * Math.sin(slant)];
 export const SCREEN = { t0: 0, t1: 3.66, h0: 2.1, h1: 3.95 }, HOARD = { t0: -.25, t1: 4.03, h0: .42, h1: 2.05 }, BOARD = { u0: 24.42, u1: 27.02, v: 10.86 }, FENCE = { u0: -12, u1: 36.6, v: 12.8 };
 const thin = (a, b, w) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / l * w / 2, y = (b[0] - a[0]) / l * w / 2; return [[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]]; };
-export const LOGS = [[[34.1, 8.75], [34.05, 12.5]], [[39.6, 3.45], [39.1, 5.6]], [[39.08, 5.72], [39.2, 8.6]]];
+// (his photos have one more, from the new shed's back corner to the street fence. It shut off the whole back of the sheds, so it's left out: Ash, 23 December 2026)
+export const LOGS = [[[39.6, 3.45], [39.1, 5.6]], [[39.08, 5.72], [39.2, 8.6]]];
 export const SOLID = [box4(OLD.u0, OLD.u1, OLD.v0, OLD.v1), box4(NEW.u0, NEW.u1, NEW.v0, NEW.v1), thin(on(HOARD.t0), on(HOARD.t1), .3), thin([BOARD.u0, BOARD.v], [BOARD.u1, BOARD.v], .2), thin([FENCE.u0, FENCE.v], [FENCE.u1, FENCE.v], .12), ...LOGS.map(([a, b]) => thin(a, b, .34))];
 // the ground: gravel in front and at both ends, reaching the track round the oval, and mulch behind, up to the fence
 export const GRAVEL = [[[-14, -7], [3.3, -10.5], [3.3, .5], [-14, .5]], [[3.3, -10.5], [11, -16.3], [22.6, -16.3], [22.6, .5], [3.3, .5]], [[22.6, -16.3], [44, -16.3], [44, .5], [22.6, .5]], [[33.6, .5], [34.05, .5], [34.05, 8.5], [33.6, 8.5]], [[34.05, .5], [44, .5], [44, 13.2], [34.05, 13.2]], [[-14, .5], [.3, .5], [.3, 6.3], [-3.7, 7.1], [-14, 7.1]], [[-14, 7.1], [-3.8, 7.1], [-3.8, 13.2], [-14, 13.2]]];
@@ -89,7 +90,7 @@ export function installLionsDen(THREE, T, m, { grid, gravel, mulch } = {}) {
   // ---- the mesh fence along the street: black posts, a wire along the top, mesh you can see through
   { const { u0, u1, v } = FENCE, n = Math.round((u1 - u0) / 2.7), H = 1.62, y = u => land(u, v) - base; for (let i = 0; i <= n; i++) { const u = u0 + (u1 - u0) * i / n; pole(u, v, y(u) - .2, y(u) + H + .06, .032, 0x1d2022, 6); if (i < n) { const e = u0 + (u1 - u0) * (i + 1) / n, a = y(u), b = y(e); quad(X(u, v, a + .04), X(e, v, b + .04), X(e, v, b + H), X(u, v, a + H), rgb(0xffffff), mesh); mesh.U.push(0, 0, 20, 0, 20, 12, 0, 0, 20, 12, 0, 12); for (const h of [.08, H]) quad(X(u, v, a + h - .012), X(e, v, b + h - .012), X(e, v, b + h + .012), X(u, v, a + h + .012), rgb(0x2a2e30)); } } }
 
-  // ---- the logs that edge the mulch and the parking, and the small sign by them
+  // ---- the logs that edge the parking, and the small sign by them
   for (const [a, b] of LOGS) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], y = [a, b].map(p => land(...p) - base + .17), o = (p, h, k) => { const c = k * Math.PI / 4; return X(p[0] + n[0] * Math.cos(c) * .16, p[1] + n[1] * Math.cos(c) * .16, h + Math.sin(c) * .16); }; for (let k = 0; k < 8; k++) { quad(o(a, y[0], k), o(b, y[1], k), o(b, y[1], k + 1), o(a, y[0], k + 1), rgb(0xab9f8c, .82 + (k % 3) * .1)); tri(o(a, y[0], k), o(a, y[0], k + 1), X(...a, y[0]), rgb(0xc2b299)); tri(o(b, y[1], k), o(b, y[1], k + 1), X(...b, y[1]), rgb(0xc2b299)); } }
   { const p = [39.7, 3.35], g = land(...p) - base; box(p[0] - .04, p[0] + .04, p[1] - .04, p[1] + .04, g - .2, g + 1.3, 0xa89f92); box(p[0] - .07, p[0] - .04, p[1] - .3, p[1] + .22, g + .74, g + 1.12, 0xb4a998); grid?.post(...at(...p), .08, (a, b) => [a, b]); }
 
