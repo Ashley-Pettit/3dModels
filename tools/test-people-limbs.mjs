@@ -9,7 +9,7 @@ test("a walker is five parts: a body, two arms hanging from the shoulder and two
   for (const l of [legR, legL]) assert.ok(Math.abs(l[0][1] + .86) < 1e-6 && Math.abs(l[1][1]) < 1e-6); const whole = parts("#c0392b", "person"); assert.equal(whole.length, 3, "somebody standing still is three"); assert.ok(Math.abs(box(whole[0])[0][1]) < 1e-6, "with feet on the ground");
   assert.match(app, /setPosition\(sd \* \(lg \? 0\.13 : 0\.31\), lg \? 0\.86 : 1\.42, 0\)/); });
 
-test("Inverloch's own people have them too", () => { const model = fs.readFileSync(at("town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1]), "utf8"); assert.ok(model.includes("/*anLimbs1*/"), "run tools/lidar/model_lidar.py"); assert.equal(model.split("this.anLimbs(").length, 3); });
+test("Inverloch's own people have them too", () => { const model = fs.readFileSync(at("town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1]), "utf8"); assert.ok(model.includes("/*anLimbs1*/"), "run tools/lidar/model_lidar.py"); assert.equal(model.split("this.anLimbs(").length, 5); });
 
 test("players' legs swing too, and a pair of legs is one shape held once", () => {
   const i = app.indexOf("  function townPlaneParts("), src = app.slice(i, app.indexOf("\n  }\n", i) + 4), parts = new Function("townLookOf", "TOWN_OUTFITS", "TOWN_HAIRC", src + "; return townPlaneParts;")(() => ({}), {}, {});
