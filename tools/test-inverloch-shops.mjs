@@ -94,7 +94,22 @@ test("the shopfronts: awnings behind their boards, bars in front of the goods, R
   const model = readFileSync(new URL("../town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1], import.meta.url), "utf8");
   for (const mark of ["anAwning1", "anWindows1", "anCornerPosts1"]) assert.ok(model.includes("/*" + mark + "*/"), mark + ": run tools/lidar/model_lidar.py");
   assert.doesNotMatch(app, /DRIFT INVERLOCH/); assert.ok(S.SHOPS.some(s => s.n === "Ray White Inverloch") && !S.SHOPS.some(s => /Drift/.test(s.n)));
-  assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true \}\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
+  assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true, oneSign: true, noBlade: true \}\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
+
+test("2 to 8 A'Beckett Street: no shop to let, one sign each, and what hangs level isn't draped on the ground", () => {
+  assert.doesNotMatch(app, /"FOR LEASE", "#/); assert.match(app, /\[0, 15\.8, "INLET FISH & CHIPS",[^\]]*inlet: true, level: true/);
+  assert.match(app, /const PARADE = \{ brick: true, level: "parade", oneSign: true, noBlade: true/); assert.match(app, /onGround: !b\.spec\.flat/);
+  const inlet = S.SHOPS.find(s => s.n === "Inlet Fish & Chips").f; assert.ok(Math.abs(Math.hypot(inlet[0] - inlet[2], inlet[1] - inlet[3]) - 15.8) < .2, "the whole of the west end can be tapped");
+});
+
+test("every parked car is stood by anPark, which keeps its place in the list", () => {
+  const model = readFileSync(new URL("../town3d/" + /src: TOWN3D \+ "(inverloch-model[^"?]+)/.exec(app)[1], import.meta.url), "utf8");
+  const body = /anPark\(t,e,n\)\{(.*?)\}addParkedShape/s.exec(model)[1], park = new Function("t", "e", "n", body);
+  // a road 6 m wide along z, with the car 0.55 m in from its edge: over the edge by 0.25, so it moves 0.3 in
+  const at = []; const me = { roadSurfaceAt: x => Math.abs(x) < 3 ? .3 : null, sit: (x, z) => at.push([x, z]) };
+  park.call(me, 2.45, 10, 0); assert.ok(Math.abs(at[0][0] - 2.15) < .06 && at[0][1] === 10); park.call(me, 1, 10, Math.PI); assert.deepEqual(at[1], [1, 10]);
+  park.call(me, 3.4, 10, 0); assert.ok(at[2][0] > 3.79 && at[2][0] < 3.95, "one whose middle is off the road goes the other way");
+});
 
 test("A'Beckett Street's angled bays lean with the traffic beside them, which goes east", () => {
   const [, a, , c, , n, skew] = /bays\((\[-99\.8,[^\]]*\]),(\[[^\]]*\]),(\[[^\]]*\]),(\[[^\]]*\]),(\d+),(-?\.\d+),/.exec(app); assert.equal(+n, 10);
