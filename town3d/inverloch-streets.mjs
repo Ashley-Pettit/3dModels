@@ -65,16 +65,18 @@ export const RAMP_CLEAR = [  // (each overlaps the next a little, so nothing is 
 ];
 
 // ---- The ramp, along the grey jetty beside it (invWestJettyParts in app.html): u out from the jetty's shore end, w west of its middle line.
-// Concrete from the car park's edge: a wide apron first, then two lanes 3.8 m wide, straight, down to where the water is 1.6 m deep
+// Concrete from the car park's edge: a wide apron first, then two lanes 4.6 m wide, straight, down to where the water is 1.6 m deep. All the way
+// across from under the jetty's side to under the timber pier's (Ash, 23 December 2026: "Wider and fix broken concrete" and "boat ramp a tiny bit wider to the right", the jetty's side): it was 7.6 m, with a strip of grass by the jetty.
 const SHORE = [332.8, -134.7], TURN = Math.atan2(10.6, 28.8), DX = Math.sin(TURN), DZ = Math.cos(TURN);
 export const rampAt = (u, w) => [SHORE[0] + u * DX - w * DZ, SHORE[1] + u * DZ + w * DX];
-export const RAMP = { u0: -8, neck: -2, w0: -2.6, w1: -10.2, jetty: -1.3, apron: -18.5, apronEnd: -13.9 };
+export const RAMP = { u0: -8, neck: -2, w0: -1.4, w1: -10.6, apron: -18.5, apronEnd: -13.9 };
 
 // ---- The rock walls either side, from the photo: the toe and the top of each, point for point. Pale rock by the ramp and round the point,
 // dark basalt to the west and along the gravel car park (Council's rock wall works of 2024)
 export const ROCKS = [
   { tone: "pale", toe: [[326.4, -130.8], [319.9, -128.4], [310.5, -128.4]], top: [[327.2, -136.2], [318, -135], [309.5, -134]] },
-  { tone: "dark", toe: [[310.5, -128.4], [301.2, -128.4], [276.5, -128.4], [246.4, -127.5], [215, -125.8]], top: [[309.5, -134], [300, -133.6], [276, -133.6], [246, -132.6], [215.4, -131]] },
+  // (its west half stood on the footpath, which comes down to the water there. Ash, 23 December 2026: "move the rocks to the left of here off the footpath")
+  { tone: "dark", toe: [[310.5, -128.4], [301.2, -128.4], [276.5, -128.2], [257, -127], [243.4, -123.8], [229, -122.2], [215, -120.8]], top: [[309.5, -134], [300, -133.6], [276, -133.6], [257, -132.4], [243.4, -128.9], [229, -127.4], [215.4, -126]] },
   { tone: "pale", toe: [[352.7, -155], [357, -163.8], [363, -170.6], [375.7, -173.6], [389, -176.2], [400.4, -178.9]], top: [[347.6, -157.6], [349.6, -167], [355.8, -176], [373.4, -179.4], [387.4, -182], [398.6, -184.6]] },
   { tone: "dark", toe: [[400.4, -178.9], [414, -185], [425.5, -193.5], [432.5, -206]], top: [[398.6, -184.6], [411.6, -190.2], [420.8, -197.4], [427, -208.4]] },
 ];
@@ -293,8 +295,8 @@ export function installRamp(THREE, m, { grid } = {}) {
   const K = kit(THREE, m, grid), { rnd, rgb, buf, quad, flat, V, F, solid, blob, stroke, cars } = K; K.lay(RAMP_LOT);
 
   // ---- the ramp: level across, never rising towards the water, in half metre steps on the sand. Its first 6 m, the apron, run from the
-  // asphalt as that lies (a slope one way) to level, from the jetty's own path on the west side to the foot of the timber pier's ramp on the east
-  const slab = buf(), R = RAMP, ground = (u, w) => m.groundAt(...rampAt(u, w)), on = u => Math.min(1, Math.max(0, (u - R.u0) / (R.neck - R.u0)));
+  // asphalt as that lies (a slope one way) to level, from under the jetty's own path on the west side to the foot of the timber pier's ramp on the east
+  const slab = buf(), R = RAMP, ground = (u, w) => m.groundAt(...rampAt(u, w)), on = (u, end = R.neck) => Math.min(1, Math.max(0, (u - R.u0) / (end - R.u0)));
   const high = u => Math.max(...[0, .25, .5, .75, 1].map(t => ground(u, R.w0 + (R.w1 - R.w0) * t)));
   let u1 = R.u0; while (u1 < 46 && ground(u1, (R.w0 + R.w1) / 2) > -2.4) u1 += 1;
   const us = [R.u0 - .5]; for (let u = R.u0; u < u1 - 1e-6; u += .5) us.push(u); us.push(u1);  // (from half a metre in, just under the asphalt, so no grass shows between them)
@@ -304,10 +306,16 @@ export function installRamp(THREE, m, { grid } = {}) {
     if (y > water + 1.1) return rgb(CONCRETE, k); const t = Math.min(1, (water + 1.1 - y) / .9), a = rgb(CONCRETE, k), b = rgb(0x6f7257, k); return a.map((v, i) => v + (b[i] - v) * t); };  // (green where the tide wets it)
   const LANES = [0, .25, .5, .75, 1].map(t => R.w0 + (R.w1 - R.w0) * t);
   for (let i = 0; i + 1 < us.length; i++) { const [a, b] = [us[i], us[i + 1]], t = tone(a, (ys[i] + ys[i + 1]) / 2), wide = b <= R.neck + 1e-6;
-    const far = u => R.apron + (R.apronEnd - R.apron) * on(u), row = u => wide ? [R.jetty, ...LANES, ...[1, 2, 3].map(k => R.w1 + (far(u) - R.w1) * k / 3)] : LANES;
+    const far = u => R.apron + (R.apronEnd - R.apron) * on(u), row = u => wide ? [...LANES, ...[1, 2, 3].map(k => R.w1 + (far(u) - R.w1) * k / 3)] : LANES;
     // (over the lanes it goes from the asphalt's slope to level; outside them it stays a few centimetres over the ground)
-    const y = (u, k, w) => { const g = ground(u, w) + TOP - .01, l = wide && k === 0 ? ground(u, w) + .08 : wide && k > 5 ? ground(u, w) + .06 + (ys[us.indexOf(u)] - ground(u, w) - .06) * (1 - (k - 5) / 3) : ys[us.indexOf(u)], q = on(u); return g + (l - g) * q; };
+    const y = (u, k, w) => { const g = ground(u, w) + TOP - .01, l = wide && k > 4 ? ground(u, w) + .06 + (ys[us.indexOf(u)] - ground(u, w) - .06) * (1 - (k - 4) / 3) : ys[us.indexOf(u)], q = on(u); return g + (l - g) * q; };
     const A = row(a), B = row(b); for (let k = 0; k + 1 < A.length; k++) flat(slab, spot(a, A[k], y(a, k, A[k])), spot(b, B[k], y(b, k, B[k])), spot(b, B[k + 1], y(b, k + 1, B[k + 1])), spot(a, A[k + 1], y(a, k + 1, A[k + 1])), t); }
+  // the path beside it, up from the asphalt to the jetty's deck (3 m, as invWestJettyParts has it), with its two sides down into the ground
+  const deck = 3, half = 1.42, path = rgb(0xa5a399), side = path.map(v => v * .82), rise = u => { const e = ground(R.u0, 0) + TOP - .01; return e + (deck - e) * on(u, 0); };
+  const pu = [R.u0 - .4]; for (let u = R.u0; u < 1e-6; u += .5) pu.push(Math.min(0, u));
+  const py = (u, w) => u < R.u0 ? ground(u, w) + TOP - .05 : Math.max(rise(u), ground(u, w) + .06), across = [-1, -.5, 0, .5, 1].map(t => t * half);
+  for (let i = 0; i + 1 < pu.length; i++) { const [a, b] = [pu[i], pu[i + 1]], P = (u, w, y = py(u, w)) => spot(u, w, y); for (let k = 0; k < 4; k++) flat(slab, P(a, across[k]), P(b, across[k]), P(b, across[k + 1]), P(a, across[k + 1]), path);
+    for (const w of [-half, half]) quad(slab, P(a, w), P(b, w), P(b, w, py(b, w) - .7), P(a, w, py(a, w) - .7), side); }
   // a low concrete edge down both sides of the lanes, into the ground, and the line between the two lanes down to the water
   const beam = (w, s) => { for (let i = 0; i + 1 < us.length; i++) { const [a, b] = [us[i], us[i + 1]]; if (a < R.neck - 1e-6) continue; const ya = ys[i], yb = ys[i + 1], t = tone(a, (ya + yb) / 2), P = (u, d, y) => V(rampAt(u, w + d), y), up0 = .13 * Math.min(1, (a - R.neck) / 1.5), up1 = .13 * Math.min(1, (b - R.neck) / 1.5);
       flat(solid, P(a, 0, ya + up0), P(b, 0, yb + up1), P(b, .22 * s, yb + up1), P(a, .22 * s, ya + up0), t); quad(solid, P(a, 0, ya - .02), P(b, 0, yb - .02), P(b, 0, yb + up1), P(a, 0, ya + up0), t.map(v => v * .85)); quad(solid, P(a, .22 * s, ya + up0), P(b, .22 * s, yb + up1), P(b, .22 * s, yb - 1.3), P(a, .22 * s, ya - 1.3), t.map(v => v * .8)); } };

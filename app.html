@@ -20708,7 +20708,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=7", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=8", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -26551,6 +26551,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The boat ramp: right across, in whole concrete", "The ramp goes from under the jetty to under the pier, 9.2 m of it in two lanes, with no strip of grass on the jetty's side. The path on to the jetty is one unbroken piece, and the rocks on the left are off the footpath", 331.5, -151, -2.907, -0.16],
     ["Inlet Fish & Chips, and no shop to let", "The west end of the row is all Inlet Fish & Chips: one flat sign, a wall of glass, picnic tables and folded umbrellas, its tower of signs, and one on the side wall by the fenced block", -100, -340, -0.785, 0.05],
     ["Inverloch Palace, Stockdale & Leggo and their corner", "One brick building with a black parapet and a black verandah that runs round the corner, a flagpole, a garden bed and a bench. Each shop has one sign", -48, -338, 0.785, 0.04],
     ["The bakery's sign: one, and dead level", "A Slice of Paradise's second sign is gone, and the one left hangs level however fine the graphics are", -43, -364, 1.138, 0.08],
@@ -57446,7 +57447,7 @@ const handle = async (m, post) => {
     const bearing = Math.atan2(10.6, 28.8), dx = Math.sin(bearing), dz = Math.cos(bearing);
     const at = (along, west) => [shoreX + along * dx - west * dz, shoreZ + along * dz + west * dx];
     const high = 3, low = 1.05; // Awarded AHD levels of 2.00 and 0.70 m in Explore's 1.5× height scale.
-    const access = -8, entry = model.groundAt(...at(access, 0)) + 0.06;
+    const access = -8, entry = model.groundAt(...at(access, 0)) + 0.15;  // (as high as the asphalt it comes off)
     const stairsStart = length - 2.8, landingStart = 4.7, landingEnd = 15, steps = 8;
     const riseAt = u => high + (entry - high) * Math.max(0, u / access);
     const stepWidth = (landingStart - half) / steps;
@@ -57478,7 +57479,9 @@ const handle = async (m, post) => {
       collisionBox((u0 + u1) / 2, v, u1 - u0, 0.09);
     };
 
-    prism(access, 0, -half, half, entry, high, 0.18, 0xa5a399);
+    // (what the path to it stands on. Its concrete is drawn with the ramp's, installRamp in town3d/inverloch-streets.mjs, lying on the ground as that's drawn:
+    // at a true height the grass came up through its corner on Ultra. Ash, 23 December 2026: "fix broken concrete")
+    prism(access + 0.6, 0, -half + 0.05, half - 0.05, entry - 0.3, high - 0.2, 0.3, 0xa5a399);
     for (let u = 0; u < length; u += 1.25) {
       const end = Math.min(length, u + 1.25);
       prism(u, end, -half, half, high, high, 0.21, (u / 1.25) % 2 ? 0x42484a : 0x484f50);

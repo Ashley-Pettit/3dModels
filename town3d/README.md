@@ -5011,3 +5011,12 @@ Ash, with a picture from Durack Street: "Fix up this area and add collision".
 - **`mooSquare`** (`app.html`) has the same measurements: what's solid (the clinics' wing isn't in the survey's outline of the centre, so it wasn't) and what
   you stand on, the steps and the landing by the doors included.
 - People walking about, in every town, stand on whatever's laid there (`T.footY`), not on the ground under it.
+
+## Inverloch's boat ramp, right across (23 December 2026)
+
+Ash: "Wider and fix broken concrete. Invy boat ramp. Also move the rocks to the left of here off the footpath", then "Fix broken concrete, boat ramp a tiny bit wider to the right".
+
+- The ramp (`RAMP` in `inverloch-streets.mjs`) runs from under the jetty's side to under the timber pier's: 9.2 m, where it was 7.6 with a strip of grass by the jetty.
+- The broken concrete was the path on to the jetty. It was a flat block whose top was level while the ground under it isn't, so grass came through, more at Ultra, where the ground is drawn finer.
+  It's laid with the ramp now, in small pieces that follow the ground as it's drawn.
+- The rocks' dark wall stands clear of the foreshore footpath (`ROCKS`).
