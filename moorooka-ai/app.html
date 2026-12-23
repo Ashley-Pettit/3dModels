@@ -495,7 +495,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .jhero .bub.mini .n{background:#fff;color:#0F6B44}
 .hero.jhero .skyline{height:88px;margin:10px -20px 0;width:calc(100% + 40px)}
 .hero.jhero[data-sky] .orb{width:54px;height:54px;right:9%;top:auto;bottom:26px}
-.hero.jhero[data-sky=day] .orb,.hero.jhero[data-sky=night] .orb{width:34px;height:34px;right:9%;top:96px;bottom:auto}
+.hero.jhero[data-sky=day] .orb,.hero.jhero[data-sky=night] .orb{width:34px;height:34px;right:9%;top:auto;bottom:92px}
 .seg .k{margin-left:5px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
 /* A job is a task, so it leads with the task's icon. A service is a person, so it leads with them. */
@@ -515,6 +515,8 @@ The same box sits on the home page and at the top of Local jobs. */
 .jk-d{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .jk-foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px}
 .jk-by{flex:1;min-width:0;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
+.jk-in{display:flex;align-items:center;gap:5px;font-weight:600;color:var(--ink)}
+.jk-in svg{width:15px;height:15px;color:var(--accent-text)}
 .jk-by small{display:block;font-size:13px;color:var(--ink-3)}
 .jk-foot .btn{position:relative;min-height:42px;padding:8px 16px;border-radius:999px;font-size:14.5px}
 .jk.mine{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--card))}
@@ -560,7 +562,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .jf-step{padding-bottom:20px}
 .jf-step .field{margin:0 0 20px}
 .jf-step .field>span,.jf-lab{display:block;margin:0 0 8px;font-size:15px;font-weight:600}
-.jf-lab i,.jf-step .field>span i{font-style:normal;font-weight:400;color:var(--ink-3)}
+.jf-lab i,.field>span i{font-style:normal;font-weight:400;color:var(--ink-3)}
 .jf-step .field input,.jf-step .field select{height:50px;border-radius:13px}
 .jf-step .field textarea{min-height:132px;border-radius:15px;padding:13px 15px;font-size:17px;line-height:1.45;resize:none;transition:border-color var(--t),box-shadow var(--t)}
 .jf-step .field input:focus,.jf-step .field select:focus,.jf-step .field textarea:focus,.money input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
@@ -634,7 +636,7 @@ The same box sits on the home page and at the top of Local jobs. */
   .aj .bubbles{max-width:calc(100vw - var(--side-w) - 60px)}
   .jhero .aj .bubbles{max-width:100%}
   .hero.jhero[data-sky] .orb{width:78px;height:78px;right:12%;bottom:34px}
-  .hero.jhero[data-sky=day] .orb,.hero.jhero[data-sky=night] .orb{width:46px;height:46px;right:10%;top:44px}
+  .hero.jhero[data-sky=day] .orb,.hero.jhero[data-sky=night] .orb{width:46px;height:46px;right:10%;top:44px;bottom:auto}
 }
 @media (max-width:699px){
   .sheet[data-kind=form]{height:92vh;height:92dvh;max-height:none}
@@ -681,6 +683,12 @@ The same box sits on the home page and at the top of Local jobs. */
 .reply .ct{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .reply .ct a{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:var(--accent-tint);color:var(--accent-text);font-size:13.5px;font-weight:550;text-decoration:none;min-height:36px}
 .reply .ct a svg{width:14px;height:14px}
+.reply .shr{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 10px 10px 12px;border-radius:12px;background:var(--surface);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.mp .reply .shr{background:var(--card)}
+.reply .shr svg{width:17px;height:17px;color:var(--accent-text)}
+.reply .shr span{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
+.reply .shr b{display:block;color:var(--ink);font-weight:600}
+.reply .shr .btn{flex:none;min-height:40px;padding:7px 15px;font-size:14px}
 .reply .ra{display:flex;gap:8px;margin-top:10px}
 .reply .ra .btn{min-height:38px;padding:7px 14px;font-size:13.5px}
 .reply .st{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink-3)}
@@ -887,7 +895,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v4.3 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v4.4 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1379,11 +1387,11 @@ async function askJobs(f, mode, text){
     return $("#jobFound")?.scrollIntoView({block:"start", behavior:"smooth"});
   }
   const kind = mode === "offer" ? "offer" : "want"; let d = null;
-  try{ d = await jobsApi("/draft", {text, kind}); }
+  try{ d = await jobsApi("/draft", {text, kind, suburb:homeSuburb()}); }
   catch(e){ if(e.type === "not_a_job"){ done(true); return say(e.message); } }
   if(!d && LICENSED.test(text)){ done(true); return say("Electrical, plumbing, gas and roofing work needs a licensed tradie. Try Local businesses in the menu."); }
   if(!d && !isJobby(text)){ done(true); return say(`Say what you ${kind === "want" ? "need done" : "can do"}, like "${a.eg[0]}".`); }
-  jobDraft = newDraft({kind, details: cap(text), ...(d ? {title:d.title, details:d.details, cat:d.cat, suburb:d.suburb || "Moorooka", price:d.price ? String(d.price) : "", per:d.per} : {})});
+  jobDraft = newDraft({kind, details: cap(text), ...(d ? {title:d.title, details:d.details, cat:d.cat, suburb:d.suburb || homeSuburb(), price:d.price ? String(d.price) : "", per:d.per} : {})});
   if(!d) fillGuess(jobDraft);
   if(!jobs && !jobsBusy) loadJobs();
   const lacks = DRAFT_LACKS(jobDraft); done(); openJobForm(kind, null, lacks ? lacks[0] : 3);
@@ -1454,7 +1462,7 @@ function hideJobs(text){
 function cleanDraft(o){
   const s = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
   const d = {kind: o.kind === "offer" ? "offer" : "want", title: s(o.title, 70), details: s(o.details, 400),
-    cat: JOBS.cats.includes(o.cat) ? o.cat : "", suburb: MEET.suburbs.includes(o.suburb) ? o.suburb : "Moorooka",
+    cat: JOBS.cats.includes(o.cat) ? o.cat : "", suburb: MEET.suburbs.includes(o.suburb) && o.suburb !== "Moorooka" ? o.suburb : homeSuburb(),
     price: Number(o.price) > 0 ? String(Math.round(Number(o.price))) : "", per: o.per === "hour" ? "hour" : "job"};
   return d.title || d.details ? d : null;
 }
@@ -2238,7 +2246,7 @@ const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 // flat: a preview (the form, a chat draft), with nothing to tap
 function jobCard(j, flat){
   const mine = !flat && !!myJob(j.id), taken = j.st === "taken", offer = j.k === "offer";
-  const by = `<span class="jk-by">${esc(j.n ? `${j.n}, ${j.s}` : j.s)}<small>${flat ? "Up for 30 days" : esc(cap(agoJob(j.at)))}</small></span>`;
+  const by = `<span class="jk-by"><span class="jk-in">${ico("pin",2)}${esc(j.s)}</span><small>${esc([j.n, flat ? "up for 30 days" : agoJob(j.at)].filter(Boolean).map((x, i) => i ? x : cap(x)).join(", "))}</small></span>`;
   const go = flat ? "" : mine ? `<button class="btn primary" data-jmine="${esc(j.id)}">${j.o ? `See ${j.o} ${j.o===1?"reply":"replies"}` : "Manage"}</button>`
     : taken ? `<span class="jk-off">Taken</span>` : `<button class="btn soft" data-jreply="${esc(j.id)}">${offer?"Get in touch":"Make an offer"}</button>`;
   return `<article class="jk${mine?" mine":""}${taken?" taken":""}${flat?" flat":""}">${flat ? "" : `<button class="jk-hit" data-jview="${esc(j.id)}" aria-label="${esc(j.t)}, see the details"></button>`}
@@ -2327,7 +2335,10 @@ function reportJob(id){
 
 /* posting: a job you want done, or a service you offer. Three short steps: say it, check the details, see it and post.
 Step 1's words fill in step 2 where they can (guessPost: plain matching on this device, no server call). */
-const newDraft = o => ({kind:"want", name:store.get("jobsMe", {}).name || "", title:"", details:"", cat:"", suburb:"Moorooka", price:"", per:"job", auto:{}, ...o});
+// Where the job is: Moorooka, or the suburb this device used last (kept in browser storage)
+const homeSuburb = () => { const x = store.get("jobsMe", {}).suburb; return MEET.suburbs.includes(x) ? x : "Moorooka"; };
+const keepSuburb = x => { if(MEET.suburbs.includes(x)) store.set("jobsMe", {...store.get("jobsMe", {}), suburb:x}); };
+const newDraft = o => ({kind:"want", name:store.get("jobsMe", {}).name || "", title:"", details:"", cat:"", suburb:homeSuburb(), price:"", per:"job", auto:{}, ...o});
 let jobDraft = newDraft();
 const CAT_WORDS = [
   ["Furniture assembly", /flat.?pack|ikea|assembl|put(?:ting)? (?:it |them )?together/i], ["Pet care", /\b(?:dogs?|cats?|pets?|pupp(?:y|ies)|chooks?)\b/i],
@@ -2344,12 +2355,12 @@ function guessPost(text){
   if(title.length > 70) title = title.slice(0, 70).replace(/\s+\S*$/, "");
   return {title: title.length > 5 ? cap(title) : "", cat: (CAT_WORDS.find(([, rx]) => rx.test(t)) || [""])[0],
     price: pr ? pr[1].replace(/,/g, "") : "", per: /\$\s?\d[\d,]*\s*(?:\/|per|an?)\s*(?:hr|hour)/i.test(t) ? "hour" : "job",
-    suburb: MEET.suburbs.find(x => new RegExp("\\b" + escRx(x) + "\\b", "i").test(t)) || "Moorooka"};
+    suburb: MEET.suburbs.find(x => new RegExp("\\b" + escRx(x) + "\\b", "i").test(t)) || ""};
 }
 // Fill what the person hasn't set themselves: empty, or still what an earlier guess put there.
 function fillGuess(d){
   const g = guessPost(d.details); d.auto ||= {};
-  for(const k of ["title","cat","price","suburb"]) if(g[k] && (!d[k] || d[k] === d.auto[k] || (k === "suburb" && d[k] === "Moorooka"))) d[k] = d.auto[k] = g[k];
+  for(const k of ["title","cat","price","suburb"]) if(g[k] && (!d[k] || d[k] === d.auto[k] || (k === "suburb" && !d.placed))) d[k] = d.auto[k] = g[k];
   if(g.price && d.price === g.price) d.per = g.per;
 }
 const DRAFT_LACKS = d => d.details.length < 20 ? [1, d.kind === "want" ? "Say a bit more about the job, so people know what's involved." : "Say a bit more about what you offer."]
@@ -2370,7 +2381,7 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
       <label class="field"><span class="sr">${want?"What do you need done?":"What can you do?"}</span><textarea id="jDetails" maxlength="400" placeholder="${want?"Mow a small front and back yard this weekend. Green bin's there for the clippings. $60":"Lawn mowing around Moorooka and Salisbury. I bring my own mower and take the clippings. $50"}">${esc(d.details)}</textarea></label>
       <div class="jf-under"><button type="button" class="btn soft" id="jAi">Tidy it up for me</button><span class="cnt" id="jCnt"></span></div>
       <div class="starts" id="jStarts">${STARTS[d.kind].map(([l], i) => `<button type="button" data-st="${i}">${esc(l)}</button>`).join("")}</div>
-      <p class="private">${ico("lock",2)}<span>Leave out phone numbers and street addresses. People reply to you privately, and you choose who to say yes to.</span></p>
+      <p class="private">${ico("lock",2)}<span>Leave out phone numbers and street addresses. People reply to you privately. Once you say yes to someone, you can share your number or address with just them.</span></p>
     </div>
     <div class="jf-step" data-step="2" hidden>
       <label class="field"><span>Title</span><input id="jTitle" type="text" maxlength="70" placeholder="${want?"Mow front and back lawn":"Lawn mowing and edging"}"></label>
@@ -2379,12 +2390,12 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
         <div class="money-row"><div class="money"><input id="jPrice" type="number" inputmode="numeric" min="1" max="100000" aria-label="Dollars"></div>
         <div class="seg" id="jPer" role="group" aria-label="Price is"><button type="button" data-p="job">${want?"For the job":"Per job"}</button><button type="button" data-p="hour">An hour</button></div></div>
         <p class="jf-hint">${want?"Leave it blank and people can make you an offer.":"Leave it blank and people can ask."}</p></div>
-      <label class="field"><span>Suburb</span><select id="jSub">${MEET.suburbs.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>
     </div>
     <div class="jf-step" data-step="3" hidden>
       <div class="jf-prev" id="jPrev"></div>
       <div class="jf-ask" id="jAsk"><input id="jSay" type="text" maxlength="200" enterkeyhint="go" aria-label="Say what to change" placeholder="Make it Sunday, or say $80"><button type="button" class="btn soft" id="jSayGo" disabled>Change it</button></div>
       <div class="jf-edit"><button type="button" data-go="1">Edit the words</button><button type="button" data-go="2">Edit the details</button></div>
+      <label class="field"><span>${want?"Where is the job?":"Where are you based?"}</span><select id="jSub">${MEET.suburbs.map(x=>`<option>${esc(x)}</option>`).join("")}</select><small>Everyone sees the suburb. Your street address stays private.</small></label>
       <label class="field"><span>Your first name</span><input id="jName" type="text" maxlength="24" autocomplete="given-name" placeholder="Sam" value="${esc(d.name)}"></label>
       ${ageRow("jAge", "My first name, suburb and this post will be public.")}
     </div>
@@ -2408,6 +2419,7 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
   // Kept as you type, so closing the form by accident doesn't lose it: it's still there when you open it again.
   form.addEventListener("input", () => { if(jobDraft === d) grab(); count(); if(step === 3) preview(); if($("#jobErr").firstChild) err(""); });
   form.addEventListener("change", () => { if(jobDraft === d) grab(); });
+  $("#jSub").addEventListener("change", () => { d.placed = true; d.suburb = $("#jSub").value; keepSuburb(d.suburb); preview(); });
   $("#jKind").onclick = e => { const b = e.target.closest("[data-k]"); if(!b || b.dataset.k === d.kind) return; grab(); openJobForm(b.dataset.k, onPosted); };
   $("#jStarts").onclick = e => { const b = e.target.closest("[data-st]"); if(!b) return; const t = $("#jDetails"); t.value = STARTS[d.kind][b.dataset.st][1]; grab(); count(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
   $("#jCats").onclick = e => { const b = e.target.closest("[data-c]"); if(!b) return; d.cat = b.dataset.c; d.auto.cat = null; marks(); err(""); };
@@ -2430,12 +2442,13 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
   $("#jAi").onclick = async () => {
     grab(); const b = $("#jAi"); b.disabled = true; b.innerHTML = `Tidying…`; err("");
     try{
-      const r = await jobsApi("/draft", {text: d.details, kind: d.kind});
+      const r = await jobsApi("/draft", {text: d.details, kind: d.kind, suburb: d.suburb});
       if(!$("#jAi")) return;                                    // closed while it was working
       if(r.details) $("#jDetails").value = r.details;
       grab(); d.auto ||= {};
       if(r.title) d.title = d.auto.title = r.title;
       if(r.cat) d.cat = d.auto.cat = r.cat;
+      if(r.suburb && !d.placed) d.suburb = d.auto.suburb = r.suburb;
       if(r.price && !d.price){ d.price = d.auto.price = String(r.price); d.per = r.per; }
       put(); toast("Tidied up. Check it over.");
     }catch(e){
@@ -2457,7 +2470,7 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
     try{
       const r = await jobsApi("", {kind:d.kind, name:d.name, title:d.title, details:d.details, cat:d.cat, suburb:d.suburb, price:d.price?Number(d.price):null, per:d.per, over18:true});
       store.set("jobsMine", [...jobsMine(), {id:r.id, token:r.token, at:Date.now(), job:r.job}]);
-      store.set("jobsMe", {...store.get("jobsMe", {}), name:d.name});
+      store.set("jobsMe", {...store.get("jobsMe", {}), name:d.name, suburb:d.suburb});
       jobs = [r.job, ...(jobs||[]).filter(x=>x.id!==r.id)];
       jobDraft = newDraft({kind:d.kind, suburb:d.suburb});
       jobSeg = "all"; jobCat = "All"; renderJobs();
@@ -2467,7 +2480,7 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
       $("#dGo").onclick = () => shareJob(r.id); $("#dMine").onclick = () => openMyJobs(r.id);
     }catch(e){
       if(!$("#jSave")) return toast(e.message);
-      const at = /out of your details|say a bit more|details under/i.test(e.message) ? 1 : /title|category|suburb/i.test(e.message) ? 2 : 3;
+      const at = /out of your details|say a bit more|details under/i.test(e.message) ? 1 : /title|category/i.test(e.message) ? 2 : 3;
       if(at !== step) go(at); err(e.message); btn.disabled = false; btn.textContent = step < 3 ? "Next" : label;
     }
   };
@@ -2508,13 +2521,43 @@ function openReplyForm(id){
     try{
       const r = await jobsApi("/reply", {id, name, msg, contact, price:$("#rPrice").value?Number($("#rPrice").value):null, over18:true});
       store.set("jobsSent", [...jobsSent(), {id, offer:r.offer, token:r.token, title:j.t}]);
-      store.set("jobsMe", {name, contact});
+      store.set("jobsMe", {...store.get("jobsMe", {}), name, contact});
       if(r.job) jobs = (jobs||[]).map(x => x.id===id ? {...x, o:r.job.o} : x);
       renderJobs();
       jobDone(`Sent to ${j.n}`, `If ${j.n} says yes, you'll see it in My jobs. They can also reach you on ${contact}.`, `<button class="btn grey" id="dMine">My jobs</button><button class="btn primary" id="dGo">Done</button>`);
       $("#dGo").onclick = closeSheet; $("#dMine").onclick = () => openMyJobs();
     }catch(e){ if(!$("#rSend")) return toast(e.message); err(e.message); btn.disabled = false; btn.textContent = `Send to ${j.n}`; }
   };
+}
+
+/* After a yes: each side can share a phone number (or email) and a street address with the other, change them, or stop sharing.
+Only the two of them can see it. them/mine: {contact, address}. */
+const mapLink = a => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}" target="_blank" rel="noopener">${ico("pin",2)}${esc(a)}</a>`;
+const detailLinks = x => [x.contact && contactLink(x.contact), x.address && mapLink(x.address)].filter(Boolean).join("");
+function sharePanel(who, theirs, mine, key){
+  const has = mine.contact || mine.address;
+  return `${detailLinks(theirs) ? `<div class="ct">${detailLinks(theirs)}</div>` : `<p>${esc(who)} hasn't shared any details yet.</p>`}
+    <div class="shr">${ico("lock",2)}<span>${has ? `<b>You're sharing with ${esc(who)}</b>${esc([mine.contact, mine.address].filter(Boolean).join("\n"))}` : `<b>Share your number or address</b>Only ${esc(who)} will see it.`}</span><button class="btn ${has ? "grey" : "primary"}" data-share="${esc(key)}">${has ? "Change" : "Share"}</button></div>`;
+}
+function openShare({id, offer, token, who, mine, mustKeep}){
+  const me = store.get("jobsMe", {});
+  showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
+    <div class="jf-h" style="margin-bottom:14px"><h3 id="sheetTitle">Share with ${esc(who)}</h3></div>
+    <p class="private" style="margin-bottom:16px">${ico("lock",2)}<span>Only ${esc(who)} sees this, in My jobs on their device. It never goes on the board, and it's deleted with the post.</span></p>
+    <label class="field"><span>Your mobile or email${mustKeep ? "" : " <i>Optional</i>"}</span><input id="hContact" type="text" maxlength="80" autocomplete="tel" placeholder="0400 000 000" value="${esc(mine.contact || me.contact || "")}"></label>
+    <label class="field"><span>Your street address <i>Optional</i></span><input id="hAddress" type="text" maxlength="140" autocomplete="street-address" placeholder="12 Example Street, ${esc(homeSuburb())}" value="${esc(mine.address || "")}"></label>
+    <div class="foot"><div id="jobErr" role="alert"></div><div class="row"><button class="btn grey" id="hBack">Back</button><button class="btn primary" id="hGo">Share with ${esc(who)}</button></div>
+    ${mine.address || (mine.contact && !mustKeep) ? `<button class="quiet" id="hStop" style="margin-top:10px">${mustKeep ? "Stop sharing my address" : "Stop sharing my details"}</button>` : ""}</div></div>`, "form");
+  const send = async (contact, address, btn, said) => {
+    const label = btn.textContent; btn.disabled = true;
+    try{ await jobsApi("/share", {id, offer, token, contact, address}); toast(said); openMyJobs(id); }
+    catch(e){ if($("#jobErr")) $("#jobErr").innerHTML = `<p class="err-line">${esc(e.message)}</p>`; btn.disabled = false; btn.textContent = label; }
+  };
+  $("#hBack").onclick = () => openMyJobs(id);
+  $("#hGo").onclick = () => { const c = $("#hContact").value.trim(), a = $("#hAddress").value.trim();
+    if(!c && !a){ $("#jobErr").innerHTML = `<p class="err-line">Add a mobile, an email or an address to share.</p>`; return $("#hContact").focus(); }
+    send(c, a, $("#hGo"), `Shared with ${who}`); };
+  if($("#hStop")) $("#hStop").onclick = () => send(mustKeep ? mine.contact : "", "", $("#hStop"), `${who} can't see it any more`);
 }
 
 /* My jobs: replies to your posts (with their contact), and how your own replies went */
@@ -2542,12 +2585,12 @@ async function openMyJobs(focus){
         ${offers.length ? offers.map(o => `<div class="reply">
             <div class="rh"><b>${esc(o.name)}</b><span>${o.price?`offers ${esc(money(o.price))}, `:""}${esc(agoJob(o.at))}</span></div>
             <p>${esc(o.msg)}</p>
-            <div class="ct">${contactLink(o.contact)}</div>
+            ${o.state==="accepted" && o.mine ? "" : `<div class="ct">${contactLink(o.contact)}</div>`}
             ${o.state==="new" ? `<div class="ra"><button class="btn primary" data-yes="${esc(o.id)}">Say yes</button><button class="btn grey" data-no="${esc(o.id)}">No thanks</button></div>`
-              : `<span class="st${o.state==="accepted"?" ok":""}">${stateTxt[o.state]||""}</span>`}
+              : `<span class="st${o.state==="accepted"?" ok":""}">${stateTxt[o.state]||""}</span>${o.state==="accepted" && o.mine ? sharePanel(o.name, {contact:o.contact, address:o.address}, o.mine, "p:"+j.id+":"+o.id) : ""}`}
           </div>`).join("") : `<p class="mp-none">No replies yet. Share it so more neighbours see it.</p>`}
         <div class="ra" style="margin-top:12px">
-          <button class="btn soft" data-pshare="${esc(j.id)}">${ico("share",2)}Share</button>
+          <button class="btn soft" data-pshare="${esc(j.id)}">${ico("share",2)}Share post</button>
           ${j.k==="want" ? `<button class="btn grey" data-pstatus="${j.st==="open"?"taken":"open"}">${j.st==="open"?"Mark as taken":"Reopen"}</button>` : ""}
           <button class="btn grey" data-pdel>Take down</button></div>
       </div>`).join("");
@@ -2556,7 +2599,7 @@ async function openMyJobs(focus){
   if(okSent.length){
     html += `<div class="mj-h">Replies you've sent</div>` + okSent.map(x => `<div class="reply">
       <div class="rh"><b>${esc(x.title)}</b><span>to ${esc(x.poster)}</span></div>
-      ${x.state==="accepted" ? `<span class="st ok">${esc(x.poster)} said yes</span>${x.reply?`<p>${esc(x.reply)}</p>`:""}${x.contact?`<div class="ct">${contactLink(x.contact)}</div>`:`<p>They'll be in touch on the contact you gave.</p>`}`
+      ${x.state==="accepted" ? `<span class="st ok">${esc(x.poster)} said yes</span>${x.reply?`<p>${esc(x.reply)}</p>`:""}${x.mine ? sharePanel(x.poster, {contact:x.contact, address:x.address}, x.mine, "h:"+x.id+":"+x.offer) : x.contact?`<div class="ct">${contactLink(x.contact)}</div>`:`<p>They'll be in touch on the contact you gave.</p>`}`
         : x.state==="declined" ? `<span class="st">${esc(x.poster)} went with someone else</span>`
         : `<span class="st">${x.taken?"Taken by someone else":"Waiting to hear back"}</span>`}
     </div>`).join("");
@@ -2564,12 +2607,19 @@ async function openMyJobs(focus){
   if(!html) html = `<p class="blurb">Nothing here yet. Post a job, offer your skills or reply to a post, and it'll show up here.</p>`;
   box().innerHTML = html + `<p class="fine">Only this device can see these. If you clear this browser's data they're gone from here.</p>`;
   box().onclick = async e => {
+    const sh = e.target.closest("[data-share]");
+    if(sh){
+      const [side, id, offer] = sh.dataset.share.split(":");
+      if(side === "p"){ const p = live.find(x => x.job.id === id), o = p.offers.find(x => x.id === offer); return openShare({id, offer, token:p.token, who:o.name, mine:o.mine}); }
+      const x = okSent.find(q => q.id === id && q.offer === offer), t = jobsSent().find(q => q.id === id && q.offer === offer);
+      return openShare({id, offer, token:t.token, who:x.poster, mine:x.mine, mustKeep:true});
+    }
     const post = e.target.closest("[data-post]"); if(!post) return;
     const id = post.dataset.post, m = myJob(id); if(!m) return;
     const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.pshare) return shareJob(id);
     if(b.dataset.no){ b.disabled = true; try{ await jobsApi("/answer", {id, token:m.token, offer:b.dataset.no, accept:false}); openMyJobs(id); }catch(er){ toast(er.message); b.disabled = false; } return; }
-    if(b.dataset.yes) return openAccept(id, m.token, b.dataset.yes);
+    if(b.dataset.yes) return openAccept(id, m.token, b.dataset.yes, live.find(x => x.job.id === id).offers.find(o => o.id === b.dataset.yes).name);
     if(b.dataset.pstatus){ b.disabled = true; try{ const r = await jobsApi("/status", {id, token:m.token, status:b.dataset.pstatus}); jobs = (jobs||[]).map(x=>x.id===id?r.job:x); renderJobs(); openMyJobs(id); }catch(er){ toast(er.message); b.disabled = false; } return; }
     if(b.hasAttribute("data-pdel")) return confirmSheet("Take this post down?", "It disappears from Local jobs straight away, along with its replies.", "Take it down", async () => {
       await jobsApi("/delete", {id, token:m.token});
@@ -2577,23 +2627,21 @@ async function openMyJobs(focus){
     });
   };
 }
-function openAccept(id, token, offer){
-  const me = store.get("jobsMe", {});
+function openAccept(id, token, offer, who){
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
-    <div class="sh-top">${tile("check")}<div><h3 id="sheetTitle">Say yes</h3><span class="sub">They'll see this under My jobs</span></div></div>
-    <p class="blurb">You can already call or email them. If you'd like them to have your details too, add them here.</p>
-    <div id="jobErr"></div>
-    <label class="field"><span>A short note (optional)</span><input id="aNote" type="text" maxlength="200" placeholder="Great, Saturday 9am works. I'll text you the address."></label>
-    <label class="field"><span>Your mobile or email (optional)</span><input id="aContact" type="text" maxlength="80" autocomplete="tel" placeholder="0400 000 000" value="${esc(me.contact||"")}"><small>Only this person sees it.</small></label>
-    <div class="actions"><button class="btn primary" id="aGo">Say yes</button><button class="btn grey" id="aNo">Back</button></div>
-    <p class="fine">Share your street address by text once you've agreed, not on the board.</p></div>`);
+    <div class="jf-h" style="margin-bottom:14px"><h3 id="sheetTitle">Say yes to ${esc(who)}</h3></div>
+    <label class="field"><span>A short note <i>Optional</i></span><input id="aNote" type="text" maxlength="200" placeholder="Great, Saturday 9am works."></label>
+    <label class="field"><span>Your mobile or email <i>Optional</i></span><input id="aContact" type="text" maxlength="80" autocomplete="tel" placeholder="0400 000 000" value="${esc(store.get("jobsMe", {}).contact||"")}"></label>
+    <label class="field"><span>Your street address <i>Optional</i></span><input id="aAddress" type="text" maxlength="140" autocomplete="street-address" placeholder="12 Example Street, ${esc(homeSuburb())}"></label>
+    <p class="private">${ico("lock",2)}<span>Only ${esc(who)} sees these, and it never goes on the board. You can add or change them later in My jobs.</span></p>
+    <div class="foot"><div id="jobErr" role="alert"></div><div class="row"><button class="btn grey" id="aNo">Back</button><button class="btn primary" id="aGo">Say yes</button></div></div></div>`, "form");
   $("#aNo").onclick = () => openMyJobs(id);
   $("#aGo").onclick = async () => {
     const b = $("#aGo"); b.disabled = true;
     try{
-      const r = await jobsApi("/answer", {id, token, offer, accept:true, note:$("#aNote").value.trim(), contact:$("#aContact").value.trim()});
-      jobs = (jobs||[]).map(x=>x.id===id?r.job:x); renderJobs(); toast("Done. They'll see your yes."); openMyJobs(id);
-    }catch(e){ $("#jobErr").innerHTML = `<p class="err-line">${esc(e.message)}</p>`; b.disabled = false; }
+      const r = await jobsApi("/answer", {id, token, offer, accept:true, note:$("#aNote").value.trim(), contact:$("#aContact").value.trim(), address:$("#aAddress").value.trim()});
+      jobs = (jobs||[]).map(x=>x.id===id?r.job:x); renderJobs(); toast(`Done. ${who} will see your yes.`); openMyJobs(id);
+    }catch(e){ if(!$("#jobErr")) return toast(e.message); $("#jobErr").innerHTML = `<p class="err-line">${esc(e.message)}</p>`; b.disabled = false; }
   };
 }
 $("#jobMine").onclick = () => openMyJobs();
