@@ -20823,7 +20823,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=bd7a7167" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=8de7d85e" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -26568,6 +26568,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The ovals, greens and tennis courts back to their own turf", "The painted lawn ran over the top of them. It's gone inside the lines, so the footy oval has its mowing stripes again, and so has the one by the tennis club. The bowls club's greens and the tennis courts have their own colours", -250, -520, 0.5, -0.12],
     ["Walk right round the Lions Den", "The log across the back corner is gone: walk ahead, between the sheds and the street fence, and you come out by the scoreboard", -180.1, -620.8, 1.426, -0.02],
     ["Pipes turns off when nothing's ticked", "Open Pipes, tick What's here, then untick What's here and Water. The Pipes button goes dark and the Never dig warning goes away, where before both stayed on", -175.40, -350.60, 0.540, -0.3],
     ["Race your friends again", "Walk up to Ash with his flag, pick Let's race, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -1584.5, 393.0, -0.685, -0.1],
