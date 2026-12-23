@@ -5338,3 +5338,38 @@ Ash, with a picture of Ramsey Boulevard across from the fish and chip shop: "fix
   part of the tick under the road. They stop at the kerb's concrete channel.
 - **Centre lines on the grass** at the point of four islands at the Bayview Avenue roundabout (found by looking through the town's paint for more pieces that drop off a road). They stop
   where the asphalt parts (`road-lines.mjs`).
+
+## Inverloch: for sale signs, and pink pins on what's for sale (23 December 2026)
+
+Ash: "Property lisitings. Add in the properties for sale with a for sale sign out the front of them. Clicking on it when close should offer to go to the listing on the persons chrome", then
+"also add to layers, an ability to turn on the ability to see pink markers for sales from top down view".
+
+- **The list** is `tools/inverloch/sales.csv` (address, price, link), 108 of them, read on 23 December from Ray White Inverloch's and Barry Plant's own pages and Homely, with the four Ash sent. Only
+  what's on the listing's face: no photos, wording, phone numbers or agents' names. Homely keeps old listings, so its ones older than the oldest an agency still lists itself (its number
+  12667204) are left out, and so is anything under offer.
+- **Ash's four** had their links and map points one row out: 19 Anser Place's link was on 136 Surf Parade, and two went to houses in Wonthaggi and Kilcunda. So a sign is never placed from a listing's own point.
+- **Where each stands** is worked out by `tools/inverloch/sales.py`: Esri's address search for the house (kept in `sales-places.json`), then just inside the front boundary, square to its own
+  street, on grass, clear of the road, footpaths, drives, buildings, trees, parked cars and the next sign. It writes `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv,
+  set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
+- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one, no agency's colours or logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
+- **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
+  it lets the mouse go, so the link can be clicked (`MENUS`).
+- **The pins** are a line in Layers (`ctx.more` in `services.mjs`, for a layer a town draws itself). They're made while you're 18 m up or more, and again when you've gone 1.35 times higher or lower.
+  Their taps are listened for only with the layer on and in Free view, passively, and nothing happens under a thumb.
+- **Clicks in Inverloch** were worked out for a 50 degree view when its is 60, as its model has no `fov()`: off the middle of the screen they landed about a quarter too near it. `m.fov` is set from
+  the model's own camera now, which puts right click to walk, shops, and players' name tags as well.
+
+## Inverloch: the real tide (23 December 2026)
+
+Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. don't use too much memory. This is a high risk update. Potential joystick issue."
+
+- `town3d/inverloch-tide.mjs` (6 KB) works out the height of the water now from where the sun and the moon are. **Nothing is fetched** and it listens for nothing. Its numbers come from
+  `tools/inverloch/tide.py`, fitted to the high and low waters published for Inverloch for December 2026: on days kept back from it, typically 8 minutes and 6 cm out.
+- `T.tide.frame` looks every 5 seconds and moves the water once it's 1.5 cm out: every two minutes or so at its fastest. That's the model's own `setTide` (a number and the thin edge round
+  the sea), 0.25 ms. **Never with a thumb on a stick or a finger on the view**, nor in a hidden tab: it waits until you let go.
+- **Its range is held in** (`LOW`, `HIGH`): at -0.72 or lower Rescue 31 is aground at its berth (`sesWet` wants 0.3 m) and would turn into the SES vehicle; at 0.7 the jetty's low landing goes
+  under. The slider still goes from -0.9 to 1.3.
+- **The Tide panel** says Coming in or Going out and when it turns, in Inverloch's time. Move the slider and it's your own tide until you press **Real tide**. On a computer the panel moved left in
+  Free view: the zoom buttons covered its right end.
+- Everyone in a game sees the same water unless they've moved their own slider. If the module can't load, the tide is as it was (0.2).
+- **If a stick drops after this,** take the `followTide` lines in `app.html` out first.

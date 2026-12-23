@@ -37,7 +37,7 @@ jobs:
         env:
           # Hey Moorooka's server (was Moorooka AI): the Cloudflare Worker that holds the API key (moorooka-ai/SETUP.md). Not a secret.
           # Set it in Settings > Secrets and variables > Actions > Variables. Until then the page says setup is needed.
-          MOOROOKA_AI_ENDPOINT: ${{ vars.MOOROOKA_AI_ENDPOINT }}
+          HEY_MOOROOKA_ENDPOINT: ${{ vars.HEY_MOOROOKA_ENDPOINT }}
 
       - uses: actions/configure-pages@v5
         with:

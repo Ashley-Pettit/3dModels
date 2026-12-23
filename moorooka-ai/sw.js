@@ -1,10 +1,10 @@
 // Hey Moorooka service worker: lets the home-screen app open when the phone is offline.
 // Online, the page always comes fresh from the network (so a new version shows straight away); a copy is kept for offline.
-const CACHE = "moorooka-ai-v2";
+const CACHE = "hey-moorooka-v1";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith("moorooka-ai-") && k !== CACHE) await caches.delete(k);
+  for (const k of await caches.keys()) if (/^(moorooka-ai|hey-moorooka)-/.test(k) && k !== CACHE) await caches.delete(k);
   await self.clients.claim();
 })()));
 

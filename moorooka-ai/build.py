@@ -1,6 +1,6 @@
 """Builds Hey Moorooka (the chat guide to Moorooka) into a folder of the site.
 
-  python3 moorooka-ai/build.py --out _site/moorooka-ai [--endpoint https://worker-url] [--artifact]
+  python3 moorooka-ai/build.py --out _site/hey-moorooka --old _site/moorooka-ai [--endpoint https://worker-url] [--artifact]
 
 Sources, all in this folder: app.html (the page), data.js (community contacts, things to do and a few hand-written
 business notes), knowledge.md (what the AI is told), worker.src.js (the Cloudflare Worker that holds the API key).
@@ -43,7 +43,13 @@ JOBS = {
              "Tutoring and lessons", "Tech help", "Errands and deliveries", "Painting", "Car help", "Events and catering",
              "Other"],
 }
-APP_URL = "https://ashley-pettit.github.io/3dModels/moorooka-ai/"
+APP_URL = "https://ashley-pettit.github.io/3dModels/hey-moorooka/"   # was /moorooka-ai/ until 23 December 2026 (see OLD_JUMP)
+
+# The address was /moorooka-ai/ until 23 December 2026 (Ash: "can we try to remove 'ai' from the urls"). The old one still works:
+# a browser is sent on, keeping what comes after the address (a shared job, #jobs), and an app already on someone's home screen
+# just opens there, because a home-screen app that leaves its own folder gets a browser bar. Posts, replies and chats carry over:
+# browsers keep them for the whole site, not one folder.
+OLD_JUMP = """<script>if(!(matchMedia("(display-mode: standalone)").matches || navigator.standalone === true)) location.replace("../hey-moorooka/" + location.search + location.hash);</script>"""
 
 SUBURBS = ["Moorooka", "Salisbury", "Rocklea", "Annerley", "Tarragindi", "Yeronga", "Yeerongpilly", "Coopers Plains",
            "Nathan", "Tennyson", "Fairfield", "Holland Park West", "Archerfield", "Acacia Ridge"]
@@ -252,9 +258,10 @@ def png_icons(out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "dist"))
-    ap.add_argument("--endpoint", default=os.environ.get("MOOROOKA_AI_ENDPOINT") or "https://moorooka-ai.ashley-98e.workers.dev")
+    ap.add_argument("--endpoint", default=os.environ.get("HEY_MOOROOKA_ENDPOINT") or "https://hey-moorooka.ashley-98e.workers.dev")
     ap.add_argument("--app", default=REPO_APP, help="the repo's app.html, for the 3D model's businesses and MOO_FOOD")
     ap.add_argument("--artifact", action="store_true", help="single page for a Claude artifact (no service worker)")
+    ap.add_argument("--old", help="also build the old address here: a copy that sends browsers to the new one")
     a = ap.parse_args()
     read = lambda n: open(os.path.join(HERE, n), encoding="utf-8").read()
     knowledge, data, html, worker = read("knowledge.md"), read("data.js"), read("app.html"), read("worker.src.js")
@@ -303,6 +310,11 @@ def main():
                              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                              {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
                   open(os.path.join(a.out, "manifest.webmanifest"), "w"), indent=1)
+    if a.old:        # shared links and home-screen apps from before the address changed
+        shutil.rmtree(a.old, ignore_errors=True); shutil.copytree(a.out, a.old)
+        os.remove(os.path.join(a.old, "worker.js"))
+        assert html.count("<head>") == 1
+        open(os.path.join(a.old, "index.html"), "w", encoding="utf-8").write(html.replace("<head>", "<head>\n" + OLD_JUMP, 1))
     print(f"Hey Moorooka {build}: {len(biz)} businesses -> {a.out}")
 
 
