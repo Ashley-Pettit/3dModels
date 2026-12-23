@@ -5633,3 +5633,15 @@ with the middle of the town in it.
 
 **`tools/flicker/poke.js` finds them.** Run it after adding a lot of paving, at `medium`, `high` and `swap` (the change from Low to High). Some of what it lists is meant: shrubs, and paving that goes in under
 a lawn at its edge. Left as they are: the grass up to a kerb lies over the first hand's width of some driveways and paths. Tests: `tools/test-inverloch-poke.mjs`.
+
+## Inverloch: Market day stays how Ash leaves it (23 December 2026)
+
+Ash: "If I turn the market on in Inverloch, leave it on. For all players to see. And vica versa".
+
+- Turned on or off while playing as Ash (the button or Settings), it's kept on his Worker and every player's market follows (`invMarketDay` in
+  `app.html`; `tools/posts-worker/README.md`, "Market day"). Anyone else's press changes only their own screen, as before.
+- Asked for within 400 m of the Glade, then every 30 s there. Nothing is asked for or put up under a held thumb, in a race or in a T-rex fight, and
+  nothing is redone unless Ash changed it. If you're standing where a stall goes, it waits until you move.
+- New for the sticks: with the market left on, the stalls now go up by themselves as you come to the Glade (9 ms on a slow test machine, once). If a
+  stick drops near the Glade, turn Market day off first, then take this out.
+- `node --test tools/test-inverloch-market-day-shared.mjs`.
