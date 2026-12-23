@@ -49,6 +49,7 @@ app has put away with no size isn't drawn (apply_unplaced). How high a street is
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
 """
+import base64
 import re
 import sys
 from pathlib import Path
@@ -474,6 +475,36 @@ def apply_roof_units(b):
     return b[:m.start()] + test + b[m.start():]
 
 
+LIMBS_MARK = "/*anLimbs1*/"
+
+
+def apply_limbs(b):
+    """Inverloch's: its own people have arms and legs. Each was a cone for the legs, a drum for the body and a ball for the head (Ash, 23 December 2026: "can
+    you add arms and legs to the people. some missing legs"). Two more sets of copies, a pair of legs and a pair of arms each, swinging as they walk; the
+    ones standing about stand still."""
+    if LIMBS_MARK in b:
+        return b
+    swaps = [
+        ("S.cyl(0,0,0,.17,.22,.85,5,P(2765632)),S.cyl(0,.85,0,.24,.2,.6,5,P(16777215),P(16777215));const T=new ae;T.blob(0,1.6,0,.14,.15,.14,5,3,P(14264711));",
+         LIMBS_MARK + "S.box(-.18,.84,-.105,.18,.93,.105,P(2765632)),S.box(-.2,.92,-.12,.2,1.44,.12,P(16777215)),S.box(-.31,1.17,-.075,-.195,1.42,.075,P(16777215)),S.box(.195,1.17,-.075,.31,1.42,.075,P(16777215));"
+         "const T=new ae;T.box(-.055,1.42,-.055,.055,1.5,.055,P(14264711)),T.blob(0,1.6,.01,.115,.145,.125,7,4,P(14264711)),T.blob(0,1.665,-.025,.128,.1,.128,7,3,P(5914160));"
+         "const anL=new ae;anL.box(-.08,-.8,-.09,.08,.02,.09,P(16777215)),anL.box(-.08,-.86,-.095,.08,-.79,.15,P(2565927));const anA=new ae;anA.box(-.045,-.64,-.045,.045,-.06,.045,P(14264711));"),
+        ("R=new je(C(T.build()),E,w),", "R=new je(C(T.build()),E,w),anLg=new je(C(anL.build()),E,w*2),anAm=new je(C(anA.build()),E,w*2),anM=new $t,anN=new $t,"),
+        ("U=[16777215,15255976,12159590,9068354];for(", "U=[16777215,15255976,12159590,9068354];this.anLimbs=(o,m,s)=>{for(let q=-1,k=0;q<2;q+=2,k++)anM.makeRotationX(q*s).setPosition(q*.1,.86,0),anLg.setMatrixAt(o*2+k,anN.multiplyMatrices(m,anM)),"
+         "anM.makeRotationX(-q*s).setPosition(q*.253,1.38,0),anAm.setMatrixAt(o*2+k,anN.multiplyMatrices(m,anM));anLg.instanceMatrix.needsUpdate=anAm.instanceMatrix.needsUpdate=!0};for("),
+        ("R.setColorAt(B,A.set(U[Math.floor(a()*U.length)]))}N.computeBoundingSphere(),R.computeBoundingSphere(),this.group.add(N,R);",
+         "R.setColorAt(B,A.set(U[Math.floor(a()*U.length)])),anAm.setColorAt(B*2,A),anAm.setColorAt(B*2+1,A),A.set([2765632,3817803,6968153,4871020,2236962,9075316][B*7%6]),anLg.setColorAt(B*2,A),anLg.setColorAt(B*2+1,A),this.anLimbs(B,this.tmpM,0)}"
+         "N.computeBoundingSphere(),R.computeBoundingSphere(),anLg.computeBoundingSphere(),anAm.computeBoundingSphere(),this.group.add(N,R,anLg,anAm);"),
+        ("for(const J of[N,R])J.boundingSphere", "for(const J of[N,R,anLg,anAm])J.boundingSphere"),
+        ("n.heads.setMatrixAt(o,this.tmpM)}", "n.heads.setMatrixAt(o,this.tmpM),this.anLimbs(o,this.tmpM,Math.sin(e*n.speed[o]*4.5+o)*.4)}"),
+    ]
+    for was, now in swaps:
+        if b.count(was) != 1:
+            raise SystemExit("Can't find the model's people (%d matches of %s)." % (b.count(was), was[:60]))
+        b = b.replace(was, now)
+    return b
+
+
 def apply_no_posts(b):
     """Inverloch's: no awning posts from the model where the app says it stands its own (globalThis.anNoPost(x, z): Ramsey Boulevard's four shops, whose
     verandahs are level since 23 December 2026)."""
@@ -497,6 +528,159 @@ def apply_own_club(b):
     if len(r.findall(b)) != 1:
         raise SystemExit("Can't find the surf club (%d matches)." % len(r.findall(b)))
     return r.sub(lambda q: q.group(1) + CLUB_MARK + "if(!globalThis.anOwnClub){" + q.group(6) + "}" + q.group(7), b, count=1)
+
+
+WIDER_MARK = "/*anWider1*/"
+
+# what the wider ground needs, in the model and in its worker both: joining the two lists of the town, and the cliffs' finer ground
+WIDER_JS = (WIDER_MARK +
+    "function anMerge(t,w){const N=t.names.length,I=new Map(t.names.map((n,i)=>[n,i])),id=n=>{if(n==null)return-1;let i=I.get(n);i===void 0&&(i=t.names.length,t.names.push(n),I.set(n,i));return i};"
+    "for(const[x,z,p]of w.join||[]){const r=t.roads.find(q=>{const f=q[5],l=f.length;return Math.hypot(f[0]-x,f[1]-z)<30||Math.hypot(f[l-2]-x,f[l-1]-z)<30});if(!r)continue;const f=r[5];"
+    "if(Math.hypot(f[f.length-2]-x,f[f.length-1]-z)<30)f.push(...p);else{const q=[];for(let i=p.length-2;i>=0;i-=2)q.push(p[i],p[i+1]);f.unshift(...q)}}"
+    "for(const r of w.roads||[])t.roads.push([r[0],r[1],r[2],r[3],id(r[4]),r[5]]);t.buildings.push(...w.buildings||[]);"
+    "for(const k of[\"houses\",\"cabins\",\"cars\",\"trees\"])w[k]&&(t[k]=[t[k],w[k]]);"
+    "t.meta={...t.meta,...w.meta,sources:t.meta.sources+\" \"+w.meta.sources,fine:w.fine};return t}"
+    # the town's own heights, set into the wider ground's (which has nothing where they go), so town3d/height.png is the only copy of them
+    "function anSet(a,b){const c=Math.min(a.channels,b.channels),n=b.channels,m=a.channels,x0=b.width-a.width;for(let j=0;j<a.height;j++)for(let i=0;i<a.width;i++){const p=(j*a.width+i)*m,q=(j*b.width+i+x0)*n;for(let k=0;k<c;k++)b.data[q+k]=a.data[p+k]}return b}"
+    # the cliffs: points in steps of a centimetre from the one before, and how much of each to take (none at the rim, where it meets the ground round it)
+    "function anFine(h,m,s){const raw=q=>{const a=atob(q),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u};"
+    "return(m.fine||[]).map(q=>{const[a,b,c,d]=q.c,k=q.k,v=new Int16Array(raw(q.h).buffer),w=raw(q.w),nx=(b-a)*k+1,nz=(d-c)*k+1,dx=h.cellX/k,dz=h.cellZ/k,"
+    "x0=h.xMin+a*h.cellX,z0=h.zMin+c*h.cellZ,y=new Float32Array(nx*nz);let e=0;"
+    "for(let j=0,n=0;j<nz;j++)for(let i=0;i<nx;i++,n++){e=e+v[n]<<16>>16;const g=h.baseYAt(x0+i*dx,z0+j*dz);y[n]=g+(e/100*1.5-g)*Math.min(1,w[n]/3)}"
+    "return{i0:a/s,i1:b/s,j0:c/s,j1:d/s,xMin:x0,zMin:z0,xMax:x0+(nx-1)*dx,zMax:z0+(nz-1)*dz,nx,nz,dx,dz,y,anFine:1}})}"
+    # which ground picture a tile is under (0 the first one, 1 the west's, 2 the south's), where it lies, and where the tiles change over
+    "function anUnder(g,h,x,z){const m=h.an;if(!m||!m.core)return 0;if(g!==h)return g.xMax<-m.core[0]/2+20?1:0;const s=Math.round(h.dx/h.cellX);return x<m.breaks[0]/s?1:z>=m.breaks[1]/s?2:0}"
+    "function anRect(h,k){const m=h.an;if(!m||!m.core)return[h.anOx-h.sizeX/2,h.sizeX,h.anOz-h.sizeZ/2,h.sizeZ];if(!k)return[-m.core[0]/2,m.core[0],-m.core[1]/2,m.core[1]];const p=m.pictures[k-1];return[p.x0,p.x1-p.x0,p.z0,p.z1-p.z0]}"
+    "function anStop(g,h,a,q){const m=h.an;if(g!==h||!m||!m.core)return 1/0;const s=Math.round(h.dx/h.cellX),b=m.breaks[q]/s;return a<b?b:1/0}")
+
+ROCK_GLSL = """
+          if (uCoast > 0.5) {
+            // the bare cliffs of the Bunurong coast: golden sandstone and mudstone in beds, wherever the ground stands steep above the beach,
+            // with scrub hanging on where it's less sheer (what the picture has there)
+            vec3 gn = inverseTransformDirection(normalize(vNormal), viewMatrix);
+            float ahd = vWPos.y / 1.5, patchy = invNoise(vWPos.xz * 0.11 + 5.0) * 0.6 + invNoise(vec2(vWPos.x + vWPos.z, vWPos.y) * 0.23) * 0.4;
+            float rock = (1.0 - smoothstep(0.50, 0.70, abs(gn.y) + (patchy - 0.5) * 0.42 * smoothstep(3.0, 9.0, ahd))) * smoothstep(0.5, 1.7, ahd);
+            if (rock > 0.0) {
+              float bed = ahd + (invNoise(vWPos.xz * 0.045) - 0.5) * 2.4 + dot(vWPos.xz, vec2(0.018, -0.011));
+              float beds = invNoise(vec2(bed * 0.55, 3.0)), thin = invNoise(vec2(bed * 3.1, 9.0)) * 0.5 + invNoise(vec2(vWPos.x - vWPos.z, bed * 2.0) * 0.33) * 0.5;
+              vec3 rc = mix(vec3(0.45, 0.295, 0.145), vec3(0.70, 0.54, 0.315), smoothstep(0.2, 0.8, beds)) * (0.84 + 0.3 * thin);
+              float worn = invNoise(vec2(dot(vWPos.xz, vec2(0.71, 0.70)) * 0.42, ahd * 0.16)) * 0.6 + invNoise(vec2(dot(vWPos.xz, vec2(-0.70, 0.71)) * 0.95, ahd * 0.5)) * 0.4;
+              rc *= 0.70 + 0.5 * smoothstep(0.2, 0.62, worn);
+              rc = mix(rc, vec3(0.13, 0.095, 0.065), (1.0 - smoothstep(0.7, 2.6, ahd)) * 0.7);  // (dark and wet at the foot)
+              diffuseColor.rgb = mix(diffuseColor.rgb, rc, rock * 0.94);
+            }
+          }
+"""
+
+
+def apply_wider(b):
+    """Inverloch's: the ground carries on west past the RACV resort, The Caves and Eagles Nest to Shack Bay, and south a little, from town3d/wider/
+    (tools/inverloch/wider/build.py), where the app names it (assets.wider, assets.wings). Ash, 23 December 2026: "make the inverloch model slight
+    bigger, as in cover a bit more of inverloch, it should cover a bit past eagles nest, rscv, and the caves and a little bit past it".
+    The town's own points, streets and pictures stay as they are: the ground grid is longer, off centre, and the new part has pictures of its own."""
+    if WIDER_MARK in b:
+        return b
+    v = r"([\w$]+)"
+
+    def swap(text, pattern, to, what, flags=0):
+        r = re.compile(pattern, flags)
+        n = len(r.findall(text))
+        if n != 1:
+            raise SystemExit("Can't find %s for the wider ground (%d matches)." % (what, n))
+        return r.sub(to, text, count=1)
+
+    def both(t, where):
+        """The parts the model and its worker each have a copy of."""
+        # the height grid: moved off centre
+        t = swap(t, r"(constructor\((?:[\w$]+,){8}[\w$]+=\[\])\)\{(" + v + r"\(this,\"nx\"\);)", r"\1,anW){\2", where + "'s height grid")
+        t = swap(t, r"(this\.cellX=" + v + r"/" + v + r",this\.cellZ=" + v + r"/" + v + r",)", r"\1this.anOx=anW?anW[0]:0,this.anOz=anW?anW[1]:0,", where + "'s cells")
+        t = swap(t, r"this\.xMin=-" + v + r"/2\+this\.cellX/2,this\.zMin=-" + v + r"/2\+this\.cellZ/2,", r"this.xMin=this.anOx-\1/2+this.cellX/2,this.zMin=this.anOz-\2/2+this.cellZ/2,", where + "'s corner")
+        t = swap(t, r"=\(" + v + r"\+this\.sizeX/2\)/this\.cellX-\.5," + v + r"=\(" + v + r"\+this\.sizeZ/2\)/this\.cellZ-\.5", r"=(\1-this.anOx+this.sizeX/2)/this.cellX-.5,\2=(\3-this.anOz+this.sizeZ/2)/this.cellZ-.5", where + "'s reading of heights")
+        # the ground's tiles: each under one picture, and the cliffs' light worked out right across their blocks
+        m = re.search(r"function " + v + r"\(" + v + "," + v + "," + v + "," + v + "," + v + r"\)\{const\{nx:" + v + ",nz:" + v + r"\}=\2," + v + r"=Math\.min\(" + v + r"\+1,\7-\3\)," + v + r"=Math\.min\(\10\+1,\8-\4\),", t)
+        if not m:
+            raise SystemExit("Can't find %s's ground tiles for the wider ground." % where)
+        f, g, x, z, h, holes, nx, nz, w, cells, d = m.groups()
+        head = (f"function {f}({g},{x},{z},{h},{holes}){{const{{nx:{nx},nz:{nz}}}={g},anK=anUnder({g},{h},{x},{z}),anR=anRect({h},anK),"
+                f"{w}=Math.min({cells}+1,{nx}-{x},anStop({g},{h},{x},0)-{x}+1),{d}=Math.min({cells}+1,{nz}-{z},anStop({g},{h},{z},1)-{z}+1),")
+        e = t.index("return{pos:", m.end())
+        body = t[m.end():e]
+        q = re.compile(r"\[(" + v + r"\*2)\]=\(" + v + r"\+" + re.escape(h) + r"\.sizeX/2\)/" + re.escape(h) + r"\.sizeX,(" + v + r")\[\1\+1\]=1-\(" + v + r"\+" + re.escape(h) + r"\.sizeZ/2\)/" + re.escape(h) + r"\.sizeZ;")
+        k = q.search(body)
+        if not k:
+            raise SystemExit("Can't find %s's ground picture corners for the wider ground." % where)
+        gx, gz = k.group(3), k.group(6)
+        body = q.sub(lambda c: f"[{c.group(1)}]=({gx}-anR[0])/anR[1],{c.group(4)}[{c.group(1)}+1]=1-({gz}-anR[2])/anR[3];", body, count=1)
+        n0 = len(body)
+        body = re.sub(r"(,)" + v + r"=" + v + r"\?\(" + re.escape(h) + r"\.baseYAt\(" + v + r"\+" + re.escape(h) + r"\.dx,", lambda c: f",{c.group(2)}={g}.anFine?({h}.yAt({gx}+{g}.dx,{gz})-{h}.yAt({gx}-{g}.dx,{gz}))/(2*{g}.dx):{c.group(3)}?({h}.baseYAt({c.group(4)}+{h}.dx,", body, count=1)
+        body = re.sub(r"(,)" + v + r"=" + v + r"\?\(" + re.escape(h) + r"\.baseYAt\(" + v + r"," + v + r"\+" + re.escape(h) + r"\.dz\)", lambda c: f",{c.group(2)}={g}.anFine?({h}.yAt({gx},{gz}+{g}.dz)-{h}.yAt({gx},{gz}-{g}.dz))/(2*{g}.dz):{c.group(3)}?({h}.baseYAt({c.group(4)},{c.group(5)}+{h}.dz)", body, count=1)
+        if body.count(".anFine?") != 2 or len(body) <= n0:
+            raise SystemExit("Can't find %s's slopes for the wider ground." % where)
+        t = t[:m.start()] + WIDER_JS + head + body + "return{wing:anK,pos:" + t[e + len("return{pos:"):]
+        t = swap(t, r"(for\(const " + v + r" of\[" + v + r",\.\.\.\3\.patches\]\)for\(let " + v + r"=0;\4<\2\.nz-1;)\4\+=" + v + r"\)for\(let " + v + r"=0;\6<\2\.nx-1;\6\+=\5\)",
+                 r"\1\4=Math.min(\4+\5,anStop(\2,\3,\4,1)))for(let \6=0;\6<\2.nx-1;\6=Math.min(\6+\5,anStop(\2,\3,\6,0)))", where + "'s list of tiles")
+        # the ground made ready: off centre, with the cliffs last
+        t = swap(t, r"const " + v + r"=new " + v + r"\(" + v + r"," + v + r"," + v + r"\.grid\[0\],\5\.grid\[1\],\5\.size\[0\],\5\.size\[1\]," + v + r"\),(" + v + r"=" + v + r"\(\1," + v + r"\),)(" + v + r"=" + v + r"\(\1\),.{0,200}?=\[\.\.\." + v + r"&&!" + v + r"\?\[\12\]:\[\],\.\.\." + v + r")\]",
+                 r"const \1=new \2(\3,\4,\5.grid[0],\5.grid[1],\5.size[0],\5.size[1],\6,void 0,void 0,\5.shift),anQ=(\1.an=\5,anFine(\1,\5,\6)),\7\11,...anQ]", where + "'s ground")
+        # the town's lists: the wider ones joined on, and each packed list read in its two parts
+        t = swap(t, r"async function " + v + r"\(" + v + r"," + v + r"," + v + r"\)\{const\[" + v + r"," + v + r"\](=await Promise\.all\(\[fetch\(\2\.town,.{0,500}?\.arrayBuffer\(\)\}\)\.then\()" + v + r"(\).{0,120}?\]\);)(if\(\4\.aborted\))",
+                 r'async function \1(\2,\3,\4){const anG=(u,f)=>{const q=u?fetch(u,{signal:\4}).then(q=>{if(!q.ok)throw new Error("Could not load the town data");return f(q)}):null;q&&q.catch(()=>{});return q},'
+                 r'anX=anG(\2.wider,q=>q.json()),anH=anG(\2.wider&&\2.widerHeight,q=>q.arrayBuffer().then(\8));let[\5,\6]\7\8\9anX&&(anMerge(\5,await anX),\6=anSet(\6,await anH));\10', where + "'s town", re.S)
+        t = swap(t, r"function " + v + r"\(" + v + r"\)\{(const " + v + r"=atob\(\2\),)", r"function \1(\2){if(Array.isArray(\2)){const q=\2.map(\1),r=new Int16Array(q.reduce((n,p)=>n+p.length,0));let n=0;for(const p of q)r.set(p,n),n+=p.length;return r}\3", where + "'s packed lists")
+        return t
+
+    # the worker is packed into the model as text
+    m = re.search(r'(const ' + v + r'=")([A-Za-z0-9+/=]{20000,})(")', b)
+    if not m:
+        raise SystemExit("Can't find the model's worker for the wider ground.")
+    code = base64.b64decode(m.group(3)).decode("utf8")
+    b = b[:m.start(3)] + base64.b64encode(both(code, "the worker").encode("utf8")).decode() + b[m.end(3):]
+    b = both(b, "the model")
+    # where the wider lists are, and the new ground's pictures, fetched with the first one (and given to the graphics card with it, not mid-game)
+    b = swap(b, r"(\{town:new URL\(" + v + r"\.town,document\.baseURI\)\.href,)(height:)", r"\1wider:\2.wider?new URL(\2.wider,document.baseURI).href:void 0,widerHeight:\2.widerHeight?new URL(\2.widerHeight,document.baseURI).href:void 0,\3", "the model's addresses")
+    b = swap(b, r":new " + v + r"\(\)\.loadAsync\(" + v + r"\.ground\)\)\.then\(", r":Promise.all([\2.ground,...\2.wings||[]].map((q,k)=>new \1().loadAsync(q).catch(e=>{if(!k)throw e;return null}))).then(q=>(q[0].anWings=q.slice(1),q[0]))).then(", "the ground picture")
+    b = swap(b, r"(return " + v + r"\|\|\()(" + v + r")\.colorSpace=" + v + r",\3\.anisotropy=8,\3\.generateMipmaps=!0,\3\.minFilter=" + v + r"\)", r"\1[\3,...\3.anWings].forEach(q=>{q&&(q.colorSpace=\5,q.anisotropy=8,q.generateMipmaps=!0,q.minFilter=\6)}))", "the ground picture's settings")
+    b = swap(b, r"(this\.hf=new " + v + r"\([^()]{0,200}?" + v + r"\.meta\.size\[1\],[\w$.]+,[\w$]+,[\w$]+)\)", r"\1,\3.meta.shift)", "the scene's ground")
+    b = swap(b, r"this\.scene\.add\((" + v + r")\(" + v + r"," + v + r"," + v + r",this\.tide," + v + r"," + v + r"\)\);", r"\3.an=this.meta;this.scene.add(\1(\3,\4,\5,this.tide,\6,\7));for(const q of \5.anWings||[])q&&this.renderer.initTexture(q);", "the scene's ground tiles")
+    # a coat for each picture: the same shader
+    m = re.search(r"function " + v + r"\(" + v + r"," + v + r"," + v + r"," + v + r"," + v + r"," + v + r"=" + v + r"\(\)\)\{const " + v + r"=new " + v + r"\(\{map:\4,roughness:\.96,metalness:0\}\);", b)
+    if not m:
+        raise SystemExit("Can't find the ground's coat for the wider ground.")
+    _, hf, tiles, ground, _, _, _, _, mat, cls = m.groups()
+    e = b.index(f'{mat}.customProgramCacheKey=()=>"inverloch-terrain-8";', m.end())
+    body = b[m.end():e]
+    for a, z, what in ((f"uGround={{value:new ", None, "the ground's size"),):
+        if body.count(a) != 1:
+            raise SystemExit("Can't find %s for the wider ground." % what)
+    body = re.sub(r"uGround=\{value:new " + v + r"\(" + re.escape(hf) + r"\.sizeX," + re.escape(hf) + r"\.sizeZ\)\}", r"uGround={value:new \1(anG[0],anG[1])}", body, count=1)
+    body = re.sub(v + r"\.uniforms\.uOverOn=" + v + r"\.on,", r"\1.uniforms.uOverOn=anC?{value:0}:\2.on,\1.uniforms.uCoast={value:anC},", body, count=1)
+    if "new " not in body or "anG[0]" not in body or "uCoast={value" not in body or body.count("uniform float uOverOn;") != 1 or body.count("          if (uOverOn > 0.0) {") != 1:
+        raise SystemExit("Can't find the ground's settings for the wider ground.")
+    body = body.replace("uniform float uOverOn;", "uniform float uOverOn;\nuniform float uCoast;").replace("          if (uOverOn > 0.0) {", ROCK_GLSL.lstrip("\n") + "          if (uOverOn > 0.0) {")
+    t0 = b[e:]
+    t0 = swap(t0, r'^(' + re.escape(mat) + r'\.customProgramCacheKey=\(\)=>"inverloch-terrain-8";)const ' + v + r"=new " + v + r";for\(const " + v + r" of " + re.escape(tiles) + r"\)\{const " + v + r"=new " + v + r"\(" + v + r"\(\4\)," + re.escape(mat) + r"\);",
+              r"\1return " + mat + "}," + f"anD={hf}.an&&{hf}.an.core?{hf}.an:null,anM=[anMk({ground},anD?anD.core:[{hf}.sizeX,{hf}.sizeZ],0),...anD?anD.pictures.map((q,k)=>anMk({ground}.anWings&&{ground}.anWings[k]||null,[q.x1-q.x0,q.z1-q.z0],1)):[]];"
+              + r"const \2=new \3;for(const \4 of " + tiles + r"){const \5=new \6(\7(\4),anM[\4.wing||0]);", "the ground tiles' coats")
+    start = b[m.start():m.end()].replace(f"const {mat}=new {cls}({{map:{ground},roughness:.96,metalness:0}});", f"const anMk=(anT,anG,anC)=>{{const {mat}=new {cls}({{map:anT,roughness:.96,metalness:0}});anT||{mat}.color.set(0x7c8c52);")
+    b = b[:m.start()] + start + body + t0
+    # the sea over all of it
+    b = swap(b, r"vec2 uv = \(vW\.xz \+ uSize \* 0\.5\) / uSize;", "vec2 uv = (vW.xz - uOff + uSize * 0.5) / uSize;", "the sea's depth")
+    b = swap(b, r"uniform vec2 uSize;", "uniform vec2 uSize;\nuniform vec2 uOff;", "the sea's size")
+    b = swap(b, r"uSize:\{value:new " + v + r"\(" + v + r"\.sizeX,\2\.sizeZ\)\}", r"uSize:{value:new \1(\2.sizeX,\2.sizeZ)},uOff:{value:new \1(\2.anOx,\2.anOz)}", "the sea's settings")
+    # the new pictures belong to the first one: kept while a sharper model takes over, and let go with it
+    b = swap(b, r"(for\(const " + v + r" of Object\.values\(" + v + r"\)\)\2 instanceof " + v + r"&&)(\2!==)", r"\1!(this.ground&&this.ground.texture.anWings||[]).includes(\2)&&\5", "what the model lets go of")
+    b = swap(b, r"--this\.ground\.owners===0&&this\.ground\.texture\.dispose\(\)", "--this.ground.owners===0&&([this.ground.texture,...this.ground.texture.anWings||[]].forEach(q=>q&&q.dispose()))", "the ground picture's end")
+    # and the places along it
+    b = swap(b, r'(\{id:"strait",name:"Bass Strait",kind:"water",)', lambda c: "".join(
+        '{id:"%s",name:"%s",kind:"nature",lat:%s,lon:%s,blurb:"%s",view:[%d,%d,%d],priority:%d,maxDist:%d,lift:%d},' % q for q in WIDER_PLACES) + c.group(1), "the list of places")
+    return b
+
+
+WIDER_PLACES = (
+    ("caves", "The Caves", -38.66235, 145.68015, "Sandstone cliffs, sea caves and rock pools at low tide, off the Bunurong road.", 420, 60, 40, 4, 3600, 24),
+    ("eagles", "Eagles Nest", -38.67090, 145.67145, "The rock stack on the Bunurong coast, near where Australia's first dinosaur bone was found in 1903.", 420, 60, 30, 2, 5200, 26),
+    ("shack", "Shack Bay", -38.67189, 145.65864, "A small sandy bay under the cliffs, down a long flight of steps.", 420, 60, 30, 5, 3000, 24),
+)
 
 
 def apply_own_ramp(b):
@@ -544,7 +728,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))
+            out = apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
