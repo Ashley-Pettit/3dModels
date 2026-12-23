@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright'); const town = process.argv[2
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const c = await b.newContext({ ...devices['iPhone 13'] });
-  await c.route(/shiftr|emqx|ntfy|trystero/, r => r.abort());
+  await c.route(/shiftr|emqx|ntfy|trystero|explore-posts/, r => r.abort());
   await c.addInitScript(() => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', 'Mate'); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', 'offered'); } catch {} });
   const p = await c.newPage(); p.setDefaultTimeout(120000);
   await p.goto(`${base}/${town}/explore/`, { waitUntil: 'domcontentloaded' });
