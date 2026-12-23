@@ -203,6 +203,26 @@ lot("RACV east", [(-3789.3, 1277.6, 0, 1), (-3789.4, 1270.6, 0), (-3772, 1262, 3
     [([[-3785.2, 1281, 1.5], [-3777.4, 1277.4, 1.5], [-3775.6, 1290, 1.5], [-3783.4, 1299, 1.5], [-3785.4, 1297, 1.5]], 14, dict(r=.9, trees=[[-3781, 1284], [-3780.4, 1292]]))])
 
 
+# ---- the Glade's, off Ramsey Boulevard opposite St Kilda Street (Ash, 23 December 2026, with a satellite picture: "also add the carpark near the glade"). It isn't on
+# OpenStreetMap. Drawn from his picture, lined up on the mapped streets, the Soundshell's roof and the houses round it, so good to a metre or two. In off Ramsey Boulevard round
+# the point of a grass island: one arm runs east under the trees with bays both sides, the other south-west along the foreshore path, 9 bays by the way in and 9 more
+# further on, where it's bare earth and has no lines. No kerbs, as there. And the bays nose in straight off Ramsey Boulevard on the island's other side, in two lots with
+# the power pole's bit of grass between them.
+# g: along Ramsey Boulevard from St Kilda Street (north-east), and out from its middle line. e: along the east arm, and across it (north)
+g = lambda s, o: (round(-212.8 + .5832 * s + .8123 * o, 2), round(-110.8 - .8123 * s + .5832 * o, 2))
+e = lambda s, o: (round(-178 + .9743 * s - .2254 * o, 2), round(-127 - .2254 * s - .9743 * o, 2))
+lot("The Glade", [(*g(26.6, 4), 0, 1), (*g(37.6, 4), 0, 2), (*g(37, 10.5), 3, 2), (*e(1.2, 3.4), .8, 2), (*e(1.2, 9), .8, 2), (*e(44.4, 9), 2, 2), (*e(44.4, -8), 2, 2), (*e(32.6, -8), .8, 2), (*e(32.6, -2.8), 1.5, 2),
+    (*g(34.6, 23.8), 2.5, 2), (*g(25.2, 24), 1.5, 2), (*g(24.9, 32.7), .8, 2), (*g(.7, 32.7), .5, 2), (*g(-1.8, 31.6), .5, 2), (*g(-28.4, 29.8), 1, 2), (*g(-31, 27.8), 2, 2), (*g(-31, 18.8), 3, 2), (*g(-12, 20), 5, 2),
+    (*g(3, 21), 6, 2), (*g(14, 21.8), 6, 2), (*g(23.6, 20.2), 5, 2), (*g(28.4, 15.6), 4, 2), (*g(28.9, 10.6), 2.5, 2), (*g(26.9, 6.5), 1.5, 2)],
+    [row(e(1.5, 9), e(44.1, 9), e(20, 0), fill=.75), row(e(33, -8), e(44.1, -8), e(40, 0), fill=.75), row(g(24.7, 32.7), g(.9, 32.7), g(12, 25), fill=.75), row(g(-2.2, 31.57), g(-28, 29.83), g(-15, 22), 9, fill=.75, lines=False)],
+    # the trees round it: along the north of the east arm, between it and the path, by the way in, and the big ones on the grass towards the road
+    trees=[[*e(s, o), h] for s, o, h in ((4, 11.4, 5), (9.5, 12.4, 5.8), (15, 11.2, 4.8), (21, 12.8, 6), (27, 11.3, 5.2), (33.5, 12.2, 5.8), (39.5, 11.2, 5), (45, 12, 5.6), (47.4, 4.5, 5.4), (47.2, -2.2, 4.8), (8.5, -6, 4.6), (15, -6.8, 5.2), (21.5, -6, 4.8), (28, -6.8, 5.4))]
+        + [[*g(s, o), h] for s, o, h in ((44, 8.5, 5.2), (50, 12.5, 5.8), (-14, 12, 6), (-20.5, 9.5, 5.6), (-25, 14, 6), (-34, 23, 5))],
+    scrub=[[list(e(6, -6.2)), list(e(29.5, -6.4)), 2.6, 1.5]])
+lot("The Glade, Ramsey Boulevard north", [(*g(14.3, 4), 0, 1), (*g(22.9, 4), 0, 2), (*g(22.9, 10.4), .8, 2), (*g(14.3, 10.4), .8, 2)], [row(g(14.6, 10.4), g(22.6, 10.4), g(18, 0), 3, fill=.75)])
+lot("The Glade, Ramsey Boulevard south", [(*g(-.9, 4), 0, 1), (*g(10.3, 4), 0, 2), (*g(10.3, 10.4), .8, 2), (*g(-.9, 10.4), .8, 2)], [row(g(-.6, 10.4), g(10, 10.4), g(5, 0), 4, fill=.75)])
+
+
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
 LAID = ("gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
 def rounded(ring):

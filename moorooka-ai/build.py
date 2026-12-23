@@ -289,7 +289,7 @@ def main():
     import base64
     uri = lambda p, mime: f"data:{mime};base64," + base64.b64encode(open(os.path.join(HERE, p), "rb").read()).decode()
     for k in ("day", "dawn", "dusk", "night"):   # the street on the home page, for each sky
-        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-")): html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp")
+        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-")): html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp")
     if a.artifact:   # one self-contained page: fonts and pictures inline
         html = re.sub(r"<!--PWA-->.*?<!--/PWA-->", "", html, flags=re.S)
         html = (html.replace("FONT_GEIST", uri("assets/geist.woff2", "font/woff2")).replace("FONT_DISPLAY", uri("assets/bricolage.woff2", "font/woff2")).replace("IMG_3D", uri("assets/moorooka-3d.jpg", "image/jpeg")).replace("IMG_HERO", uri("assets/moorooka-hero.jpg", "image/jpeg"))
@@ -302,7 +302,7 @@ def main():
     open(os.path.join(a.out, "worker.js"), "w", encoding="utf-8").write(worker)
     if not a.artifact:
         shutil.copy(os.path.join(HERE, "sw.js"), a.out)
-        for f in ("geist.woff2", "bricolage.woff2", "moorooka-3d.jpg", "share.jpg", *(f"{n}-{k}.webp" for n in ("scene", "cars") for k in ("day", "dawn", "dusk", "night"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
+        for f in ("geist.woff2", "bricolage.woff2", "moorooka-3d.jpg", "share.jpg", *(f"{n}-{k}.webp" for n in ("scene", "cars", "town") for k in ("day", "dawn", "dusk", "night"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
         png_icons(a.out)
         json.dump({"id": "./", "name": "Hey Moorooka", "short_name": "Hey Moorooka",
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
