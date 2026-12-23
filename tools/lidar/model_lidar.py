@@ -963,6 +963,30 @@ def apply_pack(b):
     return b[:start] + PACK.replace("@A", attribute) + b[start:]
 
 
+
+PLAIN_MARK = "/*anPlain1*/"
+
+
+def apply_plain(b):
+    """Inverloch's: no shadow falls on the plain buildings (Ash, 24 December 2026: "From low res buildings remove shadows. Dont do it for nicely styled ones"). On a flat
+    wall all it showed was the shadow of the eaves, as a ragged band. Two kinds: the model's own houses, sheds and cabins, made from the map, and what the app adds
+    marked `noShade` (join-parts.mjs says which). They still throw their shadows on the ground. The mapped buildings within 420 m of the town centre (the shops) and the
+    ones drawn by hand (X2, L2 and H2) keep theirs, in pieces of their own."""
+    if PLAIN_MARK in b:
+        return b
+    swaps = [("d.receiveShadow=!r.roadOverlay", "d.receiveShadow=!r.roadOverlay&&!r.noShade"),
+             ("c=(L,w)=>{const S=`${Math.floor(L/a)}:${Math.floor(w/a)}`;", PLAIN_MARK + "c=(L,w,keep)=>{const S=`${keep?\"s\":\"p\"}:${Math.floor(L/a)}:${Math.floor(w/a)}`;"),
+             ("f.push(nf(c(w,S),t,L,e,d,u,p))", "f.push(nf(c(w,S,Math.hypot(w-u[0],S-u[1])<420),t,L,e,d,u,p))"),
+             ("X2(c(w,S),t,L,v,p)", "X2(c(w,S,1),t,L,v,p)"), ("L2(c(x,y),t)", "L2(c(x,y,1),t)"), ("H2(c(w,S),t,L,C,T,E)", "H2(c(w,S,1),t,L,C,T,E)"),
+             ("for(const L of l.values()){L.frame()", "for(const[key,L]of l){L.frame()"),
+             ("w.castShadow=!0,w.receiveShadow=!0,r.add(...anInBlocks(w,", "w.castShadow=!0,w.receiveShadow=key[0]===\"s\",r.add(...anInBlocks(w,")]
+    for old, new in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the plain buildings (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, new)
+    return b
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -998,7 +1022,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))
+            out = apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

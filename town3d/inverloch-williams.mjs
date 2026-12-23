@@ -381,7 +381,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   // ---- all of it, in as few pieces as there are finishes
   const I = new THREE.Matrix4().elements, f32 = a => new Float32Array(a), parts = [];
   const bricks = document.createElement("canvas"); { bricks.width = 256; bricks.height = 176; const g = bricks.getContext("2d"), T0 = ["#f2ece6", "#e4dcd4", "#fff8f2", "#d9cfc6", "#eee6de"]; g.fillStyle = "#c9c4bc"; g.fillRect(0, 0, 256, 176); for (let r = 0; r < 16; r++) for (let i = -1; i < 8; i++) { g.fillStyle = T0[((i + 8) % 8 * 5 + r * 7 + (r * r) % 5) % 5]; g.fillRect(i * 32 + (r % 2 ? 16 : 0) + 1, r * 11 + 1, 30, 9); if (i === -1 && r % 2) g.fillRect(7 * 32 + 17, r * 11 + 1, 30, 9); } }
-  if (solid.P.length) parts.push({ positions: f32(solid.P), colors: f32(solid.C), matrix: I, roughness: .86 });
+  if (solid.P.length) parts.push({ positions: f32(solid.P), colors: f32(solid.C), matrix: I, roughness: .86, styled: true });
   if (under.P.length) parts.push({ positions: f32(under.P), colors: f32(under.C), normals: f32(under.N), matrix: I, roughness: .95, doubleSide: true });
   if (shine.P.length) parts.push({ positions: f32(shine.P), colors: f32(shine.C), matrix: I, roughness: .16, metalness: .25 });
   if (brick.P.length) parts.push({ positions: f32(brick.P), colors: f32(brick.C), uvs: f32(brick.U), map: bricks, matrix: I, roughness: .92 });
