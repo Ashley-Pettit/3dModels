@@ -12,7 +12,8 @@ const constant = name => {
   const [line] = app.match(new RegExp(`  const ${name} = [^;]+;`));
   return line;
 };
-const build = new Function(constant('INV_ASPHALT') + app.slice(start, end) + ';return invCentreFootpaths')();
+const row = new Function(constant('INV_AB_BAYS') + ';return INV_AB_BAYS')();
+const build = new Function(constant('INV_ASPHALT') + constant('INV_AB_BAYS') + app.slice(start, end) + ';return invCentreFootpaths')();
 const [clear, civicStop] = new Function(constant('INV_PAVE_CLEAR') + constant('INV_PAVE_CIVIC') + ';return [INV_PAVE_CLEAR, INV_PAVE_CIVIC]')();
 
 // Use the local Williams road alignments and widths. The renderer also trims the corners
@@ -107,13 +108,16 @@ test('driveways cross grass at intervals, without swallowing the through route',
   assert.equal(height(-12,-528),0);
 });
 
-test('only the two parking aprons and the rounded corners add road, with each parked car inside a bay', () => {
+test('only the parking and the rounded corners add road, with each parked car inside a bay', () => {
   assert.equal(parts.length,3);
   assert.ok(!parts[0].wetAsphalt && parts[1].wetAsphalt && parts[2].wetAsphalt);
-  assert.equal(parts[1].positions.length,(10+7)*2*9);
-  assert.equal(cars.length,8);
+  // (A'Beckett Street's row is asphalt like the street's, in with the corners' since 23 December 2026: the apron left is Williams Street's)
+  assert.equal(parts[1].positions.length,7*2*9);
+  const own = row.n-row.block-row.empty.filter(i => i>=row.block).length;
+  assert.equal(cars.length,own+4);
   for (const {x,z,heading} of cars) {
-    assert.ok(Number.isFinite(heading) && covers(parts[1],x,z));
+    // (west of the empty lot's end a car can stand on the town centre's own street, which isn't laid here)
+    assert.ok(Number.isFinite(heading) && (covers(parts[1],x,z) || covers(parts[2],x,z) || x<-99.8 && x>-114), `no bay under ${x}, ${z}`);
     assert.equal(height(x,z),0);
   }
 });
@@ -141,7 +145,7 @@ test('the older paths underneath are cut out, and what stands beside them is not
   // A path the model had in the same place, under the new one: it showed through in patches, or as a second kerb.
   for (const [x,z] of [[-90,-349],[-75,-347],[-60,-344],[-30,-363],[-29.5,-388],[-25,-420],[-30,-342.5],[-75,-328]]) {
     assert.ok(clear.some(ring => inside(ring,x,z)), `old path left at ${x}, ${z}`);
-    assert.ok(covers(parts[0],x,z) || covers(parts[1],x,z), `nothing laid in its place at ${x}, ${z}`);
+    assert.ok(parts.some(p => covers(p,x,z)), `nothing laid in its place at ${x}, ${z}`);
   }
   // The model takes everything out of a ring: power poles by The Local and the hotel, a street light and a pole on Williams Street.
   for (const [x,z] of [[-36.4,-347.6],[-83.2,-332.8],[-28,-418.8],[-30.1,-419]]) {
