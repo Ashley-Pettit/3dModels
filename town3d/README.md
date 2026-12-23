@@ -5764,6 +5764,18 @@ Ash: "If I turn the market on in Inverloch, leave it on. For all players to see.
   stick drops near the Glade, turn Market day off first, then take this out.
 - `node --test tools/test-inverloch-market-day-shared.mjs`.
 
+## Inverloch: the Glade goes in behind the loading screen (24 December 2026)
+
+Ash: "Build the Glade market before play starts" was number 4 of the lag check. You start 270 m from the Soundshell and the Glade was fetched at 250, so it always went in as you walked your first 20 m, in one hitch.
+
+- **`T.gladeLoad.early()`** starts it as the town comes up behind the loading screen, which waits for it (`busy`) but never past its own 10 s. If it isn't in by then, or can't be fetched, it goes on as it used to. Market day is asked for
+  at the same time, and the stalls go up there too if the answer's in time.
+- **Picking the stalls' sites** was most of the hitch: about a tenth of a second, 65 sites against every path, wall and each other. A circle round each rules nearly all of it out first: 10 to 20 times quicker, the same 65 sites.
+- It costs everyone the Glade's 550 KB (before it's compressed), even if they never go there.
+- **This changes what loads at the start,** so it's one for Ash's iPhone, by itself. It meets [#1498](https://github.com/Ashley-Pettit/3dModels/pull/1498) (the steadier start) in the line that decides when the loading screen goes: keep both conditions.
+
+Tests: `tools/test-inverloch-glade-lazy.mjs`, `tools/test-inverloch-market-sites.mjs`.
+
 ## Inverloch: one ground for the whole visit, and nothing sunk in the paving (23 December 2026)
 
 Ash, with pictures: "try again to fix, no good, carpark near env centre", then "oh actually its a view distance issue"; "raise chair, inside of concerete"; "car in dirt"; "person stuck and in
