@@ -59888,7 +59888,7 @@ const handle = async (m, post) => {
         const n = Math.max(1, Math.round(f.L / 1.8));
         for (let k = 0; k <= n; k++) f.put(plain, box(.12, 2.2, .12), 0x6b4428, k * f.L / n, H0 + 1.1, 0);
         f.put(plain, box(f.L, .95, .06), 0x9a6a3e, f.L / 2, H0 + .48, 0); for (let y = .1; y < .95; y += .16) f.put(plain, box(f.L, .03, .1), 0x7a5232, f.L / 2, H0 + y, .01);
-        f.put(glassM, box(f.L, 1.2, .03), 0x9fb6bf, f.L / 2, H0 + 1.55, 0); f.put(plain, box(f.L + .1, .1, .12), 0x1b1c1f, f.L / 2, H0 + 2.2, 0); }
+        f.put(glassM, box(f.L, 1.2, .03), 0x9fb6bf, f.L / 2, H0 + 1.55, 0); f.put(plain, box(f.L + .15, .1, .15), 0x1b1c1f, f.L / 2, H0 + 2.2, 0); }  // (the top rail, a touch wider than the posts all round: their faces were on one plane)
       const [cx, cz] = [D.reduce((a, p) => a + p[0], 0) / 4, D.reduce((a, p) => a + p[1], 0) / 4];
       for (const [dx, dz] of [[-2.2, -1], [0, .6], [2.2, 1.6]]) { add(plain, box(1.2, .05, .75), 0x2a2a2a, cx + dx, H0 + .75, cz + dz); add(plain, box(.08, .75, .08), 0x2a2a2a, cx + dx, H0 + .37, cz + dz); } }
     // ---- the vacant land's fences: black pickets on the frontage, a gate in the middle; mesh on posts round the rest
