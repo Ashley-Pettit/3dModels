@@ -4703,6 +4703,9 @@ the two ovals, the two bowling greens and the six tennis courts, and hid what th
 
 - `tools/ground/inverloch/no_grass_on_pitches.py` clears it inside each one's mapped line (42,451 m2 in 11 blocks). Outside the lines it's as it was.
 - **Run it again after anything that paints grass** (`coast_grass.py`, `grass_feather.py`, `reserve_lawn.py`).
+- **The two ovals follow their white line** (Ash, later that day, with a picture of the turf stopping short of it: "footy oval, draw the grass or no grass more accurately").
+  The model rounds the mapped outline into an ellipse for the line, and that outline was up to 2 m inside the line in places and 10 m outside it in others. The turf now
+  runs 1.2 m past the line all the way round (`ROUND`), and what was cleared beyond that is lawn again, as it was. The oval by the tennis club also loses the strip of asphalt that ran under its line.
 
 ## Inverloch: the Lions Den (23 December 2026)
 

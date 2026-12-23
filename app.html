@@ -20824,7 +20824,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=8de7d85e" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=711d965c" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -26571,6 +26571,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The footy oval's grass follows its line", "The striped turf runs just past the white boundary line all the way round. It stopped short of the line on the plane's side and ran up to 10 m past it on others. The oval by the tennis club too", -199, -520, 0.62, -0.16],
     ["No house inside a house", "2 Evergreen Avenue: an older grey house and a shed stood half inside it. The whole town was searched for doubles like it, and for walls, eaves and fences that flicker: about 20 houses are fixed", -1345, 16, 0.956, -0.02],
     ["The ovals, greens and tennis courts back to their own turf", "The painted lawn ran over the top of them. It's gone inside the lines, so the footy oval has its mowing stripes again, and so has the one by the tennis club. The bowls club's greens and the tennis courts have their own colours", -250, -520, 0.5, -0.12],
     ["Walk right round the Lions Den", "The log across the back corner is gone: walk ahead, between the sheds and the street fence, and you come out by the scoreboard", -180.1, -620.8, 1.426, -0.02],
