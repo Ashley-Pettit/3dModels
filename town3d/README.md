@@ -4919,6 +4919,9 @@ down again and up to the kerb, with a dark step down each side, and didn't line 
 - **22 Albatross Drive's** reached across 60% of its garage door. It's as wide as the door now (`DOORS`). By eye from the house as it's built here, not surveyed.
 - **No grass across a far-off footpath:** the piece of a painted driveway that goes over a footpath is the ground's own picture, and a phone holds only the nearest four. Past those it was a
   green patch lying on the path. Each piece shows only while its picture is in.
+- **On a bend** (24 December, after): one corner, on Albatross Drive, reached 65 cm past the kerb, as the street's edge had been taken as a straight line. `tidy_drives.py` pulls any corner that's past
+  the kerb back to it, and puts a 1 at the end of that row, so the town doesn't look further for the street. A test measures every corner against the kerbs' plan. 100 more painted ones were
+  looked at too, picked at random: all right.
 - **To run it again:** `built_paving.js` on the running town, `join_drives.py`, then `tidy_drives.py` (it won't run on its own work: `git show edf4ec5:town3d/inverloch-driveways.json` has what it started
   from). Then raise the `?v=` of the JSON in `app.html`, which is the start of its sha256.
 - **The drives of the homes for sale** (`sale`, from `sales.py`) are laid the same way.
