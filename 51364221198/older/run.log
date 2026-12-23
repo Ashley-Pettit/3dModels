@@ -35,3 +35,15 @@
 15:30:53    MISSED taps 3 {"err":null,"seen":43,"asked":22,"notes":2,"lastNote":"caught as the phone swapped it","held":null,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[58.5,58.9,57.3,54.5,57.4],"took":22,"pages":[],"mixed":false}
 15:31:20    MISSED touch beside the thumb 3 {"err":null,"seen":9,"asked":5,"notes":3,"lastNote":"caught as the phone swapped it","held":null,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":175,"stalls":1,"fps":[59.7,59.7,57.6,53.8,52.6],"took":24,"pages":[],"mixed":false}
 15:31:21 inverloch eba20f8
+15:31:46   open after 17 s {"ready":true,"walk":true,"card":false,"page":"3D model of Inverloch","inner":[402,714],"stickLog":[]}
+15:32:00   page starts at [ 0, 62 ] landed on stick:move
+15:32:03   page starts at [ 0, 62 ] landed on stick:move
+15:32:03   parts of the screen that don't shut out scrolling: []
+15:32:28    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[59.6,60,59.7,59.6],"took":21,"pages":[],"mixed":false}
+15:33:01    held both at once 1 {"err":null,"seen":2,"asked":2,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":163,"stalls":1,"fps":[57.8,59.6,60,59.8,59,59.6],"took":29,"pages":[],"mixed":false}
+15:33:27    held taps 1 {"err":null,"seen":43,"asked":22,"notes":0,"held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":707,"stalls":3,"fps":[59.5,60,59.4,55.2,56.1],"took":23,"pages":[],"mixed":false}
+15:33:56    DROP touch beside the thumb 1 {"err":null,"seen":9,"asked":5,"notes":1,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":5,"zeroed":0,"worstStall":1252,"stalls":1,"fps":[45.7,40,52.7,58,56.6,52.8],"took":26,"pages":[],"mixed":false}
+15:34:21    held one thumb 2 {"err":null,"seen":1,"asked":1,"notes":1,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[59.1,59.9,59.6,58.2,60],"took":21,"pages":[],"mixed":false}
+15:35:03    held both at once 2 {"err":null,"seen":2,"asked":2,"notes":1,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":271,"stalls":3,"fps":[56.1,57.1,57.4,53.5,54.9,56.4,52.4,56.6],"took":38,"pages":[],"mixed":false}
+15:35:34    held taps 2 {"err":null,"seen":43,"asked":22,"notes":1,"lastNote":"caught as the phone swapped it","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":267,"stalls":5,"fps":[55.7,55.5,58.5,47.6,53.6],"took":28,"pages":[],"mixed":false}
+15:36:03    DROP touch beside the thumb 2 {"err":null,"seen":7,"asked":5,"notes":2,"lastNote":"caught as the phone swapped it","held":10.4,"cancels":0,"cancelOfMove":0,"early":0,"letGo":4,"zeroed":0,"worstStall":194,"stalls":1,"fps":[57.6,59,57.2,43.1,48],"took":25,"pages":[],"mixed":false}
