@@ -1,8 +1,0 @@
-[
- {
-  "town": "inverloch",
-  "build": "edf4ec5",
-  "name": "failed",
-  "err": "Command failed: xcrun simctl openurl 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F http://localhost:8765/edf4ec5/3dModels/inverloch/explore/?t=1798033471729\nAn error was encountered processing the command (domain=NSPOSIXErrorDomain, code=60):\nSimulator device failed to open http://localhost:8765/edf4ec5/3dModels/inverloch/explore/?t=1798033471729.\nOperation timed out\nUnderlying error (domain=NSPOSIXErrorDomain, code=60):\n\tThe operation couldn’t be completed. Operation timed out\n\tOperation timed out\n"
- }
-]

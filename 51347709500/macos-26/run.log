@@ -1,5 +1,0 @@
-Error: /session: {"error":"unknown error","message":"Device '8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F' did not finish booting within 120000ms","stacktrace":"UnknownError: Device '8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F' did not finish booting within 120000ms\n    at getResponseForW3CError (/Users/runner/hostedtoolcache/node/22.24.0/arm64/lib/node_modules/appium/node_modules/@appium/base-driver/build/lib/protocol/errors.js:829:36)\n    at asyncHandler (/Users/runner/hostedtoolcache/node/22.24.0/arm64/lib/node_modules/appium/node_modules/@appium/base-driver/build/lib/protocol/protocol.js:474:77)\nThe above error is cau
-    at IncomingMessage.<anonymous> (file:///Users/runner/work/3dModels/3dModels/tools/sticks/ios/run.mjs:11:363)
-    at IncomingMessage.emit (node:events:531:35)
-    at endReadableNT (node:internal/streams/readable:1698:12)
-    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
