@@ -55,9 +55,12 @@ def at_street(c):
 
 
 # 1. the corners: what a 6.5 m curve cuts off where two streets meet
+ROUND = 14  # straight pieces to a quarter turn (it was 8: Ash, 23 December 2026, with a picture of the corner of Cashin Street, "Looks blocky")
+
+
 def corners():
     out = []
-    for g in shapely.get_parts(bare.buffer(CORNER, quad_segs=8).buffer(-CORNER, quad_segs=8).difference(bare.buffer(.01))):
+    for g in shapely.get_parts(bare.buffer(CORNER, quad_segs=ROUND).buffer(-CORNER, quad_segs=ROUND).difference(bare.buffer(.01))):
         if not .8 < g.area < 45 or g.geom_type != "Polygon": continue
         c = np.array([g.centroid.coords[0]]); two = {int(k) for k in laid_tree.query(g, predicate="dwithin", distance=.3)}
         if two & OWN or any(street[k][0] == 0 or name(street[k]) in NONE for k in two): continue
@@ -132,6 +135,13 @@ def stations(ring, n):
     return spot(s), np.stack([w[:, 1], -w[:, 0]], 1)
 
 
+def heading(x, z, ox, oz):
+    """the way the path runs that meets the kerb here, going out (hundredths): its ramp goes that way, not square to the kerb"""
+    at = shapely.Point(x + ox * .7, z + oz * .7); k = int(path_tree.nearest(at)); q = np.array(path[k][5]).reshape(-1, 2) / 10; line = LineString(q); s = line.project(at); a, b = line.interpolate(max(0, s - .6)), line.interpolate(min(line.length, s + .6)); w = np.array([b.x - a.x, b.y - a.y]); w /= np.hypot(*w) + 1e-9
+    if w @ (ox, oz) < 0: w = -w
+    return [int(round(v * 100)) for v in (w if w @ (ox, oz) > .35 else (ox, oz))]
+
+
 def turn(ring, at): return LineString([*substring(ring, at, ring.length).coords, *substring(ring, 0, at).coords[1:]])
 
 
@@ -172,7 +182,7 @@ def plan(ring, turned=False):
         i0, i1 = int(round(a / d)), int(round(b / d)); p = np.array(substring(ring, a, b).simplify(.012).coords); told["kerb"] += b - a; cm = lambda v: int(round((v - a) * 100)); inside = lambda q: q[1] > a + .3 and q[0] < b - .3
         r = {"p": np.round(p * 100).astype(int)}
         if keep.all(): r["round"] = 1
-        r["drive"] = [[max(0, cm(q[0] - .1)), min(cm(b), cm(q[1] + .1))] for q in drive if inside(q)]; r["ramp"] = [[max(0, cm(u)), min(cm(b), cm(v))] for u, v in cross if inside((u, v))]; told["drives"] += len(r["drive"]); told["ramps"] += len(r["ramp"])
+        r["drive"] = [[max(0, cm(q[0] - .1)), min(cm(b), cm(q[1] + .1))] for q in drive if inside(q)]; r["ramp"] = [[max(0, cm(u)), min(cm(b), cm(v)), *heading(*c[int((u + v) / 2 / d) % n], *out[int((u + v) / 2 / d) % n])] for u, v in cross if inside((u, v))]; told["drives"] += len(r["drive"]); told["ramps"] += len(r["ramp"])
         # how wide the grass is where it's less than the whole 1.15 m: [distance, width] points, joined up with straight lines
         z = wide[i0:i1]; r["grass"] = []
         for u, v in spans(z < BANK - 6, d, 0, 1.0):

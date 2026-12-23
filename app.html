@@ -20724,7 +20724,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=8849ef0a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=1162c156", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -26558,6 +26558,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Smooth street corners", "The corner of Cashin Street you sent, and every other kerbed corner. The kerb goes round in 14 pieces, not 8, and a footpath's ramp runs the way the path does, the same width and colour, where it was a patch at an angle", -1236, 7.5, 2.25, -0.42],
     ["One lawn round the Environment Centre", "The grass is one lawn from the shops down to the shared path: no brown smudge by the wall, no pale fuzz by the bus stop and no square edges in the Glade. Past the path the foreshore is as it was", -44, -243, 1.061, -0.1],
     ["Bayview roundabout: grass on the corners", "The pale fuzz on the corners is lawn, and the corner with the canopy has concrete with a straight edge. Four parked cars that stood on footpaths are gone", -18, -585, 1.064, -0.1],
     ["The football and netball club rooms, from Rod's photos", "The real pavilion at the Recreation Reserve in place of the grey office block: cream brick with a verandah in the club's gold and blue, two rows of white benches, the raised roof with its row of windows, solar panels, the kiosk, the timekeepers box and the phone tower. Walk along the verandah and round the back", -292.6, -518.4, 2.109, 0.02],
