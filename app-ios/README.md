@@ -10,7 +10,8 @@ The app runs the same `app.html` as the website, with `window.EXPLORE_APP = "ios
 reject without filtering, reporting and blocking:
 
 - No free-text chat (preset emotes still work).
-- Other players show as "Player ABC", never the name they typed.
+- Other players show as "Player ABC", never the name they typed, in races and the T-rex fight too.
+- Inverloch's noticeboard can be read, and a note reported, but nothing can be pinned to it.
 - No Construction worker role, and other players' unapproved map changes aren't shown.
 - The player's own name is never sent, to other players or in usage notes.
 - Settings shows `Version <commit> · iPhone app 1.0 (build)`.

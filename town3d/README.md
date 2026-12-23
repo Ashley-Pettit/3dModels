@@ -4696,6 +4696,35 @@ that 2014 photo". It was the model's own grey box with a lookout tower on it, wh
 - **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
   If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
 
+## Inverloch: no painted grass on the sports grounds (23 December 2026)
+
+Ash: "With the footy oval and bowls club and similar remove the painted grass as they already have nice grass". The lawn the ground plan paints everywhere ran over
+the two ovals, the two bowling greens and the six tennis courts, and hid what the town's ground colours have there: mowing stripes, green synthetic, blue courts.
+
+- `tools/ground/inverloch/no_grass_on_pitches.py` clears it inside each one's mapped line (42,451 m2 in 11 blocks). Outside the lines it's as it was.
+- **Run it again after anything that paints grass** (`coast_grass.py`, `grass_feather.py`, `reserve_lawn.py`).
+
+## Inverloch: the Lions Den (23 December 2026)
+
+Ash said "yes go" to the Lions Den next, from the same batch of his dad's photos. Explore had a plain box across the oval from the club rooms.
+
+- **`town3d/inverloch-lions-den.mjs`** builds the Lions' long charcoal shed, the taller one on its east end, the electronic scoreboard over the hotel's hoarding,
+  the Lions' community notice board, the mulch and mesh fence along the street, the logs, and the gravel round it all. About 4,600 triangles and three small drawn
+  pictures (corrugated iron, mesh, lettering).
+- **Where it comes from:** Rod's 15 photos of 18 December 2026. The sheds and 14 of the cameras were solved for together (about 110 points, most within 3 pixels of
+  1400), so sizes are good to 10 or 15 cm. The long shed came out 22.5 by 6.9 m, and OpenStreetMap has 22.4 by 6.8 (ODbL). The new shed isn't on the map, so its
+  size and place are from the photos alone. The photos aren't in the repo.
+- **The lettering** has the words on the real boards in plain type. The Lions' emblem is a plain gold and blue disc, the hotel's a plain oval, and phone numbers,
+  email and web addresses and the contact's name are left out.
+- **Estimated:** how far the gravel goes to the east and south, the fence west of the long shed, and anything on the roofs, which his photos barely show.
+- **Colours:** the walls are drawn lighter and warmer than the paint, because the town's light takes a dark colour down to navy.
+- **The ground:** both sheds share one floor (the real new one is about 20 cm lower, but Explore's ground rises that way). Bark mulch is a new kind of ground, 7 in
+  `TOWN_GROUND`. The gravel comes out of the grass over its last metre, so its edge is a straight line, not steps.
+- **The model leaves out** its own box, the tan path under the gravel, and one tree his photos show isn't there. If the module doesn't load, all of those stay.
+- **Left out on purpose:** the log from the new shed's back corner to the street fence. It's in his photos, but it shut off the whole back of the sheds (Ash, 23 December
+  2026: "there is an unpassable barrier stopping me walking around the building, plz remove it").
+- **Not done:** inside the sheds, the trucks and caravan parked to the east, the netball courts and the skate park.
+
 ## Inverloch: the football and netball club rooms (23 December 2026)
 
 Ash: "Look through my dads whatsapp for the photos. Add football & netball club rooms". Explore had a grey two-storey office block at the Recreation Reserve,
@@ -5137,3 +5166,30 @@ Ash: "Another doub render. Scan plz for more" and "Fix overlapping objects and s
   Albatross 5 and 7, a mullion in its glass at Toorak 71 to 77, the mortar line on the Williams Street shop, bays and a balcony with no underside at Bayview 43, the
   Environment Centre's deck, and the heritage sheds' boxes, which had no undersides.
 - Left: a few pixels each on things built into the model file itself (a shed's door hood, a ferry's stripe, two shop windows), inside the rescue boat, and sticks touching in the driftwood teepees.
+
+## Racing with friends works again (23 December 2026)
+
+Ash, asked if he wanted it fixed: "yes". From 11 December (#1098) a race started for whoever pressed Start and no one else. `P.raceSend` in `townPeers` sat after a `//` on its
+line, so it was part of the comment. It has its own line now, and `tools/test-inverloch-race-words.mjs` runs it.
+
+- **As asked for in November,** Start puts everyone in the town on the grid, wherever they are. Anyone in the middle of a T-rex fight is left there (`rexInfo().live`): being
+  taken out of it ended the fight for everyone in it.
+- **Power-ups landed twice.** Every message comes twice, once by each message broker. The EMP, the joke, the magnet and picking who to aim at came in with #1098, so they'd never
+  reached another player. The second copy is let go now (`twice`), and an old word of where someone is doesn't take them back a leg.
+- **The invite link** waits for the start card. It used to sit you in a car at the line, then the card's Start took you off to Free view. If the race has begun
+  behind the card, Start leaves you in it.
+- **In the iPhone app** a race sends no typed name and shows none (`myName`, `theirName`), as its privacy page says.
+
+Tried with two made-up players and two pretend message brokers, every message doubled: a whole race and a second one in Inverloch and Logan, and the car part in Moorooka, on
+the website; and in Inverloch at phone size with either player in the app. Setting up a race changes nothing on the page under a held thumb. Not tried on an iPhone.
+
+## The iPhone app: no pinning notes, and no typed names (23 December 2026)
+
+Ash, asked if note pinning should come out of the iPhone app so its privacy page is right: "yes". The website is as it was. All behind `window.EXPLORE_APP`.
+
+- **Inverloch's noticeboard** in the app is to read, and to report a note. No form, and no "Pin the first note" on an empty board (`townBoard`).
+- **Names.** The page says the app never sends the name you typed. The T-rex fight sent it a few times a second, and showed the names others typed. `nameless` in `townPeers`
+  takes them out both ways; a race's were done with the race (above). `tools/test-inverloch-app-names.mjs`.
+- **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
+- **The privacy page** (`app-ios/pages/privacy/`) also says now: an invite link has your name in it, a note goes out after the app closes by itself, and what you type in
+  the GPS goes to OpenStreetMap's search. It no longer says other players' devices can see your internet address: everything goes through the relays.

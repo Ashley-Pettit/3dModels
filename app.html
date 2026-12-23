@@ -12718,7 +12718,7 @@ const handle = async (m, post) => {
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
           const needFs = fsOk && !fsEl();
           const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : v === "explore" && townRole() !== "worker" ? v : "free"; },  // (the town worker always starts in Free view: Ash, 6 December 2026)  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")
-           startIn = v => { if ((v === "explore") !== !!T.walk) T.toMode?.(v === "explore"); };
+           startIn = v => { if (T.race?.active?.()) return; if ((v === "explore") !== !!T.walk) T.toMode?.(v === "explore"); };  // (a race that began behind the card has you: you stay in it)
           // (once you've given a name and picked your controls, the card doesn't come up again, in any town: not for full screen (O, any time)
           // or the controls tutorial (Settings) either. Ash, 23 December 2026: "Can you remember the player name and key selection. If already
           // selected skip the intro page". A phone has one controls style, so there the name is enough)
@@ -13328,7 +13328,7 @@ const handle = async (m, post) => {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=27", assets: TOWN3D, place: "inv", pre: ["town.json?v=ce90781a", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
-      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
+      services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=32",
       // (the hydrants' blue discs a tenth the size here: Ash, 13 December 2026, "Reduce the size of the fire hydrants by 10x as in roughly 90% smaller")
       svcSize: { wh: 0.1 },
       // its Satellite button: satellite, heat and moisture over the ground (town3d/inverloch/eo, tools/eo/inverloch/fetch.py)
@@ -13352,7 +13352,7 @@ const handle = async (m, post) => {
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=85"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=31", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=32", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 and 2022 floods as mapped by the State and Logan City Council, every flood set to the river gauges' levels, and the design floods worked out from rainfall and gauge records over 10 m LiDAR ground", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -20740,12 +20740,14 @@ const handle = async (m, post) => {
     const clubbing = inv ? import(new URL("inverloch-surf-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the surf club could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
     const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
+    const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anOwnClub = !!clubAsset;  // (the model leaves its own out, or keeps it if this one didn't come)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
-      if (roomsAsset) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || roomsAsset.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || roomsAsset.noPeople(x, z); clearPolygons.push(...roomsAsset.clearings); }
+      for (const own of [roomsAsset, denAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -20822,7 +20824,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=bd7a7167" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=8de7d85e" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -23093,6 +23095,7 @@ const handle = async (m, post) => {
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
+        if (denAsset && m.addParts) try { T.lionsDen = denAsset.installLionsDen(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), gravel: townGroundShade(6), mulch: townGroundShade(7) }); } catch (e) { console.warn("Inverloch: the Lions Den could not be added", e); }
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
@@ -23125,7 +23128,9 @@ const handle = async (m, post) => {
         if ((cfg.place === "moo" || cfg.place === "inv" || cfg.place === "logan") && !OFF.has("race")) try { if (cfg.place === "moo") T.raceLap(Math.floor(Math.random() * RACE_MOO_LAPS.length)); else T.race = townRace(T, m, F, ground, box, cfg.place === "logan" ? RACE_LOGAN : RACE_INV); } catch (e) { console.warn("Town model: the race couldn't start", e); }
         // opened from a race invite (?race=1&from=Ash): to the start line, ready (once: the link's bits are taken off the address)
         try { const qs = new URLSearchParams(location.search); if (qs.has("race")) { const from = (qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16); qs.delete("race"); qs.delete("from");
-          history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); if (T.race?.arrive) setTimeout(() => T.race?.arrive?.(from), 3500); } } catch {}
+          history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash);
+          // (once the start card's gone: its Start took you off to Free view, out of the car it had just put you in)
+          const go = () => { if (BS.town !== T || T.dead) return; if (BS.fly?.waitPlay) return setTimeout(go, 500); T.race?.arrive?.(from); }; if (T.race?.arrive) setTimeout(go, 3500); } } catch {}
         // opened from a T-rex fight invite (?rex=1&from=Ash, Inverloch): into the fight when there's word of it (townCar)
         try { const qs = new URLSearchParams(location.search); if (qs.has("rex")) { const from = (qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16); qs.delete("rex"); qs.delete("from");
           history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); if (T.car?.rexArrive) setTimeout(() => T.car?.rexArrive?.(from), 3500); } } catch {}
@@ -26567,6 +26572,11 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["No house inside a house", "2 Evergreen Avenue: an older grey house and a shed stood half inside it. The whole town was searched for doubles like it, and for walls, eaves and fences that flicker: about 20 houses are fixed", -1345, 16, 0.956, -0.02],
+    ["The ovals, greens and tennis courts back to their own turf", "The painted lawn ran over the top of them. It's gone inside the lines, so the footy oval has its mowing stripes again, and so has the one by the tennis club. The bowls club's greens and the tennis courts have their own colours", -250, -520, 0.5, -0.12],
+    ["Walk right round the Lions Den", "The log across the back corner is gone: walk ahead, between the sheds and the street fence, and you come out by the scoreboard", -180.1, -620.8, 1.426, -0.02],
+    ["Pipes turns off when nothing's ticked", "Open Pipes, tick What's here, then untick What's here and Water. The Pipes button goes dark and the Never dig warning goes away, where before both stayed on", -175.40, -350.60, 0.540, -0.3],
+    ["Race your friends again", "Walk up to Ash with his flag, pick Let's race, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -1584.5, 393.0, -0.685, -0.1],
+    ["The Lions Den, from Rod's photos", "Across the oval from the club rooms: the Lions' long charcoal shed and the new one on its end, with their real signs, in place of the model's box. Also the scoreboard, the Lions' community notice board on the street side, the mulch and the mesh fence", -175.4, -601.5, 0.864, 0.03],
     ["Smooth street corners", "The corner of Cashin Street you sent, and every other kerbed corner. The kerb goes round in 14 pieces, not 8, and a footpath's ramp runs the way the path does, the same width and colour, where it was a patch at an angle", -1236, 7.5, 2.25, -0.42],
     ["Edit menu: put in and take out more", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Remove and Move now work on Inverloch's own trees, parked cars, street lights and power poles, and Remove on anything drawn, by anyone", -52, -281, 1.2, -0.12],
     ["One lawn round the Environment Centre", "The grass is one lawn from the shops down to the shared path: no brown smudge by the wall, no pale fuzz by the bus stop and no square edges in the Glade. Past the path the foreshore is as it was", -44, -243, 1.061, -0.1],
@@ -26828,6 +26838,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Race your friends again", "Open GPS, pick Race around Logan, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", 5754.2, -13194.7, 0.292, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", 390.5, 44.5, -2.486, -0.12],
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
@@ -26911,6 +26922,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Race your friends again", "Open GPS, pick Race around Moorooka, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -168.7, -278.9, 0.265, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", -223.64, -466.56, 1.401, -.06],
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", -223.64, -466.56, 1.401, -.06],
     ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
@@ -31130,7 +31142,7 @@ const handle = async (m, post) => {
       const list = shown().slice(0, GAPS.length);
       const card = (x, y, col, pin, tilt, text, by) => { const w = 142, h = y > 400 ? 184 : 198; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(tilt); g.fillStyle = "rgba(30,40,50,0.25)"; g.fillRect(-w / 2 + 3, -h / 2 + 4, w, h); g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
         disc(g, 0, -h / 2 + 9, 6, pin); words(g, text, -w / 2 + 8, -h / 2 + 20, w - 16, h - (by ? 48 : 28), 40, 14, "#222", 600); if (by) words(g, "— " + by, -w / 2 + 8, h / 2 - 26, w - 16, 20, 16, 10, "#5a4630", 700); g.restore(); };
-      if (!list.length && loaded) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
+      if (!list.length && loaded && !window.EXPLORE_APP) card(...GAPS[0], "#fff7c2", "#d33", -0.02, "Pin the first note", "");
       list.forEach((q, i) => card(...GAPS[i], PAPER[q.c], ["#d33", "#36c", "#2a2", "#e90"][i % 4], ((i * 37) % 7 - 3) * 0.006, q.t, q.n));
       // the glass: two sliding panes that overlap in the middle, the lock, and a pale streak of the street across it
       g.fillStyle = "rgba(70,90,100,0.14)"; g.fillRect(618, 0, 7, 640); g.fillStyle = "rgba(255,255,255,0.30)"; g.fillRect(625, 0, 3, 640); g.fillStyle = "#6d7479"; g.fillRect(580, 618, 34, 18);
@@ -31206,6 +31218,9 @@ const handle = async (m, post) => {
         notes.set(ev.id, { id: ev.id, time: ev.time, n: body.n, t: body.t, c: body.c }); mine.push(ev.id); try { localStorage.setItem("an-board-mine", JSON.stringify(mine.slice(-50))); } catch {}
         tx.value = ""; left.textContent = "240 letters"; msg.textContent = clean !== text ? "Pinned, with the swear words taken out." : "Pinned. It's on the board for 30 days."; list(); draw(); }
       catch { msg.textContent = "That didn't pin. Check your connection and try again."; } finally { $p(".pin").disabled = false; } });
+    // (in the iPhone app the notes are there to read, and to report, but not to pin: a pinned one carried the name and words you typed, and its
+    // privacy page says the app sends neither. Ash, 23 December 2026, asked if pinning should come out of the app: "yes")
+    if (window.EXPLORE_APP) $p(".bd-add").remove();
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
     // a few reads a frame: on foot within 7 m of it, the button; the notes fetched the first time you come near (and each minute after, while open)
     // (not while a thumb is on a stick: the button coming and going as you walk past, and the notes being fetched and drawn, under a held
@@ -61668,6 +61683,11 @@ float anNoise(vec2 p) {
     6: `float worn = smoothstep(0.5, 0.85, anNoise(w * 0.31 + 11.0) * 0.7 + anNoise(w * 1.3 + 4.0) * 0.3);
       float stone = anNoise(w * 43.0) * 0.6 + anNoise(w * 17.0) * 0.4;
       c = mix(vec3(0.205, 0.212, 0.222), vec3(0.285, 0.262, 0.222), worn * 0.75) * mix(1.0, 0.88 + 0.24 * anNoise(w * 2.1 + 9.0), mid) * (1.0 + (stone - 0.5) * 0.9 * fine);`,
+    // bark mulch: chips of tan and grey-brown, red-brown where it's fresh (behind Inverloch's Lions Den)
+    7: `float chip = 0.35;
+      for (int i = 0; i < 3; i++) { vec2 p = w * (13.0 + float(i) * 3.0) + float(i) * vec2(0.43, 0.71), id = floor(p), f = fract(p) - 0.5; float h = anHash(id + float(i) * 17.0), a = h * 6.2832; f = vec2(f.x * cos(a) + f.y * sin(a), f.y * cos(a) - f.x * sin(a)); chip = mix(chip, fract(h * 7.31), (1.0 - smoothstep(0.34, 0.48, abs(f.x))) * (1.0 - smoothstep(0.10, 0.20, abs(f.y)))); }
+      float fresh = smoothstep(0.55, 0.85, anNoise(w * 0.45 + 17.0));
+      c = mix(vec3(0.315, 0.235, 0.165), vec3(0.310, 0.180, 0.105), fresh * 0.6) * mix(1.0, 0.87 + 0.26 * anNoise(w * 1.9 + 2.0), mid) * (1.0 + (chip - 0.4) * 1.0 * fine);`,
   };
   // (the pencil's ground, and the grass on the highway's islands: installApproach)
   // a part laid over the ground: lit as flat ground (the model's overlays come without normals), in the ground's shadows
@@ -64036,8 +64056,15 @@ float anNoise(vec2 p) {
     emoteBtn.onclick = () => { P.menu(); emoteBtn.blur(); };
     let room = null, sendPose = null, sendName = null, dead = false, lastSent = null, lastAt = 0, tick = 0, stillN = 0;
     // for a race (townRace): who you are in the room, who else is in it, their names, and the race's own messages
-    let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(d, to); } catch {} };  // (the T-rex fight with friends: townCar)
-    let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them) P.raceSend = d => { try { sendRace?.(d); } catch {} };
+    // (the iPhone app sends no name you typed and shows none that others did: its privacy page says so. Besides "name" itself (tell and named,
+    // below) and a race's (townRace), some words of the T-rex fight carry one, and one of a seat swap. They're taken out here, both ways)
+    const NAMED = { s: 1, lob: 1, lobin: 1, join: 1, back: 1 }, nameless = (d, id) => { if (!window.EXPLORE_APP || !Array.isArray(d) || !NAMED[d[0]]) return d; const nm = id ? P.nameOf(id) || "A player" : ""; d = d.slice(); d[2] = nm;
+      if (d[0] === "lob" && Array.isArray(d[4])) d[4] = id ? [nm, ...d[4].slice(1).map(() => "Player")] : ["Host", ...d[4].slice(1)]; return d; };
+    let sendRex = null; P.rexSend = (d, to) => { try { sendRex?.(nameless(d), to); } catch {} };  // (the T-rex fight with friends: townCar)
+    let sendRace = null; P.myId = () => room?.id || null; P.ids = () => [...peers.keys()]; P.nameOf = id => peers.get(id)?.name || null; P.poseOf = id => { const q = peers.get(id), v = q && (q.shown || q.b); return v && Number.isFinite(v.x) ? { x: v.x, y: v.y, z: v.z, h: v.h || 0 } : null; };  // (where they are: the race draws its missile, magnet and cloud at them)
+    // (the race's words to the others. On a line of its own: from 11 December 2026 (#1098) to 23 December it sat inside the comment above, so
+    // no race reached anyone else)
+    P.raceSend = d => { try { sendRace?.(d); } catch {} };
     let asked = true; try { asked = !!(localStorage.getItem("an-player") || localStorage.getItem("an-player-asked")); } catch {}
     let askBox = null, askWrap = null;
     const askKeys = e => { if (askBox && !askBox.contains(e.target)) e.stopPropagation(); };  // (the game's keys wait until it's answered)
@@ -64607,8 +64634,8 @@ float anNoise(vec2 p) {
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
         const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { T.race?.got?.(raw, id); } catch (e) { console.warn("Town model: a race message", e); } });
-        const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(raw, id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
-        const [sq, gq] = room.makeAction("swap"); sendSwap = sq; gq((raw, id) => { try { T.car?.swapGot?.(raw, id, peers.get(id)?.name || exSay("A player", "A visitor")); } catch (e) { console.warn("Town model: a swap message", e); } });
+        const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(nameless(raw, id), id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
+        const [sq, gq] = room.makeAction("swap"); sendSwap = sq; gq((raw, id) => { try { if (window.EXPLORE_APP && Array.isArray(raw) && raw[0] === "to") raw[3] = P.nameOf(raw[2]) || "A player"; T.car?.swapGot?.(raw, id, peers.get(id)?.name || exSay("A player", "A visitor")); } catch (e) { console.warn("Town model: a swap message", e); } });
         const [sr, gr] = room.makeAction("ride"); sendRide = sr; gr((raw, id) => { const q = peers.get(id), on = Array.isArray(raw) ? raw[0] : raw, at = Array.isArray(raw) && raw.slice(1, 4).every(Number.isFinite) ? { along: raw[1], side: raw[2], dh: raw[3] } : null;
           if (on) riders.set(id, { possum: on === 2, gold: on === 2 && Array.isArray(raw) && raw[4] === 1, at }); else riders.delete(id);  // (raw[4]: the golden possum)
           if (q?.name && (!on || !riders.get(id)?.told)) { toast(on === 2 ? `${q.name}, the possum, is holding on to you!` : on ? `${q.name} has got in with you.` : `${q.name} has got out.`, 3500); if (on) riders.get(id).told = true; } });
@@ -66103,6 +66130,9 @@ float anNoise(vec2 p) {
     const here = () => { const w = where(); return w && w.x != null ? [w.x, w.z, w.y ?? F.pos.y] : [F.pos.x, F.pos.z, F.pos.y]; };
     const me = () => T.peers?.myId?.() || "me";
     const send = d => T.peers?.raceSend?.(d);
+    // (the name that goes with a race you host, and the host's as it's shown. The iPhone app never sends the name you typed, or shows one
+    // someone else did: its privacy page says so, app-ios/pages)
+    const myName = () => window.EXPLORE_APP ? "" : String(playerName() || "").slice(0, 16), theirName = (n, id, or) => esc((!window.EXPLORE_APP && n) || T.peers?.nameOf?.(id) || or);
     const banner = (t, sub, ms) => { legBox.replaceChildren(); const b2 = document.createElement("b"), s2 = document.createElement("span"); b2.textContent = t; s2.textContent = sub || ""; legBox.append(b2, s2);
       legBox.hidden = false; legBox.classList.remove("in"); void legBox.offsetWidth; legBox.classList.add("in"); clearTimeout(legT); legT = setTimeout(() => { legBox.hidden = true; }, ms); };
     const fanfare = big2 => { const N = big2 ? [523, 659, 784, 1047, 1319] : [523, 659, 784, 1047]; N.forEach((f, i) => setTimeout(() => T.snd?.tone?.(f, f, i === N.length - 1 ? 0.55 : 0.16, 0.1, "square"), i * 120)); };
@@ -66183,7 +66213,7 @@ float anNoise(vec2 p) {
         p2.textContent = k ? "" : "No one else is here yet: invite someone, or practise till they come."; p2.hidden = !!k;
         pracBtn.textContent = `🏁 Start the race · ${k ? `${k + 1} here` : "just you"}`;
         const key = ids.join(","); if (key !== shownIds) { shownIds = key; hcBox.replaceChildren(hcRows(ids)); } };
-      const host = () => send(["host", "", String(playerName() || "").slice(0, 16)]); host();
+      const host = () => send(["host", "", myName()]); host();
       others(); clearInterval(R.liveT); R.liveT = setInterval(() => { const mine = prac || (!panel.hidden && !!panel.querySelector(".go")); if (!mine || dead || race) { clearInterval(R.liveT); if (!race) send(["unhost", ""]); } else { others(); host(); } }, 2000);
       row.className = "row"; const go = document.createElement("button"), x = document.createElement("button"); go.type = x.type = "button"; go.className = "go"; go.textContent = "Start the race"; x.textContent = "Cancel"; p2.className = "small";
       x.onclick = () => { panel.hidden = true; pracEnd(); };
@@ -66192,7 +66222,7 @@ float anNoise(vec2 p) {
       pr.onclick = () => { panel.hidden = true; if (!prac) { prac = true; const g = slot(0); T.toStart?.(g.x, g.z, g.h); draw(); lineAt(); boxesAt(1e9, 1e9); if (mark?.setMatrix) mark.setMatrix(0, MM.makeScale(1e-4, 1e-4, 1e-4).elements.slice()); toast("Practise run: follow the yellow line. Tap Start the race at the top when everyone's here.", 4500); } pracBtn.hidden = false; };
       go.onclick = () => { panel.hidden = true; pracEnd(); const ids = [me(), ...(T.peers?.ids?.() || [])].filter((v, i, a) => a.indexOf(v) === i).sort(), rid = Math.random().toString(36).slice(2, 8), wait = ids.length > 1 ? 10000 : 6000;
         const hc = {}; for (const id of ids) if (HC.get(id)) hc[id] = HC.get(id);
-        send(["go", rid, wait, ids, playerName(), hc, K.lapNo ?? -1, LAPS]); begin(rid, ids, wait, null, hc, LAPS); };
+        send(["go", rid, wait, ids, myName(), hc, K.lapNo ?? -1, LAPS]); begin(rid, ids, wait, null, hc, LAPS); };
       const foot = document.createElement("div"), sub = document.createElement("div"); foot.className = "foot"; sub.className = "row"; row.append(go); sub.append(pr, x); foot.append(row, sub);
       panel.replaceChildren(h, legs, lapsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
     // the invite: shared (a phone's share sheet) or copied
@@ -66314,14 +66344,21 @@ float anNoise(vec2 p) {
       const what = k === "magpie" ? "magpie swooped you" : k === "ibis" ? "bin chicken got you" : k === "storm" ? "storm cloud is raining on you" : RACE_ITEMS[k] ? `${RACE_ITEMS[k][1].toLowerCase()} got you` : k.startsWith("mag") ? "magnet got you" : "power-up got you";
       tell(ok ? `${nm}'s ${what}!` : `${nm}'s ${(RACE_ITEMS[k] || (k.startsWith("mag") ? RACE_ITEMS.magnet : null))?.[1] || "power-up"} bounced off your star`, true); if (ok) say(RACE_ITEMS[k]?.[0] || "!", 800); }, k === "storm" ? 300 : k === "emp" ? 1100 : k === "joke" ? 500 : k.startsWith("mag") ? 450 : 1100); };
     // messages from the others: a race starting, where each one is, power-ups, someone leaving
+    // (each comes twice, once by each message broker, the slower copy up to a second or so behind: a power-up's second copy got you all over
+    // again, so the same words from the same player within 4 s are let go)
+    const heard = new Map(), twice = (raw, id) => { const now = performance.now(), key = id + JSON.stringify(raw); for (const [q, t] of heard) if (now - t > 4000) heard.delete(q); if (heard.has(key)) return true; heard.set(key, now); return false; };
     R.got = (raw, id) => { if (dead || !Array.isArray(raw)) return; const [k, rid] = raw;
-      if (k === "host") { hostSeen = { id, name: esc(raw[2] || T.peers?.nameOf?.(id) || "Someone"), at: performance.now() }; if (!race && !panel.hidden && panel.querySelector(".go") && hostSeen.id < me()) waitPanel(hostSeen.name); return; }  // (two opened it at once: the lower id hosts)
+      if (k === "host") { hostSeen = { id, name: theirName(raw[2], id, "Someone"), at: performance.now() }; if (!race && !panel.hidden && panel.querySelector(".go") && hostSeen.id < me()) waitPanel(hostSeen.name); return; }  // (two opened it at once: the lower id hosts)
       if (k === "unhost") { if (hostSeen?.id === id) hostSeen = null; return; }
+      // (in the middle of a T-rex fight you're left there, and the others are told you're not in it: being put on the grid ended the fight for
+      // everyone in it)
+      if (k === "go" && T.car?.rexInfo?.()?.live) return send(["out", String(rid)]);
       // (the host's way round: made here first if it's not the one this race has)
       if (k === "go" && K.lapNo !== undefined && Number.isInteger(raw[6]) && raw[6] !== K.lapNo && T.raceLap?.(raw[6], false) && T.race !== R) return T.race.got(raw, id);
       if (k === "go") { const ids = Array.isArray(raw[3]) ? raw[3].filter(v => typeof v === "string").slice(0, 32) : [], wait = Math.max(3000, Math.min(15000, +raw[2] || 0));
-        hostSeen = null; invitedBy = ""; begin(String(rid), ids, wait, esc(raw[4] || T.peers?.nameOf?.(id) || exSay("A player", "A visitor")), raw[5] && typeof raw[5] === "object" ? raw[5] : null, Number.isFinite(+raw[7]) ? +raw[7] : 1); return; }
+        hostSeen = null; invitedBy = ""; begin(String(rid), ids, wait, theirName(raw[4], id, exSay("A player", "A visitor")), raw[5] && typeof raw[5] === "object" ? raw[5] : null, Number.isFinite(+raw[7]) ? +raw[7] : 1); return; }
       if (!race || String(rid) !== race.id) return; const o = race.others.get(id); if (!o) return; o.last = performance.now(); o.name = T.peers?.nameOf?.(id) || o.name;
+      if (k === "at" ? (+raw[4] || 0) < o.leg || (o.fin && !(+raw[3] > 0)) : twice(raw, id)) return;  // (an old word of where they are, or the same words again)
       if (k === "at") { const m0 = o.m, leg0 = o.leg, fin0 = o.fin; o.m = Math.max(0, Math.min(TOT, +raw[2] || 0)); o.fin = Math.max(0, +raw[3] || 0); o.leg = Math.max(0, Math.min(2, +raw[4] || 0)); o.leaves = Math.max(0, Math.min(99, Math.round(+raw[5] || 0)));
         if (o.fin && !fin0) { const pl = standings().findIndex(r => r.id === id) + 1; tell(`${o.name} finished ${ord(pl)} in ${fmtT(o.fin)}`, true); }
         else if (o.leg !== leg0) tell(o.leg === 1 ? `${o.name} is at the giant possum` : `${o.name} is at the plane`, false);
@@ -66338,7 +66375,7 @@ float anNoise(vec2 p) {
         else if (kind === "joke" && target) fxJoke(target);
         else if ((kind === "maghelp" || kind === "maghind") && target) fxMagnet(target, kind === "maghind" ? "hind" : "help", kind === "maghind" ? 2300 : 4250);
         else if (kind === "storm" && target) fxCloud(target, 5300); }
-      else if (k === "hit") { const kind = String(raw[2] || ""), from = String(raw[3] || ""), ok = !!raw[4], it = RACE_ITEMS[kind] || (kind.startsWith("mag") ? RACE_ITEMS.magnet : null), what = it?.[1]?.toLowerCase() || "power-up";
+      else if (k === "hit") { const kind = String(raw[2] || ""), from = String(raw[3] || ""), ok = !!raw[4], it = RACE_ITEMS[kind] || (kind.startsWith("mag") ? RACE_ITEMS.magnet : null), what = it?.[1]?.toLowerCase().replace("emp", "EMP") || "power-up";
         if (kind === "maghelp") { if (from === me()) tell(`🧲 Your magnet's pulling ${o.name} along`, false); return; }
         if (from === me()) tell(ok ? `Your ${what} got ${o.name}!` : `${o.name}'s star blocked your ${what}`, true);
         else if (ok) tell(`${nameOf(from)}'s ${what} got ${o.name}`, false); } };
@@ -81315,7 +81352,7 @@ float anNoise(vec2 p) {
   // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
   // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
   function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
-    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
     const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
   // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
   if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
