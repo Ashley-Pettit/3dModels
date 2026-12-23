@@ -8,7 +8,7 @@ function offset([x, z], [dx, dz], distance) {
 const RAMP_STAND = [70.5, -113.2], RAMP_TOP = [97, -125.8];
 export const gladeWalkingRoute = {
   // Explore metres. What stays clear of stalls on market day: the way down to the steps, and the steps. The ways across the grass aren't kept
-  // clear any more. There are no paths there, and the Lions' map has stalls in them: you walk round the end of a row, as you do at the market.
+  // clear any more: the Lions' map has stalls in them, and you walk round the end of a row, as you do at the market.
   segments: [
     { id: "esplanade-steps", width: 1.55, points: [[13.1, -223.5], STAIRS_TOP, STAIRS_FOOT, [12.43, -212.6]] },
   ],

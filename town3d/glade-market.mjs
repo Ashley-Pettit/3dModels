@@ -11,7 +11,10 @@ const ROOF_OVERHANG = .08;
 // The paths that are on the ground here (town.json's), in Explore metres. The ones across the lawn were taken out on 23 December 2026, and
 // the stalls that had been kept off them are back. The steps come with the route from the walking patch.
 const NATIVE_PATHS = [
-  { width: 1.8, points: [[-104.8, -148.4], [-57.2, -180], [-48.4, -183.7], [-47.2, -181.7], [-45.9, -178.6], [-43.4, -177.1], [-42.1, -176.2], [-33.1, -162.1], [-24.8, -158.4], [-19, -151.9], [-15.1, -143.5]] },
+  // (the one across the lawn, to the side of the Soundshell. All 65 sites clear it by 40 cm or more: they were set out along it)
+  { width: 2.8, points: [[-104.8, -148.4], [-57.2, -180], [-48.4, -183.7], [-42, -184.9], [-26, -185.5], [-12, -186.1], [0, -186.2], [3.8, -185.4],
+    [6.8, -183], [9, -179.8], [10.3, -176.3], [11.2, -172.7]] },
+  { width: 1.8, points: [[-48, -183.8], [-47.7, -182.2], [-47.2, -181], [-45.9, -178.6], [-43.4, -177.1], [-42.1, -176.2], [-33.1, -162.1], [-24.8, -158.4], [-19, -151.9], [-15.1, -143.5]] },
   { width: 1.8, points: [[-71, -199.4], [-53.5, -188.8], [-48.4, -183.7]] },
   { width: 2.6, points: [[-68, -200.2], [-59.5, -203.1], [-9.8, -223.6], [-1.5, -223.8],
     [4.3, -224.6], [14.2, -223.8], [28.4, -228.5], [32.2, -229.8], [38.6, -227.5], [59.6, -213.9], [77.7, -203.1]] },
