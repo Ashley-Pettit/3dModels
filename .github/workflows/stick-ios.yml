@@ -1,0 +1,95 @@
+name: Stick test on iPhone Safari
+
+# Two thumbs on the sticks in Safari on an iPhone simulator, through iOS itself (tools/sticks/ios/README.md). Runs when tools/sticks/ios/params.json
+# changes on a claude/stick-ios-* branch, or by hand. It only reads the repo and never touches the site.
+
+on:
+  push:
+    branches: ["claude/stick-ios-*"]
+    paths: ["tools/sticks/ios/params.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # (only to put the results on the stick-ios-results branch, as the App Store pictures go on theirs)
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      sets: ${{ steps.p.outputs.sets }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "sets=$(jq -c .sets tools/sticks/ios/params.json)" >> "$GITHUB_OUTPUT"
+  sticks:
+    name: ${{ matrix.set.name }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 4   # (the repo's other Mac jobs need room)
+      matrix:
+        set: ${{ fromJson(needs.plan.outputs.sets) }}
+    runs-on: ${{ matrix.set.image }}
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the versions to test
+        run: |
+          for b in $(echo "${{ matrix.set.builds }}" | tr ',' ' '); do node tools/sticks/ios/build.mjs "$b" "$RUNNER_TEMP/sites" | tail -1 | tee -a "$RUNNER_TEMP/built"; done
+      - name: What is on this Mac
+        run: sw_vers; xcodebuild -version; ls /Applications | grep -i xcode; xcrun simctl list runtimes; xcrun simctl list devices available | grep -i iphone; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+      - name: Install Appium
+        run: |
+          npm i -g appium@4 >/dev/null 2>&1; appium driver install xcuitest 2>&1 | tail -3
+          echo "WDA=$(find ~/.appium -type d -name appium-webdriveragent -path '*node_modules*' | head -1)" >> "$GITHUB_ENV"
+          echo "KEY=$(xcodebuild -version | tr -d ' \n')-$(appium driver list --installed --json 2>/dev/null | jq -r .xcuitest.version)" | tee -a "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        id: wda
+        with:
+          path: ${{ runner.temp }}/wda
+          key: wda-sim-${{ matrix.set.image }}-${{ env.KEY }}
+      - name: Build the part that makes the touches (Appium's WebDriverAgent)
+        if: steps.wda.outputs.cache-hit != 'true'
+        run: xcodebuild build-for-testing -project "$WDA/WebDriverAgent.xcodeproj" -scheme WebDriverAgentRunner -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/wda" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO | tail -3
+      - name: Start an iPhone
+        run: |
+          # the newest iOS on this Mac, and the iPhone the set names (an iPhone Pro if it names none)
+          UDID=$(xcrun simctl list devices available -j | jq -r --arg m "${{ matrix.set.phone || 'Pro' }}" '[.devices | to_entries[] | select(.key | test("iOS")) | .key as $k | .value[] | select(.name | test("^iPhone.*" + $m + "$")) | . + {rt: ($k | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | (.a | tonumber) * 100 + (.b | tonumber))}] | sort_by(.rt) | last | .udid')
+          IOS=$(xcrun simctl list devices -j | jq -r --arg u "$UDID" '.devices | to_entries[] | select(any(.value[]; .udid == $u)) | .key | capture("iOS-(?<v>[0-9-]+)").v | gsub("-"; ".")')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"; echo "IOS=$IOS" >> "$GITHUB_ENV"; echo "iOS $IOS"; xcrun simctl list devices | grep "$UDID"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -2
+          mkdir -p "$RUNNER_TEMP/out"
+          # (a new iPhone is busy for a few minutes after it first starts: Safari has to open a small page before anything is timed)
+          mkdir -p "$RUNNER_TEMP/blank"; echo '<!doctype html><meta name=viewport content=width=device-width><h1>Ready</h1>' > "$RUNNER_TEMP/blank/index.html"; (cd "$RUNNER_TEMP/blank" && python3 -m http.server 8799 > "$RUNNER_TEMP/blank.log" 2>&1 &)
+          for i in $(seq 12); do perl -e 'alarm 120; exec @ARGV' xcrun simctl openurl "$UDID" http://localhost:8799/ && sleep 8 && grep -q 'GET / ' "$RUNNER_TEMP/blank.log" && break; echo "not yet ($i)"; uptime; sleep 10; done
+          sleep 20; uptime; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/ready.png"
+          (xcrun simctl spawn "$UDID" log stream --style compact --level info --predicate '(process == "MobileSafari" OR process CONTAINS "WebContent" OR process == "SpringBoard" OR process == "backboardd") AND (eventMessage CONTAINS[c] "cancel" OR eventMessage CONTAINS[c] "gesture" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memory pressure" OR eventMessage CONTAINS[c] "unresponsive")' > "$RUNNER_TEMP/out/ios.log" 2>&1 &)
+          # the touch maker, started here so it's known to be up before Appium looks for it
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/wda/Build/Products/Debug-iphonesimulator/WebDriverAgentRunner-Runner.app"
+          SIMCTL_CHILD_USE_PORT=8100 xcrun simctl launch --terminate-running-process "$UDID" com.facebook.WebDriverAgentRunner.xctrunner
+          for i in $(seq 60); do curl -sf -m 5 http://127.0.0.1:8100/status && break; sleep 3; done; uptime
+          (appium --log-level info --log-no-colors > "$RUNNER_TEMP/out/appium.log" 2>&1 &)
+          for i in $(seq 40); do curl -sf http://127.0.0.1:4723/status && break; sleep 1; done
+      - name: Hold the sticks
+        env:
+          OUT: ${{ runner.temp }}/out
+          TOKEN: ${{ github.token }}
+          IMAGE: ${{ matrix.set.name }}
+        run: |
+          (while sleep 150; do bash tools/sticks/ios/put.sh >/dev/null 2>&1; done) &
+          export CAPS="{\"appium:platformVersion\": \"$IOS\", \"appium:webDriverAgentUrl\": \"http://127.0.0.1:8100\", \"appium:isHeadless\": true, \"appium:simulatorStartupTimeout\": 600000, \"appium:reduceMotion\": false}"
+          P=tools/sticks/ios/params.json; export ONLY="$(jq -r .only $P)" WAYS="$(jq -r '.ways // ""' $P)"
+          node tools/sticks/ios/run.mjs "$RUNNER_TEMP/sites" "$(paste -sd, "$RUNNER_TEMP/built")" "${{ matrix.set.towns }}" "$(jq -r .runs $P)" "$(jq -r .hold $P)" 2>&1 | tee "$RUNNER_TEMP/out/run.log"
+      - name: What iOS said
+        if: always()
+        run: wc -l "$RUNNER_TEMP"/out/*.log; tail -c 3000 "$RUNNER_TEMP/out/appium.log"; true
+      - name: Put the results on the stick-ios-results branch
+        if: always()
+        env: { TOKEN: "${{ github.token }}", IMAGE: "${{ matrix.set.name }}" }
+        run: bash tools/sticks/ios/put.sh
