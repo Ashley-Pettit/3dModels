@@ -138,6 +138,19 @@ sign keeps the joke the model came with, and tapping it says it can't be changed
   It needs the `ADMIN_KEY` (step 3 of Meet locals) saved in Hey Moorooka's Settings on the same device.
 - Or by hand: `POST https://your-worker/signs/undo` with `{"id":"vet","admin":"YOUR_ADMIN_KEY"}`.
 
+## What's coming up
+
+The dated events at the top of Things to do are the `events` list in `data.js` (Ash, 23 December 2026: "Update things to do in moorooka with new events soon").
+Each has its dates and the end of that day's web address, and drops off by itself once its finish time has passed in Brisbane; the block hides when none are left.
+The list runs to the end of March 2027, so it needs a top-up before then. Where to look:
+
+- The council's event search for Moorooka, Annerley, Yeronga, Coopers Plains and Tarragindi:
+  <https://www.brisbane.qld.gov.au/events-arts-and-culture/what-s-on-in-brisbane/event-search?search=Moorooka&searchResults=true>
+- Rocklea Showgrounds (<https://www.rockleashowgrounds.com/whats-on>), the Clubhouse (<https://www.theclubhousemoorooka.org/our-events>) and Cr Steve Griffiths (<https://stevegriffiths.com.au/events/>).
+
+Only add an event whose date is on the organiser's or the council's own page. Left out on purpose: the showgrounds' "EId Festival" on 23 January and "Moorooka Mosque
+Eid al-Fitr Prayer Day" on 26 February 2027, as those dates don't fit Eid al-Fitr (about 10 March 2027).
+
 ## The street on the home page
 
 The picture behind the words is Beaudesert Road at Moorooka Square, photographed out of Moorooka 3D, one for each sky (dawn, day, sunset, night: `assets/scene-*.webp`).

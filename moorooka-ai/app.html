@@ -613,6 +613,20 @@ The same box sits on the home page and at the top of Local jobs. */
 .mp-none{margin:12px 0 0;font-size:14.5px;color:var(--ink-3)}
 .mj-h{margin:22px 2px 10px;font-size:16px;font-weight:620;letter-spacing:-.015em}
 .mj-h:first-child{margin-top:8px}
+/* what's coming up, on Things to do: a date where the other lists have a picture */
+.ev-d{flex:none;width:44px;border-radius:11px;padding:5px 0 6px;text-align:center;background:var(--accent-tint);color:var(--accent-text);font-size:11.5px;font-weight:600;line-height:1.15}
+.ev-d b{display:block;font-size:19px;font-weight:680;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+#evBox .cell{gap:13px}
+#evBox .cell + .cell::before{left:71px}
+#evBox .cell .s{white-space:normal}
+.ev-big{display:flex;align-items:center;gap:15px;width:100%;margin:0 0 16px;padding:16px;border:0;border-radius:18px;background:#17684A;color:#fff;text-align:left;box-shadow:var(--sh-sm)}
+.ev-big .ev-d{width:56px;padding:8px 0 9px;background:#fff;color:#17684A;font-size:13px}
+.ev-big .ev-d b{font-size:25px}
+.ev-big .t{display:block;font-family:var(--display);font-size:21px;font-weight:660;letter-spacing:-.025em;line-height:1.15}
+.ev-big .s{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.9)}
+.ev-big:hover{background:#135A40}
+.ev-fine a{color:var(--accent-text)}
+.ev-any{margin-top:26px}
 @media (min-width:700px){
   .jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero.jhero{margin:18px 0 22px;padding:32px 32px 0;border-radius:28px}
@@ -905,7 +919,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v4.6 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v4.7 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1035,7 +1049,17 @@ The same box sits on the home page and at the top of Local jobs. */
   <!-- THINGS TO DO -->
   <section class="page" id="p-todo" hidden>
     <div class="col">
-      <div class="page-head"><h2>Things to do</h2><p>Local experiences to try. Tick them off as you go.</p></div>
+      <div class="page-head"><h2>Things to do</h2><p>What's coming up around Moorooka, and local favourites to tick off.</p></div>
+      <div id="evBox" hidden>
+        <div id="evBig"></div>
+        <div class="chips" id="evCats" role="group" aria-label="Filter what's coming up"></div>
+        <h3 class="mj-h" id="evSoonH">Coming up</h3>
+        <div class="list" id="evSoon"></div>
+        <h3 class="mj-h" id="evWeekH">Every week</h3>
+        <div class="list" id="evWeek"></div>
+        <p class="fine ev-fine">Checked with the organisers' pages on 23 December 2026. Details can change, so check before you go. <a href="https://www.brisbane.qld.gov.au/events-arts-and-culture/what-s-on-in-brisbane/event-search?search=Moorooka&searchResults=true" target="_blank" rel="noopener">See all council events in Moorooka</a></p>
+        <h3 class="mj-h ev-any">Any time</h3>
+      </div>
       <div class="progress">
         <svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--surface-2)" stroke-width="6"/><circle id="ringArc" cx="26" cy="26" r="22" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 26 26)" style="transition:stroke-dashoffset .4s"/></svg>
         <div class="ptxt"><b id="progTxt">0 of 14 done</b><span id="progSub"></span></div>
@@ -1170,6 +1194,7 @@ function showPage(p){
   setDrawer(false); window.scrollTo(0,0);
   if(p==="meet") loadMeet();
   if(p==="jobs") loadJobs();
+  if(p==="todo") renderEvents();
 }
 let viaKeys = false;
 addEventListener("keydown", e => { if(e.key==="Tab" || e.key==="Enter" || e.key===" ") viaKeys = true; }, true);
@@ -1322,13 +1347,13 @@ function sugList(){
 function renderSugs(){ $("#sugs").innerHTML = sugList().map(s=>`<button class="sug" ${s.p?`data-page="${esc(s.p)}"`:`data-q="${esc(s.q)}"`}>${ico(s.i,1.9)}<span>${esc(s.t)}</span></button>`).join(""); }
 function renderBento(){
   const total = DATA.todo.length, n = Object.keys(done).filter(id=>DATA.todo.some(t=>t.id===id)).length, next = DATA.todo.find(t=>!(t.id in done));
-  const count = c => BIZ.filter(b=>b.c===c).length;
+  const count = c => BIZ.filter(b=>b.c===c).length, evs = evNext(), ev = evs.find(e => /\bbig\b/.test(e.tags)) || evs[0];
   const tint = (icon, key) => { const [l,d] = TINT[key]; return `<span class="tile" style="--tl:${l};--td:${d}">${ico(icon,1.8)}</span>`; };
   const card = (attrs, icon, key, title, desc, stat) => `<button class="d-card" ${attrs}><span class="d-top">${tint(icon,key)}${stat?`<span class="d-n">${stat}</span>`:""}</span><span><b>${title}</b><span class="d">${esc(desc)}</span></span></button>`;
   $("#bento").innerHTML = [
     `<a class="d-feature" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><img src="IMG_3D" alt="A 3D model of Moorooka looking up Beaudesert Road, with Moorooka Square and the Moorvale shops labelled" loading="lazy"><span class="d-go">${ico("cube",2)}Open</span><span class="d-cap"><b>Moorooka in 3D</b><span>Walk, drive or fly around the whole suburb</span></span></a>`,
     card(`data-page="local"`, "store", "shop", "Local businesses", `${count("Food and drink")} places to eat, ${count("Hair and beauty")} for hair and beauty, and plenty more`, BIZ.length),
-    card(`data-page="todo"`, "tree", "nature", "Things to do", n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : total),
+    card(`data-page="todo"`, "tree", "nature", "Things to do", ev ? `Next: ${ev.title}, ${evDay(ev.left[0][0],{weekday:"short", day:"numeric", month:"short"}).replace(",","")}` : n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : total),
     card(`data-page="community"`, "people", "civic", "Community", "Your councillor, local groups and where to get help", ""),
     standalone ? card(`data-plan`, "calendar", "hair", "Plan my weekend", "Line up a Saturday and Sunday around what's on", "")
                : card(`data-install`, "install", "venue", "Get the app", "Put Hey Moorooka on your home screen", "")
@@ -1556,6 +1581,9 @@ function item(kind, id){
     return {kind, id, name:b.n, what:b.d, sub:[b.d, b.s].filter(Boolean).join(", "), cat:b.c, addr: b.a ? fullAddr(b) : "", area:b.s, phone:b.p, web:b.w, hours:b.h, blurb:b.blurb, art:b.i, osm:b.osm}; }
   if(kind==="com"){ const c = DATA.community.find(x=>x.id===id); if(!c) return null;
     return {kind, id, name:c.name, sub:c.tag, addr:c.address, phone:c.phone, email:c.email, web:c.web, hours:c.hours, blurb:c.blurb, art:c.art}; }
+  if(kind==="ev"){ const e = evNext().find(x=>x.id===id); if(!e) return null; const [d, end] = e.left[0], rest = e.left.slice(1).map(x => evDay(x[0], {day:"numeric", month:"short"}));
+    return {kind, id, name:e.title, sub:`${evDay(d,{weekday:"long", day:"numeric", month:"long"})}, ${e.from} to ${e.to}`, addr:`${e.where}, ${e.addr}`, web:e.web + end, blurb:e.blurb, art:e.art, book:e.book, who:e.who, cost:e.cost || "Check the cost with the organiser",
+      also: rest.length ? `Also ${rest.length > 3 ? (evWeekly(e) ? `every week until ${rest.at(-1)}` : rest.join(", ")) : rest.join(" and ").replace(/ and (?=.* and )/g, ", ")}` : ""}; }
   const t = DATA.todo.find(x=>x.id===id); if(!t) return null;
   return {kind:"todo", id, name:t.title, sub:t.when, addr: /online/i.test(t.where) ? "" : t.where, where:t.where, web:t.web, blurb:t.blurb, art:t.art, when:t.when};
 }
@@ -1856,6 +1884,32 @@ function renderCom(){
 }
 
 /* ================= explore: things to do ================= */
+/* What's coming up (DATA.events, checked by hand): each event's next date, soonest first. A date goes once its finish time has passed
+in Brisbane, and the whole block goes when nothing is left, so the page never shows old events. */
+let evFilter = "All", evAll = false;
+const evAt = (day, t) => { const m = t.match(/^(\d+)(?::(\d+))?(am|pm)$/), d = new Date(day + "T00:00:00"); d.setHours(m[1]%12 + (m[3]==="pm" ? 12 : 0), +(m[2]||0)); return d; };
+const evDay = (day, o) => new Date(day + "T00:00:00").toLocaleDateString("en-AU", o);
+const evWeekly = e => /\bweek\b/.test(e.tags);
+function evNext(){
+  const now = brisNow();
+  return DATA.events.map(e => ({...e, left: e.dates.filter(([d]) => evAt(d, e.to) > now)})).filter(e => e.left.length)
+    .sort((a,b) => evAt(a.left[0][0], a.from) - evAt(b.left[0][0], b.from));
+}
+const evTile = day => `<span class="ev-d">${evDay(day,{month:"short"}).replace(".","")}<b>${+day.slice(8)}</b></span>`;
+const evWhen = e => { const d = e.left[0][0], t = `${e.from} to ${e.to}`; return evWeekly(e) && e.left.length > 1 ? `${evDay(d,{weekday:"long"})}s, ${t}` : `${evDay(d,{weekday:"long"})}, ${t}`; };
+const evCell = e => `<div class="cell" data-open="ev:${e.id}" role="button" tabindex="0">${evTile(e.left[0][0])}
+    <span class="txt"><span class="t">${esc(e.title)}</span><span class="s">${esc(evWhen(e))}<br>${esc(e.where)}${e.addr.includes(e.where) || e.where.includes(e.addr.split(", ").pop()) ? "" : ", " + esc(e.addr.split(", ").pop())}${e.who && e.who !== "All ages" ? `. ${/^\d/.test(e.who) ? "Ages " : ""}${esc(e.who)}` : ""}</span></span>${ico("chev",2.2,"chev")}</div>`;
+function renderEvents(){
+  const all = evNext(); $("#evBox").hidden = !all.length; if(!all.length) return;
+  const big = all.find(e => /\bbig\b/.test(e.tags) && /Moorooka/.test(e.addr)) || all.find(e => /\bbig\b/.test(e.tags));
+  $("#evBig").innerHTML = big ? `<button class="ev-big" data-open="ev:${big.id}">${evTile(big.left[0][0])}<span><span class="t">${esc(big.title)}</span><span class="s">${esc(evWhen(big))}<br>${esc(big.where)}${big.cost ? `. ${esc(big.cost)}` : ""}</span></span></button>` : "";
+  $("#evCats").innerHTML = ["All","In Moorooka","Kids and teens"].map(f => `<button class="chip" aria-pressed="${f===evFilter}" data-evfil="${f}">${f}</button>`).join("");
+  const list = all.filter(e => evFilter==="All" || (evFilter==="In Moorooka" ? /Moorooka/.test(e.addr) : /\bkids\b/.test(e.tags)));
+  const soon = list.filter(e => !evWeekly(e) && e !== big), week = list.filter(evWeekly), n = evAll ? soon.length : 6;
+  $("#evSoonH").hidden = $("#evSoon").hidden = !soon.length; $("#evWeekH").hidden = $("#evWeek").hidden = !week.length;
+  $("#evSoon").innerHTML = soon.slice(0,n).map(evCell).join("") + (soon.length > n ? `<button class="more" data-evall>Show all ${soon.length}</button>` : "");
+  $("#evWeek").innerHTML = week.map(evCell).join("");
+}
 let done = (()=>{ const v = store.get("passport", {}); if(Array.isArray(v)){ const o={}; v.forEach(id=>o[id]=""); return o; } return (v && typeof v==="object") ? v : {}; })();
 let todoFilter = "All";
 function renderTodo(){
@@ -1899,9 +1953,12 @@ function closeSheet(){
 function openSheet(kind, id){
   const it = item(kind, id); if(!it) return;
   const rows = [
-    it.addr && `<div class="row">${ico("pin")}<a href="${mapUrl(it.name, it.addr)}" target="_blank" rel="noopener">${esc(it.addr)}</a></div>`,
+    it.addr && `<div class="row">${ico("pin")}<a href="${mapUrl(kind==="ev" ? "" : it.name, it.addr)}" target="_blank" rel="noopener">${esc(it.addr)}</a></div>`,
     it.hours && `<div class="row">${ico("clock")}<span>${esc(it.hours)}</span></div>`,
     kind==="todo" && it.when && `<div class="row">${ico("calendar")}<span>${esc(it.when)}</span></div>`,
+    it.also && `<div class="row">${ico("calendar")}<span>${esc(it.also)}</span></div>`,
+    kind==="ev" && `<div class="row">${ico("person")}<span>${esc([it.cost, it.who && (/^\d/.test(it.who) ? `ages ${it.who}` : it.who[0].toLowerCase() + it.who.slice(1))].filter(Boolean).join(", "))}</span></div>`,
+    it.book && `<div class="row">${ico("check")}<span>${/0\d[\d ]{8,}/.test(it.book) ? esc(it.book).replace(/0\d[\d ]{8,}\d/, n => `<a href="tel:${n.replace(/ /g,"")}">${n}</a>`) : esc(it.book)}</span></div>`,
     it.phone && `<div class="row">${ico("phone")}<a href="tel:${esc(it.phone)}">${fmtPhone(it.phone)}</a></div>`,
     it.email && `<div class="row">${ico("mail")}<a href="mailto:${esc(it.email)}">${esc(it.email)}</a></div>`,
     it.web && `<div class="row">${ico("globe")}<a href="${esc(it.web)}" target="_blank" rel="noopener">${esc((()=>{ try{ return new URL(it.web).hostname.replace(/^www\./,""); }catch(e){ return it.web; } })())}</a></div>`
@@ -1909,10 +1966,11 @@ function openSheet(kind, id){
   const btns = [];
   if(kind==="todo") btns.push(`<button class="btn ${id in done?"grey":"primary"}" data-tick="${id}" data-closeafter>${ico(id in done?"x":"check")}${id in done?"Mark as not done":"Mark as done"}</button>`);
   if(it.phone) btns.push(`<a class="btn ${btns.length?"soft":"primary"}" href="tel:${esc(it.phone)}">${ico("phone")}Call</a>`);
-  if(it.web) btns.push(`<a class="btn ${btns.length?"soft":"primary"}" href="${esc(it.web)}" target="_blank" rel="noopener">${ico(it.art==="cube"?"cube":"globe")}${it.art==="cube"?"Open the 3D model":"Website"}</a>`);
-  if(it.addr) btns.push(`<a class="btn ${btns.length?"soft":"primary"}" href="${mapUrl(it.name, it.addr)}" target="_blank" rel="noopener">${ico("pin")}Directions</a>`);
+  if(it.web) btns.push(`<a class="btn ${btns.length?"soft":"primary"}" href="${esc(it.web)}" target="_blank" rel="noopener">${ico(it.art==="cube"?"cube":"globe")}${it.art==="cube"?"Open the 3D model":kind==="ev"?"Event page":"Website"}</a>`);
+  if(it.addr) btns.push(`<a class="btn ${btns.length?"soft":"primary"}" href="${mapUrl(kind==="ev" ? "" : it.name, it.addr)}" target="_blank" rel="noopener">${ico("pin")}Directions</a>`);
   if(kind==="biz") btns.push(`<a class="btn grey" href="https://www.google.com/search?q=${encodeURIComponent(it.name+" "+(it.area||"Moorooka")+" QLD")}" target="_blank" rel="noopener">${ico("clock")}Hours and reviews</a>`);
   const askQ = kind==="todo" ? `Tell me more about this in Moorooka: ${it.name} (${it.where}). Any tips, and is anything on there soon?`
+    : kind==="ev" ? `Tell me more about ${it.name} at ${it.addr} on ${it.sub}.`
     : kind==="biz" ? `Tell me about ${it.name} (${it.addr || it.area}). Opening hours, what people like, and anything similar nearby.`
     : `How do I get in touch with or get involved with ${it.name} in Moorooka?`;
   btns.push(`<button class="btn grey" data-ask="${esc(askQ)}" data-fresh>${ico("search",2)}Look this up</button>`);
@@ -1923,7 +1981,7 @@ function openSheet(kind, id){
       ${it.blurb?`<p class="blurb">${esc(it.blurb)}</p>`:""}
       ${rows?`<div class="info">${rows}</div>`:""}
       <div class="actions">${btns.map((b,i)=>b.replace('class="btn ', `class="btn${wide(i)} `)).join("")}</div>
-      <p class="fine">${it.osm ? "Listing from OpenStreetMap (© OpenStreetMap contributors). " : ""}Details checked November 2026. Things change, so check before a special trip.</p>
+      <p class="fine">${it.osm ? "Listing from OpenStreetMap (© OpenStreetMap contributors). " : ""}Details checked ${kind==="ev" ? "23 December" : "November"} 2026. Things change, so check before a special trip.</p>
     </div>`);
 }
 $("#scrim").onclick = closeSheet;
@@ -1942,7 +2000,7 @@ document.addEventListener("click", e=>{
   if(t){ e.preventDefault(); e.stopPropagation(); tick(t.dataset.tick); if(t.hasAttribute("data-closeafter")) closeSheet(); return; }
 }, true);
 document.addEventListener("click", e=>{
-  const el = e.target.closest("[data-look],[data-junfind],[data-joffer],[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload],[data-jdraft],[data-jview],[data-jall],[data-act]");
+  const el = e.target.closest("[data-look],[data-junfind],[data-joffer],[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-evfil],[data-evall],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload],[data-jdraft],[data-jview],[data-jall],[data-act]");
   if(!el) return;
   if(el.hasAttribute("data-newchat") || el.hasAttribute("data-home")){ if(phone.matches && (askMode === "look" || askMode === "offer")){ askMode = "post"; renderActs(); } return newChat(); }
   if(el.dataset.act) return runAct(el.dataset.act);
@@ -1955,6 +2013,8 @@ document.addEventListener("click", e=>{
   if(el.dataset.ask){ e.preventDefault(); if(el.hasAttribute("data-fresh") || page!=="chat") { closeSheet(); newChat(); } return ask(el.dataset.ask); }
   if(el.dataset.open){ const [k,id] = el.dataset.open.split(":"); return openSheet(k,id); }
   if(el.dataset.bcat){ bizCat = el.dataset.bcat; return renderBiz(); }
+  if(el.dataset.evfil){ evFilter = el.dataset.evfil; evAll = false; return renderEvents(); }
+  if(el.hasAttribute("data-evall")){ evAll = true; return renderEvents(); }
   if(el.dataset.tfil){ todoFilter = el.dataset.tfil; return renderTodo(); }
   if(el.dataset.mtag){ meetTag = el.dataset.mtag; return renderMeet(); }
   if(el.hasAttribute("data-mclear")){ meetTag = "All"; meetSub = "All"; return renderMeet(); }
@@ -2739,7 +2799,7 @@ if("serviceWorker" in navigator && !inFrame && location.protocol==="https:"){ na
 buildSkyline(); startScene(); renderSky(); renderSugs();
 setInterval(() => { renderSky(); if(new Date().getMinutes() === 0) renderSugs(); }, 60000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden){ renderSky(); renderSugs(); } });
-renderBiz(); renderCom(); renderTodo(); renderRecent(); renderPick(); updateSend(); setDrawer(false); renderBento(); syncMeetCues();
+renderBiz(); renderCom(); renderTodo(); renderEvents(); renderRecent(); renderPick(); updateSend(); setDrawer(false); renderBento(); syncMeetCues();
 /* Read the noticeboard once the app has settled, so the home card, the menu and Community can say how many
    neighbours are up there without anyone having to open the page first. */
 if(meetBase()) setTimeout(() => loadMeet(), 1500);
