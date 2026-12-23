@@ -68,37 +68,77 @@ svg{flex:none}
 .col{max-width:780px;margin:0 auto;padding:0 20px}
 
 /* ---------- sidebar ---------- */
-.side{position:fixed;z-index:40;top:0;bottom:0;left:0;width:var(--side-w);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform 260ms var(--ease)}
+/* the menu has the same sky as the page behind it, a shade deeper so white words stay easy to read */
+.side{--m0:#164F9C;--m1:#2468BE;position:fixed;z-index:40;top:0;bottom:0;left:0;width:var(--side-w);background:linear-gradient(180deg,var(--m0),var(--m1));color:#fff;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform 260ms var(--ease)}
+.side[data-sky=dawn]{--m0:#28336B;--m1:#805489}
+.side[data-sky=dusk]{--m0:#211C52;--m1:#8A3D77}
+.side[data-sky=night]{--m0:#0A1029;--m1:#1E2856}
+.side::before{content:"";position:absolute;left:0;top:0;width:1.5px;height:1.5px;border-radius:50%;opacity:0;box-shadow:324px 269px 0 0.4px rgba(255,255,255,0.83),277px 37px 0 0.8px rgba(255,255,255,0.82),133px 672px 0 0px rgba(255,255,255,0.89),63px 388px 0 0.8px rgba(255,255,255,0.87),200px 564px 0 0px rgba(255,255,255,0.69),12px 756px 0 0px rgba(255,255,255,0.59),99px 896px 0 0.8px rgba(255,255,255,0.45),42px 150px 0 0.8px rgba(255,255,255,0.43),6px 900px 0 0px rgba(255,255,255,0.48),116px 177px 0 0px rgba(255,255,255,0.52),107px 560px 0 0px rgba(255,255,255,0.46),106px 400px 0 0.4px rgba(255,255,255,0.36),218px 177px 0 0px rgba(255,255,255,0.51),175px 316px 0 0px rgba(255,255,255,0.71),179px 75px 0 0.4px rgba(255,255,255,0.56),162px 500px 0 0.4px rgba(255,255,255,0.46),247px 729px 0 0px rgba(255,255,255,0.38),17px 775px 0 0.4px rgba(255,255,255,0.86),15px 570px 0 0.8px rgba(255,255,255,0.57),302px 869px 0 0px rgba(255,255,255,0.62),98px 646px 0 0px rgba(255,255,255,0.42),131px 847px 0 0.8px rgba(255,255,255,0.56),187px 545px 0 0.4px rgba(255,255,255,0.82),61px 611px 0 0.4px rgba(255,255,255,0.87),24px 451px 0 0px rgba(255,255,255,0.48),268px 633px 0 0.4px rgba(255,255,255,0.90),180px 290px 0 0px rgba(255,255,255,0.54),168px 321px 0 0px rgba(255,255,255,0.83),326px 160px 0 0.4px rgba(255,255,255,0.95),88px 745px 0 0px rgba(255,255,255,0.40),313px 554px 0 0.8px rgba(255,255,255,0.37),310px 360px 0 0.4px rgba(255,255,255,0.62),221px 157px 0 0px rgba(255,255,255,0.94),22px 828px 0 0.8px rgba(255,255,255,0.55),112px 141px 0 0px rgba(255,255,255,0.73),217px 117px 0 0px rgba(255,255,255,0.61),82px 68px 0 0.8px rgba(255,255,255,0.53),238px 643px 0 0px rgba(255,255,255,0.94),238px 507px 0 0.4px rgba(255,255,255,0.64),155px 489px 0 0.8px rgba(255,255,255,0.89),63px 394px 0 0px rgba(255,255,255,0.73),261px 896px 0 0.4px rgba(255,255,255,0.46),257px 286px 0 0.4px rgba(255,255,255,0.39),188px 719px 0 0px rgba(255,255,255,0.81),192px 580px 0 0.4px rgba(255,255,255,0.85),141px 796px 0 0.4px rgba(255,255,255,0.92)}
+.side[data-sky=night]::before{opacity:.6}
+.side[data-sky=dusk]::before,.side[data-sky=dawn]::before{opacity:.3}
+.side>*{position:relative}
 .side.open{transform:none;box-shadow:var(--sh-lg)}
-.side-head{display:flex;align-items:center;gap:8px;padding:6px 4px 16px}
+.side :focus-visible{outline-color:#fff}
+.side .icon-btn{color:#fff}
+.side .icon-btn:hover{background:rgba(255,255,255,.14)}
+.side-head{display:flex;align-items:center;gap:8px;padding:6px 4px 14px}
 .mark{width:28px;height:28px}
 .side-head .mark{width:32px;height:32px}
 .side-nav{display:grid;gap:2px}
-.side-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.3;color:var(--ink-2);min-height:42px;text-decoration:none;transition:background var(--t),color var(--t)}
-.side-item svg{width:19px;height:19px;color:var(--ink-3);transition:color var(--t)}
-.side-item:hover{background:var(--surface-2);color:var(--ink)}
-.side-item.on{background:var(--accent-tint);color:var(--accent-text);font-weight:600}
-.side-item.on svg{color:var(--accent-text)}
-.side-item .badge-n{margin-left:auto;font-size:13px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.side-item.on .badge-n{color:var(--accent-text)}
-.side-item .ext{width:14px;height:14px;margin-left:auto}
-.side-label{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--ink-3);padding:0 12px 4px}
-.side-recent{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.side-recent .side-item{min-height:36px;padding:6px 12px;font-size:14px;color:var(--ink-3)}
-.side-recent .side-item:hover{color:var(--ink)}
-.side-recent .side-item.on{color:var(--accent-text)}
+.side-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:7px 12px;border-radius:12px;font-size:15px;font-weight:500;line-height:1.3;color:#fff;min-height:42px;text-decoration:none;transition:background var(--t),color var(--t)}
+.side-item svg{width:19px;height:19px;opacity:.86;transition:transform .3s var(--ease)}
+.side-item:hover{background:rgba(255,255,255,.13)}
+.side-item:hover>svg:first-child{transform:scale(1.16) rotate(-5deg)}
+.side-item.on{background:#fff;color:#0D6B44;font-weight:620;box-shadow:0 6px 18px -8px rgba(4,8,30,.55)}
+.side-item.on svg{opacity:1}
+.side-item .badge-n{margin-left:auto;display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12.5px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.side-item.on .badge-n{background:#E3F1E9;color:#0D6B44}
+.side-label{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:rgba(255,255,255,.86);padding:0 12px 4px}
+.side-recent{margin-top:14px}
+.side-recent .side-item{min-height:36px;padding:6px 12px;font-size:14px;font-weight:450;color:rgba(255,255,255,.88)}
+.side-recent .side-item.on{color:#0D6B44}
 .side-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px 12px;scrollbar-width:thin;scrollbar-color:transparent transparent}
-.side-scroll:hover,.side-scroll:focus-within{scrollbar-color:var(--line-2) transparent}
+.side-scroll:hover,.side-scroll:focus-within{scrollbar-color:rgba(255,255,255,.35) transparent}
 .recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.promo{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;border-radius:10px;padding:7px 12px 7px 10px;min-height:46px;text-align:left;font-size:15px;font-weight:550;color:var(--ink);transition:background var(--t)}
+/* a different local spot each visit */
+.lpick{display:flex;align-items:stretch;margin-top:14px;border-radius:14px;background:rgba(255,255,255,.12);overflow:hidden;transition:background var(--t)}
+.lpick:hover{background:rgba(255,255,255,.17)}
+.lpick button{border:0;background:none;color:#fff;text-align:left}
+.lpick .pk-open{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:10px 0 10px 10px}
+.lpick .tile{width:38px;height:38px;background:#fff;color:var(--tl)}
+.lpick b,.lpick small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lpick b{font-size:14.5px;font-weight:620;line-height:1.3}
+.lpick small{font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.86)}
+.lpick .pk-open>span:last-child{min-width:0}
+.lpick .pk-next{flex:none;width:44px;display:grid;place-items:center}
+.lpick .pk-next svg{width:17px;height:17px;transition:transform .45s var(--ease)}
+.lpick .pk-next:hover svg{transform:rotate(90deg)}
+.lpick.turn .pk-open{animation:pick .4s var(--ease)}
+@keyframes pick{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Moorooka from above, out of the 3D town, slowly drifting: the way in to it */
+.town{position:relative;display:block;height:132px;margin-top:8px;flex:none;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 26px -12px rgba(2,6,24,.7)}
+.town i{position:absolute;inset:-9%;background:center/cover no-repeat;animation:drift 26s ease-in-out infinite alternate}
+.side.seen[data-sky=day] .town i{background-image:url(IMG_TOWN_day)}
+.side.seen[data-sky=dawn] .town i{background-image:url(IMG_TOWN_dawn)}
+.side.seen[data-sky=dusk] .town i{background-image:url(IMG_TOWN_dusk)}
+.side.seen[data-sky=night] .town i{background-image:url(IMG_TOWN_night)}
+@keyframes drift{from{transform:scale(1.02) translate(-3%,2%)}to{transform:scale(1.18) translate(3%,-3%)}}
+.town::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,32,0) 30%,rgba(6,10,32,.82))}
+.town span{position:absolute;z-index:1;left:13px;right:13px;bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:620;line-height:1.25}
+.town small{display:block;font-size:12.5px;font-weight:450;color:rgba(255,255,255,.88)}
+.town svg{width:17px;height:17px}
+.promo{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;border-radius:12px;margin-top:8px;padding:7px 12px 7px 9px;min-height:46px;text-align:left;font-size:15px;font-weight:550;color:#fff;transition:background var(--t)}
 .promo img{width:28px;height:28px;border-radius:8px}
-.promo svg{width:17px;height:17px;margin-left:auto;color:var(--ink-3)}
-.promo:hover{background:var(--surface-2)}
-.side-foot{display:flex;align-items:center;gap:12px;padding:10px 12px 0;margin-top:6px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.promo svg{width:17px;height:17px;margin-left:auto}
+.promo:hover{background:rgba(255,255,255,.13)}
+.side-foot{display:flex;align-items:center;gap:12px;padding:6px 12px 0;margin-top:4px;border-top:1px solid rgba(255,255,255,.18);font-size:13px}
 .linkbtn{border:0;background:none;padding:10px 6px;margin:-10px -6px;color:var(--ink-3);font-size:13px}
 .linkbtn:hover{color:var(--ink)}
+.side .linkbtn,.side .linkbtn:hover{color:rgba(255,255,255,.88)}
 .side-foot .linkbtn{min-height:40px;margin:0 -6px}
-.ver{border:0;background:none;padding:0;color:var(--ink-3);font-size:12px;cursor:default;margin-left:auto;font-variant-numeric:tabular-nums}
+.ver{border:0;background:none;padding:0;color:rgba(255,255,255,.82);font-size:12px;cursor:default;margin-left:auto;font-variant-numeric:tabular-nums}
+@media (max-height:720px){.town{height:58px}.town i{inset:-40% 0}.town small{display:none}}
+@media (max-height:600px){.lpick{display:none}}
 .side-scrim{position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--t)}
 .side-scrim.on{opacity:1;pointer-events:auto}
 
@@ -822,7 +862,7 @@ The same box sits on the home page and at the top of Local jobs. */
 </head>
 <body>
 
-<aside class="side" id="side" aria-label="Menu" tabindex="-1">
+<aside class="side" id="side" data-sky="day" aria-label="Menu" tabindex="-1">
   <div class="side-head">
     <button class="brand" data-home aria-label="Hey Moorooka home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#1F7A55"/><path d="M32 13c-8.5 6.5-13 14-13 21.5a13 13 0 0 0 26 0C45 27 40.5 19.5 32 13Z" fill="#fff"/><path d="M32 26v19" stroke="#1F7A55" stroke-width="3.2" stroke-linecap="round"/></svg><b>Hey Moorooka</b></button>
     <button class="icon-btn close-side" id="closeSide" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -835,18 +875,19 @@ The same box sits on the home page and at the top of Local jobs. */
     <button class="side-item" data-page="local" id="nav-local"></button>
     <button class="side-item" data-page="community" id="nav-community"></button>
     <button class="side-item" data-page="todo" id="nav-todo"></button>
-    <a class="side-item" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"></a>
     <button class="side-item" id="nav-install" hidden></button>
     </nav>
+    <div class="lpick" id="pick"></div>
     <div class="side-recent" id="recentBox" hidden>
       <div class="side-label"><span>Recent</span><button class="linkbtn" id="clearChats">Clear</button></div>
       <div id="recent"></div>
     </div>
   </div>
+  <a class="town" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><i></i><span><span style="position:static;display:block">Moorooka in 3D<small>Walk or drive around town</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></a>
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v4.2 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v4.3 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1095,7 +1136,6 @@ const tile = kind => { const [l,d] = TINT[ART_CAT[kind]] || TINT.civic; return `
 const PAGES = { chat:"Hey Moorooka", local:"Local businesses", community:"Community", meet:"Meet locals", jobs:"Local jobs", todo:"Things to do" };
 const NAV = { meet:["hands","Meet locals"], local:["store","Local businesses"], community:["people","Community"], jobs:["briefcase","Local jobs"], todo:["list","Things to do"] };
 Object.entries(NAV).forEach(([k,[i,l]]) => { $("#nav-"+k).innerHTML = `${ico(i,1.9)}<span>${l}</span>`; });
-$("#nav-3d").innerHTML = `${ico("cube",1.9)}<span>Moorooka in 3D</span>${ico("ext",2,"ext")}`;
 $("#nav-install").innerHTML = `${ico("install",1.9)}<span>Get the app</span>`;
 $("#nav-local").insertAdjacentHTML("beforeend", `<span class="badge-n">${BIZ.length}</span>`);
 $("#meetAdd").onclick = openMeetForm;
@@ -1119,7 +1159,8 @@ addEventListener("pointerdown", () => { viaKeys = false; }, true);
 document.addEventListener("touchstart", () => {}, {passive:true});   // lets iOS show :active on tap
 const lockScroll = () => document.documentElement.classList.toggle("lock", !isDesktop() && ($("#side").classList.contains("open") || $("#sheet").classList.contains("on")));
 function setDrawer(open){
-  const side=$("#side"); side.classList.toggle("open", open); $("#sideScrim").classList.toggle("on", open);
+  const side=$("#side"); if(open || isDesktop()) side.classList.add("seen");   // (its picture is fetched once the menu is first on screen)
+  side.classList.toggle("open", open); $("#sideScrim").classList.toggle("on", open);
   side.inert = !open && !isDesktop(); lockScroll();
   if(open) setTimeout(()=>(viaKeys ? $("#closeSide") : side).focus({preventScroll:true}), 50);
 }
@@ -1238,7 +1279,7 @@ function showScene(){   // the picture for this sky fades in once it's here
 function renderSky(){
   const d = brisNow(), h = d.getHours();
   sky = skyForce || skyAt(d);
-  document.querySelectorAll(".hero").forEach(h => h.dataset.sky = sky);
+  document.querySelectorAll(".hero,.side").forEach(h => h.dataset.sky = sky);
   const hi = skyForce ? {dawn:"Morning", day:"Afternoon", dusk:"Evening", night:"Evening"}[skyForce] : h < 5 ? "" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 23 ? "Evening" : "";
   $("#greet").innerHTML = hi ? `${hi}, <br>Moorooka.` : `Still up, <br>Moorooka?`;
   $("#when").textContent = d.toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long"}) + ", " + d.toLocaleTimeString("en-AU", {hour:"numeric", minute:"2-digit"}).replace(/\s/g, " ");
@@ -1526,6 +1567,14 @@ function placeCard(it){
 let chats = store.get("chats", []); if(!Array.isArray(chats)) chats = [];
 let current = null, busy = false, ctrl = null;
 function saveChats(){ chats = chats.slice(0,30); store.set("chats", chats); renderRecent(); }
+// The menu's local pick: a different spot from the directory each visit, and the next one when you tap the arrows
+const PICKS = DATA.businesses.filter(b => b.blurb && b.tag); let pickN = Math.floor(Math.random()*PICKS.length);
+function renderPick(turn){
+  const b = PICKS[pickN], box = $("#pick");
+  box.innerHTML = `<button class="pk-open" data-open="biz:${b.id}">${tile(b.art)}<span><b>${esc(b.name)}</b><small>${esc(b.tag)}</small></span></button><button class="pk-next" aria-label="Show another local spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4.500L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.500L4 15M4 20v-5h5"/></svg></button>`;
+  box.querySelector(".pk-next").onclick = () => { pickN = (pickN+1) % PICKS.length; renderPick(true); box.querySelector(".pk-next").focus({preventScroll:true}); };
+  box.classList.remove("turn"); if(turn){ void box.offsetWidth; box.classList.add("turn"); }
+}
 // The last few things looked up. Job posts used to open as chats and were kept here too: they have their own place (My jobs).
 const lookedUp = () => chats.filter(c => (c.msgs||[]).length && !c.msgs.some(m => m.post || m.find || /^jobs/.test(m.ctx||""))).slice(0, 4);
 function renderRecent(){
@@ -2646,7 +2695,7 @@ if("serviceWorker" in navigator && !inFrame && location.protocol==="https:"){ na
 buildSkyline(); startScene(); renderSky(); renderSugs();
 setInterval(() => { renderSky(); if(new Date().getMinutes() === 0) renderSugs(); }, 60000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden){ renderSky(); renderSugs(); } });
-renderBiz(); renderCom(); renderTodo(); renderRecent(); updateSend(); setDrawer(false); renderBento(); syncMeetCues();
+renderBiz(); renderCom(); renderTodo(); renderRecent(); renderPick(); updateSend(); setDrawer(false); renderBento(); syncMeetCues();
 /* Read the noticeboard once the app has settled, so the home card, the menu and Community can say how many
    neighbours are up there without anyone having to open the page first. */
 if(meetBase()) setTimeout(() => loadMeet(), 1500);
