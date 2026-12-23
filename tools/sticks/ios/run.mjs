@@ -11,7 +11,7 @@ let events = []; const all = fs.createWriteStream(path.join(out, "events.jsonl")
 const wd = (method, p, body, ms = 120000) => new Promise((ok, no) => { const q = http.request(APPIUM + p, { method, headers: { "content-type": "application/json" } }, r => { let b = ""; r.on("data", d => b += d).on("end", () => { let v; try { v = JSON.parse(b).value; } catch { return no(new Error(p + ": " + b.slice(0, 300))); } r.statusCode < 300 ? ok(v) : no(new Error(`${p}: ${JSON.stringify(v).slice(0, 600)}`)); }); });
   const t = setTimeout(() => q.destroy(new Error(`${p}: no answer in ${ms / 1000} s`)), ms); q.on("close", () => clearTimeout(t)).on("error", no); q.end(body && JSON.stringify(body)); });
 let sid; const S = (m, p, b, ms) => wd(m, `/session/${sid}${p}`, b, ms), shot = async n => { try { fs.writeFileSync(path.join(out, n + ".png"), Buffer.from(await S("GET", "/screenshot"), "base64")); } catch (e) { say("no picture:", e.message.slice(0, 100)); } };
-const open = async url => { srv.drop(); events = []; if (process.env.REAL) await S("POST", "/execute/sync", { script: "mobile: deepLink", args: [{ url, bundleId: "com.apple.mobilesafari" }] }); else run("xcrun", ["simctl", "openurl", UDID, url]); };
+const open = async url => { srv.drop(); events = []; if (process.env.REAL) await S("POST", "/execute/sync", { script: "mobile: deepLink", args: [{ url, bundleId: "com.apple.mobilesafari" }] }); else for (let k = 1; ; k++) try { run("xcrun", ["simctl", "openurl", UDID, url], { timeout: 180000, stdio: "pipe" }); break; } catch (e) { say("  Safari didn't open the page, try", k); if (k > 5) throw new Error("Safari didn't open the page: " + String(e.stderr || e).slice(0, 200)); await sleep(15000); } };
 // one finger is a list of [ms, x, y] while down; the W3C actions want every finger to have the same number of ticks
 const TICK = 100, touch = (fingers, total) => { const n = Math.round(total / TICK); return { actions: fingers.map((f, i) => ({ type: "pointer", id: "f" + i, parameters: { pointerType: "touch" }, actions: Array.from({ length: n + 1 }, (_, k) => f(k * TICK)).flatMap(a => a) })) }; };
 const pause = d => [{ type: "pause", duration: d }];
@@ -33,6 +33,7 @@ const main = async () => {
     const mid = b => [b[0] + b[2] / 2, b[1] + b[3] / 2], win = await S("GET", "/window/rect"); let off = [0, Math.max(0, (win.height - st.inner[1]) / 2)];
     for (let k = 0; k < 3; k++) { events = []; const [x, y] = [mid(box.move)[0] + off[0], mid(box.move)[1] + off[1]]; await S("POST", "/actions", touch([finger(() => [Math.round(x), Math.round(y)], [[0, 300]])], 500)); await sleep(1500);
       const e = events.find(e => e[1] === "touchstart"); if (!e) { say("  the touch didn't land"); off[1] -= 20; continue; } const [, cx, cy, on] = e[2].t[0], d = [Math.round(x) - cx, Math.round(y) - cy]; say("  page starts at", d, "landed on", on); const same = d[0] === off[0] && d[1] === off[1]; off = d; if (same) break; }
+    const under = await srv.ask("under", null, 60000); fs.writeFileSync(path.join(out, `${town}-${build}-under.json`), JSON.stringify(under, null, 1)); const open2 = Object.entries(under).filter(([k]) => !/\| .*\bnone\b/.test(k)); say("  parts of the screen that don't shut out scrolling:", JSON.stringify(open2));
     const P = ([x, y]) => [Math.round(Math.max(1, Math.min(win.width - 2, x + off[0]))), Math.round(Math.max(1, Math.min(win.height - 2, y + off[1])))], M = mid(box.move), L = box.look ? mid(box.look) : [st.inner[0] * 0.8, st.inner[1] * 0.8], V = [st.inner[0] * 0.65, st.inner[1] * 0.35], H = HOLD;
     // the Move thumb: down, pushed up over 0.3 s, then held with the small shake a thumb has; far: slid well past the stick's edge
     const push = (r = 45, wob = 4) => t => { const k = Math.min(1, t / 300); return P([M[0] + Math.sin(t / 370) * wob, M[1] - r * k + Math.cos(t / 510) * wob]); };
@@ -46,6 +47,8 @@ const main = async () => {
       "past the edge": [finger(push(110, 14), [[0, H]]), finger(t => P([L[0] + (Math.floor(t / 200) % 2 ? 45 : -45), L[1] - 80]), every(1500, 1100))],
       "both at once": [finger(push(), [[0, H]]), finger(t => P([L[0] + Math.sin(t / 300) * 40, L[1]]), [[0, H]])],
     };
+    // the other thumb dragging from each part of the screen that still lets a finger scroll: up and down, then across
+    if (!process.env.NOPARTS) open2.slice(0, 14).forEach(([k, { at }]) => { tests["drag from " + k.split(" | ")[0]] = [finger(push(), [[0, H]]), finger((t, all) => P(Math.floor(all / 1600) % 2 ? [at[0] + Math.min(1, t / 400) * (at[0] > st.inner[0] / 2 ? -120 : 120), at[1]] : [at[0], at[1] + Math.min(1, t / 400) * (at[1] > st.inner[1] / 2 ? -140 : 140)]), every(1600, 900))]; });
     for (let n = 1; n <= +runs; n++) for (const [name, f] of Object.entries(tests)) { if (only.length && !only.includes(name)) continue;
       await srv.ask("mark", { town, build, name, n }, 30000); await sleep(700); events = []; const w0 = Date.now(); let err = null;
       try { await S("POST", "/actions", touch(f, H + 300), H * 4 + 60000); } catch (e) { err = e.message.slice(0, 200); } const took = Date.now() - w0; await sleep(1800);

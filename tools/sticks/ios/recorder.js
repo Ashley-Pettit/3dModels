@@ -37,6 +37,9 @@
     start: () => { document.querySelector(".bs-askwrap .skip")?.click(); document.querySelectorAll(".bs-askwrap").forEach(e => e.remove()); if (!BS.town.walk) BS.fly.hot?.f?.(); return true; },
     boxes: () => { const o = {}; for (const [k, q] of [["move", '.bs-joy[data-joy="move"]'], ["look", '.bs-joy[data-joy="look"]'], ["view", "#bsGl"]]) { const e = document.querySelector(q), r = e?.getBoundingClientRect(); if (r?.width && getComputedStyle(e).visibility !== "hidden") o[k] = [r.left, r.top, r.width, r.height].map(Math.round); }
       o.buttons = [...document.querySelectorAll("#bsFly button, #bsTown button")].map(e => [e.id || e.textContent.trim().slice(0, 14), e.getBoundingClientRect()]).filter(([, r]) => r.width > 20 && r.top >= 0 && r.bottom <= innerHeight).map(([n, r]) => [n, Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]); return o; },
+    // what's under each part of the screen, and what the page lets a finger that lands there do (touch-action, with everything it sits in)
+    under: () => { const o = {}; for (let y = 8; y < innerHeight; y += 14) for (let x = 8; x < innerWidth; x += 14) { const e = document.elementFromPoint(x, y); if (!e) continue; let ta = [], n = e; for (; n && n.nodeType === 1; n = n.parentElement) { const v = getComputedStyle(n).touchAction; if (v !== "auto" && !ta.includes(v)) ta.push(v); if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) ta.push("scrolls:" + name(n)); }
+      const k = (e.id ? "#" + e.id : e.tagName.toLowerCase() + "." + String(e.getAttribute("class") || "").split(" ")[0]) + " | " + (ta.join(" < ") || "auto"); (o[k] ||= { n: 0, at: [x, y] }).n++; } return o; },
     stand: a => { BS.town.standAt(a[0], a[1], a[2] || 0); return true; },
     mark: a => { log("mark", a); return true; } };
   let busy = false; setInterval(async () => { flush(); if (down || busy) return; busy = true;
