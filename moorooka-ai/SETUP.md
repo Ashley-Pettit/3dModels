@@ -131,3 +131,13 @@ sign keeps the joke the model came with, and tapping it says it can't be changed
 - To take a bad one down: in Moorooka 3D as Ash, the sign's card has "Undo the last change", which puts the joke before it back.
   It needs the `ADMIN_KEY` (step 3 of Meet locals) saved in Hey Moorooka's Settings on the same device.
 - Or by hand: `POST https://your-worker/signs/undo` with `{"id":"vet","admin":"YOUR_ADMIN_KEY"}`.
+
+## The street on the home page
+
+The picture behind the words is Beaudesert Road at Moorooka Square, photographed out of Moorooka 3D, one for each sky (dawn, day, sunset, night: `assets/scene-*.webp`).
+The sky is see-through, so the page's own clouds, stars and sun move behind it. The cars and bus (`assets/cars-*.webp`) drive along the real lanes, and the
+page writes the joke on the vet's sign (`JOKES` in `app.html`: three lines each, about 17 letters a line). To see each one, pick a sky in the settings, or add
+`?sky=dusk` to the address.
+
+To take the pictures again (after the 3D town changes, say): `scene/shoot.cjs`, then `scene/assets.py`; how is at the top of `shoot.cjs`. If the camera or the
+sign moves, `scene/paths.py` gives the new numbers for the CSS.
