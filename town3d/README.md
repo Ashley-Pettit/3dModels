@@ -5768,3 +5768,16 @@ Ash: "With the houses that are for sale use photos to do the inside of just one 
 - **On foot indoors** (`T.openHouse.holds`): 0.4 of the usual pace, eyes at 1.7 m, a small hop, first person only, the view starts at 10 cm and you can get within 30 cm of a wall (`bsRoom`, `bsNearWall`), since the doorways are 90 cm.
   `slide`'s `round` (`src/explore/collision.mjs`) goes round a doorway's corner where it used to stop dead. The "stuck" helper is left out in there: it thought you were inside the walls and threw you across the house.
 - **Tests:** `tools/test-inverloch-open-house.mjs` walks from the footpath into every room at 35 cm off the walls, and checks there's nowhere you can get into a wall.
+
+**Getting round it (24 December 2026).** Ash: "That needs work, I can't walk around it", then "Sorry in hindsight I can walk around it fine now", then "Continue for testing". What was
+found by playing it at 60 frames a second at phone size: a stick got through a doorway 94 times in 100 when it was a bit off line, and a tap got you to what you'd tapped 26 times in 100,
+because it was taken as the ground behind the wall and walked at in a straight line. Now:
+- *Taps* (`tap`, `spot`, `way`, and `pick` and `route` which need no model, in `inverloch-open-house.mjs`): the first wall, window, thing or floor along the tap, the nearest place to stand
+  on your side of it, and the way there on a 10 cm map of the house and a strip round it (0.5 MB, made while the town loads). `F.goTo.via` in `app.html` is the corners to go by, walked by
+  `bsGoVia`, which turns the view with you instead of the street's big turn. Only when the way there touches the house or it's in between; every other tap is as it was. 99 in 100 now; the
+  others are taps on the for sale sign, which put its card up.
+- *Doorways*: some 10 to 15 cm wider where the wall had room, you can stand 18 cm from a wall in there (it was 30, and the view starts at 7 cm, not 10), and caught on a door frame you're
+  taken along to the doorway if it's within half a metre (`bsToDoor`). Up against a wall in there you're no longer taken for stuck (`bsUnstick`).
+- *The view* opens out to 54 degrees across on a phone held upright (it's 37 in the street), coming on over the last 2 m to a door (`bsHouseLens`, `wide`).
+- *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift.
+- The laundry had no wall to the garage, and brick on the inside of its wall to the kitchen. Walls that face different ways are further apart in shade, so corners and doorways show.
