@@ -1,6 +1,47 @@
 # Explore 3D Models
 
-Explore hosts walkable and drivable models of Inverloch, Logan and Moorooka on GitHub Pages. Open the [town picker](https://ashley-pettit.github.io/3dModels/) or [start in Inverloch](https://ashley-pettit.github.io/3dModels/inverloch/explore/).
+Walk, fly and drive around 3D versions of real Australian towns, right in your web browser.
+
+## Get started
+
+There's nothing to install. Pick a town:
+
+- [Inverloch](https://ashley-pettit.github.io/3dModels/inverloch/explore/), Victoria
+- [Logan](https://ashley-pettit.github.io/3dModels/logan/explore/), Queensland
+- [Moorooka](https://ashley-pettit.github.io/3dModels/moorooka/explore/), Brisbane
+
+Or [see them all on one page](https://ashley-pettit.github.io/3dModels/). They're big, so use Wi-Fi and give them a moment to load.
+
+## How to get around
+
+- **On a phone:** left stick to move, right stick to look.
+- **On a computer:** drag to look around, and use **W A S D** or the arrow keys to move. Press **?** to see all the controls.
+- **Want to drive?** Walk up to a car and press **Get in**.
+
+These are models, not official maps. Don't use them to dig, build or make flood decisions.
+
+## Ask Claude
+
+**Have a question?** Paste this into [Claude](https://claude.ai) (or another AI):
+
+```
+Read https://github.com/Ashley-Pettit/3dModels and tell me how this 3D town was made, in plain English.
+```
+
+**Want to fix something in a town?** Open the [Claude desktop app](https://claude.ai/download), go to the **Code** tab (any paid Claude plan has it) and describe what you can see:
+
+```
+In https://github.com/Ashley-Pettit/3dModels, the fence outside the Inverloch bakery is the wrong colour. It should be white.
+Read README.md and CLAUDE.md first, then send the fix as a pull request.
+```
+
+Not using Claude? [Tell me what's wrong here](https://github.com/Ashley-Pettit/3dModels/issues) and add a photo if you can.
+
+---
+
+# The nerdy bit
+
+Everything below is for people who want to know how it works or change it.
 
 ## Run the host locally
 
