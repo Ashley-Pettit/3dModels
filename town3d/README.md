@@ -5345,3 +5345,18 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
   Their taps are listened for only with the layer on and in Free view, passively, and nothing happens under a thumb.
 - **Clicks in Inverloch** were worked out for a 50 degree view when its is 60, as its model has no `fov()`: off the middle of the screen they landed about a quarter too near it. `m.fov` is set from
   the model's own camera now, which puts right click to walk, shops, and players' name tags as well.
+
+## Inverloch: the real tide (23 December 2026)
+
+Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. don't use too much memory. This is a high risk update. Potential joystick issue."
+
+- `town3d/inverloch-tide.mjs` (6 KB) works out the height of the water now from where the sun and the moon are. **Nothing is fetched** and it listens for nothing. Its numbers come from
+  `tools/inverloch/tide.py`, fitted to the high and low waters published for Inverloch for December 2026: on days kept back from it, typically 8 minutes and 6 cm out.
+- `T.tide.frame` looks every 5 seconds and moves the water once it's 1.5 cm out: every two minutes or so at its fastest. That's the model's own `setTide` (a number and the thin edge round
+  the sea), 0.25 ms. **Never with a thumb on a stick or a finger on the view**, nor in a hidden tab: it waits until you let go.
+- **Its range is held in** (`LOW`, `HIGH`): at -0.72 or lower Rescue 31 is aground at its berth (`sesWet` wants 0.3 m) and would turn into the SES vehicle; at 0.7 the jetty's low landing goes
+  under. The slider still goes from -0.9 to 1.3.
+- **The Tide panel** says Coming in or Going out and when it turns, in Inverloch's time. Move the slider and it's your own tide until you press **Real tide**. On a computer the panel moved left in
+  Free view: the zoom buttons covered its right end.
+- Everyone in a game sees the same water unless they've moved their own slider. If the module can't load, the tide is as it was (0.2).
+- **If a stick drops after this,** take the `followTide` lines in `app.html` out first.
