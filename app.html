@@ -50025,16 +50025,16 @@ const handle = async (m, post) => {
       const through = pts => s => { if (s <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (s <= pts[i][0]) { const [a, ya] = pts[i - 1], [b, yb] = pts[i], t = (s - a) / (b - a); return ya + (yb - ya) * t * t * (3 - 2 * t); } return pts.at(-1)[1]; };
       // ---- the car park side, s from the east end (0) to the west end
       // (w, below, is metres from the west corner, by the street, where the sign is)
-      const S = face(SE[0], SE[1], SW[0], SW[1]), L = S.length, top = (f => s => f(L - s))(through([[6.4, 6.05], [10, 6.8], [18.6, 4.85], [29, 6.0], [39, 4.9], [L, 5.5]])), can = (f => s => f(L - s))(through([[8.2, 3.95], [14, 4.85], [20.5, 3.35], [29.5, 3.75], [39, 3.3], [L, 3.5]]));
+      const S = face(SE[0], SE[1], SW[0], SW[1]), L = S.length, top = (f => s => f(L - s))(through([[6.4, 6.05], [10, 6.8], [18.6, 4.85], [29, 6.0], [39, 4.9], [L, 5.5]])), can = (f => s => f(L - s))(through([[8.2, 3.7], [14, 4.75], [20.5, 3.35], [29.5, 3.75], [39, 3.3], [L, 3.5]]));
       S.band(0, L, 0, deep, top, CREAM, .5); S.band(0, L, 0.05, s => top(s) - 0.36, s => top(s) + 0.02, BLUE, .5); S.band(0, L, 0.02, zero, () => 0.4, SILL, 1, foot);
       const C0 = 2.2, C1 = L - 1.8;  // the awning, from near the east corner to near the west one
-      S.sheetOut(C0, C1, 0, 2.6, s => can(s) + 0.12, can, 0xaeb4b6, .5); S.band(C0, C1, 2.6, s => can(s) - 0.05, s => can(s) + 0.3, BLUE, .5); S.up(C1 + 0.03, 1.3, can(C1) + 0.12, 0.06, 0.35, 2.6, BLUE);
-      for (const w of [3.2, 5.9, 8.4, 11.0, 13.8]) { const s = L - w, y0 = can(s) + 0.2, y1 = Math.min(top(s) - 0.55, y0 + 1.5), h = y1 - y0, [x, z] = S.point(s, 1.15), [ex, ez] = S.point(s, 2.15), len = Math.hypot(h, 2.0);
-        add(high, rod(0.025, len, 6), 0xd9dcda, x, FB + y0 + h / 2, z, Math.atan2(ex - x, ez - z), -Math.atan2(2.0, h)); }  // (the rods it hangs from, by the sign and over the doors)
-      for (let s = C0 + 0.6; s < L - 19; s += 5.9) { S.up(s, 2.45, can(s) / 2 - 0.5, 0.12, can(s) + 1, 0.12, 0x4a6684); const [x, z] = S.point(s, 2.45); collision.post(x, z, 0.12); }
-      for (let s = C0 + 1.5; s < C1; s += 3) S.up(s, 1.4, can(s) + 0.02, 0.9, 0.04, 0.12, 0xfff7e0);
-      // the entrance: tall glass right up to the awning where it swells, standing 1.5 m out from the wall, blue frames
-      const E0 = L - 16.8, E1 = L - 10.0, DOOR = (E0 + E1) / 2, EO = 1.5;
+      S.sheetOut(C0, C1, 0, 1.9, s => can(s) + 0.12, can, 0xaeb4b6, .5); S.band(C0, C1, 1.9, s => can(s) - 0.05, s => can(s) + 0.3, BLUE, .5); S.up(C1 + 0.03, 0.95, can(C1) + 0.12, 0.06, 0.35, 1.9, BLUE);
+      for (const w of [1.95, 7.0, 8.9, 11.2, 13.8]) { const s = L - w, y0 = can(s) + 0.2, y1 = Math.min(top(s) - 0.55, y0 + 1.5), h = y1 - y0, [x, z] = S.point(s, 0.85), [ex, ez] = S.point(s, 1.6), len = Math.hypot(h, 1.5);
+        add(high, rod(0.025, len, 6), 0xd9dcda, x, FB + y0 + h / 2, z, Math.atan2(ex - x, ez - z), -Math.atan2(1.5, h)); }  // (the rods it hangs from, by the sign and over the doors)
+      for (let s = C0 + 0.6; s < L - 19; s += 5.9) { S.up(s, 1.78, can(s) / 2 - 0.5, 0.12, can(s) + 1, 0.12, 0x4a6684); const [x, z] = S.point(s, 1.78); collision.post(x, z, 0.12); }
+      for (let s = C0 + 1.5; s < C1; s += 3) S.up(s, 1.0, can(s) + 0.03, 0.9, 0.04, 0.12, 0xfff7e0);
+      // the entrance: tall glass right up to the awning where it swells, standing 1.2 m out from the wall, blue frames
+      const E0 = L - 16.8, E1 = L - 10.0, DOOR = (E0 + E1) / 2, EO = 1.2;
       S.band(E0, E1, EO, deep, s => can(s) + 0.04, GLASS, .5); for (const e of [E0, E1]) { const [x, z] = S.point(e, EO / 2); add(high, box(0.05, can(e) + 1.6, EO), GLASS, x, FB + can(e) / 2 - 0.8, z, S.yaw); }
       for (let k = 0; k <= 6; k++) { const s = E0 + (E1 - E0) * k / 6, h = can(s) + 1; S.up(s, EO + 0.03, h / 2 - 1, k % 6 ? 0.07 : 0.12, h, 0.08, 0x3f5a78); } for (const y of [2.45, 0.12]) S.up(DOOR, EO + 0.03, y, E1 - E0, 0.09, 0.07, 0x3f5a78);
       for (const d of [-0.58, 0.58]) { S.up(DOOR + d, EO + 0.05, 1.2, 1.05, 2.4, 0.03, 0x8fa8b2); S.up(DOOR + d, EO + 0.075, 1.2, 0.05, 2.4, 0.03, FRAME); }
@@ -50045,17 +50045,18 @@ const handle = async (m, post) => {
         for (let k = 0; k < n; k++) S.label(g0 + (k + .5) * w, 0.11, 1.36, w - 0.1, 1.9, typeof row === "number" ? row : row(k)); };
       const G0 = 4.2, G1 = E0 - 0.5; glaze(E1 + 0.35, L - 5.4, 1); glaze(G0, G1, k => k % 3 ? 5 : 1);
       // the sign: white letters on orange in a white box, on the flat wall by the street corner
-      S.up(L - 4.4, 0.1, 4.98, 4.0, 1.34, 0.18, 0xf4f3ef); S.label(L - 4.4, 0.2, 4.98, 3.84, 1.18, 0);
-      S.solid(L / 2, 2.05, 0.03, L, 0.06, 4.1, 0xbab7ae);  // the footpath under the canopy
+      S.up(L - 4.4, 0.1, 4.98, 4.4, 1.36, 0.18, 0xf4f3ef); S.label(L - 4.4, 0.205, 4.98, 4.22, 1.2, 0);
+      S.solid(L / 2, 2.7, 0.03, L, 0.06, 5.4, 0xbab7ae);  // the footpath under the awning, out to the car park (it stopped 1.3 m short, and the ground's own picture showed between)
+      const TR = E0 - 3.2;
       // trolleys by the doors, and the rail they're kept in
-      for (const r of [-1, 1]) { S.solid(DOOR + 4.4, 5.1 + r * 0.7, 0.5, 4.2, 0.06, 0.06, 0xb9bdbc); for (const e of [-2.05, 2.05]) S.solid(DOOR + 4.4 + e, 5.1 + r * 0.7, 0.25, 0.06, 0.5, 0.06, 0xb9bdbc); }
-      for (let k = 0; k < 7; k++) { const s = DOOR + 2.7 + k * 0.42;  // nested trolleys: wire baskets, a red handle each
-        S.solid(s, 5.1, 0.72, 0.34, 0.46, 0.56, 0xc3c7c8); S.solid(s, 5.1, 0.3, 0.3, 0.04, 0.5, 0x9a9e9f); S.solid(s - 0.2, 5.1, 1.0, 0.07, 0.07, 0.6, 0xc8201a);
-        for (const e of [-0.24, 0.24]) S.solid(s, 5.1 + e, 0.12, 0.08, 0.16, 0.05, 0x2a2a2a); }
-      { const [x, z] = S.point(DOOR + 4.4, 5.1); collision.box(x, z, -S.yaw, 0.8, 2.3); }
+      for (const r of [-1, 1]) { S.solid(TR, 3.6 + r * 0.7, 0.5, 4.2, 0.06, 0.06, 0xb9bdbc); for (const e of [-2.05, 2.05]) S.solid(TR + e, 3.6 + r * 0.7, 0.25, 0.06, 0.5, 0.06, 0xb9bdbc); }
+      for (let k = 0; k < 7; k++) { const s = TR - 1.7 + k * 0.42;  // nested trolleys: wire baskets, a red handle each
+        S.solid(s, 3.6, 0.72, 0.34, 0.46, 0.56, 0xc3c7c8); S.solid(s, 3.6, 0.3, 0.3, 0.04, 0.5, 0x9a9e9f); S.solid(s - 0.2, 3.6, 1.0, 0.07, 0.07, 0.6, 0xc8201a);
+        for (const e of [-0.24, 0.24]) S.solid(s, 3.6 + e, 0.12, 0.08, 0.16, 0.05, 0x2a2a2a); }
+      { const [x, z] = S.point(TR, 3.6); collision.box(x, z, -S.yaw, 0.8, 2.3); }
       // the zebra crossing from the doors into the car park, and the kerb along the footpath
-      for (let k = 0; k < 6; k++) S.solid(DOOR, 4.6 + k * 1.0, k ? 0.19 : 0.03, 3.0, 0.02, 0.5, 0xf2f2ec);  // (on the aisle's surface past the first: it stands 0.16 m proud)
-      S.solid((G0 + G1) / 2 + 2, 4.05, 0.08, L - 4, 0.16, 0.25, 0xbdbab0);
+      for (let k = 0; k < 5; k++) S.solid(22.5, 5.9 + k * 1.0, 0.19, 3.0, 0.02, 0.5, 0xf2f2ec);  // (in line with the car park's own path. On the aisle's surface: it stands 0.16 m proud)
+      S.solid(L / 2, 5.3, 0.08, L, 0.16, 0.2, 0xbdbab0);
       // ---- Reilly Street, s from the south corner (0) to the north
       const Wf = face(SW[0], SW[1], NW[0], NW[1]), WL = Wf.length, wtop = through([[9, 6.05], [15, 6.55], [22, 5.5], [WL, 6.0]]), dock = through([[10, 4.2], [16, 4.6], [22, 4.0], [WL, 4.2]]);
       Wf.band(0, WL - 2.2, 0, deep, wtop, CREAM, .5); Wf.band(0, WL - 2.2, 0.05, s => wtop(s) - 0.36, s => wtop(s) + 0.02, BLUE, .5); Wf.band(0, WL, 0.02, zero, () => 0.4, SILL, 1, foot);
@@ -50563,13 +50564,13 @@ const handle = async (m, post) => {
           const top = q.top || 4.5, espy = !!q.dado;
           if (q.level) { put2(fronts, box(w + 0.02, 3.2, 0.12), face, 0, 1.6, 0.06); hang(fronts, box(w + 0.02, top - 2.2, 0.12), face, 0, (top + 2.2) / 2, 0.045); }  // (the foot of it follows the footpath, and the rest hangs level 1.5 cm behind)
           else put2(fronts, box(w + (q.row ? 0.02 : 0.3), top, 0.12), face, 0, top / 2, 0.06);
-          hang(fronts, box(w + (q.row ? 0.06 : 0.42), 0.16, 0.26), q.brick ? 0x1b1c1f : trim, 0, top + 0.05, 0.1);
+          hang(fronts, box(w + (q.row ? 0.06 : 0.42), 0.16, 0.26), q.brick ? 0x1b1c1f : trim, 0, top + (q.brick ? 0.25 : 0.05), 0.1);
           if (q.dado) put2(fronts, box(w + 0.05, 1.0, 0.14), q.dado, 0, 0.5, 0.07);
           if (q.top && espy) { const n = Math.max(1, Math.round(w / 3.4)); for (let j = 0; j < n; j++) { const s2 = -w / 2 + (j + 0.5) * w / n;
             put2(fronts, box(1.25, 1.55, 0.05), 0x3f5257, s2, 5.2, 0.13); put2(fronts, box(1.41, 0.09, 0.1), 0xcfc7a6, s2, 4.38, 0.14); put2(fronts, box(1.33, 0.05, 0.06), 0x2f3b3e, s2, 5.2, 0.15); } }
-          else if (q.brick) { hang(fronts, box(w + 0.04, 1.5, 0.1), 0x1b1c1f, 0, top - 0.78, 0.1);  // (the black parapet with the name on it, and over the restaurant two black arches)
-            const bw = q.arches ? 8.6 : 5.4, bh = q.arches ? 0.62 : 0.59; if (q.name) hang(pic, plane(Math.min(bw, w - 0.3), bh * Math.min(1, (w - 0.3) / bw), q.arches ? ART.parade : ART.agent), 0xffffff, 0, top - 0.72, 0.165);
-            if (q.arches) for (const s2 of [-w * 0.27, w * 0.27]) hang(fronts, new THREE.CylinderGeometry(1.35, 1.35, 0.16, 18, 1, false, -Math.PI / 2, Math.PI), 0x1b1c1f, s2, top + 0.1, -0.02, -Math.PI / 2); }
+          else if (q.brick) { hang(fronts, box(w + 0.04, 1.72, 0.1), 0x1b1c1f, 0, top - 0.67, 0.1);  // (the black parapet with the name on it, and over the restaurant two black arches)
+            const bw = q.arches ? 8.6 : 5.4, bh = q.arches ? 0.62 : 0.59; if (q.name) hang(pic, plane(Math.min(bw, w - 0.3), bh * Math.min(1, (w - 0.3) / bw), q.arches ? ART.parade : ART.agent), 0xffffff, 0, top - 0.5, 0.165);
+            if (q.arches) for (const s2 of [-w * 0.27, w * 0.27]) hang(fronts, new THREE.CylinderGeometry(1.35, 1.35, 0.16, 18, 1, false, -Math.PI / 2, Math.PI), 0x1b1c1f, s2, top + 0.2, -0.02, -Math.PI / 2); }
           else if (q.top && q.name && !q.oneSign && !q.inlet) { const bw = Math.min(w * 0.78, 7.5), bh = bw * 52 / 1020 * 1.6; put2(fronts, box(w - 0.5, 0.09, 0.1), trim, 0, 4.25 + (q.up || 0), 0.13);
             put2(fronts, box(bw + 0.3, bh + 0.3, 0.05), trim, 0, 5.35, 0.13); put2(pic, plane(bw, bh, q.fasc), 0xffffff, 0, 5.35, 0.165); }
           if (q.bare) return;
@@ -50590,7 +50591,8 @@ const handle = async (m, post) => {
           // (A row's stands over the model's own awning and hides it: deeper and a little higher, on the model's posts)
           // (Raised on 19 December 2026, Ash: "Move these banners a bit higher ... Paperplay is the correct high": the name board's foot now
           // sits about 3 m up, clear of the transom over the glass, as the town centre's own fascias do, not down on the window heads)
-          const vd = q.row ? VD : 2.7, vy = (q.row ? 3.78 : 3.5) + (q.up || 0), fh = q.row ? 0.72 : 0.55, fy = vy - 0.02 - fh / 2, slope = Math.atan2(0.22, vd), vw = q.row ? w : w + 0.3;
+          const vd = q.brick ? 3.2 : q.row ? VD : 2.7, vy = q.brick ? 3.98 : (q.row ? 3.78 : 3.5) + (q.up || 0),  // (the brick shops' is shallower and lower, so you see the name over it from across the street)
+             fh = q.row ? 0.72 : 0.55, fy = vy - 0.02 - fh / 2, slope = Math.atan2(0.22, vd), vw = q.row ? w : w + 0.3;
           if (q.brick) {  // (black iron that curls down at the front, with a gutter along its edge)
             const curl = [[0, 0.02], [vd * 0.55, -0.04], [vd * 0.78, -0.17], [vd * 0.92, -0.4], [vd, -0.72]];
             for (let j = 1; j < curl.length; j++) { const [o0, y0] = curl[j - 1], [o1, y1] = curl[j]; hang(fronts, box(vw, 0.05, Math.hypot(o1 - o0, y1 - y0) + 0.03), j % 2 ? 0x1d1e21 : 0x232529, 0, vy + (y0 + y1) / 2, (o0 + o1) / 2, Math.atan2(y0 - y1, o1 - o0)); }
@@ -50625,6 +50627,23 @@ const handle = async (m, post) => {
                 for (const [a2, b2] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) { const [lx, lz] = at(s2 + cs + a2, 1.55 + b2); add(bits, rod(0.016, 0.45, 5), 0x8d9396, lx, 0.225, lz); } } }
             { const [ax, az] = at(w / 2 - 1.6, Math.min(2.2, road - 0.5)); for (const t of [-0.2, 0.2]) add(bits, box(0.56, 0.86, 0.03), 0x24292b, ax + q.nx * t * 0.4, 0.42, az + q.nz * t * 0.4, r, -t); add(bits, box(0.6, 0.05, 0.09), 0xe8e4da, ax, 0.84, az, r); } }
         }
+        // where the brick shops' verandah turns a corner, the piece between the two runs
+        { const run = shops.filter(q => q.brick), BASE = run.length ? baseOf(run[0]) : 0, curl = [[0, 0.02], [1.76, -0.04], [2.5, -0.17], [2.94, -0.4], [3.2, -0.72], [3.2, -0.81]];
+          for (let k = 1; k < run.length; k++) { const A = run[k - 1], B2 = run[k]; if (Math.abs(A.nx * B2.nx + A.nz * B2.nz) > 0.999) continue;
+            const a = [A.x + Math.cos(A.a) * A.w / 2, A.z - Math.sin(A.a) * A.w / 2], b = [B2.x - Math.cos(B2.a) * B2.w / 2, B2.z + Math.sin(B2.a) * B2.w / 2], P = [];
+            const pt = (e, n, o, y) => [e[0] + n[0] * o, y, e[1] + n[1] * o], N1 = [A.nx, A.nz], N2 = [B2.nx, B2.nz], M1 = [(N1[0] + N2[0]), (N1[1] + N2[1])], ml = 2 / (M1[0] ** 2 + M1[1] ** 2), NM = [M1[0] * ml, M1[1] * ml], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+            for (const [dy, flip] of [[0.025, 0], [-0.03, 1]]) for (let j = 1; j < curl.length; j++) { const [o0, y0] = curl[j - 1], [o1, y1] = curl[j]; for (const [e0, n0, e1, n1] of [[a, N1, c, NM], [c, NM, b, N2]]) {
+              const q = [pt(e0, n0, o0, 3.98 + y0 + dy + BASE), pt(e0, n0, o1, 3.98 + y1 + dy + BASE), pt(e1, n1, o1, 3.98 + y1 + dy + BASE), pt(e1, n1, o0, 3.98 + y0 + dy + BASE)]; for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) P.push(...q[i]); } }
+            const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g2.computeVertexNormals(); add(flat, g2, 0x1d1e21, 0, 0, 0); }
+          // on the corner itself, out by the kerb: a kerbed bed of tussocks and shrubs, a white flagpole with a banner, and a bench
+          const [gx, gz] = [134.6, 45.0], blade2 = new THREE.ConeGeometry(0.06, 1, 3), shrub = new THREE.IcosahedronGeometry(0.5, 1), disc2 = rod(1, 1, 22);
+          add(bits, disc2, 0xcfcabc, gx, 0.09, gz, 0.4, 0, 0, 2.15, 0.18, 1.35); add(bits, disc2, 0x5a4333, gx, 0.115, gz, 0.4, 0, 0, 2.0, 0.19, 1.2); collision.post(gx, gz, 1.2);
+          for (const [dx, dz, h, tint] of [[-1.1, 0.35, 0.95, 0xa89a5c], [0.1, -0.35, 1.15, 0x8f8a4e], [1.15, -0.3, 0.85, 0x6f8f3c]]) for (let j = 0; j < 13; j++) { const t = j / 13 * 6.283, l = 0.3 + rnd(j * 3.7 + dx) * 0.35; add(bits, blade2, tint, gx + dx + Math.cos(t) * 0.13, 0.2 + h * 0.44, gz + dz + Math.sin(t) * 0.13, 0, Math.sin(t) * l, -Math.cos(t) * l, 1, h, 1); }
+          for (const [dx, dz, k, tint] of [[-0.45, 0.5, 0.75, 0x3f5f35], [0.75, 0.45, 0.7, 0x8a6bb0], [-1.45, -0.25, 0.55, 0x3f5f35]]) add(bits, shrub, tint, gx + dx, 0.2 + 0.24 * k, gz + dz, k * 7, 0, 0, 1.2 * k, 0.7 * k, k);
+          add(bits, rod(0.05, 6.6, 10, 0.035), 0xeef0f0, gx - 0.1, 3.3, gz - 0.02); add(bits, box(0.035, 2.3, 0.85), 0x1f3f7a, gx - 0.1, 5.2, gz + 0.5); add(bits, box(0.045, 0.3, 0.86), 0xf2c21b, gx - 0.1, 4.3, gz + 0.5);
+          const [sx, sz, sr] = [131.3, 43.6, -0.15], seat = (a, o) => [sx + Math.cos(sr) * a + Math.sin(sr) * o, sz - Math.sin(sr) * a + Math.cos(sr) * o]; collision.box(sx, sz, sr, 1.8, 0.6);
+          for (let k = 0; k < 4; k++) { const [x, z] = seat(0, k * 0.13 - 0.2); add(bits, box(1.8, 0.04, 0.11), 0x7a5b45, x, 0.46, z, sr); } for (let k = 0; k < 3; k++) { const [x, z] = seat(0, -0.31 - k * 0.02); add(bits, box(1.8, 0.1, 0.035), 0x7a5b45, x, 0.6 + k * 0.14, z, sr); }
+          for (const o of [-0.8, 0.8]) { const [x, z] = seat(o, 0), [x2, z2] = seat(o, -0.34); add(bits, box(0.06, 0.44, 0.5), 0x2d3033, x, 0.22, z, sr); add(bits, box(0.06, 0.52, 0.04), 0x2d3033, x2, 0.7, z2, sr); } }
         // Inlet Fish & Chips, 4 A'Beckett Street: a wall of glass and white frames under one flat sign band, no verandah; picnic tables with their yellow
         // umbrellas folded down, a bin, its sign on a tower by the restaurant and another on its side wall, and the kitchen's exhaust on the roof
         function inlet(q, { w, r, top, at, put2, hang }) {
@@ -50648,6 +50667,10 @@ const handle = async (m, post) => {
           for (const s2 of [-5.6, -1.9, 2.0]) { const [cx, cz] = at(s2, 2.15); add(bits, box(1.75, 0.05, 0.72), 0xb7b3a8, cx, 0.75, cz, r); for (const o of [-0.68, 0.68]) { const [bx, bz] = at(s2, 2.15 + o); add(bits, box(1.75, 0.045, 0.27), 0xaaa69b, bx, 0.45, bz, r); }
             for (const a of [-0.62, 0.62]) { const [lx, lz] = at(s2 + a, 2.15); add(bits, box(0.06, 0.05, 1.5), 0x8f8b80, lx, 0.4, lz, r); for (const t of [-1, 1]) { const [fx, fz] = at(s2 + a, 2.15 + t * 0.34); add(bits, box(0.055, 0.8, 0.07), 0x8f8b80, fx, 0.37, fz, r, t * -0.42); } collision.post(lx, lz, 0.5); } }
           for (const s2 of [-7.2, -3.75, 0.1]) { const [ux, uz] = at(s2, 1.35); add(bits, rod(0.028, 2.45, 8), 0xe9e7e0, ux, 1.225, uz); add(bits, rod(0.17, 1.25, 8, 0.05), 0xf2c21b, ux, 1.62, uz); add(bits, rod(0.185, 0.12, 8), 0xc62b2b, ux, 1.42, uz); add(bits, rod(0.24, 0.07, 10), 0x5b5f61, ux, 0.035, uz); collision.post(ux, uz, 0.2); }
+          // the empty block next door, as far as Paperplay: a builder's fence of wire panels on orange feet
+          { const n = 7, pl = 2.47, WIRE = 0xb4b9bb; for (let k = 0; k <= n; k++) { const s2 = -w / 2 - 0.55 - k * pl, [fx, fz] = at(s2, 0.7); add(bits, rod(0.022, 1.86, 6), 0x9fa5a8, fx, 0.95, fz); add(bits, box(0.24, 0.13, 0.62), 0xd9622b, fx, 0.065, fz, r); collision.post(fx, fz, 0.1);
+              if (k === n) break; const [mx, mz] = at(s2 - pl / 2, 0.7); collision.box(mx, mz, r, pl, 0.12); for (const y of [0.16, 0.62, 1.22, 1.84]) add(bits, box(pl - 0.05, 0.028, 0.028), y > 0.2 && y < 1.8 ? WIRE : 0x9fa5a8, mx, y, mz, r);
+              for (let j = 1; j < 10; j++) { const [wx, wz] = at(s2 - pl * j / 10, 0.7); add(bits, box(0.013, 1.68, 0.013), WIRE, wx, 1.0, wz, r); } } }
           { const [bx, bz] = at(3.9, 3.2); add(bits, box(1.15, 0.98, 0.6), 0x8a6b52, bx, 0.52, bz, r); for (let k = -4; k <= 4; k++) for (const o of [-0.31, 0.31]) { const [sx, sz] = at(3.9 + k * 0.125, 3.2 + o); add(bits, box(0.08, 0.9, 0.03), 0xa9886b, sx, 0.53, sz, r); } add(bits, box(1.22, 0.14, 0.68), 0x9c9d98, bx, 1.09, bz, r); collision.post(bx, bz, 0.5); } }
         W.invOuterShops = shops.map(q => q.name); }
       // (the offices' signs on posts up A'Beckett's odd side came out on 14 December 2026: Ash's photos show 23 is Tomo Japanese, Bass
