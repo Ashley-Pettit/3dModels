@@ -422,7 +422,25 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                     'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite}'
                     f'html::after{{content:"Loading {sub} 3D model";position:fixed;left:0;right:0;top:50%;margin-top:22px;text-align:center;color:#fff;'
                     'font:750 1.3rem/1.25 system-ui,-apple-system,sans-serif}@keyframes exboot{to{transform:rotate(360deg)}}</style>\n')
-            ehead = ehead.replace("<head>\n", "<head>\n" + boot, 1)
+            # Moorooka's and Inverloch's: the Prime name over the town's picture, laid out as .ex-load.pic has it (app.html: change one, change both). It
+            # goes after <base>, which its addresses go by. The picture's on a box the size of the screen, not on the page: an iPhone won't hold a
+            # page's own background still
+            pics = {w: re.search(rf"town3d/loading/{sub.lower()}-{w}\.webp\?v=[0-9a-f]{{8}}", lhead + lbody) for w in ("wide", "tall")}
+            if all(pics.values()):
+                wide, tall, up = pics["wide"][0], pics["tall"][0], "env(safe-area-inset-bottom)"
+                shade = "linear-gradient(180deg,rgba(11,29,46,0) 40%,rgba(11,29,46,.72) 68%,rgba(11,29,46,.94) 100%)"
+                boot = (f'<link rel="preload" as="image" href="{tall}" media="(max-aspect-ratio: 1/1)">\n<link rel="preload" as="image" href="{wide}" media="not all and (max-aspect-ratio: 1/1)">\n'
+                        '<style id="exBoot">html{background:#12324d}body{background:transparent!important}body>*:not(.ex-load){visibility:hidden!important}'
+                        f'html::before{{content:"";position:fixed;z-index:1;left:50%;bottom:calc(180px + {up});width:40px;height:40px;margin-left:-20px;box-sizing:border-box;border-radius:50%;'
+                        'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite}'
+                        f'html::after{{content:"{sub} Prime";position:fixed;inset:0;display:grid;align-content:end;justify-items:center;padding:0 24px calc(126px + {up});box-sizing:border-box;'
+                        f'background:{shade},url("{wide}") center/cover no-repeat,#12324d;color:#fff;text-align:center;text-shadow:0 1px 10px rgba(6,18,30,.75);'
+                        'letter-spacing:-.02em;font:750 clamp(1.9rem,6vw,2.6rem)/44px system-ui,-apple-system,sans-serif}'
+                        f'@media (max-aspect-ratio:1/1){{html::after{{background-image:{shade},url("{tall}")}}}}@keyframes exboot{{to{{transform:rotate(360deg)}}}}</style>\n')
+                assert '<base href="../../">\n' in ehead, "the town page's base"
+                ehead = ehead.replace('<base href="../../">\n', '<base href="../../">\n' + boot, 1)
+            else:
+                ehead = ehead.replace("<head>\n", "<head>\n" + boot, 1)
             if slug == "inv":
                 write_florida_review_pages(ehead, b, icon)
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)

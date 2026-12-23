@@ -32,7 +32,7 @@ test("the button's stand looks for the steps where they are", () => {
 
 test('the paths kept clear of stalls are the ones on the map, and the wooden stairs are on theirs', () => {
   const source = read('town3d/glade-market.mjs'), at = source.indexOf('const NATIVE_PATHS'), paths = [...source.slice(at, source.indexOf('];\n', at)).matchAll(/points: (\[\[[\s\S]*?\]\])/g)].map(m => JSON.parse(m[1]));
-  assert.equal(paths.length, 3);
+  assert.equal(paths.length, 4);
   const near = ([x, z]) => roads.some(r => r.some((_, i) => { if (i % 2 || i + 3 >= r.length) return false; const [ax, az, bx, bz] = r.slice(i, i + 4), d = (bx - ax) ** 2 + (bz - az) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / d)); return Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)) < .3; }));
   for (const p of paths) for (const q of p) assert.ok(near(q), `${q} is on a path`);
   const [, ax, az, bx, bz] = host.match(/const INV_STAIRS = \{ a: \[([-\d.]+), ([-\d.]+)\], b: \[([-\d.]+), ([-\d.]+)\]/).map(Number);
