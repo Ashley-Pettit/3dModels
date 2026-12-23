@@ -5492,6 +5492,28 @@ edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further 
   the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
 - **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
 
+## Inverloch: inside the arcade at 10 A'Beckett Street (23 December 2026)
+
+Ash, with a picture from the street: "try to render inside this arcade, look for photos online"; then "free choice is not there anymore" and "for 3d modelling always ignore sources more than 2
+years out of date unless i ask". It was a bare passage, square to the map.
+
+- **`town3d/inverloch-arcade.mjs`** is the inside: walls, floor, ceilings, two skylights, the shops' windows, The Larder's courtyard. All drawn by hand; no picture of anyone's is in it.
+- **Looked at, on Google Maps:** Coastal Clippers & Cuts' two photos of the walkway, May 2026; a visitor's photo of the courtyard, January 2025; Street View at both ends, October 2025; the
+  satellite view for where the skylights and the ways in are. Left out for their age: Travel Victoria's undated photo of the courtyard and one of October 2021 with FreeChoice's sign (Inverloch General Store now).
+- **It runs at the building's own angle,** about 8 degrees off the map's, which is how the skylights line up with it. So the way in from the car park is 3.9 m further east than it was, and the
+  one on A'Beckett Street 2.4 m further west. `INV_TOWN.b`'s two buildings stand either side of it: `WEST` and `EAST` in the module are the same corners, and the test holds them together.
+- **Estimated:** every size, to 30 cm or so. **Hardly seen:** the front half, between the glass partition and A'Beckett Street, so it has its skylight and the two shops beside it, and nothing
+  made up. Who has the two shops at the south end of the walkway isn't known (Gluten Free 4U is in there somewhere), so they've no names. The way through the partition and the
+  front doors are wider than the real ones, so you can walk through held sideways on a phone.
+- **On the street,** from Street View, October 2025: Jeminy, Bliss in Inverloch, The Larder's sign over the doors, Inverloch General Store. Vaughan's Cafe Deli and Beaches & Cream were guesses.
+- **How it's drawn:** 9,500 triangles in six pieces, three pictures (5 MB on the graphics chip). The sun doesn't light it: with that, ceilings go the green of the grass. `light(u, w, h)` works out how light
+  each spot is from the doors, the skylights and the ceiling lights, once, as it's made. The roof is lit as the others are, and casts a shadow, or the sun gets through onto the footpath out the front.
+- **Feet:** `T.deckAt` has its floor, for you and the people walking about. **Their way through it** is `tools/walkers/arcade_line.mjs` (from `WALK`): run it after `inverloch_walks.py`.
+- Verandah roofs start just inside the shops' faces now, not on the line behind them: where two met, their ends were in the same plane.
+
+Checked: `tools/test-inverloch-arcade.mjs`; walked through and round the courtyard against the town's real walls at every width a view can need; `tools/flicker/check.js inverloch ... -120 -374 24`; by eye at
+phone and desktop size, on Auto and Ultra. Not on a real iPhone.
+
 ## Inverloch: what the GPS knows (23 December 2026)
 
 Ash: "update the gps so it knows about new locations including these" and "Scan for other missing things in the gps like netball courts, skate park, war things, boat ramp, as many as you can find".
@@ -5505,6 +5527,28 @@ Typing "netball", "war" or "toilets" found little or nothing: the popular places
 - **The Amazon shipwreck's** pin is by a guide's directions (about 450 m west of the surf club) and the old mouth of Wreck Creek: near it, not surveyed. Neither the wreck nor the BMX jumps are in the model.
 - **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
 - To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
+
+## Inverloch: the top of A'Beckett Street (23 December 2026)
+
+Ash: "look for businesses near the top of abeckett street. before the dentist. add more detail. include the fire station". The motels both call the Sandy Mount Avenue end the top. The model had
+plain two-storey boxes with shop windows there, one for half of the fire station, and nothing at all on Saltwater House's corner.
+
+- **`town3d/inverloch-abeckett-top.mjs`** builds the CFA fire station (28), the Inverloch Central Motor Inn (32 to 34), the telephone exchange (26), the Motel on A'Beckett (24), the Warrawee Club (22),
+  the food van court (20A to D: Invy Kebab's and Coffee at Bev's) and Saltwater House (39), with their driveways, fences, signs and trees. About 27,000 triangles in 17 parts, and five small drawn pictures
+  (bricks, boards, roof tiles, ribs, and the signs).
+- **Where things are:** Vicmap's lots and addresses (CC BY 4.0), OpenStreetMap's outlines (ODbL), and Vicmap's aerial photo read by eye. Good to half a metre or so. Tall roofs lean east in that photo by about 20 cm for
+  each metre up, which is taken off.
+- **What they look like:** looked at in Google Street View (October 2025), the Sentinel-Times' pictures of the brigade (2026) and Saltwater House's own website, and drawn by hand. Widths and heights on the fronts were
+  worked out from their angles. No one's picture or logo is in here. **Guesses:** the backs, the sides you can't see, inside the open bay, and how long the pumper is (the real one is an Isuzu, 27 years old).
+- **The floors are level and the street isn't.** Explore's hills are half as high again as life, so the fire station's lot falls 2.7 m along its front, not 1.8. The bays' floor is at the height of the ground by the west
+  door, the concrete out the front twists down to meet the footpath, and the office is half a metre lower behind the red wall. You and cars stand on all of it through `T.pads`.
+- **Driveways** cross the verge on pieces of their own (`crossover`, `WAYS`), pulled towards you as the model's streets are. The verge's grass opens where the real
+  driveways are now (`lawn` in `invCentreFootpaths`, `app.html`). The ground pieces that only follow the land (`on3`, `over3` and the like) go in as heights over it (`onGround`): the land is up to 10 cm different at
+  each graphics level.
+- **Cards** for all seven, and Avid Dental's hours on the dentist's (its own website, 27 A'Beckett). `s: "council"` is Bass Coast Shire's directory. The fire station has no phone number on its card: the only one
+  found was Google's. https://inverloch.prime3d.au/fire-station opens there.
+- **Left out on purpose:** the mini golf beside the Warrawee Club. It's in Street View, but it's listed as closed for good, and the new one is on Wonthaggi Road.
+- **Not done:** the houses and units at 29 to 37 across the road, which are still the model's own, and the RSL behind the fire station.
 
 ## Inverloch: the Glade's one path, and its car park (23 December 2026)
 
@@ -5521,4 +5565,4 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
   east, 18 along the foreshore path) and two short rows nose in off the road, with the power pole's bit of grass between them. Sandy edges, no kerbs.
 - **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
   east the pictures don't show the bays, only cars between the branches.
-- Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py`, so people walk along the new path.
+- Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py` then `arcade_line.mjs`, so people walk along the new path.

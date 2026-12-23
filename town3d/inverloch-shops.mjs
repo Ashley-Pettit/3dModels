@@ -18,7 +18,7 @@
 // in place of INVERLOCH below. Two more things a shop can say there: u, the days nobody has given its hours for ("Sa-Su"), and on, when its
 // details were checked if it wasn't with the rest. A front can carry how far out its card walks you, how far out its name board hangs and how high it goes.
 export const CHECKED = "22 December 2026";
-const SAYS = { own: "its own website", guide: "the Visit Inverloch guide", bass: "Visit Bass Coast", osm: "OpenStreetMap", motel: "Motel on A'Beckett's dining page", local: "Localsearch", travel: "Travel Victoria", news: "newsXpress" };
+const SAYS = { own: "its own website", guide: "the Visit Inverloch guide", bass: "Visit Bass Coast", osm: "OpenStreetMap", motel: "Motel on A'Beckett's dining page", local: "Localsearch", travel: "Travel Victoria", news: "newsXpress", council: "Bass Coast Shire's directory" };
 export const SHOPS = [
   // A'Beckett Street, the south side, from the hotel west
   { n: "Esplanade Hotel", k: "Pub: bistro, sports bar and beer garden", as: "espy beer food", a: "1 A'Beckett Street", p: "03 5674 1432", h: "Mo-Th 11:00-22:00; Fr-Sa 10:00-late; Su 11:00-22:00", w: "https://www.invyespy.com.au/", s: "own",
@@ -42,7 +42,15 @@ export const SHOPS = [
   { n: "Bass Coast Legal", k: "Solicitors", as: "lawyer", a: "23 A'Beckett Street", p: "03 5674 2644", w: "https://www.basscoastlegal.com.au/", s: "own", f: [-241.4, -347.3, -236.8, -346.6] },
   { n: "Inverloch Animal Doc", k: "Vet", as: "animal dog cat", a: "3/23 A'Beckett Street", p: "03 5674 3822", h: "Mo-Fr 09:00-17:00", t: "Urgent and after hours: Peninsula Vet Emergency, 03 5979 9600.", s: "guide", f: [-246.4, -347.9, -241.4, -347.3] },
   { n: "A'Beckett Street Medical Clinic", k: "Doctors", as: "gp clinic", a: "25 A'Beckett Street", p: "03 5674 1207", h: "Mo-Fr 09:00-17:00", t: "Shut for lunch from 1 to 2 pm, but the phone's answered. In an emergency, ring 000.", w: "https://www.wonthaggimedical.com.au/", s: "own", f: [-258.6, -347.0, -246.6, -347.9] },
-  { n: "A'Beckett St Dental", k: "Dentist", as: "teeth", a: "27 A'Beckett Street", p: "03 5674 2253", h: "Mo-Fr 09:30-17:00", t: "Those hours are from October 2023.", s: "osm", f: [-267.3, -347.7, -258.8, -346.8] },
+  { n: "A'Beckett St Dental", k: "Dentist", as: "teeth avid", a: "27 A'Beckett Street", p: "03 5674 2253", h: "Mo-Fr 09:00-17:30", t: "It's Avid Dental Inverloch on its website.", w: "https://www.aviddental.com.au/", s: "own", on: "23 December 2026", f: [-267.3, -347.7, -258.8, -346.8] },
+  // the top of the street (inverloch-abeckett-top.mjs): the south side's corner, then the north side from the dentist up
+  { n: "Saltwater House", k: "Chiropractor and Pilates", as: "chiro back massage inverloch chiropractic authentic pilates", a: "39 A'Beckett Street", p: "03 5674 1919", t: "By appointment. Chiropractic is on Tuesdays and Fridays.", w: "https://www.saltwaterhouseinverloch.com.au/", s: "own", on: "23 December 2026", f: [-419.0, -363.1, -405.8, -361.4] },
+  { n: "Invy Kebabs", k: "Kebab van", as: "food truck halal snack pack hsp takeaway", a: "20A A'Beckett Street", p: "0460 959 241", s: "osm", on: "23 December 2026", f: [-260.0, -376.6, -266.7, -377.5] },
+  { n: "Coffee at Bev's", k: "Coffee cart and roaster", as: "cafe food truck beans", a: "20 A'Beckett Street", p: "0429 604 912", h: "Mo-Su 07:00-13:00", t: "At the back of the food van court.", w: "https://www.bevscoffeeroasters.com.au/", s: "own", on: "23 December 2026", f: [-248.9, -428.3, -254.0, -429.0] },
+  { n: "Warrawee Club", k: "Over 50s club: music, bowls, cards and classes", as: "seniors senior citizens", a: "22 A'Beckett Street", p: "03 5672 5263", w: "https://www.warraweeclub.com/", s: "council", on: "23 December 2026", f: [-279.2, -384.9, -291.4, -386.5] },
+  { n: "Motel on A'Beckett", k: "Motel, with a heated pool and spa", as: "accommodation hotel stay rooms", a: "24 A'Beckett Street", p: "03 5674 1311", w: "https://motelonabeckett.com.au/", s: "own", on: "23 December 2026", f: [-303.6, -386.7, -321.5, -389.1] },
+  { n: "Inverloch Fire Station", k: "CFA fire brigade", as: "emergency truck volunteer country fire authority", a: "28 A'Beckett Street", t: "In an emergency, ring 000.", w: "https://www.cfa.vic.gov.au/", on: "23 December 2026", f: [[-345.1, -390.4, -353.0, -391.5], [-353.0, -394.5, -368.2, -396.5]] },
+  { n: "Inverloch Central Motor Inn", k: "Motel", as: "accommodation hotel stay rooms", a: "32-34 A'Beckett Street", p: "03 5674 3500", h: "Mo-Sa 08:30-20:00; Su 09:00-18:00", t: "Those are the reception's hours. On public holidays it's 9 am to 6 pm.", w: "https://www.inverlochcentralmotorinn.com.au/", s: "own", on: "23 December 2026", f: [-392.8, -398.8, -404.1, -400.3] },
   // the north side, from Williams Street west
   { n: "A Slice of Paradise Bakery", k: "Bakery", as: "pies bread cakes", a: "3 Williams Street", p: "03 5674 2500", h: "Mo-Fr 06:00-14:00; Sa 06:00-13:30", s: "guide", f: [-53.7, -375.0, -55.1, -366.7] },
   { n: "Stockdale & Leggo", k: "Real estate", a: "2A A'Beckett Street", p: "03 5674 3977", h: "Mo-Sa 09:00-17:00; Su 10:00-16:00", w: "https://www.stockdaleleggo.com.au/agency/stockdale-leggo-inverloch-113", s: "own",
@@ -50,8 +58,9 @@ export const SHOPS = [
   { n: "Inverloch Palace", k: "Chinese restaurant", a: "2 A'Beckett Street", f: [-68.9, -350.6, -78.2, -352.0] },
   { n: "Inlet Fish & Chips", k: "Fish and chips", a: "4 A'Beckett Street", p: "03 5674 1820", s: "osm", f: [-78.2, -352.0, -93.8, -354.3] },
   { n: "Paperplay", k: "Toys, papers and stationery", as: "newsagent books cards", a: "Shops E and F, 10 A'Beckett Street", p: "03 5674 1177", h: "Mo-Fr 07:30-17:00; Sa 08:00-16:00; Su 08:00-14:30", ph: "off", t: "It takes the tennis court bookings too.", w: "https://www.newsxpress.com.au/store/paperplay-inverloch", s: "news", f: [-105.6, -354.9, -113.2, -356.9] },
-  { n: "Beaches & Cream", k: "Shop", a: "10 A'Beckett Street", f: [-113.2, -356.5, -118.1, -357.1] },
-  { n: "Vaughan's Cafe Deli", k: "Cafe", as: "coffee", a: "Shop H, 10 A'Beckett Street", t: "The Larder gives this address, 10H, as its own now, so Vaughan's may have gone.", f: [-121.5, -357.5, -129.9, -358.5] },
+  { n: "Inverloch General Store", k: "Convenience store", as: "milk drinks lollies", a: "10 A'Beckett Street", f: [-113.2, -356.5, -120.8, -357.4] },
+  { n: "Bliss in Inverloch", k: "Women's clothing", as: "clothes fashion boutique", a: "10C A'Beckett Street", w: "https://www.blissininverloch.com.au/", f: [-123.6, -357.7, -126.7, -358.1] },
+  { n: "Jeminy Hair & Health", k: "Hairdresser", as: "hair haircut salon", a: "10 A'Beckett Street", f: [-126.7, -358.1, -129.9, -358.5] },
   { n: "Homes & Acreage", k: "Real estate", a: "10A A'Beckett Street", p: "1300 077 557", w: "https://homesacreage.com.au/", s: "own", f: [-133.8, -359.2, -140.4, -360.1] },
   { n: "TerryWhite Chemmart", k: "Pharmacy", as: "chemist scripts", a: "1/12 A'Beckett Street", p: "03 5674 1652", h: "Mo-Fr 08:30-17:30; Sa 09:00-14:00; Su 09:00-13:00", w: "https://terrywhitechemmart.com.au/stores/terrywhite-chemmart-inverloch", s: "own",
     x: { "2026-12-24": "08:30-16:30", "2026-12-25": "off", "2026-12-26": "09:00-14:00", "2026-12-28": "09:00-15:00", "2026-12-31": "08:30-16:30", "2027-01-01": "09:00-14:00", "2027-01-26": "09:00-14:00" },
@@ -61,7 +70,8 @@ export const SHOPS = [
   { n: "Inverloch Community House", k: "At the Hub", a: "16 A'Beckett Street", p: "03 5674 2444", h: "Mo-Fr 10:00-14:00", s: "guide", f: [-178.5, -412.0, -180.6, -399.0] },
   // Reilly Street, and behind the shops
   { n: "Soleil Skin & Beauty", k: "Skin and beauty", a: "2 Reilly Street", p: "0493 833 700", h: "Tu-We 09:30-17:30; Th 09:30-19:00; Fr 09:30-18:00; Sa 09:00-13:00", w: "https://www.soleilskinandbeauty.com/", s: "guide", f: [-151.1, -383.8, -148.9, -398.4] },
-  { n: "The Larder", k: "Cafe, deli and food store", as: "coffee breakfast", a: "10H A'Beckett Street", p: "0432 062 388", h: "Mo-Fr 08:00-15:30; Sa-Su 08:00-14:00", t: "The easiest parking is off Reilly Street.", w: "https://www.thelarderinverloch.com.au/", s: "own", f: [-136.9, -396.4, -121.5, -393.9] },
+  { n: "The Larder", k: "Cafe, deli and food store", as: "coffee breakfast", a: "10H A'Beckett Street", p: "0432 062 388", h: "Mo-Fr 08:00-15:30; Sa-Su 08:00-14:00", t: "The easiest parking is off Reilly Street.", w: "https://www.thelarderinverloch.com.au/", s: "own", f: [-136.9, -396.4, -117.5, -393.2] },
+  { n: "Coastal Clippers & Cuts", k: "Barber and hairdresser", as: "hair haircut beard", a: "In the arcade, 10 A'Beckett Street", w: "https://www.coastalclipperscuts.com.au/", f: [-115.5, -384.8, -114.9, -388.8] },
   { n: "Framed Inverloch", k: "Picture framing", a: "Shop K, 10 A'Beckett Street", p: "0409 809 855", t: "By appointment.", w: "https://www.framedinverloch.com/", s: "guide", f: [-111.8, -392.4, -102.8, -390.9] },
   { n: "FoodWorks", k: "Supermarket", as: "groceries food milk bread", a: "10-12 Reilly Street", p: "03 5674 1482", h: "Mo-Sa 07:30-19:30; Su 07:30-19:00", w: "https://inverloch-shop.foodworks.com.au/", s: "own", f: [[-96.6, -439.8, -143.7, -445.3], [-143.7, -445.3, -140.1, -476.1]] },
   // Ramsey Boulevard and The Esplanade
