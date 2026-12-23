@@ -18,4 +18,4 @@ test("the kerbs start afresh in each model: a material of its own, and only its 
 
 test("the golden helicopter hides by the golden plane's rules, and the tables let you through", () => {
   assert.match(app, /P\.locked = P\.gold && T\.cfg\?\.place === "inv" && !townPerks\(\)\.goldPlane;/); assert.match(app, /C\.goldOut = \(keep, only\)/);
-  const i = app.indexOf("// out the front: the picnic tables, the umbrellas folded down, and the bin"), seg = app.slice(i, app.indexOf("// the empty block next door", i)); assert.ok(i > 0); assert.ok(!/collision\./.test(seg)); assert.ok(seg.includes("add(stood,")); });
+  const i = app.indexOf("// out the front: the picnic tables end on to the glass"), seg = app.slice(i, app.indexOf("// the empty block next door", i)); assert.ok(i > 0); assert.ok(!/collision\./.test(seg)); assert.ok(seg.includes("add(stood,")); });
