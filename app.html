@@ -12875,10 +12875,11 @@ const handle = async (m, post) => {
     return false; }
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
   // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
-  // With a mouse the whole turn is smaller, 1.6 times the way you clicked where a finger's is 3: on a wide screen you click further out to the side
+  // A finger's whole turn is 1.95 times the way you tapped. It was 3 (Ash, 23 December 2026, that night: "The pivot is oversteering on mobile. Dial it back
+  // about 35%"). With a mouse it's smaller again, 1.6: on a wide screen you click further out to the side
   // (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop", which made it 2.1, then that
   // evening "a bit too strong now on desktop but leave as is for mobile")
-  const GO_TURN = 1.2, GO_PAST = 2, GO_PAST_MOUSE = 0.6, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
+  const GO_TURN = 1.2, GO_PAST = 0.95, GO_PAST_MOUSE = 0.6, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -12939,7 +12940,8 @@ const handle = async (m, post) => {
     const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
       // the camera on a click or tap to walk: one turn over 1.2 s (or the walk, if that's shorter), from the way you faced to the way you clicked and
-      // twice as far again past it (Ash, 23 December 2026: "increase the pivot by another x2 and sooner still"; it was as far again, half way round in 0.6 s: "Pivot
+      // about as far again past it (0.95; less with a mouse: GO_PAST). It was twice as far again until the night of 23 December 2026 (Ash: "oversteering on mobile. Dial it
+      // back about 35%"; that morning, "increase the pivot by another x2 and sooner still"; before that it was as far again, half way round in 0.6 s: "Pivot
       // even Stronger: ends 100% past where you tapped", and 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.4 s. It was 50% further, over
       // 2.5 s, half way in 1.25 (Ash, 23 December 2026: "Increase the pivot to 150%, and make it turn earlier"; 21 December, "Dial up the pivot so it's
       // x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
@@ -26620,6 +26622,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", -1620, -40.3, 1.440, -0.12],
     ["The GPS knows a lot more places", "Open the GPS: under the popular places there's War and history, Sport and play, Boats, beaches and walks, Parks and playgrounds, Help and services, Getting around, and Places to stay. Or type what you're after: netball, war, boat ramp, toilets, playground, dog, parking, bus. Jump stands you at the netball courts, the oval, the heritage walk, the surf club and a few more facing the right way", -183.5, -348.3, -0.574, 0.02],
     ["Eagles Nest, from the lookout", "Inverloch carries on west now: past the RACV resort, The Caves and Eagles Nest, to Shack Bay. This is the lookout on Eagles Nest's headland, with the rock stack below you. The car park, the shelter and the stairs down to the beach are behind you, and you can drive here along the coast road", -5168.6, 3704.6, -2.543, -0.24],
     ["Eagles Nest, up close", "On the rock platform: the stack is as long, wide and high as the LiDAR has it, with its two spires. Walk round it", -5143, 3789, -1.73, 0.17],
@@ -26920,6 +26923,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", 5754.2, -13194.7, 0.292, -0.05],
     ["People have arms and legs", "Logan Central, round the council: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", 5754.2, -13194.7, 0.292, -0.05],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", 5754.2, -13194.7, 0.292, -0.05],
@@ -27010,6 +27014,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", -168.7, -278.9, 0.265, -0.05],
     ["People have arms and legs", "Beaudesert Road by the shops: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", -168.7, -278.9, 0.265, -0.05],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -168.7, -278.9, 0.265, -0.05],
