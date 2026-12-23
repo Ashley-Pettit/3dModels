@@ -434,6 +434,20 @@ def apply_corner_posts(b):
     return r.sub(lambda q: CORNER_MARK + q.group(1) + q.group(5) + "?-1:" + q.group(7) + q.group(9), b, count=1)
 
 
+CLUB_MARK = "/*anOwnClub1*/"
+
+
+def apply_own_club(b):
+    """Inverloch's: the model leaves out its surf club, a grey box with a lookout, where the app has its own (globalThis.anOwnClub:
+    town3d/inverloch-surf-club.mjs). The patrol flags, tents and boards it puts on the beach stay, and so does where they go."""
+    if CLUB_MARK in b:
+        return b
+    r = re.compile(r"(const ([\w$]+)=[\w$]+/2,([\w$]+)=[\w$]+/2;([\w$]+)\.frame\(([\w$]+)\.cx,[\w$]+\.floorY,\5\.cz,[\w$]+\);)(const [\w$]+=[\w$]+\(13223611\),.{0,2600}?)(let ([\w$]+)=\3\+14;for\(;\8<160)", re.S)
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find the surf club (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: q.group(1) + CLUB_MARK + "if(!globalThis.anOwnClub){" + q.group(6) + "}" + q.group(7), b, count=1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -468,7 +482,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))
+            out = apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
