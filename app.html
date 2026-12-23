@@ -13333,7 +13333,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=27", assets: TOWN3D, place: "inv", pre: ["town.json?v=ce90781a", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=27", assets: TOWN3D, place: "inv", pre: ["town.json?v=1330f399", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=32",
@@ -26586,8 +26586,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Glade's wooden stairs, on their own", "Below the rainbow playground: the concrete path that ran beside the stairs is gone, and it's grass there now. Boards along the flat, then steps down with handrails. Walk down them", -72.2, -190.2, -1.75, -0.12],
     ["Dinosaur facts in two halves on a phone", "Call the Qantassaurus (Dino, come!) on a phone and walk with him: a long fact comes up in two parts, one after the other, so each covers about half as much of the screen. The same as before on a computer", -70.27, -279.35, 2.2, -0.15],
-    ["The Glade's wooden stairs", "Below the rainbow playground, where two concrete paths ran side by side: the left one is wooden stairs now, boards along the flat and then steps down with handrails. The sloping path stays beside them. Walk down them", -72.2, -190.2, -1.75, -0.12],
     ["The Qantassaurus is life size and follows you", "About 1.8 m long and 1 m tall now, like the real one, and he isn't ridden any more. Press Dino, come! (H) and he walks with you, a little way ahead, round walls and fences, and catches up if you drive off. Dino, home sends him back to the Environment Centre. The dinosaur facts come up while he's with you", -70.27, -279.35, 2.2, -0.15],
     ["The golden plane is a secret now", "It's hidden until someone unlocks it with the golden possum mission: be the possum, run through the gold ring here, then six rings over the roofs in a minute. After that it's there every visit, and GPS has the way to it. Your own jump to it (Settings, Admin) brings it out for that visit", -1589, 380, 0.785, -0.12],
     ["The footy oval's grass follows its line", "The striped turf runs just past the white boundary line all the way round. It stopped short of the line on the plane's side and ran up to 10 m past it on others. The oval by the tennis club too", -199, -520, 0.62, -0.16],
