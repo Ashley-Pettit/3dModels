@@ -31,7 +31,7 @@ test("the heritage walk: every heading, in order from the north end, on the righ
   for (const L of [WALK, ART]) for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const [a, b, c, d] = L[i], [e, f, g, k] = L[j]; assert.ok(!(b < e - .001 && f < a - .001 && c < k - .001 && g < d - .001), `${L[i][4]} over ${L[j][4]}`); }
 });
 test("the town makes room: the hall's outline is cut back, the old pieces are gone, and it's loaded, installed and drawn over level ground", () => {
-  assert.doesNotMatch(app, /13\.7,-55\.6/); assert.match(app, /inverloch-skate-park\.mjs\?v=\d+/); assert.match(app, /globalThis\.anOwnSkatePark = !!skateAsset/); assert.match(app, /skateAsset\.installSkatePark\(/); assert.match(app, /for \(const own of \[roomsAsset, denAsset, skateAsset\]\)/); assert.ok(clearings[0].latLon.length > 4 && polys.length === SOLID.length + 1);
+  assert.doesNotMatch(app, /13\.7,-55\.6/); assert.match(app, /inverloch-skate-park\.mjs\?v=\d+/); assert.match(app, /globalThis\.anOwnSkatePark = !!skateAsset/); assert.match(app, /skateAsset\.installSkatePark\(/); assert.match(app, /for \(const own of \[roomsAsset, denAsset(?:, \w+)*, skateAsset\]\)/); assert.ok(clearings[0].latLon.length > 4 && polys.length === SOLID.length + 1);
   assert.match(model, /\.s==="skateboard"&&!globalThis\.anOwnSkatePark&&/); assert.match(model, /const anSk=anSkateLevel\(/); const worker = Buffer.from(/\bcf="([A-Za-z0-9+/=]{20000,})"/.exec(model)[1], "base64").toString(); assert.match(worker, /const anSk=anSkateLevel\(/);
 });
 test("the ground: level under the park and the hall, the town's own at its edges, on a 10 m and a 20 m grid", () => {
@@ -43,4 +43,10 @@ test("the ground: level under the park and the hall, the town's own at its edges
 test("what it clears from the model misses the middle of every building, so no other roof changes colour", () => {
   const town = JSON.parse(read("town3d/town.json")), R = clearings[0].latLon.map(([lat, lon]) => [(lon - 145.73) * 87072, -(lat + 38.637) * 111008.5]);
   for (const b of town.buildings) { let x = 0, z = 0, c = false; const n = b.p.length / 2; for (let i = 0; i < n; i++) { x += b.p[i * 2] / 10 / n; z += b.p[i * 2 + 1] / 10 / n; } for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > z) !== (R[j][1] > z) && x < (R[j][0] - R[i][0]) * (z - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; assert.ok(!c, `${b.n || "a building"} at ${x.toFixed(0)}, ${z.toFixed(0)}`); }
+});
+
+test("every piece the town waits for lines up with the name it's given", () => {
+  const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), m = app.match(/\n {4}Promise\.all\(\[townModelLoad\(cfg\), ([^\]]+)\]\)\.then\(\(\[lib, ([^\]]+)\]\) => \{/);
+  const waits = m[1].split(", "), names = m[2].split(", "); assert.equal(waits.length, names.length); assert.equal(names[waits.indexOf("skating")], "skateAsset");
+  for (const name of names) assert.ok(!app.slice(app.indexOf("const skating"), m.index).includes(name), name + " is used before it's here");
 });

@@ -29,5 +29,5 @@ test("its doors, windows and roof fit its walls", () => {
 
 test("the model's clearings miss the middle of every building, so no other roof changes colour", () => {
   const xz = ([lat, lon]) => [(lon - 145.73) * 87072, -(lat + 38.637) * 111008.5]; for (const c of clearings) { const R = c.latLon.map(xz); assert.equal(R.length, 4); for (const b of town.buildings) { const r = ring(b); assert.ok(!insideRing(R, r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length)); } }
-  assert.match(read("app.html"), /for \(const own of \[roomsAsset, denAsset(?:, \w+)*\]\)/); assert.match(read("app.html"), /window\.anGoneKeepColours = \(x, z\) => !!was\?\.\(x, z\) \|\| own\.gone\(x, z\)/);
+  assert.match(read("app.html"), /for \(const own of \[roomsAsset, denAsset(, \w+)*\]\)/); assert.match(read("app.html"), /window\.anGoneKeepColours = \(x, z\) => !!was\?\.\(x, z\) \|\| own\.gone\(x, z\)/);
 });

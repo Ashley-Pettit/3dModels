@@ -542,6 +542,23 @@ The new west jetty stands beside the existing launch ramp. It adds the pedestria
 - **Mapped and photographed.** [OpenStreetMap slipway node 1969363650](https://www.openstreetmap.org/node/1969363650) and [east pier way 235753492](https://www.openstreetmap.org/way/235753492) anchor the setting. The west footprint is estimated against [BobTanGo’s 7 December 2025 aerial](https://commons.wikimedia.org/wiki/File:Inverloch,_from_above._December_2025.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original vertex-coloured geometry represents that photographed layout. The aerial remains a source reference outside the runtime.
 - **As-built chronology and levels.** [Bass Coast Shire](https://engage.basscoast.vic.gov.au/inverlochjetty) documents the new fixed jetty west of the slipway and wave screens. [Better Boating Victoria](https://betterboating.vic.gov.au/ramp-upgrades/inverloch/) documents the December 2024 reopening and the approach, grip mesh and handrail updates in early 2025. The [awarded council tender](https://www.basscoast.vic.gov.au/assets/agendas-minutes/agendas/Council_Meeting_-_17_April_202_ciBlYPw2NkGGDA_DFjMHtg_v1.pdf#page=43) specifies main and lower deck levels at +2.00 m and +0.70 m AHD. Explore applies its existing vertical scale to those levels. The local approach profile, exact deck outline, connecting steps and fitting dimensions are provisional. The existing ramp's bearing is approximate and is a separate survey item.
 
+### The second boat ramp and the yacht club (23 December 2026)
+
+Ash: "Fix the 2nd boat ramp and the area there", with a satellite picture and two orange lines for the ramp's sides. `town3d/inverloch-yacht-club.mjs` builds it, beside the car park
+west of the main ramp: the ramp (`PLAN.ramp`, from the club's yard down to the sand, sides on his lines), sleeper wall, rocks, scrub, and the South Gippsland Yacht Club's
+clubhouse, north shed, long open west shed, two huts and boats.
+
+- **What's a guess.** Only the roofs show from above, so the walls, doors, heights and which boats are out are made up. Nothing is traced from his picture: it was read for what stands
+  where. The name is the club's own.
+- **The model's own ramp** (the slipway point it was built with, 63 degrees off his lines) is left out when `globalThis.anOwnRamp` is set, which the app does once the new one has
+  loaded (`apply_own_ramp` in `tools/lidar/model_lidar.py`; run it again after building the model).
+- **The ground.** `python3 tools/inverloch/yacht_club.py <folder with the old pictures>` fits 24 heights in `height.png` so the ramp has something to lie on, paints sand and scrub into the
+  ground pictures (the town centre's finer `detail-town-v2` pair too) and takes the lawn off the yard in the designed ground. It starts from the untouched pictures, so keep a copy of them from
+  before 23 December 2026 (`git show 529f197e:town3d/height.png` and so on) if you change `PLAN` and run it again.
+- **Gone:** OpenStreetMap's slipway path and the path along the back of the beach (it ran through the scrub and across the ramp), and the long barbecue shelter that stood where the
+  club's white shed is.
+- `tools/test-inverloch-yacht-club.mjs` checks the ramp only goes down, its sides, that nothing stands in it, and that the old one is off.
+
 ### Inverloch terrain-tiling trial
 
 The v24 embed comes from [the terrain source revision](https://github.com/Ashley-Pettit/ai-forge/commit/0284c5a68b908fb85b75e46ba27c6fe7b08e3ee2) on top of
