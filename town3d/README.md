@@ -5542,6 +5542,26 @@ person will recognise".
 - Logan's is as it was: plain, "Loading Logan 3D model".
 - When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
 
+### When the loading screen lifts (23 December 2026)
+
+Ash: "remove start now, let it load a little longer so its not jittery on start". It had gone as soon as it was up for 3.5 s and the frames looked smooth, or after 10 s, with a Start now button from 4 s.
+
+- **What made it jittery:** most of the heavy work came just after it lifted. Counted in a browser on a first visit, with the switch to the sharp graphics:
+
+  | After it lifts, standing still | Shader programs built | Pictures sent to the graphics chip | Shapes |
+  | --- | --- | --- | --- |
+  | Moorooka, before | 37 | 117 MB | 81 MB |
+  | Moorooka, now | 0 | 0 MB | 0.4 MB |
+  | Inverloch, before | 40 | 17 MB | 13 MB |
+  | Inverloch, now | 0 | 0 MB | 2 MB |
+
+  (The test browser has no graphics chip and takes many seconds over what a phone does in one, so "now" was counted with the time limits lifted. On a phone that needs more than 15 s, the rest still
+  comes after.)
+- **It waits, in this order,** all in `townModelOpen` (`app.html`): the switch to sharp graphics (`T.pair.sharpening`), then the town really drawn behind the picture (`#exBoot` hides everything under
+  the loading screen, and in the test browser a hidden canvas's frames looked smooth when they weren't), then one look all the way round (`T.lookOff`, drawn only: the player doesn't turn, and not in Logan), then 2 s with no hitch.
+- At least 5 s, and never more than 15 s, after "Nearly there". No button. If Ash says it sticks again (3 December 2026, "spinner sticks often"), `LOAD_MAX` is the one to bring down.
+- **Nothing new runs once you're playing:** it's the same work, sooner. If the Move stick drops after this, it's still one to rule out.
+
 ## Inverloch: the top of A'Beckett Street (23 December 2026)
 
 Ash: "look for businesses near the top of abeckett street. before the dentist. add more detail. include the fire station". The motels both call the Sandy Mount Avenue end the top. The model had
