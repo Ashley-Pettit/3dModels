@@ -51,8 +51,8 @@ const main = async () => {
     say("  open after", Math.round((Date.now() - t0) / 1000), "s", JSON.stringify(st)); await srv.ask("start", null, 30000); await sleep(8000); await shot(`${town}-${build}-start`);
     let box = await srv.ask("boxes", null, 30000); if (!box.move) throw new Error("no Move stick: " + JSON.stringify(box)); if (!box.look) say("  no Look stick showing");
     // where the page sits on the screen: one touch on the Move stick, and where the page says it landed
-    const mid = b => [b[0] + b[2] / 2, b[1] + b[3] / 2], win = await S("GET", "/window/rect"); let off = [0, Math.max(0, (win.height - st.inner[1]) / 2)];
-    for (let k = 0; k < 3; k++) { events = []; const [x, y] = [mid(box.move)[0] + off[0], mid(box.move)[1] + off[1]]; await S("POST", "/actions", touch([finger(() => [Math.round(x), Math.round(y)], [[0, 300]])], 500)); await sleep(1500);
+    const mid = b => [b[0] + b[2] / 2, b[1] + b[3] / 2], win = await S("GET", "/window/rect", null, 240000); let off = [0, Math.max(0, (win.height - st.inner[1]) / 2)];
+    for (let k = 0; k < 3; k++) { events = []; const [x, y] = [mid(box.move)[0] + off[0], mid(box.move)[1] + off[1]]; await S("POST", "/actions", touch([finger(() => [Math.round(x), Math.round(y)], [[0, 300]])], 500), 300000); await sleep(1500);
       const e = events.find(e => e[1] === "touchstart"); if (!e) { say("  the touch didn't land"); off[1] -= 20; continue; } const [, cx, cy, on] = e[2].t[0], d = [Math.round(x) - cx, Math.round(y) - cy]; say("  page starts at", d, "landed on", on); const same = d[0] === off[0] && d[1] === off[1]; off = d; if (same) break; }
     const under = await srv.ask("under", null, 60000); fs.writeFileSync(path.join(out, `${town}-${build}-under.json`), JSON.stringify(under, null, 1)); const open2 = Object.entries(under).filter(([k]) => !/\| .*\bnone\b/.test(k)); say("  parts of the screen that don't shut out scrolling:", JSON.stringify(open2));
     const P = ([x, y]) => [Math.round(Math.max(1, Math.min(win.width - 2, x + off[0]))), Math.round(Math.max(1, Math.min(win.height - 2, y + off[1])))], M = mid(box.move), L = box.look ? mid(box.look) : [st.inner[0] * 0.8, st.inner[1] * 0.8], V = [st.inner[0] * 0.65, st.inner[1] * 0.35], H = HOLD;
@@ -73,8 +73,8 @@ const main = async () => {
     };
     for (let n = 1; n <= +runs; n++) for (const [name, f] of Object.entries(tests)) { if (only.length && !only.includes(name)) continue;
       await srv.ask("mark", { town, build, name, n }, 30000); await sleep(700); events = []; const w0 = Date.now(); let err = null;
-      try { await S("POST", "/actions", touch(f, H + 300), H * 4 + 150000); } catch (e) { err = e.message.slice(0, 200); } const took = Date.now() - w0; await sleep(1800);
-      const ev = [...events], isIt = t => t[3] === "stick:move" && Math.hypot(t[1] - M[0], t[2] - M[1]) < 12, down = ev.find(e => e[1] === "touchstart" && e[2].t.some(isIt)), id = down?.[2].t.find(isIt)[0], by = down ? down[0] + H - 400 : 0;
+      try { await S("POST", "/actions", touch(f, H + 300), H * 4 + 300000); } catch (e) { err = e.message.slice(0, 200); } const took = Date.now() - w0; await sleep(1800);
+      const ev = [...events], isIt = t => t[3] === "stick:move", down = ev.find(e => e[1] === "touchstart" && e[2].t.some(isIt)), id = down?.[2].t.find(isIt)[0], by = down ? down[0] + H - 400 : 0;
       const mine = k => ev.filter(e => e[1] === k && e[2].t.some(t => t[0] === id)), cancels = ev.filter(e => e[1] === "touchcancel"), early = mine("touchend").filter(e => e[0] < by), lets = ev.filter(e => e[1] === "stick" && down && e[0] > down[0] + 400 && e[0] < by && !e[2].held[0]), zero = ev.filter(e => e[1] === "stick" && down && e[0] > down[0] + 600 && e[0] < by && e[2].held[0] && Math.hypot(...e[2].move) <= 0.05);
       const stalls = ev.filter(e => e[1] === "stall").map(e => e[2]), fps = ev.filter(e => e[1] === "fps").map(e => e[2].fps), moved = mine("touchend").at(-1)?.[2].moves ?? null, pages = ev.filter(e => /page|webgl|^error|visib/.test(e[1])).map(e => [e[0], e[1], e[2]]);
       const seen = ev.filter(e => e[1] === "touchstart").reduce((a, e) => a + e[2].t.length, 0), asked = f.reduce((a, q) => a + q.presses, 0), notes = (await srv.ask("state", null, 30000).catch(() => ({}))).stickLog;

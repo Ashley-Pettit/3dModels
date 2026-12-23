@@ -10,11 +10,11 @@ It changes nothing in the app. The page under test is a copy of any version of t
 
 Edit `params.json` on a branch called `claude/stick-ios-<anything>` and push. `.github/workflows/stick-ios.yml` runs it on GitHub's Macs.
 
-- `builds`: versions to compare, by commit, with commas between
-- `towns`: `inverloch`, `moorooka`, `logan`
+- `sets`: one Mac each. `image` is `macos-26` (iOS 26) or `xcode-27` (iOS 27), `towns` is any of `inverloch,moorooka,logan`, and `builds` is the
+  versions to compare, by commit. `<commit>+thumb-back` tests that version with the change in `tries/thumb-back.mjs`, in the test copy only
 - `runs`: times to do each test; `hold`: seconds the thumb is held
 - `only`: names of tests (see `tests` in `run.mjs`), or empty for all of them
-- `images`: `macos-26` (iOS 26) and `xcode-27` (iOS 27)
+- `ways`: `"1"` first shows which touches the simulator really makes for each way of asking
 
 The results go on the `stick-ios-results` branch, in a folder named after the run: `table.md`, `results.json`, every touch the page was sent
 (`events.jsonl`), pictures, and what iOS wrote down about gestures and cancels (`ios.log.gz`).
@@ -27,10 +27,12 @@ The test knows when each thumb goes down and comes up, so it can tell these apar
 - **early lift**: the page was told the thumb had lifted (`touchend`) before it had
 - **let go or back to the middle with neither**: the page did it by itself
 
-The last check in each town swipes up from the bottom of the screen under a held thumb, which iOS always takes. If that shows no cancel, the test
-isn't seeing cancels, and a clean run means nothing.
+**MIXED** runs aren't counted: the simulator can mix two fingers up when one lifts, which says nothing about the game.
+
+The last check holds a link until Safari's own menu opens, which takes the touch away. If that shows no cancel, the test isn't seeing cancels, and
+"0 cancels" means nothing.
 
 ## What a clean run doesn't show
 
 A simulator has the Mac's memory and graphics and no real glass. It can't show what an iPhone does when it's hot, low on memory, or
-unsure about a thumb. Don't call the stick bug fixed, or not there, on a simulator's word.
+unsure about a thumb. A rented real iPhone gets its touches from the same tool, so it can't show what a real thumb does to the glass either. Don't call the stick bug fixed, or not there, on a simulator's word.

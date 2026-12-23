@@ -1,33 +1,16 @@
 {
  "runs": 3,
  "hold": 10,
- "only": "one thumb,both at once,taps,touch beside the thumb",
+ "only": "one thumb,both at once,touch beside the thumb",
  "ways": "",
  "sets": [
   {
-   "name": "older",
-   "image": "macos-26",
-   "towns": "inverloch",
-   "builds": "e4fc746,c509600,eba20f8"
-  },
-  {
-   "name": "newer",
-   "image": "macos-26",
-   "towns": "inverloch",
-   "builds": "c6a8259,origin/main,origin/main+thumb-back"
-  },
-  {
-   "name": "other-towns",
-   "image": "macos-26",
-   "towns": "moorooka,logan",
-   "builds": "origin/main,origin/main+thumb-back"
-  },
-  {
    "name": "ios-27",
    "image": "xcode-27",
+   "phone": "17e",
    "towns": "inverloch",
    "builds": "origin/main,origin/main+thumb-back"
   }
  ],
- "note": "as before, every run counted (the writer kept its place from the run before)"
+ "note": "iOS 27 again, on the smaller iPhone"
 }

@@ -59,7 +59,8 @@ jobs:
         run: xcodebuild build-for-testing -project "$WDA/WebDriverAgent.xcodeproj" -scheme WebDriverAgentRunner -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/wda" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO | tail -3
       - name: Start an iPhone
         run: |
-          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .key as $k | .value[] | select(.name | test("^iPhone")) | . + {rt: $k}] | sort_by(.rt | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | (.a | tonumber) * 100 + (.b | tonumber)) | (map(select(.name | test("Pro$"))) + .) | last(.[] | select(.name | test("Pro$"))) // last(.[]) | .udid')
+          # the newest iOS on this Mac, and the iPhone the set names (an iPhone Pro if it names none)
+          UDID=$(xcrun simctl list devices available -j | jq -r --arg m "${{ matrix.set.phone || 'Pro' }}" '[.devices | to_entries[] | select(.key | test("iOS")) | .key as $k | .value[] | select(.name | test("^iPhone.*" + $m + "$")) | . + {rt: ($k | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | (.a | tonumber) * 100 + (.b | tonumber))}] | sort_by(.rt) | last | .udid')
           IOS=$(xcrun simctl list devices -j | jq -r --arg u "$UDID" '.devices | to_entries[] | select(any(.value[]; .udid == $u)) | .key | capture("iOS-(?<v>[0-9-]+)").v | gsub("-"; ".")')
           echo "UDID=$UDID" >> "$GITHUB_ENV"; echo "IOS=$IOS" >> "$GITHUB_ENV"; echo "iOS $IOS"; xcrun simctl list devices | grep "$UDID"
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -2
