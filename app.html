@@ -12576,7 +12576,7 @@ const handle = async (m, post) => {
       const gb = T.gladeBtn?.clickAt?.(sx, sy), bb = gb || T.bal6?.clickAt?.(sx, sy);
       if (bb) { (gb ? T.gladeBtn : T.bal6).press?.();
         const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
-        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
+        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
         return; }
       // a parked car or a person under the click: walk up beside it, rather than to the ground behind it (Ash, 2 December 2026, "if I
       // click on a car or person move to the object rather than just the ground"). Only when it's nearer than the ground or wall the
@@ -12590,7 +12590,7 @@ const handle = async (m, post) => {
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
         const ox = vh.x - F.pos.x, oz = vh.z - F.pos.z, od = Math.hypot(ox, oz) || 1;
         if (od < vh.reach - 0.4) { if (vh.want?.own) T.car.clickCar?.(vh.want, null, null, !mouse); else T.car.getIn?.(vh.want); return; }  // (a car: click or tap it twice, or Drive)
-        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); return; }
+        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(hit.x, hit.z); return; }
       const th = m.pickThing?.(sx, sy);
       if (th && (th.type === "car" || th.type === "person") && !(th.type === "car" && off(null, th.x, th.z)) && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
@@ -12599,7 +12599,7 @@ const handle = async (m, post) => {
       // a shop under the click: its card comes up if you're close to it, or you walk up to it if you're not (inverloch-shops.mjs). Any other click puts the card away
       else { const sh = T.shops?.tap(cam, [dx / dl, dy / dl, dz / dl], hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
-      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
+      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
     // (now W and S themselves, for a moment each notch, so it's the same walking, driving and flying; Explore mode keeps it for zooming)
     F.held = new Set(); F.wheelN = 0;
@@ -12874,7 +12874,9 @@ const handle = async (m, post) => {
     return false; }
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
   // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
-  const GO_TURN = 1.2, GO_PAST = 2, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
+  // With a mouse the whole turn is 30% smaller, 2.1 times the way you clicked where a finger's is 3: on a wide screen you click further out to the
+  // side (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop")
+  const GO_TURN = 1.2, GO_PAST = 2, GO_PAST_MOUSE = 1.1, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -12944,7 +12946,7 @@ const handle = async (m, post) => {
       // It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
       // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + GO_PAST), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST)), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
       // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
       const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
@@ -26554,6 +26556,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", -1620, -40.3, 1.440, -0.12],
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 39.2, 19.9, -1.72, 0.0],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 39.2, 19.9, -1.72, 0.0],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", -241.2, -381.3, -2.542, -0.08],
@@ -26808,6 +26811,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 5816, -13314, -3.134, 0.1],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 5816, -13314, -3.134, 0.1],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", 5789.2, -13196.9, 0.489, -0.08],
@@ -26888,6 +26892,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 390.5, 44.5, -2.486, -0.12],
     ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 390.5, 44.5, -2.486, -0.12],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", -300.2, -405.8, -3.053, -0.08],
