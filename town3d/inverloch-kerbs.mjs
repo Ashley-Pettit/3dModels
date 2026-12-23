@@ -18,14 +18,14 @@ const ASPHALT = .135;                                                        // 
 const REACH = 2.6;                                                           // how far to look for a street's edge where it isn't where the plan has it: a turning lane somebody added, or a roundabout
 const TILE = 240, CELL = 16;
 const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, rgb = (...c) => c.map(lin);
-const GREY = rgb(.62, .6, .55), PALE = rgb(.8, .78, .73), PATH = rgb(.77, .75, .7);
+const GREY = rgb(.62, .6, .55), PALE = rgb(.8, .78, .73), PATH = [.517, .498, .456];  // (a ramp the colour the model's footpaths come out, seen from above at midday: 196, 190, 176)
 const key = (i, j) => (i + 4096) * 16384 + j + 4096;
 
 // the plan, unpacked: centimetres to metres, steps to places
 export function unpack(plan) {
   const line = p => { const out = new Float64Array(p.length); let x = 0, z = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; z += p[i + 1]; out[i] = x / 100; out[i + 1] = z / 100; } return out; };
   const runs = plan.runs.map(r => { const p = line(r.p), n = p.length / 2, far = new Float64Array(n); for (let i = 1; i < n; i++) far[i] = far[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]);
-    const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), ramp: m(r.ramp), grass: (r.grass || []).map(m), cover: [], tar: [] }; });
+    const m = list => (list || []).map(([a, b]) => [a / 100, b / 100]); return { p, far, long: far[n - 1], round: !!r.round, drive: m(r.drive), ramp: (r.ramp || []).map(([a, b, x, z]) => [a / 100, b / 100, (x || 0) / 100, (z || 0) / 100]), grass: (r.grass || []).map(m), cover: [], tar: [] }; });
   const corners = plan.corners.map(([p, marks, tris]) => { const q = line(p), n = marks.length; let x = 0, z = 0, k = 0; for (let i = 0; i < n; i++) if (marks[i] === "-") { x += q[i * 2]; z += q[i * 2 + 1]; k++; } return { p: q, marks, tris, x: x / (k || 1), z: z / (k || 1), taken: false }; });
   const under = (plan.under || []).map(([h, p, tris]) => ({ h: h / 100, p: line(p), tris }));
   return { runs, corners, under };
@@ -140,8 +140,13 @@ export function makeKerbs(plan, { road, ground }) {
       for (let a = 0; a < bits.length;) { let b = a; while (b + 1 < bits.length && bits[b + 1][0] === bits[b][1]) b++; if (bits[b][1].s - bits[a][0].s > LEAST || r.long < LEAST) for (let k = a; k <= b; k++) { const [p, q] = bits[k]; lay(tile((p.x + q.x) / 2, (p.z + q.z) / 2), p, q, stats); } a = b + 1; }
 
       // the ramps down to the paths: from the road's edge to a metre and a bit out, where the path itself carries on
-      for (const [a, b] of r.ramp) { const m = (a + b) / 2; if ([...own, ...apron].some(q => m > q[0] && m < q[1])) continue; const e = [a, m, b].map(s => { let i = 1; while (i < N - 1 && r.far[i] < s) i++; const me = station(s, i, 0); if (!me) return null; const o = BACK + BANK, fx = me.x + me.nx * o, fz = me.z + me.nz * o, f = road(fx, fz), g = ground(fx, fz); return f != null && f > me.y - .05 && f - g > ASPHALT ? null : [[me.x - me.nx * .02, me.y + .012, me.z - me.nz * .02], [me.x + me.nx * BACK, me.y + .014, me.z + me.nz * BACK], [fx, g + .122, fz]]; });
-        if (e.some(q => !q)) continue; const t = tile(e[1][0][0], e[1][0][2]).kerb, o = t.pos.length / 3; for (const q of e) for (const v of q) { t.pos.push(...v); t.col.push(...PATH); } for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) { const u = o + k * 3 + j; t.idx.push(u, u + 4, u + 1, u, u + 3, u + 4); } }
+      // (they run the way the path runs, and end square across it: they were square to the kerb, so where a path meets a corner at an angle its ramp stuck out
+      // either side of it. Ash, 23 December 2026: "Looks blocky")
+      for (const [a, b, dx, dz] of r.ramp) { const m = (a + b) / 2; if ([...own, ...apron].some(q => m > q[0] && m < q[1])) continue;
+        const at = []; for (let s = a, n = Math.max(2, Math.ceil((b - a) / .5)), k = 0; k <= n; k++, s = a + (b - a) * k / n) { let i = 1; while (i < N - 1 && r.far[i] < s) i++; at.push(station(s, i, 0)); } if (at.some(q => !q)) continue;
+        const mid = at[at.length >> 1], [wx, wz] = dx || dz ? [dx, dz] : [mid.nx, mid.nz], go = q => Math.max(.4, wx * q.nx + wz * q.nz), end = Math.max(...at.map(q => q.x * wx + q.z * wz + BACK / go(q))) + BANK, fx = mid.x + wx * (end - mid.x * wx - mid.z * wz), fz = mid.z + wz * (end - mid.x * wx - mid.z * wz), f = road(fx, fz); if (f != null && f > mid.y - .05 && f - ground(fx, fz) > ASPHALT) continue;
+        const e = at.map(q => { const k = BACK / go(q), l = end - q.x * wx - q.z * wz, X = q.x + wx * l, Z = q.z + wz * l; return [[q.x - q.nx * .02, q.y + .012, q.z - q.nz * .02], [q.x + wx * k, q.y + .014, q.z + wz * k], [X, ground(X, Z) + .122, Z]]; });
+        const t = tile(e[0][0][0], e[0][0][2]).kerb, o = t.pos.length / 3; for (const q of e) for (const v of q) { t.pos.push(...v); t.col.push(...PATH); } for (let k = 0; k + 1 < e.length; k++) for (let j = 0; j < 2; j++) { const u = o + k * 3 + j; t.idx.push(u, u + 4, u + 1, u, u + 3, u + 4); } }
     }
     return { tiles: [...tiles.values()], stats };
   }

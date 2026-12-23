@@ -5093,6 +5093,17 @@ Ash, 23 December 2026: "Add a little more traffic and moving cars in the models 
 Checked by stepping eight minutes of it in each town, with ten cars: 7 near you in Inverloch and Logan, 10 in Moorooka, none sitting still for more than
 14% of the time, and one pair within 2 m of each other for a second.
 
+## Inverloch: smooth street corners, and ramps that follow their path (23 December 2026)
+
+Ash, with a picture of Cashin Street's corner with Toorak Road: "Looks blocky".
+
+- **Kerbs** go round a corner in 14 pieces to a quarter turn, where it was 8 (`ROUND` in `tools/inverloch/kerbs.py`): 771 corners, and 3,400 more points in all.
+- **A footpath's ramp** (244 of them) runs the way the path does and ends square across it. The plan now carries each path's direction with its ramp. It was drawn square to the
+  kerb, so on a curve it stuck out either side of the path like a diamond.
+- **Its colour** is the path's: 196, 190, 176 for both, seen from above at midday. It was a creamier shade.
+
+Checked from above on six corners round town, and with the flicker check within 35 m of that one.
+
 ## The edit menu: put in and take out the normal things (23 December 2026)
 
 Ash, 23 December 2026: "Also make sure I can add and remove all normal things. I want to be able to draw a road without lines". The road went in that morning; this is the rest.
