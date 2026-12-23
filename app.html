@@ -13322,7 +13322,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=30", assets: TOWN3D, place: "inv", pre: ["town.json?v=dfe1e32b", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=31", assets: TOWN3D, place: "inv", pre: ["town.json?v=dfe1e32b", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=33",
@@ -26610,6 +26610,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["People have arms and legs", "The oval's edge by the beach, or anywhere people are about: the 300 people round Inverloch were a cone with a drum and a ball on top. They have arms, legs, shoes and hair now, and swing them as they walk. The ones on the footpaths have their arms too (they'd been left on the ground at their feet)", -92.3, -53.3, 0.909, -0.1],
     ["Parking bays by the Environment Centre", "Ramsey Boulevard: five even bays along the kerb, one dead straight line and every tick right up to the kerb. The two past the bend, where the line swung away, are gone. So is the thin pale line down the middle of the road by the shops", -78.9, -294.7, 2.522, -0.2],
     ["Driveways joined to the road", "Toorak Road, like the one in your picture: the driveway runs right to the kerb now, and the kerb drops for it. 119 driveways through Inverloch stopped short on the grass, most by one to seven metres. Where there's a footpath in between, the driveway goes over it", -1743.2, -49.3, 3.040, -0.18],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -159.3, -346.5, 3.02, -0.1],
@@ -26902,6 +26903,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["People have arms and legs", "Logan Central, round the council: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", 5754.2, -13194.7, 0.292, -0.05],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", 5754.2, -13194.7, 0.292, -0.05],
     ["Link to this spot", "Tap Join a friend, then Link to this spot: it copies (or shares, on a phone) a link that opens the town right where you're standing, looking the same way. From Free view it opens at the same height", 5754.2, -13194.7, 0.292, -0.05],
     ["Right click doesn't walk you", "On a computer, a right click used to walk you forwards as well. Now it only swaps the mouse between moving the camera and a pointer for the menus. W or the scroll wheel walks you. Right drag still zooms in Free view, and the right button still brakes in a car", 6178.9, 10932.2, 2.880, 0.0],
@@ -26990,6 +26992,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["People have arms and legs", "Beaudesert Road by the shops: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", -168.7, -278.9, 0.265, -0.05],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -168.7, -278.9, 0.265, -0.05],
     ["Link to this spot", "Tap Join a friend, then Link to this spot: it copies (or shares, on a phone) a link that opens the town right where you're standing, looking the same way. From Free view it opens at the same height", -168.7, -278.9, 0.265, -0.05],
     ["Right click doesn't walk you", "On a computer, a right click used to walk you forwards as well. Now it only swaps the mouse between moving the camera and a pointer for the menus. W or the scroll wheel walks you. Right drag still zooms in Free view, and the right button still brakes in a car", 390.5, 44.5, -2.486, -0.12],
@@ -65869,7 +65872,7 @@ float anNoise(vec2 p) {
   // shape (one draw call, nothing to download), and a dancing tube man waves at the road outside each of them, moving only while near
   // People walking the footpaths of Moorooka's busy streets: the shops on Beaudesert Road and Moorooka Road, and the Magic Mile on
   // Ipswich Road (Ash, 19 November 2026: "mooroka needs a few more moving cars and people but consider lag impacts"). Six on a phone,
-  // ten on a computer; each a few parts, drawn only within 300 m of the view and parked out of sight beyond
+  // ten on a computer; each five parts (body, arms, legs), drawn only within 300 m of the view and parked out of sight beyond
   // ---- GPS (Ash, 22 November 2026: "Can you add a gps in the game to navigate to an address?"). In Jump to: type an address (or a
   // place on the map), pick it, and a blue line on the road leads you there by the shortest way along the streets, a red pin marks
   // the spot, and a card under the top buttons says where to turn and how far, with an arrow pointing the way. Off the line by
@@ -68580,7 +68583,7 @@ float anNoise(vec2 p) {
 
   function townWalkers(T, m, cfg) {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
-    const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+    const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), LIMB = new THREE.Matrix4(), W2 = new THREE.Matrix4();
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, K = matchMedia("(pointer: coarse)").matches ? 6 : 10;
     // (where they walk: round Moorooka's shops; since 12 December 2026 Inverloch's town centre and Logan Central, round the council and
     // along Wembley Road too. Ash: walkers in Inverloch and Logan)
@@ -68589,7 +68592,7 @@ float anNoise(vec2 p) {
     let dead = false, walkers = [], last = performance.now();
     const spawn = ways => { if (dead || !ways.length) return;
       for (let i = 0; i < K; i++) { const wy = ways[Math.floor(Math.random() * ways.length)], n = wy.p.length / 2, seg = Math.floor(Math.random() * (n - 1));
-        const parts = townPlaneParts(TOPS[i % TOPS.length], "person"); walkers.push({ wy, seg, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, side: wy.side, sp: 1.1 + Math.random() * 0.5, ph: Math.random() * 6, zone: i % ZONES.length,
+        const parts = townPlaneParts(TOPS[i % TOPS.length], "person", null, true); walkers.push({ wy, seg, t: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, side: wy.side, sp: 1.1 + Math.random() * 0.5, ph: Math.random() * 6, zone: i % ZONES.length,
           h: m.addParts(parts.map(q => ({ ...q, matrix: FAR.slice() }))), n: parts.length, on: false }); } };
     // Inverloch: every footpath in town, joined up (town3d/inverloch-walks.json, from tools/walkers/inverloch_walks.py: run it again after changing a
     // footpath). Ash, 23 December 2026: "In Inverloch now the footpaths have been updated, update how the pedestrians walk". They paced up and down
@@ -68651,7 +68654,9 @@ float anNoise(vec2 p) {
         if (T.footY && !(now < w.yAt)) { w.yAt = now + 200 + Math.random() * 60; w.yTo = T.footY(q.x, q.z); }  // (on the footpath, not in it; looked up a few times a second)
         if (T.footY) w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
         const st = now / 1000 * w.sp * 5.2 + w.ph, y = (T.footY ? w.y : m.groundAt(q.x, q.z)) + Math.abs(Math.sin(st)) * 0.04;
-        M.compose(V.set(q.x, y, q.z), Q.setFromEuler(E.set(0, q.h, Math.sin(st) * 0.03)), ONE); for (let k = 0; k < w.n; k++) w.h.setMatrix(k, M.elements.slice()); w.on = true; } };
+        M.compose(V.set(q.x, y, q.z), Q.setFromEuler(E.set(0, q.h, Math.sin(st) * 0.03)), ONE); w.h.setMatrix(0, M.elements.slice());
+        // their arms and legs, swinging as they go (arms and all were put where the feet are, so they had none. Ash, 23 December 2026: "can you add arms and legs to the people. some missing legs")
+        const a = Math.sin(st) * 0.36; for (let k = 1; k < w.n; k++) { const sd = k % 2 ? -1 : 1, lg = k > 2; LIMB.makeRotationX(lg ? -sd * a : sd * a).setPosition(sd * (lg ? 0.13 : 0.31), lg ? 0.86 : 1.42, 0); w.h.setMatrix(k, W2.multiplyMatrices(M, LIMB).elements.slice()); } w.on = true; } };
     P.list = () => walkers.map(w => { if (w.c && w.c.s >= 0 && w.net) { const r = w.net.where(w.c.walk, w.c.s); return { x: r[0], z: r[1], on: w.on }; } return { ...place(w), on: w.on }; });
     P.dispose = () => { dead = true; for (const w of walkers) try { w.h.remove(); } catch {} };
     return P;
@@ -72333,7 +72338,7 @@ float anNoise(vec2 p) {
     for (let t = 0; t < n; t += 3) { const a = t * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; for (let q = 0; q < 3; q++) N.set([nx / l, ny / l, nz / l], a + q * 3); }
     return { positions: P, normals: N, colors: C, color: [1, 1, 1], roughness: 0.25, opacity: 0.34, doubleSide: true }; }
-  function townPlaneParts(stripe = "#1f6fb2", car = false, look = null) {
+  function townPlaneParts(stripe = "#1f6fb2", car = false, look = null, stride = false) {  // (stride: a person's legs as parts of their own, after the arms, each hanging from its hip)
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
     const WHITE = lin("#f3f3ee"), BLUE = lin(stripe), GLASS = lin("#1c2a36"), DARK = lin("#2a2c30"), TYRE = lin("#17181a"), GREY = lin("#b9bcc0");
     const mesh = () => { const P = [], N = [], C = [];
@@ -72533,7 +72538,8 @@ float anNoise(vec2 p) {
         for (const sx of [-1, 1]) { b.box(sx * 0.13 - 0.095, sx * 0.13 + 0.095, 0.28, 0.32, -0.105, 0.105, BAND); b.box(sx * 0.13 - 0.1, sx * 0.13 + 0.1, 0, 0.14, -0.12, 0.14, BOOT); } }  // leg bands, boots
       if (hv) { const BAND = lin("#d8dde2"), HAT = lin("#f5c518"); b.box(-0.245, 0.245, 1.0, 1.05, -0.135, 0.135, BAND); b.box(-0.245, 0.245, 1.18, 1.23, -0.135, 0.135, BAND);
         b.box(-0.15, 0.15, 1.74, 1.86, -0.15, 0.15, HAT); b.box(-0.17, 0.17, 1.72, 1.75, -0.17, 0.22, HAT); }
-      for (const sx of [-1, 1]) b.box(sx * 0.13 - 0.09, sx * 0.13 + 0.09, 0, 0.86, -0.1, 0.1, LEG);
+      const SHOE = lin(ch ? "#1a1a1a" : "#23242a"), leg = (B, x, y) => { B.box(x - 0.09, x + 0.09, y + (se ? 0 : 0.07), y + 0.86, -0.1, 0.1, LEG); if (!se) B.box(x - 0.09, x + 0.09, y, y + 0.075, -0.105, 0.17, SHOE); };  // (the SES have boots on already)
+      if (stride) b.box(-0.21, 0.21, 0.78, 0.86, -0.105, 0.105, LEG); else for (const sx of [-1, 1]) leg(b, sx * 0.13, 0);
       b.box(-0.24, 0.24, 0.84, 1.46, -0.13, 0.13, TOP); b.box(-0.07, 0.07, 1.46, 1.53, -0.06, 0.06, SKIN); b.box(-0.12, 0.12, 1.5, 1.74, -0.12, 0.12, SKIN);
       if (hs === "bald") {} else if (hs === "afro") ball(b, 0, 1.71, -0.01, 0.2, 0.17, 0.2, HAIR, 21, 9, 5, 0.12);
       else if (hs === "curly") for (const [x, y, z, r] of [[0, 1.76, 0, 0.08], [-0.08, 1.73, 0.04, 0.06], [0.08, 1.73, 0.04, 0.06], [-0.09, 1.72, -0.06, 0.065], [0.09, 1.72, -0.06, 0.065], [0, 1.72, -0.1, 0.07]]) ball(b, x, y, z, r, r * 0.85, r, HAIR, 22, 6, 3, 0.3);
@@ -72554,7 +72560,7 @@ float anNoise(vec2 p) {
           for (const sx of [-1, 1]) for (const z of [-0.08, -0.01, 0.06]) b.box(Math.min(sx * 0.116, sx * 0.16), Math.max(sx * 0.116, sx * 0.16), 1.38, 1.72, z - 0.022, z + 0.022, HAIR); } }
       // each arm is a part of its own, hanging from its shoulder at its own origin (the body's part is first, then right, then left)
       const arm = () => { const a = mesh(); a.box(-0.07, 0.07, -0.6, 0, -0.08, 0.08, TOP); a.box(-0.06, 0.06, -0.7, -0.6, -0.06, 0.06, SKIN); return a.part({}); };
-      return [b.part({}), arm(), arm()];
+      const own = () => { const a = mesh(); leg(a, 0, -0.86); return a.part({}); }; return [b.part({}), arm(), arm(), ...(stride ? [own(), own()] : [])];
     }
     if (car === "heli") {  // a small helicopter: a glass nose, a tail boom, skids on y = 0. The rotor and its blur are apart, about the mast
       const COL = lin(stripe), BODY = stripe === "#e2ad1c" ? COL : WHITE;  // (the golden one is gold all over)
