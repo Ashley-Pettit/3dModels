@@ -150,12 +150,6 @@ svg{flex:none}
 .icon-btn{width:40px;height:40px;border-radius:11px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
 .icon-btn:hover{background:var(--surface)}
 .icon-btn svg{width:21px;height:21px}
-/* Upgrade to Premium: a small pill (top bar on phones, beside the send button on wide screens). It only says "coming soon" for now. */
-.pro{position:relative;flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px 0 9px;border:0;border-radius:999px;background:var(--accent-tint);color:var(--accent-text);font-size:13px;font-weight:600;white-space:nowrap;transition:background var(--t),color var(--t),transform var(--t)}
-.pro::after{content:"";position:absolute;inset:-6px}
-.pro svg{width:14px;height:14px}
-.pro:hover{background:color-mix(in srgb,var(--accent) 18%,var(--card))}
-.pro:active{transform:scale(.97)}
 .top.scrolled{box-shadow:0 1px 0 var(--line)}
 
 /* ---------- home ---------- */
@@ -331,7 +325,6 @@ The same box sits on the home page and at the top of Local jobs. */
 .main.is-home .top:not(.scrolled){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
 .main.is-home .top:not(.scrolled) .icon-btn{color:#fff}
 .main.is-home .top:not(.scrolled) .icon-btn:hover{background:rgba(255,255,255,.14)}
-.main.is-home .top:not(.scrolled) .pro,.main.is-home .top:not(.scrolled) .pro:hover{background:#fff;color:#0D5C3B}
 .skypick{display:flex;gap:6px;margin-top:6px}
 .skypick button{flex:1;border:1px solid var(--line-2);background:var(--card);border-radius:10px;min-height:40px;font-size:13.5px;font-weight:550}
 .skypick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -836,17 +829,35 @@ The same box sits on the home page and at the top of Local jobs. */
   .sheet .close::after{content:"";position:absolute;inset:-6px}
   .grab{width:40px}
 }
+.hero .lede .brief{display:none}
+/* the home page on a phone: short enough that the vet's sign shows without scrolling, browser bars and all */
+@media (max-width:699px){
+  .hero:not(.jhero){padding-top:calc(var(--top-h) + env(safe-area-inset-top) + 14px)}
+  .hero:not(.jhero) h2{margin-top:6px}
+  .hero:not(.jhero) .lede{margin-top:10px}
+  .hero .lede .wide{display:none}
+  .hero .lede .brief{display:inline}
+  .hero:not(.jhero) .bubbles{margin:14px 0 10px}
+  .aj.slim .aj-eg{display:none}
+  #aj-home{height:35px;min-height:35px}
+  #aj-home::placeholder{white-space:nowrap}
+}
+@media (max-width:699px) and (max-height:620px){
+  .hero:not(.jhero){padding-top:calc(var(--top-h) + env(safe-area-inset-top) + 4px)}
+  .hero:not(.jhero) h2{font-size:40px}
+  .hero-gap{height:160px}
+  .scene{width:max(100%,570px)}
+}
+@media (max-width:389px){#aj-home{font-size:16px}}
+@media (max-width:349px){#aj-home{height:58px}#aj-home::placeholder{white-space:normal}}
 @media (max-width:359px){
   .jhero .bubbles{flex-wrap:wrap}
-  .pro{width:32px;padding:0;justify-content:center}
-  .pro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .bento{grid-template-columns:1fr}
   .d-card{flex-direction:row;align-items:center;gap:12px;min-height:0;padding:12px}
   .d-card .d-top{order:0;gap:0}
   .d-card > span:last-child{flex:1;min-width:0;order:1}
   .d-card .d-n{display:none}
   .hero .lede{font-size:15.5px}
-  .hero .lede span{display:none}
 }
 @media (max-width:699px) and (max-height:620px){
   .hero{padding-top:calc(var(--top-h) + env(safe-area-inset-top) + 10px)}
@@ -854,7 +865,6 @@ The same box sits on the home page and at the top of Local jobs. */
   .hero .lede{margin-top:10px;font-size:15px}
   .bubbles{margin-top:12px;gap:6px}
   .bub{min-height:36px;padding:6px 13px 6px 10px;font-size:14px}
-  .hero .lede span{display:none}
   .skyline{height:112px;margin-top:4px}
   .hero[data-sky=dawn] .orb,.hero[data-sky=dusk] .orb{width:66px;height:66px;bottom:30px}
 }
@@ -895,7 +905,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v4.4 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v4.6 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -905,7 +915,6 @@ The same box sits on the home page and at the top of Local jobs. */
     <div class="in">
       <button class="icon-btn menu" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button>
       <h1 id="title"><button class="brand" data-home aria-label="Hey Moorooka home"></button></h1>
-      <button type="button" class="pro" data-premium aria-label="Upgrade to Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20Z"/></svg><span>Upgrade</span></button>
       <button class="icon-btn newchat" data-look aria-label="Look something up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg></button>
     </div>
   </header>
@@ -930,7 +939,7 @@ The same box sits on the home page and at the top of Local jobs. */
       <div class="hero-in">
         <span class="when" id="when"></span>
         <h2 id="greet">G'day,<br>Moorooka.</h2>
-        <p class="lede">Get a hand, pick up some work, or find out what's on and who to call.</p>
+        <p class="lede"><span class="wide">Get a hand, pick up some work, or find out what's on and who to call.</span><span class="brief">Get a hand or pick up some work.</span></p>
         <form class="aj" data-askjob="home" autocomplete="off"></form>
       </div>
       <div class="hero-gap" aria-hidden="true"></div>
@@ -1066,6 +1075,7 @@ const fmtPhone = p => { const d=String(p).replace(/\D/g,""); if(d.length===10&&d
 const mapUrl = (name, addr) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((name? name+", ":"") + (addr||"Moorooka QLD"));
 const inFrame = (()=>{ try{ return window.top !== window; }catch(e){ return true; } })();
 const isDesktop = () => matchMedia("(min-width:900px)").matches;
+const phone = matchMedia("(max-width:699px)");   // the home page keeps to two buttons there, so the vet's sign fits on the screen
 async function copyText(t, msg){ try{ await navigator.clipboard.writeText(t); toast(msg||"Copied"); }catch(e){ toast("Couldn't copy here. Select the text instead."); } }
 async function shareText(t){
   if(navigator.share && !inFrame){ try{ await navigator.share({title:"Hey Moorooka", text:t}); return; }catch(e){ if(e && e.name==="AbortError") return; } }
@@ -1331,13 +1341,15 @@ board, and anything else opens as a page. */
 const ASKS = {
   post: {i:"plus", t:"Post a job", lab:"What do you need done?", ph:"Mow my lawn this Saturday, about $60", go:"Write my post", form:"Use a form",
     eg:["Mow my lawn this Saturday, $60","Help me move a couch on Sunday","Put together a flat-pack wardrobe","Clean my house before Christmas"]},
-  find: {i:"search", t:"Find work", lab:"What work are you after?", ph:"Gardening or odd jobs, free on weekends", go:"Find jobs", form:"Browse all",
+  find: {i:"search", t:"Find work", lab:"What work are you after?", ph:"Gardening or odd jobs on weekends", go:"Find jobs", form:"Browse all",
     eg:["Gardening or yard work this weekend","Moving and lifting, I have a ute","Cleaning jobs near Moorooka","Any small jobs going"]},
   offer: {i:"wrench", t:"Offer skills", lab:"What can you do?", ph:"I walk dogs around Moorooka, $25 an hour", go:"Write my post", form:"Use a form",
     eg:["I mow lawns on weekends, $50","I tutor maths, $45 an hour","I walk dogs around Moorooka","I'm handy and can hang shelves"]},
   look: {i:"calendar", t:"Look something up", lab:"What do you want to know?", ph:"What's on in Moorooka this weekend?", go:"Look it up", form:"Local businesses",
     eg:["What's on this weekend?","Who's our councillor?","Where's good for dinner tonight?","When do the bins go out?"]}};
 let askMode = "post";
+const growAsk = i => { if(i.id !== "aj-home") return; i.style.height = ""; if(phone.matches && i.value) i.style.height = Math.min(i.scrollHeight, 130) + "px"; };   // one line on a phone until there's more to show
+phone.addEventListener("change", () => { renderActs(); growAsk($("#aj-home")); });
 function renderActs(){
   const open = jobs ? jobs.filter(j => j.st === "open" && j.k === "want").length : 0;
   const nj = $("#nav-jobs"); nj.querySelector(".badge-n")?.remove(); if(open) nj.insertAdjacentHTML("beforeend", `<span class="badge-n" aria-label="${open} open">${open}</span>`);
@@ -1349,19 +1361,20 @@ function renderActs(){
         <div class="aj-row"><button type="button" class="aj-form"></button><button type="submit" class="aj-go" disabled></button></div></div>
         <div class="aj-eg" role="group" aria-label="Examples to try"></div>`;
       const inp = f.querySelector("textarea"), go = f.querySelector(".aj-go");
-      inp.addEventListener("input", () => { go.disabled = !inp.value.trim(); f.querySelector(".aj-say")?.remove(); });
+      inp.addEventListener("input", () => { growAsk(inp); go.disabled = !inp.value.trim(); f.querySelector(".aj-say")?.remove(); });
       inp.addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); f.requestSubmit(); } });
       f.addEventListener("submit", e => { e.preventDefault(); const t = inp.value.trim(); if(!t || busy) return; const mode = !home && askMode === "look" ? "post" : askMode;
-        inp.blur(); if(mode === "look"){ inp.value = ""; go.disabled = true; newChat(); return ask(t); } askJobs(f, mode, t); });
+        inp.blur(); if(mode === "look"){ inp.value = ""; growAsk(inp); go.disabled = true; newChat(); return ask(t); } askJobs(f, mode, t); });
       f.addEventListener("click", e => {
         const b = e.target.closest("button"); if(!b) return;
         if(b.dataset.ask3){ askMode = b.dataset.ask3; f.querySelector(".aj-say")?.remove(); if(!home){ jobSeg = askMode === "find" ? "want" : "all"; jobCat = "All"; jobFound = null; if(jobs) renderJobs(); } renderActs(); if(isDesktop()) inp.focus(); }
-        else if(b.dataset.eg){ inp.value = b.dataset.eg; go.disabled = false; inp.focus(); }
+        else if(b.dataset.eg){ inp.value = b.dataset.eg; growAsk(inp); go.disabled = false; inp.focus(); }
         else if(b.classList.contains("aj-form")) askMode === "look" && home ? showPage("local") : runAct(askMode === "look" ? "post" : askMode);
       });
     }
-    f.querySelector(".bubbles").innerHTML = Object.entries(ASKS).filter(([k]) => home || k !== "look").map(([k, x]) => `<button type="button" class="bub" data-ask3="${k}" aria-pressed="${k===mode}">${ico(x.i,2.1)}<span>${x.t}</span>${k==="find" && open ? `<span class="n" aria-label="${open} open">${open}</span>` : ""}</button>`).join("")
-      + (home ? `<button type="button" class="bub" data-act="profile">${ico(mine ? "person" : "hands",2.1)}<span>${mine ? "Your profile" : "Create a profile"}</span></button>` : "");
+    f.querySelector(".bubbles").innerHTML = Object.entries(ASKS).filter(([k]) => home ? !phone.matches || k === "post" || k === "find" || k === mode : k !== "look").map(([k, x]) => `<button type="button" class="bub" data-ask3="${k}" aria-pressed="${k===mode}">${ico(x.i,2.1)}<span>${x.t}</span>${k==="find" && open ? `<span class="n" aria-label="${open} open">${open}</span>` : ""}</button>`).join("")
+      + (home && !phone.matches ? `<button type="button" class="bub" data-act="profile">${ico(mine ? "person" : "hands",2.1)}<span>${mine ? "Your profile" : "Create a profile"}</span></button>` : "");
+    f.classList.toggle("slim", home && (mode === "post" || mode === "find"));
     f.querySelector("label").textContent = a.lab;
     f.querySelector("textarea").placeholder = a.ph;
     f.querySelector(".aj-form").textContent = a.form;
@@ -1376,7 +1389,7 @@ async function askJobs(f, mode, text){
   const inp = f.querySelector("textarea"), go = f.querySelector(".aj-go"), a = ASKS[mode];
   const say = m => { f.querySelector(".aj-say")?.remove(); if(m) f.querySelector(".aj-row").insertAdjacentHTML("beforebegin", `<p class="aj-say" role="status">${esc(m)}</p>`); };
   say(""); f.classList.add("wait"); go.disabled = true; go.textContent = mode === "find" ? "Finding jobs…" : "Writing it up…";
-  const done = keep => { f.classList.remove("wait"); if(!keep) inp.value = ""; go.disabled = !inp.value.trim(); go.textContent = a.go; };
+  const done = keep => { f.classList.remove("wait"); if(!keep) inp.value = ""; growAsk(inp); go.disabled = !inp.value.trim(); go.textContent = a.go; };
   if(mode === "find"){
     await ensureJobs();
     const open = (jobs||[]).filter(j => j.st === "open" && j.k === "want");
@@ -1931,7 +1944,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("click", e=>{
   const el = e.target.closest("[data-look],[data-junfind],[data-joffer],[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload],[data-jdraft],[data-jview],[data-jall],[data-act]");
   if(!el) return;
-  if(el.hasAttribute("data-newchat") || el.hasAttribute("data-home")) return newChat();
+  if(el.hasAttribute("data-newchat") || el.hasAttribute("data-home")){ if(phone.matches && (askMode === "look" || askMode === "offer")){ askMode = "post"; renderActs(); } return newChat(); }
   if(el.dataset.act) return runAct(el.dataset.act);
   if(el.dataset.jdraft) return useDraft(el.dataset.jdraft);
   if(el.dataset.jview) return openJob(el.dataset.jview);
@@ -2672,23 +2685,6 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 if(!standalone){ $("#promo").hidden = false; }
 $("#promo").onclick = openInstall;
 document.addEventListener("click", e => { if(e.target.closest("[data-install]")) openInstall(); });
-/* Premium (a stronger AI model for signed-in, paying people) isn't built yet. The free guide stays free for everyone.
-   The sheet makes it clear Premium is cost recovery only: a chargeback for AI costs, not a way to make money. */
-document.addEventListener("click", e => { if(e.target.closest("[data-premium]")) openPremium(); });
-function openPremium(){
-  setDrawer(false);
-  showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
-    <div class="sh-top"><span class="tile" style="--tl:#1F7A55;--td:#6FD3A2">${ico("heart",1.8)}</span><div><h3 id="sheetTitle">Premium</h3><span class="sub">Not for profit, just covering AI costs</span></div></div>
-    <div class="prose">
-      <p>Hey Moorooka is a free community guide, and the free version stays free for everyone.</p>
-      <h4>What Premium would be</h4>
-      <p>A smarter AI model for longer, more detailed answers. Every question to that model costs real money to run.</p>
-      <h4>Why it would cost anything</h4>
-      <ul><li>It isn't designed to make a profit</li><li>The price would only be a chargeback for what the AI costs to run, with nothing added on top</li><li>Premium isn't available yet, so nothing is charged today</li></ul>
-    </div>
-    <div class="actions"><button class="btn primary wide" id="premiumOk">Keep using the free guide</button></div></div>`);
-  $("#premiumOk").onclick = closeSheet;
-}
 $("#aboutBtn").onclick = openAbout;
 function openAbout(){
   setDrawer(false);
