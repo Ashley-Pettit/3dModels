@@ -4886,6 +4886,13 @@ Ash: "can you add arms and legs to the people. some missing legs".
   `townPlaneParts(colour, "person", look, true)` gives the legs as parts of their own. Everybody made with it has shoes.
 - **Players' legs** still don't move as they walk: only their arms do.
 
+**Players' own legs, later the same day.** Asked if players' legs should swing as well, Ash said "Yes but keep it low memory". You (once zoomed out) and your friends are made with `stride`, and `townStride` swings
+the legs from the hips against the arms, by how far you've gone. Friends' arms and legs go by how far their drawing has moved since the last frame, so nothing more is sent. A giant takes a third as many steps.
+
+- **Memory:** a pair of arms or legs is one shape used twice: the same numbers, and in Inverloch (whose `addParts` calls `onMesh`) the same copy on the graphics chip too. A player there takes 11.4 KB, down from
+  15.2 KB when the legs were part of the body and each arm had its own; in Moorooka and Logan it's 16.5 KB. Two more draws for each player you can see, no pictures and nothing to load.
+- The Mayor in Logan had his arms on the ground at his feet, as the walkers did. They hang from his shoulders now.
+
 ## Inverloch: driveways joined to the road (23 December 2026)
 
 Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the kerb: "Connect driveways properly in Inverloch".
@@ -5323,7 +5330,7 @@ Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at t
 - **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
 - **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
   along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
-- Market day keeps the same ways clear of stalls (`gladeWalkingRoute.segments`, `NATIVE_PATHS`), over the grass.
+- Market day kept the same ways clear of stalls until later that day ("Market day's stalls where they really are", below).
 
 ## Inverloch: the Market Day button is on the steps' side of its sign (23 December 2026)
 
@@ -5331,6 +5338,15 @@ Ash, with a picture: "fix this, button should be on other side of the sign. make
 
 - The stand had been turned round on 14 December ("Spin btn 180 but not stand") and stood behind the sign, its top sloping away from you. It keeps that turn and stands on the
   steps' side now (`LZ` in `invGladeMarketButton`, 0 rather than -1.24), so its top slopes down towards you as you read the sign over it. The paved pad goes with it.
+
+## Inverloch: Market day's stalls where they really are, and the button's slab (23 December 2026)
+
+Ash, with a picture of the lawn coming up through the button's slab: "fix concrete on market day". Then: "look through my whatsapp, try to position the stalls more accurately for market day".
+
+- **The stalls** are on the Lions' own 65 sites now, from the stall finder's peg measurements and GPS survey, 56 of them up (it was 32 at most). How, what it was checked against and which nine
+  are left out and why: `town3d/glade-soundshell.md`, "Market day". `node tools/inverloch/market_sites.mjs <market.json>` puts a new survey in.
+- **The slab** is level and the lawn climbs 49 cm across where it was. It sits on the highest ground under it now, its sides go down past the lowest, and it's 1.4 m further out from the
+  bank, where that's a 27 cm step at the low side. You stand on it (`T.pads`).
 
 ## Inverloch: Rescue 31 tied up along the jetty's landing (23 December 2026)
 
