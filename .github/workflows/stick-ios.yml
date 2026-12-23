@@ -16,19 +16,20 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      images: ${{ steps.p.outputs.images }}
+      sets: ${{ steps.p.outputs.sets }}
     steps:
       - uses: actions/checkout@v4
       - id: p
-        run: echo "images=$(jq -c .images tools/sticks/ios/params.json)" >> "$GITHUB_OUTPUT"
+        run: echo "sets=$(jq -c .sets tools/sticks/ios/params.json)" >> "$GITHUB_OUTPUT"
   sticks:
+    name: ${{ matrix.set.name }}
     needs: plan
     strategy:
       fail-fast: false
-      max-parallel: 2   # (the repo's other Mac jobs need room)
+      max-parallel: 3   # (the repo's other Mac jobs need room)
       matrix:
-        image: ${{ fromJson(needs.plan.outputs.images) }}
-    runs-on: ${{ matrix.image }}
+        set: ${{ fromJson(needs.plan.outputs.sets) }}
+    runs-on: ${{ matrix.set.image }}
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +41,7 @@ jobs:
           node-version: 22
       - name: Build the versions to test
         run: |
-          for b in $(jq -r .builds tools/sticks/ios/params.json | tr ',' ' '); do node tools/sticks/ios/build.mjs "$b" "$RUNNER_TEMP/sites" | tail -1 | tee -a "$RUNNER_TEMP/built"; done
+          for b in $(echo "${{ matrix.set.builds }}" | tr ',' ' '); do node tools/sticks/ios/build.mjs "$b" "$RUNNER_TEMP/sites" | tail -1 | tee -a "$RUNNER_TEMP/built"; done
       - name: What is on this Mac
         run: sw_vers; xcodebuild -version; ls /Applications | grep -i xcode; xcrun simctl list runtimes; xcrun simctl list devices available | grep -i iphone; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
       - name: Install Appium
@@ -52,7 +53,7 @@ jobs:
         id: wda
         with:
           path: ${{ runner.temp }}/wda
-          key: wda-sim-${{ matrix.image }}-${{ env.KEY }}
+          key: wda-sim-${{ matrix.set.image }}-${{ env.KEY }}
       - name: Build the part that makes the touches (Appium's WebDriverAgent)
         if: steps.wda.outputs.cache-hit != 'true'
         run: xcodebuild build-for-testing -project "$WDA/WebDriverAgent.xcodeproj" -scheme WebDriverAgentRunner -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/wda" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO | tail -3
@@ -78,16 +79,16 @@ jobs:
         env:
           OUT: ${{ runner.temp }}/out
           TOKEN: ${{ github.token }}
-          IMAGE: ${{ matrix.image }}
+          IMAGE: ${{ matrix.set.name }}
         run: |
           (while sleep 150; do bash tools/sticks/ios/put.sh >/dev/null 2>&1; done) &
           export CAPS="{\"appium:platformVersion\": \"$IOS\", \"appium:webDriverAgentUrl\": \"http://127.0.0.1:8100\", \"appium:isHeadless\": true, \"appium:simulatorStartupTimeout\": 600000, \"appium:reduceMotion\": false}"
           P=tools/sticks/ios/params.json; export ONLY="$(jq -r .only $P)" WAYS="$(jq -r '.ways // ""' $P)"
-          node tools/sticks/ios/run.mjs "$RUNNER_TEMP/sites" "$(paste -sd, "$RUNNER_TEMP/built")" "$(jq -r .towns $P)" "$(jq -r .runs $P)" "$(jq -r .hold $P)" 2>&1 | tee "$RUNNER_TEMP/out/run.log"
+          node tools/sticks/ios/run.mjs "$RUNNER_TEMP/sites" "$(paste -sd, "$RUNNER_TEMP/built")" "${{ matrix.set.towns }}" "$(jq -r .runs $P)" "$(jq -r .hold $P)" 2>&1 | tee "$RUNNER_TEMP/out/run.log"
       - name: What iOS said
         if: always()
         run: wc -l "$RUNNER_TEMP"/out/*.log; tail -c 3000 "$RUNNER_TEMP/out/appium.log"; true
       - name: Put the results on the stick-ios-results branch
         if: always()
-        env: { TOKEN: "${{ github.token }}", IMAGE: "${{ matrix.image }}" }
+        env: { TOKEN: "${{ github.token }}", IMAGE: "${{ matrix.set.name }}" }
         run: bash tools/sticks/ios/put.sh
