@@ -5188,6 +5188,25 @@ middle of a game.
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
 
+## Inverloch: what's behind you isn't drawn (24 December 2026)
+
+Ash: "Do a lag check of Inverloch model. What could we remove or optimise for best wins", then "Do 1 2 4 6 ... This is a high risk update". Counted at phone size on Medium, looking four ways from three spots
+in the shops, 1.88 million triangles went to the graphics chip each frame and 0.4 million of them were in view, or near enough to throw a shadow you'd see. The four parts are separate pull requests, **each merged by
+itself and played on Ash's iPhone before the next** (the 14 December rule in `CLAUDE.md`). This is the first.
+
+- **What was wrong:** three.js leaves a piece out only when all of it is off the screen. All the streets were one piece (193,000 triangles), the buildings were 900 m squares, and the pieces
+  `join-parts.mjs` makes are 480 m ones. Its note there says they're light, 250,000 triangles in all; there's a lot more in them now.
+- **Blocks** (`apply_blocks` in `tools/lidar/model_lidar.py`, model `?v=37`): as each piece is made, one with more triangles than a limit is halved across its longer side until every block is under it, or is small. What the app
+  adds: 9,000 triangles, 110 m. Buildings: 12,000, 150 m. Streets and their paint: 16,000, 200 m. Smaller blocks drop more triangles but are more pieces to draw. Handles still work: a part's blocks move, glow and go together.
+- **Left whole:** anything with an `onMesh` (kerbs, driveways, the construction worker's ground), see-through things, and the ground itself.
+
+| Medium, phone size, average of 12 views in the shops | before | now |
+|---|---|---|
+| triangles a frame (with shadows) | 1.92 million | 1.39 million |
+| pieces drawn a frame (with shadows) | 354 | 388 |
+
+The batches, below, more than takes the extra pieces back. Cutting takes about 0.4 s of a 50 s opening in the slow test browser. Test: `tools/test-inverloch-blocks.mjs` (every triangle in one block, unchanged, in the order it was in).
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
