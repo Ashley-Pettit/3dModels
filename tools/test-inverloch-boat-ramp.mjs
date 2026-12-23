@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { RAMP_LOT, RAMP_CLEAR, ROCKS, RAMP, rampAt, bays, roundRing, insideRing, noPeople, clearings } from "../town3d/inverloch-streets.mjs";
 
 const edge = RAMP_LOT.ring.map(([x, z]) => [x, z]);
@@ -30,12 +31,19 @@ test("every bay is on the asphalt, off the gardens and off its neighbours", () =
 });
 
 test("the ramp runs on from the car park, clear of the jetty and the pier", () => {
-  const [a, b] = [rampAt(RAMP.u0, RAMP.w0), rampAt(RAMP.u0, RAMP.apron)];
-  assert.ok(Math.hypot(a[0] - 332.5, a[1] + 143.1) < .1 && Math.hypot(b[0] - 347.4, b[1] + 148.6) < .1, "its top is the car park's edge");
-  assert.ok(RAMP.w0 < -1.42 && RAMP.w1 > -12.1 + 1.7, "between the jetty's side and the pier's"); assert.ok(Math.abs(RAMP.w0 - RAMP.w1 - 7.6) < 1e-9, "two lanes of 3.8 m");
+  const edgeOf = [[332.5, -143.1], [328.6, -141.7]], [a, b] = [rampAt(RAMP.u0, RAMP.w0), rampAt(RAMP.u0, RAMP.apron)], [p, q] = edgeOf;
+  const t = (a[0] - p[0]) / (q[0] - p[0]); assert.ok(t > 0 && t < 1 && Math.abs(p[1] + (q[1] - p[1]) * t - a[1]) < .1 && Math.hypot(b[0] - 347.4, b[1] + 148.6) < .1, "its top is the car park's edge");
+  assert.ok(RAMP.w0 > -1.42 && RAMP.w0 < 0 && RAMP.w1 < -12.1 + 1.71 && RAMP.w1 > -12.1, "right across, from under the jetty's side to under the pier's"); assert.ok(Math.abs(RAMP.w0 - RAMP.w1 - 9.2) < 1e-9, "two lanes of 4.5 m");
 });
 
 test("nobody stands in the car park or on the ramp, and the rocks keep off both", () => {
   for (const p of [[312, -225], [330, -160], rampAt(10, -6)]) assert.ok(noPeople(...p), String(p)); for (const p of [[250, -150], [360, -125], [380, -220], [0, 0]]) assert.ok(!noPeople(...p), String(p));
   for (const w of ROCKS) { assert.equal(w.toe.length, w.top.length); for (const p of [...w.toe, ...w.top]) assert.ok(!insideRing(edge, ...p), "rock on the asphalt: " + p); }
+});
+
+test("the rocks keep off the footpath along the foreshore, by a rock's width", () => {
+  const town = JSON.parse(readFileSync(new URL("../town3d/town.json", import.meta.url), "utf8")), R = town.roads.map(r => r[5]).find(r => r.includes(2714) && r.includes(-1388));
+  assert.ok(R, "the footpath"); const path = []; for (let i = 0; i < R.length; i += 2) path.push([R[i] / 10, R[i + 1] / 10]);
+  const near = p => Math.min(...path.slice(1).map((b, i) => { const a = path[i], u = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2))); return Math.hypot(p[0] - a[0] - u[0] * t, p[1] - a[1] - u[1] * t); }));
+  for (const w of ROCKS) for (const line of [w.toe, w.top]) for (let i = 0; i + 1 < line.length; i++) for (let t = 0; t <= 1; t += .1) { const p = line[i].map((v, k) => v + (line[i + 1][k] - v) * t); assert.ok(near(p) > 2, `rocks at ${p.map(v => v.toFixed(1))} are ${near(p).toFixed(1)} m from the middle of the path`); }
 });

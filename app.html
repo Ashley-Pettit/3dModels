@@ -20694,7 +20694,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=4", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=5", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -57270,7 +57270,7 @@ const handle = async (m, post) => {
     const bearing = Math.atan2(10.6, 28.8), dx = Math.sin(bearing), dz = Math.cos(bearing);
     const at = (along, west) => [shoreX + along * dx - west * dz, shoreZ + along * dz + west * dx];
     const high = 3, low = 1.05; // Awarded AHD levels of 2.00 and 0.70 m in Explore's 1.5× height scale.
-    const access = -8, entry = model.groundAt(...at(access, 0)) + 0.06;
+    const access = -8, entry = model.groundAt(...at(access, 0)) + 0.15;  // (as high as the asphalt it comes off)
     const stairsStart = length - 2.8, landingStart = 4.7, landingEnd = 15, steps = 8;
     const riseAt = u => high + (entry - high) * Math.max(0, u / access);
     const stepWidth = (landingStart - half) / steps;
@@ -57302,7 +57302,9 @@ const handle = async (m, post) => {
       collisionBox((u0 + u1) / 2, v, u1 - u0, 0.09);
     };
 
-    prism(access, 0, -half, half, entry, high, 0.18, 0xa5a399);
+    // (what the path to it stands on. Its concrete is drawn with the ramp's, installRamp in town3d/inverloch-streets.mjs, lying on the ground as that's drawn:
+    // at a true height the grass came up through its corner on Ultra. Ash, 23 December 2026: "fix broken concrete")
+    prism(access + 0.6, 0, -half + 0.05, half - 0.05, entry - 0.3, high - 0.2, 0.3, 0xa5a399);
     for (let u = 0; u < length; u += 1.25) {
       const end = Math.min(length, u + 1.25);
       prism(u, end, -half, half, high, high, 0.21, (u / 1.25) % 2 ? 0x42484a : 0x484f50);
