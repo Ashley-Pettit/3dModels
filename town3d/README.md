@@ -5509,11 +5509,29 @@ edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further 
   cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
   older model doesn't ask for any of it.
 - **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
-  others are by eye), the stairs at Eagles Nest and Shack Bay, the lookout, the shelter, a sign at each car park. You can't walk through the rock.
+  others are by eye), the stairs at Eagles Nest and Shack Bay, a sign at each car park (the lookout is `inverloch-lookout.mjs`'s now). You can't walk through the rock.
 - **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
   the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
 - **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
 
+## Inverloch: Eagles Nest's 2026 lookout, the RACV resort, and the foreshore caravan park (23 December 2026)
+
+Ash: "Polish the lookout to eagles nest, the carpark near it and the RACV club", then "Add the caravan park to Inverloch". Three modules on one small kit (`west-kit.mjs`: walls, roofs, glass, rails, bushes,
+paths that lie on the ground), each a few draws, all made as the town loads and nothing after.
+
+| Module | What it draws | Where it's from |
+| --- | --- | --- |
+| `inverloch-lookout.mjs` | the walkway and deck (you walk on them: `deckAt`), lawns, gravel, the round of concrete, the second lookout, the headland's scrub | the Sentinel-Times' photos of 9 September 2026 and Parks Victoria's drawing, looked at; the path is OpenStreetMap's |
+| `inverloch-racv.mjs` | the main building, wings, 19 cabins, 23 villas, playground, pillow, planting | a satellite picture of 27 January 2026 for where; the resort's own photos, looked at, for how |
+| `inverloch-caravan-park.mjs` | 72 vans, 19 tents, tracks, six buildings, trees, sign | OpenStreetMap for the park; a satellite picture of 23 February 2025 for where each van and building was |
+
+- **The car parks** (Eagles Nest, RACV front, RACV east) are in `tools/inverloch/lots.py` with the rest. It knows the wider ground's cars now, to tidy them.
+- **What the model had there:** its boxes for the villas are left out by `gone` (so no roof after them changes colour), houses, cabins and trees by `pins` and `clearings`. If a cabin or villa moves,
+  run `python3 tools/inverloch/racv_trees.py`.
+- **Not in it, or not known:** the artwork at the lookout (it's the artists' own) and the shelter due there in late October 2026 (no photo found); where the second lookout and the round of concrete are is
+  worked out from one photo from the air (3 m or so). Heights at the RACV are by eye. The long building by its courts is still the model's own. In the caravan park, which building is which, what each van looks
+  like and which way it points are made up; the picture is nearly two years old.
+- About 106,000 triangles in all, in 11 draws. **Not confirmed on Ash's iPhone yet.** To take one out, leave its import out (`looking`, `resorting`, `camping`).
 ## Inverloch: inside the arcade at 10 A'Beckett Street (23 December 2026)
 
 Ash, with a picture from the street: "try to render inside this arcade, look for photos online"; then "free choice is not there anymore" and "for 3d modelling always ignore sources more than 2
