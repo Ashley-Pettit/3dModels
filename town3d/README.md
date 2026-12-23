@@ -4969,3 +4969,18 @@ middle of a game.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
+
+## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
+
+From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
+
+- **Signs that hang level.** A part made with `flat: true` in `townModelExtras` keeps its heights off the sea, not off the ground (`onGround: false`). The bakery's sign was levelled with
+  `groundAt`, but at Ultra the ground is drawn up to 10 cm away from that, so it still leaned. In the shop rows `level: true` puts everything over the glass at the height of the footpath
+  half way along the shop, and `level: "a name"` puts every shop with that name at one height. `oneSign` leaves off the second one up on the wall.
+- **The row:** no shop to let. `inlet` is Inlet Fish & Chips' own front (`inlet()`), `brick` the black parapet and curled verandah of the next two (`PARADE`), with a piece between runs at each corner.
+  The signs' own art is `ART`, in the picture the rows already share (144 rows taller: about 1.5 MB).
+- **FoodWorks:** everything is counted from `FB`, the ground by its sign. `through()` draws the roof edge and the awning through a few points, in metres from the street corner.
+- **The car park:** the aisles stand 0.18 m over the bays, and their edge showed as a black line. The tar slopes up to them over 1.3 m, found from `roadSurfaceAt`, and starts 0.3 m in from the edge.
+- **One footpath** on Reilly Street by the car park, where the town centre's and the model's own overlapped (`invCentreFootpaths`).
+- **Parked cars** (`apply_park_flat` in `tools/lidar/model_lidar.py`, model `?v=25`): 1,068 of 1,814 stood with a wheel or two off the edge of the asphalt, 0.3 m lower. Each is drawn as far over as it
+  needs, 0.3 m for nearly all. Its place in the list, which edits and other players know it by, hasn't changed.
