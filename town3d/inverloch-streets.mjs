@@ -13,7 +13,8 @@
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
 import { LOTS } from "./inverloch-lots.mjs?v=2";    // (raise these when the files change)
-import { LINES, SKIP } from "./inverloch-lines.mjs?v=2";
+import { LINES, SKIP } from "./inverloch-lines.mjs?v=3";
+import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const ASPHALT = 0x44484d, GRAVEL = 0xb09f80, LINE = 0xf2f0e6, KERB = 0xd9d4c9, KERB_SIDE = 0xb3aea3, CONCRETE = 0xb4b3ab, SOIL = 0x6b5a45, LOG = 0x8a7458;
@@ -262,6 +263,23 @@ export function installLots(THREE, m, { grid } = {}) {
 
 // Does an unbroken line take the place of the model's own dash that starts here? (The model asks as it lays the streets: globalThis.anNoDash)
 export function noDash(x, z) { for (let i = 0; i < SKIP.length; i += 2) if (Math.abs(SKIP[i] / 10 - x) < .6 && Math.abs(SKIP[i + 1] / 10 - z) < .6) return true; return false; }
+
+// Powlett Street's roundabout on the highway (tools/inverloch/approaches.py works it out): the asphalt that fills its edges out smooth, and grass islands
+// between the lanes, 15 cm over the road, with a kerb. Ash, 23 December 2026: "I don't like the gravel look, use grass or road as appropriate"; "Barrier is too
+// high" (they were concrete, 0.6 m over it); "Fix grass rendering on concrete" (the model's own island came up through that: it leaves this one's out, ownIslands)
+export const ownIslands = (x, z) => Math.hypot(x - HUB[0], z - HUB[1]) < 3;
+export function installApproach(THREE, m, { asphalt = ASPHALT, lawn } = {}) {
+  const col = new THREE.Color(), rgb = hex => { col.setHex(hex); return [col.r, col.g, col.b]; }, ROAD = .34, HIGH = ROAD + .15;  // (metres over the ground: the model lays this asphalt 0.34 m up)
+  const at = (list, y) => { const out = new Float32Array(list.length / 2 * 3); for (let i = 0; i < list.length; i += 2) out.set([list[i] / 100, y, list[i + 1] / 100], i / 2 * 3); return out; };
+  const P = [], C = [], quad = (a, b, c, d, t) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) C.push(...t); }, top = rgb(KERB), face = rgb(KERB_SIDE);
+  for (const r of RIMS) { const n = r.length / 2, p = i => [r[(i + n) % n * 2] / 100, r[(i + n) % n * 2 + 1] / 100]; let area = 0; for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1); area += a[0] * b[1] - b[0] * a[1]; }
+    const into = [...Array(n)].map((_, i) => { const a = p(i - 1), b = p(i + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, s = Math.sign(area) / l; return [-(b[1] - a[1]) * s, (b[0] - a[0]) * s]; });
+    for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1), u = into[i], v = into[(i + 1) % n], q = (e, w, d, y) => [e[0] + w[0] * d, y, e[1] + w[1] * d];
+      quad(q(a, u, 0, ROAD - .1), q(b, v, 0, ROAD - .1), q(b, v, .03, HIGH), q(a, u, .03, HIGH), face); quad(q(a, u, .03, HIGH), q(b, v, .03, HIGH), q(b, v, .2, HIGH), q(a, u, .2, HIGH), top); } }
+  const part = { doubleSide: true, matrix: I4, onGround: true, roughness: .94 };
+  m.addParts([{ ...part, positions: at(FILL, ROAD - .015), color: rgb(asphalt), wetAsphalt: true }, { ...part, positions: at(HOLLOW, .285), color: rgb(asphalt), wetAsphalt: true }, { ...part, positions: at(TOPS, HIGH - .02), color: [.105, .215, .052], roughness: .96, onMesh: lawn }, { ...part, positions: new Float32Array(P), colors: new Float32Array(C) }]);
+  return { islands: RIMS.length, triangles: (FILL.length + TOPS.length) / 6 + P.length / 9 };
+}
 
 // The road paint (tools/inverloch/road-lines.mjs works it out and packs it): two triangles a stroke, for the model to lay on the road
 export function roadLines() {

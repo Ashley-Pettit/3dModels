@@ -406,6 +406,20 @@ def apply_bits(b):
     return b
 
 
+ISLANDS_MARK = "/*anOwnIslands1*/"
+
+
+def apply_own_islands(b):
+    """Inverloch's: the model leaves out a roundabout's splitter islands where the app has its own (globalThis.anOwnIslands(x, z) with its middle:
+    town3d/inverloch-streets.mjs, installApproach). Its own came up through them."""
+    if ISLANDS_MARK in b:
+        return b
+    r = re.compile(r"(function [\w$]+\([\w$]+,([\w$]+),([\w$]+)\)\{)(const ([\w$]+)=\(([\w$]+),([\w$]+),([\w$]+)\)=>\2\.yAt\(\6,\7\)\+\3\.lift\+\8;[\w$]+\.frame\(\),\3\.entries\.forEach\()")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find the roundabouts' splitter islands (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: "%s%sif(globalThis.anOwnIslands?.(%s.x,%s.z))return;%s" % (q.group(1), ISLANDS_MARK, q.group(3), q.group(3), q.group(4)), b, count=1)
+
+
 CORNER_MARK = "/*anCornerPosts1*/"
 
 
@@ -454,7 +468,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))
+            out = apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

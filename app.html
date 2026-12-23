@@ -2392,7 +2392,7 @@ body.bsdrive .bs-fly-tip { display: none !important; }
   .bs-keys-x:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
   .bs-keys.off { padding: 0; }
   .bs-keys.off .bs-keys-q, .bs-keys.off .bs-keys-now, .bs-keys.off .bs-keys-h { display: none; }
-  .bs-keys.off .bs-keys-x { position: static; width: auto; height: auto; padding: 8px 12px; background: none; font: 700 0.78rem/1 var(--ui); }
+  .bs-keys.off .bs-keys-x { position: static; width: auto; height: auto; padding: 6px 10px; background: none; font: 700 0.7rem/1 var(--ui); }
 }
 /* On a desktop, the key that does the same as a button sits at its bottom right corner as a small keycap (Ash, 14 November 2026:
    "place the hotkeys on desktop at the bottom right of things desktop only. Like n for street names") */
@@ -12866,8 +12866,8 @@ const handle = async (m, post) => {
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
-  // as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
-  const GO_TURN = 1.6, GO_PAST = 1, goEase = p => { const q = p ** 0.75; return q * q * (3 - 2 * q); };
+  // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
+  const GO_TURN = 1.2, GO_PAST = 2, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -12924,8 +12924,9 @@ const handle = async (m, post) => {
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
     const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
-      // the camera on a click or tap to walk: one turn over 1.6 s (or the walk, if that's shorter), from the way you faced to the way you clicked and as
-      // far again past it (Ash, 23 December 2026: "Pivot even Stronger: ends 100% past where you tapped"; it was 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.6 s. It was 50% further, over
+      // the camera on a click or tap to walk: one turn over 1.2 s (or the walk, if that's shorter), from the way you faced to the way you clicked and
+      // twice as far again past it (Ash, 23 December 2026: "increase the pivot by another x2 and sooner still"; it was as far again, half way round in 0.6 s: "Pivot
+      // even Stronger: ends 100% past where you tapped", and 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.4 s. It was 50% further, over
       // 2.5 s, half way in 1.25 (Ash, 23 December 2026: "Increase the pivot to 150%, and make it turn earlier"; 21 December, "Dial up the pivot so it's
       // x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
       // "if i click to my right, i need to end up looking a bit more to my right", then "remove the chase thing you first did. Then with the
@@ -12935,7 +12936,8 @@ const handle = async (m, post) => {
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
         G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + GO_PAST), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
-      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, 1);
+      // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
+      const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
       if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
         if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
@@ -13307,7 +13309,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=22", assets: TOWN3D, place: "inv", pre: ["town.json?v=22301ea3", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=23", assets: TOWN3D, place: "inv", pre: ["town.json?v=ce90781a", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=31",
@@ -20699,7 +20701,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=5", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=7", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20711,7 +20713,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=0a9d74ad", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=8849ef0a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -20719,7 +20721,7 @@ const handle = async (m, post) => {
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
-      if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; globalThis.anNoDash = streetsAsset.noDash; }  // (the model asks as it places its people, and as it paints its centre lines)
+      if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); globalThis.anNoPeople = streetsAsset.noPeople; globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -21112,6 +21114,7 @@ const handle = async (m, post) => {
           T.deckAt = (x, z) => before?.(x, z) ?? R.deckAt(x, z);  // (over the rocks beside it)
           const L = T.invLots = streetsAsset.installLots(BS.B.THREE, m, o); mine.push(streetsAsset.surfPark); m.addCars?.([...R.cars, ...L.cars]);  // (in one go: each lot of cars added is more to draw)
         } catch (e) { console.warn("Inverloch: the boat ramp and car parks could not be added", e); }
+        if (streetsAsset?.installApproach && m.addParts) try { streetsAsset.installApproach(BS.B.THREE, m, { asphalt: INV_ASPHALT, lawn: townGroundShade(1) }); } catch (e) { console.warn("Inverloch: the highway's roundabout could not be finished", e); }
         if (inv && m.addParts) try { invBeachTeepees(T, m, BS.B.THREE); } catch (e) { console.warn("Inverloch: the beach teepees could not be added", e); }
         if (inv && m.addParts) invLindseyClose1(T, m, BS.B.THREE);
         if (inv && m.addParts) invTamaraCrescent139To145(T, m, BS.B.THREE);
@@ -24999,7 +25002,7 @@ const handle = async (m, post) => {
       [-666,-1126.8,-1118.6], [-650,-1129.4,-1120.4], [-635,-1131.8,-1123.6], [-613,-1135.8,-1129],
       [-598,-1138.4,-1132.9], [-561,-1145,-1142.7], [-533.9,-1149.9,-1149.9],
     ];
-    const seal = [], paint = [], concrete = [], kerbs = [];
+    const seal = [], paint = [];
     const quad = (out, a, b, c, d) => out.push(...a,...b,...c,...a,...c,...d);
     // Sample the height once at each end of a stroke. Clipping every line against the
     // road mesh would create tens of thousands of triangles along the approach.
@@ -25032,8 +25035,8 @@ const handle = async (m, post) => {
             const open = opening((x+last.x)/2);
             if (x < -762 || x > -681) {
               for (const side of [-1,1]) {
-                if (open?.[2] !== side) line(paint, [last.x,last.mid+side*last.edge], [x,mid+side*edge], .16);
-                if (!open && (side < 0 || spread > .08 || last.spread > .08))
+                if (open?.[2] !== side && (x < -867 || last.x > -571)) line(paint, [last.x,last.mid+side*last.edge], [x,mid+side*edge], .16);  // (nearer the roundabout: approaches.py's)
+                if (!open && (x < -822 || last.x > -618) && (side < 0 || spread > .08 || last.spread > .08))  // (not beside the islands: they have a kerb)
                   line(paint, [last.x,last.mid+side*last.spread], [x,mid+side*spread], .15);
               }
               if (spread > .95 && x >= nextHatch && x < -825 && !opening(x,2)) {
@@ -25056,57 +25059,14 @@ const handle = async (m, post) => {
         for (let i=0; i<n; i++) line(paint,at(i),at(i+1),.16);
       }
     }
-    // Fill the small triangles between the roundabout and the four noses of the splitters.
-    // Stop inside the circulating lane so the central lawn stays clear.
-    for (const [x,z,u,v] of [[-738,-1141,-719.4,-1147],[-712,-1074,-696,-1087],
-                             [-762,-1109,-751,-1090],[-695,-1128,-685,-1108]]) {
-      const inner = (a,b) => [-723.3+(a+723.3)*.69,.324,-1108.5+(b+1108.5)*.69];
-      quad(seal,[x,.324,z],[u,.324,v],inner(u,v),inner(x,z));
-    }
-    // Trace the outside of the model's four raised splitters. Each gets a single continuous
-    // concrete top above the intersecting green triangles, with a narrow light kerb.
-    const splitters = [
-      [[-697.3,-1125.0], [-697.4,-1124.4], [-696.9,-1122.9], [-694.5,-1118.5], [-691.5,-1114.3], [-690.4,-1113.0],
-       [-689.7,-1112.7], [-683.2,-1116.7], [-676.4,-1119.3], [-664.1,-1121.7], [-649.9,-1123.4], [-634.3,-1126.7],
-       [-618.5,-1130.6], [-618.8,-1131.8], [-634.7,-1128.9], [-664.5,-1124.1], [-673.4,-1123.1], [-685.7,-1123.3],
-       [-688.3,-1123.8]],
-      [[-698.4,-1083.3], [-699.6,-1088.8], [-700.3,-1088.7], [-703.0,-1086.2], [-706.5,-1082.0], [-708.6,-1078.5],
-       [-708.7,-1077.8], [-706.8,-1076.2], [-701.3,-1070.0], [-692.1,-1057.6], [-673.8,-1036.7], [-673.4,-1037.0],
-       [-679.2,-1046.4], [-687.2,-1057.9], [-692.5,-1066.6], [-696.7,-1076.5]],
-      [[-731.2,-1151.3], [-733.7,-1141.6], [-735.3,-1137.1], [-734.7,-1136.9], [-733.3,-1137.2], [-728.9,-1139.0],
-       [-724.7,-1141.4], [-723.4,-1142.3], [-723.0,-1143.0], [-726.9,-1153.2], [-728.1,-1159.7], [-728.3,-1167.2],
-       [-727.5,-1175.0], [-727.3,-1185.0], [-727.6,-1203.2], [-728.0,-1203.2], [-728.8,-1191.2], [-728.8,-1171.8],
-       [-729.6,-1160.2], [-730.5,-1152.8]],
-      [[-821.6,-1090.1], [-820.9,-1087.7], [-800.8,-1091.3], [-781.7,-1094.1], [-770.3,-1095.4], [-765.6,-1095.6],
-       [-759.6,-1095.2], [-752.2,-1093.7], [-749.4,-1093.0], [-749.4,-1093.6], [-751.0,-1097.1], [-754.1,-1101.6],
-       [-756.7,-1104.7], [-757.4,-1105.1], [-761.7,-1102.8], [-771.3,-1099.4], [-780.2,-1097.9], [-795.7,-1096.5],
-       [-807.2,-1094.3]]
-    ];
-    // The old tops bridge dips in the ground by up to 17, 20, 8 and 11 cm respectively.
-    // Allow 3 cm clearance over each and return the outer faces down to the bitumen. Then 25 cm more: with only a few centimetres
-    // over the ground, from further off the ground won and came through the concrete as green shards that changed with the view
-    // (Ash, 20 December 2026: "it's to do with view distance ... at certain views it's correct at others it's wrong"); 0.18 m still
-    // let a corner of the Wonthaggi Road nose through, 0.25 m cleared every view tried.
-    splitters.forEach((ring,k) => {
-      const top = .49 + [.20,.23,.11,.14][k] + .25;
-      const points = ring.map(([x,z]) => new THREE.Vector2(x,z));
-      for (const face of THREE.ShapeUtils.triangulateShape(points, []))
-        for (const i of face) concrete.push(ring[i][0], top, ring[i][1]);
-      ring.forEach(([x,z],i) => {
-        const [u,v] = ring[(i+1)%ring.length];
-        // The native seal finishes about half a metre short of the kerb on both sides.
-        line(seal,[x,z],[u,v],1.6,.29);
-        line(kerbs,[x,z],[u,v],.19,top+.016);
-        quad(kerbs,[x,.24,z],[x,top,z],[u,top,v],[u,.24,v]);
-      });
-    });
+    // (Powlett Street's roundabout: its islands, what fills its edges out and its lines are installApproach's, in town3d/inverloch-streets.mjs. They were here
+    // until 23 December 2026, pale concrete with its top 0.6 m over the road. Ash: "Barrier is too high", "I don't like the gravel look, use grass or road")
     const matrix = new THREE.Matrix4().elements;
     const part = (positions, colour) => ({positions:new Float32Array(positions), color:new THREE.Color(colour).toArray(),
       matrix, roughness:.94, doubleSide:true, onGround:true});
     // (the lines laid on the road surface by the model itself, roadOverlay: set 6 cm over it at each end of a 3 m stroke, they sank into
     // the road between and broke up further off, Ash, 20 December 2026: "Fix issue with render distance")
-    m.addParts([{...part(seal,INV_ASPHALT), wetAsphalt:true}, {...part(paint,INV_LINE), onGround:false, unlit:true, roadOverlay:true},
-      part(concrete,0xc4bfb1), part(kerbs,0xeee9dc)]);
+    m.addParts([{...part(seal,INV_ASPHALT), wetAsphalt:true}, {...part(paint,INV_LINE), onGround:false, unlit:true, roadOverlay:true}]);
   }
 
   // The roundabout on the farmland edge at (259, -1330) (Ash, 21 December 2026: "fix road lines and fix issues with 2 diff road colours and
@@ -26570,6 +26530,12 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["The surf beach car park, from Street View", "One smooth car park in place of the jagged patches: 34 marked bays, one of them accessible, the give way out to Surf Parade, bollards along the surf club's concrete, tea-tree along Surf Parade, picnic tables and the club's yellow trailer", -2451.6, 1000.5, -2.5, -0.08],
+    ["The big roundabout: roads that join up, and lines that run on", "Drive in from Powlett Street, the highway or the Kongwak road. The road is one smooth width into the roundabout, the edge lines run on without a break, and nothing pinches in", -648, -1000, 0.54, -0.12],
+    ["Low grass islands by the big roundabout", "The islands between the lanes are mown grass with a low kerb, where they were tall and gravel grey. No grass comes up through the road", -826, -1091, -1.446, -0.12],
+    ["A'Beckett Street: no grey patch", "By the little island at the hotel, the pale wedge in the middle of the road is road. The half a dash up the street is a whole one", -66, -338, -2.102, -0.16],
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", -1620, -40.3, 1.440, -0.12],
+    ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", -159.3, -346.5, 3.02, .05],
+    ["Half the street parking is in driveways", "209 of the 418 cars parked along the streets are up a driveway now, the ones blocking somebody's driveway first. The streets have more room to drive, and you can still get in any of them.", 171.3, -250.9, 1.158, -0.05],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", -159.3, -346.5, 3.02, .05],
     ["Vendors from 20 cm further", "The locals start talking from 1.5 m on foot, where it was 1.3. The same in every town", -159.3, -346.5, 3.02, .05],
     ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", -159.3, -346.5, 3.02, .05],
@@ -26593,7 +26559,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", -159.3, -346.5, 3.02, .05],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", -159.3, -346.5, 3.02, .05],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", -159.3, -346.5, 3.02, .05],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", -1620, -40.3, 1.440, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", -159.3, -346.5, 3.02, .05],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", -159.3, -346.5, 3.02, .05],
     ["Cars go left round the roundabouts", "Every car goes round clockwise now, as we drive here. The rings were being treated as two-way, so they could go either way. Bayview Avenue and Williams Street is a good one to watch.", 12, -586, 0.738, -0.15],
@@ -26798,6 +26763,8 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
+    ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", 390.5, 44.5, -2.486, -0.12],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 20 cm further", "The locals start talking from 1.5 m on foot, where it was 1.3. The same in every town", 390.5, 44.5, -2.486, -0.12],
     ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", 390.5, 44.5, -2.486, -0.12],
@@ -26813,7 +26780,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", 390.5, 44.5, -2.486, -0.12],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", 390.5, 44.5, -2.486, -0.12],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", 390.5, 44.5, -2.486, -0.12],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
@@ -26871,6 +26837,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
+    ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", -223.64, -466.56, 1.401, -.06],
+    ["Half the street parking is in driveways", "1,012 of the 2,025 cars parked along the streets are up a driveway now, the ones blocking somebody's driveway first. The streets have more room to drive, and you can still get in any of them.", 211.1, -148.6, 2.697, -0.05],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", -223.64, -466.56, 1.401, -.06],
     ["Vendors from 20 cm further", "The locals start talking from 1.5 m on foot, where it was 1.3. The same in every town", -223.64, -466.56, 1.401, -.06],
     ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", 390.5, 44.5, -2.486, -0.12],
@@ -26888,7 +26857,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", 390.5, 44.5, -2.486, -0.12],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", 390.5, 44.5, -2.486, -0.12],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", 390.5, 44.5, -2.486, -0.12],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
@@ -61970,17 +61938,14 @@ float anNoise(vec2 p) {
       float litter = anHash(floor(w * 21.0)) * 0.6 + anNoise(w * 12.0 + 4.0) * 0.4;
       c = mix(vec3(0.118, 0.085, 0.058), vec3(0.095, 0.082, 0.055), 0.4) * mix(1.0, 0.78 + 0.44 * lumps, mid) * (1.0 + (litter - 0.5) * 0.55 * fine);`,
   };
-  function townEditsShim(T, m, cfg) {
-    const COL = { 1: [0.30, 0.50, 0.22], 2: [0.15, 0.15, 0.16], 3: [0.62, 0.61, 0.57] }, drape = cfg.place === "inv", LIFT = cfg.place === "logan" ? 0.36 : 0.06;
-    const lin = h => [16, 8, 0].map(sh => { const c = (h >> sh & 255) / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });  // (a colour as the model takes it)
-    const INV_COL = { 1: [0.105, 0.215, 0.052], 2: lin(0x44494d), 3: [0.50, 0.485, 0.435], 4: [0.108, 0.084, 0.057], 5: [0.082, 0.086, 0.094] }, MARK = lin(0xf2f0e6);
-    // a part laid over the ground: lit as flat ground (the model's overlays come without normals), in the ground's shadows
-    const up = mesh => { const g = mesh.geometry, pos = g.getAttribute("position"); if (pos && !g.getAttribute("normal")) { const n = pos.clone(), a = n.array; for (let i = 0; i + 2 < a.length; i += 3) { a[i] = 0; a[i + 1] = 1; a[i + 2] = 0; } g.setAttribute("normal", n); } mesh.receiveShadow = true; mesh.castShadow = false; };
-    const shade = k => mesh => { up(mesh); const mat = mesh.material; if (!mat || !TOWN_GROUND[k]) return;
-      mat.roughness = 0.96; mat.customProgramCacheKey = () => "anTownGround" + k;
-      mat.onBeforeCompile = sh => {
-        sh.vertexShader = "varying vec2 vAnW;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvAnW = (modelMatrix * vec4(transformed, 1.0)).xz;");
-        sh.fragmentShader = "varying vec2 vAnW;\n" + TOWN_GROUND_NOISE + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+  // (the pencil's ground, and the grass on the highway's islands: installApproach)
+  // a part laid over the ground: lit as flat ground (the model's overlays come without normals), in the ground's shadows
+  const townGroundUp = mesh => { const g = mesh.geometry, pos = g.getAttribute("position"); if (pos && !g.getAttribute("normal")) { const n = pos.clone(), a = n.array; for (let i = 0; i + 2 < a.length; i += 3) { a[i] = 0; a[i + 1] = 1; a[i + 2] = 0; } g.setAttribute("normal", n); } mesh.receiveShadow = true; mesh.castShadow = false; };
+  const townGroundShade = k => mesh => { townGroundUp(mesh); const mat = mesh.material; if (!mat || !TOWN_GROUND[k]) return;
+    mat.roughness = 0.96; mat.customProgramCacheKey = () => "anTownGround" + k;
+    mat.onBeforeCompile = sh => {
+      sh.vertexShader = "varying vec2 vAnW;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvAnW = (modelMatrix * vec4(transformed, 1.0)).xz;");
+      sh.fragmentShader = "varying vec2 vAnW;\n" + TOWN_GROUND_NOISE + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
 {
   vec2 w = vAnW, rx = dFdx(w), rz = dFdy(w);
   float reach = sqrt(max(dot(rx, rx), dot(rz, rz)));
@@ -61989,7 +61954,12 @@ float anNoise(vec2 p) {
   ${TOWN_GROUND[k]}
   diffuseColor.rgb = c;
 }`); };
-      mat.needsUpdate = true; };
+    mat.needsUpdate = true; };
+  function townEditsShim(T, m, cfg) {
+    const COL = { 1: [0.30, 0.50, 0.22], 2: [0.15, 0.15, 0.16], 3: [0.62, 0.61, 0.57] }, drape = cfg.place === "inv", LIFT = cfg.place === "logan" ? 0.36 : 0.06;
+    const lin = h => [16, 8, 0].map(sh => { const c = (h >> sh & 255) / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });  // (a colour as the model takes it)
+    const INV_COL = { 1: [0.105, 0.215, 0.052], 2: lin(0x44494d), 3: [0.50, 0.485, 0.435], 4: [0.108, 0.084, 0.057], 5: [0.082, 0.086, 0.094] }, MARK = lin(0xf2f0e6);
+    const up = townGroundUp, shade = townGroundShade;
     const onTop = mesh => { up(mesh); if (mesh.material) { mesh.material.polygonOffset = true; mesh.material.polygonOffsetFactor = -6; mesh.material.polygonOffsetUnits = -20; } };  // (lines over the asphalt they're painted on)
     const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], have = new Map();
     const y = (x, z) => (m.groundAt?.(x, z) ?? 0) + LIFT;  // (Inverloch's model lays them over its ground and its roads itself: roadOverlay, as the GPS's line)
@@ -76674,16 +76644,17 @@ float anNoise(vec2 p) {
     KEYS.pigeon = [[["W", "A", "S", "D"], "Walk, or fly, that way from where you're looking"], [["Space"], "Flap: take off, and fly up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]];
     // (only the sky rings' count and way: no tips bottom left, Ash, 16 November 2026, "The bottom left tooltips other that ? Aren't needed")
     const hint = text0 => { const text = /^Ring \d/.test(text0 || "") ? text0 : ""; if (keysNow.textContent !== text) { keysNow.textContent = text; if (touch) keysBox.hidden = !text; } };
-    // (closed in one thing, it stays closed only in that kind of thing: closing it in the car or on foot no longer hides it in the plane and
-    // the helicopter, where it opens until closed there. Ash, 27 November 2026, "Show the keys bottom left when in helicopter or plane")
-    const keysH = $("bsKeysH"), keysGroup = k => /^(car|bus|gold)$/.test(k || "") ? "car" : k || "walk"; let keysKind = null;
-    // (open every time now, whatever was closed before: closing it only tucks it down to its Controls tab, bottom left, until you're in
-    // something else. Ash, 3 December 2026, "Keep the controls bottom left all the time on pc")
-    const keysShut = new Set(), keysX = $("bsKeysX"), keysHid = () => keysShut.has(keysGroup(keysKind));
+    const keysH = $("bsKeysH"); let keysKind = null;
+    // (closing it is a choice now, kept in this browser: it stays down to its small Controls tab on foot, in everything you drive or fly and
+    // on your next visit, until you click the tab. It opened again in each new thing before that, and every visit. Ash, 23 December 2026,
+    // "If someone closes the controls, add that to brower storage as
+    // their preference. With a small way to bring back")
+    const KEYS_SHUT = "an3d-controls-shut"; let keysShut = false; try { keysShut = localStorage.getItem(KEYS_SHUT) === "1"; } catch {}
+    const keysX = $("bsKeysX"), keysSet = off => { keysShut = off; try { off ? localStorage.setItem(KEYS_SHUT, "1") : localStorage.removeItem(KEYS_SHUT); } catch {} keysOff(off); };
     const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone", free: "Free view", possum: "The possum", pigeon: "The pigeon" };
     const keysOff = off => { keysBox.classList.toggle("off", off); keysQ.innerHTML = "<kbd>?</kbd>Camera mode (hides the buttons)"; keysX.textContent = off ? "Controls" : "\u00d7";
       keysX.setAttribute("aria-label", off ? "Show the controls" : "Hide the controls"); };
-    keysX.onclick = e => { e.stopPropagation(); const off = !keysBox.classList.contains("off"); keysShut.clear(); if (off) keysShut.add(keysGroup(keysKind)); keysOff(off); keysX.blur(); };
+    keysX.onclick = e => { e.stopPropagation(); keysSet(!keysBox.classList.contains("off")); keysX.blur(); };
     // the boss fight's keys on a computer: Gamer is Z and the mouse (looking round), Simple the mouse on the dinosaur. Gone once it's over
     // (bossNow: what they were last drawn for, so they're redrawn when that changes)
     let bossNow = ""; const bossKeys = () => { const k = C.bossKind?.() || "", simple = !!k && gmDesk(); bossNow = k + (simple ? "+" : ""); if (!k) return [];
@@ -76693,7 +76664,7 @@ float anNoise(vec2 p) {
       if (k === "gun") return [[["Mouse"], "Look to aim the turret"], ...(simple ? [[["Click the dino"], shot], [["Z"], shot]] : [[["Z", "Click"], shot]]), [["A", "D"], "Dodge: roll the car left or right"]];
       return [...(simple ? [[["Click the dino"], shot + (k === "heli" ? "" : ". You still drive")], [["Z"], shot]] : [[["Z", "Click"], shot]]),
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
-    const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysHid()); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
+    const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysShut); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const earthDesk = document.body.classList.contains("bsearth") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (Google Earth style: its own lists, the mouse always a pointer)
       keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], T.shops ? "Free the mouse: then click to walk there, or a shop for its details. Hold and drag to look" : "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
@@ -76742,7 +76713,7 @@ float anNoise(vec2 p) {
     C.probe = () => ({ pos, pg, dr, remote: () => remoteAt, game: () => game, surf, roofAt, solid, loadRoofs, treeAt, loadTrees, mission: () => mission, auto: () => auto, net: () => net, car: () => car, possumOn, roofOver, invSolid, fx: () => ({ rk: rkOn, ex: exOn }), startRing: () => startRingShown });  // (for checking the possum's footing in tests)
     C.walkKeys = on => { if (!veh) showKeys(on ? "walk" : "free"); }; showKeys(T.walk ? "walk" : "free");
     C.keysRedraw = () => { if (keysKind) showKeys(keysKind); };  // (a new controls style: the list redrawn for it)
-    C.keys = () => { if (!veh) return false; keysOff(!keysBox.classList.contains("off")); return true; };  // "?" hides the list and brings it back
+    C.keys = () => { if (!veh) return false; keysSet(!keysBox.classList.contains("off")); return true; };  // "?" hides the list and brings it back
     // ---- the boost's charge: a fine ring of 48 slanted ticks on the ground round the car, lit as far round as there is charge
     // left, running from red-orange (nearly out) through gold to pale (full), between two hairlines. It shows while the boost is
     // on and until it is full again, and beats while the boost is on. (The Boost button fills and empties with it too.)

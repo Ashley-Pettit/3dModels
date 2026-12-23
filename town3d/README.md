@@ -4764,6 +4764,16 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Half the street-parked cars are in driveways, in Moorooka and Inverloch (23 December 2026)
+
+Ash: "Move about 50% of cars in Inverloch and moorooka to be in driveways rather than parked on the side of the road. Leave Logan untouched".
+
+- **Moorooka: 1,012 of 2,025** cars parked along a street; **Inverloch: 209 of 418.** The same cars, moved (same colour, same place in `cars`), so there's nothing more to draw. Logan's are as they were.
+- **Which:** the ones parked across somebody's driveway first (262 and 66), then by a hash. Each goes to the nearest free driveway, 40 m off as a rule in Moorooka and 62 m in Inverloch, 164 m at most.
+- **Where:** driveways are read off the ground plan. The whole car is on paving, lined up with the drive, at least 4.2 m in from the kerb so the footpath's clear, and off every building, fence, tree, yard thing and other car.
+  26 places in something only the app knows about (its own houses, or a steep drive) were thrown out by a check in the running game. Three in four are nose in.
+- **Tools:** `tools/ground/driveway_cars.py`, with `driveway_cars.js` for the check in the game. `drivewayCars` in `counts` says how many are done, so running it again does nothing.
+
 ## Hitting cars and walls, the same in every town (23 December 2026)
 
 Ash: "Check the collision is consistent across the 3 models. Works best in Inverloch. Use that but turn handbrake on parked cars but don't do this if it uses a lot of memory or will cause lag. This should mean
@@ -4892,3 +4902,21 @@ Williams Street, the Esplanade Hotel's corner and Ramsey Boulevard were each in 
 (`INV_PAVE_CLEAR`) and each place is one piece from the wall to the kerb (`invCentreFootpaths`). How it works, and what to look out for when
 adding a shop with paving in front, is in [inverloch-footpaths.md](inverloch-footpaths.md): in short, clear the model's path first, lay
 one piece, and don't add a slab of its own for each shop.
+
+## Inverloch: the big roundabout's approaches (23 December 2026)
+
+Ash, with four pictures of Powlett Street's roundabout and the highway either side: "Fix how the road connects and the lines", "Fix grass rendering on concrete",
+"Barrier is too high", "I don't like the gravel look, use grass or road as appropriate".
+
+- **What was wrong:** the islands were pale concrete 0.6 m over the road (so the ground didn't come up through them), each side's lines came from a different place and
+  didn't meet, and where two lanes became one road the asphalt pinched to 5 m.
+- **`tools/inverloch/approaches.py`** works it all out from the streets' own points: the asphalt that rounds the outside edge off, the islands (what's left between the
+  lanes, 0.3 m clear, noses ended where they're 0.6 m wide) and the edge lines (0.5 m in from the asphalt's edge, handed over to `invBassHighway`'s at x -868 and -570).
+  It writes `town3d/inverloch-approach.mjs`, built by `installApproach` in `inverloch-streets.mjs`, and `tools/inverloch/approach-edges.json`, which `road-lines.mjs` paints.
+  **After changing a street round there, run it, then `road-lines.mjs`, then `kerbs.py`.** `--plot out.png` draws it.
+- The islands are the lawn's own material, 15 cm over the road with a kerb. The model's own splitter islands there are left out (`globalThis.anOwnIslands`, bundle patch
+  `apply_own_islands` in `tools/lidar/model_lidar.py`).
+- The one-way halves of Powlett Street and Inverloch-Kongwak Road are 8.5 m wide in `town.json` (they were 5), the width of the road they join. The traffic keeps left in them.
+- The Kongwak road has edge lines all the way north, as the highway does.
+- **`HOLLOW`** in the same file: a hole in the asphalt between three lanes at the end of A'Beckett Street, where the pale ground showed.
+- Tests: `tools/test-inverloch-road-paint.cjs` (no gap in a line, no line on an island, no hole between the outside lines) and `tools/test-inverloch-highway.cjs`.
