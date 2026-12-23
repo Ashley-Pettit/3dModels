@@ -12866,8 +12866,8 @@ const handle = async (m, post) => {
     if (open("bsAdmin")) { $("bsEditBtn")?.click(); return true; }
     return false; }
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
-  // as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
-  const GO_TURN = 1.6, GO_PAST = 1, goEase = p => { const q = p ** 0.75; return q * q * (3 - 2 * q); };
+  // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
+  const GO_TURN = 1.2, GO_PAST = 2, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -12924,8 +12924,9 @@ const handle = async (m, post) => {
     // a click to walk there (simple controls): any key or the stick takes over; there, or stuck against something, it stops
     const thumb = m => !!F.joys?.some(j => j.move === m && j.held()), moving = F.stick.x || F.stick.y || thumb(true), looking = F.lookStick.x || F.lookStick.y || thumb(false);
     let go = null; if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
-      // the camera on a click or tap to walk: one turn over 1.6 s (or the walk, if that's shorter), from the way you faced to the way you clicked and as
-      // far again past it (Ash, 23 December 2026: "Pivot even Stronger: ends 100% past where you tapped"; it was 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.6 s. It was 50% further, over
+      // the camera on a click or tap to walk: one turn over 1.2 s (or the walk, if that's shorter), from the way you faced to the way you clicked and
+      // twice as far again past it (Ash, 23 December 2026: "increase the pivot by another x2 and sooner still"; it was as far again, half way round in 0.6 s: "Pivot
+      // even Stronger: ends 100% past where you tapped", and 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.4 s. It was 50% further, over
       // 2.5 s, half way in 1.25 (Ash, 23 December 2026: "Increase the pivot to 150%, and make it turn earlier"; 21 December, "Dial up the pivot so it's
       // x2.5 the original rather than x2"); you walk straight to the spot (Ash, 21 December 2026:
       // "if i click to my right, i need to end up looking a bit more to my right", then "remove the chase thing you first did. Then with the
@@ -12935,7 +12936,8 @@ const handle = async (m, post) => {
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
         G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + GO_PAST), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
-      const turnP = () => bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, 1);
+      // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
+      const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
       if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
         if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
@@ -26577,6 +26579,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", -1620, -40.3, 1.440, -0.12],
     ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", -159.3, -346.5, 3.02, .05],
     ["Half the street parking is in driveways", "209 of the 418 cars parked along the streets are up a driveway now, the ones blocking somebody's driveway first. The streets have more room to drive, and you can still get in any of them.", 171.3, -250.9, 1.158, -0.05],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", -159.3, -346.5, 3.02, .05],
@@ -26602,7 +26605,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", -159.3, -346.5, 3.02, .05],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", -159.3, -346.5, 3.02, .05],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", -159.3, -346.5, 3.02, .05],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", -1620, -40.3, 1.440, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", -159.3, -346.5, 3.02, .05],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", -159.3, -346.5, 3.02, .05],
     ["Cars go left round the roundabouts", "Every car goes round clockwise now, as we drive here. The rings were being treated as two-way, so they could go either way. Bayview Avenue and Williams Street is a good one to watch.", 12, -586, 0.738, -0.15],
@@ -26807,6 +26809,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
     ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", 390.5, 44.5, -2.486, -0.12],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", 390.5, 44.5, -2.486, -0.12],
     ["Vendors from 20 cm further", "The locals start talking from 1.5 m on foot, where it was 1.3. The same in every town", 390.5, 44.5, -2.486, -0.12],
@@ -26823,7 +26826,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", 390.5, 44.5, -2.486, -0.12],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", 390.5, 44.5, -2.486, -0.12],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", 390.5, 44.5, -2.486, -0.12],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["Tap a player: Join, or Come to me", "Tap or click another player, their name or their arrow at the edge of the screen: Join takes you to them, and Come to me asks them over.", 390.5, 44.5, -2.486, -0.12],
@@ -26881,6 +26883,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
     ["Controls: closed stays closed", "On a computer, close the controls list bottom left with its cross. It stays closed on foot, in a car and next time you visit. The small Controls tab in its place brings it back", -223.64, -466.56, 1.401, -.06],
     ["Half the street parking is in driveways", "1,012 of the 2,025 cars parked along the streets are up a driveway now, the ones blocking somebody's driveway first. The streets have more room to drive, and you can still get in any of them.", 211.1, -148.6, 2.697, -0.05],
     ["Hubcaps on the wheels", "Take a car out of the traffic: its hubcaps sit on its wheels. They turned 9 cm outside the tyres. Other players see the car you took, not an older one", -223.64, -466.56, 1.401, -.06],
@@ -26900,7 +26903,6 @@ const handle = async (m, post) => {
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
     ["Brake lights", "Drive a car and pull back, or hold the handbrake: both tail lights light up red.", 390.5, 44.5, -2.486, -0.12],
     ["Back seats", "The sedan's back seats no longer stick out through the rear window. Look at one from behind.", 390.5, 44.5, -2.486, -0.12],
-    ["Click to walk: turns twice as far as you tapped", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and as far again past it: tap 30 degrees to the right and you end up facing 60. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
     ["Cars you hit drive on", "Hit a moving car: once it stops sliding it steers back to its lane and carries on. One that can't work it out sits there until you're out of sight.", 390.5, 44.5, -2.486, -0.12],
     ["Cars go home after 5 minutes", "Push or drive some cars about, go somewhere else for 5 minutes, then come back: they're parked where they started. Never one you can see, one near another player, or one someone is in.", 390.5, 44.5, -2.486, -0.12],
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
