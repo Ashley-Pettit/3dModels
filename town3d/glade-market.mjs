@@ -108,16 +108,31 @@ function overlapsPose(stall, pose) {
   return Math.hypot(across, inward) <= (pose.radius ?? WALK_RADIUS) + .10;
 }
 
+// How far a spot is from a line, with nothing made on the way.
+function segmentGap(x, z, [ax, az], [bx, bz]) {
+  const u = bx - ax, v = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * u + (z - az) * v) / (u * u + v * v || 1)));
+  return Math.hypot(x - ax - u * t, z - az - v * t);
+}
+// A circle round a shape: its middle, and how far out its furthest corner is.
+function circle(points) {
+  const x = points.reduce((n, p) => n + p[0], 0) / points.length, z = points.reduce((n, p) => n + p[1], 0) / points.length;
+  return { x, z, r: Math.max(...points.map(p => Math.hypot(p[0] - x, p[1] - z))) };
+}
+
 function chooseSites(collision, route) {
   const routes = [...route.segments, ...NATIVE_PATHS];
+  // Most sites are nowhere near most of what's checked, and a circle round each says so for next to nothing: the exact sums (a tenth of a second for the lot, in
+  // one go) are only done where the circles touch. It picks the same sites (tools/test-inverloch-market-sites.mjs)
+  const areas = KEEP_OUT_AREAS.map(circle);
   const occupied = [];
   // (left out: only a site that something in the model is standing in. Which ones, and what's in them: town3d/glade-soundshell.md)
   return allSites().map(stall => {
     const { x, z, yaw, width, depth, footprint } = stall;
-    const usable = !routes.some(path => routeBlocks(path, footprint))
-      && !KEEP_OUT_AREAS.some(area => distanceFromArea(footprint, area) < .1)
-      && !FIXTURES.some(p => distanceFromSegment(footprint, p.at, p.at) < p.radius)
-      && !occupied.some(other => distanceFromArea(footprint, other.footprint) < .08)
+    const reach = Math.hypot(width / 2 + ROOF_OVERHANG, depth / 2 + ROOF_OVERHANG) + 1e-6, near = (u, v, r) => Math.hypot(u - x, v - z) < reach + r;
+    const usable = !routes.some(path => path.points.some((p, i) => i > 0 && segmentGap(x, z, path.points[i - 1], p) < reach + path.width / 2 + .1) && routeBlocks(path, footprint))
+      && !KEEP_OUT_AREAS.some((area, i) => near(areas[i].x, areas[i].z, areas[i].r + .1) && distanceFromArea(footprint, area) < .1)
+      && !FIXTURES.some(p => near(p.at[0], p.at[1], p.radius) && distanceFromSegment(footprint, p.at, p.at) < p.radius)
+      && !occupied.some(other => near(other.x, other.z, Math.hypot(other.width / 2 + ROOF_OVERHANG, other.depth / 2 + ROOF_OVERHANG) + .08) && distanceFromArea(footprint, other.footprint) < .08)
       && !collision.depth(x, z, yaw, depth / 2 + ROOF_OVERHANG, width / 2 + ROOF_OVERHANG);
     if (usable) occupied.push(stall);
     return { ...stall, occupied: usable };
