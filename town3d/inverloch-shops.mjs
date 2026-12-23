@@ -180,8 +180,8 @@ const CSS = `
 export const tel = p => { const d = p.replace(/\D/g, ""); return "tel:" + (d.startsWith("1300") ? d : "+61" + d.slice(1)); };
 const list = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walks you there, as anywhere
-const CLOSE = 8;  // how close you have to be for its card (m from its front). Further off, a tap on it walks you up to it, and the next one opens the card
-// (Ash, 23 December 2026: "I should only see the shop info screen if I click it and I'm close to the shop")
+const CLOSE = 5;  // how close you have to be for its card (m from its front). Further off, a tap on it walks you up to it, and the next one opens the card
+// (Ash, 23 December 2026: "I should only see the shop info screen if I click it and I'm close to the shop". 8 m at first, then "make it 5")
 export function installShops(T, m, { root, fly, now = () => new Date(), shops = SHOPS, town = INVERLOCH }) {
   const P = { dead: false, shop: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   // each front: where it starts, the way along it (ux, uz), out to the street (nx, nz), its length and the ground there
