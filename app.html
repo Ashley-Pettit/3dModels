@@ -1412,7 +1412,11 @@ body.bsdrive:not(.bsplane) .bs-fly-x.bs-car { bottom: calc(68px + env(safe-area-
 .bs-fly-x.bs-flip[hidden] { display: none; }
 /* the potato hotrod's 180 (Ash, 29 November 2026): above Spuds, filling up over its 5 s */
 .bs-fly-x.bs-flip.rod { bottom: calc(378px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #e8b923 var(--charge, 100%), #8d8676 var(--charge, 100%)); }
-.bs-fly-x.bs-flip.rod.wait { color: rgba(255, 255, 255, 0.85); }
+.bs-fly-x.bs-flip.rod.wait, .bs-fly-x.bs-flip.spin.wait { color: rgba(255, 255, 255, 0.85); }
+/* the helicopter's 180 (Ash, 23 December 2026: "Give the helicopter a 180 like the spud car. Only in the boss fight or the golden helicopter"): over
+   Rockets in the fight, and over Gold rush the rest of the time */
+.bs-fly-x.bs-flip.spin { bottom: calc(254px + env(safe-area-inset-bottom)); background: linear-gradient(90deg, #e8b923 var(--charge, 100%), #8d8676 var(--charge, 100%)); }
+body.bsboss .bs-fly-x.bs-flip.spin { bottom: calc(378px + env(safe-area-inset-bottom)); }
 /* the SES boat's and truck's Lights and Siren (Ash, 3 December 2026): where the golden car's 180 goes, and above it; lit up while on */
 /* the Ladder button in the middle column with Emote and Get in, not up by the Look stick: the next one up, or in Get in's place when
    that's not showing (Ash, 4 December 2026: "move ladder btn") */
@@ -1490,6 +1494,7 @@ body.bstown:not(.bswalk) .bs-fly-x.bs-ladderb:not(.veh) { display: none !importa
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip.bs-roll { bottom: calc(114px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-flip.bs-hboost { bottom: calc(160px + env(safe-area-inset-bottom)); } }
 .bs-boss.safe .bs-boss-me .bs-boss-bar i { background: linear-gradient(90deg, #7fd3ff, #e8fbff); }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip { right: auto; left: calc(50% + 190px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip.spin { bottom: calc(114px + env(safe-area-inset-bottom)); } body.bsboss .bs-fly-x.bs-flip.spin { bottom: calc(206px + env(safe-area-inset-bottom)); } }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-flip.rod, .bs-fly-x.bs-flip.bs-sessn { bottom: calc(122px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-flip.bs-sesrd { left: calc(50% + 190px); bottom: calc(176px + env(safe-area-inset-bottom)); } }
 /* The hotrod's T-rex fight (Inverloch; townCar): the Spuds button where the golden car's 180 goes, the two health bars along the top
    and the big words in the middle. Only the button takes a tap */
@@ -2765,6 +2770,7 @@ body.bsearth #bsLockBtn { display: none !important; }
   body.bstown .bs-fly-x.bs-coo { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }
   body.bstown .bs-fly-x.bs-spud { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }  /* (the hotrod's Spuds, above Boost) */
   body.bstown .bs-fly-x.bs-flip.rod { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(188px + env(safe-area-inset-bottom)) !important; }  /* (the hotrod's 180, above Spuds) */
+  body.bstown .bs-fly-x.bs-flip.spin { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; } body.bstown.bsboss .bs-fly-x.bs-flip.spin { bottom: calc(188px + env(safe-area-inset-bottom)) !important; }  /* (and the helicopter's, above Rockets) */
   body.bstown .bs-fly-x.bs-flip.bs-seslt { right: calc(max(18px, env(safe-area-inset-right)) + 146px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }  /* (the SES Lights, above Boost) */
   /* (Rescue 31 two by two, as upright: Code 1 beside Lights, the Radio beside the Ladder above them, clear of the row at the top) */
   body.bstown .bs-fly-x.bs-flip.bs-sessn { right: calc(max(18px, env(safe-area-inset-right)) + 238px) !important; bottom: calc(134px + env(safe-area-inset-bottom)) !important; }
@@ -26574,6 +26580,8 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", -1620, -40.3, 1.440, -0.12],
+    ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", -241.2, -381.3, -2.542, -0.08],
+    ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", -241.2, -381.3, -2.542, -0.08],
     ["Shop cards only up close", "Tap a shop from across the street and you just walk to it. Its card, with hours and phone number, comes up when you tap it within about 8 m, and goes when you walk away.", -160.6, -343.9, 3.02, .05],
     ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", -159.3, -346.5, 3.02, .05],
     ["The pencil: a close button, and roads without lines", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Pick Road, then No lines, for a road with no white dashes. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", -69.5, -335, 0.35, -0.15],
@@ -26587,7 +26595,6 @@ const handle = async (m, post) => {
     ["Kerbs that follow the road", "Where a street gets wider or narrower, or two halves join up, the kerb runs along the real edge: Powlett Street, Sandy Mount Avenue, Murray Street, and round Bayview Avenue's roundabout.", -633, -985, 0.675, -0.2],
     ["No green line across the car park's way in", "On Ramsey Boulevard, and everywhere else a lane or a car park comes off a street, the asphalt carries on in under the edge, so you don't see grass between them.", -703, 224, 1.039, -0.35],
     ["Tidier highway edges", "The dark lumps of old road beside the Bass Highway, Powlett Street and the Kongwak road have been grassed over, and the lines that were painted twice are painted once.", -955, -1030, 0.820, -0.25],
-    ["The T-rex dies properly, then Mumma", "Beat the T-rex. It roars one last time, its legs go, it topples and hits the ground, then one last breath. It goes dark, something comes closer under the ground, the road cracks open behind the body, and it all goes quiet just before she bursts out. About 10 seconds from the last hit, where it was 13.", -241.2, -381.3, -2.542, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", -159.3, -346.5, 3.02, .05],
     ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", -241.2, -381.3, -2.542, -0.08],
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", -159.3, -346.5, 3.02, .05],
@@ -26798,11 +26805,12 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
+    ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", 5789.2, -13196.9, 0.489, -0.08],
+    ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", 5789.2, -13196.9, 0.489, -0.08],
     ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", 390.5, 44.5, -2.486, -0.12],
     ["The pencil closes itself, and Your character comes first", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", 390.5, 44.5, -2.486, -0.12],
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. None on the city's footpaths or driveways any more; 97 trees gone round Logan Central and Browns Plains and 22 street lights moved. Tell me about any you still find.", 390.5, 44.5, -2.486, -0.12],
     ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", 5789.2, -13196.9, 0.489, -0.08],
-    ["The T-rex dies properly, then Mumma", "Beat the T-rex. It roars one last time, its legs go, it topples and hits the ground, then one last breath. It goes dark, something comes closer under the ground, the road cracks open behind the body, and it all goes quiet just before she bursts out. About 10 seconds from the last hit, where it was 13.", 5789.2, -13196.9, 0.489, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", 390.5, 44.5, -2.486, -0.12],
     ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", 5789.2, -13196.9, 0.489, -0.08],
     ["Two taps to get in a car", "On a phone the first tap puts a yellow ring round the car, and the second gets you in, as two clicks do on a computer. Get in the car still does it in one.", 390.5, 44.5, -2.486, -0.12],
@@ -26866,13 +26874,14 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Click to walk: twice the extra turn, and sooner", "Click or tap to walk somewhere off to the side. The view turns to where you tapped and twice as far again past it: tap 20 degrees to the right and you end up facing 60. It's half way round in about 0.4 seconds, down from 0.6. A thumb on either stick still stops it.", 390.5, 44.5, -2.486, -0.12],
+    ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", -300.2, -405.8, -3.053, -0.08],
+    ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", -300.2, -405.8, -3.053, -0.08],
     ["Tap a shop, real details", "Walk up to a shop and tap it: what it is, its address and, where someone has said, whether it's open now, its hours, phone number and website. 43 have real details, each saying where they came from. The rest just have a name and address. From further off a tap walks you there.", -77.4, -169.7, -1.050, 0.02],
     ["Hours on the shop doors", "Along Beaudesert Road the doors have the street number over them, and a small plate with the real hours and phone number for the shops that have given them. Read one at Ho Choi.", -77.4, -169.7, -1.050, 0.02],
     ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", 390.5, 44.5, -2.486, -0.12],
     ["The pencil closes itself, and Your character comes first", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", 390.5, 44.5, -2.486, -0.12],
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. 1,111 trees gone and 353 street lights moved on to the grass, 88 with no grass to go to gone. Tell me about any you still find.", 390.5, 44.5, -2.486, -0.12],
     ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", -300.2, -405.8, -3.053, -0.08],
-    ["The T-rex dies properly, then Mumma", "Beat the T-rex. It roars one last time, its legs go, it topples and hits the ground, then one last breath. It goes dark, something comes closer under the ground, the road cracks open behind the body, and it all goes quiet just before she bursts out. About 10 seconds from the last hit, where it was 13.", -300.2, -405.8, -3.053, -0.08],
     ["A steady view on foot", "Walk or run over kerbs, driveways and lumpy ground, by joystick, WASD or click to walk: your view glides now, where it went up and down with every bump. It still follows hills and stairs.", 390.5, 44.5, -2.486, -0.12],
     ["Walls on foot", "You can't walk through buildings any more: you stop at the wall, or slide along it, as in Inverloch, and you can't see through one by standing hard against it. Number 6's stairs and decks work as before.", -214, -466, 1.99, 0.03],
     ["Boss fight: two to a spud car", "Join a boss fight and you choose: ride with someone and fire the turret, or bring your own spud car. The turret's spuds do 2× damage and go where the passenger looks, and the driver can't shoot while someone's on it. One passenger a car: anyone left over gets their own. The passenger also has Dodge left and Dodge right, every 10 seconds, which roll the car about 5 m. It takes two phones to see it all: get in the hotrod, then Invite friends.", -300.2, -405.8, -3.053, -0.08],
@@ -76679,7 +76688,7 @@ float anNoise(vec2 p) {
         for (const key of ["Left", "Right"]) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = "Hold both mouse buttons and drag to pivot / turn"; keysList.prepend(dt, dd); }
       // in a car, in teal: M for Settings, to change the controls style (Ash, 25 November 2026: "In the controls panel show in teal the user
       // can click m to change to a different driving style")
-      if (kind === "car" && inHotrod()) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "X"; dt.append(kb); dd.textContent = "180: hop and spin round, still going (every 5 s)"; keysList.append(dt, dd); }
+      if ((kind === "car" && inHotrod()) || (kind === "heli" && canSpin())) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "X"; dt.append(kb); dd.textContent = kind === "heli" ? "180: whip round and fly back the other way" : "180: hop and spin round, still going (every 5 s)"; keysList.append(dt, dd); }
       if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = "Controls style: Simple or WASD"; keysList.append(dt, dd); }
       // the stick and the Up and Down buttons say what they do in it
       if (joyName) joyName.textContent = kind === "plane" ? "Fly: up, down, turn" : kind === "heli" ? "Go and turn" : kind === "car" ? "Drive" : kind === "possum" ? "Run and turn" : "Move";
@@ -77006,7 +77015,7 @@ float anNoise(vec2 p) {
       rexHud.querySelector(".bs-boss-name b").textContent = rex.mum ? "🦖 Mumma T-rex" : `🦖 The ${REX_TOWN.name} Rex`;
       rexHud.querySelector(".bs-boss-me b").textContent = rexGhost ? "👻 Out" : inChoppa() ? "🚁 Choppa" : car?.hotrod ? (gunnerOf() ? "🥔 You drive" : "🥔 Hotrod") : gunning() ? `🥔 Turret ${r2(GUNNER)}×` : veh === "car" ? "🚗 You" : "🏃 You" + (rex.fixing ? " 🔧" : "");
       const rg = raging() ? Math.ceil((rex.rageTil - rexMs()) / 1000) : 0;
-      const mood = rex.nuke ? "☢ Nuke her!" : !rex.mum && rex.st === "dead" ? (rex.down ? "Down!" : "") : rex.st === "dizzy" ? "Dizzy! Hit it now" : rex.mum && choppaWay() ? "Get to the choppa!" : rex.wings === 1 ? "Wings out!" : "";
+      const mood = rex.nuke ? "☢ Nuke her!" : !rex.mum && rex.st === "dead" ? (rex.down ? rex.mood || "Down!" : "") : rex.st === "dizzy" ? "Dizzy! Hit it now" : rex.mum && choppaWay() ? "Get to the choppa!" : rex.wings === 1 ? "Wings out!" : "";
       // (everyone's car hits on Mumma so far, of the number that brings the choppa)
       const hits = rex.mum && !rex.choppa && !rex.nuke ? `🚗 ${rex.hitsAll || 0} of ${choppaGoal()} car hits` : "";
       rexHud.querySelector(".bs-boss-name span").textContent = [rg ? `😡 Angry · ${rg} sec` : "", mood, hits, n > 1 ? `${n} of you` : ""].filter(Boolean).join(" · "); rexHud.classList.toggle("rage", !!rg);
@@ -77088,7 +77097,7 @@ float anNoise(vec2 p) {
     // a tester in your fight doesn't make the boss tougher: a test bot (Claude's), or you on a second phone under your own name (Ash, 1 December
     // 2026: "If you are testing, don't make that player increase the boss hp")
     const rexTester = nm => /claude|test|bot\b|playtest/i.test(nm) || (!!nm && nm === String(playerName() || "").slice(0, 16));
-    const rexEnter = (st, t = 0) => { const R = rex; if (st === "walk" && R.host && PACED.has(R.st)) R.cd.any = (R.mum ? MUM_GAP : GAP) * (raging() ? 0.6 : 1); R.st = st; R.t = t; R.hitMe = false; R.hitTg = false; R.slam = false; R.roared = false; R.down = false; R.beat = 0; if (st === "dead") R.land = null; if (R.host) rexSync(true); };
+    const rexEnter = (st, t = 0) => { const R = rex; if (st === "walk" && R.host && PACED.has(R.st)) R.cd.any = (R.mum ? MUM_GAP : GAP) * (raging() ? 0.6 : 1); R.st = st; R.t = t; R.hitMe = false; R.hitTg = false; R.slam = false; R.roared = false; R.down = false; R.beat = 0; R.mood = ""; if (st === "dead") R.land = null; if (R.host) rexSync(true); };
     // where it comes up: about 60 m off the way you're looking (past the car, so you see it come up). Best with nothing in the way; else
     // still straight ahead if it isn't in a building (at 13 m it's taller than the roofs, and walks through them); else beside or behind.
     // Always on dry ground inside the map (it came up behind The Hub, out of sight, the first time)
@@ -77233,7 +77242,7 @@ float anNoise(vec2 p) {
       const n = rexRole === "host" ? [...rexGuests.values()].filter(g => !g.test).length : 0, keep = { n: B.n, hostName: B.hostName };
       Object.assign(B, rexNew(x, z, h, host, true), keep); B.maxHp = B.hp = B.base * (1 + n); /* (her full health times how many are in the fight: Ash, 27 November 2026, "Increase both Dino's hps by a factor of the number of players in the lobby") */ B.me = rexOut ? 0 : 100; enrage();
       { const H = hole || { x, z }; puff(H.x, H.z, 9, 6.5 * B.k, 13); if (hole) { hole.jig = 0; hole.to = 1.15; const h0 = hole; setTimeout(() => { h0.to = 0; h0.shut = true; }, 1500); } snd.crunch?.(); snd.thud(3); if (Math.hypot(F.pos.x - x, F.pos.z - z) < 300) scare(); }
-      gloom(false); snd.voiceLoad?.(rexVoiceSet, ["choppa", "back", "roll", "nuke"]); rexSay("MUMMA T-REX!", 2800, true); snd.roar?.(1); rexCam.shake = Math.max(rexCam.shake, 1.4); hudK = "";
+      gloom(false); snd.voiceLoad?.(rexVoiceSet, ["choppa", "back", "roll", "nuke"]); rexSay("IT'S MUMMA T-REX!", 2800, true); snd.roar?.(1); rexCam.shake = Math.max(rexCam.shake, 1.4); hudK = "";
        return true; };
     // her wings, at 30% health: out with a roar, and she's angry again (Ash, 27 November 2026: "At 30% hp give her wings and start flying
     // after the chopper")
@@ -77446,6 +77455,8 @@ float anNoise(vec2 p) {
     const ROLL_CD = 10000, BOOST_CD = 8000, BOOST_MS = 3000; const ROD_FLIP_CD = 3000;  // (the hotrod's 180: 2 s sooner, Ash, 1 December 2026)
     let rollAt = -1e9, boostAt = -1e9, keyQ = false, keyB = false;
     const rollSafe = () => { const u = rexMs() - rollAt; return (u >= 100 && u < 2100) || (veh === "car" && !!car?.dodge) || (!!rex && (rex.nuke === "away" || rex.nuke === "boom")); };  // (and while the nuke's coming in)
+    // the helicopter's 180: any of them in the fight, and the golden one anywhere
+    const canSpin = () => inChoppa() && (!!plane.gold || (!!rex?.live && fighting()));
     const heliFight = () => !!(rex && rex.live && rex.mum && fighting() && inChoppa() && meNow()?.air);
     const heliBtn = (cls, label, key, aria, go) => { const b = document.createElement("button"); b.type = "button"; b.className = "bs-fly-x bs-flip bs-hpow " + cls; b.textContent = label; b.dataset.key = key; b.hidden = true; b.setAttribute("aria-label", aria);
       const on = { pointerdown: e => { e.preventDefault(); go(); }, contextmenu: e => e.preventDefault() }; Object.entries(on).forEach(([k, f]) => b.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) })); $("bsFly")?.append(b); return b; };
@@ -77730,35 +77741,54 @@ float anNoise(vec2 p) {
       else if (gone) { fxBurst({ x: fb.x, y: fb.y, z: fb.z }, false); fb = null; }
       if (!fbP && fb) try { fbP = parts([townFireballPart()]); } catch (e) { console.warn("The fireball couldn't be made", e); }
       if (fbP) { const sc = fb ? fb.r * 2 * (0.9 + 0.2 * Math.sin(fb.t * 30)) : 0; fbP.setMatrix(0, fb ? [sc, 0, 0, 0, 0, sc, 0, 0, 0, 0, sc, 0, fb.x, fb.y, fb.z, 1] : NONE.slice()); } };
-    // ---- the T-rex's death, about five seconds, then five and a half till Mumma (it was over in 1.4 s, stiff as a board and lying in the air, and
+    // ---- the T-rex's death, about five seconds, then seven and a half till Mumma (it was over in 1.4 s, stiff as a board and lying in the air, and
     // 13 s till she came). A last roar, reared up and swaying; its legs go; it hangs there, topples and slams down on its side; its head comes up
-    // once, one breath out, and drops. Then it goes dark and something comes, under the ground: each step nearer, quicker and harder, a ring of
-    // dust over it, to a spot behind the body where the ground cracks open and glows. Then nothing: "THAT WAS ONLY THE BABY…". Then her.
+    // once, one breath out, and drops. Then you've won: a fanfare and fireworks... till a thump cuts the tune off sour (Ash, 23 December 2026: "make
+    // it look like a semi victory then oh no... why is the ground trembling. Oh my god, it's mumma trex"). It goes dark, the ground trembles, and
+    // something comes under it: each step nearer, quicker and harder, a ring of dust over it, to a spot behind the body where the ground cracks
+    // open and glows. Then nothing: "OH MY GOD...". Then her.
     // Where everything is comes from the time alone, so a friend's copy, or one that joins half way, shows the same
+    // And your own view swings round to watch it (Ash, 23 December 2026: "When I kill the first trex, focus my camera towards it"): the body, then the
+    // ground breaking open, then her as she comes up, and back to how you had it. Look round yourself and it's yours from then on
+    let rexLook = null;
     const REX_LIE = -2.17;  // (how far its hips come down, in its own size, for it to lie on the ground)
     const DYING = { pitch: [[0, -0.05], [0.5, -0.34], [1.4, -0.3], [2.2, 0.3], [2.5, 0.27], [3.3, 0]], neck: [[0, -0.2], [0.5, -0.8], [1.4, -0.7], [2.2, 0.45], [2.5, 0.4], [3.4, -0.1], [4.2, -0.25], [4.6, -0.05]],
       jaw: [[0, 0.5], [0.35, 1], [1.4, 0.95], [2.2, 0.4], [2.6, 0.7], [3.4, 0.75], [3.7, 0.5], [4.25, 0.7], [4.6, 0.32]], yaw: [[0, 0], [0.7, 0.3], [1.5, -0.3], [2.5, 0.1], [3.4, -0.27], [3.75, -0.24], [4.2, 0.16], [4.5, -0.27]],
       legL: [[0, 0], [0.6, -0.12], [1.5, 0.12], [2.2, 0.85], [2.6, 0.8], [3.4, 0.25], [3.9, 0.25], [4.05, 0.5], [4.25, 0.12], [4.6, 0.25]], legR: [[0, 0], [0.6, 0.12], [1.5, -0.1], [2.2, -0.6], [2.6, -0.6], [3.4, -0.35]],
       tail: [[0, 0], [0.5, 0.3], [1, -0.3], [1.5, 0.25], [2.5, -0.1], [3.2, -0.45], [3.45, -0.35], [3.75, 0.13]], tailP: [[0, 0], [0.5, 0.2], [1.5, 0.1], [2.2, -0.2], [3.4, 0]], droop: [[2.8, 0], [3.5, 0.32]] };
     const keyed = (L, t) => { if (t <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (t < L[i][0]) { const f = (t - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * f * f * (3 - 2 * f); } return L[L.length - 1][1]; };
-    const FALL0 = 2.5, FALL1 = 3.4, MUM_AT = 10.4, STEPS = [5.2, 6.2, 7, 7.6, 8.05, 8.4];
+    const FALL0 = 2.5, FALL1 = 3.4, WIN_AT = 4.7, MUM_AT = 12, STEPS = [6.9, 7.95, 8.75, 9.35, 9.8, 10.15];
+    // (a firework: gold glitter, or every other one red, orange and yellow, bigger than the sparks so they show from the car)
+    const bang = (x, y, z, hot) => { if (!hot) { gPop(x, y, z); for (const q of glit) if (q && q.t === 0) q.s = 5.5; return; }
+      for (let k = 0; k < FXN; k++) { const a = Math.random() * Math.PI * 2, e = Math.random() * 1.5 - 0.4, v = 13 + Math.random() * 6; fxAdd(x, y, z, Math.sin(a) * Math.cos(e) * v, Math.sin(e) * v + 5, Math.cos(a) * Math.cos(e) * v, 1.3); sparks[(fxAt - 1) % FXN].s = 3.2; } };
     // (bits of hot rock thrown up out of the crack)
     const embers = n => { const H = hole; if (H) for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, r = H.s * 0.8 * Math.random(); fxAdd(H.x + Math.sin(a) * r, m.groundAt(H.x, H.z) + 1, H.z + Math.cos(a) * r, Math.sin(a) * 4, 12 + Math.random() * 9, Math.cos(a) * 4, 1.6); sparks[(fxAt - 1) % FXN].s = 2.5; } };
     const DEAD_BEATS = [[0.02, R => { snd.lastRoar?.(); rexCam.shake = Math.max(rexCam.shake, 0.7); }],
       [2.15, R => { snd.thud(1.7); rexCam.shake = Math.max(rexCam.shake, 0.6); puff(R.x, R.z, 5, 2.6 * R.k, 5); }],
-      [FALL1, R => { R.down = true; hudK = ""; snd.thud(3); snd.crunch?.(); setTimeout(() => snd.thud(1.3), 330); rexCam.shake = Math.max(rexCam.shake, 1.6); R.ring = { x: R.x, z: R.z, r: 1, hit: true }; puff(R.x, R.z, 9, 4.5 * R.k, 10); if (rexRole) rexSay("IT'S DOWN!", 1500); }],
+      [FALL1, R => { R.down = true; hudK = ""; snd.thud(3); snd.crunch?.(); setTimeout(() => snd.thud(1.3), 330); rexCam.shake = Math.max(rexCam.shake, 1.6); R.ring = { x: R.x, z: R.z, r: 1, hit: true }; puff(R.x, R.z, 9, 4.5 * R.k, 10); if (rexRole) rexSay("IT'S DOWN!", 1100); }],
       [3.75, () => snd.breath?.()], [4.5, R => { snd.thud(0.8); puff(R.x + Math.sin(R.h) * 5 * R.s, R.z + Math.cos(R.h) * 5 * R.s, 2, 1.6 * R.k, 2); }],
-      // (her model's made here, in the quiet, not as she bursts out)
-      [4.75, R => { if (rexRole) gloom(true); mumMake(); if (R.host) { R.land = mumSpot(); rexSync(true); } }], [5, () => { if (rexRole) snd.dread?.(3.5); }],
+      // (won! Four notes up and a flourish, fireworks over the body and just in front of it)
+      [WIN_AT, R => { R.mood = "Victory!"; hudK = ""; if (rexRole) { rexSay("YOU DID IT!", 1900); [[523, 0], [659, 150], [784, 300], [1047, 450], [784, 800], [1047, 950], [1319, 1100], [1047, 1500], [1175, 1650], [1319, 1800]].forEach(([f, ms]) => setTimeout(() => { if (rex === R && R.st === "dead") snd.tone?.(f, f, 0.32, 0.12, "triangle"); }, ms)); } }],
+      ...[0.1, 0.4, 0.75, 1.05, 1.4, 1.7].map((d, i) => [WIN_AT + d, R => { const u = meNow() || F.pos, q = i % 2 ? { x: u.x * 0.3 + R.x * 0.7, z: u.z * 0.3 + R.z * 0.7 } : R, k = i % 2 ? 12 : 14 * R.k, x = q.x + (Math.random() - 0.5) * k, y = m.groundAt(q.x, q.z) + (i % 2 ? 10 : 13 * R.k) + Math.random() * 3, z = q.z + (Math.random() - 0.5) * k; bang(x, y, z, i % 2); snd.whoosh(); }]),
+      // (where she'll come up, told to everyone just before the first step)
+      [STEPS[0] - 0.15, R => { if (R.host) { R.land = mumSpot(); rexSync(true); } }, true],
+      // (the tune's last note goes sour and falls away)
+      [STEPS[0] + 0.02, R => { R.mood = "Uh oh\u2026"; hudK = ""; if (rexRole) { snd.tone?.(1319, 180, 0.9, 0.13, "triangle"); snd.tone?.(1245, 165, 0.9, 0.08, "sawtooth"); gloom(true); } }],
+      [STEPS[0] + 0.45, () => rexRole && rexSay("OH NO\u2026", 1100, true)], [STEPS[0] + 0.5, () => { if (rexRole) snd.dread?.(STEPS[5] - STEPS[0] - 0.4); }],
+      [8.6, () => rexRole && rexSay("WHY IS THE GROUND TREMBLING?", 1700, true)],
+      // (her model's made here, while everything's still, not as she bursts out)
+      [10.5, () => { mumMake(); }, true],
       ...STEPS.map((t, i) => [t, R => { const k = (i + 1) / STEPS.length, L = R.land || [R.x, R.z], ux = L[0] - R.x, uz = L[1] - R.z, l = Math.hypot(ux, uz) || 1, off = 85 * (1 - i / (STEPS.length - 1)), x = L[0] + ux / l * off, z = L[1] + uz / l * off;
         snd.thud(0.8 + 1.5 * k); rexCam.shake = Math.max(rexCam.shake, 0.12 + 0.75 * k); R.ring = { x, z, r: 1, hit: true }; puff(x, z, 4, (3 + 4 * k) * R.k, 5); if (hole) { hole.to = 0.15 + 0.6 * k; embers(4 + 6 * k); } }]),
-      [5.6, () => rexRole && rexSay("DID YOU FEEL THAT?", 1700)], [8.9, () => rexRole && rexSay("THAT WAS ONLY THE BABY\u2026", 1500, true)], [9.9, () => { snd.roar?.(0.22); if (hole) { hole.jig = 1; hole.to = 1; embers(12); } rexCam.shake = Math.max(rexCam.shake, 0.5); }]].sort((a, b) => a[0] - b[0]);
+      [10.95, () => rexRole && rexSay("OH MY GOD\u2026", 1050, true)], [11.4, () => { snd.roar?.(0.22); if (hole) { hole.jig = 1; hole.to = 1; embers(12); } rexCam.shake = Math.max(rexCam.shake, 0.5); }]].sort((a, b) => a[0] - b[0]);
     const rexDying = (R, p, dt, dm) => { const t = R.t, put = (n, v) => { p[n] = t < 0.7 ? ease(p[n] || 0, v, dt * 9) : v; }; for (const n in DYING) put(n, keyed(DYING[n], t));
       // (hips: down as the legs splay, then all the way as it goes over, slow at first and quicker as it falls)
       const u = bsClamp((t - FALL0) / (FALL1 - FALL0), 0, 1), g = Math.pow(u, 2.3), low = keyed([[1.5, 0], [2.2, -0.85], [2.5, -0.9]], t), sway = t < 2.5 ? 0.11 * Math.sin(t * 4.6) * Math.min(1, t * 2) : 0;
       put("roll", u > 0 ? sway * (1 - u) + Math.PI / 2 * g : sway); put("drop", low + (REX_LIE - low) * g); p.legK = Math.min(1, u * 1.6); p.liftL = p.liftR = 0;
       // (each beat once. A copy that's jumped ahead leaves out what's long gone)
-      while ((R.beat || 0) < DEAD_BEATS.length && t >= DEAD_BEATS[R.beat || 0][0]) { const [at, go] = DEAD_BEATS[R.beat || 0]; R.beat = (R.beat || 0) + 1; if (t - at < 0.8 || at === 4.75) try { go(R, dm); } catch (e) { console.warn("Town model: the T-rex's end", e); } }
+      while ((R.beat || 0) < DEAD_BEATS.length && t >= DEAD_BEATS[R.beat || 0][0]) { const [at, go, must] = DEAD_BEATS[R.beat || 0]; R.beat = (R.beat || 0) + 1; if (t - at < 0.8 || must) try { go(R, dm); } catch (e) { console.warn("Town model: the T-rex's end", e); } }
+      // (the ground trembling all through, harder as she gets near, and bits jumping off the road round you)
+      if (t > STEPS[0] && t < STEPS[5] + 0.15) { const f = (t - STEPS[0]) / (STEPS[5] - STEPS[0]); rexCam.shake = Math.max(rexCam.shake, 0.1 + 0.24 * f); if (Math.random() < dt * (3 + 9 * f)) { const q = meNow() || F.pos, a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 6, x = q.x + Math.sin(a) * r, z = q.z + Math.cos(a) * r; fxAdd(x, m.groundAt(x, z) + 0.15, z, 0, 2 + 3 * f, 0, 0.5); } }
       if (R.land && t > STEPS[0] - 0.1 && !hole) hole = { x: R.land[0], z: R.land[1], a: R.h, s: 4.4 * R.k, k: 0, to: 0.12, jig: 0 };
       if (R.host && t > MUM_AT) rexMumma(); };
     const rexTick = dt => { const R = rex, p = R.pose, s = R.s, K = R.k, host = R.host; R.t += dt; R.meCd = Math.max(0, R.meCd - dt);
@@ -78273,7 +78303,7 @@ float anNoise(vec2 p) {
     // for testing: Ash taps the version number in the corner and he's back to full health (Ash, 27 November 2026: "For testing purposes if I
     // press on the version number set my hp to full")
     C.epiTest = () => { epiStart(); return true; };  // (for checking Dino Land)
-    C.rexPoke = f => f({ rex, rexHurt, hole, nukeFire, packs, hud: rexHud, call: rexCall, car, fits: (x, z, h) => fits(CAR, x, z, h), spare: owns.filter(G => G.extra).length });  // (for checking the fight: hurt her, fire the nuke, see the bars)
+    C.rexPoke = f => f({ rex, rexHurt, hole, planes, plane, nukeFire, packs, hud: rexHud, call: rexCall, car, fits: (x, z, h) => fits(CAR, x, z, h), spare: owns.filter(G => G.extra).length });  // (for checking the fight: hurt her, fire the nuke, see the bars)
     C.shareTest = () => { lastWin = { sec: 395, names: [String(playerName() || "Me").slice(0, 16), "Barry"] }; shareShow(); return !!shareEl && !shareEl.hidden; };  // (for checking the share card)
     C.rexHeal = () => { if (!REX_TOOLS.heal || !rex || !rex.live || !rexRole || rexOut) return false; rex.me = 100; hudK = ""; rexHudShow();  return true; };
     C.lobInfo = () => ({ fid: lobFid, go: !!lobGo, armed: !!rexArmed, in: [...lobIn.values()], mine: lobMine ? { host: lobMine.host, left: lobMine.left, names: lobMine.names } : null, card: lobEl && !lobEl.hidden ? lobEl.innerText : "" });  // (for checking)
@@ -78717,7 +78747,7 @@ float anNoise(vec2 p) {
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
       if (was === "car" && car.own?.goHome && !keep) { const G = car.own; car = null; ownHome(G); }
       if (plane) plane.ap = null; veh = null; car = null; plane = null; T.deckY = null; window.anFast = false; upShow(null); upLook = 0; showKeys(T.walk ? "walk" : "free"); C.in = false; F.drive = null; F.boost = false; F.hText = ""; F.vert = 0; F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.keys.clear();
-      document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = spBtn.hidden = true; dodgeL.hidden = dodgeR.hidden = true; gunView = false; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
+      document.body.classList.remove("bsdrive", "bsplane", "bsheli", "bsdrone", "bspossum", "bsride", "bspowers", "bspow"); powShown = null; pwBtn.hidden = tkBtn.hidden = spBtn.hidden = true; dodgeL.hidden = dodgeR.hidden = true; gunView = false; rexLook = null; cooBtn.hidden = true; boostBtn.hidden = true; boostBtn.textContent = "Boost"; if (!rexRaf) hBoostBtn.hidden = true; boostBtn.classList.remove("bsmega"); handBtn.hidden = true; flipBtn.hidden = true; F.flip = false; plantBtn.hidden = plantMenu.hidden = true; gripBtn.hidden = true; unReset(); handBtn.classList.remove("on"); F.hand = false; at = 0; C.frame(); };
     // Explore mode from a car, plane, helicopter or the possum: you're kept in it, held still where it is (others see it there), and
     // back in it, the view where it was, when Explore mode goes off (Ash, 17 November 2026: "If I'm in a helicopter and I go to explore
     // mode, when I end explore mode go back in my helicopter")
@@ -79200,11 +79230,18 @@ float anNoise(vec2 p) {
           const HK = P.gold ? (1 + 2 * R.gold / 100) * 1.1 : 1, boostOn = P.air && P.boostTil > performance.now();
           // (holding back as it boosts: flat out backwards. Ash, 29 November 2026: "When holding backwards in the heli and I press boost, boost backwards")
           P.v += ((P.air ? (boostOn ? (thr < -0.3 ? -95 : 95) * HK : thr >= 0 ? thr * 50 * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? 0.9 : 4));
-          P.turn += (str - P.turn) * Math.min(1, dt * 5); P.h -= P.turn * 1.25 * dt;
+          // the 180 (X, or the button), as the spud car's: it whips round on the spot, leaning into it, and goes back the way it came just as fast
+          { const xk = has("KeyX"), ask = (xk && !C.xWas) || F.flip, can = canSpin(), wait = Math.max(0, ROD_FLIP_CD - (performance.now() - (P.flipAt || -1e9))); C.xWas = xk; F.flip = false;
+            if (flipBtn.hidden === can && !F.joys?.some(j => j.held())) { flipBtn.hidden = !can; if (keysKind === "heli") showKeys("heli"); }
+            if (ask && can && !P.flip && !P.rollFx && !P.trick) { if (!P.air) toast("Up in the air first, then the 180.", 1500); else if (wait > 0) toast(`180 ready in ${Math.ceil(wait / 1000)} s`, 900);
+              else { P.flipAt = performance.now(); P.ap = null; P.flip = { t: 0, h0: P.h, way: str < -0.1 ? 1 : -1 }; snd.whoosh(); } }
+            const pc = Math.round(Math.min(1, 1 - wait / ROD_FLIP_CD) * 50) * 2 + "%"; if (flipBtn.dataset.pc !== pc) { flipBtn.dataset.pc = pc; flipBtn.style.setProperty("--charge", pc); flipBtn.classList.toggle("wait", wait > 0); } }
+          const spin = P.flip; let go = P.h, going = P.v; if (spin) { spin.t += dt; const f = Math.min(1, spin.t / 0.6), g = f * f * (3 - 2 * f); go = spin.h0; going = P.v * Math.cos(Math.PI * g); P.h = spin.h0 + Math.PI * g * spin.way; P.roll = -spin.way * 0.55 * Math.sin(Math.PI * f); P.turn = 0; if (f >= 1 || !P.air) { P.flip = null; P.roll = 0; P.h = wrap(P.h); if (f >= 1) { go = P.h; going = P.v; } } }
+          else { P.turn += (str - P.turn) * Math.min(1, dt * 5); P.h -= P.turn * 1.25 * dt; go = P.h; }
           P.vy = (P.vy || 0) + ((up ? climb * 11 * HK : -3) - (P.vy || 0)) * Math.min(1, dt * 2.2);
           if (!P.air) { if (up && climb > 0.05) P.air = true; else { P.vy = 0; const [y, p, r] = lie(P, 1.5, 0.9); P.y = y; P.p += (p - P.p) * e; P.r += (r - P.r) * e; } }
           if (P.air) { P.p += (-0.3 * P.v / 50 - P.p) * e; P.r += (P.turn * 0.3 * Math.min(1, Math.abs(P.v) / 20) - P.r) * e;
-            P.x = bsClamp(P.x + Math.sin(P.h) * P.v * dt, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.cos(P.h) * P.v * dt, F.lim[2], F.lim[3]); P.y = Math.min(P.y + P.vy * dt, ground(P.x, P.z) + 1500);
+            P.x = bsClamp(P.x + Math.sin(go) * going * dt, F.lim[0], F.lim[1]); P.z = bsClamp(P.z + Math.cos(go) * going * dt, F.lim[2], F.lim[3]); P.y = Math.min(P.y + P.vy * dt, ground(P.x, P.z) + 1500);
             // (roofs are solid at their real height: Ash, 15 November 2026, "Can you make the roofs all collision so things hit them?"
             // A helicopter can come down on one and sit there; a plane bounces up off it)
             const rY = roofAt(P.x, P.z), roof = rY != null || solid(P.x, P.z), floor = rY != null ? rY + 0.15 : ground(P.x, P.z) + (roof ? (roofs ? 6.5 : 12) : 0);
@@ -79278,7 +79315,7 @@ float anNoise(vec2 p) {
       // don't like that. Not if I've purposely adjusted my camera to be different")
       // (the possum always settles back behind, as before: Ash, 26 November 2026, "we also accidentally hit the possum. Undo that re camera
       // perspective for the possum")
-      if (idle > 1.2 && o.v > 1 && !gunLive() && (camSet < 0.15 || veh === "possum" || (veh === "ride" && ride?.k === "possum"))) { const e = Math.min(1, dt * 2.5); off[0] -= off[0] * e; off[1] -= off[1] * e; }
+      if (idle > 1.2 && o.v > 1 && !gunLive() && !rexLook && (camSet < 0.15 || veh === "possum" || (veh === "ride" && ride?.k === "possum"))) { const e = Math.min(1, dt * 2.5); off[0] -= off[0] * e; off[1] -= off[1] * e; }
       // the view: behind and above, swinging round after it; closer in where a building is behind, so it is not from inside one
       // (in the T-rex fight, in a car or the helicopter: swung round part of the way towards the dinosaur, so it's usually in the picture,
       // unless it's behind you. Not once you've set the view yourself. Ash, 27 November 2026: "With the camera pan, look for an angle that
@@ -79291,6 +79328,11 @@ float anNoise(vec2 p) {
       // alone for a second and a half, it swings round after the dinosaur again: on a phone you can't look and hold Spuds with one thumb)
       if (gunLive()) { const W = rex.st === "dead" && !rex.mum && hole ? hole : rex, to = wrap(Math.atan2(W.x - o.x, W.z - o.z) + Math.PI - camYaw); if (!gunView) { gunView = true; off[0] = to; off[1] = 0; idle = 9; }
         else { off[0] = wrap(off[0] - wrap(camYaw - yaw0)); if (idle > 1.5) { const e = Math.min(1, dt * 2.2); off[0] = wrap(off[0] + wrap(to - off[0]) * e); off[1] -= off[1] * e; } } }
+      else { const R = rex, near = R && Math.hypot(R.x - o.x, R.z - o.z) < 250, on = !!R?.live && !!rexRole && !rexOut && near && (veh === "car" || veh === "plane" || veh === "ride") && (R.mum ? !!rexLook && !rexLook.back && (R.st === "rise" || R.st === "roar") : R.st === "dead");
+        if (on) { rexLook ||= { was: off.slice(), set: camSet, mine: false, back: 0 }; const L = rexLook, W = !R.mum && hole ? hole : R;
+          if (!R.mum && R.t < 0.8) L.set = camSet; else if (camSet - L.set > 0.12) L.mine = true;
+          off[0] = wrap(off[0] - wrap(camYaw - yaw0)); if (!L.mine && idle > 0.2) { const e = Math.min(1, dt * 2.8), to = wrap(Math.atan2(W.x - o.x, W.z - o.z) + Math.PI - camYaw); off[0] = wrap(off[0] + wrap(to - off[0]) * e); off[1] -= off[1] * e; } }
+        else if (rexLook) { const L = rexLook; L.back += dt; if (L.mine || camSet - L.set > 0.12 || L.back > 1.6) rexLook = null; else { const e = Math.min(1, dt * 3); off[0] = wrap(off[0] + wrap(L.was[0] - off[0]) * e); off[1] += (L.was[1] - off[1]) * e; } } }
       const critter = veh === "possum" || veh === "pigeon" || (veh === "ride" && ride.k === "possum"), high = critter && o.y - ground(o.x, o.z) > 1.2;  // (the possum: close behind it, looking up a wall it is climbing)
       const rod = (veh === "car" && !!car.hotrod) || gunning();  // (the hotrod's own view: ROD_FLAT, above)
       const yaw = camYaw + off[0], pitch = bsClamp((veh === "possum" && pos.mode === "climb" ? 0.3 : rod ? ROD_FLAT - 0.2 : -0.2) + off[1], -1.2, 0.35), cp = Math.cos(pitch), sx = Math.sin(yaw) * cp, sz = Math.cos(yaw) * cp;
@@ -80320,7 +80362,7 @@ float anNoise(vec2 p) {
       idle = 0; camSet = 0; last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch];
       if (veh === "drone" && R6()?.floorAt(dr.x, dr.z, dr.y) != null) off = [0, 0.12];  // the drone indoors: seen from behind it, the front door ahead (not the way you were looking out on the path)
       F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.vert = 0; F.boost = false; F.keys.clear(); F.drive = tick;
-      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : (veh === "ride" && ride?.local) || (veh === "car" && car?.dino) ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); vanLtBtn.hidden = !(veh === "car" && !!car?.van); sesLtBtn.hidden = sesSnBtn.hidden = sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
+      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : (veh === "ride" && ride?.local) || (veh === "car" && car?.dino) ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); vanLtBtn.hidden = !(veh === "car" && !!car?.van); sesLtBtn.hidden = sesSnBtn.hidden = sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); flipBtn.classList.toggle("spin", veh === "plane" && !!plane?.heli); if (plane) plane.flip = null; plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
       boostBtn.textContent = veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" ? "Space" : "Shift";
       if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh === "car" && car.dino) snd.thud?.(0.5); /* (Qanty: no door and no engine) */ else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone") { snd.door(); snd.start(veh === "plane" && plane.heli ? "heli" : veh); } showKeys(veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
       // on a phone, a word about the sticks (on a desktop the list of keys has just come up, bottom left)
@@ -80592,7 +80634,7 @@ float anNoise(vec2 p) {
     C.gripKey = () => veh === "possum" || veh === "pigeon" || veh === "drone";  // (Q is theirs: its repeat, held down, does nothing more)
     // what the possum is riding on or gripping: a car of the traffic does not stop for it (it was stopping for the possum on its roof)
     C.carrying = () => veh === "possum" && pos ? pos.grip?.ref || pos.ride?.ref || null : null;
-    const flipBtn = $("bsFlipBtn"), flipPress = e => { e.preventDefault(); if (veh === "car" && (car?.gold || car?.hotrod)) F.flip = true; }; flipBtn.addEventListener("pointerdown", flipPress, { passive: BS_PASSIVE });
+    const flipBtn = $("bsFlipBtn"), flipPress = e => { e.preventDefault(); if ((veh === "car" && (car?.gold || car?.hotrod)) || canSpin()) F.flip = true; }; flipBtn.addEventListener("pointerdown", flipPress, { passive: BS_PASSIVE });
     const hidden = () => snd.quiet(document.hidden); document.addEventListener("visibilitychange", hidden);
     C.riding = () => veh === "ride";
     C.rideId = () => veh === "ride" && ride && !ride.local ? ride.id : null;  // (whose ride you're in: an invite from a passenger takes the friend to the driver, townPeers)
