@@ -1,36 +1,37 @@
 # Hey Moorooka: setup
 
-Hey Moorooka was called Moorooka AI until 6 December 2026. The folder and web address keep the old name so shared links
-and installed apps still work.
+Hey Moorooka was called Moorooka AI until 6 December 2026, and its address was /moorooka-ai/ until 23 December 2026. The old
+address still works: it sends browsers to the new one, and home-screen apps installed from it keep opening. The Worker was
+renamed from `moorooka-ai` to `hey-moorooka` the same day. Only this source folder keeps the old name.
 
 **After any change to `knowledge.md` or `worker.src.js`, paste the new `worker.js` into the Worker again** (step 1 below,
 then Deploy). The page publishes by itself; the Worker doesn't. Until it's pasted, the chat answers with the old
 instructions. Since 6 December 2026 the chat drafts job posts and shows matching jobs (JOBPOST / JOBFIND lines in
 `knowledge.md`); an older Worker still works, and the page then guesses from the question instead.
 
-The app lives at https://ashley-pettit.github.io/3dModels/moorooka-ai/ and is built from this folder by the site's
+The app lives at https://ashley-pettit.github.io/3dModels/hey-moorooka/ and is built from this folder by the site's
 `build.py` (which runs `moorooka-ai/build.py`). The Local directory is rebuilt every time from the Moorooka 3D model's
 shop signs and the weekly OpenStreetMap food list, so it grows as Explore does.
 
 ## Try the AI on your own phone today (no server)
 
-1. Open https://ashley-pettit.github.io/3dModels/moorooka-ai/?admin
+1. Open https://ashley-pettit.github.io/3dModels/hey-moorooka/?admin
 2. Paste your Haiku API key into "Test API key" and tap Save settings. It stays on that phone only.
 
 ## Turn the AI on for everyone (about 15 minutes)
 
 The API key must never go in the public page, or anyone could copy it. A small free Cloudflare Worker holds it.
 
-1. https://dash.cloudflare.com > Workers & Pages > Create > Worker. Name it `moorooka-ai`, paste in `worker.js`
-   (it's built next to the page: https://ashley-pettit.github.io/3dModels/moorooka-ai/worker.js), then Deploy.
+1. https://dash.cloudflare.com > Workers & Pages > Create > Worker. Name it `hey-moorooka`, paste in `worker.js`
+   (it's built next to the page: https://ashley-pettit.github.io/3dModels/hey-moorooka/worker.js), then Deploy.
 2. Worker > Settings > Variables and Secrets:
    - Secret `ANTHROPIC_API_KEY` = your Haiku key
    - Variable `ALLOWED_ORIGIN` = `https://ashley-pettit.github.io`
-3. Open the Worker's address (like `https://moorooka-ai.<you>.workers.dev`) in a browser. It should show
+3. Open the Worker's address (like `https://hey-moorooka.<you>.workers.dev`) in a browser. It should show
    `{"ok":true,"app":"Hey Moorooka",...}`.
-4. The Worker lives at https://moorooka-ai.ashley-98e.workers.dev (the default in build.py). To move it, set the
+4. The Worker lives at https://hey-moorooka.ashley-98e.workers.dev (the default in build.py). To move it, set the
    repository variable
-   New repository variable, named `MOOROOKA_AI_ENDPOINT`, with the Worker's address as its value. It isn't a secret.
+   New repository variable, named `HEY_MOOROOKA_ENDPOINT`, with the Worker's address as its value. It isn't a secret.
    Then Actions > Publish > Run workflow (or wait for the next merge). Every visitor's app uses it from then on.
 5. In the Claude Console (https://platform.claude.com) set a monthly spend limit on the key. This is the hard stop on
    cost, whatever else happens.
@@ -95,9 +96,10 @@ server updated, and everything else carries on.
   poster only. When the poster says yes they can send their own contact back. The replier sees it under My jobs.
 - **A job goes to one person.** Saying yes to a reply on a wanted job marks it Taken (the poster can reopen it). A
   service can say yes to as many people as it likes.
-- **Type it in.** The box on the home page and at the top of Local jobs has three choices (post a job, find work, offer
-  skills). It asks in the chat, which answers with a post ready to put up, or matching jobs. It never asks a question
-  back: if the model does, the page drafts the post itself from what was typed (`quickDraft`).
+- **Type it in.** The box on the home page and at the top of Local jobs. It uses AI but isn't a chat (Ash, 23 December 2026).
+  Post a job and Offer skills go to `/jobs/draft` and open the post ready to check; Find work goes to `/jobs/find`, which picks
+  matching posts from the board. If the server can't help, the page does both itself from the words (`guessPost`, `findMatches`).
+  Words that aren't a job get a hint, not a post. "Look something up" (home only) opens a results page.
 - **18 or over** is asked once and kept in the browser (`mai:over18`), for Meet locals too. "Change" clears it.
 - **Tidy it up for me.** One Haiku call turns a rough description into a title, details and a category. It counts as
   one question against the visitor's limits and the daily US$ cap.
@@ -124,7 +126,7 @@ sign keeps the joke the model came with, and tapping it says it can't be changed
 
 - It works from prime3d.au and Ash's other addresses too: `SIGN_SITES` in `worker.src.js` lets them use `/signs` only. The chat, Meet
   locals and Local jobs still answer only the addresses in `ALLOWED_ORIGIN`. A new address for Explore goes in `SIGN_SITES`.
-- To check it's on: https://moorooka-ai.ashley-98e.workers.dev/signs should say `{"signs":...}`, not `{"ok":true,...}` (an old Worker).
+- To check it's on: https://hey-moorooka.ashley-98e.workers.dev/signs should say `{"signs":...}`, not `{"ok":true,...}` (an old Worker).
 - No moderation for now (Ash, 10 December 2026). Each visitor can change it at most once a minute, and the last 20 jokes are kept.
 - To take a bad one down: in Moorooka 3D as Ash, the sign's card has "Undo the last change", which puts the joke before it back.
   It needs the `ADMIN_KEY` (step 3 of Meet locals) saved in Hey Moorooka's Settings on the same device.

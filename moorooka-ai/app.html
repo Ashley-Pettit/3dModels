@@ -9,13 +9,14 @@
 <meta property="og:site_name" content="Hey Moorooka">
 <meta property="og:title" content="Hey Moorooka: post a job or find local work">
 <meta property="og:description" content="Need a hand or after some work? Post a job or find work with neighbours around Moorooka, Brisbane. No fees, no sign-up. Plus local businesses, events and things to do.">
-<meta property="og:url" content="https://ashley-pettit.github.io/3dModels/moorooka-ai/">
-<meta property="og:image" content="https://ashley-pettit.github.io/3dModels/moorooka-ai/share.jpg?v=2">
+<link rel="canonical" href="https://ashley-pettit.github.io/3dModels/hey-moorooka/">
+<meta property="og:url" content="https://ashley-pettit.github.io/3dModels/hey-moorooka/">
+<meta property="og:image" content="https://ashley-pettit.github.io/3dModels/hey-moorooka/share.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Hey Moorooka: need a hand or after some work? Post a job or find work with neighbours, over a 3D view of Moorooka">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://ashley-pettit.github.io/3dModels/moorooka-ai/share.jpg?v=2">
+<meta name="twitter:image" content="https://ashley-pettit.github.io/3dModels/hey-moorooka/share.jpg?v=2">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1D1D1B" media="(prefers-color-scheme: dark)">
@@ -69,30 +70,34 @@ svg{flex:none}
 /* ---------- sidebar ---------- */
 .side{position:fixed;z-index:40;top:0;bottom:0;left:0;width:var(--side-w);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform 260ms var(--ease)}
 .side.open{transform:none;box-shadow:var(--sh-lg)}
-.side-head{display:flex;align-items:center;gap:10px;padding:4px 6px 14px}
+.side-head{display:flex;align-items:center;gap:8px;padding:6px 4px 16px}
 .mark{width:28px;height:28px}
-.side-head b{font-size:15.5px;font-weight:600;letter-spacing:-.015em;flex:1}
-.side-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:9px;font-size:14.5px;color:var(--ink-2);min-height:38px;text-decoration:none;transition:background var(--t),color var(--t)}
-.side-item svg{width:17px;height:17px;color:var(--ink-3)}
+.side-head .mark{width:32px;height:32px}
+.side-nav{display:grid;gap:2px}
+.side-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.3;color:var(--ink-2);min-height:42px;text-decoration:none;transition:background var(--t),color var(--t)}
+.side-item svg{width:19px;height:19px;color:var(--ink-3);transition:color var(--t)}
 .side-item:hover{background:var(--surface-2);color:var(--ink)}
-.side-item.on{background:var(--surface-2);color:var(--ink);font-weight:550}
-.side-item.on svg{color:var(--ink)}
-.side-item .badge-n{margin-left:auto;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.side-item .ext{width:13px;height:13px;margin-left:auto;color:var(--ink-3)}
-.side-item.new{border:1px solid var(--line-2);background:var(--card);color:var(--ink);font-weight:550;margin-bottom:8px;box-shadow:var(--sh-sm)}
-.side-item.new:hover{background:var(--surface)}
-.side-label{font-size:12px;font-weight:550;color:var(--ink-3);padding:14px 10px 4px;letter-spacing:.01em}
-.side-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.side-item.on{background:var(--accent-tint);color:var(--accent-text);font-weight:600}
+.side-item.on svg{color:var(--accent-text)}
+.side-item .badge-n{margin-left:auto;font-size:13px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.side-item.on .badge-n{color:var(--accent-text)}
+.side-item .ext{width:14px;height:14px;margin-left:auto}
+.side-label{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--ink-3);padding:0 12px 4px}
+.side-recent{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.side-recent .side-item{min-height:36px;padding:6px 12px;font-size:14px;color:var(--ink-3)}
+.side-recent .side-item:hover{color:var(--ink)}
+.side-recent .side-item.on{color:var(--accent-text)}
+.side-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px 12px;scrollbar-width:thin;scrollbar-color:transparent transparent}
+.side-scroll:hover,.side-scroll:focus-within{scrollbar-color:var(--line-2) transparent}
 .recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.side-empty{font-size:13.5px;color:var(--ink-3);padding:4px 10px;margin:0}
-.promo{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;text-align:left;color:var(--ink)}
-.promo img{width:34px;height:34px;border-radius:9px}
-.promo b{display:block;font-size:13.5px;font-weight:600}
-.promo span{display:block;font-size:12.5px;color:var(--ink-3)}
-.promo:hover{background:var(--surface)}
-.side-foot{display:flex;align-items:center;gap:12px;padding:12px 8px 2px;margin-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
-.linkbtn{border:0;background:none;padding:10px 6px;margin:-10px -6px;color:var(--ink-3);font-size:12.5px}
+.promo{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;border-radius:10px;padding:7px 12px 7px 10px;min-height:46px;text-align:left;font-size:15px;font-weight:550;color:var(--ink);transition:background var(--t)}
+.promo img{width:28px;height:28px;border-radius:8px}
+.promo svg{width:17px;height:17px;margin-left:auto;color:var(--ink-3)}
+.promo:hover{background:var(--surface-2)}
+.side-foot{display:flex;align-items:center;gap:12px;padding:10px 12px 0;margin-top:6px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.linkbtn{border:0;background:none;padding:10px 6px;margin:-10px -6px;color:var(--ink-3);font-size:13px}
 .linkbtn:hover{color:var(--ink)}
+.side-foot .linkbtn{min-height:40px;margin:0 -6px}
 .ver{border:0;background:none;padding:0;color:var(--ink-3);font-size:12px;cursor:default;margin-left:auto;font-variant-numeric:tabular-nums}
 .side-scrim{position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--t)}
 .side-scrim.on{opacity:1;pointer-events:auto}
@@ -111,7 +116,6 @@ svg{flex:none}
 .pro svg{width:14px;height:14px}
 .pro:hover{background:color-mix(in srgb,var(--accent) 18%,var(--card))}
 .pro:active{transform:scale(.97)}
-.cbar .pro{display:none}
 .top.scrolled{box-shadow:0 1px 0 var(--line)}
 
 /* ---------- home ---------- */
@@ -146,9 +150,9 @@ svg{flex:none}
 
 /* ---------- brand / home button ---------- */
 .brand{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:4px 8px 4px 4px;border-radius:12px;color:inherit;font:inherit;font-family:var(--display);font-weight:650;letter-spacing:-.02em}
-.brand:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
-.side-head .brand{flex:1;justify-content:flex-start;font-size:17px}
-.side-head .brand b{font-weight:650}
+@media (hover:hover){.brand:hover{background:color-mix(in srgb,currentColor 8%,transparent)}}
+.side-head .brand{flex:1;justify-content:flex-start;gap:11px;padding:4px 8px;font-size:18.5px;text-align:left}
+.side-head .brand b{font-weight:670}
 .top h1 .brand{font-size:17px}
 
 /* ---------- hero: the sky over Moorooka, set by Brisbane's clock ---------- */
@@ -170,7 +174,7 @@ svg{flex:none}
 .hero-in{position:relative;max-width:780px;margin:0 auto;padding:0 20px;text-shadow:0 1px 20px rgba(4,8,30,.28)}
 .when{display:block;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums}
 .hero h2{margin:10px 0 0;font-family:var(--display);font-size:clamp(44px,13vw,56px);line-height:.95;font-weight:680;letter-spacing:-.04em;font-variation-settings:"opsz" 96}
-.hero .lede{margin:14px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:rgba(255,255,255,.92)}
+.hero .lede{text-wrap:balance;margin:14px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:rgba(255,255,255,.92)}
 .hero-gap{display:none}
 /* Say it in your own words: three things you can do, examples to tap, and a button that says what happens next.
 The same box sits on the home page and at the top of Local jobs. */
@@ -185,7 +189,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .aj-box textarea::placeholder{color:#6F6A65}
 .aj-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .aj-form{border:0;background:none;padding:8px 0;min-height:44px;font-size:14px;color:#57524D;text-decoration:underline;text-decoration-color:#C9C4BF;text-underline-offset:3px;text-align:left}
-.aj-go{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:14px;min-height:46px;padding:10px 17px 10px 14px;background:#0F7A4D;color:#fff;font-size:15.5px;font-weight:600;white-space:nowrap;transition:background var(--t),opacity var(--t)}
+.aj-go{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:14px;min-height:46px;padding:10px 20px;background:#0F7A4D;color:#fff;font-size:15.5px;font-weight:600;white-space:nowrap;transition:background var(--t),opacity var(--t)}
 .aj-go svg{width:17px;height:17px}
 .aj-go:hover{background:#13915C}
 .aj-go:disabled{background:#E6EFEA;color:#5F776B}
@@ -227,41 +231,35 @@ The same box sits on the home page and at the top of Local jobs. */
 .skypick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
 /* ---------- composer ---------- */
-.composer{position:fixed;z-index:25;left:0;right:0;bottom:0;transform:translateY(calc(var(--kb,0px) * -1));padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,color-mix(in srgb,var(--bg) 0%,transparent))}
-.cbox{max-width:740px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;background:var(--card);border:1px solid var(--line-2);border-radius:24px;padding:6px 6px 6px 16px;box-shadow:var(--sh-lg);transition:border-color var(--t),box-shadow var(--t)}
-.cbox:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,var(--line-2));box-shadow:var(--sh-lg),0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent)}
-.cbox textarea{flex:1 1 0;min-width:0;border:0;outline:0;resize:none;background:none;padding:10px 0;min-height:44px;max-height:180px;font-size:16px;line-height:1.45;color:var(--ink)}
+.composer{margin:40px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
+.main.is-empty .composer{display:none}
+.composer label{display:block;margin:0 0 10px;font-size:16px;font-weight:620;letter-spacing:-.015em}
+.cbox{display:flex;align-items:center;gap:6px;background:var(--card);border:1.500px solid var(--line-2);border-radius:14px;padding:5px 5px 5px 14px;transition:border-color var(--t),box-shadow var(--t)}
+.cbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.cbox>svg{width:19px;height:19px;color:var(--ink-3)}
+.cbox textarea{flex:1 1 0;min-width:0;border:0;outline:0;resize:none;background:none;padding:10px 4px;min-height:44px;max-height:160px;font-size:16px;line-height:1.45;color:var(--ink)}
 .cbox textarea::placeholder{color:var(--ink-3)}
-.cbar{display:contents}
-.cmeta{display:none}
+.cgo{flex:none;border:0;border-radius:10px;min-height:44px;padding:9px 18px;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:600}
+.cgo:disabled{background:var(--surface-2);color:var(--ink-3)}
+.cgo.stop{background:var(--surface-2);color:var(--ink)}
 .cbtn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:none;color:var(--ink-2);transition:background var(--t),color var(--t),transform var(--t)}
 .cbtn svg{width:19px;height:19px}
 .cbtn.mic:hover{background:var(--surface)}
 .cbtn.mic.rec{color:#D2452F}
-.cbtn.send{background:var(--accent);color:var(--accent-ink)}
-.cbtn.send:not(:disabled):hover{transform:scale(1.04)}
-.cbtn.send:disabled{background:var(--surface-2);color:var(--ink-3);cursor:not-allowed}
-.cbtn.send.stop{background:var(--ink);color:var(--bg)}
-.hint{max-width:740px;margin:7px auto 0;text-align:center;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.small{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--ink-3)}
 
 /* ---------- thread ---------- */
 .thread{padding:6px 0 0}
-.turn-user{display:flex;justify-content:flex-end;margin:26px 0 16px}
-.turn-user div{background:var(--bubble);padding:10px 16px;border-radius:20px 20px 6px 20px;max-width:82%;white-space:pre-wrap;word-wrap:break-word;font-size:15.5px}
+.qh{margin:34px 0 14px;font-family:var(--display);font-size:clamp(27px,7.4vw,36px);line-height:1.08;font-weight:670;letter-spacing:-.032em;text-wrap:balance;overflow-wrap:anywhere;scroll-margin-top:calc(var(--top-h) + 14px)}
+.ans ~ .qh{margin-top:44px;padding-top:34px;border-top:1px solid var(--line)}
+.sk{display:grid;gap:12px;padding:6px 0 10px}
+.sk i{display:block;height:15px;border-radius:6px;background:linear-gradient(90deg,var(--surface) 25%,var(--surface-2) 45%,var(--surface) 65%);background-size:300% 100%;animation:sk 1.500s linear infinite}
+.sk i:nth-child(2){width:92%}.sk i:nth-child(3){width:64%}
+@keyframes sk{from{background-position:100% 0}to{background-position:-50% 0}}
 .ans{margin:0 0 8px;animation:rise 280ms var(--ease)}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.ans-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:10px}
-.ans-head .mark{width:22px;height:22px}
-.step{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-3);margin:2px 0 12px}
-.step svg{width:15px;height:15px}
-.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--accent);animation:sp .8s linear infinite;flex:none}
-@keyframes sp{to{transform:rotate(360deg)}}
-.srcs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding-bottom:2px}
-.srcs::-webkit-scrollbar{display:none}
-.src{flex:none;display:flex;align-items:center;gap:7px;max-width:220px;padding:5px 11px 5px 6px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink-2);font-size:12.5px;transition:background var(--t)}
-.src:hover{background:var(--surface)}
-.src .fav{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700;flex:none}
-.src span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srcs{margin:18px 0 0;font-size:13.5px;line-height:1.7;color:var(--ink-3)}
+.srcs a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--line-2)}
 .md{font-size:16px;line-height:1.7;color:var(--ink)}
 .md p{margin:0 0 12px}.md p:last-child{margin-bottom:0}
 .md ul,.md ol{margin:4px 0 12px;padding-left:22px}.md li{margin:6px 0;padding-left:2px}.md li::marker{color:var(--ink-3)}
@@ -271,8 +269,6 @@ The same box sits on the home page and at the top of Local jobs. */
 .md table{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0 12px;display:block;overflow-x:auto}
 .md th,.md td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:left;vertical-align:top}
 .md th{font-weight:600;color:var(--ink-2)}
-.caret{display:inline-block;width:7px;height:1.05em;background:var(--accent);border-radius:2px;vertical-align:-3px;margin-left:2px;animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
 .places{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:16px -20px 2px;padding:2px 20px 6px;scroll-snap-type:x mandatory}
 .places::-webkit-scrollbar{display:none}
 .pcard{flex:none;width:248px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh-sm)}
@@ -421,6 +417,17 @@ The same box sits on the home page and at the top of Local jobs. */
 @media (hover:hover){.jk:not(.flat):hover{border-color:var(--line-2);box-shadow:var(--sh-md)}}
 .jk.flat{box-shadow:none}
 .jk.flat .jk-d{display:block;white-space:pre-line}
+.aj.wait .aj-box{position:relative;overflow:hidden}
+.aj.wait .aj-box::after,.jf-ask.wait::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#0F7A4D,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:slide 1.100s ease-in-out infinite}
+@keyframes slide{from{background-position:-60% 0}to{background-position:160% 0}}
+.aj-say{margin:2px 8px 8px 0;font-size:14.5px;line-height:1.45;color:#9A2F1E}
+.jf-ask{position:relative;overflow:hidden;display:flex;gap:6px;margin:0 0 20px;border:1.500px solid var(--line-2);border-radius:13px;padding:4px 4px 4px 14px;background:var(--card)}
+.jf-ask:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.jf-ask input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
+.jf-ask .btn{min-height:42px;border-radius:10px;padding:8px 14px}
+.jf-prev.wait{opacity:.5}
+.found{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px;font-size:15.5px;line-height:1.4;scroll-margin-top:calc(var(--top-h) + 14px)}
+.found b{font-weight:620}
 .jobs-empty{border:1px dashed var(--line-2);border-radius:18px;padding:30px 22px;text-align:center}
 .jobs-empty b{display:block;font-family:var(--display);font-size:20px;font-weight:650;letter-spacing:-.025em}
 .jobs-empty p{margin:6px auto 0;max-width:36ch;font-size:15px;line-height:1.5;color:var(--ink-2)}
@@ -509,6 +516,7 @@ The same box sits on the home page and at the top of Local jobs. */
   .jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero.jhero{margin:18px 0 22px;padding:32px 32px 0;border-radius:28px}
   .hero.jhero h2{font-size:48px}
+  .aj .bubbles{width:max-content;max-width:calc(100vw - 60px)}
   .aj-eg{flex-wrap:wrap;overflow:visible;margin:12px 0 0;padding:0}
   .aj-eg button:nth-child(n+3){display:none}
   .hero.jhero .lede{font-size:17px;max-width:none}
@@ -517,6 +525,8 @@ The same box sits on the home page and at the top of Local jobs. */
 @media (min-width:900px){
   #p-jobs .col{max-width:960px}
   .sheet[data-kind=form]{width:560px;height:min(84vh,720px)}
+  .aj .bubbles{max-width:calc(100vw - var(--side-w) - 60px)}
+  .jhero .aj .bubbles{max-width:100%}
   .hero.jhero[data-sky] .orb{width:78px;height:78px;right:12%;bottom:34px}
   .hero.jhero[data-sky=day] .orb,.hero.jhero[data-sky=night] .orb{width:46px;height:46px;right:10%;top:44px}
 }
@@ -608,7 +618,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .btn.grey:hover{background:var(--surface-2)}
 .empty-list{padding:26px 16px;text-align:center;color:var(--ink-2)}
 .page{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-.page-chat{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.page-chat{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 
 /* ---------- sheet ---------- */
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:50;opacity:0;pointer-events:none;transition:opacity var(--t)}
@@ -664,33 +674,22 @@ The same box sits on the home page and at the top of Local jobs. */
   .side{transform:none;box-shadow:none}
   .side .close-side,.top,.side-scrim{display:none}
   .main{margin-left:var(--side-w)}
-  .composer{left:var(--side-w)}
   .main.is-empty .col{max-width:1000px}
   .hero{padding-top:72px}
   .hero-in{max-width:1000px}
   .hero h2{font-size:76px}
   .hero .lede{font-size:17.5px}
   .bubbles{margin-top:22px}
-  .hero-gap{display:block;height:156px}
+  .hero-gap{display:block;height:26px}
   .skyline{height:210px;margin-top:0}
   .hero[data-sky=day] .orb{top:64px;right:12%;width:64px;height:64px}
   .hero[data-sky=night] .orb{top:70px;right:13%;width:46px;height:46px}
   .hero[data-sky=dawn] .orb,.hero[data-sky=dusk] .orb{width:110px;height:110px;right:16%;bottom:70px}
-  .main.is-empty .composer{position:relative;left:auto;right:auto;z-index:5;padding:0;background:none;transform:none;max-width:680px;margin:-338px 0 254px}
-  .main.is-empty .cbox{box-shadow:0 2px 6px rgba(4,8,30,.10),0 24px 48px -12px rgba(4,8,30,.42);border-color:transparent;padding:8px 8px 8px 18px}
-  .main.is-empty .hint{display:none}
   .bento{grid-template-columns:repeat(4,1fr);gap:12px}
   .d-feature{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:300px}
   .d-cap{left:20px;bottom:18px}
   .d-cap b{font-size:26px}
   .d-card{padding:16px;min-height:150px}
-  .cbox{flex-direction:column;align-items:stretch;gap:0;border-radius:22px;padding:8px 8px 8px 18px}
-  .cbox textarea{flex:none;width:100%;min-height:52px;padding:10px 0 4px}
-  .cbar{display:flex;align-items:center;gap:4px}
-  .cmeta{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3);padding:4px 0}
-  .cmeta svg{width:14px;height:14px}
-  .cbar .grow{flex:1}
-  .cbar .pro{display:inline-flex;margin-right:6px}
   .page-head{padding-top:44px}
   .page-head h2{font-size:36px}
   .thread{padding-top:24px}
@@ -699,12 +698,11 @@ The same box sits on the home page and at the top of Local jobs. */
   .grab{display:none}
 }
 @media (max-width:699px){
-  .side-item{min-height:44px;font-size:15px}
+  .side-item{min-height:47px;font-size:16px}
+  .side-recent .side-item{min-height:42px;font-size:15px}
   .chip{min-height:40px;padding:5px 14px;font-size:14px}
   .chips{margin:0 -20px;padding:0 20px 14px;scroll-padding:0 20px}
-  .sugs,.chips,.srcs,.places{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-  .srcs{margin:0 -20px 14px;padding:0 20px 2px}
-  .src{min-height:36px;padding:5px 12px 5px 7px;font-size:13px}
+  .sugs,.chips,.places{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
   .p-acts a,.p-acts button{min-height:40px;font-size:13.5px}
   .acts{margin:12px -10px 0}
   .acts button{min-height:40px;padding:6px 10px;font-size:13.5px}
@@ -717,7 +715,6 @@ The same box sits on the home page and at the top of Local jobs. */
   .sheet{overscroll-behavior:contain;border-radius:24px 24px 0 0}
   .sheet .close::after{content:"";position:absolute;inset:-6px}
   .grab{width:40px}
-  .main.is-home .page-chat{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 }
 @media (max-width:359px){
   .jhero .bubbles{flex-wrap:wrap}
@@ -742,7 +739,7 @@ The same box sits on the home page and at the top of Local jobs. */
   .hero[data-sky=dawn] .orb,.hero[data-sky=dusk] .orb{width:66px;height:66px;bottom:30px}
 }
 @media (hover:none){
-  .d-feature:hover img,.cbtn.send:not(:disabled):hover{transform:none}
+  .d-feature:hover img{transform:none}
   .sug:active,.chip:not([aria-pressed=true]):active,.cell:active,.side-item:active,.d-card:active,.more:active,.acts button:active,.icon-btn:active{background:var(--surface-2)}
   .main.is-home .top:not(.scrolled) .icon-btn:active{background:rgba(255,255,255,.18)}
   .rel:active{color:var(--accent-text)}
@@ -758,9 +755,9 @@ The same box sits on the home page and at the top of Local jobs. */
     <button class="brand" data-home aria-label="Hey Moorooka home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#1F7A55"/><path d="M32 13c-8.5 6.5-13 14-13 21.5a13 13 0 0 0 26 0C45 27 40.5 19.5 32 13Z" fill="#fff"/><path d="M32 26v19" stroke="#1F7A55" stroke-width="3.2" stroke-linecap="round"/></svg><b>Hey Moorooka</b></button>
     <button class="icon-btn close-side" id="closeSide" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
-  <button class="side-item new" data-newchat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>New chat</button>
   <div class="side-scroll">
-    <div class="side-label">Explore Moorooka</div>
+    <nav class="side-nav" aria-label="Pages">
+    <button class="side-item" data-newchat id="nav-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg><span>Home</span></button>
     <button class="side-item" data-page="jobs" id="nav-jobs"></button>
     <button class="side-item" data-page="meet" id="nav-meet"></button>
     <button class="side-item" data-page="local" id="nav-local"></button>
@@ -768,14 +765,16 @@ The same box sits on the home page and at the top of Local jobs. */
     <button class="side-item" data-page="todo" id="nav-todo"></button>
     <a class="side-item" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"></a>
     <button class="side-item" id="nav-install" hidden></button>
-    <div class="side-label">Recent chats</div>
-    <div id="recent"></div>
+    </nav>
+    <div class="side-recent" id="recentBox" hidden>
+      <div class="side-label"><span>Recent</span><button class="linkbtn" id="clearChats">Clear</button></div>
+      <div id="recent"></div>
+    </div>
   </div>
-  <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span><b>Get the app</b><span>Hey Moorooka on your home screen</span></span></button>
+  <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="linkbtn" id="clearChats" hidden>Clear chats</button>
-    <button class="ver" id="ver" aria-label="App version">v3.9 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v4.1 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -785,8 +784,8 @@ The same box sits on the home page and at the top of Local jobs. */
     <div class="in">
       <button class="icon-btn menu" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button>
       <h1 id="title"><button class="brand" data-home aria-label="Hey Moorooka home"></button></h1>
-      <button type="button" class="pro" data-premium aria-label="Upgrade to Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/></svg><span>Upgrade</span></button>
-      <button class="icon-btn newchat" data-newchat aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button type="button" class="pro" data-premium aria-label="Upgrade to Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20Z"/></svg><span>Upgrade</span></button>
+      <button class="icon-btn newchat" data-look aria-label="Look something up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg></button>
     </div>
   </header>
 
@@ -799,27 +798,13 @@ The same box sits on the home page and at the top of Local jobs. */
       <div class="hero-in">
         <span class="when" id="when"></span>
         <h2 id="greet">G'day,<br>Moorooka.</h2>
-        <p class="lede">Ask about what's on, where to eat or who to call. <span>Answers come from a live web search and link to their sources.</span></p>
+        <p class="lede">Get a hand, pick up some work, or find out what's on and who to call.</p>
         <form class="aj" data-askjob="home" autocomplete="off"></form>
       </div>
       <div class="hero-gap" aria-hidden="true"></div>
       <svg class="skyline" id="skyline" viewBox="0 0 2400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
     </div>
     <div class="col">
-      <div class="composer" id="composer">
-        <form class="cbox" id="form" autocomplete="off">
-          <label for="q" class="sr">Ask Hey Moorooka a question</label>
-          <textarea id="q" rows="1" placeholder="Ask anything about Moorooka" enterkeyhint="send"></textarea>
-          <div class="cbar">
-            <span class="cmeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Searches the web for the latest</span>
-            <span class="grow"></span>
-            <button type="button" class="pro" data-premium aria-label="Upgrade to Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/></svg><span>Upgrade</span></button>
-            <button type="button" class="cbtn mic" id="mic" aria-label="Speak your question" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
-            <button type="submit" class="cbtn send" id="send" aria-label="Send" disabled></button>
-          </div>
-        </form>
-        <p class="hint">AI can make mistakes. Emergency? Call 000.</p>
-      </div>
       <div id="emptyMore">
         <div class="sugs" id="sugs"></div>
         <section class="discover">
@@ -827,8 +812,19 @@ The same box sits on the home page and at the top of Local jobs. */
           <div class="bento" id="bento"></div>
         </section>
         <div id="installCard"></div>
+        <p class="small">Posts and answers are written with the help of AI and can be wrong, so check anything important. Emergency? Call 000.</p>
       </div>
       <div class="thread" id="thread" aria-live="polite"></div>
+      <div class="composer" id="composer">
+        <label for="q">Look up something else</label>
+        <form class="cbox" id="form" autocomplete="off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>
+          <textarea id="q" rows="1" placeholder="Bin day, cafes, events" enterkeyhint="search"></textarea>
+          <button type="button" class="cbtn mic" id="mic" aria-label="Speak instead of typing" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+          <button type="submit" class="cgo" id="send" disabled>Search</button>
+        </form>
+        <p class="small">Answers are put together by AI from local notes and the web. They can be wrong, so check before you go. Emergency? Call 000.</p>
+      </div>
     </div>
   </section>
 
@@ -842,7 +838,7 @@ The same box sits on the home page and at the top of Local jobs. */
       </div>
       <div class="chips" id="bizCats" role="group" aria-label="Business categories"></div>
       <div id="bizList"></div>
-      <p class="note">Can't see a business? <a href="#" data-ask="Help me find a local business near Moorooka. What are you looking for?" data-fresh>Ask in the chat</a> and it will search the web. Listings come from the Moorooka 3D model's shop signs and OpenStreetMap (© OpenStreetMap contributors, ODbL), checked November 2026.</p>
+      <p class="note">Can't see a business? <a href="#" data-ask="Help me find a local business near Moorooka. What are you looking for?" data-fresh>Look it up</a> and it will search the web. Listings come from the Moorooka 3D model's shop signs and OpenStreetMap (© OpenStreetMap contributors, ODbL), checked November 2026.</p>
     </div>
   </section>
 
@@ -897,7 +893,7 @@ The same box sits on the home page and at the top of Local jobs. */
       <div class="progress">
         <svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--surface-2)" stroke-width="6"/><circle id="ringArc" cx="26" cy="26" r="22" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 26 26)" style="transition:stroke-dashoffset .4s"/></svg>
         <div class="ptxt"><b id="progTxt">0 of 14 done</b><span id="progSub"></span></div>
-        <button class="btn soft" id="planBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/></svg>Plan my weekend</button>
+        <button class="btn soft" id="planBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20Z"/></svg>Plan my weekend</button>
       </div>
       <div class="chips" id="todoCats" role="group" aria-label="Filter things to do"></div>
       <div class="list" id="todoList"></div>
@@ -977,7 +973,6 @@ const P = {
   layers:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
   store:'<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18"/><path d="M9 20v-6h6v6"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
-  spark:'<path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/>',
   flag:'<path d="M5.5 21V4"/><path d="M5.5 4.8h12l-2.3 3.9 2.3 3.9h-12z"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   car:'<path d="M3 17v-4l2.2-5.2A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.3L21 13v4"/><path d="M3 13h18M3 17h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',
@@ -998,14 +993,14 @@ const P = {
   roller:'<rect x="3" y="4" width="14" height="6" rx="1.500"/><path d="M17 7h3.500v5H12v3"/><rect x="10.500" y="15" width="3" height="6" rx="1"/>',
   lock:'<rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
-const ico = (n, sw=2, cls="") => `<svg ${cls?`class="${cls}" `:""}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.spark}</svg>`;
+const ico = (n, sw=2, cls="") => `<svg ${cls?`class="${cls}" `:""}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.briefcase}</svg>`;
 const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#1F7A55"/><path d="M32 13c-8.5 6.5-13 14-13 21.5a13 13 0 0 0 26 0C45 27 40.5 19.5 32 13Z" fill="#fff"/><path d="M32 26v19" stroke="#1F7A55" stroke-width="3.2" stroke-linecap="round"/></svg>`;
 
 const TINT = { food:["#B9512C","#F0A07E"], hair:["#6550B8","#B3A5F2"], shop:["#946300","#E8B95A"], venue:["#1F7A55","#6FD3A2"],
   civic:["#2F5C96","#8FB4E8"], people:["#1F7A55","#6FD3A2"], nature:["#3D7530","#9BD08A"], music:["#AD3866","#F09AB9"], learn:["#2F5C96","#8FB4E8"], help:["#B53A2E","#F29A8F"],
   car:["#3D5A80","#9BB7DD"], trade:["#7A5B33","#D8B98C"], fit:["#0F7C7C","#6CD3D0"], cube:["#5B4BB0","#B3A5F2"] };
 const ART_CAT = {coffee:"food", bowl:"food", pizza:"food", beer:"food", scissors:"hair", comb:"hair", bag:"shop", cart:"shop", bowls:"venue", person:"civic", civic:"civic", briefcase:"civic",
-  hands:"people", people:"people", spark:"hair", globe:"learn", layers:"trade", plus:"venue", check:"venue", leaf:"nature", tree:"nature", paw:"nature", music:"music", book:"learn", train:"learn", heart:"help", health:"help", car:"car", wrench:"trade", dumbbell:"fit", cube:"cube", broom:"fit", truck:"car", roller:"music"};
+  hands:"people", people:"people", globe:"learn", layers:"trade", plus:"venue", check:"venue", leaf:"nature", tree:"nature", paw:"nature", music:"music", book:"learn", train:"learn", heart:"help", health:"help", car:"car", wrench:"trade", dumbbell:"fit", cube:"cube", broom:"fit", truck:"car", roller:"music"};
 const tile = kind => { const [l,d] = TINT[ART_CAT[kind]] || TINT.civic; return `<span class="tile" style="--tl:${l};--td:${d}">${ico(kind,1.8)}</span>`; };
 
 /* ================= navigation ================= */
@@ -1023,7 +1018,7 @@ function showPage(p){
   for(const k of Object.keys(PAGES)) $("#p-"+k).hidden = (k!==p);
   $("#main").classList.toggle("on-page", p!=="chat"); syncHome();
   $("#title .brand").innerHTML = `${MARK}<span>Hey Moorooka</span>`;
-  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("on", b.dataset.page===p));
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("on", b.dataset.page===p)); syncNav();
   document.querySelectorAll(".recent").forEach(b=>b.classList.toggle("on", p==="chat" && current && b.dataset.chat===current.id));
   try{ history.replaceState(null, "", p==="chat" ? location.pathname + location.search : "#"+p); }catch(e){}
   setDrawer(false); window.scrollTo(0,0);
@@ -1044,7 +1039,11 @@ $("#menuBtn").onclick = () => setDrawer(true);
 $("#closeSide").onclick = () => setDrawer(false);
 $("#sideScrim").onclick = () => setDrawer(false);
 matchMedia("(min-width:900px)").addEventListener?.("change", ()=>setDrawer(false));
-function syncHome(){ $("#main").classList.toggle("is-home", page==="chat" && !$("#empty").hidden); onScroll(); }
+function syncNav(){
+  $("#nav-home").classList.toggle("on", page==="chat" && !$("#empty").hidden);
+  document.querySelectorAll(".side-nav .side-item").forEach(b => b.classList.contains("on") ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+}
+function syncHome(){ syncNav(); $("#main").classList.toggle("is-home", page==="chat" && !$("#empty").hidden); onScroll(); }
 function onScroll(){
   const home = $("#main").classList.contains("is-home");
   $("#top").classList.toggle("scrolled", scrollY > (home ? 8 : 4));
@@ -1155,9 +1154,7 @@ function sugList(){
     {i:"person", t:"Contact my councillor", q:"How do I contact our local councillor in Moorooka?"},
     {i:"pizza", t:"Cheap eats on Beaudesert Rd", q:"What are the best cheap eats on Beaudesert Road in Moorooka?"},
     {i:"paw", t:"Dog parks near me", q:"Where are the dog parks and off-leash areas near Moorooka?"},
-    {i:"people", t:"Volunteer near me", q:"How can I volunteer in Moorooka?"},
-    {i:"briefcase", t:"Get a job done", q:"I need someone local to help with a small job."},
-    {i:"search", t:"Find local work", q:"I'm looking for some local work or a bit of cash. What jobs are going nearby?"}];
+    {i:"people", t:"Volunteer near me", q:"How can I volunteer in Moorooka?"}];
 }
 function renderSugs(){ $("#sugs").innerHTML = sugList().map(s=>`<button class="sug" ${s.p?`data-page="${esc(s.p)}"`:`data-q="${esc(s.q)}"`}>${ico(s.i,1.9)}<span>${esc(s.t)}</span></button>`).join(""); }
 function renderBento(){
@@ -1170,52 +1167,86 @@ function renderBento(){
     card(`data-page="local"`, "store", "shop", "Local businesses", `${count("Food and drink")} places to eat, ${count("Hair and beauty")} for hair and beauty, and plenty more`, BIZ.length),
     card(`data-page="todo"`, "tree", "nature", "Things to do", n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : total),
     card(`data-page="community"`, "people", "civic", "Community", "Your councillor, local groups and where to get help", ""),
-    standalone ? card(`data-plan`, "spark", "hair", "Plan my weekend", "Line up a Saturday and Sunday around what's on", "")
+    standalone ? card(`data-plan`, "calendar", "hair", "Plan my weekend", "Line up a Saturday and Sunday around what's on", "")
                : card(`data-install`, "install", "venue", "Get the app", "Put Hey Moorooka on your home screen", "")
   ].join("");
 }
 /* The box people type into to post a job, find work or offer their skills (Ash, 23 December 2026: "It should be easy to see
-how to use ai to do it"). It asks Hey Moorooka in the chat, which answers with a post ready to put up, or matching jobs. */
+how to use ai to do it"). AI does the work, but it isn't a chat (Ash, the same day: "move away from
+standard AI interfaces, should use AI but not look like a standard ai chatbot"): a post opens ready to check, work shows up on the
+board, and anything else opens as a page. */
 const ASKS = {
   post: {i:"plus", t:"Post a job", lab:"What do you need done?", ph:"Mow my lawn this Saturday, about $60", go:"Write my post", form:"Use a form",
     eg:["Mow my lawn this Saturday, $60","Help me move a couch on Sunday","Put together a flat-pack wardrobe","Clean my house before Christmas"]},
   find: {i:"search", t:"Find work", lab:"What work are you after?", ph:"Gardening or odd jobs, free on weekends", go:"Find jobs", form:"Browse all",
     eg:["Gardening or yard work this weekend","Moving and lifting, I have a ute","Cleaning jobs near Moorooka","Any small jobs going"]},
   offer: {i:"wrench", t:"Offer skills", lab:"What can you do?", ph:"I walk dogs around Moorooka, $25 an hour", go:"Write my post", form:"Use a form",
-    eg:["I mow lawns on weekends, $50","I tutor maths, $45 an hour","I walk dogs around Moorooka","I'm handy and can hang shelves"]}};
+    eg:["I mow lawns on weekends, $50","I tutor maths, $45 an hour","I walk dogs around Moorooka","I'm handy and can hang shelves"]},
+  look: {i:"calendar", t:"Look something up", lab:"What do you want to know?", ph:"What's on in Moorooka this weekend?", go:"Look it up", form:"Local businesses",
+    eg:["What's on this weekend?","Who's our councillor?","Where's good for dinner tonight?","When do the bins go out?"]}};
 let askMode = "post";
 function renderActs(){
   const open = jobs ? jobs.filter(j => j.st === "open" && j.k === "want").length : 0;
+  const nj = $("#nav-jobs"); nj.querySelector(".badge-n")?.remove(); if(open) nj.insertAdjacentHTML("beforeend", `<span class="badge-n" aria-label="${open} open">${open}</span>`);
   document.querySelectorAll("[data-askjob]").forEach(f => {
-    const a = ASKS[askMode], home = f.dataset.askjob === "home";
+    const home = f.dataset.askjob === "home", mode = !home && askMode === "look" ? "post" : askMode, a = ASKS[mode];
     if(!f.firstChild){
       f.innerHTML = `<div class="bubbles" role="group" aria-label="What would you like to do?"></div>
         <div class="aj-box"><label for="aj-${f.dataset.askjob}"></label><textarea id="aj-${f.dataset.askjob}" rows="2" maxlength="400" enterkeyhint="go"></textarea>
         <div class="aj-row"><button type="button" class="aj-form"></button><button type="submit" class="aj-go" disabled></button></div></div>
         <div class="aj-eg" role="group" aria-label="Examples to try"></div>`;
       const inp = f.querySelector("textarea"), go = f.querySelector(".aj-go");
-      inp.addEventListener("input", () => { go.disabled = !inp.value.trim(); });
+      inp.addEventListener("input", () => { go.disabled = !inp.value.trim(); f.querySelector(".aj-say")?.remove(); });
       inp.addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); f.requestSubmit(); } });
-      f.addEventListener("submit", e => { e.preventDefault(); const t = inp.value.trim(); if(!t || busy) return; inp.value = ""; go.disabled = true; inp.blur(); newChat(); ask(t, "jobs-" + askMode); });
+      f.addEventListener("submit", e => { e.preventDefault(); const t = inp.value.trim(); if(!t || busy) return; const mode = !home && askMode === "look" ? "post" : askMode;
+        inp.blur(); if(mode === "look"){ inp.value = ""; go.disabled = true; newChat(); return ask(t); } askJobs(f, mode, t); });
       f.addEventListener("click", e => {
         const b = e.target.closest("button"); if(!b) return;
-        if(b.dataset.ask3){ askMode = b.dataset.ask3; if(!home){ jobSeg = askMode === "find" ? "want" : "all"; jobCat = "All"; if(jobs) renderJobs(); } renderActs(); if(isDesktop()) inp.focus(); }
+        if(b.dataset.ask3){ askMode = b.dataset.ask3; f.querySelector(".aj-say")?.remove(); if(!home){ jobSeg = askMode === "find" ? "want" : "all"; jobCat = "All"; jobFound = null; if(jobs) renderJobs(); } renderActs(); if(isDesktop()) inp.focus(); }
         else if(b.dataset.eg){ inp.value = b.dataset.eg; go.disabled = false; inp.focus(); }
-        else if(b.classList.contains("aj-form")) runAct(askMode);
+        else if(b.classList.contains("aj-form")) askMode === "look" && home ? showPage("local") : runAct(askMode === "look" ? "post" : askMode);
       });
     }
-    f.querySelector(".bubbles").innerHTML = Object.entries(ASKS).map(([k, x]) => `<button type="button" class="bub" data-ask3="${k}" aria-pressed="${k===askMode}">${ico(x.i,2.1)}<span>${x.t}</span>${k==="find" && open ? `<span class="n" aria-label="${open} open">${open}</span>` : ""}</button>`).join("")
+    f.querySelector(".bubbles").innerHTML = Object.entries(ASKS).filter(([k]) => home || k !== "look").map(([k, x]) => `<button type="button" class="bub" data-ask3="${k}" aria-pressed="${k===mode}">${ico(x.i,2.1)}<span>${x.t}</span>${k==="find" && open ? `<span class="n" aria-label="${open} open">${open}</span>` : ""}</button>`).join("")
       + (home ? `<button type="button" class="bub" data-act="profile">${ico(mine ? "person" : "hands",2.1)}<span>${mine ? "Your profile" : "Create a profile"}</span></button>` : "");
     f.querySelector("label").textContent = a.lab;
     f.querySelector("textarea").placeholder = a.ph;
     f.querySelector(".aj-form").textContent = a.form;
-    f.querySelector(".aj-go").innerHTML = `${ico(askMode === "find" ? "search" : "spark",2.1)}${a.go}`;
-    const eg = f.querySelector(".aj-eg"); if(eg.dataset.m !== askMode){ eg.dataset.m = askMode; eg.scrollLeft = 0; eg.innerHTML = a.eg.map(x => `<button type="button" data-eg="${esc(x)}">${esc(x)}</button>`).join(""); }
+    if(!f.classList.contains("wait")) f.querySelector(".aj-go").textContent = a.go;
+    const eg = f.querySelector(".aj-eg"); if(eg.dataset.m !== mode){ eg.dataset.m = mode; eg.scrollLeft = 0; eg.innerHTML = a.eg.map(x => `<button type="button" data-eg="${esc(x)}">${esc(x)}</button>`).join(""); }
   });
 }
+// Can this be a job at all? Only asked when the server couldn't help: a known kind of work, or a few real words.
+const isJobby = t => !!guessPost(t).cat || (t.match(/[a-z']*[aeiouy][a-z']*/gi) || []).filter(w => w.length > 1).length >= 3;
+async function askJobs(f, mode, text){
+  if(f.classList.contains("wait")) return;
+  const inp = f.querySelector("textarea"), go = f.querySelector(".aj-go"), a = ASKS[mode];
+  const say = m => { f.querySelector(".aj-say")?.remove(); if(m) f.querySelector(".aj-row").insertAdjacentHTML("beforebegin", `<p class="aj-say" role="status">${esc(m)}</p>`); };
+  say(""); f.classList.add("wait"); go.disabled = true; go.textContent = mode === "find" ? "Finding jobs…" : "Writing it up…";
+  const done = keep => { f.classList.remove("wait"); if(!keep) inp.value = ""; go.disabled = !inp.value.trim(); go.textContent = a.go; };
+  if(mode === "find"){
+    await ensureJobs();
+    const open = (jobs||[]).filter(j => j.st === "open" && j.k === "want");
+    let ids = null;
+    if(open.length) try{ ids = (await jobsApi("/find", {text})).ids; }catch(e){}
+    if(!Array.isArray(ids)) ids = findMatches({kind:"want", cats:[guessPost(text).cat].filter(Boolean), words:text.toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3)}).map(j => j.id);
+    done(); jobFound = {text, ids}; jobSeg = "want"; jobCat = "All"; showPage("jobs"); renderJobs();
+    return $("#jobFound")?.scrollIntoView({block:"start", behavior:"smooth"});
+  }
+  const kind = mode === "offer" ? "offer" : "want"; let d = null;
+  try{ d = await jobsApi("/draft", {text, kind}); }
+  catch(e){ if(e.type === "not_a_job"){ done(true); return say(e.message); } }
+  if(!d && LICENSED.test(text)){ done(true); return say("Electrical, plumbing, gas and roofing work needs a licensed tradie. Try Local businesses in the menu."); }
+  if(!d && !isJobby(text)){ done(true); return say(`Say what you ${kind === "want" ? "need done" : "can do"}, like "${a.eg[0]}".`); }
+  jobDraft = newDraft({kind, details: cap(text), ...(d ? {title:d.title, details:d.details, cat:d.cat, suburb:d.suburb || "Moorooka", price:d.price ? String(d.price) : "", per:d.per} : {})});
+  if(!d) fillGuess(jobDraft);
+  if(!jobs && !jobsBusy) loadJobs();
+  const lacks = DRAFT_LACKS(jobDraft); done(); openJobForm(kind, null, lacks ? lacks[0] : 3);
+}
+function lookUp(){ askMode = "look"; newChat(); renderActs(); $("#aj-home").focus(); }
 function runAct(act){
   if(act === "post" || act === "offer"){ showPage("jobs"); return openJobForm(act === "post" ? "want" : "offer"); }
-  if(act === "find"){ askMode = "find"; jobSeg = "want"; jobCat = "All"; showPage("jobs"); renderJobs(); if(jobs) $("#jobSeg").scrollIntoView({block:"start", behavior:"smooth"}); return; }
+  if(act === "find"){ askMode = "find"; jobFound = null; jobSeg = "want"; jobCat = "All"; showPage("jobs"); renderJobs(); if(jobs) $("#jobSeg").scrollIntoView({block:"start", behavior:"smooth"}); return; }
   if(act === "profile"){ showPage("meet"); return openMeetForm(); }
 }
 function setEmpty(on){
@@ -1304,9 +1335,8 @@ function draftCard(m, key){
   draftRefs.set(key, m);
   if(d.done) return `<div class="jchat done"><div class="jc-top">${tile("check")}<span><b>${esc(d.title || "Your post")}</b><small>Up on Local jobs</small></span></div>
     <div class="jc-acts"><button class="btn soft" data-jall="mine">See it on Local jobs</button></div></div>`;
-  return `<div class="jchat"><p class="jc-lead">Your post so far. Nothing's up yet.</p>${jobCard(asJob({...d, name:store.get("jobsMe", {}).name || ""}), true)}
-    <div class="jc-acts"><button class="btn primary" data-jdraft="${key}">Check and post</button></div>
-    <p class="jc-lead" style="margin:12px 0 0">Want it changed? Just say so below, like "make it Sunday" or "say $80".</p></div>`;
+  return `<div class="jchat"><p class="jc-lead">Your post, ready to check. It isn't up yet.</p>${jobCard(asJob({...d, name:store.get("jobsMe", {}).name || ""}), true)}
+    <div class="jc-acts"><button class="btn primary" data-jdraft="${key}">Check and post</button></div></div>`;
 }
 function useDraft(key){
   const m = draftRefs.get(key); if(!m || !m.post) return;
@@ -1392,16 +1422,16 @@ function placeCard(it){
 let chats = store.get("chats", []); if(!Array.isArray(chats)) chats = [];
 let current = null, busy = false, ctrl = null;
 function saveChats(){ chats = chats.slice(0,30); store.set("chats", chats); renderRecent(); }
+// The last few things looked up. Job posts used to open as chats and were kept here too: they have their own place (My jobs).
+const lookedUp = () => chats.filter(c => (c.msgs||[]).length && !c.msgs.some(m => m.post || m.find || /^jobs/.test(m.ctx||""))).slice(0, 4);
 function renderRecent(){
-  $("#recent").innerHTML = chats.length ? chats.map(c=>`<button class="side-item recent${page==="chat"&&current&&current.id===c.id?" on":""}" data-chat="${c.id}">${ico("chat2",1.8)}<span>${esc(c.title)}</span></button>`).join("")
-    : `<p class="side-empty">Your chats will appear here.</p>`;
-  $("#clearChats").hidden = !chats.length;
+  const list = lookedUp();
+  $("#recent").innerHTML = list.map(c=>`<button class="side-item recent${page==="chat"&&current&&current.id===c.id?" on":""}" data-chat="${c.id}"><span>${esc(cap(c.title))}</span></button>`).join("");
+  $("#recentBox").hidden = !list.length;
 }
-P.chat2 = '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>';
 function newChat(){
   if(ctrl) ctrl.abort();
   current = null; $("#thread").innerHTML = ""; setEmpty(true); showPage("chat"); renderRecent();
-  if(isDesktop()) $("#q").focus();
 }
 function openChat(id){
   const c = chats.find(x=>x.id===id); if(!c || busy) return;
@@ -1409,71 +1439,60 @@ function openChat(id){
   c.msgs.forEach((m,i)=>{ if(m.role==="user") addUser(m.content); else { const v = addAnswer(); finishAnswer(v, m, i===c.msgs.length-1); } });
   renderRecent(); requestAnimationFrame(()=>window.scrollTo(0, document.body.scrollHeight));
 }
-$("#clearChats").onclick = () => { chats = []; saveChats(); newChat(); toast("Chats cleared"); };
+$("#clearChats").onclick = () => { chats = []; saveChats(); newChat(); toast("Cleared"); };
 
 /* ================= rendering a turn ================= */
-function addUser(text){ const d=document.createElement("div"); d.className="turn-user"; d.innerHTML=`<div>${esc(text)}</div>`; $("#thread").appendChild(d); return d; }
+function addUser(text){ const d=document.createElement("h2"); d.className="qh"; d.textContent=cap(text); $("#thread").appendChild(d); return d; }
 function addAnswer(){
   const el = document.createElement("div"); el.className = "ans";
-  el.innerHTML = `<div class="ans-head">${MARK}Hey Moorooka</div><div class="step"><span class="spin"></span><span class="st">Thinking</span></div><div class="srcs" hidden></div><div class="md"></div><div class="extra"></div>`;
+  el.innerHTML = `<div class="sk" role="status" aria-label="Loading"><i></i><i></i><i></i></div><div class="md"></div><div class="extra"></div><p class="srcs" hidden></p>`;
   $("#thread").appendChild(el);
-  return {el, step:el.querySelector(".step"), st:el.querySelector(".st"), srcs:el.querySelector(".srcs"), md:el.querySelector(".md"), extra:el.querySelector(".extra")};
+  return {el, step:el.querySelector(".sk"), srcs:el.querySelector(".srcs"), md:el.querySelector(".md"), extra:el.querySelector(".extra")};
 }
-const hue = s => [...s].reduce((h,c)=>(h*31+c.charCodeAt(0))%360, 7);
 function renderSources(v, sources){
   if(!sources.length){ v.srcs.hidden = true; return; }
   v.srcs.hidden = false;
-  v.srcs.innerHTML = sources.map(s=>{ let host=""; try{ host=new URL(s.url).hostname.replace(/^www\./,""); }catch(e){ host=s.url; }
-    return `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title||host)}"><span class="fav" style="background:hsl(${hue(host)} 42% 42%)">${esc(host[0]?.toUpperCase()||"•")}</span><span>${esc(host)}</span></a>`; }).join("");
+  const by = new Map(); for(const s of sources){ let host = s.url; try{ host = new URL(s.url).hostname.replace(/^www\./,""); }catch(e){} if(!by.has(host)) by.set(host, s); }
+  v.srcs.innerHTML = "From " + [...by].map(([host, s]) => `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title||host)}">${esc(host)}</a>`).join(", ");
 }
 function finishAnswer(v, m, isLast){
-  v.step.hidden = !(m.searched && m.searched.length);
-  if(m.searched && m.searched.length){ v.step.innerHTML = `${ico("globe",1.9)}<span>Searched the web for ${m.searched.slice(0,2).map(q=>`“${esc(q)}”`).join(" and ")}</span>`; }
+  v.step.hidden = true;
   renderSources(v, m.sources||[]);
-  v.md.innerHTML = md(m.content);
+  v.md.innerHTML = m.post ? "" : md(m.content);      // a post speaks for itself
   const places = placesIn(m.content);
   if(m.post && !m.jk) m.jk = Math.random().toString(36).slice(2, 9);
   v.extra.innerHTML = (m.post ? `<div data-jcard="${m.jk}">${draftCard(m, m.jk)}</div>` : "")
     + (m.find ? `<div data-jfind>${findCard(m.find)}</div>` : "")
     + (places.length ? `<div class="places">${places.map(placeCard).join("")}</div>` : "")
-    + `<div class="acts"><button data-act="copy">${ico("copy",1.9)}Copy</button><button data-act="share">${ico("share",1.9)}Share</button>${isLast?`<button data-act="retry">${ico("redo",1.9)}Retry</button>`:""}</div>`
-    + (isLast && !m.post && m.follow && m.follow.length ? `<div class="related"><h3>${ico("layers",1.9)}Related</h3>${m.follow.map(f=>`<button class="rel" data-q="${esc(f)}"><span>${esc(f)}</span>${ico("plus",2)}</button>`).join("")}</div>` : "");
-  v.el.querySelector('[data-act="copy"]').onclick = () => copyText(m.content);
-  v.el.querySelector('[data-act="share"]').onclick = () => shareText(m.content);
-  const r = v.el.querySelector('[data-act="retry"]'); if(r) r.onclick = retryLast;
+    + (m.post || m.find ? "" : `<div class="acts"><button data-act="share">${ico("share",1.9)}Share</button></div>`)
+    + (isLast && !m.post && m.follow && m.follow.length ? `<div class="related"><h3>You could also look up</h3>${m.follow.map(f=>`<button class="rel" data-q="${esc(f)}"><span>${esc(f)}</span>${ico("chev",2)}</button>`).join("")}</div>` : "");
+  const sh = v.el.querySelector('[data-act="share"]'); if(sh) sh.onclick = () => shareText(m.content);
   if(m.find && !jobs) fillFinds(v.el, m.find);
 }
 function stripLastExtras(){ document.querySelectorAll("#thread .related, #thread [data-act=retry]").forEach(n=>n.remove()); }
 
 /* ================= ask ================= */
-// The jobs box under the hero bubbles (Ash, 6 December 2026: "a specific box there to post a job or find someone to do a
-// job... It's a repeat for usability"). Its questions carry this note to the model, so it heads straight for Local jobs.
-const JOBS_NOTE = {
-  "jobs-post": "They want a job done. Draft it now with one JOBPOST line, kind \"want\".",
-  "jobs-find": "They are looking for work. Answer with one JOBFIND line, kind \"want\".",
-  "jobs-offer": "They are offering a service. Draft it now with one JOBPOST line, kind \"offer\"."};
-const isJobs = ctx => /^jobs/.test(ctx || "");
-// What the model is sent for one turn: the box's note, and any draft it already wrote (so "make it Sunday" changes that draft).
-const turnText = m => isJobs(m.ctx) ? `[Typed into the Local jobs box. ${JOBS_NOTE[m.ctx] || "Use JOBPOST or JOBFIND."} Never ask them a question back.]\n${m.content}`
-  : m.post && !m.post.done ? `${m.content}\nJOBPOST: ${JSON.stringify({kind:m.post.kind, title:m.post.title, details:m.post.details, cat:m.post.cat, suburb:m.post.suburb, price:Number(m.post.price)||null, per:m.post.per})}` : m.content;
-async function ask(text, ctx){
+// What the model is sent for one turn: its words, and any draft it already wrote (so "make it Sunday" changes that draft).
+const turnText = m => m.post && !m.post.done ? `${m.content}\nJOBPOST: ${JSON.stringify({kind:m.post.kind, title:m.post.title, details:m.post.details, cat:m.post.cat, suburb:m.post.suburb, price:Number(m.post.price)||null, per:m.post.per})}` : m.content;
+async function ask(text){
   text = (text||"").trim(); if(!text || busy) return;
   closeSheet(); showPage("chat");
   if(!current){ current = {id:Date.now().toString(36), title: text.length>48 ? text.slice(0,46)+"…" : text, msgs:[], ts:Date.now()}; chats.unshift(current); }
   setEmpty(false); stripLastExtras();
-  current.msgs.push(ctx ? {role:"user", content:text, ctx} : {role:"user", content:text});
+  current.msgs.push({role:"user", content:text});
   const userEl = addUser(text); const v = addAnswer();
   saveChats(); setBusy(true);
   userEl.scrollIntoView({block:"start", behavior:"smooth"});
   const sources=[], searched=[]; let full="", aborted=false;
-  const render = () => { v.md.innerHTML = md(hideJobs(splitFollowups(full).body)) + '<span class="caret"></span>'; };
+  // The page fills in a paragraph at a time, never letter by letter. A post or a list of jobs waits until it's whole.
+  const render = () => { const b = splitFollowups(full).body, i = b.lastIndexOf("\n\n"); if(i < 1 || /JOB(?:POST|FIND)/.test(b)) return; v.step.hidden = true; v.md.innerHTML = md(b.slice(0, i)); };
   // Can this server's AI draft job posts itself (JOBPOST / JOBFIND)? Our own key or preview: yes. The Worker says so in a header.
   let smart = !(store.get("endpoint", "") || CONFIG.endpoint.startsWith("http"));
   try{
     await runModel(current.msgs.slice(-10).map(m=>({role:m.role, content: turnText(m)})), {
-      text(t){ full += t; v.step.hidden = true; render(); },
-      search(q){ v.step.hidden = false; v.st.textContent = q ? `Searching the web for “${q}”` : "Searching the web"; if(q && !searched.includes(q)) { const last = searched[searched.length-1]; if(last && q.startsWith(last)) searched[searched.length-1]=q; else searched.push(q); } },
-      source(url,title){ if(url && !sources.some(s=>s.url===url) && sources.length<8){ sources.push({url,title}); renderSources(v, sources); } },
+      text(t){ full += t; render(); },
+      search(q){ if(q && !searched.includes(q)) { const last = searched[searched.length-1]; if(last && q.startsWith(last)) searched[searched.length-1]=q; else searched.push(q); } },
+      source(url,title){ if(url && !sources.some(s=>s.url===url) && sources.length<8) sources.push({url,title}); },
       caps(jobsOk){ smart = jobsOk; }
     });
   }catch(err){
@@ -1484,7 +1503,7 @@ async function ask(text, ctx){
       v.el.classList.add("err"); v.step.hidden = true;
       v.md.innerHTML = `<p>${esc(friendlyError(err))}</p>`;
       v.extra.innerHTML = `<button class="retry">${ico("redo",1.9)}Try again</button>`;
-      v.extra.querySelector(".retry").onclick = () => { userEl.remove(); v.el.remove(); if(!current) setEmpty(true); ask(text, ctx); };
+      v.extra.querySelector(".retry").onclick = () => { userEl.remove(); v.el.remove(); if(!current) setEmpty(true); ask(text); };
       return;
     }
   }
@@ -1493,19 +1512,13 @@ async function ask(text, ctx){
   if(!post && !find && !smart && !aborted){
     ({post = null, find = null} = guessJobs(text));
   }
-  // Typed into the jobs box: there's always a post or matching jobs to show for it, never just a question back.
-  if(!post && !find && isJobs(ctx) && !aborted && !LICENSED.test(text)){
-    if(ctx === "jobs-find") find = {kind:"want", cats:[guessPost(text).cat].filter(Boolean), words:[]};
-    else post = {...quickDraft(text), kind: ctx === "jobs-offer" ? "offer" : "want"};
-    body = "";                                 // it asked something, or wandered off: the card is the answer
-  }
-  // Same in the main chat: a short question back about a job turns into the draft instead.
+  // A short question back about a job turns into the draft instead.
   if(!post && !find && smart && !aborted && body.length < 240 && /\?\s*$/.test(body)){ const g = guessJobs(text); if(g.post){ post = g.post; body = ""; } }
   if(!body.trim() && post) body = "Here's your post. Check it over and put it up.";
   if(!body.trim() && find) body = "Here's what's on Local jobs.";
   if(!body.trim()){
     current.msgs.pop(); saveChats(); setBusy(false); v.step.hidden = true;
-    v.md.innerHTML = `<p style="color:var(--ink-3)">${aborted ? "Stopped." : "No answer came back. Try asking again."}</p>`;
+    v.md.innerHTML = `<p style="color:var(--ink-3)">${aborted ? "Stopped." : "Nothing came back. Try that again."}</p>`;
     return;
   }
   const m = {role:"assistant", content: body + (aborted ? "\n\n(Stopped early.)" : ""), follow: aborted ? [] : follow, sources, searched};
@@ -1515,13 +1528,6 @@ async function ask(text, ctx){
   chats = [current, ...chats.filter(c=>c!==current)];
   saveChats(); setBusy(false);
   finishAnswer(v, m, true);
-}
-function retryLast(){
-  if(!current || busy) return;
-  const msgs = current.msgs; if(msgs.length<2) return;
-  msgs.pop(); const u = msgs.pop();
-  const th = $("#thread"); th.lastElementChild?.remove(); th.lastElementChild?.remove();
-  ask(u.content, u.ctx);
 }
 function friendlyError(err){
   if(err && err.friendly) return err.friendly;
@@ -1597,13 +1603,10 @@ const q = $("#q"), send = $("#send");
 function setBusy(b){ busy = b; updateSend(); if(!b) ctrl = null; }
 function updateSend(){
   send.classList.toggle("stop", busy);
-  send.innerHTML = ico(busy ? "stop" : "up", 2.4);
-  send.setAttribute("aria-label", busy ? "Stop answering" : "Send");
+  send.textContent = busy ? "Stop" : "Search";
   send.disabled = !busy && !q.value.trim();
 }
 function grow(){ q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 160) + "px"; }
-const fitHint = () => { q.placeholder = innerWidth < 360 ? "Ask about Moorooka" : "Ask anything about Moorooka"; };
-fitHint(); addEventListener("resize", fitHint);
 q.addEventListener("input", ()=>{ grow(); updateSend(); });
 q.addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); if(!busy) $("#form").requestSubmit(); } });
 $("#form").addEventListener("submit", e=>{
@@ -1651,7 +1654,7 @@ function renderBiz(){
   const rank = b => term ? (b.n.toLowerCase().startsWith(term) ? 0 : b.n.toLowerCase().includes(term) ? 1 : 2) : 0;
   const rows = list => list.sort((a,b)=>rank(a)-rank(b) || a.n.localeCompare(b.n)).map(b=>cellRow(item("biz", b.id))).join("");
   if(!pool.length){
-    $("#bizList").innerHTML = `<div class="list"><div class="empty-list"><p style="margin:0 0 12px">No listed business matches “${esc(term)}”${bizSub!=="All"?` in ${esc(bizSub)}`:""}.</p><button class="btn soft" data-ask="${esc(`Find ${term || "businesses"} in or near ${bizSub==="All"?"Moorooka":bizSub}.`)}" data-fresh>${ico("spark")}Search the web for it</button></div></div>`;
+    $("#bizList").innerHTML = `<div class="list"><div class="empty-list"><p style="margin:0 0 12px">No listed business matches “${esc(term)}”${bizSub!=="All"?` in ${esc(bizSub)}`:""}.</p><button class="btn soft" data-ask="${esc(`Find ${term || "businesses"} in or near ${bizSub==="All"?"Moorooka":bizSub}.`)}" data-fresh>${ico("search",2)}Search the web for it</button></div></div>`;
     return;
   }
   if(bizCat!=="All" || term){
@@ -1670,7 +1673,7 @@ document.addEventListener("click", e => { const m = e.target.closest("[data-more
 
 /* ================= explore: community ================= */
 const COM_GROUPS = [
-  {t:"Who represents you", n:"Raise a local issue or book a chat.", ids:["cr","mp-state","mp-fed","ward"]},
+  {t:"Who represents you", n:"Raise a local issue or book a time.", ids:["cr","mp-state","mp-fed","ward"]},
   {t:"Get involved", n:"Meet the neighbours, volunteer or join a class.", ids:["clubhouse-c","ccentre","greening","blockparty"]},
   {t:"Everyday help", n:"Council services, libraries, transport and emergencies.", ids:["bcc","lib-cp","lib-an","translink","help"]}
 ];
@@ -1738,7 +1741,7 @@ function openSheet(kind, id){
   const askQ = kind==="todo" ? `Tell me more about this in Moorooka: ${it.name} (${it.where}). Any tips, and is anything on there soon?`
     : kind==="biz" ? `Tell me about ${it.name} (${it.addr || it.area}). Opening hours, what people like, and anything similar nearby.`
     : `How do I get in touch with or get involved with ${it.name} in Moorooka?`;
-  btns.push(`<button class="btn grey" data-ask="${esc(askQ)}" data-fresh>${ico("spark")}Ask about this</button>`);
+  btns.push(`<button class="btn grey" data-ask="${esc(askQ)}" data-fresh>${ico("search",2)}Look this up</button>`);
   const wide = i => (i===btns.length-1 && btns.length%2===1) ? " wide" : "";
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button>
     <div class="inner">
@@ -1765,7 +1768,7 @@ document.addEventListener("click", e=>{
   if(t){ e.preventDefault(); e.stopPropagation(); tick(t.dataset.tick); if(t.hasAttribute("data-closeafter")) closeSheet(); return; }
 }, true);
 document.addEventListener("click", e=>{
-  const el = e.target.closest("[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload],[data-jdraft],[data-jview],[data-jall],[data-act]");
+  const el = e.target.closest("[data-look],[data-junfind],[data-joffer],[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload],[data-jdraft],[data-jview],[data-jall],[data-act]");
   if(!el) return;
   if(el.hasAttribute("data-newchat") || el.hasAttribute("data-home")) return newChat();
   if(el.dataset.act) return runAct(el.dataset.act);
@@ -1787,7 +1790,10 @@ document.addEventListener("click", e=>{
     await meetApi("/delete", {id, admin: adminKey()});
     people = (people||[]).filter(x=>x.id!==id); renderMeet(); toast("Removed"); }); }
   if(el.hasAttribute("data-mreload")){ people = null; return loadMeet(true); }
-  if(el.dataset.jseg){ jobSeg = el.dataset.jseg; jobCat = "All"; return renderJobs(); }
+  if(el.hasAttribute("data-look")) return lookUp();
+  if(el.hasAttribute("data-junfind")){ jobFound = null; return renderJobs(); }
+  if(el.dataset.joffer){ jobDraft = newDraft({kind:"offer", details:cap(el.dataset.joffer)}); return openJobForm("offer"); }
+  if(el.dataset.jseg){ jobFound = null; jobSeg = el.dataset.jseg; jobCat = "All"; return renderJobs(); }
   if(el.dataset.jcat){ jobCat = el.dataset.jcat; return renderJobs(); }
   if(el.dataset.jreply) return openReplyForm(el.dataset.jreply);
   if(el.dataset.jrep) return reportJob(el.dataset.jrep);
@@ -1844,6 +1850,7 @@ let people = null, meetMsg = "", meetOff = false, meetBusy = false, meetTag = "A
 let mine = (()=>{ const v = store.get("mine", null); return (v && v.id && v.token) ? v : null; })();   // the profile this device put up
 const adminKey = () => store.get("adminKey", "");
 
+if(/\/\/moorooka-ai\./.test(store.get("endpoint", ""))) store.set("endpoint", "");   // the server's old address, saved in Settings
 function meetBase(){
   const b = store.get("endpoint", "") || (CONFIG.endpoint.startsWith("http") ? CONFIG.endpoint : "");
   return b ? b.replace(/\/+$/, "") : "";
@@ -2038,7 +2045,7 @@ Nobody signs in: this device keeps the secrets for its own posts (jobsMine) and 
 const JOB_ICON = {"Cleaning":"broom", "Garden and yard":"leaf", "Handyman":"wrench", "Moving and removals":"truck", "Furniture assembly":"cube",
   "Pet care":"paw", "Tutoring and lessons":"book", "Tech help":"globe", "Errands and deliveries":"cart", "Painting":"roller",
   "Car help":"car", "Events and catering":"music", "Other":"briefcase"};
-let jobs = null, jobsMsg = "", jobsOff = false, jobsBusy = false, jobSeg = "all", jobCat = "All", jobOpenId = null;
+let jobs = null, jobsMsg = "", jobsOff = false, jobsBusy = false, jobSeg = "all", jobCat = "All", jobOpenId = null, jobFound = null;
 const jobsMine = () => (store.get("jobsMine", []) || []).filter(x => x && x.id && x.token);
 const jobsSent = () => (store.get("jobsSent", []) || []).filter(x => x && x.id && x.offer && x.token);
 const myJob = id => jobsMine().find(x => x.id === id);
@@ -2051,7 +2058,7 @@ async function jobsApi(path, body){
   if(!base) throw Object.assign(new Error("Local jobs isn't switched on yet."), {off:true});
   const res = await fetch(base + "/jobs" + path, body ? {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)} : {});
   let data = {}; try{ data = await res.json(); }catch(e){}
-  if(!res.ok) throw Object.assign(new Error(data.error?.message || (res.status===404 && !data.error ? "Local jobs needs its server updated first." : "Something went wrong (" + res.status + ")")), {status: res.status, off: data.error?.type === "jobs_off" || (res.status===404 && !data.error)});
+  if(!res.ok) throw Object.assign(new Error(data.error?.message || (res.status===404 && !data.error ? "Local jobs needs its server updated first." : "Something went wrong (" + res.status + ")")), {status: res.status, type: data.error?.type, off: data.error?.type === "jobs_off" || (res.status===404 && !data.error)});
   return data;
 }
 async function loadJobs(force){
@@ -2105,6 +2112,14 @@ function renderJobs(){
   if(!jobs.length){
     cats.innerHTML = "";
     list.innerHTML = blank("Be the first to post", "Need the lawn mowed, a flat-pack put together or a couch moved? Put it up and a neighbour can reply.", postBtn);
+    return;
+  }
+  if(jobFound){
+    const hits = jobFound.ids.map(id => jobs.find(j => j.id === id)).filter(j => j && j.st === "open"), n = hits.length;
+    cats.innerHTML = "";
+    list.innerHTML = `<div class="found" id="jobFound"><span><b>${n ? `${n} ${n===1?"job":"jobs"}` : "No jobs"}</b> for “${esc(jobFound.text)}”</span><button class="linkbtn" data-junfind style="color:var(--accent-text)">Show all</button></div>`
+      + (n ? `<div class="jobs-grid">${hits.map(j => jobCard(j)).join("")}</div>`
+        : blank("Nothing like that right now", "Put your skills up instead, so neighbours can find you when something comes along.", `<button class="btn primary" data-joffer="${esc(jobFound.text)}">Offer your skills</button>`));
     return;
   }
   const inSeg = jobs.filter(j => jobSeg === "all" || j.k === jobSeg);
@@ -2200,7 +2215,7 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
     <div class="jf-step" data-step="1">
       <div class="seg" id="jKind" role="group" aria-label="What are you posting?"><button type="button" data-k="want" aria-pressed="${want}">I need a hand</button><button type="button" data-k="offer" aria-pressed="${!want}">I'm offering</button></div>
       <label class="field"><span class="sr">${want?"What do you need done?":"What can you do?"}</span><textarea id="jDetails" maxlength="400" placeholder="${want?"Mow a small front and back yard this weekend. Green bin's there for the clippings. $60":"Lawn mowing around Moorooka and Salisbury. I bring my own mower and take the clippings. $50"}">${esc(d.details)}</textarea></label>
-      <div class="jf-under"><button type="button" class="btn soft" id="jAi">${ico("spark",2)}Tidy it up for me</button><span class="cnt" id="jCnt"></span></div>
+      <div class="jf-under"><button type="button" class="btn soft" id="jAi">Tidy it up for me</button><span class="cnt" id="jCnt"></span></div>
       <div class="starts" id="jStarts">${STARTS[d.kind].map(([l], i) => `<button type="button" data-st="${i}">${esc(l)}</button>`).join("")}</div>
       <p class="private">${ico("lock",2)}<span>Leave out phone numbers and street addresses. People reply to you privately, and you choose who to say yes to.</span></p>
     </div>
@@ -2215,7 +2230,8 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
     </div>
     <div class="jf-step" data-step="3" hidden>
       <div class="jf-prev" id="jPrev"></div>
-      <div class="jf-edit"><button type="button" data-go="1">Change the words</button><button type="button" data-go="2">Change the details</button></div>
+      <div class="jf-ask" id="jAsk"><input id="jSay" type="text" maxlength="200" enterkeyhint="go" aria-label="Say what to change" placeholder="Make it Sunday, or say $80"><button type="button" class="btn soft" id="jSayGo" disabled>Change it</button></div>
+      <div class="jf-edit"><button type="button" data-go="1">Edit the words</button><button type="button" data-go="2">Edit the details</button></div>
       <label class="field"><span>Your first name</span><input id="jName" type="text" maxlength="24" autocomplete="given-name" placeholder="Sam" value="${esc(d.name)}"></label>
       ${ageRow("jAge", "My first name, suburb and this post will be public.")}
     </div>
@@ -2245,8 +2261,21 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
   $("#jPer").onclick = e => { const b = e.target.closest("[data-p]"); if(!b) return; d.per = b.dataset.p; marks(); };
   form.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if(b) go(+b.dataset.go); });
   $("#jBack").onclick = () => go(step - 1);
+  $("#jSay").addEventListener("input", () => { $("#jSayGo").disabled = !$("#jSay").value.trim(); });
+  $("#jSay").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); $("#jSayGo").click(); } });
+  $("#jSayGo").onclick = async () => {
+    const say = $("#jSay").value.trim(), box = $("#jAsk"); if(!say || box.classList.contains("wait")) return;
+    grab(); err(""); box.classList.add("wait"); $("#jPrev").classList.add("wait"); $("#jSayGo").disabled = true;
+    try{
+      const r = await jobsApi("/draft", {text: say, kind: d.kind, now: {title:d.title, details:d.details, cat:d.cat, suburb:d.suburb, price:Number(d.price)||null, per:d.per}});
+      if(!$("#jSay")) return;
+      Object.assign(d, {title:r.title || d.title, details:r.details || d.details, cat:r.cat || d.cat, suburb:r.suburb || d.suburb, price:r.price ? String(r.price) : "", per:r.per, auto:{}});
+      $("#jDetails").value = d.details; put(); preview(); $("#jSay").value = "";
+    }catch(e){ if($("#jobErr")) err(e.status === 429 ? e.message : "That change didn't go through. Edit the words or details instead."); }
+    if($("#jAsk")){ box.classList.remove("wait"); $("#jPrev").classList.remove("wait"); $("#jSayGo").disabled = !$("#jSay").value.trim(); }
+  };
   $("#jAi").onclick = async () => {
-    grab(); const b = $("#jAi"); b.disabled = true; b.innerHTML = `${ico("spark",2)}Tidying…`; err("");
+    grab(); const b = $("#jAi"); b.disabled = true; b.innerHTML = `Tidying…`; err("");
     try{
       const r = await jobsApi("/draft", {text: d.details, kind: d.kind});
       if(!$("#jAi")) return;                                    // closed while it was working
@@ -2256,8 +2285,12 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
       if(r.cat) d.cat = d.auto.cat = r.cat;
       if(r.price && !d.price){ d.price = d.auto.price = String(r.price); d.per = r.per; }
       put(); toast("Tidied up. Check it over.");
-    }catch(e){ if($("#jobErr")) err(e.message); }
-    if($("#jAi")){ b.innerHTML = `${ico("spark",2)}Tidy it up for me`; b.disabled = false; count(); }
+    }catch(e){
+      if(!$("#jAi")) return;
+      if(e.type === "not_a_job" || !isJobby(d.details)) err(e.type === "not_a_job" ? e.message : "Say a bit more about it first.");
+      else { fillGuess(d); put(); toast("Title and type filled in"); }      // the server couldn't: this device still can
+    }
+    if($("#jAi")){ b.innerHTML = `Tidy it up for me`; b.disabled = false; count(); }
   };
   $("#jSave").onclick = async () => {
     grab();
@@ -2419,7 +2452,7 @@ function openSettings(){
   setDrawer(false);
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
     <div class="sh-top"><div><h3 id="sheetTitle">Connect the AI</h3><span class="sub">Owner settings, saved on this device only</span></div></div>
-    <label class="field"><span>Server address (Cloudflare Worker)</span><input id="sEnd" type="url" placeholder="https://moorooka-ai.yourname.workers.dev" value="${esc(store.get("endpoint",""))}"><small>Built-in default: ${esc(CONFIG.endpoint.startsWith("http")?CONFIG.endpoint:"none yet")}</small></label>
+    <label class="field"><span>Server address (Cloudflare Worker)</span><input id="sEnd" type="url" placeholder="https://hey-moorooka.yourname.workers.dev" value="${esc(store.get("endpoint",""))}"><small>Built-in default: ${esc(CONFIG.endpoint.startsWith("http")?CONFIG.endpoint:"none yet")}</small></label>
     <label class="field"><span>Test API key (this device only)</span><input id="sKey" type="password" placeholder="sk-ant-…" value="${esc(store.get("testKey",""))}"><small>For quick testing on your own phone or PC. Never put a key in the public site.</small></label>
     <label class="field"><span>Admin key (Meet locals and Local jobs)</span><input id="sAdmin" type="password" placeholder="The Worker's ADMIN_KEY" value="${esc(store.get("adminKey",""))}"><small>Lets you take any profile off Meet locals, or any post off Local jobs. Leave empty if you don't need it.</small></label>
     <div class="field"><span>Home page sky</span><div class="skypick" id="sSky">${["", ...SKIES].map(k=>`<button type="button" data-sky="${k}" aria-pressed="${k===skyForce}">${k ? k[0].toUpperCase()+k.slice(1) : "Auto"}</button>`).join("")}</div><small>Auto follows Brisbane's clock. Pick one to preview it on this device.</small></div>
@@ -2444,7 +2477,7 @@ document.addEventListener("click", e => { if(e.target.closest("[data-premium]"))
 function openPremium(){
   setDrawer(false);
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
-    <div class="sh-top"><span class="tile" style="--tl:#1F7A55;--td:#6FD3A2">${ico("spark",1.8)}</span><div><h3 id="sheetTitle">Premium</h3><span class="sub">Not for profit, just covering AI costs</span></div></div>
+    <div class="sh-top"><span class="tile" style="--tl:#1F7A55;--td:#6FD3A2">${ico("heart",1.8)}</span><div><h3 id="sheetTitle">Premium</h3><span class="sub">Not for profit, just covering AI costs</span></div></div>
     <div class="prose">
       <p>Hey Moorooka is a free community guide, and the free version stays free for everyone.</p>
       <h4>What Premium would be</h4>
@@ -2465,7 +2498,7 @@ function openAbout(){
       <h4>Where the information comes from</h4>
       <ul><li>Live web search for anything that changes, like events and opening hours</li><li>Local notes checked in November 2026</li><li>${BIZ.length} businesses from the Moorooka 3D model's shop signs and OpenStreetMap (© OpenStreetMap contributors)</li></ul>
       <h4>Your privacy</h4>
-      <p>Your chats are saved on this device only. Please don't share private details like your address or phone number in a question.</p>
+      <p>What you look up is saved on this device only. Please don't share private details like your address or phone number in a question.</p>
       <h4>Good to know</h4>
       <p>Hey Moorooka is an independent community project. It isn't run by Brisbane City Council or any business listed. AI can get things wrong, so check important details before you go.</p>
     </div>

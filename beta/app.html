@@ -2109,7 +2109,6 @@ body.bsdrive .bs-fly-tip { display: none !important; }
 .bs-admin .bs-admin-tools button[aria-pressed="true"], .bs-admin .bs-admin-tools button[aria-pressed="true"]:hover { background: #fff; color: #1b1830; }
 .bs-admin .bs-admin-tools button[aria-pressed="true"] i { box-shadow: inset 0 0 0 1.5px rgba(27, 24, 48, 0.4); }
 .bs-admin .bs-admin-tools button[data-tool="delete"][aria-pressed="true"], .bs-admin .bs-admin-tools button[data-tool="delete"][aria-pressed="true"]:hover { background: #d93a3f; color: #fff; }
-body.bsadmin .bs-findme { display: none; }  /* (while editing: the bar runs under where it stands) */
 /* Path, Grass and Road: how wide, and Straight or Freehand as a switch showing both */
 .bs-admin-opts { justify-content: space-between; flex-wrap: wrap; row-gap: 4px; }
 .bs-admin-w { display: inline-flex; align-items: center; }
@@ -2203,10 +2202,6 @@ body.bstown.bsgmap.bsheld .bs-joy, body.bstown.bsgmap.bsheld .bs-ud { display: n
   text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 5px rgba(255,255,255,.85); opacity: 0; transition: opacity .2s ease-out; will-change: transform, opacity; }
 .bs-streets span.major { font-size: 13px; font-weight: 700; }
 .bs-streets span.on { opacity: 1; }
-.bs-findme { pointer-events: auto; position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right)); top: calc(118px + env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
-  background: #fff; color: #1a73e8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); cursor: pointer; }
-.bs-findme svg { width: 24px; height: 24px; } .bs-findme:hover { background: #eef3fe; } .bs-findme[hidden], body.bswalk .bs-findme, body.bscam .bs-findme { display: none; }
-.bs-findme { display: none !important; }  /* (gone, the blue dot stays: Ash, 12 December 2026, "Remove the you are here btn") */
 @media (prefers-reduced-motion: reduce) { .bs-streets span { transition: none; } }
 #bsTown.bs-nonames .lgn-label--road { display: none !important; }  /* Logan's own chips for its main roads go with the rest */
 .bs-town-list.bs-town-floods { top: calc(106px + env(safe-area-inset-top)); }
@@ -16229,7 +16224,8 @@ const handle = async (m, post) => {
         modeBox.onclick = e => { const bn = e.target.closest("[data-town-mode]"); if (!bn) return; toMode(bn.dataset.townMode === "walk"); bn.blur(); };  // (Explore or Free view: the side you tap)
         if (inv && m.addParts) invLindseyClose8(T, m, BS.B.THREE);
         // Google Maps style (Ash, 19 November 2026: Standard or Google Maps, "Both" the controls and the look): the map from above (Explore
-        // mode, with its drag, pinch and twist), in map colours; your player waits where you were, under the You are here pin
+        // mode, with its drag, pinch and twist), in map colours; your player waits where you were
+        // (no blue dot under them since 23 December 2026: Ash, "remove the blue icon")
         // (a phone is always Simple, which keeps the quick tap to walk there: Ash, 25 November 2026, "On mobile remove gamer and simple control
         // toggle. On mobile just use simple so it keeps the quick tap auto move". Its sticks stay as they are)
         if (inv && m.addParts) invRadiataPlace5(T, m, BS.B.THREE);
@@ -17438,7 +17434,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLohrAvenue83(T, m, BS.B.THREE);
         if (TOWN_TOGETHER.includes(cfg.place) && !OFF.has("players")) try { T.peers = townPeers(T, m, F, ground, cfg.place, box); } catch (e) { console.warn("Town model: other players couldn't start", e); }
         if (!OFF.has("me")) try { T.me = townMe(T, m, F, ground); } catch (e) { console.warn("Town model: the construction worker couldn't start", e); }
-        try { T.here = townHere(T, m); } catch (e) { console.warn("Town model: You are here couldn't start", e); }
         if (!OFF.has("traffic")) try { T.traffic = townTraffic(T, m, F, ground, cfg); } catch (e) { console.warn("Town model: the traffic couldn't start", e); }
         if (inv && m.addParts) {
           // Rotary Centenary Park amenities roof. Keep the path-side eave above the clear trail.
@@ -20526,6 +20521,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -168.7, -278.9, 0.265, -0.05],
     ["Right click doesn't walk you", "On a computer, holding the right mouse button used to walk you forwards. It doesn't now: W or the scroll wheel walks you", 390.5, 44.5, -2.486, -0.12],
     ["The Med Hub's flicker, gone", "The dark strip over the Med Hub's windows and the wall behind it were in the same space, so they flickered. So did about 150 other spots in Moorooka: the sale banners at the car yards, shop bases, awnings, two-part fences, steps and roller doors. Each has its own space now. Look up as you walk along here.", -204.5, -391.5, 2.616, 0.3],
     ["Two clicks to get in a car", "On a computer, click this car: a yellow ring and a Drive button come up. Click it again, or Drive, to get in. It lets go after 3 seconds. The click has to land on the car itself, and E still gets you straight in. Phones are as they were. In all three towns", -224.3, -479.0, -1.405, -0.5],
@@ -45091,40 +45087,6 @@ const handle = async (m, post) => {
     ["Pandy's lime cordial will have you sprinting, I swear.", "pandy"],
     ["Councillor Steve does a 360 kick. Ask him nicely and he'll teach you.", "steve"],
     ["Billy Thorpe's down at Victory Park telling stories. He grew up here, you know!", "thorpe"]];
-  // You are here (Ash, 19 November 2026, "when in explore mode i want a you are here", then "I don't like how you are here displays, try a
-  // diff route"): in Explore mode, a blue dot on the ground where your player stands, as on a map: a white rim, a soft pulsing halo and a
-  // cone the way you face, kept the same size on the screen however high you are. A Find me button (the map's location button) glides the
-  // view back over it
-  function townHere(T, m) {
-    const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.getCamera || !m.groundAt) return P;
-    const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
-    const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
-    const lin = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
-    const disc = (r, y, hex, n = 28, a0 = 0, a1 = Math.PI * 2, r0 = 0) => { const p = [], nn = [], c = [], col = lin(hex);
-      for (let i = 0; i < n; i++) { const t0 = a0 + (a1 - a0) * i / n, t1 = a0 + (a1 - a0) * (i + 1) / n;
-        const pts = r0 ? [[Math.sin(t0) * r0, Math.cos(t0) * r0], [Math.sin(t0) * r, Math.cos(t0) * r], [Math.sin(t1) * r, Math.cos(t1) * r], [Math.sin(t0) * r0, Math.cos(t0) * r0], [Math.sin(t1) * r, Math.cos(t1) * r], [Math.sin(t1) * r0, Math.cos(t1) * r0]]
-          : [[0, 0], [Math.sin(t0) * r, Math.cos(t0) * r], [Math.sin(t1) * r, Math.cos(t1) * r]];
-        for (const [x, z] of pts) { p.push(x, y, z); nn.push(0, 1, 0); c.push(...col); } }
-      return { positions: new Float32Array(p), normals: new Float32Array(nn), colors: new Float32Array(c), color: [1, 1, 1], unlit: true, doubleSide: true, matrix: FAR.slice() }; };
-    // [0] the halo, [1] the cone ahead, [2] the white rim, [3] the blue dot (each a little above the last, so they don't flicker)
-    const parts = m.addParts([{ ...disc(1, 0, "#4285f4"), opacity: 0.22 }, { ...disc(3.2, 0.01, "#4285f4", 10, -0.5, 0.5, 0.9), opacity: 0.35 }, disc(1, 0.02, "#ffffff"), disc(0.78, 0.03, "#1a73e8")]);
-    // Find me: in Explore mode, above Flood; the view glides back over your player
-    const box = $("bsTown") || document.body, btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-findme"; btn.hidden = true; btn.title = exSay("Back to where your player is", "Back to where you are");
-    btn.setAttribute("aria-label", "Find me"); btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
-    ($("bsTownMode")?.parentElement || box).append(btn);  // (not in the view's own box: its drag takes every press in Explore mode)
-    btn.onclick = () => { const F = BS.fly, H = F?.home; if (!H || T.walk) return; const cp = Math.cos(F.pitch), d = [-Math.sin(F.yaw) * cp, Math.sin(F.pitch), -Math.cos(F.yaw) * cp], gy = m.groundAt(H.x, H.z);
-      const R = d[1] < -0.12 ? bsClamp((F.pos.y - m.groundAt(F.pos.x, F.pos.z)) / -d[1], 40, 900) : 160, dd = d[1] < -0.12 ? d : [d[0] * 0.8, -0.6, d[2] * 0.8];
-      T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: { x: H.x - dd[0] * R, y: gy - dd[1] * R, z: H.z - dd[2] * R, yaw: F.yaw, pitch: d[1] < -0.12 ? F.pitch : Math.asin(-0.6) }, t0: performance.now(), ms: 900 }; btn.blur(); };
-    let shown = false;
-    P.frame = () => { const F = BS.fly, H = F && !T.walk && F.home, cam = H && m.getCamera();
-      if (btn.hidden === !!H) btn.hidden = !H;
-      if (!H || !cam) { if (shown) { for (let i = 0; i < 4; i++) parts.setMatrix(i, FAR.slice()); shown = false; } return; }
-      const y = m.groundAt(H.x, H.z) + 0.12, d = Math.hypot(H.x - cam.x, y - cam.y, H.z - cam.z), s = bsClamp(d * 0.016, 0.6, 60), t = performance.now() / 1000;
-      Q.setFromEuler(E.set(0, H.yaw + Math.PI, 0)); const put = (i, k, lift) => { M.compose(V.set(H.x, y + lift * s, H.z), Q, S.set(s * k, 1, s * k)); parts.setMatrix(i, M.elements.slice()); };
-      put(0, 2.2 + 0.5 * Math.sin(t * 2.6), 0); put(1, 1.6, 0.01); put(2, 1, 0.02); put(3, 1, 0.03); shown = true; };
-    P.dispose = () => { try { parts.remove(); } catch {} btn.remove(); };
-    return P;
-  }
   // The Magic Mile brought to life (Ash, 19 November 2026: "bring the magic mile a bit to life, its very dull. Without using much ram/mb"):
   // its car yards were bare asphalt. Now rows of cars for sale stand on each yard, every one with a price sticker, all merged into one
   // shape (one draw call, nothing to download), and a dancing tube man waves at the road outside each of them, moving only while near
@@ -54162,7 +54124,7 @@ const handle = async (m, post) => {
     T.streets?.update();
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
-    T.car?.frame(); T.me?.frame(); T.peers?.frame(); T.here?.frame();
+    T.car?.frame(); T.me?.frame(); T.peers?.frame();
     T.traffic?.frame(); T.critter?.frame(); T.no6?.frame(); T.bal6?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
@@ -54335,7 +54297,7 @@ const handle = async (m, post) => {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.here?.dispose(); T.here = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
