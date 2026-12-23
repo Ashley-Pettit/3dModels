@@ -503,8 +503,10 @@ export async function create(ctx) {
   const powerNote = () => index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`;
   const siteNote = () => !site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`;
   // Logan's Layers: the flood (Ash's alone there, as before), the property, the street and the rest of what isn't a pipe, then the satellite part
+  // (ctx.more: a town's own lines, drawn by its own module and only turned on and off from here. Inverloch's properties for sale)
+  const moreHtml = () => (ctx.more || []).map(q => sec(q.head) + `<button type="button" role="menuitemcheckbox" aria-checked="${!!q.on()}" data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join("");
   const layersHtml = () => { const fl = flood?.state?.() || "", around = themes(t => !PIPES.includes(t));
-    return (flood ? `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods, and the 1 in 100 year and others"}</small></button>` : "")
+    return moreHtml() + (flood ? `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods, and the 1 in 100 year and others"}</small></button>` : "")
       + (!site ? "" : sec("Property")
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`
@@ -530,8 +532,9 @@ export async function create(ctx) {
   const showCard = () => { card.hidden = !on.size && !eo?.active(); const warn = card.querySelector(":scope > p:not(.bs-svc-h)"); if (warn) warn.hidden = !on.size;  // (the pipes' warning, with the pipes)
     card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
     ctx.btn.setAttribute("aria-pressed", String(LAYERS ? PIPES.some(t => on.has(t)) : on.size > 0));
-    if (LAYERS && ctx.eoBtn) { const es = eo?.state?.(); ctx.eoBtn.setAttribute("aria-pressed", String(!!(es?.on || es?.pick) || [...on].some(t => !PIPES.includes(t)) || !!flood?.state?.())); } };  // (the Satellite and evidence part shows on its own button, ctx.eoBtn)
+    if (LAYERS && ctx.eoBtn) { const es = eo?.state?.(); ctx.eoBtn.setAttribute("aria-pressed", String(!!(es?.on || es?.pick) || [...on].some(t => !PIPES.includes(t)) || !!flood?.state?.() || !!ctx.more?.some(q => q.on()))); } };  // (the Satellite and evidence part shows on its own button, ctx.eoBtn)
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; }
+    const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { mq.toggle(); draw(); showCard(); if (touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
     // (on a phone, turning something on closes the list so it can be seen: its controls are on the screen)
     const eb = e.target.closest("[data-eo]"); if (eb && eo) { const id = eb.dataset.eo; if (eo.click(id)) { draw(); showCard(); if (touch && eo.isOn?.(id)) ctx.closeList?.(); else list.querySelector(`[data-eo="${id}"]`)?.focus({ preventScroll: true }); } return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;

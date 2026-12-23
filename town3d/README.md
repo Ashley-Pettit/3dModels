@@ -5325,3 +5325,23 @@ Ash, with a picture of Ramsey Boulevard across from the fish and chip shop: "fix
   part of the tick under the road. They stop at the kerb's concrete channel.
 - **Centre lines on the grass** at the point of four islands at the Bayview Avenue roundabout (found by looking through the town's paint for more pieces that drop off a road). They stop
   where the asphalt parts (`road-lines.mjs`).
+
+## Inverloch: for sale signs, and pink pins on what's for sale (23 December 2026)
+
+Ash: "Property lisitings. Add in the properties for sale with a for sale sign out the front of them. Clicking on it when close should offer to go to the listing on the persons chrome", then
+"also add to layers, an ability to turn on the ability to see pink markers for sales from top down view".
+
+- **The list** is `tools/inverloch/sales.csv` (address, price, link), 108 of them, read on 23 December from Ray White Inverloch's and Barry Plant's own pages and Homely, with the four Ash sent. Only
+  what's on the listing's face: no photos, wording, phone numbers or agents' names. Homely keeps old listings, so its ones older than the oldest an agency still lists itself (its number
+  12667204) are left out, and so is anything under offer.
+- **Ash's four** had their links and map points one row out: 19 Anser Place's link was on 136 Surf Parade, and two went to houses in Wonthaggi and Kilcunda. So a sign is never placed from a listing's own point.
+- **Where each stands** is worked out by `tools/inverloch/sales.py`: Esri's address search for the house (kept in `sales-places.json`), then just inside the front boundary, square to its own
+  street, on grass, clear of the road, footpaths, drives, buildings, trees, parked cars and the next sign. It writes `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv,
+  set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
+- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one, no agency's colours or logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
+- **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
+  it lets the mouse go, so the link can be clicked (`MENUS`).
+- **The pins** are a line in Layers (`ctx.more` in `services.mjs`, for a layer a town draws itself). They're made while you're 18 m up or more, and again when you've gone 1.35 times higher or lower.
+  Their taps are listened for only with the layer on and in Free view, passively, and nothing happens under a thumb.
+- **Clicks in Inverloch** were worked out for a 50 degree view when its is 60, as its model has no `fov()`: off the middle of the screen they landed about a quarter too near it. `m.fov` is set from
+  the model's own camera now, which puts right click to walk, shops, and players' name tags as well.
