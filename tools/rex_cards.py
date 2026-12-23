@@ -29,7 +29,7 @@ def page(d, c, town):
     .sub {{ font-weight: 700; font-size: 31px; margin-top: 20px; color: #ffe9c9; text-shadow: 0 3px 14px rgba(0,0,0,.65); }}
     .foot {{ position: absolute; left: 60px; right: 60px; bottom: 30px; font-weight: 700; font-size: 25px; color: rgba(255,255,255,.9); text-shadow: 0 2px 10px rgba(0,0,0,.7); }}
     </style></head><body><div class="g"></div><div class="copy"><div class="big">{e(c["big"])}</div><div class="line">{e(c["line"])}</div><div class="sub">{e(c["sub"])} &nbsp;→</div></div>
-    <div class="foot">Explore {e(town)} in 3D · free in your browser</div></body></html>"""
+    <div class="foot">{e(town)} Prime · free in your browser</div></body></html>"""
 
 
 with sync_playwright() as pw:

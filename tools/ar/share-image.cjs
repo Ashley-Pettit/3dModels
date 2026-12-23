@@ -15,7 +15,7 @@ const town = process.argv[2] || 'Moorooka', out = process.argv[3] || `ar/share-$
     const fade = g.createLinearGradient(0, 0, W * 0.62, 0); fade.addColorStop(0, 'rgba(14,13,22,0.97)'); fade.addColorStop(0.75, 'rgba(14,13,22,0.88)'); fade.addColorStop(1, 'rgba(14,13,22,0)'); g.fillStyle = fade; g.fillRect(0, 0, W * 0.62, H);
     g.fillStyle = '#fff'; g.font = '800 74px Inter, system-ui, sans-serif'; g.fillText('See the pipes', 64, 236); g.fillText('under ' + TOWN, 64, 318);
     g.fillStyle = '#b9b6c8'; g.font = '500 32px Inter, system-ui, sans-serif'; g.fillText('Point your phone at the ground', 64, 392); g.fillText('and the pipes show on the camera.', 64, 434);
-    g.fillStyle = '#2fe07a'; g.font = '700 26px Inter, system-ui, sans-serif'; g.fillText(TOWN.toUpperCase() + ' 3D  ·  AR', 64, 140);
+    g.fillStyle = '#2fe07a'; g.font = '700 26px Inter, system-ui, sans-serif'; g.fillText(TOWN.toUpperCase() + ' PRIME  ·  AR', 64, 140);
   </script></body></html>`);
   await p.waitForTimeout(300); await p.screenshot({ path: out }); await b.close(); console.log('wrote', out);
 })();

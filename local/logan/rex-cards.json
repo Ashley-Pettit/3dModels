@@ -1,5 +1,5 @@
 {
-  "v": 2,
+  "v": 3,
   "main": {
     "shot": "rex-shot-help.jpg",
     "big": "Help!",
@@ -10,6 +10,7 @@
   "cards": [
     {
       "key": "council",
+      "v": 2,
       "image": "rex-share-council.jpg",
       "shot": "rex-shot-council.jpg",
       "big": "Somebody call\nthe council!",
@@ -23,6 +24,7 @@
     },
     {
       "key": "spuds",
+      "v": 2,
       "image": "rex-share-spuds.jpg",
       "shot": "rex-shot-spuds.jpg",
       "big": "Spuds up!",
@@ -36,6 +38,7 @@
     },
     {
       "key": "mumma",
+      "v": 2,
       "image": "rex-share-mumma.jpg",
       "shot": "rex-shot-mumma.jpg",
       "big": "Mumma's on\nthe roof",

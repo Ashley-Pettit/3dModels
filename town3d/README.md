@@ -5310,6 +5310,14 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
 - **The privacy page** (`app-ios/pages/privacy/`) also says now: an invite link has your name in it, a note goes out after the app closes by itself, and what you type in
   the GPS goes to OpenStreetMap's search. It no longer says other players' devices can see your internet address: everything goes through the relays.
 
+## Share links say Prime, with a picture from the street (23 December 2026)
+
+Ash: "Update the share links for the 3d models to use the word prime not 3d. E.g. Moorooka Prime. Update the images to be of things people will recognise from explore ground level view".
+
+- **Words.** Every link's title, site name and message says Moorooka Prime, Inverloch Prime or Logan Prime. The Share button's link is `/<town>/prime/`; `/<town>/3d/` is still built, for links already sent.
+- **Pictures.** `node tools/share_shots.cjs` stands in the street and takes them: Moorooka Square's corner, Inverloch's Rotary clock with the war memorial and The Hub, and the front doors of Logan City Council. `moo-rex` and `inv-rex` put the T-rex and the hotrod in the same places. Then `python3 tools/share_cards.py` and `python3 tools/rex_cards.py` put the words on. A new picture needs a new `?v=` (`shot` in `build.py`, `v` in `rex-cards.json`), or apps go on showing the old one.
+- **As they were:** the name under the home screen icon ("Moorooka 3D"), the wording inside the towns, and the news and LiDAR apps.
+
 ## Inverloch's golden plane is hidden until it's unlocked (23 December 2026)
 
 Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only".
