@@ -4874,6 +4874,19 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Inverloch: driveways joined to the road (23 December 2026)
+
+Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the kerb: "Connect driveways properly in Inverloch".
+
+- **106 built ones** (laid by somebody in front of a house) get a piece in their own colour from the front edge to the kerb, half a metre wider each side there. `join` in
+  `inverloch-driveways.json`, laid by `installJoins` in `inverloch-driveways.mjs` just before the kerbs are finished, so the kerb drops where it sees one. A piece goes up over a footpath
+  and up to the street by itself, and you walk on top of it (`T.pads`).
+- **13 painted ones** are carried on in the ground pictures.
+- **Worked out by** `tools/inverloch/join_drives.py`, from what's lying flat in the running town (`tools/inverloch/built_paving.js` makes the file) and the pictures. It paints on the pictures
+  as they were before it (`git show eff4cd9d:town3d/inverloch-surface/...`). Then run `tools/inverloch/kerbs.py`. The ones it leaves: a tree or a house in the way, narrow front paths, strips
+  that lie along the street, and more than 8 m.
+- **A new house whose driveway stops short** needs that run again, or its own paving taken to the street's edge.
+
 ## Half the street-parked cars are in driveways, in Moorooka and Inverloch (23 December 2026)
 
 Ash: "Move about 50% of cars in Inverloch and moorooka to be in driveways rather than parked on the side of the road. Leave Logan untouched".
