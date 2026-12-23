@@ -1,0 +1,55 @@
+[Appium] Welcome to Appium v4.1.0
+[Appium] Non-default server args:
+[Appium] { logNoColors: true }
+[Appium] Attempting to load driver xcuitest...
+[HTTP] Appium REST http interface listener started on http://0.0.0.0:4723
+[HTTP] You can provide the following URLs in your client code to connect to this server:
+	http://127.0.0.1:4723/ (only accessible from the same host)
+	http://192.168.64.4:4723/
+[Appium] Available drivers:
+[Appium]   - xcuitest@13.12.0 (automationName 'XCUITest')
+[Appium] No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
+[HTTP] --> GET /status 
+[HTTP] <-- GET /status 200 5 ms - 110
+[HTTP] --> POST /session {"capabilities":{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:bundleId":"com.apple.mobilesafari","appium:noReset":true,"appium:newCommandTimeout":900,"appium:wdaLaunchTimeout":600000,"appium:useNewWDA":false,"appium:waitForIdleTimeout":0,"appium:udid":"8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F","appium:platformVersion":"26.5","appium:webDriverAgentUrl":"http://127.0.0.1:8100","appium:isHeadless":true,"appium:simulatorStartupTimeout":600000,"appium:reduceMotion":false},"firstMatch":[{}]}}
+[Appium] Attempting to find matching driver for automationName 'XCUITest' and platformName 'iOS'
+[Appium] The 'xcuitest' driver was installed and matched caps.
+[Appium] Will require it at /Users/runner/.appium/node_modules/appium-xcuitest-driver
+[AppiumDriver@2a9c] Appium v4.1.0 creating new XCUITestDriver (v13.12.0) session
+[AppiumDriver@2a9c] Checking BaseDriver versions for Appium and XCUITestDriver
+[AppiumDriver@2a9c] Appium's BaseDriver version is 11.0.3
+[AppiumDriver@2a9c] XCUITestDriver's BaseDriver version is 11.0.3
+[8d72ee10][XCUITestDriver@deb4] Session created with session id: 8d72ee10-39c0-4268-a777-7e7bb307fd0b
+[8d72ee10][XCUITestDriver@deb4] Constructing iOS simulator for Xcode version 26.6 with udid '8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F'
+[8d72ee10][XCUITestDriver@deb4] Determining device to run tests on: udid: '8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F', real device: false
+[8d72ee10][BaseDriver] Subscribing deb4e089-a772-460d-8756-40450e238131 to topic 'xcuitest:sessionUdidClaimed'
+[8d72ee10][BaseDriver] Subscribing deb4e089-a772-460d-8756-40450e238131 to topic 'xcuitest:sessionUdidContended'
+[8d72ee10][BaseDriver] Subscribing deb4e089-a772-460d-8756-40450e238131 to topic 'xcuitest:sessionUdidReleased'
+[8d72ee10][BaseDriver] Unsubscribing deb4e089-a772-460d-8756-40450e238131 from topic 'xcuitest:sessionUdidContended'
+[8d72ee10][BaseDriver] Unsubscribing deb4e089-a772-460d-8756-40450e238131 from topic 'xcuitest:sessionUdidReleased'
+[8d72ee10][XCUITestDriver@deb4] Using WDA path: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent'
+[8d72ee10][XCUITestDriver@deb4] Using WDA agent: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent/WebDriverAgent.xcodeproj'
+[8d72ee10][XCUITestDriver@deb4] Setting up simulator
+[8d72ee10][XCUITestDriver@deb4] Simulator with UDID '8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F' is already booted in headless mode.
+[8d72ee10][XCUITestDriver@deb4] Setting reduceMotion to false
+[8d72ee10][XCUITestDriver@deb4] Requesting connection for device 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F on local port 8100
+[8d72ee10][XCUITestDriver@deb4] Successfully requested the connection for 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F:8100
+[8d72ee10][XCUITestDriver@deb4] Selected 'existing-url' WebDriverAgent startup strategy
+[8d72ee10][XCUITestDriver@deb4] Using provided WebdriverAgent at 'http://127.0.0.1:8100'
+[8d72ee10][XCUITestDriver@deb4] WDA session startup took 18688ms
+[8d72ee10][XCUITestDriver@deb4] WebDriverAgent version: '17.6.0'
+[8d72ee10][XCUITestDriver@deb4] Requesting connection for device 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F on local port 9100, device port 9100
+[8d72ee10][XCUITestDriver@deb4] Successfully requested the connection for 8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F:9100
+[8d72ee10][BaseDriver] Unsubscribing deb4e089-a772-460d-8756-40450e238131 from topic 'xcuitest:sessionUdidClaimed'
+[8d72ee10][BaseDriver] Subscribing deb4e089-a772-460d-8756-40450e238131 to topic 'xcuitest:sessionUdidClaimed'
+[8d72ee10][AppiumDriver@2a9c] New XCUITestDriver session created successfully, session 8d72ee10-39c0-4268-a777-7e7bb307fd0b added to master session list
+[HTTP] <-- POST /session 200 61263 ms - 653
+[8d72ee10][HTTP] --> POST /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/appium/settings {"settings":{"waitForIdleTimeout":0,"animationCoolOffTimeout":0}}
+[8d72ee10][HTTP] <-- POST /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/appium/settings 200 778 ms - 14
+[8d72ee10][HTTP] --> POST /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/element {"using":"-ios class chain","value":"**/XCUIElementTypeButton[`label IN {\"Close\", \"Dismiss\", \"Continue\", \"Not Now\", \"Got It\"}`]"}
+[8d72ee10][XCUITestDriver@deb4] Got response with status 404: {"value":{"error":"no such element","message":"unable to find an element using 'class chain', value '**/XCUIElementTypeButton[`label IN {\"Close\", \"Dismiss\", \"Continue\", \"Not Now\", \"Got It\"}`]'","traceback":"(\n\t0   WebDriverAgentLib                   0x00000001097aec6c FBNoSuchElementErrorResponseForRequest + 252\n\t1   WebDriverAgentLib                   0x00000001097aea6c +[FBFindElementCommands handleFindElement:] + 344\n\t2   WebDriverAgentLib                   0x000000010977bdb4 -[FBRoute_TargetAction mountRequest:intoResponse:] + 168\n\t3   WebDriverAgentLib                   0x000000010975a068 __37-[FBWebServer registerRouteHandlers:]_block_invoke + 460\n\t4   WebDriverAgentLib                   0x00000001097f0824 __56-[FBHTTPServer dispatchMethod:pathAndQuery:body:client:]_block_invoke + 72\n\t5   libdispatch.dylib                   0x00000001801866a0 _dispatch_call_block_and_release + 24\n\t6   libdispatch.dylib                   0x00000001801a0e98 _dispatch_client_callout + 12\n\t7   lib…
+[8d72ee10][HTTP] <-- POST /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/element 404 889 ms - 1942
+[8d72ee10][HTTP] --> GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 
+[8d72ee10][HTTP] <-- GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 200 361 ms - 124200
+[8d72ee10][HTTP] --> GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 
+[HTTP] <-- GET /session/8d72ee10-39c0-4268-a777-7e7bb307fd0b/screenshot 200 18744 ms - 1681328
