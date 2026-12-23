@@ -12586,7 +12586,7 @@ const handle = async (m, post) => {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
         if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") { T.car?.clickCar?.(null, th.x, th.z, !mouse); } return; }  // (a car near enough to get into: the second click or tap gets you in)
         hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; T.shops?.close(); }
-      // a shop under the click: its card comes up, and you walk to its front if it's more than a few steps off (inverloch-shops.mjs). Any other click puts the card away
+      // a shop under the click: its card comes up if you're close to it, or you walk up to it if you're not (inverloch-shops.mjs). Any other click puts the card away
       else { const sh = T.shops?.tap(cam, [dx / dl, dy / dl, dz / dl], hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
       F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
@@ -12709,7 +12709,7 @@ const handle = async (m, post) => {
           const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
           const wrap = el("div", "bs-askwrap"), card = el("form", "bs-welcome"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Welcome");
           const place = { moo: "Moorooka", logan: "Logan", inv: "Inverloch" }[T.cfg?.place] || "the town";
-          card.append(el("h2", "", `Welcome to ${place}`), el("p", "bs-wel-sub", touch ? "Pick where to start, then you're in. You can change it later in Settings." + (T.shops ? " In town, tap a shop for its hours and phone number." : "") : "Pick your controls and where to start, then you're in. You can change these later in Settings."));
+          card.append(el("h2", "", `Welcome to ${place}`), el("p", "bs-wel-sub", touch ? "Pick where to start, then you're in. You can change it later in Settings." + (T.shops ? " In town, walk up to a shop and tap it for its hours and phone number." : "") : "Pick your controls and where to start, then you're in. You can change these later in Settings."));
           // (the name on the same card as everything else: asked on a phone or a computer whenever there's no name yet, even if a name was skipped
           // before, and on a computer always there with your name in it to change: Ash, 2 December 2026, "When I join on mobile it's not
           // asking me for my name. On desktop combine name with the other initial stuff")
@@ -20701,8 +20701,9 @@ const handle = async (m, post) => {
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
-    const shopping = inv ? import(new URL("inverloch-shops.mjs?v=2", new URL(cfg.assets, document.baseURI)))
-      .catch(error => { console.warn("Inverloch: the shops' details could not be loaded", error); return null; }) : null;
+    // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=3" : "moorooka-shops.mjs?v=1", new URL(TOWN3D, document.baseURI)))
+      .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
@@ -21227,7 +21228,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invTamaraCrescent107To115(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
-        if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
+        if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m, shopsAsset)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (cfg.place === "moo" && T.vetJoke) try { T.signs = townSigns(T); } catch (e) { console.warn("Town model: the vet's sign couldn't start", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) try { invBassHighway(m, BS.B.THREE); } catch (e) { console.warn("Could not draw the Bass Highway approach", e); }
@@ -23062,7 +23063,7 @@ const handle = async (m, post) => {
           }
           invRippleDrive90And92(T, m, BS.B.THREE);
         }
-        if (shopsAsset) try { T.shops = shopsAsset.installShops(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.shops = null; console.warn("Inverloch: the shops can't be tapped", e); }
+        if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
         if (!OFF.has("gps")) try { T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
@@ -25395,10 +25396,10 @@ const handle = async (m, post) => {
     ]);
   }
 
-  function townShops(T, m) {
+  function townShops(T, m, details) {  // (details: moorooka-shops.mjs, or null)
     let hairs = 0;
     const THREE = BS.B.THREE, out = [], parts = [], I = new THREE.Matrix4().elements; T.shopTags = [];  // (each shop's name and where its sign is, for the little name tags)
-    const P = [], Nn = [], Cc = [];  // everything plain, in one piece: positions, normals, colours
+    const P = [], Nn = [], Cc = [], doors = [];  // everything plain, in one piece: positions, normals, colours; and the plates on the shops' doors
     const rgb = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
     const shade = (hex, k) => "#" + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, "0")).join("");
     const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -26488,6 +26489,11 @@ const handle = async (m, post) => {
         if (Dn.heater && n > 1) { const hx = x0 + 0.9 + 0.875, y = fy(hx, o); box(hx - 0.2, hx + 0.2, y, y + 0.06, o - 0.2, o + 0.2, "#55585c"); box(hx - 0.04, hx + 0.04, y, y + 2.0, o - 0.04, o + 0.04, "#8a8d90");
           box(hx - 0.38, hx + 0.38, y + 2.0, y + 2.08, o - 0.38, o + 0.38, "#9a9da1"); box(hx - 0.09, hx + 0.09, y + 1.7, y + 2.0, o - 0.09, o + 0.09, "#c4572e"); }  // the patio heater between the first two tables, its glowing head
         if (Dn.bowl) { const bx = door + 0.75, y = fy(bx, 0.45); box(bx - 0.13, bx + 0.13, y, y + 0.08, 0.32, 0.58, "#2f6db5"); box(bx - 0.09, bx + 0.09, y + 0.06, y + 0.085, 0.36, 0.54, "#9fc7e0"); } });  // a dog's water bowl by the door
+      // on its door, its hours and phone number where someone has said, and the street number over it (moorooka-shops.mjs). The door is where
+      // `fronts` paints it: 1 m wide, 62% of the way along (the middle, at the post office)
+      if (details) shops.forEach((s, i) => { const d = where[i] && details.doorOf(s, f); if (!d) return; const [x0, x1] = where[i], cx = x0 + 0.18 + (x1 - x0 - 0.36) * (s.post ? 0.5 : 0.62), o = (f.kind === "row" ? 0.08 : 0.1) + 0.016, { w, h, nw, nh } = details.PLATE;
+        if (f.kind === "strip") lift = Math.max(gnd(x0 + 0.2), gnd((x0 + x1) / 2), gnd(x1 - 0.2)) - base;  // (as its shopfront is)
+        const q = (a, b, y0, y1) => [at(a, y0, o), at(b, y0, o), at(b, y1, o), at(a, y1, o)]; doors.push({ ...d, n: f.n, plate: q(cx - w / 2, cx + w / 2, 1.62, 1.62 + h), num: q(cx - nw / 2, cx + nw / 2, 2.17, 2.17 + nh) }); lift = 0; });
       // a wall's own colour over the model's windows, where the real wall has none (Slipstream's black iron front: Street View)
       if (f.face) box(0, len, -0.4, wallH, 0.02, 0.1, f.face);
       // a beer garden out the front, fenced off from the street (Slipstream Brewing Company: Street View, September 2026; Ash, 2 December
@@ -26539,6 +26545,7 @@ const handle = async (m, post) => {
         out.push({ name: s.n === "POST OFFICE" ? "Moorooka Post Office" : s.n, group: "Shops and places", what: `${s.what}, ${f.addr}`, walk: { x: p[0], z: p[2], yaw: Math.atan2(f.n[0], f.n[1]), pitch: Math.atan2(signY + signH / 2 - 1.7, D) * 0.8 }, target: [q[0], q[2]] }); });
     }
     parts.push({ positions: new Float32Array(P), normals: new Float32Array(Nn), colors: new Float32Array(Cc), matrix: I, color: [1, 1, 1], roughness: 0.7, doubleSide: true });
+    try { const plates = details?.doorPart(doors, I); if (plates) parts.push(plates); } catch (e) { console.warn("Town model: the shops' hours couldn't go on their doors", e); }
     m.addParts(parts);
     return out;
   }
@@ -26564,6 +26571,8 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Shop cards only up close", "Tap a shop from across the street and you just walk to it. Its card, with hours and phone number, comes up when you tap it within about 8 m, and goes when you walk away.", -160.6, -343.9, 3.02, .05],
+    ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", -159.3, -346.5, 3.02, .05],
     ["The pencil: a close button, and roads without lines", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Pick Road, then No lines, for a road with no white dashes. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", -69.5, -335, 0.35, -0.15],
     ["A'Beckett Street's angled parking", "Outside Inlet Fish & Chips the bays and the cars in them slanted for driving on the right. They lean the way you come in from the left lane now.", -104, -340, -1.2, -0.2],
     ["A higher verandah, and a straight bakery sign", "Inlet Fish & Chips, and the shops round the corner on Williams Street, have their verandah 0.42 m higher, with the signs on it. A Slice of Paradise's signs are level, where they sloped up the hill with the footpath.", -38, -362, 1.454, 0.05],
@@ -26786,6 +26795,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", 390.5, 44.5, -2.486, -0.12],
     ["The pencil closes itself, and Your character comes first", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", 390.5, 44.5, -2.486, -0.12],
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. None on the city's footpaths or driveways any more; 97 trees gone round Logan Central and Browns Plains and 22 street lights moved. Tell me about any you still find.", 390.5, 44.5, -2.486, -0.12],
     ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", 5789.2, -13196.9, 0.489, -0.08],
@@ -26853,6 +26863,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Tap a shop, real details", "Walk up to a shop and tap it: what it is, its address and, where someone has said, whether it's open now, its hours, phone number and website. 43 have real details, each saying where they came from. The rest just have a name and address. From further off a tap walks you there.", -77.4, -169.7, -1.050, 0.02],
+    ["Hours on the shop doors", "Along Beaudesert Road the doors have the street number over them, and a small plate with the real hours and phone number for the shops that have given them. Read one at Ho Choi.", -77.4, -169.7, -1.050, 0.02],
+    ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", 390.5, 44.5, -2.486, -0.12],
     ["The pencil closes itself, and Your character comes first", "Turn the pencil on: a cross beside Save turns it off, and nothing sits under the tools now. Your character is at the top of Settings, and the Simple controls are called Like Google Maps.", 390.5, 44.5, -2.486, -0.12],
     ["Trees and poles off the paths", "No tree, street light or power pole stands on a road, footpath or driveway. 1,111 trees gone and 353 street lights moved on to the grass, 88 with no grass to go to gone. Tell me about any you still find.", 390.5, 44.5, -2.486, -0.12],
     ["3× button (just you)", "In a boss fight, on the left (over the Move stick on a phone, bottom left on a computer): tap it for three times the damage and hits, tap again for normal. It starts off each time. Settings > Admin can hide it.", -300.2, -405.8, -3.053, -0.08],
@@ -78694,6 +78707,9 @@ float anNoise(vec2 p) {
         if (step) { F.pos.x = P.x + Math.cos(P.h) * 1.9; F.pos.z = P.z - Math.sin(P.h) * 1.9; F.yaw = P.h + Math.PI; F.pitch = -0.04; }  // out of the left door
         plane = null; showPlane(P); }
       if (was === "car") selectCabin(null);
+      // (sitting it back on its springs, just above, draws the car once more, its turning wheels and lights with it: put away again, or they stood
+      // there without it when whoever you swapped seats with drove off. Ash, 23 December 2026: "the wheels of the car duplicated and got left behind")
+      if (was === "car") { mySpin?.hide(); mySig?.remove(); mySig = null; myBrk?.remove(); myBrk = null; }
       if (was === "car" && car.id) T.invStatic?.park(car.id,car.x,car.z,car.h,car.y,car.p,car.r);
       if (was === "car" && car.own) T.invStatic?.own(car.own, !!car.own.takenBy || !!car.own.rescue);
       if (was === "car" && !car.own?.goHome) returns?.leave(car);
