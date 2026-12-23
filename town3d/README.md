@@ -5349,9 +5349,12 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
   what's on the listing's face: no photos, wording, phone numbers or agents' names. Homely keeps old listings, so its ones older than the oldest an agency still lists itself (its number
   12667204) are left out, and so is anything under offer.
 - **Ash's four** had their links and map points one row out: 19 Anser Place's link was on 136 Surf Parade, and two went to houses in Wonthaggi and Kilcunda. So a sign is never placed from a listing's own point.
-- **Where each stands** is worked out by `tools/inverloch/sales.py`: Esri's address search for the house (kept in `sales-places.json`), then just inside the front boundary, square to its own
-  street, on grass, clear of the road, footpaths, drives, buildings, trees, parked cars and the next sign. It writes `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv,
-  set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
+- **Where each stands** is worked out by `tools/inverloch/sales.py`: Esri's address search for the house, and its block from Vicmap Property (State of Victoria, CC BY 4.0), both kept in
+  `sales-places.json`. The sign goes on that block, in front of the middle of its own house and as far from the neighbours' as it can be, square to the street, on grass, clear of drives, trees,
+  cars and buildings. (Ash, later that day: "right now its hard to know which of 2 properities are for sale". They'd been put a set way in from the kerb and moved along for a clear spot: 49 of
+  the 108 were on their own block, and four on Lomandra Drive and Treadwells Road were over 100 m off.) A unit behind another house has its sign at the street. It writes
+  `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv, set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
+- **The number on each board** is on one 1024 x 768 drawing, with room for 110: past that, make `SHEET` taller.
 - **The board** (`town3d/inverloch-sales.mjs`) is our own plain one, no agency's colours or logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
 - **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
   it lets the mouse go, so the link can be clicked (`MENUS`).
