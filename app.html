@@ -1381,9 +1381,9 @@ body.bstown .bs-fly-x.bs-fly-jump { top: calc(14px + env(safe-area-inset-top)); 
 .bs-fly-x.bs-pw.on { background: linear-gradient(90deg, #ff9f1c var(--charge, 100%), #8d8676 var(--charge, 100%)); }
 .bs-fly-x.bs-tk { bottom: calc(192px + env(safe-area-inset-bottom)); background: #d8d6d0; } .bs-fly-x.bs-tk.ready { background: #fff; }
 .bs-fly-x.bs-pw[hidden], .bs-fly-x.bs-tk[hidden] { display: none; }
-.bs-fly-x.bs-tk.bs-tk360 { bottom: calc(316px + env(safe-area-inset-bottom)); }  /* (the 360, over Boost them) */
+.bs-fly-x.bs-tk.bs-tk360 { bottom: calc(316px + env(safe-area-inset-bottom)); }  /* (the 360: over Boost them on a phone, on its right in the row on a computer. It kept the phone's height there and sat over the car: Ash, 23 December 2026, "Fix 360 position") */
 body.bspowers.bspossum .bs-fly-x.bs-boost, body.bspowers.bspossum .bs-fly-x.bs-hand { display: none !important; }  /* (a possum holding on is carried: Jump and Boost make way) */
-@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-tk { right: auto; left: calc(50% - 70px); transform: translateX(-100%); bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-tk.bs-tk360 { left: 50%; transform: translateX(-50%); } .bs-fly-x.bs-pw { right: auto; left: calc(50% + 70px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-tk { right: auto; left: calc(50% - 70px); transform: translateX(-100%); bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-tk.bs-tk360 { left: calc(50% + 202px); transform: none; bottom: calc(68px + env(safe-area-inset-bottom)); } .bs-fly-x.bs-pw { right: auto; left: calc(50% + 70px); bottom: calc(68px + env(safe-area-inset-bottom)); } }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   body.bstown .bs-fly-x.bs-tk { right: calc(max(18px, env(safe-area-inset-right)) + 146px); bottom: calc(26px + env(safe-area-inset-bottom)); }
   body.bstown .bs-fly-x.bs-tk.bs-tk360 { bottom: calc(134px + env(safe-area-inset-bottom)); }
@@ -26577,6 +26577,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", -1584.5, 393.0, -0.685, -0.1],
     ["A'Beckett Street: angle parking all the way", "Reilly Street to Inverloch Palace is one row of 25 angled bays, noses to the shops, as in your picture from above. The square bays outside the chemist are gone, and so is the footpath's bulge by the empty lot", -152.5, -346, -1.5, -0.14],
     ["No house inside a house", "2 Evergreen Avenue: an older grey house and a shed stood half inside it. The whole town was searched for doubles like it, and for walls, eaves and fences that flicker: about 20 houses are fixed", -1345, 16, 0.956, -0.02],
     ["The ovals, greens and tennis courts back to their own turf", "The painted lawn ran over the top of them. It's gone inside the lines, so the footy oval has its mowing stripes again, and so has the one by the tennis club. The bowls club's greens and the tennis courts have their own colours", -250, -520, 0.5, -0.12],
@@ -26845,6 +26846,7 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", 5754.2, -13194.7, 0.292, -0.05],
     ["Race your friends again", "Open GPS, pick Race around Logan, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", 5754.2, -13194.7, 0.292, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", 390.5, 44.5, -2.486, -0.12],
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", 390.5, 44.5, -2.486, -0.12],
@@ -26929,6 +26931,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", -168.7, -278.9, 0.265, -0.05],
     ["Race your friends again", "Open GPS, pick Race around Moorooka, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -168.7, -278.9, 0.265, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", -223.64, -466.56, 1.401, -.06],
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", -223.64, -466.56, 1.401, -.06],
