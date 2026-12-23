@@ -454,6 +454,37 @@ def apply_corner_posts(b):
     return r.sub(lambda q: CORNER_MARK + q.group(1) + q.group(5) + "?-1:" + q.group(7) + q.group(9), b, count=1)
 
 
+UNITS_MARK = "/*anRoofUnits1*/"
+
+
+def apply_roof_units(b):
+    """Inverloch's: a big building's air conditioners stay on its roof. They were thrown anywhere in the box round it, so on an L-shaped one some hung in the
+    air over the yard (two behind the shops on Ramsey Boulevard)."""
+    if UNITS_MARK in b:
+        return b
+    r = re.compile(r"([\w$]+)\.box\(([\w$]+)-1\.1,([\w$]+),([\w$]+)-\.8,\2\+1\.1,\3\+\.9,\4\+\.8,[\w$]+\(11120304\)\)")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find the roofs' air conditioners (%d matches)." % len(r.findall(b)))
+    m = r.search(b)
+    poly = re.findall(r"\.cap\(([\w$]+),%s-\.05," % re.escape(m.group(3)), b[max(0, m.start() - 600):m.start()])
+    if len(poly) != 1:
+        raise SystemExit("Can't find the outline of a roof with air conditioners (%d matches)." % len(poly))
+    test = "%s[[-1.3,-1],[1.3,-1],[1.3,1],[-1.3,1]].every(([$x,$z])=>{$x+=%s;$z+=%s;let $n=0;const $p=%s;for(let $i=0,$j=$p.length-2;$i<$p.length;$j=$i,$i+=2)$p[$i+1]>$z!=$p[$j+1]>$z&&$x<($p[$j]-$p[$i])*($z-$p[$i+1])/($p[$j+1]-$p[$i+1])+$p[$i]&&($n^=1);return $n})&&" % (
+        UNITS_MARK, m.group(2), m.group(4), poly[0])
+    return b[:m.start()] + test + b[m.start():]
+
+
+def apply_no_posts(b):
+    """Inverloch's: no awning posts from the model where the app says it stands its own (globalThis.anNoPost(x, z): Ramsey Boulevard's four shops, whose
+    verandahs are level since 23 December 2026)."""
+    if "globalThis.anNoPost" in b:
+        return b
+    r = re.compile(r"(for\(let ([\w$]+)=0;\2<=[\w$]+;\2\+\+\)\{const ([\w$]+)=\.35\+\2/[\w$]+\*\([\w$]+\.length-\.7\),([\w$]+)=[\w$]+\.yAt\(([\w$]+)\.wx\(\3,([\w$]+)-\.14\),\5\.wz\(\3,\6-\.14\)\)-[\w$]+-\.1;)")
+    if len(r.findall(b)) != 1:
+        raise SystemExit("Can't find the shops' awning posts (%d matches)." % len(r.findall(b)))
+    return r.sub(lambda q: q.group(1) + "if(globalThis.anNoPost?.(%s.wx(%s,%s-.14),%s.wz(%s,%s-.14)))continue;" % (q.group(5), q.group(3), q.group(6), q.group(5), q.group(3), q.group(6)), b, count=1)
+
+
 CLUB_MARK = "/*anOwnClub1*/"
 
 
@@ -513,7 +544,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))
+            out = apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

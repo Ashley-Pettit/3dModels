@@ -13321,7 +13321,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=29", assets: TOWN3D, place: "inv", pre: ["town.json?v=dfe1e32b", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=30", assets: TOWN3D, place: "inv", pre: ["town.json?v=dfe1e32b", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=32",
@@ -20745,7 +20745,10 @@ const handle = async (m, post) => {
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
     const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
-      globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;  // (the model leaves its own out, or keeps it if this one didn't come)
+      globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
+      // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
+      globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
+      // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
@@ -26588,6 +26591,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Ramsey Boulevard's shops, polished", "From across the road by the Environment Centre: Hotondo Homes, Paradise Pizza, Inverloch Fish & Chips and MK Thai are single storey now, each a step down from the last with its own top (white boards, a low arch, brick, panels). One sign each, dead level, and one line of grey posts where there were red ones in among them", -84, -277, 1.527, 0.06],
     ["The Environment Centre at its real size", "By the car park, looking at the Bunurong Environment Centre: everything right of your orange line is gone, and what's left is the size and shape in your satellite picture. The toilets' green roof, the slanted solar panels and the charging bays are where they are in the picture too, with a walk between the toilets and the bays", -96.5, -250.1, -1.115, 0.02],
     ["The Australian Military Heritage Walk", "Along the hall's back wall, by the car park, from your dad's five photos: Navy, Gallipoli, World War 2, Army, Korea, Malaya, Vietnam, RAAF, Afghanistan, Peace Keeping, Reservists and the Womens Land Army, on navy, army red and air force blue. The headings are the real ones and the pictures are simple ones of our own", -237.47, -441.91, -1.794, 0.06],
     ["The skate park, from Rod's photos", "Every ramp, bank, ledge and rail measured from your dad's 13 photos, and you can walk and drive over them. The hall beside it is its real size, with its yellow brick, its windows and paintings of our own along the wall, and the orange toilets are on its corner. Walk down past the shelter, or in from the car park end along the hall", -171.02, -453.09, 1.954, -0.12],
@@ -50213,13 +50217,17 @@ const handle = async (m, post) => {
       // 2 signs". One sign each now)
       const HIGHER = { up: 0.42 }, BRICK = 0x8c4535;  // (metres)
       const PARADE = { brick: true, level: "parade", oneSign: true, noBlade: true, riser: 0x7d3b2d, post: 0x1b1c1f };
+      // (Hotondo Homes to MK Thai, polished: Ash, 23 December 2026, with a picture of them: "polish these up". They were one flat 7 m wall with every name on it
+      // twice and red posts among the grey. They're single storey: `sky` is the top of their parapets, off the sea, 15 cm over the model's own roof. Each is
+      // level, a small step down from the last, with one sign, its own parapet (`cap`) and posts in one colour)
+      const STRIP = { noPath: true, level: true, sky: 17.2, oneSign: true, noBlade: true };
       const ROWS = [
         [[119.8, 64.0], [83.4, 120.7], [0.842, 0.54], [
           [0, 15.5, "ESPLANADE HOTEL  BISTRO", "#3d4a35", "#efe6c8", 0, 4, ESPY], [15.5, 30, "SPORTS BAR  TAB", "#3d4a35", "#efe6c8", 0, 7, ESPY],
-          [30, 37.6, "HOTONDO HOMES", "#1f5fa8", "#ffffff", 0xf1efe8, 3, { noPath: true, atm: true }],
-          [37.6, 46.4, "PARADISE PIZZA", "#1f3f2c", "#f6c945", 0xdccfb0, 1, { noPath: true, tables: true }],
-          [46.4, 58.2, "INVERLOCH FISH & CHIPS", "#f4f1ea", "#c7342c", 0x8a4a38, 0, { noPath: true, tables: true, post: 0xb8322a, riser: 0x7b4430 }],
-          [58.2, 67.4, "MK THAI", "#1d5c9e", "#ffffff", 0xcdbda5, 2, { noPath: true, tables: true }]], 7.1],
+          [30, 37.6, "HOTONDO HOMES", "#1f5fa8", "#ffffff", 0xf1efe8, 3, { ...STRIP, cap: "boards", atm: true, riser: 0x5b646b }],
+          [37.6, 46.4, "PARADISE PIZZA", "#1f3f2c", "#f6c945", 0xe6dcc2, 1, { ...STRIP, cap: "arch", tables: true, riser: 0x2f4a3a }],
+          [46.4, 58.2, "INVERLOCH FISH & CHIPS", "#f4f1ea", "#c7342c", 0x8a4a38, 0, { ...STRIP, cap: "brick", tables: true, riser: 0x7b4430 }],
+          [58.2, 67.4, "MK THAI", "#1d5c9e", "#ffffff", 0xd9c8a6, 2, { ...STRIP, cap: "panels", tables: true, riser: 0x2b4a68 }]], 7.1],
         [[118.5, 59.5], [119.8, 64.0], [0.962, -0.272], [[0, 4.7, "", "#3d4a35", "#efe6c8", 0, 4, { ...ESPY, noDoor: true, bare: true }]], 3.2],
         [[102.8, 32.9], [133.6, 37.6], [-0.149, 0.989], [
           [0, 15.8, "INLET FISH & CHIPS", "#d63a33", "#ffffff", 0xf1efe8, 0, { inlet: true, level: true }],
@@ -50335,6 +50343,24 @@ const handle = async (m, post) => {
         // a level one stands at one height, the footpath's half way along it, and ones of the same name (`parade`) at one height together, as they're one building
         const footAt = q => m.groundAt(...block.at(q.x + q.nx * 2, q.z + q.nz * 2)), baseOf = q => { const g = typeof q.level === "string" ? shops.filter(o => o.level === q.level) : [q]; return g.reduce((n, o) => n + footAt(o), 0) / g.length; };
         shops.forEach((q, i) => front(q, i));
+        // the tops of Ramsey Boulevard's four shops: a pier with a cap at each side, a coping between, and each its own: white boards (Hotondo Homes), a low arch
+        // with a round vent (Paradise Pizza), brick with a raised middle (Inverloch Fish & Chips), three panels (MK Thai). Everything's at least a centimetre off the wall's face (0.105 out)
+        function parapet(q, { w, top, face, hang }) {
+          const tint = (hex, k) => new THREE.Color(hex).multiplyScalar(k).getHex(), C = { boards: 0x59636b, arch: 0x33553f, brick: 0xe8e3d6, panels: 0x2f5f8f }[q.cap], lo = 3.7, inw = w - 0.76;
+          for (const sd of [-1, 1]) { hang(fronts, box(0.36, top + 0.24 - lo, 0.28), q.cap === "brick" ? tint(face, 0.9) : tint(face, 0.96), sd * (w / 2 - 0.19), (top + 0.24 + lo) / 2, 0.04); hang(fronts, box(0.375, 0.1, 0.34), C, sd * (w / 2 - 0.19), top + 0.29, 0.08); }
+          hang(fronts, box(inw, 0.12, 0.3), C, 0, top + 0.06, 0.08); hang(fronts, box(inw, 0.05, 0.05), tint(face, 0.86), 0, top - 0.12, 0.125);
+          if (q.cap === "boards") { const n = Math.round(inw / 0.3); for (let j = 1; j < n; j++) hang(fronts, box(0.035, top - 0.16 - 4, 0.03), tint(face, 0.88), -inw / 2 + j * inw / n, (top - 0.16 + 4) / 2, 0.115); }
+          if (q.cap === "arch") { const R = 4.2, t = 0.5, y = top + 0.62 - R;  // (a slice of a big disc behind the coping, a rim along it, and the vent)
+            hang(fronts, new THREE.CylinderGeometry(R, R, 0.14, 20, 1, false, Math.PI - t, 2 * t), face, 0, y, 0.05, Math.PI / 2);
+            for (let j = 0; j < 12; j++) { const a = -t + (j + 0.5) * 2 * t / 12, g2 = box(2 * R * t / 12 + 0.02, 0.1, 0.24); g2.rotateZ(-a); hang(fronts, g2, C, Math.sin(a) * (R + 0.04), y + Math.cos(a) * (R + 0.04), 0.06); }
+            for (const [r2, o, c] of [[0.36, 0.13, C], [0.29, 0.16, tint(face, 0.55)]]) hang(fronts, new THREE.CylinderGeometry(r2, r2, 0.05, 20), c, 0, top - 0.42, o, Math.PI / 2);
+            for (const k of [-1, 0, 1]) hang(fronts, box(0.5 - Math.abs(k) * 0.08, 0.03, 0.03), C, 0, top - 0.42 + k * 0.14, 0.2); }
+          if (q.cap === "brick") { for (let y = lo + 0.1; y < top - 0.2; y += 0.17) hang(fronts, box(inw, 0.02, 0.02), tint(face, 0.78), 0, y, 0.108);
+            const m2 = Math.min(4.6, inw * 0.42); hang(fronts, box(m2, 0.62, 0.2), face, 0, top + 0.31, 0.08); hang(fronts, box(m2 + 0.2, 0.12, 0.34), C, 0, top + 0.68, 0.08);
+            for (let y = top + 0.2; y < top + 0.6; y += 0.17) hang(fronts, box(m2, 0.02, 0.02), tint(face, 0.78), 0, y, 0.183); }
+          if (q.cap === "panels") { const n = 3, pw = (inw - 0.5) / n; for (let j = 0; j < n; j++) { const s2 = -inw / 2 + 0.25 + (j + 0.5) * pw, y0 = lo + 0.4, y1 = top - 0.3, ww = pw - 0.3; hang(fronts, box(ww, y1 - y0, 0.02), tint(face, 0.88), s2, (y0 + y1) / 2, 0.112);
+            for (const y of [y0, y1]) hang(fronts, box(ww + 0.12, 0.06, 0.05), tint(face, 1.06), s2, y, 0.13); for (const e of [-1, 1]) hang(fronts, box(0.06, y1 - y0, 0.05), tint(face, 1.06), s2 + e * (ww / 2 + 0.03), (y0 + y1) / 2, 0.13); } }
+        }
         function front(q, i) { const r = q.a, w = q.w, at = (along, out) => [q.x + Math.cos(r) * along + q.nx * out, q.z - Math.sin(r) * along + q.nz * out];
           const h = hash(q.name + (q.row ? q.x.toFixed(0) : "")), face = q.face || FACE[h % FACE.length], trim = new THREE.Color(face).offsetHSL(0, -0.04, face === 0x9a5a45 ? 0.22 : -0.16).getHex(), riser = q.riser || RISER[(h >> 3) % RISER.length];
           const put2 = (b, geo, col, along, y, out, rx = 0, ry = r) => { const [x, z] = at(along, out); add(b, geo, col, x, y, z, ry, rx); };
@@ -50342,11 +50368,13 @@ const handle = async (m, post) => {
           const base = q.level ? baseOf(q) : 0, hang = (b, geo, col, along, y, out, rx, ry) => put2(!q.level ? b : b === pic ? flatPic : flat, geo, col, along, y + base, out, rx, ry);
           // its own face, up to a capped parapet, with a pilaster each side. A row's goes up the whole of the model's wall behind it (q.top),
           // so no grey shows over it: the hotel's side with its upstairs windows, a shop's with its name painted on a band
-          const top = q.top || 4.5, espy = !!q.dado;
-          if (q.level) { put2(fronts, box(w + 0.02, 3.2, 0.12), face, 0, 1.6, 0.06); hang(fronts, box(w + 0.02, top - 2.2, 0.12), face, 0, (top + 2.2) / 2, 0.045); }  // (the foot of it follows the footpath, and the rest hangs level 1.5 cm behind)
+          const top = q.sky ? q.sky - base : q.top || 4.5, espy = !!q.dado, fw = q.sky ? w - 0.004 : w + 0.02;
+          if (q.level) { put2(fronts, box(fw, 3.2, q.sky ? 0.13 : 0.12), face, 0, 1.6, q.sky ? 0.075 : 0.06); hang(fronts, box(fw, top - 2.2, q.sky ? 0.17 : 0.12), face, 0, (top + 2.2) / 2, q.sky ? 0.02 : 0.045); }  // (the foot of it follows the footpath, and the rest hangs level 1.5 cm behind)
           else put2(fronts, box(w + (q.row ? 0.02 : 0.3), top, 0.12), face, 0, top / 2, q.bare ? 0.085 : 0.06);
-          hang(fronts, box(w + (q.row ? 0.06 : 0.42), 0.16, 0.26), q.brick ? 0x1b1c1f : trim, 0, top + (q.brick ? 0.25 : 0.05), 0.1);
+          if (q.cap) parapet(q, { w, top, face, hang }); else hang(fronts, box(w + (q.row ? 0.06 : 0.42), 0.16, 0.26), q.brick ? 0x1b1c1f : trim, 0, top + (q.brick ? 0.25 : 0.05), 0.1);
           if (q.dado) put2(fronts, box(w + (q.bare ? -0.1 : 0.05), 1.0, q.bare ? 0.2 : 0.14), q.dado, 0, 0.5, 0.07);  // (a bare one stops short of the hotel's north front, whose own band ends there)
+          // (the pub's upstairs has a body behind its wall, 6 m deep with a roof: the wall stood up by itself over the shops' roofs, seen from the side or the back)
+          if (q.top && espy && !q.bare) { put2(fronts, box(w - 0.02, 2.7, 6), new THREE.Color(face).multiplyScalar(0.96).getHex(), 0, 5.6, -3.02); put2(fronts, box(w - 0.02, 0.05, 5.9), 0x9da3a6, 0, 6.985, -3.05); }
           if (q.top && espy) { const n = Math.max(1, Math.round(w / 3.4)); for (let j = 0; j < n; j++) { const s2 = -w / 2 + (j + 0.5) * w / n;
             put2(fronts, box(1.25, 1.55, 0.05), 0x3f5257, s2, 5.2, 0.13); put2(fronts, box(1.41, 0.09, 0.1), 0xcfc7a6, s2, 4.38, 0.14); put2(fronts, box(1.33, 0.05, 0.06), 0x2f3b3e, s2, 5.2, 0.15); } }
           else if (q.brick) { hang(fronts, box(w + 0.04, 1.72, 0.1), 0x1b1c1f, 0, top - 0.67, 0.1);  // (the black parapet with the name on it, and over the restaurant two black arches)
@@ -50385,8 +50413,12 @@ const handle = async (m, post) => {
           // (boards down the row's two ends only, so the model's awning doesn't show there. Every bay had its own at both ends until 20 December
           // 2026, so where two shops met two boards of different colours stood in the same place and flickered, hanging 0.6 m under the
           // verandah as red fins. Ash, of Inlet Fish & Chips: "fix flashing red roof")
-          if (q.row && !q.brick) for (const e of [q.first && -vw / 2, q.last && vw / 2]) if (e) hang(fronts, box(0.07, fh, vd), new THREE.Color(q.pal[0]).getHex(), e, fy + 0.11, vd / 2, slope);
-          if (!q.row || q.post) { const np = Math.max(2, Math.ceil(w / 3.6) + 1); for (let j = 0; j < np; j++) { const s2 = -w / 2 + 0.25 + j * (w - 0.5) / (np - 1), [px, pz] = at(s2, vd - 0.12);
+          if (q.row && !q.brick && !q.sky) for (const e of [q.first && -vw / 2, q.last && vw / 2]) if (e) hang(fronts, box(0.07, fh, vd), new THREE.Color(q.pal[0]).getHex(), e, fy + 0.11, vd / 2, slope);
+          if (q.sky) {  // (a board under the verandah at each end, so there's no gap where it steps down to the next shop's; and a post every 3.5 m or so, one where two shops meet)
+            for (const sd of [-1, 1]) hang(fronts, box(0.06, 0.42, vd - 0.08), 0xd5d0c2, sd * (w / 2 - 0.04), vy - 0.24 + (sd > 0 && q.name === "HOTONDO HOMES" ? 0.16 : 0), vd / 2 - 0.01, slope);  // (up to the pub's, which follows the footpath)
+            const n = Math.round(w / 3.5), ph = vy - 0.2; for (let j = 0; j <= n; j++) { if (j === n && !q.last) continue; const [px, pz] = at(w / 2 - 0.12 - j * (w - 0.24) / n, vd - 0.14);
+              add(flat, box(0.12, ph + 1, 0.12), 0x4a4d50, px, base + ph / 2 - 0.5, pz, r); add(fronts, box(0.22, 0.05, 0.22), 0x3a3d40, px, 0.025, pz, r); collision.post(px, pz, 0.09); } }
+          else if (!q.row || q.post) { const np = Math.max(2, Math.ceil(w / 3.6) + 1); for (let j = 0; j < np; j++) { const s2 = -w / 2 + 0.25 + j * (w - 0.5) / (np - 1), [px, pz] = at(s2, vd - 0.12);
               const ph = q.brick ? vy - 0.7 : vy - 0.12; if (q.level) add(flat, rod(0.045, ph + 1.2, 10), q.post || 0x2f3236, px, base + ph / 2 - 0.6, pz); else add(fronts, rod(0.045, ph, 10), q.post || 0x2f3236, px, ph / 2, pz);  // (a level one's feet go down into the ground)
               add(fronts, box(0.2, 0.04, 0.2), q.post || 0x2f3236, px, 0.02, pz, r); collision.post(px, pz, 0.07); } }
           // (the blade sign hangs just under the verandah, up out of the way: it hung at head height, 2.1 to 2.4 m, until 20 December 2026,
@@ -59435,7 +59467,7 @@ const handle = async (m, post) => {
       // (two rows set square to north, so slantwise on the roof, one over the Society's end and one over the south wing: Ash's satellite picture)
       for (const [cu, cv] of [[-30.9, 9.6], [-14.4, 25.6]]) for (let i = -3; i <= 3; i++) { const f = fr(cu + i * 1.02 * cs, 3.28 + .8 * Math.sin(.42) + .06, cv - i * 1.02 * sn, -a, -.42); boxF(G, f, .98, .04, 1.62, 0x1d2a3d, 0x23324a, true);
         if (i % 3 === 0) { const g = fr(cu + i * 1.02 * cs, 0, cv - i * 1.02 * sn, -a); boxF(P, (x, y, z) => g(x, y + 3.55, z + .62), .05, .54, .05, 0x9aa0a4); } }
-      boxF(G, fr(-30.2, 3.95, 16.3, 0, -.7), 1.1, .06, 2.0, 0x22303c); shape(P, new THREE.CylinderGeometry(.23, .23, 1.5, 10), 0xe9ebe8, fr(-30.2, 4.72, 17.1, Math.PI / 2, Math.PI / 2));
+      boxF(G, fr(-30.2, 3.95, 16.3, 0, -.7), 1.1, .06, 2.0, 0x22303c, 0x22303c, true); for (const u of [-30.65, -29.75]) box(P, u - .03, u + .03, 3.28, 4.55, 17.05, 17.11, 0x9aa0a4); shape(P, new THREE.CylinderGeometry(.23, .23, 1.5, 10), 0xe9ebe8, fr(-30.2, 4.72, 17.1, Math.PI / 2, Math.PI / 2));
       box(P, -26.4, -25.8, 3.28, 4.25, 10.5, 11.1, 0xc9ccd0); shape(P, new THREE.CylinderGeometry(.22, .3, .45, 10), 0xd9dcdf, fr(-26.1, 4.45, 10.8));
       for (const [u, v] of [[-13.6, 11.2], [-12.2, 17.0]]) { shape(P, new THREE.CylinderGeometry(.06, .2, .2, 8), 0xb9bdc0, fr(u, 3.4, v)); shape(P, new THREE.SphereGeometry(.3, 10, 5), 0xd0d3d5, fr(u, 3.6, v), 1, .85, 1); }
       for (const [u, v] of [[-25.4, 5.6], [-13.9, 5.6]]) { box(P, u - .42, u + .42, 3.28, 3.9, v - .17, v + .17, 0xeceeea); quad(P, [[u + .1, 3.4, v - .175], [u - .3, 3.4, v - .175], [u - .3, 3.8, v - .175], [u + .1, 3.8, v - .175]], 0x6a6e70); } }
