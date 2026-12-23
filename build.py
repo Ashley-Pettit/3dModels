@@ -18,6 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tools.explore_collision import sync_preview
+from tools.pages.own_town import own_town
 
 site = sys.argv[1] if len(sys.argv) > 1 else "_site"
 here = os.path.dirname(os.path.abspath(__file__))
@@ -413,7 +414,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                 write_florida_review_pages(ehead, b, icon)
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)
             with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
-                route_body = direct_explore_body(lbody)
+                route_body = own_town(direct_explore_body(lbody), slug)[0]  # (only this town's code: tools/pages/own_town.py)
                 f.write(stamped(ehead, route_body, ex) + route_body.strip() + "\n</body>\n</html>\n")
             # the T-rex fight invite (/<dir>/rex/), in Inverloch and Logan: the same app, opening Explore, with its own link preview, so a
             # "Seek help" link in WhatsApp or Messages shows "HELP! A T-rex is loose in Inverloch" and its picture (Ash, 27 November 2026: "I

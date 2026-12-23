@@ -3589,8 +3589,10 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // When the phone reloads the page in the middle of a game (iOS does when a tab runs out of memory), come back to the town you were
   // in, not the one the address names: switching towns doesn't change the address (Ash, 16 November 2026: "Logan just crashed then
   // reload as moorooka"). The town is kept for this tab only, from opening a town until you leave Explore.
+  // whose page this is, when it's one town's own: build.py fills it in and leaves the other two towns' code out of it (tools/pages/own_town.py)
+  const PAGE_TOWN = null;
   const exReload = (() => { try { return performance.getEntriesByType("navigation")[0]?.type === "reload" ? sessionStorage.getItem("an-ex-town") || "" : ""; } catch { return ""; } })();
-  let pendingExplore = (exReload && ["moo", "logan", "inv"].includes(exReload) ? exReload : "")
+  let pendingExplore = PAGE_TOWN || (exReload && ["moo", "logan", "inv"].includes(exReload) ? exReload : "")
     || document.querySelector('meta[name="an-explore"]')?.content  // a suburb's 3D model page (/<suburb>/explore/)
     || (rawHash === "explore" ? exploreWhich() : rawHash === "explore-logan" ? "logan" : rawHash === "explore-moorooka" ? "moo" : rawHash === "explore-inverloch" ? "inv" : "");
   const exploreName = k => k === "moo" ? "Moorooka" : k === "logan" ? "Logan" : "Inverloch";
@@ -13536,6 +13538,7 @@ const handle = async (m, post) => {
   function townModelOpen(viaExplore, which) {
     if (BS.town) return;
     if (NO_NEWS && BS.liteFor && BS.liteFor !== (TOWNS[which] ? TOWNS[which].place : which)) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (bsLite let this one's weather view go)
+    if (PAGE_TOWN && PAGE_TOWN !== (TOWNS[which] || TOWNS.inv).place) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (its code isn't in this page)
     if (exploreMoved) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }
     if (viaExplore) try { sessionStorage.setItem("an-ex-town", TOWNS[which] ? which : "inv"); } catch {}  // (for a reload mid-game: exReload)
     townAssetWatch();
