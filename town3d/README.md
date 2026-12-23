@@ -4747,6 +4747,21 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Hitting cars and walls, the same in every town (23 December 2026)
+
+Ash: "Check the collision is consistent across the 3 models. Works best in Inverloch. Use that but turn handbrake on parked cars but don't do this if it uses a lot of memory or will cause lag. This should mean
+they still move but have some resistance. Make my car more effected by collision so it's roughly 50% of standard physics for my car. Decrease the effect on other cars so they get around 120%".
+
+- **Checked by crashing the same way in each** (square on, a metre off centre, side on, at 35 degrees, with and without the throttle, into the traffic, and at walls 0 to 70 degrees). Car on car was one piece of code
+  already and gave the same numbers. **Walls weren't:** Logan only looked at points of the car against its buildings, so corners went in. It has real outlines now (`townLoganSolid`: `T.carWalls` and `T.footWalls`),
+  made for each 50 m square as you come to it and dropped after 300 squares, as there are 170,000 buildings. On foot too: 484 walks at 160 buildings, none got in.
+- **A hit is two real bodies** (`crash` in `townCar`): weight, where they touch, how fast that spot closes, a spring of 0.3, scraping of 0.2, and both turn. What it does is then scaled by `SHOVE`: 0.5 to you, 1.2
+  to them. At 13.5 m/s into a parked car, a real one is left with 5.1 m/s, you with 9.3; theirs goes off at 9.8, for a real 8.2.
+- **You're affected in three ways:** the speed, a turn when it's off centre (`car.knocked`, gone in about half a second), and the engine at 0.4 for up to 0.7 s (`car.winded`): it used to have your speed back at once.
+- **The handbrake** (`HANDBRAKE`, 8 m/s2 along the wheels, 9 across) is on for anything parked; a car out of the traffic rolls (`ROLLS`, 4 along). Leaning on one, you feel its whole weight. They're four numbers: no memory,
+  and nothing worked out until you touch something.
+- **To change it:** `SHOVE.me` and `SHOVE.out`. `BS.town.car.shoveK` is the same object, for trying it live. Tests: `tools/test-inverloch-pushed-cars.mjs`.
+
 ## Moorooka: tap a shop, and hours on the doors (23 December 2026)
 
 Ash: "Add slightly more detail to business around moorooka. Real detail not invented", then "I should only see the shop info screen if I click it and I'm close to the shop".
