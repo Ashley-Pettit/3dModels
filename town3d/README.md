@@ -59,6 +59,7 @@ The whole building is `invBunurongCentre` in `app.html`, in place of OpenStreetM
 - **Estimates.** Lengths along each front come from the photos (sign bands, posts and doors measured against each other), within OpenStreetMap's outline ([472789980](https://www.openstreetmap.org/way/472789980)). Heights, the lantern's size and place, the roof fittings and the planting are estimates. Interiors are pictures behind the glass. The deck, the covered walks and the north-west corner passage can be walked; the building itself is solid.
 - **Its size (23 December 2026).** Ash, with an orange line across the roof and a satellite picture: "the orange line shows a building which has been removed, remove right of the orange line. Then scale the environment centre correctly". It is 24.2 m long, not 34, and 25 m deep over the south wing. `E`, `W2`, `S1`, `S2` and `B0` at the top of `invBunurongCentre` are its lines. His picture was laid over the map's streets to read the sizes (about 3 px to the metre, so good to half a metre), and it also put the lantern roof, the two slanted solar rows and the bays in their places: the bays are up against the car park's lane, with a 5 m walk to the toilets. OpenStreetMap still has the old, longer outline, so `INV_BUN.wings` stays as it was: it clears the model's grey box.
 - **Charging court.** The Chargefox station ([12869788102](https://www.openstreetmap.org/node/12869788102): one CHAdeMO and one CCS lead, 60 kW) stands on the footpath along the toilets at the head of its two green bays, facing them, as the photos show (`INV_BUN_CHARGER`). The map node is 2.6 m out in the car park, where a car parks. Beside the green bays: the shared zone striped yellow with its blue bollard, the accessible bay, and the grey cabinet with two yellow bollards by the footpath. That row is asphalt, where the town drew pale paving. [Bass Coast EV project](https://engage.basscoast.vic.gov.au/electric-vehicle-charging-stations) · [March 2026 opening](https://www.sgst.com.au/inverloch-ev-recharge-station-open-for-business/)
+- **The kerbside bays out the front (23 December 2026).** Ash: "fix these carparks". Five bays of 6.5 m on the straight bit of kerb (`V0` to `V1` in `invBunurongCarPark`), a straight line fitted to the kerb and moved out 2.3 m, ticks up to the channel. Beside them a strip of asphalt covers the step where the street's two lanes run together, whose edge showed as a thin pale line.
 - **The Qantassaurus.** A Qantassaurus intrepidus stands on the lawn in front of the north front (`TOWN_QANTY_HOME`, `townQantyParts` and `townQantyPet` in `app.html`). Since 23 December 2026 (Ash: "render the invy dino as the real size, lets make him follow me like arlo does in moorooka. instead of being driven") he is life size, about 1.8 m long and 1 m tall (`TOWN_QANTY.size` scales the older, rideable shape), has no saddle, and isn't a vehicle. Dino, come! (H), or Follow me over his head, brings him along; he keeps 7 to 11 m ahead where you can see him, goes round walls (`T.invStatic`), catches up from 50 m, and Dino, home sends him back. Other players see each other's, on the channel Moorooka uses for Arlo. Qantassaurus is known only from lower jaws found at Flat Rocks, near Inverloch, from 1996 and named in 1999, so his body follows his close relatives. While he's with you on foot, a fact about the real finds round Inverloch comes up every 30 s, each once a visit; on a phone a long one comes in two halves (`townQantySay`). [Australian Museum](https://australianmuseum.net.au/qantassaurus-intrepidus) · [Galleonosaurus, Journal of Paleontology 2019](https://doi.org/10.1017/jpa.2018.95) · [Inverloch's dinosaur sites, RACV](https://www.racv.com.au/royalauto/travel/victoria/searching-for-victorias-dinosaurs.html)
 - **Cost.** About 4,300 triangles in six draw calls, one 1024 px picture for the signs and murals (the 14 December build had a 1024 by 512 one) and a small block-coursing picture. Built once when the town opens.
 
@@ -4874,6 +4875,19 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Inverloch: driveways joined to the road (23 December 2026)
+
+Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the kerb: "Connect driveways properly in Inverloch".
+
+- **106 built ones** (laid by somebody in front of a house) get a piece in their own colour from the front edge to the kerb, half a metre wider each side there. `join` in
+  `inverloch-driveways.json`, laid by `installJoins` in `inverloch-driveways.mjs` just before the kerbs are finished, so the kerb drops where it sees one. A piece goes up over a footpath
+  and up to the street by itself, and you walk on top of it (`T.pads`).
+- **13 painted ones** are carried on in the ground pictures.
+- **Worked out by** `tools/inverloch/join_drives.py`, from what's lying flat in the running town (`tools/inverloch/built_paving.js` makes the file) and the pictures. It paints on the pictures
+  as they were before it (`git show eff4cd9d:town3d/inverloch-surface/...`). Then run `tools/inverloch/kerbs.py`. The ones it leaves: a tree or a house in the way, narrow front paths, strips
+  that lie along the street, and more than 8 m.
+- **A new house whose driveway stops short** needs that run again, or its own paving taken to the street's edge.
+
 ## Half the street-parked cars are in driveways, in Moorooka and Inverloch (23 December 2026)
 
 Ash: "Move about 50% of cars in Inverloch and moorooka to be in driveways rather than parked on the side of the road. Leave Logan untouched".
@@ -5335,9 +5349,12 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
   what's on the listing's face: no photos, wording, phone numbers or agents' names. Homely keeps old listings, so its ones older than the oldest an agency still lists itself (its number
   12667204) are left out, and so is anything under offer.
 - **Ash's four** had their links and map points one row out: 19 Anser Place's link was on 136 Surf Parade, and two went to houses in Wonthaggi and Kilcunda. So a sign is never placed from a listing's own point.
-- **Where each stands** is worked out by `tools/inverloch/sales.py`: Esri's address search for the house (kept in `sales-places.json`), then just inside the front boundary, square to its own
-  street, on grass, clear of the road, footpaths, drives, buildings, trees, parked cars and the next sign. It writes `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv,
-  set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
+- **Where each stands** is worked out by `tools/inverloch/sales.py`: Esri's address search for the house, and its block from Vicmap Property (State of Victoria, CC BY 4.0), both kept in
+  `sales-places.json`. The sign goes on that block, in front of the middle of its own house and as far from the neighbours' as it can be, square to the street, on grass, clear of drives, trees,
+  cars and buildings. (Ash, later that day: "right now its hard to know which of 2 properities are for sale". They'd been put a set way in from the kerb and moved along for a clear spot: 49 of
+  the 108 were on their own block, and four on Lomandra Drive and Treadwells Road were over 100 m off.) A unit behind another house has its sign at the street. It writes
+  `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv, set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
+- **The number on each board** is on one 1024 x 768 drawing, with room for 110: past that, make `SHEET` taller.
 - **The board** (`town3d/inverloch-sales.mjs`) is our own plain one, no agency's colours or logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
 - **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
   it lets the mouse go, so the link can be clicked (`MENUS`).
