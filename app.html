@@ -22041,11 +22041,11 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invWilliamsStreet30And30A(T, m, BS.B.THREE);
         const goldOnes = () => { const C = T.car, out = []; if (!C) return out;
           if (C.gold?.gold) out.push({ name: "The golden car", what: "A fifth faster than the others", G: C.gold, k: "car" });
-          for (const P of C.planes || []) if (P.gold) out.push(P.heli ? { name: "The golden helicopter", what: "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: "Faster, and the only plane with a boost", G: P, k: "plane" });
+          for (const P of C.planes || []) if (P.gold) out.push(P.heli ? { name: "The golden helicopter", what: "40% faster. Somewhere different each visit", G: P, k: "heli" } : { name: "The golden plane", what: P.locked ? "Hidden until someone unlocks it (the golden possum mission). Going to it brings it out" : "Faster, and the only plane with a boost", G: P, k: "plane" });
           return out; };
         if (inv && m.addParts) invToorakRoad54To58(T, m, BS.B.THREE);
         if (inv && m.addParts) invClerkCrescent3(T, m, BS.B.THREE);
-        const toGold = i => { const g = goldOnes()[i]; if (!g) return; const G = g.G; T.tween = null; if (!T.walk) setMode(true);
+        const toGold = i => { const g = goldOnes()[i]; if (!g) return; const G = g.G; if (G.locked) T.car?.goldOut?.(); T.tween = null; if (!T.walk) setMode(true);
           const s = Math.sin(G.h), c = Math.cos(G.h); let dx, dz;
           if (g.k === "car") { dx = s * 5.5; dz = c * 5.5; } else if (g.k === "plane") { dx = s * 7 - c * 5; dz = c * 7 + s * 5; } else { dx = c * 9; dz = -s * 9; }  // in front of a car's nose; ahead of a plane and clear of its wing; beside a helicopter
           const x = G.x + dx, z = G.z + dz; F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = Math.atan2(-(G.x - x), -(G.z - z)); F.pitch = -0.15; };
@@ -23115,6 +23115,9 @@ const handle = async (m, post) => {
             if (T.race) out.push(it(`Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap", () => T.race?.fromJump ? T.race.fromJump() : T.race?.open()));
             if (T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) out.push(it("Boss fight: T-rex", "Into the hotrod. The T-rex comes in a few seconds", () => T.car?.bossGo?.()));
             if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 5.4 - F.pos.y, d), -1.45, 1.45); }));
+            // Inverloch's golden plane once you've unlocked it: the way to it (it's somewhere different each visit)
+            { const P = T.cfg?.place === "inv" && townPerks().goldPlane && (T.car?.planes || []).find(P => P.gold && !P.heli && !P.locked && !P.takenBy && !P.air), d = P ? Math.hypot(P.x - F.pos.x, P.z - F.pos.z) : 0;
+              if (P && d > 12) out.push(it("The golden plane", `You unlocked it. ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} away`, () => T.gps?.guide?.(P.x, P.z, "The golden plane"))); }
             if (T.car?.canUnstickWalk?.()) out.push(it("Unstick on foot", "Move to a clear spot nearby (U)", () => T.car?.unstick?.()));
             const res = out.length ? [{ head: "Go" }, ...out] : [];
             const who = (T.peers?.list?.() || []).map(q => ({ ...q, d: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) })).sort((a, b) => a.d - b.d);
@@ -26577,6 +26580,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The golden plane is a secret now", "It's hidden until someone unlocks it with the golden possum mission: be the possum, run through the gold ring here, then six rings over the roofs in a minute. After that it's there every visit, and GPS has the way to it. Your own jump to it (Settings, Admin) brings it out for that visit", -1589, 380, 0.785, -0.12],
     ["The footy oval's grass follows its line", "The striped turf runs just past the white boundary line all the way round. It stopped short of the line on the plane's side and ran up to 10 m past it on others. The oval by the tennis club too", -199, -520, 0.62, -0.16],
     ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", -1584.5, 393.0, -0.685, -0.1],
     ["A'Beckett Street: angle parking all the way", "Reilly Street to Inverloch Palace is one row of 25 angled bays, noses to the shops, as in your picture from above. The square bays outside the chemist are gone, and so is the footpath's bulge by the empty lot", -152.5, -346, -1.5, -0.14],
@@ -68389,6 +68393,7 @@ float anNoise(vec2 p) {
     // ---- for Rescue 31's jobs (townCar's SES jobs): the way along the streets to the job, drawn as the usual blue line but with no
     // GPS card (the job's own card says the next turn, from hint). aim: the point on the line 25 m ahead, for the job card's arrow
     G.to = (x, z, label) => { lastPick = null; return start({ x, z, label, ses: true }); };
+    G.guide = (x, z, label) => { lastPick = null; return start({ x, z, label }); };  // (the usual GPS, card and all, to somewhere that isn't on its lists)
     G.sesOn = () => !!route?.dest?.ses;
     G.hint = () => route?.dest?.ses ? { b: cb.textContent, s: cs.textContent, aim: route.aim || null, x: route.dest.x, z: route.dest.z } : null;
     G.frame = force => { if (!route || dead) return; pinTick(); const now = performance.now(); if (!force && now - hudT < 250) return; hudT = now;
@@ -76057,8 +76062,9 @@ float anNoise(vec2 p) {
     const hub = new THREE.Matrix4().makeTranslation(0, 1.31, 2.74), mast = new THREE.Matrix4().makeTranslation(0, 2.45, 0.1);
     let plane = null;
     const taken = new Map();  // another player's id -> your copy of what they're in
+    const NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements;  // (up here, as a plane can be out of sight from the start)
     const hideAll = (parts, n) => { for (let i = 0; i < n; i++) parts.setMatrix(i, NONE); };
-    const showPlane = P => { if (P.takenBy) return hideAll(P.parts, 3); M.compose(V.set(P.x, P.y, P.z), Q.setFromEuler(E.set(-P.p, P.h, P.r + (P.roll || 0), "YXZ")), ONE); P.parts.setMatrix(0, M.elements.slice());  // (a copy each time: what is set is kept, to be set again if the model is swapped for a sharper one)
+    const showPlane = P => { if (P.takenBy || P.locked) return hideAll(P.parts, 3); M.compose(V.set(P.x, P.y, P.z), Q.setFromEuler(E.set(-P.p, P.h, P.r + (P.roll || 0), "YXZ")), ONE); P.parts.setMatrix(0, M.elements.slice());  // (a copy each time: what is set is kept, to be set again if the model is swapped for a sharper one)
       const fast = P === plane && P.spin > 0.2; M2.copy(M).multiply(P.heli ? mast : hub);
       P.parts.setMatrix(1, fast ? M2.clone().scale(V.set(0, 0, 0)).elements : M2.clone().multiply(P.heli ? new THREE.Matrix4().makeRotationY(P.ang || 0) : new THREE.Matrix4().makeRotationZ(P.ang || 0)).elements);  // the blades, or the blur they make
       P.parts.setMatrix(2, fast ? M2.elements.slice() : M2.clone().scale(V.set(0, 0, 0)).elements); };
@@ -76078,6 +76084,9 @@ float anNoise(vec2 p) {
       const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r;
       P.gold = !!home.gold; P.k = P.gold ? GOLD : 1;  // the golden one: a fifth more push, speed and quickness on the controls, and the only one with a boost
       P.heli = !!home.heli;
+      // Inverloch's golden plane is out of sight until you've unlocked it: the golden possum mission does, for good (Ash, 23 December 2026: "Hide the golden
+      // plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only"). Ash's own jump to it brings it out for that visit
+      P.locked = P.gold && !P.heli && T.cfg?.place === "inv" && !townPerks().goldPlane;
       P.parts = m.addParts((P.heli ? townPlaneParts(P.gold ? "#e2ad1c" : "#c8322b", "heli") : townPlaneParts(P.gold ? "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; });
     // ---- the golden car, the app's own mesh too: twice the top speed and the acceleration of a parked car
     const showOwn = G => { T.invStatic?.own(G, !!G.takenBy || car?.own === G || !!G.rescue || !!G.shoved); if (G.takenBy) return hideAll(G.parts, G.np || 1); M.compose(V.set(G.x, G.y, G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); G.parts.setMatrix(0, M.elements.slice());
@@ -76432,7 +76441,8 @@ float anNoise(vec2 p) {
     const tickMission = dt => { const Ms = mission, P = pos; Ms.t -= dt; Ms.spin += dt * 1.4;
       Ms.rings.forEach((r, i) => { if (!r.got && Math.hypot(P.x - r.x, P.y + 0.3 - r.y, P.z - r.z) < 2.0) { r.got = true; Ms.got++; snd.squeak(1.2 + Ms.got * 0.08); if (Ms.got < Ms.rings.length) toast(`${Ms.got} of ${Ms.rings.length}! Next ring\u2026`, 1400); }
         M.compose(new THREE.Vector3(r.x, r.y, r.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Ms.spin + i * 0.7, 0)), r.got ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(1, 1, 1)); ringParts?.setMatrix(i, M.elements.slice()); });
-      if (Ms.got >= Ms.rings.length) { endMission(); P.gold = true; goldPossum(); snd.squeak(1.6); toast("Mission complete! You're the golden possum: faster, jumps higher, and Jump again in the air for a 360.", 6500); }
+      if (Ms.got >= Ms.rings.length) { endMission(); P.gold = true; goldPossum(); snd.squeak(1.6); const out = T.cfg?.place === "inv" && C.goldOut(true);
+        toast(`Mission complete! You're the golden possum: faster, jumps higher, and Jump again in the air for a 360.${out ? " And you've unlocked the golden plane! Tap GPS to find it." : ""}`, out ? 9000 : 6500, out, out); }
       else if (Ms.t <= 0) { endMission(); missionWait = performance.now() + 2000; toast(`Out of time with ${Ms.got} of ${Ms.rings.length}. ${MSAY.again}`, 4500); } };
     // what the possum could grip from where it is: the nearest car (parked, the app's own, the traffic or another player's) within 2.5 m
     const gripFind = P => { let best = null, gap = 2.6; const look = (x, z, h, hl, hw, o) => { if (x == null || h == null) return; const dx = P.x - x, dz = P.z - z, along = dx * Math.sin(h) + dz * Math.cos(h), side = dx * Math.cos(h) - dz * Math.sin(h);
@@ -76656,7 +76666,7 @@ float anNoise(vec2 p) {
       const step = Math.PI * 2 / RING, out = [two];
       for (let i = 0; i < RING; i++) out.push(arc(i * step + 0.022, (i + 1) * step - 0.022, 2.98, 3.22, tint(i / (RING - 1)), 0.96, 0.05));
       return out; })());
-    const NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements, lit = new Array(RING + 1).fill(false);
+    const lit = new Array(RING + 1).fill(false);
     // ---- sparks and turbo rockets for the passengers' tricks: a few dozen little cubes (low res on purpose), and two rockets on the back
     const lin2 = hex => { const v = parseInt(hex.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255].map(c => Math.pow(c, 2.2)); };
     // (a part each costs a draw, so a few: twelve clusters of three bits, and the rockets as two; see-through a touch, so no shadows)
@@ -79344,7 +79354,7 @@ float anNoise(vec2 p) {
       if (rexCam.shake > 0.01 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const k = Math.min(1.2, rexCam.shake) * 0.45; F.pos.x += (Math.random() - 0.5) * k; F.pos.y += (Math.random() - 0.5) * k; F.pos.z += (Math.random() - 0.5) * k; }  // the T-rex's footsteps and hits
       last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch]; };
     // what is in reach of where you stand: a plane within 11 m, a parked car within 8 m, whichever is nearer
-    const nearPlane = () => { let best = null, far = Infinity; for (const P of planes) { if (P.takenBy) continue; const d = Math.hypot(P.x - F.pos.x, P.z - F.pos.z); if (d < far) { far = d; best = P; } } return [best, far]; };
+    const nearPlane = () => { let best = null, far = Infinity; for (const P of planes) { if (P.takenBy || P.locked) continue; const d = Math.hypot(P.x - F.pos.x, P.z - F.pos.z); if (d < far) { far = d; best = P; } } return [best, far]; };
     // (the moving cars count too: getting into one takes it out of the traffic)
     const nearOwn = () => { let best = null, far = Infinity; for (const G of [...owns.filter(G => !G.takenBy), ...(T.traffic?.cars || []).filter(D => D.x != null && !D.away && !D.bus)]) { const d = Math.hypot(G.x - F.pos.x, G.z - F.pos.z); if (d < far) { far = d; best = G; } } return [best, far]; };
     // (cars from 5.6 m, 30% closer than the 8 they were: Ash, 17 November 2026, "Make get in the car only work from a closer radius. Not too
@@ -80172,7 +80182,7 @@ float anNoise(vec2 p) {
     // into the driver's (or pilot's) seat of obj at d's spot, going as fast as d says, without stepping up to it
     const takeWheel = (d, obj) => { if (veh || !T.walk || T.tween || !obj || !canDrive()) return false; const [base] = String(d.k).split("~");
       try {
-        if (/plane|heli/.test(base)) { if (!planes.includes(obj)) return false; obj.x = d.x; obj.z = d.z; obj.h = d.h; want = { plane: obj }; try { C.enter(); } finally { want = null; } if (veh !== "plane") return false;
+        if (/plane|heli/.test(base)) { if (!planes.includes(obj)) return false; obj.locked = false; obj.x = d.x; obj.z = d.z; obj.h = d.h; want = { plane: obj }; try { C.enter(); } finally { want = null; } if (veh !== "plane") return false;
           obj.y = d.y; obj.p = d.p || 0; obj.r = d.r || 0; obj.air = !!d.air; obj.v = d.v || 0; obj.vy = d.vy || 0; obj.spin = d.spin || 0; if (Number.isFinite(d.pow)) obj.pow = d.pow; showPlane(obj); return true; }
         if (obj.model) { if (!C.enterCar({ id: obj.model, bus: !!obj.bus, x: d.x, z: d.z, heading: d.h, distance: 0 })) return false; }
         else { obj.x = d.x; obj.z = d.z; obj.h = d.h; obj.y = d.y; obj.p = d.p || 0; obj.r = d.r || 0; if (!C.enterCar({ own: obj, gold: obj.gold, distance: 0 })) return false; }
@@ -80265,7 +80275,7 @@ float anNoise(vec2 p) {
     C.pickRay = (cam, d) => { if (veh || !T.walk) return null; let best = null;
       const test = (x, y, z, r, reach, stop, w) => { const vx = x - cam.x, vy = y - cam.y, vz = z - cam.z, t = vx * d[0] + vy * d[1] + vz * d[2]; if (t < 0.5 || t > 300) return;
         if (Math.hypot(vx - d[0] * t, vy - d[1] * t, vz - d[2] * t) > r || (best && best.t < t)) return; best = { t, x, z, reach, stop, want: w }; };
-      for (const P of planes) if (!P.takenBy) test(P.x, P.y + 1.1, P.z, P.heli ? 3.6 : 4.6, 11, P.heli ? 5.5 : 7, { plane: P });
+      for (const P of planes) if (!P.takenBy && !P.locked) test(P.x, P.y + 1.1, P.z, P.heli ? 3.6 : 4.6, 11, P.heli ? 5.5 : 7, { plane: P });
       if (possumMesh && pos && !pos.takenBy) test(pos.x, pos.y + 0.25, pos.z, 0.75, 6, 2, { possum: pos });
       if (pigeonMesh && pg && !pg.takenBy && pg.y - ground(pg.x, pg.z) < 8) test(pg.x, pg.y + 0.2, pg.z, 0.6, 4.5, 2, { pigeon: pg });
       if (remoteMesh && remoteAt && !dr?.takenBy) test(remoteAt.x, ground(remoteAt.x, remoteAt.z) + 0.6, remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
@@ -80709,6 +80719,7 @@ float anNoise(vec2 p) {
         Object.assign(pos, { x, z, h, p: 0, r: 0, v: 0, vy: 0, mode: "ground", wall: null, sit: false }); pos.y = surf(x, z); if (!possumMesh) wake();
         want = { possum: true }; try { C.enter(); } finally { want = null; } showPossum(); return veh === "possum"; }
     } catch (e) { console.warn("Town model: the race couldn't change rides", e); } return false; };  // a number changed in Settings: the ones read as it goes (turning) apply straight away
+    C.goldOut = keep => { const P = planes.find(P => P.locked); if (keep && T.cfg?.place === "inv") townPerkSet("goldPlane", true); if (!P) return false; P.locked = false; showPlane(P); return true; };
     C.planes = planes; C.owns = owns; C.gold = gold; C.goldHeli = planes.find(P => P.heli && P.gold) || null;
     // Logan's street life switched off (townLifeOff): every plane, helicopter and car nobody is in goes, its parts let go now; the one
     // you're in stays until you get out of it, and other players' stay with them
@@ -80717,7 +80728,7 @@ float anNoise(vec2 p) {
       for (const G of [...owns]) if (car?.own !== G && !G.takenBy) { try { G.parts.remove(); } catch {} owns.splice(owns.indexOf(G), 1); n++; }
       C.goldHeli = planes.find(P => P.heli && P.gold) || null; return n; };
     // to the golden plane (a key of Ash's own, not shown anywhere)
-    C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (veh) leave(false);
+    C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (G.locked) C.goldOut(); if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
     C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
