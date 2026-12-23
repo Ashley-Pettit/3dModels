@@ -205,6 +205,9 @@ export function plan(roads, names) {
       if (first || last ? first && !ends[0] || last && !ends[1] || led.get(r)?.includes(first ? 0 : 1) : !lost(mx, mz)) continue;
       if (rings.some(g => Math.hypot(mx - g.x, mz - g.z) < g.r + g.w / 2 + 3) || within(OWN, mx, mz) || within(ISLANDS, mx, mz) || atFarm(mx, mz)) continue;
       out.dashes.push([q.x, q.z, q.x + q.dx * 3, q.z + q.dz * 3, .32]); note(mx, mz, r.name, "dash", 3); } }
+  // (the edge of the town centre's own block cuts one of its dashes to half a metre outside the hotel on A'Beckett Street: the rest of it, from the cut.
+  // Ash, 23 December 2026, with a picture of the end of the street)
+  out.dashes.push([-99.66, -341.26, -97.14, -340.92, .32]); note(-98.4, -341.1, "A'Beckett Street", "dash", 3);
 
   for (const r of R) for (const s of broken(r)) { const q = spot(r, s), e = spot(r, s + 3); if (atFarm(q.x, q.z) || atFarm(e.x, e.z)) out.skip.push([q.x, q.z]); }
 
