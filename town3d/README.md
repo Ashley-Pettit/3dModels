@@ -5468,3 +5468,17 @@ years out of date unless i ask". It was a bare passage, square to the map.
 
 Checked: `tools/test-inverloch-arcade.mjs`; walked through and round the courtyard against the town's real walls at every width a view can need; `tools/flicker/check.js inverloch ... -120 -374 24`; by eye at
 phone and desktop size, on Auto and Ultra. Not on a real iPhone.
+
+## Inverloch: what the GPS knows (23 December 2026)
+
+Ash: "update the gps so it knows about new locations including these" and "Scan for other missing things in the gps like netball courts, skate park, war things, boat ramp, as many as you can find".
+Typing "netball", "war" or "toilets" found little or nothing: the popular places could only be picked from the list, not typed.
+
+- **`inverloch-gps.mjs`** is the list, by group, with the other words each place is found by. The popular places are still in `app.html` (`invPlaces`), as some follow the town's own pieces.
+  Toilets, car parks and bus stops are `quiet`: they come up when you type, not in the list before you do.
+- **Where from:** OpenStreetMap, Vicmap Features of Interest and Vicmap Address (State of Victoria, CC BY 4.0), and the town's own pieces. Each one was jumped to and routed to
+  from the town centre, and looked at from above (not the bus stops). Point Smythe is the one with no road from town, and says so.
+- **Search order:** the exact name, then whole words, then beginnings, then nearest. "War" gives the memorial before Warrawee.
+- **The Amazon shipwreck's** pin is by a guide's directions (about 450 m west of the surf club) and the old mouth of Wreck Creek: near it, not surveyed. Neither the wreck nor the BMX jumps are in the model.
+- **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
+- To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
