@@ -59,6 +59,7 @@ const CSS = `
 .bs-sale .tag { display: inline-block; margin: 0 0 5px; padding: 2px 9px; border-radius: 999px; background: #ff4fa3; color: #1a0610; font-weight: 800; font-size: 0.78rem; }
 .bs-sale h2 { margin: 0; font: 800 1.12rem/1.2 var(--ui, system-ui, sans-serif); color: #fff; }
 .bs-sale .pr { margin: 4px 0 0; font-weight: 700; color: #ffd0e5; }
+.bs-sale .in { margin: 8px 0 0; }
 .bs-sale .x { flex: none; width: 44px; height: 44px; margin: -6px -8px 0 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .bs-sale a { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 12px 0 0; box-sizing: border-box; padding: 0 14px; border-radius: 999px; background: #fff; color: #101820; font-weight: 700; text-decoration: none; }
 .bs-sale .ck { margin: 10px 0 0; color: #c9d3de; font-size: 0.8rem; }
@@ -85,7 +86,8 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.sale = null; return true; };
   P.open = s => { P.sale = s; const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), a = el("a", "", "Open the listing"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(el("span", "tag", "For sale"), el("h2", "", s.address)); if (s.price) who.append(el("p", "pr", s.price)); hd.append(who, x); a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
-    card.replaceChildren(hd, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. The house here is only a rough model: the listing shows the real one.`)); card.hidden = false; };
+    const come = T.openHouse?.address === s.address ? [el("p", "in", "This one's open: walk in the front door and look round.")] : [];  // (inverloch-open-house.mjs)
+    card.replaceChildren(hd, ...come, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. The house here is only a rough model: the listing shows the real one.`)); card.hidden = false; };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
     if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };
