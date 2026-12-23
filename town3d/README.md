@@ -5251,3 +5251,10 @@ anywhere else, it stays, so the page can be heavier than it needs to be, but nev
 
 This changes how Explore loads, so it went live by itself. If the stick drops on Ash's iPhone, turn it off in `build.py` (use `lbody` in place of
 `own_town(...)`) to see whether it's this.
+
+## Inverloch: the Market Day button is on the steps' side of its sign (23 December 2026)
+
+Ash, with a picture: "fix this, button should be on other side of the sign. make sure the button is orit correctly. right now it's incorrect but on the other side that would be correct".
+
+- The stand had been turned round on 14 December ("Spin btn 180 but not stand") and stood behind the sign, its top sloping away from you. It keeps that turn and stands on the
+  steps' side now (`LZ` in `invGladeMarketButton`, 0 rather than -1.24), so its top slopes down towards you as you read the sign over it. The paved pad goes with it.
