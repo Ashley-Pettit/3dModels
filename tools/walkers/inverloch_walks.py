@@ -13,7 +13,9 @@ they follow the mapped footpaths (town.json), cut wherever one crosses a street,
     pip install numpy scipy scikit-image
     python3 tools/walkers/inverloch_walks.py /tmp/surfaces.json             # writes town3d/inverloch-walks.json
 
-Run it again after changing a footpath, a shopfront or a street, and raise its ?v= in app.html.
+    node tools/walkers/arcade_line.mjs                                      # then the one through the arcade, which is under a roof
+
+Run them again after changing a footpath, a shopfront or a street, and raise its ?v= in app.html.
 """
 import base64
 import json
