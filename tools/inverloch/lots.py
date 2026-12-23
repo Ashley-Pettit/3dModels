@@ -73,7 +73,7 @@ def arc(p, c, q, w, n=9):
 
 def lot(name, ring, rows, gardens=(), arrows=(), tone="asphalt", clear=None, logs=(), **more):
     """more: lines, aprons, posts, trees, accessible, things and own (see LAID): what inverloch-streets.mjs lays besides, for one laid out from photos."""
-    LOTS.append(dict(name=name, ring=[list(p) for p in ring], rows=[r for x in rows for r in (x if isinstance(x, list) else [x])], gardens=[dict(ring=g, bushes=b) for g, b in gardens],
+    LOTS.append(dict(name=name, ring=[list(p) for p in ring], rows=[r for x in rows for r in (x if isinstance(x, list) else [x])], gardens=[dict(ring=g[0], bushes=g[1], **(g[2] if len(g) > 2 else {})) for g in gardens],
                      arrows=[list(a) for a in arrows], tone=tone, clear=clear, logs=[list(l) for l in logs], **more))
 
 
@@ -185,6 +185,23 @@ lot("Surf beach", [(-2461.5, 997.62, 0, 1), (-2451.3, 997.0, 0, 1), (-2443.2, 99
     scrub=[[[-2442.6, 1000.7], [-2397.4, 1007.5], 1.5, 1.7], [[-2459.8, 1015.4], [-2459.9, 1021], 1, 1.5]],
     things=[["trailer", -2399.2, 1025.2, 0, -1], ["table", -2462, 1007.6, .3, 1], ["table", -2461.6, 1013.2, 1, .2], ["bins", -2456.4, 1022.9, 0, 1], ["giveway", -2457.1, 1004.4, 0, 1], ["board", -2443.7, 1000.05, -.55, -.83]])
 
+# ---- Eagles Nest (way 490467959, and its lanes): on the coast road, 5 km west of town (Ash, 23 December 2026: "Polish ... the carpark near it"). The lane in goes on
+# to a dead end by the grass, the loop goes round an island of scrub, and the bays are where they show in the satellite picture of January 2026: nose to the island
+# along the north lane, both sides of the south lane. Good to two metres or so
+lot("Eagles Nest", [(-5337.5, 3548.3, 0, 1), (-5325.6, 3541.9, 0), (-5326.6, 3549.6, 3), (-5322.4, 3554.4, 3), (-5315.5, 3554, 3), (-5300.5, 3536.5, 4), (-5292, 3532.5, 5), (-5280.5, 3531.5, 6), (-5270, 3536.5, 6), (-5264.5, 3546, 6), (-5265.6, 3559, 5),
+    (-5269.4, 3570.3, 1.5), (-5286.4, 3582.8, 1.5), (-5283.4, 3590.4, 1.5), (-5290.6, 3599, 1.5), (-5303.6, 3583.5), (-5322.6, 3561.5, 6)],
+    [row((-5303.2, 3558.0), (-5291.6, 3544.2), (-5310, 3545), 6, fill=.7), row((-5286.2, 3582.6), (-5269.6, 3570.4), (-5285, 3565), 7, fill=.7), row((-5296.4, 3568.8), (-5279.9, 3556.7), (-5280, 3575), 7, fill=.6)],
+    [([[-5312, 3562, 2], [-5303.4, 3558.4, 1], [-5291.2, 3543.9, 1], [-5288.5, 3539.4, 2], [-5281.5, 3538.4, 4], [-5274.5, 3541.6, 4], [-5271.5, 3547, 4], [-5272.6, 3553.6, 3], [-5279.7, 3556.4, 1], [-5296.7, 3569, 1], [-5301.5, 3572.6, 2]], 70, dict(r=1.15, trees=[[-5284, 3545], [-5278, 3550], [-5296, 3558], [-5305, 3565]]))],
+    posts=[[round(-5286.9 + 17.2 * i / 9, 2), round(3583.5 - 12.6 * i / 9, 2), .75, 0] for i in range(10)] + [[-5285.6, 3586.2, .75, 0], [-5284.2, 3588.6, .75, 0], [-5283.2, 3591.6, .75, 0], [-5285.4, 3594.4, .75, 0], [-5287.7, 3597.2, .75, 0]],
+    things=[["bins", -5268.2, 3563.6, 1, .3]])
+
+# ---- the RACV resort's (way 484867703, and the asphalt by the front door, from the satellite picture of January 2026)
+lot("RACV front", [(-3796.1, 1286.4, 0), (-3802.6, 1288.4, 2), (-3852.2, 1350.6, 2), (-3859.2, 1357.6, 0, 1), (-3862.6, 1360.4, 0), (-3870, 1350.6, 2), (-3827.4, 1294.7, 0), (-3813.4, 1277.2, 2), (-3804.4, 1279.8, 2), (-3795.8, 1279.6, 0, 1)],
+    [row((-3866.4, 1345.8), (-3829.4, 1297.4), (-3835, 1320), 22, fill=.6), row((-3826.2, 1293.2), (-3815.2, 1279.4), (-3805, 1290), 6, fill=.7)])
+lot("RACV east", [(-3789.3, 1277.6, 0, 1), (-3789.4, 1270.6, 0), (-3772, 1262, 3), (-3765.2, 1264, 2), (-3761.8, 1288, 1), (-3769.6, 1306.6, 2), (-3784.6, 1317, 2), (-3789.6, 1311, 2), (-3789.6, 1287, 2)],
+    [row((-3764.8, 1266.4), (-3762.1, 1287), (-3775, 1277), 7, fill=.8), row((-3762.4, 1289.6), (-3769.2, 1305.6), (-3780, 1297), 6, fill=.8)],
+    [([[-3785.2, 1281, 1.5], [-3777.4, 1277.4, 1.5], [-3775.6, 1290, 1.5], [-3783.4, 1299, 1.5], [-3785.4, 1297, 1.5]], 14, dict(r=.9, trees=[[-3781, 1284], [-3780.4, 1292]]))])
+
 
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
 LAID = ("gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
@@ -236,8 +253,10 @@ for h in packed("houses", 10):
     c, s, a, b = math.cos(h[4] / 1800 * math.pi), math.sin(h[4] / 1800 * math.pi), h[2] / 20, h[3] / 20
     BUILT.append(Point(h[0] / 4, h[1] / 4).buffer(min(a, b) * .9))
 LANES = [(r[0], LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, len(r[5]), 2)]), r[3] / 10) for r in TOWN["roads"] if len(r[5]) >= 4]
-CARS = [(c[0] / 4, c[1] / 4) for c in packed("cars", 4)]
-AROUND = {"Police station": box(-232.6, -662, -190, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
+WIDER = json.loads((ROOT / "town3d/wider/town.json").read_text(encoding="utf8"))  # (past the RACV resort: the made-up cars by Eagles Nest)
+CARS = [(c[0] / 4, c[1] / 4) for c in packed("cars", 4)] + [(c[0] / 4, c[1] / 4) for c in np.frombuffer(base64.b64decode(WIDER["cars"]), np.int16).reshape(-1, 4).astype(float)]
+AROUND = {"Eagles Nest": box(-5348, 3515, -5250, 3612),  # (the town parked cars all over it, and in the scrub round it)
+          "Police station": box(-232.6, -662, -190, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
 bad = []
 
 
