@@ -95,3 +95,7 @@ test("the shopfronts: awnings behind their boards, bars in front of the goods, R
   for (const mark of ["anAwning1", "anWindows1", "anCornerPosts1"]) assert.ok(model.includes("/*" + mark + "*/"), mark + ": run tools/lidar/model_lidar.py");
   assert.doesNotMatch(app, /DRIFT INVERLOCH/); assert.ok(S.SHOPS.some(s => s.n === "Ray White Inverloch") && !S.SHOPS.some(s => /Drift/.test(s.n)));
   assert.equal(app.split('"RAY WHITE INVERLOCH"').length - 1, 3); assert.match(app, /\{ tables: true, level: true \}\]\], 5\.7, \{ \.\.\.HIGHER, post: 0x2f3236 \}\]/); });
+
+test("A'Beckett Street's angled bays lean with the traffic beside them, which goes east", () => {
+  const [, a, , c, , n, skew] = /bays\((\[-99\.8,[^\]]*\]),(\[[^\]]*\]),(\[[^\]]*\]),(\[[^\]]*\]),(\d+),(-?\.\d+),/.exec(app); assert.equal(+n, 10);
+  assert.ok(JSON.parse(c.replace(/([[,])\./g, "$10."))[0] > JSON.parse(a.replace(/([[,])\./g, "$10."))[0], "the row runs west to east"); assert.ok(+skew < 0, "each nose is further east than its tail"); });
