@@ -1,0 +1,34 @@
+[
+ {
+  "town": "logan",
+  "build": "9798304",
+  "name": "one thumb",
+  "n": 1,
+  "err": null,
+  "seen": 1,
+  "asked": 1,
+  "notes": 1,
+  "lastNote": "the phone cancelled the touch (0 other fingers down)",
+  "landed": true,
+  "held": 10.5,
+  "cancels": 0,
+  "cancelOfMove": 0,
+  "early": 0,
+  "letGo": 0,
+  "zeroed": 0,
+  "worstStall": 428,
+  "stalls": 1,
+  "fps": [
+   38.2,
+   46.6,
+   39,
+   46.1,
+   51.1,
+   45.1
+  ],
+  "took": 24,
+  "pages": [],
+  "mixed": false,
+  "drop": false
+ }
+]

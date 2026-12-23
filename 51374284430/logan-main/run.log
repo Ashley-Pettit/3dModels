@@ -1,0 +1,7 @@
+15:59:06 session on undefined iOS 26.5
+15:59:12 logan 9798304
+16:00:03   open after 42 s {"ready":true,"walk":true,"card":false,"page":"3D model of Logan","inner":[402,714],"stickLog":[]}
+16:00:19   page starts at [ 0, 62 ] landed on stick:move
+16:00:22   page starts at [ 0, 62 ] landed on stick:move
+16:00:23   parts of the screen that don't shut out scrolling: []
+16:00:50    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":1,"lastNote":"the phone cancelled the touch (0 other fingers down)","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":428,"stalls":1,"fps":[38.2,46.6,39,46.1,51.1,45.1],"took":24,"pages":[],"mixed":false}
