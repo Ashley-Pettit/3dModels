@@ -47,3 +47,25 @@
 15:35:03    held both at once 2 {"err":null,"seen":2,"asked":2,"notes":1,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":271,"stalls":3,"fps":[56.1,57.1,57.4,53.5,54.9,56.4,52.4,56.6],"took":38,"pages":[],"mixed":false}
 15:35:34    held taps 2 {"err":null,"seen":43,"asked":22,"notes":1,"lastNote":"caught as the phone swapped it","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":267,"stalls":5,"fps":[55.7,55.5,58.5,47.6,53.6],"took":28,"pages":[],"mixed":false}
 15:36:03    DROP touch beside the thumb 2 {"err":null,"seen":7,"asked":5,"notes":2,"lastNote":"caught as the phone swapped it","held":10.4,"cancels":0,"cancelOfMove":0,"early":0,"letGo":4,"zeroed":0,"worstStall":194,"stalls":1,"fps":[57.6,59,57.2,43.1,48],"took":25,"pages":[],"mixed":false}
+15:36:26    held one thumb 3 {"err":null,"seen":1,"asked":1,"notes":2,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[58.3,58.4,55.5,60],"took":20,"pages":[],"mixed":false}
+15:37:01    held both at once 3 {"err":null,"seen":2,"asked":2,"notes":2,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":1100,"stalls":3,"fps":[59.6,58.5,55.5,57.9,59.5,58.6,39.1],"took":32,"pages":[],"mixed":false}
+15:37:28    held taps 3 {"err":null,"seen":43,"asked":22,"notes":2,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":0,"stalls":0,"fps":[57.8,59.8,58.4,56.4,59.2],"took":23,"pages":[],"mixed":false}
+15:37:52    DROP touch beside the thumb 3 {"err":null,"seen":9,"asked":5,"notes":3,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":5,"zeroed":0,"worstStall":285,"stalls":3,"fps":[53.2,59.4,56.7,50.7],"took":21,"pages":[],"mixed":false}
+15:38:11 check on the test: a link held until Safari's menu opens gave 1 cancel(s) [[5360,"touchstart",{"t":[[775244503,150,238,"#link"]],"left":1,"lag":18,"moves":0,"sinceMove":null,"cancelable":false}],[6542,"pointercancel",{"id":775244503,"type":"touch","on":"#link"}],[6542,"touchcancel",{"t":[[775244503,150,238,"#link"]],"left":0,"lag":1200,"moves":0,"sinceMove":null,"cancelable":false}]]
+| Town | Build | Test | Drops | Cancels | Not counted | Touches seen/asked | Worst stop, ms |
+|---|---|---|---|---|---|---|---|
+| inverloch | e4fc746 | one thumb | 0 of 1 | 0 | 2 | 1/1 | 0 |
+| inverloch | e4fc746 | both at once | 0 of 1 | 0 | 2 | 2/2 | 0 |
+| inverloch | e4fc746 | taps | 0 of 1 | 0 | 2 | 42/22 | 1621 |
+| inverloch | e4fc746 | touch beside the thumb | 0 of 0 | 0 | 3 | 0/0 | 0 |
+| inverloch | c509600 | one thumb | 0 of 1 | 0 | 2 | 1/1 | 0 |
+| inverloch | c509600 | both at once | 0 of 1 | 0 | 2 | 2/2 | 530 |
+| inverloch | c509600 | taps | 0 of 1 | 0 | 2 | 42/22 | 0 |
+| inverloch | c509600 | touch beside the thumb | 0 of 0 | 0 | 3 | 0/0 | 0 |
+| inverloch | eba20f8 | one thumb | 0 of 3 | 0 | 0 | 3/3 | 0 |
+| inverloch | eba20f8 | both at once | 0 of 3 | 0 | 0 | 6/6 | 1100 |
+| inverloch | eba20f8 | taps | 0 of 3 | 0 | 0 | 129/66 | 707 |
+| inverloch | eba20f8 | touch beside the thumb | 3 of 3 | 0 | 0 | 25/15 | 1252 |
+
+- - - CHECK Safari's menu: 1 cancel(s)
+
