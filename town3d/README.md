@@ -5437,6 +5437,26 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
 - **Clicks in Inverloch** were worked out for a 50 degree view when its is 60, as its model has no `fov()`: off the middle of the screen they landed about a quarter too near it. `m.fov` is set from
   the model's own camera now, which puts right click to walk, shops, and players' name tags as well.
 
+### Their houses, in a little more detail (23 December 2026)
+
+Ash: "try to render the houses that are for sale in a little more detail".
+
+- `town3d/inverloch-sale-houses.mjs`, loaded by `inverloch-sales.mjs` (raise its `?v=` there). **It's our own detail, not the real house's**: no listing's photos were looked at. The card on each sign
+  says the house here is only a rough model.
+- The town draws its ordinary houses from `town.json`, putting each together from its own number in the list. **`plan()` works that out again**, so frames, sills and curtains land on the windows and
+  the front door's on the door. `tools/test-inverloch-sale-houses.mjs` cuts the live model's own house function out of its bundle and compares every window, door, verandah, balcony, tank and
+  chimney. If it fails after the model is rebuilt, the recipe has changed: bring `plan()` into line.
+- **What's added:** brick or weatherboards (by the wall's colour) and tiles or iron (by the roof's), window frames, sills, curtains and blinds, a front door with a step and a small roof, gutters and
+  downpipes, boards up the gables, ridge caps, an air conditioner, a meter box, some aerials, a garden bed and a letterbox. A **garage door** goes only where the ground plan has a drive running up to
+  the front; it covers whole windows and never the front door.
+- **Which houses:** every ordinary house on a listed block (`"houses"` in `inverloch-sales.json`, written by `sales.py` with where its drives reach and where its letterbox goes). At load each is looked for
+  in the model's own list of walls, and one that isn't there (someone has modelled it by hand) is left alone: 81 of 96 are dressed. **Not done:** listings whose house is one of the town's mapped
+  outlines, and those with no house in the town at all.
+- **Light:** the walls and roofs are four parts for the whole town, 256 x 256 each, their patterns as light as they are dark so a wall keeps its colour from a distance. The rest of a house
+  (about 900 triangles) is made when you're within 120 m, one every 0.3 s, about 1 ms each, and let go past 160 m. Nothing's fetched, and there's nothing new to walk into.
+- Walls stand 2.5 cm off the model's and roofs 3 cm, with everything else at its own depth. `tools/flicker/check.js` sees only what's there when it looks, so call `BS.town.sales.houses.make(h)` for
+  the ones you want first.
+
 ## Inverloch: the real tide (23 December 2026)
 
 Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. don't use too much memory. This is a high risk update. Potential joystick issue."
