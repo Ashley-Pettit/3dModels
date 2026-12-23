@@ -74,7 +74,8 @@ export const SHOPS = [
   { n: "The Local", k: "Cafe", as: "coffee breakfast", a: "2-4 Williams Street", h: "Mo-Su 06:00-13:00", w: "https://www.thelocalcafe.com.au/", s: "own", f: [-37.1, -335.4, -36.0, -343.1] },
   { n: "Inver Convenience", k: "Convenience store", as: "milk bread", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-38.7, -323.2, -37.2, -334.3] },
   { n: "Inver Accessories", k: "Accessories and more", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-40.2, -312.3, -38.7, -323.2] },
-  { n: "Drift Inverloch", k: "Surf and fishing", as: "bait tackle", a: "8 Williams Street", t: "Inverloch Fishing and Outdoors is listed at this address too: 03 5674 3322.", f: [-29.6, -365.8, -28.0, -377.4] },
+  // (it was Drift until Ash, 23 December 2026: "Drift Inverloch should be ray white". No hours are given anywhere that may be copied)
+  { n: "Ray White Inverloch", k: "Real estate", as: "estate agent houses rent holiday", a: "6 Williams Street", p: "03 5662 9533", w: "https://www.raywhiteinverloch.com.au/", s: "bass", f: [-29.6, -365.8, -28.0, -377.4] },
   { n: "Gather & Devour", k: "Breakfast, lunch, dinner, tapas and wine bar", as: "cafe coffee restaurant", a: "8 Williams Street", p: "03 7056 8431", h: "Mo-Su 08:00-21:00", s: "guide", f: [-29.8, -383.0, -28.1, -395.6] },
   { n: "Serious Surf Stuff", k: "Surf shop", as: "boards wetsuits", a: "1 Williams Street", p: "03 5674 2540", h: "Mo-Sa 10:00-17:00; Su 10:00-15:00", w: "https://serioussurf.com.au/", s: "own", f: [-54.5, -405.3, -56.2, -393.6] },
   { n: "Invy Cafe", k: "Cafe, ice cream and gelati", as: "coffee gelato", a: "9 Williams Street", p: "03 5674 6164", h: "Mo-Tu 08:00-15:00; Th-Sa 08:00-16:00; Su 08:00-15:00", s: "guide", f: [-51.1, -460.0, -51.8, -453.5] },
