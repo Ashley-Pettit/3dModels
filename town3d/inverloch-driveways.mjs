@@ -34,7 +34,7 @@ export function layDriveways(plan, { road, ground }) {
 const ROW = .35, SLOPE = .28, LIFT = .022;      // metres: how often it's measured along the way, how steep it gets, and how far it lies over a path or the street's edge
 export function layJoins(plan, { road, ground }) {
   const tiles = new Map(), quads = [], cells = new Map(), lin = c => c / 255, cell = (i, j) => i * 8192 + j;
-  for (const [colour, high, A, B] of plan.join || []) {
+  for (const [colour, high, A, B] of [...(plan.join || []), ...(plan.sale || [])]) {  // (sale: the drives of the homes for sale that weren't in the town, from tools/inverloch/sales.py)
     const n = A.length / 2, a = i => [A[i * 2] / 100, A[i * 2 + 1] / 100], b = i => [B[i * 2] / 100, B[i * 2 + 1] / 100], mid = a(n >> 1), k = Math.floor(mid[0] / TILE) + "_" + Math.floor(mid[1] / TILE);
     let t = tiles.get(k); if (!t) tiles.set(k, t = { x: (Math.floor(mid[0] / TILE) + .5) * TILE, z: (Math.floor(mid[1] / TILE) + .5) * TILE, pos: [], nor: [], col: [], idx: [] });
     let far = 0; for (let i = 0; i < n; i++) { const p = a(i), q = b(i); far = Math.max(far, Math.hypot(q[0] - p[0], q[1] - p[1])); } const K = Math.max(2, Math.ceil(far / ROW)), up = high / 100 + .013, G = [];  // (a centimetre and a bit over the driveway, as it starts a hand's width inside it)
