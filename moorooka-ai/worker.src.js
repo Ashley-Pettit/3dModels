@@ -5,6 +5,7 @@
 // Build BUILD_ID
 
 const KNOWLEDGE = /*KNOWLEDGE*/;
+const EVENTS = /*EVENTS*/;            // the dated events from data.js, for soonLine below
 const MODEL = "claude-haiku-5-5";     // free for everyone. Premium (a stronger model for signed-in, paying people) isn't built:
                                       // when it is, choose the model here on the server after checking the payment, never from the page.
 const MAX_MSGS = 10, MAX_CHARS = 1500;
@@ -442,9 +443,24 @@ Reply with one JSON object and nothing else: {"title": "...", "details": "...", 
   return bad("Method not allowed", 405);
 }
 
+// Today's date in Brisbane, like 2026-12-24.
+const brisDay = now => new Date(now + 10 * HOUR).toISOString().slice(0, 10);
+
+// The next two weeks from EVENTS, worked out here so the AI never has to do sums with dates. Sent with each question.
+function soonLine(now){
+  const today = brisDay(now), plus = n => brisDay(now + n * DAY), say = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-AU", {timeZone: "UTC", weekday: "long", day: "numeric", month: "long"});
+  const wd = new Date(today + "T00:00:00Z").getUTCDay(), sat = wd === 0 ? plus(-1) : plus(6 - wd), sun = wd === 0 ? today : plus(7 - wd);
+  const mins = t => { const m = t.match(/^(\d+)(?::(\d+))?(am|pm)$/); return (m[1] % 12 + (m[3] === "pm" ? 12 : 0)) * 60 + +(m[2] || 0); };
+  const gone = (d, to) => Date.parse(d + "T00:00:00+10:00") + mins(to) * 60000 <= now, last = plus(14);
+  const on = EVENTS.flatMap(e => e.dates.filter(([d]) => d >= today && d <= last && !gone(d, e.to)).map(([d, end]) => ({d, m: mins(e.from), s: `- ${say(d)}, ${e.from} to ${e.to}: ${e.title}, ${e.where}. ${e.web}${end}`, e})))
+    .sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.m - b.m);
+  const we = on.filter(x => x.d === sat || x.d === sun).map(x => x.e.title);
+  return `This weekend is ${say(sat)} and ${say(sun)}. ${we.length ? `From EVENTS COMING UP, this weekend has: ${we.join(", ")}.` : "Nothing in EVENTS COMING UP falls on this weekend."}\n`
+    + (on.length ? `EVENTS COMING UP in the next two weeks:\n${on.map(x => x.s).join("\n")}` : "Nothing in EVENTS COMING UP falls in the next two weeks.");
+}
+
 // Throttle: one visitor can't flood the AI. The page shows these messages as they are (type "visitor_limit").
 // Returns a refusal to send, or null when the question may go ahead (and counts it).
-const brisDay = now => new Date(now + 10 * HOUR).toISOString().slice(0, 10);
 async function throttle(env, ip, h){
   const now = Date.now();
   const list = (hits.get(ip) || []).filter(t => now - t < DAY);
@@ -578,7 +594,7 @@ export default {
     const stamp = new Date().toLocaleString("en-AU", {timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit"});
     const payload = (withSearch) => ({
       model: env.MODEL || MODEL, max_tokens: 1200, stream: true,
-      system: [{type: "text", text: KNOWLEDGE, cache_control: {type: "ephemeral"}}, {type: "text", text: `Right now it is ${stamp} in Brisbane.`}],
+      system: [{type: "text", text: KNOWLEDGE, cache_control: {type: "ephemeral"}}, {type: "text", text: `Right now it is ${stamp} in Brisbane.\n${soonLine(Date.now())}`}],
       messages: msgs,
       ...(withSearch ? {tools: [{type: "web_search_20250305", name: "web_search", max_uses: 3,
         user_location: {type: "approximate", city: "Brisbane", region: "Queensland", country: "AU", timezone: "Australia/Brisbane"}}]} : {})
