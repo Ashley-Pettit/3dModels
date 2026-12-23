@@ -919,7 +919,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v4.7 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v4.9 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1758,7 +1758,7 @@ async function runModel(msgs, on){
 }
 async function direct(key, msgs, on){
   const now = systemPrompt().slice(KNOWLEDGE.length).trim();
-  const body = (tools) => ({model:CONFIG.model, max_tokens:1200, stream:true, system: [{type:"text", text:KNOWLEDGE, cache_control:{type:"ephemeral"}}, {type:"text", text:now}], messages: msgs,
+  const body = (tools) => ({model:CONFIG.model, max_tokens:4000, output_config:{effort:"low"}, stream:true, system: [{type:"text", text:KNOWLEDGE, cache_control:{type:"ephemeral"}}, {type:"text", text:now}], messages: msgs,
     ...(tools ? {tools:[{type:"web_search_20250305", name:"web_search", max_uses:3, user_location:{type:"approximate", city:"Brisbane", region:"Queensland", country:"AU", timezone:"Australia/Brisbane"}}]} : {})});
   const headers = {"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
   try{ return await streamFrom("https://api.anthropic.com/v1/messages", body(true), headers, on); }

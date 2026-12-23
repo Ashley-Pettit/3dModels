@@ -142,6 +142,7 @@ sign keeps the joke the model came with, and tapping it says it can't be changed
 
 The dated events at the top of Things to do are the `events` list in `data.js` (Ash, 23 December 2026: "Update things to do in moorooka with new events soon").
 Each has its dates and the end of that day's web address, and drops off by itself once its finish time has passed in Brisbane; the block hides when none are left.
+The Worker is told about them too, so "What's on this weekend?" can use them: after changing the list, paste in the new `worker.js` as well.
 The list runs to the end of March 2027, so it needs a top-up before then. Where to look:
 
 - The council's event search for Moorooka, Annerley, Yeronga, Coopers Plains and Tarragindi:
