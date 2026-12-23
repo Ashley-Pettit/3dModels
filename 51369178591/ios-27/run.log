@@ -2,3 +2,4 @@
 15:39:30 inverloch 9798304
 15:40:35   open after 58 s {"ready":true,"walk":true,"card":false,"page":"3D model of Inverloch","inner":[390,699],"stickLog":[]}
 15:40:49   page starts at [ 0, 47 ] landed on stick:move
+15:45:50   FAILED inverloch 9798304 /session/31a0d0fd-efe4-4b40-a9e7-3da3a6100ad4/actions: no answer in 300 s
