@@ -25,7 +25,7 @@ const connector = [offset(accessCentre, awayFromAccess, .676), [35.19, -182.24],
   [36.78, -172.4], offset(nativeCentre, awayFromNative, .91)];
 
 const foreshore = [nativeCentre, ...NATIVE_FORESHORE.slice(1)];
-const foreshoreStand = [75.38, -117.84], foreshoreTarget = foreshore.at(-1);
+const RAMP_STAND = [70.5, -113.2], RAMP_TOP = [97, -125.8];
 export const gladeWalkingRoute = {
   // Explore metres. Ways across the grass that stay clear of stalls on market day. Nothing is laid along them: there are no paths on the lawn
   // (Ash, 23 December 2026: "fix the footpaths at the glade, most of these don't exist"). Only the way down to the steps is paved.
@@ -38,11 +38,10 @@ export const gladeWalkingRoute = {
     { id: "foreshore-connector", width: 1.35, points: [...connector, nativeCentre] },
     { id: "foreshore-path", width: 1.8, points: foreshore },
   ],
-  jumps: [{
-    name: "The Glade \u00b7 Foreshore path",
-    target: foreshoreTarget,
-    walk: { x: foreshoreStand[0], z: foreshoreStand[1],
-      yaw: Math.atan2(foreshoreStand[0] - foreshoreTarget[0], foreshoreStand[1] - foreshoreTarget[1]), pitch: -.04 },
+  jumps: [{  // (the yacht club's ramp, inverloch-yacht-club.mjs: from the sand, looking up it. It was the end of the path the map had there)
+    name: "The yacht club's boat ramp",
+    target: RAMP_TOP,
+    walk: { x: RAMP_STAND[0], z: RAMP_STAND[1], yaw: Math.atan2(RAMP_STAND[0] - RAMP_TOP[0], RAMP_STAND[1] - RAMP_TOP[1]), pitch: 0 },
   }],
   stepFree: {
     verified: false,
