@@ -20745,7 +20745,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=6" : "moorooka-shops.mjs?v=2", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=7" : "moorooka-shops.mjs?v=2", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=2", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=daa797f5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
@@ -20770,16 +20770,18 @@ const handle = async (m, post) => {
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
     const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
-    const placing = inv ? import(new URL("inverloch-gps.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Inverloch: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv ? import(new URL("inverloch-gps.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Inverloch: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
     const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
+    // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
+    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -20789,7 +20791,7 @@ const handle = async (m, post) => {
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
-      for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, skateAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
+      for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -23164,6 +23166,7 @@ const handle = async (m, post) => {
         if (arcadeAsset && m.addParts && T.block) try { const A = T.arcade = arcadeAsset.installArcade(BS.B.THREE, m, { to: (x, z) => m.fromLatLon(...townLL(x, z)), grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => A.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the inside of the arcade could not be added", e); }
         if (willAsset && m.addParts) try { T.williams = willAsset.installWilliams(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), windows: BS.W?.invShopWin?.map?.image, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Williams Street's shops could not be added", e); }
         if (skateAsset && m.addParts) try { T.skatePark = skateAsset.installSkatePark(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), asphalt: townGroundShade(5) }); } catch (e) { console.warn("Inverloch: the skate park could not be added", e); }
+        if (topAsset && m.addParts) try { T.abeckettTop = topAsset.installABeckettTop(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade }); } catch (e) { console.warn("Inverloch: the top of A'Beckett Street could not be added", e); }
         if (yachtAsset && m.addParts) try { const Y = T.yachtClub = yachtAsset.installYachtClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => Y.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the yacht club could not be added", e); }  // (you climb over its rock wall)
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
@@ -26644,6 +26647,10 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The fire station", "28 A'Beckett Street, up the top end: three engine bays with red doors, the pumper in the middle one, the red blade wall, the brick and board office, the flagpoles and the radio tower out the back. You can walk into the open bay. It's in Go to as well, and https://inverloch.prime3d.au/fire-station opens you here", -360.5, -375.8, -0.12, 0.05],
+    ["Two motels at the top of A'Beckett", "Motel on A'Beckett (24), with its balcony, blue rails, palms and drive-through, and the Inverloch Central Motor Inn (32 to 34), red brick with its conifers and blue signs. The telephone exchange is between them. Tap a front for its phone number", -304.2, -369.2, 0.156, 0.03],
+    ["The Warrawee Club and the food vans", "22 A'Beckett: the club's breeze blocks, white zigzag rail and gold name. Next door at 20A to D, Invy Kebab's trailer is out the front and Coffee at Bev's is down the back, with its tables", -270.5, -364.6, 0.433, 0.02],
+    ["Saltwater House on the corner", "39 A'Beckett, the chiropractor and Pilates: cream weatherboard under brown tiles, the slat fence, the boardwalk through the garden and the new timber treatment room at the end of the drive", -404.7, -381.5, 2.999, 0.01],
     ["A friend in Free view", "When someone in town with you goes to Free view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Free view'. Their player still stands where they left it. You need a second person in town to see it", -78.9, -294.7, 2.522, -0.2],
     ["Inside the arcade: The Larder's courtyard", "Off the walkway in the arcade at 10 A'Beckett: The Larder's black sign, the long table, the barn door, festoon and fairy lights on old timber beams, plants, and a skylight over it, from photos of 2025 and 2026", -120.41, -377.11, 0.154, 0.03],
     ["Inside the arcade", "The arcade at 10 A'Beckett is the real one inside now, not a bare passage: brick shops with maroon windows, Coastal Clippers & Cuts, The Larder's side, slate paving, the glass partition. It runs at the building's own angle, so its door on A'Beckett Street is 2.4 m further west and the car park's 4 m further east. Walk right through. Jeminy, Bliss in Inverloch and Inverloch General Store are on the street now (it said Vaughan's and Beaches & Cream)", -115.78, -391.96, 2.980, 0.0],
@@ -60220,8 +60227,9 @@ const handle = async (m, post) => {
         }
       }
     };
-    lawn(1,[[-418,-401],[-397,-380],[-376,-357],[-353,-336],[-332,-311],[-307,-295],[-291,-282.55]]);
-    lawn(-1,[[-418,-399],[-395,-382],[-373,-355],[-350,-338],[-333,-317],[-313,-305],[-299,-284],[-274.5,-270.7],[-267.4,-256.4]]);
+    // (Saltwater House's drive, and on the north side all but the last two, are where the real ones are: inverloch-abeckett-top.mjs, WAYS)
+    lawn(1,[[-418,-405.9],[-401,-380],[-376,-357],[-353,-336],[-332,-311],[-307,-295],[-291,-282.55]]);
+    lawn(-1,[[-418,-400.6],[-390.2,-370.8],[-354.9,-334.4],[-329.6,-305.5],[-297.8,-279.6],[-273.7,-270.7],[-267.4,-256.4]]);
 
     // The Esplanade Hotel's corner and the footpath along Ramsey Boulevard, from the beer garden round to Beach Box Cafe: one piece from the
     // walls to the kerb. The corner was three kinds of paving with bare ground between, and the footpath was laid in 1 m
