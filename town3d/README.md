@@ -4885,3 +4885,21 @@ Williams Street, the Esplanade Hotel's corner and Ramsey Boulevard were each in 
 (`INV_PAVE_CLEAR`) and each place is one piece from the wall to the kerb (`invCentreFootpaths`). How it works, and what to look out for when
 adding a shop with paving in front, is in [inverloch-footpaths.md](inverloch-footpaths.md): in short, clear the model's path first, lay
 one piece, and don't add a slab of its own for each shop.
+
+## Inverloch: the big roundabout's approaches (23 December 2026)
+
+Ash, with four pictures of Powlett Street's roundabout and the highway either side: "Fix how the road connects and the lines", "Fix grass rendering on concrete",
+"Barrier is too high", "I don't like the gravel look, use grass or road as appropriate".
+
+- **What was wrong:** the islands were pale concrete 0.6 m over the road (so the ground didn't come up through them), each side's lines came from a different place and
+  didn't meet, and where two lanes became one road the asphalt pinched to 5 m.
+- **`tools/inverloch/approaches.py`** works it all out from the streets' own points: the asphalt that rounds the outside edge off, the islands (what's left between the
+  lanes, 0.3 m clear, noses ended where they're 0.6 m wide) and the edge lines (0.5 m in from the asphalt's edge, handed over to `invBassHighway`'s at x -868 and -570).
+  It writes `town3d/inverloch-approach.mjs`, built by `installApproach` in `inverloch-streets.mjs`, and `tools/inverloch/approach-edges.json`, which `road-lines.mjs` paints.
+  **After changing a street round there, run it, then `road-lines.mjs`, then `kerbs.py`.** `--plot out.png` draws it.
+- The islands are the lawn's own material, 15 cm over the road with a kerb. The model's own splitter islands there are left out (`globalThis.anOwnIslands`, bundle patch
+  `apply_own_islands` in `tools/lidar/model_lidar.py`).
+- The one-way halves of Powlett Street and Inverloch-Kongwak Road are 8.5 m wide in `town.json` (they were 5), the width of the road they join. The traffic keeps left in them.
+- The Kongwak road has edge lines all the way north, as the highway does.
+- **`HOLLOW`** in the same file: a hole in the asphalt between three lanes at the end of A'Beckett Street, where the pale ground showed.
+- Tests: `tools/test-inverloch-road-paint.cjs` (no gap in a line, no line on an island, no hole between the outside lines) and `tools/test-inverloch-highway.cjs`.
