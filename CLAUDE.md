@@ -248,7 +248,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   1, by itself (it's how far the turn goes, nothing about when or how it starts or stops). Later still: "increase the pivot by another x2 and sooner still", so
   `GO_PAST` went from 1 to 2, `GO_TURN` from 1.6 to 1.2 s and `goEase` leaves quicker (half way in 0.4 s, was 0.6), by itself. Asked whether a stick had dropped on his iPhone
   since the stronger pivot, Ash said on 23 December 2026 (live then: `c6a8259`): "works nicely", and in another chat at 12:39, with the lighter shadows (#1414) live too:
-  "Stick working fine". If one drops after all, the pivot is still the first to take out, then the shadows.
+  "Stick working fine". If one drops after all, the pivot is still the first to take out, then the shadows. That afternoon: "the pivot works great on
+  mobile but on desktop it's too strong. Dial down ~30% on desktop", so a mouse click turns 30% less in all (`GO_PAST_MOUSE`, 1.1); a finger's turn wasn't touched.
 - **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
   21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
   if the stick drops, take this out first.**

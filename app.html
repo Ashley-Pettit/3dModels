@@ -5862,7 +5862,7 @@ const handle = async (m, post) => {
   // A nearby player's chat in Explore, read out in Emma's voice (Ash, 3 December 2026: "If I chat to someone near me, can you read it using
   // Emma?"). On a computer, Emma herself: the voice that runs on the device, downloaded once (about 90 MB) the first time someone near you says
   // something. On a phone, the phone's own voice, an English woman's where it has one: Emma runs out of memory on phones, and downloading
-  // her in the middle of a game would make it lag. One line at a time; up to three wait their turn. Settings in Explore turns it off
+  // her in the middle of a game would make it lag. One line at a time; up to three wait their turn
   const chatVoice = (() => { const q = [], el = new Audio(); let busy = false, emmaBad = false, primed = false;
     const phone = () => isIOS || matchMedia("(pointer: coarse)").matches;
     const device = (text, done) => { if (!canSpeak) return done(); try { const vs = tts.getVoices().filter(v => /^en/i.test(v.lang)), u = new SpeechSynthesisUtterance(text);
@@ -12540,12 +12540,12 @@ const handle = async (m, post) => {
         ["Jump", "Press Space.", () => (F.jumpH || 0) > 0.05],
         ["Free view", "Press F to see the whole town from above. Press F again to come back to where you were.", () => F.tutExplored && T.walk],
         ["Get in something", "Walk up to a car, plane or the possum and press E (E again to get out).", () => !!F.drive],
-        ["That's it", "J jumps to a place, Enter chats, K frees the mouse for the menus, O is full screen. Have fun!", null]]
+        ["That's it", "J jumps to a place, Enter chats, a right click frees the mouse for the menus, O is full screen. Have fun!", null]]
       : [["Look around", "Drag the right stick, or the right half of the screen.", () => F.tutTurn > 1.2],
         ["Walk", "Push the left stick the way you want to go.", () => F.tutWalk > 8],
         ["Free view", "Tap Free view at the top to see the whole town. Tap Explore to come back.", () => F.tutExplored && T.walk],
         ["Get in something", "Walk up to a car, plane or the possum and tap the Get in button.", () => !!F.drive],
-        ["That's it", "Jump to (top) takes you to a place. Have fun!", null]];
+        ["That's it", "GPS (top) takes you to a place. Have fun!", null]];
       const card = document.createElement("div"), h = document.createElement("b"), p = document.createElement("span"), row = document.createElement("div"), next = document.createElement("button"), skip = document.createElement("button");
       card.className = "bs-tut"; card.setAttribute("role", "status"); next.type = skip.type = "button"; skip.textContent = "Skip"; row.append(next, skip); card.append(h, p, row);
       $("bsFullBtn").closest(".bs-deskbtns").parentElement.appendChild(card);
@@ -12576,7 +12576,7 @@ const handle = async (m, post) => {
       const gb = T.gladeBtn?.clickAt?.(sx, sy), bb = gb || T.bal6?.clickAt?.(sx, sy);
       if (bb) { (gb ? T.gladeBtn : T.bal6).press?.();
         const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
-        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
+        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
         return; }
       // a parked car or a person under the click: walk up beside it, rather than to the ground behind it (Ash, 2 December 2026, "if I
       // click on a car or person move to the object rather than just the ground"). Only when it's nearer than the ground or wall the
@@ -12590,7 +12590,7 @@ const handle = async (m, post) => {
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
         const ox = vh.x - F.pos.x, oz = vh.z - F.pos.z, od = Math.hypot(ox, oz) || 1;
         if (od < vh.reach - 0.4) { if (vh.want?.own) T.car.clickCar?.(vh.want, null, null, !mouse); else T.car.getIn?.(vh.want); return; }  // (a car: click or tap it twice, or Drive)
-        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); return; }
+        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(hit.x, hit.z); return; }
       const th = m.pickThing?.(sx, sy);
       if (th && (th.type === "car" || th.type === "person") && !(th.type === "car" && off(null, th.x, th.z)) && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
@@ -12599,7 +12599,7 @@ const handle = async (m, post) => {
       // a shop under the click: its card comes up if you're close to it, or you walk up to it if you're not (inverloch-shops.mjs). Any other click puts the card away
       else { const sh = T.shops?.tap(cam, [dx / dl, dy / dl, dz / dl], hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit || Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
-      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0 }; F.on.goMark?.(hit.x, hit.z); };
+      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
     // (now W and S themselves, for a moment each notch, so it's the same walking, driving and flying; Explore mode keeps it for zooming)
     F.held = new Set(); F.wheelN = 0;
@@ -12736,7 +12736,7 @@ const handle = async (m, post) => {
           const opt = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { gm = v; draw(); }; return b; };
           // (Ash, 25 November 2026: "Style - controls style. Gamer (play as atm) or simple (google maps)"; called WASD in every town now, as in Logan:
           // Ash, 2 December 2026, "Change gamer on all models to be like wasd")
-          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Like Google Maps", touch ? "Tap to walk there, drag to look" : "The mouse looks round and scroll walks; K frees the mouse to click where to go");
+          const std = opt(false, "WASD", touch ? "Walk the streets with the sticks" : "W, A, S and D to walk, the mouse to look. Like most PC games"), gmb = opt(true, "Like Google Maps", touch ? "Tap to walk there, drag to look" : "The mouse looks round and scroll walks; a right click frees the mouse to click where to go");
           // (it was called Simple until Ash, 23 December 2026: "'Like Google Maps.' Rather than the word simple")
           if (!touch) { const tag = el("i", "", "Default"); gmb.querySelector("b").append(tag); }
           // (Google Earth, the third style, is picked in Settings only, not here: Ash, 18 December 2026, "settings only not at start". With it
@@ -12874,7 +12874,9 @@ const handle = async (m, post) => {
     return false; }
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
   // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
-  const GO_TURN = 1.2, GO_PAST = 2, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
+  // With a mouse the whole turn is 30% smaller, 2.1 times the way you clicked where a finger's is 3: on a wide screen you click further out to the
+  // side (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop")
+  const GO_TURN = 1.2, GO_PAST = 2, GO_PAST_MOUSE = 1.1, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -12944,7 +12946,7 @@ const handle = async (m, post) => {
       // It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
       // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + GO_PAST), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST)), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
       // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
       const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
@@ -26555,6 +26557,9 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", -159.3, -346.5, 3.02, .05],
+    ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", -1620, -40.3, 1.440, -0.12],
+    ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 39.2, 19.9, -1.72, 0.0],
+    ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 39.2, 19.9, -1.72, 0.0],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", -241.2, -381.3, -2.542, -0.08],
     ["The boat ramp: right across, in whole concrete", "The ramp goes from under the jetty to under the pier, 9.2 m of it in two lanes, with no strip of grass on the jetty's side. The path on to the jetty is one unbroken piece, and the rocks on the left are off the footpath", 331.5, -151, -2.907, -0.16],
     ["Inlet Fish & Chips, and no shop to let", "The west end of the row is all Inlet Fish & Chips: one flat sign, a wall of glass, picnic tables and folded umbrellas, its tower of signs, and one on the side wall by the fenced block", -100, -340, -0.785, 0.05],
@@ -26633,7 +26638,7 @@ const handle = async (m, post) => {
     ["Car parks: the police station", "A double row beside the building, where the cars stood on the lawn", -215, -637, -.09, -.14],
     ["Car parks: Ramsey Boulevard, above the beach", "A row of marked bays behind a kerb, off the road", -722, 211, -1.98, -.12],
     ["Car parks: the golf club", "Gravel, with logs along the sides. The tennis club, the transfer station and Surf Parade have the same", 880, -1118, -.74, -.14],
-    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 39.2, 19.9, -1.72, 0.0],
+    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Like Google Maps lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Like Google Maps or WASD", 39.2, 19.9, -1.72, 0.0],
     ["The boat ramp", "Laid out as in a photo from the air: a wide concrete apron off the car park between the jetty and the timber pier, two lanes down into the water with a low edge each side, green where the tide reaches", 331, -153, -.41, -.2],
     ["The boat ramp's car park", "One sealed car park, where cars stood on gravel and grass: long angled bays for a car and trailer, a row facing the water, gardens, arrows, and the shared path marked across the way in", 326, -221, .55, -.12],
     ["The boat ramp's rock walls", "Pale rock beside the ramp and round the point, dark basalt further along each way. You can climb over them", 372, -158, 1.15, -.05],
@@ -26808,6 +26813,9 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", 390.5, 44.5, -2.486, -0.12],
+    ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
+    ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 5816, -13314, -3.134, 0.1],
+    ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 5816, -13314, -3.134, 0.1],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", 5789.2, -13196.9, 0.489, -0.08],
     ["Vendors from 1.9 m, and the box shuts at 2.5", "The locals start talking from 1.9 m on foot, where it was 1.7. Walk off and their box still shuts about 2.5 m away", 390.5, 44.5, -2.486, -0.12],
     ["You beat the T-rex… or did you? Slower now", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then the tune goes sour, it gets dark and nothing happens. Far off, a step. Another. The ground trembles and cracks open behind the body, the steps come faster and closer, it all stops, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 20 seconds from the last hit (it was 12). Your 3× button gets you there quicker.", 5789.2, -13196.9, 0.489, -0.08],
@@ -26841,7 +26849,7 @@ const handle = async (m, post) => {
     ["Riding with someone: a smooth ride", "Get in with another player and let them drive. The car no longer jumps back and forth, and your view no longer shakes. You see it about 0.2 to 0.5 seconds behind them, so late messages don't show. It works best once they've refreshed too", 390.5, 44.5, -2.486, -0.12],
     ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
     ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 5816, -13314, -3.134, 0.1],
-    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 5816, -13314, -3.134, 0.1],
+    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Like Google Maps lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Like Google Maps or WASD", 5816, -13314, -3.134, 0.1],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
@@ -26887,6 +26895,9 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["A few more cars driving about", "Two more cars in the traffic, and the ones that drive off out of sight come back on a street near you, where before they stopped once they were 450 m away and the streets slowly emptied. Stand here for a minute and count them", -223.64, -466.56, 1.401, -.06],
+    ["Click to walk: a softer turn with a mouse", "On a computer, click somewhere off to the side to walk there. The view still ends up past where you clicked, but the whole turn is 30% smaller: click 20 degrees to the right and you end up facing 42, where it was 60. On a phone it's as it was.", 390.5, 44.5, -2.486, -0.12],
+    ["Settings, tidier", "Open Settings: the notes under your name, Play as and your height are gone, and so is the Other players group. Everyone shows to everyone now, and what someone near you says is always read out. Who's in town is under the person button, top left (P)", 390.5, 44.5, -2.486, -0.12],
+    ["Right click, not K, in the hints", "On a computer, the start card and the last step of the controls tutorial (it's in Settings) now say a right click frees the mouse. They said K, which stopped doing that on 14 December. On a phone, the tutorial's last step says GPS, not Jump to", 390.5, 44.5, -2.486, -0.12],
     ["Dino fight: bring back a ghost", "A friend wrecked in the fight is a ghost, and you can bring them back: stand in the blue ring round them for 5 seconds, on foot or in your car. They can't move while you do. They come back with half their health and 20 seconds to get to a car. It needs two of you", -300.2, -405.8, -3.053, -0.08],
     ["Moorooka Square's corner", "The pavement sits on the ground now, with a kerb right round into Durack Street: it stood in the air, and you waded through it. The clinics, planters, pylon, signs, bins and signals all stop you and your car. Walk up the steps to the clinics' doors.", -215, -444.5, -2.923, -0.05],
     ["Vendors from 1.9 m, and the box shuts at 2.5", "The locals start talking from 1.9 m on foot, where it was 1.7. Walk off and their box still shuts about 2.5 m away", -223.64, -466.56, 1.401, -.06],
@@ -26926,7 +26937,7 @@ const handle = async (m, post) => {
     ["Nicer links when you share", "Invite a friend, Share, a race invite and the T-rex's Seek help now send a small page with a picture and a title for Messages and WhatsApp to show, and it opens the town. Send yourself one to see it", 390.5, 44.5, -2.486, -0.12],
     ["Map edits just save", "As a construction worker, change something with the pencil and tap Save: it goes to everyone straight away, with no password. Only taking down noticeboard notes still needs it", 390.5, 44.5, -2.486, -0.12],
     ["The vet's sign: tap it to change the joke", "Tap or click the sign itself (up to 45 m off, on foot), write up to three lines and tap Put it up. It's no longer on the vet's card. With the mouse looking round (WASD), aim the middle of the view at the sign and click", -214, -466, 1.99, 0.03],
-    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Simple lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Simple or WASD, not Google Earth", 390.5, 44.5, -2.486, -0.12],
+    ["Free view: the controls list", "On a computer, press F: the list bottom left now starts with a blue line, hold both mouse buttons and drag to pivot / turn. The rest follows your controls style (Settings > Controls style). Like Google Maps lists the mouse first, WASD the keys, where R takes you back to the start. In a car the list says Like Google Maps or WASD", 390.5, 44.5, -2.486, -0.12],
     ["Move stick: map edits wait", "Map edits that arrive after the game has started (from the Worker) no longer redraw the ground under a held stick: nothing is redone if nothing changed, and otherwise it waits until no thumb is on a stick", 390.5, 44.5, -2.486, -0.12],
     ["Mouse box clear on a small window", "On a small computer window, the Mouse is a pointer box now sits under the buttons top right rather than over them", 390.5, 44.5, -2.486, -0.12],
     ["Click to walk: bigger turn", "The slow turn on a click or tap to walk now ends half as far again past the way you clicked (two and a half times the original extra)", 390.5, 44.5, -2.486, -0.12],
@@ -64323,7 +64334,11 @@ float anNoise(vec2 p) {
   }
 
   function townPeers(T, m, F, ground, place, box) {
-    const P = { frame() {}, dispose() {}, count: 0 }; let off = false; try { off = localStorage.getItem("an-player-off") === "1"; } catch {}
+    const P = { frame() {}, dispose() {}, count: 0 };
+    // off: hidden from the other players. Only the iPhone app can be, now: on the website everyone always shows, whatever they picked before
+    // (Ash, 23 December 2026, with a picture of Settings' Other players: "remove, those settings force on"). The app keeps its switch, as its
+    // privacy page says you can turn it off to stop sharing (app-ios/pages/privacy): don't take it out there without changing that page
+    let off = false; if (window.EXPLORE_APP) try { off = localStorage.getItem("an-player-off") === "1"; } catch {}
     if (!m.addParts || !m.getCamera) return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), NONE = new THREE.Matrix4().makeScale(0, 0, 0).elements;
     const M2s = new THREE.Matrix4(), T1s = new THREE.Matrix4(), T2s = new THREE.Matrix4(), T3s = new THREE.Matrix4();  // (another player's SES truck's ladder, up)
@@ -64354,9 +64369,8 @@ float anNoise(vec2 p) {
       myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
-      // and read out, in Emma's voice, when they're within 40 m of you (Settings: Read out what people near me say)
-      const s = q.shown || q.b, me = F.home || F.pos; if (readOut && s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
-    let readOut = true; try { readOut = localStorage.getItem("an3d-readout") !== "0"; } catch {}
+      // and always read out, in Emma's voice, when they're within 40 m of you (it had a switch in Settings until 23 December 2026)
+      const s = q.shown || q.b, me = F.home || F.pos; if (s && me && Math.hypot(s.x - me.x, s.z - me.z) < 40) try { chatVoice(text); } catch {} };
     // a label: the name, or a speech bubble while they've said something in the last 30 s
     const sayIn = (el, name, chat, now, sign = "") => { const on = chat && now - chat.t < CHAT_MS, key = on ? name + "\u0000" + chat.text : name + sign;
       if (el.dataset.k === key) return; el.dataset.k = key; el.classList.toggle("said", !!on);
@@ -64649,7 +64663,7 @@ float anNoise(vec2 p) {
       const row = el("div", "bs-me-tops"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Top colour");
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
-      you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row, el("p", "", "Your name shows over you. Pick one you are happy for anyone to see."));
+      you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row);
       if (place === "inv" && T.pair.initialPreset === "ultra" && m.setCoastalMist) {
         const effects = el("div", "bs-me-sec"), mist = el("button", "bs-me-show");
         effects.append(el("span", "bs-me-lbl", "Ultra effects"));
@@ -64717,7 +64731,7 @@ float anNoise(vec2 p) {
       const ht = el("div", "bs-me-sec"), htIn = el("input"), htOut = el("output", "", townEyeHeight().toFixed(1) + " m"), htLbl = el("label", "bs-me-lbl", "Your height");
       htIn.type = "range"; htIn.min = "1"; htIn.max = "2.4"; htIn.step = "0.1"; htIn.value = String(townEyeHeight()); htIn.id = "bsMeHeight"; htLbl.htmlFor = "bsMeHeight"; htOut.htmlFor = "bsMeHeight";
       htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 2.2)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
-      const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow, el("p", "", "How tall you stand when you walk. Up and Down still change it as you go."));
+      const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow);
       const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", exSay("Play as", "Role"));
       for (const [v, label] of [["explorer", "Explorer"], ...(window.EXPLORE_APP ? [] : [["builder", "Construction worker"]]), ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
         bn.onclick = () => { if (townRole() === v) return; try { if (v !== "explorer" || townIsRod()) localStorage.setItem("an-player-role", v); else localStorage.removeItem("an-player-role"); } catch {}
@@ -64725,15 +64739,16 @@ float anNoise(vec2 p) {
           if (v === "worker") { T.admin?.plans?.ring?.(); T.admin?.plans?.review?.(); }
           if (v !== "worker") toast(v === "ses" ? (T.kit ? "You're an SES volunteer. Kit puts down cones, barriers and signs: everyone sees them for 30 minutes." : "You're an SES volunteer. Everyone sees the orange.") : v === "builder" ? (T.kit ? `Construction worker. Kit (bottom middle) puts down cones, barriers, signs, a site fence, a portaloo or a tree in front of you${T.admin?.refresh ? (isAsh() ? "; the pencil (bottom right) edits the ground and Saves for everyone" : "; the pencil (bottom right) changes the ground, then Send it to the town planner") : ""}.` : isAsh() ? "Construction worker. The pencil (bottom right) edits the ground and Saves for everyone." : "You're a construction worker. Tap the pencil (bottom right) to change the ground, then Send it to the town planner.") : "You're exploring.", 5000); };
         rl.append(bn); }
-      as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl, el("p", "", townRole() === "worker" ? "Just you, for reviewing changes. You start in Free view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? "Walk, drive and fly anywhere in town. Pick Construction worker to get the pencil (bottom right) and help shape the model."
+      // (a note only where there's something to know: a worker's, on where the changes go. Explorer's and the SES volunteer's is gone: Ash, 23
+      // December 2026, "remove", as are the ones under your name and your height)
+      const asNote = townRole() === "worker" ? "Just you, for reviewing changes. You start in Free view, changes waiting for review are circled in orange, and the pencil has Suggestions to approve or deny." : townRole() !== "builder" ? ""
         : isAsh() ? "The pencil edits the ground. As the town planner, Save puts it in everyone's app, and Suggestions has what others sent."
-        : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model."));
-      // whether other players see you
+        : "Help us build and shape this model! Your edits are sent to the town planner who can permanently update this model.";
+      as.append(el("span", "bs-me-lbl", exSay("Play as", "Role")), rl); if (asNote) as.append(el("p", "", asNote));
+      // whether other players see you (the iPhone app only: see off, above)
       const sw = el("button", "bs-me-show"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!off)); sw.append(el("span", "", exSay("Other players can see me", "Other people can see me")), el("i"));
-      const rv = el("button", "bs-me-show bs-me-readout"); rv.type = "button"; rv.setAttribute("role", "switch"); rv.setAttribute("aria-checked", String(readOut)); rv.append(el("span", "", "Read out what people near me say"), el("i"));
       const t2 = el("button", "bs-me-show bs-me-tilt2"); t2.type = "button"; t2.setAttribute("role", "switch"); t2.setAttribute("aria-checked", String(bsTilt2())); t2.append(el("span", "", "Free view: two fingers up or down tilt the view"), el("i"));
       t2.onclick = () => { try { localStorage.setItem("an3d-tilt2", bsTilt2() ? "0" : "1"); } catch {} meDraw(); meBox.querySelector(".bs-me-tilt2")?.focus(); };
-      rv.onclick = () => { readOut = !readOut; try { localStorage.setItem("an3d-readout", readOut ? "1" : "0"); } catch {} meDraw(); meBox.querySelector(".bs-me-readout")?.focus(); };
       const here = el("p", "", peers.size ? exSay(`${peers.size} other player${peers.size === 1 ? " is" : "s are"} in town now.`, `${peers.size} other ${peers.size === 1 ? "person is" : "people are"} in town now.`)
         : room ? exSay("No other players in town right now.", "No one else is in town right now.") : exSay("Looking for other players\u2026", "Looking for other people\u2026"));
       sw.onclick = () => { off = !off; try { if (off) localStorage.setItem("an-player-off", "1"); else localStorage.removeItem("an-player-off"); } catch {} if (!off) tell(); lastSent = null; meDraw(); meBox.querySelector(".bs-me-show")?.focus(); toast(off ? exSay("Other players can't see you now.", "Other people can't see you now.") : exSay("Other players can see you.", "Other people can see you."), 2500); };
@@ -64903,7 +64918,7 @@ float anNoise(vec2 p) {
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
       meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach ? beachSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
-        grp("others", exSay("Other players", "Other people"), [here, sw, rv]),
+        window.EXPLORE_APP ? grp("others", exSay("Other players", "Other people"), [here, sw]) : null,  // (who's in town is under the person button, P)
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
@@ -76943,7 +76958,7 @@ float anNoise(vec2 p) {
       // in a car, in teal: M for Settings, to change the controls style (Ash, 25 November 2026: "In the controls panel show in teal the user
       // can click m to change to a different driving style")
       if ((kind === "car" && inHotrod()) || (kind === "heli" && canSpin())) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "X"; dt.append(kb); dd.textContent = kind === "heli" ? "180: whip round and fly back the other way" : "180: hop and spin round, still going (every 5 s)"; keysList.append(dt, dd); }
-      if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = "Controls style: Simple or WASD"; keysList.append(dt, dd); }
+      if (/^(car|gold)$/.test(kind)) { const dt = document.createElement("dt"), dd = document.createElement("dd"), kb = document.createElement("kbd"); kb.textContent = "M"; dt.append(kb); dt.className = dd.className = "bs-key-teal"; dd.textContent = "Controls style: Like Google Maps or WASD"; keysList.append(dt, dd); }
       // the stick and the Up and Down buttons say what they do in it
       if (joyName) joyName.textContent = kind === "plane" ? "Fly: up, down, turn" : kind === "heli" ? "Go and turn" : kind === "car" ? "Drive" : kind === "possum" ? "Run and turn" : "Move";
       // (the plane's are Faster and Slower, its power: Ash, 24 November 2026, "I now can't adjust throttle". The helicopter's stay Up and Down)
