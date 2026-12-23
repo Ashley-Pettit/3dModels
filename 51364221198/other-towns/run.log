@@ -44,3 +44,11 @@
 15:40:26    held taps 1 {"err":null,"seen":43,"asked":22,"notes":0,"held":10.4,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":174,"stalls":1,"fps":[44.2,37,47.1,46.5,37.5,34.3,42.1],"took":31,"pages":[],"mixed":false}
 15:41:01   FAILED logan 9798304 the page didn't answer: mark
 15:41:04 logan 9798304+thumb-back
+15:42:33   open after 20 s {"ready":true,"walk":true,"card":false,"page":"3D model of Logan","inner":[402,714],"stickLog":[]}
+15:42:46   page starts at [ 0, 62 ] landed on stick:move
+15:42:50   page starts at [ 0, 62 ] landed on stick:move
+15:42:51   parts of the screen that don't shut out scrolling: []
+15:43:23    held one thumb 1 {"err":null,"seen":1,"asked":1,"notes":0,"held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":172,"stalls":2,"fps":[31.5,32.2,34.2,25.2,25.2,33.1],"took":29,"pages":[],"mixed":false}
+15:44:24    held both at once 1 {"err":null,"seen":2,"asked":2,"notes":0,"held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":218,"stalls":1,"fps":[35.5,35.6,38.8,41.7,44.8,37.6,45.3,37.7,36.4,34.1,41],"took":55,"pages":[],"mixed":false}
+15:45:16    held taps 1 {"err":null,"seen":43,"asked":22,"notes":0,"held":10.1,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":434,"stalls":3,"fps":[41.8,35.7,38.2,37.1,36.3,21,25.7,37.4],"took":40,"pages":[],"mixed":false}
+15:45:57    held touch beside the thumb 1 {"err":null,"seen":9,"asked":5,"notes":8,"lastNote":"caught as the phone swapped it","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":522,"stalls":8,"fps":[38.5,37.6,40.9,39.6,35.4,29.2,21.7,38.3],"took":37,"pages":[],"mixed":false}
