@@ -13,6 +13,10 @@
 //   f  its front: [x, z, x, z] along the wall in the town's metres, the way that puts the street on your right (n = (uz, -ux))
 //
 // Where it all came from, and how to check it again, is in town3d/README.md. No Google listings: they can't be copied.
+//
+// The clock, the hours and the card themselves are for any town: Moorooka's shops use them too (moorooka-shops.mjs), with a town of their own
+// in place of INVERLOCH below. Two more things a shop can say there: u, the days nobody has given its hours for ("Sa-Su"), and on, when its
+// details were checked if it wasn't with the rest. A front can carry how far out its card walks you, how far out its name board hangs and how high it goes.
 export const CHECKED = "22 December 2026";
 const SAYS = { own: "its own website", guide: "the Visit Inverloch guide", bass: "Visit Bass Coast", osm: "OpenStreetMap", motel: "Motel on A'Beckett's dining page", local: "Localsearch", travel: "Travel Victoria", news: "newsXpress" };
 export const SHOPS = [
@@ -92,15 +96,16 @@ export const SHOPS = [
 
 // ---- the time in Inverloch, wherever you're playing from
 const DAY = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], LATE = 1440;
-const clock = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Melbourne", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" });
-export const melbourne = now => { const q = Object.fromEntries(clock.formatToParts(now).map(p => [p.type, +p.value])); return { y: q.year, m: q.month, d: q.day, min: q.hour * 60 + q.minute }; };
-const later = ({ y, m, d }, n) => { const t = new Date(Date.UTC(y, m - 1, d + n)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), w: t.getUTCDay() }; };
-const key = ({ y, m, d }) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+const clocks = {}, clock = tz => clocks[tz] ||= new Intl.DateTimeFormat("en-AU", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+export const local = (now, tz) => { const q = Object.fromEntries(clock(tz).formatToParts(now).map(p => [p.type, +p.value])); return { y: q.year, m: q.month, d: q.day, min: q.hour * 60 + q.minute }; };
+export const melbourne = now => local(now, "Australia/Melbourne");
+export const later = ({ y, m, d }, n) => { const t = new Date(Date.UTC(y, m - 1, d + n)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), w: t.getUTCDay() }; };
+export const key = ({ y, m, d }) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 // Victoria's public holidays, worked out for any year (all but the Friday before the AFL Grand Final, which is set each year)
-const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+export const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
   l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - c % 4) % 7, k = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114; return { y, m: Math.floor(k / 31), d: k % 31 + 1 }; };
-const nth = (y, m, w, n) => { const first = later({ y, m, d: 1 }, 0).w; return { y, m, d: 1 + (w - first + 7) % 7 + 7 * (n - 1) }; };  // the nth Monday (w = 1) of a month
+export const nth = (y, m, w, n) => { const first = later({ y, m, d: 1 }, 0).w; return { y, m, d: 1 + (w - first + 7) % 7 + 7 * (n - 1) }; };  // the nth Monday (w = 1) of a month
 export const holidays = y => { const out = new Map(), on = (day, name) => { if (!out.has(key(day))) out.set(key(day), name); }, E = easter(y), wd = (m, d) => later({ y, m, d }, 0).w;
   on({ y, m: 1, d: 1 }, "New Year's Day"); if (wd(1, 1) === 6) on({ y, m: 1, d: 3 }, "New Year's Day holiday"); if (wd(1, 1) === 0) on({ y, m: 1, d: 2 }, "New Year's Day holiday");
   if (wd(1, 26) === 6) on({ y, m: 1, d: 28 }, "Australia Day holiday"); else if (wd(1, 26) === 0) on({ y, m: 1, d: 27 }, "Australia Day holiday"); else on({ y, m: 1, d: 26 }, "Australia Day");
@@ -109,6 +114,9 @@ export const holidays = y => { const out = new Map(), on = (day, name) => { if (
   on({ y, m: 12, d: 25 }, "Christmas Day"); on({ y, m: 12, d: 26 }, "Boxing Day");
   if (wd(12, 25) === 6) { on({ y, m: 12, d: 27 }, "Christmas Day holiday"); on({ y, m: 12, d: 28 }, "Boxing Day holiday"); } else if (wd(12, 25) === 0) on({ y, m: 12, d: 27 }, "Christmas Day holiday"); else if (wd(12, 26) === 6) on({ y, m: 12, d: 28 }, "Boxing Day holiday");
   return out; };
+
+// what's the town's own: its clock, its public holidays, where a letter to it goes, and where its shops' details came from and when
+export const INVERLOCH = { tz: "Australia/Melbourne", holidays, post: "Inverloch VIC 3996", says: SAYS, checked: CHECKED };
 
 // ---- hours
 // "08:30-12:00,13:00-17:00" to [[510, 720], [780, 1020]]; "off" to []
@@ -121,31 +129,34 @@ const time = v => { const h = Math.floor(v / 60) % 24, m = v % 60; return `${h %
 const span = ([a, b]) => `${time(a)} to ${b === LATE ? "late" : time(b)}`, said = S => S.length ? S.map(span).join(" and ") : "Closed";
 const usual = (shop, day) => shop.winter && day.m > 5 && day.m < 10 ? shop.winter : shop.h;
 // what a shop does on one day: its spans, or null when nobody has said (no hours listed, or a public holiday it doesn't mention)
-const daySpans = (shop, day) => { const own = shop.x?.[key(day)]; if (own) return spans(own); if (!shop.h) return null; if (shop.shut === day.m) return [];
-  const hol = holidays(day.y).get(key(day)); if (hol) { if (shop.ph === "off") return []; if (!Array.isArray(shop.ph)) return null; if (shop.ph.includes(hol)) return []; }
-  return week(usual(shop, day))[day.w]; };
+// (or one of the days it doesn't mention: u)
+const unsaid = (shop, w) => { if (!shop.u) return false; const [a, b = a] = shop.u.split("-").map(v => DAY.indexOf(v)); for (let i = a; ; i = (i + 1) % 7) { if (i === w) return true; if (i === b) return false; } };
+const daySpans = (shop, day, town) => { const own = shop.x?.[key(day)]; if (own) return spans(own); if (!shop.h) return null; if (shop.shut === day.m) return [];
+  const hol = town.holidays(day.y).get(key(day)); if (hol) { if (shop.ph === "off") return []; if (!Array.isArray(shop.ph)) return null; if (shop.ph.includes(hol)) return []; }
+  return unsaid(shop, day.w) ? null : week(usual(shop, day))[day.w]; };
 // is it open? { open: true, false, or null when nobody has said, text }
-export const status = (shop, now = new Date()) => { const M = melbourne(now), today = later(M, 0), S = daySpans(shop, today), hol = holidays(M.y).get(key(today));
+export const status = (shop, now = new Date(), town = INVERLOCH) => { const M = local(now, town.tz), today = later(M, 0), S = daySpans(shop, today, town), hol = town.holidays(M.y).get(key(today));
   if (!shop.h && !shop.x) return { open: null, text: "" };
-  if (!S) return { open: null, text: `It's ${hol}, so ring first` };
+  if (!S) return { open: null, text: hol ? `It's ${hol}, so ${shop.p ? "ring" : "check"} first` : `No hours given for ${NAMES[today.w]}s, so ${shop.p ? "ring" : "check"} first` };
   const on = S.find(([a, b]) => M.min >= a && M.min < b); if (on) return { open: true, text: on[1] === LATE ? "Open now, till late" : `Open now, till ${time(on[1])}` };
   const next = S.find(([a]) => a > M.min); if (next) return { open: false, text: `Closed now. Opens ${time(next[0])} today` };
-  for (let i = 1; i <= 8; i++) { const day = later(M, i), D = daySpans(shop, day); if (D?.length) return { open: false, text: `Closed now. Opens ${time(D[0][0])} ${i === 1 ? "tomorrow" : NAMES[day.w]}` }; }
+  for (let i = 1, gap = false; i <= 8; i++) { const day = later(M, i), D = daySpans(shop, day, town); gap ||= !D && unsaid(shop, day.w);  // (past a day it doesn't mention, that's only the next one it does)
+    if (D?.length) return { open: false, text: `Closed now. ${gap ? "Next hours given:" : "Opens"} ${time(D[0][0])} ${i === 1 ? "tomorrow" : NAMES[day.w]}` }; }
   return { open: false, text: "Closed now" }; };
 // its hours to read, Monday first, days alike together: [["Mon to Fri", "8:30 am to 5:30 pm"], ...]
-export const hours = (shop, now = new Date()) => { if (!shop.h) return []; const W = week(usual(shop, melbourne(now))), order = [1, 2, 3, 4, 5, 6, 0], out = [], nm = i => NAMES[i].slice(0, 3);
-  for (const i of order) { const t = said(W[i]), last = out[out.length - 1]; if (last && last.t === t) last.b = i; else out.push({ a: i, b: i, t }); }
+export const hours = (shop, now = new Date(), town = INVERLOCH) => { if (!shop.h) return []; const W = week(usual(shop, local(now, town.tz))), order = [1, 2, 3, 4, 5, 6, 0], out = [], nm = i => NAMES[i].slice(0, 3);
+  for (const i of order) { const t = unsaid(shop, i) ? "Not given" : said(W[i]), last = out[out.length - 1]; if (last && last.t === t) last.b = i; else out.push({ a: i, b: i, t }); }
   if (out.length === 1) return [["Every day", out[0].t]];
   return out.map(q => [q.a === q.b ? nm(q.a) : order.indexOf(q.b) - order.indexOf(q.a) === 1 ? `${nm(q.a)} and ${nm(q.b)}` : `${nm(q.a)} to ${nm(q.b)}`, q.t]); };
 // the next ten days that are public holidays, or that it has said something different about. days: [["Thu 24 Dec", "8:30 am to 4:30 pm"], ...];
 // unknown: the holidays nobody has given its hours for
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const special = (shop, now = new Date()) => { const M = melbourne(now), days = [], unknown = []; if (!shop.h) return { days, unknown };
-  for (let i = 0; i < 10; i++) { const day = later(M, i), hol = holidays(day.y).get(key(day)), own = shop.x?.[key(day)]; if (!own && !hol) continue;
-    const S = daySpans(shop, day), label = hol && !/ holiday$/.test(hol) ? hol : `${NAMES[day.w].slice(0, 3)} ${day.d} ${MONTHS[day.m - 1]}`;
+export const special = (shop, now = new Date(), town = INVERLOCH) => { const M = local(now, town.tz), days = [], unknown = []; if (!shop.h) return { days, unknown };
+  for (let i = 0; i < 10; i++) { const day = later(M, i), hol = town.holidays(day.y).get(key(day)), own = shop.x?.[key(day)]; if (!own && !hol) continue;
+    const S = daySpans(shop, day, town), label = hol && !/ holiday$/.test(hol) ? hol : `${NAMES[day.w].slice(0, 3)} ${day.d} ${MONTHS[day.m - 1]}`;
     if (!S) unknown.push(label); else if (hol || said(S) !== said(week(usual(shop, day))[day.w])) days.push([label, said(S)]); }
   return { days, unknown }; };
-export const source = shop => shop.s ? `${shop.h ? "Hours" : "Details"} from ${SAYS[shop.s]}, checked ${CHECKED}.` : "";
+export const source = (shop, town = INVERLOCH) => shop.s ? `${shop.h ? "Hours" : "Details"} from ${town.says[shop.s]}, checked ${shop.on || town.checked}.` : "";
 
 // ---- the card, and the tap that opens it. root: Explore's layer; fly: gives the view (BS.fly)
 const CSS = `
@@ -168,43 +179,49 @@ const CSS = `
 export const tel = p => { const d = p.replace(/\D/g, ""); return "tel:" + (d.startsWith("1300") ? d : "+61" + d.slice(1)); };
 const list = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walks you there, as anywhere
-export function installShops(T, m, { root, fly, now = () => new Date() }) {
+const CLOSE = 8;  // how close you have to be for its card (m from its front). Further off, a tap on it walks you up to it, and the next one opens the card
+// (Ash, 23 December 2026: "I should only see the shop info screen if I click it and I'm close to the shop")
+export function installShops(T, m, { root, fly, now = () => new Date(), shops = SHOPS, town = INVERLOCH }) {
   const P = { dead: false, shop: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   // each front: where it starts, the way along it (ux, uz), out to the street (nx, nz), its length and the ground there
-  const fronts = SHOPS.flatMap(s => (!s.f ? [] : Array.isArray(s.f[0]) ? s.f : [s.f]).map(([x0, z0, x1, z1]) => { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L;
-    return { s, x0, z0, ux, uz, nx: uz, nz: -ux, L, y: m.groundAt((x0 + x1) / 2 + uz * 2, (z0 + z1) / 2 - ux * 2) }; }));
+  // (walk: how far out the front a tap walks you; eave: how far out its name board hangs; top: how high up the wall still counts)
+  const fronts = shops.flatMap(s => (!s.f ? [] : Array.isArray(s.f[0]) ? s.f : [s.f]).map(([x0, z0, x1, z1, walk = 3.4, eave = 2.6, top = 5.6]) => { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L;
+    return { s, x0, z0, ux, uz, nx: uz, nz: -ux, L, walk, eave, top, y: m.groundAt((x0 + x1) / 2 + uz * 2, (z0 + z1) / 2 - ux * 2) }; }));
   const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive;
   const style = el("style", "", CSS), card = el("div", "bs-shop"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.shop = null; return true; };
-  P.open = s => { P.shop = s; const at = now(), st = status(s, at), sp = special(s, at), link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; if (!cls) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => a.blur()); return a; };
+  P.open = s => { P.shop = s; const at = now(), st = status(s, at, town), sp = special(s, at, town), link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; if (!cls) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => a.blur()); return a; };
     const hd = el("div", "hd"), who = el("div"), h2 = el("h2", "", s.n), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
-    who.append(h2, el("p", "", s.k), el("p", "", s.a)); hd.append(who, x); card.setAttribute("aria-label", s.n); const all = [hd];
+    who.append(h2, ...[s.k, s.a].filter(Boolean).map(t => el("p", "", t))); hd.append(who, x); card.setAttribute("aria-label", s.n); const all = [hd];
     if (st.text) all.push(el("p", "now" + (st.open === true ? " yes" : st.open === false ? " no" : ""), st.text));
     const go = el("div", "go"); if (s.p) go.append(link("call", `Call ${s.p}`, tel(s.p)));  // (up here, so they're on the screen however much there is to read)
-    go.append(link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${s.n}, ${s.a.replace(/^Shops? .*?, /, "")}, Inverloch VIC 3996`))); if (s.w) go.append(link("", "Website", s.w)); all.push(go);
-    for (const rows of [hours(s, at), sp.days]) if (rows.length) { const dl = el("dl"); for (const [a, b] of rows) dl.append(el("dt", "", a), el("dd", "", b)); all.push(dl); }
+    go.append(link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${s.n}, ${s.a.replace(/^Shops? .*?, /, "").replace(/ \(.*?\)/g, "")}, ${s.post || town.post}`))); if (s.w) go.append(link("", "Website", s.w)); all.push(go);
+    for (const rows of [hours(s, at, town), sp.days]) if (rows.length) { const dl = el("dl"); for (const [a, b] of rows) dl.append(el("dt", "", a), el("dd", "", b)); all.push(dl); }
     if (sp.unknown.length) all.push(el("p", "say", `No hours given for ${list(sp.unknown)}. ${s.p ? "Ring first." : "Check first."}`));
     if (s.t) all.push(el("p", "say", s.t));
     if (!s.h && !s.p && !s.w && !s.t) all.push(el("p", "say", "No hours or phone number found for this one yet."));
-    const src = source(s); if (src) all.push(el("p", "ck", src)); card.replaceChildren(...all); card.scrollTop = 0; card.hidden = false; };
+    const src = source(s, town); if (src) all.push(el("p", "ck", src)); card.replaceChildren(...all); card.scrollTop = 0; card.hidden = false; };
   // a tap: eye, the way it points (a unit vector) and how far off it meets the ground or a wall. The nearest shop it lands on, on the wall or
-  // on the name along the verandah's edge, or null. Opens its card, and says where to walk to if it's more than a few steps off
+  // on the name along the verandah's edge, or null. Close by it opens the card; further off it says where to walk to
   P.find = (eye, [dx, dy, dz], stop = Infinity) => { let best = null;
     for (const f of fronts) { const into = dx * f.nx + dz * f.nz; if (into > -0.05) continue;  // (from the street side only)
-      for (const [out, low, high] of [[2.6, 2.1, 5.2], [0, 0.15, 5.6]]) { const t = ((f.x0 + f.nx * out - eye.x) * f.nx + (f.z0 + f.nz * out - eye.z) * f.nz) / into;
-        if (!(t > 0.3) || t > REACH || t > stop + 3 || (best && t >= best.t)) continue;
+      for (const [out, low, high] of [[f.eave, 2.1, Math.min(5.2, f.top)], [0, 0.15, f.top]]) { const t = ((f.x0 + f.nx * out - eye.x) * f.nx + (f.z0 + f.nz * out - eye.z) * f.nz) / into;
+        if (!(t > 0.3) || t > REACH || t > stop + 3 || (best && t >= best.t - 0.02)) continue;  // (two on the one wall: the first in the list)
+       
         const a = (eye.x + dx * t - f.x0) * f.ux + (eye.z + dz * t - f.z0) * f.uz, y = eye.y + dy * t - f.y;
         if (a > -0.15 && a < f.L + 0.15 && y > low && y < high) best = { t, f, a: Math.max(0.6, Math.min(f.L - 0.6, a)) }; } }
     return best; };
+  const off = (f, F) => { const dx = F.pos.x - f.x0, dz = F.pos.z - f.z0, a = Math.max(0, Math.min(f.L, dx * f.ux + dz * f.uz)); return Math.hypot(dx - f.ux * a, dz - f.uz * a); };  // how far you are from its front
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = P.find(eye, way, stop); if (!q) { P.close(); return null; }
-    P.open(q.f.s); const { f, a } = q, x = f.x0 + f.ux * a + f.nx * 3.4, z = f.z0 + f.uz * a + f.nz * 3.4, F = fly();
-    return { shop: f.s, go: F && Math.hypot(x - F.pos.x, z - F.pos.z) > 5 ? { x, z } : null }; };
+    const { f, a } = q, F = fly(); if (F && off(f, F) > CLOSE) { P.close(); return { shop: f.s, go: { x: f.x0 + f.ux * a + f.nx * f.walk, z: f.z0 + f.uz * a + f.nz * f.walk } }; }
+    P.open(f.s); return { shop: f.s, go: null }; };
+  P.frontsOf = name => fronts.find(f => f.s.n === name);  // (for the tests)
   // each shop, for the GPS: out the front of its middle
   P.places = () => { const seen = new Set(), out = []; for (const f of fronts) { if (seen.has(f.s)) continue; seen.add(f.s); out.push({ name: f.s.n, what: f.s.k, also: f.s.as, addr: f.s.a, x: f.x0 + f.ux * f.L / 2 + f.nx * 3.4, z: f.z0 + f.uz * f.L / 2 + f.nz * 3.4 }); } return out; };
   // twice a second, and never while a thumb is on a stick (nothing on the page changes under one): the card goes once you've walked off or
   // got into something
-  let n = 0; const off = (f, F) => { const dx = F.pos.x - f.x0, dz = F.pos.z - f.z0, a = Math.max(0, Math.min(f.L, dx * f.ux + dz * f.uz)); return Math.hypot(dx - f.ux * a, dz - f.uz * a); };
-  P.frame = () => { if (P.dead || !P.shop || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < 60))) P.close(); };
+  let n = 0;
+  P.frame = () => { if (P.dead || !P.shop || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < CLOSE + 4))) P.close(); };
   P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
   return P;
 }

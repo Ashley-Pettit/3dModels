@@ -4747,14 +4747,32 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Moorooka: tap a shop, and hours on the doors (23 December 2026)
+
+Ash: "Add slightly more detail to business around moorooka. Real detail not invented", then "I should only see the shop info screen if I click it and I'm close to the shop".
+
+- **The card is Inverloch's** (`inverloch-shops.mjs`, below), over Moorooka's fronts (`moorooka-shops.mjs`): 348 businesses, from `MOO_FRONTS`, each with its name, what it is and its address. It has
+  Brisbane's clock and Queensland's public holidays, the Ekka Wednesday included.
+- **Close by only, in both towns:** the card opens when you're within 8 m of the front (`CLOSE`). From further off a tap walks you there.
+- **`DETAILS`** has the rest for 43 of them: hours, phone number, website or a line about it, each with `s`, who said so. **Nothing in it is a guess.** Days nobody gave hours for say "Not given" (`u`). A
+  shop nobody has said anything about has no more than its name and address.
+- **Where they came from, 23 December 2026:** the business's own website (Greencross, Commonwealth Bank, H&R Block, QML, Snap Fitness, Starbucks); Queensland Health's service finder (Inline Physio, Harry's Optometrist,
+  the chiropractor, Moorooka Dental Care's number); healthdirect (TerryWhite, the Medical Hub, David Stephensen); the Australian Good Food Guide (the Biltong & Jerky Shop, the Willow's meals); Must Do Brisbane (Roo
+  Kitchen, Botanicafé's number); Grocerize (Woolworths, Monday to Thursday only). From before: OpenStreetMap and Explore's list of places to eat (`MOO_FOOD`, 16 November 2026) and the Hey Moorooka
+  guide (November 2026). **Not Google listings: their terms don't allow a copy.**
+- **They disagree about:** Moorooka Dental Care (8 or 9 am, so it says to ring). Starbucks lists seven rows without days: five the same, taken as Monday to Friday.
+- **On the doors** (`doorPart`): the street number over the door and a plate with the hours and number, for shops with a glass front and something in `DETAILS`. The facts are real; where they sit on the door
+  is ours. One 1024-wide picture and one more thing to draw, for the whole street.
+- **To add or fix one:** its line in `DETAILS`, by the name on its sign. `node --test tools/test-inverloch-moorooka-shops.mjs`.
+
 ## Inverloch: tap a shop (22 December 2026)
 
 Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and directions. `town3d/inverloch-shops.mjs` has all of it: 59 shops and places, the
 card, and what a tap lands on. Nothing is looked up as you play.
 
 - **Tapping.** `F.on.clickGo` (a quick tap, or a click with Simple controls) asks `T.shops.tap` once it knows no car or person is under the finger. Each shop has its front as a line along
-  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. The card comes up, and
-  you walk to the shop as before if it's more than a few steps off. Any other tap puts the card away, as do Esc, ×, and walking 60 m off.
+  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. Within 8 m the card
+  comes up; from further off you walk to the shop (Ash, 23 December 2026). Any other tap puts the card away, as do Esc, ×, and walking 12 m off.
 - **The sticks.** No touch or pointer listeners of its own. With a thumb on a stick a tap opens nothing and the card doesn't come or go. The card is laid over the
   view, so the page keeps its size.
 - **Telling people:** a line on the phone's welcome card, and one in the controls list on a computer. No pop-up note (Ash, 26 November 2026: "The toasts are often annoying").
