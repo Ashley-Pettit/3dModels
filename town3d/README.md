@@ -5140,3 +5140,19 @@ Ash, 23 December 2026: "Also make sure I can add and remove all normal things. I
 Not yet: Inverloch's houses, shops, shop furniture, benches, bins and fences that came with the model, and the people walking.
 
 Tests: `tools/test-inverloch-edit-things.mjs`.
+
+## Racing with friends works again (23 December 2026)
+
+Ash, asked if he wanted it fixed: "yes". From 11 December (#1098) a race started for whoever pressed Start and no one else. `P.raceSend` in `townPeers` sat after a `//` on its
+line, so it was part of the comment. It has its own line now, and `tools/test-inverloch-race-words.mjs` runs it.
+
+- **As asked for in November,** Start puts everyone in the town on the grid, wherever they are. Anyone in the middle of a T-rex fight is left there (`rexInfo().live`): being
+  taken out of it ended the fight for everyone in it.
+- **Power-ups landed twice.** Every message comes twice, once by each message broker. The EMP, the joke, the magnet and picking who to aim at came in with #1098, so they'd never
+  reached another player. The second copy is let go now (`twice`), and an old word of where someone is doesn't take them back a leg.
+- **The invite link** waits for the start card. It used to sit you in a car at the line, then the card's Start took you off to Free view. If the race has begun
+  behind the card, Start leaves you in it.
+- **In the iPhone app** a race sends no typed name and shows none (`myName`, `theirName`), as its privacy page says.
+
+Tried with two made-up players and two pretend message brokers, every message doubled: a whole race and a second one in Inverloch and Logan, and the car part in Moorooka, on
+the website; and in Inverloch at phone size with either player in the app. Setting up a race changes nothing on the page under a held thumb. Not tried on an iPhone.
