@@ -23,31 +23,30 @@ export const PLACES = [
   p(WAR, "Meeting Place of Wise Men", "A seat by the boat ramp", 301, -150, "bench seat"),
   p(WAR, "Inverloch Cemetery", "Off Wonthaggi Road", -978, -1137, "graves graveyard"),
 
-  p(SPORT, "The netball courts", "The Recreation Reserve", -151, -505, "netball pavilion court ikfnc", { is: ["recreation reserve · netball courts"], look: [-189.9, -494.6, 2.02] }),
+  p(SPORT, "The netball courts", "The Recreation Reserve", -181, -480, "netball pavilion court ikfnc", { is: ["recreation reserve · netball courts"], look: [-189.9, -494.6, 2.02] }),
   p(SPORT, "The footy oval", "The Recreation Reserve", -274, -555, "football ground afl cricket recreation reserve sports ground", { is: ["recreation reserve"], look: [-199, -520, .62] }),
   p(SPORT, "The football and netball club rooms", "Beside the oval, at the Recreation Reserve", -292.6, -518.4, "footy clubrooms ikfnc sea eagles", { look: [-292.6, -518.4, 2.109] }),
   p(SPORT, "The Lions Den", "The Recreation Reserve", -175.4, -601.5, "lions club", { look: [-175.4, -601.5, .864] }),
   p(SPORT, "The tennis courts", "Inverloch Tennis Club, Thompson Reserve", 490, -1070, "tennis club", { is: ["tennis club & oval"] }),
   p(SPORT, "Thompson Reserve", "The second oval, off Cuttriss Street", 787, -1106, "football oval soccer cricket sports ground"),
-  p(SPORT, "The BMX track", "Thompson Reserve, Cuttriss Street", 924, -1178, "bmx bike jumps pump track"),
+  p(SPORT, "The BMX track", "Thompson Reserve, Cuttriss Street. The jumps aren't in the model yet", 924, -1178, "bmx bike jumps pump track"),
   p(SPORT, "Broadbeach health club", "At Broadbeach", 1347, -479, "gym pool swimming fitness", { quiet: true }),
 
   p(SEA, "The yacht club", "South Gippsland Yacht Club, by its own ramp", 88, -131, "sailing boats south gippsland yacht club"),
   p(SEA, "The yacht club's boat ramp", "The second boat ramp, off The Esplanade", 71, -113, "slipway launch", { is: ["the yacht club's boat ramp"] }),
-  p(SEA, "Rescue 31's jetty", "The boat ramp jetty, with the SES boat along it", 329, -144, "ses boat landing", { is: ["boat ramp jetty"] }),
   p(SEA, "Inverloch Surf Life Saving Club", "Surf Parade", -2449.5, 1006.5, "surf club lifesavers", { is: ["surf beach & life saving club"], look: [-2449.5, 1006.5, -2.65] }),
-  p(SEA, "Point Norman", "Where the inlet meets the sea", -1602, 1246, "headland beach", { is: ["point norman"] }),
+  p(SEA, "Point Norman", "The beach where the inlet meets the sea", -1602, 1030, "headland beach", { is: ["point norman"] }),
   p(SEA, "Eagles Nest lookout", "Above the rock stack", -5169, 3703, "viewpoint view stairs", { is: ["eagles nest"] }),
   p(SEA, "Wreck Creek", "Behind the surf beach, named after the Amazon", -2866, 1146, "creek"),
   p(SEA, "Ayr Creek footbridge", "The inland bridge", -1137, 188, "bridge walk creek", { is: ["ayr creek inland footbridge"] }),
-  p(SEA, "Screw Creek and Townsend Bluff", "The walk at the east end of town", 2132, -327, "nature reserve bluff circuit walking track lookout", { is: ["screw creek & townsend bluff"] }),
+  p(SEA, "Screw Creek and Townsend Bluff", "The walk at the east end of town", 1960, -277, "nature reserve bluff circuit walking track lookout", { is: ["screw creek & townsend bluff"] }),
   p(SEA, "The Hillside foreshore path", "Along the beach, west of The Glade", -260, -12, "walk bike path trail foreshore", { is: ["hillside foreshore path"] }),
   p(SEA, "Point Smythe", "Across the inlet: Jump there, no road from town", 590, 1040, "venus bay walk", { is: ["point smythe"] }),
 
   p(PARK, "Rainbow Park", "The playground, barbecues and picnic shelter", -101, -175, "playground bbq barbecue picnic wyeth mcnamara park kids swings slide", { is: ["rainbow park", "rainbow park · picnic shelter"], look: [-85, -205, 2.149] }),
   p(PARK, "Wallace Avenue Community Park", "A playground on Wallace Avenue", 249, -895, "wallace park playground kids swings slide"),
   p(PARK, "Outrigger Reserve", "A playground off Outrigger Drive", -2082, 366, "playground kids swings slide", { is: ["outrigger reserve · public approach"] }),
-  p(PARK, "Evergreen Avenue Reserve", "A playground on Evergreen Avenue", -1400, 243, "playground kids swings slide"),
+  p(PARK, "Evergreen Avenue Reserve", "Evergreen Avenue", -1400, 243, "playground kids swings slide"),
   p(PARK, "Newton Reserve", "A playground near Nation Court", -520, -1036, "playground kids swings slide"),
   p(PARK, "Rotary Centenary Park", "On the foreshore, Ramsey Boulevard", -652, 236, "picnic beach"),
   p(PARK, "Pymble picnic shelter", "On the foreshore, near Pymble Avenue", 489, -316, "bbq barbecue picnic", { is: ["pymble picnic shelter"] }),
@@ -117,15 +116,15 @@ export const WORDS = {
   "Anderson Inlet Angling Club": "fishing club", "Mitre 10": "hardware", "The SES shed": "emergency rescue 31 truck",
 };
 // the popular places' other names in the GPS's other lists
-export const SAME = ["inverloch jetty", "esplanade hotel", "bowls club", "inverloch post office", "the caves", "shack bay", "racv inverloch resort", "the hub"];
+export const SAME = ["inverloch jetty", "boat ramp jetty", "esplanade hotel", "bowls club", "inverloch post office", "the caves", "shack bay", "racv inverloch resort", "the hub"];
 
 const plain = t => String(t || "").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").trim(), bare = t => t.replace(/^the /, "");
-// how well a place fits what was typed: 0 its name starts with it, 1 a word of its name does, 2 its name has it, 3 one of its other words does, 4 every word typed is in there somewhere; -1 no
+// how well a place fits what was typed, least first: 0 it's the name, 1 the name has it as a word (or words), 2 its other words do, 3 a word of the name starts with it, 4 one of the other words does,
+// 5 it's somewhere in the name, 6 every word typed is in there somewhere; -1 no. So "war" gives the memorial before Warrawee. The small ones (quiet) come after the rest of their kind
 export function fit(q, place) {
-  const w = bare(plain(q)), n = bare(plain(place.text)), also = plain(place.words); if (!w) return -1;
-  if (n.startsWith(w)) return 0; if ((" " + n).includes(" " + w)) return 1; if (w.length >= 3 && n.includes(w)) return 2;
-  if (w.length >= 3 && (" " + also).includes(" " + w)) return 3;
-  const all = ` ${n} ${also} ${plain(place.sub)}`, bits = w.split(" ").filter(b => b !== "the" && b !== "and" && b !== "of"); return bits.length > 1 && bits.every(b => all.includes(" " + b)) ? 4 : -1; }
+  const w = bare(plain(q)), n = bare(plain(place.text)), also = plain(place.words), start = t => ` ${t}`.includes(` ${w}`), whole = t => ` ${t.replace(/,/g, "")} `.includes(` ${w} `); if (!w) return -1;
+  if (n === w) return 0; if (whole(n)) return 1; if (w.length >= 3 && whole(also)) return 2; if (start(n)) return 3; if (w.length >= 3 && start(also)) return 4; if (w.length >= 3 && n.includes(w)) return 5;
+  const all = ` ${n} ${also} ${plain(place.sub)}`, bits = w.split(" ").filter(b => b !== "the" && b !== "and" && b !== "of"); return bits.length > 1 && bits.every(b => all.includes(" " + b)) ? 6 : -1; }
 // what fits, best first and then nearest to where you are
 export function find(q, list, x = 0, z = 0) {
-  return list.map(o => ({ o, f: fit(q, o), d: Math.hypot(o.x - x, o.z - z) })).filter(o => o.f >= 0).sort((a, b) => a.f - b.f || a.d - b.d).map(o => o.o); }
+  return list.map(o => ({ o, f: fit(q, o) + (o.quiet ? .5 : 0), no: fit(q, o) < 0, d: Math.hypot(o.x - x, o.z - z) })).filter(o => !o.no).sort((a, b) => a.f - b.f || a.d - b.d).map(o => o.o); }
