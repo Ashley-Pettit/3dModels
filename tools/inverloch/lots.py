@@ -16,6 +16,7 @@ Explore metres: x east, z south. A ring's points are [x, z, corner radius, 1 if 
 import base64, json, math, random, sys
 from pathlib import Path
 import numpy as np
+from shapely import constrained_delaunay_triangles
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.ops import unary_union, triangulate
 
@@ -64,9 +65,16 @@ def pill(p, q, half, r=.8):
     return [[p[0] + k[0], p[1] + k[1], r], [q[0] + k[0], q[1] + k[1], r], [q[0] - k[0], q[1] - k[1], r], [p[0] - k[0], p[1] - k[1], r]]
 
 
-def lot(name, ring, rows, gardens=(), arrows=(), tone="asphalt", clear=None, logs=()):
+def arc(p, c, q, w, n=9):
+    """A curved line from p to q, bending towards c."""
+    at = [[round(p[k] * (1 - t) ** 2 + 2 * c[k] * t * (1 - t) + q[k] * t * t, 2) for k in (0, 1)] for t in (i / n for i in range(n + 1))]
+    return [[a, b, w] for a, b in zip(at, at[1:])]
+
+
+def lot(name, ring, rows, gardens=(), arrows=(), tone="asphalt", clear=None, logs=(), **more):
+    """more: lines, aprons, posts, trees, accessible, things and own (see LAID): what inverloch-streets.mjs lays besides, for one laid out from photos."""
     LOTS.append(dict(name=name, ring=[list(p) for p in ring], rows=[r for x in rows for r in (x if isinstance(x, list) else [x])], gardens=[dict(ring=g, bushes=b) for g, b in gardens],
-                     arrows=[list(a) for a in arrows], tone=tone, clear=clear, logs=[list(l) for l in logs]))
+                     arrows=[list(a) for a in arrows], tone=tone, clear=clear, logs=[list(l) for l in logs], **more))
 
 
 # ---- behind the A'Beckett Street shops (way 396100389): Beaton Place along the shops' backs, a second lane, a double row between them
@@ -148,9 +156,54 @@ lot("Inlet bays east", [(20.6, -254.6, 0), (27.4, -254.9, 1.5), (68.4, -227.4, 1
 lot("Inlet bays west", [(-37.4, -291.7, 0), (-30.4, -292.6, 1.5), (-1.4, -273.2, 1.5), (-4.6, -270.5, 0, 1)], [row((-29, -291.4), (-3, -274.1), (-20, -280), side=True)])
 
 
+# ---- the surf beach, in front of the surf club (way 205424788). Not by rule: how it's laid out was looked up on Google Street View (October 2025, from Surf
+# Parade at both its ends) and Google's satellite view, and drawn by hand (Ash, 23 December 2026: "Fix the surf beach carpark. Use street view"). Good to a
+# metre or two. In and out at the west end, opposite Goroke Street, with a give way sign; in only at the east. 18 bays nose to the scrub along Surf Parade, 7 and 6
+# nose to the club's concrete, 3 end on at the west (one accessible), and the yard at the east end where the club's yellow trailer lives.
+# A 2 for the fourth number of a corner: no kerb, a sandy shoulder
+SX, SZ = (-2445.6, -2397.9), (1002.45, 1009.68)
+lot("Surf beach", [(-2461.5, 997.62, 0, 1), (-2451.3, 997.0, 0, 1), (-2443.2, 998.0, 0), (-2446.9, 1000.8, 2.5), (-2446.5, 1002.0, .5, 2), (-2395.6, 1009.7, .6, 2), (-2390.2, 1006.5, 2, 2), (-2391.4, 1004.95, 0, 1), (-2376.6, 1006.9, 0, 2),
+    (-2381.6, 1008.6, 3, 2), (-2394.0, 1018.2, 3, 2), (-2394.6, 1022, 2, 2), (-2395.2, 1031.2, 1, 2), (-2405.4, 1031.4, .6), (-2405.7, 1029.6, .5), (-2423, 1026.75, 1), (-2425.6, 1026.75, 1), (-2446.2, 1028.4, 1.5), (-2447.6, 1022.4, 2),
+    (-2457.9, 1021.5, .5), (-2458, 1012.6, .5), (-2456.1, 1011.2, 1.2), (-2456.1, 1003, 7)],
+    [row((SX[0], SZ[0]), (SX[1], SZ[1]), (-2420, 1020), 18, 5.2, 2.65), row((-2445, 1028.31), (-2426.6, 1026.83), (-2436, 1015), 7, 5.2), row((-2422.2, 1026.88), (-2406.6, 1029.45), (-2415, 1015), 6, 5.2),
+     dict(row((-2457.95, 1013.2), (-2457.95, 1021.1), (-2440, 1016), 3, 5.3), close="b", free=[2])],
+    arrows=[(-2392.4, 1012, -.79, .61)], own=[4],
+    lines=[*arc((-2450.9, 998.9), (-2451.6, 1004.2), (-2448.6, 1007.4), .12),   # the curved line down the middle of the way in
+           [[-2460.2, 998.2], [-2444.6, 998.45], .3, .6, .6], [[-2403.6, 1021.4], [-2395.2, 1020.3], .1]],                                             # give way; the yard's edge
+    # the club's concrete, from the kerb to its walls, and round to the west where the path to the beach starts
+    aprons=[[[-2446.5, 1021.5], [-2444, 1027], [-2425.6, 1025.5], [-2423, 1025.5], [-2414.4, 1027], [-2414.6, 1030.1], [-2422.4, 1030.75], [-2451, 1033.75], [-2455.4, 1032.4], [-2454.6, 1021]]],
+    # [x, z, how high, what]: timber bollards, and yellow ones by the club's garage and doors; timber by the yard
+    posts=[[x, 1028.95 - (x + 2446) * .0792, 1.0, 0] for x in (-2446, -2443.9, -2441.6, -2438.8, -2436.8)] + [[x, 1028.95 - (x + 2446) * .0792, 1.05, 1] for x in (-2434.4, -2432.2, -2430, -2427.8)]
+        + [[x, 1027.45 + (x + 2422.8) * .165, 1.05, 1] for x in (-2422.8, -2420.6, -2418.4, -2416.2)] + [[-2394.9, 1021, 1.1, 1], [-2396.6, 1021.3, 1.1, 0], [-2396.8, 1024.4, 1.1, 0], [-2396.9, 1027.4, 1.1, 0], [-2459.2, 1008.6, 1, 0], [-2459.2, 1010.4, 1, 0]],
+    # the old gravel path to the beach started in the middle of the bays: gone from the lot and from under the concrete, on from there
+    gone=[[[-2451.5, 1020.6], [-2447.3, 1020.6], [-2447.6, 1025.5], [-2450.2, 1032.2], [-2454.2, 1032], [-2453, 1026]]],
+    accessible=[[-2455.3, 1019.78, -1, 0]],
+    # tea-tree and she-oak: [x, z, how tall]
+    trees=[[-2440.3, 1028.55, 5], [-2443.1, 1028.85, 4.2], [-2440.8, 1000.6, 5.6], [-2437.4, 1001.4, 5], [-2430, 1002.5, 4.4], [-2423.6, 1003.5, 5.2], [-2416.4, 1004.5, 4.6], [-2409.6, 1005.6, 5.4], [-2403.4, 1006.5, 4.8], [-2398, 1007.1, 6], [-2395.6, 1007, 5.6],
+        [-2463.4, 1003.8, 5.8], [-2464.2, 1011.6, 5], [-2461.4, 1016.4, 5.4], [-2461.8, 1020.4, 4.6], [-2391.6, 1021.8, 5], [-2390.8, 1027, 4.6]],
+    # the scrub between it and Surf Parade: along each line, this wide and this tall
+    scrub=[[[-2442.6, 1000.7], [-2397.4, 1007.5], 1.5, 1.7], [[-2459.8, 1015.4], [-2459.9, 1021], 1, 1.5]],
+    things=[["trailer", -2399.2, 1025.2, 0, -1], ["table", -2462, 1007.6, .3, 1], ["table", -2461.6, 1013.2, 1, .2], ["bins", -2456.4, 1022.9, 0, 1], ["giveway", -2457.1, 1004.4, 0, 1], ["board", -2443.7, 1000.05, -.55, -.83]])
+
+
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
+LAID = ("gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
 def rounded(ring):
     return Polygon([p[:2] for p in ring])
+
+
+def kerbline(ring):
+    """The ring with its corners rounded as inverloch-streets.mjs rounds them (roundRing)."""
+    pts, n = [], len(ring)
+    for i, p in enumerate(ring):
+        a, b, r = ring[i - 1], ring[(i + 1) % n], p[2] if len(p) > 2 else 0
+        la, lb = math.dist(p[:2], a[:2]), math.dist(p[:2], b[:2]); ua, ub = [(a[k] - p[k]) / la for k in (0, 1)], [(b[k] - p[k]) / lb for k in (0, 1)]
+        half = math.acos(max(-1, min(1, ua[0] * ub[0] + ua[1] * ub[1]))) / 2
+        if r <= 0 or math.pi / 2 - half < .02:
+            pts.append(tuple(p[:2])); continue
+        back = min(r / math.tan(half), la * .48, lb * .48); s, e = [p[k] + ua[k] * back for k in (0, 1)], [p[k] + ub[k] * back for k in (0, 1)]; m = max(2, math.ceil((math.pi - half * 2) / .35))
+        pts += [tuple(s[k] * (1 - t) ** 2 + 2 * p[k] * t * (1 - t) + e[k] * t * t for k in (0, 1)) for t in (j / m for j in range(m + 1))]
+    return Polygon(pts)
 
 
 def convex_parts(poly):
@@ -159,6 +212,8 @@ def convex_parts(poly):
     left = poly.difference(unary_union(parts).buffer(1e-4))
     if left.area > .2:  # (a concave outline the triangles don't follow: clip them to it)
         parts = [g for t in triangulate(poly) for g in [t.intersection(poly)] if g.area > .05 and g.geom_type == "Polygon"]
+        if poly.difference(unary_union(parts).buffer(1e-4)).area > poly.area * .02:  # (one so bent that clipping leaves pieces out)
+            parts = list(constrained_delaunay_triangles(poly).geoms)
     merged = True
     while merged:
         merged = False
@@ -191,12 +246,9 @@ def quads(r):
     return [(i, Polygon([lerp(*r["a"], i / r["n"]), lerp(*r["a"], (i + 1) / r["n"]), lerp(*r["b"], (i + 1) / r["n"]), lerp(*r["b"], i / r["n"])])) for i in range(r["n"]) if i not in skip]
 
 
-STREETS = unary_union([l.buffer(w / 2 + (.05 if c <= 3 else .2), cap_style="flat") for c, l, w in LANES if c <= 4])  # (and the lanes in and out)
-
-
-def off_the_streets(ring):
-    """No kerb where the edge runs over a street or a lane: the edge is cut where it meets the other's, and that length left open."""
-    out = []
+def off_the_streets(ring, own=()):
+    """own: classes of street that don't count (its own lanes, where the ring says itself where it's open). No kerb where the edge runs over a street or a lane: the edge is cut where it meets the other's, and that length left open."""
+    out = []; STREETS = unary_union([l.buffer(w / 2 + (.05 if c <= 3 else .2), cap_style="flat") for c, l, w in LANES if c <= 4 and c not in own])
     for i, p in enumerate(ring):
         q = ring[(i + 1) % len(ring)]; e = LineString([p[:2], q[:2]])
         if len(p) > 3 and p[3] or not e.intersects(STREETS):
@@ -210,9 +262,11 @@ def off_the_streets(ring):
 
 rnd = random.Random(22122026); total = cars = 0
 for L in LOTS:
-    L["ring"] = off_the_streets(L["ring"]); poly = rounded(L["ring"]); L["poly"] = poly
+    L["ring"] = off_the_streets(L["ring"], L.get("own", ())); poly = rounded(L["ring"]); L["poly"] = poly
     if not poly.is_valid:
         bad.append((L["name"], "its outline crosses itself")); continue
+    if L.get("aprons"):  # (concrete up to the back of the kerb, round its corners)
+        kerbs = kerbline(L["ring"]).buffer(.12, join_style="mitre"); L["aprons"] = [[[round(x, 2), round(z, 2)] for x, z in Polygon(a).difference(kerbs).simplify(.01).exterior.coords[:-1]] for a in L["aprons"]]
     gardens = [rounded(g["ring"]) for g in L["gardens"]]; seen = []
     for g in gardens:
         if not poly.buffer(-.3).contains(g):
@@ -231,9 +285,9 @@ for L in LOTS:
             if any(q.intersection(o).area > .05 for o in seen):
                 bad.append((L["name"], "bay %d of %s is on another" % (i, [round(v) for v in r["a"][0]])))
             seen.append(q)
-            if rnd.random() < r["fill"]:
+            if rnd.random() < r["fill"] and i not in r.get("free", ()):
                 full.append(i)
-        r["cars"] = full; cars += len(full); r.pop("fill")
+        r["cars"] = full; cars += len(full); r.pop("fill"); r.pop("free", None)
     # what the model has there is cut out first: a little in from the edge, so its lanes run in under this one's
     # (and the town's own parked cars that would stand half on it, or double-parked at its bays, go too)
     L["tidy"] = [[float(x), float(z)] for x, z in CARS if poly.buffer(1.7).contains(Point(x, z)) and not poly.buffer(-.35).contains(Point(x, z)) or L["name"] in AROUND and AROUND[L["name"]].contains(Point(x, z)) and not poly.contains(Point(x, z))]
@@ -267,12 +321,15 @@ if __name__ == "__main__":
             return "{ " + ", ".join("%s: %s" % (k, js(x)) for k, x in v.items()) + " }"
         return "[" + ", ".join(js(x) for x in v) + "]"
     text = ["// Inverloch's car parks. Written by tools/inverloch/lots.py, which says where each comes from and checks them: change them there, not here.",
-            "// Map data (c) OpenStreetMap contributors, ODbL. Explore metres; ring: [x, z, corner radius, 1 where there's no kerb to the next];",
+            "// Map data (c) OpenStreetMap contributors, ODbL. Explore metres; ring: [x, z, corner radius, 1 where there's no kerb to the next, 2 a sandy shoulder];",
             "// clear: convex rings the model's own lanes, cars and trees are taken out of first; tidy: parked cars by its edge that go as well.", "export const LOTS = ["]
     for L in LOTS:
-        o = dict(name=L["name"], tone=L["tone"], ring=[[float(p[0]), float(p[1])] + ([float(p[2])] if len(p) > 2 and (p[2] or len(p) > 3) else []) + ([1] if len(p) > 3 and p[3] else []) for p in L["ring"]], rows=L["rows"])
+        o = dict(name=L["name"], tone=L["tone"], ring=[[float(p[0]), float(p[1])] + ([float(p[2])] if len(p) > 2 and (p[2] or len(p) > 3) else []) + ([int(p[3])] if len(p) > 3 and p[3] else []) for p in L["ring"]], rows=L["rows"])
         for k in ("gardens", "arrows", "logs"):
             if L[k]:
+                o[k] = L[k]
+        for k in LAID:
+            if L.get(k):
                 o[k] = L[k]
         if L["tidy"]:
             o["tidy"] = L["tidy"]

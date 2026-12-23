@@ -89,7 +89,7 @@ The bullet points are Claude's reading of those instructions; if Ash words it di
 
 ## New to check: add what you change
 
-New to check, at the top of Settings (Ash, and since 20 December 2026 his testers Rod, Hotrod and Ben, who also see the version number; moved there 13 December 2026: "In menu move the new stuff up so I can see easily"), lists each town's newest things, each a jump to where to see it: `MOO_NEW`, `INV_NEW` and
+New to check, near the top of Settings, under Your character since 23 December 2026 (Ash, and since 20 December 2026 his testers Rod, Hotrod and Ben, who also see the version number; moved there 13 December 2026: "In menu move the new stuff up so I can see easily"), lists each town's newest things, each a jump to where to see it: `MOO_NEW`, `INV_NEW` and
 `LOGAN_NEW` in `app.html` (`MOO_NEW` in `beta/app.html` too). With every pull request that changes something you can see or try in a
 town, add an entry at the top of that town's list, in the same pull request: `[name, what, x, z, yaw, pitch]`, where you stand (eye
 height is added) and which way you face (`yaw = Math.atan2(x - targetX, z - targetZ)` looks at the target). Jump to it once to check
@@ -245,7 +245,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   0.35 s counted as a tap, so it walked you off and swung the view. A sooner, stronger turn made both far easier to notice. Likely, not proven: only his
   iPhone can say. Keep these: a thumb on Move ends the walk and the turn, one on Look has the view from then on, a cancelled touch is never a tap, and a tap
   doesn't walk you while a thumb is on a stick. Later that morning: "Pivot even Stronger: ends 100% past where you tapped", so `GO_PAST` went from 0.75 to
-  1, by itself (it's how far the turn goes, nothing about when or how it starts or stops). **Not confirmed on his iPhone yet: if the stick drops, take
+  1, by itself (it's how far the turn goes, nothing about when or how it starts or stops). Later still: "increase the pivot by another x2 and sooner still", so
+  `GO_PAST` went from 1 to 2, `GO_TURN` from 1.6 to 1.2 s and `goEase` leaves quicker (half way in 0.4 s, was 0.6), by itself. **Not confirmed on his iPhone yet: if the stick drops, take
   the pivot out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a

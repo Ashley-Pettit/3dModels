@@ -14,6 +14,9 @@ const toSegment = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, 
 const toStreet = (x, z, s) => { let d = Infinity; for (let k = 0; k + 3 < s.p.length; k += 2) d = Math.min(d, toSegment(x, z, s.p[k], s.p[k + 1], s.p[k + 2], s.p[k + 3])); return d; };
 const lane = (name, x, z, u, v) => streets.find(s => s.name === name && Math.hypot(s.p[0] - x, s.p[1] - z) < .06 && Math.hypot(s.p.at(-2) - u, s.p.at(-1) - v) < .06);
 const spots = kind => plan.spots.filter(s => s[3] === kind);
+// the big roundabout's edge lines (tools/inverloch/approaches.py), its segments strung together end to end, and the road north
+const approach = JSON.parse(readFileSync(join(__dirname, 'inverloch/approach-edges.json'), 'utf8')).reduce((all, [x0, z0, x1, z1]) => { const l = all.at(-1); if (l && Math.hypot(l.at(-1)[0] - x0, l.at(-1)[1] - z0) < .05) l.push([x1, z1]); else all.push([[x0, z0], [x1, z1]]); return all; }, []);
+const kongwak = streets.filter(s => s.name === 'Inverloch-Kongwak Road');
 const near = (list, x, z, d) => list.filter(s => Math.hypot(s[0] - x, s[1] - z) < d);
 
 test('every stroke is a finite, short mark on a sealed street', () => {
@@ -91,15 +94,18 @@ test('the lanes each side of an island are one-way and keep left', () => {
 
 test('the two-way highway has an edge line each side, broken where a street comes in', () => {
   const highway = streets.filter(s => s.surf === 0 && !(s.flags & 6) && roads.some(r => r[0] === 0 && Math.abs(r[5][0] / 10 - s.p[0]) < .01 && Math.abs(r[5][1] / 10 - s.p[1]) < .01 && r[5].length === s.p.length));
-  const total = plan.edges.reduce((a, [x0, z0, x1, z1]) => a + Math.hypot(x1 - x0, z1 - z0), 0);
+  // (the big roundabout's approaches and the Kongwak road have their own rule: the next test)
+  const own = ([x0, z0, x1, z1]) => approach.some(l => l.some(([x, z], i) => i && toSegment((x0 + x1) / 2, (z0 + z1) / 2, ...l[i - 1], x, z) < .1)) || Math.min(...kongwak.map(s => toStreet((x0 + x1) / 2, (z0 + z1) / 2, s))) < 5;
+  const edges = plan.edges.filter(e => !own(e));
+  const total = edges.reduce((a, [x0, z0, x1, z1]) => a + Math.hypot(x1 - x0, z1 - z0), 0);
   assert.ok(total > 11500 && total < 12800, `${Math.round(total)} m of edge line`);
   // each stroke runs 4 m off the middle of a two-way highway (9.5 m wide)
-  for (const [x0, z0, x1, z1] of plan.edges) for (const [x, z] of [[x0, z0], [x1, z1]]) {
+  for (const [x0, z0, x1, z1] of edges) for (const [x, z] of [[x0, z0], [x1, z1]]) {
     const d = Math.min(...highway.map(s => toStreet(x, z, s)));
     assert.ok(d > 3.9 && d < 4.2, `an edge line ${d.toFixed(2)} m off the middle at ${x.toFixed(0)}, ${z.toFixed(0)}`);
   }
   // none where invBassHighway paints its own, apart from the 3 m that joins them up
-  const mid = plan.edges.map(([x0, z0, x1, z1]) => [(x0 + x1) / 2, (z0 + z1) / 2]);
+  const mid = edges.map(([x0, z0, x1, z1]) => [(x0 + x1) / 2, (z0 + z1) / 2]);
   for (const [ax, az, bx, bz] of [[-1767.4, -1356.8, -1300.5, -1106.4], [-330.6, -1193.6, -533.9, -1149.9]]) {
     const len = Math.hypot(bx - ax, bz - az);
     assert.equal(mid.filter(([x, z]) => toSegment(x, z, ax, az, bx, bz) < 6 && ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / len > 5).length, 0);
@@ -110,7 +116,26 @@ test('the two-way highway has an edge line each side, broken where a street come
   assert.equal(mid.filter(([x, z]) => Math.hypot(x + 22.8, z + 1264.8) < 4.5).length, 0, 'clear of the mouth');
   assert.ok(by.some(([, z]) => z < -1270), 'the far side carries on');
   // every length of two-way highway has some
-  assert.deepEqual(spots('edge').map(s => s[2]).sort(), ['Bass Highway', 'Bass Highway', 'Bass Highway', 'Bass Highway', 'Bass Highway', 'Wonthaggi Road']);
+  assert.deepEqual(spots('edge').map(s => s[2]).filter(n => /Highway|Wonthaggi/.test(n)).sort(), ['Bass Highway', 'Bass Highway', 'Bass Highway', 'Bass Highway', 'Bass Highway', 'Wonthaggi Road']);
+});
+
+test("the big roundabout's edge lines are unbroken, and none stands on an island", async () => {
+  const { TOPS, RIMS } = await import('../town3d/inverloch-approach.mjs');
+  assert.equal(approach.length, 6);  // the outside of each road in and out: two a side on the highway, one each side to the north
+  for (const l of approach) assert.ok(l.reduce((n, p, i) => i ? n + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0, 0) > 100, 'each runs on, in one piece');
+  assert.equal(RIMS.length, 4); assert.ok(TOPS.length > 1000);  // four grass islands
+  const inside = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+  const rims = RIMS.map(r => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2] / 100, r[i * 2 + 1] / 100]));
+  for (const l of approach) for (const [x, z] of l) for (const r of rims) assert.ok(!inside(x, z, r), `an edge line on an island at ${x}, ${z}`);
+});
+
+test('round the big roundabout it is road or grass island everywhere between the outside lines, with no hole', async () => {
+  const { FILL, TOPS } = await import('../town3d/inverloch-approach.mjs'), hub = [-723.3, -1108.5], sealed = streets.filter(s => s.surf === 0);
+  const on = (P, x, z) => { for (let i = 0; i < P.length; i += 6) { const c = [0, 2, 4].map(a => { const j = i + a, k = i + (a + 2) % 6; return (P[k] - P[j]) * (z - P[j + 1]) - (P[k + 1] - P[j + 1]) * (x - P[j]); }); if (c.every(v => v >= -1e-6) || c.every(v => v <= 1e-6)) return true; } return false; };
+  for (const [x, z] of [[-726, -1139], [-721.5, -1140], [-704, -1081], [-751, -1098], [-694, -1119], [-760, -1100], [-690, -1121], [-728, -1160], [-692, -1070], [-655, -1012], [-725, -1240]]) {
+    const road = sealed.some(s => toStreet(x, z, s) < s.w / 2) || Math.abs(Math.hypot(x - hub[0], z - hub[1]) - 26) < 5;
+    assert.ok(road || on(FILL, x * 100, z * 100) || on(TOPS, x * 100, z * 100), `a hole at ${x}, ${z}`);
+  }
 });
 
 test('the file the town reads is what the planner works out now, stroke for stroke', async () => {
@@ -147,7 +172,7 @@ test('courts are left alone, and no street has two lines at one end', () => {
 
 test('the dashes the model leaves out are on the middle of a street that carries on', () => {
   assert.ok(plan.dashes.length > 140);
-  for (const [x0, z0, x1, z1] of plan.dashes) { assert.ok(Math.abs(Math.hypot(x1 - x0, z1 - z0) - 3) < .2); assert.ok(streets.some(s => s.surf === 0 && !(s.flags & 6) && s.w >= 6 && toStreet((x0 + x1) / 2, (z0 + z1) / 2, s) < .6), `at ${x0}, ${z0}`);
+  for (const [x0, z0, x1, z1] of plan.dashes) { assert.ok(Math.abs(Math.hypot(x1 - x0, z1 - z0) - (x0 === -99.66 ? 2.54 : 3)) < .2);  /* (the rest of the one the town centre's edge cuts) */ assert.ok(streets.some(s => s.surf === 0 && !(s.flags & 6) && s.w >= 6 && toStreet((x0 + x1) / 2, (z0 + z1) / 2, s) < .6), `at ${x0}, ${z0}`);
     // not in a give way line, nor on top of one another
     assert.ok(!plan.bars.some(b => toSegment((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, x0, z0, x1, z1) < .5), `through a line at ${x0}, ${z0}`); }
   for (let i = 0; i < plan.dashes.length; i++) for (let j = i + 1; j < plan.dashes.length; j++) assert.ok(Math.hypot(plan.dashes[i][0] - plan.dashes[j][0], plan.dashes[i][1] - plan.dashes[j][1]) > 3);
@@ -164,7 +189,7 @@ test('the lanes into a roundabout open out to the width of the street they come 
 });
 
 test('a centre line runs up to each island at the Bayview Avenue roundabout', () => {
-  const to = spots('to an island'); assert.equal(to.length, 4);
+  const to = spots('to an island').filter(([x, z]) => Math.hypot(x + 7.9, z + 607.9) < 80); assert.equal(to.length, 4);
   for (const [x, z] of to) { const d = Math.hypot(x + 7.9, z + 607.9); assert.ok(d > 17 && d < 40, `ends ${d.toFixed(1)} m from the middle`); }
 });
 

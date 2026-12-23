@@ -4662,6 +4662,38 @@ Cape to Cape Resilience Project, CC BY 4.0).
   planted in September 2026. 14 trees that stood on the old ridge are gone.
 - **Not surveyed:** exactly where the old bank stands, and how steep the sand is (1 in 5).
 
+## Inverloch: the surf beach car park (23 December 2026)
+
+Ash: "Fix the surf beach carpark. Use street view". It was two surfaces that didn't meet: the model's own lane, and a patch laid over the ground beside it
+(`surf-club-landward-arrival.mjs`), whose edge came out as saw teeth all along the lane. There were 8 painted bays, and the gravel path to the beach
+started in the middle of them.
+
+- **It's the 24th lot in `tools/inverloch/lots.py` now**, one surface with the lane cut out from under it, like the others; the patch is gone. The others'
+  bays are set out by rule. This one's were looked up on Google Street View (October 2025, from Surf Parade at both ends) and Google's satellite view, and
+  drawn by hand, good to a metre or two: in and out at the west with a give way sign and a curved centre line, in only at the east, 18 bays nose to the
+  scrub along Surf Parade, 7 and 6 nose to the club, 3 end on at the west. Nothing of Google's is in the repo.
+- **What a lot can have besides** (`LAID` in `lots.py`, laid by `more` in `inverloch-streets.mjs`): `aprons` (concrete, cut to the back of the kerb), `posts`,
+  `trees` and `scrub` (tea-tree), `accessible`, `things` (a trailer, picnic tables, bins, a give way sign, a notice board), `gone` (what else of the
+  model's to cut out), `free` (a bay kept empty), and a corner's fourth number 2: no kerb but a sandy shoulder.
+- **Estimated:** exactly which bay is the accessible one's neighbour, how tall the trees are, and what's parked where. The notice board has no words. Which way
+  you may drive at the east end is read from the arrow painted there.
+
+## Inverloch: the surf club (23 December 2026)
+
+Ash said yes to rebuilding it from Street View, then: "Only use new photos, it changes a lot", "Discard any photos from before 2022", "Don't use anything from
+that 2014 photo". It was the model's own grey box with a lookout tower on it, which the real one doesn't have.
+
+- **`town3d/inverloch-surf-club.mjs`** builds it: two wings of cream brick with blue-grey boards above, roofs that fall to the west, the brick tower between them
+  with the air conditioners in its open top, the canopy over the way in, the garage, the toilets, solar panels, and at the back two parts built out under
+  lower roofs and the deck with its tables. Also the water tank, the grey shed by the car park and the scrub on the bank. 9,758 triangles, one piece.
+- **Where it comes from:** OpenStreetMap's outline for where it stands. Google Street View, October 2025, for the car park side, its doors and windows worked out
+  from their angles (20 cm or so). Photos from the air for the beach side, roofs and deck: 2024, 2025, and the Bass Coast Post of 12 December 2025 (half a
+  metre). All looked at only, nothing copied into the repo. Where a photo's date couldn't be found, it wasn't used.
+- **A guess:** the window nearest the tower on the west wing is half behind a tree, the west end's windows are three of a size, and the deck's tables are about right in number.
+- **Its sign** is the red and yellow of the patrol flags. The club's badge is its own.
+- **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
+  If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
+
 ## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
 
 Ash, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new one, remove the old one.
@@ -4747,26 +4779,105 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Half the street-parked cars are in driveways, in Moorooka and Inverloch (23 December 2026)
+
+Ash: "Move about 50% of cars in Inverloch and moorooka to be in driveways rather than parked on the side of the road. Leave Logan untouched".
+
+- **Moorooka: 1,012 of 2,025** cars parked along a street; **Inverloch: 209 of 418.** The same cars, moved (same colour, same place in `cars`), so there's nothing more to draw. Logan's are as they were.
+- **Which:** the ones parked across somebody's driveway first (262 and 66), then by a hash. Each goes to the nearest free driveway, 40 m off as a rule in Moorooka and 62 m in Inverloch, 164 m at most.
+- **Where:** driveways are read off the ground plan. The whole car is on paving, lined up with the drive, at least 4.2 m in from the kerb so the footpath's clear, and off every building, fence, tree, yard thing and other car.
+  26 places in something only the app knows about (its own houses, or a steep drive) were thrown out by a check in the running game. Three in four are nose in.
+- **Tools:** `tools/ground/driveway_cars.py`, with `driveway_cars.js` for the check in the game. `drivewayCars` in `counts` says how many are done, so running it again does nothing.
+
+## Hitting cars and walls, the same in every town (23 December 2026)
+
+Ash: "Check the collision is consistent across the 3 models. Works best in Inverloch. Use that but turn handbrake on parked cars but don't do this if it uses a lot of memory or will cause lag. This should mean
+they still move but have some resistance. Make my car more effected by collision so it's roughly 50% of standard physics for my car. Decrease the effect on other cars so they get around 120%".
+
+- **Checked by crashing the same way in each** (square on, a metre off centre, side on, at 35 degrees, with and without the throttle, into the traffic, and at walls 0 to 70 degrees). Car on car was one piece of code
+  already and gave the same numbers. **Walls weren't:** Logan only looked at points of the car against its buildings, so corners went in. It has real outlines now (`townLoganSolid`: `T.carWalls` and `T.footWalls`),
+  made for each 50 m square as you come to it and dropped after 300 squares, as there are 170,000 buildings. On foot too: 484 walks at 160 buildings, none got in.
+- **A hit is two real bodies** (`crash` in `townCar`): weight, where they touch, how fast that spot closes, a spring of 0.3, scraping of 0.2, and both turn. What it does is then scaled by `SHOVE`: 0.5 to you, 1.2
+  to them. At 13.5 m/s into a parked car, a real one is left with 5.1 m/s, you with 9.3; theirs goes off at 9.8, for a real 8.2.
+- **You're affected in three ways:** the speed, a turn when it's off centre (`car.knocked`, gone in about half a second), and the engine at 0.4 for up to 0.7 s (`car.winded`): it used to have your speed back at once.
+- **The handbrake** (`HANDBRAKE`, 8 m/s2 along the wheels, 9 across) is on for anything parked; a car out of the traffic rolls (`ROLLS`, 4 along). Leaning on one, you feel its whole weight. They're four numbers: no memory,
+  and nothing worked out until you touch something.
+- **To change it:** `SHOVE.me` and `SHOVE.out`. `BS.town.car.shoveK` is the same object, for trying it live. Tests: `tools/test-inverloch-pushed-cars.mjs`.
+
+## Moorooka: tap a shop, and hours on the doors (23 December 2026)
+
+Ash: "Add slightly more detail to business around moorooka. Real detail not invented", then "I should only see the shop info screen if I click it and I'm close to the shop".
+
+- **The card is Inverloch's** (`inverloch-shops.mjs`, below), over Moorooka's fronts (`moorooka-shops.mjs`): 348 businesses, from `MOO_FRONTS`, each with its name, what it is and its address. It has
+  Brisbane's clock and Queensland's public holidays, the Ekka Wednesday included.
+- **Close by only, in both towns:** the card opens when you're within 5 m of the front (`CLOSE`; it was 8 until Ash, the same day, "make it 5"). From further off a tap walks you there.
+- **`DETAILS`** has the rest for 43 of them: hours, phone number, website or a line about it, each with `s`, who said so. **Nothing in it is a guess.** Days nobody gave hours for say "Not given" (`u`). A
+  shop nobody has said anything about has no more than its name and address.
+- **Where they came from, 23 December 2026:** the business's own website (Greencross, Commonwealth Bank, H&R Block, QML, Snap Fitness, Starbucks); Queensland Health's service finder (Inline Physio, Harry's Optometrist,
+  the chiropractor, Moorooka Dental Care's number); healthdirect (TerryWhite, the Medical Hub, David Stephensen); the Australian Good Food Guide (the Biltong & Jerky Shop, the Willow's meals); Must Do Brisbane (Roo
+  Kitchen, Botanicafé's number); Grocerize (Woolworths, Monday to Thursday only). From before: OpenStreetMap and Explore's list of places to eat (`MOO_FOOD`, 16 November 2026) and the Hey Moorooka
+  guide (November 2026). **Not Google listings: their terms don't allow a copy.**
+- **They disagree about:** Moorooka Dental Care (8 or 9 am, so it says to ring). Starbucks lists seven rows without days: five the same, taken as Monday to Friday.
+- **On the doors** (`doorPart`): the street number over the door and a plate with the hours and number, for shops with a glass front and something in `DETAILS`. The facts are real; where they sit on the door
+  is ours. One 1024-wide picture and one more thing to draw, for the whole street.
+- **To add or fix one:** its line in `DETAILS`, by the name on its sign. `node --test tools/test-inverloch-moorooka-shops.mjs`.
+
 ## Inverloch: tap a shop (22 December 2026)
 
 Ash, number 7 on the ideas list: tap a shop for its hours, its phone number and directions. `town3d/inverloch-shops.mjs` has all of it: 59 shops and places, the
 card, and what a tap lands on. Nothing is looked up as you play.
 
 - **Tapping.** `F.on.clickGo` (a quick tap, or a click with Simple controls) asks `T.shops.tap` once it knows no car or person is under the finger. Each shop has its front as a line along
-  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. The card comes up, and
-  you walk to the shop as before if it's more than a few steps off. Any other tap puts the card away, as do Esc, ×, and walking 60 m off.
+  the wall (`f`); the tap counts on the wall, or on the name board 2.6 m out, from the street side, up to 45 m off and with nothing in between. Within 5 m the card
+  comes up; from further off you walk to the shop (Ash, 23 December 2026). Any other tap puts the card away, as do Esc, ×, and walking 9 m off.
 - **The sticks.** No touch or pointer listeners of its own. With a thumb on a stick a tap opens nothing and the card doesn't come or go. The card is laid over the
   view, so the page keeps its size.
 - **Telling people:** a line on the phone's welcome card, and one in the controls list on a computer. No pop-up note (Ash, 26 November 2026: "The toasts are often annoying").
 - **Open now** goes by Melbourne time, not the player's own, and knows Victoria's public holidays. On one of those it only says open or closed if the shop has said what it does.
 - **Where the details came from** (`s`, printed on each card with the date): the shop's own website where it has one that gives them; else the Visit Inverloch guide
   (visitinverloch.co), Visit Bass Coast, newsXpress, Travel Victoria, Localsearch, Motel on A'Beckett's dining page, or OpenStreetMap. **Not Google listings: their terms don't allow a copy.**
-  34 have hours and 41 a phone number. Where nothing was found the card says so.
+  34 have hours and 42 a phone number. Where nothing was found the card says so.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
 - **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. `node --test tools/test-inverloch-shops.mjs` taps every one.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
-- **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli; Inverloch Fishing and Outdoors gives
-  8 Williams Street, where the model has Drift. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
+- **Doubtful, as the websites and the signs disagree:** Dot + Lu gives 12 Williams Street, not A'Beckett; The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
+  is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
+
+## The pencil's close button, a road without lines, and Your character first (23 December 2026)
+
+Ash, with a picture of the pencil's button showing through under its tools: "Fix btn under menu. Make it just a close btn to turn off", "I want to be able to draw a road without lines", "Move adjust character
+to top of settings", and "'Like Google Maps.' Rather than the word simple". In every town:
+
+- **The tools have a cross** (`bsAdminX`) beside Save. The pencil (`bsEditBtn`) is out of sight while they're open, and back when they close.
+- **Road** has Lines or No lines in Inverloch, remembered on the device. No lines puts `n: 1` on the stroke (`{k: 2, w, p, n: 1}`): `tidy`, `lines` in `townEditsShim` and
+  `tools/town/add_edits.py` know it, and the Worker keeps whatever it's sent. In Moorooka and Logan a drawn road never had any.
+- **Your character** (what you play as, your name and colour, your height) is the first thing in Settings, over New to check.
+- The Simple controls are called **Like Google Maps** on the start card and in Settings.
+
+## Inverloch: the shops' awnings, windows and signs (23 December 2026)
+
+Ash, on Hopetoun Street: "Fix overlapping objects and scan for other occurrences", then of the long verandah on Williams Street "Another doub render. Scan plz for more". The model draws every shop
+within 420 m of the clock from one recipe, so one mistake was on all of them. All of these are patches on the built model (`tools/lidar/model_lidar.py`):
+
+- **Awnings** (`apply_awnings`): the slab ended exactly at the front of the board that hangs on it. It stops 4 cm behind it now, and its back goes 5 cm into the wall. The board has a top and an underside.
+- **Windows** (`apply_windows`): the bars down the glass, and everything on the shelves, were at one depth. Bars are 2.4 cm in front, and things on a shelf take turns 1.2 cm apart.
+- **Splitter islands** at the roundabouts (`apply_windows` too): the grass is 2 cm proud of the kerb, not level with it.
+- **Smaller ones the check found:** porch posts flush with the front of the deck, the band round a moored fishing boat (`apply_bits`), Alex Scott's parapet level with the roof behind
+  it, the hotel's skirting at its corner, and the edge of the Hub's roof.
+- **`FLICKER_EACH=3 node tools/flicker/check.js inverloch ...`** looks at three places for each pair of colours, not every one. 500 m round the clock took 15 minutes without a graphics chip, not hours.
+  Left as they are: views from inside Rescue 31's hull and inside a wall, where nobody stands, and specks under 100 pixels.
+
+The angled bays outside Inlet Fish & Chips (`bays` in `invCentreFootpaths`) lean the way the traffic on that side comes: `skew` is negative for a row that runs from a to c with the traffic. Ash:
+"Abeckett St parking gone American". All 1,697 parked cars were checked against the street beside them: those four were the only ones on a street the wrong way.
+
+And the shops at the corner of A'Beckett and Williams Streets (`ROWS` in `app.html`). Ash: "Move the veradana up a bit more, more the sign with it. Around the corner aswell. Slice bakery, make the
+sign straight".
+
+- `up` on a row lifts its verandah and signs (0.42 m here; the hotel across the street keeps its own).
+- `level` on a shop puts everything over the glass at one height, the footpath's half way along it. Everything there follows the ground at each corner, and Williams Street climbs 1.2 m past these
+  shops, so their signs leaned with it. Each shop is a step up from the last.
+- `post` stands a row on its own posts, at the verandah's front edge. The model's own posts there are gone (`apply_corner_posts`): they stopped half a metre short of the verandah.
+- **Ray White Inverloch** is where the model had Drift (Ash: "Drift Inverloch should be ray white"), in plain lettering, not its logo.
 
 ## Inverloch: less lag in the main street, and quicker to open (22 December 2026)
 
@@ -4786,7 +4897,7 @@ Pictures of 24 places before and after, clouds held still, are the same but for 
   Not joined: pictures, glowing things, road paint, asphalt, `onMesh`, metal, anything parked out of sight, and lists marked `apart` (**mark anything that moves
   every frame**). Handles still work: a joined part that's moved, lit or removed later is taken out of its big piece first, which is slow.
 - **Two footpaths were 430,000 triangles** and nine seconds of the opening, in a slow test browser: the car park by the surf club and Outrigger Reserve's
-  path (`surf-club-landward-arrival.mjs`, `outrigger-public-path.mjs`). They halved each triangle until it fitted the ground to a millimetre, and where the
+  path (`surf-club-landward-arrival.mjs`, gone since 23 December 2026, and `outrigger-public-path.mjs`). They halved each triangle until it fitted the ground to a millimetre, and where the
   ground steps up to a road it never does, so they went on halving along every kerb. They stop at 45 cm now: 30,000 triangles, 0.4 s.
 - **What's too small to see isn't drawn** (`smallThings`): less than a pixel and a half tall on the screen. About 160 pieces from the main street.
 - **The moving things at 11 Norman Road** (124 pieces, 1.4 km from the shops) were moved and drawn every frame from anywhere. From 900 m they rest.
@@ -4806,3 +4917,91 @@ Williams Street, the Esplanade Hotel's corner and Ramsey Boulevard were each in 
 (`INV_PAVE_CLEAR`) and each place is one piece from the wall to the kerb (`invCentreFootpaths`). How it works, and what to look out for when
 adding a shop with paving in front, is in [inverloch-footpaths.md](inverloch-footpaths.md): in short, clear the model's path first, lay
 one piece, and don't add a slab of its own for each shop.
+
+## Inverloch: where people walk, Reilly Street's kerb, the Espy's road line and Rescue 31 (23 December 2026)
+
+- **People** (Ash: "In Inverloch now the footpaths have been updated, update how the pedestrians walk"). They paced lines 2.2 m out from the old
+  shopfronts, by then through parking bays. `inverloch-walks.json` is every footpath in town as joined-up lines, 44 km in 35 KB: round the centre it's worked
+  out from what the town really has on the ground, elsewhere from the mapped footpaths, cut at every street. **After changing a footpath, run
+  `tools/walkers/inverloch_surfaces.js` and `inverloch_walks.py` again and raise its `?v=`** (`tools/test-inverloch-walks.mjs` checks both). `townWalkers` takes
+  any way at a join, keeps left, and keeps ten people (six on a phone) within 190 m of you. Eight of the model's own people stood on asphalt and are left out (`strays`).
+- **Reilly Street across from FoodWorks** ("Fix footpath and car"): the town centre's street was narrower than the model's where they meet, so its kerbs
+  stopped 65 cm (west) and 26 cm (east) out in the road. They ease out over the last 13 m (`reillyLayout`, `join`). The yellow car was right; the kerb wasn't.
+- **A'Beckett Street outside the Esplanade Hotel** ("Fix this road line"): the centre's edge cut a dash to a stub. `invABeckettJoin` lays the whole of it.
+- **Rescue 31** (`townSesParts("boat")`): rebuilt from Ash's photo from above. The back deck is open now, 62 cm down, so the boat lifts and noses up less at
+  speed: keep its floor (`FLOOR`) over the water if you change how it rides.
+
+## Inverloch: the big roundabout's approaches (23 December 2026)
+
+Ash, with four pictures of Powlett Street's roundabout and the highway either side: "Fix how the road connects and the lines", "Fix grass rendering on concrete",
+"Barrier is too high", "I don't like the gravel look, use grass or road as appropriate".
+
+- **What was wrong:** the islands were pale concrete 0.6 m over the road (so the ground didn't come up through them), each side's lines came from a different place and
+  didn't meet, and where two lanes became one road the asphalt pinched to 5 m.
+- **`tools/inverloch/approaches.py`** works it all out from the streets' own points: the asphalt that rounds the outside edge off, the islands (what's left between the
+  lanes, 0.3 m clear, noses ended where they're 0.6 m wide) and the edge lines (0.5 m in from the asphalt's edge, handed over to `invBassHighway`'s at x -868 and -570).
+  It writes `town3d/inverloch-approach.mjs`, built by `installApproach` in `inverloch-streets.mjs`, and `tools/inverloch/approach-edges.json`, which `road-lines.mjs` paints.
+  **After changing a street round there, run it, then `road-lines.mjs`, then `kerbs.py`.** `--plot out.png` draws it.
+- The islands are the lawn's own material, 15 cm over the road with a kerb. The model's own splitter islands there are left out (`globalThis.anOwnIslands`, bundle patch
+  `apply_own_islands` in `tools/lidar/model_lidar.py`).
+- The one-way halves of Powlett Street and Inverloch-Kongwak Road are 8.5 m wide in `town.json` (they were 5), the width of the road they join. The traffic keeps left in them.
+- The Kongwak road has edge lines all the way north, as the highway does.
+- **`HOLLOW`** in the same file: a hole in the asphalt between three lanes at the end of A'Beckett Street, where the pale ground showed.
+- Tests: `tools/test-inverloch-road-paint.cjs` (no gap in a line, no line on an island, no hole between the outside lines) and `tools/test-inverloch-highway.cjs`.
+## What costs a phone the most, and lighter shadows (23 December 2026)
+
+Ash: "Do a memory scan for me on what causes lag. I'm interested in shadows. Can we dial that down on anything other than ultra". Counted with
+`node tools/usage/town-cost.js <port> <town> <level>` (every picture, shape and draw the page hands the graphics chip, at phone size, averaged over nine views on foot; Logan's is
+from where it starts). It counts work, not frames a second: the test browser has no graphics chip of its own. MB are the graphics chip's.
+
+| | draws a frame (for shadows) | thousand triangles (for shadows) | pictures, MB (shadows) | shapes, MB |
+|---|---|---|---|---|
+| Inverloch Low | 182 | 1,057 | 121 | 124 |
+| Inverloch Medium | 319 (124) | 1,558 (450) | 169 (32) | 126 |
+| Inverloch High | 350 (130) | 2,011 (535) | 265 (128) | 150 |
+| Inverloch Ultra | 372 (127) | 2,046 (538) | 265 (128) | 152 |
+| Moorooka Low | 106 | 646 | 248 | 98 |
+| Moorooka Medium | 242 (106) | 1,248 (520) | 300 (32) | 117 |
+| Moorooka High | 280 (117) | 1,640 (574) | 331 (32) | 157 |
+| Logan Low | 358 | 1,588 | 56 | 132 |
+| Logan Medium | 404 (40) | 3,437 (708) | 88 (32) | 191 |
+
+On top of that, how many dots are drawn: Low is 1 dot for each point of the screen each way (0.6 in Inverloch), Medium 1.15 to 1.3, High and Ultra 2, so High draws 2.4 times as many as
+Medium.
+
+**Shadows** (`tools/town/shadows.py`, patched into the three models; run it again after a rebuild):
+
+| | before | now |
+|---|---|---|
+| High, Inverloch and Logan | 4096 points across, 128 MB | 2048, 32 MB (Moorooka's already was) |
+| Medium, every town | 2048 over 180 m, 32 MB | 1024 over 110 m, 8 MB |
+| Inverloch Medium, drawn for shadows | 124 pieces, 450,000 triangles | 86, 411,000 |
+| Moorooka Medium | 106, 520,000 | 72, 452,000 |
+| Logan Medium | 40, 708,000 | 25, 629,000 |
+
+Ultra is untouched. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
+middle of a game.
+
+**Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
+stick dropped, so one at a time, each tried on Ash's iPhone.
+
+## Moorooka Square's corner: on the ground, and solid (23 December 2026)
+
+Ash, with a picture from Durack Street: "Fix up this area and add collision".
+
+- **What was wrong:** the clinics stand over an undercroft, and the survey's 5 m grid carried its hole out under the planters and the footpath, 2 m deep at
+  the planters and 40 cm at the kerb. So the pavement, a slab of the model's own, hung in the air with no end to it, and you walked through it, not on it.
+- **`tools/moorooka/square_corner.py`** raises `height.png` there to the road's level (46 spots) and patches the model (`?v=105`): the pavement goes round the
+  corner in one piece with a kerb, and slopes down to Durack Street's footpath. The signals moved off the sign's letters. Run both again after a rebuild.
+- **`mooSquare`** (`app.html`) has the same measurements: what's solid (the clinics' wing isn't in the survey's outline of the centre, so it wasn't) and what
+  you stand on, the steps and the landing by the doors included.
+- People walking about, in every town, stand on whatever's laid there (`T.footY`), not on the ground under it.
+
+## Inverloch's boat ramp, right across (23 December 2026)
+
+Ash: "Wider and fix broken concrete. Invy boat ramp. Also move the rocks to the left of here off the footpath", then "Fix broken concrete, boat ramp a tiny bit wider to the right".
+
+- The ramp (`RAMP` in `inverloch-streets.mjs`) runs from under the jetty's side to under the timber pier's: 9.2 m, where it was 7.6 with a strip of grass by the jetty.
+- The broken concrete was the path on to the jetty. It was a flat block whose top was level while the ground under it isn't, so grass came through, more at Ultra, where the ground is drawn finer.
+  It's laid with the ramp now, in small pieces that follow the ground as it's drawn.
+- The rocks' dark wall stands clear of the foreshore footpath (`ROCKS`).
