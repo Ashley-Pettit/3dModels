@@ -13366,7 +13366,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=36", assets: TOWN3D, place: "inv", pre: ["town.json?v=9be1f96e", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=37", assets: TOWN3D, place: "inv", pre: ["town.json?v=9be1f96e", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13873,7 +13873,11 @@ const handle = async (m, post) => {
     // level after that, with never a second model built beside it (Ash, 11 December 2026: "Crashed Logan")
     const loganPhone = cfg.place === "logan" && touch;
     const target = manual ? initialPreset : known || (loganPhone ? "low" : best);
-    const direct = manual || target === "low" || loganPhone || (seen.q === target && seen.ms < 5000);
+    // (on a phone, always straight on it: never Low first and then a second whole town built beside it. That second build starts 3.5 s into the game, under
+    // your thumbs, and holds both towns in memory at once. It hung on whether the last visit opened in under 5 s, so a run of new versions, each one a slow first
+    // open, set it off in Moorooka and Inverloch together with nothing changed in Moorooka. Ash, 23 December 2026: "when it drops in Inverloch it also drops in
+    // moorooka", of the Move stick)
+    const direct = manual || target === "low" || touch || (seen.q === target && seen.ms < 5000);
     const first = direct ? target : "low";
     // Inverloch's ground is measured every 10 m on High and every 20 m on Low and Medium. A computer opens on Low and swaps High in a few seconds later, and
     // what the app had laid by then (kerbs, driveways, asphalt, everything with a height of its own) stayed at Low's heights: the ground came up over the
@@ -14142,8 +14146,9 @@ const handle = async (m, post) => {
     // a fixed level is drawn at its full sharpness, and held there (window.anResLock, read in the model: tools/town/sharpness.py)
     const fullSharp = () => { try { const d = cur?.lgDebug?.(); if (d?.renderer && d.pixelRatioMax && d.pixelRatio < d.pixelRatioMax) { d.pixelRatio = d.pixelRatioMax; d.upAfter = 0; d.renderer.setPixelRatio(d.pixelRatio); d.resize?.(); } } catch {} };
     // whether a step to `to` can happen now, or only from the next visit: Inverloch's Low and Medium change in place; elsewhere a step builds a
-    // second model beside the first, as the opening step up does, which a phone does up or down (not in Logan, where two at once has closed it)
-    const stepNow = to => (graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) || !loganPhone;
+    // second model beside the first, so on a phone it's from the next visit in every town (Logan's was already, where two at once has closed it; the rest since
+    // 23 December 2026, for the Move stick: see `direct`). The sharpness still goes up and down as you play
+    const stepNow = to => (graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) || !touch;
     const autoStep = async to => {
       if (stepNow(to)) {
         await waitForControls(); if (!currentTown() || lock || pendingQuality || next || activeQuality === to) return;
@@ -26707,6 +26712,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["The Move stick (try it on your iPhone)", "On a phone the town opens once, at its own level, and never builds a second copy of itself while you play. The Glade waits until your thumbs are off the sticks before it loads. You're standing where it starts to load: hold Move and walk to the Soundshell, then lift your thumb and it goes in", -205, -318, -2.13, 0],
     ["Driveways tidied up", "Albatross Drive, where your picture was: straight sides and one even slope from the garage to the kerb, over the footpath, with the grass brought up to the edges. 120 of them around town are done", -2027.2, -737.5, -2.641, -0.12],
     ["No jagged bits in the grass", "A'Beckett Street, up the hill from Alma Street, where your picture was: the grass between the footpath and the kerb has straight edges again. The old concrete was coming up through it", -300, -366, 1.406, -0.15],
     ["No lawn coming up through concrete", "Driveways, yards and patios all over Inverloch had jagged patches of grass or bare ground in the middle, where the ground is lumpy. They lie over the lumps now. This yard had the biggest, 63 square metres", -1040, -611, 0.656, -0.25],
@@ -27145,6 +27151,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The Move stick (try it on your iPhone)", "On a phone the town opens once, at its own level, and never builds a second copy of itself while you play. Reload the page, then hold Move as soon as the loading screen goes and keep walking for 20 seconds", -168.7, -278.9, 0.265, -0.05],
     ["See the pipes: it follows the ground", "Press Pipes, then See the pipes through your camera, out on the street on your phone. The camera now watches the ground go by, so the lines should stay put as you walk, turn, step sideways or back. Calibrate on one lid, walk to another and mark that too: that sets which way you face. The pipes are see-through, say how deep they are where the records do, and have arrows for the way they fall", -168.7, -278.9, 0.265, -0.05],
     ["Moorooka Prime's loading screen", "Reload the page: it says Moorooka Prime now, over a picture of the vet's joke sign on Beaudesert Road. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["A friend in Free view", "When someone in town with you goes to Free view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Free view'. Their player still stands where they left it. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
@@ -31148,24 +31155,27 @@ const handle = async (m, post) => {
   // ---- the Glade, fetched and put in once you're near it (see INV_GLADE_CLEARINGS). T.gladeLoad() does it, once, and its promise says
   // whether the Glade is in; T.gladeLoad.near(), asked every frame, looks twice a second and starts it within INV_GLADE_NEAR metres of the
   // Soundshell, once the loading screen has gone, and never in the middle of a race or a T-rex fight (it waits for those to finish). Each
-  // step waits for the next frame, so no one frame does it all. The picnic shelter standing in for the Soundshell goes as it goes in; if
+  // step waits for the next frame, so no one frame does it all, and for your thumbs to be off the sticks and the view (Ash, 23 December 2026, "Darn
+  // joystick bug is back for Inverloch": it was fetched, built and put on the graphics chip under a held thumb as you walked up). The picnic shelter standing in for the Soundshell goes as it goes in; if
   // the files can't be fetched, the shelter stays and it's tried again a minute later
   // (get: how the Glade's module is fetched; tools/test-inverloch-glade-lazy.mjs hands in its own)
   function invGladeLoad(T, m, cfg, get = base => import(new URL("glade-foreshore.mjs", base))) {
     const base = new URL(cfg.assets, document.baseURI), frame = () => new Promise(ok => requestAnimationFrame(() => ok()));
     let p = null, failedAt = -Infinity, nextLook = 0;
-    const gone = () => T.dead || BS.town !== T;
+    const gone = () => T.dead || BS.town !== T, thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size;
+    const still = async () => { do await frame(); while (!gone() && thumbs()); };
     const load = () => p ||= (async () => {
-      const mod = await get(base), kit = await mod.loadGlade(base);
-      await frame(); if (gone()) return false;
+      const mod = await get(base); await still(); if (gone()) return false;
+      const kit = await mod.loadGlade(base);
+      await still(); if (gone()) return false;
       const layout = mod.installGlade(BS.B.THREE, kit, T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
-      await frame(); if (gone()) return false;
+      await still(); if (gone()) return false;
       T.gladeShelter?.remove(); T.gladeShelter = null;
       layout.install(T.pair.cur); T.glade = layout;
       try { T.gladeBtn = invGladeMarketButton(T, m); } catch (e) { T.gladeBtn = null; console.warn("Inverloch: the Glade's market day button couldn't be put up", e); }
       return true; })().catch(error => { console.warn("Inverloch: the Glade couldn't be loaded", error); p = null; failedAt = performance.now(); return false; });
     load.near = () => { const now = performance.now(); if (p || T.glade || now < nextLook) return; nextLook = now + 500;
-      if (exLoad || !T.on || now - failedAt < 60000 || T.race?.active?.() || T.car?.rexInfo?.()?.live) return;
+      if (exLoad || !T.on || now - failedAt < 60000 || T.race?.active?.() || T.car?.rexInfo?.()?.live || thumbs()) return;
       const at = BS.fly?.pos; if (at && Math.hypot(at.x - INV_GLADE_AT[0], at.z - INV_GLADE_AT[1], Math.max(0, at.y - 8)) < INV_GLADE_NEAR) load(); };
     return load;
   }

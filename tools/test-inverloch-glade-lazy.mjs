@@ -68,6 +68,21 @@ test('the Glade is fetched within 250 m of the Soundshell, once the loading scre
   assert.equal(w.calls.get, 1, 'only once');
 });
 
+test('nothing of it is started, built or put in under a held thumb', async () => {
+  const w = setup(); let held = true; w.T.pair.cur.id = 'model';
+  w.ctx.BS.fly.joys = [{ held: () => held }]; w.at(20, -190);
+  w.tick(600); await w.settle(); assert.equal(w.calls.get, 0, 'not started');
+  held = false; w.tick(600); held = true; await w.settle();
+  assert.equal(w.calls.get, 1); assert.deepEqual(w.calls.install, [], 'a thumb back on the stick: it holds off'); assert.equal(w.calls.removed, 0);
+  held = false; await w.settle(); await w.settle();
+  assert.equal(w.T.glade, w.layout, 'and goes in once it lifts');
+});
+
+test('a phone never builds a second whole town beside the first by itself', () => {
+  assert.match(host, /const direct = manual \|\| target === "low" \|\| touch \|\|/);
+  assert.match(host, /const stepNow = to => .*\|\| !touch;/);
+});
+
 test('it waits for a race or a T-rex fight to finish', async () => {
   const w = setup(); w.at(20, -190);
   w.T.race = { active: () => true }; w.tick(600); await w.settle();
