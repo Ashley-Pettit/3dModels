@@ -22,6 +22,8 @@ const main = async () => {
   const caps = { platformName: "iOS", "appium:automationName": "XCUITest", "appium:bundleId": "com.apple.mobilesafari", "appium:noReset": true, "appium:newCommandTimeout": 900, "appium:wdaLaunchTimeout": 600000, "appium:useNewWDA": false, "appium:waitForIdleTimeout": 0, ...(UDID ? { "appium:udid": UDID } : {}), ...JSON.parse(process.env.CAPS || "{}") };
   const s = await wd("POST", "/session", { capabilities: { alwaysMatch: caps, firstMatch: [{}] } }, 1200000); sid = s.sessionId; say("session on", s.capabilities?.["appium:deviceName"] || s.capabilities?.deviceName, "iOS", s.capabilities?.["appium:platformVersion"] || s.capabilities?.platformVersion);
   await S("POST", "/appium/settings", { settings: { waitForIdleTimeout: 0, animationCoolOffTimeout: 0 } }).catch(() => {});
+  // Safari's own first-time tips sit over the page's buttons: shut them on the small page, before the town is open
+  for (let k = 0; k < 3; k++) { try { const e = await S("POST", "/element", { using: "-ios class chain", value: '**/XCUIElementTypeButton[`label IN {"Close", "Dismiss", "Continue", "Not Now", "Got It"}`]' }, 60000); await S("POST", `/element/${Object.values(e)[0]}/click`, {}, 60000); say("shut a Safari tip"); await sleep(1500); } catch { break; } } await shot("safari");
   const results = [];
   for (const town of towns.split(",")) for (const build of builds.split(",")) { try {
     say(town, build); await open(`${BASE}/${build}/3dModels/${town}/explore/?t=${Date.now()}`); const t0 = Date.now(); let st = null;
