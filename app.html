@@ -22351,6 +22351,12 @@ const handle = async (m, post) => {
             else if (back.from === "lidar") setTimeout(() => toast("Back from the LiDAR, where you were looking.", 2600, true), 1200);
             else setTimeout(() => toast(back.again ? "The phone reloaded the page (most likely low on memory). You're back where you were."
               : "The page reloaded: refreshed, or the phone ran low on memory. You're back where you were.", 4200, true), 1500); } }
+        // opened from a link to a spot (Ash, 23 December 2026: "Create a link to load at specific location /view? .../lions-den. Add the common
+        // places"): ?at=x,z,yaw,pitch in model metres puts you there on foot, looking that way; a fifth number, metres above the ground, is a
+        // look from the air in Free view. The short addresses (/lions-den/ and the like) come here too: build.py makes them from
+        // local/inv/places.json. Used once and taken off the address, so a reload puts you back where you've got to
+        { const at = townAtLink(location.search); if (at) { const qs = new URLSearchParams(location.search); qs.delete("at"); try { history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } catch {}
+          const lim = at.up ? outer : inner; if (at.x > lim[0] && at.x < lim[1] && at.z > lim[2] && at.z < lim[3]) { T.tween = null; T.restored = true; if (T.walk !== !at.up) setMode(!at.up); if (!at.up) F.home = null; F.pos.set(at.x, at.up ? m.groundAt(at.x, at.z) + at.up : ground(at.x, at.z) + F.eye, at.z); F.yaw = at.yaw; F.pitch = at.pitch; } } }
         const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } if (!T.on || T.tween) return;
           const W = T.car?.in ? T.car.where?.() : null, r2 = v => Math.round(v * 100) / 100;
           const here = W && Number.isFinite(W.x) ? { x: r2(W.x + Math.cos(W.heading || 0) * 2.6), y: 0, z: r2(W.z - Math.sin(W.heading || 0) * 2.6), yaw: r2((W.heading || 0) + Math.PI), pitch: -0.04, walk: true }
@@ -26584,6 +26590,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Links straight to a place", "Open https://inverloch.prime3d.au/lions-den and you're here, looking at the Lions Den. 25 places have one, with their own picture when you share them: skate-park, jetty, espy, clock, dinosaur and more. For anywhere else, tap Join a friend, then Link to this spot", -175.4, -601.5, 0.864, 0.03],
     ["Dinosaur facts in two halves on a phone", "Call the Qantassaurus (Dino, come!) on a phone and walk with him: a long fact comes up in two parts, one after the other, so each covers about half as much of the screen. The same as before on a computer", -70.27, -279.35, 2.2, -0.15],
     ["The Qantassaurus is life size and follows you", "About 1.8 m long and 1 m tall now, like the real one, and he isn't ridden any more. Press Dino, come! (H) and he walks with you, a little way ahead, round walls and fences, and catches up if you drive off. Dino, home sends him back to the Environment Centre. The dinosaur facts come up while he's with you", -70.27, -279.35, 2.2, -0.15],
     ["The golden plane is a secret now", "It's hidden until someone unlocks it with the golden possum mission: be the possum, run through the gold ring here, then six rings over the roofs in a minute. After that it's there every visit, and GPS has the way to it. Your own jump to it (Settings, Admin) brings it out for that visit", -1589, 380, 0.785, -0.12],
@@ -26854,6 +26861,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Link to this spot", "Tap Join a friend, then Link to this spot: it copies (or shares, on a phone) a link that opens the town right where you're standing, looking the same way. From Free view it opens at the same height", 5754.2, -13194.7, 0.292, -0.05],
     ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", 5754.2, -13194.7, 0.292, -0.05],
     ["Race your friends again", "Open GPS, pick Race around Logan, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", 5754.2, -13194.7, 0.292, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", 390.5, 44.5, -2.486, -0.12],
@@ -26939,6 +26947,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Link to this spot", "Tap Join a friend, then Link to this spot: it copies (or shares, on a phone) a link that opens the town right where you're standing, looking the same way. From Free view it opens at the same height", -168.7, -278.9, 0.265, -0.05],
     ["The 360 button, back in the row", "Riding in a friend's car on a computer, 360 (X) is on the right of Boost them, with Jump and Get out. It was floating in the middle of the screen, over the car. On a phone it's where it was. It needs a friend driving", -168.7, -278.9, 0.265, -0.05],
     ["Race your friends again", "Open GPS, pick Race around Moorooka, then Start the race. Someone else in town is put on the grid beside you, you see each other's places all the way round, and the EMP, the joke, the magnet and the rest reach them, once each. From 11 December a race started for you alone and no one else heard about it. A race invite link sits a friend in a car at the start line again, too", -168.7, -278.9, 0.265, -0.05],
     ["Edit menu: put more in", "Play as the construction worker and open the pencil. Things has a bench, a bin, a picnic table, a fence, a hedge, a power pole, two signs, a bollard and the street light. Tap by the end of a fence and the next piece joins on. Remove takes out anything drawn, by anyone, and Undo brings back what you took out", -223.64, -466.56, 1.401, -.06],
@@ -64600,6 +64609,9 @@ float anNoise(vec2 p) {
       const url = townShareUrl("join", { join: id || "1", from: nm }) || u.href, text = `${nm || "A friend"} has invited you to explore ${TOWN_NAME} in 3D with them. Open this and you'll go straight to where they are.`;
       if (navigator.share) { try { await navigator.share({ title: `Join ${nm || "me"} in ${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Invite link copied. Paste it to them.", 2800, true); } catch { toast(`Send them this link: ${url}`, 8000, true); } };
+    const invSpot = async () => { invClose(); const url = townShareUrl("view", { at: townSpotNow(T, F) }), text = `Have a look at this spot in ${TOWN_NAME} in 3D:`; if (!url) return toast("Links to a spot can't be made from this copy of the app.", 2800, true);
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(url); toast("Link to this spot copied.", 2400, true); } catch { toast(`The link to this spot: ${url}`, 8000, true); } };
     // straight to someone: beside them, or in with them as a passenger if they're in something
     const invGo = q => { invClose(); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
       const how = P.list().some(v => v.id === q.id) ? T.joinPlayer?.(q.id) : null; toast(how === "ride" ? `You're riding with ${q.name}.` : how ? `You're with ${q.name}.` : `Couldn't find ${q.name} just now. They may have left.`, 2800, true); };
@@ -64629,6 +64641,7 @@ float anNoise(vec2 p) {
         go.type = here.type = "button"; go.setAttribute("aria-label", `Go to ${q.name}`); here.setAttribute("aria-label", `Bring ${q.name} here`); go.onclick = () => { go.blur(); invGo(q); }; here.onclick = () => { here.blur(); invAsk(q.id); }; row.append(t, go, here); items.push(row); }
       if (L.length > 1) item("", "Bring everyone here", `${L.length} ${exSay("players", "people")}`, () => invAsk(null));
       item("link", "Send a link", "Brings them to you", invLink);
+      item("link", "Link to this spot", "Opens right here, looking this way", invSpot);  // (it works later too, when you're not here)
       const sh = el("div", "bs-invite-share"); sh.append(...share);
       invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
         ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
@@ -81440,6 +81453,11 @@ float anNoise(vec2 p) {
   // build.py): it holds the picture and words a message shows, then opens the town. The town's own page is nearly 8 MB, more than Messages
   // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
   // links like this it looks nice"). null where there's no such page (the beta, a copy on a computer): the old link does
+  // the spot in a link's ?at=x,z,yaw,pitch[,metres up], or null if it isn't one; and the same for where you are now (townSpotNow)
+  function townAtLink(search) { const v = (new URLSearchParams(search).get("at") || "").split(",").map(q => q.trim() === "" ? NaN : Number(q)); if (v.length < 3 || v.length > 5 || !v.every(Number.isFinite)) return null;
+    const [x, z, yaw, pitch = 0, up = 0] = v; return { x, z, yaw, pitch: bsClamp(pitch, -1.5, 1.2), up: up > 0 ? bsClamp(up, 1, 3000) : 0 }; }
+  function townSpotNow(T, F) { const m = T.model, W = T.car?.in ? T.car.where?.() : null, x = W?.x ?? F.pos.x, z = W?.z ?? F.pos.z, up = T.walk || W ? 0 : F.pos.y - m.groundAt(x, z), n = (v, k) => String(+v.toFixed(k));
+    return [n(x, 1), n(z, 1), n(Math.atan2(Math.sin(F.yaw), Math.cos(F.yaw)), 2), n(W ? 0 : F.pitch, 2), ...(up > 0 ? [n(Math.max(1, up), 0)] : [])].join(","); }
   function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
     const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
     const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
