@@ -406,6 +406,26 @@ def apply_bits(b):
     return b
 
 
+PARK_MARK = "/*anPark1*/"
+
+
+def apply_park_flat(b):
+    """Inverloch's: a parked car stands on all four wheels at one height. Over a thousand of the 1,814 stood with two wheels past the edge of the asphalt, 0.3 m
+    lower, and leaned over it (Ash, 23 December 2026, with a picture of one half up on a footpath: "Fix this parked car"). A car whose middle is on the road is
+    moved sideways, no more than it needs (nearly all 0.3 m), until all four wheels are on it, and one whose middle is off it until they're all off. Only where
+    it's drawn: its place in the list, which edits and other players know it by, stays."""
+    if PARK_MARK in b:
+        return b
+    r = re.compile(r"(\{x:([\w$]+),z:([\w$]+),heading:([\w$]+),colour:[\w$]+\}=[\w$]+,([\w$]+)=)this\.sit\(\2,\3,\4,\.02\)")
+    if len(r.findall(b)) != 1 or b.count("addParkedShape(t,e){") != 1:
+        raise SystemExit("Can't find where the parked cars are stood (%d matches)." % len(r.findall(b)))
+    b = r.sub(lambda m: m.group(1) + "this.anPark(%s,%s,%s)" % (m.group(2), m.group(3), m.group(4)), b, count=1)
+    return b.replace("addParkedShape(t,e){", PARK_MARK + "anPark(t,e,n){const s=Math.sin(n),r=Math.cos(n),o=(l,c)=>this.roadSurfaceAt(l,c)!=null,"
+                     "a=l=>{let c=0;for(const h of[1.3,-1.3])for(const u of[.8,-.8])o(t+r*l+s*h+r*u,e-s*l+r*h-s*u)&&c++;return c},i=a(0);let d=0;"
+                     "if(i>0&&i<4){const l=o(t,e)?4:0;t:for(let c=.1;c<1.65;c+=.1)for(const h of[c,-c])if(a(h)===l){d=h;break t}}"
+                     "return this.sit(t+r*d,e-s*d,n,.02)}addParkedShape(t,e){", 1)
+
+
 ISLANDS_MARK = "/*anOwnIslands1*/"
 
 
@@ -482,7 +502,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))
+            out = apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
