@@ -26,7 +26,7 @@ test('Powlett roundabout has clockwise traffic and four single-lane links to the
     const r = from(x,z).find(q => names[q[4]] === name && q[5].at(-2) === u && q[5].at(-1) === v);
     assert.ok(r, name);
     assert.equal(r[2] & 4, 4);
-    assert.equal(r[3], 50);
+    assert.equal(r[3], 85);  // (as wide as the road they join, so the asphalt doesn't pinch there: 23 December 2026)
   }
   const version = createHash('sha256').update(data).digest('hex').slice(0,8);
   assert.ok(app.includes('town.json?v=' + version), 'refresh the cached road network');
@@ -43,12 +43,13 @@ test('the seal meets both ends of the divided road and leaves the roundabout law
     roadSurfaceAt(x,z) { return this.groundAt(x,z)+.34; },
     addParts(p) { parts = p; },
   };
-  // Only inspect the seal, paint and perimeter. The browser triangulates the concrete tops.
+  // The islands, their kerbs and the approaches' lines are inverloch-approach.mjs's since 23 December 2026: only the seal and the paint further out are here.
   draw(model, { Matrix4:class {}, Vector2:class {}, Color:class {toArray(){return []}},
     ShapeUtils:{triangulateShape:()=>[]} });
-  const [seal,paint,,kerbs] = parts;
+  const [seal,paint] = parts;
+  assert.equal(parts.length, 2);
   assert.ok(seal.wetAsphalt && seal.onGround);
-  assert.ok(!paint.onGround && kerbs.onGround);
+  assert.ok(!paint.onGround);
   const covers = ({positions:p},x,z) => {
     for (let i=0; i<p.length; i+=9) {
       const cross = [0,3,6].map(a => {
@@ -59,8 +60,7 @@ test('the seal meets both ends of the divided road and leaves the roundabout law
     }
     return false;
   };
-  for (const [x,z] of [[-1299,-1102],[-1299,-1110],[-1040,-1043],[-535,-1153],[-535,-1146],
-                       [-726,-1139],[-721.5,-1140],[-704,-1081],[-751,-1098],[-694,-1119]]) {
+  for (const [x,z] of [[-1299,-1102],[-1299,-1110],[-1040,-1043],[-535,-1153],[-535,-1146]]) {
     assert.ok(covers(seal,x,z), `missing asphalt at ${x},${z}`);
   }
   assert.ok(!covers(seal,-723.3,-1108.5));

@@ -12,8 +12,9 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=1";    // (raise these when the files change)
-import { LINES, SKIP } from "./inverloch-lines.mjs?v=2";
+import { LOTS } from "./inverloch-lots.mjs?v=2";    // (raise these when the files change)
+import { LINES, SKIP } from "./inverloch-lines.mjs?v=3";
+import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 
 const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const ASPHALT = 0x44484d, GRAVEL = 0xb09f80, LINE = 0xf2f0e6, KERB = 0xd9d4c9, KERB_SIDE = 0xb3aea3, CONCRETE = 0xb4b3ab, SOIL = 0x6b5a45, LOG = 0x8a7458;
@@ -78,7 +79,7 @@ export const ROCKS = [
   { tone: "dark", toe: [[400.4, -178.9], [414, -185], [425.5, -193.5], [432.5, -206]], top: [[398.6, -184.6], [411.6, -190.2], [420.8, -197.4], [427, -208.4]] },
 ];
 
-export const clearings = [...RAMP_CLEAR, ...LOTS.flatMap(l => l.clear)].map(r => ({ latLon: r.map(latLon), roads: true }));
+export const clearings = [...RAMP_CLEAR, ...LOTS.flatMap(l => [...l.clear, ...(l.gone || [])])].map(r => ({ latLon: r.map(latLon), roads: true }));
 
 // the town's own parked cars that stood half on a car park, or double-parked at its bays: the app hides them with the others it tidies away
 export const tidyCars = LOTS.flatMap(l => l.tidy || []);
@@ -91,15 +92,15 @@ const RAMP_SPOT = [rampAt(-9, -1), rampAt(46, -1), rampAt(46, -11), rampAt(-9, -
 const YARDS = LOTS.map(l => { const xs = l.ring.map(p => p[0]), zs = l.ring.map(p => p[1]); return { ring: l.ring, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
 export const noPeople = (x, z) => YARDS.some(l => x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1 && inside(l.ring, x, z)) || x > 210 && x < 435 && z > -255 && z < -88 && (inside(RAMP_LOT.ring, x, z) || inside(RAMP_SPOT, x, z) || WALLS.some(w => inside(w, x, z)));
 
-// a ring with its corners rounded: [x, z] points, and for each whether there is no kerb from it to the next
+// a ring with its corners rounded: [x, z] points, and for each whether there is no kerb from it to the next (true, or 2: a sandy shoulder down to the ground)
 export function roundRing(ring) {
   const pts = [], open = [], n = ring.length;
   for (let i = 0; i < n; i++) {
-    const p = ring[i], a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], r = p[2] || 0, no = !!p[3];
+    const p = ring[i], a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], r = p[2] || 0, no = p[3] === 2 ? 2 : !!p[3];
     const la = len(p, a), lb = len(p, b), ua = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], ub = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb];
     const half = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1]))) / 2, back = Math.min(r / Math.tan(half), la * .48, lb * .48);
     if (!(r > 0) || Math.PI / 2 - half < .02) { pts.push([p[0], p[1]]); open.push(no); continue; }
-    const s = [p[0] + ua[0] * back, p[1] + ua[1] * back], e = [p[0] + ub[0] * back, p[1] + ub[1] * back], k = Math.max(2, Math.ceil((Math.PI - half * 2) / .35)), was = !!a[3];
+    const s = [p[0] + ua[0] * back, p[1] + ua[1] * back], e = [p[0] + ub[0] * back, p[1] + ub[1] * back], k = Math.max(2, Math.ceil((Math.PI - half * 2) / .35)), was = a[3] === 2 ? 2 : !!a[3];
     for (let j = 0; j <= k; j++) { const t = j / k, m = [s[0] * (1 - t) ** 2 + 2 * p[0] * t * (1 - t) + e[0] * t * t, s[1] * (1 - t) ** 2 + 2 * p[1] * t * (1 - t) + e[1] * t * t]; pts.push(m); open.push(j === k ? no : was && no); }
   }
   return { pts, open };
@@ -137,8 +138,10 @@ function kit(THREE, m, grid, seed = 20261222) {
   const kerbEnd = (p, n) => { const o = (d, y) => [p[0] + n[0] * d, y, p[1] + n[1] * d]; quad(base, o(0, TOP - .03), o(.03, TOP + RISE), o(.2, TOP + RISE), o(.3, -.1), face); };  // (closed off where it stops)
   const outward = (pts, sign) => pts.map((p, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1;
     let nx = u[1] / lu + v[1] / lv, nz = -u[0] / lu - v[0] / lv; const l = Math.hypot(nx, nz) || 1, c = Math.max(.5, l / 2); return [nx / l / c * sign, nz / l / c * sign]; });
+  // no kerb: the asphalt's edge, worn, and half a metre of sand down to the ground (each end square to the edge, as the kerbs are)
+  const shoulder = (a, b, na, nb) => { const o = (p, n, d) => [p[0] + n[0] * d, p[1] + n[1] * d]; quad(base, V(a, TOP), V(b, TOP), V(o(b, nb, .12), TOP - .03), V(o(a, na, .12), TOP - .03), rgb(0x5f6060)); flat(base, V(o(a, na, .12), TOP - .03), V(o(b, nb, .12), TOP - .03), V(o(b, nb, .75), -.03), V(o(a, na, .75), -.03), rgb(0xb7ab8e)); };
   const area = r => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
-  const runKerb = (pts, open, sign) => { const n = outward(pts, sign * Math.sign(area(pts))); for (let i = 0; i < pts.length; i++) if (!open?.[i]) { const j = (i + 1) % pts.length; kerb(pts[i], pts[j], n[i], n[j]); if (open?.[(i + pts.length - 1) % pts.length]) kerbEnd(pts[i], n[i]); if (open?.[j]) kerbEnd(pts[j], n[j]); } };
+  const runKerb = (pts, open, sign) => { const n = outward(pts, sign * Math.sign(area(pts))); for (let i = 0; i < pts.length; i++) if (open?.[i] === 2) { const j = (i + 1) % pts.length; shoulder(pts[i], pts[j], n[i], n[j]); } else if (!open?.[i]) { const j = (i + 1) % pts.length; kerb(pts[i], pts[j], n[i], n[j]); if (open?.[(i + pts.length - 1) % pts.length]) kerbEnd(pts[i], n[i]); if (open?.[j]) kerbEnd(pts[j], n[j]); } };
   const fill = (B, pts, holes, y, t) => { const v2 = r => r.map(p => new THREE.Vector2(p[0], p[1])), all = [pts, ...holes].flat(); for (const f of THREE.ShapeUtils.triangulateShape(v2(pts), holes.map(v2))) up(B, ...f.map(i => V(all[i], y)), t); };
 
   // ---- planting
@@ -175,12 +178,51 @@ function kit(THREE, m, grid, seed = 20261222) {
     bar(a(3.2, 0), a(3.9, 0), .08, .1, .45); bar(a(2.5, 0), a(2.6, 0), .1, .7, .5);  // the drawbar and the winch post
     grid?.worldBox(...a(-.5, 0), Math.atan2(dir[0], dir[1]), 2, 4.4); };
 
+  // ---- what a car park laid out from photos has besides (tools/inverloch/lots.py: the surf beach's)
+  // a box along `dir`: u0 to u1 that way, v0 to v1 across it, y0 to y1 up from y
+  const crate = (at, dir, y, u0, u1, v0, v1, y0, y1, hex) => { const l = Math.hypot(...dir), d = [dir[0] / l, dir[1] / l], a = (u, v) => [at[0] + d[0] * u - d[1] * v, at[1] + d[1] * u + d[0] * v], c = [a(u0, v0), a(u1, v0), a(u1, v1), a(u0, v1)], t = rgb(hex);
+    quad(solid, ...c.map(p => V(p, y + y1)), t); quad(solid, ...c.map(p => V(p, y + y0)), rgb(hex, .6)); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(solid, V(c[i], y + y0), V(c[j], y + y0), V(c[j], y + y1), V(c[i], y + y1), rgb(hex, i % 2 ? .92 : .78)); } };
+  const TEA = [0x56663f, 0x64744a, 0x4a5a38, 0x707d54];
+  const teaTree = ([x, z, h]) => { const y = m.groundAt(x, z), n = h > 4.8 ? 3 : 2, a0 = rnd() * 6.28;  // (leaning trunks from one foot, and a flat, wind-blown top)
+    for (let i = 0; i < n; i++) { const a = a0 + i * 6.28 / n + rnd() * .6, r = h * (.2 + rnd() * .08), top = [x + Math.cos(a) * r, z + Math.sin(a) * r], ty = y + h * (.6 + rnd() * .12), t = rgb(0x5e5348, .85 + rnd() * .3), w = .11;
+      for (let k = 0; k < 4; k++) { const c = (p, j, s) => [p[0] + Math.cos(j * 1.5708) * w * s, p[1] + Math.sin(j * 1.5708) * w * s]; quad(solid, V(c([x, z], k, 1.5), y - .1), V(c([x, z], k + 1, 1.5), y - .1), V(c(top, k + 1, .7), ty), V(c(top, k, .7), ty), t); }
+      blob(top, ty + h * .1, h * .27, h * .15, h * .27, TEA[Math.floor(rnd() * 4)], .24); }
+    blob([x, z], y + h * .84, h * .3, h * .16, h * .3, TEA[Math.floor(rnd() * 4)], .24); grid?.post(x, z, .2, (a, b) => [a, b]); };
+  const THINGS = {
+    // the surf club's trailer: a yellow box, silver round the bottom, on two wheels, its drawbar on a jockey wheel
+    trailer(at, dir) { const y = surface(...at), Y = 0xe3b92c; crate(at, dir, y, -1.9, 1.9, -1, 1, .55, .95, 0xb9bdbf); crate(at, dir, y, -1.9, 1.9, -1, 1, .95, 2.45, Y); crate(at, dir, y, -1.94, 1.94, -1.04, 1.04, 2.45, 2.52, 0xe9e9e4);
+      crate(at, dir, y, 1.9, 3.1, -.06, .06, .45, .57, 0x6d7072); crate(at, dir, y, 2.75, 2.83, -.04, .04, .05, .75, 0xa9afb3); crate(at, dir, y, 1.91, 1.93, -.55, .55, 1.4, 2, 0x3a3f44);
+      for (const v of [-1.02, .8]) crate(at, dir, y, -.55, .1, v, v + .22, 0, .64, RUBBER); grid?.worldBox(...at, Math.atan2(dir[0], dir[1]), 2.1, 4); },
+    // a picnic table with its two benches
+    table(at, dir) { const y = m.groundAt(...at), W = 0x6b5440; crate(at, dir, y, -.95, .95, -.38, .38, .7, .77, W); for (const v of [-.8, .54]) crate(at, dir, y, -.95, .95, v, v + .26, .42, .48, W); for (const u of [-.7, .6]) { crate(at, dir, y, u, u + .1, -.78, .78, .34, .42, 0x574433); for (const v of [-.4, .3]) crate(at, dir, y, u, u + .1, v, v + .1, -.1, .7, 0x574433); }
+      grid?.worldBox(...at, Math.atan2(dir[0], dir[1]), 1.6, 1.9); },
+    // two wheelie bins, a red lid and a yellow one
+    bins(at, dir) { const y = surface(...at) + RISE; for (const [v, lid] of [[-.75, 0xa8322c], [.1, 0xd9b52f]]) { crate(at, dir, y, -.34, .34, v, v + .6, .04, .98, 0x2c4a3a); crate(at, dir, y, -.38, .38, v - .03, v + .63, .98, 1.05, lid); } grid?.worldBox(...at, Math.atan2(dir[0], dir[1]), 1.5, .7); },
+    // a give way sign, facing `dir`: red round the edge, white inside, grey behind
+    giveway(at, dir) { const y = m.groundAt(...at), d = Math.hypot(...dir), f = [dir[0] / d, dir[1] / d], P = (v, h, o) => [at[0] + f[0] * o - f[1] * v, y + h, at[1] + f[1] * o + f[0] * v]; stick(at, y - .1, y + 2.5, .035, 0x9ea3a5);
+      tri(solid, P(-.42, 2.55, .06), P(.42, 2.55, .06), P(0, 1.82, .06), rgb(0xc22a26)); tri(solid, P(-.27, 2.465, .08), P(.27, 2.465, .08), P(0, 1.99, .08), rgb(0xf2f0e6)); tri(solid, P(-.42, 2.55, .045), P(.42, 2.55, .045), P(0, 1.82, .045), rgb(0x9ea3a5)); grid?.post(...at, .06, (a, b) => [a, b]); },
+    // the beach's notice board: navy between two posts, a pale top
+    board(at, dir) { const y = m.groundAt(...at); for (const u of [-.05]) for (const v of [-.62, .5]) crate(at, dir, y, u, u + .1, v, v + .12, -.1, 2.05, 0x8d9294); crate(at, dir, y, -.03, .03, -.49, .49, .75, 1.5, 0x22384c); crate(at, dir, y, -.03, .03, -.49, .49, 1.5, 1.95, 0xa9bcc4); grid?.worldBox(...at, Math.atan2(dir[0], dir[1]), 1.3, .2); },
+  };
+  const more = L => {
+    for (const a of L.aprons || []) { fill(base, a, [], TOP + RISE - .012, rgb(CONCRETE)); a.forEach((p, i) => { const q = a[(i + 1) % a.length]; quad(base, V(p, TOP + RISE - .012), V(q, TOP + RISE - .012), V(q, -.1), V(p, -.1), rgb(CONCRETE, .8)); }); }
+    for (const [x, z, h, kind] of L.posts || []) { const y = m.groundAt(x, z), t = kind ? 0xe0bd2d : 0x85765f, lift = (L.aprons || []).some(a => inside(a, x, z)) || inside(L.ring, x, z) ? .25 : 0; stick([x, z], y - .1, y + lift + h, kind ? .06 : .085, t); const c = k => V([x + Math.cos(k * 1.2566) * (kind ? .06 : .085), z + Math.sin(k * 1.2566) * (kind ? .06 : .085)], y + lift + h); for (let k = 1; k < 4; k++) tri(solid, c(0), c(k), c(k + 1), rgb(t, 1.1)); grid?.post(x, z, .1, (a, b) => [a, b]); }
+    for (const p of L.trees || []) teaTree(p);
+    for (const [p, q, wide, tall] of L.scrub || []) { const l = len(p, q), n = Math.round(l / .95), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; for (let i = 0; i <= n; i++) { const o = (rnd() - .5) * wide * .7, c = mix(p, q, i / n), at = [c[0] - u[1] * o, c[1] + u[0] * o], r = wide * (.42 + rnd() * .16), h = tall * (.75 + rnd() * .45); blob(at, m.groundAt(...at) + h * .42, r * 1.15, h * .58, r, TEA[Math.floor(rnd() * 4)], .24); }
+      for (let i = 0; i * 1.5 < l; i++) grid?.post(...mix(p, q, Math.min(1, i * 1.5 / l)), wide * .4, (a, b) => [a, b]); }
+    // an accessible bay: a blue square with the wheelchair in white, each a centimetre and a half over what's under it. [x, z, and the way its top points]
+    for (const [x, z, dx, dz] of L.accessible || []) { const at = (u, v, y) => [x + dx * u - dz * v, y, z + dz * u + dx * v], B = rgb(0x2f6fb4), W = rgb(LINE), y = TOP + .03; flat(base, at(-.8, -.8, TOP + .015), at(.8, -.8, TOP + .015), at(.8, .8, TOP + .015), at(-.8, .8, TOP + .015), B);
+      const bar = (a, b, w) => { const l = len(a, b), n = [-(b[1] - a[1]) / l * w / 2, (b[0] - a[0]) / l * w / 2]; flat(base, at(a[0] + n[0], a[1] + n[1], y), at(b[0] + n[0], b[1] + n[1], y), at(b[0] - n[0], b[1] - n[1], y), at(a[0] - n[0], a[1] - n[1], y), W); };
+      for (let k = 0; k < 9; k++) { const c = j => { const a = 1.1 + j * .5; return [-.22 + Math.cos(a) * .34, -.06 + Math.sin(a) * .34]; }; bar(c(k), c(k + 1), .09); }  // the wheel
+      bar([.42, -.02], [-.08, -.02], .13); bar([-.03, -.08], [-.03, .34], .1); bar([-.03, .3], [-.42, .44], .1); bar([.18, 0], [.18, .26], .08); bar([.5, -.02], [.66, -.02], .16); }  // back, seat, leg, arm, head
+    for (const [k, x, z, dx, dz] of L.things || []) THINGS[k]([x, z], [dx, dz]); };
+
   // ---- a whole car park
   let nth = Math.floor(rnd() * 11);
   const lay = L => { const edge = roundRing(L.ring), gardens = (L.gardens || []).map(g => roundRing(g.ring).pts), loose = L.tone === "gravel";
     fill(tar, edge.pts, gardens, loose ? .07 : TOP, rgb(loose ? GRAVEL : ASPHALT)); if (!loose) runKerb(edge.pts, edge.open, 1);
     // where the kerb stops at a way in, with a street close behind it: asphalt behind its last metre and a half as well, or there's a scrap of grass between the two
-    if (!loose) { const n = edge.pts.length, out = outward(edge.pts, Math.sign(area(edge.pts))); for (let i = 0; i < n; i++) for (const step of [1, -1]) { if (edge.open[step > 0 ? i : (i + n - 1) % n] || !edge.open[step > 0 ? (i + n - 1) % n : i]) continue;
+    if (!loose) { const n = edge.pts.length, out = outward(edge.pts, Math.sign(area(edge.pts))); for (let i = 0; i < n; i++) for (const step of [1, -1]) { if (edge.open[step > 0 ? i : (i + n - 1) % n] || edge.open[step > 0 ? (i + n - 1) % n : i] !== true) continue;
       const o = (k, d) => [edge.pts[k][0] + out[k][0] * d, edge.pts[k][1] + out[k][1] * d]; if (![.4, .7, 1].some(d => m.roadSurfaceAt(...o(i, d)) != null)) continue;
       for (let k = i, far = 0; far < 1.5;) { const j = (k + step + n) % n, l = len(edge.pts[k], edge.pts[j]), t = Math.min(1, (1.6 - far) / l), end = d => mix(o(k, d), o(j, d), t); flat(tar, V(o(k, 0), TOP - .012), V(end(0), TOP - .012), V(end(.9), TOP - .012), V(o(k, .9), TOP - .012), rgb(ASPHALT)); far += l; k = j; } } }
     (L.gardens || []).forEach((g, i) => garden(g, gardens[i]));
@@ -192,6 +234,7 @@ function kit(THREE, m, grid, seed = 20261222) {
     for (const [p, q, w, on, off] of L.lines || []) on ? dashed(p, q, w, on, off) : stroke(p, q, w);
     if (L.hatch) { const h = L.hatch; stroke(h[0], h[1]); stroke(h[1], h[2]); stroke(h[2], h[0]); for (let t = .22; t < 1; t += .13) stroke(mix(h[0], h[1], t), mix(h[0], h[2], t), .28); }
     for (const [x, z, dx, dz] of L.arrows || []) { const l = Math.hypot(dx, dz), u = [dx / l, dz / l], at = (a, b) => [x + u[0] * a - u[1] * b, z + u[1] * a + u[0] * b]; stroke(at(-1.5, 0), at(.45, 0), .16); poly([at(.4, -.42), at(.4, .42), at(1.6, 0)]); }
+    more(L);
     // logs along the edge of a gravel one, 2.2 m long and 0.8 m apart
     for (const [p, q] of L.logs || []) { const l = len(p, q), n = Math.max(1, Math.round((l + .8) / 3)), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], k = [-u[1] * .15, u[0] * .15], t = rgb(LOG), dark = rgb(LOG, .75);
       for (let i = 0; i < n; i++) { const s = (l + .8) / n * i, a = [p[0] + u[0] * s, p[1] + u[1] * s], b = [a[0] + u[0] * 2.2, a[1] + u[1] * 2.2], ya = m.groundAt(...a) - .05, yb = m.groundAt(...b) - .05, o = (e, d) => [e[0] + k[0] * d, e[1] + k[1] * d];
@@ -207,6 +250,9 @@ function kit(THREE, m, grid, seed = 20261222) {
   return { rnd, rgb, buf, tri, quad, flat, V, F, solid, tar, blob, stroke, cars, lay, finish, onMesh };
 }
 
+// where to stand to see the surf beach's, which was drawn from photos (Jump to)
+export const surfPark = { name: "Surf beach car park", target: [-2432, 1016], walk: { x: -2451.6, z: 1000.5, yaw: Math.atan2(-2451.6 + 2434, 1000.5 - 1024), pitch: -.06 } };
+
 // The other car parks. Those within about 200 m of each other go in together, so a view of the town centre's costs four draws, not twenty
 export function installLots(THREE, m, { grid } = {}) {
   const near = new Map(); LOTS.forEach((l, i) => { const x = l.ring.reduce((s, p) => s + p[0], 0) / l.ring.length, z = l.ring.reduce((s, p) => s + p[1], 0) / l.ring.length, k = Math.floor((x + 100) / 400) + "," + Math.floor((z + 100) / 400); (near.get(k) || near.set(k, []).get(k)).push(i); });
@@ -217,6 +263,23 @@ export function installLots(THREE, m, { grid } = {}) {
 
 // Does an unbroken line take the place of the model's own dash that starts here? (The model asks as it lays the streets: globalThis.anNoDash)
 export function noDash(x, z) { for (let i = 0; i < SKIP.length; i += 2) if (Math.abs(SKIP[i] / 10 - x) < .6 && Math.abs(SKIP[i + 1] / 10 - z) < .6) return true; return false; }
+
+// Powlett Street's roundabout on the highway (tools/inverloch/approaches.py works it out): the asphalt that fills its edges out smooth, and grass islands
+// between the lanes, 15 cm over the road, with a kerb. Ash, 23 December 2026: "I don't like the gravel look, use grass or road as appropriate"; "Barrier is too
+// high" (they were concrete, 0.6 m over it); "Fix grass rendering on concrete" (the model's own island came up through that: it leaves this one's out, ownIslands)
+export const ownIslands = (x, z) => Math.hypot(x - HUB[0], z - HUB[1]) < 3;
+export function installApproach(THREE, m, { asphalt = ASPHALT, lawn } = {}) {
+  const col = new THREE.Color(), rgb = hex => { col.setHex(hex); return [col.r, col.g, col.b]; }, ROAD = .34, HIGH = ROAD + .15;  // (metres over the ground: the model lays this asphalt 0.34 m up)
+  const at = (list, y) => { const out = new Float32Array(list.length / 2 * 3); for (let i = 0; i < list.length; i += 2) out.set([list[i] / 100, y, list[i + 1] / 100], i / 2 * 3); return out; };
+  const P = [], C = [], quad = (a, b, c, d, t) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) C.push(...t); }, top = rgb(KERB), face = rgb(KERB_SIDE);
+  for (const r of RIMS) { const n = r.length / 2, p = i => [r[(i + n) % n * 2] / 100, r[(i + n) % n * 2 + 1] / 100]; let area = 0; for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1); area += a[0] * b[1] - b[0] * a[1]; }
+    const into = [...Array(n)].map((_, i) => { const a = p(i - 1), b = p(i + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, s = Math.sign(area) / l; return [-(b[1] - a[1]) * s, (b[0] - a[0]) * s]; });
+    for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1), u = into[i], v = into[(i + 1) % n], q = (e, w, d, y) => [e[0] + w[0] * d, y, e[1] + w[1] * d];
+      quad(q(a, u, 0, ROAD - .1), q(b, v, 0, ROAD - .1), q(b, v, .03, HIGH), q(a, u, .03, HIGH), face); quad(q(a, u, .03, HIGH), q(b, v, .03, HIGH), q(b, v, .2, HIGH), q(a, u, .2, HIGH), top); } }
+  const part = { doubleSide: true, matrix: I4, onGround: true, roughness: .94 };
+  m.addParts([{ ...part, positions: at(FILL, ROAD - .015), color: rgb(asphalt), wetAsphalt: true }, { ...part, positions: at(HOLLOW, .285), color: rgb(asphalt), wetAsphalt: true }, { ...part, positions: at(TOPS, HIGH - .02), color: [.105, .215, .052], roughness: .96, onMesh: lawn }, { ...part, positions: new Float32Array(P), colors: new Float32Array(C) }]);
+  return { islands: RIMS.length, triangles: (FILL.length + TOPS.length) / 6 + P.length / 9 };
+}
 
 // The road paint (tools/inverloch/road-lines.mjs works it out and packs it): two triangles a stroke, for the model to lay on the road
 export function roadLines() {
