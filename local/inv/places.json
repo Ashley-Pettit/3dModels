@@ -26,6 +26,7 @@
     { "slug": "police-station", "name": "The police station", "what": "On Bayview Avenue. Tap to stand out the front in 3D.", "at": [-263, -643, -0.87, 0.04] },
     { "slug": "ses", "name": "The SES shed", "what": "Inverloch SES, 23 Bear Street, with the truck out the front. Tap to stand there in 3D.", "at": [-992.9, -876.5, 1.571, 0.1] },
     { "slug": "post-office", "name": "The post office", "what": "68 Dixon Street. Tap to stand out the front in 3D.", "at": [-1147.5, -589, -0.13, 0.02] },
-    { "slug": "mitre-10", "name": "Mitre 10", "what": "The hardware shop by the highway. Tap to stand out the front in 3D.", "at": [-1120, -1012, -2.7, 0.04] }
+    { "slug": "mitre-10", "name": "Mitre 10", "what": "The hardware shop by the highway. Tap to stand out the front in 3D.", "at": [-1120, -1012, -2.7, 0.04] },
+    { "slug": "fire-station", "name": "The fire station", "what": "Inverloch Fire Brigade, 28 A'Beckett Street, with the pumper in the middle bay. Tap to stand out the front in 3D.", "at": [-360.5, -375.8, -0.12, 0.05] }
   ]
 }

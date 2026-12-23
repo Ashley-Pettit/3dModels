@@ -16,7 +16,7 @@ const shop = n => S.SHOPS.find(s => s.n.startsWith(n)), at = t => new Date(t), n
 test("every shop has a name, what it is, an address and a front", () => {
   assert.ok(S.SHOPS.length > 50); assert.equal(new Set(S.SHOPS.map(s => s.n)).size, S.SHOPS.length, "a name twice");
   for (const s of S.SHOPS) { assert.ok(s.n && s.k && s.a, s.n); for (const f of Array.isArray(s.f[0]) ? s.f : [s.f]) { assert.equal(f.length, 4, s.n); const L = Math.hypot(f[2] - f[0], f[3] - f[1]); assert.ok(L > 3 && L < 60, `${s.n}: a front ${L.toFixed(1)} m long`); }
-    if (s.p) assert.match(s.p, /^(0[35] \d{4} \d{4}|04\d\d \d{3} \d{3}|1300 \d{3} \d{3})$/, s.n); if (s.w) assert.match(s.w, /^https:\/\//, s.n); if (s.h || s.p) assert.ok(S.source(s).includes(S.CHECKED), `${s.n}: say where it came from`); } });
+    if (s.p) assert.match(s.p, /^(0[35] \d{4} \d{4}|04\d\d \d{3} \d{3}|1300 \d{3} \d{3})$/, s.n); if (s.w) assert.match(s.w, /^https:\/\//, s.n); if (s.h || s.p) assert.ok(S.source(s).includes(s.on || S.CHECKED), `${s.n}: say where it came from`); } });
 
 test("every shop's hours can be read, and run forwards", () => {
   for (const s of S.SHOPS) for (const h of [s.h, s.winter].filter(Boolean)) { const W = S.week(h); assert.equal(W.length, 7); assert.ok(W.some(d => d.length), s.n); for (const d of W) d.forEach(([a, b], i) => { assert.ok(a >= 0 && b > a && b <= 1440 && (!i || a > d[i - 1][1]), `${s.n}: ${h}`); }); } });
