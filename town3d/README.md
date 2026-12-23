@@ -4875,6 +4875,24 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## People with arms and legs (23 December 2026)
+
+Ash: "can you add arms and legs to the people. some missing legs".
+
+- **Inverloch's own 300 or so** (the beach, the jetty, the streets round the clock) were a cone, a drum and a ball. `apply_limbs` in `tools/lidar/model_lidar.py` patches the built model: the same
+  two sets of copies for body and head, better shaped, and two more, a pair of legs and a pair of arms each. They swing as somebody walks (`anLimbs`), and hang still on the ones standing about.
+  Two more draws in all. After building the model, run that file again.
+- **The walkers on the footpaths, every town** (`townWalkers`): their arms were put where their feet are, so they had none. Now each of the five parts hangs from its shoulder or hip.
+  `townPlaneParts(colour, "person", look, true)` gives the legs as parts of their own. Everybody made with it has shoes.
+- **Players' legs** still don't move as they walk: only their arms do.
+
+**Players' own legs, later the same day.** Asked if players' legs should swing as well, Ash said "Yes but keep it low memory". You (once zoomed out) and your friends are made with `stride`, and `townStride` swings
+the legs from the hips against the arms, by how far you've gone. Friends' arms and legs go by how far their drawing has moved since the last frame, so nothing more is sent. A giant takes a third as many steps.
+
+- **Memory:** a pair of arms or legs is one shape used twice: the same numbers, and in Inverloch (whose `addParts` calls `onMesh`) the same copy on the graphics chip too. A player there takes 11.4 KB, down from
+  15.2 KB when the legs were part of the body and each arm had its own; in Moorooka and Logan it's 16.5 KB. Two more draws for each player you can see, no pictures and nothing to load.
+- The Mayor in Logan had his arms on the ground at his feet, as the walkers did. They hang from his shoulders now.
+
 ## Inverloch: driveways joined to the road (23 December 2026)
 
 Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the kerb: "Connect driveways properly in Inverloch".
@@ -5312,7 +5330,7 @@ Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at t
 - **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
 - **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
   along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
-- Market day keeps the same ways clear of stalls (`gladeWalkingRoute.segments`, `NATIVE_PATHS`), over the grass.
+- Market day kept the same ways clear of stalls until later that day ("Market day's stalls where they really are", below).
 
 ## Inverloch: the Market Day button is on the steps' side of its sign (23 December 2026)
 
@@ -5320,6 +5338,15 @@ Ash, with a picture: "fix this, button should be on other side of the sign. make
 
 - The stand had been turned round on 14 December ("Spin btn 180 but not stand") and stood behind the sign, its top sloping away from you. It keeps that turn and stands on the
   steps' side now (`LZ` in `invGladeMarketButton`, 0 rather than -1.24), so its top slopes down towards you as you read the sign over it. The paved pad goes with it.
+
+## Inverloch: Market day's stalls where they really are, and the button's slab (23 December 2026)
+
+Ash, with a picture of the lawn coming up through the button's slab: "fix concrete on market day". Then: "look through my whatsapp, try to position the stalls more accurately for market day".
+
+- **The stalls** are on the Lions' own 65 sites now, from the stall finder's peg measurements and GPS survey, 56 of them up (it was 32 at most). How, what it was checked against and which nine
+  are left out and why: `town3d/glade-soundshell.md`, "Market day". `node tools/inverloch/market_sites.mjs <market.json>` puts a new survey in.
+- **The slab** is level and the lawn climbs 49 cm across where it was. It sits on the highest ground under it now, its sides go down past the lowest, and it's 1.4 m further out from the
+  bank, where that's a 27 cm step at the low side. You stand on it (`T.pads`).
 
 ## Inverloch: Rescue 31 tied up along the jetty's landing (23 December 2026)
 
@@ -5377,3 +5404,59 @@ Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. do
   Free view: the zoom buttons covered its right end.
 - Everyone in a game sees the same water unless they've moved their own slider. If the module can't load, the tide is as it was (0.2).
 - **If a stick drops after this,** take the `followTide` lines in `app.html` out first.
+
+## Inverloch: the netball pavilion, and the courts (23 December 2026)
+
+Ash: "add the netall club rooms if you haven't already from rods photos", and "And netball courts". There was nothing in the town where the pavilion stands.
+
+- `town3d/inverloch-netball.mjs`, from Rod's ten photos. Seven were solved together with where he stood, from the courts' painted lines (their sizes are laid down): half the points are within
+  2.3 pixels of 1400. **Measured:** the pavilion (16.85 by 9.1 m, its roof rising from 3.0 to 4.2 m and hanging 3.2 m over towards the courts), every door, window, light and sign on three sides, both sheds and
+  their shelters, two of the light poles (11.8 m), the bollards. **Estimated:** the west side behind its fence, the colours, the vents, the two poles on the Reilly Street side, the exact line of the
+  fence along the skate park, and how the disabled bay is painted.
+- It has its own measurements, the courts': `u` across them and `v` along them (`at`, `uv`).
+- The ground falls 0.35 m along the building (drawn at 1.5 times real): its floor is level at the average, and each door comes down to the ground outside it. The paving follows the ground.
+- The town's light turns dark greys navy: the charcoal is a lighter, neutral grey, and the underside of the roof has a little light of its own or the grass turns it green.
+- `inverloch-rec-netball.mjs?v=2` (Bangerz's courts): the real blues, the blue stopping at the drain, and Reilly Street's fence black and 3.6 m.
+- Sponsors' signs say what they say in plain letters: no logos, phone numbers or web addresses. The photos aren't in the repo.
+
+## Inverloch: past the RACV resort, The Caves and Eagles Nest, to Shack Bay (23 December 2026)
+
+Ash: "make the inverloch model slight bigger, as in cover a bit more of inverloch, it should cover a bit past eagles nest, rscv, and the caves and a little bit past it". The model's west
+edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further south now (10.6 by 7.9 km, was 8 by 6.9).
+
+- **The town itself didn't move.** The new ground is 256 more columns and 104 more rows of the same grid, so `town.json`, `height.png`, `ground.webp` and every spot, sign and edit keep their
+  numbers. Checked at 6,000 places in the first model's area: the ground and the roads are the same height to a thousandth of a millimetre. The new part has files of its own in `wider/`:
+
+  | File | What it is |
+  | --- | --- |
+  | `wider/height.png` | the new ground's heights, nothing where `height.png` goes: the model sets that in as it loads |
+  | `wider/west.webp`, `west-2k.webp` (phones), `south.webp` | the new ground's colours |
+  | `wider/town.json` | `join`: the 14 streets and paths cut off at the old edge, carried on. `roads`, `buildings`, `cars`, `trees`: new ones. `fine`: the cliffs' ground at 5 m, not 10 or 20 |
+
+- **Where it's from.** Roads, tracks, paths, ponds, woods and some buildings: OpenStreetMap. Heights: Geoscience Australia's 5 m LiDAR along the coast, its SRTM for the farms inland (the LiDAR
+  stops a paddock or so back from the cliffs). Paddocks, scrub, sand and rock platforms: Sentinel-2, 12 December 2026, 10 m, in the town's own colours. The rest of the buildings, 73 of them:
+  Microsoft's outlines. Tree by tree, the parked cars and the sea bed are made up, as in town.
+- **Built by** `tools/inverloch/wider/fetch.py` (about 60 MB, into a folder outside the repository) then `build.py`. Run `build.py` again if a street in `town.json` moves at the old edge
+  (`tools/test-inverloch-wider.mjs` says so), and raise the `?v=` in `app.html`.
+- **The model** takes it from `apply_wider` in `tools/lidar/model_lidar.py` (**run it again after a rebuild**): a ground grid that isn't centred, a picture for each part, the sea over all of it, the bare
+  cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
+  older model doesn't ask for any of it.
+- **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
+  others are by eye), the stairs at Eagles Nest and Shack Bay, the lookout, the shelter, a sign at each car park. You can't walk through the rock.
+- **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
+  the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
+- **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
+
+## Inverloch: what the GPS knows (23 December 2026)
+
+Ash: "update the gps so it knows about new locations including these" and "Scan for other missing things in the gps like netball courts, skate park, war things, boat ramp, as many as you can find".
+Typing "netball", "war" or "toilets" found little or nothing: the popular places could only be picked from the list, not typed.
+
+- **`inverloch-gps.mjs`** is the list, by group, with the other words each place is found by. The popular places are still in `app.html` (`invPlaces`), as some follow the town's own pieces.
+  Toilets, car parks and bus stops are `quiet`: they come up when you type, not in the list before you do.
+- **Where from:** OpenStreetMap, Vicmap Features of Interest and Vicmap Address (State of Victoria, CC BY 4.0), and the town's own pieces. Each one was jumped to and routed to
+  from the town centre, and looked at from above (not the bus stops). Point Smythe is the one with no road from town, and says so.
+- **Search order:** the exact name, then whole words, then beginnings, then nearest. "War" gives the memorial before Warrawee.
+- **The Amazon shipwreck's** pin is by a guide's directions (about 450 m west of the surf club) and the old mouth of Wreck Creek: near it, not surveyed. Neither the wreck nor the BMX jumps are in the model.
+- **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
+- To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
