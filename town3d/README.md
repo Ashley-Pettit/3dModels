@@ -5111,3 +5111,21 @@ Ash, 23 December 2026: "Add a little more traffic and moving cars in the models 
 
 Checked by stepping eight minutes of it in each town, with ten cars: 7 near you in Inverloch and Logan, 10 in Moorooka, none sitting still for more than
 14% of the time, and one pair within 2 m of each other for a second.
+
+## The edit menu: put in and take out the normal things (23 December 2026)
+
+Ash, 23 December 2026: "Also make sure I can add and remove all normal things. I want to be able to draw a road without lines". The road went in that morning; this is the rest.
+
+- **Things**, in Light's place, in every town: a street light, a bench, a bin, a picnic table, a fence, a hedge, a power pole, a give way sign, a stop sign and a bollard
+  (`town3d/edit-things.mjs`). They face you. A fence or a hedge tapped by the end of the last one, or on it, joins on (`snapRow`). Each is one draw and under 400 triangles.
+  No bushes or flowers: the possum plants those (Ash, 20 November).
+- **Remove and Move** in Inverloch reach its own trees, parked cars, street lights and power poles (with the lines to them), where before they found nothing. The model has no picking of
+  its own there, so `pickMore` looks along each one's middle on the screen. In Logan they work on what's been put in or drawn.
+- **Something drawn that's already saved for everyone** can be taken out (`noPaint`, by where its line starts). You could only take out your own.
+- **What's been put in** is hit wherever on it you tap, not only at its foot. Undo brings back something of yours that you took out; it used to take back the thing before it.
+- **Saved as** `addThing` (`[x, z, heading, number]`), `poles` and `noPaint`, with the rest of the edits. The numbers are in everyone's saved edits: never change them, add at the end.
+- **The sticks:** the file's fetched when the pencil's opened, or when a town has an edit that needs it, and what it brings goes in once no thumb is on a stick.
+
+Not yet: Inverloch's houses, shops, shop furniture, benches, bins and fences that came with the model, and the people walking.
+
+Tests: `tools/test-inverloch-edit-things.mjs`.
