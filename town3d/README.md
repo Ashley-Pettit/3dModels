@@ -5207,3 +5207,14 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
 - **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
 - **The privacy page** (`app-ios/pages/privacy/`) also says now: an invite link has your name in it, a note goes out after the app closes by itself, and what you type in
   the GPS goes to OpenStreetMap's search. It no longer says other players' devices can see your internet address: everything goes through the relays.
+
+## Inverloch's golden plane is hidden until it's unlocked (23 December 2026)
+
+Ash: "Hide the golden plane until someone unlocks it. For me if I jump to it in admin, spawn it. Inverloch only".
+
+- **Unlocking it** is the golden possum mission by Norman Road (Claude's choice: Ash didn't say how, and it's the one Inverloch mission that already ends in gold). It's kept on
+  the device (`goldPlane` in `an3d-perks`), so it's there every visit after. Each player unlocks their own, as each player's stands somewhere different.
+- **Until then** `P.locked` is set: it isn't drawn, can't be walked up to or tapped. Its place is still picked, so nothing else lands on it.
+- **Once unlocked**, GPS has "The golden plane" near the top of its list, which shows the way there. Nothing opens by itself, as you may be on the sticks.
+- **Ash's jump** (Settings, Admin, or Ctrl+F9) brings it out for that visit only (`C.goldOut`), so he can still see it hidden next time.
+- Moorooka's, Logan's and every golden helicopter are as they were.
