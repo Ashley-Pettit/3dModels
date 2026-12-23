@@ -1,12 +1,12 @@
 {
  "builds": "origin/main",
  "towns": "inverloch",
- "runs": 1,
+ "runs": 2,
  "hold": 10,
  "only": "",
  "images": [
   "macos-26",
   "xcode-27"
  ],
- "note": "fourth try"
+ "note": "no stray touches, a touch beside the thumb"
 }

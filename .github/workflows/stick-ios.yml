@@ -68,7 +68,11 @@ jobs:
           for i in $(seq 12); do perl -e 'alarm 120; exec @ARGV' xcrun simctl openurl "$UDID" http://localhost:8799/ && sleep 8 && grep -q 'GET / ' "$RUNNER_TEMP/blank.log" && break; echo "not yet ($i)"; uptime; sleep 10; done
           sleep 20; uptime; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/ready.png"
           (xcrun simctl spawn "$UDID" log stream --style compact --level info --predicate '(process == "MobileSafari" OR process CONTAINS "WebContent" OR process == "SpringBoard" OR process == "backboardd") AND (eventMessage CONTAINS[c] "cancel" OR eventMessage CONTAINS[c] "gesture" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memory pressure" OR eventMessage CONTAINS[c] "unresponsive")' > "$RUNNER_TEMP/out/ios.log" 2>&1 &)
-          (appium --log-level warn > "$RUNNER_TEMP/out/appium.log" 2>&1 &)
+          # the touch maker, started here so it's known to be up before Appium looks for it
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/wda/Build/Products/Debug-iphonesimulator/WebDriverAgentRunner-Runner.app"
+          SIMCTL_CHILD_USE_PORT=8100 xcrun simctl launch --terminate-running-process "$UDID" com.facebook.WebDriverAgentRunner.xctrunner
+          for i in $(seq 60); do curl -sf -m 5 http://127.0.0.1:8100/status && break; sleep 3; done; uptime
+          (appium --log-level info --log-no-colors > "$RUNNER_TEMP/out/appium.log" 2>&1 &)
           for i in $(seq 40); do curl -sf http://127.0.0.1:4723/status && break; sleep 1; done
       - name: Hold the sticks
         env:
@@ -77,7 +81,7 @@ jobs:
           IMAGE: ${{ matrix.image }}
         run: |
           (while sleep 150; do bash tools/sticks/ios/put.sh >/dev/null 2>&1; done) &
-          export CAPS="{\"appium:platformVersion\": \"$IOS\", \"appium:derivedDataPath\": \"$RUNNER_TEMP/wda\", \"appium:usePrebuiltWDA\": true, \"appium:isHeadless\": true, \"appium:simulatorStartupTimeout\": 600000, \"appium:reduceMotion\": false}"
+          export CAPS="{\"appium:platformVersion\": \"$IOS\", \"appium:webDriverAgentUrl\": \"http://127.0.0.1:8100\", \"appium:isHeadless\": true, \"appium:simulatorStartupTimeout\": 600000, \"appium:reduceMotion\": false}"
           P=tools/sticks/ios/params.json; export ONLY="$(jq -r .only $P)"
           node tools/sticks/ios/run.mjs "$RUNNER_TEMP/sites" "$(paste -sd, "$RUNNER_TEMP/built")" "$(jq -r .towns $P)" "$(jq -r .runs $P)" "$(jq -r .hold $P)" 2>&1 | tee "$RUNNER_TEMP/out/run.log"
       - name: What iOS said
