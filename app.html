@@ -19740,14 +19740,21 @@ const handle = async (m, post) => {
     document.body.classList.toggle("bsmoo", T.cfg?.place === "moo");  // (Moorooka on a phone: the Look stick always, no Camera button)
     const old = { tip: tip.textContent, jump: jump.hidden, jumpText: jump.textContent, jumpClick: jump.onclick };  // Explore's own, for if the model can't load
     jump.hidden = true; tip.textContent = "Loading the town model…"; tip.classList.remove("dim"); clearTimeout(F.tipT);
-    const fail = msg => { exCrumb.fail(msg); if (T.dead) return; toast(msg, 6000);
-      if (!T.keep) { bsFlyOff(); return; }
+    // (nothing's said while it starts itself again, only if it has to give up: Ash, 24 December 2026, "If the 3d model crashes, don't show crash
+    // toast but respawn me at last know location")
+    const fail = msg => { exCrumb.fail(msg); if (T.dead) return;
+      if (!T.keep) { toast(msg, 6000); bsFlyOff(); return; }
       // This site has no weather to carry on in: the weather's own old scenes (Inverloch's clock and A'Beckett Street, Moorooka's
       // roundabout) aren't shown on their own any more (Ash, 6 December 2026: "it bugged out and went to the old weather thing I could
-      // move around in. Delete those"). The model starts again instead, once a minute at most; failing again that soon, Explore closes.
-      if (NO_NEWS) { const again = Date.now() - (BS.townRestartAt || 0) > 60000; townModelOff();
-        if (again) { BS.townRestartAt = Date.now(); BS.townRestart = /graphics/i.test(msg) ? "gl" : "fail"; setTimeout(() => townModelOpen(true, T.which), 60); } else bsFlyOff(); return; }
-      townModelOff(); jump.hidden = old.jump; jump.textContent = old.jumpText; jump.onclick = old.jumpClick; tip.textContent = old.tip; };  // carry on in the weather's own town
+      // move around in. Delete those"). The model starts again instead, once a minute at most. Crashing again that soon, the
+      // whole page loads again, which frees all its memory, and puts you back too (once in 5 minutes: an3d-reload). Only then does Explore close
+      // and say why, as it does when the town never got going at all (no connection, or a browser that can't draw it).
+      if (NO_NEWS) { const now = Date.now(), again = now - (BS.townRestartAt || 0) > 60000; BS.townRan ||= T.on; T.keepHere?.(); townModelOff();
+        if (again) { BS.townRestartAt = now; BS.townRestart = "crash"; setTimeout(() => townModelOpen(true, T.which), 60); return; }
+        let reload = false; try { reload = BS.townRan && now - (+sessionStorage.getItem("an3d-reload") || 0) > 5 * 60000; if (reload) sessionStorage.setItem("an3d-reload", String(now)); } catch { reload = false; }
+        if (reload) { exLoadShow(exploreName(T.cfg.place)); location.reload(); return; }
+        bsFlyOff(); toast(msg, 6000, true); return; }
+      toast(msg, 6000); townModelOff(); jump.hidden = old.jump; jump.textContent = old.jumpText; jump.onclick = old.jumpClick; tip.textContent = old.tip; };  // carry on in the weather's own town
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
     const cfg = T.cfg, inv = cfg.place === "inv", D = INV_TOWN, home = D.nr?.home, clearLatLon = [], clearPolygons = [], detailLatLon = [];
@@ -22427,35 +22434,35 @@ const handle = async (m, post) => {
             const plain = !/[?&](at|go|to|place|jump|race|rex)=/i.test(location.search) && /^(#explore(-[a-z]+)?)?$/i.test(location.hash), fresh = sv && Date.now() - sv.t < 10 * 60000;
             if (restart != null) { if (restart && sv && sv.p === cfg.place && Date.now() - sv.t < 5 * 60000 && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, restart }; }
             else if (sv && sv.p === cfg.place && Date.now() - sv.t < 30 * 60000 && (upd || nav === "reload" || nav === "back_forward" || (fresh && plain)) && [sv.x, sv.y, sv.z, sv.yaw, sv.pitch].every(Number.isFinite)) back = { ...sv, upd: !!upd, again: !upd && nav !== "reload" }; } catch {}
-          // (but never into a crash loop: if the page closed again within 40 s of being put back, the spot itself is the likely cause, a heavy
-          // view high over the city, so this load starts fresh instead. Ash, 11 December 2026: "Logan 3d is busted", then "it crashed again")
-          { let loop = false; try { const lb = JSON.parse(sessionStorage.getItem("an3d-back") || localStorage.getItem("an3d-back") || "null"); loop = !!lb && Date.now() - lb.t < 3 * 60000; sessionStorage.removeItem("an3d-back"); localStorage.removeItem("an3d-back"); } catch {}
-            if (back && loop && !back.upd && !back.restart) { back = null; try { sessionStorage.removeItem("an3d-here"); localStorage.removeItem("an3d-here"); } catch {} setTimeout(() => toast("Started fresh: the page kept closing at the spot you were in.", 4200, true), 1500); }
-            if (back) { try { const j = JSON.stringify({ t: Date.now() }); sessionStorage.setItem("an3d-back", j); localStorage.setItem("an3d-back", j); } catch {}
-              setTimeout(() => { try { sessionStorage.removeItem("an3d-back"); localStorage.removeItem("an3d-back"); } catch {} }, 40000); } }
+          // (but never into a crash loop. Closing again within 40 s of being put back, the view itself is the likely cause, a heavy one high over the
+          // city, so the second time you're stood on the ground at that same spot, and only the third time does it start fresh: townBackHow. Ash,
+          // 11 December 2026: "Logan 3d is busted", then "it crashed again"; 24 December 2026: "respawn me at last know location")
+          if (back) { let lb = null; try { lb = JSON.parse(sessionStorage.getItem("an3d-back") || localStorage.getItem("an3d-back") || "null"); sessionStorage.removeItem("an3d-back"); localStorage.removeItem("an3d-back"); } catch {}
+            clearTimeout(BS.backT); const { how, n } = townBackHow(back, lb, Date.now());
+            if (how === "fresh") { back = null; try { sessionStorage.removeItem("an3d-here"); localStorage.removeItem("an3d-here"); } catch {} }
+            else { if (how === "ground" && !back.walk) back = { ...back, x: bsClamp(back.x, inner[0], inner[1]), z: bsClamp(back.z, inner[2], inner[3]), pitch: -0.04, walk: true };
+              try { const j = JSON.stringify({ t: Date.now(), n }); sessionStorage.setItem("an3d-back", j); localStorage.setItem("an3d-back", j); } catch {}
+              BS.backT = setTimeout(() => { try { sessionStorage.removeItem("an3d-back"); localStorage.removeItem("an3d-back"); } catch {} }, 40000); } }
           if (back) { T.tween = null; T.restored = true; if (!!back.walk !== T.walk) setMode(!!back.walk); F.pos.set(back.x, back.walk ? ground(back.x, back.z) + F.eye : back.y, back.z); F.yaw = back.yaw; F.pitch = back.pitch;
             F.home = !back.walk && back.home && [back.home.x, back.home.z].every(Number.isFinite) ? { x: back.home.x, z: back.home.z, yaw: back.home.yaw || 0, pitch: back.home.pitch || 0, veh: false } : back.walk ? null : F.home;
-            // (each says why it happened, so a reset can be told apart: an update, or the phone reloading the page itself, which on an iPhone
-            // is nearly always it running low on memory. Ash, 10 December 2026: "The app occasional resets, I'm not sure if it's updates or
-            // crashes")
+            // (an update, a new preset and the LiDAR say so. After a crash, or the phone reloading the page, nothing's said: you're just back where
+            // you were. Ash, 24 December 2026: "If the 3d model crashes, don't show crash toast but respawn me at last know location". It still goes
+            // quietly in the crash note, exCrumb)
             if (back.upd) setTimeout(() => toast("Updated to the latest version. You're back where you were.", 3200, true), 1500);
-            else if (back.restart) setTimeout(() => toast(back.restart === "preset" ? "The new graphics preset is on. You're back where you were."
-              : back.restart === "gl" ? "The phone took back the 3D view's graphics memory, so the town started again. You're back where you were."
-              : "The town hit a problem and started again. You're back where you were.", 4200, true), 1500);
-            else if (back.from === "lidar") setTimeout(() => toast("Back from the LiDAR, where you were looking.", 2600, true), 1200);
-            else setTimeout(() => toast(back.again ? "The phone reloaded the page (most likely low on memory). You're back where you were."
-              : "The page reloaded: refreshed, or the phone ran low on memory. You're back where you were.", 4200, true), 1500); } }
+            else if (back.restart === "preset") setTimeout(() => toast("The new graphics preset is on. You're back where you were.", 4200, true), 1500);
+            else if (back.from === "lidar") setTimeout(() => toast("Back from the LiDAR, where you were looking.", 2600, true), 1200); } }
         // opened from a link to a spot (Ash, 23 December 2026: "Create a link to load at specific location /view? .../lions-den. Add the common
         // places"): ?at=x,z,yaw,pitch in model metres puts you there on foot, looking that way; a fifth number, metres above the ground, is a
         // look from the air in Free view. The short addresses (/lions-den/ and the like) come here too: build.py makes them from
         // local/inv/places.json. Used once and taken off the address, so a reload puts you back where you've got to
         { const at = townAtLink(location.search); if (at) { const qs = new URLSearchParams(location.search); qs.delete("at"); try { history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } catch {}
           const lim = at.up ? outer : inner; if (at.x > lim[0] && at.x < lim[1] && at.z > lim[2] && at.z < lim[3]) { T.tween = null; T.restored = true; if (T.walk !== !at.up) setMode(!at.up); if (!at.up) F.home = null; F.pos.set(at.x, at.up ? m.groundAt(at.x, at.z) + at.up : ground(at.x, at.z) + F.eye, at.z); F.yaw = at.yaw; F.pitch = at.pitch; } } }
-        const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } if (!T.on || T.tween) return;
+        T.keepHere = () => { if (!T.on || T.tween) return;
           const W = T.car?.in ? T.car.where?.() : null, r2 = v => Math.round(v * 100) / 100;
           const here = W && Number.isFinite(W.x) ? { x: r2(W.x + Math.cos(W.heading || 0) * 2.6), y: 0, z: r2(W.z - Math.sin(W.heading || 0) * 2.6), yaw: r2((W.heading || 0) + Math.PI), pitch: -0.04, walk: true }
             : { x: r2(F.pos.x), y: r2(F.pos.y), z: r2(F.pos.z), yaw: r2(F.yaw), pitch: r2(F.pitch), walk: !!T.walk, home: F.home ? { x: r2(F.home.x), z: r2(F.home.z), yaw: r2(F.home.yaw || 0), pitch: r2(F.home.pitch || 0) } : null };
-          try { const j = JSON.stringify({ p: cfg.place, ...here, t: Date.now() }); sessionStorage.setItem("an3d-here", j); localStorage.setItem("an3d-here", j); } catch {} }, 2000);
+          try { const j = JSON.stringify({ p: cfg.place, ...here, t: Date.now() }); sessionStorage.setItem("an3d-here", j); localStorage.setItem("an3d-here", j); } catch {} };
+        const hereT = setInterval(() => { if (BS.town !== T || T.dead) { clearInterval(hereT); return; } T.keepHere(); }, 2000);
         if (inv && m.addParts) {
           function invLohrAvenue33To37(town, model, THREE) {
             const sites = [{"origin":[-2703,887],"wall":[[1.1252,-4.3779],[5.0735,-4.2814],[4.8367,5.3179],[-4.3778,5.0932],[-4.2102,-1.7179],[1.0564,-1.589]],"surfaces":[{"paint":"slate","edge":[[0.7742,-4.7466,5.0323],[5.4423,-4.6324,5.0304],[5.1877,5.6866,4.8549],[-4.7465,5.4443,4.859],[-4.5613,-2.0865,4.9871],[0.7054,-1.9577,4.9849]],"faces":[[[0.7054,-1.9577,4.9849],[-4.7465,5.4443,4.859],[-4.5613,-2.0865,4.9871]],[[0.7054,-1.9577,4.9849],[5.4423,-4.6324,5.0304],[5.1877,5.6866,4.8549]],[[5.4423,-4.6324,5.0304],[0.7054,-1.9577,4.9849],[0.7742,-4.7466,5.0323]],[[5.1877,5.6866,4.8549],[-4.7465,5.4443,4.859],[0.7054,-1.9577,4.9849]]]}],"style":"timber","solar":[[[-3.1,-0.76,5.1245],[4.3,-0.76,5.1245],[4.3,-1.38,5.0351],[-3.1,-1.38,5.0351]],[[-3.1,1.12,5.0926],[4.3,1.12,5.0926],[4.3,0.5,5.0031],[-3.1,0.5,5.0031]],[[-3.1,3.04,5.0599],[4.3,3.04,5.0599],[4.3,2.42,4.9705],[-3.1,2.42,4.9705]],[[-3.1,4.46,5.0358],[4.3,4.46,5.0358],[4.3,3.84,4.9463],[-3.1,3.84,4.9463]]]},{"origin":[-2686,886],"wall":[[3.9456,0.5752],[3.9502,0.5751],[4.0673,5.8387],[-6.1313,6.0598],[-6.5093,-0.5675],[-6.5526,-2.5456],[-2.6857,-2.6292],[-2.8174,-8.6726],[0.0054,-8.7336],[0.1274,-3.155],[3.8623,-3.2357]],"surfaces":[{"paint":"silver","edge":[[4.2437,-3.6341,3.0688],[4.327,0.1769,2.9583],[4.3314,0.1768,2.9583],[4.4659,6.2202,2.783],[-6.4992,6.4578,2.7761],[-6.8991,-0.5521,2.9794],[-6.951,-2.9271,3.0483],[-3.0869,-3.0106,3.0507],[-2.9993,1.0,2.9344],[0.6074,1.0,2.9344],[0.386,-9.1319,3.2282],[0.3868,-9.1319,3.2282],[0.5088,-3.5534,3.0664]],"faces":[[[0.5088,-3.5534,3.0664],[0.386,-9.1319,3.2282],[0.3868,-9.1319,3.2282]],[[-6.8991,-0.5521,2.9794],[-6.951,-2.9271,3.0483],[-3.0869,-3.0106,3.0507]],[[-2.9993,1.0,2.9344],[-6.4992,6.4578,2.7761],[-6.8991,-0.5521,2.9794]],[[4.327,0.1769,2.9583],[4.3314,0.1768,2.9583],[4.4659,6.2202,2.783]],[[4.327,0.1769,2.9583],[0.5088,-3.5534,3.0664],[4.2437,-3.6341,3.0688]],[[0.5088,-3.5534,3.0664],[0.6074,1.0,2.9344],[0.386,-9.1319,3.2282]],[[-3.0869,-3.0106,3.0507],[-2.9993,1.0,2.9344],[-6.8991,-0.5521,2.9794]],[[0.6074,1.0,2.9344],[4.327,0.1769,2.9583],[4.4659,6.2202,2.783]],[[4.327,0.1769,2.9583],[0.6074,1.0,2.9344],[0.5088,-3.5534,3.0664]],[[0.6074,1.0,2.9344],[-6.4992,6.4578,2.7761],[-2.9993,1.0,2.9344]],[[4.4659,6.2202,2.783],[-6.4992,6.4578,2.7761],[0.6074,1.0,2.9344]]]},{"paint":"silverRidge","edge":[[-3.0841,-3.0106,3.4594],[-3.2158,-9.0541,3.4595],[-1.3479,-9.0945,4.25],[-1.1273,1.0,4.25],[-2.9993,1.0,3.4582],[-3.0869,-3.0106,3.4582]],"faces":[[[-3.0841,-3.0106,3.4594],[-2.9993,1.0,3.4582],[-3.0869,-3.0106,3.4582]],[[-3.0841,-3.0106,3.4594],[-1.3479,-9.0945,4.25],[-1.1273,1.0,4.25]],[[-1.3479,-9.0945,4.25],[-3.0841,-3.0106,3.4594],[-3.2158,-9.0541,3.4595]],[[-1.1273,1.0,4.25],[-2.9993,1.0,3.4582],[-3.0841,-3.0106,3.4594]]]},{"paint":"silverRidge","edge":[[0.6074,1.0,3.5162],[-1.1273,1.0,4.25],[-1.3479,-9.0945,4.25],[0.386,-9.1319,3.5162]],"faces":[[[-1.1273,1.0,4.25],[-1.3479,-9.0945,4.25],[0.386,-9.1319,3.5162]],[[0.386,-9.1319,3.5162],[0.6074,1.0,3.5162],[-1.1273,1.0,4.25]]]},{"paint":"silver","edge":[[4.4659,6.2202,2.5316],[4.3648,1.68,2.5362],[7.396,1.68,2.3968],[7.4938,6.1546,2.3923]],"faces":[[[4.4659,6.2202,2.5316],[7.396,1.68,2.3968],[7.4938,6.1546,2.3923]],[[7.396,1.68,2.3968],[4.4659,6.2202,2.5316],[4.3648,1.68,2.5362]]]}],"style":"weatherboard","carport":[[7.17,5.73],[7.15,1.96]],"gableClose":[[-2.9993,1,3.4582],[-1.1273,1,4.25],[0.6074,1,3.5162]]},{"origin":[-2670,887],"wall":[[-6.2359,-4.22],[5.283,-4.6599],[5.6296,4.3535],[-5.8887,4.7933]],"surfaces":[{"paint":"silver","edge":[[-6.4324,0.2924,3.98],[-6.6199,-4.5756,2.7173],[5.6385,-5.0437,2.7164],[5.8258,-0.1722,3.98]],"faces":[[[-6.4324,0.2924,3.98],[5.6385,-5.0437,2.7164],[5.8258,-0.1722,3.98]],[[5.6385,-5.0437,2.7164],[-6.4324,0.2924,3.98],[-6.6199,-4.5756,2.7173]]]},{"paint":"silver","edge":[[-6.2442,5.1772,2.713],[-6.4324,0.2924,3.98],[5.8258,-0.1722,3.98],[5.6385,-5.0437,2.7164],[6.0135,4.7091,2.7139]],"faces":[[[6.0135,4.7091,2.7139],[5.8258,-0.1722,3.98],[5.6385,-5.0437,2.7164]],[[5.8258,-0.1722,3.98],[-6.2442,5.1772,2.713],[-6.4324,0.2924,3.98]],[[-6.2442,5.1772,2.713],[5.8258,-0.1722,3.98],[6.0135,4.7091,2.7139]]]}],"style":"cottage"}];
@@ -26707,6 +26714,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["A crash puts you back, quietly", "Walk off somewhere and refresh the page: you're back where you were, with no message. The same now happens if the game crashes, even twice in a row. Only a third crash within a minute or so takes you back to the start", -183.5, -348.3, -0.574, 0.02],
     ["Driveways tidied up", "Albatross Drive, where your picture was: straight sides and one even slope from the garage to the kerb, over the footpath, with the grass brought up to the edges. 120 of them around town are done", -2027.2, -737.5, -2.641, -0.12],
     ["No jagged bits in the grass", "A'Beckett Street, up the hill from Alma Street, where your picture was: the grass between the footpath and the kerb has straight edges again. The old concrete was coming up through it", -300, -366, 1.406, -0.15],
     ["No lawn coming up through concrete", "Driveways, yards and patios all over Inverloch had jagged patches of grass or bare ground in the middle, where the ground is lumpy. They lie over the lumps now. This yard had the biggest, 63 square metres", -1040, -611, 0.656, -0.25],
@@ -27051,6 +27059,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["A crash puts you back, quietly", "Walk off somewhere and refresh the page: you're back where you were, with no message. The same now happens if the game crashes, even twice in a row. Only a third crash within a minute or so takes you back to the start", 5754.2, -13194.7, 0.292, -0.05],
     ["See the pipes: it follows the ground", "Press Pipes, then See the pipes through your camera, out on the street on your phone. The camera now watches the ground go by, so the lines should stay put as you walk, turn, step sideways or back. Calibrate on one lid, walk to another and mark that too: that sets which way you face. The pipes are see-through, say how deep they are where the records do, and have arrows for the way they fall", 5754.2, -13194.7, 0.292, -0.05],
     ["A friend in Free view", "When someone in town with you goes to Free view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Free view'. Their player still stands where they left it. You need a second person in town to see it", 5754.2, -13194.7, 0.292, -0.05],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", 5754.2, -13194.7, 0.292, -0.05],
@@ -27145,6 +27154,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["A crash puts you back, quietly", "Walk off somewhere and refresh the page: you're back where you were, with no message. The same now happens if the game crashes, even twice in a row. Only a third crash within a minute or so takes you back to the start", -168.7, -278.9, 0.265, -0.05],
     ["See the pipes: it follows the ground", "Press Pipes, then See the pipes through your camera, out on the street on your phone. The camera now watches the ground go by, so the lines should stay put as you walk, turn, step sideways or back. Calibrate on one lid, walk to another and mark that too: that sets which way you face. The pipes are see-through, say how deep they are where the records do, and have arrows for the way they fall", -168.7, -278.9, 0.265, -0.05],
     ["Moorooka Prime's loading screen", "Reload the page: it says Moorooka Prime now, over a picture of the vet's joke sign on Beaudesert Road. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["A friend in Free view", "When someone in town with you goes to Free view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Free view'. Their player still stands where they left it. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
@@ -81850,6 +81860,9 @@ float anNoise(vec2 p) {
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
   // (its ways to send it, also in the Invite button's list, which took Share's place in the towns: the link copied first, then a line saying so
   // and the phone's share sheet, an email, WhatsApp and Facebook. done: what to close once one is used)
+  // how to put you back after a crash or a reload: "there" (just as you were), "ground" (on foot at the same spot, if you were up in the air) or
+  // "fresh" (where the town opens). lb: when it last put you back ({ t, n }), if it closed again before 40 s were up; n: how many in a row
+  function townBackHow(back, lb, now) { const n = lb && !back.upd && back.restart !== "preset" && now - lb.t < 3 * 60000 ? (lb.n || 1) + 1 : 1; return { how: n > 2 ? "fresh" : n > 1 ? "ground" : "there", n }; }
   // The links people send each other go to a small page of their own, next to the town's (/moorooka/join/, /3d/, /race/ and /help/, made by
   // build.py): it holds the picture and words a message shows, then opens the town. The town's own page is nearly 8 MB, more than Messages
   // reads for a preview, so a link to it showed as a bare "ashley-pettit.github.io" (Ash, 22 December 2026: "make it so that when I share the
