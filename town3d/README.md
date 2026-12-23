@@ -4695,6 +4695,25 @@ that 2014 photo". It was the model's own grey box with a lookout tower on it, wh
 - **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
   If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
 
+## Inverloch: the football and netball club rooms (23 December 2026)
+
+Ash: "Look through my dads whatsapp for the photos. Add football & netball club rooms". Explore had a grey two-storey office block at the Recreation Reserve,
+where the real one is a single-storey brick pavilion.
+
+- **`town3d/inverloch-club-rooms.mjs`** builds it: brick walls, the verandah on its gold and blue posts, two rows of benches, the raised roof with its row of
+  windows, solar panels, skylights, the sheds, tank and container behind, the sponsors' boards, the kiosk, the timekeepers box, the phone tower and the
+  gravel round it all. 8,445 triangles and three small drawn pictures (bricks, battens, lettering).
+- **Where it comes from:** Rod's 13 photos of 18 December 2026, which carry where he stood, which way he faced and his lens. His 13 cameras and the building were
+  solved for together from about 200 points, most within 3 pixels of 1400, so sizes are good to 10 or 15 cm. The brick courses (86 mm) and door heights gave
+  the scale; the roof came out 16.4 m deep, as OpenStreetMap has it. It's placed on OpenStreetMap's outline (ODbL). The photos aren't in the repo.
+- **The lettering** has the words on the real boards in plain type, without phone numbers: the club's eagle and the sponsors' logos are theirs. The name over the
+  door is read from a dim photo as "C.J. Butcher Pavilion"; nothing online confirms it. One board on the west end couldn't be read behind a parked car, so it's blank.
+- **The ground:** the floor is level and the survey's ground falls 1.4 m along it (Explore's hills are half as high again as life), so there are banks at the
+  front and the east end. You and cars stand on it through `T.pads`. The gravel is a new kind of ground, 6 in `TOWN_GROUND`.
+- **The model leaves out** its own block (`anGoneKeepColours`, so no other roof changes colour), the tan path under the gravel and one tree his photos show isn't
+  there (`clearings`). If the module doesn't load, all of those stay.
+- **Not done:** inside it, the netball pavilion by the courts, the fence round the oval, and the blue hut behind, which is really a green shed further west.
+
 ## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
 
 Ash, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new one, remove the old one.
