@@ -20688,9 +20688,11 @@ const handle = async (m, post) => {
     const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Ayr Creek bridge asset could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({lat:-38.632588175680,lon:145.727703050349,r:.16}); // Netball hardcourt: retire generated trunk 42939, absent from dated paved surface.
-    const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs", new URL(cfg.assets, document.baseURI)))
+    const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs?v=2", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
+    // the netball pavilion beside the courts, its sheds, shelters, lights and fence, from his dad's photos (Ash, 23 December 2026). Nothing was there; nor does the town wait for it
+    const pavilioning = inv ? import(new URL("inverloch-netball.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the netball pavilion could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -20983,6 +20985,7 @@ const handle = async (m, post) => {
             layout.install(T.pair.cur); T.reserveNetball = layout; return layout;
           } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
+        if (inv && m.addParts) pavilioning.then(asset => { if (!asset || BS.town !== T) return; try { T.netball = asset.installNetball(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (error) { console.warn("Inverloch: the netball pavilion could not be added", error); } });
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
           T.gladeLoad = invGladeLoad(T, m, cfg); }
@@ -26611,6 +26614,8 @@ const handle = async (m, post) => {
     ["Driveways joined to the road", "Toorak Road, like the one in your picture: the driveway runs right to the kerb now, and the kerb drops for it. 119 driveways through Inverloch stopped short on the grass, most by one to seven metres. Where there's a footpath in between, the driveway goes over it", -1743.2, -49.3, 3.040, -0.18],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -159.3, -346.5, 3.02, -0.1],
     ["The real tide", "The water at Inverloch is at its real height now, and comes in and goes out as it does there: high and low are usually within about ten minutes. You're at the top of the beach by the boat ramp jetty: at low tide the sand runs out past the boat's landing. Press Tide (K, or in Free view on a phone) to see when it turns. Move the slider to choose your own tide, and Real tide to go back", 310, -129.6, -2.942, -0.18],
+    ["The netball pavilion, from Rod's photos", "It wasn't in the town at all, though I'd told you it was. The charcoal pavilion by the netball courts is its real size, 17 by 9 metres, with every door, window and sign where your dad's photos put it, the two storage sheds and their bench shelters, the light poles, the bollards and the picnic table. The courts are the right blues now, with IKFNC painted by the pavilion and a tall black fence along the skate park, with a gate you can walk through", -188.9, -491.8, 1.905, 0.02],
+    ["Behind the netball pavilion", "From the car park side: the toilets' doors, the Dirty Three Wines shed and the bollards", -219.8, -469.4, -0.821, 0],
     ["For sale signs on the right houses", "Every sign has moved: each one is on its own block now (from Victoria's property map), in front of the middle of its own house, with its street number on it. Before, fewer than half were on their own block. This is 12 Bayview Avenue", 150.8, -588.6, 3.019, -0.04],
     ["For sale signs", "A FOR SALE sign stands out the front of 108 properties listed in Inverloch today. Walk up to one (within about 8 m) and click or tap it: its address and price, and a button that opens the real listing in your browser. In your list, three of the four links opened a different house, so those are fixed. Prices and links are as they were on 23 December", 150.8, -588.6, 3.019, -0.04],
     ["Pink pins on what's for sale", "Layers, then For sale: a pink pin on every property for sale, seen from above. It takes you to Free view for you. Click or tap a pin for its listing, and press For sale again to turn them off", 150.8, -588.6, 3.019, -0.04],

@@ -5377,3 +5377,17 @@ Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. do
   Free view: the zoom buttons covered its right end.
 - Everyone in a game sees the same water unless they've moved their own slider. If the module can't load, the tide is as it was (0.2).
 - **If a stick drops after this,** take the `followTide` lines in `app.html` out first.
+
+## Inverloch: the netball pavilion, and the courts (23 December 2026)
+
+Ash: "add the netall club rooms if you haven't already from rods photos", and "And netball courts". There was nothing in the town where the pavilion stands.
+
+- `town3d/inverloch-netball.mjs`, from Rod's ten photos. Seven were solved together with where he stood, from the courts' painted lines (their sizes are laid down): half the points are within
+  2.3 pixels of 1400. **Measured:** the pavilion (16.85 by 9.1 m, its roof rising from 3.0 to 4.2 m and hanging 3.2 m over towards the courts), every door, window, light and sign on three sides, both sheds and
+  their shelters, two of the light poles (11.8 m), the bollards. **Estimated:** the west side behind its fence, the colours, the vents, the two poles on the Reilly Street side, the exact line of the
+  fence along the skate park, and how the disabled bay is painted.
+- It has its own measurements, the courts': `u` across them and `v` along them (`at`, `uv`).
+- The ground falls 0.35 m along the building (drawn at 1.5 times real): its floor is level at the average, and each door comes down to the ground outside it. The paving follows the ground.
+- The town's light turns dark greys navy: the charcoal is a lighter, neutral grey, and the underside of the roof has a little light of its own or the grass turns it green.
+- `inverloch-rec-netball.mjs?v=2` (Bangerz's courts): the real blues, the blue stopping at the drain, and Reilly Street's fence black and 3.6 m.
+- Sponsors' signs say what they say in plain letters: no logos, phone numbers or web addresses. The photos aren't in the repo.
