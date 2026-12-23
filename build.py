@@ -193,6 +193,8 @@ def inverloch_preloads(page_body):
     town_map = re.search(r'place: "inv", pre: \["([^"]+)", "([^"]+)", "([^"]+)"\](?:, ground2k: "([^"]+)")?', page_body)
     if not town_map:
         raise ValueError("Cannot find the Inverloch road map, height and ground URLs for the Explore head")
+    # the ground past the town's first edges (tools/inverloch/wider): its lists and its two pictures
+    wider = dict(re.findall(r'(height|town|west|west2k|south): "([^"]+)"', (re.search(r"\n      wider: \{([^}]*)\}", page_body) or ["", ""])[1]))
     return """<script>
 (() => {
   // A reload after switching towns restores the other town even on the Inverloch URL.
@@ -201,7 +203,9 @@ def inverloch_preloads(page_body):
         ["moo", "logan"].includes(sessionStorage.getItem("an-ex-town"))) return;
   } catch {}
   const ground = matchMedia("(pointer: coarse)").matches ? GROUND_2K : GROUND;
-  for (const [file, type] of [[MODEL, "script"], [TOWN_MAP, "fetch"], [HEIGHT, "fetch"], [ground, "image"]]) {
+  const wider = WIDER, west = matchMedia("(pointer: coarse)").matches ? wider.west2k : wider.west;
+  for (const [file, type] of [[MODEL, "script"], [TOWN_MAP, "fetch"], [HEIGHT, "fetch"], [ground, "image"], [wider.town, "fetch"], [wider.height, "fetch"], [west, "image"], [wider.south, "image"]]) {
+    if (!file) continue;
     const hint = document.createElement("link");
     hint.rel = "preload"; hint.as = type; hint.href = "town3d/" + file;
     if (type !== "script") hint.crossOrigin = "anonymous";
@@ -209,7 +213,7 @@ def inverloch_preloads(page_body):
     document.head.appendChild(hint);
   }
 })();
-</script>""".replace("MODEL", json.dumps(model[1])).replace("TOWN_MAP", json.dumps(town_map[1])).replace("HEIGHT", json.dumps(town_map[2])).replace("GROUND_2K", json.dumps(town_map[4] or "ground-2k.webp")).replace("GROUND", json.dumps(town_map[3]))
+</script>""".replace("WIDER", json.dumps(wider)).replace("MODEL", json.dumps(model[1])).replace("TOWN_MAP", json.dumps(town_map[1])).replace("HEIGHT", json.dumps(town_map[2])).replace("GROUND_2K", json.dumps(town_map[4] or "ground-2k.webp")).replace("GROUND", json.dumps(town_map[3]))
 
 
 def library_preload(page_body):
