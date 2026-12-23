@@ -26607,6 +26607,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Parking bays by the Environment Centre", "Ramsey Boulevard: five even bays along the kerb, one dead straight line and every tick right up to the kerb. The two past the bend, where the line swung away, are gone. So is the thin pale line down the middle of the road by the shops", -78.9, -294.7, 2.522, -0.2],
     ["Driveways joined to the road", "Toorak Road, like the one in your picture: the driveway runs right to the kerb now, and the kerb drops for it. 119 driveways through Inverloch stopped short on the grass, most by one to seven metres. Where there's a footpath in between, the driveway goes over it", -1743.2, -49.3, 3.040, -0.18],
     ["No blue dot in Free view", "Press Free view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or Explore, still takes you back down to that spot", -159.3, -346.5, 3.02, -0.1],
     ["The real tide", "The water at Inverloch is at its real height now, and comes in and goes out as it does there: high and low are usually within about ten minutes. You're at the top of the beach by the boat ramp jetty: at low tide the sand runs out past the boat's landing. Press Tide (K, or in Free view on a phone) to see when it turns. Move the slider to choose your own tide, and Real tide to go back", 310, -129.6, -2.942, -0.18],
@@ -59582,17 +59583,21 @@ const handle = async (m, post) => {
     if (m.roadSurfaceAt) try { const road = (u, v) => typeof m.roadSurfaceAt(...INV_BUN_W(u, v)) === "number";
       const kerb = v => { for (let u = -46; u < -35; u += .1) if (road(u, v) && !road(u + .1, v)) return u + .05; return null; };
       const paint = [], q = (a, b, c, d) => { for (const [u, v] of [a, b, c, a, c, d]) { const [x, z] = INV_BUN_W(u, v); paint.push(x, (m.groundAt?.(x, z) ?? 0) + .06, z); } };
-      // (the kerb as a smooth curve fitted through where the road ends, every half metre: followed step by step it wobbled, Ash, 20
-      // December 2026: "Make the lines straight not wavey")
-      const pts = []; for (let v = -14; v <= 26.01; v += .5) { const e = kerb(v); if (e != null) pts.push([v, e]); }
-      if (pts.length > 20) { const n = pts.length, S = k => pts.reduce((t, [v]) => t + v ** k, 0), Y = k => pts.reduce((t, [v, e]) => t + e * v ** k, 0);
-        const M = [[n, S(1), S(2)], [S(1), S(2), S(3)], [S(2), S(3), S(4)]], R = [Y(0), Y(1), Y(2)], det = A => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
-        const D = det(M), c = [0, 1, 2].map(i => det(M.map((row, r) => row.map((x, j) => j === i ? R[r] : x))) / D), edge = v => c[0] + c[1] * v + c[2] * v * v;
-        const v0 = pts[0][0], v1 = pts[n - 1][0];
-        for (let v = v0; v < v1 - .01; v += 1) { const w = Math.min(v + 1, v1); q([edge(v) - 2.35, v], [edge(w) - 2.35, w], [edge(w) - 2.25, w], [edge(v) - 2.25, v]); }
-        // (each tick stops at the kerb's concrete channel. Up to where the curve has the kerb, it ran off the road's edge in places: that end dropped to the ground
-        // and pulled half the tick under the road, so a stray fork of it showed. Ash, 23 December 2026, "fix random white lines")
-        for (let v = Math.ceil(v0 / 6.5) * 6.5; v <= v1; v += 6.5) { const e = edge(v), x = Math.min(e, kerb(v) ?? e) - .4; q([e - 2.3, v - .05], [x, v - .05], [x, v + .05], [e - 2.3, v + .05]); } }
+      // Five bays, 6.5 m each, along the straight bit of kerb in front of the centre: one dead straight line, 2.3 m out, and a tick from it right to the kerb's concrete
+      // channel at each end of a bay. (It was a curve through where the road ends, on past where the kerb turns away: the bays there were a metre too wide and their
+      // ticks stopped short of the kerb. Ash, 23 December 2026, "fix these carparks". In the satellite picture nobody parks up past the bend)
+      const V0 = -6.5, BAY = 6.5, V1 = V0 + 5 * BAY, pts = []; for (let v = -1; v <= V1; v += .5) { const e = kerb(v); if (e != null) pts.push([v, e]); }
+      if (pts.length > 20) { const n = pts.length, mv = pts.reduce((t, [v]) => t + v, 0) / n, me = pts.reduce((t, [, e]) => t + e, 0) / n, lean = pts.reduce((t, [v, e]) => t + (v - mv) * (e - me), 0) / pts.reduce((t, [v]) => t + (v - mv) ** 2, 0), line = v => me + lean * (v - mv) - 2.3;
+        for (let v = V0 - .05; v < V1 + .04; v += 1) { const w = Math.min(v + 1, V1 + .05); q([line(v) - .05, v], [line(w) - .05, w], [line(w) + .05, w], [line(v) + .05, v]); }
+        // (short of the road's edge, or that end drops to the ground and pulls the tick under the road)
+        for (let k = 0; k <= 5; k++) { const v = V0 + k * BAY, far = (kerb(v) ?? line(v) + 2.3) - .34; for (let u = line(v) + .05; u < far - .01; u += 1) { const t = Math.min(u + 1, far); q([u, v - .05], [t, v - .05], [t, v + .05], [u, v + .05]); } } }
+      // Beside them the street's two lanes run together, one a centimetre or two higher, and its edge caught the light: a thin pale line down the road (in Ash's
+      // pictures of the shops and of these bays). A strip of the same asphalt over it, 0.8 m either side, down to each lane's own surface
+      { const seam = v => -44.94 + (v + 4.5) * .2811, top = (u, v) => m.roadSurfaceAt(...INV_BUN_W(u, v)), rows = []; for (let v = -6.8; v <= 16; v += .6) { const u = seam(v), a = top(u - .8, v), b = top(u + .8, v); if (a == null || b == null) continue;
+          const hi = Math.max(...[-.3, -.15, 0, .15, .3].map(o => top(u + o, v) ?? 0)); rows.push([[u - .8, a + .003], [u - .3, hi + .012], [u + .3, hi + .012], [u + .8, b + .003]].map(([uu, y]) => { const [x, z] = INV_BUN_W(uu, v); return [x, y, z]; })); }
+        const P = []; for (let i = 0; i + 1 < rows.length; i++) for (let j = 0; j < 3; j++) { const [a, b, c, d] = [rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]]; P.push(...a, ...b, ...c, ...a, ...c, ...d); }
+        const N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1;
+        if (P.length) m.addParts([{ positions: new Float32Array(P), normals: N, color: new THREE.Color(INV_ASPHALT).toArray(), roughness: .92, wetAsphalt: true, doubleSide: true, matrix: new THREE.Matrix4().elements, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); } }]); }
       if (paint.length) m.addParts([{ positions: new Float32Array(paint), color: [.8, .8, .77], roughness: .9, doubleSide: true, matrix: new THREE.Matrix4().elements, roadOverlay: true }]);
     } catch (e) { console.warn("Inverloch: the kerbside bays by the Bunurong centre couldn't be painted", e); }
   }
