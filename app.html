@@ -22987,7 +22987,7 @@ const handle = async (m, post) => {
           }
           invRotaryCentenaryAmenities(T, m, BS.B.THREE);
         }
-        if (cfg.place === "logan") try { townLoganSolid(m); } catch (e) { console.warn("Town model: Logan's buildings couldn't be made solid", e); }
+        if (cfg.place === "logan") try { townLoganSolid(m, T); } catch (e) { console.warn("Town model: Logan's buildings couldn't be made solid", e); }
         if (cfg.place === "logan") try { T.mayor = townMayor(T, m); } catch (e) { console.warn("Town model: the Mayor couldn't start", e); }
         if (inv && m.addParts) invSandyMount49(T, m, BS.B.THREE);
         if (cfg.place === "logan") try { T.council = townCouncil(T, m, ground); } catch (e) { console.warn("Town model: the council's doors couldn't start", e); }
@@ -26577,6 +26577,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", -159.3, -346.5, 3.02, .05],
     ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", -241.2, -381.3, -2.542, -0.08],
     ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", -241.2, -381.3, -2.542, -0.08],
     ["Shop cards only up close", "Tap a shop from across the street and you just walk to it. Its card, with hours and phone number, comes up when you tap it within about 8 m, and goes when you walk away.", -160.6, -343.9, 3.02, .05],
@@ -26802,6 +26803,8 @@ const handle = async (m, post) => {
     ["The Qantassaurus at the Environment Centre", "Ride the friendly Qantassaurus from the Environment Centre (Inverloch's dinosaur bones are real), with the shop windows nearby full of things", -66.5, -270, 0.785, 0.05],
   ];
   const LOGAN_NEW = [
+    ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", 390.5, 44.5, -2.486, -0.12],
+    ["Walls stop you here too", "Logan's buildings are solid to the corners of your car, and on foot, as Inverloch's and Moorooka's are. A corner used to go into the wall before you stopped, and you could walk through houses.", 390.5, 44.5, -2.486, -0.12],
     ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", 5789.2, -13196.9, 0.489, -0.08],
     ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", 5789.2, -13196.9, 0.489, -0.08],
     ["No wheels left behind", "Swap seats and whoever takes over drives off with all of the car. Its wheels used to be drawn once more after you let go, and stayed standing in the road.", 390.5, 44.5, -2.486, -0.12],
@@ -26871,6 +26874,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Hits you can feel", "Hit a car, parked or moving, in any town: yours loses about half of what a real one would, turns if you clip a corner, and takes a moment to pull away again. Theirs gets 1.2 times the real thing. Parked cars have their handbrakes on, so they stop sooner and are heavy to push.", 390.5, 44.5, -2.486, -0.12],
     ["The helicopter's 180", "The golden helicopter has a 180 button (X on a computer): it whips round and flies back the other way. Any helicopter has it against Mumma.", -300.2, -405.8, -3.053, -0.08],
     ["You beat the T-rex… or did you?", "Beat the T-rex. It roars one last time, topples and breathes its last, and you've won: a fanfare and fireworks. Then a thump cuts the tune off, it goes dark, the ground trembles and cracks open behind the body, it all goes quiet, and Mumma bursts out. Your view swings round to watch, unless you look round yourself. About 12 seconds from the last hit. Your 3× button gets you there quicker.", -300.2, -405.8, -3.053, -0.08],
     ["Tap a shop, real details", "Walk up to a shop and tap it: what it is, its address and, where someone has said, whether it's open now, its hours, phone number and website. 43 have real details, each saying where they came from. The rest just have a name and address. From further off a tap walks you there.", -77.4, -169.7, -1.050, 0.02],
@@ -65433,7 +65437,7 @@ float anNoise(vec2 p) {
   // went through every building but the council's. Its buildings are boxes in buildings.bin (centre, full width and depth, turn: the
   // model's own reader), read here from the browser's cache into a 50 m grid, and m.solidAt answers as Moorooka's does: the car glances
   // off a wall or bounces softly back (townCar's step). On foot nothing changes.
-  function townLoganSolid(m) {
+  function townLoganSolid(m, T) {
     if (m.solidAt) return;
     const get = f => fetch(townAsset({ assets: TOWN3D + "logan/" }, f));
     Promise.all([get("buildings.bin").then(r => r.arrayBuffer()), get("map.json").then(r => r.json())]).then(([buf, map]) => {
@@ -65456,6 +65460,18 @@ float anNoise(vec2 p) {
       const IX = new Int32Array(total), at = new Map(); let o2 = 0;
       for (const [k, L] of grid) { const cnt = Math.min(L.length, 4095); at.set(k, o2 * 4096 + cnt); for (let q = 0; q < cnt; q++) IX[o2 + q] = L[q]; o2 += cnt; }
       grid.clear();
+      // for the car, and on foot, the walls themselves and not just points, as in Inverloch and Moorooka (Ash, 23 December 2026: "Check the collision is
+      // consistent across the 3 models. Works best in Inverloch. Use that"): a corner of the car got into a wall here before a point of it was inside.
+      // The outlines are made for each 50 m square the first time you're near it (170,000 buildings: all at once is far too much memory), and
+      // started again after 300 squares
+      { let G = null, have = null, done = null;
+        const near = (x, z, r) => { for (let gx = Math.floor((x - r) / CELL); gx <= Math.floor((x + r) / CELL); gx++) for (let gz = Math.floor((z - r) / CELL); gz <= Math.floor((z + r) / CELL); gz++) { const k = gx * 100003 + gz; if (have?.has(k)) continue;
+            if (!G || have.size > 300) { G = invCivicCollision((a, b) => [a, b], () => false); have = new Set(); done = new Set(); }
+            have.add(k); const v = at.get(k); if (v === undefined) continue;
+            for (let q = Math.floor(v / 4096), end = q + v % 4096; q < end; q++) { const i = IX[q], j = i * 6; if (done.has(i)) continue; done.add(i); const x0 = BF[j], z0 = BF[j + 1], hw = BF[j + 2], hd = BF[j + 3], c = BF[j + 4], s = BF[j + 5];
+              G.polygon([[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([u, v2]) => [x0 + u * c - v2 * s, z0 + u * s + v2 * c])); } } return G; };
+        if (T && !T.invStatic) T.carWalls = T.footWalls = { depth: (x, z, h, hl, hw) => { near(x, z, hl + hw + 1); return G.depth(x, z, h, hl, hw); }, canDrive: (x, z, h, tx, tz, th, hl, hw, hit) => { near(x, z, hl + hw + 1); near(tx, tz, hl + hw + 1); return G.canDrive(x, z, h, tx, tz, th, hl, hw, hit); },
+          slide: (pos, x, z, room) => { near(x, z, 3); near(pos.x, pos.z, 3); G.slide(pos, x, z, room); } }; }
       m.solidAt = (x, z) => { const v = at.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)); if (v === undefined) return false;
         for (let q = Math.floor(v / 4096), end = q + v % 4096; q < end; q++) { const j = IX[q] * 6, dx = x - BF[j], dz = z - BF[j + 1], c = BF[j + 4], s = BF[j + 5];
           if (Math.abs(dx * c + dz * s) < BF[j + 2] && Math.abs(-dx * s + dz * c) < BF[j + 3]) return true; }
@@ -78577,14 +78593,28 @@ float anNoise(vec2 p) {
       if (L > 0 || (c.lift || 0) > 0) L = Math.max(L, liftFloor(c));  // (resting on a roof: not down into it)
       c.lift = L; };
     let dt0Now = 0;
-    // ---- cars you hit are pushed (Ash, 22 December 2026: "if I hit a car I want it to push the car infront. Parked or not. The car I hit
-    // should experience normal force x1.5, I should experience x0.3. So that I'm not very effected by it"), in every town: one of the model's
-    // parked cars, one of the app's own standing about, or one out of the traffic. The hit is two cars of the same weight with a little
-    // spring in them (0.65 of the speed they close at changes hands), times 1 for theirs and 0.5 for yours (1.5 and 0.3 for its first night: Ash,
-    // 23 December 2026, "Make other cars 1 rather than 1.5. Make me take .5"). It goes the way it was hit,
-    // turning if it was hit off centre, scrubs to a stop, stops at walls, and pushes any car it runs into. Not in Autodrive, which goes round cars.
+    // ---- cars you hit are pushed (Ash, 22 December 2026: "if I hit a car I want it to push the car infront. Parked or not"), in every town: one of
+    // the model's parked cars, one of the app's own standing about, or one out of the traffic. Each hit is worked out as two real bodies (crash):
+    // their weights, where they touch, how fast that spot closes, a little spring (E) and some scraping (MU), so a hit off centre turns them both.
+    // Then what it does to each is scaled: 1.2 of the real thing to theirs, 0.5 to yours (Ash, 23 December 2026: "Make my car more effected by
+    // collision so it's roughly 50% of standard physics for my car. Decrease the effect on other cars so they get around 120%". It was one straight
+    // push with no turn or scrape for yours, and the engine had your speed back at once). A parked car has its handbrake on ("they still move but
+    // have some resistance"): it slides on locked wheels, so it stops sooner, and leaning on it you feel all of its weight (once you'd
+    // hit one you pushed it along for nothing); one out of the traffic rolls more easily.
+    // It stops at walls, and pushes any car it runs into. Not in Autodrive, which goes round cars.
     // Only on your own screen: other players' cars stay where they are for them
-    const SHOVE_OUT = 1, SHOVE_ME = 0.5, SHOVE_HIT = 0.65, SHOVE_DRAG = 5.5, shoves = new Map(), shoveKey = o => o.own || "m" + o.id.join(",");
+    const SHOVE = C.shoveK = { me: 0.5, out: 1.2 }, SHOVE_E = 0.3, SHOVE_MU = 0.2, HANDBRAKE = [8, 9], ROLLS = [4, 9] /* slowing (m/s2) along and across its wheels */, shoves = new Map(), shoveKey = o => o.own || "m" + o.id.join(",");
+    const heft = o => o.bus ? 5 : o.l > 3 ? 3 : 1;  // its weight, in cars
+    // where two boxes touch: the middle of the corners of each that are inside the other
+    const touchAt = (a, b) => { let x = 0, z = 0, n = 0; for (const [p, q] of [[a, b], [b, a]]) { const s = Math.sin(p.h), c = Math.cos(p.h), S = Math.sin(q.h), K = Math.cos(q.h);
+        for (const u of [-p.l, p.l]) for (const v of [-p.w, p.w]) { const X = p.x + s * u + c * v, Z = p.z + c * u - s * v, dx = X - q.x, dz = Z - q.z; if (Math.abs(dx * S + dz * K) < q.l + 0.05 && Math.abs(dx * K - dz * S) < q.w + 0.05) { x += X; z += Z; n++; } } }
+      return n ? [x / n, z / n] : [(a.x + b.x) / 2, (a.z + b.z) / 2]; };
+    // a hit between a and b, n the way from a to b: changes both speeds and turns, each by its share (1 is the real thing). How fast they closed
+    const crash = (a, b, n, sa = 1, sb = 1) => { const [px, pz] = touchAt(a, b), ax = px - a.x, az = pz - a.z, bx = px - b.x, bz = pz - b.z, ma = heft(a), mb = heft(b), ia = ma * (a.w * a.w + a.l * a.l) / 3, ib = mb * (b.w * b.w + b.l * b.l) / 3, wa = a.spin || 0, wb = b.spin || 0;
+      const vx = a.vx + wa * az - b.vx - wb * bz, vz = a.vz - wa * ax - b.vz + wb * bx, close = vx * n.x + vz * n.z; if (!(close > 0)) return 0;
+      const ta = az * n.x - ax * n.z, tb = bz * n.x - bx * n.z, J = (1 + (close > 1 ? SHOVE_E : 0)) * close / (1 / ma + 1 / mb + ta * ta / ia + tb * tb / ib);
+      const tx = -n.z, tz = n.x, ua = az * tx - ax * tz, ub = bz * tx - bx * tz, Jt = bsClamp((vx * tx + vz * tz) / (1 / ma + 1 / mb + ua * ua / ia + ub * ub / ib), -SHOVE_MU * J, SHOVE_MU * J), jx = n.x * J + tx * Jt, jz = n.z * J + tz * Jt;
+      a.vx -= jx / ma * sa; a.vz -= jz / ma * sa; a.spin = bsClamp(wa - (ta * J + ua * Jt) / ia * sa, -4, 4); b.vx += jx / mb * sb; b.vz += jz / mb * sb; b.spin = bsClamp(wb + (tb * J + ub * Jt) / ib * sb, -4, 4); return close; };
     const bodyOf = G => G?.bus ? townTrafficBodies.bus : G?.ses ? [1.12, 3.45] : G?.van ? [0.99, 2.55] : G?.dino ? [0.5, 1.6] : townTrafficBodies.car;
     // two boxes {x, z, h, w, l}: how deep they overlap and which way b goes to be clear of a, or null
     const boxHit = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > (a.l + a.w + b.l + b.w) ** 2) return null; let best = null;
@@ -78602,25 +78632,28 @@ float anNoise(vec2 p) {
       for (const C2 of T.traffic?.cars || []) if (C2.x != null && C2.h != null && !C2.away && !C2.rider && Math.hypot(C2.x - x, C2.z - z) < 12) { const [w, l] = bodyOf(C2), v = C2.v || 0; out.push({ traffic: C2, x: C2.x, z: C2.z, h: C2.h, w, l, bus: !!C2.bus, vx: Math.sin(C2.h) * v, vz: Math.cos(C2.h) * v, y: C2.y ?? ground(C2.x, C2.z) }); }
       return out; };
     // set one sliding: out of the traffic or off its spot, and no longer something solid while it goes. null if it can't be moved
-    const shoveStart = o => { if (o.sliding) return o; if (o.id) { const c = parked(o.x, o.z, 1.5); if (!c || c.id[0] !== o.id[0] || c.id[1] !== o.id[1]) { o.gone = true; return null; } } if (o.traffic) { if (o.bus) return null; const G = T.traffic?.take?.(o.traffic); if (!G) return null; owns.push(G); o.own = G; o.traffic = null; G.offRoad = true; }
+    const shoveStart = o => { if (o.sliding) return o; if (o.id) { const c = parked(o.x, o.z, 1.5); if (!c || c.id[0] !== o.id[0] || c.id[1] !== o.id[1]) { o.gone = true; return null; } } o.brake = !o.traffic; if (o.traffic) { if (o.bus) return null; const G = T.traffic?.take?.(o.traffic); if (!G) return null; owns.push(G); o.own = G; o.traffic = null; G.offRoad = true; }
       if (o.id) { const k = o.id.join(","); if (!m.driveCar?.(o.id[0], o.id[1], o.x, ground(o.x, o.z) + 0.05, o.z, o.h, 0, 0)) return null; if (!moved.has(k)) moved.set(k, { id: o.id.slice(), x: o.x, z: o.z, h: o.h }); T.invStatic?.take?.(o.id); returns?.take({ id: o.id }); }
       else { o.own.shoved = true; T.invStatic?.own?.(o.own, true); returns?.take({ own: o.own }); }
       o.spin = o.spin || 0; o.sliding = true; o.rest = 0; shoves.set(shoveKey(o), o); return o; };
     const shoveDraw = o => { const P = { x: o.x, z: o.z, h: o.h }, [y, p, r] = lie(P, o.l * 0.6, o.w * 0.8); if (o.own) { const G = o.own; G.x = o.x; G.z = o.z; G.h = o.h; G.y = y + 0.05; G.p = p; G.r = r; G.v = 0; showOwn(G); } else m.driveCar(o.id[0], o.id[1], o.x, y + 0.05, o.z, o.h, p, r); o.y = y; };
     const shoveClear = (o, x, z, h) => inside(x, z) && !(ground(x, z) - ground.bed(x, z) > 0.5) && fits(o.bus ? BUS : CAR, x, z, h);
-    // a hit: n the way from the one that hit it, close how fast they were closing, at the point px, pz
-    const shoveKick = (o, n, close, px, pz, share = SHOVE_OUT) => { const j = close * SHOVE_HIT * share * (o.bus ? 0.4 : 1); o.vx += n.x * j; o.vz += n.z * j; const turn = ((pz - o.z) * n.x - (px - o.x) * n.z) * j * 0.22; o.spin = bsClamp((o.spin || 0) + turn, -3.2, 3.2); o.rest = 0; };
     // a pushed car never ends up in the next one: that's moved along as far as it's in it, and the one after that. False if one can't be (a wall)
     const shoveApart = (o, from, n = 0) => { for (const q of carsNear(o.x, o.z, o)) { if (q === from || q.gone || Math.abs((q.y ?? 0) - (o.y ?? 0)) > 2.5) continue; const hit = boxHit(o, q); if (!hit || hit.d < 0.05) continue;
         const t = shoveStart(q); if (!t) { if (q.gone) continue; return false; } const x = t.x, z = t.z, nx = x + hit.x * hit.d, nz = z + hit.z * hit.d; if (!shoveClear(t, nx, nz, t.h)) return false; t.x = nx; t.z = nz; t.rest = 0; if (n < 4 && !shoveApart(t, o, n + 1)) { t.x = x; t.z = z; return false; } } return true; };
-    // your car about to be at x, z, h, going the way d: hits what's there. Returns true if one of them won't budge (against a wall), so it's a wall to you too
-    const shoveHit = (x, z, h, d) => { const [w, l] = bodyOf(car.own || (car.bus ? { bus: true } : null)), me = { x, z, h, w, l }; let wall = false;
+    // your car about to be at x, z, h, going the way d: hits what's there. Returns true if one of them won't budge (against a wall), so it's a wall to
+    // you too. What it did to you is left in knock: which way you're going now, and how far back you are from where you were about to be
+    const knock = { on: false, d: 0, x: 0, z: 0 };
+    const shoveHit = (x, z, h, d) => { const [w, l] = bodyOf(car.own || (car.bus ? { bus: true } : null)), me = { x, z, h, w, l, bus: !!car.bus, vx: 0, vz: 0, spin: 0 }; let wall = false; knock.on = false; knock.x = knock.z = 0;
       for (const near of carsNear(x, z)) { if (Math.abs((near.y ?? 0) - car.y) > 2.5) continue; if (near.gone) continue; const n = boxHit(me, near); if (!n) continue;
-        const close = (Math.sin(d) * car.v - near.vx) * n.x + (Math.cos(d) * car.v - near.vz) * n.z; if (close <= 0 && n.d < 0.05) continue;
-        const o = shoveStart(near); if (!o) { if (close > 0 && !near.gone && (near.traffic || T.invStatic)) wall = true; continue; }
-        const px = (x + n.x * l * 0.6 + o.x) / 2 + (x - o.x) * 0.1, pz = (z + n.z * l * 0.6 + o.z) / 2 + (z - o.z) * 0.1;
-        if (close > 0) { shoveKick(o, n, close, px, pz); const along = Math.sin(d) * n.x + Math.cos(d) * n.z; car.v -= close * SHOVE_HIT * SHOVE_ME * along * (o.bus ? 1.5 : 1); if (close > 1.5 && (o.thudAt || 0) < performance.now()) { o.thudAt = performance.now() + 250; snd.thud(Math.min(1.5, 0.35 + close / 16)); } }
-        // (moved out of your way as far as you're into it, unless there's something behind it)
+        const vx = me.vx = Math.sin(d) * car.v, vz = me.vz = Math.cos(d) * car.v; me.spin = 0; const o0 = (vx - near.vx) * n.x + (vz - near.vz) * n.z; if (o0 <= 0 && n.d < 0.05) continue;
+        const o = shoveStart(near); if (!o) { if (o0 > 0 && !near.gone && (near.traffic || T.invStatic)) wall = true; continue; }
+        const close = crash(me, o, n, o0 > 1.5 ? SHOVE.me : 1, o0 > 1.5 ? SHOVE.out : 1); o.rest = 0;
+        if (close > 0) { const sp = Math.hypot(me.vx, me.vz), way = Math.sign(car.v) * (me.vx * vx + me.vz * vz < 0 ? -1 : 1) || 1; car.v = sp * way; if (sp > 0.3) { d = car.h + bsClamp(wrap(Math.atan2(me.vx * way, me.vz * way) - car.h), -0.7, 0.7); knock.on = true; knock.d = d; }
+          car.knocked = bsClamp((car.knocked || 0) + me.spin, -1.2, 1.2); if (close > 2) car.winded = Math.max(car.winded || 0, performance.now() + Math.min(700, close * 45));  // (turned by it, and its engine takes a moment to pull again)
+          if (close > 1.5 && (o.thudAt || 0) < performance.now()) { o.thudAt = performance.now() + 250; snd.thud(Math.min(1.5, 0.35 + close / 16)); } }
+        // (a real hit stops you where you touch; leaning on it moves it out of your way, unless there's something behind it)
+        if (close > 1.5 && n.d < 1.6) { const bx = n.x * (n.d + 0.02), bz = n.z * (n.d + 0.02); me.x -= bx; me.z -= bz; knock.x -= bx; knock.z -= bz; continue; }
         const nx = o.x + n.x * (n.d + 0.02), nz = o.z + n.z * (n.d + 0.02); const ox = o.x, oz = o.z; if (shoveClear(o, nx, nz, o.h)) { o.x = nx; o.z = nz; if (!shoveApart(o)) { o.x = ox; o.z = oz; wall = true; } } else wall = true; }
       return wall; };
     // (ones knocked out of the traffic go back to it once you're well away)
@@ -78628,9 +78661,9 @@ float anNoise(vec2 p) {
     const shoveTick = dt => { strayTick(); if (!shoves.size) return; for (const [key, o] of shoves) {
         // (someone's got in it: it's theirs)
         if (o.own ? o.own.takenBy || car?.own === o.own : (car?.id && car.id[0] === o.id[0] && car.id[1] === o.id[1]) || [...taken.values()].some(q => q.model && q.model[0] === o.id[0] && q.model[1] === o.id[1])) { shoves.delete(key); o.sliding = false; if (o.own) o.own.shoved = false; continue; }
-        const sp = Math.hypot(o.vx, o.vz), k = Math.max(0, sp - SHOVE_DRAG * dt) / (sp || 1); o.vx *= k; o.vz *= k; o.spin -= Math.sign(o.spin) * Math.min(Math.abs(o.spin), 2.6 * dt); let v = sp * k, go = true;
+        const sp = Math.hypot(o.vx, o.vz), [along, across] = o.brake ? HANDBRAKE : ROLLS, fw = sp ? Math.abs(o.vx * Math.sin(o.h) + o.vz * Math.cos(o.h)) / sp : 1, k = Math.max(0, sp - (along * fw + across * (1 - fw)) * dt) / (sp || 1); o.vx *= k; o.vz *= k; o.spin -= Math.sign(o.spin) * Math.min(Math.abs(o.spin), (o.brake ? 6 : 4) * dt); let v = sp * k, go = true;
         for (let i = 0, n = Math.max(1, Math.ceil(v * dt / 0.8)), st = dt / n; i < n && go; i++) { const x0 = o.x, z0 = o.z, h0 = o.h, x = x0 + o.vx * st, z = z0 + o.vz * st, h = wrap(h0 + o.spin * st);
-          for (const q of v > 0.6 ? carsNear(x, z, o) : []) { if (Math.abs((q.y ?? 0) - (o.y ?? 0)) > 2.5) continue; const hit = boxHit({ x, z, h, w: o.w, l: o.l }, q); if (!hit) continue; const close = (o.vx - q.vx) * hit.x + (o.vz - q.vz) * hit.z; if (close <= 0.4) continue; const t = shoveStart(q); if (!t) continue; shoveKick(t, hit, close, (x + t.x) / 2, (z + t.z) / 2, 1); o.vx -= hit.x * close * SHOVE_HIT; o.vz -= hit.z * close * SHOVE_HIT; }
+          for (const q of v > 0.6 ? carsNear(x, z, o) : []) { if (Math.abs((q.y ?? 0) - (o.y ?? 0)) > 2.5) continue; const hit = boxHit({ x, z, h, w: o.w, l: o.l }, q); if (!hit) continue; const close = (o.vx - q.vx) * hit.x + (o.vz - q.vz) * hit.z; if (close <= 0.4) continue; const t = shoveStart(q); if (!t) continue; crash(o, t, hit); t.rest = 0; }
           if (shoveClear(o, x, z, h) || !shoveClear(o, o.x, o.z, o.h)) { o.x = x; o.z = z; o.h = h; } else if (shoveClear(o, x, z, o.h)) { o.x = x; o.z = z; o.spin = 0; } else { if (v > 2.5) snd.thud(Math.min(1.2, 0.2 + v / 16)); o.vx *= -0.2; o.vz *= -0.2; o.spin *= -0.3; go = false; }
           if (go && v > 0.05 && !shoveApart(o)) { o.x = x0; o.z = z0; o.h = h0; o.vx *= -0.2; o.vz *= -0.2; o.spin = 0; go = false; } }
         shoveDraw(o); v = Math.hypot(o.vx, o.vz); o.rest = v < 0.12 && Math.abs(o.spin) < 0.05 ? o.rest + dt : 0;
@@ -78872,7 +78905,7 @@ float anNoise(vec2 p) {
         // drastically increases turning for burnouts"): it swings the car round fast while it carries on the way it was going
         const slide = brake && Math.abs(v) > 3 && !car.dino;
         if (brake) v -= Math.sign(v) * Math.min(Math.abs(v), sSlow / 3.6 * dt);
-        if (go > 0.05) v += (v < -0.2 && !boosting ? 10 : boosting ? R.carAccel * 4 * (R.boostPush || 1) * (mega ? (pm && !(C.megaRace > performance.now()) ? 2.4 : 3) : 1) * K * (1 - Math.max(0, v) / vboost) : teamOn ? R.carAccel * (1 + 3 * tk * R.teamBoostShare / 100) * K * Math.max(0, 1 - Math.max(0, v) / vteam) : R.carAccel * K * (1 - Math.max(0, v) / vmax)) * go * dt * (brake ? 0.5 : 1) * (v >= -0.2 && C.accTil > performance.now() ? 2 : 1);  // (double acceleration after the race's EMP, magnet or joke: raceFx)
+        if (go > 0.05) v += (car.winded > performance.now() ? 0.4 : 1) * (v < -0.2 && !boosting ? 10 : boosting ? R.carAccel * 4 * (R.boostPush || 1) * (mega ? (pm && !(C.megaRace > performance.now()) ? 2.4 : 3) : 1) * K * (1 - Math.max(0, v) / vboost) : teamOn ? R.carAccel * (1 + 3 * tk * R.teamBoostShare / 100) * K * Math.max(0, 1 - Math.max(0, v) / vteam) : R.carAccel * K * (1 - Math.max(0, v) / vmax)) * go * dt * (brake ? 0.5 : 1) * (v >= -0.2 && C.accTil > performance.now() ? 2 : 1);  // (double acceleration after the race's EMP, magnet or joke: raceFx)
         else if (back) v -= R.carAccel * 4 * K * (1 + Math.min(0, v) / vboost) * dt;  // boosting backwards: as hard as forwards
         else if (go < -0.05) v += (v > 0.2 ? -11 : -3 * (1 + Math.min(0, v) / VREV)) * -go * dt;
         else if (!brake) v -= Math.sign(v) * Math.min(Math.abs(v), (0.6 + Math.abs(v) * 0.08) * dt);
@@ -78915,12 +78948,13 @@ float anNoise(vec2 p) {
             if (f >= 1) { car.h = wrap(Fp.h0 + Math.PI); car.dir = wrap(Fp.d0 + Math.PI); car.hop = 0; car.flip = null; snd.thud(0.5); }
             continue; }
           let h = car.dino ? car.h - str * Math.max(1.4, 2.6 - Math.abs(car.v) * 0.12) * st : car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : 1) * (car.striped ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026; a striped car too: 6 December 2026)
-          const d = car.dino ? h : car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
+          if (car.knocked) { h += car.knocked * st; car.knocked *= Math.max(0, 1 - 6 * st); if (Math.abs(car.knocked) < 0.02) car.knocked = 0; }  // (turned by a hit off centre, till its tyres have it again)
+          let d = car.dino ? h : car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
           // (flying, with the golden possum on: over anything lower than it, and stopped by anything higher, not the road's walls and cars)
           if (car.lift > 0.5) { if (inside(x, z) && liftClear(x, z, car.lift)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; } bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
           // (a car in the way is pushed, before anything is worked out about what stops you: shoveHit, above)
-          if (!auto && !car.boat && shoveHit(x, z, h, d)) { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
+          if (!auto && !car.boat) { if (shoveHit(x, z, h, d)) { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; } if (knock.on) { d = knock.d; x += knock.x; z += knock.z; } }
           const t = trafficTravel(x, z, h, trafficFace);
           if (manualContact) {
             const staticClear = civicStep(x,z,h,staticFace);
