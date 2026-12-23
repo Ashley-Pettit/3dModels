@@ -49,6 +49,7 @@ app has put away with no size isn't drawn (apply_unplaced). How high a street is
     python3 tools/lidar/model_lidar.py            # patches both
     python3 tools/lidar/model_lidar.py --check    # says whether they hold it (exits 1 if one doesn't)
 """
+import base64
 import re
 import sys
 from pathlib import Path
@@ -540,6 +541,39 @@ def apply_own_ramp(b):
     return b.replace(was, "of globalThis.anOwnRamp?[]:[[-38.63595,145.73085]])")
 
 
+def apply_glade_bank(b):
+    """Inverloch's: the 0.2 m contours the Glade's bank is shaped from sat about 8 m south-east of where they belong. Moved to match the Lions'
+    drone photo as the stall finder's GPS survey places it (Ash, 23 December 2026: "Move things around accordingly"): the gap the Esplanade steps leave
+    in them is on the steps, the wooden stairs' is on the wooden stairs, and the line round the Soundshell's pad goes round the Soundshell. A little
+    more to the west than the south at the steps end, the other way at the stairs end, and nothing at the two ends of the bank, which run into the rest."""
+    def moved(code):
+        m = list(re.finditer(r"function \w+\((\w+)\)\{const (\w+)=(\w+),(\w+)=Math\.floor\(\2\.length/4\)", code))
+        if len(m) != 1:
+            raise SystemExit("Can't find the Glade's contours (%d matches)." % len(m))
+        ground, t, points, e = m[0].groups()
+        end = code.index("return{i0:", m[0].end())
+        body = code[m[0].end():end]
+        if body.count(ground + ".baseYAt(") != 3:
+            raise SystemExit("The Glade's bank is worked out another way now (%d of 3)." % body.count(ground + ".baseYAt("))
+        # the coarse ground under the contours is out by as much, so inside the patch it moves with them; not at the patch's edges, which meet the rest
+        return (code[:m[0].start()] + m[0][0].split("{", 1)[0] +
+                "{const gladeBankAt=(x,z)=>{const c=v=>Math.max(0,Math.min(1,v)),f=v=>c(v)*c(v)*(3-2*c(v)),a=c((17-x)/70),"
+                "w=f((x+150)/55)*f((90-x)/26)*f((z+262)/26)*f((-72-z)/28);return[w*(2*a-4.4),-w*(6.9+1.4*a)]},"
+                "gladeBase=(x,z)=>{const d=gladeBankAt(x,z);return %s.baseYAt(x-d[0],z-d[1])}," % ground +
+                "%s=%s.slice();for(let k=0;k<%s.length;k+=4){const d=gladeBankAt(%s[k],%s[k+1]);%s[k]+=d[0];%s[k+1]+=d[1]}" % (t, points, t, t, t, t, t) +
+                "const %s=Math.floor(%s.length/4)" % (e, t) + body.replace(ground + ".baseYAt(", "gladeBase(") + code[end:])
+
+    # the ground is built in a worker, whose code is in here too, packed as base64; the plain copy is for a browser that can't start one
+    packed = re.findall(r'"([A-Za-z0-9+/]{20000,}=*)"', b)
+    worker = [q for q in packed if b"/4)" in base64.b64decode(q)]
+    if len(worker) != 1:
+        raise SystemExit("Can't find the town's worker (%d matches)." % len(worker))
+    inside = base64.b64decode(worker[0]).decode("utf8")
+    if "gladeBankAt" not in inside:
+        b = b.replace(worker[0], base64.b64encode(moved(inside).encode("utf8")).decode())
+    return b if "gladeBankAt" in b else moved(b)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -574,7 +608,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))
+            out = apply_glade_bank(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
