@@ -176,5 +176,44 @@
   "took": 41,
   "pages": [],
   "drop": true
+ },
+ {
+  "town": "inverloch",
+  "build": "8d11a77",
+  "name": "both at once",
+  "n": 1,
+  "err": null,
+  "landed": true,
+  "held": 10.3,
+  "cancels": 0,
+  "cancelOfMove": 0,
+  "early": 0,
+  "letGo": 0,
+  "zeroed": 0,
+  "worstStall": 790,
+  "stalls": 4,
+  "fps": [
+   38.2,
+   25.6,
+   36.3,
+   33.6,
+   31.1,
+   24.5,
+   36.1,
+   36.9,
+   42,
+   51.7,
+   47.7,
+   49.8
+  ],
+  "took": 61,
+  "pages": [],
+  "drop": false
+ },
+ {
+  "town": "inverloch",
+  "build": "8d11a77",
+  "name": "CHECK swipe home",
+  "cancels": 0
  }
 ]
