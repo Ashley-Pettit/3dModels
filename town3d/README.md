@@ -5228,3 +5228,24 @@ Ash, with a picture of two concrete paths side by side below the rainbow playgro
 - `invGladeStairs` builds them along the map's own line: boards level with the shared path across the flat, then a 14 cm step each time the bank has fallen far enough for the boards to
   clear it, and handrails from the first step to the last. You walk on the boards (`T.pads`), and the rails stop you.
 - **A guess:** the number of steps, the rails and the boards' colour. The model's ground there is smooth, about 1.2 m of fall. A photo would settle them.
+
+## Each town's page carries only its own town's code (23 December 2026)
+
+Ash's list of ideas, 23 December 2026, number 2: "Open Inverloch on its own". `/<town>/explore/` was the whole of `app.html`: 2.5 MB sent, with every
+house, shop and sign of all three towns, so somebody opening Moorooka on a phone read Inverloch's 370 buildings first.
+
+`tools/pages/own_town.py` makes each page from `app.html` as `build.py` runs. It takes out the comment-only lines, and every top-level function or
+const that only the other towns' code mentions. "The other towns' code" is a statement in `townModelOn` (which sets a town up) that starts with
+that town's own test: `if (inv ...)` for Inverloch, `if (cfg.place === "moo" ...)`, `if (cfg.place === "logan" ...)`. If the same thing is mentioned
+anywhere else, it stays, so the page can be heavier than it needs to be, but never short of something. What's sent: Inverloch 2.04 MB, Moorooka 1.24, Logan 1.09.
+`python3 tools/pages/own_town.py app.html` lists what each page leaves out.
+
+- **To add a building, nothing changes**: write `invMyHouse` and call it with `if (inv && m.addParts) invMyHouse(T, m, BS.B.THREE);` as before.
+- **`PAGE_TOWN`** is the page's own town (`null` in `app.html`, the news and the beta). A page with its own town opens it whatever else is asked for, and
+  going to another town from there loads that town's page.
+- **three.js** is asked for from the page's head, while the page is still coming in, rather than once the app's script runs.
+- The home page, the old `/<town>/#explore` pages, the beta and the T-rex page still carry everything.
+- Checked by `tools/test-town-pages.mjs`, and `own_town` runs each page through node as it's made: a page that doesn't parse stops the build.
+
+This changes how Explore loads, so it went live by itself. If the stick drops on Ash's iPhone, turn it off in `build.py` (use `lbody` in place of
+`own_town(...)`) to see whether it's this.
