@@ -89,12 +89,13 @@ namespace as Meet locals (`LOCALS`, keys starting `j:`), so there's nothing new 
 `worker.js` into the Worker and Deploy after each publish that changes it. Until then the page says Local jobs needs its
 server updated, and everything else carries on.
 
-- **No contact details on a post.** The same check as Meet locals refuses phone numbers, emails, addresses and handles.
+- **No contact details on a post.** The server refuses phone numbers, emails, web and street addresses, and
+  "message me" (`checkJob`). It's lighter than the Meet locals check, so "Clean my house" and "Fix my phone" are fine.
 - **Replies are private.** Replying sends a first name, a message, an optional price and a mobile or email to the
   poster only. When the poster says yes they can send their own contact back. The replier sees it under My jobs.
 - **A job goes to one person.** Saying yes to a reply on a wanted job marks it Taken (the poster can reopen it). A
   service can say yes to as many people as it likes.
-- **Tidy it up with AI.** One Haiku call turns a rough description into a title, details and a category. It counts as
+- **Tidy it up for me.** One Haiku call turns a rough description into a title, details and a category. It counts as
   one question against the visitor's limits and the daily US$ cap.
 - **Safety.** Two reports from two visitors hide a post; posts expire after 30 days; one visitor can put up 5 posts and
   send 15 replies a day; a post takes up to 25 replies. The admin key removes any post. Hey Moorooka never handles money.

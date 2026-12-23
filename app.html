@@ -3591,8 +3591,10 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // When the phone reloads the page in the middle of a game (iOS does when a tab runs out of memory), come back to the town you were
   // in, not the one the address names: switching towns doesn't change the address (Ash, 16 November 2026: "Logan just crashed then
   // reload as moorooka"). The town is kept for this tab only, from opening a town until you leave Explore.
+  // whose page this is, when it's one town's own: build.py fills it in and leaves the other two towns' code out of it (tools/pages/own_town.py)
+  const PAGE_TOWN = null;
   const exReload = (() => { try { return performance.getEntriesByType("navigation")[0]?.type === "reload" ? sessionStorage.getItem("an-ex-town") || "" : ""; } catch { return ""; } })();
-  let pendingExplore = (exReload && ["moo", "logan", "inv"].includes(exReload) ? exReload : "")
+  let pendingExplore = PAGE_TOWN || (exReload && ["moo", "logan", "inv"].includes(exReload) ? exReload : "")
     || document.querySelector('meta[name="an-explore"]')?.content  // a suburb's 3D model page (/<suburb>/explore/)
     || (rawHash === "explore" ? exploreWhich() : rawHash === "explore-logan" ? "logan" : rawHash === "explore-moorooka" ? "moo" : rawHash === "explore-inverloch" ? "inv" : "");
   const exploreName = k => k === "moo" ? "Moorooka" : k === "logan" ? "Logan" : "Inverloch";
@@ -13333,7 +13335,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=27", assets: TOWN3D, place: "inv", pre: ["town.json?v=ce90781a", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=27", assets: TOWN3D, place: "inv", pre: ["town.json?v=e06c3a3d", "height.png?v=07332fb2", "ground.webp?v=dc677e2d"], ground2k: "ground-2k.webp?v=cfe3f162", up: () => !!BS.W?.invSpot,
       // the water mains and hydrants (Ash, 10 December 2026: "Can you add pipes and satellite into Inverloch?"): Logan's Services list, from
       // South Gippsland Water's published network (tools/services/inverloch.py), read by Logan's own services.mjs
       services: "inverloch/services/", svcMod: "../../logan/services/services.mjs?v=32",
@@ -13538,6 +13540,7 @@ const handle = async (m, post) => {
   function townModelOpen(viaExplore, which) {
     if (BS.town) return;
     if (NO_NEWS && BS.liteFor && BS.liteFor !== (TOWNS[which] ? TOWNS[which].place : which)) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (bsLite let this one's weather view go)
+    if (PAGE_TOWN && PAGE_TOWN !== (TOWNS[which] || TOWNS.inv).place) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (its code isn't in this page)
     if (exploreMoved) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }
     if (viaExplore) try { sessionStorage.setItem("an-ex-town", TOWNS[which] ? which : "inv"); } catch {}  // (for a reload mid-game: exReload)
     townAssetWatch();
@@ -20491,6 +20494,7 @@ const handle = async (m, post) => {
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
     if (inv) INV_ABW_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invABeckettWest)
     if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
+    if (inv) clearPolygons.push({ latLon: INV_STAIRS_CLEAR, roads: true });  // (invGladeStairs)
     if (inv) INV_BUN_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invBunurongCentre)
     if (inv) clearLatLon.push({ lat: -38.6350227, lon: 145.7293339, r: .16 });  // the shed on the vacant land at 16 The Esplanade, house 6206 (Ash, 20 December 2026: it doesn't exist)
     if (inv) INV_INLET_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invInletEsplanade)
@@ -20738,7 +20742,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=1162c156", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=3", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=1d345294", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=1", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=303337d5", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -21408,6 +21412,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet109Upper(T, m, BS.B.THREE);
         if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
         if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Rocket Shed, the Ripple, the yacht club and the Lions shelters
+        if (inv && m.addParts) invGladeStairs(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
         if (inv && m.addParts) invBunurongCarPark(T, m, BS.B.THREE);  // its car park, as Street View shows it
         if (inv && m.addParts) invInletEsplanade(T, m, BS.B.THREE);  // the Inlet Hotel, the vacant land at 16 The Esplanade, the V/Line stop
@@ -26591,6 +26596,7 @@ const handle = async (m, post) => {
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
     ["Links straight to a place", "Open https://inverloch.prime3d.au/lions-den and you're here, looking at the Lions Den. 25 places have one, with their own picture when you share them: skate-park, jetty, espy, clock, dinosaur and more. For anywhere else, tap Join a friend, then Link to this spot", -175.4, -601.5, 0.864, 0.03],
+    ["The Glade's wooden stairs, on their own", "Below the rainbow playground: the concrete path that ran beside the stairs is gone, and it's grass there now. Boards along the flat, then steps down with handrails. Walk down them", -72.2, -190.2, -1.75, -0.12],
     ["Dinosaur facts in two halves on a phone", "Call the Qantassaurus (Dino, come!) on a phone and walk with him: a long fact comes up in two parts, one after the other, so each covers about half as much of the screen. The same as before on a computer", -70.27, -279.35, 2.2, -0.15],
     ["The Qantassaurus is life size and follows you", "About 1.8 m long and 1 m tall now, like the real one, and he isn't ridden any more. Press Dino, come! (H) and he walks with you, a little way ahead, round walls and fences, and catches up if you drive off. Dino, home sends him back to the Environment Centre. The dinosaur facts come up while he's with you", -70.27, -279.35, 2.2, -0.15],
     ["The golden plane is a secret now", "It's hidden until someone unlocks it with the golden possum mission: be the possum, run through the gold ring here, then six rings over the roofs in a minute. After that it's there every visit, and GPS has the way to it. Your own jump to it (Settings, Admin) brings it out for that visit", -1589, 380, 0.785, -0.12],
@@ -34695,6 +34701,49 @@ const handle = async (m, post) => {
   }
 
   // Ramsey Boulevard to The Glade. Road, aerial ground and adjoining buildings are the native model's.
+  // The wooden stairs from the shared path below the rainbow playground down to the Glade's lower path (Ash, 23 December 2026, with a picture of two paths side by
+  // side there: "Fix this in Inverloch. There are wooden stairs here"). The map has the stairs and, beside them, the path that slopes down. Both were drawn as
+  // concrete, the stairs with thin brown lines across that sank in and out of it. The model's path is lifted out from under them (INV_STAIRS_CLEAR) and they're built:
+  // a boardwalk level with the shared path along the flat, then a step down each time the bank has fallen far enough, handrails from the first step to the last.
+  // Where the steps come follows the model's own ground; how many boards and rails there are is a guess, as there's no picture of them.
+  const INV_STAIRS = { a: [-71, -199.4], b: [-56, -184.5], from: 1.78, to: 19.86, half: .84, rise: .14, going: .37 };  // (from and to: just past where each path's edge has crossed the whole width, so the concrete runs right up to the boards)
+  const INV_STAIRS_AT = (s, v) => { const { a, b } = INV_STAIRS, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L; return [a[0] + ux * s - uz * v, a[1] + uz * s + ux * v]; };  // metres along, metres across
+  const INV_STAIRS_CLEAR = [[1.82, -1.05], [19.82, -1.05], [19.82, 1.05], [1.82, 1.05]].map(([s, v]) => { const [x, z] = INV_STAIRS_AT(s, v); return [-38.637 - z / 111008.5, 145.73 + x / 87072]; });
+  function invGladeStairs(T, m, THREE) {
+    const { from, to, half, rise, going } = INV_STAIRS, at = INV_STAIRS_AT, P = [], C = [], col = new THREE.Color();
+    const tri = (a, b, c, hex) => { P.push(...a, ...b, ...c); col.set(hex); for (let i = 0; i < 3; i++) C.push(col.r, col.g, col.b); }, quad = (a, b, c, d, hex) => { tri(a, b, c, hex); tri(a, c, d, hex); };
+    const pt = (s, v, y) => { const [x, z] = at(s, v); return [x, y, z]; };
+    // a block between two spots along, two across and two heights, its two ends' heights apart if it slopes
+    const block = (s0, s1, v0, v1, lo, hi, hex, lo1 = lo, hi1 = hi) => { const a = [pt(s0, v0, lo), pt(s1, v0, lo1), pt(s1, v1, lo1), pt(s0, v1, lo)], b = [pt(s0, v0, hi), pt(s1, v0, hi1), pt(s1, v1, hi1), pt(s0, v1, hi)];
+      quad(b[3], b[2], b[1], b[0], hex); quad(a[0], a[1], a[2], a[3], hex); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(a[i], b[i], b[j], a[j], hex); } };
+    // the ground under them, the highest across their width, every 10 cm
+    const n = Math.round((to - from) / .1), g = Array.from({ length: n + 1 }, (_, i) => Math.max(...[-half, 0, half].map(v => m.groundAt(...at(from + i * .1, v))))), ground = s => g[Math.max(0, Math.min(n, Math.round((s - from) / .1)))];
+    const low = Array.from({ length: n + 1 }, () => 0); for (let i = n, h = -1e9; i >= 0; i--) low[i] = h = Math.max(h, g[i]);  // (the highest ground from here on down)
+    const top = Math.max(...g) + .08, first = Math.min(top, m.groundAt(...at(from, 0)) + .168), foot = g[n] + .11;
+    // each step: as soon as everything below it is low enough for the boards to clear, and no closer than a tread to the one before
+    const count = Math.max(1, Math.round((top - foot) / rise)), down = (top - foot) / count, steps = [];
+    for (let k = 1; k <= count; k++) { const y = top - down * k; let s = steps.length ? steps[steps.length - 1] + going : from + 1; while (s < to && low[Math.min(n, Math.round((s - from) / .1))] > y - .05) s += .05; steps.push(Math.min(s, to - going * (count - k + .35))); }
+    const level = s => { let k = 0; while (k < count && s >= steps[k] - 1e-6) k++; return k ? top - down * k : Math.min(top, first + (top - first) * (s - from) / 5); };
+    // boards across, a finger's width apart, in three weathered browns; a board on edge at the front of each step
+    const WOOD = [0x9b7f5d, 0x8f7454, 0xa5896a], DARK = 0x86694a, BOARD = .14; let i = 0;
+    const edges = [from, ...steps, to];
+    for (let k = 0; k + 1 < edges.length; k++) { const a = edges[k], b = edges[k + 1], c = Math.max(1, Math.round((b - a) / (BOARD + .008))), w = (b - a) / c;
+      for (let j = 0; j < c; j++, i++) { const s0 = a + j * w, y = level(s0 + w / 2); block(s0 + .004, s0 + w - .004, -half, half, y - .035, y, WOOD[(i * 7 + (i >> 2)) % 3]); }
+      if (k) block(a + .012, a + .04, -half + .01, half - .01, level(a) - .03, level(a - .05) - .036, DARK); }
+    // the sides: a bearer along each, from under the boards into the ground
+    for (let k = 0; k + 1 < edges.length; k++) { const a = edges[k], b = edges[k + 1], c = Math.max(1, Math.ceil((b - a) / 1.5)); for (let j = 0; j < c; j++) { const s0 = a + (b - a) * j / c, s1 = a + (b - a) * (j + 1) / c, y0 = level(s0 + .01) - .037, y1 = level(s1 - .01) - .037;
+      for (const v of [-1, 1]) block(s0, s1, v > 0 ? half - .06 : -half + .01, v > 0 ? half - .01 : -half + .06, Math.min(ground(s0), ground(s1)) - .12, y0, DARK, Math.min(ground(s0), ground(s1)) - .12, y1); } }
+    // handrails: a post at the first step, about every metre and a half, and at the foot, with a rail on top and one half way
+    const r0 = Math.max(from + .3, steps[0] - .25), r1 = to - .08, posts = Math.max(2, Math.ceil((r1 - r0) / 1.55)), sAt = k => r0 + (r1 - r0) * k / posts, grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
+    for (const v of [-1, 1]) { const e = v * (half + .05), w = .045;
+      for (let k = 0; k <= posts; k++) { const s = sAt(k); block(s - w, s + w, e - w, e + w, ground(s) - .15, level(s) + .94, DARK);
+        if (k < posts) { const q = sAt(k + 1), h0 = level(s), h1 = level(q); block(s, q, e - .035, e + .035, h0 + .942, h0 + .99, WOOD[0], h1 + .942, h1 + .99); block(s + w, q - w, e - .02, e + .02, h0 + .46, h0 + .54, WOOD[1], h1 + .46, h1 + .54); } }
+      const [x, z] = at((r0 + r1) / 2, e), [ax, az] = at(0, 0), [bx, bz] = at(1, 0); grid.worldBox(x, z, Math.atan2(bx - ax, bz - az), .09, r1 - r0); }
+    m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: .92 }]);
+    // your feet are on the boards
+    const [ox, oz] = at(0, 0), [ex, ez] = at(1, 0), ux = ex - ox, uz = ez - oz;
+    (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, y) => { const dx = x - ox, dz = z - oz, s = dx * ux + dz * uz; if (s < from || s > to || Math.abs(dz * ux - dx * uz) > half) return y; return Math.max(y, level(s)); } });
+  }
   function townGlade(T, m, THREE) {
     const matrix = new THREE.Matrix4().elements;
     // Explore metres measured east/south from the town.json origin. These runs follow the
@@ -34727,8 +34776,7 @@ const handle = async (m, post) => {
       }
     }
     for (const [width, height, line] of concrete) joints(line, width, height, 4.3, 0xa39d91);
-    // Leave the timber seams inside the connector, clear of the taller shared path at the join.
-    joints([-70.95,-199.37, -55.99,-184.5], 1.64, 0.15, 0.27, 0x79654e, 1.4);
+    // (the timber connector down to the lower path is real stairs now: invGladeStairs)
 
     m.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colours), matrix, roughness: 0.97, onGround: true }]);
     // The Soundshell (T.glade, #426) stands on this same mapped roof. It's fetched only once you're near it (invGladeLoad), so until then

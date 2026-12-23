@@ -18,6 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tools.explore_collision import sync_preview
+from tools.pages.own_town import own_town
 
 site = sys.argv[1] if len(sys.argv) > 1 else "_site"
 here = os.path.dirname(os.path.abspath(__file__))
@@ -209,6 +210,14 @@ def inverloch_preloads(page_body):
   }
 })();
 </script>""".replace("MODEL", json.dumps(model[1])).replace("TOWN_MAP", json.dumps(town_map[1])).replace("HEIGHT", json.dumps(town_map[2])).replace("GROUND_2K", json.dumps(town_map[4] or "ground-2k.webp")).replace("GROUND", json.dumps(town_map[3]))
+
+
+def library_preload(page_body):
+    # three.js, asked for while the page is still coming in: the app only asks once its own script runs (bsLoadThree), and every town waits for it
+    src = re.search(r'BS\.three = load\("(https://cdnjs[^"]+)"\)', page_body)
+    if not src:
+        raise ValueError("Cannot find the three.js address for the Explore head")
+    return f'<link rel="preload" as="script" href="{src[1]}">\n'
 
 
 def direct_explore_body(page_body):
@@ -413,8 +422,9 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             if slug == "inv":
                 write_florida_review_pages(ehead, b, icon)
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)
+            ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + library_preload(lbody).rstrip(), 1)
             with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
-                route_body = direct_explore_body(lbody)
+                route_body = own_town(direct_explore_body(lbody), slug)[0]  # (only this town's code: tools/pages/own_town.py)
                 f.write(stamped(ehead, route_body, ex) + route_body.strip() + "\n</body>\n</html>\n")
             # the T-rex fight invite (/<dir>/rex/), in Inverloch and Logan: the same app, opening Explore, with its own link preview, so a
             # "Seek help" link in WhatsApp or Messages shows "HELP! A T-rex is loose in Inverloch" and its picture (Ash, 27 November 2026: "I
