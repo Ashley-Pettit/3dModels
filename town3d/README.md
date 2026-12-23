@@ -28,6 +28,16 @@ Nothing here is downloaded until someone opens a model. `build.py` copies this f
 The Logan map, a whole city with its floods, is in `logan/` with a README of its own. It is opened and flown by the
 same code (the third entry in `TOWNS`).
 
+
+## Where to start (24 December 2026)
+
+Ash: "Create a pick list of places to start with small icons that show a ground view look at the place. Add 6 well known spots". Inverloch's
+start card has six picture buttons (`START_SPOTS` and `spotTiles` in `app.html`): the town centre (where you start anyway), the boat ramp, Eagles
+Nest from its lookout, the skate park, the Environment Centre and the for sale house you can walk into (1 Albatross Drive). They're in Settings too,
+under Go to a place, as the start card isn't shown once you've a name and controls. The pictures (`town3d/start/`, 360 x 240, 42 KB for the six) were
+taken in the town from the very spots, 2.2 m up; if a place changes, take its picture again and raise the `?v=` in `spotTiles`. Another town gets
+them by adding its list.
+
 ## How the app uses them
 
 `app.html` (search for `townModelOpen`; the two models are listed in `TOWNS`) opens the weather's 3D view on the
