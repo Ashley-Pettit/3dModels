@@ -46,6 +46,13 @@ test("a kerb is 8 cm up, drops at a painted driveway, and is flush where a path 
   assert.ok(k.top(5, -.8) < .3 && k.top(5, -.8) > .1, "the grass slopes down behind it"); assert.equal(k.top(5, -1.5), null); assert.equal(k.top(31, -.8), null, "and doesn't cover the path");
 });
 
+test("a path's ramp runs the way the path does, and ends square across it", () => {
+  const ends = ramp => { const k = makeKerbs(street({ ramp: [ramp] }), { road: tar, ground: flat }), out = k.build(), P = out.tiles[0].kerb.pos, C = out.tiles[0].kerb.col, v = []; for (let i = 0; i < P.length; i += 3) if (Math.abs(C[i] - .517) < 1e-6) v.push([P[i], P[i + 2]]); return v.filter((_, i) => i % 3 === 2); };
+  const straight = ends([3000, 3200, 0, -100]); assert.ok(straight.length > 3); for (const [x, z] of straight) { assert.ok(x > 29.9 && x < 32.1); assert.ok(Math.abs(z - straight[0][1]) < 1e-6); }
+  // a path that comes in at 45 degrees: its ramp slides across with it, and the end is square to the path, not to the kerb
+  const slant = ends([3000, 3200, 71, -71]), along = slant.map(([x, z]) => (x - z) * Math.SQRT1_2); assert.ok(Math.max(...along) - Math.min(...along) < .02); assert.ok(slant[0][0] > 31 && slant[0][1] < slant.at(-1)[1] - 1);
+});
+
 test("it makes way for what's been built: a driveway, more than a driveway, but not a lawn, a wall or something parked out of sight", () => {
   const laid = part => { const k = makeKerbs(street(), { road: tar, ground: flat }); k.seen(part); k.build(); return k; };
   const drive = laid(slab(20, 24, -6, 0, .12)); assert.equal(up(drive, 22), .014); assert.equal(up(drive, 30), .084); assert.equal(drive.top(22, -.8), null, "no grass on it");
