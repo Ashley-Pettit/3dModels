@@ -322,7 +322,7 @@ def main():
                     .replace("IMG_ICON", uri("icons/icon-180.png", "image/png")))
     else:            # the site: separate files the browser can cache
         html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_3D", "moorooka-3d.jpg").replace("IMG_HERO", "moorooka-hero.jpg").replace("IMG_ICON", "icon-180.png")
-    worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*EVENTS*/", ejson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("BUILD_ID", build)
+    worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*EVENTS*/", ejson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("APP_URL", APP_URL).replace("SHARE_IMG", re.search(r'og:image" content="([^"]+)', html)[1]).replace("BUILD_ID", build)
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(html)
     open(os.path.join(a.out, "worker.js"), "w", encoding="utf-8").write(worker)
