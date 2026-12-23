@@ -5349,6 +5349,18 @@ Ash, with a picture of the lawn coming up through the button's slab: "fix concre
 - **The slab** is level and the lawn climbs 49 cm across where it was. It sits on the highest ground under it now, its sides go down past the lowest, and it's 1.4 m further out from the
   bank, where that's a 27 cm step at the low side. You stand on it (`T.pads`).
 
+## Inverloch: the Glade as the Lions' drone photo has it (23 December 2026)
+
+Ash, of the nine market sites that had something of the model's in them: "Move things around accordingly".
+
+- **Moved:** the bank, the Esplanade steps, the wooden stairs, the shared path's junction, both picnic shelters, the bins, two trees and the Market Day button. All 65 stalls go up.
+  Where each came from and what's still a guess: `town3d/glade-soundshell.md`, "Market day".
+- **The bank was out by about 8 m.** The contours it's shaped from fit the photo exactly once moved, so they were most likely lined up with the model's own coarse ground
+  (Geoscience Australia's, 10 m between heights), which is out by about as much here against the photo, the GPS survey and OpenStreetMap. **Not looked at:** whether that ground is out
+  all over town.
+- `tools/ground/inverloch/reserve_lawn.py` has the lawn's edge on the new path, and leaves the yacht club's sand alone.
+- `tools/test-inverloch-market-sites.mjs` checks every site has its stall, and that the copies of these places in `app.html` and `town.json` agree.
+
 ## Inverloch: Rescue 31 tied up along the jetty's landing (23 December 2026)
 
 Ash, with a picture he'd made in the game: "park the boat like this". The SES boat's home (`TOWN_SES_HOME`) is along the low landing at the end of the boat ramp jetty, on its sea side:
@@ -5469,9 +5481,9 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
 - **What it's from.** Ash's satellite picture, lined up on the mapped streets, the Soundshell's roof, the shelter's and the houses round it (within a metre of each), and OpenStreetMap.
   Checked against a second aerial of March 2022, which shows the same path and the same car park, and
   [Council's photo of the Soundshell](https://eventvenuesgippsland.com.au/venues/inverloch-glade/) (March 2021), which shows the path leaving its side. None of the pictures is in the repo.
-- **The path** is one strip 2.8 m wide in `town.json`: from the foreshore path, up past the bottom of the wooden stairs, along the lawn and round to the side of the Soundshell. The part
-  below the stairs was 1.8 m. The beach path turns off it square, so the two meet at one height. The Lions' surveyed market stalls line both sides of it, which is a
-  second check on where it is: it went up to 1.5 m to fit between them, and all the stalls that were up still are (`NATIVE_PATHS`).
+- **The path** is one strip 2.8 m wide in `town.json`: from the foreshore path, up past the wooden stairs' path, along the lawn and round to the side of the Soundshell. The part below the
+  stairs was 1.8 m. The Lions' 65 surveyed market stalls line both sides of it and all clear it by 40 cm or more, which is a second check on where it is, and their drone photo shows it too
+  (`NATIVE_PATHS`; `town3d/glade-soundshell.md`, "Market day").
 - **The foreshore path** by the car park moved up to 3 m towards the sea, to where the pictures have it. OpenStreetMap's line went through the parked cars.
 - **The car park** isn't on OpenStreetMap. It's three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
   east, 18 along the foreshore path) and two short rows nose in off the road, with the power pole's bit of grass between them. Sandy edges, no kerbs.

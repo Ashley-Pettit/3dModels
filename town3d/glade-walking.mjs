@@ -1,6 +1,4 @@
-// (the Esplanade steps on the bank, from glade-soundshell.mjs)
-const STAIR_LIP = [16.95, -211.8];
-const STAIR_FOOT = [16.95, -206.3];
+import { STAIRS_FOOT, STAIRS_TOP } from "./glade-soundshell.mjs";
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 function offset([x, z], [dx, dz], distance) {
@@ -12,7 +10,7 @@ export const gladeWalkingRoute = {
   // Explore metres. What stays clear of stalls on market day: the way down to the steps, and the steps. The ways across the grass aren't kept
   // clear any more: the Lions' map has stalls in them, and you walk round the end of a row, as you do at the market.
   segments: [
-    { id: "esplanade-steps", width: 1.55, points: [[12.5, -223.45], [14.23, -223.45], STAIR_LIP, STAIR_FOOT] },
+    { id: "esplanade-steps", width: 1.55, points: [[13.1, -223.5], STAIRS_TOP, STAIRS_FOOT, [12.43, -212.6]] },
   ],
   jumps: [{  // (the yacht club's ramp, inverloch-yacht-club.mjs: from the sand, looking up it. It was the end of the path the map had there)
     name: "The yacht club's boat ramp",
@@ -30,7 +28,7 @@ function wayfinding(THREE, model) {
   const positions = [], faces = [], wood = new THREE.Color(0x796348);
   // Which way the Soundshell is, at the top of the steps.
   for (const { at: [x, z], face: [nx, nz], name, arrow } of [
-    { at: [13.16, -210.48], face: [0, -1], name: "Soundshell", arrow: "\u2191" },
+    { at: [14.4, -219.4], face: [0, -1], name: "Soundshell", arrow: "\u2191" },
   ]) {
     const y = model.groundAt(x, z);
     const post = new THREE.BoxGeometry(.07, .82, .07).translate(x, y + .39, z);

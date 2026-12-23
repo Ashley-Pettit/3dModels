@@ -1,4 +1,4 @@
-import { gladeWorld } from "./glade-soundshell.mjs";
+import { gladeWorld, planar, shelterWalk, stone as stoneShelter, timber as timberShelter } from "./glade-soundshell.mjs";
 import { marketSites, siteDepth } from "./glade-market-data.mjs";
 
 const MATRIX = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -8,13 +8,14 @@ const COLOUR_CRATES = [0xb78054, 0x5e754d, 0xc89266, 0x87704d];
 const WALK_RADIUS = .35;
 const ROOF_OVERHANG = .08;
 
-// The paths that are on the ground here (town.json's), in Explore metres. The made-up ones across the lawn were taken out on 23 December 2026,
-// and the stalls that had been kept off them are back. The steps come with the route from the walking patch.
+// The paths that are on the ground here (town.json's), in Explore metres. The ones across the lawn were taken out on 23 December 2026, and
+// the stalls that had been kept off them are back. The steps come with the route from the walking patch.
 const NATIVE_PATHS = [
-  { width: 2.8, points: [[-104.8, -148.4], [-57.5, -183.5], [-50, -184.6], [-42, -184.9], [-26, -185.5], [-12, -186.1], [0, -186.2], [3.8, -185.4],
-    [6.8, -183], [9, -179.8], [10.3, -176.3], [11.2, -172.7]] },  // the one across the lawn, to the side of the Soundshell: the surveyed stalls line it
-  { width: 1.8, points: [[-49.3, -184.6], [-49.3, -183.1], [-49.1, -181.8], [-48.4, -180.3], [-38.6, -165.1], [-24.8, -158.4], [-19, -151.9], [-15.1, -143.5]] },
-  { width: 1.8, points: [[-71, -199.4], [-56, -184.5]] },
+  // (the one across the lawn, to the side of the Soundshell. All 65 sites clear it by 40 cm or more: they were set out along it)
+  { width: 2.8, points: [[-104.8, -148.4], [-57.2, -180], [-48.4, -183.7], [-42, -184.9], [-26, -185.5], [-12, -186.1], [0, -186.2], [3.8, -185.4],
+    [6.8, -183], [9, -179.8], [10.3, -176.3], [11.2, -172.7]] },
+  { width: 1.8, points: [[-48, -183.8], [-47.7, -182.2], [-47.2, -181], [-45.9, -178.6], [-43.4, -177.1], [-42.1, -176.2], [-33.1, -162.1], [-24.8, -158.4], [-19, -151.9], [-15.1, -143.5]] },
+  { width: 1.8, points: [[-71, -199.4], [-53.5, -188.8], [-48.4, -183.7]] },
   { width: 2.6, points: [[-68, -200.2], [-59.5, -203.1], [-9.8, -223.6], [-1.5, -223.8],
     [4.3, -224.6], [14.2, -223.8], [28.4, -228.5], [32.2, -229.8], [38.6, -227.5], [59.6, -213.9], [77.7, -203.1]] },
 ];
@@ -33,22 +34,20 @@ function landmarkFrame([x, z], yaw) {
   return (u, v) => gladeWorld(x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw));
 }
 const stage = landmarkFrame([9.348, 12.882], -.015);
-const stone = landmarkFrame([-27.816, -13.566], -.15);
-const timber = landmarkFrame([52.725, 7.068], -.49);
+const stone = (u, v) => planar(stoneShelter, u, v), timber = (u, v) => planar(timberShelter, u, v);
 const KEEP_OUT_AREAS = [
   corners((u, v) => stage(u, v - 2), 18.25, 17),
-  corners(stone, 6.8, 10),
+  corners(stone, 6.4, 9.7),
   corners(timber, 9.1, 7.6),  // (its roof: site 23 backs onto it)
-  corners((u, v) => stone(5.535 + u, -2.71 + v), 4.8, 1.4), corners((u, v) => timber(-6.81 + u, -1.4 + v), 4.8, 1.4),  // (the ramps up to both shelters)
+  corners((u, v) => stone(3.135 + shelterWalk / 2 + u, -2.71 + v), shelterWalk, 1.4),  // (the way in to each shelter)
+  corners((u, v) => timber(-4.41 - shelterWalk / 2 + u, -1.4 + v), shelterWalk, 1.4),
 ];
 // The native trunks and the visible extents of the small park props.
 const FIXTURES = [
-  { at: [-3.5, -206.25], radius: .55 }, { at: [10.25, -196.25], radius: .55 },
+  { at: [-5.75, -211], radius: .55 }, { at: [-41.75, -193.5], radius: .55 },
   { at: [39.93, -186.43], radius: 1.35 }, { at: [-13.10, -215.63], radius: 1.35 },
-  { at: [-19.35, -200.31], radius: .7 }, { at: [59.23, -184.43], radius: .7 },
-  { at: [13.16, -210.48], radius: .55 }, { at: [35.88, -189.93], radius: .55 },
-  { at: [-27.6, -188.3], radius: .65 }, { at: [-29.5, -190.2], radius: .72 },
-  { at: [-26.2, -190], radius: .55 }, { at: [-27.65, -200], radius: .7 },
+  { at: [-23.55, -199.07], radius: .7 }, { at: [59.23, -184.43], radius: .7 },
+  { at: [14.4, -219.4], radius: .55 },
   { at: [48, -175], radius: 6 }, // Roaming aircraft and room around it.
 ];
 
@@ -97,7 +96,7 @@ function distanceFromArea(a, b) {
 }
 
 function routeBlocks({ points, width }, footprint) {
-  const clearance = width / 2 + WALK_RADIUS;
+  const clearance = width / 2 + .1;  // (beside the path, as the Lions have them, and not on it)
   return points.some((p, i) => i > 0 && distanceFromSegment(footprint, points[i - 1], p) < clearance);
 }
 
