@@ -69399,7 +69399,7 @@ float anNoise(vec2 p) {
   // Loaded when the town opens, then checked every 30 s while you're within 400 m of the sign and the page is showing: a small fetch,
   // and the sign redrawn only when its joke has changed (nothing heavy mid-game). Your own change shows straight away. The sign only opens
   // once the Worker answers with signs (an older Worker, not yet pasted in again, answers with its health check instead).
-  const TOWN_SIGNS = "https://moorooka-ai.ashley-98e.workers.dev/signs";
+  const TOWN_SIGNS = "https://hey-moorooka.ashley-98e.workers.dev/signs";
   function townSigns(T) {
     const J = T.vetJoke; if (!J) return null;
     const S = { cur: null, key: "default", on: null, dead: false, mine: 0 };

@@ -557,11 +557,11 @@ if os.path.exists(os.path.join(here, "ar", "index.html")):
         if os.path.exists(_share):
             shutil.copy(_share, os.path.join(_ar_out, "share.png"))
         print(f"Built {_ar_out}/index.html")
-# Hey Moorooka, was Moorooka AI (Ash, 20 November 2026; renamed 6 December 2026): the chat guide to Moorooka at /moorooka-ai/, built by its own script from its folder.
+# Hey Moorooka, was Moorooka AI (Ash, 20 November 2026; renamed 6 December 2026): the chat guide to Moorooka at /hey-moorooka/ (was /moorooka-ai/, which sends people on), built by its own script from the moorooka-ai folder.
 # Its Local directory reads this app.html (the 3D model's shop signs and MOO_FOOD), so it grows as Explore does.
 if os.path.exists(os.path.join(here, "moorooka-ai", "build.py")):
     import subprocess
-    subprocess.run([sys.executable, os.path.join(here, "moorooka-ai", "build.py"), "--out", os.path.join(site, "moorooka-ai")], check=True)
+    subprocess.run([sys.executable, os.path.join(here, "moorooka-ai", "build.py"), "--out", os.path.join(site, "hey-moorooka"), "--old", os.path.join(site, "moorooka-ai")], check=True)
 # The iPhone app's privacy and support pages (App Store Connect links to them): /inverloch-3d/privacy/ and /inverloch-3d/support/
 if os.path.isdir(os.path.join(here, "app-ios", "pages")):
     shutil.copytree(os.path.join(here, "app-ios", "pages"), os.path.join(site, "inverloch-3d"), dirs_exist_ok=True)
