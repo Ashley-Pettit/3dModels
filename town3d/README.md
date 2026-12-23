@@ -4662,6 +4662,23 @@ Cape to Cape Resilience Project, CC BY 4.0).
   planted in September 2026. 14 trees that stood on the old ridge are gone.
 - **Not surveyed:** exactly where the old bank stands, and how steep the sand is (1 in 5).
 
+## Inverloch: the surf beach car park (23 December 2026)
+
+Ash: "Fix the surf beach carpark. Use street view". It was two surfaces that didn't meet: the model's own lane, and a patch laid over the ground beside it
+(`surf-club-landward-arrival.mjs`), whose edge came out as saw teeth all along the lane. There were 8 painted bays, and the gravel path to the beach
+started in the middle of them.
+
+- **It's the 24th lot in `tools/inverloch/lots.py` now**, one surface with the lane cut out from under it, like the others; the patch is gone. The others'
+  bays are set out by rule. This one's were looked up on Google Street View (October 2025, from Surf Parade at both ends) and Google's satellite view, and
+  drawn by hand, good to a metre or two: in and out at the west with a give way sign and a curved centre line, in only at the east, 18 bays nose to the
+  scrub along Surf Parade, 7 and 6 nose to the club, 3 end on at the west. Nothing of Google's is in the repo.
+- **What a lot can have besides** (`LAID` in `lots.py`, laid by `more` in `inverloch-streets.mjs`): `aprons` (concrete, cut to the back of the kerb), `posts`,
+  `trees` and `scrub` (tea-tree), `accessible`, `things` (a trailer, picnic tables, bins, a give way sign, a notice board), `gone` (what else of the
+  model's to cut out), `free` (a bay kept empty), and a corner's fourth number 2: no kerb but a sandy shoulder.
+- **Estimated:** exactly which bay is the accessible one's neighbour, how tall the trees are, and what's parked where. The notice board has no words. Which way
+  you may drive at the east end is read from the arrow painted there.
+- **Not done:** the surf club itself is still a plain box. The real one is cream brick below and blue-grey boards above.
+
 ## Inverloch: straight driveways, on top of the footpaths (23 December 2026)
 
 Ash, with a picture of Toorak Road: "The new footpaths are nice but we need to consider the old ones, If you've drawn a new one, remove the old one.
@@ -4855,7 +4872,7 @@ Pictures of 24 places before and after, clouds held still, are the same but for 
   Not joined: pictures, glowing things, road paint, asphalt, `onMesh`, metal, anything parked out of sight, and lists marked `apart` (**mark anything that moves
   every frame**). Handles still work: a joined part that's moved, lit or removed later is taken out of its big piece first, which is slow.
 - **Two footpaths were 430,000 triangles** and nine seconds of the opening, in a slow test browser: the car park by the surf club and Outrigger Reserve's
-  path (`surf-club-landward-arrival.mjs`, `outrigger-public-path.mjs`). They halved each triangle until it fitted the ground to a millimetre, and where the
+  path (`surf-club-landward-arrival.mjs`, gone since 23 December 2026, and `outrigger-public-path.mjs`). They halved each triangle until it fitted the ground to a millimetre, and where the
   ground steps up to a road it never does, so they went on halving along every kerb. They stop at 45 cm now: 30,000 triangles, 0.4 s.
 - **What's too small to see isn't drawn** (`smallThings`): less than a pixel and a half tall on the screen. About 160 pieces from the main street.
 - **The moving things at 11 Norman Road** (124 pieces, 1.4 km from the shops) were moved and drawn every frame from anywhere. From 900 m they rest.
