@@ -52,3 +52,33 @@
 15:44:24    held both at once 1 {"err":null,"seen":2,"asked":2,"notes":0,"held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":218,"stalls":1,"fps":[35.5,35.6,38.8,41.7,44.8,37.6,45.3,37.7,36.4,34.1,41],"took":55,"pages":[],"mixed":false}
 15:45:16    held taps 1 {"err":null,"seen":43,"asked":22,"notes":0,"held":10.1,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":434,"stalls":3,"fps":[41.8,35.7,38.2,37.1,36.3,21,25.7,37.4],"took":40,"pages":[],"mixed":false}
 15:45:57    held touch beside the thumb 1 {"err":null,"seen":9,"asked":5,"notes":8,"lastNote":"caught as the phone swapped it","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":522,"stalls":8,"fps":[38.5,37.6,40.9,39.6,35.4,29.2,21.7,38.3],"took":37,"pages":[],"mixed":false}
+15:46:30    held one thumb 2 {"err":null,"seen":1,"asked":1,"notes":8,"lastNote":"caught as the phone swapped it","held":10.4,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":200,"stalls":2,"fps":[44.4,34,36.1,36.6,37,34.6,41],"took":30,"pages":[],"mixed":false}
+15:47:24    held both at once 2 {"err":null,"seen":2,"asked":2,"notes":8,"lastNote":"caught as the phone swapped it","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":290,"stalls":1,"fps":[39.4,42.7,40.4,36.9,38.1,39.4,29.2,38.3,32.6],"took":50,"pages":[],"mixed":false}
+15:48:21    held taps 2 {"err":null,"seen":43,"asked":22,"notes":8,"lastNote":"caught as the phone swapped it","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":269,"stalls":3,"fps":[38.5,34.9,35,34.4,34.5,36.2,40.4,33.8,33.2,37.5,38.9],"took":52,"pages":[],"mixed":false}
+15:48:57    held touch beside the thumb 2 {"err":null,"seen":9,"asked":5,"notes":16,"lastNote":"caught as the phone swapped it","held":10.2,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":413,"stalls":8,"fps":[37.7,36.7,36.1,32.9,31.3,24.2,33.1],"took":32,"pages":[],"mixed":false}
+15:49:35    held one thumb 3 {"err":null,"seen":1,"asked":1,"notes":16,"lastNote":"caught as the phone swapped it","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":310,"stalls":3,"fps":[40.8,36.5,38.1,37.4,34.3,35.2,30],"took":34,"pages":[],"mixed":false}
+15:50:29    held both at once 3 {"err":null,"seen":2,"asked":2,"notes":16,"lastNote":"caught as the phone swapped it","held":10.3,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":220,"stalls":2,"fps":[37.9,38.7,35.5,33.6,32.9,32.2,34.6,37.3,36.7,37.3],"took":51,"pages":[],"mixed":false}
+15:51:03    held taps 3 {"err":null,"seen":43,"asked":22,"notes":16,"lastNote":"caught as the phone swapped it","held":10.2,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":304,"stalls":3,"fps":[43.2,41.5,38.5,34,34.5,36.4],"took":31,"pages":[],"mixed":false}
+15:51:35    held touch beside the thumb 3 {"err":null,"seen":9,"asked":5,"notes":20,"lastNote":"caught as the phone swapped it","held":10.5,"cancels":0,"cancelOfMove":0,"early":0,"letGo":0,"zeroed":0,"worstStall":162,"stalls":1,"fps":[47.3,43.3,41.7,43.8,43.3,36.5],"took":29,"pages":[],"mixed":false}
+15:52:28 check on the test: a link held until Safari's menu opens gave 1 cancel(s) [[5041,"touchstart",{"t":[[-263403417,150,238,"#link"]],"left":1,"lag":12,"moves":0,"sinceMove":null,"cancelable":false}],[6423,"pointercancel",{"id":-263403417,"type":"touch","on":"#link"}],[6423,"touchcancel",{"t":[[-263403417,150,238,"#link"]],"left":0,"lag":1394,"moves":0,"sinceMove":null,"cancelable":false}]]
+| Town | Build | Test | Drops | Cancels | Not counted | Touches seen/asked | Worst stop, ms |
+|---|---|---|---|---|---|---|---|
+| moorooka | 9798304 | one thumb | 0 of 2 | 0 | 1 | 2/2 | 478 |
+| moorooka | 9798304 | both at once | 0 of 1 | 0 | 2 | 2/2 | 234 |
+| moorooka | 9798304 | taps | 0 of 2 | 0 | 1 | 84/44 | 438 |
+| moorooka | 9798304 | touch beside the thumb | 1 of 1 | 0 | 2 | 9/5 | 2669 |
+| moorooka | 9798304+thumb-back | one thumb | 0 of 3 | 0 | 0 | 3/3 | 151 |
+| moorooka | 9798304+thumb-back | both at once | 0 of 3 | 0 | 0 | 6/6 | 614 |
+| moorooka | 9798304+thumb-back | taps | 0 of 3 | 0 | 0 | 119/66 | 568 |
+| moorooka | 9798304+thumb-back | touch beside the thumb | 0 of 3 | 0 | 0 | 25/15 | 607 |
+| logan | 9798304 | one thumb | 0 of 1 | 0 | 0 | 1/1 | 0 |
+| logan | 9798304 | both at once | 0 of 1 | 0 | 0 | 2/2 | 378 |
+| logan | 9798304 | taps | 0 of 1 | 0 | 0 | 43/22 | 174 |
+| logan | 9798304+thumb-back | one thumb | 0 of 3 | 0 | 0 | 3/3 | 310 |
+| logan | 9798304+thumb-back | both at once | 0 of 3 | 0 | 0 | 6/6 | 290 |
+| logan | 9798304+thumb-back | taps | 0 of 3 | 0 | 0 | 129/66 | 434 |
+| logan | 9798304+thumb-back | touch beside the thumb | 0 of 3 | 0 | 0 | 27/15 | 522 |
+
+- logan 9798304 failed: the page didn't answer: mark
+- - - CHECK Safari's menu: 1 cancel(s)
+
