@@ -5449,11 +5449,29 @@ Ash: "try to render the houses that are for sale in a little more detail".
   the front; it covers whole windows and never the front door.
 - **Which houses:** every ordinary house on a listed block (`"houses"` in `inverloch-sales.json`, written by `sales.py` with where its drives reach and where its letterbox goes). At load each is looked for
   in the model's own list of walls, and one that isn't there (someone has modelled it by hand) is left alone: 81 of 96 are dressed. **Not done:** listings whose house is one of the town's mapped
-  outlines, and those with no house in the town at all.
+  outlines.
 - **Light:** the walls and roofs are four parts for the whole town, 256 x 256 each, their patterns as light as they are dark so a wall keeps its colour from a distance. The rest of a house
   (about 900 triangles) is made when you're within 120 m, one every 0.3 s, about 1 ms each, and let go past 160 m. Nothing's fetched, and there's nothing new to walk into.
 - Walls stand 2.5 cm off the model's and roofs 3 cm, with everything else at its own depth. `tools/flicker/check.js` sees only what's there when it looks, so call `BS.town.sales.houses.make(h)` for
   the ones you want first.
+
+### The homes for sale that weren't in the town (23 December 2026)
+
+Ash said yes to "add houses to the 30 or so for sale blocks that don't have one ... I'd check first which ones are just land for sale". There were 35. Seven had a hand-modelled house already, ten are
+land (six are listed as land; 6 Bennison Way and 24 Lomandra Drive say so on their pages; 2 and 4 Spinosa Drive were already cleared here as vacant), and 46 Treadwells Road's homestead is just past the
+edge of the map. The other **17 are in `tools/inverloch/sale-homes.json`**, with where each came from (`source`) and what's a guess (`note`):
+
+- **`aerial 2025-..`** (ten): where it stands, its size, its roof's shape and colour, read off Esri's World Imagery (Vantor, 23 February and 13 May 2025) laid over the block, and checked with the
+  outline where there is one. Nothing is traced from it and no picture of it is here.
+- **`outline`** (four): from Microsoft's Global ML Building Footprints (CDLA-Permissive-2.0, February 2026 release). The aerial over these is from March 2022, so it wasn't used (Ash: nothing more than two
+  years old).
+- **`listing`** (three): too new for either, or one of a row. The size and levels are the listing's; where it stands on its block is a guess.
+- Levels, floor areas, garages and balconies are from the listings where they give them, read on 23 December. Where one doesn't say how many levels (14 Plover Way, 40 Honeyeater Circuit, 19 Tower Street,
+  75 Karkalla Drive, 54 Bayview Avenue, 2/75 Wonthaggi Road, 4/1 Powlett Street), it's drawn as one. No photos were looked at, so walls, doors and windows are made up. Blocks: Vicmap Property (State of Victoria, CC BY 4.0).
+
+`home()` puts each together as boxes by the model's own rules, and `shell()` draws what the model would have. They aren't in `town.json`: that would mean planning every kerb again. `sales.py` turns the file into
+`homes` in `inverloch-sales.json`, puts their drives in `inverloch-driveways.json` (`sale`, laid just as `join` is: over the footpath, with the kerb dropped), and writes the line in `app.html` that takes
+away the 14 trees and 3 made up sheds in their way. Their walls are solid (`T.invStatic`). **To add one, or put one right, change the file and run it.**
 
 ## Inverloch: the real tide (23 December 2026)
 
