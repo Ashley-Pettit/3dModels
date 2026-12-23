@@ -5665,6 +5665,35 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
   east the pictures don't show the bays, only cars between the branches.
 - Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py` then `arcade_line.mjs`, so people walk along the new path.
 
+## Inverloch: nothing coming up through anything else (23 December 2026)
+
+Ash, with a picture of A'Beckett Street west of Alma Street: "look around inverloch for random artifacts like this one. fix accordingly". Old concrete was coming up through new
+grass in jagged bits. Every flat thing within 80 cm of the ground (2.4 million triangles) was looked at from above for places where one goes through another of a different
+colour: about 950 bigger than 0.05 square metres, in five kinds.
+
+- **A'Beckett Street's grass** (`lawn` in `invCentreFootpaths`) was one flat piece every 5 m, 33 cm over the ground, on concrete that's 21 to 39 cm over it. It's laid on the concrete as it
+  really lies.
+- **Paving with the ground coming up through it:** driveways, yards, patios. They're laid flat or from corner to corner, and the ground bulges in between. `anSettle`, in the model
+  (`apply_settle` in `tools/lidar/model_lidar.py`), looks at every piece the app adds and lifts it to just over the ground where the ground comes through, and nowhere else. So a new
+  driveway is right without anyone doing anything. **Not one with an `onMesh`**: check those yourself.
+- **Verandah floors** on about 450 of the model's houses were level with the ground under the middle of the house, so on a slope half of it was under the lawn (`apply_decks`).
+- **The road through the kerb's channel,** 355 places: the channel goes up over it (`build` in `inverloch-kerbs.mjs`). It's about 0.3 s more of the opening in the slow test browser.
+- **Scraps in the ground pictures:** 42 slivers and worms of old concrete and asphalt, and hairlines of grass between two drives (`tools/ground/inverloch/scraps.py`).
+- The Inlet's dining deck is 28 cm higher: The Esplanade, 47 cm over the ground there, came up through its boards.
+
+**On a computer it was worse, about 4,000 places, and the kerbs were gone.** "One ground for the whole visit", below, was found and fixed the same night in another chat, and its ground is the one
+kept. This adds to its fix for the kerbs: the first town's materials get the haze a second time in the next town, and then the shader doesn't compile and nothing's drawn, so the grass up to the
+kerbs and the driveways over the footpaths wait, unseen, until they have the new town's ground (`fresh` in `inverloch-kerbs.mjs` and `inverloch-driveways.mjs`).
+
+The new driveways at the top of A'Beckett Street had the old concrete footpath as a pale line across them. Over the model's own concrete they take their height from it (`clear` in
+`inverloch-abeckett-top.mjs`), and a drive starts as high as the way over the path ends and comes down in 2 m (`down`), so there's no step across it.
+
+Since the coast out to Shack Bay went in, the grass up to the kerbs had the ground picture from there, stretched, wherever the plan leaves the ground to the picture. `earth()` in both files takes the piece
+with the middle of the town in it.
+
+**`tools/flicker/poke.js` finds them.** Run it after adding a lot of paving, at `medium`, `high` and `swap` (the change from Low to High). Some of what it lists is meant: shrubs, and paving that goes in under
+a lawn at its edge. Left as they are: the grass up to a kerb lies over the first hand's width of some driveways and paths. Tests: `tools/test-inverloch-poke.mjs`.
+
 ## Inverloch: Market day stays how Ash leaves it (23 December 2026)
 
 Ash: "If I turn the market on in Inverloch, leave it on. For all players to see. And vica versa".
