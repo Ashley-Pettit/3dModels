@@ -18,6 +18,17 @@ const corners = p => { const n = p.indices ? p.indices.length : p.positions.leng
 // (finishes a shade apart are the same one: 0.8 to 1 all look like painted board)
 const finish = p => (p.roughness ?? .9) >= .78 ? .9 : Math.round((p.roughness ?? .9) * 5) / 5;
 
+// Bare houses: no shadow falls on them (Ash, 24 December 2026: "From low res buildings remove shadows. Dont do it for nicely styled ones"). A house added as
+// little more than flat walls and a roof showed only the shadow of its own eaves, as a ragged band along the wall. Told by its walls: under 2 triangles to
+// the square metre and three quarters of them in flat pieces of 2 m2 or more, or under 0.8 whatever the pieces. It still throws its shadow on the ground.
+// What's made with care says `styled` (Williams Street, the homes for sale), and what has a picture on it or lies on the ground never counts.
+export function bare(parts) { let wall = 0, flat = 0, n = 0, low = Infinity, high = -Infinity;
+  for (const p of parts) { if (p.styled) return false; if (p.onGround || p.unlit || p.map || !p.positions) continue; const P = p.positions, I = p.indices, m = p.matrix || ID, c = corners(p);
+    for (let i = 0; i < c; i += 3) { n++; const q = []; for (let k = 0; k < 3; k++) { const v = (I ? I[i + k] : i + k) * 3, x = P[v], y = P[v + 1], z = P[v + 2]; q.push(m[0] * x + m[4] * y + m[8] * z, m[1] * x + m[5] * y + m[9] * z, m[2] * x + m[6] * y + m[10] * z); }
+      const ux = q[3] - q[0], uy = q[4] - q[1], uz = q[5] - q[2], vx = q[6] - q[0], vy = q[7] - q[1], vz = q[8] - q[2], a = uy * vz - uz * vy, b = uz * vx - ux * vz, d = ux * vy - uy * vx, l = Math.hypot(a, b, d);
+      if (!(l > 1e-9) || Math.abs(b) > .2 * l) continue; wall += l / 2; if (l > 4) flat += l / 2; low = Math.min(low, q[1] + m[13], q[4] + m[13], q[7] + m[13]); high = Math.max(high, q[1] + m[13], q[4] + m[13], q[7] + m[13]); } }
+  return wall > 25 && high - low > 2 && (n < .8 * wall || n < 2 * wall && flat > .75 * wall); }
+
 // one part as loose triangles where it stands, into these arrays from corner `at` on: positions, normals (worked out as three.js does where it has none) and colours
 export function bake(p, pos, nor, col, at = 0) {
   const P = p.positions, I = p.indices, n = corners(p), m = p.matrix || ID, own = p.color || [1, 1, 1], K = p.colors, given = p.normals && !p.flatShading ? p.normals : null;
@@ -59,12 +70,12 @@ export function joinParts(add, seen) {
   return {
     get stats() { return { held, passed, left, big: [...bins.values()].filter(b => b.items.size).length }; },
     add(parts) { if (open && seen) for (const p of parts) seen(p); if (!open || parts.apart) { passed += parts.length; return add(parts); }
-      const list = parts.map(part => ({ part })), alone = []; for (const t of list) if (!canJoin(t.part)) { t.i = alone.length; alone.push(t.part); t.part = null; }
+      const list = parts.map(part => ({ part })), alone = [], plain = bare(parts); for (const t of list) if (!canJoin(t.part)) { t.i = alone.length; alone.push(t.part); t.part = null; }
       const rest = alone.length ? add(alone) : null; passed += alone.length;
       for (const t of list) { if (t.i !== undefined) continue; const p = t.part, P = p.positions, m = p.matrix || ID; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
         for (let k = 0; k + 2 < P.length; k += 3) { const x = P[k], y = P[k + 1], z = P[k + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
         const x = (x0 + x1) / 2, y = (y0 + y1) / 2, z = (z0 + z1) / 2;  // its middle, where it stands
-        const like = { ...(p.unlit ? { unlit: true } : { roughness: finish(p) }), ...(p.doubleSide ? { doubleSide: true } : {}), ...(p.onGround ? { onGround: true } : {}), ...(p.opacity < 1 ? { opacity: p.opacity } : {}) };
+        const like = { ...(p.unlit ? { unlit: true } : { roughness: finish(p) }), ...(p.doubleSide ? { doubleSide: true } : {}), ...(p.onGround ? { onGround: true } : {}), ...(p.opacity < 1 ? { opacity: p.opacity } : {}), ...(plain && !p.onGround && !p.unlit ? { noShade: true } : {}) };
         const key = [Math.floor((m[0] * x + m[4] * y + m[8] * z + m[12]) / SIZE), Math.floor((m[2] * x + m[6] * y + m[10] * z + m[14]) / SIZE), JSON.stringify(like)].join(); let bin = bins.get(key); if (!bin) bins.set(key, bin = { like, items: new Set(), handle: null }); bin.items.add(t); t.bin = bin; held++; }
       const of = i => { const t = list[i]; if (t?.bin) apart(t); return t; };
       return {

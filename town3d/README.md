@@ -28,6 +28,16 @@ Nothing here is downloaded until someone opens a model. `build.py` copies this f
 The Logan map, a whole city with its floods, is in `logan/` with a README of its own. It is opened and flown by the
 same code (the third entry in `TOWNS`).
 
+
+## Where to start (24 December 2026)
+
+Ash: "Create a pick list of places to start with small icons that show a ground view look at the place. Add 6 well known spots". Inverloch's
+start card has six picture buttons (`START_SPOTS` and `spotTiles` in `app.html`): the town centre (where you start anyway), the boat ramp, Eagles
+Nest from its lookout, the skate park, the Environment Centre and the for sale house you can walk into (1 Albatross Drive). They're in Settings too,
+under Go to a place, as the start card isn't shown once you've a name and controls. The pictures (`town3d/start/`, 360 x 240, 42 KB for the six) were
+taken in the town from the very spots, 2.2 m up; if a place changes, take its picture again and raise the `?v=` in `spotTiles`. Another town gets
+them by adding its list.
+
 ## How the app uses them
 
 `app.html` (search for `townModelOpen`; the two models are listed in `TOWNS`) opens the weather's 3D view on the
@@ -5238,6 +5248,15 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 - Not packed: the ground and the streets (long smooth slopes, where it might show), and shapes under 300 corners.
 
 Test: `tools/test-inverloch-pack.mjs`.
+
+## Inverloch: no shadows on the plain houses (24 December 2026)
+
+Ash, with a picture of a bare wall with a ragged dark band under its eaves: "From low res buildings remove shadows. Dont do it for nicely styled ones".
+
+- **The model's own** houses, sheds and cabins (`apply_plain` in `tools/lidar/model_lidar.py`, model `?v=40`) go in pieces that take no shadow. The mapped buildings within 420 m of the town centre and the
+  ones drawn by hand are in pieces of their own and keep theirs.
+- **What the app adds:** `bare` in `join-parts.mjs` tells a bare house by its walls (few triangles, big flat pieces) and marks it `noShade`. About 310 of 370. Give a part `styled: true` to keep its shadows whatever its shape.
+- They still throw shadows on the ground and on each other's gardens.
 
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
