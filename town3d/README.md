@@ -4696,6 +4696,14 @@ that 2014 photo". It was the model's own grey box with a lookout tower on it, wh
 - **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
   If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
 
+## Inverloch: no painted grass on the sports grounds (23 December 2026)
+
+Ash: "With the footy oval and bowls club and similar remove the painted grass as they already have nice grass". The lawn the ground plan paints everywhere ran over
+the two ovals, the two bowling greens and the six tennis courts, and hid what the town's ground colours have there: mowing stripes, green synthetic, blue courts.
+
+- `tools/ground/inverloch/no_grass_on_pitches.py` clears it inside each one's mapped line (42,451 m2 in 11 blocks). Outside the lines it's as it was.
+- **Run it again after anything that paints grass** (`coast_grass.py`, `grass_feather.py`, `reserve_lawn.py`).
+
 ## Inverloch: the Lions Den (23 December 2026)
 
 Ash said "yes go" to the Lions Den next, from the same batch of his dad's photos. Explore had a plain box across the oval from the club rooms.
