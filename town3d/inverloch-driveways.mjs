@@ -62,7 +62,7 @@ export function layJoins(plan, { road, ground }) {
 // (before the kerbs are finished: they look at each piece as it goes in)
 export function installJoins(T, m, plan) {
   const { tiles, at } = layJoins(plan, { road: (x, z) => m.roadSurfaceAt(x, z), ground: (x, z) => m.groundAt(x, z) }), ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], meshes = [];
-  const parts = tiles.map(t => ({ positions: new Float32Array(t.pos), normals: new Float32Array(t.nor), colors: new Float32Array(t.col), indices: t.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); meshes.push({ x: t.x, z: t.z, d }); } }));
+  const parts = tiles.map((t, k) => ({ positions: new Float32Array(t.pos), normals: new Float32Array(t.nor), colors: new Float32Array(t.col), indices: t.idx, matrix: ID, roughness: .95, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); if (!k) meshes.length = 0; meshes.push({ x: t.x, z: t.z, d }); } }));  // (from scratch, when the graphics change and they're laid again)
   for (const p of parts) T.kerbs?.seen(p);
   if (parts.length) m.addParts(parts); (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const y = at(x, z); return y != null && y > g ? y : g; } });
   return { meshes, at, count: (plan.join || []).length, show(eye, up) { const far = FAR[T.pair?.quality] || FAR.medium; for (const q of meshes) q.d.visible = Math.hypot(Math.max(0, Math.abs(eye.x - q.x) - TILE / 2 - 12), Math.max(0, Math.abs(eye.z - q.z) - TILE / 2 - 12), up) < far; } };

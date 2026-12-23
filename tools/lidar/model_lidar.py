@@ -773,33 +773,6 @@ def apply_decks(b):
     return b[:at] + deck + b[at:]
 
 
-def apply_fine_ground(b):
-    """Inverloch's: the ground at High's detail (10 m, not 20) at any level, where the app says so (globalThis.anFineGround, read as the model is made). On a
-    computer the town opens at Low and swaps to High, and everything the app has laid (kerbs, driveways, yards, houses) goes across as it was laid on Low's
-    ground: up to 30 cm into High's, or over it. With one ground from the start it fits (Ash, 23 December 2026: "look around inverloch for random artifacts")."""
-    if "globalThis.anFineGround" in b:
-        return b
-    r = re.compile(r"(\(this\.drivingAA=new [\w$]+\([\w$]+\)\);let ([\w$]+)=)([\w$]+\[this\.quality\]);")
-    if len(r.findall(b)) != 1:
-        raise SystemExit("Can't find where the model picks its detail (%d matches)." % len(r.findall(b)))
-    return r.sub(lambda q: "%sglobalThis.anFineGround?{...%s,step:1}:%s;" % (q.group(1), q.group(3), q.group(3)), b, count=1)
-
-
-def apply_field_lines(b):
-    """Inverloch's: the lines on the sports grounds (and what else the landmarks paint on the ground) clear of it, by the same anSettle: some went in under the grass
-    and came out again, so they stopped short in a point."""
-    if "anSettleBuilt(" in b:
-        return b
-    r = re.compile(r"(const ([\w$]+)=)([\w$]+)(\.build\(\);\2\.deleteAttribute\(\"glow\"\);const [\w$]+=new [\w$]+\(\2,[\w$]+\(new [\w$]+\(\{vertexColors:!0,side:[\w$]+,polygonOffset:!0,polygonOffsetFactor:-4,polygonOffsetUnits:-8\}\)\)\))")
-    if len(r.findall(b)) != 1:
-        raise SystemExit("Can't find the landmarks' painted lines (%d matches)." % len(r.findall(b)))
-    m = r.search(b)
-    hf = re.findall(r"const\{town:[\w$]+,hf:([\w$]+),footprints:", b[:m.start()])
-    if not hf:
-        raise SystemExit("Can't find the ground the landmarks stand on.")
-    b = b[:m.start()] + "anSettleBuilt(%s,%s);" % (hf[-1], m.group(3)) + b[m.start():]
-    at = b.index(SETTLE_MARK)
-    return b[:at] + "function anSettleBuilt(hf,b){const q=anSettle(hf,{positions:b.pos,normals:b.nor,colors:b.col,doubleSide:!0});if(q.positions!==b.pos){b.pos=Array.from(q.positions),b.nor=Array.from(q.normals),b.col=Array.from(q.colors),b.glo=new Array(b.pos.length/3).fill(0)}}" + b[at:]
 def apply_glade_bank(b):
     """Inverloch's: the 0.2 m contours the Glade's bank is shaped from sat about 8 m south-east of where they belong. Moved to match the Lions'
     drone photo as the stall finder's GPS survey places it (Ash, 23 December 2026: "Move things around accordingly"): the gap the Esplanade steps leave
@@ -868,7 +841,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))
-            out = apply_field_lines(apply_fine_ground(apply_decks(apply_settle(out))))
+            out = apply_decks(apply_settle(out))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), model = read("town3d/inverloch-model-v78-13cee243.js");
+const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), model = read("town3d/inverloch-model-v78-13cee243.js");
 
 // the model's own anSettle, with its ground made up: level, with a bump 12 cm high in the middle
 const at = model.indexOf("/*anSettle1*/"), end = model.indexOf("indices:idx||void 0}}", at) + "indices:idx||void 0}}".length, src = model.slice(at, end);
@@ -31,9 +31,8 @@ test("one thing over another stays over it, with its colours, and shared points 
   const s = settle(hf, { positions: new Float32Array([-4, 10.03, -4, -4, 10.03, 4, 4, 10.03, 4, 4, 10.03, -4]), indices: [0, 1, 2, 0, 2, 3], matrix: ID }); assert.ok(s.indices.length > 6 && lowest(s) >= .0079);
   const m = ID.slice(); m[12] = 5; const moved = settle(hf, { positions: slab(10.03, -9, -1), matrix: m }); assert.ok(moved.positions.length > 18); let far = -99; for (let i = 0; i < moved.positions.length; i += 3) far = Math.max(far, moved.positions[i]); assert.ok(Math.abs(far + 1) < 1e-4, "still in its own measure");
 });
-test("the model holds the rest of it, and the app asks for one ground on a computer", () => {
-  for (const s of ["anSettle(this.hf,", "anSettleBuilt(", "/*anDecks1*/", "globalThis.anFineGround?{..."]) assert.ok(model.includes(s), s + ": run tools/lidar/model_lidar.py");
-  assert.match(app, /globalThis\.anFineGround = cfg\.place === "inv" && !manual && top === "high";/);
+test("the model holds the rest of it", () => {
+  for (const s of ["anSettle(this.hf,", "/*anDecks1*/"]) assert.ok(model.includes(s), s + ": run tools/lidar/model_lidar.py");
 });
 test("in the town that takes over from the first, the kerbs and driveways have materials of its own", async () => {
   const { installKerbs } = await import("../town3d/inverloch-kerbs.mjs"), plan = { town: "x", size: [100, 100], runs: [{ p: [0, 0, 3000, 0] }], corners: [] };
