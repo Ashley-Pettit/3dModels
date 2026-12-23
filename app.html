@@ -26740,6 +26740,7 @@ const handle = async (m, post) => {
   // ---- New in Inverloch and Logan, as Moorooka's below (Ash, 12 December 2026: "Do ... 12", the New button for the other towns): the
   // same [name, what, x, z, yaw, pitch], newest first, in Settings > Admin (Ash only). Add to the top with each change worth a look.
   const INV_NEW = [
+    ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", 39.2, 19.9, -1.72, 0.0],
     ["No ragged shadows on the plain houses", "2 and 3 Dalmont Bay Court: the plain houses had a ragged dark band along the wall, the shadow of their own eaves. No shadow falls on them now, all over town. The shops and the houses with more detail keep theirs, and every house still throws its shadow on the ground", -2236.6, -385.66, 3.14, 0.05],
     ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", 39.2, 19.9, -1.72, 0.0],
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 39.2, 19.9, -1.72, 0.0],
@@ -27091,6 +27092,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", 5754.2, -13194.7, 0.292, -0.05],
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 5816, -13314, -3.134, 0.1],
     ["A crash puts you back, quietly", "Walk off somewhere and refresh the page: you're back where you were, with no message. The same now happens if the game crashes, even twice in a row. Only a third crash within a minute or so takes you back to the start", 5754.2, -13194.7, 0.292, -0.05],
@@ -27188,6 +27190,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", -168.7, -278.9, 0.265, -0.05],
     ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", -168.7, -278.9, 0.265, -0.05],
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 390.5, 44.5, -2.486, -0.12],
     ["A crash puts you back, quietly", "Walk off somewhere and refresh the page: you're back where you were, with no message. The same now happens if the game crashes, even twice in a row. Only a third crash within a minute or so takes you back to the start", -168.7, -278.9, 0.265, -0.05],
@@ -68741,8 +68744,11 @@ float anNoise(vec2 p) {
       else toast("Autodrive can't take over here. Drive onto the line and try again.", 3000); goShow(); };
     // Jump: on your feet at the place, or the nearest clear spot to it (an address is often inside its building), facing it
     const jumpThere = (x, z, label, look) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)); let px = x, pz = z;
-      if (look && !blocked(look[0], look[1])) { T.standAt?.(look[0], look[1], look[2]); toast(`You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
+      // (in something: it comes too)
+      const ride = (qx, qz) => { const how = T.walk && !T.tween ? T.car?.takeTo?.(x, z, qx, qz) : false; if (how) toast(how === "car" ? `You're at ${label}, on the nearest road.` : how === "air" ? `${label} is just ahead.` : `You're at ${label}.`, 2400); return !!how; };
+      if (look && !blocked(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2]); toast(`You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
       if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
+      if (ride(px, pz)) return;
       const moved = Math.hypot(x - px, z - pz) > 0.5; T.standAt?.(px, pz, moved ? Math.atan2(-(x - px), -(z - pz)) : F.yaw); toast(`You're at ${label}.`, 2200); };
     const pick = async i => { const s = items[i]; if (!s) return;
       // what was in Jump to (the race, the boss fight, the clock, unsticking, other players): straight to it, whatever's picked above
@@ -68755,7 +68761,9 @@ float anNoise(vec2 p) {
           [x, z] = m.fromLatLon(lat, lon); }
         await load(); if (dead) return; const b = net.bb;
         if (!(x > b[0] && x < b[2] && z > b[1] && z < b[3])) return say("That's outside this map. Pick somewhere in town.");
-        if (how === "jump") { G.close(); G.stop?.(); jumpThere(x, z, s.label || s.text, s.look); return; }
+        if (how === "jump") { G.close(); G.stop?.(); const jump = () => { if (!dead) jumpThere(x, z, s.label || s.text, s.look); };
+          // (from Free view with something parked under you: back in it first, so it comes along)
+          if (!T.walk && F.home?.veh && T.car?.held?.()) { T.toMode?.(true, true); const t0 = performance.now(), wait = () => { if ((!T.walk || T.tween || T.car?.held?.()) && performance.now() - t0 < 5000) setTimeout(wait, 100); else jump(); }; wait(); } else jump(); return; }
         lastPick = { x, z, label: s.label || s.text, auto: how === "auto" }; G.close();
         // from Free view, back down to Explore first: where you were, or back in what you were in (Ash, 3 December 2026: "When I'm in free
         // view and I use gps, automatically go back to explore")
@@ -81060,13 +81068,16 @@ float anNoise(vec2 p) {
       const show = un.at ? Math.hypot(car.x - un.at[0], car.z - un.at[1]) < 12 && now - un.at[2] < 20000 : still && !!T.roadsAll;
       if (show && !un.at) un.at = [car.x, car.z, now]; else if (!show) un.at = null;
       if (unBtn.hidden === show) { unBtn.hidden = !show; if (show) { un.placed = now; unPlace(); } } else if (show && now - un.placed > 500) { un.placed = now; unPlace(); } };
-    const recover = () => { if (C.canUnstickWalk()) { recoverWalk(); return; } const roads = T.roadsAll; if (veh !== "car" || !car || !roads) return;
-      let best = null;
-      for (const r of roads) { if (r.cls > 5) continue; const p = r.pts;
+    const recover = () => { if (C.canUnstickWalk()) { recoverWalk(); return; } if (veh !== "car" || !car || !T.roadsAll) return;
+      if (toRoad(car.x, car.z)) toast("Back on the road.", 2000); else toast("Couldn't find a clear bit of road near here.", 2500); };
+    // the car you're in onto the road nearest cx, cz, in its lane: true if there was room (Unstick's, and a Go to jump's)
+    const toRoad = (cx, cz, tries = 1) => { const roads = T.roadsAll; if (!roads) return false;
+      const near = [];  // (the nearest point on each road; a jump tries the next few as well)
+      for (const r of roads) { if (r.cls > 5) continue; const p = r.pts; let best = null;
         for (let k = 0; k + 3 < p.length; k += 2) { const ax = p[k], az = p[k + 1], dx = p[k + 2] - ax, dz = p[k + 3] - az, L = dx * dx + dz * dz; if (!L) continue;
-          const t = bsClamp(((car.x - ax) * dx + (car.z - az) * dz) / L, 0, 1), d = Math.hypot(car.x - ax - dx * t, car.z - az - dz * t); if (!best || d < best.d) best = { d, r, k, t }; } }
-      if (!best) return;
-      const SH = car.bus ? BUS : car.ses ? TRUCK : CAR, p = best.r.pts, lane = best.r.one ? 0 : Math.min(1.8, (best.r.wd || 6) / 4);
+          const t = bsClamp(((cx - ax) * dx + (cz - az) * dz) / L, 0, 1), d = Math.hypot(cx - ax - dx * t, cz - az - dz * t); if (!best || d < best.d) best = { d, r, k, t }; } if (best) near.push(best); }
+      near.sort((a, b) => a.d - b.d); return near.slice(0, tries).some(onto); };
+    const onto = best => { const SH = car.bus ? BUS : car.ses ? TRUCK : CAR, p = best.r.pts, lane = best.r.one ? 0 : Math.min(1.8, (best.r.wd || 6) / 4);
       // along the road from the nearest point, a little either way until the car fits (a parked car, a bend)
       for (const ds of [0, 4, -4, 8, -8, 14, -14, 20, -20]) { let k = best.k, t = best.t, rem = ds;
         for (let g = 0; g < 40 && rem; g++) { const L = Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) || 1, room = rem > 0 ? (1 - t) * L : t * L;
@@ -81080,8 +81091,20 @@ float anNoise(vec2 p) {
           if (!vacant(x, z, h, car.bus ? 5.4 : 2.25, car.bus ? 1.2 : 0.95)) continue;
         }
         if (place === "inv") { if (auto) autoEnd(); car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = car.teamTil = 0; }
-        car.x = x; car.z = z; car.h = car.dir = h; car.v = 0; car.steer = 0; if (place === "inv") sit(0); unReset(); snd.whoosh?.(); toast("Back on the road.", 2000); return; }
-      toast("Couldn't find a clear bit of road near here.", 2500); };
+        car.x = x; car.z = z; car.h = car.dir = h; car.v = 0; car.steer = 0; if (place === "inv") sit(0); unReset(); snd.whoosh?.(); return true; }
+      return false; };
+    // Go to, on Jump, takes what you're in along (Ash, 24 December 2026: "If I use go to jump, take my vehicle with me"): a car, the bus, the truck and the like onto the
+    // road nearest the place; a plane or a helicopter over it, still flying; the possum and the pigeon to the spot itself (px, pz). False where nothing can
+    // come: on foot, riding in someone else's, the drone, or in the middle of a race or a fight. Then you go on foot, as ever
+    C.takeTo = (x, z, px, pz) => { if (!veh || veh === "ride" || veh === "drone" || T.race?.locked?.() || rex?.live) return false;
+      if (veh === "car" && car) { if (auto) autoEnd(); const was = [car.flip, car.trick, car.face, car.hop, car.roll, car.spinY]; car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = 0;
+        if (!toRoad(x, z, 8)) { [car.flip, car.trick, car.face, car.hop, car.roll, car.spinY] = was; return false; } C.camReset(); return "car"; }
+      if (veh === "plane" && plane) { const back = plane.heli ? 45 : 170, y = ground(x, z) + (plane.heli ? 35 : 70); if (auto) autoEnd();
+        plane.x = bsClamp(x - Math.sin(plane.h) * back, F.lim[0] + 5, F.lim[1] - 5); plane.z = bsClamp(z - Math.cos(plane.h) * back, F.lim[2] + 5, F.lim[3] - 5); plane.y = Math.max(plane.air ? plane.y : 0, y, ground(plane.x, plane.z) + 35);
+        plane.air = true; plane.p = plane.r = 0; plane.v = plane.heli ? 0 : Math.max(plane.v, CRUISE * 0.9); showPlane(plane); return "air"; }
+      if (veh === "possum" && pos) { if (pos.cling) { try { T.peers?.ride?.(pos.cling.id, false); } catch {} pos.cling = null; } pos.grip = pos.ride = null; Object.assign(pos, { x: px, z: pz, p: 0, r: 0, v: 0, vy: 0, mode: "ground", wall: null, sit: false }); pos.y = surf(px, pz); showPossum(); return "spot"; }
+      if (veh === "pigeon") { Object.assign(pg, { x: px, z: pz, p: 0, r: 0, v: 0, vy: 0 }); pg.y = ground(px, pz) + (pg.air ? 6 : 0); showPigeon(); return "spot"; }
+      return false; };
     unBtn.onclick = e => { e.stopPropagation(); unBtn.blur(); recover(); };
     // on a phone it goes on the finger touching it, not on the click after (Ash, 23 November 2026: "With unstuck some users on phone are
     // struggling to press it"): a phone sends no click while another finger is down, and the other thumb is usually on the stick. Boost
