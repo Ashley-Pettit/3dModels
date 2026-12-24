@@ -122,20 +122,21 @@ class Frame:
         return (s.o[0] + s.u[0] * u + s.v[0] * v, s.o[1] + s.u[1] * u + s.v[1] * v, *more)
 
 
-def row(F, u0, v0, v1, n, w=2.6, lean=0, accessible=(), hatch=(), stops=False, fill=.5, empty=(), size=None):
+def row(F, u0, v0, v1, n, w=2.6, lean=0, accessible=(), hatch=(), stops=False, fill=.5, empty=(), size=None, along=False):
     """n bays side by side from u0, their noses on the line v0 and their tails on v1. lean: how much further along the tails are (angle parking). accessible: the bays with the sign.
-    hatch: the ones striped to keep clear. stops: wheel stops. fill: how many of them have a car, of those that may. empty: bays never given one. size: {bay: its own width}"""
+    hatch: the ones striped to keep clear. stops: wheel stops. fill: how many of them have a car, of those that may. empty: bays never given one. size: {bay: its own width}.
+    along: end to end instead, along a wall or a kerb: w is how long each is then, and v1 the side you drive in from"""
     at, W = [u0], [(size or {}).get(i, w) for i in range(n)]
     for q in W:
         at.append(at[-1] + q)
-    return dict(F=F, at=at, v0=v0, v1=v1, lean=lean, accessible=set(accessible), hatch=set(hatch), stops=stops, fill=fill, empty=set(empty) | set(accessible) | set(hatch), n=n)
+    return dict(F=F, at=at, v0=v0, v1=v1, lean=lean, accessible=set(accessible), hatch=set(hatch), stops=stops, fill=fill, empty=set(empty) | set(accessible) | set(hatch), n=n, along=along)
 
 
 def bays(r):
     F, d = r["F"], -1 if r["v0"] > r["v1"] else 1; out = []
     for i in range(r["n"]):
         a, b, k = r["at"][i], r["at"][i + 1], r["lean"]; p = [F(a, r["v0"]), F(b, r["v0"]), F(b + k, r["v1"]), F(a + k, r["v1"])]
-        nose, tail = [((p[i][0] + p[j][0]) / 2, (p[i][1] + p[j][1]) / 2) for i, j in ((0, 1), (2, 3))]; l = math.dist(nose, tail)
+        nose, tail = [((p[i][0] + p[j][0]) / 2, (p[i][1] + p[j][1]) / 2) for i, j in (((1, 2), (0, 3)) if r["along"] else ((0, 1), (2, 3)))]; l = math.dist(nose, tail)
         out.append(dict(p=p, nose=nose, tail=tail, dir=((nose[0] - tail[0]) / l, (nose[1] - tail[1]) / l), len=l, mid=((nose[0] + tail[0]) / 2, (nose[1] + tail[1]) / 2), hatch=i in r["hatch"], accessible=i in r["accessible"], empty=i in r["empty"]))
     return out
 
@@ -315,10 +316,6 @@ def work_out(L):
     for s in L["slabs"]:
         sealed |= inside(Polygon(s)); K = np.where(inside(Polygon(s)), 2, K)
     name = lambda b: "the bay at %.1f, %.1f" % b["mid"]; share = lambda g, m: (lambda q: m[q].mean() if q.any() else 1)(inside(g))
-    for g in beds:
-        for w, what in things:
-            if what != "a canopy's post" and g.buffer(-.05).intersects(w) and not (what == "something from a yard" or what == "a tree"):
-                fault("the garden at %.1f, %.1f" % (g.centroid.x, g.centroid.y), "has", what, "in it")
     # ---- each bay: on the asphalt, off everything else, and room to drive in
     for i, (r, b) in enumerate(spots):
         P = Polygon(b["p"]); core = P.buffer(-.12)
@@ -396,7 +393,7 @@ def work_out(L):
     rnd = np.random.default_rng(25122026 + int(abs(L["at"][0]) * 10))
     for B, g in zip(L["beds"], beds):
         q = list(g.exterior.coords[:-1]); area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1])); q = q if area > 0 else q[::-1]  # (so the driving side, outside it, is on the left)
-        for what, w in ((w, t) for w, t in things if t != "a fence"):
+        for what, w in things:
             if g.buffer(-.05).intersects(what):
                 fault("a garden at %.1f, %.1f is in" % g.centroid.coords[0], w)
         plants, inner = [], g.buffer(-KERB - .04)
@@ -427,7 +424,7 @@ def work_out(L):
             out["signs"].append((*(b["tail"][k] + b["dir"][k] * 1.2 for k in (0, 1)), b["dir"]))
         if r["stops"] and not b["hatch"]:
             out["stops"].append((*(b["nose"][k] - b["dir"][k] * r["stops"] for k in (0, 1)), b["dir"]))
-        out["bays"].append((*b["mid"], b["dir"], b["len"], 2 if b["hatch"] else 1 if b["accessible"] else 0))
+        out["bays"].append((*b["mid"], b["dir"], b["len"], 2 if b["hatch"] else 1 if b["accessible"] else 3 if r["along"] else 0))
     out["lines"] += [tuple(s) for s in L["strokes"]]
     L.update(spots=spots, polys=beds, out=out, painted=len(painted), K=K, frame=(x0, z0, x1, z1), things=things)
     return out
