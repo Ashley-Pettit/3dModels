@@ -23753,7 +23753,7 @@ const handle = async (m, post) => {
       shops: [{ n: "Moorooka Ward Office", t: "Councillor Steve Griffiths", sub: "MOOROOKA WARD OFFICE", w: 12.5, c: ["#ffffff", "#1f3a6b"], what: "Cr Steve Griffiths' office", jump: true }] },
     // the Woolworths centre (125 Beaudesert Road): the supermarket and the shops beside it along its front, the doctors at the Durack Street end
     // (a guess, for when moorooka-strip.mjs doesn't come: that draws the front as it is and puts its own list in place of this one)
-    { kind: "row", addr: "125 Beaudesert Road", a: [-198.5, -361.3], b: [-206.8, -391.6], n: [0.9645, -0.2642], kerb: 1.52, across: 11.22, eave: 44.3, wall: "#e8e6e0", shops: [{ n: "Woolworths", w: 12, sw: 9, sh: 1.5, c: ["#178841", "#ffffff"], what: "Supermarket", jump: true },
+    { kind: "row", addr: "125 Beaudesert Road", a: [-198.5, -361.3], b: [-206.8, -391.6], n: [0.9645, -0.2642], kerb: 1.52, across: 11.22, eave: 44.3, wall: "#e8e6e0", shops: [{ n: "FreeChoice", w: 4, c: ["#1d2a33", "#ffffff"], what: "Tobacconist and the Lott" }, { n: "Woolworths", w: 12, sw: 9, sh: 1.5, c: ["#178841", "#ffffff"], what: "Supermarket", jump: true },
       { n: "Brumby's Bakeries", w: 4, c: ["#c8102e", "#ffffff"], what: "Bakery" }, { n: "Sushi Guru", w: 4, c: ["#1d1d1d", "#ff5a36"], what: "Sushi" }, { n: "Botanicaf\u00e9", w: 4, c: ["#2f6b3a", "#ffffff"], what: "Cafe" },
       { n: "Barra Boys", w: 3.4, c: ["#0b4f8a", "#ffd54f"], what: "Fish and chips" }, { n: "Moorooka Medical Hub", w: 4, c: ["#ffffff", "#0b6fb8"], what: "Doctors: they'll sober you up after the Willow", jump: true }],
       // (the centre's sign at the Durack Street corner, with everyone inside: Google Maps, 19 November 2026)
@@ -27554,6 +27554,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Woolworths' way in, up close", "Moorooka Square's front on Beaudesert Road, as it was in September 2026: the big folded roof, the curved name over the way in, Botanicafé in the corner, and the garden with its crimson cordylines and flags. BWS is real, but inside by Woolworths, with no sign on this side: type BWS in the GPS", -195.2, -381.3, 2.365, 0.1],
+    ["FreeChoice and the car park beside it", "The tobacconist next to the post office's car park, its awning and lit window, and the car park round the side: walk or drive in. The driveway's kerb dips now", -190.1, -351.8, 1.161, 0.06],
+    ["The shop being fitted out, and the clinics' side", "Past Woolworths: the shop with a plywood door behind cones and tape, the fire hydrants behind their brick wall, the street tree, and the steps up to the Medical Hub, where the doctor is now", -198.6, -398.5, 2.300, 0.06],
     ["Racing on a phone, half the memory", "The race that crashed on Ash's iPhone: a slow spell had the game build a second town beside the first. Now it only drops the shadows, and puts them back when it's quick. Race a lap or two on your phone. If a stick drops, say so", -183.5, -348.3, -0.574, 0.02],
     ["The vet, up close", "The real cottage at 111 Beaudesert Road, as it was in September 2026: red tiled roofs, bricks showing through the white walls, small paned windows, the brick arch at the door and the garden round the corner. The big sign with the joke is where it was, and you change the joke the same way", -223.6, -451.8, 0.496, 0.07],
     ["The vet's ramp", "Walk up between the rails to the front door. The street number and the hours are on the dark board beside it", -221.5, -456.9, 1.16, 0.08],

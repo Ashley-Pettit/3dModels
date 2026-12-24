@@ -10630,7 +10630,7 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v54-f16f466a.js?v=54", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=109", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=110", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20521,6 +20521,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Woolworths' way in, up close", "Moorooka Square's front on Beaudesert Road, as it was in September 2026: the big folded roof, the curved name over the way in, Botanicafé in the corner, and the garden with its crimson cordylines and flags. BWS is real, but inside by Woolworths, with no sign on this side: type BWS in the GPS", -195.2, -381.3, 2.365, 0.1],
+    ["FreeChoice and the car park beside it", "The tobacconist next to the post office's car park, its awning and lit window, and the car park round the side: walk or drive in. The driveway's kerb dips now", -190.1, -351.8, 1.161, 0.06],
+    ["The shop being fitted out, and the clinics' side", "Past Woolworths: the shop with a plywood door behind cones and tape, the fire hydrants behind their brick wall, the street tree, and the steps up to the Medical Hub, where the doctor is now", -198.6, -398.5, 2.300, 0.06],
     ["Racing on a phone, half the memory", "The race that crashed on Ash's iPhone: a slow spell had the game build a second town beside the first. Now it only drops the shadows, and puts them back when it's quick. Race a lap or two on your phone. If a stick drops, say so", -183.5, -348.3, -0.574, 0.02],
     ["The vet, up close", "The real cottage at 111 Beaudesert Road, as it was in September 2026: red tiled roofs, bricks showing through the white walls, small paned windows, the brick arch at the door and the garden round the corner. The big sign with the joke is where it was, and you change the joke the same way", -223.6, -451.8, 0.496, 0.07],
     ["The vet's ramp", "Walk up between the rails to the front door. The street number and the hours are on the dark board beside it", -221.5, -456.9, 1.16, 0.08],

@@ -6218,3 +6218,22 @@ watches the first minute, so there's no note of it. Running out of memory is wha
   compiled); up again, it draws them. Any other step waits for the next visit, as in Logan, and Settings offers to reopen the town for one.
 - **Test memory on WebKit, not only Chrome:** Chrome lets go of all of this but two, so it looked fine there.
 
+
+## Moorooka: Woolworths' front, up close (24 December 2026)
+
+Ash, with a picture from his phone: "Do here. Near post office, there is maybe a bws here?" Between the post office's car park and the clinics, Moorooka Square was a long pale wall with signs stuck on it. It's in `moorooka-strip.mjs`
+now: `squareSouth`, `squareEntry`, `squareNorth` and `squareGround`.
+
+- **What it's from:** Street View, September 2026, from 8 spots on both sides of the road, each camera placed against the survey first, then every corner, sill, post and sign from two or more of them, so mostly good to 5 to 10 cm. What
+  you can't see from the road (behind the car park's wall, inside past the doors) is left plain.
+- **BWS is real, but it's inside,** by Woolworths, with no sign on this side in September 2026. Its name is on the tall sign at Durack Street, which was already here. So there's no BWS front. The GPS knows it, as BWS Moorooka Square (there's
+  another on Tarragindi Road), and Brumby's Bakeries, Sushi Guru and Barra Boys, all inside too: `inside: true` in `sqFronts` gives a place to the GPS with no tag, card or front.
+- **South to north** (`SQR`'s numbers: `x` along the front from the car park's corner, `o` out to the road, heights measured in metres above the sea and drawn 0.25 lower, `Y`): the car park with its driveway, island and pay board; FreeChoice, the
+  tobacconist, under a flat awning on hangers; Botanicafé in the corner; the way in, under a folded roof on steel posts with the name on a curved concrete band; a shop being fitted out, with a plywood door behind cones and tape;
+  a wall of doors; the fire hydrants behind a brick wall; a street tree and the way up to the clinics.
+- **The model's own front is out** along here (`anOwnFront`, `anOwnRing`), by `tools/moorooka/square_front.py model`, which patches `moorooka-model.js`: run it again if that file's built again. Without the shops file it draws its own as before.
+- **The kerb** ran straight across the car park's driveway. Two lengths of it are out (`sqKerb`, in `ownKerb`) and it dips to the gutter over its last metre.
+- **The doctor** is at the foot of the Medical Hub's steps now. He was 28 m south of them, outside what's really a blank wall of doors.
+- **`town.json`:** a street light moved to where it stands, and two parked cars added at the end of the list.
+- **Names are plain lettering, not logos.**
+- **How much it draws:** 6,400 triangles, 7 small pictures (2.4 million dots in all) and at most 8 more things to draw. Nothing loads after the town opens.
