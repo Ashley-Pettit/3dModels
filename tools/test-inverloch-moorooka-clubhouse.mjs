@@ -1,0 +1,53 @@
+// The Clubhouse, 76 Koala Road (town3d/moorooka-clubhouse.mjs): the old bowls club and its greens
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as club from "../town3d/moorooka-clubhouse.mjs";
+import { KIT } from "../town3d/moorooka-strip.mjs";
+
+const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(read("town3d/moorooka/town.json")), app = read("app.html");
+const pairs = d => Array.from({ length: d.length / 2 }, (_, i) => [d[i * 2] / 10, d[i * 2 + 1] / 10]), int16 = k => { const b = Buffer.from(town[k], "base64"); return new Int16Array(b.buffer, b.byteOffset, b.length / 2); };
+const off = (P, x, z) => { let best = 1e9; for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); best = Math.min(best, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return best; };
+
+// a page to draw on that draws nothing, but remembers the words
+const words = [], pen = c => new Proxy({ canvas: c, measureText: () => ({ width: 100 }), createLinearGradient: () => ({ addColorStop() {} }), fillText: t => words.push(t) }, { get: (o, k) => o[k] ?? (() => {}), set: () => true });
+globalThis.document = { createElement: () => { const c = { width: 0, height: 0 }; c.getContext = () => pen(c); return c; } };
+// (near enough the survey's ground: each green level, rising 25 cm by its edge and 35 cm just past it)
+const land = (x, z) => { for (const [i, P] of club.LEVELS.entries()) { const out = Math.max(...P.map((a, k) => { const b = P[(k + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return (-(b[1] - a[1]) * (x - a[0]) + (b[0] - a[0]) * (z - a[1])) / l; })); if (out < 2) return [29.9, 29.43, 28.41][i] + 0.35 * Math.max(0, Math.min(1, (out + 4) / 5.6)); } return x < 200 ? 28.8 : 29.4; };
+let parts = null, drawn = 0; const piece = club.install({}, { groundAt: land, addParts: p => { parts = p; drawn++; return { remove() {} }; } }, { kit: KIT }), solid = []; piece.walls({ polygon: p => solid.push(p) });
+const cross = (a, b, c, d) => { const k = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return k(a, b, c) * k(a, b, d) < 0 && k(c, d, a) * k(c, d, b) < 0; }, stops = (a, b) => solid.some(P => P.some((p, i) => cross(a, b, p, P[(i + 1) % P.length])));
+// (a way that somebody 0.3 m either side of the line can walk too)
+const clear = P => P.slice(1).every((b, i) => { const a = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l * 0.3, (b[0] - a[0]) / l * 0.3]; return [-1, 0, 1].every(s => !stops([a[0] + n[0] * s, a[1] + n[1] * s], [b[0] + n[0] * s, b[1] + n[1] * s])); });
+const front = (x, o) => [club.FRONT.l[0] + club.FRONT.X[0] * x + club.FRONT.n[0] * o, club.FRONT.l[1] + club.FRONT.X[1] * x + club.FRONT.n[1] * o];
+
+test("what it takes the place of is still there to take", () => {
+  const B = int16("buildings"), mids = []; for (let i = 0; i < B.length; i += 7 + B[i] * 2) { let x = 0, z = 0; for (let k = 0; k < B[i]; k++) { x += B[i + 7 + k * 2] / 10 / B[i]; z += B[i + 8 + k * 2] / 10 / B[i]; } mids.push([x, z]); } assert.equal(mids.filter(p => club.gone(...p)).length, 1, "the model's box");
+  const F = int16("fences"); let fences = 0; for (let i = 0; i + 3 < F.length; i += 4) if (club.ownFence((F[i] + F[i + 2]) / 20, (F[i + 1] + F[i + 3]) / 20)) fences++; assert.equal(fences, 2, "the two back fences across the pitch");
+  const G = JSON.parse(app.match(/const MOO_BOWLS = \{ greens: (\[\[.*?\]\])/)[1]); assert.equal(G.filter(p => club.ownGreen(...p)).length, 3, "the three striped greens"); assert.match(app, /if \(globalThis\.anOwnGreen\?\.\(cx, cz\)\) continue;/); assert.match(app, /globalThis\.anOwnGreen = says\("ownGreen"\)/); assert.match(app, /"moorooka-clubhouse\.mjs\?v=\d+"/);
+});
+
+test("its tag, its card and its place in Go to stay, and only the made-up sign goes", () => {
+  assert.match(app, /a\?\.place\?\.\(MOO_FRONTS, MOO_LOCALS\)/); const line = app.match(/\{ kind: "sign", addr: "76 Koala Road".*\},?\n/)[0], f = new Function("return " + line.trim().replace(/,$/, ""))(), was = JSON.stringify(f.shops); club.place([f]); assert.equal(f.own, true); assert.equal(JSON.stringify(f.shops), was); assert.equal(f.shops[0].n, "The Clubhouse Moorooka"); assert.equal(f.shops[0].jump, true);
+  // (Go to puts you out the front, on the concrete and off the road)
+  const [w] = [((f.a[0] + f.b[0]) / 2 - club.FRONT.l[0]) * club.FRONT.X[0] + ((f.a[1] + f.b[1]) / 2 - club.FRONT.l[1]) * club.FRONT.X[1]], p = front(w, f.jumpOut); assert.ok(clear([front(w - 1, f.jumpOut + 0.8), p, front(w + 1, f.jumpOut + 0.8)]) && clear([p, front(w, f.jumpOut - 2.2)]), `no room at ${p}`); const kerb = town.roads.filter(r => r[0] <= 3).map(r => off(pairs(r[5]), ...p) - r[3] / 20); assert.ok(Math.min(...kerb) > 0.5, "on the road");
+});
+
+test("it's three draws and one picture, inside its budget and all of it finite", () => {
+  assert.equal(parts.length, 3); const n = parts.reduce((t, p) => t + p.positions.length / 9, 0); assert.ok(n > 4000 && n < 8000, String(n)); for (const p of parts) assert.ok(p.positions.every(Number.isFinite) && p.normals.every(Number.isFinite)); const pics = parts.filter(p => p.map); assert.equal(pics.length, 1); assert.ok(pics[0].map.width <= 1024 && pics[0].map.height <= 512, `${pics[0].map.width} x ${pics[0].map.height}`);
+});
+
+test("you can walk up the ramp to the door, through the gate and in from the parking, but not through the walls", () => {
+  assert.ok(clear([front(10.05, 9), front(10.05, 6.4)]), "to the foot of the ramp"); assert.ok(clear([front(10.05, 5), front(10.05, -0.4)]), "up it"); let y = piece.floor(...front(10.1, 5.4), land(...front(10.1, 5.4))); for (let o = 5.3; o > -0.8; o -= 0.1) { const p = front(10.1, o), t = piece.floor(...p, land(...p)); assert.ok(Math.abs(t - y) < 0.2, `a step of ${(t - y).toFixed(2)} at ${o.toFixed(1)}`); y = t; } assert.equal(y, 30);
+  assert.ok(stops(front(10, 0), front(10, -4)), "the door's shut"); assert.ok(stops(front(4, 2), front(4, -3)) && stops(front(13, 2), front(13, -3))); for (const P of [club.MAIN, club.WING, club.BACK]) { const c = [P.reduce((t, p) => t + p[0], 0) / P.length, P.reduce((t, p) => t + p[1], 0) / P.length]; for (const [i, a] of P.entries()) { const b = P[(i + 1) % P.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; void c; assert.ok(stops([m[0] + n[0] * 2.4, m[1] + n[1] * 2.4], [m[0] - n[0] * 1.6, m[1] - n[1] * 1.6]), `side ${i} at ${m.map(v => v.toFixed(1))}`); } }
+  assert.ok(clear([[221.5, -362.55], [225.2, -362.0], [229, -363.5], [231.5, -369]]), "through the gate by the wall"); for (const [x] of club.GAPS) { const [a, b] = club.FENCE, t = (x - a[0]) / (b[0] - a[0]), p = [x, a[1] + (b[1] - a[1]) * t]; assert.ok(clear([[p[0] + 1.9, p[1] - 2.3], [p[0] - 1.6, p[1] + 1.9]]), `the gap at ${p.map(v => v.toFixed(1))}`); } assert.ok(stops([255, -421.5], [252, -417.5]), "but not through the fence beside them");
+});
+
+test("the greens are level, clear of the ground and no more than a step up", () => {
+  for (const P of club.LEVELS) { const q = club.lie(P, land), c = [0, 1].map(k => q.P.reduce((t, p) => t + p[k] / 4, 0)); for (const [i, a] of q.P.entries()) for (let t = 0.03; t < 1; t += 0.1) { const b = q.P[(i + 1) % 4], p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], e = [p[0] + (c[0] - p[0]) * 0.02, p[1] + (c[1] - p[1]) * 0.02], up = piece.floor(...e, land(...e)) - land(...p); assert.ok(up > 0 && up < 0.6, `${up.toFixed(2)} at ${p.map(v => v.toFixed(0))}`); } assert.equal(piece.floor(...c, 0), q.y); }
+  for (const p of club.MAIN) for (const P of club.LEVELS) assert.ok(off([...P, P[0]], ...p) > 0.8, "the building's off the greens");
+});
+
+test("nothing solid stands on the road, and the signs are plain words", () => {
+  const roads = town.roads.filter(r => r[0] <= 3).map(r => [pairs(r[5]), r[3] / 20]); for (const P of solid) for (const p of P) for (const [r, w] of roads) assert.ok(off(r, ...p) > w - 0.3, `${p.map(v => v.toFixed(1))} is on the road`);
+  for (const t of ["MOOROOKA", "BOWLS", "CLUB", "BEAN", "GREEN", "Welcome", "ENTRANCE"]) assert.ok(words.includes(t), t); const n = drawn; piece.swapped(); assert.equal(drawn, n, "drawn again only when the ground's changed");
+});

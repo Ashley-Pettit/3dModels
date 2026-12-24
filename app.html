@@ -20977,7 +20977,7 @@ const handle = async (m, post) => {
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
       // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
-      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
+      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anOwnGreen = says("ownGreen"); stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -23691,8 +23691,10 @@ const handle = async (m, post) => {
   // m.addParts and gives back any of these: walls(C), what you walk and drive into (C.polygon([[x, z], ...])); floor(x, z, g), how high you stand there (g, or higher); and swapped(), for when a
   // computer's changed to its sharper ground, to draw it again on that. kit: what moorooka-strip.mjs draws with (its KIT). It can also export gone, ownPath, ownKerb and ownTree, each asked
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there
+  // (ownGreen: one of townBowls' three striped greens, by its middle). And place(fronts, people), given MOO_FRONTS and MOO_LOCALS before they're used, to say where its own really stand
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
+    "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -28314,7 +28316,7 @@ const handle = async (m, post) => {
     { N: [223.46, -341.02], S: [201.8, -344.92], f: ["s", "#3a5a2c", 2.0], from: 4.8 },  // 71 Koala Road
     { N: [245.13, -337.13], S: [223.46, -341.02] },  // 73 Koala Road
     { N: [266.79, -333.23], S: [245.13, -337.13], f: ["s", "#3a5a2c", 0.8], from: 12.1, to: 15.4 },  // 75 Koala Road
-    { N: [246.73, -355.24], S: [271.19, -350.84], f: ["t", "#3e5a3a", 1.5] },  // 76 Koala Road
+    { N: [246.73, -355.24], S: [271.19, -350.84], f: ["t", "#1d1f21", 1.5] },  // 76 Koala Road (black: Street View, July 2024)
     { N: [288.45, -329.34], S: [266.79, -333.23] },  // 77 Koala Road
     { N: [310.12, -325.44], S: [288.45, -329.34] },  // 79 Koala Road
     { N: [330.04, -320.49], S: [310.12, -325.44], f: ["s", "#3a5a2c", 1.5], from: 7.8, to: 12.7, c: [[11.1, 12.7]] },  // 81 Koala Road
@@ -69738,7 +69740,7 @@ float anNoise(vec2 p) {
     const box = (cx, cz, a0, a1, b0, b1, y0, y1, hex) => { const e = hair(); a0 -= e; a1 += e; b0 -= e; b1 += e; y0 -= e; y1 += e; const p = (a, b, y) => [cx + u[0] * a + v[0] * b, y, cz + u[1] * a + v[1] * b];
       quad(p(a0, b0, y1), p(a0, b1, y1), p(a1, b1, y1), p(a1, b0, y1), hex); quad(p(a0, b0, y0), p(a1, b0, y0), p(a1, b0, y1), p(a0, b0, y1), hex); quad(p(a1, b1, y0), p(a0, b1, y0), p(a0, b1, y1), p(a1, b1, y1), hex);
       quad(p(a0, b1, y0), p(a0, b0, y0), p(a0, b0, y1), p(a0, b1, y1), hex); quad(p(a1, b0, y0), p(a1, b1, y0), p(a1, b1, y1), p(a1, b0, y1), hex); };
-    for (const [cx, cz] of MOO_BOWLS.greens) {
+    for (const [cx, cz] of MOO_BOWLS.greens) { if (globalThis.anOwnGreen?.(cx, cz)) continue;  // (moorooka-clubhouse.mjs draws them as they are now)
       let lo = Infinity, hi = -Infinity; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const g = m.groundAt(cx + (u[0] * a + v[0] * b) * (half + 1.2), cz + (u[1] * a + v[1] * b) * (half + 1.2)); lo = Math.min(lo, g); hi = Math.max(hi, g); }
       const top = hi + 0.12, R = half + 1.2;
       box(cx, cz, -R, R, -R, R, lo - 0.4, top - 0.02, "#6f8f45");  // the bank and the surround, level
