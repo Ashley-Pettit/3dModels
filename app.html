@@ -23711,6 +23711,7 @@ const handle = async (m, post) => {
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
     "moorooka-workshops.mjs?v=3",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
+    "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -27594,6 +27595,13 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The skate park", "The Peter Scott Skate Park on Muriel Avenue, measured from a drone video: the raised deck and its white bank, the long steps, the curved bank, the pyramid and its rail, the box and the striped paving. Walk, ride or drive over all of it", -1079.5, 935.4, 0.732, -0.09],
+    ["Muriel Avenue's half court and dirt track", "The green half court under the trees by the skate park, with its hoop, the picnic table, the seat and the logs along the road. The BMX track is to your right", -1121.5, 891.5, -2.498, -0.03],
+    ["Australia Remembers Place", "Stimpson Park's memorial from Ipswich Road: under VICTORY IN THE PACIFIC, between the stone beds and along the purple arbour to the court, the wreath and the flagpole. The toilets are on the Beaudesert Road side", -379.3, -934.4, -2.220, 0.04],
+    ["The dog park at Evans Road", "The black fence round both yards, three gates standing open, the path between them, the green shelters, the seats and the taps. The small dogs have their own yard", -409.8, 911.6, 1.931, -0.06],
+    ["John Bright Street Park", "The half court with every line where it is, the maroon hoop, the green shelter and the logs along the parking. The made-up fences that ran across the park, one under the hoop, are gone", -744, 1220.8, -0.569, -0.06],
+    ["For sale signs", "A FOR SALE sign out the front of 28 homes listed in Moorooka, the same signs as Inverloch's, each with its street number on it. Walk up to one (within about 8 m) and click or tap it: its address, its price as listed, and a button that opens the real listing. In Sky view they open from 30 m. Prices and links are as they were on 24 December. This is 62 Durack Street", -359.5, -470.8, -0.013, -0.04],
+    ["Pink pins on what's for sale", "Layers, then For sale: a pink pin on every home for sale, seen from above. It takes you to Sky view for you. Click or tap a pin for its listing, and press For sale again to turn them off", -359.5, -470.8, -0.013, -0.04],
     ["The workshops on Lucy Street", "The car clinic in mint green, the detailers in coral red, the navy and the slate grey sheds down the hill, and round to your left the pale blue units under white awnings. Fourby's is round to your right, on the corner of Ipswich Road", -725, -556.5, 0.778, 0.05],
     ["Tint a Car and Strut Specialists on Unwin Street", "The black shed with a peak at each end, the little white office in its yard, the white stone front of Strut Specialists and the auto service centre next to it", -1133.5, -112.6, -1.246, 0.06],
     ["The timber workshops on Dexter Street", "The long tan and beige weatherboard sheds up on their bases, the pale shed with the dark screens, and round to your right the red band of the Honda workshop", -901, -409, -0.534, 0.05],
@@ -62802,9 +62810,9 @@ float anNoise(vec2 p) {
       if (!kit && L.some(e => e.gone.addThing.length || (cfg.place === "inv" && (e.gone.trees.length || e.gone.lights.length || e.gone.poles.length)))) kitLoad();
       own?.setGone({ trees: L.flatMap(e => e.gone.trees), lights: L.flatMap(e => e.gone.lights), poles: L.flatMap(e => e.gone.poles) });
       // (front fences: the app's own houses; the model's fences and street lights: the model, setMore, moorooka-model.js ?v=47)
-      if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: L.flatMap(e => e.gone.fences), lights: L.flatMap(e => e.gone.lights) }); }
+      if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: [...L.flatMap(e => e.gone.fences), ...(T.hideFences || [])], lights: L.flatMap(e => e.gone.lights) }); }
       m.setGroundEdits([...drawn(L), ...(draft ? [draft] : [])]);
-      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
+      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept; T.hideFences: made-up back fences a piece of Moorooka leaves out)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
     // (and every save made through the Worker: they join the published layer)
