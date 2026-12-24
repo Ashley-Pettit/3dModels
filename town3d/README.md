@@ -5618,6 +5618,10 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
 - **The board** (`town3d/inverloch-sales.mjs`) is our own plain one, no agency's colours or logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
 - **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
   it lets the mouse go, so the link can be clicked (`MENUS`).
+- **In Free view too** (Ash, 24 December 2026: "in inverloch if i tap a for sale sign whilst im within 15m open it up even in free view. Leave explore how it is"). Within `FREE` (15 m, straight from
+  the view to the board) a click or short tap on a board opens its card, a tap elsewhere or moving off past 21 m puts it away. It goes by how near the tap is to the board on the screen (24 px at
+  least), as from above a board is only a thin line. A sign behind a building doesn't open: `T.invStatic` says where the walls are, and as the parked cars are in it too, only what's more than 1.3 m
+  in from its edge counts. No new listener: it's called from the map's own `pointerup` (`gest`), once every finger is up, and never with a thumb on a stick. Explore's 8 m, and its walking you up to one, are untouched.
 - **The pins** are a line in Layers (`ctx.more` in `services.mjs`, for a layer a town draws itself). They're made while you're 18 m up or more, and again when you've gone 1.35 times higher or lower.
   Their taps are listened for only with the layer on and in Free view, passively, and nothing happens under a thumb.
 - **Clicks in Inverloch** were worked out for a 50 degree view when its is 60, as its model has no `fov()`: off the middle of the screen they landed about a quarter too near it. `m.fov` is set from

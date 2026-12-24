@@ -7,6 +7,7 @@
 // The board is a drawing of our own: no agency's colours, logo, photos or wording, and nobody's name.
 import { installSaleHouses } from "./inverloch-sale-houses.mjs?v=3";  // (their houses, in a little more detail: raise this when that file changes)
 export const CLOSE = 8;    // how close you have to be for its card (m from the board: it's a little way in from the footpath)
+export const FREE = 15;    // and in Free view, how close the view itself has to be (m, straight to the board. Ash, 24 December 2026: "if i tap a for sale sign whilst im within 15m open it up even in free view")
 export const REACH = 45;   // how far off a click on one walks you up to it (Simple controls, as for a shop)
 export const ABOVE = 18;   // how high up you have to be for the pins (m over the ground)
 export const BOARD = { w: 1.8, low: .75, high: 1.95, post: .09 };
@@ -24,6 +25,15 @@ export const hit = (sales, y0, eye, [dx, dy, dz], stop = Infinity) => { let best
   sales.forEach((s, i) => { if (Math.abs(s.x - eye.x) > REACH || Math.abs(s.z - eye.z) > REACH) return; const into = dx * s.nx + dz * s.nz; if (Math.abs(into) < .04) return;
     const t = ((s.x - eye.x) * s.nx + (s.z - eye.z) * s.nz) / into; if (!(t > .2) || t > REACH || t > stop + 1.5 || (best && t >= best.t)) return;
     const a = (eye.x + dx * t - s.x) * s.nz - (eye.z + dz * t - s.z) * s.nx, y = eye.y + dy * t - y0[i]; if (Math.abs(a) < BOARD.w / 2 + .25 && y > -.1 && y < BOARD.high + .3) best = { t, s, i }; });
+  return best; };
+
+// Free view: which board is under a spot on the screen, of those within FREE of the view. at: puts a point of the town on the screen, [px, py, px for a metre there], or null
+// behind you. It goes by how near the tap is to the line across the middle of the board, with a fingertip's room: looking down from above, a board is only a thin line.
+// seen: whether anything's in the way (a house)
+export const near = (sales, y0, eye, at, sx, sy, seen = () => true) => { let best = null, mid = (BOARD.low + BOARD.high) / 2, W = BOARD.w / 2;
+  sales.forEach((s, i) => { const y = y0[i] + mid; if (Math.hypot(s.x - eye.x, y - eye.y, s.z - eye.z) > FREE) return; const a = at(s.x - s.nz * W, y, s.z + s.nx * W), b = at(s.x + s.nz * W, y, s.z - s.nx * W); if (!a || !b) return;
+    const ux = b[0] - a[0], uy = b[1] - a[1], k = Math.max(0, Math.min(1, ((sx - a[0]) * ux + (sy - a[1]) * uy) / (ux * ux + uy * uy || 1))), d = Math.hypot(a[0] + ux * k - sx, a[1] + uy * k - sy);
+    if (d <= Math.max(24, (a[2] + b[2]) / 2 * ((BOARD.high - BOARD.low) / 2 + .2)) && (!best || d < best.d) && seen(s, i)) best = { s, i, d }; });
   return best; };
 
 // what goes on its board in big figures, so you know which house it's for: "12", "2/21", "7B", "Lot 2"
@@ -84,15 +94,23 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
   const style = el("style", "", CSS), card = el("div", "bs-sale"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, off = s => { const F = fly(); return F ? Math.hypot(F.pos.x - s.x, F.pos.z - s.z) : Infinity; };
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.sale = null; return true; };
-  P.open = s => { P.sale = s; const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), a = el("a", "", "Open the listing"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
+  P.open = s => { P.sale = s; P.board = false; const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), a = el("a", "", "Open the listing"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(el("span", "tag", "For sale"), el("h2", "", s.address)); if (s.price) who.append(el("p", "pr", s.price)); hd.append(who, x); a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
     const come = T.openHouse?.address === s.address ? [el("p", "in", "This one's open: walk in the front door and look round.")] : [];  // (inverloch-open-house.mjs)
     card.replaceChildren(hd, ...come, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. The house here is only a rough model: the listing shows the real one.`)); card.hidden = false; };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
     if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };
+  // Free view (tapAt, below): the board under a tap, if the view is within FREE of it and no building is in the way (its walls, from the town's own map of them, taken as 3 m high with the roof rising in from there)
+  const away = s => { const c = m.getCamera?.(); return c && c.x != null ? Math.hypot(c.x - s.x, c.y - y0[list.indexOf(s)] - 1.35, c.z - s.z) : Infinity; };
+  P.boardAt = (sx, sy) => { const c = m.getCamera?.(); if (!c || c.yaw == null) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch);
+    const at = (x, y, z) => { const vx = x - c.x, vy = y - c.y, vz = z - c.z, z1 = sn * vx + cs * vz, z2 = -sp * vy + cp * z1; if (z2 > -.5) return null; const k = H / 2 / -z2 / t; return [b.left + W / 2 + (cs * vx - sn * vz) * k, b.top + H / 2 - (cp * vy + sp * z1) * k, k]; };
+    const walls = T.invStatic?.wholeTown ? (x, z) => T.invStatic.depth(x, z, 0, 0, .1) : (x, z) => m.solidAt?.(x, z) ? 2 : 0;  // (how far in from its edge. The map has the parked cars in it too, and you see over those: nothing's a building till you're 1.3 m in)
+    const seen = (s, i) => { const y = y0[i] + 1.35, n = Math.ceil(Math.hypot(s.x - c.x, y - c.y, s.z - c.z) / .4); for (let j = 1; j < n; j++) { const f = j / n, x = c.x + (s.x - c.x) * f, z = c.z + (s.z - c.z) * f, q = walls(x, z); if (q > 1.3 && c.y + (y - c.y) * f < m.groundAt(x, z) + 3 + Math.min(2, q * .35)) return false; } return true; };
+    return near(list, y0, c, at, sx, sy, seen)?.s || null; };
   // a click or a short tap with any controls, at a spot on the screen: only for a board you're close to
-  P.tapAt = (sx, sy) => { if (P.dead || !foot() || held() || !m.getCamera || !list.some(s => off(s) < CLOSE)) { P.close(); return false; }
+  P.tapAt = (sx, sy) => { if (!P.dead && !T.walk) { if (P.on || held() || quiet()) return false; const s = P.boardAt(sx, sy); if (s) { P.open(s); P.board = true; } else P.close(); return !!s; }  // (Free view. With the pins on, pu below does it)
+    if (P.dead || !foot() || held() || !m.getCamera || !list.some(s => off(s) < CLOSE)) { P.close(); return false; }
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
     const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), q = hit(list, y0, c, d.map(v => v / l));
     if (!q || off(q.s) > CLOSE) { P.close(); return false; } P.open(q.s); return true; };
@@ -110,14 +128,14 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
   // (listened for only while the layer is on and you're in Free view, passively: they can never hold a thumb up. One short tap with nothing else down)
   const downs = new Map(), quiet = () => T.walk || document.body.classList.contains("bsadmin") || !!document.querySelector(".bs-town-list:not([hidden])"), mine = t => t === canvas || t?.id === "bsGl" || (t?.tagName === "CANVAS" && !!t.closest?.("#bsTown"));
   const pd = e => { if (mine(e.target) && !quiet()) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: downs.size }); else downs.delete(e.pointerId); }, pc = e => downs.delete(e.pointerId);
-  const pu = e => { const d = downs.get(e.pointerId); downs.delete(e.pointerId); if (!d || d.n || downs.size || quiet() || performance.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; const s = P.pinAt(e.clientX, e.clientY); if (s) P.open(s); else P.close(); };
+  const pu = e => { const d = downs.get(e.pointerId); downs.delete(e.pointerId); if (!d || d.n || downs.size || quiet() || performance.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; const s = P.pinAt(e.clientX, e.clientY), sign = s || held() ? null : P.boardAt(e.clientX, e.clientY); if (s) P.open(s); else if (sign) { P.open(sign); P.board = true; } else P.close(); };
   const listen = yes => { const o = { capture: true, passive: true }, f = yes ? addEventListener : removeEventListener; f("pointerdown", pd, o); f("pointerup", pu, o); f("pointercancel", pc, o); downs.clear(); };
   P.show = want => { if (P.dead || want === P.on) return; P.on = want; listen(want); if (!want) { drop(); return; } if (T.walk) { free?.(); } toast?.(`${list.length} properties for sale. The pink pins show from above: tap one for its listing.`); };
   // the line for it in Layers (services.mjs, ctx.more)
   P.layer = { id: "sale", name: "For sale", what: `A pink pin on the ${list.length} properties listed for sale, seen from above. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: "#ff4fa3", on: () => P.on, toggle: () => P.show(!P.on) };
 
   let last = 0;  // (four times a second, and never under a thumb)
-  P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(); };
+  P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(); else if (P.sale && P.board && !T.walk && away(P.sale) > FREE + 6) P.close(); };
   P.dispose = () => { P.dead = true; P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
   return P;
 }
