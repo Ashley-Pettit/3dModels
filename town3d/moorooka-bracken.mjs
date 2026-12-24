@@ -175,7 +175,7 @@ const YARDS_W = [[[[54, -26.25], [49.9, -26.25], [50.6, -36], [54, -36]], 6, 15,
 // the footpath on that side, the fences and gates, and everything in front of the houses
 const FRONT218 = [[-14.6, 4.45], [-11.9, 4.78], [-7.5, 5.92], [-2.8, 7.15], [0.6, 8.02], [4.1, 8.58]], KERB218 = [[-18, 1.83], [-12, 2.48], [-7, 2.93], [-2, 3.38], [3.3, 3.87]], EDGE232 = [[81.2, 8.3], [82.9, 7.95], [84.4, 8.1], [86, 8.72], [87.7, 10.1], [89.3, 11.75], [90.7, 13.55], [91.5, 15.3], [91.45, 16.6]];
 const along = (P, s) => { let i = 0; while (i < P.length - 2 && s > P[i + 1][0]) i++; const [a, b] = [P[i], P[i + 1]]; return a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0]); };
-function eastGround(K, paint) { K.use(S, () => { const { at, G, q4, box, rod, post, pave, bush, tuft, hedge, tree, bare, spread, shop, face } = K, k = kerbS;
+function eastGround(K, paint) { K.use(S, () => { const { at, G, q4, box, rod, post, pave, bush, tuft, hedge, tree, bare, spread, shop, face } = K, k = x => x < 3.3 ? -along(KERB218, x) : kerbS(x);
   // the ground: concrete by the fences, dry grass by the kerb, and concrete right across at each drive
   const DR = CROSS_E, runs = (a, b, fn) => { let x = a; for (const [p, q] of DR) { if (q <= x || p >= b) continue; if (p > x) fn(x, p); x = q; } if (x < b) fn(x, b); };
   pave(-13.2, 1.6, x => -along(FRONT218, x) + 0.16, x => -along(FRONT218, x) + Math.min(1.9, along(FRONT218, x) - along(KERB218, x) - 0.5), 0.03, CONC, 1.6, 2); pave(-13.2, 1.6, x => -along(FRONT218, x) + Math.min(1.9, along(FRONT218, x) - along(KERB218, x) - 0.5), x => -along(KERB218, x), 0.022, DRY, 1.4, 2);
@@ -277,7 +277,7 @@ export function install(T, m, { kit }) {
 const inside = (P, x, y) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) k = !k; return k; }, ring = ST => [...ST.map(q => q[0]), ...[...ST].reverse().map(q => q[q.length - 1])];
 const over = s => ([a, b]) => s > a && s < b, RINGS = [BRACKEN, DORA, HANSEN, GATE].map(ring), YARDS = [...YARDS_E, ...YARDS_W].map(q => q[0]);
 const floor = (x, z, g, up) => { const s = alongS(x, z), o = outS(x, z); if (s < -25 || s > 102 || o > 44 || o < -40) return g; if (s < -13.2) return inside(RINGS[3], s, o) ? g + up : g;
-  if (o > 0) { if (s < 1.6) { if (o > along(KERB218, s) && o < along(FRONT218, s)) return g + up; } else if (s < 86 && o > 3.9 - 0.0095 * s && o < (CROSS_E.some(over(s)) ? 9.1 : 8.7)) return g + up; if (s > 85.6) return inside(RINGS[0], s, o) ? g + up : g; if (o < 8.7) return g; }
+  if (o > 0) { if (s < 1.6) { if (o > along(KERB218, s) && o < along(FRONT218, s)) return g + up; } else if (s < 86 && o > (s < 3.3 ? along(KERB218, s) : 3.9 - 0.0095 * s) && o < (CROSS_E.some(over(s)) ? 9.1 : 8.7)) return g + up; if (s > 85.6) return inside(RINGS[0], s, o) ? g + up : g; if (o < 8.7) return g; }
   else if (o > -21.2) return s > 9.4 && s < 38 && o > -9.72 && o < -6.56 - Math.max(0, s - 20) * 0.133 ? g + 0.195 : g;
   else { if (s > -3.4 && s < 76 && o < -21.79 + 0.0058 * s && o > (CROSS_W.some(over(s)) ? -26.3 : -25.88)) return g + up; if (s > 75.6 ? inside(RINGS[1], s, o) : s < -3.1 && inside(RINGS[2], s, o)) return g + up; if (o > -26.25) return g; }
   return YARDS.some(P => inside(P, s, o)) ? g + 0.055 : g; };
