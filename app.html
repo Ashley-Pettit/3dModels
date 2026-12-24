@@ -20922,7 +20922,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
@@ -23685,6 +23685,7 @@ const handle = async (m, post) => {
   // computer's changed to its sharper ground, to draw it again on that. kit: what moorooka-strip.mjs draws with (its KIT). It can also export gone, ownPath, ownKerb and ownTree, each asked
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there
   const MOO_PIECES = [
+    "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -27553,6 +27554,12 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Past the Breeze to Bracken Street, both sides", "The rest of the way down Beaudesert Road, as it was in September 2026: the flats, the houses, their fences and gardens, and the big trees, from 218 to Bracken Street. Walk down either footpath", -88.3, -45, 2.684, 0.06],
+    ["The flats at 222", "They step back one after another, with a balcony on each corner, up behind the trees. You can walk up the drive", -66.9, -78.8, 3.035, 0.12],
+    ["226, with the brick stairs", "The gabled house with the leadlight windows, and the brick stairs up to its arched front door", -94.2, -37.6, -2.338, 0.12],
+    ["230 and 232, and the big spreading tree", "230 has its weatherboards over brick and its verandah round the side, with the great flat tree by its gate. 232 is past it, up behind its garden", -99.9, -24.4, -3.035, 0.1],
+    ["The other side: five houses, palms and great figs", "White pickets, a tin fence, iron roofs and palms between Hansen and Dora Streets, with the figs along the kerb. The bus shelter with the lattice is further along", -113.6, -59.4, 2.276, 0.07],
+    ["The garden on the corner of Bracken Street", "232's corner: the low brick wall, the pink flowers, and the breeze block balcony up above. The footpath goes right round into Bracken Street", -123.8, 7, -1.159, 0.06],
     ["Racing on a phone, half the memory", "The race that crashed on Ash's iPhone: a slow spell had the game build a second town beside the first. Now it only drops the shadows, and puts them back when it's quick. Race a lap or two on your phone. If a stick drops, say so", -183.5, -348.3, -0.574, 0.02],
     ["The vet, up close", "The real cottage at 111 Beaudesert Road, as it was in September 2026: red tiled roofs, bricks showing through the white walls, small paned windows, the brick arch at the door and the garden round the corner. The big sign with the joke is where it was, and you change the joke the same way", -223.6, -451.8, 0.496, 0.07],
     ["The vet's ramp", "Walk up between the rails to the front door. The street number and the hours are on the dark board beside it", -221.5, -456.9, 1.16, 0.08],
@@ -27564,7 +27571,7 @@ const handle = async (m, post) => {
     ["The garden down the middle of Beaudesert Road", "Clipped crimson and green hedges, long grass and yuccas along the railing, from Moorooka Central to Mayfield Road, with the gap you can walk through", -103.7, -204.8, 0.684, 0.02],
     ["The Hughes Centre, on its curve", "It bends round into Mayfield Road the way it does in real life, with its name, tower and flagpole, the barber, Zeitoon, Maywand and Kabul Bazar under one awning, and the slip lane and zebra crossing out the front. Fashions on Mayfield is round the side, and Rooka Acai's corner, with its garden and jacaranda, is behind you", -77.9, -193.4, -2.34, 0.1],
     ["The gym's stairs", "Snap Fitness has its leaf cut screens, its two red edged roofs and a flight of stairs at each end. You can walk up both, and in under the building to the car park", -62.2, -128, -1.178, 0.09],
-    ["Past the gym: the big fig, the canes and the Breeze", "The old house behind its golden canes, the Breeze apartments behind their white wall, and the big fig in the middle of the road. This is as far south as this year's Street View goes, so past here is as it was", -57.9, -112, 2.74, 0.1],
+    ["Past the gym: the big fig, the canes and the Breeze", "The old house behind its golden canes, the Breeze apartments behind their white wall, and the big fig in the middle of the road", -57.9, -112, 2.74, 0.1],
     ["Durack Street's lines, at Beaudesert Road", "Checked against drone photos taken about September 2026. Beaudesert Road's lines there were right. New: Durack Street's left turn lane and its straight on or right lane with their arrows, the red patches where you turn in on both sides, the two crossings that were missing, the faint dashes that guide a turn through the middle, and 50 painted on both lanes heading south", -243.5, -448.6, -1.7, -0.1],
     ["No more old town after a crash", "If the phone closes the page and brings back an old saved copy, it goes to the latest version by itself while the loading screen is up. The number at the bottom right should be the one Claude gave you. Once you're in the town it never reloads on you", -212.6, -465.1, 2.03, 0.04],
     ["The chemist's row, up close", "Moorooka's chemist, Cleo and The Cheesecake Shop stand under their real roof now: the verandah on its posts, the gables, the vent on the ridge, the green windows and the ramp. Out the front, the rock garden round the corner of Pampas Street and the shops' tall sign. You can walk along the verandah", -190, -441, -2.433, 0.02],

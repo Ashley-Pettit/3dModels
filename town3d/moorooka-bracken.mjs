@@ -7,7 +7,7 @@
 // road in the model is 2 m wider on the west than the real one, so everything on that footpath stands 2.3 m further back, with the fences. Over there, and at 218 and
 // 222, the houses are on the survey's own outlines.
 //
-// It's drawn with the strip's own kit, a piece at a time, and moorooka-strip.mjs puts it in with the rest.
+// It's one of MOO_PIECES (app.html), drawn with moorooka-strip.mjs's kit in five parts, so what's out of view isn't drawn. Nothing's fetched and nothing loads later.
 //
 // s and o: metres along the road from the Breeze's end, and out from the middle of the southbound side, east positive. x, y and o in a frame: as in moorooka-strip.mjs.
 const P0 = [-73.2, -75.8], DX = [-0.5528, 0.8333], NX = [0.8333, 0.5528];
@@ -26,10 +26,11 @@ export const FRAMES = { S, T, H218, H222, H226, H230, H232, WA, WB, WC, WD, WE, 
 
 // the survey's boxes drawn here instead
 export const GONE = [[-43.49, -72.69], [-68.54, -49.34], [-76.91, -27.71], [-80.36, -10.43], [-87.49, 3.03], [-110.2, -85.42], [-125.28, -73.03], [-133.75, -58.65], [-139.25, -45.9], [-151.17, -33.1]];
+export const gone = (x, z) => GONE.some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
 // and what the model keeps away: its median shrubs and tree, its street trees, its strip of footpath, and the shelters it put at the two bus stops
 export const ownMedian = (x, z) => { const s = alongS(x, z), o = outS(x, z); return s > 1.5 && s < 39 && o > -11 && o < -5.6; };
 export const ownTree = (x, z) => { const s = alongS(x, z), o = outS(x, z); return s > -13 && s < 94 && ((o > 3 && o < 24) || (s > -1 && o < -21 && o > -31)); };
-export const ownPath = (x, z) => { const s = alongS(x, z), o = outS(x, z); return (s > -13.4 && s < 1.6 && o > 2 && o < 8.4) || (s > 1.5 && s < 101 && o > 2 && o < 9.4) || (s > -4 && s < 80 && o < -20 && o > -26.5); };
+export const ownPath = (x, z) => { const s = alongS(x, z), o = outS(x, z); return (s > -19.5 && s < 1.6 && o > 2 && o < 8.4) || (s > 1.5 && s < 101 && o > 2 && o < 9.4) || (s > -4 && s < 80 && o < -20 && o > -26.5); };
 export const noShelter = (x, z) => { const s = alongS(x, z), o = outS(x, z); return s > 48 && s < 68 && ((o > 2 && o < 9) || (o < -20 && o > -28)); };
 
 // ---- what's painted
@@ -162,6 +163,8 @@ const kerb = (K, P) => { const { gy, up4, q4 } = K, W = P.map((p, i) => { const 
 
 // round the three corners: from the kerb in to the grass, the path and the garden's edge (Bracken Street), and to the path and the fence (Dora Street, Hansen Street)
 const BRACKEN = [[[85.6, 3.08], [85.6, 6.7], [85.6, 8.1], [85.6, 8.55]], [[89.2, 3.05], [88.4, 7.45], [87.55, 8.95], [87.7, 10.1]], [[92.2, 2.39], [89.4, 8.3], [88.45, 9.65], [88.35, 10.75]], [[94.2, 2.06], [90.2, 9.05], [89.2, 10.25], [88.9, 11.3]], [[98.2, 2.33], [91.6, 10.55], [90.5, 11.75], [90.2, 12.85]], [[100.85, 3.1], [92.9, 12.3], [91.75, 13.5], [91.1, 14.35]], [[101.4, 4.5], [93.9, 14.3], [92.4, 15.1], [91.5, 15.4]], [[100.9, 6.6], [94.3, 16.2], [92.75, 16.6], [91.45, 16.7]], [[99.25, 10.2], [93.8, 18.4], [92.25, 18.2], [90.85, 18.1]], [[97.1, 15], [92.9, 20.6], [91.4, 20], [90.1, 19.9]], [[94.6, 20.5], [91.7, 23.4], [90.2, 22.8], [88.95, 22.6]], [[91.15, 28.2], [89.8, 27.8], [88.3, 27.2], [87.05, 27.2]]];
+// (and the bit in front of the Breeze's gate, from where the model's own footpath stops: kerb, path, path, wall)
+const GATE = [[[-23.62, -0.66], [-24.21, 0.63], [-24.75, 1.81], [-24.7, 1.84]], [[-21, 0.5], [-21, 1.37], [-21, 2.67], [-21, 2.92]], [[-18, 1.84], [-18, 2.15], [-18, 3.5], [-18, 3.81]], [[-16, 2.06], [-16, 2.62], [-16, 4.12], [-16, 4.33]], [[-13.2, 2.35], [-13.2, 2.85], [-13.2, 4.46], [-13.2, 4.62]]];
 const DORA = [[[75.6, -21.35], [75.6, -24.2], [75.6, -25.88]], [[81.15, -21.35], [79.2, -24.3], [78.2, -25.88]], [[82.35, -22.6], [80.5, -25.6], [79.4, -27.1]], [[83.2, -27.4], [81.2, -28.4], [80, -28.75]]], HANSEN = [[[-3.1, -21.79], [-3.1, -25.88]], [[-4.35, -22.6], [-3.5, -25.9]], [[-5.05, -23.9], [-3.65, -25.98]], [[-5.45, -25.4], [-3.95, -26.12]], [[-5.55, -26.5], [-4.35, -26.55]]];
 // the drives inside the fences: each its corners [s, o] (near left, near right, far right, far left), how many squares, and what of
 // and where each drive crosses the footpath, from and to along the road
@@ -177,6 +180,7 @@ function eastGround(K, paint) { K.use(S, () => { const { at, G, q4, box, rod, po
   const DR = CROSS_E, runs = (a, b, fn) => { let x = a; for (const [p, q] of DR) { if (q <= x || p >= b) continue; if (p > x) fn(x, p); x = q; } if (x < b) fn(x, b); };
   pave(-13.2, 1.6, x => -along(FRONT218, x) + 0.16, x => -along(FRONT218, x) + Math.min(1.9, along(FRONT218, x) - along(KERB218, x) - 0.5), 0.03, CONC, 1.6, 2); pave(-13.2, 1.6, x => -along(FRONT218, x) + Math.min(1.9, along(FRONT218, x) - along(KERB218, x) - 0.5), x => -along(KERB218, x), 0.022, DRY, 1.4, 2);
   pave(1.6, 5.6, x => FE + 0.15 + Math.max(0, 5 - x) * 0.13, -6.7, 0.03, CONC, 1.4, 2); runs(5.6, 86, (a, b) => pave(a, b, FE + 0.15, -6.7, 0.03, CONC, 1.6, 2)); runs(1.6, 86, (a, b) => pave(a, b, -6.7, k, 0.022, DRY, 1.4, 3)); for (const [a, b] of DR) pave(a, b, FE - 0.4, k, 0.036, PALE, 1.5, 3); pave(11, 40, FE + 0.02, -7.9, 0.045, DRY, 1.8, 1); pave(26, 34, -7.4, -6.6, 0.05, BARKS, 1.2, 1);
+  bands(K, GATE, [[DRY, 1, 0.022], [CONC, 1, 0.03], [DRY, 1, 0.022]]);
   // round the corner into Bracken Street, out to the model's kerb: grass, with the path through it
   bands(K, BRACKEN, [[DRY, 5, 0.028], [CONC, 1, 0.036], [DRY, 1, 0.028]]); kerb(K, [[89.15, 3.06], [90.6, 2.8], [92.4, 2.35], [94.2, 2.06]]);
   // 218's brick wall, dark trees and a great spreading one behind it, palms by the house, and the timber fence that runs up beside 222's drive
@@ -261,18 +265,24 @@ function gardenSouth(K) { K.use(S, () => { const { hedge, bush, bare, pave, rnd 
   K.raise(0.15, () => { pave(5.4, 9.6, x => e(x) + 0.26, x => w(x) - 0.26, 0.032, BARKS, 1.4, 2); pave(9.4, 38, x => e(x) + 0.26, x => w(x) - 0.26, 0.045, BARKS, 1.9, 2); const run = (a, b, f) => { const P = []; for (let i = 0; i <= 5; i++) { const x = a + (b - a) * i / 5; P.push([x, e(x) + (w(x) - e(x)) * f]); } return P; }; const HG = ["#9ba24a", "#878f3f", "#acb159", "#6f7a37", "#7d873c"]; for (const [a, b, f, h, t] of [[3.6, 7.2, 0.25, 0.85, 1.15], [7.7, 11.9, 0.24, 0.8, 1.15], [12.4, 16.6, 0.24, 0.86, 1.2], [17.1, 21.4, 0.25, 0.8, 1.15], [22.1, 26.4, 0.34, 0.84, 1.15], [26.9, 31, 0.38, 0.8, 1.05], [31.6, 37.8, 0.5, 0.74, 0.85]]) hedge(run(a, b, f), t, h, HG, { step: 0.4, rough: 0.2 });
     for (let x = 4.6; x < 27; x += 1.25) bush(x + rnd() * 0.4, w(x) - 0.72, 0.55 + rnd() * 0.12, 0.9 + rnd() * 0.3, rnd() < 0.3 ? ["#7f8a4a", "#93803f", "#6c7a3e"] : ["#52652f", "#61753a", "#465828"], 0.24); bare(10.7, 8.6, 7.2, 8.4, { bark: ["#a59b8d", "#968c7e", "#b3a99b"], r: 0.18, fork: 0.9, limbs: 6 }); }); }); }
 
-export const PIECES = [K => { house218(K); flats222(K); }, K => { house226(K); house230(K); house232(K); }, (K, paint) => eastGround(K, paint), K => westHouses(K), (K, paint) => { westGround(K, paint); gardenSouth(K); }];
+const PARTS = [K => { house218(K); flats222(K); }, K => { house226(K); house230(K); house232(K); }, eastGround, westHouses, (K, paint) => { westGround(K, paint); gardenSouth(K); }];
+export function install(T, m, { kit }) {
+  if (!kit) return null; let H = null, seen = null; const probe = () => GONE.map(([x, z]) => m.groundAt(x, z)), UP = kit.LIFT + 0.03;
+  const draw = () => { const K = kit.kit(m); for (const fn of PARTS) try { K.piece(() => fn(K, kit.paint)); } catch (e) { console.warn("Beaudesert Road to Bracken Street: a part couldn't be drawn", e); } H?.remove?.(); H = m.addParts(K.out); seen = probe(); }; draw();
+  // (on a computer the ground changes a little when the sharper town comes in: it's drawn again on that)
+  return { floor: (x, z, g) => z > -95 && z < 45 && x > -190 && x < -40 ? floor(x, z, g, UP) : g, walls, swapped: () => { const now = probe(); if (now.some((y, i) => Math.abs(y - seen[i]) > 0.02)) draw(); }, remove: () => { H?.remove?.(); H = null; } };
+}
 
 // where you stand: up on the paving, as on the rest of it, on the bark down the middle and on the drives
 const inside = (P, x, y) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) k = !k; return k; }, ring = ST => [...ST.map(q => q[0]), ...[...ST].reverse().map(q => q[q.length - 1])];
-const over = s => ([a, b]) => s > a && s < b, RINGS = [BRACKEN, DORA, HANSEN].map(ring), YARDS = [...YARDS_E, ...YARDS_W].map(q => q[0]);
-export const floor = (x, z, g, up) => { const s = alongS(x, z), o = outS(x, z); if (s < -13.2 || s > 102 || o > 44 || o < -40) return g;
+const over = s => ([a, b]) => s > a && s < b, RINGS = [BRACKEN, DORA, HANSEN, GATE].map(ring), YARDS = [...YARDS_E, ...YARDS_W].map(q => q[0]);
+const floor = (x, z, g, up) => { const s = alongS(x, z), o = outS(x, z); if (s < -25 || s > 102 || o > 44 || o < -40) return g; if (s < -13.2) return inside(RINGS[3], s, o) ? g + up : g;
   if (o > 0) { if (s < 1.6) { if (o > along(KERB218, s) && o < along(FRONT218, s)) return g + up; } else if (s < 86 && o > 3.9 - 0.0095 * s && o < (CROSS_E.some(over(s)) ? 9.1 : 8.7)) return g + up; if (s > 85.6) return inside(RINGS[0], s, o) ? g + up : g; if (o < 8.7) return g; }
   else if (o > -21.2) return s > 9.4 && s < 38 && o > -9.72 && o < -6.56 - Math.max(0, s - 20) * 0.133 ? g + 0.195 : g;
   else { if (s > -3.4 && s < 76 && o < -21.79 + 0.0058 * s && o > (CROSS_W.some(over(s)) ? -26.3 : -25.88)) return g + up; if (s > 75.6 ? inside(RINGS[1], s, o) : s < -3.1 && inside(RINGS[2], s, o)) return g + up; if (o > -26.25) return g; }
   return YARDS.some(P => inside(P, s, o)) ? g + 0.055 : g; };
 // and what you walk into
-export const walls = C => { const box = (F, x0, x1, o0, o1) => C.polygon([on(F, x0, o0), on(F, x1, o0), on(F, x1, o1), on(F, x0, o1)]), run = (F, a, b, t = 0.2) => { const A = on(F, ...a), B = on(F, ...b), l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l * t / 2, nz = (B[0] - A[0]) / l * t / 2; C.polygon([[A[0] + nx, A[1] + nz], [B[0] + nx, B[1] + nz], [B[0] - nx, B[1] - nz], [A[0] - nx, A[1] - nz]]); }, so = (a, b, t) => run(S, [a[0], -a[1]], [b[0], -b[1]], t), stem = (F, x, o, r) => box(F, x - r, x + r, o - r, o + r), X = s => 100 - s;
+const walls = C => { const box = (F, x0, x1, o0, o1) => C.polygon([on(F, x0, o0), on(F, x1, o0), on(F, x1, o1), on(F, x0, o1)]), run = (F, a, b, t = 0.2) => { const A = on(F, ...a), B = on(F, ...b), l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l * t / 2, nz = (B[0] - A[0]) / l * t / 2; C.polygon([[A[0] + nx, A[1] + nz], [B[0] + nx, B[1] + nz], [B[0] - nx, B[1] - nz], [A[0] - nx, A[1] - nz]]); }, so = (a, b, t) => run(S, [a[0], -a[1]], [b[0], -b[1]], t), stem = (F, x, o, r) => box(F, x - r, x + r, o - r, o + r), X = s => 100 - s;
   box(H218, 0.5, 5.45, -5, -0.6); box(H218, -4.5, 5.45, -17.1, -2.8); for (const [x0, x1, f, b] of [[1.2, 3.53, 0, -12.9], [3.53, 7.21, 2.26, -12.9], [7.21, 10.98, 4.75, -13], [10.98, 14.9, 8.87, -8.8], [14.9, 18.92, 10.25, -4.4], [18.92, 25, 13, -0.45]]) box(H222, x0, x1, b, f);
   box(H226, 1.75, 6.55, -3.5, -1.15); box(H226, -2.6, 6.85, -17, -3.3); box(H226, -5.45, -2.6, -14, -3.85); box(line(on(H226, -2.42, -3.34), on(H226, -1.0, -2.93)), -0.25, 1.73, -0.1, 5.2); box(H230, 1.68, 5.43, -21, -1.5); box(H230, -1.45, 1.8, -21, -3.3); box(H230, -5.1, -1.45, -21, -12.7); box(H230, -3.9, -1.45, -12.7, -7.3); run(H230, [-3.95, -6.62], [-1.5, -4.05], 0.12); box(H230, -8.4, 5.9, -35.4, -24.4); for (const [x, o] of [[-8.3, -14.75], [-5.3, -14.75], [-8.3, -21.4], [-5.3, -21.4]]) stem(H230, x, o, 0.07); box(H232, 4.95, 14.25, -5, -0.4); box(H232, 9.15, 14.25, -0.5, 0.7); box(H232, 0.3, 13.9, -19, -5); box(H232, 4.95, 9.1, -6.7, -0.4);
   for (let i = 0; i + 1 < FRONT218.length; i++) so(FRONT218[i], FRONT218[i + 1], 0.26); so([5.9, 9], [-8.7, 43.8], 0.18); so([57.4, 11.2], [52.4, 22.4], 0.12); so([58.8, 8.8], [52.3, 23.4], 0.16); so([53.3, 10.98], [57.4, 10.98], 0.2); for (const [a, b] of [[11, 43.27], [46.08, 58.62], [63.36, 76.84]]) run(S, [a, FE - 0.09], [b, FE - 0.09], 0.3); for (let i = 0; i + 1 < EDGE232.length; i++) { const [a, b] = [EDGE232[i], EDGE232[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l * 0.6, no = (b[0] - a[0]) / l * 0.6; so([a[0] + nx, a[1] + no], [b[0] + nx, b[1] + no], 1.2); }

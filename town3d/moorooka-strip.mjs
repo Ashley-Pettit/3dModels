@@ -11,10 +11,9 @@
 // The survey's boxes for these buildings are left out of the model (gone, below) and drawn here instead. It's all in a few pieces along the road, so what
 // you can't see isn't drawn: each piece is its shapes in one mesh and its signs and windows in one picture. Nothing is fetched and nothing loads later.
 //
-// The last of it, from 222 to Bracken Street, is in moorooka-bracken.mjs, drawn with the kit here and put in with the rest.
+// The rest of the way, from 218 and the Willow's corner to Bracken Street, is in moorooka-bracken.mjs (one of MOO_PIECES in app.html), drawn with the kit here.
 //
 // x, o and y: along a side of the road from its left end as you face it, out from the awnings' edge towards the road, and up (metres above sea level).
-import * as SOUTH from "./moorooka-bracken.mjs?v=1";
 const unit = (x, z) => { const l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
 // a line to measure from: from a to b, left to right as you face it from the street
 const line = (a, b) => { const X = unit(b[0] - a[0], b[1] - a[1]); return { l: a, X, n: [-X[1], X[0]], len: Math.hypot(b[0] - a[0], b[1] - a[1]) }; };
@@ -32,7 +31,7 @@ export const LINES = { E, W, F130, NW, PO, Q182, HOT, ROY, MAY, HUG, GYM, POK, B
 
 // the survey's boxes drawn here instead: the middle of each one's corners, as the model asks for them
 const GONE = [[-237.88, -464.82], [-152.70, -357.20], [-140.38, -331.53], [-133.80, -300.95], [-129.17, -285.10], [-121.75, -277.68], [-117.95, -266.95], [-108.40, -264.12], [-100.40, -257.50], [-92.60, -243.68], [-87.33, -232.32], [-75.41, -218.77],
-  [-52.36, -172.61], [-36.52, -129.14], [-216.30, -319.11], [-181.97, -274.88], [-175.22, -254.97], [-166.05, -236.45], [-154.95, -220.30], [-150.60, -206.27], [-141.68, -189.78], [-131.77, -177.47], [-122.05, -162.03], [-115.58, -143.52], [-99.76, -124.24], [-40.98, -105.37], [-23.95, -85.67], ...SOUTH.GONE];
+  [-52.36, -172.61], [-36.52, -129.14], [-216.30, -319.11], [-181.97, -274.88], [-175.22, -254.97], [-166.05, -236.45], [-154.95, -220.30], [-150.60, -206.27], [-141.68, -189.78], [-131.77, -177.47], [-122.05, -162.03], [-115.58, -143.52], [-99.76, -124.24], [-40.98, -105.37], [-23.95, -85.67]];
 export const gone = (x, z, list = GONE) => list.some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
 export const outlines = GONE;
 // where the footpath meets the back of the model's kerb, out from each side's line, and how far back the shops' walls stand
@@ -198,7 +197,7 @@ function kit(m) {
 
   // one piece of the street: drawn by fn, then its shapes, its pictures and its lit signs, one of each
   const piece = fn => { P = []; N = []; C = []; pics = []; lit = []; fn(); if (P.length) out.push({ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(C), matrix: I, color: [1, 1, 1], roughness: 0.85, doubleSide: true }); if (pics.length) out.push(pack(pics)); if (lit.length) out.push({ ...pack(lit), unlit: true }); P = N = C = pics = lit = null; };
-  return { out, piece, use, paint, plain, raise, at, G, gy, rnd, pick, tri, quad, q4, up4, dn4, flat, box, bar, rod, post, slope, deck, face, pic, shop, blade, board, shell, awning, plant, roof, sash, pave, bed, pit, lump, bush, tuft, yucca, hedge, tree, bare, spread, canes, lamp, seat, bins, sign, table, aframe, TEAL, RED };
+  return { out, piece, use, plain, raise, at, G, gy, rnd, pick, tri, quad, q4, up4, dn4, flat, box, bar, rod, post, slope, deck, face, pic, shop, blade, board, shell, awning, plant, roof, sash, pave, bed, pit, lump, bush, tuft, yucca, hedge, tree, bare, spread, canes, lamp, seat, bins, sign, table, aframe, TEAL, RED };
 }
 
 // what other pieces of Moorooka can draw with (app.html hands it to each of MOO_PIECES): kit(m) for shapes, paint for pictures, line and on for places along a wall
@@ -768,9 +767,9 @@ function median(K) { K.use(E, () => { const { at, G, q4, box, post, bush, tuft, 
     K.spread(104.0, mid(104.0) + 0.35, 9.4, 9.8, OLIVE, { flat: 0.55, r: 0.33, fork: 2.7, bark: BARE }); K.spread(97.6, mid(97.6) + 0.3, 8.2, 8.0, OLIVE, { flat: 0.6, r: 0.25, fork: 2.1, bark: BARE }); K.bare(62.8, mid(62.8), 3.4, 2.6, { bark: BARE, r: 0.05, fork: 1.0, limbs: 4 }); K.tree(31.5, mid(31.5), 5.2, 2.8, { leaf: GOLD, balls: 6, r: 0.08 });
     { const x = 106.2, o = mid(x), y = G(x, o); box(x - 0.14, x + 0.14, y - 0.2, y + 2.3, o - 0.14, o + 0.14, "#7d5a3c", "u"); const cv = paint(0.24, 1.7, q => { q.R(0, 0.24, 0, 1.7, "#7d5a3c"); "MOOROOKA".split("").forEach((c, i) => q.T(c, 0.12, 1.58 - i * 0.2, 0.18, "#f0e6d0", { wt: 800 })); }, 72); for (const s of [1, -1]) K.face(s > 0 ? [at(x - 0.12, y + 0.45, o + 0.153), at(x + 0.12, y + 0.45, o + 0.153), at(x + 0.12, y + 2.15, o + 0.153), at(x - 0.12, y + 2.15, o + 0.153)] : [at(x + 0.12, y + 0.45, o - 0.153), at(x - 0.12, y + 0.45, o - 0.153), at(x - 0.12, y + 2.15, o - 0.153), at(x + 0.12, y + 2.15, o - 0.153)], cv); } }); }); }
 // the median's garden, which app.html leaves its own shrubs and trees out of
-export const ownMedian = (x, z) => { if (SOUTH.ownMedian(x, z)) return true; const s = alongOf(E, [x, z]), o = outOf(E, [x, z]); return (s > 12 && s < 108 && o > 9.5 && o < 17.5) || (s > 178 && s < 227 && o > 18 && o < 72); };
+export const ownMedian = (x, z) => { const s = alongOf(E, [x, z]), o = outOf(E, [x, z]); return (s > 12 && s < 108 && o > 9.5 && o < 17.5) || (s > 178 && s < 227 && o > 18 && o < 72); };
 // and the one tree of the survey's that stands where 214's palms do
-export const ownTree = (x, z) => SOUTH.ownTree(x, z) || Math.abs(x + 52.75) < 0.5 && Math.abs(z + 106.25) < 0.5;
+export const ownTree = (x, z) => Math.abs(x + 52.75) < 0.5 && Math.abs(z + 106.25) < 0.5;
 
 // ======== Greencross Vets, 111 Beaudesert Road, on the corner of Durack Street ========
 // (Ash, 24 December 2026: "Start with more work on the vet and post office plz".) A 1930s cottage: white render on red brick, brick sills and stepped bits of brick showing
@@ -942,10 +941,10 @@ const SHOPS = [
 ];
 // put app.html's shopfronts where they really are. own: drawn here, so app.html only adds the tags, plates and Jump to
 // where the model's own strip of concrete path stays away: the paving here takes its place
-export const ownPath = (x, z) => { if (SOUTH.ownPath(x, z)) return true; const p = [x, z], s = alongOf(E, p), o = outOf(E, p); if (s > 206 && s < 212.5 && o > 20 && o < 27) return true; if (s > -57 && s < -44 && o < 0) return o > -18; if (o < 9 && s > -36 && s < 119) return o > -6 && o < 4; if (s > 134 && s < 153.5 && o > -28 && o < -4) return true; if (o < 27 && s > 134 && s < 208) return o > (s - 143) * 0.3 - 6 && o < 24 && x > -90; const w = alongOf(W, p), q = outOf(W, p); if (w > -17 && w < 148) return q > -5 && q < 6; const u = alongOf(LUX, p), v = outOf(LUX, p); if (u > 35.5 && u < 78) return v > kerbL(u) - 9 && v < kerbL(u) + 1; const e = alongOf(POK, p), f = outOf(POK, p); return e > 2.5 && e < 13 && f > -3 && f < 8; };
+export const ownPath = (x, z) => { const p = [x, z], s = alongOf(E, p), o = outOf(E, p); if (s > 206 && s < 212.5 && o > 20 && o < 27) return true; if (s > -57 && s < -44 && o < 0) return o > -18; if (o < 9 && s > -36 && s < 119) return o > -6 && o < 4; if (s > 134 && s < 153.5 && o > -28 && o < -4) return true; if (o < 27 && s > 134 && s < 208) return o > (s - 143) * 0.3 - 6 && o < 24 && x > -90; const w = alongOf(W, p), q = outOf(W, p); if (w > -17 && w < 148) return q > -5 && q < 6; const u = alongOf(LUX, p), v = outOf(LUX, p); if (u > 35.5 && u < 78) return v > kerbL(u) - 9 && v < kerbL(u) + 1; const e = alongOf(POK, p), f = outOf(POK, p); return e > 2.5 && e < 13 && f > -3 && f < 8; };
 // two bits of the model's kerb left out, where the slip lane round the Hughes Centre's corner leaves Beaudesert Road and joins Mayfield Road
 export const ownKerb = (x, z) => { const s = alongOf(E, [x, z]), o = outOf(E, [x, z]); return (s > 135.5 && s < 146 && o > 1.5 && o < 5.5) || (s > 133.8 && s < 138.9 && o > -16.7 && o < -11.4); };
-export const noShelter = (x, z) => { if (SOUTH.noShelter(x, z)) return true; const s = alongOf(E, [x, z]), o = outOf(E, [x, z]); return s > 30 && s < 55 && o > -6 && o < 8; };  // (outside 156 there's a bus stop, but no shelter: two seats and a post)
+export const noShelter = (x, z) => { const s = alongOf(E, [x, z]), o = outOf(E, [x, z]); return s > 30 && s < 55 && o > -6 && o < 8; };  // (outside 156 there's a bus stop, but no shelter: two seats and a post)
 export function place(fronts, people = []) {
   for (const [addr, F, o, hang, high, shops] of SHOPS) { const f = fronts.find(q => (q.addr || "") === addr); if (!f) continue; const x0 = shops[0][1], x1 = shops[shops.length - 1][2], side = F === W || F === PO ? W : E, mid = on(F, (x0 + x1) / 2, o), s = alongOf(side, mid), out = (mid[0] - side.l[0]) * side.n[0] + (mid[1] - side.l[1]) * side.n[1];
     const was = f.was ||= f.shops; f.a = on(F, x0, o); f.b = on(F, x1, o); f.n = F.n; f.own = true; f.hang = hang; f.high = high; f.left = x0; f.kerb = Math.max(2.4, (side === W ? kerbW(s) : kerbE(s)) - out); f.across = f.kerb + 9.6;
@@ -959,7 +958,7 @@ export function place(fronts, people = []) {
 }
 
 // ======== all of it, a piece at a time ========
-const PIECES = [K => { northEnd(K); groundNorth(K); }, luxworth, streetEast, streetWest, median, moorookaCentral, K => { shops148to162(K); shops166to180(K); }, K => { block182(K); mayfieldCorner(K); }, hughesCentre, K => { gym(K); hughesGround(K); }, K => { house214(K); breeze(K); }, southMedian, K => { vetHouse(K); vetGarden(K); }, K => { postOfficeRow(K); postGround(K); }, K => K.use(W, () => { persianCorner(K); clarityRadiology(K); moorookaMall(K); }), K => K.use(W, () => { shops157to175(K); shops181to211(K); }), willowPokies, ...SOUTH.PIECES.map(fn => K => fn(K, K.paint))];
+const PIECES = [K => { northEnd(K); groundNorth(K); }, luxworth, streetEast, streetWest, median, moorookaCentral, K => { shops148to162(K); shops166to180(K); }, K => { block182(K); mayfieldCorner(K); }, hughesCentre, K => { gym(K); hughesGround(K); }, K => { house214(K); breeze(K); }, southMedian, K => { vetHouse(K); vetGarden(K); }, K => { postOfficeRow(K); postGround(K); }, K => K.use(W, () => { persianCorner(K); clarityRadiology(K); moorookaMall(K); }), K => K.use(W, () => { shops157to175(K); shops181to211(K); }), willowPokies];
 
 export function install(T, m) {
   let H = null, seen = null; const probe = () => outlines.map(([x, z]) => m.groundAt(x, z));
@@ -974,7 +973,7 @@ export function install(T, m) {
   let FL = 0, step0 = 0, gymF = 0, gymA = 0, gymB = 0, atVet = null, PF = 0; const levels = () => { atVet = vetFloor(m); PF = postFL(m); FL = G0(E, 19.5, -2.4) + 0.03; step0 = G0(E, 6.6, -1.7); gymF = G0(GYM, 16, -1) + 2.75; gymA = Math.min(G0(GYM, 14.6, 0.9), G0(GYM, 16.9, 0.9)); gymB = Math.min(G0(GYM, 25.9, 0.6), G0(GYM, 27.7, 0.6)); }; levels();
   // (the post office's: the footpath under its verandah, the step at Domino's, the car park, the grass strip, the footpath and the garden)
   const postFloor = (x, o, g) => { if (x > -3.9 && x < 26.4 && o > -1.62 && o < 0.36) return Math.max(g, PF); if (x > 24.9 && x < 26.3 && o > -5.9 && o <= -1.62) return Math.max(g, PF - 0.2); if (x < 10.4) return x > -3.1 && o > between(BEDLINE, x) && o < between(KERB_PO, Math.max(6.7, x)) ? g + LIFT + 0.05 : g; const d = o - STRIP(x); if (x < 36 && Math.abs(d) < 0.36) return g + 0.2; return d > 0 && o < between(KERB_PO, x) && (x < 36 || o > STRIP(36) + 0.34 + (x - 36) * 0.62) ? g + UP : g; };
-  const floor = (x, z, g) => { if (z < -440 && z > -484 && x < -212 && x > -249) return atVet(x, z, g); if (z > -95 && z < 45 && x > -190 && x < -40) { const q = SOUTH.floor(x, z, g, UP); if (q !== g) return q; } if (x < -225 || x > -20 || z < -395 || z > -66) return g; const p = [x, z], s = alongOf(E, p), o = outOf(E, p);
+  const floor = (x, z, g) => { if (z < -440 && z > -484 && x < -212 && x > -249) return atVet(x, z, g); if (x < -225 || x > -20 || z < -395 || z > -66) return g; const p = [x, z], s = alongOf(E, p), o = outOf(E, p);
     if (s < 123.2) { if (o < 6) { if (s > 0.35 && s < 22.4 && o < -2 && o > -10.2) { if (s > 5.2 && s < 8 && o > -3.4) return Math.max(g + UP, step0 + (FL - step0) * Math.min(1, ((-2 - o) / 0.32 + 1) / 5)); if (o < -2.75 || (s > 14.6 && o < -2.2)) return Math.max(g + UP, FL); }
         if (s > -38.6) return o < kerbE(s) && o > (s < -34 ? between(FRONT_N, s) : s < -0.6 ? -17.4 - Math.max(0, -24.6 - s) * 1.35 : between(BACK_E, s) - 0.4) ? g + UP : g;
         if (s < -46.3 && s > -57.5 && o < -13.5 && o > -16.9 + (s + 57.5) * 0.12) return g + UP; if (inside(VERGE, s, o)) return g + UP; const u = alongOf(F130, p), v = outOf(F130, p); return u > 0.3 && u < 9.6 && v > -1.95 && v < 6.05 - 0.288 * u ? g + UP : g; }
@@ -997,7 +996,7 @@ export function install(T, m) {
     C.polygon(POST_W.map(q => on(PO, ...q))); run(PO, [24.98, -3.5], [26.2, -3.5], 0.1); run(PO, [26.2, -3.5], [26.2, -2.1], 0.1); box(PO, 12.85, 13.2, 10.9, 13.15); run(PO, [22.71, 11.95], [24.08, 12.49], 0.16); run(PO, [27.95, 11.33], [29.09, 11.84], 0.16);
     for (const q of [[-19.1, 0, -36, -3.9], [0, 19, -45, -3.3], [19.25, 38.7, -44.7, -3.4], [39.2, 50.45, -43.8, -2.6], [53.1, 71.2, -43.6, -3.9], [71.3, 82.05, -34.5, -4.1], [71.3, 72.1, -4.2, -2.75], [81.25, 82.05, -4.2, -2.75], [82.05, 110.25, -39.4, -2.05], [110.35, 122.7, -33.6, -4.7], [110.35, 114.45, -4.8, -3.1], [114.45, 115.05, -4.8, -1.2], [121.9, 122.7, -4.8, 0.4], [9.4, 10.4, 0.4, 1.1]]) box(W, ...q); C.polygon([[122.75, -4], [137.4, -4], [139.7, -7.6], [139.7, -18], [138.2, -23], [123.8, -18]].map(q => on(W, ...q))); run(W, [141.9, -6.7], [147, -9.6], 0.3); run(W, [147, -9.6], [141.8, -23], 0.3);
     C.polygon([on(POK, 0, -3.3), on(POK, 11.2, -3.3), [-126.9, -123.8], [-118.7, -110.7], [-96.8, -107.9], [-91.5, -112.6], [-94.9, -116.9], [-92.7, -136.9]]); box(POK, 1, 2.35, -0.05, 0.08); box(POK, 2.5, 6.5, -0.05, 0.08);
-    for (const [a, b] of [[[107.9, -4.3], [109.1, -3.2]], [[109.1, -3.2], [110.8, -2.7]], [[110.8, -2.7], [112.4, -3]], [[108.7, -5.5], [109.8, -4.3]], [[109.8, -4.3], [111.2, -3.9]], [[111.2, -3.9], [112.8, -4.3]], [[112.8, -4.3], [113.8, -5.4]]]) run(E, a, b, 0.5); vetWalls(C); SOUTH.walls(C); };
+    for (const [a, b] of [[[107.9, -4.3], [109.1, -3.2]], [[109.1, -3.2], [110.8, -2.7]], [[110.8, -2.7], [112.4, -3]], [[108.7, -5.5], [109.8, -4.3]], [[109.8, -4.3], [111.2, -3.9]], [[111.2, -3.9], [112.8, -4.3]], [[112.8, -4.3], [113.8, -5.4]]]) run(E, a, b, 0.5); vetWalls(C); };
   // (a computer opens on a lighter model and swaps to a sharper one, whose ground is up to 0.3 m different: drawn again on that ground)
   return { swapped: () => { const now = probe(); if (now.some((y, i) => Math.abs(y - seen[i]) > 0.02)) { levels(); draw(); } }, floor, walls, remove: () => { H?.remove?.(); H = null; } };
 }
