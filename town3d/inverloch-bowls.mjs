@@ -5,7 +5,7 @@
 // Sizes were worked out from nineteen of the photos lined up with each other (to about 2 px in 1600). Set out as they came, both greens and both ends of the club were 3.5% short of where the
 // map and the phone's GPS have them, so lengths on the ground are made that much longer (S). The land there is levelled to suit (tools/inverloch/club_land.py). The back of the club, and what's
 // inside the shed, are guessed.
-import { line, four, inside, clear, toLine } from "./inverloch-kit.mjs?v=4";
+import { line, four, inside, clear, toLine } from "./inverloch-kit.mjs?v=5";
 
 // u: metres east along the south edge of the west green from its south-west corner; v: metres north. h: metres over the paths, which are all one level (G, in the town's heights)
 const O = [179.8, -142.1], S = 1.035, A = [.9588, -.2840], B = [-.2840, -.9588];
