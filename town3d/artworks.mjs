@@ -25,7 +25,7 @@ export const INVERLOCH = [
   tile(3, false, "Fishing and Windsurfing", "Valda Cooper", "Out on Anderson Inlet and at Venus Bay."),
   { title: "The wave on The Local's wall", by: "Rohan Manhal", about: "An Inverloch artist. The real one is a big surf wave in black, white and grey.", from: WALLS, sides: [side([-25.9, -341.8], [-36.02, -343.13], .1, 4.1)] },
   { title: "Serious Surf Stuff's lane mural", by: "Set It Off", about: "A Melbourne mural artist, 2021.", from: WALLS, sides: [side([-93.2, -399], [-57.63, -393.81], 0, 4.6)] },
-  { title: "The Community House's seaside mural", by: "More than 600 local school children", about: "From Inverloch and Kongwak, over about three years.", from: WALLS, sides: [side([-180.4, -398.85], [-178.5, -410.79], 0, 4.4)] },
+  { title: "The Community House's seaside mural", by: "more than 600 local school children", about: "From Inverloch and Kongwak, over about three years.", from: WALLS, sides: [side([-180.4, -398.85], [-178.5, -410.79], 0, 4.4)] },
   { title: "The skate park's murals", by: "Tom Murray-White and Rohan Manhal, with local school children", about: "Painted together at the Mural Jam in 2015.", from: WALLS, sides: [side([-191.186, -444.448], [-229.115, -450.253], 0, 3.1), side([-183.66, -440.514], [-187.249, -441.063], .7, 3.5)] },
   { title: "The Birdseat", by: "Colin Suggett", about: "A sculpture you can sit on, outside the Bunurong Environment Centre.", from: "https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art", sides: [side([-85.525, -272.212], [-87.034, -270.095], 0, 1.7)], },
 ];
@@ -71,7 +71,7 @@ export function install(T, m, place, { root, canvas, fly }) {
   A.close = () => { if (card.hidden) return false; card.hidden = true; A.art = null; return true; };
   A.open = art => { A.art = art; T.shops?.close?.(); T.sales?.close?.(); const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); A.close(); });
     who.append(el("span", "tag", "Artwork"), el("h2", "", art.title), el("p", "by", `By ${art.by}`)); hd.append(who, x); card.setAttribute("aria-label", `${art.title}, by ${art.by}`);
-    card.replaceChildren(hd, el("p", "in", art.about), el("p", "ck", "What you see here is a simple drawing of our own, not a copy. Go and see the real one.")); card.hidden = false; };
+    card.replaceChildren(hd, el("p", "in", art.about), el("p", "ck", "What you see here is our own simple version, not a copy. Go and see the real one.")); card.hidden = false; };
   // a click or a short tap at a spot on the screen: true if it was on an artwork you're within NEAR of
   A.tapAt = (sx, sy) => { const F = fly(); if (A.dead || !F || !foot() || held() || !m.getCamera || !list.some(art => far(art) <= NEAR)) { A.close(); return false; }
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
