@@ -23699,7 +23699,7 @@ const handle = async (m, post) => {
   // given MOO_FRONTS and MOO_LOCALS before they're used, to say where its own really stand
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
-    "moorooka-station.mjs?v=1",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
+    "moorooka-station.mjs?v=2",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
   ];
   const MOO_FRONTS = [
@@ -28325,7 +28325,7 @@ const handle = async (m, post) => {
     { N: [186.97, -347.58], S: [172.14, -350.25], f: ["t", "#e6e2cf", 1.0], from: 2.3 },  // 67 Koala Road
     { N: [173.11, -368.48], S: [190.93, -365.27], f: ["t", "#2a2c2e", 1.0], c: [[5.6, 12.4]] },  // 68 Koala Road
     { N: [201.8, -344.92], S: [186.97, -347.58], f: ["s", "#6e665c", 1.4], to: 9.8 },  // 69 Koala Road
-    { N: [190.93, -365.27], S: [208.76, -362.07], f: ["t", "#2a2c2e", 1.5] },  // 70 Koala Road
+    { N: [190.93, -365.27], S: [208.76, -362.07] },  // 70 Koala Road (the Clubhouse's garden and driveway: moorooka-clubhouse.mjs draws them, and there's no fence across it)
     { N: [223.46, -341.02], S: [201.8, -344.92], f: ["s", "#3a5a2c", 2.0], from: 4.8 },  // 71 Koala Road
     { N: [245.13, -337.13], S: [223.46, -341.02] },  // 73 Koala Road
     { N: [266.79, -333.23], S: [245.13, -337.13], f: ["s", "#3a5a2c", 0.8], from: 12.1, to: 15.4 },  // 75 Koala Road
