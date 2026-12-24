@@ -117,7 +117,7 @@ def ground():
     f = ROOT / "surface/index.json"
     d = json.loads(f.read_text())
     m = np.array(d["marks"]).reshape(-1, 4)
-    bays = [i for i, q in enumerate(m) if -2440 < q[0] < -2320 and -4360 < q[1] < -4290]
+    bays = [i for i, q in enumerate(m) if -2440 < q[0] < -2320 and -4360 < q[1] < -4335]
     if not bays:
         sys.exit("the ground has it already")
     assert len(bays) == 5, bays
