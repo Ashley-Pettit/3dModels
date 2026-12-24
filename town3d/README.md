@@ -6329,3 +6329,40 @@ and none was one: one was inside a house on Beckford Street, one in the middle o
   fits at (1501, -1385) and (-1337, 1380).
 
 `tools/test-inverloch-moorooka-ovals.mjs` runs a year of days: each ride on the map, on a sports ground, 12 m from anything and 25 m from a court; the plane's strip clear; and the right street on each.
+
+## Moorooka: shop cards, the second lot (24 December 2026)
+
+Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards filled in (`DETAILS`, `moorooka-shops.mjs`), so 87 of 355 have hours, a phone number or a website, where 36 had. 24 shops have a plate on the door (18 before).
+
+- **Where they came from:** the page each card links to, opened on 24 December 2026 and again before this went in. All are the business's own, but for the dentist at 101 Lyon Street (healthdirect). In
+  `DETAILS` they're the ones with `on: DEC`. Not Google, and not the Australian Good Food Guide, whose hours had one restaurant shut six days a week.
+- **What isn't there** isn't on the page: `u` for days a shop doesn't mention, and no hours at all for Helios (its page gives two different lots), Fourby's, City Hire, Oliver's, Motorworld, Moorooka Mechanical and AMehdi.
+- **`shut(from, to)`** makes `x` for a shop that's away, both days counted. **`till(day, line)`** is a line that comes off the card by itself on that day, so nobody has to take the Christmas ones off in January.
+- **Two shops with one name:** National Storage is on Ipswich Road and on Evans Road, so they're `NATIONAL STORAGE@1117` and `NATIONAL STORAGE@312`.
+- **The Clubhouse's hours are two things on one card:** the cafe in the mornings and the bar later on.
+- **Addresses that aren't where the sign is:** Moorooka Hyundai, Nissan and Suzuki all give 917 Ipswich Road, and Westpoint gives 1020, the same as Salters. The cards say what the businesses say. The signs weren't touched.
+- **Changed since:** Moorooka Dental Care's card said to ring because its hours didn't agree. Its own page and Queensland Health now do, so it has them.
+- **To check them again:** open the links. `node --test tools/test-inverloch-moorooka-shops.mjs` has the Christmas closures, by date.
+
+## Moorooka: what the GPS knows (24 December 2026)
+
+Typing "playground", "toilets" or "bus stop" in Go to only reached the address finder. Now it finds 231 more places, and before you type there's a list of each kind: Parks and playgrounds, Sport, Schools and community,
+Help and services, and Getting around, under the popular places, places to eat and shops.
+
+- **`moorooka-gps.mjs`** is the list, with the other words each place is found by. `POPULAR` is the order of the popular places: those that are shops (Woolworths, BWS) stay where `MOO_FRONTS` has them, and are named there by the
+  GPS's own name for them. `quiet` ones come up when you type, not before. Bus stops, taps and bike racks (`ask`) only come up when you type one of those words: 171 of them would crowd out everything on Beaudesert Road.
+- **Where from:** the parks and what's in them, Brisbane City Council's page for Moorooka's parks (and its pages for Yeronga, Yeerongpilly, Annerley and Salisbury). Toilets, taps, bike racks and the bus stops' names, Council's open
+  data in `moorooka/council/parks.json` (30 November 2026) and `street.json` (2 December 2026), CC BY 4.0. Where the stops and stations are, the town's own data (`busStops`, `stations`). The rest, each place's own page:
+  police.qld.gov.au, Council's pages for the community centre, the archives, the pool and the tennis courts, Communify (The Social Space), C&K, Souths Rugby, SportUP (the soccer pitches), and Moorooka Presbyterian (it meets in
+  St Brendan's Church). All read on 24 December 2026.
+- **True now, and will change:** Moorooka Station has been shut since 2 March 2026, till late 2027, while it's rebuilt for Cross River Rail (Translink, 3 December 2026). Its line says so, and to take the 19 bus. The stop on the
+  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road is the mosque.
+- **Where Jump stands you** (`look`): on the ground, outside, at least 0.6 m off the traffic, not on a private lot, with nothing solid within 40 cm. `tools/test-inverloch-moorooka-gps.mjs` checks the map part with no browser.
+  **After building anything near one, run `tools/moorooka/spots.cjs`** (about a minute): it stands on them all in the town and names any that something's now in the way of. It found one the day it was written, a bus stop that 218 to
+  Bracken Street had put a power pole beside.
+- **To see a spot as a player would, stand there first** (`T.standAt`), then let some frames go: the houses, shops and trees come in round the player, not the camera.
+- **Search order**, as in Inverloch: the exact name, then whole words, then beginnings, then nearest. Accents and apostrophes in a shop's or a street's name don't matter in either town ("botanicafe", "dominos").
+- **A guess:** which way in you'd use at a park, so the pin is where the way in looks to be. The parks' playgrounds, courts and memorials weren't all in the model when this was written.
+- **Left out:** Bill Moore Park (no way to it by road on this map), Assembly Street Park (the way there stops 150 m short, at the map's edge), the station's toilets (shut), servos' toilets (Council's names for them are out of
+  date) and Tarragindi's bowls club (closed for good).
+- To add one: a line in `PLACES`, raise the `?v=` in `app.html`, `node --test tools/test-inverloch-moorooka-gps.mjs`, then `spots.cjs`.
