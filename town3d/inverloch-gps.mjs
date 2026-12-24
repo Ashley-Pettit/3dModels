@@ -26,6 +26,7 @@ export const PLACES = [
   p(SPORT, "The netball courts", "The Recreation Reserve", -181, -480, "netball pavilion court ikfnc", { is: ["recreation reserve · netball courts"], look: [-189.9, -494.6, 2.02] }),
   p(SPORT, "The footy oval", "The Recreation Reserve", -274, -555, "football ground afl cricket recreation reserve sports ground", { is: ["recreation reserve"], look: [-199, -520, .62] }),
   p(SPORT, "The football and netball club rooms", "Beside the oval, at the Recreation Reserve", -292.6, -518.4, "footy clubrooms ikfnc sea eagles", { look: [-292.6, -518.4, 2.109] }),
+  p(SPORT, "The scout hall", "1st Inverloch Scout Group, Reilly Street", -145, -589, "scouts cubs joeys venturers rovers raven's hall 1st inverloch"),
   p(SPORT, "The Lions Den", "The Recreation Reserve", -175.4, -601.5, "lions club", { look: [-175.4, -601.5, .864] }),
   p(SPORT, "The tennis courts", "Inverloch Tennis Club, Thompson Reserve", 490, -1070, "tennis club", { is: ["tennis club & oval"] }),
   p(SPORT, "Thompson Reserve", "The second oval, off Cuttriss Street", 787, -1106, "football oval soccer cricket sports ground"),
@@ -71,6 +72,7 @@ export const PLACES = [
   p(HELP, "Toilets at the skate park", "Reilly Street", -196, -414, "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at the boat ramp", "The Esplanade", 289, -168, "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at the Angling Club", "The Esplanade", 964, -284, "toilet loo public toilets", { quiet: true }),
+  p(HELP, "The container deposit machine", "Outside the scout hall, Reilly Street", -147, -584, "return cans bottles 10c refund recycling recycle cds"),
   p(HELP, "Toilets at the surf beach", "Surf Parade", -2441, 1035, "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets on Surf Parade", "Near Norman Road", -1332, 507, "toilet loo public toilets", { quiet: true }),
 
