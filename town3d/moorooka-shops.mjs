@@ -127,7 +127,7 @@ export function list(fronts) { const out = new Map(), wall = new Map(), id = f =
 
 // ---- on the door: the hours and the phone number on a small plate, and the street number over it. Only what's in DETAILS, only for a shop with a
 // glass front of its own, and all in one picture and one piece, so it's one more thing to draw for the whole street
-export const doorOf = (q, f) => { const D = q.n && q.what && !q.plain && !q.arcade && !q.wrap && (f.kind === "strip" || f.kind === "verandah" || f.kind === "centre" || (f.kind === "row" && f.fascia)) ? detail(q, f) : null; if (!D || !(D.h || D.p)) return null;
+export const doorOf = (q, f) => { const D = q.n && q.what && !q.plain && !q.arcade && !q.wrap && (f.kind === "strip" || f.kind === "verandah" || f.kind === "centre" || f.kind === "chemist" || (f.kind === "row" && f.fascia)) ? detail(q, f) : null; if (!D || !(D.h || D.p)) return null;
   const no = D.no || /^(\w+\/\d+|\d+)(?= )/.exec((D.a || f.addr || "").replace(/^(Shop|Level) (\w+, )?/, ""))?.[1] || (/^[\d]+ /.test(f.addr || "") ? f.addr.split(" ")[0] : ""); return { D, no }; };
 export const plateLines = D => [...hours(D, new Date(0), MOOROOKA).filter(r => r[1] !== "Not given").map(([d, t]) => [d, t.replace(/ and /g, ", ")]), ...(D.p ? [["", D.p]] : [])];
 export const PLATE = { w: 0.7, h: 0.44, nw: 0.46, nh: 0.2 };  // metres: the plate, and the number
