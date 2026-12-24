@@ -1,7 +1,9 @@
 // Moorooka's clean-up (town3d/moorooka-tidy.mjs): what it leaves out, and that no ground comes up through the paving. Moorooka's, but only names that start like this are run
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 
 const noop = () => {}, pen = () => new Proxy({}, { get: (t, k) => k in t ? t[k] : k === "measureText" ? () => ({ width: 10 }) : /Gradient$/.test(String(k)) ? () => ({ addColorStop: noop }) : noop, set: (t, k, v) => (t[k] = v, true) });
@@ -82,6 +84,10 @@ test("the school's pool: a level concourse over the ground, and no way through t
 test("a bin on a drive stands on top of it, and on the lawn beside it on the ground", () => {
   const T = {}, h = PHONE; install(T, model(h), { kit: KIT }); const at = [[-9, -6], [9, -6], [9, 6], [-9, 6]].map(([a, b]) => [-353.6 + a, h.yAt(-353.6 + a, 438.5 + b) + 0.06, 438.5 + b]), slab = { positions: new Float32Array(at.flat()), indices: [0, 2, 1, 0, 3, 2] }, wall = { positions: new Float32Array([-360, h.yAt(-360, 430), 430, -350, h.yAt(-350, 430), 430, -350, 60, 430]) };
   T.settle([slab, wall], true); const up = (x, z) => globalThis.anStandY(x, z) - h.yAt(x, z); for (const [x, z] of [[-353.6, 438.5], [-360, 434], [-346, 443]]) assert.ok(up(x, z) > 0.018 && up(x, z) < 0.4, `${up(x, z).toFixed(3)} m over the ground`); assert.equal(up(-353.6, 446), 0); assert.equal(up(-355, 430.01), 0);
+});
+
+test("every bin and letterbox that stands in a parked car has somewhere to go, and looking changes nothing", () => {
+  const was = readFileSync(file("town3d/moorooka/yards.bin")), out = execFileSync("python3", [fileURLToPath(file("tools/moorooka/tidy_things.py"))], { encoding: "utf8" }); assert.match(out, /^\d+ stand in a parked car; \d+ could move, [\d.]+ m at most; 0 left\s*$/); assert.ok(was.equals(readFileSync(file("town3d/moorooka/yards.bin"))));
 });
 
 test("a computer's sharper ground: drawn again on it, and left alone when nothing moved", () => {
