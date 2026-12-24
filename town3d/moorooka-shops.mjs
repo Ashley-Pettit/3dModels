@@ -128,7 +128,7 @@ export function list(fronts) { const out = new Map(), wall = new Map(), id = f =
 
 // ---- on the door: the hours and the phone number on a small plate, and the street number over it. Only what's in DETAILS, only for a shop with a
 // glass front of its own, and all in one picture and one piece, so it's one more thing to draw for the whole street
-export const doorOf = (q, f) => { const D = q.n && q.what && !q.plain && !q.arcade && !q.wrap && (f.kind === "strip" || f.kind === "verandah" || f.kind === "centre" || f.kind === "chemist" || (f.kind === "row" && f.fascia)) ? detail(q, f) : null; if (!D || !(D.h || D.p)) return null;
+export const doorOf = (q, f) => { const D = q.n && q.what && !q.plain && !q.arcade && !q.wrap && (f.kind === "strip" || f.kind === "verandah" || f.kind === "centre" || f.kind === "chemist" || (f.kind === "row" && f.fascia) || q.plateAt) ? detail(q, f) : null; if (!D || !(D.h || D.p)) return null;
   const no = D.no || /^(\w+\/\d+|\d+)(?= )/.exec((D.a || f.addr || "").replace(/^(Shop|Level) (\w+, )?/, ""))?.[1] || (/^[\d]+ /.test(f.addr || "") ? f.addr.split(" ")[0] : ""); return { D, no }; };
 export const plateLines = D => [...hours(D, new Date(0), MOOROOKA).filter(r => r[1] !== "Not given").map(([d, t]) => [d, t.replace(/ and /g, ", ")]), ...(D.p ? [["", D.p]] : [])];
 export const PLATE = { w: 0.7, h: 0.44, nw: 0.46, nh: 0.2 };  // metres: the plate, and the number
@@ -140,7 +140,7 @@ export function doorPart(doors, matrix) { if (!doors.length) return null; const 
     g.fillStyle = "#1c2126"; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 1.5; g.strokeRect(x + 4, y + 4, w - 8, h - 8); g.textBaseline = "middle";
     const head = d.D.h ? 20 : 0, step = Math.min(18, (h - 18 - head) / L.length), size = Math.min(14, step * 0.86); let ty = y + (h - head - step * L.length) / 2;
     if (head) { g.fillStyle = "#ffd98a"; g.font = `800 13px ${FONT}`; g.textAlign = "center"; g.fillText("HOURS", x + w / 2, ty + 10); ty += head; }
-    for (const [a, b] of L) { g.fillStyle = "#ffffff"; ty += step / 2; if (!a) { g.textAlign = "center"; g.font = `800 ${d.D.h ? size + 1 : 22}px ${FONT}`; g.fillText(b, x + w / 2, ty, w - 16); } else { g.font = `600 ${size}px ${FONT}`; g.textAlign = "left"; g.fillText(a, x + 10, ty, w * 0.38); g.textAlign = "right"; g.fillText(b, x + w - 10, ty, w * 0.52); } ty += step / 2; }
+    for (const [a, b] of L) { g.fillStyle = "#ffffff"; ty += step / 2; if (!a) { g.textAlign = "center"; g.font = `800 ${d.D.h ? size + 1 : 22}px ${FONT}`; g.fillText(b, x + w / 2, ty, w - 16); } else { g.font = `600 ${size}px ${FONT}`; g.textAlign = "left"; g.fillText(a, x + 10, ty, w * 0.36); g.textAlign = "right"; g.fillText(b, x + w - 10, ty, w * 0.47); } ty += step / 2; }
     quad(d.plate, d.n, x, y, w, h);
     if (d.no) { const nw = Math.round(PLATE.nw * S), nh = Math.round(PLATE.nh * S), ny = y + h + 4; g.fillStyle = "#1c2126"; g.fillRect(x - 1, ny - 1, nw + 2, nh + 2); g.fillStyle = "#ffffff"; g.font = `800 34px ${FONT}`; g.textAlign = "center"; g.fillText(d.no, x + nw / 2, ny + nh / 2 + 1, nw - 10); quad(d.num, d.n, x, ny, nw, nh); } });
   return { positions: new Float32Array(P), normals: new Float32Array(N), uvs: new Float32Array(U), matrix, color: [1, 1, 1], map: c, roughness: 0.6, doubleSide: false }; }

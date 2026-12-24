@@ -5831,7 +5831,8 @@ person will recognise".
   the game"). That fence came out through the construction worker's Save, so it's in the Worker's edits (`EDITS_API` + `moorooka/all`), not in this repo: a picture taken from a local build
   needs those edits loaded, or it shows things that are gone. From (-212.6, -465.1), eyes 2.2 m up, on High: wide is yaw 2.032, pitch 0.001, 56 degrees; tall is yaw 1.93, pitch -0.02,
   72 degrees. Both lightened with a gamma of 0.83. The sign has its own joke, not one a player has put up. Later the same day it was taken again from the same
-  spot, for the new Durack Street side behind the sign, with High fixed (`localStorage` `an3d-moo`, `{"gv":2,"lock":"high"}`): a slow computer drops a level part way, and the trees and the ground go with it.
+  spot, for the new Durack Street side behind the sign, with High fixed (`localStorage` `an3d-moo`, `{"gv":2,"lock":"high"}`): a slow computer drops a level part way, and the trees and the ground go with it. And a third time that evening, same spot,
+  for the vet's new cottage, garden and trees (that fence is out of `MOO_LITE` now as well), drawn at twice the size and shrunk, with no moving cars in it.
 - Logan's is as it was: plain, "Loading Logan 3D model".
 - When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
 
@@ -6122,6 +6123,34 @@ All of it is in `moorooka-strip.mjs`.
 - **How much it draws:** over 17 views along the strip, 467 things to draw before and 426 now, 2.05 million triangles before and 2.13 million now, and 157 MB of pictures before and 160 MB now.
 - **New names since the old list:** Dubai Market, Moorooka Hot Food, Royal Group, Kabul Bazar, Cha Charcoal Grill, Brisbane Hairway, Austra Giftware, Ariana, MJ Juice and Cafe, Clarity Radiology.
 - **Left out:** "For lease" boards, phone numbers on the signs, graffiti and a builder's temporary fence.
+
+## Moorooka: the vet and the post office, up close (24 December 2026)
+
+Ash, of a plan to bring more of Moorooka up to this: "Start with more work on the vet and post office plz". The vet at 111 Beaudesert Road was a grey box with a red lid, four dark squares for windows and a lawn, and the
+post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs` now: `vetHouse` and `vetGarden`, `postOfficeRow` and `postGround`.
+
+- **What it's from:** Street View, September 2026: 20 pictures, each camera placed against the survey first, then every corner, sill, post and sign from two or more of them, so mostly good to 5 to 10 cm. Durack Street's newest
+  pictures are October 2024, so they weren't used, and **the vet's back is plain** (the weatherboard rooms, from what shows over the roof and down the side).
+- **The vet** (`VET`'s numbers: `x` along the front from Durack Street, `o` out to the road, `y` metres above the sea): render over a brick base with bricks showing through, tiled gables and a hood, small paned windows, the
+  porch's arch and parapet, the louvred shutters and the Vet sign on the far end, the white room at the back. `cottageWindow`, `tiled`, `barge`, `brickBand` and `patch` would do another cottage.
+- **Its corner:** the ramp with its rails (you walk up it: `rampAt` is both what's drawn and where you stand), both footpaths, the dry grass up to the kerb (`KERB_V`, `kerbD`), mulch, rows of strappy plants, the clipped shrubs, the
+  two trees by the road, the timber pole and the signals.
+- **The joke sign stays as big as it was,** twice the real one's size and out by the road, because people read it and the game starts in front of it. Three things moved to suit: the ramp's path bends round its south post, the nearer
+  tree is about a metre further along, and the timber pole is off to its side. The board has the rails its letters slide into (`letters`, in `townShops`).
+- **The post office** (`PO`'s numbers, heights up from its floor, `postFL`): white boards over a long iron verandah on dark posts, a gable over each door, the red sign, dark glass nearly to the ground, the posting boxes, and Domino's,
+  which steps 4 m back at its end. Names are plain lettering: POST, no logo. Its floor is level and the car park falls away, so there's a step at Domino's with a rail.
+- **Out the front of it:** the bays along a grass strip between two kerbs, the sign on its pole (end on to the road), the map, the $5 board, a kerb where the model had a driveway that isn't there, the hedge in its blocks with
+  yuccas behind it, the tall light and the bare poinciana (`poinciana`, with the leaves off as in September).
+- **`town.json`: entries were moved, never deleted.** A parked car's colour and a tree's shape go by their place in those lists, so taking one out changes every one after it. The vet's red car is in a bay at the post office, two of the
+  car park's cars are in their bays, three are new (at the end of the list), and a tree, a shrub, three street lights and next door's fence are off the new paving. The vet's wheelie bins (`yards.bin`) are round the back.
+- **The low white wall in front of the vet** (`MOO_LITE`, 111 Beaudesert Road) is out here now too. Ash had taken it out in the game.
+- **The loading picture** was taken again: see "The loading screens".
+- **Go to** puts you where you can see each of the three (`jumpAt` on the shop in `MOO_FRONTS`: x, z, yaw, pitch). Straight across the road, as for the other shops, there's a tree in front of the vet and the sign's pole in front of
+  the post office.
+- **The hours on every door plate** have a gap between the day and the time (`doorPart`): the longest ones ran together.
+- **Thin pipes, rails and bare limbs are drawn with `K.plain`.** `tri` makes up the colour of a face that looks down, and on a sloping one, or inside a pipe's open end, that came out lavender.
+- **Hey Moorooka's street picture** (`moorooka-ai/scene/shoot.cjs`) wasn't taken again: its camera stands by this corner, so the new trees and pole will be in it, and the page sits its jokes on the sign by hand.
+- **How much it draws:** over 10 views from the vet to Moorooka Central, 567 things to draw before and 570 now, 2.15 million triangles before and 2.19 million now, and 5 MB more of pictures. The town opens in the same time.
 
 ## Inverloch: the industrial estate (24 December 2026)
 
