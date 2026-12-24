@@ -4486,7 +4486,9 @@ broken centre line. What was missing or wrong:
   Boulevard's fork at Venus Street are one-way now (flag 4), points in the direction of travel, at the width they had. They were
   two-way, so the traffic, the GPS and Drive me there used either lane either way.
 - **No lines where streets meet.** `invRoadPaintPlan` (then in `app.html`, now `tools/inverloch/road-lines.mjs`) works the paint out from `town.json` itself, so it follows the
-  streets if they change, and `invRoadPaint` lays it as one part on the road surface (`roadOverlay`), in the model's line white:
+  streets if they change, and `invRoadPaint` lays it as one part on the road surface (`roadOverlay`), in the model's line white. **Put any new paint on a
+  road the same way.** The model draws its roads a little nearer than they are (`polygonOffset`), so a thin box 2 cm over one looks right up close and breaks up a few metres off, sooner the less sharply
+  a phone draws: FoodWorks' two crossings did (Ash, 25 December 2026: "View distance issue"). To see it, take the picture small, about 400 points wide. What's painted:
   - a holding line (0.6 m bars, 0.3 m wide) across the lane coming in at every way into the six roundabouts, 21 of them: right
     across the lane beside a splitter island, across the left half of a two-way street;
   - a give way line the same across the left half of about a hundred sealed side streets where they end at a highway, main road
@@ -6106,6 +6108,7 @@ Keep it low memory", then "They don't need to play properly".
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
 - **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+  They stand on what's been laid there (`foot`, which asks `T.footY`): two of them were in the grass bank in front of the football club's rooms up to their chests (Ash, 25 December 2026: "a few ppl are inside dirt").
 - **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
@@ -6302,6 +6305,8 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 - **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
 - **The primary school:** two dark block buildings on the outlines the town had, the yellow front folded in plan (`FOLDS`), and two ramps you can walk up (`K.floor`), cut into sloping land. Its car park (`Primary school` in `tools/inverloch/lots.py`) is 22 m of gravel by
   the building. The asphalt one there ran on another 20 m behind the police station, past a fence, where the photos have trees: OpenStreetMap's outline does that. `spare` in `lots.py` keeps the cars in every other car park as they were.
+  Its name runs round two bends of one wall (`NAME`: where each letter starts and ends along each piece, off two of the photos lined up with each other). The first go had a step in the wall at the second bend that split it INVERLO / CH PRIMARY. The C and the Y
+  are bent round the corners, half on each piece.
 - **The BP:** the model had made up a petrol station at the same corner (`b3` in its code: a canopy turned the wrong way, and pumps). `globalThis.anOwnServo` leaves it out, a change to the built model by hand like `anOwnRamp` (`?v=43`). The clearing carries `roads: true`,
   so the asphalt lanes through the forecourt go as well. The concrete slopes up to the two streets (`slope`), and the kerbs' own module lays the kerb flat across each way in once it finds paving there. The ground picture's grass and concrete follow the new outline
   (`YARD` in `tools/ground/inverloch/reserve_lawn.py`), and the footpath in `invCentreFootpaths` goes round the garden. The five cars are in `lots.py`, as car parks with nothing laid.
@@ -6796,3 +6801,16 @@ was there twice, lays paving on the ground, and redraws three things. `tools/fli
   the kerbs and the road's lines are drawn to win over the ground, so they don't show; the skate park's banks are meant to rise. Fairfield Road cuts into a bank south of its bridge,
   and that needs the ground changed.
 - Test: `tools/test-inverloch-moorooka-tidy.mjs`.
+
+## Moorooka: scraps out of the ground, and one driveway each (25 December 2026)
+
+The ground pictures (`town3d/moorooka/surface/`) had bits left over from older footpaths, roads and driveways. `tools/moorooka/scraps.py` finds them by rule and takes them out: its top lists the kinds, and what it leaves. Most were at the kerb: the model turns its kerbs round a corner more tightly than the old road was drawn, so 315 of the 717 street corners had a black crescent behind the kerb.
+
+- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
+- **`tools/moorooka/ground_patch.py`** is how they change a picture: a window at a time, four times finer than the pictures and read the way the game reads them, so an edge that isn't touched keeps its place.
+- **Left on purpose:** pads and paths by a house's wall, patios, pool surrounds, anything with a car or a yard thing on it, car parks and yards, and the bare earth between a footpath and a kerb, which reads as a worn edge when you're standing there.
+- **One driveway each on Beaudesert Road** (`tools/moorooka/one_drive.py`). 47 fronts in `MOO_LITE` still drew a slab of their own (`d`, at one end of the front or in the middle, where Street View has it, September 2026), and the ground had another beside it with the crossing. `fronts_ground.py` had settled that for the rest of the town on 20 November, but these rows have no names, so it passed them by. Its rule is kept: Street View's wins over one that was placed by rule, and in the square round the shops, where the ground was read off the aerial photo, the ground's wins. The crossings are `drawn` in `driveways.json`.
+- **A front with `d` has its paving under it now.** If you move one, move its outline too.
+- **`kerb_drops.py`** has two new lists: `ALSO`, seven driveways its rules can't tell (four beside a street corner, three ways in to car parks), and `NOT`, a footpath it takes for one.
+- Guesses: all of it is from the ground plan. No corner was checked against a photograph. A crossing's place is Street View's "at the left", "in the middle" or "at the right", 3.1 m wide.
+- Test: one more in `tools/test-inverloch-moorooka-driveways.mjs` (each of those houses has its own driveway to the kerb, painted all the way under, and no other).
