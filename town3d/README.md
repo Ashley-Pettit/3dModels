@@ -6330,6 +6330,79 @@ and none was one: one was inside a house on Beckford Street, one in the middle o
 
 `tools/test-inverloch-moorooka-ovals.mjs` runs a year of days: each ride on the map, on a sports ground, 12 m from anything and 25 m from a court; the plane's strip clear; and the right street on each.
 
+## Moorooka: shop cards, the second lot (24 December 2026)
+
+Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards filled in (`DETAILS`, `moorooka-shops.mjs`), so 87 of 355 have hours, a phone number or a website, where 36 had. 24 shops have a plate on the door (18 before).
+
+- **Where they came from:** the page each card links to, opened on 24 December 2026 and again before this went in. All are the business's own, but for the dentist at 101 Lyon Street (healthdirect). In
+  `DETAILS` they're the ones with `on: DEC`. Not Google, and not the Australian Good Food Guide, whose hours had one restaurant shut six days a week.
+- **What isn't there** isn't on the page: `u` for days a shop doesn't mention, and no hours at all for Helios (its page gives two different lots), Fourby's, City Hire, Oliver's, Motorworld, Moorooka Mechanical and AMehdi.
+- **`shut(from, to)`** makes `x` for a shop that's away, both days counted. **`till(day, line)`** is a line that comes off the card by itself on that day, so nobody has to take the Christmas ones off in January.
+- **Two shops with one name:** National Storage is on Ipswich Road and on Evans Road, so they're `NATIONAL STORAGE@1117` and `NATIONAL STORAGE@312`.
+- **The Clubhouse's hours are two things on one card:** the cafe in the mornings and the bar later on.
+- **Addresses that aren't where the sign is:** Moorooka Hyundai, Nissan and Suzuki all give 917 Ipswich Road, and Westpoint gives 1020, the same as Salters. The cards say what the businesses say. The signs weren't touched.
+- **Changed since:** Moorooka Dental Care's card said to ring because its hours didn't agree. Its own page and Queensland Health now do, so it has them.
+- **To check them again:** open the links. `node --test tools/test-inverloch-moorooka-shops.mjs` has the Christmas closures, by date.
+
+## Moorooka: what the GPS knows (24 December 2026)
+
+Typing "playground", "toilets" or "bus stop" in Go to only reached the address finder. Now it finds 231 more places, and before you type there's a list of each kind: Parks and playgrounds, Sport, Schools and community,
+Help and services, and Getting around, under the popular places, places to eat and shops.
+
+- **`moorooka-gps.mjs`** is the list, with the other words each place is found by. `POPULAR` is the order of the popular places: those that are shops (Woolworths, BWS) stay where `MOO_FRONTS` has them, and are named there by the
+  GPS's own name for them. `quiet` ones come up when you type, not before. Bus stops, taps and bike racks (`ask`) only come up when you type one of those words: 171 of them would crowd out everything on Beaudesert Road.
+- **Where from:** the parks and what's in them, Brisbane City Council's page for Moorooka's parks (and its pages for Yeronga, Yeerongpilly, Annerley and Salisbury). Toilets, taps, bike racks and the bus stops' names, Council's open
+  data in `moorooka/council/parks.json` (30 November 2026) and `street.json` (2 December 2026), CC BY 4.0. Where the stops and stations are, the town's own data (`busStops`, `stations`). The rest, each place's own page:
+  police.qld.gov.au, Council's pages for the community centre, the archives, the pool and the tennis courts, Communify (The Social Space), C&K, Souths Rugby, SportUP (the soccer pitches), and Moorooka Presbyterian (it meets in
+  St Brendan's Church). All read on 24 December 2026.
+- **True now, and will change:** Moorooka Station has been shut since 2 March 2026, till late 2027, while it's rebuilt for Cross River Rail (Translink, 3 December 2026). Its line says so, and to take the 19 bus. The stop on the
+  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road is the mosque.
+- **Where Jump stands you** (`look`): on the ground, outside, at least 0.6 m off the traffic, not on a private lot, with nothing solid within 40 cm. `tools/test-inverloch-moorooka-gps.mjs` checks the map part with no browser.
+  **After building anything near one, run `tools/moorooka/spots.cjs`** (about a minute): it stands on them all in the town and names any that something's now in the way of. It found one the day it was written, a bus stop that 218 to
+  Bracken Street had put a power pole beside.
+- **To see a spot as a player would, stand there first** (`T.standAt`), then let some frames go: the houses, shops and trees come in round the player, not the camera.
+- **Search order**, as in Inverloch: the exact name, then whole words, then beginnings, then nearest. Accents and apostrophes in a shop's or a street's name don't matter in either town ("botanicafe", "dominos").
+- **A guess:** which way in you'd use at a park, so the pin is where the way in looks to be. The parks' playgrounds, courts and memorials weren't all in the model when this was written.
+- **Left out:** Bill Moore Park (no way to it by road on this map), Assembly Street Park (the way there stops 150 m short, at the map's edge), the station's toilets (shut), servos' toilets (Council's names for them are out of
+  date) and Tarragindi's bowls club (closed for good).
+- To add one: a line in `PLACES`, raise the `?v=` in `app.html`, `node --test tools/test-inverloch-moorooka-gps.mjs`, then `spots.cjs`.
+
+## Moorooka: short links (24 December 2026)
+
+`https://moorooka.prime3d.au/moorooka-vet` opens the town standing out the front of the vet, facing it, and shows a picture of it when it's shared, as Inverloch's links do. They work at prime3d.au and on GitHub Pages too.
+
+- **`tools/moorooka/links.json`** is the list: each link's address, its name and words, and where it stands you. **`tools/moorooka/link_pictures.cjs`** takes each picture from that spot and writes `local/moo/places.json`, which
+  `build.py` makes the pages from. Change `links.json`, not `places.json`, then run the script for that link, or with `words` if only the words changed (no browser needed).
+- **After changing how a place looks, take its picture again:** `node tools/moorooka/link_pictures.cjs <served build> <link>`. With no names it takes every link that's in. How to serve a build is at the top of `open_town.cjs`.
+- **Waiting:** the station, the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the
+  list with `wait`, and aren't live. Once those are in, `link_pictures.cjs <served build> waiting` takes their pictures and puts them in.
+- It leaves out a link that would stand you in a wall, or with something solid within 40 cm, and says which. `spots.cjs` stands on the links too.
+- All the towns share one set of addresses, and the build stops if one's taken: Inverloch has `post-office`, `main-street`, `skate-park`, `bowls-club`, `police-station` and 26 more.
+- No private homes. Look at each picture before it goes in.
+
+## Moorooka Station, shut (24 December 2026)
+
+From Ash's plan of 24 December ("The station, clubs and schools up close"). The station isn't there to do up close: it closed on 2 March 2026 to be rebuilt and
+[reopens in late 2027](https://crossriverrail.qld.gov.au/stations-routes/salisbury-to-fairfield-line/moorooka-station/). So the town shows the building site as it stands.
+
+- **`town3d/moorooka-station.mjs`** (in `MOO_PIECES`) draws it: the concrete barriers and shade cloth along Ipswich Road, the wire fence and gate, the site office, the white frames that will hold the new
+  bridge, platform 3's lift shaft, both canopies with their blue edge netting, the block walls at the island's north end, platform 3's wall, the covered span lying beside it, and the mesh and chain wire that close the south end. One mesh and one picture.
+- **Measured** from Street View, September 2026 (every picture's own date): 19 pictures from five spots on Ipswich Road. Each thing is where two or three of them agree, checked on the servo canopy's
+  surveyed corner. The tops of all four bridge frames came out within 15 cm of each other, the posts 5.52 m apart, and the chain wire by the tracks 1.9 to 2.1 m high in two pictures facing opposite
+  ways. Good to about half a metre; the five small trees behind the barriers, one to two.
+- **Off the project's own plan**, because the road can't see it: how far back the canopies and platform 3 go. Nothing's drawn from its artist's impressions.
+- **Moved on purpose:** the barriers stand on the model's kerb, up to 1.5 m back from where they are (2.8 m at the bend by Keats Street). Any closer and the town's own traffic drives through them. The gate
+  stood open in the pictures, and it's shut here so there's no gap you can't go through.
+- **Left out:** the big lattice crane (it's 330 m north, in Clapham Yard), a yellow crane that's in one picture from another day, the workers, the hire company's name on the barriers, and the banners' words.
+  From Fairfield Road there's nothing to see: a bank and trees.
+- **What the model leaves out for it** is asked by place as it's built, like buildings and kerbs: `tools/moorooka/station_shut.py` adds the questions to `moorooka-model.js` (`anShut`, `anOwnWay`, `anOwnFence`,
+  `anOwnStop`, `anOwnMast`, `anNoStroll`, `anRails`), and they do nothing in a town that doesn't set them. Trains no longer stop there, the bus stop out the front has gone (it's shut as well), nobody strolls
+  along the footpath behind the barriers, and the old siding is cut where platform 3 is built over it. **Run it again if the model's ever rebuilt.**
+- **You can still walk in along the tracks** from the south, as you always could: the railway's own fence down there couldn't be placed from the pictures, so it isn't drawn.
+- **A place can say which way Go to faces you:** `look` ([x, z, yaw]) on one of the model's spots, here set by the piece (`G.places` in `app.html`). Without one it keeps the way you were facing.
+- **The fill under the span is a guess at its edges.** The model's land there is 3 to 4 m lower than the real yard, which has been filled since the survey.
+- **When it reopens** the measurements for the finished station aren't in here. The project's scale plan fits the town to about half a metre, and its platform faces sit 1.5 to 3 m from the model's two tracks.
+
 ## Inverloch: Paperplay's end wall, and people round the new buildings (25 December 2026)
 
 Ash, with a picture from his phone: "This wall appears bugged and on pavement. Also fix the people's walk paths around the new buildings".
