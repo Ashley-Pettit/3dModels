@@ -68,7 +68,8 @@ test("the trees along the front are the pictures' own, not the model's, and off 
 
 test("Go to and its link put you out the front, clear of everything and off the road", async () => {
   const { PLACES } = await import("../town3d/moorooka-gps.mjs"), P = PLACES.filter(p => p.text === "The Clubhouse Moorooka"), link = JSON.parse(read("tools/moorooka/links.json")).places.find(p => p.slug === "the-clubhouse"); assert.equal(P.length, 1);
-  for (const [n, [x, z, yaw]] of [["Go to", P[0].look], ["the link", link.at]]) { for (const w of town.roads.filter(q => q[0] <= 3)) assert.ok(off(pairs(w[5]), x, z) > w[3] / 20 + 0.3, `${n} is on the road`); assert.ok(!stops([x - 0.5, z], [x + 0.5, z]) && !stops([x, z - 0.5], [x, z + 0.5]), n); const [dx, dz] = [front(8, 0)[0] - x, front(8, 0)[1] - z], a = Math.atan2(-dx, -dz) - yaw; assert.ok(Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.5, `${n} doesn't face the front`); }
+  assert.ok(link.at || link.go === P[0].text, "the link has somewhere to stand");
+  for (const [n, [x, z, yaw]] of [["Go to", P[0].look], ["the link", link.at || P[0].look]]) { for (const w of town.roads.filter(q => q[0] <= 3)) assert.ok(off(pairs(w[5]), x, z) > w[3] / 20 + 0.3, `${n} is on the road`); assert.ok(!stops([x - 0.5, z], [x + 0.5, z]) && !stops([x, z - 0.5], [x, z + 0.5]), n); const [dx, dz] = [front(8, 0)[0] - x, front(8, 0)[1] - z], a = Math.atan2(-dx, -dz) - yaw; assert.ok(Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.5, `${n} doesn't face the front`); }
 });
 
 test("people out walking keep to the footpath beside it, and the young trees stand on the grass", () => {

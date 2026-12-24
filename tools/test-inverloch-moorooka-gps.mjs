@@ -54,7 +54,7 @@ test("every place to stand is on open ground: off the road, out of the buildings
   const lots = JSON.parse(read("town3d/moorooka/council/lots.json")).lots.map(l => [l[0], l[5].map(part => part.map(q => { let [x, z] = q; const P = [[x / 10, z / 10]]; for (let k = 2; k < q.length; k += 2) P.push([(x += q[k]) / 10, (z += q[k + 1]) / 10]); return P; }))]);
   const roads = town.roads.filter(r => r[0] <= 5 && !(r[2] & 1)).map(r => ({ half: r[3] / 20, name: town.names[r[4]] || "a lane", P: Array.from({ length: r[5].length / 2 }, (_, k) => [r[5][2 * k] / 10, r[5][2 * k + 1] / 10]) })); assert.ok(builds.length > 8000 && roads.length > 300 && lots.length > 8000, `${builds.length} ${roads.length} ${lots.length}`);
   const near = (P, x, z, r) => P.some(q => Math.abs(q[0] - x) < r && Math.abs(q[1] - z) < r);
-  const links = JSON.parse(read("tools/moorooka/links.json")).places.map(p => ({ text: `The link /${p.slug}/`, sub: p.name, look: p.at }));  // (and where the short links stand you, the ones still waiting too)
+  const links = JSON.parse(read("tools/moorooka/links.json")).places.filter(p => p.at).map(p => ({ text: `The link /${p.slug}/`, sub: p.name, look: p.at }));  // (and where the short links stand you. The ones still waiting stand where this list does)
   for (const { text, sub, look: [x, z] } of [...PLACES, ...links]) { const name = `${text}, ${sub}`;
     if (builds.some(P => near(P, x, z, 80) && (inside(P, x, z) || off(P, x, z, true) < .4))) bad.push(`${name}: in a building`);
     for (const r of roads) { const d = off(r.P, x, z) - r.half; if (d < .6) bad.push(`${name}: ${d.toFixed(1)} m from the traffic on ${r.name}`); }
