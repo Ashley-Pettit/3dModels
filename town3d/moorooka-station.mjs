@@ -84,9 +84,9 @@ function site(K, m, kit, A) {
 
   // ---- the ground: gravel where there was grass and a car park, laid on the land from the fences to the tracks
   { const E = [[-1126.4, 79.8], [-1126.5, 83.1], [-1133.3, 96.3], [-1136.6, 101.3], [-1135.3, 110], [-1146.4, 130.3], [-1153.3, 154], [-1176.3, 267.5]], W = [[-1155.6, 79.8], ...TRACKSIDE.slice(1)], Z = [79.8, 83.1, 87.5, 92, 96.3, 101.3, 105.6, 110, 115, 120, 125, 130.3, 136, 142, 148, 154]; for (let z = 160.3; z < 252; z += 6.3) Z.push(z); Z.push(254.2);
-    const lay = (rows, n) => rows.slice(1).forEach((r, i) => { const s = rows[i]; for (let k = 0; k < n; k++) up4(V(at(...s, k / n), over(0.09)), V(at(...s, (k + 1) / n), over(0.09)), V(at(...r, (k + 1) / n), over(0.09)), V(at(...r, k / n), over(0.09)), GRAVEL[(i * 3 + k * 5) % 4]); });
+    const lay = (rows, n) => rows.slice(1).forEach((r, i) => { const s = rows[i]; for (let k = 0; k < n; k++) up4(V(at(...s, k / n), over(0.12)), V(at(...s, (k + 1) / n), over(0.12)), V(at(...r, (k + 1) / n), over(0.12)), V(at(...r, k / n), over(0.12)), GRAVEL[(i * 3 + k * 5) % 4]); });
     const rows = Z.map(z => [[xAt(W, z), z], [xAt(E, z), z]]); lay(rows.filter(r => r[0][1] <= 154), 5); lay(rows.filter(r => r[0][1] >= 154), 2); lay([0, 0.34, 0.67, 1].map(t => [at([-1155.4, 63.1], [-1155.6, 79.8], t), at([-1155.2, 63.1], [-1126.4, 79.8], t)]), 4);
-    const G = p => V(p, over(0.09)), k = [xAt(E, 254.2), 254.2]; tri(G([-1180, 254.2]), G([-1177.2, 256.4]), G(k), rgb(GRAVEL[1])); tri(G([-1177.2, 256.4]), G([-1175.4, 262.9]), G(k), rgb(GRAVEL[2])); }
+    const G = (p, up = 0.12) => V(p, over(up)), k = [xAt(E, 254.2), 254.2], w = [xAt(W, 254.2), 254.2], c = at(w, k, 0.5), q = [-1177.2, 256.4], g1 = rgb(GRAVEL[1]), g2 = rgb(GRAVEL[2]); tri(G(w), G(q), G(c), g1); tri(G(c), G(q), G(k), g1); tri(G(q), G([-1175.4, 262.9]), G(k), g2); }
 
   // ---- the barriers on the road, about 6 m each, and the shade cloth on them. Two stretches have only wire, and you can see in
   const open = z => (z > 141.3 && z < 149) || (z > 179.4 && z < 187.4);
@@ -163,7 +163,7 @@ export function install(T, m, { kit }) {
   // Go to and the map's tag put you on the concrete by the gate, looking at the sign with the station behind it, and say it's shut
   const s = m.spots?.()?.find(q => q.id === "station"); if (s) { const yaw = Math.atan2(-1131.4 + 1137, 101 - 105.8); s.what = SAYS; s.stand = { x: -1131.4, z: 101, yaw, pitch: 0.05 }; s.look = [-1131.4, 101, yaw]; }
   // the gravel, where you'd stand on it
-  const floor = (x, z, g) => x > -1182 && x < -1126 && z > 62 && z < 264 && inside(YARD, x, z) ? g + 0.09 : g;
+  const floor = (x, z, g) => x > -1182 && x < -1126 && z > 62 && z < 264 && inside(YARD, x, z) ? g + 0.12 : g;
   // you can't go in: the barriers, the fences and the gate, then the line between the yard and the tracks where it's fenced. And what's solid behind them
   const walls = C => { const run = (P, t) => { for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l * t / 2, z = (b[0] - a[0]) / l * t / 2; C.polygon([[a[0] + x, a[1] + z], [b[0] + x, b[1] + z], [b[0] - x, b[1] - z], [a[0] - x, a[1] - z]]); } }, box = (F, x0, x1, o0, o1) => C.polygon([kit.on(F, x0, o0), kit.on(F, x1, o0), kit.on(F, x1, o1), kit.on(F, x0, o1)]);
     run(BARRIER, 0.62); run([[-1134.87, 110], [-1133.3, 107.15]], 0.6); run(FENCE, 0.16); run(SERVO, 0.16); run(TRACKSIDE.slice(0, 5), 0.16); run(SOUTH, 0.16); run(WIRE, 0.16); C.polygon([[-1176.55, 267.4], [-1175.5, 267.4], [-1175.4, 268.4], [-1176.4, 268.55]]); run([[-1161.2, 147.8], [-1162.95, 168.2]], 0.16); run([[-1163.4, 171.7], [-1163.75, 174]], 0.16);
