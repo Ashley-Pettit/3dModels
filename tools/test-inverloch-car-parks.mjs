@@ -19,7 +19,7 @@ test("every bay in every car park is on its asphalt, off the gardens, off the st
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(!insideRing(all[i].p, ...all[j].mid) && !insideRing(all[j].p, ...all[i].mid), `${l.name}: bays ${i} and ${j}`);
     for (const b of all) assert.ok(b.length > 4.5 && b.length < 6.5, `${l.name}: a bay ${b.length.toFixed(1)} m long`);
   }
-  assert.equal(LOTS.length, 30); assert.ok(n > 380);
+  assert.equal(LOTS.length, 34); assert.ok(n > 380);
 });
 
 test("what the model has there is cut out only inside each car park, by convex rings", () => {

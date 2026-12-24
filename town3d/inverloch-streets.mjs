@@ -12,7 +12,7 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=5";    // (raise these when the files change)
+import { LOTS } from "./inverloch-lots.mjs?v=6";    // (raise these when the files change)
 import { LINES, SKIP } from "./inverloch-lines.mjs?v=4";
 import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 
@@ -222,7 +222,8 @@ function kit(THREE, m, grid, seed = 20261222) {
   // ---- a whole car park
   let nth = Math.floor(rnd() * 11);
   const lay = L => { const edge = roundRing(L.ring), gardens = (L.gardens || []).map(g => roundRing(g.ring).pts), loose = L.tone === "gravel";
-    fill(tar, edge.pts, gardens, loose ? .07 : TOP, rgb(loose ? GRAVEL : ASPHALT)); if (!loose) runKerb(edge.pts, edge.open, 1);
+    if (!L.bare) fill(tar, edge.pts, gardens, loose ? .07 : TOP, rgb(loose ? GRAVEL : ASPHALT));  // (bare: its surface is laid with the place it belongs to, as the school's is)
+    if (!loose) runKerb(edge.pts, edge.open, 1);
     // where the kerb stops at a way in, with a street close behind it: asphalt behind its last metre and a half as well, or there's a scrap of grass between the two
     if (!loose) { const n = edge.pts.length, out = outward(edge.pts, Math.sign(area(edge.pts))); for (let i = 0; i < n; i++) for (const step of [1, -1]) { if (edge.open[step > 0 ? i : (i + n - 1) % n] || edge.open[step > 0 ? (i + n - 1) % n : i] !== true) continue;
       const o = (k, d) => [edge.pts[k][0] + out[k][0] * d, edge.pts[k][1] + out[k][1] * d]; if (![.4, .7, 1].some(d => m.roadSurfaceAt(...o(i, d)) != null)) continue;
