@@ -44,6 +44,11 @@ INSET = .25
 LAID = [(-198.4, -477.7, 5.6), (-177.8, -363.4, 6.3), (-40, -190.5, 8.3), (-166.3, -443.5, 7),
         (-164.85, -453.1, 4.2), (-103.1, -293.0, 7.2), (-61.4, -241.5, 5), (-202.9, -271.6, 4.2), (-862.7, -379.2, 11.8), (-868.5, -321.2, 10.7), (-924.2, -314.1, 6.9),
         (-232.2, -1215.7, 8.6), (-221.1, -1214.05, 2.2), (-224.05, -1162.15, 8), (-208.2, -1183.85, 8.1), (-390.6, 515.6, 9.5), (-366.6, 567.5, 6.4)]
+# driveways that the rules can't tell, looked at from above: where each comes out to the kerb, and how wide it is there. Four beside a street corner, where the paving runs on round it; and the
+# ways in to two car parks, which are asphalt
+ALSO = [(691.8, -587.2, 5.5), (-711.2, 239.2, 3.3), (-1207.3, 1221.1, 3.5), (-1201.4, 1216.9, 3.1), (-997.6, 186.2, 4.4), (-276.7, -456.6, 3.4), (-282.4, -457.4, 3.4)]
+# and what they take for one: a footpath along the kerb with a car park behind it
+NOT = [(-959.7, -187.4)]
 
 T = json.loads((TOWN / "town.json").read_text(encoding="utf-8"))
 SX, SZ = T["meta"]["size"]
@@ -328,11 +333,15 @@ def find():
             continue
         p = lines[i][2](np.array([(a + b) / 2]))[0][0]
         out.append((float(p[0]), float(p[1]), float(half), "one of driveways.py's", None))
-    for x, z, w in LAID:
-        d = np.hypot(F[:, 0] - x, F[:, 1] - z)
-        i = int(d.argmin())
-        assert d[i] < 1.5, f"no kerb by the crossing at {x}, {z}"
-        out.append((float(F[i, 0]), float(F[i, 1]), w / 2 - INSET, "laid by a piece of the town", None))
+    out = [d for d in out if not any(math.hypot(d[0] - x, d[1] - z) < 2 for x, z in NOT)]
+    for how, L in (("laid by a piece of the town", LAID), ("seen from above", ALSO)):
+        for x, z, w in L:
+            if L is ALSO and any(math.hypot(d[0] - x, d[1] - z) < d[2] for d in out):
+                continue                             # (the rules can tell it now)
+            d = np.hypot(F[:, 0] - x, F[:, 1] - z)
+            i = int(d.argmin())
+            assert d[i] < 1.5, f"no kerb by the crossing at {x}, {z}"
+            out.append((float(F[i, 0]), float(F[i, 1]), w / 2 - INSET, how, None))
     return out, left
 
 

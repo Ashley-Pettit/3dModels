@@ -58,3 +58,18 @@ test("no roundabout's Give Way sign stands on one", () => {
     const d = drives.find(q => inside(q.ring, x, z)); assert.ok(!d, `the Give Way sign at ${x.toFixed(1)}, ${z.toFixed(1)} stands on the driveway at ${d?.at}: say how far back it stands in MOO_RINGS`);
   }
 });
+
+test("a house on Beaudesert Road that draws its own driveway has that one, out to the kerb, and no other", () => {
+  // (tools/moorooka/one_drive.py. The few without an outline have the plan's in the same place, a front that's paved all the way across, or a car park's way in)
+  const a = app.indexOf("const MOO_LITE = ["), rows = app.slice(a, app.indexOf("\n  ];", a)).split("\n").filter(r => / d: \[/.test(r) && !r.includes("strip: true")); let none = 0; assert.ok(rows.length > 40);
+  for (const row of rows) {
+    const { N, S, d, c = [] } = Function("return (" + row.slice(row.indexOf("{"), row.lastIndexOf("}") + 1) + ")")(), L = Math.hypot(S[0] - N[0], S[1] - N[1]), u = [(S[0] - N[0]) / L, (S[1] - N[1]) / L];
+    const at = (a, b) => [N[0] + u[0] * a + u[1] * b, N[1] + u[1] * a - u[0] * b], along = ([x, z]) => (x - N[0]) * u[0] + (z - N[1]) * u[1], middle = (d[0] + d[1]) / 2, own = drives.find(q => q.drawn && inside(q.ring, ...at(middle, 1)));
+    if (!own) { none++; continue; }
+    for (const s of [d[0] + 0.15, d[1] - 0.15]) for (const b of [0.2, 1.5]) assert.ok(inside(own.ring, ...at(s, b)), `the driveway drawn at ${N} isn't painted under all the way across`);
+    const other = drives.find(q => { if (q === own) return false; const m = q.ring.slice(3, -3), p = [(m[0][0] + m.at(-1)[0]) / 2, (m[0][1] + m.at(-1)[1]) / 2], b = (p[0] - N[0]) * u[1] - (p[1] - N[1]) * u[0]; return along(p) > 1 && along(p) < L - 1 && b < 0 && b > -14; });
+    assert.ok(!other, `the house from ${N} to ${S} has another driveway at ${other?.at}`);
+    assert.ok(!c.some(q => Math.min(q[1], d[1]) - Math.max(q[0], d[0]) < 1), `its front fence, from ${N}, is still open for another`);
+  }
+  assert.ok(none <= 8, `${none} of ${rows.length} have none of their own to the kerb: run tools/moorooka/one_drive.py`);
+});

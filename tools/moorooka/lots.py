@@ -4,7 +4,8 @@ Writes the numbers in town3d/moorooka-lots.mjs, which draws them. Change a car p
 
     python3 tools/moorooka/lots.py            work them out, check them, and write the numbers
     python3 tools/moorooka/lots.py --check    only check them, and that the file is what this writes
-    python3 tools/moorooka/lots.py --cars     put the town's parked cars in the bays (town3d/moorooka/town.json), then run tools/moorooka/versions.py
+    python3 tools/moorooka/lots.py --cars     put the town's parked cars in the bays (town3d/moorooka/town.json), then run tools/moorooka/kerb_drops.py --write (its LAID has the crossings laid here),
+                                              tidy_things.py --write (bins out of parked cars) and versions.py
     python3 tools/moorooka/lots.py --plan DIR a picture of each from above, to look at
 
 It stops if a bay is off the sealed ground, in a garden, a building, a fence or a canopy's post, over another bay, under a tree or somebody who stands there, or has less than
@@ -376,8 +377,8 @@ lot("Snap Fitness and the restaurant, off Mayfield Road", "picture", (-37, -171)
 
 # ---- behind Moorooka Mall, 139 to 147 Beaudesert Road. From above, and Street View (Radburn Lane, May 2024: nothing newer). Two yards. The first is shut off from the lane by a cream fence on a block
 # wall, and nothing's painted in it: cars nose the fence, or stand by the long wall. The way in is from Luxworth Street between the street trees: it's in deep shade from above, so where it runs is
-# partly a guess. The second is concrete, straight off the lane: a loading bay by the fence with double yellow lines, and a bay beside it nosing the brick wall. A short low fence (yards.bin) stands
-# in the middle of that one, that isn't in either picture
+# partly a guess. The second is concrete, straight off the lane: a loading bay by the fence with double yellow lines, and a bay beside it nosing the brick wall. The low fence in the middle of that one
+# (yards.bin) is in neither picture, so --cars takes it out
 M1 = Frame((-205.1, -251.1), (-201.2, -245.0), (-195, -255))  # along the lane's fence from the corner, and in from it
 M9 = Frame((-192.3, -250.6), (-168.0, -266.3), (-200, -262))  # along the long wall from the lane, and out from it
 M2 = Frame((-192.3, -250.6), (-185.6, -240.2), (-196, -244))  # along the brick wall from the corner, and out from it
@@ -805,6 +806,10 @@ def main():
     else:
         OUT.write_text(new, encoding="utf8"); print("wrote", OUT.relative_to(ROOT), len(new), "bytes")
     if "--cars" in sys.argv:
+        # a low fence (13 in yards.bin) on concrete that's laid here, or right at its edge, isn't really there. With no length the model skips it, as it does the ones driveway_things.py takes out
+        low = [i for i, q in enumerate(YARDS) if q[0] == 13 and (q[1:3] != q[4:6]).any() and any(L["laid"].buffer(.6).contains(LineString([q[1:3] / 10, q[4:6] / 10])) for L in LOTS)]
+        if low:
+            yards = np.fromfile(MOO / "yards.bin", "<i2").reshape(-1, 6); yards[low, 4:6] = yards[low, 1:3]; yards.tofile(MOO / "yards.bin"); print("wrote yards.bin:", len(low), "low fence taken off the concrete")
         if len(cars) == len(raw) // 4 and (cars.ravel() == raw).all():
             print("the cars are parked already"); return
         TOWN["cars"] = base64.b64encode(cars.astype("<i2").tobytes()).decode(); TOWN["counts"]["cars"] = len(cars)

@@ -9607,7 +9607,7 @@ const handle = async (m, post) => {
             const sx = LEN / tw, sy = H / asc, P2 = ([x, y]) => new THREE.Vector2((x - pad) * sx, (pad + asc - y) * sy);
             return outers.map(o => { const sh = new THREE.Shape(o.map(P2)); holes.filter(h => inside(o, h[0][0] + 0.5, h[0][1] + 0.5)).forEach(h => sh.holes.push(new THREE.Path(h.map(P2)))); return sh; }); })();
           const lg = new THREE.ExtrudeGeometry(traced, { depth: 0.05, bevelEnabled: false });
-          lg.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(ux, 0, uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, nz)).setPosition(...(([x, z]) => [x, G0 + BASE, z])(at(s0, -0.27))));
+          lg.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(ux, 0, uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, nz)).setPosition(...(([x, z]) => [x, G0 + BASE, z])(at(s0, -0.035))));  // (on the street side of the fence's posts, as they are: they were 22 cm further in, with the posts in front of them. Ash, 25 December 2026: "Fix fence blocking skate park sign")
           // (a touch darker than the sign's own cream, so the letters read against the hall's cream sheeting behind them: Ash, 13 December
           // 2026, "keep close to the current colour but I'm finding it a touch hard to read. Perhaps a touch darker". It was #f8e6c3,
           // with #e4573a and #f08a45 stripes)
@@ -9620,7 +9620,7 @@ const handle = async (m, post) => {
           // sign sank in the middle where the ground dips. Ash, 13 December 2026: "it doesn't sink in the middle like that". townModelGuests)
           const sign = W.invSkateSign = new THREE.Group(); TG.add(sign); sign.userData.samples = [0, 0.25, 0.5, 0.75, 1].map(t => at(s0 + (s1 + 1.6 - s0) * t, -0.1));
           sign.add(new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ roughness: .75, map: stripes, color: new THREE.Color(1.75, 1.75, 1.75) })));  // (they face away from the midday sun: lifted, so they read against the fence)
-          { const bk = new THREE.ShapeGeometry(traced); bk.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(ux, 0, uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, nz)).setPosition(...(([x, z]) => [x, G0 + BASE, z])(at(s0, -0.285))));  // (their backs are crimson)
+          { const bk = new THREE.ShapeGeometry(traced); bk.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(ux, 0, uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, nz)).setPosition(...(([x, z]) => [x, G0 + BASE, z])(at(s0, -0.05))));  // (their backs are crimson)
             sign.add(new THREE.Mesh(bk, new THREE.MeshStandardMaterial({ color: 0xa8345c, roughness: .8, side: THREE.DoubleSide }))); }
           // (in the town the skate park has its own wall, bed, bin and fence, from Rod's photos: inverloch-skate-park.mjs and inverloch-skate-corner.mjs. These are the weather view's)
           sign.userData.foot = BASE; const weatherOnly = o => { o.userData.weatherOnly = true; sign.add(o); }; if (W.invYardFence) weatherOnly(W.invYardFence);
@@ -13446,7 +13446,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=45", assets: TOWN3D, place: "inv", pre: ["town.json?v=e2ecd099", "height.png?v=fb20ec91", "ground.webp?v=ac9190cb"], ground2k: "ground-2k.webp?v=8727597a",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=46", assets: TOWN3D, place: "inv", pre: ["town.json?v=e2ecd099", "height.png?v=fb20ec91", "ground.webp?v=ac9190cb"], ground2k: "ground-2k.webp?v=8727597a",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13459,7 +13459,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=115", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=caa4f2ed", "height.png?v=368a72ad", "ground.webp?v=9aaa081c"], ground1k: "ground-1k.webp?v=bcdc67e2", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=59f7af96", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -13749,10 +13749,12 @@ const handle = async (m, post) => {
     // Inverloch on Ultra, so Auto never ran there: its crash notes, 13 December 2026. A preset picked since then is kept)
     const fresh = saved?.gv !== 2;
     const g = { gv: 2,
-      preset: !fresh && [...invGraphicsPresets, "ultra"].includes(saved?.preset) ? saved.preset : "auto",
+      preset: !fresh && [...invGraphicsPresets, "ultra-standard", "ultra"].includes(saved?.preset) ? saved.preset : "auto",
       frameTarget: saved?.frameTarget === 30 ? 30 : 60,
     };
-    if (fresh) try { localStorage.setItem(invGraphicsKey, JSON.stringify(g)); } catch {}
+    // (a phone can't have Ultra with high quality shadows, whose shadows alone are 128 MB: one that was on Ultra is on Ultra standard now. Ash, 25 December 2026)
+    const moved = g.preset === "ultra" && matchMedia("(pointer: coarse)").matches; if (moved) g.preset = "ultra-standard";
+    if (fresh || moved) try { localStorage.setItem(invGraphicsKey, JSON.stringify(g)); } catch {}
     return g;
   })();
   // parts with shared points (`indices`) laid out as plain triangles, point by point, for a model that can't take indices (Logan's)
@@ -13942,7 +13944,7 @@ const handle = async (m, post) => {
     // (aq), so the next visit opens straight on it.
     // (This replaces Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on
     // Auto once, gv 2, as the old switch is the only way anyone has fixed a level until now.)
-    const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" };
+    const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" }, PRESET_NAMES = { auto: "Auto", ...NAMES, "ultra-standard": "Ultra standard", ultra: "Ultra with high quality shadows" };
     if (seen.gv !== 2) { seen = { gv: 2, ...(seen.q ? { q: seen.q, ms: seen.ms } : {}) }; save({}); }
     // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
     // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
@@ -13966,9 +13968,19 @@ const handle = async (m, post) => {
     const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
     const best = ceiling();
     const graphics = cfg.place === "inv" ? invGraphics : null;
-    const presets = lib.qualityPresets ? ["auto", ...lib.qualityPresets] : invGraphicsPresets;
+    // Two Ultras (Ash, 25 December 2026: "I want a new graphics setting. Ultra with high quality shadows. This should be what it is today ... A mobile should not be
+    // able to select this. Then create ultra standard. On ultra standard, I want the shadows to use the lighter shadows from medium/high"). To the model both are its
+    // "ultra": Ultra standard only has a smaller picture for the sun's shadows, High's on a computer (32 MB, not 128) and Medium's on a phone (8 MB): anUltraShadow
+    const presets = lib.qualityPresets ? ["auto", ...lib.qualityPresets].flatMap(p => p !== "ultra" ? [p] : touch ? ["ultra-standard"] : ["ultra-standard", "ultra"]) : invGraphicsPresets;
     const initialPreset = graphics ? (presets.includes(graphics.preset) ? graphics.preset : "auto") : LV.includes(seen.lock) ? seen.lock : "auto";
-    let lock = initialPreset !== "auto" ? initialPreset : null;
+    let lock = initialPreset === "ultra-standard" ? "ultra" : initialPreset !== "auto" ? initialPreset : null;
+    if (lock === "ultra") NAMES.ultra = PRESET_NAMES[initialPreset];
+    // Moorooka's two Highs, as Inverloch's two Ultras (Ash, 25 December 2026: "Do the same thing for shadows that an agent is doing for Inverloch now"). Its most is High, so High with
+    // high quality shadows is High as it was, for computers only, and High standard is the same High with Medium's lighter shadows (8 MB of the graphics chip, not 32). To the model both
+    // are its "high" (anHighShadow, tools/town/shadows.py); seen.std says which was picked. A phone on High gets High standard. Auto on a computer keeps High as it was
+    const twoHighs = cfg.place === "moo", light = () => twoHighs && lock === "high" && (touch || !!seen.std), HIGHS = ["High with high quality shadows", "High standard"];
+    const nameOf = q => q === "high" && twoHighs && lock === "high" ? HIGHS[+light()] : NAMES[q];
+    const choices = [["auto", "Auto"], ...LV.flatMap(q => q === "high" && twoHighs ? [["high-standard", HIGHS[1]], ...(touch ? [] : [["high", HIGHS[0]]])] : [[q, NAMES[q]]])];
     const manual = !!lock;
     const known = LV.includes(seen.aq) ? clamp(seen.aq) : null;
     // the level it opens on: the fixed one, or what Auto settled on here before, or this device's most. Light first and then that one (as
@@ -13980,7 +13992,7 @@ const handle = async (m, post) => {
     // during a race"). Its Low is Medium's ground and buildings without the shadows and with fewer trees, so there Auto stops drawing the
     // shadows, and starts again when it's quick: nothing's built, loaded or compiled. Any other step waits for the next visit, as Logan's do
     const mooPhone = cfg.place === "moo" && touch;
-    const target = manual ? initialPreset : known || (loganPhone ? "low" : best);
+    const target = manual ? lock : known || (loganPhone ? "low" : best);
     const direct = manual || target === "low" || loganPhone || (seen.q === target && seen.ms < 5000);
     const first = direct ? target : "low";
     // Inverloch's ground is measured every 10 m on High and every 20 m on Low and Medium. A computer opens on Low and swaps High in a few seconds later, and
@@ -14021,6 +14033,8 @@ const handle = async (m, post) => {
       // 0.3 m of a street's pavement, not 0.7, so they still stand there. Ash, 13 December 2026: "Move power poles out of footpaths".
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
+      globalThis.anUltraShadow = initialPreset === "ultra-standard" ? touch ? 1024 : 2048 : 0;  // (tools/town/shadows.py)
+      globalThis.anHighShadow = light() ? 1024 : 0;  // (and Moorooka's High standard)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
@@ -14307,13 +14321,17 @@ const handle = async (m, post) => {
       } })().catch(() => {});
     // Graphics in Settings: "auto", or a level to hold. A level other than the one showing is built now and swapped in, except in Logan on a
     // phone, where it's from the next time Logan opens (Settings offers to reopen it). Returns "next" then
-    const setGraphics = async choice => {
+    // (from the one High to the other there and then: all that changes is the size of the picture its shadows are drawn on)
+    const sunSize = () => { if (!twoHighs || activeQuality !== "high") return; try { const d = cur.lgDebug?.(), n = light() ? 1024 : 2048; let sun = null; d?.scene?.traverse(o => { if (!sun && o.isDirectionalLight && o.castShadow) sun = o; });
+      if (!sun || sun.shadow.mapSize.x === n) return; sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; d.renderer.shadowMap.needsUpdate = true; cur.invalidate?.(); } catch {} };
+    const setGraphics = async pick => {
       if (!currentTown()) return false;
-      if (choice === "auto") { lock = null; globalThis.anResLock = false; save({ lock: undefined }); settledAt = performance.now(); return true; }
+      const choice = twoHighs && pick === "high-standard" ? "high" : pick;
+      if (choice === "auto") { lock = null; globalThis.anResLock = false; save({ lock: undefined }); sunSize(); settledAt = performance.now(); return true; }
       if (!LV.includes(choice)) return false;
       motion.length = 0;
-      lock = choice; globalThis.anResLock = true; save({ lock: choice }); fullSharp();
-      if (activeQuality === choice && !pendingQuality) return true;
+      lock = choice; globalThis.anResLock = true; save({ lock: choice, ...(twoHighs && choice === "high" ? { std: touch || pick !== choice || undefined } : {}) }); fullSharp();
+      if (activeQuality === choice && !pendingQuality) { sunSize(); return true; }
       if (loganPhone || (mooPhone && !inPlace(choice))) return "next";
       if (pendingQuality) return false;
       const ok = await changeQuality(choice, 0); if (ok) fullSharp(); return ok;
@@ -14321,16 +14339,16 @@ const handle = async (m, post) => {
     // what Settings says: the level showing and how sharp it's drawn, who set it, and what the next visit opens on where that differs
     const graphicsNow = () => {
       const q = pendingQuality || activeQuality, r = sharpness(), name = exploreName(cfg.place);
-      if (pendingQuality) return `Switching to ${NAMES[pendingQuality]}…`;
+      if (pendingQuality) return `Switching to ${nameOf(pendingQuality)}…`;
       const sh = r ? r.max && r.now < r.max - .05 ? `, sharpness lowered to ${r.now.toFixed(1)}× of ${r.max.toFixed(1)}× to keep it smooth` : `, at ${r.now.toFixed(1)}× sharpness` : "";
-      if (lock && lock !== q && !graphics) return `${NAMES[q]} now${sh}. Fixed on ${NAMES[lock]} from the next time ${name} opens.`;
-      let s = lock ? `Fixed on ${NAMES[q]}${sh}.` : `Auto has it on ${NAMES[q]}${sh}.`;
+      if (lock && lock !== q && !graphics) return `${NAMES[q]} now${sh}. Fixed on ${nameOf(lock)} from the next time ${name} opens.`;
+      let s = lock ? `Fixed on ${nameOf(q)}${sh}.` : `Auto has it on ${NAMES[q]}${sh}.`;
       const nxt = !lock && LV.includes(seen.aq) ? clamp(seen.aq) : null;
       if (nxt && nxt !== q) s += ` ${NAMES[nxt]} from the next time ${name} opens.`;
       if (loganPhone && !lock) s += motionText();
       return s;
     };
-    T.pair = { initialPreset, join, presets, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
+    T.pair = { initialPreset, join, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
@@ -20879,7 +20897,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -20922,7 +20940,7 @@ const handle = async (m, post) => {
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=b1e15408", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=a986a7c2", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20937,7 +20955,7 @@ const handle = async (m, post) => {
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
     const clubbing = inv ? import(new URL("inverloch-surf-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the surf club could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
-    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
+    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
@@ -20950,7 +20968,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=5" : "moorooka-gps.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=5" : "moorooka-gps.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
@@ -20958,7 +20976,7 @@ const handle = async (m, post) => {
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
-    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
+    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
@@ -20967,7 +20985,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -21135,7 +21153,7 @@ const handle = async (m, post) => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
         if (kerbAsset && m.addParts && m.insides) try { T.kerbs = kerbAsset[0].installKerbs(T, m, kerbAsset[1]); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); }  // (it looks at each piece as it goes in, for the driveways)
         const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
-        if (inv && T.pair.initialPreset === "ultra" && m.setCoastalMist) {
+        if (inv && T.pair.lock === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
           m.setCoastalMist(T.coastalMist);
@@ -27099,6 +27117,14 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Kids at the skate park", "One rolls the length of the park and back over the stepped box, with a hop off the end and a kick turn at each ramp. Watch for a minute", -191.5, -445.4, 1.14, -.06],
+    ["And one in the half pipe", "The far end, between the two quarter pipes: up one side, back down and up the other, without turning round", -214, -461.3, 2.16, -.06],
+    ["The primary school's name, in one piece", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL runs round the wall's two bends, bigger and nearer the top, as it does in Rod's photos. A step in the wall that isn't there split it INVERLO, CH PRIMARY", -160.8, -640.8, -.45, -.02],
+    ["Nobody's buried by the oval", "The people watching the footy in front of the Sand Bar stand on the grass bank. They were in it up to their chests", -284, -507, 2.2, .02],
+    ["FoodWorks' crossings stay whole", "The white stripes in the car park, and the ones by the doors, are painted on the asphalt itself. From a few metres off, on Ultra on a phone, the asphalt came up through them", -121.9, -407.6, .12, -.12],
+    ["Noticeboard: come closer to post", "The Noticeboard button shows within 3.5 m of the board. It was 7", -156.3, -370.15, -1.717, -.02],
+    ["Two Ultras: standard, and high quality shadows", "Settings > Graphics > Detail preset. Ultra standard is Ultra with the lighter shadows, and it's what a phone gets: a phone that was on Ultra has moved to it. On a computer, Ultra with high quality shadows is the Ultra you had", -160, -338, -1.13, -.06],
+    ["The skate park's letters, clear of the fence", "Reilly Street: INVERLOCH SKATE PARK stands on the street side of its fence, so the black posts only show in the gaps between the letters. They stood in front of them", -159.3, -431.3, 0.64, 0.03],
     ["The netball courts, level, from Rod's photos", "Recreation reserve: both courts are dead level, with 3.7 m between them and pale worn paint round them. They ran 1.3 m downhill and stood too close together", -198.4, -504.0, -2.271, -0.06],
     ["The courts' raised seats", "On the oval side: a ramp up to a long blue step with four white seats along it. Walk up", -203.6, -504.2, -1.329, -0.04],
     ["The courts' gates and green shelter", "The tall black fence, two gates to the skate park's path, one of them open, and the little iron shelter under the trees", -213.0, -465.2, -1.678, 0.0],
@@ -27367,10 +27393,10 @@ const handle = async (m, post) => {
     ["Use mouse or WASD only", "Google Earth style is gone from Settings, as Use mouse has all its controls now: anyone on it moves to that. The start card and Settings offer Use mouse (the default, first) or WASD", 39.2, 19.9, -1.72, 0.0],
     ["Google Earth controls in Simple", "In Sky view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Sky view", 39.2, 19.9, -1.72, 0.0],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
-    ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", -158.7, -367.62, -1.717, -0.07],
+    ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", -156.3, -370.15, -1.717, -0.02],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing notes now", -158.7, -367.62, -1.717, -0.07],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", -158.7, -367.62, -1.717, -0.07],
-    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", -158.7, -367.62, -1.717, -0.07],
+    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", -156.3, -370.15, -1.717, -0.02],
     ["No Drive me in Sky view", "The Drive me switch is gone from Sky view, on a phone and a computer: a tap or click there only moves the map now", -220.3, 29.7, 0.785, -0.05],
     ["Sky view: Google Maps controls", "On a computer, Sky view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Sky view", -220.3, 29.7, 0.785, -0.05],
     ["Driftwood teepees, bigger", "All 15 beach teepees redone like Inverloch's: 4 to 5 m round and up to 4.6 m high, 34 to 46 crooked silver driftwood limbs with broken side branches, a splayed top and seaweed caught low down", -220.3, 29.7, 0.785, -0.05],
@@ -27616,6 +27642,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Street corners tidied", "Northview Outlook at Moriac Street: the grass comes right up to the kerb. At 315 of Moorooka's 717 corners there was a black patch of old road behind the kerb. Bits of old concrete are off the lawns and verges too", 562.9, -739.7, 2.991, -0.25],
+    ["One driveway each, Beaudesert Road", "33 houses had two driveways: one with a gap in the fence, and another beside it that came from the road. Each has one now, from the road to the house", -473.8, 825.8, 2.023, -0.1],
+    ["Two Highs: standard, and high quality shadows", "Settings > Graphics > Detail. High standard is High with Medium's lighter shadows, which take a quarter of the memory, and it's what a phone gets. On a computer, High with high quality shadows is the High you had. Moorooka has no Ultra: High is its most", -209.6, -459.4, 1.4, 0.07],
     ["The ward office's forecourt, 122 Beaudesert Road", "Pale concrete now, as in Google's picture from above, with a crossing in from the road at its south end and two bays with their noses to the road", -176, -360.5, -0.852, -0.08],
     ["Snap Fitness's car park, off Mayfield Road", "Six bays along the gym's wall, one of them accessible, two against the house, a garden, and a concrete crossing in from Mayfield Road. Laid out by rule, as we have no picture of its bays", -36, -180.5, 2.373, -0.1],
     ["Parking behind the shops", "Five bays, a garden and a kerb behind 148 to 160 Beaudesert Road, off Wall Street. There are four each behind 182 to 190, Moorooka Mall and the Willow Hotel too. All laid out by rule", -108, -289, -2.678, -0.1],
@@ -27896,13 +27925,13 @@ const handle = async (m, post) => {
     { N: [-280.79, -705.18], S: [-287.61, -721.76], f: ["s",  "#efefec",  1.6], from: 5.0, d: [0.4,  3.6,  10.3] },
     { N: [-277.48, -697.09], S: [-280.79, -705.18], f: ["s",  "#eeeeea",  1.2], d: [2.8,  6.0,  9.0] },
     { N: [-227.8, -650.63], S: [-223.79, -629.64], f: ["s",  "#6a6f73",  1.6], c: [[0, 3.4]] },
-    { N: [-223.79, -629.64], S: [-220.76, -613.75], f: ["s",  "#a65a40",  0.7], d: [6.5,  9.7,  12.2], c: [[5.3, 8.7]] },
+    { N: [-223.79, -629.64], S: [-220.76, -613.75], f: ["s",  "#a65a40",  0.7], c: [[5.3, 8.7]] },
     { N: [-220.76, -613.75], S: [-217.93, -598.93], f: ["s",  "#3f5a48",  1.4] },
     { N: [-217.93, -598.93], S: [-215.1, -584.1], f: ["s",  "#a65a40",  0.7] },
-    { N: [-215.1, -584.1], S: [-212.28, -569.27], f: ["s",  "#3e6b34",  1.3], d: [0.4,  3.6,  11.3], c: [[12.1, 15.1]] },
-    { N: [-212.28, -569.27], S: [-210.69, -560.94], f: ["s",  "#a65a40",  0.7], d: [2.6,  5.8,  9.2] },
+    { N: [-215.1, -584.1], S: [-212.28, -569.27], f: ["s",  "#3e6b34",  1.3], c: [[12.1, 15.1]] },
+    { N: [-212.28, -569.27], S: [-210.69, -560.94], f: ["s",  "#a65a40",  0.7], c: [[1.2, 4.3]] },
     { N: [-209.45, -554.45], S: [-206.62, -539.62], f: ["s",  "#a65a40",  0.7], d: [0.4,  3.6,  14.0] },
-    { N: [-206.62, -539.62], S: [-204.74, -529.78], f: ["s",  "#a65a40",  0.7], d: [3.4,  6.6,  9.4], c: [[7, 10]] },
+    { N: [-206.62, -539.62], S: [-204.74, -529.78], f: ["s",  "#a65a40",  0.7], c: [[7, 10]] },
     { N: [-203.79, -524.8], S: [-200.96, -509.97], f: ["s",  "#efeee9",  1.0] },
     { N: [-200.96, -509.97], S: [-198.13, -495.14], f: ["s",  "#b5653f",  0.6], d: [11.5,  14.7,  18.0], c: [[11.7, 15.1]] },
     { N: [-198.13, -495.14], S: [-195.3, -480.32], f: ["s",  "#2b2e31",  1.4], d: [0.4,  3.6,  12.0] },
@@ -27920,13 +27949,13 @@ const handle = async (m, post) => {
     { N: [-165.44, 14.05], S: [-153.89, -4.67], f: ["s",  "#d6d0c2",  1.6] },
     { N: [-185.81, 32.14], S: [-165.44, 14.05], f: ["s",  "#9a9a92",  0.4], d: [0.4,  3.6,  10.2] },
     { N: [-136.18, 28.06], S: [-146.95, 43.72], f: ["s",  "#ecebe6",  1.2], d: [15.4,  18.6,  9.2] },
-    { N: [-197.92, 42.91], S: [-185.81, 32.14], f: ["s",  "#2f5a2c",  1.8,  "#a65a40",  0.4], d: [0.4,  3.6,  -9.5] },
+    { N: [-197.92, 42.91], S: [-185.81, 32.14], f: ["s",  "#2f5a2c",  1.8,  "#a65a40",  0.4], d: [0.4,  3.6,  9.5] },
     { N: [-210.04, 53.67], S: [-197.92, 42.91], f: ["s",  "#4a4e52",  1.6], d: [12.6,  15.8,  12.0] },
-    { N: [-146.95, 43.72], S: [-160.83, 55.35], f: ["s",  "#3a6a30",  1.6], d: [0.4,  3.6,  5.9], c: [[12.2, 15.3]] },
+    { N: [-146.95, 43.72], S: [-160.83, 55.35], f: ["s",  "#3a6a30",  1.6], d: [0.4,  3.6,  5.9] },
     { N: [-222.16, 64.44], S: [-210.04, 53.67], f: ["s",  "#8f8c86",  1.6], d: [0.4,  3.6,  17.0] },
     { N: [-160.83, 55.35], S: [-174.41, 67.16], f: ["s",  "#2f3e5a",  1.6] },
     { N: [-234.27, 75.2], S: [-222.16, 64.44], d: [0.4,  3.6,  13.2] },
-    { N: [-174.41, 67.16], S: [-187.32, 78.39], f: ["s",  "#a65a40",  0.6], d: [7.0,  10.2,  16.2], c: [[2.9, 7]] },
+    { N: [-174.41, 67.16], S: [-187.32, 78.39], f: ["s",  "#a65a40",  0.6], d: [7.0,  10.2,  16.2] },
     { N: [-187.32, 78.39], S: [-201.87, 91.04], f: ["s",  "#a65a40",  0.5], c: [[2.2, 7.1]] },
     { N: [-258.51, 96.73], S: [-246.39, 85.97], f: ["s",  "#7a4a36",  1.6], d: [0.4,  3.6,  11.1] },
     { N: [-293.81, 132.48], S: [-288.2, 122.39], f: ["s",  "#2f5a2c",  2.0] },
@@ -27934,7 +27963,7 @@ const handle = async (m, post) => {
     { N: [-305.01, 152.68], S: [-299.41, 142.58], f: ["s",  "#ecebe8",  1.6], d: [7.9,  11.1,  6.7] },
     { N: [-343.16, 221.44], S: [-337.57, 211.36], f: ["s",  "#ddd6c4",  1.4] },
     { N: [-348.75, 231.52], S: [-343.16, 221.44], f: ["s",  "#a65a40",  0.7] },
-    { N: [-354.34, 241.59], S: [-348.75, 231.52], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6], d: [7.9,  11.1,  -18] },
+    { N: [-354.34, 241.59], S: [-348.75, 231.52], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6], d: [7.9,  11.1,  18] },
     { N: [-359.93, 251.67], S: [-354.34, 241.59], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6] },
     { N: [-355.01, 319.0], S: [-357.18, 307.03], f: ["s",  "#5f7a5c",  1.8], d: [0.4,  3.6,  10.4] },
     { N: [-352.84, 330.97], S: [-355.01, 319.0], f: ["s",  "#8a5a3c",  1.6], d: [4.5,  7.7,  4.0] },
@@ -27953,18 +27982,18 @@ const handle = async (m, post) => {
     { N: [-413.43, 690.84], S: [-408.62, 676.3], f: ["s",  "#8f877a",  1.6], c: [[13, 15.3]] },
     { N: [-418.89, 707.8], S: [-413.43, 690.84], d: [7.3,  10.5,  12.9] },
     { N: [-343.81, 704.02], S: [-347.95, 718.53], f: ["s",  "#7e7468",  1.6], d: [11.5,  14.7,  18.0] },
-    { N: [-423.69, 722.71], S: [-418.89, 707.8], f: ["s",  "#8a6a4f",  1.4], d: [6.2,  9.4,  12.7], c: [[10.5, 13.8]] },
+    { N: [-423.69, 722.71], S: [-418.89, 707.8], f: ["s",  "#8a6a4f",  1.4], d: [6.2,  9.4,  12.7] },
     { N: [-347.95, 718.53], S: [-353.58, 738.26], f: ["s",  "#ecebe8",  1.7], d: [0.4,  3.6,  12.3] },
-    { N: [-429.76, 741.53], S: [-424.98, 726.7], f: ["s",  "#2f3236",  1.4,  "#a65a40",  0.5], d: [0.4,  3.6,  -12.4], c: [[2.3, 5.6]] },
-    { N: [-434.44, 756.05], S: [-429.76, 741.53], f: ["t",  "#4a5a40",  0.9], d: [11.7,  14.9,  -11.9], c: [[9.9, 13.1]] },
+    { N: [-429.76, 741.53], S: [-424.98, 726.7], f: ["s",  "#2f3236",  1.4,  "#a65a40",  0.5], d: [0.4,  3.6,  12.4] },
+    { N: [-434.44, 756.05], S: [-429.76, 741.53], f: ["t",  "#4a5a40",  0.9], d: [11.7,  14.9,  11.9] },
     { N: [-444.89, 773.37], S: [-434.44, 756.05], d: [0.4,  3.6,  6.9] },
     { N: [-451.69, 784.66], S: [-444.89, 773.37], d: [9.6,  12.8,  8.6] },
     { N: [-466.95, 809.81], S: [-458.48, 795.92], d: [12.7,  15.9,  14.9] },
     { N: [-475.33, 823.56], S: [-466.95, 809.81], f: ["s",  "#a65a40",  0.6] },
-    { N: [-483.72, 837.3], S: [-475.33, 823.56], f: ["s",  "#ecebe6",  1.0], d: [6.4,  9.6,  13.7], c: [[1.7, 5.1]] },
+    { N: [-483.72, 837.3], S: [-475.33, 823.56], f: ["s",  "#ecebe6",  1.0], d: [6.4,  9.6,  13.7] },
     { N: [-492.1, 851.05], S: [-483.72, 837.3], d: [6.5,  9.7,  7.4] },
     { N: [-371.6, 840.13], S: [-373.26, 861.16], f: ["s",  "#dcd6c6",  1.4] },
-    { N: [-500.48, 864.79], S: [-492.1, 851.05], f: ["s",  "#e6e5e0",  0.9], d: [6.4,  9.6,  9.2], c: [[0.3, 3.4]] },
+    { N: [-500.48, 864.79], S: [-492.1, 851.05], f: ["s",  "#e6e5e0",  0.9], d: [6.4,  9.6,  9.2] },
     { N: [-373.26, 861.16], S: [-374.61, 878.21], f: ["s",  "#e3e1da",  1.4] },
     { N: [-508.86, 878.54], S: [-500.48, 864.79], d: [12.5,  15.7,  5.8] },
     { N: [-374.61, 878.21], S: [-375.95, 895.27], f: ["s",  "#cfc6ae",  1.6] },
@@ -32092,12 +32121,13 @@ const handle = async (m, post) => {
     // privacy page says the app sends neither. Ash, 23 December 2026, asked if pinning should come out of the app: "yes")
     if (window.EXPLORE_APP) $p(".bd-add").remove();
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
-    // a few reads a frame: on foot within 7 m of it, the button; the notes fetched the first time you come near (and each minute after, while open)
+    // a few reads a frame: on foot within 3.5 m of it, the button (it was 7: Ash, 25 December 2026, "Halve the noticeboard distance to post things"); the notes
+    // fetched the first time you come within 7 m, so they're up by the time you can read them (and each minute after, while open)
     // (not while a thumb is on a stick: the button coming and going as you walk past, and the notes being fetched and drawn, under a held
     // thumb. A button doing that is what made an iPhone cancel the Move stick on 7 December 2026, #bsCarBtn, and it's held back the same
     // way. Ash, 14 December 2026, "This bug has happened before. Do it same way you fixed last time". It catches up once the thumbs are off)
-    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; if (P.due) { P.due = false; draw(); } const near = !!T.walk && !T.car?.in && !F.drive && Math.hypot(F.pos.x - X, F.pos.z - Z) < 7;
-      if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (near && !loaded) load(); };
+    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; if (P.due) { P.due = false; draw(); } const off = T.walk && !T.car?.in && !F.drive ? Math.hypot(F.pos.x - X, F.pos.z - Z) : 1e9, near = off < 3.5;
+      if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (off < 7 && !loaded) load(); };
     P.load = load; P.notes = () => shown();  // (for checking in the console)
     P.try = L2 => { L2.forEach((q, i) => add({ id: "try" + i, time: Math.floor(Date.now() / 1000) - i * 600, message: JSON.stringify({ k: "n", ...q }) })); loaded = loaded || 1; draw(); if (!panel.hidden) list(); };  // (to see it with notes on: BS.town.board.try([{ n, t, c }]))
     P.dispose = () => { P.dead = true; btn.remove(); panel.remove(); try { part?.remove(); } catch {} };
@@ -50374,6 +50404,11 @@ const handle = async (m, post) => {
     // put on the ground under it, so the bench was 34 cm down in the concrete. Ash, 23 December 2026: "raise chair, inside of concrete")
     const stood = { ...mesh({ roughness: 0.78 }), at: [] }, slabs = []; parts.pop();  // (slabs: the footpaths laid in front of the shops that had none, 12 cm up, or `up`)
     const bits = mesh({ roughness: 0.78 }), rnd = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
+    // Paint on the car park's aisles, laid on the asphalt by the model itself, as the streets' lines are (roadOverlay). The two crossings were thin boxes 2 cm over it, and the model draws
+    // its roads a little nearer than they are: from a few metres off, on a phone drawing less sharply, the asphalt came up through them in pieces (Ash, 25 December 2026, with a picture by
+    // FoodWorks: "View distance issue")
+    const paint = mesh({ color: new THREE.Color(INV_LINE).toArray(), unlit: true, roadOverlay: true, doubleSide: true });
+    const painted = (...ring) => { const [p, q, r, s] = ring.map(o => { const [X, Z] = block.at(...o); return [X, 0, Z]; }); paint.pos.push(...p, ...q, ...r, ...p, ...r, ...s); };
 
     // The native OSM building includes the hotel, its bottle shop, and the businesses down Ramsey.
     // Keep its footprint, collision and back tenancies. Apply only the north face and the hotel's upper floor.
@@ -50681,7 +50716,7 @@ const handle = async (m, post) => {
         for (const e of [-0.24, 0.24]) S.solid(s, 3.6 + e, 0.12, 0.08, 0.16, 0.05, 0x2a2a2a); }
       { const [x, z] = S.point(TR, 3.6); collision.box(x, z, -S.yaw, 0.8, 2.3); }
       // the zebra crossing from the doors into the car park, and the kerb along the footpath
-      for (let k = 0; k < 5; k++) S.solid(22.5, 5.9 + k * 1.0, 0.19, 3.0, 0.02, 0.5, 0xf2f2ec);  // (in line with the car park's own path. On the aisle's surface: it stands 0.16 m proud)
+      for (let k = 5.65; k < 10; k++) painted(S.point(21, k), S.point(24, k), S.point(24, k + .5), S.point(21, k + .5));  // (in line with the car park's own path)
       S.solid(L / 2, 5.3, 0.08, L, 0.16, 0.2, 0xbdbab0);
       // ---- Reilly Street, s from the south corner (0) to the north
       const Wf = face(SW[0], SW[1], NW[0], NW[1]), WL = Wf.length, wtop = through([[9, 6.05], [15, 6.55], [22, 5.5], [WL, 6.0]]), dock = through([[10, 4.2], [16, 4.6], [22, 4.0], [WL, 4.2]]);
@@ -50980,9 +51015,8 @@ const handle = async (m, post) => {
         for (let i = 1; i < cars.length; i++) { const gap = cars[i] - cars[i - 1], m = Math.max(1, Math.round(gap / P)); for (let k = 0; k < m; k++) lines.push(cars[i - 1] + gap * (k + 0.5) / m); }
         lines.forEach(u => flat(u, n, 0.1, 4.8, WHITE));
         island(cars[0] - P / 2 - 0.7, n, r * 11); island(cars[cars.length - 1] + P / 2 + 0.7, n, r * 11 + 3); });
-      // the zebra across the middle aisle, on the path from FoodWorks' doors (bars along the traffic, 3 m wide, on the aisle's surface: the
-      // model's aisles stand 0.16 m proud of the ground, roads.ts LIFT)
-      for (let k = 0; k < 5; k++) flat(69.8, -41.55 + k, 3.0, 0.5, 0xf2f2ec, 0.19);
+      // the zebra across the middle aisle, on the path from FoodWorks' doors (bars along the traffic, 3 m wide)
+      for (let n = -41.8; n < -37.5; n++) painted(at(68.3, n), at(71.3, n), at(71.3, n + .5), at(68.3, n + .5));
       // the light poles: [u, n, heads]. In the islands at the ends of the rows, and between the rows where the cars' backs meet
       const crook = new THREE.TorusGeometry(0.55, 0.055, 5, 8, Math.PI).translate(0.55, 0, 0), POLE = 0x8fb6c6;
       for (const [u, n, heads] of [[62.51, -50.45, 1], [60.2, -47.65, 2], [84.0, -47.65, 2], [77.37, -27.01, 1], [44.09, -34.08, 1], [91.48, -34.08, 1]]) {
@@ -65251,7 +65285,7 @@ float anNoise(vec2 p) {
         row.append(select); return row;
       };
       section.append(el("span", "bs-me-lbl", "Graphics"),
-        choice("Detail preset", T.pair.presets.map(p => [p, p[0].toUpperCase() + p.slice(1)]), selected, value => {
+        choice("Detail preset", T.pair.presets.map(p => [p, T.pair.PRESET_NAMES[p]]), selected, value => {
           invGraphics.preset = value;
           restart.hidden = value === T.pair.initialPreset;
         }), graphicsNowLine());
@@ -65260,7 +65294,7 @@ float anNoise(vec2 p) {
           invGraphics.frameTarget = Number(value); T.pair.setFrameTarget(invGraphics.frameTarget);
         }));
       const renderer = T.pair.cur;
-      if (T.pair.initialPreset === "ultra" && renderer.getDrivingAA && renderer.setDrivingAA) {
+      if (T.pair.lock === "ultra" && renderer.getDrivingAA && renderer.setDrivingAA) {
         const fallback = el("p", "", "This display currently uses MSAA. Your Temporal AA choice is saved.");
         const showFallback = () => { fallback.hidden = !renderer.getDrivingAA().fallback; };
         section.append(choice("Driving anti-aliasing", [["msaa", "MSAA (default)"], ["temporal", "Temporal AA"]],
@@ -65289,18 +65323,18 @@ float anNoise(vec2 p) {
       const go = el("button", "bs-me-go", `Reopen ${name} now`); go.type = "button";
       go.onclick = () => { meClose(); townModelOff(); BS.townRestart = "preset"; setTimeout(() => townModelOpen(true, place), 60); };
       const row = el("label", "", "Detail"), select = el("select");
-      for (const [v, n] of [["auto", "Auto"], ...P.LV.map(q => [q, P.NAMES[q]])]) select.add(new Option(n, v));
-      select.value = P.lock || "auto";
+      for (const [v, n] of P.choices) select.add(new Option(n, v));
+      select.value = P.chosen;
       for (const type of ["keydown", "keyup"]) select.addEventListener(type, e => { if (e.key !== "Escape") { F.held?.delete(e.code); e.stopPropagation(); } });
       const now = graphicsNowLine(() => { go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality)); });
       select.onchange = async () => { const v = select.value; select.disabled = true;
-        if (v !== "auto" && v !== P.quality && !P.oneTown) toast(`Switching to ${P.NAMES[v]}…`, 2600, true);
-        const r = await P.setGraphics(v); select.disabled = false; select.value = P.lock || "auto";
+        if (v !== "auto" && v.replace("-standard", "") !== P.quality && !P.oneTown) toast(`Switching to ${select.selectedOptions[0].text}…`, 2600, true);
+        const r = await P.setGraphics(v); select.disabled = false; select.value = P.chosen;
         if (r === false) toast("Couldn't change the graphics just now. Try again in a moment.", 3000, true);
         now.textContent = P.graphicsNow(); go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality)); };
       row.append(select);
       section.append(el("span", "bs-me-lbl", "Graphics"), row, now,
-        el("p", "", "Auto moves the detail and sharpness up and down to keep it smooth on this device. Pick Low, Medium or High to hold it there."), go);
+        el("p", "", "Auto moves the detail and sharpness up and down to keep it smooth on this device. Pick Low, Medium or High to hold it there." + (P.choices.some(c => c[0] === "high-standard") ? " High standard is High with lighter shadows, which take less memory." : "")), go);
       go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality));
       return section;
     };
@@ -65343,7 +65377,7 @@ float anNoise(vec2 p) {
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
       you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row);
-      if (place === "inv" && T.pair.initialPreset === "ultra" && m.setCoastalMist) {
+      if (place === "inv" && T.pair.lock === "ultra" && m.setCoastalMist) {
         const effects = el("div", "bs-me-sec"), mist = el("button", "bs-me-show");
         effects.append(el("span", "bs-me-lbl", "Ultra effects"));
         mist.type = "button"; mist.setAttribute("role", "switch");
@@ -69544,7 +69578,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=cc7bd63d").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=43f37b1f").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }

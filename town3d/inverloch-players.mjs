@@ -5,6 +5,8 @@
 // The uniforms are the pictures' colours in plain shapes: no club emblem, league badge, sponsor or the dress's artwork, and nobody's likeness.
 // Low memory: every player is copies of a few small shapes in the townspeople's own material (so no new shader and no pictures), worked out 30 times a
 // second and only with you near. No listeners, nothing fetched, nothing solid. A model swapped in later gets its own (frame looks for a new scene).
+// The two kids at the skate park next door go in the same way: inverloch-skaters.mjs.
+import { KIDS, MID, NEAR as KID_NEAR, SHORTS, SKIN as KID_SKIN, kidShapes, lane, pose, skater } from "./inverloch-skaters.mjs?v=1";
 
 // ---- where: the oval's middle, its long way and its half sizes to the white line (the model works them out of town.json the same way), and Bangerz's court
 export const OVAL = { x: -275.204, z: -559.304, turn: 0.30419, a: 81.1, b: 58.59 }, COURT = { x: -182.62, z: -481.56, turn: 0.177, u: -8.9, a: 7.625, b: 15.25 };
@@ -97,6 +99,7 @@ export const SHAPES = {
   short: () => shape(8).tube([[1.6, .106, .1, -.022], [1.68, .114, .12, -.012], [1.745, .085, .092, -.005], [1.77, .001, .001, 0]], () => WHITE),
   long: () => shape(8).tube([[1.57, .104, .098, -.026], [1.67, .113, .118, -.014], [1.745, .085, .092, -.005], [1.77, .001, .001, 0]], () => WHITE).tube([[1.32, .012, .012, -.175], [1.45, .032, .028, -.17], [1.66, .036, .03, -.145], [1.7, .012, .012, -.12]], () => WHITE),
   ball: () => shape(10).tube(...ball8(0, 1, 1, WHITE, 0, 0, 6)), stroke: () => { const S = shape(); S.pos.push(-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0); for (let i = 0; i < 4; i++) { S.nor.push(0, 0, 1); S.col.push(WHITE); } S.idx.push(0, 1, 2, 0, 2, 3); return S; } };
+const KID = kidShapes(shape, ball8);
 function dress([top, mid, hem], trim, bib) { const S = shape().tube([[.68, .245, .235], [.695, .243, .232], [.98, .15, .108]], (a, i) => i ? [hem, mid] : trim).tube([[.98, .15, .108], [1.16, .17, .118], [1.3, .176, .114], [1.4, .15, .095], [1.45, .072, .062]], (a, i) => Math.abs(Math.abs(a) - 90) < 10 && i < 3 ? trim : i ? top : [mid, top]).tube([[1.435, .08, .07], [1.455, .068, .06]], () => trim);
   return S.box(-.105, 1.13, .1, .105, 1.29, .135, bib).box(-.105, 1.13, -.135, .105, 1.29, -.1, bib); }
 function leg(shorts, sock, cuff, shoe, bare) { return shape(8).tube([[-.8, .042, .048], [-.6, .056, .062], [-.42, .052, .056]].slice(0, bare ? 2 : 3).map(r => bare ? [r[0] === -.6 ? -.74 : r[0], .044, .05] : r), () => sock).tube(bare ? [[-.74, .042, .048], [-.56, .056, .06], [-.4, .052, .056]] : [[-.45, .056, .061], [-.4, .055, .059]], () => bare ? SKIN : cuff).tube([[-.4, .05, .054], [-.2, .068, .07], [-.14, .074, .078]], () => SKIN).tube([[-.24, .086, .092], [.02, .084, .094]].map(r => bare && r[0] < 0 ? [-.1, .078, .084] : r), () => shorts).box(-.046, -.86, -.07, .046, -.785, .15, shoe); }
@@ -113,23 +116,28 @@ const HAIR = [0x2b1d14, 0x5a3a22, 0xc79a55, 0x171313, 0x8a5a30, 0xe0bf80, 0x3d27
 
 export function installPlayers(T, m) {
   const F = footy(), N = netball(), all = [...F.P, ...N.P], games = [[F, oval, 0], [N, court, 36]]; for (let i = 0; i < 600; i++) { F.step(1 / 30); N.step(1 / 30); }  // (twenty seconds in when you get there)
-  let room = null, group = null, K = null, meshes = [], last = 0, model = null, letters = [], on = false;
+  let room = null, group = null, K = null, meshes = [], last = 0, model = null, letters = [], on = false, riders = null;
   N.P.forEach((p, i) => { for (const s of strokes(p.job)) letters.push([36 + i, ...s]); });
   const lifeOf = scene => scene.children.find(g => g.name === "life")?.userData.life;
   // whoever the town stood on the oval goes out to the boundary to watch, and a few to the side of the court
   const watch = life => { const w = life.walkers; if (!w) return 0; const who = []; for (let i = 0; i < w.n; i++) { if (w.deck[i] || w.scale[i] < .1) continue; const [a, b] = oval.in(w.home[i * 3], w.home[i * 3 + 2]), [u, v] = court.in(w.home[i * 3], w.home[i * 3 + 2]); if (Math.hypot(a / (OVAL.a + 1.5), b / (OVAL.b + 1.5)) < 1 || Math.abs(u) < 10 && Math.abs(v) < 17) who.push(i); }
     who.forEach((i, k) => { let x, z, h; const spot = WATCH[k % WATCH.length], more = Math.floor(k / WATCH.length) * 1.1; if (spot.length === 1) { const t = spot[0] + more / 60, a = Math.cos(t) * (OVAL.a + 4), b = Math.sin(t) * (OVAL.b + 4); [x, z] = oval.out(a, b); h = oval.turn(-a, -b); } else { [x, z] = court.out(spot[0], spot[1] + more); h = court.turn(1, 0); }
-      const y = ground(x, z), s = w.scale[i]; w.home[i * 3] = x; w.home[i * 3 + 1] = y; w.home[i * 3 + 2] = z; w.len[i] = 0; (w.lie ??= [])[i] = new Float32Array(25).fill(y); w.street[i] = false;
+      const y = foot(x, z), s = w.scale[i]; w.home[i * 3] = x; w.home[i * 3 + 1] = y; w.home[i * 3 + 2] = z; w.len[i] = 0; (w.lie ??= [])[i] = new Float32Array(25).fill(y); w.street[i] = false;
       for (const q of [w.bodies, w.heads]) { put(q.instanceMatrix.array, i, h, 0, s, s, s, x, y, z); q.instanceMatrix.needsUpdate = true; } K.m.fromArray(w.bodies.instanceMatrix.array, i * 16); life.anLimbs?.(i, K.m, 0); }); return who.length; };
   const ground = (x, z) => { const g = model.groundAt(x, z), r = model.roadSurfaceAt?.(x, z); return r > g ? r : g; };
+  // (whoever watches stands on what's been laid there since: two of them were up to their chests in the bank in front of the football club's rooms. Ash, 25 December 2026: "a few ppl are inside dirt")
+  const foot = (x, z) => { const g = ground(x, z), y = T.footY?.(x, z); return y > g && y < g + 2 ? y : g; };
   const build = scene => { const life = lifeOf(scene), like = life?.walkers?.bodies; if (!like) return false; model = T.pair?.cur || m; last = 0; const Inst = like.constructor, Geo = like.geometry.constructor, IAtt = like.instanceMatrix.constructor, Att = Object.getPrototypeOf(IAtt), Color = like.material.color.constructor, tint = new Color(), Group = life.group.constructor; K = { m: like.matrix.clone() }; meshes = []; group = new Group(); group.name = "sport"; group.visible = false; on = false;
-    const make = (name, n, colour, where) => { const S = SHAPES[name](), g = new Geo(), rgb = new Float32Array(S.pos.length); S.col.forEach((c, i) => tint.set(c).toArray(rgb, i * 3)); g.setAttribute("position", new Att(new Float32Array(S.pos), 3)); g.setAttribute("normal", new Att(new Float32Array(S.nor), 3)); g.setAttribute("color", new Att(rgb, 3)); g.setIndex(new Att(new Uint16Array(S.idx), 1));
+    const make = (name, n, colour, where) => { const S = (SHAPES[name] || KID[name])(), g = new Geo(), rgb = new Float32Array(S.pos.length); S.col.forEach((c, i) => tint.set(c).toArray(rgb, i * 3)); g.setAttribute("position", new Att(new Float32Array(S.pos), 3)); g.setAttribute("normal", new Att(new Float32Array(S.nor), 3)); g.setAttribute("color", new Att(rgb, 3)); g.setIndex(new Att(new Uint16Array(S.idx), 1));
       const q = new Inst(g, like.material, n); q.name = `sport-${name}`; for (let i = 0; i < n; i++) q.setColorAt(i, tint.set(colour ? colour(i) : WHITE1)); q.instanceMatrix.setUsage(35048); q.computeBoundingSphere(); const [x, z, r] = where, s = q.boundingSphere; s.center.set(x, ground(x, z) + 1, z); s.radius = r; group.add(q); meshes.push(q); return q; };
     const O = [OVAL.x, OVAL.z, 100], C = [...court.out(0, 0), 24], B = [-240, -530, 150];  // (who's in each, so it's skipped when it's all behind you)
     K.home = make("home", 18, null, O); K.away = make("away", 18, null, O); K.homeLegs = make("homeLegs", 36, null, O); K.awayLegs = make("awayLegs", 36, null, O); K.short = make("short", 36, i => HAIR[i * 5 % 7], O);
     K.homeDress = make("homeDress", 7, null, C); K.awayDress = make("awayDress", 7, null, C); K.bareLegs = make("bareLegs", 28, i => TINT[(36 + (i >> 1)) % 6], C); K.long = make("long", 14, i => HAIR[(i * 3 + 2) % 7], C); K.stroke = make("stroke", letters.length, i => letters[i][0] < 43 ? GOLD : BLACK, C);
     K.arm = make("arm", 100, i => TINT[(i >> 1) % 6], B); K.head = make("head", 50, i => TINT[i % 6], B); K.ball = make("ball", 2, i => i ? 0xf3efd2 : 0xc8261c, B);
+    if (T.footY && T.skateBase != null) { riders ??= KIDS.map(k => skater(k, lane(k, T.footY, T.skateBase))); const Q = [...MID, 24]; K.kid = KIDS.map((k, i) => make("kid" + i, 1, null, Q)); K.thigh = make("thigh", 4, i => SHORTS[i >> 1], Q); K.shin = make("shin", 4, i => KID_SKIN[i >> 1], Q); K.kidArm = make("kidArm", 4, i => KID_SKIN[i >> 1], Q); K.board = make("board", 2, null, Q); for (const q of [...K.kid, K.board]) q.castShadow = true; roll(0); }
     life.group.add(group); P.watching = watch(life); draw(true); return true; };
+  // (the kids: a step on, then where every piece of them goes)
+  const roll = dt => { const [board, thigh, shin, arm] = [K.board, K.thigh, K.shin, K.kidArm].map(q => q.instanceMatrix.array); riders.forEach((s, i) => { if (dt) s.step(dt); pose(s, i, T.skateBase, { board, thigh, shin, arm, body: K.kid[i].instanceMatrix.array }); }); for (const q of [K.board, K.thigh, K.shin, K.kidArm, ...K.kid]) q.instanceMatrix.needsUpdate = true; };
   const draw = read => { let n = 0; for (const [g, land, from] of games) { const net = from > 0, b = g.ball; g.P.forEach((p, i) => { const id = from + i, [x, z] = land.out(p.a, p.b), h = land.turn(Math.sin(p.h), Math.cos(p.h)), s = (net ? .96 : 1.04) + (id * 7 % 5) * .015, run = net ? Math.min(.42, p.sp * .16) : Math.min(.9, p.sp * .2), sw = Math.sin(p.st) * run, f = Math.min(.16, p.sp * .028), y = ground(x, z) + (net ? .025 : .045) + Math.abs(Math.cos(p.st)) * Math.min(.07, p.sp * .014) + (p.arms === 1 && !net ? .22 : 0);
         const [body, legs, hair, k] = net ? [i < 7 ? K.homeDress : K.awayDress, K.bareLegs, K.long, i % 7] : [i < 18 ? K.home : K.away, i < 18 ? K.homeLegs : K.awayLegs, K.short, i % 18], sh = Math.sin(h), ch = Math.cos(h), sf = Math.sin(f), cf = Math.cos(f);
         put(body.instanceMatrix.array, k, h, f, s, s, s, x, y, z); put(K.head.instanceMatrix.array, id, h, f, s, s, s, x, y, z); put(hair.instanceMatrix.array, i, h, f, s, s, s, x, y, z);
@@ -144,7 +152,7 @@ export function installPlayers(T, m) {
   const P = { watching: 0, footy: F, netball: N, get group() { return group; }, get meshes() { return meshes; }, letters: letters.length,
     frame() { const scene = m.insides?.()?.scene; if (!scene) return; if (scene !== room || !group?.parent) { if (!build(scene)) return; room = scene; }
       const now = performance.now(), dt = (now - last) / 1000; if (dt < 1 / 31) return; last = now; const c = m.getCamera?.(); if (!c) return; const near = Math.min(Math.hypot(c.x + 240, c.z + 530), Math.hypot(c.x - OVAL.x, c.z - OVAL.z)) < NEAR; if (near !== on) { on = near; group.visible = near; } if (!near) return;
-      const step = Math.min(dt, .1); F.step(step); N.step(step); const [u, v] = court.in(c.x, c.z); draw(Math.hypot(u, v) < READ); } };
+      const step = Math.min(dt, .1); F.step(step); N.step(step); const [u, v] = court.in(c.x, c.z); draw(Math.hypot(u, v) < READ); if (K.board && Math.hypot(c.x - MID[0], c.z - MID[1]) < KID_NEAR) roll(step); } };
   return P; }
 const WHITE1 = 0xffffff;
 // round the boundary (the angle round it, from its east end), and beside the court (across it, along it)
