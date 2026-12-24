@@ -6175,3 +6175,27 @@ south of Wonthaggi Road. It was bare pale ground, with the model's own two-store
   (`PAINT`), and grass on the pale strip on the houses' side of Cashin Street. Give it the pictures as they were before, and put the `?v=` it prints in `app.html`.
 
 Tests: `tools/test-inverloch-estate.mjs` (sheds, trees and cars off the streets and out of each other, and how much there is to draw). The numbers from before and after are on the pull request. Not tried on a phone.
+
+## Inverloch: the Post Office corner (24 December 2026)
+
+Ash, with fifteen photos he took there at lunchtime the same day: "Add this", "To Inverloch". They show the Post Office at 68 Dixon Street (ten), Inverloch Bikes at 54 Cashin Street (four) and L.A. Auto Service at 66
+Dixon Street (one). The industrial estate had them as three plain sheds.
+
+- **`inverloch-post-office.mjs`** draws the three, on the estate's grid (u, v). In `inverloch-estate.mjs` they're marked `own: true`: it still clears the ground, lays the asphalt, grass, gravel and drive (`PAINT`, and `SLANTS` for
+  what isn't square to the streets) and parks the cars, but leaves the buildings to this.
+- **Sizes are measured, not guessed.** Each photo carries where the phone was and which way it faced. Corners picked in the photos were solved together for the camera spots and the buildings' sizes, and the solved spots
+  matched the phone's own to about half a metre (0.7 m at worst), which gave the scale. The Post Office comes out 11.6 by 14.3 m, 4.7 m to the gutter, with a 2.3 m verandah; the bike shop is 6.2 m across. The same sums straightened
+  each wall into a picture you can read metres off, so every window, sign, post box and post is where it is in the photos.
+- **Where they stand.** The mapped outlines are up to 4 m out from each other here. The Post Office is within half a metre of Microsoft's; L.A. Auto is 2.6 m further east than its own, most of the way to where the photos put it, to
+  leave room for the yard and fence between them. The road wasn't moved: it's about 3 m nearer the hedge than in life, so the lawn along Cashin Street is narrower.
+- **Heights.** The land falls 0.9 m across the Post Office's block in the model. The asphalt outside its door is built up to meet the slab (`apron`), and stops where it meets the ground, so the estate lays nothing under it
+  (`"."` in `PAINT`). `floorAt` tells the walker about it, the slab at the door, the path under the verandah and the step under the post boxes (through `T.deckAt`). `FLOOR` and `VERANDAH` are the model's own heights: look at them
+  again if its land ever changes there.
+- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, L.A. Auto's doors have the colours of their painting but not the painting, and the posters are made up. No number plates,
+  and nobody who was walking past. None of the photos is in the repo.
+- **Guesses:** the backs, L.A. Auto's far side, and what's in the yard behind the white fence (the orange digger is in the photos, but just where it stands isn't measured).
+- **Kept light:** three pieces to draw and about 7,400 triangles, with one 1024 px picture (768 on a phone) for every sign, window, brick and leaf. Nothing loads after the town opens, and nothing listens or changes as you walk.
+- **Ceilings:** the town's light from below is green, so a white ceiling came out olive. `ceil` gives them the normals of a wall instead.
+- The postie stands by the door now, and there's a card for Inverloch Bikes (its phone and website from Visit Bass Coast, which gives no hours).
+
+Tests: `tools/test-inverloch-post-office.mjs`. The flicker check round all three says "nothing flickers". Walked round and opened at desktop and phone size in a browser; not tried on a phone.

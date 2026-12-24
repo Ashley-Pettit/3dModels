@@ -20899,7 +20899,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=9" : "moorooka-shops.mjs?v=5", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=10" : "moorooka-shops.mjs?v=5", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -20946,10 +20946,11 @@ const handle = async (m, post) => {
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
-    const working = inv ? import(new URL("inverloch-estate.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
+    const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
+    const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
       globalThis.anOwnStrip = stripAsset?.gone || null; globalThis.anOwnMedian = stripAsset?.ownMedian || null; globalThis.anNoShelter = stripAsset?.noShelter || null; globalThis.anOwnPath = stripAsset?.ownPath || null; globalThis.anOwnKerb = stripAsset?.ownKerb || null; globalThis.anOwnTree = stripAsset?.ownTree || null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
@@ -20964,7 +20965,7 @@ const handle = async (m, post) => {
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
       if (crossAsset) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || crossAsset.ownIslands(x, z); }  // (the hotel junction's, which it draws itself)  // (the model asks as it places its people, and as it paints its centre lines)
       for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
-      for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
+      for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset, postAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
       if (inv) clearLatLon.push({ lat: -38.634279488, lon: 145.709930402, r: 0.16 }); // 8 The Mews: seeded trunk 38069 inside the walls.
       // 45 Meanderri Drive. These two positions are inside the dated roof and the fitted walls.
@@ -21357,6 +21358,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) try { mine.push(invWestJetty(T, BS.B.THREE)); } catch (e) { console.warn("Inverloch: the west jetty could not be added", e); }
         if (inv) try { invTimberPier(T); } catch (e) { console.warn("Inverloch: the timber pier's deck could not be added", e); }
         if (estateAsset && m.addParts) try { T.estate = estateAsset.installEstate(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: the industrial estate could not be added", e); }  // (its yards before the cars parked in them)
+        if (postAsset && m.addParts) try { const P = T.postCorner = postAsset.installPostOffice(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }), deck = T.deckAt; T.deckAt = (x, z) => P.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the Post Office corner could not be added", e); }
         if (streetsAsset && m.addParts) try {
           const o = { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }, R = T.invRamp = streetsAsset.installRamp(BS.B.THREE, m, o), before = T.deckAt;
           T.deckAt = (x, z) => before?.(x, z) ?? R.deckAt(x, z);  // (over the rocks beside it)
@@ -27037,6 +27039,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Post Office, from your photos", "Dixon and Cashin Streets, from the fifteen photos: white front with its porch, windows and red signs, the yellow bay by the door, the arrow out to Cashin Street, the hedge and the rocks. The postie is by the door now", -1162.4, -610.3, -0.857, 0.03],
+    ["The post boxes under the verandah", "Round the Cashin Street side of the Post Office: walk along the path between the hedge and the wall of black boxes, past the red posting box. The step under them and the asphalt by the door are at their own heights, so you step up onto them", -1156.2, -616.3, -0.295, -0.02],
+    ["Inverloch Bikes, and the bike on its sign", "54 Cashin Street: the black shop with its verandah, grey blind and slant of teal, and out the front the teal bike with a basket of flowers on the BIKE HIRE sign, in the black planter. Tap the shop for its phone and website", -1157.5, -645.5, -1.135, 0.03],
+    ["L.A. Auto Service, 66 Dixon Street", "Next door to the Post Office: the painted doors in blue and red earth, the brown brick, its sign by the wattle, the drum letterbox, and the cars out the front (they drive)", -1131.4, -596.9, -0.137, 0.03],
     ["The industrial estate, with its sheds and yards", "Off Wonthaggi Road by Mitre 10: Cashin, Bear, McIntosh and Dixon Streets have their real sheds, signs, fences, boats, trees and yards now, on grass and asphalt where it was bare. You're on Bear Street. Try Sky view over it too, and the parked cars drive", -984.2, -972.2, 2.700, 0.03],
     ["Tap a business in the industrial estate", "Walk up to one and tap it for its phone, hours and website: 25 more of them, from the marine shops to the winery, the gym and the mechanics. Go to, up the right, finds them by name too. This is McCall's, on Cashin Street", -1138.4, -786.4, -0.991, 0.04],
     ["No more old town after a crash", "If the phone closes the page and brings back an old saved copy, it goes to the latest version by itself while the loading screen is up. The number at the bottom right should be the one Claude gave you. Once you're in the town it never reloads on you", -184.5, -350.2, -0.46, 0.04],
@@ -27384,7 +27390,7 @@ const handle = async (m, post) => {
     ["The footpath and the arcade on A'Beckett Street", "The shops east of Reilly Street stand back 3 m, so there's a footpath under their verandahs (the cars parked against the walls), and the arcade walks through from A'Beckett Street to the supermarket's car park", -124.8, -343.4, -0.337, 0.04],
     ["Power poles by the kerb", "The power poles stand 0.6 m behind the kerb now, in the nature strip, not 2.5 m out on the footpaths (here by the Espy, and down every street round the town centre)", -66.0, -336.5, 1.453, -0.05],
     ["Lamps and trees off the footpaths", "In the town centre the teal lamps and the gums stand off the footpaths now: back on the lawn in front of The Hub, and out past the kerb in a little bed in front of the shops, where no car parks", -200.8, -349.4, 0.0, 0.05],
-    ["The postie at the post office", "The postie stands out the front of Australia Post's Inverloch post office, 68 Dixon Street, facing the street (not on the plaza by the clock). The GPS has it too", -1147.5, -589.0, -0.13, -0.05],
+    ["The postie at the post office", "The postie stands by the door of Australia Post's Inverloch post office, 68 Dixon Street, facing the street (not on the plaza by the clock). The GPS has it too", -1151.4, -604.5, -0.018, -0.05],
     ["Popular places on the GPS", "Open the GPS: Popular places lists the pier, the boat ramp, the surf beach, the Glade, the Environment Centre, the Hub, the Espy, FoodWorks, the post office, the skate park and more, nearest first", 340.0, -150.0, -0.6, -0.05],
     ["No upside-down boards outside the shops", "The sandwich boards out the front of the shops on A'Beckett Street are gone: they leant the wrong way, like upside-down Vs. Vendors talk only when you're right up close now (1.2 m on foot), and the hydrants in Pipes are a tenth the size", -150.0, -347.5, 3.14, -0.02],
     ["Netball courts at the Recreation Reserve (Bangerz)", "Bangerz's two blue netball courts by Reilly Street, with their markings, four goals and the fence on the Reilly side", -160.0, -470.0, 1.096, -0.12],
@@ -36717,13 +36723,8 @@ const handle = async (m, post) => {
           T.invChemist = { x, z, yaw: Math.atan2(x - fx, z - fz) }; } }
       // where Inverloch's postie stands (Ash, 12 December 2026: letters picked up in every town, not only at the Moorooka Post Office): out
       // the front of the post office, Australia Post's Inverloch LPO at 68 Dixon Street (Ash, 13 December 2026: "Move the postie to to post
-      // office in Inverloch"; the address from Australia Post's listings, October 2026, placed by Esri's geocoder at -38.631467, 145.716832).
-      // On the post office's side of Dixon Street, 6.5 m from the middle of the road, facing it. Just the postie: no post office is drawn.
-      // (It stood on the plaza by the clock, where there's no post office)
-      { const [ax, az] = m.fromLatLon ? m.fromLatLon(-38.631467, 145.716832) : [-1146.6, -614.2], R = [[-1030.9, -581.1], [-1166.5, -598.5]];  // (Dixon Street there, town.json)
-        const dx = R[1][0] - R[0][0], dz = R[1][1] - R[0][1], L = Math.hypot(dx, dz), t = ((ax - R[0][0]) * dx + (az - R[0][1]) * dz) / (L * L), rx = R[0][0] + dx * t, rz = R[0][1] + dz * t;
-        const nl = Math.hypot(ax - rx, az - rz) || 1, x = rx + (ax - rx) / nl * 6.5, z = rz + (az - rz) / nl * 6.5;
-        T.invPostie = { x, z, yaw: Math.atan2(x - rx, z - rz) }; }
+      // office in Inverloch"), by its door and facing the street now that it's been drawn from his photos (inverloch-post-office.mjs, 24 December 2026)
+      T.invPostie = { x: -1151.29, z: -613.29, yaw: 3.01 };
       if (pie) { const mx = (pie[0] + pie[2]) / 2, mz = (pie[1] + pie[3]) / 2; standAt("the bakery", mx + pie[4] * 27, mz + pie[5] * 27, (pie2[0] + pie2[2]) / 2, (pie2[1] + pie2[3]) / 2, 0.06); }
       standAt("the war memorial", TOWN_MEMORIAL[0] + 1.5, TOWN_MEMORIAL[1] - 11, TOWN_MEMORIAL[0], TOWN_MEMORIAL[1], 0.05);
       // the library, from out the front of it; and the shops, from the middle of A'Beckett Street looking along both rows past the bakery
