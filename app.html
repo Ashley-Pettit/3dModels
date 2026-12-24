@@ -2035,8 +2035,8 @@ body.bstown:has(#bsKeys:not([hidden])) #bsFlyTip { display: none !important; }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-grip { right: auto; left: calc(50% + 8px); transform: none; bottom: calc(116px + env(safe-area-inset-bottom)); }
   body.bspossum .bs-fly-x.bs-plant { left: calc(50% - 8px); transform: translateX(-100%); } }
 /* and Chat stands between them when someone's about: Plant and Grippy (the pigeon's Coo and Nest too) move out to either side of it. It sat
-   under both (Ash, 16 December 2026: "fix btns") */
-@media (hover: hover) and (pointer: fine) { body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-grip { left: calc(50% + 38px); }
+   under both (Ash, 16 December 2026: "fix btns"). Only in a narrow window since 24 December 2026: Chat's top left otherwise */
+@media (hover: hover) and (pointer: fine) and (max-width: 759px) { body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-grip { left: calc(50% + 38px); }
   body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-plant, body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-coo { left: calc(50% - 38px); } }
 /* on a phone Chat takes Plant's place, in the middle above Human, so with someone about Plant goes up one, to where its own choices open (a
    phone on its side has Chat at the bottom edge, clear of it already) */
@@ -2393,6 +2393,19 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-emotes .bs-emote-chat { grid-column: 1 / -1; text-align: center; background: #fff; color: #1b1830; }
 .bs-emotes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-height: 560px) { .bs-emotes { grid-template-columns: repeat(4, auto); } }
+/* On a computer: Emote and Chat are top left, in the row beside Settings and Invite, and Emote's menu opens under them (Ash, 24 December 2026: "On pc
+   only move emote and chat the the top left"). Phones keep them in the middle at the bottom, and so does a window too narrow for the row (under
+   760 px, or under 1000 px in a race, whose card is along the top) */
+@media (hover: hover) and (pointer: fine) and (min-width: 760px) {
+  body:not(.bsracing) .bs-fly-x.bs-emote, body:not(.bsracing) .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
+  body:not(.bsracing) .bs-fly-x.bs-emote:not([hidden]) ~ .bs-fly-x.bs-chat { left: 188px !important; }
+  body:not(.bsracing) .bs-emotes { left: 108px; top: calc(64px + env(safe-area-inset-top)); bottom: auto; transform: none; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) {
+  body.bsracing .bs-fly-x.bs-emote, body.bsracing .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
+  body.bsracing .bs-fly-x.bs-emote:not([hidden]) ~ .bs-fly-x.bs-chat { left: 188px !important; }
+  body.bsracing .bs-emotes { left: 108px; top: calc(64px + env(safe-area-inset-top)); bottom: auto; transform: none; }
+}
 .bs-keys-now { margin: 0; font-weight: 700; }
 .bs-keys-now:empty { display: none; }
 .bs-keys dl, .bs-keys-q, .bs-keys-h { display: none; margin: 0; }
@@ -12827,7 +12840,8 @@ const handle = async (m, post) => {
           if (seg3) card.append(el("p", "bs-wel-lbl", "Where to start"), seg3);
           const seg2 = el("div", "bs-wel-seg"); seg2.setAttribute("role", "radiogroup"); seg2.setAttribute("aria-label", "Start in");
           const opt2 = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { sv = v; draw2(); }; return b; };
-          const sEx = opt2("explore", "Explore", "On foot, in the street"), sFr = opt2("free", "Free view", "The whole town from above. Explore takes you down to the street");
+          // (named On foot and Sky view here: Ash, 24 December 2026, "Update start in to be On foot or sky view". The switch at the top is still Explore and Free view)
+          const sEx = opt2("explore", "On foot", "Down in the street, to walk around"), sFr = opt2("free", "Sky view", "The whole town from above. Explore takes you down to the street");
           const draw2 = () => { sEx.setAttribute("aria-checked", String(sv === "explore")); sFr.setAttribute("aria-checked", String(sv === "free")); }; draw2();
           seg2.append(sEx, sFr); card.append(el("p", "bs-wel-lbl", "Start in"), seg2);
           // (the arrow keys move between the two choices in each group, as radio buttons do)
@@ -26821,6 +26835,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", 39.2, 19.9, -1.72, 0.0],
+    ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", 39.2, 19.9, -1.72, 0.0],
     ["People walk on the paving", "People walking past the shops had their feet down in the concrete where the paving is laid over the ground: outside FoodWorks, along Reilly and Williams Streets and at about 150 places in town. They walk on top of it now", -111, -434.5, 0.888, -0.1],
     ["A shorter loading screen", "Reload the page: after 'Nearly there' it goes as soon as the town is running smoothly, 8 seconds at the very most (it was 15, and never less than 5). Then walk off and turn right round straight away: it should still be smooth", 39.2, 19.9, -1.72, 0.0],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
@@ -27185,6 +27201,8 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", 5754.2, -13194.7, 0.292, -0.05],
+    ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", 5754.2, -13194.7, 0.292, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 5754.2, -13194.7, 0.292, -0.05],
@@ -27286,6 +27304,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", -168.7, -278.9, 0.265, -0.05],
+    ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", -168.7, -278.9, 0.265, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -212.6, -465.1, 2.03, 0.04],
     ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", -168.7, -278.9, 0.265, -0.05],

@@ -1374,7 +1374,7 @@ driving it, other players starting, and the ordinary weather view. Not checked o
   takes it over (`P.take`): it leaves the traffic and is yours, like the golden car, for the rest of the visit.
 - **Emotes** work with no one else about (they used to do nothing), and as a construction worker you see yourself do
   them (`townEmotePose`, shared with other players' figures). The Emote button shows for Ash, or while another player is
-  in town, and sits just under Get in the car, between the sticks.
+  in town, and sits just under Get in the car, between the sticks (on a computer it's top left beside Settings and Invite, with Chat, since 24 December 2026).
 
 ## Seeing the person next to you, and Pandy at 24 Beaudesert Road (15 November 2026)
 
