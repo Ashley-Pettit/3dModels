@@ -494,7 +494,9 @@ const STREETS = { kensal, evesham, lucy, unwin, dexter, baldock };
 
 export function install(T, m, { kit }) {
   let H = null, seen = null; const probes = Object.values(SITES).flatMap(s => Object.values(s).map(q => q.p[0])), probe = () => probes.map(([x, z]) => m.groundAt(x, z));
-  const draw = () => { const all = []; for (const [name, fn] of Object.entries(STREETS)) try { const K = kit.kit(m), W = works(K, kit, m); K.piece(() => fn(W)); all.push(...W.parts(K.out)); } catch (e) { console.warn(`Moorooka's workshops: ${name} couldn't be drawn`, e); } H?.remove?.(); H = all.length ? m.addParts(all) : null; seen = probe(); };
+  // (a street's pictures are all copied onto one, so what they were painted on is let go straight away: an iPhone hasn't much room for them)
+  const letGo = () => { for (const c of [...album.values(), ...[...toned.values()].flatMap(v => Object.values(v))]) c.width = c.height = 0; album.clear(); toned.clear(); };
+  const draw = () => { const all = []; for (const [name, fn] of Object.entries(STREETS)) try { const K = kit.kit(m), W = works(K, kit, m); K.piece(() => fn(W)); all.push(...W.parts(K.out)); } catch (e) { console.warn(`Moorooka's workshops: ${name} couldn't be drawn`, e); } finally { letGo(); } H?.remove?.(); H = all.length ? m.addParts(all) : null; seen = probe(); };
   draw();
   const walls = C => { for (const s of Object.values(SITES)) for (const q of Object.values(s)) C.polygon(q.p); const run = (a, b, t) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l * t, z = (b[0] - a[0]) / l * t; C.polygon([[a[0] + x, a[1] + z], [b[0] + x, b[1] + z], [b[0] - x, b[1] - z], [a[0] - x, a[1] - z]]); };
     for (const fs of Object.values(FENCES)) for (const [, pts] of fs) for (let i = 0; i + 1 < pts.length; i++) run(pts[i], pts[i + 1], .08); for (const bs of [...Object.values(BLOCKS), ...Object.values(CONTAINERS).map(c => c.map(([x, z, deg]) => [x, z, 3.03, 1.22, deg]))]) for (const [x, z, l, w, deg] of bs) { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); C.polygon([[-l, -w], [l, -w], [l, w], [-l, w]].map(([f, r]) => [x + c * f - s * r, z + s * f + c * r])); } };
