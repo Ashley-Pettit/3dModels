@@ -262,6 +262,9 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
    (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
 @media (prefers-reduced-motion: reduce) { .ex-load i, .bs-hires i { animation: exspin 1.6s linear infinite !important; } }
+.ex-load-go { margin-top: 4px; padding: 11px 26px; border: 0; border-radius: 999px; background: #ffd36b; color: #12324d; font: 700 1rem var(--ui); cursor: pointer; }  /* (Try again, when the town still isn't there) */
+.ex-load-go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.ex-load.pic .ex-load-go { position: absolute; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); margin: 0; transform: translateX(-50%); text-shadow: none; }
 /* the lines under the name, one on top of the other: exLines fades them in turn */
 .ex-load small.lines { display: grid; justify-items: center; opacity: 1; } .ex-load small.lines > span { grid-area: 1 / 1; opacity: 0; }
 .ex-load .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -3642,7 +3645,8 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     Inverloch: ["Loading. This takes a few seconds", "Winding the Rotary clock", "Good things take time", "Filling the inlet", "Putting the bins out", "Parking the fire truck", "Finding a spot on A'Beckett Street", "Raking the sand", "Waking the dinosaur", "Still going, not long now"],
     Moorooka: ["Loading. This takes a few seconds", "Lining up the cars on Beaudesert Road", "Good things take time", "Putting a joke on the vet's sign", "Letting the possum out", "Mowing the lawns", "Hanging up the shop signs", "Planting the street trees", "Still going, not long now"],
     Logan: ["This takes a few seconds", "Laying out the streets", "Good things take time", "Placing the buildings", "Planting the trees", "Shaping the ground", "Still loading, not long now"] },
-    EX_NEARLY = ["Nearly there: getting the streets ready", "Almost there", "Just the last bits to go", "Sharpening the view", "Any second now", "Thanks for waiting"];
+    EX_NEARLY = ["Nearly there: getting the streets ready", "Almost there", "Just the last bits to go", "Sharpening the view", "Any second now", "Thanks for waiting"],
+    EX_SLOW = ["This is taking longer than usual", "Still loading. A slow connection can do this"];  // (with a Try again button, once it's been 45 s)
   // Each line is there from the start and fades in and out by itself, all of one length and set going together: the page is too busy building the town to change the words
   // for seconds at a time, and the browser goes on drawing these without it, as it does the ring
   const exLines = (d, list) => { const sm = d.querySelector("small"), n = list.length, at = t => t / (n * EX_SAY); sm.className = "lines"; sm.setAttribute("aria-hidden", "true"); d.querySelector(".say").textContent = list[0];
@@ -13676,7 +13680,7 @@ const handle = async (m, post) => {
     //    Logan, whose first draw is the phone's worst moment for memory (11 December 2026).
     // 4. Then 2 s with no hitch, as before
     const LOAD_MAX = 15000, LOAD_MIN = 5000, GLADE_MAX = 10000, FRAMES = 120, TURNS = cfg.place === "logan" ? 0 : 8;
-    { let onAt = 0, last = "", still = 0, raf = 0, prev = 0, drawn = 0, turn = 0; const ft = [], stage = $("bsTown");
+    { let onAt = 0, last = "", still = 0, raf = 0, prev = 0, drawn = 0, turn = 0, waited = 0, seen = Date.now(), retry = null; const ft = [], stage = $("bsTown");
       const tick = t => {
         if (drawn && turn < TURNS * 3) { turn++; T.lookOff = (Math.floor(turn / 3) % TURNS) * 2 * Math.PI / TURNS; prev = 0; }  // (three frames each way)
         else { if (prev) { ft.push(t - prev); if (ft.length > FRAMES) ft.shift(); } prev = t; }
@@ -13687,7 +13691,16 @@ const handle = async (m, post) => {
         // The note itself still goes quietly to ntfy, CRASH_NTFY)
         if (BS.lastCrash?.p === cfg.place) BS.lastCrash = null; };
       const watch = () => {
-        if (BS.town !== T || T.dead || !exLoad || Date.now() - t0 > (cfg.wait || 45000)) { done(); return; }
+        // (this town's gone. If it's starting itself again (T.again, from townModelOn's fail) or another has opened, the loading screen is theirs now: this
+        // one used to take it down, and left you on the bare sticks. Ash, 24 December 2026: "Bug, Inverloch opened like this")
+        // (the page's first paint goes, as it always has at a restart: it hides the town under the loading screen, and the second try sat a long time on "Nearly there")
+        if (BS.town !== T || T.dead) { if (T.again) document.getElementById("exBoot")?.remove(); if (BS.town && BS.town !== T) { cancelAnimationFrame(raf); if (!BS.town.on) stage.style.visibility = ""; return; } if (Date.now() < (T.again || 0)) { setTimeout(watch, 120); return; } done(); return; }
+        if (!exLoad) { done(); return; }
+        // (45 s, or Logan's 90, and still no town: it stays up and offers Try again. It used to lift all the same, onto a blank screen with the sticks. Only time
+        // spent looking at it counts: the phone stops the page while you're in another app, and coming back counted all of that)
+        { const now = Date.now(); if (!document.hidden) waited += Math.min(now - seen, 1000); seen = now; }
+        if (!T.on && !retry && waited > (cfg.wait || 45000)) { exLines(exLoad, EX_SLOW); retry = document.createElement("button"); retry.type = "button"; retry.className = "ex-load-go"; retry.textContent = "Try again"; retry.onclick = () => location.reload(); exLoad.appendChild(retry); }
+        if (T.on && retry) { retry.remove(); retry = null; }
         if (T.on) { const F = BS.fly, at = performance.now();
           if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); exCrumb("drawing"); if (exLoad) exLines(exLoad, EX_NEARLY); T.gladeLoad?.early?.(); }
           const k = F ? [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch].map(v => v.toFixed(2)).join() : "";
@@ -19827,9 +19840,9 @@ const handle = async (m, post) => {
       // whole page loads again, which frees all its memory, and puts you back too (once in 5 minutes: an3d-reload). Only then does Explore close
       // and say why, as it does when the town never got going at all (no connection, or a browser that can't draw it).
       if (NO_NEWS) { const now = Date.now(), again = now - (BS.townRestartAt || 0) > 60000; BS.townRan ||= T.on; T.keepHere?.(); townModelOff();
-        if (again) { BS.townRestartAt = now; BS.townRestart = "crash"; setTimeout(() => townModelOpen(true, T.which), 60); return; }
+        if (again) { T.again = now + 3000; BS.townRestartAt = now; BS.townRestart = "crash"; setTimeout(() => townModelOpen(true, T.which), 60); return; }
         let reload = false; try { reload = BS.townRan && now - (+sessionStorage.getItem("an3d-reload") || 0) > 5 * 60000; if (reload) sessionStorage.setItem("an3d-reload", String(now)); } catch { reload = false; }
-        if (reload) { exLoadShow(exploreName(T.cfg.place)); location.reload(); return; }
+        if (reload) { T.again = now + 15000; exLoadShow(exploreName(T.cfg.place)); location.reload(); return; }
         bsFlyOff(); toast(msg, 6000, true); return; }
       toast(msg, 6000); townModelOff(); jump.hidden = old.jump; jump.textContent = old.jumpText; jump.onclick = old.jumpClick; tip.textContent = old.tip; };  // carry on in the weather's own town
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
@@ -26819,6 +26832,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", -184.5, -350.2, -0.46, 0.04],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 39.2, 19.9, -1.72, 0.0],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 39.2, 19.9, -1.72, 0.0],
@@ -27181,6 +27195,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", 5754.2, -13194.7, 0.292, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 5754.2, -13194.7, 0.292, -0.05],
@@ -27282,6 +27297,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", -212.6, -465.1, 2.03, 0.04],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -212.6, -465.1, 2.03, 0.04],
     ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", -168.7, -278.9, 0.265, -0.05],
