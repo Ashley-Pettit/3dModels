@@ -208,6 +208,9 @@ svg{flex:none}
 
 /* ---------- hero: the sky over Moorooka, set by Brisbane's clock ---------- */
 .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:calc(100vh + 1px);min-height:calc(100svh + 1px);color:#fff;background:var(--sky-0);padding-top:calc(var(--top-h) + env(safe-area-inset-top) + 22px)}
+@media (max-width:699px){#empty .aj .bub{flex:none;padding-left:clamp(7px,3vw,13px);padding-right:clamp(7px,3vw,13px);font-size:clamp(12.5px,3.65vw,15px)}#empty .aj .bubbles{gap:4px}}@media (max-width:359px){#empty .aj .bub{padding-left:5px;padding-right:5px;font-size:12px}#empty .aj .bubbles{gap:3px}}   /* (three tabs fit the box: "Look something up" stuck out past it) */
+.yours{margin:14px 0 6px;padding-left:22px;display:grid;gap:8px;font-size:15px}
+html.fit .hero{min-height:calc(var(--win) + 1px)}   /* (a phone: the height the window had when it opened, see fitHome) */
 .hero[data-sky=dawn]{--sky-0:#2A3570;--sky:linear-gradient(180deg,#2A3570 0%,#5B5196 36%,#C9778B 62%,#F2A17E 80%,#FBD3A6 100%);--far:#93688F;--back:#5F4679;--mid:#352A5C;--near:#201A42;--jac:#7A62B4;--orb:#FFEBC8;--glow:255,196,140}
 .hero[data-sky=day]{--sky-0:#1B5FB8;--sky:linear-gradient(180deg,#1B5FB8 0%,#337FD4 40%,#86C0EE 72%,#DCEEF8 100%);--far:#7DAFC8;--back:#417F92;--mid:#1C5754;--near:#113B39;--jac:#8C74CC;--orb:#FFF8DE;--glow:255,248,214}
 .hero[data-sky=dusk]{--sky-0:#211C52;--sky:linear-gradient(180deg,#211C52 0%,#4A2E7E 34%,#A9497F 58%,#EE7F5C 78%,#FBC47F 100%);--far:#8A3F78;--back:#592B69;--mid:#321B4F;--near:#1D1036;--jac:#6B46A6;--orb:#FFDDA8;--glow:255,172,96}
@@ -332,7 +335,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .bub.hot:hover{background:#F1F7F3}
 .bub .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.28);font-size:12px;font-weight:700}
 @keyframes glide{from{transform:translate(-30px,6px)}to{transform:translate(60px,-8px)}}
-.main.is-home .top{position:fixed;left:0;right:0;background:var(--bg);transition:background var(--t),color var(--t)}
+.main.is-home .top{position:fixed;left:0;right:0;background:var(--bg)}
 .main.is-home .top:not(.scrolled){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
 .main.is-home .top:not(.scrolled) .icon-btn{color:#fff}
 .main.is-home .top:not(.scrolled) .icon-btn:hover{background:rgba(255,255,255,.14)}
@@ -773,10 +776,10 @@ The same box sits on the home page and at the top of Local jobs. */
 /* ---------- every page is a place in the suburb: the shops' wall, a hall's enamel signs, the noticeboard, a stamp card, name tags ----------
    Each has its own flat ground, the way each part of the 3D town does, with cream boards standing on it. */
 .main.on-page{--ground:#1E4B3A;--on:#FFF9EC;--on-2:rgba(255,249,236,.84);--rule:rgba(255,249,236,.16);--hot:#F0663A;background:var(--ground);min-height:100dvh}
-.main[data-page=community]{--ground:#651B30}                                                             /* Queensland maroon */
-.main[data-page=todo]{--ground:#46357C}                                                                  /* jacarandas */
-.main[data-page=local]{--ground:#E6DAC1;--on:#1C1917;--on-2:#554C41;--rule:rgba(28,25,23,.14)}           /* a rendered shop wall */
-.main[data-page=meet]{--ground:#FFC72E;--on:#1C1917;--on-2:#493808;--rule:rgba(28,25,23,.16)}
+.main[data-on=community]{--ground:#651B30}                                                             /* Queensland maroon */
+.main[data-on=todo]{--ground:#46357C}                                                                  /* jacarandas */
+.main[data-on=local]{--ground:#E6DAC1;--on:#1C1917;--on-2:#554C41;--rule:rgba(28,25,23,.14)}           /* a rendered shop wall */
+.main[data-on=meet]{--ground:#FFC72E;--on:#1C1917;--on-2:#493808;--rule:rgba(28,25,23,.16)}
 .main.on-page .top{background:var(--ground);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--on)}
 .main.on-page .top.scrolled{box-shadow:0 1px 0 var(--rule)}
 .main.on-page .top .icon-btn{color:var(--on)}
@@ -1273,7 +1276,7 @@ html.held .joke *{animation:none!important}
   <div class="side-foot">
     <button class="promo" id="promo" hidden>Get the app</button>
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v6.8 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v6.9 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1553,7 +1556,8 @@ let page = "chat";
 function showPage(p){
   page = p;
   for(const k of Object.keys(PAGES)) $("#p-"+k).hidden = (k!==p);
-  $("#main").classList.toggle("on-page", p!=="chat"); $("#main").dataset.page = p; $("#main").classList.toggle("on-jobs", p==="jobs"); syncHome();
+  $("#main").classList.toggle("on-page", p!=="chat"); $("#main").dataset.on = p;   /* (not data-page: that's what the buttons that go to a page have, so any tap on the page, the menu button too, counted as one) */
+   $("#main").classList.toggle("on-jobs", p==="jobs"); syncHome();
   $("#title .brand").innerHTML = `${MARK}<span>Hey Moorooka</span>`;
   document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("on", b.dataset.page===p)); syncNav();
   document.querySelectorAll(".recent").forEach(b=>b.classList.toggle("on", p==="chat" && current && b.dataset.chat===current.id));
@@ -1590,12 +1594,18 @@ function onScroll(){
   if(typeof syncTheme === "function") syncTheme();
 }
 window.addEventListener("scroll", onScroll, {passive:true});
-/* Keep the composer above the on-screen keyboard (iOS keeps the layout viewport the same size, so bottom:0 sits under it). */
-if(window.visualViewport){
-  const vv = window.visualViewport;
-  const kb = () => { const h = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)); document.documentElement.style.setProperty("--kb", (h > 60 ? h : 0) + "px"); };
-  vv.addEventListener("resize", kb); vv.addEventListener("scroll", kb);
+/* On a phone the street fills the window as it was when you opened the page, and stays that size (Ash, 24 December 2026: "There is something odd
+happening with scrolling up and down"). In Edge and Chrome on an iPhone the window itself gets taller as their bars slide away, and every CSS height
+that follows the window, svh too, goes with it: the street grew by the height of the bars as you scrolled down and shrank as you came back, and the
+page jumped under your thumb. Only turning the phone, or the first second or so while the window's still settling, measures it again. */
+const fitAt = performance.now(); let fitW = 0, fitH = 0;
+function fitHome(){
+  const phone = !isDesktop() && matchMedia("(pointer:coarse)").matches, c = document.documentElement;
+  if(!phone){ if(fitW){ fitW = fitH = 0; c.classList.remove("fit"); } return; }
+  if(innerHeight < 200 || innerWidth === fitW && (scrollY > 2 || performance.now() - fitAt > 1500 || innerHeight === fitH)) return;
+  fitW = innerWidth; fitH = innerHeight; c.style.setProperty("--win", fitH + "px"); c.classList.add("fit");
 }
+fitHome(); addEventListener("resize", fitHome, {passive:true});
 
 /* ================= the sky over Moorooka ================= */
 /* The home page's sky follows Brisbane's clock: dawn, day, dusk and night, with the sun rising and setting when it does here. */
@@ -1616,9 +1626,9 @@ function buildStars(){
   $("#stars").style.boxShadow = stars.filter((x,i)=>i%2).join(","); $("#stars2").style.boxShadow = stars.filter((x,i)=>!(i%2)).join(",");
 }
 const ROAD = { dawn:"#38272A", day:"#434443", dusk:"#45192D", night:"#050E29" };   // the road under the street (.main[data-sky=...])
-const GROUND = { jobs:"#1E4B3A", community:"#651B30", local:"#E6DAC1", todo:"#46357C", meet:"#FFC72E" };   // each page's ground (.main[data-page=...]), carried up behind the clock
+const GROUND = { jobs:"#1E4B3A", community:"#651B30", local:"#E6DAC1", todo:"#46357C", meet:"#FFC72E" };   // each page's ground (.main[data-on=...]), carried up behind the clock
 function syncTheme(){
-  const phone = !isDesktop(), home = $("#main").classList.contains("is-home"), top = page==="chat" ? airNow() : GROUND[page], under = home && scrollY > innerHeight*.6 ? ROAD[sky] : top;
+  const phone = !isDesktop(), home = $("#main").classList.contains("is-home"), top = page==="chat" ? airNow() : GROUND[page], under = home && scrollY > (fitH || innerHeight)*.6 ? ROAD[sky] : top;
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.base ??= m.content; const c = phone ? top : m.dataset.base; if(m.content !== c) m.content = c; });
   const bg = phone ? under : ""; if(syncTheme.bg !== bg){ syncTheme.bg = bg; document.documentElement.style.background = bg; }   // pulling past the top or the bottom shows more of the same, not a white strip
 }
@@ -2414,7 +2424,7 @@ document.addEventListener("click", e=>{
   if(t){ e.preventDefault(); e.stopPropagation(); tick(t.dataset.tick); if(t.hasAttribute("data-closeafter")) closeSheet(); return; }
 }, true);
 document.addEventListener("click", e=>{
-  const el = e.target.closest("[data-look],[data-junfind],[data-joffer],[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-evfil],[data-evall],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jadmin],[data-jreload],[data-jdraft],[data-jview],[data-jall],[data-act]");
+  const el = e.target.closest("[data-look],[data-junfind],[data-joffer],[data-newchat],[data-home],[data-page],[data-chat],[data-q],[data-ask],[data-open],[data-bcat],[data-tfil],[data-evfil],[data-evall],[data-mtag],[data-mclear],[data-mrep],[data-mdel],[data-madmin],[data-mreload],[data-jseg],[data-jcat],[data-jreply],[data-jrep],[data-jshare],[data-jmore],[data-jmine],[data-jyours],[data-jadmin],[data-jreload],[data-jdraft],[data-jview],[data-jall],[data-act]");
   if(!el) return;
   if(el.hasAttribute("data-newchat") || el.hasAttribute("data-home")){ if(phone.matches && (askMode === "look" || askMode === "offer")){ askMode = "post"; renderActs(); } return newChat(); }
   if(el.dataset.act) return runAct(el.dataset.act);
@@ -2448,6 +2458,7 @@ document.addEventListener("click", e=>{
   if(el.dataset.jshare) return shareJob(el.dataset.jshare);
   if(el.dataset.jmore) return moreJob(el.dataset.jmore);
   if(el.hasAttribute("data-jmine")) return openMyJobs(el.dataset.jmine);
+  if(el.hasAttribute("data-jyours")) return yoursSheet();
   if(el.dataset.jadmin){ const id = el.dataset.jadmin; return confirmSheet("Remove this post?", "It comes off Local jobs for everyone, straight away.", "Remove it", async () => {
     await jobsApi("/delete", {id, admin: adminKey()});
     jobs = (jobs||[]).filter(x=>x.id!==id); renderJobs(); toast("Removed"); }); }
@@ -2806,7 +2817,7 @@ function jobView(j){
     <div class="jv-top" style="${PAPER(j.c)}"><h3 id="sheetTitle">${esc(j.t)}</h3>${price}</div><p class="jv-d">${esc(j.d)}</p>
     <ul class="jv-f"><li>${ico("person",1.9)}<span>${offer ? "Offered by" : "Posted by"} ${esc(j.n)}, ${esc(agoJob(j.at))}</span></li><li>${ico("pin",1.9)}<span>${esc(j.s)}</span></li><li>${ico("briefcase",1.9)}<span>${esc(j.c)}</span></li><li>${ico("clock",1.9)}<span>${taken ? "Taken, so it isn't taking replies" : `Up for ${left} more ${left===1?"day":"days"}`}</span></li></ul>
     <p class="jv-tip">Agree the price before work starts, and pay when it's done. Never pay upfront.</p>
-    <div><button class="quiet" data-jrep="${esc(j.id)}">Report this post</button>${adminKey() ? ` &nbsp; <button class="quiet" data-jadmin="${esc(j.id)}">Remove it</button>` : ""}</div>
+    <div><button class="quiet" data-jyours>Is this your post?</button> &nbsp; <button class="quiet" data-jrep="${esc(j.id)}">Report this post</button>${adminKey() ? ` &nbsp; <button class="quiet" data-jadmin="${esc(j.id)}">Remove it</button>` : ""}</div>
     <div class="foot"><div class="row"><button class="btn grey sq" data-jshare="${esc(j.id)}" aria-label="Share this post">${ico("share",2)}</button>
       ${taken ? `<button class="btn grey" style="flex:1" disabled>Taken</button>` : `<button class="btn primary" data-jreply="${esc(j.id)}">${offer ? `Get in touch with ${esc(j.n)}` : "Make an offer"}</button>`}</div></div></div>`;
 }
@@ -3058,6 +3069,19 @@ function openShare({id, offer, token, who, mine, mustKeep}){
   if($("#hStop")) $("#hStop").onclick = () => send(mustKeep ? mine.contact : "", "", $("#hStop"), `${who} can't see it any more`);
 }
 
+// Your post, seen from a browser that didn't put it up (Ash, 24 December 2026: "I should be able to delete my own post", on his phone, of one he'd posted on his PC)
+function yoursSheet(){
+  showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner"><div class="jf-h"><h3 id="sheetTitle">Is this your post?</h3></div>
+    <p class="blurb" style="margin-top:12px">There are no accounts here, so a post can only be changed or deleted from the browser that put it up. Facebook's and Messenger's own browsers count as separate ones.</p>
+    <ol class="yours"><li>Open Hey Moorooka where you posted it.</li><li>Go to <b>Local jobs</b>, then <b>My jobs</b>. You can delete it there.</li><li>To manage it here too, tap <b>Use on another device</b> there and open the link in this browser.</li></ol></div>`);
+}
+// #mine=<post>.<its key>,...: your posts, brought over from another browser
+async function bringPosts(list){
+  try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}   // (the keys don't stay in the address)
+  const have = new Set(jobsMine().map(x => x.id)), add = list.split(",").slice(0, 30).map(x => x.split(".")).filter(([id]) => !have.has(id)).map(([id, token]) => ({id, token, at:0}));
+  if(add.length) store.set("jobsMine", [...jobsMine(), ...add]);
+  showPage("jobs"); if(jobs) renderJobs(); openMyJobs(); toast(add.length ? `${add.length === 1 ? "Your post is" : `Your ${add.length} posts are`} here now` : "You already have these here");
+}
 /* My jobs: replies to your posts (with their contact), and how your own replies went */
 async function openMyJobs(focus){
   setDrawer(false);
@@ -3090,7 +3114,7 @@ async function openMyJobs(focus){
         <div class="ra" style="margin-top:12px">
           <button class="btn soft" data-pshare="${esc(j.id)}">${ico("share",2)}Share post</button>
           ${j.k==="want" ? `<button class="btn grey" data-pstatus="${j.st==="open"?"taken":"open"}">${j.st==="open"?"Mark as taken":"Reopen"}</button>` : ""}
-          <button class="btn grey" data-pdel>Take down</button></div>
+          <button class="btn grey" data-pdel>Delete</button></div>
       </div>`).join("");
   }
   const okSent = sent.filter(x=>!x.gone);
@@ -3103,8 +3127,10 @@ async function openMyJobs(focus){
     </div>`).join("");
   }
   if(!html) html = `<p class="blurb">Nothing here yet. Post a job, offer your skills or reply to a post, and it'll show up here.</p>`;
-  box().innerHTML = html + `<p class="fine">Only this device can see these. If you clear this browser's data they're gone from here.</p>`;
+  box().innerHTML = html + (live.length ? `<div class="mj-h">On your phone as well?</div><p class="blurb">There are no accounts here, so only this browser can manage your posts. Send yourself a private link and open it in the other one.</p>
+    <button class="btn soft" data-carry style="margin-top:10px">${ico("share",2)}Use on another device</button>` : "") + `<p class="fine">${live.length ? "Keep the link to yourself: anyone with it can see your replies and delete your posts. " : ""}If you clear this browser's data they're gone from here.</p>`;
   box().onclick = async e => {
+    if(e.target.closest("[data-carry]")) return shareText("My posts on Hey Moorooka. Private: open this in the browser you want to manage them from.", `${"APP_URL"}#mine=${live.map(x => x.job.id + "." + x.token).join(",")}`);
     const sh = e.target.closest("[data-share]");
     if(sh){
       const [side, id, offer] = sh.dataset.share.split(":");
@@ -3119,9 +3145,9 @@ async function openMyJobs(focus){
     if(b.dataset.no){ b.disabled = true; try{ await jobsApi("/answer", {id, token:m.token, offer:b.dataset.no, accept:false}); openMyJobs(id); }catch(er){ toast(er.message); b.disabled = false; } return; }
     if(b.dataset.yes) return openAccept(id, m.token, b.dataset.yes, live.find(x => x.job.id === id).offers.find(o => o.id === b.dataset.yes).name);
     if(b.dataset.pstatus){ b.disabled = true; try{ const r = await jobsApi("/status", {id, token:m.token, status:b.dataset.pstatus}); jobs = (jobs||[]).map(x=>x.id===id?r.job:x); renderJobs(); openMyJobs(id); }catch(er){ toast(er.message); b.disabled = false; } return; }
-    if(b.hasAttribute("data-pdel")) return confirmSheet("Take this post down?", "It disappears from Local jobs straight away, along with its replies.", "Take it down", async () => {
+    if(b.hasAttribute("data-pdel")) return confirmSheet("Delete this post?", "It disappears from Local jobs straight away, along with its replies.", "Delete it", async () => {
       await jobsApi("/delete", {id, token:m.token});
-      store.set("jobsMine", jobsMine().filter(x=>x.id!==id)); jobs = (jobs||[]).filter(x=>x.id!==id); renderJobs(); toast("Your post is down");
+      store.set("jobsMine", jobsMine().filter(x=>x.id!==id)); jobs = (jobs||[]).filter(x=>x.id!==id); renderJobs(); toast("Your post is deleted");
     });
   };
 }
@@ -3233,7 +3259,8 @@ renderBiz(); renderCom(); renderTodo(); renderEvents(); renderRecent(); renderPi
    neighbours are up there without anyone having to open the page first. */
 if(meetBase()) setTimeout(() => loadMeet(), 1500);
 function openHash(){   // a page's own address, or a job's: at the start, or a link opened while the app's already up
-  const h = (location.hash||"").slice(1), job = (h.match(/^job=([a-f0-9]{6,40})$/)||[])[1], act = {"post-job":"post", "find-job":"find", "offer-skills":"offer", "profile":"profile"}[h];
+  const h = (location.hash||"").slice(1); if(/^mine=([a-f0-9]{16}\.[a-f0-9]{32}(,|$))+$/.test(h)) return bringPosts(h.slice(5).replace(/,$/, ""));
+  const job = (h.match(/^job=([a-f0-9]{6,40})$/)||[])[1], act = {"post-job":"post", "find-job":"find", "offer-skills":"offer", "profile":"profile"}[h];
   if(job){ jobOpenId = job; if(jobs) setTimeout(() => openJob(job), 0); }
   if(act) runAct(act); else showPage(job ? "jobs" : PAGES[h] ? h : "chat");
 }
