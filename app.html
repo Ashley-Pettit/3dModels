@@ -20918,7 +20918,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=11" : "moorooka-shops.mjs?v=6", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=11" : "moorooka-shops.mjs?v=7", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -23700,7 +23700,7 @@ const handle = async (m, post) => {
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
-      shops: [{ w: 8 }, { n: "POST OFFICE", w: 9.4, c: ["#d71920", "#ffffff"], post: true, what: "Australia Post, Moorooka Post Office", jump: true, jumpAt: [-202, -328, 2.114, 0.05] }, { n: "Domino's", w: 8, c: ["#0b3a5e", "#ffffff"], what: "Pizza", jump: true, jumpAt: [-203.1, -337.7, 2.023, 0.06] }] },
+      shops: [{ w: 8 }, { n: "POST OFFICE", w: 9.4, c: ["#d71920", "#ffffff"], post: true, what: "Australia Post, Moorooka Post Office", jump: true, jumpAt: [-204.8, -331.4, 2.68, 0.09] }, { n: "Domino's", w: 8, c: ["#0b3a5e", "#ffffff"], what: "Pizza", jump: true, jumpAt: [-203.1, -337.7, 2.023, 0.06] }] },
     { kind: "centre", addr: "138-146 Beaudesert Road", a: [-153.9, -300.9], b: [-141.9, -281.8], n: [-0.8467, 0.5319], kerb: 2.4, across: 20, eave: 48.3, band: "#26282d", wall: "#dcd9d2",  // (Moorooka Central: on the footpath under its charcoal roof, Street View September 2026; it stood on the white building behind the car park to the north)
       shops: [{ n: "H&R Block", w: 5, c: ["#3a9b35", "#ffffff"], what: "Tax accountants, in Moorooka Central", jump: true }, { n: "Jao Jorm Thai", w: 4.9, c: ["#26282d", "#f3e6c8"], what: "Thai restaurant, in Moorooka Central", jump: true },
         { w: 5 }, { n: "Commonwealth Bank", w: 9, c: ["#26282d", "#ffcc00"], what: "Bank, in Moorooka Central", jump: true }],  // (north to south, as in Street View)
@@ -27581,6 +27581,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Go to knows the parks, toilets and bus stops", "Press Go to: under the shops there's now Parks and playgrounds, Sport, Schools and community, Help and services, and Getting around. Or type what you're after: playground, toilets, half court, police, tap, bus stop. Jump stands you there, facing it. This is Luxworth Place, beside the shops", -186.4, -299.6, -2.48, 0.04],
+    ["Hours and phone numbers on 51 more shops", "Walk up to Roo Kitchen here, within about 5 m, and tap it: whether it's open, its hours, phone number and website, from its own site. 87 shops have them now. Try the dentists at 132, Todd and Pup, the Clubhouse, Slipstream, or the car yards on Ipswich Road", -108.1, -183.9, 1.964, 0.08],
     ["The plane and helicopters are on real ovals", "They were in yards and on roads, and one was off the map. Now it's four sports ovals, off Goburra Street, Beaudesert Road, Fairlie Terrace and Assembly Street, and they swap round each day. There's always one here, and on plane days it has 120 m of clear grass to take off", -279, 283, 3.107, -0.06],
     ["Cleaner concrete", "Forest Street: the curly pencil lines are gone from driveways and footpaths, all over Moorooka. The road keeps its own for now", -763, -253.5, 0.048, -0.38],
     ["Tap to walk turns you as far as in Inverloch", "Tap off to one side: you walk to the exact spot you tapped, and the view turns as far as the same tap does in Inverloch. Before, both fell about a quarter short here. Taps in the middle third still don't turn you. If a stick drops, say so", -183.5, -348.3, -0.574, 0.02],
