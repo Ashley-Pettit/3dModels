@@ -6722,3 +6722,17 @@ Six car parks people use were bare asphalt with cars standing about on it. `tool
 - **A phone's ground and a computer's are up to 30 cm different** (a 10 m grid and a 5 m one), so it's all drawn again when the ground is swapped, and only then.
 - **Good already, and left alone:** Moorooka Central, the Square's west side with the hotrod, and the yard under the clinics.
 - Test: `tools/test-inverloch-moorooka-lots.mjs` (every bay clear, every car straight in one, nothing sunk in the ground, no flicker).
+
+## Moorooka: kerbs that drop at the driveways (25 December 2026)
+
+The kerb is 2 to 3 cm high at 4,850 driveways, old and new, with a slope of 0.6 m up to the full kerb each side, on Medium and High. It stood straight across them, 18 cm high as a rule.
+
+- **`tools/moorooka/kerb_drops.py` finds them** along every kerb as the model lays it, from the ground plan behind it, and writes `kerbDrop` into `town.json`: three Int16 numbers each, base64, in decimetres (the middle of the low part on the kerb's line, x and z, and half how long it is). Its top says what it goes by. **Run it with `--write` after any change to `surface/` or to the streets, then `versions.py`;** `--check` says whether that's needed.
+- **A crossing that a piece draws itself isn't in the ground plan,** so it goes in `LAID`, at the top of that tool. The two at 106 and 108 Beaudesert Road (`moorooka-lots.mjs`) are there.
+- **`tools/moorooka/kerb_model.py` puts it in the model** (`x1`, `?v=114`). If the model's changed on main, take main's copy and run it again. It also leans the kerb's face out at the foot and takes it 15 cm under the road, which closed the thin line of grass that showed there, and joins straight pieces up to 40 m long, which saves most of what the drops cost.
+- **`tools/moorooka/kerb_lines.mjs`** lays the kerbs in Node with the model's own code, no browser. The finder and the test both use it.
+- **534 driveways were paved the last 0.3 to 1.4 m to the kerb** (`kerb_drops.py --pave`): they stopped at a footpath with a strip of grass in front. They're in `driveways.json` with `last`. The brown smudges there say most had a crossing before the verges were laid again.
+- **`tools/moorooka/cars_off_path.py`** moves parked cars off footpaths, and away from the kerb where it drops. A footpath can be 7 m from the kerb, further in than `driveway_cars.py` allowed for. Run it after paving or footpaths change. Two cars still stand over a footpath, at (93, 1416) and (1014, 1606): nowhere was free within 150 m.
+- **A computer that swaps to the sharper ground** keeps the kerbs it opened with, so a low one can be a few centimetres off there.
+- Guesses: all of it is from the ground plan, none of it from a photograph.
+- Test: `tools/test-inverloch-moorooka-kerbs.mjs` (low across every driveway, whole beside it, the foot under the road, no more to draw).
