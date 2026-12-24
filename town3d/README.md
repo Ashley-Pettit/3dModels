@@ -6484,6 +6484,13 @@ Ash: "Spin up lots of agents to assign work not done yet". The back streets off 
 - **`clear`** has the spots of two things the town plants in yards (`yards.bin`) that aren't there: a flower bed across number 7's gate and a pair of wheelie bins.
 - **Before changing it:** a shed is `shed(corners, { roof, sides })`; a wall with openings is `front(...)`, with heights in metres above the sea. `node --test tools/test-inverloch-moorooka-workshops.mjs` checks each shed is still over its
   own building, off the road and out of its neighbour's place.
+- **Evesham Street,** and the sheds that run through from it to Baldock Street (16 to 32 Baldock are the backs of 9 to 41 Evesham), are from Street View, **October 2024: the newest there is of either street** (Ash, 24 December 2026, asked about
+  2024 pictures where there's nothing inside two years: "Yes if nothing better"), and the satellite picture of 17 November 2025 for roofs and yards. Nineteen of the street pictures were matched to the survey's walls, and where the same edge is in two of
+  them that gives how far back the wall really is: 36 is 0.7 m behind the survey's line, 40 is 1.2 m, and 22 Baldock's wall is 7 m back, under the awning the survey took for the building. Mostly good to 20 cm.
+- **Names:** WoodworkersXS (34) is on its own site. The Woodworkers' factory, Bandesha Autos, AUSERVIN and Arcana were in `MOO_FRONTS` already. Signs left blank: 28's (it was Fulcrum Suspensions', whose own site has it in Fairfield Road now), 20's tall
+  green board (the Woodworkers' stock warehouse in 2024, but their site doesn't list it) and the two at 22 Baldock (no listing).
+- **Stand-ins that came out:** two of the survey's little buildings on this street are shipping containers (`CLEARED`, drawn from `CONTAINERS`), and four of the straight fences in the street fronts' table stood for hedges, containers and a fence that are drawn here.
+- **Not where it is:** the longer golden hedge at 32 is 3 m further in than the real one, because the model has a car parked there. 20's front is half behind a tree in the pictures, so its lower half is a guess. The forecourts' grass and tar are the model's.
 
 ## The Clubhouse, 76 Koala Road (25 December 2026)
 
