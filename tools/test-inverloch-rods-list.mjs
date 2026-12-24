@@ -53,6 +53,13 @@ test("Inlet stands back behind its tables, with the footpath clear outside them"
   const out = Math.max(...TOWER.map(t => t[1])) + .06; for (let u = 0; u < 11; u += .5) { let o = out; while (o < 12 && !onStreet(...F.at(u, o))) o += .1; assert.ok(o - out > 2, `${(o - out).toFixed(1)} m past the tower at ${u}`); }
   assert.match(app, /if \(q\.inlet && globalThis\.anOwnInlet\) return;/);
 });
+// Ash, 24 December 2026, with a picture: "This wall appears bugged and on pavement"
+test("Paperplay's end wall is on the building's own side, from its shopfront to its back corner, and not out on the footpath", () => {
+  // (its outline is the town centre's own, INV_TOWN in app.html, in metres from there: town.json's is 30 cm narrower)
+  const centre = JSON.parse(app.match(/const INV_TOWN = (\{.*\});/)[1]).b.map(b => Array.from({ length: b[2].length / 2 }, (_, i) => [-196.7827 + b[2][i * 2] * 1.0013083, -387.4197 + b[2][i * 2 + 1] * 1.0042383]));
+  const [a, b] = P.inlet.PAPER, shop = centre.find(r => inside(r, -108, -362)), off = q => toLine([...shop, shop[0]], ...q);  // (the shopfront's face stands 25 cm out from the corner)
+  assert.ok(off(a) < .3 && off(b) < .12, `${off(a).toFixed(2)} m off its front corner, ${off(b).toFixed(2)} m off its back one`); for (const t of [.05, .3, .6, .9]) assert.ok(off([0, 1].map(k => a[k] + (b[k] - a[k]) * t)) < .12, `${t} of the way along, it's off the building's side`);
+});
 // (how far a place is from the nearest thing that stops you: you're stopped 35 cm off)
 const room = (x, z) => Math.min(...B.walls.map(r => inside(r, x, z) ? 0 : toLine([...r, r[0]], x, z))), along = (pts, step = .1) => pts.slice(1).flatMap((b, i) => { const a = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({ length: n }, (_, k) => [0, 1].map(j => a[j] + (b[j] - a[j]) * (k + 1) / n)); });
 test("you can walk up both ramps to the school's doors", () => {
