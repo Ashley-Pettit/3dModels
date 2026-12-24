@@ -25,9 +25,9 @@ export const FRONT = line(M, N), GREENS = line(U, END);
 // the greens. The one by the road is two small synthetic pitches now
 export const PITCH = [[250.4, -371], [277.9, -349.2], [301.1, -376], [273.2, -398.7]], MIDDLE = [[213.6, -393.2], [244.4, -368.5], [269, -398.8], [238.3, -423.4]], THIRD = [[179.4, -421.3], [208.8, -397.3], [233.4, -427.6], [203.7, -452.2]], LEVELS = [PITCH, MIDDLE, THIRD];
 // the black fence between the greens and Vendale Avenue's parking, with the two gaps the paths go through; the tubular one at the front, its gate standing open by the wall
-export const FENCE = [[207, -458], [306.5, -375.3], [287, -349.5]], GAPS = [[239.6, 1.5], [263.6, 1.5]], FRONTFENCE = [[223.55, -361.9], [223.15, -358.45], [234.4, -356.3], [246.7, -355.2]];
+export const FENCE = [[207, -458], [306.5, -375.3], [287, -349.5]], GAPS = [[239.6, 1.5], [263.6, 1.5]], FRONTFENCE = [[223.47, -361.2], [223.15, -358.45], [234.4, -356.3], [246.7, -355.2]];
 // Koala Road as the model has it: along it from the red hump, and out from its middle. The driveway's mouth, and the stretch of the model's kerb that's left out for it (it's cut every 6 m)
-const KOALA = { l: [203.9, -352.35], X: [0.9869, 0.1615], n: [-0.1615, 0.9869] }, MOUTH = [3.8, 13], KERB = [-0.57, 17.39];
+const KOALA = { l: [203.9, -352.35], X: [0.9869, 0.1615], n: [-0.1615, 0.9869] }, MOUTH = [3.8, 13], KERB = [-0.57, 17.41];
 // the path along the side to the greens: from and to, metres along that side, and how wide
 const PATH = [-7.4, 72.4, 2.6];
 // the concrete out the front, one sheet from the walls (0.6 m under them) to the road, with a wedge of grass left by the garden
@@ -35,7 +35,7 @@ export const FORE = [...inset(MAIN, 0.6).slice(8, 13), [224.3, -363.1], [223.5, 
 // the trees behind the black fence, July 2024 from the road, May 2024 from the other side and November 2025 from above: x, z, how tall, how far out, where the leaves start, and 1 for a golden one
 export const TREES = [[227.2, -360.9, 7, 2.3, 2.3, 0], [233.4, -358.2, 11, 3.4, 1.9, 1], [242.5, -357, 10.8, 5.4, 2.6, 0], [254.4, -353.7, 11.5, 5.6, 2.8, 0], [262.3, -353.2, 10.3, 3.7, 2.4, 1]], PALM = [226.8, -363.4];
 const LAMPS = [[208.4, -394.3], [269.4, -399.4], [292.3, -364.9], [242.8, -362.6], [234.9, -427.8], [173.3, -421.9]];
-const TABLES = [[237.5, -412.5], [223.5, -394.2], [248, -382.6], [234, -408.4, "#a5473b"], [237.8, -406.4, "#a5473b"], [232.3, -399, "#a5473b"], [240.6, -389.9, "#24262a"], [245.2, -389.7, "#24262a"], [243, -387], [246.5, -385.3, "#24262a"]];
+const TABLES = [[237.5, -412.5], [223.5, -394.2], [248, -382.6], [234, -408.4, "#9a5a4a"], [237.8, -406.4, "#9a5a4a"], [232.3, -399, "#9a5a4a"], [240.6, -389.9, "#24262a"], [245.2, -389.7, "#24262a"], [243, -387], [246.5, -385.3, "#24262a"]];
 // the verandah's posts, and the young street trees between the fence and the parking (x, z, how tall)
 const POSTS = () => { const [, r, s, u] = VERANDAH; return [at2(r, s, 0.05), at2(r, s, 0.98), at2(s, u, 0.5), at2(s, u, 0.97)]; }, SAPLINGS = [[248.8, -425.4, 3.6], [253.7, -421.2, 4], [258.2, -417.6, 3.4], [268.1, -409.6, 4.2], [272.7, -405.6, 3.8], [277.2, -401.8, 4.1], [283.9, -396.4, 3.6], [288.2, -392.6, 4.2], [292.9, -388.8, 3.7], [297.2, -385.1, 4]];
 const DECK = 30, FLOOR = 29.5, TOP = 33.25, EDGE = 32.22;
@@ -79,8 +79,8 @@ const pictures = ({ paint, pane, sheen, bricks }) => {
   };
 };
 
-// (the colour of the panels' backs, brighter than white: hardly any light comes up from below, and what does is green)
-const UNDER = [1.3, 0.86, 1.75];
+// (the colour of the panels' backs, brighter than it looks: hardly any light comes up from below)
+const UNDER = [1, 1.12, 0.8];
 // where a slab of a building's roof has its solar panels: the low edge left to right, then the high edge
 const PANELS = [[[212.5, -385.7], [224.2, -376.5], [222.8, -374.9], [211.2, -384.06]], [[190.56, -403.56], [200.4, -395.6], [199.2, -394.2], [189.2, -402.5]], [[177, -414.67], [189, -404.5], [187.67, -402.8], [175.67, -413]], [[176.3, -404.8], [187.6, -402.4], [186.8, -400.6], [175.4, -403]],
   [[192.6, -388.4], [201, -385.6], [200.06, -383.85], [191.65, -386.5]], [[185.3, -382.95], [196.15, -379.65], [195.3, -377.6], [184.4, -380.95]], [[188.3, -379], [190.7, -377.4], [189.8, -375.5], [187.1, -377.2]], [[215.4, -378.4], [209.2, -370.6], [210.3, -369.4], [216.8, -377.4]].map((p, i, P) => P[[1, 0, 3, 2][i]]), [[219.8, -375.3], [213.5, -367.4], [214.4, -366.06], [221.1, -374.2]].map((p, i, P) => P[[1, 0, 3, 2][i]]), [[204.15, -386.6], [196.6, -377.2], [197.6, -376.06], [205.5, -385.6]].map((p, i, P) => P[[1, 0, 3, 2][i]])];
@@ -197,8 +197,8 @@ function greens(K, m, kit, LIE) {
   use(world, () => { hedge([[217, -404.3], [222.5, -411], [229, -419.2], [234.2, -425.6]], 1.5, 1.35, ["#4b6a33", "#5b7c3d", "#3e592a", "#6c8a4a"], { step: 1.9, rough: 0.2 }); hedge([[249.4, -363.6], [257.2, -358.7]], 1.7, 1.5, ["#4c7337", "#5d8543", "#40632d"], { step: 1.7, rough: 0.12 }); hedge([[241.4, -363.9], [246.2, -362.4]], 1.3, 1.1, ["#4c7337", "#5d8543"], { step: 1.6, rough: 0.14 }); });
   { const F = kit.line([210.55, -391.35], [214.65, -396.55]), y = Math.max(g(211, -393), g(213, -396)); use(F, () => { const L = F.len; box(-0.1, L + 0.1, y + 2.55, y + 2.68, -1.9, 0.1, "#dcdcd6"); for (const x of [0.12, L - 0.12]) for (const o of [-1.75, -0.05]) box(x - 0.05, x + 0.05, y - 0.2, y + 2.55, o - 0.05, o + 0.05, "#6b2f2c", "ut"); }); }
   // ---- the trees along Koala Road, each crown in three lumps, and the tall palm by the gate
-  for (const [x, z, h, r, low, gold] of TREES) { const y = g(x, z), t = h - low, leaf = gold ? ["#9aa03c", "#abad48", "#868f37", "#b5b755"] : ["#48622f", "#567339", "#3b5328", "#647e40"], a = x * 1.7; bar([x, y - 0.2, z], [x + 0.2, y + low + t * 0.35, z], 0.05 + r * 0.035, 0.03 + r * 0.02, 5, "#8a7c6b"); lump(x, y + low + t * 0.4, z, r, t * 0.42, r, 9, 3, leaf, 0.14); lump(x + Math.cos(a) * r * 0.3, y + low + t * 0.72, z + Math.sin(a) * r * 0.3, r * 0.66, t * 0.3, r * 0.66, 8, 3, leaf, 0.15); lump(x - Math.cos(a) * r * 0.5, y + low + t * 0.5, z - Math.sin(a) * r * 0.5, r * 0.6, t * 0.32, r * 0.6, 7, 3, leaf, 0.16); }
-  { const [x, z] = PALM, y = g(x, z), t = [x - 0.15, y + 9.1, z + 0.1]; bar([x, y - 0.2, z], [x - 0.12, y + 8.2, z + 0.08], 0.16, 0.11, 6, "#b5afa3"); bar([x - 0.12, y + 8.2, z + 0.08], t, 0.13, 0.08, 5, "#8a9a58"); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 + 0.3, c = Math.cos(a), s = Math.sin(a), up = i % 2 ? 0.75 : 0.35, w = 0.3, P = (d, e, k) => [t[0] + c * d - s * k, t[1] + e, t[2] + s * d + c * k], C = rgb(["#6f8f45", "#5d7d3a", "#81a050"][i % 3]); K.quad(P(0, 0, -0.05), P(0, 0, 0.05), P(1.35, up, w), P(1.35, up, -w), C); K.quad(P(1.35, up, -w), P(1.35, up, w), P(2.75, up - 1.15, 0.08), P(2.75, up - 1.15, -0.08), C); } }
+  for (const [x, z, h, r, low, gold] of TREES) { const y = g(x, z), t = h - low, leaf = gold ? ["#9aa03c", "#abad48", "#868f37", "#b5b755"] : ["#48622f", "#567339", "#3b5328", "#647e40"], a = x * 1.7; bar([x, y - 0.2, z], [x + 0.2, y + low + t * 0.35, z], 0.05 + r * 0.035, 0.03 + r * 0.02, 5, "#8a7c6b"); lump(x, y + low + t * 0.36, z, r, t * 0.42, r, 9, 3, leaf, 0.16, -0.95); lump(x + Math.cos(a) * r * 0.3, y + low + t * 0.7, z + Math.sin(a) * r * 0.3, r * 0.68, t * 0.3, r * 0.68, 8, 3, leaf, 0.17, -1); lump(x - Math.cos(a) * r * 0.5, y + low + t * 0.42, z - Math.sin(a) * r * 0.5, r * 0.62, t * 0.32, r * 0.62, 7, 3, leaf, 0.18, -0.95); }
+  { const [x, z] = PALM, y = g(x, z), t = [x - 0.15, y + 10, z + 0.1]; bar([x, y - 0.2, z], [x - 0.12, y + 9.1, z + 0.08], 0.16, 0.11, 6, "#b5afa3"); bar([x - 0.12, y + 9.1, z + 0.08], t, 0.13, 0.08, 5, "#8a9a58"); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 + 0.3, c = Math.cos(a), s = Math.sin(a), up = i % 2 ? 0.75 : 0.35, w = 0.3, P = (d, e, k) => [t[0] + c * d - s * k, t[1] + e, t[2] + s * d + c * k], C = rgb(["#6f8f45", "#5d7d3a", "#81a050"][i % 3]); K.quad(P(0, 0, -0.05), P(0, 0, 0.05), P(1.35, up, w), P(1.35, up, -w), C); K.quad(P(1.35, up, -w), P(1.35, up, w), P(2.75, up - 1.15, 0.08), P(2.75, up - 1.15, -0.08), C); } }
   // ---- the floodlights
   for (const [x, z] of LAMPS) { const y = g(x, z), h = y + 13; bar([x, y - 0.2, z], [x, h, z], 0.13, 0.08, 6, ["#9ea4a5", "#8f9596"]); use(world, () => { box(x - 0.8, x + 0.8, h - 0.06, h + 0.06, z - 0.05, z + 0.05, "#8d9394"); for (const s of [-0.65, 0.65]) box(x + s - 0.25, x + s + 0.25, h - 0.3, h + 0.12, z - 0.2, z + 0.2, "#54595b"); }); }
   // ---- the black fence: posts and wires, open where the two paths come in
