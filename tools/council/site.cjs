@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
   const b = await chromium.launch(); let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
   for (const [label, dev] of [['phone', devices['iPhone 13']], ['desktop', { viewport: { width: 1280, height: 800 } }]]) {
     const c = await b.newContext({ ...dev, permissions: ['clipboard-read', 'clipboard-write'] });
-    await c.addInitScript(() => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', 'Sam'); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', '1'); } catch {} });
+    await c.addInitScript(() => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', 'Tom'); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', '1'); } catch {} });
     const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e)));
     await p.goto('http://localhost:8765/3dModels/moorooka/explore/'); await p.waitForFunction(() => window.BS && BS.town && BS.town.model && BS.fly, null, { timeout: 120000 });
     await p.waitForTimeout(4000); await p.addStyleTag({ content: '.ex-load { display: none !important; }' });

@@ -1374,7 +1374,7 @@ driving it, other players starting, and the ordinary weather view. Not checked o
   takes it over (`P.take`): it leaves the traffic and is yours, like the golden car, for the rest of the visit.
 - **Emotes** work with no one else about (they used to do nothing), and as a construction worker you see yourself do
   them (`townEmotePose`, shared with other players' figures). The Emote button shows for Ash, or while another player is
-  in town, and sits just under Get in the car, between the sticks.
+  in town, and sits just under Get in the car, between the sticks (on a computer it's top left beside Settings and Invite, with Chat, since 24 December 2026).
 
 ## Seeing the person next to you, and Pandy at 24 Beaudesert Road (15 November 2026)
 
@@ -5772,6 +5772,9 @@ Ash: "remove start now, let it load a little longer so its not jittery on start"
 - **It waits, in this order,** all in `townModelOpen` (`app.html`): the switch to sharp graphics (`T.pair.sharpening`) and Inverloch's Glade (`T.gladeLoad.busy`, up to 10 s), then the town really drawn behind the picture (`#exBoot` hides everything under
   the loading screen, and in the test browser a hidden canvas's frames looked smooth when they weren't), then one look all the way round (`T.lookOff`, drawn only: the player doesn't turn, and not in Logan), then 2 s with no hitch.
 - At least 5 s, and never more than 15 s, after "Nearly there". No button. If Ash says it sticks again (3 December 2026, "spinner sticks often"), `LOAD_MAX` is the one to bring down.
+- **Inverloch's is shorter** (24 December 2026, Ash: "The Inverloch loader is taking a bit long. Decrease the maximum load time. There is a forced wait in atm. Dial it down"): at least 1.5 s, never more than 8 s,
+  up to 5 s for the Glade, and 1 s with no hitch (`QUICK`). Same order, and the other towns are as they were. A device that needs more than 8 s has the rest come in after, as it did past 15 s. If the start is jittery there again, or the
+  Move stick drops, raise it before looking elsewhere.
 - **Nothing new runs once you're playing:** it's the same work, sooner. If the Move stick drops after this, it's still one to rule out.
 
 ## Inverloch: the top of A'Beckett Street (23 December 2026)
@@ -5961,3 +5964,14 @@ Keep it low memory", then "They don't need to play properly".
 - A model swapped in later has a new scene: `frame` sees that and makes them again in it.
 
 Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.
+
+## Inverloch: people walk on the paving, not in it (24 December 2026)
+
+Ash, with a picture from near the supermarket: "person stuck and in concrete, inverloch near supermarket".
+
+- **Why:** people stand at `T.footY`, and a lot of the paving laid since (outside FoodWorks, 9 Williams Street's slabs, the ends of paths) is only drawn. Along the walks it stood 4 to 30 cm over their
+  feet in 151 places, about 300 m in all.
+- **Now:** `tools/walkers/inverloch_steps.js` reads the drawn height along every walk out of the running page and keeps it in `inverloch-walks.json` as `up`: 1,761 half metre squares, 12 KB, in the file the walkers
+  already load. `stand` in `townWalkers` takes the higher of the two, for the model's own people and the ones near you. Nothing else stands on it: you, the cars and the bins still go by `T.footY`.
+- **After laying or lifting paving where people walk,** run it again and raise the file's `?v=` (`--check` only says where people would be in the paving). `inverloch_walks.py` keeps the heights when it works the lines out again.
+- Benches and picnic tables a walk runs through (the club rooms, the playground's path) are left alone: over 30 cm isn't paving.

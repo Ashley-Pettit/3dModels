@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
-const from = app.indexOf('    const LOAD_MAX = '), end = '      setTimeout(watch, 120); }\n', to = app.indexOf(end, from) + end.length;
+const from = app.lastIndexOf('\n', app.search(/ const [^\n]*\bLOAD_MAX = /)) + 1, end = '      setTimeout(watch, 120); }\n', to = app.indexOf(end, from) + end.length;
 assert.ok(from > 0 && to > from, 'the watcher is where it was');
 const src = app.slice(from, to);
 

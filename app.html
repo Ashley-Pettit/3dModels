@@ -2038,8 +2038,8 @@ body.bstown:has(#bsKeys:not([hidden])) #bsFlyTip { display: none !important; }
 @media (hover: hover) and (pointer: fine) { .bs-fly-x.bs-grip { right: auto; left: calc(50% + 8px); transform: none; bottom: calc(116px + env(safe-area-inset-bottom)); }
   body.bspossum .bs-fly-x.bs-plant { left: calc(50% - 8px); transform: translateX(-100%); } }
 /* and Chat stands between them when someone's about: Plant and Grippy (the pigeon's Coo and Nest too) move out to either side of it. It sat
-   under both (Ash, 16 December 2026: "fix btns") */
-@media (hover: hover) and (pointer: fine) { body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-grip { left: calc(50% + 38px); }
+   under both (Ash, 16 December 2026: "fix btns"). Only in a narrow window since 24 December 2026: Chat's top left otherwise */
+@media (hover: hover) and (pointer: fine) and (max-width: 759px) { body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-grip { left: calc(50% + 38px); }
   body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-plant, body.bspossum:has(#bsChatBtn:not([hidden])) .bs-fly-x.bs-coo { left: calc(50% - 38px); } }
 /* on a phone Chat takes Plant's place, in the middle above Human, so with someone about Plant goes up one, to where its own choices open (a
    phone on its side has Chat at the bottom edge, clear of it already) */
@@ -2396,6 +2396,19 @@ body.bsme .bs-height, body.bstown.bsme .bs-height { left: 16px; top: calc(62px +
 .bs-emotes .bs-emote-chat { grid-column: 1 / -1; text-align: center; background: #fff; color: #1b1830; }
 .bs-emotes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-height: 560px) { .bs-emotes { grid-template-columns: repeat(4, auto); } }
+/* On a computer: Emote and Chat are top left, in the row beside Settings and Invite, and Emote's menu opens under them (Ash, 24 December 2026: "On pc
+   only move emote and chat the the top left"). Phones keep them in the middle at the bottom, and so does a window too narrow for the row (under
+   760 px, or under 1000 px in a race, whose card is along the top) */
+@media (hover: hover) and (pointer: fine) and (min-width: 760px) {
+  body:not(.bsracing) .bs-fly-x.bs-emote, body:not(.bsracing) .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
+  body:not(.bsracing) .bs-fly-x.bs-emote:not([hidden]) ~ .bs-fly-x.bs-chat { left: 188px !important; }
+  body:not(.bsracing) .bs-emotes { left: 108px; top: calc(64px + env(safe-area-inset-top)); bottom: auto; transform: none; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) {
+  body.bsracing .bs-fly-x.bs-emote, body.bsracing .bs-fly-x.bs-chat { left: 108px !important; top: calc(14px + env(safe-area-inset-top)) !important; bottom: auto !important; transform: none !important; }
+  body.bsracing .bs-fly-x.bs-emote:not([hidden]) ~ .bs-fly-x.bs-chat { left: 188px !important; }
+  body.bsracing .bs-emotes { left: 108px; top: calc(64px + env(safe-area-inset-top)); bottom: auto; transform: none; }
+}
 .bs-keys-now { margin: 0; font-weight: 700; }
 .bs-keys-now:empty { display: none; }
 .bs-keys dl, .bs-keys-q, .bs-keys-h { display: none; margin: 0; }
@@ -12831,7 +12844,8 @@ const handle = async (m, post) => {
           if (seg3) card.append(el("p", "bs-wel-lbl", "Where to start"), seg3);
           const seg2 = el("div", "bs-wel-seg"); seg2.setAttribute("role", "radiogroup"); seg2.setAttribute("aria-label", "Start in");
           const opt2 = (v, t, s) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "radio"); b.append(el("b", "", t), el("span", "", s)); b.onclick = () => { sv = v; draw2(); }; return b; };
-          const sEx = opt2("explore", "Explore", "On foot, in the street"), sFr = opt2("free", "Free view", "The whole town from above. Explore takes you down to the street");
+          // (named On foot and Sky view here: Ash, 24 December 2026, "Update start in to be On foot or sky view". The switch at the top is still Explore and Free view)
+          const sEx = opt2("explore", "On foot", "Down in the street, to walk around"), sFr = opt2("free", "Sky view", "The whole town from above. Explore takes you down to the street");
           const draw2 = () => { sEx.setAttribute("aria-checked", String(sv === "explore")); sFr.setAttribute("aria-checked", String(sv === "free")); }; draw2();
           seg2.append(sEx, sFr); card.append(el("p", "bs-wel-lbl", "Start in"), seg2);
           // (the arrow keys move between the two choices in each group, as radio buttons do)
@@ -13679,7 +13693,9 @@ const handle = async (m, post) => {
     // 3. One look all the way round, drawn only (the player doesn't turn), so what's behind you is on the graphics chip before your first turn. Not in
     //    Logan, whose first draw is the phone's worst moment for memory (11 December 2026).
     // 4. Then 2 s with no hitch, as before
-    const LOAD_MAX = 15000, LOAD_MIN = 5000, GLADE_MAX = 10000, FRAMES = 120, TURNS = cfg.place === "logan" ? 0 : 8;
+    // (Inverloch's is shorter: Ash, 24 December 2026, "The Inverloch loader is taking a bit long. Decrease the maximum load time. There is a forced wait in atm.
+    // Dial it down". 1.5 s at least, 8 s at most, 5 s for the Glade and 1 s with no hitch. The order above is the same, so a quick device still has it all in first)
+    const QUICK = cfg.place === "inv", LOAD_MAX = QUICK ? 8000 : 15000, LOAD_MIN = QUICK ? 1500 : 5000, GLADE_MAX = QUICK ? 5000 : 10000, FRAMES = QUICK ? 60 : 120, TURNS = cfg.place === "logan" ? 0 : 8;
     { let onAt = 0, last = "", still = 0, raf = 0, prev = 0, drawn = 0, turn = 0, waited = 0, seen = Date.now(), retry = null; const ft = [], stage = $("bsTown");
       const tick = t => {
         if (drawn && turn < TURNS * 3) { turn++; T.lookOff = (Math.floor(turn / 3) % TURNS) * 2 * Math.PI / TURNS; prev = 0; }  // (three frames each way)
@@ -26833,6 +26849,10 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", -184.5, -350.2, -0.46, 0.04],
+    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", 39.2, 19.9, -1.72, 0.0],
+    ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", 39.2, 19.9, -1.72, 0.0],
+    ["People walk on the paving", "People walking past the shops had their feet down in the concrete where the paving is laid over the ground: outside FoodWorks, along Reilly and Williams Streets and at about 150 places in town. They walk on top of it now", -111, -434.5, 0.888, -0.1],
+    ["A shorter loading screen", "Reload the page: after 'Nearly there' it goes as soon as the town is running smoothly, 8 seconds at the very most (it was 15, and never less than 5). Then walk off and turn right round straight away: it should still be smooth", 39.2, 19.9, -1.72, 0.0],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 39.2, 19.9, -1.72, 0.0],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 39.2, 19.9, -1.72, 0.0],
@@ -27196,6 +27216,8 @@ const handle = async (m, post) => {
   ];
   const LOGAN_NEW = [
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", 5754.2, -13194.7, 0.292, -0.05],
+    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", 5754.2, -13194.7, 0.292, -0.05],
+    ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", 5754.2, -13194.7, 0.292, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 5754.2, -13194.7, 0.292, -0.05],
@@ -27298,6 +27320,8 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", -212.6, -465.1, 2.03, 0.04],
+    ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", -168.7, -278.9, 0.265, -0.05],
+    ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", -168.7, -278.9, 0.265, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -212.6, -465.1, 2.03, 0.04],
     ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", -168.7, -278.9, 0.265, -0.05],
@@ -63849,7 +63873,12 @@ float anNoise(vec2 p) {
   // exSay(the usual words, Logan's) picks. (The town that's open, or before one is, the town this page is for.)
   function exSerious() { return (BS.town?.cfg?.place || document.querySelector('meta[name="an-explore"]')?.content) === "logan"; }
   function exSay(usual, serious) { return exSerious() ? serious : usual; }
+  // A scripted browser (navigator.webdriver: Playwright and the like) is one of Ash's testers, and testers are always Tom to everyone else, whatever
+  // name the script saved or typed (Ash, 24 December 2026: "The ai testers in Inverloch are not following their rules to join with the name Tom").
+  // Two at once can be "Tom 1" and "Tom 2". What a saved name switches on (Ash's admin tools, Rod's boat) still works, so those can be tested
+  const testerName = n => navigator.webdriver !== true || /^tom\b/i.test(n) ? n : "Tom";
   const playerName = () => { let n = ""; try { n = (localStorage.getItem("an-player") || "").trim().slice(0, 16); } catch {}
+    n = testerName(n);
     if (!n) { let id = ""; try { id = localStorage.getItem("an-player-id") || ""; if (!id) { id = String(100 + Math.floor(Math.random() * 900)); localStorage.setItem("an-player-id", id); } } catch { id = "000"; } n = exSay("Player ", "Visitor ") + id; } return n; };
   // Yourself, seen from behind, once you zoom out on foot (and as a giant): your figure (hi-vis and a hard hat) stands where you
   // are, arms swinging as you go, and the view sits about 5 m behind and just over head height, looking the same way (pulled
@@ -69081,7 +69110,12 @@ float anNoise(vec2 p) {
     // footpath). Ash, 23 December 2026: "In Inverloch now the footpaths have been updated, update how the pedestrians walk". They paced up and down
     // the old shopfront lines, which ran through parking bays by then. Now they follow the footpath round corners and on to the next one, taking any
     // way at a join, never out onto a road; they keep left; and there are always some near you, anywhere in town, not only at the shops
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=235447d4").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    // (up: how high the paving stands where that's more than T.footY knows, for each half metre square of it on their way, from tools/walkers/inverloch_steps.js. A
+    // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
+    // inverloch near supermarket")
+    const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=37887f38").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+      for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
         const w = { pts, at, length: at[n - 1], a: l[0], b: l[1] }; (nodes[w.a] ??= []).push([w, 0]); (nodes[w.b] ??= []).push([w, 1]); return w; }).filter(w => w.length > 0.3);
@@ -69103,7 +69137,7 @@ float anNoise(vec2 p) {
         own.anStep(w.c, sp * dt); let r = own.where(w.c.walk, w.c.s); if (now > w.turned && Math.hypot(r[0] - x, r[1] - z) > HOME && (r[0] - x) * r[2] * w.c.dir + (r[1] - z) * r[3] * w.c.dir > 0) { w.c.dir = -w.c.dir; w.turned = now + 4000; }
         const to = Math.atan2(r[2] * w.c.dir, r[3] * w.c.dir), turn = w.h == null ? 0 : Math.atan2(Math.sin(to - w.h), Math.cos(to - w.h)); w.h = w.h == null ? to : w.h + turn * Math.min(1, dt * 5);
         w.x = r[0] + Math.cos(w.h) * 0.32; w.z = r[1] - Math.sin(w.h) * 0.32; const st = now / 1000 * sp * 4.5 + w.ph;
-        if (now > w.yAt) { w.yAt = now + 200 + Math.random() * 60; w.yTo = T.footY ? T.footY(w.x, w.z) : m.groundAt(w.x, w.z); } w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
+        if (now > w.yAt) { w.yAt = now + 200 + Math.random() * 60; w.yTo = stand(w.x, w.z); } w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
         STEP.x = w.x; STEP.z = w.z; STEP.y = w.y + 0.035 * Math.abs(Math.sin(st)); STEP.h = w.h; STEP.a = st; return STEP; };
       const STEP = { x: 0, y: 0, z: 0, h: 0, a: 0 }, STILL = { still: true }; P.folk = folk;
       spawn([{ p: ways[0].pts, off: 0, side: 1 }]); }).catch(() => {});
@@ -69150,7 +69184,7 @@ float anNoise(vec2 p) {
         if (!ZONES.some(([x, z, R]) => Math.hypot(q.x - x, q.z - z) < R + 60)) { w.dir = -w.dir; } }  // stays round the shops
         const near = Math.hypot(q.x - cam.x, q.z - cam.z) < 300;
         if (!near) { if (w.on) { for (let k = 0; k < w.n; k++) w.h.setMatrix(k, FAR.slice()); w.on = false; } continue; }
-        if (T.footY && !(now < w.yAt)) { w.yAt = now + 200 + Math.random() * 60; w.yTo = T.footY(q.x, q.z); }  // (on the footpath, not in it; looked up a few times a second)
+        if (T.footY && !(now < w.yAt)) { w.yAt = now + 200 + Math.random() * 60; w.yTo = stand(q.x, q.z); }  // (on the footpath, not in it; looked up a few times a second)
         if (T.footY) w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
         const st = now / 1000 * w.sp * 5.2 + w.ph, y = (T.footY ? w.y : m.groundAt(q.x, q.z)) + Math.abs(Math.sin(st)) * 0.04;
         M.compose(V.set(q.x, y, q.z), Q.setFromEuler(E.set(0, q.h, Math.sin(st) * 0.03)), ONE); w.h.setMatrix(0, M.elements.slice());
@@ -82420,7 +82454,7 @@ float anNoise(vec2 p) {
       app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     let shown = document.hidden ? 0 : performance.now(), spent = 0, sentAt = 0, dead = false;
     const secs = () => Math.round((spent + (shown ? performance.now() - shown : 0)) / 1000);
-    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; if (!window.EXPLORE_APP) try { n = (localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16); } catch {}  // (the iPhone app sends no name)
+    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; if (!window.EXPLORE_APP) try { n = testerName((localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16)); } catch {}  // (the iPhone app sends no name)
       const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app || window.EXPLORE_APP ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
       try { if (navigator.sendBeacon?.(USAGE_NTFY, new Blob([body], { type: "text/plain" }))) return; } catch {}
       fetch(USAGE_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); };
