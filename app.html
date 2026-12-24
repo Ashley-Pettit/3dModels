@@ -23696,6 +23696,7 @@ const handle = async (m, post) => {
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
+    "moorooka-st-brendans.mjs?v=1",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -24264,8 +24265,8 @@ const handle = async (m, post) => {
       shops: [{ n: "Moorooka", sub: "EARLY LEARNING CENTRE", w: 6.6, c: ["#ffffff", "#2c8fc9"], what: "Childcare" }] },
     { kind: "sign", addr: "135 Keats Street", a: [-390.5, 305.2], b: [-409.5, 302.8], n: [0.1253, -0.9921], kerb: 9.02, across: 19.62, eave: 38.9, wall: "#f3efe6",
       shops: [{ n: "Alma Kids", sub: "EARLY EDUCATION", w: 8, c: ["#ffffff", "#e0457b"], what: "Childcare" }] },
-    { kind: "sign", addr: "27 Hawtree Street", a: [-667.7, 388.2], b: [-666.1, 379.2], n: [0.9846, 0.175], kerb: 15.55, across: 26.15, eave: 41.1, wall: "#e8e1d3",
-      shops: [{ n: "Moorooka Presbyterian", sub: "CHURCH", w: 8.4, c: ["#ffffff", "#1f3a68"], what: "Church" }] },
+    { kind: "sign", own: true, high: 4.6, hang: 0.35, jumpOut: 10.4, addr: "27 Hawtree Street", a: [-667.7, 388.2], b: [-666.1, 379.2], n: [0.9846, 0.175], kerb: 15.55, across: 26.15,  // (drawn by moorooka-st-brendans.mjs: here it only gets its name tag)
+      shops: [{ n: "St Brendan's Church", w: 9.14, c: ["#ffffff", "#1f3a68"], what: "Catholic church", jump: true }] },
     { kind: "sign", addr: "22 Gladstone Street", a: [-663.3, 1149.8], b: [-667.9, 1162.8], n: [-0.9427, -0.3336], kerb: 9.07, across: 18.47, eave: 14.1, wall: "#eeede9", bx: 7.2, bw: 3.2,
       rollers: [[1.5, 4.9, 3.0, "#9aa0a6", true, "#7a5634"]],
       windows: [[0.0, 2.3, 1, "#2a3640", 9.6, 11.9], [0.0, 1.1, 1, "#6e3b2e", 0.0, 1.55], [0.0, 1.1, 1, "#6e3b2e", 4.85, 9.85], [0.0, 1.1, 1, "#6e3b2e", 11.6, 13.8]],
@@ -24602,7 +24603,7 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "T9/26 Queens Way, Yeerongpilly", a: [-1277.1, -1164.4], b: [-1276.0, -1171.6], n: [0.9893, 0.146], kerb: 1.73, across: 8.93, eave: 17.5, wall: "#9a9da0", glass: "#22303a", sy: [3.3, 4.2],
       shops: [{ n: "YG Bakehouse", w: 7.3, c: ["#f3e6c8", "#5a3a1e"], what: "Bakery" }] },  // (next to Fresh N Local, where Google Maps has it)
     { kind: "sign", addr: "1 Sherley Street", a: [-189.6, 135.3], b: [-208.0, 132.2], n: [0.1661, -0.9861], kerb: 23.11, across: 33.71, eave: 40.5, wall: "#e9dcc4", shops: [{ n: "Moorooka State School", w: 18.7, c: ["#163e7a", "#ffffff"], what: "Primary school (heritage listed)", jump: true }] },
-    { kind: "sign", addr: "17 Hawtree Street", a: [-654.6, 331.9], b: [-647.5, 301.6], n: [0.9736, 0.2281], kerb: 10.82, across: 21.42, eave: 41.7, wall: "#e4d6c2", shops: [{ n: "St Brendan's School", w: 31.1, c: ["#7a1c2a", "#ffffff"], what: "Catholic primary school", jump: true }] },
+    { kind: "sign", own: true, high: 3.2, hang: 0.2, jumpOut: 3.4, addr: "17 Hawtree Street", a: [-646.45, 324.64], b: [-645.10, 317.06], n: [0.9846, 0.175], kerb: 4.95, across: 15.55, shops: [{ n: "St Brendan's School", w: 7.7, c: ["#7a1c2a", "#ffffff"], what: "Catholic primary school", jump: true }] },  // (the same)
     // Two signs off the shopping strip (Street View, 1 December 2026): the Queensland Ostomy Association's board on its fence at 22 Beaudesert
     // Road (a white board, blue letters, its hours on an orange band), and the Woodworkers Company's name on the containers at its factory
     // on Baldock Street (its shop is on Ipswich Road)
@@ -24763,7 +24764,7 @@ const handle = async (m, post) => {
     { at: [-331.87, -825.87], kind: 2, flat: true, wall: [242, 241, 236], eave: 33.8, ridge: 34.0 }, // Colebrook Corner (49 Beaudesert Road): white, two storeys, a stepped parapet (eave raised 23 November 2026: two storeys, the survey had about one)
     { at: [-647.89, 1164.02], kind: 2, wall: [238, 237, 233] },             // Garde Timber (22 Gladstone Street): a white shed
     { at: [-231.28, 593.50], kind: 2, flat: true, wall: [200, 124, 84] },   // Fegen Drive's shops (8-10): the terracotta parapet over the arches, flat behind it
-    { at: [-675.72, 378.39], wall: [178, 92, 62] },                         // Moorooka Presbyterian (27 Hawtree Street): red brick
+    { at: [-675.72, 378.39], wall: [178, 92, 62] },                         // St Brendan's Church (27 Hawtree Street): red brick
     { at: [-689.95, -609.10], kind: 2, wall: [236, 234, 230], roof: [170, 74, 52] },  // TeamMoto (969 Ipswich Road): white, under a terracotta roof
     { at: [1325.75, 906.93], kind: 2, wall: [74, 78, 84] },                 // Bailey Print Group (605 Toohey Road): charcoal
     { at: [707.47, 1237.73], kind: 2, wall: [40, 72, 168] },                // Lawrence & Hanson (241 Evans Road): royal blue
@@ -29490,22 +29491,22 @@ const handle = async (m, post) => {
     { N: [-615.32, 261.14], S: [-617.13, 271.04], f: ["s", "#e0ded6", 1.4], from: 1.5 },  // 2 Hawtree Street
     { N: [-617.13, 271.04], S: [-618.93, 280.94], f: ["s", "#d8d6ce", 1.3], to: 5.6, c: [[1.1, 2.2], [4.0, 5.6]] },  // 4 Hawtree Street
     { N: [-618.93, 280.94], S: [-621.64, 295.79], f: ["t", "#7a8078", 1.0], from: 3.8, to: 14.3, c: [[6.2, 7.4], [9.5, 12.7]] },  // 6 Hawtree Street
-    { N: [-642.36, 297.22], S: [-640.55, 287.32], f: ["s", "#9a5040", 0.6], to: 8.6 },  // 7 Hawtree Street
+    { N: [-642.36, 297.22], S: [-640.55, 287.32], f: ["s", "#9a5040", 0.6], to: 8.6, strip: true },  // 7 Hawtree Street
     { N: [-621.64, 295.79], S: [-624.35, 310.64] },  // 8 Hawtree Street
-    { N: [-644.17, 307.12], S: [-642.36, 297.22], f: ["s", "#9a5040", 0.5], c: [[3.1, 6.1]] },  // 9 Hawtree Street
-    { N: [-645.97, 317.02], S: [-644.17, 307.12], f: ["s", "#9a5040", 0.5], c: [[1.8, 8.4]] },  // 11 Hawtree Street
+    { N: [-644.17, 307.12], S: [-642.36, 297.22], f: ["s", "#9a5040", 0.5], c: [[3.1, 6.1]], strip: true },  // 9 Hawtree Street
+    { N: [-645.97, 317.02], S: [-644.17, 307.12], f: ["s", "#9a5040", 0.5], c: [[1.8, 8.4]], strip: true },  // 11 Hawtree Street
     { N: [-626.16, 320.54], S: [-627.96, 330.44] },  // 12 Hawtree Street
-    { N: [-647.78, 326.92], S: [-645.97, 317.02], f: ["s", "#9a5040", 0.5] },  // 15 Hawtree Street
+    { N: [-647.78, 326.92], S: [-645.97, 317.02], f: ["s", "#9a5040", 0.5], strip: true },  // 15 Hawtree Street
     { N: [-627.96, 330.44], S: [-631.58, 350.23], f: ["s", "#ecece8", 1.3], from: 7.6 },  // 16 Hawtree Street
-    { N: [-649.58, 336.81], S: [-647.78, 326.92], f: ["s", "#9a5040", 0.4], from: 1.0 },  // 17 Hawtree Street
+    { N: [-649.58, 336.81], S: [-647.78, 326.92], f: ["s", "#9a5040", 0.4], from: 1.0, strip: true },  // 17 Hawtree Street
     { N: [-632.4, 354.76], S: [-635.19, 370.03], f: ["s", "#e8e8e4", 1.3], c: [[2.2, 5.1]] },  // 18 Hawtree Street
-    { N: [-651.39, 346.71], S: [-649.58, 336.81], f: ["s", "#9a5040", 0.4], from: 1.0 },  // 19 Hawtree Street
+    { N: [-651.39, 346.71], S: [-649.58, 336.81], f: ["s", "#9a5040", 0.4], from: 1.0, strip: true },  // 19 Hawtree Street
     { N: [-635.19, 370.03], S: [-636.99, 379.93], f: ["s", "#ecece8", 1.2], from: 1.5 },  // 20 Hawtree Street
-    { N: [-653.2, 356.61], S: [-651.39, 346.71], f: ["s", "#9a5040", 0.35], c: [[1.8, 8.3]] },  // 21 Hawtree Street
-    { N: [-655.0, 366.51], S: [-653.2, 356.61], f: ["s", "#9a5040", 0.3], from: 2.0 },  // 23 Hawtree Street
-    { N: [-656.81, 376.41], S: [-655.0, 366.51], f: ["s", "#9a5040", 0.5], from: 4.5, c: [[4.5, 5.3]] },  // 25 Hawtree Street
-    { N: [-658.62, 386.31], S: [-656.81, 376.41], f: ["s", "#9a5040", 0.7], from: 0.5, to: 6.1, c: [[1.9, 6.1]] },  // 27 Hawtree Street
-    { N: [-660.42, 396.21], S: [-658.62, 386.31], f: ["s", "#9a5040", 0.7], c: [[4.3, 5.8]] },  // 29 Hawtree Street
+    { N: [-653.2, 356.61], S: [-651.39, 346.71], f: ["s", "#9a5040", 0.35], c: [[1.8, 8.3]], strip: true },  // 21 Hawtree Street
+    { N: [-655.0, 366.51], S: [-653.2, 356.61], f: ["s", "#9a5040", 0.3], from: 2.0, strip: true },  // 23 Hawtree Street
+    { N: [-656.81, 376.41], S: [-655.0, 366.51], f: ["s", "#9a5040", 0.5], from: 4.5, c: [[4.5, 5.3]], strip: true },  // 25 Hawtree Street
+    { N: [-658.62, 386.31], S: [-656.81, 376.41], f: ["s", "#9a5040", 0.7], from: 0.5, to: 6.1, c: [[1.9, 6.1]], strip: true },  // 27 Hawtree Street
+    { N: [-660.42, 396.21], S: [-658.62, 386.31], f: ["s", "#9a5040", 0.7], c: [[4.3, 5.8]], strip: true },  // 29 Hawtree Street
     { N: [-642.41, 409.63], S: [-646.36, 431.29], f: ["s", "#d8ccb0", 0.5], from: 3.3, to: 16.5 },  // 30 Hawtree Street
     { N: [-662.23, 406.11], S: [-660.42, 396.21], f: ["s", "#3a5a2c", 0.9], from: 1.0 },  // 31 Hawtree Street
     { N: [-646.36, 431.29], S: [-649.02, 450.36], f: ["s", "#d8ccb0", 0.5], from: 8.7 },  // 32 Hawtree Street
