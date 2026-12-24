@@ -2265,8 +2265,7 @@ Street junction, and Brisbane Car Yard's front row of cars on the footpath. Each
   Brendan's lawn. The pool complex was a 46 by 34 m box in the building data that hid the pool: `MOO_STYLE` can now leave a
   building out (`gone: true`; the bundle skips it and it isn't solid), and the pool, its concourse and change rooms are drawn instead.
 - **The Magic Mile:** yellow bollards along each car yard's front (behind the footpath) and a red and white sale banner.
-- **Missing key places:** the post office is in Jump to. (27 Hawtree Street already carries the Moorooka Presbyterian Church sign
-  read off Street View; Google Maps also pins St Brendan's Church there, so it was left as it is.)
+- **Missing key places:** the post office is in Jump to. (27 Hawtree Street was left as the Moorooka Presbyterian Church then. It's St Brendan's Church, and has been drawn and named as that since 25 December 2026.)
 - **Off the roads** (Ash: "There are some tress and light posts on roads and some inappropriately parked cars"):
   `tools/ground/lamps_fix.py` now measures the road's edge where the ground plan's asphalt ends (it used the street data's
   width, narrower on junction flares and service lanes) and moves a pole further across the verge if it has to; a second pass
@@ -6380,9 +6379,9 @@ Help and services, and Getting around, under the popular places, places to eat a
 - **`tools/moorooka/links.json`** is the list: each link's address, its name and words, and where it stands you. **`tools/moorooka/link_pictures.cjs`** takes each picture from that spot and writes `local/moo/places.json`, which
   `build.py` makes the pages from. Change `links.json`, not `places.json`, then run the script for that link, or with `words` if only the words changed (no browser needed).
 - **After changing how a place looks, take its picture again:** `node tools/moorooka/link_pictures.cjs <served build> <link>`. With no names it takes every link that's in. How to serve a build is at the top of `open_town.cjs`.
-- **Waiting:** the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the list with `wait`,
-  and aren't live. `go` is the place's name in Go to: a waiting link stands you wherever Go to does when its picture is taken, so moving one there moves the link. Once they're in, `link_pictures.cjs <served build> waiting` takes
-  their pictures and puts them in. After that a link has a spot of its own (`at`).
+- **All twenty are in** (25 December 2026). The Clubhouse, the community centre, the two schools and the parks waited (`wait` in the list) until what was being built there was in, then `link_pictures.cjs <served build> waiting` took their pictures.
+  `go` is a place's name in Go to, for one that hasn't got its picture yet: it stands wherever Go to does when the picture's taken, and after that the link has a spot of its own (`at`). Pegg's Park, the Lions ground and Stimpson Park were moved
+  by hand so you see the playground and the memorial.
 - It leaves out a link that would stand you in a wall, or with something solid within 40 cm, and says which. `spots.cjs` stands on the links too.
 - All the towns share one set of addresses, and the build stops if one's taken: Inverloch has `post-office`, `main-street`, `skate-park`, `bowls-club`, `police-station` and 26 more.
 - No private homes. Look at each picture before it goes in.
