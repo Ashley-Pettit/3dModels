@@ -196,6 +196,12 @@ page writes the joke on the vet's sign (`JOKES` in `app.html`: three lines each,
 To take the pictures again (after the 3D town changes, say): `scene/shoot.cjs`, then `scene/assets.py`; how is at the top of `shoot.cjs`. If the camera or the
 sign moves, `scene/paths.py` gives the new numbers for the CSS.
 
+**The weather is the real thing** (Ash, 24 December 2026: "animate the real current weather in morooka"). The page asks Open-Meteo.com what it's doing in Moorooka: free, no key, for
+non-commercial use, up to 10,000 asks a day, and the credit on the street has to stay. It asks once what it has is 10 minutes old, and drops it at an hour old. If there's no reply, home has its
+plain sky. `wxLook()` turns the reply into words and numbers; the CSS greys the sky, lights the street and wets the road; the clouds drift at the wind's own speed; rain, petals on a windy day (poinciana
+over Christmas, jacaranda in spring, gum leaves otherwise) and lightning are drawn on one canvas, which stops when home isn't on the screen. To see each one: "Home page weather" in the settings, or
+`?wx=sunny`, `cloudy`, `rain`, `storm`, `windy` or `fog`. It's a forecast model's idea of now, not a rain gauge, so a passing shower can be missed.
+
 Moorooka in 3D has two pictures of its own, both as you'd see it standing on the footpath (Ash, 24 December 2026: "use a better img, 1st person ground view"), with the
 page's own sky behind: the menu's (`assets/town-*.webp`, across from Moorooka Square's corner) and the home page's (`assets/shops-*.webp`, walking up the Beaudesert Road
 shops; the one at dusk does for night too). `shoot.cjs` takes them with the rest; `ONLY=menu` takes just these, in a couple of minutes.
