@@ -5949,7 +5949,9 @@ Keep it low memory", then "They don't need to play properly".
 - **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
 - **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
-- **The plane** stays on the oval. They go round it, and nothing about them is solid, so you can still take off.
+- **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
+  the nearest open country to the shops: clear for 380 m ahead of it, rising 1 in 100. The oval is off the golden plane's and helicopter's random spots too (`roam`; the paddock behind has it), and the players
+  no longer go round where it stood.
 - A model swapped in later has a new scene: `frame` sees that and makes them again in it.
 
 Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.
