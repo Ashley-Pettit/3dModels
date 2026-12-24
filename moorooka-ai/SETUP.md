@@ -164,8 +164,12 @@ So the look comes from the street. Keep to it, and keep away from white rounded 
 
 - **Local jobs is a green felt noticeboard** (`.nboard`), carried up behind the clock on a phone. Each post is a paper notice (`jobCard`), coloured by type of work, with
   tear-off tabs. One tab is torn off for each reply; a taken job loses the lot and gets a stamp. The box for writing a post is a blank notice with index tabs.
-- **The icon is the vet's sign** with an M, on the MOOROOKA pylon's brick orange. `icons/make.cjs` draws the files; the header and browser tab use the same shapes in `app.html`.
-  Raise the `?v=` on the icons when they change, so phones fetch them again.
+- **The icon is a cow** (Ash, 24 December 2026, of the menu and the M on a sign: "I don't like this styling or icon, try again"). It's the answer to the vet sign's joke, "Where do cows live in
+  Brisbane? Moo-rooka": unimpressed, chewing grass, with Moorooka's postcode on its ear tag in the MOOROOKA pylon's orange, on yellow. `icons/cow.svg` is the only drawing of it: `icons/make.cjs`
+  draws the home-screen files from it, and `build.py` puts it in the menu, the header and the browser tab (there without the postcode and the grass). Raise the `?v=` on the icons when they change, so
+  phones fetch them again. An iPhone keeps the old one until the app is taken off the home screen and added again.
+- **The menu is the vet's sign**: cream boards between two steel posts standing in grass, with the pages in sign letters on rails (`letters`), the page you're on lit in the punchline's green, a local shop on
+  a board hung underneath, and Moorooka in 3D as a billboard. The cow looks over the top and wakes up a bit when you point at it. Its colours follow the sky (`.side[data-sky=...]`), all flat, like the 3D town.
 - **The share picture** is the home page's own street plus a notice: `scene/share.cjs`. Raise its `?v=` in `app.html`; the job links on the Worker follow that address.
 
 ## The street on the home page
