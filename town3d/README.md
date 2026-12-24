@@ -6736,3 +6736,35 @@ The kerb is 2 to 3 cm high at 4,850 driveways, old and new, with a slope of 0.6 
 - **A computer that swaps to the sharper ground** keeps the kerbs it opened with, so a low one can be a few centimetres off there.
 - Guesses: all of it is from the ground plan, none of it from a photograph.
 - Test: `tools/test-inverloch-moorooka-kerbs.mjs` (low across every driveway, whole beside it, the foot under the road, no more to draw).
+
+## Moorooka: the clean-up (25 December 2026)
+
+Job 11 of the plan Ash asked for on 24 December: nothing built twice, sunk in the paving or poking up through it. `town3d/moorooka-tidy.mjs` leaves out what
+was there twice, lays paving on the ground, and redraws three things. `tools/flicker/doubles.js moorooka` went from 16 to 8 and `tools/flicker/poke.js moorooka
+<site> medium` from 993 places to 853, leaving out kerbs. What's left is in the last bullet.
+
+- **poke.js was counting lawn that isn't there.** Moorooka's ground is drawn from every second or fourth point where you aren't, and it read that: 3,806 places,
+  most of them clear once you walked up. It reads the whole ground now.
+- **Eight buildings were in the survey twice:** a grey one, then the same one 5 to 10 cm bigger, in its own colours. `gone` leaves out the first of two in a row.
+  Five pairs have the same middle, so it has to go by the order. Don't take them out of `town.json`: every building after them would change colour.
+- **100 back fences ran across sports grounds** (Shaftesbury Street 46, Elmes Road 35, the greens off Querrin Street 13, St Brendan's oval 6), along lot lines
+  that Council's lots and zones show as one ground now. Two stray panels at 52 Helles Street are out too.
+- **`T.settle(parts)` lays paving on the ground,** as `anSettle` does in Inverloch's model: anything flat the ground comes up through is cut along the ground's folds
+  and lifted clear. The street fronts' drives and forecourts and Beaudesert Road's medians go through it. Put new paving in `app.html` through it as well.
+- **Under the servos' canopies** the model's concrete is flat from corner to corner, so the ground came through the middle. It's drawn again just over the higher of the
+  two. Where the car parks piece has laid one already it's left to that, so `moorooka-tidy.mjs` goes last in `MOO_PIECES`.
+- **Beaudesert Road at Rocklea was under a hill for 160 m, both ways.** The survey has 340 m of it as one bridge, and the model drew that dead straight. `deck` lays it on
+  the ground, with the tracks under its surface. In real life it's an overpass, and here the trains cross it on the level: a real one needs the land under it cut down first.
+  Five street lights that stood in its lanes are hidden (`T.hideLights`).
+- **Moorooka State School's pool was back to front.** From Esri's satellite picture (17 November 2025) and the survey's outline, the change rooms are the long flat roof
+  at the school's end and the water's 6 m nearer to it. Guesses: the doors, the posts, how high the roof is, and the fence.
+- **52 Helles Street** steps sideways three times, and the model's one ridge ran corner to corner. The walls and eaves are the survey's, and the colours are what the model gave
+  it. Guesses: the hips, the windows and the front stairs.
+- **In the model itself** (version 115, `tools/moorooka/tidy_model.py`; run it again if the model's rebuilt): the question `deck` answers, a lime green lid on the third wheelie bin (4 in 10 houses
+  had one already, in dark green), and bins and letterboxes standing on paving, not in it.
+- **What stands about** (`tools/moorooka/tidy_things.py --write`; run it again after anything adds or moves parked cars): 201 sets of bins and a letterbox stood inside cars, as the cars in the
+  driveways went in after them. Each is in the nearest clear spot in its own yard.
+- **Left, on purpose.** Doubles: three are number 6's balcony concept, one's a house over its own back room, and in four a verandah or a sign sits under the eaves. Pokes: the rail bed,
+  the kerbs and the road's lines are drawn to win over the ground, so they don't show; the skate park's banks are meant to rise. Fairfield Road cuts into a bank south of its bridge,
+  and that needs the ground changed.
+- Test: `tools/test-inverloch-moorooka-tidy.mjs`.
