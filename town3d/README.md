@@ -6530,3 +6530,24 @@ Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copi
   shuts off the whole front lawn it stands against the wall's street side. 12A Moriac Street's house isn't in the town, so its sign stands at the end of its driveway.
 - **To do it again,** follow the steps at the top of `sales.py`: change the csv, run it, run the test. Run it as well after the driveways, footpaths or car parks change: `--check` says if a sign would move.
 - **On a computer** the ground moves up to 30 cm when the sharper town comes in, so the signs are put up again on that (`P.swapped`). Nothing's redone on a phone, or in Inverloch.
+
+## Moorooka Community Centre (24 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". `town3d/moorooka-community-centre.mjs` draws 40 Gainsborough Street as it is, in place of three
+of the survey's plain boxes: the brick hall with its long red roof and low front, the meeting room and yard on the east side, the link, house and garage on
+the west, the brick and render wall along the street, and both drives with their parking.
+
+- **What it was measured from.** Walls, doors, windows, signs and the front wall: Street View from four spots on Gainsborough Street, May 2024. There's nothing
+  newer, and Ash said "Yes if nothing better" to using it. Roofs, drives, paths and what stands where: satellite pictures of 25 September and 17 November
+  2025, which win where the two differ. The four spots were worked out together from 24 points seen in two or more pictures (mostly within 3 pixels), then set
+  on the survey's corner. The front should be good to 0.2 m, and what's behind it to about 0.5 m.
+- **Guesses:** the back of the hall and the lower roof along it (seen only from above), the backs of the wings and the house, the garage door, how high the
+  yard's block wall is, and the tables under the shelter. The tiles on the tall dark sign are plain colours, not its pictures.
+- **Left out:** the small street tree on the verge (it was there in November 2025), because here it hid the hall and its sign; and the notices on the doors.
+- **It stands on the model's ground, not the real one,** which is up to 0.4 m higher on the west side. So the front wall sits lower at that end, and the steel
+  stairs have ten treads where the real ones have eight.
+- **The model had both street crossings in the wrong place:** one ran into the front wall, 14 m east of the real west drive, and the other was 6 m east of the
+  real east drive. `ownKerb` and `ownPath` leave out the kerb and the path there, and `grounds` draws them again where they belong, with grass over the old
+  crossings (`GRASSY`, `LINKED`). If the ground plan is ever put right here, those can go.
+- **Before changing it:** it has its own numbers, `x` along the front and `o` out to the street (`F`). The front's detail is all in `hallFront`. `PAVED`, `PATHS`
+  and `SANDY` are both what's drawn and what you stand on. The walls you bump into are a separate list, `walls`, so move the two together.
