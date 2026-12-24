@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { bite, clear, inside, line, paint, toLine } from "../town3d/inverloch-kit.mjs";
 import { BODIES, NEST_TOP } from "../town3d/inverloch-williams.mjs";
@@ -21,7 +22,9 @@ const build = small => { let parts = []; const walls = [], T = {}, warn = consol
 test("every place builds, whole and light, and they share what they draw with", () => {
   assert.deepEqual(B.said, []); assert.ok(Object.keys(P).length >= 3); for (const p of B.parts) { assert.ok(p.positions.length && p.positions.length % 9 === 0); for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); if (p.uvs) assert.equal(p.uvs.length * 3, p.positions.length * 2); if (p.colors) { assert.equal(p.colors.length, p.positions.length); assert.ok(p.colors.every(v => v >= 0 && v <= (p.onGround ? 1.701 : 1))); } assert.ok(p.styled); }
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
-  assert.ok(B.parts.length <= 19, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 5); assert.ok(B.r.triangles < 60000, `${B.r.triangles} triangles`); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 2048, `the picture is ${B.r.picture[1]} high`);
+  assert.ok(B.parts.length <= 22, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 5); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`);
+  // (about 4% of what the town draws, and less on a phone)
+  assert.ok(B.r.triangles < 110000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -42,7 +45,7 @@ test("a photo's colour comes out of the town's light as itself, near enough: lig
   for (const c of [[.35, .26, .17], [.07, .07, .08], [.33, .43, .38]]) { const w = paint(c, 0), g = paint(c, 1); w.forEach((v, i) => assert.ok(v > g[i] && v > c[i] && v <= 2.601, `${w}`)); } assert.ok(paint([.9, .9, .9], 0, 1).every(v => v <= 1));
 });
 test("the model leaves out only what these stand in for, and nothing it needs goes with the trees", () => {
-  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 311, 312]);
+  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 205, 311, 312]);
   const convex = r => { let s = 0; return r.every((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-6) return true; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); return true; }); };
   assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(!inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }
   const [a, b] = clear([[0, 0], [10, 0], [10, 10], [0, 10]], [5, 5]).map(c => c.latLon.map(metres)); assert.ok(Math.abs(area(a) + area(b) - 92) < .1 && !inside(a, 5, 5) && !inside(b, 5, 5));
@@ -77,6 +80,26 @@ test("there's room to fill up at the BP, and nothing of it stands on the street"
   const { at, ISLANDS, ALONG, HOUSE, HOME, ICE, STORE, RAIL } = P.bp, lane = u => [-4, 8].map(t => at(u + ALONG[0] * t, ISLANDS[0][1] + ALONG[1] * t));
   for (const [i, u] of [(ISLANDS[0][0] + ISLANDS[1][0]) / 2, (ISLANDS[1][0] + ISLANDS[2][0]) / 2, ISLANDS[2][0] + 3.5].entries()) for (const p of along(lane(u), .5)) assert.ok(room(...p) > 1.4, `lane ${i + 1}: ${room(...p).toFixed(2)} m at ${p.map(v => v.toFixed(1))}`);
   for (const p of RAIL) assert.ok(inside(P.bp.GARDEN, ...p), `the rail's out of its garden at ${p}`); for (const r of [HOUSE, HOME, ICE, STORE]) for (const p of r) { assert.ok(!onStreet(...p, 1.5), p.join()); rings.forEach((q, i) => assert.ok(P.bp.gone(...mid(q)) || !inside(q, ...p), `${p} is in building ${i}`)); }
-  assert.match(app, /globalThis\.anOwnServo = !!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOwnServo||b3("), "the town still draws the one it made up");
+  assert.match(app, /globalThis\.anOwnServo = [\w. =]*!!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOwnServo||b3("), "the town still draws the one it made up");
+});
+// the land, off height.png: metres in the town's own heights (it draws the hills half as high again)
+const land = (() => { const png = readFileSync(new URL("../town3d/height.png", import.meta.url)), wide = png.readUInt32BE(16), deep = png.readUInt32BE(20), step = png[25] === 2 ? 3 : 4, data = []; for (let at = 8; at < png.length;) { const n = png.readUInt32BE(at); if (png.toString("latin1", at + 4, at + 8) === "IDAT") data.push(png.subarray(at + 8, at + 8 + n)); at += 12 + n; }
+  const raw = inflateSync(Buffer.concat(data)), row = wide * step, px = Buffer.alloc(row * deep); for (let j = 0; j < deep; j++) { const f = raw[j * (row + 1)]; for (let i = 0; i < row; i++) { const a = i >= step ? px[j * row + i - step] : 0, b = j ? px[(j - 1) * row + i] : 0, c = i >= step && j ? px[(j - 1) * row + i - step] : 0, p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); px[j * row + i] = raw[j * (row + 1) + 1 + i] + [0, a, b, a + b >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]; } }
+  const high = (i, j) => (px[j * row + i * step] << 8 | px[j * row + i * step + 1]) / 500 - 20; return (x, z) => { const u = (x + 8010.62 / 2) / 8010.62 * wide - .5, v = (z + 6882.53 / 2) / 6882.53 * deep - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return 1.5 * ((high(i, j) * (1 - a) + high(i + 1, j) * a) * (1 - b) + (high(i, j + 1) * (1 - a) + high(i + 1, j + 1) * a) * b); }; })();
+const clearWay = (name, pts, wide = .4) => { for (const p of along(pts)) assert.ok(room(...p) > wide, `${name}: ${room(...p).toFixed(2)} m at ${p.map(v => v.toFixed(1))}`); };
+test("the bowls club's greens lie a step below its paths, on land that's flat, and you can walk in and round them", () => {
+  const { at, G, LOW, GREENS, SITE, CLUB, SHED } = P.bowls; assert.ok(G - LOW > .2 && G - LOW < .35);
+  for (const [a, b, c, d] of GREENS) for (let u = a + .5; u < c; u += 1.5) for (let v = b + .5; v < d; v += 1.5) assert.ok(land(...at(u, v)) < LOW - .01, `the land comes through a green at ${u}, ${v}: ${land(...at(u, v)).toFixed(2)}`);
+  for (let u = -2.5; u < 80; u += 1.5) for (let v = -4.2; v < 38.9; v += 1.5) if (inside(SITE, ...at(u, v))) assert.ok(land(...at(u, v)) < G, `the land comes through a path at ${u}, ${v}`);
+  clearWay("in at the west gate", [[-8, -1.2], [-4.4, -2.2], [-3.4, -2.45], [-1.8, -2.2], [-.9, -1.15], [2, -1], [27, -1], [30, -.65], [62, -.65], [77, -.65]].map(q => at(...q))); clearWay("between the greens", [[37.8, -.65], [37.8, 36]].map(q => at(...q))); clearWay("past the shelters", [[1, 36.88], [36, 36.88]].map(q => at(...q)));
+  for (const r of [CLUB, SHED]) for (const p of r) { assert.ok(!onStreet(...p, 3)); rings.forEach((q, i) => assert.ok(i === 205 || !inside(q, ...p), `${p} is in building ${i}`)); }
+  assert.match(app, /globalThis\.anOwnBowls = [\w. =]*!!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOwnBowls||"), "the town still draws the one it made up");
+});
+test("you can walk in off the car park, through the yacht club's yard, on to its deck and out to the ramp, and down the track", () => {
+  const { at, SHED, DECK, NORTH, WEST, GATES, rackRing, tower, DRIVE } = P.yacht; clearWay("the drive and the yard", [[138, -151.5], [122, -152], at(-3, 6.2), at(-.6, 6.4), at(2.2, 8.8), at(11, 10), at(19.6, 10), at(23.2, -3.5), at(23, -9.5), [93, -132], [95.5, -129]]); clearWay("the track", [[133, -150.2], [129.5, -146.7], [127.3, -144.6], [122.3, -139.5], [115.2, -132.9], [108.6, -128.4], [100.6, -127.2]]); clearWay("the deck", [[11.98, 10], [11.98, 5.2], [13.2, 4.8]].map(q => at(...q))); clearWay("the path along the bank", [[95, -129.4], [87, -129], [79.5, -127.8], [71, -126], [62, -125]]);
+  assert.ok(B.T.pads.some(p => p.surfaceAt(...at(14, 5), 6) > 6.6), "the deck's a floor"); assert.ok(room(...tower(1.2, 1.2)) > .9, "there's room to stand under the tower");
+  const R = [SHED, rackRing(NORTH), rackRing(WEST)]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== j) for (const p of R[i]) assert.ok(!inside(R[j], ...p)); const high = [...SHED, ...DECK, ...rackRing(NORTH), ...rackRing(WEST)].map(p => land(...p)); assert.ok(Math.max(...high) - Math.min(...high) < .75, `the yard runs from ${Math.min(...high).toFixed(2)} to ${Math.max(...high).toFixed(2)}`); assert.ok(Math.max(...SHED.map(p => land(...p))) < P.yacht.G);
+  for (const [a, b] of Object.values(GATES)) assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 3.5); const lots = read("town3d/inverloch-lots.mjs"); assert.ok(lots.includes("[129.8, -149.05, 0, 1]"), "the car park's kerb is open to the drive"); assert.ok(DRIVE.every(p => p[0] < 130));
+  assert.ok(P.yacht.noPeople(100, -155) && P.yacht.noPeople(97, -133) && !P.yacht.noPeople(60, -190));
 });
 test("the app loads them, and has the old ones to fall back on", () => { assert.match(app, /inverloch-rods-list\.mjs\?v=\d+/); assert.match(app, /anOwnChurch = globalThis\.anOwnInlet = !!rodAsset/); assert.match(app, /if \(!globalThis\.anOwnChurch\) pave/); const l = read("town3d/inverloch-rods-list.mjs"); for (const k of Object.keys(P)) assert.match(l, new RegExp(`import \\* as ${k} from "\\./inverloch-[\\w-]+\\.mjs\\?v=\\d+"`)); });
