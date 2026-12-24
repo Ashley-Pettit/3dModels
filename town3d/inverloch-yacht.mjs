@@ -5,7 +5,7 @@
 //
 // Sizes were worked out from eleven of the photos lined up with each other (to about 3 px in 1600), and where it all stands from the phone's GPS and the satellite picture together, to a
 // metre or two. The ramp and its rocks are in inverloch-yacht-club.mjs. What's behind the racks and inside the shed is guessed, as is which boat is on which rack further in.
-import { line, four, inside, clear, latLon } from "./inverloch-kit.mjs?v=5";
+import { line, four, inside, clear, latLon } from "./inverloch-kit.mjs?v=6";
 
 // u: metres back (west) from the middle of the shed's front; v: metres north of it. h: metres over its floor, G in the town's heights
 const O = [110.1, -151], A = [-.951, .309], B = [-.309, -.951];

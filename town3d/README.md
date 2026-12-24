@@ -5546,7 +5546,14 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
   - *What they show.* The hall is 38.5 by 21.4 m; [OpenStreetMap's outline](https://www.openstreetmap.org/#map=19/-38.63302/145.72790) (ODbL) runs on over the toilet block, 8 m further east, so `INV_TOWN`'s outline of it is cut back and the toilets stand in the gap. Every ramp, bank, ledge, rail and fence is at its measured place and height, and you can walk and drive over them (`T.pads`, `RAMPS`, `FLOOR`).
   - *The ground.* The survey has the site level and the path behind it 1.2 m up, as the photos do, but a height every 10 m (20 m on Medium and Low) made that one long slope. `tools/ground/inverloch/skate_park_level.py` adds a finer, level piece to the built model, in the page's code and in the worker's: **run it again after a rebuild**. It also leaves out the model's own pale ramps when this file loads (`anOwnSkatePark`).
   - *Paintings and panels.* The murals are local artists' work and the walk's panels are photographs, so both are simple drawings of our own in the same places, sizes and main colours. The walk's headings, its banner, its plaque and the board that credits the 2015 TRAX project have the real words; no crests or logos.
-  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting.
+  - *Round the corner and along the front* (25 December 2026, Rod's list: "Rec Reserve - ... Skate Park"). Eleven of those photos, solved again for where he stood (median 2.2 px, most of it within 5 cm). **The way out past the toilets was wrong:** it was shut, and 74 cm too
+    high. The awning, bay and path to Reilly Street are level with the park, then fall to the street (`AWNING`, `SIDE`, `WAY`, `wayOut`), and you can walk it. The block wall has its ledge, blue kerb and square-post mesh fence (`BLOCK`, `TOPS`), and a timber edge holds the
+    garden up west of the slab, with grass below it (`SLEEPERS`). `inverloch-skate-corner.mjs`, one of the places in `inverloch-rods-list.mjs`, draws the rest: the toilets' wall with its doors, gates and signs, the seat, the steel fence and the bushes
+    behind it, the rules, the mesh behind the letters, the tussocks, brick edge, bin and concrete out to the footpath.
+  - *The big letters* are drawn by `app.html` for the weather view as well. In the town they stand on the park's own wall (`T.skateBase`), and what the weather view has round them (its wall, bed, bin and fence) is marked `weatherOnly` and left out.
+  - *The kindergarten* next door was part of the hall's two-storey outline. It's a one-storey wing of its own in `INV_TOWN` now, as the photos show it.
+  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: how the playground's fence goes on past the photos, the shape of the bushes, and the garden's edge to about 30 cm. The rules are in fewer words of our own,
+    there's no council badge on the signs or the bin, the concrete runs 2 m further out to meet the town's footpath, and the mesh behind the letters is finer than life so they can be read. None of the graffiti on the walls is there.
 - **Links to a spot** (Ash, 23 December 2026: "Create a link to load at specific location /view? https://inverloch.prime3d.au/lions-den. Add the common places"). `?at=x,z,yaw,pitch` on a town's Explore page puts you there on foot in model metres; a fifth number, metres up, opens Free view there instead (`townAtLink`). It's used once and taken off the address. Join a friend > Link to this spot makes one for where you are (`townSpotNow`), through the small page `/<town>/view/`. Inverloch's common places have short addresses at the top of the site (`/lions-den/`, `/skate-park/` and so on), made by `build.py` from `local/inv/places.json`, each with its own link picture, `local/inv/places/<slug>.jpg`: 1200 x 630, taken in Explore from that spot. To add one, add its line and its picture. After changing how a place looks, take its picture again.
 - **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
 - **The privacy page** (`app-ios/pages/privacy/`) also says now: an invite link has your name in it, a note goes out after the app closes by itself, and what you type in
@@ -5740,14 +5747,18 @@ Ash: "make the tide follow the real inverloch tide, doesn't need to be exact. do
 
 Ash: "add the netall club rooms if you haven't already from rods photos", and "And netball courts". There was nothing in the town where the pavilion stands.
 
-- `town3d/inverloch-netball.mjs`, from Rod's ten photos. Seven were solved together with where he stood, from the courts' painted lines (their sizes are laid down): half the points are within
-  2.3 pixels of 1400. **Measured:** the pavilion (16.85 by 9.1 m, its roof rising from 3.0 to 4.2 m and hanging 3.2 m over towards the courts), every door, window, light and sign on three sides, both sheds and
-  their shelters, two of the light poles (11.8 m), the bollards. **Estimated:** the west side behind its fence, the colours, the vents, the two poles on the Reilly Street side, the exact line of the
-  fence along the skate park, and how the disabled bay is painted.
+- `town3d/inverloch-netball.mjs`, from Rod's photos. Seven were solved together with where he stood, from the courts' painted lines (their sizes are laid down): half the points are within
+  2.3 pixels of 1400. **Measured:** the pavilion (16.85 by 9.1 m, its roof rising from 3.0 to 4.2 m and hanging 3.2 m over towards the courts), every door, window, light and sign, both sheds and
+  their shelters, two of the light poles (11.8 m), the bollards. **Estimated:** the windows on its west side south of the drainpipe, the colours, the vents, the two poles on the Reilly Street side,
+  and how the disabled bay is painted.
+- **The rest of the courts (25 December 2026, Rod's list: "Rec Reserve - Netball Courts").** It's one of the places in `inverloch-rods-list.mjs` now and built with its kit, not loaded by itself. New from the same photos: the raised step along the oval's side
+  with its ramp and four seats (`TERRACE`, `RAMP`, `SEATS`), which you can walk along; the 3.6 m wire fence round the rest (`FENCE`, `K.net`: strands close by, a grey veil from further off); the gates to the skate park's path (`GATES`: one leaf stands open, and the
+  opening is 30 cm wider than life so a phone held sideways fits through); the green shelter; and the pavilion's back wall and little yard.
+- **The courts are level** in the photos, and the town had them falling 1.3 m to Reilly Street. `tools/ground/inverloch/skate_park_level.py` lays them, the pavilion and the paving flat at 18.35 with the skate park's ground
+  (its step up from the park is measured to about 20 cm). In `inverloch-rec-netball.mjs` (Bangerz's courts) they're 3.7 m apart, not 2.55 (`COURTS`), and that file's own fence is out.
 - It has its own measurements, the courts': `u` across them and `v` along them (`at`, `uv`).
-- The ground falls 0.35 m along the building (drawn at 1.5 times real): its floor is level at the average, and each door comes down to the ground outside it. The paving follows the ground.
 - The town's light turns dark greys navy: the charcoal is a lighter, neutral grey, and the underside of the roof has a little light of its own or the grass turns it green.
-- `inverloch-rec-netball.mjs?v=2` (Bangerz's courts): the real blues, the blue stopping at the drain, and Reilly Street's fence black and 3.6 m.
+- `inverloch-rec-netball.mjs` (Bangerz's courts): the real blues, and the blue stopping at the drain.
 - Sponsors' signs say what they say in plain letters: no logos, phone numbers or web addresses. The photos aren't in the repo.
 
 ## Inverloch: past the RACV resort, The Caves and Eagles Nest, to Shack Bay (23 December 2026)
@@ -6260,13 +6271,14 @@ watches the first minute, so there's no note of it. Running out of memory is wha
 ## Inverloch: Rod's list (24 December 2026)
 
 Rod walked round the middle of town with his phone and sent a list of fifteen places with "things I noticed were wrong in the current model", and photos of ten of them. Ash: "Look for things that aren't rendered properly in
-Inverloch yet and add them". They're being built from those photos, worst first. None of the photos is in the repo.
+Inverloch yet and add them". They were built from those photos, worst first. None of the photos is in the repo.
 
 - **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
   So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`), the front of the primary school with its
   car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
-  (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), and the front of the arcade's building, all seven shops of it
-  (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above).
+  (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), the front of the arcade's building, all seven shops of it
+  (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above), the netball courts and pavilion (`inverloch-netball.mjs`, under "the netball pavilion, and the courts" above), and the skate park's corner and front
+  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came for the Thirsty Camel, the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front, so those are as they were.
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
@@ -6301,8 +6313,9 @@ Inverloch yet and add them". They're being built from those photos, worst first.
 - **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
   the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
-- **Kept light:** twenty-one pieces to draw however many places there are (118,000 triangles for these ten, about 5% of what the town draws, and 103,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
+- **Kept light:** twenty-two pieces to draw however many places there are (132,000 triangles for these twelve, about 6% of what the town draws, and 114,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
+- **The signs share one picture, 2048 by 1024, and it's full** (1,016 of 1,024 rows). One more sign of any size would double it, and the test says so: make others smaller first, or start a second one.
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
 
