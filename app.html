@@ -255,9 +255,9 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic i { width: 40px; height: 40px; }
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
-.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=9b2e622c"); }
+.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=c67d968e"); }
 .ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=dd819919"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=d1918f52"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=5e29bff4"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
    (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
@@ -20899,11 +20899,11 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=9" : "moorooka-shops.mjs?v=4", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=9" : "moorooka-shops.mjs?v=5", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; }) : null;
@@ -23656,7 +23656,7 @@ const handle = async (m, post) => {
   // Names are plain lettering in the business's colours: no logos.
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
-      shops: [{ w: 8 }, { n: "POST OFFICE", w: 9.4, c: ["#d71920", "#ffffff"], post: true, what: "Australia Post, Moorooka Post Office", jump: true }, { n: "Domino's", w: 8, c: ["#0b3a5e", "#ffffff"], what: "Pizza", jump: true }] },
+      shops: [{ w: 8 }, { n: "POST OFFICE", w: 9.4, c: ["#d71920", "#ffffff"], post: true, what: "Australia Post, Moorooka Post Office", jump: true, jumpAt: [-202, -328, 2.114, 0.05] }, { n: "Domino's", w: 8, c: ["#0b3a5e", "#ffffff"], what: "Pizza", jump: true, jumpAt: [-203.1, -337.7, 2.023, 0.06] }] },
     { kind: "centre", addr: "138-146 Beaudesert Road", a: [-153.9, -300.9], b: [-141.9, -281.8], n: [-0.8467, 0.5319], kerb: 2.4, across: 20, eave: 48.3, band: "#26282d", wall: "#dcd9d2",  // (Moorooka Central: on the footpath under its charcoal roof, Street View September 2026; it stood on the white building behind the car park to the north)
       shops: [{ n: "H&R Block", w: 5, c: ["#3a9b35", "#ffffff"], what: "Tax accountants, in Moorooka Central", jump: true }, { n: "Jao Jorm Thai", w: 4.9, c: ["#26282d", "#f3e6c8"], what: "Thai restaurant, in Moorooka Central", jump: true },
         { w: 5 }, { n: "Commonwealth Bank", w: 9, c: ["#26282d", "#ffcc00"], what: "Bank, in Moorooka Central", jump: true }],  // (north to south, as in Street View)
@@ -23710,7 +23710,7 @@ const handle = async (m, post) => {
       posters: [[1.4, 2.7, 1.0, 2.3, "Yes!", "NEW CAR WARRANTY", "#f6d21a", "#c8102e"], [2.9, 4.6, 1.2, 2.2, "SAFETY", "CERTIFICATES", "#ffffff", "#1b3a6b"], [4.8, 8.0, 1.35, 2.05, "TYRES", "", "#1b3a6b", "#ffffff"]],
       tall: { lines: ["ADVANCE", "MECHANICAL", "CENTRE"], c: ["#d71920", "#ffffff"], foot: { n: "RACQ APPROVED", c: ["#ffffff", "#1b3a6b"] } },
       shops: [{ n: "ADVANCE MECHANICAL CENTRE", w: 8.4, c: ["#d71920", "#ffffff"], what: "Mechanic: one upgrade for your car", jump: true }] },  // (placed by the Queensland address register: north of Helles Street)
-    { kind: "sign", addr: "111 Beaudesert Road", a: [-230.4, -460.5], b: [-228.0, -474.5], n: [0.9856, 0.169], kerb: 9.95, across: 20.35, eave: 39.3, wall: "#f4f1ea", joke: ["WHAT DO YOU CALL", "A SLEEPING BULL?", "A BULLDOZER"], pole: { n: "Vet", cross: "#1b8a3c", c: ["#ffffff", "#1b8a3c"], x: 2.4, back: 3.3, big: 2.3 }, noBoard: true, shops: [{ n: "Greencross Vets", w: 14.2, c: ["#ffffff", "#1b8a3c"], what: "Vet: one upgrade for your possum", jump: true }] },
+    { kind: "sign", addr: "111 Beaudesert Road", a: [-230.4, -460.5], b: [-228.0, -474.5], n: [0.9856, 0.169], kerb: 9.95, across: 20.35, eave: 39.3, wall: "#f4f1ea", joke: ["WHAT DO YOU CALL", "A SLEEPING BULL?", "A BULLDOZER"], pole: { n: "Vet", cross: "#157a57", c: ["#e4efe9", "#157a57"], x: 2.4, back: 3.3, big: 2.3 }, noBoard: true, shops: [{ n: "Greencross Vets", w: 14.2, plateAt: [1.72, -0.55], c: ["#ffffff", "#1b8a3c"], what: "Vet: one upgrade for your possum", jump: true, jumpAt: [-223.6, -451.8, 0.58, 0.07] }] },
     // (the line is the shops' own wall, 1.9 m back under the verandah, and mooChemistRow draws the building round it)
     { kind: "chemist", addr: "114-120 Beaudesert Road", a: [-163.94, -429.47], b: [-157.64, -397.37], n: [-0.9813, 0.1926], kerb: 25.81, across: 37.01, eave: 42.9, wall: "#716f74",
       shops: [{ n: "TerryWhite Chemmart", w: 6.4, c: ["#3dae49", "#ffffff"], cross: "#ffffff", what: "Pharmacy: ask the pharmacist about a love potion", jump: true, wrap: "MOOROOKA" },
@@ -26798,12 +26798,14 @@ const handle = async (m, post) => {
         if (f.pole) { const px = f.pole.x ?? -1.6, o = f.pole.o ?? bsClamp(f.kerb - (f.pole.back ?? 1.6), 2, 9), k = f.pole.big || 1, hw = 1.0 * k, j0 = 1.15, j1 = j0 + 1.45 * k, v1 = j1 + 0.15, v2 = v1 + 0.8 * k;
           for (const q of [px - hw - 0.05, px + hw + 0.05]) box(q - 0.06 * k, q + 0.06 * k, 0, v2 + 0.05, o - 0.06, o + 0.06, "#c9ccd0");
           board(px - hw, px + hw, v1, v2, o + 0.07, f.pole);
-          if (f.joke) { box(px - hw, px + hw, j0, j1, o - 0.01, o + 0.07, "#ffffff"); const jw = 2 * hw - 0.06, jh2 = j1 - j0 - 0.06, jW = k > 1 ? 512 : 384, jc = tall(jw, jh2, f.joke, ["#ffffff", "#1d1d1d"], null, jW);
+          if (f.joke) { box(px - hw, px + hw, j0, j1, o - 0.01, o + 0.07, "#ffffff"); const jw = 2 * hw - 0.06, jh2 = j1 - j0 - 0.06, jW = k > 1 ? 512 : 384;
+            // (a letter board: the rails its letters slide into, over and under each line)
+            const letters = lines => { const cv = tall(jw, jh2, lines, ["#f8f9f6", "#1d1d1d"], null, jW), g = cv.getContext("2d"), H = cv.height, mg = Math.min(jW, H) * 0.12, step = (H - 2 * mg) / lines.length, z = Math.min(step * 0.7, jW * 0.3); g.fillStyle = "#c3c8c6"; lines.forEach((t, i) => { const y = mg + step * (i + 0.5); for (const e of [-0.6, 0.56]) g.fillRect(jW * 0.03, Math.round(y + z * e), jW * 0.94, 3); }); g.strokeStyle = "#aab1b0"; g.lineWidth = 8; g.strokeRect(4, 4, jW - 8, H - 8); return cv; }, jc = letters(f.joke);
             pic(px - hw + 0.03, px + hw - 0.03, j0 + 0.03, j1 - 0.03, o + 0.082, jc);
             // the joke players can change, and everyone sees (townSigns): the vet's board is a model part of its own, so a new joke swaps it
             // for the same board with the new words drawn on (the model hands back each lot of parts to remove, not their textures)
             if (f.addr === "111 Beaudesert Road" && m.addParts) { const jp = parts.pop(); let jh = m.addParts([jp]);
-              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), face: [at(px - hw - 0.1, j0 - 0.3, o + 0.08), at(px + hw + 0.1, v2 + 0.1, o + 0.08)], set: lines => { const np = { ...jp, map: tall(jw, jh2, lines, ["#ffffff", "#1d1d1d"], null, jW) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
+              T.vetJoke = { joke: f.joke, at: at(px, j1 + 0.3, o + 0.1), face: [at(px - hw - 0.1, j0 - 0.3, o + 0.08), at(px + hw + 0.1, v2 + 0.1, o + 0.08)], set: lines => { const np = { ...jp, map: letters(lines) }; try { jh.remove(); } catch {} jh = m.addParts([np]); } }; } } }  // a letter board: a line at a time
         else if (f.joke) { const jx = len * 0.8, o = bsClamp(f.kerb - 1.4, 2, 8); for (const px of [jx - 1.25, jx + 1.25]) box(px - 0.05, px + 0.05, 0, 0.95, o - 0.1, o - 0.02, "#4a4f55");
           board(jx - 1.4, jx + 1.4, 0.9, 2.2, o, { n: f.joke.slice(0, -1).join(" "), sub: f.joke[f.joke.length - 1], c: ["#ffffff", "#1d1d1d"] }); }
         if (f.rails && !f.screen) for (const x0 of [0.4, len - 2.4]) { for (let k = 0; k < 6; k++) box(x0, x0 + 2, k * 0.3, k * 0.3 + 0.3, 0.6 + k * 0.45, 0.6 + (k + 1) * 0.45, "#9a9c9e");  // the stairs
@@ -26937,7 +26939,7 @@ const handle = async (m, post) => {
         if (Dn.bowl) { const bx = door + 0.75, y = fy(bx, 0.45); box(bx - 0.13, bx + 0.13, y, y + 0.08, 0.32, 0.58, "#2f6db5"); box(bx - 0.09, bx + 0.09, y + 0.06, y + 0.085, 0.36, 0.54, "#9fc7e0"); } });  // a dog's water bowl by the door
       // on its door, its hours and phone number where someone has said, and the street number over it (moorooka-shops.mjs). The door is where
       // `fronts` paints it: 1 m wide, 62% of the way along (the middle, at the post office)
-      if (details) shops.forEach((s, i) => { const d = where[i] && details.doorOf(s, f); if (!d) return; const [x0, x1] = where[i], cx = x0 + 0.18 + (x1 - x0 - 0.36) * (s.post ? 0.5 : 0.62), o = (f.kind === "row" ? 0.08 : 0.1) + 0.016, { w, h, nw, nh } = details.PLATE;
+      if (details) shops.forEach((s, i) => { const d = where[i] && details.doorOf(s, f); if (!d) return; const [x0, x1] = where[i], cx = s.plateAt ? s.plateAt[0] : x0 + 0.18 + (x1 - x0 - 0.36) * (s.post ? 0.5 : 0.62), o = s.plateAt ? s.plateAt[1] : (f.kind === "row" ? 0.08 : 0.1) + 0.016, { w, h, nw, nh } = details.PLATE;  // (plateAt: how far along and out from the front the plate is, where it's not on the door: the vet's, by its porch)
         if (f.kind === "strip") lift = Math.max(gnd(x0 + 0.2), gnd((x0 + x1) / 2), gnd(x1 - 0.2)) - base;  // (as its shopfront is)
         const q = (a, b, y0, y1) => [at(a, y0, o), at(b, y0, o), at(b, y1, o), at(a, y1, o)]; doors.push({ ...d, n: f.n, plate: q(cx - w / 2, cx + w / 2, 1.62, 1.62 + h), num: q(cx - nw / 2, cx + nw / 2, 2.17, 2.17 + nh) }); lift = 0; });
       // a wall's own colour over the model's windows, where the real wall has none (Slipstream's black iron front: Street View)
@@ -26987,8 +26989,8 @@ const handle = async (m, post) => {
       // (a shop on a post out the front: its tag over the post, not over the wall behind it)
       shops.forEach((s, i) => { if (s.n && where[i]) { const pk = f.pole?.big || 1, q = f.pole && f.noBoard ? at(f.pole.x ?? -1.6, 1.15 + 1.45 * pk + 0.15 + 0.8 * pk + 0.35, f.pole.o ?? bsClamp(f.kerb - (f.pole.back ?? 1.6), 2, 9)) : at(f.kind === "sign" && f.bx != null && shops.length === 1 ? f.bx : (where[i][0] + where[i][1]) / 2, signY + signH + 0.35, 0.3); T.shopTags.push({ n: s.n === "POST OFFICE" ? "Post Office" : s.n, x: q[0], y: q[1], z: q[2] }); }
         if (!s.jump) return;
-        const cx = (where[i][0] + where[i][1]) / 2, D = f.jumpOut ?? (f.across + 1.6 <= 22 ? f.across + 1.6 : Math.max(6, f.kerb - 1.5)), p = at(cx, 0, D), q = at(cx, 0, 0);
-        out.push({ name: s.n === "POST OFFICE" ? "Moorooka Post Office" : s.n, group: "Shops and places", what: `${s.what}, ${f.addr}`, walk: { x: p[0], z: p[2], yaw: Math.atan2(f.n[0], f.n[1]), pitch: Math.atan2(signY + signH / 2 - 1.7, D) * 0.8 }, target: [q[0], q[2]] }); });
+        const cx = (where[i][0] + where[i][1]) / 2, D = f.jumpOut ?? (f.across + 1.6 <= 22 ? f.across + 1.6 : Math.max(6, f.kerb - 1.5)), p = at(cx, 0, D), q = at(cx, 0, 0), J = s.jumpAt;  // (jumpAt: a better spot than straight across the road, [x, z, yaw, pitch])
+        out.push({ name: s.n === "POST OFFICE" ? "Moorooka Post Office" : s.n, group: "Shops and places", what: `${s.what}, ${f.addr}`, walk: J ? { x: J[0], z: J[1], yaw: J[2], pitch: J[3] } : { x: p[0], z: p[2], yaw: Math.atan2(f.n[0], f.n[1]), pitch: Math.atan2(signY + signH / 2 - 1.7, D) * 0.8 }, target: [q[0], q[2]] }); });
     }
     parts.push({ positions: new Float32Array(P), normals: new Float32Array(Nn), colors: new Float32Array(Cc), matrix: I, color: [1, 1, 1], roughness: 0.7, doubleSide: true });
     try { const plates = details?.doorPart(doors, I); if (plates) parts.push(plates); } catch (e) { console.warn("Town model: the shops' hours couldn't go on their doors", e); }
@@ -27515,6 +27517,11 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The vet, up close", "The real cottage at 111 Beaudesert Road, as it was in September 2026: red tiled roofs, bricks showing through the white walls, small paned windows, the brick arch at the door and the garden round the corner. The big sign with the joke is where it was, and you change the joke the same way", -223.6, -451.8, 0.496, 0.07],
+    ["The vet's ramp", "Walk up between the rails to the front door. The street number and the hours are on the dark board beside it", -221.5, -456.9, 1.16, 0.08],
+    ["The post office and Domino's, up close", "One long iron verandah with a gable over each door, the red POST sign, the yellow and red posting boxes, and Domino's stepping back at the far end. You can walk along under it", -202.6, -330.8, 2.391, 0.05],
+    ["The post office's car park", "The bays along the grass strip, the tall sign, the map, the $5 parking board, the clipped hedge and the big bare poinciana by the road", -197.1, -349.6, 3.061, 0.12],
+    ["The loading picture, with the new vet in it", "Reload the page: the picture behind the name has the vet's new garden, trees and cottage round the sign. This is where it was taken from", -212.6, -465.1, 2.03, 0.04],
     ["Beaudesert Road's shops, up close", "From the white building beside the councillor's office up to Mayfield Road, as they were in September 2026: every shop has its own front, sign and awning, the footpath is as wide as it really is, and the trees, lamps and seats are out by the kerb. Walk up Moorooka Central's steps onto its terrace. New names: Dubai Market, Moorooka Hot Food and Royal Group", -141.3, -259.2, -1.959, 0.05],
     ["The other side, from the post office to the Willow", "The post office and Domino's under one long verandah, AMehdi, Clarity Radiology, Moorooka Mall, the mustard building, the blue one, the arcade and the pokies. New names: Cha Charcoal Grill, Brisbane Hairway, Austra Giftware, Ariana, and MJ Juice and Cafe. Tap a sign, even one out on an awning's edge, for the shop's card", -141.6, -259, 2.927, 0.06],
     ["The garden down the middle of Beaudesert Road", "Clipped crimson and green hedges, long grass and yuccas along the railing, from Moorooka Central to Mayfield Road, with the gap you can walk through", -103.7, -204.8, 0.684, 0.02],
@@ -27810,7 +27817,7 @@ const handle = async (m, post) => {
     { N: [-229.88, -507.69], S: [-232.63, -524.08], f: ["s", "#6e5440", 1.7], to: 6.4 },  // 101 Beaudesert Road (plain timber, as in Street View, up to the physio's corner)
     { N: [-226.65, -491.91], S: [-229.32, -507.79], f: ["s", "#8a6a4a", 1.5], to: 11.3, c: [[7.1, 9.9]] },  // 105 Beaudesert Road
     { N: [-223.75, -476.89], S: [-226.28, -491.98], f: ["s", "#eeeeea", 1.5] },  // 107 Beaudesert Road
-    { N: [-220.39, -458.25], S: [-223.53, -476.93], f: ["s", "#e6e6e2", 1.5], c: [[16.9, 18.9]] },  // 109 Beaudesert Road
+    { N: [-220.39, -458.25], S: [-223.53, -476.93], f: ["s", "#e6e6e2", 1.5], c: [[16.9, 18.9]], strip: true },  // in front of the vet, 111 Beaudesert Road (there's no wall there now: strip, as above)
     { N: [-173.34, -363.69], S: [-171.44, -353.82], f: ["s", "#e8e8e4", 0.8], to: 2.5, p: [[2.5, 10.0, 0, 8, "#b5b2aa"]], strip: true },  // 124 Beaudesert Road (strip: moorooka-strip.mjs draws this one)
     { N: [-55.78, -150.63], S: [-52.96, -116.58], f: ["t", "#c0392b", 1.1], gap: [8.6, 25.7], p: [[8.6, 25.7, 0, 7, "#45474b"]], strip: true },  // 212 Beaudesert Road
     { N: [-99.03, -21.25], S: [-109.25, -6.15], f: ["s", "#9a4b38", 1.2], from: 4.9, c: [[7.9, 11.1]] },  // 228 Beaudesert Road
