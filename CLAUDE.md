@@ -107,6 +107,11 @@ check round what you built (it takes a minute or two and must say "nothing flick
 `node tools/flicker/check.js <moorooka|inverloch> http://localhost:8765/3dModels <x> <z> <radius>`. More in `town3d/README.md`, "two things in
 the same space flicker".
 
+**A box's ends count too.** Most of what was still flickering on 25 December 2026 was a box ending level with the wall beside it, or its back on the
+wall it's fixed to: stop it 3 cm short, or take it 1 cm or more past. Make the radius reach every corner of what you built, the back as well. If your
+piece has a test that builds it, add `assert.deepEqual(fights(parts), [])` from `tools/flicker/planes.mjs`: it takes a second and runs on every pull
+request (`tools/test-inverloch-rods-list.mjs` has one).
+
 Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
 for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
 

@@ -89,7 +89,7 @@ export function placesKit(THREE, T, m, { art = {}, grid, shade, small } = {}) {
       // a wall with openings in it. Each: at [u0, u1, h0, h1] or ring [[u, h], ...]; glass (its bars), door (a colour), roller (a colour, ribbed across) or gap (what's behind); sill
       F.wall = (mat, hex, ring, opens = [], more = {}) => { if (more.o) return on(Q.at(0, more.o), Q.at(Q.L, more.o), base).wall(mat, hex, ring, opens, { ...more, o: 0 }); const holes = opens.map(q => q.ring || [[q.at[0], q.at[2]], [q.at[1], q.at[2]], [q.at[1], q.at[3]], [q.at[0], q.at[3]]]); F.skin(mat, hex, ring, holes, more);
         opens.forEach((q, i) => { const R = holes[i], d = q.d ?? .1, us = R.map(p => p[0]), hs = R.map(p => p[1]), a = Math.min(...us), b = Math.max(...us), c = Math.min(...hs), e = Math.max(...hs); F.jamb(R, d, q.jamb ?? hex, q.shade ?? .75);
-          if (q.door != null) { F.flat(q.door, a, b, c, e, -d); if (q.frame != null) { const w = .06; for (const p of [[a, a + w, c, e], [b - w, b, c, e], [a + w, b - w, e - w, e]]) F.flat(q.frame, ...p, -d + .02); } if (q.knob !== false) F.box(b - .16, b - .1, -d, -d + .06, c + .95, c + 1.1, 0xb9bdbd); }
+          if (q.door != null) { F.flat(q.door, a, b, c, e, -d); if (q.frame != null) { const w = .06; for (const p of [[a, a + w, c, e], [b - w, b, c, e], [a + w, b - w, e - w, e]]) F.flat(q.frame, ...p, -d + .02); } if (q.knob !== false) F.box(b - .16, b - .1, -d - .01, -d + .045, c + .95, c + 1.1, 0xb9bdbd); }
           else if (q.roller != null) F.skin("rib", q.roller, R, [], { o: -d, across: true }); else if (q.gap != null) F.flat(q.gap, a, b, c, e, -d); else F.glass(R, { d, ...q.glass });
           if (q.sill != null) F.box(a - .06, b + .06, -.02, .07, c - .1, c, q.sill); }); };
       return F; };
