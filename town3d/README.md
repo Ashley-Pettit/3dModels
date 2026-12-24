@@ -6199,3 +6199,22 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 - The postie stands by the door now, and there's a card for Inverloch Bikes (its phone and website from Visit Bass Coast, which gives no hours).
 
 Tests: `tools/test-inverloch-post-office.mjs`. The flicker check round all three says "nothing flickers". Walked round and opened at desktop and phone size in a browser; not tried on a phone.
+
+## Moorooka: one town at a time on a phone (24 December 2026)
+
+Ash: "Moorooka just crashed for me during a race". His home-screen app went silent about 13 minutes in, without the note it sends when it's closed or put away, so the phone ended the page. The crash note only
+watches the first minute, so there's no note of it. Running out of memory is what fits; it isn't proven. Weighed on WebKit (Safari's engine, on Linux, the page's own memory, a race with a slow spell in it):
+
+| the most it reached | before | now |
+|---|---|---|
+| standing in the town | 1.88 GB | 1.74 GB |
+| racing | 2.75 GB | 1.93 GB |
+| the slow spell and after it | 3.37 GB | 2.01 GB |
+
+- **Old towns weren't let go on an iPhone.** A town opens on its light model and swaps to the sharper one. Safari keeps a 3D canvas alive while it has a `webglcontextlost` listener, and keeps a ResizeObserver's
+  function while anything holds the observer; both held the whole model (`tools/memory/let_go.py`, Moorooka's and Logan's bundles; run it again after a rebuild). In the app: number 6 kept `m.groundAt` (the pair's
+  functions now find the town showing when they're called), the people on the footpaths kept the old footpath network, and anything added during a swap went only into the old town, so it was missing from the new one too.
+- **Auto never builds a second town mid-game in Moorooka on a phone** (`mooPhone`, `shade` in `townModelPair`). Down from Medium, it stops drawing the shadows (a third fewer draws, nothing built, loaded or
+  compiled); up again, it draws them. Any other step waits for the next visit, as in Logan, and Settings offers to reopen the town for one.
+- **Test memory on WebKit, not only Chrome:** Chrome lets go of all of this but two, so it looked fine there.
+
