@@ -20954,7 +20954,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=3" : "moorooka-gps.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=3" : "moorooka-gps.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
@@ -20978,6 +20978,8 @@ const handle = async (m, post) => {
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
       // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
+      // (and spots a piece asks the model to stand nothing on, [x, z, how far round]: a football ground's rugby posts go by the middle of the ground)
+      for (const a of ownMoo) for (const [x, z, r] of a.clear || []) clearLatLon.push({ lat: -27.53461 - z / 110811.97, lon: 153.02584 + x / 98781.18, r });
       globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
@@ -23696,10 +23698,12 @@ const handle = async (m, post) => {
   // computer's changed to its sharper ground, to draw it again on that. kit: what moorooka-strip.mjs draws with (its KIT). It can also export gone, ownPath, ownKerb and ownTree, each asked
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there. And, the same way: shut (a station: no platform
   // and no train stops), ownWay (a path or footbridge, by the middle of its ends), ownFence (by its middle), ownStop (a bus stop), ownMast (one for the overhead wires), noStroll (where people
-  // out walking don't go); and rails(list), which is given the tracks to draw and gives back its own list
+  // out walking don't go); and rails(list), which is given the tracks to draw and gives back its own list. And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of
+  // each (a football ground's rugby posts go by the middle of the ground)
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
     "moorooka-station.mjs?v=1",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
+    "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -27586,6 +27590,17 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Pegg's Park playground", "Koala Road: the two towers with the rope bridge between them, both green slides, the CORNER STORE panel, the basket swing on its blue rubber and the duck, under the green sail (visitors' photos and Street View, 2024)", 609.6, -251.2, 1.481, 0.12],
+    ["Pegg's Park half court and gym", "From Koala Road over the logs: the half court with its red hoop, and the gym under its blue sail. Walk on past the picnic shelter to the playground", 492.6, -297.6, 2.837, 0.0],
+    ["Alexander Park playground", "Currey Avenue: the green climbing wall, the tan curly slide, the lime bridge, the rope web, the swings and the two green sails (Street View, May 2024)", -166.6, 543.5, 0.19, 0.1],
+    ["Alexander Park's oval", "An Aussie Rules ground now: four posts at each end, the boundary line and a 50 m arc, the white fence with its gates, the teams' huts and four light poles. The plane is where it was", -150, 470, -2.248, 0.1],
+    ["Lions picnic ground", "Gow Street: blue and yellow sails, the red rope tunnel, the raspberry and green play panels, the eight-sided shelter and the barbecue hut (Street View, September 2026)", -495.4, -906.5, -0.799, 0.06],
+    ["Moorooka Playground Park", "Blomfield Street: the lavender six-sided sail over the navy, red and green climbing frame (Street View, May 2024)", -162.6, 849.5, 1.386, 0.08],
+    ["Poinciana Park", "Ipswich Road: the castle with its striped roofs and flag, two red slides, orange swings and the black fence. Two made-up fences that ran through it are gone (Street View, September 2026)", -210.6, -1096.5, -1.809, 0.05],
+    ["Moolabin Park playground", "Vendale Avenue: a blue and a purple sail, the blue slide over the low wall, the shelter and the long barbecue (Street View, May 2024)", -13, -671, -0.322, 0.08],
+    ["Tonks Street Park", "The red and blue swings, the navy sail and the red-roofed shelters. Only posts show under the sail in the photo, so that's all there is (Street View, May 2024)", -644.6, 607.6, -2.247, 0.05],
+    ["Veterans Park playground", "Anson Street: the pink sails and red ground, two exercise pads and two shelters, from the satellite view. The grey tower and swings are stand-ins: a photo of the real ones would fix them", -852.2, 604, 0.904, 0.08],
+    ["Two small playgrounds", "Feldt Street Park's swings, by the path from Feldt Street. The other is Tennessee Avenue Park: two low decks and a ladder on red bark, as much as shows from above", 581, 33.5, -0.576, 0.0],
     ["Moorooka Station is shut", "It closed on 2 March 2026 to be rebuilt and reopens in late 2027, so the town has the site as it stands: the barriers and shade cloth along Ipswich Road, the white frames for the new bridge, platform 3's lift shaft and the canopies in blue netting. You can't go in off the road, and the trains go straight through. Go to and the map's tag say so", -1131.4, 101, 2.279, 0.05],
     ["Short links to ten places", "https://moorooka.prime3d.au/moorooka-vet opens the town right here, out the front of the vet, and shows a picture of it when you share it. There's also moorooka-shops, moorooka-post-office, moorooka-chemist, moorooka-square, willow-hotel, rannchhod-arcade, magic-mile, luxworth-place and toohey-forest", -223.6, -451.8, 0.58, 0.03],
     ["Go to knows the parks, toilets and bus stops", "Press Go to: under the shops there's now Parks and playgrounds, Sport, Schools and community, Help and services, and Getting around. Or type what you're after: playground, toilets, half court, police, tap, bus stop. Jump stands you there, facing it. This is Luxworth Place, beside the shops", -186.4, -299.6, -2.48, 0.04],
