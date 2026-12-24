@@ -3,7 +3,7 @@
 //
 // Sizes were worked out from the photos lined up with each other (they agree to 2 px in 1600), tied to the church's roof and to the corner of Inlet's brick wall. They put The
 // Nest square to its neighbours, with 4.6 m of lane beside it; the front in inverloch-williams.mjs was narrowed to match. The mural is in our own drawing, not the painter's.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=4";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=5";
 
 // The Nest's back, north corner to south; the surf shop's lane wall and its north wall; the arcade's back wall, and the block wall round its corner
 export const REAR = [[-83.1, -393.6], [-85.6, -380.4]], LANE = [[-93.2, -399], [-56.2, -393.6]], NORTH = [[-54.5, -405.2], [-91.5, -410.6]], ARCADE = [[-105.4, -374], [-102.8, -390.9]], NOTCH = [[-102.5, -373.4], [-105.4, -374]], PAPER = [[-106.1, -353.6], [-102.5, -373.4]];
@@ -94,7 +94,7 @@ export function build(K, T, m) {
   { const A = [-90, -378.25], B = [-74.6, -376.9]; mk([-89.6, -380.6], A); mk(A, B); mk([-85.4, -380.1], [-85.1, -377.85]); mk([-79.9, -379.5], [-79.7, -377.35]); }
   K.painted("private", -95.55, -393.4, 1.95, 2.25, 1.5);
   const sleepers = (P, h) => { for (let i = 0; i + 1 < P.length; i++) K.edge([P[i], P[i + 1]], .2, h, 0xa9aca9); }; sleepers(STEPS, .2); sleepers(KERB, .14);
-  for (const [x, z, w, d] of [[-90.4, -384, 1.1, .7], [-93.9, -384.8, 1.2, .5], [-99.4, -377.6, 1.4, .55]]) K.mark([[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], 0, 0x77736d, .008);  // (under the bays' lines)
+  for (const [x, z, w, d] of [[-90.4, -384, 1.1, .7], [-93.9, -384.8, 1.2, .5], [-99.4, -377.6, 1.4, .55]]) K.mark([[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], 0, 0x77736d, .0125);  // (under the bays' lines)
   K.bollard(...rear(8.95, 3), 1.05, .075, 0xe0b12a); { const a = rear(L - .1, .3), b = rear(L - .1, 1.75), g = ground(...b); K.beam([a[0], g + .98, a[1]], [b[0], g + .98, b[1]], .03, GALV); K.box(b, Q.u, .06, 1.1, .06, g - .1, GALV); K.post(...b, .08); }
 
   // ---- the arcade's back wall: brown brick with maroon doors behind bars, pipes up it, the framer's sign; the bins stand along it in a row

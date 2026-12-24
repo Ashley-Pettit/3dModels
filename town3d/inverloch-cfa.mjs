@@ -5,7 +5,7 @@
 // The front of the station is in inverloch-abeckett-top.mjs, and this keeps its measure: u is metres east along A'Beckett Street, v metres back from it (north). Sizes were worked out from
 // seven of the photos lined up with each other (to about 2 px in 1600). Explore's hills are half as high again as life, so the drive falls away faster than it does, and the yard stands up to a
 // metre over the RSL's side of the fence. The RSL and the units are only seen from the drive in the photos: their other sides are plain, and guessed.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=4";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=5";
 import { at, uv, floor28 } from "./inverloch-abeckett-top.mjs?v=4";
 export { at };
 
