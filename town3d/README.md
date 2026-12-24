@@ -5736,8 +5736,35 @@ person will recognise".
 - **It's drawn twice, and the two have to match.** `build.py`'s `exBoot` is the page's first paint, before the script runs, and `.ex-load.pic` in `app.html` takes over from it. Everything
   is a set way up from the bottom in both, so nothing moves as it changes over.
 - **To change a picture**, replace the file and put a new `?v=` in `app.html`'s style (`build.py` reads it from there).
+- **Moorooka's was taken again on 24 December 2026,** once Ash had taken the fence out from in front of the sign in the game ("remove the fence from this screenshot, it's been updated in
+  the game"). That fence came out through the construction worker's Save, so it's in the Worker's edits (`EDITS_API` + `moorooka/all`), not in this repo: a picture taken from a local build
+  needs those edits loaded, or it shows things that are gone. From (-212.6, -465.1), eyes 2.2 m up, on High: wide is yaw 2.032, pitch 0.001, 56 degrees; tall is yaw 1.93, pitch -0.02,
+  72 degrees. Both lightened with a gamma of 0.83. The sign has its own joke, not one a player has put up.
 - Logan's is as it was: plain, "Loading Logan 3D model".
 - When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
+
+### When the loading screen lifts (23 December 2026)
+
+Ash: "remove start now, let it load a little longer so its not jittery on start". It had gone as soon as it was up for 3.5 s and the frames looked smooth, or after 10 s, with a Start now button from 4 s.
+
+- **What made it jittery:** most of the heavy work came just after it lifted. Counted in a browser on a first visit, with the switch to the sharp graphics:
+
+  | After it lifts, standing still | Shader programs built | Pictures sent to the graphics chip | Shapes |
+  | --- | --- | --- | --- |
+  | Moorooka, before | 37 | 117 MB | 81 MB |
+  | Moorooka, now | 0 | 0 MB | 0.4 MB |
+  | Inverloch, before | 40 | 17 MB | 13 MB |
+  | Inverloch, now | 0 | 0 MB | 2 MB |
+
+  (The test browser has no graphics chip and takes many seconds over what a phone does in one, so "now" was counted with the time limits lifted. On a phone that needs more than 15 s, the rest still
+  comes after.)
+- **It waits, in this order,** all in `townModelOpen` (`app.html`): the switch to sharp graphics (`T.pair.sharpening`) and Inverloch's Glade (`T.gladeLoad.busy`, up to 10 s), then the town really drawn behind the picture (`#exBoot` hides everything under
+  the loading screen, and in the test browser a hidden canvas's frames looked smooth when they weren't), then one look all the way round (`T.lookOff`, drawn only: the player doesn't turn, and not in Logan), then 2 s with no hitch.
+- At least 5 s, and never more than 15 s, after "Nearly there". No button. If Ash says it sticks again (3 December 2026, "spinner sticks often"), `LOAD_MAX` is the one to bring down.
+- **Inverloch's is shorter** (24 December 2026, Ash: "The Inverloch loader is taking a bit long. Decrease the maximum load time. There is a forced wait in atm. Dial it down"): at least 1.5 s, never more than 8 s,
+  up to 5 s for the Glade, and 1 s with no hitch (`QUICK`). Same order, and the other towns are as they were. A device that needs more than 8 s has the rest come in after, as it did past 15 s. If the start is jittery there again, or the
+  Move stick drops, raise it before looking elsewhere.
+- **Nothing new runs once you're playing:** it's the same work, sooner. If the Move stick drops after this, it's still one to rule out.
 
 ## Inverloch: the top of A'Beckett Street (23 December 2026)
 
@@ -5827,7 +5854,8 @@ Ash: "Build the Glade market before play starts" was number 4 of the lag check. 
   at the same time, and the stalls go up there too if the answer's in time.
 - **Picking the stalls' sites** was most of the hitch: about a tenth of a second, 65 sites against every path, wall and each other. A circle round each rules nearly all of it out first: 10 to 20 times quicker, the same 65 sites.
 - It costs everyone the Glade's 550 KB (before it's compressed), even if they never go there.
-- **This changes what loads at the start,** so it's one for Ash's iPhone, by itself. It meets [#1498](https://github.com/Ashley-Pettit/3dModels/pull/1498) (the steadier start) in the line that decides when the loading screen goes: keep both conditions.
+- **This changes what loads at the start,** so it's one for Ash's iPhone, by itself. It was joined with [#1498](https://github.com/Ashley-Pettit/3dModels/pull/1498) (the steadier start) the same day: the loading screen
+  waits for the Glade and the sharp graphics, then has its look all the way round, so the Glade's in that too.
 
 Tests: `tools/test-inverloch-glade-lazy.mjs`, `tools/test-inverloch-market-sites.mjs`.
 

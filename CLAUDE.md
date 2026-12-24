@@ -133,10 +133,16 @@ Ash words it differently, their wording wins.
 Every tester (an agent or a person running Explore to check something) sets their player name to **Tom**: type Tom when Explore
 asks for a name, or set `localStorage["an-player"] = "Tom"` before the page loads in a scripted browser. Never join as Ash (or
 Ashley): that name turns on Ash's admin tools (New to check, the stick notes, his drives), and in multiplayer it shows up as Ash
-himself.
+himself. Don't use a role's name (Ren, Jo, Sam, Ari), "Mate", "Claude" or "Tester", and don't leave it blank. Two or more at once are
+"Tom 1", "Tom 2". When you brief another agent to test, put this in its instructions, because it may not see this file.
+
+The game backs this up: in a scripted browser (`navigator.webdriver`) `testerName` in `app.html` shows any other name to players and the
+visit log as Tom. A script can still save "Ash" or "Rod" to test what that name switches on. Claude in Chrome and other browsers that a
+person could be using aren't caught, so check the name there yourself, and put it back afterwards if you changed Ash's own.
 
 Where this comes from: on 14 December 2026 Ash said "Testers are joining with the name ash, update memory so all testers know to
-set their name as Tom". This section is Claude's reading of that; if Ash words it differently, his wording wins.
+set their name as Tom", and on 24 December 2026 "The ai testers in Inverloch are not following their rules to join with the name Tom"
+(the playtest briefs had them typing their role's name). This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
 For Inverloch playtests, use the [playtest guide](tools/playtest/README.md) to choose a player role or a technical protocol and record the build tested.
 
@@ -253,6 +259,10 @@ has broken three times. Before any change that touches Explore's input, loading 
   desktop but leave as is for mobile", so about a quarter less again for a mouse (`GO_PAST_MOUSE`, 0.6), and still nothing touched for a finger. That night: "The pivot is
   oversteering on mobile. Dial it back about 35%", so a finger's whole turn is 35% less, 1.95 times the way you tapped where it was 3 (`GO_PAST` from 2 to 0.95), by itself:
   how soon and how fast it starts, and a mouse's turn, weren't touched.
+- **24 December 2026: the pivot goes by where on the screen you tap, by itself.** Ash: "if I click near the centre of the screen it shouldn't turn at all middle 30%. If I click hard
+  on the sides it should turn more. If I run into a wall, still pivot the camera". `goGain`: nothing in the middle 30%, about the old turn half way out, half as much again at the edge (a quarter
+  with a mouse). A walk stopped by a wall hands its turn to `F.faceTo`, as one that gets there does, so a thumb on either stick still ends it. No listener, timing or DOM change.
+  **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
 - **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
   21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
   if the stick drops, take this out first.**

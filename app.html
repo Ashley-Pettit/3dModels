@@ -243,8 +243,6 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; align-content: center; gap: 18px; padding: 24px; text-align: center;
   background: radial-gradient(120% 90% at 50% 30%, #2b5f8a 0%, #12324d 55%, #0b1d2e 100%); color: #fff; transition: opacity 0.5s ease; }
 .ex-load.gone { opacity: 0; pointer-events: none; }
-.ex-load-go { margin-top: 4px; padding: 11px 26px; border: 0; border-radius: 999px; background: #ffd36b; color: #12324d; font: 700 1rem var(--ui); cursor: pointer; }  /* (Play now, once the town's up) */
-.ex-load-go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .ex-load b { font: 750 1.3rem/1.25 var(--display, var(--ui)); letter-spacing: -0.01em; }
 .ex-load small { font: 500 0.9rem var(--ui); opacity: 0.75; }
 .ex-load i { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.22); border-top-color: #ffd36b; animation: exspin 0.9s linear infinite; }
@@ -257,12 +255,16 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic i { width: 40px; height: 40px; }
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
-.ex-load.pic .ex-load-go { position: absolute; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); margin: 0; transform: translateX(-50%); text-shadow: none; }
-.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=fa109891"); }
+.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=c8460d3b"); }
 .ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=dd819919"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=8f2aa1a2"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=37cdd825"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ex-load i { animation-duration: 2.4s; } }
+/* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
+   (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
+@media (prefers-reduced-motion: reduce) { .ex-load i, .bs-hires i { animation: exspin 1.6s linear infinite !important; } }
+/* the lines under the name, one on top of the other: exLines fades them in turn */
+.ex-load small.lines { display: grid; justify-items: center; opacity: 1; } .ex-load small.lines > span { grid-area: 1 / 1; opacity: 0; }
+.ex-load .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lb-home { text-decoration: none; color: inherit; } .lb-home .lb-ic { background: #3d4a5c; } .lb-home[hidden] { display: none; }
 /* Food in the area (Moorooka): places to eat or drink, from OpenStreetMap */
 .fd-intro { color: var(--muted); font-size: 0.86rem; margin: 2px 0 0; }
@@ -3633,13 +3635,26 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // Opening Inverloch's 3D town (the #explore link, or the Explore button): a loading screen over everything until the town
   // is up and the view has settled, so nothing jumps or jitters while it loads
   let exLoad = null;
+  // What it says while you wait (Ash, 24 December 2026: "make more lines about loading, almost there etc"), a new line every 2.8 s, then round again: the first lot until the
+  // town's there, the second while it's got ready. "Good things take time" comes up after about 5 s (Ash, 15 November 2026: "after the person has waited 5 secs, change
+  // this to show good things take time"). Logan's are plain: it's the council's
+  const EX_SAY = 2800, EX_LINES = {
+    Inverloch: ["Loading. This takes a few seconds", "Winding the Rotary clock", "Good things take time", "Filling the inlet", "Putting the bins out", "Parking the fire truck", "Finding a spot on A'Beckett Street", "Raking the sand", "Waking the dinosaur", "Still going, not long now"],
+    Moorooka: ["Loading. This takes a few seconds", "Lining up the cars on Beaudesert Road", "Good things take time", "Putting a joke on the vet's sign", "Letting the possum out", "Mowing the lawns", "Hanging up the shop signs", "Planting the street trees", "Still going, not long now"],
+    Logan: ["This takes a few seconds", "Laying out the streets", "Good things take time", "Placing the buildings", "Planting the trees", "Shaping the ground", "Still loading, not long now"] },
+    EX_NEARLY = ["Nearly there: getting the streets ready", "Almost there", "Just the last bits to go", "Sharpening the view", "Any second now", "Thanks for waiting"];
+  // Each line is there from the start and fades in and out by itself, all of one length and set going together: the page is too busy building the town to change the words
+  // for seconds at a time, and the browser goes on drawing these without it, as it does the ring
+  const exLines = (d, list) => { const sm = d.querySelector("small"), n = list.length, at = t => t / (n * EX_SAY); sm.className = "lines"; sm.setAttribute("aria-hidden", "true"); d.querySelector(".say").textContent = list[0];
+    sm.replaceChildren(...list.map(t => { const q = document.createElement("span"); q.textContent = t; return q; }));
+    [...sm.children].forEach((q, k) => { const t0 = k * EX_SAY, t1 = t0 + EX_SAY; try {
+      q.animate([...(k ? [{ opacity: 0, offset: 0 }, { opacity: 0, offset: at(t0) }, { opacity: 0.92, offset: at(t0 + 300) }] : [{ opacity: 0.92, offset: 0 }]), { opacity: 0.92, offset: at(t1 - 250) }, { opacity: 0, offset: at(t1) }, ...(k < n - 1 ? [{ opacity: 0, offset: 1 }] : [])], { duration: n * EX_SAY, iterations: Infinity });
+    } catch { if (!k) q.style.opacity = 0.92; } }); };
   const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => {
     const prime = where !== "Logan", name = prime ? `${where} Prime` : `Loading ${where} 3D model`, look = prime ? `ex-load pic ${where.toLowerCase()}` : "ex-load";  // (Logan's is the council's: plain, as it was)
-    if (exLoad) { exLoad.className = look; exLoad.querySelector("b").textContent = name; return; }
+    if (exLoad) { const was = exLoad.className; exLoad.className = look; exLoad.querySelector("b").textContent = name; if (was !== look) exLines(exLoad, EX_LINES[where] || EX_LINES.Logan); return; }
     const d = exLoad = document.createElement("div"); d.className = look; d.setAttribute("role", "status");
-    d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small>${prime ? "Loading. This takes a few seconds" : "This takes a few seconds"}</small>`; document.body.appendChild(d);
-    // still waiting after 5 seconds: say so kindly (Ash, 15 November 2026: "after the person has waited 5 secs, change this to show good things take time")
-    setTimeout(() => { if (exLoad === d && !/^Nearly/.test(d.querySelector("small").textContent)) d.querySelector("small").textContent = "Good things take time"; }, 5000); };
+    d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small></small><span class="say"></span>`; exLines(d, EX_LINES[where] || EX_LINES.Logan); document.body.appendChild(d); };
   const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
   if (pendingExplore) exLoadShow(exploreName(pendingExplore));
   // A link straight into Explore: start fetching everything the model needs now, side by side, not one after another as each
@@ -12617,6 +12632,7 @@ const handle = async (m, post) => {
       const cam = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, r0 = canvas.getBoundingClientRect(), w = r0.width, h = r0.height, f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360);
       const cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
       const nx = (sx - r0.left - w / 2) / (h / 2) / f, ny = -(sy - r0.top - h / 2) / (h / 2) / f, dx = fx + rx * nx + ux * ny, dy = fy + uy * ny, dz = fz + rz * nx + uz * ny, dl = Math.hypot(dx, dy, dz);
+      const gain = goGain(Math.abs(sx - r0.left - w / 2) / (w / 2), mouse);  // (how much the view turns on the way)
       let hit = null, px = cam.x, pz = cam.z;
       for (let t = 0.5; t < 260; t += Math.max(0.4, t * 0.02)) { const x = cam.x + dx / dl * t, y = cam.y + dy / dl * t, z = cam.z + dz / dl * t;
         if (m.solidAt?.(x, z) && y < (m.groundAt?.(x, z) ?? 0) + 8) { hit = { x: px, z: pz }; break; }  // a building: just in front of it
@@ -12629,7 +12645,7 @@ const handle = async (m, post) => {
       const gb = T.gladeBtn?.clickAt?.(sx, sy), bb = gb || T.bal6?.clickAt?.(sx, sy);
       if (bb) { (gb ? T.gladeBtn : T.bal6).press?.();
         const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
-        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
+        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
         return; }
       // a parked car or a person under the click: walk up beside it, rather than to the ground behind it (Ash, 2 December 2026, "if I
       // click on a car or person move to the object rather than just the ground"). Only when it's nearer than the ground or wall the
@@ -12643,7 +12659,7 @@ const handle = async (m, post) => {
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
         const ox = vh.x - F.pos.x, oz = vh.z - F.pos.z, od = Math.hypot(ox, oz) || 1;
         if (od < vh.reach - 0.4) { if (vh.want?.own) T.car.clickCar?.(vh.want, null, null, !mouse); else T.car.getIn?.(vh.want); return; }  // (a car: click or tap it twice, or Drive)
-        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(hit.x, hit.z); return; }
+        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(hit.x, hit.z); return; }
       const th = m.pickThing?.(sx, sy);
       if (th && (th.type === "car" || th.type === "person") && !(th.type === "car" && off(null, th.x, th.z)) && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
@@ -12653,9 +12669,10 @@ const handle = async (m, post) => {
       else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop); if (sale) T.shops?.close();  // (a for sale sign, the same)
         const sh = sale || T.shops?.tap(cam, way, stop); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
-      if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(end[0], end[1]); return; }
-      if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
-      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(hit.x, hit.z); };
+      if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(end[0], end[1]); return; }
+      // (up against a wall already: nowhere to walk, but the view still turns the way you tapped. Ash, 24 December 2026: "If I run into a wall, still pivot the camera")
+      if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; if (gain) F.faceTo = { y0: F.yaw, turn: bsClamp(Math.atan2(Math.sin(t), Math.cos(t)) * gain, -Math.PI, Math.PI), p: 0 }; return; }
+      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
     // (now W and S themselves, for a moment each notch, so it's the same walking, driving and flying; Explore mode keeps it for zooming)
     F.held = new Set(); F.wheelN = 0;
@@ -12941,6 +12958,10 @@ const handle = async (m, post) => {
   // (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop", which made it 2.1, then that
   // evening "a bit too strong now on desktop but leave as is for mobile")
   const GO_TURN = 1.2, GO_PAST = 0.95, GO_PAST_MOUSE = 0.6, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
+  // and by where on the screen you tapped (Ash, 24 December 2026: "if I click near the centre of the screen it shouldn't turn at all middle 30%. If I click hard on the
+  // sides it should turn more"): side is 0 in the middle, 1 at either edge. None in the middle 30%, up quickly from there, about what it was half way out, and at the very
+  // edge half as much again (a quarter with a mouse, where the edge is much further round)
+  const GO_MID = 0.3, goGain = (side, mouse) => side <= GO_MID ? 0 : (1 + (mouse ? GO_PAST_MOUSE : GO_PAST)) * (mouse ? 1.25 : 1.5) * Math.sqrt((Math.min(side, 1) - GO_MID) / (1 - GO_MID));
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -13034,14 +13055,14 @@ const handle = async (m, post) => {
       // It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
       // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST)), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (G.gain ?? 1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST)), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
       // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
       const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
       if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
         if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
-        const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) F.goTo = null; } }
+        const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) { if (!G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: G.p || 0 }; F.goTo = null; } } }  // (stopped by a wall: the turn goes on to its end)
     // (there before the turn's done: it carries on to the end of the same slow turn, from where it had got to; a key, the stick, a drag or a new
     // click stops it)
     if (F.faceTo && !F.goTo) { const Q = F.faceTo;
@@ -13640,27 +13661,41 @@ const handle = async (m, post) => {
     // the loading screen goes once the town's up, the view has held still for a moment and (where the model can say so, as
     // Logan's does) everything around you is in, so nothing pops in as it lifts (or if it didn't start)
     // (and it stays up until the game runs smoothly: Ash, 20 November 2026, "initially when the game loads it's too laggy, perhaps more
-    // time on the spinner". While it's up, every frame's time is noted; it lifts once the last 90 frames (1.5 s, at 60 a second) have no hitch in them, a frame
-    // no longer than twice the usual and at most 70 ms usual, and not before 3.5 s, or after 20 seconds whatever happens. Ash, 1 December 2026: "Keep the
+    // time on the spinner". While it's up, every frame's time is noted; it lifts once the last 120 frames (2 s, at 60 a second) have no hitch in them, a frame
+    // no longer than twice the usual and at most 70 ms usual, and not before 5 s. Ash, 1 December 2026: "Keep the
     // spinner going a little longer so you can preload the game a bit as is jerky at start": it was 60 frames, 1.5 s and 15 s. Only frames are counted: nothing in
     // the loading itself, or in what's fetched or when, is changed)
-    // (and after 4 s of "Nearly there", a Play now button, and never more than 10 s of it: Ash, 3 December 2026, "spinner sticks often". It was
-    // up to 20 s with nothing to press)
-    { let onAt = 0, last = "", still = 0, raf = 0, prev = 0, skip = null; const ft = [];
-      const tick = t => { if (prev) { ft.push(t - prev); if (ft.length > 90) ft.shift(); } prev = t; raf = exLoad ? requestAnimationFrame(tick) : 0; };
-      const smooth = () => { if (ft.length < 90) return false; const s = [...ft].sort((a, b) => a - b), med = s[45]; return med < 70 && s[89] < Math.max(60, med * 2); };
-      const done = () => { cancelAnimationFrame(raf); exLoadDone(); exCrumb("playing");
+    // (never more than 15 s of "Nearly there", whatever happens. It was up to 20 s, then 10 s with a button to skip it: Ash, 3 December 2026, "spinner
+    // sticks often". The button went on 23 December 2026: "remove start now, let it load a little longer so its not jittery on start")
+    // What made the start jittery: most of the heavy work came just after it lifted. So, in this order, all behind the loading screen:
+    // 1. The switch from the light graphics to the sharp ones (townModelPair's upgrade), if this visit has one. It builds the town a second time.
+    //    And in Inverloch the Glade (T.gladeLoad.early), which goes in at the same time; it's waited for no longer than 10 s.
+    // 2. The town is really drawn. On a town's own page everything under the loading screen is hidden (#exBoot), and a hidden canvas isn't shown, so
+    //    its frames looked smooth with the graphics chip still behind: the first real frame came as the loading screen went.
+    // 3. One look all the way round, drawn only (the player doesn't turn), so what's behind you is on the graphics chip before your first turn. Not in
+    //    Logan, whose first draw is the phone's worst moment for memory (11 December 2026).
+    // 4. Then 2 s with no hitch, as before
+    // (Inverloch's is shorter: Ash, 24 December 2026, "The Inverloch loader is taking a bit long. Decrease the maximum load time. There is a forced wait in atm.
+    // Dial it down". 1.5 s at least, 8 s at most, 5 s for the Glade and 1 s with no hitch. The order above is the same, so a quick device still has it all in first)
+    const QUICK = cfg.place === "inv", LOAD_MAX = QUICK ? 8000 : 15000, LOAD_MIN = QUICK ? 1500 : 5000, GLADE_MAX = QUICK ? 5000 : 10000, FRAMES = QUICK ? 60 : 120, TURNS = cfg.place === "logan" ? 0 : 8;
+    { let onAt = 0, last = "", still = 0, raf = 0, prev = 0, drawn = 0, turn = 0; const ft = [], stage = $("bsTown");
+      const tick = t => {
+        if (drawn && turn < TURNS * 3) { turn++; T.lookOff = (Math.floor(turn / 3) % TURNS) * 2 * Math.PI / TURNS; prev = 0; }  // (three frames each way)
+        else { if (prev) { ft.push(t - prev); if (ft.length > FRAMES) ft.shift(); } prev = t; }
+        raf = exLoad ? requestAnimationFrame(tick) : 0; };
+      const smooth = () => { if (ft.length < FRAMES) return false; const s = [...ft].sort((a, b) => a - b), med = s[FRAMES / 2]; return med < 70 && s[FRAMES - 1] < Math.max(60, med * 2); };
+      const done = () => { cancelAnimationFrame(raf); T.lookOff = 0; exLoadDone(); stage.style.visibility = ""; exCrumb("playing");
         // (no toast about the last visit closing by itself any more, Ash, 20 December 2026: "The crash note shows all the time, remove it".
         // The note itself still goes quietly to ntfy, CRASH_NTFY)
         if (BS.lastCrash?.p === cfg.place) BS.lastCrash = null; };
       const watch = () => {
-        if (BS.town !== T || T.dead || Date.now() - t0 > (cfg.wait || 45000)) { done(); return; }
+        if (BS.town !== T || T.dead || !exLoad || Date.now() - t0 > (cfg.wait || 45000)) { done(); return; }
         if (T.on) { const F = BS.fly, at = performance.now();
-          if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); exCrumb("drawing"); const sm = exLoad?.querySelector("small"); if (sm) sm.textContent = "Nearly there: getting the streets ready"; T.gladeLoad?.early?.(); }
+          if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); exCrumb("drawing"); if (exLoad) exLines(exLoad, EX_NEARLY); T.gladeLoad?.early?.(); }
           const k = F ? [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch].map(v => v.toFixed(2)).join() : "";
           if (k !== last) { last = k; still = at; }
-          if (!skip && at - onAt > 4000 && exLoad) { skip = document.createElement("button"); skip.type = "button"; skip.className = "ex-load-go"; skip.textContent = "Start now"; skip.onclick = () => done(); exLoad.appendChild(skip); }
-          if (at - onAt > 3500 && at - still > 400 && (!T.model?.settled || T.model.settled() || at - onAt > 10000) && (!T.gladeLoad?.busy?.() || at - onAt > 10000) && (smooth() || at - onAt > 10000)) { done(); return; } }
+          if (!drawn && !T.pair?.sharpening && !(T.gladeLoad?.busy?.() && at - onAt < GLADE_MAX)) { drawn = at; ft.length = 0; prev = 0; stage.style.visibility = "visible"; }
+          if (at - onAt > LOAD_MAX || drawn && at - onAt > LOAD_MIN && at - still > 400 && (!T.model?.settled || T.model.settled()) && smooth()) { done(); return; } }
         setTimeout(watch, 120); };
       setTimeout(watch, 120); }
     const t0 = Date.now(), go = () => {
@@ -14141,9 +14176,9 @@ const handle = async (m, post) => {
         if (currentTown()) hiBox.hidden = true;
       }
     };
-    let upgrading = false, settledAt = Infinity;
+    let upgrading = false, sharpening = false, settledAt = Infinity;  // (sharpening: the opening switch is still to come or being built; the loading screen waits for it)
     const upgrade = async initialLoadMs => {
-      upgrading = true;
+      upgrading = sharpening = true;
       try {
       // wait for the view to be on screen, then see how smoothly the light one runs
       for (let i = 0; i < 600 && !T.on && !dead; i++) await new Promise(ok => setTimeout(ok, 100));
@@ -14165,6 +14200,7 @@ const handle = async (m, post) => {
       if (lock) return;
       hiBox.hidden = false;
       if (!await changeQuality(target, initialLoadMs)) return;
+      sharpening = false;
       // the sharp one has to keep up: if it can't, back to light, and Auto leaves that level alone for 2 minutes this visit. It gets 5 s to
       // settle first (its first seconds are spent compiling and uploading, which made a phone that runs it fine look slow), then 3 s are timed,
       // and under 30 frames a second is slow (it was 1.5 s, 2.5 s and 40: Ash, 6 December 2026). Inverloch keeps the old timings
@@ -14175,7 +14211,7 @@ const handle = async (m, post) => {
         holdOff(target); save({ aq: "low" });
         await changeQuality("low", initialLoadMs);
       } else if (currentTown() && !lock) save({ aq: target });
-      } finally { upgrading = false; settledAt = performance.now(); }
+      } finally { upgrading = sharpening = false; settledAt = performance.now(); }
     };
     // ---- Auto's watch on the detail level (see Graphics, above): it counts the frames over 2 s, rests half a second, and looks again. Moving
     // about counts toward a step up (standing still draws little, so it says nothing); anything counts toward a step down
@@ -14248,7 +14284,7 @@ const handle = async (m, post) => {
       if (loganPhone && !lock) s += motionText();
       return s;
     };
-    T.pair = { initialPreset, join, presets, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; },
+    T.pair = { initialPreset, join, presets, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
@@ -26785,6 +26821,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["A shorter loading screen", "Reload the page: after 'Nearly there' it goes as soon as the town is running smoothly, 8 seconds at the very most (it was 15, and never less than 5). Then walk off and turn right round straight away: it should still be smooth", 39.2, 19.9, -1.72, 0.0],
+    ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
+    ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 39.2, 19.9, -1.72, 0.0],
+    ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 39.2, 19.9, -1.72, 0.0],
     ["Footy on the oval", "A game of footy at the Recreation Reserve: navy, white and gold against blue, white and maroon hoops, eighteen a side. They run, kick, mark and have shots at goal. Whoever stood about on the ground watches from the boundary now", -299.2, -556.4, -1.619, -0.06],
     ["Netball on the court", "Seven a side by the netball pavilion, with their positions on the front and back: navy and teal with gold against black with white bibs. They pass, defend with their arms up and shoot", -184.2, -470.5, 0.501, -0.08],
     ["Wheelie bins, on the kerb and three of them", "Outside the houses: the bins stood on the edge of the road in places, sunk in the kerb or the footpath. They're back off the street now and stand on top. Bass Coast's three: red lid for landfill, yellow for recycling, and the green lid for food and garden that was missing", -1500, 285.7, 3.14, -0.25],
@@ -26793,7 +26833,6 @@ const handle = async (m, post) => {
     ["Past Paul the Pieman's tables", "A'Beckett Street: the red tables stand up by his windows, with 2 m clear to walk past. They were in the middle of the footpath. A street light in the middle of it near Alma Street is at the kerb now too, so you can walk the whole street without going round anything", -149, -336.8, 1.431, -0.07],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", 39.2, 19.9, -1.72, 0.0],
     ["No ragged shadows on the plain houses", "2 and 3 Dalmont Bay Court: the plain houses had a ragged dark band along the wall, the shadow of their own eaves. No shadow falls on them now, all over town. The shops and the houses with more detail keep theirs, and every house still throws its shadow on the ground", -2236.6, -385.66, 3.14, 0.05],
-    ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", 39.2, 19.9, -1.72, 0.0],
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 39.2, 19.9, -1.72, 0.0],
     ["A clear way past the fish and chip shop", "A'Beckett Street: the picnic tables stand end on against the glass, as they do in life, with 2 m clear outside them. The bin's at the kerb, you walk under the sign tower, and the tree and street light in the middle of the path by the fenced block are gone from it. Across the road, eight invisible posts outside the pub and Barry Plant's no longer stop you", -97, -352.6, -1.724, -0.1],
     ["Pick where to start", "Six places with a picture of each: on the start card for anyone new, and in Settings under Go to a place. This is the Eagles Nest one, up on the lookout", -5170.8, 3694, -2.56, -0.2],
@@ -26828,6 +26867,7 @@ const handle = async (m, post) => {
     ["Market day stays how you leave it", "Press the yellow button at the foot of the Esplanade steps (or Settings > The Glade > Market day): on stays on and off stays off, for every player, until you change it. Someone already there sees it within about half a minute. Other players' own presses only change their own screen", 13.6, -213.4, -2.613, -0.2],
     ["The houses for sale, in more detail", "13 Wonthaggi Road. The houses for sale have weatherboards or bricks, a tiled or iron roof, window frames and curtains, a proper front door, gutters and downpipes, and a garden bed and letterbox. It's our own detail, not the real house's: the listing has that", 68.6, -1262.1, 3.069, 0.06],
     ["A house for sale with a garage", "67 Tamara Crescent. Where a drive runs up to the front there's a garage door at the end of it. There's an air conditioner round the side and a meter box", -2042.6, -39.1, 0.051, 0.05],
+    ["A steadier start", "Reload the page. Start now is gone from the loading screen, and it stays up a little longer (15 seconds at the very most after 'Nearly there'), until the sharp graphics are in and what's all round you is loaded. Then walk off and turn right round straight away: it should be smooth", -184.5, -350.2, -0.46, 0.04],
     ["Inverloch Prime's loading screen", "Reload the page: it says Inverloch Prime now, over a picture of the Rotary clock and the war memorial. You're standing where it was taken", -184.5, -350.2, -0.46, 0.04],
     ["The Glade's path, and the car park it goes to", "From your satellite picture: one path, along the lawn from the side of the Soundshell to the bottom of the wooden stairs, then down through the park to the car park. It's nearly 3 m wide all the way, and on market day the stalls stand along both sides", -55, -180.9, -1.469, -0.06],
     ["The car park near the Glade", "Off Ramsey Boulevard, opposite St Kilda Street: in round a grass island, bays under the trees to the left, bays along the foreshore path to the right, and 7 more nose in off the road. No kerbs, sandy edges. You can drive in", -196.2, -135.4, -2.339, -0.12],
@@ -27144,11 +27184,14 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
+    ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 5754.2, -13194.7, 0.292, -0.05],
+    ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 5754.2, -13194.7, 0.292, -0.05],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", 5754.2, -13194.7, 0.292, -0.05],
-    ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", 5754.2, -13194.7, 0.292, -0.05],
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 5816, -13314, -3.134, 0.1],
     ["A crash puts you back, quietly", "Walk off somewhere and refresh the page: you're back where you were, with no message. The same now happens if the game crashes, even twice in a row. Only a third crash within a minute or so takes you back to the start", 5754.2, -13194.7, 0.292, -0.05],
     ["See the pipes: it follows the ground", "Press Pipes, then See the pipes through your camera, out on the street on your phone. The camera now watches the ground go by, so the lines should stay put as you walk, turn, step sideways or back. Calibrate on one lid, walk to another and mark that too: that sets which way you face. The pipes are see-through, say how deep they are where the records do, and have arrows for the way they fall", 5754.2, -13194.7, 0.292, -0.05],
+    ["A steadier start", "Reload the page. Start now is gone from the loading screen, and it stays up a little longer (15 seconds at the very most after 'Nearly there'), until the town is really drawn and running smoothly. Then walk straight off: it should be smooth", 5754.2, -13194.7, 0.292, -0.05],
     ["A friend in Free view", "When someone in town with you goes to Free view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Free view'. Their player still stands where they left it. You need a second person in town to see it", 5754.2, -13194.7, 0.292, -0.05],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
@@ -27243,11 +27286,15 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Beaudesert Road's lines", "The lines are where the aerial photo has them now, all the way from Ipswich Road to the overpass. Gone: the stray bits of give way line in the middle of the road and the fat dashes that sat crooked on the bends. New: stop lines and crossings at the lights, proper turn arrows, dashes across the gaps, give way lines at the side streets, and wide soft bars on the median where it had a zebra crossing look. You're by the lights at Durack Street", -200.2, -477.7, 2.963, -0.1],
+    ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -212.6, -465.1, 2.03, 0.04],
+    ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
+    ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", -168.7, -278.9, 0.265, -0.05],
+    ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", -168.7, -278.9, 0.265, -0.05],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", -168.7, -278.9, 0.265, -0.05],
-    ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", -168.7, -278.9, 0.265, -0.05],
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 390.5, 44.5, -2.486, -0.12],
     ["A crash puts you back, quietly", "Walk off somewhere and refresh the page: you're back where you were, with no message. The same now happens if the game crashes, even twice in a row. Only a third crash within a minute or so takes you back to the start", -168.7, -278.9, 0.265, -0.05],
     ["See the pipes: it follows the ground", "Press Pipes, then See the pipes through your camera, out on the street on your phone. The camera now watches the ground go by, so the lines should stay put as you walk, turn, step sideways or back. Calibrate on one lid, walk to another and mark that too: that sets which way you face. The pipes are see-through, say how deep they are where the records do, and have arrows for the way they fall", -168.7, -278.9, 0.265, -0.05],
+    ["A steadier start", "Reload the page. Start now is gone from the loading screen, and it stays up a little longer (15 seconds at the very most after 'Nearly there'), until the sharp graphics are in and what's all round you is loaded. Then walk off and turn right round straight away: it should be smooth", -212.6, -465.1, 2.03, 0.04],
     ["Moorooka Prime's loading screen", "Reload the page: it says Moorooka Prime now, over a picture of the vet's joke sign on Beaudesert Road. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["A friend in Free view", "When someone in town with you goes to Free view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Free view'. Their player still stands where they left it. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -168.7, -278.9, 0.265, -0.05],
@@ -63790,7 +63837,12 @@ float anNoise(vec2 p) {
   // exSay(the usual words, Logan's) picks. (The town that's open, or before one is, the town this page is for.)
   function exSerious() { return (BS.town?.cfg?.place || document.querySelector('meta[name="an-explore"]')?.content) === "logan"; }
   function exSay(usual, serious) { return exSerious() ? serious : usual; }
+  // A scripted browser (navigator.webdriver: Playwright and the like) is one of Ash's testers, and testers are always Tom to everyone else, whatever
+  // name the script saved or typed (Ash, 24 December 2026: "The ai testers in Inverloch are not following their rules to join with the name Tom").
+  // Two at once can be "Tom 1" and "Tom 2". What a saved name switches on (Ash's admin tools, Rod's boat) still works, so those can be tested
+  const testerName = n => navigator.webdriver !== true || /^tom\b/i.test(n) ? n : "Tom";
   const playerName = () => { let n = ""; try { n = (localStorage.getItem("an-player") || "").trim().slice(0, 16); } catch {}
+    n = testerName(n);
     if (!n) { let id = ""; try { id = localStorage.getItem("an-player-id") || ""; if (!id) { id = String(100 + Math.floor(Math.random() * 900)); localStorage.setItem("an-player-id", id); } } catch { id = "000"; } n = exSay("Player ", "Visitor ") + id; } return n; };
   // Yourself, seen from behind, once you zoom out on foot (and as a giant): your figure (hi-vis and a hard hat) stands where you
   // are, arms swinging as you go, and the view sits about 5 m behind and just over head height, looking the same way (pulled
@@ -64904,7 +64956,7 @@ float anNoise(vec2 p) {
       // your height (Ash, 29 November 2026: "Add a btn in settings where the person can choose their height from 1m - 2.4m. Default to 2.2")
       const ht = el("div", "bs-me-sec"), htIn = el("input"), htOut = el("output", "", townEyeHeight().toFixed(1) + " m"), htLbl = el("label", "bs-me-lbl", "Your height");
       htIn.type = "range"; htIn.min = "1"; htIn.max = "2.4"; htIn.step = "0.1"; htIn.value = String(townEyeHeight()); htIn.id = "bsMeHeight"; htLbl.htmlFor = "bsMeHeight"; htOut.htmlFor = "bsMeHeight";
-      htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 1.9)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
+      htIn.oninput = () => { const v = Math.min(2.4, Math.max(1, +htIn.value || 1.9)); htOut.textContent = v.toFixed(1) + " m"; try { localStorage.setItem("an3d-height-2", String(v)); } catch {} const Fl = BS.fly; if (Fl?.walk && !Fl.drive) Fl.eye = v; };
       const htRow = el("div", "bs-me-height"); htRow.append(htIn, htOut); ht.append(htLbl, htRow);
       const as = el("div", "bs-me-sec"), rl = el("div", "bs-me-role"); rl.setAttribute("role", "group"); rl.setAttribute("aria-label", exSay("Play as", "Role"));
       for (const [v, label] of [["explorer", "Explorer"], ...(window.EXPLORE_APP ? [] : [["builder", "Construction worker"]]), ["ses", "SES volunteer"], ...(isAsh() ? [["worker", "Town worker"]] : [])]) { const bn = el("button", "", label); bn.type = "button"; bn.setAttribute("aria-pressed", String(townRole() === v));
@@ -65435,8 +65487,10 @@ float anNoise(vec2 p) {
   // T-rex fight music. Each cue loops for as long as its encounter is active. Inverloch's are Bangerz's placeholder score (#427);
   // Moorooka's is Ash's own song, "Loose in Moorooka" (Ash, 28 November 2026: "When fighting the trex In moorooka play my trex
   // moorooka song on loop"), mono at 24 kHz so it decodes to about 10 MB
-  // your height on foot (the eyes' height over the ground): Settings > Your height, 1 to 2.4 m, 1.9 to start (Ash, 24 December 2026: "Set default starting height to 1.9m"; 2.2 till then). A height someone has picked is kept
-  function townEyeHeight() { let v = NaN; try { v = parseFloat(localStorage.getItem("an3d-height")); } catch {} return Number.isFinite(v) ? Math.min(2.4, Math.max(1, v)) : 1.9; }
+  // your height on foot (the eyes' height over the ground): Settings > Your height, 1 to 2.4 m, 1.9 to start (Ash, 24 December 2026: "Set default starting height to 1.9m"; 2.2 till then). Then, the same day: "Force the default height 1.9m even
+  // if set before. In the future keep the persons perference": it's saved as "an3d-height-2" now, so a height picked before then ("an3d-height") isn't read and everyone starts at 1.9 once; one picked since is kept.
+  // Don't change this name again: that would throw away what people have picked
+  function townEyeHeight() { let v = NaN; try { v = parseFloat(localStorage.getItem("an3d-height-2")); } catch {} return Number.isFinite(v) ? Math.min(2.4, Math.max(1, v)) : 1.9; }
   function invStreetonCourt4(town, model, THREE) {
     const [x0,z0] = [-2281,851];
     const walls = [[-6.94,-2.665],[2.298,-5.286],[5.667,6.489],[-3.57,9.109]];
@@ -81830,7 +81884,7 @@ float anNoise(vec2 p) {
       if (w.c) { const cp = Math.cos(F.pitch); F.pos.set(w.c.x + Math.sin(F.yaw) * cp * w.R, bsClamp(w.c.y - Math.sin(F.pitch) * w.R, F.floor ? F.floor() : -Infinity, F.ceil || Infinity), w.c.z + Math.cos(F.yaw) * cp * w.R); }
       else F.pos.set(L(w.a.x, w.b.x), L(w.a.y, w.b.y) + (w.arc || 0) * Math.sin(Math.PI * e), L(w.a.z, w.b.z));
       if (k >= 1) T.tween = null; }
-    const cine = T.car?.cine?.(); if (cine) m.setCamera(...cine); else m.setCamera(F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch);  // (the nuke coming in, in the T-rex fight)
+    const cine = T.car?.cine?.(); if (cine) m.setCamera(...cine); else m.setCamera(F.pos.x, F.pos.y, F.pos.z, F.yaw + (T.lookOff || 0), F.pitch);  // (the nuke coming in, in the T-rex fight. lookOff: the look round behind the loading screen)
     // midday in every town, whatever the weather view's clock is doing, until an admin moves the time in Settings (Ash, 15 November
     // 2026: "Logan was nighttime, keep it daytime unless as an admin it's changed": opening another town from Settings, or a clock
     // that carried on underneath, could give the real time of day)
@@ -82369,7 +82423,7 @@ float anNoise(vec2 p) {
       app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     let shown = document.hidden ? 0 : performance.now(), spent = 0, sentAt = 0, dead = false;
     const secs = () => Math.round((spent + (shown ? performance.now() - shown : 0)) / 1000);
-    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; if (!window.EXPLORE_APP) try { n = (localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16); } catch {}  // (the iPhone app sends no name)
+    const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; if (!window.EXPLORE_APP) try { n = testerName((localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16)); } catch {}  // (the iPhone app sends no name)
       const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app || window.EXPLORE_APP ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
       try { if (navigator.sendBeacon?.(USAGE_NTFY, new Blob([body], { type: "text/plain" }))) return; } catch {}
       fetch(USAGE_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); };

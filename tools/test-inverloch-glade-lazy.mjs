@@ -75,7 +75,8 @@ test('as the town opens it goes in behind the loading screen, wherever you start
   w.ctx.exLoad = {}; w.load.early(); assert.equal(w.load.busy(), true); w.load.early(); await w.settle();
   assert.equal(w.calls.get, 1, 'once'); assert.equal(w.T.glade, w.layout); assert.equal(w.load.busy(), false); assert.deepEqual([asked, followed], [1, 1], 'and the market with it');
   w.ctx.exLoad = null; w.at(20, -190); w.tick(600); await w.settle(); assert.equal(w.calls.get, 1, 'not again when you get there');
-  assert.ok(/T\.gladeLoad\?\.early\?\.\(\)/.test(host) && host.includes('(!T.gladeLoad?.busy?.() || at - onAt > 10000)'), 'the loading screen starts it, and waits no longer than it does for anything');
+  assert.ok(/T\.gladeLoad\?\.early\?\.\(\)/.test(host) && host.includes('if (!drawn && !T.pair?.sharpening && !(T.gladeLoad?.busy?.() && at - onAt < GLADE_MAX)) {') && /GLADE_MAX = QUICK \? 5000 : 10000\b/.test(host)
+    && host.includes('if (at - onAt > LOAD_MAX || drawn && '), 'the loading screen starts it, waits for it for 5 s at most, and never lasts past its own limit');
   const f = setup({ fail: true }); f.ctx.exLoad = {}; f.load.early(); await f.settle(); assert.equal(f.load.busy(), false, "a file that can't be fetched holds nothing up"); assert.equal(f.T.glade, undefined);
 });
 
