@@ -565,18 +565,16 @@ The new west jetty stands beside the existing launch ramp. It adds the pedestria
 ### The second boat ramp and the yacht club (23 December 2026)
 
 Ash: "Fix the 2nd boat ramp and the area there", with a satellite picture and two orange lines for the ramp's sides. `town3d/inverloch-yacht-club.mjs` builds it, beside the car park
-west of the main ramp: the ramp (`PLAN.ramp`, from the club's yard down to the sand, sides on his lines), sleeper wall, rocks, scrub, and the South Gippsland Yacht Club's
-clubhouse, north shed, long open west shed, two huts and boats.
+west of the main ramp: the ramp (`PLAN.ramp`, from the club's yard down to the sand, sides on his lines) and its rocks. The South Gippsland Yacht Club beside it was made up here from what its
+roofs look like from above, until Rod photographed it the next day: it's in `inverloch-yacht.mjs` now ("Rod's list", below). `PLAN.sand` and `PLAN.scrub` stay, because the ground pictures were painted from them.
 
-- **What's a guess.** Only the roofs show from above, so the walls, doors, heights and which boats are out are made up. Nothing is traced from his picture: it was read for what stands
-  where. The name is the club's own.
 - **The model's own ramp** (the slipway point it was built with, 63 degrees off his lines) is left out when `globalThis.anOwnRamp` is set, which the app does once the new one has
   loaded (`apply_own_ramp` in `tools/lidar/model_lidar.py`; run it again after building the model).
 - **The ground.** `python3 tools/inverloch/yacht_club.py <folder with the old pictures>` fits 24 heights in `height.png` so the ramp has something to lie on, paints sand and scrub into the
   ground pictures (the town centre's finer `detail-town-v2` pair too) and takes the lawn off the yard in the designed ground. It starts from the untouched pictures, so keep a copy of them from
   before 23 December 2026 (`git show 529f197e:town3d/height.png` and so on) if you change `PLAN` and run it again.
 - **Gone:** OpenStreetMap's slipway path and the path along the back of the beach (it ran through the scrub and across the ramp), and the long barbecue shelter that stood where the
-  club's white shed is.
+  club's boat rack is. (Rod's photos show a path on top of the bank west of the ramp, behind a rail fence, so 33 m of that is back, clear of the ramp, with rocks below it.)
 - `tools/test-inverloch-yacht-club.mjs` checks the ramp only goes down, its sides, that nothing stands in it, and that the old one is off.
 
 ### Inverloch terrain-tiling trial
@@ -6259,7 +6257,7 @@ Inverloch yet and add them". They're being built from those photos, worst first.
 
 - **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
   So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`), the front of the primary school with its
-  car park (`inverloch-school.mjs`), and the BP with the flats behind it (`inverloch-bp.mjs`).
+  car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), and the yacht club (`inverloch-yacht.mjs`).
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
@@ -6272,10 +6270,18 @@ Inverloch yet and add them". They're being built from those photos, worst first.
 - **The BP:** the model had made up a petrol station at the same corner (`b3` in its code: a canopy turned the wrong way, and pumps). `globalThis.anOwnServo` leaves it out, a change to the built model by hand like `anOwnRamp` (`?v=43`). The clearing carries `roads: true`,
   so the asphalt lanes through the forecourt go as well. The concrete slopes up to the two streets (`slope`), and the kerbs' own module lays the kerb flat across each way in once it finds paving there. The ground picture's grass and concrete follow the new outline
   (`YARD` in `tools/ground/inverloch/reserve_lawn.py`), and the footpath in `invCentreFootpaths` goes round the garden. The five cars are in `lots.py`, as car parks with nothing laid.
-- **Guesses:** the back of the BP's shop and of the flats, the far sides of the school,
+- **The bowls club:** the model had made up white lines on the grass here (`An("bowls")` in its code), beside a grey box on OpenStreetMap's outline. `globalThis.anOwnBowls` leaves the lines out (the built model by hand again, `?v=44`) and `gone` the box. It's all on one
+  level in the photos, 27 cm down to the greens, so the land under it had to be flat: `tools/inverloch/club_land.py` sets those heights in `height.png` (the yacht club's yard too, where a hump ran through a boat rack). Run it again after `yacht_club.py`. The paving is
+  the town's concrete toned to each path's colour (`K.pave`, at heights of its own, not laid on the land), and the smooth painted walls are `"plain"` in `F.wall`. Lined up with each other, the photos made it 3.5% smaller than the map and the phone's GPS do, so lengths
+  on the ground are that much longer (`S`).
+- **The yacht club:** eleven photos solved together, and set on the map by the phone's GPS and Ash's satellite picture, which agree to a metre or two. OpenStreetMap's sandy track from the car park ran 2 to 3 m too far north and came out at the wrong end of the
+  bollards, so it was moved in `town.json` to where he stood on it, and `kerbs.py` run again. (That also laid the kerb flat across the BP's ways in, which the last run was too early for.) `lots.py` opens the car park there and to the drive: one bay fewer.
+  `K.twigs` puts leafy sprays round a lump of scrub, two triangles each, or it looks like a boulder. `dry` and `sand` are the town's grass and gravel, toned.
+- **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
+- **Guesses:** the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
   the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
-- **Kept light:** sixteen pieces to draw however many places there are (58,000 triangles for these five, about 3% of what the town draws, and a quarter of the leaves fewer on a phone), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
+- **Kept light:** nineteen pieces to draw however many places there are (100,000 triangles for these seven, about 4% of what the town draws, and 87,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
@@ -6374,8 +6380,9 @@ Help and services, and Getting around, under the popular places, places to eat a
 - **`tools/moorooka/links.json`** is the list: each link's address, its name and words, and where it stands you. **`tools/moorooka/link_pictures.cjs`** takes each picture from that spot and writes `local/moo/places.json`, which
   `build.py` makes the pages from. Change `links.json`, not `places.json`, then run the script for that link, or with `words` if only the words changed (no browser needed).
 - **After changing how a place looks, take its picture again:** `node tools/moorooka/link_pictures.cjs <served build> <link>`. With no names it takes every link that's in. How to serve a build is at the top of `open_town.cjs`.
-- **Waiting:** the station, the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the
-  list with `wait`, and aren't live. Once those are in, `link_pictures.cjs <served build> waiting` takes their pictures and puts them in.
+- **Waiting:** the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the list with `wait`,
+  and aren't live. `go` is the place's name in Go to: a waiting link stands you wherever Go to does when its picture is taken, so moving one there moves the link. Once they're in, `link_pictures.cjs <served build> waiting` takes
+  their pictures and puts them in. After that a link has a spot of its own (`at`).
 - It leaves out a link that would stand you in a wall, or with something solid within 40 cm, and says which. `spots.cjs` stands on the links too.
 - All the towns share one set of addresses, and the build stops if one's taken: Inverloch has `post-office`, `main-street`, `skate-park`, `bowls-club`, `police-station` and 26 more.
 - No private homes. Look at each picture before it goes in.
@@ -6456,3 +6463,24 @@ Council was putting a frog pond and new turf into Pegg's Park until 21 December 
 - Things that lie on the ground follow it, and lift where it has a crease, so nothing comes through on a phone's ground or a computer's. The test (`tools/test-inverloch-moorooka-playgrounds.mjs`) checks that on
   the real height map, with the budget and the plane.
 - Go to's spots for these parks are in `moorooka-gps.mjs`. Three moved to face the playgrounds; check them again if you build near one.
+
+## Moorooka: the workshops off Ipswich Road (24 and 25 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". The back streets off Ipswich Road are sheds, and every one of them was a two-storey block with rows of house windows. They're drawn in
+`moorooka-workshops.mjs`, one of `MOO_PIECES`, a street at a time. Kensal Street is the first.
+
+- **Where they stand** is the survey's: `SITES` has each shed's corners, and `at` is the middle of the survey's own outline, which is how `gone` tells the model to leave its box out. It never edits `town.json`, so every building keeps
+  its place in the list and no other roof changes colour. Compared before and after by script, square by square over the town: only these buildings changed.
+- **What they look like is from pictures, all dated.** Kensal Street was last driven by Street View in June 2022, which is too old, so nothing is from that. The fronts on the north side are from the corner of Ipswich Road, August 2026,
+  which sees nearly all of them; 19's is also in the photos it was advertised with (it was let in January 2026). Roofs, yards and power poles are from the satellite picture of 17 November 2025. Measured in the August picture against the survey's walls,
+  the two agree to about 20 cm along the street and 30 cm up.
+- **Names** are only the ones a business's own site or a local directory has at that address: TeamMoto, TLC Mechanicals (15), Premier Grass and K9Grass (21). Three others have a sign you can see but no listing, so theirs are blank or say
+  only what's sold: the corner at 961, the panel shop at 7, the washers and fridges at 15.
+- **12 Kensal Street's house is gone** (a car park in November 2025), so it's left out: `CLEARED`.
+- **Guesses:** 21's roller door and where its sign is, the doors at 25, and the fronts of 20, 22 and 29, which nothing in date shows. Those are plain on purpose. Backs and sides are plain too.
+- **Colours are the pictures' own** (`asSeen`). At midday a wall in the shade gets a fifth of the light a roof does and the tone curve takes a slice off every colour, so a slate blue used plainly came out near black. This works Moorooka's
+  own sun, sky and curve back out, for whichever way a thing faces. Give it a colour read off a photo. If the town's light ever changes, change `SUN` and the numbers in `asSeen` with it.
+- **Light to draw:** one mesh with one small striped picture (ribbed iron, roller doors, blockwork, brick and solar panels are all bands of it, 128 x 256) and one picture of signs and windows, for the whole street. A street that's out of sight isn't drawn.
+- **`clear`** has the spots of two things the town plants in yards (`yards.bin`) that aren't there: a flower bed across number 7's gate and a pair of wheelie bins.
+- **Before changing it:** a shed is `shed(corners, { roof, sides })`; a wall with openings is `front(...)`, with heights in metres above the sea. `node --test tools/test-inverloch-moorooka-workshops.mjs` checks each shed is still over its
+  own building, off the road and out of its neighbour's place.
