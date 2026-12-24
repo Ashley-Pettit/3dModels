@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Wheelie bins and letterboxes that stand inside a parked car, moved out beside it; and one car out of the asphalt (the clean-up of 25 December 2026, with town3d/moorooka-tidy.mjs).
+"""Wheelie bins and letterboxes that stand inside a parked car, moved out beside it (the clean-up of 25 December 2026, with town3d/moorooka-tidy.mjs).
 
     python3 tools/moorooka/tidy_things.py             # changes nothing: how many there are, and how many would be left
-    python3 tools/moorooka/tidy_things.py --write     # town3d/moorooka/yards.bin and town.json, then run tools/moorooka/versions.py
+    python3 tools/moorooka/tidy_things.py --write     # town3d/moorooka/yards.bin
     python3 tools/moorooka/tidy_things.py --check     # fails if a bin or a letterbox stands in a car
 
 The cars in the driveways went in after the bins did, without a look at them: 201 of the 4,466 sets of bins stand in one, or their third bin would, and one letterbox. Each goes to the
@@ -25,8 +25,6 @@ TOWN, YARDS = ROOT / "town3d/moorooka/town.json", ROOT / "town3d/moorooka/yards.
 BINS, LETTERBOX = 10, 11
 LONG, WIDE = 2.25, 0.93  # half a car, with its bumpers and mirrors
 ROOM = {1: 3.2, 2: 3.2, 3: 1.2, 4: 1.9, 5: 1.9, 6: 1.3, 7: 0.8, 8: 1.5, 9: 1.6, 10: 1.0, 11: 0.5, 12: 0.7, 14: 1.6}  # how much round it each kind of yard thing takes up (metres)
-# a parked car with its bonnet up to half a metre under Moorooka Square's asphalt: into the painted bay beside it. Its place in the list, what it was, what it is now
-CAR = (3794, (-870, -1380, 2798, 10), (-862, -1390, 2406, 10))
 
 
 def ints(b):
@@ -86,13 +84,9 @@ def in_car(car, p):
 
 
 def main():
-    text = TOWN.read_text(encoding="utf-8")
-    town, yards = json.loads(text), ints(YARDS.read_bytes())
+    town, yards = json.loads(TOWN.read_text(encoding="utf-8")), ints(YARDS.read_bytes())
     cars = ints(base64.b64decode(town["cars"]))
     cars = [tuple(cars[i:i + 4]) for i in range(0, len(cars), 4)]
-    n, was, now = CAR
-    if len(cars) > n and cars[n] == was:
-        cars[n] = now
     parked = Near()
     for c in cars:
         parked.add(c[0] / 4 - 4, c[1] / 4 - 4, c[0] / 4 + 4, c[1] / 4 + 4, c)
@@ -170,11 +164,6 @@ def main():
     print(f"{bad} stand in a parked car; {moved} {'moved' if '--write' in sys.argv else 'could move'}, {far:.1f} m at most; {len(left)} left", *left)
     if "--write" in sys.argv:
         YARDS.write_bytes(struct.pack(f"<{len(yards)}h", *yards))
-        new = base64.b64encode(struct.pack(f"<{len(cars) * 4}h", *(v for c in cars for v in c))).decode()
-        if new != town["cars"]:
-            assert text.count(town["cars"]) == 1
-            TOWN.write_text(text.replace(town["cars"], new), encoding="utf-8")
-            print(f"car {n} is in its bay")
 
 
 if __name__ == "__main__":
