@@ -23690,7 +23690,7 @@ const handle = async (m, post) => {
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
-    "moorooka-workshops.mjs?v=1",  // the workshops off Ipswich Road: Kensal Street
+    "moorooka-workshops.mjs?v=2",  // the workshops off Ipswich Road: Kensal and Evesham Streets, with the sheds that run through to Baldock Street
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -24069,8 +24069,8 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "17 Fairlawn Street, Salisbury", a: [1429.8, 1097.4], b: [1412.5, 1095.5], n: [0.1092, -0.994], kerb: 38.16, across: 48.76, eave: 37.8, wall: "#e4e5e6", noBoard: true,
       tenants: { lines: ["Blinds N Curtains"], c: ["#ffffff", "#1d2c52"], foot: { n: "17 FAIRLAWN ST", c: ["#1d2c52", "#ffffff"] }, x: 18.5, o: 36.5, w: 2.0 },
       shops: [{ n: "Blinds N Curtains", w: 17.4, c: ["#ffffff", "#1d2c52"], what: "Blinds and curtains" }] },
-    // WoodworkersXS, the Woodworkers Company's clearance store, in the green building at 34 Evesham Street (Street View, October 2024)
-    { kind: "sign", addr: "34 Evesham Street", a: [-1089.2, -185.1], b: [-1094.9, -197.0], n: [0.902, -0.432], kerb: 16.1, across: 26.7, eave: 16.3, wall: "#8ab048", band: true,
+    // WoodworkersXS, the Woodworkers Company's clearance store, in the green building at 34 Evesham Street (Street View, October 2024; its own site has it there, December 2026). Drawn by moorooka-workshops.mjs
+    { kind: "sign", addr: "34 Evesham Street", a: [-1089.2, -185.1], b: [-1094.9, -197.0], n: [0.902, -0.432], kerb: 16.1, across: 26.7, eave: 16.3, wall: "#8ab048", own: true, high: 6.4, hang: 0.4, jumpOut: 15.5,
       shops: [{ n: "WoodworkersXS", t: "woodworkers XS", w: 13.2, c: ["#7cb342", "#ffffff"], what: "Woodworking tools and timber, clearance", jump: true }] },
     // Friendly Autocare at 33 Baldock Street: a white cottage at the street, the workshop out of sight (Street View), so a sign on a post
     // (the cottage and its shed moved 2.8 m back: the survey had its front 1.5 m over the boundary, in the road. Ash, 19 November 2026:
@@ -24585,8 +24585,7 @@ const handle = async (m, post) => {
       shops: [{ n: "Goodlife", sub: "HEALTH CLUBS", w: 8, c: ["#1d1d1d", "#ffffff"], what: "Gym" }] },
     // Bandesha Autos (26 Baldock Street): a beige brick workshop with two doors open and its signs over them; Wilson Timbers (13 Davey
     // Street, Salisbury): the timber yard's sheds behind its tall blue and white sign by the fence (Street View)
-    { kind: "sign", addr: "26 Baldock Street", a: [-1040.5, -280.1], b: [-1048.8, -297.7], n: [0.9045, -0.4265], kerb: 7.92, across: 18.32, eave: 14.6, wall: "#d8c9a8", bx: 6.8, bw: 4.4, high: true,
-      rollers: [[4.6, 9.0, 3.1, "#c9ccd0", true], [11.2, 15.4, 3.1, "#c9ccd0", true]], windows: [[0.6, 2.4, 1, "#2a3640", 0.4, 3.8], [0.6, 2.4, 1, "#2a3640", 16.0, 19.2]],
+    { kind: "sign", addr: "26 Baldock Street", a: [-1040.5, -280.1], b: [-1048.8, -297.7], n: [0.9045, -0.4265], kerb: 7.92, across: 18.32, eave: 14.6, wall: "#d8c9a8", own: true, high: 5.6, hang: 0.4,  // (its doors, louvres and signs are drawn by moorooka-workshops.mjs)
       shops: [{ n: "BANDESHA AUTOS", w: 8, c: ["#ffffff", "#1f4fa0"], what: "Mechanic" }] },
     { kind: "sign", addr: "13 Davey Street, Salisbury", a: [387.9, 716.5], b: [347.2, 709.0], n: [0.1812, -0.9834], kerb: 8.97, across: 19.57, eave: 40.5, wall: "#d9dcdd", noBoard: true,
       rollers: [[20.0, 25.0, 3.8, "#3b3f45", true]], pole: { n: "WILSON TIMBERS", c: ["#ffffff", "#1f4fa0"], x: 15.0, back: 1.2, big: 1.2 },

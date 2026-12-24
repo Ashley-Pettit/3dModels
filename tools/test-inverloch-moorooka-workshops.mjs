@@ -37,6 +37,6 @@ test("it draws, all of it finite, in two meshes a street, and light", () => {
 });
 
 test("the app loads it, and the fronts it draws are on its walls", () => {
-  assert.match(app, /"moorooka-workshops\.mjs\?v=\d+"/); const F = app.slice(app.indexOf("const MOO_FRONTS = ["), app.indexOf("const MOO_STYLE = [")), own = [...F.matchAll(/own: true, addr: "([^"]+)", a: \[(-?[\d.]+), (-?[\d.]+)\], b: \[(-?[\d.]+), (-?[\d.]+)\]/g)].filter(q => /Kensal|Evesham|Baldock|Lucy|Unwin|Dexter/.test(q[1])); assert.ok(own.length >= 2);
+  assert.match(app, /"moorooka-workshops\.mjs\?v=\d+"/); const F = app.slice(app.indexOf("const MOO_FRONTS = ["), app.indexOf("const MOO_STYLE = [")), own = [...F.matchAll(/addr: "([^"]+)", a: \[(-?[\d.]+), (-?[\d.]+)\], b: \[(-?[\d.]+), (-?[\d.]+)\][^\n]*/g)].filter(q => /Kensal|Evesham|Baldock|Lucy|Unwin|Dexter/.test(q[1]) && F.slice(F.lastIndexOf("{ kind", q.index), q.index + q[0].length).includes("own: true")); assert.ok(own.length >= 4, String(own.length));
   for (const [, addr, a, b, c, d] of own) { const x = (+a + +c) / 2, z = (+b + +d) / 2; assert.ok(sheds.some(([, q]) => q.p.some((_, i) => seg(x, z, ...side(q.p, i)) < .6)), addr); }
 });
