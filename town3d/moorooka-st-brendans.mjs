@@ -202,7 +202,7 @@ export const draw = (K, kit) => { KIT = kit; const D = tools(K, pictures(kit)); 
 
 // how high you stand: up the church's steps and in its porch, and on the paths
 let foot = 35.4;
-export const floor = (x, z, g) => { if (x < -676 || x > -645 || z < 312 || z > 402) return g; const [a, o] = off(x, z); if (a > 2.8 && a < 6.82 && o > -1.2 && o < STEPS[1]) return Math.max(g, FLOOR - (FLOOR - foot) * Math.max(0, Math.min(1, (o - STEPS[0]) / (STEPS[1] - STEPS[0])))); return g + paved(a, o); };
+export const floor = (x, z, g) => { if (x < -683 || x > -637 || z < 306 || z > 402) return g; const [a, o] = off(x, z); if (a > 2.8 && a < 6.82 && o > -1.2 && o < STEPS[1]) return Math.max(g, FLOOR - (FLOOR - foot) * Math.max(0, Math.min(1, (o - STEPS[0]) / (STEPS[1] - STEPS[0])))); return g + paved(a, o); };
 // what you walk and drive into
 export const walls = C => { const P = pts => C.polygon(pts.map(q => on(...q))), box = (x0, x1, o0, o1) => P([[x0, o0], [x1, o0], [x1, o1], [x0, o1]]);
   // the church, round its porch; the boxes by the steps
