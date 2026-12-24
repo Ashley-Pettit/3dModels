@@ -25,8 +25,8 @@ export const cut = P => { const I = P.map((_, i) => i), k = Math.sign(P.reduce((
 // points every step or so along a line
 const along = (L, step) => { const out = [L[0]]; for (let i = 0; i + 1 < L.length; i++) { const a = L[i], b = L[i + 1], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 1; k <= n; k++) out.push(a.map((v, j) => v + (b[j] - v) * k / n)); } return out; };
 const arc = (u, v, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * Math.PI / 180; return [u + Math.cos(t) * r, v + Math.sin(t) * r]; });
-// a slab's level: it leans the way the ground does, but no more than lim, and clears the highest of it. The model's ground is a 5 m grid that smooths over
-// whatever's really flat, so a level slab would stand up like a stage
+// a slab's level: it leans the way the ground does, but no more than lim, and clears the highest of it. The model reads its ground every 5 m (a computer
+// on High) or 10 m (a phone) and smooths over whatever's really flat, so a level slab would stand up like a stage
 export const lie = (g, P, lim, clear) => { const xs = P.map(p => p[0]), zs = P.map(p => p[1]), S = P.map(([x, z]) => [x, z, g(x, z)]); for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.8) for (let z = Math.min(...zs); z < Math.max(...zs); z += 0.8) if (inside(P, x, z)) S.push([x, z, g(x, z)]);
   const n = S.length, M = [0, 1, 2].map(k => S.reduce((t, s) => t + s[k], 0) / n); let a = 0, b = 0, c = 0, d = 0, e = 0; for (const s of S) { const x = s[0] - M[0], z = s[1] - M[1], y = s[2] - M[2]; a += x * x; b += x * z; c += z * z; d += x * y; e += z * y; }
   const D = a * c - b * b || 1; let px = (d * c - e * b) / D, pz = (e * a - d * b) / D; const l = Math.hypot(px, pz); if (l > lim) { px *= lim / l; pz *= lim / l; } const y0 = Math.max(...S.map(s => s[2] - px * (s[0] - M[0]) - pz * (s[1] - M[1]))) + clear; return (x, z) => y0 + px * (x - M[0]) + pz * (z - M[1]); };
