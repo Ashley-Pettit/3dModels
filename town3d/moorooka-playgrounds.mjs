@@ -23,9 +23,11 @@ const OVAL = RAILS.flat().slice(2);
 // the survey's trees that aren't there now: inside the oval's fence, and where the swings and the sails' posts stand
 const STRAY = [[603, -256.5], [603, -252.5], [-179.25, 522.5], [-160.75, 536.25]];
 export const ownTree = (x, z) => STRAY.some(([a, b]) => Math.abs(a - x) < 0.5 && Math.abs(b - z) < 0.5) || (x > -296 && x < -124 && z > 410 && z < 525 && inside(OVAL, x, z));
-// spots the model keeps clear (x, z, how far round): the rugby posts it stands on any football ground, by the middle of the ground, and two made-up boundary fences
-// it runs through Poinciana Park's playground, by the middle of each
-export const clear = [[-209.8, 468.88, 1], [-206.75, -1077.65, 0.4], [-201.15, -1094.5, 0.4]];
+// two made-up boundary fences the model runs through Poinciana Park's playground, by the middle of each
+const FENCES = [[-206.75, -1077.65], [-201.15, -1094.5]];
+export const ownFence = (x, z) => FENCES.some(([a, b]) => Math.hypot(a - x, b - z) < 0.4);
+// where the model stands nothing (x, z, how far round): the middle of the oval, which is where it asks before it puts rugby posts on a football ground
+export const clear = [[-209.8, 468.88, 1]];
 
 // ======== the parts ========
 const TAU = 6.2832, I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];

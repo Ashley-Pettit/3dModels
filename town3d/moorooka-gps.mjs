@@ -86,7 +86,7 @@ export const PLACES = [
   p(HELP, "Toilets at Stimpson Park", "Open in daylight", -327, -923.5, [-334, -927.5, -1.85], "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at Toohey Forest", "Off Toohey Road, open in daylight", 1612, 265, [1603, 263, -1.89], "toilet loo public toilets", { quiet: true }),
 
-  p(ROUND, "Moorooka Station", "Shut till late 2027 while it's rebuilt. Take the 19 bus on Ipswich Road", -1138, 116, [-1134.5, 107.5, 2.44], "train railway station platform"),
+  p(ROUND, "Moorooka Station", "Shut till late 2027 while it's rebuilt. Take the 19 bus on Ipswich Road", -1138, 116, [-1131.4, 101, 2.279], "train railway station platform", { is: ["moorooka station (closed till late 2027)"] }),
   p(ROUND, "Rocklea Station", "Trains on the Beenleigh line", -1190, 1115, [-1190.2, 1105, -2.13], "train railway station platform"),
   p(ROUND, "Yeerongpilly Station", "Trains on the Beenleigh line", -1136, -1068, [-1125.5, -1060.5, 0.89], "train railway station platform"),
 

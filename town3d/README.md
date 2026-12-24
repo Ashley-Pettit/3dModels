@@ -6366,3 +6366,58 @@ Help and services, and Getting around, under the popular places, places to eat a
 - **Left out:** Bill Moore Park (no way to it by road on this map), Assembly Street Park (the way there stops 150 m short, at the map's edge), the station's toilets (shut), servos' toilets (Council's names for them are out of
   date) and Tarragindi's bowls club (closed for good).
 - To add one: a line in `PLACES`, raise the `?v=` in `app.html`, `node --test tools/test-inverloch-moorooka-gps.mjs`, then `spots.cjs`.
+
+## Moorooka: short links (24 December 2026)
+
+`https://moorooka.prime3d.au/moorooka-vet` opens the town standing out the front of the vet, facing it, and shows a picture of it when it's shared, as Inverloch's links do. They work at prime3d.au and on GitHub Pages too.
+
+- **`tools/moorooka/links.json`** is the list: each link's address, its name and words, and where it stands you. **`tools/moorooka/link_pictures.cjs`** takes each picture from that spot and writes `local/moo/places.json`, which
+  `build.py` makes the pages from. Change `links.json`, not `places.json`, then run the script for that link, or with `words` if only the words changed (no browser needed).
+- **After changing how a place looks, take its picture again:** `node tools/moorooka/link_pictures.cjs <served build> <link>`. With no names it takes every link that's in. How to serve a build is at the top of `open_town.cjs`.
+- **Waiting:** the station, the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the
+  list with `wait`, and aren't live. Once those are in, `link_pictures.cjs <served build> waiting` takes their pictures and puts them in.
+- It leaves out a link that would stand you in a wall, or with something solid within 40 cm, and says which. `spots.cjs` stands on the links too.
+- All the towns share one set of addresses, and the build stops if one's taken: Inverloch has `post-office`, `main-street`, `skate-park`, `bowls-club`, `police-station` and 26 more.
+- No private homes. Look at each picture before it goes in.
+
+## Moorooka Station, shut (24 December 2026)
+
+From Ash's plan of 24 December ("The station, clubs and schools up close"). The station isn't there to do up close: it closed on 2 March 2026 to be rebuilt and
+[reopens in late 2027](https://crossriverrail.qld.gov.au/stations-routes/salisbury-to-fairfield-line/moorooka-station/). So the town shows the building site as it stands.
+
+- **`town3d/moorooka-station.mjs`** (in `MOO_PIECES`) draws it: the concrete barriers and shade cloth along Ipswich Road, the wire fence and gate, the site office, the white frames that will hold the new
+  bridge, platform 3's lift shaft, both canopies with their blue edge netting, the block walls at the island's north end, platform 3's wall, the covered span lying beside it, and the mesh and chain wire that close the south end. One mesh and one picture.
+- **Measured** from Street View, September 2026 (every picture's own date): 19 pictures from five spots on Ipswich Road. Each thing is where two or three of them agree, checked on the servo canopy's
+  surveyed corner. The tops of all four bridge frames came out within 15 cm of each other, the posts 5.52 m apart, and the chain wire by the tracks 1.9 to 2.1 m high in two pictures facing opposite
+  ways. Good to about half a metre; the five small trees behind the barriers, one to two.
+- **Off the project's own plan**, because the road can't see it: how far back the canopies and platform 3 go. Nothing's drawn from its artist's impressions.
+- **Moved on purpose:** the barriers stand on the model's kerb, up to 1.5 m back from where they are (2.8 m at the bend by Keats Street). Any closer and the town's own traffic drives through them. The gate
+  stood open in the pictures, and it's shut here so there's no gap you can't go through.
+- **Left out:** the big lattice crane (it's 330 m north, in Clapham Yard), a yellow crane that's in one picture from another day, the workers, the hire company's name on the barriers, and the banners' words.
+  From Fairfield Road there's nothing to see: a bank and trees.
+- **What the model leaves out for it** is asked by place as it's built, like buildings and kerbs: `tools/moorooka/station_shut.py` adds the questions to `moorooka-model.js` (`anShut`, `anOwnWay`, `anOwnFence`,
+  `anOwnStop`, `anOwnMast`, `anNoStroll`, `anRails`), and they do nothing in a town that doesn't set them. Trains no longer stop there, the bus stop out the front has gone (it's shut as well), nobody strolls
+  along the footpath behind the barriers, and the old siding is cut where platform 3 is built over it. **Run it again if the model's ever rebuilt.**
+- **You can still walk in along the tracks** from the south, as you always could: the railway's own fence down there couldn't be placed from the pictures, so it isn't drawn.
+- **A place can say which way Go to faces you:** `look` ([x, z, yaw]) on one of the model's spots, here set by the piece (`G.places` in `app.html`). Without one it keeps the way you were facing.
+- **The fill under the span is a guess at its edges.** The model's land there is 3 to 4 m lower than the real yard, which has been filled since the survey.
+- **When it reopens** the measurements for the finished station aren't in here. The project's scale plan fits the town to about half a metre, and its platform faces sit 1.5 to 3 m from the model's two tracks.
+
+## Inverloch: Paperplay's end wall, and people round the new buildings (25 December 2026)
+
+Ash, with a picture from his phone: "This wall appears bugged and on pavement. Also fix the people's walk paths around the new buildings".
+
+- **The wall** (`PAPER` in `inverloch-inlet.mjs`, facing the empty block at 10 A'Beckett Street) was set 27 cm inside the building at the street end, so the old plain wall showed through its first 9 m and hid two of the
+  newspapers' signs, and it began 1.3 m in front of the shopfront, on the footpath. It runs along the building's real side now, from the shopfront's face to its back corner, with an end to it at the street.
+- **The people's paths** (`inverloch-walks.json`) were worked out before the church, the lane, Inlet, the school and the BP were built. They went through Inlet's bin stands, Paperplay's wall and the church's garden, and there were
+  none past the school or the BP. Worked out again: 758 walks, and what's in people's way (trees aside) is down from 49 places and 54 m to 30 places and 30 m, all but two 20 cm brushes there before and none of it at the new buildings: a third is the walk by the RACV resort.
+  - `inverloch_surfaces.js` reads 160 m further north, as far as the school and the roundabout. It takes the people out first (somebody standing on the church's drive left a gap in it), and `LEAVE` keeps walks out of the BP's forecourt, the
+    school's garden beds, the roundabout and the plants behind the arcade.
+  - `inverloch_walks.py`: `mend` joins two dead ends up to 4.5 m apart where the paving carries on between them, and a spot where several lines end goes to one join only. They came apart, so people turned back in the middle of a path.
+  - `inverloch_steps.js` takes the people out too. Somebody's shoes were read as paving, and whoever came past next was 26 cm up in the air.
+- **The model's own people** join the nearest walk from up to 30 m off, not 8 (`far` in `townWalkers`). 103 of the 162 in the streets had none that near, and paced about on the grass, seven of them across from the school and by the BP. In streets
+  with no footpath they still do.
+- **`tools/walkers/inverloch_blocked.js`** (new) goes along every walk in a running page and lists whatever is drawn or solid in the way. Run it after building anything beside a footpath.
+- Nothing more loads, and nothing runs that didn't: the walks file is the same size to within a few KB.
+
+Tests: `tools/test-inverloch-walks.mjs`, `tools/test-inverloch-rods-list.mjs`.
