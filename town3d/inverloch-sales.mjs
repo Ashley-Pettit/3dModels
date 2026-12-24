@@ -5,6 +5,7 @@
 // Which they are, their links and where the boards stand come from inverloch-sales.json, written by tools/inverloch/sales.py: change them there.
 // Each board has its street number on it, so it's plain which house it's for (Ash: "right now its hard to know which of 2 properities are for sale").
 // The board is a drawing of our own: no agency's colours, logo, photos or wording, and nobody's name.
+// Moorooka's signs are these too, with its own list (moorooka-sales.json, written by tools/moorooka/sales.py): a list with no `houses` in it gets no detail on its houses.
 import { installSaleHouses } from "./inverloch-sale-houses.mjs?v=3";  // (their houses, in a little more detail: raise this when that file changes)
 export const CLOSE = 8;    // how close you have to be for its card (m from the board: it's a little way in from the footpath)
 export const FREE = 30;    // and in Free view, how close the view itself has to be (m, straight to the board. Ash, 24 December 2026: "if i tap a for sale sign whilst im within 15m open it up even in free view", then "Increase the click distance on for sale by x2. No change to on foot")
@@ -40,10 +41,11 @@ export const near = (sales, y0, eye, at, sx, sy, seen = () => true) => { let bes
 export const number = address => address.match(/^Lot \d+/)?.[0] || address.split(" ")[0].toUpperCase();
 // the drawing the boards share: their picture (ART), then a small space for each one's number
 export const SHEET = { w: 1024, h: 768, art: [256, 192], cell: [100, 50], cols: 10 };
+export const tall = n => Math.min(SHEET.h, Math.ceil((SHEET.art[1] + 6 + Math.ceil(n / SHEET.cols) * (SHEET.cell[1] + 2)) / 128) * 128);  // (only as tall as this many numbers need: SHEET.h for Inverloch's 108, half that for Moorooka's 28)
 const cellAt = i => [2 + (i % SHEET.cols) * (SHEET.cell[0] + 2), SHEET.art[1] + 6 + Math.floor(i / SHEET.cols) * (SHEET.cell[1] + 2)];
 
 // the boards as one shape: a white board on two posts, its picture on the side that looks at the street and plain behind
-export const boards = (sales, y0) => { const P = [], C = [], U = [], quad = (a, b, c, d, w, uv) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) C.push(w, w, w); const [x0, t, x1, u] = uv === true ? [0, 0, SHEET.art[0], SHEET.art[1]] : uv || [600, 60, 600, 60], X = v => v / SHEET.w, Y = v => 1 - v / SHEET.h; U.push(X(x0), Y(u), X(x1), Y(u), X(x1), Y(t), X(x0), Y(u), X(x1), Y(t), X(x0), Y(t)); };  // (no uv: plain white)
+export const boards = (sales, y0) => { const P = [], C = [], U = [], H = tall(sales.length), quad = (a, b, c, d, w, uv) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) C.push(w, w, w); const [x0, t, x1, u] = uv === true ? [0, 0, SHEET.art[0], SHEET.art[1]] : uv || [600, 60, 600, 60], X = v => v / SHEET.w, Y = v => 1 - v / H; U.push(X(x0), Y(u), X(x1), Y(u), X(x1), Y(t), X(x0), Y(u), X(x1), Y(t), X(x0), Y(t)); };  // (no uv: plain white)
   sales.forEach((s, i) => { const g = y0[i], ax = s.nz, az = -s.nx, at = (a, y, o) => [s.x + ax * a + s.nx * o, g + y, s.z + az * a + s.nz * o], W = BOARD.w / 2, { low, high, post: p } = BOARD, T = .03;  // (a: to the right of you as you read it)
     quad(at(-W, low, T), at(W, low, T), at(W, high, T), at(-W, high, T), 1, true);
     { const [x, y] = cellAt(i), n = .5, h0 = low + .24, h1 = low + .74; quad(at(-n, h0, T + .012), at(n, h0, T + .012), at(n, h1, T + .012), at(-n, h1, T + .012), 1, [x + 1, y + 1, x + SHEET.cell[0] - 1, y + SHEET.cell[1] - 1]); } quad(at(W, low, -T), at(-W, low, -T), at(-W, high, -T), at(W, high, -T), .92);
@@ -80,22 +82,22 @@ const CSS = `
 export function installSales(T, m, file, { root, canvas, fly, free, toast, now = () => new Date() }) {
   const list = read(file), y0 = list.map(s => m.groundAt(s.x, s.z)), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], P = { list, dead: false, sale: null, on: false };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  const paint = () => { const c = document.createElement("canvas"); c.width = SHEET.w; c.height = SHEET.h; const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
+  const paint = () => { const c = document.createElement("canvas"); c.width = SHEET.w; c.height = tall(list.length); const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = "#e0317f"; g.fillRect(0, 0, 256, 74); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 50px Arial, Helvetica, sans-serif"; g.fillText("FOR SALE", 128, 39, 236);
     g.fillStyle = "#33414e"; g.font = "bold 19px Arial, Helvetica, sans-serif"; g.fillText("Tap for the listing", 128, 173, 236);
     g.fillStyle = "#1f2a33"; list.forEach((s, i) => { const [x, y] = cellAt(i), t = number(s.address); let px = 50; do g.font = `bold ${px}px Arial, Helvetica, sans-serif`; while (g.measureText(t).width > SHEET.cell[0] - 6 && (px -= 2) > 16); g.fillText(t, x + SHEET.cell[0] / 2, y + SHEET.cell[1] / 2 + 2); }); return c; };
   // (a little light of their own, so the half of them that face away from the sun can still be read)
-  m.addParts([{ ...boards(list, y0), map: paint(), roughness: .8, matrix: I4, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
+  const stand = () => m.addParts([{ ...boards(list, y0), map: paint(), roughness: .8, matrix: I4, onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.34, .34, .34); t.emissiveMap = t.map; t.needsUpdate = true; } } }]); let stood = stand();
 
   // their houses. The signs still stand if this fails
-  try { P.houses = installSaleHouses(T, m, file, { eye: () => fly()?.pos, signs: list }); } catch (e) { P.houses = null; console.warn("Inverloch: the detail on the houses for sale could not be added", e); }
+  if (file.houses) try { P.houses = installSaleHouses(T, m, file, { eye: () => fly()?.pos, signs: list }); } catch (e) { P.houses = null; console.warn("Inverloch: the detail on the houses for sale could not be added", e); }
 
   // ---- the card
   const style = el("style", "", CSS), card = el("div", "bs-sale"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, off = s => { const F = fly(); return F ? Math.hypot(F.pos.x - s.x, F.pos.z - s.z) : Infinity; };
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.sale = null; return true; };
   P.open = s => { P.sale = s; P.board = false; const hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), a = el("a", "", "Open the listing"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
-    who.append(el("span", "tag", "For sale"), el("h2", "", s.address)); if (s.price) who.append(el("p", "pr", s.price)); hd.append(who, x); a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
+    who.append(el("span", "tag", "For sale"), el("h2", "", s.address), el("p", "pr", s.price || "No price on the listing")); hd.append(who, x); a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
     const come = T.openHouse?.address === s.address ? [el("p", "in", "This one's open: walk in the front door and look round.")] : [];  // (inverloch-open-house.mjs)
     card.replaceChildren(hd, ...come, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. The house here is only a rough model: the listing shows the real one.`)); card.hidden = false; };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
@@ -136,6 +138,8 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
 
   let last = 0;  // (four times a second, and never under a thumb)
   P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(); else if (P.sale && P.board && !T.walk && away(P.sale) > FREE + 6) P.close(); };
+  // a computer has changed to its sharper town: in Moorooka the ground's up to 30 cm different there, so the boards and pins go on that. Nothing's touched where it's the same (Inverloch, and any phone)
+  P.swapped = () => { if (P.dead) return; const now = list.map(s => m.groundAt(s.x, s.z)); if (now.every((y, i) => Math.abs(y - y0[i]) < .02)) return; y0.splice(0, y0.length, ...now); stood?.remove?.(); stood = stand(); if (parts) { drop(); lay(); } };
   P.dispose = () => { P.dead = true; P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
   return P;
 }
