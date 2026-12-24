@@ -6329,3 +6329,22 @@ and none was one: one was inside a house on Beckford Street, one in the middle o
   fits at (1501, -1385) and (-1337, 1380).
 
 `tools/test-inverloch-moorooka-ovals.mjs` runs a year of days: each ride on the map, on a sports ground, 12 m from anything and 25 m from a court; the plane's strip clear; and the right street on each.
+
+## Inverloch: Paperplay's end wall, and people round the new buildings (25 December 2026)
+
+Ash, with a picture from his phone: "This wall appears bugged and on pavement. Also fix the people's walk paths around the new buildings".
+
+- **The wall** (`PAPER` in `inverloch-inlet.mjs`, facing the empty block at 10 A'Beckett Street) was set 27 cm inside the building at the street end, so the old plain wall showed through its first 9 m and hid two of the
+  newspapers' signs, and it began 1.3 m in front of the shopfront, on the footpath. It runs along the building's real side now, from the shopfront's face to its back corner, with an end to it at the street.
+- **The people's paths** (`inverloch-walks.json`) were worked out before the church, the lane, Inlet, the school and the BP were built. They went through Inlet's bin stands, Paperplay's wall and the church's garden, and there were
+  none past the school or the BP. Worked out again: 758 walks, and what's in people's way (trees aside) is down from 49 places and 54 m to 30 places and 30 m, all but two 20 cm brushes there before and none of it at the new buildings: a third is the walk by the RACV resort.
+  - `inverloch_surfaces.js` reads 160 m further north, as far as the school and the roundabout. It takes the people out first (somebody standing on the church's drive left a gap in it), and `LEAVE` keeps walks out of the BP's forecourt, the
+    school's garden beds, the roundabout and the plants behind the arcade.
+  - `inverloch_walks.py`: `mend` joins two dead ends up to 4.5 m apart where the paving carries on between them, and a spot where several lines end goes to one join only. They came apart, so people turned back in the middle of a path.
+  - `inverloch_steps.js` takes the people out too. Somebody's shoes were read as paving, and whoever came past next was 26 cm up in the air.
+- **The model's own people** join the nearest walk from up to 30 m off, not 8 (`far` in `townWalkers`). 103 of the 162 in the streets had none that near, and paced about on the grass, seven of them across from the school and by the BP. In streets
+  with no footpath they still do.
+- **`tools/walkers/inverloch_blocked.js`** (new) goes along every walk in a running page and lists whatever is drawn or solid in the way. Run it after building anything beside a footpath.
+- Nothing more loads, and nothing runs that didn't: the walks file is the same size to within a few KB.
+
+Tests: `tools/test-inverloch-walks.mjs`, `tools/test-inverloch-rods-list.mjs`.

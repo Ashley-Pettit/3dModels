@@ -15,6 +15,7 @@ they follow the mapped footpaths (town.json), cut wherever one crosses a street,
 
     node tools/walkers/arcade_line.mjs                                      # then the one through the arcade, which is under a roof
     node tools/walkers/inverloch_steps.js                                   # then how high the paving stands along them all
+    node tools/walkers/inverloch_blocked.js                                 # and, on a new build, anything still in people's way
 
 Run them again after changing a footpath, a shopfront or a street, and raise its ?v= in app.html.
 """
