@@ -255,9 +255,9 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic i { width: 40px; height: 40px; }
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
-.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=c8460d3b"); }
+.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=9b2e622c"); }
 .ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=dd819919"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=37cdd825"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=d1918f52"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 /* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
    (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
@@ -13465,7 +13465,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=106", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=107", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -27494,6 +27494,8 @@ const handle = async (m, post) => {
   const MOO_NEW = [
     ["The chemist's row, up close", "Moorooka's chemist, Cleo and The Cheesecake Shop stand under their real roof now: the verandah on its posts, the gables, the vent on the ridge, the green windows and the ramp. Out the front, the rock garden round the corner of Pampas Street and the shops' tall sign. You can walk along the verandah", -190, -441, -2.433, 0.02],
     ["The cottage beside the chemist", "Next door at 120 Beaudesert Road: red tiled roofs, the blue roller door, the awning over the window, an arch with an iron gate at each side, and the low brick fence and hedge. The three palms by the councillor's office are in too", -184.5, -383, -1.374, 0.03],
+    ["Moorooka Square's Durack Street side", "The big blank wall and its white awning are gone. In their place, from drone photos taken about September 2026: the clinics' wing at its full length, with its windows and bronze band, up on columns over the car park. You can walk in under it from the west end. Past it, the outside stair, the brown band round the big wall, the green pick-up corner and awning, the white railing, the street trees and two big gums", -232, -452.5, 2.605, 0.09],
+    ["The loading picture, taken again", "Reload the page: the picture behind the name has the new Durack Street side in it, beside the vet's sign. This is where it was taken from", -212.6, -465.1, 2.03, 0.04],
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", -212.6, -465.1, 2.03, 0.04],
     ["The switch: On foot and Sky view", "The switch at the top, and the start card, say On foot and Sky view now, where they said Explore and Free view. They do the same things, and F still swaps between them. The tips and keys lists say the new names too", -168.7, -278.9, 0.265, -0.05],
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", -168.7, -278.9, 0.265, -0.05],
@@ -38046,6 +38048,21 @@ const handle = async (m, post) => {
     const OX = -220.73732, OZ = -427.12440, D = .98395052, M = -.17844153, F = .17844153, U = .98395052, W = (y, e) => [OX + y * D + e * F, OZ + y * M + e * U];
     const solid = (...p) => walls.polygon(p.map(q => W(...q))), box = (y0, y1, e0, e1) => solid([y0, e0], [y1, e0], [y1, e1], [y0, e1]);
     solid([-13, -.25], [0, -.25], [0, 31.2], [-13, 20.4]);                             // the wing, over its undercroft
+    // its Durack Street end, on its columns over the yard (24 December 2026: tools/moorooka/square_durack.py, which has the same measurements), in the
+    // centre's own metres: y along its Durack Street wall from the north-west corner, e in from that wall. You can walk in under it from the yard
+    { const C = (y, e) => [-274.55241 + y * .86863599 - e * .49545082, -430.23856 + y * .49545082 + e * .86863599], put = (...p) => walls.polygon(p);
+      const strip = (p, q, w) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = (q[1] - p[1]) / l * w, z = -(q[0] - p[0]) / l * w; put([p[0] + x, p[1] + z], [q[0] + x, q[1] + z], [q[0] - x, q[1] - z], [p[0] - x, p[1] - z]); };
+      const post = (y, e, w = .27) => put(C(y - w, e - w), C(y + w, e - w), C(y + w, e + w), C(y - w, e + w));
+      const F = W(0, 0), E = C(14.4, -15.6), L = Math.hypot(E[0] - F[0], E[1] - F[1]), ux = (E[0] - F[0]) / L, uz = (E[1] - F[1]) / L, at = (d, i) => [F[0] + ux * d + uz * i, F[1] + uz * d - ux * i];  // (d along its street face from the corner, i in under it)
+      put(at(0, 0), at(5.5, 0), at(5.5, 1.56), at(1, .3));                                                            // where it comes down to the ground
+      strip(at(L - 9.95, .1), at(L - 1.1, .1), .12);                                                                   // the battens
+      for (const d of [10, 15.2, 20.4, 25.3]) put(at(d, .4), at(d + .45, .4), at(d + .45, .85), at(d, .85));          // its columns, along the street
+      for (const d of [.28, 2.55, 9, 11.8]) post(14.67, -15.6 + d);                                                    // and across its end
+      put(C(9.6, -.05), C(14, -.05), C(14, -3.2), C(9.6, -3.2)); put(C(14, -.2), C(19.4, -.2), C(19.4, -3.5), C(14, -3.5));  // the bed, and the outside stair
+      const R = [[-219.6, -433.7], [-226.8, -432.6], [-253.7, -437.9], [-261.7, -439.4], [-268.5, -440.2], [-274, -440.2], [-278.5, -439.9], [-281.2, -438.4]];
+      for (let i = 0; i + 1 < R.length; i++) strip(R[i], R[i + 1], .14);                                               // the railing by the footpath
+      for (const e of [2.6, 8.5, 14.4, 20.3, 26.2, 32.1]) post(-2.1, e, .15);                                          // the pick-up awning's posts
+      put(C(-.1, .3), C(-1.75, .3), C(-1.75, 2.15), C(-.1, 2.15)); }                                                   // and its booth
     solid([3.6, -.3], [6.3, -.3], [6.3, 11.4], [3.6, 11.4]); solid([3.6, 14.6], [6.3, 14.6], [6.3, 36.5], [4.3, 34.9], [3.6, 34.3]);  // the planters either side of the steps
     box(0, 3.6, -.55, -.25); solid([0, 31.2], [3.6, 34.2], [3.6, 34.6], [0, 31.6]);    // the ends of the landing
     box(2.2, 2.6, -9.5, -.55);                                                         // the brick wall round the corner
