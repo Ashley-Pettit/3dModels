@@ -50,7 +50,28 @@ HOMES = [p for p in outlines() if len(p) > 2]
 MARKS = [tuple(v / 10 for v in q) for q in np.array(json.loads((MOO / "surface/index.json").read_text(encoding="utf8"))["marks"], float).reshape(-1, 4)]
 FENCES = [LineString([f[:2] / 10, f[2:] / 10]) for f in packed("fences", 4)]
 TREES = packed("trees", 3)[:, :2] / 4
+YARDS = np.fromfile(MOO / "yards.bin", "<i2").reshape(-1, 6).astype(float)  # (kind, x, z, which way, two sizes: tools/moorooka/driveway_things.py)
 RES = 5  # (dots to the metre: the ground pictures' own)
+
+
+def fronts():
+    """the front fences seen in Street View, that the app draws (MOO_LITE in app.html), in pieces either side of their openings, and the low ones in yards.bin. In the game you go straight through
+    them, so driving it doesn't show one that's across a way in: this has to"""
+    out, a = [LineString([q[1:3] / 10, q[4:6] / 10]) for q in YARDS if q[0] == 13 and (q[1:3] != q[4:6]).any()], APP.index("const MOO_LITE = [")
+    for m in re.finditer(r"\{ N: \[(-?[\d.]+), (-?[\d.]+)\], S: \[(-?[\d.]+), (-?[\d.]+)\][^\n]*", APP[a:APP.index("\n  ];", a)]):
+        row, (nx, nz, sx, sz) = m[0], map(float, m.groups()); l = math.hypot(sx - nx, sz - nz)
+        if " f: [" not in row or l < 1:
+            continue
+        num = lambda k, other: float(q[1]) if (q := re.search(r" %s: (-?[\d.]+)" % k, row)) else other; some = lambda k: json.loads(q[1]) if (q := re.search(r" %s: (\[[^:]*\])[ ,]" % k, row)) else []
+        at, end, d, gap = num("from", 0), num("to", l), some("d"), some("gap"); cuts = sorted(some("c") + [q[:2] for q in (d, gap) if q and (len(q) < 3 or q[2] >= 0)]); u = ((sx - nx) / l, (sz - nz) / l)
+        for c in cuts + [[end, end]]:
+            if min(c[0], end) > at + .2:
+                out.append(LineString([(nx + u[0] * t + u[1] * .25, nz + u[1] * t - u[0] * .25) for t in (at, min(c[0], end))]))
+            at = max(at, c[1])
+    return out
+
+
+FRONTS = fronts()
 
 
 def kinds(x0, z0, x1, z1):
@@ -177,7 +198,7 @@ A = Frame((-413.07, 566.18), (-377.28, 572.53), (-390, 555))  # along its south 
 AW = Frame((-397.43, 518.48), (-409.02, 553.81), (-390, 540))  # and down its west one, from Hamilton Road
 lot("Ampol, 345 Beaudesert Road", "rule", (-390, 548),
     [row(A, 4.5, .4, 5.8, 10, accessible=(0,), hatch=(1,), size={1: 2.4}, fill=.45)],
-    kerbs=[([(-412.4, 566.3), (-377.28, 572.53, 1.2), (-373.47, 560.5, .5), (-369.3, 561.45)], "lawn"), ([(-367.9, 555.2), (-370.95, 554.25)], "lawn"), ([(-369.5, 547.5), (-366.14, 537.52, 2), (-365.73, 534.79, 2), (-371.1, 525.9, 3), (-379.9, 521.7)], "lawn"),
+    kerbs=[([(-412.4, 566.3), (-377.28, 572.53, 1.2), (-373.5, 560.2, .4), (-369.3, 561.5)], "lawn"), ([(-367.9, 555.2), (-370.95, 554.25)], "lawn"), ([(-369.5, 547.5), (-366.14, 537.52, 2), (-365.73, 534.79, 2), (-371.1, 525.9, 3), (-379.9, 521.7)], "lawn"),
            ([(-397.43, 518.9), (-409.02, 553.81, .9), (-407.2, 554.6)], "lawn")],
     beds=[bed(A, [(30.55, .12, .2), (35.95, .12, 1), (36.6, 5.2, 1.2), (30.55, 5.2, .9)], 7, [(33.4, 2.4, 5.2)], 4), bed(AW, [(1.6, .12, .3), (33.5, .12, .3), (33.5, 1.35, .5), (1.6, 1.35, .5)], 12, tufts=9)],
     slabs=[[(-368.5, 555.0), (-362.0, 554.7), (-364.7, 563.5), (-369.7, 561.4)]], canopy=survey(-381.06, 543.81), ways=[(-359, 559.5)], sweep=[(-396.8, 518.7), (-409.02, 553.81), (-406.62, 554.83), (-409.1, 563.18), (-413.07, 566.18), (-377.28, 572.53), (-373.47, 560.46), (-368, 561.7), (-366.5, 555.6), (-371.08, 554.23), (-366.14, 537.52), (-365.73, 534.79), (-371.1, 525.9), (-379.9, 521.7)])
@@ -207,17 +228,20 @@ lot("Liberty and Subway, 1029 Ipswich Road", "rule", (-884, -343),
     beds=[bed(LN, [(.35, .12, .3), (2.55, .12, .2), (2.55, 5.2, .9), (.35, 5.2, .9)], 4, tufts=2), bed(LN, [(23.65, .12, .2), (28.2, .12, 1.8), (30.2, 5.2, 1), (23.65, 5.2, .9)], 6, [(26.2, 2.7, 5.4)], 4), bed(LS, [(.8, .12, .2), (.8, 5.2, .9), (-2.5, 5.2, .5), (-2.5, 3, 1), (-.4, .3, .8)], 4, [(-.8, 3, 4.8)], 3)],
     slabs=[[(-888.7, -389.4), (-885.3, -396.1), (-878.6, -391.4), (-881.8, -388.7)]], canopy=survey(-876.96, -340.86), ways=[(-916.5, -302.5), (-880.6, -396)], sweep=[(-889.54, -389), (-893.68, -383.73), (-885.45, -378.36), (-899, -357), (-903.44, -349.42), (-919.67, -324.26), (-925.5, -328), (-926, -323.4), (-911.55, -313.57), (-914.2, -308.4), (-909.5, -304.7), (-906.03, -309.39), (-893.61, -301.37), (-889.74, -302.44), (-848.87, -362.01), (-854.8, -369.58), (-878.95, -385.6), (-882, -389)])
 
-# ---- 102 to 108 Beaudesert Road: the accountants, the dentist and Little Village. By rule: one row down the back fence, in from Pampas Street, and two accessible bays by Little Village's wall.
-# Their concrete drives off Beaudesert Road are the model's
+# ---- 102 to 108 Beaudesert Road: the accountants, the dentist and Little Village. By rule: one row down the back fence, and two accessible bays by Little Village's wall. There's a fence all
+# along Pampas Street (MOO_LITE in app.html, from Street View), so the ways in are the three drives off Beaudesert Road seen there: one was painted to the kerb already, and the other two get
+# a crossing over the verge here
 E2 = Frame((-158.2, -500.5), (-150.3, -459.1), (-170, -480))  # down the back fence from the north
 LV = Frame((-168.8, -465.8), (-168.2, -458.0), (-160, -462))  # Little Village's back wall
-lot("102 to 108 Beaudesert Road", "rule", (-165, -480),
+F6, F8 = Frame((-195.3, -480.32), (-192.47, -465.49), (-180, -475)), Frame((-192.47, -465.49), (-190.62, -455.78), (-180, -462))  # the dentist's front and Little Village's, as in MOO_LITE
+lot("102 to 108 Beaudesert Road", "rule", (-170, -480),
     [row(E2, .5, .2, 5.6, 14, fill=.4), row(LV, .1, .2, 5.6, 3, accessible=(0, 2), hatch=(1,), size={1: 2.4})],
-    kerbs=[([E2(37.2, .14), E2(43.0, .14, .5), E2(43.0, 5.3)], None)],
-    beds=[bed(E2, [(37.05, .32, .2), (42.82, .32, .5), (42.82, 4.9, 1.3), (37.05, 5.2, .9)], 7, [(40.2, 2.6, 5)], 4), bed(E2, [(1.4, 15.55, .5), (11.7, 15.85, .5), (11.7, 17.05, .2), (1.4, 16.8, .2)], 5, tufts=4)],
-    ways=[(-159, -450.5)], sweep=[(-158.4, -501.6), (-178.6, -498.4), (-179.2, -500.6), (-196.4, -498), (-197.4, -481), (-192.9, -456), (-168.2, -457), (-150.4, -457.6), (-155.8, -487.8)])
+    beds=[bed(E2, [(37.05, .32, .2), (42.35, .32, .3), (42.35, 4.9, 1.2), (37.05, 5.2, .9)], 7, [(39.9, 2.6, 5)], 4), bed(E2, [(1.4, 15.55, .5), (11.7, 15.85, .5), (11.7, 17.05, .2), (1.4, 16.8, .2)], 5, tufts=4)],
+    slabs=[[f(-.2, -1.25), f(-.8, -3.55), f(4.8, -3.55), f(4.2, -1.25)] for f in (F6, F8)],
+    ways=[(-205, -496.5), (-202.5, -478.8), (-199.5, -464)], sweep=[(-158.4, -501.6), (-178.6, -498.4), (-179.2, -500.6), (-196.4, -498), (-197.4, -481), (-192.9, -456), (-168.2, -457), (-150.4, -457.6), (-155.8, -487.8)])
 
-# ---- the chemist's, 114 to 120 Beaudesert Road. From Google's view from straight above (November 2025), laid over the survey's walls: 13 bays along the garden with wheel stops, then the lane, and
+# ---- the chemist's, 114 to 120 Beaudesert Road. From Google's view from straight above (marked 2026, with no date for when it was
+# taken: it's from before the clinics' wing), laid over the survey's walls: 13 bays along the garden with wheel stops, then the lane, and
 # by the shops eight bays, the accessible one, its striped side and two more, which the ground pictures had painted already. They have them 0.9 m further out than the picture does, so
 # the garden's kerb is up to half a metre further out here, to leave 5.8 m to drive through (it's 6.1). The garden itself is mooChemistRow's (app.html)
 C = Frame((-165.8, -429.1), (-159.5, -397.0), (-180, -415))  # down the shops' front from Pampas Street, and out from the survey's wall
@@ -283,7 +307,7 @@ def work_out(L):
     K = kinds(x0, z0, x1, z1); X, Z = np.meshgrid(x0 + (np.arange(K.shape[1]) + .5) / RES, z0 + (np.arange(K.shape[0]) + .5) / RES); inside = lambda g: contains_xy(g, X, Z)
     cover = Polygon(L["canopy"]) if L["canopy"] else None; posts = canopy_posts(L["canopy"]) if L["canopy"] else []
     walls = [Polygon(p).buffer(0) for p in HOMES if p is not L["canopy"] and not any(math.dist((sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p)), g) < .6 for g in GONE) and Polygon(p).buffer(0).intersects(frame)] + L["solid"]
-    things = [(w, "a building") for w in walls] + [(Point(p).buffer(.3), "a canopy's post") for p in posts] + [(f.buffer(.06), "a fence") for f in FENCES if f.intersects(frame)] + [(Point(t).buffer(.35), "a tree") for t in TREES if x0 < t[0] < x1 and z0 < t[1] < z1]
+    things = [(w, "a building") for w in walls] + [(Point(p).buffer(.3), "a canopy's post") for p in posts] + [(f.buffer(.06), "a fence") for f in FENCES + FRONTS if f.intersects(frame)] + [(Point(q[1:3] / 10).buffer(.4), "something from a yard") for q in YARDS if q[0] != 13 and x0 < q[1] / 10 < x1 and z0 < q[2] / 10 < z1] + [(Point(t).buffer(.35), "a tree") for t in TREES if x0 < t[0] < x1 and z0 < t[1] < z1]
     things += [(Point(p).buffer(.6), "somebody who stands there") for p in PEOPLE if x0 < p[0] < x1 and z0 < p[1] < z1] + [(Point(p[:2]).buffer(p[2]), p[3]) for p in KEEP if x0 < p[0] < x1 and z0 < p[1] < z1]
     sealed = np.isin(K, (2, 3))
     if cover is not None:
@@ -291,6 +315,10 @@ def work_out(L):
     for s in L["slabs"]:
         sealed |= inside(Polygon(s)); K = np.where(inside(Polygon(s)), 2, K)
     name = lambda b: "the bay at %.1f, %.1f" % b["mid"]; share = lambda g, m: (lambda q: m[q].mean() if q.any() else 1)(inside(g))
+    for g in beds:
+        for w, what in things:
+            if what != "a canopy's post" and g.buffer(-.05).intersects(w) and not (what == "something from a yard" or what == "a tree"):
+                fault("the garden at %.1f, %.1f" % (g.centroid.x, g.centroid.y), "has", what, "in it")
     # ---- each bay: on the asphalt, off everything else, and room to drive in
     for i, (r, b) in enumerate(spots):
         P = Polygon(b["p"]); core = P.buffer(-.12)
@@ -322,7 +350,7 @@ def work_out(L):
     # ---- a way to each from the street, for a car: everything it can't be on or in, and a metre round that
     no = ~sealed
     for g in [w for w, what in things if what != "somebody who stands there" and what != "the hotrod"] + beds + [Polygon(b["p"]) for _, b in spots]:
-        no |= inside(g)
+        no |= inside(g.buffer(.1))  # (so a fence is wider than a dot of it, and nothing slips through)
     room = ndimage.distance_transform_edt(~no) / RES > 1.05; lab, _ = ndimage.label(room); cell = lambda p: (int((p[1] - z0) * RES), int((p[0] - x0) * RES)); ends = set()
     for w in L["ways"]:
         if not lab[cell(w)]:
