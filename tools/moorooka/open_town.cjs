@@ -1,4 +1,4 @@
-// Opens Moorooka in a test browser for spots.cjs: as Tom, with the town's own scene on window (BS, anScene, anCam), its shapes kept so they can be read back,
+// Opens Moorooka in a test browser for spots.cjs and link_pictures.cjs: as Tom, with the town's own scene on window (BS, anScene, anCam), its shapes kept so they can be read back,
 // and its frames held: nothing moves until __let(n) lets n of them go. Serve a build first:
 //   GITHUB_REPOSITORY=Ashley-Pettit/3dModels python3 build.py /tmp/site/3dModels && (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1)
 // CH=/path/to/chrome, if it isn't /usr/bin/google-chrome or Playwright's own. EDITS=file.json: the live map edits, kept in a file, for a machine that can't reach the Worker they're on. THREE_JS=file.js: three.js, for one that can't reach its address either.
@@ -35,3 +35,10 @@ exports.near = async spots => { const T = BS.town, m = T.model, S = window.anSce
         for (const [i, x, z, g] of seen) { for (let a = 0; a <= N; a++) for (let b = 0; b <= N - a; b++) { const u = a / N, v = b / N, w = 1 - u - v, y = p[1] * w + p[4] * u + p[7] * v - g; if (y < .3 || y > 1.75) continue; const d = Math.hypot(p[0] * w + p[3] * u + p[6] * v - x, p[2] * w + p[5] * u + p[8] * v - z); if (d < out[i][0]) out[i] = [d, what]; } } } }
     if (n % 60 === 0) await new Promise(r => setTimeout(r, 0)); }
   return out.map(([d, w]) => [+d.toFixed(2), d < 1 ? w : ""]); };
+
+// In the page: stand at a spot, let the town come in round you, and draw it once at the size wanted: [[x, z, yaw, pitch], width, height] gives back a JPEG, as base64
+exports.shoot = async ([at, W, H]) => { const T = BS.town, F = BS.fly, S = window.anScene, C = window.anCam, [x, z, yaw, pitch = 0] = at, wait = ms => new Promise(r => setTimeout(r, ms));
+  if (!window.__R) { const was = S.onBeforeRender; await new Promise(ok => { S.onBeforeRender = function (r, ...a) { window.__R = r; ok(); return was.call(this, r, ...a); }; window.__let(3); setTimeout(ok, 8000); }); S.onBeforeRender = was; } const R = window.__R, draw = R?.render; if (!R) throw new Error("nothing's being drawn");
+  T.standAt(x, z, yaw, pitch); R.render = () => {}; for (let i = 0; i < 70; i++) { window.__let(1); await wait(70); } R.render = draw; for (let i = 0; i < 4; i++) { window.__let(1); await wait(60); }  // (not drawn while it comes in: drawing's most of the time it takes)
+  const s = R.getSize(new C.position.constructor()), pr = R.getPixelRatio(), was = [C.fov, C.aspect]; R.setPixelRatio(1); R.setSize(W, H, false); C.position.copy(F.pos); C.rotation.set(pitch, yaw, 0, "YXZ"); C.fov = 52; C.aspect = W / H; C.updateProjectionMatrix(); C.updateMatrixWorld(true); R.render(S, C);
+  const u = R.domElement.toDataURL("image/jpeg", .84); [C.fov, C.aspect] = was; C.updateProjectionMatrix(); R.setPixelRatio(pr); R.setSize(s.x, s.y, false); return u.split(",")[1]; };
