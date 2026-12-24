@@ -7,7 +7,7 @@
 // The board is a drawing of our own: no agency's colours, logo, photos or wording, and nobody's name.
 import { installSaleHouses } from "./inverloch-sale-houses.mjs?v=3";  // (their houses, in a little more detail: raise this when that file changes)
 export const CLOSE = 8;    // how close you have to be for its card (m from the board: it's a little way in from the footpath)
-export const FREE = 15;    // and in Free view, how close the view itself has to be (m, straight to the board. Ash, 24 December 2026: "if i tap a for sale sign whilst im within 15m open it up even in free view")
+export const FREE = 30;    // and in Free view, how close the view itself has to be (m, straight to the board. Ash, 24 December 2026: "if i tap a for sale sign whilst im within 15m open it up even in free view", then "Increase the click distance on for sale by x2. No change to on foot")
 export const REACH = 45;   // how far off a click on one walks you up to it (Simple controls, as for a shop)
 export const ABOVE = 18;   // how high up you have to be for the pins (m over the ground)
 export const BOARD = { w: 1.8, low: .75, high: 1.95, post: .09 };
