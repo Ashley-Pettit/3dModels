@@ -6672,10 +6672,23 @@ the church's porch, and up the drive or round the south side to the car park.
   `floor` has the steps in it, and `walls` the porch: move them together. The wall is at `WALL`, 0.9 m nearer the church than in life, to clear the model's footpath.
 - **Still wrong in the model:** the hall at 22 Brier Street is called Moorooka State School's in `MOO_STYLE`. From above it's on St Brendan's block.
 
+## Inverloch: two things in one place, all over town (25 December 2026)
+
+Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've had this issue a lot b4 with two things competing".
+
+- **The flats** (`inverloch-bp.mjs`): the balconies' boxes ended level with the walls at each end of the building. The near ones stop 3 cm short, behind the wall, and the far one's pale frame goes round the corner 4 cm out from it.
+- **Why it wasn't found:** `tools/flicker/check.js` saw it straight away when pointed at it, but nobody had. Over the whole town it looked at the first three places it came to for each two colours, out of 82,000, and this
+  wasn't one of them. Now:
+  - It leaves out two surfaces that are back to back (only one is ever drawn from where you stand) and any that's pulled towards you. That's nine in ten of them: 9,000 are left.
+  - `FLICKER_EACH=6` takes the biggest of each two colours, spread out, not the first. **The whole town takes about 20 minutes that way:** `FLICKER_EACH=6 node tools/flicker/check.js inverloch http://localhost:8765/3dModels`.
+- **`tools/flicker/planes.mjs`** (new) finds them from the shapes alone, in about a second and without a browser, so **it's in the tests every pull request runs**: Rod's list (`test-inverloch-rods-list.mjs`) and everything you
+  drive (`test-inverloch-no-flicker.mjs`). Anything new that hands its parts to `addParts` can have the same: `assert.deepEqual(fights(parts), [])`. It only sees one piece at a time. Pieces against each other, and against the model's own houses, are `check.js`'s.
+- **What else it found, and fixed:** 56 spots in the five places from Rod's list (Inlet's sills, the school's fascia, handles, the church's sign, the kerb marks into the BP), a few more at the bowls club and the yacht club the night they went in, the Williams Street cabins' fascia, which had the wall behind it all the way
+  round, the kerbs' ends and one kerb's face on A'Beckett Street, the boat ramp's edge against the timber pier, the boards on the Ayr Creek and Screw Creek footbridges (3 mm over their frame, now 2 cm), the club rooms' lean-to (it had a back
+  wall on the club rooms' own), and Rescue 31, the fire truck, the hot rod and the bus.
+- **Left:** sticks that cross in the driftwood teepees and leaves in bushes, which are meant to, and the hood over the side door of two of the model's own houses (-1556, 373 and -1437, 449), a line a few pixels high.
 ## Moorooka: driveways that reach the road (25 December 2026)
-
 `tools/moorooka/driveways.py` finds the driveways that stopped on the grass and paints each on to the kerb in `surface/`. Its top says how to run it and what it goes by; `tools/moorooka/driveways.json` has the outline of each one it painted.
-
 - **1,092 driveways reach the kerb now**, over the footpath, half a metre wider each side there. The paint stops at the kerb's line. The kerb itself isn't lowered yet: that's the next pull request. Its face starts 2 cm up, so from the road a thin line of ground shows at its foot, pale beside a driveway and green beside grass.
 - **Why they stopped:** 691 had a crossing until 12 and 13 December, when the footpaths were redone and the verges laid again (516 of them went in [`8a5e376`](https://github.com/Ashley-Pettit/3dModels/commit/8a5e3763)). The rest never had one. If the verges are ever done again, keep whatever is inside an outline in `driveways.json`.
 - **Left alone, 282 other pieces of concrete that stop short:** 56 patios, 45 surrounds of swimming pools, 45 that lie along the street, 31 paths, and others; run it and it counts them by reason. A patio or a pool on a corner block looks just like a driveway from above, so it checks `yards.bin` for a pool, a barbecue or a table.

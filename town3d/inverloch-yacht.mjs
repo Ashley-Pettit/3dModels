@@ -5,7 +5,7 @@
 //
 // Sizes were worked out from eleven of the photos lined up with each other (to about 3 px in 1600), and where it all stands from the phone's GPS and the satellite picture together, to a
 // metre or two. The ramp and its rocks are in inverloch-yacht-club.mjs. What's behind the racks and inside the shed is guessed, as is which boat is on which rack further in.
-import { line, four, inside, clear, latLon } from "./inverloch-kit.mjs?v=3";
+import { line, four, inside, clear, latLon } from "./inverloch-kit.mjs?v=4";
 
 // u: metres back (west) from the middle of the shed's front; v: metres north of it. h: metres over its floor, G in the town's heights
 const O = [110.1, -151], A = [-.951, .309], B = [-.309, -.951];
@@ -176,7 +176,7 @@ export function build(K, T, m) {
     K.plate([Y(-.05, -.16, hw + .07), Y(w + .14, -.16, he + .05), Y(w + .14, d + .05, he + .05), Y(-.05, d + .05, hw + .07)], 0x8a9085, { t: .1, edge: 0x6a7162, eave: TQ, under: 0x55594f });
     // (the mesh boxes round the windows, and the signs)
     { const o = .17, a = wb, b = wt + .06, L4 = [[-o, half, -o, -o], [-o, -o, w + o, -o], [w + o, -o, w + o, half]]; L4.forEach(([p0, q0, p1, q1], i) => { const f = face(p0, q0, p1, q1), l = f.L; for (let k = 0, n = Math.round(l / 1.4); k < n; k++) f.pic("mesh", l * k / n, l * (k + 1) / n, a + .04, b - .02, 0); f.box(0, l, -.03, .03, a, a + .05, 0xc3c8ca); f.box(0, l, -.03, .03, b - .05, b, 0xc3c8ca); for (const u of i === 1 ? [0, l] : i ? [l] : [0]) f.box(u - .03, u + .03, -.03, .03, a + .05, b - .05, 0xc3c8ca); K.quad(K.veil, f.X(0, -.02, a), f.X(l, -.02, a), f.X(l, -.02, b), f.X(0, -.02, b), rgb(0xb9c0c3)); });
-      for (const [p0, q0, p1, q1] of [[-o, -o, w + o, 0], [-o, 0, 0, half], [w, 0, w + o, half]]) { const c = [[p0, q0], [p1, q0], [p1, q1], [p0, q1]]; K.roofed(...[0, 1, 2].map(i => Y(...c[i], a)), 0xa9aca9); K.roofed(...[0, 2, 3].map(i => Y(...c[i], a)), 0xa9aca9); for (const f of [[0, 1, 2], [0, 2, 3]]) K.up(K.solid, ...f.map(i => Y(...c[i], b)), rgb(0xa9b0b2)); }
+      for (const [p0, q0, p1, q1] of [[-o, -o, w + o, 0], [-o, 0, 0, half], [w, 0, w + o, half]]) { const c = [[p0, q0], [p1, q0], [p1, q1], [p0, q1]]; K.roofed(...[0, 1, 2].map(i => Y(...c[i], a + .015)), 0xa9aca9); K.roofed(...[0, 2, 3].map(i => Y(...c[i], a + .015)), 0xa9aca9); for (const f of [[0, 1, 2], [0, 2, 3]]) K.up(K.solid, ...f.map(i => Y(...c[i], b - .015)), rgb(0xa9b0b2)); }
       const f = face(-o, -o, w + o, -o); f.pic("post", o + 1.17, o + 1.47, a + .08, b - .07, .045); f.box(o + 1.17, o + 1.47, .005, .04, a + .08, b - .07, 0x9da3a6); K.pic("sgyc", Sf.X(.02, .02, wt + .07), Sf.X(w - .02, .02, wt + .07), Sf.X(w - .02, .02, he - .04), Sf.X(.02, .02, hw - .04)); }
     Sf.pic("bank", .17, 1.17, 4.12, 4.62, .03); Sf.box(.17, 1.17, .004, .026, 4.12, 4.62, 0x4a1c34); Wf.pic("gym", d - 1.35, d - .13, 4.12, 4.83, .03); Wf.box(d - 1.35, d - .13, .004, .026, 4.12, 4.83, 0xb9bfc2);
     // the balcony at the back, behind white sheets, and the caged ladder up to it from the west
