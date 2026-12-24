@@ -223,7 +223,7 @@ svg{flex:none}
 .hero[data-sky=dusk] .orb{width:86px;height:86px;right:13%;bottom:40px}
 .hero[data-sky=night] .orb{width:38px;height:38px;right:10%;top:calc(var(--top-h) + env(safe-area-inset-top) + 30px);box-shadow:0 0 0 10px rgba(var(--glow),.1),0 0 60px 22px rgba(var(--glow),.22)}
 .hero-in{position:relative;flex:none;width:100%;max-width:780px;margin:0 auto;padding:0 20px;text-shadow:0 1px 20px rgba(4,8,30,.28)}
-.when{display:block;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums}
+.when{font-size:13.5px;font-weight:500;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums}
 .hero h2{margin:10px 0 0;font-family:var(--display);font-size:clamp(44px,13vw,56px);line-height:.95;font-weight:680;letter-spacing:-.04em;font-variation-settings:"opsz" 96}
 .hero .lede{text-wrap:balance;margin:14px 0 0;max-width:32ch;font-size:16px;line-height:1.45;color:rgba(255,255,255,.92)}
 /* The street behind the words: Beaudesert Road at Moorooka Square, photographed in Moorooka 3D (tools: SETUP.md, "The street on the home
@@ -336,6 +336,8 @@ The same box sits on the home page and at the top of Local jobs. */
 .main.is-home .top:not(.scrolled) .icon-btn{color:#fff}
 .main.is-home .top:not(.scrolled) .icon-btn:hover{background:rgba(255,255,255,.14)}
 .skypick{display:flex;gap:6px;margin-top:6px}
+.skypick.wrap{flex-wrap:wrap}
+.skypick.wrap button{flex:1 0 72px}
 .skypick button{flex:1;border:1px solid var(--line-2);background:var(--card);border-radius:4px;min-height:40px;font-size:13.5px;font-weight:550}
 .skypick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
@@ -1081,6 +1083,59 @@ The same box sits on the home page and at the top of Local jobs. */
   .rel:active{color:var(--accent-text)}
   .d-feature:active{transform:scale(.99)}
 }
+/* ---------- the real weather over Moorooka (Ash, 24 December 2026: "animate the real current weather in morooka"). The script sets what it's doing
+   (data-wx), how grey the sky is (--grey) and how the street's lit (--lit); rain, leaves and lightning are drawn on one canvas, only while they're needed ---------- */
+.hero-grey{position:absolute;inset:0;z-index:-3;opacity:var(--grey,0);background:var(--gsky);transition:opacity 1.6s linear}
+.hero[data-sky=dawn]{--gsky:linear-gradient(180deg,#3A4358 0%,#5E6277 40%,#978A92 74%,#C0ACA6 100%)}
+.hero[data-sky=day]{--gsky:linear-gradient(180deg,#4F6476 0%,#5F7587 40%,#93A6B3 72%,#C3CED4 100%)}
+.hero[data-sky=dusk]{--gsky:linear-gradient(180deg,#26263C 0%,#463F58 38%,#7C6373 68%,#A98583 100%)}
+.hero[data-sky=night]{--gsky:linear-gradient(180deg,#0A0E18 0%,#141A29 52%,#20283A 84%,#2B3446 100%)}
+.hero[data-wx=storm] .hero-grey{filter:brightness(.68)}
+@supports (color:color-mix(in srgb,red,blue)){.side{background:linear-gradient(180deg,color-mix(in srgb,var(--g0) var(--gp,0%),var(--m0)),color-mix(in srgb,var(--g1) var(--gp,0%),var(--m1)))}}
+.side{--g0:#4F6476;--g1:#93A6B3}
+.side[data-sky=dawn]{--g0:#3A4358;--g1:#978A92}
+.side[data-sky=dusk]{--g0:#26263C;--g1:#7C6373}
+.side[data-sky=night]{--g0:#0A0E18;--g1:#20283A}
+.orb,.scene .sun{transition:opacity 1.6s linear}
+.hero .orb,.hero[data-sky=dusk] .scene .sun,.hero[data-sky=dawn] .scene .sun{opacity:var(--sun,1)}
+.hero:is([data-wx=cloud],[data-wx=rain],[data-wx=storm],[data-wx=fog]) .hero-stars{animation:none!important;opacity:0!important}
+.hero[data-wx=sun][data-sky=day] .orb::before{content:"";position:absolute;inset:-150%;border-radius:50%;background:repeating-conic-gradient(rgba(255,248,214,.34) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,transparent 31%,#000 32%,transparent 88%);mask:radial-gradient(closest-side,transparent 31%,#000 32%,transparent 88%);animation:spin 70s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cloud{animation-duration:calc(var(--t)*var(--wf,1))}
+.cloud.xc{top:var(--py)}
+.hero[data-wx=cloud] .cloud{opacity:calc(var(--o)*.62);color:#CBD6DE}
+.hero[data-wx=rain] .cloud,.hero[data-wx=fog] .cloud{opacity:calc(var(--o)*.6);color:#A7B5C0}
+.hero[data-wx=storm] .cloud{opacity:calc(var(--o)*.78);color:#6D7B88}
+.hero[data-sky=night]:not([data-wx=sun]) .cloud{color:#4A5674;opacity:calc(var(--o)*.42)}
+.hero[data-sky=dusk]:is([data-wx=cloud],[data-wx=rain],[data-wx=storm]) .cloud{color:#8C6F86}
+.hero[data-sky=dawn]:is([data-wx=cloud],[data-wx=rain],[data-wx=storm]) .cloud{color:#B9A6B2}
+.hero:is([data-wx=rain],[data-wx=storm],[data-wx=fog]) :is(.plane,.foxes,.shoot){display:none}
+.scene .street{filter:var(--lit,none);transition:filter 1.6s linear}
+.scene .wet{left:0;right:24%;top:60%;bottom:0;opacity:var(--wet,0);transition:opacity 1.6s linear;-webkit-mask:linear-gradient(90deg,#000 78%,transparent);mask:linear-gradient(90deg,#000 78%,transparent);
+  background:radial-gradient(closest-side,rgba(var(--wc),.5),rgba(var(--wc),.24) 66%,transparent) 16% 88%/30% 26% no-repeat,radial-gradient(closest-side,rgba(var(--wc),.46),rgba(var(--wc),.2) 66%,transparent) 63% 58%/26% 15% no-repeat,radial-gradient(closest-side,rgba(var(--wc),.42),rgba(var(--wc),.18) 66%,transparent) 92% 96%/24% 22% no-repeat,linear-gradient(180deg,transparent,rgba(var(--wc),.24) 40%,rgba(var(--wc),.12))}
+.hero{--wc:196,214,230}
+.hero[data-sky=dusk]{--wc:226,160,176}
+.hero[data-sky=dawn]{--wc:226,190,190}
+.hero[data-sky=night]{--wc:92,120,186}
+.wx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.wx canvas{position:absolute;inset:0;width:100%;height:100%}
+.wx .flash{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 70% at var(--fx,60%) 0,rgba(236,242,255,.95),rgba(186,204,240,.5) 45%,rgba(150,172,220,.22))}
+.wx .mist{display:none;position:absolute;left:-60%;width:220%;bottom:-4%;height:62%;background:radial-gradient(closest-side,rgba(232,237,240,.58),rgba(226,232,236,.34) 55%,transparent) 0 40%/46% 78% repeat-x;animation:mist 90s ease-in-out infinite alternate}
+.wx .m2{bottom:2%;height:34%;opacity:.8;background-size:31% 90%;animation-duration:64s;animation-direction:alternate-reverse}
+.hero[data-wx=fog] .mist{display:block}
+.hero[data-sky=night] .mist{opacity:.3}
+@keyframes mist{from{transform:translate3d(-9%,0,0)}to{transform:translate3d(9%,0,0)}}
+.when{display:flex;flex-wrap:wrap;gap:0 12px}
+.when b{font-weight:650;color:#fff}
+.wx-by{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:5px;padding:6px 4px;font-size:11px;line-height:1.2;color:rgba(255,255,255,.78);text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.wx-by:hover{text-decoration:underline}
+@media (min-width:900px){
+  .cloud.xc{top:var(--y)}
+  .hero:is([data-wx=cloud],[data-wx=rain],[data-wx=storm]) .sky-move{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.34) calc(50% + 60px),#000 calc(50% + 330px));mask-image:linear-gradient(90deg,rgba(0,0,0,.34) calc(50% + 60px),#000 calc(50% + 330px))}
+  .hero[data-wx=cloud] .cloud{opacity:calc(var(--o)*.9)!important}
+  .hero:is([data-wx=rain],[data-wx=storm]) .cloud{opacity:calc(var(--o)*.92)!important}
+  .hero[data-sky=night]:not([data-wx=sun]) .cloud{opacity:calc(var(--o)*.5)!important}
+}
 @media (prefers-reduced-motion:reduce){.cloud{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---------- under the street: the road carries on down the page, in that sky's light, with a sign for each place painted in its page's colours ---------- */
 .main[data-sky=dawn]{--air:#2A3570;--road:#38272A}
@@ -1208,7 +1263,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <div class="side-foot">
     <button class="promo" id="promo" hidden>Get the app</button>
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v6.5 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v6.6 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1226,6 +1281,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <section class="page-chat" id="p-chat">
     <div class="hero" id="empty" data-sky="day">
       <div class="hero-sky" aria-hidden="true"></div>
+      <div class="hero-grey" aria-hidden="true"></div>
       <div class="hero-stars tw" id="stars" aria-hidden="true"></div>
       <div class="hero-stars tw" id="stars2" aria-hidden="true"></div>
       <div class="orb" aria-hidden="true"></div>
@@ -1238,20 +1294,28 @@ The same box sits on the home page and at the top of Local jobs. */
         <div class="shoot"></div>
         <div class="plane"><svg viewBox="0 0 34 14"><path fill="currentColor" d="M1 3h3l3 4 9 0L12 0h3l7 6.500 7 .3c3 .2 4 1.200 4 2s-2 1.700-5 1.700L7 11C4 11 3 9.500 2.500 8Z"/></svg><u></u><u></u></div>
         <div class="foxes"><svg viewBox="0 0 40 18" style="left:0px;top:40px;--w:22px;--d:-0.0s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:38px;top:22px;--w:17px;--d:-0.13s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:66px;top:52px;--w:20px;--d:-0.26s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:100px;top:8px;--w:14px;--d:-0.39s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:122px;top:60px;--w:18px;--d:-0.52s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:150px;top:30px;--w:13px;--d:-0.65s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:176px;top:4px;--w:16px;--d:-0.78s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:196px;top:48px;--w:12px;--d:-0.01s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:214px;top:24px;--w:11px;--d:-0.14s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg></div>
+        <div class="cloud xc" hidden style="--w:330px;--y:8%;--py:43%;--o:0.95;--t:190s;--d:-60s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:420px;--y:24%;--py:50%;--o:0.9;--t:230s;--d:-140s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:260px;--y:37%;--py:57%;--o:0.85;--t:150s;--d:-20s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:460px;--y:-1%;--py:46%;--o:0.9;--t:260s;--d:-210s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:300px;--y:16%;--py:60%;--o:0.95;--t:175s;--d:-118s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:380px;--y:31%;--py:39%;--o:0.85;--t:215s;--d:-176s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
       </div>
       <div class="hero-in">
-        <span class="when" id="when"></span>
+        <span class="when"><span id="dayNow"></span><span id="wxNow"></span></span>
         <h2 id="greet">G'day,<br>Moorooka.</h2>
         <p class="lede"><span class="wide">Get a hand, pick up some work, or find out what's on and who to call.</span><span class="brief">Get a hand or pick up some work.</span></p>
         <form class="aj" data-askjob="home" autocomplete="off"></form>
       </div>
       <div class="hero-gap" aria-hidden="true"></div>
       <div class="scene" id="scene">
-        <i class="sun"></i><i class="street"></i><i class="signlight"></i>
+        <i class="sun"></i><i class="street"></i><i class="wet"></i><i class="signlight"></i>
         <button class="joke" id="joke" type="button"></button>
         <i class="car off" style="--c:0;--r:1;--d:-27s"></i><i class="car off" style="--c:1;--r:1;--d:-4s"></i><i class="car off" style="--c:2;--r:1;--d:-12s"></i><i class="car off" style="--c:3;--r:1;--d:-19s"></i>
         <i class="car" style="--c:0;--r:0;--d:0s"></i><i class="car" style="--c:1;--r:0;--d:-31s"></i><i class="car" style="--c:2;--r:0;--d:-15s"></i><i class="car" style="--c:3;--r:0;--d:-23s"></i>
       </div>
+      <div class="wx" aria-hidden="true"><i class="mist"></i><i class="mist m2"></i><canvas id="wxc"></canvas><i class="flash" id="flash"></i></div>
+      <a class="wx-by" id="wxBy" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Weather data by Open-Meteo.com</a>
     </div>
     <div class="col">
       <div id="emptyMore">
@@ -1544,7 +1608,7 @@ function buildStars(){
 const ROAD = { dawn:"#38272A", day:"#434443", dusk:"#45192D", night:"#050E29" };   // the road under the street (.main[data-sky=...])
 const GROUND = { jobs:"#1E4B3A", community:"#651B30", local:"#E6DAC1", todo:"#46357C", meet:"#FFC72E" };   // each page's ground (.main[data-page=...]), carried up behind the clock
 function syncTheme(){
-  const phone = !isDesktop(), home = $("#main").classList.contains("is-home"), top = page==="chat" ? SKY_TOP[sky] : GROUND[page], under = home && scrollY > innerHeight*.6 ? ROAD[sky] : top;
+  const phone = !isDesktop(), home = $("#main").classList.contains("is-home"), top = page==="chat" ? airNow() : GROUND[page], under = home && scrollY > innerHeight*.6 ? ROAD[sky] : top;
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.base ??= m.content; const c = phone ? top : m.dataset.base; if(m.content !== c) m.content = c; });
   const bg = phone ? under : ""; if(syncTheme.bg !== bg){ syncTheme.bg = bg; document.documentElement.style.background = bg; }   // pulling past the top or the bottom shows more of the same, not a white strip
 }
@@ -1570,9 +1634,88 @@ function renderSky(){
   document.querySelectorAll(".hero,.side,#main").forEach(h => h.dataset.sky = sky); const shop = $("#bento img"); if(shop && shop.dataset.sky !== sky){ shop.dataset.sky = sky; shop.src = SHOPS[sky]; }
   const hi = skyForce ? {dawn:"Morning", day:"Afternoon", dusk:"Evening", night:"Evening"}[skyForce] : h < 5 ? "" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 23 ? "Evening" : "";
   $("#greet").innerHTML = hi ? `${hi}, <br>Moorooka.` : `Still up, <br>Moorooka?`;
-  $("#when").textContent = d.toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long"}) + ", " + d.toLocaleTimeString("en-AU", {hour:"numeric", minute:"2-digit"}).replace(/\s/g, " ");
-  syncTheme(); showScene();
+  const f = isDesktop() ? "long" : "short"; $("#dayNow").textContent = d.toLocaleDateString("en-AU", {weekday:f, day:"numeric", month:f}).replace(/^(\w{3}),/, "$1") + ", " + d.toLocaleTimeString("en-AU", {hour:"numeric", minute:"2-digit"}).replace(/\s/g, " ");
+  renderWx(); showScene();
 }
+
+/* ================= the real weather over Moorooka =================
+What it's doing right now, from Open-Meteo (free, no key; credit is a link on the page, as they ask). It's read once it's 10 minutes old, and only while
+the page is showing. It turns the sky grey, drifts the clouds at the wind's own speed, wets the road and drops the rain. If it can't be read, home has its plain sky. */
+const WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=-27.535&longitude=153.026&current=temperature_2m,weather_code,precipitation,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m&timezone=Australia%2FBrisbane";
+const WX_TRY = { sunny:{temp:29,code:0,rain:0,cloud:5,wind:9,gust:16,dir:60}, cloudy:{temp:23,code:3,rain:0,cloud:96,wind:14,gust:24,dir:140}, rain:{temp:20,code:63,rain:1.2,cloud:100,wind:16,gust:28,dir:120},
+  storm:{temp:24,code:95,rain:5,cloud:100,wind:36,gust:71,dir:230}, windy:{temp:26,code:2,rain:0,cloud:45,wind:34,gust:52,dir:260}, fog:{temp:11,code:45,rain:0,cloud:90,wind:3,gust:6,dir:200} };   // to see each one: Settings, or ?wx=rain
+let wxForce = (()=>{ const v = new URLSearchParams(location.search).get("wx") || store.get("wxForce", ""); return WX_TRY[v] ? v : ""; })();
+let wxNow = store.get("wx", null), wxBusy = false;
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const mixHex = (a, b, t) => "#" + [1,3,5].map(i => Math.round(parseInt(a.slice(i,i+2),16)*(1-t) + parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,"0")).join("");
+const GREY_TOP = { dawn:"#3A4358", day:"#4F6476", dusk:"#26263C", night:"#0A0E18" };
+const airNow = () => mixHex(SKY_TOP[sky], GREY_TOP[sky], wxLook().grey);   // the top of the sky as it is, for the strip behind a phone's clock and the answers page
+function wxLook(){
+  const w = wxForce ? WX_TRY[wxForce] : wxNow && Date.now() - wxNow.t < 60*60e3 ? wxNow : null; if(!w) return {kind:"", grey:0};
+  const c = w.code, night = sky === "night", storm = c >= 95, wet = storm ? 1 : [65,67,82].includes(c) ? .95 : [63,66,81].includes(c) ? .68 : [61,80].includes(c) ? .42 : c >= 51 && c <= 57 ? .22 : w.rain > .15 ? .3 : 0;
+  const fog = c === 45 || c === 48, cloudy = c === 3 || w.cloud > 82, part = !cloudy && (c === 2 || w.cloud > 38);
+  const words = storm ? (c > 95 ? "storm with hail" : "storm") : wet > .9 ? "heavy rain" : wet > .6 ? "rain" : wet > .4 ? "light rain" : wet ? "drizzle" : fog ? "foggy" : cloudy ? "cloudy" : part ? "partly cloudy" : c === 1 ? (night ? "mostly clear" : "mostly sunny") : night ? "clear" : "sunny";
+  const kind = storm ? "storm" : wet ? "rain" : fog ? "fog" : cloudy ? "cloud" : "sun", windy = w.gust >= 45 && !storm;
+  return {kind, wet, w, windy, words: windy && !wet && !cloudy && !fog ? "windy" : words + (windy ? ", windy" : ""), cover: clamp01(w.cloud/100), grey: storm ? 1 : wet ? .86 + .12*wet : fog ? .74 : cloudy ? .72 : part ? .08 : 0};
+}
+function renderWx(){
+  const L = wxLook(), h = $("#empty"), S = h.style, night = sky === "night", set = (k, v) => S.setProperty(k, v);
+  if(h.dataset.wx !== L.kind) h.dataset.wx = L.kind;
+  set("--grey", L.grey.toFixed(2)); set("--wet", L.wet ? (.45 + .5*L.wet).toFixed(2) : 0); set("--sun", clamp01(1.1 - L.grey*1.7).toFixed(2));
+  set("--lit", L.grey > .2 ? `brightness(${(1 - (night ? .1 : .2)*L.grey - (L.kind==="storm" ? .13 : 0)).toFixed(2)}) saturate(${(1 - .34*L.grey).toFixed(2)})` : "none");
+  set("--wf", L.w ? Math.min(1.7, Math.max(.3, 17/(L.w.wind + 5))).toFixed(2) : 1);
+  const more = !L.kind || L.kind === "sun" && L.cover < .3 ? 0 : Math.round(Math.max(L.cover, L.grey)*6);
+  document.querySelectorAll(".cloud.xc").forEach((c, i) => { const off = i >= more; if(c.hidden !== off) c.hidden = off; });
+  $("#side").style.setProperty("--gp", Math.round(L.grey*100) + "%"); $("#main").style.setProperty("--air", airNow());
+  $("#wxNow").innerHTML = L.kind ? `<b>${Math.round(L.w.temp)}°</b>, ${L.words}` : ""; $("#wxBy").hidden = !L.kind;
+  syncTheme(); wxDraw.go?.();
+}
+async function loadWx(){
+  if(wxForce || wxBusy || document.hidden || (wxNow && Date.now() - wxNow.t < 10*60e3)) return;
+  wxBusy = true; const stop = new AbortController(), late = setTimeout(() => stop.abort(), 9000);
+  try{ const r = await fetch(WX_URL, {signal:stop.signal}), c = r.ok && (await r.json()).current;
+    if(c && isFinite(c.temperature_2m)){ wxNow = {t:Date.now(), temp:c.temperature_2m, code:c.weather_code|0, rain:+c.precipitation||0, cloud:+c.cloud_cover||0, wind:+c.wind_speed_10m||0, gust:+c.wind_gusts_10m||0, dir:+c.wind_direction_10m||0}; store.set("wx", wxNow); renderWx(); } }
+  catch(e){} finally{ clearTimeout(late); wxBusy = false; }
+}
+/* Rain, blown petals and lightning, on one canvas behind the words and in front of the street. It only runs when there's something to draw and home is on the screen. */
+const wxDraw = {};
+(function(){
+  const cv = $("#wxc"), g = cv.getContext("2d"), hero = $("#empty"), scene = $("#scene"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches; if(!g || calm) return;
+  let W = 0, H = 0, k = 1, drops = [], rings = [], bits = [], raf = 0, last = 0, bolt = null, nextBolt = 0, look = {}, lift = 0;
+  const R = Math.random, onScreen = () => page === "chat" && !hero.hidden && !hero.classList.contains("still") && !document.hidden;
+  const size = () => { const w = hero.clientWidth, h = hero.clientHeight; if(!w) return; k = Math.min(devicePixelRatio || 1, 1.5, 1700/w); W = w; H = h; cv.width = Math.round(w*k); cv.height = Math.round(h*k); lift = scene.offsetHeight; };
+  const drop = first => { const z = R(); return {x:R()*(W + 260) - 130, y:first ? R()*H : -40 - R()*H*.25, z, v:760 + 820*z, l:9 + 24*z, end:H - lift*(.36 - .36*Math.pow(z, .8)) + R()*8}; };
+  // the season's petals: jacaranda in October and November, poinciana over Christmas, gum leaves the rest of the year
+  const petal = () => { const m = brisNow().getMonth(), c = m === 9 || m === 10 ? ["#9A7BD6","#7F5FC0"] : m === 11 || m === 0 ? ["#E4502B","#C93A1E"] : ["#8FA85A","#6E8A45"]; return {x:-30 - R()*W*.8, y:H*(.2 + R()*.7), a:R()*6, s:3.5 + R()*4, v:120 + R()*150, w:R()*6, c:c[R()*2|0]}; };
+  const flash = () => { const x = W*(.18 + R()*.7), pts = [[x, -5]]; let y = 0, px = x; while(y < H - lift*.8){ y += 16 + R()*30; px += (R() - .5)*46; pts.push([px, y]); } bolt = {pts, t:.2, fork:R()*pts.length*.6|0};
+    const f = $("#flash"); f.style.setProperty("--fx", (x/W*100).toFixed(0) + "%"); f.animate?.([{opacity:0},{opacity:.62,offset:.07},{opacity:.12,offset:.24},{opacity:.34,offset:.34},{opacity:0}], {duration:950, easing:"ease-out"}); };
+  function frame(now){
+    raf = 0; if(!onScreen()) return; const dt = Math.min(.05, (now - last)/1000 || .016); last = now;
+    g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,W,H);
+    if(look.wet){
+      const lean = Math.max(-.55, Math.min(.55, look.push*(.06 + look.w.wind/75))), night = sky === "night";
+      for(const [lo, hi, w, a] of [[0,.34,.9,.3],[.34,.7,1.2,.42],[.7,1.01,1.7,.55]]){ g.beginPath();
+        for(const d of drops) if(d.z >= lo && d.z < hi){ d.y += d.v*dt; d.x += d.v*lean*dt; if(d.y > d.end){ if(rings.length < 46 && d.z > .16 && d.x > 0 && d.x < W && R() < .62) rings.push({x:d.x, y:d.end, t:0, s:2 + 6*d.z}); Object.assign(d, drop()); } g.moveTo(d.x, d.y); g.lineTo(d.x - lean*d.l, d.y - d.l); }
+        g.lineWidth = w; g.strokeStyle = night ? `rgba(176,196,236,${a*.8})` : `rgba(236,243,250,${a})`; g.stroke(); }
+      g.lineWidth = 1; for(const q of rings){ q.t += dt*3.4; const e = q.t; if(e >= 1) continue; g.strokeStyle = night ? `rgba(170,192,236,${.5*(1-e)})` : `rgba(240,246,252,${.62*(1-e)})`; g.beginPath(); g.ellipse(q.x, q.y, q.s*(.35 + e), q.s*(.35 + e)*.36, 0, 0, 6.3); g.stroke(); }
+      rings = rings.filter(q => q.t < 1);
+    }
+    if(look.windy || look.kind === "storm") for(const b of bits){ b.w += dt*3; b.x += b.v*dt*(look.w.gust/45); b.y += Math.sin(b.w)*34*dt + 6*dt; b.a += dt*(2 + b.v/90); if(b.x > W + 40) Object.assign(b, petal(), {x:-30 - R()*120});
+      g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.scale(1, .35 + .65*Math.abs(Math.cos(b.w*1.7))); g.fillStyle = b.c; g.beginPath(); g.moveTo(-b.s, 0); g.quadraticCurveTo(0, -b.s*.85, b.s, 0); g.quadraticCurveTo(0, b.s*.85, -b.s, 0); g.fill(); g.restore(); }
+    if(look.kind === "storm"){ if(now > nextBolt){ if(nextBolt) flash(); nextBolt = now + 6500 + R()*9000; }
+      if(bolt && (bolt.t -= dt) > 0){ g.lineJoin = "round"; for(const [w, c] of [[7,"rgba(196,212,255,.35)"],[2.2,"#fff"]]){ g.lineWidth = w; g.strokeStyle = c; g.beginPath(); bolt.pts.forEach(([x,y], i) => i ? g.lineTo(x,y) : g.moveTo(x,y)); const f = bolt.pts[bolt.fork]; g.moveTo(...f); g.lineTo(f[0] + 34, f[1] + 40); g.lineTo(f[0] + 28, f[1] + 74); g.lineTo(f[0] + 58, f[1] + 118); g.stroke(); } } }
+    raf = requestAnimationFrame(frame);
+  }
+  wxDraw.go = () => {
+    look = wxLook(); const on = !!look.wet || look.windy || look.kind === "storm"; if(!on){ if(raf) cancelAnimationFrame(raf); raf = 0; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); return; }
+    if(!W) size(); look.push = look.w.dir > 180 ? 1 : -1;   // a westerly blows across the picture from the left
+    const n = look.wet ? Math.min(420, Math.round(W*H/1e5*(20 + 84*look.wet))) : 0; while(drops.length < n) drops.push(drop(true)); drops.length = n;
+    const m = look.windy ? 9 : look.kind === "storm" ? 6 : 0; while(bits.length < m) bits.push(petal()); bits.length = m;
+    if(!raf && onScreen()){ last = performance.now(); nextBolt = last + 1800; raf = requestAnimationFrame(frame); }
+  };
+  new ResizeObserver(() => { size(); drops = []; wxDraw.go(); }).observe(hero);
+  document.addEventListener("visibilitychange", () => wxDraw.go()); new IntersectionObserver(() => setTimeout(wxDraw.go, 60)).observe(scene);
+})();
 
 /* ================= empty state ================= */
 function sugList(){
@@ -2992,8 +3135,10 @@ function openSettings(){
     <label class="field"><span>Test API key (this device only)</span><input id="sKey" type="password" placeholder="sk-ant-…" value="${esc(store.get("testKey",""))}"><small>For quick testing on your own phone or PC. Never put a key in the public site.</small></label>
     <label class="field"><span>Admin key (Meet locals and Local jobs)</span><input id="sAdmin" type="password" placeholder="The Worker's ADMIN_KEY" value="${esc(store.get("adminKey",""))}"><small>Lets you take any profile off Meet locals, or any post off Local jobs. Leave empty if you don't need it.</small></label>
     <div class="field"><span>Home page sky</span><div class="skypick" id="sSky">${["", ...SKIES].map(k=>`<button type="button" data-sky="${k}" aria-pressed="${k===skyForce}">${k ? k[0].toUpperCase()+k.slice(1) : "Auto"}</button>`).join("")}</div><small>Auto follows Brisbane's clock. Pick one to preview it on this device.</small></div>
+    <div class="field"><span>Home page weather</span><div class="skypick wrap" id="sWx">${["", ...Object.keys(WX_TRY)].map(k=>`<button type="button" data-wx="${k}" aria-pressed="${k===wxForce}">${k ? k[0].toUpperCase()+k.slice(1) : "Real"}</button>`).join("")}</div><small>Real is what it's doing in Moorooka now. Pick another to preview it on this device.</small></div>
     <div class="actions"><button class="btn primary" id="sSave">Save settings</button><button class="btn grey" id="sClear">Clear settings</button></div>
     <p class="fine">Build ${esc(CONFIG.build)}, model ${esc(CONFIG.model)}</p></div>`);
+  $("#sWx").onclick = e => { const b = e.target.closest("[data-wx]"); if(!b) return; wxForce = b.dataset.wx; store.set("wxForce", wxForce); renderWx(); loadWx(); $("#sWx").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b)); };
   $("#sSky").onclick = e => { const b = e.target.closest("[data-sky]"); if(!b) return; skyForce = b.dataset.sky; store.set("sky", skyForce); renderSky(); $("#sSky").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b)); };
   $("#sSave").onclick = ()=>{ store.set("endpoint", $("#sEnd").value.trim()); store.set("testKey", $("#sKey").value.trim()); store.set("adminKey", $("#sAdmin").value.trim()); closeSheet(); if(page==="meet") renderMeet(); if(page==="jobs") renderJobs(); toast("Settings saved"); };
   $("#sClear").onclick = ()=>{ store.set("endpoint",""); store.set("testKey",""); store.set("adminKey",""); closeSheet(); if(page==="meet") renderMeet(); toast("Settings cleared"); };
@@ -3017,7 +3162,7 @@ function openAbout(){
       <h4>Who runs it</h4>
       <p>Ash, a Moorooka local, built it so neighbours can get a hand, pick up some work and see what's on. It's free and takes no cut of any job.</p>
       <h4>Where the information comes from</h4>
-      <ul><li>Live web search for anything that changes, like events and opening hours</li><li>Local notes checked in November 2026, and coming events checked on 23 December 2026</li><li>${BIZ.length} businesses from the Moorooka 3D model's shop signs and OpenStreetMap (© OpenStreetMap contributors)</li></ul>
+      <ul><li>Live web search for anything that changes, like events and opening hours</li><li>Local notes checked in November 2026, and coming events checked on 23 December 2026</li><li>${BIZ.length} businesses from the Moorooka 3D model's shop signs and OpenStreetMap (© OpenStreetMap contributors)</li><li>Moorooka's weather on the home page, from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></li></ul>
       <h4>Your privacy</h4>
       <p>What you look up is saved on this device only. Replies to a job are shown only to the person who posted it. Please don't share private details like your address or phone number in a question.</p>
       <h4>Good to know</h4>
@@ -3061,8 +3206,8 @@ if("serviceWorker" in navigator && !inFrame && location.protocol==="https:"){ na
 
 /* ================= boot ================= */
 buildStars(); startScene(); renderSky(); renderSugs();
-setInterval(() => { renderSky(); if(new Date().getMinutes() === 0) renderSugs(); }, 60000);
-document.addEventListener("visibilitychange", () => { if(!document.hidden){ renderSky(); renderSugs(); } });
+loadWx(); setInterval(() => { renderSky(); loadWx(); if(new Date().getMinutes() === 0) renderSugs(); }, 60000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ renderSky(); renderSugs(); loadWx(); } });
 renderBiz(); renderCom(); renderTodo(); renderEvents(); renderRecent(); renderPick(); updateSend(); setDrawer(false); renderBento(); syncMeetCues();
 /* Read the noticeboard once the app has settled, so the home card, the menu and Community can say how many
    neighbours are up there without anyone having to open the page first. */
