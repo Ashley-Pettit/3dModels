@@ -7,8 +7,9 @@ import * as inlet from "./inverloch-inlet.mjs?v=3";
 import * as school from "./inverloch-school.mjs?v=2";
 import * as bp from "./inverloch-bp.mjs?v=2";
 import * as bowls from "./inverloch-bowls.mjs?v=1";
+import * as yacht from "./inverloch-yacht.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);

@@ -3,7 +3,7 @@
 // the shed, six light poles, the two spear gates, the sponsors' boards, the windsock, and the scrub round it all.
 //
 // Sizes were worked out from nineteen of the photos lined up with each other (to about 2 px in 1600). Set out as they came, both greens and both ends of the club were 3.5% short of where the
-// map and the phone's GPS have them, so lengths on the ground are made that much longer (S). The land there is levelled to suit (tools/inverloch/bowls_club.py). The back of the club, and what's
+// map and the phone's GPS have them, so lengths on the ground are made that much longer (S). The land there is levelled to suit (tools/inverloch/club_land.py). The back of the club, and what's
 // inside the shed, are guessed.
 import { line, four, inside, clear } from "./inverloch-kit.mjs?v=3";
 
