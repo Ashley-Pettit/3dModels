@@ -86,9 +86,10 @@ lot("A'Beckett shops", [(-270.1, -314.7, 0), (-162.6, -299.2, 1), (-150.4, -297.
 # ---- the bowls club and the park by it (way 383543341)
 O, U, V = (126.0, -169.8), (.1801, .9836), (.9836, -.1801)
 P = lambda u, v: (O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u + V[1] * v)
-lot("Bowls club", [(*P(0, 0), 2), (*P(-.3, 20.3), 1.5, 1), (*P(-.3, 26.9), 1.5), (*P(0, 37), 2), (*P(49.4, 37), 2), (*P(49.4, 0), 2)],
-    [row(P(8, 0), P(27, 0), P(8, 9)), row(P(31.4, 0), P(42.4, 0), P(31.4, 9)), double(P(10, 18.5), P(39.3, 18.5)), row(P(6, 37), P(42.5, 37), P(8, 20))],
-    [(pill(P(8.8, 13.4), P(8.8, 23.6), .75), 3), (pill(P(40.5, 13.4), P(40.5, 23.6), .75), 3)])
+# (open to the club's gate at the south-east, with nobody parked across it: Rod's photos, 24 December 2026)
+lot("Bowls club", [(*P(0, 0), 2), (*P(-.3, 20.3), 1.5, 1), (*P(-.3, 26.9), 1.5), (*P(0, 37), 2), (*P(35.8, 37), 0, 1), (*P(41.9, 37), 0), (*P(49.4, 37), 2), (*P(49.4, 0), 2)],
+    [row(P(8, 0), P(27, 0), P(8, 9)), row(P(31.4, 0), P(42.4, 0), P(31.4, 9)), double(P(10, 18.5), P(39.3, 18.5)), row(P(6, 37), P(42.5, 37), P(8, 20), skip=(11, 12, 13))],
+    [(pill(P(8.8, 13.4), P(8.8, 23.6), .75), 3), (pill(P(40.5, 13.4), P(40.5, 23.6), .75), 3)], spare=3)
 
 # ---- the primary school's, Bayview Avenue (way 852240669): gravel, between the school's block wall and a paling fence, as Rod's photos of 24 December 2026 show it.
 # OpenStreetMap's outline runs on behind the police station, past that fence, where the photos have trees
