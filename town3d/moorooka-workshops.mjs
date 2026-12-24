@@ -73,10 +73,10 @@ export const SITES = {
     b17: { at: [-980.3, -281.9], p: [[-959.5, -290.5], [-963.6, -299.3], [-1000.0, -281.1], [-996.7, -274.1], [-1000.5, -272.3], [-997.7, -266.2], [-961.0, -283.4], [-963.4, -288.3]] },
   },
 };
+// what the town planted in these yards when it took them for houses' (flower beds, wheelie bins): left out, each by where it starts
+export const clear = [[-680.3, -662.6, .3], [-672.9, -689.7, .3], [-1120.2, -120.5, .3], [-1126.0, -119.9, .3], [-1123.6, -115.1, .3], [-1123.2, -114.9, .3], [-1118.8, -105.8, .3], [-1113.2, -108.9, .3], [-1116.0, -329.4, .3], [-1112.8, -322.6, .3], [-1064.1, -343.1, .3], [-1110.8, -318.5, .3]];
 // what the survey has that isn't drawn as a building: 12 Kensal Street's house is a car park now (overhead, 17 November 2025), and two on Evesham Street are shipping containers
 export const CLEARED = [[-717.4, -634.2], [-1069.92, -229.05], [-1073.9, -240.55]];
-// what the town planted in these yards when it took them for houses' (a flower bed, wheelie bins): left out, by where each one starts
-export const yards = [[-680.3, -662.6], [-672.9, -689.7], [-1120.2, -120.5], [-1126.0, -119.9], [-1123.6, -115.1], [-1123.2, -114.9], [-1118.8, -105.8], [-1113.2, -108.9], [-1116.0, -329.4], [-1112.8, -322.6], [-1064.1, -343.1], [-1110.8, -318.5]];
 const AT = [...Object.values(SITES).flatMap(s => Object.values(s).flatMap(q => q.at ? [q.at] : [])), ...CLEARED];
 export const gone = (x, z) => AT.some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
 
