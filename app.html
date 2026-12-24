@@ -13408,7 +13408,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=40", assets: TOWN3D, place: "inv", pre: ["town.json?v=9be1f96e", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=41", assets: TOWN3D, place: "inv", pre: ["town.json?v=9be1f96e", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -23411,7 +23411,11 @@ const handle = async (m, post) => {
           const slabs = BS.W?.invSlabs; if (slabs?.length) { BS.W.invSlabs = null; (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { for (const q of slabs) { if (Math.abs(x - q[0][0]) > 40 || Math.abs(z - q[0][1]) > 40) continue; let a = 0, b = 0; for (let i = 0; i < 4; i++) { const [ax, az] = q[i], [bx, bz] = q[(i + 1) % 4]; (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0 ? a++ : b++; } if (!a || !b) return Math.max(g, m.groundAt(x, z) + (q.up ?? 0.12)); } return g; } }); }
           const S = BS.W?.invStood; if (S && m.addParts) { BS.W.invStood = null; S.at.forEach(([from, x, z], k) => { const up = bsClamp(T.footY(x, z) - m.groundAt(x, z), 0, 0.5), to = S.at[k + 1]?.[0] ?? S.pos.length; for (let i = from + 1; i < to; i += 3) S.pos[i] += up; });
             m.addParts([{ positions: new Float32Array(S.pos), normals: new Float32Array(S.nor), colors: new Float32Array(S.col), roughness: 0.78, matrix: new BS.B.THREE.Matrix4().elements, onGround: true }]); }
- T.resat = m.insides?.().scene.children.find(g => g.name === "life")?.userData.life?.anResit?.(); } catch (e) { console.warn("Inverloch: the parked cars could not be put on top of the paving", e); }
+ T.resat = m.insides?.().scene.children.find(g => g.name === "life")?.userData.life?.anResit?.();
+          // the wheelie bins and letterboxes, the same (Ash, 24 December 2026: "bins are inside the concrete in places"): each goes up to the highest thing under it
+          m.insides?.().scene.traverse(o => { const L = o.name === "street-detail" && o.userData.anStood, P = L && o.geometry.attributes.position; if (!P?.array?.length) return; let n = 0;
+            L.forEach((q, k) => { const y = Math.max(...q[2].map(c => T.footY(c[0], c[1]))), up = bsClamp(y - q[1], -0.6, 0.6); if (!(Math.abs(up) > 0.01)) return; for (let i = q[0], e = L[k + 1]?.[0] ?? P.count; i < e; i++) P.array[i * 3 + 1] += up; q[1] += up; n++; });
+            if (n) P.needsUpdate = true; T.binsUp = n; }); } catch (e) { console.warn("Inverloch: the parked cars could not be put on top of the paving", e); }
       });
     }).catch(e => fail(e?.message && !/^no (model|script)$/.test(e.message) ? e.message
       : state.mode === "claude" ? "The town model only loads in the website version of the app." : "The town model couldn't load. Check your connection and try again."));
@@ -26777,6 +26781,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Wheelie bins, on the kerb and three of them", "Outside the houses: the bins stood on the edge of the road in places, sunk in the kerb or the footpath. They're back off the street now and stand on top. Bass Coast's three: red lid for landfill, yellow for recycling, and the green lid for food and garden that was missing", -1500, 285.7, 3.14, -0.25],
     ["Drive the fire truck", "In the open bay of the fire station, 28 A'Beckett Street: walk up and get in, then drive straight out. Code 1 (2) is siren and lights, Lights (1) is lights only, and Tab goes wah wah, the same as the SES truck. It's in Go to as The fire truck", -360.5, -375.8, -0.12, 0.0],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", 39.2, 19.9, -1.72, 0.0],
     ["No ragged shadows on the plain houses", "2 and 3 Dalmont Bay Court: the plain houses had a ragged dark band along the wall, the shadow of their own eaves. No shadow falls on them now, all over town. The shops and the houses with more detail keep theirs, and every house still throws its shadow on the ground", -2236.6, -385.66, 3.14, 0.05],
