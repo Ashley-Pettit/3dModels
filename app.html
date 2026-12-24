@@ -13455,7 +13455,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=113", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=886f799b", "height.png?v=368a72ad", "ground.webp?v=e48c9204"], ground1k: "ground-1k.webp?v=f4490dc8", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=114", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4ebd286d", "height.png?v=368a72ad", "ground.webp?v=9aaa081c"], ground1k: "ground-1k.webp?v=bcdc67e2", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20947,7 +20947,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=4" : "moorooka-gps.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=4" : "moorooka-gps.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
@@ -25329,9 +25329,10 @@ const handle = async (m, post) => {
   // down the middle of each wider street (painted lines leading in on the widest), and a Give Way sign over a roundabout sign on the
   // left as you come in.
   // Each: [x, z, the ring's radius to its centre line (the ring is 6 m wide), [[a street's bearing from the middle (atan2(dx, dz)),
-  // its width, 1 if it is divided]]], fitted to the street list (town.json) by circle fit.
+  // its width, 1 if it is divided, how far back its Give Way sign stands (3.5 m if not said: three stood on driveways)]]], fitted to
+  // the street list (town.json) by circle fit.
   const MOO_RINGS = [
-    [327.95, -232.78, 12.39, [[-1.7, 9.6, 0], [-0.187, 8.1, 0], [1.347, 9.9, 0], [2.976, 8.1, 0]]],  // Goodwin Terrace / Homestead Street
+    [327.95, -232.78, 12.39, [[-1.7, 9.6, 0, 7], [-0.187, 8.1, 0], [1.347, 9.9, 0, 6.5], [2.976, 8.1, 0]]],  // Goodwin Terrace / Homestead Street
     [-100.34, -460.7, 4.94, [[-2.952, 10.3, 0], [-1.388, 9.0, 0], [0.203, 9.8, 0], [1.765, 10.2, 0]]],  // Goodwin Terrace / Pampas Street
     [889.62, -1616.29, 13.6, [[-1.914, 9.4, 0], [0.101, 10.4, 0], [1.438, 10.6, 0], [2.268, 9.4, 0]]],  // Cracknell Road / Ekibin Road East / Tarragindi Road
     [288.02, 677.97, 12.39, [[-1.773, 10.6, 0], [-0.286, 10.6, 0], [1.14, 10.6, 0], [2.167, 10.6, 0], [3.112, 8.6, 0]]],  // Davey Street / Fegen Drive / Industries Road / Whittle Street
@@ -25342,7 +25343,7 @@ const handle = async (m, post) => {
     [515.16, -1506.89, 10.88, [[-2.226, 10.6, 0], [-0.426, 10.6, 0], [2.661, 10.6, 0]]],  // Sarah Street / Taylor Street
     [-1090.36, 1491.91, 12.39, [[-1.746, 10.6, 0], [-0.152, 7.9, 0], [1.36, 10.6, 0], [2.964, 8.3, 0]]],  // Boobook Street / Goburra Street
     [-738.21, -990.44, 7.34, [[-1.754, 10.6, 0], [-0.168, 9.6, 0], [1.356, 10.6, 0], [2.988, 10.6, 0]]],  // Gow Street / Green Street / Park Road
-    [103.19, -268.33, 10.65, [[-1.783, 10.6, 0], [-0.175, 9.4, 0], [1.413, 9.6, 0], [2.958, 9.4, 0]]],  // Goodwin Terrace / Weir Street
+    [103.19, -268.33, 10.65, [[-1.783, 10.6, 0, 2], [-0.175, 9.4, 0], [1.413, 9.6, 0], [2.958, 9.4, 0]]],  // Goodwin Terrace / Weir Street
     [238.55, -1346.98, 10.88, [[-2.118, 7.2, 0], [-0.585, 6.2, 0], [0.804, 7.2, 0], [2.443, 5.8, 0]]],  // Aubigny Street / Horatio Street
   ];
   window.anRings = true;  // (read by moorooka-model.js as it builds the streets: leave the old islands out)
@@ -25610,7 +25611,7 @@ const handle = async (m, post) => {
       }
       // each street coming in: a splitter island with a Keep Left sign down its middle (not a divided one, not a narrow one), and a
       // Give Way sign with the roundabout sign under it on the left
-      for (const [a, w, div] of streets) {
+      for (const [a, w, div, back = 3.5] of streets) {
         const ux = Math.sin(a), uz = Math.cos(a), lx = -uz, lz = ux, W = (s, o, h = 0) => { const x = cx + ux * s + lx * o, z = cz + uz * s + lz * o; return [x, gy(x, z) + h, z]; };
         if (!div && w >= 7.5) {
           const s0 = R + half + 0.5, L = Math.max(3, Math.min(5.5, R * 0.35)), s1 = s0 + L, hn = Math.max(0.45, Math.min(0.8, w * 0.075)), hf = 0.3, out = [];
@@ -25627,7 +25628,7 @@ const handle = async (m, post) => {
             for (let k = 1; k <= 3; k++) { const s = s1 + k * 1.9, o = 0.6 * (1 - (s - s1 + 0.3) / 9.3) * 0.85; paint(...XZ(s - 0.5, o), ...XZ(s + 0.5, -o), 0.28); }
           }
         }
-        const gp = W(R + half + 3.5, w / 2 + 0.9, -LIFT); post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);  // (on the verge, not the road)
+        const gp = W(R + half + back, w / 2 + 0.9, -LIFT); post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);  // (on the verge, not the road)
         face(gp[0] + ux * 0.04, gp[1] + 2.24, gp[2] + uz * 0.04, ux, uz, giveWay); face(gp[0] + ux * 0.04, gp[1] + 1.55, gp[2] + uz * 0.04, ux, uz, disc);
       }
     }
@@ -27604,6 +27605,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Kerbs drop at driveways", "Fegen Drive: the kerb goes down to 2.5 cm at each driveway, with a slope each side, at 4,850 of them all over Moorooka. It stood straight across", 513.0, 435.3, 2.337, -0.3],
     ["The 7-Eleven's car park, 841 Ipswich Road", "20 bays round the edges, one of them accessible, gardens at the ends of the rows, kerbs, and the way in from South Street. Laid out by rule, as we have no picture of its bays", -216, -1204, 1.708, -0.05],
     ["Ampol's car park, 345 Beaudesert Road", "Nine bays along the side, one of them accessible, two gardens, kerbs and a concrete crossing in from Beaudesert Road. Laid out by rule too", -379.5, 558.5, 2.045, -0.1],
     ["Liberty and Subway's car park, 1029 Ipswich Road", "12 bays, gardens, kerbs, and ways in from Dexter Street and Michlin Street. You can't walk through the canopy's posts any more. Laid out by rule too", -884, -387, -2.246, -0.1],
