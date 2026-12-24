@@ -17,7 +17,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       close() {} };
     window.__mqttIn = (url, bytes) => { for (const s of window.__socks) if (s.url === url) s.onmessage?.({ data: new Uint8Array(bytes).buffer }); };
   };
-  const names = ['Driver', 'Rider', 'Third'];
+  const names = ['Tom Driver', 'Tom Rider', 'Tom Third'];
   const mk = async (i, dev) => { const c = await b.newContext(dev);
     await c.route(/ntfy|trystero/, r => r.abort());
     await c.exposeBinding('__mqttOut', async ({ page }, url, bytes) => { for (const q of pages) if (q !== page) q.evaluate(([u, x]) => window.__mqttIn?.(u, x), [url, bytes]).catch(() => {}); });
@@ -49,7 +49,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     say('==', label);
     await ev(A, () => BS.town.car.out?.()); for (const p of all.slice(1)) await ev(p, () => BS.town.car.out?.()); await sleep(800);
     const ok = await enter(); say('driver in:', ok, JSON.stringify(await state(A)));
-    const aid = await idOf(B, 'Driver'); say('driver id seen by rider', aid);
+    const aid = await idOf(B, 'Tom Driver'); say('driver id seen by rider', aid);
     for (const p of all.slice(1)) say('ride with:', await ev(p, id => BS.town.car.rideWith(id), aid));
     await sleep(2500); say('A', JSON.stringify(await state(A))); say('B', JSON.stringify(await state(B)));
     // get going (cars): stick forward for a bit
@@ -59,21 +59,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await ev(A, () => document.querySelector('.bs-swap').click()); await sleep(300);
     const st = await state(A); say('after click A', JSON.stringify(st));
     if (st.pick) { await A.screenshot({ path: `${out}/${town}-${label}-A-pick.png` }); const items = await ev(A, () => [...document.querySelectorAll('.bs-swap-pick button')].map(b => b.textContent)); say('pick list', JSON.stringify(items));
-      await ev(A, () => [...document.querySelectorAll('.bs-swap-pick button')].find(b => b.textContent === 'Rider')?.click()); }
+      await ev(A, () => [...document.querySelectorAll('.bs-swap-pick button')].find(b => b.textContent === 'Tom Rider')?.click()); }
     await sleep(2500);
     { const want = label === 'plane' ? 'plane' : 'car';
       const r = await until(async () => { const a = await state(A), b2 = await state(B); return { a, b2, pass: a.veh === 'ride' && b2.veh === want && (want !== 'plane' || b2.w.air) }; });
       say('A', JSON.stringify(r.a)); say('B', JSON.stringify(r.b2)); if (C3) say('C', JSON.stringify(await state(C3)));
       say(r.pass ? 'PASS' : 'FAIL', label, 'swap: driver now', r.a.veh, '/ rider now', r.b2.veh); }
-    if (C3) { await sleep(5000); const r = await until(async () => { const c = await state(C3), b3 = await state(B); return { c, b3, pass: c.veh === 'ride' && c.w?.with === 'Rider' && b3.riders.includes('Third') }; });
+    if (C3) { await sleep(5000); const r = await until(async () => { const c = await state(C3), b3 = await state(B); return { c, b3, pass: c.veh === 'ride' && c.w?.with === 'Tom Rider' && b3.riders.includes('Tom Third') }; });
       say('C later', JSON.stringify(r.c), 'B riders', JSON.stringify(r.b3.riders)); say(r.pass ? 'PASS' : 'FAIL', label, 'third passenger stays in, now with the new driver'); }
     await B.screenshot({ path: `${out}/${town}-${label}-B-after.png` }); await A.screenshot({ path: `${out}/${town}-${label}-A-after.png` });
     // and the new driver swaps back (on a phone)
     const bs = await state(B); if (bs.swapShown) { await B.locator('.bs-swap').tap().catch(async () => ev(B, () => document.querySelector('.bs-swap').click())); await sleep(400);
-      if ((await state(B)).pick) { await B.screenshot({ path: `${out}/${town}-${label}-B-pick.png` }); await ev(B, () => [...document.querySelectorAll('.bs-swap-pick button')].find(b => b.textContent === 'Driver')?.click()); }
+      if ((await state(B)).pick) { await B.screenshot({ path: `${out}/${town}-${label}-B-pick.png` }); await ev(B, () => [...document.querySelectorAll('.bs-swap-pick button')].find(b => b.textContent === 'Tom Driver')?.click()); }
       const r = await until(async () => { const a = await state(A), b2 = await state(B); return { a, b2, pass: b2.veh === 'ride' && a.veh === (label === 'plane' ? 'plane' : 'car') }; });
       say('back: A', JSON.stringify(r.a)); say('back: B', JSON.stringify(r.b2)); say(r.pass ? 'PASS' : 'FAIL', label, 'swap back'); }
-    if (C3) { await sleep(5000); const r = await until(async () => { const c = await state(C3); return { c, pass: c.veh === 'ride' && c.w?.with === 'Driver' }; }); say('C back', JSON.stringify(r.c)); say(r.pass ? 'PASS' : 'FAIL', label, 'third passenger back with the driver'); }
+    if (C3) { await sleep(5000); const r = await until(async () => { const c = await state(C3); return { c, pass: c.veh === 'ride' && c.w?.with === 'Tom Driver' }; }); say('C back', JSON.stringify(r.c)); say(r.pass ? 'PASS' : 'FAIL', label, 'third passenger back with the driver'); }
     else say('B has no swap button');
   };
   await run('car', () => ev(A, () => BS.town.car.grid(BS.fly.pos.x, BS.fly.pos.z, BS.fly.yaw + Math.PI)));

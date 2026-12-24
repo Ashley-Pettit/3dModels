@@ -17,7 +17,7 @@ const stopSpot = () => { const S = JSON.parse(fs.readFileSync(path.join(root, 't
   for (const town of ['moorooka', 'logan']) for (const [label, dev] of [['phone', devices['iPhone 13']], ['desktop', { viewport: { width: 1280, height: 800 } }]]) {
     const c = await b.newContext({ ...dev });
     await c.route(/shiftr|emqx|ntfy|trystero/, r => r.abort());
-    await c.addInitScript(who => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', who); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', '1'); } catch {} }, town === 'logan' ? 'Ash' : 'Sam');
+    await c.addInitScript(who => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', who); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', '1'); } catch {} }, town === 'logan' ? 'Ash' : 'Tom');
     const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e)));
     await p.goto(`http://localhost:8765/3dModels/${town}/explore/`); await p.waitForFunction(() => window.BS && BS.town && BS.town.model && BS.fly, null, { timeout: 180000 });
     await p.waitForTimeout(4000); await p.addStyleTag({ content: '.ex-load { display: none !important; }' });

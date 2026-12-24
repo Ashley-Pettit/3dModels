@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     ctx = b.new_context(viewport={'width': 430, 'height': 860} if phone else {'width': 1280, 'height': 900}, device_scale_factor=2 if phone else 1, has_touch=phone, is_mobile=phone)
     pg = ctx.new_page(); logs = []
     pg.on('console', lambda m: logs.append(m.text)); pg.on('pageerror', lambda e: logs.append('ERR ' + str(e)))
-    pg.add_init_script(('window.__anForceUp = %s;' % ('false' if os.environ.get('LIGHT') else 'true')) + ' window.anKerbDump = []; try { localStorage.setItem("an-tut","1"); localStorage.setItem("an-player-asked","1"); localStorage.setItem("an-player","Tester"); Object.defineProperty(Document.prototype, "fullscreenEnabled", { get: () => false }); } catch(e) {}')
+    pg.add_init_script(('window.__anForceUp = %s;' % ('false' if os.environ.get('LIGHT') else 'true')) + ' window.anKerbDump = []; try { localStorage.setItem("an-tut","1"); localStorage.setItem("an-player-asked","1"); localStorage.setItem("an-player","Tom"); Object.defineProperty(Document.prototype, "fullscreenEnabled", { get: () => false }); } catch(e) {}')
     pg.goto(f'http://127.0.0.1:{port}/{SUB}moorooka/#explore', wait_until='load')
     t0 = time.time()
     while time.time() - t0 < 240:
