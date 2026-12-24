@@ -42,8 +42,8 @@ test("the town's cars are parked in them: none on a line, a kerb or a garden, an
   for (const [b, n] of parked) assert.equal(n, 1, `${b.L.name}: ${n} cars in the bay at ${b.x}, ${b.z}`); for (const L of LOTS) assert.ok(bays.filter(b => b.L === L && parked.has(b)).length >= 1, `${L.name} has cars in it`);
 });
 
-// the ground as the model has it: heights on a grid, two flat triangles in each square, here bumpier than any real car park
-const bumpy = size => { const y = (a, b) => 20 + a * .11 - b * .07 + (Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1 - .5) * .3; return (x, z) => { const u = x / size, v = z / size, a = Math.floor(u), b = Math.floor(v), o = u - a, l = v - b, h = y(a, b), f = y(a + 1, b), g = y(a, b + 1), e = y(a + 1, b + 1); return o + l <= 1 ? h + (f - h) * o + (g - h) * l : e + (g - e) * (1 - o) + (f - e) * (1 - l); }; };
+// the ground as the model has it: heights on a grid, two flat triangles in each square, here bumpier than any real car park (`rough`, from top to bottom in metres)
+const bumpy = (size, rough = .3) => { const y = (a, b) => 20 + a * .11 - b * .07 + (Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1 - .5) * rough; return (x, z) => { const u = x / size, v = z / size, a = Math.floor(u), b = Math.floor(v), o = u - a, l = v - b, h = y(a, b), f = y(a + 1, b), g = y(a, b + 1), e = y(a + 1, b + 1); return o + l <= 1 ? h + (f - h) * o + (g - h) * l : e + (g - e) * (1 - o) + (f - e) * (1 - l); }; };
 // (three.js's own way of cutting a shape into triangles isn't in the repo: this does the same job for the test)
 class Vector2 { constructor(x, y) { this.x = x; this.y = y; } }
 const triangulateShape = P => { const Q = P.map((_, i) => i), out = [], X = (a, b, c) => (P[b].x - P[a].x) * (P[c].y - P[a].y) - (P[b].y - P[a].y) * (P[c].x - P[a].x), k = Math.sign(P.reduce((t, p, i) => { const q = P[(i + 1) % P.length]; return t + p.x * q.y - q.x * p.y; }, 0));
@@ -52,7 +52,7 @@ const THREE = { Vector2, ShapeUtils: { triangulateShape } }, ctx = new Proxy({},
 const built = ground => { const got = [], said = [], warn = console.warn; let gone = 0; console.warn = (...a) => said.push(a.join(" ")); const m = { groundAt: ground, addParts: p => { got.push(...p); return { remove: () => gone++ }; } }, q = install({}, m, { THREE, kit: KIT }); console.warn = warn; assert.deepEqual(said, []); return { got, q, m, gone: () => gone }; };
 
 test("each is one thing to draw, with no pictures, and they're light", () => {
-  const { got } = built(bumpy(5)); assert.equal(got.length, LOTS.length); let n = 0; for (const p of got) { assert.ok(!p.map); n += p.positions.length / 9; for (const a of [p.positions, p.normals, p.colors]) for (const v of a) assert.ok(Number.isFinite(v)); } assert.ok(n > 4000 && n < 20000, `${n} triangles`);
+  const { got } = built(bumpy(5, .1)); assert.equal(got.length, LOTS.length); let n = 0; for (const p of got) { assert.ok(!p.map); n += p.positions.length / 9; for (const a of [p.positions, p.normals, p.colors]) for (const v of a) assert.ok(Number.isFinite(v)); } assert.ok(n > 4000 && n < 20000, `${n} triangles`);
 });
 
 test("nothing painted or laid sinks into the ground, on a phone's or a computer's", () => {
@@ -74,4 +74,13 @@ test("you stand on the kerbs, the gardens and the concrete, and it's flat in a b
 
 test("the app loads it, and its numbers are where the tool writes them", () => {
   assert.equal([...app.matchAll(/"moorooka-lots\.mjs\?v=\d+"/g)].length, 1); const code = readFileSync(file("town3d/moorooka-lots.mjs"), "utf8"); assert.ok(code.indexOf("// ---- written by tools/moorooka/lots.py, from here\n") < code.indexOf("export const LOTS = [") && code.indexOf("export const LOTS = [") < code.indexOf("// ---- to here\n"));
+});
+
+test("pieces of concrete side by side meet: no gap for the dark ground to show through", () => {
+  // along the join of two pieces, both have the same corners. The ward office's forecourt is one big sheet of them, on ground that bends right through it
+  const k = LOTS.findIndex(L => /ward office/.test(L.name)), P = built(bumpy(5)).got[k].positions, C = built(bumpy(5)).got[k].colors, sides = new Map(), key = i => [0, 1, 2].map(c => P[i + c].toFixed(3)).join(); let n = 0;
+  for (let i = 0; i < P.length; i += 9) { if (C[i] < .4 || C[i] > .56 || Math.abs(C[i] - C[i + 2]) < .05) continue; n++; for (const [a, b] of [[0, 3], [3, 6], [6, 0]]) { const p = [key(i + a), key(i + b)].sort().join("|"); sides.set(p, (sides.get(p) || 0) + 1); } }
+  assert.ok(n > 60, `${n} triangles of concrete`); const L = LOTS[k], rings = L.slabs.map(([, ...q]) => pairs(q)), all = [...sides].filter(([, c]) => c === 1).map(([p]) => p.split("|").map(q => q.split(",").map(Number)));
+  // a side that only one triangle has is on the outside of the concrete, not a join
+  for (const [a, b] of all) { const m = [(a[0] + b[0]) / 2, (a[2] + b[2]) / 2], on = rings.filter(R => R.some((p, i) => seg(...m, p, R[(i + 1) % R.length]) < .03)).length; assert.ok(on < 2, `a gap at ${m.map(v => v.toFixed(1))}`); }
 });

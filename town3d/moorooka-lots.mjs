@@ -27,10 +27,15 @@ export function install(T, m, { THREE, kit }) {
 
   const paint = (K, L) => { const { tri, up4, box, bar, lump, tuft, raise } = K, rgb = kit.rgb;
     const on = p => g(p) + (L.aprons.some(a => inside(a, p[0], p[1])) ? SLAB : 0);  // (what's painted on concrete goes on the concrete)
-    // a flat shape on the ground, `over` it: a triangle of it is halved, down its longest side, wherever the ground's more than `give` off it (looked at in seven places)
-    const LOOK = [[.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1 / 3, 1 / 3, 1 / 3], [.6, .2, .2], [.2, .6, .2], [.2, .2, .6]];
-    const sheet = (A, B, C, h, c, give, n = 0) => { const y = [h(A), h(B), h(C)], l = [far(A, B), far(B, C), far(C, A)], k = l.indexOf(Math.max(...l));
-      if (n < 10 && l[k] > .5 && LOOK.some(([u, v, w]) => Math.abs(h([A[0] * u + B[0] * v + C[0] * w, A[1] * u + B[1] * v + C[1] * w]) - y[0] * u - y[1] * v - y[2] * w) > give)) { const [p, q, r] = [[A, B, C], [B, C, A], [C, A, B]][k], M = mid(p, q); sheet(p, M, r, h, c, give, n + 1); sheet(M, q, r, h, c, give, n + 1); return; }
+    // a flat shape on the ground, `over` it. A triangle's side is halved wherever the ground's more than `give` off it, and a triangle whose sides are all right but whose middle isn't is cut into three.
+    // Whether a side is halved goes by its two ends alone, so the pieces either side of it always meet: no line of dark ground shows between two slabs of pale concrete
+    const LOOK = [[1 / 3, 1 / 3, 1 / 3], [.6, .2, .2], [.2, .6, .2], [.2, .2, .6]], AREA = .8;  // (twice the smallest that's cut in three, in square metres)
+    const off = (p, q, h, give) => { if (far(p, q) < .5) return false; if (p[0] > q[0] || (p[0] === q[0] && p[1] > q[1])) [p, q] = [q, p]; const a = h(p), b = h(q); return [.25, .5, .75].some(t => Math.abs(h([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]) - a - (b - a) * t) > give); };
+    const sheet = (A, B, C, h, c, give, n = 0) => { const go = (...f) => sheet(...f, h, c, give, n + 1), cut = n > 11 ? [false, false, false] : [off(A, B, h, give), off(B, C, h, give), off(C, A, h, give)], many = cut.filter(Boolean).length;
+      if (many === 3) { const p = mid(A, B), q = mid(B, C), r = mid(C, A); go(A, p, r); go(p, B, q); go(r, q, C); go(p, q, r); return; }
+      if (many) { while (!cut[0] || (many === 2 && !cut[1])) { cut.push(cut.shift()); [A, B, C] = [B, C, A]; } const p = mid(A, B); if (many === 1) { go(A, p, C); go(p, B, C); } else { const q = mid(B, C); go(p, B, q); go(A, p, q); go(A, q, C); } return; }
+      const y = [h(A), h(B), h(C)], at = (u, v, w) => [A[0] * u + B[0] * v + C[0] * w, A[1] * u + B[1] * v + C[1] * w];
+      if (n < 12 && Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])) > AREA && LOOK.some(q => Math.abs(h(at(...q)) - y[0] * q[0] - y[1] * q[1] - y[2] * q[2]) > give)) { const M = at(1 / 3, 1 / 3, 1 / 3); go(A, B, M); go(B, C, M); go(C, A, M); return; }
       const V = [A, B, C].map((p, i) => [p[0], y[i], p[1]]); (B[1] - A[1]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[1] - A[1]) >= 0 ? tri(V[0], V[1], V[2], c) : tri(V[0], V[2], V[1], c); };
     const lay = (pts, over, hex, h = p => g(p) + over, give = .006) => { const c = rgb(hex); for (const f of cut(pts)) sheet(...f, h, c, give); };
     // the points along a line where the ground bends
