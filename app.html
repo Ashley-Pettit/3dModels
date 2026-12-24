@@ -23689,6 +23689,7 @@ const handle = async (m, post) => {
   // computer's changed to its sharper ground, to draw it again on that. kit: what moorooka-strip.mjs draws with (its KIT). It can also export gone, ownPath, ownKerb and ownTree, each asked
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there
   const MOO_PIECES = [
+    "moorooka-community-centre.mjs?v=1",
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -23736,7 +23737,7 @@ const handle = async (m, post) => {
       rollers: [[2.0, 8.2, 3.5, "#cfd2d4", true], [9.4, 14.6, 3.5, "#cfd2d4", true]], awnings: [[1.4, 15.2, 3.9, 1.8, "#5d6268"]], shops: [{ t: "Auto Masters", sub: "SERVICE & REPAIR CENTRE", w: 20.0, c: ["#ffd91a", "#1a1a1a"], frame: "#d1202a" }] },
     { kind: "row", addr: "398 Tarragindi Road", a: [664.5, 85.7], b: [658.4, 137.6], n: [-0.9932, -0.1167], kerb: 8.96, across: 18.36, wall: "#ded8ca", fascia: "#2f2b28", shops: [{ n: "Ray White", w: 5, c: ["#ffe512", "#1d1d1d"], what: "Real estate" }, { n: "Vizzeto Woodfire", w: 10, c: ["#1d1d1d", "#e8a33c"], what: "Woodfired pizza", jump: true }, { n: "Go Thai", w: 9, c: ["#6a1b9a", "#ffffff"], what: "Thai" },
       { n: "Todd and Pup", w: 9.3, c: ["#f3efe6", "#2b2b2b"], what: "Cafe" }, { n: "Fade Out", sub: "STUDIO", w: 4.5, c: ["#111111", "#ffffff"], what: "Barber" }, { n: "Sheesh Mahal", w: 10, c: ["#8a1c1c", "#f2c230"], what: "Indian restaurant", jump: true }, { n: "BWS", w: 4.5, c: ["#e2231a", "#ffffff"], what: "Bottle shop" }, { n: "Equilibrium Rehab", w: 5, c: ["#ffffff", "#2e7d6b"], what: "Physio" }] },  // (Ray White, Fade Out and BWS in with them: Google Maps, 18 November 2026; Equilibrium Rehab, 19 November)
-    { kind: "sign", addr: "40 Gainsborough Street", a: [-481.6, 94.0], b: [-493.9, 91.5], n: [0.1992, -0.98], kerb: 10.67, across: 21.27, shops: [{ n: "Moorooka Community Centre", w: 12.6, c: ["#22466e", "#ffffff"] }] },
+    { kind: "sign", own: true, high: 5.0, hang: 0.9, addr: "40 Gainsborough Street", a: [-482.41, 94.55], b: [-491.81, 92.63], n: [0.1992, -0.98], kerb: 11.27, across: 21.87, shops: [{ n: "Moorooka Community Centre", w: 9.85, c: ["#22466e", "#ffffff"] }] },  // (drawn by moorooka-community-centre.mjs: here it only gets its name tag)
     // more of Moorooka (Ash, 16 November 2026: "Add in a few more well known businesses in moorooka and the petrol stations", with
     // Street View photos of Advance Mechanical Centre, the vet on the corner of Durack Street, Cr Steve Griffiths' ward office and
     // the pharmacy). Where each stands: its address along Beaudesert Road (odd numbers on the west side, rising to the south), the
@@ -28833,7 +28834,7 @@ const handle = async (m, post) => {
     { N: [-433.5, 96.44], S: [-464.59, 90.89], f: ["s", "#c8b088", 0.6], from: 6.3, to: 25.3 },  // 32 Gainsborough Street
     { N: [-492.71, 65.42], S: [-476.79, 68.27], f: ["s", "#d8ccb0", 1.6], to: 14.3, c: [[9.4, 10.6], [13.7, 14.3]] },  // 33 Gainsborough Street
     { N: [-504.66, 63.29], S: [-492.71, 65.42], f: ["s", "#d8ccb0", 1.6], from: 4.2 },  // 35 Gainsborough Street
-    { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2 },  // 40 Gainsborough Street
+    { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2, strip: true },  // 40 Gainsborough Street (moorooka-community-centre.mjs draws the real wall)
     { N: [-554.47, 54.39], S: [-548.07, 55.54] },  // 41 Gainsborough Street
     { N: [-567.7, 52.03], S: [-554.47, 54.39], f: ["s", "#8a8478", 1.6], from: 3.4, to: 10.7 },  // 43 Gainsborough Street
     { N: [-516.41, 81.64], S: [-526.77, 79.78], f: ["s", "#3a5a2c", 0.9], from: 2.6, to: 8.4, c: [[4.6, 7.7]] },  // 44 Gainsborough Street
