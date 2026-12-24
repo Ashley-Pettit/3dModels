@@ -54,7 +54,7 @@ test("they're Inverloch's signs, loaded with the town, with a line in Layers", (
 });
 
 // ---- the module itself, in a page and a town that only write down what they're asked for
-class El { constructor(tag) { this.tag = tag; this.kids = []; this.hidden = false; this.on = {}; this._t = ""; } append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute() {} addEventListener(k, f) { this.on[k] = f; } remove() {} blur() {}
+class El { constructor(tag) { this.tag = tag; this.kids = []; this.hidden = false; this.on = {}; this._t = ""; } append(...k) { this.kids.push(...k.map(q => typeof q === "string" ? { textContent: q, kids: [], all: () => [] } : q)); } replaceChildren(...k) { this.kids = []; this.append(...k); } focus() { El.at = this; } click() { El.went = this.href; } setAttribute() {} addEventListener(k, f) { this.on[k] = f; } remove() {} blur() {}
   set textContent(t) { this._t = t; } get textContent() { return this._t + this.kids.map(k => k.textContent).join(" "); } all(tag) { return this.kids.flatMap(k => [...(k.tag === tag ? [k] : []), ...k.all(tag)]); } }
 const setUp = (more = {}) => { const pen = new Proxy({}, { get: (_, k) => k === "measureText" ? () => ({ width: 10 }) : () => {}, set: () => true }), root = new El("div"), heard = []; globalThis.document = { createElement: t => t === "canvas" ? { getContext: () => pen } : new El(t), head: new El("head"), body: { classList: { contains: () => false } }, querySelector: () => null };
   globalThis.addEventListener = (k, f, o) => heard.push([k, o]); globalThis.removeEventListener = () => {}; const W = { level: 20, made: [], gone: 0, cam: { x: 0, y: 23, z: 0, yaw: 0, pitch: 0 } }, F = { pos: { x: 0, y: 23, z: 0 } };
