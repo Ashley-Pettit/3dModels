@@ -12,7 +12,7 @@ import * as scouts from "./inverloch-scouts.mjs?v=4";
 import * as cfa from "./inverloch-cfa.mjs?v=4";
 import * as arcade from "./inverloch-arcade-front.mjs?v=2";
 import * as netball from "./inverloch-netball.mjs?v=2";
-import * as skate from "./inverloch-skate-corner.mjs?v=1";
+import * as skate from "./inverloch-skate-corner.mjs?v=2";
 
 export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate };
 const all = Object.values(PLACES);
