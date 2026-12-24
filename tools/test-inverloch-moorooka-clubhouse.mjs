@@ -51,3 +51,22 @@ test("nothing solid stands on the road, and the signs are plain words", () => {
   const roads = town.roads.filter(r => r[0] <= 3).map(r => [pairs(r[5]), r[3] / 20]); for (const P of solid) for (const p of P) for (const [r, w] of roads) assert.ok(off(r, ...p) > w - 0.3, `${p.map(v => v.toFixed(1))} is on the road`);
   for (const t of ["MOOROOKA", "BOWLS", "CLUB", "BEAN", "GREEN", "Welcome", "ENTRANCE"]) assert.ok(words.includes(t), t); const n = drawn; piece.swapped(); assert.equal(drawn, n, "drawn again only when the ground's changed");
 });
+
+test("the driveway's open from the road to the door: no fence across it, the kerb left out just there, and a wedge of grass by the garden", () => {
+  const lot = app.match(/^.*\/\/ 70 Koala Road.*$/m)[0]; assert.ok(!/\bf:/.test(lot), "the page's own fence is across the driveway again");
+  // (the model's kerb, cut every 6 m along the road: three lengths go on this side, none on the other)
+  const road = town.roads.find(r => town.names[r[4]] === "Koala Road" && r[5][0] === 1265), [a, b] = pairs(road[5]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 6), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], w = road[3] / 20, cut = side => Array.from({ length: n }, (_, i) => [a[0] + X[0] * l * (i + 0.5) / n + X[1] * w * side, a[1] + X[1] * l * (i + 0.5) / n - X[0] * w * side]).filter(p => club.ownKerb(...p)).length;
+  assert.equal(cut(1), 3); assert.equal(cut(-1), 0);
+  const inside = (P, x, z) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) k = !k; return k; };
+  for (const p of [front(10, 8.8), front(4, 1), front(4, -0.3), [199, -368], [210, -359], [214, -357.5], [220, -362.4]]) assert.ok(inside(club.FORE, ...p), `no concrete at ${p.map(v => v.toFixed(1))}`); assert.ok(!inside(club.FORE, 214.8, -360)); assert.ok(clear([[211.5, -355], [210.4, -359], front(10.6, 8), front(10.6, 5.2)]), "from the road to the foot of the ramp");
+});
+
+test("the trees along the front are the pictures' own, not the model's, and off the road and the paths", () => {
+  const b = Buffer.from(town.trees, "base64"), T = new Int16Array(b.buffer, b.byteOffset, b.length / 2), mine = []; for (let i = 0; i + 2 < T.length; i += 3) { const x = T[i] / 4, z = T[i + 1] / 4; if (x > 226 && x < 270 && z > -362 && z < -345) mine.push(club.ownTree(x, z)); } assert.deepEqual(mine, [true, true, true, true]);
+  for (const [x, z, h, r, low] of club.TREES) { assert.ok(h < 12 && low > 1.8 && r < 6); for (const w of town.roads.filter(q => q[0] <= 3)) assert.ok(off(pairs(w[5]), x, z) > w[3] / 20 + 1, `a trunk on the road at ${x}, ${z}`); }
+});
+
+test("Go to and its link put you out the front, clear of everything and off the road", async () => {
+  const { PLACES } = await import("../town3d/moorooka-gps.mjs"), P = PLACES.filter(p => p.text === "The Clubhouse Moorooka"), link = JSON.parse(read("tools/moorooka/links.json")).places.find(p => p.slug === "the-clubhouse"); assert.equal(P.length, 1);
+  for (const [n, [x, z, yaw]] of [["Go to", P[0].look], ["the link", link.at]]) { for (const w of town.roads.filter(q => q[0] <= 3)) assert.ok(off(pairs(w[5]), x, z) > w[3] / 20 + 0.3, `${n} is on the road`); assert.ok(!stops([x - 0.5, z], [x + 0.5, z]) && !stops([x, z - 0.5], [x, z + 0.5]), n); const [dx, dz] = [front(8, 0)[0] - x, front(8, 0)[1] - z], a = Math.atan2(-dx, -dz) - yaw; assert.ok(Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.5, `${n} doesn't face the front`); }
+});
