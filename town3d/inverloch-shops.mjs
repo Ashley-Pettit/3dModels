@@ -249,10 +249,12 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
     const src = source(s, town); if (src) all.push(el("p", "ck", src)); card.replaceChildren(...all); card.scrollTop = 0; card.hidden = false; };
   // a tap: eye, the way it points (a unit vector) and how far off it meets the ground or a wall. The nearest shop it lands on, on the wall or
   // on the name along the verandah's edge, or null. Close by it opens the card; further off it says where to walk to
+  // (where two fronts share a wall, the narrower one's asked first: a long one over the top of it used to take every tap, so Ampac's card never opened)
+  const byWidth = [...fronts].sort((p, q) => p.L - q.L);
   P.find = (eye, [dx, dy, dz], stop = Infinity) => { let best = null;
-    for (const f of fronts) { const into = dx * f.nx + dz * f.nz; if (into > -0.05) continue;  // (from the street side only)
+    for (const f of byWidth) { const into = dx * f.nx + dz * f.nz; if (into > -0.05) continue;  // (from the street side only)
       for (const [out, low, high] of [[f.eave, 2.1, Math.min(5.2, f.top)], [0, 0.15, f.top]]) { const t = ((f.x0 + f.nx * out - eye.x) * f.nx + (f.z0 + f.nz * out - eye.z) * f.nz) / into;
-        if (!(t > 0.3) || t > REACH || t > stop + 3 || (best && t >= best.t - 0.02)) continue;  // (two on the one wall: the first in the list)
+        if (!(t > 0.3) || t > REACH || t > stop + 3 || (best && t >= best.t - 0.02)) continue;  // (two on the one wall: the first of them)
        
         const a = (eye.x + dx * t - f.x0) * f.ux + (eye.z + dz * t - f.z0) * f.uz, y = eye.y + dy * t - f.y;
         if (a > -0.15 && a < f.L + 0.15 && y > low && y < high) best = { t, f, a: Math.max(0.6, Math.min(f.L - 0.6, a)) }; } }
