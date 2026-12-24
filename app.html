@@ -255,9 +255,9 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.pic i { width: 40px; height: 40px; }
 .ex-load.pic b { font: 750 clamp(1.9rem, 6vw, 2.6rem)/44px system-ui, -apple-system, sans-serif; letter-spacing: -0.02em; }
 .ex-load.pic small { line-height: 20px; opacity: 0.92; }
-.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=fa109891"); }
+.ex-load.moorooka { --pic: url("town3d/loading/moorooka-wide.webp?v=c8460d3b"); }
 .ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=dd819919"); }
-@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=8f2aa1a2"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
+@media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=37cdd825"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ex-load i { animation-duration: 2.4s; } }
 .lb-home { text-decoration: none; color: inherit; } .lb-home .lb-ic { background: #3d4a5c; } .lb-home[hidden] { display: none; }
@@ -27262,6 +27262,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", -168.7, -278.9, 0.265, -0.05],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", -168.7, -278.9, 0.265, -0.05],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", -168.7, -278.9, 0.265, -0.05],
