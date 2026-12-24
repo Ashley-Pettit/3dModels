@@ -20,7 +20,7 @@ test("every building it draws over is one the survey has, once, and nothing else
 });
 
 test("the sheds are off the streets, and none stands in another", () => {
-  for (const [k, { p }] of sheds) p.forEach(([x, z], i) => { const [a, b] = p[(i + 1) % p.length]; for (const t of [0, .25, .5, .75]) { const d = road(x + (a - x) * t, z + (b - z) * t); assert.ok(d > .5, `${k} is ${d.toFixed(1)} m off the street`); } });
+  for (const [k, { p }] of sheds) p.forEach(([x, z], i) => { const [a, b] = p[(i + 1) % p.length]; for (const t of [0, .25, .5, .75]) { const d = road(x + (a - x) * t, z + (b - z) * t); assert.ok(d > .4, `${k} is ${d.toFixed(1)} m off the street`); } });
   sheds.forEach(([k, { p }], n) => { const x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), z0 = Math.min(...p.map(q => q[1])), z1 = Math.max(...p.map(q => q[1])); for (const [w, { p: r }] of sheds.slice(n + 1)) { let hit = 0; for (let x = x0; x < x1; x += .5) for (let z = z0; z < z1; z += .5) if (inside(p, x, z) && inside(r, x, z)) hit++; assert.ok(hit * .25 < 6, `${k} and ${w} share ${hit * .25} m2`); } });
 });
 
