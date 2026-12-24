@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-const file = readFileSync(new URL("../town3d/inverloch-walks.json", import.meta.url)), { lines, box } = JSON.parse(file);
+const file = readFileSync(new URL("../town3d/inverloch-walks.json", import.meta.url)), { lines, box, up } = JSON.parse(file);
 const town = JSON.parse(readFileSync(new URL("../town3d/town.json", import.meta.url)));
 const walks = lines.map(l => { let x = l[2], z = l[3]; const p = [[x / 10, z / 10]]; for (let i = 4; i < l.length; i += 2) p.push([(x += l[i]) / 10, (z += l[i + 1]) / 10]); return { a: l[0], b: l[1], p }; });
 const inBox = ([x, z]) => x > box[0] - 1 && x < box[2] + 1 && z > box[1] - 1 && z < box[3] + 1;
@@ -27,4 +27,13 @@ test("nobody walks out onto a street", () => {
       for (const [ax, az, bx, bz, hw] of segs) { if (Math.min(ax, bx) - 9 > x || Math.max(ax, bx) + 9 < x || Math.min(az, bz) - 9 > z || Math.max(az, bz) + 9 < z) continue; const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
         if (Math.hypot(x - ax - dx * t, z - az - dz * t) < hw - .3) { bad.push([Math.round(x), Math.round(z)]); break; } } } }
   assert.deepEqual(bad.slice(0, 5), []);
+});
+
+// Ash, 24 December 2026, with a picture: "person stuck and in concrete, inverloch near supermarket"
+test("people stand on the paving, not in it", () => {
+  assert.equal(up.length % 3, 0); assert.ok(up.length > 3000, "run tools/walkers/inverloch_steps.js after inverloch_walks.py");
+  const at = new Map(); for (let i = 0, x = 0, z = 0; i < up.length; i += 3) { x += up[i]; z += up[i + 1]; assert.ok(up[i + 2] > 0 && up[i + 2] <= 75, `${up[i + 2]} cm at ${x / 2}, ${z / 2}`); at.set(x + "," + z, up[i + 2]); }
+  assert.equal(at.size, up.length / 3, "a square is in there twice");
+  // outside FoodWorks, along its front on Reilly Street, and outside 9 Williams Street
+  for (const [x, z] of [[-113.4, -439.8], [-124.6, -441.5], [-43.2, -455.4], [-25, -431.1]]) assert.ok(at.get(Math.floor(x * 2) + "," + Math.floor(z * 2)) >= 5, `nothing to stand on at ${x}, ${z}`);
 });

@@ -14,6 +14,7 @@ they follow the mapped footpaths (town.json), cut wherever one crosses a street,
     python3 tools/walkers/inverloch_walks.py /tmp/surfaces.json             # writes town3d/inverloch-walks.json
 
     node tools/walkers/arcade_line.mjs                                      # then the one through the arcade, which is under a roof
+    node tools/walkers/inverloch_steps.js                                   # then how high the paving stands along them all
 
 Run them again after changing a footpath, a shopfront or a street, and raise its ?v= in app.html.
 """
@@ -221,7 +222,8 @@ def main():
         for (px, pz), (x, z) in zip(q, q[1:]):
             flat += [x - px, z - pz]
         out.append(flat)
-    OUT.write_text(json.dumps({"note": "Where Inverloch's people walk, by tools/walkers/inverloch_walks.py. Decimetres.", "box": [round(v, 1) for v in box], "lines": out}, separators=(",", ":")))
+    up = json.loads(OUT.read_text()).get("up", []) if OUT.exists() else []  # (the paving's heights go by where they are, so they still hold: inverloch_steps.js)
+    OUT.write_text(json.dumps({"note": "Where Inverloch's people walk, by tools/walkers/inverloch_walks.py. Decimetres.", "box": [round(v, 1) for v in box], "lines": out, "up": up}, separators=(",", ":")))
     print(len(out), "lines,", round(sum(length(l) for _, _, l in keep) / 1000, 1), "km,", OUT.stat().st_size // 1024, "KB;", round(sum(length(l) for l in town)), "m round the centre")
 
 
