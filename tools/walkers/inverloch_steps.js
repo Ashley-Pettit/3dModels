@@ -28,6 +28,7 @@ const model = [['this.raf=requestAnimationFrame(this.frame);', 'this.raf=request
   await c.addInitScript(() => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { for (const [k, v] of [['an-player', 'Tom'], ['an-player-asked', '1'], ['an-tut', 'offered']]) localStorage.setItem(k, v); } catch {} });
   const p = await c.newPage(); p.setDefaultTimeout(600000); await p.goto(`${base}/inverloch/explore/`, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.BS && BS.town?.model && BS.fly && !document.querySelector('.ex-load'), null, { polling: 1000 }); await p.waitForTimeout(6000);
+  await p.evaluate(() => BS.town.walkers?.dispose?.()); await p.waitForTimeout(1500);  // (or somebody's shoes are paving, and the next one along walks 26 cm up in the air)
   const d = JSON.parse(fs.readFileSync(file)), r = await p.evaluate(READ, [d.lines, d.up || []]); await b.close(); const say = L => L.slice(0, 12).map(q => q.map(v => +v.toFixed(2)).join(' ')).join(' | ');
   if (check) { console.log(`${r.n} spots, ${r.sunk.length} in the paving by over 4 cm ${say(r.sunk)}; ${r.over.length} over it by more than 6 cm ${say(r.over)}`); process.exit(0); }
   r.need.sort((a, b) => a[0] - b[0] || a[1] - b[1]); d.up = []; let x = 0, z = 0; for (const q of r.need) { d.up.push(q[0] - x, q[1] - z, q[2]); [x, z] = q; } const text = JSON.stringify(d); fs.writeFileSync(file, text);
