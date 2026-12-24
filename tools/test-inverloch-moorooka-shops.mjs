@@ -35,6 +35,18 @@ test("open now, by Brisbane's clock", () => { const say = (n, t) => { const q = 
   assert.deepEqual(say("Inline Physio", "2027-01-08T10:00:00Z"), [false, "Closed now. Next hours given: 8 am Monday"], "nobody's said about the weekend");
   assert.deepEqual(say("Inline Physio", "2027-01-09T01:00:00Z"), [null, "No hours given for Saturdays, so ring first"]); });
 
+test("a shop that's away for Christmas is shut till the day it's back", () => { const say = (n, t) => { const q = S.status(shop(n), at(t), M.MOOROOKA); return [q.open, nb(q.text)]; };  // (the times are Greenwich's: Brisbane's are 10 hours on)
+  assert.deepEqual(say("Bare Knuckles BBQ", "2026-12-30T02:00:00Z"), [false, "Closed now. Opens 10 am Wednesday"]); assert.deepEqual(say("Bare Knuckles BBQ", "2027-01-06T01:00:00Z"), [true, "Open now, till 8 pm"]);
+  assert.deepEqual(say("Skye Therapy", "2026-12-31T00:00:00Z")[0], false); assert.deepEqual(say("Skye Therapy", "2027-01-04T00:00:00Z"), [true, "Open now, till 5 pm"]);
+  assert.deepEqual(say("Salisbury Doctors", "2026-12-29T00:00:00Z")[0], false); assert.deepEqual(say("Salisbury Doctors", "2027-01-04T00:00:00Z"), [true, "Open now, till 5 pm"]);
+  assert.deepEqual(say("Queensland Ostomy Association", "2027-01-04T00:00:00Z")[0], false); assert.deepEqual(say("Queensland Ostomy Association", "2027-01-05T00:00:00Z"), [true, "Open now, till 3 pm"]);
+  assert.deepEqual(say("MyOwnVet", "2026-12-31T03:00:00Z"), [true, "Open now, till 2 pm"]); assert.deepEqual(say("MyOwnVet", "2026-12-31T05:00:00Z")[0], false);
+  assert.equal(!!M.DETAILS["BARE KNUCKLES BBQ"].t, Date.now() < Date.parse("2027-01-06"), "its Christmas line goes when it's back");
+  for (const [k, D] of Object.entries(M.DETAILS)) for (const [day, h] of Object.entries(D.x || {})) { assert.match(day, /^20\d\d-\d\d-\d\d$/, k); assert.match(h, /^(off|\d\d:\d\d-\d\d:\d\d(,\d\d:\d\d-\d\d:\d\d)*)$/, k); } });
+
+test("two shops with one name keep their own numbers", () => { const N = L.filter(s => s.n === "National Storage"); assert.deepEqual(N.map(s => [s.a.split(" ")[0], s.p]).sort(), [["1117-1133", "07 3518 2838"], ["312", "07 2115 7684"]]);
+  assert.equal(shop("Motorama Car Buying Centre").p, "07 3215 7781"); assert.ok(!L.find(s => s.a.startsWith("1160")).p, "the used car yard at 1160 has nothing of its own yet"); });
+
 test("a day nobody mentioned says so, on the card and not on the door", () => { const D = M.DETAILS["TerryWhite Chemmart"]; assert.deepEqual(S.hours(D, at("2026-12-22T00:00:00Z"), M.MOOROOKA).map(r => nb(r.join(" "))), ["Mon to Fri 8:30 am to 6 pm", "Sat 9 am to 2 pm", "Sun Not given"]);
   assert.deepEqual(M.plateLines(D).map(r => nb(r.join(" ").trim())), ["Mon to Fri 8:30 am to 6 pm", "Sat 9 am to 2 pm", "07 3848 7988"]); });
 
