@@ -6421,3 +6421,38 @@ Ash, with a picture from his phone: "This wall appears bugged and on pavement. A
 - Nothing more loads, and nothing runs that didn't: the walks file is the same size to within a few KB.
 
 Tests: `tools/test-inverloch-walks.mjs`, `tools/test-inverloch-rods-list.mjs`.
+
+## Moorooka's playgrounds (`moorooka-playgrounds.mjs`, 24 December 2026)
+
+Ten parks, each laid out as it is: Pegg's Park and Alexander Park in most detail, then the Lions picnic ground, Moorooka Playground Park, Moolabin, Tonks Street,
+Poinciana, Veterans, Feldt Street and Tennessee Avenue. (Muriel Avenue, Stimpson, John Bright Street and Evans Road are the skate park's piece.) One set of parts (`parts`: towers,
+slides, swings, sails, soft-fall, shelters, fences) is placed again and again in different sizes and colours, then there's a function for each park.
+
+**Where things stand:** measured off Google's satellite view (marked 2026, but it shows no capture date), put on the town's metres by the survey's shelters and Council's taps: right to about 0.5 m
+where you can see the thing from above, 1 to 2 m under trees.
+
+**What they look like:** the newest pictures there are, and nothing from before 2024.
+
+| Park | Pictures |
+| --- | --- |
+| Pegg's | Visitors' photos, January and February 2024; Street View, May 2024 |
+| Alexander | Street View, May 2024. The four posts at each end are from above. The 50 m arc behind the playground shows in the photos, within 5 pixels of where the rules put it |
+| Lions, Poinciana | Street View, September 2026 |
+| Moorooka Playground Park, Moolabin, Tonks Street, Feldt Street | Street View, May 2024 |
+| Veterans, Tennessee Avenue | The satellite view only |
+
+**Guesses:** heights that can't be seen from the street, the backs of the climbing frames, the exact gym machines. At Veterans Park nothing since 2024 shows what's under the sails, so the grey
+tower and swings are stand-ins, plain on purpose. At Tonks Street only posts show under the sail, so there are only posts. At Tennessee Avenue a tree hides most of the circle, and that part's empty.
+Council was putting a frog pond and new turf into Pegg's Park until 21 December 2026: not here, as there's no picture of where.
+
+**Before you change it:**
+- **Budget:** under 20,000 triangles for all ten (19,700 now), and one 512 x 512 picture, for what's mostly holes: the oval's fence, chain-link, rope, and the drawing on a few panels. It's white, so
+  each thing takes its own colour, and it's all in one mesh (`nets`).
+- **The plane** on the oval stays at (-254, 462), and nothing here is within 25 m of it, so the far 50 m arc and the centre square aren't drawn. (The golden helicopter that lands in a
+  different spot each visit can be on the oval too, 30 m clear of all this.)
+- **What the model leaves out:** ten survey boxes (`gone`), two made-up boundary fences that ran through Poinciana's playground (`ownFence`), a few trees that aren't there (`ownTree`), and the rugby
+  posts it puts on any football ground (`clear`: spots it stands nothing on. Posts go by the middle of the ground).
+- A net works out its own size from its corners, so its ropes can't stretch. Sizes typed in by hand had some as thick as pipes.
+- Things that lie on the ground follow it, and lift where it has a crease, so nothing comes through on a phone's ground or a computer's. The test (`tools/test-inverloch-moorooka-playgrounds.mjs`) checks that on
+  the real height map, with the budget and the plane.
+- Go to's spots for these parks are in `moorooka-gps.mjs`. Three moved to face the playgrounds; check them again if you build near one.
