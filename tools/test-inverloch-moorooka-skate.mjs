@@ -28,6 +28,11 @@ test("no holes in the slab, nothing of the ground through it, and no step higher
   for (const t of [level, hilly]) for (let a = -13.4; a < 14.6; a += 0.1) for (let b = -14.2; b < 15.2; b += 0.4) if (inside(O, a, b)) { const x = a - 1090, z = b + 925, y = t.P.floor(x, z, -99); assert.ok(y > -9, `a hole at (${a.toFixed(1)}, ${b.toFixed(1)})`); assert.ok(y > t.land(x, z), `the ground's through it at (${a.toFixed(1)}, ${b.toFixed(1)})`); if (inside(O, a + 0.1, b)) big = Math.max(big, Math.abs(t.P.floor(x + 0.1, z, -99) - y)); }
   assert.ok(big < 0.45, `a step of ${big.toFixed(2)} m`);
 });
+test("no thin spikes in the floor, and the south steps stand as high over the paving as they measured, whatever the ground does", () => {
+  // (a phone reads the ground every 10 m, so it can fall half a metre further from the slab: the paving has to stay up beside the steps)
+  for (const t of [level, hilly]) { const f = (x, z) => t.y(x - 1090, z + 925); for (let b = -16; b < 19; b += 0.1) for (let a = -16; a < 21; a += 0.02) { if (a > 7 && a < 10.9 && b > 1 && b < 4.5) continue; const m = f(a, b); if (m > f(a - 0.08, b) + 0.12 && m > f(a + 0.08, b) + 0.12) assert.fail(`a spike at (${a.toFixed(2)}, ${b.toFixed(1)})`); }  // (but for the low box's own corners)
+    for (const [a, b] of [[-3.24, 8.2], [-2.48, 9.63], [-1.96, 10.7], [-1.5, 11.83], [-1.14, 13.4]]) { const up = f(a - 0.12, b + 0.03) - f(a + 0.14, b - 0.03); assert.ok(up > 0.18 && up < 0.36, `${up.toFixed(2)} m up at (${a}, ${b})`); } }
+});
 test("nothing solid on the slab, on the courts but their hoops, or in the way in", () => {
   // (0.6 m each way: how close to a wall you can walk)
   const hit = (x, z) => level.polys.some(P => inside(P, x, z)), walk = (L, why) => { for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.15); for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; for (let q = 0; q < 24; q++) for (const [u, v] of [[Math.cos(q / 24 * 6.2832) * (q % 3 + 1) * 0.2, Math.sin(q / 24 * 6.2832) * (q % 3 + 1) * 0.2]]) assert.ok(!hit(x + u, z + v), `${why}: something at (${x.toFixed(1)}, ${z.toFixed(1)})`); } } };
