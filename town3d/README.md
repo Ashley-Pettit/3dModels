@@ -6199,3 +6199,24 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 - The postie stands by the door now, and there's a card for Inverloch Bikes (its phone and website from Visit Bass Coast, which gives no hours).
 
 Tests: `tools/test-inverloch-post-office.mjs`. The flicker check round all three says "nothing flickers". Walked round and opened at desktop and phone size in a browser; not tried on a phone.
+
+## Inverloch: Rod's list (24 December 2026)
+
+Rod walked round the middle of town with his phone and sent a list of fifteen places with "things I noticed were wrong in the current model", and photos of ten of them. Ash: "Look for things that aren't rendered properly in
+Inverloch yet and add them". They're being built from those photos, worst first. None of the photos is in the repo.
+
+- **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
+  So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), and Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`).
+- **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
+  out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
+- **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
+  3 m back from the street, so its outline in `town.json` was set back too, and `tools/inverloch/road-lines.mjs` and `kerbs.py` were run again (nothing moved but the stamp).
+- **Colours are the photos' own.** `paint` works the town's midday light back out of them. A wall gets about a third of the light the ground does and the picture's tone curve darkens it again, so a hex read off a photo comes out far too dark if it's
+  used plainly. Undersides are lit as walls (`under`), or the light off the grass turns them green.
+- **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
+- **Guesses:** the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
+- **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
+- **Kept light:** sixteen pieces to draw however many places there are, a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
+  changes as you walk.
+
+Tests: `tools/test-inverloch-rods-list.mjs`.
