@@ -20978,6 +20978,7 @@ const handle = async (m, post) => {
       // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
       globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
+      for (const a of ownMoo) for (const [x, z] of a.yards || []) clearLatLon.push({ lat: -27.53461 - z / 110811.97, lon: 153.02584 + x / 98781.18, r: 0.3 });  // (and what the town plants in a yard one of them draws, each by where it starts)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -23693,7 +23694,8 @@ const handle = async (m, post) => {
   // Moorooka's pieces, each in a file of its own in town3d, drawn with the town and in before it opens: one a line. A piece exports install(T, m, { THREE, kit }), which draws it with
   // m.addParts and gives back any of these: walls(C), what you walk and drive into (C.polygon([[x, z], ...])); floor(x, z, g), how high you stand there (g, or higher); and swapped(), for when a
   // computer's changed to its sharper ground, to draw it again on that. kit: what moorooka-strip.mjs draws with (its KIT). It can also export gone, ownPath, ownKerb and ownTree, each asked
-  // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there
+  // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there. And yards: [x, z] of each thing the town
+  // plants in a yard (yards.bin: flower beds, bins, a letterbox) that isn't there
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
     "moorooka-workshops.mjs?v=1",  // the workshops off Ipswich Road: Kensal Street
