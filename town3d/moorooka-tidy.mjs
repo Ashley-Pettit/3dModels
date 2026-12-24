@@ -1,5 +1,5 @@
 // Moorooka's clean-up (Ash's plan of 24 December 2026, Job 11: nothing built twice, sunk in the paving or poking up through it). Four things:
-//  - what the model leaves out: the second copy of eight buildings, fences drawn along old lot lines right across sports grounds, two stray fence panels, two cars in a roundabout's garden
+//  - what the model leaves out: the second copy of eight buildings, fences drawn along old lot lines right across sports grounds, two stray fence panels, a car in each of two roundabouts' gardens, five street lights in a road
 //  - settle(): paving the app lays is cut along the ground's own folds and lifted wherever the ground came up through it (app.html hands it the street fronts' drives and forecourts, and the medians)
 //  - what's drawn here instead: the concrete under the servos' canopies, the house at 52 Helles Street whose roof ran corner to corner, and Moorooka State School's pool, the right way round
 //  - deck(): Beaudesert Road ran through the hill at Rocklea. The model asks here how high it lies (tools/moorooka/tidy_model.py puts the question in it)
@@ -18,7 +18,7 @@ let last = -1;
 export const gone = (x, z) => { const i = TWICE.findIndex(([a, b]) => Math.abs(a - x) < 0.06 && Math.abs(b - z) < 0.06), copy = i >= 0 && i !== last; last = copy ? i : -1; return copy || Math.abs(HOUSE[0] - x) < 0.3 && Math.abs(HOUSE[1] - z) < 0.3; };
 
 // Back fences the model draws along lot lines. In these grounds the lots were joined up long ago (the lots and zones in moorooka/council: sport and recreation, or a school, on both sides), so they
-// ran right across the ovals and greens. By the middle of each fence: a box [x0, z0, x1, z1], or an outline
+// ran right across the ovals and greens. A fence goes if its middle's inside one of these outlines
 const inside = (P, x, z) => { let k = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) k = !k; return k; };
 export const GROUNDS = [
   { name: "the cricket and football oval on Shaftesbury Street, and the park either side of it", P: [[1445, -1480], [1562, -1480], [1562, -1250], [1445, -1250]] },
@@ -30,7 +30,7 @@ export const GROUNDS = [
 export const PANELS = [[-324.05, -564.25], [-302.8, -562]];
 export const ownFence = (x, z) => PANELS.some(([a, b]) => Math.abs(a - x) < 0.3 && Math.abs(b - z) < 0.3) || GROUNDS.some(g => inside(g.P, x, z));
 
-// parked cars that stood in the middle of a roundabout, in its garden
+// parked cars that stood in the garden in the middle of a roundabout
 export const CARS = [[287.5, 680.25], [101, -269]];
 
 // ======== paving that the ground doesn't come up through ========
@@ -73,8 +73,8 @@ const LAID = [-650, 1300, -580, 1655], decks = new Map();
 const TRACKS = [[-6700, 15352, -6481, 15531, -6320, 15671, -6056, 15910, -5836, 16129], [-5712, 16198, -5902, 16003, -6105, 15811, -6518, 15454, -7126, 14947], [-5728, 16047, -5883, 15873, -5966, 15790, -6115, 15649, -6467, 15339, -6784, 15089]];
 const tops = h => TRACKS.map(q => { const P = []; for (let l = 0; l + 3 < q.length; l += 2) { const [a, b, c, d] = q.slice(l, l + 4).map(v => v / 10), n = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 6)); for (let k = l ? 1 : 0; k <= n; k++) P.push([a + (c - a) * k / n, b + (d - b) * k / n]); }
   const g = P.map(v => h.yAt(v[0], v[1])), soft = s => s.map((_, k) => { const w = s.slice(Math.max(0, k - 4), k + 5); return w.reduce((a, b) => a + b, 0) / w.length; }), y = soft(soft(g)); return P.map((v, k) => [v[0], v[1], Math.max(y[k], g[k] - 0.2) + 0.44]); });
-// p: the road's place in the survey's list. S, W and V: one side of it, its middle and its other side, [x, y, z, x, y, z, ...], a point every 6 m. h: the ground. It gives back how far down the road's
-// sides go, and then there are no walls on them; or 0, and the model draws the bridge its own way
+// p: the road's place in the survey's list. S, W and V: its right side as you drive it, its middle and its left, [x, y, z, x, y, z, ...], a point every 6 m. h: the ground. It gives back how far down
+// the left side goes, and then there are no walls, and nothing down the right side, where the two ways lie over each other; or 0, and the model draws the bridge its own way
 export const deck = (p, S, W, V, F, h) => { const n = W.length / 3, m = (n >> 1) * 3; if (!(W[m] > LAID[0] && W[m] < LAID[2] && W[m + 2] > LAID[1] && W[m + 2] < LAID[3])) return 0; decks.set(p, [S, W, V]);
   const G = tops(h), need = (x, z) => { let y = h.yAt(x, z); for (const P of G) for (let k = 0; k + 1 < P.length; k++) { const [a, b, c] = P[k], ux = P[k + 1][0] - a, uz = P[k + 1][1] - b, q = ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz); if (q >= 0 && q <= 1 && Math.abs((x - a) * uz - (z - b) * ux) / Math.hypot(ux, uz) < 1.6) y = Math.max(y, c + (P[k + 1][2] - c) * q); } return y + 0.03; };
   // 5 cm over the ground at each corner, 2 at its two ends, which meet the street
@@ -86,6 +86,8 @@ export const deck = (p, S, W, V, F, h) => { const n = W.length / 3, m = (n >> 1)
   // smoothed along the road without losing any of it (the most within two points either way, then the mean of that), so it's a long low hump over the tracks
   const near = (L, f) => L.map((_, k) => f(L.slice(Math.max(0, k - 2), k + 3))), soft = near(near(up, w => Math.max(...w)), w => w.reduce((a, b) => a + b, 0) / w.length);
   for (const A of [S, W, V]) for (let k = 1; k < n - 1; k++) A[k * 3 + 1] += soft[k]; return 1.5; };
+// street lights of the roads beside it, which stood in its lanes: hidden (they were in the grass that lay over it)
+export const LAMPS = [[-633, 1489.4], [-638.6, 1476.9], [-638.9, 1430.6], [-640.2, 1384.3], [-633.4, 1535.6]];
 // how high that road is at a spot, so you stand and drive on what's drawn: null beside it, undefined for any road that isn't laid here
 export const deckOn = (p, x, z) => { const D = decks.get(p); if (!D) return undefined; const [S, W, V] = D; let best = null; for (let a = 0; a + 5 < W.length; a += 3) { if (Math.abs(W[a] - x) > 12 || Math.abs(W[a + 2] - z) > 12) continue;
     for (const [A, B] of [[S, W], [W, V]]) { const at = (q, i) => [q[i], q[i + 1], q[i + 2]], y = over(at(A, a), at(A, a + 3), at(B, a + 3), x, z) ?? over(at(A, a), at(B, a + 3), at(B, a), x, z); if (y != null && (best == null || y > best)) best = y; } } return best; };
@@ -104,11 +106,11 @@ const CANOPIES = [
 ].map(c => ({ up: 0.015, ...c, P: Array.from({ length: c.P.length / 2 }, (_, i) => [c.P[i * 2], c.P[i * 2 + 1]]) }));
 const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], CONC = "#969795", EDGE = "#82837f", OVER = 0.03;
 // one canopy's: triangles of [x, y, z], or none if the model's own is clear of the ground
-const slab = (c, m) => { const at = c.P.map(([x, z]) => [x, m.groundAt(x, z) + 0.05 + c.up, z]), part = { positions: new Float32Array(c.T.flatMap(i => at[i])), matrix: ID }, [q] = settle([part], m, OVER, 9);  // (9: however steep. A long thin corner of one leans)
+const slab = (c, m, taken) => { if (taken(c)) return []; const at = c.P.map(([x, z]) => [x, m.groundAt(x, z) + 0.05 + c.up, z]), part = { positions: new Float32Array(c.T.flatMap(i => at[i])), matrix: ID }, [q] = settle([part], m, OVER, 9);  // (9: however steep. A long thin corner of one leans)
   if (q === part && c.up < 0.02) return [];
   const out = [], P = q.positions; for (let i = 0; i < P.length; i += 9) out.push([0, 3, 6].map(k => [P[i + k], P[i + k + 1], P[i + k + 2]])); return out; };
 const edgeOf = (P, a, b) => { for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), off = v => Math.abs((v[0] - p[0]) * (q[1] - p[1]) - (v[2] - p[1]) * (q[0] - p[0])) / L; if (off(a) < 0.002 && off(b) < 0.002) return true; } return false; };
-const canopies = (K, m, shade, rgb, seen) => { const c = rgb(CONC), e = rgb(EDGE); for (const C of CANOPIES) { const T = slab(C, m); seen.push(T); for (const [a, b, d] of T) { const up = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]) >= 0; up ? K.tri(a, b, d, c) : K.tri(a, d, b, c);
+const canopies = (K, m, taken, rgb, seen) => { const c = rgb(CONC), e = rgb(EDGE); for (const C of CANOPIES) { const T = slab(C, m, taken); seen.push(T); for (const [a, b, d] of T) { const up = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]) >= 0; up ? K.tri(a, b, d, c) : K.tri(a, d, b, c);
   for (const [p, q] of [[a, b], [b, d], [d, a]]) if (Math.hypot(p[0] - q[0], p[2] - q[2]) > 0.02 && edgeOf(C.P, p, q)) { const dn = v => [v[0], Math.min(v[1] - 0.05, m.groundAt(v[0], v[2]) - 0.06), v[2]]; K.quad(dn(p), dn(q), q, p, e); } } } };
 
 // ======== the house at 52 Helles Street ========
@@ -152,12 +154,14 @@ const pool = (K, m, line) => { const F = poolLine(line), g = (x, o) => m.groundA
 export function install(T, m, { kit } = {}) {
   T.settle = parts => { try { return settle(parts, m); } catch (e) { console.warn("Moorooka: some paving couldn't be laid on the ground", e); return parts; } };
   T.tidyCars = [...(T.tidyCars || []), ...CARS];
-  T.deckOn = deckOn;
+  T.deckOn = deckOn; T.hideLights = [...(T.hideLights || []), ...LAMPS]; try { m.setMore?.({ fences: T.hideFences || [], lights: T.hideLights }); } catch {}
   // how high the paving is under what stands in a yard, for the model to ask as it puts bins and letterboxes out (tools/moorooka/tidy_model.py). Not a verandah's floor: over half a metre isn't paving
   globalThis.anStandY = (x, z) => { const g = m.groundAt(x, z); let y = g; if (T.strip?.floor) y = T.strip.floor(x, z, y); for (const q of T.pieces || []) if (q.floor) y = q.floor(x, z, y); return y - g > 0.5 ? g : y; };
   if (!kit || !m.addParts) return null;
   let H = null, seen = null, parts = [], top = 0, laid = []; const PROBE = [...CANOPIES.flatMap(c => c.P), HL, [-316, -573], [-328.2, -582.9], PL, [-262, 158], [-225, 180], [-236, 160]], probe = () => PROBE.map(p => m.groundAt(...p));
-  const draw = () => { const K = kit.kit(m); laid = []; K.piece(() => { for (const f of [() => canopies(K, m, kit.shade, kit.rgb, laid), () => house(K, m, kit.line), () => { top = pool(K, m, kit.line); }]) try { f(); } catch (e) { console.warn("Moorooka's clean-up: one of its pieces couldn't be drawn", e); } }); H?.remove?.(); H = m.addParts(K.out); parts = K.out; seen = probe(); };
+  // (a canopy whose concrete another piece has laid already, as the car parks do, is left to it: so this piece goes last in MOO_PIECES)
+  const taken = c => [0, c.T.length - 3].every(k => { const [x, z] = [0, 1].map(j => (c.P[c.T[k]][j] + c.P[c.T[k + 1]][j] + c.P[c.T[k + 2]][j]) / 3), h = m.groundAt(x, z); return (T.pieces || []).some(q => q.piece !== "moorooka-tidy.mjs" && q.floor && q.floor(x, z, h) > h + 0.02); });
+  const draw = () => { const K = kit.kit(m); laid = []; K.piece(() => { for (const f of [() => canopies(K, m, taken, kit.rgb, laid), () => house(K, m, kit.line), () => { top = pool(K, m, kit.line); }]) try { f(); } catch (e) { console.warn("Moorooka's clean-up: one of its pieces couldn't be drawn", e); } }); H?.remove?.(); H = m.addParts(K.out); parts = K.out; seen = probe(); };
   draw();
   // where you stand: on the canopies' concrete, and on the pool's concourse
   const boxes = CANOPIES.map(c => { const x = c.P.map(p => p[0]), z = c.P.map(p => p[1]); return [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)]; });

@@ -20818,6 +20818,7 @@ const handle = async (m, post) => {
     // middle, and 0.6 m up, coming up from the road over its first and last 8 m. Under a bridge (a road under an overpass) you stay down:
     // the deck only counts for something no more than 2.5 m under it (T.deckY: the car's height now), or, on foot, for a deck within 3 m
     // of the ground. Ash, 28 November 2026: "in moorooka fix the bridges so my car will drive over them"
+    // (Beaudesert Road at Rocklea is laid on the ground instead: T.deckOn, moorooka-tidy.mjs)
     if (inv) clearLatLon.push({ lat: -38.631664823, lon: 145.712135474, r: .16 }); // 2 Plover Way: retire displaced packed house 2113.
     if (inv) clearLatLon.push({ lat: -38.631813460, lon: 145.712132603, r: .16 }); // 2 Plover Way: retire interior seed tree 35517.
     // 23 Acacia Court: the traced main walls enclose the two seeded tree positions.
@@ -62836,9 +62837,9 @@ float anNoise(vec2 p) {
       if (!kit && L.some(e => e.gone.addThing.length || (cfg.place === "inv" && (e.gone.trees.length || e.gone.lights.length || e.gone.poles.length)))) kitLoad();
       own?.setGone({ trees: L.flatMap(e => e.gone.trees), lights: L.flatMap(e => e.gone.lights), poles: L.flatMap(e => e.gone.poles) });
       // (front fences: the app's own houses; the model's fences and street lights: the model, setMore, moorooka-model.js ?v=47)
-      if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: [...L.flatMap(e => e.gone.fences), ...(T.hideFences || [])], lights: L.flatMap(e => e.gone.lights) }); }
+      if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: [...L.flatMap(e => e.gone.fences), ...(T.hideFences || [])], lights: [...L.flatMap(e => e.gone.lights), ...(T.hideLights || [])] }); }
       m.setGroundEdits([...drawn(L), ...(draft ? [draft] : [])]);
-      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept; T.hideFences: made-up back fences a piece of Moorooka leaves out)
+      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept; T.hideFences and hideLights: made-up back fences and street lights a piece of Moorooka leaves out)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
     // (and every save made through the Worker: they join the published layer)
