@@ -6298,3 +6298,14 @@ now: `squareSouth`, `squareEntry`, `squareNorth` and `squareGround`.
 - **`town.json`:** a street light moved to where it stands, and two parked cars added at the end of the list.
 - **Names are plain lettering, not logos.**
 - **How much it draws:** 6,400 triangles, 7 small pictures (2.4 million dots in all) and at most 8 more things to draw. Nothing loads after the town opens.
+
+## Moorooka: cleaner concrete, and versions on its map (24 December 2026)
+
+`tools/moorooka/groundwork.py` patches the model (`?v=112`); if the file clashes with main, take main's copy and run it again.
+
+- **The curly pencil lines on driveways and footpaths are gone**, as in Inverloch (#1382). They were meant as "the odd crack". The road still has its own: Inverloch kept its road's, and Ash hasn't said about Moorooka's.
+- **`town.json`, `height.png`, `ground.webp` and `ground-1k.webp` (a phone's) have a `?v=`** in Moorooka's line of `TOWNS`, the start of each file's SHA-256, as Inverloch's are. **After changing any of them, run
+  `python3 tools/moorooka/versions.py`.** The test fails if you don't. The blocks in `surface/` and `detail/` have none: a phone may show an old one beside a new one for up to 10 minutes after an update.
+- **`tools/flicker/poke.js` and `doubles.js` take a town** (`moorooka`), as `check.js` does. Without one they look at Inverloch, as before. `poke.js` ends with everything added up by what meets what. `doubles.js` compares
+  Moorooka's surveyed buildings with each other too, and used to read shapes with shared corners wrongly, in both towns. The first lists for Moorooka are in #1571.
+- Test: `tools/test-inverloch-moorooka-ground.mjs`.
