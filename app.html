@@ -12687,7 +12687,7 @@ const handle = async (m, post) => {
         if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") { T.car?.clickCar?.(null, th.x, th.z, !mouse); } return; }  // (a car near enough to get into: the second click or tap gets you in)
         hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; T.shops?.close(); T.sales?.close(); }
       // a shop under the click: its card comes up if you're close to it, or you walk up to it if you're not (inverloch-shops.mjs). Any other click puts the card away
-      else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop, sx, sy); if (sale) T.shops?.close();  // (a for sale sign, the same)
+      else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop); if (sale) T.shops?.close();  // (a for sale sign, the same)
         const sh = sale || T.shops?.tap(cam, way, stop); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
       if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(end[0], end[1]); return; }

@@ -100,12 +100,8 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
     who.append(el("span", "tag", "For sale"), el("h2", "", s.address), el("p", "pr", s.price || "No price on the listing")); hd.append(who, x); a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
     const come = T.openHouse?.address === s.address ? [el("p", "in", "This one's open: walk in the front door and look round.")] : [];  // (inverloch-open-house.mjs)
     card.replaceChildren(hd, ...come, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. The house here is only a rough model: the listing shows the real one.`)); card.hidden = false; };
-  // which way a spot on the screen is from the eye. (Moorooka's model has no fov() to say how wide its view is: it's 60 degrees, on foot and in Free view)
-  const wayTo = (c, sx, sy) => { const r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
-    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d); return d.map(v => v / l); };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
-  // (sx, sy: where it was on the screen. clickGo's `way` is worked out for a 50 degree view where a town can't say its own, so there it's worked out again here)
-  P.tap = (eye, way, stop, sx, sy) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, !m.fov && sx != null ? wayTo(eye, sx, sy) : way, stop); if (!q) { P.close(); return null; }
+  P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
     if (off(q.s) > CLOSE) { P.close(); return { sale: q.s, go: { x: q.s.x + q.s.nx * 3.6, z: q.s.z + q.s.nz * 3.6 } }; } P.open(q.s); return { sale: q.s, go: null }; };
   // Free view (tapAt, below): the board under a tap, if the view is within FREE of it and no building is in the way (its walls, from the town's own map of them, taken as 3 m high with the roof rising in from there)
   const away = s => { const c = m.getCamera?.(); return c && c.x != null ? Math.hypot(c.x - s.x, c.y - y0[list.indexOf(s)] - 1.35, c.z - s.z) : Infinity; };
@@ -117,7 +113,8 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, now =
   // a click or a short tap with any controls, at a spot on the screen: only for a board you're close to
   P.tapAt = (sx, sy) => { if (!P.dead && !T.walk) { if (P.on || held() || quiet()) return false; const s = P.boardAt(sx, sy); if (s) { P.open(s); P.board = true; } else P.close(); return !!s; }  // (Free view. With the pins on, pu below does it)
     if (P.dead || !foot() || held() || !m.getCamera || !list.some(s => off(s) < CLOSE)) { P.close(); return false; }
-    const c = m.getCamera(), q = hit(list, y0, c, wayTo(c, sx, sy));
+    const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
+    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), q = hit(list, y0, c, d.map(v => v / l));
     if (!q || off(q.s) > CLOSE) { P.close(); return false; } P.open(q.s); return true; };
 
   // ---- the pins, from above. Made when you're up there with the layer on, again when you've gone much higher or lower, and never under a thumb

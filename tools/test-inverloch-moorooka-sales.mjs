@@ -79,13 +79,13 @@ test("the card has the address, the price as listed, the link and the day it was
   const { P, root } = setUp(), card = root.kids[0]; for (const s of list) { P.open(s); assert.equal(card.all("h2")[0].textContent, s.address); assert.equal(card.all("a")[0].href, s.link); assert.equal(card.all("p")[0].textContent, s.price || "No price on the listing"); assert.match(card.textContent, new RegExp(`Opens ${site(s.link)} in your browser\\. Price as listed on \\d+ \\w+ 20\\d\\d; it may have changed since`)); }
 });
 
-test("a tap off the middle of the view finds the sign under it, though Moorooka's model can't say how wide its view is", () => {
-  const { P, W, F } = setUp(), s = P.list[0], t = Math.tan(Math.PI / 6);
+test("a tap off the middle of the view finds the sign under it", () => {
+  assert.match(app, /cfg\.place === "moo" && !m\.fov\) m\.fov = /, "Moorooka's model can't say how wide its view is, so app.html does: without it a tap is worked out for 50 degrees when it's 60");
+  const { P, W, F } = setUp({ fov: () => 60 }), s = P.list[0], t = Math.tan(Math.PI / 6);
   const from = (d, turn) => { const x = s.x + s.nx * d, z = s.z + s.nz * d, yaw = Math.atan2(x - s.x, z - s.z) + turn; F.pos = { x, y: 23, z }; W.cam = { x, y: 23, z, yaw, pitch: 0 }; const vx = s.x - x, vz = s.z - z, right = Math.cos(yaw) * vx - Math.sin(yaw) * vz, ahead = -(Math.sin(yaw) * vx + Math.cos(yaw) * vz), k = 400 / ahead / t; return [640 + right * k, 400 - (20 + 1.35 - 23) * k]; };
   for (const turn of [0, .5, -.5]) { const [x, y] = from(6, turn); assert.equal(P.tapAt(x, y), true, `turned ${turn}`); assert.equal(P.sale, s); assert.equal(P.tapAt(x + 260, y), false); assert.equal(P.sale, null); }
-  for (const turn of [0, .5, -.5]) { const [x, y] = from(20, turn), q = P.tap(W.cam, [0, -1, 0], Infinity, x, y); assert.ok(q?.go && Math.hypot(q.go.x - s.x, q.go.z - s.z) < 4, "further off, it says where to walk to"); }
   const [x, y] = from(CLOSE + 2, 0); assert.equal(P.tapAt(x, y), false, "not from more than 8 m");
-  const big = setUp({ fov: () => 60 }); assert.equal(big.P.tap({ x: s.x + s.nx * 6, y: 23, z: s.z + s.nz * 6, yaw: 0, pitch: 0 }, [0, -1, 0], Infinity, 640, 400), null, "a town that can say goes by the way it's given, as Inverloch does");
+  from(20, 0); const l = Math.hypot(20, 1.65), q = P.tap(W.cam, [-s.nx * 20 / l, -1.65 / l, -s.nz * 20 / l], Infinity); assert.ok(q?.go && Math.hypot(q.go.x - s.x, q.go.z - s.z) < 4, "from further off, a click says where to walk to");
 });
 
 test("nothing listens until Layers turns the pins on, and then only passively", () => { const { P, heard } = setUp(); assert.equal(heard.length, 0); P.layer.toggle(); assert.ok(P.layer.on()); assert.equal(heard.length, 3); for (const [, o] of heard) assert.equal(o.passive, true); assert.match(P.layer.what, new RegExp(`${list.length} properties listed for sale`)); assert.equal(P.layer.head, "Property"); });

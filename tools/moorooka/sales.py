@@ -169,7 +169,7 @@ def place(address, taken):
             for t in np.arange(1, wall.length - .99, .25):
                 px, pz = ax + ux * t + nx * .16, az + uz * t + nz * .16; board = LineString([(px + ux * d, pz + uz * d) for d in (-WIDE / 2, WIDE / 2)])
                 if not lot.contains(board) or line.distance(board) > wide / 2 + 20: continue
-                bad = hidden(px, pz, nx, nz) * 9 + max(0, .7 - off(CARS, board)) * 8 + abs(line.project(Point(px, pz)) - line.project(aim)) * .3 + max(0, 2.5 - off(STREETS, board)) * 8
+                bad = hidden(px, pz, nx, nz) * 9 + max(0, .7 - off(CARS, board)) * 8 + abs(line.project(Point(px, pz)) - line.project(aim)) * .3 + max(0, 2 - off(STREETS, board)) * 8
                 if bad < best[0]: best = (bad, px, pz, math.atan2(nx, nz), dict(unit=bool(unit), on_the_wall=h, hidden=round(hidden(px, pz, nx, nz), 2), road=round(off(STREETS, board), 1), house=bool(house)))
     return best
 
