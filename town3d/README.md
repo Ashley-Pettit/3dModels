@@ -5978,3 +5978,14 @@ Now all of that road's paint is drawn by the page, from `MOO_BEAU_MARKS`, and th
 Not done: the line along the parking lane (the model's road is narrower than the real one there, and parked cars would stand on it); the curved dashes that guide a turn through a junction; the words and coloured
 patches on the road (50, school zone); stop lines on Evans Road's own approaches (several one way pieces side by side). The beta page still has the old paint. Ipswich Road's gaps are made the same way
 as this road's were, so they probably have the same scraps of give way line: not looked at.
+
+## Inverloch: people walk on the paving, not in it (24 December 2026)
+
+Ash, with a picture from near the supermarket: "person stuck and in concrete, inverloch near supermarket".
+
+- **Why:** people stand at `T.footY`, and a lot of the paving laid since (outside FoodWorks, 9 Williams Street's slabs, the ends of paths) is only drawn. Along the walks it stood 4 to 30 cm over their
+  feet in 151 places, about 300 m in all.
+- **Now:** `tools/walkers/inverloch_steps.js` reads the drawn height along every walk out of the running page and keeps it in `inverloch-walks.json` as `up`: 1,761 half metre squares, 12 KB, in the file the walkers
+  already load. `stand` in `townWalkers` takes the higher of the two, for the model's own people and the ones near you. Nothing else stands on it: you, the cars and the bins still go by `T.footY`.
+- **After laying or lifting paving where people walk,** run it again and raise the file's `?v=` (`--check` only says where people would be in the paving). `inverloch_walks.py` keeps the heights when it works the lines out again.
+- Benches and picnic tables a walk runs through (the club rooms, the playground's path) are left alone: over 30 cm isn't paving.
