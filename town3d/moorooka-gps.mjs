@@ -177,7 +177,7 @@ const STOPS = [
   ["36", "Tarragindi Road", "Percy Street", "south", "", 1010.3, -1337.3, [1007.5, -1339.2, -2.16]],
   ["36", "Tarragindi Road", "Kenneth Street", "north", "", 1005.9, -1355.8, [1008.7, -1353.8, 0.96]],
   ["34", "Cracknell Road", "Benbow Street", "north", "", 969.8, -1609, [973.2, -1608.5, 1.42]],
-  ["40", "Andrew Avenue", "Pope Street", "east", "", 1424.3, -684, [1423, -680.7, -0.37]],
+  ["40", "Andrew Avenue", "Pope Street", "east", "", 1424.8, -687, [1423.5, -683.7, -0.37]],
   ["", "Muriel Avenue", "Anson Street", "south", "", -1053.1, 921.9, [-1055.2, 919.1, -2.49]],
   ["33/34", "Durack Street", "Vale Street", "south", "", -465.2, -480.7, [-468.4, -482, -1.97]],
   ["36", "Ipswich Road", "Lyon Street", "west", "", -748.5, -466.8, [-746, -469.1, 2.32]],
