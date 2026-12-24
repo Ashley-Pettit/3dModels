@@ -12,7 +12,7 @@
 
 // the fronts: [left end, right end] as you look at them, in Explore metres (east, south)
 export const FRONTS = {
-  bakery: [[-57.2, -354.3], [-53.7, -375.0]],       // (the whole of that wall: the bakery is the last 8.4 m of it)
+  bakery: [[-57.2, -354.3], [-53.7, -375.0]],       // (the wall as OpenStreetMap has it, 21 m: the agent's has 10.5 m of it, the bakery 6.4 m, and the last 4 m is its yard)
   nest: [[-54.35, -376.75], [-56.0, -391.75]],
   surf: [[-56.2, -393.6], [-54.5, -405.2]],
   cafe: [[-47.55, -451.6], [-46.2, -463.7]],
@@ -22,7 +22,8 @@ export const FRONTS = {
   twelve: [[-21.38, -436.48], [-23.58, -419.6]],
   row: [[-11.32, -485.56], [-14.48, -464.86]], corner: [[-14.48, -464.86], [-9.37, -457.18]], high: [[-9.37, -457.18], [2.08, -455.47]],
 };
-export const BAKERY = [12.55, 20.98];               // where the bakery is along its wall
+export const BAKERY = [10.55, 16.95];               // where the bakery is along its wall (it had 8.4 m, to the wall's end: Ash, 23 December 2026, "Check the size and building layouts near the bakery for accuracy. Also the colours used")
+export const YARD = [16.95, 22.5];                  // and its yard, from there to The Nest: a black iron fence on the street, bins and tables behind it
 export const DEPTH = { nest: 24, surf: 37.3, cafe: 7.4, ray: 7.4, eight: 21.6, ten: 15.8, twelve: 7.1 };
 // the model's own buildings these stand in for, by the middle of each: the surf shop, a shed behind it that has gone (The Nest's lot and bare earth now), 10, 6 and
 // the outline that stood for the cafe
@@ -43,6 +44,7 @@ export const BODIES = {
 };
 const DECK8 = { out: 2.75, ramp: [3.35, 4.85], split: 8.7, step: [16.9, 18.5] }, DECK6 = { out: 2.3, u0: .3, u1: 15.6, door: [3.0, 5.0] };
 export const THINGS = {
+  bakery: [plan("bakery", 10.7, 17.25, 5.2, 5.3), plan("bakery", 17.2, 17.3, 3.4, 5.3), plan("bakery", 11.3, 13.2, 3.3, 4.7), plan("bakery", 14.3, 16.2, 3.3, 4.7), plan("bakery", 18.6, 22.4, -.75, -.3)],
   ray: [plan("ray", DECK6.u0, DECK6.u1, DECK6.out - .06, DECK6.out + .06), plan("ray", .3, 5.2, 2.5, 4.0), plan("ray", 6.4, 15.8, 2.4, 4.0), plan("ray", 15.6, 16.25, 0, 2.6)],
   eight: [plan("eight", .05, DECK8.ramp[0], DECK8.out - .1, DECK8.out), plan("eight", DECK8.ramp[1], DECK8.split, DECK8.out - .1, DECK8.out), plan("eight", DECK8.split, DECK8.step[0], DECK8.out - .1, DECK8.out)],
   twelve: [plan("twelve", 8.4, 10.6, 1.25, 1.95), plan("twelve", 13.3, 16.95, 1.25, 1.95)],
@@ -156,23 +158,38 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   const table = (K, u, o, h, top, chair) => { K.box(u - .36, u + .36, o - .36, o + .36, h + .71, h + .75, top); K.box(u - .03, u + .03, o - .03, o + .03, h, h + .71, 0x3a3d40); K.box(u - .2, u + .2, o - .2, o + .2, h, h + .03, 0x3a3d40); for (const s of [-1, 1]) { const c = u + s * .68; K.box(c - .2, c + .2, o - .2, o + .2, h + .43, h + .47, chair); K.box(c + s * .17, c + s * .21, o - .2, o + .2, h + .47, h + .86, chair); for (const [a, b] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) K.box(c + a - .015, c + a + .015, o + b - .015, o + b + .015, h, h + .43, 0x8d9396); } grid?.post(...K.at(u, o), .75, (a, b) => [a, b]); };
   const aframe = (K, u, o, h, hex) => { for (const s of [-1, 1]) quad(solid, ...(s > 0 ? [K.X(u - .3, o + .24, h), K.X(u + .3, o + .24, h), K.X(u + .3, o + .02, h + .95), K.X(u - .3, o + .02, h + .95)] : [K.X(u + .3, o - .24, h), K.X(u - .3, o - .24, h), K.X(u - .3, o - .02, h + .95), K.X(u + .3, o - .02, h + .95)]), rgb(hex)); K.face(u - .22, u + .22, h + .2, h + .2, o, hex); grid?.post(...K.at(u, o), .3, (a, b) => [a, b]); };
 
+  // what you stand on out there: the paving, not the ground under it
+  const walk = (x, z) => { let g = ground(x, z); for (const p of T.pads || []) if (p.surfaceAt) g = Math.max(g, p.surfaceAt(x, z, g)); return g; };
+  // a timber table with a bench each side, along the front; an umbrella, folded or open
+  const picnic = (K, u, o, h, hex = 0x8a6a4c) => { for (let i = 0; i < 4; i++) K.box(u - .9, u + .9, o - .37 + i * .19, o - .2 + i * .19, h + .7, h + .75, i % 2 ? hex : 0x7d5f43); for (const s of [-.66, .66]) { K.box(u - .9, u + .9, o + s - .13, o + s + .13, h + .42, h + .47, hex); for (const e of [-.62, .62]) K.box(u + e - .04, u + e + .04, o + s - .04, o + s + .04, h, h + .42, 0x5d4632); } for (const e of [-.62, .62]) K.box(u + e - .04, u + e + .04, o - .3, o + .3, h + .02, h + .7, 0x5d4632); grid?.polygon([[u - .9, o + .8], [u + .9, o + .8], [u + .9, o - .8], [u - .9, o - .8]].map(p => K.at(...p))); };
+  const folded = (K, u, o, h) => { K.box(u - .02, u + .02, o - .02, o + .02, h, h + 2.5, 0x2a2a2a); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, b = (i + 1) / 6 * 6.283, p = (t, r, y) => K.X(u + Math.cos(t) * r, o + Math.sin(t) * r, h + y); quad(solid, p(b, .07, 2.5), p(a, .07, 2.5), p(a, .2, 1.15), p(b, .2, 1.15), rgb(i % 3 ? 0x1c1c1e : 0xc9a24a)); } };
+  const opened = (K, u, o, h, r, hex) => { K.box(u - .025, u + .025, o - .025, o + .025, h, h + 2.3, 0x3a3a3c); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283, p = (t, q, y) => K.X(u + Math.cos(t) * q, o + Math.sin(t) * q, h + y), c = K.X(u, o, h + 2.55); tri(solid, p(b, r, 2.12), p(a, r, 2.12), c, rgb(hex, i % 2 ? 1 : 1.2)); tri(solid, p(a, r, 2.12), p(b, r, 2.12), K.X(u, o, h + 2.5), rgb(hex, .7)); quad(solid, p(b, r, 1.95), p(a, r, 1.95), p(a, r, 2.12), p(b, r, 2.12), rgb(hex, .9)); } };
+
   // (14 cm proud of the model's own wall, which has shelves of its own drawn on it)
-  // ==== 3 Williams Street: A Slice of Paradise Bakery. Red brick under a black iron verandah that curls down at the front, and a black board on top with an arch in it
-  { const [B0, B1] = BAKERY, q0 = lineOf("bakery"), K = on("bakery", floorAt("bakery", 18.6), [q0.at(0, .14), q0.at(q0.L, .14)]), RED = 0xb4553f, BLACK = 0x1d1e21, w0 = B0 + 1.35, d0 = B0 + 5.25;
-    K.bricks(B0, B1, -1.2, 4.3, .075, RED); K.box(B0 - .02, B0 + .3, 0, .16, -1.2, 4.3, 0x8a3f30);
-    { const S = on("bakery", K.base, [K.at(B1, .075), K.at(B1, -5.5)]); S.bricks(0, 5.57, -1.2, 5.7, .02, RED); S.face(0, 5.57, 4.45, 5.7, .04, BLACK); }  // (round the corner, towards The Nest)
-    K.window(w0, w0 + 2.35, .85, 2.75, .14, { n: 2, rail: [2.3], pic: "bakery" }); K.box(w0 - .08, w0 + 2.43, .07, .2, .76, .85, 0x2a2c2e);
-    K.face(d0 - .12, d0 + 2.0, -.1, 2.85, .09, 0x131416); K.door(d0, d0 + 1.88, 2.5, .15, { pair: true, pic: "door1" }); K.window(d0, d0 + 1.88, 2.5, 2.82, .15, { n: 2 }); K.box(d0 + 2.12, d0 + 2.75, .07, .11, .5, 2.0, 0xb8342e);  // (the door, and the red drinks poster beside it)
-    K.box(d0 - .2, d0 + 2.1, .07, .9, -.6, -.02, 0xb8b2a5);
+  // ==== 3 Williams Street: A Slice of Paradise Bakery. Dark red brick under a black iron verandah that curls down at the front, and a black board on top with an arch in it
+  { const [B0, B1] = BAKERY, q0 = lineOf("bakery"), K = on("bakery", floorAt("bakery", 15), [q0.at(0, .14), q0.at(q0.L, .14)]), RED = 0x9c4a3c, BLACK = 0x1d1e21, w0 = B0 + 1.15, d0 = B0 + 3.75, h1 = (u, o) => { const [x, z] = K.at(u, o); return walk(x, z) - K.base; };
+    K.bricks(B0, B1 + .17, -1.2, 4.2, .075, RED); K.box(B0 - .02, B0 + .28, 0, .16, -1.2, 4.2, 0x84382d);
+    // (its side, on the yard, along the building's own wall)
+    { const S = on("bakery", K.base, [[-54.1, -371.141], [-64.5, -371.97]]); S.bricks(0, 10.3, -1.2, 4.9, .02, RED); S.face(0, 6, 4.2, 5.25, .04, BLACK); S.door(2.6, 3.6, 2.1, .06, { pic: null, frame: 0x2a2c2e }); S.window(5, 6.6, 1.1, 2.1, .06, { n: 2 }); }
+    K.window(w0, w0 + 1.95, .85, 2.75, .14, { n: 2, rail: [2.3], pic: "bakery" }); K.box(w0 - .08, w0 + 2.03, .07, .2, .76, .85, 0x2a2c2e);
+    K.face(d0 - .1, d0 + 1.8, -.1, 2.85, .09, 0x131416); K.door(d0, d0 + 1.7, 2.5, .15, { pair: true, pic: "door1" }); K.window(d0, d0 + 1.7, 2.5, 2.82, .15, { n: 2 }); K.box(d0 + 1.92, d0 + 2.45, .07, .11, .5, 2.0, 0xb8342e);  // (the door, and the red drinks poster beside it)
+    K.box(d0 - .2, d0 + 1.9, .07, .9, -.6, -.02, 0xb8b2a5);
     // the verandah
     const V = [[.1, 3.95], [1.55, 3.86], [2.2, 3.7], [2.62, 3.44], [2.84, 3.12]]; K.sheeting(B0 - .02, B1 + .12, V, 0x2a2b2e, .3, true, 0x6e6a62); K.box(B0 - .04, B1 + .14, 2.8, 2.92, 3.02, 3.14, 0x131416);
-    for (const u of [B0 + .15, B0 + 4.4, B1 - .1]) K.post(u, 2.66, -1.0, 3.2, .055, 0x1a1b1d);
+    for (const u of [B0 + .15, B0 + 3.5, B1 - .1]) K.post(u, 2.66, -1.0, 3.2, .055, 0x1a1b1d);
     // the board, with the arch
-    { const a = B0 + .35, b = B1 - .02, c = (a + b) / 2, r = 2.45, R = [[a, 4.0], [b, 4.0], [b, 5.62], [c + r, 5.62]]; for (let i = 1; i < 12; i++) { const t = i / 12 * Math.PI; R.push([c + r * Math.cos(t), 5.62 + .78 * Math.sin(t)]); } R.push([c - r, 5.62], [a, 5.62]); K.shape(R, .3, 0x17181a, .3, 0x2c2d30); K.sign("bakery1", a + .2, b - .2, 4.12, 5.54, .315); K.sign("bakery2", c - 1.85, c + 1.85, 5.56, 6.08, .315); for (const u of [c - 3.1, c, c + 3.1]) K.bar([u, .3, u === c ? 6.4 : 5.6], [u, .85, u === c ? 6.6 : 5.85], .02, 0x3a3c3e); }
-    K.box(B0 - .02, B0 + .37, -.1, .14, 4.25, 5.62, BLACK);
-    // out the front: the blue screens round the tables, and two umbrellas folded up
-    const o = 3.75, gate = d0 + 2.9; { let last = B0 + .1; for (const u of [B0 + 2.75, B0 + 5.4, B1 - .15]) { const h = Math.max(K.gh(last, o), K.gh(u, o)) + .16; K.box(last + .05, u - .05, o - .02, o + .02, h + .12, h + .92, 0x23458c); K.sign("coffee", u - .95, u - .2, h + .2, h + .42, o + .03); for (const p of [last, u]) K.box(p - .035, p + .035, o - .035, o + .035, h - .4, h + 1.0, 0x17181a); grid?.polygon(plan("bakery", last, u, o - .05, o + .05)); last = u; } const h = K.gh(B1, 3.2) + .16; K.box(B1 - .17, B1 - .13, 2.95, o - .05, h + .12, h + .92, 0x23458c); }
-    for (const [u, c2] of [[B0 + 1.1, 0x5b7a6e], [B0 + 3.4, 0x5b7a6e]]) table(K, u, 1.75, K.gh(u, 1.75) + .16, 0x2d3033, c2); for (const u of [B0 + .75, d0 - .55]) { const h = K.gh(u, 1.2) + .16; K.box(u - .02, u + .02, 1.18, 1.22, h, h + 2.5, 0x2a2a2a); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, b = (i + 1) / 6 * 6.283, p = (t, r, y) => K.X(u + Math.cos(t) * r, 1.2 + Math.sin(t) * r, h + y); quad(solid, p(b, .07, 2.5), p(a, .07, 2.5), p(a, .2, 1.15), p(b, .2, 1.15), rgb(i % 3 ? 0x1c1c1e : 0xc9a24a)); } } }
+    { const a = B0 + .3, b = B1 - .02, c = (a + b) / 2, r = 1.95, R = [[a, 4.0], [b, 4.0], [b, 5.25], [c + r, 5.25]]; for (let i = 1; i < 12; i++) { const t = i / 12 * Math.PI; R.push([c + r * Math.cos(t), 5.25 + .68 * Math.sin(t)]); } R.push([c - r, 5.25], [a, 5.25]); K.shape(R, .3, 0x17181a, .3, 0x2c2d30); K.sign("bakery1", a + .12, b - .12, 4.09, 5.2, .315); K.sign("bakery2", c - 1.5, c + 1.5, 5.2, 5.64, .315); for (const u of [c - 2.4, c, c + 2.4]) K.bar([u, .3, u === c ? 5.93 : 5.23], [u, .85, u === c ? 6.13 : 5.48], .02, 0x3a3c3e); }
+    K.box(B0 - .02, B0 + .32, -.1, .14, 4.15, 5.25, BLACK); K.box(B1 - .02, B1 + .16, -.45, .07, 4.2, 5.25, BLACK);
+    // out the front, from the posts to the kerb: two timber tables, umbrellas folded up between them, and the blue screens along the road and round the end
+    { const o = 5.25; let last = B0 + .15; for (const u of [B0 + 2.35, B0 + 4.55, B1 + .3]) { const h = Math.max(h1(last, o), h1(u, o)); K.box(last + .05, u - .05, o - .02, o + .02, h + .1, h + .9, 0x23458c); K.sign("coffee", u - .95, u - .2, h + .18, h + .4, o + .03); for (const p of [last, u]) K.box(p - .035, p + .035, o - .035, o + .035, h - .4, h + 1.0, 0x17181a); grid?.polygon(plan("bakery", last, u, o - .05, o + .05)); last = u; } const h = h1(last, 4.3); K.box(last - .02, last + .02, 3.45, o - .05, h + .1, h + .9, 0x23458c); K.box(last - .035, last + .035, 3.38, 3.45, h - .3, h + 1.0, 0x17181a); grid?.polygon(plan("bakery", last - .05, last + .05, 3.4, o)); }
+    for (const u of [12.25, 15.25]) picnic(K, u, 4.0, h1(u, 4)); for (const u of [B0 + .75, B0 + 3.2, B1 - .55]) folded(K, u, 3.15, h1(u, 3.15));
+    // the yard beside it: black iron along the street with the gate open, tables under a black umbrella, the bins, a paling fence at the back
+    { const [Y0, Y1] = YARD, f = u => -.2 - .55 * (u - Y0) / (Y1 - Y0), lift = () => .165, g = (u, o) => K.gh(u, o) + .165; K.pave(Y0 - .95, Y1 + .5, -10, -.02, lift, 0xb3aa9c);
+      const rail = (a, b, hex = 0x17181a) => { const h = Math.max(g(a, f(a)), g(b, f(b))), n = Math.round((b - a) / .13); for (const y of [.18, 1.45]) K.bar([a, f(a), h + y], [b, f(b), h + y], .022, hex); for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n, post = i === 0 || i === n; K.box(u - (post ? .035 : .011), u + (post ? .035 : .011), f(u) - (post ? .035 : .011), f(u) + (post ? .035 : .011), h - (post ? .5 : -.1), h + (post ? 1.62 : 1.55), hex); } grid?.polygon([[a, f(a) + .06], [b, f(b) + .06], [b, f(b) - .06], [a, f(a) - .06]].map(p => K.at(...p))); };
+      rail(18.6, 22.45); { const h = g(17.2, -1); for (const y of [.18, 1.45]) K.bar([17.2, -.35, h + y], [17.32, -1.5, h + y], .022, 0x17181a); for (let i = 0; i <= 9; i++) { const t = i / 9, u = 17.2 + .12 * t, o = -.35 - 1.15 * t; K.box(u - .012, u + .012, o - .012, o + .012, h + .1, h + 1.55, 0x17181a); } }
+      picnic(K, 19.2, -4, g(19.2, -4)); picnic(K, 18.7, -7, g(18.7, -7)); opened(K, 18.95, -5.4, g(18.95, -5.4), 1.7, 0x222326); folded(K, 17.5, -2.4, g(17.5, -2.4));  // (the two walls close in on each other towards the back)
+      for (const [u, lid] of [[19.3, 0x6b2430], [20.0, 0x2f7a3a], [20.7, 0x6b2430]]) { const o = -1.45, h = g(u, o); K.box(u - .29, u + .29, o - .33, o + .33, h, h + .95, 0x2c3330); K.box(u - .32, u + .32, o - .37, o + .37, h + .95, h + 1.03, lid); } grid?.polygon([[19, -1.1], [21, -1.1], [21, -1.8], [19, -1.8]].map(p => K.at(...p)));
+      { const h = K.gh(19.7, -10), n = 38; for (let i = 0; i < n; i++) { const a = Y0 - .1 + (Y1 + .3 - Y0) * i / n, b = Y0 - .1 + (Y1 + .3 - Y0) * (i + 1) / n - .01; K.face(a, b, h - .4, h + 1.85, -10, rgb([0x8d8577, 0x978f80, 0x837b6e][i * 7 % 3])); } grid?.polygon(plan("bakery", Y0, Y1, -10.1, -9.95)); } } }
 
   // ==== 1A: The Nest. Two storeys: timber-look below and in two hoods with round ends up top, white sheeting between, a deep white awning across
   { const K = on("nest", floorAt("nest", 9)), L = K.L, D = DEPTH.nest, PALE = 0xe7e9e5, WOOD = [0x8c4f33, 0x9a5a3b, 0x80462d, 0xa36242, 0x8a4c31], DARK = 0x1f2326, H = 7.0;
@@ -364,7 +381,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   // ---- all of it, in as few pieces as there are finishes
   const I = new THREE.Matrix4().elements, f32 = a => new Float32Array(a), parts = [];
   const bricks = document.createElement("canvas"); { bricks.width = 256; bricks.height = 176; const g = bricks.getContext("2d"), T0 = ["#f2ece6", "#e4dcd4", "#fff8f2", "#d9cfc6", "#eee6de"]; g.fillStyle = "#c9c4bc"; g.fillRect(0, 0, 256, 176); for (let r = 0; r < 16; r++) for (let i = -1; i < 8; i++) { g.fillStyle = T0[((i + 8) % 8 * 5 + r * 7 + (r * r) % 5) % 5]; g.fillRect(i * 32 + (r % 2 ? 16 : 0) + 1, r * 11 + 1, 30, 9); if (i === -1 && r % 2) g.fillRect(7 * 32 + 17, r * 11 + 1, 30, 9); } }
-  if (solid.P.length) parts.push({ positions: f32(solid.P), colors: f32(solid.C), matrix: I, roughness: .86 });
+  if (solid.P.length) parts.push({ positions: f32(solid.P), colors: f32(solid.C), matrix: I, roughness: .86, styled: true });
   if (under.P.length) parts.push({ positions: f32(under.P), colors: f32(under.C), normals: f32(under.N), matrix: I, roughness: .95, doubleSide: true });
   if (shine.P.length) parts.push({ positions: f32(shine.P), colors: f32(shine.C), matrix: I, roughness: .16, metalness: .25 });
   if (brick.P.length) parts.push({ positions: f32(brick.P), colors: f32(brick.C), uvs: f32(brick.U), map: bricks, matrix: I, roughness: .92 });

@@ -4,7 +4,7 @@
 //
 // Eagles Nest is a sandstone stack on a rock platform off the headland. Where it is, how long, how wide and how high are from Geoscience Australia's LiDAR
 // (5 m, CC BY 4.0): about 46 m long and 15 m wide at the foot, with two spires, 1.4 m above the sea at its base. How it's worn (a pale blocky foot, thin pitted
-// spires) was looked at in photos and drawn by hand; no picture of anyone's is in here. The stairs, the shelter, the lookout and the cave are where
+// spires) was looked at in photos and drawn by hand; no picture of anyone's is in here. The stairs and the cave are where
 // OpenStreetMap has them (ODbL); the other hollows are placed along the same cliffs by eye. Heights are drawn 1.5 times, as the ground's are.
 const VEX = 1.5;
 export const NEST = { x: -5107, z: 3795, dir: [.263, .965], base: 1.4 };
@@ -20,9 +20,7 @@ export const STAIRS = [[[-5246.3, 3583], [-5243.3, 3575], [-5243.9, 3567.6], [-5
 // the foot of the cliffs round The Caves, west to east then north (the sea on the right), and the caves in them: near [x, z], how wide and high (metres)
 export const FOOT = [[-4396, 2866.5], [-4384, 2867.5], [-4370, 2868], [-4356, 2867.5], [-4343, 2867], [-4334, 2862], [-4328.5, 2852], [-4325, 2841], [-4324, 2829], [-4324.5, 2817], [-4322.5, 2805], [-4321, 2791], [-4321, 2778], [-4323, 2766]];
 export const CAVES = [{ at: [-4379, 2868], w: 6.4, h: 3.5 }, { at: [-4354, 2867], w: 9, h: 4.6 }, { at: [-4324, 2828], w: 7.6, h: 4.1 }, { at: [-4321, 2793], w: 5.6, h: 3.1 }];
-export const LOOKOUT = { x: -5169, z: 3703.4, to: [NEST.x, NEST.z] };
-export const SHELTER = [[-5269.6, 3587.4], [-5265.9, 3584.9], [-5263.2, 3588.8], [-5266.9, 3591.4]];
-export const SIGNS = [{ at: [-5283, 3517.5], from: [-5320, 3480], text: ["EAGLES NEST"] }, { at: [-4322, 2650], from: [-4300, 2615], text: ["THE CAVES"] }, { at: [-6352, 3930], from: [-6385, 3950], text: ["SHACK BAY"] }];
+export const SIGNS = [{ at: [-5316.6, 3541.6], from: [-5338, 3520], text: ["EAGLES NEST"] }, { at: [-4322, 2650], from: [-4300, 2615], text: ["THE CAVES"] }, { at: [-6352, 3930], from: [-6385, 3950], text: ["SHACK BAY"] }];
 
 export function installCoast(THREE, m, { grid } = {}) {
   let seed = 1903; const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 374761393 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296; };
@@ -104,17 +102,6 @@ export function installCoast(THREE, m, { grid } = {}) {
     T.forEach((q, i) => { box(S, [q.x, q.z], q.u, .5, .1, wide, q.y - .1, WOOD, .9 + rnd() * .2); const nx = T[i + 1]; if (nx && Math.abs(nx.y - q.y) > .14) box(S, [(q.x + nx.x) / 2, (q.z + nx.z) / 2], q.u, .06, Math.abs(nx.y - q.y), wide, Math.min(q.y, nx.y) - .06, WOOD, .7); });
     for (const s of [-1, 1]) { let was = null; for (let i = 0; i <= N; i += 4) { const q = T[i], p = [q.x - q.u[1] * s * (wide / 2 + .06), q.y, q.z + q.u[0] * s * (wide / 2 + .06)]; box(S, [p[0], p[2]], q.u, .1, 1.55, .1, p[1] - .5, POST); if (was) for (const h of [1, .52]) beam(S, [was[0], was[1] + h, was[2]], [p[0], p[1] + h, p[2]], .045, WOOD, .95); was = p; } }
     made(S); }
-
-  // ---- the lookout on the headland, facing the stack: a deck with a rail round its seaward sides; and the shelter over the sign by the car park
-  { const S = sheet(), dx = LOOKOUT.to[0] - LOOKOUT.x, dz = LOOKOUT.to[1] - LOOKOUT.z, l = Math.hypot(dx, dz), u = [dx / l, dz / l], P = (a, b) => [LOOKOUT.x + u[0] * a - u[1] * b, LOOKOUT.z + u[1] * a + u[0] * b], y = Math.max(...[[-2, -3], [2, -3], [-2, 3], [2, 3], [0, 0]].map(q => ground(...P(...q)))) + .16;
-    for (let i = 0; i < 20; i++) box(S, P(-1.9 + i * .2, 0), u, .18, .08, 6, y - .08, WOOD, .88 + rnd() * .24); for (const [a, b] of [[-1.9, -2.9], [1.9, -2.9], [-1.9, 2.9], [1.9, 2.9], [1.9, 0]]) box(S, P(a, b), u, .16, 1.6, .16, y - 1.55, POST, .8);
-    const R = [[-2, -3], [0, -3], [2, -3], [2, -1], [2, 1], [2, 3], [0, 3], [-2, 3]]; R.forEach((q, i) => { const c = P(...q); box(S, c, u, .1, 1.12, .1, y, POST); const n = R[i + 1] && P(...R[i + 1]); if (n) for (const h of [1.08, .72, .36]) beam(S, [c[0], y + h, c[1]], [n[0], y + h, n[1]], .04, WOOD); });
-    for (const s of [-1, 1]) grid?.polygon([[-2, s * 2.95], [2.05, s * 2.95], [2.05, s * 3.1], [-2, s * 3.1]].map(q => P(...q))); grid?.polygon([[1.95, -3], [2.1, -3], [2.1, 3], [1.95, 3]].map(q => P(...q)));
-    { const c = P(-.7, 0), v = [-u[1], u[0]]; box(S, c, v, 1.8, .07, .42, y + .44, WOOD); for (const s of [-.7, .7]) box(S, [c[0] + v[0] * s, c[1] + v[1] * s], v, .1, .44, .36, y, POST); }
-    const Y = Math.max(...SHELTER.map(q => ground(...q))), c = [0, 1].map(i => SHELTER.reduce((s, q) => s + q[i], 0) / 4), v = [SHELTER[1][0] - SHELTER[0][0], SHELTER[1][1] - SHELTER[0][1]], vl = Math.hypot(...v), n = [v[0] / vl, v[1] / vl];
-    for (const q of SHELTER) { const p = [c[0] + (q[0] - c[0]) * .8, c[1] + (q[1] - c[1]) * .8]; box(S, p, n, .16, 3.1, .16, Y - .4, POST); grid?.post(p[0], p[1], .12, (a, b) => [a, b]); }
-    const hi = SHELTER.map((q, i) => [q[0], Y + (i < 2 ? 2.95 : 2.6), q[1]]), up = hi.map(q => [q[0], q[1] + .12, q[2]]); quad(S, ...up, rgb(0x6d7a72)); quad(S, ...hi, rgb(0x57493a)); for (let i = 0; i < 4; i++) quad(S, hi[i], hi[(i + 1) % 4], up[(i + 1) % 4], up[i], rgb(0x4d5a52));
-    box(S, c, n, 2, 1.15, .08, Y + .85, 0x5b4632); for (const s of [-.85, .85]) box(S, [c[0] + n[0] * s, c[1] + n[1] * s], n, .1, .95, .1, Y - .1, POST); made(S); }
 
   // ---- a routed timber sign at each car park (plain words: nobody's badge)
   { const S = sheet(), wood = sheet(), W = 1024, H = 128 * SIGNS.length, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");

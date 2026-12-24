@@ -179,7 +179,7 @@ function invCivicCollision(at, inPilot) {
   // isn't that much, through a doorway or between two posts, you still get as close as 35 cm, and are eased back out after, 2 cm at a time.
   function slide(pos,x,z,room = 0.35,round = false) {
     const dx = pos.x-x, dz = pos.z-z, far = Math.hypot(dx,dz);
-    const least = round ? .3 : .35;
+    const least = round ? Math.min(.3, room) : .35;
     if ((!far && room <= .35) || !nearby(x,z,room+Math.abs(dx)+Math.abs(dz))) return;
     let at = [x,z];
     if (far) {
@@ -252,7 +252,7 @@ function invCivicCollision(at, inPilot) {
     if (prev) { removeShape(prev.shape); owned.delete(actor); }
     if (!occupied) {
       const {x,z,h} = actor;
-      owned.set(actor,{x,z,h,shape:worldBox(x,z,h,actor.bus ? 2.54 : actor.van ? 1.98 : 1.96,actor.bus ? 11.1 : actor.van ? 5.1 : 4.44)});
+      owned.set(actor,{x,z,h,shape:worldBox(x,z,h,actor.bus ? 2.54 : actor.fire ? 2.44 : actor.van ? 1.98 : 1.96,actor.bus ? 11.1 : actor.fire ? 7.6 : actor.van ? 5.1 : 4.44)});
     }
   }
   function hideCars(ids) {

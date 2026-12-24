@@ -28,6 +28,16 @@ Nothing here is downloaded until someone opens a model. `build.py` copies this f
 The Logan map, a whole city with its floods, is in `logan/` with a README of its own. It is opened and flown by the
 same code (the third entry in `TOWNS`).
 
+
+## Where to start (24 December 2026)
+
+Ash: "Create a pick list of places to start with small icons that show a ground view look at the place. Add 6 well known spots". Inverloch's
+start card has six picture buttons (`START_SPOTS` and `spotTiles` in `app.html`): the town centre (where you start anyway), the boat ramp, Eagles
+Nest from its lookout, the skate park, the Environment Centre and the for sale house you can walk into (1 Albatross Drive). They're in Settings too,
+under Go to a place, as the start card isn't shown once you've a name and controls. The pictures (`town3d/start/`, 360 x 240, 42 KB for the six) were
+taken in the town from the very spots, 2.2 m up; if a place changes, take its picture again and raise the `?v=` in `spotTiles`. Another town gets
+them by adding its list.
+
 ## How the app uses them
 
 `app.html` (search for `townModelOpen`; the two models are listed in `TOWNS`) opens the weather's 3D view on the
@@ -4906,6 +4916,27 @@ Ash, with a picture of a driveway on Toorak Road that ended 1.5 m short of the k
   that lie along the street, and more than 8 m.
 - **A new house whose driveway stops short** needs that run again, or its own paving taken to the street's edge.
 
+## Inverloch: built driveways, one clean shape each (24 December 2026)
+
+Ash, with a picture of Albatross Drive: "Fix up the driveways around Inverloch". The pieces that joined the built driveways to the street (just above) went up over the footpath,
+down again and up to the kerb, with a dark step down each side, and didn't line up with the paving they carried on from. All 120 are done again; the 2,600 painted ones were right already.
+
+- **The shape** (`tools/inverloch/tidy_drives.py`, after `join_drives.py`): as wide as the paving where it starts, straight sides, opening out 45 cm each side over the last 1.1 m. `join`
+  in `inverloch-driveways.json` is now [colour, how high the paving lies, lines across it from the paving to the street].
+- **One even slope** (`layJoins`): each strip is a string pulled tight over the paving, the footpath and the street's edge. The grass is brought up to its sides in the ground's own
+  material, as the kerbs' is, and you walk up it.
+- **13 more** had a footpath running across on top of them (`UNDER`): the driveway goes over it now, in its own colour. And 9 Oceanic Drive's, where a footpath ends (`ENDS`).
+- **22 Albatross Drive's** reached across 60% of its garage door. It's as wide as the door now (`DOORS`). By eye from the house as it's built here, not surveyed.
+- **No grass across a far-off footpath:** the piece of a painted driveway that goes over a footpath is the ground's own picture, and a phone holds only the nearest four. Past those it was a
+  green patch lying on the path. Each piece shows only while its picture is in.
+- **On a bend** (24 December, after): one corner, on Albatross Drive, reached 65 cm past the kerb, as the street's edge had been taken as a straight line. `tidy_drives.py` pulls any corner that's past
+  the kerb back to it, and puts a 1 at the end of that row, so the town doesn't look further for the street. A test measures every corner against the kerbs' plan. 100 more painted ones were
+  looked at too, picked at random: all right.
+- **To run it again:** `built_paving.js` on the running town, `join_drives.py`, then `tidy_drives.py` (it won't run on its own work: `git show edf4ec5:town3d/inverloch-driveways.json` has what it started
+  from). Then raise the `?v=` of the JSON in `app.html`, which is the start of its sha256.
+- **The drives of the homes for sale** (`sale`, from `sales.py`) are laid the same way.
+- **What it costs:** 32,000 triangles in 48 parts for the whole town, of which only the squares near you are drawn. Worked out once as the town opens (0.25 s in a slow test browser). No pictures.
+
 ## Half the street-parked cars are in driveways, in Moorooka and Inverloch (23 December 2026)
 
 Ash: "Move about 50% of cars in Inverloch and moorooka to be in driveways rather than parked on the side of the road. Leave Logan untouched".
@@ -4949,13 +4980,39 @@ Ash: "Add slightly more detail to business around moorooka. Real detail not inve
   is ours. One 1024-wide picture and one more thing to draw, for the whole street.
 - **To add or fix one:** its line in `DETAILS`, by the name on its sign. `node --test tools/test-inverloch-moorooka-shops.mjs`.
 
+## Inverloch: the junction outside the bakery, and the bakery to size (23 December 2026)
+
+Ash, with a picture of Williams Street coming down to Hopetoun and A'Beckett Streets: "Fix this road", and of the bakery: "Check the size and building layouts near the bakery for
+accuracy. Also the colours used". Checked against Street View of October 2025 ([the junction](https://www.google.com/maps/@?api=1&map_action=pano&pano=vgR-PcvhA5teCo03Xq56vw&heading=215) ·
+[the bakery](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMjMZ_PGvUCeNyAvYJ-PKw&heading=262) · [the corner](https://www.google.com/maps/@?api=1&map_action=pano&pano=atfzrXTI8hlRpWYXmHOeyA&heading=330))
+and the satellite picture of 2026. Linked only: nothing in the game is traced from them, and places and sizes are by eye, good to half a metre or so, fitted to OpenStreetMap's streets and walls (ODbL).
+
+What was wrong, and what it is now:
+
+- **The street was pinched to 8 m outside the bakery** (`town.json`'s two one-way lanes overlap where they part), so the kerbs stuck out into it. It's 13 m: the kerbs in
+  `invCentreFootpaths` stand back where they are, with asphalt out to them (`widen`). `T.kerbs.leave(ring)` keeps the town's own kerbs out of a place that has its own.
+- **Three small grey islands and two green ones.** `town3d/inverloch-junction.mjs` draws all five: the long one in front of the bakery (twice the length it was), the round one with its bluestone
+  planter, and Ramsey Boulevard's gardens. The model leaves its own out (`anOwnIslands`, `apply_own_gardens` in `tools/lidar/model_lidar.py`). A car in the middle of any lane clears them by
+  half a metre or more; the tests check it.
+- **No lines past the bakery.** `LINES` in the same file: the middle down to the island, its painted nose, a bike lane each side up to High Street, dashes past the islands, A'Beckett's middle. The give way
+  lines at Hopetoun and A'Beckett are as they were (the model's and `road-lines.mjs`'s).
+- **The bakery had 8.4 m of its wall; it's 6.4 m,** the agent's 10.5 m. OpenStreetMap's outline runs 4 m past the building's end, over the bakery's yard, so that corner is cut back in
+  `town.json` (building 16; `INV_TOWN` too) and the yard drawn: iron fence, bins, tables, an umbrella. The model knows that building by its middle, which moved (`apply_corner_middle`).
+- **Colours:** Stockdale & Leggo's red band along the verandah, with its name on the black one round the corner and a plain black parapet above; the brick a darker red; brown paving under the
+  verandah; bark, shrubs and tussocks where there was lawn; a coast banksia on the point.
+- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. Its own pictures from 2025 are from before The Nest was built, so how the bays meet its front is a guess.
+- **The Local's wall** has a wave of our own on it. The real one is an artist's, so it isn't copied.
+- **Not checked:** the backs of the shops, how high anything is beyond comparing it with a person or a door, and the exact line of the kerbs.
+
+8,000 triangles in three pieces for the junction, and nothing loads or changes as you play. Tests: `tools/test-inverloch-junction.mjs`, `test-inverloch-williams.mjs`, `test-inverloch-shopping-footpaths.cjs`.
+
 ## Inverloch: Williams Street's shops (23 December 2026)
 
 Ash: "Look for shops on william street and draw them more accurately in inverloch", then "include the bakery". `town3d/inverloch-williams.mjs` has all of them, in place of the model's boxes and made-up fronts:
 
 | | |
 |---|---|
-| 3 | A Slice of Paradise Bakery (the last 8.4 m of the corner building's wall; Stockdale & Leggo has the first 12.5) |
+| 3 | A Slice of Paradise Bakery (6.4 m at the end of the corner building's wall; Stockdale & Leggo has the first 10.5) |
 | 1A | The Nest, with Sunni Rae in it |
 | 1 | Serious Surf Stuff |
 | 9 | the Invy Cafe, Al Mare |
@@ -5011,7 +5068,8 @@ to top of settings", and "'Like Google Maps.' Rather than the word simple". In e
 - **Road** has Lines or No lines in Inverloch, remembered on the device. No lines puts `n: 1` on the stroke (`{k: 2, w, p, n: 1}`): `tidy`, `lines` in `townEditsShim` and
   `tools/town/add_edits.py` know it, and the Worker keeps whatever it's sent. In Moorooka and Logan a drawn road never had any.
 - **Your character** (what you play as, your name and colour, your height) is the first thing in Settings, over New to check.
-- The Simple controls are called **Like Google Maps** on the start card and in Settings.
+- The Simple controls were called Like Google Maps from here, and **Use mouse** since 24 December 2026 (Ash, with the name crossed out: "Call it use mouse"): on the start card, in Settings
+  and in a car's list of keys. A phone has no choice, so it doesn't show there. In the code it's still `gmaps` and `bsSimpleCtl`.
 
 ## Inverloch: the shops' awnings, windows and signs (23 December 2026)
 
@@ -5143,6 +5201,74 @@ middle of a game.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
+
+## Inverloch: what's behind you isn't drawn (24 December 2026)
+
+Ash: "Do a lag check of Inverloch model. What could we remove or optimise for best wins", then "Do 1 2 4 6 ... This is a high risk update". Counted at phone size on Medium, looking four ways from three spots
+in the shops, 1.88 million triangles went to the graphics chip each frame and 0.4 million of them were in view, or near enough to throw a shadow you'd see. The four parts are separate pull requests, **each merged by
+itself and played on Ash's iPhone before the next** (the 14 December rule in `CLAUDE.md`). This is the first.
+
+- **What was wrong:** three.js leaves a piece out only when all of it is off the screen. All the streets were one piece (193,000 triangles), the buildings were 900 m squares, and the pieces
+  `join-parts.mjs` makes are 480 m ones. Its note there says they're light, 250,000 triangles in all; there's a lot more in them now.
+- **Blocks** (`apply_blocks` in `tools/lidar/model_lidar.py`, model `?v=37`): as each piece is made, one with more triangles than a limit is halved across its longer side until every block is under it, or is small. What the app
+  adds: 9,000 triangles, 110 m. Buildings: 12,000, 150 m. Streets and their paint: 16,000, 200 m. Smaller blocks drop more triangles but are more pieces to draw. Handles still work: a part's blocks move, glow and go together.
+- **Left whole:** anything with an `onMesh` (kerbs, driveways, the construction worker's ground), see-through things, and the ground itself.
+
+| Medium, phone size, average of 12 views in the shops | before | now |
+|---|---|---|
+| triangles a frame (with shadows) | 1.92 million | 1.39 million |
+| pieces drawn a frame (with shadows) | 354 | 388 |
+
+The batches, below, more than takes the extra pieces back. Cutting takes about 0.4 s of a 50 s opening in the slow test browser. Test: `tools/test-inverloch-blocks.mjs` (every triangle in one block, unchanged, in the order it was in).
+
+## Inverloch: parked cars and far trees, drawn in batches (24 December 2026)
+
+The second of the four (Ash: "Group parked cars and far trees into bigger batches" was number 2). Merge it once the blocks above are fine on his iPhone.
+
+- **Cars** (`apply_batches` in `tools/lidar/model_lidar.py`, class `anCars`, model `?v=38`): 1,800 cars stand in groups of about 15, each group its own pieces: a quarter of all a phone drew. Each group still picks its level from its own distance, so
+  every car looks as it did, but the groups only hold the cars' places now. All of a kind at a level are drawn as one, 15 pieces at most. The list is written again only when a group changes level or a car is moved, hidden or put back:
+  some KB of numbers, no picture and no shader. `parkedSets` is what to change; never the drawn ones (`anCars`).
+- **Trees** (`anTrees`): they stand in 650 m squares. Where a kind is at its farthest level in all four of a square of squares, one piece made at the start draws them. **How far off a tree changes isn't touched**
+  (Ash, 2 December 2026, chose to leave that).
+- **Checked** on one page, drawn in batches and then a group at a time, 24 views: the same to the pixel in 20 of them, and under 120 pixels of car glass a shade apart in the other four.
+
+| Medium, phone size, average of 12 views in the shops | before both | blocks | and batches |
+|---|---|---|---|
+| triangles a frame (with shadows) | 1.92 million | 1.39 million | 1.46 million |
+| pieces drawn a frame (with shadows) | 354 | 388 | 311 |
+
+(Triangles go up a little: a batch is drawn if any of its cars are in view.) Test: `tools/test-inverloch-batches.mjs`.
+
+## Inverloch: shapes packed smaller (24 December 2026)
+
+The last of the four, and **the likeliest to upset the sticks**: Moorooka's packed normals (#1194) were in the lot that came out on 14 December when the stick dropped. Nobody knows which one did it. So by itself, on Ash's iPhone.
+
+- **`apply_pack`** in `tools/lidar/model_lidar.py` (model `?v=39`): each corner of the buildings and of what the app adds was 36 bytes. Which way it faces is 4 now, not 12, and its colour 8, not 12. Where it is isn't touched. 24 in all.
+- Shapes on the graphics chip: 188 MB to 146 at Medium, 227 to 182 at High. Done once, as each piece is made (0.16 s of a 50 s opening in the slow test browser), never in the middle of a game. The same shaders.
+- Not packed: the ground and the streets (long smooth slopes, where it might show), and shapes under 300 corners.
+
+Test: `tools/test-inverloch-pack.mjs`.
+
+## Inverloch: the wheelie bins (24 December 2026)
+
+Ash: "Check the bin colours are correct for Inverloch", "Also bins are inside the concrete in places". Bass Coast Shire has three: dark green with a red lid (landfill), a yellow lid (recycling) and a green lid (food and
+garden, every week); it has no purple glass bin and in March 2026 asked the state not to make it have one (basscoast.vic.gov.au). The green one was missing. Of the 91 lots of bins, 30 stood on the edge of the street and
+33 were 10 to 44 cm down in what's been laid since. `apply_bins` in `tools/lidar/model_lidar.py` (model `?v=41`) brings them back off it, and the app stands them, and the letterboxes, on top once the paving is down.
+
+## Inverloch: the fire truck, to drive (24 December 2026)
+
+Ash: "Make able to drive fire truck". The brigade's pumper was drawn into the fire station (`inverloch-abeckett-top.mjs`); now it's a ride (`TOWN_RIDES`, `fire: true`, drawn by `townPumperParts`), parked in the
+same open bay. It's `van: true` too, so whatever isn't said for the fire truck goes as it does for the wildlife van. Code 1 and Lights are the SES truck's (`sesSet`). No call-outs. The station's floor goes in after
+the rides, so `T.car.settleFire` sets it down once it has. Coming out, the view stays under the station's roof until the truck's clear.
+
+## Inverloch: no shadows on the plain houses (24 December 2026)
+
+Ash, with a picture of a bare wall with a ragged dark band under its eaves: "From low res buildings remove shadows. Dont do it for nicely styled ones".
+
+- **The model's own** houses, sheds and cabins (`apply_plain` in `tools/lidar/model_lidar.py`, model `?v=40`) go in pieces that take no shadow. The mapped buildings within 420 m of the town centre and the
+  ones drawn by hand are in pieces of their own and keep theirs.
+- **What the app adds:** `bare` in `join-parts.mjs` tells a bare house by its walls (few triangles, big flat pieces) and marks it `noShade`. About 310 of 370. Give a part `styled: true` to keep its shadows whatever its shape.
+- They still throw shadows on the ground and on each other's gardens.
 
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
@@ -5451,11 +5577,29 @@ Ash: "try to render the houses that are for sale in a little more detail".
   the front; it covers whole windows and never the front door.
 - **Which houses:** every ordinary house on a listed block (`"houses"` in `inverloch-sales.json`, written by `sales.py` with where its drives reach and where its letterbox goes). At load each is looked for
   in the model's own list of walls, and one that isn't there (someone has modelled it by hand) is left alone: 81 of 96 are dressed. **Not done:** listings whose house is one of the town's mapped
-  outlines, and those with no house in the town at all.
+  outlines.
 - **Light:** the walls and roofs are four parts for the whole town, 256 x 256 each, their patterns as light as they are dark so a wall keeps its colour from a distance. The rest of a house
   (about 900 triangles) is made when you're within 120 m, one every 0.3 s, about 1 ms each, and let go past 160 m. Nothing's fetched, and there's nothing new to walk into.
 - Walls stand 2.5 cm off the model's and roofs 3 cm, with everything else at its own depth. `tools/flicker/check.js` sees only what's there when it looks, so call `BS.town.sales.houses.make(h)` for
   the ones you want first.
+
+### The homes for sale that weren't in the town (23 December 2026)
+
+Ash said yes to "add houses to the 30 or so for sale blocks that don't have one ... I'd check first which ones are just land for sale". There were 35. Seven had a hand-modelled house already, ten are
+land (six are listed as land; 6 Bennison Way and 24 Lomandra Drive say so on their pages; 2 and 4 Spinosa Drive were already cleared here as vacant), and 46 Treadwells Road's homestead is just past the
+edge of the map. The other **17 are in `tools/inverloch/sale-homes.json`**, with where each came from (`source`) and what's a guess (`note`):
+
+- **`aerial 2025-..`** (ten): where it stands, its size, its roof's shape and colour, read off Esri's World Imagery (Vantor, 23 February and 13 May 2025) laid over the block, and checked with the
+  outline where there is one. Nothing is traced from it and no picture of it is here.
+- **`outline`** (four): from Microsoft's Global ML Building Footprints (CDLA-Permissive-2.0, February 2026 release). The aerial over these is from March 2022, so it wasn't used (Ash: nothing more than two
+  years old).
+- **`listing`** (three): too new for either, or one of a row. The size and levels are the listing's; where it stands on its block is a guess.
+- Levels, floor areas, garages and balconies are from the listings where they give them, read on 23 December. Where one doesn't say how many levels (14 Plover Way, 40 Honeyeater Circuit, 19 Tower Street,
+  75 Karkalla Drive, 54 Bayview Avenue, 2/75 Wonthaggi Road, 4/1 Powlett Street), it's drawn as one. No photos were looked at, so walls, doors and windows are made up. Blocks: Vicmap Property (State of Victoria, CC BY 4.0).
+
+`home()` puts each together as boxes by the model's own rules, and `shell()` draws what the model would have. They aren't in `town.json`: that would mean planning every kerb again. `sales.py` turns the file into
+`homes` in `inverloch-sales.json`, puts their drives in `inverloch-driveways.json` (`sale`, laid just as `join` is: over the footpath, with the kerb dropped), and writes the line in `app.html` that takes
+away the 14 trees and 3 made up sheds in their way. Their walls are solid (`T.invStatic`). **To add one, or put one right, change the file and run it.**
 
 ## Inverloch: the real tide (23 December 2026)
 
@@ -5509,11 +5653,29 @@ edge ran through the RACV resort. It's 2.56 km further west and 1.04 km further 
   cliffs drawn in beds of rock by how steep they are, and three more places (The Caves, Eagles Nest, Shack Bay). The app joins the same lists for traffic and GPS: `invWiderTown`. The beta's
   older model doesn't ask for any of it.
 - **`inverloch-coast.mjs`**: Eagles Nest (as long, wide and high as the LiDAR has it, its two spires shaped by eye from photos), the wall and four hollows at The Caves (one is OpenStreetMap's cave, the
-  others are by eye), the stairs at Eagles Nest and Shack Bay, the lookout, the shelter, a sign at each car park. You can't walk through the rock.
+  others are by eye), the stairs at Eagles Nest and Shack Bay, a sign at each car park (the lookout is `inverloch-lookout.mjs`'s now). You can't walk through the rock.
 - **On a phone** (iPhone size, medium): about 9 MB more pictures and 3 MB more shapes on the graphics card, 17 MB more in the page. All of it loads before you start: nothing big arrives in
   the middle of a game. **Not confirmed on Ash's iPhone yet: if the stick drops, take `wider:` out of `TOWNS.inv` first** (the old edges come back, and `inverloch-coast.mjs` isn't loaded).
 - **Not done:** the Layers button's heat and moisture stop at the old edge. No kerbs, hydrants or street numbers out there.
 
+## Inverloch: Eagles Nest's 2026 lookout, the RACV resort, and the foreshore caravan park (23 December 2026)
+
+Ash: "Polish the lookout to eagles nest, the carpark near it and the RACV club", then "Add the caravan park to Inverloch". Three modules on one small kit (`west-kit.mjs`: walls, roofs, glass, rails, bushes,
+paths that lie on the ground), each a few draws, all made as the town loads and nothing after.
+
+| Module | What it draws | Where it's from |
+| --- | --- | --- |
+| `inverloch-lookout.mjs` | the walkway and deck (you walk on them: `deckAt`), lawns, gravel, the round of concrete, the second lookout, the headland's scrub | the Sentinel-Times' photos of 9 September 2026 and Parks Victoria's drawing, looked at; the path is OpenStreetMap's |
+| `inverloch-racv.mjs` | the main building, wings, 19 cabins, 23 villas, playground, pillow, planting | a satellite picture of 27 January 2026 for where; the resort's own photos, looked at, for how |
+| `inverloch-caravan-park.mjs` | 72 vans, 19 tents, tracks, six buildings, trees, sign | OpenStreetMap for the park; a satellite picture of 23 February 2025 for where each van and building was |
+
+- **The car parks** (Eagles Nest, RACV front, RACV east) are in `tools/inverloch/lots.py` with the rest. It knows the wider ground's cars now, to tidy them.
+- **What the model had there:** its boxes for the villas are left out by `gone` (so no roof after them changes colour), houses, cabins and trees by `pins` and `clearings`. If a cabin or villa moves,
+  run `python3 tools/inverloch/racv_trees.py`.
+- **Not in it, or not known:** the artwork at the lookout (it's the artists' own) and the shelter due there in late October 2026 (no photo found); where the second lookout and the round of concrete are is
+  worked out from one photo from the air (3 m or so). Heights at the RACV are by eye. The long building by its courts is still the model's own. In the caravan park, which building is which, what each van looks
+  like and which way it points are made up; the picture is nearly two years old.
+- About 106,000 triangles in all, in 11 draws. **Not confirmed on Ash's iPhone yet.** To take one out, leave its import out (`looking`, `resorting`, `camping`).
 ## Inverloch: inside the arcade at 10 A'Beckett Street (23 December 2026)
 
 Ash, with a picture from the street: "try to render inside this arcade, look for photos online"; then "free choice is not there anymore" and "for 3d modelling always ignore sources more than 2
@@ -5579,7 +5741,7 @@ Ash: "remove start now, let it load a little longer so its not jittery on start"
 
   (The test browser has no graphics chip and takes many seconds over what a phone does in one, so "now" was counted with the time limits lifted. On a phone that needs more than 15 s, the rest still
   comes after.)
-- **It waits, in this order,** all in `townModelOpen` (`app.html`): the switch to sharp graphics (`T.pair.sharpening`), then the town really drawn behind the picture (`#exBoot` hides everything under
+- **It waits, in this order,** all in `townModelOpen` (`app.html`): the switch to sharp graphics (`T.pair.sharpening`) and Inverloch's Glade (`T.gladeLoad.busy`, up to 10 s), then the town really drawn behind the picture (`#exBoot` hides everything under
   the loading screen, and in the test browser a hidden canvas's frames looked smooth when they weren't), then one look all the way round (`T.lookOff`, drawn only: the player doesn't turn, and not in Logan), then 2 s with no hitch.
 - At least 5 s, and never more than 15 s, after "Nearly there". No button. If Ash says it sticks again (3 December 2026, "spinner sticks often"), `LOAD_MAX` is the one to bring down.
 - **Nothing new runs once you're playing:** it's the same work, sooner. If the Move stick drops after this, it's still one to rule out.
@@ -5623,6 +5785,35 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
   east the pictures don't show the bays, only cars between the branches.
 - Run again after it: `tools/inverloch/kerbs.py`, `tools/inverloch/road-lines.mjs` (no change) and `tools/walkers/inverloch_walks.py` then `arcade_line.mjs`, so people walk along the new path.
 
+## Inverloch: nothing coming up through anything else (23 December 2026)
+
+Ash, with a picture of A'Beckett Street west of Alma Street: "look around inverloch for random artifacts like this one. fix accordingly". Old concrete was coming up through new
+grass in jagged bits. Every flat thing within 80 cm of the ground (2.4 million triangles) was looked at from above for places where one goes through another of a different
+colour: about 950 bigger than 0.05 square metres, in five kinds.
+
+- **A'Beckett Street's grass** (`lawn` in `invCentreFootpaths`) was one flat piece every 5 m, 33 cm over the ground, on concrete that's 21 to 39 cm over it. It's laid on the concrete as it
+  really lies.
+- **Paving with the ground coming up through it:** driveways, yards, patios. They're laid flat or from corner to corner, and the ground bulges in between. `anSettle`, in the model
+  (`apply_settle` in `tools/lidar/model_lidar.py`), looks at every piece the app adds and lifts it to just over the ground where the ground comes through, and nowhere else. So a new
+  driveway is right without anyone doing anything. **Not one with an `onMesh`**: check those yourself.
+- **Verandah floors** on about 450 of the model's houses were level with the ground under the middle of the house, so on a slope half of it was under the lawn (`apply_decks`).
+- **The road through the kerb's channel,** 355 places: the channel goes up over it (`build` in `inverloch-kerbs.mjs`). It's about 0.3 s more of the opening in the slow test browser.
+- **Scraps in the ground pictures:** 42 slivers and worms of old concrete and asphalt, and hairlines of grass between two drives (`tools/ground/inverloch/scraps.py`).
+- The Inlet's dining deck is 28 cm higher: The Esplanade, 47 cm over the ground there, came up through its boards.
+
+**On a computer it was worse, about 4,000 places, and the kerbs were gone.** "One ground for the whole visit", below, was found and fixed the same night in another chat, and its ground is the one
+kept. This adds to its fix for the kerbs: the first town's materials get the haze a second time in the next town, and then the shader doesn't compile and nothing's drawn, so the grass up to the
+kerbs and the driveways over the footpaths wait, unseen, until they have the new town's ground (`fresh` in `inverloch-kerbs.mjs` and `inverloch-driveways.mjs`).
+
+The new driveways at the top of A'Beckett Street had the old concrete footpath as a pale line across them. Over the model's own concrete they take their height from it (`clear` in
+`inverloch-abeckett-top.mjs`), and a drive starts as high as the way over the path ends and comes down in 2 m (`down`), so there's no step across it.
+
+Since the coast out to Shack Bay went in, the grass up to the kerbs had the ground picture from there, stretched, wherever the plan leaves the ground to the picture. `earth()` in both files takes the piece
+with the middle of the town in it.
+
+**`tools/flicker/poke.js` finds them.** Run it after adding a lot of paving, at `medium`, `high` and `swap` (the change from Low to High). Some of what it lists is meant: shrubs, and paving that goes in under
+a lawn at its edge. Left as they are: the grass up to a kerb lies over the first hand's width of some driveways and paths. Tests: `tools/test-inverloch-poke.mjs`.
+
 ## Inverloch: Market day stays how Ash leaves it (23 December 2026)
 
 Ash: "If I turn the market on in Inverloch, leave it on. For all players to see. And vica versa".
@@ -5634,6 +5825,19 @@ Ash: "If I turn the market on in Inverloch, leave it on. For all players to see.
 - New for the sticks: with the market left on, the stalls now go up by themselves as you come to the Glade (9 ms on a slow test machine, once). If a
   stick drops near the Glade, turn Market day off first, then take this out.
 - `node --test tools/test-inverloch-market-day-shared.mjs`.
+
+## Inverloch: the Glade goes in behind the loading screen (24 December 2026)
+
+Ash: "Build the Glade market before play starts" was number 4 of the lag check. You start 270 m from the Soundshell and the Glade was fetched at 250, so it always went in as you walked your first 20 m, in one hitch.
+
+- **`T.gladeLoad.early()`** starts it as the town comes up behind the loading screen, which waits for it (`busy`) but never past its own 10 s. If it isn't in by then, or can't be fetched, it goes on as it used to. Market day is asked for
+  at the same time, and the stalls go up there too if the answer's in time.
+- **Picking the stalls' sites** was most of the hitch: about a tenth of a second, 65 sites against every path, wall and each other. A circle round each rules nearly all of it out first: 10 to 20 times quicker, the same 65 sites.
+- It costs everyone the Glade's 550 KB (before it's compressed), even if they never go there.
+- **This changes what loads at the start,** so it's one for Ash's iPhone, by itself. It was joined with [#1498](https://github.com/Ashley-Pettit/3dModels/pull/1498) (the steadier start) the same day: the loading screen
+  waits for the Glade and the sharp graphics, then has its look all the way round, so the Glade's in that too.
+
+Tests: `tools/test-inverloch-glade-lazy.mjs`, `tools/test-inverloch-market-sites.mjs`.
 
 ## Inverloch: one ground for the whole visit, and nothing sunk in the paving (23 December 2026)
 
@@ -5679,3 +5883,53 @@ Ash: "With the houses that are for sale use photos to do the inside of just one 
 - **On foot indoors** (`T.openHouse.holds`): 0.4 of the usual pace, eyes at 1.7 m, a small hop, first person only, the view starts at 10 cm and you can get within 30 cm of a wall (`bsRoom`, `bsNearWall`), since the doorways are 90 cm.
   `slide`'s `round` (`src/explore/collision.mjs`) goes round a doorway's corner where it used to stop dead. The "stuck" helper is left out in there: it thought you were inside the walls and threw you across the house.
 - **Tests:** `tools/test-inverloch-open-house.mjs` walks from the footpath into every room at 35 cm off the walls, and checks there's nowhere you can get into a wall.
+
+**Getting round it (24 December 2026).** Ash: "That needs work, I can't walk around it", then "Sorry in hindsight I can walk around it fine now", then "Continue for testing". What was
+found by playing it at 60 frames a second at phone size: a stick got through a doorway 94 times in 100 when it was a bit off line, and a tap got you to what you'd tapped 26 times in 100,
+because it was taken as the ground behind the wall and walked at in a straight line. Now:
+- *Taps* (`tap`, `spot`, `way`, and `pick` and `route` which need no model, in `inverloch-open-house.mjs`): the first wall, window, thing or floor along the tap, the nearest place to stand
+  on your side of it, and the way there on a 10 cm map of the house and a strip round it (0.5 MB, made while the town loads). `F.goTo.via` in `app.html` is the corners to go by, walked by
+  `bsGoVia`, which turns the view with you instead of the street's big turn. Only when the way there touches the house or it's in between; every other tap is as it was. 99 in 100 now; the
+  others are taps on the for sale sign, which put its card up.
+- *Doorways*: some 10 to 15 cm wider where the wall had room, you can stand 18 cm from a wall in there (it was 30, and the view starts at 7 cm, not 10), and caught on a door frame you're
+  taken along to the doorway if it's within half a metre (`bsToDoor`). Up against a wall in there you're no longer taken for stuck (`bsUnstick`).
+- *The view* opens out to 54 degrees across on a phone held upright (it's 37 in the street), coming on over the last 2 m to a door (`bsHouseLens`, `wide`).
+- *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift.
+- The laundry had no wall to the garage, and brick on the inside of its wall to the kitchen. Walls that face different ways are further apart in shade, so corners and doorways show.
+
+## Inverloch: a clear way along A'Beckett Street, from the fish and chip shop to the dentist (24 December 2026)
+
+Ash, with a picture outside Inlet Fish & Chips: "In real life I can walk down this footpath. Check the footpaths of a Beckett street from the fish and chip shop to the dentist. There is always a
+clear place for pedestrians to walk. Even if there are tables."
+
+Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, and what stops you. The widest way through, before and after:
+
+| | before | after |
+|---|---|---|
+| Fish and chip side, past what you see | 0.8 m | 1.8 m |
+| Pub side, past what you see | 0.6 m | 1.4 m, between the red chairs and the garden bed at x -155; 1.5 m or more everywhere else |
+| Solid posts with nothing drawn there | 8 | 0 |
+
+- **Inlet Fish & Chips** (`inlet()` in `townModelExtras`): the tables stood side on in the middle of the path. In Ash's Street View pictures they're end on to the glass, the umbrellas folded between them, the bin at
+  the kerb, and the sign tower's posts by the wall and out near the kerb, so you walk outside the tables and under the tower. Still nothing solid about the tables.
+- **By the fenced block:** a street tree stood in the middle of the path with a street light inside it. The pictures show no tree there, so it's gone (`INV_TOWN.t`), and the light is at the kerb.
+- **Posts you couldn't see:** the town centre leaves out what belongs to a building it doesn't draw, but asked only whether a post was in the block. `block.stands` asks both the same question.
+- **What you stand on:** the pub's walkway counts right up to the wall (`up` on a slab), where you dropped 30 cm through the brick band, and a seam up to 30 cm wide between two slabs is paving too.
+- **The people:** `inverloch-walks.json` worked out again (`tools/walkers/inverloch_walks.py`, then `arcade_line.mjs`), so they walk past the fish and chip shop, where their way used to break.
+
+## Inverloch: footy on the oval and netball on the court (24 December 2026)
+
+Ash, with a picture of a netball game and one of a footy game: "Add these uniforms to the people and make them play. Remove the other people from the area or move to around the field.
+Keep it low memory", then "They don't need to play properly".
+
+- `town3d/inverloch-players.mjs` (`T.players`): eighteen a side on the Recreation Reserve's oval, seven a side on the court nearest the pavilion. They run, kick, mark, pass, defend and shoot, in a
+  loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
+- **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
+  **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
+- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+- **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
+  a graphics chip); the letters within 60 m. No listeners and nothing to load later.
+- **The plane** stays on the oval. They go round it, and nothing about them is solid, so you can still take off.
+- A model swapped in later has a new scene: `frame` sees that and makes them again in it.
+
+Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.

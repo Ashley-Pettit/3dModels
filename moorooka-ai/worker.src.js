@@ -5,9 +5,13 @@
 // Build BUILD_ID
 
 const KNOWLEDGE = /*KNOWLEDGE*/;
+const EVENTS = /*EVENTS*/;            // the dated events from data.js, for soonLine below
 const MODEL = "claude-haiku-5-5";     // free for everyone. Premium (a stronger model for signed-in, paying people) isn't built:
                                       // when it is, choose the model here on the server after checking the payment, never from the page.
 const MAX_MSGS = 10, MAX_CHARS = 1500;
+// Haiku 5.5 thinks before it answers unless told not to, and that counts towards max_tokens. At 1,200 some questions were all thinking and no
+// answer ("Nothing came back", 24 December 2026), so answers get more room and a light touch, and the short job drafts don't think at all.
+const ANSWER = {max_tokens: 4000, output_config: {effort: "low"}}, DRAFT = {max_tokens: 1000, thinking: {type: "disabled"}};
 // The throttle: how many questions one visitor (by IP address) may ask.
 const LIMIT_PER_HOUR = 20;            // in any hour
 const LIMIT_PER_DAY = 100;            // in any 24 hours
@@ -212,7 +216,7 @@ async function askJson(env, ctx, system, text) {
     let res; try {
       res = await fetch("https://api.anthropic.com/v1/messages", {method: "POST",
         headers: {"content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01"},
-        body: JSON.stringify({model: env.MODEL || MODEL, max_tokens: 700, system, messages: [{role: "user", content: text}]})});
+        body: JSON.stringify({model: env.MODEL || MODEL, ...DRAFT, system, messages: [{role: "user", content: text}]})});
     } catch { continue; }
     if (!res.ok) { if (res.status < 500 && res.status !== 429) return null; continue; }
     const out = await res.json();
@@ -403,7 +407,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     const now = body.now && typeof body.now === "object" ? {title: String(body.now.title || "").slice(0, TITLE_MAX), details: String(body.now.details || "").slice(0, DETAILS_MAX), cat: String(body.now.cat || "").slice(0, 40),
       suburb: String(body.now.suburb || "").slice(0, 40), price: cleanPrice(body.now.price), per: body.now.per === "hour" ? "hour" : "job"} : null;
     const home = MEET.suburbs.includes(body.suburb) ? body.suburb : "Moorooka";   // where they posted from last, sent by their phone
-    const none = () => bad(offer ? "Say what you can do, like \"I mow lawns on weekends, $50\"." : "Say what you need done, like \"Mow my lawn this Saturday, $60\".", 422, "not_a_job");
+    const none = () => bad(offer ? "Say what you can do, like \"I mow lawns on weekends, $100\"." : "Say what you need done, like \"Mow my lawn this Saturday, $100\".", 422, "not_a_job");
     if (rough.length < 3) return none();
     const d = await askJson(env, ctx, `You write posts for a local jobs board in Moorooka, Brisbane. ${now ? `Below is ${offer ? "a neighbour's post offering a service" : "a neighbour's post for a job they want done"} and the change they want. Make that change and keep everything else as it is.` : `A neighbour has described ${offer ? "a service they offer" : "a job they want done"}.`}
 Reply with one JSON object and nothing else: {"title": "...", "details": "...", "cat": "...", "suburb": "...", "price": number or null, "per": "job" or "hour"}.
@@ -442,9 +446,24 @@ Reply with one JSON object and nothing else: {"title": "...", "details": "...", 
   return bad("Method not allowed", 405);
 }
 
+// Today's date in Brisbane, like 2026-12-24.
+const brisDay = now => new Date(now + 10 * HOUR).toISOString().slice(0, 10);
+
+// The next two weeks from EVENTS, worked out here so the AI never has to do sums with dates. Sent with each question.
+function soonLine(now){
+  const today = brisDay(now), plus = n => brisDay(now + n * DAY), say = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-AU", {timeZone: "UTC", weekday: "long", day: "numeric", month: "long"});
+  const wd = new Date(today + "T00:00:00Z").getUTCDay(), sat = wd === 0 ? plus(-1) : plus(6 - wd), sun = wd === 0 ? today : plus(7 - wd);
+  const mins = t => { const m = t.match(/^(\d+)(?::(\d+))?(am|pm)$/); return (m[1] % 12 + (m[3] === "pm" ? 12 : 0)) * 60 + +(m[2] || 0); };
+  const gone = (d, to) => Date.parse(d + "T00:00:00+10:00") + mins(to) * 60000 <= now, last = plus(14);
+  const on = EVENTS.flatMap(e => e.dates.filter(([d]) => d >= today && d <= last && !gone(d, e.to)).map(([d, end]) => ({d, m: mins(e.from), s: `- ${say(d)}, ${e.from} to ${e.to}: ${e.title}, ${e.where}. ${e.web}${end}`, e})))
+    .sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.m - b.m);
+  const we = on.filter(x => x.d === sat || x.d === sun).map(x => x.e.title);
+  return `This weekend is ${say(sat)} and ${say(sun)}. ${we.length ? `From EVENTS COMING UP, this weekend has: ${we.join(", ")}.` : "Nothing in EVENTS COMING UP falls on this weekend."}\n`
+    + (on.length ? `EVENTS COMING UP in the next two weeks:\n${on.map(x => x.s).join("\n")}` : "Nothing in EVENTS COMING UP falls in the next two weeks.");
+}
+
 // Throttle: one visitor can't flood the AI. The page shows these messages as they are (type "visitor_limit").
 // Returns a refusal to send, or null when the question may go ahead (and counts it).
-const brisDay = now => new Date(now + 10 * HOUR).toISOString().slice(0, 10);
 async function throttle(env, ip, h){
   const now = Date.now();
   const list = (hits.get(ip) || []).filter(t => now - t < DAY);
@@ -577,8 +596,8 @@ export default {
 
     const stamp = new Date().toLocaleString("en-AU", {timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit"});
     const payload = (withSearch) => ({
-      model: env.MODEL || MODEL, max_tokens: 1200, stream: true,
-      system: [{type: "text", text: KNOWLEDGE, cache_control: {type: "ephemeral"}}, {type: "text", text: `Right now it is ${stamp} in Brisbane.`}],
+      model: env.MODEL || MODEL, ...ANSWER, stream: true,
+      system: [{type: "text", text: KNOWLEDGE, cache_control: {type: "ephemeral"}}, {type: "text", text: `Right now it is ${stamp} in Brisbane.\n${soonLine(Date.now())}`}],
       messages: msgs,
       ...(withSearch ? {tools: [{type: "web_search_20250305", name: "web_search", max_uses: 3,
         user_location: {type: "approximate", city: "Brisbane", region: "Queensland", country: "AU", timezone: "Australia/Brisbane"}}]} : {})

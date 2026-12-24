@@ -1,0 +1,21 @@
+{
+ "runs": 3,
+ "hold": 10,
+ "only": "one thumb,both at once,look held,taps,touch beside the thumb",
+ "ways": "",
+ "sets": [
+  {
+   "name": "inverloch",
+   "image": "macos-26",
+   "towns": "inverloch",
+   "builds": "origin/main"
+  },
+  {
+   "name": "others",
+   "image": "macos-26",
+   "towns": "moorooka,logan",
+   "builds": "origin/main"
+  }
+ ],
+ "note": "the usual check: the live version in all three towns"
+}

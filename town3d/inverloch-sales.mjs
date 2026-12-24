@@ -5,7 +5,7 @@
 // Which they are, their links and where the boards stand come from inverloch-sales.json, written by tools/inverloch/sales.py: change them there.
 // Each board has its street number on it, so it's plain which house it's for (Ash: "right now its hard to know which of 2 properities are for sale").
 // The board is a drawing of our own: no agency's colours, logo, photos or wording, and nobody's name.
-import { installSaleHouses } from "./inverloch-sale-houses.mjs?v=1";  // (their houses, in a little more detail: raise this when that file changes)
+import { installSaleHouses } from "./inverloch-sale-houses.mjs?v=3";  // (their houses, in a little more detail: raise this when that file changes)
 export const CLOSE = 8;    // how close you have to be for its card (m from the board: it's a little way in from the footpath)
 export const REACH = 45;   // how far off a click on one walks you up to it (Simple controls, as for a shop)
 export const ABOVE = 18;   // how high up you have to be for the pins (m over the ground)

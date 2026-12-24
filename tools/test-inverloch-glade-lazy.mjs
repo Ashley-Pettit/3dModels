@@ -68,6 +68,18 @@ test('the Glade is fetched within 250 m of the Soundshell, once the loading scre
   assert.equal(w.calls.get, 1, 'only once');
 });
 
+test('as the town opens it goes in behind the loading screen, wherever you start, and the screen waits for it', async () => {
+  const w = setup(); let asked = 0, followed = 0; w.T.marketDay = { refresh: () => { asked++; }, follow: () => { followed++; } };
+  w.at(-185, -354); assert.equal(w.load.busy(), false);
+  w.load.early(); await w.settle(); assert.equal(w.calls.get, 0, 'only behind the loading screen');
+  w.ctx.exLoad = {}; w.load.early(); assert.equal(w.load.busy(), true); w.load.early(); await w.settle();
+  assert.equal(w.calls.get, 1, 'once'); assert.equal(w.T.glade, w.layout); assert.equal(w.load.busy(), false); assert.deepEqual([asked, followed], [1, 1], 'and the market with it');
+  w.ctx.exLoad = null; w.at(20, -190); w.tick(600); await w.settle(); assert.equal(w.calls.get, 1, 'not again when you get there');
+  assert.ok(/T\.gladeLoad\?\.early\?\.\(\)/.test(host) && host.includes('if (!drawn && !T.pair?.sharpening && !(T.gladeLoad?.busy?.() && at - onAt < GLADE_MAX)) {') && /GLADE_MAX = 10000\b/.test(host)
+    && host.includes('if (at - onAt > LOAD_MAX || drawn && '), 'the loading screen starts it, waits for it for 10 s at most, and never lasts past its own limit');
+  const f = setup({ fail: true }); f.ctx.exLoad = {}; f.load.early(); await f.settle(); assert.equal(f.load.busy(), false, "a file that can't be fetched holds nothing up"); assert.equal(f.T.glade, undefined);
+});
+
 test('it waits for a race or a T-rex fight to finish', async () => {
   const w = setup(); w.at(20, -190);
   w.T.race = { active: () => true }; w.tick(600); await w.settle();
