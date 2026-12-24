@@ -149,7 +149,8 @@ def bays(r):
 
 def lot(name, source, at, rows, kerbs=(), beds=(), strokes=(), shapes=(), slabs=(), canopy=None, ways=(), sweep=(), solid=(), clear=5.8):
     """source: what it's laid out from. at: its middle. kerbs: [points (x, z, corner radius), what's behind it, a point on the driving side if both sides are sealed].
-    beds: gardens (bed()). strokes: painted lines [a, b, width]. shapes: arrows' heads. slabs: concrete laid on the ground, a crossing over the verge. canopy: a servo's
+    beds: gardens (bed()). strokes: painted lines [a, b, width]. shapes: arrows' heads. slabs: concrete laid on the ground, a forecourt or a crossing over the verge (as far as the back of the road's
+    kerb; then put it in LAID, in kerb_drops.py, which lowers the kerb). canopy: a servo's
     outline, whose pad the model lays. ways: a point in the street outside each way in. sweep: the ground to clear of badly parked cars. solid: walls the survey doesn't have.
     clear: metres to drive in behind a bay"""
     LOTS.append(dict(name=name, source=source, at=at, rows=list(rows), kerbs=[list(k) + [None] * (3 - len(k)) for k in kerbs], beds=[dict(b) for b in beds], strokes=[list(s) for s in strokes], shapes=[list(s) for s in shapes],
@@ -244,7 +245,7 @@ F6, F8 = Frame((-195.3, -480.32), (-192.47, -465.49), (-180, -475)), Frame((-192
 lot("102 to 108 Beaudesert Road", "rule", (-170, -480),
     [row(E2, .5, .2, 5.6, 14, fill=.4), row(LV, .1, .2, 5.6, 3, accessible=(0, 2), hatch=(1,), size={1: 2.4})],
     beds=[bed(E2, [(37.05, .32, .2), (42.35, .32, .3), (42.35, 4.9, 1.2), (37.05, 5.2, .9)], 7, [(39.9, 2.6, 5)], 4), bed(E2, [(1.4, 15.55, .5), (11.7, 15.85, .5), (11.7, 17.05, .2), (1.4, 16.8, .2)], 5, tufts=4)],
-    slabs=[[f(-.2, -1.25), f(-.8, -3.55), f(4.8, -3.55), f(4.2, -1.25)] for f in (F6, F8)],
+    slabs=[[f(-.2, -1.25), f(-.8, -3.76), f(4.8, -3.76), f(4.2, -1.25)] for f in (F6, F8)],
     ways=[(-205, -496.5), (-202.5, -478.8), (-199.5, -464)], sweep=[(-158.4, -501.6), (-178.6, -498.4), (-179.2, -500.6), (-196.4, -498), (-197.4, -481), (-192.9, -456), (-168.2, -457), (-150.4, -457.6), (-155.8, -487.8)])
 
 # ---- the chemist's, 114 to 120 Beaudesert Road. From Google's view from straight above (marked 2026, with no date for when it was
@@ -278,7 +279,7 @@ WO = Frame((-170.05, -367.45), (-170.55, -370.05), (-160, -369))  # along the ba
 lot("The ward office, 122 Beaudesert Road", "picture", (-165, -371),
     [row(WO, 0, 0, 5.0, 2, w=2.65, fill=.5)],
     kerbs=[([(-173.3, -363.7), (-172.4, -364.2, .5), (-175.1, -378.8, 1.2), (-164.2, -380.7)], "lawn")],
-    slabs=[[(-172.5, -364.3), (-175.1, -378.7), (-156.2, -382.0), (-155.95, -380.3), (-153.85, -368.0), (-153.3, -362.1), (-164.2, -360.05), (-165.3, -361.05), (-172.9, -359.6), (-173.5, -363.6)], [(-175.2, -366.0), (-178.2, -366.5), (-177.4, -360.3), (-174.4, -360.5)]],
+    slabs=[[(-172.5, -364.3), (-175.1, -378.7), (-156.2, -382.0), (-155.95, -380.3), (-153.85, -368.0), (-153.3, -362.1), (-164.2, -360.05), (-165.3, -361.05), (-172.9, -359.6), (-173.5, -363.6)], [(-175.2, -366.0), (-178.4, -366.5), (-177.2, -360.35), (-174.4, -360.5)]],
     ways=[(-181, -362.5)], sweep=[(-173, -360), (-175.5, -379), (-156, -382.5), (-153, -362)],
     solid=[[(-165.2, -360.9), (-165.2, -360.7), (-172.6, -359.3), (-172.7, -359.5)], [(-141.3, -364.2), (-139.5, -354.7), (-162.3, -350.4), (-164.1, -359.9)]])
 
@@ -308,7 +309,7 @@ lot("Snap Fitness, off Mayfield Road", "rule", (-39, -171),
     [row(G9, .9, .4, 5.8, 7, accessible=(0,), hatch=(1,), size={1: 2.4}, fill=.6), row(H2, .7, .4, 5.8, 2, fill=.5)],
     kerbs=[([(-48.0, -185.4), (-43.8, -184.75)], "path", (-45, -183)), ([(-36.2, -183.5), (-15.4, -179.8)], "path", (-30, -180))],
     beds=[bed(Frame((-36.2, -183.5), (-15.4, -179.8), (-30, -178)), [(7.6, .3, .3), (20.2, .3, .6), (20.2, 2.9, .6), (7.6, 2.9, 1.2)], 9, [(11, 1.6, 5), (17, 1.6, 4.6)], 6)],
-    slabs=[[(-43.6, -184.6), (-44.5, -191.3), (-35.5, -189.75), (-36.6, -183.4)]], ways=[(-41, -194)], sweep=[(-48, -185), (-15, -179.5), (-15, -177), (-29, -176), (-31, -165), (-38, -157), (-42, -157), (-50.9, -173.4)],
+    slabs=[[(-43.6, -184.6), (-44.14, -191.07), (-35.94, -189.63), (-36.6, -183.4)]], ways=[(-41, -194)], sweep=[(-48, -185), (-15, -179.5), (-15, -177), (-29, -176), (-31, -165), (-38, -157), (-42, -157), (-50.9, -173.4)],
     solid=[[(-50.6, -185.8), (-60.6, -188.4), (-71.2, -183.5), (-69.2, -176.0), (-57.1, -151.4), (-52.1, -153.9), (-40.1, -156.5), (-40.8, -152.1), (-50.9, -173.4), (-48.2, -185.4)], [(-46.5, -149.5), (-43.1, -118.1), (-21.3, -113.2), (-20.3, -144.2)]])
 
 # ---- behind Moorooka Mall, 139 to 147 Beaudesert Road, off Radburn Lane. By rule: four bays against the long wall, straight in from the lane, and a garden in the corner behind them
