@@ -13438,7 +13438,7 @@ const handle = async (m, post) => {
   // Water's mains and hydrants, and Tide keeps its own button, being a slider; Moorooka's Layers are the flood, the property and the street,
   // its Pipes the stormwater, sewer and water, where it had a Flood button and What's here)
   const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Layers: properties for sale and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
-    moo: { svc: "Pipes: stormwater, sewer and water, and what's under where you are", eo: "Layers: flood, lots, zoning, heritage, power, the street, parks and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
+    moo: { svc: "Pipes: stormwater, sewer and water, and what's under where you are", eo: "Layers: homes for sale, flood, lots, zoning, heritage, power, the street, parks and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
     // Logan's top bar (Ash, 12 December 2026: "Restructure this menu in logan to make as much sense as possible", then "Flood could be
     // moved into a menu. Satitile is okay but could be better. The pipes contains things that aren't pipes. So we need some kind of a menu
     // that contains things"): Pipes is the pipes (water, sewer, stormwater); Layers, the Satellite button renamed, holds the rest (the
@@ -13478,7 +13478,7 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=20", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=21", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=86"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -14175,6 +14175,7 @@ const handle = async (m, post) => {
       try { T.bowls?.swapped?.(); } catch {}  // what was shaped to the old model's ground is made again on this one's (Moorooka's road medians)
       try { T.gps?.swapped?.(); } catch {}  // older models need the line re-laid over their new ground
       try { T.svc?.swapped?.(); } catch {}  // (and Logan's Services)
+      try { T.sales?.swapped?.(); } catch {}  // (and the for sale signs)
     };
     let activeQuality = first, pendingQuality = null;
     const currentTown = () => !dead && BS.town === T;
@@ -20926,8 +20927,10 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
-      .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; }) : null;
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+      .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=4d421256", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
@@ -23386,7 +23389,7 @@ const handle = async (m, post) => {
         // view about a quarter less than the same tap does in Inverloch. Ash, 24 December 2026: "Apply the same pivot rules from Inverloch to moorooka")
         if (cfg.place === "moo" && !m.fov) m.fov = () => window.anCam?.fov || 60;
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
-        if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click() }); } catch (e) { T.sales = null; console.warn("Inverloch: the for sale signs could not be added", e); }
+        if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click() }); } catch (e) { T.sales = null; console.warn("Town model: the for sale signs could not be added", e); }
         if (houseAsset && m.addParts) try { T.openHouse = houseAsset.installOpenHouse(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { T.openHouse = null; console.warn("Inverloch: 1 Albatross Drive could not be added", e); }
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
@@ -23703,6 +23706,7 @@ const handle = async (m, post) => {
   // ground's rugby posts go by the middle of the ground)
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
+    "moorooka-community-centre.mjs?v=1",  // 40 Gainsborough Street: the hall, its wings and house, the front wall and both drives
     "moorooka-station.mjs?v=2",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
     "moorooka-workshops.mjs?v=1",  // the workshops off Ipswich Road: Kensal Street
@@ -23755,7 +23759,7 @@ const handle = async (m, post) => {
       rollers: [[2.0, 8.2, 3.5, "#cfd2d4", true], [9.4, 14.6, 3.5, "#cfd2d4", true]], awnings: [[1.4, 15.2, 3.9, 1.8, "#5d6268"]], shops: [{ t: "Auto Masters", sub: "SERVICE & REPAIR CENTRE", w: 20.0, c: ["#ffd91a", "#1a1a1a"], frame: "#d1202a" }] },
     { kind: "row", addr: "398 Tarragindi Road", a: [664.5, 85.7], b: [658.4, 137.6], n: [-0.9932, -0.1167], kerb: 8.96, across: 18.36, wall: "#ded8ca", fascia: "#2f2b28", shops: [{ n: "Ray White", w: 5, c: ["#ffe512", "#1d1d1d"], what: "Real estate" }, { n: "Vizzeto Woodfire", w: 10, c: ["#1d1d1d", "#e8a33c"], what: "Woodfired pizza", jump: true }, { n: "Go Thai", w: 9, c: ["#6a1b9a", "#ffffff"], what: "Thai" },
       { n: "Todd and Pup", w: 9.3, c: ["#f3efe6", "#2b2b2b"], what: "Cafe" }, { n: "Fade Out", sub: "STUDIO", w: 4.5, c: ["#111111", "#ffffff"], what: "Barber" }, { n: "Sheesh Mahal", w: 10, c: ["#8a1c1c", "#f2c230"], what: "Indian restaurant", jump: true }, { n: "BWS", w: 4.5, c: ["#e2231a", "#ffffff"], what: "Bottle shop" }, { n: "Equilibrium Rehab", w: 5, c: ["#ffffff", "#2e7d6b"], what: "Physio" }] },  // (Ray White, Fade Out and BWS in with them: Google Maps, 18 November 2026; Equilibrium Rehab, 19 November)
-    { kind: "sign", addr: "40 Gainsborough Street", a: [-481.6, 94.0], b: [-493.9, 91.5], n: [0.1992, -0.98], kerb: 10.67, across: 21.27, shops: [{ n: "Moorooka Community Centre", w: 12.6, c: ["#22466e", "#ffffff"] }] },
+    { kind: "sign", own: true, high: 5.0, hang: 0.9, addr: "40 Gainsborough Street", a: [-482.41, 94.55], b: [-491.81, 92.63], n: [0.1992, -0.98], kerb: 11.27, across: 21.87, shops: [{ n: "Moorooka Community Centre", w: 9.85, c: ["#22466e", "#ffffff"] }] },  // (drawn by moorooka-community-centre.mjs: here it only gets its name tag)
     // more of Moorooka (Ash, 16 November 2026: "Add in a few more well known businesses in moorooka and the petrol stations", with
     // Street View photos of Advance Mechanical Centre, the vet on the corner of Durack Street, Cr Steve Griffiths' ward office and
     // the pharmacy). Where each stands: its address along Beaudesert Road (odd numbers on the west side, rising to the south), the
@@ -27604,6 +27608,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Moorooka Community Centre", "The hall on Gainsborough Street as it is: brick front, long red roof, low wings, the brick and render wall, and both drives where they really are", -487.4, 69.8, 3.086, 0.05],
+    ["Up the side of the hall", "The west drive and parking, the tall windows, and the steel stairs: go up them to the doors", -499.4, 93.9, -3.061, 0.06],
     ["The Clubhouse, up close", "The old bowls club at 76 Koala Road, as Street View and the pictures from above have it: brown brick with a deep maroon edge, the ramp up to the door under its canvas hood, the garden and the way in to Bean on the Green. Its name's in plain letters, as it was in July 2024. The driveway runs down to the road now: there was a fence across it", 207.3, -358.8, -0.41, 0.05],
     ["The Clubhouse's greens", "Two small synthetic pitches where the first green was, picnic tables and umbrellas on the middle one, the shelter with the clock, the verandah, and the parking on Vendale Avenue. You can walk in from there through the black fence", 252.5, -404, 2.152, 0.02],
     ["The Clubhouse's trees", "Along Koala Road: a golden one, two big dark ones, another golden one and a tall palm by the gate, as they are in the pictures. It had a pine 24 m tall", 231.5, -341.3, -0.263, 0.14],
@@ -28909,7 +28915,7 @@ const handle = async (m, post) => {
     { N: [-433.5, 96.44], S: [-464.59, 90.89], f: ["s", "#c8b088", 0.6], from: 6.3, to: 25.3 },  // 32 Gainsborough Street
     { N: [-492.71, 65.42], S: [-476.79, 68.27], f: ["s", "#d8ccb0", 1.6], to: 14.3, c: [[9.4, 10.6], [13.7, 14.3]] },  // 33 Gainsborough Street
     { N: [-504.66, 63.29], S: [-492.71, 65.42], f: ["s", "#d8ccb0", 1.6], from: 4.2 },  // 35 Gainsborough Street
-    { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2 },  // 40 Gainsborough Street
+    { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2, strip: true },  // 40 Gainsborough Street (moorooka-community-centre.mjs draws the real wall)
     { N: [-554.47, 54.39], S: [-548.07, 55.54] },  // 41 Gainsborough Street
     { N: [-567.7, 52.03], S: [-554.47, 54.39], f: ["s", "#8a8478", 1.6], from: 3.4, to: 10.7 },  // 43 Gainsborough Street
     { N: [-516.41, 81.64], S: [-526.77, 79.78], f: ["s", "#3a5a2c", 0.9], from: 2.6, to: 8.4, c: [[4.6, 7.7]] },  // 44 Gainsborough Street
