@@ -130,7 +130,7 @@ function timber(K, D) { const { at, q4, up4, dn4, box, G } = K, { P, skin, hips,
   { const B = WEST, y = B.y, f = -0.35; hips(B); dn4(at(42, B.E - 0.14, -11.8), at(64.6, B.E - 0.14, -11.8), at(64.6, B.E - 0.14, f), at(42, B.E - 0.14, f), "#cfd4d2"); verandah(45.2, 64.4, f, y, B.E - 0.12, [46.95, 49.64, 52.31, 55, 57.7, 60.4, 63.1, 64.34], [[50.2, 52]]); wall(45.2, 64.2, -2.6, y, B.E - 0.14, [1, 4]); flight(50.2, 52, f + 0.04, y, 1.95);
     skin(K.F0, 42.6, 45.2, 37.3, B.E - 0.13, P.boards, f + 0.02); skin(east(42.6), -11.6, f + 0.02, 37.3, B.E - 0.13, P.boards); skin(west(45.2), -f - 0.02, 2.6, y, B.E - 0.13, P.boards); skin(west(64.2), 2.6, 11.6, y - 0.24, B.E - 0.13, P.boards); block(45.2, 64.18, -11.6, -2.65, y - 0.02, "#7b8183"); block(42.62, 45.18, -11.6, f - 0.03, y, BOARD); box(42.62, 64.18, y - 0.02, B.E - 0.14, -11.6, -2.65, BOARD, "tu"); }
   // the bit of roof that joins it to the long one
-  up4(at(41.9, 41.2, -11.95), at(46.4, 41.2, -11.95), at(46.4, 41.75, -13.95), at(41.9, 41.75, -13.95), RED[1]); box(41.9, 46.4, 38.7, 41.15, -13.9, -11.65, BOARD, "tu"); }
+  up4(at(41.9, 41.2, -11.95), at(46.4, 41.2, -11.95), at(46.4, 41.75, -13.95), at(41.9, 41.75, -13.95), RED[1]); box(41.9, 46.4, 37.2, 41.15, -13.9, -11.65, BOARD, "tu"); }
 // a point on the line in use, on the line itself
 const at_ = (K, s, y) => K.at(s, y, 0);
 
