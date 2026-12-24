@@ -45,7 +45,7 @@ export function installReserve(THREE,collision){
  }
 
   model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.95,doubleSide:true,matrix:I}]);
-  fitted.set(model,{triangles:positions.length/9,scope:"Two netball surfaces, four goals and Reilly-side fence only; native oval/buildings/trees/cars retained",estimates:"2022 placement \u00b15m; surface colours, fence height and small details estimated; pavilion/gates/seating not reconstructed"});
+  fitted.set(model,{triangles:positions.length/9,scope:"Two netball surfaces and four goals; native oval/buildings/trees/cars retained",estimates:"2022 placement \u00b15m; surface colours and small details estimated; the fences, gates, seats and pavilion are inverloch-netball.mjs"});
  }
  const route=[[27, -29], [13, -27], [-6, -27], [-18, -27]].map(p=>world(...p));
  return{install,profile:m=>fitted.get(m),route,jumps:[{name:"Recreation Reserve \u00b7 netball courts",target:world(0,0),walk:{x:route[0][0],z:route[0][1],yaw:Math.atan2(route[0][0]-route[1][0],route[0][1]-route[1][1]),pitch:-.03}}]};
