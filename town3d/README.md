@@ -5357,6 +5357,25 @@ Ash, with a picture from Durack Street: "Fix up this area and add collision".
   you stand on, the steps and the landing by the doors included.
 - People walking about, in every town, stand on whatever's laid there (`T.footY`), not on the ground under it.
 
+## Moorooka Square's Durack Street side (24 December 2026)
+
+Ash, with a picture from beside the vet's sign of a long blank wall over a white awning: "add more detail, this is near the vet sign. Then retake the loading screen img", and "nandos is not there, ignore
+photos more than 1 yr old". (Nando's was never in the model. It isn't in it now.)
+
+- **What it's from:** the letting agent's pictures of the building, two of them from a drone (First Asset Management's lease listing). The files are dated 28 September 2026, and they show the Moorooka
+  Medical Hub's sign, up since June 2026. They're looked at and measured, not copied, and aren't in the repo. No Street View and no older aerial photo.
+- **How it was measured:** where each drone picture was taken from was solved from places the model already has right (road markings, the big building's corners), then checked by drawing the model from
+  there and laying the picture over it. The big building and the road lines up to about a metre. The brick pylon and the front stay where they were, though the pictures put them 5 m or more further back.
+- **`tools/moorooka/square_durack.py`** does it, in three goes. `model` (`?v=107`): the clinics' wing to its full 35 m, its windows, bronze band and signs, on columns over the yard, with its screen of
+  battens, the outside stair and its bed, the plant pen on the roof; the big wall's panels, brown ribbed band and roof rail; the green pick-up corner, its awning and the sign over the car park; the white
+  railing. `ground`: grass from the railing to the footpath, and five bays' lines moved in under the wing. `things`: four parked cars that stood in the way, and seven trees. Run all three again after a
+  rebuild, after `square_corner.py`.
+- **`mooSquare`** (`app.html`) has what's solid. You can walk or drive in under the wing from the west end; the yard is shut off from Durack Street by the railing, as it really is.
+- **A guess:** the first window by the corner and the wall under it (the real wing starts further back), what's behind the gums, the stair's lower flight, and the two sides you can't see in the pictures.
+- **Left out:** the shop's own logo (plain words instead), the yellow hatching in the pick-up bays, and the work platform and tank that were there on the day. The footpath stays by the kerb, where Ash
+  painted it; the real one is by the railing with the grass outside it.
+- **On a phone** Medium plants fewer trees, so some of the seven may not show.
+
 ## Inverloch's boat ramp, right across (23 December 2026)
 
 Ash: "Wider and fix broken concrete. Invy boat ramp. Also move the rocks to the left of here off the footpath", then "Fix broken concrete, boat ramp a tiny bit wider to the right".
@@ -5786,7 +5805,8 @@ person will recognise".
 - **Moorooka's was taken again on 24 December 2026,** once Ash had taken the fence out from in front of the sign in the game ("remove the fence from this screenshot, it's been updated in
   the game"). That fence came out through the construction worker's Save, so it's in the Worker's edits (`EDITS_API` + `moorooka/all`), not in this repo: a picture taken from a local build
   needs those edits loaded, or it shows things that are gone. From (-212.6, -465.1), eyes 2.2 m up, on High: wide is yaw 2.032, pitch 0.001, 56 degrees; tall is yaw 1.93, pitch -0.02,
-  72 degrees. Both lightened with a gamma of 0.83. The sign has its own joke, not one a player has put up.
+  72 degrees. Both lightened with a gamma of 0.83. The sign has its own joke, not one a player has put up. Later the same day it was taken again from the same
+  spot, for the new Durack Street side behind the sign, with High fixed (`localStorage` `an3d-moo`, `{"gv":2,"lock":"high"}`): a slow computer drops a level part way, and the trees and the ground go with it.
 - Logan's is as it was: plain, "Loading Logan 3D model".
 - When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
 
