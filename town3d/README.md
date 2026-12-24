@@ -6514,3 +6514,19 @@ made-up sign.
 - **For the next piece:** `ownGreen(x, z)` keeps `townBowls` from drawing a green, and `place(fronts, people)` lets a piece say where its own shopfronts in `MOO_FRONTS` really stand, as `moorooka-strip.mjs` does.
 - **Leaving out a tree changes every tree after it in the list.** The model rolls each one's size and turn by its place in the list, so a bush 200 m away grew over a bus stop's spot. After any change to an
   `ownTree`, run `tools/moorooka/spots.cjs`.
+
+## Moorooka: for sale signs, and pink pins on what's for sale (24 December 2026)
+
+Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copied) with Moorooka's own list. Pressing **For sale** in Layers puts the pins up. No detail is put on the houses (a list with no
+`houses` gets none) and there's no house to walk into: Ash hasn't picked one.
+
+- **The list** is `tools/moorooka/sales.csv`: 28 homes, each with its address, its price as listed, its link and the day it was checked. Every listing page was opened on 24 December 2026, on Homely, Domain,
+  Harcourts' and Ray White Moorooka's own pages. realestate.com.au doesn't let itself be read this way, so a home that's only there is missing.
+- **Homely keeps old listings.** It still showed one home that had sold nine months before and one withdrawn just as long ago. One that's only on Homely and isn't new needs a second page that agrees.
+- **Left out on purpose:** anything under offer, off-market or not on the market yet, land with no home on it, a house and land package with no address, and one listing that nothing newer backed up.
+  Homes that aren't for sale aren't named here or in the files.
+- **Where each stands** is worked out by `tools/moorooka/sales.py` from what's already here: `council/lots.json` for the block, the ground plan for grass, and the town's buildings, fences, trees, cars and yard
+  things. A house's is on its own block, in front of its own house. A unit's is just inside the front of the complex. It keeps out from behind front walls, hedges (`MOO_LITE`) and low trees; where a wall
+  shuts off the whole front lawn it stands against the wall's street side. 12A Moriac Street's house isn't in the town, so its sign stands at the end of its driveway.
+- **To do it again,** follow the steps at the top of `sales.py`: change the csv, run it, run the test. Run it as well after the driveways, footpaths or car parks change: `--check` says if a sign would move.
+- **On a computer** the ground moves up to 30 cm when the sharper town comes in, so the signs are put up again on that (`P.swapped`). Nothing's redone on a phone, or in Inverloch.
