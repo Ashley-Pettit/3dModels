@@ -70,7 +70,7 @@ export const DETAILS = {
   "TOBACCONIST": { n: "Cigar Heaven", a: "173 Beaudesert Road", k: "Tobacconist" },
   "Way Future": { a: "4/173 Beaudesert Road", k: "Disability support services" },
   "QML Pathology": { a: "Shop E, 182 Beaudesert Road", k: "Pathology collection centre", p: "07 2146 3500", t: "Its website has it closed until at least 5 January 2027.", w: "https://www.qml.com.au/locations/moorooka-102", s: "own" },
-  "Dinder Kitchen": { a: "Shop 8/183 Beaudesert Road", p: "0461 572 748", w: "https://www.dinderkitchen.com.au/", s: "own", on: XMAS },
+  "Dinder Kitchen": { p: "0461 572 748", w: "https://www.dinderkitchen.com.au/", s: "own", on: XMAS },
   "Rooka Acai": { k: "Acai bowls, coffee and matcha", p: "0435 383 803", h: "Mo-Su 12:00-late", t: "Till midnight.", w: "https://www.instagram.com/rookaacai", s: "osm", on: NOV },
   "Roo Kitchen & Bar": { a: "1/193 Beaudesert Road", p: "0490 782 214", h: "Mo-Sa 06:00-14:15; Su 06:30-14:15", t: "Family owned, with brunch all day.", w: "https://www.rookitchen.com.au/", s: "ownmdb", on: DEC },
   "H24 Gym": { k: "24-hour gym", a: "2/193 Beaudesert Road", p: "0455 264 111", t: "Members can get in 24 hours. There's someone there 10 am to 7 pm Monday to Friday, and 10 am to 5 pm on weekends.", w: "https://www.h24gym.com.au/", s: "own", on: XMAS },
