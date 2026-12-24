@@ -6097,6 +6097,32 @@ Ash, with the left of Hey Moorooka's home page picture circled: "add more detail
 - The row's not on the front's old line any more, so the door plates (`doorOf`, `moorooka-shops.mjs`) and the pharmacist (`MOO_LOCALS`) moved back with it. The pharmacist stands on the verandah.
 - **Left out:** the "For lease" board on the corner, which was there in September: it's an agent's name and number, and it won't stay.
 
+## Moorooka: Beaudesert Road's shops, up close (24 December 2026)
+
+Ash, of the chemist's row above: "the changes you made to moorooka 3d just now are very nice. Keep going up the road, do what you just did but for another 400m up the road on both sides". So: the east side from the
+white building beside the ward office (126) to the Breeze apartments (216), the west side from the post office (131) to the pokies beside the Willow, and the gardens down the road's middle as far as the big fig by the gym.
+All of it is in `moorooka-strip.mjs`.
+
+- **What it's from:** Street View, September 2026: 23 of its pictures laid flat on the walls and on the ground against the survey's outlines, so it's good to about 0.3 m. There's no 2026 picture past about number 218, so
+  from there on it's as it was (older pictures aren't used).
+- **What that showed:** the survey's outline is the edge of each *awning*. The shopfronts stand 2 to 5 m back from it, and the footpath's 5 to 6 m wide with its trees, lamps, seats and bins out by the kerb. The model
+  had the walls at the awnings' edge and a 2.6 m footpath. Expect the same of other shops with awnings.
+- **The survey's boxes are left out** (`gone`, by the middle of each one's corners) and drawn again in sixteen pieces along the road, each its shapes in one mesh and its signs and windows on one picture, so what's out of
+  view isn't drawn. Nothing's fetched and nothing loads later. Moorooka Square's own building and the Willow's corner (`kind: "pub"`) weren't touched.
+- **Lines to measure from:** `E` and `W` are the two sides, `x` along (left to right as you face the shops), `o` out towards the road from the awnings' edge, `y` up. Buildings that aren't square to those have their own.
+- **Where the shops are** (`SHOPS`, `place`): it moves `MOO_FRONTS`' fronts onto the real walls and marks them `own`, so `townShops` adds only the name tags, the plates on the doors and Jump to. `hang` is how far out the
+  name hangs, which the shop card goes by too (`list`, `moorooka-shops.mjs`). The shopkeepers in `MOO_LOCALS` stand by their real doors.
+- **Standing and walking into things:** `floor` is a pad (`T.pads`): the paving, Moorooka Central's steps and terrace, the gym's two stairs. `walls` goes in with the survey's for walking and driving. If you move a wall or
+  the paving, move them too.
+- **Four small patches in `moorooka-model.js`** (`?v=108`), each a question it asks the page: `anNoShelter` (its bus shelter), `anOwnPath` (its strip of footpath), `anOwnKerb` (two bits of kerb by the Hughes Centre) and
+  `anOwnTree` (one tree). `app.html` sets them before the model's built. A model built again needs them put back.
+- **The light from below is green** (it's the grass), so anything facing down came out olive: every awning's underside. `tri` makes those faces' colours up for it. So a roof has to face up (`up4`, `flat`) and a ceiling
+  down (`dn4`): one the wrong way round shows pale purple from above.
+- **On a computer** the town opens on a lighter model and swaps to a sharper one with slightly different ground. `T.strip.swapped()` draws it again if the ground moved more than 2 cm.
+- **How much it draws:** over 17 views along the strip, 467 things to draw before and 426 now, 2.05 million triangles before and 2.13 million now, and 157 MB of pictures before and 160 MB now.
+- **New names since the old list:** Dubai Market, Moorooka Hot Food, Royal Group, Kabul Bazar, Cha Charcoal Grill, Brisbane Hairway, Austra Giftware, Ariana, MJ Juice and Cafe, Clarity Radiology.
+- **Left out:** "For lease" boards, phone numbers on the signs, graffiti and a builder's temporary fence.
+
 ## Inverloch: the industrial estate (24 December 2026)
 
 Ash, with a picture from Sky view: "Add a bit more detail to this area of Inverloch without adding too much load time or lag. Look for businesses, and other key things". Cashin, Bear, McIntosh and Dixon Streets,

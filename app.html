@@ -13465,7 +13465,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=107", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=108", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -14157,6 +14157,7 @@ const handle = async (m, post) => {
       try { old.dispose(); } catch {}
       if (screwCreek) T.screwCreek = screwCreek;
       hiBox.hidden = true;
+      try { T.strip?.swapped?.(); } catch {}
       try { T.bowls?.swapped?.(); } catch {}  // what was shaped to the old model's ground is made again on this one's (Moorooka's road medians)
       try { T.gps?.swapped?.(); } catch {}  // older models need the line re-laid over their new ground
       try { T.svc?.swapped?.(); } catch {}  // (and Logan's Services)
@@ -20898,8 +20899,11 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=9" : "moorooka-shops.mjs?v=3", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=9" : "moorooka-shops.mjs?v=4", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
+    // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
+    // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; }) : null;
@@ -20945,8 +20949,9 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
+      globalThis.anOwnStrip = stripAsset?.gone || null; globalThis.anOwnMedian = stripAsset?.ownMedian || null; globalThis.anNoShelter = stripAsset?.noShelter || null; globalThis.anOwnPath = stripAsset?.ownPath || null; globalThis.anOwnKerb = stripAsset?.ownKerb || null; globalThis.anOwnTree = stripAsset?.ownTree || null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -21472,6 +21477,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invTamaraCrescent107To115(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
+        if (stripAsset) try { T.strip = stripAsset.install(T, m); } catch (e) { console.warn("Town model: Beaudesert Road's shops couldn't be drawn", e); }
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m, shopsAsset)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (cfg.place === "moo" && T.vetJoke) try { T.signs = townSigns(T); } catch (e) { console.warn("Town model: the vet's sign couldn't start", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
@@ -23136,7 +23142,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLohrAvenue85(T, m, BS.B.THREE);
         // Moorooka's building outlines, for cars to hit as Inverloch's do: the whole side of the car against the whole wall, all the way along a
         // step, not five points of it (Ash, 22 December 2026: "Improve moorooka collision, make it like Inverloch"). On foot is as it was
-        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } mooSquare(T, m, W); mooChemistWalls(T, m, W); T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
+        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } mooSquare(T, m, W); mooChemistWalls(T, m, W); T.strip?.walls?.(W); T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
         function invLohrAvenue83(town, model, THREE) {
           const origin = [-2294,878];
@@ -23656,10 +23662,10 @@ const handle = async (m, post) => {
         { w: 5 }, { n: "Commonwealth Bank", w: 9, c: ["#26282d", "#ffcc00"], what: "Bank, in Moorooka Central", jump: true }],  // (north to south, as in Street View)
       tenants: { n: "Moorooka Central", lines: ["Commonwealth Bank", "H&R Block", "Jao Jorm Thai", "Harry's Optometrist", "Moorooka Dental Care"], c: ["#26282d", "#ffffff"], foot: { n: "MOOROOKA CENTRAL", c: ["#ffcc00", "#26282d"] }, x: -1.6, back: 1.0, y: 0.6, w: 1.9 } },
     { kind: "strip", addr: "143 Beaudesert Road", a: [-157.7, -258.7], b: [-164.2, -269.0], n: [0.8457, -0.5337], kerb: 3.98, across: 14.58, eave: 49.5, wall: "#d9cdb8", awning: "#c9c2b4",
-      shops: [{ n: "Clear Radiology", w: 12.2, c: ["#1b2a4a", "#ffffff"], what: "X-rays and scans", jump: true }] },  // (the RSPCA Op Shop closed for good; Clear Radiology Moorooka is here now: Google Maps, 21 November 2026)
+      shops: [{ n: "Clarity Radiology", w: 12.2, c: ["#1b2a4a", "#ffffff"], what: "X-rays, ultrasounds, CT and MRI scans", jump: true }] },  // (the RSPCA Op Shop closed for good; Clarity Radiology is here now, being fitted out: its sign, Street View, September 2026)
     { kind: "strip", addr: "145-147 Beaudesert Road", a: [-141.4, -235.2], b: [-156.2, -258.7], n: [0.8462, -0.5329], kerb: 2.69, across: 13.29, eave: 50.0, wall: "#e6dfd0", awning: "#d8d4ca", windows: [3.7, 4.7, 6, "#2a3640"],
       shops: [{ plain: true, w: 5.4 }, { plain: true, w: 3.4 }, { n: "Cutting Master Barbershop", w: 4.5, c: ["#141414", "#ffffff"], what: "Barber", jump: true }, { n: "Moorooka Mall", rearTenant: "Ethiopian Village", mallPassage: true, sub: "Ethiopian Village", w: 3.5, c: ["#f4f1ea", "#2a2a2a"], arcade: true, what: "Arcade, with the Ethiopian Village restaurant at the back", jump: true },
-        { n: "Culture Cuts Barber", t: "BARBER", w: 3.4, c: ["#141414", "#ffffff"], what: "Barber and hair salon (5/147)" }, { plain: true, w: 2.6, posters: true }, { n: "A La Mode Hair & Beauty", w: 5.0, c: ["#f1e2d6", "#8a2332"] }],
+        { n: "Culture Cuts Barber", t: "BARBER", w: 3.4, c: ["#141414", "#ffffff"], what: "Barber and hair salon (5/147)" }, { n: "MJ Juice and Cafe", t: "MJ", w: 2.6, c: ["#f2c530", "#3f6f2a"], what: "Juices, thickshakes and coffee" }, { n: "A La Mode Hair & Beauty", w: 5.0, c: ["#f1e2d6", "#8a2332"] }],
       tenants: { lines: ["Ethiopian Village", "Culture Cuts Barber", "Mitchells Solicitors", "Amal Express"], c: ["#f4f1ea", "#2a2a2a"], x: 16.95, o: 0.8, w: 1.5 } },
     { kind: "strip", addr: "201 Beaudesert Road", a: [-97.6, -165.7], b: [-108.0, -182.3], n: [0.8474, -0.5309], kerb: 2.21, across: 13.21, eave: 50.6, wall: "#8f8678", awning: "#3a3a3a", arcadeRoof: 52.6,
       shops: [{ n: "Afro Restaurant", display: "dining", w: 6, c: ["#ffffff", "#1a1a1a"], stripe: ["#1f8a3b", "#f2c230", "#d42a2a"], what: "African restaurant", jump: true },
@@ -23670,7 +23676,7 @@ const handle = async (m, post) => {
       // small windows; Ho Choi and the barber are single storey. Street View, September 2026)
       upper: { h: 6.3, wall: "#f0e1cc", x0: 5.9, depth: 8, hoods: [5.2, 12, 8.4, 22.8], tower: { x: 7.6, r: 1.7, out: 1.1, y0: 3.5, h: 6.7, slots: 3 }, slotY: [4.1, 6.1] },
       shops: [{ n: "Ho Choi", display: "wok", sub: "CHINESE RESTAURANT", w: 3.6, c: ["#c62828", "#ffffff"], what: "Chinese restaurant", jump: true }, { n: "Eddy's Barber Shop", display: "salon", t: "BARBER", w: 3.0, c: ["#f1e7e8", "#1d1d1d"], what: "Barber", jump: true }, { n: "Baba Burger", display: "burger", w: 3.4, c: ["#1d1d1d", "#ffffff"], what: "Burgers", jump: true },
-        { n: "Zeitoon", display: "curtains", t: "zeitoon restaurant", w: 4.2, c: ["#161616", "#d9b24a"], what: "Persian and Afghan restaurant", jump: true }, { n: "Maywand", display: "pantry", sub: "GROCERY", w: 3.8, c: ["#efe6cf", "#3a2a1a"], what: "Afghan grocery" }, { plain: true, w: 5.3, posters: true }, { n: "Snap Laundromat", display: "wash", t: "Laundromat", w: 2.6, c: ["#1f9d55", "#ffffff"], posters: true, what: "Laundromat (Shop 8/206)" }] },  // (north to south as they stand in Street View, October 2024 and September 2025: Ho Choi is at the corner end. The plain front was Kabul Bazar, closed for good on Google Maps)
+        { n: "Zeitoon", display: "curtains", t: "zeitoon restaurant", w: 4.2, c: ["#161616", "#d9b24a"], what: "Persian and Afghan restaurant", jump: true }, { n: "Maywand", display: "pantry", sub: "GROCERY", w: 3.8, c: ["#efe6cf", "#3a2a1a"], what: "Afghan grocery" }, { n: "Kabul Bazar Groceries", t: "KABUL BAZAR", w: 2.7, c: ["#9dbb5a", "#c02c5c"], posters: true, what: "Afghan groceries" }, { n: "Kabul Bazar Halal Butchery", t: "HALAL BUTCHERY", w: 2.6, c: ["#a9c97a", "#3f6f3a"], what: "Halal butcher" }, { n: "Snap Laundromat", display: "wash", t: "Laundromat", w: 2.6, c: ["#1f9d55", "#ffffff"], posters: true, what: "Laundromat (Shop 8/206)" }] },  // (north to south as they stand in Street View, October 2024 and September 2025: Ho Choi is at the corner end. Kabul Bazar has both its shops open again: its signs and windows, Street View, September 2026)
     { kind: "pub", addr: "215 Beaudesert Road", a: [-94.9, -116.9], b: [-92.7, -136.9], n: [0.994, 0.1093], kerb: 11.08, across: 22.08, eave: 0, wall: "#f2f0ea",
       door: { a: [-96.8, -107.9], b: [-91.5, -112.6], n: [0.6635, 0.7482], kerb: 6.0 },  // the corner piece, facing the corner, with the steps up it
       side: { a: [-118.7, -110.7], b: [-96.8, -107.9], n: [-0.1268, 0.9918] },  // the Hansen Street wall
@@ -23734,7 +23740,7 @@ const handle = async (m, post) => {
     // the east side from 152 to 168 (Ash, 16 November 2026: "find all moorooka businesses, use google maps image as a reference ... try not
     // to make it load intensive"): laid out from Street View (September 2024), each an awning with the shop's name on its edge
     { kind: "strip", addr: "152 Beaudesert Road", a: [-136.9, -274.4], b: [-130.2, -263.4], n: [-0.854, 0.5202], kerb: 2.06, across: 12.36, eave: 48.6, wall: "#f3f1ec", awning: "#7e1b1b",
-      shops: [{ n: "Mim Halal Group", sub: "HALAL BUTCHER & GROCERY", w: 12.9, c: ["#f6d21c", "#c8102e"], posters: true, what: "Halal butcher (Google Maps, November 2026)", jump: true }] },
+      shops: [{ n: "Mim Halal Group", sub: "HALAL BUTCHER & GROCERY", w: 8.2, c: ["#f6d21c", "#c8102e"], posters: true, what: "Halal butcher (Google Maps, November 2026)", jump: true }, { n: "Dubai Market", w: 4.7, c: ["#232f66", "#ffffff"], what: "Groceries and currency exchange" }] },
     { kind: "strip", addr: "160 Beaudesert Road", a: [-124.9, -257.6], b: [-120.9, -251.3], n: [-0.8442, 0.536], kerb: 2.96, across: 13.26, eave: 50.1, wall: "#d6d6d2", awning: "#1f4f9a",
       gable: { x0: 4.5, x1: 7.3, h: 1.9, col: "#e3a382" },  // (a salmon pointed gable over King of Hong Kong: Street View, September 2026)
       shops: [{ n: "La Pupetta Store", w: 4.2, c: ["#1f4f9a", "#ffffff"], what: "Supermarket", jump: true },
@@ -23798,6 +23804,9 @@ const handle = async (m, post) => {
       shops: [{ n: "", w: 13.4 }, { n: "moorooka foodstore", sub: "NEWS & LOTTO", w: 9.5, c: ["#f2c230", "#c8102e"], what: "Corner store, newsagent and lotto", jump: true }] },  // (its name on the right of the fascia, as in Street View)
     { kind: "strip", addr: "407-419 Beaudesert Road", a: [-538.0, 925.4], b: [-521.1, 896.5], n: [0.8632, 0.5048], kerb: 4.35, across: 18.35, eave: 18.0, wall: "#b5653f", awning: "#2a2a2a",  // (the same building's front to Beaudesert Road: the cafe's tables under umbrellas)
       shops: [{ n: "", w: 11, c: ["#2a2a2a", "#ffffff"] }, { n: "Ah-Nook Cafe", w: 12, c: ["#2a2a2a", "#ffffff"], what: "Cafe", jump: true }, { n: "Brisbane Vintage & Collectables", sub: "OP SHOP", w: 10.5, c: ["#f4efe4", "#7a2f2c"], what: "Vintage op shop", jump: true }] },
+    // the two shops between 182 and Rooka Acai, under the same grey awning (Street View, September 2026)
+    { kind: "strip", addr: "186 Beaudesert Road", a: [-97.7, -214.1], b: [-90.9, -211.8], n: [-0.7447, 0.6674], kerb: 6, across: 16, eave: 51.7, wall: "#cdb794", awning: "#a3a7a9", shops: [{ n: "Moorooka Hot Food", w: 7, c: ["#c8302c", "#ffffff"], what: "Hot food takeaway" }] },
+    { kind: "strip", addr: "188 Beaudesert Road", a: [-90.9, -211.8], b: [-86.9, -209.4], n: [-0.7447, 0.6674], kerb: 6, across: 16, eave: 51.7, wall: "#cdb794", awning: "#a3a7a9", shops: [{ n: "Royal Group", w: 4.8, c: ["#17191b", "#e9e6dc"], what: "Kitchenware, rugs and gifts" }] },
     // Rooka Acai at the corner (1/186 Beaudesert Road), from the photos on Google (December 2025): see the "cafe" kind in townShops
     { kind: "cafe", addr: "1/186 Beaudesert Road", a: [-91.7, -214.1], b: [-84.9, -210.0], n: [-0.5163, 0.8564], kerb: 7.88, across: 18.18, eave: 51.7, wall: "#f2f1ec", cafe: { split: 2.7, blade: 0.75 },
       shops: [{ n: "Rooka Acai", w: 7.9, c: ["#f7f5f2", "#4a2235"], what: "Acai bowls, coffee and matcha, open till midnight", jump: true }] },
@@ -23828,9 +23837,9 @@ const handle = async (m, post) => {
     // 201-207 (Street View, October 2024): the kebab shop by the Willow is now Cha Charcoal Grill, on the corner at 207 with its green
     // banners; next along, a barber, Dinder Giftware and Ariana Supermarket & Bakery
     { kind: "strip", addr: "207 Beaudesert Road", a: [-89.0, -136.1], b: [-87.6, -149.0], n: [0.9942, 0.1079], kerb: 3.23, across: 14.23, eave: 50.9, wall: "#e9e4da", awning: "#2b2d30",
-      shops: [{ plain: true, w: 6.2 }, { n: "Cha Charcoal Grill", display: "charcoal", sub: "ISTANBUL KEBABS", w: 6.8, c: ["#f5c518", "#1a1a1a"], what: "Turkish kebabs and charcoal grill (Google Maps' name; the yellow sign over the shop said Istanbul Kebabs in Street View, October 2024)", jump: true }] },  // (the south half is the Willow's gaming room under its black fascia: no shop sign)
+      shops: [{ plain: true, w: 13 }] },  // (the Willow's gaming room under its charcoal fascia, all of it: Street View, September 2026. Cha Charcoal Grill is the first of the row north of it, below)
     { kind: "strip", addr: "205 Beaudesert Road", a: [-87.4, -149.5], b: [-97.2, -165.2], n: [0.8483, -0.5295], kerb: 1.54, across: 12.54, eave: 50.2, wall: "#e9e4da", awning: "#d9d4c8",
-      shops: [{ n: "BARBER", w: 5, display: "barbers", c: ["#161616", "#ffffff"], checks: true, what: "Barber" }, { n: "DINDER GIFTWARE", display: "giftware", w: 6.5, c: ["#d8c08a", "#5a3a1a"], what: "Gifts" }, { n: "Ariana", display: "bakery", sub: "BAKERY · FRESH HOT BREAD", w: 7, c: ["#c8281e", "#fff1c9"], checks: true, what: "Afghan grocery and bakery", jump: true }] },
+      shops: [{ n: "Cha Charcoal Grill", display: "charcoal", w: 4.8, c: ["#cf3f2f", "#ffffff"], checks: true, what: "Turkish kebabs and charcoal grill", jump: true }, { n: "Brisbane Hairway", t: "BARBER SHOP", w: 4.3, display: "barbers", c: ["#231a20", "#b9466a"], checks: true, what: "Men's barber" }, { n: "Austra Giftware", display: "giftware", w: 4.5, c: ["#74867f", "#e4e8e2"], what: "Gifts, rugs and homewares" }, { n: "Ariana", display: "bakery", sub: "BAKERY · FRESH HOT BREAD", w: 5.4, c: ["#c8281e", "#fff1c9"], checks: true, what: "Afghan grocery and bakery", jump: true }] },  // (Street View, September 2026)
     { kind: "sign", addr: "838 Ipswich Road", a: [-122.4, -1192.1], b: [-124.7, -1182.7], n: [-0.9713, -0.2377], kerb: 39.14, across: 48.74, eave: 24.1, wall: "#f1ece4", shops: [{ n: "Red Rooster", w: 9.7, c: ["#d71920", "#ffffff"], what: "Chicken", jump: true }] },
     { kind: "row", addr: "1029 Ipswich Road", a: [-903.5, -321.9], b: [-875.0, -362.8], n: [0.8205, 0.5717], kerb: 24, across: 38.74, eave: 19.7, wall: "#ecebe6", shops: [{ n: "Subway", w: 12, c: ["#008c15", "#ffc600"], what: "Sandwiches", jump: true }, { n: "Time Saver", w: 22, c: ["#e01a22", "#ffffff"], what: "Liberty's servo shop" }, { n: "Gloria Jean's", sub: "DRIVE THRU", w: 16, c: ["#2b2b2b", "#d4af37"], what: "Coffee", jump: true }] },
     // 49 Beaudesert Road's charcoal building, south of the Vanilla Lab's gap: part of Colebrook Corner, with the white weatherboard building
@@ -25094,7 +25103,7 @@ const handle = async (m, post) => {
     window.anSet = (x, z) => { const cx = Math.floor(x / 4), cz = Math.floor(z / 4);
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = cells.get((cx + a) + "_" + (cz + b)); if (l) for (const q of l) if (Math.abs(q[0] - x) < 0.5 && Math.abs(q[1] - z) < 0.5) return q; }
       return null; }; }
-  window.anStyle = (x, z) => { for (const q of MOO_STYLE) if (Math.abs(q.at[0] - x) < 0.6 && Math.abs(q.at[1] - z) < 0.6) return q; return null; };
+  window.anStyle = (x, z) => { if (globalThis.anOwnStrip?.(x, z)) return { gone: true, noShop: true }; for (const q of MOO_STYLE) if (Math.abs(q.at[0] - x) < 0.6 && Math.abs(q.at[1] - z) < 0.6) return q; return null; };
   // 30 and 30A Williams Street. Separate title-based wall rings replace one shared procedural shell.
   function invWilliamsStreet30And30A(T, model, THREE) {
     const origin = [26, -655];
@@ -26241,6 +26250,13 @@ const handle = async (m, post) => {
       let x = 0; const where = f.shops.map(s => { const r = [x, x + s.w]; x += s.w; return r; }), k = len / x;  // the shops share the front in proportion
       where.forEach(r => { r[0] *= k; r[1] *= k; }); const shops = f.shops.map((s, i) => ({ ...s, w: where[i][1] - where[i][0] }));
       let signY = 2.55, signH = 0.85;  // where a stand-off sign sits, for Jump to
+      // drawn by moorooka-strip.mjs: here it only gets its name tags (out over the awning's edge), the plates on its doors and its Jump to
+      if (f.own) { const T0 = f.high || 3.6;
+        shops.forEach((s, i) => { if (!s.n || s.plain) return; const [x0, x1] = where[i], cx = (x0 + x1) / 2; lift = Math.max(gnd(x0 + 0.2), gnd(cx), gnd(x1 - 0.2)) - base;
+          const q = at(cx, T0 + 0.35, f.hang ?? 0.3); T.shopTags.push({ n: s.n === "POST OFFICE" ? "Post Office" : s.n, x: q[0], y: q[1], z: q[2] });
+          const d = details?.doorOf(s, f); if (d) { const { w, h, nw, nh } = details.PLATE, dx = s.dx ?? cx, y0 = gnd(dx) - base - lift - 0.04, c = (a, b, ya, yb) => [at(a, y0 + ya, 0.035), at(b, y0 + ya, 0.035), at(b, y0 + yb, 0.035), at(a, y0 + yb, 0.035)]; doors.push({ ...d, n: f.n, plate: c(dx - w / 2, dx + w / 2, 1.5, 1.5 + h), num: c(dx - nw / 2, dx + nw / 2, 1.99, 1.99 + nh) }); }
+          if (s.jump) { const D = f.jumpOut ?? 7.4, p = at(cx, 0, D), w = at(cx, 0, 0); out.push({ name: s.n === "POST OFFICE" ? "Moorooka Post Office" : s.n, group: "Shops and places", what: `${s.what}, ${f.addr}`, walk: { x: p[0], z: p[2], yaw: Math.atan2(f.n[0], f.n[1]), pitch: 0.06 }, target: [w[0], w[2]] }); } lift = 0; });
+        continue; }
       if (f.kind === "strip") {
         // shopfronts under an awning that reaches most of the way to the kerb; each shop's name on the awning's edge
         const depth = f.awningDepth ?? bsClamp(f.kerb - 0.6, 1.2, 2.6);
@@ -27499,6 +27515,12 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Beaudesert Road's shops, up close", "From the white building beside the councillor's office up to Mayfield Road, as they were in September 2026: every shop has its own front, sign and awning, the footpath is as wide as it really is, and the trees, lamps and seats are out by the kerb. Walk up Moorooka Central's steps onto its terrace. New names: Dubai Market, Moorooka Hot Food and Royal Group", -141.3, -259.2, -1.959, 0.05],
+    ["The other side, from the post office to the Willow", "The post office and Domino's under one long verandah, AMehdi, Clarity Radiology, Moorooka Mall, the mustard building, the blue one, the arcade and the pokies. New names: Cha Charcoal Grill, Brisbane Hairway, Austra Giftware, Ariana, and MJ Juice and Cafe. Tap a sign, even one out on an awning's edge, for the shop's card", -141.6, -259, 2.927, 0.06],
+    ["The garden down the middle of Beaudesert Road", "Clipped crimson and green hedges, long grass and yuccas along the railing, from Moorooka Central to Mayfield Road, with the gap you can walk through", -103.7, -204.8, 0.684, 0.02],
+    ["The Hughes Centre, on its curve", "It bends round into Mayfield Road the way it does in real life, with its name, tower and flagpole, the barber, Zeitoon, Maywand and Kabul Bazar under one awning, and the slip lane and zebra crossing out the front. Fashions on Mayfield is round the side, and Rooka Acai's corner, with its garden and jacaranda, is behind you", -77.9, -193.4, -2.34, 0.1],
+    ["The gym's stairs", "Snap Fitness has its leaf cut screens, its two red edged roofs and a flight of stairs at each end. You can walk up both, and in under the building to the car park", -62.2, -128, -1.178, 0.09],
+    ["Past the gym: the big fig, the canes and the Breeze", "The old house behind its golden canes, the Breeze apartments behind their white wall, and the big fig in the middle of the road. This is as far south as this year's Street View goes, so past here is as it was", -57.9, -112, 2.74, 0.1],
     ["Durack Street's lines, at Beaudesert Road", "Checked against drone photos taken about September 2026. Beaudesert Road's lines there were right. New: Durack Street's left turn lane and its straight on or right lane with their arrows, the red patches where you turn in on both sides, the two crossings that were missing, the faint dashes that guide a turn through the middle, and 50 painted on both lanes heading south", -243.5, -448.6, -1.7, -0.1],
     ["No more old town after a crash", "If the phone closes the page and brings back an old saved copy, it goes to the latest version by itself while the loading screen is up. The number at the bottom right should be the one Claude gave you. Once you're in the town it never reloads on you", -212.6, -465.1, 2.03, 0.04],
     ["The chemist's row, up close", "Moorooka's chemist, Cleo and The Cheesecake Shop stand under their real roof now: the verandah on its posts, the gables, the vent on the ridge, the green windows and the ramp. Out the front, the rock garden round the corner of Pampas Street and the shops' tall sign. You can walk along the verandah", -190, -441, -2.433, 0.02],
@@ -27789,8 +27811,8 @@ const handle = async (m, post) => {
     { N: [-226.65, -491.91], S: [-229.32, -507.79], f: ["s", "#8a6a4a", 1.5], to: 11.3, c: [[7.1, 9.9]] },  // 105 Beaudesert Road
     { N: [-223.75, -476.89], S: [-226.28, -491.98], f: ["s", "#eeeeea", 1.5] },  // 107 Beaudesert Road
     { N: [-220.39, -458.25], S: [-223.53, -476.93], f: ["s", "#e6e6e2", 1.5], c: [[16.9, 18.9]] },  // 109 Beaudesert Road
-    { N: [-173.34, -363.69], S: [-171.44, -353.82], f: ["s", "#e8e8e4", 0.8], to: 2.5, p: [[2.5, 10.0, 0, 8, "#b5b2aa"]] },  // 124 Beaudesert Road
-    { N: [-55.78, -150.63], S: [-52.96, -116.58], f: ["t", "#c0392b", 1.1], gap: [8.6, 25.7], p: [[8.6, 25.7, 0, 7, "#45474b"]] },  // 212 Beaudesert Road
+    { N: [-173.34, -363.69], S: [-171.44, -353.82], f: ["s", "#e8e8e4", 0.8], to: 2.5, p: [[2.5, 10.0, 0, 8, "#b5b2aa"]], strip: true },  // 124 Beaudesert Road (strip: moorooka-strip.mjs draws this one)
+    { N: [-55.78, -150.63], S: [-52.96, -116.58], f: ["t", "#c0392b", 1.1], gap: [8.6, 25.7], p: [[8.6, 25.7, 0, 7, "#45474b"]], strip: true },  // 212 Beaudesert Road
     { N: [-99.03, -21.25], S: [-109.25, -6.15], f: ["s", "#9a4b38", 1.2], from: 4.9, c: [[7.9, 11.1]] },  // 228 Beaudesert Road
     { N: [-109.06, -6.01], S: [-113.89, 1.13], f: ["s", "#9a5040", 1.0], to: 6.0, c: [[0.0, 2.6]] },  // 230 Beaudesert Road
     { N: [-246.5, 85.83], S: [-234.16, 75.33], f: ["s", "#e6e4de", 0.9] },  // 253 Beaudesert Road
@@ -31254,7 +31276,7 @@ const handle = async (m, post) => {
     const parts = { s: { P: [], C: [], I: [] } };
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
     const quad = (Q, A, B, C, D, col) => { const k = Q.P.length / 3; for (const q of [A, B, C, D]) { Q.P.push(q[0], q[1], q[2]); Q.C.push(col[0], col[1], col[2]); } Q.I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
-    for (const H of MOO_LITE) {
+    for (const H of MOO_LITE) { if (H.strip && globalThis.anOwnStrip) continue;
       const { N, S } = H, L = Math.hypot(S[0] - N[0], S[1] - N[1]), u = [(S[0] - N[0]) / L, (S[1] - N[1]) / L], n = [u[1], -u[0]];
       const xz = (a, d) => [N[0] + u[0] * a + n[0] * d, N[1] + u[1] * a + n[1] * d], g = (a, d) => m.groundAt(...xz(a, d)), pt = (a, d, y) => { const [x, z] = xz(a, d); return [x, y, z]; };
       if (H.f) { const [kind, col, h, bcol, bh] = H.f, lo = bcol ? bh : -0.3, w = 0.25, A = H.from || 0, B = H.to ?? L, mid = xz((A + B) / 2, w), off = gone.some(q => Math.hypot(q[0] - mid[0], q[1] - mid[1]) < 1.2);
@@ -69787,7 +69809,7 @@ float anNoise(vec2 p) {
             face(aE, aEi, bEi, bE, EDGE, UP); face(aWi, aW, bW, bWi, EDGE, UP); face(aEi, aWi, bWi, bEi, k === 1 ? BED : LAWN, UP);
             if (k === 1) { // the shrubs: clumps about 2.5 m long, 0.4 m in from the kerb, of differing height and green
               const n = Math.max(1, Math.round(Math.hypot(al[0], al[2]) / 2.5)), at = (f, side) => { const e = mix(aE, bE, f), w = mix(aW, bW, f), wd = a.w + (b.w - a.w) * f, g = Math.min(0.45, 0.42 / wd); return side ? mix(w, e, g) : mix(e, w, g); };
-              for (let j = 0; j < n; j++) { const r = hsh(++seed), ht = 0.5 + 0.28 * hsh(seed + 0.5), hex = SHRUB[Math.floor(r * SHRUB.length)];
+              for (let j = 0; j < n; j++) { const r = hsh(++seed), ht = 0.5 + 0.28 * hsh(seed + 0.5), hex = SHRUB[Math.floor(r * SHRUB.length)]; if (globalThis.anOwnMedian?.(a.E[0], a.E[2])) continue;  // (moorooka-strip.mjs plants this one)
                 const p0 = at((j + 0.04) / n, 0), p1 = at((j + 0.04) / n, 1), p2 = at((j + 0.96) / n, 1), p3 = at((j + 0.96) / n, 0), y = Math.max(p0[1], p1[1], p2[1], p3[1]) + ht, t = q => [q[0], y, q[2]];
                 face(t(p0), t(p1), t(p2), t(p3), hex, UP); face(p0, p3, t(p3), t(p0), hex, a.o); face(p1, p2, t(p2), t(p1), hex, west);
                 face(p0, p1, t(p1), t(p0), hex, [-al[0], 0, -al[2]]); face(p3, p2, t(p2), t(p3), hex, al); } } }
@@ -69806,7 +69828,7 @@ float anNoise(vec2 p) {
       const PHI = (1 + Math.sqrt(5)) / 2, IV = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0], [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI], [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]].map(v => v.map(c => c / Math.hypot(1, PHI)));
       const IF = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
       const LEAF = ["#4f8f36", "#5c9c3e", "#457f30", "#538a33"];
-      MOO_BEAU_TREES.forEach(([x, z, size], ti) => { const g = m.groundAt(x, z), big = size > 1, th = (big ? 3.4 : 2.3) + hsh(ti) * 0.5, R = (big ? 2.7 : 1.5) + hsh(ti + 0.3) * 0.4, cy = g + th + R * 0.62, rot = hsh(ti + 0.7) * 6.28, cr = Math.cos(rot), sr = Math.sin(rot);
+      MOO_BEAU_TREES.forEach(([x, z, size], ti) => { if (globalThis.anOwnMedian?.(x, z)) return; const g = m.groundAt(x, z), big = size > 1, th = (big ? 3.4 : 2.3) + hsh(ti) * 0.5, R = (big ? 2.7 : 1.5) + hsh(ti + 0.3) * 0.4, cy = g + th + R * 0.62, rot = hsh(ti + 0.7) * 6.28, cr = Math.cos(rot), sr = Math.sin(rot);
         for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const s = big ? 0.2 : 0.13, px = -dz, pz = dx;
           face([x + dx * s - px * s, g - 0.1, z + dz * s - pz * s], [x + dx * s + px * s, g - 0.1, z + dz * s + pz * s], [x + dx * s + px * s, g + th + 0.4, z + dz * s + pz * s], [x + dx * s - px * s, g + th + 0.4, z + dz * s - pz * s], "#6a4b33", [dx, 0, dz]); }
         const V = IV.map(v => [x + (v[0] * cr - v[2] * sr) * R, cy + v[1] * R * 0.8, z + (v[0] * sr + v[2] * cr) * R]);
@@ -70188,7 +70210,7 @@ float anNoise(vec2 p) {
   }
   function townLocals(T, m) {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
-    const THREE = BS.B.THREE, g = (x, z) => { const y = m.groundAt(x, z), S = T.square; return S ? S.surfaceAt(x - S.x, z - S.z, y) : y; }, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+    const THREE = BS.B.THREE, g = (x, z) => { let y = m.groundAt(x, z); const S = T.square; if (S) y = S.surfaceAt(x - S.x, z - S.z, y); return T.strip?.floor ? T.strip.floor(x, z, y) : y; }, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), box = $("bsTown") || document.body;
     const SHP = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], SHA = [new THREE.Matrix4().makeTranslation(-0.25, 1.36, 0), new THREE.Matrix4().makeTranslation(0.25, 1.36, 0)];
     const V2S = new THREE.Vector3();

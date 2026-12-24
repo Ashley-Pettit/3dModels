@@ -106,11 +106,12 @@ export const nice = n => n !== n.toUpperCase() ? n : n.split(" ").map(w => CAPS.
 export const plain = w => (w || "").replace(/ \([^()]*(Google Maps|Street View)[^()]*\)$/, "");
 
 // each business once, with every front it has: [x, z, x, z, how far out the card walks you, how far out its name hangs, how high it goes]
+// (hang: how far out the name is where moorooka-strip.mjs draws the front, up to 6.6 m, on the edge of its awning)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export function list(fronts) { const out = new Map(), wall = new Map(), id = f => `${f.a}|${f.b}`;
   for (const f of fronts) { const k = id(f); if (!wall.has(k)) wall.set(k, []); wall.get(k).push(f); }
   for (const f of fronts) { const len = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), X = [f.n[1], -f.n[0]], left = (f.b[0] - f.a[0]) * X[0] + (f.b[1] - f.a[1]) * X[1] >= 0 ? f.a : f.b, tot = f.shops.reduce((t, q) => t + (q.w || 0), 0) || 1;
-    const walk = clamp(f.kerb - 0.8, 1.2, 3.4), eave = f.kind === "strip" ? clamp(f.kerb - 0.6, 1.2, 2.6) + 0.1 : 0.3, top = f.kind === "pylon" ? 7.7 : Math.max(5.6, (f.sy?.[1] || 0) + 0.4);
+    const walk = clamp(f.kerb - 0.8, 1.2, 3.4), eave = f.hang ?? (f.kind === "strip" ? clamp(f.kerb - 0.6, 1.2, 2.6) + 0.1 : 0.3), top = f.kind === "pylon" ? 7.7 : Math.max(5.6, (f.sy?.[1] || 0) + 0.4);
     const seg = (x0, x1, o = 0) => { const P = x => [left[0] + X[0] * x + f.n[0] * o, left[1] + X[1] * x + f.n[1] * o].map(v => +v.toFixed(2)); return [...P(x1), ...P(x0), walk, eave, top]; };  // (that way round, the street's on its right)
     let at = 0; for (const q of f.shops) { const w = (q.w || 0) / tot * len, x0 = at, x1 = at + w; at = x1; if (!q.n || q.plain) continue;
       const D = detail(q, f), a = D.a || f.addr || "", n = D.n || nice(q.n), F = [], all = wall.get(id(f)).filter(g => g !== f), others = all.filter(g => g.shops.some(v => v.n));
