@@ -80,11 +80,11 @@ export const yards = [[-680.3, -662.6], [-672.9, -689.7], [-1120.2, -120.5], [-1
 const AT = [...Object.values(SITES).flatMap(s => Object.values(s).flatMap(q => q.at ? [q.at] : [])), ...CLEARED];
 export const gone = (x, z) => AT.some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
 
-// ---- fences: [kind, corners, height, colour]. w: chain link on galvanised posts, with three strands of barbed wire over it if it's 2 m or more; s: solid sheets; p: steel pales; r: a handrail
+// ---- fences: [kind, corners, height, colour]. w: chain link on galvanised posts, with three strands of barbed wire over it if it's 2 m or more; s: solid sheets; b: timber palings; p: steel pales; r: a handrail
 export const FENCES = {
   kensal: [["w", [[-664.7, -655.2], [-660.1, -668.6]], 2.1], ["w", [[-664.7, -655.2], [-669.1, -656.7]], 2.1], ["w", [[-674.4, -658.4], [-676.0, -663.0]], 2.1], ["w", [[-676.8, -659.3], [-681.6, -660.9]], 2.1]],
   evesham: [["w", [[-1068.7, -166.6], [-1071.0, -165.5]], 2.1], ["s", [[-1075.0, -163.9], [-1076.6, -167.1]], 1.7, "#3c4248"], ["w", [[-1066.4, -214.6], [-1064.9, -211.6]], 2.2], ["w", [[-1099.2, -243.5], [-1106.3, -263.4], [-1107.3, -265.6]], 2.1], ["w", [[-1109.0, -268.9], [-1116.0, -284.0]], 2.1]],
-  lucy: [["w", [[-721.05, -565.35], [-718.65, -564.1]], 2.6], ["r", [[-707.5, -557.5], [-705.2, -558.9], [-701.1, -566.9]], .75, "#3f7fc4"]],
+  lucy: [["w", [[-721.05, -565.35], [-718.65, -564.1]], 2.6], ["r", [[-707.5, -557.5], [-705.2, -558.9], [-701.1, -566.9]], .75, "#3f7fc4"], ["b", [[-768.6, -568.9], [-771.6, -567.9]], 2, "#8f7f68"]],
   unwin: [["w", [[-1135.6, -138.4], [-1133.9, -134.5]], 2.8], ["w", [[-1129.3, -126.9], [-1123.95, -118.05], [-1120.35, -120.75]], 2.8]],
   baldock: [["p", [[-1009.45, -272.3], [-1005.1, -266.25], [-1001.9, -264.2]], 1.8, "#c3c8ca"]],
 };
@@ -97,7 +97,7 @@ export const CONTAINERS = {
 // solid things in the yards: [x, z, half its length, half its width, the way it lies (degrees round from east, clockwise from above)]
 export const BLOCKS = { kensal: [[-663.0, -661.7, 2.9, 1.05, 98], [-662.6, -668.4, 1.2, .6, 75], [-666.9, -658.6, 1.3, .6, 18], [-669.6, -659.6, .9, .7, 18], [-715.6, -668.4, .1, .1, 0], [-714.3, -672.1, .1, .1, 0], [-689.6, -663.1, 6.3, .75, 19], [-700, -670.5, 2.4, .4, 20]],
   evesham: [[-1093.6, -201.2, 3, 2.85, -115.2], [-1098.2, -152.3, 3.9, 1.15, -25], [-1090.4, -194.9, .6, .6, 65]],
-  lucy: [[-739.4, -557.35, .9, .65, 34]], unwin: [[-1124.95, -121.9, 1.15, .6, 64], [-1123.65, -119.35, .6, .6, 64], [-1140.48, -147.95, .1, .1, 0], [-1134.98, -138.65, .1, .1, 0]], dexter: [[-865.1, -395.65, .6, .6, 38], [-862.9, -396.9, .92, .72, 35], [-880.45, -409.8, 3.3, .95, 34.3], [-889.9, -416.66, 2.05, .58, 34.3]], baldock: [[-1006.25, -261.5, 4.35, .33, -24.5], [-1088.8, -389.83, 1.15, .06, 63.4]] };
+  lucy: [[-739.4, -557.35, .9, .65, 34], [-773.4, -569, 1.05, .65, 34]], unwin: [[-1124.95, -121.9, 1.15, .6, 64], [-1123.65, -119.35, .6, .6, 64], [-1140.48, -147.95, .1, .1, 0], [-1134.98, -138.65, .1, .1, 0]], dexter: [[-865.1, -395.65, .6, .6, 38], [-862.9, -396.9, .92, .72, 35], [-880.45, -409.8, 3.3, .95, 34.3], [-889.9, -416.66, 2.05, .58, 34.3]], baldock: [[-1006.25, -261.5, 4.35, .33, -24.5], [-1088.8, -389.83, 1.15, .06, 63.4]] };
 
 // ---- shapes on the ground, by their corners [x, z]
 const mix = (a, b, t) => a + (b - a) * t;
@@ -196,7 +196,7 @@ function works(K0, kit, m) {
   const LEAF = ["#56713a", "#637f42", "#48612f", "#728b4c"], tree = (x, z, h, w, cols = LEAF) => { const y = m.groundAt(x, z); K.bar([x, y - .3, z], [x, y + h * .6, z], .2, .12, 5, ["#a59a88", "#968b79", "#b3a996"]); for (const [a, b, c, r] of [[0, .8, 0, .34], [.26, .62, .12, .3], [-.24, .66, -.2, .3]]) K.lump(x + a * w, y + h * b, z + c * w, w * r, h * .2, w * r, 7, 3, cols, .18, -1.25); }, clump = (x, z, r, h, cols = LEAF) => { const y = m.groundAt(x, z), a = (x * 1.7 + z * 2.3) % 6.28, c = Math.cos(a) * r * .5, n = Math.sin(a) * r * .5; for (const [f, v, w, t] of [[-.2, .36, .92, .42], [.9, .66, .66, .32], [-1.3, .5, .58, .3]]) K.lump(x + c * f, y + h * v, z + n * f, r * w, h * t, r * w, 6, 3, cols, .24, -1); };  // (a thick shrub, r across its middle: three lumps)
   const hedge = (pts, w, h, cols = LEAF, step = 1.2) => { for (let i = 0; i + 1 < pts.length; i++) on([pts[i], pts[i + 1]], L => K.hedge([[0, 0], [L, 0]], w, h, cols, { step, rough: .14 })); };
   const post = (x, z, r, h, hex) => { const y = m.groundAt(x, z); K.bar([x, y - .3, z], [x, y + h, z], r, r, 5, hex); };
-  const fence = ([kind, pts, h = 1.8, hex]) => { for (let i = 0; i + 1 < pts.length; i++) on([pts[i], pts[i + 1]], L => { const n = Math.max(1, Math.round(L / 2.8)), g = "#a3a9ab"; if (kind === "s") { const y = Math.max(land(0), land(L)); K.box(0, L, y - .3, y + h, -.03, .03, hex, "u"); wall(0, L, y - .3, y + h, .045, hex, "slat"); return; }
+  const fence = ([kind, pts, h = 1.8, hex]) => { for (let i = 0; i + 1 < pts.length; i++) on([pts[i], pts[i + 1]], L => { const n = Math.max(1, Math.round(L / 2.8)), g = "#a3a9ab"; if (kind === "s" || kind === "b") { const y = Math.max(land(0), land(L)); K.box(0, L, y - .3, y + h, -.03, .03, hex, "u"); wall(0, L, y - .3, y + h, .045, hex, kind === "s" ? "slat" : "rib"); return; }
     if (kind === "r") { for (let j = 0; j <= n; j++) { const x = Math.min(L - .04, Math.max(.04, L * j / n)), y = land(x); K.box(x - .03, x + .03, y - .3, y + h, -.03, .03, hex, ""); } for (const r of [h, h * .5]) quad(at(0, land(0) + r - .03, .034), at(L, land(L) + r - .03, .034), at(L, land(L) + r + .03, .034), at(0, land(0) + r + .03, .034), hex); return; }
     if (kind === "p") { const k = Math.round(L / .28), y = (x, r) => mix(land(0), land(L), x / L) + r; for (let j = 0; j < k; j++) { const x = (j + .5) * L / k; quad(at(x - .035, y(x, .06), .03), at(x + .035, y(x, .06), .03), at(x + .035, y(x, h - .08), .03), at(x - .035, y(x, h), .03), hex); } for (const r of [.35, h - .4]) quad(at(0, y(0, r - .03), 0), at(L, y(L, r - .03), 0), at(L, y(L, r + .03), 0), at(0, y(0, r + .03), 0), hex); for (let j = 0; j <= n; j++) { const x = Math.min(L - .04, Math.max(.04, L * j / n)); K.box(x - .03, x + .03, land(x) - .3, land(x) + h, -.09, -.03, hex, ""); } return; }
     for (let j = 0; j <= n; j++) { const x = L * j / n, y = land(x); wall(x - .035, x + .035, y - .3, y + h, .035, g); quad(at(x + .035, y - .3, .035), at(x + .035, y - .3, -.035), at(x + .035, y + h, -.035), at(x + .035, y + h, .035), g); }
@@ -421,6 +421,8 @@ function lucy(W) {
   { const slate = "#5c6670"; shed(S.l27.p, { hex: slate, roof: [5, [[0, 19], [12.6, 18.2]], "#b9bfbe"], trim: "#474f57", sides: { 0: false, 5: false } }); shed(S.l29.p, { hex: slate, roof: [1, [[0, 18.75], [13.5, 17.8]], "#b9bfbe"], trim: "#474f57", sides: { 0: false } });
     on(F("l27", 0), L => { front(0, L, 18.3, slate, "rib", [[1.9, 5.15, 16.9, ["#c9cccb", .9], 3]]); wall(0, L, 18.3, 19, 0, slate, "rib", 18.31); K.pic(3.2, 3.75, 17.1, 17.45, .04, pic.words("27", .55, .35, "#5c6670", [["27", .27, .17, .28, "#dfe3e4", .5, { wt: 800 }]])); });
     on(F("l29", 0), L => { const w = pic.window(4.2, 1.5, 2, "#2c343c", "office"); front(0, L, 17.8, slate, "rib", [[2.8, 7.2, 15.3, w, .06, 14.05], [8.7, 12.7, 15.35, w, .06, 13.4]]); wall(0, L, 17.8, 17.81, 0, slate, "rib", 18.75); }); }
+  // the garden beds either side of the units' drive, a skip behind one of them
+  for (const [x, z] of [[-769.4, -571.2], [-770.9, -570.9], [-772.4, -571], [-786.8, -576.3], [-788.4, -577.9], [-790.3, -579.4]]) W.clump(x, z, .95, 1.25, ["#74994c", "#5f8c3f", "#86963a", "#9aa63c"]); W.clump(-768.3, -571.4, 1.3, 3, ["#4f7a35", "#5f8c3f", "#3f662b", "#86963a"]); W.place(-773.4, -569, 34, y => W.hull(-1.05, 1.05, -.65, .65, y - .1, y + 1.2, "#7d868c", "flat", "#3a3f43"));
   for (const f of FENCES.lucy) W.fence(f);
 }
 
