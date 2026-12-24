@@ -5916,7 +5916,8 @@ plain two-storey boxes with shop windows there, one for half of the fire station
 - **Cards** for all seven, and Avid Dental's hours on the dentist's (its own website, 27 A'Beckett). `s: "council"` is Bass Coast Shire's directory. The fire station has no phone number on its card: the only one
   found was Google's. https://inverloch.prime3d.au/fire-station opens there.
 - **Left out on purpose:** the mini golf beside the Warrawee Club. It's in Street View, but it's listed as closed for good, and the new one is on Wonthaggi Road.
-- **Not done:** the houses and units at 29 to 37 across the road, which are still the model's own, and the RSL behind the fire station.
+- **The back of the fire station**, its tower, shed and drive, and the RSL's hall beside it, came later from photos: `inverloch-cfa.mjs` ("Rod's list", below).
+- **Not done:** the houses and units at 29 to 37 across the road, which are still the model's own.
 
 ## Inverloch: the Glade's one path, and its car park (23 December 2026)
 
@@ -6260,7 +6261,8 @@ Inverloch yet and add them". They're being built from those photos, worst first.
 
 - **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
   So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`), the front of the primary school with its
-  car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), and the yacht club (`inverloch-yacht.mjs`).
+  car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
+  (`inverloch-scouts.mjs`), and the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`).
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
@@ -6280,11 +6282,17 @@ Inverloch yet and add them". They're being built from those photos, worst first.
 - **The yacht club:** eleven photos solved together, and set on the map by the phone's GPS and Ash's satellite picture, which agree to a metre or two. OpenStreetMap's sandy track from the car park ran 2 to 3 m too far north and came out at the wrong end of the
   bollards, so it was moved in `town.json` to where he stood on it, and `kerbs.py` run again. (That also laid the kerb flat across the BP's ways in, which the last run was too early for.) `lots.py` opens the car park there and to the drive: one bay fewer.
   `K.twigs` puts leafy sprays round a lump of scrub, two triangles each, or it looks like a boulder. `dry` and `sand` are the town's grass and gravel, toned.
+- **The scout hall, Reilly Street:** eleven photos solved together (2 px), set on OpenStreetMap's outline. Raven's Hall is 13.9 by 14.9 m with 1.7 m eaves down both sides, and the older hall behind it is 5.8 by 16.9. The container deposit machine carries its words but
+  no logos. A travelling carnival was on the reserve that week: its trucks, temporary fence, container and ferris wheel are left out.
+- **The back of the fire station, Bolding Place:** seven photos solved together (2 px), in the measure `inverloch-abeckett-top.mjs` uses for the front (`at`, `uv`, and `floor28`, the bays' floor, come from there, so keep the `?v=` in its import the same as `app.html`'s).
+  That file still draws the front, the open bay and the roof, which falls to the back now so the wall comes out as high as it is in the photos. Its own guesses at the tower, a shed and the back walls are gone. The drive was a car park of thirteen bays in `lots.py` ("RSL"),
+  asphalt with kerbs and parked cars: it's the brigade's, concrete, and empty. `S(u, v)` is its surface: level at the three doors, falling with the land to the street, and up to a metre over the RSL's side of the fence, where the hill drops away faster than it does in life.
+- **The RSL and the brick units** beside the drive were the town's plain boxes. They're drawn from what shows over the fences in the same photos.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
-- **Guesses:** the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
+- **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
   the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
-- **Kept light:** nineteen pieces to draw however many places there are (100,000 triangles for these seven, about 4% of what the town draws, and 87,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
+- **Kept light:** nineteen pieces to draw however many places there are (113,000 triangles for these nine, under 5% of what the town draws, and 98,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
@@ -6663,3 +6671,19 @@ the church's porch, and up the drive or round the south side to the car park.
   in rows: it draws the slabs and says how high you stand on them, so change it there only. The bricks are one 3 m picture laid in pieces (`bricks`), so they keep their size.
   `floor` has the steps in it, and `walls` the porch: move them together. The wall is at `WALL`, 0.9 m nearer the church than in life, to clear the model's footpath.
 - **Still wrong in the model:** the hall at 22 Brier Street is called Moorooka State School's in `MOO_STYLE`. From above it's on St Brendan's block.
+
+## Inverloch: two things in one place, all over town (25 December 2026)
+
+Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've had this issue a lot b4 with two things competing".
+
+- **The flats** (`inverloch-bp.mjs`): the balconies' boxes ended level with the walls at each end of the building. The near ones stop 3 cm short, behind the wall, and the far one's pale frame goes round the corner 4 cm out from it.
+- **Why it wasn't found:** `tools/flicker/check.js` saw it straight away when pointed at it, but nobody had. Over the whole town it looked at the first three places it came to for each two colours, out of 82,000, and this
+  wasn't one of them. Now:
+  - It leaves out two surfaces that are back to back (only one is ever drawn from where you stand) and any that's pulled towards you. That's nine in ten of them: 9,000 are left.
+  - `FLICKER_EACH=6` takes the biggest of each two colours, spread out, not the first. **The whole town takes about 20 minutes that way:** `FLICKER_EACH=6 node tools/flicker/check.js inverloch http://localhost:8765/3dModels`.
+- **`tools/flicker/planes.mjs`** (new) finds them from the shapes alone, in about a second and without a browser, so **it's in the tests every pull request runs**: Rod's list (`test-inverloch-rods-list.mjs`) and everything you
+  drive (`test-inverloch-no-flicker.mjs`). Anything new that hands its parts to `addParts` can have the same: `assert.deepEqual(fights(parts), [])`. It only sees one piece at a time. Pieces against each other, and against the model's own houses, are `check.js`'s.
+- **What else it found, and fixed:** 56 spots in the five places from Rod's list (Inlet's sills, the school's fascia, handles, the church's sign, the kerb marks into the BP), a few more at the bowls club and the yacht club the night they went in, the Williams Street cabins' fascia, which had the wall behind it all the way
+  round, the kerbs' ends and one kerb's face on A'Beckett Street, the boat ramp's edge against the timber pier, the boards on the Ayr Creek and Screw Creek footbridges (3 mm over their frame, now 2 cm), the club rooms' lean-to (it had a back
+  wall on the club rooms' own), and Rescue 31, the fire truck, the hot rod and the bus.
+- **Left:** sticks that cross in the driftwood teepees and leaves in bushes, which are meant to, and the hood over the side door of two of the model's own houses (-1556, 373 and -1437, 449), a line a few pixels high.

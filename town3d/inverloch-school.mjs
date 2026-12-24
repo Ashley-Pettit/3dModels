@@ -4,7 +4,7 @@
 //
 // Sizes were worked out from eleven of the photos lined up with each other (to about 3 px in 1600), on the outlines the town already had. The street's kerb is where the model has it, 1 to 2 m
 // nearer the school than it is, so the grass by the road is narrower than in life. The school's far sides aren't in the photos: they're plain, with a row of windows.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=3";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=4";
 
 // u: metres east along the front from the west building's corner by the door; v: metres back from it (north)
 const O = [-156.6, -651.5], A = [.9925, .1227], N = [.1227, -.9925];
@@ -44,14 +44,14 @@ export function build(K, T, m) {
 
   // the eaves: a gutter, the ribbed boards under it, and the slope back in to the wall (`w`: how high it meets it), striped the way the iron's folded
   const eave = (F, u0, u1, { out = .84, top, band = 0, w, step = .75 }) => { F.box(u0, u1, out - .03, out + .11, top - .14, top, NAVY); if (band) { F.skin("rib", NAVY, [[u0, top - .16 - band], [u1, top - .16 - band], [u1, top - .1], [u0, top - .1]], [], { o: out }); F.box(u0, u1, out - .05, out + .03, top - .2 - band, top - .15 - band, LIP); }
-    const h = top - .14 - band, n = Math.max(1, Math.round((u1 - u0) / step)); for (let i = 0; i < n; i++) { const a = u0 + (u1 - u0) * i / n, b = u0 + (u1 - u0) * (i + 1) / n, q = [F.X(a, out - .02, h), F.X(b, out - .02, h), F.X(b, .02, w), F.X(a, .02, w)]; K.roofed(q[0], q[1], q[2], SOFF, i % 2 ? .92 : 1.08); K.roofed(q[0], q[2], q[3], SOFF, i % 2 ? .92 : 1.08); } for (const u of [u0, u1]) K.roofed(F.X(u, out, h), F.X(u, .02, w), F.X(u, .02, top - .02), SOFF, .8); };
+    const h = top - .14 - band, n = Math.max(1, Math.round((u1 - u0) / step)); for (let i = 0; i < n; i++) { const a = u0 + (u1 - u0) * i / n, b = u0 + (u1 - u0) * (i + 1) / n, q = [F.X(a, out - .02, h), F.X(b, out - .02, h), F.X(b, .02, w), F.X(a, .02, w)]; K.roofed(q[0], q[1], q[2], SOFF, i % 2 ? .92 : 1.08); K.roofed(q[0], q[2], q[3], SOFF, i % 2 ? .92 : 1.08); } for (const u of [u0 + .015, u1 - .015]) K.roofed(F.X(u, out, h), F.X(u, .02, w), F.X(u, .02, top - .02), SOFF, .8); };
   const pipe = (F, u, top, out = .84, lean = .55) => { K.beam(F.X(u, out - .06, top - .16), F.X(u + lean * .4, .1, top - .16 - lean * 1.15), .045, NAVY); F.box(u + lean * .4 - .045, u + lean * .4 + .045, .01, .12, -1.2, top - .12 - lean * 1.15, NAVY); };
 
   // ==== the west building: the gate, a band of iron over it, then the long wall under its deep eaves
   { const F = K.on(WEST[3], WEST[0], B), L = F.L, Z = (u, v, h) => F.X(u, -v, h);
     F.wall("block", BLOCK, [[0, -1.3], [L, -1.3], [L, 2.5], [0, 2.5]], [{ at: [.33, 3.1, -.62, 1.86], d: .24, gap: 0x15171b, jamb: 0x63718a }, { at: [29.45, 33.2, 1.15, 2.1], d: .1, glass: { ...GL, cols: [.25, .5, .75] }, sill: SHADE }]);
     F.pic("rainbow", .4, 3.03, -.45, 1.79, -.19); for (const q of [[.3, 3.13, 1.79, 1.89], [.3, 3.13, -.5, -.44], [.3, .4, -.44, 1.79], [3.03, 3.13, -.44, 1.79]]) F.box(q[0], q[1], -.21, -.13, q[2], q[3], 0x7f8791);
-    F.box(-.06, 4.96, -.02, .05, 1.98, 2.36, 0x66738a); F.box(-.12, 4.96, -.05, .13, 2.36, 2.66, NAVY); F.box(-.13, -.02, .02, .13, -1, 2.36, 0xe2e5e4);
+    F.box(-.06, 4.96, -.02, .05, 1.98, 2.36, 0x66738a); F.box(-.12, 4.96, -.05, .13, 2.36, 2.635, NAVY); F.box(-.13, -.02, .02, .13, -1, 2.36, 0xe2e5e4);
     eave(F, 4.96, 33.42, { top: 2.81, w: 2.12 }); for (const u of [6.6, 13.5, 20.6, 28.2, 32.4]) pipe(F, u, 2.81); F.box(9.6, 10.15, .02, .3, 1.88, 2.06, 0xb7bdbd);
     // its west end: cream blocks, dark ones toothed in down the corner, a pale door, two notices
     { const G = K.on(WEST[2], WEST[3], B), l = G.L; G.wall("block", CREAM, [[0, -1.3], [l - .42, -1.3], [l - .42, 2.52], [0, 2.52]], [{ at: [.35, 1.25, -.35, 1.75], door: 0xb9bec0, frame: 0x8c9296, d: .06 }]); G.skin("block", SHADE, [[l - .42, -1.3], [l, -1.3], [l, 2.52], [l - .42, 2.52]]); for (let i = 0; i < 9; i++) G.skin("block", SHADE, [[l - .82, -1.2 + i * .4], [l - .42, -1.2 + i * .4], [l - .42, -1 + i * .4], [l - .82, -1 + i * .4]], [], { o: .012 }); G.box(-.05, l + .1, -.06, .1, 2.5, 2.64, NAVY); for (const u of [1.75, 6.1]) G.flat(0xe6eaea, u, u + .28, .95, 1.4, .02); }
@@ -69,7 +69,7 @@ export function build(K, T, m) {
     { const [a, b, c] = [at(1.31, .42), at(1.93, .42), at(1.66, -.22)], X = (p, h) => [p[0], B + h, p[1]], t = rgb(CONC); for (const [p, r] of [[a, c], [c, b]]) K.quad(K.solid, X(p, -.4), X(r, -.4), X(r, .42), X(p, .46), t); K.tri(K.solid, X(a, .46), X(c, .42), X(b, .46), rgb(CAP)); }
     // the walls either side, and the roof folding down to the glass from its gutter, which climbs to the long building's
     K.on(at(4.12, -.86), at(4.62, -.45), B).skin("block", BLOCK, [[0, -.6], [.65, -.6], [.65, 3], [0, 2.4]]); K.on(at(-.56, .05), at(-.56, -.43), B).skin("block", BLOCK, [[0, -.6], [.48, -.6], [.48, 2.15], [0, 2.4]]);
-    const X = ([u, v, h]) => { const [x, z] = at(u, v); return [x, B + h, z]; }, g0 = [-2, -1.13, 2.81], g1 = [4.5, -1.29, 3.51], f0 = [-2, -1.1, 2.67], f1 = [1, -1.2, 2.99], f2 = [4.5, -1.26, 2.93], G = FOLDS; K.beam(X([g0[0], g0[1] - .02, g0[2] - .07]), X([g1[0], g1[1] - .02, g1[2] - .07]), .07, NAVY); K.quad(K.solid, X(f1), X(f2), X([4.5, -1.29, 3.4]), X([1, -1.21, 3.06]), rgb(NAVY));
+    const X = ([u, v, h]) => { const [x, z] = at(u, v); return [x, B + h, z]; }, g0 = [-2, -1.13, 2.81], g1 = [4.5, -1.29, 3.51], f0 = [-2, -1.1, 2.67], f1 = [1, -1.2, 2.99], f2 = [4.5, -1.26, 2.93], G = FOLDS; K.beam(X([g0[0], g0[1] - .02, g0[2] - .09]), X([g1[0], g1[1] - .02, g1[2] - .09]), .07, NAVY); K.quad(K.solid, X(f1), X(f2), X([4.5, -1.29, 3.4]), X([1, -1.21, 3.06]), rgb(NAVY));
     [[f0, G[0], G[1], 1], [f0, G[1], G[2], .86], [f0, G[2], f1, 1.05], [f1, G[2], G[3], .92], [f1, G[3], G[4], 1.02], [f1, G[4], f2, .84], [f2, G[4], G[5], 1.05], [f2, G[5], G[6], .9]].forEach(([a, b, c, k]) => K.roofed(X(a), X(b), X(c), SOFF, k, X([1.6, -9, 1]))); for (const q of [[f0, [-2, -.1, 2.12], [-.5, -.43, 2.14]], [f2, G[6], [4.55, -.45, 2.93]]]) K.roofed(...q.map(X), SOFF, .9, X([1.6, -9, 1]));
     K.plate([X(g0), X(g1), X([4.5, 6.9, 3.42]), X([-2, 6.9, 4.85])], ROOF, { t: .1, edge: NAVY, eave: A, skip: [1, 2, 3] }); K.plate([X([-2, 6.9, 4.85]), X([4.5, 6.9, 3.42]), X([4.5, 13.6, 3.3]), X([-2, 14.7, 2.74])], ROOF, { t: .1, edge: NAVY, eave: A, skip: [0, 1, 3] });
     { const H = K.on(EAST[8], WEST[1], B); H.wall("block", BLOCK, [[0, -.8], [H.L, -.8], [H.L, 2.7], [0, 3.2]], [{ at: [.5, H.L - .5, .02, 2.2], d: .08, glass: { ...GL, cols: [.33, .66] } }]); } }
