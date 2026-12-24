@@ -24,10 +24,10 @@ export function skater(k, h) { const s = { k, h, u: k.from, dir: 1, face: 0, tur
     if (left < .03 && rise * s.dir > .02 || s.u < k.u0 || s.u > k.u1) { s.u = Math.max(k.u0, Math.min(k.u1, s.u)); s.turn = k.turns ? TURN : .1; } };
   return s; }
 
-const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const put = (M, i, x, y, z, p) => { const o = i * 16; for (let k = 0; k < 3; k++) { M[o + k] = x[k]; M[o + 4 + k] = y[k]; M[o + 8 + k] = z[k]; M[o + 12 + k] = p[k]; } M[o + 3] = M[o + 7] = M[o + 11] = 0; M[o + 15] = 1; };
+export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+export const put = (M, i, x, y, z, p) => { const o = i * 16; for (let k = 0; k < 3; k++) { M[o + k] = x[k]; M[o + 4 + k] = y[k]; M[o + 8 + k] = z[k]; M[o + 12 + k] = p[k]; } M[o + 3] = M[o + 7] = M[o + 11] = 0; M[o + 15] = 1; };
 // a limb from a to b: its shape hangs from 0 down to -1, its front the way `f` points
-const limb = (M, i, a, b, f) => { const d = add(a, b, -1), x = unit(cross(d, f)); put(M, i, x, d, unit(cross(x, d)), a); };
+export const limb = (M, i, a, b, f) => { const d = add(a, b, -1), x = unit(cross(d, f)); put(M, i, x, d, unit(cross(x, d)), a); };
 // where the i-th kid's pieces are, written straight into the copies' numbers: { board, thigh, shin, arm } hold both kids', `body` is that kid's own
 const LEG = .315, ARM = .43;
 export function pose(s, i, base, M) { const { u, h, k, low } = s, a = h(u - .2), b = h(u + .2), l = Math.hypot(.4, b - a), c = .4 / l, q = (b - a) / l, t = s.air / HOP, up = 4 * t * (1 - t), [x, z] = at(u, k.v), P = [x, base + (a + b) / 2 + .17 * up + .008, z];

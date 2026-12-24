@@ -6121,6 +6121,19 @@ Keep it low memory", then "They don't need to play properly".
 
 Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.
 
+## Inverloch: people playing bowls (25 December 2026)
+
+Ash: "Add people playing bowls at the Inverloch bowls club, keep it light and only render if a player is within 50m", then "Actually follow the netball rules but decrease 260 to 200".
+
+- `town3d/inverloch-bowlers.mjs`, put in by `inverloch-players.mjs` (`T.players`, its `green` group): eight people on two of the west green's own rinks, four in whites and four for the barefoot bowls on the
+  club's chalk board. One rolls the jack, then it's two bowls each; a bowl slows evenly and curls in as it does (`along`), and finishes near the jack without going through another (`aim`). The two at the far end walk in for a
+  look, the bowls roll to their end, and they bowl it all back. No score. It isn't sent to anybody else in town, and nobody is solid.
+- **Light:** 9 draws and about 5,000 triangles, only within 200 m of the green (`NEAR`), and worked out 30 times a second only then. The bowls, mats and shoes go past 70 m (`CLOSE`). Five small shapes of their own (about 40 KB);
+  the heads, arms, ball and square are the footy and netball players' shapes, shared, not copied. No pictures, no shadows of their own, no listeners. The footy and netball still go by 260 m.
+- Nobody in particular, and no club emblem or brand. They stand on what you'd stand on (`T.footY` at the middle of the green).
+
+Tests: in `tools/test-inverloch-players.mjs`. Looked at in a browser. Not tried on a phone.
+
 ## Inverloch: people walk on the paving, not in it (24 December 2026)
 
 Ash, with a picture from near the supermarket: "person stuck and in concrete, inverloch near supermarket".
