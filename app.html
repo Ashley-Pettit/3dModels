@@ -13408,7 +13408,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=40", assets: TOWN3D, place: "inv", pre: ["town.json?v=9be1f96e", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=41", assets: TOWN3D, place: "inv", pre: ["town.json?v=71d2ad61", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -20837,7 +20837,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=7610b635", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=d752820f", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=96fd33b7", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -20870,7 +20870,7 @@ const handle = async (m, post) => {
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
-    const williams = inv ? import(new URL("inverloch-williams.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
+    const williams = inv ? import(new URL("inverloch-williams.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -26778,6 +26778,8 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Drive the fire truck", "In the open bay of the fire station, 28 A'Beckett Street: walk up and get in, then drive straight out. Code 1 (2) is siren and lights, Lights (1) is lights only, and Tab goes wah wah, the same as the SES truck. It's in Go to as The fire truck", -360.5, -375.8, -0.12, 0.0],
+    ["A Slice of Paradise, the way in", "From your two pictures: the doors are set back across the corner under the black board, with the second sign round the side, the heavy white letters and the palms on their teal suns. The yard is open concrete from the footpath with a table by the wall, and the iron gates and the bins stand well back", -48.6, -374.4, 1.2, 0.1],
+    ["Past Paul the Pieman's tables", "A'Beckett Street: the red tables stand up by his windows, with 2 m clear to walk past. They were in the middle of the footpath. Both sides of the street can be walked in a straight line now, from Reilly Street to Williams Street, and on the pub's side from Alma Street", -149, -336.8, 1.431, -0.07],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", 39.2, 19.9, -1.72, 0.0],
     ["No ragged shadows on the plain houses", "2 and 3 Dalmont Bay Court: the plain houses had a ragged dark band along the wall, the shadow of their own eaves. No shadow falls on them now, all over town. The shops and the houses with more detail keep theirs, and every house still throws its shadow on the ground", -2236.6, -385.66, 3.14, 0.05],
     ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", 39.2, 19.9, -1.72, 0.0],
@@ -50536,7 +50538,7 @@ const handle = async (m, post) => {
         if (panel) panel.walkClearance = true; // camera near-plane buffer, including while backing away
       }
     }
-    if (pie) [0.12, 0.3, 0.5, 0.68].forEach(t => table(pie, t, 1.5, 0xc8202a));
+    if (pie) [0.12, 0.3, 0.5, 0.68].forEach(t => table(pie, t, 0.98, 0xc8202a));  // (up by the glass, so there's 2 m to walk past between them and the garden bed. At 1.5 m out they left you 1.4: Ash, 24 December 2026, "Make it so I can walk up and down a Beckett street on the footpath uninterrupted. The tables get in the way")
     if (larder) [0.28, 0.7].forEach(t => table(larder, t, 1.5, 0x2f7a72));
     // (no sandwich boards out the front of the shops: they leant the wrong way and stood like upside-down Vs. Ash, 13 December 2026, "There
     // are random upside down signs in Inverloch, remove them. Out the front of shops")

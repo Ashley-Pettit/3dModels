@@ -471,8 +471,9 @@ def apply_corner_posts(b):
 
 def apply_corner_middle(b):
     """Inverloch's: that building is known by its middle, and it's 4 m shorter at the bakery's end since 23 December 2026 (town.json), so its middle has moved.
-    Run after apply_corner_posts, which looks for it where it was."""
-    return re.sub(r"\(([\w$]+)\+75\.86,([\w$]+)\+364\.66\)<2", r"(\1+76.31,\2+362.61)<2", b)
+    It moved again on 24 December 2026, when the corner was cut back for the bakery's way in (more points on that side). Run after apply_corner_posts, which
+    looks for it where it was."""
+    return re.sub(r"\(([\w$]+)\+(?:75\.86|76\.31),([\w$]+)\+(?:364\.66|362\.61)\)<2", r"(\1+72.3,\2+364.03)<2", b)
 
 
 UNITS_MARK = "/*anRoofUnits1*/"

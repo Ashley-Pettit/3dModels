@@ -23,7 +23,8 @@ export const FRONTS = {
   row: [[-11.32, -485.56], [-14.48, -464.86]], corner: [[-14.48, -464.86], [-9.37, -457.18]], high: [[-9.37, -457.18], [2.08, -455.47]],
 };
 export const BAKERY = [10.55, 16.95];               // where the bakery is along its wall (it had 8.4 m, to the wall's end: Ash, 23 December 2026, "Check the size and building layouts near the bakery for accuracy. Also the colours used")
-export const YARD = [16.95, 22.5];                  // and its yard, from there to The Nest: a black iron fence on the street, bins and tables behind it
+export const ENTRY = [3.75, 6.0, 1.65];             // its way in, set back across the corner: from here to here along the front (from the bakery's own start), and how far back it is by then (Ash, 24 December 2026, "Fix bakery", with two pictures)
+export const YARD = [16.95, 22.5], BACK = 4.8;      // and its yard, from there to The Nest: open concrete to the road, a black iron fence and gates this far back, bins and tables behind them
 export const DEPTH = { nest: 24, surf: 37.3, cafe: 7.4, ray: 7.4, eight: 21.6, ten: 15.8, twelve: 7.1 };
 // the model's own buildings these stand in for, by the middle of each: the surf shop, a shed behind it that has gone (The Nest's lot and bare earth now), 10, 6 and
 // the outline that stood for the cafe
@@ -44,7 +45,7 @@ export const BODIES = {
 };
 const DECK8 = { out: 2.75, ramp: [3.35, 4.85], split: 8.7, step: [16.9, 18.5] }, DECK6 = { out: 2.3, u0: .3, u1: 15.6, door: [3.0, 5.0] };
 export const THINGS = {
-  bakery: [plan("bakery", 10.7, 17.25, 5.2, 5.3), plan("bakery", 17.2, 17.3, 3.4, 5.3), plan("bakery", 11.3, 13.2, 3.3, 4.7), plan("bakery", 14.3, 16.2, 3.3, 4.7), plan("bakery", 18.6, 22.4, -.75, -.3)],
+  bakery: [plan("bakery", 10.7, 17.25, 5.2, 5.3), plan("bakery", 17.2, 17.3, 3.4, 5.3), plan("bakery", 11.3, 13.2, 3.3, 4.7), plan("bakery", 14.3, 16.2, 3.3, 4.7), plan("bakery", YARD[0] + .55, YARD[1], -BACK - .1, -BACK + .1), plan("bakery", 17.6, 18.9, -3.9, -1.9)],
   ray: [plan("ray", DECK6.u0, DECK6.u1, DECK6.out - .06, DECK6.out + .06), plan("ray", .3, 5.2, 2.5, 4.0), plan("ray", 6.4, 15.8, 2.4, 4.0), plan("ray", 15.6, 16.25, 0, 2.6)],
   eight: [plan("eight", .05, DECK8.ramp[0], DECK8.out - .1, DECK8.out), plan("eight", DECK8.ramp[1], DECK8.split, DECK8.out - .1, DECK8.out), plan("eight", DECK8.split, DECK8.step[0], DECK8.out - .1, DECK8.out)],
   twelve: [plan("twelve", 8.4, 10.6, 1.25, 1.95), plan("twelve", 13.3, 16.95, 1.25, 1.95)],
@@ -59,7 +60,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   const WHITE1 = [1, 1, 1], ground = (x, z) => m.groundAt(x, z);
 
   // ---- the one picture: what's in the windows, the doors, and every sign
-  const AW = 2048, AH = 768, sheet = document.createElement("canvas"); sheet.width = AW; sheet.height = AH; const pen = sheet.getContext("2d"); pen.fillStyle = "#24282c"; pen.fillRect(0, 0, AW, AH);
+  const AW = 2048, AH = 784, sheet = document.createElement("canvas"); sheet.width = AW; sheet.height = AH; const pen = sheet.getContext("2d"); pen.fillStyle = "#24282c"; pen.fillRect(0, 0, AW, AH);
   const TILE = {}, tile = (key, x, y, w, h) => { TILE[key] = [x + 1.5, y + 1.5, w - 3, h - 3]; };
   const B = (x, y, w, h, c) => { pen.fillStyle = c; pen.fillRect(x, y, w, h); }, O = (x, y, rx, ry, c) => { pen.fillStyle = c; pen.beginPath(); pen.ellipse(x, y, rx, ry, 0, 0, 7); pen.fill(); };
   // (the town centre's own window pictures, a bit smaller: a bakery, a cafe, clothes, an agent's, gifts; and its doors)
@@ -87,7 +88,11 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   const art = (key, w, h, draw) => arts.push({ key, w, h, draw });
   const plate = (bg, ...rows) => (w, h) => { B(0, 0, w, h, bg); for (const [text, y, size, c, font, face, gap, x = .5, span = .94] of rows) words(text, w * x, h * y, w * span, h * size, c, font, face, gap); };
   const palm = (x, y, s, c) => { pen.strokeStyle = c; pen.lineCap = "round"; pen.lineWidth = s * .09; pen.beginPath(); pen.moveTo(x, y + s * .5); pen.quadraticCurveTo(x - s * .1, y, x + s * .06, y - s * .22); pen.stroke(); pen.lineWidth = s * .075; for (const a of [-2.9, -2.35, -1.75, -1.15, -.5, .05]) { pen.beginPath(); pen.moveTo(x + s * .06, y - s * .22); const dx = Math.cos(a) * s * .44, dy = Math.sin(a) * s * .3; pen.quadraticCurveTo(x + s * .06 + dx * .7, y - s * .36 + dy, x + s * .06 + dx, y - s * .16 + dy * .45); pen.stroke(); } };
-  art("bakery1", 640, 124, (w, h) => { B(0, 0, w, h, "#17181a"); words("BAKERY", w / 2, h * .54, w * .6, h * .86, "#f5f4ef", "800", SERIF); palm(w * .1, h * .5, h * .84, "#8fd6cf"); palm(w * .9, h * .5, h * .84, "#8fd6cf"); });
+  const HEAVY = "'Arial Black', Arial, Helvetica, sans-serif", sunset = (x, y, s) => { O(x + s * .1, y - s * .1, s * .36, s * .36, "#3fae9f"); for (let i = 0; i < 3; i++) B(x - s * .3, y + s * (.06 + i * .08), s * .8, s * .022, "#17181a"); palm(x - s * .04, y, s * .98, "#f5f4ef"); };
+  art("bakery1", 640, 124, (w, h) => { B(0, 0, w, h, "#17181a"); words("BAKERY", w / 2, h * .55, w * .62, h * .92, "#f5f4ef", "900", HEAVY); sunset(w * .1, h * .5, h * .9); sunset(w * .9, h * .5, h * .9); });
+  // (the one round the side, over the way in)
+  art("bakery3", 270, 104, (w, h) => { B(0, 0, w, h, "#17181a"); words("A Slice of Paradise", w * .66, h * .25, w * .6, h * .3, "#57c3b8", "italic 700", SERIF); words("BAKERY", w * .66, h * .68, w * .62, h * .58, "#f5f4ef", "900", HEAVY); sunset(w * .17, h * .5, h * .86); });
+  art("bakery4", 230, 92, (w, h) => { B(0, 0, w, h, "#c8322b"); words("A SLICE OF PARADISE", w / 2, h * .42, w * .84, h * .26, "#f6efe4", "900", HEAVY); words("pies · cakes · coffee", w / 2, h * .7, w * .6, h * .18, "#f8d9a8", "italic 700", SERIF); });
   art("bakery2", 400, 56, plate("#17181a", ["A Slice of Paradise", .54, .72, "#57c3b8", "italic 700", SERIF]));
   art("sunni", 440, 104, (w, h) => { B(0, 0, w, h, "#eceeea"); words("SUNNI RAE", w / 2 + 3, h * .4 + 3, w * .92, h * .66, "#b9a3a8"); words("SUNNI RAE", w / 2, h * .4, w * .92, h * .66, "#eebccb"); words("WOMEN'S FASHION  ·  ACCESSORIES  ·  GIFTS", w / 2, h * .86, w * .94, h * .17, "#33363a", "600"); });
   art("nest", 230, 50, plate("#4a4f57", ["THE NEST", .54, .72, "#efe7d2", "700", SERIF, .06]));
@@ -166,29 +171,46 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   const opened = (K, u, o, h, r, hex) => { K.box(u - .025, u + .025, o - .025, o + .025, h, h + 2.3, 0x3a3a3c); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283, p = (t, q, y) => K.X(u + Math.cos(t) * q, o + Math.sin(t) * q, h + y), c = K.X(u, o, h + 2.55); tri(solid, p(b, r, 2.12), p(a, r, 2.12), c, rgb(hex, i % 2 ? 1 : 1.2)); tri(solid, p(a, r, 2.12), p(b, r, 2.12), K.X(u, o, h + 2.5), rgb(hex, .7)); quad(solid, p(b, r, 1.95), p(a, r, 1.95), p(a, r, 2.12), p(b, r, 2.12), rgb(hex, .9)); } };
 
   // (14 cm proud of the model's own wall, which has shelves of its own drawn on it)
-  // ==== 3 Williams Street: A Slice of Paradise Bakery. Dark red brick under a black iron verandah that curls down at the front, and a black board on top with an arch in it
-  { const [B0, B1] = BAKERY, q0 = lineOf("bakery"), K = on("bakery", floorAt("bakery", 15), [q0.at(0, .14), q0.at(q0.L, .14)]), RED = 0x9c4a3c, BLACK = 0x1d1e21, w0 = B0 + 1.15, d0 = B0 + 3.75, h1 = (u, o) => { const [x, z] = K.at(u, o); return walk(x, z) - K.base; };
-    K.bricks(B0, B1 + .17, -1.2, 4.2, .075, RED); K.box(B0 - .02, B0 + .28, 0, .16, -1.2, 4.2, 0x84382d);
-    // (its side, on the yard, along the building's own wall)
-    { const S = on("bakery", K.base, [[-54.1, -371.141], [-64.5, -371.97]]); S.bricks(0, 10.3, -1.2, 4.9, .02, RED); S.face(0, 6, 4.2, 5.25, .04, BLACK); S.door(2.6, 3.6, 2.1, .06, { pic: null, frame: 0x2a2c2e }); S.window(5, 6.6, 1.1, 2.1, .06, { n: 2 }); }
-    K.window(w0, w0 + 1.95, .85, 2.75, .14, { n: 2, rail: [2.3], pic: "bakery" }); K.box(w0 - .08, w0 + 2.03, .07, .2, .76, .85, 0x2a2c2e);
-    K.face(d0 - .1, d0 + 1.8, -.1, 2.85, .09, 0x131416); K.door(d0, d0 + 1.7, 2.5, .15, { pair: true, pic: "door1" }); K.window(d0, d0 + 1.7, 2.5, 2.82, .15, { n: 2 }); K.box(d0 + 1.92, d0 + 2.45, .07, .11, .5, 2.0, 0xb8342e);  // (the door, and the red drinks poster beside it)
-    K.box(d0 - .2, d0 + 1.9, .07, .9, -.6, -.02, 0xb8b2a5);
+  // ==== 3 Williams Street: A Slice of Paradise Bakery. Red brick under a black iron verandah that curls down at the front, and a black board on top with an arch in it.
+  // You go in across the corner: glass and doors on the slant between two brick piers, under the square corner of the roof (town.json has that corner cut off the walls)
+  { const [B0, B1] = BAKERY, q0 = lineOf("bakery"), K = on("bakery", floorAt("bakery", 15), [q0.at(0, .14), q0.at(q0.L, .14)]), RED = 0x9f5344, BLACK = 0x1d1e21, e0 = B0 + ENTRY[0], h1 = (u, o) => { const [x, z] = K.at(u, o); return walk(x, z) - K.base; };
+    const SIDE = [[-54.1, -371.141], [-64.5, -371.97]], S = on("bakery", K.base, SIDE), s0 = 1.86, SOF = 2.98, TOP = 5.25;  // (s: metres back along the side wall from the corner; SOF: the ceiling over the way in)
+    K.bricks(B0, e0, -1.2, 4.2, .075, RED); K.box(B0 - .02, B0 + .28, 0, .16, -1.2, 4.2, 0x84382d);
+    // the side, on the yard: brick, the red board, two small windows, and the black ribbed edge of the roof along the top
+    S.bricks(s0, 10.3, -1.2, 4.2, .02, RED); S.sign("bakery4", 2.75, 5.95, 1.0, 2.6, .05); S.box(2.7, 6.0, .02, .045, .95, 2.65, 0x8f2620); S.window(6.3, 7.2, 1.7, 2.35, .06, { n: 2 }); S.door(8.2, 9.1, 2.1, .06, { pic: null, frame: 0x2a2c2e });
+    for (let u = 3.3; u < 10.29; u += .35) S.face(u, Math.min(10.3, u + .35), 4.2, 4.86, .03, rgb(BLACK, Math.round(u / .35) % 2 ? 1 : 1.35)); S.box(3.3, 10.3, -.1, .06, 4.86, 4.93, 0x2c2d30);
+    // the way in. A to C: along the glass from the front pier to the back one
+    const A = K.at(e0, -.02), C = S.at(s0, -.34), E = on("bakery", K.base, [A, C]), Q = E.L, corner = K.at(B1 + .1, .075);
+    { const pier = [K.at(e0, .075), K.at(e0, -.32)], back = [S.at(s0, .02), S.at(s0, -.34)]; for (const [a, b] of [[pier[0], pier[1]], [back[1], back[0]]]) { const w = Math.hypot(b[0] - a[0], b[1] - a[1]), W = on("bakery", K.base, [a, b]); W.bricks(0, w, -1.2, SOF, 0, RED); } }  // (their returns)
+    E.box(0, Q, -.02, .1, -1.2, .02, 0xb8b2a5); E.face(0, Q, .02, SOF, .03, 0x131416); const mid = Math.min(1.7, Q * .62);
+    E.door(.1, mid, 2.25, .12, { pair: true, pic: "door1" }); E.window(.1, mid, 2.25, 2.9, .12, { n: 2 }); E.window(mid, Q - .1, .12, 2.9, .12, { n: 1, rail: [2.25], pic: "bakery" });
+    E.box(Q - .72, Q - .2, .135, .15, .35, 1.95, 0xb8342e); E.face(Q - .64, Q - .28, 1.4, 1.75, .155, 0xf1e9dc);  // (the red drinks poster on the glass)
+    { const a = K.at(e0, .075), b = corner, c = S.at(s0, .02), d = S.at(s0, -.34), y = K.base + SOF, n = [K.n[0] * .98, .2, K.n[1] * .98], t = rgb(0xcfc4ae); for (const p of [a, b, c, a, c, d, a, d, A]) { under.P.push(p[0], y, p[1]); under.C.push(...t); under.N.push(...n); }
+      const cap = THREE.ShapeUtils.triangulateShape([a, b, c, d].map(p => new THREE.Vector2(...p)), []); for (const T3 of cap) { const [p, q, r] = T3.map(i => [a, b, c, d][i]), up = (q[1] - p[1]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[1] - p[1]) > 0; tri(solid, ...(up ? [p, q, r] : [p, r, q]).map(v => [v[0], K.base + 4.9, v[1]]), rgb(0x8f9596)); } }
+    { const wrap = [K.at(e0, .075), corner, S.at(s0, .02)], y0 = K.base + SOF, y1 = K.base + 4.9; for (let i = 1; i < 3; i++) { const [p, q] = [wrap[i - 1], wrap[i]]; quad(solid, [p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], rgb(0x232427, i > 1 ? .9 : 1)); } }  // (the band over it, round the corner)
+    { const [mx, mz] = E.at(Q * .36, .75), g = walk(mx, mz) - K.base + .02; E.box(.15, 1.6, .3, 1.2, g - .05, g + .012, 0x5b2f2c); }  // (the mat)
+    // the window on the street
+    K.window(B0 + .42, B0 + 2.68, .62, 2.78, .14, { n: 2, rail: [2.3], pic: "bakery" }); K.box(B0 + .34, B0 + 2.76, .07, .2, .53, .62, 0x2a2c2e);
     // the verandah
-    const V = [[.1, 3.95], [1.55, 3.86], [2.2, 3.7], [2.62, 3.44], [2.84, 3.12]]; K.sheeting(B0 - .02, B1 + .12, V, 0x2a2b2e, .3, true, 0x6e6a62); K.box(B0 - .04, B1 + .14, 2.8, 2.92, 3.02, 3.14, 0x131416);
-    for (const u of [B0 + .15, B0 + 3.5, B1 - .1]) K.post(u, 2.66, -1.0, 3.2, .055, 0x1a1b1d);
+    const V = [[.1, 3.95], [1.55, 3.86], [2.2, 3.7], [2.62, 3.44], [2.84, 3.12]]; K.sheeting(B0 - .02, B1 + .12, V, 0x3a3b3e, .3, true, 0x8b867c); K.box(B0 - .04, B1 + .14, 2.8, 2.92, 3.02, 3.14, 0x131416);
+    for (const u of [B0 + .15, B0 + 3.2, B1 - .1]) K.post(u, 2.66, -1.0, 3.2, .055, 0x1a1b1d);
     // the board, with the arch
-    { const a = B0 + .3, b = B1 - .02, c = (a + b) / 2, r = 1.95, R = [[a, 4.0], [b, 4.0], [b, 5.25], [c + r, 5.25]]; for (let i = 1; i < 12; i++) { const t = i / 12 * Math.PI; R.push([c + r * Math.cos(t), 5.25 + .68 * Math.sin(t)]); } R.push([c - r, 5.25], [a, 5.25]); K.shape(R, .3, 0x17181a, .3, 0x2c2d30); K.sign("bakery1", a + .12, b - .12, 4.09, 5.2, .315); K.sign("bakery2", c - 1.5, c + 1.5, 5.2, 5.64, .315); for (const u of [c - 2.4, c, c + 2.4]) K.bar([u, .3, u === c ? 5.93 : 5.23], [u, .85, u === c ? 6.13 : 5.48], .02, 0x3a3c3e); }
-    K.box(B0 - .02, B0 + .32, -.1, .14, 4.15, 5.25, BLACK); K.box(B1 - .02, B1 + .16, -.45, .07, 4.2, 5.25, BLACK);
+    { const a = B0 + .3, b = B1 + .1, c = (a + b) / 2, r = 2.0, R = [[a, 4.0], [b, 4.0], [b, TOP], [c + r, TOP]]; for (let i = 1; i < 12; i++) { const t = i / 12 * Math.PI; R.push([c + r * Math.cos(t), TOP + .68 * Math.sin(t)]); } R.push([c - r, TOP], [a, TOP]); K.shape(R, .3, 0x17181a, .3, 0x2c2d30); K.sign("bakery1", a + .1, b - .1, 4.09, 5.24, .315); K.sign("bakery2", c - 1.5, c + 1.5, 5.24, 5.68, .315); for (const u of [c - 2.4, c, c + 2.4]) K.bar([u, .3, u === c ? 5.93 : 5.23], [u, .85, u === c ? 6.13 : 5.48], .02, 0x3a3c3e); }
+    // and the one round the side
+    S.box(-.02, 3.3, -.24, .14, 4.0, TOP, 0x17181a); S.sign("bakery3", .12, 3.14, 4.05, TOP - .05, .155);
+    K.box(B0 - .02, B0 + .32, -.1, .14, 4.15, 5.25, BLACK);
     // out the front, from the posts to the kerb: two timber tables, umbrellas folded up between them, and the blue screens along the road and round the end
     { const o = 5.25; let last = B0 + .15; for (const u of [B0 + 2.35, B0 + 4.55, B1 + .3]) { const h = Math.max(h1(last, o), h1(u, o)); K.box(last + .05, u - .05, o - .02, o + .02, h + .1, h + .9, 0x23458c); K.sign("coffee", u - .95, u - .2, h + .18, h + .4, o + .03); for (const p of [last, u]) K.box(p - .035, p + .035, o - .035, o + .035, h - .4, h + 1.0, 0x17181a); grid?.polygon(plan("bakery", last, u, o - .05, o + .05)); last = u; } const h = h1(last, 4.3); K.box(last - .02, last + .02, 3.45, o - .05, h + .1, h + .9, 0x23458c); K.box(last - .035, last + .035, 3.38, 3.45, h - .3, h + 1.0, 0x17181a); grid?.polygon(plan("bakery", last - .05, last + .05, 3.4, o)); }
     for (const u of [12.25, 15.25]) picnic(K, u, 4.0, h1(u, 4)); for (const u of [B0 + .75, B0 + 3.2, B1 - .55]) folded(K, u, 3.15, h1(u, 3.15));
-    // the yard beside it: black iron along the street with the gate open, tables under a black umbrella, the bins, a paling fence at the back
-    { const [Y0, Y1] = YARD, f = u => -.2 - .55 * (u - Y0) / (Y1 - Y0), lift = () => .165, g = (u, o) => K.gh(u, o) + .165; K.pave(Y0 - .95, Y1 + .5, -10, -.02, lift, 0xb3aa9c);
-      const rail = (a, b, hex = 0x17181a) => { const h = Math.max(g(a, f(a)), g(b, f(b))), n = Math.round((b - a) / .13); for (const y of [.18, 1.45]) K.bar([a, f(a), h + y], [b, f(b), h + y], .022, hex); for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n, post = i === 0 || i === n; K.box(u - (post ? .035 : .011), u + (post ? .035 : .011), f(u) - (post ? .035 : .011), f(u) + (post ? .035 : .011), h - (post ? .5 : -.1), h + (post ? 1.62 : 1.55), hex); } grid?.polygon([[a, f(a) + .06], [b, f(b) + .06], [b, f(b) - .06], [a, f(a) - .06]].map(p => K.at(...p))); };
-      rail(18.6, 22.45); { const h = g(17.2, -1); for (const y of [.18, 1.45]) K.bar([17.2, -.35, h + y], [17.32, -1.5, h + y], .022, 0x17181a); for (let i = 0; i <= 9; i++) { const t = i / 9, u = 17.2 + .12 * t, o = -.35 - 1.15 * t; K.box(u - .012, u + .012, o - .012, o + .012, h + .1, h + 1.55, 0x17181a); } }
-      picnic(K, 19.2, -4, g(19.2, -4)); picnic(K, 18.7, -7, g(18.7, -7)); opened(K, 18.95, -5.4, g(18.95, -5.4), 1.7, 0x222326); folded(K, 17.5, -2.4, g(17.5, -2.4));  // (the two walls close in on each other towards the back)
-      for (const [u, lid] of [[19.3, 0x6b2430], [20.0, 0x2f7a3a], [20.7, 0x6b2430]]) { const o = -1.45, h = g(u, o); K.box(u - .29, u + .29, o - .33, o + .33, h, h + .95, 0x2c3330); K.box(u - .32, u + .32, o - .37, o + .37, h + .95, h + 1.03, lid); } grid?.polygon([[19, -1.1], [21, -1.1], [21, -1.8], [19, -1.8]].map(p => K.at(...p)));
+    // the yard beside it: open concrete from the road with a table along the wall, then a black iron fence with a pair of gates, and behind that the bins, more tables and a paling fence
+    { const [Y0, Y1] = YARD, lift = () => .165, g = (u, o) => K.gh(u, o) + .165; K.pave(Y0 - .95, Y1 + .5, -10, -.02, lift, 0xaaa398); K.pave(e0 + .5, Y0 - .95, -1.6, -.02, lift, 0xaaa398, .8);
+      const f0 = Y0 + .55, f1 = Y1 + .02, o = -BACK, run = [[f0, f0 + 1.35, true], [f0 + 1.4, f0 + 2.75, true], [f0 + 2.8, f1, false]];
+      for (const [a, b, gate] of run) { const h = Math.max(g(a, o), g(b, o)), n = Math.round((b - a) / .13), hi = gate ? 1.72 : 1.55; for (const y of [.16, hi - .12]) K.bar([a, o, h + y], [b, o, h + y], .024, 0x17181a); for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n, post = i === 0 || i === n, r = post ? .035 : .011; K.box(u - r, u + r, o - r, o + r, h - (post ? .4 : -.1), h + (post ? hi + .06 : hi), 0x17181a); } }
+      grid?.polygon(plan("bakery", f0, f1, o - .06, o + .06));
+      K.box(f0 + 1.42, f0 + 2.73, o - .1, o - .06, g(f0 + 2, o) + .2, g(f0 + 2, o) + 1.5, 0x26282a);  // (dark shade cloth on one gate)
+      { const u = 3.55, [x, z] = S.at(u, 1.15); picnic(S, u, 1.15, walk(x, z) - K.base); const [a, b] = S.at(u + 1.15, 1.05); folded(S, u + 1.15, 1.05, walk(a, b) - K.base); }
+      picnic(K, 18.95, -8.3, g(18.95, -8.3)); opened(K, 18.95, -8.0, g(18.95, -8), 1.5, 0x222326);
+      for (const [u, lid] of [[19.6, 0x6b2430], [20.3, 0x2f7a3a], [21.0, 0x6b2430]]) { const w = -5.6, h = g(u, w); K.box(u - .29, u + .29, w - .33, w + .33, h, h + .95, 0x2c3330); K.box(u - .32, u + .32, w - .37, w + .37, h + .95, h + 1.03, lid); } grid?.polygon([[19.3, -5.25], [21.3, -5.25], [21.3, -5.95], [19.3, -5.95]].map(p => K.at(...p)));
       { const h = K.gh(19.7, -10), n = 38; for (let i = 0; i < n; i++) { const a = Y0 - .1 + (Y1 + .3 - Y0) * i / n, b = Y0 - .1 + (Y1 + .3 - Y0) * (i + 1) / n - .01; K.face(a, b, h - .4, h + 1.85, -10, rgb([0x8d8577, 0x978f80, 0x837b6e][i * 7 % 3])); } grid?.polygon(plan("bakery", Y0, Y1, -10.1, -9.95)); } } }
 
   // ==== 1A: The Nest. Two storeys: timber-look below and in two hoods with round ends up top, white sheeting between, a deep white awning across
