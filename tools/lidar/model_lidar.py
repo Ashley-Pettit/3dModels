@@ -988,6 +988,31 @@ def apply_plain(b):
     return b
 
 
+
+BINS_MARK = "/*anBins1*/"
+
+
+def apply_bins(b):
+    """Inverloch's: the wheelie bins and letterboxes out the front of the houses (Ash, 24 December 2026: "Check the bin colours are correct for Inverloch", "Also bins are
+    inside the concrete in places"). A third of them stood on the edge of the street, up to 44 cm down in the kerb or the footpath laid since. They come back off the
+    street until they're 85 cm clear of it, to the middle of the bin (or aren't there), and stand on whatever is highest under them. The first model is made before the paving is, so each one's
+    corners are kept (`anStood`) and the app stands them up once it's down (app.html, after anResit); a sharper model swapped in later asks anStandY as it goes.
+    Colours, from Bass Coast Shire: dark green, a red lid for landfill, yellow for recycling, and the green lid for food and garden that was missing."""
+    if BINS_MARK in b:
+        return b
+    swaps = [("h=[P(13115434),P(15254046)]", "h=[P(13115434),P(15254046),P(0x6fae2e)]," + BINS_MARK + "stood=[],stand=(x,z,F,a,b,d)=>{const c=Math.cos(F),s=Math.sin(F),C=[[a,-d],[b,-d],[b,d],[a,d],[(a+b)/2,0]].map(([i,j])=>[x+i*c+j*s,z-i*s+j*c]),f=globalThis.anStandY??((p,q)=>e.yAt(p,q)),y=Math.max(...C.map(q=>f(q[0],q[1])));stood.push([r.vertexCount,y,C]);r.frame(x,y,z,F)}"),
+             ("(r.frame(Z,e.yAt(Z,$),$,F),r.box(-.05,0,-.05", "(stand(Z,$,F,-.06,.06,.06),r.box(-.05,-.12,-.05"),
+             ("const V=T.px+U*(A-1.1)+G*(C+E*1.5),q=T.pz+z*(A-1.1)+B*(C+E*1.5);r.frame(V,e.yAt(V,q),q,F),h.forEach((I,H)=>{r.box(H*.72-.28,0,-.33",
+              "let k=A-1.1;const X=()=>T.px+U*k+G*(C+E*1.5),Y=()=>T.pz+z*k+B*(C+E*1.5);for(;k<A+2.2&&n.onPavement(X(),Y(),.85);)k+=.15;if(k<A+2.2){const V=X(),q=Y();h.forEach((I,Hi)=>{const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);r.box(H*.72-.28,-.08,-.33"),
+             ("r.box(H*.72-.3,.96,-.36,H*.72+.3,1.04,.36,I)})", "r.box(H*.72-.3,.96,-.36,H*.72+.3,1.04,.36,I)})}"),
+             ('_.name="street-detail"', '_.name="street-detail",_.geometry.userData.keepArrays=!0,_.userData.anStood=stood')]
+    for old, new in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the bins (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, new)
+    return b
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1023,7 +1048,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))
+            out = apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

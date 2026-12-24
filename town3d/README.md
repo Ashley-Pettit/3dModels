@@ -5011,7 +5011,7 @@ What was wrong, and what it is now:
 Ash, with Street View of October 2025 and a 2021 picture of its corner: "Fix bakery and vacant lot", then "Make it so I can walk up and down a Beckett street on the footpath uninterrupted. The tables get in the way".
 
 - **The bakery** (`inverloch-williams.mjs`): its doors are on the slant across the corner, set back between two brick piers under the square corner of the roof. `ENTRY` is where, and `town.json` has that corner cut off
-  the walls, so you can stand in there. The model knows the building by its middle, which moved with it (`apply_corner_middle`, model `?v=41`), or its own awning comes back over the window. The street has the
+  the walls, so you can stand in there. The model knows the building by its middle, which moved with it (`apply_corner_middle`, model `?v=42`), or its own awning comes back over the window. The street has the
   arched board; the second one is round the side over the way in, as in the 2021 picture. The red board on the side wall is ours, in place of a drinks company's.
 - **Its yard** is open concrete to the footpath, with the black iron fence and gates `BACK` 4.8 m from the street, worked out by eye from the 2025 picture. They were on the street line.
 - **The vacant lot in the 2025 picture is where The Nest is now.** It stays: a clinic gives its address as The Nest, Level 1, 1A Williams Street, and Sunni Rae is in it (below).
@@ -5260,6 +5260,12 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 - Not packed: the ground and the streets (long smooth slopes, where it might show), and shapes under 300 corners.
 
 Test: `tools/test-inverloch-pack.mjs`.
+
+## Inverloch: the wheelie bins (24 December 2026)
+
+Ash: "Check the bin colours are correct for Inverloch", "Also bins are inside the concrete in places". Bass Coast Shire has three: dark green with a red lid (landfill), a yellow lid (recycling) and a green lid (food and
+garden, every week); it has no purple glass bin and in March 2026 asked the state not to make it have one (basscoast.vic.gov.au). The green one was missing. Of the 91 lots of bins, 30 stood on the edge of the street and
+33 were 10 to 44 cm down in what's been laid since. `apply_bins` in `tools/lidar/model_lidar.py` (model `?v=41`) brings them back off it, and the app stands them, and the letterboxes, on top once the paving is down.
 
 ## Inverloch: the fire truck, to drive (24 December 2026)
 
@@ -5901,3 +5907,20 @@ Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, a
 - **Posts you couldn't see:** the town centre leaves out what belongs to a building it doesn't draw, but asked only whether a post was in the block. `block.stands` asks both the same question.
 - **What you stand on:** the pub's walkway counts right up to the wall (`up` on a slab), where you dropped 30 cm through the brick band, and a seam up to 30 cm wide between two slabs is paving too.
 - **The people:** `inverloch-walks.json` worked out again (`tools/walkers/inverloch_walks.py`, then `arcade_line.mjs`), so they walk past the fish and chip shop, where their way used to break.
+
+## Inverloch: footy on the oval and netball on the court (24 December 2026)
+
+Ash, with a picture of a netball game and one of a footy game: "Add these uniforms to the people and make them play. Remove the other people from the area or move to around the field.
+Keep it low memory", then "They don't need to play properly".
+
+- `town3d/inverloch-players.mjs` (`T.players`): eighteen a side on the Recreation Reserve's oval, seven a side on the court nearest the pavilion. They run, kick, mark, pass, defend and shoot, in a
+  loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
+- **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
+  **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
+- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+- **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
+  a graphics chip); the letters within 60 m. No listeners and nothing to load later.
+- **The plane** stays on the oval. They go round it, and nothing about them is solid, so you can still take off.
+- A model swapped in later has a new scene: `frame` sees that and makes them again in it.
+
+Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.

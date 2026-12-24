@@ -13408,7 +13408,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=41", assets: TOWN3D, place: "inv", pre: ["town.json?v=71d2ad61", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=42", assets: TOWN3D, place: "inv", pre: ["town.json?v=71d2ad61", "height.png?v=e6250397", "ground.webp?v=427e8c10"], ground2k: "ground-2k.webp?v=ea6b8233",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -20796,6 +20796,8 @@ const handle = async (m, post) => {
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // the netball pavilion beside the courts, its sheds, shelters, lights and fence, from his dad's photos (Ash, 23 December 2026). Nothing was there; nor does the town wait for it
     const pavilioning = inv ? import(new URL("inverloch-netball.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the netball pavilion could not be loaded", error); return null; }) : null;
+    // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -21114,6 +21116,7 @@ const handle = async (m, post) => {
           } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
         if (inv && m.addParts) pavilioning.then(asset => { if (!asset || BS.town !== T) return; try { T.netball = asset.installNetball(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (error) { console.warn("Inverloch: the netball pavilion could not be added", error); } });
+        if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
           T.gladeLoad = invGladeLoad(T, m, cfg); T.marketDay = invMarketDay(T, m); }
@@ -23411,7 +23414,11 @@ const handle = async (m, post) => {
           const slabs = BS.W?.invSlabs; if (slabs?.length) { BS.W.invSlabs = null; (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { for (const q of slabs) { if (Math.abs(x - q[0][0]) > 40 || Math.abs(z - q[0][1]) > 40) continue; let a = 0, b = 0; for (let i = 0; i < 4; i++) { const [ax, az] = q[i], [bx, bz] = q[(i + 1) % 4]; (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0 ? a++ : b++; } if (!a || !b) return Math.max(g, m.groundAt(x, z) + (q.up ?? 0.12)); } return g; } }); }
           const S = BS.W?.invStood; if (S && m.addParts) { BS.W.invStood = null; S.at.forEach(([from, x, z], k) => { const up = bsClamp(T.footY(x, z) - m.groundAt(x, z), 0, 0.5), to = S.at[k + 1]?.[0] ?? S.pos.length; for (let i = from + 1; i < to; i += 3) S.pos[i] += up; });
             m.addParts([{ positions: new Float32Array(S.pos), normals: new Float32Array(S.nor), colors: new Float32Array(S.col), roughness: 0.78, matrix: new BS.B.THREE.Matrix4().elements, onGround: true }]); }
- T.resat = m.insides?.().scene.children.find(g => g.name === "life")?.userData.life?.anResit?.(); } catch (e) { console.warn("Inverloch: the parked cars could not be put on top of the paving", e); }
+ T.resat = m.insides?.().scene.children.find(g => g.name === "life")?.userData.life?.anResit?.();
+          // the wheelie bins and letterboxes, the same (Ash, 24 December 2026: "bins are inside the concrete in places"): each goes up to the highest thing under it
+          m.insides?.().scene.traverse(o => { const L = o.name === "street-detail" && o.userData.anStood, P = L && o.geometry.attributes.position; if (!P?.array?.length) return; let n = 0;
+            L.forEach((q, k) => { const y = Math.max(...q[2].map(c => T.footY(c[0], c[1]))), up = bsClamp(y - q[1], -0.6, 0.6); if (!(Math.abs(up) > 0.01)) return; for (let i = q[0], e = L[k + 1]?.[0] ?? P.count; i < e; i++) P.array[i * 3 + 1] += up; q[1] += up; n++; });
+            if (n) P.needsUpdate = true; T.binsUp = n; }); } catch (e) { console.warn("Inverloch: the parked cars could not be put on top of the paving", e); }
       });
     }).catch(e => fail(e?.message && !/^no (model|script)$/.test(e.message) ? e.message
       : state.mode === "claude" ? "The town model only loads in the website version of the app." : "The town model couldn't load. Check your connection and try again."));
@@ -26777,6 +26784,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Footy on the oval", "A game of footy at the Recreation Reserve: navy, white and gold against blue, white and maroon hoops, eighteen a side. They run, kick, mark and have shots at goal. Whoever stood about on the ground watches from the boundary now", -299.2, -556.4, -1.619, -0.06],
+    ["Netball on the court", "Seven a side by the netball pavilion, with their positions on the front and back: navy and teal with gold against black with white bibs. They pass, defend with their arms up and shoot", -184.2, -470.5, 0.501, -0.08],
+    ["Wheelie bins, on the kerb and three of them", "Outside the houses: the bins stood on the edge of the road in places, sunk in the kerb or the footpath. They're back off the street now and stand on top. Bass Coast's three: red lid for landfill, yellow for recycling, and the green lid for food and garden that was missing", -1500, 285.7, 3.14, -0.25],
     ["Drive the fire truck", "In the open bay of the fire station, 28 A'Beckett Street: walk up and get in, then drive straight out. Code 1 (2) is siren and lights, Lights (1) is lights only, and Tab goes wah wah, the same as the SES truck. It's in Go to as The fire truck", -360.5, -375.8, -0.12, 0.0],
     ["A Slice of Paradise, the way in", "From your two pictures: the doors are set back across the corner under the black board, with the second sign round the side, the heavy white letters and the palms on their teal suns. The yard is open concrete from the footpath with a table by the wall, and the iron gates and the bins stand well back", -48.6, -374.4, 1.2, 0.1],
     ["Past Paul the Pieman's tables", "A'Beckett Street: the red tables stand up by his windows, with 2 m clear to walk past. They were in the middle of the footpath. Both sides of the street can be walked in a straight line now, from Reilly Street to Williams Street, and on the pub's side from Alma Street", -149, -336.8, 1.431, -0.07],
@@ -81819,7 +81829,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
