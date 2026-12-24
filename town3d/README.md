@@ -5689,7 +5689,12 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
   the 108 were on their own block, and four on Lomandra Drive and Treadwells Road were over 100 m off.) A unit behind another house has its sign at the street. It writes
   `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv, set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
 - **The number on each board** is on one 1024 x 768 drawing, with room for 110: past that, make `SHEET` taller.
-- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one, no agency's colours or logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
+- **In the agents' colours** (Ash, 25 December 2026: "With the property listings they are all pink in Inverloch atm. Use a colour that matches the agent, update the sign and the top down icon"). `sales.csv`
+  says who each is listed with (read that day from each listing's page): Ray White 51, Stockdale & Leggo 29, Barry Plant 11, @realty 10, Area Specialist 4, and one each with eXp Australia, Independent Estate
+  Agents and For Sale By Owner. `AGENCIES` and `LOOKS` in `inverloch-sales.mjs` give the colours, taken from their own sites and logos; the last three agencies' are black, so they share one. A new agency needs a line
+  there, and there's room on the drawing for seven looks. After changing only an agency, run `sales.py --agents`: it moves no signs. (`sales.py --check` already said some signs would move, before this.)
+  Where pins overlap from high up, `pins()` keeps their tops a tenth of a pin apart so two colours never flicker. A list that doesn't say who each is with, Moorooka's, stays pink.
+- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one: the band in the agency's colour, no logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
 - **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
   it lets the mouse go, so the link can be clicked (`MENUS`).
 - **In Free view too** ("Sky view" on the switch; Ash, 24 December 2026: "in inverloch if i tap a for sale sign whilst im within 15m open it up even in free view. Leave explore how it is", and later that day
@@ -6265,6 +6270,20 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 
 Tests: `tools/test-inverloch-post-office.mjs`. The flicker check round all three says "nothing flickers". Walked round and opened at desktop and phone size in a browser; not tried on a phone.
 
+## Inverloch: Andy the mechanic (25 December 2026)
+
+Ash: "Add Andy the mechanic a vendor out the front of the mechanic near the post office. Give him the car upgrades from moorooka".
+
+- **Where:** `T.invMechanic` in `app.html`, beside `T.invPostie`: out the front of L.A. Auto Service, 66 Dixon Street, on the gravel between its parked cars and the street. He's 8 m in from the street's edge, so nobody driving past
+  sets him talking, and over 6 m from the parked cars, so Get in the car doesn't come up while you're with him (on a phone it sat on the edge of his card).
+- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both. `hi` is what he says first.
+- **Your pick is kept on the device** (`an3d-perks`, `car`), so it's on your car in either town at the same address. A town with an address of its own (inverloch.prime3d.au) keeps its own.
+- **In a car:** pull up beside him, as in Moorooka. Rescue 31 and the fire truck count as cars too, as the upgrades work on them.
+- **`lift`** on a local is how far what's laid where they stand is over the land: his gravel is 9 cm.
+- **Kept light:** one more person, three small pieces, drawn only within 260 m. Nothing more loads, and nothing new listens.
+
+Tests: `tools/test-inverloch-andy.mjs`. Tried on foot and in a car, Rescue 31 and the fire truck, in a browser at desktop and phone size; not on a phone.
+
 ## Moorooka: one town at a time on a phone (24 December 2026)
 
 Ash: "Moorooka just crashed for me during a race". His home-screen app went silent about 13 minutes in, without the note it sends when it's closed or put away, so the phone ended the page. The crash note only
@@ -6400,6 +6419,20 @@ Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards fill
 - **Changed since:** Moorooka Dental Care's card said to ring because its hours didn't agree. Its own page and Queensland Health now do, so it has them.
 - **To check them again:** open the links. `node --test tools/test-inverloch-moorooka-shops.mjs` has the Christmas closures, by date.
 - **Two shops on one wall:** a tap asks the narrower front first (`byWidth`, `inverloch-shops.mjs`). Ampac's card never opened (Greg's Office Furniture's long front was over it) until 25 December 2026; a test now checks every shop's can.
+- **A third lot, 25 December 2026** (`on: XMAS` in `DETAILS`): 86 cards, 77 of them new lines and 9 added to, so 172 of 357 have hours, a phone number or a website, where 87 had. 49 of Beaudesert Road's 92 do, where 30 did. 45 doors have a plate (24 before).
+- **Where they came from:** the page each card links to. It's the business's own, but for the two post offices (Australia Post), the community centre (Brisbane City Council), St Brendan's School (Brisbane Catholic Education), and Kingz, Stevo's and Bureau of Beauty,
+  which are their booking pages on Fresha (`book`). 82 of the 86 pages were opened twice, on separate visits. Burson, Bureau of Beauty, Jessica James and Brushed n Co had one visit, and were checked against the notes from it.
+- **Opening them twice** found three things to put right: when Sovereign Foods' pick ups start again, a second number for Concept Tiles, and which suburb the BP at 810 is in.
+- **How the pages were found:** a web search limited to a shop's likely web addresses. A plain search for a small Moorooka shop gives directories, which aren't used.
+- **13 and 1300 numbers are in the line of text (`t`), not on the Call button.** `p` only takes `07` and `04` numbers, and a test checks that. They're Auservin, Petal Peddlers, Guardian and Australia Post.
+- **Open all day and night** is said in `t`, with no `h`: the 7-Elevens, the BP at 1129, McDonald's, Goodlife and Snap Laundromat.
+- **On Fresha,** a page with `/a/` in its address is a business's own booking page (it says "Verified business"). The ones with `/lvp/` weren't opened or used.
+- **Two of a name:** `BP@810` and `BP@1129`, `7-Eleven@841` and `7-Eleven@642`. The Woodworkers Company's showroom is `The Woodworkers Company@1095`, and its factory at 11 Baldock Street still has a card of its own with no hours.
+- **Kingz's plate** hangs on the right-hand door, clear of the OPEN sign: it's the fourth number in the shop's line in `SHOPS` (`moorooka-strip.mjs`), which is only for the plate.
+- **Dinder Kitchen's plate** can only be seen from close up. The next building is about 2.6 m away across Moorvale Lane, so a picture from further back is taken from inside it.
+- **Closed or moved, by their own pages.** The signs weren't touched, and the cards say so: St Brendan's School shut at the end of the 2026 school year, The Cleo Collective's web address goes to Cleo Hairdressing at 49, and Print Systems gives an address in Coopers Plains.
+- **Look again after 2 January 2027.** Domino's, both post offices, Bugsy's, Red Rooster and Goodlife were showing Christmas week's hours, so their cards only have the ordinary days. The Woodworkers Company and WoodworkersXS have their Christmas hours in PDFs, which weren't opened.
+- **Still blank: 185.** 40 are on Beaudesert Road and have no page of their own that a search finds (the small grocers, barbers and takeaways): somebody could ask them. 18 have a page that was down, turned the browser away, wasn't theirs or had nothing to add; they're named in the pull request. 127 haven't been looked for.
 
 ## Moorooka: what the GPS knows (24 December 2026)
 
