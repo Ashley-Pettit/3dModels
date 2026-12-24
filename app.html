@@ -74148,9 +74148,9 @@ float anNoise(vec2 p) {
     function sheet(u,w,lo,hi) {
       strip(u,w,lo,hi,0,0xdbdcd3);
       for(let x=Math.ceil((u+.012)/.148)*.148;x+.048<w;x+=.148) {
-        quad(face(x,lo),face(x+.020,lo,.022),face(x+.020,hi,.022),face(x,hi),0xc5c9c1);
-        strip(x+.020,x+.032,lo,hi,.022,0xf0f0e5);
-        quad(face(x+.032,lo,.022),face(x+.048,lo),face(x+.048,hi),face(x+.032,hi,.022),0xabb3b0);
+        quad(face(x,lo),face(x+.020,lo,.034),face(x+.020,hi,.034),face(x,hi),0xc5c9c1);
+        strip(x+.020,x+.032,lo,hi,.034,0xf0f0e5);
+        quad(face(x+.032,lo,.034),face(x+.048,lo),face(x+.048,hi),face(x+.032,hi,.034),0xabb3b0);
       }
     }
     let prev=d[0];
@@ -74169,7 +74169,7 @@ float anNoise(vec2 p) {
       prev=w;
     }
     sheet(prev,c[0],floor-.16,eave);
-    strip(d[0],c[0],eave-.08,eave+.043,.035,0xc4c8c0);
+    strip(d[0],c[0],eave-.08,eave+.043,.05,0xc4c8c0);
     box(.39,.54,patioWall(.54)-.036,patioWall(.39)+.052,terrain(.48,patioWall(.48))-.026,eave,0xcdd1c8);
     const lean=(u,v,y=0)=>face(u,floor+2.91-.123*v+y,v);
     quad(lean(.63,.12),lean(10.9,.12),lean(10.9,2.73),lean(.63,2.73),0x808988);

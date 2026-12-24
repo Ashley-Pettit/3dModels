@@ -2,8 +2,8 @@
 // more detail to this area of Inverloch without adding too much load time or lag. Look for businesses, and other key things"). It was bare pale ground with
 // the model's own two-storey blocks and little houses standing in for the sheds.
 //
-// Where things stand: OpenStreetMap's outlines (ODbL) and Microsoft's building footprints (CDLA Permissive 2.0), both already in town.json. Five that neither has are placed by
-// eye (EYE, below). What they look like: looked at in Google Street View, October 2025, and from overhead, then drawn by hand. Nothing is traced, no picture of anyone's is in
+// Where things stand: OpenStreetMap's outlines (ODbL) and Microsoft's building footprints (CDLA Permissive 2.0), both already in town.json. Six that neither has are placed by
+// eye (EYE and STORE, below). What they look like: looked at in Google Street View, October 2025, and from overhead, then drawn by hand. Nothing is traced, no picture of anyone's is in
 // here, and names are in plain lettering, not logos. Who is where was checked against each business's own site or a local directory on 24 December 2026 (README, "the
 // industrial estate"). Heights, doors, what's in the yards and which cars are parked are guesses.
 //
@@ -175,8 +175,8 @@ export function installEstate(THREE, T, m, { grid, shade, small } = {}) {
       else if (gable) { const g = [L.p(0, 0, e), L.p(L.l, 0, e), L.p(L.l / 2, 0, e + rise)]; tri(...g, t, rib); const w = L.l / .8; rib.U.push(0, 0, w, 0, w / 2, 1); const f = rgb(trim); for (const [s, z] of [[-o, L.l / 2], [L.l + o, L.l / 2]]) { const dy = -o * rise / (L.l / 2); quad(L.p(s, .1, e + dy - .16), L.p(z, .1, e + rise - .16), L.p(z, .1, e + rise + .05), L.p(s, .1, e + dy + .05), f); } }
       else face(L, -.1, L.l + .1, e - .2, e + .02, o + .02, trim); }
     // (the roof, a little past the walls all round)
-    const lift = .05, drop = -o * rise / (along ? (d - c) / 2 : (b - a) / 2), end = key.startsWith("lots") && key !== "lots25" && key !== "lotsMid" ? 0 : .12;
-    for (const [s, k] of [[1, 1], [-1, .93]]) { const t = rgb(roof, k); if (along) { const v = s > 0 ? d + o : c - o, A = X(a - end, v, e + lift + drop), B = X(b + end, v, e + lift + drop), D = X(b + end, mid, e + lift + rise), E = X(a - end, mid, e + lift + rise); sheet(A, B, D, E, t, b - a); } else { const u = s > 0 ? b + o : a - o, A = X(u, c - end, e + lift + drop), B = X(u, d + end, e + lift + drop), D = X(mid, d + end, e + lift + rise), E = X(mid, c - end, e + lift + rise); sheet(A, B, D, E, t, d - c); } }
+    const lift = .05, drop = -o * rise / (along ? (d - c) / 2 : (b - a) / 2), end = key.startsWith("lots") && key !== "lots25" && key !== "lotsMid" ? 0 : .12, wing = front?.[1] && front[0] === "w" ? -.21 : end;  // (behind a shopfront that stands up past the roof, it stops short)
+    for (const [s, k] of [[1, 1], [-1, .93]]) { const t = rgb(roof, k); if (along) { const v = s > 0 ? d + o : c - o, A = X(a - wing, v, e + lift + drop), B = X(b + end, v, e + lift + drop), D = X(b + end, mid, e + lift + rise), E = X(a - wing, mid, e + lift + rise); sheet(A, B, D, E, t, b - a); } else { const u = s > 0 ? b + o : a - o, A = X(u, c - end, e + lift + drop), B = X(u, d + end, e + lift + drop), D = X(mid, d + end, e + lift + rise), E = X(mid, c - end, e + lift + rise); sheet(A, B, D, E, t, d - c); } }
     for (const [k, p, z, hh, hex] of doors) { const [s0, s1] = pos(r, k, p, z); door(F[k], s0, s1, y, y + hh, hex); } for (const [k, p, z, y0, y1] of panes) { const [s0, s1] = pos(r, k, p, z); pane(F[k], s0, s1, y + y0, y + y1); }
     block(r); }
   const on = (key, shed, side, p, q, y0, y1, off = .09) => { const [s0, s1] = pos(SHEDS[shed].r, side, p, q); sign(key, walls[shed][side], s0, s1, floors[shed] + y0, floors[shed] + y1, off); };
@@ -196,7 +196,7 @@ export function installEstate(THREE, T, m, { grid, shade, small } = {}) {
     face(W, 34, 40.2, f - 3, f + 4.6, .06, 0x23282b); face(W, 33.7, 34, f - 3, f + 4.9, .08, 0xe5e7e4); face(W, 40.2, 40.5, f - 3, f + 4.9, .08, 0xe5e7e4); face(W, 34, 40.2, f + 4.6, f + 4.9, .08, 0xe5e7e4); sign("mitre", W, 3, 14, f + 4.5, f + 5.95, .1); sign("trade", W, 18.6, 27, f + 4.5, f + 5.95, .1); sign("mitre", W, 52, 63, f + 4.5, f + 5.95, .1); { const g = land(6, 50); sign("entry", W, 29, 32.4, g + 2, g + 3, .1); }
     sign("mitre", NW, 2.6, 11.4, f + 4.78, f + 6.1, .13); sign("mitre", NW, 22.4, 31.2, f + 4.78, f + 6.1, .13); const PW = line([24.69, 1.29], [18.18, 4.03]); sign("cape", PW, .7, PW.l - .7, f + 4.6, f + 6.5, .08);
     for (const v of [46.4, 54.6]) tube(4.9, v, land(4.9, v) - .1, land(4.9, v) + 1.1, .11, .11, 0xe9b52a, 6); }
-  { const y = top([93.6, -20.2], [105.9, -20], [87.7, -14]) + .025, L = line([105.9, -20], [93.6, -20.2]); sign("gas", L, .45, 4.3, y + 2.5, y + 3.2, .07); const E = line([105.62, .7], [105.88, -19.8]); sign("hire", E, 4, 15, y + 2.3, y + 3.4, .06); }
+  { const y = top([93.6, -20.2], [105.9, -20], [87.7, -14]) + .025, L = line([105.9, -20], [93.6, -20.2]); sign("gas", L, .45, 4.3, y + 2.5, y + 3.2, .16); const E = line([105.62, .7], [105.88, -19.8]); sign("hire", E, 4, 15, y + 2.3, y + 3.4, .06); }
   { // Inverloch Marine's long front: roller doors, a shop window and boards
     const y = top([95.2, 62.4], [94.7, 49.7], [104.8, 26.4], [117.7, 26.1], [118.7, 61.5]), L = line([118.7, 61.4], [117.7, 26.2]), g = s => land(119, 61 - s) + .1; for (const [a, b] of [[4, 8.4], [14, 18.4], [24, 27]]) door(L, a, b, g((a + b) / 2), g((a + b) / 2) + 3, 0xd5d8d5); pane(L, 28.6, 34, g(31), g(31) + 2.2); sign("marine", L, 27.6, 34.6, y + 2.45, y + 3.35, .09); sign("quin", L, 9.6, 13, y + 2.3, y + 3.1, .09); sign("yamaha", L, 19.4, 23, y + 2.3, y + 3.2, .09);
     board("yamaha", [128.8, 57.4], [128.8, 54], 4.4, 1.5); }

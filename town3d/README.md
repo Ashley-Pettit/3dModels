@@ -6105,7 +6105,8 @@ south of Wonthaggi Road. It was bare pale ground, with the model's own two-store
 - **`inverloch-estate.mjs`** has it all: about 45 iron sheds with roller doors and shopfronts, self storage, Donmix's silos and mixers, the garden supply bays, boats and trailers, the coffee van and mini golf, the car
   wash, the phone tower, fences, power poles, trees, 29 parked cars you can drive, and grass, asphalt, concrete and gravel under it. Mitre 10 has its blue band, trade door and timber yard. Everything's laid out on
   the streets' own grid: u, metres east of the middle of Cashin Street, and v, metres south of its corner with Wonthaggi Road.
-- **Where it's from:** the sheds stand on OpenStreetMap's outlines and Microsoft's footprints, already in `town.json`; five that neither has are placed by eye (`EYE`). How they look is drawn by hand after looking at
+- **Where it's from:** the sheds stand on OpenStreetMap's outlines and Microsoft's footprints, already in `town.json`; six that neither has are placed by eye (`EYE`, and
+  Inverloch Self Storage). How they look is drawn by hand after looking at
   Street View, October 2025 ([Bear Street north](https://www.google.com/maps/@?api=1&map_action=pano&pano=Yp7d7tbWgwFpRe-4mxpQhw), [Bluette](https://www.google.com/maps/@?api=1&map_action=pano&pano=MQEEixdtmVTGHQ6HbuzJlA), [Bear Street south](https://www.google.com/maps/@?api=1&map_action=pano&pano=zLmAO1BqvJLYcyl2wW4GmQ),
   [Mitre 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=hMZ0QzLWVB5OEEvV2za0GA), [Cashin Street](https://www.google.com/maps/@?api=1&map_action=pano&pano=brRmp8x6d-kolbjAN6zrnw)). Nothing's traced or copied, and the names are in plain lettering, not logos. **Guesses:** heights to about a metre, what's round the
   back, what's in the yards, and which cars are there.
