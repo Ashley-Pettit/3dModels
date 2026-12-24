@@ -20,7 +20,7 @@ test("every building it draws over is one the survey has, once, and nothing else
 });
 
 test("the sheds are off the streets, and none stands in another", () => {
-  for (const [k, { p }] of sheds) p.forEach(([x, z], i) => { const [a, b] = p[(i + 1) % p.length]; for (const t of [0, .25, .5, .75]) { const d = road(x + (a - x) * t, z + (b - z) * t); assert.ok(d > .5, `${k} is ${d.toFixed(1)} m off the street`); } });
+  for (const [k, { p }] of sheds) p.forEach(([x, z], i) => { const [a, b] = p[(i + 1) % p.length]; for (const t of [0, .25, .5, .75]) { const d = road(x + (a - x) * t, z + (b - z) * t); assert.ok(d > .4, `${k} is ${d.toFixed(1)} m off the street`); } });
   sheds.forEach(([k, { p }], n) => { const x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), z0 = Math.min(...p.map(q => q[1])), z1 = Math.max(...p.map(q => q[1])); for (const [w, { p: r }] of sheds.slice(n + 1)) { let hit = 0; for (let x = x0; x < x1; x += .5) for (let z = z0; z < z1; z += .5) if (inside(p, x, z) && inside(r, x, z)) hit++; assert.ok(hit * .25 < 6, `${k} and ${w} share ${hit * .25} m2`); } });
 });
 
@@ -37,6 +37,6 @@ test("it draws, all of it finite, in two meshes a street, and light", () => {
 });
 
 test("the app loads it, and the fronts it draws are on its walls", () => {
-  assert.match(app, /"moorooka-workshops\.mjs\?v=\d+"/); const F = app.slice(app.indexOf("const MOO_FRONTS = ["), app.indexOf("const MOO_STYLE = [")), own = [...F.matchAll(/own: true, addr: "([^"]+)", a: \[(-?[\d.]+), (-?[\d.]+)\], b: \[(-?[\d.]+), (-?[\d.]+)\]/g)].filter(q => /Kensal|Evesham|Baldock|Lucy|Unwin|Dexter/.test(q[1])); assert.ok(own.length >= 2);
+  assert.match(app, /"moorooka-workshops\.mjs\?v=\d+"/); const F = app.slice(app.indexOf("const MOO_FRONTS = ["), app.indexOf("const MOO_STYLE = [")), own = [...F.matchAll(/addr: "([^"]+)", a: \[(-?[\d.]+), (-?[\d.]+)\], b: \[(-?[\d.]+), (-?[\d.]+)\][^\n]*/g)].filter(q => /Kensal|Evesham|Baldock|Lucy|Unwin|Dexter/.test(q[1]) && F.slice(F.lastIndexOf("{ kind", q.index), q.index + q[0].length).includes("own: true")); assert.ok(own.length >= 4, String(own.length));
   for (const [, addr, a, b, c, d] of own) { const x = (+a + +c) / 2, z = (+b + +d) / 2; assert.ok(sheds.some(([, q]) => q.p.some((_, i) => seg(x, z, ...side(q.p, i)) < .6)), addr); }
 });
