@@ -6,6 +6,7 @@ import { inflateSync } from "node:zlib";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { bite, clear, inside, line, paint, toLine } from "../town3d/inverloch-kit.mjs";
 import { BODIES, NEST_TOP } from "../town3d/inverloch-williams.mjs";
+import * as park from "../town3d/inverloch-skate-park.mjs";
 import { fights } from "./flicker/planes.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json")), P = list.PLACES;
@@ -22,9 +23,9 @@ const build = (small, on = (x, z) => 15 - z * .01) => { let parts = []; const wa
 test("every place builds, whole and light, and they share what they draw with", () => {
   assert.deepEqual(B.said, []); assert.ok(Object.keys(P).length >= 3); for (const p of B.parts) { assert.ok(p.positions.length && p.positions.length % 9 === 0); for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); if (p.uvs) assert.equal(p.uvs.length * 3, p.positions.length * 2); if (p.colors) { assert.equal(p.colors.length, p.positions.length); assert.ok(p.colors.every(v => v >= 0 && v <= (p.onGround ? 1.701 : 1))); } assert.ok(p.styled); }
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
-  assert.ok(B.parts.length <= 22, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 7); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`);
+  assert.ok(B.parts.length <= 22, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 8); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 121000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 134000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -122,5 +123,17 @@ test("the arcade's front: you can walk the footpath under its verandah and in at
   for (let i = 1; i < WALLS.length; i++) { const [a, b] = [WALLS[i - 1], WALLS[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), o = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; for (let k = .4; k < L - .3; k += .5) { const u = a[0] + (b[0] - a[0]) * k / L, w = a[1] + (b[1] - a[1]) * k / L; if (u > -4.9 && u < -.4) continue; assert.ok(!centre.some(r => inside(r, ...X(u + o[0] * -.03, w + o[1] * -.03))), `the plain wall comes through at ${u.toFixed(1)}, ${w.toFixed(1)}`); assert.ok(centre.some(r => inside(r, ...X(u - o[0] * .6, w - o[1] * .6))), `nothing behind the wall at ${u.toFixed(1)}, ${w.toFixed(1)}`); } }
   for (const p of [...POSTS, ...EDGE]) assert.ok(!centre.some(r => inside(r, ...X(...p))), p.join()); assert.ok(!/label:"JEMINY"|INVERLOCH GENERAL STORE/.test(app), "the made-up fronts are still there");
   const v = s => s.match(/inverloch-arcade\.mjs\?v=(\d+)/)[1]; assert.equal(v(read("town3d/inverloch-arcade-front.mjs")), v(app), "one copy of the inside's file, not two");
+});
+test("you can walk out of the skate park past the toilets to Reilly Street, and up the netball courts' ramp and in at their gate", () => {
+  const { DOORS, GATES, SEAT, SHED, BIN, TUSSOCKS } = P.skate, out = [[5, 2.5], [8.9, -1], [8.9, -9.4], [13.6, -9.2], [27, -9.2], [31, -9.2]].map(q => park.at(...q)); clearWay("past the toilets", out, .36); for (const p of along(out)) assert.ok(!park.SOLID.some(r => inside(r, ...p) || toLine([...r, r[0]], ...p) < .36), `the park's own walls are in the way at ${park.uv(...p).map(v => v.toFixed(1))}`);
+  for (let u = 27.2; u < 29; u += .3) { const [x, z] = park.at(u, -9.2), g = 15 - z * .01; assert.ok(Math.abs(Math.max(...B.T.pads.map(p => p.surfaceAt(x, z, g))) - g - .25) < .02, `the concrete out to the footpath is a floor at ${u}`); }
+  const apart = L => [...L].sort((a, b) => a[0] - b[0]).forEach((d, i, D) => { assert.ok(d[1] > d[0] && d[0] >= park.AWNING.v0 && d[1] <= -2.74); if (i) assert.ok(d[0] >= D[i - 1][1] - .05, `${d} over ${D[i - 1]}`); }); apart([...DOORS, ...GATES]);  // (a gate folded back can lie over the edge of a frame)
+  assert.ok(SEAT.v0 > park.SIDE[0] && SEAT.u1 < park.BAY && SHED[3] < park.SIDE[0], "the seat's in the bay and the shed's over the fence"); assert.ok(BIN[0] - .3 > park.STREET && !onStreet(...park.at(...BIN), .5) && BIN[1] - .45 > park.SIDE[1] + 2, "the bin's on the concrete, out of the way"); for (const [v, r] of TUSSOCKS) assert.ok(v - r * .5 > park.BLOCK.s - .1 && v + r * .5 < park.BLOCK.n + .1); for (let i = 1; i < TUSSOCKS.length; i++) assert.ok(TUSSOCKS[i][0] - TUSSOCKS[i - 1][0] > .8);
+  const n = P.netball.at; clearWay("the ramp, and along behind the seats' edge", [[-23.8, -21], [-21.7, -22.3], [-19.17, -20.62], [19, -20.62]].map(q => n(...q)), .34); clearWay("in at the gate", [[-24, 18], [-22.8, 22.8], [-18, 22.8], [-10, 21.6], [18, 21.4]].map(q => n(...q))); clearWay("round the pavilion", [[-23.5, 10.9], [-28, 11], [-34.5, 10.5], [-35, 0], [-34.5, -9.6], [-28, -9.8], [-22, -10]].map(q => n(...q)), .36);
+  assert.doesNotMatch(read("town3d/inverloch-skate-corner.mjs").replace(/^\/\/.*$/gm, ""), /\d{4} \d{3,4}\b|www\.|\.com|shire|council/i, "no numbers to ring, web addresses or badges on the signs");
+});
+test("the skate park's letters stand on its own wall in the town, and what the weather view has round them isn't there twice", () => {
+  assert.match(app, /if \(skateAsset\?\.baseOf\) T\.skateBase = skateAsset\.baseOf\(m\)/); assert.match(app, /o\.userData\.weatherOnly && T\.skateBase != null/); assert.match(app, /T\.skateBase != null \? T\.skateBase \+ 0\.93/);
+  const v = s => s.match(/inverloch-skate-park\.mjs\?v=(\d+)/)[1]; assert.equal(v(read("town3d/inverloch-skate-corner.mjs")), v(app), "one copy of the park's file, not two");
 });
 test("the app loads them, and has the old ones to fall back on", () => { assert.match(app, /inverloch-rods-list\.mjs\?v=\d+/); assert.match(app, /anOwnChurch = globalThis\.anOwnInlet = !!rodAsset/); assert.match(app, /if \(!globalThis\.anOwnChurch\) pave/); const l = read("town3d/inverloch-rods-list.mjs"); for (const k of Object.keys(P)) assert.match(l, new RegExp(`import \\* as ${k} from "\\./inverloch-[\\w-]+\\.mjs\\?v=\\d+"`)); });
