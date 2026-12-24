@@ -5895,3 +5895,20 @@ Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, a
 - **Posts you couldn't see:** the town centre leaves out what belongs to a building it doesn't draw, but asked only whether a post was in the block. `block.stands` asks both the same question.
 - **What you stand on:** the pub's walkway counts right up to the wall (`up` on a slab), where you dropped 30 cm through the brick band, and a seam up to 30 cm wide between two slabs is paving too.
 - **The people:** `inverloch-walks.json` worked out again (`tools/walkers/inverloch_walks.py`, then `arcade_line.mjs`), so they walk past the fish and chip shop, where their way used to break.
+
+## Inverloch: footy on the oval and netball on the court (24 December 2026)
+
+Ash, with a picture of a netball game and one of a footy game: "Add these uniforms to the people and make them play. Remove the other people from the area or move to around the field.
+Keep it low memory", then "They don't need to play properly".
+
+- `town3d/inverloch-players.mjs` (`T.players`): eighteen a side on the Recreation Reserve's oval, seven a side on the court nearest the pavilion. They run, kick, mark, pass, defend and shoot, in a
+  loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
+- **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
+  **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
+- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+- **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
+  a graphics chip); the letters within 60 m. No listeners and nothing to load later.
+- **The plane** stays on the oval. They go round it, and nothing about them is solid, so you can still take off.
+- A model swapped in later has a new scene: `frame` sees that and makes them again in it.
+
+Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.
