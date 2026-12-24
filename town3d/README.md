@@ -6611,3 +6611,24 @@ half court and shelter, and the dog park at Evans Road. All four were plain gras
   things to draw, out of about 200 to 450.
 - **Photos that would settle the guesses:** the half court from its hoop end, with the slab behind it; the picnic table and bins with the court in view; the
   dirt track from its south end, with somebody standing by a roller; the memorial's court from under the arbour; each dog park gate.
+
+## Moorooka State School (25 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". `town3d/moorooka-state-school.mjs` draws the school as you see it from Sherley Street and the corner
+of Beaudesert Road: the three red-roofed timber blocks with their verandahs, the tall brick block and the low one in front of it, the black steel fence with
+both gates, the paving inside the foot gate, two cypresses and the big old tree. It stands in place of two of the survey's outlines.
+
+- **On purpose, only what a passer-by sees:** no notices, no crest, nothing about gates or times. The only words are the school's name, on the corner. What's
+  behind the front blocks is plain boxes under the right roofs. The white hall, the pool and the tennis courts are the model's, as they were.
+- **What it was measured from.** Walls, verandahs, stairs, fence and trees: Street View from five spots on Sherley Street and Beaudesert Road, May 2024. There's
+  nothing newer, and Ash said "Yes if nothing better" to using it. Roofs, paths and what stands where: satellite pictures of 25 September and 17 November 2025,
+  which win where the two differ (the big tree is 18 m across, as it was in 2025). Each photo's camera was placed against the survey first. The east block and
+  the fence should be good to 0.3 m, and the west block's ends to about 1 m: the photos and the satellite disagree there.
+- **Guesses:** the backs of the timber blocks, the height of the middle one's front gable (it's behind trees, so it's in proportion to the east one's), the low
+  porch and the room on its east end, the tall block's ground floor, the plain blocks' heights, and which verandah doors are where.
+- **The fence** is 2.4 m high on a low concrete edge. Its bars are a see-through picture, two triangles a panel, in a mesh of their own, so they throw no shadow;
+  the posts do. It runs from the neighbours' to the pool. There's about 2 m more grass between it and the footpath than in life, because the model's footpath is that much
+  further out. It stops at the pool, so the grounds are still open from the oval side, as they were.
+- **The drive at the vehicle gate** needed the kerb down: `ownKerb` leaves out two lengths, and `street` draws what's left of them.
+- **Before changing it:** it has its own numbers, `x` along Sherley Street and `o` out to it (`F`). `EAST`, `MID` and `WEST` hold each timber block's roof edges, ridge, eaves
+  and floor, and everything on a block hangs off those. `FENCE` is both what's drawn and what you bump into. Tom Price stands just outside it, and the test checks he still does.
