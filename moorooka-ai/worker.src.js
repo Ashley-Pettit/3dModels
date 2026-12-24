@@ -185,7 +185,7 @@ an acceptance. Nobody signs in: a post belongs to the phone that put it up, and 
 secrets kept in each browser (only hashes are stored). Hey Moorooka never takes payment: people pay each other. */
 const JOBS = /*JOBS*/;
 const JOB_DAYS = 30, JOB_NEW_PER_DAY = 5, REPLIES_PER_DAY = 15, REPLIES_PER_JOB = 25;
-const TITLE_MIN = 6, TITLE_MAX = 70, DETAILS_MIN = 20, DETAILS_MAX = 400, MSG_MIN = 10, MSG_MAX = 400, NOTE_MAX = 200;
+const TITLE_MIN = 3, TITLE_MAX = 70, DETAILS_MIN = 3, DETAILS_MAX = 400, MSG_MIN = 10, MSG_MAX = 400, NOTE_MAX = 200;
 
 const META_MAX = 1000;                    // KV metadata tops out at 1024 bytes
 const jobShown = j => {
@@ -242,7 +242,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     const all = url.searchParams.get("hidden") === "1" && env.ADMIN_KEY && url.searchParams.get("admin") === env.ADMIN_KEY;
     const keys = (await kv.list({prefix: "j:", limit: 1000})).keys;
     const jobs = keys.map(k => k.metadata).filter(m => m && m.id && (all || !m.hidden)).sort((a, b) => b.at - a.at);
-    return json({jobs, days: JOB_DAYS, links: true}, 200, h);   // links: this server has /j/ (jobLink below), so the page can share those
+    return json({jobs, days: JOB_DAYS, links: true, short: true}, 200, h);   // links: this server has /j/ (jobLink below), so the page can share those; short: a few words make a post
   }
   if (what === "one" && req.method === "GET") {
     const j = await getJob(url.searchParams.get("id"));
@@ -260,7 +260,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     if (name.length < 2 || name.length > NAME_MAX) return bad(`Please give a first name between 2 and ${NAME_MAX} letters.`);
     if (!/^[\p{L}][\p{L}\p{M}'’. -]*$/u.test(name) || name.split(" ").length > 2) return bad("Please use a first name only, with no numbers.");
     if (title.length < TITLE_MIN || title.length > TITLE_MAX) return bad(`Please give a short title, between ${TITLE_MIN} and ${TITLE_MAX} characters.`);
-    if (details.length < DETAILS_MIN) return bad(kind === "want" ? "Please say a bit more about the job, so people know what they'd be quoting on." : "Please say a bit more about what you offer.");
+    if (details.length < DETAILS_MIN) return bad(kind === "want" ? "What's the job? A few words is plenty." : "What can you do? A few words is plenty.");
     if (details.length > DETAILS_MAX) return bad(`Please keep the details under ${DETAILS_MAX} characters.`);
     if (!JOBS.cats.includes(body.cat)) return bad("Please choose a category from the list.");
     if (!MEET.suburbs.includes(body.suburb)) return bad("Please choose a suburb from the list.");
@@ -411,8 +411,8 @@ async function localJobs(req, env, h, what, ip, ctx) {
     if (rough.length < 3) return none();
     const d = await askJson(env, ctx, `You write posts for a local jobs board in Moorooka, Brisbane. ${now ? `Below is ${offer ? "a neighbour's post offering a service" : "a neighbour's post for a job they want done"} and the change they want. Make that change and keep everything else as it is.` : `A neighbour has described ${offer ? "a service they offer" : "a job they want done"}.`}
 Reply with one JSON object and nothing else: {"title": "...", "details": "...", "cat": "...", "suburb": "...", "price": number or null, "per": "job" or "hour"}.
-- title: plain and specific, ${TITLE_MIN} to ${TITLE_MAX} characters, no emoji.
-- details: ${DETAILS_MIN} to ${DETAILS_MAX - 40} characters, plain Australian English, written as the neighbour. Say only what they told you. Never add tasks, times, tools, conditions or requests they didn't mention, and never talk about the post itself, an earlier draft or what is missing. One short sentence is fine.
+- title: plain and specific, up to ${TITLE_MAX} characters, no emoji.
+- details: up to ${DETAILS_MAX - 40} characters, plain Australian English, written as the neighbour. Say only what they told you. Never add tasks, times, tools, conditions or requests they didn't mention, and never talk about the post itself, an earlier draft or what is missing. One short sentence is fine.
 - cat: one of ${JOBS.cats.join(", ")}.
 - suburb: one of ${MEET.suburbs.join(", ")}. ${now ? "Keep the one it has" : home} unless they named another.
 - price: only if they named one, in whole Australian dollars, otherwise null.

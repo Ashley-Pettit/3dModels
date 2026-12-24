@@ -108,6 +108,9 @@ server updated, and everything else carries on.
 - **On a phone** the home page shows only Post a job and Find work (Ash, 23 December 2026: "Hide create profile from the front screen in mobile. Also offer
   skills and look something up. Ideally I'd like to see the vet sign on a standard mobile screen without scrolling down"). Offer skills is on Local jobs,
   profiles are on Meet locals, and looking something up is the magnifier and the menu. Keep the whole sign on the first screen: 390 x 664 is an iPhone with Safari's bars.
+- **On a laptop** the street moves up when the window is short, so the whole sign shows there too (Ash, 24 December 2026).
+- **Short posts are fine.** "Mow lawn" is enough to post (Ash, 24 December 2026: "less is allowed"): 3 letters for the words and the title. The server says so
+  with `short: true` in `/jobs`; until the new `worker.js` is in, the page keeps to the old 20 letters. A missing answer gets a plain grey note, not a red one.
 - **18 or over** is asked once and kept in the browser (`mai:over18`), for Meet locals too. "Change" clears it.
 - **Tidy it up for me.** One Haiku call turns a rough description into a title, details and a category. It counts as
   one question against the visitor's limits and the daily US$ cap.
