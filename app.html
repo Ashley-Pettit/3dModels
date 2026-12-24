@@ -26821,6 +26821,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["People walk on the paving", "People walking past the shops had their feet down in the concrete where the paving is laid over the ground: outside FoodWorks, along Reilly and Williams Streets and at about 150 places in town. They walk on top of it now", -111, -434.5, 0.888, -0.1],
     ["A shorter loading screen", "Reload the page: after 'Nearly there' it goes as soon as the town is running smoothly, 8 seconds at the very most (it was 15, and never less than 5). Then walk off and turn right round straight away: it should still be smooth", 39.2, 19.9, -1.72, 0.0],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 39.2, 19.9, -1.72, 0.0],
@@ -69073,7 +69074,12 @@ float anNoise(vec2 p) {
     // footpath). Ash, 23 December 2026: "In Inverloch now the footpaths have been updated, update how the pedestrians walk". They paced up and down
     // the old shopfront lines, which ran through parking bays by then. Now they follow the footpath round corners and on to the next one, taking any
     // way at a join, never out onto a road; they keep left; and there are always some near you, anywhere in town, not only at the shops
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=235447d4").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    // (up: how high the paving stands where that's more than T.footY knows, for each half metre square of it on their way, from tools/walkers/inverloch_steps.js. A
+    // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
+    // inverloch near supermarket")
+    const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=37887f38").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+      for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
         const w = { pts, at, length: at[n - 1], a: l[0], b: l[1] }; (nodes[w.a] ??= []).push([w, 0]); (nodes[w.b] ??= []).push([w, 1]); return w; }).filter(w => w.length > 0.3);
@@ -69095,7 +69101,7 @@ float anNoise(vec2 p) {
         own.anStep(w.c, sp * dt); let r = own.where(w.c.walk, w.c.s); if (now > w.turned && Math.hypot(r[0] - x, r[1] - z) > HOME && (r[0] - x) * r[2] * w.c.dir + (r[1] - z) * r[3] * w.c.dir > 0) { w.c.dir = -w.c.dir; w.turned = now + 4000; }
         const to = Math.atan2(r[2] * w.c.dir, r[3] * w.c.dir), turn = w.h == null ? 0 : Math.atan2(Math.sin(to - w.h), Math.cos(to - w.h)); w.h = w.h == null ? to : w.h + turn * Math.min(1, dt * 5);
         w.x = r[0] + Math.cos(w.h) * 0.32; w.z = r[1] - Math.sin(w.h) * 0.32; const st = now / 1000 * sp * 4.5 + w.ph;
-        if (now > w.yAt) { w.yAt = now + 200 + Math.random() * 60; w.yTo = T.footY ? T.footY(w.x, w.z) : m.groundAt(w.x, w.z); } w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
+        if (now > w.yAt) { w.yAt = now + 200 + Math.random() * 60; w.yTo = stand(w.x, w.z); } w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
         STEP.x = w.x; STEP.z = w.z; STEP.y = w.y + 0.035 * Math.abs(Math.sin(st)); STEP.h = w.h; STEP.a = st; return STEP; };
       const STEP = { x: 0, y: 0, z: 0, h: 0, a: 0 }, STILL = { still: true }; P.folk = folk;
       spawn([{ p: ways[0].pts, off: 0, side: 1 }]); }).catch(() => {});
@@ -69142,7 +69148,7 @@ float anNoise(vec2 p) {
         if (!ZONES.some(([x, z, R]) => Math.hypot(q.x - x, q.z - z) < R + 60)) { w.dir = -w.dir; } }  // stays round the shops
         const near = Math.hypot(q.x - cam.x, q.z - cam.z) < 300;
         if (!near) { if (w.on) { for (let k = 0; k < w.n; k++) w.h.setMatrix(k, FAR.slice()); w.on = false; } continue; }
-        if (T.footY && !(now < w.yAt)) { w.yAt = now + 200 + Math.random() * 60; w.yTo = T.footY(q.x, q.z); }  // (on the footpath, not in it; looked up a few times a second)
+        if (T.footY && !(now < w.yAt)) { w.yAt = now + 200 + Math.random() * 60; w.yTo = stand(q.x, q.z); }  // (on the footpath, not in it; looked up a few times a second)
         if (T.footY) w.y = w.y == null ? w.yTo : w.y + (w.yTo - w.y) * Math.min(1, dt * 8);
         const st = now / 1000 * w.sp * 5.2 + w.ph, y = (T.footY ? w.y : m.groundAt(q.x, q.z)) + Math.abs(Math.sin(st)) * 0.04;
         M.compose(V.set(q.x, y, q.z), Q.setFromEuler(E.set(0, q.h, Math.sin(st) * 0.03)), ONE); w.h.setMatrix(0, M.elements.slice());
