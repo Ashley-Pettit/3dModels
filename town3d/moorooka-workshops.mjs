@@ -45,6 +45,8 @@ export const SITES = {
 };
 // what the survey has that isn't drawn as a building: 12 Kensal Street's house is a car park now (overhead, 17 November 2025), and two on Evesham Street are shipping containers
 export const CLEARED = [[-717.4, -634.2], [-1069.92, -229.05], [-1073.9, -240.55]];
+// what the town planted in these yards when it took them for houses' (a flower bed, wheelie bins): left out, by where each one starts
+export const yards = [[-680.3, -662.6], [-672.9, -689.7]];
 const AT = [...Object.values(SITES).flatMap(s => Object.values(s).flatMap(q => q.at ? [q.at] : [])), ...CLEARED];
 export const gone = (x, z) => AT.some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
 
@@ -59,7 +61,7 @@ export const CONTAINERS = {
     [-1021.5, -246.8, -24.3, "#2c4238"], [-1022.0, -249.6, -24.3, "#2b3f36"], [-1028.6, -261.6, 155.7, "#5b7468"]],
 };
 // solid things in the yards: [x, z, half its length, half its width, the way it lies (degrees round from east, clockwise from above)]
-export const BLOCKS = { kensal: [[-663.0, -661.7, 2.9, 1.05, 98], [-662.6, -668.4, 1.2, .6, 75], [-666.9, -658.6, 1.3, .6, 18], [-669.6, -659.6, .9, .7, 18], [-714.6, -673.3, 2.7, .1, 109]],
+export const BLOCKS = { kensal: [[-663.0, -661.7, 2.9, 1.05, 98], [-662.6, -668.4, 1.2, .6, 75], [-666.9, -658.6, 1.3, .6, 18], [-669.6, -659.6, .9, .7, 18], [-715.6, -668.4, .1, .1, 0], [-714.3, -672.1, .1, .1, 0], [-689.6, -663.1, 6.3, .75, 19], [-700, -670.5, 2.4, .4, 20]],
   evesham: [[-1093.6, -201.2, 3, 2.85, -115.2], [-1098.2, -152.3, 3.9, 1.15, -25], [-1090.4, -194.9, .6, .6, 65]] };
 
 // ---- shapes on the ground, by their corners [x, z]
@@ -86,11 +88,22 @@ const striped = () => { if (stripes) return stripes; const c = stripes = documen
   for (let i = 0; i < 10; i++) { R("brick", i * 12.8, i * 12.8 + 12.8, i % 2 ? "#f4f4f4" : "#ffffff"); R("brick", i * 12.8, i * 12.8 + 2, "#c2c2c2"); } for (let i = 0; i < 6; i++) { R("board", i * 21.33, i * 21.33 + 21.33, "#f7f7f7"); R("board", i * 21.33, i * 21.33 + 3, "#a4a4a4"); }
   R("solar", 0, 128, "#1b2742"); for (let i = 1; i < 6; i++) R("solar", i * 21.33, i * 21.33 + 1.5, "#33425f"); R("solar", 0, 5, "#a9b1b9"); return c; };
 
+// ---- colours. They're the ones in the pictures, with the town's light worked back out: at midday, which is how the town opens, a wall in the shade gets a fifth of the light a roof does, and the
+// tone curve then takes a slice off every colour, so used plainly a slate blue wall came out near black. These are Moorooka's own sun, sky and curve (three.js's neutral one). How bright a thing
+// ends up goes by how much sun is on it: half of what it is in the picture for a wall in the shade, nine tenths for a flat roof, so the light and shade are still the town's
+const SUN = [.1248, .9235, -.3628], LIFT = 2.6, MEAN = [1, .826, .75, .761, .895, .888, .851, 1];  // (MEAN: how light each band of the striped picture is, all in all)
+const sunOn = (x, y, z) => Math.max(0, x * SUN[0] + y * SUN[1] + z * SUN[2]);
+export const asSeen = ([r, g, b], x, y, z, mean = 1) => { const q = sunOn(x, y, z), k = .5 + .42 * q, h = y * .5 + .5, t = [r * k, g * k, b * k], m = Math.min(...t), off = m < .04 ? Math.sqrt(m / 6.25) - m : .04, c = t.map((v, i) => (v + off) / (([.266, .323, .188][i] + [.392, .484, .812][i] * h) * .3979 + [.9868, .8842, .7135][i] * q) / mean), top = Math.max(...c) / LIFT; return top > 1 ? c.map(v => v / top) : c; };
+// a painted sign or window, the same, for the way it faces. It's kept at 1/LIFT and the mesh puts that back, as a picture can't be brighter than white
+const toned = new Map(), tone = (cv, x, z) => { const q = Math.round(sunOn(x, 0, z) * 5) / 5; let v = toned.get(cv); if (!v) toned.set(cv, v = {}); if (v[q]) return v[q]; const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; const g = c.getContext("2d"); g.drawImage(cv, 0, 0); const D = g.getImageData(0, 0, c.width, c.height); if (!D?.data) return v[q] = c;
+  const px = D.data, L = [.1838 + .9868 * q, .2247 + .8842 * q, .2363 + .7135 * q].map(l => l * LIFT), k = .5 + .42 * q, lin = Float32Array.from({ length: 256 }, (_, i) => (i > 10 ? ((i / 255 + .055) / 1.055) ** 2.4 : i / 3294.6) * k), out = i => Math.round(255 * (i > .0031308 ? 1.055 * Math.min(1, i) ** (1 / 2.4) - .055 : i * 12.92)); let last = -1, a, b, d;
+  for (let i = 0; i < px.length; i += 4) { const key = px[i] << 16 | px[i + 1] << 8 | px[i + 2]; if (key !== last) { last = key; const R = lin[px[i]], G = lin[px[i + 1]], B = lin[px[i + 2]], m = Math.min(R, G, B), o = m < .04 ? Math.sqrt(m / 6.25) - m : .04; a = out((R + o) / L[0]); b = out((G + o) / L[1]); d = out((B + o) / L[2]); } px[i] = a; px[i + 1] = b; px[i + 2] = d; } g.putImageData(D, 0, 0); return v[q] = c; };
+
 // ---- what a street's drawn with: K is the shared kit (moorooka-strip.mjs), and everything below draws on the line it's on
-function works(K, kit, m) {
-  const { rgb, shade, line } = kit, P = [], N = [], C = [], U = []; let F = null;
+function works(K0, kit, m) {
+  const { rgb, shade, line } = kit, P = [], N = [], C = [], U = []; let F = null; const K = { ...K0, pic: (x0, x1, y0, y1, o, cv) => K0.pic(x0, x1, y0, y1, o, tone(cv, F.n[0], F.n[1])) };
   const tri = (a, b, c, col, v, ua = 0, ub = 0, uc = 0) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-7) return; nx /= l; ny /= l; nz /= l;
-    if (ny < -.6) col = [col[0] * 1.9, col[1] * 1.6, col[2] * 2.85]; P.push(...a, ...b, ...c); N.push(nx, ny, nz, nx, ny, nz, nx, ny, nz); C.push(...col, ...col, ...col); U.push(ua, v, ub, v, uc, v); };  // (a face that looks down has the green light from below taken out, as the kit does)
+    col = asSeen(col, nx, ny, nz, MEAN[Math.round((1 - v) * 8 - .5)]); P.push(...a, ...b, ...c); N.push(nx, ny, nz, nx, ny, nz, nx, ny, nz); C.push(...col, ...col, ...col); U.push(ua, v, ub, v, uc, v); };
   const V = pat => 1 - (BANDS.indexOf(pat) + .5) / 8;
   const quad = (a, b, c, d, hex, pat = "flat", ua = 0, ub = 0, uc = 0, ud = 0) => { const col = rgb(hex), v = V(pat); tri(a, b, c, col, v, ua, ub, uc); tri(a, c, d, col, v, ua, uc, ud); };
   const at = (x, y, o = 0) => [F.l[0] + F.X[0] * x + F.n[0] * o, y, F.l[1] + F.X[1] * x + F.n[1] * o], land = (x, o = 0) => { const p = at(x, 0, o); return m.groundAt(p[0], p[2]); };
@@ -157,9 +170,10 @@ function works(K, kit, m) {
   // a power pole, its arm across the way the street runs
   const pole = (x, z, deg, h = 9.8, can) => { const y = m.groundAt(x, z), C6 = ["#8c8371", "#7f7766", "#978e7c"]; K.bar([x, y - .4, z], [x, y + h, z], .17, .12, 6, C6); place(x, z, deg + 90, () => { K.box(-1.2, 1.2, y + h - .55, y + h - .43, -.05, .05, "#6f6858", "u"); if (can) { K.bar(at(0, y + h - 2.7, .42), at(0, y + h - 1.7, .42), .3, .3, 7, "#8f979a"); } }); };
   // a sign on two posts, read from both sides, from a to b
-  const board = (a, b, y0, rows, hex = "#c9cdce") => on([a, b], L => { const top = y0 + rows.reduce((t, r) => t + r[0] + .12, 0), g = Math.min(land(0), land(L)) - .3; for (const x of [L * .16, L * .84]) K.box(x - .06, x + .06, g, top, -.036, .036, hex, "u"); let y = y0; for (const [h, cv, bg] of rows) { K.box(0, L, y, y + h, -.05, .05, bg, ""); if (cv) { K.pic(.01, L - .01, y + .01, y + h - .01, .075, cv); on([b, a], () => K.pic(.01, L - .01, y + .01, y + h - .01, .075, cv)); } y += h + .12; } });
+  const board = (a, b, y0, rows, hex = "#c9cdce") => on([a, b], L => { const top = y0 + rows.reduce((t, r) => t + r[0] + (r[3] ?? .12), 0), g = Math.min(land(0), land(L)) - .3; for (const x of [L * .16, L * .84]) K.box(x - .06, x + .06, g, top, -.036, .036, hex, "u"); let y = y0; for (const [h, cv, bg, gap = .12] of rows) { K.box(0, L, y, y + h, -.05, .05, bg, ""); if (cv) { K.pic(.01, L - .01, y + .01, y + h - .01, .075, cv); on([b, a], () => K.pic(.01, L - .01, y + .01, y + h - .01, .075, cv)); } y += h + gap; } });
   // everything as parts for the model: the shapes the shared kit drew go in the same mesh
-  const parts = out => { const pics = []; for (const q of out) { if (q.map) { pics.push(q); continue; } for (let i = 0; i < q.positions.length; i += 3) { P.push(q.positions[i], q.positions[i + 1], q.positions[i + 2]); N.push(q.normals[i], q.normals[i + 1], q.normals[i + 2]); C.push(q.colors[i], q.colors[i + 1], q.colors[i + 2]); U.push(.5, V("flat")); } }
+  const leaves = new Set([...LEAF, "#9aa63c", "#b3b04a", "#86963a", "#c4bb55", "#4f7a35", "#5f8c3f", "#3f662b", "#74994c"].map(h => rgb(h).map(v => v.toFixed(4)).join()));  // (leaves stay as the kit has them, as dark as the town's other trees)
+  const parts = out => { const pics = []; for (const q of out) { if (q.map) { q.color = [LIFT, LIFT, LIFT]; pics.push(q); continue; } for (let i = 0; i < q.positions.length; i += 9) { const n = [q.normals[i], q.normals[i + 1], q.normals[i + 2]]; let c = [q.colors[i], q.colors[i + 1], q.colors[i + 2]]; if (!leaves.has(c.map(v => v.toFixed(4)).join())) { if (n[1] < -.6) c = [c[0] / 1.9, c[1] / 1.6, c[2] / 2.85]; c = asSeen(c, ...n); } for (let j = i; j < i + 9; j += 3) { P.push(q.positions[j], q.positions[j + 1], q.positions[j + 2]); N.push(...n); C.push(...c); U.push(.5, V("flat")); } } }  // (the kit's shapes: the tint it gives what faces down comes off again, asSeen has that)
     return [{ positions: new Float32Array(P), normals: new Float32Array(N), colors: new Float32Array(C), uvs: new Float32Array(U), matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], color: [1, 1, 1], map: striped(), roughness: .82, doubleSide: true }, ...pics]; };
   return { K, kit, m, at, land, deep, on, place, wall, coping, front, roller, brow, shed, lid, disc, hull, wheels, post, fence, container, truck, umbrella, tree, clump, hedge, sheet, pallets, crate, bike, van, forklift, washer, pole, board, quad, tri, parts, rgb, shade };
 }
@@ -216,7 +230,7 @@ function kensal(W) {
     on(F("k15", 2), L => { front(0, L, 20.3, white, "block", [[.8, 1.8, 17.8, "#3b5f8c", .1], [4.3, 5.9, 18.3, pic.window(1.6, 1.1, 2), .08, 17.2]]); K.box(.015, L - .015, 20.25, 21.95, .02, .45, olive, "b"); K.box(3.3, 4.1, 17.9, 18.5, 0, .35, "#dfe2e1", "b");
       K.pic(2.1, 6.4, 18.95, 20.15, .05, pic.words("goods", 4.3, 1.2, "#e9eff4", [["WASHERS", 2.75, .82, .4, "#23507e", 2.9, { wt: 800 }], ["FRIDGES · DRYERS", 2.75, .32, .3, "#23507e", 2.9]], 48, q => q.F([[0, 0], [1.35, 1.2], [0, 1.2]], "#3f8fc6"))); });
     on(F("k15", 4), L => { front(0, L, 20.3, white, "block", [[.7, 4.7, 19.4, null, .7]]); K.box(.015, L - .015, 20.25, 21.95, .02, .45, olive, "b"); for (const [i, h] of [[0, .86], [1, .86], [2, 1.7], [3, .86], [4, 1.62], [5, .86]]) { const p = at(.5 + i * .78, 0, 1.35 + (i % 2) * .15); W.washer(p[0], p[2], 19, i === 2 ? "#33373a" : i === 4 ? "#c9cdce" : "#eceeee", h); } });
-    W.board([-715.4, -670.9], [-713.7, -675.8], 17.45, [[.6, pic.words("tlc2", 5.2, .6, "#f0f1ee", [["CAR SERVICE & REPAIRS", 2.6, .3, .34, "#22262a", 4.8, { wt: 800 }]], 44), "#f0f1ee"], [1.5, pic.words("tlc", 5.2, 1.5, "#2b2320", [["TLC", 2.6, 1.02, .66, "#e3a83e", 2.4, { wt: 900, face: kit.SLAB }], ["MECHANICALS", 2.6, .4, .5, "#e3a83e", 4.7, { wt: 800, face: kit.SLAB }]], 52), "#2b2320"]]); }
+    W.board([-715.9, -667.5], [-714.0, -673.0], 17.45, [[.6, pic.words("tlc2", 5.2, .6, "#f0f1ee", [["CAR SERVICE & REPAIRS", 2.6, .3, .34, "#22262a", 4.8, { wt: 800 }]], 44), "#f0f1ee", .5], [1.5, pic.words("tlc", 5.2, 1.5, "#2b2320", [["TLC", 2.6, 1.02, .66, "#e3a83e", 2.4, { wt: 900, face: kit.SLAB }], ["MECHANICALS", 2.6, .4, .5, "#e3a83e", 4.7, { wt: 800, face: kit.SLAB }]], 52), "#2b2320"]]); }
   // 17: cream ribbed iron over orange brick piers, a cream roller door, panels of breeze blocks, and its forecourt held up over next door's by a low black wall (also in the photos of number 19)
   { const cream = "#dcd2b1", orange = "#bd7747"; shed(S.k17.p, { hex: "#c8bfa6", pat: "block", roof: [5, [[0, 20.15], [8, 21], [16, 20.15]], "#c9cdca"], sides: { 0: false } });
     on(F("k17", 0), L => { front(0, L, 19.95, orange, "brick", [[.5, 3.7, 19.8, "#cfc4a8", .3], [4.6, 9.2, 19.8, "#d8cdb0", .14], [9.3, 10.6, 19.8, "#d8cdb0", .1], [11.0, 14.5, 19.8, null, .9]]); for (let i = 0; i < 3; i++) K.pic(4.68 + i * 1.52, 6.08 + i * 1.52, 15.6, 19.8, -.11, pic.breeze()); wall(4.6, 9.2, 14, 15.6, -.12, "#34353a");
