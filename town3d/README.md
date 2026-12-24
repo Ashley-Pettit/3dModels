@@ -5736,6 +5736,10 @@ person will recognise".
 - **It's drawn twice, and the two have to match.** `build.py`'s `exBoot` is the page's first paint, before the script runs, and `.ex-load.pic` in `app.html` takes over from it. Everything
   is a set way up from the bottom in both, so nothing moves as it changes over.
 - **To change a picture**, replace the file and put a new `?v=` in `app.html`'s style (`build.py` reads it from there).
+- **Moorooka's was taken again on 24 December 2026,** once Ash had taken the fence out from in front of the sign in the game ("remove the fence from this screenshot, it's been updated in
+  the game"). That fence came out through the construction worker's Save, so it's in the Worker's edits (`EDITS_API` + `moorooka/all`), not in this repo: a picture taken from a local build
+  needs those edits loaded, or it shows things that are gone. From (-212.6, -465.1), eyes 2.2 m up, on High: wide is yaw 2.032, pitch 0.001, 56 degrees; tall is yaw 1.93, pitch -0.02,
+  72 degrees. Both lightened with a gamma of 0.83. The sign has its own joke, not one a player has put up.
 - Logan's is as it was: plain, "Loading Logan 3D model".
 - When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
 
