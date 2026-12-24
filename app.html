@@ -13452,7 +13452,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=42", assets: TOWN3D, place: "inv", pre: ["town.json?v=08cc3790", "height.png?v=e6250397", "ground.webp?v=ac9190cb"], ground2k: "ground-2k.webp?v=8727597a",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=43", assets: TOWN3D, place: "inv", pre: ["town.json?v=08cc3790", "height.png?v=e6250397", "ground.webp?v=ac9190cb"], ground2k: "ground-2k.webp?v=8727597a",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -20912,7 +20912,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=12", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=13", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20953,7 +20953,7 @@ const handle = async (m, post) => {
     const resorting = inv && cfg.wider ? import(new URL("inverloch-racv.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the RACV resort could not be loaded", error); return null; }) : null;
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
-    const placing = inv ? import(new URL("inverloch-gps.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Inverloch: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv ? import(new URL("inverloch-gps.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Inverloch: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
@@ -20970,7 +20970,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -20984,6 +20984,7 @@ const handle = async (m, post) => {
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
       globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset;  // (and the path to where its front door used to be)
+      globalThis.anOwnServo = !!rodAsset;  // (and its made-up petrol station on the corner of Bayview Avenue: inverloch-bp.mjs has the real one)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (houseAsset) clearLatLon.push(...houseAsset.clearings);
@@ -21068,7 +21069,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), ...(cfg.wider ? { wider: cfg.assets + cfg.wider.town, widerHeight: cfg.assets + cfg.wider.height, wings: [window.anSmallGround ? cfg.wider.west2k : cfg.wider.west, cfg.wider.south].map(f => cfg.assets + f) } : {}), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=a07535d6" } : cfg.assets;
+        surface: cfg.assets + "inverloch-surface/index.json?v=ced87ebd" } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
       if (inv) clearLatLon.push({ lat: -38.63254313, lon: 145.70680942, r: 0.16 }); // 11 Headland Way: superseded house slot 1669.
       // the surf beach as it was rebuilt in 2026: 14 trees that stood on the ridge between the surf club and the water, which washed away (tools/inverloch/surf_beach.py)
@@ -27084,6 +27085,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The BP, from Rod's photos", "Williams Street and Bayview Avenue: the long canopy with its teal stripe over three islands of pumps, the white one back to the shop, the tall price sign, the guard rail and its garden, and cars filling up. It was a small green canopy turned the wrong way, with a house where the shop is. The footpath goes round the garden now, where it really runs", -24.4, -594.6, 1.3, 0.02],
+    ["The BP's shop", "Walk up to the front: the ice freezer on its sleepers, cages of gas bottles, FRESH BAIT, the coffee sign and NO PARKING on the concrete. Round the back are the flats on Bayview Avenue", -56.3, -594.6, 1.2, 0.03],
+    ["Inverloch Primary School's front, from Rod's photos", "Bayview Avenue: the yellow glass doors, folded like a screen, with a ramp up to them from each side, and the name on the concrete wall round the lawn. It was two plain boxes on grass. Walk up either ramp", -150.2, -641, 0.07, 0.05],
+    ["The school's rainbow gate and gravel car park", "The west end of the school: ribbons woven through the gate, the block planter stepping down the hill, the lamps, and the paling fence. The asphalt car park with painted bays that ran on behind the police station is gone: that's trees", -194.2, -648.6, -0.519, 0.02],
     ["The Uniting Church, from Rod's photos", "Williams Street: tan brick with its steep green roof, the tall brown cross, pointed windows (one half amber), the low wing with the glass way in, the bell tower in its garden bed, and the gravel car park round the side. It was a grey box with a spire", -49.98, -419.09, 1.803, 0.09],
     ["The mural down the side of Serious Surf Stuff", "Walk down the lane from Williams Street: the shipwreck, the reef and the sunset along the wall, with the three windows let into it and the solar panels over the top. It's drawn in our own way, not copied. The Nest's been squared up beside it, so there's room to walk and drive", -64.6, -392.2, 1.25, 0.02],
     ["Behind The Nest: its stairs, car park and bins", "The back of The Nest with the open bay underneath, the steel stairs, PRIVATE PARKING and LOADING ZONE on the asphalt, the bays, the row of bins and the back of the arcade. It was grass and blank walls", -101.68, -399.99, -2.41, -0.02],
@@ -60837,8 +60842,10 @@ const handle = async (m, post) => {
     run([[-14.5,-490.42,.12],[-11.58,-510],[-6.96,-541],[-2.5,-570.5],[2.1,-586.5],[4,-592],[5.4,-595],[8,-597.2],[11.9,-598.7],[14.8,-603.02,.245]],
         [[500,-1,4.6],[521,-1],[542,-1],[561,-1],[579,-1]]);
     // Paths turn outside the roundabout. Finish each ramp at its own kerb, never across a lane.
-    path([[-25.8,-589.55,.19],[-26.8,-593],[-29.6,-596.9],[-32.9,-600.2],[-36.6,-602.3],[-39.1,-609.32,.25]]);
-    path([[-26.8,-593,.13],[-21.6,-592.1,.23],[-16.97,-591.6,.315]],1.65);
+    // (this one goes round the garden in front of the BP, and on past its other way in, where Rod's photos have it: 24 December 2026)
+    path([[-26.95,-592.45,.05],[-28.15,-594.6],[-29.2,-596.6],[-30.5,-598.8],[-31.9,-600.9],[-33.6,-603.2],[-36.2,-606.2],[-39.1,-609.32,.25]],1.4);
+    path([[-36.3,-606.35,.1],[-40.6,-607.15],[-45.5,-608.3,.05]],1.3);
+    path([[-27.6,-593.6,.1],[-21.6,-592.1,.23],[-16.97,-591.6,.315]],1.65);
     path([[4,-592,.135],[-1.7,-593.1,.22],[-2.63,-593.6,.317]],1.65);
     path([[-38.6,-619.02,.31],[-37.6,-620.6],[-32.8,-622.5],[-27.3,-625.9],[-22.4,-628.65],[-16.5,-633.8],[-10,-646],[-6.95,-655],[-4.6,-670.7],[-4.5,-673.5,.23]]);
     path([[14.55,-611.24,.235],[11.65,-618.5],[10.4,-622.6],[10.48,-630],[11.5,-648],[12.12,-655]]);
