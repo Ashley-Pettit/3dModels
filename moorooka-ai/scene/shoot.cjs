@@ -1,7 +1,7 @@
 // Photographs the street behind Hey Moorooka's home page out of Moorooka 3D: Beaudesert Road at Moorooka Square, from beside the vet's sign.
 //   python3 build.py /tmp/site/3dModels && (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1)
 //   node moorooka-ai/scene/shoot.cjs <folder for the pictures> && python3 moorooka-ai/scene/assets.py <that folder>
-// About five minutes without a graphics chip. The sky is left out (see-through), the shop names on the pylon are painted over with MOOROOKA, the vet's sign
+// About ten minutes without a graphics chip. The sky is left out (see-through), the shop names on the pylon are painted over with MOOROOKA, the vet's sign
 // is a bigger one with a blank board (the page writes the jokes), and the low wall in front of it is taken out (Ash, 23 December 2026: "remove that
 // fence infront of the vet sign").
 const fs = require('fs'), base = process.env.BASE || 'http://localhost:8765/3dModels', OUT = process.argv[2] || 'scene-out';
@@ -75,6 +75,7 @@ console.log(JSON.stringify(await p.evaluate(()=>{const S=__S;aim(V0,48,1300,560)
  const box=[-224.6,36.3,-464.6,-222.2,43.2,-459.2];S.children.forEach(g=>{if(g===__sign||g.name!=='guest')return;g.traverse(q=>{if(!q.isMesh||q.isInstancedMesh)return;const A=q.geometry.attributes.position,I=q.geometry.index,N=I?I.count:A.count;if(!A||!A.array)return;const e=q.matrixWorld.elements;if(Math.abs(e[12])+Math.abs(e[14])>.01)return;const kill=new Set();for(let t=0;t<N;t+=3){let all=true;const v=[];for(let k=0;k<3;k++){const i=I?I.getX(t+k):t+k;v.push(i);const x=A.getX(i),y=A.getY(i),z=A.getZ(i);if(x<box[0]||x>box[3]||y<box[1]-1||y>box[4]||z<box[2]||z>box[5]){all=false;break}}if(all)v.forEach(i=>kill.add(i))}if(kill.size){kill.forEach(i=>A.setXYZ(i,0,-900,0));A.needsUpdate=true;out.push([A.count,kill.size])}})});
  const i=window.shotA;window.shotD=(v,f,W,H,l,o)=>{__pyl.material.emissiveIntensity=.35;__signM.emissive.set('#ffdcb8');__signM.emissiveIntensity=.52;return i(v,f,W,H,l,{...o,hide:q=>__hideAlways.has(q)})};return out})));
 
+if(process.env.ONLY!=='menu'){
 // the cars and the bus first: after a while the game swaps to a lighter town, and they go with the old one
 const meta={};for(const[n,pick]of[['c0','0'],['c1','1'],['c2','2'],['bus','bus']])for(const[w,x,y,z,h]of n==='bus'?[['a',-214.2,36.56,-455,-3.06],['d',-202.2,36.75,-455,.19]]:[['a',-214.2,36.56,-457,-3.06],['d',-202.4,36.7,-457,.19]]){
  const r=await p.evaluate(([pick,x,y,z,h])=>{const S=__S,tr=BS.town.traffic,c=pick==='bus'?tr.bus:tr.cars.filter(q=>!q.bus)[+pick],put=m=>{c.parts.setMatrix(0,m);c.spin?.at?.(m,0)};away();const was=new Map();S.traverse(q=>was.set(q,q.matrix.elements.join()));put(mat(-216,37,-452,3.2));const g=new Set();S.traverse(q=>{if(was.get(q)!==q.matrix.elements.join())g.add(q)});
@@ -86,4 +87,10 @@ const inf=await p.evaluate(()=>{aim(V0,48,2600,1120);const pr=(x,y,z)=>{const v=
  return{board:__board.map(v=>project(v,1,1).map(q=>+q.toFixed(5))),app,dep,}});
 fs.writeFileSync(OUT+'/info.json',JSON.stringify({...inf,cars:meta}));
 for(const k of ['night','day','dawn','dusk']){save('s-'+k+'.png',await p.evaluate(k=>(k==='dusk'?shotD:shotB)(V0,48,5200,2240,k,{alpha:true,after:()=>away()}),k));console.log(k)}
+}
+// the menu's picture of Moorooka in 3D: standing on the footpath across from Moorooka Square's corner, eyes 1.75 m up (Ash, 24 December 2026: "use a better
+// img, 1st person ground view"). ONLY=menu takes just these
+const MENU=process.env.MENU?JSON.parse(process.env.MENU):[[-206,-440,-221,-425,.13,66]];
+for(const[i,[x,z,tx,tz,pitch,fov]]of MENU.entries())for(const k of process.env.SKIES?process.env.SKIES.split(','):['day','dawn','dusk','night']){
+ save(`m${i||''}-${k}.png`,await p.evaluate(([x,z,tx,tz,pitch,fov,k])=>{const v=[x,BS.town.model.groundAt(x,z)+1.75,z,Math.atan2(x-tx,z-tz),pitch];return(k==='dusk'?shotD:shotB)(v,fov,1440,848,k,{alpha:true,after:()=>away(),hide:q=>q===__sign||__sign.children.includes(q)})},[x,z,tx,tz,pitch,fov,k]));console.log('menu',i,k)}
 await b.close()})().catch(e=>{console.error(e);process.exit(1)});

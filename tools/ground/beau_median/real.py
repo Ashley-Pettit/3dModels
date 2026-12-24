@@ -60,4 +60,23 @@ STOPS = [[8.3, -2.8, 9.5, -10.2], [607.1, 0.8, 609.1, -9.2], [756.3, -1.4, 756.0
 CROSS = [[11.1, -2.2, 12.6, -10.2], [14.7, -1.7, 16.2, -9.6], [606.9, 10.0, 610.6, -9.6], [609.9, 10.0, 613.5, -9.6], [629.5, 9.8, 632.5, -9.6], [632.3, 9.8, 634.9, -9.6],
          [762.2, -8.4, 762.6, 8.4], [765.6, -8.4, 765.5, 8.4], [887.2, -10.0, 886.9, 9.8], [891.2, -10.0, 890.8, 9.8], [1286.0, -10.8, 1286.4, 11.0], [1290.1, -10.8, 1289.6, 11.2],
          [2182.9, -11.0, 2187.5, 10.8], [2185.8, -11.0, 2190.3, 10.8]]
+# The junction with Durack Street (west) and Pampas Street (east), from the drone photographs in Moorooka Square's lease listing (about September
+# 2026), not the 2022 one: see town3d/README.md, "Durack Street's lines". LEGS: each side street from its end on Beaudesert Road out, in
+# [metres out, metres to the left of the way out], + being the side you leave the junction on: from and to are its road in town.json; centre and
+# lane the solid lines (run is [out, left, out, left, ...]); dash the lane line's last pieces; stop the stop line; red the coloured patch
+# where you turn in, its corners [front by the centre line, front by the kerb, back by the kerb, back by the centre line]; arrows
+# [out, left, l left or r right, 1 if it's straight on as well]; bare how far out the model leaves its own paint off.
+LEGS = {
+ 'Durack Street': dict(at=[(-209.5, -442.0), (-290.5, -453.3)], solid=[[10.0, 1.45, 38.0, 1.45, 44.0, 0.9, 50.0, 0.2], [11.0, -1.35, 24.5, -1.35]],
+                       dash=[[27.5, -1.35, 31.0, -1.35], [34.0, -1.35, 37.5, -1.35], [40.5, -1.35, 44.0, -1.35]], stop=[9.77, 1.3, 11.92, -4.75],
+                       red=[[9.6, 1.7], [8.62, 4.5], [16.2, 4.5], [16.2, 1.7]],
+                       arrows=[[21.0, 0.05, 'r', 1], [32.2, 0.05, 'r', 1], [20.5, -3.15, 'l', 0], [31.7, -3.15, 'l', 0], [42.0, -3.15, 'l', 0]], bare=52),
+ 'Pampas Street': dict(at=[(-197.7, -442.0), (-105.2, -459.9)], solid=[[10.4, 0.0, 19.0, 0.0]], dash=[[21.8, 0.0, 24.8, 0.0]], stop=None,
+                       red=[[10.3, 0.25], [10.3, 4.15], [16.6, 4.15], [16.6, 0.25]], arrows=[], bare=27)}
+# the crossings over those two streets, and the faint dashes that guide a turn through the middle, in model metres [x, z, ...]
+LEG_CROSS = [[-216.5, -451.6, -214.0, -437.3], [-219.4, -448.6, -217.45, -438.6], [-193.7, -449.3, -191.1, -435.9], [-190.8, -448.1, -189.0, -438.9]]
+GUIDES = [[-193.4, -443.0, -195.6, -443.4, -198.4, -444.15, -200.7, -445.25, -202.9, -446.8, -204.9, -449.0], [-207.0, -452.3, -207.6, -450.2, -208.5, -448.4, -210.8, -446.1],
+          [-208.6, -442.6, -205.3, -440.0, -203.3, -437.8, -201.0, -434.5], [-198.0, -439.4, -196.6, -440.4, -195.8, -441.3, -194.4, -442.05, -193.2, -442.6]]
+# words painted on a carriageway's two lanes: [what, station of its middle, way it travels]
+WORDS = [['50', 660.9, 1]]
 LIGHTS = [[-60, 20], [605, 637], [884, 909], [1282, 1309], [2181, 2224]]

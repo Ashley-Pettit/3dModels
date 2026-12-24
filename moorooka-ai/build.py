@@ -319,7 +319,7 @@ def main():
     html = html.replace("/*COW*/", cow).replace("FAVICON", "data:image/svg+xml," + urllib.parse.quote(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#FFC72E'/><g transform='translate(32 32.5) translate(-32 -32.7)'>{tiny}</g></svg>".replace('"', "'"), safe=" ='/:.,()-"), 1)
     uri = lambda p, mime: f"data:{mime};base64," + base64.b64encode(open(os.path.join(HERE, p), "rb").read()).decode()
     for k in ("day", "dawn", "dusk", "night"):   # the street on the home page, for each sky
-        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-")): html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp")
+        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-")): html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp?v={hashlib.md5(open(os.path.join(HERE, 'assets', f'{n}{k}.webp'), 'rb').read()).hexdigest()[:6]}")
     if a.artifact:   # one self-contained page: fonts and pictures inline
         html = re.sub(r"<!--PWA-->.*?<!--/PWA-->", "", html, flags=re.S)
         html = (html.replace("FONT_GEIST", uri("assets/geist.woff2", "font/woff2")).replace("FONT_DISPLAY", uri("assets/bricolage.woff2", "font/woff2")).replace("IMG_3D", uri("assets/moorooka-3d.jpg", "image/jpeg")).replace("IMG_HERO", uri("assets/moorooka-hero.jpg", "image/jpeg"))
