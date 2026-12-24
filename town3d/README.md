@@ -6360,6 +6360,7 @@ Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards fill
 - **Addresses that aren't where the sign is:** Moorooka Hyundai, Nissan and Suzuki all give 917 Ipswich Road, and Westpoint gives 1020, the same as Salters. The cards say what the businesses say. The signs weren't touched.
 - **Changed since:** Moorooka Dental Care's card said to ring because its hours didn't agree. Its own page and Queensland Health now do, so it has them.
 - **To check them again:** open the links. `node --test tools/test-inverloch-moorooka-shops.mjs` has the Christmas closures, by date.
+- **Two shops on one wall:** a tap asks the narrower front first (`byWidth`, `inverloch-shops.mjs`). Ampac's card never opened (Greg's Office Furniture's long front was over it) until 25 December 2026; a test now checks every shop's can.
 
 ## Moorooka: what the GPS knows (24 December 2026)
 
