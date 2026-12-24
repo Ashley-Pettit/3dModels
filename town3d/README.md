@@ -6096,3 +6096,26 @@ Ash, with the left of Hey Moorooka's home page picture circled: "add more detail
 - **Fewer things to draw than before:** the shapes go in the shops' one coloured piece, and `mooOnePicture` packs all the row's signs and windows onto one picture. A front with a lot of signs can use it too.
 - The row's not on the front's old line any more, so the door plates (`doorOf`, `moorooka-shops.mjs`) and the pharmacist (`MOO_LOCALS`) moved back with it. The pharmacist stands on the verandah.
 - **Left out:** the "For lease" board on the corner, which was there in September: it's an agent's name and number, and it won't stay.
+
+## Inverloch: the industrial estate (24 December 2026)
+
+Ash, with a picture from Sky view: "Add a bit more detail to this area of Inverloch without adding too much load time or lag. Look for businesses, and other key things". Cashin, Bear, McIntosh and Dixon Streets,
+south of Wonthaggi Road. It was bare pale ground, with the model's own two-storey blocks and little houses standing in for the sheds, and only Mitre 10, Bluette on Bear, the SES and the post office to find.
+
+- **`inverloch-estate.mjs`** has it all: about 45 iron sheds with roller doors and shopfronts, self storage, Donmix's silos and mixers, the garden supply bays, boats and trailers, the coffee van and mini golf, the car
+  wash, the phone tower, fences, power poles, trees, 29 parked cars you can drive, and grass, asphalt, concrete and gravel under it. Mitre 10 has its blue band, trade door and timber yard. Everything's laid out on
+  the streets' own grid: u, metres east of the middle of Cashin Street, and v, metres south of its corner with Wonthaggi Road.
+- **Where it's from:** the sheds stand on OpenStreetMap's outlines and Microsoft's footprints, already in `town.json`; five that neither has are placed by eye (`EYE`). How they look is drawn by hand after looking at
+  Street View, October 2025 ([Bear Street north](https://www.google.com/maps/@?api=1&map_action=pano&pano=Yp7d7tbWgwFpRe-4mxpQhw), [Bluette](https://www.google.com/maps/@?api=1&map_action=pano&pano=MQEEixdtmVTGHQ6HbuzJlA), [Bear Street south](https://www.google.com/maps/@?api=1&map_action=pano&pano=zLmAO1BqvJLYcyl2wW4GmQ),
+  [Mitre 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=hMZ0QzLWVB5OEEvV2za0GA), [Cashin Street](https://www.google.com/maps/@?api=1&map_action=pano&pano=brRmp8x6d-kolbjAN6zrnw)). Nothing's traced or copied, and the names are in plain lettering, not logos. **Guesses:** heights to about a metre, what's round the
+  back, what's in the yards, and which cars are there.
+- **25 more businesses to tap** (`inverloch-shops.mjs`, so the GPS finds them too), each checked on 24 December 2026 against its own site or a local directory. Hours and phone numbers only seen on Google were left out,
+  and so were businesses only seen there.
+- **Kept light:** ten pieces to draw however many sheds there are, with one small ribbed picture for all the iron and one for all the signs. Nothing loads after the town opens, and nothing listens or changes as you walk.
+- **Driveways:** the last metre, from the kerb's back edge to the road, is in plain colours and isn't `wetAsphalt`. If it is, `inverloch-kerbs.mjs` takes it for road and runs the kerb across it instead of dropping it.
+- **The buildings it replaces** (`OLD`) are left out by name (`gone`), so the model still counts them. Each shed's outline in `clearings` has a slit up to the old one's middle: cleared by outline, they'd drop out of
+  the sequence the model colours its roofs from, and every roof in town after them would change colour. The test checks it.
+- **The far-off ground pictures** (`ground.webp`, `ground-2k.webp`) had the estate pale all over, which showed from Sky view and along the kerbs' banks. `tools/ground/inverloch/estate.py` paints the same plan on them
+  (`PAINT`), and grass on the pale strip on the houses' side of Cashin Street. Give it the pictures as they were before, and put the `?v=` it prints in `app.html`.
+
+Tests: `tools/test-inverloch-estate.mjs` (sheds, trees and cars off the streets and out of each other, and how much there is to draw). The numbers from before and after are on the pull request. Not tried on a phone.

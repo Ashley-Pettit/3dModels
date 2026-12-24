@@ -136,7 +136,7 @@ export const SHOPS = [
   { n: "TOMFIT", k: "Gym and classes", as: "fitness 24 hour", a: "18 Bear Street", p: "0407 743 950", h: "Mo-Th 06:00-11:00,15:00-20:00; Fr 06:00-11:00,16:00-19:00; Sa 07:30-10:30", t: "Members with a 24 hour pass can get in any time.", w: "https://www.tomfit.net/", s: "own", on: "24 December 2026", f: [-990.3, -792.7, -989.0, -803.0] },
   { n: "Colvin Construction Group", k: "Builder", as: "home builder", a: "20 Bear Street", p: "0409 777 660", w: "https://www.colvingroup.com.au/", s: "own", on: "24 December 2026", f: [[-985.6, -811.8, -985.1, -816.2], [-976.2, -815.0, -975.6, -819.4]] },
   { n: "Southern Bazaar", k: "Furniture and homewares, the warehouse store", as: "furniture decor", a: "24 Bear Street", p: "0407 474 895", s: "guide", on: "24 December 2026", f: [-979.3, -847.8, -977.7, -859.8] },
-  { n: "Inverloch Garden Supplies", k: "Sand, soil, mulch, stone and firewood", as: "landscape nursery plants", a: "26 Bear Street", p: "03 5674 1707", h: "Mo-Fr 07:30-16:30; Sa 08:00-14:00; Su 09:00-13:00", s: "own", on: "24 December 2026", f: [[-975.6, -864.8, -974.4, -873.7], [-979.1, -863.2, -977.6, -874.5]] },
+  { n: "Inverloch Garden Supplies", k: "Sand, soil, mulch, stone and firewood", as: "landscape nursery plants", a: "26 Bear Street", p: "03 5674 1707", h: "Mo-Fr 07:30-16:30; Sa 08:00-14:00; Su 09:00-13:00", s: "own", on: "24 December 2026", f: [-979.1, -863.2, -977.6, -874.5] },
 ];
 
 // ---- the time in Inverloch, wherever you're playing from
