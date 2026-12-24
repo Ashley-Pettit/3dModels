@@ -267,12 +267,13 @@ svg{flex:none}
 .hero[data-sky=night] .signlight{opacity:1;animation:buzz 11s linear infinite}
 @keyframes buzz{0%,91%,93.4%,95%,100%{opacity:1}92%,94.2%{opacity:.45}}
 /* the sky: clouds by day, stars and a plane by night, flying foxes heading out at sunset */
-.cloud{position:absolute;left:0;color:#fff;opacity:calc(var(--o)*.42);animation:cloud var(--t) linear var(--d) infinite}
+.cloud{position:absolute;left:0;color:#fff;opacity:calc(var(--o)*.42);animation:cloud calc(var(--t)*var(--wf,1)) linear calc(var(--t)*var(--wf,1)*var(--f)*-1) infinite}
 .cloud svg{display:block;width:var(--w);height:auto}
 .hero[data-sky=dawn] .cloud{color:#FFD9C7}
 .hero[data-sky=dusk] .cloud{color:#F7A58C}
 .hero[data-sky=night] .cloud{color:#5A6AA8;opacity:calc(var(--o)*.2)}
 @keyframes cloud{from{transform:translateX(-340px)}to{transform:translateX(max(110vw,900px))}}
+@keyframes cloud-side{from{transform:translateX(34vw)}to{transform:translateX(110vw)}}
 .hero[data-sky=night] .tw{animation:twinkle 5.5s ease-in-out infinite alternate}
 .hero[data-sky=night] .tw+.tw{animation-duration:3.7s;animation-delay:-2s}
 @keyframes twinkle{from{opacity:1}to{opacity:.3}}
@@ -1101,7 +1102,6 @@ The same box sits on the home page and at the top of Local jobs. */
 .hero:is([data-wx=cloud],[data-wx=rain],[data-wx=storm],[data-wx=fog]) .hero-stars{animation:none!important;opacity:0!important}
 .hero[data-wx=sun][data-sky=day] .orb::before{content:"";position:absolute;inset:-150%;border-radius:50%;background:repeating-conic-gradient(rgba(255,248,214,.34) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,transparent 31%,#000 32%,transparent 88%);mask:radial-gradient(closest-side,transparent 31%,#000 32%,transparent 88%);animation:spin 70s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.cloud{animation-duration:calc(var(--t)*var(--wf,1))}
 .cloud.xc{top:var(--py)}
 .hero[data-wx=cloud] .cloud{opacity:calc(var(--o)*.62);color:#CBD6DE}
 .hero[data-wx=rain] .cloud,.hero[data-wx=fog] .cloud{opacity:calc(var(--o)*.6);color:#A7B5C0}
@@ -1131,6 +1131,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .wx-by:hover{text-decoration:underline}
 @media (min-width:900px){
   .cloud.xc{top:var(--y)}
+  .hero:is([data-wx=sun],[data-wx=""],:not([data-wx])) .cloud{animation-name:cloud-side}   /* (on a wide window they only cross the side that's clear of the words) */
   .hero:is([data-wx=cloud],[data-wx=rain],[data-wx=storm]) .sky-move{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.34) calc(50% + 60px),#000 calc(50% + 330px));mask-image:linear-gradient(90deg,rgba(0,0,0,.34) calc(50% + 60px),#000 calc(50% + 330px))}
   .hero[data-wx=cloud] .cloud{opacity:calc(var(--o)*.9)!important}
   .hero:is([data-wx=rain],[data-wx=storm]) .cloud{opacity:calc(var(--o)*.92)!important}
@@ -1263,7 +1264,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <div class="side-foot">
     <button class="promo" id="promo" hidden>Get the app</button>
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v6.6 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v6.7 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1287,19 +1288,19 @@ The same box sits on the home page and at the top of Local jobs. */
       <div class="orb" aria-hidden="true"></div>
       <div class="sky-move" aria-hidden="true">
         <svg width="0" height="0" style="position:absolute"><symbol id="puff" viewBox="0 0 200 74"><path fill="currentColor" d="M22 72a20 20 0 0 1-3-39 27 27 0 0 1 46-14 38 38 0 0 1 67 5 26 26 0 0 1 38 14 18 18 0 0 1 9 34Z"/><path fill="#1B3A78" opacity=".09" d="M22 72a20 20 0 0 1-20-20c14 9 36 6 52-1 21 12 48 11 68-1 20 9 46 8 74 4a18 18 0 0 1-17 18Z"/></symbol></svg>
-        <div class="cloud" style="--w:250px;top:9%;--o:0.8;--t:170s;--d:-20s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
-        <div class="cloud" style="--w:170px;top:20%;--o:0.62;--t:125s;--d:-88s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
-        <div class="cloud" style="--w:320px;top:4%;--o:0.55;--t:210s;--d:-150s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
-        <div class="cloud" style="--w:140px;top:30%;--o:0.5;--t:105s;--d:-46s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud" style="--w:250px;top:9%;--o:0.8;--t:170s;--f:0.52"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud" style="--w:170px;top:20%;--o:0.62;--t:125s;--f:0.24"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud" style="--w:320px;top:4%;--o:0.55;--t:210s;--f:0.4"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud" style="--w:140px;top:30%;--o:0.5;--t:105s;--f:0.08"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
         <div class="shoot"></div>
         <div class="plane"><svg viewBox="0 0 34 14"><path fill="currentColor" d="M1 3h3l3 4 9 0L12 0h3l7 6.500 7 .3c3 .2 4 1.200 4 2s-2 1.700-5 1.700L7 11C4 11 3 9.500 2.500 8Z"/></svg><u></u><u></u></div>
         <div class="foxes"><svg viewBox="0 0 40 18" style="left:0px;top:40px;--w:22px;--d:-0.0s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:38px;top:22px;--w:17px;--d:-0.13s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:66px;top:52px;--w:20px;--d:-0.26s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:100px;top:8px;--w:14px;--d:-0.39s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:122px;top:60px;--w:18px;--d:-0.52s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:150px;top:30px;--w:13px;--d:-0.65s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:176px;top:4px;--w:16px;--d:-0.78s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:196px;top:48px;--w:12px;--d:-0.01s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg><svg viewBox="0 0 40 18" style="left:214px;top:24px;--w:11px;--d:-0.14s"><path fill="currentColor" d="M20 6c1 0 1.500 1 2 2 4-6 10-8 18-6-4 1-6 4-7 8-2-2-4-2-6 0-1-1-3-1-4 1l-3 5-3-5c-1-2-3-2-4-1-2-2-4-2-6 0C6 6 4 3 0 2c8-2 14 0 18 6 .5-1 1-2 2-2Z"/></svg></div>
-        <div class="cloud xc" hidden style="--w:330px;--y:8%;--py:43%;--o:0.95;--t:190s;--d:-60s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
-        <div class="cloud xc" hidden style="--w:420px;--y:24%;--py:50%;--o:0.9;--t:230s;--d:-140s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
-        <div class="cloud xc" hidden style="--w:260px;--y:37%;--py:57%;--o:0.85;--t:150s;--d:-20s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
-        <div class="cloud xc" hidden style="--w:460px;--y:-1%;--py:46%;--o:0.9;--t:260s;--d:-210s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
-        <div class="cloud xc" hidden style="--w:300px;--y:16%;--py:60%;--o:0.95;--t:175s;--d:-118s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
-        <div class="cloud xc" hidden style="--w:380px;--y:31%;--py:39%;--o:0.85;--t:215s;--d:-176s"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:330px;--y:8%;--py:43%;--o:0.95;--t:190s;--f:0.6"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:420px;--y:24%;--py:50%;--o:0.9;--t:230s;--f:0.32"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:260px;--y:37%;--py:57%;--o:0.85;--t:150s;--f:0.14"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:460px;--y:-1%;--py:46%;--o:0.9;--t:260s;--f:0.46"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:300px;--y:16%;--py:60%;--o:0.95;--t:175s;--f:0.72"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
+        <div class="cloud xc" hidden style="--w:380px;--y:31%;--py:39%;--o:0.85;--t:215s;--f:0.9"><svg viewBox="0 0 200 74"><use href="#puff"/></svg></div>
       </div>
       <div class="hero-in">
         <span class="when"><span id="dayNow"></span><span id="wxNow"></span></span>
@@ -1664,8 +1665,9 @@ function renderWx(){
   set("--grey", L.grey.toFixed(2)); set("--wet", L.wet ? (.45 + .5*L.wet).toFixed(2) : 0); set("--sun", clamp01(1.1 - L.grey*1.7).toFixed(2));
   set("--lit", L.grey > .2 ? `brightness(${(1 - (night ? .1 : .2)*L.grey - (L.kind==="storm" ? .13 : 0)).toFixed(2)}) saturate(${(1 - .34*L.grey).toFixed(2)})` : "none");
   set("--wf", L.w ? Math.min(1.7, Math.max(.3, 17/(L.w.wind + 5))).toFixed(2) : 1);
-  const more = !L.kind || L.kind === "sun" && L.cover < .3 ? 0 : Math.round(Math.max(L.cover, L.grey)*6);
-  document.querySelectorAll(".cloud.xc").forEach((c, i) => { const off = i >= more; if(c.hidden !== off) c.hidden = off; });
+  const more = !L.kind || L.kind === "sun" ? (L.cover < .2 ? 0 : 1 + Math.round(L.cover*4)) : Math.round(Math.max(L.cover, L.grey)*6);
+  const few = L.kind === "sun" && L.cover < .12 ? 2 : 4;   // (a clear day still gets a couple of small ones)
+  document.querySelectorAll(".cloud").forEach((c, i) => { const off = i >= 4 ? i - 4 >= more : i < 4 - few; if(c.hidden !== off) c.hidden = off; });
   $("#side").style.setProperty("--gp", Math.round(L.grey*100) + "%"); $("#main").style.setProperty("--air", airNow());
   $("#wxNow").innerHTML = L.kind ? `<b>${Math.round(L.w.temp)}°</b>, ${L.words}` : ""; $("#wxBy").hidden = !L.kind;
   syncTheme(); wxDraw.go?.();
@@ -3212,11 +3214,12 @@ renderBiz(); renderCom(); renderTodo(); renderEvents(); renderRecent(); renderPi
 /* Read the noticeboard once the app has settled, so the home card, the menu and Community can say how many
    neighbours are up there without anyone having to open the page first. */
 if(meetBase()) setTimeout(() => loadMeet(), 1500);
-const startHash = (location.hash||"").slice(1);
-const startJob = (startHash.match(/^job=([a-f0-9]{6,40})$/)||[])[1];
-if(startJob) jobOpenId = startJob;
-const START_ACT = {"post-job":"post", "find-job":"find", "offer-skills":"offer", "profile":"profile"}[startHash];
-if(START_ACT) runAct(START_ACT); else showPage(startJob ? "jobs" : PAGES[startHash] ? startHash : "chat");
+function openHash(){   // a page's own address, or a job's: at the start, or a link opened while the app's already up
+  const h = (location.hash||"").slice(1), job = (h.match(/^job=([a-f0-9]{6,40})$/)||[])[1], act = {"post-job":"post", "find-job":"find", "offer-skills":"offer", "profile":"profile"}[h];
+  if(job){ jobOpenId = job; if(jobs) setTimeout(() => openJob(job), 0); }
+  if(act) runAct(act); else showPage(job ? "jobs" : PAGES[h] ? h : "chat");
+}
+openHash(); addEventListener("hashchange", () => { if(location.hash) openHash(); });
 if(new URLSearchParams(location.search).has("admin")) openSettings();
 const preset = new URLSearchParams(location.search).get("q"); if(preset) ask(preset);
 </script>
