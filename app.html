@@ -20886,7 +20886,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -20944,7 +20944,7 @@ const handle = async (m, post) => {
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
     const clubbing = inv ? import(new URL("inverloch-surf-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the surf club could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
-    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
+    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
@@ -20974,7 +20974,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -27106,6 +27106,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The primary school's name, in one piece", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL runs round the wall's two bends, bigger and nearer the top, as it does in Rod's photos. A step in the wall that isn't there split it INVERLO, CH PRIMARY", -160.8, -640.8, -.45, -.02],
+    ["Nobody's buried by the oval", "The people watching the footy in front of the Sand Bar stand on the grass bank. They were in it up to their chests", -284, -507, 2.2, .02],
+    ["FoodWorks' crossings stay whole", "The white stripes in the car park, and the ones by the doors, are painted on the asphalt itself. From a few metres off, on Ultra on a phone, the asphalt came up through them", -121.9, -407.6, .12, -.12],
+    ["Noticeboard: come closer to post", "The Noticeboard button shows within 3.5 m of the board. It was 7", -156.3, -370.15, -1.717, -.02],
     ["Two Ultras: standard, and high quality shadows", "Settings > Graphics > Detail preset. Ultra standard is Ultra with the lighter shadows, and it's what a phone gets: a phone that was on Ultra has moved to it. On a computer, Ultra with high quality shadows is the Ultra you had", -160, -338, -1.13, -.06],
     ["The skate park's letters, clear of the fence", "Reilly Street: INVERLOCH SKATE PARK stands on the street side of its fence, so the black posts only show in the gaps between the letters. They stood in front of them", -159.3, -431.3, 0.64, 0.03],
     ["The netball courts, level, from Rod's photos", "Recreation reserve: both courts are dead level, with 3.7 m between them and pale worn paint round them. They ran 1.3 m downhill and stood too close together", -198.4, -504.0, -2.271, -0.06],
@@ -27376,10 +27380,10 @@ const handle = async (m, post) => {
     ["Use mouse or WASD only", "Google Earth style is gone from Settings, as Use mouse has all its controls now: anyone on it moves to that. The start card and Settings offer Use mouse (the default, first) or WASD", 39.2, 19.9, -1.72, 0.0],
     ["Google Earth controls in Simple", "In Sky view on a computer, Simple now does what Google Earth style does: right drag or right double click zooms, Shift or the middle button tilts and turns, Alt looks round, R resets north up, with the compass and 2D buttons. Autodrive finds a car again after you come down from Sky view", 39.2, 19.9, -1.72, 0.0],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", 39.2, 19.9, -1.72, 0.0],
-    ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", -158.7, -367.62, -1.717, -0.07],
+    ["Remove noticeboard notes", "Open the Noticeboard: each note has Remove (just you). Tap it twice and the note comes down for everyone straight away, with your map edits password", -156.3, -370.15, -1.717, -0.02],
     ["No GitHub key in Settings", "The GitHub key box is gone from Settings > Just you. The map edits password does map edits and removing notes now", -158.7, -367.62, -1.717, -0.07],
     ["Map edits password", "Settings has a Map edits password in place of the GitHub key: Save in map editing puts your edits in everyone\'s app straight away, through your own Cloudflare Worker. The first password you save becomes it", -158.7, -367.62, -1.717, -0.07],
-    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", -158.7, -367.62, -1.717, -0.07],
+    ["Noticeboard pins again", "Pin it works again: notes (and the app's other posts) now go through Ash's own Cloudflare Worker, since ntfy.sh began refusing posts from web pages", -156.3, -370.15, -1.717, -0.02],
     ["No Drive me in Sky view", "The Drive me switch is gone from Sky view, on a phone and a computer: a tap or click there only moves the map now", -220.3, 29.7, 0.785, -0.05],
     ["Sky view: Google Maps controls", "On a computer, Sky view now works like Google Maps: drag to move, Ctrl and drag (or hold both mouse buttons and drag) to turn and tilt, scroll to zoom towards the mouse, double click to zoom in. The mouse stays free in Sky view", -220.3, 29.7, 0.785, -0.05],
     ["Driftwood teepees, bigger", "All 15 beach teepees redone like Inverloch's: 4 to 5 m round and up to 4.6 m high, 34 to 46 crooked silver driftwood limbs with broken side branches, a splayed top and seaweed caught low down", -220.3, 29.7, 0.785, -0.05],
@@ -32090,12 +32094,13 @@ const handle = async (m, post) => {
     // privacy page says the app sends neither. Ash, 23 December 2026, asked if pinning should come out of the app: "yes")
     if (window.EXPLORE_APP) $p(".bd-add").remove();
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); open(false); } });
-    // a few reads a frame: on foot within 7 m of it, the button; the notes fetched the first time you come near (and each minute after, while open)
+    // a few reads a frame: on foot within 3.5 m of it, the button (it was 7: Ash, 25 December 2026, "Halve the noticeboard distance to post things"); the notes
+    // fetched the first time you come within 7 m, so they're up by the time you can read them (and each minute after, while open)
     // (not while a thumb is on a stick: the button coming and going as you walk past, and the notes being fetched and drawn, under a held
     // thumb. A button doing that is what made an iPhone cancel the Move stick on 7 December 2026, #bsCarBtn, and it's held back the same
     // way. Ash, 14 December 2026, "This bug has happened before. Do it same way you fixed last time". It catches up once the thumbs are off)
-    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; if (P.due) { P.due = false; draw(); } const near = !!T.walk && !T.car?.in && !F.drive && Math.hypot(F.pos.x - X, F.pos.z - Z) < 7;
-      if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (near && !loaded) load(); };
+    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; if (P.due) { P.due = false; draw(); } const off = T.walk && !T.car?.in && !F.drive ? Math.hypot(F.pos.x - X, F.pos.z - Z) : 1e9, near = off < 3.5;
+      if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (off < 7 && !loaded) load(); };
     P.load = load; P.notes = () => shown();  // (for checking in the console)
     P.try = L2 => { L2.forEach((q, i) => add({ id: "try" + i, time: Math.floor(Date.now() / 1000) - i * 600, message: JSON.stringify({ k: "n", ...q }) })); loaded = loaded || 1; draw(); if (!panel.hidden) list(); };  // (to see it with notes on: BS.town.board.try([{ n, t, c }]))
     P.dispose = () => { P.dead = true; btn.remove(); panel.remove(); try { part?.remove(); } catch {} };
@@ -50372,6 +50377,11 @@ const handle = async (m, post) => {
     // put on the ground under it, so the bench was 34 cm down in the concrete. Ash, 23 December 2026: "raise chair, inside of concrete")
     const stood = { ...mesh({ roughness: 0.78 }), at: [] }, slabs = []; parts.pop();  // (slabs: the footpaths laid in front of the shops that had none, 12 cm up, or `up`)
     const bits = mesh({ roughness: 0.78 }), rnd = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
+    // Paint on the car park's aisles, laid on the asphalt by the model itself, as the streets' lines are (roadOverlay). The two crossings were thin boxes 2 cm over it, and the model draws
+    // its roads a little nearer than they are: from a few metres off, on a phone drawing less sharply, the asphalt came up through them in pieces (Ash, 25 December 2026, with a picture by
+    // FoodWorks: "View distance issue")
+    const paint = mesh({ color: new THREE.Color(INV_LINE).toArray(), unlit: true, roadOverlay: true, doubleSide: true });
+    const painted = (...ring) => { const [p, q, r, s] = ring.map(o => { const [X, Z] = block.at(...o); return [X, 0, Z]; }); paint.pos.push(...p, ...q, ...r, ...p, ...r, ...s); };
 
     // The native OSM building includes the hotel, its bottle shop, and the businesses down Ramsey.
     // Keep its footprint, collision and back tenancies. Apply only the north face and the hotel's upper floor.
@@ -50679,7 +50689,7 @@ const handle = async (m, post) => {
         for (const e of [-0.24, 0.24]) S.solid(s, 3.6 + e, 0.12, 0.08, 0.16, 0.05, 0x2a2a2a); }
       { const [x, z] = S.point(TR, 3.6); collision.box(x, z, -S.yaw, 0.8, 2.3); }
       // the zebra crossing from the doors into the car park, and the kerb along the footpath
-      for (let k = 0; k < 5; k++) S.solid(22.5, 5.9 + k * 1.0, 0.19, 3.0, 0.02, 0.5, 0xf2f2ec);  // (in line with the car park's own path. On the aisle's surface: it stands 0.16 m proud)
+      for (let k = 5.65; k < 10; k++) painted(S.point(21, k), S.point(24, k), S.point(24, k + .5), S.point(21, k + .5));  // (in line with the car park's own path)
       S.solid(L / 2, 5.3, 0.08, L, 0.16, 0.2, 0xbdbab0);
       // ---- Reilly Street, s from the south corner (0) to the north
       const Wf = face(SW[0], SW[1], NW[0], NW[1]), WL = Wf.length, wtop = through([[9, 6.05], [15, 6.55], [22, 5.5], [WL, 6.0]]), dock = through([[10, 4.2], [16, 4.6], [22, 4.0], [WL, 4.2]]);
@@ -50978,9 +50988,8 @@ const handle = async (m, post) => {
         for (let i = 1; i < cars.length; i++) { const gap = cars[i] - cars[i - 1], m = Math.max(1, Math.round(gap / P)); for (let k = 0; k < m; k++) lines.push(cars[i - 1] + gap * (k + 0.5) / m); }
         lines.forEach(u => flat(u, n, 0.1, 4.8, WHITE));
         island(cars[0] - P / 2 - 0.7, n, r * 11); island(cars[cars.length - 1] + P / 2 + 0.7, n, r * 11 + 3); });
-      // the zebra across the middle aisle, on the path from FoodWorks' doors (bars along the traffic, 3 m wide, on the aisle's surface: the
-      // model's aisles stand 0.16 m proud of the ground, roads.ts LIFT)
-      for (let k = 0; k < 5; k++) flat(69.8, -41.55 + k, 3.0, 0.5, 0xf2f2ec, 0.19);
+      // the zebra across the middle aisle, on the path from FoodWorks' doors (bars along the traffic, 3 m wide)
+      for (let n = -41.8; n < -37.5; n++) painted(at(68.3, n), at(71.3, n), at(71.3, n + .5), at(68.3, n + .5));
       // the light poles: [u, n, heads]. In the islands at the ends of the rows, and between the rows where the cars' backs meet
       const crook = new THREE.TorusGeometry(0.55, 0.055, 5, 8, Math.PI).translate(0.55, 0, 0), POLE = 0x8fb6c6;
       for (const [u, n, heads] of [[62.51, -50.45, 1], [60.2, -47.65, 2], [84.0, -47.65, 2], [77.37, -27.01, 1], [44.09, -34.08, 1], [91.48, -34.08, 1]]) {
@@ -69542,7 +69551,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=cc7bd63d").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=43f37b1f").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }

@@ -4486,7 +4486,9 @@ broken centre line. What was missing or wrong:
   Boulevard's fork at Venus Street are one-way now (flag 4), points in the direction of travel, at the width they had. They were
   two-way, so the traffic, the GPS and Drive me there used either lane either way.
 - **No lines where streets meet.** `invRoadPaintPlan` (then in `app.html`, now `tools/inverloch/road-lines.mjs`) works the paint out from `town.json` itself, so it follows the
-  streets if they change, and `invRoadPaint` lays it as one part on the road surface (`roadOverlay`), in the model's line white:
+  streets if they change, and `invRoadPaint` lays it as one part on the road surface (`roadOverlay`), in the model's line white. **Put any new paint on a
+  road the same way.** The model draws its roads a little nearer than they are (`polygonOffset`), so a thin box 2 cm over one looks right up close and breaks up a few metres off, sooner the less sharply
+  a phone draws: FoodWorks' two crossings did (Ash, 25 December 2026: "View distance issue"). To see it, take the picture small, about 400 points wide. What's painted:
   - a holding line (0.6 m bars, 0.3 m wide) across the lane coming in at every way into the six roundabouts, 21 of them: right
     across the lane beside a splitter island, across the left half of a two-way street;
   - a give way line the same across the left half of about a hundred sealed side streets where they end at a highway, main road
@@ -6097,6 +6099,7 @@ Keep it low memory", then "They don't need to play properly".
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
 - **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+  They stand on what's been laid there (`foot`, which asks `T.footY`): two of them were in the grass bank in front of the football club's rooms up to their chests (Ash, 25 December 2026: "a few ppl are inside dirt").
 - **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
@@ -6293,6 +6296,8 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 - **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
 - **The primary school:** two dark block buildings on the outlines the town had, the yellow front folded in plan (`FOLDS`), and two ramps you can walk up (`K.floor`), cut into sloping land. Its car park (`Primary school` in `tools/inverloch/lots.py`) is 22 m of gravel by
   the building. The asphalt one there ran on another 20 m behind the police station, past a fence, where the photos have trees: OpenStreetMap's outline does that. `spare` in `lots.py` keeps the cars in every other car park as they were.
+  Its name runs round two bends of one wall (`NAME`: where each letter starts and ends along each piece, off two of the photos lined up with each other). The first go had a step in the wall at the second bend that split it INVERLO / CH PRIMARY. The C and the Y
+  are bent round the corners, half on each piece.
 - **The BP:** the model had made up a petrol station at the same corner (`b3` in its code: a canopy turned the wrong way, and pumps). `globalThis.anOwnServo` leaves it out, a change to the built model by hand like `anOwnRamp` (`?v=43`). The clearing carries `roads: true`,
   so the asphalt lanes through the forecourt go as well. The concrete slopes up to the two streets (`slope`), and the kerbs' own module lays the kerb flat across each way in once it finds paving there. The ground picture's grass and concrete follow the new outline
   (`YARD` in `tools/ground/inverloch/reserve_lawn.py`), and the footpath in `invCentreFootpaths` goes round the garden. The five cars are in `lots.py`, as car parks with nothing laid.
