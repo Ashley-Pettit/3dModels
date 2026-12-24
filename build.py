@@ -419,7 +419,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
             boot = ('<style id="exBoot">html{background:radial-gradient(120% 90% at 50% 30%,#2b5f8a 0%,#12324d 55%,#0b1d2e 100%) fixed #12324d}'
                     'body{background:transparent!important}body>*:not(.ex-load){visibility:hidden!important}'
                     'html::before{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-50px 0 0 -27px;border-radius:50%;'
-                    'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite}'
+                    'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite!important}'
                     f'html::after{{content:"Loading {sub} 3D model";position:fixed;left:0;right:0;top:50%;margin-top:22px;text-align:center;color:#fff;'
                     'font:750 1.3rem/1.25 system-ui,-apple-system,sans-serif}@keyframes exboot{to{transform:rotate(360deg)}}</style>\n')
             # Moorooka's and Inverloch's: the Prime name over the town's picture, laid out as .ex-load.pic has it (app.html: change one, change both). It
@@ -432,7 +432,7 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                 boot = (f'<link rel="preload" as="image" href="{tall}" media="(max-aspect-ratio: 1/1)">\n<link rel="preload" as="image" href="{wide}" media="not all and (max-aspect-ratio: 1/1)">\n'
                         '<style id="exBoot">html{background:#12324d}body{background:transparent!important}body>*:not(.ex-load){visibility:hidden!important}'
                         f'html::before{{content:"";position:fixed;z-index:1;left:50%;bottom:calc(180px + {up});width:40px;height:40px;margin-left:-20px;box-sizing:border-box;border-radius:50%;'
-                        'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite}'
+                        'border:4px solid rgba(255,255,255,.22);border-top-color:#ffd36b;animation:exboot .9s linear infinite!important}'
                         f'html::after{{content:"{sub} Prime";position:fixed;inset:0;display:grid;align-content:end;justify-items:center;padding:0 24px calc(126px + {up});box-sizing:border-box;'
                         f'background:{shade},url("{wide}") center/cover no-repeat,#12324d;color:#fff;text-align:center;text-shadow:0 1px 10px rgba(6,18,30,.75);'
                         'letter-spacing:-.02em;font:750 clamp(1.9rem,6vw,2.6rem)/44px system-ui,-apple-system,sans-serif}'

@@ -11,7 +11,7 @@ const { chromium, devices } = require('playwright'); const town = process.argv[2
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const c = await b.newContext({ ...devices['iPhone 13'] });
   await c.route(/shiftr|emqx|ntfy|trystero/, r => r.abort());
-  await c.addInitScript(player => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', player); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', 'offered'); } catch {} }, services ? 'Ash' : 'Mate');
+  await c.addInitScript(player => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { localStorage.setItem('an-player', player); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', 'offered'); } catch {} }, services ? 'Ash' : 'Tom');
   const p = await c.newPage(); p.setDefaultTimeout(120000); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(`${base}/${town}/explore/`, { waitUntil: 'domcontentloaded' });
   for (let i = 0, ok = 0; i < 400 && ok < 4; i++) { await p.waitForTimeout(500); ok = (!(await p.locator('.ex-load').count()) && await p.evaluate(() => !!(window.BS && BS.town?.model))) ? ok + 1 : 0; }
