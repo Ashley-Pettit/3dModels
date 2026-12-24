@@ -20,7 +20,10 @@ export const OWN = [[-338.2, -397.2], [-283.2, -405], [-312.7, -395.6], [-300.6,
 export const gone = (x, z) => OWN.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 2.25);
 
 // what stands where: [u0, u1, v0, v1]
-export const STATION = { bays: [.7, 16, 6.8, 19.7], office: [16.4, 24.4, 3.8, 27.4], blade: [16, 16.4, 2.2, 6.8], wing: [.7, .95, 4.2, 6.8], doors: [[2.45, 6.2], [7.2, 10.9], [11.9, 15.6]], truck: [7.83, 10.27, 7.7, 15.2], tower: [7.2, 34.6], shed: [16.2, 25, 30.6, 36] };
+// (the back of it, its shed, tower and drive are in inverloch-cfa.mjs, from photos)
+export const STATION = { bays: [.7, 16, 6.8, 19.96], office: [16.4, 24.4, 3.8, 26.3], blade: [16, 16.4, 2.2, 6.8], wing: [.7, .95, 4.2, 6.8], doors: [[2.45, 6.2], [7.2, 10.9], [11.9, 15.6]], truck: [7.83, 10.27, 7.7, 15.2] };
+// the floor of the engine bays: just over the highest of the land in front of the doors. land(u, v): how high it is there
+export const floor28 = land => { let g = -1e9; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 4; j++) g = Math.max(g, land(1 + 15 * i / 6, 5.5 + 2.5 * j / 4)); return g + .06; };
 export const INN = { main: [-35.4, -24, 5.8, 18.6], wing: [-45.2, -35.4, 5.6, 35.6], port: [-24, -19.2, 5.8, 13.2] };
 export const EXCHANGE = { main: [27.5, 37.1, 8.7, 27.2], rear: [28.7, 36.8, 27.4, 33] };
 export const MOTEL = { main: [48, 66, 5.6, 16.6], gable: [54.2, 59.8, 4.3, 5.6], port: [66, 74, 5.5, 14], shed: [41.9, 47.8, 6.2, 18.9], mid: [45.4, 60, 27.6, 39], long: [53.6, 61, 39, 69] };
@@ -32,7 +35,7 @@ const ring = ([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]];
 // the fences, each from one end to the other
 export const FENCES = { lot30: [[[-18.6, -4.3], [.1, -4.3]], [[-18.7, -4.3], [-18.7, 34]]], motel: [[41.6, .65], [66.2, .65]], club: [[80.6, 4.1], [91.6, 4.1]], salt: [[[-33.4, -24.6], [-45.6, -24.6]], [[-45.6, -24.6], [-46.4, -27.6]]], side: [[-28.7, -24.6], [-28.7, -41.5]] };
 export const SOLID = [
-  [.7, 7, 6.8, 19.7], [11.1, 16, 6.8, 19.7], [7, 11.1, 17.6, 19.7], STATION.office, STATION.blade, STATION.wing, [6.2, 8.2, 33.6, 35.6], STATION.shed,
+  [.7, 7, 6.8, 19.96], [11.1, 16, 6.8, 19.96], [7, 11.1, 17.6, 19.96], STATION.office, STATION.blade, STATION.wing,
   INN.main, INN.wing, EXCHANGE.main, EXCHANGE.rear, MOTEL.main, MOTEL.gable, MOTEL.shed, MOTEL.mid, MOTEL.long, CLUB.front, CLUB.rear, CLUB.hall, VANS.kebab, VANS.bevs, SALT.main, SALT.bay, SALT.ext, SALT.cabin,
 ].map(ring).concat([...FENCES.lot30, FENCES.motel, FENCES.club, ...FENCES.salt, FENCES.side].map(([a, b]) => thin(a, b)));
 export const POSTS = [[-19.5, 6.1], [-19.5, 12.9], [66.4, 5.9], [73.6, 5.9], [66.4, 13.6], [73.6, 13.6], [23.4, 2], [23.9, 2], [73.4, -.2], [75.4, -.2], [100.2, -.6], [103, -.6]];
@@ -125,9 +128,9 @@ export function installABeckettTop(THREE, T, m, { grid, shade } = {}) {
   const GLASS = 0x2b3841, RED = 0xd2432f, CREAM = 0xe9dfc6, WHITE = 0xf0f0ec, CONC = 0xbab7ac, ZINC = 0xc9cdcd;
 
   // ======== 28: the fire station. Three engine bays, a red blade of a wall, and the two-storey office. The floor's level: the hill goes past it
-  { const S = STATION, base = high(1, 16, 5.5, 8) + .06, B = frame(0, 0, 1, base), [b0, b1, bd, be] = S.bays, H = 5.83, GREY = 0xd6d3cd, RIBS = 0xd2d0ca;
-    B.wall([b1, be], [b0, be], -4, H - .5, 0xc4c1b8, rib); B.wall([b0, be], [b0, bd], -3, H, CONC); for (const d of [10.6, 14.6]) B.flat([b0, d + .03], [b0, d - .03], -1, H, .015, 0x9c998f); B.wall([b1, bd], [b1, be], -3, H - .5, 0xc4c1b8, rib);
-    B.box(b0 + .04, b1 - .04, bd + .3, be - .04, H - .72, H - .5, 0xe6e7e4); for (const u of [3.6, 8.7, 13.6]) B.box(u - .35, u + .35, 13.2, 13.9, H - .5, H - .1, 0x6f7578);
+  { const S = STATION, base = floor28(land), B = frame(0, 0, 1, base), [b0, b1, bd, be] = S.bays, H = 5.83, back = 4.58, fall = d => H - .5 + (back - H + .5) * (d - bd) / (be - bd), GREY = 0xd6d3cd, RIBS = 0xd2d0ca;
+    B.wall([b0, be], [b0, bd], -3, [back + .3, H], CONC); for (const d of [10.6, 14.6]) B.flat([b0, d + .03], [b0, d - .03], -1, fall(d) + .3, .015, 0x9c998f); B.wall([b1, bd], [b1, be], -3, [H - .5, back], 0xc4c1b8, rib);
+    quad(B.X(b0 + .04, bd + .3, fall(bd + .3) - .02), B.X(16.4, bd + .3, fall(bd + .3) - .02), B.X(16.4, be + .02, back - .02), B.X(b0 + .04, be + .02, back - .02), rgb(0xe6e7e4)); for (const u of [3.6, 8.7, 13.6]) B.box(u - .35, u + .35, 13.2, 13.9, fall(13.9) - .1, fall(13.2) + .36, 0x6f7578);
     // the front: ribbed piers on cream blocks, a grey board fascia right across, the doors between
     const P = [[b0, S.doors[0][0]], [S.doors[0][1], S.doors[1][0]], [S.doors[1][1], S.doors[2][0]], [S.doors[2][1], b1]], top = 4.1;
     for (const [s, e] of P) { B.wall([s, bd], [e, bd], .76, top, RIBS, rib); B.box(Math.max(s, b0 + .03), Math.min(e, b1 - .03), bd - .06, bd + .25, -.6, .76, 0xe2d8bd); if (e - s < 1.6 && s > 5) { B.box((s + e) / 2 - .17, (s + e) / 2 + .17, bd - .42, bd - .04, top - .28, top - .02, 0x2a2d2f); } }
@@ -135,12 +138,12 @@ export function installABeckettTop(THREE, T, m, { grid, shade } = {}) {
     const door = (s, e, h0) => { const a = [s, bd], b = [e, bd]; B.flat(a, b, h0, 4.08, -.05, RED); const w = (e - s) / 4; for (const [y0, y1] of [[1.02, 1.92], [2, 2.9]]) if (y0 > h0) for (let i = 0; i < 4; i++) B.flat([s + w * i + .06, bd], [s + w * (i + 1) - .06, bd], y0, y1, -.03, 0x1f282e, 1, glass); for (const y of [.5, .96, 1.96, 2.96, 3.5]) if (y > h0) B.flat(a, b, y - .015, y + .015, -.02, 0x9c2f22); };
     door(...S.doors[0], -.1); door(...S.doors[2], -.1); door(...S.doors[1], 3.55);
     // the middle one's up, and the pumper's in it, a ride of the app's own you can drive (townPumperParts): walls, a floor, the door's rails
-    { const [s, e] = S.doors[1], a = 7, b = 11.1, z = 17.6; B.wall([a, z], [b, z], 0, 4.9, 0xd9cfb4, solid, { tint: .8 }); for (const x of [a, b]) quad(B.X(x, bd + .02, 0), B.X(x, z, 0), B.X(x, z, 4.9), B.X(x, bd + .02, 4.9), rgb(0xd9cfb4, .85)); quad(B.X(a, bd, 4.88), B.X(b, bd, 4.88), B.X(b, z, 4.88), B.X(a, z, 4.88), rgb(0xb9b6ac, .7)); quad(B.X(a, bd - .1, .012), B.X(b, bd - .1, .012), B.X(b, z, .012), B.X(a, z, .012), rgb(0x9fa39d)); tops.push({ u0: a, u1: b, v0: bd - .1, v1: z, f: () => base + .012 }); }
+    { const [s, e] = S.doors[1], a = 7, b = 11.1, z = 17.6; B.wall([a, z], [b, z], 0, 4.5, 0xd9cfb4, solid, { tint: .8 }); for (const x of [a, b]) quad(B.X(x, bd + .02, 0), B.X(x, z, 0), B.X(x, z, 4.5), B.X(x, bd + .02, 4.5), rgb(0xd9cfb4, .85)); quad(B.X(a, bd, 4.48), B.X(b, bd, 4.48), B.X(b, z, 4.48), B.X(a, z, 4.48), rgb(0xb9b6ac, .7)); quad(B.X(a, bd - .1, .012), B.X(b, bd - .1, .012), B.X(b, z, .012), B.X(a, z, .012), rgb(0x9fa39d)); tops.push({ u0: a, u1: b, v0: bd - .1, v1: z, f: () => base + .012 }); }
     { const [w0, w1, d0, d1] = S.wing; B.box(w0, w1, d0, d1 + .02, -1.5, H + .05, CONC); for (const h of [1.6, 3.4]) B.box(w0 - .012, w1 + .012, d0 - .012, d1, h, h + .025, 0x9c998f); }
     { const [w0, w1, d0, d1] = S.blade; B.box(w0, w1, d0, d1 + 1.6, -2.4, 7.7, 0xd62b2b); }
     // the office: grey boards beside the blade, beige render under a roof that falls to the east, a block of sandy brick below
     const drop = .5, A = frame(0, 0, 1, base - drop), [o0, o1, od, oe] = S.office, roof = u => 7.3 - (u - o0) / (o1 - o0) * .85, mid = 18.6, RENDER = 0xd2c8b8;
-    A.wall([o0, od], [mid, od], -1.6, [roof(o0), roof(mid)], 0xdad2cf, board); A.wall([mid, od], [o1, od], -2.6, [roof(mid), roof(o1)], RENDER); A.wall([o1, od], [o1, oe], -4, roof(o1), RENDER, solid, { tint: .95 }); A.wall([o1, oe], [o0, oe], -4, [roof(o1), roof(o0)], RENDER, solid, { tint: .93 }); A.wall([o0, oe], [o0, od], -3, roof(o0), 0xdad2cf, rib, { tint: .95 });
+    A.wall([o0, od], [mid, od], -1.6, [roof(o0), roof(mid)], 0xdad2cf, board); A.wall([mid, od], [o1, od], -2.6, [roof(mid), roof(o1)], RENDER); A.wall([o1, od], [o1, oe], -4, roof(o1), RENDER, solid, { tint: .95 });
     { const y = .06, R = (u, d) => A.X(u, d, roof(u) + y); quad(R(o0 - .1, od - .25), R(o1 + .2, od - .25), R(o1 + .2, oe + .1), R(o0 - .1, oe + .1), rgb(0xe9eae7)); quad(A.X(o0, od - .25, roof(o0) - .1), A.X(o1 + .2, od - .25, roof(o1 + .2) - .1), R(o1 + .2, od - .25), R(o0, od - .25), rgb(0x8f8a82)); quad(A.X(o0, od - .25, roof(o0) - .1), A.X(o1 + .2, od - .25, roof(o1 + .2) - .1), A.X(o1 + .2, od, roof(o1 + .2) - .1), A.X(o0, od, roof(o0) - .1), rgb(0x8f8a82, .7)); }
     A.body(20.68, o1 + .04, od - .37, od + .12, -2.6, 4.0, 0xddcfae, brick); A.box(20.62, o1 + .1, od - .43, od + .14, 4, 4.12, 0xb9b1a2);
     const f = [o0, od], g = [o1, od], S0 = s => s - o0; A.pane(f, g, S0(16.75), S0(20), 4.4, 5.3, { nx: 4, bar: .07, hex: 0xd9d5cf }); A.pane(f, g, S0(20.8), S0(22.8), 4.4, 5.3, { nx: 3, bar: .07, hex: 0xd9d5cf }); A.pane(f, g, S0(16.7), S0(18.4), 1, 2.1, { nx: 1, ny: 6, bar: .05, hex: 0xc9c5bd });
@@ -150,16 +153,11 @@ export function installABeckettTop(THREE, T, m, { grid, shade } = {}) {
     // the ground: concrete from the doors to the street, level along the doors and meeting the footpath's slope; lawn before the office, held up at its east end
     const path = u => over(u, PATH, .365), apron = (u, v) => Math.max(mix(path(u), base, ease((v - PATH) / (bd - PATH))), over(u, v, .07)), lawn = (u, v) => { const t = ease((v - PATH) / (od - .4 - PATH)); return Math.max(mix(land(u, PATH) + .06, base - drop - .1, t), over(u, v, .05)); };
     crossover(...WAYS[0], 3, .9); lay(3, b0 + .25, 15.9, PATH, bd + .05, apron, { edges: "we", down: .4 }); lay(1, 15.95, 24.75, PATH, od + .1, lawn, { edges: "e", hex: 0x8d7a5f, down: .4 }); lay(5, 19.05, 20.6, PATH, od + .05, (u, v) => lawn(u, v) + .04, { stand: true }); lay(1, 24.4, 24.8, od + .1, 10, (u, v) => over(u, v, .05), { stand: false });
-    // the yard behind, where the tower and a shed stand
-    lay("on3", .9, 15.4, be, 36, (u, v) => over(u, v, .1));
-    { const [s0, s1, d0, d1] = S.shed, F = frame(0, 0, 1, high(s0, s1, d0, d1) + .05); F.body(s0, s1, d0, d1, -2, 2.7, 0xd8d6cc, rib); F.box(s0 - .15, s1 + .15, d0 - .15, d1 + .15, 2.7, 2.85, 0xeceeeb); F.box(s0 + .5, s0 + 3.4, d0 - .04, d0, .05, 2.3, 0x8d9396); }
     // the sign on the lawn, the board by the door, two flagpoles, shrubs
     { const y = lawn(17.7, 2) - base, F = B, d = 1.9; for (const u of [16.95, 18.75]) F.box(u - .05, u + .05, d, d + .08, y - .3, y + 1.1, 0x3a3f42); F.box(16.8, 18.9, d - .02, d + .1, y + .3, y + 1.12, 0xe9e7e1); F.word([16.8, d - .02], [18.9, d - .02], y + .3, y + 1.12, "brigade", .015);
       for (const u of [16.75, 17.3, 17.9, 18.5]) leaves(u, 2.9, lawn(u, 2.9) + .3, .42, 0x4f6b3b, .9); const q = lawn(21.2, 1.7) - base; F.box(21.14, 21.26, 1.65, 1.77, q - .3, q + 2.6, 0x1f2325); F.word([21, 1.63], [21.4, 1.63], q + .9, q + 2.55, "cfa", .01); quad(F.X(21, 1.64, q + .85), F.X(21.4, 1.64, q + .85), F.X(21.4, 1.64, q + 2.6), F.X(21, 1.64, q + 2.6), rgb(0x1f2325));
       for (const u of [23.4, 23.9]) { const g = lawn(u, 2) - base; F.pole(u, 2, g - .3, g + 6.6, .045, 0xf1f2f0, 7); F.pole(u, 2, g + 6.6, g + 6.7, .08, 0xe3c766, 7); } }
     fence([[24.85, 2.6], [24.85, 27]], 1.7, 0xb9bdb9);
-    // the radio tower: four legs, three aerials
-    { const [u, v] = S.tower, F = frame(0, 0, 1, land(u, v) + .1), n = 9, H = 18.8, w = h => mix(.85, .3, h / H), c = (i, h) => { const k = w(h); return [u + (i === 1 || i === 2 ? k : -k), v + (i > 1 ? k : -k), h]; }, STEEL = 0x9aa2a6; for (let i = 0; i < 4; i++) { F.bar(c(i, -.2), c(i, H), .11, STEEL); for (let k = 0; k < n; k++) { const a = H * k / n, b = H * (k + 1) / n, j = (i + 1) % 4; F.bar(c(i, a), c(j, b), .055, STEEL, .95); F.bar(c(i, b), c(j, b), .055, STEEL); } } F.box(u - .8, u + .8, v - .8, v + .8, H - 1.4, H - 1.32, 0x8d9599); F.pole(u, v, H, H + 6, .04, 0xdfe2e2, 5); for (const [x, y, h] of [[-1, 0, 3.2], [1, .3, 2.6], [0, 1, 2.2]]) { F.bar([u, v, H - 1.2], [u + x, v + y, H - 1.2], .06, STEEL); F.pole(u + x, v + y, H - 1.3, H - 1.3 + h, .035, 0xe6e8e8, 5); } }
   }
 
   // ======== 32 to 34: the Inverloch Central Motor Inn. A red brick block of two storeys, a drive-through beside it, the rooms along Sandy Mount Avenue
