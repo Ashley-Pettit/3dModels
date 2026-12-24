@@ -54,6 +54,10 @@ test("a tap opens the shop's own card close by, whoever else is on the wall", ()
   for (const n of ["Ho Choi", "Moorooka Chiropractic Centre", "Kip McGrath", "PaintRight", "Cleo Hairdressing", "Gold Saint", "Domino's", "Starbucks", "The Willow Hotel", "Bec Martin", "Hair Chapter"]) { const s = shop(n), [x0, z0, x1, z1] = s.f[0], l = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / l, nz = -(x1 - x0) / l, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
     for (const d of [4.5, 5.5, 20]) { P.close(); Object.assign(F.pos, { x: x + nx * d, z: z + nz * d }); const r = P.tap({ x: F.pos.x, y: 1.6, z: F.pos.z }, [-nx, 0, -nz], Infinity); assert.equal(r?.shop.n, n); assert.equal(root.kids[0].hidden, d > 5, `${n} from ${d} m`); if (d < 5) assert.match(root.kids[0].textContent, new RegExp(n.replace(/[.()]/g, "."))); else assert.ok(r.go); } } });
 
+test("no shop's card is out of reach behind another's front", () => { const P = M.install({ walk: true, on: true }, { groundAt: () => 0 }, { root: new El("div"), fly: () => null, fronts: FRONTS });
+  const hidden = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l; return [1, 2, 3, 4, 5, 6, 7, 8, 9].some(k => { const q = P.find({ x: x0 + ux * l * k / 10 + uz * 4.5, z: z0 + uz * l * k / 10 - ux * 4.5, y: 1.6 }, [-uz, 0, ux])?.f.s; return q?.n === s.n && q.a === s.a; }); }));
+  assert.deepEqual(hidden.map(s => s.n), []); });  // (Ampac's was, behind Greg's Office Furniture: 25 December 2026)
+
 test("the app loads it, puts hours on the doors, and it adds no touch listeners", () => { for (const w of ["moorooka-shops.mjs?v=", "shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS })", "details.doorOf(s, f)", "details?.doorPart(doors, I)"]) assert.ok(app.includes(w), w); assert.doesNotMatch(src, /touch(start|move|end)|pointer(down|move|up)/);
   const doors = FRONTS.flatMap(f => f.shops.map(q => M.doorOf(q, f))).filter(Boolean); assert.ok(doors.length > 12 && doors.every(d => M.plateLines(d.D).length)); });
 
