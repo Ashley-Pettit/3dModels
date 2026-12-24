@@ -6309,3 +6309,23 @@ now: `squareSouth`, `squareEntry`, `squareNorth` and `squareGround`.
 - **`tools/flicker/poke.js` and `doubles.js` take a town** (`moorooka`), as `check.js` does. Without one they look at Inverloch, as before. `poke.js` ends with everything added up by what meets what. `doubles.js` compares
   Moorooka's surveyed buildings with each other too, and used to read shapes with shared corners wrongly, in both towns. The first lists for Moorooka are in #1571.
 - Test: `tools/test-inverloch-moorooka-ground.mjs`.
+
+## Moorooka: planes and helicopters on real ovals (24 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". This was the first job in the plan. The day's plane, two helicopters and golden helicopter stood on a list of eight "ovals",
+and none was one: one was inside a house on Beckford Street, one in the middle of Bellhurst Outlook, one off the edge of the map.
+
+- **Where they stand now:** four of `town.json`'s `pitches`, off Goburra Street, Beaudesert Road (across from Keats Street), Fairlie Terrace and Assembly Street. `MOO_OVALS` in `app.html` has the clearest spot on
+  each, and `mooDayRides(day)` puts one of the four rides on each oval. The helicopters' spots are 24 m or more from any building, tree, fence or road, and the plane's 35 m off Goburra Street and 16 m off Beaudesert Road.
+- **The plane** takes Goburra Street and Beaudesert Road in turn, so it's never where it was the day before. They're the only two with 120 m of clear grass ahead and 10 m each side (its wings reach 5.2 m).
+  Fairlie Terrace has 92 m before the shrubs, and Assembly Street 115 m between tall trees.
+- **Why 120 m:** by the app's own sums it's off the ground after 54 m with the stick full up, 90 m at 60% and 108 m at half. Flown in a test browser from the oval off Beaudesert Road: 54 m, and 26 m up by 120 m; at 60%, 91 m.
+- **The other golden helicopter** (`townCar` stands one somewhere different each visit) went 18 m beside any plane or helicopter, which could be right by a tree. Moorooka has its own open spots for it now (`roam`).
+- **Didn't move:** the plane in Alexander Park, the golden plane, and the helicopter off School Road.
+- **Measured from** `town.json`, with every tree at its widest, and against everything the model and the app draw there on Medium. **Not checked:** photos, or what's played on these fields. The streets are the nearest
+  named public ones in the town's map; Fairlie Terrace is 228 m from its oval and Assembly Street 142 m.
+- **Before you change it:** keep the strip in front of the plane clear of anything solid. Off Beaudesert Road that's 10 m each side of a line from (-283, 364) to (-280, 244), and off Goburra Street from (-1404, 1580) to (-1333, 1483).
+- **Two more ovals could be used** if the ground's own data is tidied: `town.json` has yard fences right across the cricket ovals off Shaftesbury Street (24 pieces) and Elmes Road (18). Without them a helicopter
+  fits at (1501, -1385) and (-1337, 1380).
+
+`tools/test-inverloch-moorooka-ovals.mjs` runs a year of days: each ride on the map, on a sports ground, 12 m from anything and 25 m from a court; the plane's strip clear; and the right street on each.
