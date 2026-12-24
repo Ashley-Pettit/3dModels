@@ -202,6 +202,14 @@ plain sky. `wxLook()` turns the reply into words and numbers; the CSS greys the 
 over Christmas, jacaranda in spring, gum leaves otherwise) and lightning are drawn on one canvas, which stops when home isn't on the screen. To see each one: "Home page weather" in the settings, or
 `?wx=sunny`, `cloudy`, `rain`, `storm`, `windy` or `fog`. It's a forecast model's idea of now, not a rain gauge, so a passing shower can be missed.
 
+**The street's height on a phone** is measured once, when the page opens (`fitHome`, `--win`). Don't tie it to `svh`, `dvh` or `vh`: Facebook's, Edge's and Chrome's browsers on an iPhone make the
+window taller as their bars slide away, and the page jumped by that much under your thumb (Ash, 24 December 2026).
+
+**`#main` says which page it's on with `data-on`,** never `data-page`: that's what buttons that go to a page have, and with it on `#main` every tap counted as one (the menu shut as it opened).
+
+**Your posts on another device.** There are no accounts: a post belongs to the browser holding its key. My jobs > Use on another device makes a private link (`#mine=<post>.<key>,...`) that carries
+them over; the part after # never reaches a server, and it's taken out of the address as it's read.
+
 **Play and pause** (24 December 2026). The button at the bottom left of the street holds the cars, clouds and weather still, or sets them going, and the choice is kept on that device
 (`motion`). Someone whose phone or PC asks for less motion starts with a still picture and a Play button. Before v6.8 they got no clouds, cars or rain at all: that's what Ash's own
 Chrome on Windows was showing. The cars' delays (`--d`) are set so a wide window has two in view from the first moment, and one is just coming into view on a phone.
