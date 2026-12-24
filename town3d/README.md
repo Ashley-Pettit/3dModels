@@ -6491,6 +6491,17 @@ Ash: "Spin up lots of agents to assign work not done yet". The back streets off 
   green board (the Woodworkers' stock warehouse in 2024, but their site doesn't list it) and the two at 22 Baldock (no listing).
 - **Stand-ins that came out:** two of the survey's little buildings on this street are shipping containers (`CLEARED`, drawn from `CONTAINERS`), and four of the straight fences in the street fronts' table stood for hedges, containers and a fence that are drawn here.
 - **Not where it is:** the longer golden hedge at 32 is 3 m further in than the real one, because the model has a car parked there. 20's front is half behind a tree in the pictures, so its lower half is a guess. The forecourts' grass and tar are the model's.
+- **Lucy Street** is from Street View, **September 2026** (its corner with Ipswich Road, August 2026): the newest pictures of any street here. **Unwin Street** is from **September 2024**, and **Dexter and Baldock Streets** from **October 2024**,
+  the newest there is of them (Ash, 24 December 2026: "Yes if nothing better"). Roofs and yards are from the satellite picture of 17 November 2025. Fifteen more street pictures were matched to the survey's walls.
+- **Unwin Street past number 29** was last driven in June 2022, which is too old, so 33 to 41 keep the model's own buildings and only lose their house windows (`MOO_STYLE`, `kind: 1`: a shed). So do 30 Unwin Street, 10, 18 and 24 Dexter Street,
+  33 and 45 Baldock Street, the building behind Fourby's and the Honda showroom at 1019 Ipswich Road, whose Dexter Street side is drawn over the model's wall.
+- **Names:** the ones on the walls were in `MOO_FRONTS` already: Fourby's, Moorooka Car Clinic, Cashmans, Printplus, Tint a Car, Strut Specialists, A Grade Automotive, Moorooka Car Electrics and Independent Metal Fabrication. Where there's a sign but no listing at that
+  address, it only says what they do: the detailers at 1 Lucy Street, the importers at 23, the sign maker at 29 Unwin Street. 11 Dexter Street was let to somebody new in August 2025, so it's blank.
+- **`own: true`** on the eleven fronts it draws now (975 Ipswich Road, which is Fourby's, 4, 7, 8, 16 and 23 Lucy, 21, 23 and 25 Unwin, 44 and 1/44 Baldock): they keep their name tag, card and Go to, and lose the stand-in doors and boards.
+- **Off the survey's line:** 8 to 16 Lucy Street stand 2 m further back than the survey has them, 23 Lucy Street 2 m along (as it was already moved in `MOO_STYLE`), and 5 Dexter Street's far side is 2 m in, or it'd be in the lane.
+- **Guesses:** the near half of 6 Lucy Street, which is behind a tree (it's the other half's mirror), units 6 to 10 at 44 Baldock Street (they're unit 5 again, by where the driveways are), backs and sides, and the gap in 25 Unwin Street's fence.
+- **What a street was painted on is let go** (`letGo`) once its pictures are packed onto one: an iPhone hasn't much room for them. All six streets are 12,258 triangles, 12 draws and 1.9 million pixels of picture, and cost about what the boxes did.
+- **Before the browser's flicker check,** the ends of a `coping` are 2 cm in from the wall's: level with it they sat on the next wall round the corner and flickered (seven corners on Evesham Street, 25 December 2026).
 
 ## The Clubhouse, 76 Koala Road (25 December 2026)
 
