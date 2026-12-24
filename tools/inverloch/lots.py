@@ -90,9 +90,11 @@ lot("Bowls club", [(*P(0, 0), 2), (*P(-.3, 20.3), 1.5, 1), (*P(-.3, 26.9), 1.5),
     [row(P(8, 0), P(27, 0), P(8, 9)), row(P(31.4, 0), P(42.4, 0), P(31.4, 9)), double(P(10, 18.5), P(39.3, 18.5)), row(P(6, 37), P(42.5, 37), P(8, 20))],
     [(pill(P(8.8, 13.4), P(8.8, 23.6), .75), 3), (pill(P(40.5, 13.4), P(40.5, 23.6), .75), 3)])
 
-# ---- the police station, Bayview Avenue (way 852240669): behind its forecourt, in off Bayview Avenue
-lot("Police station", [(-227.6, -685.4, 2), (-188.9, -681.3, 2), (-191.6, -657.2, 2), (-202.7, -658.1, 2), (-201.9, -645.1, 0, 1), (-208.6, -645.6, 0), (-209.4, -658.7, 2), (-231.2, -660.5, 2)],
-    [row((-227, -684.8), (-190.2, -680.9), (-210, -670)), row((-230.2, -661), (-211, -659.4), (-220, -672)), double((-222.4, -672.9), (-198, -670.4), 9)], [])
+# ---- the primary school's, Bayview Avenue (way 852240669): gravel, between the school's block wall and a paling fence, as Rod's photos of 24 December 2026 show it.
+# OpenStreetMap's outline runs on behind the police station, past that fence, where the photos have trees
+lot("Primary school", [(-212.6, -683.9, 1.5), (-189.3, -681.4, 1.5), (-190.9, -669.2, 0), (-192.6, -655.9, 0), (-193.1, -653.2, 0), (-193.6, -648.2, 0), (-199.7, -647.1, 0), (-201.3, -646, 0, 1), (-208.7, -646.9, 1), (-210.4, -649.6, 1.5), (-216.2, -652.6, 1.5)],
+    [row((-211.6, -683), (-190.1, -680.7), (-205, -670), fill=.5, lines=False), row((-215.1, -655.5), (-212.6, -678), (-200, -668), fill=.4, lines=False)], tone="gravel", bare=True,
+    gone=[[(-231.6, -660.9), (-228, -685.8), (-212.2, -684.2), (-216, -652.9)]], spare=23)
 
 # ---- the transfer station (way 1544672703): gravel, as mapped, with logs where the bays would be
 lot("Transfer station", [(-1024.4, -1167.5, 3), (-993.8, -1165.4, 3), (-994.9, -1149, 3), (-951.4, -1145.4, 2), (-952, -1137.6, 1), (-1026.2, -1143, 1)],
@@ -227,7 +229,7 @@ lot("The Glade, Ramsey Boulevard south", [(*g(-.9, 4), 0, 1), (*g(10.3, 4), 0, 2
 
 
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
-LAID = ("gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
+LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
 def rounded(ring):
     return Polygon([p[:2] for p in ring])
 
@@ -279,7 +281,7 @@ LANES = [(r[0], LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, l
 WIDER = json.loads((ROOT / "town3d/wider/town.json").read_text(encoding="utf8"))  # (past the RACV resort: the made-up cars by Eagles Nest)
 CARS = [(c[0] / 4, c[1] / 4) for c in packed("cars", 4)] + [(c[0] / 4, c[1] / 4) for c in np.frombuffer(base64.b64decode(WIDER["cars"]), np.int16).reshape(-1, 4).astype(float)]
 AROUND = {"Eagles Nest": box(-5348, 3515, -5250, 3612),  # (the town parked cars all over it, and in the scrub round it)
-          "Police station": box(-232.6, -662, -190, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
+          "Primary school": box(-232.6, -686, -189, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
 bad = []
 
 
@@ -330,6 +332,8 @@ for L in LOTS:
             if rnd.random() < r["fill"] and i not in r.get("free", ()):
                 full.append(i)
         r["cars"] = full; cars += len(full); r.pop("fill"); r.pop("free", None)
+    for _ in range(L.pop("spare", 0)):  # (it had this many more bays once: the car parks after it keep the cars they had)
+        rnd.random()
     # what the model has there is cut out first: a little in from the edge, so its lanes run in under this one's
     # (and the town's own parked cars that would stand half on it, or double-parked at its bays, go too)
     L["tidy"] = [[float(x), float(z)] for x, z in CARS if poly.buffer(1.7).contains(Point(x, z)) and not poly.buffer(-.35).contains(Point(x, z)) or L["name"] in AROUND and AROUND[L["name"]].contains(Point(x, z)) and not poly.contains(Point(x, z))]
