@@ -11,7 +11,7 @@
     { "slug": "luxworth-place", "name": "Luxworth Place", "what": "The little square beside the shops on Beaudesert Road. Tap to stand there in 3D.", "at": [-186.4, -299.6, -2.48, 0.04] },
     { "slug": "toohey-forest", "name": "Toohey Forest", "what": "Bushland on the ridge east of Moorooka, off Toohey Road. Tap to stand among the trees in 3D.", "at": [1475.8, 186.6, 0.8, 0.05] },
     { "slug": "moorooka-station", "name": "The station", "what": "Moorooka Station, on Ipswich Road. It's shut till late 2027 while it's rebuilt. Tap to stand outside it in 3D.", "at": [-1134.5, 107.5, 2.44, 0.03], "wait": "the station" },
-    { "slug": "the-clubhouse", "name": "The Clubhouse", "what": "Lawn bowls, a cafe and a bar at 76 Koala Road. Tap to stand out the front in 3D.", "at": [237, -340, 0.79, 0.03], "wait": "The Clubhouse" },
+    { "slug": "the-clubhouse", "name": "The Clubhouse", "what": "Lawn bowls, a cafe and a bar at 76 Koala Road. Tap to stand out the front in 3D.", "at": [212.7, -344.5, 0.023, 0.04], "wait": "The Clubhouse" },
     { "slug": "moorooka-community-centre", "name": "The community centre", "what": "Moorooka Community Centre, 40 Gainsborough Street. Tap to stand out the front in 3D.", "at": [-488.5, 67, -3.08, 0.03], "wait": "the community centre" },
     { "slug": "moorooka-state-school", "name": "The state school", "what": "Moorooka State School, on Sherley Street. Tap to stand out the front in 3D.", "at": [-213.5, 110, -2.71, 0.03], "wait": "the schools" },
     { "slug": "st-brendans", "name": "St Brendan's School", "what": "17 Hawtree Street. Tap to stand out the front in 3D.", "at": [-627, 318, 1.53, 0.03], "wait": "the schools" },

@@ -68,7 +68,7 @@ export const PLACES = [
   p(COMM, "St Brendan's School", "Catholic primary, 17 Hawtree Street", -650, 317.1, [-627, 318, 1.53], "primary school catholic saint brendans", { is: ["st brendan's primary school"] }),
   p(COMM, "C&K Moorooka Kindergarten", "Behind the state school, Blomfield Street", -161.4, 399.5, [-149, 407.4, 0.59], "kindy kinder preschool c and k", { is: ["c&k moorooka"] }),
   p(COMM, "Moorooka Community Centre", "Hall and meeting room for hire, 40 Gainsborough Street", -487, 90, [-488.5, 67, -3.08], "public hall classes"),
-  p(COMM, "The Clubhouse Moorooka", "Lawn bowls, cafe and bar, 76 Koala Road", 212, -365, [237, -340, 0.79], "bowls club bowling green bean on the green coffee trivia bingo community club"),
+  p(COMM, "The Clubhouse Moorooka", "Lawn bowls, cafe and bar, 76 Koala Road", 212, -365, [206.8, -360.1, -0.713], "bowls club bowling green bean on the green coffee trivia bingo community club"),
   p(COMM, "The Social Space", "Community hall, 21 Clifton Street", 17.2, -1242.7, [22.6, -1266.6, 2.76], "public hall communify"),
   p(COMM, "Koala Park Community Garden", "Vendale Avenue", 246, -456, [240.5, -450, -0.8], "community garden vegetables compost"),
   p(COMM, "St Brendan's Church", "27 Hawtree Street. Moorooka Presbyterian meets here", -664, 384, [-639.5, 386, 1.49], "church catholic presbyterian saint brendans mass", { is: ["moorooka presbyterian"] }),
