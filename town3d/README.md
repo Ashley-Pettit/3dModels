@@ -6380,8 +6380,9 @@ Help and services, and Getting around, under the popular places, places to eat a
 - **`tools/moorooka/links.json`** is the list: each link's address, its name and words, and where it stands you. **`tools/moorooka/link_pictures.cjs`** takes each picture from that spot and writes `local/moo/places.json`, which
   `build.py` makes the pages from. Change `links.json`, not `places.json`, then run the script for that link, or with `words` if only the words changed (no browser needed).
 - **After changing how a place looks, take its picture again:** `node tools/moorooka/link_pictures.cjs <served build> <link>`. With no names it takes every link that's in. How to serve a build is at the top of `open_town.cjs`.
-- **Waiting:** the station, the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the
-  list with `wait`, and aren't live. Once those are in, `link_pictures.cjs <served build> waiting` takes their pictures and puts them in.
+- **Waiting:** the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the list with `wait`,
+  and aren't live. `go` is the place's name in Go to: a waiting link stands you wherever Go to does when its picture is taken, so moving one there moves the link. Once they're in, `link_pictures.cjs <served build> waiting` takes
+  their pictures and puts them in. After that a link has a spot of its own (`at`).
 - It leaves out a link that would stand you in a wall, or with something solid within 40 cm, and says which. `spots.cjs` stands on the links too.
 - All the towns share one set of addresses, and the build stops if one's taken: Inverloch has `post-office`, `main-street`, `skate-park`, `bowls-club`, `police-station` and 26 more.
 - No private homes. Look at each picture before it goes in.
@@ -6462,3 +6463,24 @@ Council was putting a frog pond and new turf into Pegg's Park until 21 December 
 - Things that lie on the ground follow it, and lift where it has a crease, so nothing comes through on a phone's ground or a computer's. The test (`tools/test-inverloch-moorooka-playgrounds.mjs`) checks that on
   the real height map, with the budget and the plane.
 - Go to's spots for these parks are in `moorooka-gps.mjs`. Three moved to face the playgrounds; check them again if you build near one.
+
+## Moorooka: the workshops off Ipswich Road (24 and 25 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". The back streets off Ipswich Road are sheds, and every one of them was a two-storey block with rows of house windows. They're drawn in
+`moorooka-workshops.mjs`, one of `MOO_PIECES`, a street at a time. Kensal Street is the first.
+
+- **Where they stand** is the survey's: `SITES` has each shed's corners, and `at` is the middle of the survey's own outline, which is how `gone` tells the model to leave its box out. It never edits `town.json`, so every building keeps
+  its place in the list and no other roof changes colour. Compared before and after by script, square by square over the town: only these buildings changed.
+- **What they look like is from pictures, all dated.** Kensal Street was last driven by Street View in June 2022, which is too old, so nothing is from that. The fronts on the north side are from the corner of Ipswich Road, August 2026,
+  which sees nearly all of them; 19's is also in the photos it was advertised with (it was let in January 2026). Roofs, yards and power poles are from the satellite picture of 17 November 2025. Measured in the August picture against the survey's walls,
+  the two agree to about 20 cm along the street and 30 cm up.
+- **Names** are only the ones a business's own site or a local directory has at that address: TeamMoto, TLC Mechanicals (15), Premier Grass and K9Grass (21). Three others have a sign you can see but no listing, so theirs are blank or say
+  only what's sold: the corner at 961, the panel shop at 7, the washers and fridges at 15.
+- **12 Kensal Street's house is gone** (a car park in November 2025), so it's left out: `CLEARED`.
+- **Guesses:** 21's roller door and where its sign is, the doors at 25, and the fronts of 20, 22 and 29, which nothing in date shows. Those are plain on purpose. Backs and sides are plain too.
+- **Colours are the pictures' own** (`asSeen`). At midday a wall in the shade gets a fifth of the light a roof does and the tone curve takes a slice off every colour, so a slate blue used plainly came out near black. This works Moorooka's
+  own sun, sky and curve back out, for whichever way a thing faces. Give it a colour read off a photo. If the town's light ever changes, change `SUN` and the numbers in `asSeen` with it.
+- **Light to draw:** one mesh with one small striped picture (ribbed iron, roller doors, blockwork, brick and solar panels are all bands of it, 128 x 256) and one picture of signs and windows, for the whole street. A street that's out of sight isn't drawn.
+- **`clear`** has the spots of two things the town plants in yards (`yards.bin`) that aren't there: a flower bed across number 7's gate and a pair of wheelie bins.
+- **Before changing it:** a shed is `shed(corners, { roof, sides })`; a wall with openings is `front(...)`, with heights in metres above the sea. `node --test tools/test-inverloch-moorooka-workshops.mjs` checks each shed is still over its
+  own building, off the road and out of its neighbour's place.

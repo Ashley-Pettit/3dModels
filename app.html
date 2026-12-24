@@ -23704,6 +23704,7 @@ const handle = async (m, post) => {
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
     "moorooka-station.mjs?v=1",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
+    "moorooka-workshops.mjs?v=1",  // the workshops off Ipswich Road: Kensal Street
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -24492,6 +24493,12 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "6 Kensal Street", a: [-695.9, -626.8], b: [-707.8, -630.4], n: [0.2896, -0.9572], kerb: 19.98, across: 29.18, eave: 24.3, wall: "#eeede9", high: true,
       rollers: [[1.6, 5.2, 3.3, "#d2d4d6", true], [6.8, 10.4, 3.3, "#d2d4d6", true]],
       shops: [{ n: "MOOROOKA AUTOMOTIVE", w: 11, c: ["#ffffff", "#1f4fa0"], what: "Mechanic" }] },
+    // two of the workshops across from it (moorooka-workshops.mjs draws them; own: only the name tag, the card and Jump to come from here): TLC Mechanicals (AutoGuru has it there, reviewed up to
+    // December 2026), and Premier Grass with K9Grass (both on their own sites)
+    { kind: "sign", own: true, addr: "15 Kensal Street", a: [-712.4, -676.3], b: [-708.2, -674.9], n: [-0.3162, 0.9487], kerb: 12.72, across: 21.92, eave: 21.9, wall: "#e4e5e1", high: 4.6, hang: 0.6, jumpOut: 14,
+      shops: [{ n: "TLC Mechanicals", w: 4.4, c: ["#2b2320", "#e3a83e"], what: "Mechanic", jump: true }] },
+    { kind: "sign", own: true, addr: "21 Kensal Street", a: [-763.95, -691.5], b: [-748.35, -686.1], n: [-0.3271, 0.945], kerb: 10.72, across: 19.92, eave: 20.4, wall: "#66768d", high: 6.6, hang: 0.4, jumpOut: 14,
+      shops: [{ n: "Premier Grass", sub: "K9GRASS", w: 16.5, c: ["#f1f3ee", "#2f7a3a"], what: "Synthetic grass, with K9Grass", jump: true }] },
     { kind: "row", addr: "655 Toohey Road, Salisbury", a: [1283.4, 1193.4], b: [1299.5, 1100.6], n: [0.9853, 0.1709], kerb: 20.91, across: 26.91, eave: 37.4, wall: "#4e5258",
       windows: [3.4, 4.8, 16, "#2a3640"],
       shops: [{ w: 3 }, { n: "Supernumerary Coffee", w: 6, c: ["#1d1d1d", "#ffffff"], what: "Coffee", jump: true }, { n: "Banh Mi Thit", w: 6, c: ["#f2c230", "#b71c1c"], what: "Banh mi" },
@@ -24743,7 +24750,7 @@ const handle = async (m, post) => {
     { at: [312.1, -1217.46], kind: 2, wall: [214, 221, 225] },              // Billykart Kitchen (1 Eric Crescent, Annerley): pale grey-blue cladding (Street View, May 2024; it came out dark slate)
     { at: [320.35, -1225.65], wall: [238, 236, 230] },                       // behind it: the white weatherboard two storeys, blue and white striped awnings over its windows
     { at: [334.38, -1228.42], kind: 2, wall: [214, 221, 225] },              // its low wing on Glendale Grove, the same pale cladding
-    { at: [-701.73, -620.75], kind: 2, wall: [238, 237, 233] },             // Moorooka Automotive (6 Kensal Street): a white shed
+    { at: [-701.73, -620.75], kind: 1, wall: [238, 237, 233] },             // Moorooka Automotive (6 Kensal Street): a white shed (kind 1: it had rows of house windows)
     { at: [1250.9, 1139.97], kind: 2, wall: [84, 88, 94] },                 // 655 Toohey Road: a charcoal two-storey complex
     { at: [-1139.02, -695.64], wall: [58, 60, 64], roof: [52, 54, 58] },     // Sabor Cafe & Grill (49 Station Road): dark timber under a dark roof
     { at: [-995.26, -202.71], kind: 2, wall: [234, 235, 233] },             // Prestige (2 Baldock Street): white iron
@@ -27594,6 +27601,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["A short link to the station", "https://moorooka.prime3d.au/moorooka-station opens the town here, outside the fence, and shows a picture of the station when you share it", -1131.4, 101, 2.279, 0.03],
+    ["Kensal Street's workshops", "They were boxes with house windows. Now they're the sheds that are there: TeamMoto's service centre with its bikes out the front, TLC Mechanicals' sign, the washers and fridges place, and the black and orange brick ones past it", -688, -652.5, 0.88, 0.05],
+    ["Kensal Street, the far end", "Premier Grass in its slate blue, the black shed with a roller door at each end, and the orange brick one with the breeze blocks", -758, -675, -0.94, 0.06],
     ["Pegg's Park playground", "Koala Road: the two towers with the rope bridge between them, both green slides, the CORNER STORE panel, the basket swing on its blue rubber and the duck, under the green sail (visitors' photos and Street View, 2024)", 609.6, -251.2, 1.481, 0.12],
     ["Pegg's Park half court and gym", "From Koala Road over the logs: the half court with its red hoop, and the gym under its blue sail. Walk on past the picnic shelter to the playground", 492.6, -297.6, 2.837, 0.0],
     ["Alexander Park playground", "Currey Avenue: the green climbing wall, the tan curly slide, the lime bridge, the rope web, the swings and the two green sails (Street View, May 2024)", -166.6, 543.5, 0.19, 0.1],
