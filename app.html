@@ -20834,7 +20834,7 @@ const handle = async (m, post) => {
     // the netball pavilion beside the courts, its sheds, shelters, lights and fence, from his dad's photos (Ash, 23 December 2026). Nothing was there; nor does the town wait for it
     const pavilioning = inv ? import(new URL("inverloch-netball.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the netball pavilion could not be loaded", error); return null; }) : null;
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -27155,7 +27155,6 @@ const handle = async (m, post) => {
     ["Soleil and TerryWhite on Reilly Street", "From Ash's photos: Soleil, skin and beauty, at the north end of the row (it said The Larder), then TerryWhite's long brick side with its small green windows, a poster and its gabled entrance (its windows full of the chemist's shelves)", -160.8, -389.4, -1.207, 0.05],
     ["Behind the shops, from the supermarket's car park", "Soleil's brick end with its sign and curtained window, the yard back to Homes & Acreage's shed, and The Larder's long front under a thick band of vine, with tables out, the gabled way into the arcade and a concrete footpath all along", -134.8, -413.4, 3.14, 0.06],
     ["The footpath and the arcade on A'Beckett Street", "The shops east of Reilly Street stand back 3 m, so there's a footpath under their verandahs (the cars parked against the walls), and the arcade walks through from A'Beckett Street to the supermarket's car park", -124.8, -343.4, -0.337, 0.04],
-    ["The plane on the Recreation Reserve's oval", "The plane is on the oval behind The Hub now, at its east end pointing down it, with room to take off", -209.6, -533.4, 1.194, -0.08],
     ["Power poles by the kerb", "The power poles stand 0.6 m behind the kerb now, in the nature strip, not 2.5 m out on the footpaths (here by the Espy, and down every street round the town centre)", -66.0, -336.5, 1.453, -0.05],
     ["Lamps and trees off the footpaths", "In the town centre the teal lamps and the gums stand off the footpaths now: back on the lawn in front of The Hub, and out past the kerb in a little bed in front of the shops, where no car parks", -200.8, -349.4, 0.0, 0.05],
     ["The postie at the post office", "The postie stands out the front of Australia Post's Inverloch post office, 68 Dixon Street, facing the street (not on the plaza by the clock). The GPS has it too", -1147.5, -589.0, -0.13, -0.05],
@@ -62953,9 +62952,10 @@ float anNoise(vec2 p) {
         // carpark"): in the car park on the Woolworths centre's far side from Beaudesert Road, in the aisle between the parked cars and the building. 20 seconds after you get in, the T-rex comes (townCar)
         { x: -299.6, z: -398.8, h: 2.63, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, in the Woolworths car park. Get in if you dare" }],
       possum: MOO_POSSUM, pigeon: MOO_PIGEON },  // (the bus drives itself now: townTraffic)
-    // (the plane on the Recreation Reserve's oval behind The Hub, at its east end and pointing down it, with 170 m to take off. Ash, 13
-    // December 2026: "Move the plane onto a field nearby". It stood on the lawn in front of The Hub)
-    inv: { planes: [{ x: -223.5, z: -538.9, h: -1.946, name: "The plane", at: "on the Recreation Reserve's oval", what: "At the east end of the Recreation Reserve's oval, behind The Hub, pointing down it with room to take off. Walk up to it and get in" }],
+    // (the plane in the farm paddock across Bass Highway, the nearest open country to the shops, at its east end and pointing down it, with over 300 m to take off. Ash, 24
+    // December 2026: "move the plane off the footy field, somewhere else that makes sense near the town". It was on the oval from 13 December ("Move the plane onto a field
+    // nearby"), before there was a game on it, and on the lawn in front of The Hub before that)
+    inv: { planes: [{ x: 17.5, z: -1332, h: -1.347, name: "The plane", at: "in the paddock across Bass Highway", what: "In the farm paddock on the far side of Bass Highway, north of the shops, pointing down it with room to take off. Walk up to it and get in" }],
       cars: [{ x: -228.5, z: -375.5, h: Math.PI, spare: true, name: "The red car", what: "On the lawn by The Hub" }, { x: -232.5, z: -375.5, h: Math.PI, gold: true, name: "The golden car", what: "On the lawn by The Hub. A fifth faster than the red one" },
         // the potato hotrod (Ash, 26 November 2026): beside the golden car. 20 seconds after you get in, the T-rex comes (townCar). Logan has one too
         { x: -237.2, z: -375.5, h: Math.PI, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, on the lawn by The Hub. Get in if you dare" },
@@ -62967,7 +62967,7 @@ float anNoise(vec2 p) {
         { x: -359.319, z: -400.056, h: -0.1323, van: true, fire: true, name: "The fire truck", what: "Inverloch brigade's pumper, in the open bay of the fire station, 28 A'Beckett Street. Drive it straight out. Code 1 (2) is siren and lights, Lights (1) is lights only" },
         { ...TOWN_SES_HOME, ses: true, name: "Rescue 31 (SES)", what: "Inverloch SES's rescue boat, along the low landing at the end of the boat ramp jetty. Drive it onto land and it's the SES truck" }],
       more: { planes: [{ x: -1602.1, z: 422, h: 2.6, heli: true, name: "The helicopter", at: "behind 11 Norman Road", what: "On the grass behind 11 Norman Road" }], cars: [{ x: -206.731, z: -362.25, h: -1.683, bus: true, hide: [[-202.84, -361.78], [-211.01, -362.72]], name: "The bus", what: "In A'Beckett Street, at the kerb out the front of The Hub" }] },
-      roam: [[-278, -562], [627, -1086], [-108, -190], [48, -175], [-1585, 1221], [575, 1066]], possum: INV_POSSUM, pigeon: INV_PIGEON },
+      roam: [[-260, -1425], [627, -1086], [-108, -190], [48, -175], [-1585, 1221], [575, 1066]], possum: INV_POSSUM, pigeon: INV_PIGEON },
     logan: { planes: [{ x: 5732, z: -12989, h: 1.0, name: "The plane", at: "on the big lawn in Civic Centre Park", what: "On the big open lawn in Civic Centre Park, behind the council, with room to take off" }],
       cars: [{ x: 5816.2, z: -13302.9, h: 1.94, spare: true, name: "The red car", what: "On the lawn out the front of the council, by the plane" }, { x: 5788.7, z: -13204.6, h: 3.63, gold: true, name: "The golden car", what: "In the car park behind the council. A fifth faster than the red one" },
         // Logan's potato hotrod and its T-rex (Ash, 27 November 2026: "start working on adding the boss fight to Logan. Make sure multiplayer
