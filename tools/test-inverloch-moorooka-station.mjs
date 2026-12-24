@@ -56,6 +56,6 @@ test("it says it's shut, on the fence and in Go to, and stands you outside", () 
 test("it's drawn again only when the ground under it has changed", () => { const n = drawn; piece.swapped(); assert.equal(drawn, n); });
 
 test("the model's switches fit it, or are in it already", () => {
-  const S = [...swaps.matchAll(/^    \((['"])(.*?)\1, (['"])(.*)\3\),$/gm)].map(m => [m[2], m[4]].map((s, i) => m[i ? 3 : 1] === "'" ? s.replaceAll("\\'", "'") : s)); assert.equal(S.length, 9);
-  for (const [a, b] of S) { const n = model.split(a).length - 1; assert.ok(model.includes(b) || n === 1, `${n} of: ${a}`); } for (const k of ["anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anRails"]) assert.ok(swaps.includes(k + "&&") || swaps.includes(k + "?"), k), assert.ok(app.includes(`globalThis.${k} = `), k);
+  const S = [...swaps.matchAll(/^    \((['"])(.*?)\1, (['"])(.*)\3\),$/gm)].map(m => [m[2], m[4]].map((s, i) => m[i ? 3 : 1] === "'" ? s.replaceAll("\\'", "'") : s)); assert.equal(S.length, 10);
+  for (const [a, b] of S) { const n = model.split(a).length - 1; assert.ok(model.includes(b) || n === 1, `${n} of: ${a}`); } for (const k of ["anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails"]) assert.ok(swaps.includes(k + "&&") || swaps.includes(k + "?"), k), assert.ok(app.includes(`globalThis.${k} = `), k);
 });

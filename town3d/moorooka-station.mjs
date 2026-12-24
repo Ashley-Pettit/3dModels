@@ -40,6 +40,8 @@ export const ownStop = (x, z) => near(x, z, [[-1159.2, 172.6]], 0.6);
 export const ownMast = (x, z) => inside(ISLAND, x, z) || inside(P3ALL, x, z);
 export const ownTree = (x, z) => inside(YARD, x, z) || inside(P3ALL, x, z) || inside(PAD, x, z);
 export const ownPath = (x, z) => inside(YARD, x, z);
+// (and nobody strolls along the footpath behind the barriers)
+export const noStroll = (x, z) => x > -1210 && x < -1126 && z > 41 && z < 264 && (inside(YARD, x, z) || inside(ISLAND, x, z) || inside(P3ALL, x, z));
 const CUT = [50, 197];  // (the siding's z, from and to)
 export const rails = list => list.flatMap(([kind, d]) => { const P = Array.from({ length: d.length / 2 }, (_, i) => [d[i * 2], d[i * 2 + 1]]); if (kind || !P.some(([x, z]) => x === -12037 && z === 1557)) return [[kind, d]];
   const at = z => [Math.round(xAt(P.map(([a, b]) => [a / 10, b / 10]), z) * 10), z * 10]; return [[...P.filter(p => p[1] < CUT[0] * 10), at(CUT[0])], [at(CUT[1]), ...P.filter(p => p[1] > CUT[1] * 10)]].map(q => [kind, q.flat()]); });

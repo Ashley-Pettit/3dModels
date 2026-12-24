@@ -13,6 +13,7 @@ anOwnWay(x, z)    a path or footbridge, by the middle of its two ends
 anOwnFence(x, z)  a side or back fence, by its middle
 anOwnStop(x, z)   a bus stop, where town.json has it. It still takes its turn at the dice, so no other stop's shelter comes or goes
 anOwnMast(x, z)   a mast for the overhead wires
+anNoStroll(x, z)  where the people out walking don't go (they'd walk along the shut footpath, inside the fence)
 anRails(rails)    the tracks as they're drawn: given town.json's list, gives back the list to draw (the trains' own routes are a list of their own)
 """
 import sys
@@ -23,6 +24,7 @@ SWAPS = [
     ("if(d<1||e((c+f)/2,(h+u)/2))continue;", "if(d<1||e((c+f)/2,(h+u)/2)||globalThis.anOwnFence&&globalThis.anOwnFence((c+f)/2,(h+u)/2))continue;"),
     ("if(!M||n(d,m))continue;", "if(!M||n(d,m)||globalThis.anOwnStop&&globalThis.anOwnStop(d,m)&&(a(),!0))continue;"),
     ("if(!t.inside(p,g,6))continue;", "if(!t.inside(p,g,6)||globalThis.anOwnMast&&globalThis.anOwnMast(p,g))continue;"),
+    ("D=(A,F)=>C(A,F)||_(A,F)||c(A,F);this.strollers=new G1(", "D=(A,F)=>C(A,F)||_(A,F)||c(A,F)||!!(globalThis.anNoStroll&&globalThis.anNoStroll(A,F));this.strollers=new G1("),
     ("for(const[u,d]of i.rails){", "for(const[u,d]of globalThis.anRails?globalThis.anRails(i.rails):i.rails){"),
     ("for(const a of t.stations){", "for(const a of t.stations){if(globalThis.anShut&&globalThis.anShut(a.p[0]/10,a.p[1]/10))continue;"),
     ("for(const c of this.town.stations){", "for(const c of this.town.stations){if(globalThis.anShut&&globalThis.anShut(c.p[0]/10,c.p[1]/10))continue;"),
