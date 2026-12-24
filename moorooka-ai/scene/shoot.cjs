@@ -25,9 +25,9 @@ await p.evaluate(setup);
 const save=(n,u)=>fs.writeFileSync(OUT+'/'+n,Buffer.from(u.split(',')[1],'base64'));
 await p.evaluate(()=>{const S=__S,C=__C,R=__R,T=THREE;window.sunL=S.children.find(o=>o.type==='DirectionalLight');window.hemi=S.children.find(o=>o.type==='HemisphereLight');window.skyM=S.children.find(o=>o.renderOrder===-10);
 window.LOOKS={dawn:{t:720,sun:[.75,.34,-.5],c:'#ffc58c',i:3.4,sky:'#b7b6e6',gr:'#6b5a66',h:1.15},day:{t:720,sun:[.45,.8,-.5],c:'#fff1d8',i:3.3,sky:'#cfe4ff',gr:'#7d8068',h:1.2},dusk:{t:720,sun:[-.8,.3,-.35],c:'#ff8f4d',i:3.3,sky:'#8a74d8',gr:'#5a3a5e',h:.95},night:{t:1260}};
-window.shotA=(v,f,W,H,look,o={})=>{const L=LOOKS[look];setTime(L.t);aim(v,f,W,H);if(o.after)o.after();const keep=[sunL.color.clone(),sunL.intensity,sunL.position.clone(),hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];
+window.shotA=(v,f,W,H,look,o={})=>{const L={...LOOKS[look],...(o.sun&&LOOKS[look].sun?{sun:o.sun}:{})};setTime(L.t);aim(v,f,W,H);if(o.after)o.after();const keep=[sunL.color.clone(),sunL.intensity,sunL.position.clone(),hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];
  S.traverse(q=>{if(q.isMesh&&!q.material.isMeshBasicMaterial&&!q.userData.shd){q.userData.shd=1;if(!/terrain|ground/.test(q.name))q.castShadow=true;q.receiveShadow=true}});
- if(L.sun){sunL.color.set(L.c);sunL.intensity=L.i;hemi.color.set(L.sky);hemi.groundColor.set(L.gr);hemi.intensity=L.h;const cx=-214,cz=-440,d=new __C.position.constructor(...L.sun).normalize();sunL.target.position.set(cx,37,cz);sunL.target.updateMatrixWorld();sunL.position.set(cx+d.x*160,37+d.y*160,cz+d.z*160);sunL.castShadow=true;const s=sunL.shadow;s.mapSize.set(4096,4096);if(s.map){s.map.dispose();s.map=null}Object.assign(s.camera,{left:-75,right:75,top:75,bottom:-75,near:10,far:330});s.camera.updateProjectionMatrix();s.bias=-.0006;s.normalBias=.04;s.radius=2}else sunL.castShadow=false;
+ if(L.sun){sunL.color.set(L.c);sunL.intensity=L.i;hemi.color.set(L.sky);hemi.groundColor.set(L.gr);hemi.intensity=L.h;const[cx,cz]=o.at||[-214,-440],d=new __C.position.constructor(...L.sun).normalize();sunL.target.position.set(cx,37,cz);sunL.target.updateMatrixWorld();sunL.position.set(cx+d.x*160,37+d.y*160,cz+d.z*160);sunL.castShadow=true;const s=sunL.shadow;s.mapSize.set(4096,4096);if(s.map){s.map.dispose();s.map=null}Object.assign(s.camera,{left:-75,right:75,top:75,bottom:-75,near:10,far:330});s.camera.updateProjectionMatrix();s.bias=-.0006;s.normalBias=.04;s.radius=2}else sunL.castShadow=false;
  sunL.updateMatrixWorld();const was=skyM.visible;skyM.visible=!o.alpha;const hid=[];if(o.hide)S.traverse(q=>{if(o.hide(q)&&q.visible){q.visible=false;hid.push(q)}});R.setClearColor(0,0);R.clear();R.render(S,C);const u=R.domElement.toDataURL(o.alpha?'image/png':'image/jpeg',.9);skyM.visible=was;hid.forEach(q=>q.visible=true);
  sunL.color.copy(keep[0]);sunL.intensity=keep[1];sunL.position.copy(keep[2]);hemi.color.copy(keep[3]);hemi.groundColor.copy(keep[4]);hemi.intensity=keep[5];return u};
 window.V0=look(-209,38.7,-476,-214.4,41.6,-440)});
@@ -88,9 +88,10 @@ const inf=await p.evaluate(()=>{aim(V0,48,2600,1120);const pr=(x,y,z)=>{const v=
 fs.writeFileSync(OUT+'/info.json',JSON.stringify({...inf,cars:meta}));
 for(const k of ['night','day','dawn','dusk']){save('s-'+k+'.png',await p.evaluate(k=>(k==='dusk'?shotD:shotB)(V0,48,5200,2240,k,{alpha:true,after:()=>away()}),k));console.log(k)}
 }
-// the menu's picture of Moorooka in 3D: standing on the footpath across from Moorooka Square's corner, eyes 1.75 m up (Ash, 24 December 2026: "use a better
-// img, 1st person ground view"). ONLY=menu takes just these
-const MENU=process.env.MENU?JSON.parse(process.env.MENU):[[-206,-440,-221,-425,.13,66]];
-for(const[i,[x,z,tx,tz,pitch,fov]]of MENU.entries())for(const k of process.env.SKIES?process.env.SKIES.split(','):['day','dawn','dusk','night']){
- save(`m${i||''}-${k}.png`,await p.evaluate(([x,z,tx,tz,pitch,fov,k])=>{const v=[x,BS.town.model.groundAt(x,z)+1.75,z,Math.atan2(x-tx,z-tz),pitch];return(k==='dusk'?shotD:shotB)(v,fov,1440,848,k,{alpha:true,after:()=>away(),hide:q=>q===__sign||__sign.children.includes(q)})},[x,z,tx,tz,pitch,fov,k]));console.log('menu',i,k)}
+// Moorooka in 3D, from the footpath with your eyes 1.75 m up (Ash, 24 December 2026: "use a better img, 1st person ground view"): m is the menu's, across from
+// Moorooka Square's corner; r is the home page's, walking up the shops on Beaudesert Road
+// (the shops are dark at night, so the page shows the one at dusk). ONLY=menu takes just these
+const VIEWS=process.env.VIEWS?JSON.parse(process.env.VIEWS):[{n:'m',x:-206,z:-440,tx:-221,tz:-425,pitch:.13,fov:66,W:1440,H:848},{n:'r',x:-130.6,z:-259.2,tx:-98,tz:-194,pitch:.03,fov:60,W:2000,H:1200,at:[-112,-224],sun:[-.75,.5,-.15],skies:['day','dawn','dusk']}];
+for(const q of VIEWS)for(const k of process.env.SKIES?process.env.SKIES.split(','):q.skies||['day','dawn','dusk','night']){
+ save(`${q.n}-${k}.png`,await p.evaluate(([q,k])=>{const v=[q.x,BS.town.model.groundAt(q.x,q.z)+1.75,q.z,Math.atan2(q.x-q.tx,q.z-q.tz),q.pitch];return(k==='dusk'?shotD:shotB)(v,q.fov,q.W,q.H,k,{alpha:true,at:q.at,sun:q.sun,after:()=>away(),hide:o=>o===__sign||__sign.children.includes(o)})},[q,k]));console.log(q.n,k)}
 await b.close()})().catch(e=>{console.error(e);process.exit(1)});

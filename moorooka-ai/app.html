@@ -57,7 +57,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15.
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
 a{color:var(--accent-text)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg{flex:none}
 .col{max-width:780px;margin:0 auto;padding:0 20px}
@@ -162,7 +162,7 @@ svg{flex:none}
 .top .in{height:var(--top-h);display:flex;align-items:center;gap:6px;padding:0 8px}
 .top h1{flex:1;margin:0;font-size:15.5px;font-weight:600;text-align:center;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity var(--t)}
 .top h1 .mark{width:36px;height:29px}
-.icon-btn{width:40px;height:40px;border-radius:11px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
+.icon-btn{width:40px;height:40px;border-radius:4px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
 .icon-btn:hover{background:var(--surface)}
 .icon-btn svg{width:21px;height:21px}
 .top.scrolled{box-shadow:0 1px 0 var(--line)}
@@ -171,11 +171,11 @@ svg{flex:none}
 .main{min-height:100vh;min-height:100dvh}
 .sugs{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;gap:8px;overflow-x:auto;scrollbar-width:none;margin:20px -20px 0;padding:2px 20px 6px}
 .sugs::-webkit-scrollbar{display:none}
-.sug{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px 9px 12px;font-size:14.5px;color:var(--ink-2);white-space:nowrap;min-height:40px;transition:border-color var(--t),color var(--t),background var(--t)}
+.sug{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:9px 15px 9px 12px;font-size:14.5px;color:var(--ink-2);white-space:nowrap;min-height:40px;transition:border-color var(--t),color var(--t),background var(--t)}
 .sug svg{width:16px;height:16px;color:var(--accent-text)}
 .sug:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface)}
 .discover{margin-top:30px}
-.who{margin-top:26px;padding:18px 18px 14px;border-radius:18px;background:var(--accent-tint)}
+.who{margin-top:26px;padding:18px 18px 14px;border-radius:4px;background:var(--accent-tint)}
 .who h3{margin:0 0 6px;font-family:var(--display);font-size:20px;font-weight:650;letter-spacing:-.025em}
 .who p{margin:0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--ink-2)}
 .who .linkbtn{margin:4px 0 0;padding:10px 0;color:var(--accent-text);font-size:14.5px;font-weight:600}
@@ -183,7 +183,7 @@ svg{flex:none}
 .discover-h h3{margin:0;font-family:var(--display);font-size:20px;font-weight:650;letter-spacing:-.025em}
 .discover-h span{font-size:13px;color:var(--ink-3)}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.d-feature{grid-column:1/-1;position:relative;display:block;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:var(--surface);text-decoration:none;color:#fff;isolation:isolate}
+.d-feature{grid-column:1/-1;position:relative;display:block;border-radius:4px;overflow:hidden;aspect-ratio:16/9;background:var(--surface);text-decoration:none;color:#fff;isolation:isolate}
 .d-feature{transition:transform var(--t)}
 .d-feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 700ms var(--ease)}
 .d-feature:hover img{transform:scale(1.03)}
@@ -191,9 +191,9 @@ svg{flex:none}
 .d-cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;text-align:left}
 .d-cap b{display:block;font-family:var(--display);font-size:22px;font-weight:650;letter-spacing:-.025em;line-height:1.15}
 .d-cap span{display:block;font-size:13.5px;opacity:.9;margin-top:3px}
-.d-go{position:absolute;right:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#1C1917;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600}
+.d-go{position:absolute;right:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#1C1917;border-radius:4px;padding:6px 12px;font-size:12.5px;font-weight:600}
 .d-go svg{width:13px;height:13px}
-.d-card{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:16px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:14px;color:var(--ink);min-height:140px;text-decoration:none;transition:border-color var(--t),background var(--t),transform var(--t)}
+.d-card{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:16px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:14px;color:var(--ink);min-height:140px;text-decoration:none;transition:border-color var(--t),background var(--t),transform var(--t)}
 .d-card:hover{border-color:var(--line-2);background:var(--surface)}
 .d-card:active{transform:scale(.985)}
 .d-top{display:flex;align-items:center;justify-content:space-between}
@@ -202,7 +202,7 @@ svg{flex:none}
 .d-card .d{display:block;font-size:13px;color:var(--ink-3);line-height:1.38;margin-top:3px}
 
 /* ---------- brand / home button ---------- */
-.brand{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:4px 8px 4px 4px;border-radius:12px;color:inherit;font:inherit;font-family:var(--display);font-weight:650;letter-spacing:-.02em}
+.brand{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:4px 8px 4px 4px;border-radius:4px;color:inherit;font:inherit;font-family:var(--display);font-weight:650;letter-spacing:-.02em}
 @media (hover:hover){.brand:hover{background:color-mix(in srgb,currentColor 8%,transparent)}}
 .top h1 .brand{font-size:17px}
 
@@ -258,7 +258,7 @@ svg{flex:none}
 .joke span:last-child{color:#17703A}
 .hero[data-sky=dusk] .joke span{color:#17102B}
 .hero[data-sky=dusk] .joke span:last-child{color:#0B4526}
-.joke:focus-visible{outline:6px solid #1F7A55;outline-offset:-6px;border-radius:10px}
+.joke:focus-visible{outline:6px solid #1F7A55;outline-offset:-6px;border-radius:4px}
 .joke.flip span{animation:flap .62s var(--ease) both}
 .joke.flip span:nth-child(2){animation-delay:.09s}
 .joke.flip span:nth-child(3){animation-delay:.6s}
@@ -323,7 +323,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .aj-eg button:hover{text-decoration-color:#fff}
 /* bubbles in the sky: jobs and profiles, seen without scrolling */
 .bubbles{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px;text-shadow:none}
-.bub{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px 8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.16);color:#fff;font-size:14.5px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:background var(--t),transform var(--t)}
+.bub{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px 8px 12px;border-radius:4px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.16);color:#fff;font-size:14.5px;font-weight:600;letter-spacing:-.005em;white-space:nowrap;transition:background var(--t),transform var(--t)}
 .bub svg{width:16px;height:16px;flex:none}
 .bub:hover{background:rgba(255,255,255,.26)}
 .bub:active{transform:scale(.97)}
@@ -336,19 +336,19 @@ The same box sits on the home page and at the top of Local jobs. */
 .main.is-home .top:not(.scrolled) .icon-btn{color:#fff}
 .main.is-home .top:not(.scrolled) .icon-btn:hover{background:rgba(255,255,255,.14)}
 .skypick{display:flex;gap:6px;margin-top:6px}
-.skypick button{flex:1;border:1px solid var(--line-2);background:var(--card);border-radius:10px;min-height:40px;font-size:13.5px;font-weight:550}
+.skypick button{flex:1;border:1px solid var(--line-2);background:var(--card);border-radius:4px;min-height:40px;font-size:13.5px;font-weight:550}
 .skypick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
 /* ---------- composer ---------- */
 .composer{margin:40px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
 .main.is-empty .composer{display:none}
 .composer label{display:block;margin:0 0 10px;font-size:16px;font-weight:620;letter-spacing:-.015em}
-.cbox{display:flex;align-items:center;gap:6px;background:var(--card);border:1.500px solid var(--line-2);border-radius:14px;padding:5px 5px 5px 14px;transition:border-color var(--t),box-shadow var(--t)}
+.cbox{display:flex;align-items:center;gap:6px;background:var(--card);border:1.500px solid var(--line-2);border-radius:4px;padding:5px 5px 5px 14px;transition:border-color var(--t),box-shadow var(--t)}
 .cbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
 .cbox>svg{width:19px;height:19px;color:var(--ink-3)}
 .cbox textarea{flex:1 1 0;min-width:0;border:0;outline:0;resize:none;background:none;padding:10px 4px;min-height:44px;max-height:160px;font-size:16px;line-height:1.45;color:var(--ink)}
 .cbox textarea::placeholder{color:var(--ink-3)}
-.cgo{flex:none;border:0;border-radius:10px;min-height:44px;padding:9px 18px;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:600}
+.cgo{flex:none;border:0;border-radius:4px;min-height:44px;padding:9px 18px;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:600}
 .cgo:disabled{background:var(--surface-2);color:var(--ink-3)}
 .cgo.stop{background:var(--surface-2);color:var(--ink)}
 .cbtn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:none;color:var(--ink-2);transition:background var(--t),color var(--t),transform var(--t)}
@@ -380,18 +380,18 @@ The same box sits on the home page and at the top of Local jobs. */
 .md th{font-weight:600;color:var(--ink-2)}
 .places{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:16px -20px 2px;padding:2px 20px 6px;scroll-snap-type:x mandatory}
 .places::-webkit-scrollbar{display:none}
-.pcard{flex:none;width:248px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh-sm)}
+.pcard{flex:none;width:248px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:12px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh-sm)}
 .pcard .p-top{display:flex;gap:10px;align-items:center;border:0;background:none;padding:0;text-align:left;color:inherit}
-.pcard .p-top .tile{width:40px;height:40px;border-radius:11px}
+.pcard .p-top .tile{width:40px;height:40px;border-radius:4px}
 .pcard .p-top .tile svg{width:20px;height:20px}
 .pcard b{display:block;font-size:14.5px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
 .pcard small{display:-webkit-box;font-size:12.5px;color:var(--ink-3);line-height:1.35;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .p-acts{display:flex;gap:6px;margin-top:auto}
-.p-acts a,.p-acts button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:13px;font-weight:550;padding:7px 6px;min-height:34px;transition:background var(--t)}
+.p-acts a,.p-acts button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:4px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:13px;font-weight:550;padding:7px 6px;min-height:34px;transition:background var(--t)}
 .p-acts a:hover,.p-acts button:hover{background:var(--surface-2)}
 .p-acts svg{width:14px;height:14px}
 .acts{display:flex;gap:2px;margin:10px -8px 0}
-.acts button{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink-3);font-size:13px;padding:6px 9px;border-radius:8px;transition:background var(--t),color var(--t)}
+.acts button{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink-3);font-size:13px;padding:6px 9px;border-radius:4px;transition:background var(--t),color var(--t)}
 .acts button:hover{background:var(--surface);color:var(--ink)}
 .acts svg{width:15px;height:15px}
 .related{margin-top:20px;border-top:1px solid var(--line)}
@@ -403,14 +403,14 @@ The same box sits on the home page and at the top of Local jobs. */
 .rel svg{width:17px;height:17px;color:var(--ink-3)}
 .rel:hover{color:var(--accent-text)}
 .ans.err .md{color:var(--ink-2)}
-.retry{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:1px solid var(--line-2);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:550;color:var(--ink)}
+.retry{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:1px solid var(--line-2);background:var(--card);border-radius:4px;padding:7px 14px;font-size:13.5px;font-weight:550;color:var(--ink)}
 .retry svg{width:15px;height:15px;flex:none}
 
 /* ---------- explore pages ---------- */
 .page-head{padding:18px 0 16px}
 .page-head h2{margin:0;font-family:var(--display);font-size:32px;font-weight:680;letter-spacing:-.04em;line-height:1.05}
 .page-head p{margin:6px 0 0;color:var(--ink-3);font-size:15px}
-.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid transparent;border-radius:12px;padding:0 12px;height:42px;margin:0 0 12px;transition:border-color var(--t),background var(--t)}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid transparent;border-radius:4px;padding:0 12px;height:42px;margin:0 0 12px;transition:border-color var(--t),background var(--t)}
 .search:focus-within{background:var(--card);border-color:color-mix(in srgb,var(--accent) 55%,var(--line-2))}
 .search svg{width:17px;height:17px;color:var(--ink-3)}
 .search input{flex:1;border:0;outline:0;background:none;font-size:16px;min-width:0;color:var(--ink)}
@@ -418,14 +418,14 @@ The same box sits on the home page and at the top of Local jobs. */
 .filters{display:flex;gap:8px;margin:0 0 12px}
 .filters .search{flex:1;margin:0;min-width:0}
 .sel{position:relative;flex:none}
-.sel select{appearance:none;-webkit-appearance:none;height:42px;border:1px solid transparent;border-radius:12px;background:var(--surface);color:var(--ink);font-size:15px;padding:0 32px 0 12px;width:140px;text-overflow:ellipsis}
+.sel select{appearance:none;-webkit-appearance:none;height:42px;border:1px solid transparent;border-radius:4px;background:var(--surface);color:var(--ink);font-size:15px;padding:0 32px 0 12px;width:140px;text-overflow:ellipsis}
 .sel svg{position:absolute;right:10px;top:50%;width:15px;height:15px;margin-top:-7.5px;color:var(--ink-3);pointer-events:none}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 14px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:500;color:var(--ink-2);min-height:34px;white-space:nowrap;transition:background var(--t),border-color var(--t)}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:5px 12px;font-size:13.5px;font-weight:500;color:var(--ink-2);min-height:34px;white-space:nowrap;transition:background var(--t),border-color var(--t)}
 .chip:hover{background:var(--surface)}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.list{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--sh-sm)}
+.list{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card);box-shadow:var(--sh-sm)}
 .cell{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:none;text-align:left;color:var(--ink);transition:background var(--t)}
 .cell + .cell::before{content:"";position:absolute;top:0;right:0;left:66px;height:1px;background:var(--line)}
 .cell:hover{background:var(--surface)}
@@ -434,7 +434,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .cell .s{display:block;font-size:13px;color:var(--ink-3);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell .chev{width:15px;height:15px;color:var(--ink-3)}
 .cell.done .t{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line-2)}
-.tile{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--tl);background:color-mix(in srgb,var(--tl) 11%,transparent)}
+.tile{width:40px;height:40px;border-radius:4px;display:grid;place-items:center;flex:none;color:var(--tl);background:color-mix(in srgb,var(--tl) 11%,transparent)}
 .tile svg{width:20px;height:20px}
 .group-h{margin:24px 2px 2px;font-size:16px;font-weight:600;letter-spacing:-.015em}
 .group-n{margin:0 2px 10px;color:var(--ink-3);font-size:13.5px}
@@ -452,7 +452,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .meet-lead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 18px}
 .meet-lead .btn{flex:none}
 .meet-safe{margin:0;flex:1;min-width:230px;font-size:13px;color:var(--ink-3);line-height:1.5}
-.pitch{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px 14px;color:var(--ink);box-shadow:var(--sh-sm);transition:border-color var(--t),background var(--t),transform var(--t)}
+.pitch{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:13px 14px;color:var(--ink);box-shadow:var(--sh-sm);transition:border-color var(--t),background var(--t),transform var(--t)}
 .pitch:hover{border-color:var(--line-2);background:var(--surface)}
 .pitch:active{transform:scale(.99)}
 .pitch .px{flex:1;min-width:0}
@@ -460,55 +460,50 @@ The same box sits on the home page and at the top of Local jobs. */
 .pitch .d{display:block;font-size:13px;color:var(--ink-3);line-height:1.45;margin-top:2px}
 .pitch .go{flex:none;width:16px;height:16px;color:var(--ink-3)}
 .starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.starters button{border:1px dashed var(--line-2);background:none;border-radius:999px;padding:6px 12px;font-size:13px;min-height:38px;color:var(--ink-2)}
+.starters button{border:1px dashed var(--line-2);background:none;border-radius:4px;padding:6px 12px;font-size:13px;min-height:38px;color:var(--ink-2)}
 .starters button:hover{border-style:solid;background:var(--surface)}
 .field .lab-hint{margin-top:3px;display:block;font-size:12.5px;font-weight:400;color:var(--ink-3);line-height:1.45}
 .people{display:grid;gap:12px;grid-template-columns:1fr}
-.person{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh-sm);padding:15px 16px;display:flex;flex-direction:column}
+.person{border:1px solid var(--line);border-radius:4px;background:var(--card);box-shadow:var(--sh-sm);padding:15px 16px;display:flex;flex-direction:column}
 .person.mine{border-color:color-mix(in srgb,var(--accent) 42%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--card))}
 .person .ph{display:flex;align-items:center;gap:11px}
 .person .av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:650;font-size:17px;color:var(--accent-ink);background:var(--accent)}
 .person .nm{flex:1;min-width:0}
 .person .nm b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
 .person .nm span{display:block;font-size:13px;color:var(--ink-3)}
-.person .yours{flex:none;border:1px solid var(--line-2);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.person .yours{flex:none;border:1px solid var(--line-2);border-radius:4px;padding:3px 9px;font-size:11.5px;font-weight:600;color:var(--ink-3)}
 .person .ab{margin:11px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere}
 .person .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.person .tg span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--ink-2)}
+.person .tg span{border:1px solid var(--line);border-radius:4px;padding:3px 10px;font-size:12.5px;color:var(--ink-2)}
 .person .wh{margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-2);line-height:1.55}
 .person .wh b{display:block;font-size:11.5px;font-weight:600;color:var(--ink-3);letter-spacing:.02em;text-transform:uppercase;margin-bottom:3px}
 .person .pa{display:flex;gap:4px;margin:12px -10px 0;padding-top:4px}
-.person .pa button{border:0;background:none;color:var(--ink-3);font-size:13px;font-weight:500;padding:7px 10px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.person .pa button{border:0;background:none;color:var(--ink-3);font-size:13px;font-weight:500;padding:7px 10px;border-radius:4px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
 .person .pa button svg{width:14px;height:14px}
 .person .pa button:hover{background:var(--surface);color:var(--ink)}
 .person .pa .grow{flex:1}
 /* ---------- local jobs: jobs people want done, and services people offer ---------- */
-.seg{display:flex;gap:4px;background:var(--surface);border-radius:12px;padding:4px;margin:0 0 12px}
-.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:38px;font-size:14px;font-weight:550;color:var(--ink-2);padding:6px 8px}
+.seg{display:flex;gap:4px;background:var(--surface);border-radius:4px;padding:4px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;border-radius:4px;min-height:38px;font-size:14px;font-weight:550;color:var(--ink-2);padding:6px 8px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh-sm)}
 /* The page opens on the same sky as home, so posting a job feels like part of the same place. */
 .seg .k{margin-left:5px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
 /* A job is a task, so it leads with the task's icon. A service is a person, so it leads with them. */
-.jobs-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.jobs-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr))}
 @media (hover:hover){.jk:not(.flat):hover{border-color:var(--line-2);box-shadow:var(--sh-md)}}
 .aj.wait .aj-box{position:relative;overflow:hidden}
 .aj.wait .aj-box::after,.jf-ask.wait::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#0F7A4D,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:slide 1.100s ease-in-out infinite}
 @keyframes slide{from{background-position:-60% 0}to{background-position:160% 0}}
 .aj-say{margin:2px 8px 8px 0;font-size:14.5px;line-height:1.45;color:#9A2F1E}
-.jf-ask{position:relative;overflow:hidden;display:flex;gap:6px;margin:0 0 20px;border:1.500px solid var(--line-2);border-radius:13px;padding:4px 4px 4px 14px;background:var(--card)}
+.jf-ask{position:relative;overflow:hidden;display:flex;gap:6px;margin:0 0 20px;border:1.500px solid var(--line-2);border-radius:4px;padding:4px 4px 4px 14px;background:var(--card)}
 .jf-ask:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
 .jf-ask input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--ink)}
-.jf-ask .btn{min-height:42px;border-radius:10px;padding:8px 14px}
+.jf-ask .btn{min-height:42px;border-radius:4px;padding:8px 14px}
 .jf-prev.wait{opacity:.5}
 .found{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px;font-size:15.5px;line-height:1.4;scroll-margin-top:calc(var(--top-h) + 14px)}
 .found b{font-weight:620}
-/* The board: green felt behind paper notices. Colours stay put in dark mode, as paper does. */
-.main.on-jobs{--felt:#1E4B3A;background:var(--felt);min-height:100dvh}
-.main.on-jobs .top{background:var(--felt);-webkit-backdrop-filter:none;backdrop-filter:none;color:#FFF9EC}
-.main.on-jobs .top.scrolled{box-shadow:0 1px 0 rgba(255,249,236,.16)}
-.main.on-jobs .top .icon-btn{color:#FFF9EC}
-.main.on-jobs .top .icon-btn:hover{background:rgba(255,249,236,.12)}
+/* The board: green felt behind paper notices. */
 .nboard{padding:10px 0 20px}
 .nb-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
 .nb-h h2{margin:0;font-family:var(--display);font-size:40px;font-weight:800;letter-spacing:-.05em;line-height:1;color:#FFF9EC}
@@ -534,34 +529,36 @@ The same box sits on the home page and at the top of Local jobs. */
 .nboard .jobs-empty p{color:#3F3A36}
 .nboard .jobs-empty .btn{background:#1C1917;color:#fff}
 .nboard .found,.nboard .found .linkbtn,.nboard .empty-list{color:#FFF9EC!important}
-.nboard .jobs-grid{gap:30px 26px}
+.nboard .jobs-grid{gap:24px 14px}
+@media (min-width:700px){.nboard .jobs-grid{gap:28px 20px}}
 .nt{position:relative;display:flex;flex-direction:column;color:#1C1917;filter:drop-shadow(0 1px 1px rgba(0,0,0,.28)) drop-shadow(0 7px 9px rgba(0,0,0,.2))}
 .jobs-grid .nt:nth-child(3n+1){transform:rotate(-.8deg)}
 .jobs-grid .nt:nth-child(3n+2){transform:rotate(.6deg)}
 .jobs-grid .nt:nth-child(3n){transform:rotate(-.3deg)}
-.nt::before{content:"";position:absolute;z-index:1;top:-11px;left:50%;width:86px;height:24px;margin-left:-43px;background:rgba(255,250,232,.78);transform:rotate(-2.500deg)}
-.jobs-grid .nt:nth-child(even)::before{left:34%;transform:rotate(3deg)}
+.nt::before{content:"";position:absolute;z-index:1;top:-9px;left:50%;width:58px;height:18px;margin-left:-29px;background:rgba(255,250,232,.78);transform:rotate(-2.500deg)}
+.jobs-grid .nt:nth-child(even)::before{left:36%;transform:rotate(3deg)}
 .nt-hit{position:absolute;inset:0;border:0;background:none;padding:0}
-.nt-in{flex:1;display:flex;flex-direction:column;background:var(--p);padding:26px 18px 16px}
-.nt-t{font-family:var(--display);font-size:29px;font-weight:800;letter-spacing:-.04em;line-height:1.02;overflow-wrap:anywhere;text-wrap:balance}
-.nt-d{margin:11px 0 0;font-size:16px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.nt-pr{margin:14px 0 0;font-family:var(--display);font-size:46px;font-weight:800;letter-spacing:-.055em;line-height:.95;font-variant-numeric:tabular-nums}
-.nt-pr small{margin-left:8px;font-family:var(--font);font-size:15px;font-weight:550;letter-spacing:0}
-.nt-pr em{font-style:normal;font-size:25px;letter-spacing:-.035em}
-.nt-foot{display:flex;align-items:flex-end;gap:12px;margin-top:auto;padding-top:14px}
-.nt-by{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.nt-in{flex:1;display:flex;flex-direction:column;background:var(--p);padding:18px 13px 12px}
+.nt-t{font-family:var(--display);font-size:19px;font-weight:800;letter-spacing:-.04em;line-height:1.06;overflow-wrap:break-word;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.nt-d{margin:7px 0 0;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.nt-pr{margin:9px 0 0;font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.nt-pr small{margin-left:5px;font-family:var(--font);font-size:12.5px;font-weight:550;letter-spacing:0;white-space:nowrap}
+.nt-pr em{font-style:normal;font-size:17px;letter-spacing:-.03em}
+.nt-foot{display:flex;flex-wrap:wrap;align-items:flex-end;gap:9px 10px;margin-top:auto;padding-top:10px}
+.nt-by{flex:1 1 84px;min-width:0;font-size:12.5px;line-height:1.35}
 .nt-by b{display:block;font-weight:650}
-.nt-go{position:relative;border:0;border-radius:3px;min-height:46px;padding:10px 16px;background:#1C1917;color:#fff;font-size:15.5px;font-weight:600;white-space:nowrap}
+.nt-go{position:relative;flex:1 0 auto;border:0;border-radius:3px;min-height:44px;padding:8px 12px;background:#1C1917;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
 .nt-go:active{transform:translateY(1px)}
-.nt-tabs{display:flex;gap:2px;height:52px;border-top:1.500px dashed rgba(28,25,23,.4);background:linear-gradient(var(--p),var(--p)) 0 0/100% 5px no-repeat}
+.nt-tabs{display:flex;gap:2px;height:36px;border-top:1.500px dashed rgba(28,25,23,.4);background:linear-gradient(var(--p),var(--p)) 0 0/100% 4px no-repeat}
 .nt-tabs i{flex:1;min-width:0;display:grid;place-items:center;background:var(--p);font-style:normal;overflow:hidden}
-.nt-tabs i span{writing-mode:vertical-rl;font-size:12.5px;font-weight:600;white-space:nowrap;line-height:1}
+.nt-tabs i span{writing-mode:vertical-rl;font-size:10px;font-weight:600;white-space:nowrap;line-height:1}
 .nt-tabs i.off{background:none}
 .nt-tabs i.off span{visibility:hidden}
+@media (min-width:700px){.nt-in{padding:20px 15px 13px}.nt-t{font-size:20px}.nt-go{flex:none;min-height:40px}}
 .nt.taken .nt-in>*{opacity:.5}
-.nt-stamp{position:absolute;right:16px;top:44%;padding:5px 14px 7px;border:4px solid #B3261E;color:#B3261E;font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1;transform:rotate(-9deg)}
+.nt-stamp{position:absolute;right:12px;top:42%;padding:4px 10px 5px;border:3px solid #B3261E;color:#B3261E;font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1;transform:rotate(-9deg)}
 .nt.flat .nt-d{display:block;white-space:pre-line}
-.nt.flat{margin:16px 0 6px}
+.nt.flat{margin:16px 0 6px;max-width:340px}
 .jv-top{margin:-4px 0 0;padding:20px 52px 20px 18px;background:var(--p);color:#1C1917}
 .jv-top h3{margin:0;font-family:var(--display);font-size:29px;font-weight:800;letter-spacing:-.04em;line-height:1.04;overflow-wrap:anywhere}
 .jv-top .jv-pr{font-weight:800;font-size:42px;letter-spacing:-.05em}
@@ -571,7 +568,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .jv-top.small h3{font-size:22px;letter-spacing:-.035em}
 .jv-top.small .jv-pr{margin-top:9px;font-size:30px}
 .jv-top.small .jv-pr em{font-size:18px}
-.jobs-empty{border:1px dashed var(--line-2);border-radius:18px;padding:30px 22px;text-align:center}
+.jobs-empty{border:1px dashed var(--line-2);border-radius:4px;padding:30px 22px;text-align:center}
 .jobs-empty b{display:block;font-family:var(--display);font-size:20px;font-weight:650;letter-spacing:-.025em}
 .jobs-empty p{margin:6px auto 0;max-width:36ch;font-size:15px;line-height:1.5;color:var(--ink-2)}
 .jobs-empty .btn{margin-top:16px}
@@ -584,7 +581,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .sheet[data-kind=form] .inner{flex:1 0 auto}
 .foot{position:sticky;bottom:0;z-index:2;margin:auto -20px 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .foot .row{display:flex;gap:10px}
-.foot .btn{min-height:50px;border-radius:14px;font-size:16px}
+.foot .btn{min-height:50px;border-radius:4px;font-size:16px}
 .foot .btn.primary{flex:1}
 .foot .btn.sq{width:50px;padding:0;flex:none}
 .foot .err-line{margin:0 0 10px}
@@ -598,26 +595,26 @@ The same box sits on the home page and at the top of Local jobs. */
 .jf-step .field{margin:0 0 20px}
 .jf-step .field>span,.jf-lab{display:block;margin:0 0 8px;font-size:15px;font-weight:600}
 .jf-lab i,.field>span i{font-style:normal;font-weight:400;color:var(--ink-3)}
-.jf-step .field input,.jf-step .field select{height:50px;border-radius:13px}
-.jf-step .field textarea{min-height:132px;border-radius:15px;padding:13px 15px;font-size:17px;line-height:1.45;resize:none;transition:border-color var(--t),box-shadow var(--t)}
+.jf-step .field input,.jf-step .field select{height:50px;border-radius:4px}
+.jf-step .field textarea{min-height:132px;border-radius:4px;padding:13px 15px;font-size:17px;line-height:1.45;resize:none;transition:border-color var(--t),box-shadow var(--t)}
 .jf-step .field input:focus,.jf-step .field select:focus,.jf-step .field textarea:focus,.money input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
 .jf-under{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-10px 0 18px;min-height:40px}
-.jf-under .btn{min-height:40px;padding:7px 14px 7px 11px;border-radius:999px;font-size:14px}
+.jf-under .btn{min-height:40px;padding:7px 14px 7px 11px;border-radius:4px;font-size:14px}
 .jf-under .cnt{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .starts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
-.starts button{border:1px solid var(--line-2);background:var(--card);border-radius:999px;min-height:40px;padding:7px 14px;font-size:14.5px;color:var(--ink-2)}
+.starts button{border:1px solid var(--line-2);background:var(--card);border-radius:4px;min-height:40px;padding:7px 14px;font-size:14.5px;color:var(--ink-2)}
 .starts button:hover{background:var(--surface)}
 .private{display:flex;gap:10px;margin:0;font-size:14px;line-height:1.5;color:var(--ink-3)}
 .private svg{width:17px;height:17px;margin-top:2px}
 .cats{display:flex;flex-wrap:wrap;gap:8px}
-.cats button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px 8px 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);font-size:14.5px;font-weight:500;color:var(--ink-2);transition:background var(--t),border-color var(--t),color var(--t)}
+.cats button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px 8px 11px;border-radius:4px;border:1px solid var(--line-2);background:var(--card);font-size:14.5px;font-weight:500;color:var(--ink-2);transition:background var(--t),border-color var(--t),color var(--t)}
 .cats button svg{width:16px;height:16px;color:var(--ink-3)}
 .cats button:hover{background:var(--surface)}
 .cats button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .cats button[aria-pressed=true] svg{color:inherit}
 .money{position:relative;flex:1 1 130px;min-width:0}
 .money::before{content:"$";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-family:var(--display);font-weight:650;font-size:19px;color:var(--ink-3)}
-.money input,.jf-step .field .money input{width:100%;height:50px;padding:0 14px 0 34px;border:1px solid var(--line-2);border-radius:13px;background:var(--card);color:var(--ink);font-family:var(--display);font-weight:650;font-size:19px;-moz-appearance:textfield;appearance:textfield}
+.money input,.jf-step .field .money input{width:100%;height:50px;padding:0 14px 0 34px;border:1px solid var(--line-2);border-radius:4px;background:var(--card);color:var(--ink);font-family:var(--display);font-weight:650;font-size:19px;-moz-appearance:textfield;appearance:textfield}
 .money input::-webkit-inner-spin-button{display:none}
 .money-row{display:flex;gap:10px}
 .money-row .seg{flex:1 1 170px;margin:0}
@@ -656,12 +653,12 @@ The same box sits on the home page and at the top of Local jobs. */
 .mj-h{margin:22px 2px 10px;font-size:16px;font-weight:620;letter-spacing:-.015em}
 .mj-h:first-child{margin-top:8px}
 /* what's coming up, on Things to do: a date where the other lists have a picture */
-.ev-d{flex:none;width:44px;border-radius:11px;padding:5px 0 6px;text-align:center;background:var(--accent-tint);color:var(--accent-text);font-size:11.5px;font-weight:600;line-height:1.15}
+.ev-d{flex:none;width:44px;border-radius:4px;padding:5px 0 6px;text-align:center;background:var(--accent-tint);color:var(--accent-text);font-size:11.5px;font-weight:600;line-height:1.15}
 .ev-d b{display:block;font-size:19px;font-weight:680;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
 #evBox .cell{gap:13px}
 #evBox .cell + .cell::before{left:71px}
 #evBox .cell .s{white-space:normal}
-.ev-big{display:flex;align-items:center;gap:15px;width:100%;margin:0 0 16px;padding:16px;border:0;border-radius:18px;background:#17684A;color:#fff;text-align:left;box-shadow:var(--sh-sm)}
+.ev-big{display:flex;align-items:center;gap:15px;width:100%;margin:0 0 16px;padding:16px;border:0;border-radius:4px;background:#17684A;color:#fff;text-align:left;box-shadow:var(--sh-sm)}
 .ev-big .ev-d{width:56px;padding:8px 0 9px;background:#fff;color:#17684A;font-size:13px}
 .ev-big .ev-d b{font-size:25px}
 .ev-big .t{display:block;font-family:var(--display);font-size:21px;font-weight:660;letter-spacing:-.025em;line-height:1.15}
@@ -670,13 +667,12 @@ The same box sits on the home page and at the top of Local jobs. */
 .ev-fine a{color:var(--accent-text)}
 .ev-any{margin-top:26px}
 @media (min-width:700px){
-  .jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jobs-grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
   .aj .bubbles{width:max-content;max-width:calc(100vw - 60px)}
   .aj-eg{flex-wrap:wrap;overflow:visible;margin:12px 0 0;padding:0}
   .aj-eg button:nth-child(n+3){display:none}
 }
 @media (min-width:900px){
-  #p-jobs .col{max-width:960px}
   .sheet[data-kind=form]{width:560px;height:min(84vh,720px)}
   .aj .bubbles{max-width:calc(100vw - var(--side-w) - 60px)}
 }
@@ -685,7 +681,7 @@ The same box sits on the home page and at the top of Local jobs. */
   .sheet[data-kind=view]{max-height:92vh}
 }
 /* jobs in the chat: a draft post to check and post, or matching posts from Local jobs */
-.jchat{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh-sm);padding:14px 15px;margin-top:14px}
+.jchat{border:1px solid var(--line);border-radius:4px;background:var(--card);box-shadow:var(--sh-sm);padding:14px 15px;margin-top:14px}
 .jchat.done{background:var(--accent-tint);border-color:transparent}
 .jchat .jc-top{display:flex;align-items:flex-start;gap:11px}
 .jchat .jc-top .tile{width:40px;height:40px;flex:none}
@@ -698,9 +694,9 @@ The same box sits on the home page and at the top of Local jobs. */
 .jchat .jc-pr small{display:block;font-family:inherit;font-size:11.5px;font-weight:500;color:var(--ink-3)}
 .jchat .jc-d{margin:10px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
 .jchat .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.jchat .tg span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--ink-2)}
+.jchat .tg span{border:1px solid var(--line);border-radius:4px;padding:3px 10px;font-size:12.5px;color:var(--ink-2)}
 .jchat .jc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.jchat .jc-acts .btn{flex:1 1 auto;min-height:48px;border-radius:13px;font-size:15.5px}
+.jchat .jc-acts .btn{flex:1 1 auto;min-height:48px;border-radius:4px;font-size:15.5px}
 .jchat .jc-list{display:flex;flex-direction:column;margin-top:8px}
 .jchat .jc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .jchat .jc-row:first-child{border-top:0}
@@ -712,15 +708,15 @@ The same box sits on the home page and at the top of Local jobs. */
 .jchat .jc-open .jc-pr{font-size:15px}
 .jchat .jc-row .btn{flex:none;min-height:38px;padding:7px 12px;font-size:13.5px}
 @media (max-width:420px){.jchat .jc-row{flex-wrap:wrap}.jchat .jc-row .btn{flex:1 1 100%}}
-.reply{border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin:10px 0 0;background:var(--card)}
+.reply{border:1px solid var(--line);border-radius:4px;padding:12px 13px;margin:10px 0 0;background:var(--card)}
 .reply .rh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .reply .rh b{font-size:15px}
 .reply .rh span{font-size:12.5px;color:var(--ink-3)}
 .reply p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere}
 .reply .ct{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.reply .ct a{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:var(--accent-tint);color:var(--accent-text);font-size:13.5px;font-weight:550;text-decoration:none;min-height:36px}
+.reply .ct a{display:inline-flex;align-items:center;gap:6px;border-radius:4px;padding:6px 12px;background:var(--accent-tint);color:var(--accent-text);font-size:13.5px;font-weight:550;text-decoration:none;min-height:36px}
 .reply .ct a svg{width:14px;height:14px}
-.reply .shr{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 10px 10px 12px;border-radius:12px;background:var(--surface);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.reply .shr{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 10px 10px 12px;border-radius:4px;background:var(--surface);font-size:13.5px;line-height:1.45;color:var(--ink-2)}
 .mp .reply .shr{background:var(--card)}
 .reply .shr svg{width:17px;height:17px;color:var(--accent-text)}
 .reply .shr span{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
@@ -738,18 +734,18 @@ The same box sits on the home page and at the top of Local jobs. */
 .ai-help .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
 .ai-help small{font-size:12.5px;color:var(--ink-3)}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-.pick button{border:1px solid var(--line-2);background:var(--card);border-radius:999px;padding:6px 13px;font-size:13.5px;min-height:38px;color:var(--ink-2);text-align:left}
+.pick button{border:1px solid var(--line-2);background:var(--card);border-radius:4px;padding:6px 13px;font-size:13.5px;min-height:38px;color:var(--ink-2);text-align:left}
 .pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .pick button small{display:block;font-size:11.5px;opacity:.7}
-.field textarea{width:100%;min-height:98px;border-radius:11px;border:1px solid var(--line-2);padding:10px 14px;font-size:16px;font-family:inherit;line-height:1.5;background:var(--card);color:var(--ink);resize:vertical}
-.field select{width:100%;height:44px;border-radius:11px;border:1px solid var(--line-2);padding:0 11px;font-size:16px;background:var(--card);color:var(--ink)}
+.field textarea{width:100%;min-height:98px;border-radius:4px;border:1px solid var(--line-2);padding:10px 14px;font-size:16px;font-family:inherit;line-height:1.5;background:var(--card);color:var(--ink);resize:vertical}
+.field select{width:100%;height:44px;border-radius:4px;border:1px solid var(--line-2);padding:0 11px;font-size:16px;background:var(--card);color:var(--ink)}
 .field .cnt{float:right;font-weight:400;color:var(--ink-3)}
 .check-row{display:flex;gap:11px;align-items:flex-start;margin:16px 0 0;font-size:14px;color:var(--ink-2);line-height:1.5}
 .check-row input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
-.warn{margin:14px 0 0;background:var(--accent-tint);color:var(--accent-text);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55}
+.warn{margin:14px 0 0;background:var(--accent-tint);color:var(--accent-text);border-radius:4px;padding:11px 13px;font-size:13.5px;line-height:1.55}
 .warn b{display:block;margin-bottom:2px}
-.err-line{margin:14px 0 0;background:var(--surface);color:var(--ink-2);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55}
-.progress{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin-bottom:18px;box-shadow:var(--sh-sm)}
+.err-line{margin:14px 0 0;background:var(--surface);color:var(--ink-2);border-radius:4px;padding:11px 13px;font-size:13.5px;line-height:1.55}
+.progress{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:14px;margin-bottom:18px;box-shadow:var(--sh-sm)}
 .ring{width:48px;height:48px;flex:none}
 .progress .ptxt{flex:1;min-width:0}
 .progress b{display:block;font-size:15px;font-weight:600}
@@ -759,7 +755,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .check svg{width:27px;height:27px;padding:6px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--line-2);color:transparent;transition:background var(--t),border-color var(--t),transform var(--t)}
 .check:active svg{transform:scale(.88)}
 .check[aria-checked=true] svg{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:10px 16px;font-weight:550;font-size:14.5px;min-height:44px;text-decoration:none;white-space:nowrap;transition:background var(--t),transform var(--t)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:4px;padding:10px 16px;font-weight:550;font-size:14.5px;min-height:44px;text-decoration:none;white-space:nowrap;transition:background var(--t),transform var(--t)}
 .btn svg{width:17px;height:17px}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -771,6 +767,166 @@ The same box sits on the home page and at the top of Local jobs. */
 .page{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .page-chat{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 
+/* ---------- every page is a place in the suburb: the shops' wall, a hall's enamel signs, the noticeboard, a stamp card, name tags ----------
+   Each has its own flat ground, the way each part of the 3D town does, with cream boards standing on it. */
+.main.on-page{--ground:#1E4B3A;--on:#FFF9EC;--on-2:rgba(255,249,236,.84);--rule:rgba(255,249,236,.16);--hot:#F0663A;background:var(--ground);min-height:100dvh}
+.main[data-page=community]{--ground:#651B30}                                                             /* Queensland maroon */
+.main[data-page=todo]{--ground:#46357C}                                                                  /* jacarandas */
+.main[data-page=local]{--ground:#E6DAC1;--on:#1C1917;--on-2:#554C41;--rule:rgba(28,25,23,.14)}           /* a rendered shop wall */
+.main[data-page=meet]{--ground:#FFC72E;--on:#1C1917;--on-2:#493808;--rule:rgba(28,25,23,.16)}
+.main.on-page .top{background:var(--ground);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--on)}
+.main.on-page .top.scrolled{box-shadow:0 1px 0 var(--rule)}
+.main.on-page .top .icon-btn{color:var(--on)}
+.main.on-page .top .icon-btn:hover{background:var(--rule)}
+.on-page .page-head{padding:12px 0 18px}
+.on-page .page-head h2{font-size:40px;font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--on)}
+.on-page .page-head p{margin-top:9px;max-width:52ch;color:var(--on-2);line-height:1.45}
+.on-page .note,.on-page .count,.on-page .fine{color:var(--on-2)}
+.on-page .note{max-width:72ch;margin-top:28px}
+.on-page .note a,.on-page .fine a{color:var(--on)}
+.on-page .list{border:0;border-radius:3px;background:#FFF9EC;box-shadow:0 1px 1px rgba(0,0,0,.2),0 5px 10px rgba(0,0,0,.13)}
+.on-page .cell{min-height:52px;padding:9px 14px;cursor:pointer}
+.on-page .cell + .cell::before{left:14px;right:14px;background:rgba(28,25,23,.12)}
+.on-page .cell .s{color:#5B5349}
+.on-page .cell .t{font-weight:600}
+.on-page .cell .chev{color:#8A8073}
+.on-page .cell .ln{flex:none;width:20px;height:20px;color:var(--lc,#1C1917)}
+.on-page .empty-list{color:var(--on)}
+.on-page .list .empty-list{color:#1C1917}
+/* the ways to narrow a page down are plain words, underlined when they're on, as they are on the noticeboard */
+.on-page .chips{gap:4px 18px;padding-bottom:12px}
+.on-page .chip,.on-page .chip:hover{border:0;border-radius:0;background:none;min-height:44px;padding:0;font-size:15.5px;font-weight:500;color:var(--on-2)}
+.on-page .chip[aria-pressed=true]{background:none;color:var(--on);font-weight:650;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.on-page .search,.on-page .sel select{height:46px;border:0;border-radius:4px;background:#FFFDF7;color:#1C1917;box-shadow:0 1px 1px rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.08)}
+.on-page .search:focus-within,.on-page .sel select:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+/* Local businesses: a row of shops, one for each kind, each under its own awning */
+.shops{display:grid;gap:22px 20px;align-items:start}
+.shop{position:relative;min-width:0;filter:drop-shadow(0 1px 1px rgba(60,40,10,.2)) drop-shadow(0 6px 9px rgba(60,40,10,.14))}
+.on-page .shop .list{box-shadow:none;border-radius:0 0 3px 3px;padding-top:15px}
+.fascia{display:flex;align-items:baseline;gap:10px;width:100%;margin:0;border:0;border-radius:3px 3px 0 0;padding:11px 14px 9px;background:var(--aw);color:#fff;text-align:left}
+.fascia h3{flex:1;margin:0;font-family:var(--display);font-size:20px;font-weight:750;letter-spacing:-.035em;line-height:1.1}
+.fascia span{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.shop .aw{position:absolute;z-index:1;left:0;right:0;height:13px;pointer-events:none;
+  background:radial-gradient(circle at 50% 0,var(--aw) 0 9.5px,transparent 10px) 0 2px/40px 11px repeat-x,radial-gradient(circle at 50% 0,var(--aw-2) 0 9.5px,transparent 10px) 20px 2px/40px 11px repeat-x,linear-gradient(90deg,var(--aw) 50%,var(--aw-2) 50%) 10px 0/40px 3px repeat-x}
+.shop .cell{min-height:46px;padding-block:7px}
+.shop .cell .ln{color:var(--aw)}
+.shop .cell .t{font-size:15px}
+.on-page .shop .more{border-top:1px solid rgba(28,25,23,.12);color:var(--aw);font-weight:650;min-height:44px}
+.shop.wide .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.shop.wide .cell::before{display:none}
+.shop.wide .cell{border-bottom:1px solid rgba(28,25,23,.1)}
+/* Community: enamel signs, with the numbers to ring on them */
+.dirs{display:grid;gap:18px;align-items:start}
+.dir{background:#FFF9EC;border-radius:5px;padding:18px 18px 12px;color:#1C1917;outline:1.500px solid rgba(101,27,48,.62);outline-offset:-7px;box-shadow:0 1px 1px rgba(0,0,0,.25),0 6px 12px rgba(0,0,0,.18)}
+.dir h3{margin:0;font-family:var(--display);font-size:22px;font-weight:780;letter-spacing:-.04em;line-height:1.1;color:#651B30}
+.dir>p{margin:4px 0 8px;font-size:13.5px;line-height:1.4;color:#5B5349}
+.on-page .dir .cell{padding:9px 2px}
+.on-page .dir .cell::before{left:0;right:0}
+.dir .cell .s{white-space:normal}
+.dir .cell .ln{color:#651B30}
+.dir .lvl{flex:none;width:58px;padding:5px 0 6px;border-radius:3px;background:#651B30;color:#FFF9EC;font-size:12px;font-weight:650;line-height:1;text-align:center}
+.dir .ring-n{display:inline-block;margin:1px 0 -3px;padding:3px 0;font-size:14.5px;font-weight:650;color:#651B30;text-underline-offset:3px;font-variant-numeric:tabular-nums}
+.sos{display:grid;grid-template-columns:repeat(3,1fr);margin:8px -5px -1px;border-radius:2px;background:#B3261E;color:#fff}
+.sos a{display:block;padding:10px 4px 11px;text-align:center;color:#fff;text-decoration:none;font-size:12.5px;line-height:1.25}
+.sos a+a{box-shadow:-1px 0 0 rgba(255,255,255,.3)}
+.sos b{display:block;font-family:var(--display);font-size:21px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.on-page .pitch{margin:0 0 20px;padding:10px 14px;border:0;border-radius:3px;background:#FFC72E;color:#1C1917;box-shadow:0 1px 1px rgba(0,0,0,.25),0 5px 10px rgba(0,0,0,.16);gap:12px}
+.on-page .pitch .d{color:#493808}
+.on-page .pitch .go,.on-page .pitch .ln{flex:none;color:#1C1917}
+.on-page .pitch .ln{width:22px;height:22px}
+.on-page .pitch b{font-size:16px;font-weight:700}
+/* Things to do: a ticket for the big one, tear-off calendar pages, and a stamp card */
+.on-page .mj-h{margin:0 0 10px;font-family:var(--display);font-size:23px;font-weight:750;letter-spacing:-.035em;color:var(--on)}
+.on-page .ev-d{width:46px;padding:0 0 4px;border-radius:4px;overflow:hidden;background:#fff;color:#1C1917;box-shadow:0 0 0 1px rgba(28,25,23,.14),0 1px 2px rgba(0,0,0,.14);font-size:11.5px;font-weight:700}
+.on-page .ev-d u{display:block;margin-bottom:3px;padding:3px 0 4px;background:#C23A25;color:#fff;text-decoration:none}
+.on-page .ev-d b{font-family:var(--display);font-size:21px;font-weight:800}
+.on-page .ev-d.wk u{background:#46357C}
+.on-page .ev-d.wk b{font-size:17px;line-height:1.3}
+.on-page .ev-big{max-width:560px;margin:0 0 10px;padding:14px 20px 14px 16px;border-radius:0;gap:0;background:#F0663A;color:#1C1917;box-shadow:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));
+  -webkit-mask:radial-gradient(circle 8px at 87px 0,transparent 97%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 8px at 87px 100%,transparent 97%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 8px at 87px 0,transparent 97%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 8px at 87px 100%,transparent 97%,#000) 0 100%/100% 51% no-repeat}
+.on-page .ev-big:hover{background:#F3764D}
+.on-page .ev-big .ev-d{width:54px;padding:0 0 6px;box-shadow:none;margin-right:34px;overflow:hidden}
+.on-page .ev-big .ev-d b{font-size:26px}
+.on-page .ev-big::before{content:"";position:absolute;left:86px;top:14px;bottom:14px;border-left:2px dashed rgba(28,25,23,.45)}
+.on-page .ev-big{position:relative}
+.on-page .ev-big .t{font-size:22px;font-weight:800;letter-spacing:-.04em}
+.on-page .ev-big .s{margin-top:3px;color:#1C1917}
+.ev-cols{display:grid;gap:26px 24px;align-items:start}
+.on-page #evBox .cell + .cell::before{left:14px}
+.on-page .more{border-top-color:rgba(28,25,23,.12);color:#46357C;font-weight:650}
+.stamps{margin:34px 0 0;padding:16px 16px 6px;border-radius:5px;background:#FFF9EC;color:#1C1917;box-shadow:0 1px 1px rgba(0,0,0,.25),0 6px 12px rgba(0,0,0,.18)}
+.st-h{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.st-h>span{flex:1;min-width:150px}
+.st-h h3{margin:0;font-family:var(--display);font-size:23px;font-weight:780;letter-spacing:-.04em;line-height:1.1}
+.st-h small{display:block;margin-top:3px;font-size:14px;color:#5B5349}
+.on-page .st-h .btn{border-radius:4px;background:#1C1917;color:#fff}
+.st-row{display:grid;grid-template-columns:repeat(var(--half),1fr);gap:7px;max-width:420px;margin:14px 0 4px}
+.st-row i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:1.500px dashed rgba(28,25,23,.36);font-style:normal;font-size:13px;font-weight:600;color:#6F665A;font-variant-numeric:tabular-nums}
+.st-row i.on{border:0;background:#FFC72E;transform:rotate(var(--r))}
+.st-row .mark{width:78%;height:auto}
+.stamps .chips{padding-bottom:0}
+.on-page .stamps .chip{color:#5B5349}
+.on-page .stamps .chip[aria-pressed=true]{color:#1C1917}
+.on-page .stamps .list{box-shadow:none;border-radius:0}
+.on-page .stamps .cell{padding-inline:0}
+.stamps .check{margin-right:-3px;width:36px}
+.on-page .stamps .list{overflow:visible}
+.on-page .stamps .cell::before{left:0;right:0}
+.on-page .stamps .ln{color:#46357C}
+.on-page .stamps .empty-list{color:#5B5349}
+.on-page .cell.done .t{color:#1C1917;text-decoration:none}
+.on-page .check svg{border:1.500px dashed rgba(28,25,23,.42)}
+.on-page .check[aria-checked=true] svg{border:0;background:#FFC72E;color:#1C1917}
+/* Meet locals: the name tags you stick on at a do */
+.on-page .meet-lead .btn{border-radius:4px;background:#1C1917;color:#fff}
+.on-page .meet-safe{color:var(--on-2);font-size:14px}
+.on-page .people{gap:18px;align-items:start}
+.on-page .person{border:0;border-radius:12px;overflow:hidden;padding:0 16px 8px;background:#fff;color:#1C1917;box-shadow:0 1px 1px rgba(80,50,0,.25),0 6px 12px rgba(80,50,0,.18)}
+.on-page .person:nth-child(3n+1){transform:rotate(-.6deg)}
+.on-page .person:nth-child(3n+2){transform:rotate(.5deg)}
+.tag-h{margin:0 -16px;padding:9px 16px 10px;background:var(--th,#0F7A4D);color:#fff;text-align:center;font-family:var(--display);font-size:19px;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.tag-n{padding:16px 0 13px;text-align:center;font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:-.045em;line-height:1;overflow-wrap:anywhere}
+.tag-n small{display:block;margin-top:7px;font-family:var(--font);font-size:13.5px;font-weight:500;letter-spacing:0;color:#5B5349;line-height:1.3}
+.on-page .person .ab{margin:0;padding-top:12px;border-top:1px solid rgba(28,25,23,.14);color:#1C1917}
+.on-page .person .tg span{border-color:rgba(28,25,23,.2);border-radius:3px;color:#1C1917}
+.on-page .person .wh{border-top-color:rgba(28,25,23,.14)}
+.on-page .person .wh b{font-size:13px;text-transform:none;letter-spacing:0;color:#5B5349}
+.person.blank{max-width:330px;padding-bottom:18px}
+.person.blank .tag-n{color:#B9AE9E}
+.person.blank p{margin:0;padding-top:12px;border-top:2px dashed rgba(28,25,23,.25);font-size:15px;line-height:1.5;text-align:center}
+.meet-cols{display:grid;gap:30px 28px;align-items:start}
+.spots{padding:16px 16px 6px;border-radius:4px;background:#FFF9EC;color:#1C1917;box-shadow:0 1px 1px rgba(80,50,0,.25),0 6px 12px rgba(80,50,0,.18)}
+.spots h3{margin:0;font-family:var(--display);font-size:21px;font-weight:780;letter-spacing:-.04em;line-height:1.1}
+.spots>p{margin:4px 0 6px;font-size:13.5px;color:#5B5349}
+.on-page .spots .cell{min-height:48px;padding:8px 0;text-decoration:none}
+.on-page .spots .cell::before{left:0;right:0}
+@media (min-width:700px){
+  .shops{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop.wide{grid-column:1/-1}
+  .on-page .people{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+  .on-page .person.blank{width:330px}
+  .on-page .stamps .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  .on-page .stamps .cell::before{top:auto;bottom:0;display:block;content:"";position:absolute;height:1px;background:rgba(28,25,23,.12)}
+  .st-row{grid-template-columns:repeat(var(--all),1fr);max-width:none;gap:8px}
+  .st-row i{max-width:46px}
+}
+@media (min-width:900px){
+  .on-page .page:not([hidden]) .col{max-width:1100px;padding:0 32px}
+  .on-page .page-head{padding-top:32px}
+  .on-page .chips{flex-wrap:wrap}
+  .on-page .chips .chip{min-height:36px}
+  .ev-cols,.dirs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meet-cols{grid-template-columns:minmax(0,1fr) 330px}
+  .on-page .meet-cols .people{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .com-top{display:flex;align-items:center;gap:32px}
+  .com-top .page-head{flex:1}
+  .on-page .com-top .pitch{flex:none;width:min(400px,42%);margin:18px 0 0}
+}
+@media (min-width:1180px){
+  .shops,.dirs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .on-page .stamps .list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 /* ---------- sheet ---------- */
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:50;opacity:0;pointer-events:none;transition:opacity var(--t)}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -781,7 +937,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .sheet .close svg{width:15px;height:15px}
 .sheet .inner{padding:12px 20px 16px}
 .sh-top{display:flex;gap:13px;align-items:center;margin:6px 40px 14px 0}
-.sh-top .tile{width:52px;height:52px;border-radius:14px}
+.sh-top .tile{width:52px;height:52px;border-radius:4px}
 .sh-top .tile svg{width:25px;height:25px}
 .sheet h3{margin:0;font-family:var(--display);font-size:22px;line-height:1.15;font-weight:650;letter-spacing:-.03em}
 .sheet .sub{display:block;color:var(--ink-3);font-size:13.5px;margin-top:2px}
@@ -789,7 +945,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .sheet h4{margin:18px 0 6px;font-size:14px;font-weight:600}
 .sheet .prose p{margin:0 0 10px;color:var(--ink-2);font-size:14.5px;line-height:1.6}
 .sheet .prose ul{margin:0 0 10px;padding-left:18px;color:var(--ink-2);font-size:14.5px;line-height:1.6}
-.info{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.info{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card)}
 .info .row{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;font-size:14.5px}
 .info .row + .row{border-top:1px solid var(--line)}
 .info .row svg{width:18px;height:18px;color:var(--accent-text);margin-top:1px}
@@ -800,16 +956,16 @@ The same box sits on the home page and at the top of Local jobs. */
 .fine{font-size:12.5px;color:var(--ink-3);margin:14px 2px 0}
 .field{display:block;margin:12px 0}
 .field span{display:block;font-weight:600;margin-bottom:6px;font-size:14px}
-.field input{width:100%;height:44px;border-radius:11px;border:1px solid var(--line-2);padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)}
+.field input{width:100%;height:44px;border-radius:4px;border:1px solid var(--line-2);padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)}
 .field small{display:block;color:var(--ink-3);margin-top:4px;font-size:13px}
 .steps{margin:4px 0 0;padding:0;list-style:none;counter-reset:st}
 .steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
 .steps li:first-child{border-top:0}
 .steps li::before{content:counter(st);flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-tint);color:var(--accent-text);font-weight:600;font-size:13px;display:grid;place-items:center}
 .steps svg{width:17px;height:17px;vertical-align:-3px;color:var(--accent-text)}
-.linkline{display:flex;gap:8px;align-items:center;margin-top:12px;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:13.5px;word-break:break-all}
+.linkline{display:flex;gap:8px;align-items:center;margin-top:12px;background:var(--surface);border-radius:4px;padding:10px 12px;font-size:13.5px;word-break:break-all}
 .linkline svg{width:16px;height:16px;color:var(--ink-3)}
-.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:var(--ink);color:var(--bg);padding:8px 15px;border-radius:999px;font-size:13.5px;font-weight:550;opacity:0;transition:all var(--t);z-index:60;pointer-events:none;box-shadow:var(--sh-md)}
+.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:var(--ink);color:var(--bg);padding:8px 15px;border-radius:4px;font-size:13.5px;font-weight:550;opacity:0;transition:all var(--t);z-index:60;pointer-events:none;box-shadow:var(--sh-md)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- desktop ---------- */
@@ -926,6 +1082,104 @@ The same box sits on the home page and at the top of Local jobs. */
   .d-feature:active{transform:scale(.99)}
 }
 @media (prefers-reduced-motion:reduce){.cloud{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- under the street: the road carries on down the page, in that sky's light, with a sign for each place painted in its page's colours ---------- */
+.main[data-sky=dawn]{--air:#2A3570;--road:#38272A}
+.main[data-sky=day]{--air:#1A63BD;--road:#434443}
+.main[data-sky=dusk]{--air:#211C52;--road:#45192D}
+.main[data-sky=night]{--air:#070B1F;--road:#050E29}
+.main.is-empty.is-home{background:var(--road)}
+.main.is-home .top.scrolled,.main.is-home .top{background:var(--air);color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.main.is-home .top.scrolled{box-shadow:0 1px 0 rgba(255,255,255,.14)}
+.main.is-home .top .icon-btn{color:#fff}
+.main.is-home .top .icon-btn:hover{background:rgba(255,255,255,.14)}
+.sug,.sug:hover{border:0;border-radius:4px;background:rgba(255,249,236,.12);color:#FFF9EC;font-weight:500}
+.sug:hover{background:rgba(255,249,236,.2)}
+.sug svg{color:#FFC72E}
+.discover{margin-top:26px}
+.discover-h{align-items:center;justify-content:flex-start;gap:18px;margin:0 0 14px}
+.discover-h h3{font-size:27px;font-weight:800;letter-spacing:-.045em;color:#FFF9EC}
+.discover-h::after{content:"";flex:1;height:5px;background:repeating-linear-gradient(90deg,rgba(255,249,236,.78) 0 38px,transparent 38px 74px)}   /* the centre line */
+.discover-h span:empty{display:none}
+.d-feature{border-radius:4px;box-shadow:0 0 0 5px #FFF9EC,0 8px 16px rgba(0,0,0,.35);margin:5px}
+.d-cap b{font-size:26px;font-weight:800;letter-spacing:-.045em}
+.d-go{border-radius:4px;background:#FFF9EC}
+.d-card,.d-card:hover{border:0;border-radius:4px;background:var(--cb,#FFF9EC);color:var(--ci,#FFF9EC);box-shadow:0 1px 1px rgba(0,0,0,.3),0 6px 12px rgba(0,0,0,.24);position:relative;overflow:hidden}
+@media (hover:hover){.d-card:hover{filter:brightness(1.06)}}
+.d-card b{font-family:var(--display);font-size:20px;font-weight:780;letter-spacing:-.04em;line-height:1.08}
+.d-card .d{margin-top:5px;font-size:13.5px;color:inherit;opacity:.88}
+.d-card .d-n{color:inherit;font-size:24px;font-weight:800}
+.d-card .ln{width:26px;height:26px}
+.d-card .ev-d{width:44px;padding:0 0 3px;border-radius:4px;overflow:hidden;background:#fff;color:#1C1917;font-weight:700;font-size:11px}
+.d-card .ev-d u{display:block;margin-bottom:2px;padding:3px 0;background:#C23A25;color:#fff;text-decoration:none}
+.d-card .ev-d b{font-size:20px;letter-spacing:-.03em}
+.d-card .mark{width:42px;height:auto;margin:-2px 0}
+.d-card.c-shop{padding-top:27px}
+.d-card.c-shop::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;--aw:#B53521;--aw-2:#FFF9EC;background:radial-gradient(circle at 50% 0,var(--aw) 0 9.5px,transparent 10px) 0 7px/40px 11px repeat-x,radial-gradient(circle at 50% 0,var(--aw-2) 0 9.5px,transparent 10px) 20px 7px/40px 11px repeat-x,linear-gradient(90deg,var(--aw) 50%,var(--aw-2) 50%) 10px 0/40px 8px repeat-x}
+.d-card.c-com{outline:1.500px solid rgba(255,249,236,.5);outline-offset:-7px;padding:18px}
+.who{margin-top:22px;border-radius:4px;background:#FFF9EC;color:#1C1917;box-shadow:0 1px 1px rgba(0,0,0,.3),0 6px 12px rgba(0,0,0,.24)}
+.who h3{font-size:22px;font-weight:780;letter-spacing:-.04em}
+.who p{color:#3F3A36}
+#emptyMore>.small{color:rgba(255,249,236,.8)}
+#emptyMore .install-card{border:0;border-radius:4px;background:#FFF9EC;color:#1C1917}
+.main.is-empty.is-home .page-chat{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+/* Look something up: the answer's a sheet of paper under the same sky as home */
+.main:not(.is-empty):not(.on-page){background:var(--air);min-height:100dvh}
+.main:not(.is-empty):not(.on-page) .top{background:var(--air);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+.main:not(.is-empty):not(.on-page) .top.scrolled{box-shadow:0 1px 0 rgba(255,255,255,.14)}
+.main:not(.is-empty):not(.on-page) .top .icon-btn{color:#fff}
+.main:not(.is-empty):not(.on-page) .top .icon-btn:hover{background:rgba(255,255,255,.14)}
+.qh{margin:26px 0 16px;font-weight:800;letter-spacing:-.045em;line-height:1.04;color:#fff}
+.ans ~ .qh{margin-top:38px;padding-top:0;border-top:0}
+.ans{margin:0 0 8px;padding:20px 20px 16px;border-radius:4px;background:#FFF9EC;color:#1C1917;box-shadow:0 1px 1px rgba(0,0,0,.25),0 8px 18px rgba(0,0,0,.2)}
+.ans .places{margin-inline:-20px;scroll-padding:0 20px}
+.pcard{border-color:rgba(28,25,23,.16);border-radius:4px;background:#fff;box-shadow:none}
+.pcard .p-top .tile{width:26px;height:36px;background:none;border-radius:0}
+.pcard .p-top .tile svg{width:23px;height:23px}
+.p-acts a,.p-acts button{border-radius:4px;background:#F3ECDD}
+.p-acts a:hover,.p-acts button:hover{background:#EAE0CC}
+.sk i{background-image:linear-gradient(90deg,#F1E8D6 25%,#E6DAC1 45%,#F1E8D6 65%)}
+.composer{margin-top:30px;padding-top:0;border-top:0}
+.composer label{font-family:var(--display);font-size:20px;font-weight:750;letter-spacing:-.035em;color:#fff}
+.composer .small{color:rgba(255,255,255,.86)}
+.cbox{border:0;border-radius:4px;background:#FFF9EC;box-shadow:0 1px 1px rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.18)}
+.cbox:focus-within{box-shadow:0 0 0 3px rgba(255,199,46,.85)}
+.cgo{border-radius:3px;background:#1C1917}
+.cgo:disabled{background:#E7DFCE;color:#5E574D}
+/* the pop-ups: a page's own board brought closer, its name across the top in its colour */
+.sheet{background:#FFFBF2;border-radius:10px 10px 0 0}
+.sheet .foot{background:#FFFBF2}
+.sheet .btn.grey{background:#F0E8D8}
+.sheet .actions .btn{padding-inline:8px}
+.sh-top.band{position:relative;margin:-12px -20px 16px;padding:26px 58px 15px 20px;background:var(--aw);color:#fff;gap:14px}
+.sh-top.band h3{font-size:25px;font-weight:800;letter-spacing:-.045em;line-height:1.05;overflow-wrap:anywhere}
+.sh-top.band .sub{margin-top:5px;font-size:14px;line-height:1.35;color:rgba(255,255,255,.92)}
+.sh-top.band .ln{flex:none;width:30px;height:30px}
+.sh-top.band .ev-d{width:52px;padding:0 0 5px;border-radius:4px;overflow:hidden;background:#fff;color:#1C1917;font-weight:700;font-size:12px}
+.sh-top.band .ev-d u{display:block;margin-bottom:3px;padding:3px 0 4px;background:#C23A25;color:#fff;text-decoration:none}
+.sh-top.band .ev-d b{font-family:var(--display);font-size:24px;font-weight:800}
+.sh-top.band .aw{position:absolute;left:0;right:0;top:100%;height:13px;pointer-events:none;
+  background:radial-gradient(circle at 50% 0,var(--aw) 0 9.5px,transparent 10px) 0 2px/40px 11px repeat-x,radial-gradient(circle at 50% 0,var(--aw-2) 0 9.5px,transparent 10px) 20px 2px/40px 11px repeat-x,linear-gradient(90deg,var(--aw) 50%,var(--aw-2) 50%) 10px 0/40px 3px repeat-x}
+.sh-top.band:has(.aw){margin-bottom:26px}
+.sheet.banded .grab{position:absolute;z-index:2;left:50%;top:8px;margin:0 0 0 -20px;background:rgba(255,255,255,.55)}
+.sheet.banded .close{background:rgba(255,255,255,.2);color:#fff;z-index:2}
+.sheet[data-kind=view] .inner>.jv-top{margin:-12px -20px 0;padding:28px 58px 18px 20px}
+.sheet[data-kind=view] .grab{position:absolute;z-index:2;left:50%;top:8px;margin:0 0 0 -20px;background:rgba(28,25,23,.28)}
+.sheet[data-kind=view] .close{z-index:2;background:rgba(28,25,23,.12);color:#1C1917}
+.jchat{border-color:rgba(28,25,23,.16);background:#fff;box-shadow:none}
+@media (min-width:900px){
+  .main.is-empty.is-home .bento{gap:14px}
+  .d-card,.d-card:hover{padding:18px}
+  .d-card.c-shop{padding-top:32px}
+  .d-card.c-com{padding:20px}
+  .d-card b{font-size:22px}
+  .qh{font-size:44px}
+  .ans{padding:26px 28px 20px}
+  .ans .places{margin-inline:-28px;padding-inline:28px;scroll-padding:0 28px}
+  .sheet{border-radius:6px}
+  .sheet.banded,.sheet[data-kind=view]{overflow-x:hidden}
+  .sh-top.band{padding-top:22px}
+  .sheet[data-kind=view] .inner>.jv-top{padding-top:24px}
+}
 </style>
 </head>
 <body>
@@ -954,7 +1208,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <div class="side-foot">
     <button class="promo" id="promo" hidden>Get the app</button>
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v6.4 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v6.5 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1045,8 +1299,8 @@ The same box sits on the home page and at the top of Local jobs. */
   <!-- COMMUNITY -->
   <section class="page" id="p-community" hidden>
     <div class="col">
-      <div class="page-head"><h2>Community</h2><p>Who represents you, groups to join and where to get help.</p></div>
-      <button class="pitch" data-page="meet" id="comMeet" style="margin:0 0 20px"></button>
+      <div class="com-top"><div class="page-head"><h2>Community</h2><p>Who represents you, groups to join and where to get help.</p></div>
+      <button class="pitch" data-page="meet" id="comMeet"></button></div>
       <div id="comGroups"></div>
     </div>
   </section>
@@ -1064,7 +1318,8 @@ The same box sits on the home page and at the top of Local jobs. */
       </div>
       <div class="chips" id="meetTags" role="group" aria-label="Filter by interest"></div>
       <p class="count" id="meetCount" hidden></p>
-      <div id="meetList"></div>
+      <div class="meet-cols"><div id="meetList"></div>
+      <section class="spots" aria-labelledby="spotsH"><h3 id="spotsH">Good places to meet</h3><p>Public, and easy to find.</p><div id="meetSpots"></div></section></div>
       <p class="note">Hey Moorooka doesn't check who anyone is. Meet in the daytime in a public place, tell someone where you're going, and report anything that feels off. For people 18 and over.</p>
     </div>
   </section>
@@ -1090,20 +1345,18 @@ The same box sits on the home page and at the top of Local jobs. */
       <div id="evBox" hidden>
         <div id="evBig"></div>
         <div class="chips" id="evCats" role="group" aria-label="Filter what's coming up"></div>
-        <h3 class="mj-h" id="evSoonH">Coming up</h3>
-        <div class="list" id="evSoon"></div>
-        <h3 class="mj-h" id="evWeekH">Every week</h3>
-        <div class="list" id="evWeek"></div>
+        <div class="ev-cols"><section><h3 class="mj-h" id="evSoonH">Coming up</h3>
+        <div class="list" id="evSoon"></div></section>
+        <section><h3 class="mj-h" id="evWeekH">Every week</h3>
+        <div class="list" id="evWeek"></div></section></div>
         <p class="fine ev-fine">Checked with the organisers' pages on 23 December 2026. Details can change, so check before you go. <a href="https://www.brisbane.qld.gov.au/events-arts-and-culture/what-s-on-in-brisbane/event-search?search=Moorooka&searchResults=true" target="_blank" rel="noopener">See all council events in Moorooka</a></p>
-        <h3 class="mj-h ev-any">Any time</h3>
       </div>
-      <div class="progress">
-        <svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--surface-2)" stroke-width="6"/><circle id="ringArc" cx="26" cy="26" r="22" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 26 26)" style="transition:stroke-dashoffset .4s"/></svg>
-        <div class="ptxt"><b id="progTxt">0 of 14 done</b><span id="progSub"></span></div>
-        <button class="btn soft" id="planBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20Z"/></svg>Plan my weekend</button>
-      </div>
-      <div class="chips" id="todoCats" role="group" aria-label="Filter things to do"></div>
-      <div class="list" id="todoList"></div>
+      <section class="stamps" aria-labelledby="stH">
+        <div class="st-h"><span><h3 id="stH">Moorooka stamp card</h3><small><span id="progTxt">0 of 14 done</span>. <span id="progSub"></span></small></span><button class="btn soft" id="planBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20Z"/></svg>Plan my weekend</button></div>
+        <div class="st-row" id="stRow" aria-hidden="true"></div>
+        <div class="chips" id="todoCats" role="group" aria-label="Filter things to do"></div>
+        <div class="list" id="todoList"></div>
+      </section>
     </div>
   </section>
 </div>
@@ -1226,7 +1479,7 @@ let page = "chat";
 function showPage(p){
   page = p;
   for(const k of Object.keys(PAGES)) $("#p-"+k).hidden = (k!==p);
-  $("#main").classList.toggle("on-page", p!=="chat"); $("#main").classList.toggle("on-jobs", p==="jobs"); syncHome();
+  $("#main").classList.toggle("on-page", p!=="chat"); $("#main").dataset.page = p; $("#main").classList.toggle("on-jobs", p==="jobs"); syncHome();
   $("#title .brand").innerHTML = `${MARK}<span>Hey Moorooka</span>`;
   document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("on", b.dataset.page===p)); syncNav();
   document.querySelectorAll(".recent").forEach(b=>b.classList.toggle("on", p==="chat" && current && b.dataset.chat===current.id));
@@ -1273,7 +1526,7 @@ if(window.visualViewport){
 /* ================= the sky over Moorooka ================= */
 /* The home page's sky follows Brisbane's clock: dawn, day, dusk and night, with the sun rising and setting when it does here. */
 const SKY_TOP = { dawn:"#2A3570", day:"#1A63BD", dusk:"#211C52", night:"#070B1F" };
-const SKIES = Object.keys(SKY_TOP);
+const SKIES = Object.keys(SKY_TOP), SHOPS = { dawn:"IMG_SHOPS_dawn", day:"IMG_SHOPS_day", dusk:"IMG_SHOPS_dusk", night:"IMG_SHOPS_dusk" };   // walking up the shops in Moorooka 3D
 let skyForce = (()=>{ const v = new URLSearchParams(location.search).get("sky") || store.get("sky", ""); return SKIES.includes(v) ? v : ""; })();
 let sky = "day";
 const brisNow = () => new Date(new Date().toLocaleString("en-US", {timeZone:"Australia/Brisbane"}));
@@ -1288,11 +1541,12 @@ function buildStars(){
   for(let i=0;i<130;i++){ const a = (.35 + s()*.6).toFixed(2), big = s() < .14; stars.push(`${Math.round(s()*2600)}px ${Math.round(s()*330)}px 0 ${big?1:.4}px rgba(255,255,255,${a})`); }
   $("#stars").style.boxShadow = stars.filter((x,i)=>i%2).join(","); $("#stars2").style.boxShadow = stars.filter((x,i)=>!(i%2)).join(",");
 }
-const FELT = "#1E4B3A";   // the noticeboard, carried up behind the clock
+const ROAD = { dawn:"#38272A", day:"#434443", dusk:"#45192D", night:"#050E29" };   // the road under the street (.main[data-sky=...])
+const GROUND = { jobs:"#1E4B3A", community:"#651B30", local:"#E6DAC1", todo:"#46357C", meet:"#FFC72E" };   // each page's ground (.main[data-page=...]), carried up behind the clock
 function syncTheme(){
-  const overSky = $("#main").classList.contains("is-home") && !$("#top").classList.contains("scrolled") && !isDesktop();
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.base ??= m.content; const c = overSky ? SKY_TOP[sky] : page==="jobs" && !isDesktop() ? FELT : m.dataset.base; if(m.content !== c) m.content = c; });
-  const bg = overSky ? SKY_TOP[sky] : page==="jobs" && !isDesktop() ? FELT : ""; if(syncTheme.bg !== bg){ syncTheme.bg = bg; document.documentElement.style.background = bg; }   // pulling down past the top shows more sky, not a white strip
+  const phone = !isDesktop(), home = $("#main").classList.contains("is-home"), top = page==="chat" ? SKY_TOP[sky] : GROUND[page], under = home && scrollY > innerHeight*.6 ? ROAD[sky] : top;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.base ??= m.content; const c = phone ? top : m.dataset.base; if(m.content !== c) m.content = c; });
+  const bg = phone ? under : ""; if(syncTheme.bg !== bg){ syncTheme.bg = bg; document.documentElement.style.background = bg; }   // pulling past the top or the bottom shows more of the same, not a white strip
 }
 // The street on the home page: the vet's sign, and only moving while it can be seen
 const JOKES = [["WHERE DO COWS","LIVE IN BRISBANE?","MOO-ROOKA"], ["WHAT DO YOU CALL","A SLEEPING BULL?","A BULLDOZER"], ["WHICH DOG CAN","TELL THE TIME?","A WATCHDOG"], ["WHAT DO YOU CALL","A FROZEN PUPPY?","A PUPSICLE"], ["MY DOG DRIVES.","HE CAN NEVER","FIND A BARK"], ["WHAT DO YOU CALL","A FISH WITH NO I?","A FSH"], ["OUR DOG ATE","THE CLOCK. IT WAS","TIME CONSUMING"]];
@@ -1313,7 +1567,7 @@ function showScene(){   // the picture for this sky fades in once it's here
 function renderSky(){
   const d = brisNow(), h = d.getHours();
   sky = skyForce || skyAt(d);
-  document.querySelectorAll(".hero,.side").forEach(h => h.dataset.sky = sky);
+  document.querySelectorAll(".hero,.side,#main").forEach(h => h.dataset.sky = sky); const shop = $("#bento img"); if(shop && shop.dataset.sky !== sky){ shop.dataset.sky = sky; shop.src = SHOPS[sky]; }
   const hi = skyForce ? {dawn:"Morning", day:"Afternoon", dusk:"Evening", night:"Evening"}[skyForce] : h < 5 ? "" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 23 ? "Evening" : "";
   $("#greet").innerHTML = hi ? `${hi}, <br>Moorooka.` : `Still up, <br>Moorooka?`;
   $("#when").textContent = d.toLocaleDateString("en-AU", {weekday:"long", day:"numeric", month:"long"}) + ", " + d.toLocaleTimeString("en-AU", {hour:"numeric", minute:"2-digit"}).replace(/\s/g, " ");
@@ -1339,15 +1593,14 @@ function renderSugs(){ $("#sugs").innerHTML = sugList().map(s=>`<button class="s
 function renderBento(){
   const total = DATA.todo.length, n = Object.keys(done).filter(id=>DATA.todo.some(t=>t.id===id)).length, next = DATA.todo.find(t=>!(t.id in done));
   const count = c => BIZ.filter(b=>b.c===c).length, evs = evNext(), ev = evs.find(e => /\bbig\b/.test(e.tags)) || evs[0];
-  const tint = (icon, key) => { const [l,d] = TINT[key]; return `<span class="tile" style="--tl:${l};--td:${d}">${ico(icon,1.8)}</span>`; };
-  const card = (attrs, icon, key, title, desc, stat) => `<button class="d-card" ${attrs}><span class="d-top">${tint(icon,key)}${stat?`<span class="d-n">${stat}</span>`:""}</span><span><b>${title}</b><span class="d">${esc(desc)}</span></span></button>`;
+  const card = (attrs, cls, cb, ci, art, title, desc, stat) => `<button class="d-card ${cls}" style="--cb:${cb};--ci:${ci}" ${attrs}><span class="d-top">${art}${stat?`<span class="d-n">${stat}</span>`:""}</span><span><b>${title}</b><span class="d">${esc(desc)}</span></span></button>`, cream = "#FFF9EC", ink = "#1C1917";
   $("#bento").innerHTML = [
-    `<a class="d-feature" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><img src="IMG_3D" alt="A 3D model of Moorooka looking up Beaudesert Road, with Moorooka Square and the Moorvale shops labelled" loading="lazy"><span class="d-go">${ico("cube",2)}Open</span><span class="d-cap"><b>Moorooka in 3D</b><span>Walk, drive or fly around the whole suburb</span></span></a>`,
-    card(`data-page="local"`, "store", "shop", "Local businesses", `${count("Food and drink")} places to eat, ${count("Hair and beauty")} for hair and beauty, and plenty more`, BIZ.length),
-    card(`data-page="todo"`, "tree", "nature", "Things to do", ev ? `Next: ${ev.title}, ${evDay(ev.left[0][0],{weekday:"short", day:"numeric", month:"short"}).replace(",","")}` : n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : total),
-    card(`data-page="community"`, "people", "civic", "Community", "Your councillor, local groups and where to get help", ""),
-    standalone ? card(`data-plan`, "calendar", "hair", "Plan my weekend", "Line up a Saturday and Sunday around what's on", "")
-               : card(`data-install`, "install", "venue", "Get the app", "Put Hey Moorooka on your home screen", "")
+    `<a class="d-feature" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><img src="${SHOPS[sky]}" data-sky="${sky}" alt="Moorooka in 3D: standing on the footpath by the Beaudesert Road shops, looking up the street" loading="lazy"><span class="d-go">${ico("cube",2)}Open</span><span class="d-cap"><b>Moorooka in 3D</b><span>Walk, drive or fly around the whole suburb</span></span></a>`,
+    card(`data-page="local"`, "c-shop", "#E6DAC1", ink, ico("store",1.9,"ln"), "Local businesses", `${count("Food and drink")} places to eat, ${count("Hair and beauty")} for hair and beauty, and plenty more`, BIZ.length),
+    card(`data-page="todo"`, "c-todo", "#46357C", cream, ev ? evTile(ev.left[0][0]) : ico("tree",1.9,"ln"), "Things to do", ev ? `Next: ${ev.title}, ${evDay(ev.left[0][0],{weekday:"long"})}` : n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : ""),
+    card(`data-page="community"`, "c-com", "#651B30", cream, ico("people",1.9,"ln"), "Community", "Your councillor, local groups and where to get help", ""),
+    standalone ? card(`data-plan`, "c-app", "#FFC72E", ink, ico("calendar",1.9,"ln"), "Plan my weekend", "Line up a Saturday and Sunday around what's on", "")
+               : card(`data-install`, "c-app", "#FFC72E", ink, MARK, "Get the app", "Put Hey Moorooka on your home screen", "")
   ].join("");
 }
 /* The box people type into to post a job, find work or offer their skills (Ash, 23 December 2026: "It should be easy to see
@@ -1826,18 +2079,20 @@ $("#form").addEventListener("submit", e=>{
 
 /* ================= explore: local ================= */
 function cellRow(it){
-  const sub = it.kind==="biz" ? [it.what, it.addr || it.area].filter(Boolean).join(", ") : [it.sub, it.addr && it.addr.replace(/, Moorooka$/,"")].filter(Boolean).join(", ");
-  return `<button class="cell" data-open="${it.kind}:${it.id}">${tile(it.art)}<span class="txt"><span class="t">${esc(it.name)}</span><span class="s">${esc(sub)}</span></span>${ico("chev",2.2,"chev")}</button>`;
+  const sub = it.kind==="biz" ? [it.what, (it.addr || it.area).replace(/, Moorooka$/,"").replace(/^Moorooka$/,"").replace(/\bRoad\b/,"Rd").replace(/\bStreet\b/,"St")].filter(Boolean).join(", ") : [it.sub, it.addr && it.addr.replace(/, Moorooka$/,"")].filter(Boolean).join(", ");
+  return `<button class="cell" data-open="${it.kind}:${it.id}">${ico(it.art,1.8,"ln")}<span class="txt"><span class="t">${esc(it.name)}</span><span class="s">${esc(sub)}</span></span>${ico("chev",2.2,"chev")}</button>`;
 }
+const AWNING = {"Food and drink":"#B53521","Hair and beauty":"#8A3A9C","Health":"#1F7A55","Shopping":"#97590A","Cars and bikes":"#34495E","Fitness and activities":"#0E7070","Kids and learning":"#2F5C96","Pets":"#85552A","Services":"#5846AE","Trades and industrial":"#5A5146","Community":"#A3325F"};
+const shopFront = (c, n, inner, wide) => { const a = AWNING[c] || "#1C1917"; return `<section class="shop${wide?" wide":""}" style="--aw:${a};--aw-2:color-mix(in srgb,${a} 24%,#FFF9EC)"><div class="fascia"><h3>${esc(c)}</h3><span>${n}</span></div><div class="aw" aria-hidden="true"></div><div class="list">${inner}</div></section>`; };
 const CAT_ORDER = ["Food and drink","Hair and beauty","Health","Shopping","Cars and bikes","Fitness and activities","Kids and learning","Pets","Services","Trades and industrial","Community"];
 const SUB_ORDER = ["Moorooka","Salisbury","Rocklea","Annerley","Tarragindi","Yeronga","Yeerongpilly","Fairfield","Coopers Plains","Nathan","Tennyson"];
-let bizCat = "All", bizSub = "All", bizOpen = new Set();
+let bizCat = "All", bizSub = "All";
 const homeFirst = (a,b) => (a.s!=="Moorooka") - (b.s!=="Moorooka") || a.n.localeCompare(b.n);   // Moorooka's own first, then the suburbs next door
 const inMoorooka = list => { const n = list.filter(b => b.s==="Moorooka").length; return n && n < list.length ? `, ${n} in Moorooka` : ""; };
 (function initBiz(){
   const subs = [...new Set(BIZ.map(b=>b.s))].sort((a,b)=>(SUB_ORDER.indexOf(a)+99*(SUB_ORDER.indexOf(a)<0))-(SUB_ORDER.indexOf(b)+99*(SUB_ORDER.indexOf(b)<0)));
   $("#bizSub").innerHTML = `<option value="All">All suburbs</option>` + subs.map(x=>`<option>${esc(x)}</option>`).join("");
-  $("#bizSub").onchange = e => { bizSub = e.target.value; bizOpen.clear(); renderBiz(); };
+  $("#bizSub").onchange = e => { bizSub = e.target.value; renderBiz(); };
   $("#bizLede").textContent = `${BIZ.length} businesses in Moorooka and the suburbs next door.`;
 })();
 function renderBiz(){
@@ -1855,17 +2110,13 @@ function renderBiz(){
   }
   if(bizCat!=="All" || term){
     const list = pool.filter(b => bizCat==="All" || b.c===bizCat);
-    $("#bizList").innerHTML = `<p class="count">${list.length} ${list.length===1?"business":"businesses"}${inMoorooka(list)}</p><div class="list">${rows(list)}</div>`;
+    $("#bizList").innerHTML = `<div class="shops">${shopFront(bizCat==="All" ? `Matches for “${$("#bizQ").value.trim()}”` : bizCat, `${list.length}${inMoorooka(list)}`, rows(list), true)}</div>`;
     return;
   }
-  $("#bizList").innerHTML = cats.map(c => {
-    const list = pool.filter(b => b.c===c).sort(homeFirst);
-    const show = bizOpen.has(c) ? list : list.slice(0,5);
-    return `<div class="sec-h"><h3>${esc(c)}</h3><span>${inMoorooka(list) ? `${list.filter(b => b.s==="Moorooka").length} of ${list.length} in Moorooka` : list.length}</span></div><div class="list">${rows(show)}${list.length>show.length?`<button class="more" data-more="${esc(c)}">Show all ${list.length}${ico("down",2.2)}</button>`:""}</div>`;
-  }).join("");
+  $("#bizList").innerHTML = `<div class="shops">${cats.map(c => { const list = pool.filter(b => b.c===c).sort(homeFirst); return shopFront(c, list.length, rows(list.slice(0,5)) + (list.length > 5 ? `<button class="more" data-more="${esc(c)}">See all ${list.length}</button>` : "")); }).join("")}</div>`;
 }
 $("#bizQ").addEventListener("input", renderBiz);
-document.addEventListener("click", e => { const m = e.target.closest("[data-more]"); if(m){ bizOpen.add(m.dataset.more); renderBiz(); } });
+document.addEventListener("click", e => { const m = e.target.closest("[data-more]"); if(m){ bizCat = m.dataset.more; renderBiz(); scrollTo({top: Math.max(0, $("#p-local .filters").getBoundingClientRect().top + scrollY - 70)}); } });
 
 /* ================= explore: community ================= */
 const COM_GROUPS = [
@@ -1873,8 +2124,12 @@ const COM_GROUPS = [
   {t:"Get involved", n:"Meet the neighbours, volunteer or join a class.", ids:["clubhouse-c","ccentre","greening","blockparty"]},
   {t:"Everyday help", n:"Council services, libraries, transport and emergencies.", ids:["bcc","lib-cp","lib-an","translink","help"]}
 ];
+const LEVEL = {cr:"Council", "mp-state":"State", "mp-fed":"Federal"};
+const SOS = [["000","Police, fire, ambulance"],["132 500","SES storm help"],["13 11 14","Lifeline, any time"]];
+const comRow = c => `<div class="cell" data-open="com:${c.id}" role="button" tabindex="0">${LEVEL[c.id] ? `<span class="lvl">${LEVEL[c.id]}</span>` : ico(c.art,1.8,"ln")}<span class="txt"><span class="t">${esc(c.name)}</span><span class="s">${esc(c.tag)}</span>${c.phone ? `<a class="ring-n" href="tel:${esc(c.phone)}" aria-label="Call ${esc(c.name)}">${fmtPhone(c.phone)}</a>` : ""}</span>${ico("chev",2.2,"chev")}</div>`;
 function renderCom(){
-  $("#comGroups").innerHTML = COM_GROUPS.map((g,i)=>`<h3 class="group-h"${i===0?' style="margin-top:0"':''}>${g.t}</h3><p class="group-n">${g.n}</p><div class="list">${g.ids.map(id=>DATA.community.find(c=>c.id===id)).filter(Boolean).map(c=>cellRow(item("com", c.id))).join("")}</div>`).join("");
+  $("#comGroups").innerHTML = `<div class="dirs">${COM_GROUPS.map(g => { const help = g.ids.includes("help");
+    return `<section class="dir"><h3>${g.t}</h3><p>${g.n}</p>${g.ids.filter(id => id !== "help").map(id=>DATA.community.find(c=>c.id===id)).filter(Boolean).map(comRow).join("")}${help ? `<div class="sos">${SOS.map(([n,w]) => `<a href="tel:${n.replace(/ /g,"")}"><b>${n}</b>${w}</a>`).join("")}</div>` : ""}</section>`; }).join("")}</div>`;
 }
 
 /* ================= explore: things to do ================= */
@@ -1889,9 +2144,9 @@ function evNext(){
   return DATA.events.map(e => ({...e, left: e.dates.filter(([d]) => evAt(d, e.to) > now)})).filter(e => e.left.length)
     .sort((a,b) => evAt(a.left[0][0], a.from) - evAt(b.left[0][0], b.from));
 }
-const evTile = day => `<span class="ev-d">${evDay(day,{month:"short"}).replace(".","")}<b>${+day.slice(8)}</b></span>`;
+const evTile = (day, weekly) => weekly ? `<span class="ev-d wk"><u>Every</u><b>${evDay(day,{weekday:"short"}).slice(0,3)}</b></span>` : `<span class="ev-d"><u>${evDay(day,{month:"short"}).replace(".","")}</u><b>${+day.slice(8)}</b></span>`;   // a page off a tear-off calendar
 const evWhen = e => { const d = e.left[0][0], t = `${e.from} to ${e.to}`; return evWeekly(e) && e.left.length > 1 ? `${evDay(d,{weekday:"long"})}s, ${t}` : `${evDay(d,{weekday:"long"})}, ${t}`; };
-const evCell = e => `<div class="cell" data-open="ev:${e.id}" role="button" tabindex="0">${evTile(e.left[0][0])}
+const evCell = e => `<div class="cell" data-open="ev:${e.id}" role="button" tabindex="0">${evTile(e.left[0][0], evWeekly(e))}
     <span class="txt"><span class="t">${esc(e.title)}</span><span class="s">${esc(evWhen(e))}<br>${esc(e.where)}${e.addr.includes(e.where) || e.where.includes(e.addr.split(", ").pop()) ? "" : ", " + esc(e.addr.split(", ").pop())}${e.who && e.who !== "All ages" ? `. ${/^\d/.test(e.who) ? "Ages " : ""}${esc(e.who)}` : ""}</span></span>${ico("chev",2.2,"chev")}</div>`;
 function renderEvents(){
   const all = evNext(); $("#evBox").hidden = !all.length; if(!all.length) return;
@@ -1910,14 +2165,14 @@ function renderTodo(){
   $("#todoCats").innerHTML = ["All","To do","Done"].map(f=>`<button class="chip" aria-pressed="${f===todoFilter}" data-tfil="${f}">${f}</button>`).join("");
   const has = id => id in done;
   const list = DATA.todo.filter(t => todoFilter==="All" || (todoFilter==="Done") === has(t.id));
-  $("#todoList").innerHTML = list.length ? list.map(t=>`<div class="cell${has(t.id)?" done":""}" data-open="todo:${t.id}" role="button" tabindex="0">${tile(t.art)}
+  $("#todoList").innerHTML = list.length ? list.map(t=>`<div class="cell${has(t.id)?" done":""}" data-open="todo:${t.id}" role="button" tabindex="0">${ico(t.art,1.8,"ln")}
       <span class="txt"><span class="t">${esc(t.title)}</span><span class="s">${esc(t.when)}, ${esc(t.where)}</span></span>
       <button class="check" role="checkbox" aria-checked="${has(t.id)}" aria-label="Mark ${esc(t.title)} as done" data-tick="${t.id}">${ico("check",3)}</button></div>`).join("")
     : `<div class="empty-list">${todoFilter==="Done"?"Nothing ticked off yet.":"All done. Nice work."}</div>`;
   const n = Object.keys(done).filter(id=>DATA.todo.some(t=>t.id===id)).length, total = DATA.todo.length;
   $("#progTxt").textContent = `${n} of ${total} done`;
   $("#progSub").textContent = n===0 ? "Pick one to start" : n===total ? "You've done them all" : `${total-n} still to try`;
-  $("#ringArc").setAttribute("stroke-dashoffset", 138.2*(1-n/total));
+  $("#stRow").style.cssText = `--all:${total};--half:${Math.ceil(total/2)}`; $("#stRow").innerHTML = DATA.todo.map((t,i) => i < n ? `<i class="on" style="--r:${[-9,6,-4,11,-13,3,8][i%7]}deg">${MARK}</i>` : `<i>${i+1}</i>`).join("");
 }
 function tick(id){
   if(id in done) delete done[id]; else { done[id] = new Date().toLocaleDateString("en-AU",{day:"numeric",month:"short"}); toast("Ticked off"); }
@@ -1935,6 +2190,7 @@ const sheet = $("#sheet"); sheet.inert = true;
 let lastFocus = null;
 function showSheet(html, kind=""){
   sheet.dataset.kind = kind;
+  sheet.classList.toggle("banded", html.includes('class="sh-top band"'));
   sheet.innerHTML = `<div class="grab" aria-hidden="true"></div>` + html; lastFocus = document.activeElement;
   sheet.inert = false; $("#scrim").classList.add("on"); sheet.classList.add("on"); sheet.scrollTop = 0;
   $("#sheetClose").onclick = closeSheet; lockScroll(); setTimeout(()=>(viaKeys ? $("#sheetClose") : sheet)?.focus({preventScroll:true}), 60);
@@ -1968,10 +2224,11 @@ function openSheet(kind, id){
     : kind==="biz" ? `Tell me about ${it.name} (${it.addr || it.area}). Opening hours, what people like, and anything similar nearby.`
     : `How do I get in touch with or get involved with ${it.name} in Moorooka?`;
   btns.push(`<button class="btn grey" data-ask="${esc(askQ)}" data-fresh>${ico("search",2)}Look this up</button>`);
+  const hue = kind==="biz" ? AWNING[it.cat] || "#1C1917" : kind==="com" ? GROUND.community : GROUND.todo;   // the colour of the page it's from
   const wide = i => (i===btns.length-1 && btns.length%2===1) ? " wide" : "";
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button>
     <div class="inner">
-      <div class="sh-top">${tile(it.art)}<div><h3 id="sheetTitle">${esc(it.name)}</h3><span class="sub">${esc(it.sub || it.cat || "")}</span></div></div>
+      <div class="sh-top band" style="--aw:${hue};--aw-2:color-mix(in srgb,${hue} 24%,#FFFBF2)">${kind==="ev" ? evTile(evNext().find(x=>x.id===id).left[0][0]) : ico(it.art,1.8,"ln")}<div><h3 id="sheetTitle">${esc(it.name)}</h3><span class="sub">${esc(it.sub || it.cat || "")}</span></div>${kind==="biz" ? `<span class="aw" aria-hidden="true"></span>` : ""}</div>
       ${it.blurb?`<p class="blurb">${esc(it.blurb)}</p>`:""}
       ${rows?`<div class="info">${rows}</div>`:""}
       <div class="actions">${btns.map((b,i)=>b.replace('class="btn ', `class="btn${wide(i)} `)).join("")}</div>
@@ -2060,6 +2317,7 @@ not on this device. Nobody signs in, so the safety of it rests on what a profile
 short line about yourself, interests and public meeting places, all from fixed lists. No phone number, email, address
 or social handle is accepted, here or on the server. Two reports hide a profile and every profile expires. */
 const spotOf = id => MEET.spots.find(s => s.id === id);
+$("#meetSpots").innerHTML = MEET.spots.map(x => `<a class="cell" href="${mapUrl(x.n, x.w)}" target="_blank" rel="noopener">${ico("pin",1.9,"ln")}<span class="txt"><span class="t">${esc(x.n)}</span><span class="s">${esc(x.w.replace(/, Moorooka$/,""))}</span></span>${ico("chev",2.2,"chev")}</a>`).join("");
 /* The home card, the menu badge and the Community banner all say how many neighbours are up there,
    so the noticeboard looks worth a tap instead of being one more name in a list. */
 function meetBlurb(){
@@ -2073,7 +2331,7 @@ function syncMeetCues(){
   let b = nav.querySelector(".badge-n");
   if(k && !b){ b = document.createElement("span"); b.className = "badge-n"; nav.appendChild(b); }
   if(b){ b.textContent = k || ""; b.hidden = !k; }
-  $("#comMeet").innerHTML = `<span class="tile" style="--tl:#AD3866;--td:#F09AB9">${ico("hands",1.8)}</span>
+  $("#comMeet").innerHTML = `${ico("hands",1.9,"ln")}
     <span class="px"><b>Meet locals</b><span class="d">${esc(meetBlurb())}</span></span>${ico("chev",2.2,"go")}`;
   renderActs();
 }
@@ -2120,8 +2378,7 @@ function renderMeet(){
   }
   if(!people.length){
     bare();
-    list.innerHTML = `<div class="empty-list"><p style="margin:0 0 4px"><b>Nobody's up here yet</b></p>
-      <p style="margin:0;font-size:14px">Be the first. Put up a profile and say what you'd be up for.</p></div>`;
+    list.innerHTML = `<div class="person blank"><div class="tag-h">G'day, I'm</div><div class="tag-n">your name</div><p>Nobody's up here yet. Be the first, and say what you'd be up for.</p></div>`;
     return;
   }
   const subs = MEET.suburbs.filter(x => people.some(p => p.s === x));
@@ -2139,10 +2396,8 @@ function renderMeet(){
   if(!shown.length){ list.innerHTML = `<div class="empty-list"><p style="margin:0">Nobody matches that yet. <button class="linkbtn" data-mclear style="color:var(--accent-text);font-size:inherit">Show everyone</button></p></div>`; return; }
   list.innerHTML = `<div class="people">` + shown.map(p => {
     const isMine = !!(mine && mine.id === p.id), places = (p.p||[]).map(spotOf).filter(Boolean);
-    return `<div class="person${isMine?" mine":""}">
-      <div class="ph"><span class="av" aria-hidden="true">${esc((p.n||"?").trim()[0].toUpperCase())}</span>
-        <span class="nm"><b>${esc(p.n)}</b><span>${esc(p.s)}${p.at?" · "+esc(since(p.at)):""}</span></span>
-        ${isMine?`<span class="yours">Yours</span>`:""}</div>
+    return `<div class="person${isMine?" mine":""}" style="--th:${["#0F7A4D","#B53521","#46357C","#1D5FA8"][[...p.id].reduce((t,c)=>t+c.charCodeAt(0),0)%4]}">
+      <div class="tag-h">${isMine ? "This is you" : "G'day, I'm"}</div><div class="tag-n">${esc(p.n)}<small>${esc(p.s)}${p.at?", "+esc(since(p.at)):""}</small></div>
       <p class="ab">${esc(p.a)}</p>
       ${(p.t||[]).length?`<div class="tg">${p.t.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
       ${places.length?`<div class="wh"><b>Happy to meet at</b>${places.map(x=>`${esc(x.n)} <span style="color:var(--ink-3)">(${esc(x.w)})</span>`).join("<br>")}</div>`:""}
@@ -2315,7 +2570,7 @@ const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 // Each post is a paper notice, the kind pinned up outside the shops: coloured by the type of work, with tear-off tabs along the
 // bottom. One tab is torn off for each reply so far, and they're all gone once it's taken.
 const PAPER = c => `--p:${["#BFE0F2","#D2EA9E","#FFD27F","#FFC3AB","#E3D0F4","#FFE680","#FBC4D9","#C6D3F8","#BDE8D6","#FFD9B8","#D9D9CF","#F6BFC0","#FFE680"][Math.max(0, JOBS.cats.indexOf(c)) % 13]}`;
-const TABS = 11;
+const TABS = 9;
 function jobTabs(j){
   const gone = j.st !== "open" ? TABS : Math.min(j.o || 0, TABS - 2), out = new Set(); for(let i = 0; out.size < gone; i++) out.add((i * 4 + 2) % TABS);
   const word = j.pr ? money(j.pr) : j.k === "offer" ? "Ask me" : "Offer?";

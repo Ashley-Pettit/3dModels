@@ -14,14 +14,15 @@ for k in ['day','dawn','dusk','night']:
     if k=='dawn': rgb=255*(rgb/255)**.9
     a[...,:3]=np.clip(rgb,0,255); im=Image.fromarray(a.astype(np.uint8),'RGBA')
     im.save(OUT+f'scene-{k}.webp',quality=80,alpha_quality=90,method=6); print(k,os.path.getsize(OUT+f'scene-{k}.webp')//1024,'KB')
-# the menu's: the see-through shots over the page's own sky (.hero[data-sky=...] in app.html), its warm end down behind the roofs
+# Moorooka in 3D, for the menu (town-) and the home page (shops-): the see-through shots over the page's own sky (.hero[data-sky=...] in app.html), its warm end down behind the roofs
 SKY=dict(dawn=['#5B5196','#C9778B','#F2A17E','#FBD3A6'],day=['#337FD4','#5FA3E2','#A9D3F2','#DCEEF8'],dusk=['#4A2E7E','#A9497F','#EE7F5C','#FBC47F'],night=['#0F1A42','#182250','#232C5E','#343A76'])
-for k,c in SKY.items():
-    if not os.path.exists(f'{IN}m-{k}.png'): continue
-    im=Image.open(f'{IN}m-{k}.png').convert('RGBa').resize((720,424),Image.LANCZOS).convert('RGBA'); a=np.asarray(im).astype(np.float32)
+for v,out,(w,h),lo_ in (('m','town',(720,424),1.9),('r','shops',(1200,720),1.75)):
+  for k,c in SKY.items():
+    if not os.path.exists(f'{IN}{v}-{k}.png'): continue
+    im=Image.open(f'{IN}{v}-{k}.png').convert('RGBa').resize((w,h),Image.LANCZOS).convert('RGBA'); a=np.asarray(im).astype(np.float32)
     a[...,:3]=255*(a[...,:3]/255)**{'dusk':.80,'night':.80,'dawn':.9}.get(k,.92); im=Image.fromarray(np.clip(a,0,255).astype(np.uint8),'RGBA')
-    t=np.linspace(0,1.9,424).clip(0,1)*3; q=np.array([[int(h[i:i+2],16) for i in (1,3,5)] for h in c],np.float32); lo=np.minimum(t.astype(int),2); g=q[lo]+(q[lo+1]-q[lo])*(t-lo)[:,None]
-    sky=Image.fromarray(np.repeat(g[:,None],720,1).round().astype(np.uint8),'RGB').convert('RGBA'); sky.alpha_composite(im); sky.convert('RGB').save(OUT+f'town-{k}.webp',quality=82,method=6); print('menu',k,os.path.getsize(OUT+f'town-{k}.webp')//1024,'KB')
+    t=np.linspace(0,lo_,h).clip(0,1)*3; q=np.array([[int(x[i:i+2],16) for i in (1,3,5)] for x in c],np.float32); lo=np.minimum(t.astype(int),2); g=q[lo]+(q[lo+1]-q[lo])*(t-lo)[:,None]
+    sky=Image.fromarray(np.repeat(g[:,None],w,1).round().astype(np.uint8),'RGB').convert('RGBA'); sky.alpha_composite(im); sky.convert('RGB').save(OUT+f'{out}-{k}.webp',quality=80,method=6); print(out,k,os.path.getsize(OUT+f'{out}-{k}.webp')//1024,'KB')
 if not os.path.exists(IN+'info.json'): sys.exit()   # (just the menu's: ONLY=menu)
 CW,CH,AX,AY=720,460,320/720,.80
 A=json.load(open(IN+'info.json'))['cars']
