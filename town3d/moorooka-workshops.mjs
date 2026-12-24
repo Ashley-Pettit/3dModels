@@ -43,10 +43,10 @@ export const SITES = {
     b30: { at: [-1079.67, -315.9], p: [[-1055.1, -318.6], [-1063.1, -335.5], [-1080.1, -327.5], [-1072.1, -310.6]] }, b30w: { p: [[-1074.6, -315.7], [-1080.2, -327.5], [-1109.5, -313.5], [-1103.9, -301.6]] },
   },
 };
+// what the town planted in these yards when it took them for houses' (flower beds, wheelie bins): left out, each by where it starts
+export const clear = [[-680.3, -662.6, .3], [-672.9, -689.7, .3]];
 // what the survey has that isn't drawn as a building: 12 Kensal Street's house is a car park now (overhead, 17 November 2025), and two on Evesham Street are shipping containers
 export const CLEARED = [[-717.4, -634.2], [-1069.92, -229.05], [-1073.9, -240.55]];
-// what the town planted in these yards when it took them for houses' (a flower bed, wheelie bins): left out, by where each one starts
-export const yards = [[-680.3, -662.6], [-672.9, -689.7]];
 const AT = [...Object.values(SITES).flatMap(s => Object.values(s).flatMap(q => q.at ? [q.at] : [])), ...CLEARED];
 export const gone = (x, z) => AT.some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
 
