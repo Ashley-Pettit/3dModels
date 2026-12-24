@@ -5925,3 +5925,28 @@ Keep it low memory", then "They don't need to play properly".
 - A model swapped in later has a new scene: `frame` sees that and makes them again in it.
 
 Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.
+
+## Moorooka: Beaudesert Road's lines, where the photograph has them (24 December 2026)
+
+Ash: "the road lines on beaudesert rd in moorooka prime feel a bit off, can you check them and fix if necessary?" The whole road (Ipswich Road to the overpass, 2.5 km) was photographed from above
+in the model and set beside the 2022 aerial photograph straightened along the same line. What was off:
+
+- **Scraps of give way line in the middle of the road** at the gaps in the median. The few metres of side street that cross from one carriageway to the other end on a main road, so the model gave them
+  a give way line at each end.
+- **The lane dashes:** 0.32 m wide beside 0.12 m turn lane lines, each laid straight along one piece of the map so they sat crooked on the bends, and missing at side streets where the real ones carry on. Slip lanes
+  one lane wide had them too, at an angle to the road.
+- **The striped median** had bars 1.3 m wide in near black and cream, like a zebra crossing. The real ones are 4 m, at 45 degrees, in two soft greys.
+- **Turn arrows** were thin right angles. **Nothing at the lights:** no stop lines, no crossings.
+- **The median's end near Dora Street** (station 1056) hooked across the road: too thin for the design step, which pushed it to the side. The real one runs on, narrow, to 1094.
+
+Now all of that road's paint is drawn by the page, from `MOO_BEAU_MARKS`, and the model leaves its own off it (`window.anNoPaint`, asked by `moorooka-model.js` `?v=106`, patched by `tools/ground/moorooka_paint.py`).
+
+- `tools/ground/beau_median/real.py` has what's in the photograph and at which station: arrows, turn lanes, gaps, stop lines, crossings, where the lane line is solid. `paint.py` (new) sets it out from the **model's**
+  lanes, which are up to a metre from the photograph's, so the cars stay in them. To change it: edit `real.py`, then `mid.py`, `design.py` and `emit.py` as for the median. It needs no photograph unless you're reading one.
+- `BEAU_PAINT` in `app.html` is each kind of line's width, dash and spacing (lane dashes 3 m every 12 m, 0.16 m wide; the short ones 1 m every 4 m). A dash is laid along the line, not off the end of one piece of it.
+- A point's kind in `MOO_BEAU` has 4 added where there's no line along the median's east edge, 8 the west: beside a turn lane there isn't one.
+- Southbound at Evans Road there are two through lanes and the turn lane beside the lane line, as there are in the photograph. The traffic uses the two it always has.
+
+Not done: the line along the parking lane (the model's road is narrower than the real one there, and parked cars would stand on it); the curved dashes that guide a turn through a junction; the words and coloured
+patches on the road (50, school zone); stop lines on Evans Road's own approaches (several one way pieces side by side). The beta page still has the old paint. Ipswich Road's gaps are made the same way
+as this road's were, so they probably have the same scraps of give way line: not looked at.
