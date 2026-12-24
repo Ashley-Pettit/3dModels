@@ -4486,7 +4486,9 @@ broken centre line. What was missing or wrong:
   Boulevard's fork at Venus Street are one-way now (flag 4), points in the direction of travel, at the width they had. They were
   two-way, so the traffic, the GPS and Drive me there used either lane either way.
 - **No lines where streets meet.** `invRoadPaintPlan` (then in `app.html`, now `tools/inverloch/road-lines.mjs`) works the paint out from `town.json` itself, so it follows the
-  streets if they change, and `invRoadPaint` lays it as one part on the road surface (`roadOverlay`), in the model's line white:
+  streets if they change, and `invRoadPaint` lays it as one part on the road surface (`roadOverlay`), in the model's line white. **Put any new paint on a
+  road the same way.** The model draws its roads a little nearer than they are (`polygonOffset`), so a thin box 2 cm over one looks right up close and breaks up a few metres off, sooner the less sharply
+  a phone draws: FoodWorks' two crossings did (Ash, 25 December 2026: "View distance issue"). To see it, take the picture small, about 400 points wide. What's painted:
   - a holding line (0.6 m bars, 0.3 m wide) across the lane coming in at every way into the six roundabouts, 21 of them: right
     across the lane beside a splitter island, across the left half of a two-way street;
   - a give way line the same across the left half of about a hundred sealed side streets where they end at a highway, main road
@@ -5687,7 +5689,12 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
   the 108 were on their own block, and four on Lomandra Drive and Treadwells Road were over 100 m off.) A unit behind another house has its sign at the street. It writes
   `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv, set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
 - **The number on each board** is on one 1024 x 768 drawing, with room for 110: past that, make `SHEET` taller.
-- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one, no agency's colours or logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
+- **In the agents' colours** (Ash, 25 December 2026: "With the property listings they are all pink in Inverloch atm. Use a colour that matches the agent, update the sign and the top down icon"). `sales.csv`
+  says who each is listed with (read that day from each listing's page): Ray White 51, Stockdale & Leggo 29, Barry Plant 11, @realty 10, Area Specialist 4, and one each with eXp Australia, Independent Estate
+  Agents and For Sale By Owner. `AGENCIES` and `LOOKS` in `inverloch-sales.mjs` give the colours, taken from their own sites and logos; the last three agencies' are black, so they share one. A new agency needs a line
+  there, and there's room on the drawing for seven looks. After changing only an agency, run `sales.py --agents`: it moves no signs. (`sales.py --check` already said some signs would move, before this.)
+  Where pins overlap from high up, `pins()` keeps their tops a tenth of a pin apart so two colours never flicker. A list that doesn't say who each is with, Moorooka's, stays pink.
+- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one: the band in the agency's colour, no logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
 - **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
   it lets the mouse go, so the link can be clicked (`MENUS`).
 - **In Free view too** ("Sky view" on the switch; Ash, 24 December 2026: "in inverloch if i tap a for sale sign whilst im within 15m open it up even in free view. Leave explore how it is", and later that day
@@ -6101,8 +6108,12 @@ Keep it low memory", then "They don't need to play properly".
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
 - **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+  They stand on what's been laid there (`foot`, which asks `T.footY`): two of them were in the grass bank in front of the football club's rooms up to their chests (Ash, 25 December 2026: "a few ppl are inside dirt").
 - **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
+- **Two kids at the skate park next door** (Ash, 25 December 2026: "Add a couple of kids staking at stake park. Keep simple for memory"): `inverloch-skaters.mjs`, put in by the same file. Each rolls to and fro on one line between two ramps, as fast as the height it has left
+  to climb allows (`KIDS`: `E` is how high it has the speed for). The ramps' heights are read once, as the town opens, off what you'd walk on (`lane`, 860 spots, about 20 ms on a computer without a graphics chip). About 72 KB, six draws, no pictures, no listeners; worked out 30
+  times a second within 150 m. In helmets and plain clothes, and nobody in particular. They go through you: nothing about them is solid.
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
   the nearest open country to the shops: clear for 380 m ahead of it, rising 1 in 100. The oval is off the golden plane's and helicopter's random spots too (`roam`; the paddock behind has it), and the players
   no longer go round where it stood.
@@ -6297,6 +6308,8 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 - **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
 - **The primary school:** two dark block buildings on the outlines the town had, the yellow front folded in plan (`FOLDS`), and two ramps you can walk up (`K.floor`), cut into sloping land. Its car park (`Primary school` in `tools/inverloch/lots.py`) is 22 m of gravel by
   the building. The asphalt one there ran on another 20 m behind the police station, past a fence, where the photos have trees: OpenStreetMap's outline does that. `spare` in `lots.py` keeps the cars in every other car park as they were.
+  Its name runs round two bends of one wall (`NAME`: where each letter starts and ends along each piece, off two of the photos lined up with each other). The first go had a step in the wall at the second bend that split it INVERLO / CH PRIMARY. The C and the Y
+  are bent round the corners, half on each piece.
 - **The BP:** the model had made up a petrol station at the same corner (`b3` in its code: a canopy turned the wrong way, and pumps). `globalThis.anOwnServo` leaves it out, a change to the built model by hand like `anOwnRamp` (`?v=43`). The clearing carries `roads: true`,
   so the asphalt lanes through the forecourt go as well. The concrete slopes up to the two streets (`slope`), and the kerbs' own module lays the kerb flat across each way in once it finds paving there. The ground picture's grass and concrete follow the new outline
   (`YARD` in `tools/ground/inverloch/reserve_lawn.py`), and the footpath in `invCentreFootpaths` goes round the garden. The five cars are in `lots.py`, as car parks with nothing laid.
@@ -6392,6 +6405,20 @@ Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards fill
 - **Changed since:** Moorooka Dental Care's card said to ring because its hours didn't agree. Its own page and Queensland Health now do, so it has them.
 - **To check them again:** open the links. `node --test tools/test-inverloch-moorooka-shops.mjs` has the Christmas closures, by date.
 - **Two shops on one wall:** a tap asks the narrower front first (`byWidth`, `inverloch-shops.mjs`). Ampac's card never opened (Greg's Office Furniture's long front was over it) until 25 December 2026; a test now checks every shop's can.
+- **A third lot, 25 December 2026** (`on: XMAS` in `DETAILS`): 86 cards, 77 of them new lines and 9 added to, so 172 of 357 have hours, a phone number or a website, where 87 had. 49 of Beaudesert Road's 92 do, where 30 did. 45 doors have a plate (24 before).
+- **Where they came from:** the page each card links to. It's the business's own, but for the two post offices (Australia Post), the community centre (Brisbane City Council), St Brendan's School (Brisbane Catholic Education), and Kingz, Stevo's and Bureau of Beauty,
+  which are their booking pages on Fresha (`book`). 82 of the 86 pages were opened twice, on separate visits. Burson, Bureau of Beauty, Jessica James and Brushed n Co had one visit, and were checked against the notes from it.
+- **Opening them twice** found three things to put right: when Sovereign Foods' pick ups start again, a second number for Concept Tiles, and which suburb the BP at 810 is in.
+- **How the pages were found:** a web search limited to a shop's likely web addresses. A plain search for a small Moorooka shop gives directories, which aren't used.
+- **13 and 1300 numbers are in the line of text (`t`), not on the Call button.** `p` only takes `07` and `04` numbers, and a test checks that. They're Auservin, Petal Peddlers, Guardian and Australia Post.
+- **Open all day and night** is said in `t`, with no `h`: the 7-Elevens, the BP at 1129, McDonald's, Goodlife and Snap Laundromat.
+- **On Fresha,** a page with `/a/` in its address is a business's own booking page (it says "Verified business"). The ones with `/lvp/` weren't opened or used.
+- **Two of a name:** `BP@810` and `BP@1129`, `7-Eleven@841` and `7-Eleven@642`. The Woodworkers Company's showroom is `The Woodworkers Company@1095`, and its factory at 11 Baldock Street still has a card of its own with no hours.
+- **Kingz's plate** hangs on the right-hand door, clear of the OPEN sign: it's the fourth number in the shop's line in `SHOPS` (`moorooka-strip.mjs`), which is only for the plate.
+- **Dinder Kitchen's plate** can only be seen from close up. The next building is about 2.6 m away across Moorvale Lane, so a picture from further back is taken from inside it.
+- **Closed or moved, by their own pages.** The signs weren't touched, and the cards say so: St Brendan's School shut at the end of the 2026 school year, The Cleo Collective's web address goes to Cleo Hairdressing at 49, and Print Systems gives an address in Coopers Plains.
+- **Look again after 2 January 2027.** Domino's, both post offices, Bugsy's, Red Rooster and Goodlife were showing Christmas week's hours, so their cards only have the ordinary days. The Woodworkers Company and WoodworkersXS have their Christmas hours in PDFs, which weren't opened.
+- **Still blank: 185.** 40 are on Beaudesert Road and have no page of their own that a search finds (the small grocers, barbers and takeaways): somebody could ask them. 18 have a page that was down, turned the browser away, wasn't theirs or had nothing to add; they're named in the pull request. 127 haven't been looked for.
 
 ## Moorooka: what the GPS knows (24 December 2026)
 
@@ -6791,6 +6818,19 @@ was there twice, lays paving on the ground, and redraws three things. `tools/fli
   the kerbs and the road's lines are drawn to win over the ground, so they don't show; the skate park's banks are meant to rise. Fairfield Road cuts into a bank south of its bridge,
   and that needs the ground changed.
 - Test: `tools/test-inverloch-moorooka-tidy.mjs`.
+
+## Moorooka: scraps out of the ground, and one driveway each (25 December 2026)
+
+The ground pictures (`town3d/moorooka/surface/`) had bits left over from older footpaths, roads and driveways. `tools/moorooka/scraps.py` finds them by rule and takes them out: its top lists the kinds, and what it leaves. Most were at the kerb: the model turns its kerbs round a corner more tightly than the old road was drawn, so 315 of the 717 street corners had a black crescent behind the kerb.
+
+- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
+- **`tools/moorooka/ground_patch.py`** is how they change a picture: a window at a time, four times finer than the pictures and read the way the game reads them, so an edge that isn't touched keeps its place.
+- **Left on purpose:** pads and paths by a house's wall, patios, pool surrounds, anything with a car or a yard thing on it, car parks and yards, and the bare earth between a footpath and a kerb, which reads as a worn edge when you're standing there.
+- **One driveway each on Beaudesert Road** (`tools/moorooka/one_drive.py`). 47 fronts in `MOO_LITE` still drew a slab of their own (`d`, at one end of the front or in the middle, where Street View has it, September 2026), and the ground had another beside it with the crossing. `fronts_ground.py` had settled that for the rest of the town on 20 November, but these rows have no names, so it passed them by. Its rule is kept: Street View's wins over one that was placed by rule, and in the square round the shops, where the ground was read off the aerial photo, the ground's wins. The crossings are `drawn` in `driveways.json`.
+- **A front with `d` has its paving under it now.** If you move one, move its outline too.
+- **`kerb_drops.py`** has two new lists: `ALSO`, seven driveways its rules can't tell (four beside a street corner, three ways in to car parks), and `NOT`, a footpath it takes for one.
+- Guesses: all of it is from the ground plan. No corner was checked against a photograph. A crossing's place is Street View's "at the left", "in the middle" or "at the right", 3.1 m wide.
+- Test: one more in `tools/test-inverloch-moorooka-driveways.mjs` (each of those houses has its own driveway to the kerb, painted all the way under, and no other).
 
 ## Inverloch: Linda and the wildlife van at Pensioners Point (25 December 2026)
 
