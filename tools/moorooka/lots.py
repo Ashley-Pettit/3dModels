@@ -60,7 +60,7 @@ def fronts():
     out, a = [LineString([q[1:3] / 10, q[4:6] / 10]) for q in YARDS if q[0] == 13 and (q[1:3] != q[4:6]).any()], APP.index("const MOO_LITE = [")
     for m in re.finditer(r"\{ N: \[(-?[\d.]+), (-?[\d.]+)\], S: \[(-?[\d.]+), (-?[\d.]+)\][^\n]*", APP[a:APP.index("\n  ];", a)]):
         row, (nx, nz, sx, sz) = m[0], map(float, m.groups()); l = math.hypot(sx - nx, sz - nz)
-        if " f: [" not in row or l < 1:
+        if " f: [" not in row or " strip: true" in row or l < 1:  # (strip: moorooka-strip.mjs draws that one)
             continue
         num = lambda k, other: float(q[1]) if (q := re.search(r" %s: (-?[\d.]+)" % k, row)) else other; some = lambda k: json.loads(q[1]) if (q := re.search(r" %s: (\[[^:]*\])[ ,]" % k, row)) else []
         at, end, d, gap = num("from", 0), num("to", l), some("d"), some("gap"); cuts = sorted(some("c") + [q[:2] for q in (d, gap) if q and (len(q) < 3 or q[2] >= 0)]); u = ((sx - nx) / l, (sz - nz) / l)
@@ -91,6 +91,12 @@ def survey(x, z):
     p = min(HOMES, key=lambda p: math.dist((sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p)), (x, z)))
     assert math.dist((sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p)), (x, z)) < 1, (x, z)
     return p
+
+
+def yard_thing(q):
+    """the ground a yard thing takes up: a row of shrubs (12) runs on from its place, the way it points, for its first size in centimetres; anything else is taken as a spot 40 cm round"""
+    a, l = math.radians(q[3] / 10), q[4] / 100 if q[0] == 12 else 0; x, z = q[1:3] / 10
+    return LineString([(x, z), (x + math.sin(a) * l, z + math.cos(a) * l)]).buffer(.45) if l else Point(x, z).buffer(.4)
 
 
 def canopy_posts(e):
@@ -265,6 +271,62 @@ lot("Moorooka Square, Lyon Street side", "picture", (-268, -335),
     ways=[S(58, 24), S(-19.5, 23)], sweep=[S(-20, .2), S(-17.2, 17), S(55.5, 16.6), S(55.5, .2)])
 # (the raised path and the crossing are where the picture has them along the wall, and closer in with the row)
 
+# ---- the ones behind the shops. The walls that moorooka-strip.mjs draws there aren't the survey's, so they're given (solid)
+# ---- the ward office, 122 Beaudesert Road. From the same view: a pale concrete forecourt, in from the road at its south end, and the lines of a bay on its road side (nose to the road), with room for
+# one more before the palms. No accessible bay can be made out. Its concrete and its kerb are the picture's; the crossing's edges and the second bay are a guess
+WO = Frame((-170.05, -367.45), (-170.55, -370.05), (-160, -369))  # along the bays' noses from the south, and in towards the office
+lot("The ward office, 122 Beaudesert Road", "picture", (-165, -371),
+    [row(WO, 0, 0, 5.0, 2, w=2.65, fill=.5)],
+    kerbs=[([(-173.3, -363.7), (-172.4, -364.2, .5), (-175.1, -378.8, 1.2), (-164.2, -380.7)], "lawn")],
+    slabs=[[(-172.5, -364.3), (-175.1, -378.7), (-156.2, -382.0), (-155.95, -380.3), (-153.85, -368.0), (-153.3, -362.1), (-164.2, -360.05), (-165.3, -361.05), (-172.9, -359.6), (-173.5, -363.6)], [(-175.2, -366.0), (-178.2, -366.5), (-177.4, -360.3), (-174.4, -360.5)]],
+    ways=[(-181, -362.5)], sweep=[(-173, -360), (-175.5, -379), (-156, -382.5), (-153, -362)],
+    solid=[[(-165.2, -360.9), (-165.2, -360.7), (-172.6, -359.3), (-172.7, -359.5)], [(-141.3, -364.2), (-139.5, -354.7), (-162.3, -350.4), (-164.1, -359.9)]])
+
+# ---- behind 148 to 160 Beaudesert Road, off Wall Street. By rule: three bays against the south wall, two along the west one, and a kerb by the footpath with a gap
+# to drive in, between the two letterboxes
+S8 = Frame((-106.8, -270.0), (-96.0, -277.0), (-105, -280))  # along the south wall from the corner, and out from it
+W8 = Frame((-109.2, -277.3), (-116.5, -288.1), (-105, -290))  # up the west wall from the south
+lot("Behind 148 to 160 Beaudesert Road", "rule", (-108, -285),
+    [row(S8, 2.55, .3, 5.7, 3, fill=.7), row(W8, 6.6, 1.1, 3.4, 2, w=6.2, fill=.5, along=True)],
+    kerbs=[([(-110.8, -299.9), (-109.3, -297.75)], "path", (-111, -298)), ([(-105.4, -292.1), (-96.0, -278.2)], "path", (-104, -283))],
+    beds=[bed(S8, [(10.5, .1, .2), (12.45, .1, .4), (12.45, 4.4, .8), (10.5, 5.1, .8)], 3, tufts=3)],
+    ways=[(-103, -297)], sweep=[(-121, -295.5), (-111, -300), (-96, -277.5), (-106.8, -270), (-109, -277)],
+    solid=[[(-121.1, -295.4), (-116.4, -288.3), (-133.9, -276.6), (-138.7, -283.7)], [(-116.5, -288.1), (-109.2, -277.3), (-126.6, -265.7), (-133.9, -276.5)],
+           [(-110.7, -275.9), (-106.8, -270.0), (-122.5, -259.5), (-126.4, -265.4)], [(-96.0, -277.0), (-91.7, -270.4), (-118.0, -252.8), (-122.4, -259.4)]])
+
+# ---- behind 182 to 190 Beaudesert Road, off Wall Street. By rule: a hedge runs down the footpath's side (MOO_LITE, from Street View), so the way in is its south end, and the bays are along the hedge
+H9 = Frame((-54.95, -245.4), (-60.75, -213.4), (-50, -230))  # down the hedge from the north, and in from it
+lot("Behind 182 to 190 Beaudesert Road", "rule", (-54, -229),
+    [row(H9, 3.6, .45, 2.75, 4, w=6.2, fill=.6, along=True)],
+    kerbs=[([(-47.15, -236.3), (-49.95, -218.6)], "lawn")],
+    ways=[(-62.3, -205)], sweep=[(-55, -245.4), (-60.8, -213.4), (-58, -209.5), (-53.5, -210), (-45.5, -243)])
+
+# ---- Snap Fitness, off Mayfield Road. By rule: a row along the gym's wall, two against the house's, a garden in front of the house and a kerb by the footpath with a gap to drive in
+G9 = Frame((-50.9, -173.4), (-40.8, -152.1), (-30, -165))  # along the gym's wall from the north, and out from it
+H2 = Frame((-28.9, -175.7), (-30.6, -165.4), (-40, -170))  # along the house's, the same way
+lot("Snap Fitness, off Mayfield Road", "rule", (-39, -171),
+    [row(G9, .9, .4, 5.8, 7, accessible=(0,), hatch=(1,), size={1: 2.4}, fill=.6), row(H2, .7, .4, 5.8, 2, fill=.5)],
+    kerbs=[([(-48.0, -185.4), (-43.8, -184.75)], "path", (-45, -183)), ([(-36.2, -183.5), (-15.4, -179.8)], "path", (-30, -180))],
+    beds=[bed(Frame((-36.2, -183.5), (-15.4, -179.8), (-30, -178)), [(7.6, .3, .3), (20.2, .3, .6), (20.2, 2.9, .6), (7.6, 2.9, 1.2)], 9, [(11, 1.6, 5), (17, 1.6, 4.6)], 6)],
+    slabs=[[(-43.6, -184.6), (-44.5, -191.3), (-35.5, -189.75), (-36.6, -183.4)]], ways=[(-41, -194)], sweep=[(-48, -185), (-15, -179.5), (-15, -177), (-29, -176), (-31, -165), (-38, -157), (-42, -157), (-50.9, -173.4)],
+    solid=[[(-50.6, -185.8), (-60.6, -188.4), (-71.2, -183.5), (-69.2, -176.0), (-57.1, -151.4), (-52.1, -153.9), (-40.1, -156.5), (-40.8, -152.1), (-50.9, -173.4), (-48.2, -185.4)], [(-46.5, -149.5), (-43.1, -118.1), (-21.3, -113.2), (-20.3, -144.2)]])
+
+# ---- behind Moorooka Mall, 139 to 147 Beaudesert Road, off Radburn Lane. By rule: four bays against the long wall, straight in from the lane, and a garden in the corner behind them
+M9 = Frame((-192.3, -250.6), (-168.0, -266.3), (-200, -262))  # along the long wall from the lane, and out from it
+lot("Behind Moorooka Mall, off Radburn Lane", "rule", (-189, -257),
+    [row(M9, .8, .3, 5.7, 4, fill=.5)],
+    beds=[bed(M9, [(11.35, .1, .2), (14.9, .1, .3), (13.6, 4.6, .8), (11.35, 5.2, .9)], 6, tufts=3)],
+    ways=[(-201, -252)], sweep=[(-192.3, -250.6), (-179.8, -259.8), (-191.8, -269.4), (-199, -264), (-207, -261), (-207, -255)],
+    solid=[[(-185.6, -240.2), (-192.3, -250.6), (-168.0, -266.3), (-161.3, -255.9)], [(-167.5, -266.7), (-175.4, -279.0), (-179.7, -279), (-188.4, -273.4), (-191.8, -269.4), (-179.8, -260)], [(-185.4, -284.1), (-193.9, -272.5), (-193.7, -272.3), (-185.2, -284.0)]])
+
+# ---- behind the Willow Hotel, 215 Beaudesert Road, off Radburn Lane. By rule: four bays against the wall, straight in over the footpath
+R9 = Frame((-127.9, -146.2), (-117.5, -130.1), (-130, -135))  # along the wall from the north, and out from it
+lot("Behind the Willow Hotel, off Radburn Lane", "rule", (-125, -136),
+    [row(R9, 7.8, .3, 5.7, 4, fill=.5)],
+    beds=[bed(R9, [(4.2, .1, .3), (7.65, .1, .2), (7.65, 5.1, .9), (4.2, 5.1, 1)], 6, tufts=3)],
+    ways=[(-134, -128)], sweep=[(-127.9, -146.2), (-117.5, -130.1), (-124.5, -126.5), (-133, -139)],
+    solid=[[(-117.5, -130.1), (-127.9, -146.2), (-100.9, -163.6), (-90.5, -147.5)], [(-135.4, -141.3), (-145.7, -157.3), (-110.7, -179.9), (-100.4, -163.9)], [(-92.3, -136.5), (-91.1, -147.6), (-126.9, -123.8), (-118.7, -110.7), (-96.8, -107.9)]])
+
 
 # ================================================================ checking them
 KEEP = [(-299.6, -398.8, 3.2, "the hotrod")]  # (TOWN_RIDES, app.html: where the T-rex's fight starts)
@@ -308,7 +370,7 @@ def work_out(L):
     K = kinds(x0, z0, x1, z1); X, Z = np.meshgrid(x0 + (np.arange(K.shape[1]) + .5) / RES, z0 + (np.arange(K.shape[0]) + .5) / RES); inside = lambda g: contains_xy(g, X, Z)
     cover = Polygon(L["canopy"]) if L["canopy"] else None; posts = canopy_posts(L["canopy"]) if L["canopy"] else []
     walls = [Polygon(p).buffer(0) for p in HOMES if p is not L["canopy"] and not any(math.dist((sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p)), g) < .6 for g in GONE) and Polygon(p).buffer(0).intersects(frame)] + L["solid"]
-    things = [(w, "a building") for w in walls] + [(Point(p).buffer(.3), "a canopy's post") for p in posts] + [(f.buffer(.06), "a fence") for f in FENCES + FRONTS if f.intersects(frame)] + [(Point(q[1:3] / 10).buffer(.4), "something from a yard") for q in YARDS if q[0] != 13 and x0 < q[1] / 10 < x1 and z0 < q[2] / 10 < z1] + [(Point(t).buffer(.35), "a tree") for t in TREES if x0 < t[0] < x1 and z0 < t[1] < z1]
+    things = [(w, "a building") for w in walls] + [(Point(p).buffer(.3), "a canopy's post") for p in posts] + [(f.buffer(.06), "a fence") for f in FENCES + FRONTS if f.intersects(frame)] + [(yard_thing(q), "a row of shrubs" if q[0] == 12 else "something from a yard") for q in YARDS if q[0] != 13 and x0 < q[1] / 10 < x1 and z0 < q[2] / 10 < z1] + [(Point(t).buffer(.35), "a tree") for t in TREES if x0 < t[0] < x1 and z0 < t[1] < z1]
     things += [(Point(p).buffer(.6), "somebody who stands there") for p in PEOPLE if x0 < p[0] < x1 and z0 < p[1] < z1] + [(Point(p[:2]).buffer(p[2]), p[3]) for p in KEEP if x0 < p[0] < x1 and z0 < p[1] < z1]
     sealed = np.isin(K, (2, 3))
     if cover is not None:
@@ -346,6 +408,8 @@ def work_out(L):
             fault(name(b), "has something other than sealed ground behind it (%.0f%% sealed)" % (100 * share(back, sealed)))
     # ---- a way to each from the street, for a car: everything it can't be on or in, and a metre round that
     no = ~sealed
+    for q in L["slabs"]:
+        no &= ~inside(Polygon(q).buffer(.3))  # (a crossing stops at the road's kerb: the dot of lawn left between them is no hedge)
     for g in [w for w, what in things if what != "somebody who stands there" and what != "the hotrod"] + beds + [Polygon(b["p"]) for _, b in spots]:
         no |= inside(g.buffer(.1))  # (so a fence is wider than a dot of it, and nothing slips through)
     room = ndimage.distance_transform_edt(~no) / RES > 1.05; lab, _ = ndimage.label(room); cell = lambda p: (int((p[1] - z0) * RES), int((p[0] - x0) * RES)); ends = set()
