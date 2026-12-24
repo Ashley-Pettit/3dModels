@@ -6034,3 +6034,20 @@ Ash, with a picture from near the supermarket: "person stuck and in concrete, in
   already load. `stand` in `townWalkers` takes the higher of the two, for the model's own people and the ones near you. Nothing else stands on it: you, the cars and the bins still go by `T.footY`.
 - **After laying or lifting paving where people walk,** run it again and raise the file's `?v=` (`--check` only says where people would be in the paving). `inverloch_walks.py` keeps the heights when it works the lines out again.
 - Benches and picnic tables a walk runs through (the club rooms, the playground's path) are left alone: over 30 cm isn't paving.
+
+## Moorooka: the chemist's row and the cottage next door, up close (24 December 2026)
+
+Ash, with the left of Hey Moorooka's home page picture circled: "add more detail to this in the model, then retake the screenshot", "this is near moorooka shops", "and chemist". The row at
+114-120 Beaudesert Road was one grey gabled box with a sign over each shop, and the cottage at 120 a plain one.
+
+- **What it's from:** Street View, September 2026. The posts, gables, vent, corner sign and rock wall were placed by lining three of its pictures up with the survey (the walls and heights in `town.json`), so they're
+  good to about 0.3 m. Older pictures (May 2024) weren't used.
+- **The row** (`kind: "chemist"` in `MOO_FRONTS`, drawn by `mooChemistRow`): the front's line is the shops' own wall, 1.9 m back under a verandah on square posts, with the fascia's signs, two gables with fanned timbers
+  (and one on the Pampas Street end), a hipped weathered roof, the louvred vent on its ridge, the chemist's green windows, the ramp and rail down the side, and The Cheesecake Shop's mint fascia and striped valance.
+- **Out the front:** the garden from Pampas Street's corner down the footpath (bark, two courses of boulders, tussocks), a white kerb, the bays, wheel stops, the shops' tall sign and the poinciana on the verge.
+- **The cottage:** tiled hips, blue roller door, awning, the arches with iron gates, brick fence and hedge, the green fence to the car park, and the three palms by the councillor's office. Its fence was a plain panel
+  in `MOO_LITE`; that entry's gone.
+- **The model's own two buildings are left out** (`gone` in `MOO_STYLE`), so their walls are put back for walking and driving by `mooChemistWalls`, which also has the floor of the verandah as a pad (`T.pads`).
+- **Fewer things to draw than before:** the shapes go in the shops' one coloured piece, and `mooOnePicture` packs all the row's signs and windows onto one picture. A front with a lot of signs can use it too.
+- The row's not on the front's old line any more, so the door plates (`doorOf`, `moorooka-shops.mjs`) and the pharmacist (`MOO_LOCALS`) moved back with it. The pharmacist stands on the verandah.
+- **Left out:** the "For lease" board on the corner, which was there in September: it's an agent's name and number, and it won't stay.

@@ -20898,7 +20898,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=8" : "moorooka-shops.mjs?v=2", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=8" : "moorooka-shops.mjs?v=3", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
@@ -23131,7 +23131,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLohrAvenue85(T, m, BS.B.THREE);
         // Moorooka's building outlines, for cars to hit as Inverloch's do: the whole side of the car against the whole wall, all the way along a
         // step, not five points of it (Ash, 22 December 2026: "Improve moorooka collision, make it like Inverloch"). On foot is as it was
-        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } mooSquare(T, m, W); T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
+        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } mooSquare(T, m, W); mooChemistWalls(T, m, W); T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
         function invLohrAvenue83(town, model, THREE) {
           const origin = [-2294,878];
@@ -23700,11 +23700,12 @@ const handle = async (m, post) => {
       tall: { lines: ["ADVANCE", "MECHANICAL", "CENTRE"], c: ["#d71920", "#ffffff"], foot: { n: "RACQ APPROVED", c: ["#ffffff", "#1b3a6b"] } },
       shops: [{ n: "ADVANCE MECHANICAL CENTRE", w: 8.4, c: ["#d71920", "#ffffff"], what: "Mechanic: one upgrade for your car", jump: true }] },  // (placed by the Queensland address register: north of Helles Street)
     { kind: "sign", addr: "111 Beaudesert Road", a: [-230.4, -460.5], b: [-228.0, -474.5], n: [0.9856, 0.169], kerb: 9.95, across: 20.35, eave: 39.3, wall: "#f4f1ea", joke: ["WHAT DO YOU CALL", "A SLEEPING BULL?", "A BULLDOZER"], pole: { n: "Vet", cross: "#1b8a3c", c: ["#ffffff", "#1b8a3c"], x: 2.4, back: 3.3, big: 2.3 }, noBoard: true, shops: [{ n: "Greencross Vets", w: 14.2, c: ["#ffffff", "#1b8a3c"], what: "Vet: one upgrade for your possum", jump: true }] },
-    { kind: "row", addr: "114-120 Beaudesert Road", a: [-165.8, -429.1], b: [-159.5, -397.0], n: [-0.9813, 0.1926], kerb: 23.91, across: 35.11, eave: 42.9, wall: "#5e6063", fascia: "#46484c",
-      shops: [{ n: "TerryWhite Chemmart", w: 7, c: ["#3dae49", "#ffffff"], wrap: { n: "MOOROOKA", cross: "#ffffff", c: ["#3dae49", "#ffffff"] }, what: "Pharmacy: ask the pharmacist about a love potion", jump: true },
-        { n: "PHARMACY", w: 6, c: ["#3dae49", "#ffffff"], wrap: { n: "CareClinic", cross: "#ffffff", c: ["#3dae49", "#ffffff"] } }, { n: "TerryWhite Chemmart", w: 6, c: ["#3dae49", "#ffffff"], door: true },
-        { n: "The Cleo Collective", t: "cleo", script: true, big: 1.35, w: 4.6, c: ["#f3f1ed", "#2e2e2e"], what: "Hair salon", jump: true }, { n: "The Cleo Collective", t: "HAIR SALON", w: 3.6, c: ["#f3f1ed", "#2b2b2b"], wt: 300 },
-        { n: "The Cheesecake Shop", w: 6.3, c: ["#f7fbf8", "#2f8f5b"], fascia: "#a6dcc0", what: "Cakes", jump: true }] },
+    // (the line is the shops' own wall, 1.9 m back under the verandah, and mooChemistRow draws the building round it)
+    { kind: "chemist", addr: "114-120 Beaudesert Road", a: [-163.94, -429.47], b: [-157.64, -397.37], n: [-0.9813, 0.1926], kerb: 25.81, across: 37.01, eave: 42.9, wall: "#716f74",
+      shops: [{ n: "TerryWhite Chemmart", w: 6.4, c: ["#3dae49", "#ffffff"], cross: "#ffffff", what: "Pharmacy: ask the pharmacist about a love potion", jump: true, wrap: "MOOROOKA" },
+        { n: "PHARMACY", w: 5.4, c: ["#3dae49", "#ffffff"] }, { n: "TerryWhite Chemmart", w: 5.4, c: ["#3dae49", "#ffffff"], cross: "#ffffff", what: "Pharmacy: ask the pharmacist about a love potion", door: true },
+        { n: "The Cleo Collective", t: "cleo", script: true, big: 1.35, w: 5.35, c: ["#f3f1ed", "#2e2e2e"], what: "Hair salon", jump: true }, { n: "The Cleo Collective", t: "HAIR SALON", w: 3.6, c: ["#f3f1ed", "#2b2b2b"], wt: 300 },
+        { n: "The Cheesecake Shop", w: 6.5, c: ["#f7fbf8", "#2f8f5b"], what: "Cakes", jump: true }] },
     { kind: "sign", addr: "Shop 2, 122 Beaudesert Road", a: [-155.8, -380.3], b: [-153.7, -368.0], n: [-0.9857, 0.1683], kerb: 24.92, across: 36.12, eave: 44.1, wall: "#f1eee8", glass: "#6e958f", fascia: { col: "#7a2f2c", raise: 5.2 }, pylon: "#1c1d20",
       shops: [{ n: "Moorooka Ward Office", t: "Councillor Steve Griffiths", sub: "MOOROOKA WARD OFFICE", w: 12.5, c: ["#ffffff", "#1f3a6b"], what: "Cr Steve Griffiths' office", jump: true }] },
     // the Woolworths centre (125 Beaudesert Road): the supermarket and the shops beside it along its front, the doctors at the Durack Street end
@@ -24644,7 +24645,7 @@ const handle = async (m, post) => {
     { at: [-237.88, -464.82], roof: [168, 74, 50], wall: [238, 231, 214], base: [158, 84, 60], noShop: true },  // Greencross Vets (111): a cream cottage under red tiles, on red brick
     { at: [-147.55, -372.28], kind: 2, flat: true, wall: [243, 241, 235] },  // the ward office (122): white render, a flat roof behind the fascia
     { at: [-262.56, -568.09], kind: 2, wall: [40, 48, 60] },                 // Advance Mechanical Centre (93): dark navy cladding
-    { at: [-153.7, -414.8], roof: [172, 166, 158] },                         // the pharmacy row (114-120): a weathered grey iron roof
+    { at: [-153.7, -414.8], gone: true },                                    // the pharmacy row (114-120): drawn by mooChemistRow
     { at: [-243.35, 170.9], gone: true },  // Moorooka State School's pool, drawn as a box over it: the pool itself is drawn in townBowls (Ash, 21 November 2026)
     { at: [-99.76, -124.24], wall: [214, 213, 206], noShop: true },          // the Willow (215): white render and grey cladding (Street View, October 2024; it was dark timber)
     { at: [-36.53, -129.14], wall: [214, 202, 182], noShop: true },          // Snap Fitness (212): a pale render behind its screen
@@ -24815,7 +24816,7 @@ const handle = async (m, post) => {
     { at: [-183.51, -520.70], wall: [240, 238, 232] },                                // white, red tiles
     { at: [-174.18, -505.74], wall: [196, 120, 92] },                                 // lowset orange brick
     { at: [-178.05, -473.40], wall: [238, 236, 230] },                                // small white weatherboard cottage
-    { at: [-161.33, -386.76], wall: [234, 226, 210] },                                // lowset cream brick, red tiles
+    { at: [-161.33, -386.76], gone: true },                                           // the cottage at 120: drawn by mooChemistRow
     { at: [-152.70, -357.20], wall: [242, 242, 238] },                                // white two storeys, dark glass below
     { at: [-87.32, -232.32], kind: 2, flat: true, noShop: true, wall: [233, 226, 207] },             // 182 Beaudesert Road (QML Pathology), the corner north of Mayfield Road: cream render (Street View, September 2025; its fronts are drawn in MOO_FRONTS)
     { at: [-43.49, -72.69], wall: [238, 238, 234] },                                  // white units, yellow-green feature wall
@@ -25667,6 +25668,152 @@ const handle = async (m, post) => {
     ]);
   }
 
+  // The chemist's row, 114-120 Beaudesert Road, and the cottage next door at 120 (Ash, 24 December 2026, of the view up Beaudesert Road from the vet's: "add more
+  // detail to this in the model", "this is near moorooka shops", "and chemist"). All from Street View, September 2026: the posts, gables, roof vent, corner sign and rock wall are
+  // where three of its pictures put them against the survey. The row stood as one grey gabled box and the cottage as a plain one; both are left out of the model
+  // (MOO_STYLE) and drawn here: the shapes in the shops' one coloured piece, and every sign and window in one picture (mooOnePicture), so it's fewer things to draw than the plain row was.
+  // h: townShops' own helpers for this front. x along the shops' wall from its north end, y up from their floor, o out from the wall to the road; the verandah is o 0 to D
+  const MOO_CHEM = { D: 1.9, back: -16.4, cottage: { l: [-172.7, -390.8], X: [0.195, 0.981], n: [-0.981, 0.195], y: 39.72 } };
+  function mooChemistRow(h) {
+    const { m, len, at, tri, quad, box, pic, board, rgb, shade, frame, base, shops, where } = h, { D, back, cottage: C } = MOO_CHEM, G = "#85838a", POST = "#7b7a81", DARK = "#3e4148", CREAM = "#f3ebdb", TIMBER = "#85807c", MINT = "#a9dec3";
+    let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // a hipped roof over x0..x1, o0..o1, eaves at y: its ridge along the longer way. tile: courses across the slope; otherwise iron, its ribs down it
+    const hip = (x0, x1, o0, o1, y, rise, cols, step, tile) => {
+      const flip = o1 - o0 > x1 - x0, [a0, a1, b0, b1] = flip ? [o0, o1, x0, x1] : [x0, x1, o0, o1], P = (a, t, b) => flip ? at(b, y + rise * t, a) : at(a, y + rise * t, b);
+      const bm = (b0 + b1) / 2, run = Math.min((b1 - b0) / 2, (a1 - a0) / 2 - 0.01), r0 = a0 + run, r1 = a1 - run, col = () => rgb(shade(cols[Math.floor(rnd() * cols.length)], 0.97 + rnd() * 0.06));
+      const side = s => (t, a) => P(a, t, s ? b1 + (bm - b1) * t : b0 + (bm - b0) * t), end = s => (t, b) => P(s ? a1 + (r1 - a1) * t : a0 + (r0 - a0) * t, t, b);
+      if (tile) { const n = Math.max(3, Math.round(Math.hypot((b1 - b0) / 2, rise) / step));
+        for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, c = col();
+          for (const s of [0, 1]) { const f = side(s), e = end(s); quad(f(t0, a0 + run * t0), f(t0, a1 - run * t0), f(t1, a1 - run * t1), f(t1, a0 + run * t1), c); quad(e(t0, b0 + (bm - b0) * t0), e(t0, b1 + (bm - b1) * t0), e(t1, b1 + (bm - b1) * t1), e(t1, b0 + (bm - b0) * t1), c); } } }
+      else { const cut = (p, q, ...mid) => { const r = [p, ...mid]; for (let v = p + step; v < q - 0.05; v += step) if (mid.every(u => Math.abs(u - v) > 0.05)) r.push(v); return [...r, q].sort((u, v) => u - v); };
+        const A = cut(a0, a1, r0, r1), B = cut(b0, b1, bm), ta = a => bsClamp(Math.min((a - a0) / run, (a1 - a) / run), 0, 1), tb = b => bsClamp(Math.min((b - b0) / (bm - b0), (b1 - b) / (b1 - bm)), 0, 1);
+        for (const s of [0, 1]) { const f = side(s), e = end(s); for (let i = 0; i + 1 < A.length; i++) quad(f(0, A[i]), f(0, A[i + 1]), f(ta(A[i + 1]), A[i + 1]), f(ta(A[i]), A[i]), rgb(cols[i % cols.length])); for (let i = 0; i + 1 < B.length; i++) quad(e(0, B[i]), e(0, B[i + 1]), e(tb(B[i + 1]), B[i + 1]), e(tb(B[i]), B[i]), rgb(cols[i % cols.length])); } } };
+    // the row's roof: weathered pale iron, hipped, its gutter round it, and a louvred vent on the ridge
+    const rx0 = -0.3, rx1 = len + 0.3, ro0 = back - 0.3, ro1 = D + 0.3, eave = 3.86, rise = 3.4, om = (ro0 + ro1) / 2, slope = rise / ((ro1 - ro0) / 2);
+    hip(rx0, rx1, ro0, ro1, eave, rise, ["#c1b8b2", "#b3a9a3", "#bbb1ab"], 0.62);
+    for (const [a, b, c, d] of [[rx0, rx1, ro1 - 0.02, ro1 + 0.12], [rx0, rx1, ro0 - 0.12, ro0 + 0.02], [rx0 - 0.12, rx0 + 0.02, ro0, ro1], [rx1 - 0.02, rx1 + 0.12, ro0, ro1]]) box(a, b, 3.7, 3.88, c, d, DARK);
+    { const cx = 16.6, y = eave + rise; box(cx - 1.25, cx + 1.25, y - 0.75, y + 1.0, om - 1.25, om + 1.25, "#efe5d6"); box(cx - 1.3, cx + 1.3, y + 0.95, y + 1.05, om - 1.3, om + 1.3, "#b0705a");
+      for (const s of [-1, 1]) { const o = om + s * 1.262; quad(at(cx - 0.75, y + 0.1, o), at(cx + 0.75, y + 0.1, o), at(cx + 0.75, y + 0.8, o), at(cx - 0.75, y + 0.8, o), rgb("#a99b8a")); for (let k = 0; k < 6; k++) box(cx - 0.75, cx + 0.75, y + 0.13 + k * 0.115, y + 0.18 + k * 0.115, Math.min(o, o + s * 0.05), Math.max(o, o + s * 0.05), "#f3eadc"); }
+      hip(cx - 1.48, cx + 1.48, om - 1.48, om + 1.48, y + 1.07, 0.55, ["#c9b3a8", "#bca79c"], 0.55); box(cx - 1.48, cx + 1.48, y + 1.03, y + 1.08, om - 1.48, om + 1.48, "#d9cabd"); }
+    for (const [x, w] of [[24.6, 1.5], [27.3, 1.1]]) box(x, x + w, eave + 1.6, eave + 3.3, om - 4.2, om - 3.1, "#c9ccca");  // the air conditioners at the back
+    // the walls under it, the soffit, and the floor along the front with the steps' red edge
+    box(0, 0.24, -2, 3.7, back, 0, G); box(len - 0.24, len, -2, 3.7, back, 0, G); box(0, len, -2, 3.7, back, back + 0.24, shade(G, 0.92)); box(0, len, 2.62, 3.7, 0, 0.16, G); box(0.02, len - 0.02, 2.56, 2.66, 0.02, D, "#d8d2c6");
+    box(0.02, len - 0.02, -1.6, -0.02, 0.1, D + 0.06, "#a5644a"); box(0.02, len - 0.02, -0.02, 0.012, 0.02, D + 0.08, "#bd8f76");
+    // the fascia on its posts: grey, and mint over The Cheesecake Shop
+    const mint = where[5][0] - 0.2; box(0, mint, 2.52, 3.72, D - 0.04, D + 0.16, G); box(mint, len, 2.52, 3.72, D - 0.04, D + 0.17, MINT); box(-0.02, 0.18, 2.52, 3.72, 0, D + 0.1, G); box(len - 0.18, len + 0.02, 2.52, 3.72, 0, D + 0.1, MINT);
+    const posts = [0.2, 6.4, 11.8, 17.2, 22.55, 27.4, len - 0.2]; for (const x of posts) { box(x - 0.14, x + 0.14, -1.2, 2.54, D - 0.24, D + 0.04, POST); box(x - 0.17, x + 0.17, 0, 0.18, D - 0.27, D + 0.07, shade(POST, 0.8)); }
+    for (const x of [6.0, 12.2, 22.15]) box(x - 0.04, x + 0.04, 0, 3.7, D + 0.16, D + 0.23, "#7f7d82");  // downpipes
+    // a gable on the fascia: a cream face with its grey timbers fanned out, dark barges, a finial, and its own little roof running back into the big one. P(u, y, w): u from its middle, w out
+    const gable = P => { const W = 2.95, y0 = 3.74, y1 = 5.12, w0 = 0.2, w1 = 0.42, deep = (y1 + 0.14 - eave) / slope, bar = (a, b, t, w, c) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * t / 2, ny = dx / l * t / 2; quad(P(a[0] - nx, a[1] - ny, w), P(b[0] - nx, b[1] - ny, w), P(b[0] + nx, b[1] + ny, w), P(a[0] + nx, a[1] + ny, w), rgb(c)); };
+      tri(P(-W, y0, w0), P(W, y0, w0), P(0, y1, w0), rgb(CREAM)); const rake = k => [k * W, y1 + (y0 - y1) * Math.abs(k)];
+      bar([-W, y0 + 0.07], [W, y0 + 0.07], 0.15, w0 + 0.05, TIMBER); bar([0, y0], [0, y1 - 0.05], 0.15, w0 + 0.055, TIMBER); for (const k of [-0.68, -0.36, 0.36, 0.68]) bar([k * 0.35, y0 + 0.1], rake(k), 0.13, w0 + 0.05, TIMBER);
+      for (const s of [-1, 1]) { bar([s * (W + 0.18), y0 - 0.02], [0, y1 + 0.06], 0.2, w1 + 0.01, DARK); const e = P(s * (W + 0.2), y0 + 0.08, w1), r = P(0, y1 + 0.14, w1), k = P(0, y1 + 0.14, w0 - deep), e0 = P(s * (W + 0.2), y0 + 0.08, w0 - 0.1); tri(e, r, k, rgb("#b7ada7")); tri(e, k, e0, rgb("#aea49e")); quad(P(s * (W + 0.2), y0 - 0.06, w1), P(0, y1, w1), P(0, y1, w0), P(s * (W + 0.2), y0 - 0.06, w0), rgb("#5d5a5c")); }
+      bar([0, y1], [0, y1 + 0.75], 0.07, w1 + 0.02, DARK); bar([-0.1, y1 + 0.32], [0.1, y1 + 0.32], 0.05, w1 + 0.025, DARK); };
+    for (const cx of [9.1, 25.6]) gable((u, y, w) => at(cx + u, y, D + w)); gable((u, y, w) => at(-w, y, om + u));  // two along the front, one on the north end
+    // the shopfronts, back under the verandah, with the chemist's green windows over two and a half of them
+    pic(0, len, 0, 2.62, 0.1, h.glass()); for (let x = 0; x < len - 0.1; x += len / 8) box(x, x + len / 8, 0, 0.3, 0.1, 0.13, "#8d5a45");
+    const GREEN = "#3bae49", art = (w, hh, draw) => { const S = 64, c = document.createElement("canvas"); c.width = Math.round(w * S); c.height = Math.round(hh * S); const g = c.getContext("2d"); g.scale(S, S); g.fillStyle = GREEN; g.fillRect(0, 0, w, hh); g.fillStyle = "rgba(255,255,255,0.07)"; for (let i = -2; i < w; i += 1.7) { g.beginPath(); g.moveTo(i, hh); g.lineTo(i + 1.5, 0); g.lineTo(i + 2.3, 0); g.lineTo(i + 0.8, hh); g.fill(); } g.textBaseline = "middle"; draw(g, w, hh); return c; };
+    const plus = (g, x, y, s) => { g.fillStyle = "#fff"; g.fillRect(x, y, s, s); g.fillStyle = GREEN; g.fillRect(x + s * 0.39, y + s * 0.16, s * 0.22, s * 0.68); g.fillRect(x + s * 0.16, y + s * 0.39, s * 0.68, s * 0.22); };
+    const words = (g, t, x, y, z, wt = 800) => { g.fillStyle = "#fff"; g.font = `${wt} ${z}px system-ui, -apple-system, "Segoe UI", sans-serif`; g.fillText(t, x, y); };
+    const cards = (g, x, y, n, w, gap) => { for (let i = 0; i < n; i++) { const X = x + i * (w + gap), H = w * 1.18; g.fillStyle = "#fff"; g.beginPath(); g.roundRect ? g.roundRect(X, y, w, H, 0.08) : g.rect(X, y, w, H); g.fill(); g.fillStyle = g.strokeStyle = GREEN; g.lineWidth = 0.05; const c = X + w / 2, d = y + H * 0.46, r = w * 0.22;
+      g.beginPath(); if (i % 4 === 0) { g.arc(c, d - r * 0.5, r * 0.55, 0, 7); g.fill(); g.beginPath(); g.arc(c, d + r * 1.25, r, Math.PI, 0); g.fill(); } else if (i % 4 === 1) { g.moveTo(c, d - r * 1.3); g.quadraticCurveTo(c + r * 1.5, d + r * 0.7, c, d + r); g.quadraticCurveTo(c - r * 1.5, d + r * 0.7, c, d - r * 1.3); g.fill(); } else if (i % 4 === 2) { g.strokeRect(c - r * 0.8, d - r, r * 1.6, r * 2); g.moveTo(c - r * 0.4, d); g.lineTo(c - r * 0.05, d + r * 0.4); g.lineTo(c + r * 0.5, d - r * 0.4); g.stroke(); } else { g.fillRect(c - r * 1.1, d - r * 0.35, r * 2.2, r * 0.7); g.fillRect(c - r * 0.35, d - r * 1.1, r * 0.7, r * 2.2); } } };
+    const [a0, a1, b0, b1] = [0.45, 6.2, 6.65, 11.6], wrap = art(b1 - a0, 2.16, (g, w, hh) => { plus(g, 0.5, 0.2, 0.62); words(g, "MOOROOKA", 1.28, 0.53, 0.64); cards(g, 0.75, 1.02, 1, 0.72, 0); words(g, "Need expert advice?", 1.75, 1.28, 0.33, 700); words(g, "We're here to help", 1.75, 1.66, 0.33, 700);
+      const q = b0 - a0; plus(g, q + 0.55, 0.2, 0.62); words(g, "CareClinic", q + 1.3, 0.53, 0.6); cards(g, q + 0.55, 1.02, 4, 0.76, 0.2); });
+    pic(a0, b1, 0.3, 2.46, 0.135, wrap); box(a1, b0, 0.3, 2.56, 0.1, 0.17, G);
+    pic(12.0, 14.45, 0.3, 2.46, 0.135, art(2.45, 2.16, (g, w) => { plus(g, 0.22, 0.2, 0.4); words(g, "TerryWhite", 0.72, 0.31, 0.24); words(g, "Chemmart", 0.72, 0.53, 0.24); g.fillStyle = "rgba(255,255,255,0.9)"; for (let i = 0; i < 7; i++) { g.fillRect(0.25, 0.86 + i * 0.16, 0.5, 0.06); g.fillRect(1.0, 0.86 + i * 0.16, 0.9, 0.06); } })); box(16.0, 16.7, 0.7, 1.9, 0.11, 0.125, "#c23b3f");
+    // The Cheesecake Shop: a striped valance, green panels under its windows
+    { const x0 = where[5][0] + 0.15, x1 = len - 0.3; for (let x = x0, i = 0; x < x1 - 0.05; x += 0.21, i++) box(x, Math.min(x1, x + 0.21), 2.12, 2.5, 0.5, 0.53, i % 2 ? "#f4f0e2" : "#5f8f5e"); box(x0, x1, 2.48, 2.54, 0.1, 0.53, "#5f8f5e"); const dx = where[5][0] + 0.18 + (where[5][1] - where[5][0] - 0.36) * 0.62; for (const [p, q] of [[x0, dx - 0.6], [dx + 0.6, x1]]) if (q - p > 0.3) box(p, q, 0.3, 0.78, 0.1, 0.135, "#4b7b4e"); }
+    // the signs on the fascia, and round the north end
+    shops.forEach((s, i) => { const [x0, x1] = where[i], w = [3.3, 3.5, 3.6, 3.9, 2.9, 2.7][i], cx = [3.2, 9.1, 14.4, 19.6, 24.7, 30.1][i]; board(cx - w / 2, cx + w / 2, 2.78, 3.46, D + 0.27, s); });
+    const N0 = { l: at(0, 0, 0), X: [h.f.n[0], h.f.n[1]], n: [-h.X[0], -h.X[1]] }, inN = (fn) => frame([N0.l[0], N0.l[2]], N0.X, N0.n, base, fn);  // (the north wall's own frame: x runs back to front, 0 at the shops' wall)
+    inN(() => { board(-2.3, 0.6, 2.8, 3.42, 0.22, { t: "PHARMACY", c: shops[0].c }, N0.n); board(om - 1.7, om + 1.7, 2.8, 3.42, 0.22, { ...shops[0] }, N0.n); box(back, 0, 2.52, 3.72, 0, 0.12, G);
+      pic(om - 4.6, -2.9 + 0.9, 0.35, 2.4, 0.03, art(-2.0 - (om - 4.6), 2.05, (g, w) => { cards(g, 0.6, 0.55, 5, 0.92, 0.28); plus(g, w - 3.4, 0.3, 0.5); words(g, "CareClinic", w - 2.75, 0.56, 0.44); words(g, "Vaccinations", w - 3.4, 1.1, 0.27, 700); words(g, "Health checks", w - 3.4, 1.5, 0.27, 700); }), undefined, undefined, N0.n);
+      box(om - 4.75, -1.9, 0.25, 0.33, 0, 0.07, "#8d8b8f"); for (const x of [-15.4, om - 5, -1.6]) box(x, x + 0.18, -2, 2.52, 0, 0.1, shade(G, 0.85));
+      // the ramp down the side, with its black rail
+      const g = x => { const q = at(x, 0, 0.7); return m.groundAt(q[0], q[2]) - base; }; for (let x = D - 0.2, k = 0; k < 6; x -= 1.8, k++) { const y = x => Math.max(g(x) + 0.02, -0.02 - (D - x) * 0.085); quad(at(x - 1.8, y(x - 1.8), 0.02), at(x, y(x), 0.02), at(x, y(x), 1.35), at(x - 1.8, y(x - 1.8), 1.35), rgb("#b9b5ab")); quad(at(x - 1.8, y(x - 1.8), 1.35), at(x, y(x), 1.35), at(x, g(x) - 0.2, 1.35), at(x - 1.8, g(x - 1.8) - 0.2, 1.35), rgb("#8f8c86"));
+        for (const r of [0.95, 0.12]) quad(at(x - 1.8, y(x - 1.8) + r, 1.3), at(x, y(x) + r, 1.3), at(x, y(x) + r + 0.05, 1.3), at(x - 1.8, y(x - 1.8) + r + 0.05, 1.3), rgb("#1f2123")); for (let b = 0; b < 12; b++) { const u = x - b * 0.15; box(u - 0.012, u + 0.012, y(u) + 0.12, y(u) + 0.95, 1.29, 1.31, "#1f2123"); } } });
+    for (let o = 0.15; o < D - 0.2; o += 0.15) box(0.06, 0.085, 0.1, 0.95, o, o + 0.025, "#1f2123"); box(0.05, 0.095, 0.95, 1.0, 0.1, D - 0.2, "#1f2123");
+
+    // ---- on the ground, in the town's own metres. Everything follows the ground under it
+    const gy = (x, z) => m.groundAt(x, z), W = (x, z, up = 0.03) => [x, gy(x, z) + up, z], flat = (pts, up, c) => { for (let i = 1; i + 1 < pts.length; i++) tri(W(...pts[0], up), W(...pts[i], up), W(...pts[i + 1], up), rgb(c)); };
+    const strip = (p, q, w0, w1, up, c, n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2))) => { const dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l; for (let i = 0; i < n; i++) { const u = t => [p[0] + dx * t, p[1] + dz * t], a = u(i / n), b = u((i + 1) / n); quad(W(a[0] + nx * w0, a[1] + nz * w0, up), W(b[0] + nx * w0, b[1] + nz * w0, up), W(b[0] + nx * w1, b[1] + nz * w1, up), W(a[0] + nx * w1, a[1] + nz * w1, up), rgb(c)); } };
+    const wall = (p, q, t, hh, c, top = c, lo = -0.4) => { const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz) || 1, n = Math.max(1, Math.ceil(L / 3)), nx = -dz / L * t / 2, nz = dx / L * t / 2, cc = rgb(c), ct = rgb(top);
+      for (let i = 0; i < n; i++) { const a = [p[0] + dx * i / n, p[1] + dz * i / n], b = [p[0] + dx * (i + 1) / n, p[1] + dz * (i + 1) / n], ya = gy(...a), yb = gy(...b), V = (s, e, y) => [e[0] + s * nx, y, e[1] + s * nz];
+        for (const s of [-1, 1]) quad(V(s, a, ya + lo), V(s, b, yb + lo), V(s, b, yb + hh), V(s, a, ya + hh), cc); quad(V(-1, a, ya + hh), V(-1, b, yb + hh), V(1, b, yb + hh), V(1, a, ya + hh), ct);
+        if (!i) quad(V(-1, a, ya + lo), V(1, a, ya + lo), V(1, a, ya + hh), V(-1, a, ya + hh), cc); if (i === n - 1) quad(V(-1, b, yb + lo), V(1, b, yb + lo), V(1, b, yb + hh), V(-1, b, yb + hh), cc); } };
+    const along = (p, q, step, fn) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / step)); for (let i = 0; i <= n; i++) fn(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, i); };
+    const lump = (x, y, z, rx, ry, rz, n, rows, cols, rough = 0.12) => { const R = []; for (let j = 0; j <= rows; j++) { const v = -0.35 + 1.92 * j / rows, r = Math.cos(Math.min(1.5708, v)), row = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + j * 0.4, k = 1 - rough + rnd() * rough * 2; row.push([x + Math.cos(a) * rx * r * k, y + Math.sin(Math.min(1.5708, v)) * ry * (1 - rough / 2 + rnd() * rough), z + Math.sin(a) * rz * r * k]); } R.push(row); }
+      for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const k = (i + 1) % n, c = rgb(cols[Math.floor(rnd() * cols.length)]); tri(R[j][i], R[j][k], R[j + 1][k], c); if (j < rows - 1) tri(R[j][i], R[j + 1][k], R[j + 1][i], c); } };
+    // the garden round the corner, from the footpath's edge to the car park's kerb: bark, two courses of basalt boulders with the garden banked up behind, tussocks and a clipped bush
+    const ROCK = ["#6f6058", "#7d6c61", "#5f544f", "#8a7a6d"], OUT = [[-171.2, -440.95], [-179.5, -439.35], [-185.9, -438.1], [-187.05, -437.1], [-186.1, -431], [-184.9, -425.5], [-183.8, -420], [-182.7, -415], [-181.7, -411], [-180.7, -406], [-179.4, -401.2]], IN = [[-171.8, -437.0], [-173.8, -435.0], [-176.0, -433.0], [-177.8, -430.6], [-178.8, -428.2], [-179.3, -424.4], [-179.0, -420], [-178.6, -415.2], [-178.2, -411], [-177.5, -406], [-176.8, -401.5]];
+    const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    for (let i = 0; i + 1 < OUT.length; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) { const P = (k, j) => mix(mix(OUT[i], OUT[i + 1], k / 3), mix(IN[i], IN[i + 1], k / 3), j / 4); quad(W(...P(k, j), 0.05), W(...P(k + 1, j), 0.05), W(...P(k + 1, j + 1), 0.05), W(...P(k, j + 1), 0.05), rgb(shade("#6a5748", 0.86 + rnd() * 0.26))); }
+    const rocks = (pts, up, big) => { for (let i = 0; i + 1 < pts.length; i++) along(pts[i], pts[i + 1], 0.78, (x, z, k) => { if (i && !k) return; const s = (0.4 + rnd() * 0.2) * big; lump(x + (rnd() - 0.5) * 0.18, gy(x, z) + up, z + (rnd() - 0.5) * 0.18, s, (0.34 + rnd() * 0.22) * big, s * 0.92, 7, 3, ROCK, 0.17); }); };
+    rocks([[-172.6, -439.2], [-179.4, -437.6], [-184.9, -436.2], [-185.6, -434.6], [-184.7, -430.6], [-183.4, -424.8], [-182.4, -419.8], [-181.3, -414.8], [-180.6, -411.2]], 0.08, 1); rocks([[-174.4, -438.0], [-179.4, -436.8], [-184.0, -435.4], [-184.6, -434.4], [-183.9, -430.6], [-182.6, -424.8]], 0.34, 0.95);
+    for (const [x, z, s] of [[-182.9, -433.2, 1.1], [-181.6, -431.8, 0.9], [-181.2, -426.6, 1], [-181, -421.5, 0.8], [-180.2, -416.4, 0.8], [-179.4, -434.8, 0.9], [-175.6, -436.6, 0.8], [-179.2, -408.6, 0.6], [-178.6, -404.4, 0.6]]) for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832 + rnd() * 0.3, r = (0.55 + rnd() * 0.4) * s, y = gy(x, z), hh = (0.7 + rnd() * 0.5) * s; tri([x + Math.cos(a - 0.35) * 0.16 * s, y, z + Math.sin(a - 0.35) * 0.16 * s], [x + Math.cos(a + 0.35) * 0.16 * s, y, z + Math.sin(a + 0.35) * 0.16 * s], [x + Math.cos(a) * r, y + hh, z + Math.sin(a) * r], rgb(["#8c9a4a", "#a3a85c", "#76873d", "#b5b073"][i % 4])); }
+    lump(-177.6, gy(-177.6, -435.4) + 0.5, -435.4, 1.05, 0.95, 1.05, 9, 4, ["#4f7a35", "#5b8a3e", "#446b2e"], 0.06); lump(-181.8, gy(-181.8, -428.9) + 0.25, -428.9, 0.7, 0.6, 0.7, 8, 3, ["#6d8f45", "#5f7f3b"], 0.1);
+    // the car park's white kerb and its bays along the garden, wheel stops along the shops
+    for (let i = 0; i + 1 < IN.length; i++) wall(IN[i], IN[i + 1], 0.16, 0.13, i < 3 ? "#c9c5bb" : "#eceae3"); wall(IN[IN.length - 1], OUT[OUT.length - 1], 0.16, 0.13, "#eceae3");
+    for (let i = 0; i < 11; i++) { const t = i / 10, x = -177.5 + 2.7 * t, z = -425.6 + 24.2 * t * 0.985; strip([x, z], [x + 4.7, z - 0.93], -0.05, 0.05, 0.035, "#e9e7df"); }
+    for (let x = 1.4; x < len - 1; x += 2.62) { const p = at(x, 0, D + 0.75), g = gy(p[0], p[2]) - base; box(x - 0.8, x + 0.8, g, g + 0.13, D + 0.65, D + 0.85, "#bdbab2"); }
+    // the centre's sign on the corner: two dark posts, the chemist's light box on top and the other two shops under it
+    frame([-180.7, -430.1], [0.981, -0.195], [-0.195, -0.981], gy(-179.6, -430.3), () => { const n = [-0.195, -0.981], b = [0.195, 0.981]; for (const x of [0, 2.1]) box(x - 0.13, x + 0.13, -0.4, 7.7, -0.16, 0.16, "#2a2b2e"); box(0.1, 2.0, 7.55, 7.68, -0.16, 0.16, "#2a2b2e"); box(0.13, 1.97, 4.2, 7.55, -0.13, 0.13, "#ffffff"); box(0.13, 1.97, 2.3, 4.05, -0.05, 0.05, "#e9efe9");
+      const face = h.tall(1.84, 3.35, ["PHARMACY", "CareClinic", "Vaccinations", "Health checks"], ["#ffffff", "#2c8a3a"], { n: "TerryWhite Chemmart", c: [GREEN, "#ffffff"] }, 256);
+      for (const [o, q] of [[0.142, n], [-0.142, b]]) { const X = o > 0 ? [1.97, 0.13] : [0.13, 1.97], s = o > 0 ? 1 : -1; pic(X[0], X[1], 4.2, 7.55, o, face, undefined, undefined, q); pic(X[0], X[1], 3.2, 4.0, 0.062 * s, h.sign(1.84, 0.8, { ...shops[3], sub: "HAIR SALON" }), undefined, undefined, q); pic(X[0], X[1], 2.35, 3.15, 0.062 * s, h.sign(1.84, 0.8, { t: "The Cheesecake Shop", c: ["#dff3e8", "#2f8f5b"] }), undefined, undefined, q); }
+      box(-0.55, -0.15, 0, 1.5, -0.2, 0.2, "#c9cdcb"); });
+    // the poinciana on the verge: pale trunks forking low under a wide flat crown
+    { const [tx, tz] = [-184.6, -405.5], y = gy(tx, tz), limb = (p, q, r0, r1) => { for (let i = 0; i < 5; i++) { const a = i / 5 * 6.2832, b = (i + 1) / 5 * 6.2832, P = (c, r, t) => [c[0] + Math.cos(t) * r, c[1], c[2] + Math.sin(t) * r]; quad(P(p, r0, a), P(p, r0, b), P(q, r1, b), P(q, r1, a), rgb(i % 2 ? "#b3a797" : "#a2968a")); } };
+      limb([tx, y - 0.2, tz], [tx + 0.1, y + 1.5, tz], 0.34, 0.27); const top = [tx + 0.1, y + 1.5, tz]; for (const [dx, dy, dz] of [[-2.7, 3.6, -1.2], [2.4, 3.9, -1.7], [1.2, 4.1, 2.8], [-1.6, 3.9, 2.3], [0.2, 4.6, 0]]) limb(top, [top[0] + dx, top[1] + dy, top[2] + dz], 0.17, 0.07);
+      for (const [dx, dy, dz, r] of [[-3.1, 5.2, -1.6, 2.5], [2.8, 5.5, -2.2, 2.6], [1.5, 5.7, 3.2, 2.7], [-2.1, 5.5, 2.8, 2.4], [0.1, 6.2, 0.2, 3.1]]) lump(tx + dx, y + dy, tz + dz, r, r * 0.42, r, 9, 3, ["#5e8a35", "#6b9a3d", "#527b2e", "#79a548"], 0.16); }
+
+    // ---- the cottage: cream stucco under red tiles, a blue roller door, an awning over its window, an arch with an iron gate at each side, and a brick fence with a hedge
+    frame(C.l, C.X, C.n, C.y, () => { const ST = "#f0e4cf", NAVY = "#46536a", TILE = ["#b4573c", "#a84f37", "#bd6345", "#9c4a35"], e = 2.98;
+      const block = (x0, x1, o0, o1, rise2) => { box(x0 + 0.38, x1 - 0.38, -1.2, e - 0.04, o0 + 0.38, o1 - 0.38, ST); box(x0 + 0.36, x1 - 0.36, -1.2, 0.18, o0 + 0.36, o1 - 0.36, "#b9a68c"); box(x0, x1, e - 0.12, e + 0.03, o0, o1, NAVY); hip(x0 - 0.03, x1 + 0.03, o0 - 0.03, o1 + 0.03, e + 0.035, rise2, TILE, 0.34, true); };
+      block(0, 8.34, -17.7, -3.3, 2.75); block(0, 4.1, -6.4, 0, 1.4); block(5.6, 12.1, -17.7, -9.2, 2.1); block(0, 6.4, -21.5, -15.5, 1.9);
+      box(0.72, 3.4, 0, 2.3, -0.38, -0.33, NAVY); for (let y = 0.06; y < 2.15; y += 0.2) box(0.82, 3.3, y, y + 0.16, -0.33, -0.3, y % 0.4 < 0.2 ? "#5f7f9f" : "#587896");  // the roller door
+      const win = (x0, x1, y0, y1, o, s) => { box(x0 - 0.08, x1 + 0.08, y0 - 0.08, y1 + 0.08, o, o + 0.05, "#3a4656"); box(x0, x1, y0, y1, o + 0.05, o + 0.07, "#e6e2d6"); for (let x = x0 + 0.2; x < x1 - 0.1; x += 0.24) box(x, x + 0.05, y0, y1, o + 0.07, o + 0.08, "#cfcabb"); if (x1 - x0 > 1.4) box((x0 + x1) / 2 - 0.05, (x0 + x1) / 2 + 0.05, y0, y1, o + 0.07, o + 0.1, "#3a4656");
+        if (s) for (const x of [x0 - 0.62, x1 + 0.12]) { box(x, x + 0.5, y0 - 0.05, y1 + 0.05, o, o + 0.07, "#33465c"); for (let y = y0; y < y1 - 0.05; y += 0.13) box(x + 0.05, x + 0.45, y, y + 0.05, o + 0.07, o + 0.09, "#41566e"); } };
+      const hood = (x0, x1, y, o) => { box(x0, x1, y, y + 0.05, o, o + 0.85, "#5b6e88", 0.42); for (let x = x0; x < x1; x += 0.3) box(x, x + 0.03, y + 0.05, y + 0.075, o, o + 0.85, "#4a5c75", 0.42); box(x0, x1, y - 0.52, y - 0.4, o + 0.83, o + 0.86, "#4a5c75"); };
+      win(5.15, 7.05, 0.75, 2.05, -3.68, true); hood(4.45, 7.75, 2.62, -3.68); win(10.4, 11.4, 0.85, 2.0, -9.58, false); box(8.9, 9.8, 0, 2.1, -9.58, -9.53, "#e9e6dc"); box(9.0, 9.7, 0.1, 2.0, -9.53, -9.51, "#5b646c"); hood(8.7, 11.6, 2.55, -9.58);
+      box(4.22, 4.32, 0, e, -3.7, -3.6, "#e9e7e1"); box(7.95, 8.25, 1.9, 2.5, -3.4, -3.0, "#d6d4cc");
+      for (const o of [-6.5, -9.5, -12.5, -15.3]) { box(0.3, 0.39, 0.9, 2.0, o - 0.6, o + 0.6, "#3a4656"); box(0.27, 0.31, 0.98, 1.92, o - 0.52, o + 0.52, "#a9b6bb"); }
+      // an arched wall with rounded shoulders and its iron gate: x0..x1 at o, the way through w wide
+      const arch = (x0, x1, o, w, hh) => { const cx = (x0 + x1) / 2, n = 18, up = x => { const d = Math.min(x - x0, x1 - x), r = 0.7; return d >= r ? hh : hh - r + Math.sqrt(Math.max(0, r * r - (r - d) * (r - d))); }, lo = x => { const d = Math.abs(x - cx), r = w / 2; return d >= r ? -0.8 : hh - 1.05 + Math.sqrt(r * r - d * d) * 0.7; };
+        const X = [x0]; for (let i = 1; i < n; i++) X.push(x0 + (x1 - x0) * i / n); X.push(cx - w / 2 - 1e-3, cx - w / 2 + 1e-3, cx + w / 2 - 1e-3, cx + w / 2 + 1e-3, x1); X.sort((p, q) => p - q);
+        for (let i = 0; i + 1 < X.length; i++) { const p = X[i], q = X[i + 1]; for (const s of [o, o - 0.3]) quad(at(p, lo(p), s), at(q, lo(q), s), at(q, up(q), s), at(p, up(p), s), rgb(ST)); quad(at(p, up(p), o - 0.3), at(q, up(q), o - 0.3), at(q, up(q), o), at(p, up(p), o), rgb("#ddd0b8")); quad(at(p, lo(p), o - 0.3), at(q, lo(q), o - 0.3), at(q, lo(q), o), at(p, lo(p), o), rgb("#cdbfa6")); }
+        for (let x = cx - w / 2 + 0.08; x < cx + w / 2; x += 0.13) box(x, x + 0.025, 0.05, lo(x) - 0.02, o - 0.17, o - 0.14, "#26282a"); for (const y of [0.1, 0.95, 1.75]) box(cx - w / 2, cx + w / 2, y, y + 0.04, o - 0.18, o - 0.13, "#26282a"); };
+      arch(-3.2, 0.36, -1.1, 1.15, 2.75); arch(11.75, 14.5, -9.75, 1.0, 2.5); });
+    // its concrete drive, the brick fence and piers along the footpath, hedges, and the green iron fence to the chemist's car park with its warning
+    flat([[-172.9, -390.0], [-172.3, -387.3], [-177.2, -386.3], [-177.8, -389.1]], 0.06, "#bcb5a8"); flat([[-177.8, -389.1], [-177.2, -386.3], [-183.6, -385.0], [-184.3, -388.3]], 0.055, "#b3ada1");
+    const BR = "#b2653f", BRT = "#96502f", F0 = [-177.0, -385.6], F1 = [-175.4, -376.6]; wall(F0, F1, 0.24, 0.72, BR, BRT); along(F0, F1, 2.25, (x, z) => wall([x - 0.2, z - 0.04], [x + 0.2, z + 0.04], 0.42, 1.0, "#bb6d45", BRT)); wall([-178.0, -390.4], [-178.35, -392.2], 0.24, 0.6, BR, BRT); wall([-178.22, -390.4], [-177.8, -390.32], 0.42, 0.95, "#bb6d45", BRT);
+    for (const [p, q, r, hh, c] of [[[-175.9, -385.0], [-174.4, -376.9], 0.62, 1.15, ["#5f8a33", "#73993f", "#4d7429"]], [[-172.4, -383.9], [-170.9, -378.2], 0.5, 1.0, ["#3f6b2c", "#4c7a35", "#355c25"]], [[-177.2, -392.2], [-174.6, -391.6], 0.5, 0.95, ["#7b8a45", "#6a7a3a", "#8d8f55"]]]) along(p, q, r * 1.35, (x, z) => lump(x, gy(x, z) + 0.12, z, r * (0.9 + rnd() * 0.25), hh, r * (0.9 + rnd() * 0.25), 7, 3, c, 0.16));
+    { const p = [-172.1, -394.6], q = [-159.9, -397.0]; wall(p, q, 0.07, 1.95, "#2f5a45", "#26493a"); along(p, q, 2.3, (x, z) => wall([x - 0.05, z], [x + 0.05, z], 0.14, 2.0, "#26493a"));
+      frame([-169.6, -395.09], [0.981, -0.193], [-0.193, -0.981], gy(-169, -395.2), () => { box(0, 1.5, 0.45, 1.75, 0.05, 0.075, "#f3f1ea"); pic(1.5, 0, 1.35, 1.75, 0.09, h.sign(1.5, 0.4, { t: "WARNING", c: ["#1c1c1c", "#ffffff"] }), undefined, undefined, [-0.193, -0.981]); pic(1.5, 0, 0.5, 1.3, 0.09, h.sign(1.5, 0.8, { t: "CUSTOMERS ONLY", sub: "CAR PARK", c: ["#f3f1ea", "#c8321f"] }), undefined, undefined, [-0.193, -0.981]); }); }
+    // the three palms by the councillor's office
+    for (const [x, z, hh] of [[-168.3, -376.6, 7.6], [-166.9, -374.9, 8.6], [-169.3, -374.2, 7.0]]) { const y = gy(x, z); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832, b = (i + 1) / 6 * 6.2832, P = (r, t, u) => [x + Math.cos(t) * r + u * 0.02, y + u, z + Math.sin(t) * r]; quad(P(0.17, a, -0.2), P(0.17, b, -0.2), P(0.1, b, hh), P(0.1, a, hh), rgb(i % 2 ? "#b8aa98" : "#a69986")); quad(P(0.12, a, hh), P(0.12, b, hh), P(0.07, b, hh + 0.8), P(0.07, a, hh + 0.8), rgb("#7d9a4a")); }
+      for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832 + rnd() * 0.3, L = 2.0 + rnd() * 0.5, ca = Math.cos(a), sa = Math.sin(a), Y = y + hh + 0.75, q = (r, dy, s) => [x + hh * 0.02 + ca * r - sa * s, Y + dy, z + sa * r + ca * s], c = rgb(["#5d8a38", "#6f9a44", "#4f7a30"][i % 3]); let r0 = 0, y0 = 0, w0 = 0.05; for (const [r, dy, w] of [[0.32, 0.36, 0.3], [0.68, 0.28, 0.34], [1, -0.35, 0.04]]) { quad(q(r0 * L, y0, -w0), q(r0 * L, y0, w0), q(r * L, dy, w), q(r * L, dy, -w), c); r0 = r; y0 = dy; w0 = w; } } }
+  }
+  // a building's pictures (signs, windows) as one: packed onto one canvas and drawn in one go, not one at a time
+  function mooOnePicture(parts, matrix) {
+    const maps = [...new Set(parts.map(p => p.map))].sort((a, b) => b.height - a.height), W = Math.max(1024, ...maps.map(c => c.width + 8)), at = new Map(); let x = 0, y = 0, row = 0;
+    for (const c of maps) { if (x + c.width + 8 > W) { x = 0; y += row; row = 0; } at.set(c, [x + 4, y + 4]); x += c.width + 8; row = Math.max(row, c.height + 8); }
+    const all = document.createElement("canvas"), H = all.height = Math.ceil((y + row) / 64) * 64; all.width = W; const g = all.getContext("2d");
+    for (const c of maps) { const [u, v] = at.get(c); g.drawImage(c, u - 4, v - 4, c.width + 8, c.height + 8); g.drawImage(c, u, v); }  // (each on a slightly bigger copy of itself, so nothing shows at its edges from a distance)
+    const flat = k => { const n = parts.reduce((t, p) => t + p[k].length, 0), out = new Float32Array(n); let i = 0; for (const p of parts) { out.set(p[k], i); i += p[k].length; } return out; };
+    for (const p of parts) { const [u, v] = at.get(p.map); p.uvs = p.uvs.map((q, i) => i % 2 ? 1 - (v + (1 - q) * p.map.height) / H : (u + q * p.map.width) / W); }
+    return { positions: flat("positions"), normals: flat("normals"), uvs: flat("uvs"), matrix, color: [1, 1, 1], map: all, roughness: 0.6, doubleSide: true };
+  }
+  // the same for walking into: the shops and their verandah posts, the cottage, the corner sign, the fences and the tree (mooSquare's walls)
+  function mooChemistWalls(T, m, walls) {
+    const f = MOO_FRONTS.find(q => q.kind === "chemist"), { D, back, cottage: C } = MOO_CHEM; if (!f) return;
+    const X = [f.n[1], -f.n[0]], len = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), W = (x, o) => [f.a[0] + X[0] * x + f.n[0] * o, f.a[1] + X[1] * x + f.n[1] * o], K = (x, o) => [C.l[0] + C.X[0] * x + C.n[0] * o, C.l[1] + C.X[1] * x + C.n[1] * o];
+    const box = (P, x0, x1, o0, o1) => walls.polygon([P(x0, o0), P(x1, o0), P(x1, o1), P(x0, o1)]), line = (p, q, t = 0.3) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / l * t / 2, nz = (q[0] - p[0]) / l * t / 2; walls.polygon([[p[0] + nx, p[1] + nz], [q[0] + nx, q[1] + nz], [q[0] - nx, q[1] - nz], [p[0] - nx, p[1] - nz]]); };
+    box(W, 0, len, back, 0); for (const x of [0.2, 6.4, 11.8, 17.2, 22.55, 27.4, len - 0.2]) box(W, x - 0.14, x + 0.14, D - 0.24, D + 0.04);
+    box(K, 0.38, 7.96, -17.3, -3.68); box(K, 0.38, 3.72, -3.7, -0.38); box(K, 7.9, 11.72, -17.3, -9.58); box(K, 0.38, 6.02, -21.1, -17.2); box(K, -3.2, -2.0, -1.4, -1.1); box(K, -0.85, 0.38, -1.4, -1.1);
+    line([-180.8, -430.1], [-178.5, -430.5], 0.4); line([-177.0, -385.6], [-175.4, -376.6]); line([-172.1, -394.6], [-159.9, -397.0], 0.2); line([-185.4, -434.6], [-184.5, -430.6], 0.8); line([-184.5, -430.6], [-180.6, -411.2], 0.8); line([-172.6, -439.2], [-184.9, -436.2], 0.8); box((x, o) => [x, o], -185, -184.2, -405.9, -405.1);
+    // (and you stand on the verandah's floor, not in it)
+    const c = W(len / 2, (D + 0.1) / 2), top = Math.max(m.groundAt(...f.a), m.groundAt(...f.b), m.groundAt((f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2)) + 0.07; (T.pads ??= []).push({ x: c[0], z: c[1], c: X[0], s: -X[1], hw: len / 2, hd: (D + 0.1) / 2, top });
+  }
   function townShops(T, m, details) {  // (details: moorooka-shops.mjs, or null)
     let hairs = 0;
     const THREE = BS.B.THREE, out = [], parts = [], I = new THREE.Matrix4().elements; T.shopTags = [];  // (each shop's name and where its sign is, for the little name tags)
@@ -26319,6 +26466,13 @@ const handle = async (m, post) => {
         shops.forEach((s, i) => { if (!s.n) return; const [x0, x1] = where[i], w = s.sw ? Math.min(x1 - x0 - 0.3, s.sw) : Math.min(x1 - x0 - 0.5, Math.max(2.6, Math.min(8, (s.t || s.n).length * (s.script ? 0.62 : 0.4)))), cx = (x0 + x1) / 2;
           if (f.fascia) board(cx - w / 2, cx + w / 2, 2.78, 2.78 + (s.sh || 0.68), 0.3, s); else board(cx - w / 2, cx + w / 2, 2.55, 2.55 + (s.sh || 0.8), 0.14, s); });
         if (f.fascia) { signY = 2.78; signH = 0.68; }
+      } else if (f.kind === "chemist") {
+        // `frame` draws on another line for a moment: its left end, along, out, and the height y is measured from
+        const frame = (l, along, out, y, draw) => { const was = { ...FR }; FR.l = l; FR.X = along; FR.n = out; FR.y = y; try { draw(); } finally { Object.assign(FR, was); } };
+        const face = (x0, x1, y0, y1, o, cv, o1, yb, n = f.n) => { pic(x0, x1, y0, y1, o, cv, o1, yb); if (n !== f.n) { const N = parts[parts.length - 1].normals; for (let i = 0; i < 18; i += 3) { N[i] = n[0]; N[i + 1] = 0; N[i + 2] = n[1]; } } };  // (a picture on a wall that faces another way)
+        const plate = (x0, x1, y0, y1, o, s, n) => { box(x0, x1, y0, y1, o - 0.12, o, s.c[0]); const cv = sign(x1 - x0, y1 - y0, s, true), hw = (x1 - x0) * Math.min(1, cv.frac) / 2, mx = (x0 + x1) / 2; face(mx - hw, mx + hw, y0, y1, o + 0.012, cv, undefined, undefined, n); };
+        const from = parts.length; mooChemistRow({ m, f, X, len, base, at, tri, quad, box, pic: face, board: plate, sign, tall, rgb, shade, frame, shops, where, glass: () => fronts({ ...F, wall: "#5b595d" }, 2.62, shops.map(s => ({ w: s.w, door: s.door, what: s.what, n: s.n }))) });
+        parts.push(mooOnePicture(parts.splice(from), I)); signY = 2.78; signH = 0.68;
       } else if (f.kind === "cafe") {
         // Rooka Acai, done up from the photos on Google (Ash, 23 November 2026: "Go to more effort on Rooka Acai. Moderately low res but a
         // little more"; Must Do Brisbane's photos, December 2025, and the Google Maps ones, June 2025): a deep awning with a white panelled
@@ -27335,6 +27489,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The chemist's row, up close", "Moorooka's chemist, Cleo and The Cheesecake Shop stand under their real roof now: the verandah on its posts, the gables, the vent on the ridge, the green windows and the ramp. Out the front, the rock garden round the corner of Pampas Street and the shops' tall sign. You can walk along the verandah", -190, -441, -2.433, 0.02],
+    ["The cottage beside the chemist", "Next door at 120 Beaudesert Road: red tiled roofs, the blue roller door, the awning over the window, an arch with an iron gate at each side, and the low brick fence and hedge. The three palms by the councillor's office are in too", -184.5, -383, -1.374, 0.03],
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", -212.6, -465.1, 2.03, 0.04],
     ["The switch: On foot and Sky view", "The switch at the top, and the start card, say On foot and Sky view now, where they said Explore and Free view. They do the same things, and F still swaps between them. The tips and keys lists say the new names too", -168.7, -278.9, 0.265, -0.05],
     ["Sky view to On foot: a shorter jump", "Press Sky view, move or tilt the map, then press On foot: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", -168.7, -278.9, 0.265, -0.05],
@@ -27540,7 +27696,6 @@ const handle = async (m, post) => {
     { N: [-198.13, -495.14], S: [-195.3, -480.32], f: ["s",  "#2b2e31",  1.4], d: [0.4,  3.6,  12.0] },
     { N: [-195.3, -480.32], S: [-192.47, -465.49], d: [0.4,  3.6,  11.6] },
     { N: [-192.47, -465.49], S: [-190.62, -455.78], f: ["s",  "#2b2e31",  1.3], d: [0.4,  3.6,  13.0] },
-    { N: [-178.76, -393.38], S: [-176.03, -378.54], f: ["s",  "#3e6b34",  1.1,  "#a65a40",  0.6], d: [0.4,  3.6,  -11.9] },
     { N: [-52.19, -109.6], S: [-55.75, -99.06], f: ["s",  "#a0583e",  0.7] },
     { N: [-102.04, -77.98], S: [-99.01, -88.87], f: ["s",  "#b49e80",  1.6] },
     { N: [-61.49, -82.03], S: [-65.32, -70.67], f: ["s",  "#a35a40",  0.6] },
@@ -66311,7 +66466,7 @@ float anNoise(vec2 p) {
     { id: "steve", name: "Cr Steve Griffiths", kind: "steve", top: "#eef1f5", x: -157.7, z: -373.6, yaw: -1.402 },
     { id: "mech", name: "Mechanic", kind: "person", top: "#1e3a5f", x: -243.4, z: -567.1, yaw: 1.750, car: 10 },
     { id: "vet", name: "Vet", kind: "person", top: "#2f8f6f", x: -226.2, z: -467.0, yaw: 1.401, possum: 7, pigeon: 7 },  // (as the possum or the pigeon too: Ash, 23 November 2026, "I want to be able to talk to flick or the vet while in an animal")
-    { id: "chem", name: "Pharmacist", kind: "person", top: "#f2f2f2", x: -165.1, z: -412.6, yaw: -1.377 },
+    { id: "chem", name: "Pharmacist", kind: "person", top: "#f2f2f2", x: -162.6, z: -413.1, yaw: -1.377 },
     { id: "bar", name: "Bartender", kind: "person", top: "#1d1d1d", x: -90.6, z: -126.5, yaw: 1.461 },
     { id: "pizza", name: "Big Boss Pizzas", kind: "chef", top: "#f6f5f0", x: -109.3, z: -230.8, yaw: -0.976, pigeon: 6 },
     // (Ash, 16 November 2026: "Make it so you can go to the dr near the Woolworths to remove drunk. Can't drive until you do", "Add a real
