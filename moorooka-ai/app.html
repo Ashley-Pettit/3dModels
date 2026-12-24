@@ -722,7 +722,7 @@ The same box sits on the home page and at the top of Local jobs. */
 .check-row input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
 .warn{margin:14px 0 0;background:var(--accent-tint);color:var(--accent-text);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55}
 .warn b{display:block;margin-bottom:2px}
-.err-line{margin:14px 0 0;background:var(--bad-tint);color:var(--bad);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55}
+.err-line{margin:14px 0 0;background:var(--surface);color:var(--ink-2);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55}
 .progress{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin-bottom:18px;box-shadow:var(--sh-sm)}
 .ring{width:48px;height:48px;flex:none}
 .progress .ptxt{flex:1;min-width:0}
@@ -866,6 +866,12 @@ The same box sits on the home page and at the top of Local jobs. */
   .hero-gap{height:160px}
   .scene{width:max(100%,570px)}
 }
+/* and on a laptop: a short window lifts the street, so the whole sign stands on the screen (wide enough that it's clear of the box) */
+@media (min-width:960px) and (max-height:800px){.hero{padding-top:44px}}
+@media (min-width:1200px) and (max-height:800px){
+  .hero-gap{height:clamp(136px,calc(100vh - 496px),264px)}
+  .aj-eg button,.aj-eg button:hover{background:rgba(18,44,88,.86)}   /* the street stands behind these now */
+}
 @media (max-width:389px){#aj-home{font-size:16px}}
 @media (max-width:349px){#aj-home{height:58px}#aj-home::placeholder{white-space:normal}}
 @media (max-width:359px){
@@ -923,7 +929,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v5.1 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v5.3 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -2306,10 +2312,11 @@ async function jobsApi(path, body){
   if(!res.ok) throw Object.assign(new Error(data.error?.message || (res.status===404 && !data.error ? "Local jobs needs its server updated first." : "Something went wrong (" + res.status + ")")), {status: res.status, type: data.error?.type, off: data.error?.type === "jobs_off" || (res.status===404 && !data.error)});
   return data;
 }
+let jobShort = false;   // the server takes a post of a few words ("Mow lawn"); an older one wants 20 letters
 async function loadJobs(force){
   if(jobsBusy || (jobs && !force)) { if(jobs && jobOpenId) openJob(jobOpenId); return; }
   jobsBusy = true; if(!jobs) renderJobs();
-  try{ const d = await jobsApi(""); jobs = d.jobs || []; jobsMsg = ""; jobsOff = false; }
+  try{ const d = await jobsApi(""); jobs = d.jobs || []; jobShort = !!d.short; jobsMsg = ""; jobsOff = false; }
   catch(e){ jobs = []; jobsMsg = e.message; jobsOff = !!e.off; }
   if(!jobsOff && !jobsMsg){
     // A new post can take a minute to reach the server's list, and one hidden after reports isn't in it. Missing from the
@@ -2433,11 +2440,11 @@ const CAT_WORDS = [
   ["Handyman", /\b(?:fix|repair|install|shel(?:f|ves)|hang|handy|door|drill|mount)/i]];
 function guessPost(text){
   const t = String(text||"").replace(/\s+/g, " ").trim(), pr = t.match(/\$\s?(\d[\d,]*)/);
-  let title = t.replace(/[,\s]*(?:\b(?:for|about|around|paying|budget(?: of)?|pay)\s+)?\$\s?\d[\d,]*(?:\s*(?:\/|per|an?)\s*(?:hr|hour))?/ig, "").split(/[.!?\n,;]/).find(x => x.trim().length > 5) || "";
+  let title = t.replace(/[,\s]*(?:\b(?:for|about|around|paying|budget(?: of)?|pay)\s+)?\$\s?\d[\d,]*(?:\s*(?:\/|per|an?)\s*(?:hr|hour))?/ig, "").split(/[.!?\n,;]/).find(x => x.trim().length > 2) || "";
   title = title.trim().replace(/^(?:(?:hi|hey|hello|g'day)\s+)?(?:please\s+)?(?:(?:i|we)(?:'m| am|'re| are)?\s+)?(?:(?:need|want|looking for|after|would like|offer(?:ing)?|can|do)\s+)?(?:(?:someone|somebody|a person|a hand|help)\s+)?(?:(?:who can|to|with)\s+)?/i, "")
     .replace(/\s+(?:in|around|near)\s+(?:Moorooka|Salisbury|Rocklea|Annerley|Yeronga|Tarragindi)\b.*$/i, "").trim();
   if(title.length > 70) title = title.slice(0, 70).replace(/\s+\S*$/, "");
-  return {title: title.length > 5 ? cap(title) : "", cat: (CAT_WORDS.find(([, rx]) => rx.test(t)) || [""])[0],
+  return {title: title.length > 2 ? cap(title) : "", cat: (CAT_WORDS.find(([, rx]) => rx.test(t)) || [""])[0],
     price: pr ? pr[1].replace(/,/g, "") : "", per: /\$\s?\d[\d,]*\s*(?:\/|per|an?)\s*(?:hr|hour)/i.test(t) ? "hour" : "job",
     suburb: MEET.suburbs.find(x => new RegExp("\\b" + escRx(x) + "\\b", "i").test(t)) || ""};
 }
@@ -2447,8 +2454,9 @@ function fillGuess(d){
   for(const k of ["title","cat","price","suburb"]) if(g[k] && (!d[k] || d[k] === d.auto[k] || (k === "suburb" && !d.placed))) d[k] = d.auto[k] = g[k];
   if(g.price && d.price === g.price) d.per = g.per;
 }
-const DRAFT_LACKS = d => d.details.length < 20 ? [1, d.kind === "want" ? "Say a bit more about the job, so people know what's involved." : "Say a bit more about what you offer."]
-  : d.title.length < 6 ? [2, "Give it a short title."] : !d.cat ? [2, "Pick the type that fits best."] : null;
+const WORDS_MIN = () => jobShort ? 3 : 20;
+const DRAFT_LACKS = d => d.details.length < WORDS_MIN() ? [1, jobShort ? (d.kind === "want" ? "What's the job? A few words is plenty." : "What can you do? A few words is plenty.") : "A few more words would help people."]
+  : d.title.length < (jobShort ? 3 : 6) ? [2, "Give it a short title."] : !d.cat ? [2, "Pick the type that fits best."] : null;
 const STARTS = {want: [["Mow the lawn","Mow and edge the front and back lawn, "],["Move a couch","Help move a couch, "],["Clean the house","Clean the house, "],["Build a flat-pack","Put together a flat-pack, "],["Walk the dog","Walk the dog, "]],
   offer: [["Mowing","Lawn mowing and edging around Moorooka, "],["Cleaning","House cleaning around Moorooka, "],["Tutoring","Tutoring for "],["Dog walking","Dog walking around Moorooka, "],["Odd jobs","Handy with tools and happy to help with odd jobs, "]]};
 const asJob = d => ({id:"", k:d.kind, t:d.title, d:d.details, c:d.cat, s:d.suburb, n:d.name, pr:Number(d.price)||null, per:d.per, at:Date.now(), st:"open", o:0});
@@ -2537,14 +2545,14 @@ function openJobForm(kind, onPosted, start=1){   // onPosted: a chat draft card 
       put(); toast("Tidied up. Check it over.");
     }catch(e){
       if(!$("#jAi")) return;
-      if(e.type === "not_a_job" || !isJobby(d.details)) err(e.type === "not_a_job" ? e.message : "Say a bit more about it first.");
+      if(e.type === "not_a_job" || !isJobby(d.details)) err(e.type === "not_a_job" ? e.message : "Add a word or two about it first.");
       else { fillGuess(d); put(); toast("Title and type filled in"); }      // the server couldn't: this device still can
     }
     if($("#jAi")){ b.innerHTML = `Tidy it up for me`; b.disabled = false; count(); }
   };
   $("#jSave").onclick = async () => {
     grab();
-    if(step === 1 && d.details.length >= 20){ fillGuess(d); put(); }
+    if(step === 1 && d.details.length >= WORDS_MIN()){ fillGuess(d); put(); }
     const lacks = DRAFT_LACKS(d);
     if(lacks && lacks[0] <= step){ if(lacks[0] < step) go(lacks[0]); return err(lacks[1]); }
     if(step < 3) return go(step + 1);
