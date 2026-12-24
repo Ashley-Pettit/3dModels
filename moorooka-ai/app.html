@@ -923,7 +923,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="side-foot">
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v5.1 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v5.2 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1110,9 +1110,9 @@ const inFrame = (()=>{ try{ return window.top !== window; }catch(e){ return true
 const isDesktop = () => matchMedia("(min-width:900px)").matches;
 const phone = matchMedia("(max-width:699px)");   // the home page keeps to two buttons there, so the vet's sign fits on the screen
 async function copyText(t, msg){ try{ await navigator.clipboard.writeText(t); toast(msg||"Copied"); }catch(e){ toast("Couldn't copy here. Select the text instead."); } }
-async function shareText(t){
-  if(navigator.share && !inFrame){ try{ await navigator.share({title:"Hey Moorooka", text:t}); return; }catch(e){ if(e && e.name==="AbortError") return; } }
-  copyText(t, "Copied, ready to paste and share");
+async function shareText(t, url){   // the link goes on its own, as Facebook's share screen ignores one inside the words
+  if(navigator.share && !inFrame){ try{ await navigator.share({title:"Hey Moorooka", text:t, ...(url ? {url} : {})}); return; }catch(e){ if(e && e.name==="AbortError") return; } }
+  copyText(url ? t + "\n" + url : t, "Copied, ready to paste and share");
 }
 
 /* ================= icons ================= */
@@ -2306,10 +2306,11 @@ async function jobsApi(path, body){
   if(!res.ok) throw Object.assign(new Error(data.error?.message || (res.status===404 && !data.error ? "Local jobs needs its server updated first." : "Something went wrong (" + res.status + ")")), {status: res.status, type: data.error?.type, off: data.error?.type === "jobs_off" || (res.status===404 && !data.error)});
   return data;
 }
+let jobLinks = false;   // the server has /j/ links, which show the job itself in a Facebook or message preview
 async function loadJobs(force){
   if(jobsBusy || (jobs && !force)) { if(jobs && jobOpenId) openJob(jobOpenId); return; }
   jobsBusy = true; if(!jobs) renderJobs();
-  try{ const d = await jobsApi(""); jobs = d.jobs || []; jobsMsg = ""; jobsOff = false; }
+  try{ const d = await jobsApi(""); jobs = d.jobs || []; jobLinks = !!d.links; jobsMsg = ""; jobsOff = false; }
   catch(e){ jobs = []; jobsMsg = e.message; jobsOff = !!e.off; }
   if(!jobsOff && !jobsMsg){
     // A new post can take a minute to reach the server's list, and one hidden after reports isn't in it. Missing from the
@@ -2407,7 +2408,7 @@ function openJob(id){
 }
 function shareJob(id){
   const j = (jobs||[]).find(x => x.id === id); if(!j) return;
-  shareText(`${j.k==="offer"?"Offering":"Wanted"} in ${j.s}: ${j.t}${j.pr?" ("+money(j.pr,j.per)+")":""}\n${"APP_URL"}#job=${j.id}`);
+  shareText(`${j.k==="offer"?"Offering":"Wanted"} in ${j.s}: ${j.t}${j.pr?" ("+money(j.pr,j.per)+")":""}`, jobLinks && meetBase() ? `${meetBase()}/j/${j.id}` : `${"APP_URL"}#job=${j.id}`);
 }
 function reportJob(id){
   confirmSheet("Report this post?", "Tell us it doesn't belong here: it's a scam, it's abusive, it's fake, or it asks for money upfront. Two reports take a post off Local jobs while it's looked at.", "Report it", async () => {

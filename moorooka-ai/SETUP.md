@@ -99,6 +99,8 @@ server updated, and everything else carries on.
 - **Where it is.** Every post has a suburb, shown on its card. It starts at Moorooka, or the last one this device used (`mai:jobsMe` in browser storage).
 - **After a yes.** Either side can share a mobile or email and a street address with the other in My jobs, change them, or stop sharing (`/jobs/share`).
   Only the other person's device can read them, they're never in the public list, and they're deleted with the post.
+- **Sharing a post.** Its link is `/j/<id>` on the Worker: a tiny page with the post's own title, price and words for Facebook and message
+  previews, which sends people on to the post in the app. A post that has gone sends them to Local jobs. The picture is the app's `share.jpg`.
 - **Type it in.** The box on the home page and at the top of Local jobs. It uses AI but isn't a chat (Ash, 23 December 2026).
   Post a job and Offer skills go to `/jobs/draft` and open the post ready to check; Find work goes to `/jobs/find`, which picks
   matching posts from the board. If the server can't help, the page does both itself from the words (`guessPost`, `findMatches`).
