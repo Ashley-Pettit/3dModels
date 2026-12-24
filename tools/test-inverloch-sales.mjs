@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BOARD, CLOSE, SHEET, boards, hit, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
+import { BOARD, CLOSE, FREE, SHEET, boards, hit, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), raw = text("town3d/inverloch-sales.json"), file = JSON.parse(raw), list = read(file), app = text("app.html"), town = JSON.parse(text("town3d/town.json"));
 
@@ -33,6 +33,18 @@ test("a click on a board finds it, and one beside or over it doesn't", () => {
   const s = list[0], y0 = list.map(() => 10), eye = { x: s.x + s.nx * 6, y: 11.6, z: s.z + s.nz * 6 }, at = (a, y) => { const d = [s.x + s.nz * a - eye.x, y - eye.y, s.z - s.nx * a - eye.z], l = Math.hypot(...d); return d.map(v => v / l); };
   assert.equal(hit(list, y0, eye, at(0, 11.3))?.s, s); assert.equal(hit(list, y0, eye, at(.8, 10.9))?.s, s); assert.equal(hit(list, y0, eye, at(1.6, 11.3)), null); assert.equal(hit(list, y0, eye, at(0, 13)), null); assert.equal(hit(list, y0, eye, at(0, 11.3), 2), null);
   assert.ok(CLOSE <= 8 && BOARD.high < 2.2);
+});
+test("in Free view a tap opens the board under it when the view is within 15 m, even from nearly overhead; Explore keeps its 8 m", () => {
+  assert.equal(FREE, 15); assert.equal(CLOSE, 8);
+  const s = list[0], y0 = list.map(() => 10), H = 664, W = 390, t = Math.tan(Math.PI / 6);
+  // (the view d metres off, pt down from level, looking at the middle of the board, which is then at the middle of the screen)
+  const from = (d, pt) => { const c = { x: s.x + s.nx * d * Math.cos(pt), y: 11.35 + d * Math.sin(pt), z: s.z + s.nz * d * Math.cos(pt) }, f = [-s.nx * Math.cos(pt), -Math.sin(pt), -s.nz * Math.cos(pt)], r = [s.nz, 0, -s.nx], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], up = u[1] < 0 ? u.map(v => -v) : u; return [c, (x, y, z) => { const v = [x - c.x, y - c.y, z - c.z], k = dot(v, f); return k < .5 ? null : [W / 2 + dot(v, r) * H / 2 / k / t, H / 2 - dot(v, up) * H / 2 / k / t, H / 2 / k / t]; }]; };
+  const tap = (d, pt, dx = 0, dy = 0, seen) => { const [c, at] = from(d, pt); return near(list, y0, c, at, W / 2 + dx, H / 2 + dy, seen)?.s || null; };
+  assert.equal(tap(14.5, .6), s); assert.equal(tap(6, .3), s); assert.equal(tap(14, 1.4), s); assert.equal(tap(14, 1.4, 20, 18), s);
+  assert.equal(tap(15.5, .6), null); assert.equal(tap(40, .7), null); assert.equal(tap(12, .6, 130), null); assert.equal(tap(12, .6, 0, 0, () => false), null);
+  const src = text("town3d/inverloch-sales.mjs"); assert.match(src, /P\.tapAt = \(sx, sy\) => \{ if \(!P\.dead && !T\.walk\) \{ if \(P\.on \|\| held\(\)/); assert.match(src, /if \(!q \|\| off\(q\.s\) > CLOSE\) \{ P\.close\(\); return false; \}/);  // (never under a thumb; Explore as it was)
+  assert.match(app, /if \(T\.sales && p\?\.one && !p\.dz && !ptrs\.size && e\.type === "pointerup"[^\n]*T\.sales\.tapAt\(e\.clientX, e\.clientY\);/);
 });
 test("light to draw: the boards are one part and the pins three", () => { const y0 = list.map(() => 0), b = boards(list, y0), p = pins(list, y0, 8); assert.equal(b.positions.length / 3, b.uvs.length / 2); assert.equal(b.positions.length, b.colors.length); assert.ok(b.positions.length / 9 < 5000); assert.ok((p.pink.length + p.dark.length + p.white.length) / 9 < 9000); assert.ok([...b.positions, ...p.pink].every(Number.isFinite)); });
 test("the date is said, and an old list says so", () => { assert.equal(when("2026-12-23"), "23 December 2026"); assert.equal(old("2026-12-23", new Date("2027-01-10")), false); assert.equal(old("2026-12-23", new Date("2027-03-01")), true); });
