@@ -43190,7 +43190,12 @@ const handle = async (m, post) => {
   // exSay(the usual words, Logan's) picks. (The town that's open, or before one is, the town this page is for.)
   function exSerious() { return (BS.town?.cfg?.place || document.querySelector('meta[name="an-explore"]')?.content) === "logan"; }
   function exSay(usual, serious) { return exSerious() ? serious : usual; }
+  // A scripted browser (navigator.webdriver: Playwright and the like) is one of Ash's testers, and testers are always Tom to everyone else, whatever
+  // name the script saved or typed (Ash, 24 December 2026: "The ai testers in Inverloch are not following their rules to join with the name Tom").
+  // Two at once can be "Tom 1" and "Tom 2". What a saved name switches on (Ash's admin tools, Rod's boat) still works, so those can be tested
+  const testerName = n => navigator.webdriver !== true || /^tom\b/i.test(n) ? n : "Tom";
   const playerName = () => { let n = ""; try { n = (localStorage.getItem("an-player") || "").trim().slice(0, 16); } catch {}
+    n = testerName(n);
     if (!n) { let id = ""; try { id = localStorage.getItem("an-player-id") || ""; if (!id) { id = String(100 + Math.floor(Math.random() * 900)); localStorage.setItem("an-player-id", id); } } catch { id = "000"; } n = exSay("Player ", "Visitor ") + id; } return n; };
   // Yourself, seen from behind, while you walk as a construction worker: your figure (hi-vis and a hard hat) stands where you
   // are, arms swinging as you go, and the view sits about 5 m behind and just over head height, looking the same way (pulled

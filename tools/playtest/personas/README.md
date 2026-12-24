@@ -9,6 +9,8 @@ Use one independent player per role. A human can take the card directly. For sim
 | [Sam, returning driver](roles/returning-driver.md) | Can a walker borrow, drive, park and leave a car? | 3 min / 20 actions |
 | [Ari, two-thumb walker](roles/two-thumb-walker.md) | Does steering feel dependable when the player starts moving and looking immediately? | 2 min / 15 actions |
 
+Every player joins the game as **Tom**, whoever is on their card (Ash, 24 December 2026). Ren, Jo, Sam and Ari are names for the report only: other people in town see the player's name, so never type those, or Ash, or leave it blank. Put this in the packet you send, as `player.md` does. With several players at once, use Tom 1, Tom 2 and so on.
+
 ### Dispatch
 
 1. Pick the question and role before launching. From the repo root, print its standalone player packet with, for example, `python tools/playtest/personas/brief.py visual-explorer`. The other role IDs are `skimmer`, `returning-driver` and `two-thumb-walker`. Without Python, send [the common brief](player.md) and the chosen card together.
