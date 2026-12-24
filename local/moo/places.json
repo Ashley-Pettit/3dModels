@@ -1,0 +1,16 @@
+{
+  "about": "Short links to places in Moorooka: https://moorooka.prime3d.au/<slug> (also on prime3d.au and GitHub Pages). Written by tools/moorooka/link_pictures.cjs from tools/moorooka/links.json, with each one's picture (places/<slug>.jpg, 1200 x 630, taken from that spot): change it there. at: where to stand and which way to look, in Explore's model metres (x east, z south), yaw and pitch.",
+  "places": [
+    { "slug": "moorooka-shops", "name": "Beaudesert Road", "what": "Moorooka's main street, with shops down both sides. Tap to stand there in 3D.", "at": [-121.6, -249.2, 0.75, 0.04] },
+    { "slug": "moorooka-post-office", "name": "The post office", "what": "Moorooka Post Office, 131 Beaudesert Road. Tap to stand out the front in 3D.", "at": [-200.6, -320.2, 1.12, 0.03] },
+    { "slug": "moorooka-vet", "name": "Greencross Vets", "what": "The vet on Beaudesert Road, with the sign that tells a joke. Tap to stand there in 3D.", "at": [-223.6, -451.8, 0.58, 0.03] },
+    { "slug": "moorooka-chemist", "name": "The chemist's row", "what": "The chemist and The Cheesecake Shop, 114 to 120 Beaudesert Road. Tap to stand out the front in 3D.", "at": [-183.2, -409.8, -1.46, 0.05] },
+    { "slug": "willow-hotel", "name": "The Willow Hotel", "what": "The pub at 215 Beaudesert Road. Tap to stand on the corner by its front door in 3D.", "at": [-90.6, -92.5, 0.12, 0.05] },
+    { "slug": "rannchhod-arcade", "name": "Rannchhod Arcade", "what": "In the middle of the shops, at 201 Beaudesert Road. Tap to stand across the road from it in 3D.", "at": [-80.2, -186.8, 2.13, 0.05] },
+    { "slug": "magic-mile", "name": "The Magic Mile", "what": "Ipswich Road's car yards. Tap to stand among them in 3D.", "at": [-1013.1, -56.5, -1.2, 0.04] },
+    { "slug": "luxworth-place", "name": "Luxworth Place", "what": "The little square beside the shops on Beaudesert Road. Tap to stand there in 3D.", "at": [-186.4, -299.6, -2.48, 0.04] },
+    { "slug": "toohey-forest", "name": "Toohey Forest", "what": "Bushland on the ridge east of Moorooka, off Toohey Road. Tap to stand among the trees in 3D.", "at": [1475.8, 186.6, 0.8, 0.05] },
+    { "slug": "moorooka-station", "name": "The station", "what": "Moorooka Station, on Ipswich Road. It's shut till late 2027 while it's rebuilt. Tap to stand outside it in 3D.", "at": [-1131.4, 101, 2.279, 0.03] },
+    { "slug": "moorooka-square", "name": "Moorooka Square", "what": "The shopping centre, with Woolworths, on Beaudesert Road. Tap to stand across the road from it in 3D.", "at": [-175, -352, 1, 0.03] }
+  ]
+}

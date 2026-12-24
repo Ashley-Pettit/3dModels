@@ -1,0 +1,288 @@
+// Moorooka's own list for Go to and the GPS (24 December 2026), so you can find a park, a toilet or a bus stop by typing. Before this it knew the shops, places to eat and the
+// model's own two dozen spots, and typing "playground", "toilets" or "bus stop" only reached the address finder. Inverloch's is inverloch-gps.mjs, and app.html (townGps) uses both.
+// The parks and what's in them are from Brisbane City Council's list of Moorooka's parks. The toilets, taps, bike racks and bus stops are its open data (CC BY 4.0), as in
+// moorooka/council/. The rest are from each place's own page or the town's own data: town3d/README.md says which, and when it was checked.
+// x and z are the town's metres, from 27.53461 S 153.02584 E, x east and z south. Nothing here is drawn, and nothing is fetched later: it's a list.
+//   text   what it's called
+//   sub    the line under it
+//   words  what else to find it by
+//   look   where Jump stands you, and which way you face [x, z, yaw]. Each has been stood on in the town: on the ground, outside, off the road's lanes and out of private yards,
+//          with nothing solid within 40 cm. After anything's built near one, run tools/moorooka/spots.cjs, which stands on them all again
+//   is     the same place under another name in the GPS's other lists (the shops, the model's own spots), so it isn't shown twice
+//   quiet  found when you type, not listed before you do
+//   label  what the GPS calls it on the way, where the name has another street in it: the way there ends on the street in its label
+//   ask    only found by typing one of these (there are too many to come up for a street's name)
+export const GROUPS = ["Parks and playgrounds", "Sport", "Schools and community", "Help and services", "Getting around"];
+
+// The popular places, first in the list and in this order: the ones with no group below, and shops by the name the GPS has for them, which stay where MOO_FRONTS in app.html has them
+export const POPULAR = ["Woolworths", "BWS Moorooka Square", "Moorvale shops", "Moorooka Square", "The Willow Hotel", "Rannchhod Arcade", "Magic Mile"];
+// what else to find those shops by
+export const WORDS = { "Woolworths": "woolies supermarket groceries food", "BWS Moorooka Square": "bottle shop bottlo beer wine liquor", "The Willow Hotel": "pub beer bar", "Rannchhod Arcade": "ranchhod little africa african" };
+export const SAME = [];
+
+const PARK = GROUPS[0], SPORT = GROUPS[1], COMM = GROUPS[2], HELP = GROUPS[3], ROUND = GROUPS[4];
+const p = (group, text, sub, x, z, look, words = "", more = {}) => ({ group, text, sub, x, z, look, words, ...more });
+
+export const PLACES = [
+  p("", "Moorvale shops", "The main street, Beaudesert Road", -138, -238, [-121.6, -249.2, 0.75], "main street shopping strip village town centre little africa"),
+  p("", "Moorooka Square", "The shopping centre, Beaudesert Road and Durack Street", -198.9, -367.4, [-175, -352, 1], "shopping centre mall supermarket"),
+  p("", "Magic Mile", "The car yards on Ipswich Road", -1010, -62, [-1013.1, -56.5, -1.2], "car yards cars dealers motors showrooms"),
+
+  p(PARK, "Pegg's Park", "Playground, half court, fitness gear and barbecue, Vendale Avenue", 500, -278, [521, -266, 1.3], "playground kids swings slide shade bbq barbecue picnic shelter half court basketball exercise gym tap water bubbler block party"),
+  p(PARK, "Alexander Park", "Footy ground, with a playground on Currey Avenue", -188, 528, [-183, 541.3, -0.87], "playground kids swings slide football afl aussie rules oval moorooka recreation reserve tap water bubbler seats"),
+  p(PARK, "Moorooka Lions Picnic Ground", "Shaded playground and barbecues, Gow Street", -484, -918, [-475, -898, 0.42], "lions park bicentennial four mile swamp playground kids swings slide shade bbq barbecue picnic shelter tap water bubbler"),
+  p(PARK, "Moorooka Playground Park", "Shaded playground and picnic shelter, Nettleton Crescent", -181, 838, [-196, 822, -2.52], "playground kids swings slide shade picnic shelter blomfield street"),
+  p(PARK, "Moolabin Park", "Playground, barbecue and picnic shelter, Vendale Avenue", -8, -688, [-13, -671, -0.32], "playground kids swings slide bbq barbecue picnic shelter bikeway tap water bubbler"),
+  p(PARK, "Tonks Street Park", "Playground, barbecues and picnic shelter", -660, 598, [-667, 603, -1.57], "boowangun playground kids swings slide bbq barbecue picnic shelter tap water bubbler"),
+  p(PARK, "Poinciana Park", "Playground and picnic shelter, near Ipswich Road", -196, -1074, [-181.5, -1063, 0.67], "clifton hills lands playground kids swings slide picnic shelter bikeway tap water bubbler"),
+  p(PARK, "Veterans Park", "Playground and fitness gear, Anson Street", -884, 582, [-879, 557, 2.91], "playground kids swings slide exercise gym picnic shelter tap water bubbler"),
+  p(PARK, "Feldt Street Park", "Playground, behind Tarragindi Road", 580, 28, [570, 24, -1.88], "playground kids swings slide coastwatchers war memorial ww2"),
+  p(PARK, "Tennessee Avenue Park", "Playground", 547, -1082, [555.5, -1074.8, 0.85], "playground kids swings slide"),
+  p(PARK, "Muriel Avenue Park", "Skate park, half court and picnic shelter", -1064, 946, [-1047, 932.5, 2.2], "skate bmx half court basketball picnic shelter tap water bubbler"),
+  p(PARK, "John Bright Street Park", "Basketball half court, Gladstone Street", -712, 1214, [-706.5, 1215.5, 1.34], "half court basketball hoop", { label: "The half court on Gladstone Street" }),
+  p(PARK, "Victory Park", "Dogs off the lead, Evans Road and Beaudesert Road", -420, 916, [-417, 908, -3.12], "dog park dogs off leash evans road park small dogs fenced tap water bubbler"),
+  p(PARK, "Stimpson Park", "War memorial, toilets and seats, Ipswich Road", -340, -950, [-343, -953, -2.72], "memorial australia remembers ww2 world war anzac pigeon tap water bubbler"),
+  p(PARK, "Koala Park", "Community garden, picnic shelter and shared path, Vendale Avenue", 232, -462, [224.5, -469.5, 0.8], "picnic shelter walk bikeway tap water bubbler"),
+  p(PARK, "Luxworth Place", "Stage, seats and toilets by the shops, Beaudesert Road", -187, -295, [-186.4, -299.6, -2.48], "plaza square stage memorial seats tap water bubbler"),
+  p(PARK, "Mayfield Gardens", "Bushland, a path and a seat, Tarragindi Road", 622, -134, [617, -135, -1.42], "bush walk garden greening"),
+  p(PARK, "Toohey Forest", "Bushwalks and picnic tables, Toohey Road", 1478, 188, [1475.8, 186.6, -1.16], "bush walk walking tracks hike mountain bike lookout picnic tap water bubbler"),
+  p(PARK, "Yeronga Memorial Park", "Playground and picnic tables, School Road, Yeronga", -306, -1474, [-304.5, -1462.5, 0.02], "yeronga park playground kids swings slide bbq barbecue picnic shelter war memorial anzac tap water bubbler"),
+  p(PARK, "George Bridges Park", "Mayfield and Tarragindi Roads", 632, -48, [631.5, -54.5, -3], "", { quiet: true }),
+  p(PARK, "Clifton Park", "Bohain Street", -155, -955, [-157, -951, -0.17], "bikeway", { quiet: true }),
+  p(PARK, "Clifton Street Park", "Round The Social Space, Clifton and Fleurs Streets", 40, -1244, [45, -1249.5, 2.43], "", { quiet: true }),
+  p(PARK, "Northview Outlook Park", "Northview Outlook", 612, -940, [604, -943, -1.87], "", { quiet: true }),
+  p(PARK, "Vendale Avenue Park", "120 Vendale Avenue, on the shared path", 318, -412, [318, -404, 0.04], "tap water bubbler", { quiet: true }),
+  p(PARK, "Clifton Hill Peace Park", "Playground, half court and barbecue, Tennessee Avenue, Annerley", 505, -1232, [492, -1225.5, -1.05], "playground kids swings slide bbq barbecue picnic shelter half court basketball netball hoop", { quiet: true }),
+  p(PARK, "Allawah Street Park", "Playground and barbecue, Yeerongpilly", -1530, -426, [-1541, -424, -1.41], "playground kids swings slide bbq barbecue picnic shelter", { quiet: true }),
+
+  p(SPORT, "Peter Scott Skate Park", "Skating and BMX, Muriel Avenue Park", -1086, 927, [-1068, 916.5, 2.09], "skatepark skateboard scooter bmx bike jumps ramps"),
+  p(SPORT, "The footy ground", "Alexander Park, Beaudesert Road", -150, 478, [-141, 494.4, -0.4], "football afl aussie rules oval goals sports ground"),
+  p(SPORT, "The tennis courts", "Two courts at Moorooka State School", -137, 268, [-131, 266, 1.7], "tennis court"),
+  p(SPORT, "The half court, Pegg's Park", "Basketball, near Koala Road", 497, -274, [502, -285, 2.6], "basketball hoop netball"),
+  p(SPORT, "The soccer pitches", "Five-a-side, 101 Vendale Avenue", 288, -382, [300, -389, 2.17], "football futsal five a side 5"),
+  p(SPORT, "Yeronga Park pool", "Open all year, 55 School Road, Yeronga", -340, -1502, [-343.5, -1493, -0.46], "swimming swim water memorial laps lessons"),
+  p(SPORT, "Souths Rugby", "Chipsy Wood Oval, Yeronga Memorial Park", -8, -1510, [-12, -1492, -0.12], "rugby union football oval club sports ground"),
+  p(SPORT, "The netball courts", "Salisbury Recreation Reserve", 1205, 1540, [1180, 1513.5, 3.14], "netball southern districts russ hall park sports ground"),
+
+  p(COMM, "Moorooka State School", "Sherley Street, heritage listed", -203.6, 131.6, [-213.5, 110, -2.71], "primary school"),
+  p(COMM, "St Brendan's School", "Catholic primary, 17 Hawtree Street", -650, 317.1, [-627, 318, 1.53], "primary school catholic saint brendans", { is: ["st brendan's primary school"] }),
+  p(COMM, "C&K Moorooka Kindergarten", "Behind the state school, Blomfield Street", -161.4, 399.5, [-149, 407.4, 0.59], "kindy kinder preschool c and k", { is: ["c&k moorooka"] }),
+  p(COMM, "Moorooka Community Centre", "Hall and meeting room for hire, 40 Gainsborough Street", -487, 90, [-488.5, 67, -3.08], "public hall classes"),
+  p(COMM, "The Clubhouse Moorooka", "Lawn bowls, cafe and bar, 76 Koala Road", 212, -365, [237, -340, 0.79], "bowls club bowling green bean on the green coffee trivia bingo community club"),
+  p(COMM, "The Social Space", "Community hall, 21 Clifton Street", 17.2, -1242.7, [22.6, -1266.6, 2.76], "public hall communify"),
+  p(COMM, "Koala Park Community Garden", "Vendale Avenue", 246, -456, [240.5, -450, -0.8], "community garden vegetables compost"),
+  p(COMM, "St Brendan's Church", "27 Hawtree Street. Moorooka Presbyterian meets here", -664, 384, [-639.5, 386, 1.49], "church catholic presbyterian saint brendans mass", { is: ["moorooka presbyterian"] }),
+  p(COMM, "Moorooka Mosque", "Islamic Society of Moorooka, 51 Mayfield Road", 176, -141, [176.5, -168, 3.12], "mosque masjid islamic muslim prayer uniting church", { is: ["moorooka islamic society", "uniting church"] }),
+  p(COMM, "Brisbane City Archives", "Unit 15, 107 Muriel Avenue. Open Monday, Wednesday and Friday, 9 am to 2 pm", -1130, 742, [-1108, 768, 0.7], "history council records old photos", { quiet: true }),
+  p(COMM, "Rocklea State School", "Goburra Street and Elmes Road, Rocklea", -1364.4, 1406, [-1368, 1431.8, -0.15], "primary school", { quiet: true }),
+
+  p(HELP, "Moorooka Police Station", "52 Hamilton Road. In an emergency, ring 000", -880.9, 409, [-880.5, 428, 0.02], "police cops 000"),
+  p(HELP, "Moorooka Post Office", "Australia Post, 131 Beaudesert Road", -207.7, -324.1, [-200.6, -320.2, 1.12], "post office mail parcels australia post", { is: ["post office", "moorooka post shop"] }),
+  p(HELP, "TerryWhite Chemmart", "The chemist, 116 Beaudesert Road", -164.5, -415.1, [-183.2, -409.8, -1.46], "chemist pharmacy medicine", { is: ["pharmacy"] }),
+  p(HELP, "Moorooka Ward Office", "Your councillor's office, 122 Beaudesert Road", -157, -373, [-174.2, -366, -1.16], "council councillor"),
+  p(HELP, "Commonwealth Bank", "Moorooka Central, Beaudesert Road", -143.4, -285.6, [-143.8, -282.6, -0.57], "bank money cash commbank"),
+  p(HELP, "Greencross Vets", "The vet, 111 Beaudesert Road", -228.5, -464.6, [-223.6, -451.8, 0.58], "vet animals pets"),
+  p(HELP, "Toilets at Luxworth Place", "By the shops, open in daylight", -191.5, -288, [-186.2, -292.4, 2.18], "toilet loo public toilets", { quiet: true }),
+  p(HELP, "Toilets at Stimpson Park", "Open in daylight", -327, -923.5, [-334, -927.5, -1.85], "toilet loo public toilets", { quiet: true }),
+  p(HELP, "Toilets at Toohey Forest", "Off Toohey Road, open in daylight", 1612, 265, [1603, 263, -1.89], "toilet loo public toilets", { quiet: true }),
+
+  p(ROUND, "Moorooka Station", "Shut till late 2027 while it's rebuilt. Take the 19 bus on Ipswich Road", -1138, 116, [-1131.4, 101, 2.279], "train railway station platform", { is: ["moorooka station (closed till late 2027)"] }),
+  p(ROUND, "Rocklea Station", "Trains on the Beenleigh line", -1190, 1115, [-1190.2, 1105, -2.13], "train railway station platform"),
+  p(ROUND, "Yeerongpilly Station", "Trains on the Beenleigh line", -1136, -1068, [-1125.5, -1060.5, 0.89], "train railway station platform"),
+
+  // drinking taps, one for each park
+  p(HELP, "Drinking tap, Stimpson Park", "Where Beaudesert Road meets Ipswich Road", -295.7, -1014.8, [-294.2, -1016.9, 2.52], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Poinciana Park", "With a bubbler", -204.3, -1068.3, [-203.6, -1070.8, 2.87], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Yeronga Memorial Park", "School Road, with a bubbler", -319.8, -1479.9, [-319.1, -1482.4, 2.87], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Vendale Avenue Park", "A bubbler", 302.6, -425, [304.1, -428.3, 2.71], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Tonks Street Park", "With a bubbler", -664.7, 590.1, [-667.2, 590.8, -1.3], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Moorooka Lions Picnic Ground", "With a bubbler", -484.8, -921.8, [-487.3, -921.1, -1.3], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Moolabin Park", "With a bubbler", -31.6, -690.8, [-34.1, -691.3, -1.77], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Koala Park", "A bubbler you can use from a wheelchair", 255.2, -460.1, [256.7, -462.2, 2.52], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Victory Park", "With a bubbler", -424.8, 918.3, [-424.1, 915.8, 2.87], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Allawah Street Park", "With a bubbler", -1526.3, -452.8, [-1525.6, -455.3, 2.87], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Muriel Avenue Park", "A bubbler, by the skate park", -1082.6, 939.7, [-1081.9, 937.2, 2.87], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Alexander Park", "With a bubbler, near Currey Avenue", -182.5, 526.4, [-185, 527.1, -1.3], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Clifton Hill Peace Park", "With a bubbler", 525.6, -1230.7, [526.3, -1233.2, 2.87], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Pegg's Park", "With a bubbler, near Koala Road", 503.7, -281.8, [502.8, -279.1, -0.32], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Luxworth Place", "A drinking fountain, by the shops", -179.3, -292.5, [-181.8, -293.2, -1.84], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Toohey Forest", "With a bubbler, off Toohey Road", 1504.4, 193.1, [1505.1, 190.6, 2.87], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+  p(HELP, "Drinking tap, Veterans Park", "A bubbler", -885.5, 591.6, [-884.8, 589.1, 2.87], "tap water bubbler drinking fountain drink", { quiet: true, ask: "tap water bubbler drinking fountain" }),
+
+  // bike racks
+  p(ROUND, "Bike rack, the Beaudesert Road shops", "By Luxworth Place, room for 7", -171.2, -283.7, [-173.7, -283, -1.3], "bike rack bicycle parking", { quiet: true, ask: "bike racks bicycle cycle" }),
+  p(ROUND, "Bike rack, Moorooka Square", "In the car park, on the Durack Street side, room for 7", -263.3, -425.2, [-261.4, -429.3, 2.71], "bike rack bicycle parking", { quiet: true, ask: "bike racks bicycle cycle" }),
+  p(ROUND, "Bike rack, Beaudesert Road at Wharton Street", "By the bus stop, room for 2", -314.5, -801.3, [-314.6, -797.8, -0.03], "bike rack bicycle parking", { quiet: true, ask: "bike racks bicycle cycle" }),
+  p(ROUND, "Bike rack, Yeronga Park pool", "School Road, room for 25", -342.9, -1498.5, [-345.4, -1497.8, -1.3], "bike rack bicycle parking", { quiet: true, ask: "bike racks bicycle cycle" }),
+  p(ROUND, "Bike rack, Yeerongpilly Station", "Under the footbridge, room for 4", -1148.4, -1043.1, [-1146.1, -1042, 1.12], "bike rack bicycle parking", { quiet: true, ask: "bike racks bicycle cycle" }),
+  p(ROUND, "Bike rack, Rocklea Station", "Railway Parade, in the enclosure, room for 20", -1158.7, 1161.7, [-1159.2, 1159.2, -2.94], "bike rack bicycle parking", { quiet: true, ask: "bike racks bicycle cycle" }),
+  p(ROUND, "Bike rack, Woolworths Yeerongpilly", "Queens Way, room for 4", -1361, -1106.1, [-1364.7, -1106.2, -1.6], "bike rack bicycle parking", { quiet: true, ask: "bike racks bicycle cycle" }),
+];
+
+// The bus stops that are in the model: [number, street, nearest cross street, which side of the street, what it's called if that's not a street, x, z, and where you stand].
+// Left out: the one on the station's side of Ipswich Road opposite Keats Street, shut while the station's rebuilt
+const STOPS = [
+  ["34", "Tarragindi Road", "Cosker Street", "west", "", 886.3, -1562.9, [886.8, -1566.3, 3.01]],
+  ["34", "Tarragindi Road", "Cracknell Road", "east", "", 901.1, -1569.9, [900.6, -1566.5, -0.15]],
+  ["38", "Andrew Avenue", "Fernvale Road", "south", "", 1370.3, -950.4, [1367.2, -952, -2.05]],
+  ["38", "Andrew Avenue", "Fernvale Road", "north", "", 1346.9, -973, [1350.2, -972.2, 1.35]],
+  ["38A", "Andrew Avenue", "Bailey Avenue", "south", "", 1185.1, -1002.2, [1182, -1003.8, -2.04]],
+  ["37", "Andrew Avenue", "Tarragindi Road", "north", "", 1035.4, -1060.3, [1038.7, -1059.6, 1.35]],
+  ["41A", "Bramston Street", "Windmill Street", "north", "", 1606.1, -589.7, [1609.4, -588.4, 1.2]],
+  ["41", "Bramston Street", "Andrew Avenue", "south", "", 1507.6, -590.5, [1504.3, -591.3, -1.81]],
+  ["40", "Andrew Avenue", "Pope Street", "west", "", 1405.6, -665.6, [1406.5, -668.9, 2.89]],
+  ["35", "Durack Street", "Ipswich Road", "south", "", -593.9, -506.2, [-597.1, -507.5, -1.96]],
+  ["34/33", "Durack Street", "Vale Street", "north", "", -460.8, -494.4, [-465.2, -494.5, -1.6]],
+  ["37", "Ipswich Road", "Forest Street", "east", "", -840.5, -313.6, [-852, -321.1, -2.15]],
+  ["38", "Ipswich Road", "Gainsborough Street", "east", "", -1010.3, -59.4, [-1013.1, -56.5, -0.77]],
+  ["43", "Keats Street", "Brier Street", "south", "", -770.9, 230.9, [-766.9, 231, 1.56]],
+  ["39", "Ipswich Road", "Keats Street", "east", "Moorooka Station", -1141.1, 223.7, [-1142.4, 226.9, -0.39]],
+  ["40", "Hamilton Road", "Blackburn Street", "north", "", -1116.8, 367.7, [-1113.6, 369, 1.18]],
+  ["44", "Hawtree Street", "Keats Street", "east", "", -620.4, 277.5, [-621.7, 280.7, -0.38]],
+  ["44A", "Hamilton Road", "Brier Street", "south", "", -749.5, 453.6, [-745.4, 453.6, 1.58]],
+  ["40", "Hamilton Road", "Blackburn Street", "south", "", -1138.1, 379.3, [-1141.3, 378, -1.96]],
+  ["32", "Beaudesert Road", "Wall Street", "west", "Moorvale shops", -164.2, -272, [-165.4, -275.2, -2.79]],
+  ["32", "Beaudesert Road", "Mayfield Road", "east", "Moorvale shops", -130.6, -265.1, [-134.4, -267.8, -2.19]],
+  ["33", "Beaudesert Road", "Dora Street", "east", "", -99.3, -26.3, [-97.2, -29.3, 2.53]],
+  ["35", "Beaudesert Road", "Dinmore Street", "east", "", -311.8, 378.1, [-311.9, 381.6, -0.03]],
+  ["34", "Beaudesert Road", "Chaucer Street", "east", "", -298, 206.2, [-300.2, 208.9, -0.68]],
+  ["38/39", "Evans Road", "Nettleton Crescent", "north", "", -282.6, 1000, [-277.4, 1001.6, 1.28]],
+  ["41/42", "Evans Road", "Chrome Street", "north", "", 322.7, 1103.7, [326.1, 1104.1, 1.44]],
+  ["31", "Mayfield Road", "Harlock Street", "south", "", 354.8, -118.6, [351.6, -119.9, -1.97]],
+  ["31A", "Mayfield Road", "Corsica Street", "south", "", 198.2, -146.8, [194.9, -148.1, -1.95]],
+  ["31", "Mayfield Road", "Kingwell Street", "north", "", 361.4, -131.8, [356.8, -132.5, -1.72]],
+  ["30D", "Mayfield Road", "Vendale Avenue", "north", "", 545.7, -99.3, [549.1, -98.9, 1.47]],
+  ["41/42", "Evans Road", "Project Street", "south", "", 298.1, 1120.8, [294.8, 1119.5, -1.95]],
+  ["25", "Park Road", "School Road", "east", "", -646.5, -1516.3, [-647.7, -1513, -0.35]],
+  ["27", "Park Road", "Crichton Street", "east", "", -691.8, -1236.6, [-693, -1233.4, -0.37]],
+  ["25", "Park Road", "School Road", "west", "", -670.2, -1466.1, [-668.9, -1469.4, 2.78]],
+  ["30", "Beaudesert Road", "Wharton Street", "east", "", -274.2, -760.2, [-272.7, -757.1, 0.46]],
+  ["31", "Beaudesert Road", "Gaba Tepe Street", "west", "", -250.5, -631.5, [-250.5, -634.9, 3.13]],
+  ["30", "Beaudesert Road", "Colebrook Avenue", "west", "", -314.3, -794.1, [-314.8, -797.5, -3]],
+  ["26", "Sarah Street", "Albert Street", "west", "", 479.8, -1448.9, [478.4, -1444.3, -0.29]],
+  ["27", "Glendale Grove", "Mametz Street", "west", "", 301.7, -1181.2, [301, -1184.6, -2.93]],
+  ["27", "Eric Crescent", "Aubigny Street", "east", "", 321.4, -1251.3, [323.4, -1254.8, 2.62]],
+  ["27A", "Glendale Grove", "Beverley Hill Street", "east", "", 396.8, -966.2, [397.3, -962.8, 0.15]],
+  ["30", "Woodridge Street", "Woodlea Street", "east", "", 358.3, -514.6, [355.7, -512.3, -0.86]],
+  ["29", "Nicholls Street", "Citrus Street", "east", "", 308.4, -639.5, [307.2, -636.2, -0.35]],
+  ["27", "Ipswich Road", "School Road", "west", "", -61.2, -1371.2, [-58.2, -1373.1, 2.15]],
+  ["", "Orange Grove Road", "Dulcie Street", "east", "", 1473.2, 1601, [1474.1, 1604.3, 0.26]],
+  ["40", "Tarragindi Road", "Sharon Street", "south", "", 557.5, 737.2, [554.2, 735.9, -1.95]],
+  ["42", "Tarragindi Road", "Evans Road", "north", "", 496.6, 1013.4, [499.4, 1011.5, 2.16]],
+  ["30", "Green Street", "Wilkie Street", "north", "Yeerongpilly Station", -1076.2, -1053.7, [-1073, -1052.5, 1.21]],
+  ["", "Toohey Road", "Fairlawn Street", "west", "Toohey Forest", 1343.2, 974.9, [1344.5, 971.7, 2.76]],
+  ["", "Toohey Road", "Fairlawn Street", "east", "Toohey Forest", 1346.9, 1080.9, [1345.6, 1084.1, -0.4]],
+  ["30C", "Tarragindi Road", "Moresby Street", "west", "", 712.9, -142.9, [715.3, -145.4, 2.37]],
+  ["30B", "Tarragindi Road", "O'Neil Street", "west", "", 782.1, -394.2, [783.6, -390.4, 0.39]],
+  ["36", "Tarragindi Road", "Percy Street", "south", "", 1010.3, -1337.3, [1007.5, -1339.2, -2.16]],
+  ["36", "Tarragindi Road", "Kenneth Street", "north", "", 1005.9, -1355.8, [1008.7, -1353.8, 0.96]],
+  ["34", "Cracknell Road", "Benbow Street", "north", "", 973.7, -1608.2, [977.1, -1607.7, 1.42]],
+  ["40", "Andrew Avenue", "Pope Street", "east", "", 1424.3, -684, [1423, -680.7, -0.37]],
+  ["", "Muriel Avenue", "Anson Street", "south", "", -1053.1, 921.9, [-1055.2, 919.1, -2.49]],
+  ["33/34", "Durack Street", "Vale Street", "south", "", -465.7, -480.8, [-468.9, -482.1, -1.97]],
+  ["36", "Ipswich Road", "Lyon Street", "west", "", -748.5, -466.8, [-746, -469.1, 2.32]],
+  ["43", "Keats Street", "Piers Street", "north", "", -777.8, 214.1, [-774.4, 214.5, 1.44]],
+  ["42", "Keats Street", "Holmes Street", "south", "", -891.2, 208.7, [-886.7, 208.8, 1.54]],
+  ["", "Muriel Avenue", "Anson Street", "north", "", -1017.3, 932.6, [-1014.6, 934.8, 0.89]],
+  ["37", "Beaudesert Road", "Cutler Avenue", "east", "", -453.6, 833.1, [-456.2, 835.5, -0.81]],
+  ["36", "Beaudesert Road", "Beulah Street", "west", "", -375.4, 588, [-373.7, 585, 2.63]],
+  ["35", "Beaudesert Road", "Dinmore Street", "west", "", -341.3, 359, [-341.3, 355.5, 3.13]],
+  ["34", "Beaudesert Road", "Chaucer Street", "west", "", -307.5, 166.2, [-305.3, 163.6, 2.44]],
+  ["33", "Beaudesert Road", "Dora Street", "west", "", -126.1, -38.9, [-123.6, -41.3, 2.35]],
+  ["36", "Beaudesert Road", "Beulah Street", "east", "", -365.5, 645.4, [-364.5, 641.6, 2.88]],
+  ["30D", "Mayfield Road", "Hermes Street", "south", "", 527.2, -88.1, [524, -89.3, -1.93]],
+  ["31A", "Mayfield Road", "Kipling Street", "north", "", 167.6, -166.6, [170.8, -165.3, 1.18]],
+  ["40", "Evans Road", "Standish Street", "south", "", 49.7, 1076.3, [46.5, 1075, -1.96]],
+  ["33", "Fairfield Road", "Paragon Street", "east", "", -1105.6, -1318, [-1107.4, -1315, -0.54]],
+  ["35", "Tennyson Memorial Avenue", "Varley Street", "north", "", -1531.6, -866.4, [-1528.2, -865.8, 1.39]],
+  ["39", "Tarragindi Road", "Charmaine Street", "east", "", 645.4, 265.8, [644.7, 269.2, -0.21]],
+  ["33", "Fairfield Road", "Ortive Street", "west", "", -1142.9, -1279.3, [-1141, -1282.2, 2.56]],
+  ["26", "Park Road", "O'Loan Street", "east", "", -672.5, -1354.2, [-673.8, -1350.6, -0.34]],
+  ["26", "Park Road", "Grosvenor Street", "west", "", -694.8, -1312.4, [-693.5, -1315.6, 2.76]],
+  ["30", "Green Street", "Wilkie Street", "south", "Yeerongpilly Station", -1109, -1043.3, [-1112.3, -1044.1, -1.81]],
+  ["", "Wilkie Street", "Green Street", "west", "Yeerongpilly Station", -1139.3, -1067.5, [-1137.6, -1070.6, 2.64]],
+  ["32", "Wilkie Street", "Cardross Street", "west", "", -1065.7, -1378.6, [-1065.4, -1374.5, 0.09]],
+  ["32", "Wilkie Street", "Cardross Street", "east", "", -1049.9, -1380.8, [-1050.3, -1377.4, -0.12]],
+  ["29", "Green Street", "Biarra Street", "north", "", -894, -1024.6, [-890.8, -1023.4, 1.21]],
+  ["28", "Wingarra Street", "Crichton Street", "east", "", -809.8, -1140.6, [-811.1, -1137.4, -0.38]],
+  ["29", "Beaudesert Road", "Ipswich Road", "west", "Stimpson Park", -303.6, -960.3, [-302.3, -963.5, 2.76]],
+  ["28", "Beverley Hill Street", "Millicent Street", "west", "", 410.2, -746.4, [410.8, -749.8, 2.98]],
+  ["28", "Beverley Hill Street", "Millicent Street", "east", "", 426.1, -720.5, [425.5, -717.1, -0.18]],
+  ["26", "Sarah Street", "Cavan Street", "east", "", 537.3, -1533.4, [535.5, -1530.4, -0.54]],
+  ["30", "Woodridge Street", "Woodlea Street", "west", "", 362.4, -540.4, [365.1, -542.6, 2.26]],
+  ["29", "Nicholls Street", "Millicent Street", "west", "", 304.3, -691.4, [305.5, -694.6, 2.79]],
+  ["30A", "Homestead Street", "Kine Street", "south", "", 581.4, -484.4, [578.1, -485.7, -1.94]],
+  ["", "Ipswich Road", "South Street", "west", "Clifton Hill", -154.2, -1256.1, [-151.5, -1258.3, 2.26]],
+  ["26", "Ipswich Road", "Aubigny Street", "west", "Yeronga Memorial Park", 68, -1532, [66.3, -1528.2, -0.42]],
+  ["28", "Ipswich Road", "Longueval Street", "east", "Clifton Hill", -139.5, -1226.1, [-142.2, -1223.9, -0.89]],
+  ["27A", "Glendale Grove", "Moorland Street", "west", "", 366.5, -1005.6, [365.1, -1008.8, -2.73]],
+  ["38", "Beaudesert Road", "Evans Road", "east", "Moorooka South", -515.1, 1056.9, [-513.9, 1053.7, 2.77]],
+  ["", "Orange Grove Road", "Dulcie Street", "west", "", 1396.6, 1498.3, [1395.5, 1495, -2.83]],
+  ["44", "McCarthy Road", "Cubitt Street", "west side, south of the corner", "", 709.8, 1459.4, [711.1, 1456.2, 2.77]],
+  ["44", "McCarthy Road", "Cubitt Street", "west side, north of the corner", "", 706.5, 1400.2, [707.7, 1397, 2.78]],
+  ["37", "Beaudesert Road", "Kibby Street", "east", "", -392.8, 894.9, [-392.6, 898.4, 0.07]],
+  ["27", "Crichton Street", "Park Road", "north", "", -725.8, -1204.4, [-722.5, -1203.6, 1.33]],
+  ["", "Beaudesert Road", "Muriel Avenue", "west", "Moorooka South", -568.7, 1119.9, [-566.8, 1117, 2.56]],
+  ["", "Ipswich Road", "Beaudesert Road", "east", "Clifton Hill", -320.4, -1004.8, [-323.1, -1002.7, -0.9]],
+  ["39/38", "Ipswich Road", "Unwin Street", "west", "Moorooka Station", -1050.7, -40.8, [-1052.2, -37, -0.38]],
+  ["29", "Beaudesert Road", "Colebrook Avenue", "east", "Stimpson Park", -280.6, -958.7, [-280.5, -963.1, 3.12]],
+  ["43", "Evans Road", "Tarragindi Road", "north", "", 497.6, 1134, [500.8, 1135.3, 1.18]],
+  ["43", "Evans Road", "Pentex Street", "south", "", 651.6, 1184.3, [648.4, 1183, -1.96]],
+  ["", "Gladstone Street", "Coin Street", "east", "Moorooka South", -713.2, 1291.8, [-712.8, 1287.8, 3.05]],
+  ["45", "Abel Street", "Robinson Street", "south", "", -846.5, 682, [-842.5, 682.1, 1.56]],
+  ["44A", "Robinson Street", "Hamilton Road", "west", "", -776.7, 460.3, [-775, 456, 2.76]],
+  ["46", "Anson Street", "Muriel Avenue", "east", "", -1029.9, 844.4, [-1031.9, 846, -0.9]],
+  ["46", "Anson Street", "Muriel Avenue", "west", "", -1047.6, 858.9, [-1046.4, 855.7, 2.78]],
+  ["39", "Tarragindi Road", "Charmaine Street", "west", "", 631.5, 187.3, [632.2, 183.9, 2.93]],
+  ["47", "Brooke Street", "Pegg Road", "north", "Rocklea Station", -1216.6, 1127.1, [-1220.5, 1125.5, -1.95]],
+  ["29A", "Beverley Hill Street", "Tarragindi Road", "west", "Tarragindi Hill Reserve", 753.9, -540.5, [755.1, -543.8, 2.8]],
+  ["37", "Tarragindi Road", "Andrew Avenue", "west", "", 998.8, -1107.6, [1000.2, -1110.8, 2.73]],
+  ["29A", "Beverley Hill Street", "Cornford Street", "north", "Tarragindi Hill Reserve", 748.4, -578.2, [751.8, -578.4, 1.63]],
+  ["", "King Arthur Terrace", "Bedivere Street", "south", "", -1426.3, -1233, [-1429.7, -1233.9, -1.82]],
+  ["", "King Arthur Terrace", "Mooney Street", "north", "", -1423.6, -1256, [-1420.2, -1255.1, 1.31]],
+  ["45", "Abel Street", "Robinson Street", "north", "", -856.5, 665, [-852.6, 666.5, 1.21]],
+  ["30B", "Tarragindi Road", "O'Neil Street", "east", "", 797.9, -388.1, [797.9, -384.6, -0]],
+  ["30C", "Tarragindi Road", "Mayfield Road", "east", "", 710.3, -112.3, [712.6, -115.6, 2.54]],
+  ["34", "Cracknell Road", "Benbow Street", "south", "", 957.9, -1595.8, [954.7, -1597.2, -1.98]],
+  ["37", "Cracknell Road", "Shaftesbury Street", "north", "", 1537.6, -1604, [1540.9, -1603.1, 1.31]],
+  ["37", "Cracknell Road", "Laura Street", "south", "", 1538.8, -1588.1, [1535.5, -1589, -1.84]],
+  ["38A", "Andrew Avenue", "Bailey Avenue", "north", "", 1180.8, -1019.4, [1184.1, -1018.7, 1.36]],
+  ["39", "Andrew Avenue", "Pope Street", "west", "", 1428.5, -795.7, [1428.9, -799, 3.01]],
+  ["38", "Tarragindi Road", "Barford Street", "east", "", 661.6, 26.4, [659.9, 29.5, -0.51]],
+  ["38/39", "Evans Road", "Beaudesert Road", "south", "", -339.3, 1013.2, [-343.3, 1011.8, -1.9]],
+  ["37", "Ipswich Road", "Michlin Street", "west", "", -853.9, -347.6, [-852.2, -350.6, 2.62]],
+  ["36/35", "Durack Street", "Ipswich Road", "north", "", -576.5, -517.3, [-573.3, -516, 1.18]],
+  ["42", "Holmes Street", "Keats Street", "west", "", -937.4, 253.8, [-937, 250.4, 3.03]],
+  ["40", "Evans Road", "Standish Street", "north", "", 11.3, 1049.3, [14.6, 1050.1, 1.32]],
+  ["31", "Wilkie Street", "Crichton Street", "east", "", -1068.5, -1278.2, [-1068.9, -1274.8, -0.13]],
+  ["29", "Green Street", "Biarra Street", "south", "", -965.9, -1020.7, [-969.1, -1021.9, -1.92]],
+  ["28", "Wingarra Street", "Crichton Street", "west", "", -814.8, -1192.3, [-813.5, -1195.5, 2.76]],
+  ["31", "Beaudesert Road", "Helles Street", "east", "", -213.5, -568.9, [-213.1, -565.5, 0.11]],
+  ["30A", "Homestead Street", "Kine Street", "north", "", 565.6, -500.4, [561.6, -500.5, -1.59]],
+  ["26/27", "Ipswich Road", "Aubigny Street", "east", "Yeronga Memorial Park", 139.4, -1574.7, [136.7, -1572.5, -0.88]],
+  ["53", "Toohey Road", "Fairlawn Street", "east", "", 1366.3, 963.2, [1366.4, 957.9, 3.12]],
+  ["", "Fernvale Road", "Pope Street", "south", "", 1222.2, -782.5, [1218.7, -781.8, -1.37]],
+  ["", "Fernvale Road", "Elliot Street", "north", "", 1319.1, -863, [1322.4, -864.1, 1.9]],
+  ["", "Tarragindi Road", "Prior Street", "south", "", 877.5, -549.4, [874.3, -547.9, -1.14]],
+  ["", "Tarragindi Road", "Pring Street", "north", "", 886.5, -578, [889.6, -579.5, 2.01]],
+  ["35", "Varley Street", "Ethel Street", "west", "", -1432.4, -680, [-1431.1, -683.2, 2.77]],
+  ["52A", "Toohey Road", "Flanders Street", "west", "", 1371.5, 814.6, [1372.1, 811.2, 2.96]],
+  ["40", "Tarragindi Road", "Sharon Street", "north", "", 572.5, 725.3, [575.8, 726.1, 1.32]],
+  ["44", "Hawtree Street", "Hamilton Road", "west", "", -658.4, 412.9, [-657.5, 409.6, 2.88]],
+];
+for (const [n, street, cross, side, called, x, z, look] of STOPS) PLACES.push({ group: ROUND, text: `Bus stop${n ? " " + n : ""}, ${street}${cross ? ` at ${cross}` : ""}`, sub: `${called ? called + ", " : ""}${called ? side : side[0].toUpperCase() + side.slice(1)}${/ side/.test(side) ? "" : " side"}`, x, z, look, label: `Bus stop${n ? " " + n : ""}, ${street}`, words: `bus stop stops buses ${called}`, quiet: true, ask: "bus buses stops" });
+
+// How well a place fits what was typed, least first, as Inverloch's does: 0 it's the name, 1 the name has it as a word (or words), 2 its other words do, 3 a word of the name starts
+// with it, 4 one of the other words does, 5 it's somewhere in the name, 6 every word typed is in there somewhere; -1 no. The small ones (quiet) come after the rest of their kind.
+// Accents, apostrophes and capitals don't count. Each place's words are only worked out once, so a key press costs next to nothing
+const flat = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f'\u2019`]/g, "").toLowerCase().replace(/[,\s]+/g, " ").trim(), bare = t => t.replace(/^the /, ""), keys = new WeakMap();
+const key = o => { let k = keys.get(o); if (!k) keys.set(o, k = { n: ` ${bare(flat(o.text))} `, a: ` ${flat(o.words)} `, s: ` ${flat(o.sub)} `, ask: o.ask ? flat(o.ask).split(" ") : null }); return k; };
+const score = (w, bits, k) => { if (k.ask && !bits.some(b => k.ask.some(a => a.startsWith(b)))) return -1;
+  if (k.n === ` ${w} `) return 0; const long = w.length >= 3; if (k.n.includes(` ${w} `)) return 1; if (long && k.a.includes(` ${w} `)) return 2; if (k.n.includes(" " + w)) return 3; if (long && k.a.includes(" " + w)) return 4; if (long && k.n.includes(w)) return 5;
+  return bits.length > 1 && bits.every(b => k.n.includes(" " + b) || k.a.includes(" " + b) || k.s.includes(" " + b)) && bits.some(b => k.n.includes(" " + b) || k.a.includes(" " + b)) ? 6 : -1; };
+const typed = q => { const w = bare(flat(q)); return [w, w.split(" ").filter(b => b && b !== "the" && b !== "and" && b !== "of" && b !== "at")]; };
+export const fit = (q, place) => { const [w, bits] = typed(q); return w ? score(w, bits, key(place)) : -1; };
+// what fits, best first and then nearest to where you are
+export function find(q, list, x = 0, z = 0) { const [w, bits] = typed(q), out = []; if (!w) return out;
+  for (const o of list) { const f = score(w, bits, key(o)); if (f >= 0) out.push({ o, f: f + (o.quiet ? .5 : 0), d: Math.hypot(o.x - x, o.z - z) }); }
+  return out.sort((a, b) => a.f - b.f || a.d - b.d).map(q => q.o); }
