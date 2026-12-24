@@ -97,6 +97,14 @@ The weather's town is flat and the model's ground slopes, so each shape is hande
 the ground and the model lays it down along the terrain. Anything added to the weather's town centre later shows up
 in the model too, as long as it stands inside the block.
 
+## An old saved copy never opens (24 December 2026)
+
+Ash's iPhone closed Inverloch, then opened a 17-day-old copy of the page (`bd456ad`) with the old spinner and the old town. The app's own check
+(`checkBuild`) did hear of the newer version, but the town was open by then, and a town never reloads mid-game. So a small script at the top of
+each page (`STALE_GUARD` in `build.py`) asks `version.json` straight away and goes to the live page if that was built later (`at`, and the
+`an-at` meta). It acts only while the loading screen is up, once for each version, and keeps the rest of the address (an invite link). `sw.js` tries the
+live page before its saved copy even when the phone says it's offline. Where the phone kept the old copy isn't known.
+
 ## Moorooka close up
 
 So the suburb holds up from walking height (none of this is on the slowest devices' cut-down version except the

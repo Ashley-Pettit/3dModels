@@ -240,14 +240,33 @@ def direct_explore_body(page_body):
 
 # A build stamp: the app checks version.json against it and reloads itself when the site has a newer app
 # (phones keep a home-screen app open for days without reloading).
+# And a stale page never opens. A phone that throws the page away can bring back an old saved copy of it (Ash's iPhone, 24 December 2026: "Looks like
+# crashed, went to old spinner. Then loaded old town": bd456ad, 17 days old). The app's own check (checkBuild) can't help: by the time it hears of
+# the newer one the town is open, and then the new version waits for the next visit. So this asks first, from the top of the page, while the rest is
+# still arriving, and goes to the live page if that was built later. Only while the loading screen's up, never once you're in the town; once for each
+# version, so a slow-to-update server can't make it loop; and offline nothing comes back, so the saved copy still opens.
+STALE_GUARD = """<script id="anFresh">(function () { try {
+  var L = location, was = L.search, q = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ""; }, mine = q("an-build"), at = +q("an-at"), key = "an.freshFor:" + L.pathname;
+  fetch(new URL("version.json", L.href).href + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
+    if (!v || !v.build || v.build === mine || !(v.at > at)) return;
+    if (document.readyState === "complete" && !document.querySelector("#exBoot, .ex-load")) return;
+    if (sessionStorage.getItem(key) === v.build) return;
+    sessionStorage.setItem(key, v.build);
+    var s = new URLSearchParams(was); s.set("b", v.build); L.replace(L.pathname + "?" + s + L.hash);
+  }).catch(function () {});
+} catch (e) {} })();</script>
+"""
+
+
 def stamped(hd, bd, folder):
     build = hashlib.sha1((hd + bd).encode()).hexdigest()[:12]
     with open(os.path.join(folder, "version.json"), "w") as f:
-        json.dump({"build": build}, f)
-    from datetime import datetime, timedelta, timezone
-    now = datetime.now(timezone(timedelta(hours=10)))  # Brisbane time, shown to Rod and Ash
+        from datetime import datetime, timedelta, timezone
+        now = datetime.now(timezone(timedelta(hours=10)))  # Brisbane time, shown to Rod and Ash
+        at = int(now.timestamp())  # (which of two builds is the later: STALE_GUARD)
+        json.dump({"build": build, "at": at}, f)
     built = f"{now.day} {now:%b %H:%M}"
-    return hd.replace("<head>\n", f'<head>\n<meta name="an-build" content="{build}">\n<meta name="an-built" content="{built}">\n<meta name="an-commit" content="{revision[:7]}">\n', 1)
+    return hd.replace("<head>\n", f'<head>\n<meta name="an-build" content="{build}">\n<meta name="an-built" content="{built}">\n<meta name="an-commit" content="{revision[:7]}">\n<meta name="an-at" content="{at}">\n{STALE_GUARD}', 1)
 
 
 os.makedirs(site, exist_ok=True)

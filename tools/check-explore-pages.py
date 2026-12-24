@@ -29,6 +29,10 @@ def check(site, revision):
         if (head.base != "../../" or not stamp or head.meta.get("an-build") != stamp
                 or head.meta.get("an-explore") != slug or head.meta.get("an-commit") != revision[:7]):
             raise SystemExit(f"Incorrect Explore entry or revision in {route}")
+        # (a stale copy sends itself to the live page before the town opens: STALE_GUARD in build.py)
+        top = (route / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
+        if top.count('id="anFresh"') != 1 or not str(head.meta.get("an-at", "")).isdigit() or top.index('id="anFresh"') > 4000:
+            raise SystemExit(f"Missing the stale page check at the top of {route}")
         print(f"{town}/explore verified at {revision[:7]}")
 
         for channel_route in (route, site / "beta" / town):
