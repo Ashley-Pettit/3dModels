@@ -4,7 +4,7 @@
 //
 // From Rod's 11 photos of 18 December 2026: where he stood for each was worked out together with where everything is, and most of it came out within 5 cm. The letters on the signs are
 // plain ones, with no council badge, phone numbers or graffiti. The bushes and the shed are where the photos have them; how the fence goes on past the photos is a guess.
-import { AWNING, BAY, BLOCK, SIDE, STREET, at, baseOf, uv, wayOut } from "./inverloch-skate-park.mjs?v=3";
+import { AWNING, BAY, BLOCK, SIDE, STREET, at, baseOf, uv, wayOut } from "./inverloch-skate-park.mjs?v=4";
 
 const NAVY = "#1f3a63", WHITE = "#f3f4f2", MAUVE = 0x93837c, FRAME = 0x83736c, TAN = 0xb99d72, STEEL = 0x98a0a3, CONCRETE = 0x7d786d;
 // the doors along the wall: from, to (north, metres), what kind. And the gates folded back against it
@@ -87,7 +87,7 @@ export function build(K, T, m) {
   { const F = on([16.2, -12.84], [8.2, -12.84]), t = u => 16.2 - u; F.wall("plain", 0x4d565f, [[0, -.9], [F.L, -.9], [F.L, 2.22], [0, 2.22]], [[13.4, 15.6], [10.3, 12.7]].map(([a, b]) => ({ at: [t(b), t(a), .3, 2.1], d: .08, glass: { bar: 0xdfe2e2, cols: [.5] } })).concat({ at: [t(9.8), t(8.6), -.35, 2.1], d: .08, door: 0x14181d }), { k: .42 }); F.box(0, F.L, 0, .06, 2.22, 3.44, 0x2b3a55, .3); }
 
   // ---- behind the letters: the fence's mesh, as fine as it looks from the street
-  { const u = BLOCK.e - .32, v0 = BLOCK.s + .1, v1 = BLOCK.n - .13, n = Math.round((v1 - v0) / (K.small ? .3 : .2)), INK = tone(0x24282b); K.quad(K.veil, W(u, v0, .95), W(u, v1, .95), W(u, v1, 2.1), W(u, v0, 2.1), INK); for (let i = 1; i < n; i++) { const v = v0 + (v1 - v0) * i / n; K.quad(K.solid, W(u, v - .003, .95), W(u, v + .003, .95), W(u, v + .003, 2.12), W(u, v - .003, 2.12), INK); } }
+  { const u = BLOCK.e - .1, v0 = BLOCK.s + .1, v1 = BLOCK.n - .13, n = Math.round((v1 - v0) / (K.small ? .3 : .2)), INK = tone(0x24282b); K.quad(K.veil, W(u, v0, .95), W(u, v1, .95), W(u, v1, 2.1), W(u, v0, 2.1), INK); for (let i = 1; i < n; i++) { const v = v0 + (v1 - v0) * i / n; K.quad(K.solid, W(u, v - .003, .95), W(u, v + .003, .95), W(u, v + .003, 2.12), W(u, v - .003, 2.12), INK); } }
 
   // ---- in front of the letters: tussocks in a bed, a brick edge, and concrete out to the footpath
   const { s: S, e: E1, n: N1 } = BLOCK; K.lay("bed", ring(E1 - .02, 26.36, S, N1), .17); K.lay({ paver: 0xc4ab7c }, ring(26.36, STREET, S - .08, N1), .222); K.lay("concrete", [[STREET, SIDE[1]], [29.16, SIDE[1]], [28.86, N1], [STREET, N1]].map(p => at(...p)), .218); K.lay("concrete", ring(E1 - .02, STREET, N1, N1 + .02), .2);
