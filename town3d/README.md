@@ -2536,9 +2536,22 @@ Now all of that road's paint is drawn by the page, from `MOO_BEAU_MARKS`, and th
 - A point's kind in `MOO_BEAU` has 4 added where there's no line along the median's east edge, 8 the west: beside a turn lane there isn't one.
 - Southbound at Evans Road there are two through lanes and the turn lane beside the lane line, as there are in the photograph. The traffic uses the two it always has.
 
-Not done: the line along the parking lane (the model's road is narrower than the real one there, and parked cars would stand on it); the curved dashes that guide a turn through a junction; the words and coloured
-patches on the road (50, school zone); stop lines on Evans Road's own approaches (several one way pieces side by side). The beta page still has the old paint. Ipswich Road's gaps are made the same way
+Not done: the line along the parking lane (the model's road is narrower than the real one there, and parked cars would stand on it); the curved dashes that guide a turn through a junction, and the words and coloured
+patches on the road (50, school zone), anywhere but Durack Street (below); stop lines on Evans Road's own approaches (several one way pieces side by side). The beta page still has the old paint. Ipswich Road's gaps are made the same way
 as this road's were, so they probably have the same scraps of give way line: not looked at.
+
+### Durack Street's lines, from this year's photographs (24 December 2026)
+
+The section above was read off the 2022 aerial photograph, and later that day Ash said "ignore photos more than 1 yr old". So the junction with Durack Street (Pampas Street, on its east side) was checked
+against three drone photographs in Moorooka Square's lease listing (files dated 28 September 2026; looked at and measured, not copied).
+
+- **Beaudesert Road's own lines there haven't changed since 2022:** same lanes, arrows, stop lines and crossings. Ten points on the paint, found in each of two photographs, came out 0.1 to 1.5 m from the model's, most under 0.7.
+  The rest of the road, further than the photographs reach, hasn't been checked against anything newer than 2022.
+- **What was missing, and is in now** (`LEGS`, `LEG_CROSS`, `GUIDES` and `WORDS` in `real.py`; drawn as the rest is): Durack Street's left turn lane and its straight on or right lane, with arrows; its centre line, solid
+  for 40 m; the crossings over Durack Street and Pampas Street; the red patch, edged in yellow, where you turn into each; the dashes that guide the four right turns; 50 on both southbound lanes.
+- **Durack Street is 10 m wide in the model and about 12 or 13 in the photographs,** so the lanes are squeezed to fit round where the model's cars drive (2.35 m either side of the middle), and the parking bays' ticks
+  along Moorooka Square are left out: there's no room for the bays.
+- The model leaves its own dashes off both streets near the junction (`legs`, read by `anNoPaint`). Durack Street's stop line is in `LEGS` now, not found by rule.
 
 ## People off the traffic islands, spread out (22 November 2026)
 
