@@ -23708,6 +23708,7 @@ const handle = async (m, post) => {
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
     "moorooka-community-centre.mjs?v=1",  // 40 Gainsborough Street: the hall, its wings and house, the front wall and both drives
     "moorooka-station.mjs?v=2",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
+    "moorooka-state-school.mjs?v=1",  // the State School from Sherley Street: the timber blocks, the brick ones, the fence and its gates
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
     "moorooka-st-brendans.mjs?v=1",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
@@ -24622,7 +24623,7 @@ const handle = async (m, post) => {
       shops: [{ n: "Fresh N Local", w: 9, c: ["#2e7d32", "#ffffff"], what: "Supermarket" }] },
     { kind: "sign", addr: "T9/26 Queens Way, Yeerongpilly", a: [-1277.1, -1164.4], b: [-1276.0, -1171.6], n: [0.9893, 0.146], kerb: 1.73, across: 8.93, eave: 17.5, wall: "#9a9da0", glass: "#22303a", sy: [3.3, 4.2],
       shops: [{ n: "YG Bakehouse", w: 7.3, c: ["#f3e6c8", "#5a3a1e"], what: "Bakery" }] },  // (next to Fresh N Local, where Google Maps has it)
-    { kind: "sign", addr: "1 Sherley Street", a: [-189.6, 135.3], b: [-208.0, 132.2], n: [0.1661, -0.9861], kerb: 23.11, across: 33.71, eave: 40.5, wall: "#e9dcc4", shops: [{ n: "Moorooka State School", w: 18.7, c: ["#163e7a", "#ffffff"], what: "Primary school (heritage listed)", jump: true }] },
+    { kind: "sign", own: true, high: 3.1, hang: 0.2, jumpOut: 5.0, addr: "1 Sherley Street", a: [-143.13, 127.31], b: [-152.61, 125.74], n: [0.1634, -0.9866], kerb: 7.2, across: 17.8, shops: [{ n: "Moorooka State School", w: 9.61, c: ["#163e7a", "#ffffff"], what: "Primary school (heritage listed)", jump: true }] },  // (drawn by moorooka-state-school.mjs: here it only gets its name tag, over the foot gate)
     { kind: "sign", own: true, high: 3.2, hang: 0.2, jumpOut: 3.4, addr: "17 Hawtree Street", a: [-646.45, 324.64], b: [-645.10, 317.06], n: [0.9846, 0.175], kerb: 4.95, across: 15.55, shops: [{ n: "St Brendan's School", w: 7.7, c: ["#7a1c2a", "#ffffff"], what: "Catholic primary school", jump: true }] },  // (the same)
     // Two signs off the shopping strip (Street View, 1 December 2026): the Queensland Ostomy Association's board on its fence at 22 Beaudesert
     // Road (a white board, blue letters, its hours on an orange band), and the Woodworkers Company's name on the containers at its factory
