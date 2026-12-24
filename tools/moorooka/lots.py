@@ -144,6 +144,22 @@ def rounded(pts, closed):
     return out
 
 
+def snug(pts, lawn):
+    """a kerb's straight pieces, each moved over by up to 40 cm to put the lawn's own edge, in the ground pictures, under it. You drive on its left as it goes"""
+    runs, out = [], []
+    for a, b in zip(pts, pts[1:]):
+        l = math.dist(a[:2], b[:2]); ux, uz = (b[0] - a[0]) / l, (b[1] - a[1]) / l
+        edge = [e for e in (next((o for o in np.arange(.6, -.61, -.05) if lawn((a[0] + ux * t + uz * o, a[1] + uz * t - ux * o))), None) for t in np.arange(.3, l - .2, .2)) if e is not None and e < .58]
+        by = min(.4, max(-.4, float(np.median(edge)) + KERB / 2)) if len(edge) >= max(4, l * 2.5) else 0; by = by if abs(by) > .04 else 0; runs.append((a[0] + uz * by, a[1] - ux * by, ux, uz, by))
+    for i, p in enumerate(pts):
+        (ax, az, ux, uz, d), (bx, bz, vx, vz, e) = runs[max(0, i - 1)], runs[min(len(runs) - 1, i)]; turn = ux * vz - uz * vx
+        q = (p[0] + (uz * d + vz * e) / 2, p[1] - (ux * d + vx * e) / 2)
+        if abs(turn) > .17:
+            t = ((bx - ax) * vz - (bz - az) * vx) / turn; q = (ax + ux * t, az + uz * t)
+        out.append((*q, *p[2:]))
+    return out
+
+
 def bed(F, pts, bushes=6, trees=(), tufts=0, top="soil"):
     """a garden with a kerb round it: its corners (u, v, radius), how many low shrubs and strappy plants, and its trees (u, v, how tall). top "path": a raised piece of footpath instead"""
     return dict(ring=[F(*p) for p in pts], bushes=bushes, tufts=tufts, trees=[F(*t) for t in trees], top=top)
@@ -186,7 +202,7 @@ LN = Frame((-878.95, -385.6), (-854.8, -369.58), (-880, -360))  # along Dexter S
 LS = Frame((-893.61, -301.37), (-906.03, -309.39), (-890, -320))  # and along Michlin Street
 lot("Liberty and Subway, 1029 Ipswich Road", "rule", (-884, -343),
     [row(LN, 2.7, .4, 5.8, 8, fill=.45), row(LS, .95, .4, 5.8, 5, accessible=(4,), hatch=(3,), size={3: 2.4}, fill=.7)],
-    kerbs=[([(-881.8, -389), (-881.7, -384.85, .4), (-880.2, -385.05), (-878.95, -385.6), (-854.8, -369.58, 1.5), (-851.15, -365.2, 2), (-850.5, -359.65, 1.5), (-889.74, -302.44, 2), (-893.61, -301.37, 1), (-906.03, -309.39, .8), (-909.3, -305)], "lawn"),
+    kerbs=[([(-881.8, -389), (-881.7, -384.45, .4), (-880.15, -384.45, .3), (-878.95, -385.35), (-854.8, -369.58, 1.5), (-851.15, -365.2, 2), (-850.5, -359.65, 1.5), (-889.74, -302.44, 2), (-893.61, -301.37, 1), (-906.03, -309.39, .8), (-909.3, -305)], "lawn"),
            ([(-889.7, -389.6), (-893.68, -383.73, 1), (-885.9, -378.65)], "lawn"), ([(-914, -308.7), (-911.55, -313.57, 1.2), (-924.0, -321.98)], "lawn")],
     beds=[bed(LN, [(.35, .12, .3), (2.55, .12, .2), (2.55, 5.2, .9), (.35, 5.2, .9)], 4, tufts=2), bed(LN, [(23.65, .12, .2), (28.2, .12, 1.8), (30.2, 5.2, 1), (23.65, 5.2, .9)], 6, [(26.2, 2.7, 5.4)], 4), bed(LS, [(.8, .12, .2), (.8, 5.2, .9), (-2.5, 5.2, .5), (-2.5, 3, 1), (-.4, .3, .8)], 4, [(-.8, 3, 4.8)], 3)],
     slabs=[[(-888.7, -389.4), (-885.3, -396.1), (-878.6, -391.4), (-881.8, -388.7)]], canopy=survey(-876.96, -340.86), ways=[(-916.5, -302.5), (-880.6, -396)], sweep=[(-889.54, -389), (-893.68, -383.73), (-885.45, -378.36), (-899, -357), (-903.44, -349.42), (-919.67, -324.26), (-925.5, -328), (-926, -323.4), (-911.55, -313.57), (-914.2, -308.4), (-909.5, -304.7), (-906.03, -309.39), (-893.61, -301.37), (-889.74, -302.44), (-848.87, -362.01), (-854.8, -369.58), (-878.95, -385.6), (-882, -389)])
@@ -338,7 +354,7 @@ def work_out(L):
             side += l * (int(on[0]) - int(on[1]))
         if drive:
             side = 1 if left_of(q, *drive) else -1
-        q = q if side > 0 else q[::-1]
+        line = line if side > 0 else line[::-1]; q = rounded(snug(line, lambda p: K[cell(p)] == 1) if behind == "lawn" else line, False)
         for a, b in zip(q, q[1:]):
             l = math.dist(a, b); n = max(1, round(l / .5))
             for k in range(n):
