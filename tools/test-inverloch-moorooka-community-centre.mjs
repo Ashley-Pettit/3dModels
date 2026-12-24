@@ -10,7 +10,8 @@ globalThis.document = { createElement: () => ({ width: 8, height: 8, getContext(
 const file = f => new URL(`../${f}`, import.meta.url), app = readFileSync(file("app.html"), "utf8"), src = readFileSync(file("town3d/moorooka-community-centre.mjs"), "utf8"), town = JSON.parse(readFileSync(file("town3d/moorooka/town.json"), "utf8"));
 const { KIT } = await import("../town3d/moorooka-strip.mjs"), M = await import("../town3d/moorooka-community-centre.mjs");
 // the lot's ground, near enough: it falls to the street and to the west (the survey's, to within 0.4 m)
-const back = (x, z) => { const a = x - M.F.l[0], b = z - M.F.l[1]; return [a * M.F.X[0] + b * M.F.X[1], a * M.F.n[0] + b * M.F.n[1]]; }, groundAt = (x, z) => { const [a, o] = back(x, z); return 31.566 - 0.0683 * a - 0.0319 * o; };
+let sharper = 0;
+const back = (x, z) => { const a = x - M.F.l[0], b = z - M.F.l[1]; return [a * M.F.X[0] + b * M.F.X[1], a * M.F.n[0] + b * M.F.n[1]]; }, groundAt = (x, z) => { const [a, o] = back(x, z); return 31.566 - 0.0683 * a - 0.0319 * o + sharper; };
 let parts = [], added = 0; const Q = M.install({}, { groundAt, addParts: p => (parts = p, added++, { remove() { added--; } }) }, { kit: KIT }), walls = []; Q.walls({ polygon: p => walls.push(p) });
 const ints = b => { const u = Buffer.from(b, "base64"); return new Int16Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.length)); };
 const mids = (() => { const B = ints(town.buildings), out = []; for (let i = 0; i < B.length;) { const n = B[i]; let x = 0, z = 0; for (let k = 0; k < n; k++) { x += B[i + 7 + k * 2]; z += B[i + 8 + k * 2]; } if (n) out.push([x / n / 10, z / n / 10]); i += 7 + 2 * n; } return out; })();
@@ -32,4 +33,4 @@ test("you can walk in off the street on both drives, and not through the walls",
 test("the app loads it, the hall keeps its name tag, the stand-in wall steps aside, and nothing runs while you play", () => { assert.match(app, /"moorooka-community-centre\.mjs\?v=\d+"/); assert.match(app, /own: true[^\n]*addr: "40 Gainsborough Street"/); assert.match(app, /N: \[-464\.59, 90\.89\], S: \[-516\.41, 81\.64\][^\n]*strip: true/);
   assert.doesNotMatch(src, /addEventListener|setInterval|setTimeout|requestAnimationFrame|fetch\(|new Image|\.(png|jpe?g|webp)"/); });
 
-test("it goes, and it's drawn once more only when the ground under it has changed", () => { Q.swapped(); assert.equal(added, 1); Q.remove(); assert.equal(added, 0); });
+test("it's drawn again only when the ground under it has changed, as when a computer gets its sharper ground, and it goes when it's told to", () => { const was = parts; Q.swapped(); assert.equal(parts, was); sharper = 0.2; Q.swapped(); assert.notEqual(parts, was); assert.equal(added, 1, "the old one's gone"); assert.ok(Math.min(...parts[0].positions.filter((v, i) => i % 3 === 1)) > Math.min(...was[0].positions.filter((v, i) => i % 3 === 1)) + 0.1); sharper = 0; Q.remove(); assert.equal(added, 0); });
