@@ -18,8 +18,9 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || req.mode !== "navigate" || new URL(req.url).origin !== self.location.origin) return;
   if (self.navigator.onLine !== false) return;  // online: the browser loads the page itself
-  const url = new URL(req.url);
-  e.respondWith(caches.match(url.origin + url.pathname)
-    .then(hit => hit || caches.match(new URL("./", self.registration.scope).href))
-    .then(hit => hit || fetch(req)));
+  // "Offline" isn't always true on a phone just after it has thrown a page away, so the live page is tried first (4 s), and the saved copy, which can be
+  // days old, only opens if that fails. With no connection it fails at once (Ash, 24 December 2026: "Then loaded old town")
+  const url = new URL(req.url), saved = () => caches.match(url.origin + url.pathname).then(hit => hit || caches.match(new URL("./", self.registration.scope).href));
+  const live = fetch(req), slow = new Promise((_, no) => setTimeout(no, 4000));
+  e.respondWith(Promise.race([live, slow]).then(r => r.ok || r.type === "opaqueredirect" ? r : Promise.reject()).catch(() => saved().then(hit => hit || live)));
 });
