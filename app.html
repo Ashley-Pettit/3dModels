@@ -13719,7 +13719,7 @@ const handle = async (m, post) => {
         // (45 s, or Logan's 90, and still no town: it stays up and offers Try again. It used to lift all the same, onto a blank screen with the sticks. Only time
         // spent looking at it counts: the phone stops the page while you're in another app, and coming back counted all of that)
         { const now = Date.now(); if (!document.hidden) waited += Math.min(now - seen, 1000); seen = now; }
-        if (!T.on && !retry && waited > (cfg.wait || 45000)) { exLines(exLoad, EX_SLOW, true); retry = document.createElement("button"); retry.type = "button"; retry.className = "ex-load-go"; retry.textContent = "Try again"; retry.onclick = () => location.reload(); exLoad.appendChild(retry); }
+        if (!T.on && !retry && waited > (cfg.wait || 45000)) { exLines(exLoad, EX_SLOW); retry = document.createElement("button"); retry.type = "button"; retry.className = "ex-load-go"; retry.textContent = "Try again"; retry.onclick = () => location.reload(); exLoad.appendChild(retry); }
         if (T.on && retry) { retry.remove(); retry = null; }
         if (T.on) { const F = BS.fly, at = performance.now();
           if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); exCrumb("drawing"); if (exLoad) exLines(exLoad, EX_NEARLY, true); T.gladeLoad?.early?.(); }

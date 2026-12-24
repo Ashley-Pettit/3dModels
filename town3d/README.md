@@ -5790,7 +5790,6 @@ person will recognise".
 - Logan's is as it was: plain, "Loading Logan 3D model".
 - When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
 
-<<<<<<< HEAD
 ### The loading screen never lifts onto a blank screen (24 December 2026)
 
 Ash, with a screenshot of Inverloch as plain navy, the two sticks, and Share on top of Exit explore: "Bug, Inverloch opened like this". That's Explore before the town is in (Share and Exit explore are fine once it is). Three ways in,
@@ -5801,7 +5800,7 @@ each made to happen in a browser at phone size:
 - **The town starting itself again** (the phone took back the graphics memory): the first try's watcher took down the second try's loading screen, about half the time. Now it leaves it alone (`T.again`, set in `fail`).
 
 It's the watcher in `townModelOpen`. What loads, when, and every input are as they were. `tools/test-inverloch-loader-stays.mjs` runs that watcher.
-=======
+
 ### The loading messages (24 December 2026)
 
 Ash: "make more lines about loading, almost there etc", then the same day "the loading messages feel jittery and change too fast". `EX_LINES`, `EX_NEARLY` and `exLines` in `app.html`.
@@ -5811,7 +5810,6 @@ Ash: "make more lines about loading, almost there etc", then the same day "the l
   quick load the screen can lift before "Nearly there" shows at all.
 - **The device's own letters** (`system-ui`), as the name above has. The site's font comes from the internet part way through the loading, and the words changed shape as it landed.
 - The fades are the browser's own (`q.animate`), so they go on while the page is busy building the town. Nothing about what loads, or when the screen lifts, is touched.
->>>>>>> origin/main
 
 ### When the loading screen lifts (23 December 2026)
 
