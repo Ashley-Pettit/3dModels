@@ -25212,14 +25212,20 @@ const handle = async (m, post) => {
   // No window hoods on a wall that carries a business's sign: they stuck out through the board and flickered across it (Ash, 21 November
   // 2026, "Quite a lot of the signs are hidden by these things", and the dashes along the Guardian's awning: "an example of the flashing").
   // The model asks for each wall (x0, z0)-(x1, z1); the shop walls are looked up in 32 m squares
-  { const G = new Map(), cell = (i, j) => i * 4096 + j;
-    for (const f of MOO_FRONTS) { if (!f.a || !f.b) continue; const w = [f.a[0], f.a[1], f.b[0], f.b[1]];
-      for (let i = Math.floor((Math.min(w[0], w[2]) - 3) / 32); i <= Math.floor((Math.max(w[0], w[2]) + 3) / 32); i++)
-        for (let j = Math.floor((Math.min(w[1], w[3]) - 3) / 32); j <= Math.floor((Math.max(w[1], w[3]) + 3) / 32); j++) { const k = cell(i, j); if (!G.has(k)) G.set(k, []); G.get(k).push(w); } }
-    window.anNoHood = (x0, z0, x1, z1) => { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) || 1, ws = G.get(cell(Math.floor(mx / 32), Math.floor(mz / 32)));
-      if (ws) for (const [ax, az, bx, bz] of ws) { const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, t = bsClamp(((mx - ax) * dx + (mz - az) * dz) / (l * l), 0, 1);
-        if (Math.hypot(ax + dx * t - mx, az + dz * t - mz) < 2.5 && Math.abs((x1 - x0) * dx + (z1 - z0) * dz) / (L * l) > 0.85) return true; }
-      return false; }; }
+  // No shadow falls on the model's plain buildings (Ash, 24 December 2026: "Remove shadows from low res buildings in moorooka"): on a flat wall all it showed was the building's own eaves and
+  // window hoods, as a ragged band. The model leaves it off by itself (moorooka-model.js ?v=110, tools/moorooka/plain_shade.py) and asks anShadeWall about each wall, the same way: one with an
+  // awning or a verandah built out over it keeps its shade. That's these kinds of front, and the six walls on Beaudesert Road that the model hangs an awning of its own on
+  { const cell = (i, j) => i * 4096 + j, along = walls => { const G = new Map();
+      for (const w of walls) for (let i = Math.floor((Math.min(w[0], w[2]) - 3) / 32); i <= Math.floor((Math.max(w[0], w[2]) + 3) / 32); i++)
+        for (let j = Math.floor((Math.min(w[1], w[3]) - 3) / 32); j <= Math.floor((Math.max(w[1], w[3]) + 3) / 32); j++) { const k = cell(i, j); if (!G.has(k)) G.set(k, []); G.get(k).push(w); }
+      return (x0, z0, x1, z1) => { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) || 1, ws = G.get(cell(Math.floor(mx / 32), Math.floor(mz / 32)));
+        if (ws) for (const [ax, az, bx, bz] of ws) { const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, t = bsClamp(((mx - ax) * dx + (mz - az) * dz) / (l * l), 0, 1);
+          if (Math.hypot(ax + dx * t - mx, az + dz * t - mz) < 2.5 && Math.abs((x1 - x0) * dx + (z1 - z0) * dz) / (L * l) > 0.85) return true; }
+        return false; }; };
+    const fronts = MOO_FRONTS.filter(f => f.a && f.b), ends = f => [...f.a, ...f.b], over = f => /^(strip|verandah|centre|chemist|cafe|pub)$/.test(f.kind) || f.veranda || f.awnings || f.screen;
+    window.anNoHood = along(fronts.map(ends));
+    window.anShadeWall = along([...fronts.filter(over).map(ends), [-194.2, -510, -192.4, -499.1], [-113.5, -65.7, -111.6, -75.7], [-80.7, -44.1, -81.2, -38], [-105.4, -78.9, -103.4, -89.7],
+      [-235, -492, -232.8, -506.3], [-228.1, -477.6, -226.8, -486.7]]); }
   // 8 Stanley Court. Only the enclosed house is modeled here.
   function invStanleyCourt8(town, model, THREE) {
     const originX = 1065, originZ = -1013, eaveHeight = 2.66;
@@ -27566,6 +27572,7 @@ const handle = async (m, post) => {
     ["Woolworths' way in, up close", "Moorooka Square's front on Beaudesert Road, as it was in September 2026: the big folded roof, the curved name over the way in, Botanicafé in the corner, and the garden with its crimson cordylines and flags. BWS is real, but inside by Woolworths, with no sign on this side: type BWS in the GPS", -195.2, -381.3, 2.365, 0.1],
     ["FreeChoice and the car park beside it", "The tobacconist next to the post office's car park, its awning and lit window, and the car park round the side: walk or drive in. The driveway's kerb dips now", -190.1, -351.8, 1.161, 0.06],
     ["The shop being fitted out, and the clinics' side", "Past Woolworths: the shop with a plywood door behind cones and tape, the fire hydrants behind their brick wall, the street tree, and the steps up to the Medical Hub, where the doctor is now", -198.6, -398.5, 2.300, 0.06],
+    ["No ragged shadows on the plain houses", "Durack Street: the plain houses had a ragged dark band under their eaves and round their windows, the shadow of their own roof. No shadow falls on them now, all over Moorooka. The shops up close, Moorooka Square and the houses drawn by hand keep theirs, and every house still throws its shadow on the ground", -364, -470, 3.14, 0.07],
     ["Racing on a phone, half the memory", "The race that crashed on Ash's iPhone: a slow spell had the game build a second town beside the first. Now it only drops the shadows, and puts them back when it's quick. Race a lap or two on your phone. If a stick drops, say so", -183.5, -348.3, -0.574, 0.02],
     ["The vet, up close", "The real cottage at 111 Beaudesert Road, as it was in September 2026: red tiled roofs, bricks showing through the white walls, small paned windows, the brick arch at the door and the garden round the corner. The big sign with the joke is where it was, and you change the joke the same way", -223.6, -451.8, 0.496, 0.07],
     ["The vet's ramp", "Walk up between the rails to the front door. The street number and the hours are on the dark board beside it", -221.5, -456.9, 1.16, 0.08],

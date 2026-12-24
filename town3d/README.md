@@ -5351,6 +5351,21 @@ Ash, with a picture of a bare wall with a ragged dark band under its eaves: "Fro
 - **What the app adds:** `bare` in `join-parts.mjs` tells a bare house by its walls (few triangles, big flat pieces) and marks it `noShade`. About 310 of 370. Give a part `styled: true` to keep its shadows whatever its shape.
 - They still throw shadows on the ground and on each other's gardens.
 
+## Moorooka: no shadows on the plain houses (24 December 2026)
+
+Ash: "Remove shadows from low res buildings in moorooka", as he'd asked for Inverloch that morning (above). On a flat wall all a shadow showed was the building's own eaves and window hoods, as a ragged dark band:
+the eave is 40 cm and a point of the shadows' picture is 9 to 11, so it was there on High as well as Medium.
+
+- **No shadow falls on** the walls, windows, doors, roofs and hoods of the 8,800 houses, sheds and shops the model draws from the survey. They still throw theirs on the ground and on fences.
+- **These keep theirs:** what's drawn by hand (Beaudesert Road's shops, the chemist's row, the vet, Moorooka Square, number 6 and its neighbours), which isn't in those pieces; and any wall with an awning or a verandah
+  built out over it, so the shop under it is still in the shade. `anShadeWall` in `app.html` says which walls: 27 of them, on 21 buildings. A new shopfront of one of those kinds in `MOO_FRONTS` is picked up by itself.
+- **What lies on the ground keeps its shade too:** front steps, a hillside house's stairs, landing and concrete, and the servos' canopies with the concrete under them. Without it they glowed white in the house's own shade.
+- **How** (`tools/moorooka/plain_shade.py`, patched into `moorooka-model.js`, `?v=110`): each corner already carried a number for the light in a window at night. A marked corner has 2 taken off it, and the shader leaves the
+  sun's shadow out there. Inverloch's plain houses are in pieces of their own that take no shadow; here that would have been more pieces to draw, and the steps and stairs would have gone with them.
+- **What it costs:** nothing. At phone size on Medium it's 137 pieces a frame (72 for shadows), 740,000 triangles and the same memory, before and after, and a wall is less work for each dot, as it doesn't look the
+  shadow up. No listeners, and nothing happens mid-game.
+- **To mark something else the model builds** (or not), set the shape builder's `ns` to 1 (or 0) while it's made. Test: `tools/test-inverloch-moorooka-plain-shade.mjs`.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
