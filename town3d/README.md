@@ -6119,8 +6119,8 @@ Ash, of the chemist's row above: "the changes you made to moorooka 3d just now a
 white building beside the ward office (126) to the Breeze apartments (216), the west side from the post office (131) to the pokies beside the Willow, and the gardens down the road's middle as far as the big fig by the gym.
 All of it is in `moorooka-strip.mjs`.
 
-- **What it's from:** Street View, September 2026: 23 of its pictures laid flat on the walls and on the ground against the survey's outlines, so it's good to about 0.3 m. There's no 2026 picture past about number 218, so
-  from there on it's as it was (older pictures aren't used).
+- **What it's from:** Street View, September 2026: 23 of its pictures laid flat on the walls and on the ground against the survey's outlines, so it's good to about 0.3 m. The rest of the
+  400 m, from 218 on, is in the section after next. (This first said there was no 2026 picture past there, which was wrong.)
 - **What that showed:** the survey's outline is the edge of each *awning*. The shopfronts stand 2 to 5 m back from it, and the footpath's 5 to 6 m wide with its trees, lamps, seats and bins out by the kerb. The model
   had the walls at the awnings' edge and a 2.6 m footpath. Expect the same of other shops with awnings.
 - **The survey's boxes are left out** (`gone`, by the middle of each one's corners) and drawn again in sixteen pieces along the road, each its shapes in one mesh and its signs and windows on one picture, so what's out of
@@ -6166,6 +6166,25 @@ post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs
 - **Thin pipes, rails and bare limbs are drawn with `K.plain`.** `tri` makes up the colour of a face that looks down, and on a sloping one, or inside a pipe's open end, that came out lavender.
 - **Hey Moorooka's street picture** (`moorooka-ai/scene/shoot.cjs`) wasn't taken again: its camera stands by this corner, so the new trees and pole will be in it, and the page sits its jokes on the sign by hand.
 - **How much it draws:** over 10 views from the vet to Moorooka Central, 567 things to draw before and 570 now, 2.15 million triangles before and 2.19 million now, and 5 MB more of pictures. The town opens in the same time.
+
+## Moorooka: 218 to Bracken Street, both sides (24 December 2026)
+
+The last 110 m of the 400 Ash asked for (above, "Beaudesert Road's shops, up close"): 218, the flats at 222, 226, 230 and 232 on the east side, the five houses between Hansen and Dora Streets on the west, the bus shelter, and
+the garden down the middle past the big fig. It was the survey's plain boxes and round trees. It's all in `moorooka-bracken.mjs`, one of `MOO_PIECES`, drawn with the same kit as the shops (`KIT`, `moorooka-strip.mjs`).
+
+- **What it's from:** Street View, September 2026: fourteen pictures from the lanes on the east side, each camera placed against the survey first. The corners, eaves and ridges of 226, 230 and 232, and the trees, poles and gates,
+  are each where the same thing is in two or three pictures, which agree to a few centimetres. The west side's own lanes were last pictured in October 2024, so it was drawn from across the road,
+  with its houses on the survey's own outlines (218 and 222 are too).
+- **What that showed:** for a house, the survey's outline is the edge of the *roof*. The walls stand 1.2 to 1.8 m inside it.
+- **The model's road is 2 m wider on the west than the real one,** so that side's fences, trees and shelter stand 2.3 m further back than they measure, and the footpath keeps its real width.
+- **Guesses:** 218 past its gable, the backs of the houses, and some of their side windows.
+- **Two ways to measure:** `s` is metres down the road from the Breeze's end and `o` metres east of the middle of the southbound side (`SO`). Each house has its own line as well (`H222`, `WC` and so on), as the shops do.
+- **It starts at the Breeze's gate** (`GATE`), where the model's own footpath stopped 11 m short of the new one, and goes round into Bracken, Dora and Hansen Streets (`bands`, from stations across each corner). `floor` stands you on all
+  of it and up the drives, and `walls` has the houses, fences, trunks and poles. Move them together.
+- **`town.json`: moved or added, never deleted.** Six cars are new at the end of the list, one that stood on Hansen Street's corner is in a drive, and the fence beside 222's drive has no length, as the real one's drawn here.
+- **Ten front fences** in `MOO_LITE` have `strip: true`, so their old panels aren't drawn over these.
+- **Each house's walls are painted only as fine as they need to be** (`fine`, 22 to 36 dots to the metre). The first go was finer all over and weighed twice as much.
+- **How much it draws:** over 10 views along it, 463 things to draw before and 466 now, 2.12 million triangles before and 2.15 million now. On a phone, 200 MB of pictures before and 208 MB now.
 
 ## Inverloch: the industrial estate (24 December 2026)
 
@@ -6253,3 +6272,22 @@ Inverloch yet and add them". They're being built from those photos, worst first.
   changes as you walk.
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
+
+## Moorooka: Woolworths' front, up close (24 December 2026)
+
+Ash, with a picture from his phone: "Do here. Near post office, there is maybe a bws here?" Between the post office's car park and the clinics, Moorooka Square was a long pale wall with signs stuck on it. It's in `moorooka-strip.mjs`
+now: `squareSouth`, `squareEntry`, `squareNorth` and `squareGround`.
+
+- **What it's from:** Street View, September 2026, from 8 spots on both sides of the road, each camera placed against the survey first, then every corner, sill, post and sign from two or more of them, so mostly good to 5 to 10 cm. What
+  you can't see from the road (behind the car park's wall, inside past the doors) is left plain.
+- **BWS is real, but it's inside,** by Woolworths, with no sign on this side in September 2026. Its name is on the tall sign at Durack Street, which was already here. So there's no BWS front. The GPS knows it, as BWS Moorooka Square (there's
+  another on Tarragindi Road), and Brumby's Bakeries, Sushi Guru and Barra Boys, all inside too: `inside: true` in `sqFronts` gives a place to the GPS with no tag, card or front.
+- **South to north** (`SQR`'s numbers: `x` along the front from the car park's corner, `o` out to the road, heights measured in metres above the sea and drawn 0.25 lower, `Y`): the car park with its driveway, island and pay board; FreeChoice, the
+  tobacconist, under a flat awning on hangers; Botanicafé in the corner; the way in, under a folded roof on steel posts with the name on a curved concrete band; a shop being fitted out, with a plywood door behind cones and tape;
+  a wall of doors; the fire hydrants behind a brick wall; a street tree and the way up to the clinics.
+- **The model's own front is out** along here (`anOwnFront`, `anOwnRing`), by `tools/moorooka/square_front.py model`, which patches `moorooka-model.js`: run it again if that file's built again. Without the shops file it draws its own as before.
+- **The kerb** ran straight across the car park's driveway. Two lengths of it are out (`sqKerb`, in `ownKerb`) and it dips to the gutter over its last metre.
+- **The doctor** is at the foot of the Medical Hub's steps now. He was 28 m south of them, outside what's really a blank wall of doors.
+- **`town.json`:** a street light moved to where it stands, and two parked cars added at the end of the list.
+- **Names are plain lettering, not logos.**
+- **How much it draws:** 6,400 triangles, 7 small pictures (2.4 million dots in all) and at most 8 more things to draw. Nothing loads after the town opens.

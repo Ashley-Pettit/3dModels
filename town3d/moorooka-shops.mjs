@@ -37,7 +37,8 @@ export const DETAILS = {
   "TerryWhite Chemmart": { n: "TerryWhite Chemmart", k: "Pharmacy", a: "Shop 1, 116 Beaudesert Road", no: "116", p: "07 3848 7988", h: "Mo-Fr 08:30-18:00; Sa 09:00-14:00", u: "Su", s: "hd" },
   "PHARMACY": { like: "TerryWhite Chemmart" },
   "Moorooka Ward Office": { k: "Cr Steve Griffiths' office", p: "07 3403 1730", h: "Mo-Fr 08:45-12:30,13:30-16:30", w: "https://www.stevegriffiths.com.au", s: "hey", on: "November 2026" },
-  "Woolworths@125 B": { a: "Corner of Beaudesert Road and Durack Street", p: "07 3012 3359", h: "Mo-Th 07:00-21:00", u: "Fr-Su", s: "list" },
+  "Woolworths@125 B": { a: "Corner of Beaudesert Road and Durack Street", p: "07 3012 3359", h: "Mo-Th 07:00-21:00", u: "Fr-Su", t: "BWS, Brumby's Bakeries, Sushi Guru and Barra Boys are inside the centre too.", s: "list" },
+  "FreeChoice": { a: "125 Beaudesert Road", k: "Tobacconist and the Lott" },
   "Brumby's Bakeries": { p: "07 3848 8746", h: "Mo-Sa 06:00-18:00", w: "https://www.brumbys.com.au/store/brumbys-moorooka/", s: "osm", on: NOV },
   "Sushi Guru": { h: "Mo-Sa 09:00-17:30; Su 09:00-17:00", s: "osm", on: NOV },
   "Botanicafé": { a: "3/125 Beaudesert Road", p: "07 3255 9299", h: "Mo-Fr 07:00-14:00; Sa 07:00-13:30; Su 08:30-13:30", t: "Free undercover parking downstairs, under Woolworths.", s: "osmmdb" },
@@ -109,6 +110,7 @@ export const plain = w => (w || "").replace(/ \([^()]*(Google Maps|Street View)[
 // (hang: how far out the name is where moorooka-strip.mjs draws the front, up to 6.6 m, on the edge of its awning)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export function list(fronts) { const out = new Map(), wall = new Map(), id = f => `${f.a}|${f.b}`;
+  fronts = fronts.filter(f => !f.inside);  // (what's inside Moorooka Square has no front to tap)
   for (const f of fronts) { const k = id(f); if (!wall.has(k)) wall.set(k, []); wall.get(k).push(f); }
   for (const f of fronts) { const len = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), X = [f.n[1], -f.n[0]], left = (f.b[0] - f.a[0]) * X[0] + (f.b[1] - f.a[1]) * X[1] >= 0 ? f.a : f.b, tot = f.shops.reduce((t, q) => t + (q.w || 0), 0) || 1;
     const walk = clamp(f.kerb - 0.8, 1.2, 3.4), eave = f.hang ?? (f.kind === "strip" ? clamp(f.kerb - 0.6, 1.2, 2.6) + 0.1 : 0.3), top = f.kind === "pylon" ? 7.7 : Math.max(5.6, (f.sy?.[1] || 0) + 0.4);
