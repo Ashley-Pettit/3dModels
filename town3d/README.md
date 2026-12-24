@@ -6710,15 +6710,62 @@ Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've
 
 ## Moorooka: car parks with bays, kerbs and a way in (25 December 2026)
 
-Six car parks people use were bare asphalt with cars standing about on it. `tools/moorooka/lots.py` lays them out and checks them, and `moorooka-lots.mjs` draws them: one thing to draw each, no pictures, 11,199 triangles in all on a computer's ground.
+Twelve car parks people use were bare asphalt, some with cars standing about on it. `tools/moorooka/lots.py` lays them out and checks them, and `moorooka-lots.mjs` draws them: one thing to draw each, no pictures, 14,202 triangles in all on a computer's ground.
 
 - **Change one in the tool, not in the piece.** `python3 tools/moorooka/lots.py` works them out and writes the numbers into the piece, `--plan <folder>` draws each from above, `--check` only looks. It stops with a list if a bay is off the asphalt, or in a garden, a building, a fence, a tree, a canopy's post, somebody who stands there or another bay; if there's less than 5.8 m to drive in behind one; or if a car can't get to it from the street.
-- **Then the cars:** `python3 tools/moorooka/lots.py --cars`, then `python3 tools/moorooka/versions.py`. The town's own parked cars (`town.json`) go in the bays: 20 moved, and 26 were added at the end of the list. It never takes one out, as a car's look goes by its place in the list. Run it again after anything else moves cars; if nothing has, it changes nothing.
-- **From a picture:** the chemist's (114 to 120 Beaudesert Road) and Moorooka Square's Lyon Street side, from Google's view from straight above laid over the survey's walls. It's marked 2026 but doesn't say when it was taken: before the clinics' wing was built. The accessible bays, the chemist's wheel stops, and the Square's slanted row, raised path, crossing and one-way arrow are all in it. How far west the slanted row goes is a guess: it's in the shade there.
-- **By rule, as no picture we have shows their bays:** Ampol (345 Beaudesert Road), the 7-Eleven (841 Ipswich Road), Liberty and Subway (1029 Ipswich Road) and 102 to 108 Beaudesert Road. The asphalt's edge, the buildings, the canopies and the ways in are the ground pictures' and the survey's. **The bays, the gardens and which bay is accessible are guesses:** 2.6 by 5.4 m, along the edges, the accessible one near a door. Check them against a picture before trusting them.
-- **102 to 108 is entered off Beaudesert Road,** by the three drives between the buildings. Street View had a fence all along their Pampas Street side (`MOO_LITE`). You go straight through front fences in the game, so driving in doesn't show one that's across a way in. The tool does.
+- **Then the cars:** `python3 tools/moorooka/lots.py --cars`, then `python3 tools/moorooka/versions.py`. The town's own parked cars (`town.json`) go in the bays: 20 moved, and 40 were added at the end of the list. It never takes one out, as a car's look goes by its place in the list. Run it again after anything else moves cars; if nothing has, it changes nothing.
+- **From a picture:** the chemist's (114 to 120 Beaudesert Road) and Moorooka Square's Lyon Street side, from Google's view from straight above laid over the survey's walls. It's marked 2026 but doesn't say when it was taken: before the clinics' wing was built. The accessible bays, the chemist's wheel stops, and the Square's slanted row, raised path, crossing and one-way arrow are all in it. How far west the slanted row goes is a guess: it's in the shade there. **The ward office** (122 Beaudesert Road) is from it too: the pale concrete, the way in at its south end, and one bay's two lines, nose to the road. The second bay, by the palms, is a guess, and no accessible one can be made out.
+- **By rule, as no picture we have shows their bays:** Ampol (345 Beaudesert Road), the 7-Eleven (841 Ipswich Road), Liberty and Subway (1029 Ipswich Road), 102 to 108 Beaudesert Road, Snap Fitness (off Mayfield Road), and the yards behind 148 to 160, 182 to 190, Moorooka Mall and the Willow Hotel. The asphalt's edge, the buildings, the canopies and the ways in are the ground pictures' and the survey's. **The bays, the gardens and which bay is accessible are guesses:** 2.6 by 5.4 m along the edges (6.2 by 2.3 where they're end to end), the accessible one near a door, and none in the four yards. Check them against a picture before trusting them.
+- **102 to 108 is entered off Beaudesert Road,** by the three drives between the buildings. Street View had a fence all along their Pampas Street side (`MOO_LITE`). You go straight through front fences in the game, so driving in doesn't show one that's across a way in. The tool does. **Behind 182 to 190** is the same: a hedge runs down Wall Street's side, so the way in is its south end.
 - **The lines already in the ground pictures** (35 of them, at the chemist's and the Square) are used as they are, and only the missing ones are drawn. They're not quite where the picture has them: 13 at the chemist's belong 0.9 m nearer the shops and 0.85 m further south, and the Square's belong about 2 m nearer Lyon Street. If the ground is painted again, move them and run the tool.
 - **A servo's canopy** has a flat slab under it in the model, up to 20 cm over the ground in places and under it in others. The concrete here goes over the top of whichever's higher, with a ramp half a metre wide all round, so you walk and drive over its edge. The canopies' posts are solid now.
 - **A phone's ground and a computer's are up to 30 cm different** (a 10 m grid and a 5 m one), so it's all drawn again when the ground is swapped, and only then.
-- **Good already, and left alone:** Moorooka Central, the Square's west side with the hotrod, and the yard under the clinics.
+- **Concrete laid here** (a crossing, or the ward office's forecourt) is 3 cm up: you stand on it and the paint goes on top, but the town's own parked cars don't know it's there, so their tyres are 3 cm into it. Stop a crossing at the back of the road's kerb, and put it in `LAID` in `kerb_drops.py`, which lowers the kerb. The ward office's, Snap Fitness's and two ways in over a footpath (the chemist's, and behind 148 to 160) are there now.
+- **Good already, and left alone:** Moorooka Central, the Square's west side with the hotrod, and the yard under the clinics. Behind 193 to 205 there's nothing left to lay out: the shed as it's drawn now covers it. The vet and the childcare centre aren't done.
 - Test: `tools/test-inverloch-moorooka-lots.mjs` (every bay clear, every car straight in one, nothing sunk in the ground, no flicker).
+
+## Moorooka: kerbs that drop at the driveways (25 December 2026)
+
+The kerb is 2 to 3 cm high at 4,850 driveways, old and new, with a slope of 0.6 m up to the full kerb each side, on Medium and High. It stood straight across them, 18 cm high as a rule.
+
+- **`tools/moorooka/kerb_drops.py` finds them** along every kerb as the model lays it, from the ground plan behind it, and writes `kerbDrop` into `town.json`: three Int16 numbers each, base64, in decimetres (the middle of the low part on the kerb's line, x and z, and half how long it is). Its top says what it goes by. **Run it with `--write` after any change to `surface/` or to the streets, then `versions.py`;** `--check` says whether that's needed.
+- **A crossing that a piece draws itself isn't in the ground plan,** so it goes in `LAID`, at the top of that tool. The two at 106 and 108 Beaudesert Road (`moorooka-lots.mjs`) are there.
+- **`tools/moorooka/kerb_model.py` puts it in the model** (`x1`, `?v=114`). If the model's changed on main, take main's copy and run it again. It also leans the kerb's face out at the foot and takes it 15 cm under the road, which closed the thin line of grass that showed there, and joins straight pieces up to 40 m long, which saves most of what the drops cost.
+- **`tools/moorooka/kerb_lines.mjs`** lays the kerbs in Node with the model's own code, no browser. The finder and the test both use it.
+- **534 driveways were paved the last 0.3 to 1.4 m to the kerb** (`kerb_drops.py --pave`): they stopped at a footpath with a strip of grass in front. They're in `driveways.json` with `last`. The brown smudges there say most had a crossing before the verges were laid again.
+- **`tools/moorooka/cars_off_path.py`** moves parked cars off footpaths, and away from the kerb where it drops. A footpath can be 7 m from the kerb, further in than `driveway_cars.py` allowed for. Run it after paving or footpaths change. Two cars still stand over a footpath, at (93, 1416) and (1014, 1606): nowhere was free within 150 m.
+- **A computer that swaps to the sharper ground** keeps the kerbs it opened with, so a low one can be a few centimetres off there.
+- Guesses: all of it is from the ground plan, none of it from a photograph.
+- Test: `tools/test-inverloch-moorooka-kerbs.mjs` (low across every driveway, whole beside it, the foot under the road, no more to draw).
+
+## Moorooka: the clean-up (25 December 2026)
+
+Job 11 of the plan Ash asked for on 24 December: nothing built twice, sunk in the paving or poking up through it. `town3d/moorooka-tidy.mjs` leaves out what
+was there twice, lays paving on the ground, and redraws three things. `tools/flicker/doubles.js moorooka` went from 16 to 8 and `tools/flicker/poke.js moorooka
+<site> medium` from 993 places to 853, leaving out kerbs. What's left is in the last bullet.
+
+- **poke.js was counting lawn that isn't there.** Moorooka's ground is drawn from every second or fourth point where you aren't, and it read that: 3,806 places,
+  most of them clear once you walked up. It reads the whole ground now.
+- **Eight buildings were in the survey twice:** a grey one, then the same one 5 to 10 cm bigger, in its own colours. `gone` leaves out the first of two in a row.
+  Five pairs have the same middle, so it has to go by the order. Don't take them out of `town.json`: every building after them would change colour.
+- **100 back fences ran across sports grounds** (Shaftesbury Street 46, Elmes Road 35, the greens off Querrin Street 13, St Brendan's oval 6), along lot lines
+  that Council's lots and zones show as one ground now. Two stray panels at 52 Helles Street are out too.
+- **`T.settle(parts)` lays paving on the ground,** as `anSettle` does in Inverloch's model: anything flat the ground comes up through is cut along the ground's folds
+  and lifted clear. The street fronts' drives and forecourts and Beaudesert Road's medians go through it. Put new paving in `app.html` through it as well.
+- **Under the servos' canopies** the model's concrete is flat from corner to corner, so the ground came through the middle. It's drawn again just over the higher of the
+  two. Where the car parks piece has laid one already it's left to that, so `moorooka-tidy.mjs` goes last in `MOO_PIECES`.
+- **Beaudesert Road at Rocklea was under a hill for 160 m, both ways.** The survey has 340 m of it as one bridge, and the model drew that dead straight. `deck` lays it on
+  the ground, with the tracks under its surface. In real life it's an overpass, and here the trains cross it on the level: a real one needs the land under it cut down first.
+  Five street lights that stood in its lanes are hidden (`T.hideLights`).
+- **Moorooka State School's pool was back to front.** From Esri's satellite picture (17 November 2025) and the survey's outline, the change rooms are the long flat roof
+  at the school's end and the water's 6 m nearer to it. Guesses: the doors, the posts, how high the roof is, and the fence.
+- **52 Helles Street** steps sideways three times, and the model's one ridge ran corner to corner. The walls and eaves are the survey's, and the colours are what the model gave
+  it. Guesses: the hips, the windows and the front stairs.
+- **In the model itself** (version 115, `tools/moorooka/tidy_model.py`; run it again if the model's rebuilt): the question `deck` answers, a lime green lid on the third wheelie bin (4 in 10 houses
+  had one already, in dark green), and bins and letterboxes standing on paving, not in it.
+- **What stands about** (`tools/moorooka/tidy_things.py --write`; run it again after anything adds or moves parked cars): 201 sets of bins and a letterbox stood inside cars, as the cars in the
+  driveways went in after them. Each is in the nearest clear spot in its own yard.
+- **Left, on purpose.** Doubles: three are number 6's balcony concept, one's a house over its own back room, and in four a verandah or a sign sits under the eaves. Pokes: the rail bed,
+  the kerbs and the road's lines are drawn to win over the ground, so they don't show; the skate park's banks are meant to rise. Fairfield Road cuts into a bank south of its bridge,
+  and that needs the ground changed.
+- Test: `tools/test-inverloch-moorooka-tidy.mjs`.

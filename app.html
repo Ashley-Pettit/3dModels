@@ -13459,7 +13459,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=113", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=886f799b", "height.png?v=368a72ad", "ground.webp?v=e48c9204"], ground1k: "ground-1k.webp?v=f4490dc8", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=115", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4e7eec77", "height.png?v=368a72ad", "ground.webp?v=9aaa081c"], ground1k: "ground-1k.webp?v=bcdc67e2", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20810,6 +20810,7 @@ const handle = async (m, post) => {
     // middle, and 0.6 m up, coming up from the road over its first and last 8 m. Under a bridge (a road under an overpass) you stay down:
     // the deck only counts for something no more than 2.5 m under it (T.deckY: the car's height now), or, on foot, for a deck within 3 m
     // of the ground. Ash, 28 November 2026: "in moorooka fix the bridges so my car will drive over them"
+    // (Beaudesert Road at Rocklea is laid on the ground instead: T.deckOn, moorooka-tidy.mjs)
     if (inv) clearLatLon.push({ lat: -38.631664823, lon: 145.712135474, r: .16 }); // 2 Plover Way: retire displaced packed house 2113.
     if (inv) clearLatLon.push({ lat: -38.631813460, lon: 145.712132603, r: .16 }); // 2 Plover Way: retire interior seed tree 35517.
     // 23 Acacia Court: the traced main walls enclose the two seeded tree positions.
@@ -20841,17 +20842,17 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634646576613505, lon: 145.72360299522236, r: 0.16 }); // 11 The Crescent: displaced slot 352.
     if (inv) clearLatLon.push({ lat: -38.63160627, lon: 145.76419010, r: 0.16 }); // 13 Townsend Bluff Road: superseded garage slot 4505.
     if (cfg.place === "moo") townStreetData(cfg).then(d => { const L = [];
-      for (const r of d.town?.roads || []) { if (!(r[2] & 1) || !Array.isArray(r[5]) || r[5].length < 4) continue; const P = r[5].map(v => v / 10), n = P.length / 2, cum = [0];
+      for (const [i, r] of (d.town?.roads || []).entries()) { if (!(r[2] & 1) || !Array.isArray(r[5]) || r[5].length < 4) continue; const P = r[5].map(v => v / 10), n = P.length / 2, cum = [0];
         for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(P[i * 2] - P[i * 2 - 2], P[i * 2 + 1] - P[i * 2 - 1]));
         const xs = P.filter((v, i) => i % 2 === 0), zs = P.filter((v, i) => i % 2 === 1), w = r[3] / 10;
-        L.push({ P, n, cum, G: cum[n - 1] || 1, w, x0: Math.min(...xs) - w, x1: Math.max(...xs) + w, z0: Math.min(...zs) - w, z1: Math.max(...zs) + w, D: null, A: null }); }
+        L.push({ i, P, n, cum, G: cum[n - 1] || 1, w, x0: Math.min(...xs) - w, x1: Math.max(...xs) + w, z0: Math.min(...zs) - w, z1: Math.max(...zs) + w, D: null, A: null }); }
       if (!L.length || T.dead) return;
-      T.deckAt = (x, z) => { let best = null; const m = T.model; if (!m) return null;
-        for (const B of L) { if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue; if (B.D == null) { B.D = m.groundAt(B.P[0], B.P[1]); B.A = m.groundAt(B.P[B.n * 2 - 2], B.P[B.n * 2 - 1]); }
+      T.deckAt = (x, z) => { let best = null; const m = T.model; if (!m) return null; const on = y => { if ((T.deckY != null ? T.deckY > y - 2.5 : y - m.groundAt(x, z) < 3) && (best == null || y > best)) best = y; };
+        for (const B of L) { if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue; const laid = T.deckOn?.(B.i, x, z); if (laid !== undefined) { if (laid !== null) on(laid); continue; }  // (as the model drew it: moorooka-tidy.mjs, deck)
+          if (B.D == null) { B.D = m.groundAt(B.P[0], B.P[1]); B.A = m.groundAt(B.P[B.n * 2 - 2], B.P[B.n * 2 - 1]); }
           for (let i = 0; i + 1 < B.n; i++) { const ax = B.P[i * 2], az = B.P[i * 2 + 1], ux = B.P[i * 2 + 2] - ax, uz = B.P[i * 2 + 3] - az, l2 = ux * ux + uz * uz || 1, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / l2));
             if (Math.hypot(x - ax - ux * t, z - az - uz * t) > B.w / 2) continue; const f = B.cum[i] + Math.sqrt(l2) * t, k = f / B.G;
-            const y = B.D + (B.A - B.D) * k + 0.6 * Math.min(1, f / 8, (B.G - f) / 8) + Math.sin(Math.PI * k);
-            if (T.deckY != null ? T.deckY > y - 2.5 : y - m.groundAt(x, z) < 3) { if (best == null || y > best) best = y; } } }
+            const y = B.D + (B.A - B.D) * k + 0.6 * Math.min(1, f / 8, (B.G - f) / 8) + Math.sin(Math.PI * k); on(y); } }
         return best; };
       T.decks = L; }).catch(() => {});
     // 2 Holt Court: replace the misplaced shell and suppress the two seeded trunks within observed eaves.
@@ -20949,7 +20950,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=4" : "moorooka-gps.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=4" : "moorooka-gps.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
@@ -20975,7 +20976,7 @@ const handle = async (m, post) => {
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
       // (and spots a piece asks the model to stand nothing on, [x, z, how far round]: a football ground's rugby posts go by the middle of the ground)
       for (const a of ownMoo) for (const [x, z, r] of a.clear || []) clearLatLon.push({ lat: -27.53461 - z / 110811.97, lon: 153.02584 + x / 98781.18, r });
-      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; globalThis.anOwnGreen = says("ownGreen"); stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
+      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; globalThis.anOwnGreen = says("ownGreen"); globalThis.anDeck = ownMoo.find(a => a.deck)?.deck || null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -23694,7 +23695,7 @@ const handle = async (m, post) => {
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there. And, the same way: shut (a station: no platform
   // and no train stops), ownWay (a path or footbridge, by the middle of its ends), ownFence (by its middle), ownStop (a bus stop), ownMast (one for the overhead wires), noStroll (where people
   // out walking don't go), ownGreen (one of townBowls' three striped greens, by its middle); and rails(list), which is given the tracks to draw and gives back its own list; place(fronts, people),
-  // given MOO_FRONTS and MOO_LOCALS before they're used, to say where its own really stand. And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of each (a football
+  // given MOO_FRONTS and MOO_LOCALS before they're used, to say where its own really stand; and deck (how high a bridge's road lies: moorooka-tidy.mjs). And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of each (a football
   // ground's rugby posts go by the middle of the ground)
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
@@ -23706,7 +23707,8 @@ const handle = async (m, post) => {
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
     "moorooka-workshops.mjs?v=3",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
-    "moorooka-lots.mjs?v=1",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
+    "moorooka-lots.mjs?v=2",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
+    "moorooka-tidy.mjs?v=1",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -24707,7 +24709,7 @@ const handle = async (m, post) => {
     { at: [-147.55, -372.28], kind: 2, flat: true, wall: [243, 241, 235] },  // the ward office (122): white render, a flat roof behind the fascia
     { at: [-262.56, -568.09], kind: 2, wall: [40, 48, 60] },                 // Advance Mechanical Centre (93): dark navy cladding
     { at: [-153.7, -414.8], gone: true },                                    // the pharmacy row (114-120): drawn by mooChemistRow
-    { at: [-243.35, 170.9], gone: true },  // Moorooka State School's pool, drawn as a box over it: the pool itself is drawn in townBowls (Ash, 21 November 2026)
+    { at: [-243.35, 170.9], gone: true },  // Moorooka State School's pool, drawn as a box over it: the pool itself is in moorooka-tidy.mjs (Ash, 21 November 2026)
     { at: [-99.76, -124.24], wall: [214, 213, 206], noShop: true },          // the Willow (215): white render and grey cladding (Street View, October 2024; it was dark timber)
     { at: [-36.53, -129.14], wall: [214, 202, 182], noShop: true },          // Snap Fitness (212): a pale render behind its screen
     { at: [-121.75, -277.68], kind: 2, flat: true, wall: [244, 242, 236] },  // the halal butcher (152): white
@@ -25331,9 +25333,10 @@ const handle = async (m, post) => {
   // down the middle of each wider street (painted lines leading in on the widest), and a Give Way sign over a roundabout sign on the
   // left as you come in.
   // Each: [x, z, the ring's radius to its centre line (the ring is 6 m wide), [[a street's bearing from the middle (atan2(dx, dz)),
-  // its width, 1 if it is divided]]], fitted to the street list (town.json) by circle fit.
+  // its width, 1 if it is divided, how far back its Give Way sign stands (3.5 m if not said: three stood on driveways)]]], fitted to
+  // the street list (town.json) by circle fit.
   const MOO_RINGS = [
-    [327.95, -232.78, 12.39, [[-1.7, 9.6, 0], [-0.187, 8.1, 0], [1.347, 9.9, 0], [2.976, 8.1, 0]]],  // Goodwin Terrace / Homestead Street
+    [327.95, -232.78, 12.39, [[-1.7, 9.6, 0, 7], [-0.187, 8.1, 0], [1.347, 9.9, 0, 6.5], [2.976, 8.1, 0]]],  // Goodwin Terrace / Homestead Street
     [-100.34, -460.7, 4.94, [[-2.952, 10.3, 0], [-1.388, 9.0, 0], [0.203, 9.8, 0], [1.765, 10.2, 0]]],  // Goodwin Terrace / Pampas Street
     [889.62, -1616.29, 13.6, [[-1.914, 9.4, 0], [0.101, 10.4, 0], [1.438, 10.6, 0], [2.268, 9.4, 0]]],  // Cracknell Road / Ekibin Road East / Tarragindi Road
     [288.02, 677.97, 12.39, [[-1.773, 10.6, 0], [-0.286, 10.6, 0], [1.14, 10.6, 0], [2.167, 10.6, 0], [3.112, 8.6, 0]]],  // Davey Street / Fegen Drive / Industries Road / Whittle Street
@@ -25344,7 +25347,7 @@ const handle = async (m, post) => {
     [515.16, -1506.89, 10.88, [[-2.226, 10.6, 0], [-0.426, 10.6, 0], [2.661, 10.6, 0]]],  // Sarah Street / Taylor Street
     [-1090.36, 1491.91, 12.39, [[-1.746, 10.6, 0], [-0.152, 7.9, 0], [1.36, 10.6, 0], [2.964, 8.3, 0]]],  // Boobook Street / Goburra Street
     [-738.21, -990.44, 7.34, [[-1.754, 10.6, 0], [-0.168, 9.6, 0], [1.356, 10.6, 0], [2.988, 10.6, 0]]],  // Gow Street / Green Street / Park Road
-    [103.19, -268.33, 10.65, [[-1.783, 10.6, 0], [-0.175, 9.4, 0], [1.413, 9.6, 0], [2.958, 9.4, 0]]],  // Goodwin Terrace / Weir Street
+    [103.19, -268.33, 10.65, [[-1.783, 10.6, 0, 2], [-0.175, 9.4, 0], [1.413, 9.6, 0], [2.958, 9.4, 0]]],  // Goodwin Terrace / Weir Street
     [238.55, -1346.98, 10.88, [[-2.118, 7.2, 0], [-0.585, 6.2, 0], [0.804, 7.2, 0], [2.443, 5.8, 0]]],  // Aubigny Street / Horatio Street
   ];
   window.anRings = true;  // (read by moorooka-model.js as it builds the streets: leave the old islands out)
@@ -25612,7 +25615,7 @@ const handle = async (m, post) => {
       }
       // each street coming in: a splitter island with a Keep Left sign down its middle (not a divided one, not a narrow one), and a
       // Give Way sign with the roundabout sign under it on the left
-      for (const [a, w, div] of streets) {
+      for (const [a, w, div, back = 3.5] of streets) {
         const ux = Math.sin(a), uz = Math.cos(a), lx = -uz, lz = ux, W = (s, o, h = 0) => { const x = cx + ux * s + lx * o, z = cz + uz * s + lz * o; return [x, gy(x, z) + h, z]; };
         if (!div && w >= 7.5) {
           const s0 = R + half + 0.5, L = Math.max(3, Math.min(5.5, R * 0.35)), s1 = s0 + L, hn = Math.max(0.45, Math.min(0.8, w * 0.075)), hf = 0.3, out = [];
@@ -25629,7 +25632,7 @@ const handle = async (m, post) => {
             for (let k = 1; k <= 3; k++) { const s = s1 + k * 1.9, o = 0.6 * (1 - (s - s1 + 0.3) / 9.3) * 0.85; paint(...XZ(s - 0.5, o), ...XZ(s + 0.5, -o), 0.28); }
           }
         }
-        const gp = W(R + half + 3.5, w / 2 + 0.9, -LIFT); post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);  // (on the verge, not the road)
+        const gp = W(R + half + back, w / 2 + 0.9, -LIFT); post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);  // (on the verge, not the road)
         face(gp[0] + ux * 0.04, gp[1] + 2.24, gp[2] + uz * 0.04, ux, uz, giveWay); face(gp[0] + ux * 0.04, gp[1] + 1.55, gp[2] + uz * 0.04, ux, uz, disc);
       }
     }
@@ -27606,6 +27609,12 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The ward office's forecourt, 122 Beaudesert Road", "Pale concrete now, as in Google's picture from above, with a crossing in from the road at its south end and two bays with their noses to the road", -176, -360.5, -0.852, -0.08],
+    ["Snap Fitness's car park, off Mayfield Road", "Six bays along the gym's wall, one of them accessible, two against the house, a garden, and a concrete crossing in from Mayfield Road. Laid out by rule, as we have no picture of its bays", -36, -180.5, 2.373, -0.1],
+    ["Parking behind the shops", "Five bays, a garden and a kerb behind 148 to 160 Beaudesert Road, off Wall Street. There are four each behind 182 to 190, Moorooka Mall and the Willow Hotel too. All laid out by rule", -108, -289, -2.678, -0.1],
+    ["Clean-up: Beaudesert Road at Rocklea", "The road was under a grassy hill for 160 m, both ways. It lies on the ground now, and you can walk and drive along it. The tracks go under its surface there, so trains cross it on the level", -632.0, 1345.0, 3.123, -0.06],
+    ["Clean-up: the school's pool", "Moorooka State School's pool is the right way round: its change rooms are at the school's end, as they are from the air. Also gone: eight buildings built twice, 100 fences across ovals and greens, and the lawn that came up through servo forecourts and drives", -250.5, 149.5, -2.827, -0.08],
+    ["Kerbs drop at driveways", "Fegen Drive: the kerb goes down to 2.5 cm at each driveway, with a slope each side, at 4,850 of them all over Moorooka. It stood straight across", 513.0, 435.3, 2.337, -0.3],
     ["The 7-Eleven's car park, 841 Ipswich Road", "20 bays round the edges, one of them accessible, gardens at the ends of the rows, kerbs, and the way in from South Street. Laid out by rule, as we have no picture of its bays", -216, -1204, 1.708, -0.05],
     ["Ampol's car park, 345 Beaudesert Road", "Nine bays along the side, one of them accessible, two gardens, kerbs and a concrete crossing in from Beaudesert Road. Laid out by rule too", -379.5, 558.5, 2.045, -0.1],
     ["Liberty and Subway's car park, 1029 Ipswich Road", "12 bays, gardens, kerbs, and ways in from Dexter Street and Michlin Street. You can't walk through the canopy's posts any more. Laid out by rule too", -884, -387, -2.246, -0.1],
@@ -27822,7 +27831,7 @@ const handle = async (m, post) => {
     ["Number 6's balcony", "The balcony concept on the house: tap the yellow button by the front stairs to switch between it and the house as it is, and walk up the new stairs down the side", -217.7, -990.3, 1.295, 0.12],
     ["The Willow's way in", "Redone from Street View: the steps up at the south corner between white piers, under the red slatted canopy, with the sign over them and the timber-clad corner beside", -74.0, -116.0, 1.27, 0.08],
     ["Moorooka bowls club", "Moorooka Sports & Community Club on Koala Road: three bowling greens with their ditches and shade shelters", 160.0, -462.0, -2.24, -0.1],
-    ["School pool and courts", "Moorooka State School's 25 m pool and its two tennis courts. St Brendan's has a play frame and shade sail on its lawn", -226.0, 175.0, 1.571, -0.15],
+    ["School pool and courts", "Moorooka State School's 25 m pool and its two tennis courts. St Brendan's has a play frame and shade sail on its lawn", -250.5, 149.5, -2.827, -0.12],
     ["Off the roads", "Street lights, trees and badly parked cars are off the roads, kerbs are out of the asphalt (Bohain Street here), fences open at drives and car yard cars stay behind the footpath", -262.0, -1080.0, -0.35, -0.05],
     ["Houses further out, part 10", "The last of the houses: Muriel Avenue, Gladstone Street, Cobden Street, John Bright Street and Coin Street, and the ones Street View showed black the first time round: fences, walls, hedges and drives, with their paths and drives joined up", -772.4, 1050.9, -1.744, 0.05],
     ["Houses further out, part 9", "Robinson Street, Anson Street, Timothy Street, Abel Street, Beckford Street, O'Neil Street, Newman Road, Davey Street, Kerrianne Place, Desanne Place, Sharon Street and the streets between: fences, walls, hedges and drives, with their paths and drives joined up", -1030.0, 783.4, 1.390, 0.05],
@@ -28580,7 +28589,7 @@ const handle = async (m, post) => {
     { N: [-353.5, -547.32], S: [-377.21, -551.91], f: ["s", "#e0dccc", 0.9], from: 2.4, c: [[8.3, 12.8]] },  // 45 Helles Street
     { N: [-329.79, -542.73], S: [-353.5, -547.32], f: ["t", "#3e5a3a", 1.2], from: 1.2, to: 18.1 },  // 49 Helles Street
     { N: [-306.09, -538.15], S: [-329.79, -542.73], f: ["s", "#3a5a2c", 1.0], from: 6.0, to: 13.3, c: [[6.0, 7.6]] },  // 51, 53 Helles Street
-    { N: [-324.59, -562.22], S: [-301.07, -557.67], f: ["s", "#4a4c4e", 1.3], from: 6.0, to: 11.9, c: [[9.8, 11.9]] },  // 52 Helles Street
+    { N: [-324.59, -562.22], S: [-301.07, -557.67] },  // 52 Helles Street (no fence: all that was left of it, once the driveway was let through, was one panel by itself on the lawn)
     { N: [-301.07, -557.67], S: [-280.47, -553.69], f: ["s", "#4a4c4e", 1.5], to: 19.9, c: [[0.0, 3.7]] },  // 56 Helles Street
     { N: [-281.62, -533.41], S: [-306.09, -538.15], f: ["s", "#4a6a2c", 1.0], from: 3.7, to: 23.7, c: [[10.8, 13.8], [15.5, 16.7]] },  // 57 Helles Street
     { N: [-262.49, -529.75], S: [-281.62, -533.41], f: ["s", "#2e3a5a", 1.2], to: 6.8 },  // 61 Helles Street
@@ -31458,9 +31467,9 @@ const handle = async (m, post) => {
     }
     const I = new BS.B.THREE.Matrix4().elements, out = [];
     for (const [k, Q] of Object.entries(parts)) if (Q.I.length) out.push({ positions: new Float32Array(Q.P), colors: new Float32Array(Q.C), indices: Q.I, matrix: I, color: [1, 1, 1], roughness: 0.85, doubleSide: true, flatShading: true });
-    const old = mesh; mesh = out.length ? m.addParts(out) : null; try { old?.remove?.(); } catch {} };
+    const old = mesh; mesh = out.length ? m.addParts(T.settle?.(out, true) ?? out) : null; try { old?.remove?.(); } catch {} };  // (settle, moorooka-tidy.mjs: the lawn came up through the middle of the drives and forecourts)
     build(T.liteGone || []);
-    T.housesLite = { fronts, set: build };
+    T.housesLite = { fronts, set: build, relay: () => { key = null; build(T.liteGone || []); } };
   }
   // ---- 24 Beaudesert Road (Pandy's): the first house drawn as it really is, as a demo (Ash, 19 November 2026: "Do a demo of 24 moorooka,
   // pandoras house for me using a combination of satitile and google images, then infer correctness for the app", "Low res"). From
@@ -31548,7 +31557,7 @@ const handle = async (m, post) => {
         quad(q(A0, D0), q(A1, D0), q(A1, D1), q(A0, D1), c); } };
     // ground: the driveway, the path to the front door, the pool's paving, its coping and the water
     flat(0.4, 4.3, -0.2, 21.2, "#b9b5ac"); flat(9.6, 10.7, 0.4, 10.9, "#c8c3b8");
-    flat(6.4, 16.8, 24.4, 42.6, "#c4815e"); box(8.0, 13.9, 28.7, 40.1, -0.1, 0.12, "#ebe7df"); flat(8.35, 13.55, 29.05, 39.75, "#3aa6c8", 0.14);
+    flat(6.4, 16.8, 24.4, 42.6, "#c4815e"); { let up = 0; const g = Y(10.95, 34.4); for (let a = 8; a <= 13.95; a += 0.59) for (let d = 28.7; d <= 40.15; d += 0.57) up = Math.max(up, Y(a, d) - g); box(8.0, 13.9, 28.7, 40.1, -0.6, up + 0.09, "#ebe7df"); box(8.35, 13.55, 29.05, 39.75, up, up + 0.11, "#3aa6c8"); }  // (both level: the water followed the slope and half of it was under its own edge)
     // the front fence: a low red brick wall with charcoal panels on top, brick piers between them; the sliding gate open behind the
     // fence at the driveway, and a charcoal gate to the path
     const gaps = [[0.4, 4.3], [9.5, 10.8]], open = a => !gaps.some(([g0, g1]) => a > g0 - 0.01 && a < g1 + 0.01);
@@ -62833,9 +62842,9 @@ float anNoise(vec2 p) {
       if (!kit && L.some(e => e.gone.addThing.length || (cfg.place === "inv" && (e.gone.trees.length || e.gone.lights.length || e.gone.poles.length)))) kitLoad();
       own?.setGone({ trees: L.flatMap(e => e.gone.trees), lights: L.flatMap(e => e.gone.lights), poles: L.flatMap(e => e.gone.poles) });
       // (front fences: the app's own houses; the model's fences and street lights: the model, setMore, moorooka-model.js ?v=47)
-      if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: [...L.flatMap(e => e.gone.fences), ...(T.hideFences || [])], lights: L.flatMap(e => e.gone.lights) }); }
+      if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: [...L.flatMap(e => e.gone.fences), ...(T.hideFences || [])], lights: [...L.flatMap(e => e.gone.lights), ...(T.hideLights || [])] }); }
       m.setGroundEdits([...drawn(L), ...(draft ? [draft] : [])]);
-      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept; T.hideFences: made-up back fences a piece of Moorooka leaves out)
+      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept; T.hideFences and hideLights: made-up back fences and street lights a piece of Moorooka leaves out)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
     // (and every save made through the Worker: they join the published layer)
@@ -69859,7 +69868,7 @@ float anNoise(vec2 p) {
       box(cx, cz, sa - 1.6, sa - 1.2, sb0 + 0.3, sb1 - 0.3, top - 0.02, top + 0.45, "#8a5a3a"); }
     // ---- the schools (Ash, 21 November 2026: "Add a little more detail onto the schools without using too much memory or size"),
     // laid out from the aerial photograph (Google Maps, November 2026) on the same axes as the buildings: Moorooka State School's
-    // pool (25 m, six lanes, a pale concourse and a black pool fence) and its two tennis courts (green on a red apron, white lines,
+    // pool (moorooka-tidy.mjs has that now) and its two tennis courts (green on a red apron, white lines,
     // a tall chainwire fence: posts and rails); St Brendan's play frame on its lawn, with a yellow slide under a white shade sail
     const box2 = (cx, cz, ax, a0, a1, b0, b1, y0, y1, hex) => { const e = hair(); a0 -= e; a1 += e; b0 -= e; b1 += e; y0 -= e; y1 += e; const bx = [-ax[1], ax[0]], p = (a, b, y) => [cx + ax[0] * a + bx[0] * b, y, cz + ax[1] * a + bx[1] * b];
       quad(p(a0, b0, y1), p(a0, b1, y1), p(a1, b1, y1), p(a1, b0, y1), hex); quad(p(a0, b0, y0), p(a1, b0, y0), p(a1, b0, y1), p(a0, b0, y1), hex); quad(p(a1, b1, y0), p(a0, b1, y0), p(a0, b1, y1), p(a1, b1, y1), hex);
@@ -69867,15 +69876,6 @@ float anNoise(vec2 p) {
     const level = (cx, cz, ax, ha, hb) => { let lo = Infinity, hi = -Infinity; const bx = [-ax[1], ax[0]];
       for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const g = m.groundAt(cx + ax[0] * a * ha + bx[0] * b * hb, cz + ax[1] * a * ha + bx[1] * b * hb); lo = Math.min(lo, g); hi = Math.max(hi, g); } return [lo, hi]; };
     const SU = [0.986, 0.166];  // Moorooka State School's buildings run along Sherley Street
-    { const [cx, cz] = [-248.2, 171.4], [lo, hi] = level(cx, cz, SU, 16, 10), y = hi + 0.1;
-      box2(cx, cz, SU, -22, 22, -15, 15, lo - 0.3, y, "#d8d5cc");  // the concourse
-      box2(cx, cz, SU, -22, -15.5, -10, 10, y, y + 3.0, "#e6e0d0"); box2(cx, cz, SU, -22.4, -15.1, -10.4, 10.4, y + 3.0, y + 3.25, "#9aa3ab");  // the change rooms, west
-      box2(cx, cz, SU, -12.5, 12.5, -6.3, 6.3, y, y + 0.015, "#2f9fd6");  // the water
-      for (let i = 1; i < 6; i++) box2(cx, cz, SU, -12.3, 12.3, -6.3 + i * 2.1 - 0.05, -6.3 + i * 2.1 + 0.05, y + 0.015, y + 0.03, i % 2 ? "#e9e9e6" : "#c8312c");  // the lane ropes
-      for (const [a0, a1, b0, b1] of [[-16, 16, -10, -9.95], [-16, 16, 9.95, 10], [-16, -15.95, -10, 10], [15.95, 16, -10, 10]]) {  // the pool fence: rails, and posts every 2.4 m
-        box2(cx, cz, SU, a0, a1, b0, b1, y + 0.08, y + 0.12, "#1d1f22"); box2(cx, cz, SU, a0, a1, b0, b1, y + 1.15, y + 1.2, "#1d1f22"); }
-      for (let a = -16; a <= 16; a += 2.4) for (const b of [-10, 10]) box2(cx, cz, SU, a - 0.03, a + 0.03, b - 0.03, b + 0.03, y, y + 1.2, "#1d1f22");
-      for (let b = -10; b <= 10; b += 2.5) for (const a of [-16, 16]) box2(cx, cz, SU, a - 0.03, a + 0.03, b - 0.03, b + 0.03, y, y + 1.2, "#1d1f22"); }
     { const [cx, cz] = [-153.7, 268.9], [lo, hi] = level(cx, cz, SU, 17.5, 18), y = hi + 0.06;
       box2(cx, cz, SU, -17.5, 17.5, -18, 18, lo - 0.3, y, "#a8452f");  // the red apron
       for (const ca of [-7.6, 7.6]) { box2(cx, cz, SU, ca - 6.3, ca + 6.3, -14.5, 14.5, y, y + 0.01, "#3f7d4a");  // a court's green
@@ -70065,7 +70065,7 @@ float anNoise(vec2 p) {
         const onRoad = (x, z) => [x, m.groundAt(x, z) + 0.05, z];
         for (const [w, ...pts] of C.l) for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2;
           face(onRoad(ax - nx, az - nz), onRoad(ax + nx, az + nz), onRoad(bx + nx, bz + nz), onRoad(bx - nx, bz - nz), LINE, UP); } } }
-      return m.addParts([{ positions: new Float32Array(pos), normals: new Float32Array(nor), colors: new Float32Array(col), color: [1, 1, 1], roughness: 0.9, doubleSide: true, matrix: new BS.B.THREE.Matrix4().elements }]); };
+      const laid = [{ positions: new Float32Array(pos), normals: new Float32Array(nor), colors: new Float32Array(col), color: [1, 1, 1], roughness: 0.9, doubleSide: true, matrix: new BS.B.THREE.Matrix4().elements }]; return m.addParts(T.settle?.(laid) ?? laid); };
     const h = m.addParts([{ positions: new Float32Array(pos), normals: new Float32Array(nor), colors: new Float32Array(col), color: [1, 1, 1], roughness: 0.9, doubleSide: true, matrix: new BS.B.THREE.Matrix4().elements }]);
     const probe = () => [...MOO_BEAU.flatMap(r => [r[0], r[r.length >> 1], r[r.length - 1]].map(q => m.groundAt(q[0], q[1]))), hasKerbs() ? 1 : 0];  // (and made again when the model that takes over draws kerbs and the last did not)
     let hm = medians(), sig = probe();
