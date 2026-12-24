@@ -5790,6 +5790,17 @@ person will recognise".
 - Logan's is as it was: plain, "Loading Logan 3D model".
 - When it's fetched and let go: with the page, before the model, and gone once the town is up. If the Move stick drops on Ash's iPhone after this, it's one to rule out.
 
+### The loading screen never lifts onto a blank screen (24 December 2026)
+
+Ash, with a screenshot of Inverloch as plain navy, the two sticks, and Share on top of Exit explore: "Bug, Inverloch opened like this". That's Explore before the town is in (Share and Exit explore are fine once it is). Three ways in,
+each made to happen in a browser at phone size:
+
+- **45 s without a town** (Logan 90 s): the loading screen lifted whatever had happened. Now it stays, says it's taking longer than usual and has a Try again button (`EX_SLOW`).
+- **Away in another app while it loaded:** the time away counted towards the 45 s, so it lifted as you came back. Now only time on the page counts.
+- **The town starting itself again** (the phone took back the graphics memory): the first try's watcher took down the second try's loading screen, about half the time. Now it leaves it alone (`T.again`, set in `fail`).
+
+It's the watcher in `townModelOpen`. What loads, when, and every input are as they were. `tools/test-inverloch-loader-stays.mjs` runs that watcher.
+
 ### The loading messages (24 December 2026)
 
 Ash: "make more lines about loading, almost there etc", then the same day "the loading messages feel jittery and change too fast". `EX_LINES`, `EX_NEARLY` and `exLines` in `app.html`.
