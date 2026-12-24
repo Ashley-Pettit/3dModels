@@ -6400,6 +6400,20 @@ Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards fill
 - **Changed since:** Moorooka Dental Care's card said to ring because its hours didn't agree. Its own page and Queensland Health now do, so it has them.
 - **To check them again:** open the links. `node --test tools/test-inverloch-moorooka-shops.mjs` has the Christmas closures, by date.
 - **Two shops on one wall:** a tap asks the narrower front first (`byWidth`, `inverloch-shops.mjs`). Ampac's card never opened (Greg's Office Furniture's long front was over it) until 25 December 2026; a test now checks every shop's can.
+- **A third lot, 25 December 2026** (`on: XMAS` in `DETAILS`): 86 cards, 77 of them new lines and 9 added to, so 172 of 357 have hours, a phone number or a website, where 87 had. 49 of Beaudesert Road's 92 do, where 30 did. 45 doors have a plate (24 before).
+- **Where they came from:** the page each card links to. It's the business's own, but for the two post offices (Australia Post), the community centre (Brisbane City Council), St Brendan's School (Brisbane Catholic Education), and Kingz, Stevo's and Bureau of Beauty,
+  which are their booking pages on Fresha (`book`). 82 of the 86 pages were opened twice, on separate visits. Burson, Bureau of Beauty, Jessica James and Brushed n Co had one visit, and were checked against the notes from it.
+- **Opening them twice** found three things to put right: when Sovereign Foods' pick ups start again, a second number for Concept Tiles, and which suburb the BP at 810 is in.
+- **How the pages were found:** a web search limited to a shop's likely web addresses. A plain search for a small Moorooka shop gives directories, which aren't used.
+- **13 and 1300 numbers are in the line of text (`t`), not on the Call button.** `p` only takes `07` and `04` numbers, and a test checks that. They're Auservin, Petal Peddlers, Guardian and Australia Post.
+- **Open all day and night** is said in `t`, with no `h`: the 7-Elevens, the BP at 1129, McDonald's, Goodlife and Snap Laundromat.
+- **On Fresha,** a page with `/a/` in its address is a business's own booking page (it says "Verified business"). The ones with `/lvp/` weren't opened or used.
+- **Two of a name:** `BP@810` and `BP@1129`, `7-Eleven@841` and `7-Eleven@642`. The Woodworkers Company's showroom is `The Woodworkers Company@1095`, and its factory at 11 Baldock Street still has a card of its own with no hours.
+- **Kingz's plate** hangs on the right-hand door, clear of the OPEN sign: it's the fourth number in the shop's line in `SHOPS` (`moorooka-strip.mjs`), which is only for the plate.
+- **Dinder Kitchen's plate** can only be seen from close up. The next building is about 2.6 m away across Moorvale Lane, so a picture from further back is taken from inside it.
+- **Closed or moved, by their own pages.** The signs weren't touched, and the cards say so: St Brendan's School shut at the end of the 2026 school year, The Cleo Collective's web address goes to Cleo Hairdressing at 49, and Print Systems gives an address in Coopers Plains.
+- **Look again after 2 January 2027.** Domino's, both post offices, Bugsy's, Red Rooster and Goodlife were showing Christmas week's hours, so their cards only have the ordinary days. The Woodworkers Company and WoodworkersXS have their Christmas hours in PDFs, which weren't opened.
+- **Still blank: 185.** 40 are on Beaudesert Road and have no page of their own that a search finds (the small grocers, barbers and takeaways): somebody could ask them. 18 have a page that was down, turned the browser away, wasn't theirs or had nothing to add; they're named in the pull request. 127 haven't been looked for.
 
 ## Moorooka: what the GPS knows (24 December 2026)
 
