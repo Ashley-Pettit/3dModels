@@ -5015,8 +5015,9 @@ Ash, with Street View of October 2025 and a 2021 picture of its corner: "Fix bak
   arched board; the second one is round the side over the way in, as in the 2021 picture. The red board on the side wall is ours, in place of a drinks company's.
 - **Its yard** is open concrete to the footpath, with the black iron fence and gates `BACK` 4.8 m from the street, worked out by eye from the 2025 picture. They were on the street line.
 - **The vacant lot in the 2025 picture is where The Nest is now.** It stays: a clinic gives its address as The Nest, Level 1, 1A Williams Street, and Sunni Rae is in it (below).
-- **Paul the Pieman's tables** stood 1.5 m off his windows, in the middle of the path, with 1.4 m left beside the garden bed. They're 0.98 m off now. A walker 0.51 m round, pushed along each footpath both ways in a
-  straight line, never stops: the pub's side from Alma Street to Williams Street, the other from Reilly Street to Williams Street.
+- **Paul the Pieman's tables** stood 1.5 m off his windows, in the middle of the path, with 1.4 m left beside the garden bed. They're 0.98 m off now, and the street light in the middle of the path near
+  Alma Street is at the kerb. A walker 0.51 m round, pushed in a straight line down the middle of each footpath both ways, never stops: the pub's side from Alma Street to Williams Street, the other from Reilly
+  Street to Williams Street. Hugging the wall still catches on real corners (the building west of the fenced block stands forward of it).
 
 ## Inverloch: Williams Street's shops (23 December 2026)
 
