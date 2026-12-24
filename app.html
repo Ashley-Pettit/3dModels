@@ -13452,7 +13452,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=43", assets: TOWN3D, place: "inv", pre: ["town.json?v=08cc3790", "height.png?v=e6250397", "ground.webp?v=ac9190cb"], ground2k: "ground-2k.webp?v=8727597a",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=44", assets: TOWN3D, place: "inv", pre: ["town.json?v=e2ecd099", "height.png?v=fb20ec91", "ground.webp?v=ac9190cb"], ground2k: "ground-2k.webp?v=8727597a",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -20912,7 +20912,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=13", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=14", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20932,7 +20932,7 @@ const handle = async (m, post) => {
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=ca6d433c", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=117560fa", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=96fd33b7", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -20956,7 +20956,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
     const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=3" : "moorooka-gps.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
-    const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
+    const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
     const housing = inv ? import(new URL("inverloch-open-house.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
@@ -20971,7 +20971,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -20980,14 +20980,14 @@ const handle = async (m, post) => {
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
       // (and spots a piece asks the model to stand nothing on, [x, z, how far round]: a football ground's rugby posts go by the middle of the ground)
       for (const a of ownMoo) for (const [x, z, r] of a.clear || []) clearLatLon.push({ lat: -27.53461 - z / 110811.97, lon: 153.02584 + x / 98781.18, r });
-      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
+      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; globalThis.anOwnGreen = says("ownGreen"); stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
       globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset;  // (and the path to where its front door used to be)
-      globalThis.anOwnServo = !!rodAsset;  // (and its made-up petrol station on the corner of Bayview Avenue: inverloch-bp.mjs has the real one)
+      globalThis.anOwnServo = globalThis.anOwnBowls = !!rodAsset;  // (and its made-up petrol station on the corner of Bayview Avenue: inverloch-bp.mjs has the real one)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (houseAsset) clearLatLon.push(...houseAsset.clearings);
@@ -23698,13 +23698,17 @@ const handle = async (m, post) => {
   // computer's changed to its sharper ground, to draw it again on that. kit: what moorooka-strip.mjs draws with (its KIT). It can also export gone, ownPath, ownKerb and ownTree, each asked
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there. And, the same way: shut (a station: no platform
   // and no train stops), ownWay (a path or footbridge, by the middle of its ends), ownFence (by its middle), ownStop (a bus stop), ownMast (one for the overhead wires), noStroll (where people
-  // out walking don't go); and rails(list), which is given the tracks to draw and gives back its own list. And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of
-  // each (a football ground's rugby posts go by the middle of the ground)
+  // out walking don't go), ownGreen (one of townBowls' three striped greens, by its middle); and rails(list), which is given the tracks to draw and gives back its own list; place(fronts, people),
+  // given MOO_FRONTS and MOO_LOCALS before they're used, to say where its own really stand. And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of each (a football
+  // ground's rugby posts go by the middle of the ground)
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
-    "moorooka-station.mjs?v=1",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
+    "moorooka-community-centre.mjs?v=1",  // 40 Gainsborough Street: the hall, its wings and house, the front wall and both drives
+    "moorooka-station.mjs?v=2",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
     "moorooka-state-school.mjs?v=1",  // the State School from Sherley Street: the timber blocks, the brick ones, the fence and its gates
+    "moorooka-workshops.mjs?v=1",  // the workshops off Ipswich Road: Kensal Street
+    "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -23752,7 +23756,7 @@ const handle = async (m, post) => {
       rollers: [[2.0, 8.2, 3.5, "#cfd2d4", true], [9.4, 14.6, 3.5, "#cfd2d4", true]], awnings: [[1.4, 15.2, 3.9, 1.8, "#5d6268"]], shops: [{ t: "Auto Masters", sub: "SERVICE & REPAIR CENTRE", w: 20.0, c: ["#ffd91a", "#1a1a1a"], frame: "#d1202a" }] },
     { kind: "row", addr: "398 Tarragindi Road", a: [664.5, 85.7], b: [658.4, 137.6], n: [-0.9932, -0.1167], kerb: 8.96, across: 18.36, wall: "#ded8ca", fascia: "#2f2b28", shops: [{ n: "Ray White", w: 5, c: ["#ffe512", "#1d1d1d"], what: "Real estate" }, { n: "Vizzeto Woodfire", w: 10, c: ["#1d1d1d", "#e8a33c"], what: "Woodfired pizza", jump: true }, { n: "Go Thai", w: 9, c: ["#6a1b9a", "#ffffff"], what: "Thai" },
       { n: "Todd and Pup", w: 9.3, c: ["#f3efe6", "#2b2b2b"], what: "Cafe" }, { n: "Fade Out", sub: "STUDIO", w: 4.5, c: ["#111111", "#ffffff"], what: "Barber" }, { n: "Sheesh Mahal", w: 10, c: ["#8a1c1c", "#f2c230"], what: "Indian restaurant", jump: true }, { n: "BWS", w: 4.5, c: ["#e2231a", "#ffffff"], what: "Bottle shop" }, { n: "Equilibrium Rehab", w: 5, c: ["#ffffff", "#2e7d6b"], what: "Physio" }] },  // (Ray White, Fade Out and BWS in with them: Google Maps, 18 November 2026; Equilibrium Rehab, 19 November)
-    { kind: "sign", addr: "40 Gainsborough Street", a: [-481.6, 94.0], b: [-493.9, 91.5], n: [0.1992, -0.98], kerb: 10.67, across: 21.27, shops: [{ n: "Moorooka Community Centre", w: 12.6, c: ["#22466e", "#ffffff"] }] },
+    { kind: "sign", own: true, high: 5.0, hang: 0.9, addr: "40 Gainsborough Street", a: [-482.41, 94.55], b: [-491.81, 92.63], n: [0.1992, -0.98], kerb: 11.27, across: 21.87, shops: [{ n: "Moorooka Community Centre", w: 9.85, c: ["#22466e", "#ffffff"] }] },  // (drawn by moorooka-community-centre.mjs: here it only gets its name tag)
     // more of Moorooka (Ash, 16 November 2026: "Add in a few more well known businesses in moorooka and the petrol stations", with
     // Street View photos of Advance Mechanical Centre, the vet on the corner of Durack Street, Cr Steve Griffiths' ward office and
     // the pharmacy). Where each stands: its address along Beaudesert Road (odd numbers on the west side, rising to the south), the
@@ -24493,6 +24497,12 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "6 Kensal Street", a: [-695.9, -626.8], b: [-707.8, -630.4], n: [0.2896, -0.9572], kerb: 19.98, across: 29.18, eave: 24.3, wall: "#eeede9", high: true,
       rollers: [[1.6, 5.2, 3.3, "#d2d4d6", true], [6.8, 10.4, 3.3, "#d2d4d6", true]],
       shops: [{ n: "MOOROOKA AUTOMOTIVE", w: 11, c: ["#ffffff", "#1f4fa0"], what: "Mechanic" }] },
+    // two of the workshops across from it (moorooka-workshops.mjs draws them; own: only the name tag, the card and Jump to come from here): TLC Mechanicals (AutoGuru has it there, reviewed up to
+    // December 2026), and Premier Grass with K9Grass (both on their own sites)
+    { kind: "sign", own: true, addr: "15 Kensal Street", a: [-712.4, -676.3], b: [-708.2, -674.9], n: [-0.3162, 0.9487], kerb: 12.72, across: 21.92, eave: 21.9, wall: "#e4e5e1", high: 4.6, hang: 0.6, jumpOut: 14,
+      shops: [{ n: "TLC Mechanicals", w: 4.4, c: ["#2b2320", "#e3a83e"], what: "Mechanic", jump: true }] },
+    { kind: "sign", own: true, addr: "21 Kensal Street", a: [-763.95, -691.5], b: [-748.35, -686.1], n: [-0.3271, 0.945], kerb: 10.72, across: 19.92, eave: 20.4, wall: "#66768d", high: 6.6, hang: 0.4, jumpOut: 14,
+      shops: [{ n: "Premier Grass", sub: "K9GRASS", w: 16.5, c: ["#f1f3ee", "#2f7a3a"], what: "Synthetic grass, with K9Grass", jump: true }] },
     { kind: "row", addr: "655 Toohey Road, Salisbury", a: [1283.4, 1193.4], b: [1299.5, 1100.6], n: [0.9853, 0.1709], kerb: 20.91, across: 26.91, eave: 37.4, wall: "#4e5258",
       windows: [3.4, 4.8, 16, "#2a3640"],
       shops: [{ w: 3 }, { n: "Supernumerary Coffee", w: 6, c: ["#1d1d1d", "#ffffff"], what: "Coffee", jump: true }, { n: "Banh Mi Thit", w: 6, c: ["#f2c230", "#b71c1c"], what: "Banh mi" },
@@ -24744,7 +24754,7 @@ const handle = async (m, post) => {
     { at: [312.1, -1217.46], kind: 2, wall: [214, 221, 225] },              // Billykart Kitchen (1 Eric Crescent, Annerley): pale grey-blue cladding (Street View, May 2024; it came out dark slate)
     { at: [320.35, -1225.65], wall: [238, 236, 230] },                       // behind it: the white weatherboard two storeys, blue and white striped awnings over its windows
     { at: [334.38, -1228.42], kind: 2, wall: [214, 221, 225] },              // its low wing on Glendale Grove, the same pale cladding
-    { at: [-701.73, -620.75], kind: 2, wall: [238, 237, 233] },             // Moorooka Automotive (6 Kensal Street): a white shed
+    { at: [-701.73, -620.75], kind: 1, wall: [238, 237, 233] },             // Moorooka Automotive (6 Kensal Street): a white shed (kind 1: it had rows of house windows)
     { at: [1250.9, 1139.97], kind: 2, wall: [84, 88, 94] },                 // 655 Toohey Road: a charcoal two-storey complex
     { at: [-1139.02, -695.64], wall: [58, 60, 64], roof: [52, 54, 58] },     // Sabor Cafe & Grill (49 Station Road): dark timber under a dark roof
     { at: [-995.26, -202.71], kind: 2, wall: [234, 235, 233] },             // Prestige (2 Baldock Street): white iron
@@ -27096,6 +27106,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The yacht club, from Rod's photos", "Up the gravel drive off the bowls club's car park: the cream iron shed with its roller door, sign and defibrillator, dinghies in the yard, the verandah, and two open racks full of boats. It was a boarded clubhouse, made up from a satellite picture. Both gates stand open, so walk in, through the yard and out to the ramp", 118.5, -155.8, 1.839, 0.03],
+    ["The yacht club's start tower, and the track to the ramp", "The green cabin on four legs, with its caged ladder, bell and signal mast, and the seat under it. It was a black box on the ground. The sandy track comes in from the car park between the tea trees, and the path along the bank has its rail fence, with rocks below it", 90.5, -125, -0.695, 0.13],
+    ["The bowls club, from Rod's photos", "In from the car park: the west gate stands open. Two sunken greens with red edges, the long dark shelter, the brick wall with the name on it, and the club with its balcony. It was a plain grey box beside white lines on the grass", 175.0, -138.1, -1.15, 0],
+    ["The bowls club's greens and shelters", "Look across the west green from its corner: the club, its wing and shed, the sponsors' boards (made up names), six light poles, the windsock, and ten shelters down the footpath side", 174.3, -178.9, -2.05, 0.02],
     ["Paperplay's end wall is off the footpath", "10 A'Beckett Street, by the empty block: the pale block wall stops level with the shopfront now, in line with the building, with all four newspaper signs showing. It stuck out over the footpath, and the old brick showed through it", -100.4, -352.4, 1.024, 0.1],
     ["People walk round the new buildings", "Past the school's front and up its ramps, by the BP's garden, along by the church and past Inlet's tables, keeping to the paving. They went through Inlet's bins, Paperplay's wall and the church's garden, and nobody walked past the school or the BP: they paced on the grass across the road", -166.5, -641, -1.64, -0.02],
     ["The BP, from Rod's photos", "Williams Street and Bayview Avenue: the long canopy with its teal stripe over three islands of pumps, the white one back to the shop, the tall price sign, the guard rail and its garden, and cars filling up. It was a small green canopy turned the wrong way, with a house where the shop is. The footpath goes round the garden now, where it really runs", -24.4, -594.6, 1.3, 0.02],
@@ -27591,6 +27605,12 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The Clubhouse, up close", "The old bowls club at 76 Koala Road, as Street View and the pictures from above have it: brown brick with a deep maroon edge, the ramp up to the door under its canvas hood, the garden and the way in to Bean on the Green. Its name's in plain letters, as it was in July 2024. The driveway runs down to the road now: there was a fence across it", 207.3, -358.8, -0.41, 0.05],
+    ["The Clubhouse's greens", "Two small synthetic pitches where the first green was, picnic tables and umbrellas on the middle one, the shelter with the clock, the verandah, and the parking on Vendale Avenue. You can walk in from there through the black fence", 252.5, -404, 2.152, 0.02],
+    ["The Clubhouse's trees", "Along Koala Road: a golden one, two big dark ones, another golden one and a tall palm by the gate, as they are in the pictures. It had a pine 24 m tall", 231.5, -341.3, -0.263, 0.14],
+    ["A short link to the station", "https://moorooka.prime3d.au/moorooka-station opens the town here, outside the fence, and shows a picture of the station when you share it", -1131.4, 101, 2.279, 0.03],
+    ["Kensal Street's workshops", "They were boxes with house windows. Now they're the sheds that are there: TeamMoto's service centre with its bikes out the front, TLC Mechanicals' sign, the washers and fridges place, and the black and orange brick ones past it", -688, -652.5, 0.88, 0.05],
+    ["Kensal Street, the far end", "Premier Grass in its slate blue, the black shed with a roller door at each end, and the orange brick one with the breeze blocks", -758, -675, -0.94, 0.06],
     ["Pegg's Park playground", "Koala Road: the two towers with the rope bridge between them, both green slides, the CORNER STORE panel, the basket swing on its blue rubber and the duck, under the green sail (visitors' photos and Street View, 2024)", 609.6, -251.2, 1.481, 0.12],
     ["Pegg's Park half court and gym", "From Koala Road over the logs: the half court with its red hoop, and the gym under its blue sail. Walk on past the picnic shelter to the playground", 492.6, -297.6, 2.837, 0.0],
     ["Alexander Park playground", "Currey Avenue: the green climbing wall, the tan curly slide, the lime bridge, the rope web, the swings and the two green sails (Street View, May 2024)", -166.6, 543.5, 0.19, 0.1],
@@ -28345,11 +28365,11 @@ const handle = async (m, post) => {
     { N: [186.97, -347.58], S: [172.14, -350.25], f: ["t", "#e6e2cf", 1.0], from: 2.3 },  // 67 Koala Road
     { N: [173.11, -368.48], S: [190.93, -365.27], f: ["t", "#2a2c2e", 1.0], c: [[5.6, 12.4]] },  // 68 Koala Road
     { N: [201.8, -344.92], S: [186.97, -347.58], f: ["s", "#6e665c", 1.4], to: 9.8 },  // 69 Koala Road
-    { N: [190.93, -365.27], S: [208.76, -362.07], f: ["t", "#2a2c2e", 1.5] },  // 70 Koala Road
+    { N: [190.93, -365.27], S: [208.76, -362.07] },  // 70 Koala Road (the Clubhouse's garden and driveway: moorooka-clubhouse.mjs draws them, and there's no fence across it)
     { N: [223.46, -341.02], S: [201.8, -344.92], f: ["s", "#3a5a2c", 2.0], from: 4.8 },  // 71 Koala Road
     { N: [245.13, -337.13], S: [223.46, -341.02] },  // 73 Koala Road
     { N: [266.79, -333.23], S: [245.13, -337.13], f: ["s", "#3a5a2c", 0.8], from: 12.1, to: 15.4 },  // 75 Koala Road
-    { N: [246.73, -355.24], S: [271.19, -350.84], f: ["t", "#3e5a3a", 1.5] },  // 76 Koala Road
+    { N: [246.73, -355.24], S: [271.19, -350.84], f: ["t", "#1d1f21", 1.5] },  // 76 Koala Road (black: Street View, July 2024)
     { N: [288.45, -329.34], S: [266.79, -333.23] },  // 77 Koala Road
     { N: [310.12, -325.44], S: [288.45, -329.34] },  // 79 Koala Road
     { N: [330.04, -320.49], S: [310.12, -325.44], f: ["s", "#3a5a2c", 1.5], from: 7.8, to: 12.7, c: [[11.1, 12.7]] },  // 81 Koala Road
@@ -28890,7 +28910,7 @@ const handle = async (m, post) => {
     { N: [-433.5, 96.44], S: [-464.59, 90.89], f: ["s", "#c8b088", 0.6], from: 6.3, to: 25.3 },  // 32 Gainsborough Street
     { N: [-492.71, 65.42], S: [-476.79, 68.27], f: ["s", "#d8ccb0", 1.6], to: 14.3, c: [[9.4, 10.6], [13.7, 14.3]] },  // 33 Gainsborough Street
     { N: [-504.66, 63.29], S: [-492.71, 65.42], f: ["s", "#d8ccb0", 1.6], from: 4.2 },  // 35 Gainsborough Street
-    { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2 },  // 40 Gainsborough Street
+    { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2, strip: true },  // 40 Gainsborough Street (moorooka-community-centre.mjs draws the real wall)
     { N: [-554.47, 54.39], S: [-548.07, 55.54] },  // 41 Gainsborough Street
     { N: [-567.7, 52.03], S: [-554.47, 54.39], f: ["s", "#8a8478", 1.6], from: 3.4, to: 10.7 },  // 43 Gainsborough Street
     { N: [-516.41, 81.64], S: [-526.77, 79.78], f: ["s", "#3a5a2c", 0.9], from: 2.6, to: 8.4, c: [[4.6, 7.7]] },  // 44 Gainsborough Street
@@ -69468,7 +69488,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=252d893c").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=eed1c916").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
@@ -69797,7 +69817,7 @@ float anNoise(vec2 p) {
     const box = (cx, cz, a0, a1, b0, b1, y0, y1, hex) => { const e = hair(); a0 -= e; a1 += e; b0 -= e; b1 += e; y0 -= e; y1 += e; const p = (a, b, y) => [cx + u[0] * a + v[0] * b, y, cz + u[1] * a + v[1] * b];
       quad(p(a0, b0, y1), p(a0, b1, y1), p(a1, b1, y1), p(a1, b0, y1), hex); quad(p(a0, b0, y0), p(a1, b0, y0), p(a1, b0, y1), p(a0, b0, y1), hex); quad(p(a1, b1, y0), p(a0, b1, y0), p(a0, b1, y1), p(a1, b1, y1), hex);
       quad(p(a0, b1, y0), p(a0, b0, y0), p(a0, b0, y1), p(a0, b1, y1), hex); quad(p(a1, b0, y0), p(a1, b1, y0), p(a1, b1, y1), p(a1, b0, y1), hex); };
-    for (const [cx, cz] of MOO_BOWLS.greens) {
+    for (const [cx, cz] of MOO_BOWLS.greens) { if (globalThis.anOwnGreen?.(cx, cz)) continue;  // (moorooka-clubhouse.mjs draws them as they are now)
       let lo = Infinity, hi = -Infinity; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const g = m.groundAt(cx + (u[0] * a + v[0] * b) * (half + 1.2), cz + (u[1] * a + v[1] * b) * (half + 1.2)); lo = Math.min(lo, g); hi = Math.max(hi, g); }
       const top = hi + 0.12, R = half + 1.2;
       box(cx, cz, -R, R, -R, R, lo - 0.4, top - 0.02, "#6f8f45");  // the bank and the surround, level
