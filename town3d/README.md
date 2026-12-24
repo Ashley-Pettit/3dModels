@@ -5249,6 +5249,12 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: the wheelie bins (24 December 2026)
+
+Ash: "Check the bin colours are correct for Inverloch", "Also bins are inside the concrete in places". Bass Coast Shire has three: dark green with a red lid (landfill), a yellow lid (recycling) and a green lid (food and
+garden, every week); it has no purple glass bin and in March 2026 asked the state not to make it have one (basscoast.vic.gov.au). The green one was missing. Of the 91 lots of bins, 30 stood on the edge of the street and
+33 were 10 to 44 cm down in what's been laid since. `apply_bins` in `tools/lidar/model_lidar.py` (model `?v=41`) brings them back off it, and the app stands them, and the letterboxes, on top once the paving is down.
+
 ## Inverloch: the fire truck, to drive (24 December 2026)
 
 Ash: "Make able to drive fire truck". The brigade's pumper was drawn into the fire station (`inverloch-abeckett-top.mjs`); now it's a ride (`TOWN_RIDES`, `fire: true`, drawn by `townPumperParts`), parked in the
