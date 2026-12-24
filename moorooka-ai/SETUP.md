@@ -99,6 +99,8 @@ server updated, and everything else carries on.
 - **Where it is.** Every post has a suburb, shown on its card. It starts at Moorooka, or the last one this device used (`mai:jobsMe` in browser storage).
 - **After a yes.** Either side can share a mobile or email and a street address with the other in My jobs, change them, or stop sharing (`/jobs/share`).
   Only the other person's device can read them, they're never in the public list, and they're deleted with the post.
+- **Sharing a post.** Its link is `/j/<id>` on the Worker: a tiny page with the post's own title, price and words for Facebook and message
+  previews, which sends people on to the post in the app. A post that has gone sends them to Local jobs. The picture is the app's `share.jpg`.
 - **Type it in.** The box on the home page and at the top of Local jobs. It uses AI but isn't a chat (Ash, 23 December 2026).
   Post a job and Offer skills go to `/jobs/draft` and open the post ready to check; Find work goes to `/jobs/find`, which picks
   matching posts from the board. If the server can't help, the page does both itself from the words (`guessPost`, `findMatches`).
@@ -154,6 +156,17 @@ The list runs to the end of March 2027, so it needs a top-up before then. Where 
 
 Only add an event whose date is on the organiser's or the council's own page. Left out on purpose: the showgrounds' "EId Festival" on 23 January and "Moorooka Mosque
 Eid al-Fitr Prayer Day" on 26 February 2027, as those dates don't fit Eid al-Fitr (about 10 March 2027).
+
+## The look: Moorooka's signs and notices
+
+Ash, 24 December 2026, of the jobs cards: "This looks plain boring and ai generated"; of the share picture: "reads too AI, polish it up, make it look unique, add the vet sign".
+So the look comes from the street. Keep to it, and keep away from white rounded cards, pastel icon squares and grey pills.
+
+- **Local jobs is a green felt noticeboard** (`.nboard`), carried up behind the clock on a phone. Each post is a paper notice (`jobCard`), coloured by type of work, with
+  tear-off tabs. One tab is torn off for each reply; a taken job loses the lot and gets a stamp. The box for writing a post is a blank notice with index tabs.
+- **The icon is the vet's sign** with an M, on the MOOROOKA pylon's brick orange. `icons/make.cjs` draws the files; the header and browser tab use the same shapes in `app.html`.
+  Raise the `?v=` on the icons when they change, so phones fetch them again.
+- **The share picture** is the home page's own street plus a notice: `scene/share.cjs`. Raise its `?v=` in `app.html`; the job links on the Worker follow that address.
 
 ## The street on the home page
 

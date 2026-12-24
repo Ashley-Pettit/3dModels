@@ -242,7 +242,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     const all = url.searchParams.get("hidden") === "1" && env.ADMIN_KEY && url.searchParams.get("admin") === env.ADMIN_KEY;
     const keys = (await kv.list({prefix: "j:", limit: 1000})).keys;
     const jobs = keys.map(k => k.metadata).filter(m => m && m.id && (all || !m.hidden)).sort((a, b) => b.at - a.at);
-    return json({jobs, days: JOB_DAYS, short: true}, 200, h);
+    return json({jobs, days: JOB_DAYS, links: true, short: true}, 200, h);   // links: this server has /j/ (jobLink below), so the page can share those; short: a few words make a post
   }
   if (what === "one" && req.method === "GET") {
     const j = await getJob(url.searchParams.get("id"));
@@ -558,6 +558,32 @@ function cors(origin, env){
 }
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), {status, headers: {...headers, "content-type": "application/json"}});
 
+/* ================= One job's own link: /j/<id> =================
+Facebook and message apps read a link's title from the page's first bytes and never run its script, so a link to the app
+itself always showed the general card. This is a small page with the job's own title that sends a person on to the app.
+Everything a neighbour typed goes through html() before it's on the page. It shows only what's already public on the board. */
+const APP = "APP_URL";
+const html = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+async function jobLink(req, env, id){
+  let j = null; try { j = env.LOCALS && JSON.parse(await env.LOCALS.get("j:" + id)); } catch {}
+  if (j && j.hidden) j = null;
+  const here = new URL(req.url).origin + "/j/" + id, to = APP + (j ? "#job=" + id : "#jobs"), nonce = rand(12);
+  const price = j && j.price ? `, $${Number(j.price).toLocaleString("en-AU")}${j.per === "hour" ? " an hour" : ""}` : "";
+  const kind = j && (j.status !== "open" ? "Taken" : j.kind === "offer" ? "Offering" : "Wanted");
+  const title = j ? `${kind}${j.title.toLowerCase().includes(j.suburb.toLowerCase()) ? "" : " in " + j.suburb}: ${j.title}${price}` : "Hey Moorooka: post a job or find local work";
+  const said = j ? j.details.replace(/\s+/g, " ").trim() : "";
+  const text = j ? `${said.length > 150 ? said.slice(0, 150).replace(/\s+\S*$/, "") + "…" : said} ${j.kind === "offer" ? "Get in touch" : "Make an offer"} on Hey Moorooka. No fees, no sign-up.` : "That post has gone. See the other jobs around Moorooka, or post your own. No fees, no sign-up.";
+  const page = `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>${html(title)}</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hey Moorooka">
+<meta property="og:title" content="${html(title)}"><meta property="og:description" content="${html(text)}">
+<meta property="og:url" content="${html(j ? here : APP)}"><meta property="og:image" content="SHARE_IMG"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="description" content="${html(text)}"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style nonce="${nonce}">body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:48px 24px;color:#1C1917;background:#fff}main{max-width:520px;margin:auto}h1{font-size:24px;line-height:1.25}a{display:inline-block;margin-top:12px;padding:13px 22px;border-radius:12px;background:#17684A;color:#fff;text-decoration:none;font-weight:600}</style>
+</head><body><main><h1>${html(title)}</h1><p>${html(text)}</p><a href="${html(to)}">Open Hey Moorooka</a></main><script nonce="${nonce}">location.replace(${JSON.stringify(to)})</script></body></html>`;
+  return new Response(req.method === "HEAD" ? null : page, {status: 200, headers: {"content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
+    "content-security-policy": `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`}});
+}
+
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
@@ -569,6 +595,8 @@ export default {
     // Meet locals lives under /locals and Local jobs under /jobs; the AI answers on the address itself.
     const path = new URL(req.url).pathname;
     const meet = path.match(/\/locals(?:\/([a-z]+))?\/?$/), jobs = path.match(/\/jobs(?:\/([a-z]+))?\/?$/), signs = path.match(/\/signs(?:\/([a-z]+))?\/?$/);
+    const link = path.match(/^\/j\/([a-f0-9]{6,40})\/?$/);
+    if (link && (req.method === "GET" || req.method === "HEAD")) return jobLink(req, env, link[1]);
     // The health check answers anyone, so opening the Worker's address in a browser shows that it is up (SETUP.md).
     if (!meet && !jobs && !signs && req.method === "GET") return json({ok: true, app: "Hey Moorooka", build: "BUILD_ID", meet: !!env.LOCALS, jobs: !!env.LOCALS, signs: !!env.LOCALS}, 200, h);
 
