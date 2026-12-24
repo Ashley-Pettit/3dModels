@@ -6106,6 +6106,9 @@ Keep it low memory", then "They don't need to play properly".
   They stand on what's been laid there (`foot`, which asks `T.footY`): two of them were in the grass bank in front of the football club's rooms up to their chests (Ash, 25 December 2026: "a few ppl are inside dirt").
 - **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
+- **Two kids at the skate park next door** (Ash, 25 December 2026: "Add a couple of kids staking at stake park. Keep simple for memory"): `inverloch-skaters.mjs`, put in by the same file. Each rolls to and fro on one line between two ramps, as fast as the height it has left
+  to climb allows (`KIDS`: `E` is how high it has the speed for). The ramps' heights are read once, as the town opens, off what you'd walk on (`lane`, 860 spots, about 20 ms on a computer without a graphics chip). About 72 KB, six draws, no pictures, no listeners; worked out 30
+  times a second within 150 m. In helmets and plain clothes, and nobody in particular. They go through you: nothing about them is solid.
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
   the nearest open country to the shops: clear for 380 m ahead of it, rising 1 in 100. The oval is off the golden plane's and helicopter's random spots too (`roam`; the paddock behind has it), and the players
   no longer go round where it stood.
@@ -6796,3 +6799,16 @@ was there twice, lays paving on the ground, and redraws three things. `tools/fli
   the kerbs and the road's lines are drawn to win over the ground, so they don't show; the skate park's banks are meant to rise. Fairfield Road cuts into a bank south of its bridge,
   and that needs the ground changed.
 - Test: `tools/test-inverloch-moorooka-tidy.mjs`.
+
+## Moorooka: scraps out of the ground, and one driveway each (25 December 2026)
+
+The ground pictures (`town3d/moorooka/surface/`) had bits left over from older footpaths, roads and driveways. `tools/moorooka/scraps.py` finds them by rule and takes them out: its top lists the kinds, and what it leaves. Most were at the kerb: the model turns its kerbs round a corner more tightly than the old road was drawn, so 315 of the 717 street corners had a black crescent behind the kerb.
+
+- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
+- **`tools/moorooka/ground_patch.py`** is how they change a picture: a window at a time, four times finer than the pictures and read the way the game reads them, so an edge that isn't touched keeps its place.
+- **Left on purpose:** pads and paths by a house's wall, patios, pool surrounds, anything with a car or a yard thing on it, car parks and yards, and the bare earth between a footpath and a kerb, which reads as a worn edge when you're standing there.
+- **One driveway each on Beaudesert Road** (`tools/moorooka/one_drive.py`). 47 fronts in `MOO_LITE` still drew a slab of their own (`d`, at one end of the front or in the middle, where Street View has it, September 2026), and the ground had another beside it with the crossing. `fronts_ground.py` had settled that for the rest of the town on 20 November, but these rows have no names, so it passed them by. Its rule is kept: Street View's wins over one that was placed by rule, and in the square round the shops, where the ground was read off the aerial photo, the ground's wins. The crossings are `drawn` in `driveways.json`.
+- **A front with `d` has its paving under it now.** If you move one, move its outline too.
+- **`kerb_drops.py`** has two new lists: `ALSO`, seven driveways its rules can't tell (four beside a street corner, three ways in to car parks), and `NOT`, a footpath it takes for one.
+- Guesses: all of it is from the ground plan. No corner was checked against a photograph. A crossing's place is Street View's "at the left", "in the middle" or "at the right", 3.1 m wide.
+- Test: one more in `tools/test-inverloch-moorooka-driveways.mjs` (each of those houses has its own driveway to the kerb, painted all the way under, and no other).

@@ -257,7 +257,7 @@ const STOPS = [
   ["31", "Wilkie Street", "Crichton Street", "east", "", -1068.5, -1278.2, [-1068.9, -1274.8, -0.13]],
   ["29", "Green Street", "Biarra Street", "south", "", -965.9, -1020.7, [-969.1, -1021.9, -1.92]],
   ["28", "Wingarra Street", "Crichton Street", "west", "", -814.8, -1192.3, [-813.5, -1195.5, 2.76]],
-  ["31", "Beaudesert Road", "Helles Street", "east", "", -212.9, -566, [-212.5, -562.6, 0.11]],
+  ["31", "Beaudesert Road", "Helles Street", "east", "", -212.1, -561.6, [-211.7, -558.2, 0.11]],
   ["30A", "Homestead Street", "Kine Street", "north", "", 565.6, -500.4, [561.6, -500.5, -1.59]],
   ["26/27", "Ipswich Road", "Aubigny Street", "east", "Yeronga Memorial Park", 139.4, -1574.7, [136.7, -1572.5, -0.88]],
   ["53", "Toohey Road", "Fairlawn Street", "east", "", 1366.3, 963.2, [1366.4, 957.9, 3.12]],
