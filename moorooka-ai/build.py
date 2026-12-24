@@ -83,7 +83,7 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and"))
 
 
-ACRONYMS = {"BP", "BWS", "AMW", "BCM", "RJ", "MCA", "FF", "GJ", "AFG", "SJK", "HRG", "JAX", "JB", "KD", "JSK", "H&R", "C&K",
+ACRONYMS = {"BP", "BWS", "AMW", "BCM", "RJ", "MCA", "FF", "GJ", "AFG", "TLC", "SJK", "HRG", "JAX", "JB", "KD", "JSK", "H&R", "C&K",
             "RE/MAX", "4WD", "BBQ", "YG", "RSPCA", "KTM", "B", "C", "M", "N"}
 SMALL = {"OF", "AND", "THE", "A"}
 
