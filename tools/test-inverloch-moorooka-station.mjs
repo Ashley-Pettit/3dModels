@@ -43,9 +43,9 @@ test("the barriers are off the lane the town's traffic uses", () => {
   for (const P of solid.slice(0, 4)) for (const p of P) { const d = Math.min(...streets.map(s => off(s, ...p))); assert.ok(d > 4.35, `${p.map(v => v.toFixed(1))} is ${d.toFixed(2)} m from the middle of the road`); }
 });
 
-test("you can't walk in off the road anywhere along it", () => {
+test("you can't walk in off the road or round the south end", () => {
   const cross = (a, b, c, d) => { const k = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return k(a, b, c) * k(a, b, d) < 0 && k(c, d, a) * k(c, d, b) < 0; }, stops = (a, b) => solid.some(P => P.some((p, i) => cross(a, b, p, P[(i + 1) % P.length])));
-  const road = [...station.BARRIER, ...station.FENCE.slice(1)]; for (let i = 0; i + 1 < road.length; i++) { const [a, b] = [road[i], road[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; for (let t = 0.02; t < 1; t += 0.4 / l) { const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; assert.ok(stops([p[0] + n[0] * 2, p[1] + n[1] * 2], [p[0] - n[0] * 2, p[1] - n[1] * 2]), `a gap at ${p.map(v => v.toFixed(1))}`); } }
+  for (const road of [[...station.BARRIER, ...station.FENCE.slice(1)], station.SOUTH, station.WIRE]) for (let i = 0; i + 1 < road.length; i++) { const [a, b] = [road[i], road[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; for (let t = 0.02; t < 1; t += 0.4 / l) { const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; assert.ok(stops([p[0] + n[0] * 2, p[1] + n[1] * 2], [p[0] - n[0] * 2, p[1] - n[1] * 2]), `a gap at ${p.map(v => v.toFixed(1))}`); } }
 });
 
 test("it says it's shut, on the fence and in Go to, and stands you outside", () => {

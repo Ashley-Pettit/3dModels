@@ -18,14 +18,16 @@ export const BARRIER = [[-1175.9, 267.5], [-1152.85, 153.96], [-1145.94, 130.16]
 // the rest of the fence on the road, north from there: wire to the gate, the gate, and blue mesh to the servo
 export const FENCE = [[-1134.87, 110], [-1136.55, 101.3], [-1133.2, 96.3], [-1126.3, 83.1], [-1126.4, 79.8]];
 // the servo's side of the yard, and the line between the yard and the tracks
-const SERVO = [[-1126.4, 79.8], [-1155.3, 62.7]], TRACKSIDE = [[-1155.6, 64.2], [-1157.9, 101.2], [-1158.9, 115.2], [-1159.5, 129.7], [-1161.2, 147.8], [-1162.8, 166.2], [-1165.7, 188.8], [-1169.2, 207.3], [-1172.8, 225.3], [-1180.6, 267.5]];
+const SERVO = [[-1126.4, 79.8], [-1155.3, 62.7]], TRACKSIDE = [[-1155.6, 64.2], [-1157.9, 101.2], [-1158.9, 115.2], [-1159.5, 129.7], [-1161.2, 147.8], [-1162.8, 166.2], [-1165.7, 188.8], [-1169.2, 207.3], [-1172.8, 225.3], [-1180, 254.2]];
+// the south end: blue mesh from the barriers back round a street tree, then on along the railway. North of that corner, up to z 223, the tracks have chain wire
+export const SOUTH = [[-1184.4, 265.5], [-1180, 254.2], [-1177.2, 256.4], [-1175.02, 263.2]], WIRE = [[-1172.35, 223], [-1172.8, 225.3], [-1180, 254.2]];
 // platform 3's two edges, and the fill beside it that the covered span lies on
 export const P3E = [[-1182.45, 55.3], [-1183.76, 80.8], [-1186.29, 110.9], [-1187.81, 127.3], [-1189.53, 147.8], [-1193.0, 201.5]], P3W = [[-1188.0, 55.3], [-1189.3, 80.8], [-1191.6, 113], [-1194.7, 113.1], [-1196.5, 139.8], [-1197.6, 153.5], [-1198.7, 201.5]];
 export const PAD = [[-1195.9, 131], [-1197.7, 153.5], [-1198.6, 196], [-1206.6, 196], [-1209, 147], [-1205.5, 131]];
 export const P3 = 13.6, FILL = 13.3, SPAN = [[-1200.94, 191.1], [-1203.4, 147.2]];
 // the island's canopy (its two edges, south to north) and its pairs of posts
 export const ROOF_E = [[-1167.6, 134.2], [-1165.3, 84]], ROOF_W = [[-1175.4, 134.2], [-1171.8, 84]], POSTS = [133.8, 128.28, 122.76, 117.24, 111.72, 106.2, 100.68, 84.5];
-const YARD = [[-1126.4, 79.8], [-1126.3, 83.1], [-1133.2, 96.3], [-1136.55, 101.3], [-1134.87, 110], [-1145.94, 130.16], [-1152.85, 153.96], [-1175.9, 267.5], ...[...TRACKSIDE].reverse()];
+const YARD = [[-1126.4, 79.8], [-1126.3, 83.1], [-1133.2, 96.3], [-1136.55, 101.3], [-1134.87, 110], [-1145.94, 130.16], [-1152.85, 153.96], [-1175.02, 263.2], [-1177.2, 256.4], ...[...TRACKSIDE].reverse()];
 const ISLAND = [[-1170.4, 42], [-1171.6, 83], [-1176, 127], [-1181.3, 194], [-1173.9, 194], [-1165.7, 127], [-1163.7, 83], [-1164.3, 42]], P3ALL = [...P3E, ...[...P3W].reverse()];
 
 // ---- what the model leaves out: the old station's two boxes; the station, for its platform and its stops; the paths to it and its bridge; three back fences across what's now the
@@ -69,9 +71,9 @@ const pictures = ({ paint, shade }) => ({
   sign: paint(3.4, 1.36, (q, w, h) => { q.R(0, w, 0, h, "#23272b"); q.R(0.04, w - 0.04, 0.04, h - 0.04, "#f6f6f2"); q.T("Moorooka Station", w / 2, 1.04, 0.31, "#23272b", { wt: 700, max: w - 0.4 }); q.T("is closed while it\u2019s rebuilt.", w / 2, 0.66, 0.235, "#23272b", { wt: 500, max: w - 0.4 }); q.T("Reopens late 2027.", w / 2, 0.3, 0.235, "#23272b", { wt: 500, max: w - 0.4 }); }, 100),
 });
 
-const WHITE = "#eceeed", GRAVEL = ["#a8a29a", "#a19b93", "#aea8a0", "#9b958d"], STEEL = "#9ea3a4", ORANGE = "#e2683a";
+const WHITE = "#eceeed", GRAVEL = ["#a49e96", "#a19b93", "#a7a199", "#9e9890"], STEEL = "#9ea3a4", ORANGE = "#e2683a";
 function site(K, m, kit, A) {
-  const { q4, up4, dn4, tri, box, bar, face, use, flat, lump, pic } = K, { line, on, shade, rgb } = kit, g = (x, z) => m.groundAt(x, z), len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), at = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], world = line([0, 0], [1, 0]);
+  const { q4, quad, up4, dn4, tri, box, bar, face, use, flat, lump, pic } = K, { line, on, shade, rgb } = kit, g = (x, z) => m.groundAt(x, z), len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), at = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], world = line([0, 0], [1, 0]);
   const lift = (y, p) => typeof y === "function" ? y(p) : y, V = (p, y) => [p[0], lift(y, p), p[1]], over = h => p => g(p[0], p[1]) + h;  // (y: a height, or how far over the ground)
   // an upright sheet between two places; and a picture hung along a line in panels about step long, left to right as you see it from the road
   const wall = (a, b, y0, y1, c) => q4(V(a, y0), V(b, y0), V(b, y1), V(a, y1), c), hang = (P, step, y0, y1, cv, skip) => { for (let i = 0; i + 1 < P.length; i++) { const n = Math.max(1, Math.round(len(P[i], P[i + 1]) / step)); for (let k = 0; k < n; k++) { const a = at(P[i], P[i + 1], k / n), b = at(P[i], P[i + 1], (k + 1) / n); if (skip?.(a, b)) continue; face([V(a, y0), V(b, y0), V(b, y1), V(a, y1)], cv); } } };
@@ -79,9 +81,10 @@ function site(K, m, kit, A) {
   const stretch = (P, z0, z1) => { const Z = [z0, ...P.map(p => p[1]).filter(z => (z - z0) * (z - z1) < 0), z1], s = Math.sign(z1 - z0); return Z.sort((a, b) => (a - b) * s).map(z => [xAt(P, z), z]); };  // (part of a line, from one z to another)
 
   // ---- the ground: gravel where there was grass and a car park, laid on the land from the fences to the tracks
-  { const E = [[-1126.4, 79.8], [-1126.5, 83.1], [-1133.3, 96.3], [-1136.6, 101.3], [-1135.3, 110], [-1146.4, 130.3], [-1153.3, 154], [-1176.3, 267.5]], W = [[-1155.6, 79.8], ...TRACKSIDE.slice(1)], Z = [79.8, 83.1, 87.5, 92, 96.3, 101.3, 105.6, 110, 115, 120, 125, 130.3, 136, 142, 148, 154]; for (let z = 160.3; z < 268; z += 6.3) Z.push(Math.min(z, 267.5)); if (Z[Z.length - 1] < 267.5) Z.push(267.5);
+  { const E = [[-1126.4, 79.8], [-1126.5, 83.1], [-1133.3, 96.3], [-1136.6, 101.3], [-1135.3, 110], [-1146.4, 130.3], [-1153.3, 154], [-1176.3, 267.5]], W = [[-1155.6, 79.8], ...TRACKSIDE.slice(1)], Z = [79.8, 83.1, 87.5, 92, 96.3, 101.3, 105.6, 110, 115, 120, 125, 130.3, 136, 142, 148, 154]; for (let z = 160.3; z < 252; z += 6.3) Z.push(z); Z.push(254.2);
     const lay = (rows, n) => rows.slice(1).forEach((r, i) => { const s = rows[i]; for (let k = 0; k < n; k++) up4(V(at(...s, k / n), over(0.09)), V(at(...s, (k + 1) / n), over(0.09)), V(at(...r, (k + 1) / n), over(0.09)), V(at(...r, k / n), over(0.09)), GRAVEL[(i * 3 + k * 5) % 4]); });
-    const rows = Z.map(z => [[xAt(W, z), z], [xAt(E, z), z]]); lay(rows.filter(r => r[0][1] <= 154), 5); lay(rows.filter(r => r[0][1] >= 154), 2); lay([0, 0.34, 0.67, 1].map(t => [at([-1155.4, 63.1], [-1155.6, 79.8], t), at([-1155.2, 63.1], [-1126.4, 79.8], t)]), 4); }
+    const rows = Z.map(z => [[xAt(W, z), z], [xAt(E, z), z]]); lay(rows.filter(r => r[0][1] <= 154), 5); lay(rows.filter(r => r[0][1] >= 154), 2); lay([0, 0.34, 0.67, 1].map(t => [at([-1155.4, 63.1], [-1155.6, 79.8], t), at([-1155.2, 63.1], [-1126.4, 79.8], t)]), 4);
+    const G = p => V(p, over(0.09)), k = [xAt(E, 254.2), 254.2]; tri(G([-1180, 254.2]), G([-1177.2, 256.4]), G(k), rgb(GRAVEL[1])); tri(G([-1177.2, 256.4]), G([-1175.4, 262.9]), G(k), rgb(GRAVEL[2])); }
 
   // ---- the barriers on the road, about 6 m each, and the shade cloth on them. Two stretches have only wire, and you can see in
   const open = z => (z > 141.3 && z < 149) || (z > 179.4 && z < 187.4);
@@ -97,6 +100,14 @@ function site(K, m, kit, A) {
     use(line(a, b), () => { const y = g(-1135.7, 105.6); box(2.55, 5.95, y + 0.42, y + 1.78, 0.05, 0.09, "#d8dad8"); pic(2.55, 5.95, y + 0.42, y + 1.78, 0.112, A.sign); });
     hang([b, c], 3, over(0.08), over(1.83), A.blue); hang([c, d, e], 3, over(0.05), over(1.8), A.blue); for (const p of [b, c, d, e]) post(p, over(-0.2), over(1.95), 0.11, STEEL); }
 
+  // the south end of it: one more water-filled barrier with an arrow on it, the mesh back to the railway, and the chain wire along the tracks
+  use(line([-1176.36, 268.35], [-1175.62, 268.2]), () => { const y = g(-1176, 268.2); box(0, 0.755, y - 0.05, y + 0.95, -0.75, 0, "#e8a12c", "u"); box(-0.02, 0.775, y + 0.95, y + 1.08, -0.77, 0.02, "#e2683a", "u"); pic(0.06, 0.7, y + 0.16, y + 0.86, 0.022, A.chevron); });
+  hang(SOUTH, 3, over(0.05), over(1.8), A.blue); for (const p of SOUTH) post(p, over(-0.2), over(1.95), 0.1, STEEL);
+  { const L = stretch(WIRE, 223, 254.2); for (let i = 0; i + 1 < L.length; i++) { const n = Math.max(1, Math.round(len(L[i], L[i + 1]) / 3)); for (let k = 0; k < n; k++) { const a = at(L[i], L[i + 1], k / n), b = at(L[i], L[i + 1], (k + 1) / n); post(a, over(-0.2), over(2.02), 0.07, "#4f5557"); tube(a, b, over(1.98), over(1.98), 0.035, "#8b9294"); tube(a, b, over(1), over(1), 0.02, "#8b9294"); } } }
+
+  // five small street trees between the barriers and the wire
+  for (const [x, z, h, w] of [[-1173, 229.5, 4.3, 3], [-1171.4, 219, 7.2, 3.2], [-1169, 209, 4.2, 3], [-1167.2, 200, 3.5, 2.8], [-1164.3, 186.5, 3.5, 2.6]]) { const y = g(x, z), leaf = ["#5f7d3f", "#6f8d4a", "#557238"]; bar([x, y - 0.2, z], [x, y + h * 0.5, z], 0.07, 0.05, 4, "#86796a"); lump(x, y + h * 0.6, z, w * 0.45, h * 0.27, w * 0.45, 7, 3, leaf, 0.16); lump(x + w * 0.13, y + h * 0.83, z - w * 0.1, w * 0.27, h * 0.19, w * 0.27, 6, 3, leaf, 0.16); }
+
   // ---- in the yard: the site office and the roof along its front, a heap of dirt
   use(line([-1137.55, 80.07], [-1132.05, 83.64]), () => { const y = Math.max(g(-1137.5, 80), g(-1132, 83.6), g(-1130.4, 81.2), g(-1136, 77.6)) + 0.12, T = y + 2.9; box(0, 6.56, y - 0.6, T, -2.9, 0, "#d9dbdb", "u"); pic(0, 6.56, y, y + 2.85, 0.02, A.office); use(line(on(line([-1137.55, 80.07], [-1132.05, 83.64]), 6.56, 0), on(line([-1137.55, 80.07], [-1132.05, 83.64]), 6.56, -2.9)), () => pic(0, 2.9, y, y + 2.85, 0.02, A.ribs));
     box(-3.4, 6.8, T + 0.24, T + 0.32, -0.4, 3.1, "#c5c9ca"); box(-10, -3.6, T - 0.42, T - 0.34, -0.2, 3.3, "#bcc0c1"); for (const x of [-9.8, -6.7, -3.7]) box(x, x + 0.1, y - 0.5, T - 0.42, 3.05, 3.15, "#8f9496", "ut"); for (const x of [-0.4, 3, 6.4]) box(x, x + 0.1, y - 0.5, T + 0.24, 2.85, 2.95, "#8f9496", "ut"); box(-8.6, -5.4, y - 0.4, y + 1.7, 0.1, 1.5, "#4b5350", "u"); });
@@ -109,9 +120,10 @@ function site(K, m, kit, A) {
   for (const z of [132.4, 175.2, 177.5, 179.7, 182]) post([xAt(TRACKSIDE, z), z], over(-0.2), over(2.1), 0.1, WHITE);
 
   // ---- the white steel that will hold the new bridge up, all to one level. A frame from its south end a to its north end b: two legs or one, and a deep beam
-  const frame = (a, b, fn) => use(line(a, b), () => fn(len(a, b), Math.min(g(...a), g(...b)) - 0.4)), leg = (x0, x1, f0, f1, lo, T) => { const o = 0.42, S = (x, y, s) => K.at(x, y, s * o); q4(S(f0, lo, 1), S(f1, lo, 1), S(x1, T, 1), S(x0, T, 1), WHITE); q4(S(f1, lo, -1), S(f0, lo, -1), S(x0, T, -1), S(x1, T, -1), shade(WHITE, 0.88)); q4(S(f0, lo, -1), S(f0, lo, 1), S(x0, T, 1), S(x0, T, -1), shade(WHITE, 0.9)); q4(S(f1, lo, 1), S(f1, lo, -1), S(x1, T, -1), S(x1, T, 1), shade(WHITE, 0.9)); up4(S(x0, T, 1), S(x1, T, 1), S(x1, T, -1), S(x0, T, -1), WHITE); }, T = 19.2;
-  const beam = (x0, x1, d) => box(x0, x1, T - d, T - 0.006, -0.4, 0.4, WHITE, "lr"), lugs = xs => { for (const x of xs) box(x, x + 0.7, T, T + 0.1, -0.3, 0.3, "#c9ccca", "u"); };
-  frame([-1158.28, 147.65], [-1157.44, 142.96], (L, lo) => { leg(L - 0.86, L, L - 0.86, L + 0.34, lo, T); beam(0, L - 0.86, 0.75); q4(K.at(0, T - 0.75, -0.4), K.at(0, T - 0.75, 0.4), K.at(0, T, 0.4), K.at(0, T, -0.4), shade(WHITE, 0.9)); lugs([0.08, L - 0.8]); });
+  const BRIGHT = rgb(WHITE).map(v => v * 1.7), DULL = BRIGHT.map(v => v * 0.82);  // (white paint you see from its shaded side: plain white came out grey)
+  const frame = (a, b, fn) => use(line(a, b), () => fn(len(a, b), Math.min(g(...a), g(...b)) - 0.4)), leg = (x0, x1, f0, f1, lo, T) => { const o = 0.42, S = (x, y, s) => K.at(x, y, s * o); quad(S(f0, lo, 1), S(f1, lo, 1), S(x1, T, 1), S(x0, T, 1), BRIGHT); quad(S(f1, lo, -1), S(f0, lo, -1), S(x0, T, -1), S(x1, T, -1), BRIGHT); quad(S(f0, lo, -1), S(f0, lo, 1), S(x0, T, 1), S(x0, T, -1), DULL); quad(S(f1, lo, 1), S(f1, lo, -1), S(x1, T, -1), S(x1, T, 1), DULL); up4(S(x0, T, 1), S(x1, T, 1), S(x1, T, -1), S(x0, T, -1), WHITE); }, T = 19.2;
+  const beam = (x0, x1, d) => { const [y0, y1] = [T - d, T - 0.006], C = (x, y, o) => K.at(x, y, o); quad(C(x0, y0, 0.4), C(x1, y0, 0.4), C(x1, y1, 0.4), C(x0, y1, 0.4), BRIGHT); quad(C(x1, y0, -0.4), C(x0, y0, -0.4), C(x0, y1, -0.4), C(x1, y1, -0.4), BRIGHT); up4(C(x0, y1, -0.4), C(x1, y1, -0.4), C(x1, y1, 0.4), C(x0, y1, 0.4), WHITE); dn4(C(x0, y0, -0.4), C(x1, y0, -0.4), C(x1, y0, 0.4), C(x0, y0, 0.4), "#b9bdbd"); }, lugs = xs => { for (const x of xs) box(x, x + 0.7, T, T + 0.1, -0.3, 0.3, "#c9ccca", "u"); };
+  frame([-1158.28, 147.65], [-1157.44, 142.96], (L, lo) => { leg(L - 0.86, L, L - 0.86, L + 0.34, lo, T); beam(0, L - 0.86, 0.75); quad(K.at(0, T - 0.75, -0.4), K.at(0, T - 0.75, 0.4), K.at(0, T, 0.4), K.at(0, T, -0.4), DULL); lugs([0.08, L - 0.8]); });
   for (const [a, b] of [[[-1161.7, 147.29], [-1160.95, 142.79]], [[-1171.17, 146.48], [-1170.45, 142.18]]]) frame(a, b, (L, lo) => { leg(0, 0.86, 0, 0.86, lo, T); leg(L - 0.86, L, L - 0.86, L, lo, T); beam(0.86, L - 0.86, 0.85); lugs([0.08, L - 0.78]); });
   frame([-1193.25, 144.92], [-1192.7, 141.0], (L, lo) => { leg(0, 0.7, -0.26, 0.7, lo, T); beam(0.7, L, 0.65); });
 
@@ -147,12 +159,12 @@ export function install(T, m, { kit }) {
   const draw = () => { const K = kit.kit(m); K.piece(() => K.raise(0, () => site(K, m, kit, A ??= pictures(kit)))); H?.remove?.(); H = m.addParts(K.out); seen = probe(); };
   draw();
   // Go to and the map's tag put you on the concrete by the gate, looking at the sign with the station behind it, and say it's shut
-  const s = m.spots?.()?.find(q => q.id === "station"); if (s) { s.what = SAYS; s.stand = { x: -1131.4, z: 101, yaw: Math.atan2(-1131.4 + 1137, 101 - 105.8), pitch: 0.05 }; }
+  const s = m.spots?.()?.find(q => q.id === "station"); if (s) { const yaw = Math.atan2(-1131.4 + 1137, 101 - 105.8); s.what = SAYS; s.stand = { x: -1131.4, z: 101, yaw, pitch: 0.05 }; s.look = [-1131.4, 101, yaw]; }
   // the gravel, where you'd stand on it
-  const floor = (x, z, g) => x > -1182 && x < -1126 && z > 62 && z < 268 && inside(YARD, x, z) ? g + 0.09 : g;
+  const floor = (x, z, g) => x > -1182 && x < -1126 && z > 62 && z < 264 && inside(YARD, x, z) ? g + 0.09 : g;
   // you can't go in: the barriers, the fences and the gate, then the line between the yard and the tracks where it's fenced. And what's solid behind them
   const walls = C => { const run = (P, t) => { for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / l * t / 2, z = (b[0] - a[0]) / l * t / 2; C.polygon([[a[0] + x, a[1] + z], [b[0] + x, b[1] + z], [b[0] - x, b[1] - z], [a[0] - x, a[1] - z]]); } }, box = (F, x0, x1, o0, o1) => C.polygon([kit.on(F, x0, o0), kit.on(F, x1, o0), kit.on(F, x1, o1), kit.on(F, x0, o1)]);
-    run(BARRIER, 0.62); run([[-1134.87, 110], [-1133.3, 107.15]], 0.6); run(FENCE, 0.16); run(SERVO, 0.16); run(TRACKSIDE.slice(0, 5), 0.16); run([[-1161.2, 147.8], [-1162.95, 168.2]], 0.16); run([[-1163.4, 171.7], [-1163.75, 174]], 0.16);
+    run(BARRIER, 0.62); run([[-1134.87, 110], [-1133.3, 107.15]], 0.6); run(FENCE, 0.16); run(SERVO, 0.16); run(TRACKSIDE.slice(0, 5), 0.16); run(SOUTH, 0.16); run(WIRE, 0.16); C.polygon([[-1176.55, 267.4], [-1175.5, 267.4], [-1175.4, 268.4], [-1176.4, 268.55]]); run([[-1161.2, 147.8], [-1162.95, 168.2]], 0.16); run([[-1163.4, 171.7], [-1163.75, 174]], 0.16);
     C.polygon(P3ALL); C.polygon(PAD); box(kit.line([-1137.55, 80.07], [-1132.05, 83.64]), -8.6, 6.56, -2.9, 0.1); box(kit.line([-1167.4, 95.3], [-1167.0, 87.7]), 0, 7.61, -2, 0);
     for (const [a, b, legs] of [[[-1158.28, 147.65], [-1157.44, 142.96], [3.9]], [[-1161.7, 147.29], [-1160.95, 142.79], [0, 3.7]], [[-1171.17, 146.48], [-1170.45, 142.18], [0, 3.5]]]) for (const x of legs) box(kit.line(a, b), x, x + 0.86, -0.42, 0.42);
     for (const z of POSTS) { const x = mix(-1168.5, -1170.4, (z - 83) / 51); C.polygon([[x + 0.2, z - 0.2], [x + 0.2, z + 0.2], [x - 1.95, z + 0.2], [x - 1.95, z - 0.2]]); } };
