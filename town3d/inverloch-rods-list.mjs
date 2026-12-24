@@ -4,7 +4,7 @@ import { placesKit } from "./inverloch-kit.mjs?v=6";
 import * as church from "./inverloch-church.mjs?v=6";
 import * as lane from "./inverloch-lane.mjs?v=6";
 import * as inlet from "./inverloch-inlet.mjs?v=7";
-import * as school from "./inverloch-school.mjs?v=5";
+import * as school from "./inverloch-school.mjs?v=6";
 import * as bp from "./inverloch-bp.mjs?v=5";
 import * as bowls from "./inverloch-bowls.mjs?v=4";
 import * as yacht from "./inverloch-yacht.mjs?v=4";
@@ -12,7 +12,7 @@ import * as scouts from "./inverloch-scouts.mjs?v=4";
 import * as cfa from "./inverloch-cfa.mjs?v=4";
 import * as arcade from "./inverloch-arcade-front.mjs?v=2";
 import * as netball from "./inverloch-netball.mjs?v=2";
-import * as skate from "./inverloch-skate-corner.mjs?v=1";
+import * as skate from "./inverloch-skate-corner.mjs?v=2";
 
 export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate };
 const all = Object.values(PLACES);
