@@ -9,7 +9,8 @@ what is there and at which station; this sets it out from the model's own lanes,
 
 What it makes, in model metres: arrows [x, z, the way it travels (x, z), the side it turns to (x, z)]; lines [kind, [x, z, ...]], the kinds
 as in app.html's BEAU_PAINT (0 solid, 1 short dashes, 2 lane dashes, 3 stop line, 4 crossing, 5 give way); bare, where the model leaves
-its own paint off: [metres either side, [x, z, ...]]."""
+its own paint off: [metres either side, [x, z, ...]]; legs, the same for the two side streets at Durack Street, by name; patches, the red ones
+there: [x, z] for each of four corners (real.py's LEGS). An arrow's seventh number is 1 if it's straight on as well as a turn."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import common as K
 import json, numpy as np
 from scipy.ndimage import gaussian_filter1d
@@ -44,6 +45,20 @@ def thin(P, tol=0.02):
         if h[i] > tol: keep.append(a + 1 + i); todo += [(a, a + 1 + i), (a + 1 + i, b)]
     return P[sorted(set(keep))]
 flat = lambda P: [round(float(v), 2) for v in np.asarray(P).ravel()]
+DIGITS = {'5': [[0, 1, 1, 1], [0, 1, 0, .55], [0, .55, 1, .55], [1, .55, 1, 0], [1, 0, 0, 0]], '0': [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]]}   # strokes, each [across, up, across, up]
+def leg_paint(add, arrows):
+    """The junction with Durack Street and Pampas Street: their lines, arrows and red patches (real.LEGS)."""
+    legs, patches = {}, []
+    for name, L in real.LEGS.items():
+        a, b = np.array(L['at'], float); d = (b - a) / np.hypot(*(b - a)); left = np.array([d[1], -d[0]]); P = lambda q: [a + d * u + left * v for u, v in np.reshape(q, (-1, 2))]
+        for q in L['solid'] + L['dash']: add(0, P(q))
+        if L['stop']: add(3, P(L['stop']))
+        for u, v, side, on in L['arrows']:          # (they face the junction, so their left is the way out's right)
+            arrows.append([round(float(c), 3) for c in (*P([u, v])[0], *-d, *(-left if side == 'l' else left))] + ([1] if on else []))
+        patches.append([round(float(c), 2) for c in np.ravel(P(L['red']))]); legs[name] = [1.0, flat(P([0, 0, L['bare'], 0]))]
+    for q in real.LEG_CROSS: add(4, np.reshape(q, (-1, 2)))
+    for q in real.GUIDES: add(6, np.reshape(q, (-1, 2)))
+    return legs, patches
 def make(world, edges):
     lines, arrows = [], []; add = lambda kind, P: lines.append([kind, flat(thin(P))])
     along = lambda a, b, o: np.array([world(s, o(s)) for s in np.r_[np.arange(a, b, 0.5), b]])
@@ -71,7 +86,7 @@ def make(world, edges):
         for s in mine:
             c = (o(s) + edge(s, -hd)) / 2; p = world(s, c); d = world(s + 0.5, c) - world(s - 0.5, c); d /= np.hypot(*d); n = np.array([-d[1], d[0]])
             arrows.append([round(float(v), 3) for v in (*p, *(d * hd), *(n * hd))])
-    assert len(arrows) == len(real.ARROWS), 'an arrow with no turn lane'
+    assert len(arrows) == len(real.ARROWS), 'an arrow with no turn lane'     # (before the side streets' are added)
     # across the gaps in the median, from line to line: a turn lane's where it has one there, or the one along the median's edge
     for a, b in real.OPEN:
         for hd in (1, -1):
@@ -87,7 +102,7 @@ def make(world, edges):
         if nm == beau or cls not in (2, 3) or fl & 3 or w < 46 or len(pts) < 4: continue
         p = np.array(pts, float).reshape(-1, 2) / 10; name = t['names'][nm] if nm >= 0 else ''
         on = [min(raw[hd].query(e)[0] for hd in raw) < 1.5 for e in (p[0], p[-1])]
-        if not any(on) or all(on) or name == 'Bohain Street': continue     # (a piece across the median; Bohain Street's are MOO_CORNER's)
+        if not any(on) or all(on) or name == 'Bohain Street' or real.LEGS.get(name, {}).get('stop'): continue     # (a piece across the median; Bohain Street's are MOO_CORNER's; Durack Street's is in LEGS)
         if on[0]:
             if fl & 4: continue                                             # (one way, away from the main road)
             p = p[::-1]
@@ -102,6 +117,13 @@ def make(world, edges):
         a, b = (-w / 2 + 0.3, w / 2 - 0.3) if fl & 4 else (0.15, w / 2 - (0.3 if lights else -0.6))
         add(3 if lights else 5, [r[i] + tan * a / sk, r[i] + tan * b / sk])
         print('  %-20s %s at %6.1f  %s' % (name, 'E' if hd > 0 else 'W', st, 'stop line' if lights else 'give way'))
+    legs, patches = leg_paint(add, arrows)
+    for word, st, hd in real.WORDS:                  # in the middle of each lane (1.7 m either side of the lane line), read by whoever's driving: 3.6 m tall, 0.8 m a digit
+        for lane_ in (-1.7, 1.7):
+            for i, c in enumerate(word):
+                x0 = (i - (len(word) - 1) / 2) * 1.1 - .4; at = lambda q, y: world(st + hd * (y - .5) * 3.6, float(off(hd, st + hd * (y - .5) * 3.6)) + lane_ + hd * (x0 + q * .8))
+                for q in DIGITS[c]:
+                    p, r = at(q[0], q[1]), at(q[2], q[3]); e = (r - p) / np.hypot(*(r - p)) * 0.1; add(7, [p - e, r + e])      # (half its width on at each end, so the corners are square)
     bare = [[9.0, flat(thin(LANES[hd][0], 0.3))] for hd in LANES]
     bare += [[1.5, flat(axis.W[i])] for i in axis.W if t['roads'][i][3] < 55]      # (Beaudesert Road's own one lane slips: no lane line)
-    return dict(arrows=arrows, lines=lines, bare=bare)
+    return dict(arrows=arrows, lines=lines, bare=bare, legs=legs, patches=patches)

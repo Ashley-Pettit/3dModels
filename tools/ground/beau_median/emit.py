@@ -6,7 +6,7 @@ num = lambda v: ('%.2f' % v).rstrip('0').rstrip('.') if isinstance(v, float) els
 beau = '[' + ','.join('[' + ','.join('[' + ','.join(num(v) for v in q) + ']' for q in isl['xz']) + ']' for isl in D['islands']) + ']'
 trees = '[' + ','.join('[' + ','.join(num(v) for v in q) + ']' for q in D['trees']) + ']'
 rows = lambda L: '[' + ','.join('[%s,[' % num(d) + ','.join(num(v) for v in xz) + ']]' for d, xz in L) + ']'
-marks = '{arrows:[' + ','.join('[' + ','.join(num(v) for v in q) + ']' for q in D['arrows']) + '],lines:' + rows(D['lines']) + ',bare:' + rows(D['bare']) + '}'
+marks = '{arrows:[' + ','.join('[' + ','.join(num(v) for v in q) + ']' for q in D['arrows']) + '],lines:' + rows(D['lines']) + ',bare:' + rows(D['bare']) + ',legs:{' + ','.join('"%s":%s' % (k, rows([v])[1:-1]) for k, v in D['legs'].items()) + '},patches:[' + ','.join('[' + ','.join(num(v) for v in q) + ']' for q in D['patches']) + ']}'
 a = s.index("  const MOO_BEAU = "); b = s.index("\n", a)
 for name in ("  const MOO_BEAU_TREES = ", "  const MOO_BEAU_MARKS = "):
     if s[b + 1:].startswith(name): b = s.index("\n", b + 1)
