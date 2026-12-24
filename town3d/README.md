@@ -5278,7 +5278,12 @@ Medium.
 | Moorooka Medium | 106, 520,000 | 72, 452,000 |
 | Logan Medium | 40, 708,000 | 25, 629,000 |
 
-Ultra is untouched. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
+**Two Ultras** (Ash, 25 December 2026: "I want a new graphics setting. Ultra with high quality shadows. This should be what it is today ... A mobile should not be able to select this. Then create ultra
+standard. On ultra standard, I want the shadows to use the lighter shadows from medium/high"). Inverloch's Ultra on a phone took 413 MB of the graphics chip while it opened, 128 of them for shadows, and his iPhone died opening it
+(the crash notes, 24 and 25 December). *Ultra standard* takes 292. To the model both are `ultra`: the page only tells it how big the picture for the shadows is (`anUltraShadow`: High's 2048 on a computer, Medium's 1024 on a phone), and
+`T.pair.lock` is `"ultra"` for both, so ask that, not `initialPreset`. A phone saved on Ultra is moved to Ultra standard (`invGraphics`), and *Ultra with high quality shadows* isn't in its list. Tests: `tools/test-inverloch-ultra.mjs`.
+
+Ultra with high quality shadows is as it was. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
 middle of a game.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
