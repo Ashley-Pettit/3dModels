@@ -37,9 +37,10 @@ LAWN, ASPH, CONC, OTHER = 0, 1, 2, 3
 WIDE, FAR, PAD = (2., 12.5), 4.5, 2.4                                           # how wide a crossing is, how far in a driveway goes, and one that stops at a garage
 ACROSS, BACK = (2., 8.5), (3.2, 3.6, 4.)                                        # behind a footpath that's against the kerb: how wide, and where to look
 INSET = .25
-# crossings that a piece of the town lays over the verge itself, so the ground plan hasn't got them: where one comes out to the kerb, and how wide it is there. 106 and 108 Beaudesert Road
-# (moorooka-lots.mjs)
-LAID = [(-198.4, -477.7, 5.6), (-195.6, -462.9, 5.6)]
+# crossings that a piece of the town lays over the verge itself, so the ground plan hasn't got them: where one comes out to the kerb, and how wide it is there. All moorooka-lots.mjs's: 106
+# and 108 Beaudesert Road, the ward office at 122 and Snap Fitness off Mayfield Road. Then two of its car parks that you drive into over a footpath against the kerb, with nothing laid: the
+# chemist's off Pampas Street, and behind 148 to 160 off Wall Street
+LAID = [(-198.4, -477.7, 5.6), (-195.6, -462.9, 5.6), (-177.8, -363.4, 6.3), (-40, -190.5, 8.3), (-166.3, -443.5, 7), (-105, -296.3, 6)]
 
 T = json.loads((TOWN / "town.json").read_text(encoding="utf-8"))
 SX, SZ = T["meta"]["size"]
