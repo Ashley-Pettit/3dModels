@@ -6402,3 +6402,57 @@ From Ash's plan of 24 December ("The station, clubs and schools up close"). The 
 - **A place can say which way Go to faces you:** `look` ([x, z, yaw]) on one of the model's spots, here set by the piece (`G.places` in `app.html`). Without one it keeps the way you were facing.
 - **The fill under the span is a guess at its edges.** The model's land there is 3 to 4 m lower than the real yard, which has been filled since the survey.
 - **When it reopens** the measurements for the finished station aren't in here. The project's scale plan fits the town to about half a metre, and its platform faces sit 1.5 to 3 m from the model's two tracks.
+
+## Inverloch: Paperplay's end wall, and people round the new buildings (25 December 2026)
+
+Ash, with a picture from his phone: "This wall appears bugged and on pavement. Also fix the people's walk paths around the new buildings".
+
+- **The wall** (`PAPER` in `inverloch-inlet.mjs`, facing the empty block at 10 A'Beckett Street) was set 27 cm inside the building at the street end, so the old plain wall showed through its first 9 m and hid two of the
+  newspapers' signs, and it began 1.3 m in front of the shopfront, on the footpath. It runs along the building's real side now, from the shopfront's face to its back corner, with an end to it at the street.
+- **The people's paths** (`inverloch-walks.json`) were worked out before the church, the lane, Inlet, the school and the BP were built. They went through Inlet's bin stands, Paperplay's wall and the church's garden, and there were
+  none past the school or the BP. Worked out again: 758 walks, and what's in people's way (trees aside) is down from 49 places and 54 m to 30 places and 30 m, all but two 20 cm brushes there before and none of it at the new buildings: a third is the walk by the RACV resort.
+  - `inverloch_surfaces.js` reads 160 m further north, as far as the school and the roundabout. It takes the people out first (somebody standing on the church's drive left a gap in it), and `LEAVE` keeps walks out of the BP's forecourt, the
+    school's garden beds, the roundabout and the plants behind the arcade.
+  - `inverloch_walks.py`: `mend` joins two dead ends up to 4.5 m apart where the paving carries on between them, and a spot where several lines end goes to one join only. They came apart, so people turned back in the middle of a path.
+  - `inverloch_steps.js` takes the people out too. Somebody's shoes were read as paving, and whoever came past next was 26 cm up in the air.
+- **The model's own people** join the nearest walk from up to 30 m off, not 8 (`far` in `townWalkers`). 103 of the 162 in the streets had none that near, and paced about on the grass, seven of them across from the school and by the BP. In streets
+  with no footpath they still do.
+- **`tools/walkers/inverloch_blocked.js`** (new) goes along every walk in a running page and lists whatever is drawn or solid in the way. Run it after building anything beside a footpath.
+- Nothing more loads, and nothing runs that didn't: the walks file is the same size to within a few KB.
+
+Tests: `tools/test-inverloch-walks.mjs`, `tools/test-inverloch-rods-list.mjs`.
+
+## Moorooka's playgrounds (`moorooka-playgrounds.mjs`, 24 December 2026)
+
+Ten parks, each laid out as it is: Pegg's Park and Alexander Park in most detail, then the Lions picnic ground, Moorooka Playground Park, Moolabin, Tonks Street,
+Poinciana, Veterans, Feldt Street and Tennessee Avenue. (Muriel Avenue, Stimpson, John Bright Street and Evans Road are the skate park's piece.) One set of parts (`parts`: towers,
+slides, swings, sails, soft-fall, shelters, fences) is placed again and again in different sizes and colours, then there's a function for each park.
+
+**Where things stand:** measured off Google's satellite view (marked 2026, but it shows no capture date), put on the town's metres by the survey's shelters and Council's taps: right to about 0.5 m
+where you can see the thing from above, 1 to 2 m under trees.
+
+**What they look like:** the newest pictures there are, and nothing from before 2024.
+
+| Park | Pictures |
+| --- | --- |
+| Pegg's | Visitors' photos, January and February 2024; Street View, May 2024 |
+| Alexander | Street View, May 2024. The four posts at each end are from above. The 50 m arc behind the playground shows in the photos, within 5 pixels of where the rules put it |
+| Lions, Poinciana | Street View, September 2026 |
+| Moorooka Playground Park, Moolabin, Tonks Street, Feldt Street | Street View, May 2024 |
+| Veterans, Tennessee Avenue | The satellite view only |
+
+**Guesses:** heights that can't be seen from the street, the backs of the climbing frames, the exact gym machines. At Veterans Park nothing since 2024 shows what's under the sails, so the grey
+tower and swings are stand-ins, plain on purpose. At Tonks Street only posts show under the sail, so there are only posts. At Tennessee Avenue a tree hides most of the circle, and that part's empty.
+Council was putting a frog pond and new turf into Pegg's Park until 21 December 2026: not here, as there's no picture of where.
+
+**Before you change it:**
+- **Budget:** under 20,000 triangles for all ten (19,700 now), and one 512 x 512 picture, for what's mostly holes: the oval's fence, chain-link, rope, and the drawing on a few panels. It's white, so
+  each thing takes its own colour, and it's all in one mesh (`nets`).
+- **The plane** on the oval stays at (-254, 462), and nothing here is within 25 m of it, so the far 50 m arc and the centre square aren't drawn. (The golden helicopter that lands in a
+  different spot each visit can be on the oval too, 30 m clear of all this.)
+- **What the model leaves out:** ten survey boxes (`gone`), two made-up boundary fences that ran through Poinciana's playground (`ownFence`), a few trees that aren't there (`ownTree`), and the rugby
+  posts it puts on any football ground (`clear`: spots it stands nothing on. Posts go by the middle of the ground).
+- A net works out its own size from its corners, so its ropes can't stretch. Sizes typed in by hand had some as thick as pipes.
+- Things that lie on the ground follow it, and lift where it has a crease, so nothing comes through on a phone's ground or a computer's. The test (`tools/test-inverloch-moorooka-playgrounds.mjs`) checks that on
+  the real height map, with the budget and the plane.
+- Go to's spots for these parks are in `moorooka-gps.mjs`. Three moved to face the playgrounds; check them again if you build near one.

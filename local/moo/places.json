@@ -10,6 +10,7 @@
     { "slug": "magic-mile", "name": "The Magic Mile", "what": "Ipswich Road's car yards. Tap to stand among them in 3D.", "at": [-1013.1, -56.5, -1.2, 0.04] },
     { "slug": "luxworth-place", "name": "Luxworth Place", "what": "The little square beside the shops on Beaudesert Road. Tap to stand there in 3D.", "at": [-186.4, -299.6, -2.48, 0.04] },
     { "slug": "toohey-forest", "name": "Toohey Forest", "what": "Bushland on the ridge east of Moorooka, off Toohey Road. Tap to stand among the trees in 3D.", "at": [1475.8, 186.6, 0.8, 0.05] },
+    { "slug": "moorooka-station", "name": "The station", "what": "Moorooka Station, on Ipswich Road. It's shut till late 2027 while it's rebuilt. Tap to stand outside it in 3D.", "at": [-1131.4, 101, 2.279, 0.03] },
     { "slug": "moorooka-square", "name": "Moorooka Square", "what": "The shopping centre, with Woolworths, on Beaudesert Road. Tap to stand across the road from it in 3D.", "at": [-175, -352, 1, 0.03] }
   ]
 }
