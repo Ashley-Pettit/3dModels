@@ -58,6 +58,12 @@ test("in town: the flash never stops, she's put away when you're far off, and it
     eye.x = -318; eye.z = 130; run(300); assert.ok(!gone(set.get(3))); P.dispose(); assert.ok(off); assert.equal(tags.size, 0);
   } finally { performance.now = real; } });
 
+test("from the link to send, the van and Linda are in view all the way round, on a phone held upright", () => {
+  const { at, what } = JSON.parse(read("local/inv/places.json")).places.find(p => p.slug === "pensioners-point"), [x, z, yaw] = at, half = Math.atan(Math.tan(Math.PI / 6) * 390 / 664), look = (a, b) => { const d = Math.atan2(x - a, z - b) - yaw; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); }; assert.ok(/Pensioners Point/.test(what));
+  for (const c of [[1, 2.5], [-1, 2.5], [1, -2.5], [-1, -2.5]]) assert.ok(look(...beside(...c)) < half, "the van"); const c = Math.cos(VAN.h), s = Math.sin(VAN.h);
+  for (let t = 0; t < R.T; t += .25) { const q = R.root(t); assert.ok(look(q.x, q.z) < half, `Linda at ${t} s`); for (let k = .05; k < 1; k += .01) { const u = x + (q.x - x) * k - VAN.x, v = z + (q.z - z) * k - VAN.z; assert.ok(Math.abs(u * c - v * s) > 1.02 || Math.abs(u * s + v * c) > 2.56, `behind the van at ${t} s`); } }
+  assert.ok(app.includes(`"${"Linda and the wildlife van at Pensioners Point"}"`) && app.includes(`Its link to send: /pensioners-point", ${x}, ${z}, ${yaw}, `)); });
+
 test("the app has it, with nothing that listens, fetches or loads a picture once you're playing", () => {
   for (const w of ['import(new URL("inverloch-wildlife.mjs?v=', "townVanDress = wildAsset?.dress || null;", "T.wildlife = wildAsset.install(T, m, {", "T.wildlife?.frame();", "T.wildlife?.dispose(); T.wildlife = null;", "townVanDress ? townVanDress(body) : body", '["Linda and the wildlife van at Pensioners Point"']) assert.equal(app.split(w).length, 2, w);
   assert.ok(app.indexOf("townVanDress = wildAsset?.dress") < app.indexOf("T.wildlife = wildAsset.install"), "the logo's on before a van's made"); const play = src.slice(src.indexOf("export function install(")); assert.ok(!/addEventListener|fetch\(|new Image|setInterval|setTimeout|createElement\("canvas"/.test(play)); });

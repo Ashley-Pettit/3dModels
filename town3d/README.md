@@ -6270,6 +6270,20 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 
 Tests: `tools/test-inverloch-post-office.mjs`. The flicker check round all three says "nothing flickers". Walked round and opened at desktop and phone size in a browser; not tried on a phone.
 
+## Inverloch: Andy the mechanic (25 December 2026)
+
+Ash: "Add Andy the mechanic a vendor out the front of the mechanic near the post office. Give him the car upgrades from moorooka".
+
+- **Where:** `T.invMechanic` in `app.html`, beside `T.invPostie`: out the front of L.A. Auto Service, 66 Dixon Street, on the gravel between its parked cars and the street. He's 8 m in from the street's edge, so nobody driving past
+  sets him talking, and over 6 m from the parked cars, so Get in the car doesn't come up while you're with him (on a phone it sat on the edge of his card).
+- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both. `hi` is what he says first.
+- **Your pick is kept on the device** (`an3d-perks`, `car`), so it's on your car in either town at the same address. A town with an address of its own (inverloch.prime3d.au) keeps its own.
+- **In a car:** pull up beside him, as in Moorooka. Rescue 31 and the fire truck count as cars too, as the upgrades work on them.
+- **`lift`** on a local is how far what's laid where they stand is over the land: his gravel is 9 cm.
+- **Kept light:** one more person, three small pieces, drawn only within 260 m. Nothing more loads, and nothing new listens.
+
+Tests: `tools/test-inverloch-andy.mjs`. Tried on foot and in a car, Rescue 31 and the fire truck, in a browser at desktop and phone size; not on a phone.
+
 ## Moorooka: one town at a time on a phone (24 December 2026)
 
 Ash: "Moorooka just crashed for me during a race". His home-screen app went silent about 13 minutes in, without the note it sends when it's closed or put away, so the phone ended the page. The crash note only
@@ -6849,4 +6863,6 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
   not at a set height; and the ground under her is one smooth line along each walk.
 - **For the sticks:** nothing listens, fetches or loads once you're playing. Every piece is drawn once as the town opens, wherever you are, so nothing's sent to the graphics chip as you walk up. She's
   put away past 170 m.
+- **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
+  road, where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
