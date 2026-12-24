@@ -50,7 +50,7 @@ export function build(K, T, m) {
   // ==== the west building: the gate, a band of iron over it, then the long wall under its deep eaves
   { const F = K.on(WEST[3], WEST[0], B), L = F.L, Z = (u, v, h) => F.X(u, -v, h);
     F.wall("block", BLOCK, [[0, -1.3], [L, -1.3], [L, 2.5], [0, 2.5]], [{ at: [.33, 3.1, -.62, 1.86], d: .24, gap: 0x15171b, jamb: 0x63718a }, { at: [29.45, 33.2, 1.15, 2.1], d: .1, glass: { ...GL, cols: [.25, .5, .75] }, sill: SHADE }]);
-    F.pic("rainbow", .4, 3.03, -.45, 1.79, -.19); for (const q of [[.33, 3.1, 1.79, 1.86], [.33, 3.1, -.5, -.44], [.33, .4, -.44, 1.79], [3.03, 3.1, -.44, 1.79]]) F.box(q[0], q[1], -.21, -.13, q[2], q[3], 0x7f8791);
+    F.pic("rainbow", .4, 3.03, -.45, 1.79, -.19); for (const q of [[.3, 3.13, 1.79, 1.89], [.3, 3.13, -.5, -.44], [.3, .4, -.44, 1.79], [3.03, 3.13, -.44, 1.79]]) F.box(q[0], q[1], -.21, -.13, q[2], q[3], 0x7f8791);
     F.box(-.06, 4.96, -.02, .05, 1.98, 2.36, 0x66738a); F.box(-.12, 4.96, -.05, .13, 2.36, 2.66, NAVY); F.box(-.13, -.02, .02, .13, -1, 2.36, 0xe2e5e4);
     eave(F, 4.96, 33.42, { top: 2.81, w: 2.12 }); for (const u of [6.6, 13.5, 20.6, 28.2, 32.4]) pipe(F, u, 2.81); F.box(9.6, 10.15, .02, .3, 1.88, 2.06, 0xb7bdbd);
     // its west end: cream blocks, dark ones toothed in down the corner, a pale door, two notices
@@ -70,7 +70,7 @@ export function build(K, T, m) {
     // the walls either side, and the roof folding down to the glass from its gutter, which climbs to the long building's
     K.on(at(4.12, -.86), at(4.62, -.45), B).skin("block", BLOCK, [[0, -.6], [.65, -.6], [.65, 3], [0, 2.4]]); K.on(at(-.56, .05), at(-.56, -.43), B).skin("block", BLOCK, [[0, -.6], [.48, -.6], [.48, 2.15], [0, 2.4]]);
     const X = ([u, v, h]) => { const [x, z] = at(u, v); return [x, B + h, z]; }, g0 = [-2, -1.13, 2.81], g1 = [4.5, -1.29, 3.51], f0 = [-2, -1.1, 2.67], f1 = [1, -1.2, 2.99], f2 = [4.5, -1.26, 2.93], G = FOLDS; K.beam(X([g0[0], g0[1] - .02, g0[2] - .07]), X([g1[0], g1[1] - .02, g1[2] - .07]), .07, NAVY); K.quad(K.solid, X(f1), X(f2), X([4.5, -1.29, 3.4]), X([1, -1.21, 3.06]), rgb(NAVY));
-    [[f0, G[0], G[1], 1], [f0, G[1], G[2], .86], [f0, G[2], f1, 1.05], [f1, G[2], G[3], .92], [f1, G[3], G[4], 1.02], [f1, G[4], f2, .84], [f2, G[4], G[5], 1.05], [f2, G[5], G[6], .9]].forEach(([a, b, c, k]) => K.roofed(X(a), X(b), X(c), SOFF, k)); K.roofed(X(f0), X([-2, -.1, 2.12]), X([-.5, -.43, 2.14]), SOFF, .9); K.roofed(X(f2), X(G[6]), X([4.55, -.45, 2.93]), SOFF, .9);
+    [[f0, G[0], G[1], 1], [f0, G[1], G[2], .86], [f0, G[2], f1, 1.05], [f1, G[2], G[3], .92], [f1, G[3], G[4], 1.02], [f1, G[4], f2, .84], [f2, G[4], G[5], 1.05], [f2, G[5], G[6], .9]].forEach(([a, b, c, k]) => K.roofed(X(a), X(b), X(c), SOFF, k, X([1.6, -9, 1]))); for (const q of [[f0, [-2, -.1, 2.12], [-.5, -.43, 2.14]], [f2, G[6], [4.55, -.45, 2.93]]]) K.roofed(...q.map(X), SOFF, .9, X([1.6, -9, 1]));
     K.plate([X(g0), X(g1), X([4.5, 6.9, 3.42]), X([-2, 6.9, 4.85])], ROOF, { t: .1, edge: NAVY, eave: A, skip: [1, 2, 3] }); K.plate([X([-2, 6.9, 4.85]), X([4.5, 6.9, 3.42]), X([4.5, 13.6, 3.3]), X([-2, 14.7, 2.74])], ROOF, { t: .1, edge: NAVY, eave: A, skip: [0, 1, 3] });
     { const H = K.on(EAST[8], WEST[1], B); H.wall("block", BLOCK, [[0, -.8], [H.L, -.8], [H.L, 2.7], [0, 3.2]], [{ at: [.5, H.L - .5, .02, 2.2], d: .08, glass: { ...GL, cols: [.33, .66] } }]); } }
 
@@ -97,7 +97,10 @@ export function build(K, T, m) {
   { const R = RAMPS[2]; for (const f of K.cut(R)) K.up(K.solid, ...f.map(p => [p[0], FLOOR, p[1]]), rgb(0xa09c92)); K.floor(R, FLOOR); }
   // tops of the walls over the door's floor, as the photos have them
   const low = (a, b, ha, hb, hex, o) => K.low(at(...a), at(...b), B + ha, B + hb, hex, { top: CAP, ...o });
-  [.35, 1.08, 1.08, 1.06, .95, .74].reduce((a, b, k) => { low(LAWN[k - 1], LAWN[k], a, b, CONC); return b; }); low(INNER[0], INNER[1], .34, .84, CONC); low(INNER[1], INNER[2], .84, 1.12, WHITE); low(LEAVES[0], LEAVES[1], 1.08, .84, WHITE);
+  // (the west ramp is only a metre wide where it meets the doors, so the walls either side stop you 30 cm short of their ends there: you don't catch on the corner)
+  const stop = (a, b, s, e) => { const l = line(at(...a), at(...b)); K.wallIn(four(l, s, l.L - e, -.1, .1)); };
+  [.35, 1.08, 1.08, 1.06, .95, .74].reduce((a, b, k) => { low(LAWN[k - 1], LAWN[k], a, b, CONC, { solidWall: k > 2 }); return b; }); low(INNER[0], INNER[1], .34, .84, CONC); low(INNER[1], INNER[2], .84, 1.12, WHITE, { solidWall: false });
+  stop(LAWN[0], LAWN[1], 0, .3); stop(LAWN[1], LAWN[2], .3, 0); stop(INNER[1], INNER[2], 0, .3); low(LEAVES[0], LEAVES[1], 1.08, .84, WHITE);
   // the name: on the lawn's side of the two walls that meet by the door
   { const F = k => K.on(at(...LAWN[k]), at(...LAWN[k + 1]), B), o = .112, [W, C, E] = [F(0), F(2), F(3)]; W.pic("inverlo", W.L - 2.55, W.L - .45, .4, .74, o); C.pic("primary", .06, C.L - .04, .44, .78, o); E.pic("school", .12, 2.2, .44, .78, o); }
   { const G = K.on(at(...LEAVES[0]), at(...LEAVES[1]), B); K.pic("leaves", G.X(.1, .112, .02), G.X(G.L - .1, .112, -.2), G.X(G.L - .1, .112, .83), G.X(.1, .112, 1.05)); }

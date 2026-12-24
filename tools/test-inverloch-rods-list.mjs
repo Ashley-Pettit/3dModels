@@ -35,7 +35,7 @@ test("a photo's colour comes out of the town's light as itself, near enough: lig
   for (const c of [[.35, .26, .17], [.07, .07, .08], [.33, .43, .38]]) { const w = paint(c, 0), g = paint(c, 1); w.forEach((v, i) => assert.ok(v > g[i] && v > c[i] && v <= 2.601, `${w}`)); } assert.ok(paint([.9, .9, .9], 0, 1).every(v => v <= 1));
 });
 test("the model leaves out only what these stand in for, and nothing it needs goes with the trees", () => {
-  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [21, 311, 312]);
+  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 311, 312]);
   const convex = r => { let s = 0; return r.every((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-6) return true; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); return true; }); };
   assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(!inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }
   const [a, b] = clear([[0, 0], [10, 0], [10, 10], [0, 10]], [5, 5]).map(c => c.latLon.map(metres)); assert.ok(Math.abs(area(a) + area(b) - 92) < .1 && !inside(a, 5, 5) && !inside(b, 5, 5));
@@ -52,5 +52,17 @@ test("Inlet stands back behind its tables, with the footpath clear outside them"
   const { FRONT, YARD, TOWER } = P.inlet, F = line(...FRONT), shop = rings[16]; assert.ok(inside(shop, ...F.at(5, -.6)) && !inside(shop, ...F.at(5, .6)), "the building's front is where it's drawn"); for (const [u, o] of TOWER) assert.ok(!inside(shop, ...F.at(u, o)), "the tower's posts are out in the open"); for (const p of YARD) assert.ok(!onStreet(...p, 1.5), p.join());
   const out = Math.max(...TOWER.map(t => t[1])) + .06; for (let u = 0; u < 11; u += .5) { let o = out; while (o < 12 && !onStreet(...F.at(u, o))) o += .1; assert.ok(o - out > 2, `${(o - out).toFixed(1)} m past the tower at ${u}`); }
   assert.match(app, /if \(q\.inlet && globalThis\.anOwnInlet\) return;/);
+});
+// (how far a place is from the nearest thing that stops you: you're stopped 35 cm off)
+const room = (x, z) => Math.min(...B.walls.map(r => inside(r, x, z) ? 0 : toLine([...r, r[0]], x, z))), along = (pts, step = .1) => pts.slice(1).flatMap((b, i) => { const a = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({ length: n }, (_, k) => [0, 1].map(j => a[j] + (b[j] - a[j]) * (k + 1) / n)); });
+test("you can walk up both ramps to the school's doors", () => {
+  const { at, WEST, EAST } = P.school; for (const [side, pts] of [["west", [[-13, -12], [-10.1, -9.4], [-5.2, -4.1], [-.65, -1.1], [.3, -.95], [1.6, -.75]]], ["east", [[18, -12], [13, -7.6], [6.5, -4], [3.6, -2.2], [1.8, -1.4]]]]) for (const p of along(pts.map(q => at(...q)))) assert.ok(room(...p) > .4, `${side}: ${room(...p).toFixed(2)} m at ${p.map(v => v.toFixed(1))}`);
+  for (const r of [WEST, EAST]) for (const p of r) assert.ok(!onStreet(...p, 3), p.join());
+});
+test("there's room to fill up at the BP, and nothing of it stands on the street", () => {
+  const { at, ISLANDS, ALONG, HOUSE, HOME, ICE, STORE, RAIL } = P.bp, lane = u => [-4, 8].map(t => at(u + ALONG[0] * t, ISLANDS[0][1] + ALONG[1] * t));
+  for (const [i, u] of [(ISLANDS[0][0] + ISLANDS[1][0]) / 2, (ISLANDS[1][0] + ISLANDS[2][0]) / 2, ISLANDS[2][0] + 3.5].entries()) for (const p of along(lane(u), .5)) assert.ok(room(...p) > 1.4, `lane ${i + 1}: ${room(...p).toFixed(2)} m at ${p.map(v => v.toFixed(1))}`);
+  for (const p of RAIL) assert.ok(inside(P.bp.GARDEN, ...p), `the rail's out of its garden at ${p}`); for (const r of [HOUSE, HOME, ICE, STORE]) for (const p of r) { assert.ok(!onStreet(...p, 1.5), p.join()); rings.forEach((q, i) => assert.ok(P.bp.gone(...mid(q)) || !inside(q, ...p), `${p} is in building ${i}`)); }
+  assert.match(app, /globalThis\.anOwnServo = !!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOwnServo||b3("), "the town still draws the one it made up");
 });
 test("the app loads them, and has the old ones to fall back on", () => { assert.match(app, /inverloch-rods-list\.mjs\?v=\d+/); assert.match(app, /anOwnChurch = globalThis\.anOwnInlet = !!rodAsset/); assert.match(app, /if \(!globalThis\.anOwnChurch\) pave/); const l = read("town3d/inverloch-rods-list.mjs"); for (const k of Object.keys(P)) assert.match(l, new RegExp(`import \\* as ${k} from "\\./inverloch-[\\w-]+\\.mjs\\?v=\\d+"`)); });
