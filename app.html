@@ -20897,7 +20897,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -27118,6 +27118,8 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["For sale signs in the agents' colours", "Williams Street: a yellow Ray White sign beside a light blue @realty one. Red is Stockdale & Leggo, dark blue Barry Plant, black the smaller agencies and green a sale by the owner. Tap a sign and its card says who it's listed with. The pins match: Layers, then For sale", -21, -508, -0.623, -0.03],
+    ["Kids at the skate park", "One rolls the length of the park and back over the stepped box, with a hop off the end and a kick turn at each ramp. Watch for a minute", -191.5, -445.4, 1.14, -.06],
+    ["And one in the half pipe", "The far end, between the two quarter pipes: up one side, back down and up the other, without turning round", -214, -461.3, 2.16, -.06],
     ["The primary school's name, in one piece", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL runs round the wall's two bends, bigger and nearer the top, as it does in Rod's photos. A step in the wall that isn't there split it INVERLO, CH PRIMARY", -160.8, -640.8, -.45, -.02],
     ["Nobody's buried by the oval", "The people watching the footy in front of the Sand Bar stand on the grass bank. They were in it up to their chests", -284, -507, 2.2, .02],
     ["FoodWorks' crossings stay whole", "The white stripes in the car park, and the ones by the doors, are painted on the asphalt itself. From a few metres off, on Ultra on a phone, the asphalt came up through them", -121.9, -407.6, .12, -.12],
