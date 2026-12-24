@@ -270,7 +270,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
 - **24 December 2026: Moorooka's taps, by itself.** Ash: "Apply the same pivot rules from Inverloch to moorooka". The rules were the same already, but Moorooka's model never said how wide its view is, so taps were worked out for 50 degrees
   when it's 60: off the middle of the screen you walked to a spot about a quarter too near it, and the view turned about a quarter less than in Inverloch, where the same thing was put right earlier that day (`m.fov`, in `app.html`). So a tap
-  at the side turns Moorooka's view further than before. No listener, timing or DOM change. **Not confirmed on his iPhone yet: if the stick drops in Moorooka, take this out first.**
+  at the side turns Moorooka's view further than before. No listener, timing or DOM change. Asked whether the sticks hold in Moorooka with it, Ash
+  said on 25 December 2026, 8:01 am: "Stick working atm" (live then: `15c40b0` or `6afee36`, with the night's driveways, kerbs, car parks and places in too). If one drops there after all, this is the first to take out.
 - **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
   21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
   if the stick drops, take this out first.**

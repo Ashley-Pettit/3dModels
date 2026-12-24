@@ -5283,6 +5283,10 @@ standard. On ultra standard, I want the shadows to use the lighter shadows from 
 (the crash notes, 24 and 25 December). *Ultra standard* takes 292. To the model both are `ultra`: the page only tells it how big the picture for the shadows is (`anUltraShadow`: High's 2048 on a computer, Medium's 1024 on a phone), and
 `T.pair.lock` is `"ultra"` for both, so ask that, not `initialPreset`. A phone saved on Ultra is moved to Ultra standard (`invGraphics`), and *Ultra with high quality shadows* isn't in its list. Tests: `tools/test-inverloch-ultra.mjs`.
 
+**Moorooka's two Highs, the same way** (Ash, the same day: "Do the same thing for shadows that an agent is doing for Inverloch now"). Moorooka has no Ultra, so it's High that's two: *High with high quality shadows* is High as it was
+(2048 over 180 m, 32 MB), for computers only, and *High standard* has Medium's shadows (1024 over 110 m, 8 MB). Both are the model's `high` (`anHighShadow`), and `T.pair.lock` is `"high"` for both; `T.pair.chosen` says which, and it's kept
+as `std` in `an3d-moo`. A phone fixed on High is on High standard. Auto on a computer keeps High as it was. From one to the other nothing's built again (`sunSize`). Tests: `tools/test-inverloch-moorooka-highs.mjs`.
+
 Ultra with high quality shadows is as it was. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
 middle of a game.
 

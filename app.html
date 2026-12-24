@@ -13459,7 +13459,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=115", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4e7eec77", "height.png?v=368a72ad", "ground.webp?v=9aaa081c"], ground1k: "ground-1k.webp?v=bcdc67e2", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4e7eec77", "height.png?v=368a72ad", "ground.webp?v=9aaa081c"], ground1k: "ground-1k.webp?v=bcdc67e2", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -13975,6 +13975,12 @@ const handle = async (m, post) => {
     const initialPreset = graphics ? (presets.includes(graphics.preset) ? graphics.preset : "auto") : LV.includes(seen.lock) ? seen.lock : "auto";
     let lock = initialPreset === "ultra-standard" ? "ultra" : initialPreset !== "auto" ? initialPreset : null;
     if (lock === "ultra") NAMES.ultra = PRESET_NAMES[initialPreset];
+    // Moorooka's two Highs, as Inverloch's two Ultras (Ash, 25 December 2026: "Do the same thing for shadows that an agent is doing for Inverloch now"). Its most is High, so High with
+    // high quality shadows is High as it was, for computers only, and High standard is the same High with Medium's lighter shadows (8 MB of the graphics chip, not 32). To the model both
+    // are its "high" (anHighShadow, tools/town/shadows.py); seen.std says which was picked. A phone on High gets High standard. Auto on a computer keeps High as it was
+    const twoHighs = cfg.place === "moo", light = () => twoHighs && lock === "high" && (touch || !!seen.std), HIGHS = ["High with high quality shadows", "High standard"];
+    const nameOf = q => q === "high" && twoHighs && lock === "high" ? HIGHS[+light()] : NAMES[q];
+    const choices = [["auto", "Auto"], ...LV.flatMap(q => q === "high" && twoHighs ? [["high-standard", HIGHS[1]], ...(touch ? [] : [["high", HIGHS[0]]])] : [[q, NAMES[q]]])];
     const manual = !!lock;
     const known = LV.includes(seen.aq) ? clamp(seen.aq) : null;
     // the level it opens on: the fixed one, or what Auto settled on here before, or this device's most. Light first and then that one (as
@@ -14028,6 +14034,7 @@ const handle = async (m, post) => {
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
       globalThis.anUltraShadow = initialPreset === "ultra-standard" ? touch ? 1024 : 2048 : 0;  // (tools/town/shadows.py)
+      globalThis.anHighShadow = light() ? 1024 : 0;  // (and Moorooka's High standard)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
@@ -14314,13 +14321,17 @@ const handle = async (m, post) => {
       } })().catch(() => {});
     // Graphics in Settings: "auto", or a level to hold. A level other than the one showing is built now and swapped in, except in Logan on a
     // phone, where it's from the next time Logan opens (Settings offers to reopen it). Returns "next" then
-    const setGraphics = async choice => {
+    // (from the one High to the other there and then: all that changes is the size of the picture its shadows are drawn on)
+    const sunSize = () => { if (!twoHighs || activeQuality !== "high") return; try { const d = cur.lgDebug?.(), n = light() ? 1024 : 2048; let sun = null; d?.scene?.traverse(o => { if (!sun && o.isDirectionalLight && o.castShadow) sun = o; });
+      if (!sun || sun.shadow.mapSize.x === n) return; sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; d.renderer.shadowMap.needsUpdate = true; cur.invalidate?.(); } catch {} };
+    const setGraphics = async pick => {
       if (!currentTown()) return false;
-      if (choice === "auto") { lock = null; globalThis.anResLock = false; save({ lock: undefined }); settledAt = performance.now(); return true; }
+      const choice = twoHighs && pick === "high-standard" ? "high" : pick;
+      if (choice === "auto") { lock = null; globalThis.anResLock = false; save({ lock: undefined }); sunSize(); settledAt = performance.now(); return true; }
       if (!LV.includes(choice)) return false;
       motion.length = 0;
-      lock = choice; globalThis.anResLock = true; save({ lock: choice }); fullSharp();
-      if (activeQuality === choice && !pendingQuality) return true;
+      lock = choice; globalThis.anResLock = true; save({ lock: choice, ...(twoHighs && choice === "high" ? { std: touch || pick !== choice || undefined } : {}) }); fullSharp();
+      if (activeQuality === choice && !pendingQuality) { sunSize(); return true; }
       if (loganPhone || (mooPhone && !inPlace(choice))) return "next";
       if (pendingQuality) return false;
       const ok = await changeQuality(choice, 0); if (ok) fullSharp(); return ok;
@@ -14328,16 +14339,16 @@ const handle = async (m, post) => {
     // what Settings says: the level showing and how sharp it's drawn, who set it, and what the next visit opens on where that differs
     const graphicsNow = () => {
       const q = pendingQuality || activeQuality, r = sharpness(), name = exploreName(cfg.place);
-      if (pendingQuality) return `Switching to ${NAMES[pendingQuality]}…`;
+      if (pendingQuality) return `Switching to ${nameOf(pendingQuality)}…`;
       const sh = r ? r.max && r.now < r.max - .05 ? `, sharpness lowered to ${r.now.toFixed(1)}× of ${r.max.toFixed(1)}× to keep it smooth` : `, at ${r.now.toFixed(1)}× sharpness` : "";
-      if (lock && lock !== q && !graphics) return `${NAMES[q]} now${sh}. Fixed on ${NAMES[lock]} from the next time ${name} opens.`;
-      let s = lock ? `Fixed on ${NAMES[q]}${sh}.` : `Auto has it on ${NAMES[q]}${sh}.`;
+      if (lock && lock !== q && !graphics) return `${NAMES[q]} now${sh}. Fixed on ${nameOf(lock)} from the next time ${name} opens.`;
+      let s = lock ? `Fixed on ${nameOf(q)}${sh}.` : `Auto has it on ${NAMES[q]}${sh}.`;
       const nxt = !lock && LV.includes(seen.aq) ? clamp(seen.aq) : null;
       if (nxt && nxt !== q) s += ` ${NAMES[nxt]} from the next time ${name} opens.`;
       if (loganPhone && !lock) s += motionText();
       return s;
     };
-    T.pair = { initialPreset, join, presets, PRESET_NAMES, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
+    T.pair = { initialPreset, join, presets, PRESET_NAMES, choices, get chosen() { return light() ? "high-standard" : lock || "auto"; }, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
@@ -27625,6 +27636,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Two Highs: standard, and high quality shadows", "Settings > Graphics > Detail. High standard is High with Medium's lighter shadows, which take a quarter of the memory, and it's what a phone gets. On a computer, High with high quality shadows is the High you had. Moorooka has no Ultra: High is its most", -209.6, -459.4, 1.4, 0.07],
     ["The ward office's forecourt, 122 Beaudesert Road", "Pale concrete now, as in Google's picture from above, with a crossing in from the road at its south end and two bays with their noses to the road", -176, -360.5, -0.852, -0.08],
     ["Snap Fitness's car park, off Mayfield Road", "Six bays along the gym's wall, one of them accessible, two against the house, a garden, and a concrete crossing in from Mayfield Road. Laid out by rule, as we have no picture of its bays", -36, -180.5, 2.373, -0.1],
     ["Parking behind the shops", "Five bays, a garden and a kerb behind 148 to 160 Beaudesert Road, off Wall Street. There are four each behind 182 to 190, Moorooka Mall and the Willow Hotel too. All laid out by rule", -108, -289, -2.678, -0.1],
@@ -65287,18 +65299,18 @@ float anNoise(vec2 p) {
       const go = el("button", "bs-me-go", `Reopen ${name} now`); go.type = "button";
       go.onclick = () => { meClose(); townModelOff(); BS.townRestart = "preset"; setTimeout(() => townModelOpen(true, place), 60); };
       const row = el("label", "", "Detail"), select = el("select");
-      for (const [v, n] of [["auto", "Auto"], ...P.LV.map(q => [q, P.NAMES[q]])]) select.add(new Option(n, v));
-      select.value = P.lock || "auto";
+      for (const [v, n] of P.choices) select.add(new Option(n, v));
+      select.value = P.chosen;
       for (const type of ["keydown", "keyup"]) select.addEventListener(type, e => { if (e.key !== "Escape") { F.held?.delete(e.code); e.stopPropagation(); } });
       const now = graphicsNowLine(() => { go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality)); });
       select.onchange = async () => { const v = select.value; select.disabled = true;
-        if (v !== "auto" && v !== P.quality && !P.oneTown) toast(`Switching to ${P.NAMES[v]}…`, 2600, true);
-        const r = await P.setGraphics(v); select.disabled = false; select.value = P.lock || "auto";
+        if (v !== "auto" && v.replace("-standard", "") !== P.quality && !P.oneTown) toast(`Switching to ${select.selectedOptions[0].text}…`, 2600, true);
+        const r = await P.setGraphics(v); select.disabled = false; select.value = P.chosen;
         if (r === false) toast("Couldn't change the graphics just now. Try again in a moment.", 3000, true);
         now.textContent = P.graphicsNow(); go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality)); };
       row.append(select);
       section.append(el("span", "bs-me-lbl", "Graphics"), row, now,
-        el("p", "", "Auto moves the detail and sharpness up and down to keep it smooth on this device. Pick Low, Medium or High to hold it there."), go);
+        el("p", "", "Auto moves the detail and sharpness up and down to keep it smooth on this device. Pick Low, Medium or High to hold it there." + (P.choices.some(c => c[0] === "high-standard") ? " High standard is High with lighter shadows, which take less memory." : "")), go);
       go.hidden = !(P.oneTown && P.lock && P.lock !== (P.pendingQuality || P.quality));
       return section;
     };
