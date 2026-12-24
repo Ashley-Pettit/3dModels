@@ -228,6 +228,18 @@ lot("The Glade, Ramsey Boulevard north", [(*g(14.3, 4), 0, 1), (*g(22.9, 4), 0, 
 lot("The Glade, Ramsey Boulevard south", [(*g(-.9, 4), 0, 1), (*g(10.3, 4), 0, 2), (*g(10.3, 10.4), .8, 2), (*g(-.9, 10.4), .8, 2)], [row(g(-.6, 10.4), g(10, 10.4), g(5, 0), 4, fill=.75)])
 
 
+# ---- the cars at the BP (24 December 2026, Rod's photos): two bays by the shop, one along the south kerb, and one each side of the middle pumps. Only the cars: the ground and its
+# yellow lines are inverloch-bp.mjs's. b: metres north along the front of the canopy, and back from it; i: along an island towards the shop from its front post, and to its north side
+b = lambda u, v: (round(-48.5 + .1414 * u - .98995 * v, 2), round(-587.4 - .98995 * u - .1414 * v, 2))
+i = lambda n, t, s: b((3.41, 10.43, 17.47)[n] + .287 * t + .958 * s, 2.88 + .958 * t - .287 * s)
+only = dict(tone="gravel", bare=True)
+lot("BP, by the shop", [b(15.15, 20.7), b(21, 20.7), b(21, 14.2), b(15.15, 14.2)], [row(b(15.4, 20.4), b(20.8, 20.4), b(18, 10), 2, w=2.7, fill=1, lines=False)], **only)
+lot("BP, south side", [b(-.95, -5.2), b(-.95, -11.9), b(2.3, -11.9), b(2.3, -5.2)], [row(b(-.8, -5.5), b(-.8, -11.7), b(5, -8), 1, off=.1, side=True, fill=1, lines=False)], **only)
+for n, t, k in ((0, 3.7, 1.95), (2, 3.3, -1.95)):
+    lot("BP, at pumps %s" % ("8 and 11" if n == 0 else "5 and 12"), [i(n, t + .4, k - 1.45), i(n, t + .4, k + 1.45), i(n, t - 6.2, k + 1.45), i(n, t - 6.2, k - 1.45)],
+        [row(i(n, t, k - 1.05), i(n, t, k + 1.05), i(n, t - 9, k), 1, w=2.1, fill=1, lines=False)], **only)
+
+
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
 LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
 def rounded(ring):
@@ -273,7 +285,7 @@ def packed(key, k):
     return np.frombuffer(base64.b64decode(TOWN[key]), np.int16).reshape(-1, k).astype(float)
 
 
-BUILT = [Polygon([(b["p"][i] / 10, b["p"][i + 1] / 10) for i in range(0, len(b["p"]), 2)]).buffer(0) for b in TOWN["buildings"]]
+BUILT = [Polygon([(b["p"][i] / 10, b["p"][i + 1] / 10) for i in range(0, len(b["p"]), 2)]).buffer(0) for b in TOWN["buildings"] if b["k"] != "roof"]  # (a car can stand under a canopy)
 for h in packed("houses", 10):
     c, s, a, b = math.cos(h[4] / 1800 * math.pi), math.sin(h[4] / 1800 * math.pi), h[2] / 20, h[3] / 20
     BUILT.append(Point(h[0] / 4, h[1] / 4).buffer(min(a, b) * .9))
