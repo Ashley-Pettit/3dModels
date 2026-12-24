@@ -28,6 +28,16 @@ Nothing here is downloaded until someone opens a model. `build.py` copies this f
 The Logan map, a whole city with its floods, is in `logan/` with a README of its own. It is opened and flown by the
 same code (the third entry in `TOWNS`).
 
+
+## Where to start (24 December 2026)
+
+Ash: "Create a pick list of places to start with small icons that show a ground view look at the place. Add 6 well known spots". Inverloch's
+start card has six picture buttons (`START_SPOTS` and `spotTiles` in `app.html`): the town centre (where you start anyway), the boat ramp, Eagles
+Nest from its lookout, the skate park, the Environment Centre and the for sale house you can walk into (1 Albatross Drive). They're in Settings too,
+under Go to a place, as the start card isn't shown once you've a name and controls. The pictures (`town3d/start/`, 360 x 240, 42 KB for the six) were
+taken in the town from the very spots, 2.2 m up; if a place changes, take its picture again and raise the `?v=` in `spotTiles`. Another town gets
+them by adding its list.
+
 ## How the app uses them
 
 `app.html` (search for `townModelOpen`; the two models are listed in `TOWNS`) opens the weather's 3D view on the
@@ -5238,6 +5248,18 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 - Not packed: the ground and the streets (long smooth slopes, where it might show), and shapes under 300 corners.
 
 Test: `tools/test-inverloch-pack.mjs`.
+
+## Inverloch: the wheelie bins (24 December 2026)
+
+Ash: "Check the bin colours are correct for Inverloch", "Also bins are inside the concrete in places". Bass Coast Shire has three: dark green with a red lid (landfill), a yellow lid (recycling) and a green lid (food and
+garden, every week); it has no purple glass bin and in March 2026 asked the state not to make it have one (basscoast.vic.gov.au). The green one was missing. Of the 91 lots of bins, 30 stood on the edge of the street and
+33 were 10 to 44 cm down in what's been laid since. `apply_bins` in `tools/lidar/model_lidar.py` (model `?v=41`) brings them back off it, and the app stands them, and the letterboxes, on top once the paving is down.
+
+## Inverloch: the fire truck, to drive (24 December 2026)
+
+Ash: "Make able to drive fire truck". The brigade's pumper was drawn into the fire station (`inverloch-abeckett-top.mjs`); now it's a ride (`TOWN_RIDES`, `fire: true`, drawn by `townPumperParts`), parked in the
+same open bay. It's `van: true` too, so whatever isn't said for the fire truck goes as it does for the wildlife van. Code 1 and Lights are the SES truck's (`sesSet`). No call-outs. The station's floor goes in after
+the rides, so `T.car.settleFire` sets it down once it has. Coming out, the view stays under the station's roof until the truck's clear.
 
 ## Inverloch: no shadows on the plain houses (24 December 2026)
 
