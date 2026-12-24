@@ -5351,6 +5351,21 @@ Ash, with a picture of a bare wall with a ragged dark band under its eaves: "Fro
 - **What the app adds:** `bare` in `join-parts.mjs` tells a bare house by its walls (few triangles, big flat pieces) and marks it `noShade`. About 310 of 370. Give a part `styled: true` to keep its shadows whatever its shape.
 - They still throw shadows on the ground and on each other's gardens.
 
+## Moorooka: no shadows on the plain houses (24 December 2026)
+
+Ash: "Remove shadows from low res buildings in moorooka", as he'd asked for Inverloch that morning (above). On a flat wall all a shadow showed was the building's own eaves and window hoods, as a ragged dark band:
+the eave is 40 cm and a point of the shadows' picture is 9 to 11, so it was there on High as well as Medium.
+
+- **No shadow falls on** the walls, windows, doors, roofs and hoods of the 8,800 houses, sheds and shops the model draws from the survey. They still throw theirs on the ground and on fences.
+- **These keep theirs:** what's drawn by hand (Beaudesert Road's shops, the chemist's row, the vet, Moorooka Square, number 6 and its neighbours), which isn't in those pieces; and any wall with an awning or a verandah
+  built out over it, so the shop under it is still in the shade. `anShadeWall` in `app.html` says which walls: 27 of them, on 21 buildings. A new shopfront of one of those kinds in `MOO_FRONTS` is picked up by itself.
+- **What lies on the ground keeps its shade too:** front steps, a hillside house's stairs, landing and concrete, and the servos' canopies with the concrete under them. Without it they glowed white in the house's own shade.
+- **How** (`tools/moorooka/plain_shade.py`, patched into `moorooka-model.js`, `?v=110`): each corner already carried a number for the light in a window at night. A marked corner has 2 taken off it, and the shader leaves the
+  sun's shadow out there. Inverloch's plain houses are in pieces of their own that take no shadow; here that would have been more pieces to draw, and the steps and stairs would have gone with them.
+- **What it costs:** nothing. At phone size on Medium it's 137 pieces a frame (72 for shadows), 740,000 triangles and the same memory, before and after, and a wall is less work for each dot, as it doesn't look the
+  shadow up. No listeners, and nothing happens mid-game.
+- **To mark something else the model builds** (or not), set the shape builder's `ns` to 1 (or 0) while it's made. Test: `tools/test-inverloch-moorooka-plain-shade.mjs`.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
@@ -6237,3 +6252,23 @@ watches the first minute, so there's no note of it. Running out of memory is wha
   compiled); up again, it draws them. Any other step waits for the next visit, as in Logan, and Settings offers to reopen the town for one.
 - **Test memory on WebKit, not only Chrome:** Chrome lets go of all of this but two, so it looked fine there.
 
+## Inverloch: Rod's list (24 December 2026)
+
+Rod walked round the middle of town with his phone and sent a list of fifteen places with "things I noticed were wrong in the current model", and photos of ten of them. Ash: "Look for things that aren't rendered properly in
+Inverloch yet and add them". They're being built from those photos, worst first. None of the photos is in the repo.
+
+- **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
+  So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), and Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`).
+- **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
+  out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
+- **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
+  3 m back from the street, so its outline in `town.json` was set back too, and `tools/inverloch/road-lines.mjs` and `kerbs.py` were run again (nothing moved but the stamp).
+- **Colours are the photos' own.** `paint` works the town's midday light back out of them. A wall gets about a third of the light the ground does and the picture's tone curve darkens it again, so a hex read off a photo comes out far too dark if it's
+  used plainly. Undersides are lit as walls (`under`), or the light off the grass turns them green.
+- **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
+- **Guesses:** the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
+- **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
+- **Kept light:** sixteen pieces to draw however many places there are, a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
+  changes as you walk.
+
+Tests: `tools/test-inverloch-rods-list.mjs`.
