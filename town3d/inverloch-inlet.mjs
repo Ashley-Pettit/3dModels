@@ -4,7 +4,7 @@
 // and a pale block one on the other.
 //
 // Sizes were worked out from three photos lined up with each other (to 4 px in 1600). Signs are in plain lettering, with waves of our own.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=2";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=3";
 
 export const FRONT = [[-90.3, -357.2], [-79.25, -355.5]], SIDE = [[-89.5, -362.6], [-90.3, -357.2]], BRICK = [[-87.3, -374.8], [-89.5, -362.6]], BACK = [[-73.4, -372.6], [-87.3, -374.8]], RED = [[-79.25, -355.5], [-79.7, -352.2]], PAPER = [[-105.62, -354.64], [-102.56, -373.36]];  // (PAPER: Paperplay's own side, from the face of its shopfront to its back corner, as INV_TOWN.b has it)
 const Q = line(...FRONT);
@@ -30,7 +30,7 @@ export function build(K) {
   const { rgb, ground } = K, FRAME = 0xb9bcbc, BR = 0xbd8860, GREY = 0x8f9592, IRON = 0xa4abad, GALV = 0xa3aaac, y = 13.7, TOP = 18.12 - y, P = .16;  // (P: how far everything stands off the model's own wall)
   // ---- the front: four panes over two low ones, a run of folding doors with notices all over them, one more window; the long sign
   { const F = K.on(...FRONT, y), h = 2.5, GL = { bar: FRAME, w: .06, hex: 0x5b676d, low: 0x2a3135 }, o = P, L = F.L; F.box(-.02, L, 0, o - .04, -.6, h, 0x9a9e9d);
-    const pane = (a, b, c, d, more) => { F.glass([[a, c], [b, c], [b, d], [a, d]], { d: -o, ...GL, ...more }); }; pane(.06, 2.5, 1.12, h, { cols: [.49], rows: [.86] }); F.box(.04, 2.54, 0, o + .05, .94, 1.12, FRAME); pane(.06, 2.5, .08, .94, { cols: [.49], hex: 0x8fa8a2, low: 0x6f8a84 }); F.pic("notices", 2.62, 7.62, .1, h - .08, o); const D = [2.58, 3.14, 3.7, 4.24, 5, 5.72, 6.44, 7.02, 7.66]; for (const u of D) F.box(u - .045, u + .045, o - .03, o + .05, 0, h, FRAME); F.box(2.6, 7.64, o - .03, o + .042, 0, .14, FRAME); F.box(2.6, 7.64, o - .03, o + .042, h - .09, h, FRAME); pane(7.7, L - .06, 1.0, h, { cols: [.45] }); F.box(7.7, L, 0, o + .05, .86, 1, FRAME); pane(7.7, L - .06, .08, .86, { cols: [.45] }); F.box(-.08, .05, -.1, o + .06, -.6, TOP + .05, 0x6b4038);
+    const pane = (a, b, c, d, more) => { F.glass([[a, c], [b, c], [b, d], [a, d]], { d: -o, ...GL, ...more }); }; pane(.06, 2.5, 1.12, h, { cols: [.49], rows: [.86] }); F.box(.04, 2.54, o - .03, o + .05, .94, 1.12, FRAME); pane(.06, 2.5, .08, .94, { cols: [.49], hex: 0x8fa8a2, low: 0x6f8a84 }); F.pic("notices", 2.62, 7.62, .1, h - .08, o); const D = [2.58, 3.14, 3.7, 4.24, 5, 5.72, 6.44, 7.02, 7.66]; for (const u of D) F.box(u - .045, u + .045, o - .03, o + .05, 0, h, FRAME); F.box(2.6, 7.64, o - .03, o + .042, 0, .14, FRAME); F.box(2.6, 7.64, o - .03, o + .042, h - .09, h, FRAME); pane(7.7, L - .06, 1.0, h, { cols: [.45] }); F.box(7.7, L, o - .03, o + .05, .86, 1, FRAME); pane(7.7, L - .06, .08, .86, { cols: [.45] }); F.box(-.08, .05, -.1, o + .06, -.6, TOP + .05, 0x6b4038);
     F.pic("band", .02, L, h, TOP, o + .1); F.box(0, L, .02, o + .09, h - .02, TOP + .03, 0xa9332f); F.box(-.1, L, -.1, o + .13, TOP + .03, TOP + .1, 0xc9ccca); F.box(3.6, 4.35, -2.6, -1.9, TOP, TOP + .62, 0xb4b9b8);
     { const top = (u, v) => ground(...Q.at(u, v)) + .28 - y, a = Math.max(top(3.1, .3), top(5.2, .3), top(3.1, 1.1), top(5.2, 1.1)); F.box(3.1, 5.2, o + .12, 1.1, a - .1, a + .03, 0x26282a); F.box(3.05, 4.7, o + .06, o + .115, a - .1, a + .06, 0xd9b83a); } }
   // ---- the red wall down the side of the yard, and the tower of signs

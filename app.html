@@ -8185,6 +8185,8 @@ const handle = async (m, post) => {
           return; }
         const sides = [-1, 1].map(sign => ({ sign, walk: [], kerb: [] }));
         const flush = (run, sign, from, to, y, colour) => {
+          // (a kerb goes 1.2 cm past the footpath's ends: level with them, the two flickered)
+          const past = () => { if (colour !== 0xe3ded3 || run.length < 2) return; for (const [i, j] of [[0, 1], [run.length - 1, run.length - 2]]) { const p = run[i], q = run[j], l = Math.hypot(p.x - q.x, p.z - q.z) || 1; run[i] = { ...p, x: p.x + (p.x - q.x) / l * .012, z: p.z + (p.z - q.z) / l * .012 }; } };
           if (run.length >= 2) for (const first of [true, false]) {
             const f = first ? run[0] : run[run.length - 1];
             let end;
@@ -8198,7 +8200,7 @@ const handle = async (m, post) => {
             }
             if (end) { if (first) run.unshift(end); else run.push(end); }
           }
-          lay(foot, run, Math.min(sign * from, sign * to), Math.max(sign * from, sign * to), y, colour, false, undefined, WALKS); run.length = 0;
+          past(); lay(foot, run, Math.min(sign * from, sign * to), Math.max(sign * from, sign * to), y, colour, false, undefined, WALKS); run.length = 0;
         };
         const walk = side => flush(side.walk, side.sign, w / 2, w / 2 + 4, .18, 0xc9c1b2);
         const kerb = side => flush(side.kerb, side.sign, w / 2 - .075, w / 2 + .175, .20, 0xe3ded3);
@@ -8337,7 +8339,7 @@ const handle = async (m, post) => {
           // the kerb's own width is square to its line, so it keeps it round the turn
           const piece = (s0, s1, side, kerb, back, skirt) => { const m = (s0 + s1) / 2, mid = at(m, 0), far = at(m, side * 40), y0 = G0 + .18 + rise(s0, side), y1 = G0 + .18 + rise(s1, side);
             const fall = side < 0 ? .8 : 1, z0 = G0 + .18 + rise(s0, side) * fall, z1 = G0 + .18 + rise(s1, side) * fall;  // (the model's north footpath falls 1 cm from its kerb to its back)
-            const edge = s => { const k = kerb(s), g = (kerb(s + 0.05) - kerb(s - 0.05)) / 0.1, h = Math.hypot(1, g), kw = kerbWide(s, side); return [at(s, side * k), at(s - kw * g / h, side * (k + kw / h))]; };
+            const edge = s => { const k = kerb(s), g = (kerb(s + 0.05) - kerb(s - 0.05)) / 0.1, h = Math.hypot(1, g), kw = kerbWide(s, side); return [at(s, side * (k - .012)), at(s - kw * g / h, side * (k + kw / h))]; };  // (its face 1.2 cm out from the street's own footpath, or the two flicker)
             const [f0, i0] = edge(s0), [f1, i1] = edge(s1), b0 = at(s0, side * back(s0, m)), b1 = at(s1, side * back(s1, m));
             const k0 = y0 + lip(s0, side), k1 = y1 + lip(s1, side);
             top(kerbP, kerbN, [k0, k0, k1, k1], f0, i0, i1, f1); wall(kerbP, kerbN, () => YB, k0, k1, f0, f1, mid); wall(kerbP, kerbN, y => y - .021, k0, k1, i0, i1, far);
@@ -8356,7 +8358,7 @@ const handle = async (m, post) => {
             { const y = q => G0 + .10 + .04 * abTaper(q), c0 = [-57.3, 5.28], c1 = [-57.3, 5.43], c2 = [-56.7, 5.43], c3 = [-56.7, 5.28], v = ([q, d]) => { const [x, z] = at(q, -d); return [x, y(q), z]; }, L = [], N = [];
               tri(L, N, v(c0), v(c1), v(c2), up); tri(L, N, v(c0), v(c2), v(c3), up);
               const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); put(road, g, 0x3a3d42, new THREE.Matrix4()); }
-            const a = at(END - KW, -KERB), b = at(END, -KERB), c = at(END, -back(END)), d = at(END - KW, -back(END - KW));
+            const a = at(END - KW, .012 - KERB), b = at(END, .012 - KERB), c = at(END, -back(END)), d = at(END - KW, -back(END - KW));
             top(kerbP, kerbN, [YK, YK, YK, YK], a, b, c, d); wall(kerbP, kerbN, () => YB, YK, YK, b, c, at(END + 5, -8)); wall(kerbP, kerbN, () => YB, YK, YK, a, b, at(END, 0)); wall(kerbP, kerbN, () => Y, YK, YK, d, c, at(END, -40));
             // (the batter along its back carries on to the end, and is closed there)
             const v = (q, y) => [q[0], y, q[1]], td = at(END - KW, -(back(END - KW) + BATTER)), tc = at(END, -(back(END) + BATTER)), o = at(END, 0), f = at(END, -40), e = at(END + 40, 0);
@@ -8388,9 +8390,9 @@ const handle = async (m, post) => {
           for (let x = 50; x < 106; x += 0.5) { const s0 = southIn(x), s1 = southIn(x + 0.5); if (s0 <= 0.001 && s1 <= 0.001) continue;
             const o0 = pt(x, pathBack(x + .25), Y), o1 = pt(x + 0.5, pathBack(x + .25), Y), i0 = pt(x, 10 - s0 + .25, Y), i1 = pt(x + 0.5, 10 - s1 + .25, Y);
             quad(path, pn, i0, o0, o1, i1, [0, 1, 0]);  // the footpath, out over the street's edge
-            const k0 = pt(x, 10 - s0, YK), k1 = pt(x + 0.5, 10 - s1, YK), t0 = pt(x, 10 - s0 + .25, YK), t1 = pt(x + 0.5, 10 - s1 + .25, YK);
+            const k0 = pt(x, 10 - s0 - .012, YK), k1 = pt(x + 0.5, 10 - s1 - .012, YK), t0 = pt(x, 10 - s0 + .25, YK), t1 = pt(x + 0.5, 10 - s1 + .25, YK);
             quad(kerbP, kn, k0, t0, t1, k1, [0, 1, 0]);  // the kerb's top
-            const f0 = pt(x, 10 - s0, YB), f1 = pt(x + 0.5, 10 - s1, YB); quad(kerbP, kn, f0, k0, k1, f1, [0, 0, -1]); }  // and its face
+            const f0 = pt(x, 10 - s0 - .012, YB), f1 = pt(x + 0.5, 10 - s1 - .012, YB); quad(kerbP, kn, f0, k0, k1, f1, [0, 0, -1]); }  // and its face (1.2 cm out from the slab's own edge, or the two flicker where they meet)
           const geo = (P, N) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); return g; };
           if (path.length) { put(foot, geo(path, pn), 0xc9c1b2, new THREE.Matrix4()); put(foot, geo(kerbP, kn), 0xe3ded3, new THREE.Matrix4()); } }
         const bayRun = (first, last, step, side) => {
@@ -19467,10 +19469,10 @@ const handle = async (m, post) => {
     const profile = [start, westJoin, eastJoin, end];
     for (let i = 1; i < profile.length; i++) {
       const a = profile[i - 1], b = profile[i], y0 = deckY(a), y1 = deckY(b);
-      prism(a, b, -half, half, y0 - 0.20, y1 - 0.20, y0 - 0.003, y1 - 0.003, beam);
+      prism(a, b, -half, half, y0 - 0.20, y1 - 0.20, y0 - 0.018, y1 - 0.018, beam);  // (it was 3 mm under the boards, and came through them)
       for (const side of [-1, 1]) {
         const v = side * (half - 0.046);
-        prism(a, b, v - 0.046, v + 0.046, y0 - 0.02, y1 - 0.02, y0 + 0.04, y1 + 0.04, edge);
+        prism(a, b, v - 0.046, v + 0.046, y0 - 0.018, y1 - 0.018, y0 + 0.04, y1 + 0.04, edge);
       }
       const count = Math.ceil((b - a) / 0.21);
       for (let j = 0; j < count; j++) {
@@ -20876,7 +20878,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: outrigger-public-path load failed", error); return null; }) : null;
     const rainbow = inv ? import(new URL("rainbow-picnic-shelter.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Rainbow picnic shelter could not be loaded", error); return null; }) : null;
-    const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs", new URL(cfg.assets, document.baseURI)))
+    const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs?v=2", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Ayr Creek bridge asset could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({lat:-38.632588175680,lon:145.727703050349,r:.16}); // Netball hardcourt: retire generated trunk 42939, absent from dated paved surface.
     const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs?v=2", new URL(cfg.assets, document.baseURI)))
@@ -20912,7 +20914,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=13", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=14", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20941,7 +20943,7 @@ const handle = async (m, post) => {
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
     const clubbing = inv ? import(new URL("inverloch-surf-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the surf club could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
-    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
+    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
@@ -20971,7 +20973,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -27091,6 +27093,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The flats behind the BP stop flickering", "Bayview Avenue, the end wall: the balcony's pale frame goes round the corner now, just clear of the wall. It ended in exactly the same place as the wall, and the two fought", -96.5, -613.5, -2.12, 0.22],
+    ["No more flicker on the cabins, kerbs and boat", "Found by looking over the whole town for the same thing: the green band under the cabins' roofs here, the ends of kerbs on A'Beckett Street, the boat ramp's edge, the planks of two footbridges, the shed behind the club rooms, Inlet's window sills, the school's fascia, Rescue 31 and the fire truck", 43.5, -483.5, -1.03, 0.12],
     ["Paperplay's end wall is off the footpath", "10 A'Beckett Street, by the empty block: the pale block wall stops level with the shopfront now, in line with the building, with all four newspaper signs showing. It stuck out over the footpath, and the old brick showed through it", -100.4, -352.4, 1.024, 0.1],
     ["People walk round the new buildings", "Past the school's front and up its ramps, by the BP's garden, along by the church and past Inlet's tables, keeping to the paving. They went through Inlet's bins, Paperplay's wall and the church's garden, and nobody walked past the school or the BP: they paced on the grass across the road", -166.5, -641, -1.64, -0.02],
     ["The BP, from Rod's photos", "Williams Street and Bayview Avenue: the long canopy with its teal stripe over three islands of pumps, the white one back to the shop, the tall price sign, the guard rail and its garden, and cars filling up. It was a small green canopy turned the wrong way, with a house where the shop is. The footpath goes round the garden now, where it really runs", -24.4, -594.6, 1.3, 0.02],
@@ -36095,7 +36099,7 @@ const handle = async (m, post) => {
       const [nw,sw,se,ne]=corners;
       const west=[u,v+width/2],east=[u+length,v+width/2];
       corners.forEach((p,i) => {
-        if (solid) wall(p,corners[(i+1)%4],low,top,body);
+        if (solid) wall(p,corners[(i+1)%4],low,top-.10,body);  // (up to the fascia, not behind it: they flickered)
         wall(p,corners[(i+1)%4],top-.10,top,0x5e655e);
       });
       if (solid) {
@@ -73478,7 +73482,7 @@ float anNoise(vec2 p) {
       const COL = lin(stripe), SIGN = lin("#f2c230");
       b.box(-1.25, 1.25, 0.38, 3.0, -5.5, 5.5, COL); b.box(-1.2, 1.2, 3.0, 3.12, -5.2, 5.2, WHITE);
       for (const sx of [-1, 1]) { const front = sx > 0 ? 4.05 : 4.6; b.quad([sx * 1.27, 1.55, front], [sx * 1.27, 1.55, -5.0], [sx * 1.27, 2.55, -5.0], [sx * 1.27, 2.55, front], GLASS);
-        for (const z of [3.45, -3.4]) b.wheel(sx * 1.16, 0.5, z, 0.5, 0.3); b.box(sx * 1.0 - 0.14, sx * 1.0 + 0.14, 0.75, 0.95, 5.5, 5.53, lin("#fff6d8")); b.box(sx * 1.0 - 0.14, sx * 1.0 + 0.14, 0.8, 1.05, -5.53, -5.5, lin("#b3202a")); }
+        for (const z of [3.45, -3.4]) b.wheel(sx * 1.16, 0.5, z, 0.5, 0.3); b.box(sx * 1.0 - 0.14, sx * 1.0 + 0.14, 0.75, 0.95, 5.49, 5.53, lin("#fff6d8")); b.box(sx * 1.0 - 0.14, sx * 1.0 + 0.14, 0.8, 1.05, -5.53, -5.49, lin("#b3202a")); }
       b.quad([-1.15, 1.35, 5.512], [1.15, 1.35, 5.512], [1.15, 2.5, 5.512], [-1.15, 2.5, 5.512], GLASS); b.quad([-0.9, 2.58, 5.514], [0.9, 2.58, 5.514], [0.9, 2.92, 5.514], [-0.9, 2.92, 5.514], SIGN);
       b.quad([1.15, 1.6, -5.512], [-1.15, 1.6, -5.512], [-1.15, 2.5, -5.512], [1.15, 2.5, -5.512], GLASS);
       b.quad([1.28, 2.65, 4.2], [1.28, 2.65, 5.35], [1.28, 0.45, 5.35], [1.28, 0.45, 4.2], DARK);  // the door
@@ -75391,9 +75395,9 @@ float anNoise(vec2 p) {
       { const a = S[0]; quad([-a[1], a[2], a[0]], [a[1], a[2], a[0]], [a[1], TOP, a[0]], [-a[1], TOP, a[0]], YELD); tri([-a[1], a[2], a[0]], [a[1], a[2], a[0]], [0, a[2] - 0.28, a[0]], GREYB); }
       // the well: black carpet, yellow walls, and lockers in its back wall with grey doors and dark gaps under them
       quad([-IN, FLOOR, W0], [IN, FLOOR, W0], [IN, FLOOR, W1], [-IN, FLOOR, W1], CARPET);
-      for (const s of [-1, 1]) { quad([s * IN, FLOOR, W0], [s * IN, FLOOR, W1], [s * IN, TOP, W1], [s * IN, TOP, W0], YELD); box(s > 0 ? IN - 0.06 : -IN, s > 0 ? IN : -IN + 0.06, FLOOR, FLOOR + 0.1, W0, W1, BLK); }
-      quad([-IN, FLOOR, W0], [IN, FLOOR, W0], [IN, TOP, W0], [-IN, TOP, W0], YEL); box(-0.8, 0.8, FLOOR + 0.02, FLOOR + 0.24, W0, W0 + 0.03, BLK);
-      for (const x of [-0.58, 0, 0.58]) box(x - 0.25, x + 0.25, 0.68, 0.94, W0, W0 + 0.05, HATCH);
+      for (const s of [-1, 1]) { quad([s * IN, FLOOR, W0], [s * IN, FLOOR, W1], [s * IN, TOP, W1], [s * IN, TOP, W0], YELD); box(s > 0 ? IN - 0.06 : -IN - 0.012, s > 0 ? IN + 0.012 : -IN + 0.06, FLOOR - 0.01, FLOOR + 0.1, W0, W1, BLK); }  // (past the wall behind it, not level with it: two faces in one place flicker)
+      quad([-IN, FLOOR, W0], [IN, FLOOR, W0], [IN, TOP, W0], [-IN, TOP, W0], YEL); box(-0.8, 0.8, FLOOR + 0.02, FLOOR + 0.24, W0 - 0.02, W0 + 0.03, BLK);
+      for (const x of [-0.58, 0, 0.58]) box(x - 0.25, x + 0.25, 0.68, 0.94, W0 - 0.02, W0 + 0.05, HATCH);
       box(0.52, 0.84, FLOOR, 0.86, W0 + 0.08, W0 + 0.34, WHT);  // the white gear bag in the corner
       // black pads to walk on: along the gunwales, beside the cabin and round the bow; the grey tread plate on the foredeck
       const pad = (z0, z1, xi, xo, col) => { for (const s of [-1, 1]) { const y0 = topAt(z0) + 0.015, y1 = topAt(z1) + 0.015; quad([s * xi(z0), y0, z0], [s * xo(z0), y0, z0], [s * xo(z1), y1, z1], [s * xi(z1), y1, z1], col); } };
@@ -75401,7 +75405,7 @@ float anNoise(vec2 p) {
       for (const [z0, z1] of [[1.98, 2.95], [3.05, 3.95]]) pad(z0, z1, z => hwAt(z) - 0.24, z => hwAt(z) - 0.08, PAD);
       quad([-0.6, 1.117, 3.05], [0.6, 1.117, 3.05], [0.2, 1.158, 4.0], [-0.2, 1.158, 4.0], TREAD);
       // the transom top: two grey hatches, a post and four silver bollards
-      for (const s of [-1, 1]) { box(s * 0.62 - 0.27, s * 0.62 + 0.27, TOP, TOP + 0.03, -3.95, -3.55, HATCH); box(s * 1.08 - 0.035, s * 1.08 + 0.035, TOP, TOP + 0.16, -4.1, -4.03, STEEL); box(s * 1.08 - 0.035, s * 1.08 + 0.035, TOP, TOP + 0.16, -0.88, -0.81, STEEL);
+      for (const s of [-1, 1]) { box(s * 0.62 - 0.27, s * 0.62 + 0.27, TOP - 0.02, TOP + 0.03, -3.95, -3.55, HATCH); box(s * 1.08 - 0.035, s * 1.08 + 0.035, TOP - 0.02, TOP + 0.16, -4.1, -4.03, STEEL); box(s * 1.08 - 0.035, s * 1.08 + 0.035, TOP - 0.02, TOP + 0.16, -0.88, -0.81, STEEL);
         box(s * 0.94 - 0.012, s * 0.94 + 0.012, TOP + 0.09, TOP + 0.115, -2.7, -1.0, WHT); for (const z of [-2.7, -1.85, -1.02]) box(s * 0.94 - 0.012, s * 0.94 + 0.012, TOP, TOP + 0.09, z, z + 0.025, WHT); }  // (and the white rail along each side of the well)
       box(-0.05, 0.05, TOP, TOP + 0.42, -4.0, -3.9, STEEL);
       // the black rubbing strakes: one along the waterline, one along the gunwale, and the bars between them, leaning back
@@ -75418,7 +75422,7 @@ float anNoise(vec2 p) {
       const C0 = [[0.92, W1], [0.92, 1.6], [0.62, 2.45], [0, 2.62]], C1 = [[0.92, W1], [0.92, 1.45], [0.6, 2.15], [0, 2.28]], C2 = [[0.86, W1 + 0.05], [0.86, 0.98], [0.52, 1.5], [0, 1.6]];
       ring(C0, TOP, C1, 1.6, YEL); quad([-0.92, FLOOR, W1], [0.92, FLOOR, W1], [0.92, TOP, W1], [-0.92, TOP, W1], YEL); ring(C1, 1.6, C2, 2.22, i => i === 2 || i === 3 ? GLS2 : GLS);
       hull([3.05, 0.5, 1.08, 1.12], [2.2, 0.62, 1.08, 1.48], YEL);  // the hood, sloping from under the windscreen to the foredeck
-      box(-0.36, 0.36, FLOOR, 2.1, W1 - 0.02, W1, BLK); box(-0.27, 0.27, 1.25, 2.0, W1 - 0.04, W1 - 0.02, GLS2);  // the cabin door
+      box(-0.36, 0.36, FLOOR + 0.01, 2.1, W1 - 0.02, W1 + 0.015, BLK); box(-0.27, 0.27, 1.25, 2.0, W1 - 0.04, W1 - 0.02, GLS2);  // the cabin door
       for (const sx of [-1, 1]) { const on = (y, d) => sx * (0.92 - 0.06 * (y - 1.6) / 0.62 + d), side = (z0, z1, y0, y1, d, col) => quad([on(y0, d), y0, z0], [on(y0, d), y0, z1], [on(y1, d), y1, z1], [on(y1, d), y1, z0], col);
         side(-0.72, -0.05, 1.62, 2.2, 0.015, BLK); for (let k = 0; k < 4; k++) side(-0.62 + k * 0.03, -0.18, 2.06 - k * 0.07, 2.09 - k * 0.07, 0.03, GREYB);  // the black panel aft of the window, with its grey lines
         side(-0.05, 0.0, 1.6, 2.22, 0.02, YEL); side(0.62, 0.66, 1.6, 2.22, 0.02, BLK); side(0.9, 0.98, 1.6, 2.22, 0.02, YEL);
@@ -75586,7 +75590,7 @@ float anNoise(vec2 p) {
     // the nose: grille, FIRE, headlights, indicators, bumper and bull bar
     front(-0.72, 0.72, 0.74, 1.12, NOSE + 0.012, K); word("FIRE", 0.056, (x, y) => front(-0.644 + x, -0.644 + x + 0.058, 1.6 + y, 1.6 + y + 0.058, NOSE + 0.02, W));
     for (const x of [-1, 1]) { box(x * 0.98 - 0.2, x * 0.98 + 0.2, 0.76, 1.02, NOSE, NOSE + 0.05, LAMP); box(x * 1.15 - 0.06, x * 1.15 + 0.06, 1.06, 1.18, NOSE, NOSE + 0.05, AMB); }
-    box(-HW, HW, 0.42, 0.68, NOSE - 0.1, NOSE + 0.14, SL); for (const y of [0.78, 1.02]) box(-HW + 0.1, HW - 0.1, y, y + 0.07, NOSE + 0.1, NOSE + 0.17, ST); for (const x of [-0.98, -0.36, 0.36, 0.98]) box(x - 0.045, x + 0.045, 0.6, 1.1, NOSE + 0.08, NOSE + 0.15, ST);
+    box(-HW - 0.012, HW + 0.012, 0.42, 0.68, NOSE - 0.1, NOSE + 0.14, SL); for (const y of [0.78, 1.02]) box(-HW + 0.1, HW - 0.1, y, y + 0.07, NOSE + 0.1, NOSE + 0.17, ST); for (const x of [-0.98, -0.36, 0.36, 0.98]) box(x - 0.045, x + 0.045, 0.6, 1.1, NOSE + 0.08, NOSE + 0.15, ST);
     // the locker body, its roof, two ladders and a rolled hose
     box(-HW, HW, 0.8, 2.86, TAIL, CAB - 0.12, R); box(-HW + 0.25, HW - 0.25, 2.86, 2.95, TAIL + 0.2, CAB - 0.3, SL);
     for (const x of [-0.72, -0.28, 0.3, 0.74]) box(x - 0.03, x + 0.03, 2.97, 3.03, TAIL + 0.15, CAB - 0.2, ST); for (let i = 0; i < 11; i++) for (const x of [-0.5, 0.52]) box(x - 0.2, x + 0.2, 2.98, 3.02, TAIL + 0.4 + i * 0.38, TAIL + 0.44 + i * 0.38, ST);
@@ -75802,7 +75806,7 @@ float anNoise(vec2 p) {
       chrome.pipe([[-w0, y0, z0 + 0.005], [-w1, y1, z1 + 0.005], [w1, y1, z1 + 0.005], [w0, y0, z0 + 0.005]], 0.018, 6, CHR, 1); }
     // the engine, standing up out of the front: block, rocker covers, the blower and its three stacks, a pulley and belt
     chrome.box(-0.31, 0.31, 1.12, 1.50, 0.82, 1.74, CHR2);
-    for (const sx of [-1, 1]) { chrome.box(sx * 0.12, sx * 0.36, 1.42, 1.56, 0.86, 1.7, CHR); for (let k = 0; k < 6; k++) chrome.box(sx * 0.15, sx * 0.33, 1.56, 1.6, 0.9 + k * 0.14, 0.94 + k * 0.14, CHR2); }
+    for (const sx of [-1, 1]) { chrome.box(sx * 0.12, sx * 0.36, 1.42, 1.57, 0.86, 1.7, CHR); for (let k = 0; k < 6; k++) chrome.box(sx * 0.15, sx * 0.33, 1.56, 1.6, 0.9 + k * 0.14, 0.94 + k * 0.14, CHR2); }
     chrome.box(-0.25, 0.25, 1.50, 1.80, 0.96, 1.62, CHR); for (let k = 0; k < 5; k++) chrome.box(-0.262, 0.262, 1.54 + k * 0.05, 1.56 + k * 0.05, 0.95, 1.63, CHR2);
     for (const x of [-0.17, 0, 0.17]) { const b = [x, 1.8, 1.22], tp = [x, 2.06, 1.5]; chrome.cyl(b, tp, 0.085, 14, CHR, null, 0.095); body.disc([tp[0], tp[1] - 0.012, tp[2] - 0.012], [0, 0.73, 0.68], 0.082, townLin("#7a0d10"), 12, RED); }
     chrome.cyl([0, 1.3, 1.74], [0, 1.3, 1.8], 0.13, 16, CHR2, CHR); chrome.cyl([0, 1.56, 1.62], [0, 1.56, 1.68], 0.08, 12, CHR2, CHR); body.box(-0.035, 0.035, 1.3, 1.56, 1.76, 1.79, DARK);

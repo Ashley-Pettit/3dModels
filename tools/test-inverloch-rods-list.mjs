@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { bite, clear, inside, line, paint, toLine } from "../town3d/inverloch-kit.mjs";
 import { BODIES, NEST_TOP } from "../town3d/inverloch-williams.mjs";
+import { fights } from "./flicker/planes.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json")), P = list.PLACES;
 const rings = town.buildings.map(b => Array.from({ length: b.p.length / 2 }, (_, i) => [b.p[i * 2] / 10, b.p[i * 2 + 1] / 10])), mid = r => [0, 1].map(k => r.reduce((s, p) => s + p[k], 0) / r.length);
@@ -26,6 +27,12 @@ test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
   const cells = new Map(); T.forEach((t, k) => { const xs = t.r.map(p => p[0]), zs = t.r.map(p => p[1]); for (let a = Math.floor(Math.min(...xs) / 8); a <= Math.floor(Math.max(...xs) / 8); a++) for (let b = Math.floor(Math.min(...zs) / 8); b <= Math.floor(Math.max(...zs) / 8); b++) { const c = a + "_" + b; if (!cells.has(c)) cells.set(c, []); cells.get(c).push(k); } });
   let seed = 7, n = 0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (const [c, L] of cells) { const [a, b] = c.split("_").map(Number); for (let i = 0; i < 14; i++) { const x = (a + rnd()) * 8, z = (b + rnd()) * 8, on = L.filter(k => inside(T[k].r, x, z)).map(k => T[k].y).sort((p, q) => p - q); if (on.length) n++; for (let k = 1; k < on.length; k++) assert.ok(on[k] - on[k - 1] > .012, `${on.map(v => v.toFixed(3))} at ${x.toFixed(1)}, ${z.toFixed(1)}`); } } assert.ok(n > 500, String(n));
+});
+// Ash, 25 December 2026, with a picture of the flats behind the BP: "Fix and look for similar. We've had this issue a lot b4 with two things competing"
+test("no two surfaces share a spot, and flicker", () => {
+  const box = (x0, x1, z0, z1, c) => { const q = (a, b) => [[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], 3, b[1]], [a[0], 0, a[1]], [b[0], 3, b[1]], [a[0], 3, a[1]]].flat(), k = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], positions = Float32Array.from(k.flatMap((p, i) => q(p, k[(i + 1) % 4]))); return { positions, colors: Float32Array.from({ length: positions.length }, () => c) }; };
+  assert.equal(fights([box(0, 8, 0, 5, .2), box(6, 8, 1, 2, .6)]).length > 0, true, "a box that ends level with a wall is found"); assert.deepEqual(fights([box(0, 8, 0, 5, .2), box(6, 8.02, 1, 2, .6)]), [], "2 cm out is fine"); assert.deepEqual(fights([box(0, 8, 0, 5, .2), box(6, 7.97, 1, 2, .6)]), [], "and so is 3 cm in");
+  assert.deepEqual(fights(B.parts).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []);
 });
 test("a bite out of a piece of ground leaves the rest, and nothing twice", () => {
   const sq = (x, z, s) => [[x, z], [x + s, z], [x + s, z + s], [x, z + s]]; const total = L => L.reduce((s, r) => s + area(r), 0); assert.ok(Math.abs(total(bite(sq(0, 0, 10), sq(3, 3, 4))) - 84) < 1e-6); assert.ok(Math.abs(total(bite(sq(0, 0, 10), sq(8, 8, 10))) - 96) < 1e-6); assert.equal(bite(sq(0, 0, 10), sq(20, 0, 3)).length, 1); assert.equal(total(bite(sq(2, 2, 3), sq(0, 0, 10))), 0);

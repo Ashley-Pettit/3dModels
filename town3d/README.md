@@ -6421,3 +6421,19 @@ Ash, with a picture from his phone: "This wall appears bugged and on pavement. A
 - Nothing more loads, and nothing runs that didn't: the walks file is the same size to within a few KB.
 
 Tests: `tools/test-inverloch-walks.mjs`, `tools/test-inverloch-rods-list.mjs`.
+
+## Inverloch: two things in one place, all over town (25 December 2026)
+
+Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've had this issue a lot b4 with two things competing".
+
+- **The flats** (`inverloch-bp.mjs`): the balconies' boxes ended level with the walls at each end of the building. The near ones stop 3 cm short, behind the wall, and the far one's pale frame goes round the corner 4 cm out from it.
+- **Why it wasn't found:** `tools/flicker/check.js` saw it straight away when pointed at it, but nobody had. Over the whole town it looked at the first three places it came to for each two colours, out of 82,000, and this
+  wasn't one of them. Now:
+  - It leaves out two surfaces that are back to back (only one is ever drawn from where you stand) and any that's pulled towards you. That's nine in ten of them: 9,000 are left.
+  - `FLICKER_EACH=6` takes the biggest of each two colours, spread out, not the first. **The whole town takes about 20 minutes that way:** `FLICKER_EACH=6 node tools/flicker/check.js inverloch http://localhost:8765/3dModels`.
+- **`tools/flicker/planes.mjs`** (new) finds them from the shapes alone, in about a second and without a browser, so **it's in the tests every pull request runs**: Rod's list (`test-inverloch-rods-list.mjs`) and everything you
+  drive (`test-inverloch-no-flicker.mjs`). Anything new that hands its parts to `addParts` can have the same: `assert.deepEqual(fights(parts), [])`. It only sees one piece at a time. Pieces against each other, and against the model's own houses, are `check.js`'s.
+- **What else it found, and fixed:** 56 spots in the five places from Rod's list (Inlet's sills, the school's fascia, handles, the church's sign, the kerb marks into the BP), the Williams Street cabins' fascia, which had the wall behind it all the way
+  round, the kerbs' ends and one kerb's face on A'Beckett Street, the boat ramp's edge against the timber pier, the boards on the Ayr Creek and Screw Creek footbridges (3 mm over their frame, now 2 cm), the club rooms' lean-to (it had a back
+  wall on the club rooms' own), and Rescue 31, the fire truck, the hot rod and the bus.
+- **Left:** sticks that cross in the driftwood teepees and leaves in bushes, which are meant to, and the hood over the side door of two of the model's own houses (-1556, 373 and -1437, 449), a line a few pixels high.
