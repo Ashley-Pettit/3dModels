@@ -23376,6 +23376,9 @@ const handle = async (m, post) => {
         // (how wide Inverloch's view is: its model has no fov() to ask, so clicks, taps and name tags were worked out for 50 degrees when it's 60, and anything
         // off the middle of the screen came out about a quarter too near it. It only changes in 1 Albatross Drive: bsHouseLens)
         if (inv && !m.fov && m.insides) m.fov = () => m.insides()?.camera?.fov || 60;
+        // (and Moorooka's, the same: its view is 60 degrees too, but nothing said so, so a tap off the middle walked you to a spot about a quarter too near it and turned the
+        // view about a quarter less than the same tap does in Inverloch. Ash, 24 December 2026: "Apply the same pivot rules from Inverloch to moorooka")
+        if (cfg.place === "moo" && !m.fov) m.fov = () => window.anCam?.fov || 60;
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click() }); } catch (e) { T.sales = null; console.warn("Inverloch: the for sale signs could not be added", e); }
         if (houseAsset && m.addParts) try { T.openHouse = houseAsset.installOpenHouse(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { T.openHouse = null; console.warn("Inverloch: 1 Albatross Drive could not be added", e); }
@@ -27570,6 +27573,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Tap to walk turns you as far as in Inverloch", "Tap off to one side: you walk to the exact spot you tapped, and the view turns as far as the same tap does in Inverloch. Before, both fell about a quarter short here. Taps in the middle third still don't turn you. If a stick drops, say so", -183.5, -348.3, -0.574, 0.02],
     ["Past the Breeze to Bracken Street, both sides", "The rest of the way down Beaudesert Road, as it was in September 2026: the flats, the houses, their fences and gardens, and the big trees, from 218 to Bracken Street. Walk down either footpath", -88.3, -45, 2.684, 0.06],
     ["The flats at 222", "They step back one after another, with a balcony on each corner, up behind the trees. You can walk up the drive", -66.9, -78.8, 3.035, 0.12],
     ["226, with the brick stairs", "The gabled house with the leadlight windows, and the brick stairs up to its arched front door", -94.2, -37.6, -2.338, 0.12],
