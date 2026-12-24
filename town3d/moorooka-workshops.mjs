@@ -28,8 +28,8 @@ export const SITES = {
 };
 // buildings the survey has that aren't there now: 12 Kensal Street's house is a car park (overhead, 17 November 2025)
 export const CLEARED = [[-717.4, -634.2]];
-// what the town planted in these yards when it took them for houses' (a flower bed, wheelie bins): left out, by where each one starts
-export const yards = [[-680.3, -662.6], [-672.9, -689.7]];
+// what the town planted in these yards when it took them for houses' (flower beds, wheelie bins): left out, each by where it starts
+export const clear = [[-680.3, -662.6, .3], [-672.9, -689.7, .3]];
 const AT = [...Object.values(SITES).flatMap(s => Object.values(s).map(q => q.at)), ...CLEARED];
 export const gone = (x, z) => AT.some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
 
