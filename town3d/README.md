@@ -5801,6 +5801,9 @@ paths that lie on the ground), each a few draws, all made as the town loads and 
 Ash, with a picture from the street: "try to render inside this arcade, look for photos online"; then "free choice is not there anymore" and "for 3d modelling always ignore sources more than 2
 years out of date unless i ask". It was a bare passage, square to the map.
 
+**Redrawn on 25 December 2026 from Rod's twenty photos of the inside,** taken on the 18th: solved together, so the walls, corridors, floor levels and shopfronts are measured, not estimated. The front half, the two passages to the side shops, the climb in the floor beside the
+planter, the noticeboards and the courtyard's beams and tables are all from them. Still guessed: the far end of the west passage and what's behind the glass. The front doors stand open. The notes below are from the first go; where they differ, the photos won.
+
 - **`town3d/inverloch-arcade.mjs`** is the inside: walls, floor, ceilings, two skylights, the shops' windows, The Larder's courtyard. All drawn by hand; no picture of anyone's is in it.
 - **Looked at, on Google Maps:** Coastal Clippers & Cuts' two photos of the walkway, May 2026; a visitor's photo of the courtyard, January 2025; Street View at both ends, October 2025; the
   satellite view for where the skylights and the ways in are. Left out for their age: Travel Victoria's undated photo of the courtyard and one of October 2021 with FreeChoice's sign (Inverloch General Store now).
@@ -5812,7 +5815,7 @@ years out of date unless i ask". It was a bare passage, square to the map.
 - **On the street,** from Street View, October 2025: Jeminy, Bliss in Inverloch, The Larder's sign over the doors, Inverloch General Store. Vaughan's Cafe Deli and Beaches & Cream were guesses.
 - **How it's drawn:** 9,500 triangles in six pieces, three pictures (5 MB on the graphics chip). The sun doesn't light it: with that, ceilings go the green of the grass. `light(u, w, h)` works out how light
   each spot is from the doors, the skylights and the ceiling lights, once, as it's made. The roof is lit as the others are, and casts a shadow, or the sun gets through onto the footpath out the front.
-- **Feet:** `T.deckAt` has its floor, for you and the people walking about. **Their way through it** is `tools/walkers/arcade_line.mjs` (from `WALK`): run it after `inverloch_walks.py`.
+- **Feet:** `T.deckAt` has its floor, for you and the people walking about. **Their way through it,** round the courtyard and along the footpath out the front is `tools/walkers/arcade_line.mjs` (`WALKS` in it): run it after `inverloch_walks.py`, then `inverloch_steps.js`.
 - Verandah roofs start just inside the shops' faces now, not on the line behind them: where two met, their ends were in the same plane.
 
 Checked: `tools/test-inverloch-arcade.mjs`; walked through and round the courtyard against the town's real walls at every width a view can need; `tools/flicker/check.js inverloch ... -120 -374 24`; by eye at
@@ -6262,7 +6265,8 @@ Inverloch yet and add them". They're being built from those photos, worst first.
 - **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
   So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`), the front of the primary school with its
   car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
-  (`inverloch-scouts.mjs`), and the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`).
+  (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), and the front of the arcade's building, all seven shops of it
+  (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above).
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
@@ -6288,11 +6292,16 @@ Inverloch yet and add them". They're being built from those photos, worst first.
   That file still draws the front, the open bay and the roof, which falls to the back now so the wall comes out as high as it is in the photos. Its own guesses at the tower, a shed and the back walls are gone. The drive was a car park of thirteen bays in `lots.py` ("RSL"),
   asphalt with kerbs and parked cars: it's the brigade's, concrete, and empty. `S(u, v)` is its surface: level at the three doors, falling with the land to the street, and up to a metre over the RSL's side of the fence, where the hill drops away faster than it does in life.
 - **The RSL and the brick units** beside the drive were the town's plain boxes. They're drawn from what shows over the fences in the same photos.
+- **The arcade's building, A'Beckett Street:** thirty-one of Rod's photos, twenty inside and eleven along the front (25 December 2026). Its walls are measured by their own brick courses (86 mm) and the block wall by its 20 cm blocks. The shopfronts step in and out by up to 4.5 m, so
+  the block's outline in `INV_TOWN` was drawn again behind them, and `app.html` has no fronts or verandah of its own there any more: if `inverloch-arcade-front.mjs` doesn't load you see plain brick. Those are drawn as the town opens, before any of these files are in, so a
+  switch can't turn them off. The seven shops came out 52 m long and the map has 49 between Reilly Street and the empty block, so what's west of the arcade is a tenth narrower than life (`X`). The kerb in the town is a metre nearer the
+  shops than the real one, so the verandah is 2.5 m deep at its narrowest, not 3.3. TerryWhite's doors are set back under the corner, so Reilly Street's wall and its noticeboard end 2.8 m further up. Zen Nails Design stands where the town had a general store
+  (a guess from Street View). The pharmacy's posters are our own, phone numbers are left off, and the front doors stand open.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
 - **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
   the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
-- **Kept light:** nineteen pieces to draw however many places there are (113,000 triangles for these nine, under 5% of what the town draws, and 98,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
+- **Kept light:** twenty-one pieces to draw however many places there are (118,000 triangles for these ten, about 5% of what the town draws, and 103,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
