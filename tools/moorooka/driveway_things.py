@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """What stood on the grass where driveways.py has laid paving, moved off it. Run once, after driveways.py --paint.
 
-    python3 tools/moorooka/driveway_things.py [--write] [--last]        # --last: only for the last strips that kerb_drops.py --pave laid
+    python3 tools/moorooka/driveway_things.py [--write] [--last | --drawn]    # --last: only for the last strips that kerb_drops.py --pave laid; --drawn: only for the ones
+                                                                              # that one_drive.py carried out to the kerb (their fences have their gaps already)
 
 - House fronts (MOO_LITE in app.html and beta/app.html): the front fence opens where the paving crosses it (`c`), as fronts_ground.py and fronts_cuts.py did for the
   drives they laid (Ash, 20 November 2026: "reconnect paths, fix driveways and fences").
@@ -29,9 +30,9 @@ from PIL import Image
 
 import driveways as D
 
-WRITE = "--write" in sys.argv
+WRITE, ONLY = "--write" in sys.argv, next((k for k in ("last", "drawn") if "--" + k in sys.argv), None)
 T, LAWN, CONC, OTHER = D.T, D.LAWN, D.CONC, D.OTHER
-RINGS = [np.array(r["ring"]) for r in json.loads(D.LIST.read_text(encoding="utf-8")) if r.get("last") or "--last" not in sys.argv]
+RINGS = [np.array(r["ring"]) for r in json.loads(D.LIST.read_text(encoding="utf-8")) if not ONLY or r.get(ONLY)]
 LOW, HIGH = np.array([p.min(0) for p in RINGS]), np.array([p.max(0) for p in RINGS])
 STREETS = [q for q in D.ROADS if D.streets(q)]
 YARDS = D.TOWN / "yards.bin"
@@ -119,7 +120,7 @@ num = lambda v: "%g" % round(v, 1)
 
 def front(m):
     row = m.group(0)
-    if " f: [" not in row:
+    if " f: [" not in row or ONLY == "drawn":
         return row
     N, S = np.array([float(m.group(1)), float(m.group(2))]), np.array([float(m.group(3)), float(m.group(4))])
     L = float(np.hypot(*(S - N)))
