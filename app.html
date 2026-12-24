@@ -259,7 +259,12 @@ main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h) + 4
 .ex-load.inverloch { --pic: url("town3d/loading/inverloch-wide.webp?v=dd819919"); }
 @media (max-aspect-ratio: 1/1) { .ex-load.moorooka { --pic: url("town3d/loading/moorooka-tall.webp?v=37cdd825"); } .ex-load.inverloch { --pic: url("town3d/loading/inverloch-tall.webp?v=f7fb4aa2"); } }
 @keyframes exspin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ex-load i { animation-duration: 2.4s; } }
+/* It turns whatever the computer's set to (Ash, 24 December 2026: "fix spinner not spinning"): with Windows' animation effects off, the rule for everything further down
+   (`*, *::before, *::after`) stopped this one too, and it sat still as if the page had hung. A small ring's how you know it hasn't: only slower, then */
+@media (prefers-reduced-motion: reduce) { .ex-load i, .bs-hires i { animation: exspin 1.6s linear infinite !important; } }
+/* the lines under the name, one on top of the other: exLines fades them in turn */
+.ex-load small.lines { display: grid; justify-items: center; opacity: 1; } .ex-load small.lines > span { grid-area: 1 / 1; opacity: 0; }
+.ex-load .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lb-home { text-decoration: none; color: inherit; } .lb-home .lb-ic { background: #3d4a5c; } .lb-home[hidden] { display: none; }
 /* Food in the area (Moorooka): places to eat or drink, from OpenStreetMap */
 .fd-intro { color: var(--muted); font-size: 0.86rem; margin: 2px 0 0; }
@@ -3630,13 +3635,26 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // Opening Inverloch's 3D town (the #explore link, or the Explore button): a loading screen over everything until the town
   // is up and the view has settled, so nothing jumps or jitters while it loads
   let exLoad = null;
+  // What it says while you wait (Ash, 24 December 2026: "make more lines about loading, almost there etc"), a new line every 2.8 s, then round again: the first lot until the
+  // town's there, the second while it's got ready. "Good things take time" comes up after about 5 s (Ash, 15 November 2026: "after the person has waited 5 secs, change
+  // this to show good things take time"). Logan's are plain: it's the council's
+  const EX_SAY = 2800, EX_LINES = {
+    Inverloch: ["Loading. This takes a few seconds", "Winding the Rotary clock", "Good things take time", "Filling the inlet", "Putting the bins out", "Parking the fire truck", "Finding a spot on A'Beckett Street", "Raking the sand", "Waking the dinosaur", "Still going, not long now"],
+    Moorooka: ["Loading. This takes a few seconds", "Lining up the cars on Beaudesert Road", "Good things take time", "Putting a joke on the vet's sign", "Letting the possum out", "Mowing the lawns", "Hanging up the shop signs", "Planting the street trees", "Still going, not long now"],
+    Logan: ["This takes a few seconds", "Laying out the streets", "Good things take time", "Placing the buildings", "Planting the trees", "Shaping the ground", "Still loading, not long now"] },
+    EX_NEARLY = ["Nearly there: getting the streets ready", "Almost there", "Just the last bits to go", "Sharpening the view", "Any second now", "Thanks for waiting"];
+  // Each line is there from the start and fades in and out by itself, all of one length and set going together: the page is too busy building the town to change the words
+  // for seconds at a time, and the browser goes on drawing these without it, as it does the ring
+  const exLines = (d, list) => { const sm = d.querySelector("small"), n = list.length, at = t => t / (n * EX_SAY); sm.className = "lines"; sm.setAttribute("aria-hidden", "true"); d.querySelector(".say").textContent = list[0];
+    sm.replaceChildren(...list.map(t => { const q = document.createElement("span"); q.textContent = t; return q; }));
+    [...sm.children].forEach((q, k) => { const t0 = k * EX_SAY, t1 = t0 + EX_SAY; try {
+      q.animate([...(k ? [{ opacity: 0, offset: 0 }, { opacity: 0, offset: at(t0) }, { opacity: 0.92, offset: at(t0 + 300) }] : [{ opacity: 0.92, offset: 0 }]), { opacity: 0.92, offset: at(t1 - 250) }, { opacity: 0, offset: at(t1) }, ...(k < n - 1 ? [{ opacity: 0, offset: 1 }] : [])], { duration: n * EX_SAY, iterations: Infinity });
+    } catch { if (!k) q.style.opacity = 0.92; } }); };
   const exLoadShow = (where = /moorooka/.test(location.pathname) ? "Moorooka" : "Inverloch") => {
     const prime = where !== "Logan", name = prime ? `${where} Prime` : `Loading ${where} 3D model`, look = prime ? `ex-load pic ${where.toLowerCase()}` : "ex-load";  // (Logan's is the council's: plain, as it was)
-    if (exLoad) { exLoad.className = look; exLoad.querySelector("b").textContent = name; return; }
+    if (exLoad) { const was = exLoad.className; exLoad.className = look; exLoad.querySelector("b").textContent = name; if (was !== look) exLines(exLoad, EX_LINES[where] || EX_LINES.Logan); return; }
     const d = exLoad = document.createElement("div"); d.className = look; d.setAttribute("role", "status");
-    d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small>${prime ? "Loading. This takes a few seconds" : "This takes a few seconds"}</small>`; document.body.appendChild(d);
-    // still waiting after 5 seconds: say so kindly (Ash, 15 November 2026: "after the person has waited 5 secs, change this to show good things take time")
-    setTimeout(() => { if (exLoad === d && !/^Nearly/.test(d.querySelector("small").textContent)) d.querySelector("small").textContent = "Good things take time"; }, 5000); };
+    d.innerHTML = `<i aria-hidden="true"></i><b>${name}</b><small></small><span class="say"></span>`; exLines(d, EX_LINES[where] || EX_LINES.Logan); document.body.appendChild(d); };
   const exLoadDone = () => { document.getElementById("exBoot")?.remove(); const d = exLoad; if (!d) return; exLoad = null; d.classList.add("gone"); setTimeout(() => d.remove(), 600); };  // (exBoot: the town page's own loading screen, drawn before the script runs: build.py)
   if (pendingExplore) exLoadShow(exploreName(pendingExplore));
   // A link straight into Explore: start fetching everything the model needs now, side by side, not one after another as each
@@ -13671,7 +13689,7 @@ const handle = async (m, post) => {
       const watch = () => {
         if (BS.town !== T || T.dead || !exLoad || Date.now() - t0 > (cfg.wait || 45000)) { done(); return; }
         if (T.on) { const F = BS.fly, at = performance.now();
-          if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); exCrumb("drawing"); const sm = exLoad?.querySelector("small"); if (sm) sm.textContent = "Nearly there: getting the streets ready"; T.gladeLoad?.early?.(); }
+          if (!onAt) { onAt = at; raf = requestAnimationFrame(tick); exCrumb("drawing"); if (exLoad) exLines(exLoad, EX_NEARLY); T.gladeLoad?.early?.(); }
           const k = F ? [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch].map(v => v.toFixed(2)).join() : "";
           if (k !== last) { last = k; still = at; }
           if (!drawn && !T.pair?.sharpening && !(T.gladeLoad?.busy?.() && at - onAt < GLADE_MAX)) { drawn = at; ft.length = 0; prev = 0; stage.style.visibility = "visible"; }
@@ -26801,6 +26819,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 39.2, 19.9, -1.72, 0.0],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 39.2, 19.9, -1.72, 0.0],
     ["Footy on the oval", "A game of footy at the Recreation Reserve: navy, white and gold against blue, white and maroon hoops, eighteen a side. They run, kick, mark and have shots at goal. Whoever stood about on the ground watches from the boundary now", -299.2, -556.4, -1.619, -0.06],
@@ -27162,6 +27181,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 5754.2, -13194.7, 0.292, -0.05],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", 5754.2, -13194.7, 0.292, -0.05],
@@ -27262,6 +27282,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", -212.6, -465.1, 2.03, 0.04],
     ["Loading picture: no fence", "Reload the page: the picture behind Moorooka Prime has no fence in front of the vet's sign now, the same as the street. You're standing where it was taken", -212.6, -465.1, 2.03, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", -168.7, -278.9, 0.265, -0.05],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", -168.7, -278.9, 0.265, -0.05],
