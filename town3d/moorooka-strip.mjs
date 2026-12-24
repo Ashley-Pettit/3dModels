@@ -198,6 +198,9 @@ function kit(m) {
   return { out, piece, use, plain, raise, at, G, gy, rnd, pick, tri, quad, q4, up4, dn4, flat, box, bar, rod, post, slope, deck, face, pic, shop, blade, board, shell, awning, plant, roof, sash, pave, bed, pit, lump, bush, tuft, yucca, hedge, tree, bare, spread, canes, lamp, seat, bins, sign, table, aframe, TEAL, RED };
 }
 
+// what other pieces of Moorooka can draw with (app.html hands it to each of MOO_PIECES): kit(m) for shapes, paint for pictures, line and on for places along a wall
+export const KIT = { kit, line, on, unit, between, shade, rgb, paint, room, sheen, pane, door, shutter, bars, tiles, bricks, poster, FONT, SLAB, SCRIPT, LIFT };
+
 // ======== the east side, north to south ========
 const WHITE = "#efede7", CHAR = "#35373c", NAVY = "#1f2f5c";
 function moorookaCentral(K) { const { at, G, q4, box, rod, slope, deck, pic, shop, blade, board, face, shell, plant, bush, table } = K;
