@@ -20929,7 +20929,7 @@ const handle = async (m, post) => {
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=4d421256", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=b1e15408", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
