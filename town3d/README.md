@@ -38,6 +38,10 @@ under Go to a place, as the start card isn't shown once you've a name and contro
 taken in the town from the very spots, 2.2 m up; if a place changes, take its picture again and raise the `?v=` in `spotTiles`. Another town gets
 them by adding its list.
 
+Moorooka has six too (25 December 2026): the vet (where you start anyway), the shops, Woolworths' front, the skate park, Pegg's Park and the Magic Mile.
+Their pictures are in `town3d/moorooka/start/` (60 KB for the six), taken from the very spots by `node tools/moorooka/start_pictures.cjs`, which reads the list
+in `app.html` and says if anything solid is within 40 cm of where you'd stand. Take one again when its place changes.
+
 ## How the app uses them
 
 `app.html` (search for `townModelOpen`; the two models are listed in `TOWNS`) opens the weather's 3D view on the
