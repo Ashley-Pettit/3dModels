@@ -272,7 +272,7 @@ def build_biz(app, data_js):
 
 
 def png_icons(out):
-    """Home-screen icons, drawn from the same leaf mark the app shows (rendered once with Playwright if it's there)."""
+    """Home-screen icons, the vet's sign mark the app shows (icons/make.cjs draws them)."""
     src = os.path.join(HERE, "icons")
     if os.path.isdir(src):
         for f in os.listdir(src): shutil.copy(os.path.join(src, f), out)
@@ -334,9 +334,9 @@ def main():
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
                    "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
                    "background_color": "#FFFFFF", "theme_color": "#FFFFFF", "categories": ["lifestyle", "travel"],
-                   "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-                             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-                             {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
+                   "icons": [{"src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                             {"src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                             {"src": "maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
                   open(os.path.join(a.out, "manifest.webmanifest"), "w"), indent=1)
     if a.old:        # shared links and home-screen apps from before the address changed
         shutil.rmtree(a.old, ignore_errors=True); shutil.copytree(a.out, a.old)
