@@ -293,7 +293,8 @@ for i in range(len(C)):
             C[i, :2] = np.round(best * 4)
             log["cars across a driveway moved along the kerb"] += 1
         break
-print("  cars moved", sorted(far)[len(far) // 2], "m in the middle of them,", max(far), "m at most")
+if far:
+    print("  cars moved", sorted(far)[len(far) // 2], "m in the middle of them,", max(far), "m at most")
 
 # ---- trees: x and z (quarter metres), kind and height
 trees = D.packed("trees", 3).astype(np.int64).copy()
@@ -312,7 +313,8 @@ for i in np.flatnonzero(deep(trunks) > -.25):
             break
     else:
         log["trees left on a driveway"] += 1
-print("  trees moved", sorted(far)[len(far) // 2], "m in the middle of them,", max(far), "m at most")
+if far:
+    print("  trees moved", sorted(far)[len(far) // 2], "m in the middle of them,", max(far), "m at most")
 
 # ---- bus stops: x, z in decimetres. The model stands the shelter 2.4 m behind the kerb, its post 2.3 m along from it
 stops = np.array(T["busStops"], float).reshape(-1, 2) / 10

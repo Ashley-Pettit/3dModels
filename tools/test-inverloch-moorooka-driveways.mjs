@@ -41,11 +41,20 @@ test("no tree stands on one, and no front fence runs across one", () => {
   const on = (x, z) => { for (const d of near(x, z)) if (inside(d.ring, x, z)) return d; return null; };
   const trees = ints(town.trees); let bad = 0;
   for (let i = 0; i < trees.length; i += 3) if (on(trees[i] / 4, trees[i + 1] / 4)) bad++;
-  assert.equal(bad, 0, bad + " trees stand on a driveway: run tools/ground/clear_paving.py");
+  assert.equal(bad, 0, bad + " trees stand on a driveway: run tools/moorooka/driveway_things.py");
   const a = app.indexOf("const MOO_LITE = ["), rows = app.slice(a, app.indexOf("\n  ];", a)).split("\n").filter(r => r.includes(" f: [")); assert.ok(rows.length > 2000);
   for (const row of rows) {
     const H = Function("return (" + row.slice(row.indexOf("{"), row.lastIndexOf("}") + 1) + ")")(), { N, S } = H, L = Math.hypot(S[0] - N[0], S[1] - N[1]), u = [(S[0] - N[0]) / L, (S[1] - N[1]) / L];
     const cuts = [...(H.c || []), H.gap, H.d && H.d[2] >= 0 ? H.d : null].filter(Boolean); let run = 0;
     for (let s = H.from || 0; s <= (H.to ?? L); s += 0.1) { const x = N[0] + u[0] * s + u[1] * 0.25, z = N[1] + u[1] * s - u[0] * 0.25; run = !cuts.some(c => s >= c[0] - 0.15 && s <= c[1] + 0.15) && on(x, z) ? run + 0.1 : 0; assert.ok(run < 0.6, `the front fence from ${N} to ${S} runs across a driveway ${s.toFixed(1)} m along: run tools/moorooka/driveway_things.py`); }
+  }
+});
+
+test("no roundabout's Give Way sign stands on one", () => {
+  const a = app.indexOf("const MOO_RINGS = ["), rings = Function("return [" + app.slice(app.indexOf("\n", a), app.indexOf("\n  ];", a)) + "\n]")();
+  assert.ok(rings.length > 10); assert.ok(app.includes("W(R + half + back, w / 2 + 0.9"), "the signs are placed as they were when this was written");
+  for (const [cx, cz, R, streets] of rings) for (const [turn, w, , back = 3.5] of streets) {
+    const along = R + 3 + back, out = w / 2 + 0.9, x = cx + Math.sin(turn) * along - Math.cos(turn) * out, z = cz + Math.cos(turn) * along + Math.sin(turn) * out;
+    const d = drives.find(q => inside(q.ring, x, z)); assert.ok(!d, `the Give Way sign at ${x.toFixed(1)}, ${z.toFixed(1)} stands on the driveway at ${d?.at}: say how far back it stands in MOO_RINGS`);
   }
 });
