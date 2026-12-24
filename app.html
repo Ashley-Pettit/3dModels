@@ -12617,6 +12617,7 @@ const handle = async (m, post) => {
       const cam = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, r0 = canvas.getBoundingClientRect(), w = r0.width, h = r0.height, f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360);
       const cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
       const nx = (sx - r0.left - w / 2) / (h / 2) / f, ny = -(sy - r0.top - h / 2) / (h / 2) / f, dx = fx + rx * nx + ux * ny, dy = fy + uy * ny, dz = fz + rz * nx + uz * ny, dl = Math.hypot(dx, dy, dz);
+      const gain = goGain(Math.abs(sx - r0.left - w / 2) / (w / 2), mouse);  // (how much the view turns on the way)
       let hit = null, px = cam.x, pz = cam.z;
       for (let t = 0.5; t < 260; t += Math.max(0.4, t * 0.02)) { const x = cam.x + dx / dl * t, y = cam.y + dy / dl * t, z = cam.z + dz / dl * t;
         if (m.solidAt?.(x, z) && y < (m.groundAt?.(x, z) ?? 0) + 8) { hit = { x: px, z: pz }; break; }  // a building: just in front of it
@@ -12629,7 +12630,7 @@ const handle = async (m, post) => {
       const gb = T.gladeBtn?.clickAt?.(sx, sy), bb = gb || T.bal6?.clickAt?.(sx, sy);
       if (bb) { (gb ? T.gladeBtn : T.bal6).press?.();
         const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
-        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
+        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
         return; }
       // a parked car or a person under the click: walk up beside it, rather than to the ground behind it (Ash, 2 December 2026, "if I
       // click on a car or person move to the object rather than just the ground"). Only when it's nearer than the ground or wall the
@@ -12643,7 +12644,7 @@ const handle = async (m, post) => {
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
         const ox = vh.x - F.pos.x, oz = vh.z - F.pos.z, od = Math.hypot(ox, oz) || 1;
         if (od < vh.reach - 0.4) { if (vh.want?.own) T.car.clickCar?.(vh.want, null, null, !mouse); else T.car.getIn?.(vh.want); return; }  // (a car: click or tap it twice, or Drive)
-        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(hit.x, hit.z); return; }
+        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(hit.x, hit.z); return; }
       const th = m.pickThing?.(sx, sy);
       if (th && (th.type === "car" || th.type === "person") && !(th.type === "car" && off(null, th.x, th.z)) && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
@@ -12653,9 +12654,10 @@ const handle = async (m, post) => {
       else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop); if (sale) T.shops?.close();  // (a for sale sign, the same)
         const sh = sale || T.shops?.tap(cam, way, stop); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
-      if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(end[0], end[1]); return; }
-      if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) return;
-      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse }; F.on.goMark?.(hit.x, hit.z); };
+      if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(end[0], end[1]); return; }
+      // (up against a wall already: nowhere to walk, but the view still turns the way you tapped. Ash, 24 December 2026: "If I run into a wall, still pivot the camera")
+      if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; if (gain) F.faceTo = { y0: F.yaw, turn: bsClamp(Math.atan2(Math.sin(t), Math.cos(t)) * gain, -Math.PI, Math.PI), p: 0 }; return; }
+      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
     // (now W and S themselves, for a moment each notch, so it's the same walking, driving and flying; Explore mode keeps it for zooming)
     F.held = new Set(); F.wheelN = 0;
@@ -12941,6 +12943,10 @@ const handle = async (m, post) => {
   // (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop", which made it 2.1, then that
   // evening "a bit too strong now on desktop but leave as is for mobile")
   const GO_TURN = 1.2, GO_PAST = 0.95, GO_PAST_MOUSE = 0.6, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
+  // and by where on the screen you tapped (Ash, 24 December 2026: "if I click near the centre of the screen it shouldn't turn at all middle 30%. If I click hard on the
+  // sides it should turn more"): side is 0 in the middle, 1 at either edge. None in the middle 30%, up quickly from there, about what it was half way out, and at the very
+  // edge half as much again (a quarter with a mouse, where the edge is much further round)
+  const GO_MID = 0.3, goGain = (side, mouse) => side <= GO_MID ? 0 : (1 + (mouse ? GO_PAST_MOUSE : GO_PAST)) * (mouse ? 1.25 : 1.5) * Math.sqrt((Math.min(side, 1) - GO_MID) / (1 - GO_MID));
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -13034,14 +13040,14 @@ const handle = async (m, post) => {
       // It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
       // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST)), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (G.gain ?? 1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST)), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
       // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
       const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
       if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
       else { go = [gx / gd, gz / gd, Math.min(1, gd / 1.5)];
         if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
-        const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) F.goTo = null; } }
+        const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) { if (!G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: G.p || 0 }; F.goTo = null; } } }  // (stopped by a wall: the turn goes on to its end)
     // (there before the turn's done: it carries on to the end of the same slow turn, from where it had got to; a key, the stick, a drag or a new
     // click stops it)
     if (F.faceTo && !F.goTo) { const Q = F.faceTo;
@@ -26785,6 +26791,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 39.2, 19.9, -1.72, 0.0],
     ["Footy on the oval", "A game of footy at the Recreation Reserve: navy, white and gold against blue, white and maroon hoops, eighteen a side. They run, kick, mark and have shots at goal. Whoever stood about on the ground watches from the boundary now", -299.2, -556.4, -1.619, -0.06],
     ["Netball on the court", "Seven a side by the netball pavilion, with their positions on the front and back: navy and teal with gold against black with white bibs. They pass, defend with their arms up and shoot", -184.2, -470.5, 0.501, -0.08],
     ["Wheelie bins, on the kerb and three of them", "Outside the houses: the bins stood on the edge of the road in places, sunk in the kerb or the footpath. They're back off the street now and stand on top. Bass Coast's three: red lid for landfill, yellow for recycling, and the green lid for food and garden that was missing", -1500, 285.7, 3.14, -0.25],
@@ -27144,6 +27151,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 5754.2, -13194.7, 0.292, -0.05],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", 5754.2, -13194.7, 0.292, -0.05],
     ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", 5754.2, -13194.7, 0.292, -0.05],
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 5816, -13314, -3.134, 0.1],
@@ -27242,6 +27250,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", -168.7, -278.9, 0.265, -0.05],
     ["Jump takes your vehicle with you", "Get in a car, tap Go to, choose Jump and pick a place: you're still in the car, on the nearest road to it. A plane or a helicopter comes too, still flying, with the place just ahead", -168.7, -278.9, 0.265, -0.05],
     ["You start at 1.9 m", "Your eyes start 1.9 m up now, not 2.2. If you've moved Your height in Settings, yours is kept: slide it to 1.9 to match", -168.7, -278.9, 0.265, -0.05],
     ["Controls style: Use mouse", "On a computer, the choice called Like Google Maps is called Use mouse now, on the start card, in Settings and in a car's list of keys. Only the name changed", 390.5, 44.5, -2.486, -0.12],
