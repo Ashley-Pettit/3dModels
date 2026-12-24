@@ -6329,3 +6329,17 @@ and none was one: one was inside a house on Beckford Street, one in the middle o
   fits at (1501, -1385) and (-1337, 1380).
 
 `tools/test-inverloch-moorooka-ovals.mjs` runs a year of days: each ride on the map, on a sports ground, 12 m from anything and 25 m from a court; the plane's strip clear; and the right street on each.
+
+## Moorooka: shop cards, the second lot (24 December 2026)
+
+Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards filled in (`DETAILS`, `moorooka-shops.mjs`), so 87 of 355 have hours, a phone number or a website, where 36 had. 24 shops have a plate on the door (18 before).
+
+- **Where they came from:** the page each card links to, opened on 24 December 2026 and again before this went in. All are the business's own, but for the dentist at 101 Lyon Street (healthdirect). In
+  `DETAILS` they're the ones with `on: DEC`. Not Google, and not the Australian Good Food Guide, whose hours had one restaurant shut six days a week.
+- **What isn't there** isn't on the page: `u` for days a shop doesn't mention, and no hours at all for Helios (its page gives two different lots), Fourby's, City Hire, Oliver's, Motorworld, Moorooka Mechanical and AMehdi.
+- **`shut(from, to)`** makes `x` for a shop that's away, both days counted. **`till(day, line)`** is a line that comes off the card by itself on that day, so nobody has to take the Christmas ones off in January.
+- **Two shops with one name:** National Storage is on Ipswich Road and on Evans Road, so they're `NATIONAL STORAGE@1117` and `NATIONAL STORAGE@312`.
+- **The Clubhouse's hours are two things on one card:** the cafe in the mornings and the bar later on.
+- **Addresses that aren't where the sign is:** Moorooka Hyundai, Nissan and Suzuki all give 917 Ipswich Road, and Westpoint gives 1020, the same as Salters. The cards say what the businesses say. The signs weren't touched.
+- **Changed since:** Moorooka Dental Care's card said to ring because its hours didn't agree. Its own page and Queensland Health now do, so it has them.
+- **To check them again:** open the links. `node --test tools/test-inverloch-moorooka-shops.mjs` has the Christmas closures, by date.
