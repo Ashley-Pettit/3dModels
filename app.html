@@ -13459,7 +13459,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4e7eec77", "height.png?v=368a72ad", "ground.webp?v=9aaa081c"], ground1k: "ground-1k.webp?v=bcdc67e2", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c37a7386", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20940,7 +20940,7 @@ const handle = async (m, post) => {
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=b1e15408", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=a986a7c2", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20968,7 +20968,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=5" : "moorooka-gps.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=5" : "moorooka-gps.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
@@ -27640,6 +27640,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Street corners tidied", "Northview Outlook at Moriac Street: the grass comes right up to the kerb. At 315 of Moorooka's 717 corners there was a black patch of old road behind the kerb. Bits of old concrete are off the lawns and verges too", 562.9, -739.7, 2.991, -0.25],
+    ["One driveway each, Beaudesert Road", "33 houses had two driveways: one with a gap in the fence, and another beside it that came from the road. Each has one now, from the road to the house", -473.8, 825.8, 2.023, -0.1],
     ["Two Highs: standard, and high quality shadows", "Settings > Graphics > Detail. High standard is High with Medium's lighter shadows, which take a quarter of the memory, and it's what a phone gets. On a computer, High with high quality shadows is the High you had. Moorooka has no Ultra: High is its most", -209.6, -459.4, 1.4, 0.07],
     ["The ward office's forecourt, 122 Beaudesert Road", "Pale concrete now, as in Google's picture from above, with a crossing in from the road at its south end and two bays with their noses to the road", -176, -360.5, -0.852, -0.08],
     ["Snap Fitness's car park, off Mayfield Road", "Six bays along the gym's wall, one of them accessible, two against the house, a garden, and a concrete crossing in from Mayfield Road. Laid out by rule, as we have no picture of its bays", -36, -180.5, 2.373, -0.1],
@@ -27921,13 +27923,13 @@ const handle = async (m, post) => {
     { N: [-280.79, -705.18], S: [-287.61, -721.76], f: ["s",  "#efefec",  1.6], from: 5.0, d: [0.4,  3.6,  10.3] },
     { N: [-277.48, -697.09], S: [-280.79, -705.18], f: ["s",  "#eeeeea",  1.2], d: [2.8,  6.0,  9.0] },
     { N: [-227.8, -650.63], S: [-223.79, -629.64], f: ["s",  "#6a6f73",  1.6], c: [[0, 3.4]] },
-    { N: [-223.79, -629.64], S: [-220.76, -613.75], f: ["s",  "#a65a40",  0.7], d: [6.5,  9.7,  12.2], c: [[5.3, 8.7]] },
+    { N: [-223.79, -629.64], S: [-220.76, -613.75], f: ["s",  "#a65a40",  0.7], c: [[5.3, 8.7]] },
     { N: [-220.76, -613.75], S: [-217.93, -598.93], f: ["s",  "#3f5a48",  1.4] },
     { N: [-217.93, -598.93], S: [-215.1, -584.1], f: ["s",  "#a65a40",  0.7] },
-    { N: [-215.1, -584.1], S: [-212.28, -569.27], f: ["s",  "#3e6b34",  1.3], d: [0.4,  3.6,  11.3], c: [[12.1, 15.1]] },
-    { N: [-212.28, -569.27], S: [-210.69, -560.94], f: ["s",  "#a65a40",  0.7], d: [2.6,  5.8,  9.2] },
+    { N: [-215.1, -584.1], S: [-212.28, -569.27], f: ["s",  "#3e6b34",  1.3], c: [[12.1, 15.1]] },
+    { N: [-212.28, -569.27], S: [-210.69, -560.94], f: ["s",  "#a65a40",  0.7], c: [[1.2, 4.3]] },
     { N: [-209.45, -554.45], S: [-206.62, -539.62], f: ["s",  "#a65a40",  0.7], d: [0.4,  3.6,  14.0] },
-    { N: [-206.62, -539.62], S: [-204.74, -529.78], f: ["s",  "#a65a40",  0.7], d: [3.4,  6.6,  9.4], c: [[7, 10]] },
+    { N: [-206.62, -539.62], S: [-204.74, -529.78], f: ["s",  "#a65a40",  0.7], c: [[7, 10]] },
     { N: [-203.79, -524.8], S: [-200.96, -509.97], f: ["s",  "#efeee9",  1.0] },
     { N: [-200.96, -509.97], S: [-198.13, -495.14], f: ["s",  "#b5653f",  0.6], d: [11.5,  14.7,  18.0], c: [[11.7, 15.1]] },
     { N: [-198.13, -495.14], S: [-195.3, -480.32], f: ["s",  "#2b2e31",  1.4], d: [0.4,  3.6,  12.0] },
@@ -27945,13 +27947,13 @@ const handle = async (m, post) => {
     { N: [-165.44, 14.05], S: [-153.89, -4.67], f: ["s",  "#d6d0c2",  1.6] },
     { N: [-185.81, 32.14], S: [-165.44, 14.05], f: ["s",  "#9a9a92",  0.4], d: [0.4,  3.6,  10.2] },
     { N: [-136.18, 28.06], S: [-146.95, 43.72], f: ["s",  "#ecebe6",  1.2], d: [15.4,  18.6,  9.2] },
-    { N: [-197.92, 42.91], S: [-185.81, 32.14], f: ["s",  "#2f5a2c",  1.8,  "#a65a40",  0.4], d: [0.4,  3.6,  -9.5] },
+    { N: [-197.92, 42.91], S: [-185.81, 32.14], f: ["s",  "#2f5a2c",  1.8,  "#a65a40",  0.4], d: [0.4,  3.6,  9.5] },
     { N: [-210.04, 53.67], S: [-197.92, 42.91], f: ["s",  "#4a4e52",  1.6], d: [12.6,  15.8,  12.0] },
-    { N: [-146.95, 43.72], S: [-160.83, 55.35], f: ["s",  "#3a6a30",  1.6], d: [0.4,  3.6,  5.9], c: [[12.2, 15.3]] },
+    { N: [-146.95, 43.72], S: [-160.83, 55.35], f: ["s",  "#3a6a30",  1.6], d: [0.4,  3.6,  5.9] },
     { N: [-222.16, 64.44], S: [-210.04, 53.67], f: ["s",  "#8f8c86",  1.6], d: [0.4,  3.6,  17.0] },
     { N: [-160.83, 55.35], S: [-174.41, 67.16], f: ["s",  "#2f3e5a",  1.6] },
     { N: [-234.27, 75.2], S: [-222.16, 64.44], d: [0.4,  3.6,  13.2] },
-    { N: [-174.41, 67.16], S: [-187.32, 78.39], f: ["s",  "#a65a40",  0.6], d: [7.0,  10.2,  16.2], c: [[2.9, 7]] },
+    { N: [-174.41, 67.16], S: [-187.32, 78.39], f: ["s",  "#a65a40",  0.6], d: [7.0,  10.2,  16.2] },
     { N: [-187.32, 78.39], S: [-201.87, 91.04], f: ["s",  "#a65a40",  0.5], c: [[2.2, 7.1]] },
     { N: [-258.51, 96.73], S: [-246.39, 85.97], f: ["s",  "#7a4a36",  1.6], d: [0.4,  3.6,  11.1] },
     { N: [-293.81, 132.48], S: [-288.2, 122.39], f: ["s",  "#2f5a2c",  2.0] },
@@ -27959,7 +27961,7 @@ const handle = async (m, post) => {
     { N: [-305.01, 152.68], S: [-299.41, 142.58], f: ["s",  "#ecebe8",  1.6], d: [7.9,  11.1,  6.7] },
     { N: [-343.16, 221.44], S: [-337.57, 211.36], f: ["s",  "#ddd6c4",  1.4] },
     { N: [-348.75, 231.52], S: [-343.16, 221.44], f: ["s",  "#a65a40",  0.7] },
-    { N: [-354.34, 241.59], S: [-348.75, 231.52], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6], d: [7.9,  11.1,  -18] },
+    { N: [-354.34, 241.59], S: [-348.75, 231.52], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6], d: [7.9,  11.1,  18] },
     { N: [-359.93, 251.67], S: [-354.34, 241.59], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6] },
     { N: [-355.01, 319.0], S: [-357.18, 307.03], f: ["s",  "#5f7a5c",  1.8], d: [0.4,  3.6,  10.4] },
     { N: [-352.84, 330.97], S: [-355.01, 319.0], f: ["s",  "#8a5a3c",  1.6], d: [4.5,  7.7,  4.0] },
@@ -27978,18 +27980,18 @@ const handle = async (m, post) => {
     { N: [-413.43, 690.84], S: [-408.62, 676.3], f: ["s",  "#8f877a",  1.6], c: [[13, 15.3]] },
     { N: [-418.89, 707.8], S: [-413.43, 690.84], d: [7.3,  10.5,  12.9] },
     { N: [-343.81, 704.02], S: [-347.95, 718.53], f: ["s",  "#7e7468",  1.6], d: [11.5,  14.7,  18.0] },
-    { N: [-423.69, 722.71], S: [-418.89, 707.8], f: ["s",  "#8a6a4f",  1.4], d: [6.2,  9.4,  12.7], c: [[10.5, 13.8]] },
+    { N: [-423.69, 722.71], S: [-418.89, 707.8], f: ["s",  "#8a6a4f",  1.4], d: [6.2,  9.4,  12.7] },
     { N: [-347.95, 718.53], S: [-353.58, 738.26], f: ["s",  "#ecebe8",  1.7], d: [0.4,  3.6,  12.3] },
-    { N: [-429.76, 741.53], S: [-424.98, 726.7], f: ["s",  "#2f3236",  1.4,  "#a65a40",  0.5], d: [0.4,  3.6,  -12.4], c: [[2.3, 5.6]] },
-    { N: [-434.44, 756.05], S: [-429.76, 741.53], f: ["t",  "#4a5a40",  0.9], d: [11.7,  14.9,  -11.9], c: [[9.9, 13.1]] },
+    { N: [-429.76, 741.53], S: [-424.98, 726.7], f: ["s",  "#2f3236",  1.4,  "#a65a40",  0.5], d: [0.4,  3.6,  12.4] },
+    { N: [-434.44, 756.05], S: [-429.76, 741.53], f: ["t",  "#4a5a40",  0.9], d: [11.7,  14.9,  11.9] },
     { N: [-444.89, 773.37], S: [-434.44, 756.05], d: [0.4,  3.6,  6.9] },
     { N: [-451.69, 784.66], S: [-444.89, 773.37], d: [9.6,  12.8,  8.6] },
     { N: [-466.95, 809.81], S: [-458.48, 795.92], d: [12.7,  15.9,  14.9] },
     { N: [-475.33, 823.56], S: [-466.95, 809.81], f: ["s",  "#a65a40",  0.6] },
-    { N: [-483.72, 837.3], S: [-475.33, 823.56], f: ["s",  "#ecebe6",  1.0], d: [6.4,  9.6,  13.7], c: [[1.7, 5.1]] },
+    { N: [-483.72, 837.3], S: [-475.33, 823.56], f: ["s",  "#ecebe6",  1.0], d: [6.4,  9.6,  13.7] },
     { N: [-492.1, 851.05], S: [-483.72, 837.3], d: [6.5,  9.7,  7.4] },
     { N: [-371.6, 840.13], S: [-373.26, 861.16], f: ["s",  "#dcd6c6",  1.4] },
-    { N: [-500.48, 864.79], S: [-492.1, 851.05], f: ["s",  "#e6e5e0",  0.9], d: [6.4,  9.6,  9.2], c: [[0.3, 3.4]] },
+    { N: [-500.48, 864.79], S: [-492.1, 851.05], f: ["s",  "#e6e5e0",  0.9], d: [6.4,  9.6,  9.2] },
     { N: [-373.26, 861.16], S: [-374.61, 878.21], f: ["s",  "#e3e1da",  1.4] },
     { N: [-508.86, 878.54], S: [-500.48, 864.79], d: [12.5,  15.7,  5.8] },
     { N: [-374.61, 878.21], S: [-375.95, 895.27], f: ["s",  "#cfc6ae",  1.6] },

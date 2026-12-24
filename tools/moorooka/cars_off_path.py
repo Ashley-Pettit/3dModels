@@ -156,6 +156,29 @@ def whole(x, z, h):
     return paved(x + f[0] * U + r[0] * V, z + f[1] * U + r[1] * V).all()
 
 
+def elsewhere(i, x, z, inward):
+    """a place on the nearest free driveway: x, z, heading; or None. `inward`: it faced in from the street"""
+    for far, a, b, g, key in spots(x, z, 150):
+        g += 0 if inward or D["h01"](C[i, 0], C[i, 1], 8) < .75 else math.pi
+        p = np.array([a, b])
+        f = np.array([math.sin(D["SEEN"][key][2]), math.cos(D["SEEN"][key][2])])
+        for t in np.arange(0, 5, .25):
+            q = p + f * t
+            if not whole(*q, g):
+                break
+            if over(*q, g) <= -.1 and clear(*q, g, i):
+                D["SEEN"][key] = None
+                return (*q, g)
+    return None
+
+
+def stands(i, x, z, a, b, g):
+    """that car isn't at x, z any more but at a, b: the next one keeps off it there"""
+    D["grid"][D["cell"](x, z)].discard(i)
+    D["rest"][i] = D["box"](a, b, g, 2.6, 1.25)
+    D["grid"][D["cell"](a, b)].add(i)
+
+
 def main():
     plan, left = [], []
     for i in range(len(C)):
@@ -175,27 +198,13 @@ def main():
                     best = (*p, h, "up its driveway")
                     break
         if best is None:
-            for far, a, b, g, key in spots(x, z, 150):
-                g += 0 if abs(w @ n) > .8 and w @ n > 0 or D["h01"](C[i, 0], C[i, 1], 8) < .75 else math.pi
-                p = np.array([a, b])
-                f = np.array([math.sin(D["SEEN"][key][2]), math.cos(D["SEEN"][key][2])])
-                for t in np.arange(0, 5, .25):
-                    q = p + f * t
-                    if not whole(*q, g):
-                        break
-                    if over(*q, g) <= -.1 and clear(*q, g, i):
-                        best = (*q, g, "to another driveway")
-                        break
-                if best:
-                    D["SEEN"][key] = None
-                    break
+            best = elsewhere(i, x, z, w @ n > .8)
+            best = best and (*best, "to another driveway")
         if best is None:
             left.append((i, x, z))
             continue
         a, b, g, how = best
-        D["grid"][D["cell"](x, z)].discard(i)
-        D["rest"][i] = D["box"](a, b, g, 2.6, 1.25)
-        D["grid"][D["cell"](a, b)].add(i)
+        stands(i, x, z, a, b, g)
         plan.append([i, round(a * 4) / 4, round(b * 4) / 4, g, how, round(math.hypot(a - x, b - z), 1), round(o, 2)])
     print(len(plan) + len(left), "cars stand over a footpath:", {k: sum(p[4] == k for p in plan) for k in ("up its driveway", "to another driveway")}, "; nowhere for", left)
     if plan:
