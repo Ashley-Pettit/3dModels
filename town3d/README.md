@@ -6632,3 +6632,31 @@ both gates, the paving inside the foot gate, two cypresses and the big old tree.
 - **The drive at the vehicle gate** needed the kerb down: `ownKerb` leaves out two lengths, and `street` draws what's left of them.
 - **Before changing it:** it has its own numbers, `x` along Sherley Street and `o` out to it (`F`). `EAST`, `MID` and `WEST` hold each timber block's roof edges, ridge, eaves
   and floor, and everything on a block hangs off those. `FENCE` is both what's drawn and what you bump into. Tom Price stands just outside it, and the test checks he still does.
+
+## St Brendan's (25 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". `town3d/moorooka-st-brendans.mjs` draws St Brendan's on Hawtree Street: the brick church with its round
+window and wide steps, the lawn in front of it with its two benches, the drive beside it, the old timber house, the front of the school, the brick piers and wall along
+the street, and the old street trees with pale trunks. It stands in place of three of the survey's outlines. You can walk in between the piers, up the steps and into
+the church's porch, and up the drive or round the south side to the car park.
+
+- **What it was measured from.** The church's front and north side, the house, the school's front, the walls, the paving and the trees: Street View from three spots on
+  Hawtree Street, May 2024, the ground in the photos laid out flat. There's nothing newer, and Ash said "Yes if nothing better" to using it. Roofs, and what stands
+  where: satellite pictures of 25 September and 17 November 2025, which win where the two differ. The church's front should be good to 0.2 m, the piers to 0.3 m, and the
+  drive, 20 m off in the photo, to about a metre.
+- **At the school, only what a passer-by sees:** its name in plain letters, no crest, logo or motto, no notices, nothing about gates or times. Behind the front it's
+  plain boxes under the right roofs.
+- **The church's name.** `MOO_FRONTS` had 27 Hawtree Street as the Moorooka Presbyterian Church, off a sign in Street View. The building is St Brendan's: GCatholic.org's
+  entry (updated 9 November 2026) and the council's heritage list both give that address. Moorooka Presbyterian meets in it, as `moorooka-gps.mjs` says. So the name tag
+  says St Brendan's now, and the church is in Jump to.
+- **Fences.** Two of the town's tall back fences are left out (`ownFence`), one either side of the church: there's a low brick wall down its south side in the photo, and
+  nothing between it and the house. The school's own fence stays, and its green one on the street now runs on to meet it.
+- **Guesses:** the church's south side and back, where the low wall down that side stops and starts past the gap, the corner pier, the windows past the side door, what's round
+  the top of the church's front behind the leaves, the house's back and sides, the back of the school, and the colour of the round window's glass (green in the photo, which may
+  be the trees in it).
+- **What the model made up here:** three double drives, in front of the church, the house and the school, and a drive 3 m too near the church. They're lawn again, with the
+  kerb and footpath drawn across them, and the three cars parked on two of them are left out (`CARS`, through the app's own list, `T.tidyCars`).
+- **Before changing it:** `x` runs along the street from the church's south corner and `o` out to it (`F`). `churchFront` is the front by itself. `PAVED` is all the paving,
+  in rows: it draws the slabs and says how high you stand on them, so change it there only. The bricks are one 3 m picture laid in pieces (`bricks`), so they keep their size.
+  `floor` has the steps in it, and `walls` the porch: move them together. The wall is at `WALL`, 0.9 m nearer the church than in life, to clear the model's footpath.
+- **Still wrong in the model:** the hall at 22 Brier Street is called Moorooka State School's in `MOO_STYLE`. From above it's on St Brendan's block.
