@@ -183,5 +183,11 @@ page writes the joke on the vet's sign (`JOKES` in `app.html`: three lines each,
 To take the pictures again (after the 3D town changes, say): `scene/shoot.cjs`, then `scene/assets.py`; how is at the top of `shoot.cjs`. If the camera or the
 sign moves, `scene/paths.py` gives the new numbers for the CSS.
 
-The picture at the foot of the menu (`assets/town-*.webp`) is the same corner from above, taken the same way with the camera at (-150, 131.6, -560) looking at
-(-215, 36, -380), 44 degrees, and the shadows spread over 330 m.
+The picture at the foot of the menu (`assets/town-*.webp`) is Moorooka Square's corner as you'd see it standing on the footpath over the road (Ash, 24 December
+2026: "use a better img, 1st person ground view"), with the page's own sky behind it. `shoot.cjs` takes it with the rest; `ONLY=menu` takes just that one, in about a minute.
+
+Each picture's address ends in a few letters worked out from what's in it (`build.py`), so a retaken one shows straight away instead of an old saved copy.
+
+**Sharing the link.** The tags are at the top of `app.html`, the picture is `assets/share.jpg` (`scene/share.cjs` draws it; raise its `?v=` when it changes). Facebook keeps
+its own copy for about a month: after a change, open https://developers.facebook.com/tools/debug/ , put the link in and press Scrape Again. If Facebook's page shows the card
+but a Messenger chat shows only the website's name (24 December 2026), it isn't the tags: Messenger made its card before the preview arrived, or won't show one for the address.
