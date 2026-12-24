@@ -50839,7 +50839,7 @@ const handle = async (m, post) => {
       bed(3.6, 5.7, 3.6, 4.0); bed(-6.5, 0.95, 1.2, 4.5);
       // the garden on the corner, inside its kerb: mulch, shrubs, tussocks and a few in flower
       slab(3.55, 9.9, 3.7, 4.0, bits, 0x5a4a3a, PL + 0.06); bed(3.55, 9.9, 3.5, 3.8);
-      [[2.6, 11.0], [4.6, 9.0], [2.3, 8.6]].forEach(([a, b], k) => thing(bush, 0xd98ab0, a, 0.2 + 0.3, b, k, 0, 0, 0.9, 0.6, 0.8)); }
+      [[2.6, 11.0], [4.6, 9.0], [4.7, 10.6]].forEach(([a, b], k) => thing(bush, 0xd98ab0, a, 0.2 + 0.3, b, k, 0, 0, 0.9, 0.6, 0.8)); }
 
     // ---- the foot of the clock, in its own frame: a across (to the right, seen from the lawn side), b out towards the lawn
     if (W.invClock) { const cr = TOWN_CLOCK[2], at = (a, b) => [TOWN_CLOCK[0] + Math.cos(cr) * a + Math.sin(cr) * b, TOWN_CLOCK[1] - Math.sin(cr) * a + Math.cos(cr) * b];
