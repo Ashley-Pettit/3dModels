@@ -36,8 +36,9 @@ export const FORE = [...inset(MAIN, 0.6).slice(8, 13), [224.3, -363.1], [223.5, 
 export const TREES = [[227.2, -360.9, 7, 2.3, 2.3, 0], [233.4, -358.2, 11, 3.4, 1.9, 1], [242.5, -357, 10.8, 5.4, 2.6, 0], [254.4, -353.7, 11.5, 5.6, 2.8, 0], [262.3, -353.2, 10.3, 3.7, 2.4, 1]], PALM = [226.8, -363.4];
 const LAMPS = [[208.4, -394.3], [269.4, -399.4], [292.3, -364.9], [242.8, -362.6], [234.9, -427.8], [173.3, -421.9]];
 const TABLES = [[237.5, -412.5], [223.5, -394.2], [248, -382.6], [234, -408.4, "#9a5a4a"], [237.8, -406.4, "#9a5a4a"], [232.3, -399, "#9a5a4a"], [240.6, -389.9, "#24262a"], [245.2, -389.7, "#24262a"], [243, -387], [246.5, -385.3, "#24262a"]];
-// the verandah's posts, and the young street trees between the fence and the parking (x, z, how tall)
-const POSTS = () => { const [, r, s, u] = VERANDAH; return [at2(r, s, 0.05), at2(r, s, 0.98), at2(s, u, 0.5), at2(s, u, 0.97)]; }, SAPLINGS = [[248.8, -425.4, 3.6], [253.7, -421.2, 4], [258.2, -417.6, 3.4], [268.1, -409.6, 4.2], [272.7, -405.6, 3.8], [277.2, -401.8, 4.1], [283.9, -396.4, 3.6], [288.2, -392.6, 4.2], [292.9, -388.8, 3.7], [297.2, -385.1, 4]];
+// the young street trees on the grass between the footpath and the parking (x, z, how tall), and the verandah's posts
+export const SAPLINGS = [[249.6, -426.3, 3.6], [254.5, -422.1, 4], [259, -418.6, 3.4], [268.9, -410.6, 4.2], [273.5, -406.6, 3.8], [278, -402.8, 4.1], [284.7, -397.3, 3.6], [289, -393.6, 4.2], [293.7, -389.8, 3.7], [298, -386.1, 4]];
+const POSTS = () => { const [, r, s, u] = VERANDAH; return [at2(r, s, 0.05), at2(r, s, 0.98), at2(s, u, 0.5), at2(s, u, 0.97)]; };
 const DECK = 30, FLOOR = 29.5, TOP = 33.25, EDGE = 32.22;
 
 // ---- what the model leaves out: its own box for the club; the three striped greens app.html drew; the trees and the two back fences that stood on the pitch
@@ -46,6 +47,8 @@ export const ownGreen = (x, z) => [[175, -452], [205.6, -425.8], [241.5, -396.3]
 export const ownTree = (x, z) => x > 155 && x < 303 && z > -455 && z < -345 && ([MAIN, WING, BACK, VERANDAH, ...LEVELS].some(P => inside(inset(P, -0.8), x, z)) || x > 228 && x < 268 && z > -360);  // (and its four along the front, one of them a pine 24 m tall)
 export const ownKerb = (x, z) => { const [a, o] = along(KOALA, x, z); return a > KERB[0] && a < KERB[1] && Math.abs(o + 4.8) < 0.6; };
 export const ownFence = (x, z) => [[273.15, -361.85], [282.05, -381.3]].some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
+// people out walking keep to the footpath, as the model's go a metre outside the middle of it: here that's along the fences and through the garden
+export const noStroll = (x, z) => { const [a, o] = along(KOALA, x, z), s = (x - VENDALE[0]) * V0[0] + (z - VENDALE[1]) * V0[1], q = (z - VENDALE[1]) * V0[0] - (x - VENDALE[0]) * V0[1]; return a > -21 && a < 69 && o < -8.35 && o > -30 || s > -5 && s < 78 && q > 12.4 && q < 40; };
 // app.html's sign for it comes down: only its tag, its card and its place in Go to are left, on the wall where the name is
 export const place = fronts => { const f = fronts.find(q => q.addr === "76 Koala Road"); if (!f) return; f.own = true; f.a = on(FRONT, 4.6, 0); f.b = on(FRONT, 14.6, 0); f.n = FRONT.n; f.high = 4.1; f.hang = 0.5; f.kerb = 9; f.across = 18.6; f.jumpOut = 8.8; };  // (by the door, and Go to puts you on the concrete facing it)
 
