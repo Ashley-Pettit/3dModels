@@ -1127,7 +1127,7 @@ The same box sits on the home page and at the top of Local jobs. */
 @keyframes mist{from{transform:translate3d(-9%,0,0)}to{transform:translate3d(9%,0,0)}}
 .when{display:flex;flex-wrap:wrap;gap:0 12px}
 .when b{font-weight:650;color:#fff}
-.wx-by{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:5px;padding:6px 4px;font-size:11px;line-height:1.2;color:rgba(255,255,255,.78);text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.wx-by{padding:6px 4px;font-size:11px;line-height:1.2;color:rgba(255,255,255,.78);text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .wx-by:hover{text-decoration:underline}
 @media (min-width:900px){
   .cloud.xc{top:var(--y)}
@@ -1137,7 +1137,16 @@ The same box sits on the home page and at the top of Local jobs. */
   .hero:is([data-wx=rain],[data-wx=storm]) .cloud{opacity:calc(var(--o)*.92)!important}
   .hero[data-sky=night]:not([data-wx=sun]) .cloud{opacity:calc(var(--o)*.5)!important}
 }
-@media (prefers-reduced-motion:reduce){.cloud{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+/* The street can be held still (its button, or a device that asks for less motion): everything stops where it is, like a photo. Elsewhere, less motion means none. */
+html.held :is(.sky-move,.scene,.wx) *,html.held .hero-stars,html.held .orb::before{animation-play-state:paused!important}
+html.held .joke *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*:not(.hero *),*:not(.hero *)::before,*:not(.hero *)::after,.hero-in *,.hero-in *::after,.joke *{animation:none!important;transition:none!important}.scene{transition:opacity .9s!important;transform:none!important}}
+.street-bar{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:3px;display:flex;align-items:center;gap:4px}
+.hold{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 8px;border:0;border-radius:4px;background:rgba(20,18,16,.42);color:#fff;font-size:13px;font-weight:600}
+.hold::after{content:"";position:absolute;inset:-9px -4px -4px}
+.hold svg{width:13px;height:13px;flex:none}
+.hold.off{background:#FFF9EC;color:#1C1917;padding:0 11px 0 9px;margin:0 4px 5px 4px;min-height:34px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+@media (hover:hover){.hold:hover{background:rgba(20,18,16,.62)}.hold.off:hover{background:#fff}}
 /* ---------- under the street: the road carries on down the page, in that sky's light, with a sign for each place painted in its page's colours ---------- */
 .main[data-sky=dawn]{--air:#2A3570;--road:#38272A}
 .main[data-sky=day]{--air:#1A63BD;--road:#434443}
@@ -1264,7 +1273,7 @@ The same box sits on the home page and at the top of Local jobs. */
   <div class="side-foot">
     <button class="promo" id="promo" hidden>Get the app</button>
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v6.7 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v6.8 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1312,11 +1321,11 @@ The same box sits on the home page and at the top of Local jobs. */
       <div class="scene" id="scene">
         <i class="sun"></i><i class="street"></i><i class="wet"></i><i class="signlight"></i>
         <button class="joke" id="joke" type="button"></button>
-        <i class="car off" style="--c:0;--r:1;--d:-27s"></i><i class="car off" style="--c:1;--r:1;--d:-4s"></i><i class="car off" style="--c:2;--r:1;--d:-12s"></i><i class="car off" style="--c:3;--r:1;--d:-19s"></i>
-        <i class="car" style="--c:0;--r:0;--d:0s"></i><i class="car" style="--c:1;--r:0;--d:-31s"></i><i class="car" style="--c:2;--r:0;--d:-15s"></i><i class="car" style="--c:3;--r:0;--d:-23s"></i>
+        <i class="car off" style="--c:0;--r:1;--d:-2.4s"></i><i class="car off" style="--c:1;--r:1;--d:-25.4s"></i><i class="car off" style="--c:2;--r:1;--d:-33.4s"></i><i class="car off" style="--c:3;--r:1;--d:-40.4s"></i>
+        <i class="car" style="--c:0;--r:0;--d:-21.4s"></i><i class="car" style="--c:1;--r:0;--d:-6.4s"></i><i class="car" style="--c:2;--r:0;--d:-36.4s"></i><i class="car" style="--c:3;--r:0;--d:-44.4s"></i>
       </div>
       <div class="wx" aria-hidden="true"><i class="mist"></i><i class="mist m2"></i><canvas id="wxc"></canvas><i class="flash" id="flash"></i></div>
-      <a class="wx-by" id="wxBy" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Weather data by Open-Meteo.com</a>
+      <div class="street-bar"><button class="hold" id="hold" type="button"></button><a class="wx-by" id="wxBy" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Weather data by Open-Meteo.com</a></div>
     </div>
     <div class="col">
       <div id="emptyMore">
@@ -1613,13 +1622,21 @@ function syncTheme(){
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.base ??= m.content; const c = phone ? top : m.dataset.base; if(m.content !== c) m.content = c; });
   const bg = phone ? under : ""; if(syncTheme.bg !== bg){ syncTheme.bg = bg; document.documentElement.style.background = bg; }   // pulling past the top or the bottom shows more of the same, not a white strip
 }
+// Whether the street's held still: what you last pressed on it, or what the device asks for (Windows and phones both have a "less motion" setting)
+const lessMotion = matchMedia("(prefers-reduced-motion:reduce)"), held = () => document.documentElement.classList.contains("held");
+function syncHold(){
+  const on = store.get("motion", ""), still = on ? on === "off" : lessMotion.matches, b = $("#hold"); document.documentElement.classList.toggle("held", still);
+  b.classList.toggle("off", still); b.setAttribute("aria-label", still ? "Play the street: cars, clouds and weather" : "Pause the street");
+  b.innerHTML = still ? `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2.500 1.200v9.600L10.800 6z"/></svg>Play` : `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2 1.500h2.800v9H2zM7.200 1.500H10v9H7.200z"/></svg>`;
+}
+syncHold(); lessMotion.addEventListener?.("change", () => { syncHold(); wxDraw.go?.(); });
+$("#hold").onclick = () => { store.set("motion", held() ? "on" : "off"); syncHold(); wxDraw.go?.(); };
 // The street on the home page: the vet's sign, and only moving while it can be seen
 const JOKES = [["WHERE DO COWS","LIVE IN BRISBANE?","MOO-ROOKA"], ["WHAT DO YOU CALL","A SLEEPING BULL?","A BULLDOZER"], ["WHICH DOG CAN","TELL THE TIME?","A WATCHDOG"], ["WHAT DO YOU CALL","A FROZEN PUPPY?","A PUPSICLE"], ["MY DOG DRIVES.","HE CAN NEVER","FIND A BARK"], ["WHAT DO YOU CALL","A FISH WITH NO I?","A FSH"], ["OUR DOG ATE","THE CLOCK. IT WAS","TIME CONSUMING"]];
 function startScene(){
   const sc = $("#scene"), jk = $("#joke"), hero = $("#empty"); let n = 0, seen = true, timer;
   const put = flip => { const j = JOKES[n]; jk.innerHTML = j.map(x=>`<span>${x}</span>`).join(""); jk.setAttribute("aria-label", `The vet's sign: ${j.join(" ").toLowerCase()}. Show another joke`); jk.classList.remove("flip"); if(flip){ void jk.offsetWidth; jk.classList.add("flip"); } };
-  const next = () => { n = (n+1) % JOKES.length; put(true); }, tick = () => { clearInterval(timer); timer = setInterval(()=>{ if(seen && !document.hidden && !calm) next(); }, 14000); };
-  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const next = () => { n = (n+1) % JOKES.length; put(true); }, tick = () => { clearInterval(timer); timer = setInterval(()=>{ if(seen && !document.hidden && !held()) next(); }, 14000); };
   put(); tick(); jk.onclick = () => { next(); tick(); };
   const size = () => sc.style.setProperty("--k", (sc.offsetWidth/2600).toFixed(5)); size(); new ResizeObserver(size).observe(sc);
   new IntersectionObserver(e => { seen = e[0].isIntersecting; hero.classList.toggle("still", !seen); }).observe(sc);
@@ -1682,7 +1699,7 @@ async function loadWx(){
 /* Rain, blown petals and lightning, on one canvas behind the words and in front of the street. It only runs when there's something to draw and home is on the screen. */
 const wxDraw = {};
 (function(){
-  const cv = $("#wxc"), g = cv.getContext("2d"), hero = $("#empty"), scene = $("#scene"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches; if(!g || calm) return;
+  const cv = $("#wxc"), g = cv.getContext("2d"), hero = $("#empty"), scene = $("#scene"); if(!g) return;
   let W = 0, H = 0, k = 1, drops = [], rings = [], bits = [], raf = 0, last = 0, bolt = null, nextBolt = 0, look = {}, lift = 0;
   const R = Math.random, onScreen = () => page === "chat" && !hero.hidden && !hero.classList.contains("still") && !document.hidden;
   const size = () => { const w = hero.clientWidth, h = hero.clientHeight; if(!w) return; k = Math.min(devicePixelRatio || 1, 1.5, 1700/w); W = w; H = h; cv.width = Math.round(w*k); cv.height = Math.round(h*k); lift = scene.offsetHeight; };
@@ -1692,7 +1709,7 @@ const wxDraw = {};
   const flash = () => { const x = W*(.18 + R()*.7), pts = [[x, -5]]; let y = 0, px = x; while(y < H - lift*.8){ y += 16 + R()*30; px += (R() - .5)*46; pts.push([px, y]); } bolt = {pts, t:.2, fork:R()*pts.length*.6|0};
     const f = $("#flash"); f.style.setProperty("--fx", (x/W*100).toFixed(0) + "%"); f.animate?.([{opacity:0},{opacity:.62,offset:.07},{opacity:.12,offset:.24},{opacity:.34,offset:.34},{opacity:0}], {duration:950, easing:"ease-out"}); };
   function frame(now){
-    raf = 0; if(!onScreen()) return; const dt = Math.min(.05, (now - last)/1000 || .016); last = now;
+    raf = 0; if(!onScreen()) return; const dt = held() ? 0 : Math.min(.05, (now - last)/1000 || .016); last = now;
     g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,W,H);
     if(look.wet){
       const lean = Math.max(-.55, Math.min(.55, look.push*(.06 + look.w.wind/75))), night = sky === "night";
@@ -1704,18 +1721,19 @@ const wxDraw = {};
     }
     if(look.windy || look.kind === "storm") for(const b of bits){ b.w += dt*3; b.x += b.v*dt*(look.w.gust/45); b.y += Math.sin(b.w)*34*dt + 6*dt; b.a += dt*(2 + b.v/90); if(b.x > W + 40) Object.assign(b, petal(), {x:-30 - R()*120});
       g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.scale(1, .35 + .65*Math.abs(Math.cos(b.w*1.7))); g.fillStyle = b.c; g.beginPath(); g.moveTo(-b.s, 0); g.quadraticCurveTo(0, -b.s*.85, b.s, 0); g.quadraticCurveTo(0, b.s*.85, -b.s, 0); g.fill(); g.restore(); }
-    if(look.kind === "storm"){ if(now > nextBolt){ if(nextBolt) flash(); nextBolt = now + 6500 + R()*9000; }
+    if(look.kind === "storm" && !held()){ if(now > nextBolt){ if(nextBolt) flash(); nextBolt = now + 6500 + R()*9000; }
       if(bolt && (bolt.t -= dt) > 0){ g.lineJoin = "round"; for(const [w, c] of [[7,"rgba(196,212,255,.35)"],[2.2,"#fff"]]){ g.lineWidth = w; g.strokeStyle = c; g.beginPath(); bolt.pts.forEach(([x,y], i) => i ? g.lineTo(x,y) : g.moveTo(x,y)); const f = bolt.pts[bolt.fork]; g.moveTo(...f); g.lineTo(f[0] + 34, f[1] + 40); g.lineTo(f[0] + 28, f[1] + 74); g.lineTo(f[0] + 58, f[1] + 118); g.stroke(); } } }
-    raf = requestAnimationFrame(frame);
+    if(!held()) raf = requestAnimationFrame(frame);   // (held still, this one's the photo)
   }
   wxDraw.go = () => {
     look = wxLook(); const on = !!look.wet || look.windy || look.kind === "storm"; if(!on){ if(raf) cancelAnimationFrame(raf); raf = 0; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); return; }
     if(!W) size(); look.push = look.w.dir > 180 ? 1 : -1;   // a westerly blows across the picture from the left
     const n = look.wet ? Math.min(420, Math.round(W*H/1e5*(20 + 84*look.wet))) : 0; while(drops.length < n) drops.push(drop(true)); drops.length = n;
-    const m = look.windy ? 9 : look.kind === "storm" ? 6 : 0; while(bits.length < m) bits.push(petal()); bits.length = m;
+    if(held() && n && !rings.length) for(let i = 0; i < n/9; i++){ const d = drop(true); rings.push({x:d.x, y:d.end, t:R()*.8, s:2 + 6*d.z}); }
+    const m = look.windy ? 9 : look.kind === "storm" ? 6 : 0; while(bits.length < m) bits.push(held() ? {...petal(), x:W*(.1 + R()*.85)} : petal()); bits.length = m;
     if(!raf && onScreen()){ last = performance.now(); nextBolt = last + 1800; raf = requestAnimationFrame(frame); }
   };
-  new ResizeObserver(() => { size(); drops = []; wxDraw.go(); }).observe(hero);
+  new ResizeObserver(() => { size(); drops = []; rings = []; wxDraw.go(); }).observe(hero);
   document.addEventListener("visibilitychange", () => wxDraw.go()); new IntersectionObserver(() => setTimeout(wxDraw.go, 60)).observe(scene);
 })();
 

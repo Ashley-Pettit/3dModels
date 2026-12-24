@@ -202,6 +202,10 @@ plain sky. `wxLook()` turns the reply into words and numbers; the CSS greys the 
 over Christmas, jacaranda in spring, gum leaves otherwise) and lightning are drawn on one canvas, which stops when home isn't on the screen. To see each one: "Home page weather" in the settings, or
 `?wx=sunny`, `cloudy`, `rain`, `storm`, `windy` or `fog`. It's a forecast model's idea of now, not a rain gauge, so a passing shower can be missed.
 
+**Play and pause** (24 December 2026). The button at the bottom left of the street holds the cars, clouds and weather still, or sets them going, and the choice is kept on that device
+(`motion`). Someone whose phone or PC asks for less motion starts with a still picture and a Play button. Before v6.8 they got no clouds, cars or rain at all: that's what Ash's own
+Chrome on Windows was showing. The cars' delays (`--d`) are set so a wide window has two in view from the first moment, and one is just coming into view on a phone.
+
 Moorooka in 3D has two pictures of its own, both as you'd see it standing on the footpath (Ash, 24 December 2026: "use a better img, 1st person ground view"), with the
 page's own sky behind: the menu's (`assets/town-*.webp`, across from Moorooka Square's corner) and the home page's (`assets/shops-*.webp`, walking up the Beaudesert Road
 shops; the one at dusk does for night too). `shoot.cjs` takes them with the rest; `ONLY=menu` takes just these, in a couple of minutes.
