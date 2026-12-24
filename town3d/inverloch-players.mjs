@@ -8,7 +8,6 @@
 
 // ---- where: the oval's middle, its long way and its half sizes to the white line (the model works them out of town.json the same way), and Bangerz's court
 export const OVAL = { x: -275.204, z: -559.304, turn: 0.30419, a: 81.1, b: 58.59 }, COURT = { x: -182.62, z: -481.56, turn: 0.177, u: -8.9, a: 7.625, b: 15.25 };
-export const PLANE = { x: -223.5, z: -538.9, r: 9 };  // (parked on the oval: they go round it)
 const frameOf = o => { const c = Math.cos(o.turn), s = Math.sin(o.turn), x0 = o.x + (o.u || 0) * c, z0 = o.z + (o.u || 0) * s; return { out: (a, b) => [x0 + a * c - b * s, z0 + a * s + b * c], in: (x, z) => [(x - x0) * c + (z - z0) * s, -(x - x0) * s + (z - z0) * c], turn: (a, b) => Math.atan2(a * c - b * s, a * s + b * c) }; };
 export const oval = frameOf(OVAL), court = frameOf(COURT);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -28,13 +27,13 @@ function flying(ball, dt) { ball.t += dt; const k = Math.min(1, ball.t / ball.ti
 const SPOTS = [[-66, 0], [-58, -22], [-58, 22], [-36, 0], [-32, -30], [-32, 30], [0, -40], [0, 40], [6, 5], [-3, 1], [4, -8], [-8, 9], [32, -28], [34, 4], [32, 28], [57, -20], [66, 0], [57, 20]];
 export function footy() {
   const P = []; for (const team of [0, 1]) SPOTS.forEach(([a, b], i) => { const s = team ? -1 : 1; P.push(player(team, a * s + (team ? 1.3 : -1.3), b * s, { base: [a * s, b * s], mid: i > 7 && i < 12, n: i })); });
-  const ball = { a: 0, b: 0, y: .12, by: null, t: 0, wait: 1.5, spin: 0 }, plane = oval.in(PLANE.x, PLANE.z), G = { P, ball, goals: 0 }; let run = 0, mark = null, dead = 0;
+  const ball = { a: 0, b: 0, y: .12, by: null, t: 0, wait: 1.5, spin: 0 }, G = { P, ball, goals: 0 }; let run = 0, mark = null, dead = 0;
   const kick = p => { const s = p.team ? -1 : 1, left = Math.hypot(OVAL.a * s - p.a, p.b); p.kick = .45; ball.a = p.a; ball.b = p.b; ball.y = .5; ball.last = p;
     if (left < 45) { fly(ball, { a: (OVAL.a + 7) * s, b: (Math.random() - .5) * 7 }, 4, .5 + left / 17, 5); mark = null; dead = 1; return; }
     const on = P.filter(q => q.team === p.team && q !== p && (q.a - p.a) * s > 8 && Math.hypot(q.a - p.a, q.b - p.b) < 46); mark = on.length ? on[Math.floor(Math.random() * on.length)] : nearest(P, p, q => q.team === p.team && q !== p);
     const d = Math.hypot(mark.a - p.a, mark.b - p.b); fly(ball, inside(mark.a + clamp(mark.va, -3, 3), mark.b + clamp(mark.vb, -3, 3)), 2, .5 + d / 17, 2 + d / 7); };
-  // (never to come down over the line, or by the plane, where nobody would get to it)
-  const inside = (a, b) => { const r = Math.hypot(a / (OVAL.a - 5), b / (OVAL.b - 5)); if (r > 1) { a /= r; b /= r; } const x = a - plane[0], y = b - plane[1], d = Math.hypot(x, y), R = PLANE.r + 2; return d < R ? { a: plane[0] + (d ? x / d : 1) * R, b: plane[1] + (d ? y / d : 0) * R } : { a, b }; };
+  // (never to come down over the line, where nobody would get to it)
+  const inside = (a, b) => { const r = Math.hypot(a / (OVAL.a - 5), b / (OVAL.b - 5)); if (r > 1) { a /= r; b /= r; } return { a, b }; };
   G.step = dt => {
     const by = ball.by; if (by) { ball.a = by.a; ball.b = by.b; run -= dt; const near = nearest(P, by, q => q.team !== by.team); if (Math.hypot(near.a - by.a, near.b - by.b) < 1.5) run -= dt * 2; if (run <= 0) kick(by); }
     else if (ball.time) { if (flying(ball, dt)) { ball.time = 0; if (dead) { dead = 0; G.goals++; ball.wait = 2; ball.back = true; } else { const p = nearest(P, ball); if (Math.hypot(p.a - ball.a, p.b - ball.b) < 2.6) { ball.by = p; run = 1.2 + Math.random() * 2.6; } mark = null; } } }
@@ -46,7 +45,6 @@ export function footy() {
       else if ((p === c1 || p === c2) && !(ball.by && ball.by.team === p.team)) { ta = ball.a; tb = ball.b; top = 5.9; }
       else { const d = Math.hypot(over.a - p.base[0], over.b - p.base[1]), k = p.mid ? .8 : .5 * Math.exp(-d / 50) + .12, w = p.n * 2.4 + (p.team ? .5 : 0); ta = p.base[0] + (over.a - p.base[0]) * k + Math.sin(w) * (p.mid ? 7 : 1.5) + (p.team ? .9 : -.9); tb = p.base[1] + (over.b - p.base[1]) * k + Math.cos(w) * (p.mid ? 7 : 1.5); top = p.mid ? 5 : 4.2; }
       const r = Math.hypot(ta / (OVAL.a - 3), tb / (OVAL.b - 3)); if (r > 1) { ta /= r; tb /= r; } move(p, ta, tb, top, dt, ball);
-      const da = p.a - plane[0], db = p.b - plane[1], d = Math.hypot(da, db); if (d < PLANE.r) { p.a = plane[0] + (d ? da / d : 1) * PLANE.r; p.b = plane[1] + (d ? db / d : 0) * PLANE.r; }
       p.arms = p === ball.by ? 2 : ball.time && !dead && ball.time - ball.t < .55 && Math.hypot(ball.to[0] - p.a, ball.to[1] - p.b) < 2.4 ? 1 : 0; }
     apart(P, 1.05); };
   return G; }
@@ -149,5 +147,5 @@ export function installPlayers(T, m) {
       const step = Math.min(dt, .1); F.step(step); N.step(step); const [u, v] = court.in(c.x, c.z); draw(Math.hypot(u, v) < READ); } };
   return P; }
 const WHITE1 = 0xffffff;
-// round the boundary (the angle round it, from the plane's end), and beside the court (across it, along it)
+// round the boundary (the angle round it, from its east end), and beside the court (across it, along it)
 export const WATCH = [[1.35], [1.43], [1.52], [1.72], [1.95], [.62], [.7], [2.45], [-17.4 + 8.9, -4], [-17.4 + 8.9, -2.8], [-17.4 + 8.9, 3.6], [-1.2], [-1.28], [-2.1]];

@@ -2,14 +2,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { COURT, JOBS, OVAL, PLANE, SHAPES, WATCH, allowed, court, footy, netball, oval, strokes } from "../town3d/inverloch-players.mjs";
+import { COURT, JOBS, OVAL, SHAPES, WATCH, allowed, court, footy, netball, oval, strokes } from "../town3d/inverloch-players.mjs";
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), app = text("app.html"), src = text("town3d/inverloch-players.mjs");
 
 test("the oval is the one the model draws", () => { const n = JSON.parse(text("town3d/town.json")).pitches.find(p => p.s === "australian_football").p, r = []; for (let i = 0; i < n.length; i += 2) r.push([n[i] / 10, n[i + 1] / 10]);
   const x = r.reduce((s, q) => s + q[0], 0) / r.length, z = r.reduce((s, q) => s + q[1], 0) / r.length; assert.ok(Math.hypot(x - OVAL.x, z - OVAL.z) < .01); const far = k => Math.max(...r.map(q => Math.abs(oval.in(...q)[k]))) - 5; assert.ok(Math.abs(far(0) - OVAL.a) < .05 && Math.abs(far(1) - OVAL.b) < .05); });
 
-test("ten minutes of footy: nobody over the line, on top of each other or in the plane, and the ball never gets stuck", () => { const g = footy(), pl = oval.in(PLANE.x, PLANE.z); assert.equal(g.P.length, 36); let still = 0, worst = 0; const had = new Set();
-  for (let i = 0; i < 18000; i++) { g.step(1 / 30); if (g.ball.by) { had.add(g.P.indexOf(g.ball.by)); still = 0; } else worst = Math.max(worst, ++still); for (const p of g.P) { assert.ok(Math.hypot(p.a / OVAL.a, p.b / OVAL.b) < 1); assert.ok(Math.hypot(p.a - pl[0], p.b - pl[1]) > PLANE.r - 1.5); } }
+test("ten minutes of footy: nobody over the line or on top of each other, and the ball never gets stuck", () => { const g = footy(); assert.equal(g.P.length, 36); let still = 0, worst = 0; const had = new Set();
+  for (let i = 0; i < 18000; i++) { g.step(1 / 30); if (g.ball.by) { had.add(g.P.indexOf(g.ball.by)); still = 0; } else worst = Math.max(worst, ++still); for (const p of g.P) { assert.ok(Math.hypot(p.a / OVAL.a, p.b / OVAL.b) < 1); } }
   assert.ok(g.goals > 3, g.goals); assert.ok(had.size > 8, had.size); assert.ok(worst < 30 * 25, `${worst / 30} s with nobody holding it`); });
 
 test("ten minutes of netball: everyone keeps to where their position may go, and goals go in", () => { const g = netball(); assert.deepEqual(g.P.slice(0, 7).map(p => p.job), JOBS); let still = 0, worst = 0;
