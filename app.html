@@ -13438,7 +13438,7 @@ const handle = async (m, post) => {
   // Water's mains and hydrants, and Tide keeps its own button, being a slider; Moorooka's Layers are the flood, the property and the street,
   // its Pipes the stormwater, sewer and water, where it had a Flood button and What's here)
   const SVC_WORDS = { inv: { svc: "Pipes: water mains and hydrants", eo: "Layers: properties for sale and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
-    moo: { svc: "Pipes: stormwater, sewer and water, and what's under where you are", eo: "Layers: flood, lots, zoning, heritage, power, the street, parks and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
+    moo: { svc: "Pipes: stormwater, sewer and water, and what's under where you are", eo: "Layers: homes for sale, flood, lots, zoning, heritage, power, the street, parks and phone towers", eoText: "Layers", eoKey: "L", eoIcon: LAYERS_ICON },
     // Logan's top bar (Ash, 12 December 2026: "Restructure this menu in logan to make as much sense as possible", then "Flood could be
     // moved into a menu. Satitile is okay but could be better. The pipes contains things that aren't pipes. So we need some kind of a menu
     // that contains things"): Pipes is the pipes (water, sewer, stormwater); Layers, the Satellite button renamed, holds the rest (the
@@ -13478,7 +13478,7 @@ const handle = async (m, post) => {
       // the What's here menu (Ash, 2 December 2026: "Merge this with flood. Make it a menu and I press flood or (storm) or pipes etc"; and "Not the
       // word council, that's misleading", "Different word than layers", then "Actually call it what's here"): the
       // services button, called What's here and shown to everyone, with Flood first in its list (the Flood button itself is hidden)
-      services: "council/", svcMod: "council.mjs?v=20", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
+      services: "council/", svcMod: "council.mjs?v=21", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=86"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
@@ -14175,6 +14175,7 @@ const handle = async (m, post) => {
       try { T.bowls?.swapped?.(); } catch {}  // what was shaped to the old model's ground is made again on this one's (Moorooka's road medians)
       try { T.gps?.swapped?.(); } catch {}  // older models need the line re-laid over their new ground
       try { T.svc?.swapped?.(); } catch {}  // (and Logan's Services)
+      try { T.sales?.swapped?.(); } catch {}  // (and the for sale signs)
     };
     let activeQuality = first, pendingQuality = null;
     const currentTown = () => !dead && BS.town === T;
@@ -20926,8 +20927,10 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
-      .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; }) : null;
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+      .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=4d421256", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
@@ -20980,7 +20983,7 @@ const handle = async (m, post) => {
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
       // (and spots a piece asks the model to stand nothing on, [x, z, how far round]: a football ground's rugby posts go by the middle of the ground)
       for (const a of ownMoo) for (const [x, z, r] of a.clear || []) clearLatLon.push({ lat: -27.53461 - z / 110811.97, lon: 153.02584 + x / 98781.18, r });
-      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
+      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; globalThis.anOwnGreen = says("ownGreen"); stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -23386,7 +23389,7 @@ const handle = async (m, post) => {
         // view about a quarter less than the same tap does in Inverloch. Ash, 24 December 2026: "Apply the same pivot rules from Inverloch to moorooka")
         if (cfg.place === "moo" && !m.fov) m.fov = () => window.anCam?.fov || 60;
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
-        if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click() }); } catch (e) { T.sales = null; console.warn("Inverloch: the for sale signs could not be added", e); }
+        if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click() }); } catch (e) { T.sales = null; console.warn("Town model: the for sale signs could not be added", e); }
         if (houseAsset && m.addParts) try { T.openHouse = houseAsset.installOpenHouse(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { T.openHouse = null; console.warn("Inverloch: 1 Albatross Drive could not be added", e); }
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
@@ -23698,12 +23701,19 @@ const handle = async (m, post) => {
   // computer's changed to its sharper ground, to draw it again on that. kit: what moorooka-strip.mjs draws with (its KIT). It can also export gone, ownPath, ownKerb and ownTree, each asked
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there. And, the same way: shut (a station: no platform
   // and no train stops), ownWay (a path or footbridge, by the middle of its ends), ownFence (by its middle), ownStop (a bus stop), ownMast (one for the overhead wires), noStroll (where people
-  // out walking don't go); and rails(list), which is given the tracks to draw and gives back its own list. And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of
-  // each (a football ground's rugby posts go by the middle of the ground)
+  // out walking don't go), ownGreen (one of townBowls' three striped greens, by its middle); and rails(list), which is given the tracks to draw and gives back its own list; place(fronts, people),
+  // given MOO_FRONTS and MOO_LOCALS before they're used, to say where its own really stand. And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of each (a football
+  // ground's rugby posts go by the middle of the ground)
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides
-    "moorooka-station.mjs?v=1",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
+    "moorooka-community-centre.mjs?v=1",  // 40 Gainsborough Street: the hall, its wings and house, the front wall and both drives
+    "moorooka-station.mjs?v=2",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
+    "moorooka-state-school.mjs?v=1",  // the State School from Sherley Street: the timber blocks, the brick ones, the fence and its gates
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
+    "moorooka-st-brendans.mjs?v=1",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
+    "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
+    "moorooka-workshops.mjs?v=3",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
+    "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
   ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
@@ -23751,7 +23761,7 @@ const handle = async (m, post) => {
       rollers: [[2.0, 8.2, 3.5, "#cfd2d4", true], [9.4, 14.6, 3.5, "#cfd2d4", true]], awnings: [[1.4, 15.2, 3.9, 1.8, "#5d6268"]], shops: [{ t: "Auto Masters", sub: "SERVICE & REPAIR CENTRE", w: 20.0, c: ["#ffd91a", "#1a1a1a"], frame: "#d1202a" }] },
     { kind: "row", addr: "398 Tarragindi Road", a: [664.5, 85.7], b: [658.4, 137.6], n: [-0.9932, -0.1167], kerb: 8.96, across: 18.36, wall: "#ded8ca", fascia: "#2f2b28", shops: [{ n: "Ray White", w: 5, c: ["#ffe512", "#1d1d1d"], what: "Real estate" }, { n: "Vizzeto Woodfire", w: 10, c: ["#1d1d1d", "#e8a33c"], what: "Woodfired pizza", jump: true }, { n: "Go Thai", w: 9, c: ["#6a1b9a", "#ffffff"], what: "Thai" },
       { n: "Todd and Pup", w: 9.3, c: ["#f3efe6", "#2b2b2b"], what: "Cafe" }, { n: "Fade Out", sub: "STUDIO", w: 4.5, c: ["#111111", "#ffffff"], what: "Barber" }, { n: "Sheesh Mahal", w: 10, c: ["#8a1c1c", "#f2c230"], what: "Indian restaurant", jump: true }, { n: "BWS", w: 4.5, c: ["#e2231a", "#ffffff"], what: "Bottle shop" }, { n: "Equilibrium Rehab", w: 5, c: ["#ffffff", "#2e7d6b"], what: "Physio" }] },  // (Ray White, Fade Out and BWS in with them: Google Maps, 18 November 2026; Equilibrium Rehab, 19 November)
-    { kind: "sign", addr: "40 Gainsborough Street", a: [-481.6, 94.0], b: [-493.9, 91.5], n: [0.1992, -0.98], kerb: 10.67, across: 21.27, shops: [{ n: "Moorooka Community Centre", w: 12.6, c: ["#22466e", "#ffffff"] }] },
+    { kind: "sign", own: true, high: 5.0, hang: 0.9, addr: "40 Gainsborough Street", a: [-482.41, 94.55], b: [-491.81, 92.63], n: [0.1992, -0.98], kerb: 11.27, across: 21.87, shops: [{ n: "Moorooka Community Centre", w: 9.85, c: ["#22466e", "#ffffff"] }] },  // (drawn by moorooka-community-centre.mjs: here it only gets its name tag)
     // more of Moorooka (Ash, 16 November 2026: "Add in a few more well known businesses in moorooka and the petrol stations", with
     // Street View photos of Advance Mechanical Centre, the vet on the corner of Durack Street, Cr Steve Griffiths' ward office and
     // the pharmacy). Where each stands: its address along Beaudesert Road (odd numbers on the west side, rising to the south), the
@@ -23818,9 +23828,7 @@ const handle = async (m, post) => {
     // not too high res"): mostly the car yards and workshops off Ipswich Road and Gladstone Street, each a sign and its building's colour
     { kind: "strip", addr: "139 Beaudesert Road", a: [-165.9, -268.8], b: [-173.5, -281.2], n: [0.8526, -0.5226], kerb: 5.45, across: 16.05, eave: 47.7, wall: "#efe6d6", awning: "#ece6da",
       shops: [{ n: "AMehdi", sub: "PERSIAN RESTAURANT", w: 7, c: ["#7a1f2b", "#f6e7c8"], what: "Persian restaurant", jump: true }, { n: "Elsa Injera", sub: "BAKERY & GROCERY", w: 7.5, c: ["#2e7d32", "#ffd54f"], what: "Ethiopian injera bakery and grocery" }] },
-    { kind: "sign", addr: "7 Lucy Street", a: [-765.6, -595.5], b: [-742.6, -583.4], n: [-0.4656, 0.885], kerb: 5.3, across: 17.5, eave: 22.1, wall: "#3b5c9a", band: true,
-      rollers: [[10.8, 15.2, 2.75, "#c9ccd0", true]], windows: [[0.9, 1.7, 3, "#2a3640", 2, 9.6], [0.9, 1.7, 3, "#2a3640", 16.4, 24]],
-      tenants: { lines: ["AMW Auto Experts", "Eagle Tyres", "D&W Detailers"], c: ["#1d2c52", "#ffffff"], x: -1.4, back: 1.0, w: 1.6 },
+    { kind: "sign", addr: "7 Lucy Street", a: [-765.6, -595.5], b: [-742.6, -583.4], n: [-0.4656, 0.885], kerb: 5.3, across: 17.5, eave: 22.1, wall: "#46556f", own: true, high: 5.4, hang: 0.4, jumpOut: 4.8,  // (drawn by moorooka-workshops.mjs. Its board had Eagle Tyres and D&W Detailers on it too)
       shops: [{ n: "AMW AUTO EXPERTS", w: 26, c: ["#1d2c52", "#ffffff"], what: "Mechanic", jump: true }] },
     { kind: "sign", addr: "2 Baldock Street", a: [-984.4, -206.9], b: [-996.8, -214.6], n: [0.5275, -0.8495], kerb: 6.35, across: 14.25, eave: 13.9, wall: "#e4e6e8",
       windows: [[0.3, 2.6, 2, "#2c3a44", 0.3, 7.4], [3.5, 4.6, 1, "#5d7da0", 1.4, 4.4]],
@@ -23837,7 +23845,7 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "1071 Ipswich Road", a: [-998.6, -142.7], b: [-990.6, -158.1], n: [0.8874, 0.461], kerb: 10.85, across: 20.45, eave: 15.4, wall: "#2b2d30", glass: "#1f2a33",
       yardFront: [2.9, 3.2, 3.2, 3.4, 5.7, 6.4, 6.5, 6.8, 6.9, 7.1, 7.3, 7.4, 7.7], flags: [-4, 21, ["#c8102e", "#ffffff"]],
       shops: [{ n: "Moorooka Isuzu UTE", t: "ISUZU UTE", sub: "MOOROOKA", w: 17.4, c: ["#ffffff", "#c8102e"], what: "Isuzu ute dealer (Moorooka Motor Group; the signs say Isuzu UTE: Street View)", jump: true }] },
-    { kind: "sign", addr: "975 Ipswich Road", a: [-696.5, -575.3], b: [-693.4, -579.9], n: [0.8293, 0.5589], kerb: 10.63, across: 20.33, eave: 27.7, wall: "#1f2a44", band: true,
+    { kind: "sign", addr: "975 Ipswich Road", a: [-696.5, -575.3], b: [-693.4, -579.9], n: [0.8293, 0.5589], kerb: 10.63, across: 20.33, eave: 27.7, wall: "#1f2a44", own: true, high: 5.6, hang: 0.4,  // (moorooka-workshops.mjs: its front goes round the corner into Lucy Street)
       shops: [{ n: "FOURBY'S", sub: "4WD SUPERSTORE", w: 5.5, c: ["#1f2a44", "#ffffff"], what: "4WD parts and gear", jump: true }] },
     { kind: "sign", addr: "1020 Ipswich Road", a: [-837.4, -306.1], b: [-842.5, -280.2], n: [-0.9812, -0.1932], kerb: 14.33, across: 23.93, eave: 24.6, wall: "#3a3d42", glass: "#1f2a33",
       yardFront: [5.6, 6.4, 7.3, 8.1, 8.9, 9.8, 10.6, 11.5, 12.1, 12.1, 12.1, 11.9, 11.9, 11.9], flags: [0, 26, ["#ffffff", "#c8102e"], 8.5],
@@ -24038,7 +24046,7 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "5 Project Street, Salisbury", a: [234.0, 1173.5], b: [239.0, 1141.8], n: [0.9878, 0.1558], kerb: 11.39, across: 21.99, eave: 30.8, wall: "#e8e2d2", bx: 13.5, bw: 8,
       rollers: [[5.0, 9.0, 4.0, "#2b2e31", true], [18.5, 22.5, 4.0, "#2b2e31", true]],
       shops: [{ n: "Bolts & Industrial Supplies", t: "BOLTS & INDUSTRIAL", sub: "SUPPLIES", w: 32.1, c: ["#1f4fa0", "#ffffff"], what: "Bolts, fasteners and tools", jump: true }] },
-    { kind: "sign", addr: "23 Unwin Street", a: [-1120.1, -121.0], b: [-1115.9, -112.4], n: [-0.8986, 0.4388], kerb: 12.14, across: 22.24, eave: 16.4, wall: "#e6e6e2",
+    { kind: "sign", addr: "23 Unwin Street", a: [-1120.1, -121.0], b: [-1115.9, -112.4], n: [-0.8986, 0.4388], kerb: 12.14, across: 22.24, eave: 16.4, wall: "#e6e6e2", own: true, high: 4.6, hang: 0.6,  // (moorooka-workshops.mjs)
       shops: [{ n: "STRUT SPECIALISTS", w: 9.6, c: ["#f2c300", "#1d1d1d"], what: "Struts and suspension" }] },
     // WorkCon's grey and white units behind the gate at 12 Enterprise Street, Salisbury: no sign of its own in Street View (May 2024), so a board by the gate
     { kind: "sign", addr: "12 Enterprise Street, Salisbury", a: [428.9, 995.4], b: [424.7, 1018.2], n: [-0.9835, -0.1812], kerb: 24.82, across: 32.02, eave: 40.9, wall: "#e4e5e6", noBoard: true,
@@ -24082,8 +24090,8 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "17 Fairlawn Street, Salisbury", a: [1429.8, 1097.4], b: [1412.5, 1095.5], n: [0.1092, -0.994], kerb: 38.16, across: 48.76, eave: 37.8, wall: "#e4e5e6", noBoard: true,
       tenants: { lines: ["Blinds N Curtains"], c: ["#ffffff", "#1d2c52"], foot: { n: "17 FAIRLAWN ST", c: ["#1d2c52", "#ffffff"] }, x: 18.5, o: 36.5, w: 2.0 },
       shops: [{ n: "Blinds N Curtains", w: 17.4, c: ["#ffffff", "#1d2c52"], what: "Blinds and curtains" }] },
-    // WoodworkersXS, the Woodworkers Company's clearance store, in the green building at 34 Evesham Street (Street View, October 2024)
-    { kind: "sign", addr: "34 Evesham Street", a: [-1089.2, -185.1], b: [-1094.9, -197.0], n: [0.902, -0.432], kerb: 16.1, across: 26.7, eave: 16.3, wall: "#8ab048", band: true,
+    // WoodworkersXS, the Woodworkers Company's clearance store, in the green building at 34 Evesham Street (Street View, October 2024; its own site has it there, December 2026). Drawn by moorooka-workshops.mjs
+    { kind: "sign", addr: "34 Evesham Street", a: [-1089.2, -185.1], b: [-1094.9, -197.0], n: [0.902, -0.432], kerb: 16.1, across: 26.7, eave: 16.3, wall: "#8ab048", own: true, high: 6.4, hang: 0.4, jumpOut: 15.5,
       shops: [{ n: "WoodworkersXS", t: "woodworkers XS", w: 13.2, c: ["#7cb342", "#ffffff"], what: "Woodworking tools and timber, clearance", jump: true }] },
     // Friendly Autocare at 33 Baldock Street: a white cottage at the street, the workshop out of sight (Street View), so a sign on a post
     // (the cottage and its shed moved 2.8 m back: the survey had its front 1.5 m over the boundary, in the road. Ash, 19 November 2026:
@@ -24104,8 +24112,7 @@ const handle = async (m, post) => {
     // Street (Street View)
     { kind: "sign", addr: "7 Colebrook Avenue", a: [-396.1, -831.1], b: [-415.0, -834.7], n: [0.1871, -0.9823], kerb: 11.69, across: 22.29, eave: 29.2, wall: "#3a3d42", band: true, glass: "#22303a",
       shops: [{ n: "DriveSound", sub: "DRIVESOUND.COM.AU", w: 19.2, c: ["#141414", "#e53935"], what: "Car audio and electronics", jump: true }] },
-    { kind: "sign", addr: "25 Unwin Street", a: [-1129.3, -141.7], b: [-1120.1, -122.3], n: [-0.9035, 0.4285], kerb: 13.1, across: 23.2, eave: 16.7, wall: "#34363a", high: true, bx: 11, bw: 5,
-      rollers: [[3.0, 7.0, 3.8, "#2b2e31", true], [14.5, 18.5, 3.8, "#5a5d62"]],
+    { kind: "sign", addr: "25 Unwin Street", a: [-1129.3, -141.7], b: [-1120.1, -122.3], n: [-0.9035, 0.4285], kerb: 13.1, across: 23.2, eave: 16.7, wall: "#3c424c", own: true, high: 6, hang: 0.4, jumpOut: 10.5,  // (moorooka-workshops.mjs)
       shops: [{ n: "TINT A CAR", sub: "BRISBANE SOUTH", w: 21.5, c: ["#ffffff", "#1d1d1d"], what: "Window tinting", jump: true }] },
     // The Carpet Man (and its carpet tile clearance centre) in the charcoal shed at 19 Michlin Street, its sign up under the gable (Street View, October 2024)
     { kind: "sign", addr: "19 Michlin Street", a: [-970.6, -356.3], b: [-955.0, -344.4], n: [-0.6065, 0.7951], kerb: 5.7, across: 16.3, eave: 17.7, wall: "#3a3d42", high: true, bx: 9.8, bw: 5,
@@ -24230,19 +24237,13 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "1009 Ipswich Road", a: [-801.1, -438.0], b: [-788.6, -454.8], n: [0.8023, 0.5969], kerb: 11.65, across: 22.35, eave: 25.5, wall: "#ecebe6", bw: 4,
       windows: [[0.2, 2.4, 1, "#2a3138", 3.0, 4.6], [0.2, 2.4, 3, "#2a3138", 7.6, 13.2], [0.2, 2.4, 1, "#2a3138", 16.6, 18.2]],
       shops: [{ n: "Max International", sub: "MIGRATION SERVICES", w: 9, c: ["#ffffff", "#1d3557"], what: "Migration agents" }] },
-    { kind: "sign", addr: "4 Lucy Street", a: [-737.7, -554.6], b: [-749.6, -562.7], n: [0.5627, -0.8267], kerb: 3.61, across: 15.81, eave: 25.1, wall: "#9cc6ba",
-      rollers: [[1.2, 5.0, 3.6, "#dcd8cc", true]], windows: [1.0, 2.3, 1, "#2a3640", 5.6, 9.2], bx: 11.3, bw: 5.4,
+    { kind: "sign", addr: "4 Lucy Street", a: [-737.7, -554.6], b: [-749.6, -562.7], n: [0.5627, -0.8267], kerb: 3.61, across: 15.81, eave: 25.1, wall: "#a3c2bb", own: true, high: 5.4, hang: 0.4,  // (moorooka-workshops.mjs)
       shops: [{ n: "MOOROOKA CAR CLINIC", w: 12, c: ["#f2f2ec", "#1d5a3a"], what: "Mechanic" }] },
-    { kind: "sign", addr: "8 Lucy Street", a: [-779.2, -559.3], b: [-794.8, -570.3], n: [0.5763, -0.8173], kerb: 20.52, across: 32.72, eave: 22.3, wall: "#cfdde2", bx: 7.2, bw: 4.2,
-      rollers: [[1.9, 4.4, 2.4, "#e9e9e4"], [6.7, 9.2, 2.4, "#e9e9e4"], [11.5, 14.0, 2.4, "#e9e9e4"], [16.3, 18.8, 2.4, "#e9e9e4"]],
-      windows: [[0.25, 2.3, 1, "#2a3640", 0.2, 1.8], [0.25, 2.3, 1, "#2a3640", 5.0, 6.6], [0.25, 2.3, 1, "#2a3640", 9.8, 11.4], [0.25, 2.3, 1, "#2a3640", 14.6, 16.2], [4.1, 5.3, 1, "#2a3640", 1.0, 3.9], [4.1, 5.3, 1, "#2a3640", 5.8, 8.7], [4.1, 5.3, 1, "#2a3640", 10.6, 13.5], [4.1, 5.3, 1, "#2a3640", 15.4, 18.3]],
+    { kind: "sign", addr: "8 Lucy Street", a: [-779.0, -556.5], b: [-795.3, -568.0], n: [0.5763, -0.8173], kerb: 22.7, across: 34.9, eave: 22.3, wall: "#a9c4cf", own: true, high: 5.4, hang: 1.7,  // (moorooka-workshops.mjs. There was no sign of its own in September 2026)
       shops: [{ n: "Sovereign Foods", w: 9, c: ["#5a1e3a", "#f2e3c6"], what: "Food wholesaler" }] },
-    { kind: "row", addr: "16 Lucy Street", a: [-795.3, -570.6], b: [-811.1, -581.7], n: [0.5749, -0.8183], kerb: 19.06, across: 31.26, eave: 22.3, wall: "#cfdde2",
-      rollers: [[1.9, 4.4, 2.4, "#e9e9e4"], [6.7, 9.2, 2.4, "#e9e9e4"], [11.5, 14.0, 2.4, "#e9e9e4"], [16.3, 18.8, 2.4, "#e9e9e4"]],
-      windows: [[0.25, 2.3, 1, "#2a3640", 0.2, 1.8], [0.25, 2.3, 1, "#2a3640", 5.0, 6.6], [0.25, 2.3, 1, "#2a3640", 9.8, 11.4], [0.25, 2.3, 1, "#2a3640", 14.6, 16.2], [4.1, 5.3, 1, "#2a3640", 1.0, 3.9], [4.1, 5.3, 1, "#2a3640", 5.8, 8.7], [4.1, 5.3, 1, "#2a3640", 10.6, 13.5], [4.1, 5.3, 1, "#2a3640", 15.4, 18.3]],
-      shops: [{ n: "Cashmans", sub: "BROTHER DIRECT", w: 4.8, c: ["#0a3d7a", "#ffffff"], what: "Office supplies" }, { n: "Printplus", w: 4.8, c: ["#e30613", "#ffffff"], what: "Printing" }, { w: 4.8 }, { w: 4.9 }] },
-    { kind: "sign", addr: "23 Lucy Street", a: [-791.83, -606.29], b: [-770.33, -594.89], n: [-0.4685, 0.8835], kerb: 2.38, across: 11.17, eave: 20.2, wall: "#565e6c", bx: 19.4, bw: 3.6,
-      rollers: [[9.7, 16.7, 3.7, "#c9ccd0", true]], windows: [0.4, 2.3, 3, "#2a3640", 3.2, 8.6],
+    { kind: "row", addr: "16 Lucy Street", a: [-795.3, -568.0], b: [-811.2, -579.2], n: [0.5749, -0.8183], kerb: 21.3, across: 33.5, eave: 22.3, wall: "#a9c4cf", own: true, high: 5.4, hang: 1.7,  // (moorooka-workshops.mjs)
+      shops: [{ n: "Cashmans", sub: "BROTHER DIRECT", w: 13.3, c: ["#0a3d7a", "#ffffff"], what: "Office supplies" }, { n: "Printplus", w: 6.1, c: ["#e30613", "#ffffff"], what: "Printing" }] },
+    { kind: "sign", addr: "23 Lucy Street", a: [-791.8, -606.3], b: [-770.3, -594.9], n: [-0.4685, 0.8835], kerb: 2.38, across: 11.17, eave: 20.2, wall: "#5a6672", own: true, high: 5.2, hang: 0.4,  // (moorooka-workshops.mjs)
       shops: [{ n: "Data Experts 360", w: 9, c: ["#16324f", "#5ad1e6"], what: "Data recovery" }] },
     { kind: "strip", addr: "5-7 Ellen Street", a: [-804.6, -488.8], b: [-777.3, -467.1], n: [-0.6222, 0.7828], kerb: 4.24, across: 13.34, eave: 26.2, wall: "#e3e1da", awning: "#3b3b3b",
       shops: [{ n: "MB Labels & Printing", w: 10, c: ["#1d1d1d", "#ffd200"], what: "Labels and printing" }, { n: "Rie's Pre-Loved", w: 8, c: ["#f4e1e6", "#8a2c4b"], what: "Op shop" }] },
@@ -24272,8 +24273,8 @@ const handle = async (m, post) => {
       shops: [{ n: "Moorooka", sub: "EARLY LEARNING CENTRE", w: 6.6, c: ["#ffffff", "#2c8fc9"], what: "Childcare" }] },
     { kind: "sign", addr: "135 Keats Street", a: [-390.5, 305.2], b: [-409.5, 302.8], n: [0.1253, -0.9921], kerb: 9.02, across: 19.62, eave: 38.9, wall: "#f3efe6",
       shops: [{ n: "Alma Kids", sub: "EARLY EDUCATION", w: 8, c: ["#ffffff", "#e0457b"], what: "Childcare" }] },
-    { kind: "sign", addr: "27 Hawtree Street", a: [-667.7, 388.2], b: [-666.1, 379.2], n: [0.9846, 0.175], kerb: 15.55, across: 26.15, eave: 41.1, wall: "#e8e1d3",
-      shops: [{ n: "Moorooka Presbyterian", sub: "CHURCH", w: 8.4, c: ["#ffffff", "#1f3a68"], what: "Church" }] },
+    { kind: "sign", own: true, high: 4.6, hang: 0.35, jumpOut: 10.4, addr: "27 Hawtree Street", a: [-667.7, 388.2], b: [-666.1, 379.2], n: [0.9846, 0.175], kerb: 15.55, across: 26.15,  // (drawn by moorooka-st-brendans.mjs: here it only gets its name tag)
+      shops: [{ n: "St Brendan's Church", w: 9.14, c: ["#ffffff", "#1f3a68"], what: "Catholic church", jump: true }] },
     { kind: "sign", addr: "22 Gladstone Street", a: [-663.3, 1149.8], b: [-667.9, 1162.8], n: [-0.9427, -0.3336], kerb: 9.07, across: 18.47, eave: 14.1, wall: "#eeede9", bx: 7.2, bw: 3.2,
       rollers: [[1.5, 4.9, 3.0, "#9aa0a6", true, "#7a5634"]],
       windows: [[0.0, 2.3, 1, "#2a3640", 9.6, 11.9], [0.0, 1.1, 1, "#6e3b2e", 0.0, 1.55], [0.0, 1.1, 1, "#6e3b2e", 4.85, 9.85], [0.0, 1.1, 1, "#6e3b2e", 11.6, 13.8]],
@@ -24368,15 +24369,11 @@ const handle = async (m, post) => {
       rollers: [[2.0, 5.6, 3.1, "#e4e4e0", false, "#c8102e"], [8.6, 12.2, 3.1, "#e4e4e0", false, "#c8102e"], [15.2, 18.8, 3.1, "#e4e4e0", false, "#c8102e"]],
       tenants: { n: "25 Michlin Street", lines: ["Stewart's Wholesalers", "Fixed Now Plumbing", "Snackbox", "Renegade Roasters", "Ray Zahl Auto Refinishers", "Chris Nessel Spray Painting"], c: ["#ffffff", "#c8102e"], foot: { n: "25 MICHLIN ST", c: ["#c8102e", "#ffffff"] }, x: -1.5, back: 1.0, w: 1.8 },
       shops: [{ n: "", w: 22.7, c: ["#ffffff", "#c8102e"] }] },
-    { kind: "sign", addr: "44 Baldock Street", a: [-1078.9, -368.1], b: [-1088.7, -389.6], n: [0.9099, -0.4148], kerb: 6.4, across: 16.8, eave: 10.5, wall: "#ece6d6", bx: 9.5, bw: 5.4,
-      rollers: [[7.4, 11.6, 2.4, "#c8c4ba", true], [12.0, 16.4, 2.4, "#9e2f2a"]],
+    { kind: "sign", addr: "44 Baldock Street", a: [-1078.5, -367.3], b: [-1088.3, -388.8], n: [0.9099, -0.4148], kerb: 6.4, across: 16.8, eave: 10.5, wall: "#bfbaae", own: true, high: 4, hang: 0.5, jumpOut: 5.6,  // (moorooka-workshops.mjs)
       shops: [{ n: "AFG AUTO", sub: "MECHANICAL & ELECTRICAL", w: 23.6, c: ["#ffffff", "#1d1d1d"], what: "Mechanic and auto electrician", jump: true }] },
-    { kind: "sign", addr: "1/44 Baldock Street", a: [-1072.0, -355.5], b: [-1076.7, -365.5], n: [0.905, -0.4254], kerb: 5.38, across: 15.78, eave: 10.5, wall: "#dcdad3",
-      rollers: [[2.0, 6.2, 3.2, "#9aa0a6", true]],
+    { kind: "sign", addr: "1/44 Baldock Street", a: [-1072.0, -355.5], b: [-1076.7, -365.5], n: [0.905, -0.4254], kerb: 5.38, across: 15.78, eave: 10.5, wall: "#bfbaae", own: true, high: 4.4, hang: 0.5,  // (moorooka-workshops.mjs)
       shops: [{ n: "INDEPENDENT", sub: "METAL FABRICATION", w: 11, c: ["#2b2d30", "#f2c200"], what: "Metal fabrication" }] },
-    { kind: "sign", addr: "21 Unwin Street", a: [-1113.5, -107.0], b: [-1109.5, -98.3], n: [-0.9086, 0.4177], kerb: 11.57, across: 21.67, eave: 16.7, wall: "#e6e4de", noBoard: true,
-      rollers: [[1.2, 4.6, 2.6, "#cfd2d4", true], [5.2, 8.6, 2.6, "#cfd2d4"]],
-      tenants: { lines: ["Moorooka Car Electrics", "A Grade Automotive"], c: ["#0b3d91", "#ffffff"], x: -1.3, back: 1.0, w: 1.7 },
+    { kind: "sign", addr: "21 Unwin Street", a: [-1113.5, -107.0], b: [-1109.5, -98.3], n: [-0.9086, 0.4177], kerb: 11.57, across: 21.67, eave: 16.7, wall: "#e6e4de", own: true, high: 5.4, hang: 1.3,  // (moorooka-workshops.mjs, with A Grade Automotive's name)
       shops: [{ n: "Moorooka Car Electrics", w: 9.6, c: ["#0b3d91", "#ffffff"], what: "Auto electricians, with A Grade Automotive" }] },
     { kind: "sign", addr: "457 Beaudesert Road", a: [-579.3, 1101.0], b: [-575.8, 1089.7], n: [0.9552, 0.2959], kerb: 19.73, across: 29.33, eave: 14.5, wall: "#f2f0ea", band: true, pad: [1, 2],
       rollers: [[0.9, 5.3, 2.75, "#cfcac0", true], [6.1, 10.5, 2.75, "#cfcac0", true]],
@@ -24492,6 +24489,12 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "6 Kensal Street", a: [-695.9, -626.8], b: [-707.8, -630.4], n: [0.2896, -0.9572], kerb: 19.98, across: 29.18, eave: 24.3, wall: "#eeede9", high: true,
       rollers: [[1.6, 5.2, 3.3, "#d2d4d6", true], [6.8, 10.4, 3.3, "#d2d4d6", true]],
       shops: [{ n: "MOOROOKA AUTOMOTIVE", w: 11, c: ["#ffffff", "#1f4fa0"], what: "Mechanic" }] },
+    // two of the workshops across from it (moorooka-workshops.mjs draws them; own: only the name tag, the card and Jump to come from here): TLC Mechanicals (AutoGuru has it there, reviewed up to
+    // December 2026), and Premier Grass with K9Grass (both on their own sites)
+    { kind: "sign", own: true, addr: "15 Kensal Street", a: [-712.4, -676.3], b: [-708.2, -674.9], n: [-0.3162, 0.9487], kerb: 12.72, across: 21.92, eave: 21.9, wall: "#e4e5e1", high: 4.6, hang: 0.6, jumpOut: 14,
+      shops: [{ n: "TLC Mechanicals", w: 4.4, c: ["#2b2320", "#e3a83e"], what: "Mechanic", jump: true }] },
+    { kind: "sign", own: true, addr: "21 Kensal Street", a: [-763.95, -691.5], b: [-748.35, -686.1], n: [-0.3271, 0.945], kerb: 10.72, across: 19.92, eave: 20.4, wall: "#66768d", high: 6.6, hang: 0.4, jumpOut: 14,
+      shops: [{ n: "Premier Grass", sub: "K9GRASS", w: 16.5, c: ["#f1f3ee", "#2f7a3a"], what: "Synthetic grass, with K9Grass", jump: true }] },
     { kind: "row", addr: "655 Toohey Road, Salisbury", a: [1283.4, 1193.4], b: [1299.5, 1100.6], n: [0.9853, 0.1709], kerb: 20.91, across: 26.91, eave: 37.4, wall: "#4e5258",
       windows: [3.4, 4.8, 16, "#2a3640"],
       shops: [{ w: 3 }, { n: "Supernumerary Coffee", w: 6, c: ["#1d1d1d", "#ffffff"], what: "Coffee", jump: true }, { n: "Banh Mi Thit", w: 6, c: ["#f2c230", "#b71c1c"], what: "Banh mi" },
@@ -24592,8 +24595,7 @@ const handle = async (m, post) => {
       shops: [{ n: "Goodlife", sub: "HEALTH CLUBS", w: 8, c: ["#1d1d1d", "#ffffff"], what: "Gym" }] },
     // Bandesha Autos (26 Baldock Street): a beige brick workshop with two doors open and its signs over them; Wilson Timbers (13 Davey
     // Street, Salisbury): the timber yard's sheds behind its tall blue and white sign by the fence (Street View)
-    { kind: "sign", addr: "26 Baldock Street", a: [-1040.5, -280.1], b: [-1048.8, -297.7], n: [0.9045, -0.4265], kerb: 7.92, across: 18.32, eave: 14.6, wall: "#d8c9a8", bx: 6.8, bw: 4.4, high: true,
-      rollers: [[4.6, 9.0, 3.1, "#c9ccd0", true], [11.2, 15.4, 3.1, "#c9ccd0", true]], windows: [[0.6, 2.4, 1, "#2a3640", 0.4, 3.8], [0.6, 2.4, 1, "#2a3640", 16.0, 19.2]],
+    { kind: "sign", addr: "26 Baldock Street", a: [-1040.5, -280.1], b: [-1048.8, -297.7], n: [0.9045, -0.4265], kerb: 7.92, across: 18.32, eave: 14.6, wall: "#d8c9a8", own: true, high: 5.6, hang: 0.4,  // (its doors, louvres and signs are drawn by moorooka-workshops.mjs)
       shops: [{ n: "BANDESHA AUTOS", w: 8, c: ["#ffffff", "#1f4fa0"], what: "Mechanic" }] },
     { kind: "sign", addr: "13 Davey Street, Salisbury", a: [387.9, 716.5], b: [347.2, 709.0], n: [0.1812, -0.9834], kerb: 8.97, across: 19.57, eave: 40.5, wall: "#d9dcdd", noBoard: true,
       rollers: [[20.0, 25.0, 3.8, "#3b3f45", true]], pole: { n: "WILSON TIMBERS", c: ["#ffffff", "#1f4fa0"], x: 15.0, back: 1.2, big: 1.2 },
@@ -24609,15 +24611,15 @@ const handle = async (m, post) => {
       shops: [{ n: "Fresh N Local", w: 9, c: ["#2e7d32", "#ffffff"], what: "Supermarket" }] },
     { kind: "sign", addr: "T9/26 Queens Way, Yeerongpilly", a: [-1277.1, -1164.4], b: [-1276.0, -1171.6], n: [0.9893, 0.146], kerb: 1.73, across: 8.93, eave: 17.5, wall: "#9a9da0", glass: "#22303a", sy: [3.3, 4.2],
       shops: [{ n: "YG Bakehouse", w: 7.3, c: ["#f3e6c8", "#5a3a1e"], what: "Bakery" }] },  // (next to Fresh N Local, where Google Maps has it)
-    { kind: "sign", addr: "1 Sherley Street", a: [-189.6, 135.3], b: [-208.0, 132.2], n: [0.1661, -0.9861], kerb: 23.11, across: 33.71, eave: 40.5, wall: "#e9dcc4", shops: [{ n: "Moorooka State School", w: 18.7, c: ["#163e7a", "#ffffff"], what: "Primary school (heritage listed)", jump: true }] },
-    { kind: "sign", addr: "17 Hawtree Street", a: [-654.6, 331.9], b: [-647.5, 301.6], n: [0.9736, 0.2281], kerb: 10.82, across: 21.42, eave: 41.7, wall: "#e4d6c2", shops: [{ n: "St Brendan's School", w: 31.1, c: ["#7a1c2a", "#ffffff"], what: "Catholic primary school", jump: true }] },
+    { kind: "sign", own: true, high: 3.1, hang: 0.2, jumpOut: 5.0, addr: "1 Sherley Street", a: [-143.13, 127.31], b: [-152.61, 125.74], n: [0.1634, -0.9866], kerb: 7.2, across: 17.8, shops: [{ n: "Moorooka State School", w: 9.61, c: ["#163e7a", "#ffffff"], what: "Primary school (heritage listed)", jump: true }] },  // (drawn by moorooka-state-school.mjs: here it only gets its name tag, over the foot gate)
+    { kind: "sign", own: true, high: 3.2, hang: 0.2, jumpOut: 3.4, addr: "17 Hawtree Street", a: [-646.45, 324.64], b: [-645.10, 317.06], n: [0.9846, 0.175], kerb: 4.95, across: 15.55, shops: [{ n: "St Brendan's School", w: 7.7, c: ["#7a1c2a", "#ffffff"], what: "Catholic primary school", jump: true }] },  // (the same)
     // Two signs off the shopping strip (Street View, 1 December 2026): the Queensland Ostomy Association's board on its fence at 22 Beaudesert
     // Road (a white board, blue letters, its hours on an orange band), and the Woodworkers Company's name on the containers at its factory
     // on Baldock Street (its shop is on Ipswich Road)
     { kind: "sign", addr: "22 Beaudesert Road", a: [-274.2, -931.4], b: [-276.0, -918.9], n: [-0.9898, -0.1425], kerb: 13.8, across: 23.4, eave: 25.2, wall: "#c4c8d2",
       pole: { n: "Queensland Ostomy Association", sub: "OPEN MON, TUE, THU", c: ["#ffffff", "#1d2f5a"], x: 8.4, o: 9.2 }, noBoard: true,
       shops: [{ n: "Queensland Ostomy Association", w: 12.6, c: ["#ffffff", "#1d2f5a"], what: "Support and supplies for people with a stoma", jump: true }] },
-    { kind: "sign", addr: "11 Baldock Street", a: [-1016.5, -230.8], b: [-1016.8, -236.3], n: [0.9985, -0.0545], kerb: 7.4, across: 13.5, eave: 13.1, wall: "#4a6254",
+    { kind: "sign", addr: "11 Baldock Street", a: [-1016.5, -230.8], b: [-1016.8, -236.3], n: [0.9985, -0.0545], kerb: 7.4, across: 13.5, eave: 13.1, wall: "#4a6254", own: true, high: 4.4, hang: 0.4,  // (moorooka-workshops.mjs has its name where it is, along the brick front next door)
       shops: [{ n: "The Woodworkers Company", t: "THE WOODWORKERS", w: 5.5, c: ["#1f3a2c", "#ead9a0"], what: "The Woodworkers Company's factory (its shop is on Ipswich Road)" }] },
     // ---- Businesses that weren't in the model yet (Ash, 12 December 2026: "businesses not yet added"). Each is trading on Google Maps
     // (December 2026) and was checked in Street View (August and September 2026) for where its sign is and what it looks like; the walls
@@ -24743,7 +24745,7 @@ const handle = async (m, post) => {
     { at: [312.1, -1217.46], kind: 2, wall: [214, 221, 225] },              // Billykart Kitchen (1 Eric Crescent, Annerley): pale grey-blue cladding (Street View, May 2024; it came out dark slate)
     { at: [320.35, -1225.65], wall: [238, 236, 230] },                       // behind it: the white weatherboard two storeys, blue and white striped awnings over its windows
     { at: [334.38, -1228.42], kind: 2, wall: [214, 221, 225] },              // its low wing on Glendale Grove, the same pale cladding
-    { at: [-701.73, -620.75], kind: 2, wall: [238, 237, 233] },             // Moorooka Automotive (6 Kensal Street): a white shed
+    { at: [-701.73, -620.75], kind: 1, wall: [238, 237, 233] },             // Moorooka Automotive (6 Kensal Street): a white shed (kind 1: it had rows of house windows)
     { at: [1250.9, 1139.97], kind: 2, wall: [84, 88, 94] },                 // 655 Toohey Road: a charcoal two-storey complex
     { at: [-1139.02, -695.64], wall: [58, 60, 64], roof: [52, 54, 58] },     // Sabor Cafe & Grill (49 Station Road): dark timber under a dark roof
     { at: [-995.26, -202.71], kind: 2, wall: [234, 235, 233] },             // Prestige (2 Baldock Street): white iron
@@ -24771,7 +24773,7 @@ const handle = async (m, post) => {
     { at: [-331.87, -825.87], kind: 2, flat: true, wall: [242, 241, 236], eave: 33.8, ridge: 34.0 }, // Colebrook Corner (49 Beaudesert Road): white, two storeys, a stepped parapet (eave raised 23 November 2026: two storeys, the survey had about one)
     { at: [-647.89, 1164.02], kind: 2, wall: [238, 237, 233] },             // Garde Timber (22 Gladstone Street): a white shed
     { at: [-231.28, 593.50], kind: 2, flat: true, wall: [200, 124, 84] },   // Fegen Drive's shops (8-10): the terracotta parapet over the arches, flat behind it
-    { at: [-675.72, 378.39], wall: [178, 92, 62] },                         // Moorooka Presbyterian (27 Hawtree Street): red brick
+    { at: [-675.72, 378.39], wall: [178, 92, 62] },                         // St Brendan's Church (27 Hawtree Street): red brick
     { at: [-689.95, -609.10], kind: 2, wall: [236, 234, 230], roof: [170, 74, 52] },  // TeamMoto (969 Ipswich Road): white, under a terracotta roof
     { at: [1325.75, 906.93], kind: 2, wall: [74, 78, 84] },                 // Bailey Print Group (605 Toohey Road): charcoal
     { at: [707.47, 1237.73], kind: 2, wall: [40, 72, 168] },                // Lawrence & Hanson (241 Evans Road): royal blue
@@ -24817,7 +24819,7 @@ const handle = async (m, post) => {
     { at: [-1106.25, -122.35], kind: 2, wall: [230, 230, 226] },             // Strut Specialists (23 Unwin Street): white
     { at: [-659.06, 1374.61], kind: 2, flat: true, wall: [232, 234, 234] }, // Trio Brothers Trading (9 Railway Terrace): long and white, a dark band along the top
     { at: [-956.25, 1326.0], kind: 2, flat: true, wall: [154, 157, 161] },   // Aus Solar Energy Group (54 Annie Street, Rocklea): grey units
-    { at: [-845.55, -412.0], kind: 2, flat: true, wall: [242, 242, 240] },  // Pro Honda (1019 Ipswich Road): a white showroom, flat behind its band
+    { at: [-845.55, -412.0], kind: 1, flat: true, wall: [242, 242, 240] },  // Pro Honda (1019 Ipswich Road): a white showroom, flat behind its band (its Dexter Street side is in moorooka-workshops.mjs)
     { at: [1168.02, 882.27], kind: 2, wall: [240, 240, 238] },               // Archer Glass (3 Jaybel Street): a white shed
     { at: [-1100.62, -191.78], kind: 2, wall: [138, 176, 72] },             // WoodworkersXS (34 Evesham Street): green
     // (sheds and shops the survey has as houses, which drew them with a house's windows, front steps and garden: Street View)
@@ -24841,19 +24843,19 @@ const handle = async (m, post) => {
     { at: [-14.53, -1344.65], kind: 1, flat: true, wall: [244, 245, 242], canopy: { band: 1.2, stripe: [0, 128, 64] } },   // BP Annerley (810 Ipswich Road): green
     { at: [-237.7, -1183.67], kind: 1, flat: true, wall: [246, 246, 244], canopy: { band: 1.1, stripes: [[0, 129, 99], [238, 39, 55], [245, 130, 32]] } },  // the 7-Eleven (841 Ipswich Road): its green, red and orange
     { at: [-748.17, -551.93], kind: 2, wall: [156, 198, 186] },             // Moorooka Car Clinic (4 Lucy Street): mint-green iron over blockwork
-    { at: [-935.70, -391.88], kind: 2, wall: [236, 235, 231] },             // South Brisbane Mechanical (18 Dexter Street): white
-    { at: [-1148.38, -206.88], kind: 2, wall: [60, 62, 68] },               // GM Smash Repairs (37 Unwin Street): charcoal cladding
-    { at: [-1158.45, -102.64], kind: 2, wall: [214, 38, 40] },              // Carmend Smash Repairs (30 Unwin Street): bright red                  // Oliver's Motorcycles (1098 Ipswich Road): charcoal
+    { at: [-935.70, -391.88], kind: 1, wall: [236, 235, 231] },             // South Brisbane Mechanical (18 Dexter Street): white
+    { at: [-1148.38, -206.88], kind: 1, wall: [60, 62, 68] },               // GM Smash Repairs (37 Unwin Street): charcoal cladding
+    { at: [-1158.45, -102.64], kind: 1, wall: [214, 38, 40] },              // Carmend Smash Repairs (30 Unwin Street): bright red                  // Oliver's Motorcycles (1098 Ipswich Road): charcoal
     { at: [-541.45, 904.85], kind: 2, wall: [176, 98, 62] },
     { at: [-744.75, -601.85], kind: 2, wall: [59, 92, 154] },                // AMW Auto Experts (7 Lucy Street): a blue shed
     { at: [-668.68, 1228.72], kind: 2, wall: [59, 61, 66] },                 // Concord (38 Gladstone Street): charcoal
     { at: [-615.36, 1040.56], kind: 2, wall: [242, 194, 0] },                // JAX Tyres (4 Gladstone Street): yellow
     { at: [-1007.13, -160.33], kind: 2, wall: [43, 45, 48] },                // Moorooka Motor Group (1071 Ipswich Road): dark
-    { at: [-705.58, -589.42], kind: 2, wall: [31, 42, 68] },                 // Fourby's (975 Ipswich Road): navy
+    { at: [-705.58, -589.42], kind: 1, wall: [31, 42, 68] },                 // Fourby's (975 Ipswich Road): navy
     { at: [-831.1, -291.42], kind: 2, wall: [58, 61, 66] },                  // Salters Cars (1020 Ipswich Road): dark grey
     { at: [-477.0, -744.57], kind: 2, wall: [244, 196, 0] },
     { at: [-784.28, -487.28], kind: 2, wall: [168, 92, 60] },                // Thinker Tattoo's row (1003 Ipswich Road): red-brown brick
-    { at: [-901.23, -366.4], kind: 2, wall: [214, 216, 218] },               // Lock N Leave (10 Dexter Street): pale grey
+    { at: [-901.23, -366.4], kind: 1, wall: [214, 216, 218] },               // Lock N Leave (10 Dexter Street): pale grey
     { at: [326.9, 1033.88], wall: [168, 92, 60], roof: [150, 62, 46], noShop: true },  // Reload Espresso Bar (9 Chrome Street, Salisbury): red brick, a red roof
     { at: [167.66, -116.38], wall: [236, 215, 200] },                        // the Moorooka Islamic Society (51 Mayfield Road): peach brick
     { at: [865.65, 1154.17], kind: 2, wall: [31, 42, 68] },                  // Flowers for Everyone (258 Evans Road, Salisbury): navy, in Street View
@@ -24978,7 +24980,7 @@ const handle = async (m, post) => {
     { at: [-461.25, -165.54], shift: [-2.30, -1.33] },  // moved 2.6 m back off Vale Street
     { at: [-44.95, -216.47], shift: [0.41, -2.25] },  // moved 2.3 m back off Mayfield Road
     { at: [1591.17, 271.45], shift: [-1.08, 1.97] },  // moved 2.2 m back off Sandstone Circuit
-    { at: [-1026.89, -330.35], shift: [1.71, -0.77] },  // moved 1.9 m back off Baldock Street
+    { at: [-1026.89, -330.35], kind: 1, wall: [196, 191, 178], shift: [1.71, -0.77] },  // moved 1.9 m back off Baldock Street
     { at: [319.00, 1256.30], shift: [1.54, 0.83] },  // moved 1.8 m back off Engineering Street and Lathe Street
     { at: [182.32, -1276.78], shift: [-0.74, 1.56] },  // moved 1.7 m back off Horatio Street
     { at: [-609.08, 367.38], shift: [-0.37, 1.67] },  // moved 1.7 m back off Dinmore Street
@@ -25012,9 +25014,9 @@ const handle = async (m, post) => {
     // Moorooka's biggest grey boxes, in their real colours from Street View (Ash, 30 November 2026: "grey buildings"): each was the model's
     // plain grey. Flat roofs where Street View shows a parapet or a low skillion
     { at: [-584.66, -836.14], flat: true, wall: [188, 192, 196] },             // 29 Gow Street: a warehouse in light grey cladding, its office white (September 2026)
-    { at: [-948.27, -438.99], flat: true, wall: [238, 237, 232] },             // 24 Dexter Street: white industrial units under red trim (October 2024)
+    { at: [-948.27, -438.99], kind: 1, flat: true, wall: [238, 237, 232] },             // 24 Dexter Street: white industrial units under red trim (October 2024)
     { at: [-659.56, -727.76], wall: [166, 98, 68] },                           // 951 Ipswich Road: orange-brown brick in a garden (August 2026)
-    { at: [-1050.15, -400.20], flat: true, wall: [188, 186, 178] },            // 44 Baldock Street: weathered concrete tilt-up (October 2024)
+    { at: [-1050.15, -400.20], kind: 1, flat: true, wall: [188, 186, 178] },            // 44 Baldock Street: weathered concrete tilt-up (October 2024)
     { at: [-1168.66, 735.90], flat: true, wall: [182, 182, 176] },             // Muriel Avenue: grey precast panels (September 2022)
     { at: [-1169.55, 619.45], flat: true, wall: [226, 222, 208] },             // Muriel Avenue, Rocklea: cream (September 2026)
     { at: [-980.57, 513.49], flat: true, wall: [232, 231, 226] },              // 32 Anson Street: townhouses, white render and grey cladding (June 2022)
@@ -25044,10 +25046,11 @@ const handle = async (m, post) => {
     { at: [-285.04, 85.45], kind: 2, flat: true, wall: [236, 235, 230], eave: 45.6, ridge: 46.2 },   // 3 Gainsborough Street: three storeys of white units (May 2024; the survey had two)
     { at: [-424.45, 316.40], kind: 2, wall: [224, 216, 198], roof: [72, 74, 78] },          // 19 Caskey Street: cream townhouses under dark roofs (May 2024)
     { at: [-589.36, 411.52], kind: 2, wall: [228, 220, 196], roof: [118, 138, 112] },       // 43 Dinmore Street: cream townhouses under sage green roofs (May 2024)
-    { at: [-716.52, 372.15], kind: 2, wall: [196, 200, 202], roof: [188, 192, 194] },       // 22 Brier Street, Moorooka State School's hall: pale grey iron over red-brown brick (May 2024)
+    { at: [-716.52, 372.15], kind: 2, wall: [196, 200, 202], roof: [188, 192, 194] },       // 22 Brier Street, St Brendan's hall: pale grey iron over red-brown brick (May 2024)
     { at: [73.33, -86.45], kind: 2, flat: true, wall: [238, 236, 230] },                    // 8 Kipling Street: white units (May 2024)
     { at: [142.55, -15.05], kind: 2, flat: true, wall: [234, 232, 224], eave: 60.6, ridge: 61.2 },   // 15 Kipling Street: two storeys of white units (May 2024; the survey had one)
     { at: [322.90, -309.19], kind: 2, wall: [226, 210, 172] },                              // 35 Homestead Street: pale yellow units (May 2024)
+    { at: [-989.31, -264.49], kind: 1, wall: [150, 176, 196] },                              // behind 17 Baldock Street: a pale blue shed (October 2024)
     { at: [-982.56, -309.82], kind: 2, flat: true, wall: [228, 229, 226] },                 // 28 Baldock Street: white warehouse units with grey roller doors (October 2024)
     { at: [-1032.56, -222.57], kind: 2, wall: [88, 116, 98] },                               // 11 Baldock Street, the Woodworkers Company's factory: dark green iron and containers (October 2024)
     { at: [-869.35, -430.53], kind: 2, wall: [196, 170, 128] },                             // 11 Dexter Street: a long tan weatherboard workshop (October 2024)
@@ -25076,7 +25079,7 @@ const handle = async (m, post) => {
     { at: [-1319.19, -817.65], kind: 2, flat: true, wall: [232, 232, 228] },                // 715 Fairfield Road: white render with a grey band (February 2021)
     { at: [-1336.51, -282.91], kind: 2, wall: [222, 222, 216] },                            // 772 Fairfield Road: a long weathered white iron warehouse (September 2026)
     { at: [-647.55, -192.60], kind: 2, flat: true, wall: [228, 228, 224] },                 // 8 Fairy Street: new white units framed in charcoal (May 2024)
-    { at: [-1133.08, -177.35], kind: 2, wall: [92, 96, 102] },                              // 41 Unwin Street: a charcoal workshop with an orange roller door (June 2022)
+    { at: [-1133.08, -177.35], kind: 1, wall: [92, 96, 102] },                              // 41 Unwin Street: a charcoal workshop with an orange roller door (June 2022)
     { at: [-852.54, 39.67], kind: 2, flat: true, wall: [226, 226, 222] },                   // 95 Gainsborough Street: white units (May 2024)
     // part 5 (Street View, 2 December 2026): the Salisbury industrial streets south of Moorooka, and Yeerongpilly's off Fairfield Road
     { at: [414.62, 849.44], kind: 2, wall: [226, 226, 222] },                               // 50 Textile Crescent: the old textile mill's white iron sawtooth sheds (May 2024)
@@ -27084,7 +27087,15 @@ const handle = async (m, post) => {
     ["Eagles Nest", "inverloch-eagles-nest", [-5170.8, 3694, -2.56, -0.2]],
     ["Skate park", "inverloch-skate-park", [-171.02, -453.09, 1.954, -0.12]],
     ["Environment Centre", "inverloch-environment-centre", [-64.49, -279.5, 2.523, 0.06]],
-    ["House for sale", "inverloch-house-for-sale", [-2059.1, -526.2, 1.376, 0.02]]] };
+    ["House for sale", "inverloch-house-for-sale", [-2059.1, -526.2, 1.376, 0.02]]],
+    // (Moorooka's, 25 December 2026: their pictures are in town3d/moorooka/start, taken by tools/moorooka/start_pictures.cjs)
+    moo: [
+    ["The vet", "moorooka-vet", null],
+    ["The shops", "moorooka-shops", [-121.6, -249.2, 0.75, 0.04]],
+    ["Woolworths", "moorooka-woolworths", [-195.2, -381.3, 2.365, 0.1]],
+    ["Skate park", "moorooka-skate-park", [-1076, 926, 1.676, -0.08]],
+    ["Pegg's Park", "moorooka-peggs-park", [609.6, -251.2, 1.481, 0.12]],
+    ["Magic Mile", "moorooka-magic-mile", [-1013.1, -56.5, -1.2, 0.04]]] };
   const startSpots = T => START_SPOTS[T.cfg?.place] || [];
   // the places as picture buttons, on the start card (one is ticked: a radio group) or in Settings (now left out: each just goes there). null in a town with none
   const spotTiles = (T, now, pick) => { const spots = startSpots(T), radio = now !== undefined; if (!spots.length) return null;
@@ -27598,6 +27609,33 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Pick where to start", "Settings, under Go to a place, has six places with their pictures now, as Inverloch does: the vet, the shops, Woolworths, the skate park, Pegg's Park and the Magic Mile. New players get them on the start card. Tap one and you're there", -223.6, -451.8, 0.58, 0.03],
+    ["Ten more short links", "https://moorooka.prime3d.au/stimpson-park opens the town here, at the memorial, and shows a picture of it when you share it. The others: moorooka-station, the-clubhouse, moorooka-community-centre, moorooka-state-school, st-brendans, peter-scott-skate-park, peggs-park, alexander-park and lions-picnic-ground", -379.3, -934.4, -2.22, 0.04],
+    ["St Brendan's Church", "The brick church on Hawtree Street, with its round window. Go between the piers and up the steps to the doors", -647.7, 384.0, 1.562, 0.12],
+    ["St Brendan's School", "The school's front, its name and entrance, with the old timber house and the church along the street", -637.6, 330.6, 1.065, 0.05],
+    ["Moorooka State School", "The red-roofed timber blocks and their verandahs, the brick blocks, and the black fence along Sherley Street with its two gates", -152.4, 104.9, 3.096, 0.06],
+    ["The school's corner", "The school's name at Beaudesert Road, the tall brick block, and the drive at the vehicle gate", -214.5, 93.4, -2.946, 0.05],
+    ["The skate park", "The Peter Scott Skate Park on Muriel Avenue, measured from a drone video: the raised deck and its white bank, the long steps, the curved bank, the pyramid and its rail, the box and the striped paving. Walk, ride or drive over all of it", -1079.5, 935.4, 0.732, -0.09],
+    ["Muriel Avenue's half court and dirt track", "The green half court under the trees by the skate park, with its hoop, the picnic table, the seat and the logs along the road. The BMX track is to your right", -1121.5, 891.5, -2.498, -0.03],
+    ["Australia Remembers Place", "Stimpson Park's memorial from Ipswich Road: under VICTORY IN THE PACIFIC, between the stone beds and along the purple arbour to the court, the wreath and the flagpole. The toilets are on the Beaudesert Road side", -379.3, -934.4, -2.220, 0.04],
+    ["The dog park at Evans Road", "The black fence round both yards, three gates standing open, the path between them, the green shelters, the seats and the taps. The small dogs have their own yard", -409.8, 911.6, 1.931, -0.06],
+    ["John Bright Street Park", "The half court with every line where it is, the maroon hoop, the green shelter and the logs along the parking. The made-up fences that ran across the park, one under the hoop, are gone", -744, 1220.8, -0.569, -0.06],
+    ["For sale signs", "A FOR SALE sign out the front of 28 homes listed in Moorooka, the same signs as Inverloch's, each with its street number on it. Walk up to one (within about 8 m) and click or tap it: its address, its price as listed, and a button that opens the real listing. In Sky view they open from 30 m. Prices and links are as they were on 24 December. This is 62 Durack Street", -359.5, -470.8, -0.013, -0.04],
+    ["Pink pins on what's for sale", "Layers, then For sale: a pink pin on every home for sale, seen from above. It takes you to Sky view for you. Click or tap a pin for its listing, and press For sale again to turn them off", -359.5, -470.8, -0.013, -0.04],
+    ["The workshops on Lucy Street", "The car clinic in mint green, the detailers in coral red, the navy and the slate grey sheds down the hill, and round to your left the pale blue units under white awnings. Fourby's is round to your right, on the corner of Ipswich Road", -725, -556.5, 0.778, 0.05],
+    ["Tint a Car and Strut Specialists on Unwin Street", "The black shed with a peak at each end, the little white office in its yard, the white stone front of Strut Specialists and the auto service centre next to it", -1133.5, -112.6, -1.246, 0.06],
+    ["The timber workshops on Dexter Street", "The long tan and beige weatherboard sheds up on their bases, the pale shed with the dark screens, and round to your right the red band of the Honda workshop", -901, -409, -0.534, 0.05],
+    ["44 Baldock Street's units", "Cream blockwork with maroon doors, one after another down the street, and Independent Metal Fabrication under its gable", -1066.5, -368.5, 2.247, 0.05],
+    ["Evesham Street's workshops", "The boxes with house windows are the real sheds now: the navy one at 28, WoodworkersXS in lime green with its containers and golden hedges, the grey one at 36 and the maroon and brick one at 40", -1074.5, -213.5, 2.47, 0.06],
+    ["The Woodworkers' yard, with the dust hopper", "The green factory on Evesham Street, its dust hopper up on legs, the gates, the skip and the shipping containers, and the big orange brick wall next door", -1078.5, -211.5, -1.33, 0.12],
+    ["Baldock Street, 22 to 28", "The wide open warehouse under its deep awning, Bandesha Autos in cream brick, and the long white weatherboard workshops. They run right through to Evesham Street", -1031.5, -296, 2.2, 0.05],
+    ["Moorooka Community Centre", "The hall on Gainsborough Street as it is: brick front, long red roof, low wings, the brick and render wall, and both drives where they really are", -487.4, 69.8, 3.086, 0.05],
+    ["Up the side of the hall", "The west drive and parking, the tall windows, and the steel stairs: go up them to the doors", -499.4, 93.9, -3.061, 0.06],
+    ["The Clubhouse, up close", "The old bowls club at 76 Koala Road, as Street View and the pictures from above have it: brown brick with a deep maroon edge, the ramp up to the door under its canvas hood, the garden and the way in to Bean on the Green. Its name's in plain letters, as it was in July 2024. The driveway runs down to the road now: there was a fence across it", 207.3, -358.8, -0.41, 0.05],
+    ["The Clubhouse's greens", "Two small synthetic pitches where the first green was, picnic tables and umbrellas on the middle one, the shelter with the clock, the verandah, and the parking on Vendale Avenue. You can walk in from there through the black fence", 252.5, -404, 2.152, 0.02],
+    ["The Clubhouse's trees", "Along Koala Road: a golden one, two big dark ones, another golden one and a tall palm by the gate, as they are in the pictures. It had a pine 24 m tall", 231.5, -341.3, -0.263, 0.14],
+    ["Kensal Street's workshops", "They were boxes with house windows. Now they're the sheds that are there: TeamMoto's service centre with its bikes out the front, TLC Mechanicals' sign, the washers and fridges place, and the black and orange brick ones past it", -688, -652.5, 0.88, 0.05],
+    ["Kensal Street, the far end", "Premier Grass in its slate blue, the black shed with a roller door at each end, and the orange brick one with the breeze blocks", -758, -675, -0.94, 0.06],
     ["Pegg's Park playground", "Koala Road: the two towers with the rope bridge between them, both green slides, the CORNER STORE panel, the basket swing on its blue rubber and the duck, under the green sail (visitors' photos and Street View, 2024)", 609.6, -251.2, 1.481, 0.12],
     ["Pegg's Park half court and gym", "From Koala Road over the logs: the half court with its red hoop, and the gym under its blue sail. Walk on past the picnic shelter to the playground", 492.6, -297.6, 2.837, 0.0],
     ["Alexander Park playground", "Currey Avenue: the green climbing wall, the tan curly slide, the lime bridge, the rope web, the swings and the two green sails (Street View, May 2024)", -166.6, 543.5, 0.19, 0.1],
@@ -28352,11 +28390,11 @@ const handle = async (m, post) => {
     { N: [186.97, -347.58], S: [172.14, -350.25], f: ["t", "#e6e2cf", 1.0], from: 2.3 },  // 67 Koala Road
     { N: [173.11, -368.48], S: [190.93, -365.27], f: ["t", "#2a2c2e", 1.0], c: [[5.6, 12.4]] },  // 68 Koala Road
     { N: [201.8, -344.92], S: [186.97, -347.58], f: ["s", "#6e665c", 1.4], to: 9.8 },  // 69 Koala Road
-    { N: [190.93, -365.27], S: [208.76, -362.07], f: ["t", "#2a2c2e", 1.5] },  // 70 Koala Road
+    { N: [190.93, -365.27], S: [208.76, -362.07] },  // 70 Koala Road (the Clubhouse's garden and driveway: moorooka-clubhouse.mjs draws them, and there's no fence across it)
     { N: [223.46, -341.02], S: [201.8, -344.92], f: ["s", "#3a5a2c", 2.0], from: 4.8 },  // 71 Koala Road
     { N: [245.13, -337.13], S: [223.46, -341.02] },  // 73 Koala Road
     { N: [266.79, -333.23], S: [245.13, -337.13], f: ["s", "#3a5a2c", 0.8], from: 12.1, to: 15.4 },  // 75 Koala Road
-    { N: [246.73, -355.24], S: [271.19, -350.84], f: ["t", "#3e5a3a", 1.5] },  // 76 Koala Road
+    { N: [246.73, -355.24], S: [271.19, -350.84], f: ["t", "#1d1f21", 1.5] },  // 76 Koala Road (black: Street View, July 2024)
     { N: [288.45, -329.34], S: [266.79, -333.23] },  // 77 Koala Road
     { N: [310.12, -325.44], S: [288.45, -329.34] },  // 79 Koala Road
     { N: [330.04, -320.49], S: [310.12, -325.44], f: ["s", "#3a5a2c", 1.5], from: 7.8, to: 12.7, c: [[11.1, 12.7]] },  // 81 Koala Road
@@ -28897,7 +28935,7 @@ const handle = async (m, post) => {
     { N: [-433.5, 96.44], S: [-464.59, 90.89], f: ["s", "#c8b088", 0.6], from: 6.3, to: 25.3 },  // 32 Gainsborough Street
     { N: [-492.71, 65.42], S: [-476.79, 68.27], f: ["s", "#d8ccb0", 1.6], to: 14.3, c: [[9.4, 10.6], [13.7, 14.3]] },  // 33 Gainsborough Street
     { N: [-504.66, 63.29], S: [-492.71, 65.42], f: ["s", "#d8ccb0", 1.6], from: 4.2 },  // 35 Gainsborough Street
-    { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2 },  // 40 Gainsborough Street
+    { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2, strip: true },  // 40 Gainsborough Street (moorooka-community-centre.mjs draws the real wall)
     { N: [-554.47, 54.39], S: [-548.07, 55.54] },  // 41 Gainsborough Street
     { N: [-567.7, 52.03], S: [-554.47, 54.39], f: ["s", "#8a8478", 1.6], from: 3.4, to: 10.7 },  // 43 Gainsborough Street
     { N: [-516.41, 81.64], S: [-526.77, 79.78], f: ["s", "#3a5a2c", 0.9], from: 2.6, to: 8.4, c: [[4.6, 7.7]] },  // 44 Gainsborough Street
@@ -29523,22 +29561,22 @@ const handle = async (m, post) => {
     { N: [-615.32, 261.14], S: [-617.13, 271.04], f: ["s", "#e0ded6", 1.4], from: 1.5 },  // 2 Hawtree Street
     { N: [-617.13, 271.04], S: [-618.93, 280.94], f: ["s", "#d8d6ce", 1.3], to: 5.6, c: [[1.1, 2.2], [4.0, 5.6]] },  // 4 Hawtree Street
     { N: [-618.93, 280.94], S: [-621.64, 295.79], f: ["t", "#7a8078", 1.0], from: 3.8, to: 14.3, c: [[6.2, 7.4], [9.5, 12.7]] },  // 6 Hawtree Street
-    { N: [-642.36, 297.22], S: [-640.55, 287.32], f: ["s", "#9a5040", 0.6], to: 8.6 },  // 7 Hawtree Street
+    { N: [-642.36, 297.22], S: [-640.55, 287.32], f: ["s", "#9a5040", 0.6], to: 8.6, strip: true },  // 7 Hawtree Street
     { N: [-621.64, 295.79], S: [-624.35, 310.64] },  // 8 Hawtree Street
-    { N: [-644.17, 307.12], S: [-642.36, 297.22], f: ["s", "#9a5040", 0.5], c: [[3.1, 6.1]] },  // 9 Hawtree Street
-    { N: [-645.97, 317.02], S: [-644.17, 307.12], f: ["s", "#9a5040", 0.5], c: [[1.8, 8.4]] },  // 11 Hawtree Street
+    { N: [-644.17, 307.12], S: [-642.36, 297.22], f: ["s", "#9a5040", 0.5], c: [[3.1, 6.1]], strip: true },  // 9 Hawtree Street
+    { N: [-645.97, 317.02], S: [-644.17, 307.12], f: ["s", "#9a5040", 0.5], c: [[1.8, 8.4]], strip: true },  // 11 Hawtree Street
     { N: [-626.16, 320.54], S: [-627.96, 330.44] },  // 12 Hawtree Street
-    { N: [-647.78, 326.92], S: [-645.97, 317.02], f: ["s", "#9a5040", 0.5] },  // 15 Hawtree Street
+    { N: [-647.78, 326.92], S: [-645.97, 317.02], f: ["s", "#9a5040", 0.5], strip: true },  // 15 Hawtree Street
     { N: [-627.96, 330.44], S: [-631.58, 350.23], f: ["s", "#ecece8", 1.3], from: 7.6 },  // 16 Hawtree Street
-    { N: [-649.58, 336.81], S: [-647.78, 326.92], f: ["s", "#9a5040", 0.4], from: 1.0 },  // 17 Hawtree Street
+    { N: [-649.58, 336.81], S: [-647.78, 326.92], f: ["s", "#9a5040", 0.4], from: 1.0, strip: true },  // 17 Hawtree Street
     { N: [-632.4, 354.76], S: [-635.19, 370.03], f: ["s", "#e8e8e4", 1.3], c: [[2.2, 5.1]] },  // 18 Hawtree Street
-    { N: [-651.39, 346.71], S: [-649.58, 336.81], f: ["s", "#9a5040", 0.4], from: 1.0 },  // 19 Hawtree Street
+    { N: [-651.39, 346.71], S: [-649.58, 336.81], f: ["s", "#9a5040", 0.4], from: 1.0, strip: true },  // 19 Hawtree Street
     { N: [-635.19, 370.03], S: [-636.99, 379.93], f: ["s", "#ecece8", 1.2], from: 1.5 },  // 20 Hawtree Street
-    { N: [-653.2, 356.61], S: [-651.39, 346.71], f: ["s", "#9a5040", 0.35], c: [[1.8, 8.3]] },  // 21 Hawtree Street
-    { N: [-655.0, 366.51], S: [-653.2, 356.61], f: ["s", "#9a5040", 0.3], from: 2.0 },  // 23 Hawtree Street
-    { N: [-656.81, 376.41], S: [-655.0, 366.51], f: ["s", "#9a5040", 0.5], from: 4.5, c: [[4.5, 5.3]] },  // 25 Hawtree Street
-    { N: [-658.62, 386.31], S: [-656.81, 376.41], f: ["s", "#9a5040", 0.7], from: 0.5, to: 6.1, c: [[1.9, 6.1]] },  // 27 Hawtree Street
-    { N: [-660.42, 396.21], S: [-658.62, 386.31], f: ["s", "#9a5040", 0.7], c: [[4.3, 5.8]] },  // 29 Hawtree Street
+    { N: [-653.2, 356.61], S: [-651.39, 346.71], f: ["s", "#9a5040", 0.35], c: [[1.8, 8.3]], strip: true },  // 21 Hawtree Street
+    { N: [-655.0, 366.51], S: [-653.2, 356.61], f: ["s", "#9a5040", 0.3], from: 2.0, strip: true },  // 23 Hawtree Street
+    { N: [-656.81, 376.41], S: [-655.0, 366.51], f: ["s", "#9a5040", 0.5], from: 4.5, c: [[4.5, 5.3]], strip: true },  // 25 Hawtree Street
+    { N: [-658.62, 386.31], S: [-656.81, 376.41], f: ["s", "#9a5040", 0.7], from: 0.5, to: 6.1, c: [[1.9, 6.1]], strip: true },  // 27 Hawtree Street
+    { N: [-660.42, 396.21], S: [-658.62, 386.31], f: ["s", "#9a5040", 0.7], c: [[4.3, 5.8]], strip: true },  // 29 Hawtree Street
     { N: [-642.41, 409.63], S: [-646.36, 431.29], f: ["s", "#d8ccb0", 0.5], from: 3.3, to: 16.5 },  // 30 Hawtree Street
     { N: [-662.23, 406.11], S: [-660.42, 396.21], f: ["s", "#3a5a2c", 0.9], from: 1.0 },  // 31 Hawtree Street
     { N: [-646.36, 431.29], S: [-649.02, 450.36], f: ["s", "#d8ccb0", 0.5], from: 8.7 },  // 32 Hawtree Street
@@ -29807,7 +29845,7 @@ const handle = async (m, post) => {
     { N: [234.47, 371.85], S: [249.17, 374.88] },  // 14 Herring Street
     { N: [-980.3, -206.83], S: [-997.38, -217.25], f: ["s", "#e8e8e4", 1.8], from: 12.0, to: 16.0 },  // 2 Baldock Street
     { N: [-959.75, -192.28], S: [-980.3, -206.83] },  // 2A Baldock Street
-    { N: [-1015.45, -238.03], S: [-1017.96, -248.8], f: ["t", "#2f4a3a", 1.8], from: 6.7, to: 10.5 },  // 16 Baldock Street
+    { N: [-1015.45, -238.03], S: [-1017.96, -248.8] },  // 16 Baldock Street (its containers are in moorooka-workshops.mjs)
     { N: [-1017.48, -275.67], S: [-1010.92, -262.03] },  // 17 Baldock Street
     { N: [-1017.96, -248.8], S: [-1026.68, -266.94] },  // 18 Baldock Street
     { N: [-1024.88, -267.81], S: [-1033.59, -285.95] },  // 22 Baldock Street
@@ -30015,10 +30053,10 @@ const handle = async (m, post) => {
     { N: [-1323.76, 718.33], S: [-1311.15, 697.67], f: ["s", "#7a7068", 1.8], c: [[19.1, 22.3]] },  // 1261 Ipswich Road
     { N: [-1011.76, -204.44], S: [-1021.83, -188.99], f: ["s", "#e6e4de", 1.8], c: [[7.0, 11.6], [12.4, 13.5]] },  // 6 Evesham Street
     { N: [-1021.83, -188.99], S: [-1032.73, -172.26], f: ["s", "#3e5a48", 1.8], from: 2.0, c: [[2.0, 2.7]] },  // 10 Evesham Street
-    { N: [-1077.48, -242.53], S: [-1068.76, -224.39], f: ["s", "#9aa4a0", 1.8], to: 10.1, c: [[4.8, 10.1]] },  // 15 Evesham Street
+    { N: [-1077.48, -242.53], S: [-1068.76, -224.39] },  // 15 Evesham Street (its containers are in moorooka-workshops.mjs)
     { N: [-1086.19, -260.67], S: [-1077.48, -242.53], f: ["s", "#d8d8d4", 1.8], from: 7.0, to: 14.1, c: [[7.0, 13.3]] },  // 19 Evesham Street
-    { N: [-1067.67, -176.02], S: [-1085.78, -212.59], f: ["s", "#4f8a3a", 1.4], from: 16.3, to: 26.5 },  // 28, 32 Evesham Street
-    { N: [-1103.34, -248.47], S: [-1121.82, -283.74], f: ["t", "#2a2d31", 1.8], from: 6.0, to: 15.9, c: [[6.4, 13.0]] },  // 42, 48 Evesham Street
+    { N: [-1067.67, -176.02], S: [-1085.78, -212.59] },  // 28, 32 Evesham Street (the hedges are in moorooka-workshops.mjs)
+    { N: [-1103.34, -248.47], S: [-1121.82, -283.74] },  // 42, 48 Evesham Street (its fence and shrubs are in moorooka-workshops.mjs)
     { N: [-1117.0, -298.45], S: [-1134.17, -334.19], f: ["t", "#7a7e80", 1.8], to: 27.7 },  // 52 Evesham Street
     { N: [-253.0, 622.16], S: [-269.54, 619.36], f: ["t", "#3a3d40", 1.0], from: 3.4, to: 12.6, c: [[7.1, 8.1]] },  // 5 Fegen Drive
     { N: [-236.46, 624.95], S: [-253.0, 622.16], f: ["s", "#3f6a2c", 1.0], from: 4.2, to: 10.9 },  // 7 Fegen Drive
@@ -30338,7 +30376,7 @@ const handle = async (m, post) => {
     { N: [-9.82, -1216.22], S: [-12.77, -1198.81], f: ["t", "#9a8a70", 1.0], from: 6.2 },  // 12 Fleurs Street
     { N: [-12.77, -1198.81], S: [-18.9, -1162.64], f: ["s", "#3f6a2c", 1.0], to: 27.5, c: [[17.2, 18.4]] },  // 18 Fleurs Street
     { N: [-38.27, -1166.47], S: [-33.04, -1202.16], f: ["s", "#7a8a94", 1.4] },  // 19 Fleurs Street
-    { N: [-1136.84, -141.68], S: [-1131.62, -130.84], f: ["t", "#9a9a96", 1.8], to: 7.2 },  // 27 Unwin Street
+    { N: [-1136.84, -141.68], S: [-1131.62, -130.84] },  // 27 Unwin Street (its fence is in moorooka-workshops.mjs)
     { N: [308.57, -1159.88], S: [286.98, -1207.2], to: 46.79, f: ["s", "#ecebe6", 1.4], from: 2.6 },  // 1, 7 Glendale Grove
     { N: [310.5, -1214.92], S: [318.4, -1192.53] },  // 2 Glendale Grove
     { N: [318.4, -1192.53], S: [329.84, -1170.93], f: ["s", "#3f6a2c", 1.4], from: 11.0, to: 23.2 },  // 14 Glendale Grove
@@ -62791,9 +62829,9 @@ float anNoise(vec2 p) {
       if (!kit && L.some(e => e.gone.addThing.length || (cfg.place === "inv" && (e.gone.trees.length || e.gone.lights.length || e.gone.poles.length)))) kitLoad();
       own?.setGone({ trees: L.flatMap(e => e.gone.trees), lights: L.flatMap(e => e.gone.lights), poles: L.flatMap(e => e.gone.poles) });
       // (front fences: the app's own houses; the model's fences and street lights: the model, setMore, moorooka-model.js ?v=47)
-      if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: L.flatMap(e => e.gone.fences), lights: L.flatMap(e => e.gone.lights) }); }
+      if (cfg.place === "moo") { const fr = L.flatMap(e => e.gone.fronts); T.liteGone = fr; T.housesLite?.set(fr); m.setMore?.({ fences: [...L.flatMap(e => e.gone.fences), ...(T.hideFences || [])], lights: L.flatMap(e => e.gone.lights) }); }
       m.setGroundEdits([...drawn(L), ...(draft ? [draft] : [])]);
-      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept)
+      m.setRemoved({ cars: [...L.flatMap(e => e.gone.cars), ...(T.hideCars || []), ...(T.tidyCars || [])], trees: [...L.flatMap(e => e.gone.trees), ...(T.hideTrees || [])], people: L.flatMap(e => e.gone.people) }); };  // (T.hideTrees: number 6's balcony concept; T.hideFences: made-up back fences a piece of Moorooka leaves out)
     apply(); A.apply = apply;  // (also when the golden car takes a parked car's place: T.hideCars)
     // what has been published for everyone; anything of mine that is in it now comes off my own list
     // (and every save made through the Worker: they join the published layer)
@@ -69804,7 +69842,7 @@ float anNoise(vec2 p) {
     const box = (cx, cz, a0, a1, b0, b1, y0, y1, hex) => { const e = hair(); a0 -= e; a1 += e; b0 -= e; b1 += e; y0 -= e; y1 += e; const p = (a, b, y) => [cx + u[0] * a + v[0] * b, y, cz + u[1] * a + v[1] * b];
       quad(p(a0, b0, y1), p(a0, b1, y1), p(a1, b1, y1), p(a1, b0, y1), hex); quad(p(a0, b0, y0), p(a1, b0, y0), p(a1, b0, y1), p(a0, b0, y1), hex); quad(p(a1, b1, y0), p(a0, b1, y0), p(a0, b1, y1), p(a1, b1, y1), hex);
       quad(p(a0, b1, y0), p(a0, b0, y0), p(a0, b0, y1), p(a0, b1, y1), hex); quad(p(a1, b0, y0), p(a1, b1, y0), p(a1, b1, y1), p(a1, b0, y1), hex); };
-    for (const [cx, cz] of MOO_BOWLS.greens) {
+    for (const [cx, cz] of MOO_BOWLS.greens) { if (globalThis.anOwnGreen?.(cx, cz)) continue;  // (moorooka-clubhouse.mjs draws them as they are now)
       let lo = Infinity, hi = -Infinity; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const g = m.groundAt(cx + (u[0] * a + v[0] * b) * (half + 1.2), cz + (u[1] * a + v[1] * b) * (half + 1.2)); lo = Math.min(lo, g); hi = Math.max(hi, g); }
       const top = hi + 0.12, R = half + 1.2;
       box(cx, cz, -R, R, -R, R, lo - 0.4, top - 0.02, "#6f8f45");  // the bank and the surround, level

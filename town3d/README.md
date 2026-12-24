@@ -38,6 +38,10 @@ under Go to a place, as the start card isn't shown once you've a name and contro
 taken in the town from the very spots, 2.2 m up; if a place changes, take its picture again and raise the `?v=` in `spotTiles`. Another town gets
 them by adding its list.
 
+Moorooka has six too (25 December 2026): the vet (where you start anyway), the shops, Woolworths' front, the skate park, Pegg's Park and the Magic Mile.
+Their pictures are in `town3d/moorooka/start/` (60 KB for the six), taken from the very spots by `node tools/moorooka/start_pictures.cjs`, which reads the list
+in `app.html` and says if anything solid is within 40 cm of where you'd stand. Take one again when its place changes.
+
 ## How the app uses them
 
 `app.html` (search for `townModelOpen`; the two models are listed in `TOWNS`) opens the weather's 3D view on the
@@ -2265,8 +2269,7 @@ Street junction, and Brisbane Car Yard's front row of cars on the footpath. Each
   Brendan's lawn. The pool complex was a 46 by 34 m box in the building data that hid the pool: `MOO_STYLE` can now leave a
   building out (`gone: true`; the bundle skips it and it isn't solid), and the pool, its concourse and change rooms are drawn instead.
 - **The Magic Mile:** yellow bollards along each car yard's front (behind the footpath) and a red and white sale banner.
-- **Missing key places:** the post office is in Jump to. (27 Hawtree Street already carries the Moorooka Presbyterian Church sign
-  read off Street View; Google Maps also pins St Brendan's Church there, so it was left as it is.)
+- **Missing key places:** the post office is in Jump to. (27 Hawtree Street was left as the Moorooka Presbyterian Church then. It's St Brendan's Church, and has been drawn and named as that since 25 December 2026.)
 - **Off the roads** (Ash: "There are some tress and light posts on roads and some inappropriately parked cars"):
   `tools/ground/lamps_fix.py` now measures the road's edge where the ground plan's asphalt ends (it used the street data's
   width, narrower on junction flares and service lanes) and moves a pole further across the verge if it has to; a second pass
@@ -6388,8 +6391,9 @@ Help and services, and Getting around, under the popular places, places to eat a
 - **`tools/moorooka/links.json`** is the list: each link's address, its name and words, and where it stands you. **`tools/moorooka/link_pictures.cjs`** takes each picture from that spot and writes `local/moo/places.json`, which
   `build.py` makes the pages from. Change `links.json`, not `places.json`, then run the script for that link, or with `words` if only the words changed (no browser needed).
 - **After changing how a place looks, take its picture again:** `node tools/moorooka/link_pictures.cjs <served build> <link>`. With no names it takes every link that's in. How to serve a build is at the top of `open_town.cjs`.
-- **Waiting:** the station, the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the
-  list with `wait`, and aren't live. Once those are in, `link_pictures.cjs <served build> waiting` takes their pictures and puts them in.
+- **All twenty are in** (25 December 2026). The Clubhouse, the community centre, the two schools and the parks waited (`wait` in the list) until what was being built there was in, then `link_pictures.cjs <served build> waiting` took their pictures.
+  `go` is a place's name in Go to, for one that hasn't got its picture yet: it stands wherever Go to does when the picture's taken, and after that the link has a spot of its own (`at`). Pegg's Park, the Lions ground and Stimpson Park were moved
+  by hand so you see the playground and the memorial.
 - It leaves out a link that would stand you in a wall, or with something solid within 40 cm, and says which. `spots.cjs` stands on the links too.
 - All the towns share one set of addresses, and the build stops if one's taken: Inverloch has `post-office`, `main-street`, `skate-park`, `bowls-club`, `police-station` and 26 more.
 - No private homes. Look at each picture before it goes in.
@@ -6470,3 +6474,200 @@ Council was putting a frog pond and new turf into Pegg's Park until 21 December 
 - Things that lie on the ground follow it, and lift where it has a crease, so nothing comes through on a phone's ground or a computer's. The test (`tools/test-inverloch-moorooka-playgrounds.mjs`) checks that on
   the real height map, with the budget and the plane.
 - Go to's spots for these parks are in `moorooka-gps.mjs`. Three moved to face the playgrounds; check them again if you build near one.
+
+## Moorooka: the workshops off Ipswich Road (24 and 25 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". The back streets off Ipswich Road are sheds, and every one of them was a two-storey block with rows of house windows. They're drawn in
+`moorooka-workshops.mjs`, one of `MOO_PIECES`, a street at a time. Kensal Street is the first.
+
+- **Where they stand** is the survey's: `SITES` has each shed's corners, and `at` is the middle of the survey's own outline, which is how `gone` tells the model to leave its box out. It never edits `town.json`, so every building keeps
+  its place in the list and no other roof changes colour. Compared before and after by script, square by square over the town: only these buildings changed.
+- **What they look like is from pictures, all dated.** Kensal Street was last driven by Street View in June 2022, which is too old, so nothing is from that. The fronts on the north side are from the corner of Ipswich Road, August 2026,
+  which sees nearly all of them; 19's is also in the photos it was advertised with (it was let in January 2026). Roofs, yards and power poles are from the satellite picture of 17 November 2025. Measured in the August picture against the survey's walls,
+  the two agree to about 20 cm along the street and 30 cm up.
+- **Names** are only the ones a business's own site or a local directory has at that address: TeamMoto, TLC Mechanicals (15), Premier Grass and K9Grass (21). Three others have a sign you can see but no listing, so theirs are blank or say
+  only what's sold: the corner at 961, the panel shop at 7, the washers and fridges at 15.
+- **12 Kensal Street's house is gone** (a car park in November 2025), so it's left out: `CLEARED`.
+- **Guesses:** 21's roller door and where its sign is, the doors at 25, and the fronts of 20, 22 and 29, which nothing in date shows. Those are plain on purpose. Backs and sides are plain too.
+- **Colours are the pictures' own** (`asSeen`). At midday a wall in the shade gets a fifth of the light a roof does and the tone curve takes a slice off every colour, so a slate blue used plainly came out near black. This works Moorooka's
+  own sun, sky and curve back out, for whichever way a thing faces. Give it a colour read off a photo. If the town's light ever changes, change `SUN` and the numbers in `asSeen` with it.
+- **Light to draw:** one mesh with one small striped picture (ribbed iron, roller doors, blockwork, brick and solar panels are all bands of it, 128 x 256) and one picture of signs and windows, for the whole street. A street that's out of sight isn't drawn.
+- **`clear`** has the spots of two things the town plants in yards (`yards.bin`) that aren't there: a flower bed across number 7's gate and a pair of wheelie bins.
+- **Before changing it:** a shed is `shed(corners, { roof, sides })`; a wall with openings is `front(...)`, with heights in metres above the sea. `node --test tools/test-inverloch-moorooka-workshops.mjs` checks each shed is still over its
+  own building, off the road and out of its neighbour's place.
+- **Evesham Street,** and the sheds that run through from it to Baldock Street (16 to 32 Baldock are the backs of 9 to 41 Evesham), are from Street View, **October 2024: the newest there is of either street** (Ash, 24 December 2026, asked about
+  2024 pictures where there's nothing inside two years: "Yes if nothing better"), and the satellite picture of 17 November 2025 for roofs and yards. Nineteen of the street pictures were matched to the survey's walls, and where the same edge is in two of
+  them that gives how far back the wall really is: 36 is 0.7 m behind the survey's line, 40 is 1.2 m, and 22 Baldock's wall is 7 m back, under the awning the survey took for the building. Mostly good to 20 cm.
+- **Names:** WoodworkersXS (34) is on its own site. The Woodworkers' factory, Bandesha Autos, AUSERVIN and Arcana were in `MOO_FRONTS` already. Signs left blank: 28's (it was Fulcrum Suspensions', whose own site has it in Fairfield Road now), 20's tall
+  green board (the Woodworkers' stock warehouse in 2024, but their site doesn't list it) and the two at 22 Baldock (no listing).
+- **Stand-ins that came out:** two of the survey's little buildings on this street are shipping containers (`CLEARED`, drawn from `CONTAINERS`), and four of the straight fences in the street fronts' table stood for hedges, containers and a fence that are drawn here.
+- **Not where it is:** the longer golden hedge at 32 is 3 m further in than the real one, because the model has a car parked there. 20's front is half behind a tree in the pictures, so its lower half is a guess. The forecourts' grass and tar are the model's.
+- **Lucy Street** is from Street View, **September 2026** (its corner with Ipswich Road, August 2026): the newest pictures of any street here. **Unwin Street** is from **September 2024**, and **Dexter and Baldock Streets** from **October 2024**,
+  the newest there is of them (Ash, 24 December 2026: "Yes if nothing better"). Roofs and yards are from the satellite picture of 17 November 2025. Fifteen more street pictures were matched to the survey's walls.
+- **Unwin Street past number 29** was last driven in June 2022, which is too old, so 33 to 41 keep the model's own buildings and only lose their house windows (`MOO_STYLE`, `kind: 1`: a shed). So do 30 Unwin Street, 10, 18 and 24 Dexter Street,
+  33 and 45 Baldock Street, the building behind Fourby's and the Honda showroom at 1019 Ipswich Road, whose Dexter Street side is drawn over the model's wall.
+- **Names:** the ones on the walls were in `MOO_FRONTS` already: Fourby's, Moorooka Car Clinic, Cashmans, Printplus, Tint a Car, Strut Specialists, A Grade Automotive, Moorooka Car Electrics and Independent Metal Fabrication. Where there's a sign but no listing at that
+  address, it only says what they do: the detailers at 1 Lucy Street, the importers at 23, the sign maker at 29 Unwin Street. 11 Dexter Street was let to somebody new in August 2025, so it's blank.
+- **`own: true`** on the eleven fronts it draws now (975 Ipswich Road, which is Fourby's, 4, 7, 8, 16 and 23 Lucy, 21, 23 and 25 Unwin, 44 and 1/44 Baldock): they keep their name tag, card and Go to, and lose the stand-in doors and boards.
+- **Off the survey's line:** 8 to 16 Lucy Street stand 2 m further back than the survey has them, 23 Lucy Street 2 m along (as it was already moved in `MOO_STYLE`), and 5 Dexter Street's far side is 2 m in, or it'd be in the lane.
+- **Guesses:** the near half of 6 Lucy Street, which is behind a tree (it's the other half's mirror), units 6 to 10 at 44 Baldock Street (they're unit 5 again, by where the driveways are), backs and sides, and the gap in 25 Unwin Street's fence.
+- **What a street was painted on is let go** (`letGo`) once its pictures are packed onto one: an iPhone hasn't much room for them. All six streets are 12,258 triangles, 12 draws and 1.9 million pixels of picture, and cost about what the boxes did.
+- **Before the browser's flicker check,** the ends of a `coping` are 2 cm in from the wall's: level with it they sat on the next wall round the corner and flickered (seven corners on Evesham Street, 25 December 2026).
+
+## The Clubhouse, 76 Koala Road (25 December 2026)
+
+The old Moorooka Bowls Club, up close: the long low brown-brick building with its deep maroon edge, its verandah and ramps, and what the greens are now. It was the model's plain box, three striped squares and a
+made-up sign.
+
+- **`town3d/moorooka-clubhouse.mjs`** (in `MOO_PIECES`) draws it: the building in one part, the greens in another. Three draws and one 1024 x 320 picture.
+- **What it's from, with the dates.** The newest pictures were used first, and 2024's only for what nothing newer shows (Ash, 24 December 2026: "Yes if nothing better"). Nothing's from before 2024.
+  - *17 November 2025*, straight down (Esri's World Imagery, and its sharper layer of 25 September 2025): the shape of the roof, every row of solar panels, the greens, the pitches and their goals, the benches,
+    the path along the building, the tables and umbrellas, the black fence, the parking bays and the red hump on Koala Road.
+  - *July 2024*, Street View on Koala Road: the front, its windows, door, canvas hood, ramp, rails, signs, garden and driveway, and the trees behind the black fence.
+  - *May 2024*, Street View on Vendale Avenue: the side to the greens, the shelter with the clock, the floodlights and the young street trees.
+- **Measured.** Each Street View camera was fitted to the corners of the roof (about 1 degree out). Every wall on both sides then gave the same maroon edge, 32.2 to 33.3 m above sea level, and the survey's
+  eaves are at 33.3. Good to 20 cm on the building and about a metre on the ground.
+- **The driveway** is one sheet of concrete from the walls to the road (`FORE`), with a wedge of grass by the garden. It's laid along a 2.5 m grid (`spread`), so it follows the land and has no seams. The model's
+  kerb is left out for three of its 6 m lengths (`ownKerb`) and drawn here dipping to a lay-back. The page had a tubular fence right across it (its lot is "70 Koala Road" in the fence list): that's gone.
+- **The trees along the front** are the pictures' (`TREES`): a golden one, two big dark ones, another golden one and a tall palm. The model's four are left out. One was a pine 24 m tall.
+- **The colours of the front are lighter than you'd expect in the code.** It faces away from the town's midday sun, and brick the colour it looks in the photo came out nearly black. The backs of the solar panels
+  are brighter than white (`UNDER`) for the same reason: hardly any light comes up from below, and it's green.
+- **The greens.** The one by the road is two small synthetic pitches now. The middle one has picnic tables on it, as they stood that November day. The survey has all three level, but its ground is a 5 m grid,
+  so the banks come up through their edges: each lies 26 cm over its level, pulled in a metre or so where it has to be (`lie`).
+- **The name.** The front said MOOROOKA BOWLS CLUB in July 2024, so that's what's on it, in plain letters. It's The Clubhouse Moorooka now (its own website, December 2026), and the town's tag, its card and Go to
+  say that. On the side to the greens you can still read BOWLS and CLUB in old paint; a tree hides whatever comes before them, so nothing's there.
+- **Guesses:** the windows on the side to the greens carry on behind the trees, which is about half that wall; the back corner and the sides nobody can see are plain brick; the heights of the two lower roofs at the
+  back; how far the bays and the hump are from where they're drawn (the model's roads are up to 3.5 m from the real ones there).
+- **Left out:** the cafe's logo, the stacked kegs, the festoon lights, a mast between the greens that's only in one picture, and the fourth green to the north, which is rough grass now.
+- **People out walking** keep to the footpath beside it (`noStroll`). The model walks them a metre outside a footpath's middle, which here was along the black fence and through the garden.
+- **For the next piece:** `ownGreen(x, z)` keeps `townBowls` from drawing a green, and `place(fronts, people)` lets a piece say where its own shopfronts in `MOO_FRONTS` really stand, as `moorooka-strip.mjs` does.
+- **Leaving out a tree changes every tree after it in the list.** The model rolls each one's size and turn by its place in the list, so a bush 200 m away grew over a bus stop's spot. After any change to an
+  `ownTree`, run `tools/moorooka/spots.cjs`.
+
+## Moorooka: for sale signs, and pink pins on what's for sale (24 December 2026)
+
+Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copied) with Moorooka's own list. Pressing **For sale** in Layers puts the pins up. No detail is put on the houses (a list with no
+`houses` gets none) and there's no house to walk into: Ash hasn't picked one.
+
+- **The list** is `tools/moorooka/sales.csv`: 28 homes, each with its address, its price as listed, its link and the day it was checked. Every listing page was opened on 24 December 2026, on Homely, Domain,
+  Harcourts' and Ray White Moorooka's own pages. realestate.com.au doesn't let itself be read this way, so a home that's only there is missing.
+- **Homely keeps old listings.** It still showed one home that had sold nine months before and one withdrawn just as long ago. One that's only on Homely and isn't new needs a second page that agrees.
+- **Left out on purpose:** anything under offer, off-market or not on the market yet, land with no home on it, a house and land package with no address, and one listing that nothing newer backed up.
+  Homes that aren't for sale aren't named here or in the files.
+- **Where each stands** is worked out by `tools/moorooka/sales.py` from what's already here: `council/lots.json` for the block, the ground plan for grass, and the town's buildings, fences, trees, cars and yard
+  things. A house's is on its own block, in front of its own house. A unit's is just inside the front of the complex. It keeps out from behind front walls, hedges (`MOO_LITE`) and low trees; where a wall
+  shuts off the whole front lawn it stands against the wall's street side. 12A Moriac Street's house isn't in the town, so its sign stands at the end of its driveway.
+- **To do it again,** follow the steps at the top of `sales.py`: change the csv, run it, run the test. Run it as well after the driveways, footpaths or car parks change: `--check` says if a sign would move.
+- **On a computer** the ground moves up to 30 cm when the sharper town comes in, so the signs are put up again on that (`P.swapped`). Nothing's redone on a phone, or in Inverloch.
+
+## Moorooka Community Centre (24 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". `town3d/moorooka-community-centre.mjs` draws 40 Gainsborough Street as it is, in place of three
+of the survey's plain boxes: the brick hall with its long red roof and low front, the meeting room and yard on the east side, the link, house and garage on
+the west, the brick and render wall along the street, and both drives with their parking.
+
+- **What it was measured from.** Walls, doors, windows, signs and the front wall: Street View from four spots on Gainsborough Street, May 2024. There's nothing
+  newer, and Ash said "Yes if nothing better" to using it. Roofs, drives, paths and what stands where: satellite pictures of 25 September and 17 November
+  2025, which win where the two differ. The four spots were worked out together from 24 points seen in two or more pictures (mostly within 3 pixels), then set
+  on the survey's corner. The front should be good to 0.2 m, and what's behind it to about 0.5 m.
+- **Guesses:** the back of the hall and the lower roof along it (seen only from above), the backs of the wings and the house, the garage door, how high the
+  yard's block wall is, and the tables under the shelter. The tiles on the tall dark sign are plain colours, not its pictures.
+- **Left out:** the small street tree on the verge (it was there in November 2025), because here it hid the hall and its sign; and the notices on the doors.
+- **It stands on the model's ground, not the real one,** which is up to 0.4 m higher on the west side. So the front wall sits lower at that end, and the steel
+  stairs have ten treads where the real ones have eight.
+- **The model had both street crossings in the wrong place:** one ran into the front wall, 14 m east of the real west drive, and the other was 6 m east of the
+  real east drive. `ownKerb` and `ownPath` leave out the kerb and the path there, and `grounds` draws them again where they belong, with grass over the old
+  crossings (`GRASSY`, `LINKED`). If the ground plan is ever put right here, those can go.
+- **Before changing it:** it has its own numbers, `x` along the front and `o` out to the street (`F`). The front's detail is all in `hallFront`. `PAVED`, `PATHS`
+  and `SANDY` are both what's drawn and what you stand on. The walls you bump into are a separate list, `walls`, so move the two together.
+
+## The skate park and three smaller parks (24 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". `town3d/moorooka-skate.mjs` draws the Peter Scott Skate Park in Muriel Avenue Park (with
+its half court, picnic table, seat, bins, tap, logs and dirt track), Stimpson Park's memorial, toilets and drinking fountains, John Bright Street Park's
+half court and shelter, and the dog park at Evans Road. All four were plain grass, and the toilets were a white box.
+
+- **What it was measured from, newest first.** Nothing is older than 2024.
+  - Skate park: a drone video (November 2026) and a photo from the car park (November 2026). 14 stills from the video were placed together, corners within
+    about 1.5 pixels, and squared to Google's aerial (imagery marked 2026, no day given). An aerial dated 25 September 2025 shows the same layout, there
+    and in the other three parks. Two ways of measuring the curved bank agree to 2 cm. A person standing on the slab comes out 1.67 to 1.76 m tall. Five
+    close-ups of January 2024 were looked at for the ramps' shapes only.
+  - The half court under the trees: the same video, and a photo of January 2025 for its hoop and logs.
+  - Stimpson Park: the aerial, Street View on Ipswich Road and Beaudesert Road (September 2026), and a photo of the arbour (November 2026).
+  - Dog park: the aerial, the council's outlines of the two yards, Street View on Beaudesert Road (September 2026) and on Evans Road (May 2024: nothing newer).
+  - John Bright Street Park: the aerial, which shows every line on the court, and Street View on Gladstone Street (April 2024: nothing newer).
+- **The slab leans.** In life it's level. The model reads its ground every 5 m on a computer's High and every 10 m on a phone and everything else, and it
+  climbs 0.6 m across the slab, so a level one stood up like a stage at the south end. `lie()` leans it with the ground, 3.6% at most, just clear of the
+  highest point under it. Every height is over that. One bank of grass runs right round the slab and its paving, because the model's ground is up to 1.5 m
+  lower than the rim there. The paving stays up with the slab beside the steps, so they're the height they measured on either ground. If the ground jobs
+  level this patch, it all straightens by itself.
+- **Where you stand is what's drawn.** Every top goes into `footing()` as it's drawn, so there's no second list of heights to keep in step. Each one
+  counts 3 cm past its edges, so there's no crack to drop into. Walls are only fences, logs, posts, seats, tables, bins, trunks and stone walls.
+- **Guesses:** the half court, picnic table, bins and seat are under trees from above, so they could be a metre or two out. So could the path past the
+  paved ring. The dirt track's line is from the aerial, but how high its rollers and banked turn are isn't known. In Stimpson Park: the arbour's far posts, how the low
+  wall steps round the back of the court, the plants, and the last word of the arch's second line (WORLD WAR TWO: flowers cover part of it).
+  The dog park's far fences are the council's outline. Its gates stand open here so you can get in; in life they're kept shut.
+- **Left out:** the council lists a picnic shelter at Muriel Avenue Park. No picture from 2025 or 2026 shows a roof, only the table, so there's no roof.
+  The graffiti isn't copied: the blue shapes and black scribble are our own, and say nothing. No crest on the council's sign.
+- **What the model leaves out for it:** the box for the toilets (`gone`), four trees that aren't there (`ownTree`; one was the skate park's power pole),
+  and 14 back fences the model makes up along lot lines (`NO_FENCES`): 13 cut John Bright Street Park into house lots, one of them under the hoop. Those go
+  through `T.hideFences`, which `app.html` adds to the ones taken out with the construction worker's pencil.
+- **From high up** some grass covers it. Over 150 m up the app draws the ground from every second point (`plan`, "Lighter Moorooka"), and over 400 m from every fourth.
+  Worked out from the app's own rule, not seen: on a phone that hides about 30 of the 165 square metres of paving, by the ring, and from 400 m most of the
+  memorial's court too. On foot, in a car and lower than that the ground's whole.
+- **Before changing it:** `BANK`, `LOW_`, `UP_` and `RIM_` are rows of points across the ramps, metres from (-1090, 925). Move a foot and the floor's edge
+  has to move with it (`NORTH` and `SOUTH` take theirs from the same rows). Try it on ground read every 5 m and every 10 m: the first go had gaps under the
+  steps that only a phone would have shown. `tools/test-inverloch-moorooka-skate.mjs` finds holes, hidden steps, spikes in the floor and blocked gates.
+- **How much it draws:** 9,900 triangles in 8 pieces, and pictures that come to 0.4 of one 1024 by 1024. From the five New to check spots that's 0 to 29 more
+  things to draw, out of about 200 to 450.
+- **Photos that would settle the guesses:** the half court from its hoop end, with the slab behind it; the picnic table and bins with the court in view; the
+  dirt track from its south end, with somebody standing by a roller; the memorial's court from under the arbour; each dog park gate.
+
+## Moorooka State School (25 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". `town3d/moorooka-state-school.mjs` draws the school as you see it from Sherley Street and the corner
+of Beaudesert Road: the three red-roofed timber blocks with their verandahs, the tall brick block and the low one in front of it, the black steel fence with
+both gates, the paving inside the foot gate, two cypresses and the big old tree. It stands in place of two of the survey's outlines.
+
+- **On purpose, only what a passer-by sees:** no notices, no crest, nothing about gates or times. The only words are the school's name, on the corner. What's
+  behind the front blocks is plain boxes under the right roofs. The white hall, the pool and the tennis courts are the model's, as they were.
+- **What it was measured from.** Walls, verandahs, stairs, fence and trees: Street View from five spots on Sherley Street and Beaudesert Road, May 2024. There's
+  nothing newer, and Ash said "Yes if nothing better" to using it. Roofs, paths and what stands where: satellite pictures of 25 September and 17 November 2025,
+  which win where the two differ (the big tree is 18 m across, as it was in 2025). Each photo's camera was placed against the survey first. The east block and
+  the fence should be good to 0.3 m, and the west block's ends to about 1 m: the photos and the satellite disagree there.
+- **Guesses:** the backs of the timber blocks, the height of the middle one's front gable (it's behind trees, so it's in proportion to the east one's), the low
+  porch and the room on its east end, the tall block's ground floor, the plain blocks' heights, and which verandah doors are where.
+- **The fence** is 2.4 m high on a low concrete edge. Its bars are a see-through picture, two triangles a panel, in a mesh of their own, so they throw no shadow;
+  the posts do. It runs from the neighbours' to the pool. There's about 2 m more grass between it and the footpath than in life, because the model's footpath is that much
+  further out. It stops at the pool, so the grounds are still open from the oval side, as they were.
+- **The drive at the vehicle gate** needed the kerb down: `ownKerb` leaves out two lengths, and `street` draws what's left of them.
+- **Before changing it:** it has its own numbers, `x` along Sherley Street and `o` out to it (`F`). `EAST`, `MID` and `WEST` hold each timber block's roof edges, ridge, eaves
+  and floor, and everything on a block hangs off those. `FENCE` is both what's drawn and what you bump into. Tom Price stands just outside it, and the test checks he still does.
+
+## St Brendan's (25 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". `town3d/moorooka-st-brendans.mjs` draws St Brendan's on Hawtree Street: the brick church with its round
+window and wide steps, the lawn in front of it with its two benches, the drive beside it, the old timber house, the front of the school, the brick piers and wall along
+the street, and the old street trees with pale trunks. It stands in place of three of the survey's outlines. You can walk in between the piers, up the steps and into
+the church's porch, and up the drive or round the south side to the car park.
+
+- **What it was measured from.** The church's front and north side, the house, the school's front, the walls, the paving and the trees: Street View from three spots on
+  Hawtree Street, May 2024, the ground in the photos laid out flat. There's nothing newer, and Ash said "Yes if nothing better" to using it. Roofs, and what stands
+  where: satellite pictures of 25 September and 17 November 2025, which win where the two differ. The church's front should be good to 0.2 m, the piers to 0.3 m, and the
+  drive, 20 m off in the photo, to about a metre.
+- **At the school, only what a passer-by sees:** its name in plain letters, no crest, logo or motto, no notices, nothing about gates or times. Behind the front it's
+  plain boxes under the right roofs.
+- **The church's name.** `MOO_FRONTS` had 27 Hawtree Street as the Moorooka Presbyterian Church, off a sign in Street View. The building is St Brendan's: GCatholic.org's
+  entry (updated 9 November 2026) and the council's heritage list both give that address. Moorooka Presbyterian meets in it, as `moorooka-gps.mjs` says. So the name tag
+  says St Brendan's now, and the church is in Jump to.
+- **Fences.** Two of the town's tall back fences are left out (`ownFence`), one either side of the church: there's a low brick wall down its south side in the photo, and
+  nothing between it and the house. The school's own fence stays, and its green one on the street now runs on to meet it.
+- **Guesses:** the church's south side and back, where the low wall down that side stops and starts past the gap, the corner pier, the windows past the side door, what's round
+  the top of the church's front behind the leaves, the house's back and sides, the back of the school, and the colour of the round window's glass (green in the photo, which may
+  be the trees in it).
+- **What the model made up here:** three double drives, in front of the church, the house and the school, and a drive 3 m too near the church. They're lawn again, with the
+  kerb and footpath drawn across them, and the three cars parked on two of them are left out (`CARS`, through the app's own list, `T.tidyCars`).
+- **Before changing it:** `x` runs along the street from the church's south corner and `o` out to it (`F`). `churchFront` is the front by itself. `PAVED` is all the paving,
+  in rows: it draws the slabs and says how high you stand on them, so change it there only. The bricks are one 3 m picture laid in pieces (`bricks`), so they keep their size.
+  `floor` has the steps in it, and `walls` the porch: move them together. The wall is at `WALL`, 0.9 m nearer the church than in life, to clear the model's footpath.
+- **Still wrong in the model:** the hall at 22 Brier Street is called Moorooka State School's in `MOO_STYLE`. From above it's on St Brendan's block.
