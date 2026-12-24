@@ -31461,7 +31461,7 @@ const handle = async (m, post) => {
     }
     const I = new BS.B.THREE.Matrix4().elements, out = [];
     for (const [k, Q] of Object.entries(parts)) if (Q.I.length) out.push({ positions: new Float32Array(Q.P), colors: new Float32Array(Q.C), indices: Q.I, matrix: I, color: [1, 1, 1], roughness: 0.85, doubleSide: true, flatShading: true });
-    const old = mesh; mesh = out.length ? m.addParts(T.settle?.(out) ?? out) : null; try { old?.remove?.(); } catch {} };  // (settle, moorooka-tidy.mjs: the lawn came up through the middle of the drives and forecourts)
+    const old = mesh; mesh = out.length ? m.addParts(T.settle?.(out, true) ?? out) : null; try { old?.remove?.(); } catch {} };  // (settle, moorooka-tidy.mjs: the lawn came up through the middle of the drives and forecourts)
     build(T.liteGone || []);
     T.housesLite = { fronts, set: build, relay: () => { key = null; build(T.liteGone || []); } };
   }

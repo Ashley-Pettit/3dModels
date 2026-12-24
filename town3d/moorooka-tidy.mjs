@@ -152,11 +152,14 @@ const pool = (K, m, line) => { const F = poolLine(line), g = (x, o) => m.groundA
   return y; };
 
 export function install(T, m, { kit } = {}) {
-  T.settle = parts => { try { return settle(parts, m); } catch (e) { console.warn("Moorooka: some paving couldn't be laid on the ground", e); return parts; } };
+  // (keep: the street fronts' drives and forecourts, so that what stands in a yard can stand on them: the flat ones, by 8 m square)
+  const paved = new Map(), square = (x, z) => Math.floor(x / 8) + "," + Math.floor(z / 8), keepFlat = parts => { paved.clear(); for (const { positions: P, indices: I } of parts) for (let t = 0, n = I ? I.length : P.length / 3; t + 2 < n; t += 3) { const [a, b, c] = [0, 1, 2].map(k => { const i = (I ? I[t + k] : t + k) * 3; return [P[i], P[i + 1], P[i + 2]]; }), flat = Math.abs((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])), y = (a[1] + b[1] + c[1]) / 3;
+    if (flat < 0.02 || Math.max(a[1], b[1], c[1]) - Math.min(a[1], b[1], c[1]) > Math.sqrt(flat) || y - m.groundAt((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3) > 0.4) continue; for (let i = Math.floor(Math.min(a[0], b[0], c[0]) / 8); i <= Math.floor(Math.max(a[0], b[0], c[0]) / 8); i++) for (let j = Math.floor(Math.min(a[2], b[2], c[2]) / 8); j <= Math.floor(Math.max(a[2], b[2], c[2]) / 8); j++) { const k = i + "," + j; (paved.get(k) || paved.set(k, []).get(k)).push([a, b, c]); } } };
+  T.settle = (parts, keep) => { let out = parts; try { out = settle(parts, m); if (keep) keepFlat(out); } catch (e) { console.warn("Moorooka: some paving couldn't be laid on the ground", e); } return out; };
   T.tidyCars = [...(T.tidyCars || []), ...CARS];
   T.deckOn = deckOn; T.hideLights = [...(T.hideLights || []), ...LAMPS]; try { m.setMore?.({ fences: T.hideFences || [], lights: T.hideLights }); } catch {}
   // how high the paving is under what stands in a yard, for the model to ask as it puts bins and letterboxes out (tools/moorooka/tidy_model.py). Not a verandah's floor: over half a metre isn't paving
-  globalThis.anStandY = (x, z) => { const g = m.groundAt(x, z); let y = g; if (T.strip?.floor) y = T.strip.floor(x, z, y); for (const q of T.pieces || []) if (q.floor) y = q.floor(x, z, y); return y - g > 0.5 ? g : y; };
+  globalThis.anStandY = (x, z) => { const g = m.groundAt(x, z); let y = g; if (T.strip?.floor) y = T.strip.floor(x, z, y); for (const q of T.pieces || []) if (q.floor) y = q.floor(x, z, y); for (const t of paved.get(square(x, z)) || []) y = Math.max(y, over(...t, x, z) ?? y); return y - g > 0.5 ? g : y; };
   if (!kit || !m.addParts) return null;
   let H = null, seen = null, parts = [], top = 0, laid = []; const PROBE = [...CANOPIES.flatMap(c => c.P), HL, [-316, -573], [-328.2, -582.9], PL, [-262, 158], [-225, 180], [-236, 160]], probe = () => PROBE.map(p => m.groundAt(...p));
   // (a canopy whose concrete another piece has laid already, as the car parks do, is left to it: so this piece goes last in MOO_PIECES)

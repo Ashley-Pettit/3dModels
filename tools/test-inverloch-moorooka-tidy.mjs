@@ -79,12 +79,17 @@ test("the school's pool: a level concourse over the ground, and no way through t
   assert.ok(seen.size > 300, `only ${seen.size} spots on the concourse`); assert.ok(![...seen].some(k => { const [a, b] = k.split(",").map(v => v / 2); return a > -6.4 && a < 18.3 && b > -7.4 && b < 3.6; }), "you can walk into the pool");
 });
 
+test("a bin on a drive stands on top of it, and on the lawn beside it on the ground", () => {
+  const T = {}, h = PHONE; install(T, model(h), { kit: KIT }); const at = [[-9, -6], [9, -6], [9, 6], [-9, 6]].map(([a, b]) => [-353.6 + a, h.yAt(-353.6 + a, 438.5 + b) + 0.06, 438.5 + b]), slab = { positions: new Float32Array(at.flat()), indices: [0, 2, 1, 0, 3, 2] }, wall = { positions: new Float32Array([-360, h.yAt(-360, 430), 430, -350, h.yAt(-350, 430), 430, -350, 60, 430]) };
+  T.settle([slab, wall], true); const up = (x, z) => globalThis.anStandY(x, z) - h.yAt(x, z); for (const [x, z] of [[-353.6, 438.5], [-360, 434], [-346, 443]]) assert.ok(up(x, z) > 0.018 && up(x, z) < 0.4, `${up(x, z).toFixed(3)} m over the ground`); assert.equal(up(-353.6, 446), 0); assert.equal(up(-355, 430.01), 0);
+});
+
 test("a computer's sharper ground: drawn again on it, and left alone when nothing moved", () => {
   let up = 0, n = 0; const m = { groundAt: () => 8 + up, addParts: () => (n++, { remove: noop }) }, T = {}, q = install(T, m, { kit: KIT }), was = q.floor(-236, 160, 0); q.swapped(); assert.equal(n, 1); up = 0.25; q.swapped(); assert.equal(n, 2); assert.ok(Math.abs(q.floor(-236, 160, 0) - was - 0.25) < 1e-6);
 });
 
 test("the app and the model ask it: last of the pieces, its settle and deck wired in, and the model's three changes are in or could go in", () => {
   const list = app.slice(app.indexOf("const MOO_PIECES = ["), app.indexOf("];", app.indexOf("const MOO_PIECES = ["))), names = [...list.matchAll(/^\s*"(moorooka-[\w-]+\.mjs)\?v=\d+"/gm)].map(m => m[1]); assert.equal(names.at(-1), "moorooka-tidy.mjs", "it looks at what the others have laid, so it goes last");
-  assert.match(app, /globalThis\.anDeck = ownMoo\.find\(a => a\.deck\)\?\.deck \|\| null/); assert.match(app, /T\.deckOn\?\.\(B\.i, x, z\)/); assert.equal(app.match(/T\.settle\?\.\(/g).length, 2); assert.match(app, /\.\.\.\(T\.hideLights \|\| \[\]\)/); assert.match(app, /\.\.\.\(T\.tidyCars \|\| \[\]\)/);
+  assert.match(app, /globalThis\.anDeck = ownMoo\.find\(a => a\.deck\)\?\.deck \|\| null/); assert.match(app, /T\.deckOn\?\.\(B\.i, x, z\)/); assert.equal(app.match(/T\.settle\?\.\(/g).length, 2); assert.match(app, /T\.settle\?\.\(out, true\)/); assert.match(app, /\.\.\.\(T\.hideLights \|\| \[\]\)/); assert.match(app, /\.\.\.\(T\.tidyCars \|\| \[\]\)/);
   const tool = read("tools/moorooka/tidy_model.py"), s = read("town3d/moorooka/moorooka-model.js"), text = n => tool.match(new RegExp(`^${n} = "(.*)"$`, "m"))[1]; assert.equal(s.split(text("LOOP")).length, 2, "the model's bridges have changed: put tidy_model.py right"); if (s.includes("anDeck")) assert.ok(s.includes("anB||n.quad(") && s.includes("$(9225791)") && s.includes("globalThis.anStandY(f,u)")); else for (const n of ["WALL", "YARD"]) assert.equal(s.split(text(n)).length, 2, n);
 });
