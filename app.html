@@ -14171,6 +14171,7 @@ const handle = async (m, post) => {
       if (screwCreek) T.screwCreek = screwCreek;
       hiBox.hidden = true;
       try { T.strip?.swapped?.(); } catch {}
+      for (const q of T.pieces || []) try { q.swapped?.(); } catch {}
       try { T.bowls?.swapped?.(); } catch {}  // what was shaped to the old model's ground is made again on this one's (Moorooka's road medians)
       try { T.gps?.swapped?.(); } catch {}  // older models need the line re-laid over their new ground
       try { T.svc?.swapped?.(); } catch {}  // (and Logan's Services)
@@ -20921,7 +20922,9 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
+    const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; }) : null;
@@ -20968,9 +20971,11 @@ const handle = async (m, post) => {
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
-      globalThis.anOwnStrip = stripAsset?.gone || null; globalThis.anOwnMedian = stripAsset?.ownMedian || null; globalThis.anNoShelter = stripAsset?.noShelter || null; globalThis.anOwnPath = stripAsset?.ownPath || null; globalThis.anOwnKerb = stripAsset?.ownKerb || null; globalThis.anOwnTree = stripAsset?.ownTree || null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
+      // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
+      const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
+      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); stripAsset?.place(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -21498,6 +21503,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
         if (stripAsset) try { T.strip = stripAsset.install(T, m); } catch (e) { console.warn("Town model: Beaudesert Road's shops couldn't be drawn", e); }
+        T.pieces = []; for (const [i, a] of (pieceAssets || []).entries()) if (a?.install && m.addParts) try { const q = a.install(T, m, { THREE: BS.B.THREE, kit: stripAsset?.KIT || null }); if (q) { T.pieces.push(q); if (q.floor) (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: q.floor }); } } catch (e) { console.warn(`Town model: ${MOO_PIECES[i]} couldn't be drawn`, e); }
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m, shopsAsset)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
         if (cfg.place === "moo" && T.vetJoke) try { T.signs = townSigns(T); } catch (e) { console.warn("Town model: the vet's sign couldn't start", e); }
         if (cfg.place === "moo" && m.addParts) try { townRoundabouts(T, m); } catch (e) { console.warn("Town model: Moorooka's roundabouts couldn't be drawn", e); }
@@ -23162,7 +23168,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invLohrAvenue85(T, m, BS.B.THREE);
         // Moorooka's building outlines, for cars to hit as Inverloch's do: the whole side of the car against the whole wall, all the way along a
         // step, not five points of it (Ash, 22 December 2026: "Improve moorooka collision, make it like Inverloch"). On foot is as it was
-        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } mooSquare(T, m, W); mooChemistWalls(T, m, W); T.strip?.walls?.(W); T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
+        if (cfg.place === "moo" && m.wallRings && !T.invStatic) try { const W = invCivicCollision((x, z) => [x, z], () => false); for (const q of m.wallRings()) { const P = []; for (let i = 0; i + 1 < q.length; i += 2) P.push([q[i], q[i + 1]]); if (P.length > 2) W.polygon(P); } mooSquare(T, m, W); mooChemistWalls(T, m, W); T.strip?.walls?.(W); for (const q of T.pieces || []) try { q.walls?.(W); } catch (e) { console.warn("Town model: a piece's walls couldn't be made", e); } T.carWalls = T.footWalls = W; } catch (e) { T.carWalls = null; console.warn("Town model: the walls for cars couldn't be made", e); }
         if (!OFF.has("rides")) try { T.car = townCar(T, m, F, ground, cfg.place); } catch (e) { console.warn("Town model: driving couldn't start", e); }
         function invLohrAvenue83(town, model, THREE) {
           const origin = [-2294,878];
@@ -23674,6 +23680,12 @@ const handle = async (m, post) => {
   // banners by the footpath) and "sign" (one sign on the wall). In shops: n name, w metres of front, c sign colours, what
   // (said in Jump to), jump (listed under "Shops and places"), plain (a shopfront with no name read off the photo).
   // Names are plain lettering in the business's colours: no logos.
+  // Moorooka's pieces, each in a file of its own in town3d, drawn with the town and in before it opens: one a line. A piece exports install(T, m, { THREE, kit }), which draws it with
+  // m.addParts and gives back any of these: walls(C), what you walk and drive into (C.polygon([[x, z], ...])); floor(x, z, g), how high you stand there (g, or higher); and swapped(), for when a
+  // computer's changed to its sharper ground, to draw it again on that. kit: what moorooka-strip.mjs draws with (its KIT). It can also export gone, ownPath, ownKerb and ownTree, each asked
+  // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there
+  const MOO_PIECES = [
+  ];
   const MOO_FRONTS = [
     { kind: "verandah", addr: "131 Beaudesert Road", a: [-207.1, -310.4], b: [-210.5, -335.6], n: [0.991, -0.1337], kerb: 20.29, across: 30.29, eave: 45.9, wall: "#eceae4",
       shops: [{ w: 8 }, { n: "POST OFFICE", w: 9.4, c: ["#d71920", "#ffffff"], post: true, what: "Australia Post, Moorooka Post Office", jump: true, jumpAt: [-202, -328, 2.114, 0.05] }, { n: "Domino's", w: 8, c: ["#0b3a5e", "#ffffff"], what: "Pizza", jump: true, jumpAt: [-203.1, -337.7, 2.023, 0.06] }] },
@@ -70238,7 +70250,7 @@ float anNoise(vec2 p) {
   }
   function townLocals(T, m) {
     const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt) return P;
-    const THREE = BS.B.THREE, g = (x, z) => { let y = m.groundAt(x, z); const S = T.square; if (S) y = S.surfaceAt(x - S.x, z - S.z, y); return T.strip?.floor ? T.strip.floor(x, z, y) : y; }, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+    const THREE = BS.B.THREE, g = (x, z) => { let y = m.groundAt(x, z); const S = T.square; if (S) y = S.surfaceAt(x - S.x, z - S.z, y); if (T.strip?.floor) y = T.strip.floor(x, z, y); for (const q of T.pieces || []) if (q.floor) y = q.floor(x, z, y); return y; }, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), box = $("bsTown") || document.body;
     const SHP = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], SHA = [new THREE.Matrix4().makeTranslation(-0.25, 1.36, 0), new THREE.Matrix4().makeTranslation(0.25, 1.36, 0)];
     const V2S = new THREE.Vector3();
