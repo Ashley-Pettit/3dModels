@@ -173,6 +173,19 @@ So the look comes from the street. Keep to it, and keep away from white rounded 
   a board hung underneath, and Moorooka in 3D as a billboard. The cow looks over the top and wakes up a bit when you point at it. Its colours follow the sky (`.side[data-sky=...]`), all flat, like the 3D town.
 - **The share picture** is the home page's own street plus a notice: `scene/share.cjs`. Raise its `?v=` in `app.html`; the job links on the Worker follow that address.
 
+## How the pages look
+
+Every page is a place in the suburb, with its own flat ground and cream boards standing on it (Ash, 24 December 2026, of Community: "style this and other unstyled pgs plz"; and of
+the job notes: "cards are too big"). The colours are in one place each: `.main[data-page=...]` in the CSS, and `GROUND` in the script for the strip behind a phone's clock.
+
+- **Local jobs**, green felt: paper notes, two across on a phone and four on a computer.
+- **Local businesses**, a rendered wall: one shop for each kind of business, under its own awning (`AWNING`). "See all" opens that kind by itself.
+- **Community**, Queensland maroon: enamel signs with the phone numbers on them, and the emergency numbers (`SOS`).
+- **Things to do**, jacaranda purple: a ticket for the big one, tear-off calendar pages, and a stamp card where each thing ticked off gets the cow.
+- **Meet locals**, the icon's yellow: name tags, and the public places people can meet at (`MEET.spots`).
+- **Look something up**: the answer on paper, under the same sky as home. **Home**, below the street: the road carries on, with each place's sign in its page's colours.
+- **Pop-ups** wear the colour of the page they came from. Corners are square (4 px) everywhere but the name tags, the count badges and the cow.
+
 ## The street on the home page
 
 The picture behind the words is Beaudesert Road at Moorooka Square, photographed out of Moorooka 3D, one for each sky (dawn, day, sunset, night: `assets/scene-*.webp`).
@@ -183,8 +196,9 @@ page writes the joke on the vet's sign (`JOKES` in `app.html`: three lines each,
 To take the pictures again (after the 3D town changes, say): `scene/shoot.cjs`, then `scene/assets.py`; how is at the top of `shoot.cjs`. If the camera or the
 sign moves, `scene/paths.py` gives the new numbers for the CSS.
 
-The picture at the foot of the menu (`assets/town-*.webp`) is Moorooka Square's corner as you'd see it standing on the footpath over the road (Ash, 24 December
-2026: "use a better img, 1st person ground view"), with the page's own sky behind it. `shoot.cjs` takes it with the rest; `ONLY=menu` takes just that one, in about a minute.
+Moorooka in 3D has two pictures of its own, both as you'd see it standing on the footpath (Ash, 24 December 2026: "use a better img, 1st person ground view"), with the
+page's own sky behind: the menu's (`assets/town-*.webp`, across from Moorooka Square's corner) and the home page's (`assets/shops-*.webp`, walking up the Beaudesert Road
+shops; the one at dusk does for night too). `shoot.cjs` takes them with the rest; `ONLY=menu` takes just these, in a couple of minutes.
 
 Each picture's address ends in a few letters worked out from what's in it (`build.py`), so a retaken one shows straight away instead of an old saved copy.
 

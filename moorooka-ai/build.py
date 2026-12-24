@@ -319,20 +319,23 @@ def main():
     html = html.replace("/*COW*/", cow).replace("FAVICON", "data:image/svg+xml," + urllib.parse.quote(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#FFC72E'/><g transform='translate(32 32.5) translate(-32 -32.7)'>{tiny}</g></svg>".replace('"', "'"), safe=" ='/:.,()-"), 1)
     uri = lambda p, mime: f"data:{mime};base64," + base64.b64encode(open(os.path.join(HERE, p), "rb").read()).decode()
     for k in ("day", "dawn", "dusk", "night"):   # the street on the home page, for each sky
-        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-")): html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp?v={hashlib.md5(open(os.path.join(HERE, 'assets', f'{n}{k}.webp'), 'rb').read()).hexdigest()[:6]}")
+        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-"), ("IMG_SHOPS_", "shops-")):
+            if f"{tag}{k}" not in html: continue
+            pic = open(os.path.join(HERE, "assets", f"{n}{k}.webp"), "rb").read()   # (a retaken picture gets a new address, so nobody sees an old saved copy)
+            html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp?v={hashlib.md5(pic).hexdigest()[:6]}")
     if a.artifact:   # one self-contained page: fonts and pictures inline
         html = re.sub(r"<!--PWA-->.*?<!--/PWA-->", "", html, flags=re.S)
-        html = (html.replace("FONT_GEIST", uri("assets/geist.woff2", "font/woff2")).replace("FONT_DISPLAY", uri("assets/bricolage.woff2", "font/woff2")).replace("IMG_3D", uri("assets/moorooka-3d.jpg", "image/jpeg")).replace("IMG_HERO", uri("assets/moorooka-hero.jpg", "image/jpeg"))
+        html = (html.replace("FONT_GEIST", uri("assets/geist.woff2", "font/woff2")).replace("FONT_DISPLAY", uri("assets/bricolage.woff2", "font/woff2"))
                     .replace("IMG_ICON", uri("icons/icon-180.png", "image/png")))
     else:            # the site: separate files the browser can cache
-        html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_3D", "moorooka-3d.jpg").replace("IMG_HERO", "moorooka-hero.jpg").replace("IMG_ICON", "icon-180.png")
+        html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_ICON", "icon-180.png")
     worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*EVENTS*/", ejson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("APP_URL", APP_URL).replace("SHARE_IMG", re.search(r'og:image" content="([^"]+)', html)[1]).replace("BUILD_ID", build)
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(html)
     open(os.path.join(a.out, "worker.js"), "w", encoding="utf-8").write(worker)
     if not a.artifact:
         shutil.copy(os.path.join(HERE, "sw.js"), a.out)
-        for f in ("geist.woff2", "bricolage.woff2", "moorooka-3d.jpg", "share.jpg", *(f"{n}-{k}.webp" for n in ("scene", "cars", "town") for k in ("day", "dawn", "dusk", "night"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
+        for f in ("geist.woff2", "bricolage.woff2", "share.jpg", *sorted(f for f in os.listdir(os.path.join(HERE, "assets")) if f.endswith(".webp"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
         png_icons(a.out)
         json.dump({"id": "./", "name": "Hey Moorooka", "short_name": "Hey Moorooka",
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
