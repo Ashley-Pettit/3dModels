@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What stood on the grass where driveways.py has laid paving, moved off it. Run once, after driveways.py --paint.
 
-    python3 tools/moorooka/driveway_things.py [--write]
+    python3 tools/moorooka/driveway_things.py [--write] [--last]        # --last: only for the last strips that kerb_drops.py --pave laid
 
 - House fronts (MOO_LITE in app.html and beta/app.html): the front fence opens where the paving crosses it (`c`), as fronts_ground.py and fronts_cuts.py did for the
   drives they laid (Ash, 20 November 2026: "reconnect paths, fix driveways and fences").
@@ -31,7 +31,7 @@ import driveways as D
 
 WRITE = "--write" in sys.argv
 T, LAWN, CONC, OTHER = D.T, D.LAWN, D.CONC, D.OTHER
-RINGS = [np.array(r["ring"]) for r in json.loads(D.LIST.read_text(encoding="utf-8"))]
+RINGS = [np.array(r["ring"]) for r in json.loads(D.LIST.read_text(encoding="utf-8")) if r.get("last") or "--last" not in sys.argv]
 LOW, HIGH = np.array([p.min(0) for p in RINGS]), np.array([p.max(0) for p in RINGS])
 STREETS = [q for q in D.ROADS if D.streets(q)]
 YARDS = D.TOWN / "yards.bin"
