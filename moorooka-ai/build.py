@@ -272,10 +272,11 @@ def build_biz(app, data_js):
 
 
 def png_icons(out):
-    """Home-screen icons, the vet's sign mark the app shows (icons/make.cjs draws them)."""
+    """Home-screen icons: the cow in its yellow square (icons/make.cjs draws them from icons/cow.svg)."""
     src = os.path.join(HERE, "icons")
     if os.path.isdir(src):
-        for f in os.listdir(src): shutil.copy(os.path.join(src, f), out)
+        for f in os.listdir(src):
+            if f.endswith(".png"): shutil.copy(os.path.join(src, f), out)
 
 
 def main():
@@ -312,7 +313,10 @@ def main():
     html = (html.replace("/*DATA*/", data).replace("/*BIZ*/", "const BIZ = " + json.dumps(biz, ensure_ascii=False, separators=(",", ":")) + ";")
                 .replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("/*ENDPOINT*/", a.endpoint).replace("BUILD_ID", build)
                 .replace("EXPLORE_3D_URL", EXPLORE_3D).replace("APP_URL", APP_URL))
-    import base64
+    import base64, urllib.parse
+    cow = re.sub(r">\s+<", "><", re.search(r"<svg[^>]*>(.*)</svg>", read("icons/cow.svg"), re.S)[1].strip())
+    tiny = re.sub(r'<path class="num".*?/>|<g class="stalk">.*?</g>', "", cow)   # the browser tab's: too small for the postcode and the grass
+    html = html.replace("/*COW*/", cow).replace("FAVICON", "data:image/svg+xml," + urllib.parse.quote(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#FFC72E'/><g transform='translate(32 32.5) translate(-32 -32.7)'>{tiny}</g></svg>".replace('"', "'"), safe=" ='/:.,()-"), 1)
     uri = lambda p, mime: f"data:{mime};base64," + base64.b64encode(open(os.path.join(HERE, p), "rb").read()).decode()
     for k in ("day", "dawn", "dusk", "night"):   # the street on the home page, for each sky
         for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-")): html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp")
@@ -334,9 +338,9 @@ def main():
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
                    "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
                    "background_color": "#FFFFFF", "theme_color": "#FFFFFF", "categories": ["lifestyle", "travel"],
-                   "icons": [{"src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-                             {"src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-                             {"src": "maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
+                   "icons": [{"src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                             {"src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                             {"src": "maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
                   open(os.path.join(a.out, "manifest.webmanifest"), "w"), indent=1)
     if a.old:        # shared links and home-screen apps from before the address changed
         shutil.rmtree(a.old, ignore_errors=True); shutil.copytree(a.out, a.old)

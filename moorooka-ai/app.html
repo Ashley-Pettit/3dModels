@@ -17,20 +17,20 @@
 <meta property="og:image:alt" content="Hey Moorooka: Beaudesert Road at Moorooka Square, with the vet's sign asking where cows live in Brisbane, and a notice offering $100 to mow a lawn">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://ashley-pettit.github.io/3dModels/hey-moorooka/share.jpg?v=4">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1D1D1B" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#FFFFFF">
 <!--PWA--><link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hey Moorooka">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><!--/PWA-->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23C4451F'/%3E%3Cpath d='M11 28h6v36h-6zM46 20h7v44h-7z' fill='%237E2A12'/%3E%3Cpath d='M4.5 19 59.5 7V48.5L4.5 49.5Z' fill='%23FFF9EC'/%3E%3Cpath transform='translate(30.500 31.500) skewY(-6) scale(0.03636 -0.03636) translate(-411 -330)' d='M40 0V660H283L418 191H420L552 660H782V0H632V497H630L481 0H339L192 497H190V0Z' fill='%23C4451F'/%3E%3C/svg%3E">
+<link rel="icon" href="FAVICON">
 <style>
 @font-face{font-family:"Geist";src:url(FONT_GEIST) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Bricolage Grotesque";src:url(FONT_DISPLAY) format("woff2");font-weight:200 800;font-display:swap}
 :root{
+  color-scheme:light only;   /* no dark mode (Ash) */
   --bg:#FFFFFF; --side:#FAFAF9; --surface:#F5F5F4; --surface-2:#EDEDEB; --card:#FFFFFF; --line:#E7E5E4; --line-2:#D9D6D3;
   --ink:#1C1917; --ink-2:#44403C; --ink-3:#716B66;
   --accent:#0F7A4D; --accent-2:#13915C; --accent-ink:#FFFFFF; --accent-tint:#E8F3EC; --accent-text:#0D6B44;
@@ -40,16 +40,6 @@
   --font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --display:"Bricolage Grotesque","Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --side-w:272px; --top-h:56px; --t:180ms; --ease:cubic-bezier(.2,.8,.2,1);
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#161615; --side:#1B1B1A; --surface:#232321; --surface-2:#2C2C2A; --card:#1F1F1D; --line:#2E2E2B; --line-2:#3D3D39;
-    --ink:#F2F1EF; --ink-2:#CFCDC9; --ink-3:#A29F9A;
-    --accent:#2FA872; --accent-2:#3DBE84; --accent-ink:#06150E; --accent-tint:#173527; --accent-text:#6FD6A6;
-    --bubble:#2A2A28; --scrim:rgba(0,0,0,.6); --bad:#FF9D89; --bad-tint:#3B1F18;
-    --meet-grad:linear-gradient(135deg,#2FA872,#3DBE84);
-    --sh-sm:0 1px 2px rgba(0,0,0,.4); --sh-md:0 1px 2px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.45); --sh-lg:0 2px 8px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.55);
-  }
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -68,77 +58,97 @@ svg{flex:none}
 .col{max-width:780px;margin:0 auto;padding:0 20px}
 
 /* ---------- sidebar ---------- */
-/* the menu has the same sky as the page behind it, a shade deeper so white words stay easy to read */
-.side{--m0:#164F9C;--m1:#2468BE;position:fixed;z-index:40;top:0;bottom:0;left:0;width:var(--side-w);background:linear-gradient(180deg,var(--m0),var(--m1));color:#fff;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform 260ms var(--ease)}
-.side[data-sky=dawn]{--m0:#28336B;--m1:#805489}
-.side[data-sky=dusk]{--m0:#211C52;--m1:#8A3D77}
-.side[data-sky=night]{--m0:#0A1029;--m1:#1E2856}
+/* The menu is the vet's sign on Beaudesert Road: boards between two steel posts, the pages set in sign letters, and the cow from the joke looking over the top.
+   Behind it is the same sky as the page, a shade deeper so white words stay easy to read, and it stands in grass. Flat colours, like the 3D town's */
+.side{--m0:#164F9C;--m1:#2E75C8;--sg:#F4EDDC;--sg-lit:#FFFDF6;--sg-edge:#C9BDA2;--sg-rail:#DFD5BF;--sg-ink:#16181D;--sg-on:#0F6B40;--sg-n:#B23A17;--post:#9AA3A1;--post-2:#747D7B;--grass:#3C7432;--grass-2:#5B9646;
+  position:fixed;z-index:40;top:0;bottom:0;left:0;width:var(--side-w);background:linear-gradient(180deg,var(--m0),var(--m1));color:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);transform:translateX(-102%);transition:transform 260ms var(--ease)}
+.side[data-sky=dawn]{--m0:#28336B;--m1:#805489;--sg:#F8E6D6;--sg-lit:#FFF6EC;--sg-edge:#C9A995;--sg-rail:#E6CDBB;--grass:#4C6238;--grass-2:#7B8A4C;--post:#A79AA3;--post-2:#7D6F80}
+.side[data-sky=dusk]{--m0:#211C52;--m1:#8A3D77;--sg:#F6DFCD;--sg-lit:#FFF1E4;--sg-edge:#BF9484;--sg-rail:#E3C2AF;--grass:#3B4A33;--grass-2:#6D6B40;--post:#97829A;--post-2:#6A5678}
+.side[data-sky=night]{--m0:#0A1029;--m1:#1E2856;--sg:#E9E2D0;--sg-lit:#FBF7EA;--sg-edge:#8E8A80;--sg-rail:#D0C8B4;--grass:#1A3A2C;--grass-2:#28533B;--post:#5E6880;--post-2:#434C66}
 .side::before{content:"";position:absolute;left:0;top:0;width:1.5px;height:1.5px;border-radius:50%;opacity:0;box-shadow:324px 269px 0 0.4px rgba(255,255,255,0.83),277px 37px 0 0.8px rgba(255,255,255,0.82),133px 672px 0 0px rgba(255,255,255,0.89),63px 388px 0 0.8px rgba(255,255,255,0.87),200px 564px 0 0px rgba(255,255,255,0.69),12px 756px 0 0px rgba(255,255,255,0.59),99px 896px 0 0.8px rgba(255,255,255,0.45),42px 150px 0 0.8px rgba(255,255,255,0.43),6px 900px 0 0px rgba(255,255,255,0.48),116px 177px 0 0px rgba(255,255,255,0.52),107px 560px 0 0px rgba(255,255,255,0.46),106px 400px 0 0.4px rgba(255,255,255,0.36),218px 177px 0 0px rgba(255,255,255,0.51),175px 316px 0 0px rgba(255,255,255,0.71),179px 75px 0 0.4px rgba(255,255,255,0.56),162px 500px 0 0.4px rgba(255,255,255,0.46),247px 729px 0 0px rgba(255,255,255,0.38),17px 775px 0 0.4px rgba(255,255,255,0.86),15px 570px 0 0.8px rgba(255,255,255,0.57),302px 869px 0 0px rgba(255,255,255,0.62),98px 646px 0 0px rgba(255,255,255,0.42),131px 847px 0 0.8px rgba(255,255,255,0.56),187px 545px 0 0.4px rgba(255,255,255,0.82),61px 611px 0 0.4px rgba(255,255,255,0.87),24px 451px 0 0px rgba(255,255,255,0.48),268px 633px 0 0.4px rgba(255,255,255,0.90),180px 290px 0 0px rgba(255,255,255,0.54),168px 321px 0 0px rgba(255,255,255,0.83),326px 160px 0 0.4px rgba(255,255,255,0.95),88px 745px 0 0px rgba(255,255,255,0.40),313px 554px 0 0.8px rgba(255,255,255,0.37),310px 360px 0 0.4px rgba(255,255,255,0.62),221px 157px 0 0px rgba(255,255,255,0.94),22px 828px 0 0.8px rgba(255,255,255,0.55),112px 141px 0 0px rgba(255,255,255,0.73),217px 117px 0 0px rgba(255,255,255,0.61),82px 68px 0 0.8px rgba(255,255,255,0.53),238px 643px 0 0px rgba(255,255,255,0.94),238px 507px 0 0.4px rgba(255,255,255,0.64),155px 489px 0 0.8px rgba(255,255,255,0.89),63px 394px 0 0px rgba(255,255,255,0.73),261px 896px 0 0.4px rgba(255,255,255,0.46),257px 286px 0 0.4px rgba(255,255,255,0.39),188px 719px 0 0px rgba(255,255,255,0.81),192px 580px 0 0.4px rgba(255,255,255,0.85),141px 796px 0 0.4px rgba(255,255,255,0.92)}
 .side[data-sky=night]::before{opacity:.6}
 .side[data-sky=dusk]::before,.side[data-sky=dawn]::before{opacity:.3}
-.side>*{position:relative}
+.side::after{content:"";position:absolute;left:6px;right:6px;top:calc(env(safe-area-inset-top) + var(--post-y));bottom:0;pointer-events:none;background:linear-gradient(90deg,var(--post) 6px,var(--post-2) 6px 9px,transparent 9px calc(100% - 9px),var(--post) calc(100% - 9px) calc(100% - 3px),var(--post-2) calc(100% - 3px))}
+.side{--cow:112px;--post-y:72px}
+.side>*{position:relative;z-index:1}
 .side.open{transform:none;box-shadow:var(--sh-lg)}
 .side :focus-visible{outline-color:#fff}
 .side .icon-btn{color:#fff}
 .side .icon-btn:hover{background:rgba(255,255,255,.14)}
-.side-head{display:flex;align-items:center;gap:8px;padding:6px 4px 14px}
 .mark{width:28px;height:28px}
-.side-head .mark{width:32px;height:32px}
-.side-nav{display:grid;gap:2px}
-.side-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:7px 12px;border-radius:12px;font-size:15px;font-weight:500;line-height:1.3;color:#fff;min-height:42px;text-decoration:none;transition:background var(--t),color var(--t)}
-.side-item svg{width:19px;height:19px;opacity:.86;transition:transform .3s var(--ease)}
-.side-item:hover{background:rgba(255,255,255,.13)}
-.side-item:hover>svg:first-child{transform:scale(1.16) rotate(-5deg)}
-.side-item.on{background:#fff;color:#0D6B44;font-weight:620;box-shadow:0 6px 18px -8px rgba(4,8,30,.55)}
-.side-item.on svg{opacity:1}
-.side-item .badge-n{margin-left:auto;display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12.5px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-.side-item.on .badge-n{background:#E3F1E9;color:#0D6B44}
-.side-label{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:rgba(255,255,255,.86);padding:0 12px 4px}
-.side-recent{margin-top:14px}
-.side-recent .side-item{min-height:36px;padding:6px 12px;font-size:14px;font-weight:450;color:rgba(255,255,255,.88)}
-.side-recent .side-item.on{color:#0D6B44}
-.side-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px 12px;scrollbar-width:thin;scrollbar-color:transparent transparent}
-.side-scroll:hover,.side-scroll:focus-within{scrollbar-color:rgba(255,255,255,.35) transparent}
+.top .mark .num{display:none}
+/* a board: its bottom edge is its thickness */
+.side-head .brand,.side-nav,.town{background:var(--sg);border-radius:2px;box-shadow:0 4px 0 var(--sg-edge)}
+.side-head{padding:calc(var(--cow)*.72 + 4px) 15px 0}
+.side-head .brand{position:relative;display:block;width:100%;padding:11px 12px 9px;color:var(--sg-on);font-size:29px;line-height:1.05;font-weight:800;letter-spacing:-.045em;text-align:left;white-space:nowrap}
+.side-head .cow{position:absolute;left:10px;bottom:calc(100% - var(--cow)*.13);width:var(--cow);height:auto;overflow:visible}
+.side-head .close-side{position:absolute;right:8px;top:8px}
+/* say hello to it and it wakes up a bit */
+.cow .lid,.cow .ear{transition:transform .22s var(--ease)}
+.cow .ear.a{transform-origin:20px 20px}.cow .ear.b{transform-origin:44px 20px}
+.brand:active .lid,.brand:focus-visible .lid{transform:translateY(-2.6px)}
+@media (hover:hover){.side-head .brand:hover,.side-nav .side-item:hover,.town:hover{background:var(--sg-lit)}.brand:hover .lid{transform:translateY(-2.6px)}.brand:hover .ear.a{transform:rotate(9deg)}.brand:hover .ear.b{transform:rotate(-9deg)}}
+/* the letters slot into rails; the page you're on is lit, in the green the sign keeps for its punchline */
+.side-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:11px 15px 22px;margin-bottom:8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.side-scroll::-webkit-scrollbar{display:none}
+.side-nav{display:grid;padding:3px 0 2px}
+.side-item{position:relative;display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;color:inherit;text-decoration:none}
+.side-nav .side-item{min-height:41px;padding:3px 12px 0;border-bottom:3px solid var(--sg-rail);color:var(--sg-ink);transition:background var(--t),color var(--t),border-color var(--t)}
+.side-nav .side-item:last-of-type{border-bottom-color:transparent}
+.side-nav .side-item.on{background:var(--sg-lit);color:var(--sg-on);border-bottom-color:var(--sg-on)}
+.side-nav :focus-visible{outline-color:var(--sg-ink);outline-offset:-3px;border-radius:2px}
+.lt{font-size:17px;font-weight:800;letter-spacing:.005em;line-height:1;white-space:nowrap}
+.lt i{display:inline-block;font-style:normal;transform:translateY(var(--y)) rotate(var(--r))}
+.side-item.set .lt i{animation:slot .34s var(--ease) both;animation-delay:calc(var(--n)*16ms)}
+@keyframes slot{from{transform:translateY(-9px) rotate(var(--r));opacity:0}}
+.side-nav .badge-n{margin-left:auto;font-size:17px;font-weight:800;line-height:1;color:var(--sg-n);font-variant-numeric:tabular-nums}
+.side-label{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:650;color:#fff;padding:0 8px 2px}
+.side-recent{margin-top:18px}
+.side-recent .side-item{min-height:34px;padding:4px 8px;font-size:14px;font-weight:450;color:#fff}
+.side-recent .side-item:hover span,.side-recent .side-item.on span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-/* a different local spot each visit */
-.lpick{display:flex;align-items:stretch;margin-top:14px;border-radius:14px;background:rgba(255,255,255,.12);overflow:hidden;transition:background var(--t)}
-.lpick:hover{background:rgba(255,255,255,.17)}
+/* a different local spot each visit, on a board hung under the sign the way shops hang theirs under the awning */
+.lpick{position:relative;display:flex;align-items:stretch;height:66px;margin:15px 12px 0;border-radius:2px;background:var(--tl);box-shadow:0 3px 0 color-mix(in srgb,var(--tl) 62%,#000)}
+.lpick::before{content:"";position:absolute;left:18px;right:18px;top:-11px;height:11px;border:solid var(--post);border-width:0 2px;transform-origin:50% 100%}
 .lpick button{border:0;background:none;color:#fff;text-align:left}
-.lpick .pk-open{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:10px 0 10px 10px}
-.lpick .tile{width:38px;height:38px;background:#fff;color:var(--tl)}
-.lpick b,.lpick small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lpick b{font-size:14.5px;font-weight:620;line-height:1.3}
-.lpick small{font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.86)}
-.lpick .pk-open>span:last-child{min-width:0}
+.lpick .pk-open{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 0 6px 12px}
+.lpick b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-family:var(--display);font-size:16px;font-weight:700;line-height:1.08;letter-spacing:-.02em}
+.lpick small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:1.25}
+.lpick .pk-open:hover b{text-decoration:underline;text-decoration-thickness:1.500px;text-underline-offset:3px}
 .lpick .pk-next{flex:none;width:44px;display:grid;place-items:center}
 .lpick .pk-next svg{width:17px;height:17px;transition:transform .45s var(--ease)}
 .lpick .pk-next:hover svg{transform:rotate(90deg)}
-.lpick.turn .pk-open{animation:pick .4s var(--ease)}
-@keyframes pick{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-/* Moorooka from above, out of the 3D town, slowly drifting: the way in to it */
-.town{position:relative;display:block;height:132px;margin-top:8px;flex:none;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 26px -12px rgba(2,6,24,.7)}
+.lpick.turn{animation:swing 1.2s ease-out}.lpick.turn::before{animation:hooks 1.2s ease-out}
+@keyframes swing{0%,100%{transform:none}16%{transform:translateX(7px)}40%{transform:translateX(-5px)}62%{transform:translateX(3px)}82%{transform:translateX(-1px)}}
+@keyframes hooks{0%,100%{transform:none}16%{transform:skewX(32.5deg)}40%{transform:skewX(-24.4deg)}62%{transform:skewX(15.300deg)}82%{transform:skewX(-5.200deg)}}   /* (the tops stay on the sign) */
+/* Moorooka from above, out of the 3D town, slowly drifting: a billboard, and the way in to it */
+.town{display:grid;grid-template-columns:1fr auto;align-items:center;flex:none;margin:0 15px 20px;padding:6px 6px 0;color:var(--sg-ink);text-decoration:none}
+.town .pic{grid-column:1/-1;position:relative;height:92px;overflow:hidden;background:var(--m0)}
 .town i{position:absolute;inset:-9%;background:center/cover no-repeat;animation:drift 26s ease-in-out infinite alternate}
 .side.seen[data-sky=day] .town i{background-image:url(IMG_TOWN_day)}
 .side.seen[data-sky=dawn] .town i{background-image:url(IMG_TOWN_dawn)}
 .side.seen[data-sky=dusk] .town i{background-image:url(IMG_TOWN_dusk)}
 .side.seen[data-sky=night] .town i{background-image:url(IMG_TOWN_night)}
 @keyframes drift{from{transform:scale(1.02) translate(-3%,2%)}to{transform:scale(1.18) translate(3%,-3%)}}
-.town::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,32,0) 30%,rgba(6,10,32,.82))}
-.town span{position:absolute;z-index:1;left:13px;right:13px;bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:620;line-height:1.25}
-.town small{display:block;font-size:12.5px;font-weight:450;color:rgba(255,255,255,.88)}
-.town svg{width:17px;height:17px}
-.promo{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;border-radius:12px;margin-top:8px;padding:7px 12px 7px 9px;min-height:46px;text-align:left;font-size:15px;font-weight:550;color:#fff;transition:background var(--t)}
-.promo img{width:28px;height:28px;border-radius:8px}
-.promo svg{width:17px;height:17px;margin-left:auto}
-.promo:hover{background:rgba(255,255,255,.13)}
-.side-foot{display:flex;align-items:center;gap:12px;padding:6px 12px 0;margin-top:4px;border-top:1px solid rgba(255,255,255,.18);font-size:13px}
+.town b,.town small{display:block}
+.town .cap{padding:8px 0 9px 6px}
+.town b{font-family:var(--display);font-size:17px;font-weight:750;line-height:1.1;letter-spacing:-.025em}
+.town small{margin-top:2px;font-size:12.5px;line-height:1.3;color:#4A463E}
+.town svg{width:18px;height:18px;margin-right:7px}
+.town:focus-visible{outline-color:#fff}
+/* the grass the posts stand in */
+.side-foot{display:flex;align-items:center;gap:16px;padding:14px 16px calc(6px + env(safe-area-inset-bottom));font-size:13.5px;isolation:isolate}
+.side-foot::before,.side-foot::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--grass);clip-path:polygon(0 11px,24% 5px,49% 12px,78% 4px,100% 10px,100% 100%,0 100%)}
+.side-foot::before{z-index:-2;top:-7px;background:var(--grass-2);clip-path:polygon(0 4px,17% 9px,41% 2px,66% 10px,88% 3px,100% 8px,100% 100%,0 100%)}
+.promo{border:0;background:none;padding:0;min-height:44px;color:#fff;font-size:14px;font-weight:700}
+.promo:hover,.side-foot .linkbtn:hover{text-decoration:underline;text-underline-offset:4px}
 .linkbtn{border:0;background:none;padding:10px 6px;margin:-10px -6px;color:var(--ink-3);font-size:13px}
 .linkbtn:hover{color:var(--ink)}
-.side .linkbtn,.side .linkbtn:hover{color:rgba(255,255,255,.88)}
-.side-foot .linkbtn{min-height:40px;margin:0 -6px}
-.ver{border:0;background:none;padding:0;color:rgba(255,255,255,.82);font-size:12px;cursor:default;margin-left:auto;font-variant-numeric:tabular-nums}
-@media (max-height:720px){.town{height:58px}.town i{inset:-40% 0}.town small{display:none}}
-@media (max-height:600px){.lpick{display:none}}
+.side .linkbtn,.side .linkbtn:hover{color:#fff}
+.side-foot .linkbtn{min-height:44px;margin:0 -6px;font-size:14px}
+.ver{border:0;background:none;padding:0;color:#fff;font-size:12px;cursor:default;margin-left:auto;font-variant-numeric:tabular-nums}
+@media (max-height:760px){.side{--cow:84px;--post-y:52px}.town{grid-template-columns:70px 1fr auto;padding:5px}.town .pic{grid-column:auto;height:46px}.town .cap{padding:0 0 0 10px}.town b{font-size:16px;white-space:nowrap}.town small{display:none}}
+@media (max-height:600px){.lpick{display:none}.side{--cow:66px;--post-y:42px}.side-scroll{padding-top:9px}.town{margin-bottom:16px}}
 .side-scrim{position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--t)}
 .side-scrim.on{opacity:1;pointer-events:auto}
 
@@ -146,7 +156,7 @@ svg{flex:none}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);padding-top:env(safe-area-inset-top)}
 .top .in{height:var(--top-h);display:flex;align-items:center;gap:6px;padding:0 8px}
 .top h1{flex:1;margin:0;font-size:15.5px;font-weight:600;text-align:center;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity var(--t)}
-.top h1 .mark{width:22px;height:22px}
+.top h1 .mark{width:36px;height:29px}
 .icon-btn{width:40px;height:40px;border-radius:11px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
 .icon-btn:hover{background:var(--surface)}
 .icon-btn svg{width:21px;height:21px}
@@ -189,8 +199,6 @@ svg{flex:none}
 /* ---------- brand / home button ---------- */
 .brand{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:4px 8px 4px 4px;border-radius:12px;color:inherit;font:inherit;font-family:var(--display);font-weight:650;letter-spacing:-.02em}
 @media (hover:hover){.brand:hover{background:color-mix(in srgb,currentColor 8%,transparent)}}
-.side-head .brand{flex:1;justify-content:flex-start;gap:11px;padding:4px 8px;font-size:18.5px;text-align:left}
-.side-head .brand b{font-weight:670}
 .top h1 .brand{font-size:17px}
 
 /* ---------- hero: the sky over Moorooka, set by Brisbane's clock ---------- */
@@ -421,7 +429,6 @@ The same box sits on the home page and at the top of Local jobs. */
 .cell .chev{width:15px;height:15px;color:var(--ink-3)}
 .cell.done .t{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line-2)}
 .tile{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--tl);background:color-mix(in srgb,var(--tl) 11%,transparent)}
-@media (prefers-color-scheme:dark){.tile{color:var(--td);background:color-mix(in srgb,var(--td) 15%,transparent)}}
 .tile svg{width:20px;height:20px}
 .group-h{margin:24px 2px 2px;font-size:16px;font-weight:600;letter-spacing:-.015em}
 .group-n{margin:0 2px 10px;color:var(--ink-3);font-size:13.5px}
@@ -840,7 +847,10 @@ The same box sits on the home page and at the top of Local jobs. */
   .cloud:nth-of-type(1),.cloud:nth-of-type(3){display:none}   /* clear of the big heading */
   .cloud:nth-of-type(2){top:1.5%!important}
   .plane{top:0}
-  .side-item{min-height:47px;font-size:16px}
+  .side{width:min(300px,86vw)}
+  .side-nav .side-item{min-height:45px}
+  .lt,.side-nav .badge-n{font-size:17.5px}
+  .side-head .brand{font-size:32px}
   .side-recent .side-item{min-height:42px;font-size:15px}
   .chip{min-height:40px;padding:5px 14px;font-size:14px}
   .chips{margin:0 -20px;padding:0 20px 14px;scroll-padding:0 20px}
@@ -904,7 +914,7 @@ The same box sits on the home page and at the top of Local jobs. */
 }
 @media (hover:none){
   .d-feature:hover img{transform:none}
-  .sug:active,.chip:not([aria-pressed=true]):active,.cell:active,.side-item:active,.d-card:active,.more:active,.acts button:active,.icon-btn:active{background:var(--surface-2)}
+  .sug:active,.chip:not([aria-pressed=true]):active,.cell:active,.d-card:active,.more:active,.acts button:active,.icon-btn:active{background:var(--surface-2)}
   .main.is-home .top:not(.scrolled) .icon-btn:active{background:rgba(255,255,255,.18)}
   .rel:active{color:var(--accent-text)}
   .d-feature:active{transform:scale(.99)}
@@ -916,18 +926,17 @@ The same box sits on the home page and at the top of Local jobs. */
 
 <aside class="side" id="side" data-sky="day" aria-label="Menu" tabindex="-1">
   <div class="side-head">
-    <button class="brand" data-home aria-label="Hey Moorooka home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#C4451F"/><path d="M11 28h6v36h-6zM46 20h7v44h-7z" fill="#7E2A12"/><path d="M4.5 19 59.5 7V48.5L4.5 49.5Z" fill="#FFF9EC"/><path transform="translate(30.500 31.500) skewY(-6) scale(0.03636 -0.03636) translate(-411 -330)" d="M40 0V660H283L418 191H420L552 660H782V0H632V497H630L481 0H339L192 497H190V0Z" fill="#C4451F"/></svg><b>Hey Moorooka</b></button>
+    <button class="brand" data-home aria-label="Hey Moorooka home"><svg class="cow" viewBox="0 7 64 52" aria-hidden="true">/*COW*/</svg>Hey Moorooka</button>
     <button class="icon-btn close-side" id="closeSide" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="side-scroll">
     <nav class="side-nav" aria-label="Pages">
-    <button class="side-item" data-newchat id="nav-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg><span>Home</span></button>
+    <button class="side-item" data-newchat id="nav-home"></button>
     <button class="side-item" data-page="jobs" id="nav-jobs"></button>
     <button class="side-item" data-page="meet" id="nav-meet"></button>
     <button class="side-item" data-page="local" id="nav-local"></button>
     <button class="side-item" data-page="community" id="nav-community"></button>
     <button class="side-item" data-page="todo" id="nav-todo"></button>
-    <button class="side-item" id="nav-install" hidden></button>
     </nav>
     <div class="lpick" id="pick"></div>
     <div class="side-recent" id="recentBox" hidden>
@@ -935,11 +944,11 @@ The same box sits on the home page and at the top of Local jobs. */
       <div id="recent"></div>
     </div>
   </div>
-  <a class="town" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><i></i><span><span style="position:static;display:block">Moorooka in 3D<small>Walk or drive around town</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></a>
-  <button class="promo" id="promo" hidden><img src="IMG_ICON" alt=""><span>Get the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <a class="town" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><span class="pic"><i></i></span><span class="cap"><b>Moorooka in 3D</b><small>Walk or drive around town</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
   <div class="side-foot">
+    <button class="promo" id="promo" hidden>Get the app</button>
     <button class="linkbtn" id="aboutBtn">About</button>
-    <button class="ver" id="ver" aria-label="App version">v6.1 BUILD_ID</button>
+    <button class="ver" id="ver" aria-label="App version">v6.2 BUILD_ID</button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>
@@ -1187,8 +1196,9 @@ const P = {
   lock:'<rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
 const ico = (n, sw=2, cls="") => `<svg ${cls?`class="${cls}" `:""}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.briefcase}</svg>`;
-// The vet's sign with an M on it (icons/make.cjs draws the home-screen icons from the same shapes)
-const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#C4451F"/><path d="M11 28h6v36h-6zM46 20h7v44h-7z" fill="#7E2A12"/><path d="M4.5 19 59.5 7V48.5L4.5 49.5Z" fill="#FFF9EC"/><path transform="translate(30.500 31.500) skewY(-6) scale(0.03636 -0.03636) translate(-411 -330)" d="M40 0V660H283L418 191H420L552 660H782V0H632V497H630L481 0H339L192 497H190V0Z" fill="#C4451F"/></svg>`;
+// The cow that lives in Moorooka (icons/cow.svg; icons/make.cjs draws the home-screen icons from it). On its own beside the name, or in its yellow square
+const COW = `/*COW*/`;
+const MARK = `<svg class="mark" viewBox="0 7 64 52" aria-hidden="true">${COW}</svg>`, BADGE = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14.500" fill="#FFC72E"/><g transform="translate(32 33) scale(.93) translate(-32 -32.700)">${COW}</g></svg>`;
 
 const TINT = { food:["#B9512C","#F0A07E"], hair:["#6550B8","#B3A5F2"], shop:["#946300","#E8B95A"], venue:["#1F7A55","#6FD3A2"],
   civic:["#2F5C96","#8FB4E8"], people:["#1F7A55","#6FD3A2"], nature:["#3D7530","#9BD08A"], music:["#AD3866","#F09AB9"], learn:["#2F5C96","#8FB4E8"], help:["#B53A2E","#F29A8F"],
@@ -1199,9 +1209,10 @@ const tile = kind => { const [l,d] = TINT[ART_CAT[kind]] || TINT.civic; return `
 
 /* ================= navigation ================= */
 const PAGES = { chat:"Hey Moorooka", local:"Local businesses", community:"Community", meet:"Meet locals", jobs:"Local jobs", todo:"Things to do" };
-const NAV = { meet:["hands","Meet locals"], local:["store","Local businesses"], community:["people","Community"], jobs:["briefcase","Local jobs"], todo:["list","Things to do"] };
-Object.entries(NAV).forEach(([k,[i,l]]) => { $("#nav-"+k).innerHTML = `${ico(i,1.9)}<span>${l}</span>`; });
-$("#nav-install").innerHTML = `${ico("install",1.9)}<span>Get the app</span>`;
+const NAV = { home:"Home", jobs:"Local jobs", meet:"Meet locals", local:"Local businesses", community:"Community", todo:"Things to do" };
+// Sign letters, put up by hand: each sits a hair off straight, the same way every time
+const letters = t => { let h = 7; return `<span class="lt" aria-hidden="true">${[...t.toUpperCase()].map((c,i) => { h = (h*31 + c.charCodeAt(0)) % 997; return c === " " ? " " : `<i style="--n:${i};--r:${((h % 9 - 4)*.28).toFixed(2)}deg;--y:${((h % 5 - 2)*.2).toFixed(1)}px">${c}</i>`; }).join("")}</span><span class="sr">${t}</span>`; };
+Object.entries(NAV).forEach(([k,l]) => { $("#nav-"+k).innerHTML = letters(l); });
 $("#nav-local").insertAdjacentHTML("beforeend", `<span class="badge-n">${BIZ.length}</span>`);
 $("#meetAdd").onclick = openMeetForm;
 $("#meetSubSel").addEventListener("change", e => { meetSub = e.target.value; renderMeet(); });
@@ -1236,7 +1247,8 @@ $("#sideScrim").onclick = () => setDrawer(false);
 matchMedia("(min-width:900px)").addEventListener?.("change", ()=>setDrawer(false));
 function syncNav(){
   $("#nav-home").classList.toggle("on", page==="chat" && !$("#empty").hidden);
-  document.querySelectorAll(".side-nav .side-item").forEach(b => b.classList.contains("on") ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+  document.querySelectorAll(".side-nav .side-item").forEach(b => { const on = b.classList.contains("on"), was = b.hasAttribute("aria-current"); if(on && !was) b.setAttribute("aria-current","page"); if(!on) b.removeAttribute("aria-current"); b.classList.toggle("set", on && (b.classList.contains("set") || !was && !!syncNav.ran)); });
+  syncNav.ran = true;
 }
 function syncHome(){ syncNav(); $("#main").classList.toggle("is-home", page==="chat" && !$("#empty").hidden); onScroll(); }
 function onScroll(){
@@ -1593,7 +1605,8 @@ function saveChats(){ chats = chats.slice(0,30); store.set("chats", chats); rend
 const PICKS = DATA.businesses.filter(b => b.blurb && b.tag); let pickN = Math.floor(Math.random()*PICKS.length);
 function renderPick(turn){
   const b = PICKS[pickN], box = $("#pick");
-  box.innerHTML = `<button class="pk-open" data-open="biz:${b.id}">${tile(b.art)}<span><b>${esc(b.name)}</b><small>${esc(b.tag)}</small></span></button><button class="pk-next" aria-label="Show another local spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4.500L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.500L4 15M4 20v-5h5"/></svg></button>`;
+  box.style.setProperty("--tl", (TINT[ART_CAT[b.art]] || TINT.civic)[0]);
+  box.innerHTML = `<button class="pk-open" data-open="biz:${b.id}"><b>${esc(b.name)}</b><small>${esc(b.tag)}</small></button><button class="pk-next" aria-label="Show another local spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4.500L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.500L4 15M4 20v-5h5"/></svg></button>`;
   box.querySelector(".pk-next").onclick = () => { pickN = (pickN+1) % PICKS.length; renderPick(true); box.querySelector(".pk-next").focus({preventScroll:true}); };
   box.classList.remove("turn"); if(turn){ void box.offsetWidth; box.classList.add("turn"); }
 }
@@ -2737,7 +2750,7 @@ $("#aboutBtn").onclick = $("#whoBtn").onclick = openAbout;
 function openAbout(){
   setDrawer(false);
   showSheet(`<button class="close" aria-label="Close" id="sheetClose">${ico("x",2.4)}</button><div class="inner">
-    <div class="sh-top">${MARK.replace('class="mark"','class="mark" style="width:52px;height:52px"')}<div><h3 id="sheetTitle">About Hey Moorooka</h3><span class="sub">A free guide for the Moorooka community</span></div></div>
+    <div class="sh-top">${BADGE.replace('class="mark"','class="mark" style="width:56px;height:56px"')}<div><h3 id="sheetTitle">About Hey Moorooka</h3><span class="sub">A free guide for the Moorooka community</span></div></div>
     <div class="prose">
       <p>Ask about events, local businesses, your councillor, parks and services in Moorooka and the suburbs next door. Answers come from a quick web search plus local notes, and link to their sources.</p>
       <h4>Who runs it</h4>
@@ -2779,7 +2792,7 @@ function openInstall(){
 function renderInstallCard(){
   const el = $("#installCard");
   if(standalone || inFrame || isDesktop() || store.get("hideInstall", false)){ el.innerHTML = ""; return; }
-  el.innerHTML = `<div class="install-card"><img src="icon-180.png?v=2" alt=""><div class="txt"><b>Get the Hey Moorooka app</b>Add it to your home screen in a few taps.</div><button class="btn soft" id="icShow" style="min-height:38px;padding:8px 14px">Show me</button><button class="x" id="icHide" aria-label="Hide this">${ico("x",2.2)}</button></div>`;
+  el.innerHTML = `<div class="install-card"><img src="icon-180.png?v=3" alt=""><div class="txt"><b>Get the Hey Moorooka app</b>Add it to your home screen in a few taps.</div><button class="btn soft" id="icShow" style="min-height:38px;padding:8px 14px">Show me</button><button class="x" id="icHide" aria-label="Hide this">${ico("x",2.2)}</button></div>`;
   $("#icShow").onclick = openInstall;
   $("#icHide").onclick = () => { store.set("hideInstall", true); el.innerHTML = ""; };
 }
