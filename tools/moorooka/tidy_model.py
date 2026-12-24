@@ -7,27 +7,27 @@
 
 It swaps exact text, and stops, changing nothing, unless it finds each piece once. Run it again if the model's ever rebuilt.
 
-1. A bridge's road never goes under the ground. The model draws one as a straight line between its two ends with a slight arch. Beaudesert Road's, over the railway
-   at Rocklea, is mapped as one bridge 340 m long with the bank up to it, so the ground was up to 2.6 m over one side of the road: 160 m of it was buried, with the
-   wall beside it. Now it's the straight line or 12 cm over the highest ground across the road, whichever is higher (2 cm at its ends, where it meets the street).
-   anDeckUp tells the page (T.deckAt), so you stand and drive on it at the same height.
-2. The third wheelie bin, at the houses that have one (4 in 10, always the same ones), is Council's for garden waste, and its lid is lime green. It was close to the
-   bin's own dark green.
+1. A road over a bridge asks the page how high it lies (anDeck: `deck` in moorooka-tidy.mjs), and how far down its sides go if it's to have no walls. The model draws one as a straight line
+   between its two ends. At Rocklea, 340 m of Beaudesert Road is mapped as one bridge, and the line ran up to 2.7 m under the ground for 160 m of it, both ways.
+2. The third wheelie bin, at the houses that have one (4 in 10, always the same ones), is Council's for garden waste, and its lid is lime green. It was close to the bin's own dark green.
 3. Bins, letterboxes and the rest of what stands in a yard go on top of paving that's been laid there since, if the page says how high it is (anStandY).
 """
 import sys
 from pathlib import Path
 
-LINE = "D+(A-D)*(F[k]/G)+.6*Math.min(1,F[k]/8,(G-F[k])/8)+1*Math.sin(Math.PI*F[k]/G)"
+LOOP = "for(let k=0;k<R-1;k++){const H=k*3,X=H+3;if((C||g<=3&&!e.groundDrawsRoads)&&(n.quad("
+WALL = "for(const Y of[z,V])n.quad(Y[H],Y[H+1],Y[H+2],Y[X],Y[X+1],Y[X+2],Y[X],Y[X+1]+1.05,Y[X+2],Y[H],Y[H+1]+1.05,Y[H+2],ht),n.quad(Y[H],Y[H+1]-.7,Y[H+2],Y[X],Y[X+1]-.7,Y[X+2],"
+YARD = "if(this.skip(f,u))continue;const p="
 SWAPS = [
-    ("bt=C?" + LINE + ":NaN", "bt=C?Math.max(" + LINE + ",Math.max(t.yAt(H,X),t.yAt(H+Pt,X+Yt),t.yAt(H-Pt,X-Yt))+.02+(window.anDeckUp=.1)*Math.min(1,F[k]/8,(G-F[k])/8)):NaN"),
+    (LOOP, "const anB=C&&globalThis.anDeck&&globalThis.anDeck(p,z,W,V,F,t);" + LOOP),
+    (WALL, WALL.replace("n.quad(", "anB||n.quad(", 1).replace("-.7", "-(anB||.7)")),
     ("v()<.4&&s.box(.7,0,-.3,1.28,1,.3,Rl,$(6265402))", "v()<.4&&s.box(.7,0,-.3,1.28,1,.3,Rl,$(9225791))"),
-    ("if(this.skip(f,u))continue;const p=n.yAt(f,u),", "if(this.skip(f,u))continue;const p=globalThis.anStandY?Math.max(n.yAt(f,u),globalThis.anStandY(f,u)):n.yAt(f,u),"),
+    (YARD + "n.yAt(f,u),", YARD + "globalThis.anStandY?Math.max(n.yAt(f,u),globalThis.anStandY(f,u)):n.yAt(f,u),"),
 ]
 
 
 def tidy(s):
-    if "anDeckUp" in s:
+    if "anDeck" in s:
         sys.exit("the model has them already")
     for a, b in SWAPS:
         if s.count(a) != 1:
@@ -42,7 +42,7 @@ if __name__ == "__main__":
     p = Path(args[0]) if args and args[0] != "--check" else Path(__file__).resolve().parents[2] / "town3d/moorooka/moorooka-model.js"
     s = p.read_text(encoding="utf-8")
     if "--check" in args:
-        if "anDeckUp" in s:
+        if "anDeck" in s:
             assert all(b in s for _, b in SWAPS), "only some of them are in"
             print("in already")
         else:

@@ -20849,17 +20849,17 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634646576613505, lon: 145.72360299522236, r: 0.16 }); // 11 The Crescent: displaced slot 352.
     if (inv) clearLatLon.push({ lat: -38.63160627, lon: 145.76419010, r: 0.16 }); // 13 Townsend Bluff Road: superseded garage slot 4505.
     if (cfg.place === "moo") townStreetData(cfg).then(d => { const L = [];
-      for (const r of d.town?.roads || []) { if (!(r[2] & 1) || !Array.isArray(r[5]) || r[5].length < 4) continue; const P = r[5].map(v => v / 10), n = P.length / 2, cum = [0];
+      for (const [i, r] of (d.town?.roads || []).entries()) { if (!(r[2] & 1) || !Array.isArray(r[5]) || r[5].length < 4) continue; const P = r[5].map(v => v / 10), n = P.length / 2, cum = [0];
         for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(P[i * 2] - P[i * 2 - 2], P[i * 2 + 1] - P[i * 2 - 1]));
         const xs = P.filter((v, i) => i % 2 === 0), zs = P.filter((v, i) => i % 2 === 1), w = r[3] / 10;
-        L.push({ P, n, cum, G: cum[n - 1] || 1, w, x0: Math.min(...xs) - w, x1: Math.max(...xs) + w, z0: Math.min(...zs) - w, z1: Math.max(...zs) + w, D: null, A: null }); }
+        L.push({ i, P, n, cum, G: cum[n - 1] || 1, w, x0: Math.min(...xs) - w, x1: Math.max(...xs) + w, z0: Math.min(...zs) - w, z1: Math.max(...zs) + w, D: null, A: null }); }
       if (!L.length || T.dead) return;
-      T.deckAt = (x, z) => { let best = null; const m = T.model; if (!m) return null;
-        for (const B of L) { if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue; if (B.D == null) { B.D = m.groundAt(B.P[0], B.P[1]); B.A = m.groundAt(B.P[B.n * 2 - 2], B.P[B.n * 2 - 1]); }
+      T.deckAt = (x, z) => { let best = null; const m = T.model; if (!m) return null; const on = y => { if ((T.deckY != null ? T.deckY > y - 2.5 : y - m.groundAt(x, z) < 3) && (best == null || y > best)) best = y; };
+        for (const B of L) { if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue; const laid = T.deckOn?.(B.i, x, z); if (laid !== undefined) { if (laid !== null) on(laid); continue; }  // (as the model drew it: moorooka-tidy.mjs, deck)
+          if (B.D == null) { B.D = m.groundAt(B.P[0], B.P[1]); B.A = m.groundAt(B.P[B.n * 2 - 2], B.P[B.n * 2 - 1]); }
           for (let i = 0; i + 1 < B.n; i++) { const ax = B.P[i * 2], az = B.P[i * 2 + 1], ux = B.P[i * 2 + 2] - ax, uz = B.P[i * 2 + 3] - az, l2 = ux * ux + uz * uz || 1, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / l2));
             if (Math.hypot(x - ax - ux * t, z - az - uz * t) > B.w / 2) continue; const f = B.cum[i] + Math.sqrt(l2) * t, k = f / B.G;
-            const e = Math.min(1, f / 8, (B.G - f) / 8), line = B.D + (B.A - B.D) * k + 0.6 * e + Math.sin(Math.PI * k), y = window.anDeckUp ? Math.max(line, m.groundAt(x, z) + 0.02 + window.anDeckUp * e) : line;  // (anDeckUp: the model's road over a bridge stays that far over the ground as well: tools/moorooka/tidy_model.py)
-            if (T.deckY != null ? T.deckY > y - 2.5 : y - m.groundAt(x, z) < 3) { if (best == null || y > best) best = y; } } }
+            const y = B.D + (B.A - B.D) * k + 0.6 * Math.min(1, f / 8, (B.G - f) / 8) + Math.sin(Math.PI * k); on(y); } }
         return best; };
       T.decks = L; }).catch(() => {});
     // 2 Holt Court: replace the misplaced shell and suppress the two seeded trunks within observed eaves.
@@ -20985,7 +20985,7 @@ const handle = async (m, post) => {
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
       // (and spots a piece asks the model to stand nothing on, [x, z, how far round]: a football ground's rugby posts go by the middle of the ground)
       for (const a of ownMoo) for (const [x, z, r] of a.clear || []) clearLatLon.push({ lat: -27.53461 - z / 110811.97, lon: 153.02584 + x / 98781.18, r });
-      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; globalThis.anOwnGreen = says("ownGreen"); stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
+      globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; globalThis.anOwnGreen = says("ownGreen"); globalThis.anDeck = ownMoo.find(a => a.deck)?.deck || null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
@@ -23704,7 +23704,7 @@ const handle = async (m, post) => {
   // (x, z) before the town's built: true, and the model leaves out its own building (by the middle of its corners), footpath, kerb or tree there. And, the same way: shut (a station: no platform
   // and no train stops), ownWay (a path or footbridge, by the middle of its ends), ownFence (by its middle), ownStop (a bus stop), ownMast (one for the overhead wires), noStroll (where people
   // out walking don't go), ownGreen (one of townBowls' three striped greens, by its middle); and rails(list), which is given the tracks to draw and gives back its own list; place(fronts, people),
-  // given MOO_FRONTS and MOO_LOCALS before they're used, to say where its own really stand. And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of each (a football
+  // given MOO_FRONTS and MOO_LOCALS before they're used, to say where its own really stand; and deck (how high a bridge's road lies: moorooka-tidy.mjs). And clear, a list of [x, z, r]: the model stands nothing of its own within r metres of each (a football
   // ground's rugby posts go by the middle of the ground)
   const MOO_PIECES = [
     "moorooka-bracken.mjs?v=1",  // Beaudesert Road from 218 and the Willow's corner to Bracken Street, both sides

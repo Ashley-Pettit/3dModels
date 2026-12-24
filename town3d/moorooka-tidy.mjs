@@ -1,7 +1,8 @@
-// Moorooka's clean-up (Ash's plan of 24 December 2026, Job 11: nothing built twice, sunk in the paving or poking up through it). Three things:
+// Moorooka's clean-up (Ash's plan of 24 December 2026, Job 11: nothing built twice, sunk in the paving or poking up through it). Four things:
 //  - what the model leaves out: the second copy of eight buildings, fences drawn along old lot lines right across sports grounds, two stray fence panels, two cars in a roundabout's garden
 //  - settle(): paving the app lays is cut along the ground's own folds and lifted wherever the ground came up through it (app.html hands it the street fronts' drives and forecourts, and the medians)
 //  - what's drawn here instead: the concrete under the servos' canopies, the house at 52 Helles Street whose roof ran corner to corner, and Moorooka State School's pool, the right way round
+//  - deck(): Beaudesert Road ran through the hill at Rocklea. The model asks here how high it lies (tools/moorooka/tidy_model.py puts the question in it)
 // What was found and how, what's a guess and what's left are in town3d/README.md, "Moorooka: the clean-up".
 //
 // Everything is in the town's own metres: x east, z south, y above sea level.
@@ -39,6 +40,7 @@ export const CARS = [[287.5, 680.25], [101, -269]];
 const lift = (d, least) => d >= least + 0.015 ? d : least + 0.015 * Math.exp((d - least - 0.015) / 0.08);
 // the part of an outline where a*x + b*z + c is 0 or more. A point is [x, z, and how much of the triangle's second and third corner it is]
 const half = (P, a, b, c) => { const out = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], d = a * p[0] + b * p[1] + c, e = a * q[0] + b * q[1] + c; if (d >= 0) out.push(p); if (d > 0 && e < 0 || d < 0 && e > 0) { const t = d / (d - e); out.push(p.map((v, k) => v + (q[k] - v) * t)); } } return out; };
+const over = (a, b, c, x, z) => { const D = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]), u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / D, w = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / D; return u >= -1e-6 && w >= -1e-6 && u + w <= 1.000001 ? a[1] + u * (b[1] - a[1]) + w * (c[1] - a[1]) : null; };  // (how high a triangle is at a spot, or null)
 const area = P => { let s = 0; for (let i = 1; i + 1 < P.length; i++) s += (P[i][0] - P[0][0]) * (P[i + 1][1] - P[0][1]) - (P[i + 1][0] - P[0][0]) * (P[i][1] - P[0][1]); return Math.abs(s) / 2; };
 // a triangle cut along the ground's folds: its squares, and the slant across each (the model's own two triangles a square)
 const folds = (h, T) => { const out = [], xs = T.map(p => p[0]), zs = T.map(p => p[1]), i0 = Math.floor((Math.min(...xs) - h.xMin) / h.dx), i1 = Math.floor((Math.max(...xs) - h.xMin) / h.dx), j0 = Math.floor((Math.min(...zs) - h.zMin) / h.dz), j1 = Math.floor((Math.max(...zs) - h.zMin) / h.dz);
@@ -60,6 +62,33 @@ const settled = (p, h, least, steep) => { const P = p.positions, I = p.indices, 
   for (const { a, b, c, ps } of found) for (const Q of ps) for (let i = 1; i + 1 < Q.length; i++) for (const v of [Q[0], Q[i], Q[i + 1]]) { for (const [k, w] of cols) { const s = p[k]; for (let q = 0; q < w; q++) out[k][o * w + q] = k === "positions" && q === 1 ? v.y : s[a * w + q] * (1 - v[2] - v[3]) + s[b * w + q] * v[2] + s[c * w + q] * v[3]; } if (idx) idx.push(o); o++; }
   if (idx) out.indices = idx; return out; };
 export const settle = (parts, m, least = 0.02, steep = 0.12) => { const h = m.lgDebug?.()?.hf; return h?.yAt && h.dx > 0 ? parts.map(p => settled(p, h, least, steep)) : parts; };
+
+// ======== a road that ran through the hill ========
+// The model draws a road over a bridge as a straight line from one end to the other, with a slight arch. The survey has 340 m of Beaudesert Road at Rocklea as one bridge, over Railway Parade and the
+// railway, but its land has no dip for them to go under: it's a rise, with the tracks on top. So both ways of the road were up to 2.7 m down inside it, for 160 m, with grass over them and the tops of
+// their side walls sticking out. It's laid on the ground here, like any other road, with no walls: Railway Parade meets it on the level, and the tracks go under it.
+// (The real one's an overpass. To build that, the ground under it has to come down first. Fairfield Road, south of its bridge, cuts through the side of a bank too: that one needs its ground changed)
+const LAID = [-650, 1300, -580, 1655], decks = new Map();
+// the three tracks that cross it, from the survey (tenths of a metre), and the top of their rails: 44 cm over a smoothed line of the ground, by the model's own sums
+const TRACKS = [[-6700, 15352, -6481, 15531, -6320, 15671, -6056, 15910, -5836, 16129], [-5712, 16198, -5902, 16003, -6105, 15811, -6518, 15454, -7126, 14947], [-5728, 16047, -5883, 15873, -5966, 15790, -6115, 15649, -6467, 15339, -6784, 15089]];
+const tops = h => TRACKS.map(q => { const P = []; for (let l = 0; l + 3 < q.length; l += 2) { const [a, b, c, d] = q.slice(l, l + 4).map(v => v / 10), n = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 6)); for (let k = l ? 1 : 0; k <= n; k++) P.push([a + (c - a) * k / n, b + (d - b) * k / n]); }
+  const g = P.map(v => h.yAt(v[0], v[1])), soft = s => s.map((_, k) => { const w = s.slice(Math.max(0, k - 4), k + 5); return w.reduce((a, b) => a + b, 0) / w.length; }), y = soft(soft(g)); return P.map((v, k) => [v[0], v[1], Math.max(y[k], g[k] - 0.2) + 0.44]); });
+// p: the road's place in the survey's list. S, W and V: one side of it, its middle and its other side, [x, y, z, x, y, z, ...], a point every 6 m. h: the ground. It gives back how far down the road's
+// sides go, and then there are no walls on them; or 0, and the model draws the bridge its own way
+export const deck = (p, S, W, V, F, h) => { const n = W.length / 3, m = (n >> 1) * 3; if (!(W[m] > LAID[0] && W[m] < LAID[2] && W[m + 2] > LAID[1] && W[m + 2] < LAID[3])) return 0; decks.set(p, [S, W, V]);
+  const G = tops(h), need = (x, z) => { let y = h.yAt(x, z); for (const P of G) for (let k = 0; k + 1 < P.length; k++) { const [a, b, c] = P[k], ux = P[k + 1][0] - a, uz = P[k + 1][1] - b, q = ((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz); if (q >= 0 && q <= 1 && Math.abs((x - a) * uz - (z - b) * ux) / Math.hypot(ux, uz) < 1.6) y = Math.max(y, c + (P[k + 1][2] - c) * q); } return y + 0.03; };
+  // 5 cm over the ground at each corner, 2 at its two ends, which meet the street
+  for (const A of [S, W, V]) for (let k = 0; k < n; k++) A[k * 3 + 1] = h.yAt(A[k * 3], A[k * 3 + 2]) + (k && k < n - 1 ? 0.05 : 0.02);
+  // then how much more each point needs, so that nowhere does the ground (at any of its folds) or a track come to within 3 cm of the pieces either side of it
+  const up = new Array(n).fill(0); for (let k = 0; k + 1 < n; k++) { const a = k * 3; for (const [A, B] of [[S, W], [W, V]]) for (const T of [[[A, a], [A, a + 3], [B, a + 3]], [[A, a], [B, a + 3], [B, a]]]) { const c = T.map(([q, i], k) => [q[i], q[i + 2], +(k === 1), +(k === 2)]), at = folds(h, c).flat();
+    if (G.some(P => P.some(v => Math.hypot(v[0] - W[a], v[1] - W[a + 2]) < 14))) for (let u = 0; u <= 12; u++) for (let v = 0; v <= 12 - u; v++) at.push([0, 1].map(k => c[0][k] + ((c[1][k] - c[0][k]) * u + (c[2][k] - c[0][k]) * v) / 12).concat(u / 12, v / 12));
+    for (const v of at) { const d = need(v[0], v[1]) - T[0][0][T[0][1] + 1] * (1 - v[2] - v[3]) - T[1][0][T[1][1] + 1] * v[2] - T[2][0][T[2][1] + 1] * v[3]; up[k] = Math.max(up[k], d); up[k + 1] = Math.max(up[k + 1], d); } } }
+  // smoothed along the road without losing any of it (the most within two points either way, then the mean of that), so it's a long low hump over the tracks
+  const near = (L, f) => L.map((_, k) => f(L.slice(Math.max(0, k - 2), k + 3))), soft = near(near(up, w => Math.max(...w)), w => w.reduce((a, b) => a + b, 0) / w.length);
+  for (const A of [S, W, V]) for (let k = 1; k < n - 1; k++) A[k * 3 + 1] += soft[k]; return 1.5; };
+// how high that road is at a spot, so you stand and drive on what's drawn: null beside it, undefined for any road that isn't laid here
+export const deckOn = (p, x, z) => { const D = decks.get(p); if (!D) return undefined; const [S, W, V] = D; let best = null; for (let a = 0; a + 5 < W.length; a += 3) { if (Math.abs(W[a] - x) > 12 || Math.abs(W[a + 2] - z) > 12) continue;
+    for (const [A, B] of [[S, W], [W, V]]) { const at = (q, i) => [q[i], q[i + 1], q[i + 2]], y = over(at(A, a), at(A, a + 3), at(B, a + 3), x, z) ?? over(at(A, a), at(B, a + 3), at(B, a), x, z); if (y != null && (best == null || y > best)) best = y; } } return best; };
 
 // ======== the concrete under the servos' canopies ========
 // The model lays each one from corner to corner of its canopy, in two to six triangles 5 cm over the ground at the corners, so the ground came up through the middle: half of the Ampol's was under
@@ -90,39 +119,40 @@ const HL = [-322, -575], HX = [0.99277, 0.12001], EAVE = 35.3;
 const WALLS = [[6.2, 10.43], [6.2, 1.27], [4.29, 1.29], [4.3, -4.45], [2.47, -4.53], [2.42, -9.96], [-4.54, -10.03], [-4.57, -7], [-7.1, -7.1], [-6.44, -4.96], [-4.83, -4.96], [-4.8, -3.05], [-2.07, -2.97], [-2.09, 3.58], [-0.18, 3.55], [-0.13, 8.07], [2.78, 8.02], [2.86, 10.33]];
 const house = (K, m, line) => { const F = line(HL, [HL[0] + HX[0], HL[1] + HX[1]]), xz = (x, o) => [F.l[0] + F.X[0] * x + F.n[0] * o, F.l[1] + F.X[1] * x + F.n[1] * o], g = WALLS.map(q => m.groundAt(...xz(...q))), lo = Math.min(...g) - 0.3, fl = Math.min(Math.max(...g), Math.max(Math.min(...g), m.groundAt(...HOUSE))) + 0.1 + (EAVE - 30.44 - 2.75);  // (the floor, as the model has it: a storey under the eaves)
   const WALL = "#8fa39a", BASE = "#6b6f66", TRIM = "#f4f3ee", GLASS = "#30475a", ROOF = ["#969693"], v = (p, y) => K.at(p[0], y, p[1]);
-  K.use(F, () => { WALLS.forEach((a, i) => { const b = WALLS[(i + 1) % WALLS.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], out = n[0] * (a[0] + b[0]) + n[1] * (a[1] + b[1]);  // (n: out of the house. The corners go round it one way, so it's the same side of every wall)
+  K.use(F, () => { WALLS.forEach((a, i) => { const b = WALLS[(i + 1) % WALLS.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];  // (n: out of the house. The corners go round it from left to right as you face each wall)
       K.q4(v(a, lo), v(b, lo), v(b, fl - 0.22), v(a, fl - 0.22), BASE); K.q4(v(a, fl - 0.22), v(b, fl - 0.22), v(b, fl), v(a, fl), TRIM); K.q4(v(a, fl), v(b, fl), v(b, EAVE), v(a, EAVE), WALL);
       // the model's own windows: one every 3.4 m of a wall, a white frame, dark glass and a hood
-      const N = L < 3.2 ? 0 : i === WALLS.length - 1 ? 1 : Math.floor(L / 3.4), s = SIDE; for (let k = 0; k < N; k++) { const t = (k + 0.5) / N, c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], w = (e, y, f) => K.at(c[0] + d[0] * e + s * n[0] * f, y, c[1] + d[1] * e + s * n[1] * f), sheet = (h, y0, y1, f, col) => K.q4(w(-h, y0, f), w(h, y0, f), w(h, y1, f), w(-h, y1, f), col), y = fl + 0.9;
+      const N = L < 3.2 ? 0 : i === WALLS.length - 1 ? 1 : Math.floor(L / 3.4); for (let k = 0; k < N; k++) { const t = (k + 0.5) / N, c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], w = (e, y, f) => K.at(c[0] + d[0] * e + n[0] * f, y, c[1] + d[1] * e + n[1] * f), sheet = (h, y0, y1, f, col) => K.q4(w(-h, y0, f), w(h, y0, f), w(h, y1, f), w(-h, y1, f), col), y = fl + 0.9;
         if (i === WALLS.length - 1) { sheet(0.62, fl - 0.02, fl + 2.2, 0.03, TRIM); sheet(0.48, fl, fl + 2.08, 0.05, "#5a3a22"); }  // (the front door)
         else { sheet(0.92, y - 0.12, y + 1.42, 0.025, TRIM); sheet(0.8, y, y + 1.3, 0.05, GLASS); }
-        const top = i === WALLS.length - 1 ? fl + 2.2 : y + 1.3; K.q4(w(-1.02, top + 0.32, 0), w(1.02, top + 0.32, 0), w(1.02, top + 0.06, 0.5), w(-1.02, top + 0.06, 0.5), ROOF[0]); } });
+        const top = i === WALLS.length - 1 ? fl + 2.2 : y + 1.3; K.up4(w(-1.02, top + 0.32, 0), w(1.02, top + 0.32, 0), w(1.02, top + 0.06, 0.5), w(-1.02, top + 0.06, 0.5), ROOF[0]); } });
     // the steps up to the front door
     const y0 = m.groundAt(...xz(4.5, 12.5)), n = Math.max(2, Math.round((fl - y0) / 0.2)); K.box(3.6, 5.5, lo, fl - 0.02, 10.4, 11.4, "#a9a8a2", "bu"); for (let i = 1; i < n; i++) K.box(3.9, 5.2, y0 - 0.3, fl - (fl - y0) * i / n, 11.4 + (i - 1) * 0.28, 11.4 + i * 0.28, "#a9a8a2", "bu");
     // the roof: [x0, x1, o0, o1, how high its ridge is], 40 cm over the walls, pale underneath
     for (const [x0, x1, o0, o1, rise, hip] of ROOFS) { K.roof(x0, x1, o0, o1, EAVE, rise, ROOF, { ridge: "o", hip, step: 99, end: WALL }); K.dn4(K.at(x0, EAVE - 0.015, o0), K.at(x1, EAVE - 0.015, o0), K.at(x1, EAVE - 0.015, o1), K.at(x0, EAVE - 0.015, o1), "#8d8c86"); } }); };
-const SIDE = -1, ROOFS = [[-0.55, 6.62, 0.86, 8.48, 2.5, true], [2.42, 6.61, 7.9, 10.85, 1.45, false], [-2.5, 4.71, -4.9, 4, 2.55, true], [-5.21, 2.84, -10.44, -2.55, 2.6, true], [-7.4, -4.9, -7.45, -4.55, 0.95, true]];
+const ROOFS = [[-0.55, 6.62, 0.86, 8.48, 2.5, true], [2.42, 6.61, 7.9, 10.85, 1.45, false], [-2.5, 4.71, -4.9, 4, 2.55, true], [-5.21, 2.84, -10.44, -2.55, 2.6, true], [-7.4, -4.9, -7.45, -4.55, 0.95, true]];
 
 // ======== Moorooka State School's pool ========
 // It was drawn 6 m too far west, with its change rooms at the Beaudesert Road end, where there are only trees. On the satellite picture (Esri's World Imagery, 17 November 2025) the water runs right up to a long
 // flat blue-grey roof at the school's end, and the survey's outline for the lot of it fits that. x: along Sherley Street, away from Beaudesert Road. o: away from Sherley Street
-const PL = [-248.2, 171.4], PX = [0.986, 0.166], POOL = { deck: [-15.5, 17.9, -14.8, 11.3], rooms: [19.2, 26.8, -14.2, 15.4], water: [-6.4, 18.3, -7.4, 3.6], fence: [-8.8, 17.9, -9.6, 6.6] };
+const PL = [-248.2, 171.4], PX = [0.986, 0.166], POOL = { deck: [-15.5, 17.9, -14.8, 11.3], rooms: [19.2, 26.4, -14.2, 15.4], water: [-6.4, 18.3, -7.4, 3.6], fence: [-8.8, 19.2, -9.6, 6.6] };
 const poolLine = line => line(PL, [PL[0] + PX[0], PL[1] + PX[1]]), offPool = (x, z) => { const a = x - PL[0], b = z - PL[1], l = Math.hypot(...PX); return [(a * PX[0] + b * PX[1]) / l, (b * PX[0] - a * PX[1]) / l]; };
 const pool = (K, m, line) => { const F = poolLine(line), g = (x, o) => m.groundAt(F.l[0] + F.X[0] * x + F.n[0] * o, F.l[1] + F.X[1] * x + F.n[1] * o), all = (x0, x1, o0, o1) => { const y = []; for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) y.push(g(x0 + (x1 - x0) * i / 24, o0 + (o1 - o0) * j / 24)); return y; };
   const { deck: D, rooms: R, water: W, fence: N } = POOL, y = Math.max(...all(...D)) + 0.08, low = Math.min(...all(D[0], R[1], D[2], R[3])) - 0.3, BLACK = "#1d1f22", box = (q, y0, y1, c, no) => K.box(q[0], q[1], y0, y1, q[2], q[3], c, no);
-  K.use(F, () => { box(D, low, y, "#d8d5cc", "u"); box([D[1], R[0] + 0.1, -14.4, 15.6], low, y + 0.004, "#cfccc3", "ulr");  // the concourse, level, and the strip in front of the change rooms
+  K.use(F, () => { box(D, low, y, "#d8d5cc", "u"); box([D[1], R[0] + 0.1, D[2], D[3]], low, y + 0.004, "#cfccc3", "ulr");  // the concourse, level, and the strip in front of the change rooms
     box([W[0] - 0.6, W[1] + 0.3, W[2] - 0.6, W[3] + 0.6], y - 0.1, y + 0.03, "#efeee8", "u"); box(W, y, y + 0.05, "#2f9fd6", "ulrfb");  // the pool's white edge, and the water
     for (let i = 1; i < 6; i++) { const o = W[2] + (W[3] - W[2]) * i / 6; box([W[0] + 0.2, W[1] - 0.2, o - 0.05, o + 0.05], y, y + 0.068, i % 2 ? "#e9e9e6" : "#c8312c", "ulrfb"); }  // the lane ropes
-    // the pool fence, up to the change rooms' slab: two rails, and posts every 2.4 m
+    // the pool fence, up to the change rooms: two rails, and posts every 2.4 m
     for (const q of [[N[0], N[1], N[2] - 0.025, N[2] + 0.025], [N[0], N[1], N[3] - 0.025, N[3] + 0.025], [N[0] - 0.025, N[0] + 0.025, N[2], N[3]]]) for (const h of [0.08, 1.15]) box(q, y + h, y + h + 0.045, BLACK);
     for (let x = N[0]; x <= N[1]; x += 2.4) for (const o of [N[2], N[3]]) box([x - 0.03, x + 0.03, o - 0.03, o + 0.03], y, y + 1.21, BLACK, "u"); for (let o = N[2] + 2.7; o < N[3] - 1; o += 2.7) box([N[0] - 0.03, N[0] + 0.03, o - 0.03, o + 0.03], y, y + 1.21, BLACK, "u");
     // the change rooms: cream walls, four blue doors to the pool, and the long flat roof, which comes out over the end of the water
-    box(R, low, y + 3, "#e6e0d0", "ut"); for (const o of [-10.5, -4, 6, 12]) K.box(R[0] - 0.02, R[0], y, y + 2.1, o - 0.5, o + 0.5, "#4d79b5", "ur"); K.box(17.5, 27.3, y + 3, y + 3.25, -14.6, 15.8, "#9a99ab"); for (const o of [-14, -4.6, 5, 15.2]) K.post(17.75, o, y + 3.02, 0.12, "#e4e3de", y - 0.05); });
+    box(R, low, y + 3, "#e6e0d0", "ut"); for (const o of [-10.5, -4, 3.5, 9.5]) K.box(R[0] - 0.02, R[0], y, y + 2.1, o - 0.5, o + 0.5, "#4d79b5", "ur"); K.box(17.5, 26.9, y + 3, y + 3.25, -14.6, 15.8, "#9a99ab"); for (const o of [-14, -5.7, 2.6, 10.9]) K.post(17.75, o, y + 3.02, 0.12, "#e4e3de", y - 0.05); });
   return y; };
 
 export function install(T, m, { kit } = {}) {
   T.settle = parts => { try { return settle(parts, m); } catch (e) { console.warn("Moorooka: some paving couldn't be laid on the ground", e); return parts; } };
   T.tidyCars = [...(T.tidyCars || []), ...CARS];
+  T.deckOn = deckOn;
   // how high the paving is under what stands in a yard, for the model to ask as it puts bins and letterboxes out (tools/moorooka/tidy_model.py). Not a verandah's floor: over half a metre isn't paving
   globalThis.anStandY = (x, z) => { const g = m.groundAt(x, z); let y = g; if (T.strip?.floor) y = T.strip.floor(x, z, y); for (const q of T.pieces || []) if (q.floor) y = q.floor(x, z, y); return y - g > 0.5 ? g : y; };
   if (!kit || !m.addParts) return null;
@@ -131,7 +161,7 @@ export function install(T, m, { kit } = {}) {
   draw();
   // where you stand: on the canopies' concrete, and on the pool's concourse
   const boxes = CANOPIES.map(c => { const x = c.P.map(p => p[0]), z = c.P.map(p => p[1]); return [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)]; });
-  const floor = (x, z, g) => { for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; for (const [a, c, d] of laid[i] || []) { const D = (c[0] - a[0]) * (d[2] - a[2]) - (d[0] - a[0]) * (c[2] - a[2]), u = ((x - a[0]) * (d[2] - a[2]) - (d[0] - a[0]) * (z - a[2])) / D, w = ((c[0] - a[0]) * (z - a[2]) - (x - a[0]) * (c[2] - a[2])) / D; if (u >= -1e-6 && w >= -1e-6 && u + w <= 1.000001) return Math.max(g, a[1] + u * (c[1] - a[1]) + w * (d[1] - a[1])); } }
+  const floor = (x, z, g) => { for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; for (const T of laid[i] || []) { const y = over(...T, x, z); if (y != null) return Math.max(g, y); } }
     if (x > -270 && x < -215 && z > 145 && z < 200) { const [a, o] = offPool(x, z), D = POOL.deck; if (a >= D[0] && a <= POOL.rooms[1] && o >= D[2] && o <= D[3]) return Math.max(g, top); } return g; };
   // what you walk into: the house, the change rooms, the fence round the pool, and the concourse's edge where it's well over the lawn
   const walls = C => { const L = (F, q) => C.polygon(q.map(([x, o]) => [F.l[0] + F.X[0] * x + F.n[0] * o, F.l[1] + F.X[1] * x + F.n[1] * o])), F = poolLine(kit.line), bx = (x0, x1, o0, o1) => L(F, [[x0, o0], [x1, o0], [x1, o1], [x0, o1]]), { deck: D, rooms: R, fence: N } = POOL; L(kit.line(HL, [HL[0] + HX[0], HL[1] + HX[1]]), WALLS);
