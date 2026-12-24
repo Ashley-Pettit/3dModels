@@ -13446,7 +13446,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=45", assets: TOWN3D, place: "inv", pre: ["town.json?v=e2ecd099", "height.png?v=fb20ec91", "ground.webp?v=ac9190cb"], ground2k: "ground-2k.webp?v=8727597a",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=46", assets: TOWN3D, place: "inv", pre: ["town.json?v=e2ecd099", "height.png?v=fb20ec91", "ground.webp?v=ac9190cb"], ground2k: "ground-2k.webp?v=8727597a",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13749,10 +13749,12 @@ const handle = async (m, post) => {
     // Inverloch on Ultra, so Auto never ran there: its crash notes, 13 December 2026. A preset picked since then is kept)
     const fresh = saved?.gv !== 2;
     const g = { gv: 2,
-      preset: !fresh && [...invGraphicsPresets, "ultra"].includes(saved?.preset) ? saved.preset : "auto",
+      preset: !fresh && [...invGraphicsPresets, "ultra-standard", "ultra"].includes(saved?.preset) ? saved.preset : "auto",
       frameTarget: saved?.frameTarget === 30 ? 30 : 60,
     };
-    if (fresh) try { localStorage.setItem(invGraphicsKey, JSON.stringify(g)); } catch {}
+    // (a phone can't have Ultra with high quality shadows, whose shadows alone are 128 MB: one that was on Ultra is on Ultra standard now. Ash, 25 December 2026)
+    const moved = g.preset === "ultra" && matchMedia("(pointer: coarse)").matches; if (moved) g.preset = "ultra-standard";
+    if (fresh || moved) try { localStorage.setItem(invGraphicsKey, JSON.stringify(g)); } catch {}
     return g;
   })();
   // parts with shared points (`indices`) laid out as plain triangles, point by point, for a model that can't take indices (Logan's)
@@ -13942,7 +13944,7 @@ const handle = async (m, post) => {
     // (aq), so the next visit opens straight on it.
     // (This replaces Smoother graphics, the slow mark and its two-day retry, and Logan on a phone always opening on Low. Everyone starts on
     // Auto once, gv 2, as the old switch is the only way anyone has fixed a level until now.)
-    const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" };
+    const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High", ultra: "Ultra" }, PRESET_NAMES = { auto: "Auto", ...NAMES, "ultra-standard": "Ultra standard", ultra: "Ultra with high quality shadows" };
     if (seen.gv !== 2) { seen = { gv: 2, ...(seen.q ? { q: seen.q, ms: seen.ms } : {}) }; save({}); }
     // (a crash note no longer lowers the graphics: Ash, 14 December 2026, "A crash shouldn't decrease graphics". It held Auto off the
     // level it closed on for a week and put a fixed level back on Auto, and a quick reload while a town opened counted, so his iPhone's
@@ -13966,9 +13968,13 @@ const handle = async (m, post) => {
     const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
     const best = ceiling();
     const graphics = cfg.place === "inv" ? invGraphics : null;
-    const presets = lib.qualityPresets ? ["auto", ...lib.qualityPresets] : invGraphicsPresets;
+    // Two Ultras (Ash, 25 December 2026: "I want a new graphics setting. Ultra with high quality shadows. This should be what it is today ... A mobile should not be
+    // able to select this. Then create ultra standard. On ultra standard, I want the shadows to use the lighter shadows from medium/high"). To the model both are its
+    // "ultra": Ultra standard only has a smaller picture for the sun's shadows, High's on a computer (32 MB, not 128) and Medium's on a phone (8 MB): anUltraShadow
+    const presets = lib.qualityPresets ? ["auto", ...lib.qualityPresets].flatMap(p => p !== "ultra" ? [p] : touch ? ["ultra-standard"] : ["ultra-standard", "ultra"]) : invGraphicsPresets;
     const initialPreset = graphics ? (presets.includes(graphics.preset) ? graphics.preset : "auto") : LV.includes(seen.lock) ? seen.lock : "auto";
-    let lock = initialPreset !== "auto" ? initialPreset : null;
+    let lock = initialPreset === "ultra-standard" ? "ultra" : initialPreset !== "auto" ? initialPreset : null;
+    if (lock === "ultra") NAMES.ultra = PRESET_NAMES[initialPreset];
     const manual = !!lock;
     const known = LV.includes(seen.aq) ? clamp(seen.aq) : null;
     // the level it opens on: the fixed one, or what Auto settled on here before, or this device's most. Light first and then that one (as
@@ -13980,7 +13986,7 @@ const handle = async (m, post) => {
     // during a race"). Its Low is Medium's ground and buildings without the shadows and with fewer trees, so there Auto stops drawing the
     // shadows, and starts again when it's quick: nothing's built, loaded or compiled. Any other step waits for the next visit, as Logan's do
     const mooPhone = cfg.place === "moo" && touch;
-    const target = manual ? initialPreset : known || (loganPhone ? "low" : best);
+    const target = manual ? lock : known || (loganPhone ? "low" : best);
     const direct = manual || target === "low" || loganPhone || (seen.q === target && seen.ms < 5000);
     const first = direct ? target : "low";
     // Inverloch's ground is measured every 10 m on High and every 20 m on Low and Medium. A computer opens on Low and swaps High in a few seconds later, and
@@ -14021,6 +14027,7 @@ const handle = async (m, post) => {
       // 0.3 m of a street's pavement, not 0.7, so they still stand there. Ash, 13 December 2026: "Move power poles out of footpaths".
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
+      globalThis.anUltraShadow = initialPreset === "ultra-standard" ? touch ? 1024 : 2048 : 0;  // (tools/town/shadows.py)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
@@ -14330,7 +14337,7 @@ const handle = async (m, post) => {
       if (loganPhone && !lock) s += motionText();
       return s;
     };
-    T.pair = { initialPreset, join, presets, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
+    T.pair = { initialPreset, join, presets, PRESET_NAMES, setGraphics, graphicsNow, best, top, LV, NAMES, loganPhone, oneTown: loganPhone || mooPhone, get lock() { return lock; }, get cur() { return cur; }, get next() { return next; }, get sharpening() { return sharpening; },
       get quality() { return activeQuality; }, get pendingQuality() { return pendingQuality; },
       setFrameTarget(target) { cur?.setFrameTarget?.(target); next?.setFrameTarget?.(target); } };
     const ready = cur.ready.then(() => { const loadMs = Math.round(performance.now() - cur.t0); settledAt = performance.now();
@@ -21135,7 +21142,7 @@ const handle = async (m, post) => {
         if (T.dead || BS.fly !== F) { try { m.dispose(); } catch {} return; }
         if (kerbAsset && m.addParts && m.insides) try { T.kerbs = kerbAsset[0].installKerbs(T, m, kerbAsset[1]); } catch (e) { console.warn("Inverloch: the kerbs could not be laid", e); }  // (it looks at each piece as it goes in, for the driveways)
         const joined = joinAsset && T.pair.join(add => joinAsset.joinParts(add, T.kerbs?.seen)); T.small = joinAsset?.smallThings;  // (joined up from here to the end of this block, which all runs in one go: town3d/join-parts.mjs)
-        if (inv && T.pair.initialPreset === "ultra" && m.setCoastalMist) {
+        if (inv && T.pair.lock === "ultra" && m.setCoastalMist) {
           T.coastalMist = true;
           try { T.coastalMist = localStorage.getItem("an3d-inv-mist") !== "0"; } catch {}
           m.setCoastalMist(T.coastalMist);
@@ -27099,6 +27106,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Two Ultras: standard, and high quality shadows", "Settings > Graphics > Detail preset. Ultra standard is Ultra with the lighter shadows, and it's what a phone gets: a phone that was on Ultra has moved to it. On a computer, Ultra with high quality shadows is the Ultra you had", -160, -338, -1.13, -.06],
     ["The skate park's letters, clear of the fence", "Reilly Street: INVERLOCH SKATE PARK stands on the street side of its fence, so the black posts only show in the gaps between the letters. They stood in front of them", -159.3, -431.3, 0.64, 0.03],
     ["The netball courts, level, from Rod's photos", "Recreation reserve: both courts are dead level, with 3.7 m between them and pale worn paint round them. They ran 1.3 m downhill and stood too close together", -198.4, -504.0, -2.271, -0.06],
     ["The courts' raised seats", "On the oval side: a ramp up to a long blue step with four white seats along it. Walk up", -203.6, -504.2, -1.329, -0.04],
@@ -65241,7 +65249,7 @@ float anNoise(vec2 p) {
         row.append(select); return row;
       };
       section.append(el("span", "bs-me-lbl", "Graphics"),
-        choice("Detail preset", T.pair.presets.map(p => [p, p[0].toUpperCase() + p.slice(1)]), selected, value => {
+        choice("Detail preset", T.pair.presets.map(p => [p, T.pair.PRESET_NAMES[p]]), selected, value => {
           invGraphics.preset = value;
           restart.hidden = value === T.pair.initialPreset;
         }), graphicsNowLine());
@@ -65250,7 +65258,7 @@ float anNoise(vec2 p) {
           invGraphics.frameTarget = Number(value); T.pair.setFrameTarget(invGraphics.frameTarget);
         }));
       const renderer = T.pair.cur;
-      if (T.pair.initialPreset === "ultra" && renderer.getDrivingAA && renderer.setDrivingAA) {
+      if (T.pair.lock === "ultra" && renderer.getDrivingAA && renderer.setDrivingAA) {
         const fallback = el("p", "", "This display currently uses MSAA. Your Temporal AA choice is saved.");
         const showFallback = () => { fallback.hidden = !renderer.getDrivingAA().fallback; };
         section.append(choice("Driving anti-aliasing", [["msaa", "MSAA (default)"], ["temporal", "Temporal AA"]],
@@ -65333,7 +65341,7 @@ float anNoise(vec2 p) {
       TOPS.forEach((col, i) => { const bn = el("button"); bn.type = "button"; bn.style.background = col; bn.setAttribute("aria-label", `Top colour ${i + 1}`); bn.setAttribute("aria-pressed", String(myColour() === i));
         bn.onclick = () => { try { localStorage.setItem("an-player-colour", String(i)); } catch {} tell(); meDraw(); meBox.querySelector(`.bs-me-tops button:nth-child(${i + 1})`)?.focus(); }; row.append(bn); });
       you.append(lab, inp, el("span", "bs-me-lbl", "Top colour"), row);
-      if (place === "inv" && T.pair.initialPreset === "ultra" && m.setCoastalMist) {
+      if (place === "inv" && T.pair.lock === "ultra" && m.setCoastalMist) {
         const effects = el("div", "bs-me-sec"), mist = el("button", "bs-me-show");
         effects.append(el("span", "bs-me-lbl", "Ultra effects"));
         mist.type = "button"; mist.setAttribute("role", "switch");
