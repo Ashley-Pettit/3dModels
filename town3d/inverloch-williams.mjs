@@ -13,7 +13,7 @@
 // the fronts: [left end, right end] as you look at them, in Explore metres (east, south)
 export const FRONTS = {
   bakery: [[-57.2, -354.3], [-53.7, -375.0]],       // (the wall as OpenStreetMap has it, 21 m: the agent's has 10.5 m of it, the bakery 6.4 m, and the last 4 m is its yard)
-  nest: [[-54.35, -376.75], [-56.0, -391.75]],
+  nest: [[-54.22, -375.61], [-55.69, -388.93]],       // (13.4 m, and the lane beside it 4.6: Rod's photos of its back, 24 December 2026. It was 15.1 and the lane under 2)
   surf: [[-56.2, -393.6], [-54.5, -405.2]],
   cafe: [[-47.55, -451.6], [-46.2, -463.7]],
   ray: [[-28.0, -377.3], [-29.6, -365.9]],
@@ -24,7 +24,7 @@ export const FRONTS = {
 };
 export const BAKERY = [10.55, 16.95];               // where the bakery is along its wall (it had 8.4 m, to the wall's end: Ash, 23 December 2026, "Check the size and building layouts near the bakery for accuracy. Also the colours used")
 export const ENTRY = [3.75, 6.0, 1.65];             // its way in, set back across the corner: from here to here along the front (from the bakery's own start), and how far back it is by then (Ash, 24 December 2026, "Fix bakery", with two pictures)
-export const YARD = [16.95, 22.5], BACK = 4.8;      // and its yard, from there to The Nest: open concrete to the road, a black iron fence and gates this far back, bins and tables behind them
+export const YARD = [16.95, 21.3], BACK = 4.8;      // and its yard, from there to The Nest: open concrete to the road, a black iron fence and gates this far back, bins and tables behind them
 export const DEPTH = { nest: 24, surf: 37.3, cafe: 7.4, ray: 7.4, eight: 21.6, ten: 15.8, twelve: 7.1 };
 // the model's own buildings these stand in for, by the middle of each: the surf shop, a shed behind it that has gone (The Nest's lot and bare earth now), 10, 6 and
 // the outline that stood for the cafe
@@ -38,7 +38,7 @@ export const lineOf = key => line(FRONTS[key]);
 const plan = (key, u0, u1, o0, o1) => { const q = lineOf(key); return [[u0, o1], [u1, o1], [u1, o0], [u0, o0]].map(p => q.at(...p)); };
 // what you can't walk into, as rings on the map: the buildings, then the rails, planters and beds in front of them
 export const BODIES = {
-  nest: plan("nest", 0, 15.09, -DEPTH.nest, 0), surf: plan("surf", 0, 11.72, -DEPTH.surf, 0), cafe: plan("cafe", 0, 12.17, -DEPTH.cafe, 0), childcare: [[-73.4, -468.4], [-54.6, -466.1], [-56.1, -454.2], [-74.9, -456.6]],
+  nest: [FRONTS.nest[0], FRONTS.nest[1], [-81.13, -393.26], [-82.2, -387.6], [-77.29, -386.67], [-78.68, -379.34]], surf: plan("surf", 0, 11.72, -DEPTH.surf, 0), cafe: plan("cafe", 0, 12.17, -DEPTH.cafe, 0), childcare: [[-73.4, -468.4], [-54.6, -466.1], [-56.1, -454.2], [-74.9, -456.6]],
   ray: [[-13.3, -375.3], [-15.6, -358.9], [-22.8, -359.9], [-22.1, -364.8], [-29.6, -365.9], [-28.0, -377.3]], eight: [[-26.2, -397.5], [-4.7, -394.5], [-7.3, -375.9], [-28.8, -378.9]],
   ten: [[-9.1, -396.7], [-6.8, -412.1], [-22.6, -414.1], [-24.9, -399.0]], twelve: plan("twelve", 0, 17.02, -DEPTH.twelve, 0),
   row: [[-11.32, -485.56], [-14.48, -464.86], [-9.37, -457.18], [2.08, -455.47], [5.74, -477.9], [10.93, -477.15], [11.7, -483.05]],
@@ -50,6 +50,8 @@ export const THINGS = {
   eight: [plan("eight", .05, DECK8.ramp[0], DECK8.out - .1, DECK8.out), plan("eight", DECK8.ramp[1], DECK8.split, DECK8.out - .1, DECK8.out), plan("eight", DECK8.split, DECK8.step[0], DECK8.out - .1, DECK8.out)],
   twelve: [plan("twelve", 8.4, 10.6, 1.25, 1.95), plan("twelve", 13.3, 16.95, 1.25, 1.95)],
 };
+// The Nest upstairs, square to its neighbours and out over the open bay at the back (inverloch-lane.mjs draws what's in there; BODIES has the walls at ground level)
+export const NEST_TOP = [FRONTS.nest[0], FRONTS.nest[1], [-83.1, -393.6], [-85.6, -380.4]];
 const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[i], [p, q] = R[j]; if ((b > z) !== (q > z) && x < (p - a) * (z - b) / (q - b) + a) c = !c; } return c; };
 export const noPeople = (x, z) => Object.values(BODIES).some(R => inside(R, x, z)) || Object.values(THINGS).flat().some(R => inside(R, x, z)) || inside(plan("eight", 0, 18.8, 0, 3), x, z) || inside(plan("ray", 0, 15.8, 0, 4.2), x, z);
 
@@ -215,7 +217,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
 
   // ==== 1A: The Nest. Two storeys: timber-look below and in two hoods with round ends up top, white sheeting between, a deep white awning across
   { const K = on("nest", floorAt("nest", 9)), L = K.L, D = DEPTH.nest, PALE = 0xe7e9e5, WOOD = [0x8c4f33, 0x9a5a3b, 0x80462d, 0xa36242, 0x8a4c31], DARK = 0x1f2326, H = 7.0;
-    body(wall(BODIES.nest), K.base - 2, K.base + H - .2, 0xdcdeda, 0xb7bcbd);
+    { const over = ground(-83.9, -387) + 3.1; body(wall(BODIES.nest), K.base - 2, over, 0xdcdeda); const R = wall(NEST_TOP); body(R, over, K.base + H - .2, 0xdcdeda, 0xb7bcbd, globalThis.anOwnInlet ? [R.findIndex((p, i) => p[0] < -80 && R[(i + 1) % 4][0] < -80)] : []); }
     K.boards(0, L, -1.2, 3.35, .03, WOOD, .16);
     // the shops: Sunni Rae's from the left, the way up to the offices, then the corner shop with its splayed glass
     K.window(.5, 3.1, .12, 2.95, .1, { n: 2, rail: [2.3], pic: "clothes", frame: DARK }); K.window(4.3, 6.7, .02, 2.95, .1, { n: 2, rail: [2.3], frame: DARK, pic: "clothes" }); K.box(5.46, 5.5, .11, .15, .9, 1.4, 0xc9cdd0);
@@ -246,18 +248,17 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
     // the front, up to the slope of the roof, with a 7 m deep room behind it
     const P = (u, o, h) => K.X(u, o, h); quad(solid, P(0, .02, -2), P(L, .02, -2), P(L, .02, top(L)), P(0, .02, top(0)), rgb(CHAR)); quad(solid, P(L, .02, 3), P(L, -7, 3), P(L, -7, top(L)), P(L, .02, top(L)), rgb(CHAR, .9)); quad(solid, P(0, -7, 3), P(0, .02, 3), P(0, .02, top(0)), P(0, -7, top(0)), rgb(CHAR, .9)); quad(solid, P(L, -7, 3), P(0, -7, 3), P(0, -7, top(0)), P(L, -7, top(L)), rgb(CHAR, .8));
     for (const u of [.75, 6.35, 9.45]) K.face(u, u + .02, 0, top(u) - .05, .032, 0x3a4048);
-    K.box(-.12, .34, -.4, 1.5, -1.6, top(0) - .03, ORANGE);
+    K.box(-.02, .36, 0, .1, -1.6, top(0) - .03, ORANGE);
     const lean = (a, b, h0, n, pic) => { const w = (b - a) / n; for (let i = 0; i < n; i++) { const c = a + w * i, d = c + w, y0 = top(c) - .72, y1 = top(d) - .72; quad(solid, P(c, .06, h0), P(d, .06, h0), P(d, .06, y1), P(c, .06, y0), rgb(0xd7dadb)); print(pic, P(c + .05, .075, h0 + .05), P(d - .05, .075, h0 + .05), P(d - .05, .075, y1 - .06), P(c + .05, .075, y0 - .06), [i / n, (i + 1) / n]); } };
     lean(.95, 6.05, .5, 4, "clothes"); lean(9.65, L - .35, .5, 2, "gifts");
     K.face(6.45, 9.35, -.4, top(6.45) - .5, .045, 0x15181b); K.window(6.75, 9.05, .02, 2.55, .11, { n: 4, rail: [2.1], frame: 0xb9bec1, tone: 0x1d272d }); K.box(6.35, 9.45, .02, .9, -.7, -.02, 0x8f9296);
     // the roof, out 1.75 m over the front
-    { const a = -.75, b = L + .45, o = 1.75, back = -7.2, t = .42, Q = (u, q, d = 0) => P(u, q, top(u) + d); const n = 22; for (let i = 0; i < n; i++) { const c = a + (b - a) * i / n, d = a + (b - a) * (i + 1) / n; quad(solid, Q(c, o, t), Q(d, o, t), Q(d, back, t), Q(c, back, t), rgb(0xc9cccc, i % 2 ? 1 : .95)); } quad(solid, Q(a, o), Q(b, o), Q(b, o, t), Q(a, o, t), rgb(0x6d757d)); for (let i = 1; i < 9; i++) { const u = a + (b - a) * i / 9; quad(solid, Q(u - .01, o + .01), Q(u + .01, o + .01), Q(u + .01, o + .01, t), Q(u - .01, o + .01, t), rgb(0x4f565d)); }
-      quad(solid, Q(b, o), Q(b, back), Q(b, back, t), Q(b, o, t), rgb(0x6d757d, .9)); quad(solid, Q(a, back), Q(a, o), Q(a, o, t), Q(a, back, t), rgb(0x6d757d, .9)); quad(solid, Q(b, back), Q(a, back), Q(a, back, t), Q(b, back, t), rgb(0x6d757d, .8));
+    { const a = -.75, b = L + .45, o = 3.5, back = -7.2, t = .42, Q = (u, q, d = 0) => P(u, q, top(u) + d); const n = 22; for (let i = 0; i < n; i++) { const c = a + (b - a) * i / n, d = a + (b - a) * (i + 1) / n; quad(solid, Q(c, o, t), Q(d, o, t), Q(d, back, t), Q(c, back, t), rgb(0xc9cccc, i % 2 ? 1 : .95)); } quad(solid, Q(a, o), Q(b, o), Q(b, o, t), Q(a, o, t), rgb(0x6d757d)); for (let i = 1; i < 9; i++) { const u = a + (b - a) * i / 9; quad(solid, Q(u - .01, o + .01), Q(u + .01, o + .01), Q(u + .01, o + .01, t), Q(u - .01, o + .01, t), rgb(0x4f565d)); }
+      quad(solid, Q(b, o), Q(b, back), Q(b, back, t), Q(b, o, t), rgb(0x6d757d, .9)); quad(solid, Q(a, back), Q(a, 0), Q(a, 0, t), Q(a, back, t), rgb(0x6d757d, .9)); quad(solid, Q(a, 0), Q(a, o), Q(a, o, t), Q(a, 0, t), rgb(ORANGE)); quad(solid, Q(b, back), Q(a, back), Q(a, back, t), Q(b, back, t), rgb(0x6d757d, .8));
       const N = [K.n[0] * .98, .2, K.n[1] * .98]; for (let i = 0; i < 12; i++) { const c = a + (b - a) * i / 12, d = a + (b - a) * (i + 1) / 12, w = rgb([0xa8663a, 0x9c5c33, 0xb06d40][i % 3]); for (const p of [Q(c, .03), Q(d, .03), Q(d, o), Q(c, .03), Q(d, o), Q(c, o)]) { under.P.push(...p); under.C.push(...w); under.N.push(...N); } } }
     // the sign, two boards in a shallow V on a steel frame
     { const c = 7.4, h0 = top(c) + .75; for (const s of [-1, 1]) { K.box(c + s * 1.95 - .05, c + s * 1.95 + .05, -1.5, -1.4, h0 - .3, h0 + 3.25, 0x7d868e); } K.box(c - .05, c + .05, .15, .25, h0 - .3, h0 + 3.0, 0x7d868e); const y0 = h0 + 1.0, y1 = h0 + 3.0, A = [c - 1.95, -1.4], Bm = [c, .27], C = [c + 1.95, -1.4]; for (const [p, q] of [[A, Bm], [Bm, C]]) { print("surf", K.X(...p, y0), K.X(...q, y0), K.X(...q, y1), K.X(...p, y1)); const b = v => [v[0], v[1] - .04]; quad(solid, K.X(...b(q), y0), K.X(...b(p), y0), K.X(...b(p), y1), K.X(...b(q), y1), rgb(0x3f464d)); quad(solid, K.X(...p, y0 - .55), K.X(...q, y0 - .55), K.X(...q, y0 - .06), K.X(...p, y0 - .06), rgb(0xa9aeb0)); } }
-    // the long south wall, on the lane beside The Nest: an ocean, as the mural there has, in our own waves
-    { const S = on("surf", K.base, [K.at(0, -D), K.at(0, -7.4)]), n = 30; [[-2, .5, 0x123f63], [.5, 1.25, 0x1b628a], [1.25, 2.0, 0x2c88ab], [2.0, 2.6, 0x68b7c8], [2.6, 3.28, 0xf0b98a]].forEach(([a, b, c], k) => { for (let i = 0; i < n; i++) { const u = S.L * i / n, v = S.L * (i + 1) / n, w = x => (k && a ? .2 * Math.sin(x * .8 + k * 1.7) : 0), y = x => (b < 3 ? .2 * Math.sin(x * .8 + (k + 1) * 1.7) : 0); quad(solid, S.X(u, .03, a + w(u)), S.X(v, .03, a + w(v)), S.X(v, .03, b + y(v)), S.X(u, .03, b + y(u)), rgb(c)); } }); }
+    // (the long south wall, on the lane beside The Nest, has its mural in inverloch-lane.mjs)
     K.pave(-.3, L + .3, .02, 1.6, .145, 0xbdb6a8); grid?.polygon(BODIES.surf); }
 
   // ==== 9: the Invy Cafe, Al Mare. It stands right on the footpath: brick and red timber under a deep black board that gets deeper to the north

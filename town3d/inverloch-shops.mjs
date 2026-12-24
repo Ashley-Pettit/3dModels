@@ -56,7 +56,7 @@ export const SHOPS = [
   { n: "Stockdale & Leggo", k: "Real estate", a: "2A A'Beckett Street", p: "03 5674 3977", h: "Mo-Sa 09:00-17:00; Su 10:00-16:00", w: "https://www.stockdaleleggo.com.au/agency/stockdale-leggo-inverloch-113", s: "own",
     f: [[-63.0, -349.7, -68.9, -350.6], [-57.2, -354.4, -63.0, -349.7], [-55.45, -364.6, -57.2, -354.4]] },
   { n: "Inverloch Palace", k: "Chinese restaurant", a: "2 A'Beckett Street", f: [-68.9, -350.6, -78.2, -352.0] },
-  { n: "Inlet Fish & Chips", k: "Fish and chips", a: "4 A'Beckett Street", p: "03 5674 1820", s: "osm", f: [-78.2, -352.0, -93.8, -354.3] },
+  { n: "Inlet Fish & Chips", k: "Fish and chips", a: "4 A'Beckett Street", p: "03 5674 1820", s: "osm", f: [[-79.3, -355.5, -90.3, -357.2], [-90.3, -357.2, -89.5, -362.6]] },
   { n: "Paperplay", k: "Toys, papers and stationery", as: "newsagent books cards", a: "Shops E and F, 10 A'Beckett Street", p: "03 5674 1177", h: "Mo-Fr 07:30-17:00; Sa 08:00-16:00; Su 08:00-14:30", ph: "off", t: "It takes the tennis court bookings too.", w: "https://www.newsxpress.com.au/store/paperplay-inverloch", s: "news", f: [-105.6, -354.9, -113.2, -356.9] },
   { n: "Inverloch General Store", k: "Convenience store", as: "milk drinks lollies", a: "10 A'Beckett Street", f: [-113.2, -356.5, -120.8, -357.4] },
   { n: "Bliss in Inverloch", k: "Women's clothing", as: "clothes fashion boutique", a: "10C A'Beckett Street", w: "https://www.blissininverloch.com.au/", f: [-123.6, -357.7, -126.7, -358.1] },
