@@ -262,7 +262,8 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **24 December 2026: the pivot goes by where on the screen you tap, by itself.** Ash: "if I click near the centre of the screen it shouldn't turn at all middle 30%. If I click hard
   on the sides it should turn more. If I run into a wall, still pivot the camera". `goGain`: nothing in the middle 30%, about the old turn half way out, half as much again at the edge (a quarter
   with a mouse). A walk stopped by a wall hands its turn to `F.faceTo`, as one that gets there does, so a thumb on either stick still ends it. No listener, timing or DOM change.
-  **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
+  **Not confirmed on his iPhone yet: if the stick drops, take this out first.** Later that day: "pivot is just slightly oversteering on pc, leave mobile", 20% less, so
+  `GO_PAST_MOUSE` went from 0.6 to 0.28 (a mouse's turn is 1.28 times the click's, was 1.6); nothing touched for a finger.
 - **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
   21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
   if the stick drops, take this out first.**
