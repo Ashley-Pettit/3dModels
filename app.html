@@ -8185,6 +8185,8 @@ const handle = async (m, post) => {
           return; }
         const sides = [-1, 1].map(sign => ({ sign, walk: [], kerb: [] }));
         const flush = (run, sign, from, to, y, colour) => {
+          // (a kerb goes 1.2 cm past the footpath's ends: level with them, the two flickered)
+          const past = () => { if (colour !== 0xe3ded3 || run.length < 2) return; for (const [i, j] of [[0, 1], [run.length - 1, run.length - 2]]) { const p = run[i], q = run[j], l = Math.hypot(p.x - q.x, p.z - q.z) || 1; run[i] = { ...p, x: p.x + (p.x - q.x) / l * .012, z: p.z + (p.z - q.z) / l * .012 }; } };
           if (run.length >= 2) for (const first of [true, false]) {
             const f = first ? run[0] : run[run.length - 1];
             let end;
@@ -8198,7 +8200,7 @@ const handle = async (m, post) => {
             }
             if (end) { if (first) run.unshift(end); else run.push(end); }
           }
-          lay(foot, run, Math.min(sign * from, sign * to), Math.max(sign * from, sign * to), y, colour, false, undefined, WALKS); run.length = 0;
+          past(); lay(foot, run, Math.min(sign * from, sign * to), Math.max(sign * from, sign * to), y, colour, false, undefined, WALKS); run.length = 0;
         };
         const walk = side => flush(side.walk, side.sign, w / 2, w / 2 + 4, .18, 0xc9c1b2);
         const kerb = side => flush(side.kerb, side.sign, w / 2 - .075, w / 2 + .175, .20, 0xe3ded3);
@@ -8337,7 +8339,7 @@ const handle = async (m, post) => {
           // the kerb's own width is square to its line, so it keeps it round the turn
           const piece = (s0, s1, side, kerb, back, skirt) => { const m = (s0 + s1) / 2, mid = at(m, 0), far = at(m, side * 40), y0 = G0 + .18 + rise(s0, side), y1 = G0 + .18 + rise(s1, side);
             const fall = side < 0 ? .8 : 1, z0 = G0 + .18 + rise(s0, side) * fall, z1 = G0 + .18 + rise(s1, side) * fall;  // (the model's north footpath falls 1 cm from its kerb to its back)
-            const edge = s => { const k = kerb(s), g = (kerb(s + 0.05) - kerb(s - 0.05)) / 0.1, h = Math.hypot(1, g), kw = kerbWide(s, side); return [at(s, side * k), at(s - kw * g / h, side * (k + kw / h))]; };
+            const edge = s => { const k = kerb(s), g = (kerb(s + 0.05) - kerb(s - 0.05)) / 0.1, h = Math.hypot(1, g), kw = kerbWide(s, side); return [at(s, side * (k - .012)), at(s - kw * g / h, side * (k + kw / h))]; };  // (its face 1.2 cm out from the street's own footpath, or the two flicker)
             const [f0, i0] = edge(s0), [f1, i1] = edge(s1), b0 = at(s0, side * back(s0, m)), b1 = at(s1, side * back(s1, m));
             const k0 = y0 + lip(s0, side), k1 = y1 + lip(s1, side);
             top(kerbP, kerbN, [k0, k0, k1, k1], f0, i0, i1, f1); wall(kerbP, kerbN, () => YB, k0, k1, f0, f1, mid); wall(kerbP, kerbN, y => y - .021, k0, k1, i0, i1, far);
@@ -8356,7 +8358,7 @@ const handle = async (m, post) => {
             { const y = q => G0 + .10 + .04 * abTaper(q), c0 = [-57.3, 5.28], c1 = [-57.3, 5.43], c2 = [-56.7, 5.43], c3 = [-56.7, 5.28], v = ([q, d]) => { const [x, z] = at(q, -d); return [x, y(q), z]; }, L = [], N = [];
               tri(L, N, v(c0), v(c1), v(c2), up); tri(L, N, v(c0), v(c2), v(c3), up);
               const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(L, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); put(road, g, 0x3a3d42, new THREE.Matrix4()); }
-            const a = at(END - KW, -KERB), b = at(END, -KERB), c = at(END, -back(END)), d = at(END - KW, -back(END - KW));
+            const a = at(END - KW, .012 - KERB), b = at(END, .012 - KERB), c = at(END, -back(END)), d = at(END - KW, -back(END - KW));
             top(kerbP, kerbN, [YK, YK, YK, YK], a, b, c, d); wall(kerbP, kerbN, () => YB, YK, YK, b, c, at(END + 5, -8)); wall(kerbP, kerbN, () => YB, YK, YK, a, b, at(END, 0)); wall(kerbP, kerbN, () => Y, YK, YK, d, c, at(END, -40));
             // (the batter along its back carries on to the end, and is closed there)
             const v = (q, y) => [q[0], y, q[1]], td = at(END - KW, -(back(END - KW) + BATTER)), tc = at(END, -(back(END) + BATTER)), o = at(END, 0), f = at(END, -40), e = at(END + 40, 0);
@@ -8388,9 +8390,9 @@ const handle = async (m, post) => {
           for (let x = 50; x < 106; x += 0.5) { const s0 = southIn(x), s1 = southIn(x + 0.5); if (s0 <= 0.001 && s1 <= 0.001) continue;
             const o0 = pt(x, pathBack(x + .25), Y), o1 = pt(x + 0.5, pathBack(x + .25), Y), i0 = pt(x, 10 - s0 + .25, Y), i1 = pt(x + 0.5, 10 - s1 + .25, Y);
             quad(path, pn, i0, o0, o1, i1, [0, 1, 0]);  // the footpath, out over the street's edge
-            const k0 = pt(x, 10 - s0, YK), k1 = pt(x + 0.5, 10 - s1, YK), t0 = pt(x, 10 - s0 + .25, YK), t1 = pt(x + 0.5, 10 - s1 + .25, YK);
+            const k0 = pt(x, 10 - s0 - .012, YK), k1 = pt(x + 0.5, 10 - s1 - .012, YK), t0 = pt(x, 10 - s0 + .25, YK), t1 = pt(x + 0.5, 10 - s1 + .25, YK);
             quad(kerbP, kn, k0, t0, t1, k1, [0, 1, 0]);  // the kerb's top
-            const f0 = pt(x, 10 - s0, YB), f1 = pt(x + 0.5, 10 - s1, YB); quad(kerbP, kn, f0, k0, k1, f1, [0, 0, -1]); }  // and its face
+            const f0 = pt(x, 10 - s0 - .012, YB), f1 = pt(x + 0.5, 10 - s1 - .012, YB); quad(kerbP, kn, f0, k0, k1, f1, [0, 0, -1]); }  // and its face (1.2 cm out from the slab's own edge, or the two flicker where they meet)
           const geo = (P, N) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); return g; };
           if (path.length) { put(foot, geo(path, pn), 0xc9c1b2, new THREE.Matrix4()); put(foot, geo(kerbP, kn), 0xe3ded3, new THREE.Matrix4()); } }
         const bayRun = (first, last, step, side) => {
@@ -13453,7 +13455,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=113", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=3e188d06", "height.png?v=368a72ad", "ground.webp?v=38a5d44f"], ground1k: "ground-1k.webp?v=e05044a6", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=113", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=e7c2b132", "height.png?v=368a72ad", "ground.webp?v=e48c9204"], ground1k: "ground-1k.webp?v=f4490dc8", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -19456,10 +19458,10 @@ const handle = async (m, post) => {
     const profile = [start, westJoin, eastJoin, end];
     for (let i = 1; i < profile.length; i++) {
       const a = profile[i - 1], b = profile[i], y0 = deckY(a), y1 = deckY(b);
-      prism(a, b, -half, half, y0 - 0.20, y1 - 0.20, y0 - 0.003, y1 - 0.003, beam);
+      prism(a, b, -half, half, y0 - 0.20, y1 - 0.20, y0 - 0.018, y1 - 0.018, beam);  // (it was 3 mm under the boards, and came through them)
       for (const side of [-1, 1]) {
         const v = side * (half - 0.046);
-        prism(a, b, v - 0.046, v + 0.046, y0 - 0.02, y1 - 0.02, y0 + 0.04, y1 + 0.04, edge);
+        prism(a, b, v - 0.046, v + 0.046, y0 - 0.018, y1 - 0.018, y0 + 0.04, y1 + 0.04, edge);
       }
       const count = Math.ceil((b - a) / 0.21);
       for (let j = 0; j < count; j++) {
@@ -20865,7 +20867,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: outrigger-public-path load failed", error); return null; }) : null;
     const rainbow = inv ? import(new URL("rainbow-picnic-shelter.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Rainbow picnic shelter could not be loaded", error); return null; }) : null;
-    const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs", new URL(cfg.assets, document.baseURI)))
+    const ayr = inv ? import(new URL("ayr-creek-inland-bridge.mjs?v=2", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Ayr Creek bridge asset could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({lat:-38.632588175680,lon:145.727703050349,r:.16}); // Netball hardcourt: retire generated trunk 42939, absent from dated paved surface.
     const reserveDetail = inv ? import(new URL("inverloch-rec-netball.mjs?v=2", new URL(cfg.assets, document.baseURI)))
@@ -20901,13 +20903,13 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=15", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=16", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=12" : "moorooka-shops.mjs?v=7", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=13" : "moorooka-shops.mjs?v=8", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -20917,7 +20919,7 @@ const handle = async (m, post) => {
     // the properties for sale: a board out the front of each and, from Layers, pink pins from above (Ash, 23 December 2026). The list is fetched here, with the town: nothing is fetched later
     const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=514bf165", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=4d421256", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=9", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=b1e15408", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -20932,7 +20934,7 @@ const handle = async (m, post) => {
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
     const clubbing = inv ? import(new URL("inverloch-surf-club.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the surf club could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
-    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
+    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
@@ -20945,7 +20947,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=4" : "moorooka-gps.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=4" : "moorooka-gps.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, with its inside (Ash, 23 December 2026: "With the houses that are for sale use photos to do the inside of just one house")
@@ -20962,7 +20964,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -27099,6 +27101,8 @@ const handle = async (m, post) => {
     ["Inside the arcade, from Rod's photos", "In from A'Beckett Street: the noticeboards, the shop windows, the skylight, and slate paving that climbs past the planter to the car park. The two short passages to the side shops are there too. Some of it was a guess before", -123.2, -363.1, -0.147, 0],
     ["The arcade's courtyard", "Gippsland Providore, Gluten Free 4U and Ocean, with the tables under the old beams and their lights, where Rod stood", -122.7, -375.3, -0.228, 0.02],
     ["Paperplay's block wall, at its real height", "By the empty block: 1.4 m higher than I had it, stepping down a block at a time towards the car park, brick at the corner, and the newspapers' signs where they hang", -97.6, -352.4, 0.62, 0.05],
+    ["The flats behind the BP stop flickering", "Bayview Avenue, the end wall: the balcony's pale frame goes round the corner now, just clear of the wall. It ended in exactly the same place as the wall, and the two fought", -96.5, -613.5, -2.12, 0.22],
+    ["No more flicker on the cabins, kerbs and boat", "Found by looking over the whole town for the same thing: the green band under the cabins' roofs here, the ends of kerbs on A'Beckett Street, the boat ramp's edge, the planks of two footbridges, the shed behind the club rooms, Inlet's window sills, the school's fascia, Rescue 31 and the fire truck", 38.3, -497.3, -2.21, 0.06],
     ["The scout hall, from Rod's photos", "Reilly Street, by the recreation reserve: Raven's Hall in dark iron with its glass doors, the ramp and yellow posts, the container deposit machine on the bricks, and the older hall behind with its timber ramp, water tank, flagpole and fire pit. It was a two-storey supermarket with a red awning. (The carnival's trucks and ferris wheel in the photos are left out)", -145.1, -576.6, 0.485, 0.02],
     ["The scout hall's yard", "From the corner by Williams Street: the low gable with 1st Inverloch Scout Group on it, papers stuck on the windows, the heap of wood chips, the asphalt drive and the black mesh fence", -154.0, -616.5, 3.096, 0],
     ["The back of the fire station, from Rod's photos", "In off Bolding Place, past the C.F.A PARKING ONLY sign: the concrete drive and its bays up to three red doors, the lattice tower, cream fence and palings. It was a black asphalt car park of made-up cars, and two blank walls. Over the fences are the RSL's hall and two pairs of brick units, which were plain boxes", -353.7, -471.7, 3.028, 0.06],
@@ -27602,6 +27606,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Ampac's card opens", "210 Evans Road: tap Ampac and you get Ampac. Greg's Office Furniture, whose long front runs across it, took every tap", 610.3, 1150, -0.178, 0.08],
+    ["Driveways reach the road", "Gainsborough Street: driveways run over the footpath to the kerb now, 1,092 of them all over Moorooka. They stopped on the grass", -750.7, 25.3, 1.392, -0.12],
     ["Pick where to start", "Settings, under Go to a place, has six places with their pictures now, as Inverloch does: the vet, the shops, Woolworths, the skate park, Pegg's Park and the Magic Mile. New players get them on the start card. Tap one and you're there", -223.6, -451.8, 0.58, 0.03],
     ["Ten more short links", "https://moorooka.prime3d.au/stimpson-park opens the town here, at the memorial, and shows a picture of it when you share it. The others: moorooka-station, the-clubhouse, moorooka-community-centre, moorooka-state-school, st-brendans, peter-scott-skate-park, peggs-park, alexander-park and lions-picnic-ground", -379.3, -934.4, -2.22, 0.04],
     ["St Brendan's Church", "The brick church on Hawtree Street, with its round window. Go between the piers and up the steps to the doors", -647.7, 384.0, 1.562, 0.12],
@@ -27856,27 +27862,27 @@ const handle = async (m, post) => {
     // Beaudesert Road (Street View, September 2026), north to south
     { N: [-325.45, -852.58], S: [-320.49, -881.76], f: ["s",  "#9c968a",  1.8] },
     { N: [-292.49, -877.53], S: [-297.26, -847.33], f: ["s",  "#6f7b55",  1.25,  "#8c4a36",  0.35] },
-    { N: [-296.96, -847.29], S: [-298.86, -835.28], f: ["s",  "#5b5e60",  1.8] },
+    { N: [-296.96, -847.29], S: [-298.86, -835.28], f: ["s",  "#5b5e60",  1.8], c: [[2.3, 5.5]] },
     { N: [-301.17, -822.59], S: [-288.92, -797.05], f: ["s",  "#e3cfc4",  1.7] },
-    { N: [-309.93, -775.74], S: [-313.67, -784.74], f: ["s",  "#a39d90",  1.8] },
+    { N: [-309.93, -775.74], S: [-313.67, -784.74], f: ["s",  "#a39d90",  1.8], c: [[7.1, 9.7]] },
     { N: [-281.75, -782.54], S: [-266.69, -746.07], f: ["s",  "#ecebe6",  1.3] },
-    { N: [-302.07, -756.77], S: [-306.06, -766.39], f: ["s",  "#ecebe8",  1.6] },
+    { N: [-302.07, -756.77], S: [-306.06, -766.39], f: ["s",  "#ecebe8",  1.6], c: [[6.1, 9.1]] },
     { N: [-294.42, -738.33], S: [-296.98, -744.49], f: ["s",  "#e6e5e0",  1.2] },
     { N: [-266.69, -746.07], S: [-260.97, -732.2], f: ["s",  "#3f6a32",  1.6,  "#a24c34",  0.8] },
     { N: [-287.61, -721.76], S: [-294.42, -738.33], f: ["t",  "#efefec",  1.4] },
     { N: [-260.97, -732.2], S: [-250.99, -708.03], f: ["s",  "#e6d9c2",  1.7] },
     { N: [-280.79, -705.18], S: [-287.61, -721.76], f: ["s",  "#efefec",  1.6], from: 5.0, d: [0.4,  3.6,  10.3] },
     { N: [-277.48, -697.09], S: [-280.79, -705.18], f: ["s",  "#eeeeea",  1.2], d: [2.8,  6.0,  9.0] },
-    { N: [-227.8, -650.63], S: [-223.79, -629.64], f: ["s",  "#6a6f73",  1.6] },
-    { N: [-223.79, -629.64], S: [-220.76, -613.75], f: ["s",  "#a65a40",  0.7], d: [6.5,  9.7,  12.2] },
+    { N: [-227.8, -650.63], S: [-223.79, -629.64], f: ["s",  "#6a6f73",  1.6], c: [[0, 3.4]] },
+    { N: [-223.79, -629.64], S: [-220.76, -613.75], f: ["s",  "#a65a40",  0.7], d: [6.5,  9.7,  12.2], c: [[5.3, 8.7]] },
     { N: [-220.76, -613.75], S: [-217.93, -598.93], f: ["s",  "#3f5a48",  1.4] },
     { N: [-217.93, -598.93], S: [-215.1, -584.1], f: ["s",  "#a65a40",  0.7] },
-    { N: [-215.1, -584.1], S: [-212.28, -569.27], f: ["s",  "#3e6b34",  1.3], d: [0.4,  3.6,  11.3] },
+    { N: [-215.1, -584.1], S: [-212.28, -569.27], f: ["s",  "#3e6b34",  1.3], d: [0.4,  3.6,  11.3], c: [[12.1, 15.1]] },
     { N: [-212.28, -569.27], S: [-210.69, -560.94], f: ["s",  "#a65a40",  0.7], d: [2.6,  5.8,  9.2] },
     { N: [-209.45, -554.45], S: [-206.62, -539.62], f: ["s",  "#a65a40",  0.7], d: [0.4,  3.6,  14.0] },
-    { N: [-206.62, -539.62], S: [-204.74, -529.78], f: ["s",  "#a65a40",  0.7], d: [3.4,  6.6,  9.4] },
+    { N: [-206.62, -539.62], S: [-204.74, -529.78], f: ["s",  "#a65a40",  0.7], d: [3.4,  6.6,  9.4], c: [[7, 10]] },
     { N: [-203.79, -524.8], S: [-200.96, -509.97], f: ["s",  "#efeee9",  1.0] },
-    { N: [-200.96, -509.97], S: [-198.13, -495.14], f: ["s",  "#b5653f",  0.6], d: [11.5,  14.7,  18.0] },
+    { N: [-200.96, -509.97], S: [-198.13, -495.14], f: ["s",  "#b5653f",  0.6], d: [11.5,  14.7,  18.0], c: [[11.7, 15.1]] },
     { N: [-198.13, -495.14], S: [-195.3, -480.32], f: ["s",  "#2b2e31",  1.4], d: [0.4,  3.6,  12.0] },
     { N: [-195.3, -480.32], S: [-192.47, -465.49], d: [0.4,  3.6,  11.6] },
     { N: [-192.47, -465.49], S: [-190.62, -455.78], f: ["s",  "#2b2e31",  1.3], d: [0.4,  3.6,  13.0] },
@@ -27894,12 +27900,12 @@ const handle = async (m, post) => {
     { N: [-136.18, 28.06], S: [-146.95, 43.72], f: ["s",  "#ecebe6",  1.2], d: [15.4,  18.6,  9.2] },
     { N: [-197.92, 42.91], S: [-185.81, 32.14], f: ["s",  "#2f5a2c",  1.8,  "#a65a40",  0.4], d: [0.4,  3.6,  -9.5] },
     { N: [-210.04, 53.67], S: [-197.92, 42.91], f: ["s",  "#4a4e52",  1.6], d: [12.6,  15.8,  12.0] },
-    { N: [-146.95, 43.72], S: [-160.83, 55.35], f: ["s",  "#3a6a30",  1.6], d: [0.4,  3.6,  5.9] },
+    { N: [-146.95, 43.72], S: [-160.83, 55.35], f: ["s",  "#3a6a30",  1.6], d: [0.4,  3.6,  5.9], c: [[12.2, 15.3]] },
     { N: [-222.16, 64.44], S: [-210.04, 53.67], f: ["s",  "#8f8c86",  1.6], d: [0.4,  3.6,  17.0] },
     { N: [-160.83, 55.35], S: [-174.41, 67.16], f: ["s",  "#2f3e5a",  1.6] },
     { N: [-234.27, 75.2], S: [-222.16, 64.44], d: [0.4,  3.6,  13.2] },
-    { N: [-174.41, 67.16], S: [-187.32, 78.39], f: ["s",  "#a65a40",  0.6], d: [7.0,  10.2,  16.2] },
-    { N: [-187.32, 78.39], S: [-201.87, 91.04], f: ["s",  "#a65a40",  0.5] },
+    { N: [-174.41, 67.16], S: [-187.32, 78.39], f: ["s",  "#a65a40",  0.6], d: [7.0,  10.2,  16.2], c: [[2.9, 7]] },
+    { N: [-187.32, 78.39], S: [-201.87, 91.04], f: ["s",  "#a65a40",  0.5], c: [[2.2, 7.1]] },
     { N: [-258.51, 96.73], S: [-246.39, 85.97], f: ["s",  "#7a4a36",  1.6], d: [0.4,  3.6,  11.1] },
     { N: [-293.81, 132.48], S: [-288.2, 122.39], f: ["s",  "#2f5a2c",  2.0] },
     { N: [-299.41, 142.58], S: [-293.81, 132.48], f: ["s",  "#3a3d40",  1.6], d: [0.4,  3.6,  11.5] },
@@ -27922,26 +27928,26 @@ const handle = async (m, post) => {
     { N: [-401.81, 654.78], S: [-398.36, 644.07], f: ["t",  "#d9d9d6",  0.8] },
     { N: [-328.42, 650.1], S: [-333.55, 668.1], f: ["s",  "#3e3a36",  1.5] },
     { N: [-333.55, 668.1], S: [-337.7, 682.61], f: ["s",  "#5c4636",  1.5] },
-    { N: [-413.43, 690.84], S: [-408.62, 676.3], f: ["s",  "#8f877a",  1.6] },
+    { N: [-413.43, 690.84], S: [-408.62, 676.3], f: ["s",  "#8f877a",  1.6], c: [[13, 15.3]] },
     { N: [-418.89, 707.8], S: [-413.43, 690.84], d: [7.3,  10.5,  12.9] },
     { N: [-343.81, 704.02], S: [-347.95, 718.53], f: ["s",  "#7e7468",  1.6], d: [11.5,  14.7,  18.0] },
-    { N: [-423.69, 722.71], S: [-418.89, 707.8], f: ["s",  "#8a6a4f",  1.4], d: [6.2,  9.4,  12.7] },
+    { N: [-423.69, 722.71], S: [-418.89, 707.8], f: ["s",  "#8a6a4f",  1.4], d: [6.2,  9.4,  12.7], c: [[10.5, 13.8]] },
     { N: [-347.95, 718.53], S: [-353.58, 738.26], f: ["s",  "#ecebe8",  1.7], d: [0.4,  3.6,  12.3] },
-    { N: [-429.76, 741.53], S: [-424.98, 726.7], f: ["s",  "#2f3236",  1.4,  "#a65a40",  0.5], d: [0.4,  3.6,  -12.4] },
-    { N: [-434.44, 756.05], S: [-429.76, 741.53], f: ["t",  "#4a5a40",  0.9], d: [11.7,  14.9,  -11.9] },
+    { N: [-429.76, 741.53], S: [-424.98, 726.7], f: ["s",  "#2f3236",  1.4,  "#a65a40",  0.5], d: [0.4,  3.6,  -12.4], c: [[2.3, 5.6]] },
+    { N: [-434.44, 756.05], S: [-429.76, 741.53], f: ["t",  "#4a5a40",  0.9], d: [11.7,  14.9,  -11.9], c: [[9.9, 13.1]] },
     { N: [-444.89, 773.37], S: [-434.44, 756.05], d: [0.4,  3.6,  6.9] },
     { N: [-451.69, 784.66], S: [-444.89, 773.37], d: [9.6,  12.8,  8.6] },
     { N: [-466.95, 809.81], S: [-458.48, 795.92], d: [12.7,  15.9,  14.9] },
     { N: [-475.33, 823.56], S: [-466.95, 809.81], f: ["s",  "#a65a40",  0.6] },
-    { N: [-483.72, 837.3], S: [-475.33, 823.56], f: ["s",  "#ecebe6",  1.0], d: [6.4,  9.6,  13.7] },
+    { N: [-483.72, 837.3], S: [-475.33, 823.56], f: ["s",  "#ecebe6",  1.0], d: [6.4,  9.6,  13.7], c: [[1.7, 5.1]] },
     { N: [-492.1, 851.05], S: [-483.72, 837.3], d: [6.5,  9.7,  7.4] },
     { N: [-371.6, 840.13], S: [-373.26, 861.16], f: ["s",  "#dcd6c6",  1.4] },
-    { N: [-500.48, 864.79], S: [-492.1, 851.05], f: ["s",  "#e6e5e0",  0.9], d: [6.4,  9.6,  9.2] },
+    { N: [-500.48, 864.79], S: [-492.1, 851.05], f: ["s",  "#e6e5e0",  0.9], d: [6.4,  9.6,  9.2], c: [[0.3, 3.4]] },
     { N: [-373.26, 861.16], S: [-374.61, 878.21], f: ["s",  "#e3e1da",  1.4] },
     { N: [-508.86, 878.54], S: [-500.48, 864.79], d: [12.5,  15.7,  5.8] },
     { N: [-374.61, 878.21], S: [-375.95, 895.27], f: ["s",  "#cfc6ae",  1.6] },
     { N: [-366.74, 933.1], S: [-362.1, 949.01], f: ["s",  "#a65a40",  0.9], d: [6.7,  9.9,  10.9] },
-    { N: [-362.1, 949.01], S: [-356.88, 966.85], f: ["s",  "#3f6b4a",  1.6] },
+    { N: [-362.1, 949.01], S: [-356.88, 966.85], f: ["s",  "#3f6b4a",  1.6], c: [[1.8, 5]] },
     { N: [-570.0, 978.22], S: [-551.1, 946.57], f: ["s",  "#7c8a7c",  1.6] },
     // the rest of Beaudesert Road from the address register (Ash, 19 November 2026: "List out In the excel every address and business and
     // work through them in low res. Max 2kb"), Street View: from, to and gap are metres along the front; p: flat forecourts
@@ -27969,7 +27975,7 @@ const handle = async (m, post) => {
     { N: [-348.48, 354.91], S: [-350.67, 342.94], f: ["s", "#cfcac2", 1.0], from: 5.5 },  // 305 Beaudesert Road
     { N: [-346.31, 366.88], S: [-348.5, 354.91], f: ["s", "#b9b4ad", 1.6], c: [[1.3, 8.3], [9.5, 12.2]] },  // 307 Beaudesert Road
     { N: [-341.96, 390.82], S: [-344.15, 378.85], f: ["s", "#3c4a3c", 1.8] },  // 311 Beaudesert Road
-    { N: [-318.42, 628.22], S: [-327.68, 650.41], f: ["s", "#2e3033", 1.8], from: 5.3, c: [[9.5, 10.6]] },  // 350 Beaudesert Road
+    { N: [-318.42, 628.22], S: [-327.68, 650.41], f: ["s", "#2e3033", 1.8], from: 5.3, c: [[9.5, 10.6], [19.3, 22.2]] },  // 350 Beaudesert Road
     { N: [-394.06, 629.81], S: [-390.02, 619.09], f: ["t", "#26282b", 1.0], c: [[4.4, 6.2]] },  // 355 Beaudesert Road
     { N: [-351.51, 738.96], S: [-357.21, 759.63], f: ["s", "#cbb6a6", 1.0] },  // 360 Beaudesert Road
     { N: [-368.04, 821.01], S: [-369.91, 840.29], f: ["s", "#d8d1bd", 1.8], c: [[15.1, 18.4]] },  // 374 Beaudesert Road
@@ -28039,7 +28045,7 @@ const handle = async (m, post) => {
     { N: [-155.53, -8.65], S: [-196.77, -15.94], f: ["s", "#d9d4c4", 1.8], c: [[7.9, 14.3]] },  // 4 Dora Street
     { N: [-200.44, -37.02], S: [-182.01, -33.76], f: ["t", "#2a2c2e", 1.2, "#9a5a42", 0.5], c: [[12.4, 18.1]] },  // 9 Dora Street
     { N: [-196.77, -15.94], S: [-218.85, -19.84], f: ["s", "#9a5a42", 1.0], c: [[4.7, 5.9]] },  // 14 Dora Street
-    { N: [-230.38, -42.31], S: [-215.11, -39.61], f: ["s", "#b9864e", 1.0], from: 0.8, to: 4.6 },  // 15 Dora Street
+    { N: [-230.38, -42.31], S: [-215.11, -39.61], f: ["s", "#b9864e", 1.0], from: 0.8, to: 4.6, c: [[4.1, 4.7]] },  // 15 Dora Street
     { N: [-244.86, -44.86], S: [-230.38, -42.31] },  // 17 Dora Street
     { N: [-218.85, -19.84], S: [-241.88, -23.9], f: ["s", "#e4e2da", 1.3], from: 3.5, to: 17.5, c: [[15.8, 17.5]] },  // 18 Dora Street
     { N: [-259.62, -47.47], S: [-244.86, -44.86] },  // 19 Dora Street
@@ -28047,7 +28053,7 @@ const handle = async (m, post) => {
     { N: [-274.66, -50.12], S: [-259.62, -47.47], f: ["t", "#2f4a3a", 1.2, "#9a5a42", 0.4] },  // 21 Dora Street
     { N: [-256.74, -26.52], S: [-271.6, -29.15], f: ["s", "#ecebe6", 1.0], to: 5.3 },  // 22 Dora Street
     { N: [-289.72, -52.78], S: [-274.66, -50.12], f: ["s", "#b07a4e", 0.6], c: [[0.0, 4.7]] },  // 23 Dora Street
-    { N: [-271.6, -29.15], S: [-282.5, -31.07], f: ["s", "#ecebe6", 0.9], from: 1.7, to: 6.1 },  // 24 Dora Street
+    { N: [-271.6, -29.15], S: [-282.5, -31.07], f: ["s", "#ecebe6", 0.9], from: 1.7, to: 6.1, c: [[1.6, 2.2]] },  // 24 Dora Street
     { N: [-357.03, -64.67], S: [-341.45, -61.92] },  // 31 Dora Street
     { N: [-310.24, -35.97], S: [-346.04, -42.29], f: ["s", "#3f5a2e", 1.6], from: 20.0 },  // 34 Dora Street
     { N: [-387.99, -70.13], S: [-372.97, -67.48], f: ["s", "#e0dcd2", 1.0], to: 8.4 },  // 35 Dora Street
@@ -28081,7 +28087,7 @@ const handle = async (m, post) => {
     { N: [110.68, -255.82], S: [103.14, -221.37], f: ["s", "#3f5a2e", 1.6], to: 24.7 },  // 56 Weir Street
     { N: [103.14, -221.37], S: [98.37, -187.13], f: ["s", "#7a5a40", 1.2], from: 8.7, to: 19.0 },  // 66 Weir Street
     { N: [-141.68, -628.69], S: [-156.11, -658.26], f: ["t", "#3a3d40", 1.2, "#d8d4ca", 0.5], c: [[2.6, 5.6], [16.1, 18.9]] },  // 3 Goodwin Terrace
-    { N: [-127.24, -656.01], S: [-121.62, -619.41], f: ["s", "#9a7a56", 1.8], c: [[27.9, 31.4]] },  // 4 Goodwin Terrace
+    { N: [-127.24, -656.01], S: [-121.62, -619.41], f: ["s", "#9a7a56", 1.8], c: [[27.6, 31.4]] },  // 4 Goodwin Terrace
     { N: [-138.85, -613.86], S: [-141.68, -628.69], f: ["s", "#5f8a78", 1.4], from: 2.3, to: 12.8, c: [[12.2, 12.8]] },  // 5 Goodwin Terrace
     { N: [-136.02, -599.04], S: [-138.85, -613.86], f: ["s", "#efefec", 1.0], to: 6.8 },  // 7 Goodwin Terrace
     { N: [-121.62, -619.41], S: [-118.32, -602.25], f: ["s", "#efefec", 1.2], from: 7.9 },  // 8 Goodwin Terrace
@@ -28149,18 +28155,18 @@ const handle = async (m, post) => {
     { N: [276.86, -250.04], S: [291.72, -247.43], f: ["s", "#efefec", 1.0], from: 4.5, to: 11.3, c: [[8.6, 9.6]] },  // 98 Goodwin Terrace
     { N: [288.58, -229.59], S: [273.72, -232.21], f: ["s", "#4a6a3a", 2.0], to: 13.6, c: [[5.2, 6.4], [8.6, 11.9]] },  // 99 Goodwin Terrace
     { N: [291.72, -247.43], S: [306.57, -244.81], f: ["s", "#ecebe6", 1.5], c: [[0.3, 3.6], [10.1, 11.1]] },  // 100 Goodwin Terrace
-    { N: [303.44, -226.97], S: [288.58, -229.59], f: ["s", "#9a4a36", 0.7], from: 6.0 },  // 101 Goodwin Terrace
-    { N: [306.57, -244.81], S: [316.71, -244.39], f: ["s", "#ecebe6", 1.4], to: 6.1 },  // 102 Goodwin Terrace
+    { N: [303.44, -226.97], S: [288.58, -229.59], f: ["s", "#9a4a36", 0.7], from: 6.0, c: [[5.9, 6.8]] },  // 101 Goodwin Terrace
+    { N: [306.57, -244.81], S: [316.71, -244.39], f: ["s", "#ecebe6", 1.4], to: 6.1, c: [[2.3, 5.4]] },  // 102 Goodwin Terrace
     { N: [313.12, -223.9], S: [303.44, -226.97], f: ["s", "#9a4a36", 0.6], from: 3.1, to: 6.1 },  // 103 Goodwin Terrace
     { N: [341.62, -239.96], S: [354.36, -236.04], f: ["t", "#2a2c2e", 1.2], from: 2.0, to: 10.6 },  // 108 Goodwin Terrace
     { N: [350.1, -218.41], S: [338.04, -219.51], f: ["s", "#a5503a", 0.5], to: 4.2 },  // 109 Goodwin Terrace
     { N: [365.09, -215.74], S: [350.1, -218.41], f: ["s", "#a5503a", 0.5], from: 3.0, to: 11.4, c: [[3.1, 6.4], [7.6, 8.6]] },  // 111 Goodwin Terrace
     { N: [369.23, -233.39], S: [385.76, -230.45], f: ["s", "#ecebe6", 0.9], to: 10.9, c: [[8.9, 10.1]] },  // 112 Goodwin Terrace
     { N: [379.91, -213.1], S: [365.09, -215.74], f: ["s", "#b9b7b0", 0.9], to: 9.0, c: [[8.1, 9.0]] },  // 113 Goodwin Terrace
-    { N: [385.76, -230.45], S: [406.34, -226.79], f: ["s", "#3a5a2c", 1.2, "#a5503a", 0.5], from: 4.2, c: [[8.9, 10.1]] },  // 114 Goodwin Terrace
+    { N: [385.76, -230.45], S: [406.34, -226.79], f: ["s", "#3a5a2c", 1.2, "#a5503a", 0.5], from: 4.2, c: [[8.9, 10.1], [19.6, 20.9]] },  // 114 Goodwin Terrace
     { N: [394.6, -210.49], S: [379.91, -213.1], f: ["s", "#b9b7b0", 1.2], from: 6.0, to: 12.7 },  // 115 Goodwin Terrace
     { N: [409.43, -207.85], S: [394.6, -210.49], f: ["s", "#b0603e", 0.7], to: 5.3 },  // 117 Goodwin Terrace
-    { N: [406.34, -226.79], S: [431.27, -222.36], f: ["t", "#2a2c2e", 1.2] },  // 118 Goodwin Terrace
+    { N: [406.34, -226.79], S: [431.27, -222.36], f: ["t", "#2a2c2e", 1.2], c: [[0, 0.5]] },  // 118 Goodwin Terrace
     { N: [424.5, -205.17], S: [409.43, -207.85] },  // 119 Goodwin Terrace
     { N: [439.26, -202.54], S: [424.5, -205.17] },  // 121 Goodwin Terrace
     { N: [454.25, -199.88], S: [439.26, -202.54] },  // 123 Goodwin Terrace
@@ -28242,7 +28248,7 @@ const handle = async (m, post) => {
     { N: [-356.43, -263.86], S: [-344.1, -256.67], f: ["s", "#efefec", 1.2], from: 2.9, to: 12.2, c: [[11.1, 12.2]] },  // 84 Hansen Street
     { N: [-365.56, -248.22], S: [-377.89, -255.42], f: ["s", "#8a8a80", 0.9], from: 2.9, c: [[7.0, 10.2]] },  // 85 Hansen Street
     { N: [-344.1, -256.67], S: [-331.78, -249.47], f: ["s", "#e6e6e2", 1.2], to: 4.3, c: [[3.1, 4.3]] },  // 86 Hansen Street
-    { N: [-353.24, -241.03], S: [-365.56, -248.22], f: ["s", "#efefec", 1.0], from: 1.4, to: 12.2, c: [[10.1, 12.2]] },  // 87 Hansen Street
+    { N: [-353.24, -241.03], S: [-365.56, -248.22], f: ["s", "#efefec", 1.0], from: 1.4, to: 12.2, c: [[9.8, 12.3]] },  // 87 Hansen Street
     { N: [-331.78, -249.47], S: [-319.46, -242.28], f: ["s", "#efefec", 0.8], from: 9.3, to: 13.6, c: [[9.3, 11.1]] },  // 88 Hansen Street
     { N: [-319.46, -242.28], S: [-307.14, -235.08], f: ["s", "#4a4f50", 1.2], from: 5.7, to: 10.0 },  // 90 Hansen Street
     { N: [-307.14, -235.08], S: [-282.5, -220.69], f: ["s", "#3d4a52", 1.5], from: 4.3, to: 17.1, c: [[12.5, 17.1]] },  // 92, 94 Hansen Street
@@ -28263,13 +28269,13 @@ const handle = async (m, post) => {
     { N: [-165.78, -124.25], S: [-132.89, -118.48], f: ["s", "#9a5a44", 0.6], from: 13.4 },  // 120 Hansen Street
     { N: [-164.62, -103.62], S: [-185.52, -109.21], f: ["s", "#4a4f50", 1.2], from: 4.3, to: 10.8 },  // 121 Hansen Street
     { N: [-138.37, -99.01], S: [-164.62, -103.62], f: ["s", "#b0b2ae", 1.0], to: 16.0 },  // 125 Hansen Street
-    { N: [-101.16, -92.49], S: [-138.37, -99.01], f: ["s", "#e6e6e2", 1.0], from: 13.2, to: 30.2 },  // 129, 131, 133 Hansen Street
+    { N: [-101.16, -92.49], S: [-138.37, -99.01], f: ["s", "#e6e6e2", 1.0], from: 13.2, to: 30.2, c: [[28, 30.3]] },  // 129, 131, 133 Hansen Street
     { N: [-316.85, -428.11], S: [-307.12, -444.81], f: ["s", "#3a5a2c", 1.8], from: 4.8 },  // 1 Vale Street
     { N: [-327.43, -409.95], S: [-316.85, -428.11], f: ["s", "#e6e6e2", 1.2], from: 2.5, to: 14.7 },  // 5 Vale Street
     { N: [-441.57, -171.21], S: [-451.88, -153.51], f: ["s", "#efefec", 1.4], c: [[1.1, 3.8]] },  // 6 Vale Street
     { N: [-371.26, -315.47], S: [-352.22, -350.02], f: ["s", "#3a5a2c", 1.8], from: 5.9, to: 31.6 },  // 17, 19 Vale Street
     { N: [-341.55, -345.71], S: [-360.56, -313.07], f: ["s", "#b5b0a5", 1.8], c: [[0.9, 4.0], [13.3, 17.2]] },  // 20 Vale Street
-    { N: [-391.7, -280.78], S: [-371.26, -315.47], f: ["s", "#efefec", 1.4], to: 34.3, c: [[25.1, 27.8]] },  // 21, 31 Vale Street
+    { N: [-391.7, -280.78], S: [-371.26, -315.47], f: ["s", "#efefec", 1.4], to: 34.3, c: [[25.1, 29.8]] },  // 21, 31 Vale Street
     { N: [-359.18, -312.26], S: [-377.5, -280.82], f: ["s", "#8a8278", 1.8], c: [[0.2, 3.4]] },  // 30 Vale Street
     { N: [-419.24, -232.32], S: [-397.77, -269.17], f: ["s", "#8a8278", 1.8] },  // 41 Vale Street
     { N: [-400.05, -241.69], S: [-409.14, -226.07], f: ["s", "#e6e6e2", 0.6], from: 8.1, to: 14.5 },  // 44 Vale Street
@@ -28408,7 +28414,7 @@ const handle = async (m, post) => {
     { N: [662.46, -285.59], S: [670.98, -285.88], f: ["s", "#7a7a72", 1.2], from: 1.7, to: 5.1 },  // 134 Koala Road
     { N: [659.72, -263.04], S: [636.12, -269.2], f: ["s", "#c8ccc8", 1.2], from: 1.2, to: 17.1 },  // 135 Koala Road
     { N: [37.96, 68.41], S: [39.4, 57.12], f: ["s", "#ecece8", 1.6], from: 2.9, to: 7.4, c: [[4.2, 5.2]] },  // 1 Fincastle Street
-    { N: [60.29, 60.78], S: [57.79, 71.88], f: ["t", "#f2f2ee", 1.0], from: 3.4, c: [[3.4, 4.3], [5.6, 7.0]] },  // 2 Fincastle Street
+    { N: [60.29, 60.78], S: [57.79, 71.88], f: ["t", "#f2f2ee", 1.0], from: 3.4, c: [[3.3, 4.6], [5.6, 7]] },  // 2 Fincastle Street
     { N: [35.62, 81.69], S: [37.96, 68.41], f: ["s", "#e2e4e0", 1.3], c: [[4.4, 5.4], [10.0, 13.2]] },  // 3 Fincastle Street
     { N: [57.79, 71.88], S: [55.47, 85.02], f: ["s", "#e8e0d0", 1.2], from: 4.7, to: 8.6 },  // 4 Fincastle Street
     { N: [33.28, 94.98], S: [35.62, 81.69], f: ["s", "#3a5a2c", 1.0], to: 3.4 },  // 5 Fincastle Street
@@ -28453,7 +28459,7 @@ const handle = async (m, post) => {
     { N: [-562.58, -515.41], S: [-542.02, -511.39], f: ["s", "#3a5a2c", 1.2], from: 2.1, to: 8.4 },  // 26, 28 Durack Street
     { N: [-545.9, -493.52], S: [-565.62, -497.4], f: ["s", "#3a5a2c", 1.0], from: 1.0, to: 7.0 },  // 27 Durack Street
     { N: [-526.18, -489.65], S: [-545.9, -493.52], f: ["s", "#3e6a48", 1.8], from: 3.0, to: 17.1 },  // 31 Durack Street
-    { N: [-542.02, -511.39], S: [-523.08, -507.68], f: ["s", "#6e6e6a", 1.2], from: 2.9, to: 14.5, c: [[6.7, 9.0]] },  // 32 Durack Street
+    { N: [-542.02, -511.39], S: [-523.08, -507.68], f: ["s", "#6e6e6a", 1.2], from: 2.9, to: 14.5, c: [[6.6, 9.4], [12.1, 14.6]] },  // 32 Durack Street
     { N: [-516.32, -487.72], S: [-526.18, -489.65], f: ["s", "#ecece8", 1.2], from: 3.0, to: 7.5, c: [[4.3, 6.4]] },  // 33 Durack Street
     { N: [-523.08, -507.68], S: [-513.2, -505.75], f: ["s", "#8a8478", 1.4], from: 0.5, to: 8.6, c: [[2.2, 5.0]] },  // 34 Durack Street
     { N: [-506.47, -485.78], S: [-516.32, -487.72], f: ["t", "#f0f0ec", 1.0], from: 3.0, to: 5.5 },  // 35 Durack Street
@@ -28478,7 +28484,7 @@ const handle = async (m, post) => {
     { N: [-355.21, -474.83], S: [-345.33, -472.9] },  // 64 Durack Street
     { N: [-335.46, -470.97], S: [-320.65, -468.07], f: ["s", "#8a5a48", 1.0], from: 6.8, to: 13.6 },  // 68 Durack Street
     { N: [-308.03, -446.81], S: [-338.88, -452.87], f: ["s", "#3a5a2c", 1.5], from: 1.6, to: 23.5, c: [[5.8, 9.1]] },  // 69 Durack Street
-    { N: [-320.65, -468.07], S: [-305.84, -465.17], f: ["s", "#8a6a50", 1.2], from: 1.5, to: 8.3, c: [[2.3, 6.6]] },  // 70 Durack Street
+    { N: [-320.65, -468.07], S: [-305.84, -465.17], f: ["s", "#8a6a50", 1.2], from: 1.5, to: 8.3, c: [[2, 8.4]] },  // 70 Durack Street
     { N: [-860.93, -282.04], S: [-785.39, -265.52], f: ["t", "#ecece8", 0.8], from: 7.7, c: [[74.9, 76.7]] },  // 16 Forest Street
     { N: [-766.5, -257.21], S: [-751.62, -254.39], f: ["s", "#8a9c8a", 1.0], from: 8.3 },  // 22 Forest Street
     { N: [-741.44, -242.23], S: [-761.89, -246.09], f: ["s", "#ecece8", 1.6], c: [[1.9, 4.9]] },  // 23 Forest Street
@@ -28558,9 +28564,9 @@ const handle = async (m, post) => {
     { N: [-495.95, -595.39], S: [-473.06, -590.96], f: ["s", "#8a6e58", 1.6], from: 5.1, c: [[19.3, 22.5]] },  // 24 Helles Street
     { N: [-473.06, -590.96], S: [-460.44, -588.52], f: ["s", "#ecece8", 0.6], from: 5.8, to: 8.4 },  // 26 Helles Street
     { N: [-449.01, -565.8], S: [-472.72, -570.39], f: ["s", "#e8e4d8", 1.4], c: [[2.3, 5.4]] },  // 27 Helles Street
-    { N: [-460.44, -588.52], S: [-423.96, -581.46], f: ["s", "#b8bab8", 1.0], from: 11.2, to: 35.3, c: [[19.2, 25.3], [29.9, 32.1]] },  // 28 Helles Street
+    { N: [-460.44, -588.52], S: [-423.96, -581.46], f: ["s", "#b8bab8", 1.0], from: 11.2, to: 35.3, c: [[19.2, 25.3], [29.8, 32.9]] },  // 28 Helles Street
     { N: [-425.3, -561.22], S: [-449.01, -565.8], f: ["s", "#ecece8", 1.0], from: 18.8, to: 22.9 },  // 31 Helles Street
-    { N: [-423.96, -581.46], S: [-399.63, -576.75], f: ["s", "#e0d8c8", 1.4], from: 11.2, to: 23.6, c: [[20.2, 23.6]] },  // 34, 36, 38 Helles Street
+    { N: [-423.96, -581.46], S: [-399.63, -576.75], f: ["s", "#e0d8c8", 1.4], from: 11.2, to: 23.6, c: [[19.7, 23.7]] },  // 34, 36, 38 Helles Street
     { N: [-401.59, -556.63], S: [-425.3, -561.22] },  // 35 Helles Street
     { N: [-377.21, -551.91], S: [-401.59, -556.63], f: ["s", "#e0dccc", 1.1], c: [[18.6, 21.7]] },  // 39 Helles Street
     { N: [-399.63, -576.75], S: [-376.08, -572.19], f: ["s", "#3a5a2c", 1.2], from: 13.2, to: 20.4, c: [[13.2, 14.3]] },  // 40 Helles Street
@@ -28626,7 +28632,7 @@ const handle = async (m, post) => {
     { N: [199.62, -567.72], S: [215.16, -565.05], f: ["s", "#e8e8e4", 1.0], from: 4.7, to: 14.2, c: [[4.7, 6.3], [8.1, 9.1]] },  // 16 Woodlea Street
     { N: [234.34, -543.38], S: [213.31, -547.01], f: ["s", "#ecece8", 1.4], from: 5.3, to: 17.0 },  // 17 Woodlea Street
     { N: [215.16, -565.05], S: [229.82, -562.53], f: ["s", "#3a3c3e", 1.6], from: 4.5, c: [[4.5, 5.0]] },  // 18 Woodlea Street
-    { N: [252.88, -540.19], S: [234.34, -543.38], f: ["s", "#e8e8e4", 1.0], from: 12.2, to: 17.9, c: [[12.9, 15.9]] },  // 21 Woodlea Street
+    { N: [252.88, -540.19], S: [234.34, -543.38], f: ["s", "#e8e8e4", 1.0], from: 12.2, to: 17.9, c: [[12.7, 16.3]] },  // 21 Woodlea Street
     { N: [244.73, -559.97], S: [260.24, -557.31], f: ["t", "#f0f0ec", 0.8], from: 0.8, to: 12.6 },  // 22 Woodlea Street
     { N: [260.24, -557.31], S: [272.73, -553.78] },  // 24 Woodlea Street
     { N: [272.73, -553.78], S: [284.75, -548.9], f: ["s", "#ecece8", 1.0], from: 4.5, to: 8.8 },  // 28 Woodlea Street
@@ -28643,7 +28649,7 @@ const handle = async (m, post) => {
     { N: [368.08, -461.61], S: [356.38, -471.14] },  // 43 Woodlea Street
     { N: [379.79, -452.08], S: [368.08, -461.61], f: ["s", "#3a5a2c", 1.6], to: 9.8 },  // 47 Woodlea Street
     { N: [391.49, -442.55], S: [379.79, -452.08], f: ["s", "#3a5a2c", 1.4], to: 4.5 },  // 49 Woodlea Street
-    { N: [396.84, -425.21], S: [391.49, -442.55], f: ["s", "#2e3238", 1.6], to: 16.3 },  // 51 Woodlea Street
+    { N: [396.84, -425.21], S: [391.49, -442.55], f: ["s", "#2e3238", 1.6], to: 16.3, c: [[14.6, 16.4]] },  // 51 Woodlea Street
     { N: [380.8, -474.53], S: [431.43, -472.32], f: ["s", "#8a7a68", 0.5], from: 27.9, to: 43.1 },  // 58 Woodlea Street
     { N: [-585.47, -197.55], S: [-583.37, -209.26], f: ["s", "#ecece8", 1.4], from: 2.4, to: 7.1 },  // 1 Wallace Street
     { N: [-563.74, -204.62], S: [-570.2, -168.84], f: ["t", "#3a4a3a", 1.0, "#9a5040", 0.3], to: 30.9, c: [[18.0, 21.9]] },  // 2 Wallace Street
@@ -28679,7 +28685,7 @@ const handle = async (m, post) => {
     { N: [307.68, -69.29], S: [310.86, -86.83], f: ["s", "#2e3a5a", 1.0], from: 1.8, to: 12.1 },  // 3 Harlock Street
     { N: [332.8, -90.32], S: [329.62, -72.45], f: ["s", "#b8bab8", 1.2], from: 0.9, to: 5.5, c: [[2.2, 5.4]] },  // 4 Harlock Street
     { N: [304.5, -51.74], S: [307.68, -69.29] },  // 5 Harlock Street
-    { N: [326.43, -54.58], S: [323.24, -36.7], f: ["s", "#a8aaa8", 1.4], from: 1.8, to: 15.5, c: [[3.1, 6.1]] },  // 8 Harlock Street
+    { N: [326.43, -54.58], S: [323.24, -36.7], f: ["s", "#a8aaa8", 1.4], from: 1.8, to: 15.5, c: [[2.8, 6.1]] },  // 8 Harlock Street
     { N: [298.13, -16.64], S: [301.31, -34.19] },  // 9 Harlock Street
     { N: [323.24, -36.7], S: [320.05, -18.83], f: ["s", "#ecece8", 1.0], from: 9.5 },  // 10 Harlock Street
     { N: [294.94, 0.9], S: [298.13, -16.64] },  // 11 Harlock Street
@@ -28806,8 +28812,8 @@ const handle = async (m, post) => {
     { N: [-75.33, -774.1], S: [-45.66, -776.31], f: ["s", "#ecece8", 1.5], c: [[17.5, 23.6]] },  // 44 Wharton Street
     { N: [3.69, -765.74], S: [-11.09, -764.68], f: ["s", "#3a5a2c", 1.8], from: 1.5, to: 6.7 },  // 53 Wharton Street
     { N: [-22.28, -779.18], S: [15.04, -781.71], f: ["s", "#d8c8a0", 1.0], from: 13.1 },  // 54 Wharton Street
-    { N: [23.18, -767.14], S: [3.69, -765.74], f: ["t", "#2a2c2e", 1.0] },  // 55 Wharton Street
-    { N: [42.32, -766.26], S: [23.18, -767.14], f: ["s", "#a8aaa8", 1.4], from: 1.9 },  // 57 Wharton Street
+    { N: [23.18, -767.14], S: [3.69, -765.74], f: ["t", "#2a2c2e", 1.0], c: [[0, 0.8]] },  // 55 Wharton Street
+    { N: [42.32, -766.26], S: [23.18, -767.14], f: ["s", "#a8aaa8", 1.4], from: 1.9, c: [[17.1, 19.2]] },  // 57 Wharton Street
     { N: [15.04, -781.71], S: [52.03, -784.23], f: ["s", "#ecece8", 1.4], from: 4.5 },  // 60 Wharton Street
     // HOUSES_Q1_END
     // HOUSES_REST_START
@@ -28931,7 +28937,7 @@ const handle = async (m, post) => {
     { N: [-464.59, 90.89], S: [-516.41, 81.64], f: ["s", "#9a5040", 0.5], from: 18.4, to: 34.2, strip: true },  // 40 Gainsborough Street (moorooka-community-centre.mjs draws the real wall)
     { N: [-554.47, 54.39], S: [-548.07, 55.54] },  // 41 Gainsborough Street
     { N: [-567.7, 52.03], S: [-554.47, 54.39], f: ["s", "#8a8478", 1.6], from: 3.4, to: 10.7 },  // 43 Gainsborough Street
-    { N: [-516.41, 81.64], S: [-526.77, 79.78], f: ["s", "#3a5a2c", 0.9], from: 2.6, to: 8.4, c: [[4.6, 7.7]] },  // 44 Gainsborough Street
+    { N: [-516.41, 81.64], S: [-526.77, 79.78], f: ["s", "#3a5a2c", 0.9], from: 2.6, to: 8.4, c: [[4.5, 8.1]] },  // 44 Gainsborough Street
     { N: [-587.79, 48.44], S: [-567.7, 52.03], f: ["s", "#d8c8a0", 1.4], from: 9.2 },  // 47 Gainsborough Street
     { N: [-547.5, 76.08], S: [-568.22, 72.38] },  // 50 Gainsborough Street
     { N: [-604.78, 44.6], S: [-587.79, 48.44], f: ["s", "#b07050", 1.0], from: 4.9, to: 13.0 },  // 51 Gainsborough Street
@@ -28963,7 +28969,7 @@ const handle = async (m, post) => {
     { N: [-898.16, -7.0], S: [-878.45, -3.47], f: ["s", "#8a8478", 1.2], to: 5.0 },  // 101 Gainsborough Street
     { N: [-837.77, 23.95], S: [-858.45, 20.06], f: ["s", "#d8c870", 0.8], from: 2.1, to: 15.8, c: [[12.4, 15.8]] },  // 102, 102A, 104, 106 Gainsborough Street
     { N: [-908.01, -8.76], S: [-898.16, -7.0], f: ["s", "#c8c8c4", 1.4], to: 9.5 },  // 105 Gainsborough Street
-    { N: [-928.19, -12.36], S: [-908.01, -8.76], f: ["s", "#ecece8", 1.2], from: 2.1, c: [[13.8, 14.8]] },  // 107 Gainsborough Street
+    { N: [-928.19, -12.36], S: [-908.01, -8.76], f: ["s", "#ecece8", 1.2], from: 2.1, c: [[2, 4.8], [13.8, 14.8]] },  // 107 Gainsborough Street
     { N: [-858.45, 20.06], S: [-867.93, 18.34], f: ["s", "#2a3a5a", 1.2], from: 4.0, to: 8.2 },  // 108 Gainsborough Street
     { N: [-888.41, 14.62], S: [-908.89, 10.9] },  // 114 Gainsborough Street
     { N: [-1024.6, -31.41], S: [-987.86, -23.92], f: ["s", "#3a5a2c", 0.6], to: 28.1 },  // 119 Gainsborough Street
@@ -29015,7 +29021,7 @@ const handle = async (m, post) => {
     { N: [466.51, -95.88], S: [439.03, -100.67], f: ["s", "#d8ccb0", 1.4], from: 9.8, to: 23.7, c: [[13.0, 14.0]] },  // 93 Mayfield Road
     { N: [504.3, -109.21], S: [529.24, -104.78], f: ["s", "#3a5a2c", 0.6], from: 6.3, to: 15.2 },  // 94 Mayfield Road
     { N: [481.79, -92.39], S: [466.51, -95.88], f: ["t", "#8a7058", 1.0], from: 3.9, to: 10.2 },  // 95 Mayfield Road
-    { N: [529.24, -104.78], S: [564.04, -101.58], f: ["s", "#8a8478", 1.6], to: 15.7 },  // 98, 100 Mayfield Road
+    { N: [529.24, -104.78], S: [564.04, -101.58], f: ["s", "#8a8478", 1.6], to: 15.7, c: [[0, 2.5]] },  // 98, 100 Mayfield Road
     { N: [523.16, -86.0], S: [502.73, -88.74], f: ["s", "#4a4c4e", 1.5], c: [[6.2, 11.4], [19.4, 20.6]] },  // 107 Mayfield Road
     { N: [546.23, -82.01], S: [523.16, -86.0], f: ["s", "#4a4c4e", 1.4], from: 14.5 },  // 109 Mayfield Road
     { N: [587.16, -74.93], S: [569.3, -78.02], f: ["s", "#ecece8", 1.4], from: 2.2, to: 17.2, c: [[7.7, 9.0], [13.5, 17.2]] },  // 113 Mayfield Road
@@ -29237,7 +29243,7 @@ const handle = async (m, post) => {
     { N: [19.89, 376.96], S: [35.63, 379.68], f: ["s", "#9a9484", 0.5], from: 9.6, to: 15.2 },  // 16 Rosling Street
     { N: [35.63, 379.68], S: [46.47, 381.55], f: ["s", "#4a4038", 1.8], from: 6.8, to: 10.4 },  // 18 Rosling Street
     { N: [24.08, 393.0], S: [14.0, 391.26], f: ["t", "#c8c8c0", 1.0], from: 1.5, to: 9.7, c: [[5.5, 8.5]] },  // 19 Rosling Street
-    { N: [46.47, 381.55], S: [66.3, 384.96], f: ["t", "#f0f0ec", 1.1], from: 5.0, to: 13.1 },  // 20 Rosling Street
+    { N: [46.47, 381.55], S: [66.3, 384.96], f: ["t", "#f0f0ec", 1.1], from: 5.0, to: 13.1, c: [[4.9, 6.6]] },  // 20 Rosling Street
     { N: [34.15, 394.74], S: [24.08, 393.0], f: ["t", "#8a8a88", 1.0], from: 3.6, c: [[4.8, 7.7]] },  // 21 Rosling Street
     { N: [48.2, 397.16], S: [34.15, 394.74] },  // 23 Rosling Street
     { N: [63.23, 399.75], S: [48.2, 397.16] },  // 25 Rosling Street
@@ -29251,7 +29257,7 @@ const handle = async (m, post) => {
     { N: [-810.59, -194.99], S: [-821.66, -177.81], f: ["s", "#ecece8", 1.8], to: 17.3 },  // 16 Amery Street
     { N: [-821.66, -177.81], S: [-833.46, -159.48], f: ["s", "#4a4c4e", 1.0], to: 20.7, c: [[6.2, 12.4]] },  // 18 Amery Street
     { N: [-833.46, -159.48], S: [-845.26, -141.15] },  // 22 Amery Street
-    { N: [-845.26, -141.15], S: [-857.11, -122.76], f: ["s", "#8a5a40", 0.6], from: 7.0 },  // 26 Amery Street
+    { N: [-845.26, -141.15], S: [-857.11, -122.76], f: ["s", "#8a5a40", 0.6], from: 7.0, c: [[20.3, 21.9]] },  // 26 Amery Street
     { N: [-857.11, -122.76], S: [-868.67, -104.8], f: ["s", "#ecece8", 1.2], from: 2.6, c: [[12.7, 16.0]] },  // 30 Amery Street
     { N: [-868.67, -104.8], S: [-880.88, -85.83], f: ["t", "#4a4c4e", 1.0], from: 6.8 },  // 34 Amery Street
     { N: [-880.88, -85.83], S: [-886.65, -76.88] },  // 36 Amery Street
@@ -29327,10 +29333,10 @@ const handle = async (m, post) => {
     { N: [297.92, -794.23], S: [330.23, -804.37] },  // 28 Errington Street
     { N: [322.26, -781.76], S: [312.2, -779.6] },  // 29 Errington Street
     { N: [330.23, -804.37], S: [348.7, -825.18], f: ["t", "#ecece8", 0.9], from: 8.3, c: [[19.3, 24.7]] },  // 30 Errington Street
-    { N: [335.61, -788.08], S: [322.26, -781.76], f: ["s", "#c8a878", 0.6], from: 4.4, to: 12.1, c: [[5.3, 7.9]] },  // 31 Errington Street
+    { N: [335.61, -788.08], S: [322.26, -781.76], f: ["s", "#c8a878", 0.6], from: 4.4, to: 12.1, c: [[4.3, 7.9]] },  // 31 Errington Street
     { N: [349.69, -803.01], S: [335.61, -788.08], f: ["s", "#3a5a2c", 1.0], from: 3.1, to: 12.7 },  // 33 Errington Street
     { N: [-343.0, 411.89], S: [-377.31, 404.91] },  // 8 Dinmore Street
-    { N: [-397.09, 380.92], S: [-377.91, 384.36], f: ["s", "#ecece8", 1.0], from: 3.9, to: 18.5, c: [[5.9, 7.0]] },  // 9 Dinmore Street
+    { N: [-397.09, 380.92], S: [-377.91, 384.36], f: ["s", "#ecece8", 1.0], from: 3.9, to: 18.5, c: [[5.9, 7], [12.6, 15.8]] },  // 9 Dinmore Street
     { N: [-407.25, 379.09], S: [-397.09, 380.92], f: ["s", "#ecece8", 0.6], from: 4.1 },  // 11 Dinmore Street
     { N: [-377.31, 404.91], S: [-396.62, 401.45], f: ["s", "#8a8a88", 1.2], c: [[6.8, 11.9]] },  // 12 Dinmore Street
     { N: [-396.62, 401.45], S: [-411.75, 398.73], f: ["s", "#5a6a5a", 1.4], from: 2.3, c: [[8.9, 12.0]] },  // 14 Dinmore Street
@@ -29372,7 +29378,7 @@ const handle = async (m, post) => {
     { N: [443.59, -331.83], S: [454.94, -344.01], f: ["t", "#ecece8", 1.0], from: 2.5, to: 14.1, c: [[12.0, 14.1]] },  // 27 Kine Street
     { N: [-801.29, -595.15], S: [-810.21, -600.04] },  // 18 Lucy Street
     { N: [-816.57, -622.02], S: [-804.28, -615.29], f: ["s", "#4a4c4e", 1.0], to: 8.4, c: [[2.1, 5.1]] },  // 29 Lucy Street
-    { N: [479.51, -62.25], S: [483.58, -89.83], f: ["t", "#6a5040", 1.0], c: [[16.3, 21.4]] },  // 1 Hermes Street
+    { N: [479.51, -62.25], S: [483.58, -89.83], f: ["t", "#6a5040", 1.0], c: [[16.3, 21.4], [25.5, 27.9]] },  // 1 Hermes Street
     { N: [500.17, -86.95], S: [494.61, -60.51], f: ["s", "#4a4038", 1.6], to: 14.9 },  // 2 Hermes Street
     { N: [476.32, -44.34], S: [479.51, -62.25], f: ["s", "#3a5a2c", 0.8], from: 10.6, to: 15.5 },  // 3 Hermes Street
     { N: [494.61, -60.51], S: [491.17, -41.31], f: ["s", "#4a4038", 1.6], from: 2.9, to: 6.8, c: [[3.2, 6.2]] },  // 4 Hermes Street
@@ -29412,13 +29418,13 @@ const handle = async (m, post) => {
     { N: [450.4, -465.75], S: [440.89, -454.09], f: ["s", "#ecece8", 1.4], c: [[10.0, 13.1]] },  // 81 Homestead Street
     { N: [458.53, -500.45], S: [468.89, -506.36], f: ["s", "#4a6a4a", 0.4], from: 1.8, to: 10.1, c: [[1.8, 2.4], [5.5, 6.8]] },  // 84 Homestead Street
     { N: [459.89, -477.37], S: [450.4, -465.75], f: ["s", "#b8b8b4", 1.4], from: 6.0 },  // 85 Homestead Street
-    { N: [468.89, -506.36], S: [480.68, -510.58], f: ["s", "#e0d8b8", 1.4], from: 5.0, c: [[7.2, 8.5]] },  // 88 Homestead Street
+    { N: [468.89, -506.36], S: [480.68, -510.58], f: ["s", "#e0d8b8", 1.4], from: 5.0, c: [[4.9, 5.5], [7.2, 8.5]] },  // 88 Homestead Street
     { N: [482.69, -490.99], S: [460.05, -477.5] },  // 89 Homestead Street
     { N: [480.68, -510.58], S: [492.82, -513.13], f: ["s", "#e0d8b8", 1.2], from: 4.7, to: 11.4, c: [[7.8, 9.0]] },  // 92 Homestead Street
     { N: [492.82, -513.13], S: [505.28, -513.61], f: ["s", "#d8ccb0", 0.8], to: 4.0 },  // 96 Homestead Street
     { N: [517.64, -511.91], S: [532.53, -509.85], f: ["s", "#6a6c70", 2.0], from: 5.2, to: 12.8, c: [[6.7, 8.0]] },  // 100 Homestead Street
     { N: [532.53, -509.85], S: [547.38, -507.14], f: ["s", "#3a5a2c", 2.2, "#8a8a84", 1.2], from: 3.3, to: 10.3, c: [[3.3, 5.0]] },  // 104 Homestead Street
-    { N: [547.38, -507.14], S: [567.35, -503.77], f: ["s", "#2a4a2a", 1.2], from: 1.0, to: 17.3, c: [[3.5, 6.6], [11.8, 13.1]] },  // 108 Homestead Street
+    { N: [547.38, -507.14], S: [567.35, -503.77], f: ["s", "#2a4a2a", 1.2], from: 1.0, to: 17.3, c: [[3.5, 6.6], [10.4, 13.1]] },  // 108 Homestead Street
     { N: [571.42, -503.08], S: [586.3, -500.56], f: ["s", "#8a8a84", 0.8], from: 3.8, to: 11.3 },  // 112 Homestead Street
     { N: [586.3, -500.56], S: [601.19, -498.04] },  // 116 Homestead Street
     { N: [601.19, -498.04], S: [616.07, -495.52], f: ["s", "#9a5040", 0.8], from: 3.8, to: 9.8, c: [[3.8, 5.6]] },  // 120 Homestead Street
@@ -29494,7 +29500,7 @@ const handle = async (m, post) => {
     { N: [-418.86, 275.62], S: [-407.19, 277.7], f: ["s", "#a8aca4", 1.0], from: 7.7, to: 11.3 },  // 132 Keats Street
     { N: [-357.18, 307.03], S: [-393.12, 300.64], f: ["t", "#d8d8d4", 1.0], from: 5.5, to: 23.7 },  // 141 Keats Street
     { N: [-38.22, -1143.01], S: [-82.92, -1123.13], f: ["s", "#3a5a2c", 2.5], c: [[29.3, 33.0]] },  // 4 Delville Avenue
-    { N: [-109.27, -1111.54], S: [-102.76, -1128.89], f: ["s", "#ecece8", 1.0], from: 4.6, to: 15.7 },  // 7 Delville Avenue
+    { N: [-109.27, -1111.54], S: [-102.76, -1128.89], f: ["s", "#ecece8", 1.0], from: 4.6, to: 15.7, c: [[14, 15.8]] },  // 7 Delville Avenue
     { N: [-82.92, -1123.13], S: [-90.15, -1104.44], f: ["s", "#3a5a2c", 1.2], from: 2.0, to: 13.0, c: [[7.7, 9.0]] },  // 8 Delville Avenue
     { N: [-112.72, -1094.12], S: [-109.27, -1111.54], f: ["s", "#3a5a2c", 1.3], from: 1.8, to: 9.8, c: [[3.5, 6.7]] },  // 11 Delville Avenue
     { N: [223.72, -805.56], S: [242.15, -802.46], f: ["s", "#3a5a2c", 1.0], from: 8.4, to: 17.8 },  // 20 Errington Street
@@ -29625,7 +29631,7 @@ const handle = async (m, post) => {
     { N: [-13.43, 545.14], S: [-7.83, 514.01], f: ["t", "#8a8478", 0.8], from: 9.5, to: 26.9 },  // 6 Hyslop Street
     { N: [-7.83, 514.01], S: [-4.87, 496.31], f: ["s", "#4a5656", 1.6], from: 1.8, to: 13.4, c: [[7.8, 9.0], [12.1, 13.4]] },  // 8 Hyslop Street
     { N: [12.1, 490.15], S: [10.0, 498.89], f: ["s", "#2e3032", 1.6], from: 1.8, to: 7.9 },  // 9 Hyslop Street
-    { N: [-4.87, 496.31], S: [-4.04, 487.45], f: ["s", "#3a5a2c", 1.2], from: 1.3, to: 6.4, c: [[2.1, 4.1]] },  // 10 Hyslop Street
+    { N: [-4.87, 496.31], S: [-4.04, 487.45], f: ["s", "#3a5a2c", 1.2], from: 1.3, to: 6.4, c: [[1.2, 4.3]] },  // 10 Hyslop Street
     { N: [-10.79, 478.85], S: [-9.13, 468.93], f: ["s", "#3a5a2c", 1.0], from: 2.5, to: 8.6, c: [[4.2, 7.1]] },  // 12 Hyslop Street
     { N: [0.29, 465.4], S: [15.58, 467.19], f: ["s", "#7a3a30", 0.5], from: 1.5, to: 9.2 },  // 16 Hyslop Street
     { N: [-216.73, -1014.75], S: [-256.82, -1003.76], f: ["t", "#8a8e8c", 1.0], c: [[1.7, 4.8]] },  // 1 Bohain Street
@@ -29645,7 +29651,7 @@ const handle = async (m, post) => {
     { N: [277.0, 396.9], S: [260.44, 393.48], f: ["s", "#ecece8", 1.2], to: 12.7, c: [[10.6, 12.7]] },  // 17 Herring Street
     { N: [264.0, 377.95], S: [279.43, 381.13], f: ["s", "#c8a878", 0.6], from: 4.0, to: 11.9 },  // 18 Herring Street
     { N: [293.77, 400.36], S: [277.0, 396.9] },  // 19 Herring Street
-    { N: [279.43, 381.13], S: [295.65, 384.48], f: ["s", "#c8bca0", 0.5], to: 10.0, c: [[4.4, 5.8], [8.7, 10.0]] },  // 20 Herring Street
+    { N: [279.43, 381.13], S: [295.65, 384.48], f: ["s", "#c8bca0", 0.5], to: 10.0, c: [[2.6, 5.9], [8.7, 10]] },  // 20 Herring Street
     { N: [310.56, 403.83], S: [293.77, 400.36] },  // 21 Herring Street
     { N: [295.65, 384.48], S: [313.83, 388.23] },  // 22 Herring Street
     { N: [334.76, 414.22], S: [310.56, 403.83] },  // 23 Herring Street
@@ -29667,7 +29673,7 @@ const handle = async (m, post) => {
     { N: [123.65, 383.62], S: [124.43, 410.53] },  // 22, 24 Dunstan Street
     { N: [108.58, 459.14], S: [105.42, 410.99] },  // 25 Dunstan Street
     { N: [105.6, 476.6], S: [107.22, 467.11] },  // 27 Dunstan Street
-    { N: [107.22, 467.11], S: [108.58, 459.14], f: ["s", "#ecece8", 1.2], from: 0.4 },  // 27A Dunstan Street
+    { N: [107.22, 467.11], S: [108.58, 459.14], f: ["s", "#ecece8", 1.2], from: 0.4, c: [[1.2, 4.1]] },  // 27A Dunstan Street
     { N: [102.62, 494.06], S: [105.6, 476.6], f: ["t", "#f0f0ec", 1.0], to: 7.1, c: [[5.1, 7.1]] },  // 31 Dunstan Street
     { N: [99.63, 511.52], S: [102.62, 494.06] },  // 33 Dunstan Street
     { N: [128.93, 473.82], S: [121.69, 501.94], f: ["s", "#ecece8", 1.4], c: [[23.3, 26.3]] },  // 40 Dunstan Street
@@ -29714,7 +29720,7 @@ const handle = async (m, post) => {
     { N: [-769.82, 428.9], S: [-761.74, 388.42], f: ["s", "#9a8f80", 1.0] },  // 31 Brier Street
     { N: [-741.93, 391.94], S: [-748.42, 432.69], f: ["t", "#6e7b80", 1.5], c: [[0.0, 5.3], [22.1, 28.8]] },  // 32 Brier Street
     { N: [563.99, 107.94], S: [561.76, 126.52] },  // 1 Feldt Street
-    { N: [545.63, 120.3], S: [553.51, 82.48], f: ["s", "#3a3c3e", 1.8, "#e8e6e0", 0.5], to: 19.3 },  // 2 Feldt Street
+    { N: [545.63, 120.3], S: [553.51, 82.48], f: ["s", "#3a3c3e", 1.8, "#e8e6e0", 0.5], to: 19.3, c: [[0, 1.8]] },  // 2 Feldt Street
     { N: [567.38, 90.29], S: [563.99, 107.94] },  // 3 Feldt Street
     { N: [553.51, 82.48], S: [552.01, 65.01], f: ["s", "#b8a688", 0.6], c: [[6.9, 10.6]] },  // 4 Feldt Street
     { N: [570.08, 76.16], S: [567.38, 90.29] },  // 5 Feldt Street
@@ -29804,7 +29810,7 @@ const handle = async (m, post) => {
     { N: [-155.17, 558.26], S: [-175.08, 561.15], f: ["s", "#3f5f30", 1.4], c: [[9.8, 12.8]] },  // 21 Currey Avenue
     { N: [-139.22, 558.24], S: [-155.17, 558.26], f: ["s", "#f0f0ec", 1.0], from: 3.2, to: 11.9 },  // 23 Currey Avenue
     { N: [-89.92, 555.89], S: [-103.54, 557.96], f: ["s", "#3a4a6a", 1.8], from: 1.4, to: 10.4 },  // 29 Currey Avenue
-    { N: [-62.16, 560.53], S: [-89.92, 555.89], f: ["s", "#9a9c90", 1.6, "#c8c4b8", 0.4], c: [[5.3, 11.5], [12.3, 13.2]] },  // 31 Currey Avenue
+    { N: [-62.16, 560.53], S: [-89.92, 555.89], f: ["s", "#9a9c90", 1.6, "#c8c4b8", 0.4], c: [[5.3, 13.2], [22.6, 25.8]] },  // 31 Currey Avenue
     { N: [-44.79, 563.44], S: [-62.16, 560.53], f: ["s", "#3a3a3a", 1.6, "#ecebe6", 1.0], from: 4.4, to: 10.6 },  // 33 Currey Avenue
     { N: [-99.53, 533.48], S: [-84.82, 536.34], f: ["s", "#e4dcc0", 1.0], from: 3.8, to: 12.8 },  // 34 Currey Avenue
     { N: [-27.42, 566.34], S: [-44.79, 563.44], f: ["s", "#ececea", 1.8], c: [[9.0, 10.4], [13.7, 17.3]] },  // 35 Currey Avenue
@@ -29829,7 +29835,7 @@ const handle = async (m, post) => {
     { N: [187.32, 592.48], S: [170.32, 591.36], f: ["s", "#ececea", 1.8], from: 2.5 },  // 57 Currey Avenue
     { N: [172.96, 576.34], S: [212.2, 570.05], f: ["s", "#8a6e50", 1.2], from: 2.0, to: 15.9, c: [[7.9, 9.0]] },  // 58, 58A, 60 Currey Avenue
     { N: [205.61, 587.35], S: [187.32, 592.48], f: ["s", "#3f5f30", 2.0], from: 4.8, to: 18.1, c: [[8.5, 9.7], [15.6, 18.1]] },  // 59 Currey Avenue
-    { N: [223.05, 582.46], S: [205.61, 587.35], f: ["t", "#2f4a3a", 1.2, "#8a4a3a", 0.4], from: 0.9, to: 15.4, c: [[11.7, 14.8]] },  // 61 Currey Avenue
+    { N: [223.05, 582.46], S: [205.61, 587.35], f: ["t", "#2f4a3a", 1.2, "#8a4a3a", 0.4], from: 0.9, to: 15.4, c: [[11.4, 14.9]] },  // 61 Currey Avenue
     { N: [212.2, 570.05], S: [230.99, 564.67], f: ["s", "#d8ccb0", 1.2], to: 17.6, c: [[4.7, 7.8]] },  // 62 Currey Avenue
     { N: [240.49, 577.57], S: [223.05, 582.46], f: ["s", "#6a4a38", 1.6], from: 2.7, to: 17.2, c: [[4.2, 5.4], [14.6, 17.2]] },  // 63 Currey Avenue
     { N: [230.99, 564.67], S: [254.62, 557.9], f: ["s", "#b8a890", 1.6], c: [[11.0, 15.4]] },  // 64 Currey Avenue
@@ -29861,14 +29867,14 @@ const handle = async (m, post) => {
     { N: [435.18, 398.75], S: [428.14, 414.84] },  // 14 Scherger Street
     { N: [402.31, 423.52], S: [416.79, 401.1], f: ["s", "#f0f0ec", 1.4], from: 6.7 },  // 15 Scherger Street
     { N: [428.14, 414.84], S: [417.79, 430.0] },  // 16 Scherger Street
-    { N: [417.79, 430.0], S: [407.71, 444.76], f: ["s", "#2f4a2a", 1.6], from: 10.4, to: 15.2 },  // 18 Scherger Street
+    { N: [417.79, 430.0], S: [407.71, 444.76], f: ["s", "#2f4a2a", 1.6], from: 10.4, to: 15.2, c: [[14.5, 15.3]] },  // 18 Scherger Street
     { N: [407.71, 444.76], S: [394.01, 458.95] },  // 20 Scherger Street
     { N: [351.24, 470.76], S: [372.86, 456.02], f: ["s", "#3f5f30", 1.6], from: 2.6, to: 17.0, c: [[11.7, 13.3]] },  // 21 Scherger Street
     { N: [394.01, 458.95], S: [379.6, 471.37] },  // 22 Scherger Street
     { N: [321.97, 475.1], S: [351.24, 470.76], f: ["s", "#ecebe6", 0.8], to: 14.8 },  // 23 Scherger Street
     { N: [379.6, 471.37], S: [363.96, 484.85] },  // 24 Scherger Street
     { N: [298.77, 474.08], S: [321.97, 475.1], f: ["s", "#8a8070", 1.4], from: 3.5, to: 15.1 },  // 25 Scherger Street
-    { N: [363.96, 484.85], S: [340.72, 488.89], f: ["s", "#9a958a", 1.6], to: 18.9 },  // 26 Scherger Street
+    { N: [363.96, 484.85], S: [340.72, 488.89], f: ["s", "#9a958a", 1.6], to: 18.9, c: [[3.8, 7]] },  // 26 Scherger Street
     { N: [281.87, 471.24], S: [298.77, 474.08], f: ["s", "#e8e6e0", 0.6], from: 4.3, to: 12.0 },  // 27 Scherger Street
     { N: [340.72, 488.89], S: [325.05, 492.53], f: ["s", "#a8a8a0", 0.7], from: 2.4, to: 13.7, c: [[5.0, 8.1]] },  // 28 Scherger Street
     { N: [265.0, 468.4], S: [281.87, 471.24], f: ["s", "#b86a4a", 1.0, "#e4dcc0", 0.3], from: 6.8 },  // 29 Scherger Street
@@ -29930,7 +29936,7 @@ const handle = async (m, post) => {
     { N: [461.79, -1080.02], S: [463.74, -1065.12], f: ["t", "#3f5a3a", 1.2], to: 10.5 },  // 20 Beverley Hill Street
     { N: [442.74, -1070.48], S: [440.7, -1086.04], f: ["s", "#ecebe6", 1.4], from: 3.1, to: 14.1 },  // 21 Beverley Hill Street
     { N: [463.74, -1065.12], S: [465.69, -1050.23] },  // 22 Beverley Hill Street
-    { N: [444.78, -1054.93], S: [442.74, -1070.48], f: ["s", "#ecebe6", 1.4], to: 8.6, c: [[7.3, 8.6]] },  // 23 Beverley Hill Street
+    { N: [444.78, -1054.93], S: [442.74, -1070.48], f: ["s", "#ecebe6", 1.4], to: 8.6, c: [[2, 5.2], [7.3, 8.6]] },  // 23 Beverley Hill Street
     { N: [465.69, -1050.23], S: [467.64, -1035.33] },  // 24 Beverley Hill Street
     { N: [446.81, -1039.38], S: [444.78, -1054.93] },  // 25 Beverley Hill Street
     { N: [467.64, -1035.33], S: [469.59, -1020.44], f: ["s", "#ecebe6", 1.4], from: 3.0, c: [[3.0, 6.1], [7.3, 8.5]] },  // 26 Beverley Hill Street
@@ -29944,7 +29950,7 @@ const handle = async (m, post) => {
     { N: [448.24, -970.96], S: [453.32, -989.67], f: ["s", "#b08a60", 1.6], from: 5.8, to: 16.5 },  // 35 Beverley Hill Street
     { N: [465.89, -959.15], S: [461.22, -941.96], f: ["s", "#ecebe6", 0.8], from: 5.3, to: 13.4 },  // 38 Beverley Hill Street
     { N: [461.22, -941.96], S: [457.27, -927.4] },  // 40 Beverley Hill Street
-    { N: [438.37, -934.6], S: [442.44, -949.62], f: ["s", "#e8e8e4", 1.4], from: 3.9 },  // 41 Beverley Hill Street
+    { N: [438.37, -934.6], S: [442.44, -949.62], f: ["s", "#e8e8e4", 1.4], from: 3.9, c: [[3.8, 4.7]] },  // 41 Beverley Hill Street
     { N: [457.27, -927.4], S: [453.34, -912.92] },  // 42 Beverley Hill Street
     { N: [453.34, -912.92], S: [451.99, -907.92] },  // 44 Beverley Hill Street
     { N: [450.51, -902.49], S: [449.07, -897.18] },  // 46 Beverley Hill Street
@@ -29955,14 +29961,14 @@ const handle = async (m, post) => {
     { N: [436.5, -850.83], S: [432.55, -836.26] },  // 54 Beverley Hill Street
     { N: [432.55, -836.26], S: [429.4, -816.52] },  // 58 Beverley Hill Street
     { N: [429.4, -816.52], S: [429.17, -801.43] },  // 60 Beverley Hill Street
-    { N: [411.89, -837.13], S: [418.4, -861.08], f: ["s", "#4a4e52", 1.4], from: 7.4, c: [[14.1, 14.9]] },  // 61 Beverley Hill Street
+    { N: [411.89, -837.13], S: [418.4, -861.08], f: ["s", "#4a4e52", 1.4], from: 7.4, c: [[14.1, 14.9], [24.3, 24.8]] },  // 61 Beverley Hill Street
     { N: [429.17, -801.43], S: [428.94, -786.34], f: ["s", "#ecebe6", 1.1], from: 3.8, c: [[3.8, 6.1]] },  // 62 Beverley Hill Street
     { N: [410.95, -833.73], S: [411.89, -837.13], f: ["s", "#3a3e42", 1.6], from: 1.8 },  // 63 Beverley Hill Street
     { N: [428.94, -786.34], S: [428.71, -771.25], f: ["t", "#8a7a60", 0.6], from: 4.5, to: 11.3, c: [[4.5, 6.3], [8.0, 9.2]] },  // 64 Beverley Hill Street
     { N: [405.57, -819.14], S: [410.95, -833.73], f: ["s", "#8a8070", 1.6], from: 3.1 },  // 65 Beverley Hill Street
     { N: [408.71, -774.26], S: [405.05, -787.54], f: ["s", "#2f4a2a", 0.9], from: 0.7, to: 8.3 },  // 67 Beverley Hill Street
     { N: [428.48, -756.16], S: [428.26, -741.06], f: ["s", "#ecebe6", 0.8, "#b06a4a", 0.4], from: 4.5, to: 10.6 },  // 68 Beverley Hill Street
-    { N: [408.63, -751.26], S: [408.71, -774.26], f: ["s", "#ecebe6", 1.4], c: [[10.8, 11.8]] },  // 69 Beverley Hill Street
+    { N: [408.63, -751.26], S: [408.71, -774.26], f: ["s", "#ecebe6", 1.4], c: [[10.8, 11.8], [15.2, 18.3]] },  // 69 Beverley Hill Street
     { N: [428.26, -741.06], S: [428.03, -725.97], f: ["s", "#8a8e8c", 1.6], from: 7.5, c: [[10.2, 11.4]] },  // 70 Beverley Hill Street
     { N: [408.57, -735.75], S: [408.63, -751.26], f: ["s", "#ecebe6", 1.6], from: 1.6, to: 14.0, c: [[9.2, 12.4]] },  // 71 Beverley Hill Street
     { N: [428.03, -725.97], S: [427.8, -710.88], f: ["s", "#ecebe6", 1.2], to: 11.3, c: [[7.8, 9.2]] },  // 72 Beverley Hill Street
@@ -29972,7 +29978,7 @@ const handle = async (m, post) => {
     { N: [440.29, -625.69], S: [432.71, -641.92], f: ["s", "#ecebe6", 1.0], from: 5.4, to: 8.1 },  // 83 Beverley Hill Street
     { N: [471.44, -616.84], S: [493.23, -606.73], f: ["s", "#ecebe6", 1.6], c: [[10.3, 11.5], [18.9, 22.0]] },  // 84 Beverley Hill Street
     { N: [448.22, -608.7], S: [440.29, -625.69], f: ["s", "#e4dcc0", 0.8], from: 1.9, to: 16.9, c: [[10.4, 14.2]] },  // 85 Beverley Hill Street
-    { N: [493.23, -606.73], S: [513.07, -603.34], f: ["s", "#9aa890", 1.6], to: 17.1, c: [[4.9, 6.7], [9.8, 11.0]] },  // 86 Beverley Hill Street
+    { N: [493.23, -606.73], S: [513.07, -603.34], f: ["s", "#9aa890", 1.6], to: 17.1, c: [[3.3, 6.7], [9.8, 11]] },  // 86 Beverley Hill Street
     { N: [461.82, -598.1], S: [448.22, -608.7], f: ["s", "#2f3a5a", 1.0, "#ecebe6", 0.3], from: 6.9, to: 16.3 },  // 87 Beverley Hill Street
     { N: [513.07, -603.34], S: [532.91, -599.95], f: ["s", "#7a5a48", 1.8], c: [[16.2, 19.3]] },  // 88 Beverley Hill Street
     { N: [474.17, -588.46], S: [461.82, -598.1], f: ["s", "#e8e6e0", 0.7], to: 9.1 },  // 89 Beverley Hill Street
@@ -30001,7 +30007,7 @@ const handle = async (m, post) => {
     { N: [-168.91, -1240.96], S: [-153.54, -1259.78], f: ["s", "#8a8478", 1.8], to: 22.4, c: [[2.3, 5.8]] },  // 819 Ipswich Road
     { N: [-189.11, -1224.52], S: [-168.91, -1240.96], f: ["s", "#8a8478", 1.6], from: 2.6, to: 22.1 },  // 823 Ipswich Road
     { N: [-99.27, -1273.08], S: [-133.14, -1231.5], f: ["s", "#9fb3ba", 1.8] },  // 828 Ipswich Road
-    { N: [-133.14, -1231.5], S: [-145.88, -1215.42], f: ["t", "#2a2d31", 1.2], from: 6.1, to: 18.4, c: [[9.8, 10.7]] },  // 830 Ipswich Road
+    { N: [-133.14, -1231.5], S: [-145.88, -1215.42], f: ["t", "#2a2d31", 1.2], from: 6.1, to: 18.4, c: [[9.8, 10.7], [13.1, 16.2]] },  // 830 Ipswich Road
     { N: [-145.88, -1215.42], S: [-157.66, -1200.4], f: ["s", "#c09080", 0.6], from: 13.8 },  // 834 Ipswich Road
     { N: [-156.98, -1200.29], S: [-164.07, -1190.2], f: ["t", "#2a2d31", 1.0], from: 2.5, to: 11.1 },  // 838 Ipswich Road
     { N: [-513.64, -804.34], S: [-478.19, -850.11], f: ["s", "#4f7a32", 0.8], from: 6.9 },  // 925 Ipswich Road
@@ -30041,7 +30047,7 @@ const handle = async (m, post) => {
     { N: [-1265.64, 602.27], S: [-1258.6, 587.75], f: ["s", "#d8d6d0", 1.4], to: 8.9, c: [[3.3, 6.5]] },  // 1237 Ipswich Road
     { N: [-1286.51, 636.15], S: [-1279.26, 618.05], f: ["s", "#8fa4b8", 1.6], c: [[16.2, 19.3]] },  // 1245 Ipswich Road
     { N: [-1294.11, 655.12], S: [-1286.51, 636.15], f: ["s", "#e4dccb", 1.5], c: [[16.8, 20.0]] },  // 1249 Ipswich Road
-    { N: [-1302.35, 675.69], S: [-1294.11, 655.12], f: ["s", "#ecebe6", 1.8], c: [[10.1, 11.1]] },  // 1253 Ipswich Road
+    { N: [-1302.35, 675.69], S: [-1294.11, 655.12], f: ["s", "#ecebe6", 1.8], c: [[0, 2.9], [10.1, 11.1]] },  // 1253 Ipswich Road
     { N: [-1311.15, 697.67], S: [-1302.35, 675.69], f: ["s", "#6e665e", 1.7] },  // 1257, 1257A Ipswich Road
     { N: [-1323.76, 718.33], S: [-1311.15, 697.67], f: ["s", "#7a7068", 1.8], c: [[19.1, 22.3]] },  // 1261 Ipswich Road
     { N: [-1011.76, -204.44], S: [-1021.83, -188.99], f: ["s", "#e6e4de", 1.8], c: [[7.0, 11.6], [12.4, 13.5]] },  // 6 Evesham Street
@@ -30066,7 +30072,7 @@ const handle = async (m, post) => {
     { N: [-59.23, 654.92], S: [-76.15, 652.06], f: ["s", "#e6e4de", 1.6], from: 6.0, to: 14.6 },  // 27 Fegen Drive
     { N: [-113.96, 621.0], S: [-101.87, 627.3], f: ["s", "#5a5e62", 1.6], from: 2.7 },  // 28 Fegen Drive
     { N: [-42.31, 657.78], S: [-59.23, 654.92] },  // 29 Fegen Drive
-    { N: [-101.87, 627.3], S: [-74.02, 632.01], f: ["s", "#4a4e52", 1.8], from: 1.4, to: 25.4, c: [[15.9, 16.9]] },  // 30 Fegen Drive
+    { N: [-101.87, 627.3], S: [-74.02, 632.01], f: ["s", "#4a4e52", 1.8], from: 1.4, to: 25.4, c: [[2.1, 5.5], [15.9, 16.9]] },  // 30 Fegen Drive
     { N: [-25.38, 660.64], S: [-42.31, 657.78], f: ["s", "#c8a890", 0.8], from: 6.0, to: 12.9 },  // 31 Fegen Drive
     { N: [-74.02, 632.01], S: [-56.7, 634.94] },  // 32 Fegen Drive
     { N: [-8.46, 663.5], S: [-25.38, 660.64], f: ["s", "#4a7a5a", 1.5], from: 0.9, to: 14.6, c: [[13.3, 14.6]] },  // 33 Fegen Drive
@@ -30081,7 +30087,7 @@ const handle = async (m, post) => {
     { N: [12.58, 646.65], S: [29.9, 649.58], f: ["s", "#ecebe6", 1.4], from: 4.4, to: 15.0, c: [[9.7, 13.2]] },  // 42 Fegen Drive
     { N: [72.99, 677.65], S: [59.23, 674.95], f: ["s", "#ecebe6", 1.0], from: 2.1, to: 5.6 },  // 43 Fegen Drive
     { N: [29.9, 649.58], S: [57.7, 654.28], f: ["s", "#5a4a40", 0.6], from: 7.0, to: 21.1, c: [[13.2, 14.2]] },  // 44 Fegen Drive
-    { N: [57.7, 654.28], S: [71.26, 652.27], f: ["s", "#c8c0b0", 1.5], from: 2.1, to: 11.6, c: [[2.6, 5.7]] },  // 46 Fegen Drive
+    { N: [57.7, 654.28], S: [71.26, 652.27], f: ["s", "#c8c0b0", 1.5], from: 2.1, to: 11.6, c: [[2.5, 6.9]] },  // 46 Fegen Drive
     { N: [107.99, 683.19], S: [94.02, 681.22], f: ["s", "#4a4e52", 1.8], to: 8.5 },  // 47 Fegen Drive
     { N: [124.64, 686.01], S: [107.99, 683.19], f: ["s", "#3f6a2c", 1.4], from: 1.7, to: 14.4, c: [[5.3, 6.5], [13.5, 14.4]] },  // 49 Fegen Drive
     { N: [104.31, 657.86], S: [116.45, 664.21], f: ["s", "#ecebe6", 1.8], to: 6.8 },  // 50 Fegen Drive
@@ -30146,7 +30152,7 @@ const handle = async (m, post) => {
     { N: [548.88, 362.25], S: [541.55, 378.8] },  // 117 Fegen Drive
     { N: [543.71, 304.86], S: [543.96, 269.14], f: ["s", "#a89a80", 0.6] },  // 118 Fegen Drive
     { N: [556.21, 345.71], S: [548.88, 362.25] },  // 119 Fegen Drive
-    { N: [543.96, 269.14], S: [543.51, 241.74], f: ["s", "#a85a40", 0.7], to: 20.5 },  // 120 Fegen Drive
+    { N: [543.96, 269.14], S: [543.51, 241.74], f: ["s", "#a85a40", 0.7], to: 20.5, c: [[4.9, 8.2]] },  // 120 Fegen Drive
     { N: [560.18, 331.33], S: [556.21, 345.71] },  // 121 Fegen Drive
     { N: [543.51, 241.74], S: [543.22, 223.82] },  // 122 Fegen Drive
     { N: [543.22, 223.82], S: [542.92, 205.58] },  // 124 Fegen Drive
@@ -30156,11 +30162,11 @@ const handle = async (m, post) => {
     { N: [564.19, 276.22], S: [564.49, 294.3], f: ["s", "#ecebe6", 1.2, "#ecebe6", 0.4], to: 17.2, c: [[8.1, 11.5]] },  // 129 Fegen Drive
     { N: [541.07, 165.73], S: [538.78, 153.91], f: ["s", "#6e6a62", 0.6], to: 3.6 },  // 130 Fegen Drive
     { N: [563.9, 258.14], S: [564.19, 276.22], f: ["s", "#3f6a2c", 1.0], from: 9.1, c: [[9.1, 9.9]] },  // 131 Fegen Drive
-    { N: [532.88, 145.3], S: [516.1, 132.29], f: ["s", "#8a7e6a", 0.7], from: 3.2, to: 18.0, c: [[4.2, 7.1], [10.3, 11.4]] },  // 132 Fegen Drive
+    { N: [532.88, 145.3], S: [516.1, 132.29], f: ["s", "#8a7e6a", 0.7], from: 3.2, to: 18.0, c: [[4.2, 7.6], [10.3, 11.4]] },  // 132 Fegen Drive
     { N: [563.61, 240.06], S: [563.9, 258.14] },  // 133 Fegen Drive
-    { N: [516.1, 132.29], S: [498.78, 124.49], f: ["s", "#8a7e6a", 0.6], to: 11.4, c: [[10.7, 11.4]] },  // 134 Fegen Drive
+    { N: [516.1, 132.29], S: [498.78, 124.49], f: ["s", "#8a7e6a", 0.6], to: 11.4, c: [[3.7, 6.9], [10.7, 11.4]] },  // 134 Fegen Drive
     { N: [563.31, 221.98], S: [563.61, 240.06] },  // 135 Fegen Drive
-    { N: [498.78, 124.49], S: [478.85, 115.51], f: ["s", "#a86848", 0.8], from: 2.2, c: [[10.8, 13.7]] },  // 136 Fegen Drive
+    { N: [498.78, 124.49], S: [478.85, 115.51], f: ["s", "#a86848", 0.8], from: 2.2, c: [[2.1, 4.3], [10.8, 13.7]] },  // 136 Fegen Drive
     { N: [563.02, 203.9], S: [563.31, 221.98] },  // 137 Fegen Drive
     { N: [478.85, 115.51], S: [462.15, 107.99], f: ["s", "#8a7e6a", 0.8], to: 9.2 },  // 138 Fegen Drive
     { N: [562.73, 185.82], S: [563.02, 203.9] },  // 139 Fegen Drive
@@ -30173,10 +30179,10 @@ const handle = async (m, post) => {
     { N: [392.58, 76.66], S: [376.1, 69.11] },  // 150 Fegen Drive
     { N: [514.63, 109.72], S: [531.36, 117.24] },  // 151 Fegen Drive
     { N: [376.1, 69.11], S: [359.62, 61.56] },  // 152 Fegen Drive
-    { N: [494.32, 100.59], S: [514.63, 109.72], f: ["s", "#d8b880", 1.6], from: 16.7, to: 21.2 },  // 153 Fegen Drive
+    { N: [494.32, 100.59], S: [514.63, 109.72], f: ["s", "#d8b880", 1.6], from: 16.7, to: 21.2, c: [[19.3, 21.3]] },  // 153 Fegen Drive
     { N: [359.62, 61.56], S: [343.13, 54.01] },  // 154 Fegen Drive
     { N: [470.65, 89.14], S: [494.32, 100.59] },  // 155 Fegen Drive
-    { N: [343.13, 54.01], S: [311.33, 40.4], f: ["s", "#c09080", 0.6] },  // 158 Fegen Drive
+    { N: [343.13, 54.01], S: [311.33, 40.4], f: ["s", "#c09080", 0.6], c: [[32.7, 34.6]] },  // 158 Fegen Drive
     { N: [434.77, 73.82], S: [451.09, 80.24], f: ["s", "#d8d8d4", 1.8] },  // 159 Fegen Drive
     { N: [411.43, 63.34], S: [434.77, 73.82] },  // 161 Fegen Drive
     { N: [392.78, 54.14], S: [411.43, 63.34], f: ["s", "#3f6a2c", 0.9], from: 7.3, to: 18.7, c: [[17.7, 18.7]] },  // 163 Fegen Drive
@@ -30206,7 +30212,7 @@ const handle = async (m, post) => {
     { N: [615.57, -704.56], S: [596.19, -710.55], f: ["s", "#c8a088", 0.8], from: 7.1 },  // 9 Moriac Street
     { N: [622.74, -718.01], S: [637.77, -718.88] },  // 10 Moriac Street
     { N: [619.57, -703.32], S: [615.57, -704.56] },  // 11 Moriac Street
-    { N: [637.77, -718.88], S: [643.9, -713.64], f: ["s", "#3f6a2c", 1.2], from: 4.5 },  // 12, 12A Moriac Street
+    { N: [637.77, -718.88], S: [643.9, -713.64], f: ["s", "#3f6a2c", 1.2], from: 4.5, c: [[4.4, 5]] },  // 12, 12A Moriac Street
     { N: [643.9, -713.64], S: [645.47, -701.06], f: ["s", "#3f6a2c", 1.2], from: 1.3, to: 10.8 },  // 14 Moriac Street
     { N: [623.54, -700.13], S: [619.57, -703.32] },  // 15 Moriac Street
     { N: [645.47, -701.06], S: [641.33, -697.53], f: ["s", "#3f6a2c", 1.0], to: 2.4 },  // 19 Moriac Street
@@ -30237,7 +30243,7 @@ const handle = async (m, post) => {
     { N: [226.41, -1100.04], S: [206.5, -1103.28], f: ["t", "#b8b8b0", 1.0], from: 4.0, to: 14.5, c: [[9.9, 11.1]] },  // 67 Longueval Street
     { N: [230.18, -1120.09], S: [249.97, -1116.78], f: ["s", "#e4e2dc", 0.9], c: [[0.4, 3.5]] },  // 70 Longueval Street
     { N: [246.32, -1096.81], S: [226.41, -1100.04], f: ["s", "#8a8d8f", 1.6], from: 4.0, to: 15.1, c: [[6.4, 12.9]] },  // 71 Longueval Street
-    { N: [-911.03, 210.35], S: [-914.72, 227.03], f: ["s", "#ecebe6", 1.6], from: 1.7, to: 12.8 },  // 4 Holmes Street
+    { N: [-911.03, 210.35], S: [-914.72, 227.03], f: ["s", "#ecebe6", 1.6], from: 1.7, to: 12.8, c: [[1.6, 2.6]] },  // 4 Holmes Street
     { N: [-914.72, 227.03], S: [-916.46, 236.92], f: ["s", "#9a5a40", 0.6], from: 3.8, to: 5.8, c: [[3.8, 5.8]] },  // 6 Holmes Street
     { N: [-918.2, 246.81], S: [-919.93, 256.7] },  // 10 Holmes Street
     { N: [-943.63, 275.25], S: [-939.77, 253.33], f: ["s", "#e4e2dc", 1.4], from: 1.1, c: [[10.0, 13.0]] },  // 11 Holmes Street
@@ -30251,11 +30257,11 @@ const handle = async (m, post) => {
     { N: [-955.39, 342.25], S: [-953.67, 332.41], f: ["s", "#3f6a2c", 1.2], from: 2.5, to: 8.5, c: [[4.2, 7.4]] },  // 25 Holmes Street
     { N: [-933.83, 335.82], S: [-937.31, 355.6], f: ["t", "#f2f0ea", 1.0], from: 5.0, to: 19.1 },  // 26 Holmes Street
     { N: [-957.12, 352.1], S: [-955.39, 342.25], f: ["s", "#e8e6e0", 1.1], from: 4.5, to: 8.2, c: [[4.5, 7.2]] },  // 27 Holmes Street
-    { N: [-937.31, 355.6], S: [-941.02, 376.74], f: ["s", "#3f6a2c", 0.8], from: 8.6 },  // 30 Holmes Street
+    { N: [-937.31, 355.6], S: [-941.02, 376.74], f: ["s", "#3f6a2c", 0.8], from: 8.6, c: [[21, 21.5]] },  // 30 Holmes Street
     { N: [-964.78, 391.01], S: [-957.12, 352.1], f: ["s", "#ecebe6", 1.3], to: 17.9 },  // 31, 35 Holmes Street
     { N: [-1124.91, 384.18], S: [-1134.79, 382.31] },  // 7 Hamilton Road
     { N: [-1115.02, 386.06], S: [-1124.91, 384.18] },  // 9 Hamilton Road
-    { N: [-1124.37, 363.8], S: [-1116.33, 365.33], f: ["s", "#8a4a38", 0.8], from: 1.2, to: 6.1 },  // 10 Hamilton Road
+    { N: [-1124.37, 363.8], S: [-1116.33, 365.33], f: ["s", "#8a4a38", 0.8], from: 1.2, to: 6.1, c: [[1.1, 3]] },  // 10 Hamilton Road
     { N: [-1088.23, 370.66], S: [-1070.91, 373.94], f: ["s", "#6a5a48", 1.2], from: 2.6, to: 16.2 },  // 18 Hamilton Road
     { N: [-1070.91, 373.94], S: [-1054.36, 377.08], f: ["s", "#8a4a38", 0.7], from: 7.1, to: 16.1 },  // 20 Hamilton Road
     { N: [-1015.4, 405.33], S: [-1052.88, 398.69], f: ["s", "#e8e6e0", 1.5], from: 3.8, to: 34.3, c: [[17.1, 23.0]] },  // 23, 25 Hamilton Road
@@ -30281,7 +30287,7 @@ const handle = async (m, post) => {
     { N: [-728.61, 459.72], S: [-739.25, 457.82], f: ["t", "#f2f0ea", 1.0], to: 9.2, c: [[4.5, 7.7]] },  // 87 Hamilton Road
     { N: [-717.95, 461.61], S: [-728.61, 459.72], f: ["t", "#f2f0ea", 1.0], from: 5.9, to: 10.3, c: [[5.9, 7.9]] },  // 89 Hamilton Road
     { N: [-709.96, 442.59], S: [-700.02, 444.36] },  // 90 Hamilton Road
-    { N: [-707.31, 463.5], S: [-717.95, 461.61], f: ["s", "#3f6a2c", 1.6], from: 2.2, to: 6.8 },  // 91 Hamilton Road
+    { N: [-707.31, 463.5], S: [-717.95, 461.61], f: ["s", "#3f6a2c", 1.6], from: 2.2, to: 6.8, c: [[6.3, 6.9]] },  // 91 Hamilton Road
     { N: [-700.02, 444.36], S: [-690.07, 446.13], f: ["s", "#8a4a38", 0.6], from: 5.6 },  // 92 Hamilton Road
     { N: [-696.65, 465.4], S: [-707.31, 463.5], f: ["s", "#3f6a2c", 1.4], from: 5.4, c: [[5.4, 6.5]] },  // 93 Hamilton Road
     { N: [-690.07, 446.13], S: [-680.12, 447.89], f: ["s", "#8a4a38", 0.6] },  // 94 Hamilton Road
@@ -30311,7 +30317,7 @@ const handle = async (m, post) => {
     { N: [269.06, 613.75], S: [258.44, 575.77], f: ["s", "#e0d8c4", 1.4], from: 5.9 },  // 8 Whittle Street
     { N: [292.74, 537.47], S: [280.68, 554.58], f: ["s", "#6a7a2c", 0.8], to: 12.1, c: [[8.8, 9.7]] },  // 9 Whittle Street
     { N: [302.63, 523.43], S: [292.74, 537.47], f: ["s", "#a08868", 1.6], to: 15.5, c: [[0.6, 3.7], [8.2, 9.2]] },  // 11 Whittle Street
-    { N: [254.62, 557.9], S: [271.57, 539.3], f: ["s", "#3f6a2c", 1.2], to: 16.4, c: [[10.5, 12.2]] },  // 12 Whittle Street
+    { N: [254.62, 557.9], S: [271.57, 539.3], f: ["s", "#3f6a2c", 1.2], to: 16.4, c: [[10.5, 13.4]] },  // 12 Whittle Street
     { N: [312.51, 509.4], S: [302.63, 523.43], f: ["s", "#4a4c4e", 1.9], from: 0.9, c: [[0.9, 3.1], [6.7, 7.8]] },  // 13 Whittle Street
     { N: [271.57, 539.3], S: [283.56, 522.01], f: ["t", "#8a8a84", 0.8], from: 3.1, to: 14.7 },  // 14 Whittle Street
     { N: [322.36, 495.42], S: [312.51, 509.4], f: ["s", "#9a9690", 1.4], from: 6.0, c: [[9.2, 10.2]] },  // 15 Whittle Street
@@ -30417,13 +30423,13 @@ const handle = async (m, post) => {
     { N: [800.47, -382.76], S: [805.15, -362.84], f: ["s", "#c8b8a0", 0.8], from: 11.3 },  // 248 Tarragindi Road
     { N: [805.15, -362.84], S: [809.17, -345.69], f: ["s", "#c8b098", 1.0], from: 7.0 },  // 252 Tarragindi Road
     { N: [773.13, -423.24], S: [761.33, -447.31], f: ["s", "#ecebe6", 1.4], to: 22.8, c: [[13.7, 14.7]] },  // 253 Tarragindi Road
-    { N: [777.83, -403.68], S: [773.13, -423.24], f: ["s", "#ecebe6", 1.2], from: 14.5, c: [[15.6, 18.6]] },  // 257 Tarragindi Road
+    { N: [777.83, -403.68], S: [773.13, -423.24], f: ["s", "#ecebe6", 1.2], from: 14.5, c: [[15.3, 18.6]] },  // 257 Tarragindi Road
     { N: [813.63, -326.7], S: [817.68, -309.45] },  // 260 Tarragindi Road
     { N: [782.42, -375.57], S: [777.83, -403.68], f: ["s", "#4a4c4e", 1.6], from: 1.4, to: 11.4 },  // 261 Tarragindi Road
     { N: [817.68, -309.45], S: [817.29, -288.79] },  // 264 Tarragindi Road
     { N: [817.29, -288.79], S: [807.84, -272.3], f: ["s", "#8a8070", 0.8], from: 6.6, to: 16.1 },  // 268 Tarragindi Road
     { N: [807.84, -272.3], S: [798.97, -256.82], f: ["s", "#8a8070", 0.7], to: 14.2 },  // 272 Tarragindi Road
-    { N: [797.11, -303.63], S: [787.21, -337.46], f: ["s", "#8a7a64", 1.5], from: 1.8, c: [[15.8, 16.7], [29.4, 32.5]] },  // 273 Tarragindi Road
+    { N: [797.11, -303.63], S: [787.21, -337.46], f: ["s", "#8a7a64", 1.5], from: 1.8, c: [[15.8, 16.7], [29, 32.5]] },  // 273 Tarragindi Road
     { N: [798.97, -256.82], S: [790.79, -242.54], f: ["s", "#e4e2dc", 1.0], from: 1.7, to: 13.5 },  // 276 Tarragindi Road
     { N: [790.79, -242.54], S: [782.8, -228.59], f: ["s", "#9a5a40", 0.5], from: 6.4, to: 13.7 },  // 278 Tarragindi Road
     { N: [783.34, -269.22], S: [790.93, -282.26] },  // 281 Tarragindi Road
@@ -30447,9 +30453,9 @@ const handle = async (m, post) => {
     { N: [592.94, -25.46], S: [592.69, -32.24] },  // 327 Tarragindi Road
     { N: [596.34, -19.62], S: [592.94, -25.46], f: ["s", "#8a4a38", 1.0], to: 3.1 },  // 329 Tarragindi Road
     { N: [604.32, -8.81], S: [596.34, -19.62], f: ["s", "#8a4a38", 1.2], from: 6.7 },  // 331 Tarragindi Road
-    { N: [610.35, 0.52], S: [604.32, -8.81], f: ["s", "#ecebe6", 1.0], from: 1.3, to: 6.1, c: [[4.0, 5.8]] },  // 333 Tarragindi Road
-    { N: [622.18, 16.56], S: [610.35, 0.52], f: ["s", "#ecebe6", 1.0], from: 1.0, to: 15.9, c: [[10.4, 11.3]] },  // 335 Tarragindi Road
-    { N: [634.77, 36.31], S: [622.18, 16.56], f: ["t", "#8a4a38", 0.8], from: 7.0, to: 16.8, c: [[10.8, 11.9], [16.0, 16.8]] },  // 337 Tarragindi Road
+    { N: [610.35, 0.52], S: [604.32, -8.81], f: ["s", "#ecebe6", 1.0], from: 1.3, to: 6.1, c: [[3.6, 6]] },  // 333 Tarragindi Road
+    { N: [622.18, 16.56], S: [610.35, 0.52], f: ["s", "#ecebe6", 1.0], from: 1.0, to: 15.9, c: [[0.9, 1.6], [10.4, 11.3]] },  // 335 Tarragindi Road
+    { N: [634.77, 36.31], S: [622.18, 16.56], f: ["t", "#8a4a38", 0.8], from: 7.0, to: 16.8, c: [[10.8, 11.9], [15.7, 16.9]] },  // 337 Tarragindi Road
     { N: [641.9, 64.22], S: [634.77, 36.31], f: ["t", "#6a6a66", 1.0], from: 1.4, to: 27.4, c: [[13.2, 14.1], [23.6, 26.4]] },  // 339 Tarragindi Road
     { N: [640.16, 83.21], S: [641.9, 64.22], f: ["s", "#e0d8c4", 1.0], to: 14.3, c: [[8.5, 9.6]] },  // 341 Tarragindi Road
     { N: [637.02, 102.71], S: [640.16, 83.21], f: ["s", "#ecebe6", 1.2], from: 3.0, c: [[6.2, 11.0]] },  // 349 Tarragindi Road
@@ -30465,7 +30471,7 @@ const handle = async (m, post) => {
     { N: [630.58, 318.97], S: [630.35, 300.79], f: ["s", "#6a7a8a", 1.3], from: 0.9, to: 17.3, c: [[8.5, 9.7], [12.5, 15.5]] },  // 393 Tarragindi Road
     { N: [626.75, 341.41], S: [630.58, 318.97] },  // 397 Tarragindi Road
     { N: [648.93, 205.37], S: [649.11, 240.1] },  // 410 Tarragindi Road
-    { N: [622.98, 362.72], S: [626.25, 345.35], f: ["s", "#ecebe6", 1.3], to: 12.4, c: [[6.3, 7.6]] },  // 411 Tarragindi Road
+    { N: [622.98, 362.72], S: [626.25, 345.35], f: ["s", "#ecebe6", 1.3], to: 12.4, c: [[1.3, 4.4], [6.3, 7.6]] },  // 411 Tarragindi Road
     { N: [614.42, 381.96], S: [622.98, 362.72] },  // 415 Tarragindi Road
     { N: [649.11, 240.1], S: [649.25, 265.21], f: ["s", "#ecebe6", 1.4], from: 3.8, to: 13.8 },  // 416 Tarragindi Road
     { N: [649.25, 265.21], S: [649.33, 280.6], f: ["s", "#8a6a4a", 1.2], from: 0.8, c: [[6.8, 8.2], [9.2, 12.4]] },  // 418 Tarragindi Road
@@ -30491,7 +30497,7 @@ const handle = async (m, post) => {
     { N: [586.3, 493.9], S: [576.9, 515.44], f: ["t", "#3a3a3a", 1.1], from: 10.6, to: 22.3 },  // 450 Tarragindi Road
     { N: [576.9, 515.44], S: [568.21, 535.36] },  // 452 Tarragindi Road
     { N: [518.55, 559.29], S: [531.91, 547.15] },  // 455 Tarragindi Road
-    { N: [555.52, 559.65], S: [538.99, 569.56], f: ["s", "#8a8070", 0.5], from: 1.9, to: 17.4 },  // 462 Tarragindi Road
+    { N: [555.52, 559.65], S: [538.99, 569.56], f: ["s", "#8a8070", 0.5], from: 1.9, to: 17.4, c: [[14, 17.1]] },  // 462 Tarragindi Road
     { N: [538.99, 569.56], S: [520.55, 585.16], f: ["s", "#c8b098", 0.8], to: 7.3 },  // 466 Tarragindi Road
     { N: [495.71, 609.7], S: [499.04, 591.46] },  // 467 Tarragindi Road
     { N: [492.33, 628.19], S: [495.71, 609.7] },  // 471 Tarragindi Road
@@ -30529,7 +30535,7 @@ const handle = async (m, post) => {
     { N: [-532.34, 706.73], S: [-550.0, 703.6] },  // 17 Timbury Street
     { N: [-512.11, 710.32], S: [-530.93, 706.98] },  // 19 Timbury Street
     { N: [-528.57, 692.41], S: [-501.88, 697.14], f: ["s", "#a65a46", 0.6], to: 18.4 },  // 20 Timbury Street
-    { N: [-492.74, 714.68], S: [-512.11, 710.32], f: ["s", "#b5694e", 1.2], c: [[4.1, 5.4]] },  // 21 Timbury Street
+    { N: [-492.74, 714.68], S: [-512.11, 710.32], f: ["s", "#b5694e", 1.2], c: [[4.1, 5.4], [16.5, 19.7]] },  // 21 Timbury Street
     { N: [-467.87, 719.1], S: [-492.74, 714.68], f: ["t", "#e8e8e4", 1.0], from: 7.6, to: 13.9 },  // 23 Timbury Street
     { N: [-501.88, 697.14], S: [-489.15, 696.57] },  // 24 Timbury Street
     { N: [-485.43, 711.75], S: [-457.31, 716.74] },  // 26 Timbury Street
@@ -30551,7 +30557,7 @@ const handle = async (m, post) => {
     { N: [-1110.84, 362.35], S: [-1096.48, 327.41], f: ["s", "#8f4b3a", 1.0], to: 22.7, c: [[14.9, 21.0]] },  // 35 Blackburn Street
     { N: [676.2, -17.88], S: [685.65, -6.78], f: ["s", "#e8e8e4", 1.2], from: 3.6, to: 7.0 },  // 4 Barford Street
     { N: [695.04, 28.34], S: [674.65, 12.89], f: ["s", "#d9c49a", 1.8], from: 5.1 },  // 5 Barford Street
-    { N: [685.65, -6.78], S: [701.39, 6.4], f: ["s", "#d8c7a6", 1.0], from: 3.1, to: 18.4, c: [[10.1, 15.4]] },  // 6 Barford Street
+    { N: [685.65, -6.78], S: [701.39, 6.4], f: ["s", "#d8c7a6", 1.0], from: 3.1, to: 18.4, c: [[3, 4.6], [10.1, 15.4]] },  // 6 Barford Street
     { N: [708.87, 40.03], S: [695.04, 28.34] },  // 7 Barford Street
     { N: [701.39, 6.4], S: [712.96, 16.1], f: ["t", "#eeeeea", 1.0], from: 3.0, to: 14.3, c: [[6.8, 7.7], [10.1, 13.3]] },  // 8 Barford Street
     { N: [712.96, 16.1], S: [724.53, 25.79] },  // 10 Barford Street
@@ -30614,7 +30620,7 @@ const handle = async (m, post) => {
     { N: [-701.03, 775.15], S: [-707.27, 809.95], f: ["s", "#ecece8", 1.6], from: 5.3, c: [[13.5, 20.5]] },  // 66 Tonks Street
     { N: [-740.97, 883.91], S: [-734.42, 848.28], f: ["s", "#3f6a2c", 1.0], from: 2.9, to: 27.2, c: [[17.3, 18.5]] },  // 69 Tonks Street
     { N: [-714.56, 850.67], S: [-721.13, 887.31], f: ["s", "#8a7a66", 1.6], c: [[28.0, 34.3]] },  // 80 Tonks Street
-    { N: [838.34, -52.82], S: [842.71, -71.74], f: ["s", "#bcbcb8", 1.2], to: 17.8, c: [[0.0, 1.7], [10.3, 16.5]] },  // 2 Rabaul Street
+    { N: [838.34, -52.82], S: [842.71, -71.74], f: ["s", "#bcbcb8", 1.2], to: 17.8, c: [[0, 2], [10.3, 16.5]] },  // 2 Rabaul Street
     { N: [859.84, -80.57], S: [856.83, -64.54] },  // 3 Rabaul Street
     { N: [842.71, -71.74], S: [845.8, -88.23], f: ["s", "#d8cdb4", 1.4], c: [[1.0, 4.3]] },  // 4 Rabaul Street
     { N: [865.79, -112.32], S: [859.84, -80.57], f: ["s", "#6e665c", 0.5], from: 9.7, to: 23.3, c: [[14.7, 15.7]] },  // 5, 7 Rabaul Street
@@ -30676,7 +30682,7 @@ const handle = async (m, post) => {
     { N: [-258.78, 882.15], S: [-266.91, 869.41], f: ["s", "#d8d0be", 1.0], from: 6.0, to: 12.8 },  // 18 Nettleton Crescent
     { N: [-249.97, 866.97], S: [-236.47, 883.55], f: ["s", "#c4c0b4", 1.6], c: [[14.6, 17.7]] },  // 19 Nettleton Crescent
     { N: [-266.91, 869.41], S: [-273.84, 853.22], f: ["s", "#3f6a2c", 1.2], to: 15.0, c: [[6.6, 7.9], [11.7, 14.9]] },  // 20 Nettleton Crescent
-    { N: [-273.84, 853.22], S: [-277.85, 836.07], f: ["s", "#d8cba8", 1.2], to: 16.7 },  // 22 Nettleton Crescent
+    { N: [-273.84, 853.22], S: [-277.85, 836.07], f: ["s", "#d8cba8", 1.2], to: 16.7, c: [[15.1, 16.8]] },  // 22 Nettleton Crescent
     { N: [-262.55, 819.99], S: [-258.94, 847.55], f: ["s", "#ddd4c0", 1.2], from: 1.4, c: [[5.6, 8.7], [16.2, 19.4]] },  // 23, 23A Nettleton Crescent
     { N: [-254.55, 797.65], S: [-257.83, 817.51], f: ["t", "#6a5a48", 0.6], from: 4.0, to: 19.1, c: [[6.7, 8.5]] },  // 25 Nettleton Crescent
     { N: [-268.19, 777.31], S: [-259.4, 762.43], f: ["s", "#c8c8c2", 1.4], from: 2.6 },  // 26 Nettleton Crescent
@@ -30810,7 +30816,7 @@ const handle = async (m, post) => {
     { N: [-604.71, 788.15], S: [-620.65, 785.32], f: ["s", "#3a3c3e", 1.4], from: 4.0, to: 11.0 },  // 10 Beckford Street
     { N: [-620.65, 785.32], S: [-636.5, 782.51], f: ["s", "#ecebe6", 1.2], from: 1.3, to: 8.4 },  // 12 Beckford Street
     { N: [-636.5, 782.51], S: [-652.47, 779.67], f: ["s", "#a85a44", 0.4], from: 4.0, to: 10.5 },  // 14 Beckford Street
-    { N: [-577.1, 835.82], S: [-583.39, 846.13], f: ["t", "#6a6a66", 0.8], to: 9.4, c: [[2.3, 4.9]] },  // 15 Beckford Street
+    { N: [-577.1, 835.82], S: [-583.39, 846.13], f: ["t", "#6a6a66", 0.8], to: 9.4, c: [[1.7, 4.9]] },  // 15 Beckford Street
     { N: [-652.47, 779.67], S: [-668.33, 776.86] },  // 16 Beckford Street
     { N: [-568.72, 822.08], S: [-577.1, 835.82], f: ["s", "#3f6a2c", 1.6], from: 6.8, c: [[8.9, 10.3], [10.9, 14.1]] },  // 17 Beckford Street
     { N: [-668.33, 776.86], S: [-684.24, 774.04] },  // 18 Beckford Street
@@ -30840,7 +30846,7 @@ const handle = async (m, post) => {
     { N: [791.69, -431.41], S: [810.4, -427.36] },  // 2 O'Neil Street
     { N: [839.95, -407.0], S: [820.57, -410.49], f: ["s", "#b07a5a", 0.8], from: 1.0, to: 15.4, c: [[13.3, 15.4]] },  // 3 O'Neil Street
     { N: [810.4, -427.36], S: [827.86, -424.23] },  // 4 O'Neil Street
-    { N: [864.55, -400.34], S: [839.95, -407.0], f: ["s", "#8a8070", 0.5], from: 15.3, c: [[19.1, 22.3]] },  // 5 O'Neil Street
+    { N: [864.55, -400.34], S: [839.95, -407.0], f: ["s", "#8a8070", 0.5], from: 15.3, c: [[17.9, 22.8]] },  // 5 O'Neil Street
     { N: [827.86, -424.23], S: [842.87, -421.53] },  // 6 O'Neil Street
     { N: [842.87, -421.53], S: [857.85, -418.84] },  // 8 O'Neil Street
     { N: [857.85, -418.84], S: [872.59, -416.2], f: ["t", "#6a7a6a", 1.0], from: 3.8, to: 9.0, c: [[3.8, 6.1]] },  // 10 O'Neil Street
@@ -30953,8 +30959,8 @@ const handle = async (m, post) => {
     { N: [674.2, 560.3], S: [687.38, 561.74], f: ["s", "#3f5a2e", 1.5], from: 4.7, to: 12.0, c: [[8.2, 11.2]] },  // 24 Timothy Street
     { N: [725.77, 592.78], S: [705.38, 583.9], f: ["s", "#8a8070", 1.4], to: 14.4, c: [[11.6, 12.6]] },  // 25 Timothy Street
     { N: [745.75, 603.14], S: [725.77, 592.78], f: ["s", "#6a665e", 0.8], to: 16.9 },  // 29 Timothy Street
-    { N: [765.73, 613.49], S: [745.75, 603.14], f: ["s", "#7a4e3a", 0.6], to: 10.1 },  // 33 Timothy Street
-    { N: [785.72, 623.85], S: [765.73, 613.49], f: ["s", "#8a8478", 0.7] },  // 37 Timothy Street
+    { N: [765.73, 613.49], S: [745.75, 603.14], f: ["s", "#7a4e3a", 0.6], to: 10.1, c: [[0, 2.5]] },  // 33 Timothy Street
+    { N: [785.72, 623.85], S: [765.73, 613.49], f: ["s", "#8a8478", 0.7], c: [[21.9, 22.5]] },  // 37 Timothy Street
     { N: [790.39, 626.28], S: [785.72, 623.85] },  // 39, 41 Timothy Street
     { N: [810.37, 636.64], S: [790.39, 626.28], f: ["s", "#8a8478", 0.5], to: 20.2, c: [[1.1, 4.0]] },  // 43 Timothy Street
     { N: [830.35, 647.0], S: [810.37, 636.64], f: ["s", "#8a8070", 1.0], c: [[3.4, 6.4]] },  // 47 Timothy Street
@@ -30964,7 +30970,7 @@ const handle = async (m, post) => {
     { N: [-907.13, 485.17], S: [-910.46, 503.21] },  // 14 Anson Street
     { N: [-910.46, 503.21], S: [-914.05, 522.65], f: ["s", "#8a8680", 1.5], from: 6.9 },  // 16 Anson Street
     { N: [-919.41, 526.35], S: [-938.27, 539.41], f: ["s", "#efefea", 1.0], from: 4.6, to: 12.6 },  // 24 Anson Street
-    { N: [-937.36, 540.73], S: [-954.09, 552.3], f: ["s", "#ecebe6", 1.1], from: 4.1, to: 19.3 },  // 28 Anson Street
+    { N: [-937.36, 540.73], S: [-954.09, 552.3], f: ["s", "#ecebe6", 1.1], from: 4.1, to: 19.3, c: [[17.1, 19.4]] },  // 28 Anson Street
     { N: [-955.0, 550.98], S: [-964.12, 562.87] },  // 32 Anson Street
     { N: [-995.09, 580.26], S: [-992.54, 565.44], f: ["s", "#ecebe6", 1.0], from: 3.0, to: 7.0 },  // 35 Anson Street
     { N: [-964.12, 562.87], S: [-971.99, 575.56], f: ["s", "#efefea", 1.0], to: 8.6, c: [[5.2, 6.1]] },  // 36 Anson Street
@@ -30972,7 +30978,7 @@ const handle = async (m, post) => {
     { N: [-971.99, 575.56], S: [-976.72, 592.18], f: ["s", "#ecebe6", 1.0], from: 6.1, to: 14.7 },  // 40 Anson Street
     { N: [-1004.91, 632.62], S: [-998.5, 600.09], f: ["t", "#9a9c9a", 1.0], to: 21.6 },  // 43 Anson Street
     { N: [-1019.17, 691.65], S: [-1011.11, 658.12], f: ["s", "#a8845e", 1.8] },  // 55 Anson Street
-    { N: [-1024.56, 712.13], S: [-1019.17, 691.65], f: ["s", "#ecebe6", 1.2], from: 4.2, c: [[8.6, 9.7]] },  // 57 Anson Street
+    { N: [-1024.56, 712.13], S: [-1019.17, 691.65], f: ["s", "#ecebe6", 1.2], from: 4.2, c: [[8.6, 9.7], [18.1, 21.2]] },  // 57 Anson Street
     { N: [-1033.01, 744.2], S: [-1029.18, 729.66], f: ["s", "#8e908c", 1.2], to: 8.2 },  // 63 Anson Street
     { N: [-1035.74, 759.17], S: [-1033.01, 744.2], f: ["s", "#ecebe6", 1.4], from: 4.6, to: 14.4, c: [[6.6, 7.8]] },  // 67 Anson Street
     { N: [-999.88, 697.42], S: [-1008.72, 734.25], f: ["s", "#e8e8e4", 1.6], from: 12.1 },  // 70 Anson Street
@@ -31033,7 +31039,7 @@ const handle = async (m, post) => {
     { N: [-673.6, 1001.48], S: [-660.71, 1003.67], f: ["s", "#f2f2ee", 1.2], from: 5.9, to: 10.2 },  // 19 Muriel Avenue
     { N: [-668.65, 1023.41], S: [-675.43, 1021.51], f: ["t", "#3a3a3a", 1.0], from: 1.8, to: 5.2 },  // 20 Muriel Avenue
     { N: [-683.53, 999.8], S: [-673.6, 1001.48] },  // 21 Muriel Avenue
-    { N: [-643.84, 1006.53], S: [-606.98, 999.81], f: ["s", "#8f8a7f", 1.5], from: 14.2, to: 27.0, c: [[18.8, 20.1]] },  // 9, 13 Muriel Avenue
+    { N: [-643.84, 1006.53], S: [-606.98, 999.81], f: ["s", "#8f8a7f", 1.5], from: 14.2, to: 27.0, c: [[16.8, 20.1]] },  // 9, 13 Muriel Avenue
     { N: [-675.43, 1021.51], S: [-685.35, 1019.83], f: ["s", "#3f6b4a", 1.8], from: 4.7, to: 7.3, c: [[4.7, 7.3]] },  // 22 Muriel Avenue
     { N: [-693.45, 998.11], S: [-683.53, 999.8] },  // 23 Muriel Avenue
     { N: [-685.35, 1019.83], S: [-695.26, 1018.14], f: ["s", "#4d7a4f", 1.8], from: 0.5, to: 3.5 },  // 24 Muriel Avenue
@@ -31048,7 +31054,7 @@ const handle = async (m, post) => {
     { N: [-743.06, 989.7], S: [-733.14, 991.38], f: ["s", "#dcd8cc", 0.8], from: 3.0, to: 5.3, c: [[3.5, 5.3]] },  // 33 Muriel Avenue
     { N: [-734.93, 1011.39], S: [-744.85, 1009.7], f: ["s", "#8c7f6c", 1.6], from: 6.3, c: [[6.3, 8.3]] },  // 34 Muriel Avenue
     { N: [-752.98, 988.02], S: [-743.06, 989.7], f: ["s", "#d7cfae", 1.2], from: 3.8, to: 5.7, c: [[3.8, 5.7]] },  // 35 Muriel Avenue
-    { N: [-744.85, 1009.7], S: [-751.94, 1009.3], f: ["s", "#8d7f6b", 1.4], from: 0.6, to: 5.0 },  // 36 Muriel Avenue
+    { N: [-744.85, 1009.7], S: [-751.94, 1009.3], f: ["s", "#8d7f6b", 1.4], from: 0.6, to: 5.0, c: [[4.2, 5.1]] },  // 36 Muriel Avenue
     { N: [-772.82, 984.65], S: [-762.9, 986.34], f: ["t", "#2f2f2f", 1.0], from: 2.2, to: 8.3, c: [[3.1, 6.3]] },  // 39 Muriel Avenue
     { N: [-782.74, 982.97], S: [-772.82, 984.65] },  // 41 Muriel Avenue
     { N: [-792.67, 981.29], S: [-782.74, 982.97] },  // 43 Muriel Avenue
@@ -31068,7 +31074,7 @@ const handle = async (m, post) => {
     { N: [-901.8, 962.78], S: [-891.88, 964.46], f: ["t", "#3a3a3a", 1.0], from: 1.0, to: 9.6 },  // 65 Muriel Avenue
     { N: [-912.58, 960.96], S: [-901.8, 962.78], f: ["t", "#9a9a96", 0.9], from: 6.5, to: 10.4 },  // 67 Muriel Avenue
     { N: [-911.69, 961.12], S: [-915.29, 980.87], f: ["t", "#9a9a96", 1.0], from: 16.86 },  // 67A Muriel Avenue
-    { N: [-921.83, 989.83], S: [-936.75, 987.27], f: ["s", "#8f9496", 1.8], from: 1.5, to: 7.5, c: [[2.9, 6.0]] },  // 72 Muriel Avenue
+    { N: [-921.83, 989.83], S: [-936.75, 987.27], f: ["s", "#8f9496", 1.8], from: 1.5, to: 7.5, c: [[2.9, 6.8]] },  // 72 Muriel Avenue
     { N: [-936.75, 987.27], S: [-951.62, 984.72], f: ["t", "#f0f0ec", 1.2], from: 8.3, c: [[11.3, 14.6]] },  // 74 Muriel Avenue
     { N: [-951.62, 984.72], S: [-966.5, 982.17], f: ["t", "#f0f0ec", 1.2], c: [[4.2, 5.2], [11.7, 14.8]] },  // 76 Muriel Avenue
     { N: [-966.5, 982.17], S: [-981.23, 978.84], f: ["t", "#f0f0ec", 1.2], from: 0.8, to: 8.3 },  // 78 Muriel Avenue
@@ -31191,9 +31197,9 @@ const handle = async (m, post) => {
     { N: [81.04, -1183.0], S: [75.38, -1149.02], f: ["t", "#f0f0ec", 1.2] },  // 12 Heilly Street
     { N: [755.95, -181.74], S: [747.66, -165.59], f: ["s", "#5e8a5a", 1.4], to: 10.9, c: [[1.1, 4.1]] },  // 304 Tarragindi Road
     { N: [635.04, 382.2], S: [628.96, 396.13], f: ["s", "#8e8a80", 1.6], from: 1.8, to: 7.6, c: [[5.5, 6.6]] },  // 434 Tarragindi Road
-    { N: [531.91, 547.15], S: [545.43, 534.86], f: ["s", "#3f5a2e", 1.6], from: 6.4 },  // 451 Tarragindi Road
-    { N: [520.55, 585.16], S: [516.24, 609.12], f: ["s", "#3f5a2e", 1.0], to: 15.1, c: [[11.8, 12.9]] },  // 470 Tarragindi Road
-    { N: [522.37, 711.21], S: [555.33, 720.52], f: ["s", "#9a8a74", 1.6], from: 4.1, c: [[28.1, 31.1]] },  // 496 Tarragindi Road
+    { N: [531.91, 547.15], S: [545.43, 534.86], f: ["s", "#3f5a2e", 1.6], from: 6.4, c: [[13.3, 16.4]] },  // 451 Tarragindi Road
+    { N: [520.55, 585.16], S: [516.24, 609.12], f: ["s", "#3f5a2e", 1.0], to: 15.1, c: [[3.1, 6.2], [11.8, 12.9]] },  // 470 Tarragindi Road
+    { N: [522.37, 711.21], S: [555.33, 720.52], f: ["s", "#9a8a74", 1.6], from: 4.1, c: [[27.5, 31.6]] },  // 496 Tarragindi Road
     { N: [-657.67, 902.27], S: [-646.71, 904.14], f: ["s", "#9a8e7a", 1.6], from: 4.2 },  // 59 Avison Street
     { N: [-673.94, 899.48], S: [-657.67, 902.27], f: ["s", "#8a8070", 1.4], from: 0.8, to: 4.6, c: [[0.8, 3.6]] },  // 61 Avison Street
     { N: [-705.52, 894.07], S: [-689.2, 896.87], f: ["s", "#8a8070", 1.6], from: 12.5 },  // 65 Avison Street
@@ -36149,7 +36155,7 @@ const handle = async (m, post) => {
       const [nw,sw,se,ne]=corners;
       const west=[u,v+width/2],east=[u+length,v+width/2];
       corners.forEach((p,i) => {
-        if (solid) wall(p,corners[(i+1)%4],low,top,body);
+        if (solid) wall(p,corners[(i+1)%4],low,top-.10,body);  // (up to the fascia, not behind it: they flickered)
         wall(p,corners[(i+1)%4],top-.10,top,0x5e655e);
       });
       if (solid) {
@@ -73531,7 +73537,7 @@ float anNoise(vec2 p) {
       const COL = lin(stripe), SIGN = lin("#f2c230");
       b.box(-1.25, 1.25, 0.38, 3.0, -5.5, 5.5, COL); b.box(-1.2, 1.2, 3.0, 3.12, -5.2, 5.2, WHITE);
       for (const sx of [-1, 1]) { const front = sx > 0 ? 4.05 : 4.6; b.quad([sx * 1.27, 1.55, front], [sx * 1.27, 1.55, -5.0], [sx * 1.27, 2.55, -5.0], [sx * 1.27, 2.55, front], GLASS);
-        for (const z of [3.45, -3.4]) b.wheel(sx * 1.16, 0.5, z, 0.5, 0.3); b.box(sx * 1.0 - 0.14, sx * 1.0 + 0.14, 0.75, 0.95, 5.5, 5.53, lin("#fff6d8")); b.box(sx * 1.0 - 0.14, sx * 1.0 + 0.14, 0.8, 1.05, -5.53, -5.5, lin("#b3202a")); }
+        for (const z of [3.45, -3.4]) b.wheel(sx * 1.16, 0.5, z, 0.5, 0.3); b.box(sx * 1.0 - 0.14, sx * 1.0 + 0.14, 0.75, 0.95, 5.49, 5.53, lin("#fff6d8")); b.box(sx * 1.0 - 0.14, sx * 1.0 + 0.14, 0.8, 1.05, -5.53, -5.49, lin("#b3202a")); }
       b.quad([-1.15, 1.35, 5.512], [1.15, 1.35, 5.512], [1.15, 2.5, 5.512], [-1.15, 2.5, 5.512], GLASS); b.quad([-0.9, 2.58, 5.514], [0.9, 2.58, 5.514], [0.9, 2.92, 5.514], [-0.9, 2.92, 5.514], SIGN);
       b.quad([1.15, 1.6, -5.512], [-1.15, 1.6, -5.512], [-1.15, 2.5, -5.512], [1.15, 2.5, -5.512], GLASS);
       b.quad([1.28, 2.65, 4.2], [1.28, 2.65, 5.35], [1.28, 0.45, 5.35], [1.28, 0.45, 4.2], DARK);  // the door
@@ -75444,9 +75450,9 @@ float anNoise(vec2 p) {
       { const a = S[0]; quad([-a[1], a[2], a[0]], [a[1], a[2], a[0]], [a[1], TOP, a[0]], [-a[1], TOP, a[0]], YELD); tri([-a[1], a[2], a[0]], [a[1], a[2], a[0]], [0, a[2] - 0.28, a[0]], GREYB); }
       // the well: black carpet, yellow walls, and lockers in its back wall with grey doors and dark gaps under them
       quad([-IN, FLOOR, W0], [IN, FLOOR, W0], [IN, FLOOR, W1], [-IN, FLOOR, W1], CARPET);
-      for (const s of [-1, 1]) { quad([s * IN, FLOOR, W0], [s * IN, FLOOR, W1], [s * IN, TOP, W1], [s * IN, TOP, W0], YELD); box(s > 0 ? IN - 0.06 : -IN, s > 0 ? IN : -IN + 0.06, FLOOR, FLOOR + 0.1, W0, W1, BLK); }
-      quad([-IN, FLOOR, W0], [IN, FLOOR, W0], [IN, TOP, W0], [-IN, TOP, W0], YEL); box(-0.8, 0.8, FLOOR + 0.02, FLOOR + 0.24, W0, W0 + 0.03, BLK);
-      for (const x of [-0.58, 0, 0.58]) box(x - 0.25, x + 0.25, 0.68, 0.94, W0, W0 + 0.05, HATCH);
+      for (const s of [-1, 1]) { quad([s * IN, FLOOR, W0], [s * IN, FLOOR, W1], [s * IN, TOP, W1], [s * IN, TOP, W0], YELD); box(s > 0 ? IN - 0.06 : -IN - 0.012, s > 0 ? IN + 0.012 : -IN + 0.06, FLOOR - 0.01, FLOOR + 0.1, W0, W1, BLK); }  // (past the wall behind it, not level with it: two faces in one place flicker)
+      quad([-IN, FLOOR, W0], [IN, FLOOR, W0], [IN, TOP, W0], [-IN, TOP, W0], YEL); box(-0.8, 0.8, FLOOR + 0.02, FLOOR + 0.24, W0 - 0.02, W0 + 0.03, BLK);
+      for (const x of [-0.58, 0, 0.58]) box(x - 0.25, x + 0.25, 0.68, 0.94, W0 - 0.02, W0 + 0.05, HATCH);
       box(0.52, 0.84, FLOOR, 0.86, W0 + 0.08, W0 + 0.34, WHT);  // the white gear bag in the corner
       // black pads to walk on: along the gunwales, beside the cabin and round the bow; the grey tread plate on the foredeck
       const pad = (z0, z1, xi, xo, col) => { for (const s of [-1, 1]) { const y0 = topAt(z0) + 0.015, y1 = topAt(z1) + 0.015; quad([s * xi(z0), y0, z0], [s * xo(z0), y0, z0], [s * xo(z1), y1, z1], [s * xi(z1), y1, z1], col); } };
@@ -75454,7 +75460,7 @@ float anNoise(vec2 p) {
       for (const [z0, z1] of [[1.98, 2.95], [3.05, 3.95]]) pad(z0, z1, z => hwAt(z) - 0.24, z => hwAt(z) - 0.08, PAD);
       quad([-0.6, 1.117, 3.05], [0.6, 1.117, 3.05], [0.2, 1.158, 4.0], [-0.2, 1.158, 4.0], TREAD);
       // the transom top: two grey hatches, a post and four silver bollards
-      for (const s of [-1, 1]) { box(s * 0.62 - 0.27, s * 0.62 + 0.27, TOP, TOP + 0.03, -3.95, -3.55, HATCH); box(s * 1.08 - 0.035, s * 1.08 + 0.035, TOP, TOP + 0.16, -4.1, -4.03, STEEL); box(s * 1.08 - 0.035, s * 1.08 + 0.035, TOP, TOP + 0.16, -0.88, -0.81, STEEL);
+      for (const s of [-1, 1]) { box(s * 0.62 - 0.27, s * 0.62 + 0.27, TOP - 0.02, TOP + 0.03, -3.95, -3.55, HATCH); box(s * 1.08 - 0.035, s * 1.08 + 0.035, TOP - 0.02, TOP + 0.16, -4.1, -4.03, STEEL); box(s * 1.08 - 0.035, s * 1.08 + 0.035, TOP - 0.02, TOP + 0.16, -0.88, -0.81, STEEL);
         box(s * 0.94 - 0.012, s * 0.94 + 0.012, TOP + 0.09, TOP + 0.115, -2.7, -1.0, WHT); for (const z of [-2.7, -1.85, -1.02]) box(s * 0.94 - 0.012, s * 0.94 + 0.012, TOP, TOP + 0.09, z, z + 0.025, WHT); }  // (and the white rail along each side of the well)
       box(-0.05, 0.05, TOP, TOP + 0.42, -4.0, -3.9, STEEL);
       // the black rubbing strakes: one along the waterline, one along the gunwale, and the bars between them, leaning back
@@ -75471,7 +75477,7 @@ float anNoise(vec2 p) {
       const C0 = [[0.92, W1], [0.92, 1.6], [0.62, 2.45], [0, 2.62]], C1 = [[0.92, W1], [0.92, 1.45], [0.6, 2.15], [0, 2.28]], C2 = [[0.86, W1 + 0.05], [0.86, 0.98], [0.52, 1.5], [0, 1.6]];
       ring(C0, TOP, C1, 1.6, YEL); quad([-0.92, FLOOR, W1], [0.92, FLOOR, W1], [0.92, TOP, W1], [-0.92, TOP, W1], YEL); ring(C1, 1.6, C2, 2.22, i => i === 2 || i === 3 ? GLS2 : GLS);
       hull([3.05, 0.5, 1.08, 1.12], [2.2, 0.62, 1.08, 1.48], YEL);  // the hood, sloping from under the windscreen to the foredeck
-      box(-0.36, 0.36, FLOOR, 2.1, W1 - 0.02, W1, BLK); box(-0.27, 0.27, 1.25, 2.0, W1 - 0.04, W1 - 0.02, GLS2);  // the cabin door
+      box(-0.36, 0.36, FLOOR + 0.01, 2.1, W1 - 0.02, W1 + 0.015, BLK); box(-0.27, 0.27, 1.25, 2.0, W1 - 0.04, W1 - 0.02, GLS2);  // the cabin door
       for (const sx of [-1, 1]) { const on = (y, d) => sx * (0.92 - 0.06 * (y - 1.6) / 0.62 + d), side = (z0, z1, y0, y1, d, col) => quad([on(y0, d), y0, z0], [on(y0, d), y0, z1], [on(y1, d), y1, z1], [on(y1, d), y1, z0], col);
         side(-0.72, -0.05, 1.62, 2.2, 0.015, BLK); for (let k = 0; k < 4; k++) side(-0.62 + k * 0.03, -0.18, 2.06 - k * 0.07, 2.09 - k * 0.07, 0.03, GREYB);  // the black panel aft of the window, with its grey lines
         side(-0.05, 0.0, 1.6, 2.22, 0.02, YEL); side(0.62, 0.66, 1.6, 2.22, 0.02, BLK); side(0.9, 0.98, 1.6, 2.22, 0.02, YEL);
@@ -75639,7 +75645,7 @@ float anNoise(vec2 p) {
     // the nose: grille, FIRE, headlights, indicators, bumper and bull bar
     front(-0.72, 0.72, 0.74, 1.12, NOSE + 0.012, K); word("FIRE", 0.056, (x, y) => front(-0.644 + x, -0.644 + x + 0.058, 1.6 + y, 1.6 + y + 0.058, NOSE + 0.02, W));
     for (const x of [-1, 1]) { box(x * 0.98 - 0.2, x * 0.98 + 0.2, 0.76, 1.02, NOSE, NOSE + 0.05, LAMP); box(x * 1.15 - 0.06, x * 1.15 + 0.06, 1.06, 1.18, NOSE, NOSE + 0.05, AMB); }
-    box(-HW, HW, 0.42, 0.68, NOSE - 0.1, NOSE + 0.14, SL); for (const y of [0.78, 1.02]) box(-HW + 0.1, HW - 0.1, y, y + 0.07, NOSE + 0.1, NOSE + 0.17, ST); for (const x of [-0.98, -0.36, 0.36, 0.98]) box(x - 0.045, x + 0.045, 0.6, 1.1, NOSE + 0.08, NOSE + 0.15, ST);
+    box(-HW - 0.012, HW + 0.012, 0.42, 0.68, NOSE - 0.1, NOSE + 0.14, SL); for (const y of [0.78, 1.02]) box(-HW + 0.1, HW - 0.1, y, y + 0.07, NOSE + 0.1, NOSE + 0.17, ST); for (const x of [-0.98, -0.36, 0.36, 0.98]) box(x - 0.045, x + 0.045, 0.6, 1.1, NOSE + 0.08, NOSE + 0.15, ST);
     // the locker body, its roof, two ladders and a rolled hose
     box(-HW, HW, 0.8, 2.86, TAIL, CAB - 0.12, R); box(-HW + 0.25, HW - 0.25, 2.86, 2.95, TAIL + 0.2, CAB - 0.3, SL);
     for (const x of [-0.72, -0.28, 0.3, 0.74]) box(x - 0.03, x + 0.03, 2.97, 3.03, TAIL + 0.15, CAB - 0.2, ST); for (let i = 0; i < 11; i++) for (const x of [-0.5, 0.52]) box(x - 0.2, x + 0.2, 2.98, 3.02, TAIL + 0.4 + i * 0.38, TAIL + 0.44 + i * 0.38, ST);
@@ -75855,7 +75861,7 @@ float anNoise(vec2 p) {
       chrome.pipe([[-w0, y0, z0 + 0.005], [-w1, y1, z1 + 0.005], [w1, y1, z1 + 0.005], [w0, y0, z0 + 0.005]], 0.018, 6, CHR, 1); }
     // the engine, standing up out of the front: block, rocker covers, the blower and its three stacks, a pulley and belt
     chrome.box(-0.31, 0.31, 1.12, 1.50, 0.82, 1.74, CHR2);
-    for (const sx of [-1, 1]) { chrome.box(sx * 0.12, sx * 0.36, 1.42, 1.56, 0.86, 1.7, CHR); for (let k = 0; k < 6; k++) chrome.box(sx * 0.15, sx * 0.33, 1.56, 1.6, 0.9 + k * 0.14, 0.94 + k * 0.14, CHR2); }
+    for (const sx of [-1, 1]) { chrome.box(sx * 0.12, sx * 0.36, 1.42, 1.57, 0.86, 1.7, CHR); for (let k = 0; k < 6; k++) chrome.box(sx * 0.15, sx * 0.33, 1.56, 1.6, 0.9 + k * 0.14, 0.94 + k * 0.14, CHR2); }
     chrome.box(-0.25, 0.25, 1.50, 1.80, 0.96, 1.62, CHR); for (let k = 0; k < 5; k++) chrome.box(-0.262, 0.262, 1.54 + k * 0.05, 1.56 + k * 0.05, 0.95, 1.63, CHR2);
     for (const x of [-0.17, 0, 0.17]) { const b = [x, 1.8, 1.22], tp = [x, 2.06, 1.5]; chrome.cyl(b, tp, 0.085, 14, CHR, null, 0.095); body.disc([tp[0], tp[1] - 0.012, tp[2] - 0.012], [0, 0.73, 0.68], 0.082, townLin("#7a0d10"), 12, RED); }
     chrome.cyl([0, 1.3, 1.74], [0, 1.3, 1.8], 0.13, 16, CHR2, CHR); chrome.cyl([0, 1.56, 1.62], [0, 1.56, 1.68], 0.08, 12, CHR2, CHR); body.box(-0.035, 0.035, 1.3, 1.56, 1.76, 1.79, DARK);
