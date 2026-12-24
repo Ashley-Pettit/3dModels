@@ -5351,6 +5351,21 @@ Ash, with a picture of a bare wall with a ragged dark band under its eaves: "Fro
 - **What the app adds:** `bare` in `join-parts.mjs` tells a bare house by its walls (few triangles, big flat pieces) and marks it `noShade`. About 310 of 370. Give a part `styled: true` to keep its shadows whatever its shape.
 - They still throw shadows on the ground and on each other's gardens.
 
+## Moorooka: no shadows on the plain houses (24 December 2026)
+
+Ash: "Remove shadows from low res buildings in moorooka", as he'd asked for Inverloch that morning (above). On a flat wall all a shadow showed was the building's own eaves and window hoods, as a ragged dark band:
+the eave is 40 cm and a point of the shadows' picture is 9 to 11, so it was there on High as well as Medium.
+
+- **No shadow falls on** the walls, windows, doors, roofs and hoods of the 8,800 houses, sheds and shops the model draws from the survey. They still throw theirs on the ground and on fences.
+- **These keep theirs:** what's drawn by hand (Beaudesert Road's shops, the chemist's row, the vet, Moorooka Square, number 6 and its neighbours), which isn't in those pieces; and any wall with an awning or a verandah
+  built out over it, so the shop under it is still in the shade. `anShadeWall` in `app.html` says which walls: 27 of them, on 21 buildings. A new shopfront of one of those kinds in `MOO_FRONTS` is picked up by itself.
+- **What lies on the ground keeps its shade too:** front steps, a hillside house's stairs, landing and concrete, and the servos' canopies with the concrete under them. Without it they glowed white in the house's own shade.
+- **How** (`tools/moorooka/plain_shade.py`, patched into `moorooka-model.js`, `?v=110`): each corner already carried a number for the light in a window at night. A marked corner has 2 taken off it, and the shader leaves the
+  sun's shadow out there. Inverloch's plain houses are in pieces of their own that take no shadow; here that would have been more pieces to draw, and the steps and stairs would have gone with them.
+- **What it costs:** nothing. At phone size on Medium it's 137 pieces a frame (72 for shadows), 740,000 triangles and the same memory, before and after, and a wall is less work for each dot, as it doesn't look the
+  shadow up. No listeners, and nothing happens mid-game.
+- **To mark something else the model builds** (or not), set the shape builder's `ns` to 1 (or 0) while it's made. Test: `tools/test-inverloch-moorooka-plain-shade.mjs`.
+
 ## Inverloch: 2 to 8 A'Beckett Street, the bakery's sign, FoodWorks and its car park (23 December 2026)
 
 From Ash's pictures of the real shops (looked at, not traced; plain lettering, no logos).
@@ -6104,8 +6119,8 @@ Ash, of the chemist's row above: "the changes you made to moorooka 3d just now a
 white building beside the ward office (126) to the Breeze apartments (216), the west side from the post office (131) to the pokies beside the Willow, and the gardens down the road's middle as far as the big fig by the gym.
 All of it is in `moorooka-strip.mjs`.
 
-- **What it's from:** Street View, September 2026: 23 of its pictures laid flat on the walls and on the ground against the survey's outlines, so it's good to about 0.3 m. There's no 2026 picture past about number 218, so
-  from there on it's as it was (older pictures aren't used).
+- **What it's from:** Street View, September 2026: 23 of its pictures laid flat on the walls and on the ground against the survey's outlines, so it's good to about 0.3 m. The rest of the
+  400 m, from 218 on, is in the section after next. (This first said there was no 2026 picture past there, which was wrong.)
 - **What that showed:** the survey's outline is the edge of each *awning*. The shopfronts stand 2 to 5 m back from it, and the footpath's 5 to 6 m wide with its trees, lamps, seats and bins out by the kerb. The model
   had the walls at the awnings' edge and a 2.6 m footpath. Expect the same of other shops with awnings.
 - **The survey's boxes are left out** (`gone`, by the middle of each one's corners) and drawn again in sixteen pieces along the road, each its shapes in one mesh and its signs and windows on one picture, so what's out of
@@ -6151,6 +6166,25 @@ post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs
 - **Thin pipes, rails and bare limbs are drawn with `K.plain`.** `tri` makes up the colour of a face that looks down, and on a sloping one, or inside a pipe's open end, that came out lavender.
 - **Hey Moorooka's street picture** (`moorooka-ai/scene/shoot.cjs`) wasn't taken again: its camera stands by this corner, so the new trees and pole will be in it, and the page sits its jokes on the sign by hand.
 - **How much it draws:** over 10 views from the vet to Moorooka Central, 567 things to draw before and 570 now, 2.15 million triangles before and 2.19 million now, and 5 MB more of pictures. The town opens in the same time.
+
+## Moorooka: 218 to Bracken Street, both sides (24 December 2026)
+
+The last 110 m of the 400 Ash asked for (above, "Beaudesert Road's shops, up close"): 218, the flats at 222, 226, 230 and 232 on the east side, the five houses between Hansen and Dora Streets on the west, the bus shelter, and
+the garden down the middle past the big fig. It was the survey's plain boxes and round trees. It's all in `moorooka-bracken.mjs`, one of `MOO_PIECES`, drawn with the same kit as the shops (`KIT`, `moorooka-strip.mjs`).
+
+- **What it's from:** Street View, September 2026: fourteen pictures from the lanes on the east side, each camera placed against the survey first. The corners, eaves and ridges of 226, 230 and 232, and the trees, poles and gates,
+  are each where the same thing is in two or three pictures, which agree to a few centimetres. The west side's own lanes were last pictured in October 2024, so it was drawn from across the road,
+  with its houses on the survey's own outlines (218 and 222 are too).
+- **What that showed:** for a house, the survey's outline is the edge of the *roof*. The walls stand 1.2 to 1.8 m inside it.
+- **The model's road is 2 m wider on the west than the real one,** so that side's fences, trees and shelter stand 2.3 m further back than they measure, and the footpath keeps its real width.
+- **Guesses:** 218 past its gable, the backs of the houses, and some of their side windows.
+- **Two ways to measure:** `s` is metres down the road from the Breeze's end and `o` metres east of the middle of the southbound side (`SO`). Each house has its own line as well (`H222`, `WC` and so on), as the shops do.
+- **It starts at the Breeze's gate** (`GATE`), where the model's own footpath stopped 11 m short of the new one, and goes round into Bracken, Dora and Hansen Streets (`bands`, from stations across each corner). `floor` stands you on all
+  of it and up the drives, and `walls` has the houses, fences, trunks and poles. Move them together.
+- **`town.json`: moved or added, never deleted.** Six cars are new at the end of the list, one that stood on Hansen Street's corner is in a drive, and the fence beside 222's drive has no length, as the real one's drawn here.
+- **Ten front fences** in `MOO_LITE` have `strip: true`, so their old panels aren't drawn over these.
+- **Each house's walls are painted only as fine as they need to be** (`fine`, 22 to 36 dots to the metre). The first go was finer all over and weighed twice as much.
+- **How much it draws:** over 10 views along it, 463 things to draw before and 466 now, 2.12 million triangles before and 2.15 million now. On a phone, 200 MB of pictures before and 208 MB now.
 
 ## Inverloch: the industrial estate (24 December 2026)
 
@@ -6224,17 +6258,74 @@ Rod walked round the middle of town with his phone and sent a list of fifteen pl
 Inverloch yet and add them". They're being built from those photos, worst first. None of the photos is in the repo.
 
 - **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
-  So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), and Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`).
+  So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`), the front of the primary school with its
+  car park (`inverloch-school.mjs`), and the BP with the flats behind it (`inverloch-bp.mjs`).
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
   3 m back from the street, so its outline in `town.json` was set back too, and `tools/inverloch/road-lines.mjs` and `kerbs.py` were run again (nothing moved but the stamp).
-- **Colours are the photos' own.** `paint` works the town's midday light back out of them. A wall gets about a third of the light the ground does and the picture's tone curve darkens it again, so a hex read off a photo comes out far too dark if it's
+- **Colours are the photos' own.** `paint` works the town's midday light back out of them. A wall gets about a fifth of the light the ground does and the picture's tone curve darkens it again, so a hex read off a photo comes out far too dark if it's
   used plainly. Undersides are lit as walls (`under`), or the light off the grass turns them green.
 - **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
-- **Guesses:** the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
+- **The primary school:** two dark block buildings on the outlines the town had, the yellow front folded in plan (`FOLDS`), and two ramps you can walk up (`K.floor`), cut into sloping land. Its car park (`Primary school` in `tools/inverloch/lots.py`) is 22 m of gravel by
+  the building. The asphalt one there ran on another 20 m behind the police station, past a fence, where the photos have trees: OpenStreetMap's outline does that. `spare` in `lots.py` keeps the cars in every other car park as they were.
+- **The BP:** the model had made up a petrol station at the same corner (`b3` in its code: a canopy turned the wrong way, and pumps). `globalThis.anOwnServo` leaves it out, a change to the built model by hand like `anOwnRamp` (`?v=43`). The clearing carries `roads: true`,
+  so the asphalt lanes through the forecourt go as well. The concrete slopes up to the two streets (`slope`), and the kerbs' own module lays the kerb flat across each way in once it finds paving there. The ground picture's grass and concrete follow the new outline
+  (`YARD` in `tools/ground/inverloch/reserve_lawn.py`), and the footpath in `invCentreFootpaths` goes round the garden. The five cars are in `lots.py`, as car parks with nothing laid.
+- **Guesses:** the back of the BP's shop and of the flats, the far sides of the school,
+  the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
-- **Kept light:** sixteen pieces to draw however many places there are, a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
+- **Kept light:** sixteen pieces to draw however many places there are (58,000 triangles for these five, about 3% of what the town draws, and a quarter of the leaves fewer on a phone), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
+
+## Moorooka: Woolworths' front, up close (24 December 2026)
+
+Ash, with a picture from his phone: "Do here. Near post office, there is maybe a bws here?" Between the post office's car park and the clinics, Moorooka Square was a long pale wall with signs stuck on it. It's in `moorooka-strip.mjs`
+now: `squareSouth`, `squareEntry`, `squareNorth` and `squareGround`.
+
+- **What it's from:** Street View, September 2026, from 8 spots on both sides of the road, each camera placed against the survey first, then every corner, sill, post and sign from two or more of them, so mostly good to 5 to 10 cm. What
+  you can't see from the road (behind the car park's wall, inside past the doors) is left plain.
+- **BWS is real, but it's inside,** by Woolworths, with no sign on this side in September 2026. Its name is on the tall sign at Durack Street, which was already here. So there's no BWS front. The GPS knows it, as BWS Moorooka Square (there's
+  another on Tarragindi Road), and Brumby's Bakeries, Sushi Guru and Barra Boys, all inside too: `inside: true` in `sqFronts` gives a place to the GPS with no tag, card or front.
+- **South to north** (`SQR`'s numbers: `x` along the front from the car park's corner, `o` out to the road, heights measured in metres above the sea and drawn 0.25 lower, `Y`): the car park with its driveway, island and pay board; FreeChoice, the
+  tobacconist, under a flat awning on hangers; Botanicafé in the corner; the way in, under a folded roof on steel posts with the name on a curved concrete band; a shop being fitted out, with a plywood door behind cones and tape;
+  a wall of doors; the fire hydrants behind a brick wall; a street tree and the way up to the clinics.
+- **The model's own front is out** along here (`anOwnFront`, `anOwnRing`), by `tools/moorooka/square_front.py model`, which patches `moorooka-model.js`: run it again if that file's built again. Without the shops file it draws its own as before.
+- **The kerb** ran straight across the car park's driveway. Two lengths of it are out (`sqKerb`, in `ownKerb`) and it dips to the gutter over its last metre.
+- **The doctor** is at the foot of the Medical Hub's steps now. He was 28 m south of them, outside what's really a blank wall of doors.
+- **`town.json`:** a street light moved to where it stands, and two parked cars added at the end of the list.
+- **Names are plain lettering, not logos.**
+- **How much it draws:** 6,400 triangles, 7 small pictures (2.4 million dots in all) and at most 8 more things to draw. Nothing loads after the town opens.
+
+## Moorooka: cleaner concrete, and versions on its map (24 December 2026)
+
+`tools/moorooka/groundwork.py` patches the model (`?v=112`); if the file clashes with main, take main's copy and run it again.
+
+- **The curly pencil lines on driveways and footpaths are gone**, as in Inverloch (#1382). They were meant as "the odd crack". The road still has its own: Inverloch kept its road's, and Ash hasn't said about Moorooka's.
+- **`town.json`, `height.png`, `ground.webp` and `ground-1k.webp` (a phone's) have a `?v=`** in Moorooka's line of `TOWNS`, the start of each file's SHA-256, as Inverloch's are. **After changing any of them, run
+  `python3 tools/moorooka/versions.py`.** The test fails if you don't. The blocks in `surface/` and `detail/` have none: a phone may show an old one beside a new one for up to 10 minutes after an update.
+- **`tools/flicker/poke.js` and `doubles.js` take a town** (`moorooka`), as `check.js` does. Without one they look at Inverloch, as before. `poke.js` ends with everything added up by what meets what. `doubles.js` compares
+  Moorooka's surveyed buildings with each other too, and used to read shapes with shared corners wrongly, in both towns. The first lists for Moorooka are in #1571.
+- Test: `tools/test-inverloch-moorooka-ground.mjs`.
+
+## Moorooka: planes and helicopters on real ovals (24 December 2026)
+
+Ash: "Spin up lots of agents to assign work not done yet". This was the first job in the plan. The day's plane, two helicopters and golden helicopter stood on a list of eight "ovals",
+and none was one: one was inside a house on Beckford Street, one in the middle of Bellhurst Outlook, one off the edge of the map.
+
+- **Where they stand now:** four of `town.json`'s `pitches`, off Goburra Street, Beaudesert Road (across from Keats Street), Fairlie Terrace and Assembly Street. `MOO_OVALS` in `app.html` has the clearest spot on
+  each, and `mooDayRides(day)` puts one of the four rides on each oval. The helicopters' spots are 24 m or more from any building, tree, fence or road, and the plane's 35 m off Goburra Street and 16 m off Beaudesert Road.
+- **The plane** takes Goburra Street and Beaudesert Road in turn, so it's never where it was the day before. They're the only two with 120 m of clear grass ahead and 10 m each side (its wings reach 5.2 m).
+  Fairlie Terrace has 92 m before the shrubs, and Assembly Street 115 m between tall trees.
+- **Why 120 m:** by the app's own sums it's off the ground after 54 m with the stick full up, 90 m at 60% and 108 m at half. Flown in a test browser from the oval off Beaudesert Road: 54 m, and 26 m up by 120 m; at 60%, 91 m.
+- **The other golden helicopter** (`townCar` stands one somewhere different each visit) went 18 m beside any plane or helicopter, which could be right by a tree. Moorooka has its own open spots for it now (`roam`).
+- **Didn't move:** the plane in Alexander Park, the golden plane, and the helicopter off School Road.
+- **Measured from** `town.json`, with every tree at its widest, and against everything the model and the app draw there on Medium. **Not checked:** photos, or what's played on these fields. The streets are the nearest
+  named public ones in the town's map; Fairlie Terrace is 228 m from its oval and Assembly Street 142 m.
+- **Before you change it:** keep the strip in front of the plane clear of anything solid. Off Beaudesert Road that's 10 m each side of a line from (-283, 364) to (-280, 244), and off Goburra Street from (-1404, 1580) to (-1333, 1483).
+- **Two more ovals could be used** if the ground's own data is tidied: `town.json` has yard fences right across the cricket ovals off Shaftesbury Street (24 pieces) and Elmes Road (18). Without them a helicopter
+  fits at (1501, -1385) and (-1337, 1380).
+
+`tools/test-inverloch-moorooka-ovals.mjs` runs a year of days: each ride on the map, on a sports ground, 12 m from anything and 25 m from a court; the plane's strip clear; and the right street on each.
