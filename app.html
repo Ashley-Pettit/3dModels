@@ -21665,10 +21665,19 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invOceanViewCourt8(T, m, BS.B.THREE);
         // Fly: up and back from where you're standing, so the same spot stays in view. Walk: down to the ground you're looking at.
         if (inv && m.addParts) invCuttrissSuperiorVillas(T, m, BS.B.THREE);
-        const walkFromHere = () => { const cp = Math.cos(F.pitch), d = [-Math.sin(F.yaw) * cp, Math.sin(F.pitch), -Math.cos(F.yaw) * cp]; let x = F.pos.x, z = F.pos.z;
+        // No further ahead than the tilt Free view opens at (-0.69): tilted up from there the middle of the view runs off, and 20 degrees up put you
+        // 293 m past where you stood (Ash, 24 December 2026: "free view into explore jumps too far forward")
+        const walkFromHere = () => { const tilt = Math.min(F.pitch, -0.69), cp = Math.cos(tilt), d = [-Math.sin(F.yaw) * cp, Math.sin(tilt), -Math.cos(F.yaw) * cp]; let x = F.pos.x, z = F.pos.z;
           if (d[1] < -0.05) for (let t = 0; t < far; t += Math.max(5, t * stride)) { const px = F.pos.x + d[0] * t, pz = F.pos.z + d[2] * t; if (F.pos.y + d[1] * t <= ground(px, pz) + 1) { x = px; z = pz; break; } }
           x = bsClamp(x, inner[0], inner[1]); z = bsClamp(z, inner[2], inner[3]);
-          return { x, y: ground(x, z) + F.eye, z, yaw: F.yaw, pitch: -0.04 }; };
+          return { x, z }; };
+        // on foot on clear ground a third short of there (60 m at most), so what you were looking at is in front of you and not under your feet, but
+        // never back past where you stood (H). Nowhere clear near it (the middle of a big building, the sea): back towards you a bit at a time,
+        // then on to the middle
+        const landHere = (here, H) => { const ax = F.pos.x, az = F.pos.z, far = Math.hypot(here.x - ax, here.z - az), short = Math.min(far * 0.35, 60, H ? Math.hypot(here.x - H.x, here.z - H.z) : 60);
+          const near = f => { const k = far ? f / far : 0; return T.car?.walkSpotNear?.(ax + (here.x - ax) * k, az + (here.z - az) * k, F.yaw); };
+          let c = null; for (let f = far - short, step = Math.max(30, far / 20); !c && f > -step; f -= step) c = near(Math.max(0, f));
+          c ||= near(far) || here; return { x: c.x, y: ground(c.x, c.z) + F.eye, z: c.z, yaw: F.yaw, pitch: -0.04 }; };
         if (inv && m.addParts) invFloridaAvenue55To59(T, m, BS.B.THREE);
         if (inv && m.addParts) invPearsallsRoad40West(T, m, BS.B.THREE);
         // Explore mode (Ash, 16 November 2026: "Instead of walk/fly call this explore mode. Typically the person is walking and can turn on
@@ -21677,16 +21686,15 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invPaperbarkPlace34(T, m, BS.B.THREE);
         const toMode = (walk, back) => { T.driveHide?.(); if (walk === T.walk) return;
           if (!walk) { const inIt = T.car?.hold?.(); F.home = { x: F.pos.x, z: F.pos.z, yaw: F.yaw, pitch: F.pitch, veh: !!inIt }; setMode(false, above(F.pos.x, F.pos.z, F.yaw)); return; }
-          // Free view back to Explore puts you on foot where the Free view is: on clear ground at the middle of the view, facing the way it
-          // faces (Ash, 20 December 2026: "Let's make it so if I'm in explore and I press free view I teleport there"; it used to take you back
+          // Free view back to Explore puts you on foot where the Free view is: on clear ground just short of the middle of the view, facing the
+          // way it faces (landHere; Ash, 20 December 2026: "Let's make it so if I'm in explore and I press free view I teleport there"; it used to take you back
           // to where you stood). Back where you were, in what you were in, if the view is still over it (within 25 m) or hasn't moved from
           // the start, and always for back (the GPS and Drive me there, which carry on from where you stood)
           { const H = F.home, here = walkFromHere();
-            if (!back && !T.atStart?.() && (!H || Math.hypot(here.x - H.x, here.z - H.z) > 25)) { const c = T.car?.walkSpotNear?.(here.x, here.z, F.yaw) || here;
-              setMode(true, { x: c.x, y: ground(c.x, c.z) + F.eye, z: c.z, yaw: F.yaw, pitch: -0.04 }); return; } }  // (setMode leaves any car you were in where it is)
+            if (!back && !T.atStart?.() && (!H || Math.hypot(here.x - H.x, here.z - H.z) > 25)) { setMode(true, landHere(here, H)); return; } }  // (setMode leaves any car you were in where it is)
           if (F.home?.veh && T.car?.held?.()) { F.home = null; setMode(true, null); T.car.unhold(); return; }  // (back in what you were in, as you left it)
           const H = F.home; F.home = null; const w = H ? { x: H.x, y: ground(H.x, H.z) + F.eye, z: H.z, yaw: H.yaw, pitch: H.pitch } : T.atStart?.() ? T.firstWalk() : null;
-          setMode(true, w || walkFromHere()); };
+          setMode(true, w || landHere(walkFromHere())); };
         T.toMode = toMode;  // (Settings' tutorial, and the GPS: back to Explore from Free view)
         if (inv && m.addParts) invWonthaggiRoad7173(T, m, BS.B.THREE);
         // a race's grid (townRace): out of anything, on your feet beside your place (out of Explore mode), then into a standard car on it
@@ -26835,6 +26843,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Free view to Explore: a shorter jump", "Press Free view, move or tilt the map, then press Explore: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", 39.2, 19.9, -1.72, 0.0],
     ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", 39.2, 19.9, -1.72, 0.0],
     ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", 39.2, 19.9, -1.72, 0.0],
     ["People walk on the paving", "People walking past the shops had their feet down in the concrete where the paving is laid over the ground: outside FoodWorks, along Reilly and Williams Streets and at about 150 places in town. They walk on top of it now", -111, -434.5, 0.888, -0.1],
@@ -27201,6 +27210,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Free view to Explore: a shorter jump", "Press Free view, move or tilt the map, then press Explore: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", 5754.2, -13194.7, 0.292, -0.05],
     ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", 5754.2, -13194.7, 0.292, -0.05],
     ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", 5754.2, -13194.7, 0.292, -0.05],
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. The words under the name change every few seconds, right through to Nearly there", 5754.2, -13194.7, 0.292, -0.05],
@@ -27304,6 +27314,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Free view to Explore: a shorter jump", "Press Free view, move or tilt the map, then press Explore: you land nearer to where the view was, with what you were looking at in front of you, and tilting up no longer sends you off across town. Try it over a big building: you land outside it, a metre or more off the wall", -168.7, -278.9, 0.265, -0.05],
     ["Beaudesert Road's lines", "The lines are where the aerial photo has them now, all the way from Ipswich Road to the overpass. Gone: the stray bits of give way line in the middle of the road and the fat dashes that sat crooked on the bends. New: stop lines and crossings at the lights, proper turn arrows, dashes across the gaps, give way lines at the side streets, and wide soft bars on the median where it had a zebra crossing look. You're by the lights at Durack Street", -200.2, -477.7, 2.963, -0.1],
     ["On a computer: Emote and Chat are top left", "Beside Settings and Invite, not in the middle at the bottom. Press T: the emotes open under them. Chat shows when someone's near, or when you're in a car with someone in town. Phones are as they were", -168.7, -278.9, 0.265, -0.05],
     ["Start in: On foot or Sky view", "Reload the page: the start card's two choices are called On foot and Sky view now. They do what Explore and Free view did", -168.7, -278.9, 0.265, -0.05],
@@ -81216,7 +81227,8 @@ float anNoise(vec2 p) {
       return null;
     };
     // clear ground to stand on at or near a spot (Free view back down to Explore lands you on it: toMode)
-    C.walkSpotNear = (x, z, heading) => { const ok = (px, pz) => walkClear(px, pz) && !groundSolid(px, pz); if (ok(x, z)) return { x, z };
+    // (a metre off any wall, not in the house you can go into, and by the walls themselves in Moorooka and Logan too, not just the points in them)
+    C.walkSpotNear = (x, z, heading) => { const ok = (px, pz) => walkClear(px, pz) && !groundSolid(px, pz) && !((T.invStatic || T.footWalls)?.depth(px, pz, 0, 0, 1) > 0) && !T.openHouse?.holds(px, pz); if (ok(x, z)) return { x, z };
       for (const r of [1.5, 3, 5, 8, 12, 20, 32]) for (const turn of [0, Math.PI, Math.PI / 2, -Math.PI / 2, 0.78, -0.78, 2.36, -2.36]) {
         const px = x + Math.sin(heading + turn) * r, pz = z + Math.cos(heading + turn) * r; if (ok(px, pz)) return { x: px, z: pz }; }
       return null; };

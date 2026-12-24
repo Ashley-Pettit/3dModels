@@ -4587,6 +4587,28 @@ parked car or off the model (the same checks as Unstick). Any car you were in is
 Checked at iPhone 13 size in all three towns: up and straight back down puts you on the same spot; moving the map 300 m and pressing
 Explore lands you within 2.3 m of the middle of the view, on foot, on clear ground, and walking works after.
 
+**A shorter jump (24 December 2026).** Ash: "free view into explore jumps too far forward, make it less but ensure it continues to avoid
+going inside buildings". Two things sent you too far. You landed right on the middle of the view, so what you were looking at was under your
+feet or behind you. And tilting the view up runs its middle off towards the horizon: 20 degrees up from where Free view opens put you 293 m
+past where you stood, 30 degrees up 775 m. Now, in every town:
+
+- `walkFromHere` never looks further ahead than the tilt Free view opens at (-0.69), however far up you've tilted. Only tilting up, then
+  pressing Explore, takes you back where you were.
+- `landHere` puts you a third short of that, 60 m at most, but never back past where you stood. To change how far you go, change its 0.35 and 60.
+- `T.car.walkSpotNear` keeps you a metre off any wall (it was 35 cm), goes by the walls themselves in Moorooka and Logan (`T.footWalls`), and
+  stays out of 1 Albatross Drive. Nowhere clear within 32 m (a big shopping centre, the sea): back towards you a bit at a time. It used to give up
+  and leave you in the building.
+
+| How far ahead of the camera you land (Inverloch, middle of 60 goes) | before | after |
+|---|---|---|
+| 40 m up, as Free view opens (40 degrees down) | 50 m | 33 m |
+| 40 m up, tilted to 11 degrees down | 196 m | 33 m |
+| 190 m up, as Free view opens | 231 m | 174 m |
+| 190 m up, tilted to 20 degrees down | 521 m | 171 m |
+
+Aimed straight at buildings 7,560 times over the three towns: 121 landings were inside one or hard up against its wall before, none now. Not tried on a phone. No listener, fetch or DOM change.
+Test: `tools/test-inverloch-free-view.mjs`.
+
 ### The boat ramp, straight (20 December 2026)
 
 Ash: "The grey thing is not straight". The model's own boat ramp (`v3`, called for -38.63578, 145.73393 in the landmarks build)
