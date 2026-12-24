@@ -6343,3 +6343,39 @@ Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards fill
 - **Addresses that aren't where the sign is:** Moorooka Hyundai, Nissan and Suzuki all give 917 Ipswich Road, and Westpoint gives 1020, the same as Salters. The cards say what the businesses say. The signs weren't touched.
 - **Changed since:** Moorooka Dental Care's card said to ring because its hours didn't agree. Its own page and Queensland Health now do, so it has them.
 - **To check them again:** open the links. `node --test tools/test-inverloch-moorooka-shops.mjs` has the Christmas closures, by date.
+
+## Moorooka: what the GPS knows (24 December 2026)
+
+Typing "playground", "toilets" or "bus stop" in Go to only reached the address finder. Now it finds 231 more places, and before you type there's a list of each kind: Parks and playgrounds, Sport, Schools and community,
+Help and services, and Getting around, under the popular places, places to eat and shops.
+
+- **`moorooka-gps.mjs`** is the list, with the other words each place is found by. `POPULAR` is the order of the popular places: those that are shops (Woolworths, BWS) stay where `MOO_FRONTS` has them, and are named there by the
+  GPS's own name for them. `quiet` ones come up when you type, not before. Bus stops, taps and bike racks (`ask`) only come up when you type one of those words: 171 of them would crowd out everything on Beaudesert Road.
+- **Where from:** the parks and what's in them, Brisbane City Council's page for Moorooka's parks (and its pages for Yeronga, Yeerongpilly, Annerley and Salisbury). Toilets, taps, bike racks and the bus stops' names, Council's open
+  data in `moorooka/council/parks.json` (30 November 2026) and `street.json` (2 December 2026), CC BY 4.0. Where the stops and stations are, the town's own data (`busStops`, `stations`). The rest, each place's own page:
+  police.qld.gov.au, Council's pages for the community centre, the archives, the pool and the tennis courts, Communify (The Social Space), C&K, Souths Rugby, SportUP (the soccer pitches), and Moorooka Presbyterian (it meets in
+  St Brendan's Church). All read on 24 December 2026.
+- **True now, and will change:** Moorooka Station has been shut since 2 March 2026, till late 2027, while it's rebuilt for Cross River Rail (Translink, 3 December 2026). Its line says so, and to take the 19 bus. The stop on the
+  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road is the mosque.
+- **Where Jump stands you** (`look`): on the ground, outside, at least 0.6 m off the traffic, not on a private lot, with nothing solid within 40 cm. `tools/test-inverloch-moorooka-gps.mjs` checks the map part with no browser.
+  **After building anything near one, run `tools/moorooka/spots.cjs`** (about a minute): it stands on them all in the town and names any that something's now in the way of. It found one the day it was written, a bus stop that 218 to
+  Bracken Street had put a power pole beside.
+- **To see a spot as a player would, stand there first** (`T.standAt`), then let some frames go: the houses, shops and trees come in round the player, not the camera.
+- **Search order**, as in Inverloch: the exact name, then whole words, then beginnings, then nearest. Accents and apostrophes in a shop's or a street's name don't matter in either town ("botanicafe", "dominos").
+- **A guess:** which way in you'd use at a park, so the pin is where the way in looks to be. The parks' playgrounds, courts and memorials weren't all in the model when this was written.
+- **Left out:** Bill Moore Park (no way to it by road on this map), Assembly Street Park (the way there stops 150 m short, at the map's edge), the station's toilets (shut), servos' toilets (Council's names for them are out of
+  date) and Tarragindi's bowls club (closed for good).
+- To add one: a line in `PLACES`, raise the `?v=` in `app.html`, `node --test tools/test-inverloch-moorooka-gps.mjs`, then `spots.cjs`.
+
+## Moorooka: short links (24 December 2026)
+
+`https://moorooka.prime3d.au/moorooka-vet` opens the town standing out the front of the vet, facing it, and shows a picture of it when it's shared, as Inverloch's links do. They work at prime3d.au and on GitHub Pages too.
+
+- **`tools/moorooka/links.json`** is the list: each link's address, its name and words, and where it stands you. **`tools/moorooka/link_pictures.cjs`** takes each picture from that spot and writes `local/moo/places.json`, which
+  `build.py` makes the pages from. Change `links.json`, not `places.json`, then run the script for that link, or with `words` if only the words changed (no browser needed).
+- **After changing how a place looks, take its picture again:** `node tools/moorooka/link_pictures.cjs <served build> <link>`. With no names it takes every link that's in. How to serve a build is at the top of `open_town.cjs`.
+- **Waiting:** the station, the Clubhouse, the community centre, the two schools, the skate park, Pegg's Park, Alexander Park, the Lions Picnic Ground and Stimpson Park were being rebuilt when this was written. They're in the
+  list with `wait`, and aren't live. Once those are in, `link_pictures.cjs <served build> waiting` takes their pictures and puts them in.
+- It leaves out a link that would stand you in a wall, or with something solid within 40 cm, and says which. `spots.cjs` stands on the links too.
+- All the towns share one set of addresses, and the build stops if one's taken: Inverloch has `post-office`, `main-street`, `skate-park`, `bowls-club`, `police-station` and 26 more.
+- No private homes. Look at each picture before it goes in.
