@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { INVERLOCH, MOOROOKA, NEAR, away, hit } from "../town3d/artworks.mjs";
+import { INVERLOCH, MOOROOKA, NEAR, LEAVE, away, hit } from "../town3d/artworks.mjs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), all = [...INVERLOCH, ...MOOROOKA], flat = () => 10;
 // standing d metres out from the middle of a side, looking at it
@@ -14,9 +14,9 @@ test("the clock's eight pictures are eight different ones, each by its own artis
   const tiles = INVERLOCH.slice(0, 8); assert.equal(new Set(tiles.map(t => t.title)).size, 8);
   assert.deepEqual(tiles.map(t => t.by), ["Kathy Everitt", "Ted Smythe", "Jill Hill", "Janice Orchard", "Ivan Fell", "John Mutsaers", "Janice Orchard", "Valda Cooper"]);
 });
-test("a click from within 2 m finds the artwork in front of you, and not from further off or from behind it", () => {
-  assert.equal(NEAR, 2);
-  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.notEqual(hit([a], flat, ...look(s, 2.2)), a, a.title + " from 2.2 m");
+test("a click from within 4 m finds the artwork in front of you, and not from further off or from behind it", () => {
+  assert.equal(NEAR, 4); assert.ok(LEAVE > NEAR + 2);
+  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.equal(hit([a], flat, ...look(s, 3.9)), a, a.title + " from 3.9 m"); assert.notEqual(hit([a], flat, ...look(s, 4.2)), a, a.title + " from 4.2 m");
     assert.equal(hit([a], flat, ...look(s, 1.2, 3.5)), a, a.title + ", seen from behind you"); }
   const s = INVERLOCH[8].sides[0], [you, eye, way] = look(s, 1.2); assert.equal(hit(INVERLOCH, flat, you, eye, way.map(v => -v)), null); assert.equal(hit(INVERLOCH, flat, you, eye, [0, 1, 0]), null);
   assert.ok(away(INVERLOCH[8], you.x, you.z) < 1.3);
