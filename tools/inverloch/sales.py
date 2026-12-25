@@ -7,6 +7,7 @@ photos, no wording and no people's names; a new agency needs its colour in AGENC
 
     python3 tools/inverloch/sales.py            look up any new addresses, place every sign and write the list (and its ?v= in app.html)
     python3 tools/inverloch/sales.py --add      only place the addresses that are new in the csv: no sign that's already up moves
+    python3 tools/inverloch/sales.py --homes    only build the homes that are new in sale-homes.json, and clear the made up ones on VACANT blocks: no sign moves
     python3 tools/inverloch/sales.py --agents   only bring the agencies up to date: no sign moves
     python3 tools/inverloch/sales.py --check    only check that the list matches the csv and every sign is somewhere sensible
 
@@ -28,7 +29,7 @@ from shapely.ops import unary_union
 CHECKED = "2026-12-23"
 LATER = {a: "2026-12-25" for a in ("8 Capri Place", "8 Mangrove Drive", "27A Pier Road", "30 A'Beckett Street", "44 Lomandra Drive", "48 Cashin Street")}  # read after CHECKED: their cards say so
 STANDS = {"30 A'Beckett Street": (-378.3, -386.5, -0.132)}  # where a fence shuts off the whole front: against its street side, as an agent would (inverloch-abeckett-top.mjs, FENCES.lot30)
-VACANT = {"8 Capri Place", "8 Mangrove Drive"}  # land for sale where the town has made up a house: it gets no more detail (their listings, 25 December 2026)
+VACANT = {"8 Capri Place", "8 Mangrove Drive"}  # land for sale where the town has made up a house: it comes out (their listings, 25 December 2026; 8 Mangrove Drive is bare grass in the aerial of 13 May 2025 too)
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; T3 = ROOT / "town3d"; OUT = T3 / "inverloch-sales.json"; PLACES = HERE / "sales-places.json"; DRIVES = T3 / "inverloch-driveways.json"
 TOWN = json.loads((T3 / "town.json").read_text(encoding="utf8")); SURF = T3 / "inverloch-surface"; INDEX = json.loads((SURF / "index.json").read_text()); blocks = {}
 
@@ -110,7 +111,9 @@ NEARBY = lambda x, z: [ROADS[i] for i in RT.query(Point(x, z).buffer(12))]
 LAID = {a: [drive(h, q) for q in h["drives"]] for a, h in HOMES.items()}; FIRST = len(TOWN["buildings"]); SHEDS = packed("houses", 10); NEW = unary_union([Polygon(walls(h, p)) for h in HOMES.values() for p in h["parts"]]); PAVED = unary_union([Polygon(q) for L in LAID.values() for q, _ in L])
 GONE = [i for i, h in enumerate(SHEDS) if BUILT[FIRST + i].distance(NEW) < .8 and BUILT[FIRST + i].intersection(NEW).area > 1 and h[5] == 1]  # (sheds the town made up, where a real house goes)
 for i in GONE: BUILT[FIRST + i] = Polygon([(9e5, 9e5), (9e5 + .1, 9e5), (9e5, 9e5 + .1)])
-CLEAR = [(h[0] / 4, h[1] / 4) for i, h in enumerate(SHEDS) if i in GONE] + [(t[0] / 4, t[1] / 4) for t in packed("trees", 3) if NEW.distance(Point(t[0] / 4, t[1] / 4)) < 1.1 or PAVED.distance(Point(t[0] / 4, t[1] / 4)) < .7]  # (and trees)
+EMPTY = [i for a, at in json.loads(PLACES.read_text()).items() if a in VACANT for i, h in enumerate(SHEDS) if Polygon(at["block"]).buffer(0).contains(Point(h[0] / 4, h[1] / 4))]  # (what the town made up on blocks that are only land)
+for i in EMPTY: BUILT[FIRST + i] = Polygon([(9e5, 9e5), (9e5 + .1, 9e5), (9e5, 9e5 + .1)])
+CLEAR = [(h[0] / 4, h[1] / 4) for i, h in enumerate(SHEDS) if i in GONE or i in EMPTY] + [(t[0] / 4, t[1] / 4) for t in packed("trees", 3) if NEW.distance(Point(t[0] / 4, t[1] / 4)) < 1.1 or PAVED.distance(Point(t[0] / 4, t[1] / 4)) < .7]  # (and trees)
 BUILT += [Polygon(walls(h, p)) for h in HOMES.values() for p in h["parts"]]
 BT = STRtree(BUILT); CARS = STRtree([Point(*c[:2] / 4) for c in packed("cars", 4)]); TREES = STRtree([Point(*t[:2] / 4) for t in packed("trees", 3)])
 NAMED = [(plain(TOWN["names"][r[4]]), LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, len(r[5]), 2)]), r[3] / 10, r[0]) for r in TOWN["roads"] if len(r[5]) >= 4]
@@ -259,6 +262,47 @@ def add():
     PLACES.write_text(json.dumps(seen, separators=(",", ":")).replace("},", "},\n") + "\n"); text = packed_json(d); OUT.write_text(text, encoding="utf8"); app = ROOT / "app.html"; app.write_text(stamped(app.read_text(encoding="utf8"), text), encoding="utf8"); print(len(new), "added,", len(d["sales"]), "in all")
 
 
+def cleared(html):
+    """app.html with its line for what makes way for the homes: the trees and made up sheds where they and their drives go, and the made up houses on VACANT blocks."""
+    lat, lon = lambda z: round(-38.637 - z / 111008.5, 8), lambda x: round(145.73 + x / 87072, 8)
+    new, n = re.subn(r"(for \(const \[lat, lon\] of )\[.*?\](\) clearLatLon\.push\(\{ lat, lon, r: 0\.16 \}\); // the homes for sale)", lambda m: m[1] + json.dumps([[lat(z), lon(x)] for x, z in CLEAR]) + m[2], html)
+    if n != 1: sys.exit("app.html has lost its line for what makes way for the homes for sale")
+    return new
+
+
+def paved(html, plan): return re.sub(r"inverloch-driveways\.json\?v=\w+", f"inverloch-driveways.json?v={hashlib.sha256(plan.encode()).hexdigest()[:8]}", html)
+
+
+def turf(html):
+    """Grass over the drive, path and garden bed the town made up for those houses, up to the block's own boundary (the crossover outside it is real), and app.html asking for the new ground."""
+    seen, touched = json.loads(PLACES.read_text()), []; B, R = INDEX["block"], INDEX["res"]
+    for a in sorted(VACANT & set(seen)):
+        lot = Polygon(seen[a]["block"]).buffer(0); x0, z0, x1, z1 = lot.bounds
+        for r in range(math.floor(z0 / B), math.floor(z1 / B) + 1):
+            for c in range(math.floor(x0 / B), math.floor(x1 / B) + 1):
+                k = f"{r}_{c}"; f = SURF / f"{k}.webp"
+                if k not in INDEX["tiles"]: continue
+                im = np.array(Image.open(f).convert("RGB")); at = lambda q, o: (q - o * B) / B * R; bare = []
+                for j in range(max(0, int(at(z0, r))), min(R, int(at(z1, r)) + 1)):
+                    for i in range(max(0, int(at(x0, c))), min(R, int(at(x1, c)) + 1)):
+                        p = Point(c * B + (i + .5) * B / R, r * B + (j + .5) * B / R)
+                        if tuple(im[j, i]) != (255, 0, 0) and lot.contains(p): bare.append((j, i, lot.exterior.distance(p)))
+                if not any(d > .6 for _, _, d in bare): continue  # (done already: only the soft edge is left)
+                for j, i, d in bare: w = min(1, d / .6); im[j, i] = np.round(im[j, i] * (1 - w) + np.array([255, 0, 0]) * w)
+                Image.fromarray(im).save(f, lossless=True, quality=100, method=6); touched.append(k)
+    if touched:
+        INDEX["made"] = hashlib.sha256(b"".join((SURF / f"{n}.webp").read_bytes() for n in INDEX["tiles"])).hexdigest()[:12]; t = json.dumps(INDEX, separators=(",", ":")); (SURF / "index.json").write_text(t)
+        html, n = re.subn(r"inverloch-surface/index\.json\?v=[0-9a-f]+", "inverloch-surface/index.json?v=" + hashlib.sha256(t.encode()).hexdigest()[:8], html); assert n == 1
+    print("turfed:", ", ".join(touched) or "nothing new"); return html
+
+
+def add_homes():
+    """The homes that are new in sale-homes.json, and their drives, on the end of what's there (Ash, 25 December 2026: yes to a house at 48 Cashin Street and none on the two blocks of land)."""
+    d = json.loads(OUT.read_text(encoding="utf8")); seen = json.loads(PLACES.read_text()); have = {h[0] for h in d["homes"]}; signs = {s[0]: s[3:6] for s in d["sales"]}; rows = [{"address": a} for a in HOMES if a not in have]
+    d["homes"] += homes(rows, seen, [signs[r["address"]] for r in rows]); d["houses"] = [h for h in d["houses"] if h[0] not in EMPTY]; text, plan, app = packed_json(d), lay(), ROOT / "app.html"
+    OUT.write_text(text, encoding="utf8"); DRIVES.write_text(plan); app.write_text(turf(cleared(paved(stamped(app.read_text(encoding="utf8"), text), plan))), encoding="utf8"); print(", ".join(r["address"] for r in rows) or "none", "added,", len(EMPTY), "made up houses and sheds off blocks of land")
+
+
 def build():
     rows = list(csv.DictReader(open(HERE / "sales.csv", encoding="utf8"))); seen = json.loads(PLACES.read_text()) if PLACES.exists() else {}
     for r in rows:
@@ -279,11 +323,8 @@ def build():
 if __name__ == "__main__":
     if "--agents" in sys.argv: sys.exit(agents())
     if "--add" in sys.argv: sys.exit(add())
-    text, plan, app = build(), lay(), ROOT / "app.html"; html = app.read_text(encoding="utf8"); lat, lon = lambda z: round(-38.637 - z / 111008.5, 8), lambda x: round(145.73 + x / 87072, 8)
-    new = stamped(html, text); new = re.sub(r"inverloch-driveways\.json\?v=\w+", f"inverloch-driveways.json?v={hashlib.sha256(plan.encode()).hexdigest()[:8]}", new)
-    # what makes way for the homes: the trees and made up sheds where they and their drives go
-    new, n = re.subn(r"(for \(const \[lat, lon\] of )\[.*?\](\) clearLatLon\.push\(\{ lat, lon, r: 0\.16 \}\); // the homes for sale)", lambda m: m[1] + json.dumps([[lat(z), lon(x)] for x, z in CLEAR]) + m[2], new)
-    if n != 1: sys.exit("app.html has lost its line for what makes way for the homes for sale")
+    if "--homes" in sys.argv: sys.exit(add_homes())
+    text, plan, app = build(), lay(), ROOT / "app.html"; html = app.read_text(encoding="utf8"); new = cleared(paved(stamped(html, text), plan))
     if "--check" in sys.argv: sys.exit(0 if text == OUT.read_text(encoding="utf8") and plan == DRIVES.read_text() and new == html else "these aren't what sales.csv and sale-homes.json make: run this without --check")
     OUT.write_text(text, encoding="utf8"); DRIVES.write_text(plan); app.write_text(new, encoding="utf8"); f = json.loads(text)
     print(len(f["sales"]), "properties,", len(f["homes"]), "homes built for them,", len(GONE), "sheds and", len(CLEAR) - len(GONE), "trees out of the way,", len(text), "bytes")
