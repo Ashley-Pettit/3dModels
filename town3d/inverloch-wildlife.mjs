@@ -281,6 +281,6 @@ export function install(T, m, { van = [], grid = null } = {}) {
     // she looks at you when you're close, if you're not behind her
     const to = wrap(Math.atan2(dx, dz) - r.yaw), flat = Math.hypot(dx, dz), want = flat > .5 && flat < 6 && Math.abs(to) < 1.5 ? .92 : 0; gaze.k += (want - gaze.k) * Math.min(1, dt * 3.5); if (want) { gaze.yaw += (clamp(to, -1.25, 1.25) - gaze.yaw) * Math.min(1, dt * 6); gaze.tip += (clamp(Math.atan2(y + 1.55 - c.y, flat), -.45, .45) - gaze.tip) * Math.min(1, dt * 6); }
     const M = pose(R, t, gaze); for (let i = 0; i < M.length; i++) H.setMatrix(nv + i, M[i]);
-    const s = d < 45 ? seen(c, r.x, y + 2.02, r.z) : null, where = s ? `translate(${s[0]}px, ${s[1]}px) translate(-50%, -100%)` : ""; if (tag.hidden !== !s) tag.hidden = !s; if (s && where !== said) tag.style.transform = said = where; };
+    const s = d < 60 ? seen(c, r.x, y + 2.02, r.z) : null, where = s ? `translate(${s[0]}px, ${s[1]}px) translate(-50%, -100%)` : ""; if (tag.hidden !== !s) tag.hidden = !s; if (s && where !== said) tag.style.transform = said = where; };
   P.frame = () => { try { tick(); } catch (e) { P.frame = () => {}; tag.hidden = true; console.warn("Inverloch: Linda and the wildlife van stopped", e); } };  // (never the whole town with them)
   P.dispose = () => { tag.remove(); try { H.remove(); } catch {} }; P.at = () => R.root(Date.now() / 1000); P.routine = () => R; return P; }

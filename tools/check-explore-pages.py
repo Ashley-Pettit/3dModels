@@ -33,6 +33,11 @@ def check(site, revision):
         top = (route / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
         if top.count('id="anFresh"') != 1 or not str(head.meta.get("an-at", "")).isdigit() or top.index('id="anFresh"') > 4000:
             raise SystemExit(f"Missing the stale page check at the top of {route}")
+        # (each ask for version.json says &g=1, or sw.js takes the page for an old copy and loads it twice)
+        for asked in (route, site / "beta" / town):
+            page = (asked / "index.html").read_text(encoding="utf-8")
+            if len(re.findall(r'new URL\("version\.json"', page)) != page.count('&g=1"') + page.count("&g=1`"):
+                raise SystemExit(f"A version.json request without &g=1 in {asked} (sw.js, rescue)")
         print(f"{town}/explore verified at {revision[:7]}")
 
         for channel_route in (route, site / "beta" / town):
