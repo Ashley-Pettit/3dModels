@@ -5731,13 +5731,13 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
   cars and buildings. (Ash, later that day: "right now its hard to know which of 2 properities are for sale". They'd been put a set way in from the kerb and moved along for a clear spot: 49 of
   the 108 were on their own block, and four on Lomandra Drive and Treadwells Road were over 100 m off.) A unit behind another house has its sign at the street. It writes
   `town3d/inverloch-sales.json` and its `?v=`. **To update it, change the csv, set `CHECKED` and run it again.** After 45 days the card says the list is getting old.
-- **The number on each board** is on one 1024 x 768 drawing, with room for 110: past that, make `SHEET` taller.
+- **The number on each board** is on one 1024 x 896 drawing, with room for 130: past that, make `SHEET` taller.
 - **In the agents' colours** (Ash, 25 December 2026: "With the property listings they are all pink in Inverloch atm. Use a colour that matches the agent, update the sign and the top down icon"). `sales.csv`
   says who each is listed with (read that day from each listing's page): Ray White 51, Stockdale & Leggo 29, Barry Plant 11, @realty 10, Area Specialist 4, and one each with eXp Australia, Independent Estate
   Agents and For Sale By Owner. `AGENCIES` and `LOOKS` in `inverloch-sales.mjs` give the colours, taken from their own sites and logos; the last three agencies' are black, so they share one. A new agency needs a line
   there. After changing only an agency, run `sales.py --agents`: it moves no signs. (`sales.py --check` already said some signs would move, before this.)
   Where pins overlap from high up, `pins()` keeps their tops a tenth of a pin apart so two colours never flicker. A list that doesn't say who each is with, Moorooka's, stays pink.
-- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one: the band in the agency's colour, no logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
+- **The board** (`town3d/inverloch-sales.mjs`) is our own plain one: the band in the agency's colour, no logo. They're all one part. You walk through the posts: nothing new to get a car stuck on.
 - **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
   it lets the mouse go, so the link can be clicked (`MENUS`).
 - **In Free view too** ("Sky view" on the switch; Ash, 24 December 2026: "in inverloch if i tap a for sale sign whilst im within 15m open it up even in free view. Leave explore how it is", and later that day
@@ -5748,6 +5748,12 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
   Their taps are listened for only with the layer on and in Free view, passively, and nothing happens under a thumb.
 - **Clicks in Inverloch** were worked out for a 50 degree view when its is 60, as its model has no `fov()`: off the middle of the screen they landed about a quarter too near it. `m.fov` is set from
   the model's own camera now, which puts right click to walk, shops, and players' name tags as well.
+
+- **Six more** (Ash, 25 December 2026: "Yes" to signs for the listings the daily Worker found that had none; `tools/listings-worker/`). 8 Capri Place, 8 Mangrove Drive, 27A Pier Road, 30 A'Beckett Street and
+  44 Lomandra Drive are Stockdale & Leggo's, 48 Cashin Street is Homes & Acreage's (black, as its logo is). `sales.py --add` places only what's new in the csv, so none of the 108 moved. **No sign:** 1 Bass Highway
+  (its number isn't in Vicmap's addresses, so where its 2 ha are would be a guess) and Lot 2 PS421374 Boundary Road (about 4 km past the edge of the map). 8 Capri Place and 8 Mangrove Drive are vacant land where
+  the town has a made up house (`VACANT`: it gets no more detail), and 48 Cashin Street's five-bedroom house isn't in the town. 30 A'Beckett Street has a paling
+  fence across its front, so its sign stands against the street side of it (`STANDS`). These six were read on 25 December, and their cards say so (`LATER`).
 
 ### Their houses, in a little more detail (23 December 2026)
 
@@ -6235,7 +6241,7 @@ Ash, of a plan to bring more of Moorooka up to this: "Start with more work on th
 post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs` now: `vetHouse` and `vetGarden`, `postOfficeRow` and `postGround`.
 
 - **What it's from:** Street View, September 2026: 20 pictures, each camera placed against the survey first, then every corner, sill, post and sign from two or more of them, so mostly good to 5 to 10 cm. Durack Street's newest
-  pictures are October 2024, so they weren't used, and **the vet's back is plain** (the weatherboard rooms, from what shows over the roof and down the side).
+  pictures are October 2024, so its back and the car park beside it came later, below.
 - **The vet** (`VET`'s numbers: `x` along the front from Durack Street, `o` out to the road, `y` metres above the sea): render over a brick base with bricks showing through, tiled gables and a hood, small paned windows, the
   porch's arch and parapet, the louvred shutters and the Vet sign on the far end, the white room at the back. `cottageWindow`, `tiled`, `barge`, `brickBand` and `patch` would do another cottage.
 - **Its corner:** the ramp with its rails (you walk up it: `rampAt` is both what's drawn and where you stand), both footpaths, the dry grass up to the kerb (`KERB_V`, `kerbD`), mulch, rows of strappy plants, the clipped shrubs, the
@@ -6256,6 +6262,28 @@ post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs
 - **Thin pipes, rails and bare limbs are drawn with `K.plain`.** `tri` makes up the colour of a face that looks down, and on a sloping one, or inside a pipe's open end, that came out lavender.
 - **Hey Moorooka's street picture** (`moorooka-ai/scene/shoot.cjs`) wasn't taken again: its camera stands by this corner, so the new trees and pole will be in it, and the page sits its jokes on the sign by hand.
 - **How much it draws:** over 10 views from the vet to Moorooka Central, 567 things to draw before and 570 now, 2.15 million triangles before and 2.19 million now, and 5 MB more of pictures. The town opens in the same time.
+- **Its back, and the car park beside it** (`moorooka-vet-back.mjs`, 25 December 2026, in place of a guess and of the survey's box at 107). From Street View on Durack Street: three spots in October 2024 and one in April 2024.
+  Nothing newer has been taken there, and Ash said "Yes if nothing better" to using it. Beaudesert Road's, September 2026, show the same building over the roofs. The deck, its sails and the long roof are off Google's picture from
+  straight above, marked 2026. Each camera was placed against what was measured already, then most corners came from two of them: the vet's back, the green room, the lane and the stair are good to about 0.15 m, the childcare centre's far
+  parts to 0.3 to 0.5. `x`, `o` and `y` are the vet's own numbers.
+- **The car park is under the childcare centre (107), not beside it.** The model had a plain white box standing on the ground right where it is. You walk or drive in off Durack Street, past the garage, round the columns and back along the
+  vet's red base to the lane's end. The court at (-279, -473) is next door's.
+- **Its floor** is `concrete(x, o)`: level by the vet, as measured, then falling 4.7 cm a metre to the west, where the town's street is about 0.35 m lower than the real one (the real floor falls about 3). What's drawn and where you stand
+  both ask it. `up` lifts it just clear of whichever ground is showing.
+- **The view from behind a car stays under the building, and out of its rooms.** It rides 3 m up and 8 m back, and there's 2.2 m under there, so it came out through the deck, or into the garage. A piece can give back `lid(x, z, car)`: how
+  high the view can be at a spot, -Infinity where it can't be at all, or null. `underRoof` in `app.html` asks, only for the view from behind a car.
+- **107's two shopfronts on Beaudesert Road are the model's own guess, drawn again just as they were** (`front`, on the survey's outline), as the box went. So is the fence between it and the vet, but it stops at the car park now.
+- **The view the town opens on is to stay as it is,** so two things that are really there are left out: the timber power pole by the kerb at -9.35, -18 and the street tree at -9.95, -30 (the vet's numbers). Both would show to the left of
+  the joke sign. For the same reason the tall shrubs in the car park's garden stand 0.6 to 0.8 m further from the street than they do.
+- **On High a round tree stands in front of the bins:** the survey's tree 10481, at (-245.75, -460). It isn't in the pictures (the vet's clipped bush is there), and Medium, which most phones get, doesn't draw it. It's left because it shows in the view the
+  town opens on, on a computer. To take it out, add `[-245.75, -460]` to `T.hideTrees` in `install` and hand the list to `m.setRemoved`: every other tree keeps its shape. `ownTree` would change them, as a tree's shape goes by its place in
+  the list.
+- **The strip still takes the random numbers its old back used** (the two short loops at the end of `vetHouse`), so every tile and plant drawn after it is where it was. Leave them.
+- **Guesses:** how the bays go beyond the two rows you can see from the street, every column but the first, the last pier, the far walls and the door and window in them, the inside of the garage, the windows round the wing's back, and how it
+  all looks from the neighbours' side. The four small signs on the vet's red base and the notices on the two thin walls can't be read in the pictures, so they have no words.
+- **The kerb** across the driveway is its own (`ownKerb`), low from -46.5 to -35.45. The model's starts again at -46.5 and slopes up by itself. `town.json` still has the old vet's driveway at (-254, -453.3), which isn't there now: a whole
+  kerb is drawn over it, 12 mm proud, until `kerb_drops.py --write` is run, which takes it out.
+- Test: `tools/test-inverloch-moorooka-vet-back.mjs` (a car fits in and out, its view stays out of the walls, the floor has no steps, nothing shares a spot).
 
 ## Moorooka: 218 to Bracken Street, both sides (24 December 2026)
 
@@ -6389,7 +6417,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
   (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), the front of the arcade's building, all seven shops of it
   (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above), the netball courts and pavilion (`inverloch-netball.mjs`, under "the netball pavilion, and the courts" above), and the skate park's corner and front
-  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front, so those are as they were.
+  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre and the cafe's side are in (below), the rest are still to do.
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
@@ -6424,6 +6452,12 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   switch can't turn them off. The seven shops came out 52 m long and the map has 49 between Reilly Street and the empty block, so what's west of the arcade is a tenth narrower than life (`X`). The kerb in the town is a metre nearer the
   shops than the real one, so the verandah is 2.5 m deep at its narrowest, not 3.3. TerryWhite's doors are set back under the corner, so Reilly Street's wall and its noticeboard end 2.8 m further up. Zen Nails Design stands where the town had a general store
   (a guess from Street View). The pharmacy's posters are our own, phone numbers are left off, and the front doors stand open.
+- **The childcare centre and the side of Cafe Al Mare, Williams Street** (`inverloch-childcare.mjs`, `inverloch-almare.mjs`, 25 December 2026, with 13 photos Rod took the day before. They aren't in the repo). Ash: "Dad just sent me two things in WhatsApp. Build plz".
+  - *Lined up:* the childcare centre's photos agree to about 1 px, on OpenStreetMap's outline. The cafe's agree to about 3, and the depth of the block building behind it is partly a guess. `at(a, b)` is metres west along the centre and metres south of its porch.
+  - *The cafe was 7 m too far back.* It stands on the footpath, in line with the centre's fence, so `FRONTS.cafe` in `inverloch-williams.mjs` moved, and the footpath with it (`west` in `invCentreFootpaths`). The three bays and the apron drawn there are one driveway now.
+  - *The people:* only the walks along that footpath were laid again, by hand, with one more up the path to the centre's gate. Running `inverloch_walks.py` over the whole town moves walks all over it, and leaves the arcade with nothing for `arcade_line.mjs` to join.
+  - *Not theirs:* the hands and signs are our own drawing. Notices, cameras, locks, number plates and people are left out, and so is what the rooms are like inside. The salmon coloured house over the back fence only shows in part, so its other sides are made up.
+  - *Its six parked cars* are in `lots.py`, as at the BP.
 - **The Thirsty Camel, 1A A'Beckett Street** (`inverloch-bottle-shop.mjs`, 25 December 2026, with Ash's two photos of the day before, from across the street): the bottle shop, its drive-through, Barry Plant, the butcher, and the west end of the Esplanade
   Hotel with its chimney and outside stairs. 26 corners seen in both photos, solved together (2 px), sized by the painted brick's courses. The row and the drive measure 29.7 m where the map has 25.8, so the shop and the drive are drawn a tenth narrower than life
   and the other two a sixth. Heights and depths are true ones.

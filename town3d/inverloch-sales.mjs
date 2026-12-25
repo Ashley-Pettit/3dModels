@@ -41,7 +41,7 @@ export const LOOKS = {
   stalwart: { c: "#4e4b44", ink: "#ffffff", side: "#34322d", ring: "#f0f0ea", says: ["stone grey", "Stalwart"] },
   network: { c: "#0098a3", ink: "#02191b", side: "#00646b", ring: "#ffffff", says: ["teal", "Property Network"] },
   remax: { c: "#dc1c2e", ink: "#ffffff", side: "#003da5", ring: "#ffffff", says: ["red over blue", "REMAX"] } };
-export const AGENCIES = { "Ray White": "ray", "Stockdale & Leggo": "stockdale", "Barry Plant": "barry", "@realty": "realty", "Area Specialist": "black", "eXp Australia": "black", "Independent Estate Agents": "black", "For Sale By Owner": "owner",
+export const AGENCIES = { "Ray White": "ray", "Stockdale & Leggo": "stockdale", "Barry Plant": "barry", "@realty": "realty", "Area Specialist": "black", "eXp Australia": "black", "Independent Estate Agents": "black", "Homes & Acreage": "black", "For Sale By Owner": "owner",
   "Atlas Brisbane": "atlas", "Harcourts All About Property": "harcourts", "Harcourts Property Centre": "harcourts", "Place Woolloongabba": "place", "Place Graceville": "place", "Ray White Moorooka": "ray", "Ray White AKG": "ray", "BHGRE Connect": "bhgre", "Belle Property West End": "belle",
   "Public Trustee of Queensland": "trustee", "Q Realty": "qrealty", "Stalwart Real Estate": "stalwart", "Property Network Salisbury": "network", "REMAX HRG": "remax", "Mark Ward Property": "black", "Torres Property": "black", "Base Property Group": "black" };
 export const look = s => LOOKS[AGENCIES[s.agency]] || LOOKS.ours;
@@ -58,6 +58,7 @@ export const CONTACTS = {
   "Barry Plant": { phone: "03 5674 2255", ask: "https://www.barryplant.com.au/offices/inverloch/enquiry", web: "https://www.barryplant.com.au/offices/inverloch" },
   "@realty": { phone: "0472 523 445", email: "leo@atrealty.com.au", web: "https://inverlochatrealty.com.au/" },
   "Area Specialist": { phone: "0477 014 357" }, "eXp Australia": { phone: "0400 303 671" }, "Independent Estate Agents": { phone: "0433 301 181" },
+  "Homes & Acreage": { phone: "1300 077 557", email: "office@homesacreage.com.au", web: "https://homesacreage.com.au/" },
   // (Moorooka's, the same day. A mobile is the one on the listing, where the office's own number couldn't be read)
   "Atlas Brisbane": { phone: "1300 898 597", email: "info@atlas.com.au", web: "https://www.atlas.com.au/office/brisbane" },
   "Harcourts All About Property": { phone: "07 3848 7369", email: "reception@harcourtsaap.com.au", web: "https://harcourts.net/au/office/all-about-property" },
@@ -80,8 +81,8 @@ export const ways = (s, town) => { const c = contact(s), out = [], e = encodeURI
   if (c.email) out.push(["Email", `mailto:${c.email}?subject=${e(`Enquiry: ${at}`)}&body=${e(`Hi,\r\n\r\nI'd like to know more about ${at}.\r\n${s.link}\r\n\r\nThanks`)}`, `Email ${who}`]); else if (c.ask) out.push(["Enquire", c.ask, `Send ${who} an enquiry on their website`]);
   if (c.web) out.push(["Website", c.web, `Open the agency's website`]); return out; };
 
-// a listing as it is in the file: [address, price, link, x, z, yaw (which way the board looks), the agency it's with if that's known]
-export const read = file => file.sales.map(([address, price, link, x, z, yaw, agency = ""]) => ({ address, price, link, x, z, yaw, agency, nx: Math.sin(yaw), nz: Math.cos(yaw) }));
+// a listing as it is in the file: [address, price, link, x, z, yaw (which way the board looks), the agency it's with if that's known, and the day it was read if that's not the list's `checked`]
+export const read = file => file.sales.map(([address, price, link, x, z, yaw, agency = "", on = file.checked]) => ({ address, price, link, x, z, yaw, agency, on, nx: Math.sin(yaw), nz: Math.cos(yaw) }));
 const day = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
 export const site = link => { try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return ""; } };
 export const when = iso => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${y}`; };
@@ -116,9 +117,9 @@ export const email = (sale, town, who, day) => { const subject = `High res house
 // what goes on its board in big figures, so you know which house it's for: "12", "2/21", "7B", "Lot 2"
 export const number = address => address.match(/^Lot \d+/)?.[0] || address.split(" ")[0].toUpperCase();
 // the drawing the boards share: their picture (ART), then a small space for each one's number
-export const SHEET = { w: 1024, h: 768, art: [256, 192], band: [256, 74], cell: [100, 50], cols: 10 };
+export const SHEET = { w: 1024, h: 896, art: [256, 192], band: [256, 74], cell: [100, 50], cols: 10 };
 const under = n => SHEET.art[1] + 6 + Math.ceil(n / SHEET.cols) * (SHEET.cell[1] + 2);  // (where the numbers stop)
-export const tall = (n, looks = 0) => Math.min(SHEET.h, Math.ceil((under(n) + Math.ceil(Math.max(0, looks - 7) / 4) * 76) / 128) * 128);  // (only as tall as this many numbers need: SHEET.h for Inverloch's 108, half that for Moorooka's 28)
+export const tall = (n, looks = 0) => Math.min(SHEET.h, Math.ceil((under(n) + Math.ceil(Math.max(0, looks - 7) / 4) * 76) / 128) * 128);  // (only as tall as this many numbers need: SHEET.h for Inverloch's 114, half that for Moorooka's 28)
 export const bandAt = (i, n) => i < 4 ? [i * 256, 0] : i < 7 ? [(i - 3) * 256, 76] : [(i - 7) % 4 * 256, under(n) + Math.floor((i - 7) / 4) * 76];  // (the FOR SALE band of a list's look number i, of n homes: the first at the top of the shared picture, six beside it, and any more under the numbers)
 const cellAt = i => [2 + (i % SHEET.cols) * (SHEET.cell[0] + 2), SHEET.art[1] + 6 + Math.floor(i / SHEET.cols) * (SHEET.cell[1] + 2)];
 
@@ -213,7 +214,7 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     if (home) kids.push(el("p", "in", "This is the example house: walk in the front door and look round. For privacy, the inside isn't the real one."));  // (inverloch-open-house.mjs)
     if (eg && !home) { let b; if (eg.link) { b = el("a", "go first"); b.href = eg.link; b.target = "_blank"; b.rel = "noopener"; b.addEventListener("click", () => b.blur()); } else b = button("go first", "", () => { if (eg.go() === false) toast?.("Finish the race first."); else P.close(true); }); b.append("See an example high res house", el("small", "", eg.link ? "One you can walk into, in Inverloch" : "Goes to one you can walk into")); kids.push(b); }
     if (!home) { const b = button("go" + (eg ? "" : " first"), "", () => P.ask(s)); b.append("Make this house high res"); b.append(cost("small")); kids.push(b); }
-    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
+    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(s.on)}${old(s.on, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
   // ---- asking for a house in high res: who you are, a declaration, then the email
   P.ask = s => { P.sale = s; P.asking = true; const box = el("div", "ask"), bad = el("p", "bad"), set = el("fieldset"), who = {}, line = (key, text, max, auto) => { const l = el("label", "line", text), i = el("input"); i.type = "text"; i.maxLength = max; i.autocomplete = auto; i.addEventListener("input", () => { who[key] = i.value; }); l.append(i); who["$" + key] = i; return l; };
     bad.setAttribute("role", "alert"); set.append(el("legend", "", "Who are you?")); const agency = line("agency", "Agency and licence number", 80, "organization"); agency.hidden = true;
