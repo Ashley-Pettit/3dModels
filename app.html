@@ -14050,6 +14050,7 @@ const handle = async (m, post) => {
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
       globalThis.anUltraShadow = initialPreset === "ultra-standard" ? touch ? 1024 : 2048 : 0;  // (tools/town/shadows.py)
       globalThis.anHighShadow = light() ? 1024 : 0;  // (and Moorooka's High standard)
+      globalThis.anFineShadow = lock === "ultra" && !globalThis.anUltraShadow;  // (Ultra with high quality shadows: the small things throw theirs too. apply_cast in tools/lidar/model_lidar.py)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
@@ -27143,6 +27144,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Less drawn for shadows", "Pickets, wires, handles and paving throw no shadow of their own now: a quarter less to draw for shadows round the shops. Walls, posts, awnings, trees and cars still do. The fence here used to leave faint stripes on the grass", -46, -300, 4.4, -.05],
     ["The Thirsty Camel, from your photos", "1A A'Beckett Street: the lime verandah with solar panels on it, a peaked parapet, a poster case each side of the doors, and fridges behind the glass. It was a flat front with a dark gap beside it", -117.5, -346.1, 2.654, 0.06],
     ["The bottle shop's drive-through is open", "Between the pub and the shop: go in under the green canopy, past the drive-thru window and the shelves of stock, to the yard behind. It was a black panel on a wall, with a car parked across it. Walk or drive in", -119.0, -338.2, 3.060, 0.05],
     ["The Espy's end wall", "Facing the drive: the tall chimney up the outside, the steel stairs down from the door upstairs, and the slatted fence with its one orange slat", -120.5, -341.3, -2.731, 0.15],
