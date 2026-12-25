@@ -6122,7 +6122,8 @@ the real inside of this house." It's **1 Albatross Drive**, the example of a hou
 - **The two offers on every for sale sign's card** (`inverloch-sales.mjs`, so Moorooka's signs too). Ash: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers
   email to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority." The first goes to the front of the example house (in Moorooka it opens Inverloch there). The second asks owner or licensed
   agent, a name, the agency and licence number, and a tick for the declaration that authorises **the real house, inside and out** (Ash: "If they authorise we will make the real house"), then opens the person's own email app with it all written (`email`). **They press Send:** the site has no server that can send email, and nothing
-  typed is kept or sent anywhere else. The price is `PRICE`; take "Currently free" out of `cost` and `email` when it isn't.
+  typed is kept or sent anywhere else. It said $50, currently free, until 26 December. Now it's Rod's wording
+  (`OFFER`): "Contact us if you'd like a free high res upgrade", since a price puts people off while the site has few users. If it's ever charged for, say so there, in `P.ask` and in `email`.
 - **The ground:** `tools/inverloch/open_house.py` levels it. The block climbs 85 cm, front to back, and below High the town's heights are only every 20 m, so moving those can't make a floor. It adds a finer patch
   (`fine` in `town3d/wider/town.json`, as Eagles Nest's cliffs have), the same at every quality. **Run it again after `tools/inverloch/wider/build.py`**, which writes that file afresh.
 - **Light:** the inside is lit evenly (`unlit`), as with the lights on, so it's bright by day and glows at night. Nothing in it casts a shadow. It's drawn within 70 m; from further off the windows are plain dark glass. Built once as the
@@ -6224,6 +6225,7 @@ Keep it low memory", then "They don't need to play properly".
   times a second within 150 m. In helmets and plain clothes, and nobody in particular. They go through you: nothing about them is solid.
 - **Scouts round the fire** (`inverloch-campfire.mjs`; Ash, 25 December 2026: "Add scouts near the scout hall"): five scouts and their leader at the pit the hall's own file draws, made and drawn the same way as the skating kids, and only worked
   out with you within 90 m. Three toast marshmallows, two sit on the log, and the leader waves once you're within 9 m. No badges or emblems. Guesses: the scarf's colours, and the fire (Rod's photos have an empty pit).
+- **The plane has moved again since:** it's at the old airfield (the notes on Inverloch Airfield, 26 December). What follows is where it was for two days.
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
   the nearest open country to the shops: clear for 380 m ahead of it, rising 1 in 100. The oval is off the golden plane's and helicopter's random spots too (`roam`; the paddock behind has it), and the players
   no longer go round where it stood.
@@ -7150,7 +7152,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
 - **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
   Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
-- **The card** (`artworks.mjs`): tap one from within 2 m (`NEAR`) on foot. It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+- **The card** (`artworks.mjs`): tap one from within 4 m (`NEAR`) on foot. It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you're 7 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat, the environment centre's wall. Moorooka: the signal box outside 139 Beaudesert Road, and the five below.
 - **The environment centre** (Ash: "Environment centre: the tree, fish and flower pieces have no credit yet", "Do"): they're one work, the Mangrove Mural, by students with art teacher Sarah Reark.
   [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art) names them, with a photo of this wall.
@@ -7281,3 +7283,14 @@ Rod's messages to Ash that day; Ash: "Action rods requests and feedback on Whats
   Homes & Acreage's was taken off the list, so Paperplay's hung over the kerb. **When a shop's front moves out to a file, add its name there.**
 - **For sale signs: one link** (`LINK_ONLY`). "Suggest you not allow multiple ways for use to contact the agent or see more listing details ... Just a simple link to their website listing". Inverloch's cards have Open the listing at the top, and no
   Call, Text, Email or Website. Moorooka's keep theirs, which Ash asked for separately.
+
+## Inverloch Airfield, and the plane on it (26 December 2026)
+
+Rod, 25 December 2026: "Perhaps the Plane could be based here? An old airfield, no longer used as far as I know", with the airport's page (YIVE). Ash said yes.
+
+- **`inverloch-airfield.mjs`** draws the strip: mown grass 1,099 m long and 59 m wide between two wire fences, the paler worn line down it, and the track to the hangar, which the town already had standing in a bare paddock. It's a place on Rod's list
+  (`inverloch-rods-list.mjs`). It was measured off Esri's aerial (Vantor, 23 February 2025), good to about 5 m; the airport lists' position is on it. No windsock, markers or sign: none show in the aerial. The second cleared strip running off to the
+  north-west isn't drawn.
+- **The plane** (`TOWN_RIDES.inv` in `app.html`) stands where the track meets the strip, pointing west, at (668, -2703.5). With only forward held it's off the ground in about 220 m and 8 m over the west fence. It's 1.5 km further from the shops than the
+  paddock was, so it's one to go to from the list or the map, not to walk to.
+- To try a plane in a script: `C.getIn({ plane: P, distance: 0 })`. Passing it as `own` says yes and puts you in nothing.
