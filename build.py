@@ -247,7 +247,7 @@ def direct_explore_body(page_body):
 # version, so a slow-to-update server can't make it loop; and offline nothing comes back, so the saved copy still opens.
 STALE_GUARD = """<script id="anFresh">(function () { try {
   var L = location, was = L.search, q = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ""; }, mine = q("an-build"), at = +q("an-at"), key = "an.freshFor:" + L.pathname;
-  fetch(new URL("version.json", L.href).href + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
+  fetch(new URL("version.json", L.href).href + "?t=" + Date.now() + "&g=1", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.build || v.build === mine || !(v.at > at)) return;
     if (document.readyState === "complete" && !document.querySelector("#exBoot, .ex-load")) return;
     if (sessionStorage.getItem(key) === v.build) return;
