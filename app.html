@@ -21009,7 +21009,7 @@ const handle = async (m, post) => {
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=16", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
-    const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
+    const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -21433,7 +21433,7 @@ const handle = async (m, post) => {
         if (estateAsset && m.addParts) try { T.estate = estateAsset.installEstate(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: the industrial estate could not be added", e); }  // (its yards before the cars parked in them)
         if (postAsset && m.addParts) try { const P = T.postCorner = postAsset.installPostOffice(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }), deck = T.deckAt; T.deckAt = (x, z) => P.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the Post Office corner could not be added", e); }
         if (rodAsset && m.addParts) try { T.rodsList = rodAsset.installRodsList(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Rod's list could not be added", e); }
-        if (wildAsset && m.addParts) try { T.wildlife = wildAsset.install(T, m, { van: townVanParts(), grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: Linda and the wildlife van could not be added", e); }
+        if (wildAsset && m.addParts) try { T.wildlife = wildAsset.install(T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); /* (her van is one to drive: TOWN_RIDES, `beacon`) */ } catch (e) { console.warn("Inverloch: Linda and the wildlife van could not be added", e); }
         if (streetsAsset && m.addParts) try {
           const o = { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }, R = T.invRamp = streetsAsset.installRamp(BS.B.THREE, m, o), before = T.deckAt;
           T.deckAt = (x, z) => before?.(x, z) ?? R.deckAt(x, z);  // (over the rocks beside it)
@@ -27150,6 +27150,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Drive Linda's wildlife van", "At Pensioners Point: it was only for looking at. Get in and it's the same as the one at 11 Norman Road. Its yellow lights are already flashing: Lights turns them off and on. Linda carries on without it. It's in Go to as Linda's van", -337.64, 124.08, -1.674, -.08],
     ["The Inverloch RSL, off Rod's photos", "15 Bolding Place: the cream hall with its porch and slate steps, the arch and ramp down the side, the pebble garden with the cross, the memorial stones and the poppies. Walk in through the arch", -332.15, -452.99, 2.161, 0.04],
     ["The RSL's flag and front walls", "From the street: the flag on its pole over the lawn, planters of marigolds, and dark panels between cream posts", -340.88, -466.96, 3.115, 0.06],
     ["The RSL's car park", "It was a square of asphalt with kerbs all round. Now it has the way in and the way out with a garden between, angled bays by the hall, the shed, the lawn at the back and the big pine", -313.71, -455.07, 2.481, 0],
@@ -63558,6 +63559,9 @@ float anNoise(vec2 p) {
         // the wildlife van (Ash, 13 December 2026: "I want to be able to drive the wildlife van, give it flashing yellow lights I can turn on"):
         // where the town model drew it, nose to the garage in the driveway of 11 Norman Road (townModelGuests no longer draws it there)
         { x: -1594.05, z: 400.29, h: -0.4668, van: true, name: "The wildlife van", what: "Bunurong Wildlife Care's van, in the driveway of 11 Norman Road, nose to the garage: back it out. Lights (1) turns its flashing yellow lights on and off" },
+        // Linda's own, beside her at Pensioners Point, the same in every way (Ash, 25 December 2026: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It was only for looking at.
+        // Where inverloch-wildlife.mjs has it (VAN). `beacon`: its yellow lights flash while it's parked there, as she left them. After the first in this list, as whatever wants "the" van takes that one
+        { x: -332.57, z: 124.61, h: -0.5495, van: true, beacon: true, name: "Linda's van", what: "Linda's wildlife van, on the grass at Pensioners Point with its yellow lights going. The same as the one in Norman Road: Lights (1) turns them off and on" },
         // the brigade's pumper (Ash, 24 December 2026: "Make able to drive fire truck"): in the station's open bay, nose to the street, where inverloch-abeckett-top.mjs used to draw it
         // (its STATION.truck, by at()). `van` as well, since it goes about as the van does; its lights and siren are the SES truck's (sesSet)
         { x: -359.319, z: -400.056, h: -0.1323, van: true, fire: true, name: "The fire truck", what: "Inverloch brigade's pumper, in the open bay of the fire station, 28 A'Beckett Street. Drive it straight out. Code 1 (2) is siren and lights, Lights (1) is lights only" },
@@ -77396,11 +77400,14 @@ float anNoise(vec2 p) {
       // (and the golden helicopter with it, by the same rules: the one mission brings out both. Ash, later that night: "hide the golden helicopter similar rules to the golden plane")
       P.locked = P.gold && T.cfg?.place === "inv" && !townPerks().goldPlane;
       P.parts = m.addParts((P.heli ? townPlaneParts(P.gold ? "#e2ad1c" : "#c8322b", "heli") : townPlaneParts(P.gold ? "#e2ad1c" : undefined)).map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPlane(P); return P; });
+    // Linda's van, parked where she left it: its yellow lights keep flashing (Ash, 25 December 2026: "Leave the yellow lights on"), as far off as you'd see them. Get in and they're still on, and Lights (1) is yours
+    const leftOn = G => !!G.beacon && G.x === G.home0[0] && G.z === G.home0[1];
+    const beaconTick = () => { const at = BS.fly?.pos; if (at) for (const G of owns) { if (!G.beacon || G.takenBy || car?.own === G) continue; const ph = leftOn(G) && Math.hypot(at.x - G.x, at.z - G.z) < 700 ? Math.floor(performance.now() / 260) % 2 : -1; if (ph !== G.ph) { G.ph = ph; showOwn(G); } } };
     // ---- the golden car, the app's own mesh too: twice the top speed and the acceleration of a parked car
     const showOwn = G => { T.invStatic?.own(G, !!G.takenBy || car?.own === G || !!G.rescue || !!G.shoved); if (G.takenBy) return hideAll(G.parts, G.np || 1); M.compose(V.set(G.x, G.y, G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); G.parts.setMatrix(0, M.elements.slice());
       if (G.glass) G.parts.setMatrix(1, M.elements.slice());  // (a new car's glass, with it)
       // the wildlife van: its two yellow flashes, one then the other about four times a second, while you're in it with its Lights on
-      if (G.van) { const lit = car?.own === G && (G.fire ? sesLit : vanLit), ph = Math.floor(performance.now() / (G.fire ? 230 : 260)) % 2;  /* (the fire truck: red, then blue, as the SES truck's) */ for (const i of [1, 2]) G.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]); }
+      if (G.van) { const lit = car?.own === G ? (G.fire ? sesLit : vanLit) : leftOn(G), ph = Math.floor(performance.now() / (G.fire ? 230 : 260)) % 2;  /* (the fire truck: red, then blue, as the SES truck's) */ for (const i of [1, 2]) G.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]); }
       // the SES one: on the water Rescue 31, bobbing a little (its nose up as it gets going), and on land the truck
       // (its parts: the truck, its two flashes, then the boat and its two. The lights flash red then blue, about four times a second, while on)
       if (G.ses) { const mine = car?.own === G, wet = mine ? !!car.boat : sesWet(G), now = performance.now(), lit = mine && sesLit, ph = Math.floor(now / 230) % 2; G.wet = wet; let W = M.elements;
@@ -77432,7 +77439,7 @@ float anNoise(vec2 p) {
         T.hideCars = [c.id]; if (T.admin?.apply) T.admin.apply(); else m.setRemoved?.({ cars: [...T.hideCars, ...(T.tidyCars || [])], trees: [], people: [] });
         return { ...home, x: c.x, z: c.z, h: c.heading }; }
       T.hideCars = [[home.x, home.z]]; return home; };  // (where it stands then is a parked car of the model's: that one goes)
-    const owns = (T.lifeOff ? [] : RIDES.cars).filter(home => !home.spare || !m.nearestCar).map(parkAt).map(home => { const G = { x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, gold: !!home.gold, bus: !!home.bus, hotrod: !!home.hotrod, ses: !!home.ses, van: !!home.van, fire: !!home.fire, home0: [home.x, home.z, home.h], src: home };
+    const owns = (T.lifeOff ? [] : RIDES.cars).filter(home => !home.spare || !m.nearestCar).map(parkAt).map(home => { const G = { x: home.x, z: home.z, h: home.h, y: 0, p: 0, r: 0, gold: !!home.gold, bus: !!home.bus, hotrod: !!home.hotrod, ses: !!home.ses, van: !!home.van, fire: !!home.fire, beacon: !!home.beacon, home0: [home.x, home.z, home.h], src: home };
       const [y, p, r] = G.bus ? lie(G, 3.6, 1.1) : G.ses ? lie(G, 2.5, 0.95) : G.fire ? lie(G, 2.6, 1) : G.van ? lie(G, 2.4, 0.9) : lie(G, 1.3, 0.8); G.y = y; G.p = p; G.r = r;
       { const L = G.ses ? [...townSesParts("truck"), ...townSesParts("boat")] : G.fire ? townPumperParts() : G.van ? townVanParts() : G.hotrod ? townHotrodParts() : G.bus ? townPlaneParts("#2f7fc4", "bus") : townPlaneParts(G.gold ? "#e8b923" : "#c8322b", true); if (G.hotrod) { G.wheels = L.wheels; G.spin = [0, 0]; G.steer = 0; }  // (the red car keeps its older shape: Ash, 27 November 2026, "Revert my red car back to how it was")
         G.np = L.length; G.parts = m.addParts(L.map(q => ({ ...q, matrix: M.identity().elements.slice() }))); } showOwn(G); return G; });
@@ -81637,7 +81644,7 @@ float anNoise(vec2 p) {
         returns?.take(car);
         if (car.id) T.invStatic?.take(car.id); else if (car.own) T.invStatic?.own(car.own,true);
         if (pos?.grip) { const r = pos.grip.ref; if (r === c.own || (r && Math.hypot(r.x - car.x, r.z - car.z) < 1.5)) { pos.grip.ref = car; toast("You're holding on to the roof. Off you go!", 2600); } }
-        veh = "car"; camYaw = car.h + Math.PI; document.body.classList.add("bsdrive"); showRing(charge < 0.999); if (car.hotrod && !car.own?.extra) rexArm();  // (your own one, for someone else's fight, doesn't start another)
+        veh = "car"; if (car.own && leftOn(car.own)) vanLights(true); camYaw = car.h + Math.PI; document.body.classList.add("bsdrive"); showRing(charge < 0.999); if (car.hotrod && !car.own?.extra) rexArm();  // (your own one, for someone else's fight, doesn't start another)
        
         // the GPS button flashes green three times, to say you can use it now (Ash, 25 November 2026: "If I get into a car flash gps green twice
         // to let the user know they can use it")
@@ -81663,7 +81670,7 @@ float anNoise(vec2 p) {
       if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); sesFootTick(); sesFolkTick();
+    C.frame = () => { beaconTick(); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
