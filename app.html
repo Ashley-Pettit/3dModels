@@ -20955,9 +20955,9 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=13", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4623393a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=14", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=551167e8", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=13", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=f4f2e812", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=14", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=f4f2e812", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 2 m (Ash, 25 December 2026)
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
@@ -27146,6 +27146,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Six more for sale signs", "30 A'Beckett Street, a block of land by the shops. The others are at 27A Pier Road, 48 Cashin Street, 44 Lomandra Drive, 8 Capri Place and 8 Mangrove Drive: listings found on 25 December that had no sign. Go close and tap for the price, the listing and the agent", -371, -381, 0.925, -0.05],
     ["Inverloch Childcare, off Rod's photos", "Williams Street: the brick room with its steep roof, the porch with the name and the painted hands, the front yard with its fort and cubby bits, and the path in between the fence and the garden. It was a plain box", -33.5, -481.5, 1.958, 0.06],
     ["The childcare centre's car park and play area", "The crossing to the gate, the marked bays, bins behind the brick, and the big covered play area at the far end with a boat, swings and stepping stones", -60, -494, 2.279, -0.02],
     ["Gelato Alley, down the side of the cafe", "The south end of the Invy Cafe: the pale blue wall, the red gelato sign, the way in to Gelato Alley and the block building behind", -37.4, -469.6, 2.453, .08],
