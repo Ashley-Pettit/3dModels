@@ -102,7 +102,7 @@ test("Sky view's card: hours and the booking button, gone with a tap on the road
   assert.equal(P.under(eye, aim(E, [q.x - q.nx * 20, 4, q.z - q.nz * 20]), no)?.f.s === s, false, "a yard out the back isn't the shop"); });
 
 test("the app uses it, and it adds no touch listeners", () => {
-  for (const w of ["inverloch-shops.mjs?v=", "shopsAsset.installShops(T, m, on)", "T.shops?.tap(cam,", "T.shops?.frame();", "T.shops?.dispose(); T.shops = null;", "BS.town?.shops?.close()", "T.shops?.places()", "T.shops.skyTap(R,"]) assert.ok(app.includes(w), w);
+  for (const w of ["inverloch-shops.mjs?v=", "shopsAsset.installShops(T, m, on)", "T.shops?.tap(cam,", "T.shops?.frame();", "T.shops?.dispose(); T.shops = null;", "BS.town?.shops?.close()", "T.shops?.places()", "T.shops?.skyTap(R,", "pointerdown: e => { clearTimeout(shopT);", "lastTap = null; clearTimeout(shopT); T.shops?.close(); zoomAt("]) assert.ok(app.includes(w), w);
   assert.doesNotMatch(src, /touchstart|touchmove|touchend|pointerdown|pointermove|pointerup|wheel"/); assert.match(src, /held\(\)\) return null/); });
 
 test("the shopfronts: awnings behind their boards, bars in front of the goods, Ray White, and level signs", () => {

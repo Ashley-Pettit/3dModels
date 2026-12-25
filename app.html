@@ -22031,9 +22031,10 @@ const handle = async (m, post) => {
           if (ms) T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: { x, y, z, yaw: F.yaw, pitch: F.pitch }, t0: performance.now(), ms };
           else { F.pos.set(x, y, z); keepIn(); } };
         T.earth = { north: () => orbitTo(0, F.pitch), reset: () => orbitTo(0, TOP), flat: () => orbitTo(F.yaw, F.pitch < -1.25 ? ANGLED : TOP) };
+        let shopT = 0;  // (a business's card about to open: below)
         let lastTap = null;  // (the last quick click or tap: a second one soon after, near it, is a double click, or a double tap and hold)
         const gest = {
-          pointerdown: e => { if (T.admin?.down(e)) return; if (T.walk) return; driveHide(); list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
+          pointerdown: e => { clearTimeout(shopT); if (T.admin?.down(e)) return; if (T.walk) return; driveHide(); list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
             ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, b: e.button, one: ptrs.size === 0 }); pinch = null; T.tween = null; tip.classList.add("dim");
             if (e.pointerType !== "mouse" && ptrs.size === 1 && earthOn() && lastTap && e.timeStamp - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) ptrs.get(e.pointerId).dz = true;  // (Google Earth: double tap and hold)
             e.preventDefault(); },
@@ -22064,11 +22065,12 @@ const handle = async (m, post) => {
             if (p?.one && !p.dz && !ptrs.size && e.type === "pointerup" && p.b === 0 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (e.pointerType === "mouse" ? 6 : 10) && e.timeStamp - p.t < 450) {
               const sale = T.sales?.on ? !!T.sales.sale : !!T.sales?.tapAt(e.clientX, e.clientY), R = !sale && !driveTap && T.shops && townRayAt(m, F, e.clientX, e.clientY, 60); if (sale) T.shops?.close();
               if (R) { const name = [...box.querySelectorAll(".inv-label")].find(b => { if (b.style.visibility === "hidden") return false; const c = b.getBoundingClientRect(); return c.width && e.clientX > c.left - 4 && e.clientX < c.right + 4 && e.clientY > c.top - 4 && e.clientY < c.bottom + 10; })?.textContent;
-                T.shops.skyTap(R, [R.dx, R.dy, R.dz], T.invStatic?.wholeTown ? (x, z) => T.invStatic.depth(x, z, 0, 0, .1) > 0 : (x, z) => !!m.solidAt?.(x, z), name); } }
+                const open = () => { if (BS.town === T) T.shops?.skyTap(R, [R.dx, R.dy, R.dz], T.invStatic?.wholeTown ? (x, z) => T.invStatic.depth(x, z, 0, 0, .1) > 0 : (x, z) => !!m.solidAt?.(x, z), name); };
+                if (e.pointerType === "mouse" || earthOn()) shopT = setTimeout(open, 300); else open(); } }  // (where a double click or tap zooms, only once it isn't one: the card would be in the way of the second)
             // (Google Earth: a double click zooms in towards the spot, a right double click out from it; a double tap zooms in on a phone)
             if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && (p.b === 0 || p.b === 2))) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
               if (!quick) lastTap = null;
-              else if (p.dz || (mouse && L && L.b === p.b && e.timeStamp - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 10)) { lastTap = null; T.shops?.close(); zoomAt(e.clientX, e.clientY, mouse && p.b === 2 ? 2.2 : 0.45, 420); }
+              else if (p.dz || (mouse && L && L.b === p.b && e.timeStamp - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 10)) { lastTap = null; clearTimeout(shopT); T.shops?.close(); zoomAt(e.clientX, e.clientY, mouse && p.b === 2 ? 2.2 : 0.45, 420); }
               else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY, b: p.b }; }
             // (a computer as a phone: the Drive me there switch, and with it on a click drives you there. Ash, 10 December 2026: "With drive me
             // there on pc make it a toggle like on mobile". It was a Drive me there button by every click)

@@ -291,7 +291,7 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
   // twice a second, and never while a thumb is on a stick (nothing on the page changes under one): the card goes once you've walked off or
   // got into something. One opened in Sky view goes once the view's moved on, or you're back on foot
   let n = 0;
-  P.frame = () => { if (P.dead || !P.shop || ++n % 30) return; const F = fly(), S = P.sky; if (S) { if (F && !held() && (T.walk || Math.hypot(F.pos.x - S.x, F.pos.y - S.y, F.pos.z - S.z) > S.far)) P.close(); return; } if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < CLOSE + 4))) P.close(); };
+  P.frame = () => { if (P.dead || !P.shop || (++n % 30 && !(P.sky && T.walk))) return; const F = fly(), S = P.sky; if (S) { if (F && !held() && (T.walk || Math.hypot(F.pos.x - S.x, F.pos.y - S.y, F.pos.z - S.z) > S.far)) P.close(); return; } if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < CLOSE + 4))) P.close(); };
   P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
   return P;
 }
