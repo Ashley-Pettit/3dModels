@@ -32,6 +32,23 @@ export const LOOKS = {
 export const AGENCIES = { "Ray White": "ray", "Stockdale & Leggo": "stockdale", "Barry Plant": "barry", "@realty": "realty", "Area Specialist": "black", "eXp Australia": "black", "Independent Estate Agents": "black", "For Sale By Owner": "owner" };
 export const look = s => LOOKS[AGENCIES[s.agency]] || LOOKS.ours;
 
+// ways to get hold of the agent (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent, like their email, consider phone, website etc"). An office's own number and address
+// where it has them, else the number on the listing itself: read off the agencies' pages and Homely that day. Nobody's name is in here. No line for a private seller: their number isn't ours to put up, so it's
+// the listing. OWN: listings whose agent isn't the one the rest of that agency's are with. A new agency, or a new @realty agent, needs its line
+export const CONTACTS = {
+  "Ray White": { phone: "03 5662 9533", email: "inverloch@raywhite.com", web: "https://raywhiteinverloch.com.au/" },
+  "Stockdale & Leggo": { phone: "03 5674 3977", email: "inverloch@stockdaleleggo.com.au", web: "https://www.stockdaleleggo.com.au/agency/stockdale-leggo-inverloch-113/" },
+  "Barry Plant": { phone: "03 5674 2255", ask: "https://www.barryplant.com.au/offices/inverloch/enquiry", web: "https://www.barryplant.com.au/offices/inverloch" },
+  "@realty": { phone: "0472 523 445", email: "leo@atrealty.com.au", web: "https://inverlochatrealty.com.au/" },
+  "Area Specialist": { phone: "0477 014 357" }, "eXp Australia": { phone: "0400 303 671" }, "Independent Estate Agents": { phone: "0433 301 181" } };
+export const OWN = { "50 Dixon Street": { phone: "0407 831 214" } };
+export const contact = s => OWN[s.address] || CONTACTS[s.agency] || null;
+// as links: [what the button says, where it goes, what it's called to a screen reader]. A mobile can be texted
+export const ways = (s, town) => { const c = contact(s), out = [], e = encodeURIComponent; if (!c) return out; const tel = c.phone?.replace(/\D/g, ""), at = `${s.address}, ${town}`, who = `the agent for ${s.address}`;
+  if (tel) { out.push(["Call", `tel:${tel}`, `Call ${who} on ${c.phone}`]); if (/^04/.test(tel)) out.push(["Text", `sms:${tel}`, `Text ${who} on ${c.phone}`]); }
+  if (c.email) out.push(["Email", `mailto:${c.email}?subject=${e(`Enquiry: ${at}`)}&body=${e(`Hi,\r\n\r\nI'd like to know more about ${at}.\r\n${s.link}\r\n\r\nThanks`)}`, `Email ${who}`]); else if (c.ask) out.push(["Enquire", c.ask, `Send ${who} an enquiry on their website`]);
+  if (c.web) out.push(["Website", c.web, `Open the agency's website`]); return out; };
+
 // a listing as it is in the file: [address, price, link, x, z, yaw (which way the board looks), the agency it's with if that's known]
 export const read = file => file.sales.map(([address, price, link, x, z, yaw, agency = ""]) => ({ address, price, link, x, z, yaw, agency, nx: Math.sin(yaw), nz: Math.cos(yaw) }));
 const day = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
@@ -107,10 +124,13 @@ const CSS = `
 .bs-sale .pr { margin: 4px 0 0; font-weight: 700; color: #ffd0e5; }
 .bs-sale .ag { margin: 4px 0 0; color: #c9d3de; }
 .bs-sale .in { margin: 8px 0 0; }
+.bs-sale .ways { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.bs-sale .no { margin: 5px 0 0; color: #c9d3de; font-size: 0.8rem; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .bs-sale .x { flex: none; width: 44px; height: 44px; margin: -6px -8px 0 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .bs-sale a:not(.go) { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 12px 0 0; box-sizing: border-box; padding: 0 14px; border-radius: 999px; background: #fff; color: #101820; font-weight: 700; text-decoration: none; }
 .bs-sale .ck { margin: 10px 0 0; color: #c9d3de; font-size: 0.8rem; }
 .bs-sale { max-height: calc(100% - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; }
+.bs-sale .ways a { flex: 1 1 auto; margin: 0; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.45); background: transparent; color: #fff; font-size: 0.88rem; }
 .bs-sale .go { display: block; width: 100%; min-height: 52px; margin: 8px 0 0; box-sizing: border-box; padding: 8px 14px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 0.95rem/1.25 var(--ui, system-ui, sans-serif); text-align: left; text-decoration: none; cursor: pointer; }
 .bs-sale .go.first { margin-top: 12px; }
 .bs-sale .go small { display: block; margin-top: 2px; color: #d5dde6; font-weight: 500; font-size: 0.82rem; }
@@ -153,10 +173,12 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     if (s.agency) { tag.setAttribute("style", `background:${L.c};color:${L.ink};box-shadow:0 0 0 1px rgba(255,255,255,.45)`); pr.setAttribute("style", "color:#fff"); who.append(el("p", "ag", `Listed with ${s.agency}`)); } hd.append(who, x); return hd; };
   const cost = tag => { const c = el(tag, "cost"); c.append(el("s", "", PRICE), " ", el("b", "", "Currently free")); return c; };
   P.open = s => { if (P.asking && P.sale === s) return; P.sale = s; P.board = false; P.asking = false; const a = el("a", "", "Open the listing"), home = T.openHouse?.address === s.address, eg = example && (example.link || T.openHouse) ? example : null; a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
-    const kids = [top(s)]; if (home) kids.push(el("p", "in", "This is the example house: walk in the front door and look round. For privacy, the inside isn't the real one."));  // (inverloch-open-house.mjs)
+    const kids = [top(s)], W = ways(s, town), c = contact(s);
+    if (W.length) { const row = el("div", "ways"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Contact the agent"); for (const [text, href, label] of W) { const w = el("a", "", text); w.href = href; w.setAttribute("aria-label", label); if (/^https/.test(href)) { w.target = "_blank"; w.rel = "noopener"; } w.addEventListener("click", () => w.blur()); row.append(w); } kids.push(row, el("p", "no", [c.phone, c.email].filter(Boolean).join("  \u00b7  "))); }
+    if (home) kids.push(el("p", "in", "This is the example house: walk in the front door and look round. For privacy, the inside isn't the real one."));  // (inverloch-open-house.mjs)
     if (eg && !home) { let b; if (eg.link) { b = el("a", "go first"); b.href = eg.link; b.target = "_blank"; b.rel = "noopener"; b.addEventListener("click", () => b.blur()); } else b = button("go first", "", () => { if (eg.go() === false) toast?.("Finish the race first."); else P.close(true); }); b.append("See an example high res house", el("small", "", eg.link ? "One you can walk into, in Inverloch" : "Goes to one you can walk into")); kids.push(b); }
     if (!home) { const b = button("go" + (eg ? "" : " first"), "", () => P.ask(s)); b.append("Make this house high res"); b.append(cost("small")); kids.push(b); }
-    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is only a rough model: the listing shows the real one."}`)); card.hidden = false; card.scrollTop = 0; };
+    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
   // ---- asking for a house in high res: who you are, a declaration, then the email
   P.ask = s => { P.sale = s; P.asking = true; const box = el("div", "ask"), bad = el("p", "bad"), set = el("fieldset"), who = {}, line = (key, text, max, auto) => { const l = el("label", "line", text), i = el("input"); i.type = "text"; i.maxLength = max; i.autocomplete = auto; i.addEventListener("input", () => { who[key] = i.value; }); l.append(i); who["$" + key] = i; return l; };
     bad.setAttribute("role", "alert"); set.append(el("legend", "", "Who are you?")); const agency = line("agency", "Agency and licence number", 80, "organization"); agency.hidden = true;
