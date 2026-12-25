@@ -5159,7 +5159,7 @@ card, and what a tap lands on. Nothing is looked up as you play.
   (visitinverloch.co), Visit Bass Coast, newsXpress, Travel Victoria, Localsearch, Motel on A'Beckett's dining page, or OpenStreetMap. **Not Google listings: their terms don't allow a copy.**
   34 have hours and 42 a phone number. Where nothing was found the card says so.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
-- **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. `node --test tools/test-inverloch-shops.mjs` taps every one.
+- **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. What it is (`k`) also gives it its yellow button's words (`ASKS`). `node --test tools/test-inverloch-shops.mjs` taps every one.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
 - **Doubtful, as the websites and the signs disagree:** The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
@@ -6122,7 +6122,8 @@ the real inside of this house." It's **1 Albatross Drive**, the example of a hou
 - **The two offers on every for sale sign's card** (`inverloch-sales.mjs`, so Moorooka's signs too). Ash: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers
   email to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority." The first goes to the front of the example house (in Moorooka it opens Inverloch there). The second asks owner or licensed
   agent, a name, the agency and licence number, and a tick for the declaration that authorises **the real house, inside and out** (Ash: "If they authorise we will make the real house"), then opens the person's own email app with it all written (`email`). **They press Send:** the site has no server that can send email, and nothing
-  typed is kept or sent anywhere else. The price is `PRICE`; take "Currently free" out of `cost` and `email` when it isn't.
+  typed is kept or sent anywhere else. It said $50, currently free, until 26 December. Now it's Rod's wording
+  (`OFFER`): "Contact us if you'd like a free high res upgrade", since a price puts people off while the site has few users. If it's ever charged for, say so there, in `P.ask` and in `email`.
 - **The ground:** `tools/inverloch/open_house.py` levels it. The block climbs 85 cm, front to back, and below High the town's heights are only every 20 m, so moving those can't make a floor. It adds a finer patch
   (`fine` in `town3d/wider/town.json`, as Eagles Nest's cliffs have), the same at every quality. **Run it again after `tools/inverloch/wider/build.py`**, which writes that file afresh.
 - **Light:** the inside is lit evenly (`unlit`), as with the lights on, so it's bright by day and glows at night. Nothing in it casts a shadow. It's drawn within 70 m; from further off the windows are plain dark glass. Built once as the
@@ -6171,12 +6172,18 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
 
 - `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and seven signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
 - **The indicator** is in the town, not on the page: a yellow "Tap to read" sign ("Click" with a mouse) by the nearest landmark from 25 m, turned to you, bobbing once you're within 5 m. Only its matrix changes, so nothing comes or goes under a thumb.
-- **How big it is** (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial"): about a quarter of a phone's width, from 17 m to right up close. It was nearly 40% and had a smallest size, so up close it filled the screen. The words are bigger on
-  it, to stay readable. `tag: [how big, how high]` on a landmark changes its own: the memorial's is 15% smaller again and hangs at 2.5 m, on the bare stone above the plaque. The spot that takes a tap is about twice the sign's height.
+- **How big it is** (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial", then, once it was one size from any distance, "still too large from far but is too small from close"): about a third of a phone's width within 3.5 m
+  and never more, a quarter at 5 m, an eighth at 12 m. `tag` on a landmark is how high its sign hangs: the memorial's is at 2.5 m, on the bare stone above the plaque, and comes down towards eye level as you step in, so it stays in view. The
+  spot that takes a tap doesn't shrink as much as the sign does.
 - **What it says** is in our own words from the sources each card lists, all checked on 25 December 2026. Left out because sources disagree or say little: what the Ripple's fare was (5 shillings or £5), the year she sank, when the replica was
   built, and anything about the Rotary clock. To add one, add a line to `LANDMARKS`: a card needs at least one source.
 - **The two signs are ours,** not the clubs': plain letters, no emblems. The scouts' goes to Scouts Victoria's join page, as its own page for 1st Inverloch comes up empty (25 December 2026).
 - **Booking a table:** `books` in `inverloch-shops.mjs` picks them by what they are (restaurant, pub, bistro, dinner, wine bar), so Moorooka's have it too.
+- **The other businesses' yellow button** (Ash, 26 December 2026, of The Local: "have a button that say verbatim Order a coffee in real life - opens their website", then "Can you add similar as appropriate to other businesses"):
+  `ASKS` in `inverloch-shops.mjs` has the words by what a business is (`k`), the first line that fits, and `asks` is what the card shows. 74 more in Inverloch and 135 in Moorooka. One tap to its own website, or it rings if it hasn't one;
+  a line ending in 1 needs a website, as nobody rings a shop to buy a toy. `btn` on a business gives it its own words (the library, the museum), or "" for none. The cafes' words are Ash's, so leave them as they are.
+- **No button, on purpose:** bottle shops, tobacconists and breweries that don't say they take bookings (children play this), schools and childcare, funerals, churches, pathology, the fire brigade, the councillor, banks, petrol, and
+  anyone who only sells to the trade. Hiker and Slipstream do take bookings for a table (checked 26 December 2026), so they ask as a pub does. The words don't promise you can do it all online: some of the sites only have a menu or a phone number.
 - **Light:** one 512 by 512 picture and two draws. No listeners but the card's own buttons.
 
 - **Five more signs, off Rod's links** (Ash, 25 December 2026: "Do rod community groups"): the Amazon 1863 Project by the wreck, the Lions at their Den, the surf club, the fire brigade and the SES. The last two open the Facebook pages he
@@ -6184,6 +6191,20 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
   cards leave out fees, which groups are full, and anyone's name or number but the SES's 132 500.
 
 Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
+
+## Inverloch and Moorooka: tap a business from Sky view (26 December 2026)
+
+Ash: "On sky view I want to be able to click businesses for hours and bookings".
+
+- **What it does:** a click or short tap on a business's front, verandah, roof or floating name opens the card you get on foot (hours, phone, website, the yellow booking button). A tap on anything else puts it away, as does moving on or going back On foot.
+  On foot nothing's changed: still within 5 m, or it walks you up.
+- **Which one a roof is:** `P.under` in `inverloch-shops.mjs`. The first front, or roof at 4 m up, the tap comes to. A roof belongs to the front it's behind: 10 m back (`NEAR`) without asking, as Moorooka's strip has no walls in `solidAt`, then on to 32 m (`DEEP`)
+  only while there's building all the way. Of two back to back, the nearer front. Up to 160 m off (`SKY`). Where shops share a roof (upstairs, or round a corner) it can be the neighbour's: tap the front for the exact one.
+- **For sale signs come first,** and with their pins on, a pin does. A double click (or Google Earth style's double tap) still zooms: with a mouse, or in that style, the card waits 0.3 s to see it isn't one, as it would be in the way of the second.
+- **The sticks:** no new listener. It's called from the map's own `pointerup` (`gest`), once every finger is up, and never with a thumb on a stick. Nothing's fetched or drawn.
+- **Moorooka's import of `inverloch-shops.mjs`** has its own `?v=`: raise it with the one in `app.html`.
+
+Tests: `tools/test-inverloch-shops.mjs` and `tools/test-inverloch-moorooka-shops.mjs`.
 
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
@@ -6537,6 +6558,8 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   - **The model has the pub and this row as one building** (9 in `town.json`), which filled the drive in. `outline` gives it a new outline as it's built, without the row and with the drive open: `globalThis.anOutline`, a change to the built model by hand (`anOutline1`, `?v=47`; put
     it back if the model's rebuilt). `town.json` is as it was, and the old outline is still run through first, or every roof after it would change colour. If the file doesn't load you get the old plain building.
   - **In `app.html`:** the flat fronts are out of `townModelExtras`, the pub's roof ends in a wall with a small hip over it, there's no parking bay across the drive (`bayRun`), and the kerb drops there (`shopDrive`).
+    Each old front also has a strip half a metre deep that stops you walking right up to the glass (cars go through it). The one here was left across the drive's mouth for a day, a wall you couldn't see (Ash, 26 December 2026: "Fix
+    invisible wall stopping me walking into thirsty camel drive thru"); it's only in front of the shop now. The other 25 were checked and each has a front you can see behind it. If you open up a front, cut its strip as well.
   - **Guesses:** the yard behind (concrete to the slatted fence, how far it goes behind the shops), the backs and roofs, what's on the shelves, and Barry Plant's and the butcher's windows, which one photo shows at an angle.
   - **Left out or our own:** the camel, the agents' badge, beer brands and prices (the posters are made up), the cameras, number plates and the people.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
@@ -7136,7 +7159,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
 - **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
   Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
-- **The card** (`artworks.mjs`): tap one from within 2 m (`NEAR`) on foot. It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+- **The card** (`artworks.mjs`): tap one from within 4 m (`NEAR`) on foot. It was 2 m for a day (Ash, 26 December 2026: "Increase click distance on artworks by approx x2 that credit the artist"), and the card goes once you're 7 m off (`LEAVE`). It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat, the environment centre's wall. Moorooka: the signal box outside 139 Beaudesert Road, and the five below.
 - **The environment centre** (Ash: "Environment centre: the tree, fish and flower pieces have no credit yet", "Do"): they're one work, the Mangrove Mural, by students with art teacher Sarah Reark.
   [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art) names them, with a photo of this wall.
@@ -7278,6 +7301,20 @@ Rod, 25 December 2026: "Perhaps the Plane could be based here? An old airfield, 
 - **The plane** (`TOWN_RIDES.inv` in `app.html`) stands where the track meets the strip, pointing west, at (668, -2703.5). With only forward held it's off the ground in about 220 m and 8 m over the west fence. It's 1.5 km further from the shops than the
   paddock was, so it's one to go to from the list or the map, not to walk to.
 - To try a plane in a script: `C.getIn({ plane: P, distance: 0 })`. Passing it as `own` says yes and puts you in nothing.
+
+## Inverloch Police Station (26 December 2026)
+
+From six photos Rod took on 18 December, which were in the first big zip he sent ("Inverloch landmark photos") all along. It was a plain grey house, with a first go at the paths and the sign in front of it.
+
+- **`inverloch-police.mjs`**, a place on Rod's list. Four of the photos were lined up together (a pixel or two over in 1600), then the walls, windows and roofs read off them. Its own measure: `a` east along the front, `b` back from the street, from the
+  cream corner by the foyer. An aerial (Esri, Vantor) gave the back block's length, about 8.5 m, which the photos don't show.
+- **The curved roof** (`ARC`) is one sheet: a curve along its front edge, 2.45 m out, down to the straight eave of the main roof behind.
+- **Left out on purpose:** the aerials, cameras, outside lights, locks, and what's behind the gate, which is only paving. The glass is dark and there's nothing inside. The badge on the sign by the door is a plain star, not Victoria Police's.
+- **Guesses:** the windows behind the hedge on the west side, the far ends of the blue block, and the plants' exact spots.
+- **The plain house** was one of the town's packed ones (`houses`), so clearing the ground it stood on takes it out; `gone` is only for the ones in `buildings`.
+- **`police-public-forecourt.mjs`** (off pictures of 2014) isn't loaded any more: its path, planting, sign and poles are drawn here, where the photos have them. The beta still uses it.
+- **Next door:** the school's paling fence stopped across the station's drive, and two of its bushes stood in it. The fence now ends at the boundary. The real boundary is about 4 m further east, so the drive is that much narrower here.
+- **The bus shelter** moved 5 m west (`bayview-coach-shelters.md`).
 
 ## Inverloch: Anderson Inlet (26 December 2026)
 

@@ -303,6 +303,11 @@ has broken three times. Before any change that touches Explore's input, loading 
   - *Inverloch only:* [#1652](https://github.com/Ashley-Pettit/3dModels/pull/1652).
 
   **None of the four is confirmed on his iPhone yet.** The live version with all of them in is [`1fa99d4`](https://github.com/Ashley-Pettit/3dModels/commit/1fa99d4) or later.
+- **Is it the phone or the game? Stick check says** (26 December 2026, Ash: "Please consider Seperately the case for device issue"): <https://ashley-pettit.github.io/3dModels/stick-check/> is Explore's
+  two sticks with no game behind them (`tools/sticks/check/page.html`). When a stick is dropping, ask Ash to hold both there for a minute, in the browser or the Home Screen app, whichever is dropping.
+  Its four goes, 12 seconds each: just the sticks; with a page to go back to, as Explore has; the sticks 70 px higher and 14 px further in; the page claiming the touch. The result is in the stick log
+  with `"p": "check"`, `goes` being `[seconds, drops, flickers, lifts]` for each. Drops there mean the phone or iOS, not Explore, and which go has fewest says what would help. In each drop's line `xy` is
+  `[down x, down y, x and y when it went, width, most fingers down in the second before]` and `o` is anything else on the glass, `[x, y, width, ms it had been there]`: a hand on the bar at the bottom.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
