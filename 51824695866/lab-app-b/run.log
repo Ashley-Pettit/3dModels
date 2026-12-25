@@ -1,2 +1,4 @@
 18:04:01.164 session, iOS 27.2 app
 18:11:08.286   FAILED late the page isn't ready: null
+18:15:39.940 == back {"ready":true,"h":"back","step":0,"alone":true,"claim":false,"hist":2,"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
+18:15:53.760   page starts at [ 0, 62 ] screen 402 874
