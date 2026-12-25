@@ -20897,7 +20897,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -27121,6 +27121,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Scouts round the fire", "Outside the scout hall on Reilly Street: three toast marshmallows, two sit on the log, and their leader in the big hat waves when you walk up", -146.3, -573.03, .952, -.1],
     ["The postie stands on the asphalt, facing the street", "By the Post Office's door, 68 Dixon Street. He was 17 cm down in it, and faced the wall till you were close", -1151, -607.5, 0.052, -0.08],
     ["The primary school's name, tidied up", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL is one steel all the way along, evenly spaced, with no letter folded round a bend, and it stays sharp up close. The wall behind it is one piece, and the little pine doesn't cover it", -160.8, -640.8, -.45, -.02],
     ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
