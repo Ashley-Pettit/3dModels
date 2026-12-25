@@ -4,7 +4,7 @@
 //
 // Sizes were worked out from eleven of the photos lined up with each other (to about 2 px in 1600), on the outline the town already had. A family carnival was set up on the reserve that week:
 // its trucks, temporary fence and ferris wheel aren't here. They hid most of the west side, so that's from one photo over the top of them, and plain.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=8";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=9";
 
 // u: metres east along the hall's north wall from its north-east corner (so into the hall is minus); v: metres south
 const O = [-147.51, -597.84], A = [.98405, .1779], B = [-.1779, .98405];
