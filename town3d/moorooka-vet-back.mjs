@@ -221,11 +221,11 @@ export const walls = C => { const P = pts => C.polygon(pts.map(q => on(...q))), 
   // the building's own ground floor from the car park's far wall to Beaudesert Road, in two (a shape with a bay in it), and the neighbours' fence
   P([[16.35, SIDE], [16.35, -9.86], [17.25, -9.86], [17.24, -0.62], [26.43, -0.88], [26.4, -4.02], [30.36, -3.99], [30.27, -9.86], [FAR, -9.86], [FAR, SIDE]]); P([[FAR, -9.8], [30.27, -9.86], [44.74, -10.1], [44.15, -40.14], [35.75, -40.02], [35.98, -33.97], [32.74, -33.92], [FAR, wing(FAR)]]); run([-8.6, fence(-8.6)], [17.9, fence(17.9)], 0.1); };
 // how high the view from behind a car can be here (null: as high as it likes): under the building, just below its underside. Out from under it, for a car that's in there, as high as still sees the car
-// under its edge, and for one that isn't, higher the further out. And -Infinity where it can't be at all: in the vet's back rooms, the garage or the building in front, or through the back wall from a
-// car that's inside. (car: where it is, { x, y, z }. Out the front, or up in the air, the view's as it was)
+// under its edge, and for one that isn't, higher the further out. And -Infinity where it can't be at all: in the vet's back rooms, the garage or the building in front, or, for a car that's inside,
+// through the back wall or in under the stair. (car: where it is, { x, y, z }. Out the front, or up in the air, the view's as it was)
 const beyond = (a, o) => Math.max(-2.6 - a, a - FAR, wing(a) - o, o + (a > 16.35 ? 12.7 : 18.7));  // (how far out from under it, or less than nothing: how far in)
 export const lid = (x, z, car) => { if (x < -290 || x > -225 || z < -500 || z > -448 || car.y > CEIL - 0.5) return null; const c = off(car.x, car.z); if (c[1] > -12) return null; const q = off(x, z), [a, o] = q, [gx, gn, go] = GARAGE, top = CEIL - 0.28;
-  if (within(q, -0.3, 14.3, -15.7, 0) || within(q, gx - 0.2, gn + 0.2, wing(a), go + 0.2) || a > 16.15 && o > SIDE - 0.2 || a > FAR - 0.2 && o > wing(a) || a > gn && o < wing(a) + 0.2 && c[0] < FAR && c[1] > wing(c[0])) return -Infinity;
+  if (within(q, -0.3, 14.3, -15.7, 0) || within(q, gx - 0.2, gn + 0.2, wing(a), go + 0.2) || a > 16.15 && o > SIDE - 0.2 || a > FAR - 0.2 && o > wing(a) || a > gn && o < wing(a) + 0.2 && c[0] < FAR && c[1] > wing(c[0]) || c[0] > -1.1 && within(q, -9, -1, -25.6, -18.7)) return -Infinity;
   const out = beyond(a, o), into = -beyond(...c), low = car.y + 1; return out <= 0 ? top : into > 0 ? low + (top - low) * (1 + out / into) : out > 3 ? null : top + out * 0.8; };
 
 export function install(T, m, { THREE, kit }) {
