@@ -277,6 +277,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   if the stick drops, take this out first.**
 - **24 December 2026: getting round 1 Albatross Drive, by itself** (Inverloch only: `bsGoVia`, `bsToDoor`, `bsHouseLens`, and `T.openHouse.tap` in `clickGo`). It touches how a tap walks you and
   how walls stop you, but only in and round that house, and adds no listener, fetch or DOM change. **Not confirmed on his iPhone yet: if the stick drops in Inverloch, take this out first.**
+- **25 December 2026: a phone doesn't keep a second copy of what the app adds to Moorooka and Logan** ([#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647), live as
+  [`1ab74cc`](https://github.com/Ashley-Pettit/3dModels/commit/1ab74cc)). It goes behind the loading screen, and nothing's loaded, drawn or let go of once you're playing. But it's about memory on a phone, as 14 December's were.
+  **Not confirmed on his iPhone yet: if the stick drops in Moorooka or Logan, take this out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
