@@ -6172,8 +6172,9 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
 
 - `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and seven signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
 - **The indicator** is in the town, not on the page: a yellow "Tap to read" sign ("Click" with a mouse) by the nearest landmark from 25 m, turned to you, bobbing once you're within 5 m. Only its matrix changes, so nothing comes or goes under a thumb.
-- **How big it is** (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial"): about a quarter of a phone's width, from 17 m to right up close. It was nearly 40% and had a smallest size, so up close it filled the screen. The words are bigger on
-  it, to stay readable. `tag: [how big, how high]` on a landmark changes its own: the memorial's is 15% smaller again and hangs at 2.5 m, on the bare stone above the plaque. The spot that takes a tap is about twice the sign's height.
+- **How big it is** (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial", then, once it was one size from any distance, "still too large from far but is too small from close"): about a third of a phone's width within 3.5 m
+  and never more, a quarter at 5 m, an eighth at 12 m. `tag` on a landmark is how high its sign hangs: the memorial's is at 2.5 m, on the bare stone above the plaque, and comes down towards eye level as you step in, so it stays in view. The
+  spot that takes a tap doesn't shrink as much as the sign does.
 - **What it says** is in our own words from the sources each card lists, all checked on 25 December 2026. Left out because sources disagree or say little: what the Ripple's fare was (5 shillings or £5), the year she sank, when the replica was
   built, and anything about the Rotary clock. To add one, add a line to `LANDMARKS`: a card needs at least one source.
 - **The two signs are ours,** not the clubs': plain letters, no emblems. The scouts' goes to Scouts Victoria's join page, as its own page for 1st Inverloch comes up empty (25 December 2026).
@@ -6190,6 +6191,20 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
   cards leave out fees, which groups are full, and anyone's name or number but the SES's 132 500.
 
 Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
+
+## Inverloch and Moorooka: tap a business from Sky view (26 December 2026)
+
+Ash: "On sky view I want to be able to click businesses for hours and bookings".
+
+- **What it does:** a click or short tap on a business's front, verandah, roof or floating name opens the card you get on foot (hours, phone, website, the yellow booking button). A tap on anything else puts it away, as does moving on or going back On foot.
+  On foot nothing's changed: still within 5 m, or it walks you up.
+- **Which one a roof is:** `P.under` in `inverloch-shops.mjs`. The first front, or roof at 4 m up, the tap comes to. A roof belongs to the front it's behind: 10 m back (`NEAR`) without asking, as Moorooka's strip has no walls in `solidAt`, then on to 32 m (`DEEP`)
+  only while there's building all the way. Of two back to back, the nearer front. Up to 160 m off (`SKY`). Where shops share a roof (upstairs, or round a corner) it can be the neighbour's: tap the front for the exact one.
+- **For sale signs come first,** and with their pins on, a pin does. A double click (or Google Earth style's double tap) still zooms: with a mouse, or in that style, the card waits 0.3 s to see it isn't one, as it would be in the way of the second.
+- **The sticks:** no new listener. It's called from the map's own `pointerup` (`gest`), once every finger is up, and never with a thumb on a stick. Nothing's fetched or drawn.
+- **Moorooka's import of `inverloch-shops.mjs`** has its own `?v=`: raise it with the one in `app.html`.
+
+Tests: `tools/test-inverloch-shops.mjs` and `tools/test-inverloch-moorooka-shops.mjs`.
 
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 

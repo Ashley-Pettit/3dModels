@@ -37,7 +37,7 @@ table { border-collapse: collapse; margin: 0 0 14px; } td { padding: 3px 18px 3p
   const J = [...document.querySelectorAll(".joy")].map(el => ({ el, knob: el.querySelector("i"), s: el.dataset.joy, id: null, from: [0, 0], at: 0, x: 0, y: 0, wide: 0, up: null }));
   const say = t => { $("n").textContent = t; }, total = k => R.reduce((a, r) => a + r[k], 0);
   const start = () => { const g = GOES[go]; document.body.classList.toggle("up", !!g.up); if (g.back && !pushed) { pushed = true; history.pushState({ sheet: "check" }, ""); } R.push({ n: g.n, held: 0, drops: 0, flick: 0, lifts: 0 }); resting = false; for (const j of J) j.el.hidden = false; };
-  const send = done => { const body = () => JSON.stringify({ k: "stick", p: "check", v: "1", q: done ? "done" : "part", app, w: innerWidth, h: innerHeight, sw: screen.width, sh: screen.height, back: history.length, goes: R.map(r => [r.held, r.drops, r.flick, r.lifts].map(Math.round)), log: notes, ua: navigator.userAgent.slice(0, 160) });
+  const send = done => { const body = () => JSON.stringify({ k: "stick", p: "check", v: "2", q: done ? "done" : "part", app, w: innerWidth, h: innerHeight, sw: screen.width, sh: screen.height, back: history.length, goes: R.map(r => [r.held, r.drops, r.flick, r.lifts].map(Math.round)), log: notes, ua: navigator.userAgent.slice(0, 160) });
     while (notes.length > 1 && body().length > 3900) notes.shift(); sent = total("held"); try { fetch(LOG, { method: "POST", body: body(), keepalive: true }).catch(() => {}); } catch {} };
   const finish = () => { on = false; for (const j of J) { j.id = null; j.el.hidden = true; } send(true); const d = total("drops"), row = r => `<tr><td>${r.n}</td><td>${r.drops}</td></tr>`;
     $("h").textContent = d ? `Dropped ${d} time${d === 1 ? "" : "s"}` : "No drops"; $("w").textContent = d ? "Your phone took a thumb off the sticks, on a page with no game on it. So it's the phone or iOS doing it, not Explore." : "Your phone held both thumbs the whole time. If Explore is dropping them right now, it's something about Explore, not the phone.";
@@ -49,14 +49,19 @@ table { border-collapse: collapse; margin: 0 0 14px; } td { padding: 3px 18px 3p
   const set = (j, t) => { j.x = t.clientX; j.y = t.clientY; j.wide = t.radiusX || 0; const r = j.el.getBoundingClientRect(), M = r.width / 2 - 14; let dx = t.clientX - r.left - r.width / 2, dy = t.clientY - r.top - r.height / 2; const d = Math.hypot(dx, dy); if (d > M) { dx *= M / d; dy *= M / d; } j.knob.style.transform = `translate(${dx}px, ${dy}px)`; };
   const mine = (e, f) => { for (const t of e.changedTouches) for (const j of J) if (j.id === t.identifier) f(j, t); };
   let cancelAt = -1e9;
+  // everything else on the glass, by its touch id: where, how wide, since when, and when it went. The heel of a hand on the bar at the bottom of the screen shows up here, and an iPhone takes every
+  // touch away, both thumbs too, when something swipes that bar
+  const strays = new Map(), stray = (e, gone) => { for (const t of e.changedTouches) { const q = strays.get(t.identifier); if (gone) { if (q) q[4] = now(); } else if (q) { q[0] = t.clientX; q[1] = t.clientY; q[2] = t.radiusX || 0; }
+    else if (!J.some(j => j.id === t.identifier) && !t.target?.closest?.("button")) { strays.set(t.identifier, [t.clientX, t.clientY, t.radiusX || 0, now(), 0]); if (strays.size > 8) strays.delete(strays.keys().next().value); } } };
+  const others = () => [...strays.values()].filter(q => !q[4] || now() - q[4] < 1000).slice(-3).map(q => [q[0], q[1], q[2], now() - q[3]].map(Math.round));
   const h = {
     touchstart: e => { tops.push([now(), e.touches.length]); if (tops.length > 8) tops.shift(); if (resting || go >= GOES.length || !$("go").hidden) return;
-      for (const t of e.changedTouches) for (const j of J) if (j.id === null && j.el.contains(t.target)) { if (j.up && now() - j.up[2] < 150 && Math.hypot(t.clientX - j.up[0], t.clientY - j.up[1]) < NEAR && R[go]) R[go].flick++; j.up = null; j.id = t.identifier; j.from = [t.clientX, t.clientY]; j.at = now(); set(j, t); if (!on) { on = true; if (!R.length) start(); } } },
-    touchmove: e => mine(e, set),
-    touchend: e => mine(e, (j, t) => { j.up = [t.clientX, t.clientY, now()]; j.id = null; j.knob.style.transform = ""; if (R[go]) R[go].lifts++; }),
-    // both thumbs taken at once is one drop. xy: where it came down, where it was when it went, how wide a touch, the most fingers down in the second before
-    touchcancel: e => mine(e, j => { j.id = null; j.knob.style.transform = ""; const r = R[go]; if (!r) return; if (now() - cancelAt > 30) r.drops++; cancelAt = now();
-      notes.push({ s: j.s, why: "cancelled in go " + (go + 1), held: +((now() - j.at) / 1000).toFixed(2), at: new Date().toISOString(), xy: [...j.from, j.x, j.y, j.wide, Math.max(0, ...tops.filter(q => now() - q[0] < 1000).map(q => q[1]))].map(Math.round) }); if (notes.length > 24) notes.shift(); }),
+      for (const t of e.changedTouches) for (const j of J) if (j.id === null && j.el.contains(t.target)) { if (j.up && now() - j.up[2] < 150 && Math.hypot(t.clientX - j.up[0], t.clientY - j.up[1]) < NEAR && R[go]) R[go].flick++; j.up = null; j.id = t.identifier; j.from = [t.clientX, t.clientY]; j.at = now(); set(j, t); if (!on) { on = true; if (!R.length) start(); } } stray(e); },
+    touchmove: e => { mine(e, set); stray(e); },
+    touchend: e => { mine(e, (j, t) => { j.up = [t.clientX, t.clientY, now()]; j.id = null; j.knob.style.transform = ""; if (R[go]) R[go].lifts++; }); stray(e, true); },
+    // both thumbs taken at once is one drop. xy: where it came down, where it was when it went, how wide a touch, the most fingers down in the second before. o: anything else on the glass
+    touchcancel: e => { mine(e, j => { j.id = null; j.knob.style.transform = ""; const r = R[go]; if (!r) return; if (now() - cancelAt > 30) r.drops++; cancelAt = now();
+      notes.push({ s: j.s, why: "cancelled in go " + (go + 1), held: +((now() - j.at) / 1000).toFixed(2), at: new Date().toISOString(), xy: [...j.from, j.x, j.y, j.wide, Math.max(0, ...tops.filter(q => now() - q[0] < 1000).map(q => q[1]))].map(Math.round), o: others() }); if (notes.length > 24) notes.shift(); }); stray(e, true); },
   };
   for (const [k, f] of Object.entries(h)) document.addEventListener(k, f, { capture: true, passive: true });
   // (Explore's own listeners are passive. The last go claims the touch as it lands, which only a listener that isn't can do)

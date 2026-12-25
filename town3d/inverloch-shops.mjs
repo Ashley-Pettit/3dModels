@@ -265,6 +265,11 @@ const list = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).
 const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walks you there, as anywhere
 const CLOSE = 5;  // how close you have to be for its card (m from its front). Further off, a tap on it walks you up to it, and the next one opens the card
 // (Ash, 23 December 2026: "I should only see the shop info screen if I click it and I'm close to the shop". 8 m at first, then "make it 5")
+// Sky view (Ash, 26 December 2026: "On sky view I want to be able to click businesses for hours and bookings"): a tap on a business's front, its verandah or its roof opens its card, from as far
+// off as SKY. Nothing's walked to. A roof has no name on it, so it goes by whose front it's behind: NEAR behind it, and on back to DEEP while there's building there (not every shop's walls
+// are in a town's map of them, so the first NEAR metres don't ask)
+export const SKY = 160, NEAR = 10, DEEP = 32;
+const ROOF = 4;  // (about where a shop's roof is, over the street)
 export function installShops(T, m, { root, fly, now = () => new Date(), shops = SHOPS, town = INVERLOCH }) {
   const P = { dead: false, shop: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   // each front: where it starts, the way along it (ux, uz), out to the street (nx, nz), its length and the ground there
@@ -273,7 +278,7 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
     return { s, x0, z0, ux, uz, nx: uz, nz: -ux, L, walk, eave, top, y: m.groundAt((x0 + x1) / 2 + uz * 2, (z0 + z1) / 2 - ux * 2) }; }));
   const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive;
   const style = el("style", "", CSS), card = el("div", "bs-shop"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
-  P.close = () => { if (card.hidden) return false; card.hidden = true; P.shop = null; return true; };
+  P.close = () => { if (card.hidden) return false; card.hidden = true; P.shop = P.sky = null; return true; };
   P.open = s => { P.shop = s; const at = now(), st = status(s, at, town), sp = special(s, at, town), link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; if (!cls) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => a.blur()); return a; };
     const hd = el("div", "hd"), who = el("div"), h2 = el("h2", "", s.n), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(h2, ...[s.k, s.a].filter(Boolean).map(t => el("p", "", t))); hd.append(who, x); card.setAttribute("aria-label", s.n); const all = [hd];
@@ -302,14 +307,25 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
   const off = (f, F) => { const dx = F.pos.x - f.x0, dz = F.pos.z - f.z0, a = Math.max(0, Math.min(f.L, dx * f.ux + dz * f.uz)); return Math.hypot(dx - f.ux * a, dz - f.uz * a); };  // how far you are from its front
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = P.find(eye, way, stop); if (!q) { P.close(); return null; }
     const { f, a } = q, F = fly(); if (F && off(f, F) > CLOSE) { P.close(); return { shop: f.s, go: { x: f.x0 + f.ux * a + f.nx * f.walk, z: f.z0 + f.uz * a + f.nz * f.walk } }; }
-    P.open(f.s); return { shop: f.s, go: null }; };
+    P.sky = null; P.open(f.s); return { shop: f.s, go: null }; };
+  // in Sky view. solid: is there a building at x, z. The first thing the tap comes to, and of two shops back to back, the one whose front is nearer
+  P.under = (eye, [dx, dy, dz], solid = () => true) => { let best = null; const better = (t, back, f) => { if (t > .3 && t < SKY && (!best || t < best.t - 1.5 || (t < best.t + 1.5 && back < best.back - .02))) best = { t, back, f }; };
+    for (const f of byWidth) { const ex = eye.x - f.x0, ez = eye.z - f.z0, into = dx * f.nx + dz * f.nz, over = ex * f.nx + ez * f.nz, on = t => { const a = (ex + dx * t) * f.ux + (ez + dz * t) * f.uz; return a > -.15 && a < f.L + .15; };
+      if (into < -.05) { const t = -over / into, y = eye.y + dy * t - f.y; if (y > .15 && y < f.top && on(t)) better(t, 0, f); }
+      if (dy < -.05) { const t = (f.y + ROOF - eye.y) / dy, out = over + into * t; if (out > f.eave + .4 || out < -DEEP || !on(t)) continue;
+        if (out < -NEAR) { const x = eye.x + dx * t, z = eye.z + dz * t; let gap = solid(x, z) ? 0 : 3; for (let b = 0; b < -out - NEAR && gap < 3; b += 1) gap = solid(x + f.nx * b, z + f.nz * b) ? 0 : gap + 1; if (gap >= 3) continue; }  // (a yard behind it, or a lane between, isn't it)
+        better(t, Math.max(0, -out), f); } }
+    return best; };
+  // name: the floating name that was tapped, if one was. True if it opened a card; a tap on anything else puts the card away
+  P.skyTap = (eye, way, solid, name) => { if (P.dead || T.walk || held()) return false; const s = (name && shops.find(q => q.n.toLowerCase() === name.trim().toLowerCase())) || P.under(eye, way, solid)?.f.s; if (!s) { P.close(); return false; }
+    P.open(s); const f = fronts.find(q => q.s === s); P.sky = { x: eye.x, y: eye.y, z: eye.z, far: Math.max(12, (f ? Math.hypot(eye.x - f.x0, eye.y - f.y, eye.z - f.z0) : 60) * .5) }; return true; };
   P.frontsOf = name => fronts.find(f => f.s.n === name);  // (for the tests)
   // each shop, for the GPS: out the front of its middle
   P.places = () => { const seen = new Set(), out = []; for (const f of fronts) { if (seen.has(f.s)) continue; seen.add(f.s); out.push({ name: f.s.n, what: f.s.k, also: f.s.as, addr: f.s.a, x: f.x0 + f.ux * f.L / 2 + f.nx * 3.4, z: f.z0 + f.uz * f.L / 2 + f.nz * 3.4 }); } return out; };
   // twice a second, and never while a thumb is on a stick (nothing on the page changes under one): the card goes once you've walked off or
-  // got into something
+  // got into something. One opened in Sky view goes once the view's moved on, or you're back on foot
   let n = 0;
-  P.frame = () => { if (P.dead || !P.shop || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < CLOSE + 4))) P.close(); };
+  P.frame = () => { if (P.dead || !P.shop || (++n % 30 && !(P.sky && T.walk))) return; const F = fly(), S = P.sky; if (S) { if (F && !held() && (T.walk || Math.hypot(F.pos.x - S.x, F.pos.y - S.y, F.pos.z - S.z) > S.far)) P.close(); return; } if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < CLOSE + 4))) P.close(); };
   P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
   return P;
 }
