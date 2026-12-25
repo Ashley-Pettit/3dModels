@@ -7,7 +7,7 @@
 // Estimated: every height (the fences', the light poles', the walls' and the roofs'), the clubhouse's doors and windows, the gates, what the resort's little shelter is, which way each
 // tree leans. The clubhouse's sign has only the club's name on it.
 // Metres: x east, z south; u and v are the courts' own directions, u across the courts, v along them (from the north end to the south). Added by inverloch-rods-list.mjs.
-import { line, four, clear, inside } from "./inverloch-kit.mjs?v=8";
+import { line, four, clear, inside } from "./inverloch-kit.mjs?v=9";
 
 const frame = (x, z, c, s, more) => ({ x, z, c, s, turn: Math.atan2(s, c), at: (u, v) => [x + c * u - s * v, z + s * u + c * v], uv: (a, b) => [c * (a - x) + s * (b - z), c * (b - z) - s * (a - x)], ...more });
 // u, v: the painted ground's edges; courts: how far across each court's middle is; level: how high the ground is
