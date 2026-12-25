@@ -90,9 +90,11 @@ export function install(T, m, { THREE, kit }) {
 }
 
 // ================================================================ the numbers. name; from: "picture" or "rule"; at: its middle; kerbs: [what's behind it, x, z, x, z ...], driven on from the left;
-// beds: each garden's ring, its plants [x, z, size, height, 0 a shrub or 1 a strappy plant] and trees [x, z, how tall], or path: 1, a raised piece of footpath; lines: [x, z, x, z] over and over, all but the
-// ones the ground pictures have already; bars: the same with a width; heads: arrows' points; signs: accessible bays' [x, z, which way]; stops: wheel stops [x, z, which way]; slabs: concrete, [0 to 2 a servo's
-// panels, 3 and 4 a crossing's or a forecourt's, x, z ...]; pad and posts: a servo canopy's outline and posts; bays: [x, z, which way it's parked, how long, 0, or 1 accessible, 2 striped or 3 end to end] over and over.
+// beds: each garden's ring, its soil in pieces cut where the ground bends, its plants [x, z, size, height, 0 a shrub or 1 a strappy plant] and trees [x, z, how tall], or path: 1, a raised piece of
+// footpath; hedges: clipped ones, [how wide, how tall, x, z ...]; lines: [x, z, x, z] over and over, all but the ones the ground pictures have already; bars: the same with a width, and gold: those in
+// yellow; heads: arrows' points; signs: accessible bays' [x, z, which way]; stops: wheel stops [x, z, which way]; slabs: what's laid, in pieces cut where the ground bends, [its colour in LAID, x, z ...],
+// and over: the outlines of all of it, for what's painted or stands on it; pad and posts: a servo canopy's outline and posts, and yard: 1 where the concrete runs on past the pad; clear: metres to drive
+// in behind the bays, where a picture shows less than 5.8; bays: [x, z, which way it's parked, how long, 0, or 1 accessible, 2 striped, 3 end to end or 4 with nothing painted] over and over.
 // (Ways are in degrees: 0 is south and 90 east, as in town.json's cars)
 // ---- written by tools/moorooka/lots.py, from here
 export const GROUND = [-1647.14554, -1647.49002, 4.99892, 4.99997];
