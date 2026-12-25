@@ -5342,6 +5342,22 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: small things throw no shadow (25 December 2026)
+
+Ash asked what's heavy in Inverloch, then "Do 1 3 4", 1 being "Stop small hand-built bits casting shadows". What the app adds was 228,000 of the 371,000 triangles drawn a second time for shadows.
+
+- **`apply_cast`** in `tools/lidar/model_lidar.py` (model `?v=47`): in each block, a run of joined up triangles under 70 cm across, a bar under about 10 cm wide (a flat strip under 20) and whatever lies within 40 cm of the bare ground
+  (paving, paths, kerbs) go to the end, once, as it's made. The sun's pass stops short of them (`drawRange`, in `onBeforeShadow`). A point of the shadows' picture is 10.7 cm at Medium, so they left specks at most.
+- No more pieces to draw, no more memory, no new shader, and nothing happens mid-game. The things themselves look the same.
+- **Left alone:** anything with an `onMesh`, and *Ultra with high quality shadows* (`anFineShadow`).
+
+| Medium, phone size, average of 9 views in the shops | before | now |
+|---|---|---|
+| triangles drawn for shadows | 371,000 | 274,000 |
+| of them, what the app adds | 228,000 | 130,000 |
+
+Gone if you look for it: the faint shadow of a picket fence, and of a string of lights. Test: `tools/test-inverloch-cast.mjs`.
+
 ## Inverloch: the wheelie bins (24 December 2026)
 
 Ash: "Check the bin colours are correct for Inverloch", "Also bins are inside the concrete in places". Bass Coast Shire has three: dark green with a red lid (landfill), a yellow lid (recycling) and a green lid (food and
