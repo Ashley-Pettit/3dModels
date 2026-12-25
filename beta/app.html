@@ -20528,6 +20528,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Anna: book a real life music lesson", "Anna, the violin teacher, talks to you here. Tap Book a real life music lesson: it says she hasn't authorised it yet, check back soon", -135.54, -267.73, -1.025, -0.05],
     ["Cleaner concrete", "Forest Street: the curly pencil lines are gone from driveways and footpaths, all over Moorooka. The road keeps its own for now", -763, -253.5, 0.048, -0.38],
     ["Past the Breeze to Bracken Street, both sides", "The rest of the way down Beaudesert Road, as it was in September 2026: the flats, the houses, their fences and gardens, and the big trees, from 218 to Bracken Street. Walk down either footpath", -88.3, -45, 2.684, 0.06],
     ["The flats at 222", "They step back one after another, with a balcony on each corner, up behind the trees. You can walk up the drive", -66.9, -78.8, 3.035, 0.12],
@@ -47425,7 +47426,9 @@ const handle = async (m, post) => {
       if (q.id === "yoga") return k.yoga ? show(q, "Namaste! Lovely to see you again. Breathe in\u2026 and out. Your yoga's in Emotes.", [["Namaste", () => {}]])
         : show(q, "Welcome to Little Village! Join the yoga class? You'll learn the moves.", [["Join the class", () => { yogaClass(q); return "keep"; }, "ok"], ["Another time", () => {}]]);
       if (q.id === "venky") return show(q, "Hello, hello! I'm Venky, from out the back of number 10. Lovely day for it. Would you like a chai?", [["Yes please", () => { toast("\u2615 Venky's masala chai: sweet, spicy and just right. You feel ready for anything.", 3500); }, "ok"], ["Another time", () => {}]]);
-      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Maybe later", () => {}]]);
+      // (booking isn't real yet: Ash, 25 December 2026, "have a book a real life music btn, if clicked say sorry Anna hasn't authorised this yet.
+      // Check back soon". Don't link it to a real booking until Anna has said yes)
+      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Book a real life music lesson", () => { toast("Sorry, Anna hasn't authorised this yet. Check back soon.", 5000, true); }], ["Maybe later", () => {}]]);
       if (q.id === "flick") { const S = TOWN_RIDES.moo.pigeon, at = T.car?.probe?.()?.pg || S;
         if (T.car?.where?.()?.kind === "pigeon" && k.wasPigeon) return show(q, `There you are, my beautiful boy! Tip: ${PIGEON_TIPS[Math.floor(Math.random() * PIGEON_TIPS.length)]} Here's your pigeon food. Pick what it does, one at a time.`, [["Coo, thanks Flick", () => {}]],
           pick(q, PIGEON_UPS, "pigeon", "pigeon", label => `🌾 ${label}! The pigeon food's doing its thing. Come back any time to swap.`));
@@ -55072,7 +55075,7 @@ const handle = async (m, post) => {
     // app is updating, can you show a player. Sorry the map just updated, one second whilst we reload. And spawn them back where they were")
     if (BS.fly && !townQuiet()) return;
     if (!newBuild) try {
-      const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}`, { cache: "no-store" })).json();
+      const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}&g=1`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
     // In a town, no reload in the middle of a game at all now: the new version waits for your next visit, opening the page again or coming
