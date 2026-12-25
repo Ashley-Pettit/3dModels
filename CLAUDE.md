@@ -290,6 +290,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   the stick held: it never let go, so the cause isn't known. What only those two places share is that morning's players and scouts (#1526, #1619) and their sounds (#1628), all light (about 0.5 ms and
   0.1 ms a frame). Settings, Time and graphics, Town sounds switches the sounds off on the phone, so try that before taking code out. Not it: the parked car you pass being swapped for a close-up
   one (`selectCabin`) builds a shader under a held thumb, but the main street does it ten times in 40 m and the oval not once.
+- **25 December 2026: a phone doesn't keep a second copy of what the app adds to Moorooka and Logan** ([#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647), live as
+  [`1ab74cc`](https://github.com/Ashley-Pettit/3dModels/commit/1ab74cc)). It goes behind the loading screen, and nothing's loaded, drawn or let go of once you're playing. But it's about memory on a phone, as 14 December's were.
+  **Not confirmed on his iPhone yet: if the stick drops in Moorooka or Logan, take this out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
