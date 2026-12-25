@@ -5751,8 +5751,8 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
 
 - **Six more** (Ash, 25 December 2026: "Yes" to signs for the listings the daily Worker found that had none; `tools/listings-worker/`). 8 Capri Place, 8 Mangrove Drive, 27A Pier Road, 30 A'Beckett Street and
   44 Lomandra Drive are Stockdale & Leggo's, 48 Cashin Street is Homes & Acreage's (black, as its logo is). `sales.py --add` places only what's new in the csv, so none of the 108 moved. **No sign:** 1 Bass Highway
-  (its number isn't in Vicmap's addresses, so where its 2 ha are would be a guess) and Lot 2 PS421374 Boundary Road (about 4 km past the edge of the map). 8 Capri Place and 8 Mangrove Drive are vacant land where
-  the town has a made up house (`VACANT`: it gets no more detail), and 48 Cashin Street's five-bedroom house isn't in the town. 30 A'Beckett Street has a paling
+  (its number isn't in Vicmap's addresses, so where its 2 ha are would be a guess) and Lot 2 PS421374 Boundary Road (about 4 km past the edge of the map). 8 Capri Place and 8 Mangrove Drive are vacant land
+  (`VACANT`), and 48 Cashin Street has a house the town didn't: both put right below. 30 A'Beckett Street has a paling
   fence across its front, so its sign stands against the street side of it (`STANDS`). These six were read on 25 December, and their cards say so (`LATER`).
 
 ### Their houses, in a little more detail (23 December 2026)
@@ -5792,6 +5792,14 @@ edge of the map. The other **17 are in `tools/inverloch/sale-homes.json`**, with
 `home()` puts each together as boxes by the model's own rules, and `shell()` draws what the model would have. They aren't in `town.json`: that would mean planning every kerb again. `sales.py` turns the file into
 `homes` in `inverloch-sales.json`, puts their drives in `inverloch-driveways.json` (`sale`, laid just as `join` is: over the footpath, with the kerb dropped), and writes the line in `app.html` that takes
 away the 14 trees and 3 made up sheds in their way. Their walls are solid (`T.invStatic`). **To add one, or put one right, change the file and run it.**
+
+**One more, and two taken away (25 December 2026).** Ash said yes to clearing the made up houses at 8 Capri Place and 8 Mangrove Drive and putting one at 48 Cashin Street. `sales.py --homes` does it and nothing
+else: no sign, home or drive that's already there moves.
+- *48 Cashin Street* is in `sale-homes.json`: where it stands, its size and its roof are off the aerial of 13 May 2025; one level, a single garage and the curved drive are from its listing. Its walls, door and
+  windows are made up (no photos were looked at), and just where the drive runs is a guess, as trees shade the front in the aerial.
+- *The two blocks* (`VACANT`): everything the town made up on them comes out by the same line in `app.html` as the trees and sheds. 8 Mangrove Drive is bare grass in that aerial too. The only aerial of 8 Capri
+  Place is from March 2022, so it wasn't used: its listing says it's a block of land. `turf()` paints grass over the made up drive, path and garden bed inside the boundary, in `inverloch-surface/`. **Run
+  `sales.py --homes` again after `tools/ground/inverloch/inv_ground.py`**, which paints them back.
 
 ## Inverloch: the real tide (23 December 2026)
 
@@ -6156,6 +6164,21 @@ Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, a
 - **What you stand on:** the pub's walkway counts right up to the wall (`up` on a slab), where you dropped 30 cm through the brick band, and a seam up to 30 cm wide between two slabs is paving too.
 - **The people:** `inverloch-walks.json` worked out again (`tools/walkers/inverloch_walks.py`, then `arcade_line.mjs`), so they walk past the fish and chip shop, where their way used to break.
 
+## Inverloch: read about the landmarks, join the clubs, book a table (25 December 2026)
+
+Ash, of the Ripple: "If I walk near the boat within 5m I want to be able to click and read about it. Add an indicator so a player knows they can", then "Do this for similar landmarks around Inverloch, render real information
+inside the app", "At the yacht club add a sign want to join the yacht club, link to their website", "Same for scouts" and "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked". Later that day: "Drop the words go to their website. If they press the yellow btn just go there", so the yellow button only asks the question.
+
+- `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and two signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
+- **The indicator** is in the town, not on the page: a yellow "Tap to read" sign ("Click" with a mouse) by the nearest landmark from 25 m, turned to you, bobbing once you're within 5 m. Only its matrix changes, so nothing comes or goes under a thumb.
+- **What it says** is in our own words from the sources each card lists, all checked on 25 December 2026. Left out because sources disagree or say little: what the Ripple's fare was (5 shillings or £5), the year she sank, when the replica was
+  built, and anything about the Rotary clock. To add one, add a line to `LANDMARKS`: a card needs at least one source.
+- **The two signs are ours,** not the clubs': plain letters, no emblems. The scouts' goes to Scouts Victoria's join page, as its own page for 1st Inverloch comes up empty (25 December 2026).
+- **Booking a table:** `books` in `inverloch-shops.mjs` picks them by what they are (restaurant, pub, bistro, dinner, wine bar), so Moorooka's have it too.
+- **Light:** one 512 by 512 picture and two draws. No listeners but the card's own buttons.
+
+Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
+
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
 Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
@@ -6436,7 +6459,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
   (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), the front of the arcade's building, all seven shops of it
   (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above), the netball courts and pavilion (`inverloch-netball.mjs`, under "the netball pavilion, and the courts" above), and the skate park's corner and front
-  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre and the cafe's side are in (below), the rest are still to do.
+  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre, the cafe's side, the RSL and behind the Warrawee are in (below). Bear Street is still to do.
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
@@ -6471,6 +6494,19 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   switch can't turn them off. The seven shops came out 52 m long and the map has 49 between Reilly Street and the empty block, so what's west of the arcade is a tenth narrower than life (`X`). The kerb in the town is a metre nearer the
   shops than the real one, so the verandah is 2.5 m deep at its narrowest, not 3.3. TerryWhite's doors are set back under the corner, so Reilly Street's wall and its noticeboard end 2.8 m further up. Zen Nails Design stands where the town had a general store
   (a guess from Street View). The pharmacy's posters are our own, phone numbers are left off, and the front doors stand open.
+- **Behind the motel and the Warrawee Club, and the food truck court next door** (`inverloch-warrawee.mjs`, 25 December 2026, with nineteen photos Rod took the day before).
+  - *Lined up* in two lots, seven photos of the back and nine of the court, 1 to 2 px out. The fire station's tower came out within 6 cm of where it stands from the court's.
+  - *The front half stays in `inverloch-abeckett-top.mjs`*, which has let go of the club's hall (it was iron, and it's brick), the tanks and the vans. The motel's row has a hip at the Bolding Place end.
+  - *The green shed* was one of the made-up houses. The car park round it was `lots.py`'s: it's laid here now, with only its cars there, and its two strips are out of `seams.json`.
+  - *The kebab van* was side on to the street. It's end on, 2.25 by 6.5 m, with a hatch in the end and one down the side.
+  - *Not theirs:* the boards' pictures and menus are our own, with no prices or phone numbers. Shop names are in plain lettering.
+  - *Guesses:* the club's roofs from above, what's left of the mini golf behind the wire, and the inside of the court's cabins.
+- **The RSL, 15 Bolding Place** (`inverloch-rsl.mjs`, 25 December 2026, with twelve photos Rod took the day before). It had been drawn from what shows over the fire station's fence (in `inverloch-cfa.mjs`, which has let go of it): 0.8 m too narrow, with no front.
+  - *Lined up:* nine of the photos together, about 1.5 px out, and the fire station's tower came out where its own photos had put it. `at(u, v)` is the fire station's: metres east and north.
+  - *The car park* was `lots.py`'s, from OpenStreetMap's outline. It's laid here now, with only its cars in `lots.py`. **If you take a car park out, take its strip out of `tools/inverloch/seams.json` too** and run `kerbs.py`: the old one left a dark slab across the way out.
+  - *The motel's back block* (`MOTEL.mid` in `inverloch-abeckett-top.mjs`) stood 3.4 m over the back fence, on the last three bays. The photo has it behind a block wall with a fence on it, so it stops at 35.6 now.
+  - *Not theirs:* the RSL's badge is a plain shield with a poppy here, and the four services' badges on the silver planter are an anchor, a sun, wings and a star. The camera, the lock boxes and the alarm aren't drawn.
+  - *Guesses:* the hall's south end, the yard behind it, and how the ramp turns at the top.
 - **The childcare centre and the side of Cafe Al Mare, Williams Street** (`inverloch-childcare.mjs`, `inverloch-almare.mjs`, 25 December 2026, with 13 photos Rod took the day before. They aren't in the repo). Ash: "Dad just sent me two things in WhatsApp. Build plz".
   - *Lined up:* the childcare centre's photos agree to about 1 px, on OpenStreetMap's outline. The cafe's agree to about 3, and the depth of the block building behind it is partly a guess. `at(a, b)` is metres west along the centre and metres south of its porch.
   - *The cafe was 7 m too far back.* It stands on the footpath, in line with the centre's fence, so `FRONTS.cafe` in `inverloch-williams.mjs` moved, and the footpath with it (`west` in `invCentreFootpaths`). The three bays and the apron drawn there are one driveway now.
@@ -7048,6 +7084,8 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
+- **Her van's one to drive** (Ash, the same day: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It's in `TOWN_RIDES` where `VAN` has it, after the one in Norman Road, and `install` is given no van, so
+  there's only the one there. `beacon` keeps its yellow lights flashing while it's parked where she left it; they're on as you get in, and off when you get out anywhere else. Move `VAN` and you have to move the ride too (a test says so).
 
 ## Inverloch: Ramsey Boulevard's shops and the Espy's signs (25 December 2026)
 
