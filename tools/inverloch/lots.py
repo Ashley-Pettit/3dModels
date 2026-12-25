@@ -105,10 +105,6 @@ lot("Transfer station", [(-1024.4, -1167.5, 3), (-993.8, -1165.4, 3), (-994.9, -
 lot("Angling Club", [(1027.8, -291.9, 0, 1), (1033.2, -291.5, 1), (1046.3, -290.6, 1, 1), (1054.6, -290.3, 1), (1060.4, -256, 2), (1026.3, -267.4, 2), (1027.4, -286.9, .5, 1)],
     [row((1027.4, -286), (1026.6, -269.6), (1040, -276)), row((1054.4, -285.6), (1059.6, -258.4), (1040, -272))], [(pill((1041.4, -284.5), (1043, -270), 2.2, 1.6), 8)])
 
-# ---- beside the units on Bolding Place (way 852240665)
-lot("Bolding Place units", [(-279.8, -454.4, 1), (-276.6, -454, 1, 1), (-270.6, -453.2, 1), (-262.9, -452.2, 2), (-266.4, -422.6, 2), (-268.2, -422.3, 1, 1), (-273, -422.7, 1), (-291.8, -425.5, 2), (-289.6, -442.4, 1.5), (-278.4, -441, 1)],
-    [row((-289.7, -441.6), (-291.4, -427), (-275, -435)), row((-263.2, -450.6), (-266.2, -424.6), (-275, -440))])  # (round the building in its north-west corner)
-
 # ---- the lane beside The Esplanade by the Environment Centre (way 852240667): bays both sides of it
 O2, U2, V2 = (-6.4, -240.9), (-.8283, -.5603), (.5603, -.8283)
 Q = lambda s, o: (O2[0] + U2[0] * s + V2[0] * o, O2[1] + U2[1] * s + V2[1] * o)
@@ -133,8 +129,8 @@ lot("Golf club", [(887.8, -1150.3, 2), (909.3, -1151.8, 2), (911.3, -1123.7, 2),
 # ---- Ramsey Boulevard, on the foreshore (way 612478686): nose to the road, off the lane behind
 lot("Ramsey foreshore", [(-709.6, 217.9, 1.5), (-663.2, 214.4, 1.5), (-662.3, 226.9, 1.5), (-706.9, 230.4, 3), (-711.2, 228.6, 1, 1), (-715.4, 222.4, 1)], [row((-706.6, 217.7), (-664.4, 214.5), (-685, 226), 15)])
 
-# ---- between the units off Bolding Place, east of the RSL (way 1084208983). West of it (1084209518) is the fire brigade's own concrete drive: town3d/inverloch-cfa.mjs
-lot("Bolding Place east", [(-335.9, -462.6, 1.5), (-329, -461.9, 1, 1), (-321.2, -461, 1), (-318.4, -460.6, 1.5), (-321.8, -429.4, 1.5), (-339.3, -431.3, 1.5)], [row((-336.3, -459.8), (-339, -433.6), (-328, -446)), row((-318.8, -457.8), (-321.6, -431.8), (-328, -446))], spare=13)
+# ---- the RSL's off Bolding Place (way 1084208983): only the cars. Its asphalt, lawn and lines are in town3d/inverloch-rsl.mjs, off Rod's photos of 24 December 2026.
+# West of it (1084209518) is the fire brigade's own concrete drive: town3d/inverloch-cfa.mjs. b: metres east and north, as in both of those.
 
 # ---- the bays off The Esplanade by Cuttriss Street (way 186249852): straight in from the road, the path to the beach between them
 lot("Esplanade at Cuttriss", [(905.6, -298.6, 0), (909.6, -283.6, 1.5), (921.7, -281.9, .5), (921.7, -293.4, 0, 1)], [row((909.6, -283.3), (921.3, -281.8), (915, -295), 4)])
@@ -238,6 +234,14 @@ lot("BP, south side", [b(-.95, -5.2), b(-.95, -11.9), b(2.3, -11.9), b(2.3, -5.2
 for n, t, k in ((0, 3.7, 1.95), (2, 3.3, -1.95)):
     lot("BP, at pumps %s" % ("8 and 11" if n == 0 else "5 and 12"), [i(n, t + .4, k - 1.45), i(n, t + .4, k + 1.45), i(n, t - 6.2, k + 1.45), i(n, t - 6.2, k - 1.45)],
         [row(i(n, t, k - 1.05), i(n, t, k + 1.05), i(n, t - 9, k), 1, w=2.1, fill=1, lines=False)], **only)
+
+# ---- the RSL's cars: a few in the middle block, a couple against the hall
+b = lambda u, v: (round(-369.8 + .99127 * u + .1319 * v, 2), round(-389.9 + .1319 * u - .99127 * v, 2))
+lot("RSL, middle", [b(35.7, 50), b(46.2, 50), b(46.2, 72), b(35.7, 72)], [row(b(46.1, 52), b(46.1, 71.5), b(38, 60), 7, depth=4.95, off=.1, fill=.3, lines=False), row(b(35.8, 53), b(35.8, 72.5), b(44, 60), 7, depth=4.95, off=.1, fill=.3, lines=False)], **only)
+
+# ---- and behind the Warrawee Club: five along the hedge, two by the fence (its asphalt and lines: town3d/inverloch-warrawee.mjs)
+lot("Warrawee, by the hedge", [b(90, 52.5), b(96.6, 52.5), b(95.8, 70), b(89.4, 70)], [row(b(96, 53.2), b(95.2, 69.4), b(85, 60), 6, depth=4.8, off=.15, fill=.6, lines=False)], **only)
+lot("Warrawee, by the fence", [b(78.8, 55.8), b(85.4, 55.8), b(85.4, 65.8), b(78.8, 65.8)], [row(b(79.4, 56.5), b(79.4, 65.2), b(90, 60), 3, depth=5, off=.2, w=2.9, fill=.4, lines=False)], **only)
 
 # ---- and at the childcare centre on Williams Street (the same day's photos): only the cars again, five along the back fence and one by the building, as they were parked.
 # c: metres west along the building from its porch, and south of the porch's front (inverloch-childcare.mjs has the asphalt and its lines)
