@@ -7159,7 +7159,7 @@ What's really in use as the last pieces go in, after a forced clean-up in Chrome
 | in the page: JavaScript | 235 | 152 |
 | in the page: lists of numbers, mostly shapes | 280 | 120 |
 | pictures drawn for signs | 119 | 35 |
-| on the graphics chip: pictures (the ground's 60 or so, then signs, houses and shops) | 207 | 242 |
+| on the graphics chip: pictures | 207 | 242 |
 | on the graphics chip: shapes | 89 | 201 |
 | all of it | 930 | 750 |
 
