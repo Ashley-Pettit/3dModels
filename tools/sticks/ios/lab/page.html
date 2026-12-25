@@ -25,7 +25,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
   const alone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, push = () => history.pushState({ sheet: "weather" }, "");
   let ready = false; const go = f => setTimeout(f, 500);
   // how the page came to be open. None of it by a person's tap, as in the game (it opens its town by itself, and a new version reloads itself)
-  ({ none() { ready = true; }, push() { push(); ready = true; }, push2() { push(); push(); ready = true; },
+  ({ none() { ready = true; }, push() { push(); ready = true; }, hand() { push(); ready = true; }, push2() { push(); push(); ready = true; },
     replace() { if (!step) { next(1); go(() => location.replace(location.pathname + location.search + "&b=1")); } else { push(); ready = true; } },
     href() { if (!step) { next(1); go(() => { location.href = location.pathname + location.search + "&b=2"; }); } else { push(); ready = true; } },
     reload() { push(); if (!step) { next(1); go(() => location.reload()); } else ready = true; },
