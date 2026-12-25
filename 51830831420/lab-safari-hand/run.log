@@ -64,3 +64,57 @@
 18:55:29.922    kept {"h":"hand","mode":"safari","where":"hand","who":"thumb + hand","up":14,"x":382,"name":"sideways 14","saw":false,"taken":[],"after":null,"apart":0,"start":[true,false],"end":[2846,null],"nav":[],"err":null}
 18:55:36.413    kept {"h":"hand","mode":"safari","where":"hand","who":"thumb + hand","up":14,"x":382,"name":"up 14","saw":false,"taken":[],"after":null,"apart":0,"start":[true,false],"end":[2861,null],"nav":[],"err":null}
 18:55:45.777    TAKEN {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":201,"name":"still","saw":false,"taken":["move","look"],"after":148,"apart":7,"start":[true,true],"end":[null,1],"nav":[],"err":null}
+18:55:59.622    kept {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":201,"name":"sideways 14","saw":false,"taken":[],"after":null,"apart":0,"start":[false,false],"end":[null,null],"nav":[],"err":null}
+18:56:10.158    kept {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":201,"name":"up 14","saw":false,"taken":[],"after":null,"apart":0,"start":[false,false],"end":[null,null],"nav":[],"err":null}
+18:56:15.016    kept {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":20,"name":"still","saw":false,"taken":[],"after":null,"apart":0,"start":[false,false],"end":[null,null],"nav":[],"err":null}
+18:56:20.467    kept {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":20,"name":"sideways 14","saw":false,"taken":[],"after":null,"apart":0,"start":[false,false],"end":[null,null],"nav":[],"err":null}
+18:56:26.194    kept {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":20,"name":"up 14","saw":false,"taken":[],"after":null,"apart":0,"start":[false,false],"end":[null,null],"nav":[],"err":null}
+18:56:31.216    kept {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":382,"name":"still","saw":false,"taken":[],"after":null,"apart":0,"start":[false,false],"end":[null,null],"nav":[],"err":null}
+18:56:36.382    kept {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":382,"name":"sideways 14","saw":false,"taken":[],"after":null,"apart":0,"start":[false,false],"end":[null,null],"nav":[],"err":null}
+18:56:41.608    kept {"h":"hand","mode":"safari","where":"hand","who":"both + hand","up":4,"x":382,"name":"up 14","saw":false,"taken":[],"after":null,"apart":0,"start":[false,false],"end":[null,null],"nav":[],"err":null}
+18:56:41.624 
+safari, thumb + hand (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 1 | still | . | . | . | . | . |
+| 1 | sideways 14 | X 366 | X 372 | X 398 | X 378 | X 421 |
+| 1 | up 14 | X 332 | X 344 | X 379 | X 398 | X 354 |
+| 4 | still | . | . | . | . | . |
+| 4 | sideways 14 | X 333 | X 353 | X 502 | X 372 | X 356 |
+| 4 | up 14 | X 364 | X 373 | X 347 | X 388 | X 383 |
+| 8 | still | . | . | . | . | . |
+| 8 | sideways 14 | X 383 | X 346 | X 350 | X 343 | X 363 |
+| 8 | up 14 | X 372 | X 343 | X 330 | X 356 | X 335 |
+| 14 | still | . | . | . | . | . |
+| 14 | sideways 14 | . | . | . | . | . |
+| 14 | up 14 | . | . | . | . | . |
+
+safari, both + hand (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 4 | still | . |  | BOTH 148 |  | . |
+| 4 | sideways 14 | . |  | . |  | . |
+| 4 | up 14 | . |  | . |  | . |
+
+safari, thumb + hand (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 1 | still | . | . | . | . | . |
+| 1 | sideways 14 | X 366 | X 372 | X 398 | X 378 | X 421 |
+| 1 | up 14 | X 332 | X 344 | X 379 | X 398 | X 354 |
+| 4 | still | . | . | . | . | . |
+| 4 | sideways 14 | X 333 | X 353 | X 502 | X 372 | X 356 |
+| 4 | up 14 | X 364 | X 373 | X 347 | X 388 | X 383 |
+| 8 | still | . | . | . | . | . |
+| 8 | sideways 14 | X 383 | X 346 | X 350 | X 343 | X 363 |
+| 8 | up 14 | X 372 | X 343 | X 330 | X 356 | X 335 |
+| 14 | still | . | . | . | . | . |
+| 14 | sideways 14 | . | . | . | . | . |
+| 14 | up 14 | . | . | . | . | . |
+
+safari, both + hand (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 4 | still | . |  | BOTH 148 |  | . |
+| 4 | sideways 14 | . |  | . |  | . |
+| 4 | up 14 | . |  | . |  | . |
