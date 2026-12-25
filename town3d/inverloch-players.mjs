@@ -6,8 +6,8 @@
 // Low memory: every player is copies of a few small shapes in the townspeople's own material (so no new shader and no pictures), worked out 30 times a
 // second and only with you near. No listeners, nothing fetched, nothing solid. A model swapped in later gets its own (frame looks for a new scene).
 // The two kids at the skate park next door go in the same way (inverloch-skaters.mjs), and so do the scouts round their fire across the road (inverloch-campfire.mjs).
-import { KIDS, MID, NEAR as KID_NEAR, SHORTS, SKIN as KID_SKIN, kidShapes, lane, pose, skater } from "./inverloch-skaters.mjs?v=1";
-import { camp, campShapes } from "./inverloch-campfire.mjs?v=1";
+import { KIDS, MID, NEAR as KID_NEAR, SHORTS, SKIN as KID_SKIN, at as kidSpot, kidShapes, lane, pose, skater } from "./inverloch-skaters.mjs?v=1";
+import { FIRE, at as campSpot, camp, campShapes } from "./inverloch-campfire.mjs?v=1";
 
 // ---- where: the oval's middle, its long way and its half sizes to the white line (the model works them out of town.json the same way), and Bangerz's court
 export const OVAL = { x: -275.204, z: -559.304, turn: 0.30419, a: 81.1, b: 58.59 }, COURT = { x: -182.62, z: -481.56, turn: 0.177, u: -8.9, a: 7.625, b: 15.25 };
@@ -153,7 +153,9 @@ export function installPlayers(T, m) {
     // the letters ride on the dress: across it, up it, and out from the bib, each stroke turned its own way
     K.stroke.visible = read; if (read) { const S = K.stroke.instanceMatrix.array; for (const [id, x, y, len, turn, back] of letters) { const i = id - 36, B = (i < 7 ? K.homeDress : K.awayDress).instanceMatrix.array, o = i % 7 * 16, t = n++ * 16, c = Math.cos(turn), s = Math.sin(turn), e = back ? -1 : 1, z = e * .1395; for (let k = 0; k < 3; k++) { const X = B[o + k] * e, Y = B[o + 4 + k], Z = B[o + 8 + k]; S[t + k] = (X * c + Y * s) * len; S[t + 4 + k] = (Y * c - X * s) * .017; S[t + 8 + k] = Z * e; S[t + 12 + k] = B[o + 12 + k] + X * x + Y * y + Z * z; } S[t + 15] = 1; } }
     for (const q of meshes) if (q !== K.stroke || read) q.instanceMatrix.needsUpdate = true; };
-  const P = { watching: 0, footy: F, netball: N, get group() { return group; }, get meshes() { return meshes; }, letters: letters.length,
+  // (what inverloch-town-sound.mjs listens to: the games, the kids and where each is, and the fire)
+  const P = { oval, court, kidAt: r => kidSpot(r.u, r.k.v), fire: campSpot(...FIRE), get riders() { return riders; },
+    watching: 0, footy: F, netball: N, get group() { return group; }, get meshes() { return meshes; }, letters: letters.length,
     frame() { const scene = m.insides?.()?.scene; if (!scene) return; if (scene !== room || !group?.parent) { if (!build(scene)) return; room = scene; }
       const now = performance.now(), dt = (now - last) / 1000; if (dt < 1 / 31) return; last = now; const c = m.getCamera?.(); if (!c) return; const up = c.y - 18, off = Math.min(Math.hypot(c.x + 240, up, c.z + 530), Math.hypot(c.x - OVAL.x, up, c.z - OVAL.z)), about = off < AROUND, near = off < NEAR; if (about !== group.visible) group.visible = about; if (near !== on) { on = near; for (const q of K.play) q.visible = near; } if (!about) return;
       const step = Math.min(dt, .1); if (near) { F.step(step); N.step(step); const [u, v] = court.in(c.x, c.z); draw(Math.hypot(u, v) < READ); } if (K.board && Math.hypot(c.x - MID[0], c.z - MID[1]) < KID_NEAR) roll(step); if (scouts?.near(c)) scouts.draw(c, step); } };
