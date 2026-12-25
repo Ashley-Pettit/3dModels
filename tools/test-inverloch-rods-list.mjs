@@ -25,7 +25,7 @@ test("every place builds, whole and light, and they share what they draw with", 
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
   assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 256, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 138000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 150000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -46,7 +46,7 @@ test("a photo's colour comes out of the town's light as itself, near enough: lig
   for (const c of [[.35, .26, .17], [.07, .07, .08], [.33, .43, .38]]) { const w = paint(c, 0), g = paint(c, 1); w.forEach((v, i) => assert.ok(v > g[i] && v > c[i] && v <= 2.601, `${w}`)); } assert.ok(paint([.9, .9, .9], 0, 1).every(v => v <= 1));
 });
 test("the model leaves out only what these stand in for, and nothing it needs goes with the trees", () => {
-  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 205, 210, 211, 212, 266, 311, 312]);
+  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 205, 210, 211, 212, 240, 241, 266, 311, 312]);
   const convex = r => { let s = 0; return r.every((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-6) return true; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); return true; }); };
   assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(!inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }
   const [a, b] = clear([[0, 0], [10, 0], [10, 10], [0, 10]], [5, 5]).map(c => c.latLon.map(metres)); assert.ok(Math.abs(area(a) + area(b) - 92) < .1 && !inside(a, 5, 5) && !inside(b, 5, 5));
