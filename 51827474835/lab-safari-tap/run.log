@@ -16,3 +16,23 @@
 18:28:21.579    no touch {"h":"tap","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
 18:28:31.465    no touch {"h":"tap","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
 18:28:41.967    no touch {"h":"tap","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:29:38.493 
+| safari | tap | left R | . | . | . | . | . | . | . | . | . |
+| safari | tap | left UR | . | . | . | . | . | . | . | . | . |
+| safari | tap | left U | . | . | . | . | . | . | . | . | . |
+| safari | tap | right L | . | . | . | . | . | . | . | . | . |
+| safari | tap | right UL | . | . | . | . | . | . | . | . | . |
+| safari | tap | right U | . | . | . | . | . | . | . | . | . |
+| safari | tap | bottom U | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
+| | Opened by | Finger from | 2 | 8 | 14 | 20 | 26 | 32 | 40 | 52 | 84 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| safari | tap | left R | . | . | . | . | . | . | . | . | . |
+| safari | tap | left UR | . | . | . | . | . | . | . | . | . |
+| safari | tap | left U | . | . | . | . | . | . | . | . | . |
+| safari | tap | right L | . | . | . | . | . | . | . | . | . |
+| safari | tap | right UL | . | . | . | . | . | . | . | . | . |
+| safari | tap | right U | . | . | . | . | . | . | . | . | . |
+| safari | tap | bottom U | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
+
+X the phone took the finger, N the page changed, . kept, - the page wasn't told of it. Numbers: points from that edge (bottom: 4, 12, 20, 28, 36, 48, 64, up and then sideways)
+
