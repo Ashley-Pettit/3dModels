@@ -1071,9 +1071,9 @@ def apply_bins(b):
 
 
 INLET_MARK = "/*anInlet1*/"
-# Ayr Creek's lagoon, a little wider than its edge so that the sand cuts it: x, z of each corner, then the triangles (tools/inverloch/inlet/ has its edge)
-LAGOON = [-994, 350, -998, 371, -1049, 406, -1076, 474, -1082, 514, -1086, 523, -1121, 541, -1170, 588, -1237, 624, -1280, 681, -1306, 684, -1318, 679, -1327, 647, -1357, 610, -1361, 602, -1356, 553, -1322, 509, -1280, 473, -1231, 449, -1161, 388, -1123, 346, -1062, 322, -1007, 332, -998, 337]
-LAGOON_CUT = [1, 0, 23, 2, 1, 23, 5, 4, 3, 6, 5, 3, 6, 3, 2, 7, 6, 2, 8, 7, 2, 8, 2, 23, 10, 9, 8, 10, 8, 23, 11, 10, 23, 12, 11, 23, 13, 12, 23, 14, 13, 23, 15, 14, 23, 16, 15, 23, 17, 16, 23, 18, 17, 23, 19, 18, 23, 20, 19, 23, 21, 20, 23, 23, 22, 21]
+# Ayr Creek's lagoon, a little wider than its edge so that the sand cuts it: x, z of each corner, then the triangles. tools/inverloch/inlet/lagoon.py writes both
+LAGOON = [-1003, 338, -1026, 327, -1041, 326, -1094, 344, -1109, 356, -1163, 426, -1167, 401, -1175, 394, -1191, 396, -1201, 411, -1214, 460, -1231, 463, -1261, 452, -1279, 463, -1299, 510, -1322, 530, -1341, 556, -1362, 595, -1366, 621, -1358, 631, -1336, 630, -1329, 636, -1321, 669, -1312, 683, -1293, 684, -1263, 661, -1250, 643, -1246, 621, -1219, 617, -1184, 598, -1146, 591, -1092, 540, -1083, 524, -1088, 497, -1084, 452, -1069, 432, -1058, 402, -1008, 378, -998, 369, -995, 350]
+LAGOON_CUT = [24, 23, 22, 25, 24, 22, 25, 22, 21, 26, 25, 21, 27, 26, 21, 20, 19, 18, 20, 18, 17, 20, 17, 16, 13, 12, 11, 14, 13, 11, 9, 8, 7, 9, 7, 6, 9, 6, 5, 10, 9, 5, 0, 39, 38, 1, 0, 38, 1, 38, 37, 1, 37, 36, 2, 1, 36, 3, 2, 36, 4, 3, 36, 5, 4, 36, 5, 36, 35, 5, 35, 34, 5, 34, 33, 10, 5, 33, 33, 32, 31, 10, 33, 31, 10, 31, 30, 10, 30, 29, 10, 29, 28, 10, 28, 27, 10, 27, 21, 20, 16, 15, 20, 15, 14, 20, 14, 11, 11, 10, 21, 21, 20, 11]
 
 
 def apply_inlet(b):
@@ -1082,29 +1082,42 @@ def apply_inlet(b):
     - the sand between the tides (by its height, and by its colour) has sand waves a metre and a half to two apart and ripples a hand's width apart, with water lying in the hollows just after
       the tide's left them, and shines a little while it's wet. Dry sand, up the beach, is as it was.
     - the water is greener up the inlet than out at sea and clearer over the banks, the light moves on the bottom in the shallows close by, and the deep channel is rougher.
-    - the top of the tide leaves a broken line of weed, and on the spit and the lagoon's bar the wind has rippled the dry sand.
+    - the top of the tide leaves a broken line of weed (not round the lagoon), and on the spit and the lagoon's bar the wind has rippled the dry sand.
     - eight boats lie in the port's mooring area east of the jetty, where sixteen were up and down the channel.
-    - Ayr Creek's lagoon has water of its own, dark brown, which stands at 0.86 m whatever the tide's doing (`water-lagoon`, a second piece of the sea's own shader)."""
+    - Ayr Creek's lagoon has water of its own, dark olive and still, which stands at 0.86 m whatever the tide's doing (`water-lagoon`, a second piece of the sea's own shader). It was brown: Ash,
+      26 December 2026, "looks a little too much like poo"."""
     if INLET_MARK in b:
         return b
     pts = ",".join("%d,0,%d" % (LAGOON[i], LAGOON[i + 1]) for i in range(0, len(LAGOON), 2))
     swaps = [
         # the lagoon
         ('c.renderOrder=2,c.name="water";', 'c.renderOrder=2,c.name="water";' + INLET_MARK + 'const anG=new ze;anG.setAttribute("position",new Te([' + pts + '],3)),anG.setIndex([' + ",".join(map(str, LAGOON_CUT)) + ']);'
-         'const anL=new ee(anG,new tn({uniforms:{...o,uTide:{value:.86},uShallow:{value:new Pt(0x625a3c)},uDeep:{value:new Pt(0x1b1d17)}},vertexShader:zy,fragmentShader:Fy,transparent:!0,depthWrite:!1,side:be,defines:{LAGOON:1}}));anL.renderOrder=3,anL.name="water-lagoon",anL.position.set(-c.position.x,0,-c.position.z),c.add(anL);'),
+         'const anL=new ee(anG,new tn({uniforms:{...o,uTide:{value:.86},uShallow:{value:new Pt(0x64714e)},uDeep:{value:new Pt(0x3c4d44)}},vertexShader:zy,fragmentShader:Fy,transparent:!0,depthWrite:!1,side:be,defines:{LAGOON:1}}));anL.renderOrder=3,anL.name="water-lagoon",anL.position.set(-c.position.x,0,-c.position.z),c.add(anL);'),
         ("t.value=p;const M=p*En;c.position.y=M;", "t.value=p;const M=p*En;c.position.y=M;anL.position.y=.86*En-M,anL.visible=anL.position.y>.02;"),
         # the water
-        ("  float chop = mix(0.6, 1.2, expo);", "  float chop = mix(0.6, 1.2, expo) + 0.32 * smoothstep(2.2, 4.2, depth) * (1.0 - expo);  // (and rougher where the tide runs hard, in the channels)"),
+        ("  float chop = mix(0.6, 1.2, expo);", """  float chop = mix(0.6, 1.2, expo) + 0.32 * smoothstep(2.2, 4.2, depth) * (1.0 - expo);  // (and rougher where the tide runs hard, in the channels)
+  #ifdef LAGOON
+  chop = 0.20 + 0.34 * smoothstep(0.30, 0.66, wNoise(p * 0.03 + uTime * 0.03));  // (sheltered: still, with the wind crossing it in patches)
+  #endif"""),
         ("  vec3 col = mix(uShallow, uDeep, k);\n", """  vec3 col = mix(uShallow, uDeep, k);
-  #ifndef LAGOON
+  #ifdef LAGOON
+  // weak tea over the sand at its edge, olive from a stride out, nearly slate where it's deep
+  col = mix(mix(vec3(0.360, 0.310, 0.130), uShallow, smoothstep(0.0, 0.30, depth)), uDeep, smoothstep(0.34, 0.90, depth));
+  #else
   // green up the inlet, over pale sand; blue out past the bar
   col *= mix(mix(vec3(0.96, 1.0, 0.88), vec3(0.72, 1.12, 0.68), k), vec3(1.0), expo);
   #endif
 """),
         ("  float alpha = (0.26 + 0.70 * (1.0 - exp(-depth * 1.15))) * smoothstep(-0.03, 0.06, depth);\n", """  #ifdef LAGOON
-  float alpha = (0.30 + 0.66 * (1.0 - exp(-depth * 3.2))) * smoothstep(-0.03, 0.10, depth);
+  float alpha = (0.16 + 0.84 * smoothstep(0.0, 0.24, depth)) * smoothstep(-0.03, 0.04, depth);  // (nothing shows through from a quarter of a metre down: the sea stands in the same hollow at high tide)
   #else
   float alpha = mix(0.17 + 0.79 * (1.0 - exp(-depth * 0.74)), 0.26 + 0.70 * (1.0 - exp(-depth * 1.15)), expo) * smoothstep(-0.03, 0.06, depth);
+  #endif
+"""),
+        ("  col += uSunColor * (pow(ndh, 140.0) * 0.75 + pow(ndh, 18.0) * 0.035);\n", """  #ifdef LAGOON
+  col += uSunColor * (pow(ndh, 1500.0) * 0.45 + pow(ndh, 18.0) * 0.006);  // (a small bright glint: still water doesn't spread it)
+  #else
+  col += uSunColor * (pow(ndh, 140.0) * 0.75 + pow(ndh, 18.0) * 0.035);
   #endif
 """),
         ("  // surf: a few lines of white water rolling in over the open-coast shallows\n", """  #ifndef LAGOON
@@ -1141,8 +1154,8 @@ uniform float uTide;"""),
 """, """          float wet = smoothstep(0.45, 0.03, above);
           float high = above + uTide, sandy = smoothstep(0.004, 0.035, diffuseColor.r - diffuseColor.g);  // (its height, whatever the tide's doing)
           if (sandy > 0.0 && uCoast < 0.5 && reach < 0.30 && high > 0.55) {
-            // the line of weed that the top of the tide leaves
-            float line = smoothstep(0.58, 0.68, high) * smoothstep(0.94, 0.74, high);
+            // the line of weed that the top of the tide leaves (not round the lagoon, behind its bar: no tide gets there)
+            float line = smoothstep(0.58, 0.68, high) * smoothstep(0.94, 0.74, high) * (1.0 - step(-1400.0, vWPos.x) * step(vWPos.x, -985.0) * step((vWPos.x + 1000.0) * 0.71 + (vWPos.z - 335.0) * 0.70, 115.0));
             if (line > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.062, 0.035), smoothstep(0.56, 0.72, invNoise(vWPos.xz * 1.1 + 4.0) * 0.5 + invNoise(vWPos.xz * 5.5) * 0.5) * line * sandy * 0.72 * (1.0 - smoothstep(0.10, 0.30, reach)));
             // and what the wind does to dry sand, on the spit and on the lagoon's bar (nobody parks on those)
             float blown = smoothstep(0.92, 1.25, high) * sandy * (1.0 - smoothstep(0.018, 0.07, reach)) * max(step(-260.0, vWPos.x) * step(600.0, vWPos.z), step(-1760.0, vWPos.x) * step(vWPos.x, -930.0) * step(55.0, (vWPos.x + 1000.0) * 0.71 + (vWPos.z - 335.0) * 0.70));

@@ -7326,7 +7326,8 @@ inlet was a flat grey basin with a few smooth lumps in it.
   where the surf breaks.
 - **How it's drawn from near by** is `apply_inlet` in `tools/lidar/model_lidar.py`: ripples and sand waves on sand the tide covers, water lying in the hollows, a shine along the edge, a line of weed at
   the top of the tide, greener and clearer water up the inlet, and light moving on the bottom in the shallows. They're in the two shaders that drew it before, so nothing is fetched or made mid-game.
-- **Ayr Creek's lagoon** is a second piece of the sea's own shader (`water-lagoon`), held at 0.86 m whatever the tide does. A tide higher than that covers it.
+- **Ayr Creek's lagoon** is a second piece of the sea's own shader (`water-lagoon`), held at 0.86 m whatever the tide does. A tide higher than that covers it. Its edge, its colours and which end is deep are off the satellite pass of
+  22 December 2026 (`tools/inverloch/inlet/lagoon.py`): it was brown, and Ash said it "looks a little too much like poo". The line of weed that the tide leaves is kept off its edge, where it made brown blotches.
 - **What's on it** is `town3d/inverloch-estuary.mjs`: the port's 18 buoys, the birds and the dune grass, all copies of small shapes in the townspeople's material. The birds follow the
   water's edge (`edge`), and the small ones fly to their other spot when you come close.
 - **The trees**: 5,689 more in `town.json`, and four that now stood in water taken out (51,517 in all).
