@@ -49,7 +49,7 @@ test("each sign is on its own block, or just inside the front of the complex for
 
 test("they're Inverloch's signs, loaded with the town, with a line in Layers", () => {
   const v = [...app.matchAll(/import\(new URL\("inverloch-sales\.mjs\?v=(\d+)"/g)].map(m => m[1]); assert.equal(v.length, 2); assert.equal(v[0], v[1], "both towns ask for the same signs");
-  assert.match(app, /: cfg\.place === "moo" \? Promise\.all\(\[import\(new URL\("inverloch-sales\.mjs/); assert.match(app, /T\.sales\?\.swapped\?\.\(\)/); assert.match(app, /more: T\.sales \? \[T\.sales\.layer\] : null/);
+  assert.match(app, /: cfg\.place === "moo" \? Promise\.all\(\[import\(new URL\("inverloch-sales\.mjs/); assert.match(app, /T\.sales\?\.swapped\?\.\(\)/); assert.match(app, /more: \[T\.whatson\?\.layer, T\.sales\?\.layer\]\.filter\(Boolean\)/);
   const menu = text("town3d/moorooka/council/council.mjs"); assert.match(menu, /data-more=/); assert.match(menu, /sec\("Property"\) \+ moreItems\(\)/); assert.match(menu, /mq\.toggle\(\); draw\(\); showCard\(\);/); assert.doesNotMatch(src, /touchstart|touchmove|preventDefault|fetch\(/);
 });
 
