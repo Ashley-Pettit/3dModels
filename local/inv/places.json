@@ -31,6 +31,7 @@
     {"slug": "the-caves", "name": "The Caves", "what": "The sea caves on the Bunurong coast road. Tap to stand in front of them in 3D.", "at": [-4296, 2846, 1.02, 0.08]},
     {"slug": "shack-bay", "name": "Shack Bay", "what": "The little bay past Eagles Nest, at the foot of its stairs. Tap to stand on the sand in 3D.", "at": [-6262, 3895, 2.0, 0.1]},
     {"slug": "racv-resort", "name": "The RACV resort", "what": "RACV Inverloch Resort, on the hill above the coast road. Tap to fly in over it in 3D.", "at": [-3925, 1440, 0.95, -0.24, 45]},
-    { "slug": "fire-station", "name": "The fire station", "what": "Inverloch Fire Brigade, 28 A'Beckett Street, with the pumper in the middle bay. Tap to stand out the front in 3D.", "at": [-360.5, -375.8, -0.12, 0.05] }
+    { "slug": "fire-station", "name": "The fire station", "what": "Inverloch Fire Brigade, 28 A'Beckett Street, with the pumper in the middle bay. Tap to stand out the front in 3D.", "at": [-360.5, -375.8, -0.12, 0.05] },
+    { "slug": "pensioners-point", "name": "Linda and the wildlife van", "what": "Bunurong Wildlife Care's van is parked by the inlet beach at Pensioners Point, and Linda's walking down to the water with her net and crate. Tap to stand there in 3D.", "at": [-344.2, 107.2, -2.455, -0.05] }
   ]
 }
