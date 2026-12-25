@@ -10,6 +10,7 @@
 //   ph public holidays, if it says: "off" (shut), or the names of the only ones it shuts
 //   t  anything else worth saying   s  where the hours came from (SAYS, below)
 //   as other words someone might look for it by, in the GPS
+//   btn  the words on its yellow button, if what it is (k) doesn't already give it the right ones (ASKS, below), or "" for none
 //   f  its front: [x, z, x, z] along the wall in the town's metres, the way that puts the street on your right (n = (uz, -ux))
 //
 // Where it all came from, and how to check it again, is in town3d/README.md. No Google listings: they can't be copied.
@@ -65,9 +66,9 @@ export const SHOPS = [
   { n: "TerryWhite Chemmart", k: "Pharmacy", as: "chemist scripts", a: "1/12 A'Beckett Street", p: "03 5674 1652", h: "Mo-Fr 08:30-17:30; Sa 09:00-14:00; Su 09:00-13:00", w: "https://terrywhitechemmart.com.au/stores/terrywhite-chemmart-inverloch", s: "own",
     x: { "2026-12-24": "08:30-16:30", "2026-12-25": "off", "2026-12-26": "09:00-14:00", "2026-12-28": "09:00-15:00", "2026-12-31": "08:30-16:30", "2027-01-01": "09:00-14:00", "2027-01-26": "09:00-14:00" },
     f: [[-142.1, -360.1, -149.0, -361.1], [-148.6, -363.9, -154.1, -364.7], [-154.1, -364.7, -151.1, -383.0]] },
-  { n: "Visitor Information Centre", k: "At the Hub", as: "tourist info", a: "16 A'Beckett Street", p: "1300 762 433", h: "Mo-Su 10:00-16:00", ph: ["Good Friday", "Christmas Day"], s: "guide", f: [[-183.6, -381.0, -198.3, -383.2], [-181.2, -395.0, -183.6, -381.0]] },
-  { n: "Inverloch Library", k: "At the Hub", as: "books", a: "16 A'Beckett Street", p: "03 5674 1169", h: "Mo-We 09:30-17:00; Th 09:30-18:00; Fr 09:30-17:00; Sa 10:00-13:00", w: "https://www.myli.org.au/locations/inverloch-2", s: "own", f: [[-198.6, -382.2, -203.1, -380.7], [-203.1, -380.7, -228.2, -384.4]] },
-  { n: "Inverloch Community House", k: "At the Hub", a: "16 A'Beckett Street", p: "03 5674 2444", h: "Mo-Fr 10:00-14:00", s: "guide", f: [-178.5, -412.0, -180.6, -399.0] },
+  { n: "Visitor Information Centre", k: "At the Hub", btn: "Plan a visit in real life", as: "tourist info", a: "16 A'Beckett Street", p: "1300 762 433", h: "Mo-Su 10:00-16:00", ph: ["Good Friday", "Christmas Day"], s: "guide", f: [[-183.6, -381.0, -198.3, -383.2], [-181.2, -395.0, -183.6, -381.0]] },
+  { n: "Inverloch Library", k: "At the Hub", btn: "Borrow a book in real life", as: "books", a: "16 A'Beckett Street", p: "03 5674 1169", h: "Mo-We 09:30-17:00; Th 09:30-18:00; Fr 09:30-17:00; Sa 10:00-13:00", w: "https://www.myli.org.au/locations/inverloch-2", s: "own", f: [[-198.6, -382.2, -203.1, -380.7], [-203.1, -380.7, -228.2, -384.4]] },
+  { n: "Inverloch Community House", k: "At the Hub", btn: "See what's on in real life", a: "16 A'Beckett Street", p: "03 5674 2444", h: "Mo-Fr 10:00-14:00", s: "guide", f: [-178.5, -412.0, -180.6, -399.0] },
   // Reilly Street, and behind the shops
   { n: "Soleil Skin & Beauty", k: "Skin and beauty", a: "2 Reilly Street", p: "0493 833 700", h: "Tu-We 09:30-17:30; Th 09:30-19:00; Fr 09:30-18:00; Sa 09:00-13:00", w: "https://www.soleilskinandbeauty.com/", s: "guide", f: [-151.1, -383.8, -148.9, -398.4] },
   { n: "The Larder", k: "Cafe, deli and food store", as: "coffee breakfast", a: "10H A'Beckett Street", p: "0432 062 388", h: "Mo-Fr 08:00-15:30; Sa-Su 08:00-14:00", t: "The easiest parking is off Reilly Street.", w: "https://www.thelarderinverloch.com.au/", s: "own", f: [-136.9, -396.4, -117.5, -393.2] },
@@ -81,7 +82,7 @@ export const SHOPS = [
   { n: "Inverloch Fish & Chips", k: "Fish and chips", a: "4 Ramsey Boulevard", p: "03 5674 1175", h: "Mo-Su 11:00-20:30", w: "https://www.inverlochfishchips.com/", s: "bass", f: [-103.7, -281.3, -109.9, -271.5] },
   { n: "MK Thai", k: "Thai restaurant", a: "4A Ramsey Boulevard", p: "03 5674 2515", t: "Its website has today's hours.", w: "https://mkthai.lifeintouch.net/", s: "guide", f: [-109.9, -271.5, -113.3, -266.2] },
   { n: "Beach Box Cafe", k: "Cafe", as: "coffee breakfast", a: "6A Ramsey Boulevard", p: "03 5674 2679", s: "local", f: [-121.4, -257.0, -122.6, -250.8] },
-  { n: "Bunurong Environment Centre", k: "Shell museum, dinosaur fossils and shop", a: "1 Ramsey Boulevard", p: "03 5674 3738", h: "Mo-Su 10:00-16:00", ph: ["Christmas Day", "Boxing Day"], shut: 8, t: "Shut in August.", w: "https://www.sgcs.org.au/our-centre", s: "own",
+  { n: "Bunurong Environment Centre", k: "Shell museum, dinosaur fossils and shop", btn: "See the fossils in real life", a: "1 Ramsey Boulevard", p: "03 5674 3738", h: "Mo-Su 10:00-16:00", ph: ["Christmas Day", "Boxing Day"], shut: 8, t: "Shut in August.", w: "https://www.sgcs.org.au/our-centre", s: "own",
     f: [[-82.6, -275.3, -54.6, -255.4], [-90.5, -264.2, -82.6, -275.3], [-77.3, -254.8, -90.5, -264.2]] },
   { n: "Inlet Hotel", k: "Pub: bistro, bar and live music", as: "beer food", a: "3-5 The Esplanade", p: "03 5674 1481", t: "Its website says 11 am till late every day, and from 4 pm on Monday and Tuesday. Ring first.", w: "https://www.inlethotel.com.au/", s: "own",
     f: [[30.1, -258.6, 21.1, -263.9], [21.5, -267.0, 6.2, -274.3], [6.2, -274.3, 9.3, -292.6]] },
@@ -226,11 +227,49 @@ const CSS = `
 @media (max-height: 520px) { .bs-shop { top: calc(54px + env(safe-area-inset-top)); width: min(340px, calc(100% - 330px)); min-width: 260px; max-height: calc(100% - 66px - env(safe-area-inset-top)); } }`;
 // somewhere that takes bookings for a table, by what it is: restaurants, pubs and bistros, and places that do dinner. Not takeaways, bottle shops or cafes that are only a cafe
 export const books = s => /restaurant|bistro|\bpub\b|dinner|share plates|wine bar|pizza and pasta/i.test(s.k || "") && !/takeaway|van\b|^arcade/i.test(s.k || "");
+// The yellow button on a business's card: one tap to its own website, or it rings if it hasn't one. Its words go by what the business is (k): the first line here that fits. A 1 on the end
+// is something you'd only do on a website (nobody rings a shop to buy a toy), so without one there's no button. (Ash, 26 December 2026, of The Local: "have a button that say verbatim Order a
+// coffee in real life - opens their website", then "Can you add similar as appropriate to other businesses". So the cafes' words are his: don't reword them.)
+// NO BUTTON, on purpose: bottle shops, breweries that don't say they take bookings and tobacconists (children play this), schools and childcare, funerals, churches, pathology, the fire brigade, the
+// councillor, banks, petrol, and anyone who only sells to the trade. Nothing here fits those, so mind that a new line doesn't.
+export const ASKS = [
+  // to eat and drink
+  [/fish and chips/i, "Order fish and chips in real life"], [/^bakery/i, "Order a pie in real life"], [/^cakes/i, "Order a cake in real life"], [/pizza/i, "Order a pizza in real life"], [/kebab/i, "Order a kebab in real life"],
+  [/burger/i, "Order a burger in real life"], [/^chicken/i, "Order some chicken in real life"], [/barbecue/i, "Order some barbecue in real life"], [/banh mi/i, "Order a banh mi in real life"], [/sudanese kitchen/i, "Order a meal in real life"],
+  [/^acai/i, "Order an acai bowl in real life"], [/^dessert/i, "Order a dessert in real life"], [/\bcafe\b|\bcoffee\b/i, "Order a coffee in real life"], [/supermarket|bulk foods/i, "Order groceries in real life", 1], [/lolly shop/i, "Buy some lollies in real life", 1],
+  // to look after yourself, and the dog
+  [/\bhair|barber/i, "Book a haircut in real life"], [/massage/i, "Book a massage in real life"], [/day spa/i, "Book a spa treatment in real life"], [/\bbeauty\b/i, "Book a beauty treatment in real life"], [/\bnail/i, "Get your nails done in real life"],
+  [/dentist/i, "Book a check-up in real life"], [/optometrist/i, "Book an eye test in real life"], [/doctors|physio|chiropractor|osteopath|podiatrist|occupational therapy|solicitors/i, "Book an appointment in real life"], [/^vet\b/i, "Book a vet visit in real life"],
+  [/pharmacy/i, "Visit the chemist in real life", 1], [/accountant/i, "Get your tax done in real life"],
+  // to join in
+  [/pilates|gymnastics/i, "Book a class in real life"], [/\bgym\b/i, "Join the gym in real life"], [/swimming lessons/i, "Book a swimming lesson in real life"], [/tutoring/i, "Book a tutor in real life"], [/trade training/i, "Learn a trade in real life"],
+  [/\bclub\b/i, "Join the club in real life"], [/mini golf/i, "Play mini golf in real life"], [/hall to hire/i, "Hire the hall in real life"],
+  // for the house
+  [/^motel/i, "Book a room in real life"], [/real estate/i, "Find a home in real life"], [/^builder/i, "Build a house in real life"], [/plumber|electrician/i, "Book a tradie in real life"], [/removalist/i, "Book a removalist in real life"],
+  [/storage/i, "Rent a storage unit in real life"], [/blinds/i, "Order some blinds in real life"], [/concrete/i, "Order some concrete in real life"], [/mulch/i, "Order some mulch in real life"], [/equipment hire/i, "Hire some tools in real life"],
+  [/timber doors/i, "Buy a door in real life", 1], [/hardware/i, "Buy some hardware in real life", 1], [/timber yard/i, "Buy some timber in real life", 1], [/paint shop/i, "Buy some paint in real life", 1], [/tiles/i, "Buy some tiles in real life", 1],
+  [/fireplaces/i, "Buy a fireplace in real life", 1], [/furniture/i, "Buy some furniture in real life", 1], [/laundromat/i, "Do your washing in real life", 1],
+  // for the road, and the water
+  [/smash repairs/i, "Get a dent fixed in real life"], [/window tinting/i, "Get your windows tinted in real life"], [/^tyres/i, "Get new tyres in real life"], [/mechanic|car servicing|brakes/i, "Book a car service in real life"], [/buys cars/i, "Sell your car in real life"],
+  [/ute dealer/i, "Buy a ute in real life"], [/motorbikes|motorcycle/i, "Buy a motorbike in real life"], [/(new|used) cars?\b|car dealer/i, "Buy a car in real life"], [/\bcar\b.* (hire|rentals)/i, "Hire a car in real life"], [/trailer hire/i, "Hire a trailer in real life"],
+  [/bike hire/i, "Hire a bike in real life"], [/^boats/i, "Buy a boat in real life"], [/4wd/i, "Buy some 4WD gear in real life", 1], [/car parts/i, "Buy some car parts in real life", 1],
+  // for the fun of it
+  [/cloth/i, "Buy an outfit in real life", 1], [/homewares/i, "Buy some homewares in real life", 1], [/^toys/i, "Buy a toy in real life", 1], [/jeweller/i, "Buy some jewellery in real life", 1], [/surf shop/i, "Buy a surfboard in real life", 1],
+  [/wakeboard/i, "Buy a wakeboard in real life", 1], [/^fishing/i, "Buy some fishing gear in real life", 1], [/op shop/i, "Go op shopping in real life", 1], [/florist/i, "Order some flowers in real life", 1], [/gift hampers/i, "Send a gift in real life", 1],
+  [/picture framing/i, "Get a picture framed in real life", 1], [/print/i, "Get something printed in real life", 1], [/australia post/i, "Send a parcel in real life", 1],
+];
+export const BOOKING = "Want to make a booking in real life?";
+export const asks = s => !(s.w || s.p) ? "" : s.btn ?? (books(s) ? BOOKING : ASKS.find(([re, , web]) => re.test(s.k || "") && (s.w || !web))?.[1] ?? "");
 export const tel = p => { const d = p.replace(/\D/g, ""); return "tel:" + (d.startsWith("1300") ? d : "+61" + d.slice(1)); };
 const list = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walks you there, as anywhere
 const CLOSE = 5;  // how close you have to be for its card (m from its front). Further off, a tap on it walks you up to it, and the next one opens the card
 // (Ash, 23 December 2026: "I should only see the shop info screen if I click it and I'm close to the shop". 8 m at first, then "make it 5")
+// Sky view (Ash, 26 December 2026: "On sky view I want to be able to click businesses for hours and bookings"): a tap on a business's front, its verandah or its roof opens its card, from as far
+// off as SKY. Nothing's walked to. A roof has no name on it, so it goes by whose front it's behind: NEAR behind it, and on back to DEEP while there's building there (not every shop's walls
+// are in a town's map of them, so the first NEAR metres don't ask)
+export const SKY = 160, NEAR = 10, DEEP = 32;
+const ROOF = 4;  // (about where a shop's roof is, over the street)
 export function installShops(T, m, { root, fly, now = () => new Date(), shops = SHOPS, town = INVERLOCH }) {
   const P = { dead: false, shop: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   // each front: where it starts, the way along it (ux, uz), out to the street (nx, nz), its length and the ground there
@@ -239,15 +278,15 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
     return { s, x0, z0, ux, uz, nx: uz, nz: -ux, L, walk, eave, top, y: m.groundAt((x0 + x1) / 2 + uz * 2, (z0 + z1) / 2 - ux * 2) }; }));
   const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive;
   const style = el("style", "", CSS), card = el("div", "bs-shop"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
-  P.close = () => { if (card.hidden) return false; card.hidden = true; P.shop = null; return true; };
+  P.close = () => { if (card.hidden) return false; card.hidden = true; P.shop = P.sky = null; return true; };
   P.open = s => { P.shop = s; const at = now(), st = status(s, at, town), sp = special(s, at, town), link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; if (!cls) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => a.blur()); return a; };
     const hd = el("div", "hd"), who = el("div"), h2 = el("h2", "", s.n), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(h2, ...[s.k, s.a].filter(Boolean).map(t => el("p", "", t))); hd.append(who, x); card.setAttribute("aria-label", s.n); const all = [hd];
     if (st.text) all.push(el("p", "now" + (st.open === true ? " yes" : st.open === false ? " no" : ""), st.text));
     const go = el("div", "go"); if (s.p) go.append(link("call", `Call ${s.p}`, tel(s.p)));  // (up here, so they're on the screen however much there is to read)
     go.append(link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${s.n}, ${s.a.replace(/^Shops? .*?, /, "").replace(/ \(.*?\)/g, "")}, ${s.post || town.post}`))); if (s.w) go.append(link("", "Website", s.w)); all.push(go);
-    // (somewhere you'd book a table: its own website, or its phone if it hasn't one. Ash, 25 December 2026: "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked", then "Drop the words go to their website. If they press the yellow btn just go there")
-    if (books(s) && (s.w || s.p)) { const b = link("book", "", s.w || tel(s.p)); b.append(el("b", "", "Want to make a booking in real life?")); if (!s.w) b.append(el("span", "", `Call ${s.p}`)); if (s.w) { b.target = "_blank"; b.rel = "noopener"; } all.push(b); }
+    // (somewhere you'd book a table: its own website, or its phone if it hasn't one. Ash, 25 December 2026: "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked", then "Drop the words go to their website. If they press the yellow btn just go there". The rest have their own words: ASKS, above)
+    const ask = asks(s); if (ask) { const b = link("book", "", s.w || tel(s.p)); b.append(el("b", "", ask)); if (!s.w) b.append(el("span", "", `Call ${s.p}`)); if (s.w) { b.target = "_blank"; b.rel = "noopener"; } all.push(b); }
     for (const rows of [hours(s, at, town), sp.days]) if (rows.length) { const dl = el("dl"); for (const [a, b] of rows) dl.append(el("dt", "", a), el("dd", "", b)); all.push(dl); }
     if (sp.unknown.length) all.push(el("p", "say", `No hours given for ${list(sp.unknown)}. ${s.p ? "Ring first." : "Check first."}`));
     if (s.t) all.push(el("p", "say", s.t));
@@ -268,14 +307,25 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
   const off = (f, F) => { const dx = F.pos.x - f.x0, dz = F.pos.z - f.z0, a = Math.max(0, Math.min(f.L, dx * f.ux + dz * f.uz)); return Math.hypot(dx - f.ux * a, dz - f.uz * a); };  // how far you are from its front
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = P.find(eye, way, stop); if (!q) { P.close(); return null; }
     const { f, a } = q, F = fly(); if (F && off(f, F) > CLOSE) { P.close(); return { shop: f.s, go: { x: f.x0 + f.ux * a + f.nx * f.walk, z: f.z0 + f.uz * a + f.nz * f.walk } }; }
-    P.open(f.s); return { shop: f.s, go: null }; };
+    P.sky = null; P.open(f.s); return { shop: f.s, go: null }; };
+  // in Sky view. solid: is there a building at x, z. The first thing the tap comes to, and of two shops back to back, the one whose front is nearer
+  P.under = (eye, [dx, dy, dz], solid = () => true) => { let best = null; const better = (t, back, f) => { if (t > .3 && t < SKY && (!best || t < best.t - 1.5 || (t < best.t + 1.5 && back < best.back - .02))) best = { t, back, f }; };
+    for (const f of byWidth) { const ex = eye.x - f.x0, ez = eye.z - f.z0, into = dx * f.nx + dz * f.nz, over = ex * f.nx + ez * f.nz, on = t => { const a = (ex + dx * t) * f.ux + (ez + dz * t) * f.uz; return a > -.15 && a < f.L + .15; };
+      if (into < -.05) { const t = -over / into, y = eye.y + dy * t - f.y; if (y > .15 && y < f.top && on(t)) better(t, 0, f); }
+      if (dy < -.05) { const t = (f.y + ROOF - eye.y) / dy, out = over + into * t; if (out > f.eave + .4 || out < -DEEP || !on(t)) continue;
+        if (out < -NEAR) { const x = eye.x + dx * t, z = eye.z + dz * t; let gap = solid(x, z) ? 0 : 3; for (let b = 0; b < -out - NEAR && gap < 3; b += 1) gap = solid(x + f.nx * b, z + f.nz * b) ? 0 : gap + 1; if (gap >= 3) continue; }  // (a yard behind it, or a lane between, isn't it)
+        better(t, Math.max(0, -out), f); } }
+    return best; };
+  // name: the floating name that was tapped, if one was. True if it opened a card; a tap on anything else puts the card away
+  P.skyTap = (eye, way, solid, name) => { if (P.dead || T.walk || held()) return false; const s = (name && shops.find(q => q.n.toLowerCase() === name.trim().toLowerCase())) || P.under(eye, way, solid)?.f.s; if (!s) { P.close(); return false; }
+    P.open(s); const f = fronts.find(q => q.s === s); P.sky = { x: eye.x, y: eye.y, z: eye.z, far: Math.max(12, (f ? Math.hypot(eye.x - f.x0, eye.y - f.y, eye.z - f.z0) : 60) * .5) }; return true; };
   P.frontsOf = name => fronts.find(f => f.s.n === name);  // (for the tests)
   // each shop, for the GPS: out the front of its middle
   P.places = () => { const seen = new Set(), out = []; for (const f of fronts) { if (seen.has(f.s)) continue; seen.add(f.s); out.push({ name: f.s.n, what: f.s.k, also: f.s.as, addr: f.s.a, x: f.x0 + f.ux * f.L / 2 + f.nx * 3.4, z: f.z0 + f.uz * f.L / 2 + f.nz * 3.4 }); } return out; };
   // twice a second, and never while a thumb is on a stick (nothing on the page changes under one): the card goes once you've walked off or
-  // got into something
+  // got into something. One opened in Sky view goes once the view's moved on, or you're back on foot
   let n = 0;
-  P.frame = () => { if (P.dead || !P.shop || ++n % 30) return; const F = fly(); if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < CLOSE + 4))) P.close(); };
+  P.frame = () => { if (P.dead || !P.shop || (++n % 30 && !(P.sky && T.walk))) return; const F = fly(), S = P.sky; if (S) { if (F && !held() && (T.walk || Math.hypot(F.pos.x - S.x, F.pos.y - S.y, F.pos.z - S.z) > S.far)) P.close(); return; } if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < CLOSE + 4))) P.close(); };
   P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
   return P;
 }

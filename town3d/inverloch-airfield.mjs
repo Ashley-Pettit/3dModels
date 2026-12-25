@@ -17,6 +17,6 @@ export function build(K) {
   // the mown grass, the paler line worn down the middle of it, and the track, which spreads where it meets the line as the wheels cut the corner
   K.lay("lawn", ring(W + .5, E - .5, N + .5, S - .5)); K.lay("dry", ring(-70, E - 18, ...WORN)); K.lay("dry", [[TRACK[0], S - 8], [TRACK[1], S - 8], [TRACK[1], HANGAR], [TRACK[0], HANGAR]]); K.lay("dry", [[TRACK[0] - 13, WORN[1]], [TRACK[1] + 9, WORN[1]], [TRACK[1], S - 8], [TRACK[0], S - 8]]);
   // post and wire down both sides and across the ends, with the gap for the track
-  const step = small ? 22 : 13, wires = small ? [.55, 1.05] : [.35, .7, 1.05], runs = [[[W, N], [E, N]], [[E, N], [E, S]], [[E, S], [TRACK[1] + 1.5, S]], [[TRACK[0] - 1.5, S], [W, S]], [[W, S], [W, N]]];
+  const step = small ? 26 : 18, wires = [.55, 1.05], runs = [[[W, N], [E, N]], [[E, N], [E, S]], [[E, S], [TRACK[1] + 1.5, S]], [[TRACK[0] - 1.5, S], [W, S]], [[W, S], [W, N]]];
   for (const [a, b] of runs) { const Q = line(a, b), n = Math.max(1, Math.round(Q.L / step)); for (let i = 0; i <= n; i++) { const p = Q.at(Q.L * i / n); K.box(p, Q.u, .1, 1.2, .1, ground(...p) - .08, PALE); if (i < n) { const q = Q.at(Q.L * (i + 1) / n); for (const h of wires) K.beam(y(...p, h), y(...q, h), .011, 0x6f7272); } } K.wallIn(four(Q, 0, Q.L, -.1, .1)); }
 }

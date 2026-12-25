@@ -25,7 +25,7 @@ test("every place builds, whole and light, and they share what they draw with", 
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
   assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 512, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 210000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 226000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -191,3 +191,9 @@ test("the pub keeps the rest of its building, its middle and its colour, and no 
   assert.ok(Math.hypot(...mid(R).map((v, i) => v - [-114.8, -309.2][i])) < 1.9, "the model goes by its corners' middle to give it no awning"); for (const p of [[-95, -315], [-105, -290], [-122, -275]]) assert.ok(inside(R, ...p) && inside(old, ...p)); for (const p of BODY.slice(1, 3)) assert.ok(!inside(R, ...p));
   const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOutline?.(w,S)")); assert.match(app, /globalThis\.anOutline = rodAsset\?\.outline/); assert.match(app, /bayRun\(49, 75, 6\.4, 1\)/); assert.match(app, /shopDrive\(x\)/);
 });
+test("the police station: up to the door from either street, in off Bayview Avenue to the gate, the shelter clear of the drive, and nothing of the yard behind", () => {
+  const { at, GATE, FENCE, FOYER, SCREEN, ARC, noPeople } = P.police, way = (what, q, r) => clearWay(what, q.map(p => at(...p)), r), R = build(false, land); assert.deepEqual(R.said, []);
+  way("from the corner to the door", [[-3, -5], [-1.6, -3], [-1.3, 1], [-1.2, 4.3]], .3); way("along Bayview Avenue", [[-8, -6.6], [22, -6.6]], .4); way("the side street's path", [[-5.2, -5], [-5.2, 26]], .4); way("in to the gate", [[20.2, -12], [20.4, -4], [19.6, 4.2]], 1.1);
+  assert.ok(ARC.every((p, i) => !i || p[0] < ARC[i - 1][0])); assert.ok(ARC[0][0] > FOYER[2] && ARC.at(-1)[0] < SCREEN); assert.ok(noPeople(...at(5, 5)) && !noPeople(...at(5, -6.6)));
+  const [, x, z] = read("town3d/bayview-coach-shelters.mjs").match(/north: \{ x: (-?[\d.]+), z: (-?[\d.]+)/).map(Number), [dx, dz] = [x - at(0, 0)[0], z - at(0, 0)[1]], a = dx * Math.cos(.1309) + dz * Math.sin(.1309); assert.ok(a + 2 < 17 && a - 2 > 6, `the shelter's ${a.toFixed(1)} m along`);
+  assert.ok(!/oliceForecourt/.test(app)); assert.doesNotMatch(read("town3d/inverloch-police.mjs").replace(/\/\/.*/g, ""), /camera|alarm|antenna|keypad/i); assert.ok(FENCE > 5 && GATE[1] - GATE[0] > 3); });

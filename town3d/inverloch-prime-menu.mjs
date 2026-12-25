@@ -4,7 +4,7 @@
 //
 // Everything a place says is from the pages it lists, in our own words, checked on the day in CHECKED. The ones the town already has a sign by are the same words (inverloch-landmarks.mjs),
 // so there's one place to change them. No phone numbers.
-import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=3";
+import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=4";
 
 export const CHECKED = "26 December 2026";
 // the video about the town: { src: "video/....mp4", poster: "video/....webp", long: "2 minutes" }, under town3d. Nothing's fetched until Watch is pressed. (null: its button isn't there)

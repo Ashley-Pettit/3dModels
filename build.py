@@ -307,6 +307,9 @@ if os.path.exists(beta_src):
 shutil.copytree(os.path.join(here, "icons"), os.path.join(site, "icons"), dirs_exist_ok=True)
 shutil.copy(os.path.join(here, "manifest.webmanifest"), site)
 shutil.copy(os.path.join(here, "sw.js"), site)
+# Stick check: Explore's two sticks with no game behind them, to say whether it's the phone or the game that drops a thumb (tools/sticks/check/page.html)
+os.makedirs(os.path.join(site, "stick-check"), exist_ok=True)
+shutil.copy(os.path.join(here, "tools", "sticks", "check", "page.html"), os.path.join(site, "stick-check", "index.html"))
 # The whole-town 3D models of Inverloch and Moorooka ("Virtually explore"; Admin > 3D scenes): scripts and data, only fetched when one is opened.
 if os.path.isdir(os.path.join(here, "town3d")):
     shutil.copytree(os.path.join(here, "town3d"), os.path.join(site, "town3d"), dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.md"))

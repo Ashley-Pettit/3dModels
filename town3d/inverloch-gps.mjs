@@ -37,12 +37,14 @@ export const PLACES = [
   p(SEA, "The yacht club's boat ramp", "The second boat ramp, off The Esplanade", 71, -113, "slipway launch", { is: ["the yacht club's boat ramp"] }),
   p(SEA, "Inverloch Surf Life Saving Club", "Surf Parade", -2449.5, 1006.5, "surf club lifesavers", { is: ["surf beach & life saving club"], look: [-2449.5, 1006.5, -2.65] }),
   p(SEA, "Point Norman", "The beach where the inlet meets the sea", -1602, 1030, "headland beach", { is: ["point norman"] }),
+  p(SEA, "Ayr Creek's lagoon", "Behind the sand bar, below Surf Parade", -1085, 600, "lagoon birds water swamp"),
   p(SEA, "Eagles Nest lookout", "Above the rock stack", -5169, 3703, "viewpoint view stairs", { is: ["eagles nest"] }),
   p(SEA, "Wreck Creek", "Behind the surf beach, named after the Amazon", -2866, 1146, "creek"),
   p(SEA, "Ayr Creek footbridge", "The inland bridge", -1137, 188, "bridge walk creek", { is: ["ayr creek inland footbridge"] }),
   p(SEA, "Screw Creek and Townsend Bluff", "The walk at the east end of town", 1960, -277, "nature reserve bluff circuit walking track lookout", { is: ["screw creek & townsend bluff"] }),
   p(SEA, "The Hillside foreshore path", "Along the beach, west of The Glade", -260, -12, "walk bike path trail foreshore", { is: ["hillside foreshore path"] }),
   p(SEA, "Point Smythe", "Across the inlet: Jump there, no road from town", 590, 1040, "venus bay walk", { is: ["point smythe"] }),
+  p(SEA, "The spit at Point Smythe", "Dunes and birds, across the inlet: Jump there", 146, 690, "sand spit pelicans terns birds dune grass"),
 
   p(PARK, "Rainbow Park", "The playground, barbecues and picnic shelter", -101, -175, "playground bbq barbecue picnic wyeth mcnamara park kids swings slide", { is: ["rainbow park", "rainbow park · picnic shelter"], look: [-85, -205, 2.149] }),
   p(PARK, "Wallace Avenue Community Park", "A playground on Wallace Avenue", 249, -895, "wallace park playground kids swings slide"),
@@ -54,7 +56,7 @@ export const PLACES = [
   p(PARK, "Dog off-leash reserve, Outrigger Drive", "Dogs can run here", -2051, 212, "dog park dogs off leash"),
   p(PARK, "Dog off-leash reserve, Queenscliff Drive", "Dogs can run here", -2044, -393, "dog park dogs off leash"),
 
-  p(HELP, "The police station", "Bayview Avenue", -254, -653, "police cops 000", { is: ["police station · public forecourt"], look: [-263, -643, -.87] }),
+  p(HELP, "The police station", "Bayview Avenue", -251.5, -654.5, "police cops 000", { look: [-253.3, -655.5, -1.19] }),
   p(HELP, "The fire station", "Inverloch CFA, 28 A'Beckett Street", -359.5, -384, "cfa fire brigade truck 000", { look: [-360.5, -375.8, -.12] }),
   p(HELP, "Inverloch Primary School", "Bayview Avenue", -163, -678, "school", { is: ["primary school"] }),
   p(HELP, "Inverloch Kindergarten", "2 Edgar Street", -235, -705, "kinder preschool school"),
