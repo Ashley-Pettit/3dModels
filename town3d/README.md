@@ -6118,7 +6118,7 @@ the real inside of this house." It's **1 Albatross Drive**, the example of a hou
   Its card says it's the example (`T.openHouse.address`). **If it sells,** take it off `sales.csv` as usual; a test then says so. Take the word off the card with it, and the OPEN board.
 - **Contacting the agent** (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent"): Call, Text (a mobile), Email or Enquire, and Website, under who it's listed with. `CONTACTS` in
   `inverloch-sales.mjs`, by agency, with `OWN` for a listing whose agent is someone else. Office details where there are any, no names, nothing for a private seller. Moorooka's
-  cards have them too, since later that day.
+  cards have them too, since later that day. **Inverloch's don't any more** (`LINK_ONLY`): see "Rod's Christmas afternoon list", below.
 - **The two offers on every for sale sign's card** (`inverloch-sales.mjs`, so Moorooka's signs too). Ash: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers
   email to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority." The first goes to the front of the example house (in Moorooka it opens Inverloch there). The second asks owner or licensed
   agent, a name, the agency and licence number, and a tick for the declaration that authorises **the real house, inside and out** (Ash: "If they authorise we will make the real house"), then opens the person's own email app with it all written (`email`). **They press Send:** the site has no server that can send email, and nothing
@@ -7234,3 +7234,17 @@ Sorting it all into blocks takes under a second of a 33 second opening in the sl
 
 Pictures of 24 places before and after are the same but for what moves. No listener, no picture and nothing loaded or sent mid-game. Test: `tools/test-inverloch-moorooka-blocks.mjs`.
 **Not confirmed on his iPhone yet: if the stick drops in Moorooka after this goes live, take this out first.**
+
+## Inverloch: Rod's Christmas afternoon list (25 December 2026)
+
+Rod's messages to Ash that day; Ash: "Action rods requests and feedback on WhatsApp".
+
+- **Thompson Reserve is a cricket ground** (`inverloch-thompson.mjs`). "Use to play cricket & soccer, not football. Cricket pitch is 22m long and inline with the existing goal posts. There are no football goal posts." OpenStreetMap has it
+  as a footy oval, so the model gave it posts, a centre square and 50 m arcs. It's `cricket` in `town.json` now, which the model draws nothing for. The pitch is where Esri's aerial shows it, and runs as it does there, 11 degrees off the
+  old posts' line. After a change to `town.json` like this one, the kerbs' plan needs its stamp: `tools/ground/inverloch/restamp.py`. Not there: soccer goals (none in the aerial), the practice nets (#970, on hold) and the real rooms.
+- **Rescue 31 goes up and down with the tide** (`C.settleBoat`). She was put on the water as the town opened, before the real tide was worked out, and stayed at that height. Now she's put back on it each time the water's moved (every few
+  minutes, never under a thumb, or as you slide it), unless somebody's in her.
+- **Paperplay's old name board:** the town puts a plain board up for every shop on its list that has no front of its own (`replacedSigns`). The fronts between TerryWhite and Paperplay went into `inverloch-arcade-front.mjs` that morning and only
+  Homes & Acreage's was taken off the list, so Paperplay's hung over the kerb. **When a shop's front moves out to a file, add its name there.**
+- **For sale signs: one link** (`LINK_ONLY`). "Suggest you not allow multiple ways for use to contact the agent or see more listing details ... Just a simple link to their website listing". Inverloch's cards have Open the listing at the top, and no
+  Call, Text, Email or Website. Moorooka's keep theirs, which Ash asked for separately.
