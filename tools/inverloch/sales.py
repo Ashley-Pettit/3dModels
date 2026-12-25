@@ -2,10 +2,11 @@
 """The properties for sale in Inverloch (Ash, 23 December 2026: "Add in the properties for sale with a for sale sign out the front of them.
 Clicking on it when close should offer to go to the listing"): writes town3d/inverloch-sales.json from tools/inverloch/sales.csv.
 
-To bring it up to date: change sales.csv (address, price, link: one line each, only what's on the agency's own page or Homely; no photos, no
-wording and no people's names), set CHECKED to the day you read them, and run
+To bring it up to date: change sales.csv (address, price, link and the agency it's listed with: one line each, only what's on the agency's own page or Homely; no
+photos, no wording and no people's names; a new agency needs its colour in AGENCIES in town3d/inverloch-sales.mjs), set CHECKED to the day you read them, and run
 
     python3 tools/inverloch/sales.py            look up any new addresses, place every sign and write the list (and its ?v= in app.html)
+    python3 tools/inverloch/sales.py --agents   only bring the agencies up to date: no sign moves
     python3 tools/inverloch/sales.py --check    only check that the list matches the csv and every sign is somewhere sensible
 
 Where each is comes from Esri's address search (kept in sales-places.json, so an address is only looked up once; never from a listing's own
@@ -224,6 +225,19 @@ def letterbox(lot, sign):
     return [round(best[1], 1), round(best[2], 1), round(yaw, 3)] if best else 0
 
 
+def packed_json(d): return json.dumps(d, separators=(",", ":"), ensure_ascii=False).replace("],[", "],\n[") + "\n"
+
+
+def stamped(html, text): return re.sub(r"inverloch-sales\.json\?v=\w+", f"inverloch-sales.json?v={hashlib.md5(text.encode()).hexdigest()[:8]}", html)
+
+
+def agents():
+    """Who each is listed with, on the list as it stands: where the signs are isn't worked out again, so none moves."""
+    d = json.loads(OUT.read_text(encoding="utf8")); who = {r["address"]: r["agency"] for r in csv.DictReader(open(HERE / "sales.csv", encoding="utf8"))}
+    if sorted(who) != sorted(s[0] for s in d["sales"]): sys.exit("sales.csv has other addresses than the list: run this without --agents")
+    d["sales"] = [s[:6] + [who[s[0]]] for s in d["sales"]]; text = packed_json(d); OUT.write_text(text, encoding="utf8"); app = ROOT / "app.html"; app.write_text(stamped(app.read_text(encoding="utf8"), text), encoding="utf8")
+
+
 def build():
     rows = list(csv.DictReader(open(HERE / "sales.csv", encoding="utf8"))); seen = json.loads(PLACES.read_text()) if PLACES.exists() else {}
     for r in rows:
@@ -233,17 +247,18 @@ def build():
             if not seen[r["address"]]["block"]: sys.exit(f"{r['address']}: no property there")
     seen = {r["address"]: seen[r["address"]] for r in rows}; PLACES.write_text(json.dumps(seen, separators=(",", ":")).replace("},", "},\n") + "\n"); taken, out, atstreet = [], [], []
     for r in rows:
-        bad, x, z, yaw, why = place(r["address"], seen[r["address"]], taken); taken.append((x, z)); out.append([r["address"], r["price"], r["link"], round(x, 1), round(z, 1), round(yaw, 3)])
+        bad, x, z, yaw, why = place(r["address"], seen[r["address"]], taken); taken.append((x, z)); out.append([r["address"], r["price"], r["link"], round(x, 1), round(z, 1), round(yaw, 3), r["agency"]])
         if why.get("at_the_street"): atstreet.append(r["address"])
         if bad > 3: print(f"  look at {r['address']}: {bad:.1f} {why}")
     print("  behind another house, so at the street:", ", ".join(atstreet))
     detail = houses(rows, seen, [o[3:6] for o in out]); print(" ", len(detail), "of their houses get more detail,", sum(bool(h[3]) for h in detail), "with a letterbox,", sum(any(q[2] == 1 for q in h[2]) for h in detail), "with a drive up to the front")
-    return json.dumps({"checked": CHECKED, "sales": out, "houses": detail, "homes": homes(rows, seen, [o[3:6] for o in out])}, separators=(",", ":"), ensure_ascii=False).replace("],[", "],\n[") + "\n"
+    return packed_json({"checked": CHECKED, "sales": out, "houses": detail, "homes": homes(rows, seen, [o[3:6] for o in out])})
 
 
 if __name__ == "__main__":
+    if "--agents" in sys.argv: sys.exit(agents())
     text, plan, app = build(), lay(), ROOT / "app.html"; html = app.read_text(encoding="utf8"); lat, lon = lambda z: round(-38.637 - z / 111008.5, 8), lambda x: round(145.73 + x / 87072, 8)
-    new = re.sub(r"inverloch-sales\.json\?v=\w+", f"inverloch-sales.json?v={hashlib.md5(text.encode()).hexdigest()[:8]}", html); new = re.sub(r"inverloch-driveways\.json\?v=\w+", f"inverloch-driveways.json?v={hashlib.sha256(plan.encode()).hexdigest()[:8]}", new)
+    new = stamped(html, text); new = re.sub(r"inverloch-driveways\.json\?v=\w+", f"inverloch-driveways.json?v={hashlib.sha256(plan.encode()).hexdigest()[:8]}", new)
     # what makes way for the homes: the trees and made up sheds where they and their drives go
     new, n = re.subn(r"(for \(const \[lat, lon\] of )\[.*?\](\) clearLatLon\.push\(\{ lat, lon, r: 0\.16 \}\); // the homes for sale)", lambda m: m[1] + json.dumps([[lat(z), lon(x)] for x, z in CLEAR]) + m[2], new)
     if n != 1: sys.exit("app.html has lost its line for what makes way for the homes for sale")
