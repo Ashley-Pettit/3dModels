@@ -7544,3 +7544,25 @@ them had their decks out on the asphalt. What's there is a caravan park. `inverl
 - **The path** from the west (way 452 of `town.json`) went through the kitchen and the playground on the map. It goes past the kitchen's door and round now, as it does from the air.
 - **On a phone** the hedges leave out the low bushes along their feet. Seven of the fifteen cars that were there are in: every parked car is drawn wherever you are in the town, so they aren't free.
 - `tools/test-inverloch-racv-vans.mjs` checks that nothing's on the road, the path or anything else, and that no two surfaces share a spot.
+
+## Inverloch: Escape Artist (26 December 2026)
+
+Ash: "Setup escape artist, one player is the escape artist and must not be touched by another player. Favour attacker 1m. Players can use vehicles but not free mode. Add handicaps. If I touch the escape artist, I am now the escape
+artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person who was the escape artist the longest wins. Ramming a car or plane counts as a catch." `escape-artist.mjs` has it all but what holds you still.
+
+- **On trial.** It's there for Ash and his testers (`isExploreTester`), and for anyone who comes by a link from Invite someone (`?escape=1`). Everyone else has none of it, and doesn't fetch it. It holds you still when you're caught, so it
+  waits for Ash to play it on his iPhone: `ESCAPE_ALL`, by `chasing` in `app.html`, turns it on for everyone.
+- **Starting one:** Go to, Escape Artist. Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
+  thumb on a stick, in a race or in a T-rex fight. Everyone's put where the host is, on foot, and one of them, picked by chance, gets five seconds' start.
+- **A catch** is decided on the screen of whoever does the touching, where the other one is drawn up to 0.75 s behind, and it counts from 1 m away, edge to edge: that's the attacker favoured. `SIZE` is how big everything is, measured off what
+  townPeers draws, a plane's wings and body on their own. It looks at every 40 cm of the way between frames, so nobody's gone through on a slow phone. Players' cars don't bump each other in Explore: they go through, and this is what makes it count.
+- **Stunned** is `F.numbTil`, a time: until it, the stick and the keys don't reach your legs (`bsFlyTick`) or what you're in (`numb` in `townCar`), and there's no getting in or out. **The sticks themselves aren't touched**, so a thumb held right
+  through walks you off the moment it's over, and as it's a time it can't be left on. A car spins to a stop, and a plane rolls right over and flies on (`C.knock`).
+- **Handicaps** are 0 to 8, as in the race, 5% slower a step: `F.tagK` on foot, and the race's own (`raceRide`) in anything. `C.hcK` reaches the helicopter, the pigeon and the animals now too.
+- **Not in it:** Sky view, jumping across town (its buttons are away, and `keep` puts you back if you find another way), riding with someone, the bus and the drone (you'd be hidden, or standing where you left yourself). A second to get clear
+  after each catch isn't Ash's, it's ours: without it three chasers in a bunch pass it round in a blink.
+- **No server**, so who has it is worked out from a list of catches that every phone keeps, the same way on each (`chainOf`). Everyone says every 2 s which list they have, and any that differ are put together, so a lost message doesn't leave two
+  escape artists. A phone that's cut off takes back a catch nobody heard about, and if it's the escape artist's the others hand it on after 8 s. The test plays whole games between pretend phones with a quarter of the messages lost and phones
+  dropping out for up to 13 s at a time: they all end on the same list.
+- **On the page:** with a thumb held from before Start to the end, the only thing that comes or goes is the game's own card, once, three seconds before go. After that it's only words, colours and which way the arrow points. No touch listeners of its own.
+- 44 KB, one marker of eight triangles made with the town, and about 0.02 ms a frame in a game. Tests: `tools/test-inverloch-escape-artist.mjs`. **Not played on his iPhone yet.** Moorooka and Logan don't have it.

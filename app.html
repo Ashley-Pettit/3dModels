@@ -12504,6 +12504,7 @@ const handle = async (m, post) => {
     const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "");
     F.on = {
       keydown: e => { if (typing(e)) return;
+        if (document.body.classList.contains("bstag") && /^Key(F|J|I)$/.test(e.code) && !e.ctrlKey && !e.metaKey) { toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 2200, true); return; }
         if (document.body.classList.contains("bsracing") && /^Key(F|J|I)$/.test(e.code) && !e.ctrlKey && !e.metaKey) { toast("You're racing: leave the race with \u00d7 on the race card first.", 2200); return; }
         // the mouse looks around by default on a computer (Ash, 16 November 2026: "lock mouse should be the default"): the first walking
         // key (or a click on the view) hands it over, and again after Esc has given it back, once you set off again
@@ -12846,7 +12847,7 @@ const handle = async (m, post) => {
           if (now - onAt < 1400 || document.querySelector(".bs-askwrap")) return; clearInterval(wait);
           const needFs = fsOk && !fsEl();
           const startPref = () => { const v = ls("an3d-start2"); return T.restored ? (T.walk ? "explore" : "free") : v === "explore" && townRole() !== "worker" ? v : "free"; },  // (the town worker always starts in Free view: Ash, 6 December 2026)  // (Free view unless you picked Explore: Ash, 4 December 2026, "Make free view the default")
-           startIn = v => { if (T.race?.active?.()) return; if ((v === "explore") !== !!T.walk) T.toMode?.(v === "explore"); };  // (a race that began behind the card has you: you stay in it)
+           startIn = v => { if (T.race?.active?.() || T.tag?.active?.()) return; if ((v === "explore") !== !!T.walk) T.toMode?.(v === "explore"); };  // (a race that began behind the card has you: you stay in it)
           // (once you've given a name and picked your controls, the card doesn't come up again, in any town: not for full screen (O, any time)
           // or the controls tutorial (Settings) either. Ash, 23 December 2026: "Can you remember the player name and key selection. If already
           // selected skip the intro page". A phone has one controls style, so there the name is enough)
@@ -13084,11 +13085,12 @@ const handle = async (m, post) => {
     if (F.drive) return F.drive(dt);  // driving a car in a town model (townCar): the car moves, and the view follows it
     // on foot, the gym makes you 10% quicker and Pandy's lime cordial lets you sprint half as fast again (Shift, or the Sprint button)
     const indoors = !!F.walk && !!BS.town?.openHouse?.holds(F.pos.x, F.pos.z);  // (inside 1 Albatross Drive: walking pace, and a hop that stays under the ceiling)
-    const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) * (indoors ? 0.33 : 1) : 1;
+    const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) * (F.tagK || 1) * (indoors ? 0.33 : 1) : 1;
     const sp = (has("ShiftLeft", "ShiftRight") ? 34 : 11) * (F.speed ? F.speed() : 1) * Math.min(dt, 0.1) * (F.walk && has("ShiftLeft", "ShiftRight") ? 11 / 34 : 1) * legs;  // the whole-town model flies faster the higher you are
-    // (F.pin: a ghost in the T-rex fight being brought back stands still, whatever the stick and the keys say: townCar. The sticks themselves
+    // (F.pin: a ghost in the T-rex fight being brought back stands still, whatever the stick and the keys say: townCar. F.numbTil: so does someone
+    // caught in Escape Artist, for two seconds. The sticks themselves
     // aren't touched, so a thumb held on one walks you off the moment you're let go)
-    const pin = !!(F.pin && F.walk); if (pin) { F.goTo = F.faceTo = null; if (F.wv) F.wv = [0, 0]; }
+    const pin = !!((F.pin || F.numbTil > performance.now()) && F.walk); if (pin) { F.goTo = F.faceTo = null; if (F.wv) F.wv = [0, 0]; }
     const f = pin ? 0 : (has("KeyW", "ArrowUp") ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0) + F.stick.y + (F.walk && F.mw ? F.mw : 0);
     const r = pin ? 0 : (has("KeyD", "ArrowRight") ? 1 : 0) - (has("KeyA", "ArrowLeft") ? 1 : 0) + F.stick.x;
     const u = (F.walk ? 0 : (has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0)) + F.vert;  // Space up, C down (flying; on foot Space jumps: Ash, 16 November 2026, "On pc remove c and space for up down when walking. Make space bar for jump")
@@ -21074,9 +21076,12 @@ const handle = async (m, post) => {
     const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026)
     const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; }) : null;
+    // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still for two seconds when you're caught, so it's only for Ash and his testers, and whoever comes by
+    // an invite to it (?escape=1), until he's played it on his iPhone. ESCAPE_ALL turns it on for everyone
+    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, chasing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, chaseAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
       globalThis.anBinOut = binsAsset?.out() || null;  // (which bins are out this week. Without it they all are)
@@ -21856,7 +21861,8 @@ const handle = async (m, post) => {
         // or off explore mode to see all of moorooka. But it doesn't move their player"): on, the view goes up over the town while your
         // player stays where they stood (and others see them there); off, the view comes back down to your player
         if (inv && m.addParts) invPaperbarkPlace34(T, m, BS.B.THREE);
-        const toMode = (walk, back) => { T.driveHide?.(); if (walk === T.walk) return;
+        const toMode = (walk, back) => { if (!walk && T.tag?.active?.()) return toast("No Sky view in Escape Artist. Leave it with \u00d7 on its card first.", 2600, true);
+          T.driveHide?.(); if (walk === T.walk) return;
           if (!walk) { const inIt = T.car?.hold?.(); F.home = { x: F.pos.x, z: F.pos.z, yaw: F.yaw, pitch: F.pitch, veh: !!inIt }; setMode(false, above(F.pos.x, F.pos.z, F.yaw)); return; }
           // Free view back to Explore puts you on foot where the Free view is: on clear ground just short of the middle of the view, facing the
           // way it faces (landHere; Ash, 20 December 2026: "Let's make it so if I'm in explore and I press free view I teleport there"; it used to take you back
@@ -21877,7 +21883,7 @@ const handle = async (m, post) => {
         T.standAt = (x, z, yaw, pitch = -0.06) => { T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); F.pos.set(x, ground(x, z) + F.eye, z); F.yaw = yaw; F.pitch = pitch; };
         // a place picked by its picture, on the start card or in Settings (START_SPOTS): on foot there, looking the way its picture does, or up over
         // it in Free view. No place given is where the town starts you. Not in the middle of a race
-        T.startAt = (at, free) => { if (T.race?.active?.()) return false; const w = at || (fw => fw && [fw.x, fw.z, fw.yaw, fw.pitch])(T.firstWalk()); if (!w) return false; F.goTo = null; T.standAt(...w); F.home = null; if (free) toMode(false); return true; };
+        T.startAt = (at, free) => { if (T.race?.active?.() || T.tag?.active?.()) return false; const w = at || (fw => fw && [fw.x, fw.z, fw.yaw, fw.pitch])(T.firstWalk()); if (!w) return false; F.goTo = null; T.standAt(...w); F.home = null; if (free) toMode(false); return true; };
         if (inv && m.addParts) invCuttrissStreet32(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissEnsuiteCabins(T, m, BS.B.THREE);
         T.firstWalk = () => { const fw = T.first?.walk; return fw ? { x: fw.x, y: ground(fw.x, fw.z) + F.eye, z: fw.z, yaw: fw.yaw, pitch: fw.pitch } : null; };
@@ -22454,7 +22460,7 @@ const handle = async (m, post) => {
         // an invite to join a player, taken (townPeers: Ash, 13 December 2026, "If they accept they teleport to me and if in a vehicle gets in
         // as passenger"): out of whatever you're in and back to Explore, then to them as Players in town does. "ride" when you're in their
         // car, bus, plane, helicopter or the like with them as a passenger, "with" when you're stood beside them, false when you couldn't go
-        T.joinPlayer = id => { if (T.race?.locked?.() || !(T.peers?.list?.() || []).some(v => v.id === id)) return false;
+        T.joinPlayer = id => { if (T.race?.locked?.() || T.tag?.active?.() || !(T.peers?.list?.() || []).some(v => v.id === id)) return false;
           T.car?.out?.(); T.tween = null; if (!T.walk) setMode(true); toPlayer(id); return T.car?.riding?.() ? "ride" : "with"; };
         const openList = on => { if (on) players(); list.hidden = !on; jump.setAttribute("aria-expanded", String(on)); if (on) { T.svc?.close(); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); list.querySelector("button")?.focus({ preventScroll: true }); } };
         jump.hidden = !places.length; jump.textContent = "Jump to…"; jump.setAttribute("aria-haspopup", "menu"); openList(false);
@@ -23532,6 +23538,7 @@ const handle = async (m, post) => {
           { const fly = $("bsFly"), ro = new ResizeObserver(() => { if (gb.offsetWidth) fly.style.setProperty("--bs-jumpw", gb.offsetWidth + "px"); }); ro.observe(gb); const was = T.unbar; T.unbar = () => { ro.disconnect(); was?.(); }; }
           T.gps.extras = () => { const out = [], it = (text, sub, act) => ({ text, sub, act });
             if (T.race) out.push(it(`Race around ${T.race.name}`, T.race.active() ? "In a race now" : T.race.host ? `Talk to ${T.race.host.name}: ${T.race.host.what}` : "Everyone here, standard cars, one lap", () => T.race?.fromJump ? T.race.fromJump() : T.race?.open()));
+            if (T.tag) out.push(it("Escape Artist", T.tag.sub(), () => T.tag?.open()));
             if (T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) out.push(it("Boss fight: T-rex", "Into the hotrod. The T-rex comes in a few seconds", () => T.car?.bossGo?.()));
             if (clockDistance() <= 65) out.push(it("Face the Rotary clock", "Turn towards the clock from where you're standing", () => { F.goTo = null; const d = Math.hypot(F.pos.x - clock[0], F.pos.z - clock[1]); F.yaw = Math.atan2(F.pos.x - clock[0], F.pos.z - clock[1]); F.pitch = bsClamp(Math.atan2(ground(...clock) + 5.4 - F.pos.y, d), -1.45, 1.45); }));
             // Inverloch's golden plane and helicopter once you've unlocked them: the way to each (they're somewhere different each visit)
@@ -23554,6 +23561,7 @@ const handle = async (m, post) => {
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
           try { T.race?.dispose?.(); } catch {} T.race = townRace(T, m, F, ground, box, { ...RACE_MOO, lap, lapNo: i, fresh }); return true; };
         if ((cfg.place === "moo" || cfg.place === "inv" || cfg.place === "logan") && !OFF.has("race")) try { if (cfg.place === "moo") T.raceLap(Math.floor(Math.random() * RACE_MOO_LAPS.length)); else T.race = townRace(T, m, F, ground, box, cfg.place === "logan" ? RACE_LOGAN : RACE_INV); } catch (e) { console.warn("Town model: the race couldn't start", e); }
+        if (chaseAsset && T.peers) try { T.tag = chaseAsset.installEscapeArtist(T, m, { root: $("bsFly") || box, view: $("bsTown") || box, fly: () => BS.fly, toast, myName: playerName, word: exSay, ground, share: townShareUrl, perk: () => townPerks().car, app: !!window.EXPLORE_APP, desk: matchMedia("(hover: hover) and (pointer: fine)").matches }); } catch (e) { T.tag = null; console.warn("Inverloch: Escape Artist could not be added", e); }
         // opened from a race invite (?race=1&from=Ash): to the start line, ready (once: the link's bits are taken off the address)
         try { const qs = new URLSearchParams(location.search); if (qs.has("race")) { const from = (qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16); qs.delete("race"); qs.delete("from");
           history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash);
@@ -23565,10 +23573,10 @@ const handle = async (m, post) => {
         if (!OFF.has("mail")) try { T.mail = townMail(T); } catch (e) { console.warn("Town model: the post couldn't start", e); }
         if (!OFF.has("animal")) try { T.critter = townCritter(T, m, ground, cfg.place); } catch (e) { console.warn("Town model: the animal couldn't start", e); }
         F.hot = { f: () => toMode(!T.walk),
-          enter: () => T.car?.enter(), keys: () => !!T.car?.keys?.(), undo: () => !!T.admin?.undo?.(), emotes: () => !!T.peers?.menu?.(), chat: () => !!T.peers?.chat?.(), emote: i => !!T.peers?.emote?.(i), gold: () => isAsh() && !!T.car?.toGold?.(),
+          enter: () => T.car?.enter(), keys: () => !!T.car?.keys?.(), undo: () => !!T.admin?.undo?.(), emotes: () => !!T.peers?.menu?.(), chat: () => !!T.peers?.chat?.(), emote: i => !!T.peers?.emote?.(i), gold: () => isAsh() && !T.tag?.active?.() && !!T.car?.toGold?.(),
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
-          esc: () => { if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (T.sales?.close()) return true; if (T.art?.close()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
+          esc: () => { if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (T.sales?.close()) return true; if (T.art?.close()) return true; if (T.tag?.esc?.()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
           r: () => { if (!T.walk && (document.body.classList.contains("bsearth") || (document.body.classList.contains("bsgmap") && !matchMedia("(pointer: coarse)").matches))) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
             T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
@@ -27191,6 +27199,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Escape Artist, for two or more (on trial)", "Five minutes of chasey. Press Go to, top right, then Escape Artist, and get someone in town or send them the link. One of you is the escape artist: don't get touched. Whoever touches or rams you is the escape artist then, and you can't move for two seconds. The longest time wins. Only Ash, his testers and anyone sent the link have it so far. The oval's a good place for it: there's room to run, and cars all round", -248, -568, 0.9, -0.03],
     ["The RACV's caravan sites", "Up the resort's loop road there were made-up cabins with their decks out on the asphalt. It's the caravan park now, as it is from the air: all 32 sites on their gravel, with vans, hedges and slabs, the two amenities blocks, the ensuites and the camp kitchen with its blue sail", -3995, 1086, -1.142, 0.02],
     ["The RACV's two playgrounds", "The one under the three sails by the crescent, and a sandy one below the sites. Where they are is from the air; what there is to climb on is a guess", -3752, 1100, -1.249, 0.03],
     ["No more dark line across the lawns", "On High, the ground had a step in it 4 to 8 cm high, running 230 m through town beside The Esplanade. It drew a thin dark line over the grass, here by the units next to The Inlet, and cut through the parking bays", 44, -252, 0.983, -0.12],
@@ -31993,7 +32002,7 @@ const handle = async (m, post) => {
       load().then(ok => { if (ok && exLoad && !gone()) T.marketDay?.follow?.(); }).catch(() => {}).then(() => { busy = false; }); };
     load.busy = () => busy;
     load.near = () => { const now = performance.now(); if (p || T.glade || now < nextLook) return; nextLook = now + 500;
-      if (exLoad || !T.on || now - failedAt < 60000 || T.race?.active?.() || T.car?.rexInfo?.()?.live) return;
+      if (exLoad || !T.on || now - failedAt < 60000 || T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live) return;
       const at = BS.fly?.pos; if (at && Math.hypot(at.x - INV_GLADE_AT[0], at.z - INV_GLADE_AT[1], Math.max(0, at.y - 8)) < INV_GLADE_NEAR) load(); };
     return load;
   }
@@ -32008,7 +32017,7 @@ const handle = async (m, post) => {
     const S = { on: null, at: 0, dead: false }, API = EDITS_API + "inverloch-market";
     let seen = 0, asked = -Infinity, look = 0, busy = null, owed = null, sending = false, sentAt = -Infinity, told = false;
     const thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size;
-    const quiet = () => T.race?.active?.() || T.car?.rexInfo?.()?.live;
+    const quiet = () => T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live;
     S.shared = () => /^ash(ley)?$/i.test(playerName().trim());
     S.refresh = () => busy ||= (async () => { asked = performance.now();
       try { const r = await fetch(API + "/all", { cache: "no-store" }); if (r.ok) for (const q of (await r.json()).paint || []) if (Array.isArray(q) && q[1] > S.at) { S.at = q[1]; S.on = !!q[0]; } } catch {}
@@ -65617,7 +65626,7 @@ float anNoise(vec2 p) {
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
-      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast("Finish the race first.", 2600); })]), grp("towns", "Other towns", [towns]),
+      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, !!T.tag?.active?.()); })]), grp("towns", "Other towns", [towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
@@ -65661,7 +65670,7 @@ float anNoise(vec2 p) {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `${TOWN_NAME} 3D`, text, url }); return; } catch (e) { if (e?.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(url); toast("Link to this spot copied.", 2400, true); } catch { toast(`The link to this spot: ${url}`, 8000, true); } };
     // straight to someone: beside them, or in with them as a passenger if they're in something
-    const invGo = q => { invClose(); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
+    const invGo = q => { invClose(); if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 3200, true); if (T.race?.locked?.()) return toast("You're racing: leave the race with \u00d7 on the race card first.", 3200, true);
       const how = P.list().some(v => v.id === q.id) ? T.joinPlayer?.(q.id) : null; toast(how === "ride" ? `You're riding with ${q.name}.` : how ? `You're with ${q.name}.` : `Couldn't find ${q.name} just now. They may have left.`, 2800, true); };
     // a tap or a click on someone (their name, their arrow at the edge, or them): join them, or ask them to come to you. Ash, 22 December
     // 2026: "If I tab or click on a player icon show, join or come to me". The view asks as a short tap ends (pointerup): the names
@@ -65708,6 +65717,7 @@ float anNoise(vec2 p) {
       invT = setTimeout(() => { if (inv !== I) return; invHide(); try { sendInvite?.(["late"], I.id); } catch {} }, 30000); try { T.snd?.pop?.(); } catch {} };
     // Join: to them (or the driver they're riding with), else to where they said they were
     const invAccept = () => { const I = inv; if (!I) return;
+      if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card, then press Join.", 3200, true);
       if (T.race?.locked?.()) return toast("You're racing: leave the race with × on the race card, then press Join.", 3200, true);
       const L = P.list(), to = L.some(v => v.id === I.id) ? I.id : I.via && L.some(v => v.id === I.via) ? I.via : null;
       invHide(); try { sendInvite?.(["yes"], I.id); } catch {}
@@ -65742,6 +65752,7 @@ float anNoise(vec2 p) {
         const [sl, gl] = room.makeAction("potion"); sendPotion = sl; gl(smitten);
         const [sw, gw] = room.makeAction("power"); sendPower = sw; gw((raw, id) => { const q = peers.get(id), a = Array.isArray(raw) ? raw : [raw]; if (a[0] === 1 || a[0] === 2 || a[0] === 3) T.car?.power?.(a[0], !!a[1], q?.name || exSay("A player", "A visitor"), !!a[2]); });
         const [sx, gx] = room.makeAction("race"); sendRace = sx; gx((raw, id) => { try { T.race?.got?.(raw, id); } catch (e) { console.warn("Town model: a race message", e); } });
+        { const [st, gt] = room.makeAction("tag"); P.tagSend = d => { try { st(d); } catch {} }; gt((raw, id) => { try { T.tag?.got?.(raw, id); } catch (e) { console.warn("Town model: an Escape Artist message", e); } }); }
         const [sy, gy] = room.makeAction("rex"); sendRex = sy; gy((raw, id) => { try { T.car?.rexGot?.(nameless(raw, id), id); } catch (e) { console.warn("Town model: a T-rex message", e); } });
         const [sq, gq] = room.makeAction("swap"); sendSwap = sq; gq((raw, id) => { try { if (window.EXPLORE_APP && Array.isArray(raw) && raw[0] === "to") raw[3] = P.nameOf(raw[2]) || "A player"; T.car?.swapGot?.(raw, id, peers.get(id)?.name || exSay("A player", "A visitor")); } catch (e) { console.warn("Town model: a swap message", e); } });
         const [sr, gr] = room.makeAction("ride"); sendRide = sr; gr((raw, id) => { const q = peers.get(id), on = Array.isArray(raw) ? raw[0] : raw, at = Array.isArray(raw) && raw.slice(1, 4).every(Number.isFinite) ? { along: raw[1], side: raw[2], dh: raw[3] } : null;
@@ -67267,6 +67278,7 @@ float anNoise(vec2 p) {
       row.className = "row"; x.type = "button"; x.textContent = "Close"; x.onclick = () => { panel.hidden = true; }; row.append(x);
       panel.replaceChildren(h, p1, picker(), row); panel.hidden = false; };
     R.open = () => { if (dead) return; if (race) { if (race.state === "done") results(); return; }
+      if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 3000, true);
       const w = waiting(); if (w) return waitPanel(w);
       // a new way round for this race, unless this one has only just been picked
       if (K.lapNo !== undefined && !K.fresh && !prac && RACE_MOO_LAPS.length > 1 && T.raceLap) { let i = K.lapNo; while (i === K.lapNo) i = Math.floor(Math.random() * RACE_MOO_LAPS.length);
@@ -67433,7 +67445,7 @@ float anNoise(vec2 p) {
       if (k === "unhost") { if (hostSeen?.id === id) hostSeen = null; return; }
       // (in the middle of a T-rex fight you're left there, and the others are told you're not in it: being put on the grid ended the fight for
       // everyone in it)
-      if (k === "go" && T.car?.rexInfo?.()?.live) return send(["out", String(rid)]);
+      if (k === "go" && (T.car?.rexInfo?.()?.live || T.tag?.active?.())) return send(["out", String(rid)]);  // (nor in the middle of Escape Artist)
       // (the host's way round: made here first if it's not the one this race has)
       if (k === "go" && K.lapNo !== undefined && Number.isInteger(raw[6]) && raw[6] !== K.lapNo && T.raceLap?.(raw[6], false) && T.race !== R) return T.race.got(raw, id);
       if (k === "go") { const ids = Array.isArray(raw[3]) ? raw[3].filter(v => typeof v === "string").slice(0, 32) : [], wait = Math.max(3000, Math.min(15000, +raw[2] || 0));
@@ -67515,7 +67527,7 @@ float anNoise(vec2 p) {
       // up beside him (3.4 m on foot, 4.5 m in a car), with no race on and the race panel shut: he asks, once a visit. (In a car it was 9 m,
       // halved like the stall holders': Ash, 13 December 2026, "In Inverloch ash talks to you in car. Do him too")
       const r = T.car?.in ? (w?.kind === "car" ? 4.5 : 0) : T.walk ? 3.4 : 0;
-      if (r && d < r && !race && panel.hidden) { if (!hostNear && !hostDone && hostCard.hidden) { hostNear = true; hostTalk(); } }
+      if (r && d < r && !race && panel.hidden && !T.tag?.active?.()) { if (!hostNear && !hostDone && hostCard.hidden) { hostNear = true; hostTalk(); } }
       else if (d > (r || 4) + 1.5) { hostNear = false; hostDone = false; if (!hostCard.hidden && d > (r || 4) + 6) hostShut(); }
       if (race && !hostCard.hidden) hostShut(); };
     R.locked = () => !!race && race.state !== "done" && !race.free;  /* (between legs you're on foot: out of the car, into the plane) */
@@ -78355,7 +78367,7 @@ float anNoise(vec2 p) {
       rescueClear(); ghostOff(false); gloom(false); rexHide(); rex = null; rexRole = ""; rexFid = ""; rexHost = null; rexOut = false; spudBtn.hidden = true; spudHeld = false; nukeBtnShow(false); rexHudShow(); rexMine(); mouseFire = false;
       };
     // you get in the hotrod: the lobby (lobTick), and once you press Start the countdown, its footsteps, then up it comes
-    const rexArm = () => { if (!REX_TOWN || T.race?.active?.() || rexRole === "guest" || rexGhost) return;
+    const rexArm = () => { if (!REX_TOWN || T.race?.active?.() || T.tag?.active?.() || rexRole === "guest" || rexGhost) return;
       if (rex && rex.live) return;  // (already on: a wrecked host stays out till it's over)
       // (back in while it's walking off, not having beaten you: it turns round and the fight carries on where it was)
       if (rex && rexRole === "host" && rex.st === "leave" && !rex.won) { Object.assign(rex, { live: true, far: 0 }); rexOut = false; rex.pose.sink = 0; rexEnter("roar"); rexSay("IT'S BACK!", 1600); rexLoop(); return; }
@@ -79320,7 +79332,7 @@ float anNoise(vec2 p) {
     // (Ash's three, 27 November 2026: "It should show Jump in teammates car, join in my own car or not right now". And not while the
     // welcome card's still up: it came and went behind it, so someone just arriving never saw it. Asked once they're in)
     const rideWord = k => /heli/.test(k || "") ? "helicopter" : /plane/.test(k || "") ? "plane" : k === "bus" ? "bus" : k === "ses" ? "SES rescue" : "car";
-    const rexOffer = (fid, name, mum, force = false) => { if ((rexSeen.has(fid) && !force) || (rexRole && !(rexRole === "guest" && rexFid === fid)) || rexGhost || T.race?.active?.()) return;
+    const rexOffer = (fid, name, mum, force = false) => { if ((rexSeen.has(fid) && !force) || (rexRole && !(rexRole === "guest" && rexFid === fid)) || rexGhost || T.race?.active?.() || T.tag?.active?.()) return;
       if (F.waitPlay) { setTimeout(() => { if (rexRole === "guest" && rexFid === fid && rex?.live) rexOffer(fid, name, mum, force); }, 1500); return; } rexSeen.add(fid);
       if (!offerEl) { offerEl = document.createElement("div"); offerEl.className = "bs-boss-offer"; offerEl.setAttribute("role", "dialog"); offerEl.setAttribute("aria-label", "A T-rex fight"); $("bsFly")?.append(offerEl); }
       // (ride with them, or your own car: Ash, 27 November 2026, "When joining a boss fight in progress let me select ride with x or own car";
@@ -79392,7 +79404,7 @@ float anNoise(vec2 p) {
     const lobClose = () => { rexArmed = 0; lobEnd(); lobHide(); toast("Lobby closed. Get out and back into the hotrod to open it again.", 3200); };
     // someone else's lobby: asked once (Jump in their car, Join in my own car, Not right now). Opened from their invite link: straight in,
     // in a car beside them
-    const lobOffer = (fid, name, left, id, auto = false) => { if (rexRole || rexGhost || rexArmed || T.race?.active?.() || F.waitPlay || lobMine?.fid === fid || ((lobSeen.has(fid) || rexSeen.has(fid)) && !auto)) return; lobSeen.add(fid);
+    const lobOffer = (fid, name, left, id, auto = false) => { if (rexRole || rexGhost || rexArmed || T.race?.active?.() || T.tag?.active?.() || F.waitPlay || lobMine?.fid === fid || ((lobSeen.has(fid) || rexSeen.has(fid)) && !auto)) return; lobSeen.add(fid);
       const who = String(name || "A player").slice(0, 16), hp = (T.peers?.list?.() || []).find(v => v.id === id);
       const done = () => { rexSeen.add(fid); lobMine = { fid, id, host: who, at: rexMs(), left, names: [who] }; rexSend(["lobin", fid, String(playerName() || "").slice(0, 16)], id); lobGuest(); };
             if (!offerEl) { offerEl = document.createElement("div"); offerEl.className = "bs-boss-offer"; offerEl.setAttribute("role", "dialog"); offerEl.setAttribute("aria-label", "A T-rex fight"); $("bsFly")?.append(offerEl); }
@@ -79449,7 +79461,7 @@ float anNoise(vec2 p) {
       if (k === "s") { if (rexRole === "guest" && fid === rexFid) { rexHeardOf.set(fid, { raw, id, at: rexMs() }); rexNet(raw); return; } if (rexRole) return;  // (kept fresh for a friend already in it, for Ride with or Own car later)
         rexHeardOf.set(fid, { raw, id, at: rexMs() }); if (raw[6] === "dead" || raw[6] === "leave" || raw[20] === 0) return;
         const asked = !!rexInvited && rexMs() - rexInvitedAt < 120000; if (asked) rexInvited = "";  // (here by a friend's link: in it, and asked how, even if they'd said no before)
-        if (!T.race?.active?.()) rexJoin(fid, "here"); rexOffer(fid, String(raw[2] || "").slice(0, 16) || rexName(id), !!raw[15], asked); return; }
+        if (!T.race?.active?.() && !T.tag?.active?.()) rexJoin(fid, "here"); rexOffer(fid, String(raw[2] || "").slice(0, 16) || rexName(id), !!raw[15], asked); return; }
       if (k === "end") { rexHeardOf.delete(fid); if (rexRole === "guest" && fid === rexFid && rex && rex.live) rexGuestEnd("gone"); return; }
       if (k === "lob") { const nm = String(raw[2] || "").replace(/[<>]/g, "").slice(0, 16) || rexName(id), left = +raw[3] || 0;
         if (lobMine?.fid === fid) { lobMine.at = rexMs(); lobMine.left = left; lobMine.host = nm; if (Array.isArray(raw[4])) lobMine.names = lobNames(raw[4]).slice(0, 12); lobGuest(); return; }
@@ -79541,6 +79553,7 @@ float anNoise(vec2 p) {
     // twenty (Ash, 26 November 2026: "Add a jump to boss fight")
     C.bossGo = () => { const G = owns.find(o => o.hotrod); if (!G) return false;
       if (T.race?.active?.()) { toast("You're racing: leave the race with \u00d7 on the race card first.", 3000); return true; }
+      if (T.tag?.active?.()) { toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 3000, true); return true; }
       if (rexGhost) { rexSay("👻 A FRIEND CAN BRING YOU BACK", 1800); return true; }
       if (rex && rex.live) return true;
       // (beside it, on whichever side is further from the other cars, so it's the one you get into)
@@ -80024,7 +80037,7 @@ float anNoise(vec2 p) {
     // (up in a plane, Moorooka's model stops fetching its sharpest ground and building backyards: window.anFast, moorooka-model.js patched.
     // Not a helicopter: it flies low and slow, and the ground going soft the moment it lifted off was the change Ash saw. Ash, 25 November
     // 2026, two pictures at the chemist on Pampas Street, landed and 2 m up: "In helicopter why is the graphics changing like this")
-    const tick = dt0 => { if ((upLook -= dt0) <= 0) { upLook = 0.5; upShow(veh === "car" && car && !car.bus ? "car" : veh === "possum" || veh === "pigeon" ? veh : null); } window.anFast = veh === "plane" && !!plane?.air && !plane.heli; dt0Now = Math.min(dt0, 0.1); fxTick(dt0Now); if (veh !== "car") { rockets(false); exhaust(false); } const dt = Math.min(dt0, 0.1), k = F.keys, has = (...c) => c.some(x => k.has(x));
+    const steer = dt0 => { if ((upLook -= dt0) <= 0) { upLook = 0.5; upShow(veh === "car" && car && !car.bus ? "car" : veh === "possum" || veh === "pigeon" ? veh : null); } window.anFast = veh === "plane" && !!plane?.air && !plane.heli; dt0Now = Math.min(dt0, 0.1); fxTick(dt0Now); if (veh !== "car") { rockets(false); exhaust(false); } const dt = Math.min(dt0, 0.1), k = F.keys, has = (...c) => c.some(x => k.has(x));
       // flying the camera, a jump to a place or starting again has moved the view: that is getting out
       if (!T.walk || T.tween || BS.town !== T || Math.abs(F.pos.x - last[0]) + Math.abs(F.pos.y - last[1]) + Math.abs(F.pos.z - last[2]) > 1e-3) return leave(false);
       // looking round: the right stick, or a drag (which has already turned the view)
@@ -80362,7 +80375,7 @@ float anNoise(vec2 p) {
         if (mission) text = `\ud83d\udfe1 ${mission.got}/${mission.rings.length} rings \u00b7 ${Math.max(0, Math.ceil(mission.t))} s \u00b7 ` + text;
       } else if (veh === "animal") { const A = an, K = A.K, mag = Math.min(1, Math.hypot(str, thr)), low = has("KeyC") || !!F.hand; T.deckY = A.k === "dolphin" ? null : A.y; if (A.k !== "dolphin") findCarTops(A.x, A.z);
         // the stick (or W A S D) points the way to go from where you're looking, and the animal goes that way in its own time
-        for (const e of A.rides({ way: mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-str, thr) : null, push: mag, fast: has("ShiftLeft", "ShiftRight"), jump: has("Space") || !!F.boost, kick: low, dive: low }, worldOf(A), dt)) T.animalKit.heard(snd, A.k, e);
+        for (const e of A.rides({ way: mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-str, thr) : null, push: mag, fast: has("ShiftLeft", "ShiftRight"), jump: has("Space") || !!F.boost, kick: low, dive: low }, worldOf(A), dt * (C.hcK || 1))) T.animalKit.heard(snd, A.k, e);
         const [y, back, up] = K.view(A), high = A.k === "gull" ? A.y - ground(A.x, A.z) : 0; anUp = up; hint("");
         o = { x: A.x, y, z: A.z, h: A.h, v: A.v, air: A.k === "gull" && A.s === "air" }; D = back; text = Math.round(A.v * 3.6) + " km/h" + (high > 1.5 ? " \u00b7 " + Math.round(high) + " m up" : "");
       } else if (veh === "drone") { const Dr = dr, vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);
@@ -80391,7 +80404,7 @@ float anNoise(vec2 p) {
         const home = R6()?.floorAt(Dr.x, Dr.z, Dr.y) != null; hint(home && R6().ceilAt(Dr.x, Dr.z, Dr.y) != null ? (touch ? "Push the left stick forward: out the front door" : "W: out the front door") : "");
         const up = home ? Dr.y - s0 : Dr.y - ground(Dr.x, Dr.z); Dr.air = home || up > 0.3;
         o = Dr; D = home ? 2.4 : 3.6 + Math.min(4, Math.abs(Dr.v) / 5); text = Math.round(Math.abs(Dr.v) * 3.6) + " km/h" + (up > 1.5 ? " \u00b7 " + Math.round(up) + " m up" : "");
-      } else if (veh === "pigeon") { const P = pg, U = P.up, G = P.gold ? 1.35 : 1, VPG = 52 / 3.6, flapK = has("Space") || !!F.boost, dive = has("KeyC") || !!F.hand, fast = has("ShiftLeft", "ShiftRight");  // (Dive: C, or the Dive button. Ash, 18 November 2026: "Pigeon needs a dive button that speeds him towards the ground. Not too fast")
+      } else if (veh === "pigeon") { const P = pg, U = P.up, G = (P.gold ? 1.35 : 1) * (C.hcK || 1), VPG = 52 / 3.6, flapK = has("Space") || !!F.boost, dive = has("KeyC") || !!F.hand, fast = has("ShiftLeft", "ShiftRight");  // (Dive: C, or the Dive button. Ash, 18 November 2026: "Pigeon needs a dive button that speeds him towards the ground. Not too fast")
         P.t += dt; const mag = Math.min(1, Math.hypot(str, thr)), goH = mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-str, thr) : P.h, turn = wrap(goH - P.h);
         if (P.mode === "ground") {  // walking: it turns quick to the way the stick points and potters off; Jump (Flap) takes off
           if (mag > 0.15) P.h += Math.sign(turn) * Math.min(Math.abs(turn), 5 * dt);
@@ -80483,7 +80496,7 @@ float anNoise(vec2 p) {
           // the golden helicopter: faster, forward and up, by twice the golden rides' setting (Settings > Admin; 20% makes it 40%, as it
           // was) and then 10% more (Ash, 3 December 2026: "Make the setting for golden also effect helicopter, make golden helicopter another
           // 10% faster"). (Boost, against Mumma, and its Gold rush: flat out at 1.9 times)
-          const HK = P.gold ? (1 + 2 * R.gold / 100) * 1.1 : 1, boostOn = P.air && P.boostTil > performance.now();
+          const HK = (P.gold ? (1 + 2 * R.gold / 100) * 1.1 : 1) * (C.hcK || 1), boostOn = P.air && P.boostTil > performance.now();
           // (holding back as it boosts: flat out backwards. Ash, 29 November 2026: "When holding backwards in the heli and I press boost, boost backwards")
           P.v += ((P.air ? (boostOn ? (thr < -0.3 ? -95 : 95) * HK : thr >= 0 ? thr * 50 * HK : thr * 14 * HK) : 0) - P.v) * Math.min(1, dt * (boostOn ? 3 : P.air ? 0.9 : 4));
           // the 180 (X, or the button), as the spud car's: it whips round on the spot, leaning into it, and goes back the way it came just as fast
@@ -80626,6 +80639,11 @@ float anNoise(vec2 p) {
         rodUp += (up - rodUp) * Math.min(1, dt * 4); F.pitch += rodUp; }
       if (rexCam.shake > 0.01 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const k = Math.min(1.2, rexCam.shake) * 0.45; F.pos.x += (Math.random() - 0.5) * k; F.pos.y += (Math.random() - 0.5) * k; F.pos.z += (Math.random() - 0.5) * k; }  // the T-rex's footsteps and hits
       last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch]; };
+    // caught in Escape Artist: for two seconds nothing you push or press reaches what you're in (you can still look round). The sticks and keys themselves
+    // aren't touched: it's only told there's nobody at them, so a thumb held on one drives you off the moment it's over
+    const NOBODY = new Set(), numb = dt0 => { const { stick, keys, vert, boost, hand, flip } = F; F.stick = { x: 0, y: 0 }; F.keys = NOBODY; F.vert = 0; F.boost = F.hand = F.flip = false;
+      try { return steer(dt0); } finally { Object.assign(F, { stick, keys, vert, boost, hand, flip }); } };
+    const tick = dt0 => F.numbTil > performance.now() ? numb(dt0) : steer(dt0);
     // what is in reach of where you stand: a plane within 11 m, a parked car within 8 m, whichever is nearer
     const nearPlane = () => { let best = null, far = Infinity; for (const P of planes) { if (P.takenBy || P.locked) continue; const d = Math.hypot(P.x - F.pos.x, P.z - F.pos.z); if (d < far) { far = d; best = P; } } return [best, far]; };
     // (the moving cars count too: getting into one takes it out of the traffic)
@@ -80642,6 +80660,7 @@ float anNoise(vec2 p) {
       }
     };
     const reach = (inspect = false) => {
+      const alone = !!T.tag?.active?.(), mates = alone ? [] : T.peers?.list?.() || [];  // (in Escape Artist: nothing you'd be hidden in, or left behind by)
       const native = parked(F.pos.x,F.pos.z,inspect && m.setControlledCar ? 10 : 5.6), c0 = native?.distance <= 5.6 ? native : null;
       const [G, dg] = nearOwn();
       if (inspect && m.setControlledCar) {
@@ -80650,16 +80669,16 @@ float anNoise(vec2 p) {
       }
       const c = G && dg < (G.bus ? 15 : G.ses || G.fire ? 8 : G.van ? 6.5 : 5.6) && (!c0 || dg < c0.distance) ? { own: G, gold: G.gold, distance: dg } : c0, [P, d] = nearPlane(), r = d < 11 && (!c || d - 2 < c.distance) ? { plane: P } : c;
       const dp0 = possumMesh && !pos.takenBy ? Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) : Infinity, r1 = dp0 < 6 && (!r || r.plane || (dp0 < r.distance && !pos.grip)) ? { possum: pos, distance: dp0 } : r;  // the possum, within 6 m (not the car it's gripping: E gets you into the car, with it on the roof)
-      const dd0 = remoteMesh && !dr.takenBy ? Math.hypot(remoteAt.x - F.pos.x, remoteAt.z - F.pos.z) : Infinity, r0 = dd0 < 3.5 && (!r1 || r1.plane || dd0 < r1.distance) ? { remote: true, distance: dd0 } : null;
+      const dd0 = remoteMesh && !dr.takenBy && !alone ? Math.hypot(remoteAt.x - F.pos.x, remoteAt.z - F.pos.z) : Infinity, r0 = dd0 < 3.5 && (!r1 || r1.plane || dd0 < r1.distance) ? { remote: true, distance: dd0 } : null;
       const dq = pigeonMesh && !pg.takenBy ? Math.hypot(pg.x - F.pos.x, pg.z - F.pos.z) : Infinity, r2 = dq < 4.5 && pg.y - ground(pg.x, pg.z) < 8 && (!r1 || r1.plane || dq < r1.distance) ? { pigeon: pg, distance: dq } : r0 || r1;  // the pigeon, within 4.5 m (or the drone's remote, within 3.5 m)
       // (and the animals: each from as far as its own `near`, as the dolphin's in the water off the jetty)
       const beasts = zoo.filter(A => !A.takenBy).map(A => ({ animal: A, distance: Math.hypot(A.x - F.pos.x, A.z - F.pos.z) })).filter(q => q.distance < q.animal.K.near && Math.abs(q.animal.y - ground(F.pos.x, F.pos.z)) < 8).sort((a, b) => a.distance - b.distance), r3 = beasts[0] && (!r2 || r2.plane || beasts[0].distance < r2.distance) ? beasts[0] : r2;
       // another player's car, bus, plane, helicopter or possum, near enough, and not up in the air (Ash, 15 November 2026: "Make it so
       // I can get into a car or plane or possum that another player is driving")
-      let best = null; for (const q of T.peers?.list?.() || []) { if (!RIDE_REACH[q.k]) continue; const d = Math.hypot(q.x - F.pos.x, q.z - F.pos.z);
+      let best = null; for (const q of mates) { if (!RIDE_REACH[q.k]) continue; const d = Math.hypot(q.x - F.pos.x, q.z - F.pos.z);
         if (d < RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3 && (!best || d < best.distance)) best = { ride: q, distance: d }; }
       const pick = best && (!r3 || best.distance < (r3.distance ?? 11) + 4) ? best : r3;
-      const B = T.traffic?.bus, db = B && B.x != null && !B.away ? Math.hypot(B.x - F.pos.x, B.z - F.pos.z) : Infinity;  // the bus that drives itself, within 9 m
+      const B = alone ? null : T.traffic?.bus, db = B && B.x != null && !B.away ? Math.hypot(B.x - F.pos.x, B.z - F.pos.z) : Infinity;  // the bus that drives itself, within 9 m
       const res = db < 9 && (!pick || db < (pick.distance ?? 11) + 3) ? { bus: B, distance: db } : pick;  // (someone in it wins over an empty one beside it, such as your own copy of the golden car they drove off in)
       if (inspect) return res;
       // Of the vehicles in reach, the one you're looking at, not just the nearest (Ash, 28 November 2026: "When getting into a vehicle
@@ -80672,7 +80691,7 @@ float anNoise(vec2 p) {
       if (G && dg < (G.bus ? 15 : G.ses ? 8 : 5.6)) seen.push({ r: { own: G, gold: G.gold, distance: dg }, x: G.x, z: G.z });
       if (P && d < 11) seen.push({ r: { plane: P }, x: P.x, z: P.z });
       for (const q of beasts) seen.push({ r: q, x: q.animal.x, z: q.animal.z });
-      for (const q of T.peers?.list?.() || []) { if (!RIDE_REACH[q.k]) continue; const dq2 = Math.hypot(q.x - F.pos.x, q.z - F.pos.z);
+      for (const q of mates) { if (!RIDE_REACH[q.k]) continue; const dq2 = Math.hypot(q.x - F.pos.x, q.z - F.pos.z);
         if (dq2 < RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) seen.push({ r: { ride: q, distance: dq2 }, x: q.x, z: q.z }); }
       if (db < 9) seen.push({ r: { bus: B, distance: db }, x: B.x, z: B.z });
       let look = null, la = 0.7; for (const e of seen) { const a = off(e.x, e.z); if (a < la) { la = a; look = e.r; } }
@@ -81568,7 +81587,8 @@ float anNoise(vec2 p) {
       F.pos.set(G.x, ground(G.x, G.z) + F.eye, G.z); F.yaw = G.h; F.pitch = -0.1; return !!C.getIn({ own: G, gold: false, distance: 0 }); };
     C.getIn = (w, x, z) => { if (veh || !T.walk) return false; if (!w && x != null) { const q = parked(x, z, 2.5); if (!q) return false; w = { ...q, distance: Math.hypot(q.x - F.pos.x, q.z - F.pos.z) }; }
       if (!w) return false; want = { distance: 0, ...w }; try { return C.enter(); } finally { want = null; } };
-    C.enter = () => { if (!veh && dizzyTil > rexMs()) { rexSay("💫 TOO DIZZY…", 1200); return true; } if (!veh && rexGhost) { rexSay("👻 GHOSTS CAN'T DRIVE", 1600); return true; }  // (the T-rex fight: no toasts in it, Ash, 27 November 2026)
+    C.enter = () => { if (F.numbTil > performance.now()) return true;  // (caught in Escape Artist: no getting in or out for two seconds)
+      if (!veh && dizzyTil > rexMs()) { rexSay("💫 TOO DIZZY…", 1200); return true; } if (!veh && rexGhost) { rexSay("👻 GHOSTS CAN'T DRIVE", 1600); return true; }  // (the T-rex fight: no toasts in it, Ash, 27 November 2026)
       if (!veh && F.drunk) { toast("You've had a few at the Willow. No driving till the doctor at the Moorooka Medical Hub (by Woolworths) has checked you.", 3800); return true; }  // (Ash, 16 November 2026: "you can get drunk")
       if (veh === "ride" && ride?.local && ride.local.v > 1.5) { toast("Wait for the next stop: the bus stops every few hundred metres.", 2600); return true; }
       if (veh && T.race?.locked?.()) { toast("You're racing: leave the race with \u00d7 on the race card to get out.", 2600); return true; }
@@ -81854,7 +81874,7 @@ float anNoise(vec2 p) {
     // Go to, on Jump, takes what you're in along (Ash, 24 December 2026: "If I use go to jump, take my vehicle with me"): a car, the bus, the truck and the like onto the
     // road nearest the place; a plane or a helicopter over it, still flying; the possum and the pigeon to the spot itself (px, pz). False where nothing can
     // come: on foot, riding in someone else's, the drone, or in the middle of a race or a fight. Then you go on foot, as ever
-    C.takeTo = (x, z, px, pz) => { if (!veh || veh === "ride" || veh === "drone" || T.race?.locked?.() || rex?.live) return false;
+    C.takeTo = (x, z, px, pz) => { if (!veh || veh === "ride" || veh === "drone" || T.race?.locked?.() || T.tag?.active?.() || rex?.live) return false;
       if (veh === "car" && car) { if (auto) autoEnd(); const was = [car.flip, car.trick, car.face, car.hop, car.roll, car.spinY]; car.flip = car.trick = car.face = null; car.hop = car.roll = car.spinY = 0;
         if (!toRoad(x, z, 8)) { [car.flip, car.trick, car.face, car.hop, car.roll, car.spinY] = was; return false; } C.camReset(); return "car"; }
       if (veh === "plane" && plane) { const back = plane.heli ? 45 : 170, y = ground(x, z) + (plane.heli ? 35 : 70); if (auto) autoEnd();
@@ -81962,6 +81982,8 @@ float anNoise(vec2 p) {
     C.raceRide = RR => { BS.raceRide = RR || null; const k = RR ? bsClamp(+RR.hc || 0, 0, 8) : 0;
       C.spdK = RR ? 1 - 0.05 * k : 1; C.hcK = 1 - 0.05 * k; C.starTil = C.turboTil = C.slowTil = C.autoTil = C.megaTil = C.wildTil = C.accTil = 0; C.rSpin = null;
       if (veh === "car" && car && !car.trick && !car.flip) { car.spinY = 0; car.hop = 0; } C.reread(); };
+    // (Escape Artist: caught in something. A car spins to a stop, and a plane that's up rolls right over and flies on)
+    C.knock = ms => { const n = performance.now(); if (veh === "car" && car) { if (auto) autoEnd(); C.rSpin = { t0: n, til: n + ms, turns: 2, lift: 0, after: 0 }; fxBurst(car, false); } else if (veh === "plane" && plane) { plane.ap = null; if (plane.air && !plane.heli) plane.trick = { t: 0, turns: 1 }; } snd.thud(1.4); snd.crunch?.(); };
     // the upgrades picked up from the race's boxes, on top of the race car (gone again with the race: raceRide(null))
     C.raceUps = list => { if (!BS.raceRide) return false; BS.raceRide = { ...BS.raceRide, extra: list.slice() }; C.reread(); return true; };
     C.racePrep = () => { try { if (T.cfg?.place === "moo") { loadRoofs(); loadTrees(); } if (pos && !possumMesh) wake(); } catch {} };  // (on the grid: nothing heavy mid-race)
@@ -82486,7 +82508,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.whatson?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.whatson?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -82673,7 +82695,7 @@ float anNoise(vec2 p) {
     BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.lands?.dispose(); T.lands = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.tag?.dispose(); T.tag = null; T.lands?.dispose(); T.lands = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
@@ -83488,7 +83510,7 @@ float anNoise(vec2 p) {
   // The page's build (stamped by build.py) against the latest on the site. Never mid-listen: it waits until you stop.
   let newBuild = false, hidAt = 0, backAt = 0;  // (backAt: when you came back after 5 minutes or more away: a "next visit" for a town)
   const townQuiet = () => { const T = BS.town, F = BS.fly; if (!T || !F) return true;
-    return !T.car?.in && !T.car?.bossKind?.() && !T.race?.active?.() && !(F.touches?.size) && !F.joys?.some(j => j.held?.()) && !F.keys?.size; };
+    return !T.car?.in && !T.car?.bossKind?.() && !T.race?.active?.() && !T.tag?.busy?.() && !(F.touches?.size) && !F.joys?.some(j => j.held?.()) && !F.keys?.size; };
   async function checkBuild() {
     const mine = document.querySelector('meta[name="an-build"]')?.content;
     if (!mine || state.mode !== "static") return;
