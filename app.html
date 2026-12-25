@@ -21021,8 +21021,8 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
       : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=17", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=f4f2e812", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
-    // who made the artworks: a card when you click or tap one from within 2 m (Ash, 25 December 2026)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
@@ -27210,6 +27210,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Walk into the bottle shop's drive-through", "There was a wall across the Thirsty Camel's drive that you couldn't see: cars got in, you didn't on foot. It's gone. Walk straight ahead, under the green canopy to the yard behind", -119.4, -339.5, 3.060, 0.02],
+    ["Tap an artwork from twice as far", "4 m now, where it was 2, for every mural, mosaic and sculpture whose artist we credit. You're 3.6 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -174.74, -362.83, 2.356, -0.2],
     ["The high res upgrade is just free", "Tap the sign, close by. It now says \"Contact us if you'd like a free high res upgrade\", Rod's wording, and the $50 is off the card, the form and the email", 150.2, -583.7, 3.017, -0.04],
     ["The plane is at the old airfield", "Off Rod's map: Inverloch Airfield, north of town, off a 2025 aerial. The mown strip is 1,100 m long between its wire fences, with the track down to the hangar, and the plane points down it ready to go", 690.0, -2690.0, 1.048, -0.03],
     ["Smaller Tap to read signs", "The war memorial, A'Beckett Street: the yellow sign's about half the size, doesn't grow as you step in, and hangs above the plaque, not across it. The other landmarks' are smaller too", -179.01, -363.87, 0.1, 0.05],
@@ -27257,7 +27259,7 @@ const handle = async (m, post) => {
     ["Less drawn for shadows", "Pickets, wires, handles and paving throw no shadow of their own now: a quarter less to draw for shadows round the shops. Walls, posts, awnings, trees and cars still do. The fence here used to leave faint stripes on the grass", -46, -300, 4.4, -.05],
     ["The Thirsty Camel, from your photos", "1A A'Beckett Street: the lime verandah with solar panels on it, a peaked parapet, a poster case each side of the doors, and fridges behind the glass. It was a flat front with a dark gap beside it", -117.5, -346.1, 2.654, 0.06],
     ["The bottle shop's drive-through is open", "Between the pub and the shop: go in under the green canopy, past the drive-thru window and the shelves of stock, to the yard behind. It was a black panel on a wall, with a car parked across it. Walk or drive in", -119.0, -338.2, 3.060, 0.05],
-    ["Who made the environment centre's mural", "The mangrove tree, the fish and the leaves: tap one from within 2 m. The Mangrove Mural, by local students with art teacher Sarah Reark", -92.2, -269.9, -2.19, -0.2],
+    ["Who made the environment centre's mural", "The mangrove tree, the fish and the leaves: tap one from within 4 m. The Mangrove Mural, by local students with art teacher Sarah Reark", -92.2, -269.9, -2.19, -0.2],
     ["The Espy's end wall", "Facing the drive: the tall chimney up the outside, the steel stairs down from the door upstairs, and the slatted fence with its one orange slat", -120.5, -341.3, -2.731, 0.15],
     ["Barry Plant and the butcher", "Next along from the bottle shop: each has its own front, peaked parapet and colours along the verandah, and the red brick bands in the footpath run past all three", -137.3, -346.7, -2.935, 0.08],
     ["Andy tells you about his real workshop", "Out the front of L.A. Auto Service, 66 Dixon Street. He says who he is, with the workshop's number, then offers to upgrade your car", -1131.5, -599.4, 0.122, -0.03],
@@ -27270,7 +27272,7 @@ const handle = async (m, post) => {
     ["Scouts round the fire", "Outside the scout hall on Reilly Street: three toast marshmallows, two sit on the log, and their leader in the big hat waves when you walk up", -146.3, -573.03, .952, -.1],
     ["The postie stands on the asphalt, facing the street", "By the Post Office's door, 68 Dixon Street. He was 17 cm down in it, and faced the wall till you were close", -1151, -607.5, 0.052, -0.08],
     ["The primary school's name, tidied up", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL is one steel all the way along, evenly spaced, with no letter folded round a bend, and it stays sharp up close. The wall behind it is one piece, and the little pine doesn't cover it", -160.8, -640.8, -.45, -.02],
-    ["Who made the clock's pictures", "By the Rotary clock: walk up to a picture until you're within 2 m, then tap it for the artist's name. There are eight now, one on each side of each block, on the real eight subjects. They're simple drawings of our own, as the real mosaics belong to their artists", -176.6, -363.1, 2.331, -0.35],
+    ["Who made the clock's pictures", "By the Rotary clock: walk up to a picture until you're within 4 m, then tap it for the artist's name. There are eight now, one on each side of each block, on the real eight subjects. They're simple drawings of our own, as the real mosaics belong to their artists", -176.6, -363.1, 2.331, -0.35],
     ["Who painted The Local's wave", "Walk right up to the black and white wall and tap it: Rohan Manhal. Serious Surf Stuff's lane, the Community House, the skate park and the bird seat at the environment centre do it too", -30.8, -344.1, 3.044, 0.1],
     ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
     ["FoodWorks' Reilly Street side", "The awning hangs on white rods over the dock, with the wide roller door, the deliveries door and the square Liquor tower", -162, -447.5, -.899, .1],
@@ -27803,6 +27805,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Tap an artwork from twice as far", "4 m now, where it was 2, for every painted box whose artist we credit. You're 3.6 m from Cooktown Orchid, by the crossing at 139 Beaudesert Road: tap it", -163.61, -280.08, 2.143, -0.2],
     ["The high res upgrade is just free", "Tap the sign, close by. It now says \"Contact us if you'd like a free high res upgrade\", Rod's wording, and the $50 is off the card, the form and the email", -710.3, 127.6, -0.177, -0.04],
     ["Two old names gone", "St Brendan's School closed at the end of 2026, so its name is off the wall and the fence here. The church next door keeps its sign. Print Systems is off 172 Evans Road too: it's in Coopers Plains now", -637.6, 330.6, 1.065, 0.05],
     ["Moorooka runs lighter", "It should turn and walk smoother: about 40% less to draw in each frame, and the shops, houses and signs look the same. What's behind you or too small to see isn't drawn now. The cars standing round, like these on the Magic Mile, have simpler seats inside; one you drive is whole", -1013.1, -56.5, -1.2, 0.04],
@@ -27821,12 +27824,12 @@ const handle = async (m, post) => {
     ["The postie's letter card fits", "At the Post Office: the whole letter shows, with Send it under it. The × closes it", -197.1, -349.6, 3.061, 0.12],
     ["Hours and phone numbers on 78 more shops", "Tap The Cheesecake Shop here for its hours and phone number, from its own site. 161 shops have hours or a number now. Try the post office, Floss & Gloss, Zeitoon or The Willow", -162.7, -400.3, -1.513, 0.08],
     ["Street corners tidied", "Northview Outlook at Moriac Street: the grass comes right up to the kerb. At 315 of Moorooka's 717 corners there was a black patch of old road behind the kerb. Bits of old concrete are off the lawns and verges too", 562.9, -739.7, 2.991, -0.25],
-    ["Painted box: Ironbark in Bloom", "Outside the post office's car park, 131 Beaudesert Road. Tap it from within 2 m for who painted it: Annica Malmkvist. The picture is our own, not a copy", -192.4, -312.4, -1.187, -0.25],
+    ["Painted box: Ironbark in Bloom", "Outside the post office's car park, 131 Beaudesert Road. Tap it from within 4 m for who painted it: Annica Malmkvist. The picture is our own, not a copy", -192.4, -312.4, -1.187, -0.25],
     ["Painted box: Mooroonga Magic Mile", "Where Ipswich Road meets Beaudesert Road, by Stimpson Park. By Sarah Sparks and Tom Hilton", -303.8, -1028.2, -2.199, -0.2],
     ["Painted box: The Joy of Reading", "Beside Red Rooster, Ipswich Road at Longueval Street. By Susie Szylkarski and family", -166.4, -1188, -1.361, -0.2],
     ["Painted box: Welcome to Moo-Roo-Car", "Ipswich Road at Colebrook Street. By Maureen Young", -450.3, -841, -2.356, -0.2],
     ["Painted box: Mooroonga Magic", "Where Muriel Avenue meets Ipswich Road, by the overpass. By Sarah Sparks", -1245.8, 766, 0.471, -0.2],
-    ["Who painted the signal box", "The painted box by the crossing at 139 Beaudesert Road. Tap it from within 2 m: Cooktown Orchid, by Elise McKenzie", -165.1, -279.1, 2.143, -0.35],
+    ["Who painted the signal box", "The painted box by the crossing at 139 Beaudesert Road. Tap it from within 4 m: Cooktown Orchid, by Elise McKenzie", -165.1, -279.1, 2.143, -0.35],
     ["One driveway each, Beaudesert Road", "33 houses had two driveways: one with a gap in the fence, and another beside it that came from the road. Each has one now, from the road to the house", -473.8, 825.8, 2.023, -0.1],
     ["Two Highs: standard, and high quality shadows", "Settings > Graphics > Detail. High standard is High with Medium's lighter shadows, which take a quarter of the memory, and it's what a phone gets. On a computer, High with high quality shadows is the High you had. Moorooka has no Ultra: High is its most", -209.6, -459.4, 1.4, 0.07],
     ["Clean-up: Beaudesert Road at Rocklea", "The road was under a grassy hill for 160 m, both ways. It lies on the ground now, and you can walk and drive along it. The tracks go under its surface there, so trains cross it on the level", -632.0, 1345.0, 3.123, -0.06],
@@ -51028,10 +51031,12 @@ const handle = async (m, post) => {
     const units = W.invRetailUnits || D.u, pie = units.find(u => /PIEMAN/.test(u[9] || "")), larder = units.find(u => /LARDER/.test(u[9] || ""));
     // The shop windows project past the mapped footprints. Keep the walking camera
     // outside their display panels, while leaving the pavement under the awnings open.
+    // (The front the Thirsty Camel is on is mostly its drive now, so only its last metre, by the shop, has one: it was a wall across the way in that you
+    // couldn't see. Cars weren't stopped, only you on foot. Ash, 26 December 2026, "Fix invisible wall stopping me walking into thirsty camel drive thru")
     for (const u of units) {
-      const [x, z, angle] = front(u, 0.5, 0.3);
+      const from = globalThis.anOutline && u[0] === 82.2 && u[1] === 54.9 ? 0.87 : 0, [x, z, angle] = front(u, (1 + from) / 2, 0.3);
       if (townInBlock(x, z)) {
-        const panel = collision.box(x, z, angle, 0.5, Math.hypot(u[2] - u[0], u[3] - u[1]));
+        const panel = collision.box(x, z, angle, 0.5, Math.hypot(u[2] - u[0], u[3] - u[1]) * (1 - from));
         if (panel) panel.walkClearance = true; // camera near-plane buffer, including while backing away
       }
     }
