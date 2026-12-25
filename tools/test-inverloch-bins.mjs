@@ -1,0 +1,37 @@
+// Bin night, against the council's own calendar: node --test tools/test-inverloch-bins.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = n => readFileSync(new URL("../" + n, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/inverloch-bins.mjs");
+class El { constructor(tag) { this.tag = tag; this.kids = []; this.hidden = false; this.attrs = {}; this.style = {}; this.on = {}; this._t = ""; } append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute(k, v) { this.attrs[k] = v; } addEventListener(k, f) { this.on[k] = f; } remove() { this.gone = true; } blur() {}
+  set textContent(t) { this._t = t; } get textContent() { return [this._t, ...this.kids.map(k => k.textContent)].filter(Boolean).join(" "); } all(tag) { return this.kids.flatMap(k => [...(k.tag === tag ? [k] : []), ...k.all(tag)]); } }
+globalThis.document = { createElement: t => new El(t), head: new El("head") };
+const B = await import("../town3d/inverloch-bins.mjs");
+
+// Bass Coast Shire's bin calendar, Zone 2, September 2026 to August 2027: every Wednesday with landfill on it, and every one with recycling (read off it 26 December 2026). Food and garden is on all of them
+const LANDFILL = "2026-09-02 2026-09-16 2026-09-30 2026-10-14 2026-10-28 2026-11-11 2026-11-25 2026-12-09 2026-12-23 2027-01-06 2027-01-20 2027-02-03 2027-02-17 2027-03-03 2027-03-17 2027-03-31 2027-04-14 2027-04-28 2027-05-12 2027-05-26 2027-06-09 2027-06-23 2027-07-07 2027-07-21 2027-08-04 2027-08-18".split(" ");
+const RECYCLING = "2026-09-09 2026-09-23 2026-10-07 2026-10-21 2026-11-04 2026-11-18 2026-12-02 2026-12-16 2026-12-30 2027-01-06 2027-01-13 2027-01-20 2027-01-27 2027-02-10 2027-02-24 2027-03-10 2027-03-24 2027-04-07 2027-04-21 2027-05-05 2027-05-19 2027-06-02 2027-06-16 2027-06-30 2027-07-14 2027-07-28 2027-08-11 2027-08-25".split(" ");
+const WEEK = 7 * 864e5, at = s => new Date(s);
+
+test("every week of the council's calendar is right", () => { let n = 0; for (let d = Date.UTC(2026, 8, 2); B.iso(d) <= B.LAST; d += WEEK, n++) assert.deepEqual(B.lids(d), [LANDFILL.includes(B.iso(d)), RECYCLING.includes(B.iso(d)), true], B.iso(d));
+  assert.equal(n, 52); assert.equal(B.LAST, RECYCLING.at(-1)); for (const s of [...LANDFILL, ...RECYCLING]) assert.equal(at(s).getUTCDay(), 3, `${s} isn't a Wednesday`); });
+test("the week goes by the day in Inverloch, wherever you play from", () => { const is = (now, day) => assert.equal(B.iso(B.next(at(now))), day, now);
+  is("2026-12-26T12:00:00+11:00", "2026-12-30"); is("2026-12-29T23:59:00+11:00", "2026-12-30"); is("2026-12-30T00:01:00+11:00", "2026-12-30"); is("2026-12-30T23:59:00+11:00", "2026-12-30"); is("2026-12-31T00:01:00+11:00", "2027-01-06");
+  is("2026-12-30T22:30:00+10:00", "2026-12-30"); is("2026-12-30T23:30:00+10:00", "2027-01-06"); is("2027-07-07T23:30:00+10:00", "2027-07-07"); });  // (Brisbane's an hour behind in summer, the same in winter)
+test("the model's told which bins to leave out", () => { const lids = now => [0, 1, 2].map(B.out(at(now))); assert.deepEqual(lids("2026-12-26T12:00:00+11:00"), [false, true, true]); assert.deepEqual(lids("2027-01-05T12:00:00+11:00"), [true, true, true]); assert.deepEqual(lids("2027-02-03T12:00:00+11:00"), [true, false, true]); });
+test("the card's words", () => { const W = B.words(at("2026-12-26T12:00:00+11:00")); assert.equal(W.title, "Bin night is Tuesday"); assert.deepEqual(W.rows.map(r => `${r.when}: ${r.text}`), ["Wed 30 Dec: Yellow and green", "Wed 6 Jan: Red, yellow and green", "Wed 13 Jan: Yellow and green", "Wed 20 Jan: Red, yellow and green"]); assert.equal(W.guess, false);
+  assert.equal(B.words(at("2026-12-29T19:00:00+11:00")).title, "It's bin night"); assert.equal(B.words(at("2026-12-30T07:00:00+11:00")).title, "Bins are picked up today"); assert.equal(B.words(at("2027-08-04T07:00:00+10:00")).guess, false); assert.equal(B.words(at("2027-08-05T07:00:00+10:00")).guess, true); });
+
+// two bins and a letterbox in a front yard, as the model keeps them
+const world = (when = "2026-12-26T12:00:00+11:00") => { const stood = (lid, x, z) => [0, 10, [[x, z], [x, z], [x, z], [x, z], [x, z]], ...(lid == null ? [] : [lid])], mesh = { name: "street-detail", userData: { anStood: [stood(null, 0, 0), stood(1, 2, 0), stood(2, 2.7, 0)] } }, scene = { traverse: f => [{ name: "tree", userData: {} }, mesh].forEach(f) };
+  const w = { thumb: false, scene, F: { pos: { x: 2, y: 11.9, z: 3 }, joys: [{ held: () => w.thumb }] }, T: { walk: true }, root: new El("div") }; w.P = B.installBins(w.T, { insides: () => ({ scene: w.scene }) }, { root: w.root, fly: () => w.F, now: () => at(when) }); w.card = w.root.kids[0];
+  w.tap = (x, y, z, stop) => { const p = w.F.pos, d = [x - p.x, y - p.y, z - p.z], l = Math.hypot(...d); return w.P.tap({ ...p }, d.map(v => v / l), stop); }; w.frames = n => { while (n--) w.P.frame(); }; return w; };
+test("tap one close by for the card; further off it walks you up to it", () => { const w = world(); assert.equal(w.P.bins().length, 2); const near = w.tap(2, 10.5, 0); assert.equal(near.bin.lid, 1); assert.equal(near.go, null); assert.equal(w.card.hidden, false); assert.match(w.card.textContent, /Bin night is Tuesday.*Wed 30 Dec.*Yellow and green.*landfill/s);
+  const a = w.card.all("a"); assert.equal(a.length, 1); assert.equal(a[0].href, B.SOURCE); assert.equal(a[0].rel, "noopener"); assert.equal(w.card.all("i").filter(i => /\bno\b/.test(i.className)).length, 2, "no red one, two weeks of the four");
+  assert.equal(w.tap(8, 10, -4), null); assert.ok(w.card.hidden, "a tap on the grass puts it away"); w.F.pos.z = 20; const far = w.tap(2.7, 10.5, 0); assert.equal(far.bin.lid, 2); assert.ok(w.card.hidden); assert.ok(Math.abs(Math.hypot(far.go.x - 2.7, far.go.z) - 2) < 1e-9); });
+test("not through a wall, not over the top of one, and not the letterbox", () => { const w = world(); w.F.pos.z = 12; assert.equal(w.tap(2, 10.5, 0, 5), null); assert.equal(w.tap(2, 13, 0), null); assert.equal(w.tap(0, 10.5, 0), null); });
+test("nothing on the page changes under a thumb, and walking off closes it", () => { const w = world(); w.tap(2, 10.5, 0); w.thumb = true; w.F.pos.z = 30; w.frames(60); assert.equal(w.card.hidden, false); assert.equal(w.tap(2, 10.5, 0), null); w.thumb = false; w.frames(60); assert.ok(w.card.hidden); assert.doesNotMatch(src, /fetch\(|addEventListener\("(?!click)|setInterval|innerHTML/); });
+test("a sharper model swapped in is read again", () => { const w = world(); assert.equal(w.P.bins().length, 2); w.scene = { traverse() {} }; assert.equal(w.P.bins().length, 0); });
+test("the model has the patch, once, and the page puts it all in", () => { const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0], m = read("town3d/" + file); assert.equal(m.split("/*anBinWeek1*/").length, 2); assert.ok(m.includes("if(globalThis.anBinOut&&!globalThis.anBinOut(Hi))return;") && m.includes("stood[stood.length-1].push(Hi);"));
+  for (const w of ["inverloch-bins.mjs?v=", "globalThis.anBinOut = binsAsset?.out() || null;", "binsAsset.installBins(T, m,", "T.bins?.tap(cam, way, stop)", "T.bins?.frame();", "T.bins?.dispose(); T.bins = null;", "BS.town?.bins?.close()", '"anBinOut"]']) assert.ok(app.includes(w), w);
+  assert.ok(app.indexOf("globalThis.anBinOut = ") < app.indexOf("T.binsUp = n"), "said before the model's made"); });

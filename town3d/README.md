@@ -1019,6 +1019,8 @@ random ones respect the terrain."
 
 ## Inverloch's helicopter is behind 11 Norman Road (15 November 2026)
 
+(It moved on 26 December 2026: it's on the grass behind The Hub now. See "Animals to be, and animals about", the last part.)
+
 Ash: "Move the helicopter to behind 11 Norman Rd." It stands on the grass behind the house, on the side away from
 the street, checked in a picture from above. Jump to has it.
 
@@ -6562,6 +6564,17 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
     invisible wall stopping me walking into thirsty camel drive thru"); it's only in front of the shop now. The other 25 were checked and each has a front you can see behind it. If you open up a front, cut its strip as well.
   - **Guesses:** the yard behind (concrete to the slatted fence, how far it goes behind the shops), the backs and roofs, what's on the shelves, and Barry Plant's and the butcher's windows, which one photo shows at an angle.
   - **Left out or our own:** the camel, the agents' badge, beer brands and prices (the posters are made up), the cameras, number plates and the people.
+- **Beach Box Cafe, 6A Ramsey Boulevard** (`inverloch-beach-box.mjs`, 26 December 2026. Ash: "Redo beach cafe in Inverloch", "Beach box cafe"): the cafe, the art gallery that shares its roof (6B), the older house behind, the lane, and MK Thai's end wall. It was
+  a plain grey box with a made-up green verandah, on the gallery's half.
+  - *What it's from:* Google Street View of October 2025, looked at and drawn by hand (no picture of anyone's is in here), and the state's aerial photo. Four spots along the street were lined up with each other: posts, rails, gable, arches and umbrellas agree to about
+    10 cm. Pictures customers took of the deck in 2024 and before are past the two years Ash allows, so they weren't used.
+  - *Where it is:* `at(s, o)` is metres along its front from the lane, and out to the street; `hall(d, b)` is metres from the hall's ridge, which isn't square to the street. The street's shops stand about 2 m further south in the model than in life, so this goes with them.
+  - *The pavers* go down after the town's footpath and sit on it: `T.beachBoxPaving`, which `invCentreFootpaths` in `app.html` calls. If the file doesn't load you get the old green verandah and forecourt (`anOwnBeachBox`).
+  - *Its own leaves:* the gums' are pictures of hanging leaves (`drape`), two triangles each, round a small lump. They read as gums where lumps by themselves looked like broccoli.
+  - *The people* walk between the deck and the tables now: four lines of `inverloch-walks.json` laid again by hand, then `inverloch_steps.js`.
+  - *Guesses:* what's on the deck past the blinds, the back of the house, and the yard behind the shops. No sign with the cafe's name shows from the street, so it's on a plain board; the gallery's name can't be read past the tree, so its sign says ART.
+- **An outline from a place (`outline`) is in metres, and the model's are in tenths of one.** The pub's went over as it was from 25 December, so the building behind Ramsey Boulevard's shops was a tenth of its size and stood in the inlet: grass where their
+  roof should be, and nothing to stop you walking through a shopfront. `app.html` multiplies it by ten now (26 December 2026), and a test holds it to that.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
 - **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
   the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
@@ -7336,3 +7349,71 @@ inlet was a flat grey basin with a few smooth lumps in it.
 
 If a stick drops in Inverloch and not in the other towns, take out in this order: `T.estuary` (one line in `app.html`), then `apply_inlet`'s sand (the block after "sand the tide covers and leaves").
 Neither listens to anything or changes the page, and neither is confirmed on Ash's iPhone yet.
+
+## Inverloch: bin night (26 December 2026)
+
+Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
+
+- **Which go out** is in `inverloch-bins.mjs`, off Bass Coast Shire's bin calendar for Zone 2, September 2026 to August 2027. All of Inverloch is picked up on Wednesdays: the green lid (food and garden) every week, the red (landfill) one week and
+  the yellow (recycling) the next, and the yellow every week for four weeks of summer. The calendar's own dates are in `tools/test-inverloch-bins.mjs`, which checks the rule against every one of them. It goes by the day in Inverloch, wherever you play from.
+- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden, and there's a little less to draw than before (92 of the 276 bins, most weeks).
+  A sharper model swapped in later asks the same. Each bin has its lid at the end of its line in `anStood`; a letterbox has none.
+- **Tap a bin** within 5 m and a card in the shops' style has the next four pick ups and a link to the council's calendar. Further off, a tap walks you up to it. It comes through Explore's own taps (`F.on.clickGo`), so there's no new listener.
+- **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
+
+## Inverloch: animals to be, and animals about (26 December 2026)
+
+Ash, the same night: "Add a few more things I can control in Inverloch. A kangaroo (make sure doesn't feel like a car), A dolphin - extra fast if going underwater uses too much memory keep super light or just skim surface,
+Seagull, add a few sporadically around. Very light for the automatic ones. Make one controllable on the ground. Near surf beach. Add a couple more koalas around Inverloch - uncontrollable. Sporadic. Same a few random wombats -
+sporadic only. Move the drone away from 11 Norman Rd, somewhere near city, same for helicopter".
+
+- **`inverloch-animals.mjs`** has all of it: the shapes, how each moves, the sounds, and the ones that look after themselves. No pictures, no shaders, no listeners, nothing fetched. Each animal is one mesh with its colours in its corners, bent on
+  bones worked out here and written over the same lists each frame: about 0.1 ms on the test computer, which has no graphics chip. Loaded with the town and made behind the loading screen.
+- **The ones you can be** are on `INV_ANIMALS` (`TOWN_RIDES.inv.animals`) in `app.html`, and `townCar` runs them (`zoo`, `an`): the kangaroo on The Glade's lawn, the dolphin off the end of the fishing jetty, the gull on the surf beach. They're in Go to,
+  which stands you facing them (`look`), and brings one home first if somebody's left it somewhere (`beast`, `C.bring`). Left alone, each goes home once you're 150 m off.
+- **Why the kangaroo isn't a car.** It goes where the stick points from the first push, sideways and back too, and turns its body to suit. It has no throttle and no steering, only hops: two a second, longer the further you push, its feet still while
+  they're down. In the air it can only turn a little, so it changes direction as it lands. A light push and it walks on its hands and tail. The view doesn't sit behind it (`K.free`): it stays the way you left it and comes round slowly after 1.5 s.
+  It hops over a low wall by itself, a big jump gets it on to a car, a house stops it, and it wades to 70 cm.
+- **The dolphin** goes 150 km/h (Shift, 200). It skims: its back out, small leaps by itself when it's going well, a big one on Leap. Dive takes it 1 m down at most, so the view stays above and there's nothing to draw under there. It bends away from
+  the shallows by itself (`shoal`, 75 cm), and won't leap with a deck over it. Its foam is one mesh, 28 drops and 210 dabs.
+- **The gull** walks until you hold Flap. It glides about 13 m for each metre it comes down, sits on the water, and lands on roofs.
+- **Getting out** puts you beside it, or on the nearest dry, clear spot when that's out at sea (`landfall`).
+- **The others in town** see which animal you are, moving: the message is the same length as before (`k` is roo, dolphin or gull), and each phone works the hops, tail beats and wing beats out for itself. An older copy of the page shows them as walking.
+- **The ones about**: 7 gulls, 3 koalas and 3 wombats a day, out of 14, 11 and 10 spots (`SPOTS`), shuffled by the date, so they're the same for everyone. The first on each list is there every day: a gull on the surf beach, a koala in a gum at The
+  Glade, a wombat behind the surf club. Only the ones within about 100 m are drawn or moved. The gulls wander, peck, and fly off to somewhere dry and off the road when you come within 3 m. The wombats' round goes by the clock.
+- **A koala needs its tree.** Each is on a gum the town's list has (`town.json`, kind 1), at least 26 m from a main road: nearer than that, the model draws another, leaning gum close up and the koala would hang in the air. If somebody clears the tree
+  with the pencil, the koala goes with it.
+- **The helicopter** is on the grass behind The Hub, by the oval, about 140 m from the clock; **the drone** and its remote are on the lawn out the front of The Hub. Both were at 11 Norman Road, 1.6 km out. The animal behind the house there stays
+  (`INV_CRITTER`: it used to go by where the helicopter stood). The helicopter's hull had each piece's end lying on the next one's inside it, which the flicker check found; it's only closed at the nose and tail now, in every town.
+- **To leave them out:** Settings, Explore's parts (Ash's), "Inverloch's kangaroo, dolphin, gulls, koalas and wombats", then open the town again. Nothing here listens for a touch, changes the page under a thumb, or loads or makes anything new once you're
+  playing, but it's a little more to do each frame near them, and it isn't confirmed on Ash's iPhone yet. **If a stick drops in Inverloch and not in the other towns**, read the stick log first (CLAUDE.md); if it points to a busy page, turn this off
+  there before taking any code out.
+- `tools/test-inverloch-animals.mjs` checks how each moves (the hops, a right angle in about a second, never aground, never up through a jetty), that the spots are off the streets and the koalas' trees are real, and that nothing's drawn for the ones
+  that are far away.
+## Inverloch: the RACV's tennis courts and grounds, and the tennis club (26 December 2026)
+
+Ash: "Tennis courts are RACV are bad" (the RACV resort's). They were white lines on a blurred patch of the photo from the air, over land that fell 2.9 m from one corner to the other, so the lines and nets ran up and down
+with it, and nothing stood round them. The tennis club off Pier Road was the same, six times over, so that's done as well.
+
+- **`inverloch-tennis.mjs`** draws both. It's a place on Rod's list (`inverloch-rods-list.mjs`), so it shares that list's pictures and patterns and adds no draws. Lines and nets are the size the rules lay down, the
+  lines 2 cm wider so a phone can show them.
+  - The resort: two pale green courts on one slab, black chain wire round it, the low stone wall that holds up the car park, the cream wall that hides the plant, a shelter, two tables on the sand and the trees. You go in
+    by the gate on the far side from the cars.
+  - The club: four courts and two, grey on mint, 14 lights, INVERLOCH in white on the green, the clubhouse with its verandah (the town had a red-roofed box there), the shade sails, the practice wall and the car park.
+- **Level ground** (`tools/ground/inverloch/court_level.py`): a finer piece of ground under each, dead flat out past the fence, then a bank to the town's own land. It's a patch on the model, in the page's copy and the
+  worker's, as the skate park's is: **run both tools again after a rebuild of the model.** `level` in the module and `SITES` in the tool are the same numbers, and the test holds them together. A point every 2.5 m, not 1.25:
+  everything laid on it is cut at every point, so the finer one cost 50,000 more triangles for the same flat court.
+- **`town.json`**: the eight pitches are `court` now, not `tennis`, which the model draws nothing for. If `inverloch-tennis.mjs` can't load there are no lines or nets, only grass.
+- **The resort's road:** its loop road (`roads` 214 to 219) was 2.8 m of pale concrete, like a house's driveway. It's sealed and 5.5 m wide, as the satellite picture has it. The roundabout by the courts is red clay
+  paving round a bed of shrubs, with a kerb. (Its `2` flag is off: with it on, the model stands a green cone in the middle.)
+- **The resort's grounds:**
+  - The lawn along its sea side was one flat bright green shape with the path through the middle. It's the town's mown grass now, up to the glass. The path (`roads` 419) ran within a step of the building's corner; it's
+    where the satellite picture has it, up to 3 m further out.
+  - A planted bed below the rooms at the north end, and the rest of the grass a dry December's, where it was the blurred photo. Its edges are under the roads, the paths and the buildings.
+  - The boardwalk down from the recreation centre (`roads` 418) went through the hill for 5 m. It lies on the ground now.
+- **Car parks** (`tools/inverloch/lots.py`): the edge of the resort's east one by the courts was 5 m too far over, up against them. The club's was sandy gravel with a square outline; it's plain asphalt, the shape it is,
+  with the cars nosed up to a log.
+- **From:** Google's satellite pictures of 2026 for where things are (good to half a metre or so, a metre or two at the front of the resort), the resort's own photo of its courts and the club's photo from a drone for what
+  they look like. All looked at only; none of them is in here. **Guessed:** every height, the clubhouse's doors and windows, the gates, what the resort's shelter is, the plants in the beds, and the board on the clubhouse,
+  which has only the club's name on it.
+- 15,000 triangles (12,300 on a phone), with nothing loaded, drawn or listened for once you're playing. Tests: `tools/test-inverloch-tennis.mjs`. **Not looked at on his iPhone yet.**

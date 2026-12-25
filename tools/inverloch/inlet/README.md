@@ -37,7 +37,8 @@ year. You can enhance it a little bit if the real image looks like poo". It had 
 - **The bank under Surf Parade** stays as it was surveyed to within 5 m of the water: the timber stairs stand on it.
 
 Run it last, over what the rest of these leave: `python3 lagoon.py was/`, with `was/` holding `height.png`, `ground.webp` and `ground-2k.webp` from `git show 293a9ad7:town3d/...`. It writes the three pictures, the water's sheet and the dune grass.
-Then make the model file again from before the inlet went in (`git show 8a8484b3^:town3d/inverloch-model-v78-13cee243.js`) with `python3 tools/lidar/model_lidar.py`: it leaves a file that already holds the patch alone.
+Then make the model file again from before the inlet went in (`git show 8a8484b3^:town3d/inverloch-model-v78-13cee243.js`) with `python3 tools/lidar/model_lidar.py`, which
+leaves a file that already holds the patch alone, and `python3 tools/ground/inverloch/court_level.py`, whose tennis courts go in after it.
 
 ## To run it again
 
