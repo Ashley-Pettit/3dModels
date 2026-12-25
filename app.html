@@ -21065,7 +21065,7 @@ const handle = async (m, post) => {
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=26", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=27", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
@@ -27188,6 +27188,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Ramsey Boulevard's new houses", "Between Hillside Avenue and Venus Street, from Rod's photos: the black one on the corner, the grey cube with its big window, the long white one with the stone wall, the empty block, the small white one and the cream one with the pergola, behind their pier and slat fence. The one on posts is Bangerz's", -300.4, 26.9, 1.234, 0.04],
+    ["The corner of Ramsey Boulevard and Venus Street", "The cream house with brown panels, its pergola and stone chimney, and the old gums and the fallen log on the verge", -344.8, 89.8, 0.97, 0.04],
+    ["Pensioners Point's tables and signs", "On the foreshore path: picnic tables on the sand, the bins, the rail, the emergency marker and the dog rules, the two old cypresses and the signs where the track goes down to the beach. The big driftwood log is on the grass across the lane", -311.6, 101.9, 2.672, -0.04],
     ["Rainbow Park's playground, as it really is", "From Rod's photos: the two blue-roofed towers with the bridge between them, the yellow and blue slides, the rock ramp, the rings, the swings, the green rope net and the basket swing, all on bark. The coloured sails and made-up towers are gone", -99.4, -205.6, 2.719, 0],
     ["Rainbow Park's barbecue shelter", "The green shelter with its steep roof, the little gable over the way in, tables under the pergola and barbecues inside. Walk in. The three coloured bins stand out the front, and the coloured fence runs along the road", -104.4, -209.1, 0.902, 0.03],
     ["The barbecue and tables at Rainbow Park", "Past the basket swing: the free barbecue, the drinking fountain, picnic tables under the cypresses, and the information shelter across the path", -131.5, -180.5, -2.316, 0],
