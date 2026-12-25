@@ -25,3 +25,27 @@
 | safari | late | bottom U | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
 18:06:58.899 == back {"ready":true,"h":"back","step":0,"alone":false,"claim":false,"hist":2,"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
 18:07:03.041   page starts at [ 0, 62 ] screen 402 874
+18:09:52.632    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":4,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:56.030    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":4,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:59.130    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":12,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:02.281    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":12,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:05.574    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":20,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:08.811    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":20,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:12.128    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:15.277    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:28.851    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:31.926    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:35.173    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:38.450    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:41.640    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:44.680    no touch {"h":"back","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:11:19.913 
+| safari | back | left R | . | . | . | . | . | . | . | . | . |
+| safari | back | left UR | . | . | . | . | . | . | . | . | . |
+| safari | back | left U | . | . | . | . | . | . | . | . | . |
+| safari | back | right L | . | . | . | . | . | . | . | . | . |
+| safari | back | right UL | . | . | . | . | . | . | . | . | . |
+| safari | back | right U | . | . | . | . | . | . | . | . | . |
+| safari | back | bottom U | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
+18:11:34.478 == push+claim {"ready":true,"h":"push","step":0,"alone":false,"claim":true,"hist":2,"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
+18:11:43.414   page starts at [ 0, 62 ] screen 402 874
