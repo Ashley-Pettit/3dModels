@@ -12649,7 +12649,7 @@ const handle = async (m, post) => {
     const mdGo = D => { D.on = true; F.mdOn = true; canvas.style.cursor = "crosshair"; if (D.car === "possum" && D.b === 2) F.boost = true; mdSteer(D); };
     const mdSteer = D => { mdAim(D.x ?? D.sx, D.y ?? D.sy, D.car); F.stick.y = D.car === "possum" ? (D.b === 2 ? 0 : 1) : D.b === 2 ? -1 : 1; };
     F.mouseRide = () => { if (!desk || document.pointerLockElement === canvas || !BS.town?.car?.in || !document.body.classList.contains("bsgmap") || !document.body.classList.contains("bsdrive") || /\bbs(ride|held)\b/.test(document.body.className) || BS.town?.admin?.tool) return null;
-      let k = null; try { k = BS.town.car.where?.()?.kind; } catch {} if (k === "plane" && BS.town.car.where().heli) return null; return k === "car" || k === "plane" || k === "possum" ? k : null; };
+      let k = null; try { k = BS.town.car.where?.()?.kind; } catch {} if (k === "plane" && BS.town.car.where().heli) return null; return k === "animal" ? "possum" : k === "car" || k === "plane" || k === "possum" ? k : null; };  // (the animals go by the mouse as the possum does: the left button to go, the right one to jump)
     F.mouseCar = () => F.mouseRide() === "car";
     // on foot in Google Maps style on a computer: the mouse walks you as it drives the car (mwGo, mwSteer: F.mw is 1 ahead, -1 back)
     F.mouseWalk = () => desk && document.pointerLockElement !== canvas && document.body.classList.contains("bsgmap") && !!BS.town?.walk && !BS.town?.car?.in && !BS.town?.admin?.tool && !/\bbsheld\b/.test(document.body.className);
@@ -13491,7 +13491,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=50", assets: TOWN3D, place: "inv", pre: ["town.json?v=7c8e8505", "height.png?v=f9b70b7e", "ground.webp?v=73c99d20"], ground2k: "ground-2k.webp?v=837fbca4",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=51", assets: TOWN3D, place: "inv", pre: ["town.json?v=ebadf63f", "height.png?v=f9b70b7e", "ground.webp?v=73c99d20"], ground2k: "ground-2k.webp?v=837fbca4",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21000,7 +21000,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=21", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=22", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -21025,7 +21025,7 @@ const handle = async (m, post) => {
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=85eaa0e6", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=a5fac98b", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=ffddfc8e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -21045,7 +21045,7 @@ const handle = async (m, post) => {
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
     // the RACV club"); and the caravan park on the foreshore ("Add the caravan park to Inverloch"). Each takes out what the model had there, and draws its own once
     const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
-    const resorting = inv && cfg.wider ? import(new URL("inverloch-racv.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the RACV resort could not be loaded", error); return null; }) : null;
+    const resorting = inv && cfg.wider ? import(new URL("inverloch-racv.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the RACV resort could not be loaded", error); return null; }) : null;
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
@@ -21068,16 +21068,19 @@ const handle = async (m, post) => {
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=24", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=25", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
+    // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
+    const roaming = inv && !exOff().has("animals") ? import(new URL("inverloch-animals.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; }) : null;
     // bin night: which of the bins out the front of the houses go out this week, from the council's calendar, and a card about it (Ash, 26 December 2026). The model asks as it's built
     const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026)
     const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, eventing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, eventsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+      T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
       globalThis.anBinOut = binsAsset?.out() || null;  // (which bins are out this week. Without it they all are)
       townVanDress = wildAsset?.dress || null;  // (the logo on the wildlife van, before any van's made: townVanParts)
@@ -21502,6 +21505,7 @@ const handle = async (m, post) => {
         if (postAsset && m.addParts) try { const P = T.postCorner = postAsset.installPostOffice(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }), deck = T.deckAt; T.deckAt = (x, z) => P.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the Post Office corner could not be added", e); }
         if (rodAsset && m.addParts) try { T.rodsList = rodAsset.installRodsList(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Rod's list could not be added", e); }
         if (wildAsset && m.addParts) try { T.wildlife = wildAsset.install(T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); /* (her van is one to drive: TOWN_RIDES, `beacon`) */ } catch (e) { console.warn("Inverloch: Linda and the wildlife van could not be added", e); }
+        if (animalAsset && m.addParts && !T.lifeOff) try { T.herd = animalAsset.install(T, m); } catch (e) { console.warn("Inverloch: the gulls, koalas and wombats could not be added", e); }
         if (streetsAsset && m.addParts) try {
           const o = { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }, R = T.invRamp = streetsAsset.installRamp(BS.B.THREE, m, o), before = T.deckAt;
           T.deckAt = (x, z) => before?.(x, z) ?? R.deckAt(x, z);  // (over the rocks beside it)
@@ -21757,6 +21761,9 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invCookClose7(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet9And11(T, m, BS.B.THREE);
         if (rides?.pigeon) { const S = rides.pigeon; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: { ...S.stand, pitch: -0.25 }, target: [S.x, S.z] }); }
+        // (the animals wait where they live: going to one brings it home first, if nobody's being it. And Inverloch's drone, which wasn't on this list)
+        if (animalAsset && !T.lifeOff) for (const S of rides?.animals || []) { const w = { ...S.stand, pitch: S.k === "roo" ? -0.12 : S.k === "dolphin" ? -0.2 : -0.3 }; mine.push({ beast: S, name: S.name, group: "Things to drive and fly", what: S.what, walk: w, look: [w.x, w.z, w.yaw, w.pitch], target: [S.x, S.z] }); }
+        if (rides?.drone?.stand) { const S = rides.drone, w = { ...S.stand, pitch: -0.42 }; mine.push({ name: S.name, group: "Things to drive and fly", what: S.what, walk: w, look: [w.x, w.z, w.yaw, w.pitch], target: S.at.slice(0, 2) }); }
         if (inv && m.addParts) invClubAvenue8(T, m, BS.B.THREE);
         if (inv && m.addParts) invArtisanWay10(T, m, BS.B.THREE);
         if (inv && m.addParts) invCeresPlace4And6Garage(T, m, BS.B.THREE);
@@ -21785,7 +21792,7 @@ const handle = async (m, post) => {
             if (own) return { id: s.id, name: s.name, water: false, fly: s, walk: { x: own[0], z: own[1], yaw: Math.atan2(own[0] - s.tx, own[1] - s.tz), pitch: 0.02 } };
             return { id: s.id, name: s.name, what: s.what, look: s.look, water: s.kind === "water", fly: s, clear: inv && !s.stand ? [s.tx, s.tz] : null, walk: s.stand ? { x: s.stand.x, z: s.stand.z, yaw: s.stand.yaw, pitch: s.stand.pitch ?? 0.02 } : { x: s.tx + dx * r, z: s.tz + dz * r, yaw: Math.atan2(dx, dz), pitch: 0.02 } }; }),
           // then the town's shops and places, under their own heading (Moorooka)
-          ...mine.filter(g => g.group).map(g => ({ name: g.name, group: g.group, what: g.what, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw), ses: !!g.ses, ride: g.ride }))];
+          ...mine.filter(g => g.group).map(g => ({ name: g.name, group: g.group, what: g.what, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw), ses: !!g.ses, ride: g.ride, beast: g.beast, look: g.look }))];
         if (inv && m.addParts) invVenusStreet45(T, m, BS.B.THREE);
         if (inv && m.addParts) invWonthaggiRoad75Unit1(T, m, BS.B.THREE);
 
@@ -22390,7 +22397,7 @@ const handle = async (m, post) => {
           const R = p.ride, moved = Math.hypot(now.x - R.x, now.z - R.z) > 3; if (p.ses && !moved) return; const s = Math.sin(now.h), c = Math.cos(now.h);
           const plane = (rides?.planes || []).includes(R), k = R.bus ? 13 : 5.5, dx = plane ? s * 7 - c * 5 : s * k, dz = plane ? c * 7 + s * 5 : c * k;
           p.walk = { x: now.x + dx, z: now.z + dz, yaw: Math.atan2(dx, dz), pitch: plane ? -0.06 : -0.1 }; p.target = [now.x, now.z]; };
-        const go = (p, walk) => { T.tween = null; if (walk !== T.walk) setMode(walk); if (p.ride) { rideWalk(p); if (p.target) p.fly = above(p.target[0], p.target[1], p.walk.yaw); }
+        const go = (p, walk) => { T.tween = null; if (walk !== T.walk) setMode(walk); if (p.beast) T.car?.bring?.(p.beast); if (p.ride) { rideWalk(p); if (p.target) p.fly = above(p.target[0], p.target[1], p.walk.yaw); }
           if (walk) { clearWalk(p); F.pos.set(p.walk.x, ground(p.walk.x, p.walk.z) + F.eye, p.walk.z); F.yaw = p.walk.yaw; F.pitch = p.walk.pitch; }
           else { const v = typeof p.fly === "function" ? p.fly() : p.fly; F.pos.set(v.x, v.y, v.z); F.yaw = v.yaw; F.pitch = v.pitch; } };
         if (inv && m.addParts) invToorakRoad80To84(T, m, BS.B.THREE);
@@ -27193,6 +27200,18 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["What's on: tap a calendar", "A purple calendar on a post at each place with something coming up, showing the day. Tap it, on foot or from Sky view, for the dates, the times and a link. Here at The Glade it's the Lions' markets. Layers turns them off", 15.4, -195.6, 0.543, 0.06],
     ["What's on: the carnival and the fireworks", "The Recreation Reserve's calendar, with the Family Carnival every night till 26 January and the New Year's Eve fireworks. Press Go to, top right, and what's on comes first there too, soonest at the top", -181.5, -524.5, 0.997, 0.06],
+    ["The RACV's tennis courts", "They were white lines on a blurred patch, running downhill. Now they're two level green courts behind a black fence, with the stone wall by the cars, the shelter and two tables on the sand. The gate's on this side, past the tree", -3718.7, 1268, 1.413, -0.05],
+    ["The RACV's front lawn", "It was one flat bright green shape with the path through the middle. It's mown grass now, right up to the glass, the path runs along its edge, and there's a planted bed below the rooms at the far end", -3782, 1369.8, -0.72, 0.0],
+    ["The RACV's road and roundabout", "The loop road was a pale strip one car wide. It's sealed now and wide enough for two, with the red paved roundabout by the courts", -3790.6, 1249.7, 0.305, 0.0],
+    ["Inverloch Tennis Club", "All six courts are level now, with proper lines, nets and lights, the grey clubhouse and its verandah, the shade sails and the car park. It was a blurred patch with a red-roofed box", 461.7, -1032.2, -1.243, 0.0],
+    ["Be the kangaroo", "At The Glade, on the open grass. Push the stick and it hops that way, sideways and back too, turning to face where it's going, and your view only comes round slowly behind it. A light push and it walks. Jump is a big one, on to a car or right over it, Kick kicks, and it wades but won't swim. It's in Go to", -45.2, -143.2, 2.159, -0.12],
+    ["Be the dolphin", "Off the end of the fishing jetty. It skims along with its back out, up to 150 km/h, or 200 with Shift held on a computer. Leap sends it right out of the water, a second tap up there rolls it, and Dive keeps it just under for as long as you hold it. It's in Go to", 376.6, -116.1, -3.116, -0.2],
+    ["Be a seagull", "On the sand at the surf beach. Walk it about, or hold Flap to take off and climb. Let go and it glides, a long way, and it lands by itself, on a roof or the water too. It's in Go to", -2453.6, 1128.4, 2.396, -0.35],
+    ["Seagulls about", "Seven about the place, on the beaches, the jetty, the boat ramp and The Glade's picnic tables, in different spots each day. Walk up to one and it flies off. There's always one here on the surf beach", -2437.9, 1145.4, 0.397, -0.12],
+    ["More koalas", "Three up gum trees, in different ones each day. There's always one in this gum at The Glade: it looks round at you", -118.3, -119.1, 2.412, 0.48],
+    ["Wombats", "Three nosing about on the grass, in different spots each day. There's always one here, in behind the surf club, by the trees", -2458.4, 1030.7, 1.906, -0.12],
+    ["The helicopter's behind The Hub", "On the grass by the footy oval. It was behind 11 Norman Road", -249, -484, 2.187, -0.03],
+    ["The drone's out the front of The Hub", "On the lawn by the library, with its remote. It was on the driveway at 11 Norman Road", -187.8, -368.9, 0.499, -0.42],
     ["Bin night: the right lids are out", "The bins out the front of 92 houses are the ones the council picks up next, off its own calendar: the green lid every week, with the red one week and the yellow the next. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["Beach Box Cafe, the real one", "6A Ramsey Boulevard. It was a grey box with a green verandah. Now it's the charcoal gable and covered deck, tables behind black screens on clay pavers, the gallery next door and the big gums. Walk in under the pergola and up on to the deck. The shops next door have their building behind them again, too", -111.9, -261.6, 1.874, 0.0],
     ["The inlet's real banks and channels", "The whole of Anderson Inlet redrawn from 42 satellite passes and the port's depth survey: the deep channel, the fan of sandbanks and the hole the dredge left, from Townsend Bluff. Slide the tide to cover them", 2250, -120, 2.088, -0.08],
@@ -63396,6 +63415,18 @@ float anNoise(vec2 p) {
     stand: { x: -1589, z: 380, yaw: Math.atan2(3, 3) }, poles: [], arm: 0, ring: [-1584, 375, 0.5], ringAt: "across Norman Road from number 11" };
   const INV_PIGEON = { x: 22, z: -206, h: 2.3, name: "The Glade: the pigeon", what: "A pigeon on the grass at The Glade, by the soundshell. Be the pigeon to fly over Inverloch",
     stand: { x: 24.4, z: -208.7, yaw: Math.atan2(2.4, -2.7) } };
+  // the animals you can be in Inverloch (Ash, 26 December 2026: "Add a few more things I can control in Inverloch. A kangaroo (make sure doesn't feel like a car), A dolphin - extra
+  // fast if going underwater uses too much memory keep super light or just skim surface. Seagull ... Make one controllable on the ground. Near surf beach"). What they look like and
+  // how each moves is town3d/inverloch-animals.mjs; townCar does the rest. `stand`: where Go to puts you. `round`: what the dolphin swims round while it waits (its middle, and how wide)
+  const INV_ANIMALS = [
+    { k: "roo", x: -50, z: -140, h: 2.2, name: "The Glade: the kangaroo", what: "An eastern grey on the open grass at The Glade. Be the kangaroo: push the stick and it hops that way, a light push and it walks, and Jump is a big one",
+      stand: { x: -45.2, z: -143.2, yaw: Math.atan2(4.8, -3.2) } },
+    { k: "dolphin", x: 377, z: -100.5, h: 0, round: [377, -100.5, 2.8], name: "The fishing jetty: the dolphin", what: "A Burrunan dolphin off the end of the fishing jetty by the boat ramp. Be the dolphin: it's the fastest thing on the water, and Leap sends it right out of it",
+      stand: { x: 376.6, z: -116.1, yaw: Math.PI } },
+    { k: "gull", x: -2456, z: 1131, h: 2.6, name: "Surf Beach: the seagull", what: "A silver gull on the sand at the surf beach. Be the gull: walk about, or hold Flap to take off, and it glides a long way",
+      stand: { x: -2453.6, z: 1128.4, yaw: Math.atan2(2.4, -2.6) } }];
+  // (what potters about beside where the helicopter used to stand, behind 11 Norman Road: townCritter)
+  const INV_CRITTER = { x: -1602.1, z: 422, h: 2.6 };
   const TOWN_RIDES = {
     moo: { planes: [...MOO_PLANES, { x: -464, z: -1533, h: 2.71, heli: true, name: "The helicopter", at: "on the field off School Road", what: "On the open grass off School Road, near Nathan Terrace. Walk up to it and get in" }, ...mooDayRides()],
       cars: [MOO_RED6, MOO_GOLD_CAR,
@@ -63424,8 +63455,10 @@ float anNoise(vec2 p) {
         // the unit's second truck, out the front of its headquarters, nose to Bear Street: the same in every way (Ash, 25 December 2026: "Make 2nd ses truck the same as the first. So I can
         // drive it"). It was a copy of the truck standing there since 10 December. After Rescue 31 in this list, as whatever wants "the" SES vehicle takes the first
         { x: -1007.24, z: -878.14, h: 1.5708, ses: true, hq: true, name: "The SES truck", what: "Inverloch SES's second truck, out the front of its headquarters, 23 Bear Street. The same as Rescue 31: Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water" }],
-      more: { planes: [{ x: -1602.1, z: 422, h: 2.6, heli: true, name: "The helicopter", at: "behind 11 Norman Road", what: "On the grass behind 11 Norman Road" }], cars: [{ x: -206.731, z: -362.25, h: -1.683, bus: true, hide: [[-202.84, -361.78], [-211.01, -362.72]], name: "The bus", what: "In A'Beckett Street, at the kerb out the front of The Hub" }] },
-      roam: [[-260, -1425], [627, -1086], [-108, -190], [48, -175], [-1585, 1221], [575, 1066]], possum: INV_POSSUM, pigeon: INV_PIGEON },
+      // (the helicopter's on the grass behind The Hub, about 140 m from the clock, clear of the oval, the netball courts and the light towers. It was behind 11 Norman Road, 1.6 km out, until
+      // 26 December 2026: Ash, "Move the drone away from 11 Norman Rd, somewhere near city, same for helicopter")
+      more: { planes: [{ x: -261, z: -475.5, h: 1.75, heli: true, name: "The helicopter", at: "behind The Hub", what: "On the grass behind The Hub, by the footy oval. Walk up to it and get in" }], cars: [{ x: -206.731, z: -362.25, h: -1.683, bus: true, hide: [[-202.84, -361.78], [-211.01, -362.72]], name: "The bus", what: "In A'Beckett Street, at the kerb out the front of The Hub" }] },
+      roam: [[-260, -1425], [627, -1086], [-108, -190], [48, -175], [-1585, 1221], [575, 1066]], possum: INV_POSSUM, pigeon: INV_PIGEON, animals: INV_ANIMALS },
     logan: { planes: [{ x: 5732, z: -12989, h: 1.0, name: "The plane", at: "on the big lawn in Civic Centre Park", what: "On the big open lawn in Civic Centre Park, behind the council, with room to take off" }],
       cars: [{ x: 5816.2, z: -13302.9, h: 1.94, spare: true, name: "The red car", what: "On the lawn out the front of the council, by the plane" }, { x: 5788.7, z: -13204.6, h: 3.63, gold: true, name: "The golden car", what: "In the car park behind the council. A fifth faster than the red one" },
         // Logan's potato hotrod and its T-rex (Ash, 27 November 2026: "start working on adding the boss fight to Logan. Make sure multiplayer
@@ -63443,7 +63476,9 @@ float anNoise(vec2 p) {
   // Beaudesert Road, in the room townRoom6 draws (`room`), and its remote lies on the front path (`at`: x, z, heading), since you can't
   // walk into the house. Now (Ash, 24 November 2026: "Move the drone outside of 6 Beaudesert rd, maybe on the roof") it waits up on number
   // 6's roof, in the middle of the ridge and facing the street (`roof6`: T.bal6.roofTop), the remote still on the front path
-  TOWN_RIDES.inv.drone = { pad: [3.0, 14.3], name: "11 Norman Road: the drone", what: "A remote control on the driveway of 11 Norman Road, the drone beside it" };
+  // (Inverloch's is on the lawn out the front of The Hub since 26 December 2026, a few steps from the clock: Ash, "Move the drone away from 11 Norman Rd, somewhere near city")
+  TOWN_RIDES.inv.drone = { at: [-189.9, -371.3, 0.35], name: "The Hub: the drone", what: "A remote control on the lawn out the front of The Hub, the drone beside it. Pick up the remote to fly it",
+    stand: { x: -187.8, z: -368.9, yaw: Math.atan2(1.44, 2.64) } };  // (back far enough that the remote and the drone are both in view on a phone)
   TOWN_RIDES.moo.drone = { at: [-251.0, -994.7, 1.9], roof6: true, name: "6 Beaudesert Road: the drone", what: "A remote control on the front path of 6 Beaudesert Road. The drone is up on the roof" };
   for (const t of Object.values(TOWN_RIDES)) if (t.more) { t.planes = [...t.planes, ...t.more.planes]; t.cars = [...t.cars, ...t.more.cars]; }
   // Other players (Ash, 15 November 2026: "making this multiplayer so I can see other people walking around and their names",
@@ -64886,12 +64921,12 @@ float anNoise(vec2 p) {
     P.dispose = () => { dead = true; for (const C of P.cars) try { C.parts.remove(); } catch {} P.cars = []; };
     return P;
   }
-  // An Australian animal beside the helicopter behind 11 Norman Road (Ash, 15 November 2026: "Make a random Australian animal
+  // An Australian animal behind 11 Norman Road, where the helicopter was (Ash, 15 November 2026: "Make a random Australian animal
   // near it"): a kangaroo, an emu or a wombat, a different one each visit. It potters about within a few metres of where it
   // started (a kangaroo in hops, an emu striding, a wombat waddling), stopping now and then.
   function townCritter(T, m, ground, place) {
-    const P = { frame() {}, dispose() {} }, heli = (TOWN_RIDES[place]?.planes || []).find(q => q.heli);
-    if (!m.addParts || place !== "inv" || !heli) return P;
+    const P = { frame() {}, dispose() {} }, heli = INV_CRITTER;  // (where the helicopter stood until 26 December 2026: the animal stays where it was)
+    if (!m.addParts || place !== "inv") return P;
     const THREE = BS.B.THREE, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
     const kind = ["roo", "emu", "wombat"][Math.floor(Math.random() * 3)], speed = { roo: 2.6, emu: 1.3, wombat: 0.5 }[kind];
     const s = Math.sin(heli.h), c = Math.cos(heli.h), hx = heli.x - c * 8 + s * 2, hz = heli.z + s * 8 + c * 2;  // off the helicopter's left side
@@ -65017,6 +65052,9 @@ float anNoise(vec2 p) {
         if (lc === "mu") for (const part of [q, gl]) for (let i = 1; i < part.positions.length; i += 3) part.positions[i] += 0.25; return [q, gl]; }, gold: () => townPlaneParts("#e8b923", true), van: () => townVanParts(), fire: () => townPumperParts(), hotrod: () => townHotrodOne || (townHotrodOne = townHotrodParts(true)), ghost: () => [townGhostParts()], bus: () => townPlaneParts("#2f7fc4", "bus"),
       plane: () => townPlaneParts().slice(0, 1), goldplane: () => townPlaneParts("#e2ad1c").slice(0, 1), heli: () => townPlaneParts("#c8322b", "heli").slice(0, 2), goldheli: () => townPlaneParts("#e2ad1c", "heli").slice(0, 2),
       possum: () => townPlaneParts(undefined, "possum"), drone: () => townPlaneParts(undefined, "drone"), pigeon: () => townPlaneParts(undefined, "pigeon"), goldpigeon: () => townPlaneParts("gold", "pigeon") };
+    // (Inverloch's animals: each is bent on this screen by how it's been going)
+    if (T.animalKit) for (const k of ["roo", "dolphin", "gull"]) SHAPES[k] = () => T.animalKit.other(k);
+    const beastW = { floor: (x, z) => ground(x, z), level: () => m.waterLevel() };
     const peers = new Map(); let sendEmote = null, emoteAt = 0; const SH = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], R1 = new THREE.Matrix4(), R2 = new THREE.Matrix4();
     const emoteBtn = $("bsEmoteBtn"), emoteBox = $("bsEmotes"), chatBtn = $("bsChatBtn"), chatBar = $("bsChatBar"), chatIn = $("bsChatIn");
     // Chat (Ash, 15 November 2026: "Add chat, under emote chat. If I press chat then open up the keyboard. Show as cloud box above
@@ -65085,8 +65123,8 @@ float anNoise(vec2 p) {
       M.compose(V.set(w.x, w.y + 6.5 + drop, w.z), Q.setFromEuler(E.set(0, t * 1.7, 0, "YXZ")), V2.set(k, k, k)); D.parts.setMatrix(0, M.elements.slice());
       M.compose(V.set(w.x, w.y + 6.5 + drop, w.z), Q.setFromEuler(E.set(0, -t * 1.1, 0, "YXZ")), V2.set(k, 1, k)); D.parts.setMatrix(1, M.elements.slice()); } };
     // a pigeon's coo, from another player: heard within 80 m, quieter further off
-    P.coo = () => { T.snd?.coo?.(1); if (sendEmote && peers.size) try { sendEmote("coo"); } catch {} };
-    const emoted = (name, id) => { if (name === "coo") { const s = peers.get(id)?.shown, d = s ? Math.hypot(s.x - F.pos.x, s.z - F.pos.z) : 1e9; if (d < 80) T.snd?.coo?.(Math.max(0.15, 1 - d / 80)); return; } const q = peers.get(id), e = TOWN_EMOTES.find(v => v[0] === name); if (q && e) { q.emote = { e, t0: performance.now() }; if (name === "disco") discoAt(() => q.shown || null, e[4]); } };
+    P.coo = quiet => { if (!quiet) T.snd?.coo?.(1); if (sendEmote && peers.size) try { sendEmote("coo"); } catch {} };
+    const emoted = (name, id) => { if (name === "coo") { const s = peers.get(id)?.shown, d = s ? Math.hypot(s.x - F.pos.x, s.z - F.pos.z) : 1e9; const who = peers.get(id); if (who?.creature) { if (d < 120) T.animalKit?.heard?.(T.snd, String(who.kind).split("~")[0], "call", 1 - d / 120); return; } if (d < 80) T.snd?.coo?.(Math.max(0.15, 1 - d / 80)); return; } /* (a gull's squawk or a dolphin's whistle, if that's what they are) */ const q = peers.get(id), e = TOWN_EMOTES.find(v => v[0] === name); if (q && e) { q.emote = { e, t0: performance.now() }; if (name === "disco") discoAt(() => q.shown || null, e[4]); } };
     P.emote = n => { const e = typeof n === "number" ? townEmoteList()[n] : TOWN_EMOTES.find(v => v[0] === n), now = performance.now(); if (!e || now - emoteAt < 1200) return false;  // (it used to do nothing with no one else about)
       emoteAt = now; if (e[0] === "disco") discoAt(() => ({ x: F.pos.x, y: ground(F.pos.x, F.pos.z), z: F.pos.z }), e[4]); if (sendEmote && peers.size) try { sendEmote(e[0]); } catch {} if (T.me) T.me.emote = { e, t0: now }; toast(`${e[2]} You ${e[3]}.`, 1800); emoteBox.hidden = true; emoteBtn.setAttribute("aria-expanded", "false"); return true; };
     P.menu = () => { if (emoteBtn.hidden) return false; if (emoteBox.hidden) fillEmotes(); emoteBox.hidden = !emoteBox.hidden; emoteBtn.setAttribute("aria-expanded", String(!emoteBox.hidden)); return true; };
@@ -65163,7 +65201,7 @@ float anNoise(vec2 p) {
     // (someone getting into a car, plane, helicopter, the possum, the pigeon or the drone: your own copy of it is hidden while they have
     // it, and when they leave it it's moved to where they left it. README "Known gaps": "a vehicle someone else is in is drawn as well as
     // your own copy of it standing where it lives; cars others drive off still stand in your copy of the town")
-    const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone"]);
+    const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone", "roo", "dolphin", "gull"]);
     const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= 12) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
@@ -65787,7 +65825,7 @@ float anNoise(vec2 p) {
         { const quiet = !!bold && !bold.has(id); if (q.el.classList.contains("far") !== quiet) { q.el.classList.toggle("far", quiet); q.el.edge?.classList.toggle("far", quiet); } }
         const kind = q.b.k, [base, lc] = String(kind).split("~"), fig = base === "walk" || base === "builder" || base === "chef" || base === "sesp", big = fig && lc && townLookOf(lc).giant ? 3 : 1;
         if (kind !== q.kind) { const was = String(q.kind || "").split("~")[0]; try { if (RIDEK.has(was)) T.car?.peerLeft?.(id, q.shown || q.a || q.b); if (RIDEK.has(base)) T.car?.peerTook?.(id, base, q.b.x, q.b.z, lc); } catch {}
-          try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.kind = kind; if (SHAPES[base]) q.parts = m.addParts(SHAPES[base](q.colour, lc).map(part => ({ ...part, matrix: NONE.slice() }))); q.a = q.b; }
+          try { q.parts?.remove(); } catch {} q.parts = null; q.spin?.remove(); q.spin = null; q.kind = kind; q.creature = null; if (SHAPES[base]) { const L = SHAPES[base](q.colour, lc); q.creature = L.creature || null; q.parts = m.addParts(L.map(part => ({ ...part, matrix: NONE.slice() }))); } q.a = q.b; }
         if (!q.parts) { q.el.hidden = true; continue; }
         // where they are now, as near as can be told (Ash, 3 December 2026: "Is it possible to reduce lag so that I can see another players
         // location more accurately"): their newest word of where they are, carried on at the speed and turn they were going for as long as
@@ -65811,7 +65849,7 @@ float anNoise(vec2 p) {
         if (q.emote && fig) { const et = (now - q.emote.t0) / 1000, [name, , sg, , secs] = q.emote.e, ease = Math.min(1, et * 5, (secs - et) * 5);
           if (et > secs) q.emote = null; else { sign = sg; ({ up, turn, lean, armR, armL, fwdR, fwdL } = townEmotePose(name, et, secs)); } }
         const dg = base === "hotrod" ? T.car?.dodgePose?.(id) : null;  // (a spud car dodging: over it goes, on everyone's screen)
-        M.compose(V.set(s.x + (dg ? Math.cos(s.h) * dg.x : 0), s.y + up * big + (dg ? dg.y : 0), s.z - (dg ? Math.sin(s.h) * dg.x : 0)), Q.setFromEuler(E.set(lean - s.p, s.h + turn, s.r + (dg ? dg.roll : 0), "YXZ")), big > 1 ? V2.set(big, big, big) : ONE); q.parts.setMatrix(0, M.elements.slice());
+        M.compose(V.set(s.x + (dg ? Math.cos(s.h) * dg.x : 0), s.y + up * big + (dg ? dg.y : 0), s.z - (dg ? Math.sin(s.h) * dg.x : 0)), Q.setFromEuler(E.set(lean - s.p, s.h + turn, s.r + (dg ? dg.roll : 0), "YXZ")), big > 1 ? V2.set(big, big, big) : ONE); q.parts.setMatrix(0, q.creature ? q.creature.at(s, beastW, now) : M.elements.slice());
         if (base === "hotrod") q.parts.setMatrix(1, T.car?.turretAt?.(id, M, s.h) || M.elements.slice());  // (its turret, the way its passenger's aiming)
         if (base === "car" && lc !== "o") q.parts.setMatrix(1, M.elements.slice());  // (a new car's glass)
         if (base === "van" || base === "fire") { const lit = lc === "l", ph = Math.floor(now / (base === "fire" ? 230 : 260)) % 2; for (const i of [1, 2]) q.parts.setMatrix(i, lit && i === ph + 1 ? M.elements.slice() : NONE.slice()); }  // (the wildlife van's yellow flash, while their Lights are on)
@@ -65828,7 +65866,7 @@ float anNoise(vec2 p) {
           for (const [i, sx] of [[1, 1], [2, -1]]) q.parts.setMatrix(i, M.clone().multiply(new THREE.Matrix4().makeTranslation(sx * 0.07, 0.31, 0.03)).multiply(new THREE.Matrix4().makeRotationY(air ? 0 : sx * 1.45)).multiply(new THREE.Matrix4().makeRotationZ(sx * fl)).elements); }
         if (kind === "possum") q.parts.setMatrix(1, M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.27)).multiply(new THREE.Matrix4().makeRotationY(0.22 * Math.sin(now / 160))).elements);  // its tail, swaying
         // their name over them, where they are on the screen
-        const top = kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.9 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : 2.9, dx = s.x - cam.x, dy = s.y + top - cam.y, dz = s.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
+        const top = q.creature ? q.creature.tall : kind === "walk" ? 2.1 : kind === "builder" ? 2.25 : base === "sesp" ? 2.15 : kind === "bus" ? 3.7 : kind === "possum" ? 0.9 : kind === "pigeon" || kind === "goldpigeon" || kind === "drone" ? 0.8 : 2.9, dx = s.x - cam.x, dy = s.y + top - cam.y, dz = s.z - cam.z, depth = dx * fx + dy * fy + dz * fz;
         const sx = depth < 1 ? 0 : w / 2 + (dx * rx + dz * rz) / depth * f * (h / 2), sy = depth < 1 ? 0 : h / 2 - (dx * ux + dy * uy + dz * uz) / depth * f * (h / 2);
         const onScreen = depth >= 1 && sx >= -40 && sx <= w + 40 && sy >= 0 && sy <= h, edge = q.el.edge, mine = riders.has(id) && T.car?.in;
         q.at2 = onScreen && depth <= 60 ? [sx, sy, (top - 0.3) / depth * f * (h / 2)] : null;  // (them themselves, near enough to tap: P.tapAt)
@@ -69217,7 +69255,7 @@ float anNoise(vec2 p) {
     // Where you could go, before you type (Ash, 23 November 2026: "On gps if I click it use a big model to show me suggested places I can
     // travel to"): the box opens big with home (Ash), places to eat, shops, the map's own places and people to see, nearest first
     const suggestions = () => { const [hx, hz] = here(), far = (x, z) => Math.hypot(x - hx, z - hz), dist = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${(d / 1000).toFixed(1)} km`;
-      const row = p => ({ text: p.text, sub: [dist(far(p.x, p.z)), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text, look: p.look });
+      const row = p => ({ text: p.text, sub: [dist(far(p.x, p.z)), p.sub].filter(Boolean).join(" · "), x: p.x, z: p.z, label: p.label || p.text, look: p.look, beast: p.beast });
       const near = (list, n) => list.map(p => ({ ...p, d: far(p.x, p.z) })).sort((a, b) => a.d - b.d).slice(0, n).map(row);
       const out = [], group = (head, list) => { if (list.length) out.push({ head }, ...list); }, seen = new Set(), once = p => { const k = p.text.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; };
       try { out.push(...(G.extras?.() || [])); } catch {}  // what was in Jump to, first (set by the town)
@@ -69250,16 +69288,17 @@ float anNoise(vec2 p) {
     // where each plane, helicopter, car, the possum, the pigeon and the drone waits (not the golden car: it parks somewhere different each
     // visit). "Kingwell Street: the possum" shows as "The possum", with "Kingwell Street" under it
     const rideSpots = () => { const R = TOWN_RIDES[cfg.place] || {}, out = []; let now = null; try { now = T.car?.ridesNow?.(); } catch {}  // (where they are now, not where they started)
-      for (const q of [...(R.planes || []), ...(R.cars || []), ...(R.more?.planes || []), ...(R.more?.cars || []), R.possum, R.pigeon, R.drone]) { if (!q || q.gold || q.park || !q.name) continue;
+      for (const q of [...(R.planes || []), ...(R.cars || []), ...(R.more?.planes || []), ...(R.more?.cars || []), R.possum, R.pigeon, ...(R.animals || []), R.drone]) { if (!q || q.gold || q.park || !q.name) continue;
         const nw = now?.get(q), x = nw ? nw.x : Array.isArray(q.at) ? q.at[0] : q.x, z = nw ? nw.z : Array.isArray(q.at) ? q.at[1] : q.z; if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
         const [where, what] = q.name.includes(": ") ? q.name.split(": ") : ["", q.name], text = what[0].toUpperCase() + what.slice(1);
+        if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
         out.push({ text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z }); }
       return out; };
     // suggestions: places on this map first, then addresses
     const local = q => { const w = plain(q).trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [];
       const [hx, hz] = here(), own = ownPlaces(), found = (T.gpsMore?.find?.(q, own, hx, hz) || []).slice(0, 8), mine = found.map(p => ({ text: p.text, sub: p.sub, x: p.x, z: p.z, label: p.label || p.text, look: p.look }));  // (Inverloch's and Moorooka's own list first, by name or by what it is: "toilets", "war", "dog")
       const same = new Set([...own.flatMap(p => p.is || []), ...(T.gpsMore?.SAME || [])]);
-      const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look }));
+      const spots = G.places.filter(p => p.walk && plain(p.name).includes(w) && !(mine.length && same.has(p.name.toLowerCase()))).slice(0, 4).map(p => ({ text: p.name[0].toUpperCase() + p.name.slice(1), sub: p.what || "On this map", x: p.walk.x, z: p.walk.z, look: p.look, beast: p.beast }));
       const pl = [...mine, ...spots.filter(p => !mine.some(o => o.text.toLowerCase() === p.text.toLowerCase()))];
       const seen = new Set([...pl.map(p => p.text.toLowerCase()), ...(cfg.place === "moo" ? found.flatMap(p => p.is || []) : [])]), mp = mooPlaces(), hit = p => !seen.has(p.name.toLowerCase()) && !pl.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 25 && (o.text.toLowerCase().includes(p.name.toLowerCase()) || p.name.toLowerCase().includes(o.text.toLowerCase()))) && (seen.add(p.name.toLowerCase()), true);
       const named = mp.filter(p => plain(p.name).includes(w)), kind = w.length >= 3 ? mp.filter(p => !plain(p.name).includes(w) && plain(` ${p.what} ${p.also || ""}`).includes(cfg.place === "inv" ? " " + w : w)) : [];
@@ -69297,7 +69336,7 @@ float anNoise(vec2 p) {
     const jumpThere = (x, z, label, look) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)); let px = x, pz = z;
       // (in something: it comes too)
       const ride = (qx, qz) => { const how = T.walk && !T.tween ? T.car?.takeTo?.(x, z, qx, qz) : false; if (how) toast(how === "car" ? `You're at ${label}, on the nearest road.` : how === "air" ? `${label} is just ahead.` : `You're at ${label}.`, 2400); return !!how; };
-      if (look && !blocked(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2]); toast(`You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
+      if (look && !blocked(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2], look[3]); toast(`You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
       if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
       if (ride(px, pz)) return;
       const moved = Math.hypot(x - px, z - pz) > 0.5; T.standAt?.(px, pz, moved ? Math.atan2(-(x - px), -(z - pz)) : F.yaw); toast(`You're at ${label}.`, 2200); };
@@ -69312,6 +69351,7 @@ float anNoise(vec2 p) {
           [x, z] = m.fromLatLon(lat, lon); }
         await load(); if (dead) return; const b = net.bb;
         if (!(x > b[0] && x < b[2] && z > b[1] && z < b[3])) return say("That's outside this map. Pick somewhere in town.");
+        if (s.beast) T.car?.bring?.(s.beast);  // (an animal you can be: home again, if somebody had left it somewhere)
         if (how === "jump") { G.close(); G.stop?.(); const jump = () => { if (!dead) jumpThere(x, z, s.label || s.text, s.look); };
           // (from Free view with something parked under you: back in it first, so it comes along)
           if (!T.walk && F.home?.veh && T.car?.held?.()) { T.toMode?.(true, true); const t0 = performance.now(), wait = () => { if ((!T.walk || T.tween || T.car?.held?.()) && performance.now() - t0 < 5000) setTimeout(wait, 100); else jump(); }; wait(); } else jump(); return; }
@@ -73547,7 +73587,7 @@ float anNoise(vec2 p) {
     if (car === "heli") {  // a small helicopter: a glass nose, a tail boom, skids on y = 0. The rotor and its blur are apart, about the mast
       const COL = lin(stripe), BODY = stripe === "#e2ad1c" ? COL : WHITE;  // (the golden one is gold all over)
       const H = [[2.1, 0.22, 0.8, 1.2], [1.35, 0.72, 0.5, 1.8], [0.2, 0.82, 0.45, 2.02], [-1.0, 0.72, 0.6, 1.98], [-1.9, 0.26, 1.15, 1.72], [-5.3, 0.1, 1.4, 1.62]];
-      H.slice(0, -1).forEach((q, i) => b.hull(q, H[i + 1], i === 0 ? GLASS : i >= 3 ? COL : BODY, i <= 1 ? GLASS : i >= 3 ? COL : BODY, true));
+      H.slice(0, -1).forEach((q, i) => b.hull(q, H[i + 1], i === 0 ? GLASS : i >= 3 ? COL : BODY, i <= 1 ? GLASS : i >= 3 ? COL : BODY, i === 0 || i === H.length - 2));  // (closed off at the nose and the tail only: inside, each piece's end lay on the next one's)
       for (const sx of [-1, 1]) { b.quad([sx * 0.83, 1.15, 1.2], [sx * 0.83, 1.15, -0.2], [sx * 0.83, 1.85, -0.2], [sx * 0.76, 1.7, 1.2], GLASS);
         b.box(sx * 0.95 - 0.05, sx * 0.95 + 0.05, 0, 0.09, -1.5, 1.7, DARK); for (const z of [-0.9, 1.0]) b.box(sx * 0.9 - 0.04, sx * 0.9 + 0.04, 0.09, 0.55, z - 0.04, z + 0.04, DARK); }
       b.hull([-4.6, 0.04, 1.5, 1.62], [-5.4, 0.04, 1.5, 2.6], COL); b.box(-0.6, 0.6, 1.47, 1.53, -5.25, -4.85, COL);  // fin and tailplane
@@ -77356,7 +77396,7 @@ float anNoise(vec2 p) {
     C.settleFire = () => { for (const G of owns) if (G.fire && !G.takenBy && car?.own !== G) { const [y, p, r] = lie(G, 2.6, 1); G.y = y; G.p = p; G.r = r; showOwn(G); } };
     C.ridesNow = () => { const out = new Map(), at = (q, o) => { if (q && o && Number.isFinite(o.x) && Number.isFinite(o.z)) out.set(q, { x: o.x, z: o.z, h: Number.isFinite(o.h) ? o.h : q.h || 0 }); };
       for (const P of planes) at(P.home, P); for (const G of owns) at(G.src, G);
-      at(RIDES.possum, pos); at(RIDES.pigeon, pg); if (dr?.at) at(RIDES.drone, dr); return out; };  // (for checks and Jump to's future: where they are)
+      at(RIDES.possum, pos); at(RIDES.pigeon, pg); for (const A of zoo) at(A.home, A); if (dr?.at) at(RIDES.drone, dr); return out; };  // (for checks and Jump to's future: where they are)
     let stripeLook0 = 0;
     const stripeNear = () => { const now = performance.now(); if (!striped.length || now - stripeLook0 < 200) return; stripeLook0 = now;
       const at = veh === "car" && car ? car : F.pos; for (const S of striped) if (!S.G && Math.hypot(S.x - at.x, S.z - at.z) < 15) { stripeOwn(S); break; } };
@@ -77687,6 +77727,24 @@ float anNoise(vec2 p) {
     const pigeonLook = gold => { if (!pigeonMesh || pigeonMesh.gold === gold) return; try { pigeonMesh.remove(); } catch {} pigeonMesh = m.addParts(townPlaneParts(gold ? "gold" : undefined, "pigeon").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); pigeonMesh.gold = gold; showPigeon(); };
     const pigeonHome = () => { Object.assign(pg, { x: PG.x, z: PG.z, h: PG.h, p: 0, r: 0, v: 0, vy: 0, mode: "ground", air: false, flap: 0 }); pg.y = ground(pg.x, pg.z); showPigeon(); };
     const wakePigeon = () => { if (pigeonMesh || !pg) return; pigeonMesh = m.addParts(townPlaneParts(undefined, "pigeon").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); pigeonMesh.gold = false; pigeonHome(); pigeonLook(!!townPerks().goldPigeon); };
+    // ---- the animals you can be (INV_ANIMALS; town3d/inverloch-animals.mjs has what they look like and how each one moves). They're made as the town opens, not as you walk up. `an`: the one you are
+    const zoo = []; let an = null, anSaid = null;
+    // what they go by: how high whatever they'd stand on is (the possum's own `surf`: the ground, a roof, a car, the top of the water), how deep the water is, and where the top of it is.
+    // The kangaroo wades: up to 70 cm it's on the bottom, and any deeper it won't go
+    const anW = { level: () => m.waterLevel(), depth: (x, z) => inside(x, z) ? m.waterLevel() - ground.bed(x, z) : -1, floor: (x, z) => inside(x, z) ? surf(x, z) : Infinity, wet: (x, z) => { const w = m.waterLevel(); return w - ground.bed(x, z) > 0.12 && ground(x, z) < w + 0.02; } };
+    const rooW = { ...anW, floor: (x, z) => { if (!inside(x, z)) return Infinity; const y = surf(x, z), w = m.waterLevel(); if (y > w + 0.02) return y; const b = ground.bed(x, z); return w - b > 0.7 ? Infinity : b; } };
+    const worldOf = A => A.k === "roo" ? rooW : anW;
+    if (T.animalKit && !T.lifeOff) for (const home of RIDES.animals || []) try { const A = T.animalKit.ride(home, m, (x, z, q) => q.k === "dolphin" ? m.waterLevel() : ground(x, z)); A.wake(); zoo.push(A); } catch (e) { console.warn("Inverloch: " + home.name + " could not be added", e); }
+    // left alone, each does what it does where it lives, while you're near enough to see it. One you've left somewhere goes home once you're 150 m away
+    let zooAt = 0; const zooTick = () => { if (!zoo.length) return; const now = performance.now(), dt = Math.min(0.1, (now - zooAt) / 1000); if (dt < 0.028) return; zooAt = now;
+      for (const A of zoo) { if (A === an) continue; if (A.takenBy) { A.draw(); continue; } const d = Math.hypot(A.x - F.pos.x, A.z - F.pos.z); if (A.out && d > 150) A.goHome(); if (d < (A.k === "gull" ? 120 : 220)) A.idle(worldOf(A), dt, Date.now()); else A.away(); } };
+    // Go to: it's brought home first, wherever it had got to
+    C.bring = home => { const A = zoo.find(q => q.home === home); if (A && A !== an && !A.takenBy && A.out) A.goHome(); };
+    // the nearest place to stand, dry and clear, starting where you were looking from: for getting out, which can be a long way out to sea
+    const landfall = (x, z) => { const a0 = Math.atan2(F.pos.x - x, F.pos.z - z); let last = 0;
+      for (const r of [1.8, 2.6, 3.6, 5, 7, 10, 14, 20, 28, 40, 56, 80, 110, 150, 200, 270, 360, 480, 640, 850, 1100, 1450, 1900]) { for (let k = 0; k < 32; k++) { const a = a0 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) / 32 * Math.PI * 2, at = q => [x + Math.sin(a) * q, z + Math.cos(a) * q]; if (!walkClear(...at(r))) continue;
+          let lo = last, hi = r; if (r > 10) for (let i = 0; i < 6; i++) { const mid = (lo + hi) / 2; if (walkClear(...at(mid))) hi = mid; else lo = mid; } return [...at(hi), hi]; } last = r; }
+      return null; };
     const wake = () => { if (possumMesh || !pos) return;  // the possum and the lights, built the first time you come near
       if (poles.length) poleMesh = m.addParts(poles.flatMap(q => townPlaneParts(undefined, "lightpole").map(part => ({ ...part, matrix: M.compose(V.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, PS.arm, 0, "YXZ")), ONE).elements.slice() }))));
       possumMesh = m.addParts(townPlaneParts(undefined, "possum").map(q => ({ ...q, matrix: M.identity().elements.slice() }))); showPossum(); satRoof();
@@ -77753,6 +77811,12 @@ float anNoise(vec2 p) {
     KEYS.possum = [[["W", "A", "S", "D"], "Run that way, from where you're looking (the arrows too)"], [["W"], "Into a street light or a wall: climb it"], [["S"], "Walk backwards (on a wall: let go)"], [["Space"], "Jump (off a wall too)"], [["Shift"], "Boost"], [["Q"], "Grippy: takes hold of the car, plane or helicopter you're on or beside. Press it again (Grippy off) to let go"], [["Drag"], "Look around"], [["E"], "Human again"]];
     KEYS.drone = [[["W", "S"], "Forward, back (\u2191 and \u2193 too)"], [["A", "D"], "Turn (\u2190 and \u2192 too)"], [["Space", "C"], "Up, down"], [["Shift"], "Boost"], [["Q"], "A 360"], [["Drag"], "Look around"], [["E"], "Put the remote down: back to you"]];
     KEYS_FEW.drone = [[["W", "S"], "Forward, back (scroll too)"], [["A", "D"], "Turn"], [["Space", "C"], "Up, down"]];
+    KEYS.roo = [[["W", "A", "S", "D"], "Hop that way, from where you're looking"], [["Space"], "A big jump"], [["Shift"], "Faster"], [["C"], "Kick"], [["Drag"], "Look around"], [["E"], "Human again"]];
+    KEYS_FEW.roo = [[["W", "A", "S", "D"], "Hop that way"], [["Space"], "A big jump"], [["Shift"], "Faster"], [["C"], "Kick"], [["E"], "Human again"]];
+    KEYS.dolphin = [[["W", "A", "S", "D"], "Swim that way, from where you're looking"], [["Space"], "Leap. Again in the air: a spin"], [["C"], "Dive, just under"], [["Shift"], "Flat out"], [["X"], "Whistle"], [["Drag"], "Look around"], [["E"], "Human again"]];
+    KEYS_FEW.dolphin = [[["W", "A", "S", "D"], "Swim that way"], [["Space"], "Leap (again: a spin)"], [["C"], "Dive"], [["Shift"], "Flat out"], [["X"], "Whistle"], [["E"], "Human again"]];
+    KEYS.gull = [[["W", "A", "S", "D"], "Walk, or fly, that way from where you're looking"], [["Space"], "Flap: take off, and climb"], [["C"], "Dive"], [["Shift"], "Faster"], [["X"], "Squawk"], [["Drag"], "Look around"], [["E"], "Human again"]];
+    KEYS_FEW.gull = [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["X"], "Squawk"], [["E"], "Human again"]];
     KEYS.pigeon = [[["W", "A", "S", "D"], "Walk, or fly, that way from where you're looking"], [["Space"], "Flap: take off, and fly up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]];
     // (only the sky rings' count and way: no tips bottom left, Ash, 16 November 2026, "The bottom left tooltips other that ? Aren't needed")
     const hint = text0 => { const text = /^Ring \d/.test(text0 || "") ? text0 : ""; if (keysNow.textContent !== text) { keysNow.textContent = text; if (touch) keysBox.hidden = !text; } };
@@ -77763,7 +77827,7 @@ float anNoise(vec2 p) {
     // their preference. With a small way to bring back")
     const KEYS_SHUT = "an3d-controls-shut"; let keysShut = false; try { keysShut = localStorage.getItem(KEYS_SHUT) === "1"; } catch {}
     const keysX = $("bsKeysX"), keysSet = off => { keysShut = off; try { off ? localStorage.setItem(KEYS_SHUT, "1") : localStorage.removeItem(KEYS_SHUT); } catch {} keysOff(off); };
-    const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone", free: "Sky view", possum: "The possum", pigeon: "The pigeon" };
+    const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone", free: "Sky view", possum: "The possum", pigeon: "The pigeon", roo: "The kangaroo", dolphin: "The dolphin", gull: "The seagull" };
     const keysOff = off => { keysBox.classList.toggle("off", off); keysQ.innerHTML = "<kbd>?</kbd>Camera mode (hides the buttons)"; keysX.textContent = off ? "Controls" : "\u00d7";
       keysX.setAttribute("aria-label", off ? "Show the controls" : "Hide the controls"); };
     keysX.onclick = e => { e.stopPropagation(); keysSet(!keysBox.classList.contains("off")); keysX.blur(); };
@@ -77809,6 +77873,7 @@ float anNoise(vec2 p) {
       // able to get it in"). The possum, pigeon, drone, planes and the app's own cars already did
       if (k === "car" && /^m/.test(lc || "")) { const pc = parked(x, z, 6); if (pc && ![...taken.values()].some(o => o.model && o.model[0] === pc.id[0] && o.model[1] === pc.id[1])) { taken.set(id, { model: pc.id, x: pc.x, z: pc.z, h: pc.heading }); if (!moved.has(pc.id.join(","))) moved.set(pc.id.join(","), { id: pc.id.slice(), x: pc.x, z: pc.z, h: pc.heading }); carAway(pc.id); } return; }  // (and the daily tidy-up puts it back)
       if (k === "possum") obj = veh === "possum" ? null : pos; else if (k === "pigeon" || k === "goldpigeon") obj = veh === "pigeon" ? null : pg; else if (k === "drone") obj = veh === "drone" ? null : dr;
+      else if (zoo.some(A => A.k === k)) obj = zoo.find(A => A.k === k && A !== an) || null;
       else { const L = /plane|heli/.test(k) ? planes.filter(P => !!P.heli === /heli/.test(k) && !!P.gold === /^gold/.test(k) && P !== plane) : owns.filter(G => !!G.bus === (k === "bus") && !!G.gold === (k === "gold") && !!G.hotrod === (k === "hotrod") && !!G.ses === (k === "ses") && !!G.van === (k === "van" || k === "fire") && !!G.fire === (k === "fire") && !G.extra && G !== car?.own);  // (not your own spud car from a fight: only you can be in that)
         let far = 25; for (const o of L) { if (o.takenBy) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < far) { far = d; obj = o; } } }
       if (!obj || obj.takenBy) return; if (owns.includes(obj)) returns?.take({own:obj}); obj.takenBy = id; taken.set(id, obj); redraw(obj); };
@@ -77817,11 +77882,12 @@ float anNoise(vec2 p) {
           carBack(obj.model, near ? at.x : obj.x, near ? at.z : obj.z, near ? at.h ?? obj.h : obj.h); }
         return; }
       if (at && at.x != null && Math.hypot(at.x - obj.x, at.z - obj.z) < 3000) { obj.x = at.x; obj.z = at.z; if (at.h != null) obj.h = at.h;
-        if (obj === pos || obj === pg || obj === dr) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
+        if (zoo.includes(obj)) { obj.out = true; obj.settle(worldOf(obj)); }
+        else if (obj === pos || obj === pg || obj === dr) { obj.y = surf(obj.x, obj.z); if (obj.mode) obj.mode = "ground"; obj.air = false; obj.p = obj.r = 0; obj.v = 0; }
         else if (planes.includes(obj)) { obj.air = false; obj.v = 0; const [y, p, r] = lie(obj, 2, 1.2); obj.y = y; obj.p = p; obj.r = r; }
         else { obj.v = 0; obj.y = ground(obj.x, obj.z) + 0.05; obj.p = obj.r = 0; } }
       if (owns.includes(obj)) returns?.leave({own:obj}); redraw(obj); };
-    const redraw = obj => { if (obj === pos) showPossum(); else if (obj === pg) showPigeon(); else if (obj === dr) showDrone(); else if (planes.includes(obj)) showPlane(obj); else if (obj.parts) showOwn(obj); };
+    const redraw = obj => { if (zoo.includes(obj)) obj.draw(); else if (obj === pos) showPossum(); else if (obj === pg) showPigeon(); else if (obj === dr) showDrone(); else if (planes.includes(obj)) showPlane(obj); else if (obj.parts) showOwn(obj); };
     C.probe = () => ({ pos, pg, dr, remote: () => remoteAt, game: () => game, surf, roofAt, solid, loadRoofs, treeAt, loadTrees, mission: () => mission, auto: () => auto, net: () => net, car: () => car, possumOn, roofOver, invSolid, fx: () => ({ rk: rkOn, ex: exOn }), startRing: () => startRingShown });  // (for checking the possum's footing in tests)
     C.walkKeys = on => { if (!veh) showKeys(on ? "walk" : "free"); }; showKeys(T.walk ? "walk" : "free");
     C.keysRedraw = () => { if (keysKind) showKeys(keysKind); };  // (a new controls style: the list redrawn for it)
@@ -79862,6 +79928,7 @@ float anNoise(vec2 p) {
         P.x = P.home.x; P.z = P.home.z; P.h = P.home.h; P.air = false; P.v = 0; P.vy = 0; P.spin = 0; P.ap = null; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r; showPlane(P); n++; }
       if (pos && possumMesh && veh !== "possum" && !pos.takenBy && Math.hypot(pos.x - PS.x, pos.z - PS.z) > 1) { possumHome(); n++; }
       if (pg && pigeonMesh && veh !== "pigeon" && !pg.takenBy && Math.hypot(pg.x - PG.x, pg.z - PG.z) > 1) { pigeonHome(); n++; }
+      for (const A of zoo) if (A !== an && !A.takenBy && A.out) { A.goHome(); n++; }
       // (Inverloch's model puts one back itself; the others are driven back to where they were parked)
       for (const [k, M0] of moved) { if ((car?.id && car.id.join(",") === k) || [...taken.values()].some(o => o.model?.join(",") === k)) continue; moved.delete(k); const id = M0.id; let ok = false;
         try { ok = m.resetCar ? m.resetCar(...id) : m.driveCar?.(id[0], id[1], M0.x, ground(M0.x, M0.z) + 0.05, M0.z, M0.h, 0, 0); } catch {}
@@ -79875,7 +79942,7 @@ float anNoise(vec2 p) {
     const leave = (step, door, keep) => { if (!veh) return; if (auto) autoEnd(); if (sesLit || sesWail) sesSet(false, false); sesLtBtn.hidden = sesSnBtn.hidden = sesRdBtn.hidden = true; vanLtBtn.hidden = true; if (vanLit) vanLights(false); if (car?.boat && !car.ses) { car.boat = false; boatDraw(false); } /* (the SES boat stays a boat: showOwn) */ mySpin?.hide(); mySig?.remove(); mySig = null; myBrk?.remove(); myBrk = null; skyNavShow(null); const was = veh; if (was === "possum" && pos?.cling) { try { T.peers?.ride?.(pos.cling.id, false); } catch {} pos.cling = null; }  // (it stayed stuck to the driver: Ash, 18 November 2026)
       // (the comment above once ran on over the rest of this line, so leaving never stopped the engine, the rockets or the sparks: Ash, 19 November
       // 2026, "when i use jump to often the sound of the car or something is still playing")
-      if (held) { document.body.classList.remove("bsheld"); held = null; } rockets(false); if (sky) { skyEnd(); skyTried = false; } for (let i = 0; i < FXN; i++) if (sparks[i]) { sparks[i] = null; fx.setMatrix(i, NONE); } for (let i = 0; i < GFXN; i++) if (glit[i]) { glit[i] = null; gfx.setMatrix(i, NONE); } if (was !== "possum" && was !== "pigeon" && was !== "drone" && was !== "ride") snd.door(); snd.stop();
+      if (held) { document.body.classList.remove("bsheld"); held = null; } rockets(false); if (sky) { skyEnd(); skyTried = false; } for (let i = 0; i < FXN; i++) if (sparks[i]) { sparks[i] = null; fx.setMatrix(i, NONE); } for (let i = 0; i < GFXN; i++) if (glit[i]) { glit[i] = null; gfx.setMatrix(i, NONE); } if (was !== "possum" && was !== "pigeon" && was !== "drone" && was !== "animal" && was !== "ride") snd.door(); snd.stop();
       if (was === "ride") { const q = ride.q; if (ride.local) { ride.local.rider = false; snd.door(); } else T.peers?.ride?.(ride.id, false);
         if (step && q && ride.local) { F.pos.x = q.x - Math.cos(q.h) * 2.6; F.pos.z = q.z + Math.sin(q.h) * 2.6; F.yaw = q.h - Math.PI / 2; F.pitch = -0.04; }  // off the bus's kerb-side door
         else if (step && q) { const back = RIDE_UP[q.k] > 1 ? 2.4 : 1.2; F.pos.x = q.x - Math.cos(q.h) * back; F.pos.z = q.z + Math.sin(q.h) * back; F.yaw = q.h + Math.PI; F.pitch = -0.04; }
@@ -79886,6 +79953,9 @@ float anNoise(vec2 p) {
           // you stand where the view was (behind it, clear of the building it is on); facing it
           if (solid(F.pos.x, F.pos.z) || !inside(F.pos.x, F.pos.z)) { F.pos.x = PS.stand.x; F.pos.z = PS.stand.z; }
           F.yaw = Math.atan2(F.pos.x - P.x, F.pos.z - P.z); F.pitch = -0.08; } }
+      else if (was === "animal") { const A = an; an = null; if (!step) A.goHome();  // flying off as the camera, a jump to a place or starting again: back where it lives
+        else { A.settle(worldOf(A)); const at = landfall(A.x, A.z), S = A.home.stand; F.pos.x = at ? at[0] : S.x; F.pos.z = at ? at[1] : S.z; F.yaw = Math.atan2(F.pos.x - A.x, F.pos.z - A.z); F.pitch = -0.08;  // you stand beside it, or on the nearest bit of shore
+          if (at && at[2] > 25) A.goHome(); } }  // (come ashore a long way from it: it goes back to where it lives, where you can find it again)
       else if (was === "drone") { const D = dr; D.v = 0; D.vy = 0; D.flip = null; D.r = 0; D.p = 0; D.y = dsurf(D.x, D.z, D.y); showDrone();  // it lands where it is
         if (D.home && step) { F.pos.set(D.home.x, D.home.y, D.home.z); F.yaw = D.home.yaw; F.pitch = D.home.pitch; } D.home = null; }  // and you're back where you stood
       else if (was === "pigeon") { const P = pg; P.v = 0; P.flap = 0; poopEnd(false, "You stopped being the pigeon, so the game's over. Eat Big Boss's chips to have another go.");
@@ -79918,10 +79988,11 @@ float anNoise(vec2 p) {
     C.hold = () => { if (!veh || veh === "ride" || held) return false; const cls = ["bsdrive", "bsplane", "bspossum", "bspowers"].filter(c => document.body.classList.contains(c));
       held = { cam: [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch], cls }; F.drive = null; snd.stop(); document.body.classList.remove(...cls); document.body.classList.add("bsheld"); hint(""); showKeys("free"); return true; };  // (Free view's keys while it's held: Ash, 3 December 2026, "show the free view controls not the helicopter")
     C.unhold = () => { if (!held) return false; const H = held; held = null; F.pos.set(H.cam[0], H.cam[1], H.cam[2]); F.yaw = H.cam[3]; F.pitch = H.cam[4]; last = H.cam.slice();
-      document.body.classList.remove("bsheld"); document.body.classList.add(...H.cls); F.keys.clear(); F.drive = tick; snd.start(veh === "plane" && plane?.heli ? "heli" : veh);
-      showKeys(veh === "plane" && plane?.heli ? "heli" : veh === "car" && car?.gold ? "gold" : veh); return true; };
+      document.body.classList.remove("bsheld"); document.body.classList.add(...H.cls); F.keys.clear(); F.drive = tick; if (veh !== "animal") snd.start(veh === "plane" && plane?.heli ? "heli" : veh);
+      showKeys(veh === "animal" ? an.k : veh === "plane" && plane?.heli ? "heli" : veh === "car" && car?.gold ? "gold" : veh); return true; };
     C.held = () => !!held;
     C.drop = () => { if (held) leave(false); };  // (a jump to a place from Explore mode: you get out of what you were in, where it stands)
+    let anUp = 1;  // (how high over the animal the view is)
     let camOff = null, camBack = 0;  // where the view is from what you're in (camBack: the race's start, metres further back)
     // how high the view from behind a car (o) can be at (x, z), where a building stands over a car park you can drive into: a piece's lid says, or -Infinity where the view can't be at all, or
     // null where it's as high as it likes (moorooka-vet-back.mjs has the only one: a few sums, and one comparison anywhere else)
@@ -80272,6 +80343,11 @@ float anNoise(vec2 p) {
         if ((gripLook -= dt) <= 0) { gripLook = 0.25; gripBtn.hidden = false; const on = gripOn(P), tx = on ? "Grippy: on" : "Grippy: off"; if (gripBtn.textContent !== tx) gripBtn.textContent = tx; gripBtn.classList.toggle("on", on); }
         o = P; D = P.cling || P.grip ? 9 : 3.4 + Math.min(3, Math.abs(P.v) / 12); text = P.cling ? `Holding on to ${P.cling.name} \u00b7 ${Math.round(P.v * 3.6)} km/h` : P.grip ? `Gripping the car \u00b7 ${Math.round(P.v * 3.6)} km/h` : P.mode === "climb" ? "Climbing \u00b7 " + Math.round(up) + " m" : Math.round(Math.abs(P.v) * 3.6) + " km/h" + (up > 1.5 ? " \u00b7 " + Math.round(up) + " m up" : "");
         if (mission) text = `\ud83d\udfe1 ${mission.got}/${mission.rings.length} rings \u00b7 ${Math.max(0, Math.ceil(mission.t))} s \u00b7 ` + text;
+      } else if (veh === "animal") { const A = an, K = A.K, mag = Math.min(1, Math.hypot(str, thr)), low = has("KeyC") || !!F.hand; T.deckY = A.k === "dolphin" ? null : A.y; if (A.k !== "dolphin") findCarTops(A.x, A.z);
+        // the stick (or W A S D) points the way to go from where you're looking, and the animal goes that way in its own time
+        for (const e of A.rides({ way: mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-str, thr) : null, push: mag, fast: has("ShiftLeft", "ShiftRight"), jump: has("Space") || !!F.boost, kick: low, dive: low }, worldOf(A), dt)) T.animalKit.heard(snd, A.k, e);
+        const [y, back, up] = K.view(A), high = A.k === "gull" ? A.y - ground(A.x, A.z) : 0; anUp = up; hint("");
+        o = { x: A.x, y, z: A.z, h: A.h, v: A.v, air: A.k === "gull" && A.s === "air" }; D = back; text = Math.round(A.v * 3.6) + " km/h" + (high > 1.5 ? " \u00b7 " + Math.round(high) + " m up" : "");
       } else if (veh === "drone") { const Dr = dr, vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);
         // the stick (a phone): it flies the way you push it from where you're looking, 35 km/h, half as fast again on Boost; Up and Down
         // (Space and C) climb and drop. The keys (a computer), as the helicopter's (Ash, 24 November 2026: "Make the controls for the drone
@@ -80478,7 +80554,7 @@ float anNoise(vec2 p) {
       // don't like that. Not if I've purposely adjusted my camera to be different")
       // (the possum always settles back behind, as before: Ash, 26 November 2026, "we also accidentally hit the possum. Undo that re camera
       // perspective for the possum")
-      if (idle > 1.2 && o.v > 1 && !gunLive() && !rexLook && (camSet < 0.15 || veh === "possum" || (veh === "ride" && ride?.k === "possum"))) { const e = Math.min(1, dt * 2.5); off[0] -= off[0] * e; off[1] -= off[1] * e; }
+      if (idle > 1.2 && o.v > 1 && !gunLive() && !rexLook && (camSet < 0.15 || veh === "possum" || (veh === "animal" && !an.K.free) || (veh === "ride" && ride?.k === "possum")) && !(veh === "animal" && an.K.free)) { const e = Math.min(1, dt * 2.5); off[0] -= off[0] * e; off[1] -= off[1] * e; }
       // the view: behind and above, swinging round after it; closer in where a building is behind, so it is not from inside one
       // (in the T-rex fight, in a car or the helicopter: swung round part of the way towards the dinosaur, so it's usually in the picture,
       // unless it's behind you. Not once you've set the view yourself. Ash, 27 November 2026: "With the camera pan, look for an angle that
@@ -80487,6 +80563,9 @@ float anNoise(vec2 p) {
       { let want = 0; if (aim) { const rel = wrap(Math.atan2(aim[0] - o.x, aim[2] - o.z) - o.h), hd = Math.hypot(aim[0] - o.x, aim[2] - o.z); if (Math.abs(rel) < 2.3 && hd > 6 && hd > (o.y - aim[3]) * 0.5) want = bsClamp(rel * 0.75, -1.25, 1.25); }
         rexCam.yaw = (rexCam.yaw || 0) + (want - (rexCam.yaw || 0)) * Math.min(1, dt * 1.6); }
       const yaw0 = camYaw; camYaw += wrap(o.h + Math.PI + (rexCam.yaw || 0) - camYaw) * Math.min(1, dt * 3.5);
+      // (the kangaroo: the view stays the way you left it, whichever way it hops, so you see its side when it goes sideways and its face when it comes back. Leave the view alone and it
+      // drifts round behind, slowly. A car's view swings round after it, and that's half of what makes a thing feel like a car: Ash, 26 December 2026, "make sure doesn't feel like a car")
+      if (veh === "animal" && an.K.free) { off[0] = wrap(off[0] - wrap(camYaw - yaw0)); const to = wrap(o.h + Math.PI - camYaw - off[0]); if ((F.mdOn || idle > 1.5) && o.v > 3) { if (Math.abs(to) < 2.2) off[0] = wrap(off[0] + to * Math.min(1, dt * (F.mdOn ? 1.8 : 0.35))); off[1] -= off[1] * Math.min(1, dt * 0.6); } }
       // (on a turret: the view starts on the dinosaur and points where you leave it, whichever way the car goes, as you aim with it. Left
       // alone for a second and a half, it swings round after the dinosaur again: on a phone you can't look and hold Spuds with one thumb)
       if (gunLive()) { const W = rex.st === "dead" && !rex.mum && hole ? hole : rex, to = wrap(Math.atan2(W.x - o.x, W.z - o.z) + Math.PI - camYaw); if (!gunView) { gunView = true; off[0] = to; off[1] = 0; idle = 9; }
@@ -80496,7 +80575,7 @@ float anNoise(vec2 p) {
           if (!R.mum && R.t < 0.8) L.set = camSet; else if (camSet - L.set > 0.12) L.mine = true;
           off[0] = wrap(off[0] - wrap(camYaw - yaw0)); if (!L.mine && idle > 0.2) { const e = Math.min(1, dt * 2.8), to = wrap(Math.atan2(W.x - o.x, W.z - o.z) + Math.PI - camYaw); off[0] = wrap(off[0] + wrap(to - off[0]) * e); off[1] -= off[1] * e; } }
         else if (rexLook) { const L = rexLook; L.back += dt; if (L.mine || camSet - L.set > 0.12 || L.back > 1.6) rexLook = null; else { const e = Math.min(1, dt * 3); off[0] = wrap(off[0] + wrap(L.was[0] - off[0]) * e); off[1] += (L.was[1] - off[1]) * e; } } }
-      const critter = veh === "possum" || veh === "pigeon" || (veh === "ride" && ride.k === "possum"), high = critter && o.y - ground(o.x, o.z) > 1.2;  // (the possum: close behind it, looking up a wall it is climbing)
+      const critter = veh === "possum" || veh === "pigeon" || veh === "animal" || (veh === "ride" && ride.k === "possum"), high = critter && !(veh === "animal" && an.k === "roo") && o.y - ground(o.x, o.z) > 1.2;  // (the possum: close behind it, looking up a wall it is climbing)
       const rod = (veh === "car" && !!car.hotrod) || gunning();  // (the hotrod's own view: ROD_FLAT, above)
       const yaw = camYaw + off[0], pitch = bsClamp((veh === "possum" && pos.mode === "climb" ? 0.3 : rod ? ROD_FLAT - 0.2 : -0.2) + off[1], -1.2, 0.35), cp = Math.cos(pitch), sx = Math.sin(yaw) * cp, sz = Math.cos(yaw) * cp;
       D *= F.vehOut || 1;  // (Ctrl and the wheel, or + and -: further back or nearer, F.zoom)
@@ -80508,7 +80587,7 @@ float anNoise(vec2 p) {
       const bay = veh === "car" && car.fire && car.own?.src ? Math.hypot(car.x - car.own.src.x, car.z - car.own.src.z) : 99; if (bay < 17) D = Math.min(D, 5.6 + bay);
       if (room) { D = Math.min(D, room.near(o.x, o.z)); while (D > 0.6 && room.floorAt(o.x + sx * D, o.z + sz * D, o.y) == null) D -= 0.3; }
       else if (veh === "drone" && R6() && o.y < R6().ceil + 1) while (D > 0.6 && R6().inHouse(o.x + sx * D, o.z + sz * D)) D -= 0.3;  // (just out of the door: the view comes out with it, not left behind the wall)
-      const px = o.x + sx * D, pz = o.z + sz * D, py0 = Math.max(o.y + (veh === "ride" ? RIDE_UP[ride.k] : veh === "car" ? (car.bus ? 3.4 : car.ses && !car.boat || car.fire ? 2.6 : 1.5) :  /* (the SES truck: a metre higher, Ash, 3 December 2026, "When driving the truck make my gamers a bit higher") */ critter ? 0.9 : veh === "drone" ? (room ? 0.55 : 1.0) : 2.4) - Math.sin(pitch) * D, critter ? surf(px, pz) + 0.5 : ground(px, pz) + 0.7);
+      const px = o.x + sx * D, pz = o.z + sz * D, py0 = Math.max(o.y + (veh === "ride" ? RIDE_UP[ride.k] : veh === "car" ? (car.bus ? 3.4 : car.ses && !car.boat || car.fire ? 2.6 : 1.5) :  /* (the SES truck: a metre higher, Ash, 3 December 2026, "When driving the truck make my gamers a bit higher") */ veh === "animal" ? anUp : critter ? 0.9 : veh === "drone" ? (room ? 0.55 : 1.0) : 2.4) - Math.sin(pitch) * D, critter ? surf(px, pz) + 0.5 : ground(px, pz) + 0.7);
       const py = room && room.ceilAt(px, pz, o.y) != null ? Math.min(py0, room.ceilAt(px, pz, o.y) - 0.2) : bay < 17 ? Math.min(py0, o.y + 3.75) : roofed ? Math.min(py0, Math.max(o.y + 1.7, underRoof(px, pz, o))) : py0;  // (in a car park under a building: not up through the floor over it)
       // the view rides with what you're in and only eases its place round it (Ash, 15 November 2026: "When flying the plane it's a bit
       // laggy/choppy": it used to ease after the plane itself, so at speed it fell back further on a slow frame than a quick one and
@@ -80556,11 +80635,13 @@ float anNoise(vec2 p) {
       const dp0 = possumMesh && !pos.takenBy ? Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z) : Infinity, r1 = dp0 < 6 && (!r || r.plane || (dp0 < r.distance && !pos.grip)) ? { possum: pos, distance: dp0 } : r;  // the possum, within 6 m (not the car it's gripping: E gets you into the car, with it on the roof)
       const dd0 = remoteMesh && !dr.takenBy ? Math.hypot(remoteAt.x - F.pos.x, remoteAt.z - F.pos.z) : Infinity, r0 = dd0 < 3.5 && (!r1 || r1.plane || dd0 < r1.distance) ? { remote: true, distance: dd0 } : null;
       const dq = pigeonMesh && !pg.takenBy ? Math.hypot(pg.x - F.pos.x, pg.z - F.pos.z) : Infinity, r2 = dq < 4.5 && pg.y - ground(pg.x, pg.z) < 8 && (!r1 || r1.plane || dq < r1.distance) ? { pigeon: pg, distance: dq } : r0 || r1;  // the pigeon, within 4.5 m (or the drone's remote, within 3.5 m)
+      // (and the animals: each from as far as its own `near`, as the dolphin's in the water off the jetty)
+      const beasts = zoo.filter(A => !A.takenBy).map(A => ({ animal: A, distance: Math.hypot(A.x - F.pos.x, A.z - F.pos.z) })).filter(q => q.distance < q.animal.K.near && Math.abs(q.animal.y - ground(F.pos.x, F.pos.z)) < 8).sort((a, b) => a.distance - b.distance), r3 = beasts[0] && (!r2 || r2.plane || beasts[0].distance < r2.distance) ? beasts[0] : r2;
       // another player's car, bus, plane, helicopter or possum, near enough, and not up in the air (Ash, 15 November 2026: "Make it so
       // I can get into a car or plane or possum that another player is driving")
       let best = null; for (const q of T.peers?.list?.() || []) { if (!RIDE_REACH[q.k]) continue; const d = Math.hypot(q.x - F.pos.x, q.z - F.pos.z);
         if (d < RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3 && (!best || d < best.distance)) best = { ride: q, distance: d }; }
-      const pick = best && (!r2 || best.distance < (r2.distance ?? 11) + 4) ? best : r2;
+      const pick = best && (!r3 || best.distance < (r3.distance ?? 11) + 4) ? best : r3;
       const B = T.traffic?.bus, db = B && B.x != null && !B.away ? Math.hypot(B.x - F.pos.x, B.z - F.pos.z) : Infinity;  // the bus that drives itself, within 9 m
       const res = db < 9 && (!pick || db < (pick.distance ?? 11) + 3) ? { bus: B, distance: db } : pick;  // (someone in it wins over an empty one beside it, such as your own copy of the golden car they drove off in)
       if (inspect) return res;
@@ -80573,6 +80654,7 @@ float anNoise(vec2 p) {
         if (d <= 5.6) { seen.push({ r: { ...q, distance: d }, x: q.x, z: q.z }); break; } }
       if (G && dg < (G.bus ? 15 : G.ses ? 8 : 5.6)) seen.push({ r: { own: G, gold: G.gold, distance: dg }, x: G.x, z: G.z });
       if (P && d < 11) seen.push({ r: { plane: P }, x: P.x, z: P.z });
+      for (const q of beasts) seen.push({ r: q, x: q.animal.x, z: q.animal.z });
       for (const q of T.peers?.list?.() || []) { if (!RIDE_REACH[q.k]) continue; const dq2 = Math.hypot(q.x - F.pos.x, q.z - F.pos.z);
         if (dq2 < RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) seen.push({ r: { ride: q, distance: dq2 }, x: q.x, z: q.z }); }
       if (db < 9) seen.push({ r: { bus: B, distance: db }, x: B.x, z: B.z });
@@ -81455,6 +81537,7 @@ float anNoise(vec2 p) {
       for (const P of planes) if (!P.takenBy && !P.locked) test(P.x, P.y + 1.1, P.z, P.heli ? 3.6 : 4.6, 11, P.heli ? 5.5 : 7, { plane: P });
       if (possumMesh && pos && !pos.takenBy) test(pos.x, pos.y + 0.25, pos.z, 0.75, 6, 2, { possum: pos });
       if (pigeonMesh && pg && !pg.takenBy && pg.y - ground(pg.x, pg.z) < 8) test(pg.x, pg.y + 0.2, pg.z, 0.6, 4.5, 2, { pigeon: pg });
+      for (const A of zoo) if (!A.takenBy) test(A.x, A.y + A.K.mid, A.z, A.K.hit, A.K.near, A.K.stop, { animal: A });
       if (remoteMesh && remoteAt && !dr?.takenBy) test(remoteAt.x, ground(remoteAt.x, remoteAt.z) + 0.6, remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
       for (const G of owns) if (G && G.x != null) test(G.x, (G.y ?? ground(G.x, G.z)) + 0.8, G.z, G.bus ? 4 : 2.4, G.bus ? 15 : 5.6, G.bus ? 5 : 2.6, { own: G, gold: G.gold });
       for (const q of T.peers?.list?.() || []) if (RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) test(q.x, q.y + 1, q.z, /plane/.test(q.k) ? 4.6 : /heli|bus/.test(q.k) ? 3.8 : q.k === "possum" ? 0.75 : 2.4, RIDE_REACH[q.k], Math.min(RIDE_REACH[q.k] - 1.5, q.k === "possum" ? 2 : 4), { ride: q });
@@ -81499,6 +81582,10 @@ float anNoise(vec2 p) {
  camYaw = pg.h + Math.PI; document.body.classList.add("bsdrive", "bspossum");
         loadTrees(); const wait = loadRoofs(); if (wait) { toast("Loading the roofs\u2026", 8000); wait.then(() => { if (veh === "pigeon") toast("Ready.", 1200); }); }
         if (!townPerks().wasPigeon) { townPerkSet("wasPigeon", true); setTimeout(() => veh === "pigeon" && toast(touch ? "You're the pigeon! Hold Flap to take off and climb, push the stick to fly that way, and let go of Flap to glide down." : "You're the pigeon! Space flaps (take off, fly up), W flies the way you're looking, C dives. E to be human again.", 6500), wait ? 2500 : 0); } }
+      else if (c.animal) { an = c.animal; veh = "animal"; an.held = true; an.out = true; camYaw = an.h + Math.PI; document.body.classList.add("bsdrive", "bspossum"); if (an.k !== "dolphin") { loadTrees(); loadRoofs(); }
+        if (anSaid !== an.k) { anSaid = an.k; toast({ roo: touch ? "You're the kangaroo! Push the left stick and it hops that way, whichever way you're looking. A light push and it walks. Jump's a big one." : "You're the kangaroo! W A S D hop that way from where you're looking, Space is a big jump, Shift goes faster and C kicks. E to be human again.",
+          dolphin: touch ? "You're the dolphin! Push the left stick to swim that way, and hold on: it's quick. Leap goes right up, and Leap again in the air spins. Dive goes just under." : "You're the dolphin! W A S D to swim, Space leaps (again in the air spins), C dives just under, Shift is flat out. E to be human again.",
+          gull: touch ? "You're the seagull! Hold Flap to take off and climb, push the stick to fly that way, and let go to glide." : "You're the seagull! Space flaps (take off, climb), W flies the way you're looking, C dives, X squawks. E to be human again." }[an.k], 5500); } }
       else if (c.plane) { plane = c.plane; veh = "plane"; if (T.cfg?.place === "moo") loadRoofs(); /* (Moorooka's roofs, so planes and helicopters meet them) */ plane.v = 0; plane.spin = 0; plane.turn = 0; camYaw = plane.h + Math.PI; document.body.classList.add("bsdrive", "bsplane"); document.body.classList.toggle("bsheli", !!plane.heli); boostBtn.style.setProperty("--charge", "100%"); }
       else { if (c.own && !owns.includes(c.own)) { const G = T.traffic?.take?.(c.own); if (!G) return true; owns.push(G); c.own = G; }
         car = c.own ? { own: c.own, gold: c.own.gold, striped: !!c.own.striped, bus: c.own.bus, hotrod: !!c.own.hotrod, ses: !!c.own.ses, van: !!c.own.van, fire: !!c.own.fire, x: c.own.x, z: c.own.z, h: c.own.h, dir: c.own.h, y: c.own.y, p: c.own.p, r: c.own.r, v: 0, steer: 0 } : { id: c.id, kind: c.kind, bus: !!c.bus, x: c.x, z: c.z, h: c.heading, dir: c.heading, y: ground(c.x, c.z) + 0.05, p: 0, r: 0, v: 0, steer: 0 };
@@ -81528,14 +81615,14 @@ float anNoise(vec2 p) {
       idle = 0; camSet = 0; last = [F.pos.x, F.pos.y, F.pos.z, F.yaw, F.pitch];
       if (veh === "drone" && R6()?.floorAt(dr.x, dr.z, dr.y) != null) off = [0, 0.12];  // the drone indoors: seen from behind it, the front door ahead (not the way you were looking out on the path)
       F.stick.x = F.stick.y = F.lookStick.x = F.lookStick.y = 0; F.vert = 0; F.boost = false; F.keys.clear(); F.drive = tick;
-      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : veh === "ride" && ride?.local ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); vanLtBtn.hidden = !(veh === "car" && !!car?.van && !car.fire); sesLtBtn.hidden = sesSnBtn.hidden = !(veh === "car" && !!(car?.ses || car?.fire)); sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); flipBtn.classList.toggle("spin", veh === "plane" && !!plane?.heli); if (plane) plane.flip = null; plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
-      boostBtn.textContent = veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" ? "Space" : "Shift";
-      if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone") { snd.door(); snd.start(veh === "plane" && plane.heli ? "heli" : veh); } showKeys(veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
+      btn.textContent = veh === "drone" ? "Put the remote down" : veh === "possum" || veh === "pigeon" || veh === "animal" ? "Human" /* (Ash, 16 November 2026: "Make hop out say human") */ : veh === "ride" && ride?.local ? "Get off" : "Get out"; btn.hidden = false; handBtn.hidden = veh !== "car" && (veh !== "possum" || !pos?.gold) && veh !== "pigeon" && veh !== "animal"; /* (no Boost for the plain possum: Ash, 23 November 2026, "Remove boost from the non golden possum") */ handBtn.textContent = veh === "animal" ? an.K.hand : veh === "possum" ? "Boost" : veh === "pigeon" ? "Dive" : "Handbrake"; handBtn.dataset.key = veh === "possum" ? "Shift" : veh === "pigeon" || veh === "animal" ? "C" : "Space"; flipBtn.hidden = !(veh === "car" && (car?.gold || car?.hotrod)); vanLtBtn.hidden = !(veh === "car" && !!car?.van && !car.fire); sesLtBtn.hidden = sesSnBtn.hidden = !(veh === "car" && !!(car?.ses || car?.fire)); sesRdBtn.hidden = !(veh === "car" && !!car?.ses); sesRadioShow(); flipBtn.classList.toggle("rod", veh === "car" && !!car?.hotrod && !car?.gold); flipBtn.classList.toggle("spin", veh === "plane" && !!plane?.heli); if (plane) plane.flip = null; plantBtn.hidden = !(veh === "possum" && T.admin?.plant); gripBtn.hidden = true; cooBtn.hidden = veh !== "pigeon" && !(veh === "animal" && an.K.call); cooBtn.textContent = (veh === "animal" && an.K.call) || "Coo"; boostBtn.hidden = veh === "ride" || (veh === "plane" && !canBoost(plane));
+      boostBtn.textContent = veh === "animal" ? an.K.jump : veh === "possum" ? "Jump" : veh === "pigeon" ? "Flap" : "Boost"; boostBtn.dataset.key = veh === "possum" || veh === "pigeon" || veh === "animal" ? "Space" : "Shift";
+      if (veh === "ride") { if (RIDE_UP[ride.k] > 1) snd.door(); } else if (veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal") { snd.door(); snd.start(veh === "plane" && plane.heli ? "heli" : veh); } showKeys(veh === "animal" ? an.k : veh === "plane" && plane.heli ? "heli" : veh === "ride" ? null : veh === "car" && car.gold ? "gold" : veh);
       // on a phone, a word about the sticks (on a desktop the list of keys has just come up, bottom left)
-      if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
+      if (touch && veh !== "ride" && veh !== "possum" && veh !== "pigeon" && veh !== "drone" && veh !== "animal" && !T.race?.active?.() && !rexRole) toast(veh === "plane" && plane.heli ? "Hold Up to lift off. Left stick: forward to go, sideways to turn. Down lands it." : veh === "plane" ? "Left stick: push up to go, and it lifts off once it's fast. In the air, up climbs, down dives, sideways turns. Faster and Slower set the power." : "Left stick to drive, right stick to look around. Hold Boost for the mega boost.", 5500);
       return true; };
     // the Get in button: there while something is in reach of where you are walking (looked for a few times a second)
-    C.frame = () => { beaconTick(); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); sesFootTick(); sesFolkTick();
+    C.frame = () => { beaconTick(); { const n = performance.now(), d = Math.min(0.1, (n - (shoveAt || n)) / 1000); shoveAt = n; try { shoveTick(d); } catch (e) { shoves.clear(); console.warn("Town model: a pushed car", e); } } returns?.tick(); followGrip(); pickTick(); gripFx(); stripeNear(); startRingTick(); zooTick(); sesFootTick(); sesFolkTick();
       if (veh) { if (veh !== "car" && (cabinId || cabinHandle)) selectCabin(null); if (!possumIn.hidden) possumIn.hidden = true; return; } const now = performance.now(); if (now - at < 300) return; at = now;
       if (place === "inv") rememberWalk(now);
       if (pos) { const d = Math.hypot(pos.x - F.pos.x, pos.z - F.pos.z), dh = Math.hypot(PS.x - F.pos.x, PS.z - F.pos.z);
@@ -81545,7 +81632,7 @@ float anNoise(vec2 p) {
       if (pg) { const d = Math.hypot(pg.x - F.pos.x, pg.z - F.pos.z), dh = Math.hypot(PG.x - F.pos.x, PG.z - F.pos.z); if (!pigeonMesh && Math.min(d, dh) < 400) wakePigeon();
         if (pigeonMesh && pg.x === PG.x && pg.z === PG.z) { const pk = T.flickFeed ? (Math.floor(now / 300) % 2 ? -0.5 : 0) : 0; if (pk !== pg.p) { pg.p = pk; showPigeon(); } }  // pecking at Flick's crumbs
         if ((pg.x !== PG.x || pg.z !== PG.z) && d > 150) pigeonHome(); }  // and the pigeon back to the shops
-      const near = T.walk && !T.tween ? reach(true) : null; if ((!T.walk || T.tween) && (cabinId || cabinHandle)) selectCabin(null); shownRide = near?.ride ? { id: near.ride.id, t: now } : null; const say = near?.ride ? `Ride with ${near.ride.name}` : near?.possum ? "Be the possum" : near?.pigeon ? "Be the pigeon" : near?.remote ? "Fly the drone" : near?.plane ? (near.plane.heli ? (near.plane.gold ? "Get in the golden helicopter" : "Get in the helicopter") : "Get in the plane") : near?.bus?.x != null ? (near.bus.v > 1.5 ? "Bus coming: wait for it to stop" : "Get on the bus") : near?.own?.bus || near?.bus ? "Get in the bus" : near?.gold ? "Get in the golden car" : near?.own?.ses ? (near.own.wet ? "Get in Rescue 31" : "Get in the SES truck") : near?.own?.fire ? "Get in the fire truck" : near?.own?.beacon ? "Get in Linda's van" : near?.own?.van ? "Get in the wildlife van" : "Get in the car";
+      const near = T.walk && !T.tween ? reach(true) : null; if ((!T.walk || T.tween) && (cabinId || cabinHandle)) selectCabin(null); shownRide = near?.ride ? { id: near.ride.id, t: now } : null; const say = near?.ride ? `Ride with ${near.ride.name}` : near?.possum ? "Be the possum" : near?.pigeon ? "Be the pigeon" : near?.animal ? `Be the ${near.animal.K.is}` : near?.remote ? "Fly the drone" : near?.plane ? (near.plane.heli ? (near.plane.gold ? "Get in the golden helicopter" : "Get in the helicopter") : "Get in the plane") : near?.bus?.x != null ? (near.bus.v > 1.5 ? "Bus coming: wait for it to stop" : "Get on the bus") : near?.own?.bus || near?.bus ? "Get in the bus" : near?.gold ? "Get in the golden car" : near?.own?.ses ? (near.own.wet ? "Get in Rescue 31" : "Get in the SES truck") : near?.own?.fire ? "Get in the fire truck" : near?.own?.beacon ? "Get in Linda's van" : near?.own?.van ? "Get in the wildlife van" : "Get in the car";
       // (not while a thumb is on a stick: the button comes and goes as you walk past parked cars, and twice in a row Ash's iPhone
       // cancelled the held Move stick right after it did. Ash, 7 December 2026, "Joystick bug, don't revert just fix": "Move stick let
       // go: the phone cancelled the touch (0 other fingers down) ... Just before: #bsCarBtn hidden; #bsCarBtn shown". It catches up as
@@ -81564,7 +81651,7 @@ float anNoise(vec2 p) {
     const hold = on => e => { F.boost = on && !!veh; boostBtn.classList.toggle("on", F.boost); e.preventDefault(); };
     const press = { pointerdown: hold(true), pointerup: hold(false), pointercancel: hold(false), pointerleave: hold(false), contextmenu: e => e.preventDefault() };
     Object.entries(press).forEach(([k, f]) => boostBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) }));
-    const handBtn = $("bsHandBtn"), pull = on => e => { F.hand = on && (veh === "car" || veh === "possum" || veh === "pigeon"); handBtn.classList.toggle("on", !!F.hand); e.preventDefault(); };
+    const handBtn = $("bsHandBtn"), pull = on => e => { F.hand = on && (veh === "car" || veh === "possum" || veh === "pigeon" || veh === "animal"); handBtn.classList.toggle("on", !!F.hand); e.preventDefault(); };
     const handPress = { pointerdown: pull(true), pointerup: pull(false), pointercancel: pull(false), pointerleave: pull(false), contextmenu: e => e.preventDefault() };
     Object.entries(handPress).forEach(([k, f]) => handBtn.addEventListener(k, f, { passive: BS_PASSIVE && /^(pointer|touch)/.test(k) }));
     // the possum plants things (Ash, 15 November 2026: "also plant trees or bushes or flowers"): Plant (or G) opens four choices; what
@@ -81758,6 +81845,7 @@ float anNoise(vec2 p) {
         plane.air = true; plane.p = plane.r = 0; plane.v = plane.heli ? 0 : Math.max(plane.v, CRUISE * 0.9); showPlane(plane); return "air"; }
       if (veh === "possum" && pos) { if (pos.cling) { try { T.peers?.ride?.(pos.cling.id, false); } catch {} pos.cling = null; } pos.grip = pos.ride = null; Object.assign(pos, { x: px, z: pz, p: 0, r: 0, v: 0, vy: 0, mode: "ground", wall: null, sit: false }); pos.y = surf(px, pz); showPossum(); return "spot"; }
       if (veh === "pigeon") { Object.assign(pg, { x: px, z: pz, p: 0, r: 0, v: 0, vy: 0 }); pg.y = ground(px, pz) + (pg.air ? 6 : 0); showPigeon(); return "spot"; }
+      if (veh === "animal" && an.k !== "dolphin") { Object.assign(an, { x: px, z: pz, v: 0, vy: 0 }); an.settle(worldOf(an)); return "spot"; }
       return false; };
     unBtn.onclick = e => { e.stopPropagation(); unBtn.blur(); recover(); };
     // on a phone it goes on the finger touching it, not on the click after (Ash, 23 November 2026: "With unstuck some users on phone are
@@ -81807,7 +81895,7 @@ float anNoise(vec2 p) {
     gripBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (veh === "possum") gripAsk = true; else if (veh === "pigeon" || veh === "drone") nestAsk = true; }, { passive: BS_PASSIVE }); $("bsFly")?.append(gripBtn);
     // the pigeon's Coo (X): everyone near hears it
     const cooBtn = document.createElement("button"); cooBtn.type = "button"; cooBtn.className = "bs-fly-x bs-coo"; cooBtn.textContent = "Coo"; cooBtn.dataset.key = "X"; cooBtn.hidden = true; let cooAt = 0;
-    C.coo = () => { if (veh !== "pigeon") return false; const now = performance.now(); if (now - cooAt > 1200) { cooAt = now; T.peers?.coo ? T.peers.coo() : snd.coo(1); } return true; };
+    C.coo = () => { if (veh !== "pigeon" && !(veh === "animal" && an.K.call)) return false; const now = performance.now(); if (now - cooAt > 1200) { cooAt = now; if (veh === "animal") { an.calling = 0.8; T.animalKit.heard(snd, an.k, "call"); T.peers?.coo?.(true); } else T.peers?.coo ? T.peers.coo() : snd.coo(1); } return true; };
     cooBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); C.coo(); }, { passive: BS_PASSIVE }); $("bsFly")?.append(cooBtn);
     C.grip = () => { if (veh === "pigeon" || veh === "drone") { nestAsk = true; return true; } if (veh !== "possum") return false; gripAsk = true; return true; };
     C.gripKey = () => veh === "possum" || veh === "pigeon" || veh === "drone";  // (Q is theirs: its repeat, held down, does nothing more)
@@ -81849,9 +81937,9 @@ float anNoise(vec2 p) {
       if (peerEx && !exOn) { dt0Now = Math.min(dt, 0.1); drawEx(peerEx, peerEx.h, 2.55, 0.32, false); peerExShown = true; } else if (peerExShown && !exOn) { peerExShown = false; exHide(); }
       peerEx = null; };
     let peerShown = false;
-    C.pose = () => veh === "ride" ? null : veh === "possum" ? { k: "possum", x: pos.x, y: pos.y, z: pos.z, h: pos.h, p: pos.p, r: 0 } : veh === "drone" ? { k: "drone", x: dr.x, y: dr.y, z: dr.z, h: dr.h, p: dr.p, r: dr.r } : veh === "pigeon" ? { k: pg.gold ? "goldpigeon" : "pigeon", x: pg.x, y: pg.y, z: pg.z, h: pg.h, p: pg.p, r: pg.r } : veh === "car" ? { k: car.bus ? "bus" : car.ses ? ((car.boat || sesLit || car.own?.ladUp) ? "ses~" + (car.boat ? "b" : "") + (sesLit ? "l" : "") + (car.own?.ladUp && !car.boat ? "d" : "") : "ses") : car.fire ? (sesLit ? "fire~l" : "fire") : car.van ? (vanLit ? "van~l" : "van") : car.gold ? "gold" : car.hotrod ? "hotrod" : car.own?.carHex ? "car~" + (car.own.carKind | 0) + car.own.carHex.slice(1) : car.own ? "car~o" : "car~m" + (T.cfg?.place === "inv" && !m.roadSurfaceAt ? "u" : ""), x: car.x, y: car.y, z: car.z, h: car.h + (car.spinY || 0), p: car.p, r: car.r + (car.roll || 0) }
+    C.pose = () => veh === "ride" ? null : veh === "animal" ? an.pose(worldOf(an)) : veh === "possum" ? { k: "possum", x: pos.x, y: pos.y, z: pos.z, h: pos.h, p: pos.p, r: 0 } : veh === "drone" ? { k: "drone", x: dr.x, y: dr.y, z: dr.z, h: dr.h, p: dr.p, r: dr.r } : veh === "pigeon" ? { k: pg.gold ? "goldpigeon" : "pigeon", x: pg.x, y: pg.y, z: pg.z, h: pg.h, p: pg.p, r: pg.r } : veh === "car" ? { k: car.bus ? "bus" : car.ses ? ((car.boat || sesLit || car.own?.ladUp) ? "ses~" + (car.boat ? "b" : "") + (sesLit ? "l" : "") + (car.own?.ladUp && !car.boat ? "d" : "") : "ses") : car.fire ? (sesLit ? "fire~l" : "fire") : car.van ? (vanLit ? "van~l" : "van") : car.gold ? "gold" : car.hotrod ? "hotrod" : car.own?.carHex ? "car~" + (car.own.carKind | 0) + car.own.carHex.slice(1) : car.own ? "car~o" : "car~m" + (T.cfg?.place === "inv" && !m.roadSurfaceAt ? "u" : ""), x: car.x, y: car.y, z: car.z, h: car.h + (car.spinY || 0), p: car.p, r: car.r + (car.roll || 0) }
       : veh ? { k: plane.heli ? (plane.gold ? "goldheli" : "heli") : plane.gold ? "goldplane" : "plane", x: plane.x, y: plane.y, z: plane.z, h: plane.h, p: plane.p, r: plane.r + (plane.roll || 0) } : null;
-    C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, ses: !!car.ses, boat: !!car.boat, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
+    C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "animal" ? { kind: "animal", animal: an.k, x: an.x, y: an.y, z: an.z, heading: an.h, speed: an.v } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, ses: !!car.ses, boat: !!car.boat, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
     C.reread = () => { Object.assign(R, townPerkRide(rideSettings())); if (BS.raceRide && C.spdK) R.carAccel /= C.spdK; };
     // ---- for the race (townRace): its car and handicap, the power-ups, and changing to the plane and the possum on the way round
     C.raceRide = RR => { BS.raceRide = RR || null; const k = RR ? bsClamp(+RR.hc || 0, 0, 8) : 0;
@@ -81921,7 +82009,8 @@ float anNoise(vec2 p) {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (G.locked) C.goldOut(false, G); if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); swapPick.remove(); cooBtn.remove() /* (both were left behind, hidden, each time) */; for (const e of [deadEl, dizzyEl, cntEl, lobEl, scareEl]) e?.remove() /* (and the dinosaur fight's messages, if they'd shown) */; epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.zoo = zoo;  // (for checks)
+    C.dispose = () => { for (const A of zoo) A.remove(); pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); swapPick.remove(); cooBtn.remove() /* (both were left behind, hidden, each time) */; for (const e of [deadEl, dizzyEl, cntEl, lobEl, scareEl]) e?.remove() /* (and the dinosaur fight's messages, if they'd shown) */; epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // (Rod starts where everyone does. From 3 to 23 December 2026 he was stood on the boat ramp's jetty by Rescue 31. Ash: "Remove spawn rod at boat ramp")
     return C;
@@ -82380,7 +82469,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.whatson?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.whatson?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -82567,7 +82656,7 @@ float anNoise(vec2 p) {
     BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.lands?.dispose(); T.lands = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.lands?.dispose(); T.lands = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
@@ -83258,7 +83347,7 @@ float anNoise(vec2 p) {
   }
   // Explore's parts, each switched on or off on this device by Ash (they were for finding what made an iPhone let go of the
   // stick, 15 November 2026). Read when a town opens.
-  const EX_PARTS = [["traffic", "A few moving cars"], ["animal", "The animal by Norman Road's helicopter"], ["rides", "Cars, planes, helicopter and bus to drive"], ["admin", "Map editing (the pencil)"],
+  const EX_PARTS = [["traffic", "A few moving cars"], ["animal", "The animal behind 11 Norman Road"], ["animals", "Inverloch's kangaroo, dolphin, gulls, koalas and wombats"], ["rides", "Cars, planes, helicopter and bus to drive"], ["admin", "Map editing (the pencil)"],
     ["players", "Other players and the Settings gear"], ["me", "Construction worker view"], ["no6", "6 Beaudesert Road's street detail"], ["bal6", "Number 6's house and balcony concept"], ["home6", "Ash, Arlo and Pandy on Beaudesert Road"], ["qanty", "Inverloch's Qantassaurus"], ["streets", "Street names"], ["places", "Place names on the model"]];
   try { if (!localStorage.getItem("an3d-off-reset-1")) { localStorage.removeItem("an3d-off"); localStorage.setItem("an3d-off-reset-1", "1"); } } catch {}
   const exOff = () => { try { return new Set(JSON.parse(localStorage.getItem("an3d-off") || "[]")); } catch { return new Set(); } };
