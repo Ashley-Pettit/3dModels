@@ -5363,6 +5363,22 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: small things throw no shadow (25 December 2026)
+
+Ash asked what's heavy in Inverloch, then "Do 1 3 4", 1 being "Stop small hand-built bits casting shadows". What the app adds was 228,000 of the 371,000 triangles drawn a second time for shadows.
+
+- **`apply_cast`** in `tools/lidar/model_lidar.py` (model `?v=47`): in each block, a run of joined up triangles under 70 cm across, a bar under about 10 cm wide (a flat strip under 20) and whatever lies within 40 cm of the bare ground
+  (paving, paths, kerbs) go to the end, once, as it's made. The sun's pass stops short of them (`drawRange`, in `onBeforeShadow`). A point of the shadows' picture is 10.7 cm at Medium, so they left specks at most.
+- No more pieces to draw, no more memory, no new shader, and nothing happens mid-game. The things themselves look the same.
+- **Left alone:** anything with an `onMesh`, and *Ultra with high quality shadows* (`anFineShadow`).
+
+| Medium, phone size, average of 9 views in the shops | before | now |
+|---|---|---|
+| triangles drawn for shadows | 371,000 | 274,000 |
+| of them, what the app adds | 228,000 | 130,000 |
+
+Gone if you look for it: the faint shadow of a picket fence, and of a string of lights. Test: `tools/test-inverloch-cast.mjs`.
+
 ## Inverloch: the wheelie bins (24 December 2026)
 
 Ash: "Check the bin colours are correct for Inverloch", "Also bins are inside the concrete in places". Bass Coast Shire has three: dark green with a red lid (landfill), a yellow lid (recycling) and a green lid (food and
@@ -6308,13 +6324,22 @@ Ash: "Add Andy the mechanic a vendor out the front of the mechanic near the post
 
 - **Where:** `T.invMechanic` in `app.html`, beside `T.invPostie`: out the front of L.A. Auto Service, 66 Dixon Street, on the gravel between its parked cars and the street. He's 8 m in from the street's edge, so nobody driving past
   sets him talking, and over 6 m from the parked cars, so Get in the car doesn't come up while you're with him (on a phone it sat on the edge of his card).
-- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both. `hi` is what he says first.
+- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both.
+- **What he says first** (Ash, the same morning: "Make this better, talk about Andy the real mechanic here, then offer to upgrade your car"): `T.invWorkshop`, then the offer, and the five upgrades only once you say yes. It holds only what
+  the business lists about itself (name, address, trade and the number on its shop card). Nothing's been made up about the man: anything more comes from Ash or Andy.
 - **Your pick is kept on the device** (`an3d-perks`, `car`), so it's on your car in either town at the same address. A town with an address of its own (inverloch.prime3d.au) keeps its own.
 - **In a car:** pull up beside him, as in Moorooka. Rescue 31 and the fire truck count as cars too, as the upgrades work on them.
 - **`lift`** on a local is how far what's laid where they stand is over the land: his gravel is 9 cm.
 - **Kept light:** one more person, three small pieces, drawn only within 260 m. Nothing more loads, and nothing new listens.
 
 Tests: `tools/test-inverloch-andy.mjs`. Tried on foot and in a car, Rescue 31 and the fire truck, in a browser at desktop and phone size; not on a phone.
+
+## The postie's letter card, and no photo button (25 December 2026)
+
+- **The letter card** (Ash, a picture of it on his iPhone: "Fix"): Send it and Close sat over the bottom half of the letter. The card (`.bs-letter`) runs down to just above the sticks now, as the mechanic's list does, and only the ×
+  closes it. In every town, and the beta.
+- **A local's name tag hides while their card is open**, as the card says who's talking and the tag slid under the buttons at the top.
+- **Save antialiased photo is gone** from Settings > Ultra effects (Ash: "Remove save anti photo"). The model's `captureStill` is still in the bundle, with nothing calling it.
 
 ## The locals stand on the paving, in their own clothes (25 December 2026)
 
@@ -6358,7 +6383,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
   (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), the front of the arcade's building, all seven shops of it
   (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above), the netball courts and pavilion (`inverloch-netball.mjs`, under "the netball pavilion, and the courts" above), and the skate park's corner and front
-  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came for the Thirsty Camel, the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front, so those are as they were.
+  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front, so those are as they were.
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
@@ -6393,13 +6418,21 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   switch can't turn them off. The seven shops came out 52 m long and the map has 49 between Reilly Street and the empty block, so what's west of the arcade is a tenth narrower than life (`X`). The kerb in the town is a metre nearer the
   shops than the real one, so the verandah is 2.5 m deep at its narrowest, not 3.3. TerryWhite's doors are set back under the corner, so Reilly Street's wall and its noticeboard end 2.8 m further up. Zen Nails Design stands where the town had a general store
   (a guess from Street View). The pharmacy's posters are our own, phone numbers are left off, and the front doors stand open.
+- **The Thirsty Camel, 1A A'Beckett Street** (`inverloch-bottle-shop.mjs`, 25 December 2026, with Ash's two photos of the day before, from across the street): the bottle shop, its drive-through, Barry Plant, the butcher, and the west end of the Esplanade
+  Hotel with its chimney and outside stairs. 26 corners seen in both photos, solved together (2 px), sized by the painted brick's courses. The row and the drive measure 29.7 m where the map has 25.8, so the shop and the drive are drawn a tenth narrower than life
+  and the other two a sixth. Heights and depths are true ones.
+  - **The model has the pub and this row as one building** (9 in `town.json`), which filled the drive in. `outline` gives it a new outline as it's built, without the row and with the drive open: `globalThis.anOutline`, a change to the built model by hand (`anOutline1`, `?v=47`; put
+    it back if the model's rebuilt). `town.json` is as it was, and the old outline is still run through first, or every roof after it would change colour. If the file doesn't load you get the old plain building.
+  - **In `app.html`:** the flat fronts are out of `townModelExtras`, the pub's roof ends in a wall with a small hip over it, there's no parking bay across the drive (`bayRun`), and the kerb drops there (`shopDrive`).
+  - **Guesses:** the yard behind (concrete to the slatted fence, how far it goes behind the shops), the backs and roofs, what's on the shelves, and Barry Plant's and the butcher's windows, which one photo shows at an angle.
+  - **Left out or our own:** the camel, the agents' badge, beer brands and prices (the posters are made up), the cameras, number plates and the people.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
 - **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
   the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
-- **Kept light:** twenty-two pieces to draw however many places there are (132,000 triangles for these twelve, about 6% of what the town draws, and 114,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
+- **Kept light:** twenty-three pieces to draw however many places there are (136,000 triangles for these thirteen, about 6% of what the town draws, and 118,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
-- **The signs share one picture, 2048 by 1024, and it's full** (1,016 of 1,024 rows). One more sign of any size would double it, and the test says so: make others smaller first, or start a second one.
+- **The first picture of signs, 2048 by 1024, is full** (1,016 of 1,024 rows), and the test says so. New places' signs go on a second one, 2048 by 256: put `1` sixth in the sign's entry in `art`, as `inverloch-bottle-shop.mjs` does.
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
 
@@ -6821,19 +6854,35 @@ Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've
 
 ## Moorooka: car parks with bays, kerbs and a way in (25 December 2026)
 
-Twelve car parks people use were bare asphalt, some with cars standing about on it. `tools/moorooka/lots.py` lays them out and checks them, and `moorooka-lots.mjs` draws them: one thing to draw each, no pictures, 14,202 triangles in all on a computer's ground.
+Twelve car parks people use were bare asphalt, some with cars standing about on it. `tools/moorooka/lots.py` lays them out and checks them, and `moorooka-lots.mjs` draws them: one thing to draw each, no pictures, 17,274 triangles in all on a computer's ground and 13,340 on a phone's.
 
-- **Change one in the tool, not in the piece.** `python3 tools/moorooka/lots.py` works them out and writes the numbers into the piece, `--plan <folder>` draws each from above, `--check` only looks. It stops with a list if a bay is off the asphalt, or in a garden, a building, a fence, a tree, a canopy's post, somebody who stands there or another bay; if there's less than 5.8 m to drive in behind one; or if a car can't get to it from the street.
-- **Then the cars:** `python3 tools/moorooka/lots.py --cars`, then `python3 tools/moorooka/versions.py`. The town's own parked cars (`town.json`) go in the bays: 20 moved, and 40 were added at the end of the list. It never takes one out, as a car's look goes by its place in the list. Run it again after anything else moves cars; if nothing has, it changes nothing.
-- **From a picture:** the chemist's (114 to 120 Beaudesert Road) and Moorooka Square's Lyon Street side, from Google's view from straight above laid over the survey's walls. It's marked 2026 but doesn't say when it was taken: before the clinics' wing was built. The accessible bays, the chemist's wheel stops, and the Square's slanted row, raised path, crossing and one-way arrow are all in it. How far west the slanted row goes is a guess: it's in the shade there. **The ward office** (122 Beaudesert Road) is from it too: the pale concrete, the way in at its south end, and one bay's two lines, nose to the road. The second bay, by the palms, is a guess, and no accessible one can be made out.
-- **By rule, as no picture we have shows their bays:** Ampol (345 Beaudesert Road), the 7-Eleven (841 Ipswich Road), Liberty and Subway (1029 Ipswich Road), 102 to 108 Beaudesert Road, Snap Fitness (off Mayfield Road), and the yards behind 148 to 160, 182 to 190, Moorooka Mall and the Willow Hotel. The asphalt's edge, the buildings, the canopies and the ways in are the ground pictures' and the survey's. **The bays, the gardens and which bay is accessible are guesses:** 2.6 by 5.4 m along the edges (6.2 by 2.3 where they're end to end), the accessible one near a door, and none in the four yards. Check them against a picture before trusting them.
-- **102 to 108 is entered off Beaudesert Road,** by the three drives between the buildings. Street View had a fence all along their Pampas Street side (`MOO_LITE`). You go straight through front fences in the game, so driving in doesn't show one that's across a way in. The tool does. **Behind 182 to 190** is the same: a hedge runs down Wall Street's side, so the way in is its south end.
-- **The lines already in the ground pictures** (35 of them, at the chemist's and the Square) are used as they are, and only the missing ones are drawn. They're not quite where the picture has them: 13 at the chemist's belong 0.9 m nearer the shops and 0.85 m further south, and the Square's belong about 2 m nearer Lyon Street. If the ground is painted again, move them and run the tool.
-- **A servo's canopy** has a flat slab under it in the model, up to 20 cm over the ground in places and under it in others. The concrete here goes over the top of whichever's higher, with a ramp half a metre wide all round, so you walk and drive over its edge. The canopies' posts are solid now.
-- **A phone's ground and a computer's are up to 30 cm different** (a 10 m grid and a 5 m one), so it's all drawn again when the ground is swapped, and only then.
-- **Concrete laid here** (a crossing, or the ward office's forecourt) is 3 cm up: you stand on it and the paint goes on top, but the town's own parked cars don't know it's there, so their tyres are 3 cm into it. Stop a crossing at the back of the road's kerb, and put it in `LAID` in `kerb_drops.py`, which lowers the kerb. The ward office's, Snap Fitness's and two ways in over a footpath (the chemist's, and behind 148 to 160) are there now.
-- **Good already, and left alone:** Moorooka Central, the Square's west side with the hotrod, and the yard under the clinics. Behind 193 to 205 there's nothing left to lay out: the shed as it's drawn now covers it. The vet and the childcare centre aren't done.
-- Test: `tools/test-inverloch-moorooka-lots.mjs` (every bay clear, every car straight in one, nothing sunk in the ground, no flicker).
+- **Change one in the tool, not in the piece.** `python3 tools/moorooka/lots.py` works them out and writes the numbers into the piece, `--plan <folder>` draws each from above with where a car can go tinted, `--check` only looks. It stops with a list if a bay is off sealed ground, or in a garden, a hedge, a building, a fence, a tree, a canopy's post, somebody who stands there or another bay; if there's less room behind one than there should be; or if a car can't get to it from the street.
+- **Then, in this order:** `lots.py --cars`, `kerb_drops.py --write` (if a way in moved: its `LAID` has the crossings laid here), `tidy_things.py --write`, `versions.py`. `--cars` puts the town's own parked cars (`town.json`) in the bays: each row gets as many as its `fill`, from the ones round it first, then from a car park that has too many, and only then new ones on the end of the list. It never takes one out, as a car's look goes by its place in the list. If nothing's changed, it changes nothing.
+- **All of it is laid out from pictures now.** Ten were by rule at first. Google's view from straight above, at its closest, was laid over the survey's walls (it's marked 2026, with no date for when it was taken), with Street View beside it. Where each part comes from, and what's a guess, is over it in the tool.
+
+  | Car park | Street View | What's there |
+  |---|---|---|
+  | Liberty and Subway, 1029 Ipswich Road | Aug 2026, side streets Oct 2024 | 18 bays; in from Dexter Street, Ipswich Road and the lane off Michlin Street |
+  | 7-Eleven, 841 Ipswich Road | South Street Sep 2026, Ipswich Road Sep 2024 | 14 bays; in from South Street and twice from Ipswich Road |
+  | Ampol, 345 Beaudesert Road | May and Oct 2024 | two long bays end to end; in from both roads |
+  | 102 to 108 Beaudesert Road | Sep 2026, Pampas Street May 2024 | three yards with palings between; the dentist's has six bays and an accessible one out the front |
+  | The ward office, 122 Beaudesert Road | Sep 2026 | five bays: two to the road, and three to the wall, two of them accessible with a striped strip between |
+  | Snap Fitness and the restaurant, off Mayfield Road | May 2024 | 19 bays |
+  | Behind 182 to 190, off Wall Street | May 2024 | 11 bays behind a hedge in blocks; in at the north end |
+  | Behind 148 to 160, off Wall Street | May 2024 | two yards; two slanted bays |
+  | Behind Moorooka Mall | May 2024 | two yards, nothing painted but the loading bay's yellow lines |
+  | Behind the Willow Hotel | May 2024 | room for three, nothing painted |
+  | The chemist's; Moorooka Square's Lyon Street side | not used | as before: they agree with the closer view |
+
+- **Guesses:** the plants; the westernmost bay by Dexter Street, under a tree; how long the slanted bays behind 148 are, in a wall's shadow; the striped strip between the ward office's accessible bays; where the way in to the Mall's first yard runs, in deep shade; and how far west the Square's slanted row goes.
+- **The town's ground is wrong in places** by a few metres, so concrete or bitumen is laid over it here (`slabs`, `tar`), 3 cm up: grass over the 7-Eleven's South Street side and Liberty's edges, the Ampol's Beaudesert Road crossing 7 m too far north, and ways in that aren't there at the 7-Eleven's corner, by Liberty's steps on Michlin Street and at the south end behind 182 to 190. Those have a garden or a footpath across them now. If the ground's painted again, put those right in it, and take what's laid here off. You stand on what's laid and the paint goes on top, but the parked cars don't know it's there, so their tyres are 3 cm into it.
+- **Cut along the ground's creases.** The ground is flat in each half of a square of a 5 m grid (10 m on a phone). `GROUND` has that grid, and each panel is cut along it first, so it lies flat and there are far fewer pieces. The tool knits the panels together (`knit`), so no dark line shows between two. If the model's grid ever changes, run the tool: a test compares the two.
+- **A servo's canopy** has a flat slab under it in the model, up to 20 cm over the ground in places and under it in others. The concrete here goes over the top of whichever's higher, with a ramp half a metre wide down to the yard. It's one surface with the yard's (`L.high`).
+- **The fences round them** are in `MOO_LITE` (`app.html`), after "round and between the car parks", with the town's other front fences. Little Village has railings and a gate on Pampas Street, and no drive to Beaudesert Road. The hedge on Wall Street ran through the noses of the bays: it's in the piece now, in blocks, where it is.
+- **Not drawn:** the Willow's weatherboard shed, the container and shed behind 148, the 7-Eleven's hire trailers and its air and water, and the grass behind 102. The model stands a canopy's posts round the whole box of its outline (`anCanopy`), so three stand in the open at the Ampol and the 7-Eleven, where the roof is an L.
+- **The lines already in the ground pictures** (35 of them, at the chemist's and the Square) are used as they are, and only the missing ones are drawn. They're not quite where the picture has them: 13 at the chemist's belong 0.9 m nearer the shops and 0.85 m further south, and the Square's belong about 2 m nearer Lyon Street.
+- **Good already, and left alone:** Moorooka Central, the Square's west side with the hotrod, and the yard under the clinics. Behind 193 to 205 there's nothing left to lay out: the shed as it's drawn now covers it.
+- Test: `tools/test-inverloch-moorooka-lots.mjs` (every bay clear, every car straight in one, nothing sunk in the ground, no flicker, no gaps between panels, the grid the model's).
 
 ## Moorooka: kerbs that drop at the driveways (25 December 2026)
 
