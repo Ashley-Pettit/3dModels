@@ -77370,18 +77370,19 @@ float anNoise(vec2 p) {
     // the SES one is on water deep enough for the boat (as boatCheck: half a metre), and not on a deck over it
     let sesLit = false, sesWail = 0, vanLit = false, sesMine = null;  // (the SES lights and siren: sesSet. sesWail: 0 off, 1 the wail, 2 the yelp. vanLit: the wildlife van's, vanLights)
     const sesWet = G => { const w = m.waterAt ? m.waterAt(G.x, G.z) : m.waterLevel?.(); if (!(w > -1e4)) return false; const dk = T.deckAt?.(G.x, G.z); return !(dk != null && dk > w) && w - ground.bed(G.x, G.z) > 0.3; };
-    // ---- the motorbikes (town3d/motorbikes.mjs draws them). By itself one's two shapes, leaning on its stand; with you on it it's a set of pieces of its own, made as you get on and kept for next
-    // time; and in water deep enough for a car to be a boat it's a jet ski, made the first time it's wet
+    // ---- the motorbikes (town3d/motorbikes.mjs draws them). By itself one's two shapes, leaning on its stand; with you on it it's a set of pieces of its own; and in water deep enough for a car to
+    // be a boat it's a jet ski. Both of those are made as you get on and kept for next time, so nothing's made while you ride (the sticks)
     let motoOn = null;
     const motoMine = k => { const jacket = TOWN_OUTFITS[townPerks().look?.top]?.[1] || "", key = k + jacket; if (motoOn?.key === key) return motoOn; motoOff(true);  // (your jacket's the colour of a shirt you've bought, if you're wearing one)
       const L = T.motoKit.riding(k, jacket || undefined); return motoOn = { key, n: L.length, parts: m.addParts(L.map(q => ({ ...q, matrix: NONE.slice() }))) }; };
     const motoOff = (gone = false) => { if (!motoOn) return; if (!gone) return hideAll(motoOn.parts, motoOn.n); try { motoOn.parts.remove(); } catch {} motoOn = null; };
+    const motoSki = G => { if (G.ski) return; const L = T.motoKit.ski(G.moto); G.sinks = L.sinks; G.ski = m.addParts(L.map(q => ({ ...q, matrix: NONE.slice() }))); };
     const motoShow = G => { const kit = T.motoKit, mine = car?.own === G, away = !!G.takenBy, wet = !away && (mine ? !!car.boat : sesWet(G)); G.wet = wet;
       if (away || wet || mine) hideAll(G.parts, 2); if (G.ski && !wet) hideAll(G.ski, 3); if (away) return;
-      if (wet) { const t = performance.now() / 1000, still = mine ? bsClamp(1 - Math.abs(car.v) / 12, 0.25, 1) : 1; if (!G.ski) { const L = kit.ski(G.moto); G.sinks = L.sinks; G.ski = m.addParts(L.map(q => ({ ...q, matrix: NONE.slice() }))); }
+      if (wet) { const t = performance.now() / 1000, still = mine ? bsClamp(1 - Math.abs(car.v) / 12, 0.25, 1) : 1; motoSki(G);
         M.compose(V.set(G.x, G.y - G.sinks + Math.sin(t * 2.1 + G.x) * 0.05 * still, G.z), Q.setFromEuler(E.set((mine ? -bsClamp((car.v || 0) / 90, -0.04, 0.13) : 0) + Math.sin(t * 1.7) * 0.02 * still, G.h, (mine ? (car.lean || 0) * 0.55 : 0) + Math.sin(t * 1.6 + G.z) * 0.03 * still, "YXZ")), ONE); const W = M.elements.slice(); for (let i = 0; i < 3; i++) G.ski.setMatrix(i, i < 2 || mine ? W : NONE);
         if (!mine) return; }
-      else { M.compose(V.set(G.x, G.y + (mine ? 0.06 * (1 - Math.cos(car.lean || 0)) : 0), G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); if (!mine) { for (let i = 0; i < 2; i++) G.parts.setMatrix(i, M.elements.slice()); return; } }  // (over on its side it's on the edge of its tyres, not the middle)
+      else { if (mine) motoSki(G); M.compose(V.set(G.x, G.y + (mine ? 0.06 * (1 - Math.cos(car.lean || 0)) : 0), G.z), Q.setFromEuler(E.set(-G.p, G.h, G.r, "YXZ")), ONE); if (!mine) { for (let i = 0; i < 2; i++) G.parts.setMatrix(i, M.elements.slice()); return; } }  // (over on its side it's on the edge of its tyres, not the middle)
       const on = motoMine(G.moto); kit.pose(G.moto, M.elements.slice(), { steer: car.steer, front: G.front, rear: G.rear, up: wet ? 0 : car.up, lean: car.lean, tuck: car.tuck, brake: !!car.brk, wet }).forEach((e, i) => on.parts.setMatrix(i, e)); };
     // where one's left: down on its stand, the way the ground slopes
     const motoPark = G => { const [y, p, r] = lie(G, 0.7, 0.3); G.y = y + 0.004; G.p = p; G.r = r; showOwn(G); };
