@@ -58,6 +58,15 @@ test("no shop's card is out of reach behind another's front", () => { const P = 
   const hidden = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l; return [1, 2, 3, 4, 5, 6, 7, 8, 9].some(k => { const q = P.find({ x: x0 + ux * l * k / 10 + uz * 4.5, z: z0 + uz * l * k / 10 - ux * 4.5, y: 1.6 }, [-uz, 0, ux])?.f.s; return q?.n === s.n && q.a === s.a; }); }));
   assert.deepEqual(hidden.map(s => s.n), []); });  // (Ampac's was, behind Greg's Office Furniture: 25 December 2026)
 
+test("the yellow button suits what each business is, in both towns, and there's none where it'd be odd", () => { const says = n => S.asks(shop(n)), all = [...S.SHOPS, ...L];
+  for (const [n, t] of Object.entries({ "Roo Kitchen & Bar": "Order a coffee", "Domino's": "Order a pizza", "Kingz Barbershop": "Book a haircut", "Moorooka Motel": "Book a room", "Motorama Toyota": "Buy a car", "GM Smash Repairs": "Get a dent fixed", "Snap Laundromat": "Do your washing", "Moorooka Community Centre": "Hire the hall" })) assert.equal(says(n), t + " in real life", n);
+  for (const n of ["Zeitoon", "Slipstream", "Hiker Brewing Co."]) assert.equal(says(n), S.BOOKING, n);
+  // schools, childcare, funerals, churches, drink and tobacco, tests, banks, petrol, the councillor, and what only sells to the trade
+  const odd = /school|childcare|kindergarten|funeral|church|mosque|bottle shop|tobacconist|pathology|stoma|\bbank\b|petrol|servo|councillor|office$|fire (brigade|alarm)/i; for (const s of all) if (odd.test(s.k || "") && !/swim/i.test(s.k)) assert.equal(S.asks(s), "", `${s.n}: ${s.k}`);
+  for (const n of ["Moorooka State School", "Guardian", "Tony Hollands Funerals", "QML Pathology", "Moorooka Ward Office", "Petal Peddlers", "Commonwealth Bank", "Helios Brewing Co"]) { assert.ok(shop(n), n); assert.equal(says(n), "", n); }
+  for (const s of all) if (S.asks(s)) assert.ok(s.w || s.p, s.n); const used = new Set(all.map(s => S.asks(s))); assert.deepEqual(S.ASKS.filter(q => !used.has(q[1])).map(q => q[1]), [], "a line nothing uses");
+  assert.equal(/inverloch-shops\.mjs\?v=(\d+)/.exec(src.slice(src.indexOf("import {")))[1], /inverloch-shops\.mjs\?v=(\d+)/.exec(app)[1], "both towns load the same card"); });
+
 test("the app loads it, puts hours on the doors, and it adds no touch listeners", () => { for (const w of ["moorooka-shops.mjs?v=", "shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS })", "details.doorOf(s, f)", "details?.doorPart(doors, I)"]) assert.ok(app.includes(w), w); assert.doesNotMatch(src, /touch(start|move|end)|pointer(down|move|up)/);
   const doors = FRONTS.flatMap(f => f.shops.map(q => M.doorOf(q, f))).filter(Boolean); assert.ok(doors.length > 12 && doors.every(d => M.plateLines(d.D).length)); });
 
