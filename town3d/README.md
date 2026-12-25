@@ -7583,3 +7583,16 @@ corner of the west green, the paths and the shelters' floors: a fifth of the pla
 
 - **Levelling land in `height.png` isn't enough by itself.** Anything laid at a height of its own needs a piece in `SITES` as well, or a phone shows the lawn through it. Look at it on Medium before calling it done.
 - **`tools/inverloch/land.mjs`** has the land as the model does, on High and on Medium, for a test to ask: `LANDS.Medium(x, z)`. `tools/test-inverloch-bowls-land.mjs` uses it, and it agrees with the running town to the millimetre.
+
+## Inverloch: the homes in the village off Ullathornes Road (26 December 2026)
+
+The town's list of buildings is older than the village on Julia, Belinda and Nadia Streets. It had seven of what stood there before, a dozen of the village's 49 homes, and one of those out in the corner of Nadia Street with its
+verandah over the road. They're all in now, where they are.
+
+- **`tools/inverloch/village_homes.py`** holds them, measured off the satellite picture beside the town's own streets (which agree with it to 30 cm), and puts them in `town.json` (`houses`), their drives in `inverloch-driveways.json`
+  (`village`), and the 35 trees that stood on their spots in a line of `app.html`. Two homes under one roof are one. Running it again changes nothing. No picture is in the repo.
+- **Guessed:** the colour of the walls, where a drive meets the house, and that they're all single storey.
+- **The list's order matters.** The model throws its dice for a house (its door, its windows' lights, whether it has a verandah) by its number in the list. So the eleven old ones there were used again and the rest went on the end:
+  nobody else's house changed. A home with no room for a verandah was given a number that doesn't get one (`porch`, which is the model's own dice).
+- The town draws those streets a metre wider than they are, and some of the homes stand right on them, so a wall that was within 1.3 m of a street comes in that far.
+- **What it costs:** 38 more houses in the town's 6,346, and 41 drives, all in pieces that are there already, so no new draws. A phone standing in the village draws about 1% more, and nothing more anywhere else.
