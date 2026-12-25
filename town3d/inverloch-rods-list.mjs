@@ -25,7 +25,7 @@ import * as thompson from "./inverloch-thompson.mjs?v=2";
 import * as airfield from "./inverloch-airfield.mjs?v=3";
 import * as police from "./inverloch-police.mjs?v=2";
 import * as beachBox from "./inverloch-beach-box.mjs?v=2";
-import * as tennis from "./inverloch-tennis.mjs?v=2";
+import * as tennis from "./inverloch-tennis.mjs?v=3";
 import * as rainbow from "./inverloch-rainbow-park.mjs?v=1";
 
 export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow };
