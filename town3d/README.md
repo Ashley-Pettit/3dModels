@@ -107,7 +107,13 @@ Ash's iPhone closed Inverloch, then opened a 17-day-old copy of the page (`bd456
 (`checkBuild`) did hear of the newer version, but the town was open by then, and a town never reloads mid-game. So a small script at the top of
 each page (`STALE_GUARD` in `build.py`) asks `version.json` straight away and goes to the live page if that was built later (`at`, and the
 `an-at` meta). It acts only while the loading screen is up, once for each version, and keeps the rest of the address (an invite link). `sw.js` tries the
-live page before its saved copy even when the phone says it's offline. Where the phone kept the old copy isn't known.
+live page before its saved copy even when the phone says it's offline.
+
+**Where the old copy comes from (25 December 2026, Ash: "Y loading old model occasionally?").** The iPhone's own browser store. WebKit "never
+revalidate[s] in the case of a history navigation" (`NetworkCache.cpp`): a tab the phone closed and reopens gets the page it kept, whatever its age. Copies
+kept before 24 December have no `STALE_GUARD`, so they stayed old. `sw.js` (`rescue`) now sends those to the live page: every page asks `version.json` with
+`&g=1`, so one asking without it while its model loads is an old copy. **Keep the `&g=1` on every `version.json` a page asks for**, or that page is
+taken for an old one and loads twice.
 
 ## Moorooka close up
 
@@ -4956,6 +4962,21 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Inverloch: quiet sounds round town (25 December 2026)
+
+Ash: "Add subtle noises around Inverloch relevant to surroundings, like netball, footy, stake park. Keep it lightweight and not loud." `town3d/inverloch-town-sound.mjs`, made the same way as the beach's.
+
+- **What there is:** the footy (kicks, marks, the whistle after a goal, a murmur from the boundary), the netball (hands on the ball, the bounce, a few claps, the centre's whistle), the skate park (wheels over the joins, a pop
+  off the box and a clack down), the scouts' fire, bowls clicking on the greens, halyards tinkling at the yacht club, cups outside Inlet and the bakery, and sparrows in four big trees. Nobody talks or shouts.
+- **It follows the games you can see** (`T.players`): a thump is a kick, and the wheels are as loud as the kid is quick. The rest come round now and then, the bowls, cups and sparrows by day only.
+- **Light:** no files, nothing downloaded or decoded. Made once, between thumbs. Two loops of hiss while you're by the games or the fire and none otherwise, and short notes that let themselves go. It works things out 20 times a
+  second. Nothing plays in the main street.
+- **Not loud:** `LEVEL` turns all of it up or down, and `REACH` says how far each gets (26 m for the fire, 170 for a kick). Out of a phone's speaker the loudest moment beside any of them is under the small waves on the
+  inlet. Half that in a car, less again in a race or the boss fight, and it falls away as you fly up.
+- **The switch:** Settings, Time and graphics, Town sounds (`an3d-inv-sounds`).
+
+Tests: `tools/test-inverloch-town-sound.mjs`. To hear it apart from the game, give `makeTown` an `OfflineAudioContext`.
+
 ## People with arms and legs (23 December 2026)
 
 Ash: "can you add arms and legs to the people. some missing legs".
@@ -6050,17 +6071,26 @@ straight line. The tables and umbrellas at Inlet Fish & Chips aren't solid.
 **`inverloch-model-v78-13cee243.js?v=34`** is patched by hand (rebuilding from source loses it, so put it back): `anGroundStep1`, `anLife1`, `anStand1`, `anResit1`, `anPeople1` and `anLines1`.
 `node --test tools/test-inverloch-stand-on-top.mjs` looks for them.
 
-## Inverloch: a house for sale you can walk into (23 December 2026)
+## Inverloch: a house for sale you can walk into (23 December 2026; its inside made up since 25 December 2026)
 
-Ash: "With the houses that are for sale use photos to do the inside of just one house". It's **1 Albatross Drive**, one of the four listings he'd sent: single storey, with a floor plan and 50 photos.
+Ash, 25 December 2026: "With the house you can walk in in Inverloch, move rooms around, make it a nicely styled house but not the real thing. Put up a sign on a wall stating for privacy reasons this is not
+the real inside of this house." It's **1 Albatross Drive**, the example of a house in high detail.
 
 - **`town3d/inverloch-open-house.mjs`** is the whole house: `WALLS` (each with its doors and windows), `ROOMS`, `SOLID` (what you can't walk through) and the furniture, in metres from its own south front corner.
-  The plan on its listing gives the walls to 10 cm or so; the rest is drawn by hand after looking at the photos. **No photo, plan or logo is in it**, and what's the family's own is left out: the children's rooms
-  have a plain bed and a shelf. Its card says it's open (`T.openHouse.address`). **If it sells,** take it off `sales.csv` as usual; a test then says so. Take the word off the card with it, and the OPEN board.
+  **The inside is not the real one, and must stay that way:** the rooms, their sizes, the walls between them and everything in them are made up. Take nothing for it from a listing's plan or photos, and put in no alarms,
+  cameras or locks. The outside is the house's own, as seen from the street, so its windows and outside doors are where they are. The sign (`SIGN`) hangs in the entry and again straight ahead of the front door.
+  Its card says it's the example (`T.openHouse.address`). **If it sells,** take it off `sales.csv` as usual; a test then says so. Take the word off the card with it, and the OPEN board.
+- **Contacting the agent** (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent"): Call, Text (a mobile), Email or Enquire, and Website, under who it's listed with. `CONTACTS` in
+  `inverloch-sales.mjs`, by agency, with `OWN` for a listing whose agent is someone else. Office details where there are any, no names, nothing for a private seller. Moorooka's list doesn't say who each is with, so
+  its cards have the listing only.
+- **The two offers on every for sale sign's card** (`inverloch-sales.mjs`, so Moorooka's signs too). Ash: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers
+  email to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority." The first goes to the front of the example house (in Moorooka it opens Inverloch there). The second asks owner or licensed
+  agent, a name, the agency and licence number, and a tick for the declaration that authorises **the real house, inside and out** (Ash: "If they authorise we will make the real house"), then opens the person's own email app with it all written (`email`). **They press Send:** the site has no server that can send email, and nothing
+  typed is kept or sent anywhere else. The price is `PRICE`; take "Currently free" out of `cost` and `email` when it isn't.
 - **The ground:** `tools/inverloch/open_house.py` levels it. The block climbs 85 cm, front to back, and below High the town's heights are only every 20 m, so moving those can't make a floor. It adds a finer patch
   (`fine` in `town3d/wider/town.json`, as Eagles Nest's cliffs have), the same at every quality. **Run it again after `tools/inverloch/wider/build.py`**, which writes that file afresh.
 - **Light:** the inside is lit evenly (`unlit`), as with the lights on, so it's bright by day and glows at night. Nothing in it casts a shadow. It's drawn within 70 m; from further off the windows are plain dark glass. Built once as the
-  town opens: about 20,000 triangles in four parts, under 1 MB, no pictures, nothing fetched later.
+  town opens: about 26,000 triangles in five parts, 1.2 MB, one small picture drawn on the spot (the sign), nothing fetched later.
 - **On foot indoors** (`T.openHouse.holds`): 0.4 of the usual pace, eyes at 1.7 m, a small hop, first person only, the view starts at 10 cm and you can get within 30 cm of a wall (`bsRoom`, `bsNearWall`), since the doorways are 90 cm.
   `slide`'s `round` (`src/explore/collision.mjs`) goes round a doorway's corner where it used to stop dead. The "stuck" helper is left out in there: it thought you were inside the walls and threw you across the house.
 - **Tests:** `tools/test-inverloch-open-house.mjs` walks from the footpath into every room at 35 cm off the walls, and checks there's nowhere you can get into a wall.
@@ -6076,7 +6106,7 @@ because it was taken as the ground behind the wall and walked at in a straight l
   taken along to the doorway if it's within half a metre (`bsToDoor`). Up against a wall in there you're no longer taken for stuck (`bsUnstick`).
 - *The view* opens out to 54 degrees across on a phone held upright (it's 37 in the street), coming on over the last 2 m to a door (`bsHouseLens`, `wide`).
 - *Pace* indoors: 3.6 m/s with the stick or a tap, 2.8 with the keys, 6.1 with Shift.
-- The laundry had no wall to the garage, and brick on the inside of its wall to the kitchen. Walls that face different ways are further apart in shade, so corners and doorways show.
+- Walls that face different ways are further apart in shade, so corners and doorways show.
 
 ## Inverloch: a clear way along A'Beckett Street, from the fish and chip shop to the dentist (24 December 2026)
 
@@ -6114,6 +6144,8 @@ Keep it low memory", then "They don't need to play properly".
 - **Two kids at the skate park next door** (Ash, 25 December 2026: "Add a couple of kids staking at stake park. Keep simple for memory"): `inverloch-skaters.mjs`, put in by the same file. Each rolls to and fro on one line between two ramps, as fast as the height it has left
   to climb allows (`KIDS`: `E` is how high it has the speed for). The ramps' heights are read once, as the town opens, off what you'd walk on (`lane`, 860 spots, about 20 ms on a computer without a graphics chip). About 72 KB, six draws, no pictures, no listeners; worked out 30
   times a second within 150 m. In helmets and plain clothes, and nobody in particular. They go through you: nothing about them is solid.
+- **Scouts round the fire** (`inverloch-campfire.mjs`; Ash, 25 December 2026: "Add scouts near the scout hall"): five scouts and their leader at the pit the hall's own file draws, made and drawn the same way as the skating kids, and only worked
+  out with you within 90 m. Three toast marshmallows, two sit on the log, and the leader waves once you're within 9 m. No badges or emblems. Guesses: the scarf's colours, and the fire (Rod's photos have an empty pit).
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
   the nearest open country to the shops: clear for 380 m ahead of it, rising 1 in 100. The oval is off the golden plane's and helicopter's random spots too (`roam`; the paddock behind has it), and the players
   no longer go round where it stood.
@@ -6899,3 +6931,18 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
+
+## Who made the artworks (25 December 2026)
+
+Ash: "Are the pictures by the rotary clock the real ones? Can we legally add the real ones? If clicked within 2m please show the artists name", then "If any artwork around moorooka is
+clicked plz credit the artist, like on the local coffee shops businesses mural".
+
+- **No, and not without asking.** The clock's pictures were made up. The real ones are eight glass tile murals made from local artists' paintings. Section 65 of the Copyright Act lets you
+  draw a sculpture or a work of craft that's always on show in public; [Arts Law](https://www.artslaw.com.au/art-law/entry/without-my-permission-photographing-public-sculptures/) says it doesn't
+  cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
+- **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
+  Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
+- **The card** (`artworks.mjs`): tap one from within 2 m (`NEAR`) on foot. It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+  Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat. Moorooka: the signal box outside 139 Beaudesert Road.
+- **Not in it, as nobody's named for sure:** the environment centre's tree, fish and flower pieces. In Moorooka the other painted signal boxes aren't drawn yet.
+- Test: `tools/test-inverloch-artworks.mjs`.
