@@ -1,12 +1,12 @@
 // The back of the fire station, off Bolding Place (Rod's list, 24 December 2026, with eight photos he took there that day). It was two blank iron walls, a small tower in the wrong place, and
 // an asphalt car park of made-up cars. The concrete drive with the brigade's bays up one side, the lattice tower, the three red doors at the back of the engine bays, the white office over its
-// block store, the concrete shed with the generator beside it, and what stands along the drive: the RSL's hall over the cream fence, and two pairs of brick units over the palings.
+// block store, the concrete shed with the generator beside it, and two pairs of brick units over the palings along the drive. (The RSL, over the cream fence, is inverloch-rsl.mjs.)
 //
 // The front of the station is in inverloch-abeckett-top.mjs, and this keeps its measure: u is metres east along A'Beckett Street, v metres back from it (north). Sizes were worked out from
 // seven of the photos lined up with each other (to about 2 px in 1600). Explore's hills are half as high again as life, so the drive falls away faster than it does, and the yard stands up to a
-// metre over the RSL's side of the fence. The RSL and the units are only seen from the drive in the photos: their other sides are plain, and guessed.
+// metre over the RSL's side of the fence. The units are only seen from the drive in the photos: their other sides are plain, and guessed.
 import { line, four, inside, clear } from "./inverloch-kit.mjs?v=8";
-import { at, uv, floor28 } from "./inverloch-abeckett-top.mjs?v=5";
+import { at, uv, floor28 } from "./inverloch-abeckett-top.mjs?v=6";
 export { at };
 
 const P = (...q) => q.map(p => at(...p));
@@ -14,19 +14,18 @@ const P = (...q) => q.map(p => at(...p));
 export const BACK = 19.96, OFFICE = [16.42, 24.52, 26.3], SHED = [16.4, 25.09, 30.34, 35.52], TOWER = [10.64, 38.15, .58], DOORS = [[15.47, 11.87], [10.93, 7.14], [6.17, 2.3]];
 // the drive: from its kerb on the west to the cream fence on the east, and the palings beyond the garden
 export const KERB = 1.5, END = 80.66, EAST = v => 12.75 - (v - 35.5) * .0076, PALE = v => .95 - (v - 21.7) * .0152;
-export const RSL = [13.45, 22.3, 41.2, 62.5], UNITS = [[-14.2, -3.6, 41.6, 51], [-14.6, -5.5, 57, 70.5]];
-const MID = { rsl: [-345.75, -437.1], a: [-372.5, -436.9], b: [-371.4, -453.7] };
+export const UNITS = [[-14.2, -3.6, 41.6, 51], [-14.6, -5.5, 57, 70.5]];
+const MID = { a: [-372.5, -436.9], b: [-371.4, -453.7] };
 export const gone = (x, z) => Object.values(MID).some(([a, b]) => Math.hypot(x - a, z - b) < 2);
 const rect = (a, b, c, d) => P([a, c], [b, c], [b, d], [a, d]);
 const YARD = P([.3, BACK], [16.4, BACK], [16.4, 35.5], [12.9, 80], [-.2, 80]);
-export const noPeople = (x, z) => [YARD, rect(...RSL), rect(...SHED), ...UNITS.map(([a, b, c, d]) => rect(a, b + 1.2, c - 1, d))].some(r => inside(r, x, z));
-export const clearings = [...clear(P([.9, 20.1], [16.3, 20.1], [16.3, 35.6], [12.6, 80.72], [.1, 80.72])).map(c => ({ ...c, roads: true })), ...clear(P([13, 40], [23, 40], [23, 74.5], [13, 74.5]), MID.rsl), ...clear(rect(-14.6, -1, 40.4, 52), MID.a), ...clear(rect(-15, -3, 55.4, 71), MID.b)];
+export const noPeople = (x, z) => [YARD, rect(...SHED), ...UNITS.map(([a, b, c, d]) => rect(a, b + 1.2, c - 1, d))].some(r => inside(r, x, z));
+export const clearings = [...clear(P([.9, 20.1], [16.3, 20.1], [16.3, 35.6], [12.6, 80.72], [.1, 80.72])).map(c => ({ ...c, roads: true })), ...clear(rect(-14.6, -1, 40.4, 52), MID.a), ...clear(rect(-15, -3, 55.4, 71), MID.b)];
 
 export const art = {
   sign: [1.15, .8, 130, (g, w, h, { box, text }) => { box("#c9d3d9", 0, 0, w, h); g.strokeStyle = "#b8606a"; g.lineWidth = 1.5; g.strokeRect(w * .03, h * .04, w * .94, h * .92); ["C.F.A", "PARKING", "ONLY"].forEach((t, i) => text(t, w / 2, h * (.22 + i * .22), h * .22, w * [.36, .68, .4][i], "#b03a44", { weight: 600 })); text("NO PUBLIC PARKING", w / 2, h * .87, h * .115, w * .84, "#33424f", { weight: 500 }); }],
   tower: [.82, .4, 90, (g, w, h, { box, text }) => { box("#d8b429", 0, 0, w * .47, h); g.strokeStyle = "#1b1b1b"; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .235, h * .2); g.lineTo(w * .37, h * .68); g.lineTo(w * .1, h * .68); g.closePath(); g.stroke(); text("!", w * .235, h * .52, h * .3, 0, "#1b1b1b"); text("CAUTION", w * .235, h * .85, h * .16, w * .36, "#1b1b1b"); box("#d5dadc", w * .52, 0, w * .48, h); g.strokeStyle = "#b8323a"; g.lineWidth = 3; g.beginPath(); g.arc(w * .76, h * .42, h * .24, 0, 6.3); g.moveTo(w * .69, h * .26); g.lineTo(w * .83, h * .58); g.stroke(); text("NO ENTRY", w * .76, h * .85, h * .16, w * .36, "#8a2a30"); }],
   paint: [1.6, 2.05, 56, (g, w, h, { rnd, text }) => { text("C F A", w * .52, h * .07, h * .13, w * .4, "#c9a13a"); text("NO", w * .45, h * .66, h * .22, w * .38, "#d3a22c", { weight: 900 }); text("PARKING", w * .5, h * .9, h * .22, w * .98, "#cf9f30", { weight: 900 }); g.globalCompositeOperation = "destination-out"; for (let i = 0; i < 160; i++) g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 2); g.globalCompositeOperation = "source-over"; }, true],
-  rsl: [2.1, .42, 90, (g, w, h, { box, text }) => { box("#b9c3cb", 0, 0, w, h); g.strokeStyle = "#5b7694"; g.lineWidth = 2; g.strokeRect(w * .015, h * .07, w * .97, h * .86); text("INVERLOCH R.S.L", w / 2, h * .54, h * .62, w * .9, "#3a5f8c", { weight: 900 }); }],
 };
 
 export function build(K, T, m) {
@@ -107,18 +106,8 @@ export function build(K, T, m) {
   { K.lay("bark", P([PALE(37), 37], [KERB, 37], [KERB, 73.8], [KERB - .5, 76.4], [PALE(76), 76.6])); K.edge(P([PALE(36.9) + .1, 36.9], [KERB - .06, 36.9], [KERB - .06, 73.8], [KERB - .7, 76.4]), .14, .24, 0x96938a); K.fence(P([PALE(21.75), 21.75], [PALE(77.6), 77.6]), { kind: "paling", h: 1.72, hex: 0x716c64, post: 0x57524b, step: 2.45 });
     const n = small ? 16 : 26; for (let i = 0; i < n; i++) { const v = 38.3 + i * 34 / n + K.rnd() * .7, u = .8 + K.rnd() * .55; { const [x, z] = at(u, v); K.leaves(x, ground(x, z) + .2, z, .5 + K.rnd() * .16, .34 + K.rnd() * .1, [0x625c36, 0x545a33, 0x6e6240][i % 3], { n: 6, rough: .2 }); } K.tussock(...at(u, v), .7 + K.rnd() * .3, .8 + K.rnd() * .3, [[0x6f6b3f, 0x8a7a48], [0x5f6a3c, 0x7f7a4a], [0x8d7b4c, 0xa08c5a]][i % 3], 20); } }
 
-  // ==== the RSL's hall over the fence: a cream gable to the street, solar panels on its near side, a lower part behind with a small gable of its own
-  { const [u0, u1, v0, v1] = RSL, y = S(12.6, 56), um = (u0 + u1) / 2, vb = 49, E = 2.1, R = 4.3, C = 0xb5b3a0, TR = 0x3d444b, RF = 0x9ca8b2, low = Math.min(land(u0, v1), land(u1, v1)) - y - .4;
-    const N = K.on(at(u1, v1), at(u0, v1), y), L = N.L, win = (a, b, c = .8, d = 1.8) => ({ at: [a, b, c, d], d: .08, jamb: TR, glass: { bar: 0x5a636a, w: .05, cols: [.5] } }); N.wall("plain", C, [[0, low], [L, low], [L, E], [L / 2, R - .12], [0, E]], [win(1.4, 3), win(5.8, 7.4)]); ribs(N, .1, L - .1, low + .3, E, .3, 0x9b998a, [[1.35, 3.05, .75, 1.85], [5.75, 7.45, .75, 1.85]]); N.pic("rsl", 3.75, 5.55, 2.35, 2.71, .035);
-    const s = K.on(at(u0, vb), at(u1, vb), y); s.skin("plain", 0xa9a898, [[0, 0], [L, 0], [L, E], [L / 2, R - .12], [0, E]]); const W = K.on(at(u0, v1), at(u0, v0), y), Q = K.on(at(u1, v0), at(u1, v1), y); W.skin("plain", 0x9a9a8d, [[0, low], [W.L, low], [W.L, E - .1], [0, E]]); ribs(W, 0, W.L, .2, E - .1, .3, 0x84857a); Q.wall("plain", 0xa3a291, [[0, low], [Q.L, low], [Q.L, E], [0, E - .1]], [win(2, 3.6), { at: [6.6, 8.6, land(u1, 48) - y + .05, land(u1, 48) - y + 2.2], d: .1, jamb: TR, glass: { bar: 0x5a636a, w: .06, cols: [.5], rows: [.8] } }, win(11, 12.8), win(15.5, 17.3)]);
-    K.gable(N, { u0: 0, u1: L, ur: L / 2, o0: vb - v1, o1: 0, he0: E + .1, hr: R, over: [.38, .4, .3], hex: RF, trim: TR, under: 0x7a7f80, t: .12, gutter: 0x4a5259 });
-    // the panels: two rows of ten down the side you see from the drive
-    { const T0 = (d, v, up = .07) => { const [x, z] = at(um - d, v); return [x, y + R - d * (R - E - .1) / (L / 2) + up, z]; }; for (const [d0, d1, a, b] of [[.75, 2.05, 50.4, 61.6], [2.2, 3.5, 51.8, 61.6]]) { const n = Math.round((b - a) / 1.05); K.quad(K.solid, T0(d0, a, .05), T0(d0, b, .05), T0(d1, b, .05), T0(d1, a, .05), rgb(0x8d979e)); for (let i = 0; i < n; i++) { const p = a + (b - a) * i / n + .03, q = a + (b - a) * (i + 1) / n - .03; K.quad(K.solid, T0(d0 + .04, p), T0(d0 + .04, q), T0(d1 - .04, q), T0(d1 - .04, p), rgb(0x56657a)); } } }
-    // the part behind it
-    const B = K.on(at(u0, v0), at(u1, v0), y); B.wall("plain", 0xa9a898, [[0, low], [L, low], [L, E - .1], [0, E - .1]], [win(1, 2.4), win(6.6, 8)]); K.plate([B.X(-.35, .35, E - .02), B.X(L + .35, .35, E - .02), B.X(L + .35, v0 - vb, E + .12), B.X(-.35, v0 - vb, E + .12)], RF, { t: .16, edge: TR, under: 0x7a7f80 });
-    { const F = K.on(at(16.1, v0 + .3), at(20, v0 + .3), y); F.skin("plain", 0xb5b4a4, [[0, E], [3.9, E], [1.95, E + 1.05]]); K.gable(F, { u0: 0, u1: 3.9, ur: 1.95, o0: v0 - vb + .1, o1: 0, he0: E + .1, hr: E + 1.15, over: [.25, .25, 0], hex: RF, trim: TR, t: .1, gutter: TR }); } K.pole(...at(14.9, 46.6), y + E, y + E + .75, .2, 0x7f8a8c); K.pole(...at(14.9, 46.6), y + E + .75, y + E + 1.05, .3, 0x5f7476); K.box(at(14.6, 48.2), A, 1.5, .9, 1, y + E, 0x565f66); K.wallIn(rect(...RSL)); }
-  // what grows over the fence: the fig by the shed, and a row of grey-green bushes down at the street
-  { const leafy = (u, v, r, h, up, hex, s) => { const [x, z] = at(u, v), g = S(EAST(v), v); K.leaves(x, g + up, z, r, h, hex, { sprays: s, rough: .24 }); }; leafy(13.7, 39.9, 1, .75, 1.75, 0x4a6b36, 14); leafy(14.5, 40.4, .8, .7, 1.5, 0x425f31, 10); leafy(13.3, 38.6, .65, .5, 1.6, 0x55753d, 8); for (let i = 0; i < 6; i++) leafy(13.5 + K.rnd() * .3, 64.2 + i * 1.75, 1.05 + K.rnd() * .2, .85, 1.45 + K.rnd() * .2, [0x5f6a4a, 0x566140][i % 2], 7); }
+  // what grows over the fence: the fig by the shed (the RSL's hedge is in inverloch-rsl.mjs)
+  { const leafy = (u, v, r, h, up, hex, s) => { const [x, z] = at(u, v), g = S(EAST(v), v); K.leaves(x, g + up, z, r, h, hex, { sprays: s, rough: .24 }); }; leafy(13.7, 39.9, 1, .75, 1.75, 0x4a6b36, 14); leafy(14.5, 40.4, .8, .7, 1.5, 0x425f31, 10); leafy(13.3, 38.6, .65, .5, 1.6, 0x55753d, 8); }
 
   // ==== two pairs of brick units over the palings: maroon roofs, cream balconies at the near corner, a skirt of roof round the ground floor
   for (const [u0, u1, v0, v1] of UNITS) { const y = Math.max(land(u1, (v0 + v1) / 2), land(u1 - 3, v0 + 2)) + .12, BR = 0x4d3a33, RO = 0x8a545d, CR = 0xb3a78e, H = 5.35, F2 = 2.75, vb = v0 + 5.2, ue = u1 - 1.35, w = (a, b, c, d, n = 2) => ({ at: [a, b, c, d], d: .08, jamb: CR, glass: { bar: CR, w: .06, cols: Array.from({ length: n - 1 }, (_, i) => (i + 1) / n), hex: 0x4a545b, low: 0x23282c } });
