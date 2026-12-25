@@ -14078,6 +14078,10 @@ const handle = async (m, post) => {
         }; } });
       return H; };
     const handles = [];
+    // The pictures painted for this town (its signs, windows and doors, 200 MB of them in Moorooka) are emptied as it closes. Safari's engine kept those of every town after the first, each time Moorooka started
+    // again, though nothing on the page could see them any more: a picture 0 wide takes nothing (25 December 2026). One that the next town uses again says so itself (kept). Not in Inverloch or Logan, where some
+    // belong to the weather's own scene, which stays
+    const painted = [], noted = new WeakSet(); const note = parts => { if (cfg.place === "moo" && Array.isArray(parts)) for (const q of parts) { const c = q?.map; if (typeof c?.getContext === "function" && !noted.has(c)) { noted.add(c); painted.push(new WeakRef(c)); } } };
     let ids = 0; const tag = mm => { mm.id = ++ids; const el = box.lastElementChild; if (el) el.dataset.anModel = String(mm.id); };
     cur = make(first, true);
     // (Logan's model draws a part's points in order and ignores `indices`, so a shape made from shared points (the T-rex, Mumma, the hotrod,
@@ -14088,13 +14092,13 @@ const handle = async (m, post) => {
     let joiner = null; const join = joinParts => { const J = joiner = joinParts(parts => { joiner = null; try { return m.addParts(parts); } finally { joiner = J.done ? null : J; } }); return () => { J.done = true; joiner = null; return J.finish(); }; };
     const m = new Proxy({}, { get: (_, k) => {
       if (k === "ready") return ready;
-      if (k === "dispose") return () => { dead = true; hiBox.hidden = true; if (BS.town === T || !BS.town) globalThis.anResLock = false; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} };
+      if (k === "dispose") return () => { dead = true; hiBox.hidden = true; if (BS.town === T || !BS.town) globalThis.anResLock = false; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} for (const r of painted.splice(0)) { const c = r.deref(); if (c && !c.kept) c.width = c.height = 0; } };
       if (cur[k] == null && _[k] != null) return _[k];  // (what the app adds itself where a model has none, such as Logan's solidAt: townLoganSolid)
       if (typeof cur[k] !== "function") return cur[k];
       // (looked up as it's called, never kept in here: something that holds on to m.groundAt for the visit, as number 6 does, held on to the
       // whole town it came from, so every phone that opened Moorooka on its light town first had two in memory until it closed. Ash, 24
       // December 2026: "Moorooka just crashed for me during a race")
-      return (...a) => { if (joiner && k === "addParts") return joiner.add(a[0]); if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; const r = cur[k]?.apply(cur, a);
+      return (...a) => { if (joiner && k === "addParts") return joiner.add(a[0]); if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; if (k === "addParts") note(a[0]); const r = cur[k]?.apply(cur, a);
         if (driven && (k === "driveCar" || k === "resetCar")) {
           if (r) {
             const id = a[0]+","+a[1];
@@ -23751,7 +23755,7 @@ const handle = async (m, post) => {
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
     "moorooka-st-brendans.mjs?v=1",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
-    "moorooka-workshops.mjs?v=3",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
+    "moorooka-workshops.mjs?v=4",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=3",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
@@ -82699,7 +82703,14 @@ float anNoise(vec2 p) {
   function townLetGo(T) {
     T.jumpBack?.(); T.jumpBack = null; for (const id of ["bsMe", "bsEmotes", "bsTownList", "bsTownFloods", "bsSvcList"]) $(id)?.replaceChildren();  // (each is filled again when it's opened)
     BS.mapStyle = null; if (BS.fly) BS.fly.heightAt = null; globalThis.anStandY = null; window.anScene = window.anCam = window.anRenderer = window.anTerrain = null;
+    // And once you've left with the X: the page you pick the next town from held all of the one you'd left until you picked. What still could see it: the chat box, a few of Explore's own buttons as the
+    // town had set them, and what the model asks as it's built. All of them are set again each time a town opens
+    for (const id of TOWN_LEFT_ON) { const e = $(id); if (e) e.onclick = e.oninput = e.onkeydown = e.onkeyup = e.onblur = null; }
+    for (const k of TOWN_ASKED) globalThis[k] = null;
   }
+  const TOWN_LEFT_ON = ["bsChatIn", "bsKeysX", "bsProtoBtn", "bsProtoInfo", "bsTownList", "bsTownMode", "bsTownFlood", "bsTownFloods", "bsTownRiseIn", "bsTownTideIn", "bsTideBtn", "bsNamesBtn"];
+  const TOWN_ASKED = ["anOwnStrip", "anOwnMedian", "anNoShelter", "anOwnPath", "anOwnKerb", "anOwnTree", "anOwnRing", "anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails", "anOwnGreen", "anDeck",
+    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople"];
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
   // (If the model can't load, the weather's own scene of the place.) Moorooka's and Logan's show where that is your area;
