@@ -12619,7 +12619,7 @@ const handle = async (m, post) => {
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
         // (a click or a short tap on another player: join them, or come to me. townPeers, P.tapAt. Never with a thumb on a stick. The same for a for sale sign you're close to, and an artwork: who made it)
-        const onWho = (x, y) => { try { return !!BS.town?.on && (!!BS.town.peers?.tapAt?.(x, y) || !!BS.town.sales?.tapAt(x, y) || !!BS.town.art?.tapAt(x, y)); } catch { return false; } }, held = document.pointerLockElement === canvas, mid = held && canvas.getBoundingClientRect();
+        const onWho = (x, y) => { try { return !!BS.town?.on && (!!BS.town.peers?.tapAt?.(x, y) || !!BS.town.sales?.tapAt(x, y) || !!BS.town.art?.tapAt(x, y) || !!BS.town.prime?.tapAt(x, y)); } catch { return false; } }, held = document.pointerLockElement === canvas, mid = held && canvas.getBoundingClientRect();
         const who = D && !D.fire && !ate && !D.both && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - (D.t ?? 0) < 450 && onWho(held ? mid.left + mid.width / 2 : e.clientX, held ? mid.top + mid.height / 2 : e.clientY);
         if (who) { /* (they have the click) */ }
         else if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
@@ -12725,7 +12725,7 @@ const handle = async (m, post) => {
         if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") { T.car?.clickCar?.(null, th.x, th.z, !mouse); } return; }  // (a car near enough to get into: the second click or tap gets you in)
         hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; T.shops?.close(); T.sales?.close(); T.lands?.close(); }
       // a shop under the click: its card comes up if you're close to it, or you walk up to it if you're not (inverloch-shops.mjs). Any other click puts the card away
-      else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop), land = sale ? (T.lands?.close(), null) : T.lands?.tap(cam, way, stop); if (sale || land) T.shops?.close();  // (a for sale sign, the same)
+      else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop), land = sale ? (T.lands?.close(), null) : T.prime?.tap(cam, way, stop) || T.lands?.tap(cam, way, stop); if (sale || land) T.shops?.close();  // (a for sale sign, the same)
         const sh = sale || land || T.shops?.tap(cam, way, stop); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
       if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(end[0], end[1]); return; }
@@ -12933,12 +12933,13 @@ const handle = async (m, post) => {
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} };
     F.on.lockChange = () => { const on = document.pointerLockElement === canvas; document.body.classList.toggle("bslocked", on); $("bsLockTip").hidden = true;
       if (on) F.userLocked = false; else if (F.codeFree || !document.hasFocus()) F.codeFree = false; else F.userLocked = true;  // (Esc counts as locking it; leaving the window doesn't)
-      lockLabel(); };  // (no strip of keys along the bottom: the buttons have their keys on them. Ash, 16 November 2026: "there is no need for the keys at the bottom as they are already on screen")
+      lockLabel(); if (on && F.menuOpen()) { F.menuFreed = true; F.on.freeFor(); }  // (the click that handed the mouse over opened a card as well, such as a sign's: it's wanted there. It's handed back when the card shuts)
+    };  // (no strip of keys along the bottom: the buttons have their keys on them. Ash, 16 November 2026: "there is no need for the keys at the bottom as they are already on screen")
     // A menu that's open keeps the camera still, so the mouse can click it (Ash, 2 December 2026: "If I open a menu on the apps like gps,
     // lock my camera so my mouse can click things"). However it opens (its key, its button, or the game), the mouse stops looking around
     // and comes back as a pointer; clicking the view or walking doesn't take it back while the menu is open; and when the last one shuts,
     // the mouse looks around again, if a menu was what stopped it. Watched only on a computer, and only the menus' hidden switches
-    const MENUS = "#bsTownList, #bsTownFloods, #bsSvcList, #bsMe, #bsShareBox, #bsEmotes, #bsFloodWarn, #bsProtoInfo, #bsTownAsk, .bs-gps-box, .bs-plantmenu, .bs-race-ask, .bs-invite-pick, .bs-invite-card, .bs-sale";  // (.bs-sale: a for sale sign's card, so you can click its link)
+    const MENUS = "#bsTownList, #bsTownFloods, #bsSvcList, #bsMe, #bsShareBox, #bsEmotes, #bsFloodWarn, #bsProtoInfo, #bsTownAsk, .bs-gps-box, .bs-plantmenu, .bs-race-ask, .bs-invite-pick, .bs-invite-card, .bs-sale, .bs-prime, .bs-prime-tour";  // (.bs-sale: a for sale sign's card, so you can click its link; .bs-prime: what an Inverloch Prime sign opens, and its button tour)
     F.menuOpen = () => { for (const el of document.querySelectorAll(MENUS)) if (!el.hidden && el.getClientRects().length) return el; return null; };
     F.menuFreed = false;
     F.menuWatch = desk ? new MutationObserver(rs => { if (!BS.town?.on || !rs.some(r => r.target.matches?.(MENUS))) return;
@@ -21069,7 +21070,9 @@ const handle = async (m, post) => {
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=23", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -21327,6 +21330,7 @@ const handle = async (m, post) => {
           } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
         if (inv && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Inverloch: the landmarks could not be added", error); } });
+        if (inv && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T) } }); } catch (error) { console.warn("Inverloch: the Inverloch Prime signs could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
@@ -23554,7 +23558,7 @@ const handle = async (m, post) => {
           enter: () => T.car?.enter(), keys: () => !!T.car?.keys?.(), undo: () => !!T.admin?.undo?.(), emotes: () => !!T.peers?.menu?.(), chat: () => !!T.peers?.chat?.(), emote: i => !!T.peers?.emote?.(i), gold: () => isAsh() && !!T.car?.toGold?.(),
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
-          esc: () => { if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (T.sales?.close()) return true; if (T.art?.close()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
+          esc: () => { if (T.prime?.close()) return true; if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (T.sales?.close()) return true; if (T.art?.close()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
           r: () => { if (!T.walk && (document.body.classList.contains("bsearth") || (document.body.classList.contains("bsgmap") && !matchMedia("(pointer: coarse)").matches))) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
             T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
@@ -27209,6 +27213,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Three Inverloch Prime signs", "On the empty block by the fish and chip shop. Tap one: eight fun things that take you there, a tour that flashes each button (and a way to tell the team what you think), or twenty places to read about or go to", -97.6, -353.2, -0.074, 0.02],
     ["Walk into the bottle shop's drive-through", "There was a wall across the Thirsty Camel's drive that you couldn't see: cars got in, you didn't on foot. It's gone. Walk straight ahead, under the green canopy to the yard behind", -119.4, -339.5, 3.060, 0.02],
     ["Tap an artwork from twice as far", "4 m now, where it was 2, for every mural, mosaic and sculpture whose artist we credit. You're 3.6 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -174.74, -362.83, 2.356, -0.2],
     ["The high res upgrade is just free", "Tap the sign, close by. It now says \"Contact us if you'd like a free high res upgrade\", Rod's wording, and the $50 is off the card, the form and the email", 150.2, -583.7, 3.017, -0.04],
@@ -69187,6 +69192,7 @@ float anNoise(vec2 p) {
     // (Ash, 23 December 2026: "Scan for other missing things in the gps like netball courts, skate park, war things, boat ramp, as many as you can find")
     const invPlaces = () => { if (cfg.place !== "inv") return []; const LL = (lat, lon) => m.fromLatLon(lat, lon), TL = (x, z) => LL(...townLL(x, z)), M = T.gpsMore;
       const pop = [
+        { text: "The Inverloch Prime signs", sub: "Fun things to do, a tour of the buttons, and places to see", x: -97.3, z: -355.5, label: "the Inverloch Prime signs, A'Beckett Street", look: [-97.6, -354.2, -0.074] },
         { text: "The pier", sub: "The jetty beside the boat ramp", x: 345.0, z: -136.6 },
         { text: "The boat ramp", sub: "Rescue 31's home, at the top of the ramp", x: TOWN_SES_STAND[0], z: TOWN_SES_STAND[1] },
         { text: "The surf beach", sub: "Inverloch Surf Life Saving Club", x: -2436, z: 1038 },
@@ -70737,7 +70743,7 @@ float anNoise(vec2 p) {
     const where = () => { const pl = T.cfg?.place, w = WHERE[pl] || WHERE.moo; return isAsh() && pl === "moo" ? `${w}, and in your letterbox at number 6` : w; };
     const add = ev => { let b; try { b = typeof ev.message === "string" ? JSON.parse(ev.message) : null; } catch { return null; }
       if (!b || b.k !== "mail" || typeof b.to !== "string" || typeof b.text !== "string" || b.to.trim().toLowerCase() !== me()) return null;
-      const id = String(b.id || ev.id); if (P.letters.some(l => l.id === id)) return null; const l = { id, from: String(b.from || "Someone").slice(0, 24), text: b.text.slice(0, 280), t: +ev.time || 0 }; P.letters.push(l); return l; };
+      const id = String(b.id || ev.id); if (P.letters.some(l => l.id === id)) return null; const l = { id, from: String(b.from || "Someone").slice(0, 24), text: b.text.slice(0, 560), t: +ev.time || 0 }; P.letters.push(l); return l; };
     const lines = async url => { const r = await fetch(url); if (!r.ok) return []; return (await r.text()).split("\n").filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(e => e && e.event === "message"); };
     (async () => { try { const r = await fetch(TOWN_MAIL_FILE + "?t=" + Math.floor(Date.now() / 120000), { cache: "no-store" }); if (r.ok) ((await r.json()).m || []).forEach(add); } catch {}
       try { (await lines(TOWN_MAIL + "/json?poll=1&since=all")).forEach(add); } catch {}
@@ -70747,7 +70753,8 @@ float anNoise(vec2 p) {
     const poll = setInterval(async () => { if (dead || document.hidden) return; const at = Math.floor(Date.now() / 1000);
       try { for (const ev of await lines(`${TOWN_MAIL}/json?poll=1&since=${since}`)) { const l = add(ev); if (l) toast(`📬 A letter from ${l.from}! It's waiting ${where()}.`, 6000); } since = at - 5; } catch {} }, 25000);
     const sent = () => store("an3d-mail-sent", []).filter(t => Date.now() - t < 300000);
-    P.send = async (to, text) => { to = to.trim().slice(0, 16); text = text.trim().slice(0, 280); if (!to || !text) return "Write who it's to and a few words.";
+    P.send = async (to, text, most = 280) => { to = to.trim().slice(0, 16); text = text.trim().slice(0, most);  // (most: feedback from an Inverloch Prime sign runs longer. The whole message has to stay under the 1,024 characters tools/mail.py keeps)
+      if (!to || !text) return "Write who it's to and a few words.";
       const s = sent(); if (s.length >= 3) { const wait = Math.ceil((300000 - (Date.now() - s[0])) / 1000); return `Three letters every 5 minutes. Next one in ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, "0")}.`; }
       try { const r = await fetch(TOWN_MAIL, { method: "POST", body: JSON.stringify({ k: "mail", v: 1, id: Math.random().toString(36).slice(2, 12), to, from: playerName(), text }) }); if (!r.ok) throw 0; }
       catch { return "The post didn't go. Check your connection and try again."; }
@@ -82565,7 +82572,7 @@ float anNoise(vec2 p) {
     BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; clearTimeout(T.policeForecourtRetry); T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.lands?.dispose(); T.lands = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.lands?.dispose(); T.lands = null; T.prime?.dispose(); T.prime = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}

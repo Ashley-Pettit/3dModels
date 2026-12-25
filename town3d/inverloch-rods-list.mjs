@@ -23,8 +23,9 @@ import * as bear from "./inverloch-bear-street.mjs?v=1";
 import * as beach from "./inverloch-beach-park.mjs?v=1";
 import * as thompson from "./inverloch-thompson.mjs?v=1";
 import * as airfield from "./inverloch-airfield.mjs?v=1";
+import * as prime from "./inverloch-prime-signs.mjs?v=1";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, prime };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
