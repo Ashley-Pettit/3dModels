@@ -22,7 +22,7 @@ test("a source that fails keeps its last good list, and says so", async () => {
 });
 test("a page that no longer reads as a list is a failure, not an empty list", async () => { web({ 1: "<html>new site</html>" }); await assert.rejects(W.stockdale(), /page has changed/); });
 test("people asking can start a missed run, but only once every half hour", async () => {
-  const env = store(), waits = [], ctx = { waitUntil: p => waits.push(p) }; web({}); const ask = (path, init) => worker.fetch(new Request("https://w" + path, init), env, ctx);
-  await quiet(async () => { assert.equal((await (await ask("/")).json()).count, 0); await ask("/"); await ask("/status"); await Promise.all(waits); }); assert.equal(waits.length, 1);
+  const env = store(), waits = [], ctx = { waitUntil: p => waits.push(p) }, asked = web({}); const ask = (path, init) => worker.fetch(new Request("https://w" + path, init), env, ctx);
+  await quiet(async () => { assert.equal((await (await ask("/")).json()).count, 0); await ask("/"); await ask("/status"); await Promise.all(waits); }); assert.equal(waits.length, 1); assert.ok(!asked.includes(W.SCRIPT));
   assert.equal((await (await ask("/")).json()).count, 1); assert.equal((await ask("/", { method: "POST" })).status, 405); assert.equal((await ask("/x")).status, 404);
 });

@@ -49,8 +49,8 @@ async function stockdale() {
   return [...out.values()].filter(here).map(h => ({ ...h, agency: "Stockdale & Leggo", type: h.type === "Residential" ? "" : h.type }));
 }
 
-async function prime() {
-  const said = (await (await get(SCRIPT, 90000)).text()).replace(/\/home\/\S*\//g, "").slice(0, 4000);  // (not the server's own folders)
+async function prime(quick) {  // (quick: only read what the script last wrote. It takes about 26 s, and Cloudflare stops work left over from a visit at 30)
+  const said = quick ? "not run this time: its last file was read" : (await (await get(SCRIPT, 90000)).text()).replace(/\/home\/\S*\//g, "").slice(0, 4000);  // (not the server's own folders)
   const d = await (await get(`${FILE}?t=${Date.now()}`)).json(); if (!Array.isArray(d.properties)) throw new Error("property_listings.json has no list in it");
   return { said, list: d.properties.map(p => ({ address: tidy(p.address || ""), price: p.asking_price || "", link: web(Object.values(p.listing_urls || {})[0]), agency: /@realty/.test(p.agency) ? "@realty" : p.agency || "", type: p.property_type === "Other" ? "" : p.property_type || "", status: p.status || "For Sale" })).filter(here) };
 }
@@ -68,10 +68,10 @@ function merge(old, got, now) {
   return { suburb: "Inverloch", state: "VIC", postcode: "3996", updated: now, count: listings.length, sources, listings };
 }
 
-async function run(env) {
+async function run(env, quick = false) {
   const now = new Date().toISOString(), old = await env.LISTINGS.get("list", "json"), got = {}, why = e => ({ error: String(e?.message || e).slice(0, 300) }); let said = "";
   await env.LISTINGS.put("tried", String(Date.now()));
-  try { const r = await prime(); said = r.said; got["prime3d.au"] = { list: r.list }; } catch (e) { got["prime3d.au"] = why(e); }
+  try { const r = await prime(quick); said = r.said; got["prime3d.au"] = { list: r.list }; } catch (e) { got["prime3d.au"] = why(e); }
   try { got["Stockdale & Leggo"] = { list: await stockdale() }; } catch (e) { got["Stockdale & Leggo"] = why(e); }
   const list = merge(old, got, now); await env.LISTINGS.put("list", JSON.stringify(list));
   await env.LISTINGS.put("status", JSON.stringify({ ran: now, count: list.count, sources: list.sources, script: said.split("\n").map(s => s.trim()).filter(Boolean) }));
@@ -86,8 +86,8 @@ export default {
     if (req.method !== "GET") return json({ error: "read only" }, 405);
     const path = new URL(req.url).pathname; if (path !== "/" && path !== "/status") return json({ error: "try / or /status" }, 404);
     const list = await env.LISTINGS.get("list", "json");
-    // nothing yet, or a day's run was missed: start one behind the scenes, at most every half hour however many people ask
-    if ((!list || Date.now() - Date.parse(list.updated) > STALE) && Date.now() - Number(await env.LISTINGS.get("tried") || 0) > RETRY) { await env.LISTINGS.put("tried", String(Date.now())); ctx.waitUntil(run(env)); }
+    // nothing yet, or a day's run was missed: start a quick one behind the scenes, at most every half hour however many people ask
+    if ((!list || Date.now() - Date.parse(list.updated) > STALE) && Date.now() - Number(await env.LISTINGS.get("tried") || 0) > RETRY) { await env.LISTINGS.put("tried", String(Date.now())); ctx.waitUntil(run(env, true)); }
     if (path === "/status") return json((await env.LISTINGS.get("status", "json")) || { ran: null }, 200, { "Cache-Control": "no-store" });
     return list ? json(list) : json({ suburb: "Inverloch", updated: null, count: 0, listings: [], note: "first run under way: try again in a minute" }, 200, { "Cache-Control": "no-store" });
   } };
