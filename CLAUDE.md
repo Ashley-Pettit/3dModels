@@ -277,6 +277,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   if the stick drops, take this out first.**
 - **24 December 2026: getting round 1 Albatross Drive, by itself** (Inverloch only: `bsGoVia`, `bsToDoor`, `bsHouseLens`, and `T.openHouse.tap` in `clickGo`). It touches how a tap walks you and
   how walls stop you, but only in and round that house, and adds no listener, fetch or DOM change. **Not confirmed on his iPhone yet: if the stick drops in Inverloch, take this out first.**
+- **25 December 2026: the Noticeboard button goes at 4 m, by itself.** Ash: "Noticeboard should disappear at 4m, much shorter". Under a held thumb its opacity is set to 0, once; it's still only taken off the page when the thumbs are
+  off. No listener, timing or layout change. **Not confirmed on his iPhone yet: if the stick drops walking away from the board, take this out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

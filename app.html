@@ -27147,6 +27147,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Noticeboard: gone at 4 m", "The Noticeboard button goes as soon as you're 4 m off, even with your thumb still on the stick. It stayed up until you let go. If the Move stick drops here, say so: this is the first thing to take out", -156.3, -370.15, -1.717, -.02],
     ["Six more for sale signs", "30 A'Beckett Street, a block of land by the shops. The others are at 27A Pier Road, 48 Cashin Street, 44 Lomandra Drive, 8 Capri Place and 8 Mangrove Drive: listings found on 25 December that had no sign. Go close and tap for the price, the listing and the agent", -371, -381, 0.925, -0.05],
     ["Inverloch Childcare, off Rod's photos", "Williams Street: the brick room with its steep roof, the porch with the name and the painted hands, the front yard with its fort and cubby bits, and the path in between the fence and the garden. It was a plain box", -33.5, -481.5, 1.958, 0.06],
     ["The childcare centre's car park and play area", "The crossing to the gate, the marked bays, bins behind the brick, and the big covered play area at the far end with a boat, swings and stepping stones", -60, -494, 2.279, -0.02],
@@ -32180,7 +32181,7 @@ const handle = async (m, post) => {
           li.append(rm); }
         ul.append(li); } };
     const open = on => { panel.hidden = !on; if (on) { list(); load(); } };
-    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); open(panel.hidden); });
+    btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); if (!clear) open(panel.hidden); });
     $p(".x").addEventListener("click", e => { e.stopPropagation(); open(false); });
     tx.addEventListener("input", () => { left.textContent = `${240 - tx.value.length} letters left`; });
     $p(".bd-add").addEventListener("submit", async e => { e.preventDefault(); const text = tx.value.trim(), name = nm.value.replace(/[<>]/g, "").trim();
@@ -32200,7 +32201,10 @@ const handle = async (m, post) => {
     // (not while a thumb is on a stick: the button coming and going as you walk past, and the notes being fetched and drawn, under a held
     // thumb. A button doing that is what made an iPhone cancel the Move stick on 7 December 2026, #bsCarBtn, and it's held back the same
     // way. Ash, 14 December 2026, "This bug has happened before. Do it same way you fixed last time". It catches up once the thumbs are off)
-    P.frame = () => { const F = BS.fly; if (!F || P.dead || F.joys?.some(j => j.held())) return; if (P.due) { P.due = false; draw(); } const off = T.walk && !T.car?.in && !F.drive ? Math.hypot(F.pos.x - X, F.pos.z - Z) : 1e9, near = off < 3.5;
+    // (past 4 m it goes at once, thumb down or not: Ash, 25 December 2026, "Noticeboard should disappear at 4m, much shorter". It used to stay up until you let go, however far you'd walked. Under a
+    // thumb it's only made see-through, once, which moves nothing and changes nothing a finger can land on; it comes off the page when the thumbs are off, as before)
+    let clear = false; const fade = on => { if (clear === on) return; clear = on; btn.style.opacity = panel.style.opacity = on ? "0" : ""; };
+    P.frame = () => { const F = BS.fly; if (!F || P.dead) return; if (F.joys?.some(j => j.held())) { if (!btn.hidden && Math.hypot(F.pos.x - X, F.pos.z - Z) > 4) fade(true); return; } fade(false); if (P.due) { P.due = false; draw(); } const off = T.walk && !T.car?.in && !F.drive ? Math.hypot(F.pos.x - X, F.pos.z - Z) : 1e9, near = off < 3.5;
       if (btn.hidden === near) { btn.hidden = !near; if (!near) open(false); } if (off < 7 && !loaded) load(); };
     P.load = load; P.notes = () => shown();  // (for checking in the console)
     P.try = L2 => { L2.forEach((q, i) => add({ id: "try" + i, time: Math.floor(Date.now() / 1000) - i * 600, message: JSON.stringify({ k: "n", ...q }) })); loaded = loaded || 1; draw(); if (!panel.hidden) list(); };  // (to see it with notes on: BS.town.board.try([{ n, t, c }]))
