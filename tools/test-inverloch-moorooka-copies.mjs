@@ -33,3 +33,5 @@ test("a slow phone that stays on Low keeps nothing either", async () => { const 
 
 test("a computer still changes its graphics there and then, both ways, with everything in place, and lets go of what's taken out", async () => { const t = await open({ phone: false, saved: { gv: 2, lock: "low" } }); await t.m.ready; const [h] = add(t.m, 1), [out, gone] = add(t.m, 2); out.remove(); await settle(); assert.equal(gone.deref(), undefined);
   for (const [i, q] of ["high", "low", "high"].entries()) { h.setMatrix(0, [i, i, i]); assert.equal(await t.T.pair.setGraphics(q), true); const M = t.models[i + 1]; assert.deepEqual([M.level, M.parts], [q, [{ n: 1, at: [i, i, i] }]]); assert.equal(t.models[i].disposed, true); } });
+
+test("a phone that can't switch its shadows off in place stays as it is, not a second town without its shops", async () => { const t = await open({ saved: { gv: 2, lock: "medium" } }); await t.m.ready; add(t.m); assert.equal(await t.T.pair.setGraphics("low"), false); assert.equal(t.models.length, 1); assert.equal(t.models[0].disposed, undefined); assert.equal(t.models[0].parts.length, 1); });
