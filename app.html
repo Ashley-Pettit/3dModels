@@ -21003,7 +21003,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=23" : "moorooka-shops.mjs?v=16", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=24" : "moorooka-shops.mjs?v=17", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21058,14 +21058,14 @@ const handle = async (m, post) => {
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
-    const williams = inv ? import(new URL("inverloch-williams.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
+    const williams = inv ? import(new URL("inverloch-williams.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
     const working = inv ? import(new URL("inverloch-estate.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=27", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=28", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
@@ -21972,7 +21972,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invToorakRoad79To81(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissCornerStoreRoof(T, m, BS.B.THREE);
         if (inv && m.addParts) invBearMarineShowroomRoof(T, m, BS.B.THREE);
-        if (inv && m.addParts) invWilliamsCabins(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsCabins(T, m, BS.B.THREE, !!rodAsset?.PLACES?.cabins);
         // (8, 12 and 14 to 16 Williams Street are inverloch-williams.mjs's now. These older ones are for when it can't be loaded; the clinic behind 12 is still from here)
         if (inv && m.addParts && !willAsset) invWilliamsRetailDeck(T, m, BS.B.THREE);
         if (inv && m.addParts && !willAsset) invWilliamsHighShops(T, m, BS.B.THREE);
@@ -27191,6 +27191,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Inverloch Cabins, 18 Williams Street", "It was a gold box with no name on it. Now it's the tan block gable with the big navy sign on its balcony, ACCOMMODATION over the drive with another balcony on top, the blue sign on the lawn, pavers, and the old bottlebrush by the kerb", -18.2, -502.6, -2.24, 0.06],
+    ["Shade & Honey, where Zen Nails was", "10A Williams Street: a gallery, shop and workshops that opened in December. Tap it for its hours. Zen Nails is on A'Beckett Street now", -30.5, -411.4, -1.626, 0.1],
+    ["Who's in The Nest", "The Oak Clinic and Bass Coast Therapy, on a board by the doors. Tap the doors for one and the windows beside them for the other", -50.6, -385.4, 1.55, 0.03],
+    ["Ortho Advantage at the foot clinic", "Its name is on the end of the clinic's board, where the real one has it, and its day and number are on the clinic's card. The bar at Al Mare and the childcare centre have cards of their own now too", -20.6, -469.2, -1.717, 0.12],
     ["Ramsey Boulevard's new houses", "Between Hillside Avenue and Venus Street, from Rod's photos: the black one on the corner, the grey cube with its big window, the long white one with the stone wall, the empty block, the small white one and the cream one with the pergola, behind their pier and slat fence. The one on posts is Bangerz's", -300.4, 26.9, 1.234, 0.04],
     ["The corner of Ramsey Boulevard and Venus Street", "The cream house with brown panels, its pergola and stone chimney, and the old gums and the fallen log on the verge", -344.8, 89.8, 0.97, 0.04],
     ["Pensioners Point's tables and signs", "On the foreshore path: picnic tables on the sand, the bins, the rail, the emergency marker and the dog rules, the two old cypresses and the signs where the track goes down to the beach. The big driftwood log is on the grass across the lane", -311.6, 101.9, 2.672, -0.04],
@@ -36224,8 +36228,9 @@ const handle = async (m, post) => {
   }
 
 
-  // 18 Williams Street. Accommodation frontage and its four detached cabins.
-  function invWilliamsCabins(T, model, THREE) {
+  // 18 Williams Street. Accommodation frontage and its four detached cabins. (`own`: the building in front, its canopy and the drive beside it are inverloch-cabins.mjs's, so only the four
+  // cabins and the drive down to them are from here)
+  function invWilliamsCabins(T, model, THREE, own = false) {
     const origin = [0,-496], along = [.992,.124], across = [-.124,.992];
     const base = [-8.10,-497.10];
     const at = (u,v) => [base[0]+u*along[0]+v*across[0],base[1]+u*along[1]+v*across[1]-origin[1]];
@@ -36269,6 +36274,7 @@ const handle = async (m, post) => {
       return {floor,top,ridge,low};
     }
     const brick = 0xc6a77c, cream = 0xd7c3a0, green = 0x62715f;
+    if (!own) {
     const main = shell(0,0,21.65,8.63,5.57,.94,brick,0x767d7b);
     const face = (v,from,to,y0,y1,tint,step=.025) => wall([-step,v+from],[-step,v+to],main.floor+y0,main.floor+y1,tint);
     const window = (l,r,b,t) => {
@@ -36293,6 +36299,7 @@ const handle = async (m, post) => {
       post.forEach((p,i)=>wall(p,post[(i+1)%4],low,veranda.top,cream));
       grid.polygon(post.map(p=>world(at(...p))));
     }
+    }
 
     for (const u of [36.7,44.8,52.9,61.0]) {
       const v=.26, unit=shell(u,v,4.35,8.18,2.63,.33,0xd4ceb3,0x647d6c);
@@ -36305,7 +36312,7 @@ const handle = async (m, post) => {
     }
     // Keep the public crossover and the open vehicle corridor on native terrain.
     // The visual-only ribbon starts within the cadastral property boundary.
-    for (let i=0; i<27; i++) {
+    for (let i=own?10:0; i<27; i++) {  // (own: its pavers go back 21 m)
       const u=-5+i*2.6,b=u+2.6;
       const pad=(x,v)=>pos(x,v,ground(x,v)+.034);
       roof(pad(u,-4.68),pad(u,-.26),pad(b,-.26),pad(b,-4.68),
