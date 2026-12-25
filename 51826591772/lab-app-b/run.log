@@ -3,3 +3,13 @@
 18:23:47.758   page starts at [ 0, 62 ] screen 402 874
 18:26:47.426    CANCEL {"h":"late","mode":"app","where":"bottom","x":84,"fromEdge":4,"d":"U","start":[84,808,"BODY"],"cancel":441,"moves":24,"end":false,"nav":[],"err":null}
 18:26:50.718    CANCEL {"h":"late","mode":"app","where":"bottom","x":84,"fromEdge":4,"d":"R","start":[84,808,"BODY"],"cancel":102,"moves":4,"end":false,"nav":[],"err":null}
+18:28:06.678 
+| app | late | left R | . | . | . | . | . | . | . | . | . |
+| app | late | left UR | . | . | . | . | . | . | . | . | . |
+| app | late | left U | . | . | . | . | . | . | . | . | . |
+| app | late | right L | . | . | . | . | . | . | . | . | . |
+| app | late | right UL | . | . | . | . | . | . | . | . | . |
+| app | late | right U | . | . | . | . | . | . | . | . | . |
+| app | late | bottom U | X | X | . | . | . | . | . | . | . | . | . | . | . | . |
+18:28:47.883 == back {"ready":true,"h":"back","step":0,"alone":true,"claim":false,"hist":2,"scr":[402,874],"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
+18:28:54.915   page starts at [ 0, 62 ] screen 402 874
