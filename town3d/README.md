@@ -6164,6 +6164,12 @@ Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, a
 - **What you stand on:** the pub's walkway counts right up to the wall (`up` on a slab), where you dropped 30 cm through the brick band, and a seam up to 30 cm wide between two slabs is paving too.
 - **The people:** `inverloch-walks.json` worked out again (`tools/walkers/inverloch_walks.py`, then `arcade_line.mjs`), so they walk past the fish and chip shop, where their way used to break.
 
+## Inverloch: the second SES truck, to drive (25 December 2026)
+
+Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
+`hq: true` for where Jump to stands you. So it has Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water. It's after Rescue 31 in the list on purpose: whatever wants "the" SES vehicle (Rod's start, Jump to) takes the
+first. On foot at a job, the card points back to whichever of the two you came in (`sesMine`).
+
 ## Inverloch: footy on the oval and netball on the court (24 December 2026)
 
 Ash, with a picture of a netball game and one of a footy game: "Add these uniforms to the people and make them play. Remove the other people from the area or move to around the field.
