@@ -5735,7 +5735,7 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
 - **In the agents' colours** (Ash, 25 December 2026: "With the property listings they are all pink in Inverloch atm. Use a colour that matches the agent, update the sign and the top down icon"). `sales.csv`
   says who each is listed with (read that day from each listing's page): Ray White 51, Stockdale & Leggo 29, Barry Plant 11, @realty 10, Area Specialist 4, and one each with eXp Australia, Independent Estate
   Agents and For Sale By Owner. `AGENCIES` and `LOOKS` in `inverloch-sales.mjs` give the colours, taken from their own sites and logos; the last three agencies' are black, so they share one. A new agency needs a line
-  there, and there's room on the drawing for seven looks. After changing only an agency, run `sales.py --agents`: it moves no signs. (`sales.py --check` already said some signs would move, before this.)
+  there. After changing only an agency, run `sales.py --agents`: it moves no signs. (`sales.py --check` already said some signs would move, before this.)
   Where pins overlap from high up, `pins()` keeps their tops a tenth of a pin apart so two colours never flicker. A list that doesn't say who each is with, Moorooka's, stays pink.
 - **The board** (`town3d/inverloch-sales.mjs`) is our own plain one: the band in the agency's colour, no logo. They're all one part. You walk through the posts: nothing new to get a car stuck on.
 - **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
@@ -6186,6 +6186,19 @@ Keep it low memory", then "They don't need to play properly".
 - A model swapped in later has a new scene: `frame` sees that and makes them again in it.
 
 Tests: `tools/test-inverloch-players.mjs` (ten minutes of each game). Looked at in a browser on Low and High. Not tried on a phone.
+
+## Inverloch: people playing bowls (25 December 2026)
+
+Ash: "Add people playing bowls at the Inverloch bowls club, keep it light and only render if a player is within 50m", then "Actually follow the netball rules but decrease 260 to 200".
+
+- `town3d/inverloch-bowlers.mjs`, put in by `inverloch-players.mjs` (`T.players`, its `green` group): eight people on two of the west green's own rinks, four in whites and four for the barefoot bowls on the
+  club's chalk board. One rolls the jack, then it's two bowls each; a bowl slows evenly and curls in as it does (`along`), and finishes near the jack without going through another (`aim`). The two at the far end walk in for a
+  look, the bowls roll to their end, and they bowl it all back. No score. It isn't sent to anybody else in town, and nobody is solid.
+- **Light:** 9 draws and about 5,000 triangles, only within 200 m of the green (`NEAR`), and worked out 30 times a second only then. The bowls, mats and shoes go past 70 m (`CLOSE`). Five small shapes of their own (about 40 KB);
+  the heads, arms, ball and square are the footy and netball players' shapes, shared, not copied. No pictures, no shadows of their own, no listeners. The footy and netball rest past 180 m now, and the bowls past 200, as he asked.
+- Nobody in particular, and no club emblem or brand. They stand on what you'd stand on (`T.footY` at the middle of the green).
+
+Tests: in `tools/test-inverloch-players.mjs`. Looked at in a browser. Not tried on a phone.
 
 ## Inverloch: people walk on the paving, not in it (24 December 2026)
 
@@ -6753,7 +6766,11 @@ Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copi
   Harcourts' and Ray White Moorooka's own pages. realestate.com.au doesn't let itself be read this way, so a home that's only there is missing.
 - **Contacting the agent** (Ash, 25 December 2026: yes to "look up the agents for Moorooka's 28 homes and add the same buttons there"): the same buttons as Inverloch's, from the same `CONTACTS`. 17 agencies, read
   off each listing, and their numbers off their own office pages that day. Seven had no office page that could be read (Mark Ward Property, Property Network Salisbury, Torres Property, REMAX HRG, Base Property
-  Group, Stalwart and Q Realty), so theirs is the mobile on the listing or their site. The signs and pins are still pink: none of these agencies has a line in `AGENCIES`, and the drawing has no room for a look each.
+  Group, Stalwart and Q Realty), so theirs is the mobile on the listing or their site. The signs and pins are in each agent's colour, below.
+- **In their agent's colours** (Ash, 25 December 2026: yes to "Do you want them in each agent's colours, like Inverloch's?"): the band on the sign, the pin from above and the tag on the card. Twelve looks for the 17
+  agencies, off their logos on Domain and Homely that day: two Ray Whites, two Harcourts and two Places share theirs, and Mark Ward, Torres and Base are all black. The words are dark on Place's orange, Better
+  Homes' green and Property Network's teal, where their own white is too faint to read. A town's drawing has only the looks its list uses (`looksIn`), and past seven they go under the numbers.
+  Moorooka's model takes no light of a board's own (`onMesh` and `emissiveMap` do nothing there), so in the shade orange came out brown: its boards are `unlit` (`bright`), as the shops' signs are.
 - **A card that's just come up can't be pressed for 0.4 s** (`SETTLE`, both towns). It opens as the finger lifts, and the phone's click came just after, on whatever was under the finger by then: at 28 Millicent
   Street one tap opened the card and pressed "Make this house high res". It could as well have been Call.
 - **Homely keeps old listings.** It still showed one home that had sold nine months before and one withdrawn just as long ago. One that's only on Homely and isn't new needs a second page that agrees.
@@ -7032,6 +7049,21 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
 
+## Inverloch: Ramsey Boulevard's shops and the Espy's signs (25 December 2026)
+
+Ash, with a picture of the row: "Redo these shops", and of the pub: "I don't like the position of the espy sign, I can't read it. Is this like this in reality?" It wasn't.
+
+- **What's there** (Google Street View, October 2025, looked at and drawn by hand): from the pub south, Paradise Pizza, Mind Body Day Spa, Inverloch Fish & Chips and MK Thai. One long low building
+  with a charcoal brick parapet and one pale green verandah. Hotondo Homes isn't there now: the day spa gives 2 Ramsey Boulevard on its own website, so it has that place in `inverloch-shops.mjs` too.
+- **The hotel's side** is a plain cream wall, mustard at the foot, two storeys for 20 m and then one, with the sports bar's gabled porch next to the shops. The green verandah with "Esplanade Hotel
+  Bistro" and "Sports Bar TAB" on it was made up. Its own sign is on A'Beckett Street, standing over the porch, square to the street. The model's was flat on the wall behind the porch's roof.
+- `inverloch-ramsey.mjs`, one of the places in `inverloch-rods-list.mjs`. `globalThis.anOwnRamsey` takes out the first of `ROWS`, the flat sign and the model's awning posts along there. If the
+  module can't load, the old row stays.
+- **The model draws its own window displays 11 cm out from its walls,** so the shops' fronts stand 24 cm off it and the hotel's 36 cm (its wall runs up to 10 cm out of line with the shops').
+- **Estimated:** where each shop starts and stops (about half a metre), heights (about 20 cm), and the sizes of the signs. The tables outside the fish shop are nearer the windows than they are in life,
+  because the model's footpath is narrower. No logos, crests or artwork.
+- Its signs are on the second picture, with the bottle shop's.
+
 ## Who made the artworks (25 December 2026)
 
 Ash: "Are the pictures by the rotary clock the real ones? Can we legally add the real ones? If clicked within 2m please show the artists name", then "If any artwork around moorooka is
@@ -7062,4 +7094,10 @@ was in the pull request that added this.
   leftover button is enough to hold all of it, because its press can see the whole town.
 - **To check:** `node tools/memory/reopen.cjs webkit` and `chromium` (how is at the top of the file). It opens a town, starts it again in the same page and ends with an error if the old one's still held.
   Try both: they don't let go of the same things. `tools/test-inverloch-moorooka-closing.mjs` looks at the code for the same.
-- **What's big**, at phone size on Medium, after going round town: MORE TO COME
+- **Chrome still kept the first one of the page** after that, about 550 MB, once. The list of things Moorooka's model can do had a getter in it (`get floodDrop()`), added on top of a copy of another list, and
+  Chrome hangs on to the first getter it sees there. `tools/memory/let_go.py` makes it a plain thing (run it again after a rebuild). So no getters in what a model hands over.
+- **What's big**, at phone size on Medium, once you've been to a dozen places: 755 MB on the graphics chip. Ground pictures near you and close up 181, shop signs, windows and doors 170, houses 146,
+  Beaudesert Road's shops and the Square 104, schools, station, clubs and playgrounds 32, kerbs 26, fences 21, the Magic Mile's car yards 18, everything else 57. Beside it, in the page: 223 MB of the pictures
+  signs were painted on, kept after the chip has its own copy, 101 MB of lists of numbers, and 100 MB of everything else in JavaScript. High standard on a phone is 800 on the chip, High on a computer 920.
+- **Nothing grew** walking and driving round those dozen places six times, or getting in and out of 15 cars, planes and helicopters. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
+  `keep`), and the small lists of streets that cars and footpaths make as they need them stop at the number of streets.
