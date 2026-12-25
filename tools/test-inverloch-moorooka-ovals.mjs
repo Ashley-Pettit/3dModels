@@ -3,7 +3,7 @@ import test from "node:test"; import assert from "node:assert/strict"; import fs
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/moorooka/town.json"));
 const cut = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, `app.html has ${a}`); return app.slice(i, j); };
 const { MOO_PLANES, MOO_OVALS, mooDayRides } = new Function(cut("  const MOO_PLANES = [", "  // (Ash, 15 November 2026: \"Move the golden car") + cut("  const MOO_OVALS = [", "  // (Inverloch's bus stood in") + "return { MOO_PLANES, MOO_OVALS, mooDayRides };")();
-const { planes, roam } = new Function("MOO_PLANES", "mooDayRides", "MOO_POSSUM", "MOO_PIGEON", "MOO_RED6", "MOO_GOLD_CAR", `return {${cut("    moo: { planes: [...MOO_PLANES", "    // (the plane in the farm paddock")}}.moo;`)(MOO_PLANES, () => [], {}, {}, {}, {});
+const { planes, roam } = new Function("MOO_PLANES", "mooDayRides", "MOO_POSSUM", "MOO_PIGEON", "MOO_RED6", "MOO_GOLD_CAR", `return {${cut("    moo: { planes: [...MOO_PLANES", "    // (the plane at the old Inverloch Airfield")}}.moo;`)(MOO_PLANES, () => [], {}, {}, {}, {});
 
 // ---- the town: x east and z south, in metres
 const i16 = s => { const b = Buffer.from(s, "base64"); return new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~1))); };
