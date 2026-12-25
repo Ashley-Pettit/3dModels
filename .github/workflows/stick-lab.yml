@@ -18,8 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         set:
-          - { name: lab-app-a, image: xcode-27, mode: app, ways: "none,push" }
-          - { name: lab-app-b, image: xcode-27, mode: app, ways: "late,back,push+claim" }
+          - { name: lab-safari-tap, image: xcode-27, mode: safari, ways: "tap" }
     runs-on: ${{ matrix.set.image }}
     timeout-minutes: 90
     steps:

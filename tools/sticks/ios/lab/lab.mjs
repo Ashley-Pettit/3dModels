@@ -32,6 +32,7 @@ const main = async () => {
   const results = [], tables = [];
   for (const h of list.split(",")) try {
     let st = await open(h); say("==", h, JSON.stringify(st)); await shot(`${mode}-${h}-open`); const [W, H] = st.scr;
+    if (h.startsWith("tap")) { await S("POST", "/actions", { actions: [finger(st.scr[0] / 2, st.scr[1] * 0.42, 0, 0, 30)] }, 90000); for (let k = 0; k < 20 && !st.s; k++) { await sleep(700); try { st = await srv.ask("state", null, 4000); } catch {} } say("  tapped through:", JSON.stringify(st)); }
     // where the page starts on the screen: a tap in the middle, and where the page says it was
     events = []; await S("POST", "/actions", { actions: [finger(W / 2, H * 0.4, 0, 0, 50)] }, 90000); await sleep(900); const probe = events.find(e => e[2] === "touchstart")?.[3].t[0], off = probe ? [Math.round(W / 2) - probe[1], Math.round(H * 0.4) - probe[2]] : [0, 0]; say("  page starts at", off, "screen", W, H);
     const sy = off[1] + st.move[1] + 66, stickX = off[0] + st.move[0] + 66, lookX = off[0] + st.look[0] + 66, cases = [];
