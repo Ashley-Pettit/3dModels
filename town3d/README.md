@@ -7346,3 +7346,14 @@ inlet was a flat grey basin with a few smooth lumps in it.
 
 If a stick drops in Inverloch and not in the other towns, take out in this order: `T.estuary` (one line in `app.html`), then `apply_inlet`'s sand (the block after "sand the tide covers and leaves").
 Neither listens to anything or changes the page, and neither is confirmed on Ash's iPhone yet.
+
+## Inverloch: bin night (26 December 2026)
+
+Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
+
+- **Which go out** is in `inverloch-bins.mjs`, off Bass Coast Shire's bin calendar for Zone 2, September 2026 to August 2027. All of Inverloch is picked up on Wednesdays: the green lid (food and garden) every week, the red (landfill) one week and
+  the yellow (recycling) the next, and the yellow every week for four weeks of summer. The calendar's own dates are in `tools/test-inverloch-bins.mjs`, which checks the rule against every one of them. It goes by the day in Inverloch, wherever you play from.
+- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden, and there's a little less to draw than before (92 of the 276 bins, most weeks).
+  A sharper model swapped in later asks the same. Each bin has its lid at the end of its line in `anStood`; a letterbox has none.
+- **Tap a bin** within 5 m and a card in the shops' style has the next four pick ups and a link to the council's calendar. Further off, a tap walks you up to it. It comes through Explore's own taps (`F.on.clickGo`), so there's no new listener.
+- **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
