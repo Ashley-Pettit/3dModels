@@ -12368,44 +12368,65 @@ const handle = async (m, post) => {
     // - the 0.4 s is counted in short steps, each worth 60 ms at most: a page that froze hasn't used it up before the touch waiting behind the
     //   freeze is even read (1.5 s in all, whatever happens).
     // A touch on a button is never taken for the thumb.
-    const STICK_KEEP = 400, STICK_NEAR = 48, STICK_LIFT = 150, STICK_AGAIN = 1500, STICK_MOST = 1500;
-    const onBtn = t => !!t.target?.closest?.("button, input, textarea, select, a");
+    // And once an iPhone has cancelled a thumb it says nothing more about it, even with the thumb still down, until it's lifted and pressed again. In the log of 26 December 2026
+    // (Ash, "Joystick bugged ... Don't revert, look for the cause and fix") that took about a second each time, more than a hundred times over, and you stood still for all but the first
+    // 0.4 s of it. So on foot a cancelled Move thumb walks on the way it was going for STICK_RIDE, then slows to a stop over STICK_EASE, and pressing the stick again takes over at once.
+    // It can only follow a cancel: a thumb the phone says has lifted still stops you there and then, as does putting the app away, or a finger on the left of the view (which walks you
+    // too). The Look stick, and anything you drive, fly or steer, keep the 0.4 s: a view or a car that turned by itself for two seconds would be worse than one that stopped.
+    const STICK_KEEP = 400, STICK_NEAR = 48, STICK_LIFT = 150, STICK_AGAIN = 1500, STICK_MOST = 1500, STICK_RIDE = 1500, STICK_EASE = 1000;
+    const onBtn = t => !!t.target?.closest?.("button, input, textarea, select, a"), tops = [], strays = new Map();  // (tops: how many fingers were down, each time one came down)
+    // (strays: everything else on the page, by its touch id: where, how wide, since when, and when it went. The heel of a hand on the bar at the bottom of the screen shows up here: an iPhone takes
+    // every touch away, the thumbs too, when something within about 8 points of the bottom edge moves. Found on a simulated iPhone, 26 December 2026: CLAUDE.md. For the log only)
+    const stray = (e, gone) => { for (const t of e.changedTouches) { const q = strays.get(t.identifier); if (gone) { if (q) q[4] = performance.now(); } else if (q) { q[0] = t.clientX; q[1] = t.clientY; q[2] = t.radiusX || 0; }
+      else if (e.type === "touchstart" && !F.joys.some(j => j.has(t.identifier) || j.el.contains(t.target)) && !onBtn(t)) { strays.set(t.identifier, [t.clientX, t.clientY, t.radiusX || 0, performance.now(), 0]); if (strays.size > 8) strays.delete(strays.keys().next().value); } } };
     // What the sticks did, for the log only: nothing is shown (Ash: "don't notify me. Just backend logs"). It's kept in BS.stickLog, and posted
     // beside the crash notes (CRASH_NTFY, k: "stick") when the app is put away or Explore closes, never in the middle of a game. Nothing personal:
     // the town, the version, what happened and when, the browser and the screen size
     const stickSend = () => { const out = BS.stickOut; if (!out?.length) return; BS.stickOut = [];
-      const body = () => JSON.stringify({ k: "stick", p: PAGE_TOWN || BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", q: BS.town?.pair?.quality || "", lifts: BS.stickLifts || 0, log: out, ua: navigator.userAgent.slice(0, 160), sw: screen.width, sh: screen.height });
+      const body = () => JSON.stringify({ k: "stick", p: PAGE_TOWN || BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", q: BS.town?.pair?.quality || "", lifts: BS.stickLifts || 0, flick: BS.stickFlick || 0, log: out, ua: navigator.userAgent.slice(0, 160), sw: screen.width, sh: screen.height,
+        w: innerWidth, h: innerHeight, app: navigator.standalone === true || matchMedia("(display-mode: standalone)").matches ? 1 : 0, back: history.length });  // (the page's size, on the Home Screen or in a browser, and how many pages back it goes)
       while (out.length > 1 && body().length > 3900) out.shift();
       try { fetch(CRASH_NTFY, { method: "POST", body: body(), keepalive: true }).then(r => { if (!r.ok) throw 0; }).catch(() => { BS.stickOut = [...out, ...(BS.stickOut || [])].slice(-20); }); } catch {} };
     F.stickSend = stickSend;
     F.joys = [...document.querySelectorAll("#bsFly .bs-joy")].map(el => {
-      const knob = el.querySelector("i"), move = el.dataset.joy === "move", v = move ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, back = null, caught = 0, heldAt = 0, far = 0;
+      const knob = el.querySelector("i"), move = el.dataset.joy === "move", v = move ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, back = null, caught = 0, heldAt = 0, far = 0, from = [0, 0], wide = 0, flickAt = -1e9;
       const now = () => performance.now(), touching = () => id !== null && id !== "m";
-      const note = (why, clue = "") => { const n = { s: move ? "move" : "look", why, held: +((now() - heldAt) / 1000).toFixed(1), caught, at: new Date().toISOString() }; if (clue) n.clue = clue.slice(0, 160);
+      // (xy: where the thumb came down, where it was when the phone took it, how wide a touch, how many fingers there had been in the second before, and, if it was pressed again, where. In the page's
+      // own points. o: anything else on the glass then, [x, y, width, ms it had been there]. They say whether it's the screen's edge, a palm, or the glass losing the thumb: added 26 December 2026,
+      // when all the log could say was that the phone had done it)
+      const spot = () => [...from, fx, fy, wide, Math.max(0, ...tops.filter(q => now() - q[0] < 1000).map(q => q[1]))];
+      const others = () => [...strays.values()].filter(q => !q[4] || now() - q[4] < 1000).slice(-3).map(q => [q[0], q[1], q[2], now() - q[3]].map(Math.round));
+      const note = (why, clue = "", xy = spot(), o = []) => { const n = { s: move ? "move" : "look", why, held: +((now() - heldAt) / 1000).toFixed(1), caught, at: new Date().toISOString(), xy: xy.map(Math.round) }; if (o.length) n.o = o; if (clue) n.clue = clue.slice(0, 160);
         for (const k of ["stickLog", "stickOut"]) { const L = (BS[k] ||= []); L.push(n); if (L.length > 20) L.shift(); } };
-      const set = p => { fx = p.clientX; fy = p.clientY; const r = el.getBoundingClientRect(), R = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
+      const set = p => { fx = p.clientX; fy = p.clientY; wide = p.radiusX || 0; const r = el.getBoundingClientRect(), R = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
         const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; }
         if (far > .25 && !v.x && !v.y) note("the game centred the stick under the thumb");
         knob.style.transform = `translate(${dx}px, ${dy}px)`; v.x = dx / R; v.y = -dy / R; far = Math.hypot(v.x, v.y); };
       const found = () => { if (lost) { clearTimeout(lost.t); lost = null; } };
-      const end = why => { found(); const was = id; id = null; far = 0; knob.style.transform = ""; v.x = 0; v.y = 0; if (was === null || was === "m" || !why) return;
+      const end = why => { const { xy, o } = lost || {}; found(); const was = id; id = null; far = 0; knob.style.transform = ""; v.x = 0; v.y = 0; if (was === null || was === "m" || !why) return;
         const closed = why === "Explore closed or restarted", lift = why === "lifted";
         back = closed ? null : { at: now(), lift, till: now() + (lift ? STICK_LIFT : STICK_AGAIN), held: now() - heldAt };
         if (lift) { BS.stickLifts = (BS.stickLifts || 0) + 1; return; }
         // (and, on Ash's phone, what the page did in the second before: Ash, 4 December 2026, "the phone cancelled the touch (0 other fingers down)
         // (held 0.3 s)" with nothing found on a desktop. BS.pageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
-        note("let go: " + why, BS.pageClues ? BS.pageClues(1000) : ""); };
+        note("let go: " + why, BS.pageClues ? BS.pageClues(1000) : "", xy, o); };
+      const onFoot = () => !!F.walk && !F.drive, rideOn = L => { if (move && !L.ride && onFoot()) { L.ride = true; L.left += STICK_RIDE + STICK_EASE - STICK_KEEP; L.k = 1; } };
+      // (the last second of it: down from what the stick says now, so if the game has stopped you meanwhile it stays stopped)
+      const slow = L => { if (!L.ride || L.left >= STICK_EASE) return; const k = L.left / STICK_EASE; v.x *= k / L.k; v.y *= k / L.k; L.k = k; const R = el.offsetWidth / 2 - 14; knob.style.transform = `translate(${v.x * R}px, ${-v.y * R}px)`; };
       // the phone cancelled this thumb, or stopped listing it: hold on a moment for it to come back
-      const lose = (why, sure) => { if (lost && sure) lost.why = why; if (lost || !touching()) return; if (document.hidden) return end();  // (the app put away: not a drop)
-        const L = lost = { why, t0: now(), at: now(), left: STICK_KEEP, t: 0 };
-        const step = () => { if (lost !== L) return; const t = now(); L.left -= Math.min(t - L.at, 60); L.at = t; if (t - L.t0 > STICK_MOST) L.left = Math.min(L.left, 50);
-          if (document.hidden) end(); else if (L.left <= 0) end(L.why); else L.t = setTimeout(step, 40); };
-        L.t = setTimeout(step, 40); };
+      const lose = (why, sure) => { if (lost && sure) { lost.why = why; rideOn(lost); } if (lost || !touching()) return; if (document.hidden) return end();  // (the app put away: not a drop)
+        const L = lost = { why, t0: now(), at: now(), left: STICK_KEEP, t: 0, ride: false, xy: spot(), o: others() };
+        const step = () => { if (lost !== L) return; const t = now(); L.left -= Math.min(t - L.at, 60); L.at = t; if (t - L.t0 > STICK_MOST + (L.ride ? STICK_RIDE + STICK_EASE - STICK_KEEP : 0)) L.left = Math.min(L.left, 50);
+          if (document.hidden) end(); else if (L.left <= 0 || L.ride && !onFoot()) end(L.why + (L.ride ? ", and it wasn't pressed again" : "")); else { slow(L); L.t = setTimeout(step, 40); } };
+        if (sure) rideOn(L); L.t = setTimeout(step, 40); };
       const near = (x, y) => Math.hypot(x - fx, y - fy) < STICK_NEAR, again = () => id === null && back && now() < back.till;
-      const take = (t, why) => { const fresh = id === null; found(); back = null; id = t.identifier; caught++; if (fresh) { v.x = v.y = 0; far = 0; } set(t); note("kept: " + why); return true; };
+      // (a thumb the glass keeps losing and finding again comes and goes every frame, 60 times a second: counted, BS.stickFlick, with one line in the log a second. 26 December 2026, 2:42 am: 19 of them
+      // in under a second pushed everything else out of the log)
+      const take = (t, why) => { const fresh = id === null, flick = !!back?.lift, xy = [...(lost?.xy || spot()), t.clientX, t.clientY], o = lost?.o; found(); back = null; id = t.identifier; caught++; if (fresh) { v.x = v.y = 0; far = 0; } from = [t.clientX, t.clientY]; set(t);
+        if (flick) { BS.stickFlick = (BS.stickFlick || 0) + 1; if (now() - flickAt < 1000) return true; flickAt = now(); } note("kept: " + why, "", xy, o); return true; };
       // a new touch: is it this stick's thumb, given back? (true: it's taken, and nothing else should have it)
       const claim = t => { if (id === "m" || onBtn(t)) return false; const at = near(t.clientX, t.clientY);
-        if (lost && (at || el.contains(t.target))) return take(t, lost.why + ", then gave it back");
+        if (lost && (at || el.contains(t.target))) { const ms = now() - lost.t0; return take(t, lost.why + (ms < STICK_KEEP ? ", then gave it back" : `, and it was pressed again ${(ms / 1000).toFixed(1)} s later, still walking`)); }
         if (again() && at) return take(t, back.lift ? "the phone said it lifted, and it was still there" : "back after the stick had let go");
         return false; };
       // it ended, but is there already another touch down where it was? Then that's the thumb (the phone can send the new one first)
@@ -12418,7 +12439,7 @@ const handle = async (m, post) => {
           if (!t) return;
           const b = back; back = null; id = t.identifier; far = 0;
           if (b?.lift && b.held > 500 && now() - b.at < 600) { heldAt = now() - b.held; note(`lifted, then pressed again ${Math.round(now() - b.at)} ms later`); }  // (perhaps a real lift: only a pattern of them says anything)
-          heldAt = now(); set(t); tip.classList.add("dim");
+          heldAt = now(); from = [t.clientX, t.clientY]; set(t); tip.classList.add("dim");
         },
         pointerdown: e => { if (e.pointerType !== "mouse") return; id = "m"; try { el.setPointerCapture(e.pointerId); } catch {} set(e); tip.classList.add("dim"); e.preventDefault(); },
         pointermove: e => { if (e.pointerType === "mouse" && id === "m") set(e); },
@@ -12432,16 +12453,18 @@ const handle = async (m, post) => {
       // (seen: is this thumb in the event's list of fingers? If it's back in it, it was never gone)
       const seen = e => { if (!touching()) return; const mine = q => q.identifier === id;
         if ([...e.touches].some(mine)) found(); else if (![...e.changedTouches].some(mine)) lose("the phone stopped listing the thumb without saying it lifted"); };
-      return { el, h, end, lose, claim, swap, seen, has: n => id !== null && id === n, drag: set, claims: (x, y) => (touching() || again()) && near(x, y), held: () => id !== null, move };
+      return { el, h, end, lose, claim, swap, seen, has: n => id !== null && id === n, drag: set, claims: (x, y) => (touching() || again()) && near(x, y), held: () => id !== null, move, rides: () => !!lost?.ride && now() - lost.t0 > STICK_KEEP, over: () => { if (lost?.ride) end(lost.why + ", and another touch took over"); } };
     });
+    // (a thumb that's really on a stick, not one the phone took a moment ago that's still walking you on; and that walk ended, by something else you do)
+    const stickThumb = () => F.joys?.some(j => j.held() && !j.rides()), stickRode = () => F.joys?.forEach(j => j.over());
     // each thumb's moves, lift and cancel, followed on the whole page by the touch's id (passive, in the capture phase, so nothing on the
     // page can hide them); and a new touch first offered to the sticks, in case it's a thumb the phone has just given back
     const stickOver = (e, f) => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { f(j, t); break; } }, stickSeen = e => { for (const j of F.joys) j.seen(e); };
     F.stickDoc = {
-      touchstart: e => { stickSeen(e); for (const t of e.changedTouches) for (const j of F.joys) if (j.claim(t)) break; },
-      touchmove: e => { stickSeen(e); stickOver(e, (j, t) => j.drag(t)); },
-      touchend: e => { stickSeen(e); stickOver(e, j => { if (!j.swap(e, "the phone said it lifted, with a touch still there")) j.end("lifted"); }); },
-      touchcancel: e => { stickSeen(e); stickOver(e, j => { const why = `the phone cancelled the touch (${e.touches.length} other finger${e.touches.length === 1 ? "" : "s"} down)`; if (!j.swap(e, why + ", with a new one already there")) j.lose(why, true); }); },
+      touchstart: e => { tops.push([performance.now(), e.touches.length]); if (tops.length > 8) tops.shift(); stickSeen(e); for (const t of e.changedTouches) for (const j of F.joys) if (j.claim(t)) break; stray(e); },
+      touchmove: e => { stickSeen(e); stickOver(e, (j, t) => j.drag(t)); if (strays.size) stray(e); },
+      touchend: e => { stickSeen(e); stickOver(e, j => { if (!j.swap(e, "the phone said it lifted, with a touch still there")) j.end("lifted"); }); stray(e, true); },
+      touchcancel: e => { stickSeen(e); stickOver(e, j => { const why = `the phone cancelled the touch (${e.touches.length} other finger${e.touches.length === 1 ? "" : "s"} down)`; if (!j.swap(e, why + ", with a new one already there")) j.lose(why, true); }); stray(e, true); },
       visibilitychange: () => { if (document.hidden) stickSend(); },
     };
     Object.entries(F.stickDoc).forEach(([k, f]) => document.addEventListener(k, f, { capture: true, passive: true }));
@@ -12568,6 +12591,7 @@ const handle = async (m, post) => {
       pointerdown: e => {
         // (a thumb the phone has just given back to a stick, landing on the view: the stick has it, so it doesn't look round or steer too)
         if (e.pointerType !== "mouse" && F.joys?.some(j => j.claims?.(e.clientX, e.clientY))) return;
+        if (e.pointerType !== "mouse" && e.clientX < innerWidth / 2) stickRode();  // (a finger here walks you itself: it takes over from a cancelled thumb that's still walking you on)
         // desktop: drag to look (no mouse capture, so the buttons can always be clicked)
         if (e.pointerType === "mouse" && F.mix && e.button === 2) { /* (it doesn't walk you: Ash, 23 December 2026, "Remove right click moving forward, that's a bug") */ try { canvas.setPointerCapture(e.pointerId); } catch {} if (document.pointerLockElement === canvas) { BS.town?.car?.rexRoll?.(); /* (the boss fight, in the choppa: a barrel roll) */ return; } }
         if (e.pointerType === "mouse") { F.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), ts: e.timeStamp, b: e.button }; try { canvas.setPointerCapture(e.pointerId); } catch {} canvas.style.cursor = "grabbing";
@@ -12628,10 +12652,10 @@ const handle = async (m, post) => {
         // (with Google Maps controls, a click on the road while you're in a car: it drives there. Ash, 22 November 2026)
         else if (D && !D.fire && !ate && !D.both && F.drive && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && e.timeStamp - D.ts < 800) { if (document.pointerLockElement === canvas) { if (document.body.classList.contains("bsdriveme")) { const r = canvas.getBoundingClientRect(); BS.town?.car?.clickDrive?.(r.left + r.width / 2, r.top + r.height / 2, true); } } else BS.town?.car?.clickDrive?.(e.clientX, e.clientY); }  // (the mouse looking round: to the aim in the middle, .bs-aim)
         const t = F.touches.get(e.pointerId); if (t?.move && !F.joys?.some(j => j.move && j.held())) { F.stick.x = 0; F.stick.y = 0; }
-        if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) { /* (them) */ }
+        if (t && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !stickThumb() && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350 && onWho(e.clientX, e.clientY)) stickRode();  // (them)
         // (a tap on the ground to walk there: a finger lifted, never one the phone cancelled, and never with a thumb on a stick. A cancelled one used
         // to count, and walk you off and swing the view round)
-        else if (t && !ate && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !F.joys?.some(j => j.held()) && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) F.on.clickGo?.(e.clientX, e.clientY);
+        else if (t && !ate && e.type === "pointerup" && e.pointerType !== "mouse" && F.touches.size === 1 && !stickThumb() && document.body.classList.contains("bsgmap") && BS.town?.walk && !BS.town?.car?.in && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 10 && performance.now() - (t.t0 || 0) < 350) { stickRode(); F.on.clickGo?.(e.clientX, e.clientY); }
         // (a quick tap on the road in a car on a phone used to drive you there: gone from the stick controls. Ash, 27 November 2026: "Remove
         // auto drive tap left click from gamer controls". Drive for me (G) and Simple's click on a computer still do it)
         F.touches.delete(e.pointerId); },
