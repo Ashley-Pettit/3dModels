@@ -6995,3 +6995,15 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat. Moorooka: the signal box outside 139 Beaudesert Road.
 - **Not in it, as nobody's named for sure:** the environment centre's tree, fish and flower pieces. In Moorooka the other painted signal boxes aren't drawn yet.
 - Test: `tools/test-inverloch-artworks.mjs`.
+
+## Moorooka: what's using the memory, and closed towns that stayed (25 December 2026)
+
+Ash: "do a memory check of moorooka. What is using memory ... Look for memory leaks". Weighed in Chrome and in Safari's engine on Linux, with no graphics chip, never on his iPhone. The whole of it
+was in the pull request that added this.
+
+- **A town that starts again used to keep the whole old one** (Settings > Reopen, or a phone taking its graphics back): about 600 MB more each time at phone size, and it never stopped. `townLetGo`, at the end of
+  `townModelOff`, now takes the town's things off Explore's own buttons, `BS`, `BS.fly` and `window`. **Put something of a town's on any of those and it has to come off there, or in that part's own `dispose`**: one
+  leftover button is enough to hold all of it, because its press can see the whole town.
+- **To check:** `node tools/memory/reopen.cjs webkit` and `chromium` (how is at the top of the file). It opens a town, starts it again in the same page and ends with an error if the old one's still held.
+  Try both: they don't let go of the same things. `tools/test-inverloch-moorooka-closing.mjs` looks at the code for the same.
+- **What's big**, at phone size on Medium, after going round town: MORE TO COME
