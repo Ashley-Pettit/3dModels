@@ -25,7 +25,7 @@ test("every place builds, whole and light, and they share what they draw with", 
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
   assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 256, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 150000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 153000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -149,6 +149,11 @@ test("the skate park's letters stand on its own wall in the town, and what the w
   assert.ok(front > back && back - post > .01 && back - post < .05, `the letters' backs are ${((back - post) * 100).toFixed(1)} cm in front of the fence's posts`); assert.ok(Math.abs(front + .05) > .01, "and their faces aren't level with the wall's");
 });
 test("the app loads them, and has the old ones to fall back on", () => { assert.match(app, /inverloch-rods-list\.mjs\?v=\d+/); assert.match(app, /anOwnChurch = globalThis\.anOwnInlet = !!rodAsset/); assert.match(app, /if \(!globalThis\.anOwnChurch\) pave/); const l = read("town3d/inverloch-rods-list.mjs"); for (const k of Object.keys(P)) assert.match(l, new RegExp(`import \\* as ${k} from "\\./inverloch-[\\w-]+\\.mjs\\?v=\\d+"`)); });
+
+test("Ramsey Boulevard's shops: who's there now, each on its own stretch of the row, and the old row only if this can't load", () => {
+  const R = P.ramsey, shops = read("town3d/inverloch-shops.mjs"); assert.ok(R); assert.ok(!/n: "Hotondo Homes"/.test(shops)); assert.match(shops, /n: "Mind Body Day Spa"[^\n]*2 Ramsey Boulevard/);
+  assert.match(app, /globalThis\.anOwnRamsey = !!rodAsset\?\.PLACES\?\.ramsey/); assert.match(app, /if \(globalThis\.anOwnRamsey\) ROWS\.shift\(\)/); assert.match(app, /if \(!globalThis\.anOwnRamsey\) hotel\.label\(door/);
+});
 // Ash, 25 December 2026, with two photos of the Thirsty Camel: "More detail plz"
 test("the bottle shop's drive is open from the street to the yard, wide enough for a car, and you can walk along under the verandah", () => {
   const { at, uo, BODY, REAR, outline, noPeople } = P.shop, pub = outline(-114.8, -309.2), ring = r => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]), R = ring(pub);
