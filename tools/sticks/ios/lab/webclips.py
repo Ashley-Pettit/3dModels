@@ -1,5 +1,5 @@
 # Puts lab/index.html on a simulated iPhone's Home Screen, once for each way of opening it, as Add to Home Screen does (a .webclip folder each).
-# python3 webclips.py <the simulator's data folder> <icon.png> <way,way>
+# python3 webclips.py <the simulator's data folder> <any icon.png> <way,way>
 import os, plistlib, shutil, sys, uuid
 data, icon, ways = sys.argv[1], sys.argv[2], sys.argv[3].split(",")
 base = os.path.join(data, "Library", "WebClips")
