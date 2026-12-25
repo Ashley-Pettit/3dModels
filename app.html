@@ -14021,7 +14021,7 @@ const handle = async (m, post) => {
     // Inverloch at a fixed level, or on a phone (where Low and Medium change in place), is one town for the whole visit: nothing's ever laid again in a second one. So what's been
     // handed to the model isn't kept here as well. It was, in case: 76 MB of shapes, and 120 MB of pictures drawn for the signs and already on the graphics chip. Ash's iPhone closed
     // while Inverloch opened on Ultra standard, four times in half an hour (crash notes, 25 December 2026)
-    const single = !!graphics && (manual || touch);
+    const single = () => !!graphics && (manual || touch && !!cur?.setQualityInPlace);
     // And everything goes to the graphics chip as it's added, while the loading screen's up, not when you first look its way: shapes in one quick pass that paints nothing you'd see, each time
     // there are 8 MB of them waiting (the model's own go with the first), and the signs' pictures. Then it's let go of here: the model drops a shape's lists once it's been drawn, and of a
     // picture only its size is kept. In WebKit, which is Safari's engine and every other iPhone browser's, the page got to 2.2 GB while the town was built (tools/memory/README.md). It also
@@ -14124,9 +14124,9 @@ const handle = async (m, post) => {
         }
         if (k === "setControlledCar" && replaying) replaying.setControlledCar?.(...a);
         if (k === "setRemoved" && T.invStatic) T.invStatic.hideCars(a[0]?.cars || []);
-        if (single && k === "addParts") letGo();
-        if (k === "addParts" || k === "addTrafficCar") { const H = handle(r); handles.push(H); if (!single) log.push([k, a, H]); return H.proxy; }
-        if (k === "addPad" || k === "addCars") { if (!single) log.push([k, a]); } else if (LAST.includes(k)) last[k] = a;
+        const one = single(); if (one && k === "addParts") letGo();
+        if (k === "addParts" || k === "addTrafficCar") { const H = handle(r); handles.push(H); if (!one) log.push([k, a, H]); return H.proxy; }
+        if (k === "addPad" || k === "addCars") { if (!one) log.push([k, a]); } else if (LAST.includes(k)) last[k] = a;
         if ((k === "setCamera" || k === "setMinutes") && next) try { next[k](...a); } catch {}  // the one being built out of sight looks the same way
         return r; }; } });
     const drop = () => { const n = next; next = null; hiBox.hidden = true; if (n) try { n.dispose(); } catch {} };
@@ -14245,7 +14245,7 @@ const handle = async (m, post) => {
             return true;
           }
         }
-        if (!currentTown() || single) return false;  // (one town: it stays at the level it's on)
+        if (!currentTown() || single()) return false;  // (one town: it stays at the level it's on)
         const n = next = make(target, false); tag(n);
         const el = rootOf(n); if (el) el.style.visibility = "hidden";
         try {
@@ -21025,7 +21025,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=14", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=15", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -27167,6 +27167,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Opens with less memory", "For your iPhone, which has been closing Inverloch before it's up. In Settings, Time and graphics, pick Ultra standard, close the page and open Inverloch three or four times: it should get all the way in each time. Then walk with both thumbs for a minute. If a stick drops, say so: this comes out first", -60, -330, 1.571, -.04],
     ["Drive the second SES truck", "Out the front of the SES headquarters, 23 Bear Street: it was only for looking at. Get in and it's the same as Rescue 31, with Code 1, Lights, the radio's call-outs and the ladder, and it turns into the boat in the water", -995.2, -881.3, 1.831, -.06],
     ["People playing bowls", "The bowls club's west green: four in whites on one rink, four there for barefoot bowls on the next. They roll the jack, then two bowls each that curl in as they slow, walk in for a look and bowl it all back. They're drawn within 200 m", 184.8, -142.8, -.348, -.05],
     ["The Espy's sign, where you can read it", "A'Beckett Street: THE INVY ESPY was squashed flat on the wall behind the porch's roof. The real sign stands up over the porch, side on to the street, so you read it from up or down the road. From straight across you see its edge, as you do there", -84.0, -337.0, 2.034, 0.12],

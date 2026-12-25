@@ -4,7 +4,7 @@
 //
 // Sizes were worked out from eleven of the photos lined up with each other (to about 3 px in 1600), on the outlines the town already had. The street's kerb is where the model has it, 1 to 2 m
 // nearer the school than it is, so the grass by the road is narrower than in life. The school's far sides aren't in the photos: they're plain, with a row of windows.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=7";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=8";
 
 // u: metres east along the front from the west building's corner by the door; v: metres back from it (north)
 const O = [-156.6, -651.5], A = [.9925, .1227], N = [.1227, -.9925];

@@ -7101,3 +7101,33 @@ was in the pull request that added this.
   signs were painted on, kept after the chip has its own copy, 101 MB of lists of numbers, and 100 MB of everything else in JavaScript. High standard on a phone is 800 on the chip, High on a computer 920.
 - **Nothing grew** walking and driving round those dozen places six times, or getting in and out of 15 cars, planes and helicopters. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
   `keep`), and the small lists of streets that cars and footpaths make as they need them stop at the number of streets.
+
+## Inverloch: opening with less memory (25 December 2026)
+
+Ash: "crash during load on iOS". His iPhone closed the page eight times that day while Inverloch opened, on Ultra standard, High and Medium, in Safari and in Edge. No error and no lost graphics: the page ran out of
+memory. Weighed on Ultra standard at phone size with the graphics left out, as an iPhone keeps those in another process (`node tools/memory/opening.cjs`, the middle of three):
+
+| | before | now |
+|---|---:|---:|
+| the most, just before you're in | 2,432 MB | 1,998 MB |
+| 15 s after | 1,341 | 1,082 |
+
+What's really in use as the last pieces go in, after a forced clean-up in Chrome, went from 470 MB to 240. An iPhone's browser clears up late, so the most comes down by less than that.
+
+**What it was.** All of it was finished with, and all of it was kept:
+
+- **A second copy of every piece** (`log` in `townModelPair`), so it could be laid again in a sharper town: 76 MB of shapes, and the signs' pictures. Inverloch on a phone never makes a second town, nor does a level that's
+  fixed (`single`), so nothing's kept there now. A computer on Auto still keeps it and still swaps up to High.
+- **The lists the places were gathered in**, about 70 MB: `inverloch-kit.mjs` (43 with Safari's engine), streets, A'Beckett Street's top end, the estate, the Post Office corner, Williams Street and the open house empty theirs now.
+- **Shapes and pictures the graphics chip already had, or hadn't been sent yet.** The model lets go of a shape's lists when it's first drawn, so what's behind you kept its own, about 95 MB. Now, while the loading screen's up,
+  each piece is sent as it's added (`letGo`): shapes about 8 MB at a time, in a pass that paints nothing, and a sign's picture as it comes, with only its size kept (120 MB).
+
+**Keep in mind**
+
+- **Nothing's sent early once the loading screen's gone.** From then on a piece goes when you first look its way, as before: nothing heavy in the middle of a game.
+- **Don't draw on a picture you've handed over.** Make a new piece. Setting `needsUpdate` on one that's been let go says so in the console and leaves the sign as it was.
+- **It's by itself, for the sticks.** Moorooka's signs let go once drawn (#1194) was one of the six updates that came out on 14 December, when a stick dropped. This is the same idea, done before you're playing instead of during.
+  Not confirmed on Ash's iPhone yet: **if a stick drops in Inverloch, take this out first.**
+- Pausing between the big pieces so the browser could clean up was tried and dropped: 46 pictures that wait for the town to open never went up, and it saved no more than this does.
+- The town's the same: every triangle and picture was compared with the version before, at phone size on Medium and Ultra standard.
+- Tests: `tools/test-inverloch-lighter-load.mjs`.
