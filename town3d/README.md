@@ -7151,3 +7151,34 @@ was in the pull request that added this.
 - **Nothing grew** walking and driving round those dozen places six times, getting in and out of 15 cars, planes and helicopters, opening and shutting the menus 20 times and the shops' cards 120, changing the
   graphics back and forth, or going to Inverloch and back three times. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
   `keep`), and the small lists of streets that cars and footpaths make as they need them stop at the number of streets.
+
+## Moorooka: a lag scan, and less to draw (25 December 2026)
+
+Ash: "Moorooka a needs lag scan and improvements, maybe slightly lighter designs". Counted at phone size on Medium, looking four ways from 16 places (the shops, the Magic Mile, the station, the schools, the skate park, a house
+street), in a test browser with no graphics chip, never on his iPhone.
+
+- **What was wrong:** half of all that was drawn was what the app adds, 660,000 triangles a frame wherever you stood. The Magic Mile's 390 cars for sale were one piece of 165,700 triangles over 1.3 km, so they were drawn from everywhere
+  in Moorooka, and again for the sun's shadows; four more pieces ran from end to end of the suburb, 130,000 between them. The draw distance (app.html's "Lighter Moorooka") leaves alone anything over 420 m across, so it never touched them.
+- **Blocks** (`tools/moorooka/blocks.py`, model `?v=118`): each big piece is drawn as blocks, so what's behind you isn't. Inverloch's blocks have shapes of their own; **these all read one copy**, each a run of the same list, so everything still goes to
+  the graphics chip at once as the town opens, and nothing new is sent as you walk or turn. **A tool that reads a mesh's triangles has to keep to `geometry.userData.anRun`** or it sees them once for every block (`tools/flicker` and `open_town.cjs` do).
+- **What's too small to see isn't drawn:** in a block, what would be under about a dot tall; and a whole piece (a sign, a window) under a dot and a half across. Its picture still goes to the graphics card when it did.
+- **Small things throw no shadow**, as in Inverloch: under 70 cm, or within 40 cm of the ground. Not thin ones too, as there: the spiky plants down Beaudesert Road are all thin leaves. *High with high quality shadows* keeps them all.
+  A parked car's shadow is its body's and its glass's, not its trim's.
+- **See-through panes** were drawn twice, and three.js looked their shader up again both times, every frame. Once now (`forceSinglePass`).
+- **What never moves** (houses, trees, kerbs, fences, what the app adds) isn't worked out again every frame.
+- **Lighter cars** (`townCarTrim`): cars that only stand there, and the traffic, have a bench for each row of seats, no dials, and no tread up inside the wheel arch. The outside is the same, and one you drive is whole.
+
+| phone size, average of 32 views | before | now |
+|---|---|---|
+| Low: triangles a frame | 671,000 | 418,000 |
+| Medium (with shadows) | 1,215,000 | 681,000 |
+| Medium, the heaviest view | 1,598,000 | 966,000 |
+| High (with shadows) | 1,588,000 | 1,045,000 |
+| Medium: pieces drawn a frame | 219 | 218 |
+| Medium: the page's own work to draw a frame, slow test machine | 1.9 ms | 1.4 to 1.75 ms |
+| shapes kept in the page's memory | 286 MB | 282 MB |
+
+Sorting it all into blocks takes under a second of a 33 second opening in the slow test browser.
+
+Pictures of 24 places before and after are the same but for what moves. No listener, no picture and nothing loaded or sent mid-game. Test: `tools/test-inverloch-moorooka-blocks.mjs`.
+**Not confirmed on his iPhone yet: if the stick drops in Moorooka after this goes live, take this out first.**
