@@ -9,11 +9,15 @@ const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"
 
 test("every listing has an address, a price and a link to a page of its own", () => {
   assert.ok(list.length > 50); assert.equal(new Set(list.map(s => s.address)).size, list.length); assert.equal(new Set(list.map(s => s.link)).size, list.length);
-  for (const s of list) { assert.match(s.address, /\d.* [A-Z]/); assert.ok(s.price.length && s.price.length < 40, s.address); assert.match(s.link, /^https:\/\//); assert.ok(["homely.com.au", "raywhiteinverloch.com.au", "barryplant.com.au", "leoedwards.agentlive.com.au"].includes(site(s.link)), s.link); }
+  for (const s of list) { assert.match(s.address, /\d.* [A-Z]/); assert.ok(s.price.length && s.price.length < 40, s.address); assert.match(s.link, /^https:\/\//); assert.ok(["homely.com.au", "raywhiteinverloch.com.au", "barryplant.com.au", "leoedwards.agentlive.com.au", "stockdaleleggo.com.au", "homesacreage.com.au"].includes(site(s.link)), s.link); }
+});
+test("a listing read later than the rest says its own day, and one behind a fence has its sign on the street side of it", async () => {
+  assert.equal(list.find(s => s.address === "30 A'Beckett Street").on, "2026-12-25"); assert.equal(list[0].on, file.checked); assert.ok(list.every(s => /^2026-12-\d\d$/.test(s.on)));
+  const { FENCES, at } = await import("../town3d/inverloch-abeckett-top.mjs"), s = list.find(q => q.address === "30 A'Beckett Street"), [a, b] = FENCES.lot30[0].map(q => at(...q)), l = Math.hypot(b[0] - a[0], b[1] - a[1]), out = ((s.x - a[0]) * -(b[1] - a[1]) + (s.z - a[1]) * (b[0] - a[0])) / l; assert.ok(out > .12 && out < .4, `${out.toFixed(2)} m in front of it`);
 });
 test("a link that names a house names the right one", () => {
   const key = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  for (const s of list) if (/homely|barryplant/.test(s.link)) assert.ok(s.link.includes("/" + key(s.address) + "-inverloch-vic-3996"), `${s.address}: ${s.link}`);
+  for (const s of list) if (/homely|barryplant/.test(s.link)) assert.ok(s.link.includes("/" + key(s.address) + "-inverloch-vic-3996"), `${s.address}: ${s.link}`); else if (/stockdaleleggo/.test(s.link)) assert.ok(s.link.includes("/" + key(s.address.replace(/'/g, "")) + "-inverloch-vic-3996"), `${s.address}: ${s.link}`);
 });
 test("only what anyone can read on the listing: no phone numbers, emails or agents' names", () => { assert.doesNotMatch(raw, /\w@|@\w+\.|\b0\d{9}\b|\b0\d{3} \d{3} \d{3}\b|agent"/i); assert.deepEqual(Object.keys(file), ["checked", "sales", "houses", "homes"]); });
 test("the list is what sales.csv makes, and the page asks for this one", () => {
@@ -23,7 +27,7 @@ test("the list is what sales.csv makes, and the page asks for this one", () => {
 test("each board stands on its own block, off the road, with room to the next, and its number on it", () => {
   const places = JSON.parse(text("tools/inverloch/sales-places.json")), roads = town.roads.filter(r => r[0] <= 5).map(r => [r[5], r[3] / 20]);
   const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > z) !== (R[j][1] > z) && x < (R[j][0] - R[i][0]) * (z - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };
-  let street = 0; for (const s of list) { if (!inside(places[s.address].block, s.x, s.z)) { assert.match(s.address, /^Lot |^\d+[A-Za-z]\b|\//, `${s.address} isn't on its own block`); street++; }  // (a unit behind another house has its sign at the street)
+  let street = 0; for (const s of list) { if (s.address === "30 A'Beckett Street") assert.ok(inside(places[s.address].block, s.x - s.nx * .6, s.z - s.nz * .6)); else if (!inside(places[s.address].block, s.x, s.z)) { assert.match(s.address, /^Lot |^\d+[A-Za-z]\b|\//, `${s.address} isn't on its own block`); street++; }  // (a unit behind another house has its sign at the street)
     let best = Infinity; for (const [p, half] of roads) for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ux = p[i + 2] / 10 - ax, uz = p[i + 3] / 10 - az, t = Math.max(0, Math.min(1, ((s.x - ax) * ux + (s.z - az) * uz) / (ux * ux + uz * uz || 1))); best = Math.min(best, Math.hypot(ax + ux * t - s.x, az + uz * t - s.z) - half); } assert.ok(best > 1.6, `${s.address}: ${best.toFixed(1)} m from a road`); }
   assert.ok(street < 15, `${street} at the street`);
   for (let i = 0; i < list.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(list[i].x - list[j].x, list[i].z - list[j].z) > 2.5, `${list[i].address} and ${list[j].address}`);
@@ -50,7 +54,7 @@ test("light to draw: the boards are one part and the pins another", () => { cons
 // (Ash, 25 December 2026: "Use a colour that matches the agent, update the sign and the top down icon")
 test("every listing says who it's with, and its sign and its pin are in that agency's colour", () => {
   const rows = text("tools/inverloch/sales.csv").trim().split(/\r?\n/).slice(1); for (const s of list) { assert.ok(AGENCIES[s.agency], `${s.address}: "${s.agency}" has no colour in AGENCIES`); assert.ok(rows.some(r => r.includes(s.link) && r.endsWith("," + s.agency)), `${s.address}: run tools/inverloch/sales.py --agents`); }
-  for (const [host, who] of [["raywhiteinverloch.com.au", "Ray White"], ["barryplant.com.au", "Barry Plant"], ["leoedwards.agentlive.com.au", "@realty"]]) for (const s of list) if (site(s.link) === host) assert.equal(s.agency, who, s.address);
+  for (const [host, who] of [["raywhiteinverloch.com.au", "Ray White"], ["barryplant.com.au", "Barry Plant"], ["leoedwards.agentlive.com.au", "@realty"], ["stockdaleleggo.com.au", "Stockdale & Leggo"], ["homesacreage.com.au", "Homes & Acreage"]]) for (const s of list) if (site(s.link) === host) assert.equal(s.agency, who, s.address);
   assert.ok(new Set(list.map(look)).size >= 6); assert.ok(!list.some(s => look(s) === LOOKS.ours), "one's still pink");
   // each band has its own place on the drawing, clear of the picture under the first and of the plain white the rest of the board uses
   const at = Object.values(LOOKS).map(bandAt); assert.equal(new Set(at.map(String)).size, at.length); for (const [x, y] of at) { assert.ok(x + SHEET.band[0] <= SHEET.w && y + SHEET.band[1] < 170); assert.ok(y === 0 || x >= SHEET.art[0]); }
@@ -73,7 +77,7 @@ test("the card offers the example house, and asks for this one in high res by em
   assert.match(app, /example: inv \? houseAsset && \{ go: \(\) => T\.startAt\?\.\(houseAsset\.FRONT\) \}/); const src = text("town3d/inverloch-sales.mjs"); assert.match(src, /See an example high res house/); assert.match(src, /Make this house high res/); });
 
 test("the card has ways to contact the agent, each one that works for them, and none for a private seller (Ash, 25 December 2026)", () => {
-  for (const [who, c] of [...Object.entries(CONTACTS), ...Object.entries(OWN)]) { assert.match(c.phone, /^(0[2378] \d{4} \d{4}|04\d\d \d{3} \d{3})$/, who); if (c.email) assert.match(c.email, /^[\w.]+@[\w.]+\.au$|^[\w.]+@raywhite\.com$/, who); for (const u of [c.web, c.ask]) if (u) assert.match(u, /^https:\/\//, who); }
+  for (const [who, c] of [...Object.entries(CONTACTS), ...Object.entries(OWN)]) { assert.match(c.phone, /^(0[2378] \d{4} \d{4}|04\d\d \d{3} \d{3}|1300 \d{3} \d{3})$/, who); if (c.email) assert.match(c.email, /^[\w.]+@[\w.]+\.au$|^[\w.]+@raywhite\.com$/, who); for (const u of [c.web, c.ask]) if (u) assert.match(u, /^https:\/\//, who); }
   for (const a of Object.keys(AGENCIES)) if (a !== "For Sale By Owner") assert.ok(CONTACTS[a], `no way to contact ${a}`); for (const a of Object.keys(OWN)) assert.ok(list.some(s => s.address === a), `${a} isn't for sale now: take it out of OWN`);
   for (const s of list) { const W = ways(s, "Inverloch"), names = W.map(w => w[0]); if (s.agency === "For Sale By Owner") { assert.deepEqual(W, [], s.address); continue; } assert.equal(names[0], "Call", s.address); assert.equal(names.includes("Text"), /^tel:04/.test(W[0][1])); assert.ok(W.every(w => /^(tel:\d{10}|sms:04\d{8}|mailto:|https:\/\/)/.test(w[1])), s.address);
     const m = W.find(w => w[0] === "Email"); if (m) { const u = new URL(m[1]); assert.ok(u.searchParams.get("subject").includes(s.address)); assert.ok(u.searchParams.get("body").includes(s.link)); } }
