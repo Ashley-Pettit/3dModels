@@ -55,6 +55,8 @@ test("no more things to draw, and hardly more triangles than before the drops (2
 });
 
 test("nothing in a kerb is on the same plane as another part of it", () => {
-  const near = drops.slice(0, 4000).filter((d, i) => i % 400 === 0), P = medium.meshes.filter(m => { const c = m.geometry.boundingSphere?.center || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere.center); return near.some(d => Math.hypot(d[0] - c.x, d[1] - c.z) < 60); }).slice(0, 4);
+  // (the kerbs nearest to one drop in every 400)
+  const far = (m, d) => { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return Math.hypot(d[0] - g.boundingSphere.center.x, d[1] - g.boundingSphere.center.z); };
+  const P = [...new Set(drops.filter((d, i) => i % 400 === 0).map(d => medium.meshes.reduce((a, b) => far(b, d) < far(a, d) ? b : a)))].slice(0, 6);
   assert.ok(P.length > 1); assert.deepEqual(fights(P.map(m => ({ positions: m.geometry.attributes.position.array, colors: m.geometry.attributes.color.array }))), []);
 });
