@@ -5,7 +5,7 @@
 // What it looks like was looked at in photos on the resort's own site and drawn by hand, no picture of anyone's is in here: the charcoal band round the roof,
 // glass two storeys high to the sea, orange boards on the side you arrive at, the cabins' brown boards and red timber decks. Heights are by eye.
 // The rooms' windows on the inland side, and the insides, aren't known from any photo: plain. The car parks are inverloch-lots.mjs's.
-import { westKit, inside, rect, smooth, latLon } from "./west-kit.mjs?v=1";
+import { westKit, inside, rect, latLon } from "./west-kit.mjs?v=1";
 
 // u: metres along the front from its south corner, v: metres inland from the front
 const O = [-3791, 1363], U = [.81, -.587], N = [-.587, -.81];
@@ -90,12 +90,15 @@ export function installRacv(THREE, m, { grid } = {}) {
     const c = mid(corner), g = ground(...c); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box([c[0] + a, c[1] + b], [1, 0], .12, 2.7, .12, g - .2, 0x2f8f86); box(c, [1, 0], 2.2, .1, 2.2, g + 1.2, 0xd8783a); K.slab(rect(...c, 0, 2.7, 2.7), g + 2.5, g + 2.62, 0xd23f35, 0xd23f35); quad(solid, [c[0] + 1.1, g + 1.25, c[1] - .35], [c[0] + 1.1, g + 1.25, c[1] + .35], [c[0] + 3.6, g + .3, c[1] + .35], [c[0] + 3.6, g + .3, c[1] - .35], rgb(0xf0c832)); for (const s of [-.4, .4]) beam([c[0] + 1.1, g + 1.4, c[1] + s], [c[0] + 3.6, g + .42, c[1] + s], .04, 0xf0c832, .85, .12); grid?.polygon(rect(...c, 0, 2.3, 2.3));
     const q = PILLOW, G = ground(...q), n = 20; K.lay(Array.from({ length: 26 }, (_, i) => [q[0] + Math.cos(i * .2417) * 5.4, q[1] + Math.sin(i * .2417) * 5.4]), .05, 0xd2b58a); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const P = (k, r) => { const a = k / n * 6.2832; return [q[0] + Math.cos(a) * r * 3.9, G + .06 + Math.sqrt(Math.max(0, 1 - r * r)) * .95, q[1] + Math.sin(a) * r * 2.9]; }, r0 = [1, .82, .5][j], r1 = [.82, .5, 0][j]; quad(solid, P(i, r0), P(i + 1, r0), P(i + 1, r1), P(i, r1), rgb([0xe0a63a, 0x3f7fc0][Math.floor(i / 2) % 2], 1 - j * .03)); } }
 
-  // ---- the lawn along the front, and tussocks and saltbush below it
-  K.lay(smooth([at(-4, -.2), at(20, -.6), at(48, -.6), at(66, 4), at(66, -1), at(52, -7), at(38, -9.4), at(20, -8), at(6, -4.6), at(-3, -2.4)], 3, true), .035, 0x74a043);
+  // ---- tussocks and saltbush below the front lawn (the lawn, and the dry grass round the back, are laid with the courts: inverloch-tennis.mjs)
   for (let i = 0; i < 190; i++) { const u = -44 + rnd() * 158, v = (u < 0 ? -1 : -13) - rnd() * (u < 0 ? 9 : 10), p = at(u, v); if (m.roadSurfaceAt?.(...p) != null || u > 48 && u < 64 && v > -14) continue; const g = ground(...p), r = .45 + rnd() * .75; K.lump(p[0], g + r * .4, p[1], r, r * .85, r, [0x8b8a4c, 0x6d7c45, 0x9a9158, 0x5b6f3d][Math.floor(rnd() * 4)], .3); }
   // trees round the villas: tea-tree and banksia, never on a lane, a path or a roof
   const TEA = [0x6b8049, 0x5d7240, 0x7a8c4f, 0x586d3d]; let trees = 0; for (let i = 0; i < 700 && trees < 130; i++) { const x = -4155 + rnd() * 330, z = 1185 + rnd() * 235; if (PLACES.some(q => Math.hypot(q.x - x, q.z - z) < (q.kind === "big" ? 14 : 8.5)) || !PLACES.some(q => Math.hypot(q.x - x, q.z - z) < 24) || inside(K.grow(PLAY, 3), x, z) || Math.hypot(x - PILLOW[0], z - PILLOW[1]) < 8) continue; if ([[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => m.roadSurfaceAt?.(x + a, z + b) != null)) continue;
     const g = ground(x, z), h = 3 + rnd() * 2.6; for (const s of [-.35, .3]) beam([x, g - .2, z], [x + s * h * .5, g + h * .7, z + (rnd() - .5) * h * .4], .09, 0x5e5348); K.lump(x, g + h * .82, z, h * .46, h * .3, h * .42, TEA[Math.floor(rnd() * 4)]); K.lump(x + h * .26, g + h * .66, z - h * .16, h * .3, h * .2, h * .28, TEA[Math.floor(rnd() * 4)]); grid?.post(x, z, .22, (a, b) => [a, b]); trees++; }
+
+  // the planted bed below the rooms at the north end (its bark is laid with the courts): tussocks and saltbush between their decks and the path
+  for (const { ring } of [WINGS[4], WINGS[5]]) { const [a, b] = ring, c = mid(ring), l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], s = Math.sign((a[0] - c[0]) * -t[1] + (a[1] - c[1]) * t[0]), n = [-t[1] * s, t[0] * s], p = (d, o) => [a[0] + t[0] * d + n[0] * o, a[1] + t[1] * d + n[1] * o];
+    for (let i = 0; i < 46; i++) { const d = l * rnd(), o = 2.9 + rnd() * 9; let way = false; for (let k = 2; k < o + 1.1; k += .4) way ||= m.roadSurfaceAt?.(...p(d, k)) != null; if (way) continue; const [x, z] = p(d, o), r = .32 + rnd() * .42; K.lump(x, ground(x, z) + r * .38, z, r, r * .9, r, [0x8b8a4c, 0x6d7c45, 0x9a9158, 0x5b6f3d][Math.floor(rnd() * 4)], .3); } }
 
   // ---- its name, at the way in off the road and over the front doors, in plain letters
   const sign = K.sheet(), rows = [{ text: "RACV INVERLOCH RESORT", back: "#45484c", ink: "#f4f1e8" }]; { const p = [-3602.6, 1474.6], f = [.72, -.69], g = ground(...p); box(p, f, 5.4, 1.5, .5, g - .4, STONE); box([p[0], p[1]], f, 4.8, .62, .56, g + .3, BAND); K.plate(sign, 0, 1, p, f, 4.6, .56, g + .33, .3); grid?.polygon([[-2.7, -.3], [2.7, -.3], [2.7, .3], [-2.7, .3]].map(([a, b]) => [p[0] + f[0] * a - f[1] * b, p[1] + f[1] * a + f[0] * b])); }
