@@ -292,10 +292,17 @@ has broken three times. Before any change that touches Explore's input, loading 
   one (`selectCabin`) builds a shader under a held thumb, but the main street does it ten times in 40 m and the oval not once.
 - **25 December 2026: a phone doesn't keep a second copy of what the app adds to Moorooka and Logan** ([#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647), live as
   [`1ab74cc`](https://github.com/Ashley-Pettit/3dModels/commit/1ab74cc)). It goes behind the loading screen, and nothing's loaded, drawn or let go of once you're playing. But it's about memory on a phone, as 14 December's were.
-  **Not confirmed on his iPhone yet: if the stick drops in Moorooka or Logan, take this out first.**
+  **Not confirmed on his iPhone yet: the list two entries down says which to take out first.**
 - **25 December 2026: Inverloch opens with less memory** ([#1652](https://github.com/Ashley-Pettit/3dModels/pull/1652)), for the crashes while it loads. Shapes and sign pictures go to the graphics chip behind the loading
   screen and are let go of there, where they used to go as you first looked their way, in the middle of a game. Nothing's sent early or let go of once you're playing, and no listener or timer changed. It went live minutes after the
   sticks' own change (#1502), so: **not confirmed on his iPhone yet. If a stick drops in Inverloch and not in Moorooka, take this out first; if it drops in both, #1502.**
+- **25 December 2026: which to take out first.** Four changes that were held for Ash went live between 3:21 and 3:39 pm, so a drop after that could be any of them. Go by where it drops:
+  - *All three towns:* [#1502](https://github.com/Ashley-Pettit/3dModels/pull/1502), the sticks' own code.
+  - *Moorooka only:* [#1654](https://github.com/Ashley-Pettit/3dModels/pull/1654), about 40% less drawn in each frame (only Moorooka has it; no listener, timer or fetch), then #1647.
+  - *Moorooka and Logan:* [#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647).
+  - *Inverloch only:* [#1652](https://github.com/Ashley-Pettit/3dModels/pull/1652).
+
+  **None of the four is confirmed on his iPhone yet.** The live version with all of them in is [`1fa99d4`](https://github.com/Ashley-Pettit/3dModels/commit/1fa99d4) or later.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
