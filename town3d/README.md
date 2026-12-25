@@ -107,7 +107,13 @@ Ash's iPhone closed Inverloch, then opened a 17-day-old copy of the page (`bd456
 (`checkBuild`) did hear of the newer version, but the town was open by then, and a town never reloads mid-game. So a small script at the top of
 each page (`STALE_GUARD` in `build.py`) asks `version.json` straight away and goes to the live page if that was built later (`at`, and the
 `an-at` meta). It acts only while the loading screen is up, once for each version, and keeps the rest of the address (an invite link). `sw.js` tries the
-live page before its saved copy even when the phone says it's offline. Where the phone kept the old copy isn't known.
+live page before its saved copy even when the phone says it's offline.
+
+**Where the old copy comes from (25 December 2026, Ash: "Y loading old model occasionally?").** The iPhone's own browser store. WebKit "never
+revalidate[s] in the case of a history navigation" (`NetworkCache.cpp`): a tab the phone closed and reopens gets the page it kept, whatever its age. Copies
+kept before 24 December have no `STALE_GUARD`, so they stayed old. `sw.js` (`rescue`) now sends those to the live page: every page asks `version.json` with
+`&g=1`, so one asking without it while its model loads is an old copy. **Keep the `&g=1` on every `version.json` a page asks for**, or that page is
+taken for an old one and loads twice.
 
 ## Moorooka close up
 
@@ -6136,6 +6142,8 @@ Keep it low memory", then "They don't need to play properly".
 - **Two kids at the skate park next door** (Ash, 25 December 2026: "Add a couple of kids staking at stake park. Keep simple for memory"): `inverloch-skaters.mjs`, put in by the same file. Each rolls to and fro on one line between two ramps, as fast as the height it has left
   to climb allows (`KIDS`: `E` is how high it has the speed for). The ramps' heights are read once, as the town opens, off what you'd walk on (`lane`, 860 spots, about 20 ms on a computer without a graphics chip). About 72 KB, six draws, no pictures, no listeners; worked out 30
   times a second within 150 m. In helmets and plain clothes, and nobody in particular. They go through you: nothing about them is solid.
+- **Scouts round the fire** (`inverloch-campfire.mjs`; Ash, 25 December 2026: "Add scouts near the scout hall"): five scouts and their leader at the pit the hall's own file draws, made and drawn the same way as the skating kids, and only worked
+  out with you within 90 m. Three toast marshmallows, two sit on the log, and the leader waves once you're within 9 m. No badges or emblems. Guesses: the scarf's colours, and the fire (Rod's photos have an empty pit).
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
   the nearest open country to the shops: clear for 380 m ahead of it, rising 1 in 100. The oval is off the golden plane's and helicopter's random spots too (`roam`; the paddock behind has it), and the players
   no longer go round where it stood.
@@ -6305,6 +6313,20 @@ Ash: "Add Andy the mechanic a vendor out the front of the mechanic near the post
 - **Kept light:** one more person, three small pieces, drawn only within 260 m. Nothing more loads, and nothing new listens.
 
 Tests: `tools/test-inverloch-andy.mjs`. Tried on foot and in a car, Rescue 31 and the fire truck, in a browser at desktop and phone size; not on a phone.
+
+## The locals stand on the paving, in their own clothes (25 December 2026)
+
+Ash, told that Inverloch's postie stood in the asphalt with his face to the wall, and that Shirley should have a grey bun: "Yes fix those things".
+
+- **On the paving, not in it.** The locals (`townLocals`) stood at the height of the land under them, whatever had been laid on it since: Inverloch's postie 17 cm down in the Post Office's asphalt, Moorooka's pharmacist 30 cm down in
+  the chemist's row's paving, Logan's postie 25 cm down in the council's lawn, and the Mayor beside him (`townMayor`). They stand on whatever you'd stand on there now (`T.footY`, as the people walking about do), so paving laid later lifts
+  them with it. Paving that's only drawn, and `T.footY` doesn't know about, still needs `lift` on the local, as Andy's gravel does.
+- **`yaw` is the way someone looks:** `Math.atan2(dx, dz)` towards what they face. Inverloch's postie had a parked car's 3.01, so he faced the wall till you were 14 m off, when they all turn to you.
+- **Their own hair and clothes.** `look` in `MOO_LOCALS` is what they wear ("top.hair.colour"), but in `townLocals` it's also the way they're facing, and that was written over it. It's kept as `wear` now. Made in Africa, A La Mode
+  Hair, Shirley, Amina, Billy Thorpe, Tom Price and Chris Wallin had never shown theirs.
+- **Measuring feet:** stand by them first. From across town Moorooka's ground is drawn coarser, and Chris Wallin looked 34 cm down in it when he wasn't.
+
+Tests: `tools/test-inverloch-locals.mjs`.
 
 ## Moorooka: one town at a time on a phone (24 December 2026)
 
@@ -6897,7 +6919,7 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The van** is the one you drive (`townVanParts`), with its yellow lights always on. This one's only parked: the one at 11 Norman Road is still the one to drive. It's solid.
 - **The logo belongs to Bunurong Wildlife Care** and isn't covered by this repository's licence. `bunurong-wildlife-care.webp` is the one on their website, packed without losing anything. Don't use it for
   anything else without asking. `dress` puts it on both front doors and a back door as part of the van's body, so the van at 11 Norman Road has it too, and so does one another player's driving.
-- **Linda** is 17 pieces, about 15,000 triangles, with one 1024 by 320 picture for her vest, her face and the logo (`paintArt`). No photo of anyone was used. A name tag shows within 45 m.
+- **Linda** is 17 pieces, about 15,000 triangles, with one 1024 by 320 picture for her vest, her face and the logo (`paintArt`). No photo of anyone was used. A name tag shows within 60 m, as the other locals' do.
 - **What she does** is worked out from the clock (`routine`), so everyone sees her in the same spot: 9 s at the van, where she puts the crate down and waves, a walk to the beach, 12.6 s with the net,
   and a walk back, 76 s round. She looks at you if you're within 6 m and in front of her. To change it, change the `stage` lines: her steps are worked out again from them.
 - **So she doesn't float, slide or jump:** each foot comes down once and stays there; her hips' height is worked out once for the whole way round and evened out (`sink`); the crate hangs from her hand,
@@ -6905,5 +6927,5 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **For the sticks:** nothing listens, fetches or loads once you're playing. Every piece is drawn once as the town opens, wherever you are, so nothing's sent to the graphics chip as you walk up. She's
   put away past 170 m.
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
-  road, where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
+  road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
