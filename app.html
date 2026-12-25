@@ -27217,6 +27217,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Tap a business from Sky view", "Press Sky view, come down over the shops and tap one, on its roof or its front: its card opens with its hours, phone number and the yellow booking button if it takes them. Tap the road, or move off, and it goes. Here, the Esplanade Hotel and the shops across from it", -98, -342, 3.02, 0.03],
     ["Tap to read signs: small from far, bigger up close", "The war memorial, A'Beckett Street: walk up to it and back off. The yellow sign grows as you get near, up to about a third of a phone's width, and hangs above the plaque, not across it. The other landmarks' do the same", -178.36, -357.4, 0.1, 0.03],
+    ["Walk into the bottle shop's drive-through", "There was a wall across the Thirsty Camel's drive that you couldn't see: cars got in, you didn't on foot. It's gone. Walk straight ahead, under the green canopy to the yard behind", -119.4, -339.5, 3.060, 0.02],
     ["Tap an artwork from twice as far", "4 m now, where it was 2, for every mural, mosaic and sculpture whose artist we credit. You're 3.6 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -174.74, -362.83, 2.356, -0.2],
     ["The high res upgrade is just free", "Tap the sign, close by. It now says \"Contact us if you'd like a free high res upgrade\", Rod's wording, and the $50 is off the card, the form and the email", 150.2, -583.7, 3.017, -0.04],
     ["The plane is at the old airfield", "Off Rod's map: Inverloch Airfield, north of town, off a 2025 aerial. The mown strip is 1,100 m long between its wire fences, with the track down to the hangar, and the plane points down it ready to go", 690.0, -2690.0, 1.048, -0.03],
@@ -51037,10 +51038,12 @@ const handle = async (m, post) => {
     const units = W.invRetailUnits || D.u, pie = units.find(u => /PIEMAN/.test(u[9] || "")), larder = units.find(u => /LARDER/.test(u[9] || ""));
     // The shop windows project past the mapped footprints. Keep the walking camera
     // outside their display panels, while leaving the pavement under the awnings open.
+    // (The front the Thirsty Camel is on is mostly its drive now, so only its last metre, by the shop, has one: it was a wall across the way in that you
+    // couldn't see. Cars weren't stopped, only you on foot. Ash, 26 December 2026, "Fix invisible wall stopping me walking into thirsty camel drive thru")
     for (const u of units) {
-      const [x, z, angle] = front(u, 0.5, 0.3);
+      const from = globalThis.anOutline && u[0] === 82.2 && u[1] === 54.9 ? 0.87 : 0, [x, z, angle] = front(u, (1 + from) / 2, 0.3);
       if (townInBlock(x, z)) {
-        const panel = collision.box(x, z, angle, 0.5, Math.hypot(u[2] - u[0], u[3] - u[1]));
+        const panel = collision.box(x, z, angle, 0.5, Math.hypot(u[2] - u[0], u[3] - u[1]) * (1 - from));
         if (panel) panel.walkClearance = true; // camera near-plane buffer, including while backing away
       }
     }
