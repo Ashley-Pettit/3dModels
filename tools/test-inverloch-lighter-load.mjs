@@ -10,7 +10,7 @@ v8.setFlagsFromString("--expose-gc"); const gc = vm.runInNewContext("gc"), settl
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), between = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); };
 
 // ---- handing each piece to the graphics chip as it's added
-const code = between("    let quay = null; const weigh", "    // Ordinary native cars use their surveyed home position");
+const code = between("    let quay = null; const weigh", "    // Ordinary native cars use their surveyed home position"), gone = between("  const PICTURE_GONE = {", "\n");
 class Canvas { constructor(w, h) { this.width = w; this.height = h; } }
 class Thing { constructor(more) { Object.assign(this, { children: [], visible: true, frustumCulled: true }, more); } traverse(f) { f(this); for (const c of this.children) c.traverse(f); } traverseVisible(f) { if (!this.visible) return; f(this); for (const c of this.children) c.traverseVisible(f); } }
 class Scene extends Thing { constructor() { super({ isScene: true }); } }
@@ -18,7 +18,7 @@ class Basic { constructor() { this.isMeshBasicMaterial = true; } }
 const mesh = (mb, more = {}) => new Thing({ isMesh: true, geometry: { index: null, attributes: { position: { array: { byteLength: mb * 1e6 } } } }, material: {}, ...more }), guest = (...kids) => new Thing({ name: "guest", children: kids });
 const town = (own = [mesh(1)]) => { const scene = new Scene(), sent = [], pictures = [], said = []; scene.children = [new Thing({ name: "buildings", children: own }), new Thing({ isMesh: true, geometry: { attributes: {} }, material: new Basic() })];
   const renderer = { autoClear: true, initTexture: t => pictures.push(t), render(s, eye) { sent.push({ all: [...s.children], culled: s.children.some(o => o.frustumCulled), wipes: this.autoClear, paint: s.overrideMaterial, eye }); if (renderer.breaks) throw new Error("lost"); } };
-  const env = { exLoad: {}, cur: { insides: () => ({ scene, renderer, camera: { clone: () => "a camera of its own" } }) }, HTMLCanvasElement: Canvas, console: { warn: (...a) => said.push(a.join(" ")) } };
+  const env = { exLoad: {}, cur: { insides: () => ({ scene, renderer, camera: { clone: () => "a camera of its own" } }) }, HTMLCanvasElement: Canvas, console: { warn: (...a) => said.push(a.join(" ")) } }; env.PICTURE_GONE = new Function("console", `${gone}\nreturn PICTURE_GONE;`)(env.console);
   const P = new Function("env", `with (env) { ${code}\n return { letGo, get waiting() { return quay && quay.all.children.length; }, get quay() { return quay; } }; }`)(env);
   return { scene, renderer, sent, pictures, said, env, P, add(g) { scene.children.push(g); P.letGo(); return g; } }; };
 
@@ -37,6 +37,9 @@ test("once the loading screen's gone nothing's sent early, and nothing's held on
   assert.equal(T.sent.length, 0); assert.equal(T.pictures.length, 0); assert.equal(late.children[0].material.map.source.data, cv); assert.equal(T.P.quay, null); });
 
 test("if it can't be sent, the town still opens: said once, and every shape's as it was", () => { const T = town(); T.renderer.breaks = true; const g = T.add(guest(mesh(9))); assert.equal(T.said.length, 1); assert.equal(g.children[0].frustumCulled, true); assert.equal(T.renderer.autoClear, true); assert.equal(T.P.waiting, 0); });
+
+// (it held the whole first town of the page in Chrome and in Safari's engine, until it was made outside: tools/memory/reopen.cjs)
+test("what stops a picture being asked for again is made outside any town", () => { assert.ok(app.indexOf("  const PICTURE_GONE = {") < app.indexOf("  function townModelPair(")); assert.doesNotMatch(code, /defineProperty\([^)]*\{/); });
 
 // ---- one town for the visit: nothing's kept for laying a second
 const pairSource = app.slice(app.indexOf("  function townModelPair("), app.indexOf("  function townModelOn("));

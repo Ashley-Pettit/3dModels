@@ -7104,7 +7104,7 @@ was in the pull request that added this.
 
 ## Inverloch: opening with less memory (25 December 2026)
 
-Ash: "crash during load on iOS". His iPhone closed the page eight times that day while Inverloch opened, on Ultra standard, High and Medium, in Safari and in Edge. No error and no lost graphics: the page ran out of
+Ash: "crash during load on iOS". His iPhone sent ten crash notes between 7:45 am and 12:45 pm that day, as Inverloch opened on Ultra standard, High and Medium, in Safari and in Edge. No error and no lost graphics: the page ran out of
 memory. Weighed on Ultra standard at phone size with the graphics left out, as an iPhone keeps those in another process (`node tools/memory/opening.cjs`, the middle of three):
 
 | | before | now |

@@ -16,6 +16,7 @@ What to run when a phone closes Explore by itself, or before adding something bi
 - **Empty your lists once they're handed over.** `m.addParts` makes shapes of its own. The plain lists they were gathered in (`S.P`, `S.C`) take 8 bytes a number, and one function kept from the file that made them keeps
   them all. `inverloch-kit.mjs` ends `finish` with `S.P.length = 0` for each; do the same after your own `addParts`.
 - **A picture you've handed over is gone** while Inverloch's loading screen is up: it goes to the graphics chip and only its size is kept. To change a sign later, make a new piece (as the noticeboard does), don't draw on the old one.
+- **No getters or setters made inside a town.** A browser keeps the first one it's given for as long as the page is open, and it keeps the whole town it was made in. Make it outside (`PICTURE_GONE` in `app.html`). `reopen.cjs` finds these.
 - **One big thing at a time.** Everything a town needs is built in one go, and Safari's engine clears almost nothing until that's over.
 
 `free_arrays.py`, `let_go.py` and `flood_lazy.py` patch the built models of Moorooka and Logan. Run them again after a rebuild.

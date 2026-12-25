@@ -13934,6 +13934,8 @@ const handle = async (m, post) => {
     (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(walls);
   }
 
+  // (out here, not in a town: a browser keeps the first of these it's given for as long as the page is open, and one made inside a town kept the whole of that town)
+  const PICTURE_GONE = { configurable: true, set() { console.warn("Town model: this picture was let go of once it was drawn"); } };
   function townModelPair(T, library, box, cfg, opts, cb) {
     const lib = { ...library, create(node, options) {
       return (cur && graphics && library.createStaged?.(node, options, cur)) || library.create(node, options);
@@ -14033,7 +14035,7 @@ const handle = async (m, post) => {
       if (quay?.scene !== scene) { quay = { scene, bytes: 0, all: new scene.constructor(), eye: camera.clone() }; quay.all.matrixWorldAutoUpdate = false; scene.traverse(o => { if (!quay.all.overrideMaterial && o.material?.isMeshBasicMaterial) quay.all.overrideMaterial = Object.assign(new o.material.constructor(), { colorWrite: false, depthWrite: false }); }); for (const g of scene.children) if (g !== last) g.traverseVisible(wait); }
       quay.last = last; last.traverseVisible(wait);
       for (const o of last.children) for (const t of [o.material?.map, o.material?.emissiveMap]) { const c = t?.source?.data; if (!(c instanceof HTMLCanvasElement) || !c.width || !c.height) continue;
-        renderer.initTexture(t); t.source.data = { width: c.width, height: c.height }; Object.defineProperty(t, "needsUpdate", { configurable: true, set() { console.warn("Town model: this picture was let go of once it was drawn"); } }); }
+        renderer.initTexture(t); t.source.data = { width: c.width, height: c.height }; Object.defineProperty(t, "needsUpdate", PICTURE_GONE); }
       if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; renderer.autoClear = false;
       try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
     } catch (e) { console.warn("Town model: a piece could not be handed over early", e); } };
