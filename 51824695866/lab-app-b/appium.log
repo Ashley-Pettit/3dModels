@@ -65,3 +65,15 @@
 [3613fb07][HTTP] --> POST /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/element/60000000-0000-0000-4118-000000000000/click {}
 [3613fb07][XCUITestDriver@3a2e] Driver proxy active, passing request on via HTTP proxy
 [3613fb07][HTTP] <-- POST /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/element/60000000-0000-0000-4118-000000000000/click 200 1951 ms - 14
+[3613fb07][HTTP] --> GET /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/source 
+[HTTP] <-- GET /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/source 200 14772 ms - 1910
+[3613fb07][HTTP] --> GET /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/source 
+[HTTP] <-- GET /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/source 200 10154 ms - 1910
+[3613fb07][HTTP] --> POST /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/execute/sync {"script":"mobile: pressButton","args":[{"name":"home"}]}
+[3613fb07][XCUITestDriver@3a2e] Proxying to WDA with an unknown route: POST /wda/pressButton
+[3613fb07][HTTP] <-- POST /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/execute/sync 200 731 ms - 14
+[3613fb07][HTTP] --> POST /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/element {"using":"-ios predicate string","value":"type == 'XCUIElementTypeIcon' AND label == 'Lab back' AND visible == 1"}
+[3613fb07][HTTP] <-- POST /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/element 200 1074 ms - 137
+[3613fb07][HTTP] --> POST /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/element/68000000-0000-0000-4118-000000000000/click {}
+[3613fb07][XCUITestDriver@3a2e] Driver proxy active, passing request on via HTTP proxy
+[3613fb07][HTTP] <-- POST /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57/element/68000000-0000-0000-4118-000000000000/click 200 2154 ms - 14
