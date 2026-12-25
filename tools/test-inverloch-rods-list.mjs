@@ -25,7 +25,7 @@ test("every place builds, whole and light, and they share what they draw with", 
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
   assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 640, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 262000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 272000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -220,4 +220,13 @@ test("Rainbow Park: you can walk into the barbecue shelter and round the playgro
   const paths = roads.filter(r => r.kind > 3); for (const q of [...BARK, ...FENCE, ...TABLES, ...SEATS, ...BINS, BBQ, INFO, ...STOPS.flatMap((s, i) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => stop(i, a * s.long, b * s.deep))), ...TURF]) assert.ok(!onStreet(q[0], q[1], .5) && !paths.some(r => toLine(r.line, q[0], q[1]) < r.half), `${q.slice(0, 2)} is on a path`);
   const others = Object.entries(P).filter(([n]) => n !== "rainbow"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.rainbow; delete P.rainbow; Object.assign(P, Object.fromEntries(others), { rainbow: own }); }
   assert.match(app, /globalThis\.anOwnRainbow = !!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0], model = read("town3d/" + file); assert.equal(model.split("globalThis.anOwnRainbow").length - 1, 2);
+});
+
+// Rod's photos, 14 December 2026: the rest of them
+test("Ramsey Boulevard's houses stand on their own blocks, and nothing at Pensioners Point is on a road, a path or in Linda's way", () => {
+  const { at, by, LOTS, HOUSES, TREES, LOGS, POINT, VERGE } = P.point, roomy = (x, z, more = 0) => roads.every(r => toLine(r.line, x, z) > r.half + more);
+  for (const [n, [a, b, c, d]] of Object.entries(HOUSES)) { const i = LOTS.findIndex((s, i) => a >= s && a < LOTS[i + 1]); assert.ok(b <= LOTS[i + 1] && c > .5 && d < 21, n); for (const q of [at(a, c), at(b, c), at(b, d), at(a, d)]) assert.ok(roomy(...q, .8), `${n} at ${q}`); }
+  for (const q of [...TREES.map(t => at(t[0], t[1])), ...LOGS.flat(), ...[...POINT.tables, ...POINT.bins, ...POINT.rail, ...POINT.track, ...POINT.bollards, POINT.board, POINT.panel, ...POINT.cypress].map(([d, o]) => by(d, o).slice(0, 2))]) assert.ok(roomy(...q, .15), `${q} is on a road or a path`); for (const q of VERGE) assert.ok(roomy(...at(...q)), `the lawn's on a path at ${at(...q)}`);
+  clearWay("the foreshore path", Array.from({ length: 24 }, (_, i) => by(i * 2.4 + .5).slice(0, 2)), .5);
+  const others = Object.entries(P).filter(([n]) => n !== "point"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.point; delete P.point; Object.assign(P, Object.fromEntries(others), { point: own }); }
 });
