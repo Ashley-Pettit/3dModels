@@ -6543,6 +6543,8 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   - **The model has the pub and this row as one building** (9 in `town.json`), which filled the drive in. `outline` gives it a new outline as it's built, without the row and with the drive open: `globalThis.anOutline`, a change to the built model by hand (`anOutline1`, `?v=47`; put
     it back if the model's rebuilt). `town.json` is as it was, and the old outline is still run through first, or every roof after it would change colour. If the file doesn't load you get the old plain building.
   - **In `app.html`:** the flat fronts are out of `townModelExtras`, the pub's roof ends in a wall with a small hip over it, there's no parking bay across the drive (`bayRun`), and the kerb drops there (`shopDrive`).
+    Each old front also has a strip half a metre deep that stops you walking right up to the glass (cars go through it). The one here was left across the drive's mouth for a day, a wall you couldn't see (Ash, 26 December 2026: "Fix
+    invisible wall stopping me walking into thirsty camel drive thru"); it's only in front of the shop now. The other 25 were checked and each has a front you can see behind it. If you open up a front, cut its strip as well.
   - **Guesses:** the yard behind (concrete to the slatted fence, how far it goes behind the shops), the backs and roofs, what's on the shelves, and Barry Plant's and the butcher's windows, which one photo shows at an angle.
   - **Left out or our own:** the camel, the agents' badge, beer brands and prices (the posters are made up), the cameras, number plates and the people.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
