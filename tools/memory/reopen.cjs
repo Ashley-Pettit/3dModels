@@ -1,7 +1,8 @@
 // Does a closed town let go of its memory? Opens a town as a phone would, starts it again in the same page a few times (Settings > Reopen, or else by taking its graphics away, as an iPhone does), and says how
 // much memory the page has each time and whether each closed town has gone. Use Safari's engine as well as Chrome: they don't let go of the same things. Serve a build first (tools/moorooka/open_town.cjs says how):
 //   PLAYWRIGHT_BROWSERS_PATH=... node tools/memory/reopen.cjs [webkit|chromium] [http://localhost:8765/3dModels] [times] [moorooka|inverloch|logan] [low|medium|high]
-// It ends with an error if a closed town's still held. The memory is the page's own process on Linux, its drawing done in software. THREE_JS=file.js and EDITS=file.json as for open_town.cjs
+// It ends with an error if the town closed last is still held: then it grows each time. (Chrome hangs on to the first one it opens, by itself, and no more after that; Safari's engine lets them all go.)
+// The memory is the page's own process on Linux, its drawing done in software. THREE_JS=file.js and EDITS=file.json as for open_town.cjs
 const fs = require("fs"); const [engine = "webkit", base = "http://localhost:8765/3dModels", times = "3", town = "moorooka", level = "medium"] = process.argv.slice(2);
 const PW = (() => { for (const p of ["playwright", "/opt/npm-tools/node_modules/playwright", "/usr/lib/node_modules/playwright"]) try { return require(p); } catch {} throw new Error("needs Playwright: npm i -g playwright, and NODE_PATH=$(npm root -g)"); })();
 const three = process.env.THREE_JS && fs.readFileSync(process.env.THREE_JS), edits = process.env.EDITS && fs.readFileSync(process.env.EDITS), chrome = process.env.CH || "/usr/bin/google-chrome", any = { "access-control-allow-origin": "*" };
@@ -19,4 +20,4 @@ const megabytes = () => { try { const P = fs.readdirSync("/proc").filter(d => /^
       document.querySelector("#bsMeBtn").click(); await new Promise(r => setTimeout(r, 500)); const go = [...document.querySelectorAll("#bsMe button")].find(q => /^Reopen/.test(q.textContent) && !/preset/.test(q.className)); if (go) { go.click(); return "from Settings"; }
       BS.townRestartAt = 0; document.querySelector("#bsTown canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext(); return "its graphics taken away"; }, i);
     await ready(); await p.evaluate(() => { window.__was = null; }); await p.waitForTimeout(7000); await clean(); held = await p.evaluate(() => window.__held.filter(q => q[1].deref()).map(q => q[0])); console.log(`started again (${how}): ${megabytes()} MB, ${held.length ? "still held: " + held.join(", ") : "the old one's gone"}`); }
-  if (errors.length) console.log("errors:", errors); await b.close(); process.exit(held.length ? 1 : 0); })().catch(e => { console.error(e); process.exit(2); });
+  if (errors.length) console.log("errors:", errors); await b.close(); process.exit(held.some(n => n.endsWith(`(${times})`)) ? 1 : 0); })().catch(e => { console.error(e); process.exit(2); });
