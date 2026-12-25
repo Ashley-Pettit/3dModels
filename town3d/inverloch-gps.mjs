@@ -29,7 +29,7 @@ export const PLACES = [
   p(SPORT, "The scout hall", "1st Inverloch Scout Group, Reilly Street", -145, -589, "scouts cubs joeys venturers rovers raven's hall 1st inverloch"),
   p(SPORT, "The Lions Den", "The Recreation Reserve", -175.4, -601.5, "lions club", { look: [-175.4, -601.5, .864] }),
   p(SPORT, "The tennis courts", "Inverloch Tennis Club, Thompson Reserve", 490, -1070, "tennis club", { is: ["tennis club & oval"] }),
-  p(SPORT, "Thompson Reserve", "The second oval, off Cuttriss Street", 787, -1106, "football oval soccer cricket sports ground"),
+  p(SPORT, "Thompson Reserve", "Cricket and soccer, off Cuttriss Street", 787, -1106, "oval soccer cricket pitch sports ground"),
   p(SPORT, "The BMX track", "Thompson Reserve, Cuttriss Street. The jumps aren't in the model yet", 924, -1178, "bmx bike jumps pump track"),
   p(SPORT, "Broadbeach health club", "At Broadbeach", 1347, -479, "gym pool swimming fitness", { quiet: true }),
 
