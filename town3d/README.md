@@ -4962,6 +4962,21 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Inverloch: quiet sounds round town (25 December 2026)
+
+Ash: "Add subtle noises around Inverloch relevant to surroundings, like netball, footy, stake park. Keep it lightweight and not loud." `town3d/inverloch-town-sound.mjs`, made the same way as the beach's.
+
+- **What there is:** the footy (kicks, marks, the whistle after a goal, a murmur from the boundary), the netball (hands on the ball, the bounce, a few claps, the centre's whistle), the skate park (wheels over the joins, a pop
+  off the box and a clack down), the scouts' fire, bowls clicking on the greens, halyards tinkling at the yacht club, cups outside Inlet and the bakery, and sparrows in four big trees. Nobody talks or shouts.
+- **It follows the games you can see** (`T.players`): a thump is a kick, and the wheels are as loud as the kid is quick. The rest come round now and then, the bowls, cups and sparrows by day only.
+- **Light:** no files, nothing downloaded or decoded. Made once, between thumbs. Two loops of hiss while you're by the games or the fire and none otherwise, and short notes that let themselves go. It works things out 20 times a
+  second. Nothing plays in the main street.
+- **Not loud:** `LEVEL` turns all of it up or down, and `REACH` says how far each gets (26 m for the fire, 170 for a kick). Out of a phone's speaker the loudest moment beside any of them is under the small waves on the
+  inlet. Half that in a car, less again in a race or the boss fight, and it falls away as you fly up.
+- **The switch:** Settings, Time and graphics, Town sounds (`an3d-inv-sounds`).
+
+Tests: `tools/test-inverloch-town-sound.mjs`. To hear it apart from the game, give `makeTown` an `OfflineAudioContext`.
+
 ## People with arms and legs (23 December 2026)
 
 Ash: "can you add arms and legs to the people. some missing legs".
@@ -6924,3 +6939,18 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
+
+## Who made the artworks (25 December 2026)
+
+Ash: "Are the pictures by the rotary clock the real ones? Can we legally add the real ones? If clicked within 2m please show the artists name", then "If any artwork around moorooka is
+clicked plz credit the artist, like on the local coffee shops businesses mural".
+
+- **No, and not without asking.** The clock's pictures were made up. The real ones are eight glass tile murals made from local artists' paintings. Section 65 of the Copyright Act lets you
+  draw a sculpture or a work of craft that's always on show in public; [Arts Law](https://www.artslaw.com.au/art-law/entry/without-my-permission-photographing-public-sculptures/) says it doesn't
+  cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
+- **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
+  Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
+- **The card** (`artworks.mjs`): tap one from within 2 m (`NEAR`) on foot. It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+  Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat. Moorooka: the signal box outside 139 Beaudesert Road.
+- **Not in it, as nobody's named for sure:** the environment centre's tree, fish and flower pieces. In Moorooka the other painted signal boxes aren't drawn yet.
+- Test: `tools/test-inverloch-artworks.mjs`.
