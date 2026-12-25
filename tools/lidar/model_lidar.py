@@ -1070,6 +1070,133 @@ def apply_bins(b):
     return b
 
 
+BINWEEK_MARK = "/*anBinWeek1*/"
+
+
+def apply_binweek(b):
+    """Inverloch's: only the bins that go out this week (Ash, 26 December 2026: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there"). The app says which
+    before the model's made, by lid: `globalThis.anBinOut(0)` is the red one, 1 the yellow, 2 the green (town3d/inverloch-bins.mjs). One that stays in isn't made at all. Each that's out has
+    its lid at the end of its line in `anStood`, so the app can tell a bin from a letterbox when you tap it. With no anBinOut they're all out, as before."""
+    if BINWEEK_MARK in b:
+        return b
+    old = "h.forEach((I,Hi)=>{const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);"
+    if b.count(old) != 1:
+        raise SystemExit("Can't find the bins, for the ones that go out this week (%d matches)." % b.count(old))
+    return b.replace(old, "h.forEach((I,Hi)=>{" + BINWEEK_MARK + "if(globalThis.anBinOut&&!globalThis.anBinOut(Hi))return;const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);stood[stood.length-1].push(Hi);")
+
+
+INLET_MARK = "/*anInlet1*/"
+# Ayr Creek's lagoon, a little wider than its edge so that the sand cuts it: x, z of each corner, then the triangles (tools/inverloch/inlet/ has its edge)
+LAGOON = [-994, 350, -998, 371, -1049, 406, -1076, 474, -1082, 514, -1086, 523, -1121, 541, -1170, 588, -1237, 624, -1280, 681, -1306, 684, -1318, 679, -1327, 647, -1357, 610, -1361, 602, -1356, 553, -1322, 509, -1280, 473, -1231, 449, -1161, 388, -1123, 346, -1062, 322, -1007, 332, -998, 337]
+LAGOON_CUT = [1, 0, 23, 2, 1, 23, 5, 4, 3, 6, 5, 3, 6, 3, 2, 7, 6, 2, 8, 7, 2, 8, 2, 23, 10, 9, 8, 10, 8, 23, 11, 10, 23, 12, 11, 23, 13, 12, 23, 14, 13, 23, 15, 14, 23, 16, 15, 23, 17, 16, 23, 18, 17, 23, 19, 18, 23, 20, 19, 23, 21, 20, 23, 23, 22, 21]
+
+
+def apply_inlet(b):
+    """Inverloch's: the inlet up close (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz"). The banks, the channels and their colours are in height.png and ground.webp
+    (tools/inverloch/inlet/); this is how they're drawn from near by, in the two shaders that draw them already, so there's nothing new to fetch and nothing made mid-game:
+    - the sand between the tides (by its height, and by its colour) has sand waves a metre and a half to two apart and ripples a hand's width apart, with water lying in the hollows just after
+      the tide's left them, and shines a little while it's wet. Dry sand, up the beach, is as it was.
+    - the water is greener up the inlet than out at sea and clearer over the banks, the light moves on the bottom in the shallows close by, and the deep channel is rougher.
+    - the top of the tide leaves a broken line of weed, and on the spit and the lagoon's bar the wind has rippled the dry sand.
+    - eight boats lie in the port's mooring area east of the jetty, where sixteen were up and down the channel.
+    - Ayr Creek's lagoon has water of its own, dark brown, which stands at 0.86 m whatever the tide's doing (`water-lagoon`, a second piece of the sea's own shader)."""
+    if INLET_MARK in b:
+        return b
+    pts = ",".join("%d,0,%d" % (LAGOON[i], LAGOON[i + 1]) for i in range(0, len(LAGOON), 2))
+    swaps = [
+        # the lagoon
+        ('c.renderOrder=2,c.name="water";', 'c.renderOrder=2,c.name="water";' + INLET_MARK + 'const anG=new ze;anG.setAttribute("position",new Te([' + pts + '],3)),anG.setIndex([' + ",".join(map(str, LAGOON_CUT)) + ']);'
+         'const anL=new ee(anG,new tn({uniforms:{...o,uTide:{value:.86},uShallow:{value:new Pt(0x625a3c)},uDeep:{value:new Pt(0x1b1d17)}},vertexShader:zy,fragmentShader:Fy,transparent:!0,depthWrite:!1,side:be,defines:{LAGOON:1}}));anL.renderOrder=3,anL.name="water-lagoon",anL.position.set(-c.position.x,0,-c.position.z),c.add(anL);'),
+        ("t.value=p;const M=p*En;c.position.y=M;", "t.value=p;const M=p*En;c.position.y=M;anL.position.y=.86*En-M,anL.visible=anL.position.y>.02;"),
+        # the water
+        ("  float chop = mix(0.6, 1.2, expo);", "  float chop = mix(0.6, 1.2, expo) + 0.32 * smoothstep(2.2, 4.2, depth) * (1.0 - expo);  // (and rougher where the tide runs hard, in the channels)"),
+        ("  vec3 col = mix(uShallow, uDeep, k);\n", """  vec3 col = mix(uShallow, uDeep, k);
+  #ifndef LAGOON
+  // green up the inlet, over pale sand; blue out past the bar
+  col *= mix(mix(vec3(0.96, 1.0, 0.88), vec3(0.72, 1.12, 0.68), k), vec3(1.0), expo);
+  #endif
+"""),
+        ("  float alpha = (0.26 + 0.70 * (1.0 - exp(-depth * 1.15))) * smoothstep(-0.03, 0.06, depth);\n", """  #ifdef LAGOON
+  float alpha = (0.30 + 0.66 * (1.0 - exp(-depth * 3.2))) * smoothstep(-0.03, 0.10, depth);
+  #else
+  float alpha = mix(0.17 + 0.79 * (1.0 - exp(-depth * 0.74)), 0.26 + 0.70 * (1.0 - exp(-depth * 1.15)), expo) * smoothstep(-0.03, 0.06, depth);
+  #endif
+"""),
+        ("  // surf: a few lines of white water rolling in over the open-coast shallows\n", """  #ifndef LAGOON
+  // the light the ripples throw on the bottom, in the shallows close by
+  if (pix < 0.09 && depth > 0.02 && depth < 1.5) {
+    float ca = wNoise(p * 1.55 + vec2(uTime * 0.34, uTime * 0.21)), cb = wNoise(p * 1.8 + vec2(-uTime * 0.27, uTime * 0.30) + 7.0);
+    float net = 1.0 - min(1.0, abs(ca - cb) * 5.0);
+    float lit = net * net * smoothstep(0.02, 0.22, depth) * smoothstep(1.5, 0.35, depth) * (1.0 - smoothstep(0.035, 0.09, pix)) * (1.0 - fres);
+    col += uSunColor * lit * 0.20;
+    alpha = max(alpha, lit * 0.30);
+  }
+  #endif
+
+  // surf: a few lines of white water rolling in over the open-coast shallows
+"""),
+        # (and the cabin windows of the ones with a cabin start inside its wall, where they were on it and flickered)
+        ("e.box(-1.06,1.5,-.9,-1.05,2.1,1.6,", "e.box(-1.07,1.5,-.9,-1.03,2.1,1.6,"), ("e.box(1.05,1.5,-.9,1.06,2.1,1.6,", "e.box(1.03,1.5,-.9,1.07,2.1,1.6,"),
+        # (what its label says)
+        ("The sandbars here come from LiDAR survey data: slide the tide to cover and uncover them.", "The sandbanks and channels are where satellites saw them in late 2026: slide the tide to cover and uncover them."),
+        # the boats at anchor: a few of them, in the port's mooring area east of the jetty, not up and down the channel
+        ("o.length<16;h++)", "o.length<8;h++)"), ("n.metresAt(f,p)>-1.9||", "n.metresAt(f,p)>-1.5||f<r.x+45||"),
+        # (a lace of foam where the sea washes up; hardly any on the flats, where the water creeps in)
+        ("  float lace = smoothstep(0.16, 0.0, depth) * (0.35 + 0.65 * wNoise(p * 0.6 + uTime * 0.3)) * mix(0.45, 1.0, expo);", "  float lace = smoothstep(mix(0.05, 0.16, expo), 0.0, depth) * (0.35 + 0.65 * wNoise(p * 0.6 + uTime * 0.3)) * mix(0.26, 1.0, expo);"),
+        # the sand
+        ("""l.fragmentShader=l.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vWPos;
+uniform float uTide;""", """l.fragmentShader=l.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\\nroughnessFactor = mix(roughnessFactor, 0.34, anWet);").replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+if (anWet > 0.0) { float anLow = 1.0 - max(normalize(cameraPosition - vWPos).y, 0.0); anLow *= anLow; totalEmissiveRadiance += vec3(0.42, 0.57, 0.72) * (anLow * anLow * 0.62 + 0.05) * anWet; }`).replace("#include <common>",`#include <common>
+varying vec3 vWPos;
+uniform float uTide;"""),
+        ('.replace("#include <map_fragment>",`\n        {\n', '.replace("#include <map_fragment>",`\n        float anWet = 0.0;\n        {\n'),
+        ("""          float wet = smoothstep(0.45, 0.03, above);
+          diffuseColor.rgb *= mix(1.0, 0.76, wet);
+""", """          float wet = smoothstep(0.45, 0.03, above);
+          float high = above + uTide, sandy = smoothstep(0.004, 0.035, diffuseColor.r - diffuseColor.g);  // (its height, whatever the tide's doing)
+          if (sandy > 0.0 && uCoast < 0.5 && reach < 0.30 && high > 0.55) {
+            // the line of weed that the top of the tide leaves
+            float line = smoothstep(0.58, 0.68, high) * smoothstep(0.94, 0.74, high);
+            if (line > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.062, 0.035), smoothstep(0.56, 0.72, invNoise(vWPos.xz * 1.1 + 4.0) * 0.5 + invNoise(vWPos.xz * 5.5) * 0.5) * line * sandy * 0.72 * (1.0 - smoothstep(0.10, 0.30, reach)));
+            // and what the wind does to dry sand, on the spit and on the lagoon's bar (nobody parks on those)
+            float blown = smoothstep(0.92, 1.25, high) * sandy * (1.0 - smoothstep(0.018, 0.07, reach)) * max(step(-260.0, vWPos.x) * step(600.0, vWPos.z), step(-1760.0, vWPos.x) * step(vWPos.x, -930.0) * step(55.0, (vWPos.x + 1000.0) * 0.71 + (vWPos.z - 335.0) * 0.70));
+            if (blown > 0.0) { vec2 q = vWPos.xz, bend = invNoise2(q * 0.33) - 0.5; diffuseColor.rgb *= 1.0 + sin((dot(q, vec2(0.93, 0.36)) + bend.x * 1.1 + (invNoise(q * 1.7) - 0.5) * 0.2) * 50.0) * 0.075 * blown * smoothstep(0.25, 0.62, invNoise(q * 0.12 + 2.0)); }
+          }
+          // sand the tide covers and leaves
+          float between = smoothstep(0.78, 0.46, high) * sandy;
+          if (between > 0.0 && uCoast < 0.5) {
+            float lying = 0.0;
+            if (reach < 1.1) {
+              vec2 q = vWPos.xz, bend = invNoise2(q * 0.21) - 0.5, wide = invNoise2(q * 0.047 + 3.0) - 0.5;
+              float patchy = smoothstep(0.34, 0.72, invNoise(q * 0.031 + 11.0));  // (not everywhere: smooth sand between)
+              // sand waves, a metre and a half to two apart, that come and go along their length
+              float s1 = (dot(q, vec2(0.62, 0.78)) + bend.x * 3.6 + bend.y * 2.0 + wide.x * 13.0) * (3.5 + wide.y * 0.5);
+              float broken = smoothstep(0.22, 0.62, invNoise(vec2(dot(q, vec2(0.78, -0.62)) * 0.30, dot(q, vec2(0.62, 0.78)) * 0.62) + bend.yx));
+              float crest = 0.5 + 0.5 * sin(s1 + 0.7 * sin(s1)), far1 = (1.0 - smoothstep(0.14, 1.0, reach)) * patchy * broken;
+              float ripple = (crest - 0.5) * 0.17 * far1;
+              // ripples underfoot
+              float near1 = 1.0 - smoothstep(0.02, 0.085, reach);
+              if (near1 > 0.0) ripple += sin((dot(q, vec2(0.80, 0.60)) + bend.x * 0.9 + (invNoise(q * 1.15) - 0.5) * 0.34) * 44.0) * 0.085 * near1 * (0.45 + 0.55 * patchy);
+              diffuseColor.rgb *= 1.0 + ripple * between;
+              // the tide leaves water in the hollows
+              lying = smoothstep(0.36, 0.08, crest) * far1 * smoothstep(0.42, 0.10, above) * 0.9;
+            }
+            // and a shine along its edge (let go where a dot on the screen takes in more height than the shine does)
+            float hs = fwidth(above);
+            anWet = between * smoothstep(-0.004, 0.016 + hs, above) * clamp(lying + smoothstep(0.16, 0.0, above) * 0.75 * (1.0 - smoothstep(0.05, 0.16, hs)), 0.0, 1.0);
+          }
+          diffuseColor.rgb *= mix(1.0, 0.76, wet);
+"""),
+        ('o.customProgramCacheKey=()=>"inverloch-terrain-8"', 'o.customProgramCacheKey=()=>"inverloch-terrain-9"'),
+    ]
+    for old, to in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the inlet (%d matches)." % (old[:70].strip(), b.count(old)))
+        b = b.replace(old, to)
+    return b
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1105,7 +1232,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))
+            out = apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
