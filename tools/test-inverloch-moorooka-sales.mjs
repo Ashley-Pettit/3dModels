@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BOARD, CLOSE, SHEET, boards, installSales, number, read, site, tall } from "../town3d/inverloch-sales.mjs";
+import { BOARD, CLOSE, LOOKS, SHEET, boards, installSales, look, number, read, site, tall } from "../town3d/inverloch-sales.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), raw = text("town3d/moorooka-sales.json"), file = JSON.parse(raw), list = read(file), app = text("app.html"), src = text("town3d/inverloch-sales.mjs");
 const town = JSON.parse(text("town3d/moorooka/town.json")), lots = JSON.parse(text("town3d/moorooka/council/lots.json")), unit = s => s.address.includes("/");
@@ -78,6 +78,8 @@ test("when a computer changes to its sharper ground the signs go with it, and no
 test("the card has the address, the price as listed, the link and the day it was checked, and says so when there's no price", () => {
   const { P, root } = setUp(), card = root.kids[0]; for (const s of list) { P.open(s); assert.equal(card.all("h2")[0].textContent, s.address); assert.equal(card.all("a")[0].href, s.link); assert.equal(card.all("p")[0].textContent, s.price || "No price on the listing"); assert.match(card.textContent, new RegExp(`Opens ${site(s.link)} in your browser\\. Price as listed on \\d+ \\w+ 20\\d\\d; it may have changed since`)); }
 });
+
+test("its list doesn't say who each is with, so its signs, pins and card stay as they were: pink", () => { const { P, root } = setUp(); for (const s of P.list) assert.equal(look(s), LOOKS.ours); P.open(P.list[0]); assert.doesNotMatch(root.kids[0].textContent, /Listed with/); assert.match(P.layer.what, /^A pink pin/); assert.equal(P.layer.colour, "#ff4fa3"); });
 
 test("a tap off the middle of the view finds the sign under it", () => {
   assert.match(app, /cfg\.place === "moo" && !m\.fov\) m\.fov = /, "Moorooka's model can't say how wide its view is, so app.html does: without it a tap is worked out for 50 degrees when it's 60");

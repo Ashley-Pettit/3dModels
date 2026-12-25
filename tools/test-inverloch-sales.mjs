@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BOARD, CLOSE, FREE, SHEET, DECLARE, TO, boards, email, hit, missing, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
+import { AGENCIES, BOARD, CLOSE, DECLARE, FREE, LOOKS, SHEET, TO, bandAt, boards, email, hit, look, missing, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), raw = text("town3d/inverloch-sales.json"), file = JSON.parse(raw), list = read(file), app = text("app.html"), town = JSON.parse(text("town3d/town.json"));
 
@@ -15,7 +15,7 @@ test("a link that names a house names the right one", () => {
   const key = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   for (const s of list) if (/homely|barryplant/.test(s.link)) assert.ok(s.link.includes("/" + key(s.address) + "-inverloch-vic-3996"), `${s.address}: ${s.link}`);
 });
-test("only what anyone can read on the listing: no phone numbers, emails or agents' names", () => { assert.doesNotMatch(raw, /@|\b0\d{9}\b|\b0\d{3} \d{3} \d{3}\b|agent"/i); assert.deepEqual(Object.keys(file), ["checked", "sales", "houses", "homes"]); });
+test("only what anyone can read on the listing: no phone numbers, emails or agents' names", () => { assert.doesNotMatch(raw, /\w@|@\w+\.|\b0\d{9}\b|\b0\d{3} \d{3} \d{3}\b|agent"/i); assert.deepEqual(Object.keys(file), ["checked", "sales", "houses", "homes"]); });
 test("the list is what sales.csv makes, and the page asks for this one", () => {
   const rows = text("tools/inverloch/sales.csv").trim().split(/\r?\n/).slice(1); assert.equal(rows.length, list.length); for (const s of list) assert.ok(rows.some(r => r.includes(s.link)), s.address);
   assert.ok(app.includes("inverloch-sales.json?v=" + createHash("md5").update(raw).digest("hex").slice(0, 8)), "run tools/inverloch/sales.py");
@@ -46,7 +46,18 @@ test("in Free view a tap opens the board under it when the view is within 30 m, 
   const src = text("town3d/inverloch-sales.mjs"); assert.match(src, /P\.tapAt = \(sx, sy\) => \{ if \(!P\.dead && !T\.walk\) \{ if \(P\.on \|\| held\(\)/); assert.match(src, /if \(!q \|\| off\(q\.s\) > CLOSE\) \{ P\.close\(\); return false; \}/);  // (never under a thumb; Explore as it was)
   assert.match(app, /if \(T\.sales && p\?\.one && !p\.dz && !ptrs\.size && e\.type === "pointerup"[^\n]*T\.sales\.tapAt\(e\.clientX, e\.clientY\);/);
 });
-test("light to draw: the boards are one part and the pins three", () => { const y0 = list.map(() => 0), b = boards(list, y0), p = pins(list, y0, 8); assert.equal(b.positions.length / 3, b.uvs.length / 2); assert.equal(b.positions.length, b.colors.length); assert.ok(b.positions.length / 9 < 5000); assert.ok((p.pink.length + p.dark.length + p.white.length) / 9 < 9000); assert.ok([...b.positions, ...p.pink].every(Number.isFinite)); });
+test("light to draw: the boards are one part and the pins another", () => { const y0 = list.map(() => 0), b = boards(list, y0), p = pins(list, y0, 8); assert.equal(p.positions.length, p.colors.length); assert.equal(b.positions.length / 3, b.uvs.length / 2); assert.equal(b.positions.length, b.colors.length); assert.ok(b.positions.length / 9 < 5000); assert.ok(p.positions.length / 9 < 9000); assert.ok([...b.positions, ...p.positions, ...p.colors].every(Number.isFinite)); });
+// (Ash, 25 December 2026: "Use a colour that matches the agent, update the sign and the top down icon")
+test("every listing says who it's with, and its sign and its pin are in that agency's colour", () => {
+  const rows = text("tools/inverloch/sales.csv").trim().split(/\r?\n/).slice(1); for (const s of list) { assert.ok(AGENCIES[s.agency], `${s.address}: "${s.agency}" has no colour in AGENCIES`); assert.ok(rows.some(r => r.includes(s.link) && r.endsWith("," + s.agency)), `${s.address}: run tools/inverloch/sales.py --agents`); }
+  for (const [host, who] of [["raywhiteinverloch.com.au", "Ray White"], ["barryplant.com.au", "Barry Plant"], ["leoedwards.agentlive.com.au", "@realty"]]) for (const s of list) if (site(s.link) === host) assert.equal(s.agency, who, s.address);
+  assert.ok(new Set(list.map(look)).size >= 6); assert.ok(!list.some(s => look(s) === LOOKS.ours), "one's still pink");
+  // each band has its own place on the drawing, clear of the picture under the first and of the plain white the rest of the board uses
+  const at = Object.values(LOOKS).map(bandAt); assert.equal(new Set(at.map(String)).size, at.length); for (const [x, y] of at) { assert.ok(x + SHEET.band[0] <= SHEET.w && y + SHEET.band[1] < 170); assert.ok(y === 0 || x >= SHEET.art[0]); }
+  const y0 = list.map(() => 0), b = boards(list, y0), each = b.uvs.length / list.length; list.forEach((s, i) => { const [x, y] = bandAt(look(s)), u = b.uvs.slice(i * each, i * each + 12), U = u.filter((_, k) => !(k % 2)).map(v => v * SHEET.w), V = u.filter((_, k) => k % 2).map(v => (1 - v) * SHEET.h); assert.ok(Math.min(...U) >= x && Math.max(...U) <= x + 256 && Math.min(...V) >= y && Math.max(...V) <= y + 74, s.address); });
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); for (const [k, L] of Object.entries(LOOKS)) { const [a, c] = [lum(L.c), lum(L.ink)].sort((p, q) => q - p); assert.ok((a + .05) / (c + .05) > 4, `${k}: its words are hard to read`); }
+});
+test("two pins that overlap never have their tops in the same space", () => { for (const r of [2.2, 8, 30, 100]) { const { tops } = pins(list, list.map(() => 10), r); list.forEach((s, i) => { for (let j = 0; j < i; j++) if (Math.hypot(list[j].x - s.x, list[j].z - s.z) < r * 2) assert.ok(Math.abs(tops[i] - tops[j]) >= r * .099, `${s.address} and ${list[j].address}, ${r} m`); }); assert.ok(Math.max(...tops) < 10 + Math.max(9, r * 2.4) * 3, `${r}: ${Math.max(...tops)}`); } });
 test("the date is said, and an old list says so", () => { assert.equal(when("2026-12-23"), "23 December 2026"); assert.equal(old("2026-12-23", new Date("2027-01-10")), false); assert.equal(old("2026-12-23", new Date("2027-03-01")), true); });
 test("it's loaded with the town, and its listeners can never hold a thumb up", () => {
   const src = text("town3d/inverloch-sales.mjs"); assert.match(app, /const selling = inv \? Promise\.all\(/); assert.match(app, /T\.sales = S\.installSales\(/); assert.match(app, /T\.sales\?\.frame\(\)/); assert.match(app, /T\.sales\?\.dispose\(\)/); assert.match(app, /more: T\.sales \? \[T\.sales\.layer\] : null/);

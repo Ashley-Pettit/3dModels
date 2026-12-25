@@ -1141,7 +1141,7 @@ const SHOPS = [
   ["152 Beaudesert Road", E, -3.1, 4.05, 3.9, [["Mim Halal Group", 31.4, 35.5, 33.72], [null, 35.5, 39.6], ["Dubai Market", 39.6, 44.45, 43.42]]],
   ["160 Beaudesert Road", E, -3.1, 3.7, 3.75, [["La Pupetta Store", 44.8, 51.85, 48.3], ["King of Hong Kong", 52.05, 59.95, 58.95]]],
   ["166-168 Beaudesert Road", E, -3.1, 3.7, 3.75, [["Moorooka Chiropractic Centre", 59.95, 66.05, 63.02], [null, 66.05, 73.75], ["Skye Therapy", 73.75, 75.0, 74.27]]],
-  ["180 Beaudesert Road", E, -3.1, 3.7, 3.9, [["BILTONG", 75.0, 81.6, 79.0], ["Big Boss Pizzas", 81.6, 85.2, 83.7], ["KINGZ BARBERSHOP", 85.2, 91.1, 88.57]]],
+  ["180 Beaudesert Road", E, -3.1, 3.7, 3.9, [["BILTONG", 75.0, 81.6, 79.0], ["Big Boss Pizzas", 81.6, 85.2, 83.7], ["KINGZ BARBERSHOP", 85.2, 91.1, 88.94]]],
   ["182 Beaudesert Road", Q182, -3.3, 3.4, 3.7, [["QML Pathology", 0, 15, 7.5]]],
   ["186 Beaudesert Road", HOT, -3, 3.1, 3.6, [["Moorooka Hot Food", 0.15, 7.0, 6.1]]],
   ["188 Beaudesert Road", ROY, -3, 3.1, 3.6, [["Royal Group", 0.9, 5.75, 4.3]]],
