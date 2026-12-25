@@ -1070,6 +1070,21 @@ def apply_bins(b):
     return b
 
 
+BINWEEK_MARK = "/*anBinWeek1*/"
+
+
+def apply_binweek(b):
+    """Inverloch's: only the bins that go out this week (Ash, 26 December 2026: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there"). The app says which
+    before the model's made, by lid: `globalThis.anBinOut(0)` is the red one, 1 the yellow, 2 the green (town3d/inverloch-bins.mjs). One that stays in isn't made at all. Each that's out has
+    its lid at the end of its line in `anStood`, so the app can tell a bin from a letterbox when you tap it. With no anBinOut they're all out, as before."""
+    if BINWEEK_MARK in b:
+        return b
+    old = "h.forEach((I,Hi)=>{const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);"
+    if b.count(old) != 1:
+        raise SystemExit("Can't find the bins, for the ones that go out this week (%d matches)." % b.count(old))
+    return b.replace(old, "h.forEach((I,Hi)=>{" + BINWEEK_MARK + "if(globalThis.anBinOut&&!globalThis.anBinOut(Hi))return;const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);stood[stood.length-1].push(Hi);")
+
+
 INLET_MARK = "/*anInlet1*/"
 # Ayr Creek's lagoon, a little wider than its edge so that the sand cuts it: x, z of each corner, then the triangles (tools/inverloch/inlet/ has its edge)
 LAGOON = [-994, 350, -998, 371, -1049, 406, -1076, 474, -1082, 514, -1086, 523, -1121, 541, -1170, 588, -1237, 624, -1280, 681, -1306, 684, -1318, 679, -1327, 647, -1357, 610, -1361, 602, -1356, 553, -1322, 509, -1280, 473, -1231, 449, -1161, 388, -1123, 346, -1062, 322, -1007, 332, -998, 337]
@@ -1217,7 +1232,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))
+            out = apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
