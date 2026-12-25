@@ -53,6 +53,8 @@ test("the view from behind a car stays under the building, and out of its rooms"
   // (stepped in from 8 m back, as the app does it)
   for (const P of [IN, OUT, [[5, -19.3], [5.1, -19.3]], [[5, -19.3], [5, -19.4]], [[21, -18], [20.9, -18]], [[21, -34], [21, -33.9]]]) along(P, 0.25, (a, o, h) => { const car = spot(a, o), at = d => [a - Math.cos(h) * d, o - Math.sin(h) * d], shut = d => lid(...at(d), car) === -Infinity; let d = 8; while (d > 2.5 && (shut(d) || shut(d * 0.55))) d -= 1.25;
     const q = at(d), y = lid(...q, car); if (d > 2.5) assert.ok(!rooms.some(P => inside(P, ...q)), `the view of a car at ${a.toFixed(1)}, ${o.toFixed(1)} is in a room`); if (d > 2.5 && q[0] > -2 && q[0] < 24 && q[1] > -36 && q[1] < -19) assert.ok(y < 37.05 && y > car.y + 1.5, `the view of a car at ${a.toFixed(1)}, ${o.toFixed(1)} is at ${y}`); });
+  // (out of a bay by the vet, the view's still out in the lane and higher: it sees the car under the deck's edge)
+  for (let o = -20; o > -25; o -= 0.5) { const car = spot(5, o), at = o + 7; if (at < -18.7) continue; const y = lid(5, Math.min(at, -15.8), car), t = (-18.7 - o) / (Math.min(at, -15.8) - o); assert.ok(car.y + 1 + (y - car.y - 1) * t < 36.9, `a car at ${o} is hidden from a view at ${y}`); }
   assert.equal(lid(5, -12, spot(5, -19)), -Infinity, "in the vet's back rooms"); assert.equal(lid(20, -40, spot(20, -34)), -Infinity, "through the back wall");
   for (const [q, car, what] of [[[-14, -36], spot(-14, -44), "on Durack Street"], [[5, -5], spot(5, 3), "out the front"], [[8, -30], spot(8, -38, 45), "up in the air"], [[60, -30], spot(60, -38), "somewhere else"]]) assert.equal(lid(...q, car), null, what); });
 

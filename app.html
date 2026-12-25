@@ -80600,7 +80600,7 @@ float anNoise(vec2 p) {
       if (room) { D = Math.min(D, room.near(o.x, o.z)); while (D > 0.6 && room.floorAt(o.x + sx * D, o.z + sz * D, o.y) == null) D -= 0.3; }
       else if (veh === "drone" && R6() && o.y < R6().ceil + 1) while (D > 0.6 && R6().inHouse(o.x + sx * D, o.z + sz * D)) D -= 0.3;  // (just out of the door: the view comes out with it, not left behind the wall)
       const px = o.x + sx * D, pz = o.z + sz * D, py0 = Math.max(o.y + (veh === "ride" ? RIDE_UP[ride.k] : veh === "car" ? (car.bus ? 3.4 : car.ses && !car.boat || car.fire ? 2.6 : 1.5) :  /* (the SES truck: a metre higher, Ash, 3 December 2026, "When driving the truck make my gamers a bit higher") */ critter ? 0.9 : veh === "drone" ? (room ? 0.55 : 1.0) : 2.4) - Math.sin(pitch) * D, critter ? surf(px, pz) + 0.5 : ground(px, pz) + 0.7);
-      const py = room && room.ceilAt(px, pz, o.y) != null ? Math.min(py0, room.ceilAt(px, pz, o.y) - 0.2) : bay < 17 ? Math.min(py0, o.y + 3.75) : roofed ? Math.min(py0, Math.max(o.y + 0.9, underRoof(px, pz, o))) : py0;  // (in a car park under a building: not up through the floor over it)
+      const py = room && room.ceilAt(px, pz, o.y) != null ? Math.min(py0, room.ceilAt(px, pz, o.y) - 0.2) : bay < 17 ? Math.min(py0, o.y + 3.75) : roofed ? Math.min(py0, Math.max(o.y + 1.9, underRoof(px, pz, o))) : py0;  // (in a car park under a building: not up through the floor over it)
       // the view rides with what you're in and only eases its place round it (Ash, 15 November 2026: "When flying the plane it's a bit
       // laggy/choppy": it used to ease after the plane itself, so at speed it fell back further on a slow frame than a quick one and
       // the plane jumped about on the screen)
