@@ -28,6 +28,12 @@ test("he's Moorooka's mechanic by another name: the same upgrades, on foot or in
   const drives = new RegExp(app.match(/\/(\^\([a-z|]+\)\$)\/\.test\(String\(me\.k\)\.split\("~"\)\[0\]\) \? \(q\.car/)[1]); for (const k of ["car~m", "car~o", "gold", "bus", "van~l", "ses", "fire~l"]) assert.ok(drives.test(k.split("~")[0]), k);
 });
 
+test("he says who he really is before he offers, with only what the workshop lists", () => {
+  const S = Function(`return ${app.match(/T\.invWorkshop = (\{[^}]*\});/)[1]}`)(), shop = read("../town3d/inverloch-shops.mjs").match(/\{ n: "L\.A\. Auto Service"[^\n]*/)[0];
+  for (const v of [S.name, S.at, S.phone]) assert.ok(shop.includes(`"${v}"`), v);
+  const first = app.indexOf('if (q.id === "mech" && q.shop && !q.offered)'), list = app.indexOf('if (q.id === "mech") return show('); assert.ok(first > 0 && first < list);
+});
+
 test("New to check stands you where you can see him", () => {
   const [, x, z, yaw] = app.match(/\["Andy the mechanic, by the Post Office", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), -?[\d.]+\]/).map(Number); assert.ok(away(x, z) > 4 && away(x, z) < 9, `${away(x, z).toFixed(1)} m`); assert.ok(Math.abs(Math.atan2(x - A.x, z - A.z) - yaw) < .03);
 });
