@@ -18,7 +18,10 @@ jobs:
       fail-fast: false
       matrix:
         set:
-          - { name: lab-app-27, image: xcode-27, mode: app, ways: "none,push,replace,back,late,push+claim" }
+          - { name: lab-app-a, image: xcode-27, mode: app, ways: "none,push" }
+          - { name: lab-app-b, image: xcode-27, mode: app, ways: "late,back,push+claim" }
+          - { name: lab-safari-a, image: xcode-27, mode: safari, ways: "none,push" }
+          - { name: lab-safari-b, image: xcode-27, mode: safari, ways: "late,back,push+claim" }
     runs-on: ${{ matrix.set.image }}
     timeout-minutes: 90
     steps:
@@ -46,7 +49,7 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .key as $k | .value[] | select(.name | test("^iPhone.*Pro$")) | . + {rt: ($k | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | (.a | tonumber) * 100 + (.b | tonumber))}] | sort_by(.rt) | last | .udid')
           IOS=$(xcrun simctl list devices -j | jq -r --arg u "$UDID" '.devices | to_entries[] | select(any(.value[]; .udid == $u)) | .key | capture("iOS-(?<v>[0-9-]+)").v | gsub("-"; ".")')
           echo "UDID=$UDID" >> "$GITHUB_ENV"; echo "IOS=$IOS" >> "$GITHUB_ENV"; echo "iOS $IOS"; xcrun simctl list devices | grep "$UDID"
-          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/sites"; cp -R tools/sticks/ios/lab "$RUNNER_TEMP/sites/lab"
+          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/sites"; mkdir -p "$RUNNER_TEMP/sites/lab"; cp tools/sticks/ios/lab/page.html "$RUNNER_TEMP/sites/lab/index.html"
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -2
           if [ "${{ matrix.set.mode }}" = app ]; then
             sleep 20; xcrun simctl shutdown "$UDID"; sleep 5
@@ -57,7 +60,7 @@ jobs:
           for i in $(seq 12); do perl -e 'alarm 120; exec @ARGV' xcrun simctl openurl "$UDID" http://localhost:8799/ && sleep 8 && grep -q 'GET / ' "$RUNNER_TEMP/blank.log" && break; echo "not yet ($i)"; uptime; sleep 10; done
           sleep 20; uptime; xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/ready.png"
           # (what Safari says about swipes, and what iOS says about taking touches away. The stream can die, so it's started again)
-          (while true; do xcrun simctl spawn "$UDID" log stream --style compact --level debug --predicate '(subsystem == "com.apple.WebKit" AND category == "ViewGestures") OR (subsystem == "com.apple.WebKit" AND eventMessage CONTAINS "UI Navigation") OR (process == "backboardd" AND eventMessage CONTAINS[c] "cancel") OR (process == "SpringBoard" AND eventMessage CONTAINS[c] "system gesture")' >> "$RUNNER_TEMP/out/ios.log" 2>&1; sleep 1; done &)
+          (while true; do xcrun simctl spawn "$UDID" log stream --style compact --level debug --predicate '(subsystem == "com.apple.WebKit" AND category == "ViewGestures") OR (subsystem == "com.apple.WebKit" AND eventMessage CONTAINS "UI Navigation") OR (process == "backboardd" AND subsystem == "com.apple.BackBoard" AND category == "TouchEvents" AND eventMessage CONTAINS[c] "cancel") OR (process == "SpringBoard" AND eventMessage CONTAINS[c] "system gesture")' >> "$RUNNER_TEMP/out/ios.log" 2>&1; sleep 1; done &)
           xcrun simctl install "$UDID" "$RUNNER_TEMP/wda/Build/Products/Debug-iphonesimulator/WebDriverAgentRunner-Runner.app"
           SIMCTL_CHILD_USE_PORT=8100 xcrun simctl launch --terminate-running-process "$UDID" com.facebook.WebDriverAgentRunner.xctrunner
           for i in $(seq 60); do curl -sf -m 5 http://127.0.0.1:8100/status && break; sleep 3; done; uptime

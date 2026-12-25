@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Stick lab">
+<title>Stick lab</title>
+<!-- The sticks as Explore lays them out and listens to them, and nothing else: no town, so a simulator has time to be an iPhone. What's changed from one run to
+     the next is how the page came to be open, its back history (?h=), which is what Safari's swipe to go back goes by. lab.mjs does the touching. -->
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #2b5f8a; color: #fff; font: 14px system-ui; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.bs-joy { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; touch-action: none; background: rgba(10,12,28,.32); border: 1.5px solid rgba(255,255,255,.35); box-sizing: content-box; }
+.bs-joy[data-joy="move"] { left: max(18px, env(safe-area-inset-left)); } .bs-joy[data-joy="look"] { right: max(18px, env(safe-area-inset-right)); }
+.bs-joy i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255,255,255,.82); }
+#t { position: absolute; left: 12px; right: 12px; top: calc(70px + env(safe-area-inset-top)); white-space: pre-wrap; }
+/* (a ruler down both sides, so a picture shows whether the page itself has slid) */
+#l, #r { position: absolute; top: 0; bottom: 0; width: 6px; background: repeating-linear-gradient(#ffd166 0 20px, #d9480f 20px 40px); } #l { left: 0; } #r { right: 0; }
+</style></head><body><div id="l"></div><div id="r"></div><pre id="t"></pre>
+<div class="bs-joy" data-joy="move"><i></i></div><div class="bs-joy" data-joy="look"><i></i></div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search), h = q.get("h") || "none", claim = q.get("claim") === "1", key = "lab-" + h + "-" + (q.get("run") || 0);
+  let step = 0; try { step = +(sessionStorage.getItem(key) || 0); } catch {} const next = n => { try { sessionStorage.setItem(key, n); } catch {} };
+  const t0 = performance.now(), at = () => Math.round(performance.now() - t0), Q = [], log = (k, d) => Q.push([at(), k, d]), page = Math.random().toString(36).slice(2, 8);
+  const flush = () => { if (Q.length) fetch("/__log", { method: "POST", body: JSON.stringify({ page, ev: Q.splice(0) }) }).catch(() => {}); };
+  const alone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, push = () => history.pushState({ sheet: "weather" }, "");
+  let ready = false; const go = f => setTimeout(f, 500);
+  // how the page came to be open. None of it by a person's tap, as in the game (it opens its town by itself, and a new version reloads itself)
+  ({ none() { ready = true; }, push() { push(); ready = true; }, push2() { push(); push(); ready = true; },
+    replace() { if (!step) { next(1); go(() => location.replace(location.pathname + location.search + "&b=1")); } else { push(); ready = true; } },
+    href() { if (!step) { next(1); go(() => { location.href = location.pathname + location.search + "&b=2"; }); } else { push(); ready = true; } },
+    reload() { push(); if (!step) { next(1); go(() => location.reload()); } else ready = true; },
+    late() { if (!step) { next(1); push(); go(() => location.replace(location.pathname + location.search + "&b=1")); } else { push(); ready = true; } },
+    back() { push(); go(() => { history.back(); setTimeout(() => { ready = true; }, 300); }); } })[h]();
+  addEventListener("popstate", () => { log("popstate", history.length); if (h !== "back") push(); });
+  const name = n => { const j = n?.closest?.(".bs-joy"); return j ? j.dataset.joy : n?.id || n?.nodeName; }, list = L => [...L].map(t => [t.identifier, Math.round(t.clientX), Math.round(t.clientY), name(t.target)]);
+  let moves = 0; const opt = { capture: true, passive: true };
+  for (const k of ["touchstart", "touchend", "touchcancel"]) document.addEventListener(k, e => { log(k, { t: list(e.changedTouches), left: e.touches.length, moves, lag: Math.round(performance.now() - e.timeStamp) }); if (k === "touchstart") moves = 0; }, opt);
+  document.addEventListener("touchmove", () => { moves++; }, opt);
+  document.addEventListener("pointercancel", e => log("pointercancel", e.pointerId), opt);
+  for (const k of ["visibilitychange", "contextmenu", "focusin", "selectionchange"]) document.addEventListener(k, () => log(k, document.visibilityState), opt);
+  for (const k of ["pagehide", "pageshow", "blur", "focus", "resize", "scroll"]) addEventListener(k, () => { log(k, [innerWidth, innerHeight]); if (k === "pagehide") flush(); }, opt);
+  visualViewport?.addEventListener("resize", () => log("vv", visualViewport.scale)); visualViewport?.addEventListener("scroll", () => log("vvscroll", visualViewport.offsetLeft));
+  for (const el of document.querySelectorAll(".bs-joy")) for (const k of ["touchstart", "touchmove", "touchend"]) el.addEventListener(k, e => { if (claim && k === "touchstart") e.preventDefault(); }, { passive: !claim });
+  const box = s => { const r = document.querySelector(`.bs-joy[data-joy="${s}"]`).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+  const ask = { state: () => ({ ready, h, step, alone, claim, hist: history.length, inner: [innerWidth, innerHeight], move: box("move"), look: box("look") }), mark: a => { log("mark", a); return true; } };
+  log("page", { h, step, alone, hist: history.length, url: location.search });
+  setInterval(async () => { if (document.hidden) return; flush(); document.getElementById("t").textContent = `${h} step ${step}${claim ? " claim" : ""}${alone ? " app" : " browser"} history ${history.length} ${ready ? "ready" : "..."}`;
+    try { const c = await (await fetch("/__cmd?page=" + page)).json(); if (c?.do) { let r; try { r = ask[c.do](c.arg); } catch (e) { r = { error: String(e) }; } Q.push([at(), "answer", { id: c.id, r }]); flush(); } } catch {} }, 250);
+})();
+</script></body></html>
