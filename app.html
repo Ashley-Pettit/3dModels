@@ -13474,7 +13474,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c37a7386", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=0e1326a9", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -23751,7 +23751,7 @@ const handle = async (m, post) => {
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
     "moorooka-workshops.mjs?v=3",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
-    "moorooka-lots.mjs?v=2",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
+    "moorooka-lots.mjs?v=3",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
     "moorooka-tidy.mjs?v=1",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
   ];
   const MOO_FRONTS = [
@@ -27690,6 +27690,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Liberty's car park, from pictures", "Concrete all over, 18 bays round its gardens, yellow crossings, and ways in from Dexter Street, Ipswich Road and the drive-through's lane. It was 12 bays by rule. The 7-Eleven, with 14, and the Ampol, with two, are from Google's pictures now too", -863.5, -379.3, 2.1, -0.1],
+    ["Mayfield Road's car park, by Snap Fitness", "19 bays, up both sides and outside the restaurant: it was eight and a garden. The yards behind the other shops are from pictures too: 11 bays behind a hedge on Wall Street, and the Mall's yard behind its cream fence", -38.8, -188.5, 3.083, -0.08],
+    ["Behind 102 to 108 Beaudesert Road", "Three yards with palings between them, not one: the dentist's pale concrete with six bays and a yellow walkway, the accountants', and Little Village's, in from Pampas Street by a gate", -157.6, -483.3, 2.264, -0.12],
     ["For sale signs: see an example, or ask for high res", "Tap the sign, close by. Two new buttons: one opens the example house in Inverloch that you can walk into, the other asks for that home in high res ($50, currently free). It asks if you're the owner or a licensed agent, then writes an email to you in their email app", -710.3, 127.6, -0.177, -0.04],
     ["Anna: book a real life music lesson", "Anna, the violin teacher, talks to you here. Tap Book a real life music lesson: it says she hasn't authorised it yet, check back soon", -131.83, -268.71, -1.025, -0.05],
     ["Shirley's grey bun, and everyone's own look", "By the post office. Made in Africa wears kente cloth, A La Mode Hair has a red bun, Amina and Billy Thorpe have long black hair, and Tom Price and Chris Wallin have gone grey. They all had the same short brown hair, and Made in Africa a plain shirt", -204.3, -332.6, 1.705, -0.08],
@@ -27700,16 +27703,9 @@ const handle = async (m, post) => {
     ["Who painted the signal box", "The painted box by the crossing at 139 Beaudesert Road. Tap it from within 2 m: Cooktown Orchid, by Elise McKenzie", -165.1, -279.1, 2.143, -0.35],
     ["One driveway each, Beaudesert Road", "33 houses had two driveways: one with a gap in the fence, and another beside it that came from the road. Each has one now, from the road to the house", -473.8, 825.8, 2.023, -0.1],
     ["Two Highs: standard, and high quality shadows", "Settings > Graphics > Detail. High standard is High with Medium's lighter shadows, which take a quarter of the memory, and it's what a phone gets. On a computer, High with high quality shadows is the High you had. Moorooka has no Ultra: High is its most", -209.6, -459.4, 1.4, 0.07],
-    ["The ward office's forecourt, 122 Beaudesert Road", "Pale concrete now, as in Google's picture from above, with a crossing in from the road at its south end and two bays with their noses to the road", -176, -360.5, -0.852, -0.08],
-    ["Snap Fitness's car park, off Mayfield Road", "Six bays along the gym's wall, one of them accessible, two against the house, a garden, and a concrete crossing in from Mayfield Road. Laid out by rule, as we have no picture of its bays", -36, -180.5, 2.373, -0.1],
-    ["Parking behind the shops", "Five bays, a garden and a kerb behind 148 to 160 Beaudesert Road, off Wall Street. There are four each behind 182 to 190, Moorooka Mall and the Willow Hotel too. All laid out by rule", -108, -289, -2.678, -0.1],
     ["Clean-up: Beaudesert Road at Rocklea", "The road was under a grassy hill for 160 m, both ways. It lies on the ground now, and you can walk and drive along it. The tracks go under its surface there, so trains cross it on the level", -632.0, 1345.0, 3.123, -0.06],
     ["Clean-up: the school's pool", "Moorooka State School's pool is the right way round: its change rooms are at the school's end, as they are from the air. Also gone: eight buildings built twice, 100 fences across ovals and greens, and the lawn that came up through servo forecourts and drives", -250.5, 149.5, -2.827, -0.08],
     ["Kerbs drop at driveways", "Fegen Drive: the kerb goes down to 2.5 cm at each driveway, with a slope each side, at 4,850 of them all over Moorooka. It stood straight across", 513.0, 435.3, 2.337, -0.3],
-    ["The 7-Eleven's car park, 841 Ipswich Road", "20 bays round the edges, one of them accessible, gardens at the ends of the rows, kerbs, and the way in from South Street. Laid out by rule, as we have no picture of its bays", -216, -1204, 1.708, -0.05],
-    ["Ampol's car park, 345 Beaudesert Road", "Nine bays along the side, one of them accessible, two gardens, kerbs and a concrete crossing in from Beaudesert Road. Laid out by rule too", -379.5, 558.5, 2.045, -0.1],
-    ["Liberty and Subway's car park, 1029 Ipswich Road", "12 bays, gardens, kerbs, and ways in from Dexter Street and Michlin Street. You can't walk through the canopy's posts any more. Laid out by rule too", -884, -387, -2.246, -0.1],
-    ["Parking behind 102 to 108 Beaudesert Road", "14 bays along the back fence and two accessible ones by Little Village's wall. Cars come in by the three drives off Beaudesert Road. Laid out by rule too", -166, -470.5, -0.476, -0.1],
     ["The chemist's car park", "Two rows with a lane wide enough to drive down (they were 1 to 3 m apart), an accessible bay with its striped side, and cars parked in the bays. From Google's picture from above", -170.5, -399, 0.14, -0.12],
     ["Moorooka Square's Lyon Street car park", "The slanted row along the wall with its two accessible bays, the raised path, the crossing and the one-way arrow, as in Google's picture from above", -239.5, -325, 0.983, -0.1],
     ["Ampac's card opens", "210 Evans Road: tap Ampac and you get Ampac. Greg's Office Furniture, whose long front runs across it, took every tap", 610.3, 1150, -0.178, 0.08],
@@ -27991,7 +27987,7 @@ const handle = async (m, post) => {
     { N: [-200.96, -509.97], S: [-198.13, -495.14], f: ["s",  "#b5653f",  0.6], d: [11.5,  14.7,  18.0], c: [[11.7, 15.1]] },
     { N: [-198.13, -495.14], S: [-195.3, -480.32], f: ["s",  "#2b2e31",  1.4], d: [0.4,  3.6,  12.0] },
     { N: [-195.3, -480.32], S: [-192.47, -465.49], d: [0.4,  3.6,  11.6] },
-    { N: [-192.47, -465.49], S: [-190.62, -455.78], f: ["s",  "#2b2e31",  1.3], d: [0.4,  3.6,  13.0] },
+    { N: [-192.47, -465.49], S: [-190.62, -455.78], f: ["s",  "#2b2e31",  1.3] },
     { N: [-52.19, -109.6], S: [-55.75, -99.06], f: ["s",  "#a0583e",  0.7] },
     { N: [-102.04, -77.98], S: [-99.01, -88.87], f: ["s",  "#b49e80",  1.6], strip: true },
     { N: [-61.49, -82.03], S: [-65.32, -70.67], f: ["s",  "#a35a40",  0.6], strip: true },
@@ -28111,10 +28107,7 @@ const handle = async (m, post) => {
     { N: [-86.43, -266.5], S: [-90.57, -272.8], f: ["s", "#3d5f8a", 2.2], from: 2.6 },  // 23 Wall Street
     { N: [-62.74, -250.47], S: [-57.32, -245.89], f: ["s", "#2f5d45", 1.8] },  // 24 Wall Street
     { N: [-83.62, -259.31], S: [-87.77, -265.62], f: ["s", "#a65a3e", 2.0] },  // 25 Wall Street
-    { N: [-55.16, -245.5], S: [-60.98, -213.49], f: ["s", "#3f5a2e", 1.4] },  // 28 Wall Street
     { N: [-69.55, -216.89], S: [-73.0, -246.06], to: 25.27, f: ["s", "#3c3f44", 1.6], from: 13.2 },  // 31 Wall Street
-    { N: [-200.95, -263.44], S: [-202.48, -260.83], f: ["s", "#dcd6c4", 2.0] },  // 2 Luxworth Street
-    { N: [-202.48, -260.83], S: [-205.49, -255.69], f: ["s", "#dcd6c4", 2.0], c: [[0.8, 6.0]] },  // 6 Luxworth Street
     { N: [-209.53, -248.79], S: [-218.12, -234.12], f: ["s", "#3f5a2e", 1.5], from: 5.1, to: 11.1 },  // 18 Luxworth Street
     { N: [-237.49, -240.87], S: [-219.75, -279.12], f: ["s", "#e6e2d6", 1.2], c: [[5.6, 8.6]] },  // 19 Luxworth Street
     { N: [-218.12, -234.12], S: [-226.71, -219.44], f: ["s", "#36502c", 2.0], from: 5.9, to: 16.1, c: [[13.7, 16.1]] },  // 20 Luxworth Street
@@ -28125,7 +28118,7 @@ const handle = async (m, post) => {
     { N: [-272.0, -142.12], S: [-280.41, -127.74], f: ["s", "#e6dfd0", 1.4], from: 2.5, to: 8.3, c: [[6.5, 8.3]] },  // 36 Luxworth Street
     { N: [-280.41, -127.74], S: [-289.86, -111.61], f: ["s", "#7a6a58", 1.3], to: 14.0 },  // 38 Luxworth Street
     { N: [-289.86, -111.61], S: [-297.84, -97.99] },  // 40 Luxworth Street
-    { N: [-187.22, -451.83], S: [-150.11, -458.13], f: ["s", "#8a8f93", 1.2], from: 15.0 },  // 2 Pampas Street
+    { N: [-187.22, -451.83], S: [-150.11, -458.13], f: ["t", "#1c1e21", 1.2], from: 1.0, c: [[19.9, 24.2]] },  // 2 Pampas Street
     { N: [-150.11, -458.13], S: [-115.77, -466.06], f: ["t", "#f2f2ee", 1.2], to: 29.9, c: [[0.0, 5.9]] },  // 8, 10, 12 Pampas Street
     { N: [-112.49, -450.63], S: [-147.35, -445.41], f: ["s", "#8a7a5e", 1.8] },  // 9 Pampas Street
     { N: [-50.79, -463.63], S: [-84.8, -455.85], f: ["s", "#ecebe6", 1.6] },  // 17 Pampas Street
@@ -31315,7 +31308,21 @@ const handle = async (m, post) => {
     { N: [-563.1, 1041.81], S: [-604.11, 1034.41] },  // 2 Muriel Avenue
     { N: [-606.98, 999.81], S: [-572.37, 982.18], f: ["s", "#3f5a2e", 2.0], to: 29.1, c: [[17.3, 18.3]] },  // 5 Muriel Avenue
     { N: [-604.11, 1034.41], S: [-637.92, 1028.32] },  // 14 Muriel Avenue
-    // HOUSES_REST_END
+    // HOUSES_REST_END,
+    // round and between the car parks behind the shops, from Google's view from straight above and Street View (moorooka-lots.mjs has the car parks)
+    { N: [-196.9, -265.9], S: [-199.2, -257.5], f: ["s", "#dcd6c4", 1.9, "#5a564f", 0.45] },  // behind Moorooka Mall: the cream fence along Luxworth Street and Radburn Lane, and by the loading bay
+    { N: [-199.2, -257.5], S: [-205.1, -251.1], f: ["s", "#dcd6c4", 1.9, "#5a564f", 0.45] },
+    { N: [-205.1, -251.1], S: [-201.2, -245.0], f: ["s", "#dcd6c4", 1.9, "#5a564f", 0.45] },
+    { N: [-201.2, -245.0], S: [-192.7, -250.6], f: ["s", "#dcd6c4", 1.9, "#8a5a44", 0.6] },
+    { N: [-98.3, -283.15], S: [-110.2, -275.6], f: ["s", "#566d88", 1.8] },  // between the two yards behind 148 to 160
+    { N: [-194.6, -480.45], S: [-157.8, -487.45], f: ["s", "#8d8072", 1.7] },  // between 102 and 106 Beaudesert Road, and between 106 and 108: palings
+    { N: [-191.9, -465.6], S: [-155.2, -472.6], f: ["s", "#8d8072", 1.7] },
+    { N: [-130.6, -133.9], S: [-125.4, -126.1], f: ["t", "#c4c8c9", 1.7], from: 5.2 },  // behind the Willow Hotel: its bar fence, with the gate open
+    { N: [-885.4, -378.4], S: [-881.6, -386.6], f: ["t", "#23262a", 1.8] },  // between Liberty and the storage place, off Dexter Street
+    { N: [-910.19, -307.16], S: [-898.79, -299.66], f: ["s", "#e3e1da", 0.6] },  // Liberty's low white walls by Michlin Street, either side of the steps
+    { N: [-914.07, -311.96], S: [-912.02, -310.46], f: ["s", "#e3e1da", 0.6] },
+    { N: [-396.2, 519.9], S: [-407.4, 554.1], f: ["s", "#e6e4dc", 1.8] },  // Ampol: the white fence down its west side, and the low wall by the drive to Hamilton Road
+    { N: [-387.1, 525.3], S: [-389.2, 537.4], f: ["s", "#e6e4dc", 0.6] },
   ];
   // A construction worker can take a front fence, wall or hedge out (Ash, 20 November 2026: "As the construction worker let me delete
   // more things"): its middle is in the map edits (gone.fronts), and the houses are drawn again without it. T.housesLite.fronts lists
