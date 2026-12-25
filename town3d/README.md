@@ -4956,6 +4956,21 @@ Ash, number 10 on the ideas list: waves and gulls. `town3d/inverloch-beach-sound
 
 Tests: `tools/test-inverloch-beach-sound.mjs`. To hear it apart from the game, give `makeBeach` an `OfflineAudioContext`.
 
+## Inverloch: quiet sounds round town (25 December 2026)
+
+Ash: "Add subtle noises around Inverloch relevant to surroundings, like netball, footy, stake park. Keep it lightweight and not loud." `town3d/inverloch-town-sound.mjs`, made the same way as the beach's.
+
+- **What there is:** the footy (kicks, marks, the whistle after a goal, a murmur from the boundary), the netball (hands on the ball, the bounce, a few claps, the centre's whistle), the skate park (wheels over the joins, a pop
+  off the box and a clack down), the scouts' fire, bowls clicking on the greens, halyards tinkling at the yacht club, cups outside Inlet and the bakery, and sparrows in four big trees. Nobody talks or shouts.
+- **It follows the games you can see** (`T.players`): a thump is a kick, and the wheels are as loud as the kid is quick. The rest come round now and then, the bowls, cups and sparrows by day only.
+- **Light:** no files, nothing downloaded or decoded. Made once, between thumbs. Two loops of hiss while you're by the games or the fire and none otherwise, and short notes that let themselves go. It works things out 20 times a
+  second. Nothing plays in the main street.
+- **Not loud:** `LEVEL` turns all of it up or down, and `REACH` says how far each gets (26 m for the fire, 170 for a kick). Out of a phone's speaker the loudest moment beside any of them is under the small waves on the
+  inlet. Half that in a car, less again in a race or the boss fight, and it falls away as you fly up.
+- **The switch:** Settings, Time and graphics, Town sounds (`an3d-inv-sounds`).
+
+Tests: `tools/test-inverloch-town-sound.mjs`. To hear it apart from the game, give `makeTown` an `OfflineAudioContext`.
+
 ## People with arms and legs (23 December 2026)
 
 Ash: "can you add arms and legs to the people. some missing legs".
