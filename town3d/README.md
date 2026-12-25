@@ -6270,6 +6270,20 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 
 Tests: `tools/test-inverloch-post-office.mjs`. The flicker check round all three says "nothing flickers". Walked round and opened at desktop and phone size in a browser; not tried on a phone.
 
+## Inverloch: Andy the mechanic (25 December 2026)
+
+Ash: "Add Andy the mechanic a vendor out the front of the mechanic near the post office. Give him the car upgrades from moorooka".
+
+- **Where:** `T.invMechanic` in `app.html`, beside `T.invPostie`: out the front of L.A. Auto Service, 66 Dixon Street, on the gravel between its parked cars and the street. He's 8 m in from the street's edge, so nobody driving past
+  sets him talking, and over 6 m from the parked cars, so Get in the car doesn't come up while you're with him (on a phone it sat on the edge of his card).
+- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both. `hi` is what he says first.
+- **Your pick is kept on the device** (`an3d-perks`, `car`), so it's on your car in either town at the same address. A town with an address of its own (inverloch.prime3d.au) keeps its own.
+- **In a car:** pull up beside him, as in Moorooka. Rescue 31 and the fire truck count as cars too, as the upgrades work on them.
+- **`lift`** on a local is how far what's laid where they stand is over the land: his gravel is 9 cm.
+- **Kept light:** one more person, three small pieces, drawn only within 260 m. Nothing more loads, and nothing new listens.
+
+Tests: `tools/test-inverloch-andy.mjs`. Tried on foot and in a car, Rescue 31 and the fire truck, in a browser at desktop and phone size; not on a phone.
+
 ## Moorooka: one town at a time on a phone (24 December 2026)
 
 Ash: "Moorooka just crashed for me during a race". His home-screen app went silent about 13 minutes in, without the note it sends when it's closed or put away, so the phone ended the page. The crash note only
@@ -6831,6 +6845,27 @@ The ground pictures (`town3d/moorooka/surface/`) had bits left over from older f
 - **`kerb_drops.py`** has two new lists: `ALSO`, seven driveways its rules can't tell (four beside a street corner, three ways in to car parks), and `NOT`, a footpath it takes for one.
 - Guesses: all of it is from the ground plan. No corner was checked against a photograph. A crossing's place is Street View's "at the left", "in the middle" or "at the right", 3.1 m wide.
 - Test: one more in `tools/test-inverloch-moorooka-driveways.mjs` (each of those houses has its own driveway to the kerb, painted all the way under, and no other).
+
+## Inverloch: Linda and the wildlife van at Pensioners Point (25 December 2026)
+
+Ash: "Park a copy of the wildlife van at the inlet beach, add Linda in high res vest with wildlife vest on, near it with an animal net and animal crate. Make her walk to and from the van, Leave
+the yellow lights on, pensions point. Add the real buneroung logo for her business. I have authority to use this logo". It's all in `inverloch-wildlife.mjs`.
+
+- **Where.** Pensioners Point is Point Hughes, where Venus Street meets Ramsey Boulevard (Victoria Government Gazette S20, 4 February 2015). The van's on the grass beside the car park's one lane, by the
+  sandy track to the beach, where Google's 2026 satellite picture has cars parked. Guess: the exact spot.
+- **The van** is the one you drive (`townVanParts`), with its yellow lights always on. This one's only parked: the one at 11 Norman Road is still the one to drive. It's solid.
+- **The logo belongs to Bunurong Wildlife Care** and isn't covered by this repository's licence. `bunurong-wildlife-care.webp` is the one on their website, packed without losing anything. Don't use it for
+  anything else without asking. `dress` puts it on both front doors and a back door as part of the van's body, so the van at 11 Norman Road has it too, and so does one another player's driving.
+- **Linda** is 17 pieces, about 15,000 triangles, with one 1024 by 320 picture for her vest, her face and the logo (`paintArt`). No photo of anyone was used. A name tag shows within 45 m.
+- **What she does** is worked out from the clock (`routine`), so everyone sees her in the same spot: 9 s at the van, where she puts the crate down and waves, a walk to the beach, 12.6 s with the net,
+  and a walk back, 76 s round. She looks at you if you're within 6 m and in front of her. To change it, change the `stage` lines: her steps are worked out again from them.
+- **So she doesn't float, slide or jump:** each foot comes down once and stays there; her hips' height is worked out once for the whole way round and evened out (`sink`); the crate hangs from her hand,
+  not at a set height; and the ground under her is one smooth line along each walk.
+- **For the sticks:** nothing listens, fetches or loads once you're playing. Every piece is drawn once as the town opens, wherever you are, so nothing's sent to the graphics chip as you walk up. She's
+  put away past 170 m.
+- **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
+  road, where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
+- Test: `tools/test-inverloch-wildlife.mjs`.
 
 ## Who made the artworks (25 December 2026)
 
