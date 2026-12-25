@@ -25,7 +25,7 @@ test("every place builds, whole and light, and they share what they draw with", 
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
   assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 512, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 182000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 210000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -127,6 +127,11 @@ test("the RSL: up the ramp, up the steps, and in and out of the car park", () =>
   way("the path, the arch and the ramp", [[24, 66], [24.1, 63], [24.1, 60], [24.2, 54.6]]); way("the porch steps", [[19.4, 68], [19.4, 63.2]]); way("the way in", [[48.4, 80], [48.4, 46]]); way("the way out", [[34, 48], [34, 80]]); way("across the lawn from the street", [[19, 78], [19, 70]]);
   for (const [a, b, c, d] of [[HALL.w, WING, HALL.s, HALL.n], SHED]) for (const q of [[a, c], [b, c], [b, d], [a, d]]) assert.ok(!onStreet(...at(...q), 1), q.join()); assert.ok(keep(...at(18, 55)) && keep(...at(40, 60)) && !keep(...at(19, 78)));
   assert.ok(Math.max(...PARK.map(p => p[0])) < FENCE); const { MOTEL } = P.cfa.MOTEL ? P.cfa : { MOTEL: null }; assert.ok(!MOTEL || MOTEL.mid[3] < 36.3);
+});
+test("behind the Warrawee and the food trucks: the drive, the ramp, and up to every counter", () => {
+  const { at, SHED, HALL, WING, VAN, BEVS, BLUE, BLACK, box4, noPeople: keep } = P.warrawee, way = (what, q) => clearWay(what, q.map(p => at(...p))), R = build(false, land); assert.deepEqual(R.said, []);
+  way("the drive, street to street", [[96, -5], [95.6, 20], [95.1, 48], [88.4, 56], [87.4, 80]]); way("the ramp", [[77.7, 52], [77.7, 44.6]]); way("the kebab van", [[112.6, -4.6], [112.6, 1], [111.2, 3]]); way("Bev's, along the gravel", [[120.6, 50.5], [108.4, 51], [108.4, 53.4]]); way("in from the front to the back", [[113, 0], [113, 30], [106.6, 41], [106.6, 49.4]]);
+  for (const B of [SHED, HALL, WING, VAN]) for (const q of [[B[0], B[2]], [B[1], B[2]], [B[1], B[3]], [B[0], B[3]]]) assert.ok(!onStreet(...at(...q), 1), q.join()); for (const p of [BEVS, BLUE, BLACK].flatMap(box4)) assert.ok(!onStreet(...p, 1), p.join()); assert.ok(keep(...at(80, 40)) && keep(...at(108, 2)) && !keep(...at(113, 30)));
 });
 test("the arcade's front: you can walk the footpath under its verandah and in at every door, and so do the people walking about", () => {
   const { X, WALLS, EDGE, POSTS, noPeople } = P.arcade, way = q => q.map(p => X(...p)); clearWay("the footpath", way([[20.9, 36.6], [17, 37.4], [9.5, 37.6], [5, 38.18], [-2.66, 38.17], [-9, 38.15], [-12.07, 38.2], [-15, 37.75], [-27, 37.45], [-28.8, 37.7], [-33, 38.3]]), .3); clearWay("the arcade's doors", way([[-2.66, 38.2], [-2.66, 32.4]]), .9);

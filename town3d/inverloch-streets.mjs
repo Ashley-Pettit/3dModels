@@ -12,7 +12,7 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=10";    // (raise these when the files change)
+import { LOTS } from "./inverloch-lots.mjs?v=11";    // (raise these when the files change)
 import { LINES, SKIP } from "./inverloch-lines.mjs?v=4";
 import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 

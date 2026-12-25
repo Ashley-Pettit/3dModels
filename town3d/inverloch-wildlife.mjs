@@ -256,7 +256,8 @@ export function dress(body) { if (!art?.logo) return body; const S = shape(), li
 export async function load(base = import.meta.url) { if (art) return art; let logo = null; try { const im = new Image(); im.src = new URL("bunurong-wildlife-care.webp?v=1", base).href; await Promise.race([im.decode(), new Promise((_, no) => setTimeout(no, 8000, new Error("too slow")))]); logo = im; } catch (e) { console.warn("Inverloch: Bunurong Wildlife Care's logo could not be loaded", e); }
   art = paintArt(document.createElement("canvas"), logo); art.logo = !!logo; return art; }
 
-// ---- into the town. `van`: the van's own pieces (its body, then the two halves of its flash). `grid`: what you can't walk or drive through
+// ---- into the town. `van`: the van's own pieces (its body, then the two halves of its flash), if it's only to be looked at. In Explore it's one to drive, so the app has it (TOWN_RIDES)
+// and there are none here. `grid`: what you can't walk or drive through
 export function install(T, m, { van = [], grid = null } = {}) {
   const P = { frame() {}, dispose() {} }; if (!m.addParts || !m.groundAt || !art) return P;
   const ground = (x, z) => T.footY ? T.footY(x, z) : m.groundAt(x, z), box = document.getElementById("bsTown") || document.body, nv = van.length, made = {}; let pool = {};
@@ -265,7 +266,7 @@ export function install(T, m, { van = [], grid = null } = {}) {
   let R = routine(ground), body = lay(), start = 0, last = 0, gone = 0, flash = -1, on = true; const now0 = pose(R, Date.now() / 1000), gaze = { yaw: 0, tip: 0, k: 0 };
   // (the pieces that come in pairs are one shape used twice, on the graphics chip too. A town swapped in when the graphics change makes its own, from the first piece on)
   const list = [...van.map((q, i) => ({ ...q, matrix: i === 2 ? GONE : body })), ...ORDER.map((k, i) => ({ ...(made[k] ||= PIECES[k]().part({ map: art })), matrix: now0[i], onMesh(mesh) { if (!i) pool = {}; mesh.name = "linda-" + k; if (k === "foot" || k === "open") mesh.castShadow = false; if (pool[k]) { mesh.geometry.dispose(); mesh.geometry = pool[k]; } else pool[k] = mesh.geometry; shared(mesh); } }))]; list.apart = true;
-  const H = m.addParts(list); grid?.worldBox(VAN.x, VAN.z, VAN.h, 1.98, 5.1);
+  const H = m.addParts(list); if (nv) grid?.worldBox(VAN.x, VAN.z, VAN.h, 1.98, 5.1);
   const tag = Object.assign(document.createElement("div"), { className: "bs-peer bs-mayor", textContent: NAME, hidden: true }); box.append(tag); let said = "";
   // where a spot is on the screen, or null behind you (as the other locals' names)
   const seen = (c, x, y, z) => { const w = box.clientWidth, h = box.clientHeight, f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), F = [-Math.sin(c.yaw) * cp, Math.sin(c.pitch), -Math.cos(c.yaw) * cp], X = [Math.cos(c.yaw), 0, -Math.sin(c.yaw)], Y = cross(X, F), d = [x - c.x, y - c.y, z - c.z], far = dot(d, F); return far < 1 ? null : [Math.round(w / 2 + dot(d, X) / far * f * h / 2), Math.round(h / 2 - dot(d, Y) / far * f * h / 2)]; };

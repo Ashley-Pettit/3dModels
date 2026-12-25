@@ -6459,7 +6459,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
   (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), the front of the arcade's building, all seven shops of it
   (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above), the netball courts and pavilion (`inverloch-netball.mjs`, under "the netball pavilion, and the courts" above), and the skate park's corner and front
-  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre, the cafe's side and the RSL are in (below), the rest are still to do.
+  (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre, the cafe's side, the RSL and behind the Warrawee are in (below). Bear Street is still to do.
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
 - **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
@@ -6494,6 +6494,13 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   switch can't turn them off. The seven shops came out 52 m long and the map has 49 between Reilly Street and the empty block, so what's west of the arcade is a tenth narrower than life (`X`). The kerb in the town is a metre nearer the
   shops than the real one, so the verandah is 2.5 m deep at its narrowest, not 3.3. TerryWhite's doors are set back under the corner, so Reilly Street's wall and its noticeboard end 2.8 m further up. Zen Nails Design stands where the town had a general store
   (a guess from Street View). The pharmacy's posters are our own, phone numbers are left off, and the front doors stand open.
+- **Behind the motel and the Warrawee Club, and the food truck court next door** (`inverloch-warrawee.mjs`, 25 December 2026, with nineteen photos Rod took the day before).
+  - *Lined up* in two lots, seven photos of the back and nine of the court, 1 to 2 px out. The fire station's tower came out within 6 cm of where it stands from the court's.
+  - *The front half stays in `inverloch-abeckett-top.mjs`*, which has let go of the club's hall (it was iron, and it's brick), the tanks and the vans. The motel's row has a hip at the Bolding Place end.
+  - *The green shed* was one of the made-up houses. The car park round it was `lots.py`'s: it's laid here now, with only its cars there, and its two strips are out of `seams.json`.
+  - *The kebab van* was side on to the street. It's end on, 2.25 by 6.5 m, with a hatch in the end and one down the side.
+  - *Not theirs:* the boards' pictures and menus are our own, with no prices or phone numbers. Shop names are in plain lettering.
+  - *Guesses:* the club's roofs from above, what's left of the mini golf behind the wire, and the inside of the court's cabins.
 - **The RSL, 15 Bolding Place** (`inverloch-rsl.mjs`, 25 December 2026, with twelve photos Rod took the day before). It had been drawn from what shows over the fire station's fence (in `inverloch-cfa.mjs`, which has let go of it): 0.8 m too narrow, with no front.
   - *Lined up:* nine of the photos together, about 1.5 px out, and the fire station's tower came out where its own photos had put it. `at(u, v)` is the fire station's: metres east and north.
   - *The car park* was `lots.py`'s, from OpenStreetMap's outline. It's laid here now, with only its cars in `lots.py`. **If you take a car park out, take its strip out of `tools/inverloch/seams.json` too** and run `kerbs.py`: the old one left a dark slab across the way out.
@@ -7077,6 +7084,8 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
+- **Her van's one to drive** (Ash, the same day: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It's in `TOWN_RIDES` where `VAN` has it, after the one in Norman Road, and `install` is given no van, so
+  there's only the one there. `beacon` keeps its yellow lights flashing while it's parked where she left it; they're on as you get in, and off when you get out anywhere else. Move `VAN` and you have to move the ride too (a test says so).
 
 ## Inverloch: Ramsey Boulevard's shops and the Espy's signs (25 December 2026)
 
@@ -7142,6 +7151,22 @@ memory. Weighed on Ultra standard at phone size with the graphics left out, as a
 | 15 s after | 1,341 | 1,082 |
 
 What's really in use as the last pieces go in, after a forced clean-up in Chrome, went from 470 MB to 240. An iPhone's browser clears up late, so the most comes down by less than that.
+
+**What's using it**, once you're in, at phone size on Ultra standard, in MB (Chrome, which can say what's what):
+
+| | before | now |
+|---|---:|---:|
+| in the page: JavaScript | 235 | 152 |
+| in the page: lists of numbers, mostly shapes | 280 | 120 |
+| pictures drawn for signs | 119 | 35 |
+| on the graphics chip: pictures (the ground's 60 or so, then signs, houses and shops) | 207 | 242 |
+| on the graphics chip: shapes | 89 | 201 |
+| all of it | 930 | 750 |
+
+The shapes on the graphics chip are the whole town's now, not only what you'd looked at: before, they went across as you turned round, and got to about the same once you'd walked the town.
+
+**Nothing leaks that we could find.** Four laps of the town on foot, past everything: JavaScript 151 MB then 154, and every other figure the same after the first lap. Started again four times in the same page, the old town
+goes each time (`reopen.cjs`).
 
 **What it was.** All of it was finished with, and all of it was kept:
 
