@@ -24,3 +24,4 @@
 | app | back | right U | . | . | . | . | . | . | . | . | . |
 | app | back | bottom U | X | X | . | . | . | . | . | . | . | . | . | . | . | . |
 18:34:47.359 == push+claim {"ready":true,"h":"push","step":0,"alone":true,"claim":true,"hist":2,"scr":[402,874],"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
+18:34:54.785   page starts at [ 0, 62 ] screen 402 874
