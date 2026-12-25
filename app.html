@@ -27194,8 +27194,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
-    ["Motorbikes you can ride", "Three of them, under Things to ride in Go to. This is the red sports bike, the quickest, on the lawn by The Hub. Get on and it leans into the bends, and hold Boost from slow and the front wheel comes up. Ride any of them into deep water and it's a jet ski", -225.0, -378.4, 2.459, -0.2],
-    ["The cruiser, by the pub", "Low, long and loud, at the kerb in A'Beckett Street outside Thirsty Camel. The easiest to ride", -129.0, -340.2, -2.249, -0.18],
+    ["Motorbikes you can ride", "Three of them, under Things to ride in Go to. This is the red sports bike, the quickest, on the lawn by The Hub. Get on and it leans into the bends, and hold Boost from slow and the front wheel comes up. Ride any of them into deep water and it's a jet ski", -224.3, -373.5, 1.071, -0.2],
+    ["The cruiser, by the pub", "Low, long and loud, at the kerb in A'Beckett Street outside Thirsty Camel. The easiest to ride", -129.8, -338.0, -1.648, -0.2],
     ["The trail bike, at the surf beach", "In the car park by the surf club. It turns the sharpest, gets its front wheel up the highest, and it's the one for the sand", -2436.4, 1022.8, -2.320, -0.18],
     ["The RACV's caravan sites", "Up the resort's loop road there were made-up cabins with their decks out on the asphalt. It's the caravan park now, as it is from the air: all 32 sites on their gravel, with vans, hedges and slabs, the two amenities blocks, the ensuites and the camp kitchen with its blue sail", -3995, 1086, -1.142, 0.02],
     ["The RACV's two playgrounds", "The one under the three sails by the crescent, and a sandy one below the sites. Where they are is from the air; what there is to climb on is a guess", -3752, 1100, -1.249, 0.03],
@@ -63480,8 +63480,8 @@ float anNoise(vec2 p) {
         { x: -1007.24, z: -878.14, h: 1.5708, ses: true, hq: true, name: "The SES truck", what: "Inverloch SES's second truck, out the front of its headquarters, 23 Bear Street. The same as Rescue 31: Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water" },
         // the motorbikes (Ash, 26 December 2026: "Add motorbikes that I can ride"), each where you might find one: beside the golden car, at the kerb by the pub with its back wheel in, and in the surf beach car
         // park, nose out. `moto`: which of the three in town3d/motorbikes.mjs it is
-        { x: -227.6, z: -375.3, h: Math.PI, moto: "s", name: "Motorbike: the red sports bike", what: "On the lawn by The Hub, beside the golden car. The quickest of the three" },
-        { x: -125.9, z: -337.7, h: 2.5, moto: "c", name: "Motorbike: the blue cruiser", what: "At the kerb in A'Beckett Street outside Thirsty Camel, by the pub. Low, long and loud" },
+        { x: -227.6, z: -375.3, h: 0.2, moto: "s", name: "Motorbike: the red sports bike", what: "On the lawn by The Hub, beside the golden car. The quickest of the three" },
+        { x: -125.9, z: -337.7, h: 3.8, moto: "c", name: "Motorbike: the blue cruiser", what: "At the kerb in A'Beckett Street outside Thirsty Camel, by the pub. Low, long and loud" },
         { x: -2433.5, z: 1025.5, h: -3.06, moto: "t", name: "Motorbike: the yellow trail bike", what: "In the surf beach car park, by the surf club. The sharpest turner, and the one for the sand" }],
       // (the helicopter's on the grass behind The Hub, about 140 m from the clock, clear of the oval, the netball courts and the light towers. It was behind 11 Norman Road, 1.6 km out, until
       // 26 December 2026: Ash, "Move the drone away from 11 Norman Rd, somewhere near city, same for helicopter")
@@ -80172,14 +80172,14 @@ float anNoise(vec2 p) {
         v = bsClamp(v, -vboost, vboost);
         car.steer += (str * 0.55 / (1 + (Math.abs(v) / (8 * K)) ** 2 * (R.lockFade ?? 1.2)) - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes
         car.v = v; let bump = 0;
-        const trafficTravel = (x, z, h, hit) => T.traffic?.travel?.(car.bus ? "bus" : MB ? "moto" : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;
+        const trafficTravel = (x, z, h, hit) => T.traffic?.travel?.(car.bus ? "bus" : car.moto ? "moto" : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;
         // (Inverloch's own contact model, where a head-on hit stopped the car dead, is off: every town bounces softly off walls as Moorooka
         // does, glancing off at up to 45 degrees and coming back a little from anything steeper. Ash, 10 December 2026: "Move the collision
         // style in moorooka over to Inverloch and Logan. It has a soft bounce of walls ... The Inverloch one doesn't feel great as I just
         // hard stop")
         const manualContact = false;
         const trafficFace = manualContact ? {} : null, staticFace = manualContact ? {} : null;
-        const [width,length] = townTrafficBodies[car.bus ? "bus" : MB ? "moto" : "car"];
+        const [width,length] = townTrafficBodies[car.bus ? "bus" : car.moto ? "moto" : "car"];
         const wallGrid = T.invStatic || T.carWalls;  // (T.carWalls: Moorooka's building outlines, for cars only)
         const civicStep = (x,z,h,hit) => !wallGrid || wallGrid.canDrive(car.x,car.z,car.h,x,z,h,length,width,hit);
         const roadFit = (x,z,h) => inside(x,z) && (fits(SHAPE,x,z,h) || !fits(SHAPE,car.x,car.z,car.h));
@@ -80201,7 +80201,7 @@ float anNoise(vec2 p) {
             if (inside(x, z) && fits(SHAPE, x, z, h)) { car.x = x; car.z = z; } car.h = h; car.dir = Fp.d0;
             if (f >= 1) { car.h = wrap(Fp.h0 + Math.PI); car.dir = wrap(Fp.d0 + Math.PI); car.hop = 0; car.flip = null; snd.thud(0.5); }
             continue; }
-          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : MB ? MB.turn : 1) * (car.striped ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026; a striped car too: 6 December 2026)
+          let h = car.h - (slide ? str * sTurn * Math.PI / 180 * Math.sign(car.v) : (car.v / (car.bus ? 6.4 : 2.6)) * Math.tan(car.steer) * (gc ? R.goldTurn : R.carTurn) / 100 * (C.starTil > performance.now() ? 1.4 : 1) * (car.hotrod ? 1.2 : car.moto ? MB.turn : 1) * (car.striped ? 1.2 : 1)) * st;  // (the potato car 20% sharper: Ash, 1 December 2026; a striped car too: 6 December 2026)
           if (car.knocked) { h += car.knocked * st; car.knocked *= Math.max(0, 1 - 6 * st); if (Math.abs(car.knocked) < 0.02) car.knocked = 0; }  // (turned by a hit off centre, till its tyres have it again)
           let d = car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
