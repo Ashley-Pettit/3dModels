@@ -6241,7 +6241,7 @@ Ash, of a plan to bring more of Moorooka up to this: "Start with more work on th
 post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs` now: `vetHouse` and `vetGarden`, `postOfficeRow` and `postGround`.
 
 - **What it's from:** Street View, September 2026: 20 pictures, each camera placed against the survey first, then every corner, sill, post and sign from two or more of them, so mostly good to 5 to 10 cm. Durack Street's newest
-  pictures are October 2024, so they weren't used, and **the vet's back is plain** (the weatherboard rooms, from what shows over the roof and down the side).
+  pictures are October 2024, so its back and the car park beside it came later, below.
 - **The vet** (`VET`'s numbers: `x` along the front from Durack Street, `o` out to the road, `y` metres above the sea): render over a brick base with bricks showing through, tiled gables and a hood, small paned windows, the
   porch's arch and parapet, the louvred shutters and the Vet sign on the far end, the white room at the back. `cottageWindow`, `tiled`, `barge`, `brickBand` and `patch` would do another cottage.
 - **Its corner:** the ramp with its rails (you walk up it: `rampAt` is both what's drawn and where you stand), both footpaths, the dry grass up to the kerb (`KERB_V`, `kerbD`), mulch, rows of strappy plants, the clipped shrubs, the
@@ -6262,6 +6262,28 @@ post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs
 - **Thin pipes, rails and bare limbs are drawn with `K.plain`.** `tri` makes up the colour of a face that looks down, and on a sloping one, or inside a pipe's open end, that came out lavender.
 - **Hey Moorooka's street picture** (`moorooka-ai/scene/shoot.cjs`) wasn't taken again: its camera stands by this corner, so the new trees and pole will be in it, and the page sits its jokes on the sign by hand.
 - **How much it draws:** over 10 views from the vet to Moorooka Central, 567 things to draw before and 570 now, 2.15 million triangles before and 2.19 million now, and 5 MB more of pictures. The town opens in the same time.
+- **Its back, and the car park beside it** (`moorooka-vet-back.mjs`, 25 December 2026, in place of a guess and of the survey's box at 107). From Street View on Durack Street: three spots in October 2024 and one in April 2024.
+  Nothing newer has been taken there, and Ash said "Yes if nothing better" to using it. Beaudesert Road's, September 2026, show the same building over the roofs. The deck, its sails and the long roof are off Google's picture from
+  straight above, marked 2026. Each camera was placed against what was measured already, then most corners came from two of them: the vet's back, the green room, the lane and the stair are good to about 0.15 m, the childcare centre's far
+  parts to 0.3 to 0.5. `x`, `o` and `y` are the vet's own numbers.
+- **The car park is under the childcare centre (107), not beside it.** The model had a plain white box standing on the ground right where it is. You walk or drive in off Durack Street, past the garage, round the columns and back along the
+  vet's red base to the lane's end. The court at (-279, -473) is next door's.
+- **Its floor** is `concrete(x, o)`: level by the vet, as measured, then falling 4.7 cm a metre to the west, where the town's street is about 0.35 m lower than the real one (the real floor falls about 3). What's drawn and where you stand
+  both ask it. `up` lifts it just clear of whichever ground is showing.
+- **The view from behind a car stays under the building, and out of its rooms.** It rides 3 m up and 8 m back, and there's 2.2 m under there, so it came out through the deck, or into the garage. A piece can give back `lid(x, z, car)`: how
+  high the view can be at a spot, -Infinity where it can't be at all, or null. `underRoof` in `app.html` asks, only for the view from behind a car.
+- **107's two shopfronts on Beaudesert Road are the model's own guess, drawn again just as they were** (`front`, on the survey's outline), as the box went. So is the fence between it and the vet, but it stops at the car park now.
+- **The view the town opens on is to stay as it is,** so two things that are really there are left out: the timber power pole by the kerb at -9.35, -18 and the street tree at -9.95, -30 (the vet's numbers). Both would show to the left of
+  the joke sign. For the same reason the tall shrubs in the car park's garden stand 0.6 to 0.8 m further from the street than they do.
+- **On High a round tree stands in front of the bins:** the survey's tree 10481, at (-245.75, -460). It isn't in the pictures (the vet's clipped bush is there), and Medium, which most phones get, doesn't draw it. It's left because it shows in the view the
+  town opens on, on a computer. To take it out, add `[-245.75, -460]` to `T.hideTrees` in `install` and hand the list to `m.setRemoved`: every other tree keeps its shape. `ownTree` would change them, as a tree's shape goes by its place in
+  the list.
+- **The strip still takes the random numbers its old back used** (the two short loops at the end of `vetHouse`), so every tile and plant drawn after it is where it was. Leave them.
+- **Guesses:** how the bays go beyond the two rows you can see from the street, every column but the first, the last pier, the far walls and the door and window in them, the inside of the garage, the windows round the wing's back, and how it
+  all looks from the neighbours' side. The four small signs on the vet's red base and the notices on the two thin walls can't be read in the pictures, so they have no words.
+- **The kerb** across the driveway is its own (`ownKerb`), low from -46.5 to -35.45. The model's starts again at -46.5 and slopes up by itself. `town.json` still has the old vet's driveway at (-254, -453.3), which isn't there now: a whole
+  kerb is drawn over it, 12 mm proud, until `kerb_drops.py --write` is run, which takes it out.
+- Test: `tools/test-inverloch-moorooka-vet-back.mjs` (a car fits in and out, its view stays out of the walls, the floor has no steps, nothing shares a spot).
 
 ## Moorooka: 218 to Bracken Street, both sides (24 December 2026)
 
