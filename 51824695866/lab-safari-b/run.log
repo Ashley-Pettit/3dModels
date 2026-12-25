@@ -49,3 +49,4 @@
 | safari | back | bottom U | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
 18:11:34.478 == push+claim {"ready":true,"h":"push","step":0,"alone":false,"claim":true,"hist":2,"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
 18:11:43.414   page starts at [ 0, 62 ] screen 402 874
+18:14:27.730    no touch {"h":"push+claim","mode":"safari","where":"right","x":382,"fromEdge":20,"d":"L","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
