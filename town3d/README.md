@@ -7128,6 +7128,52 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
 - **Cafes:** no mural with a named artist was found on one in Moorooka. If there is one, put it in `MOOROOKA`.
 - Tests: `tools/test-inverloch-artworks.mjs`, `tools/test-inverloch-moorooka-boxes.mjs`.
 
+## Inverloch: opening with less memory (25 December 2026)
+
+Ash: "crash during load on iOS". His iPhone sent ten crash notes between 7:45 am and 12:45 pm that day, as Inverloch opened on Ultra standard, High and Medium, in Safari and in Edge. No error and no lost graphics: the page ran out of
+memory. Weighed on Ultra standard at phone size with the graphics left out, as an iPhone keeps those in another process (`node tools/memory/opening.cjs`, the middle of three):
+
+| | before | now |
+|---|---:|---:|
+| the most, just before you're in | 2,432 MB | 1,998 MB |
+| 15 s after | 1,341 | 1,082 |
+
+What's really in use as the last pieces go in, after a forced clean-up in Chrome, went from 470 MB to 240. An iPhone's browser clears up late, so the most comes down by less than that.
+
+**What's using it**, once you're in, at phone size on Ultra standard, in MB (Chrome, which can say what's what):
+
+| | before | now |
+|---|---:|---:|
+| in the page: JavaScript | 235 | 152 |
+| in the page: lists of numbers, mostly shapes | 280 | 120 |
+| pictures drawn for signs | 119 | 35 |
+| on the graphics chip: pictures | 207 | 242 |
+| on the graphics chip: shapes | 89 | 201 |
+| all of it | 930 | 750 |
+
+The shapes on the graphics chip are the whole town's now, not only what you'd looked at: before, they went across as you turned round, and got to about the same once you'd walked the town.
+
+**Nothing grows as you play.** Four laps of the town on foot, past everything: JavaScript 151 MB then 154, and every other figure the same after the first lap. Started again four times in the same page, the old town
+goes each time (`reopen.cjs`). **One thing does stay:** leave Inverloch with the X and it's kept until you open another town. That was so before this too (1,179 MB then and 825 now, in Chrome on Medium, picking the next one).
+
+**What it was.** All of it was finished with, and all of it was kept:
+
+- **A second copy of every piece** (`log` in `townModelPair`), so it could be laid again in a sharper town: 76 MB of shapes, and the signs' pictures. Inverloch on a phone never makes a second town, nor does a level that's
+  fixed (`single`), so nothing's kept there now. A computer on Auto still keeps it and still swaps up to High.
+- **The lists the places were gathered in**, about 70 MB: `inverloch-kit.mjs` (43 with Safari's engine), streets, A'Beckett Street's top end, the estate, the Post Office corner, Williams Street and the open house empty theirs now.
+- **Shapes and pictures the graphics chip already had, or hadn't been sent yet.** The model lets go of a shape's lists when it's first drawn, so what's behind you kept its own, about 95 MB. Now, while the loading screen's up,
+  each piece is sent as it's added (`letGo`): shapes about 8 MB at a time, in a pass that paints nothing, and a sign's picture as it comes, with only its size kept (120 MB).
+
+**Keep in mind**
+
+- **Nothing's sent early once the loading screen's gone.** From then on a piece goes when you first look its way, as before: nothing heavy in the middle of a game.
+- **Don't draw on a picture you've handed over.** Make a new piece. Setting `needsUpdate` on one that's been let go says so in the console and leaves the sign as it was.
+- **It's by itself, for the sticks.** Moorooka's signs let go once drawn (#1194) was one of the six updates that came out on 14 December, when a stick dropped. This is the same idea, done before you're playing instead of during.
+  Not confirmed on Ash's iPhone yet: **if a stick drops in Inverloch and not in Moorooka, take this out first.** If it drops in both, look at the sticks' own change that went live minutes before it (#1502).
+- Pausing between the big pieces so the browser could clean up was tried and dropped: 46 pictures that wait for the town to open never went up, and it saved no more than this does.
+- The town's the same: every triangle and picture was compared with the version before, at phone size on Medium and Ultra standard.
+- Tests: `tools/test-inverloch-lighter-load.mjs`.
+
 ## Moorooka: what's using the memory, and closed towns that stayed (25 December 2026)
 
 Ash: "do a memory check of moorooka. What is using memory ... Look for memory leaks". Weighed in Chrome and in Safari's engine on Linux, with no graphics chip, never on his iPhone. The whole of it

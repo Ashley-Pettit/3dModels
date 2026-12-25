@@ -293,6 +293,9 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **25 December 2026: a phone doesn't keep a second copy of what the app adds to Moorooka and Logan** ([#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647), live as
   [`1ab74cc`](https://github.com/Ashley-Pettit/3dModels/commit/1ab74cc)). It goes behind the loading screen, and nothing's loaded, drawn or let go of once you're playing. But it's about memory on a phone, as 14 December's were.
   **Not confirmed on his iPhone yet: if the stick drops in Moorooka or Logan, take this out first.**
+- **25 December 2026: Inverloch opens with less memory** ([#1652](https://github.com/Ashley-Pettit/3dModels/pull/1652)), for the crashes while it loads. Shapes and sign pictures go to the graphics chip behind the loading
+  screen and are let go of there, where they used to go as you first looked their way, in the middle of a game. Nothing's sent early or let go of once you're playing, and no listener or timer changed. It went live minutes after the
+  sticks' own change (#1502), so: **not confirmed on his iPhone yet. If a stick drops in Inverloch and not in Moorooka, take this out first; if it drops in both, #1502.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

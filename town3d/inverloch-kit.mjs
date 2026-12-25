@@ -191,6 +191,9 @@ export function placesKit(THREE, T, m, { art = {}, grid, shade, small } = {}) {
     for (const [kind, a, b, c, d] of banks) { const S = heap[kind] ??= [], v = p => [p[0], .035 + p[2], p[1]], up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0; for (const t of [[a, b, c], [a, c, d]]) S.push(...(up ? [t[0], t[2], t[1]] : t).flatMap(v)); }
     for (const [kind, S] of Object.entries(heap)) { const [k, color, wet, by] = GROUND[kind]; parts.push({ positions: F32(S), color, matrix: ID, onGround: true, doubleSide: true, styled: true, roughness: .96, onMesh: by ? toned(k, `vec3(${by.map(v => v.toFixed(2)).join(", ")})`) : shade?.(k), ...(wet ? { wetAsphalt: true } : {}) }); }
     if (lines.length) { const S = sheet(); for (const [rings, t, h] of lines) for (const R of rings) { const P = turned(R), f = convex(P) ? P.slice(2).map((_, j) => [P[0], P[j + 2], P[j + 1]]) : THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(...p)), []).map(f => f.map(i => P[i]).reverse()); for (const c of f) { for (const p of c) S.P.push(p[0], .035 + h, p[1]); S.C.push(...t, ...t, ...t); } } parts.push({ positions: F32(S.P), colors: F32(S.C), matrix: ID, onGround: true, doubleSide: true, styled: true, roughness: .8, onMesh: d => { d.castShadow = false; } }); }
-    m.addParts(parts); return { parts: parts.length, triangles: Math.round(parts.reduce((n, p) => n + p.positions.length / 9, 0)), picture: [WIDE, talls[0]], second: [WIDE, talls[1]] }; };
+    const made = { parts: parts.length, triangles: Math.round(parts.reduce((n, p) => n + p.positions.length / 9, 0)), picture: [WIDE, talls[0]], second: [WIDE, talls[1]] }; m.addParts(parts);
+    // (handed over: the lists it was all gathered in were 43 MB, held for the whole visit by whoever still has one of a place's functions)
+    for (const S of [...places.flatMap(p => Object.values(p)), ...Object.values(tex), paved, paver]) for (const k in S) if (Array.isArray(S[k])) S[k].length = 0; layers.length = lines.length = banks.length = 0;
+    return made; };
   return { place, finish, spots };
 }
