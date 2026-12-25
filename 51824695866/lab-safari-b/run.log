@@ -6,3 +6,22 @@
 18:05:04.514    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":12,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
 18:05:07.656    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":12,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
 18:05:11.466    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":20,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:05:15.580    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":20,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:05:19.596    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:05:22.769    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:05:25.889    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:05:31.921    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:05:39.078    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:05:44.187    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:06:02.833    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:06:15.402    no touch {"h":"late","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:06:50.551 
+| safari | late | left R | . | . | . | . | . | . | . | . | . |
+| safari | late | left UR | . | . | . | . | . | . | . | . | . |
+| safari | late | left U | . | . | . | . | . | . | . | . | . |
+| safari | late | right L | . | . | . | . | . | . | . | . | . |
+| safari | late | right UL | . | . | . | . | . | . | . | . | . |
+| safari | late | right U | . | . | . | . | . | . | . | . | . |
+| safari | late | bottom U | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
+18:06:58.899 == back {"ready":true,"h":"back","step":0,"alone":false,"claim":false,"hist":2,"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
+18:07:03.041   page starts at [ 0, 62 ] screen 402 874
