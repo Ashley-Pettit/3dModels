@@ -5387,7 +5387,7 @@ From Ash's pictures of the real shops (looked at, not traced; plain lettering, n
   half way along the shop, and `level: "a name"` puts every shop with that name at one height. `oneSign` leaves off the second one up on the wall.
 - **The row:** no shop to let. `inlet` is Inlet Fish & Chips' own front (`inlet()`), `brick` the black parapet and curled verandah of the next two (`PARADE`), with a piece between runs at each corner.
   The signs' own art is `ART`, in the picture the rows already share (144 rows taller: about 1.5 MB).
-- **FoodWorks:** everything is counted from `FB`, the ground by its sign. `through()` draws the roof edge and the awning through a few points, in metres from the street corner.
+- **FoodWorks:** done again on 25 December 2026, from photos: see the last section.
 - **The car park:** the aisles stand 0.18 m over the bays, and their edge showed as a black line. The tar slopes up to them over 1.3 m, found from `roadSurfaceAt`, and starts 0.3 m in from the edge.
 - **One footpath** on Reilly Street by the car park, where the town centre's and the model's own overlapped (`invCentreFootpaths`).
 - **Parked cars** (`apply_park_flat` in `tools/lidar/model_lidar.py`, model `?v=25`): 1,068 of 1,814 stood with a wheel or two off the edge of the asphalt, 0.3 m lower. Each is drawn as far over as it
@@ -6335,8 +6335,10 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 - **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
 - **The primary school:** two dark block buildings on the outlines the town had, the yellow front folded in plan (`FOLDS`), and two ramps you can walk up (`K.floor`), cut into sloping land. Its car park (`Primary school` in `tools/inverloch/lots.py`) is 22 m of gravel by
   the building. The asphalt one there ran on another 20 m behind the police station, past a fence, where the photos have trees: OpenStreetMap's outline does that. `spare` in `lots.py` keeps the cars in every other car park as they were.
-  Its name runs round two bends of one wall (`NAME`: where each letter starts and ends along each piece, off two of the photos lined up with each other). The first go had a step in the wall at the second bend that split it INVERLO / CH PRIMARY. The C and the Y
-  are bent round the corners, half on each piece.
+  Its name runs round two bends of one wall. The first go had a step in the wall that split it INVERLO / CH PRIMARY, and the second was three pictures, each in its own shade of steel off the photo, with the C and the Y folded round the
+  bends (Ash, 25 December 2026: "Messy and inconsistent"). Now the letters are flat shapes (`LETTERS`: strokes, 380 triangles in all), one steel, `spread` evenly so the C still sits on the first bend and the Y on the second, each flat across its
+  corner. The real ones look blue at one end and grey at the other because they're mirroring the sky: don't bring that back. The wall is mitred (`face`), not five boxes end to end. The white wall behind it is 12 cm lower than the photo has it,
+  so no strip of it shows over the name, and the pine's leaves start above it.
 - **The BP:** the model had made up a petrol station at the same corner (`b3` in its code: a canopy turned the wrong way, and pumps). `globalThis.anOwnServo` leaves it out, a change to the built model by hand like `anOwnRamp` (`?v=43`). The clearing carries `roads: true`,
   so the asphalt lanes through the forecourt go as well. The concrete slopes up to the two streets (`slope`), and the kerbs' own module lays the kerb flat across each way in once it finds paving there. The ground picture's grass and concrete follow the new outline
   (`YARD` in `tools/ground/inverloch/reserve_lawn.py`), and the footpath in `invCentreFootpaths` goes round the garden. The five cars are in `lots.py`, as car parks with nothing laid.
@@ -6858,6 +6860,23 @@ The ground pictures (`town3d/moorooka/surface/`) had bits left over from older f
 - **`kerb_drops.py`** has two new lists: `ALSO`, seven driveways its rules can't tell (four beside a street corner, three ways in to car parks), and `NOT`, a footpath it takes for one.
 - Guesses: all of it is from the ground plan. No corner was checked against a photograph. A crossing's place is Street View's "at the left", "in the middle" or "at the right", 3.1 m wide.
 - Test: one more in `tools/test-inverloch-moorooka-driveways.mjs` (each of those houses has its own driveway to the kerb, painted all the way under, and no other).
+
+## Inverloch: FoodWorks, measured off photos (25 December 2026)
+
+Ash: "Add a bit more real detail to the foodworks". It's still in `townModelExtras` in `app.html`, so it's there even if a file doesn't arrive.
+
+- **Where the sizes come from:** two of Rod's photos of the skate park (18 December 2026) have FoodWorks behind the fence. The photos were lined up with the skate park as it's modelled, then with each other: the
+  street corner and the sign come out 10 to 20 cm apart. The corner is 7.4 m high (we had 5.5), the swell is over the porch, 15 m along, and the awning over the dock is 2.7 m deep (we had 4.4).
+- **New:** the wave-roofed porch over the doors with glass down its side; the Liquor tower, square and 5 m nearer the corner; the deliveries door in the tower's side, with its sign; the wide roller door; white rods
+  holding up both awnings; the taller part of the roof set back from the street.
+- **Heights** are metres over `FB`, the ground by the sign. Reilly Street climbs 1.6 m along the building, so what stands on the ground goes in `foot`, and what hangs level in `body`.
+- **Colours come straight off the photos** through `photo.tone`: the kit's `paint` (`inverloch-kit.mjs`), the same sums, for anything in `townModelExtras`. Give a mesh `photo.spec` and `tone`, as `body` has.
+- **Solid parts:** `collision.box(x, z, yaw, width, length)` takes the whole width and length. The old ones here were given half, and turned the wrong way.
+- The ute parked on the footpath at the doors was the model's own (`INV_CAR_TIDY`).
+- **From Street View** (October 2025), as before: the long canopy past the porch, the fruit and vegetables on the glass, the trolleys and the skip. The photos only show the start of that canopy.
+- Guesses: the porch's posts (kept clear of the doors), which windows show shelves, how far back the taller roof goes, and the yard behind the brown fence at the north end. In the photos nothing taller than a fence
+  shows there, though the mapped outline goes on for 5.5 m.
+- Test: `tools/test-inverloch-foodworks.mjs`.
 
 ## Inverloch: Linda and the wildlife van at Pensioners Point (25 December 2026)
 
