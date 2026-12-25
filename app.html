@@ -20947,7 +20947,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
@@ -20956,7 +20956,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=12", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=a986a7c2", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 2 m (Ash, 25 December 2026)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
@@ -23750,6 +23750,7 @@ const handle = async (m, post) => {
     "moorooka-workshops.mjs?v=3",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-lots.mjs?v=2",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
+    "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=1",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
   ];
   const MOO_FRONTS = [
@@ -27143,6 +27144,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["The Thirsty Camel, from your photos", "1A A'Beckett Street: the lime verandah with solar panels on it, a peaked parapet, a poster case each side of the doors, and fridges behind the glass. It was a flat front with a dark gap beside it", -117.5, -346.1, 2.654, 0.06],
     ["The bottle shop's drive-through is open", "Between the pub and the shop: go in under the green canopy, past the drive-thru window and the shelves of stock, to the yard behind. It was a black panel on a wall, with a car parked across it. Walk or drive in", -119.0, -338.2, 3.060, 0.05],
+    ["Who made the environment centre's mural", "The mangrove tree, the fish and the leaves: tap one from within 2 m. The Mangrove Mural, by local students with art teacher Sarah Reark", -92.2, -269.9, -2.19, -0.2],
     ["The Espy's end wall", "Facing the drive: the tall chimney up the outside, the steel stairs down from the door upstairs, and the slatted fence with its one orange slat", -120.5, -341.3, -2.731, 0.15],
     ["Barry Plant and the butcher", "Next along from the bottle shop: each has its own front, peaked parapet and colours along the verandah, and the red brick bands in the footpath run past all three", -137.3, -346.7, -2.935, 0.08],
     ["Quiet sounds round town", "Stand by the netball: hands on the ball, the bounce and the umpire's whistle. The footy, the skate park, the scouts' fire, the bowls, the yacht club and a few big trees have their own, only when you're near. Settings, Time and graphics, Town sounds turns them off", -202.77, -479.07, -1.229, -.06],
@@ -27690,6 +27692,11 @@ const handle = async (m, post) => {
     ["The pharmacist stands on the paving", "Outside TerryWhite Chemmart. It was laid 30 cm higher when the row was redone, and the pharmacist was down in it to the shins. All the locals stand on whatever you'd stand on now, so it won't happen again", -165.9, -412.4, -1.377, -0.08],
     ["Hours and phone numbers on 78 more shops", "Tap The Cheesecake Shop here for its hours and phone number, from its own site. 161 shops have hours or a number now. Try the post office, Floss & Gloss, Zeitoon or The Willow", -162.7, -400.3, -1.513, 0.08],
     ["Street corners tidied", "Northview Outlook at Moriac Street: the grass comes right up to the kerb. At 315 of Moorooka's 717 corners there was a black patch of old road behind the kerb. Bits of old concrete are off the lawns and verges too", 562.9, -739.7, 2.991, -0.25],
+    ["Painted box: Ironbark in Bloom", "Outside the post office's car park, 131 Beaudesert Road. Tap it from within 2 m for who painted it: Annica Malmkvist. The picture is our own, not a copy", -192.4, -312.4, -1.187, -0.25],
+    ["Painted box: Mooroonga Magic Mile", "Where Ipswich Road meets Beaudesert Road, by Stimpson Park. By Sarah Sparks and Tom Hilton", -303.8, -1028.2, -2.199, -0.2],
+    ["Painted box: The Joy of Reading", "Beside Red Rooster, Ipswich Road at Longueval Street. By Susie Szylkarski and family", -166.4, -1188, -1.361, -0.2],
+    ["Painted box: Welcome to Moo-Roo-Car", "Ipswich Road at Colebrook Street. By Maureen Young", -450.3, -841, -2.356, -0.2],
+    ["Painted box: Mooroonga Magic", "Where Muriel Avenue meets Ipswich Road, by the overpass. By Sarah Sparks", -1245.8, 766, 0.471, -0.2],
     ["Who painted the signal box", "The painted box by the crossing at 139 Beaudesert Road. Tap it from within 2 m: Cooktown Orchid, by Elise McKenzie", -165.1, -279.1, 2.143, -0.35],
     ["One driveway each, Beaudesert Road", "33 houses had two driveways: one with a gap in the fence, and another beside it that came from the road. Each has one now, from the road to the house", -473.8, 825.8, 2.023, -0.1],
     ["Two Highs: standard, and high quality shadows", "Settings > Graphics > Detail. High standard is High with Medium's lighter shadows, which take a quarter of the memory, and it's what a phone gets. On a computer, High with high quality shadows is the High you had. Moorooka has no Ultra: High is its most", -209.6, -459.4, 1.4, 0.07],
