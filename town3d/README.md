@@ -7093,11 +7093,20 @@ was in the pull request that added this.
   `townModelOff`, now takes the town's things off Explore's own buttons, `BS`, `BS.fly` and `window`. **Put something of a town's on any of those and it has to come off there, or in that part's own `dispose`**: one
   leftover button is enough to hold all of it, because its press can see the whole town.
 - **To check:** `node tools/memory/reopen.cjs webkit` and `chromium` (how is at the top of the file). It opens a town, starts it again in the same page and ends with an error if the old one's still held.
-  Try both: they don't let go of the same things. `tools/test-inverloch-moorooka-closing.mjs` looks at the code for the same.
+  Then it leaves with the X and looks again. Try both: they don't let go of the same things, and with Safari's go to five or six times, as a small leak doesn't show in one. `tools/test-inverloch-moorooka-closing.mjs`
+  looks at the code for the same.
 - **Chrome still kept the first one of the page** after that, about 550 MB, once. The list of things Moorooka's model can do had a getter in it (`get floodDrop()`), added on top of a copy of another list, and
   Chrome hangs on to the first getter it sees there. `tools/memory/let_go.py` makes it a plain thing (run it again after a rebuild). So no getters in what a model hands over.
+- **Leaving with the X kept it too**, for as long as the page you pick the next town from was up: the chat box's keys, the controls' × and what the model asks as it's built (`anRails` and the like) could all
+  still see it. They're in `TOWN_LEFT_ON` and `TOWN_ASKED` in `app.html`: add a button or a question to a town and it goes in there (a test says which one's missing). That page at phone size: 1,156 MB down
+  to 404 in Chrome, 1,305 down to 716 in Safari's engine.
+- **Safari's engine kept the painted signs of every town after the first**, though nothing could see them: about 200 MB more each time Moorooka started again (1,922 MB at first, 2,924 after five). Chrome
+  doesn't, and nor does Safari's engine on a plain page with 300 painted pictures, so why isn't known. `townModelPair` empties them as Moorooka closes, by making them 0 wide: 1,816 MB at first, 2,204 after five
+  and 2,156 after six. **A picture that the next town uses again has to say so** (`canvas.kept = true`, as the workshops' stripes do) or it comes out blank; `reopen.cjs` looks for that. Inverloch and Logan don't
+  do it: some of theirs belong to the weather's own scene, which stays.
 - **What's big**, at phone size on Medium, once you've been to a dozen places: 755 MB on the graphics chip. Ground pictures near you and close up 181, shop signs, windows and doors 170, houses 146,
   Beaudesert Road's shops and the Square 104, schools, station, clubs and playgrounds 32, kerbs 26, fences 21, the Magic Mile's car yards 18, everything else 57. Beside it, in the page: 223 MB of the pictures
   signs were painted on, kept after the chip has its own copy, 101 MB of lists of numbers, and 100 MB of everything else in JavaScript. High standard on a phone is 800 on the chip, High on a computer 920.
-- **Nothing grew** walking and driving round those dozen places six times, or getting in and out of 15 cars, planes and helicopters. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
+- **Nothing grew** walking and driving round those dozen places six times, getting in and out of 15 cars, planes and helicopters, opening and shutting the menus 20 times and the shops' cards 120, changing the
+  graphics back and forth, or going to Inverloch and back three times. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
   `keep`), and the small lists of streets that cars and footpaths make as they need them stop at the number of streets.
