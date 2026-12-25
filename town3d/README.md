@@ -7529,3 +7529,18 @@ Found while building The Inlet. On High, a step 4 to 8 cm high ran 230 m along z
 Glade's finer ground. The Glade's bank was moved about 8 m to match the Lions' photo (`apply_glade_bank` in `tools/lidar/model_lidar.py`), and the move was meant to fade to nothing at the edges, where that ground meets the rest. At the
 north edge it faded out 8 m too late. `GLADE_FADE` ends it where the edge is. The bank, its steps and its contours haven't moved: only the 18 m next to that edge has, by up to 8 cm. Medium and Low have the edge 10 m further north and
 never had the step. `tools/test-inverloch-glade-ground.mjs` lays that ground with the model's own code and checks all four edges.
+
+## The caravan sites at the RACV resort (26 December 2026)
+
+Ash: "Look around Inverloch for any other things that don't look right and add or fix". The resort's loop road had ten made-up cabins along it (OpenStreetMap has none there), and since that road was made its real width most of
+them had their decks out on the asphalt. What's there is a caravan park. `inverloch-racv-vans.mjs` has it, put in by `inverloch-racv.mjs`.
+
+- **Where things are** is off Google's satellite pictures of 2026, lined up on the town's own road: the 32 sites, the vans and cars there that day, both amenities blocks, the camp kitchen with its sail, six ensuite
+  buildings, two playgrounds, a shelter, the bins, the hedges and the bigger trees. Good to a metre or two. The resort's own page says 32 sites, 12 with an ensuite, and that's what the picture has (two ensuites to a building).
+- **What they look like** is from photos on that page of a site, an ensuite and the inside of the kitchen: orange boards, a roof that rises to one side over a row of windows, a slab with gravel round it. None are in here.
+- **Guesses:** every height, the amenities' outsides (made like the ensuites), which side each roof rises to, doors and windows, what there is to climb on in the playgrounds, the colours of the vans.
+- **The ground** (gravel, slabs, strips of grass, sand) is laid by `inverloch-tennis.mjs` with the rest of the resort's grounds, so it's one piece with them. The vans are the foreshore park's (`caravans` in
+  `inverloch-caravan-park.mjs`), which comes out exactly as it did.
+- **The path** from the west (way 452 of `town.json`) went through the kitchen and the playground on the map. It goes past the kitchen's door and round now, as it does from the air.
+- **On a phone** the hedges leave out the low bushes along their feet. Seven of the fifteen cars that were there are in: every parked car is drawn wherever you are in the town, so they aren't free.
+- `tools/test-inverloch-racv-vans.mjs` checks that nothing's on the road, the path or anything else, and that no two surfaces share a spot.

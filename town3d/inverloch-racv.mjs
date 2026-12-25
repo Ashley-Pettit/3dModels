@@ -6,6 +6,7 @@
 // glass two storeys high to the sea, orange boards on the side you arrive at, the cabins' brown boards and red timber decks. Heights are by eye.
 // The rooms' windows on the inland side, and the insides, aren't known from any photo: plain. The car parks are inverloch-lots.mjs's.
 import { westKit, inside, rect, latLon } from "./west-kit.mjs?v=1";
+import * as sites from "./inverloch-racv-vans.mjs?v=1";  // (the caravan sites along its loop road)
 
 // u: metres along the front from its south corner, v: metres inland from the front
 const O = [-3791, 1363], U = [.81, -.587], N = [-.587, -.81];
@@ -30,12 +31,13 @@ export const gone = (x, z) => x < -3860 && x > -4160 && z > 1195 && z < 1440 && 
 // houses, and cabins along the drive that aren't there, by where the model puts them; trees inside the new walls
 const HOUSES = [[-4018, 1371], [-3970.25, 1225.25], [-4005.75, 1211.75], [-3917.75, 1191], [-3930.75, 1191], [-3890.25, 1301.25], [-3804.25, 1220], [-3905.25, 1200.25], [-3846.75, 1186.75], [-3846, 1210.25], [-3987.5, 1209.5], [-3607.75, 1194.5], [-3626, 1204.25], [-3643.5, 1202.25], [-3660, 1198.75], [-3676, 1198.75], [-3734.75, 1215.5], [-3748.25, 1220.25]];
 const TREES = [[-3940.5, 1194.5], [-3980.25, 1217.25], [-3956.5, 1205.0], [-3874.0, 1235.5], [-3927.0, 1249.0]];
-export const pins = [...HOUSES, ...TREES].map(p => { const [lat, lon] = latLon(p); return { lat, lon, r: .3 }; });
+export const pins = [...[...HOUSES, ...TREES].map(p => { const [lat, lon] = latLon(p); return { lat, lon, r: .3 }; }), ...sites.pins];
+export const cars = sites.cars;
 const hull = [four(-47, 4, 7, 34), four(-3, 51, -2, 33), [[-3759, 1318], [-3751, 1325], [-3717, 1310], [-3721, 1295], [-3745, 1296]], [[-3716, 1303], [-3697, 1290], [-3675.6, 1262], [-3685, 1253], [-3714, 1270], [-3722, 1295]], [[-3754, 1299], [-3747, 1293.4], [-3711, 1268], [-3707, 1274], [-3738, 1312]]];
-export const clearings = hull.map(r => ({ latLon: r.map(latLon) }));
-export const noPeople = (x, z) => x > -4160 && x < -3670 && z > 1180 && z < 1440 && ([HIGH, LOW, ...WINGS.map(w => w.ring), ...PLACES.map(p => p.ring)].some(r => inside(r, x, z)));
+export const clearings = [...hull.map(r => ({ latLon: r.map(latLon) })), ...sites.clearings];
+export const noPeople = (x, z) => sites.noPeople(x, z) || x > -4160 && x < -3670 && z > 1180 && z < 1440 && ([HIGH, LOW, ...WINGS.map(w => w.ring), ...PLACES.map(p => p.ring)].some(r => inside(r, x, z)));
 
-export function installRacv(THREE, m, { grid } = {}) {
+export function installRacv(THREE, m, { grid, small } = {}) {
   const K = westKit(THREE, m, 1932), { rnd, ground, solid, quad, rgb, box, beam } = K;
   const BAND = 0x67696b, ROOF = 0xb0b3af, GLASS = 0x64828f, FRAME = 0xaab0b0, ORANGE = 0xc4703f, STONE = 0xc9bca4, SOFFIT = 0xe8cd9f, DECKING = 0xa4614a;
   // glass from a to b: panes with a bar between each, down to the ground or to `y0`, a rail across at each height in `rails`
@@ -102,5 +104,5 @@ export function installRacv(THREE, m, { grid } = {}) {
 
   // ---- its name, at the way in off the road and over the front doors, in plain letters
   const sign = K.sheet(), rows = [{ text: "RACV INVERLOCH RESORT", back: "#45484c", ink: "#f4f1e8" }]; { const p = [-3602.6, 1474.6], f = [.72, -.69], g = ground(...p); box(p, f, 5.4, 1.5, .5, g - .4, STONE); box([p[0], p[1]], f, 4.8, .62, .56, g + .3, BAND); K.plate(sign, 0, 1, p, f, 4.6, .56, g + .33, .3); grid?.polygon([[-2.7, -.3], [2.7, -.3], [2.7, .3], [-2.7, .3]].map(([a, b]) => [p[0] + f[0] * a - f[1] * b, p[1] + f[1] * a + f[0] * b])); }
-  const tris = K.finish([K.part(sign, { map: K.words(rows), roughness: .8 })]); return { triangles: tris, trees };
+  const tris = K.finish([K.part(sign, { map: K.words(rows), roughness: .8 })]), park = sites.installSites(THREE, m, { grid, small }); return { triangles: tris + park.triangles, trees };
 }
