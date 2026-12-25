@@ -86,7 +86,7 @@ export const SHOPS = [
   { n: "Bunurong Environment Centre", k: "Shell museum, dinosaur fossils and shop", btn: "See the fossils in real life", a: "1 Ramsey Boulevard", p: "03 5674 3738", h: "Mo-Su 10:00-16:00", ph: ["Christmas Day", "Boxing Day"], shut: 8, t: "Shut in August.", w: "https://www.sgcs.org.au/our-centre", s: "own",
     f: [[-82.6, -275.3, -54.6, -255.4], [-90.5, -264.2, -82.6, -275.3], [-77.3, -254.8, -90.5, -264.2]] },
   { n: "Inlet Hotel", k: "Pub: bistro, bar and live music", as: "beer food", a: "3-5 The Esplanade", p: "03 5674 1481", t: "Its website says 11 am till late every day, and from 4 pm on Monday and Tuesday. Ring first.", w: "https://www.inlethotel.com.au/", s: "own",
-    f: [[30.1, -258.6, 21.1, -263.9], [21.5, -267.0, 6.2, -274.3], [6.2, -274.3, 9.3, -292.6]] },
+    f: [[30.1, -258.15, 20.3, -263.5], [21.6, -267.57, 17.28, -268.19], [17.57, -270.64, 11.75, -271.99], [10.4, -270.95, 6.1, -274.75], [6.1, -274.75, 9.4, -292.6]] },
   // Williams Street
   { n: "The Local", k: "Cafe", as: "coffee breakfast", a: "2-4 Williams Street", h: "Mo-Su 06:00-13:00", w: "https://www.thelocalcafe.com.au/", s: "own", f: [-37.1, -335.4, -36.0, -343.1] },
   { n: "Inver Convenience", k: "Convenience store", as: "milk bread", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-38.7, -323.2, -37.2, -334.3] },

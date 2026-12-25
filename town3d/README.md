@@ -7497,3 +7497,28 @@ The rest of Rod's 65 photos of 14 December 2026, "The Glade to Pensioners Point"
 - **The point's tables, bins, signs, bollards, cypresses and rail** are in the order the photos have them along OpenStreetMap's path. How far apart is a guess, to 2 m or so. The real path is a little further from the road at its
   north end. The lane's painted arrow, bays and stripes aren't here, and neither are the green direction sign or the thick scrub south of the track.
 - The log and the bend sign stand on the grass between the boulevard and the lane, clear of Linda's van and her walk.
+
+## Inverloch: The Inlet (26 December 2026)
+
+Ash, about the water of Anderson Inlet: "It's good you are doing this so keep going but i met the business". That's taken as the pub at 3 to 5 The Esplanade. (Inlet Fish & Chips, on A'Beckett Street, has been a place of its own since
+24 December.) It was a plain charcoal box whose roof followed the ground, with a dining deck beside it.
+
+- **`inverloch-the-inlet.mjs`**, a place on Rod's list. It was measured off Google Street View of October 2025, from four spots along the road lined up with each other: they agree to about 10 cm, and to about 4 cm for what's along the
+  kerb. The roofs and the deck's size are off the state's aerial photo. They were looked at and measured, and neither is in the repo.
+- **Its heights** are all over `Y`, how high the camera in the street was. The deck has its own measure, `D(s, o)`: `s` along its front from the west end, `o` out towards the road (minus is towards the footpath). The kerb, the ramp off the road
+  and the footpath are in that too.
+- **The land** fell nearly 2 m from the cafe's porch to the road, where it's half a metre in the street. `tools/inverloch/inlet_land.py` sets six of `height.png`'s spots so the front is level. Run it again and nothing changes.
+  That's only right on High. Medium (what a phone uses) and Low keep every second spot, so the ground came up through the cafe's porch and over its steps. So the front is also one of the level pieces in
+  `tools/ground/inverloch/court_level.py` (the tennis courts' tool), and it's now the same on all of them to about 15 cm. **Check any new place at Medium too.** The deck asks the ground at its east end how far to fall (`fall`).
+- **The parking bays** each side of it are one now ("Inlet bays" in `lots.py`): they run on past the pub, where the deck stands in them. The kerb is down across the drive and at the ramp. A 3 for the fourth number of a corner is new: no kerb, and
+  nothing of the car park's own laid behind it where it stops. With a 1, a scrap of asphalt turned up in the grass there.
+- **The grass along the kerb** is raised to the kerb's top, with a short bank down to the footpath. The land's 30 cm lower than the kerb there, so on the ground it lay out of sight in a ditch.
+- **You can walk** on to the deck off the footpath or in at its end, up the ramp or the steps to the doors, on to the cafe's porch, and up the drive. The tables aren't solid. The doors don't open.
+- **Plain or made up:** the inside (the glass is dark), the back and the small things on the roofs, which don't show from the street. The signs are in plain lettering with a plain hexagon, not the pub's own badge. Left out: its cameras, and what
+  was only there that day, like the motorbikes and the people.
+- **If it can't load,** the old box and deck are drawn (`anOwnTheInlet` in `app.html`).
+- **Next door** (the units at 7 The Esplanade) is still a plain dark block, and its drive isn't drawn, so the footpath stops at the pub's corner.
+
+`tools/test-inverloch-the-inlet.mjs` builds it on the land of both qualities: no floor under the ground, no step over 28 cm on the ways in, and no two surfaces in one place.
+
+It's built behind the loading screen with the other places. It listens to nothing, fetches nothing and changes nothing on the page once you're playing. It hasn't been tried on Ash's iPhone yet.
