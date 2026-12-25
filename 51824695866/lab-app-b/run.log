@@ -2,3 +2,13 @@
 18:11:08.286   FAILED late the page isn't ready: null
 18:15:39.940 == back {"ready":true,"h":"back","step":0,"alone":true,"claim":false,"hist":2,"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
 18:15:53.760   page starts at [ 0, 62 ] screen 402 874
+18:20:40.560    CANCEL {"h":"back","mode":"app","where":"bottom","x":84,"fromEdge":4,"d":"R","start":[84,808,"BODY"],"cancel":287,"moves":7,"end":false,"nav":[],"err":null}
+18:22:11.670 
+| app | back | left R | . | . | . | . | . | . | . | . | . |
+| app | back | left UR | . | . | . | . | . | . | . | . | . |
+| app | back | left U | . | . | . | . | . | . | . | . | . |
+| app | back | right L | . | . | . | . | . | . | . | . | . |
+| app | back | right UL | . | . | . | . | . | . | . | . | . |
+| app | back | right U | . | . | . | . | . | . | . | . | . |
+| app | back | bottom U | . | X | . | . | . | . | . | . | . | . | . | . | . | . |
+18:22:26.102 == push+claim {"ready":true,"h":"push","step":0,"alone":true,"claim":true,"hist":2,"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
