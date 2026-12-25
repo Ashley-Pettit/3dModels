@@ -39,11 +39,12 @@ ACROSS, BACK = (2., 8.5), (3.2, 3.6, 4.)                                        
 INSET = .25
 # crossings that a piece of the town lays over the verge itself, so the ground plan hasn't got them: where one comes out to the kerb, and how wide it is there. All moorooka-lots.mjs's: 106
 # and 108 Beaudesert Road, the ward office at 122 and Snap Fitness off Mayfield Road. Then two of its car parks that you drive into over a footpath against the kerb, with nothing laid: the
-# chemist's off Pampas Street, and behind 148 to 160 off Wall Street
-LAID = [(-198.4, -477.7, 5.6), (-195.6, -462.9, 5.6), (-177.8, -363.4, 6.3), (-40, -190.5, 8.3), (-166.3, -443.5, 7), (-105, -296.3, 6)]
+# chemist's off Pampas Street, and behind 148 to 160 off Wall Street. The last is the end of the childcare centre's off Durack Street, where the model's kerb starts again: the rest of that
+# kerb is moorooka-vet-back.mjs's own
+LAID = [(-198.4, -477.7, 5.6), (-195.6, -462.9, 5.6), (-177.8, -363.4, 6.3), (-40, -190.5, 8.3), (-166.3, -443.5, 7), (-105, -296.3, 6), (-278.3, -456.7, .7)]
 # driveways that the rules can't tell, looked at from above: where each comes out to the kerb, and how wide it is there. Four beside a street corner, where the paving runs on round it; and the
 # ways in to two car parks, which are asphalt
-ALSO = [(691.8, -587.2, 5.5), (-711.2, 239.2, 3.3), (-1207.3, 1221.1, 3.5), (-1201.4, 1216.9, 3.1), (-997.6, 186.2, 4.4), (-276.7, -456.6, 3.4), (-282.4, -457.4, 3.4)]
+ALSO = [(691.8, -587.2, 5.5), (-711.2, 239.2, 3.3), (-1207.3, 1221.1, 3.5), (-1201.4, 1216.9, 3.1), (-997.6, 186.2, 4.4), (-282.4, -457.4, 3.4)]
 # and what they take for one: a footpath along the kerb with a car park behind it
 NOT = [(-959.7, -187.4)]
 
