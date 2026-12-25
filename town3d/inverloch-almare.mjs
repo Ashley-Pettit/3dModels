@@ -3,7 +3,7 @@
 //
 // The cafe's front, in inverloch-williams.mjs, came 7 m forward to the footpath with these: that's where the phone's own position, the childcare centre's fence and the brick pier beside the path
 // all put it. The upstairs room was lined up from both sides (3 px); the rest here is read off one photo at a time, so it's good to half a metre or so. The back of it all is a guess.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=6";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=7";
 import { at } from "./inverloch-childcare.mjs?v=1";
 
 const P = (...q) => q.map(p => at(...p));
@@ -15,13 +15,15 @@ export const noPeople = (x, z) => [REAR, LOT].some(r => inside(r, x, z));
 export const clearings = clear(P([-6.8, 26.2], [-6.8, 41], [27, 40.6], [27, 26.2])).map(c => ({ ...c }));
 
 const type = { face: "Verdana, sans-serif", weight: 700 };
-export const art = {
+const ART = {
   gelato: [1.9, 1.1, 90, (g, w, h, { box, text }) => { box("#6b2a28", 0, 0, w, h); text("gelato", w * .5, h * .45, h * .46, w * .74, "#b9b3a8", { face: "'Brush Script MT', 'Segoe Script', cursive", weight: 400, turn: -.03 }); text("AL MARE", w * .62, h * .74, h * .17, w * .42, "#d9d6cf", type); }],
   alley: [1.75, .37, 90, (g, w, h, { box, text }) => { box("#23262b", 0, 0, w, h); box("#c9cbca", 0, 0, w, h * .06); box("#c9cbca", 0, h * .94, w, h * .06); text("Gelato Alley", w * .47, h * .53, h * .6, w * .7, "#e6e8e7"); g.fillStyle = "#e6e8e7"; g.beginPath(); g.moveTo(w * .88, h * .32); g.lineTo(w * .945, h * .52); g.lineTo(w * .88, h * .72); g.fill(); }],
   invy: [.74, .74, 90, (g, w, h, { text }) => { g.fillStyle = "#6f9cc0"; g.beginPath(); g.arc(w / 2, h / 2, w * .49, 0, 6.3); g.fill(); g.strokeStyle = "#dbe5ec"; g.lineWidth = w * .02; g.beginPath(); g.arc(w / 2, h / 2, w * .45, 0, 6.3); g.stroke(); for (const a of [-.5, -.25, 0, .25, .5]) { g.beginPath(); g.moveTo(w * (.5 + a * .75), h * .6); g.lineTo(w * (.5 - a * .22), h * .16); g.stroke(); } text("INVY", w / 2, h * .75, h * .2, w * .5, "#e6edf1", type); }, true],
   cafe: [1.55, .6, 80, (g, w, h, { text }) => { text("LICENSED", w * .13, h * .2, h * .15, w * .25, "#8fb3cf", { weight: 400 }); text("Café", w * .52, h * .5, h * .95, w * .56, "#e9ebea", { face: "'Brush Script MT', 'Segoe Script', cursive", weight: 700, turn: -.05 }); text("AL MARE", w * .84, h * .8, h * .2, w * .3, "#8fb3cf", type); }, true],
   entry: [.52, .52, 90, (g, w, h, { text }) => { g.fillStyle = "#202327"; g.beginPath(); g.arc(w / 2, h / 2, w * .49, 0, 6.3); g.fill(); text("GELATO", w / 2, h * .42, h * .18, w * .8, "#dfe2e2", type); text("entry >", w / 2, h * .62, h * .16, w * .6, "#dfe2e2", { weight: 400 }); }, true],
 };
+// (on the second picture: the first is full)
+export const art = Object.fromEntries(Object.entries(ART).map(([n, a]) => [n, [a[0], a[1], a[2], a[3], a[4] || false, 1]]));
 
 export function build(K, T, m) {
   const { rgb, ground, small, solid } = K, A = [-.9927, -.1206], B = [-.1206, .9927], GREY = 0xa6a59f, PALE = 0xc2c0b8, DARK = 0x383d45, WOOD = 0x65503f, BRICK = 0xa8553d, BLUE = 0x8ab6dc, STEEL = 0x5a5f64, GALV = 0xaab0b3;

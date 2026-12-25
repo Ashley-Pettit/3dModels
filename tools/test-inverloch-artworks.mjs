@@ -1,0 +1,32 @@
+// Who made the artworks, and the card that says so: node --test tools/test-inverloch-artworks.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { INVERLOCH, MOOROOKA, NEAR, away, hit } from "../town3d/artworks.mjs";
+
+const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), all = [...INVERLOCH, ...MOOROOKA], flat = () => 10;
+// standing d metres out from the middle of a side, looking at it
+const look = (s, d, back = d) => { const mx = (s.a[0] + s.b[0]) / 2, mz = (s.a[1] + s.b[1]) / 2, h = 10 + (s.lo + s.hi) / 2, eye = { x: mx + s.n[0] * back, y: 11.6, z: mz + s.n[1] * back }, v = [mx - eye.x, h - eye.y, mz - eye.z], l = Math.hypot(...v);
+  return [{ x: mx + s.n[0] * d, z: mz + s.n[1] * d }, eye, v.map(q => q / l)]; };
+
+test("every artwork names who made it and where that came from", () => { for (const a of all) { assert.ok(a.title && a.by && a.about, a.title); assert.match(a.from, /^https:\/\//); assert.ok(a.sides.length); } });
+test("the clock's eight pictures are eight different ones, each by its own artist", () => {
+  const tiles = INVERLOCH.slice(0, 8); assert.equal(new Set(tiles.map(t => t.title)).size, 8);
+  assert.deepEqual(tiles.map(t => t.by), ["Kathy Everitt", "Ted Smythe", "Jill Hill", "Janice Orchard", "Ivan Fell", "John Mutsaers", "Janice Orchard", "Valda Cooper"]);
+});
+test("a click from within 2 m finds the artwork in front of you, and not from further off or from behind it", () => {
+  assert.equal(NEAR, 2);
+  for (const a of all) for (const s of a.sides) { assert.equal(hit(all, flat, ...look(s, 1.2)), a, a.title); assert.notEqual(hit([a], flat, ...look(s, 2.2)), a, a.title + " from 2.2 m");
+    assert.equal(hit([a], flat, ...look(s, 1.2, 3.5)), a, a.title + ", seen from behind you"); }
+  const s = INVERLOCH[8].sides[0], [you, eye, way] = look(s, 1.2); assert.equal(hit(INVERLOCH, flat, you, eye, way.map(v => -v)), null); assert.equal(hit(INVERLOCH, flat, you, eye, [0, 1, 0]), null);
+  assert.ok(away(INVERLOCH[8], you.x, you.z) < 1.3);
+});
+test("the clock's blocks in the list are where the page draws them", () => {
+  const [cx, cz] = JSON.parse(app.match(/const TOWN_CLOCK = (\[[^\]]+\])/)[1]), M = (x, z) => [(145.72774 + x / (111320 * Math.cos(38.63351 * Math.PI / 180)) - 145.73) * 87072, (-38.637 + 38.63351 + z / 110540) * 111008.5];
+  for (let k = 0; k < 4; k++) { const [x, z] = M(cx - 1 - k * .82, cz - 1 - k * .82), e = INVERLOCH[k].sides[0], w = INVERLOCH[k + 4].sides[0];
+    assert.ok(Math.hypot((e.a[0] + e.b[0] + w.a[0] + w.b[0]) / 4 - x, (e.a[1] + e.b[1] + w.a[1] + w.b[1]) / 4 - z) < .02); assert.ok(e.n[0] > .7 && e.n[1] < -.7 && w.n[0] < -.7); }
+});
+test("Explore asks it on a click or a tap, and it listens for nothing itself", () => {
+  const src = readFileSync(new URL("../town3d/artworks.mjs", import.meta.url), "utf8"); assert.equal((src.match(/addEventListener/g) || []).length, 1);
+  assert.ok(app.includes("BS.town.art?.tapAt(x, y)") && app.includes("T.art = artsAsset.install(") && app.includes("T.art?.frame()") && app.includes("T.art?.dispose()") && app.includes("artworks.mjs?v="));
+});

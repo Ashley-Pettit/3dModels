@@ -4,7 +4,7 @@
 //
 // Seven of the photos were lined up with each other (to about 1 px in 1600) and set on the outline OpenStreetMap has. The north side of the car park is from two more, less exactly.
 // The way in is as open as any other porch, but there's no inside: nothing past the doors is drawn, no children, no staff, and none of the cameras that are on its walls.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=6";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=7";
 
 // a: metres west along the building from the porch's corner by the street; b: metres south of the porch's front
 const O = [-44.64, -477.86], A = [-.9927, -.1206], B = [-.1206, .9927];
@@ -24,13 +24,15 @@ export const clearings = [...clear(P([-6.9, -3], [-6.9, 11.8], [43, 11.8], [43, 
 const hand = (g, x, y, r, turn, hex) => { g.save(); g.translate(x, y); g.rotate(turn); g.fillStyle = hex; g.strokeStyle = hex; g.lineCap = "round"; g.beginPath(); g.ellipse(0, 0, r * .42, r * .4, 0, 0, 6.3); g.fill(); g.lineWidth = r * .2; for (const [a, l] of [[-.55, .98], [-.2, 1.12], [.14, 1.1], [.48, .95]]) { g.beginPath(); g.moveTo(Math.sin(a) * r * .3, -Math.cos(a) * r * .3); g.lineTo(Math.sin(a) * r * l, -Math.cos(a) * r * l); g.stroke(); } g.beginPath(); g.moveTo(r * .25, r * .05); g.lineTo(r * .75, -r * .2); g.stroke(); g.restore(); };
 const hands = (g, x, y, r) => ["#c8323a", "#e79a86", "#d95a94", "#2f7fc4", "#35a04a"].forEach((c, i) => { const a = i / 5 * 6.2832; hand(g, x + Math.sin(a) * r * .55, y - Math.cos(a) * r * .53, r * .6, a, c); });
 const round = { face: "'Arial Rounded MT Bold', 'Nunito', Verdana, sans-serif", weight: 900 };
-export const art = {
+const ART = {
   name: [4.35, .46, 60, (g, w, h, { text }) => text("Inverloch Childcare", w / 2, h * .54, h * .92, w * .98, "#52c47f", round), true],
   hands: [.92, .92, 90, (g, w, h) => hands(g, w / 2, h / 2, w * .5), true],
   welcome: [1.15, .3, 70, (g, w, h, { text }) => text("Welcome", w / 2, h * .54, h * .9, w * .96, "#52c47f", { face: "Verdana, sans-serif", weight: 400 }), true],
   timber: [2.45, .82, 80, (g, w, h, { box, text, rnd }) => { g.clearRect(0, 0, w, h); g.fillStyle = "#c08f4c"; g.beginPath(); g.moveTo(0, h * .05); for (let i = 1; i <= 9; i++) g.lineTo(w * i / 9, h * (.02 + rnd() * .07)); g.lineTo(w * .985, h * .55); g.lineTo(w, h * .93); for (let i = 8; i >= 0; i--) g.lineTo(w * i / 9, h * (.93 + rnd() * .07)); g.fill(); g.strokeStyle = "rgba(110,70,30,.35)"; g.lineWidth = 1.4; for (let i = 0; i < 9; i++) { const y = h * (.1 + i * .095); g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + rnd() * 6 - 3, w * .7, y + rnd() * 6 - 3, w, y + rnd() * 4 - 2); g.stroke(); } hands(g, w * .19, h * .5, h * .42); text("Inverloch", w * .62, h * .32, h * .32, w * .5, "#4f9358", round); text("Childcare", w * .62, h * .68, h * .32, w * .5, "#4f9358", round); }, true],
   board: [2.05, .85, 60, (g, w, h, { box, text }) => { box("#cfd3d0", 0, 0, w, h); text("Bringing children, families and", w * .04, h * .16, h * .11, w * .62, "#50565a", { align: "left", weight: 400, face: "Georgia, serif" }); text("community together", w * .04, h * .3, h * .11, w * .42, "#50565a", { align: "left", weight: 400, face: "Georgia, serif" }); hands(g, w * .76, h * .5, h * .4); }],
 };
+// (on the second picture: the first is full)
+export const art = Object.fromEntries(Object.entries(ART).map(([n, a]) => [n, [a[0], a[1], a[2], a[3], a[4] || false, 1]]));
 
 export function build(K, T, m) {
   const { rgb, ground, small, solid } = K, BRICK = 0xa58f6c, FASCIA = 0x2c3037, IRON = 0x4d525c, POST = 0x383c44, WHITE = 0xc0c2ba, STEEL = 0xadb1b4, SOFFIT = 0xbfc0ba, TIMBER = 0x6a3a28, DECK = 0x8d877b, CONC = 0xb3aea2, BOND = 0xa69d90, KERB = 0xaeaa9f;
@@ -76,7 +78,8 @@ export function build(K, T, m) {
     K.ceil(P([22.6, -1.06], [40.58, -1.06], [40.58, -.91], [22.6, -.91]), G + S, SOFFIT); const W = on([40.4, -.9], [40.4, 10.68]); W.skin("brick", 0x917d5b, [[0, -.8], [W.L, -.8], [W.L, 2.9], [0, 2.9]]); on([40.6, -1.08], [40.6, 10.6]).flat(FASCIA, 0, 11.68, 2.4, H, 0);
     // bins, tussocks in the chips, and the sign that leans on the wall
     for (const [a, hex, lid] of [[9.95, 0x3f6a78, 0x4d8468], [11.45, 0x3a5f40, 0x4c7f58]]) { const g = ground(...at(a, -.35)); K.box(at(a, -.35), A, 1.25, .92, .8, g + .18, hex); K.box(at(a, -.35), A, 1.32, .1, .88, g + 1.1, lid); K.post(...at(a, -.35), .5); } for (const [a, lid] of [[12.35, 0x3f9a55], [13.05, 0xb8353f]]) K.wheelie(...at(a, -.75), Math.PI + .12, lid, 0x2c4a37);
-    const Z = on([13.6, .12], [15.65, .12]), g = ground(...at(14.6, 0)) - G; Z.pic("board", 0, 2.05, g + .02, g + .8, .06); for (const [a, b, r] of [[13.9, -1.2, .4], [15.3, -1.35, .55], [20.4, -1.75, .45], [23, -3.4, .5], [17.2, -1.2, .48]]) K.tussock(...at(a, b), r, r * 1.5, [0x9a8a52, 0x7f8a4a, 0xb09a5e]); }
+    const Z = on([13.6, .12], [15.65, .12]), g = ground(...at(14.6, 0)) - G; Z.pic("board", 0, 2.05, g + .02, g + .8, .06); for (const [a, b, r] of [[13.9, -1.2, .4], [15.3, -1.35, .55], [20.4, -1.75, .45], [23, -3.4, .5], [17.2, -1.2, .48]]) K.tussock(...at(a, b), r, r * 1.5, [a % 2 < 1 ? 0x9a8a52 : 0x8a8a4e]);   // (one colour to a clump: blades of two that cross can flicker)
+    }
 
   // ==== the flat roof over the back: steel posts, a white ceiling with skylights in it
   { const [a0, a1, b0, b1] = [24.2, 31, -6.28, -1.1], S = 2.68, H = 2.96, R = [[22.55, b1], [a0, b0], [a1, b0], [a1, b1]], r = P(...R); K.ceil(r, G + S, 0xc3c4be); flat(R, H, 0x8f9498); R.forEach((p, i) => { const F = on(p, R[(i + 1) % 4]); if (i < 3) F.flat(0x2c3037, 0, F.L, S, H, 0); }); for (let i = 0; i < 3; i++) K.ceil(P([25 + i * 2, -5.9], [25.3 + i * 2, -5.9], [25.3 + i * 2, -1.5], [25 + i * 2, -1.5]), G + S - .015, 0xe8eae6);
