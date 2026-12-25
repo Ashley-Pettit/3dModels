@@ -5342,6 +5342,12 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: lighter trim on the parked cars (25 December 2026)
+
+Ash, of the same list: 3, "Simplify the trim on close-up cars". `apply_trim` in `tools/lidar/model_lidar.py` (model `?v=48`): each row of seats is one bench with a back and headrests, the box of dials is gone, and so is the half of each tyre's
+tread that's up inside the wheel arch. 304 triangles to 178 for a sedan. Body, glass, wheels, lights and window frames are the same, and so is the size you bump into. A car you drive, or in traffic, is whole. In the shops at Medium: 94,000
+triangles of trim a frame before, 58,000 now. Test: `tools/test-inverloch-car-trim.mjs`.
+
 ## Inverloch: small things throw no shadow (25 December 2026)
 
 Ash asked what's heavy in Inverloch, then "Do 1 3 4", 1 being "Stop small hand-built bits casting shadows". What the app adds was 228,000 of the 371,000 triangles drawn a second time for shadows.
