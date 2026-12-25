@@ -20528,6 +20528,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Anna: book a real life music lesson", "Anna, the violin teacher, talks to you here. Tap Book a real life music lesson: it says she hasn't authorised it yet, check back soon", -135.54, -267.73, -1.025, -0.05],
     ["Cleaner concrete", "Forest Street: the curly pencil lines are gone from driveways and footpaths, all over Moorooka. The road keeps its own for now", -763, -253.5, 0.048, -0.38],
     ["Past the Breeze to Bracken Street, both sides", "The rest of the way down Beaudesert Road, as it was in September 2026: the flats, the houses, their fences and gardens, and the big trees, from 218 to Bracken Street. Walk down either footpath", -88.3, -45, 2.684, 0.06],
     ["The flats at 222", "They step back one after another, with a balcony on each corner, up behind the trees. You can walk up the drive", -66.9, -78.8, 3.035, 0.12],
@@ -20635,13 +20636,13 @@ const handle = async (m, post) => {
     { N: [-280.79, -705.18], S: [-287.61, -721.76], f: ["s",  "#efefec",  1.6], from: 5.0, d: [0.4,  3.6,  10.3] },
     { N: [-277.48, -697.09], S: [-280.79, -705.18], f: ["s",  "#eeeeea",  1.2], d: [2.8,  6.0,  9.0] },
     { N: [-227.8, -650.63], S: [-223.79, -629.64], f: ["s",  "#6a6f73",  1.6], c: [[0, 3.4]] },
-    { N: [-223.79, -629.64], S: [-220.76, -613.75], f: ["s",  "#a65a40",  0.7], d: [6.5,  9.7,  12.2], c: [[5.3, 8.7]] },
+    { N: [-223.79, -629.64], S: [-220.76, -613.75], f: ["s",  "#a65a40",  0.7], c: [[5.3, 8.7]] },
     { N: [-220.76, -613.75], S: [-217.93, -598.93], f: ["s",  "#3f5a48",  1.4] },
     { N: [-217.93, -598.93], S: [-215.1, -584.1], f: ["s",  "#a65a40",  0.7] },
-    { N: [-215.1, -584.1], S: [-212.28, -569.27], f: ["s",  "#3e6b34",  1.3], d: [0.4,  3.6,  11.3], c: [[12.1, 15.1]] },
-    { N: [-212.28, -569.27], S: [-210.69, -560.94], f: ["s",  "#a65a40",  0.7], d: [2.6,  5.8,  9.2] },
+    { N: [-215.1, -584.1], S: [-212.28, -569.27], f: ["s",  "#3e6b34",  1.3], c: [[12.1, 15.1]] },
+    { N: [-212.28, -569.27], S: [-210.69, -560.94], f: ["s",  "#a65a40",  0.7], c: [[1.2, 4.3]] },
     { N: [-209.45, -554.45], S: [-206.62, -539.62], f: ["s",  "#a65a40",  0.7], d: [0.4,  3.6,  14.0] },
-    { N: [-206.62, -539.62], S: [-204.74, -529.78], f: ["s",  "#a65a40",  0.7], d: [3.4,  6.6,  9.4], c: [[7, 10]] },
+    { N: [-206.62, -539.62], S: [-204.74, -529.78], f: ["s",  "#a65a40",  0.7], c: [[7, 10]] },
     { N: [-203.79, -524.8], S: [-200.96, -509.97], f: ["s",  "#efeee9",  1.0] },
     { N: [-200.96, -509.97], S: [-198.13, -495.14], f: ["s",  "#b5653f",  0.6], d: [11.5,  14.7,  18.0], c: [[11.7, 15.1]] },
     { N: [-198.13, -495.14], S: [-195.3, -480.32], f: ["s",  "#2b2e31",  1.4], d: [0.4,  3.6,  12.0] },
@@ -20660,13 +20661,13 @@ const handle = async (m, post) => {
     { N: [-165.44, 14.05], S: [-153.89, -4.67], f: ["s",  "#d6d0c2",  1.6] },
     { N: [-185.81, 32.14], S: [-165.44, 14.05], f: ["s",  "#9a9a92",  0.4], d: [0.4,  3.6,  10.2] },
     { N: [-136.18, 28.06], S: [-146.95, 43.72], f: ["s",  "#ecebe6",  1.2], d: [15.4,  18.6,  9.2] },
-    { N: [-197.92, 42.91], S: [-185.81, 32.14], f: ["s",  "#2f5a2c",  1.8,  "#a65a40",  0.4], d: [0.4,  3.6,  -9.5] },
+    { N: [-197.92, 42.91], S: [-185.81, 32.14], f: ["s",  "#2f5a2c",  1.8,  "#a65a40",  0.4], d: [0.4,  3.6,  9.5] },
     { N: [-210.04, 53.67], S: [-197.92, 42.91], f: ["s",  "#4a4e52",  1.6], d: [12.6,  15.8,  12.0] },
-    { N: [-146.95, 43.72], S: [-160.83, 55.35], f: ["s",  "#3a6a30",  1.6], d: [0.4,  3.6,  5.9], c: [[12.2, 15.3]] },
+    { N: [-146.95, 43.72], S: [-160.83, 55.35], f: ["s",  "#3a6a30",  1.6], d: [0.4,  3.6,  5.9] },
     { N: [-222.16, 64.44], S: [-210.04, 53.67], f: ["s",  "#8f8c86",  1.6], d: [0.4,  3.6,  17.0] },
     { N: [-160.83, 55.35], S: [-174.41, 67.16], f: ["s",  "#2f3e5a",  1.6] },
     { N: [-234.27, 75.2], S: [-222.16, 64.44], d: [0.4,  3.6,  13.2] },
-    { N: [-174.41, 67.16], S: [-187.32, 78.39], f: ["s",  "#a65a40",  0.6], d: [7.0,  10.2,  16.2], c: [[2.9, 7]] },
+    { N: [-174.41, 67.16], S: [-187.32, 78.39], f: ["s",  "#a65a40",  0.6], d: [7.0,  10.2,  16.2] },
     { N: [-187.32, 78.39], S: [-201.87, 91.04], f: ["s",  "#a65a40",  0.5], c: [[2.2, 7.1]] },
     { N: [-258.51, 96.73], S: [-246.39, 85.97], f: ["s",  "#7a4a36",  1.6], d: [0.4,  3.6,  11.1] },
     { N: [-293.81, 132.48], S: [-288.2, 122.39], f: ["s",  "#2f5a2c",  2.0] },
@@ -20674,7 +20675,7 @@ const handle = async (m, post) => {
     { N: [-305.01, 152.68], S: [-299.41, 142.58], f: ["s",  "#ecebe8",  1.6], d: [7.9,  11.1,  6.7] },
     { N: [-343.16, 221.44], S: [-337.57, 211.36], f: ["s",  "#ddd6c4",  1.4] },
     { N: [-348.75, 231.52], S: [-343.16, 221.44], f: ["s",  "#a65a40",  0.7] },
-    { N: [-354.34, 241.59], S: [-348.75, 231.52], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6], d: [7.9,  11.1,  -18] },
+    { N: [-354.34, 241.59], S: [-348.75, 231.52], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6], d: [7.9,  11.1,  18] },
     { N: [-359.93, 251.67], S: [-354.34, 241.59], f: ["s",  "#2f4a6a",  1.3,  "#ecebe6",  0.6] },
     { N: [-355.01, 319.0], S: [-357.18, 307.03], f: ["s",  "#5f7a5c",  1.8], d: [0.4,  3.6,  10.4] },
     { N: [-352.84, 330.97], S: [-355.01, 319.0], f: ["s",  "#8a5a3c",  1.6], d: [4.5,  7.7,  4.0] },
@@ -20693,18 +20694,18 @@ const handle = async (m, post) => {
     { N: [-413.43, 690.84], S: [-408.62, 676.3], f: ["s",  "#8f877a",  1.6], c: [[13, 15.3]] },
     { N: [-418.89, 707.8], S: [-413.43, 690.84], d: [7.3,  10.5,  12.9] },
     { N: [-343.81, 704.02], S: [-347.95, 718.53], f: ["s",  "#7e7468",  1.6], d: [11.5,  14.7,  18.0] },
-    { N: [-423.69, 722.71], S: [-418.89, 707.8], f: ["s",  "#8a6a4f",  1.4], d: [6.2,  9.4,  12.7], c: [[10.5, 13.8]] },
+    { N: [-423.69, 722.71], S: [-418.89, 707.8], f: ["s",  "#8a6a4f",  1.4], d: [6.2,  9.4,  12.7] },
     { N: [-347.95, 718.53], S: [-353.58, 738.26], f: ["s",  "#ecebe8",  1.7], d: [0.4,  3.6,  12.3] },
-    { N: [-429.76, 741.53], S: [-424.98, 726.7], f: ["s",  "#2f3236",  1.4,  "#a65a40",  0.5], d: [0.4,  3.6,  -12.4], c: [[2.3, 5.6]] },
-    { N: [-434.44, 756.05], S: [-429.76, 741.53], f: ["t",  "#4a5a40",  0.9], d: [11.7,  14.9,  -11.9], c: [[9.9, 13.1]] },
+    { N: [-429.76, 741.53], S: [-424.98, 726.7], f: ["s",  "#2f3236",  1.4,  "#a65a40",  0.5], d: [0.4,  3.6,  12.4] },
+    { N: [-434.44, 756.05], S: [-429.76, 741.53], f: ["t",  "#4a5a40",  0.9], d: [11.7,  14.9,  11.9] },
     { N: [-444.89, 773.37], S: [-434.44, 756.05], d: [0.4,  3.6,  6.9] },
     { N: [-451.69, 784.66], S: [-444.89, 773.37], d: [9.6,  12.8,  8.6] },
     { N: [-466.95, 809.81], S: [-458.48, 795.92], d: [12.7,  15.9,  14.9] },
     { N: [-475.33, 823.56], S: [-466.95, 809.81], f: ["s",  "#a65a40",  0.6] },
-    { N: [-483.72, 837.3], S: [-475.33, 823.56], f: ["s",  "#ecebe6",  1.0], d: [6.4,  9.6,  13.7], c: [[1.7, 5.1]] },
+    { N: [-483.72, 837.3], S: [-475.33, 823.56], f: ["s",  "#ecebe6",  1.0], d: [6.4,  9.6,  13.7] },
     { N: [-492.1, 851.05], S: [-483.72, 837.3], d: [6.5,  9.7,  7.4] },
     { N: [-371.6, 840.13], S: [-373.26, 861.16], f: ["s",  "#dcd6c6",  1.4] },
-    { N: [-500.48, 864.79], S: [-492.1, 851.05], f: ["s",  "#e6e5e0",  0.9], d: [6.4,  9.6,  9.2], c: [[0.3, 3.4]] },
+    { N: [-500.48, 864.79], S: [-492.1, 851.05], f: ["s",  "#e6e5e0",  0.9], d: [6.4,  9.6,  9.2] },
     { N: [-373.26, 861.16], S: [-374.61, 878.21], f: ["s",  "#e3e1da",  1.4] },
     { N: [-508.86, 878.54], S: [-500.48, 864.79], d: [12.5,  15.7,  5.8] },
     { N: [-374.61, 878.21], S: [-375.95, 895.27], f: ["s",  "#cfc6ae",  1.6] },
@@ -47425,7 +47426,9 @@ const handle = async (m, post) => {
       if (q.id === "yoga") return k.yoga ? show(q, "Namaste! Lovely to see you again. Breathe in\u2026 and out. Your yoga's in Emotes.", [["Namaste", () => {}]])
         : show(q, "Welcome to Little Village! Join the yoga class? You'll learn the moves.", [["Join the class", () => { yogaClass(q); return "keep"; }, "ok"], ["Another time", () => {}]]);
       if (q.id === "venky") return show(q, "Hello, hello! I'm Venky, from out the back of number 10. Lovely day for it. Would you like a chai?", [["Yes please", () => { toast("\u2615 Venky's masala chai: sweet, spicy and just right. You feel ready for anything.", 3500); }, "ok"], ["Another time", () => {}]]);
-      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Maybe later", () => {}]]);
+      // (booking isn't real yet: Ash, 25 December 2026, "have a book a real life music btn, if clicked say sorry Anna hasn't authorised this yet.
+      // Check back soon". Don't link it to a real booking until Anna has said yes)
+      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Book a real life music lesson", () => { toast("Sorry, Anna hasn't authorised this yet. Check back soon.", 5000, true); }], ["Maybe later", () => {}]]);
       if (q.id === "flick") { const S = TOWN_RIDES.moo.pigeon, at = T.car?.probe?.()?.pg || S;
         if (T.car?.where?.()?.kind === "pigeon" && k.wasPigeon) return show(q, `There you are, my beautiful boy! Tip: ${PIGEON_TIPS[Math.floor(Math.random() * PIGEON_TIPS.length)]} Here's your pigeon food. Pick what it does, one at a time.`, [["Coo, thanks Flick", () => {}]],
           pick(q, PIGEON_UPS, "pigeon", "pigeon", label => `🌾 ${label}! The pigeon food's doing its thing. Come back any time to swap.`));
