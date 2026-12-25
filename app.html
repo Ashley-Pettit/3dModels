@@ -20914,7 +20914,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -20955,9 +20955,9 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=12", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4623393a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=13", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4623393a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=12", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=a986a7c2", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=13", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=f4f2e812", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 2 m (Ash, 25 December 2026)
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
@@ -27149,6 +27149,7 @@ const handle = async (m, post) => {
     ["The childcare centre's car park and play area", "The crossing to the gate, the marked bays, bins behind the brick, and the big covered play area at the far end with a boat, swings and stepping stones", -60, -494, 2.279, -0.02],
     ["Gelato Alley, down the side of the cafe", "The south end of the Invy Cafe: the pale blue wall, the red gelato sign, the way in to Gelato Alley and the block building behind", -37.4, -469.6, 2.453, .08],
     ["The vacant block next to the cafe", "Temporary fence on its concrete feet, gravel, and two white containers at the back, where there was a lawn", -35, -433, 1.068, 0],
+    ["Footy and netball rest when you're away", "They're played and drawn within 180 m of the reserve now, not 260, and stop while you're on A'Beckett Street or high above. From here they're on; walk up to the shops and back and they carry on where they were", -190, -440, .9, -.05],
     ["Parked cars, simpler inside", "Each row of seats is one bench behind the glass, and what you couldn't see of the tyres is gone: over a third less trim to draw. Outside, and in any car you drive, they're the same", -143.5, -430.5, -.588, -.05],
     ["Less drawn for shadows", "Pickets, wires, handles and paving throw no shadow of their own now: a quarter less to draw for shadows round the shops. Walls, posts, awnings, trees and cars still do. The fence here used to leave faint stripes on the grass", -46, -300, 4.4, -.05],
     ["The Thirsty Camel, from your photos", "1A A'Beckett Street: the lime verandah with solar panels on it, a peaked parapet, a poster case each side of the doors, and fridges behind the glass. It was a flat front with a dark gap beside it", -117.5, -346.1, 2.654, 0.06],
@@ -27698,6 +27699,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Contact the agent from a for sale sign", "Tap the sign, close by. All 28 homes say who they're listed with, with a Call button, and Text, Email, Enquire or Website where that agent has them", 293.5, -713.7, -0.163, -0.04],
     ["Liberty's car park, from pictures", "Concrete all over, 18 bays round its gardens, yellow crossings, and ways in from Dexter Street, Ipswich Road and the drive-through's lane. It was 12 bays by rule. The 7-Eleven, with 14, and the Ampol, with two, are from Google's pictures now too", -863.5, -379.3, 2.1, -0.1],
     ["Mayfield Road's car park, by Snap Fitness", "19 bays, up both sides and outside the restaurant: it was eight and a garden. The yards behind the other shops are from pictures too: 11 bays behind a hedge on Wall Street, and the Mall's yard behind its cream fence", -38.8, -188.5, 3.083, -0.08],
     ["Behind 102 to 108 Beaudesert Road", "Three yards with palings between them, not one: the dentist's pale concrete with six bays and a yellow walkway, the accountants', and Little Village's, in from Pampas Street by a gate", -157.6, -483.3, 2.264, -0.12],
