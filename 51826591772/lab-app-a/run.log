@@ -1,1 +1,4 @@
 18:19:19.808 session, iOS 27.2 app
+18:26:04.114   FAILED none the page isn't ready: null
+18:26:20.909 == push {"ready":true,"h":"push","step":0,"alone":true,"claim":false,"hist":2,"scr":[402,874],"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
+18:26:32.892   page starts at [ 0, 62 ] screen 402 874
