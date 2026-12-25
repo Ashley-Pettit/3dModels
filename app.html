@@ -13474,7 +13474,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=cf1b9147", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=117", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=cf1b9147", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20947,7 +20947,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=15" : "moorooka-shops.mjs?v=9", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=16" : "moorooka-shops.mjs?v=9", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -20955,9 +20955,9 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=14", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=551167e8", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=15", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=551167e8", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=14", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=f4f2e812", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=15", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=f4f2e812", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 2 m (Ash, 25 December 2026)
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
@@ -21005,7 +21005,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=13", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=14", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -21020,10 +21020,10 @@ const handle = async (m, post) => {
       globalThis.anOwnStrip = says("gone"); globalThis.anOwnMedian = says("ownMedian"); globalThis.anNoShelter = says("noShelter"); globalThis.anOwnPath = says("ownPath"); globalThis.anOwnKerb = says("ownKerb"); globalThis.anOwnTree = says("ownTree"); globalThis.anOwnRing = stripAsset?.ownRing || null; globalThis.anOwnFront = !!stripAsset?.ownRing; globalThis.anShut = says("shut"); globalThis.anOwnWay = says("ownWay"); globalThis.anOwnFence = says("ownFence"); globalThis.anOwnStop = says("ownStop"); globalThis.anOwnMast = says("ownMast"); globalThis.anNoStroll = says("noStroll"); globalThis.anRails = ownMoo.some(a => a.rails) ? list => ownMoo.reduce((l, a) => a.rails?.(l) || l, list) : null; globalThis.anOwnGreen = says("ownGreen"); globalThis.anDeck = ownMoo.find(a => a.deck)?.deck || null; stripAsset?.place(MOO_FRONTS, MOO_LOCALS); for (const a of pieceAssets || []) a?.place?.(MOO_FRONTS, MOO_LOCALS);  // (the buildings the model leaves out: moorooka-strip.mjs draws them, and says where their fronts really stand)
       globalThis.anOwnClub = !!clubAsset; globalThis.anOwnRamp = !!yachtAsset;
       // (and no awning posts from it in front of Hotondo Homes to MK Thai on Ramsey Boulevard: their verandahs are level and stand on their own)
-      globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > 29.7 && t < 69 && o > -1 && o < 6; };
+      globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > (globalThis.anOwnRamsey ? -.5 : 29.7) && t < 69 && o > -1 && o < 6; };
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
-      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset;  // (and the path to where its front door used to be)
+      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey;  // (and the path to where its front door used to be)
       globalThis.anOutline = rodAsset?.outline || null;  // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
       globalThis.anOwnServo = globalThis.anOwnBowls = !!rodAsset;  // (and its made-up petrol station on the corner of Bayview Avenue: inverloch-bp.mjs has the real one)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
@@ -23425,7 +23425,7 @@ const handle = async (m, post) => {
         // view about a quarter less than the same tap does in Inverloch. Ash, 24 December 2026: "Apply the same pivot rules from Inverloch to moorooka")
         if (cfg.place === "moo" && !m.fov) m.fov = () => window.anCam?.fov || 60;
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
-        if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(), town: inv ? "Inverloch" : "Moorooka",
+        if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(), town: inv ? "Inverloch" : "Moorooka", bright: !inv,
           example: inv ? houseAsset && { go: () => T.startAt?.(houseAsset.FRONT) } : { link: townShareUrl("explore", { at: "-2059.1,-526.2,1.376,0.02" }, "inv") || "https://ashley-pettit.github.io/3dModels/inverloch/explore/?at=-2059.1,-526.2,1.376,0.02" } }); } catch (e) { T.sales = null; console.warn("Town model: the for sale signs could not be added", e); }
         if (artsAsset) try { T.art = artsAsset.install(T, m, cfg.place, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly }); } catch (e) { T.art = null; console.warn("Town model: the artists' names can't be shown", e); }
         if (houseAsset && m.addParts) try { T.openHouse = houseAsset.installOpenHouse(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { T.openHouse = null; console.warn("Inverloch: 1 Albatross Drive could not be added", e); }
@@ -27148,6 +27148,9 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["People playing bowls", "The bowls club's west green: four in whites on one rink, four there for barefoot bowls on the next. They roll the jack, then two bowls each that curl in as they slow, walk in for a look and bowl it all back. They're drawn within 200 m", 184.8, -142.8, -.348, -.05],
+    ["The Espy's sign, where you can read it", "A'Beckett Street: THE INVY ESPY was squashed flat on the wall behind the porch's roof. The real sign stands up over the porch, side on to the street, so you read it from up or down the road. From straight across you see its edge, as you do there", -84.0, -337.0, 2.034, 0.12],
+    ["Ramsey Boulevard's shops, redone", "From Street View of October 2025: Paradise Pizza, Mind Body Day Spa, Inverloch Fish & Chips and MK Thai under one long pale green verandah, with a charcoal brick top. Hotondo Homes is gone: the day spa has number 2 now. Click the spa to read about it", -88.6, -280.7, 1.301, 0.05],
+    ["The Espy's side on Ramsey Boulevard", "The green verandah with the big bistro and TAB signs isn't there in real life, so it's gone. It's a plain cream and mustard wall, with the sports bar's little porch and sign next to the shops", -75.3, -295.9, 1.002, 0.08],
     ["Six more for sale signs", "30 A'Beckett Street, a block of land by the shops. The others are at 27A Pier Road, 48 Cashin Street, 44 Lomandra Drive, 8 Capri Place and 8 Mangrove Drive: listings found on 25 December that had no sign. Go close and tap for the price, the listing and the agent", -371, -381, 0.925, -0.05],
     ["Inverloch Childcare, off Rod's photos", "Williams Street: the brick room with its steep roof, the porch with the name and the painted hands, the front yard with its fort and cubby bits, and the path in between the fence and the garden. It was a plain box", -33.5, -481.5, 1.958, 0.06],
     ["The childcare centre's car park and play area", "The crossing to the gate, the marked bays, bins behind the brick, and the big covered play area at the far end with a boat, swings and stepping stones", -60, -494, 2.279, -0.02],
@@ -27704,6 +27707,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["For sale signs in the agent's colours", "Charcoal is Atlas, navy Harcourts, orange Place, yellow Ray White, and so on: the sign, its card, and its pin from above (Layers, For sale). Here are REMAX's and one of Atlas's. They were all pink", -967.6, 406.0, 2.956, -0.04],
     ["The back of the vet, from Durack Street", "White weatherboards on a red base, the little porch over the back door, the slatted screen, the big blue bin and the lane into the car park. From Street View, October 2024, the newest there is", -252.3, -454.9, -0.913, 0.02],
     ["The car park under the childcare centre", "107 Beaudesert Road stands on columns, and you can walk or drive in under it off Durack Street, round, and back beside the vet. Past the first two rows, how it's laid out is a guess", -274.4, -458.3, -0.816, 0.00],
     ["Contact the agent from a for sale sign", "Tap the sign, close by. All 28 homes say who they're listed with, with a Call button, and Text, Email, Enquire or Website where that agent has them", 293.5, -713.7, -0.163, -0.04],
@@ -50557,7 +50561,7 @@ const handle = async (m, post) => {
       const roofQuads=[[W0,eaves[1],ridgeB,ridgeA,W1],[eaves[1],eaves[2],ridgeB],[eaves[2],eaves[3],ridgeB],[eaves[3],W3,W2,ridgeA,ridgeB],[W2,W1,ridgeA],[[0,0,6.8],[0,-3.37,8.08],[0,-9.5,8.08],[0,-13,6.8]]];
       for(const poly of roofQuads) for(let j=1;j<poly.length-1;j++) facet(poly[0],poly[j+1],poly[j]);
       hotel.solid(Wd/2,.18,2.06,Wd,4.32,.45,cream);
-      hotel.solid(Wd/2,.44,.66,Wd,1.34,.13,mustard);
+      hotel.solid(Wd/2,.44,.66,Wd-.06,1.34,.13,mustard);  // (3 cm short at each end: level with the wall's ends, it flickered at the corner)
       hotel.solid(Wd/2,.26,6.82,Wd+.5,.18,.72,0xd5d2bb);
       const sash=(front,s,out,y,w,h)=>{  // (not "window": that would hide the browser's own here)
         front.solid(s,out,y,w+.14,h+.12,.10,0x575c55);
@@ -50574,7 +50578,7 @@ const handle = async (m, post) => {
       for(const offset of [-1.56,1.56]) hotel.solid(door+offset,2.52,1.55,.14,3.1,.14,cream);
       hotel.solid(door,1.50,3.1,3.55,.16,2.74,cream);
       for(const sd of [-1,1]) hotel.solid(door+sd*.87,1.50,3.48,1.97,.12,2.74,iron,0,-sd*.41);
-      hotel.label(door,.55,4.09,2.32,.62,0);
+      if (!globalThis.anOwnRamsey) hotel.label(door,.55,4.09,2.32,.62,0);  // (its real sign stands up over the porch: inverloch-ramsey.mjs)
       // The return verandah between A'Beckett and Ramsey, as in Street View (October 2025, looked at again 20 December 2026: Ash, "Use
       // street view to fix", of its corner drawn as a thick grey canopy on heavy blocks): slim square piers, a little wider at the foot,
       // from the ground up past the balcony; between them the balcony's solid cream wall, its top dipping in a shallow curve from pier
@@ -51238,6 +51242,7 @@ const handle = async (m, post) => {
         if (Math.abs(k) >= 6) return null;  // (no wall of the model's near it: nothing to put it on)
         for (let t = k - 0.25; t < k; t += 0.05) if (!solid(x + nx * t, z + nz * t)) { k = t; break; }  // (to 5 cm, so its face sits on the wall)
         return k; };
+      if (globalThis.anOwnRamsey) ROWS.shift();  // (Ramsey Boulevard's shops and the pub's side: inverloch-ramsey.mjs has the real ones. The list above is only for when that can't load)
       const rowShops = ROWS.flatMap(([[ax, az], [bx, bz], [nx, nz], bays, top, row]) => { const L = Math.hypot(bx - ax, bz - az), a = Math.atan2(nx, nz);
         // one distance out for the whole wall (the furthest any bay's middle finds it), so the row's fronts stand in one line
         const ks = bays.map(([t0, t1]) => onWall(ax + (bx - ax) * (t0 + t1) / 2 / L, az + (bz - az) * (t0 + t1) / 2 / L, nx, nz)).filter(k => k != null); if (!ks.length) return [];
