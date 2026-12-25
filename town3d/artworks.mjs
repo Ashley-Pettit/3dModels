@@ -28,14 +28,21 @@ export const INVERLOCH = [
   { title: "The Community House's seaside mural", by: "more than 600 local school children", about: "From Inverloch and Kongwak, over about three years.", from: WALLS, sides: [side([-180.4, -398.85], [-178.5, -410.79], 0, 4.4)] },
   { title: "The skate park's murals", by: "Tom Murray-White and Rohan Manhal, with local school children", about: "Painted together at the Mural Jam in 2015.", from: WALLS, sides: [side([-191.186, -444.448], [-229.115, -450.253], 0, 3.1), side([-183.66, -440.514], [-187.249, -441.063], .7, 3.5)] },
   { title: "The Birdseat", by: "Colin Suggett", about: "A sculpture you can sit on, outside the Bunurong Environment Centre.", from: "https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art", sides: [side([-85.525, -272.212], [-87.034, -270.095], 0, 1.7)], },
+  // the environment centre's wall to the street: the fish, the big mangrove and the leaves round the corner are all the one work
+  // (so is the low green wall between them, but the Birdseat stands in front of that, and a tap there is on the Birdseat)
+  { title: "The Mangrove Mural", by: "local students, with art teacher Sarah Reark", about: "Outside the Bunurong Environment Centre: a flowering 100-year-old mangrove, and the fish, crabs and birds that live round it.", from: "https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art",
+    sides: [side([-83.658, -273.886], [-84.819, -272.258], 0, 1.45), side([-86.967, -269.245], [-89.87, -265.174], 0, 1.05), side([-82.52, -275.224], [-83.334, -275.805], 0, 1)] },
 ];
-// the painted signal box by the crossing outside 139 Beaudesert Road
+// the painted signal box by the crossing outside 139 Beaudesert Road. The other painted boxes are drawn in moorooka-boxes.mjs, which says who made each (its `art`, [from, to, low, high] a side)
 const P = (x, o) => [-97.6 - .541859 * x + .840469 * o, -165.7 - .840469 * x - .541859 * o];
 export const MOOROOKA = [
   { title: "Cooktown Orchid", by: "Elise McKenzie", about: "A painted traffic signal box. The orchid is Queensland's floral emblem.", from: "https://brisdailyphoto.blogspot.com/2011/08/traffic-stopping-art-number-55.html",
     sides: [[131.45, 2.9, 132.35, 2.9], [132.35, 2.9, 132.35, 2.2], [132.35, 2.2, 131.45, 2.2], [131.45, 2.2, 131.45, 2.9]].map(([x0, o0, x1, o1]) => side(P(x0, o0), P(x1, o1), 0, 1.5)) },
 ];
 export const LISTS = { inv: INVERLOCH, moo: MOOROOKA };
+
+// one from a piece, its sides made up as these are
+export const sided = art => ({ ...art, sides: art.sides.map(s => side(...s)) });
 
 // how far someone standing at x, z is from a side of one, along the ground
 export const off = (s, x, z) => { const t = Math.max(0, Math.min(s.l, (x - s.a[0]) * s.X[0] + (z - s.a[1]) * s.X[1])); return Math.hypot(x - s.a[0] - s.X[0] * t, z - s.a[1] - s.X[1] * t); };
@@ -64,7 +71,7 @@ const CSS = `
 
 // root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly). It listens for nothing itself: Explore's own click and tap ask tapAt
 export function install(T, m, place, { root, canvas, fly }) {
-  const list = LISTS[place] || [], A = { list, art: null, dead: false }, floor = (x, z) => m.groundAt(x, z);
+  const list = [...LISTS[place] || [], ...(T.pieces || []).flatMap(p => p.art || []).map(sided)], A = { list, art: null, dead: false }, floor = (x, z) => m.groundAt(x, z);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const style = el("style", "", CSS), card = el("div", "bs-art"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, far = art => { const F = fly(); return F ? away(art, F.pos.x, F.pos.z) : Infinity; };
