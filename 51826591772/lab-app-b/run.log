@@ -1,3 +1,5 @@
 18:17:12.123 session, iOS 27.2 app
 18:23:25.529 == late {"ready":true,"h":"late","step":1,"alone":true,"claim":false,"hist":3,"scr":[402,874],"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
 18:23:47.758   page starts at [ 0, 62 ] screen 402 874
+18:26:47.426    CANCEL {"h":"late","mode":"app","where":"bottom","x":84,"fromEdge":4,"d":"U","start":[84,808,"BODY"],"cancel":441,"moves":24,"end":false,"nav":[],"err":null}
+18:26:50.718    CANCEL {"h":"late","mode":"app","where":"bottom","x":84,"fromEdge":4,"d":"R","start":[84,808,"BODY"],"cancel":102,"moves":4,"end":false,"nav":[],"err":null}
