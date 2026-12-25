@@ -5363,6 +5363,28 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: lighter trim on the parked cars (25 December 2026)
+
+Ash, of the same list: 3, "Simplify the trim on close-up cars". `apply_trim` in `tools/lidar/model_lidar.py` (model `?v=48`): each row of seats is one bench with a back and headrests, the box of dials is gone, and so is the half of each tyre's
+tread that's up inside the wheel arch. 304 triangles to 178 for a sedan. Body, glass, wheels, lights and window frames are the same, and so is the size you bump into. A car you drive, or in traffic, is whole. In the shops at Medium: 94,000
+triangles of trim a frame before, 58,000 now. Test: `tools/test-inverloch-car-trim.mjs`.
+
+## Inverloch: small things throw no shadow (25 December 2026)
+
+Ash asked what's heavy in Inverloch, then "Do 1 3 4", 1 being "Stop small hand-built bits casting shadows". What the app adds was 228,000 of the 371,000 triangles drawn a second time for shadows.
+
+- **`apply_cast`** in `tools/lidar/model_lidar.py` (model `?v=47`): in each block, a run of joined up triangles under 70 cm across, a bar under about 10 cm wide (a flat strip under 20) and whatever lies within 40 cm of the bare ground
+  (paving, paths, kerbs) go to the end, once, as it's made. The sun's pass stops short of them (`drawRange`, in `onBeforeShadow`). A point of the shadows' picture is 10.7 cm at Medium, so they left specks at most.
+- No more pieces to draw, no more memory, no new shader, and nothing happens mid-game. The things themselves look the same.
+- **Left alone:** anything with an `onMesh`, and *Ultra with high quality shadows* (`anFineShadow`).
+
+| Medium, phone size, average of 9 views in the shops | before | now |
+|---|---|---|
+| triangles drawn for shadows | 371,000 | 274,000 |
+| of them, what the app adds | 228,000 | 130,000 |
+
+Gone if you look for it: the faint shadow of a picket fence, and of a string of lights. Test: `tools/test-inverloch-cast.mjs`.
+
 ## Inverloch: the wheelie bins (24 December 2026)
 
 Ash: "Check the bin colours are correct for Inverloch", "Also bins are inside the concrete in places". Bass Coast Shire has three: dark green with a red lid (landfill), a yellow lid (recycling) and a green lid (food and
@@ -6081,8 +6103,8 @@ the real inside of this house." It's **1 Albatross Drive**, the example of a hou
   cameras or locks. The outside is the house's own, as seen from the street, so its windows and outside doors are where they are. The sign (`SIGN`) hangs in the entry and again straight ahead of the front door.
   Its card says it's the example (`T.openHouse.address`). **If it sells,** take it off `sales.csv` as usual; a test then says so. Take the word off the card with it, and the OPEN board.
 - **Contacting the agent** (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent"): Call, Text (a mobile), Email or Enquire, and Website, under who it's listed with. `CONTACTS` in
-  `inverloch-sales.mjs`, by agency, with `OWN` for a listing whose agent is someone else. Office details where there are any, no names, nothing for a private seller. Moorooka's list doesn't say who each is with, so
-  its cards have the listing only.
+  `inverloch-sales.mjs`, by agency, with `OWN` for a listing whose agent is someone else. Office details where there are any, no names, nothing for a private seller. Moorooka's
+  cards have them too, since later that day.
 - **The two offers on every for sale sign's card** (`inverloch-sales.mjs`, so Moorooka's signs too). Ash: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers
   email to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority." The first goes to the front of the example house (in Moorooka it opens Inverloch there). The second asks owner or licensed
   agent, a name, the agency and licence number, and a tick for the declaration that authorises **the real house, inside and out** (Ash: "If they authorise we will make the real house"), then opens the person's own email app with it all written (`email`). **They press Send:** the site has no server that can send email, and nothing
@@ -6308,13 +6330,22 @@ Ash: "Add Andy the mechanic a vendor out the front of the mechanic near the post
 
 - **Where:** `T.invMechanic` in `app.html`, beside `T.invPostie`: out the front of L.A. Auto Service, 66 Dixon Street, on the gravel between its parked cars and the street. He's 8 m in from the street's edge, so nobody driving past
   sets him talking, and over 6 m from the parked cars, so Get in the car doesn't come up while you're with him (on a phone it sat on the edge of his card).
-- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both. `hi` is what he says first.
+- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both.
+- **What he says first** (Ash, the same morning: "Make this better, talk about Andy the real mechanic here, then offer to upgrade your car"): `T.invWorkshop`, then the offer, and the five upgrades only once you say yes. It holds only what
+  the business lists about itself (name, address, trade and the number on its shop card). Nothing's been made up about the man: anything more comes from Ash or Andy.
 - **Your pick is kept on the device** (`an3d-perks`, `car`), so it's on your car in either town at the same address. A town with an address of its own (inverloch.prime3d.au) keeps its own.
 - **In a car:** pull up beside him, as in Moorooka. Rescue 31 and the fire truck count as cars too, as the upgrades work on them.
 - **`lift`** on a local is how far what's laid where they stand is over the land: his gravel is 9 cm.
 - **Kept light:** one more person, three small pieces, drawn only within 260 m. Nothing more loads, and nothing new listens.
 
 Tests: `tools/test-inverloch-andy.mjs`. Tried on foot and in a car, Rescue 31 and the fire truck, in a browser at desktop and phone size; not on a phone.
+
+## The postie's letter card, and no photo button (25 December 2026)
+
+- **The letter card** (Ash, a picture of it on his iPhone: "Fix"): Send it and Close sat over the bottom half of the letter. The card (`.bs-letter`) runs down to just above the sticks now, as the mechanic's list does, and only the ×
+  closes it. In every town, and the beta.
+- **A local's name tag hides while their card is open**, as the card says who's talking and the tag slid under the buttons at the top.
+- **Save antialiased photo is gone** from Settings > Ultra effects (Ash: "Remove save anti photo"). The model's `captureStill` is still in the bundle, with nothing calling it.
 
 ## The locals stand on the paving, in their own clothes (25 December 2026)
 
@@ -6678,8 +6709,13 @@ made-up sign.
 Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copied) with Moorooka's own list. Pressing **For sale** in Layers puts the pins up. No detail is put on the houses (a list with no
 `houses` gets none) and there's no house to walk into: Ash hasn't picked one.
 
-- **The list** is `tools/moorooka/sales.csv`: 28 homes, each with its address, its price as listed, its link and the day it was checked. Every listing page was opened on 24 December 2026, on Homely, Domain,
+- **The list** is `tools/moorooka/sales.csv`: 28 homes, each with its address, its price as listed, its link, the day it was checked and the agency it's listed with. Every listing page was opened on 24 December 2026, on Homely, Domain,
   Harcourts' and Ray White Moorooka's own pages. realestate.com.au doesn't let itself be read this way, so a home that's only there is missing.
+- **Contacting the agent** (Ash, 25 December 2026: yes to "look up the agents for Moorooka's 28 homes and add the same buttons there"): the same buttons as Inverloch's, from the same `CONTACTS`. 17 agencies, read
+  off each listing, and their numbers off their own office pages that day. Seven had no office page that could be read (Mark Ward Property, Property Network Salisbury, Torres Property, REMAX HRG, Base Property
+  Group, Stalwart and Q Realty), so theirs is the mobile on the listing or their site. The signs and pins are still pink: none of these agencies has a line in `AGENCIES`, and the drawing has no room for a look each.
+- **A card that's just come up can't be pressed for 0.4 s** (`SETTLE`, both towns). It opens as the finger lifts, and the phone's click came just after, on whatever was under the finger by then: at 28 Millicent
+  Street one tap opened the card and pressed "Make this house high res". It could as well have been Call.
 - **Homely keeps old listings.** It still showed one home that had sold nine months before and one withdrawn just as long ago. One that's only on Homely and isn't new needs a second page that agrees.
 - **Left out on purpose:** anything under offer, off-market or not on the market yet, land with no home on it, a house and land package with no address, and one listing that nothing newer backed up.
   Homes that aren't for sale aren't named here or in the files.
@@ -6829,19 +6865,35 @@ Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've
 
 ## Moorooka: car parks with bays, kerbs and a way in (25 December 2026)
 
-Twelve car parks people use were bare asphalt, some with cars standing about on it. `tools/moorooka/lots.py` lays them out and checks them, and `moorooka-lots.mjs` draws them: one thing to draw each, no pictures, 14,202 triangles in all on a computer's ground.
+Twelve car parks people use were bare asphalt, some with cars standing about on it. `tools/moorooka/lots.py` lays them out and checks them, and `moorooka-lots.mjs` draws them: one thing to draw each, no pictures, 17,274 triangles in all on a computer's ground and 13,340 on a phone's.
 
-- **Change one in the tool, not in the piece.** `python3 tools/moorooka/lots.py` works them out and writes the numbers into the piece, `--plan <folder>` draws each from above, `--check` only looks. It stops with a list if a bay is off the asphalt, or in a garden, a building, a fence, a tree, a canopy's post, somebody who stands there or another bay; if there's less than 5.8 m to drive in behind one; or if a car can't get to it from the street.
-- **Then the cars:** `python3 tools/moorooka/lots.py --cars`, then `python3 tools/moorooka/versions.py`. The town's own parked cars (`town.json`) go in the bays: 20 moved, and 40 were added at the end of the list. It never takes one out, as a car's look goes by its place in the list. Run it again after anything else moves cars; if nothing has, it changes nothing.
-- **From a picture:** the chemist's (114 to 120 Beaudesert Road) and Moorooka Square's Lyon Street side, from Google's view from straight above laid over the survey's walls. It's marked 2026 but doesn't say when it was taken: before the clinics' wing was built. The accessible bays, the chemist's wheel stops, and the Square's slanted row, raised path, crossing and one-way arrow are all in it. How far west the slanted row goes is a guess: it's in the shade there. **The ward office** (122 Beaudesert Road) is from it too: the pale concrete, the way in at its south end, and one bay's two lines, nose to the road. The second bay, by the palms, is a guess, and no accessible one can be made out.
-- **By rule, as no picture we have shows their bays:** Ampol (345 Beaudesert Road), the 7-Eleven (841 Ipswich Road), Liberty and Subway (1029 Ipswich Road), 102 to 108 Beaudesert Road, Snap Fitness (off Mayfield Road), and the yards behind 148 to 160, 182 to 190, Moorooka Mall and the Willow Hotel. The asphalt's edge, the buildings, the canopies and the ways in are the ground pictures' and the survey's. **The bays, the gardens and which bay is accessible are guesses:** 2.6 by 5.4 m along the edges (6.2 by 2.3 where they're end to end), the accessible one near a door, and none in the four yards. Check them against a picture before trusting them.
-- **102 to 108 is entered off Beaudesert Road,** by the three drives between the buildings. Street View had a fence all along their Pampas Street side (`MOO_LITE`). You go straight through front fences in the game, so driving in doesn't show one that's across a way in. The tool does. **Behind 182 to 190** is the same: a hedge runs down Wall Street's side, so the way in is its south end.
-- **The lines already in the ground pictures** (35 of them, at the chemist's and the Square) are used as they are, and only the missing ones are drawn. They're not quite where the picture has them: 13 at the chemist's belong 0.9 m nearer the shops and 0.85 m further south, and the Square's belong about 2 m nearer Lyon Street. If the ground is painted again, move them and run the tool.
-- **A servo's canopy** has a flat slab under it in the model, up to 20 cm over the ground in places and under it in others. The concrete here goes over the top of whichever's higher, with a ramp half a metre wide all round, so you walk and drive over its edge. The canopies' posts are solid now.
-- **A phone's ground and a computer's are up to 30 cm different** (a 10 m grid and a 5 m one), so it's all drawn again when the ground is swapped, and only then.
-- **Concrete laid here** (a crossing, or the ward office's forecourt) is 3 cm up: you stand on it and the paint goes on top, but the town's own parked cars don't know it's there, so their tyres are 3 cm into it. Stop a crossing at the back of the road's kerb, and put it in `LAID` in `kerb_drops.py`, which lowers the kerb. The ward office's, Snap Fitness's and two ways in over a footpath (the chemist's, and behind 148 to 160) are there now.
-- **Good already, and left alone:** Moorooka Central, the Square's west side with the hotrod, and the yard under the clinics. Behind 193 to 205 there's nothing left to lay out: the shed as it's drawn now covers it. The vet and the childcare centre aren't done.
-- Test: `tools/test-inverloch-moorooka-lots.mjs` (every bay clear, every car straight in one, nothing sunk in the ground, no flicker).
+- **Change one in the tool, not in the piece.** `python3 tools/moorooka/lots.py` works them out and writes the numbers into the piece, `--plan <folder>` draws each from above with where a car can go tinted, `--check` only looks. It stops with a list if a bay is off sealed ground, or in a garden, a hedge, a building, a fence, a tree, a canopy's post, somebody who stands there or another bay; if there's less room behind one than there should be; or if a car can't get to it from the street.
+- **Then, in this order:** `lots.py --cars`, `kerb_drops.py --write` (if a way in moved: its `LAID` has the crossings laid here), `tidy_things.py --write`, `versions.py`. `--cars` puts the town's own parked cars (`town.json`) in the bays: each row gets as many as its `fill`, from the ones round it first, then from a car park that has too many, and only then new ones on the end of the list. It never takes one out, as a car's look goes by its place in the list. If nothing's changed, it changes nothing.
+- **All of it is laid out from pictures now.** Ten were by rule at first. Google's view from straight above, at its closest, was laid over the survey's walls (it's marked 2026, with no date for when it was taken), with Street View beside it. Where each part comes from, and what's a guess, is over it in the tool.
+
+  | Car park | Street View | What's there |
+  |---|---|---|
+  | Liberty and Subway, 1029 Ipswich Road | Aug 2026, side streets Oct 2024 | 18 bays; in from Dexter Street, Ipswich Road and the lane off Michlin Street |
+  | 7-Eleven, 841 Ipswich Road | South Street Sep 2026, Ipswich Road Sep 2024 | 14 bays; in from South Street and twice from Ipswich Road |
+  | Ampol, 345 Beaudesert Road | May and Oct 2024 | two long bays end to end; in from both roads |
+  | 102 to 108 Beaudesert Road | Sep 2026, Pampas Street May 2024 | three yards with palings between; the dentist's has six bays and an accessible one out the front |
+  | The ward office, 122 Beaudesert Road | Sep 2026 | five bays: two to the road, and three to the wall, two of them accessible with a striped strip between |
+  | Snap Fitness and the restaurant, off Mayfield Road | May 2024 | 19 bays |
+  | Behind 182 to 190, off Wall Street | May 2024 | 11 bays behind a hedge in blocks; in at the north end |
+  | Behind 148 to 160, off Wall Street | May 2024 | two yards; two slanted bays |
+  | Behind Moorooka Mall | May 2024 | two yards, nothing painted but the loading bay's yellow lines |
+  | Behind the Willow Hotel | May 2024 | room for three, nothing painted |
+  | The chemist's; Moorooka Square's Lyon Street side | not used | as before: they agree with the closer view |
+
+- **Guesses:** the plants; the westernmost bay by Dexter Street, under a tree; how long the slanted bays behind 148 are, in a wall's shadow; the striped strip between the ward office's accessible bays; where the way in to the Mall's first yard runs, in deep shade; and how far west the Square's slanted row goes.
+- **The town's ground is wrong in places** by a few metres, so concrete or bitumen is laid over it here (`slabs`, `tar`), 3 cm up: grass over the 7-Eleven's South Street side and Liberty's edges, the Ampol's Beaudesert Road crossing 7 m too far north, and ways in that aren't there at the 7-Eleven's corner, by Liberty's steps on Michlin Street and at the south end behind 182 to 190. Those have a garden or a footpath across them now. If the ground's painted again, put those right in it, and take what's laid here off. You stand on what's laid and the paint goes on top, but the parked cars don't know it's there, so their tyres are 3 cm into it.
+- **Cut along the ground's creases.** The ground is flat in each half of a square of a 5 m grid (10 m on a phone). `GROUND` has that grid, and each panel is cut along it first, so it lies flat and there are far fewer pieces. The tool knits the panels together (`knit`), so no dark line shows between two. If the model's grid ever changes, run the tool: a test compares the two.
+- **A servo's canopy** has a flat slab under it in the model, up to 20 cm over the ground in places and under it in others. The concrete here goes over the top of whichever's higher, with a ramp half a metre wide down to the yard. It's one surface with the yard's (`L.high`).
+- **The fences round them** are in `MOO_LITE` (`app.html`), after "round and between the car parks", with the town's other front fences. Little Village has railings and a gate on Pampas Street, and no drive to Beaudesert Road. The hedge on Wall Street ran through the noses of the bays: it's in the piece now, in blocks, where it is.
+- **Not drawn:** the Willow's weatherboard shed, the container and shed behind 148, the 7-Eleven's hire trailers and its air and water, and the grass behind 102. The model stands a canopy's posts round the whole box of its outline (`anCanopy`), so three stand in the open at the Ampol and the 7-Eleven, where the roof is an L.
+- **The lines already in the ground pictures** (35 of them, at the chemist's and the Square) are used as they are, and only the missing ones are drawn. They're not quite where the picture has them: 13 at the chemist's belong 0.9 m nearer the shops and 0.85 m further south, and the Square's belong about 2 m nearer Lyon Street.
+- **Good already, and left alone:** Moorooka Central, the Square's west side with the hotrod, and the yard under the clinics. Behind 193 to 205 there's nothing left to lay out: the shed as it's drawn now covers it.
+- Test: `tools/test-inverloch-moorooka-lots.mjs` (every bay clear, every car straight in one, nothing sunk in the ground, no flicker, no gaps between panels, the grid the model's).
 
 ## Moorooka: kerbs that drop at the driveways (25 December 2026)
 
@@ -6959,3 +7011,15 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   three Street View pictures' bearings cross: September 2026, but June 2022 and October 2024 for the ironbark one, as nothing newer shows it. The pictures are our own. A piece gives its artworks back as `art`.
 - **Cafes:** no mural with a named artist was found on one in Moorooka. If there is one, put it in `MOOROOKA`.
 - Tests: `tools/test-inverloch-artworks.mjs`, `tools/test-inverloch-moorooka-boxes.mjs`.
+
+## Moorooka: what's using the memory, and closed towns that stayed (25 December 2026)
+
+Ash: "do a memory check of moorooka. What is using memory ... Look for memory leaks". Weighed in Chrome and in Safari's engine on Linux, with no graphics chip, never on his iPhone. The whole of it
+was in the pull request that added this.
+
+- **A town that starts again used to keep the whole old one** (Settings > Reopen, or a phone taking its graphics back): about 600 MB more each time at phone size, and it never stopped. `townLetGo`, at the end of
+  `townModelOff`, now takes the town's things off Explore's own buttons, `BS`, `BS.fly` and `window`. **Put something of a town's on any of those and it has to come off there, or in that part's own `dispose`**: one
+  leftover button is enough to hold all of it, because its press can see the whole town.
+- **To check:** `node tools/memory/reopen.cjs webkit` and `chromium` (how is at the top of the file). It opens a town, starts it again in the same page and ends with an error if the old one's still held.
+  Try both: they don't let go of the same things. `tools/test-inverloch-moorooka-closing.mjs` looks at the code for the same.
+- **What's big**, at phone size on Medium, after going round town: MORE TO COME
