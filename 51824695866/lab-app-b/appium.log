@@ -427,3 +427,5 @@
 [3613fb07][BaseDriver] Unsubscribing 3a2e7bbf-98de-4406-bfff-4f77bb5b89de from topic 'xcuitest:sessionUdidClaimed'
 [3613fb07][XCUITestDriver@3a2e] Releasing connections for F852F897-E237-4900-A00E-504F5C61EED1 device on any port number
 [3613fb07][XCUITestDriver@3a2e] Found cached connections to release: ["F852F897-E237-4900-A00E-504F5C61EED1:8100","F852F897-E237-4900-A00E-504F5C61EED1:9100"]
+[3613fb07][AppiumDriver@0d6f] Removing session 3613fb07-b66f-4c27-b9ca-5c5bd2841f57 from our master session list
+[3613fb07][HTTP] <-- DELETE /session/3613fb07-b66f-4c27-b9ca-5c5bd2841f57 200 95 ms - 14
