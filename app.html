@@ -20897,7 +20897,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -27122,6 +27122,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Scouts round the fire", "Outside the scout hall on Reilly Street: three toast marshmallows, two sit on the log, and their leader in the big hat waves when you walk up", -146.3, -573.03, .952, -.1],
     ["The postie stands on the asphalt, facing the street", "By the Post Office's door, 68 Dixon Street. He was 17 cm down in it, and faced the wall till you were close", -1151, -607.5, 0.052, -0.08],
     ["The primary school's name, tidied up", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL is one steel all the way along, evenly spaced, with no letter folded round a bend, and it stays sharp up close. The wall behind it is one piece, and the little pine doesn't cover it", -160.8, -640.8, -.45, -.02],
     ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
@@ -27654,6 +27655,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Anna: book a real life music lesson", "Anna, the violin teacher, talks to you here. Tap Book a real life music lesson: it says she hasn't authorised it yet, check back soon", -131.83, -268.71, -1.025, -0.05],
     ["Shirley's grey bun, and everyone's own look", "By the post office. Made in Africa wears kente cloth, A La Mode Hair has a red bun, Amina and Billy Thorpe have long black hair, and Tom Price and Chris Wallin have gone grey. They all had the same short brown hair, and Made in Africa a plain shirt", -204.3, -332.6, 1.705, -0.08],
     ["The pharmacist stands on the paving", "Outside TerryWhite Chemmart. It was laid 30 cm higher when the row was redone, and the pharmacist was down in it to the shins. All the locals stand on whatever you'd stand on now, so it won't happen again", -165.9, -412.4, -1.377, -0.08],
     ["Hours and phone numbers on 78 more shops", "Tap The Cheesecake Shop here for its hours and phone number, from its own site. 161 shops have hours or a number now. Try the post office, Floss & Gloss, Zeitoon or The Willow", -162.7, -400.3, -1.513, 0.08],
@@ -70658,7 +70660,9 @@ float anNoise(vec2 p) {
       if (q.id === "yoga") return k.yoga ? show(q, "Namaste! Lovely to see you again. Breathe in\u2026 and out. Your yoga's in Emotes.", [["Namaste", () => {}]])
         : show(q, "Welcome to Little Village! Join the yoga class? You'll learn the moves.", [["Join the class", () => { yogaClass(q); return "keep"; }, "ok"], ["Another time", () => {}]]);
       if (q.id === "venky") return show(q, "Hello, hello! I'm Venky, from out the back of number 10. Lovely day for it. Would you like a chai?", [["Yes please", () => { toast("\u2615 Venky's masala chai: sweet, spicy and just right. You feel ready for anything.", 3500); }, "ok"], ["Another time", () => {}]]);
-      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Maybe later", () => {}]]);
+      // (booking isn't real yet: Ash, 25 December 2026, "have a book a real life music btn, if clicked say sorry Anna hasn't authorised this yet.
+      // Check back soon". Don't link it to a real booking until Anna has said yes)
+      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Book a real life music lesson", () => { toast("Sorry, Anna hasn't authorised this yet. Check back soon.", 5000, true); }], ["Maybe later", () => {}]]);
       if (q.id === "flick") { const S = TOWN_RIDES.moo.pigeon, at = T.car?.probe?.()?.pg || S;
         if (T.car?.where?.()?.kind === "pigeon" && k.wasPigeon) return show(q, `There you are, my beautiful boy! Tip: ${PIGEON_TIPS[Math.floor(Math.random() * PIGEON_TIPS.length)]} Here's your pigeon food. Pick what it does, one at a time.`, [["Coo, thanks Flick", () => {}]],
           pick(q, PIGEON_UPS, "pigeon", "pigeon", label => `🌾 ${label}! The pigeon food's doing its thing. Come back any time to swap.`));
@@ -83464,7 +83468,7 @@ float anNoise(vec2 p) {
     // app is updating, can you show a player. Sorry the map just updated, one second whilst we reload. And spawn them back where they were")
     if (BS.fly && !townQuiet()) return;
     if (!newBuild) try {
-      const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}`, { cache: "no-store" })).json();
+      const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}&g=1`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
     // In a town, no reload in the middle of a game at all now: the new version waits for your next visit, opening the page again or coming

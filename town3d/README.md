@@ -107,7 +107,13 @@ Ash's iPhone closed Inverloch, then opened a 17-day-old copy of the page (`bd456
 (`checkBuild`) did hear of the newer version, but the town was open by then, and a town never reloads mid-game. So a small script at the top of
 each page (`STALE_GUARD` in `build.py`) asks `version.json` straight away and goes to the live page if that was built later (`at`, and the
 `an-at` meta). It acts only while the loading screen is up, once for each version, and keeps the rest of the address (an invite link). `sw.js` tries the
-live page before its saved copy even when the phone says it's offline. Where the phone kept the old copy isn't known.
+live page before its saved copy even when the phone says it's offline.
+
+**Where the old copy comes from (25 December 2026, Ash: "Y loading old model occasionally?").** The iPhone's own browser store. WebKit "never
+revalidate[s] in the case of a history navigation" (`NetworkCache.cpp`): a tab the phone closed and reopens gets the page it kept, whatever its age. Copies
+kept before 24 December have no `STALE_GUARD`, so they stayed old. `sw.js` (`rescue`) now sends those to the live page: every page asks `version.json` with
+`&g=1`, so one asking without it while its model loads is an old copy. **Keep the `&g=1` on every `version.json` a page asks for**, or that page is
+taken for an old one and loads twice.
 
 ## Moorooka close up
 
@@ -6114,6 +6120,8 @@ Keep it low memory", then "They don't need to play properly".
 - **Two kids at the skate park next door** (Ash, 25 December 2026: "Add a couple of kids staking at stake park. Keep simple for memory"): `inverloch-skaters.mjs`, put in by the same file. Each rolls to and fro on one line between two ramps, as fast as the height it has left
   to climb allows (`KIDS`: `E` is how high it has the speed for). The ramps' heights are read once, as the town opens, off what you'd walk on (`lane`, 860 spots, about 20 ms on a computer without a graphics chip). About 72 KB, six draws, no pictures, no listeners; worked out 30
   times a second within 150 m. In helmets and plain clothes, and nobody in particular. They go through you: nothing about them is solid.
+- **Scouts round the fire** (`inverloch-campfire.mjs`; Ash, 25 December 2026: "Add scouts near the scout hall"): five scouts and their leader at the pit the hall's own file draws, made and drawn the same way as the skating kids, and only worked
+  out with you within 90 m. Three toast marshmallows, two sit on the log, and the leader waves once you're within 9 m. No badges or emblems. Guesses: the scarf's colours, and the fire (Rod's photos have an empty pit).
 - **The plane** isn't on the oval any more (Ash, the same day: "move the plane off the footy field, somewhere else that makes sense near the town"). It's in the farm paddock across Bass Highway, at (17.5, -1332),
   the nearest open country to the shops: clear for 380 m ahead of it, rising 1 in 100. The oval is off the golden plane's and helicopter's random spots too (`roam`; the paddock behind has it), and the players
   no longer go round where it stood.
