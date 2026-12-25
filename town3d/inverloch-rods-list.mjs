@@ -9,7 +9,7 @@ import * as bp from "./inverloch-bp.mjs?v=6";
 import * as bowls from "./inverloch-bowls.mjs?v=5";
 import * as yacht from "./inverloch-yacht.mjs?v=5";
 import * as scouts from "./inverloch-scouts.mjs?v=5";
-import * as cfa from "./inverloch-cfa.mjs?v=5";
+import * as cfa from "./inverloch-cfa.mjs?v=6";
 import * as arcade from "./inverloch-arcade-front.mjs?v=3";
 import * as netball from "./inverloch-netball.mjs?v=3";
 import * as shop from "./inverloch-bottle-shop.mjs?v=1";
@@ -17,8 +17,9 @@ import * as skate from "./inverloch-skate-corner.mjs?v=3";
 import * as ramsey from "./inverloch-ramsey.mjs?v=1";
 import * as childcare from "./inverloch-childcare.mjs?v=1";
 import * as almare from "./inverloch-almare.mjs?v=1";
+import * as rsl from "./inverloch-rsl.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
