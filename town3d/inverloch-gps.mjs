@@ -54,7 +54,7 @@ export const PLACES = [
   p(PARK, "Dog off-leash reserve, Outrigger Drive", "Dogs can run here", -2051, 212, "dog park dogs off leash"),
   p(PARK, "Dog off-leash reserve, Queenscliff Drive", "Dogs can run here", -2044, -393, "dog park dogs off leash"),
 
-  p(HELP, "The police station", "Bayview Avenue", -254, -653, "police cops 000", { is: ["police station · public forecourt"], look: [-263, -643, -.87] }),
+  p(HELP, "The police station", "Bayview Avenue", -251.5, -654.5, "police cops 000", { look: [-253.3, -655.5, -1.19] }),
   p(HELP, "The fire station", "Inverloch CFA, 28 A'Beckett Street", -359.5, -384, "cfa fire brigade truck 000", { look: [-360.5, -375.8, -.12] }),
   p(HELP, "Inverloch Primary School", "Bayview Avenue", -163, -678, "school", { is: ["primary school"] }),
   p(HELP, "Inverloch Kindergarten", "2 Edgar Street", -235, -705, "kinder preschool school"),

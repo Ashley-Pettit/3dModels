@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // 2020 roadside forms, © Grab and KartaView Contributors. See bayview-coach-shelters.md.
 const sites = {
-  north: { x: -227.09, z: -647.22, angle: .122 },
+  north: { x: -232.4, z: -648.6, angle: .131 },
   south: { x: -212.27, z: -630.70, angle: .122 + Math.PI },
   flag: { x: -222.49, z: -633.74, angle: .122 + Math.PI },
 };

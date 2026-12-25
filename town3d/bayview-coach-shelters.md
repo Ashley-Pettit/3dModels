@@ -10,3 +10,7 @@ Two distinct roadside shelters at Inverloch Police Station/Bayview Ave. The nort
 - Native Bayview Avenue is 8.5 m wide in the local road data and runs at approximately +0.122 rad from the local X axis. The north shelter is shifted about 0.70 m toward the road to clear the separate [police forecourt](https://github.com/Ashley-Pettit/3dModels/pull/962) walkway. The south shelter is shifted 0.60 m away from the road to keep the boarding area in the verge. The south flag retains its independently estimated position. These are scoped game placements, not a surveyed boarding design.
 
 The boards are small terrain-draped surfaces. The native road and walking height remain in use. Only the posts, bench and actual partly enclosed walls or glazing receive ground-level collision. There are no new images, asset masks, path changes, curb ramps, or service timetable claims. Protected Norman Road and A’Beckett Street frontages lie outside this scope. The visual forms and hardware dimensions reflect the dated references and require a contemporary site check before claiming present-day accuracy.
+
+## The north shelter moved (26 December 2026)
+
+A photo Rod took from across the road on 18 December 2026, lined up with three more of the police station behind it, puts the north shelter 10.5 to 14.1 m along from the station's cream corner. It was drawn 5 m further east, which is now the way into the station's drive. It's moved to there, and still sits closer to the road than the real one, since the model's road is wider than Bayview Avenue is.

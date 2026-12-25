@@ -7279,3 +7279,17 @@ Rod, 25 December 2026: "Perhaps the Plane could be based here? An old airfield, 
 - **The plane** (`TOWN_RIDES.inv` in `app.html`) stands where the track meets the strip, pointing west, at (668, -2703.5). With only forward held it's off the ground in about 220 m and 8 m over the west fence. It's 1.5 km further from the shops than the
   paddock was, so it's one to go to from the list or the map, not to walk to.
 - To try a plane in a script: `C.getIn({ plane: P, distance: 0 })`. Passing it as `own` says yes and puts you in nothing.
+
+## Inverloch Police Station (26 December 2026)
+
+From six photos Rod took on 18 December, which were in the first big zip he sent ("Inverloch landmark photos") all along. It was a plain grey house, with a first go at the paths and the sign in front of it.
+
+- **`inverloch-police.mjs`**, a place on Rod's list. Four of the photos were lined up together (a pixel or two over in 1600), then the walls, windows and roofs read off them. Its own measure: `a` east along the front, `b` back from the street, from the
+  cream corner by the foyer. An aerial (Esri, Vantor) gave the back block's length, about 8.5 m, which the photos don't show.
+- **The curved roof** (`ARC`) is one sheet: a curve along its front edge, 2.45 m out, down to the straight eave of the main roof behind.
+- **Left out on purpose:** the aerials, cameras, outside lights, locks, and what's behind the gate, which is only paving. The glass is dark and there's nothing inside. The badge on the sign by the door is a plain star, not Victoria Police's.
+- **Guesses:** the windows behind the hedge on the west side, the far ends of the blue block, and the plants' exact spots.
+- **The plain house** was one of the town's packed ones (`houses`), so clearing the ground it stood on takes it out; `gone` is only for the ones in `buildings`.
+- **`police-public-forecourt.mjs`** (off pictures of 2014) isn't loaded any more: its path, planting, sign and poles are drawn here, where the photos have them. The beta still uses it.
+- **Next door:** the school's paling fence stopped across the station's drive, and two of its bushes stood in it. The fence now ends at the boundary. The real boundary is about 4 m further east, so the drive is that much narrower here.
+- **The bus shelter** moved 5 m west (`bayview-coach-shelters.md`).
