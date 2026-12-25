@@ -21022,10 +21022,10 @@ const handle = async (m, post) => {
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=a5fac98b", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=c6d3859f", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
-    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=ffddfc8e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=84802005", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
@@ -21177,7 +21177,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), ...(cfg.wider ? { wider: cfg.assets + cfg.wider.town, widerHeight: cfg.assets + cfg.wider.height, wings: [window.anSmallGround ? cfg.wider.west2k : cfg.wider.west, cfg.wider.south].map(f => cfg.assets + f) } : {}), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=29ed9c50" }
+        surface: cfg.assets + "inverloch-surface/index.json?v=0fccdbea" }
         // Moorooka's map, heights and ground picture with their versions too, so a phone never puts a new model with an old map (tools/moorooka/versions.py)
         : cfg.place === "moo" ? { base: cfg.assets, town: cfg.assets + cfg.pre[0], height: cfg.assets + cfg.pre[1], ground: cfg.assets + (window.anSmallGround ? cfg.ground1k : cfg.pre[2]) } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
@@ -27188,6 +27188,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["No more tan scraps on the lawns", "Bits of the old blurred photo were showing between lawns all over town, as tan corners and thin outlines. They're grass now, and so are the streets that were all photo, such as Karkalla Drive and Julia Street. Here, the lawn runs right up to the path along Surf Parade, where there was a ragged white line", -1905, 985, -1.438, -0.02],
+    ["Driveways, and no more black yards", "699 houses had no driveway, and 92 had asphalt all round them, like a shop. Nearly every house has a concrete drive to its street now, with the kerb dropped for it. Here, Nesci Court", -1660, -1046, -2.14, -0.04],
     ["Rainbow Park's playground, as it really is", "From Rod's photos: the two blue-roofed towers with the bridge between them, the yellow and blue slides, the rock ramp, the rings, the swings, the green rope net and the basket swing, all on bark. The coloured sails and made-up towers are gone", -99.4, -205.6, 2.719, 0],
     ["Rainbow Park's barbecue shelter", "The green shelter with its steep roof, the little gable over the way in, tables under the pergola and barbecues inside. Walk in. The three coloured bins stand out the front, and the coloured fence runs along the road", -104.4, -209.1, 0.902, 0.03],
     ["The barbecue and tables at Rainbow Park", "Past the basket swing: the free barbecue, the drinking fountain, picnic tables under the cypresses, and the information shelter across the path", -131.5, -180.5, -2.316, 0],
