@@ -20897,7 +20897,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -20987,7 +20987,7 @@ const handle = async (m, post) => {
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
-    const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=1", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
+    const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
     Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
@@ -27121,10 +27121,12 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Scouts round the fire", "Outside the scout hall on Reilly Street: three toast marshmallows, two sit on the log, and their leader in the big hat waves when you walk up", -146.3, -573.03, .952, -.1],
+    ["The postie stands on the asphalt, facing the street", "By the Post Office's door, 68 Dixon Street. He was 17 cm down in it, and faced the wall till you were close", -1151, -607.5, 0.052, -0.08],
     ["The primary school's name, tidied up", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL is one steel all the way along, evenly spaced, with no letter folded round a bend, and it stays sharp up close. The wall behind it is one piece, and the little pine doesn't cover it", -160.8, -640.8, -.45, -.02],
     ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
     ["FoodWorks' Reilly Street side", "The awning hangs on white rods over the dock, with the wide roller door, the deliveries door and the square Liquor tower", -162, -447.5, -.899, .1],
-    ["Linda and the wildlife van at Pensioners Point", "The van's parked on the grass by the inlet beach with its yellow lights flashing. Linda walks down to the beach and back in her WILDLIFE vest, with a net and an animal crate. Bunurong Wildlife Care's real logo is on the van, the vest and the crate, and on the van at 11 Norman Road too. Its link to send: /pensioners-point", -342.2, 109.7, -2.46, -.05],
+    ["Linda and the wildlife van at Pensioners Point", "The van's parked on the grass by the inlet beach with its yellow lights flashing. Linda walks down to the beach and back in her WILDLIFE vest, with a net and an animal crate. Bunurong Wildlife Care's real logo is on the van, the vest and the crate, and on the van at 11 Norman Road too. Its link to send: /pensioners-point", -344.2, 107.2, -2.455, -.05],
     ["Andy the mechanic, by the Post Office", "Out the front of L.A. Auto Service, 66 Dixon Street. Walk up to him, or pull up beside him in a car, and pick one of the five upgrades Moorooka's mechanic has: Turbo, Launch control, Bigger nitro tank, Quick refill or Sports tyres. One at a time, and you can swap whenever you like. Rescue 31 (on land) and the fire truck can pull up too", -1131.5, -599.4, 0.122, -0.03],
     ["For sale signs in the agents' colours", "Williams Street: a yellow Ray White sign beside a light blue @realty one. Red is Stockdale & Leggo, dark blue Barry Plant, black the smaller agencies and green a sale by the owner. Tap a sign and its card says who it's listed with. The pins match: Layers, then For sale", -21, -508, -0.623, -0.03],
     ["Kids at the skate park", "One rolls the length of the park and back over the stepped box, with a hop off the end and a kick turn at each ramp. Watch for a minute", -191.5, -445.4, 1.14, -.06],
@@ -27544,6 +27546,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The Mayor and the postie stand on the lawn", "Out the front of the council. They were 25 cm down in it", 5848, -13199.6, -0.829, -0.06],
     ["No more old town after a crash", "If the phone closes the page and brings back an old saved copy, it goes to the latest version by itself while the loading screen is up. The number at the bottom right should be the one Claude gave you. Once you're in the town it never reloads on you", 5754.2, -13194.7, 0.292, -0.05],
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", 5754.2, -13194.7, 0.292, -0.05],
     ["The switch: On foot and Sky view", "The switch at the top, and the start card, say On foot and Sky view now, where they said Explore and Free view. They do the same things, and F still swaps between them. The tips and keys lists say the new names too", 5754.2, -13194.7, 0.292, -0.05],
@@ -27651,6 +27654,9 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Anna: book a real life music lesson", "Anna, the violin teacher, talks to you here. Tap Book a real life music lesson: it says she hasn't authorised it yet, check back soon", -131.83, -268.71, -1.025, -0.05],
+    ["Shirley's grey bun, and everyone's own look", "By the post office. Made in Africa wears kente cloth, A La Mode Hair has a red bun, Amina and Billy Thorpe have long black hair, and Tom Price and Chris Wallin have gone grey. They all had the same short brown hair, and Made in Africa a plain shirt", -204.3, -332.6, 1.705, -0.08],
+    ["The pharmacist stands on the paving", "Outside TerryWhite Chemmart. It was laid 30 cm higher when the row was redone, and the pharmacist was down in it to the shins. All the locals stand on whatever you'd stand on now, so it won't happen again", -165.9, -412.4, -1.377, -0.08],
     ["Hours and phone numbers on 78 more shops", "Tap The Cheesecake Shop here for its hours and phone number, from its own site. 161 shops have hours or a number now. Try the post office, Floss & Gloss, Zeitoon or The Willow", -162.7, -400.3, -1.513, 0.08],
     ["Street corners tidied", "Northview Outlook at Moriac Street: the grass comes right up to the kerb. At 315 of Moorooka's 717 corners there was a black patch of old road behind the kerb. Bits of old concrete are off the lawns and verges too", 562.9, -739.7, 2.991, -0.25],
     ["One driveway each, Beaudesert Road", "33 houses had two driveways: one with a gap in the fence, and another beside it that came from the road. Each has one now, from the road to the house", -473.8, 825.8, 2.023, -0.1],
@@ -36927,7 +36933,8 @@ const handle = async (m, post) => {
       // where Inverloch's postie stands (Ash, 12 December 2026: letters picked up in every town, not only at the Moorooka Post Office): out
       // the front of the post office, Australia Post's Inverloch LPO at 68 Dixon Street (Ash, 13 December 2026: "Move the postie to to post
       // office in Inverloch"), by its door and facing the street now that it's been drawn from his photos (inverloch-post-office.mjs, 24 December 2026)
-      T.invPostie = { x: -1151.29, z: -613.29, yaw: 3.01 };
+      // (it was 3.01, which is a parked car's way of saying it: he faced the wall till you were 14 m off. Ash, 25 December 2026, "Yes fix those things")
+      T.invPostie = { x: -1151.29, z: -613.29, yaw: -0.131 };
       // Andy, out the front of L.A. Auto Service, the mechanic's next door to it (Ash, 25 December 2026: "Add Andy the mechanic a vendor out the
       // front of the mechanic near the post office. Give him the car upgrades from moorooka"): between its parked cars and the street, facing the street. 8 m
       // in from the street's edge, so nobody driving past sets him talking, and over 6 m from the cars, so Get in the car doesn't come up while you're
@@ -66548,7 +66555,8 @@ float anNoise(vec2 p) {
       if (d > 30 && R.isOpen() && !R.busy()) R.shut();
       if (d > 300) { if (shown) { for (let i = 0; i < n; i++) parts.setMatrix(i, FAR.slice()); shown = false; } tag.hidden = true; return; }
       const want = d < 14 && T.walk ? Math.atan2(ddx, ddz) : me.yaw, turn = wrap(want - me.look); me.look += turn * Math.min(1, dt * 3);
-      const y = m.groundAt(me.x, me.z); M.compose(V.set(me.x, y, me.z), Q.setFromEuler(E.set(0, me.look, 0, "YXZ")), ONE);
+      const land = m.groundAt(me.x, me.z), on = T.footY ? T.footY(me.x, me.z) : land, y = on < land + 1 ? Math.max(land, on) : land;  // (on the precinct's lawn: it's laid 25 cm over the land, and he was in it to his shins. Ash, 25 December 2026, "Yes fix those things")
+      M.compose(V.set(me.x, y, me.z), Q.setFromEuler(E.set(0, me.look, 0, "YXZ")), ONE);
       parts.setMatrix(0, M.elements.slice()); for (const sd of [-1, 1]) parts.setMatrix(sd < 0 ? 1 : 2, M.clone().multiply(ARM.makeRotationZ(sd * 0.06).setPosition(sd * 0.31, 1.42, 0)).elements); shown = true;  // (his arms from his shoulders: they were on the ground at his feet)
       // his name, over him, while he is near enough to read
       const cam = m.getCamera?.(), box = $("bsTown"); if (!cam || !box || d > 80) { tag.hidden = true; return; }
@@ -70496,7 +70504,10 @@ float anNoise(vec2 p) {
     const FAR = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), box = $("bsTown") || document.body;
     const SHP = [new THREE.Matrix4().makeTranslation(-0.31, 1.42, 0), new THREE.Matrix4().makeTranslation(0.31, 1.42, 0)], SHA = [new THREE.Matrix4().makeTranslation(-0.25, 1.36, 0), new THREE.Matrix4().makeTranslation(0.25, 1.36, 0)];
     const V2S = new THREE.Vector3();
-    const feet = q => g(q.x, q.z) + (q.lift || 0);  // (lift: how far what's laid where they stand is over the land)
+    // how high they stand: on whatever you would there (T.footY, as the people walking about do), so on the paving and not in it. It was the land under it: Inverloch's postie was 17 cm down
+    // in the asphalt and Moorooka's pharmacist 30 cm in the footpath (Ash, 25 December 2026: "Yes fix those things"). lift: how far what's laid there is over the land, where it's only drawn.
+    // (Not a floor over a metre up, or a deep flood. Looked up twice a second for those who stay put)
+    const feet = q => { const now = performance.now(); if (q.path || q.loop || !(now < q.yAt)) { q.yAt = now + 500; const y = g(q.x, q.z), f = T.footY ? T.footY(q.x, q.z) : y; q.y = Math.max(y + (q.lift || 0), f < y + 1 ? f : y); } return q.y; };
     // (the postie in every town, for letters: Ash, 12 December 2026. Inverloch's by the clock, Logan's out the front of the council, a few
     // steps from the Mayor; Moorooka's at its post office, in MOO_LOCALS)
     const POSTIE = { id: "post", name: "Postie", kind: "person", top: "#d71920" };
@@ -70507,7 +70518,9 @@ float anNoise(vec2 p) {
         // (Moorooka's mechanic by another name: the same id, so the same upgrades, and he talks to you in a car too)
         ...(T.invMechanic ? [{ ...MOO_LOCALS.find(q => q.id === "mech"), name: "Andy the mechanic", hi: "G'day!", ...T.invMechanic }] : [])]
       : T.cfg?.place === "logan" ? loganPostie() : MOO_LOCALS;
-    const folk = LOCALS.map(q => ({ ...q, look: q.yaw || 0, shown: false, parts: null, tag: Object.assign(document.createElement("div"), { className: "bs-peer bs-mayor", textContent: q.name, hidden: true }), near: false }));
+    // (wear: their hair and clothes, "top.hair.colour", which is `look` in the list. In here `look` is the way they face, and it was written over the other, so Shirley never had her grey bun:
+    // Ash, 25 December 2026, "Yes fix those things")
+    const folk = LOCALS.map(q => ({ ...q, wear: q.look, look: q.yaw || 0, shown: false, parts: null, tag: Object.assign(document.createElement("div"), { className: "bs-peer bs-mayor", textContent: q.name, hidden: true }), near: false }));
     T.folk = () => folk;  // (the pigeon's game aims at them)
     // a spot opened only by a tap on its label (the letterbox): a click, so the sticks are never touched
     for (const q of folk) if (q.tap) { q.tag.classList.add("bs-tap"); q.tag.setAttribute("role", "button"); q.tag.tabIndex = 0; q.tag.setAttribute("aria-label", q.name.replace(/^\S+\s/, "")); q.tag.title = q.tag.getAttribute("aria-label"); q.tag.textContent = q.name.split(" ")[0];
@@ -70646,7 +70659,9 @@ float anNoise(vec2 p) {
       if (q.id === "yoga") return k.yoga ? show(q, "Namaste! Lovely to see you again. Breathe in\u2026 and out. Your yoga's in Emotes.", [["Namaste", () => {}]])
         : show(q, "Welcome to Little Village! Join the yoga class? You'll learn the moves.", [["Join the class", () => { yogaClass(q); return "keep"; }, "ok"], ["Another time", () => {}]]);
       if (q.id === "venky") return show(q, "Hello, hello! I'm Venky, from out the back of number 10. Lovely day for it. Would you like a chai?", [["Yes please", () => { toast("\u2615 Venky's masala chai: sweet, spicy and just right. You feel ready for anything.", 3500); }, "ok"], ["Another time", () => {}]]);
-      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Maybe later", () => {}]]);
+      // (booking isn't real yet: Ash, 25 December 2026, "have a book a real life music btn, if clicked say sorry Anna hasn't authorised this yet.
+      // Check back soon". Don't link it to a real booking until Anna has said yes)
+      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Book a real life music lesson", () => { toast("Sorry, Anna hasn't authorised this yet. Check back soon.", 5000, true); }], ["Maybe later", () => {}]]);
       if (q.id === "flick") { const S = TOWN_RIDES.moo.pigeon, at = T.car?.probe?.()?.pg || S;
         if (T.car?.where?.()?.kind === "pigeon" && k.wasPigeon) return show(q, `There you are, my beautiful boy! Tip: ${PIGEON_TIPS[Math.floor(Math.random() * PIGEON_TIPS.length)]} Here's your pigeon food. Pick what it does, one at a time.`, [["Coo, thanks Flick", () => {}]],
           pick(q, PIGEON_UPS, "pigeon", "pigeon", label => `🌾 ${label}! The pigeon food's doing its thing. Come back any time to swap.`));
@@ -70770,7 +70785,7 @@ float anNoise(vec2 p) {
       if (open === SIGN && T.vetJoke && !F.joys?.some(j => j.held()) && !card.contains(document.activeElement) && (!T.walk || F.drive || Math.hypot(me.x - T.vetJoke.at[0], me.z - T.vetJoke.at[2]) > 55)) shut();
       for (const q of folk) { const dx = me.x - q.x, dz = me.z - q.z, d = Math.hypot(dx, dz);
         if (q.draw !== false) { if (d > 260 || up > 220) { if (q.shown) { for (let i = 0; i < 3; i++) q.parts.setMatrix(i, FAR.slice()); q.shown = false; } }
-          else { if (!q.parts) q.parts = m.addParts(townPlaneParts(q.top, q.kind, q.look || null).map(p => ({ ...p, matrix: FAR.slice() })));
+          else { if (!q.parts) q.parts = m.addParts(townPlaneParts(q.top, q.kind, q.wear || null).map(p => ({ ...p, matrix: FAR.slice() })));
             // Sue walks her stretch of Bohain Street, end to end and back, and stops to chat when you're near
             let moved = false, sw = 0, toss = null;
             if (q.loop) { const L0 = q.loop, i = q.li ??= 0, A = L0[i], B = L0[(i + 1) % L0.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]); q.s ??= 0;
@@ -70779,9 +70794,9 @@ float anNoise(vec2 p) {
                 q.x = C0[0] + (C1[0] - C0[0]) * q.s / L2; q.z = C0[1] + (C1[1] - C0[1]) * q.s / L2; q.yaw = Math.atan2(C1[0] - C0[0], C1[1] - C0[1]); moved = true; q.st = (q.st || 0) + dt * 6.5; sw = Math.sin(q.st) * 0.35; } }
             if (q.path) { const [A, B] = q.path, L = Math.hypot(B[0] - A[0], B[1] - A[1]); q.s ??= 0; q.dir ??= 1;
               if (d > 6) { q.s += q.dir * 1.25 * dt; if (q.s > L || q.s < 0) { q.s = bsClamp(q.s, 0, L); q.dir = -q.dir; } q.x = A[0] + (B[0] - A[0]) * q.s / L; q.z = A[1] + (B[1] - A[1]) * q.s / L; q.yaw = Math.atan2((B[0] - A[0]) * q.dir, (B[1] - A[1]) * q.dir); moved = true; q.st = (q.st || 0) + dt * 6.5; sw = Math.sin(q.st) * 0.35; } }
-            const want = d < 14 ? Math.atan2(dx, dz) : q.yaw, turn = wrap(want - q.look);
-            if (!q.shown || moved || Math.abs(turn) > 0.01) { q.look += turn * Math.min(1, dt * (moved ? 6 : 3)) + (q.shown ? 0 : turn); q.shown = true; const S = /^(steve|venky|sue|flick|anna)$/.test(q.kind) ? SHA : SHP;
-              M.compose(V.set(q.x, feet(q), q.z), Q.setFromEuler(E.set(0, q.look, 0, "YXZ")), q.scale ? V2S.set(q.scale, q.scale, q.scale) : ONE); q.parts.setMatrix(0, M.elements.slice());
+            const want = d < 14 ? Math.atan2(dx, dz) : q.yaw, turn = wrap(want - q.look), y = feet(q);
+            if (!q.shown || moved || Math.abs(turn) > 0.01 || Math.abs(y - q.at) > 0.01) { q.at = y; q.look += turn * Math.min(1, dt * (moved ? 6 : 3)) + (q.shown ? 0 : turn); q.shown = true; const S = /^(steve|venky|sue|flick|anna)$/.test(q.kind) ? SHA : SHP;
+              M.compose(V.set(q.x, y, q.z), Q.setFromEuler(E.set(0, q.look, 0, "YXZ")), q.scale ? V2S.set(q.scale, q.scale, q.scale) : ONE); q.parts.setMatrix(0, M.elements.slice());
               q.parts.setMatrix(1, M.clone().multiply(S[0]).multiply(new THREE.Matrix4().makeRotationZ(-0.06)).multiply(new THREE.Matrix4().makeRotationX(toss ?? sw)).elements); q.parts.setMatrix(2, M.clone().multiply(S[1]).multiply(new THREE.Matrix4().makeRotationZ(0.06)).multiply(new THREE.Matrix4().makeRotationX(-sw)).elements); } } }
         // their name over their head while you're near enough to read it (Pandy's is townHome6's)
         // (placed every frame again: 10 times a second, lag list item 7, made them too jumpy. Ash, 25 November 2026: "Revert lag change 7,
