@@ -55,13 +55,14 @@ export const near = (sales, y0, eye, at, sx, sy, seen = () => true) => { let bes
     if (d <= Math.max(24, (a[2] + b[2]) / 2 * ((BOARD.high - BOARD.low) / 2 + .2)) && (!best || d < best.d) && seen(s, i)) best = { s, i, d }; });
   return best; };
 
-// ---- "make this house high res": the email it writes. who: { role: "owner" or "agent", name, agency }
+// ---- "make this house high res": the email it writes. It's the real house that gets made, inside too, once its owner or their agent says so (Ash, 25 December 2026: "If they
+// authorise we will make the real house"). Only the example house's inside is made up. who: { role: "owner" or "agent", name, agency }
 export const TO = "Ashley@digital380.com.au", PRICE = "$50", ROLE = { owner: "I own this property.", agent: "I'm a licensed real estate agent and I have the owner's authority to ask for this." };
-export const DECLARE = "I declare that this is true, and that I'm allowed to ask for this house to be modelled and shown to the public.";
+export const DECLARE = "I declare that this is true, and I authorise the real house, inside and out, to be modelled and shown to the public.";
 // what's still missing, in words, or null
 export const missing = ({ role, name, agency, sure }) => !Object.hasOwn(ROLE, role) ? ["role", "Say if you're the owner or a licensed agent."] : !name?.trim() ? ["name", "Add your name."] : role === "agent" && !agency?.trim() ? ["agency", "Add your agency and licence number."] : !sure ? ["sure", "Tick the declaration."] : null;
 export const email = (sale, town, who, day) => { const subject = `High res house: ${sale.address}, ${town}`, body = [`Please make this house high res in Explore.`, "", `Address: ${sale.address}, ${town}`, `Listing: ${sale.link}`, ...(sale.agency ? [`Listed with: ${sale.agency}`] : []), `Price: ${PRICE}, currently free`, "", `Name: ${who.name.trim()}`, ...(who.role === "agent" ? [`Agency and licence number: ${who.agency.trim()}`] : []), "",
-  "Declaration", ROLE[who.role], DECLARE, `Declared on ${day}.`, "", "The inside can be made up, for privacy, as it is in the example house. Tell me here if you'd like something else:", ""].join("\r\n");
+  "Declaration", ROLE[who.role], DECLARE, `Declared on ${day}.`, "", "Photos or a floor plan I can send, and anything to leave out:", ""].join("\r\n");
   return { subject, body, href: `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` }; };
 
 // what goes on its board in big figures, so you know which house it's for: "12", "2/21", "7B", "Lot 2"
@@ -164,7 +165,7 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     const send = button("send", "Write the email", () => { const no = missing(who); bad.textContent = no ? no[1] : ""; if (no) { who["$" + no[0]].focus(); return; }
       const m1 = email(s, town, who, when(day(now()))), a = el("a"); a.href = m1.href; card.append(a); a.click(); a.remove(); send.textContent = "Open the email again"; done.hidden = false; }), done = el("div"); done.hidden = true;
     done.append(el("p", "", `Press Send in your email app to finish. If it didn't open, copy the request and email it to ${TO}.`), button("send two", "Copy the request", b => { const m1 = email(s, town, who, when(day(now()))); (navigator.clipboard?.writeText ? navigator.clipboard.writeText(`To: ${TO}\n${m1.subject}\n\n${m1.body.replace(/\r/g, "")}`) : Promise.reject()).then(() => { b.textContent = "Copied"; }, () => { bad.textContent = `That didn't copy. Email ${TO} instead.`; }); }));
-    box.append(el("p", "", "We model the house in high detail, with an inside you can walk through. The inside can be made up, for privacy."), cost("p"), set, line("name", "Your name", 60, "name"), agency, sure, bad, send, done, button("send two", "Back", () => { P.asking = false; P.open(s); }), el("p", "ck", "This opens your own email app with the request written out. Nothing you type here is kept in the game."));
+    box.append(el("p", "", "With your OK, we model the real house in high detail, inside and out, and anyone can walk through it. We leave out alarms, cameras and locks."), cost("p"), set, line("name", "Your name", 60, "name"), agency, sure, bad, send, done, button("send two", "Back", () => { P.asking = false; P.open(s); }), el("p", "ck", "This opens your own email app with the request written out. Nothing you type here is kept in the game."));
     card.setAttribute("aria-label", `Make ${s.address} high res`); card.replaceChildren(top(s), box); card.hidden = false; card.scrollTop = 0; };
   // a click with Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null if it missed them all
   P.tap = (eye, way, stop) => { if (P.dead || held()) return null; const q = hit(list, y0, eye, way, stop); if (!q) { P.close(); return null; }
