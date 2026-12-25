@@ -34,4 +34,4 @@ test("inland it's off the air, and it comes back at the beach", () => { const { 
 test("the switch in Settings turns it off and on", () => { const { P, run, onAir, a } = world(); run(2); P.set(false); assert.equal(onAir(), false); const n = a.made.length; run(5); assert.equal(a.made.length, n); P.set(true); run(2); assert.ok(onAir()); });
 
 test("nothing to download or decode, and no touch listeners", () => { assert.doesNotMatch(src, /fetch\(|decodeAudioData|new Audio|<audio|createBuffer\(|addEventListener/);
-  for (const w of ["inverloch-beach-sound.mjs?v=", "beachAsset.beachSound(", "T.beach?.frame();", "T.beach?.dispose(); T.beach = null;", 'live() { return ac?.state === "running"', "beachSection()"]) assert.ok(app.includes(w), w); });
+  for (const w of ["inverloch-beach-sound.mjs?v=", "beachAsset.beachSound(", "T.beach?.frame();", "T.beach?.dispose(); T.beach = null;", 'live() { return ac?.state === "running"', "soundSection()"]) assert.ok(app.includes(w), w); });
