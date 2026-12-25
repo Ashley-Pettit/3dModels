@@ -7416,3 +7416,17 @@ with it, and nothing stood round them. The tennis club off Pier Road was the sam
   they look like. All looked at only; none of them is in here. **Guessed:** every height, the clubhouse's doors and windows, the gates, what the resort's shelter is, the plants in the beds, and the board on the clubhouse,
   which has only the club's name on it.
 - 15,000 triangles (12,300 on a phone), with nothing loaded, drawn or listened for once you're playing. Tests: `tools/test-inverloch-tennis.mjs`. **Not looked at on his iPhone yet.**
+
+## Inverloch: Rainbow Park, the fitness stops and the top of the Glade's steps (26 December 2026)
+
+Rod's 65 photos of 14 December 2026, "The Glade to Pensioners Point". Some had been used that week (the Rocket Shed, the ketch, the yacht club's shed, the Lions shelter); Rainbow Park was still the model's own
+made-up towers, sails and scattered tables. Ash, 26 December 2026: "Have we added all of dads photos?", then "Go". `inverloch-rainbow-park.mjs`, on Rod's list.
+
+- **What it's from.** Eleven of the photos were lined up with each other, scaled by the swing and the photographer's height, and set on the map by the tower and the shelter's roof in Esri's aerial. The playground's
+  pieces are right with one another to about half a metre, and where the lot sits to a metre or two. Behind the trees (the tables, the information shelter) it's looser, 2 to 4 m.
+- **The path past it** is OpenStreetMap's, and runs a little nearer the bark than in the photos. The path that hugged the open side of the shelter is the paving under its pergola.
+- **Estimated:** heights and rungs on the towers, the net's ropes, the far side of everything, the trees' shapes. The real bush between the path and the beach is much thicker than the row of scrub here.
+- **The model's own** playground and tables are left out by `globalThis.anOwnRainbow` (`apply_own_rainbow` in `tools/lidar/model_lidar.py`). It still draws the same random numbers, so the other playgrounds and
+  tables didn't move.
+- `rainbow-picnic-shelter.mjs`, a flat roof off a picture of 2014, is gone.
+- The signs are our own wording. The second picture of signs grows 128 rows at a time now, not twice as high (`talls` in `inverloch-kit.mjs`): it's 640 high.

@@ -8,7 +8,7 @@
 // Names are in plain lettering, without the camel or the agents' badge. The posters are our own, with no brands or prices. The cameras aren't drawn, nor anyone who was there.
 //
 // u: metres west of the shop's north-east corner (so the drive is under 0). o: out towards the street. h: over the footpath at that corner.
-import { line, four } from "./inverloch-kit.mjs?v=8";
+import { line, four } from "./inverloch-kit.mjs?v=9";
 
 const WAY = [-.9967, -.0815], HOTEL = [-114.45, -332.28], DRIVE = 7.4, SHOP = 7.2, BARRY = 13.2, ROW = 25.8 - DRIVE, BACK = -17.9, BAY = [-15, -9.9];
 export const CORNER = [HOTEL[0] + WAY[0] * DRIVE, HOTEL[1] + WAY[1] * DRIVE];
