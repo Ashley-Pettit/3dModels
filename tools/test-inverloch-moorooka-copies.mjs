@@ -1,4 +1,4 @@
-// On a phone, what the app adds to Moorooka isn't kept twice (25 December 2026). The page kept all of it as it was handed over, 60 MB, to put it into another model when the graphics change; a phone never
+// On a phone, what the app adds to Moorooka isn't kept twice (25 December 2026). The page kept all of it as it was handed over, about 50 MB, to put it into another model when the graphics change; a phone never
 // changes model once the town's open. (Named so the pull request check, which runs tools/test-inverloch-*, picks it up)
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -25,8 +25,9 @@ test("a phone that opens straight on its level: nothing's kept, and the pieces s
 
 test("a phone on Auto that changes model behind the loading screen: the second one has every piece, where it was, and then nothing's kept", async () => {
   const t = await open({ saved: { gv: 2 } }); await t.m.ready; const [a, bytes] = add(t.m, 1), [b] = add(t.m, 2); b.remove(); t.m.setRemoved({ cars: [[1, 2]] }); await settle(); assert.ok(bytes.deref(), "it was let go of before the change");
+  for (let i = 0; i < 12 && t.T.pair.cur !== t.models[1]; i++) await t.run(); await settle(); assert.equal(bytes.deref(), undefined, "still held once the loading screen's gone");  // (not 8 s into the game, when it's seen how the sharper one runs)
   await t.run(12); assert.deepEqual(t.models.map(M => M.level), ["low", "medium"]); assert.equal(t.models[0].disposed, true); assert.equal(t.T.pair.cur, t.models[1]); assert.deepEqual(t.models[1].parts, [{ n: 1, at: [1, 1, 1] }]); assert.deepEqual(t.models[1].gone, { cars: [[1, 2]] });
-  await settle(); assert.equal(bytes.deref(), undefined); a.setMatrix(0, [3, 3, 3]); assert.deepEqual(t.models[1].parts[0].at, [3, 3, 3]); const [c, late] = add(t.m, 5); await settle(); assert.equal(late.deref(), undefined); c.remove(); assert.equal(t.models[1].parts.length, 1); });
+  a.setMatrix(0, [3, 3, 3]); assert.deepEqual(t.models[1].parts[0].at, [3, 3, 3]); const [c, late] = add(t.m, 5); await settle(); assert.equal(late.deref(), undefined); c.remove(); assert.equal(t.models[1].parts.length, 1); });
 
 test("a slow phone that stays on Low keeps nothing either", async () => { const t = await open({ saved: { gv: 2 }, fast: false }); await t.m.ready; const [h, bytes] = add(t.m); await t.run(8); assert.equal(t.models.length, 1); await settle(); assert.equal(bytes.deref(), undefined); h.setMatrix(0, [4, 4, 4]); assert.deepEqual(t.models[0].parts[0].at, [4, 4, 4]); });
 

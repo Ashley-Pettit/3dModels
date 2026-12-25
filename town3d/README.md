@@ -7065,5 +7065,8 @@ was in the pull request that added this.
 - **What's big**, at phone size on Medium, once you've been to a dozen places: 755 MB on the graphics chip. Ground pictures near you and close up 181, shop signs, windows and doors 170, houses 146,
   Beaudesert Road's shops and the Square 104, schools, station, clubs and playgrounds 32, kerbs 26, fences 21, the Magic Mile's car yards 18, everything else 57. Beside it, in the page: 223 MB of the pictures
   signs were painted on, kept after the chip has its own copy, 101 MB of lists of numbers, and 100 MB of everything else in JavaScript. High standard on a phone is 800 on the chip, High on a computer 920.
+- **The second copy of what the app adds** (shops, signs, people, cars: 60 of those 101 MB) is there to put it all into another model when the graphics change. A phone never builds another one in Moorooka or
+  Logan once you're playing, so there it's let go of behind the loading screen (`keeping` and `forget` in `townModelPair`), which saves about 50 MB. Computers and Inverloch keep theirs. If a phone is ever to change
+  model mid-game again, it needs the copy back. Test: `tools/test-inverloch-moorooka-copies.mjs`.
 - **Nothing grew** walking and driving round those dozen places six times, or getting in and out of 15 cars, planes and helicopters. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
   `keep`), and the small lists of streets that cars and footpaths make as they need them stop at the number of streets.

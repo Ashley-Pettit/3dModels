@@ -14079,7 +14079,7 @@ const handle = async (m, post) => {
       return H; };
     const handles = [];
     // Everything the app adds (shops, signs, people, cars) is kept here as it was handed over, with the last thing said to each piece, so it can all be put into another model when the graphics change. On a phone Moorooka
-    // and Logan are only ever built the once, or the once more while the loading screen's still up: from then on it was a second copy of all of it for nothing, 60 MB in Moorooka (25 December 2026). So it's let go of there
+    // and Logan are only ever built the once, or the once more while the loading screen's still up: from then on it was a second copy of all of it for nothing, about 50 MB in Moorooka (25 December 2026). So it's let go of then
     let keeping = !((mooPhone || loganPhone) && direct); const forget = () => { if (!mooPhone && !loganPhone) return; keeping = false; for (const H of handles) H.calls.clear(); handles.length = log.length = 0; };
     let ids = 0; const tag = mm => { mm.id = ++ids; const el = box.lastElementChild; if (el) el.dataset.anModel = String(mm.id); };
     cur = make(first, true);
@@ -14280,6 +14280,7 @@ const handle = async (m, post) => {
       if (lock) return;
       hiBox.hidden = false;
       if (!await changeQuality(target, initialLoadMs)) return;
+      if (inPlace("low")) forget();  // (now, while the loading screen's still up: from here a phone's step back to Low is only its shadows)
       sharpening = false;
       // the sharp one has to keep up: if it can't, back to light, and Auto leaves that level alone for 2 minutes this visit. It gets 5 s to
       // settle first (its first seconds are spent compiling and uploading, which made a phone that runs it fine look slow), then 3 s are timed,
