@@ -73,6 +73,15 @@ test("Paperplay's end wall is on the building's own side, from its shopfront to 
 });
 // (how far a place is from the nearest thing that stops you: you're stopped 35 cm off)
 const room = (x, z) => Math.min(...B.walls.map(r => inside(r, x, z) ? 0 : toLine([...r, r[0]], x, z))), along = (pts, step = .1) => pts.slice(1).flatMap((b, i) => { const a = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({ length: n }, (_, k) => [0, 1].map(j => a[j] + (b[j] - a[j]) * (k + 1) / n)); });
+// Ash, 25 December 2026, with a picture: "Messy and inconsistent"
+test("the school's name is one line of whole, even letters", () => {
+  const { LETTERS, NAME, spread, LAWN } = P.school, far = Math.hypot(LAWN[3][0] - LAWN[2][0], LAWN[3][1] - LAWN[2][1]) - .06, L = spread(far); assert.equal(L.map(l => l[0]).join(""), NAME.replaceAll(" ", ""));
+  const gaps = L.slice(1).map((l, i) => l[1] - L[i][2]); gaps.forEach((g, i) => assert.ok(i === 8 || i === 15 ? g > .2 && g < .36 : g > .025 && g < .06, `${L[i][0]} to ${L[i + 1][0]}: ${g.toFixed(3)} m`));
+  // (the C on the first bend, the Y on the second, as on the real wall; nothing past either end of the wall)
+  for (const [i, s] of [[7, 0], [15, far]]) assert.ok(Math.abs((L[i][1] + L[i][2]) / 2 - s) < .01, L[i][0]); assert.ok(L[0][1] > -2.42 && L.at(-1)[2] < far + 5.6);
+  for (const [c, [w, draw]] of Object.entries(LETTERS)) { const q = draw(w).flat(); assert.ok(Math.abs(Math.min(...q.map(p => p[0]))) < .004 && Math.abs(Math.max(...q.map(p => p[0])) - w) < .012 && Math.abs(Math.max(...q.map(p => p[1])) - .35) < .004 && Math.abs(Math.min(...q.map(p => p[1]))) < .004, `${c} doesn't fill its box`); }
+  assert.ok(!["inverlo", "primary", "school"].some(k => P.school.art[k]), "no pictures of it left");
+});
 test("you can walk up both ramps to the school's doors", () => {
   const { at, WEST, EAST } = P.school; for (const [side, pts] of [["west", [[-13, -12], [-10.1, -9.4], [-5.2, -4.1], [-.65, -1.1], [.3, -.95], [1.6, -.75]]], ["east", [[18, -12], [13, -7.6], [6.5, -4], [3.6, -2.2], [1.8, -1.4]]]]) for (const p of along(pts.map(q => at(...q)))) assert.ok(room(...p) > .4, `${side}: ${room(...p).toFixed(2)} m at ${p.map(v => v.toFixed(1))}`);
   for (const r of [WEST, EAST]) for (const p of r) assert.ok(!onStreet(...p, 3), p.join());
