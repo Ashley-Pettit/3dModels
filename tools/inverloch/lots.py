@@ -105,10 +105,6 @@ lot("Transfer station", [(-1024.4, -1167.5, 3), (-993.8, -1165.4, 3), (-994.9, -
 lot("Angling Club", [(1027.8, -291.9, 0, 1), (1033.2, -291.5, 1), (1046.3, -290.6, 1, 1), (1054.6, -290.3, 1), (1060.4, -256, 2), (1026.3, -267.4, 2), (1027.4, -286.9, .5, 1)],
     [row((1027.4, -286), (1026.6, -269.6), (1040, -276)), row((1054.4, -285.6), (1059.6, -258.4), (1040, -272))], [(pill((1041.4, -284.5), (1043, -270), 2.2, 1.6), 8)])
 
-# ---- beside the units on Bolding Place (way 852240665)
-lot("Bolding Place units", [(-279.8, -454.4, 1), (-276.6, -454, 1, 1), (-270.6, -453.2, 1), (-262.9, -452.2, 2), (-266.4, -422.6, 2), (-268.2, -422.3, 1, 1), (-273, -422.7, 1), (-291.8, -425.5, 2), (-289.6, -442.4, 1.5), (-278.4, -441, 1)],
-    [row((-289.7, -441.6), (-291.4, -427), (-275, -435)), row((-263.2, -450.6), (-266.2, -424.6), (-275, -440))])  # (round the building in its north-west corner)
-
 # ---- the lane beside The Esplanade by the Environment Centre (way 852240667): bays both sides of it
 O2, U2, V2 = (-6.4, -240.9), (-.8283, -.5603), (.5603, -.8283)
 Q = lambda s, o: (O2[0] + U2[0] * s + V2[0] * o, O2[1] + U2[1] * s + V2[1] * o)
@@ -242,6 +238,10 @@ for n, t, k in ((0, 3.7, 1.95), (2, 3.3, -1.95)):
 # ---- the RSL's cars: a few in the middle block, a couple against the hall
 b = lambda u, v: (round(-369.8 + .99127 * u + .1319 * v, 2), round(-389.9 + .1319 * u - .99127 * v, 2))
 lot("RSL, middle", [b(35.7, 50), b(46.2, 50), b(46.2, 72), b(35.7, 72)], [row(b(46.1, 52), b(46.1, 71.5), b(38, 60), 7, depth=4.95, off=.1, fill=.3, lines=False), row(b(35.8, 53), b(35.8, 72.5), b(44, 60), 7, depth=4.95, off=.1, fill=.3, lines=False)], **only)
+
+# ---- and behind the Warrawee Club: five along the hedge, two by the fence (its asphalt and lines: town3d/inverloch-warrawee.mjs)
+lot("Warrawee, by the hedge", [b(90, 52.5), b(96.6, 52.5), b(95.8, 70), b(89.4, 70)], [row(b(96, 53.2), b(95.2, 69.4), b(85, 60), 6, depth=4.8, off=.15, fill=.6, lines=False)], **only)
+lot("Warrawee, by the fence", [b(78.8, 55.8), b(85.4, 55.8), b(85.4, 65.8), b(78.8, 65.8)], [row(b(79.4, 56.5), b(79.4, 65.2), b(90, 60), 3, depth=5, off=.2, w=2.9, fill=.4, lines=False)], **only)
 
 # ---- and at the childcare centre on Williams Street (the same day's photos): only the cars again, five along the back fence and one by the building, as they were parked.
 # c: metres west along the building from its porch, and south of the porch's front (inverloch-childcare.mjs has the asphalt and its lines)
