@@ -12779,7 +12779,7 @@ const handle = async (m, post) => {
         for (const e of document.querySelectorAll("#bsFly button, #bsFly a, #bsFly [role=button]")) { if (e === L || L.contains(e) || !e.offsetParent) continue;
           const q = e.getBoundingClientRect(); if (q.width && q.top < 170 && q.right > lr.left - 4 && q.left < lr.right + 4) low = Math.max(low, q.bottom); }
         const want = low + 12 > 80 ? Math.round(low + 12) + "px" : ""; if (L.style.top !== want) L.style.top = want; };  // (where it was, 80 px down, unless that would overlap)
-      if (!matchMedia("(pointer: coarse)").matches) { addEventListener("resize", () => requestAnimationFrame(place)); setInterval(place, 1500); } }  // (never on a phone: the box doesn't show there, and nothing should touch the page under a held thumb)
+      if (!matchMedia("(pointer: coarse)").matches) { F.on.boxSize = () => requestAnimationFrame(place); addEventListener("resize", F.on.boxSize); F.boxT = setInterval(place, 1500); } }  // (never on a phone: the box doesn't show there, and nothing should touch the page under a held thumb)
     { const fb = $("bsFullBtn"), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
       if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) fb.hidden = true;
       fb.onclick = () => { try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" })?.catch?.(() => {}); } } catch {} fb.blur(); };
@@ -12920,7 +12920,7 @@ const handle = async (m, post) => {
     if (BS.flyView) { BS.view = { ...BS.flyView, ms: BS.flyView.mode === "live" ? Date.now() : BS.flyView.ms }; BS.flyView = null; try { bsApply(true); } catch {} }
     document.body.classList.remove("flypeek");
     const canvas = $("bsGl");
-    removeEventListener("keydown", F.on.keydown); removeEventListener("keyup", F.on.keyup); removeEventListener("blur", F.on.blur); removeEventListener("keydown", F.on.heldDown, true); removeEventListener("keyup", F.on.heldUp, true); clearTimeout(F.wheelT); F.on.tutEnd?.();
+    removeEventListener("keydown", F.on.keydown); removeEventListener("keyup", F.on.keyup); removeEventListener("blur", F.on.blur); removeEventListener("keydown", F.on.heldDown, true); removeEventListener("keyup", F.on.heldUp, true); clearTimeout(F.wheelT); clearInterval(F.boxT); if (F.on.boxSize) removeEventListener("resize", F.on.boxSize); F.on.tutEnd?.();
     F.menuWatch?.disconnect(); F.menuWatch = null; F.menuFreed = false;
     document.removeEventListener("mousemove", F.on.mousemove); document.removeEventListener("pointerdown", F.on.lock, true); document.removeEventListener("pointerlockchange", F.on.lockChange); document.removeEventListener("pointerdown", F.on.rDown, true); document.removeEventListener("pointerup", F.on.rUp, true); document.removeEventListener("mousemove", F.on.rMove); if (F.on.fsChange) { document.removeEventListener("fullscreenchange", F.on.fsChange); document.removeEventListener("webkitfullscreenchange", F.on.fsChange); }
     document.body.classList.remove("bslocked"); $("bsLockTip").hidden = true;
@@ -19882,6 +19882,7 @@ const handle = async (m, post) => {
     document.body.classList.add("bstown", "bswalk");
     document.body.classList.toggle("bsmoo", T.cfg?.place === "moo");  // (Moorooka on a phone: the Look stick always, no Camera button)
     const old = { tip: tip.textContent, jump: jump.hidden, jumpText: jump.textContent, jumpClick: jump.onclick };  // Explore's own, for if the model can't load
+    T.jumpBack = () => { jump.onclick = old.jumpClick; };  // (when it closes: townLetGo)
     jump.hidden = true; tip.textContent = "Loading the town model…"; tip.classList.remove("dim"); clearTimeout(F.tipT);
     // (nothing's said while it starts itself again, only if it has to give up: Ash, 24 December 2026, "If the 3d model crashes, don't show crash
     // toast but respawn me at last know location")
@@ -81917,7 +81918,7 @@ float anNoise(vec2 p) {
     C.toGold = () => { const G = planes.find(P => P.gold); if (!G) return false; if (G.locked) C.goldOut(false, G); if (veh) leave(false);
       const sn = Math.sin(G.h), cs = Math.cos(G.h), dx = sn * 7 - cs * 5, dz = cs * 7 + sn * 5; T.tween = null;
       F.pos.x = G.x + dx; F.pos.z = G.z + dz; F.pos.y = ground(F.pos.x, F.pos.z) + (T.walk ? F.eye : 14); F.yaw = Math.atan2(dx, dz); F.pitch = T.walk ? -0.06 : -0.6; at = 0; return true; };
-    C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
+    C.dispose = () => { pickOff(); pickBtn.remove(); try { pick.ring?.remove?.(); } catch {} pick.ring = null; removeEventListener("pointerdown", clickDown, true); removeEventListener("pointerup", clickUp, true); clearInterval(tidyT); clearInterval(swapT); swapBtn.remove(); swapPick.remove(); cooBtn.remove() /* (both were left behind, hidden, each time) */; for (const e of [deadEl, dizzyEl, cntEl, lobEl, scareEl]) e?.remove() /* (and the dinosaur fight's messages, if they'd shown) */; epiEnd(false); shareEl?.remove(); rexEnd(); Object.entries(spudOn).forEach(([k, f]) => spudBtn.removeEventListener(k, f)); spudBtn.remove(); sesLtBtn.remove(); vanLtBtn.remove(); sesSnBtn.remove(); sesRdBtn.remove(); sesCallEl?.remove(); sesCardEl?.remove(); rollBtn.remove(); hBoostBtn.remove(); dodgeL.remove(); dodgeR.remove(); laserBtn.remove(); x3Btn.remove(); rexHud?.remove(); rexCall?.remove(); offerEl?.remove(); nukeBtn?.remove(); nukeFlash?.remove(); ghostVeil?.remove(); try { rexP?.remove(); rexPm?.remove(); spudP?.remove(); rockP?.remove(); fireP?.remove(); beacP?.remove(); bunkP?.remove(); nukeP?.remove(); } catch {} try { satMesh?.remove?.(); } catch {} try { autoMark?.remove?.(); } catch {} ezGo.remove(); ezL.remove(); ezR.remove(); upChip.remove(); unBtn.remove(); if (veh) leave(false); btn.onclick = null; btn.hidden = boostBtn.hidden = handBtn.hidden = flipBtn.hidden = true; plantBtn.remove(); plantMenu.remove(); gripBtn.remove(); possumIn.remove() /* (it was left behind, hidden, each time the town started again) */; pwBtn.remove(); tkBtn.remove(); spBtn.remove(); flipBtn.removeEventListener("pointerdown", flipPress); F.hand = false; Object.entries(press).forEach(([k, f]) => boostBtn.removeEventListener(k, f)); Object.entries(handPress).forEach(([k, f]) => handBtn.removeEventListener(k, f));
       document.removeEventListener("visibilitychange", hidden); document.body.classList.remove("bsdrive", "bsplane"); snd.dispose(); showKeys(null); try { for (const P of planes) P.parts.remove(); for (const G of owns) G.parts.remove(); ring.remove(); possumMesh?.remove(); poleMesh?.remove(); startRing?.remove(); ex.remove(); } catch {} };
     // (Rod starts where everyone does. From 3 to 23 December 2026 he was stood on the boat ramp's jetty by Rescue 31. Ash: "Remove spawn rod at boat ramp")
     return C;
@@ -82572,6 +82573,15 @@ float anNoise(vec2 p) {
     const box = $("bsTown"); box.hidden = true; box.textContent = "";
     document.body.classList.remove("bstown", "bswalk", "bsgmap", "bsearth", "bsmoo", "bskitpen", "bsdriveme", "bskeys"); $("bsHeight").hidden = true; $("bsTownTide").hidden = true; $("bsTideBtn").hidden = true; $("bsTownMode").hidden = true; $("bsTownList").hidden = true;
     $("bsTownFlood").hidden = true; $("bsTownFlood").textContent = "Flood"; $("bsTownFloods").hidden = true; $("bsTownRise").hidden = true; $("bsTownAsk").hidden = true; $("bsTownNote").hidden = true;
+    townLetGo(T);
+  }
+  // A closed town has to be let go of, or all of it stays in memory beside the next one: its shapes, pictures, streets and walls. Until 25 December 2026 each one did (Safari's engine and Chrome
+  // both): Moorooka on a phone took about 600 MB more every time it started again, from Settings > Reopen or after the phone took its graphics back. What held it: the Jump button's old press, which
+  // every town remembered from the one before; Settings, still as the last town drew it; two hidden buttons (townCar's dispose has them now); and the names below.
+  // Anything a town puts on Explore's own buttons, on BS, BS.fly or window has to come off here, or in its own dispose. tools/memory/reopen.cjs says whether one's still held
+  function townLetGo(T) {
+    T.jumpBack?.(); T.jumpBack = null; for (const id of ["bsMe", "bsEmotes", "bsTownList", "bsTownFloods", "bsSvcList"]) $(id)?.replaceChildren();  // (each is filled again when it's opened)
+    BS.mapStyle = null; if (BS.fly) BS.fly.heightAt = null; globalThis.anStandY = null; window.anScene = window.anCam = window.anRenderer = window.anTerrain = null;
   }
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
@@ -83651,7 +83661,8 @@ float anNoise(vec2 p) {
       if (q.tree) { const N = q.o.userData.anN ?? (q.o.userData.anN = q.o.count), w = thin ? Math.ceil(N / 2) : N; if (q.o.count === N || q.o.count === Math.ceil(N / 2)) q.o.count = w; } }
     window.anDrawInfo = { D: Math.round(D), alt: Math.round(ci.alt), off, of: cands.length, ground: window.anTerrainTris }; };
   let cost = { cull: 0, terrain: 0, pick: 0, frame: 0, builds: 0, warmed: 0 };  // (how long each took last time, in ms: anDrawInfo.ms, for checking it never holds up a frame; frame: the most the runner has taken in one frame)
-  setInterval(() => { try { if (!T3()) return; const ci = camInfo(); let t = performance.now(); cull(ci); cost.cull = performance.now() - t;
+  const letGo = () => { cands = []; wQ = []; rend = tJob = pJob = tLast = tArr = null; candAt = 0; };  // (the closed town's: they held all of it until 5 s into the next one)
+  setInterval(() => { try { if (!T3()) { if (rend || cands.length || wQ.length) letGo(); return; } const ci = camInfo(); let t = performance.now(); cull(ci); cost.cull = performance.now() - t;
       if (performance.now() - tTimer > 400) { tTimer = performance.now(); t = tTimer; terrain(ci); cost.terrain = Math.max(cost.terrain * 0.9, performance.now() - t); }
       if (window.anDrawInfo) window.anDrawInfo.ms = { cull: +cost.cull.toFixed(1), terrain: +cost.terrain.toFixed(1), pick: +cost.pick.toFixed(1), frame: +cost.frame.toFixed(1), builds: cost.builds, warmed: cost.warmed, waiting: wQ.length }; } catch (e) { console.warn("Moorooka draw distance", e); } }, 250);
 })();
