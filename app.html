@@ -20914,7 +20914,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -27147,6 +27147,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["People playing bowls", "The bowls club's west green: four in whites on one rink, four there for barefoot bowls on the next. They roll the jack, then two bowls each that curl in as they slow, walk in for a look and bowl it all back. They're drawn within 200 m", 184.8, -142.8, -.348, -.05],
     ["The Espy's sign, where you can read it", "A'Beckett Street: THE INVY ESPY was squashed flat on the wall behind the porch's roof. The real sign stands up over the porch, side on to the street, so you read it from up or down the road. From straight across you see its edge, as you do there", -84.0, -337.0, 2.034, 0.12],
     ["Ramsey Boulevard's shops, redone", "From Street View of October 2025: Paradise Pizza, Mind Body Day Spa, Inverloch Fish & Chips and MK Thai under one long pale green verandah, with a charcoal brick top. Hotondo Homes is gone: the day spa has number 2 now. Click the spa to read about it", -88.6, -280.7, 1.301, 0.05],
     ["The Espy's side on Ramsey Boulevard", "The green verandah with the big bistro and TAB signs isn't there in real life, so it's gone. It's a plain cream and mustard wall, with the sports bar's little porch and sign next to the shops", -75.3, -295.9, 1.002, 0.08],
