@@ -23,7 +23,7 @@
     { "slug": "surf-beach", "name": "The surf beach", "what": "On the sand by the water. Tap to stand there in 3D.", "at": [-2424, 1128, 3.05, -0.04] },
     { "slug": "surf-club", "name": "The surf club", "what": "Inverloch Surf Life Saving Club. Tap to stand out the front in 3D.", "at": [-2449.5, 1006.5, -2.65, 0.06] },
     { "slug": "rsl", "name": "The RSL", "what": "Inverloch RSL. Tap to stand beside it in 3D.", "at": [-338.8, -462.5, 2.815, 0.08] },
-    { "slug": "police-station", "name": "The police station", "what": "On Bayview Avenue. Tap to stand out the front in 3D.", "at": [-263, -643, -0.87, 0.04] },
+    { "slug": "police-station", "name": "The police station", "what": "On Bayview Avenue. Tap to stand out the front in 3D.", "at": [-253.3, -655.5, -1.19, 0.05] },
     { "slug": "ses", "name": "The SES shed", "what": "Inverloch SES, 23 Bear Street, with the truck out the front. Tap to stand there in 3D.", "at": [-992.9, -876.5, 1.571, 0.1] },
     { "slug": "post-office", "name": "The post office", "what": "68 Dixon Street. Tap to stand out the front in 3D.", "at": [-1147.5, -589, -0.13, 0.02] },
     { "slug": "mitre-10", "name": "Mitre 10", "what": "The hardware shop by the highway. Tap to stand out the front in 3D.", "at": [-1120, -1012, -2.7, 0.04] },

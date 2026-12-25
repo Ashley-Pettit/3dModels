@@ -7,9 +7,9 @@
 // is and its address. NOTHING HERE IS A GUESS: each line's s says who gave the hours or number, and what nobody gave is left out.
 //   n  its name, if the sign's isn't it        k  what it is, in place of MOO_FRONTS' words (some of those say what the shop does in the game)
 //   a  its address, if it's more exact          p, h, u, x, ph, w, t, s, on  as in inverloch-shops.mjs
-//   no the number on its door, if the address doesn't start with it
+//   no the number on its door, if the address doesn't start with it          btn  as in inverloch-shops.mjs
 // Where each came from is in town3d/README.md. No Google listings: they can't be copied.
-import { installShops, later, key, easter, nth, hours } from "./inverloch-shops.mjs?v=18";
+import { installShops, later, key, easter, nth, hours, BOOKING } from "./inverloch-shops.mjs?v=23";
 
 export const CHECKED = "23 December 2026";
 const NOV = "16 November 2026";  // (when Explore's food list was last taken from OpenStreetMap: tools/food.py)
@@ -185,8 +185,8 @@ export const DETAILS = {
   "Billykart Kitchen": { h: "We-Mo 07:00-14:00", w: "https://billykart.com.au/", s: "osm", on: NOV },
   "Urban Saigon": { h: "Tu-Sa 10:30-20:00", s: "osm", on: NOV },
   "BARE KNUCKLES BBQ": { h: "We-Sa 10:00-20:00; Su 11:00-20:00", ph: "off", x: shut("2026-12-25", "2027-01-05"), t: till("2027-01-06", "Shut for Christmas till Wednesday 6 January 2027."), w: "https://www.bareknucklesbbq.com.au/", s: "own", on: DEC },
-  "HIKER": { n: "Hiker Brewing Co.", p: "0421 486 054", h: "Mo-We 12:00-18:00; Th 12:00-19:00; Fr-Sa 12:00-late; Su 12:00-19:00", w: "https://www.hikerbrewing.com.au/", s: "own", on: DEC },
-  "Slipstream": { p: "07 3892 4582", h: "Tu-Th 11:00-21:00; Fr-Sa 11:00-22:00; Su 11:00-21:00", x: { ...shut("2026-12-25", "2026-12-26"), "2027-01-01": "off" }, w: "https://www.slipstreambrewing.com.au/", s: "own", on: DEC },
+  "HIKER": { n: "Hiker Brewing Co.", btn: BOOKING, p: "0421 486 054", h: "Mo-We 12:00-18:00; Th 12:00-19:00; Fr-Sa 12:00-late; Su 12:00-19:00", w: "https://www.hikerbrewing.com.au/", s: "own", on: DEC },
+  "Slipstream": { btn: BOOKING, p: "07 3892 4582", h: "Tu-Th 11:00-21:00; Fr-Sa 11:00-22:00; Su 11:00-21:00", x: { ...shut("2026-12-25", "2026-12-26"), "2027-01-01": "off" }, w: "https://www.slipstreambrewing.com.au/", s: "own", on: DEC },
   "Helios Brewing Co": { a: "15 Palomar Road, Yeerongpilly", k: "Brewery and taproom", t: "The taproom opens Thursday to Sunday. Its website gives two different lots of hours, so check first.", w: "https://www.heliosbrewing.com.au/", s: "own", on: DEC },
   "Salisbury Doctors": { a: "Shop 6/660 Toohey Road, Salisbury", p: "07 3274 2888", h: "Mo-Fr 08:30-17:00; Sa 13:00-17:00", ph: "off", x: shut("2026-12-25", "2027-01-03"), t: till("2027-01-04", "Shut for Christmas till Monday 4 January 2027. In an emergency, ring 000."), w: "https://www.salisburydoctors.com/", s: "own", on: DEC },
   "Oak Chiropractic": { p: "07 3067 5511", h: "Mo-Th 08:00-11:00,15:00-19:00; Fr-Sa 08:00-11:00", u: "Su", w: "https://www.oakchiropractic.com.au/", s: "own", on: DEC },
