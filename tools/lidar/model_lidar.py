@@ -794,6 +794,11 @@ def apply_decks(b):
     return b[:at] + deck + b[at:]
 
 
+# (the finer ground's north edge is at z -254.35 on High. The shift faded out at -262, 8 m past it, so there was a step along the whole edge, 4 to 8 cm high and 230 m long: a dark line
+# across the lawns and the Esplanade's bays. Medium and Low have the edge at -264.3, where there was nothing left of it)
+GLADE_FADE, GLADE_FADE_WAS = "f((z+254.3)/18.3)", "f((z+262)/26)"
+
+
 def apply_glade_bank(b):
     """Inverloch's: the 0.2 m contours the Glade's bank is shaped from sat about 8 m south-east of where they belong. Moved to match the Lions'
     drone photo as the stall finder's GPS survey places it (Ash, 23 December 2026: "Move things around accordingly"): the gap the Esplanade steps leave
@@ -811,7 +816,7 @@ def apply_glade_bank(b):
         # the coarse ground under the contours is out by as much, so inside the patch it moves with them; not at the patch's edges, which meet the rest
         return (code[:m[0].start()] + m[0][0].split("{", 1)[0] +
                 "{const gladeBankAt=(x,z)=>{const c=v=>Math.max(0,Math.min(1,v)),f=v=>c(v)*c(v)*(3-2*c(v)),a=c((17-x)/70),"
-                "w=f((x+150)/55)*f((90-x)/26)*f((z+262)/26)*f((-72-z)/28);return[w*(2*a-4.4),-w*(6.9+1.4*a)]},"
+                "w=f((x+150)/55)*f((90-x)/26)*" + GLADE_FADE + "*f((-72-z)/28);return[w*(2*a-4.4),-w*(6.9+1.4*a)]},"
                 "gladeBase=(x,z)=>{const d=gladeBankAt(x,z);return %s.baseYAt(x-d[0],z-d[1])}," % ground +
                 "%s=%s.slice();for(let k=0;k<%s.length;k+=4){const d=gladeBankAt(%s[k],%s[k+1]);%s[k]+=d[0];%s[k+1]+=d[1]}" % (t, points, t, t, t, t, t) +
                 "const %s=Math.floor(%s.length/4)" % (e, t) + body.replace(ground + ".baseYAt(", "gladeBase(") + code[end:])
@@ -822,9 +827,10 @@ def apply_glade_bank(b):
     if len(worker) != 1:
         raise SystemExit("Can't find the town's worker (%d matches)." % len(worker))
     inside = base64.b64decode(worker[0]).decode("utf8")
-    if "gladeBankAt" not in inside:
-        b = b.replace(worker[0], base64.b64encode(moved(inside).encode("utf8")).decode())
-    return b if "gladeBankAt" in b else moved(b)
+    if "gladeBankAt" not in inside or GLADE_FADE_WAS in inside:
+        inside = inside.replace(GLADE_FADE_WAS, GLADE_FADE) if "gladeBankAt" in inside else moved(inside)
+        b = b.replace(worker[0], base64.b64encode(inside.encode("utf8")).decode())
+    return b.replace(GLADE_FADE_WAS, GLADE_FADE) if "gladeBankAt" in b else moved(b)
 
 
 BLOCKS_MARK = "/*anBlocks1*/"
