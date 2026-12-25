@@ -70,7 +70,7 @@ test("the app has it, with nothing that listens, fetches or loads a picture once
 
 // Ash, 25 December 2026: "I want to be able to drive Linda's wildlife van. A copy of the other one"
 test("Linda's van is one to drive, right where she's parked it, the same as the one in Norman Road", () => {
-  const list = app.slice(app.indexOf("    inv: { planes: [{"), app.indexOf("      more: { planes: [{ x: -1602.1")), vans = [...list.matchAll(/\{ x: (-?[\d.]+), z: (-?[\d.]+), h: (-?[\d.]+), van: true, (beacon: true, )?name: "([^"]+)"/g)].map(m => ({ x: +m[1], z: +m[2], h: +m[3], beacon: !!m[4], name: m[5] }));
+  const list = app.slice(app.indexOf("    inv: { planes: [{"), app.indexOf("      more: { planes: [{ x: -261")), vans = [...list.matchAll(/\{ x: (-?[\d.]+), z: (-?[\d.]+), h: (-?[\d.]+), van: true, (beacon: true, )?name: "([^"]+)"/g)].map(m => ({ x: +m[1], z: +m[2], h: +m[3], beacon: !!m[4], name: m[5] }));
   assert.deepEqual(vans.map(v => v.name), ["The wildlife van", "Linda's van"], "after the other one, as whatever wants \"the\" van takes the first"); assert.equal(vans[0].beacon, false); const L = vans[1]; assert.ok(L.beacon && L.x === VAN.x && L.z === VAN.z && Math.abs(L.h - VAN.h) < 1e-3);
   // so there's no second one drawn there, and nothing solid left behind when you drive it off
   const solid = []; let parts = null; const P = W.install({ footY: ground }, { groundAt: ground, getCamera: () => ({ x: -318, y: 8, z: 130, yaw: 2, pitch: 0 }), fov: () => 60, addParts: q => (parts = q, { setMatrix() {}, remove() {} }) }, { grid: { worldBox: (...a) => solid.push(a) } }); P.frame(); P.dispose(); assert.equal(parts.length, ORDER.length, "only Linda"); assert.deepEqual(solid, []);
