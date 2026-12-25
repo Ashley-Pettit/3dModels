@@ -5735,7 +5735,7 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
 - **In the agents' colours** (Ash, 25 December 2026: "With the property listings they are all pink in Inverloch atm. Use a colour that matches the agent, update the sign and the top down icon"). `sales.csv`
   says who each is listed with (read that day from each listing's page): Ray White 51, Stockdale & Leggo 29, Barry Plant 11, @realty 10, Area Specialist 4, and one each with eXp Australia, Independent Estate
   Agents and For Sale By Owner. `AGENCIES` and `LOOKS` in `inverloch-sales.mjs` give the colours, taken from their own sites and logos; the last three agencies' are black, so they share one. A new agency needs a line
-  there, and there's room on the drawing for seven looks. After changing only an agency, run `sales.py --agents`: it moves no signs. (`sales.py --check` already said some signs would move, before this.)
+  there. After changing only an agency, run `sales.py --agents`: it moves no signs. (`sales.py --check` already said some signs would move, before this.)
   Where pins overlap from high up, `pins()` keeps their tops a tenth of a pin apart so two colours never flicker. A list that doesn't say who each is with, Moorooka's, stays pink.
 - **The board** (`town3d/inverloch-sales.mjs`) is our own plain one: the band in the agency's colour, no logo. All 108 are one part. You walk through the posts: nothing new to get a car stuck on.
 - **The card** opens within 8 m, on foot, with any controls (`T.sales.tapAt`, beside a tap on another player); with Simple, a click from further off walks you up to it, as a shop does. On a computer
@@ -6713,7 +6713,11 @@ Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copi
   Harcourts' and Ray White Moorooka's own pages. realestate.com.au doesn't let itself be read this way, so a home that's only there is missing.
 - **Contacting the agent** (Ash, 25 December 2026: yes to "look up the agents for Moorooka's 28 homes and add the same buttons there"): the same buttons as Inverloch's, from the same `CONTACTS`. 17 agencies, read
   off each listing, and their numbers off their own office pages that day. Seven had no office page that could be read (Mark Ward Property, Property Network Salisbury, Torres Property, REMAX HRG, Base Property
-  Group, Stalwart and Q Realty), so theirs is the mobile on the listing or their site. The signs and pins are still pink: none of these agencies has a line in `AGENCIES`, and the drawing has no room for a look each.
+  Group, Stalwart and Q Realty), so theirs is the mobile on the listing or their site. The signs and pins are in each agent's colour, below.
+- **In their agent's colours** (Ash, 25 December 2026: yes to "Do you want them in each agent's colours, like Inverloch's?"): the band on the sign, the pin from above and the tag on the card. Twelve looks for the 17
+  agencies, off their logos on Domain and Homely that day: two Ray Whites, two Harcourts and two Places share theirs, and Mark Ward, Torres and Base are all black. The words are dark on Place's orange, Better
+  Homes' green and Property Network's teal, where their own white is too faint to read. A town's drawing has only the looks its list uses (`looksIn`), and past seven they go under the numbers.
+  Moorooka's model takes no light of a board's own (`onMesh` and `emissiveMap` do nothing there), so in the shade orange came out brown: its boards are `unlit` (`bright`), as the shops' signs are.
 - **A card that's just come up can't be pressed for 0.4 s** (`SETTLE`, both towns). It opens as the finger lifts, and the phone's click came just after, on whatever was under the finger by then: at 28 Millicent
   Street one tap opened the card and pressed "Make this house high res". It could as well have been Call.
 - **Homely keeps old listings.** It still showed one home that had sold nine months before and one withdrawn just as long ago. One that's only on Homely and isn't new needs a second page that agrees.
