@@ -1,8 +1,0 @@
-18:01:24.105 session, iOS 27.2 app
-18:04:33.866 == none {"ready":true,"h":"none","step":0,"alone":true,"claim":false,"hist":1,"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
-18:04:46.608   FAILED none /session/4b21231f-ed5a-45fd-9c7c-f600c6890c5f/window/rect: {"error":"invalid element state","message":"The application under test with bundle id 'com.apple.mobilesafari' is not running, possibly crashed","stacktrace":"ProxyRequestError: Request failed with status code 400\n    at WebDriverProxy.proxy (file:///Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/@appium/base-driver/build/lib/wd-proxy/proxy.js:223:19)\n    at process.proces
-18:04:46.627 no source: /session/4b21231f-ed5a-45fd-9c7c-f600c6890c5f/source: {"error":"invalid element state","message":"The application under 
-18:04:57.980 no source: /session/4b21231f-ed5a-45fd-9c7c-f600c6890c5f/source: {"error":"invalid element state","message":"The application under 
-18:04:59.830   FAILED push no icon on the Home Screen for push
-18:04:59.842 no source: /session/4b21231f-ed5a-45fd-9c7c-f600c6890c5f/source: {"error":"invalid element state","message":"The application under 
-no table
