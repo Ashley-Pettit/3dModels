@@ -6,6 +6,7 @@ To bring it up to date: change sales.csv (address, price, link and the agency it
 photos, no wording and no people's names; a new agency needs its colour in AGENCIES in town3d/inverloch-sales.mjs), set CHECKED to the day you read them, and run
 
     python3 tools/inverloch/sales.py            look up any new addresses, place every sign and write the list (and its ?v= in app.html)
+    python3 tools/inverloch/sales.py --add      only place the addresses that are new in the csv: no sign that's already up moves
     python3 tools/inverloch/sales.py --agents   only bring the agencies up to date: no sign moves
     python3 tools/inverloch/sales.py --check    only check that the list matches the csv and every sign is somewhere sensible
 
@@ -25,6 +26,9 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 CHECKED = "2026-12-23"
+LATER = {a: "2026-12-25" for a in ("8 Capri Place", "8 Mangrove Drive", "27A Pier Road", "30 A'Beckett Street", "44 Lomandra Drive", "48 Cashin Street")}  # read after CHECKED: their cards say so
+STANDS = {"30 A'Beckett Street": (-378.3, -386.5, -0.132)}  # where a fence shuts off the whole front: against its street side, as an agent would (inverloch-abeckett-top.mjs, FENCES.lot30)
+VACANT = {"8 Capri Place", "8 Mangrove Drive"}  # land for sale where the town has made up a house: it gets no more detail (their listings, 25 December 2026)
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; T3 = ROOT / "town3d"; OUT = T3 / "inverloch-sales.json"; PLACES = HERE / "sales-places.json"; DRIVES = T3 / "inverloch-driveways.json"
 TOWN = json.loads((T3 / "town.json").read_text(encoding="utf8")); SURF = T3 / "inverloch-surface"; INDEX = json.loads((SURF / "index.json").read_text()); blocks = {}
 
@@ -122,8 +126,12 @@ def off(tree, p, far=30):
     near = tree.query(p.buffer(far)); return min((float(tree.geometries[i].distance(p)) for i in near), default=far)
 
 
+def row(r, x, z, yaw): return [r["address"], r["price"], r["link"], round(x, 1), round(z, 1), round(yaw, 3), r["agency"]] + ([LATER[r["address"]]] if r["address"] in LATER else [])
+
+
 def place(address, at, taken):
     """Where its sign stands and which way it faces: (how bad, x, z, yaw, notes). yaw: the board's face looks at the street."""
+    if address in STANDS: return (0, *STANDS[address], dict(by_hand=True))
     x, z = (at["lon"] - 145.73) * 87072, -(at["lat"] + 38.637) * 111008.5; home, name = Point(x, z), street_of(address); lot = Polygon(at["block"]).buffer(0)
     mine = [(l, w) for n, l, w in STREETS if n == name] or [(l, w) for _, l, w in STREETS]
     # its house: the biggest thing standing on its block (the address point, if the block's empty)
@@ -235,7 +243,20 @@ def agents():
     """Who each is listed with, on the list as it stands: where the signs are isn't worked out again, so none moves."""
     d = json.loads(OUT.read_text(encoding="utf8")); who = {r["address"]: r["agency"] for r in csv.DictReader(open(HERE / "sales.csv", encoding="utf8"))}
     if sorted(who) != sorted(s[0] for s in d["sales"]): sys.exit("sales.csv has other addresses than the list: run this without --agents")
-    d["sales"] = [s[:6] + [who[s[0]]] for s in d["sales"]]; text = packed_json(d); OUT.write_text(text, encoding="utf8"); app = ROOT / "app.html"; app.write_text(stamped(app.read_text(encoding="utf8"), text), encoding="utf8")
+    d["sales"] = [s[:6] + [who[s[0]]] + s[7:] for s in d["sales"]]; text = packed_json(d); OUT.write_text(text, encoding="utf8"); app = ROOT / "app.html"; app.write_text(stamped(app.read_text(encoding="utf8"), text), encoding="utf8")
+
+
+def add():
+    """Signs for the addresses that are new in the csv, on the end of the list as it stands (Ash, 25 December 2026: yes to signs for the ones the listings Worker found that had none)."""
+    d = json.loads(OUT.read_text(encoding="utf8")); have = {s[0] for s in d["sales"]}; rows = list(csv.DictReader(open(HERE / "sales.csv", encoding="utf8"))); new = [r for r in rows if r["address"] not in have]; seen = json.loads(PLACES.read_text())
+    if have - {r["address"] for r in rows}: sys.exit("some on the list aren't in sales.csv now: run this without --add")
+    for r in new:
+        at = seen.get(r["address"]) or look_up(r["address"]); at["block"] = at.get("block") or block(at); seen[r["address"]] = at
+        if not at["block"]: sys.exit(f"{r['address']}: no property there")
+        bad, x, z, yaw, why = place(r["address"], at, [(s[3], s[4]) for s in d["sales"]]); d["sales"].append(row(r, x, z, yaw)); print(f"  {r['address']}: {bad:.1f} {why}")
+    dress = [r for r in new if r["address"] not in VACANT]; signs = {s[0]: s[3:6] for s in d["sales"]}; done = {h[0] for h in d["houses"]}
+    d["houses"] += [h for h in houses(dress, seen, [signs[r["address"]] for r in dress]) if h[0] not in done]
+    PLACES.write_text(json.dumps(seen, separators=(",", ":")).replace("},", "},\n") + "\n"); text = packed_json(d); OUT.write_text(text, encoding="utf8"); app = ROOT / "app.html"; app.write_text(stamped(app.read_text(encoding="utf8"), text), encoding="utf8"); print(len(new), "added,", len(d["sales"]), "in all")
 
 
 def build():
@@ -247,16 +268,17 @@ def build():
             if not seen[r["address"]]["block"]: sys.exit(f"{r['address']}: no property there")
     seen = {r["address"]: seen[r["address"]] for r in rows}; PLACES.write_text(json.dumps(seen, separators=(",", ":")).replace("},", "},\n") + "\n"); taken, out, atstreet = [], [], []
     for r in rows:
-        bad, x, z, yaw, why = place(r["address"], seen[r["address"]], taken); taken.append((x, z)); out.append([r["address"], r["price"], r["link"], round(x, 1), round(z, 1), round(yaw, 3), r["agency"]])
+        bad, x, z, yaw, why = place(r["address"], seen[r["address"]], taken); taken.append((x, z)); out.append(row(r, x, z, yaw))
         if why.get("at_the_street"): atstreet.append(r["address"])
         if bad > 3: print(f"  look at {r['address']}: {bad:.1f} {why}")
     print("  behind another house, so at the street:", ", ".join(atstreet))
-    detail = houses(rows, seen, [o[3:6] for o in out]); print(" ", len(detail), "of their houses get more detail,", sum(bool(h[3]) for h in detail), "with a letterbox,", sum(any(q[2] == 1 for q in h[2]) for h in detail), "with a drive up to the front")
+    dress = [(r, o[3:6]) for r, o in zip(rows, out) if r["address"] not in VACANT]; detail = houses([r for r, _ in dress], seen, [o for _, o in dress]); print(" ", len(detail), "of their houses get more detail,", sum(bool(h[3]) for h in detail), "with a letterbox,", sum(any(q[2] == 1 for q in h[2]) for h in detail), "with a drive up to the front")
     return packed_json({"checked": CHECKED, "sales": out, "houses": detail, "homes": homes(rows, seen, [o[3:6] for o in out])})
 
 
 if __name__ == "__main__":
     if "--agents" in sys.argv: sys.exit(agents())
+    if "--add" in sys.argv: sys.exit(add())
     text, plan, app = build(), lay(), ROOT / "app.html"; html = app.read_text(encoding="utf8"); lat, lon = lambda z: round(-38.637 - z / 111008.5, 8), lambda x: round(145.73 + x / 87072, 8)
     new = stamped(html, text); new = re.sub(r"inverloch-driveways\.json\?v=\w+", f"inverloch-driveways.json?v={hashlib.sha256(plan.encode()).hexdigest()[:8]}", new)
     # what makes way for the homes: the trees and made up sheds where they and their drives go

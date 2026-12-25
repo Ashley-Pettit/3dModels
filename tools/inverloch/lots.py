@@ -239,6 +239,12 @@ for n, t, k in ((0, 3.7, 1.95), (2, 3.3, -1.95)):
     lot("BP, at pumps %s" % ("8 and 11" if n == 0 else "5 and 12"), [i(n, t + .4, k - 1.45), i(n, t + .4, k + 1.45), i(n, t - 6.2, k + 1.45), i(n, t - 6.2, k - 1.45)],
         [row(i(n, t, k - 1.05), i(n, t, k + 1.05), i(n, t - 9, k), 1, w=2.1, fill=1, lines=False)], **only)
 
+# ---- and at the childcare centre on Williams Street (the same day's photos): only the cars again, five along the back fence and one by the building, as they were parked.
+# c: metres west along the building from its porch, and south of the porch's front (inverloch-childcare.mjs has the asphalt and its lines)
+c = lambda a, b: (round(-44.64 - .9927 * a - .1206 * b, 2), round(-477.86 - .1206 * a + .9927 * b, 2))
+lot("Childcare, by the fence", [c(-.4, -19.65), c(21.9, -19.65), c(21.9, -13.6), c(-.4, -13.6)], [row(c(.6, -19.55), c(21.4, -19.55), c(10, -10), 8, fill=.62, lines=False)], **only)
+lot("Childcare, by the building", [c(12.3, -3.3), c(17.4, -3.3), c(17.4, -9.2), c(12.3, -9.2)], [row(c(12.35, -3.35), c(17.25, -3.35), c(15, -9), 2, w=2.42, fill=.5, lines=False)], **only)
+
 
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
 LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")

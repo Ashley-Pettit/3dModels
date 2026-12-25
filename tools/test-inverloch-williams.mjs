@@ -30,7 +30,7 @@ test("only the five buildings these replace are left out of the model", () => {
 });
 
 test("the buildings keep clear of each other, and nobody walks through them", () => {
-  const E = Object.entries(BODIES); for (const [a, R] of E) for (const [b, S] of E) if (a !== b && !(/cafe|childcare/.test(a) && /cafe|childcare/.test(b))) for (const p of R) assert.ok(!inside(S, ...p), `${a} in ${b}`);
+  const E = Object.entries(BODIES); for (const [a, R] of E) for (const [b, S] of E) if (a !== b && !(/cafe|rear/.test(a) && /cafe|rear/.test(b))) for (const p of R) assert.ok(!inside(S, ...p), `${a} in ${b}`);
   const { lines } = JSON.parse(read("town3d/inverloch-walks.json")), all = [...Object.values(BODIES), ...Object.values(THINGS).flat()]; let n = 0;
   for (const [, , x0, z0, ...r] of lines) { let x = x0, z = z0; for (let i = 0; i < r.length; i += 2) { const k = Math.ceil(Math.hypot(r[i], r[i + 1]) / 2); for (let j = 0; j <= k; j++) { const p = [(x + r[i] * j / k) / 10, (z + r[i + 1] * j / k) / 10]; if (p[0] < -100 || p[0] > 20 || p[1] < -490 || p[1] > -350) continue; n++; for (const R of all) assert.ok(!inside(R, ...p), p.join()); } x += r[i]; z += r[i + 1]; } }
   assert.ok(n > 500); assert.ok(noPeople(-60, -384) && !noPeople(-40, -384));

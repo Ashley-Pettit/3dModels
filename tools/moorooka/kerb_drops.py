@@ -37,13 +37,17 @@ LAWN, ASPH, CONC, OTHER = 0, 1, 2, 3
 WIDE, FAR, PAD = (2., 12.5), 4.5, 2.4                                           # how wide a crossing is, how far in a driveway goes, and one that stops at a garage
 ACROSS, BACK = (2., 8.5), (3.2, 3.6, 4.)                                        # behind a footpath that's against the kerb: how wide, and where to look
 INSET = .25
-# crossings that a piece of the town lays over the verge itself, so the ground plan hasn't got them: where one comes out to the kerb, and how wide it is there. All moorooka-lots.mjs's: 106
-# and 108 Beaudesert Road, the ward office at 122 and Snap Fitness off Mayfield Road. Then two of its car parks that you drive into over a footpath against the kerb, with nothing laid: the
-# chemist's off Pampas Street, and behind 148 to 160 off Wall Street
-LAID = [(-198.4, -477.7, 5.6), (-195.6, -462.9, 5.6), (-177.8, -363.4, 6.3), (-40, -190.5, 8.3), (-166.3, -443.5, 7), (-105, -296.3, 6)]
+# crossings that a piece of the town lays over the verge itself, so the ground plan hasn't got them: where one comes out to the kerb, and how wide it is there. All moorooka-lots.mjs's. 106
+# Beaudesert Road, the ward office at 122, Snap Fitness off Mayfield Road and the chemist's off Pampas Street; then the ones from the pictures of 25 December 2026: Little Village's gate on Pampas
+# Street (and none on Beaudesert Road), behind 148 to 160 and 182 to 190 off Wall Street, the Mall's yard off Luxworth Street, Liberty's off Dexter Street, Ipswich Road and Michlin Street, the
+# 7-Eleven's off South Street (its kerb there is in two pieces) and Ipswich Road (two), and the Ampol's off Hamilton and Beaudesert Roads. The last is the end of the
+# childcare centre's off Durack Street, where the model's kerb starts again: the rest of that kerb is moorooka-vet-back.mjs's own
+LAID = [(-198.4, -477.7, 5.6), (-177.8, -363.4, 6.3), (-40, -190.5, 8.3), (-166.3, -443.5, 7),
+        (-164.85, -453.1, 4.2), (-103.1, -293.0, 7.2), (-61.4, -241.5, 5), (-202.9, -271.6, 4.2), (-862.7, -379.2, 11.8), (-868.5, -321.2, 10.7), (-924.2, -314.1, 6.9),
+        (-232.2, -1215.7, 8.6), (-221.1, -1214.05, 2.2), (-224.05, -1162.15, 8), (-208.2, -1183.85, 8.1), (-390.6, 515.6, 9.5), (-366.6, 567.5, 6.4), (-278.3, -456.7, .7)]
 # driveways that the rules can't tell, looked at from above: where each comes out to the kerb, and how wide it is there. Four beside a street corner, where the paving runs on round it; and the
 # ways in to two car parks, which are asphalt
-ALSO = [(691.8, -587.2, 5.5), (-711.2, 239.2, 3.3), (-1207.3, 1221.1, 3.5), (-1201.4, 1216.9, 3.1), (-997.6, 186.2, 4.4), (-276.7, -456.6, 3.4), (-282.4, -457.4, 3.4)]
+ALSO = [(691.8, -587.2, 5.5), (-711.2, 239.2, 3.3), (-1207.3, 1221.1, 3.5), (-1201.4, 1216.9, 3.1), (-997.6, 186.2, 4.4), (-282.4, -457.4, 3.4)]
 # and what they take for one: a footpath along the kerb with a car park behind it
 NOT = [(-959.7, -187.4)]
 

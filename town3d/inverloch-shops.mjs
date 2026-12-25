@@ -23,9 +23,9 @@ export const SHOPS = [
   // A'Beckett Street, the south side, from the hotel west
   { n: "Esplanade Hotel", k: "Pub: bistro, sports bar and beer garden", as: "espy beer food", a: "1 A'Beckett Street", p: "03 5674 1432", h: "Mo-Th 11:00-22:00; Fr-Sa 10:00-late; Su 11:00-22:00", w: "https://www.invyespy.com.au/", s: "own",
     f: [[-114.5, -332.3, -78.1, -327.7], [-78.1, -327.7, -76.8, -323.1], [-76.8, -323.1, -93.1, -297.8]] },
-  { n: "Thirsty Camel", k: "Bottle shop, drive-through", as: "beer wine liquor", a: "1A A'Beckett Street", h: "Mo-Th 11:00-20:30; Fr-Su 10:00-21:30", s: "guide", f: [-123.1, -333.0, -114.5, -332.3] },
-  { n: "Barry Plant", k: "Real estate", a: "1B A'Beckett Street", p: "03 5674 2255", h: "Mo-Fr 09:00-17:00; Sa 09:30-16:00", ph: "off", w: "https://www.barryplant.com.au/offices/inverloch/", s: "own", f: [-131.6, -333.7, -123.1, -333.0] },
-  { n: "The butcher's", k: "Butcher", as: "meat", a: "A'Beckett Street", f: [-140.2, -334.4, -131.6, -333.7] },
+  { n: "Thirsty Camel", k: "Bottle shop, drive-through", as: "beer wine liquor", a: "1A A'Beckett Street", h: "Mo-Th 11:00-20:30; Fr-Su 10:00-21:30", s: "guide", f: [-129.0, -333.5, -121.8, -332.9] },
+  { n: "Barry Plant", k: "Real estate", a: "1B A'Beckett Street", p: "03 5674 2255", h: "Mo-Fr 09:00-17:00; Sa 09:30-16:00", ph: "off", w: "https://www.barryplant.com.au/offices/inverloch/", s: "own", f: [-135.0, -334.0, -129.0, -333.5] },
+  { n: "The butcher's", k: "Butcher", as: "meat", a: "A'Beckett Street", f: [-140.2, -334.4, -135.0, -334.0] },
   { n: "Gigi by Nature", k: "Clothing, homewares and gifts", as: "clothes that eco place", a: "3 A'Beckett Street", t: "It was That Eco Place.", w: "https://gigibynature.au/", s: "own", f: [-147.3, -335.0, -140.2, -334.4] },
   { n: "Salt & Sand Clothing", k: "Women's clothing", as: "clothes", a: "3A A'Beckett Street", h: "Mo-Tu 10:00-16:30; Th-Fr 10:00-16:30; Sa 10:00-16:00; Su 10:00-14:00", w: "https://www.saltandsandclothing.com.au/", s: "own", f: [-154.5, -335.6, -147.3, -335.0] },
   { n: "Paul the Pieman", k: "Bakery and cafe", as: "pies bread coffee cakes", a: "5 A'Beckett Street", p: "03 5674 1722", h: "Mo-Su 07:30-17:00", ph: ["Christmas Day", "Boxing Day"], w: "https://www.paulthepieman.com/", s: "own", f: [-166.6, -337.1, -154.5, -335.6] },
@@ -97,7 +97,7 @@ export const SHOPS = [
   { n: "Blue Salt Jewellers", k: "Jeweller", as: "rings jewellery", a: "10B Williams Street", p: "03 5674 5590", t: "Upstairs. The door is down the side, behind the nail salon. It often opens by appointment, so ring or text first.", w: "https://www.bluesaltjewellers.com/", s: "own", f: [-22.6, -414.1, -14.7, -413.1] },
   { n: "Sunni Rae", k: "Women's clothing, accessories and gifts", as: "clothes homewares the nest", a: "1/1A Williams Street", h: "Mo-Su 10:00-17:00", t: "In The Nest, new in October 2026. It says it's open longer over summer.", w: "https://sunnirae.com.au/", s: "guide", f: [-55.4, -386.6, -54.4, -376.8] },
   { n: "Serious Surf Stuff", k: "Surf shop", as: "boards wetsuits", a: "1 Williams Street", p: "03 5674 2540", h: "Mo-Sa 10:00-17:00; Su 10:00-15:00", w: "https://serioussurf.com.au/", s: "own", f: [-54.5, -405.3, -56.2, -393.6] },
-  { n: "Invy Cafe", k: "Cafe, ice cream and gelati", as: "coffee gelato", a: "9 Williams Street", p: "03 5674 6164", h: "Mo-Tu 08:00-15:00; Th-Sa 08:00-16:00; Su 08:00-15:00", s: "guide", f: [-46.2, -463.6, -47.5, -451.6] },
+  { n: "Invy Cafe", k: "Cafe, ice cream and gelati", as: "coffee gelato", a: "9 Williams Street", p: "03 5674 6164", h: "Mo-Tu 08:00-15:00; Th-Sa 08:00-16:00; Su 08:00-15:00", s: "guide", f: [-39.3, -463.3, -40.7, -451.3] },
   // (14 to 16: who has which window is by the street numbers, south to north. The signs aren't modelled)
   { n: "Red Cross Shop", k: "Op shop", as: "second hand clothes", a: "14 Williams Street", w: "https://www.redcross.org.au/places/retail-stores/inverloch/", f: [[-9.4, -457.2, -14.5, -464.9], [2.1, -455.5, -9.4, -457.2]] },
   { n: "The Break Massage", k: "Massage", a: "14A Williams Street", w: "https://www.thebreakmassage.com/", f: [-14.5, -464.9, -14.0, -468.1] },

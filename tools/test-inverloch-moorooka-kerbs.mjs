@@ -30,7 +30,8 @@ test("the model has the patch, and the pages ask for it", () => {
 test("the kerb's 2 to 3 cm high all across every driveway, on Medium and on High, and whole beside it", () => {
   assert.ok(drops.length > 4500, "the list's there");
   for (const [name, K] of [["Medium", medium], ["High", high]]) { const top = surfaces.get(K); let low = 0, beside = 0;
-    for (const [x, z, half] of drops) { const [off, s, l] = onKerb(x, z); assert.ok(off < 0.12, `a drop at ${x}, ${z} isn't on a kerb`);
+    for (const [x, z, half] of drops) { if (own(x, z)) continue;  // (a piece of the town draws the kerb there itself)
+      const [off, s, l] = onKerb(x, z); assert.ok(off < 0.12, `a drop at ${x}, ${z} isn't on a kerb`);
       // (on the piece its middle's on: round a bend the next one goes another way. 2 cm in from its line: where two pieces meet at a bend, the edge is up to 1.5 cm in)
       for (const t of [-half + 0.05, -half / 2, 0, half / 2, half - 0.05]) { if (s + t < 0.05 || s + t > l[6] - 0.05) continue; const h = top(l[0] + l[2] * (s + t) + l[4] * 0.02, l[1] + l[3] * (s + t) + l[5] * 0.02); low++; assert.ok(h > 0.012 && h < 0.033, `${name}: the kerb's ${(h * 100).toFixed(1)} cm high in the driveway at ${x}, ${z}`); }
       for (const t of [-half - SLOPE - 0.1, half + SLOPE + 0.1]) { if (s + t < 0.05 || s + t > l[6] - 0.05) continue; const X = l[0] + l[2] * (s + t), Z = l[1] + l[3] * (s + t); if (dropsBy(X, Z).some(d => d[0] !== x && Math.hypot(d[0] - X, d[1] - Z) < d[2] + SLOPE + 0.3)) continue; beside++; const h = top(X + l[4] * 0.05, Z + l[5] * 0.05); assert.ok(h > 0.09, `${name}: the kerb's only ${(h * 100).toFixed(1)} cm high beside the driveway at ${x}, ${z}`); } }
@@ -54,6 +55,8 @@ test("no more things to draw, and hardly more triangles than before the drops (2
 });
 
 test("nothing in a kerb is on the same plane as another part of it", () => {
-  const near = drops.slice(0, 4000).filter((d, i) => i % 400 === 0), P = medium.meshes.filter(m => { const c = m.geometry.boundingSphere?.center || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere.center); return near.some(d => Math.hypot(d[0] - c.x, d[1] - c.z) < 60); }).slice(0, 4);
+  // (the kerbs nearest to one drop in every 400)
+  const far = (m, d) => { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return Math.hypot(d[0] - g.boundingSphere.center.x, d[1] - g.boundingSphere.center.z); };
+  const P = [...new Set(drops.filter((d, i) => i % 400 === 0).map(d => medium.meshes.reduce((a, b) => far(b, d) < far(a, d) ? b : a)))].slice(0, 6);
   assert.ok(P.length > 1); assert.deepEqual(fights(P.map(m => ({ positions: m.geometry.attributes.position.array, colors: m.geometry.attributes.color.array }))), []);
 });
