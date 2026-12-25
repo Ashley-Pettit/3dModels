@@ -1,0 +1,67 @@
+[Appium] Welcome to Appium v4.1.0
+[Appium] Non-default server args:
+[Appium] { logNoColors: true }
+[Appium] Attempting to load driver xcuitest...
+[HTTP] Appium REST http interface listener started on http://0.0.0.0:4723
+[HTTP] You can provide the following URLs in your client code to connect to this server:
+	http://127.0.0.1:4723/ (only accessible from the same host)
+	http://192.168.64.5:4723/
+[Appium] Available drivers:
+[Appium]   - xcuitest@13.13.1 (automationName 'XCUITest')
+[Appium] No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
+[HTTP] --> GET /status 
+[HTTP] <-- GET /status 200 12 ms - 110
+[HTTP] --> POST /session {"capabilities":{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:bundleId":"com.apple.springboard","appium:noReset":true,"appium:newCommandTimeout":900,"appium:wdaLaunchTimeout":600000,"appium:useNewWDA":false,"appium:waitForIdleTimeout":0,"appium:udid":"F852F897-E237-4900-A00E-504F5C61EED1","appium:platformVersion":"27.2","appium:webDriverAgentUrl":"http://127.0.0.1:8100","appium:isHeadless":true,"appium:simulatorStartupTimeout":600000,"appium:reduceMotion":false},"firstMatch":[{}]}}
+[Appium] Attempting to find matching driver for automationName 'XCUITest' and platformName 'iOS'
+[Appium] The 'xcuitest' driver was installed and matched caps.
+[Appium] Will require it at /Users/runner/.appium/node_modules/appium-xcuitest-driver
+[AppiumDriver@a259] Appium v4.1.0 creating new XCUITestDriver (v13.13.1) session
+[AppiumDriver@a259] Checking BaseDriver versions for Appium and XCUITestDriver
+[AppiumDriver@a259] Appium's BaseDriver version is 11.0.3
+[AppiumDriver@a259] XCUITestDriver's BaseDriver version is 11.0.3
+[a19d43b7][XCUITestDriver@fa98] Session created with session id: a19d43b7-1cf0-471a-9b71-76d5ddf25bb6
+[a19d43b7][XCUITestDriver@fa98] Constructing iOS simulator for Xcode version 27.1 with udid 'F852F897-E237-4900-A00E-504F5C61EED1'
+[a19d43b7][XCUITestDriver@fa98] Determining device to run tests on: udid: 'F852F897-E237-4900-A00E-504F5C61EED1', real device: false
+[a19d43b7][BaseDriver] Subscribing fa984da2-0188-47c7-9e6e-22d07652cacb to topic 'xcuitest:sessionUdidClaimed'
+[a19d43b7][BaseDriver] Subscribing fa984da2-0188-47c7-9e6e-22d07652cacb to topic 'xcuitest:sessionUdidContended'
+[a19d43b7][BaseDriver] Subscribing fa984da2-0188-47c7-9e6e-22d07652cacb to topic 'xcuitest:sessionUdidReleased'
+[a19d43b7][BaseDriver] Unsubscribing fa984da2-0188-47c7-9e6e-22d07652cacb from topic 'xcuitest:sessionUdidContended'
+[a19d43b7][BaseDriver] Unsubscribing fa984da2-0188-47c7-9e6e-22d07652cacb from topic 'xcuitest:sessionUdidReleased'
+[a19d43b7][XCUITestDriver@fa98] Using WDA path: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent'
+[a19d43b7][XCUITestDriver@fa98] Using WDA agent: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent/WebDriverAgent.xcodeproj'
+[a19d43b7][XCUITestDriver@fa98] Setting up simulator
+[a19d43b7][XCUITestDriver@fa98] Simulator with UDID 'F852F897-E237-4900-A00E-504F5C61EED1' is already booted in headless mode.
+[a19d43b7][XCUITestDriver@fa98] Setting reduceMotion to false
+[a19d43b7][XCUITestDriver@fa98] Requesting connection for device F852F897-E237-4900-A00E-504F5C61EED1 on local port 8100
+[a19d43b7][XCUITestDriver@fa98] Successfully requested the connection for F852F897-E237-4900-A00E-504F5C61EED1:8100
+[a19d43b7][XCUITestDriver@fa98] Selected 'existing-url' WebDriverAgent startup strategy
+[a19d43b7][XCUITestDriver@fa98] Using provided WebdriverAgent at 'http://127.0.0.1:8100'
+[a19d43b7][XCUITestDriver@fa98] WDA session startup took 130ms
+[a19d43b7][XCUITestDriver@fa98] WebDriverAgent version: '17.6.1'
+[a19d43b7][XCUITestDriver@fa98] Requesting connection for device F852F897-E237-4900-A00E-504F5C61EED1 on local port 9100, device port 9100
+[a19d43b7][XCUITestDriver@fa98] Successfully requested the connection for F852F897-E237-4900-A00E-504F5C61EED1:9100
+[a19d43b7][BaseDriver] Unsubscribing fa984da2-0188-47c7-9e6e-22d07652cacb from topic 'xcuitest:sessionUdidClaimed'
+[a19d43b7][BaseDriver] Subscribing fa984da2-0188-47c7-9e6e-22d07652cacb to topic 'xcuitest:sessionUdidClaimed'
+[a19d43b7][AppiumDriver@a259] New XCUITestDriver session created successfully, session a19d43b7-1cf0-471a-9b71-76d5ddf25bb6 added to master session list
+[HTTP] <-- POST /session 200 6854 ms - 652
+[a19d43b7][HTTP] --> POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/appium/settings {"settings":{"waitForIdleTimeout":0,"animationCoolOffTimeout":0}}
+[a19d43b7][HTTP] <-- POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/appium/settings 200 221 ms - 14
+[a19d43b7][HTTP] --> POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/execute/sync {"script":"mobile: pressButton","args":[{"name":"home"}]}
+[a19d43b7][XCUITestDriver@fa98] Proxying to WDA with an unknown route: POST /wda/pressButton
+[a19d43b7][HTTP] <-- POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/execute/sync 200 1081 ms - 14
+[a19d43b7][HTTP] --> GET /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/source 
+[a19d43b7][HTTP] <-- GET /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/source 200 8864 ms - 61054
+[a19d43b7][HTTP] --> POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/execute/sync {"script":"mobile: pressButton","args":[{"name":"home"}]}
+[a19d43b7][XCUITestDriver@fa98] Proxying to WDA with an unknown route: POST /wda/pressButton
+[HTTP] <-- POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/execute/sync 200 497 ms - 14
+[a19d43b7][HTTP] --> POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/element {"using":"-ios predicate string","value":"type == 'XCUIElementTypeIcon' AND label == 'Lab hand' AND visible == 1"}
+[a19d43b7][XCUITestDriver@fa98] Got response with status 404: {"value":{"error":"no such element","message":"unable to find an element using 'predicate string', value 'type == 'XCUIElementTypeIcon' AND label == 'Lab hand' AND visible == 1'","traceback":"(\n\t0   WebDriverAgentLib                   0x0000000104ed2f34 FBNoSuchElementErrorResponseForRequest + 252\n\t1   WebDriverAgentLib                   0x0000000104ed2d34 +[FBFindElementCommands handleFindElement:] + 344\n\t2   WebDriverAgentLib                   0x0000000104ea007c -[FBRoute_TargetAction mountRequest:intoResponse:] + 168\n\t3   WebDriverAgentLib                   0x0000000104e7e068 __37-[FBWebServer registerRouteHandlers:]_block_invoke + 460\n\t4   WebDriverAgentLib                   0x0000000104f15208 __56-[FBHTTPServer dispatchMethod:pathAndQuery:body:client:]_block_invoke + 72\n\t5   libdispatch.dylib                   0x00000001e67256a0 _dispatch_call_block_and_release + 24\n\t6   libdispatch.dylib                   0x00000001e673ffb8 _dispatch_client_callout + 12\n\t7   libdispatch.dylib           …
+[a19d43b7][HTTP] <-- POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/element 404 405 ms - 1943
+[a19d43b7][HTTP] --> POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/execute/sync {"script":"mobile: swipe","args":[{"direction":"left"}]}
+[a19d43b7][XCUITestDriver@fa98] Proxying to WDA with an unknown route: POST /wda/swipe
+[a19d43b7][HTTP] <-- POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/execute/sync 200 684 ms - 14
+[a19d43b7][HTTP] --> POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/element {"using":"-ios predicate string","value":"type == 'XCUIElementTypeIcon' AND label == 'Lab hand' AND visible == 1"}
+[a19d43b7][HTTP] <-- POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/element 200 259 ms - 137
+[a19d43b7][HTTP] --> POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/element/00010000-0000-0000-D10D-000000000000/click {}
+[a19d43b7][XCUITestDriver@fa98] Driver proxy active, passing request on via HTTP proxy
+[a19d43b7][HTTP] <-- POST /session/a19d43b7-1cf0-471a-9b71-76d5ddf25bb6/element/00010000-0000-0000-D10D-000000000000/click 200 1148 ms - 14
