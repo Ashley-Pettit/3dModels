@@ -13,3 +13,12 @@
 18:38:05.472    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"up 6","saw":false,"taken":["move"],"after":363,"together":1,"left":0,"nav":[],"err":null}
 18:38:13.391    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"up 14","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
 18:38:21.189    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"up 14","saw":false,"taken":["move"],"after":206,"together":1,"left":0,"nav":[],"err":null}
+18:38:29.349    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"up 40","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:38:37.667    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"up 40","saw":false,"taken":["move"],"after":274,"together":1,"left":0,"nav":[],"err":null}
+18:38:45.753    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"still","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:38:54.020    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"still","saw":false,"taken":["move"],"after":246,"together":1,"left":0,"nav":[],"err":null}
+18:39:01.877    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"sideways 6","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:39:10.194    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"sideways 6","saw":false,"taken":["move"],"after":208,"together":1,"left":0,"nav":[],"err":null}
+18:39:18.660    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"sideways 14","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:39:27.155    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"sideways 14","saw":false,"taken":["move"],"after":363,"together":1,"left":0,"nav":[],"err":null}
+18:39:34.864    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"sideways 40","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
