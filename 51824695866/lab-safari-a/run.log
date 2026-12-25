@@ -27,3 +27,17 @@
 18:06:15.572   page starts at [ 0, 0 ] screen 402 874
 18:06:18.572    no touch {"h":"push","mode":"safari","where":"left","x":2,"fromEdge":2,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
 18:06:22.412    note {"h":"push","mode":"safari","where":"left","x":2,"fromEdge":2,"d":"UR","start":[2,561,"l"],"cancel":null,"moves":57,"end":true,"nav":["page"],"err":null}
+18:09:29.093    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":4,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:32.327    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":4,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:35.514    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":12,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:38.575    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":12,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:41.982    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":20,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:45.456    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":20,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:49.396    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:53.154    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:09:57.111    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:00.595    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:04.148    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:07.784    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:11.435    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:10:14.945    no touch {"h":"push","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
