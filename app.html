@@ -20407,7 +20407,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.634736660, lon: 145.724137036, r: .16 }); // 3 Clerk Crescent: retire slot 385.
     if (inv) clearLatLon.push({ lat: -38.634792962, lon: 145.724226043, r: .16 }); // 3 Clerk Crescent: hide roof-interior seed 38440.
     if (inv) clearLatLon.push({ lat: -38.63110631, lon: 145.71089225, r: 0.16 }); // 24 Glendale Court vacancy: remove the obsolete tree in slot 34800.
-    if (inv) for (const [lat, lon] of [[-38.63443939, 145.73254961], [-38.62899386, 145.73648314], [-38.62720796, 145.73420629], [-38.62722372, 145.72334172], [-38.62720345, 145.72342785], [-38.62853668, 145.72419159], [-38.62973029, 145.71218428], [-38.63102748, 145.72457059], [-38.63157249, 145.71079463], [-38.63168059, 145.73436995], [-38.63222784, 145.74925131], [-38.63243053, 145.73673868], [-38.63332911, 145.7383408], [-38.63329082, 145.74565658], [-38.63340118, 145.72240571], [-38.63436957, 145.70450386], [-38.63430876, 145.73244912]]) clearLatLon.push({ lat, lon, r: 0.16 }); // the homes for sale that weren't in the town: the trees and made up sheds where they go (written by tools/inverloch/sales.py)
+    if (inv) for (const [lat, lon] of [[-38.63443939, 145.73254961], [-38.62899386, 145.73648314], [-38.62720796, 145.73420629], [-38.63723196, 145.7257248], [-38.63718467, 145.72558411], [-38.63238774, 145.70474504], [-38.62722372, 145.72334172], [-38.62720345, 145.72342785], [-38.62853668, 145.72419159], [-38.62973029, 145.71218428], [-38.63102748, 145.72457059], [-38.63157249, 145.71079463], [-38.63168059, 145.73436995], [-38.63189003, 145.71679541], [-38.63222784, 145.74925131], [-38.63243053, 145.73673868], [-38.63332911, 145.7383408], [-38.63329082, 145.74565658], [-38.63340118, 145.72240571], [-38.63436957, 145.70450386], [-38.63430876, 145.73244912]]) clearLatLon.push({ lat, lon, r: 0.16 }); // the homes for sale that weren't in the town: the trees and made up sheds where they go (written by tools/inverloch/sales.py)
     if (inv) clearLatLon.push({ lat: -38.63470513069, lon: 145.72753652150, r: 0.16 }); // 21 Scarborough Street main house only.
     if (inv) clearLatLon.push({ lat: -38.63738285357, lon: 145.72181424568, r: 0.16 }); // Venus Street house stock 501.
     if (inv) clearLatLon.push({ lat: -38.63720268718, lon: 145.72186018467, r: 0.16 }); // Venus Street house stock 6013.
@@ -20955,7 +20955,7 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=15", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=551167e8", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=15", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=30f450ab", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
       : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=15", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=f4f2e812", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
@@ -20969,7 +20969,7 @@ const handle = async (m, post) => {
     const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=117560fa", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
-    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=96fd33b7", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=ffddfc8e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the surf club, in place of the model's own grey box (Ash, 23 December 2026: from Street View and new photos only)
@@ -21110,7 +21110,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), ...(cfg.wider ? { wider: cfg.assets + cfg.wider.town, widerHeight: cfg.assets + cfg.wider.height, wings: [window.anSmallGround ? cfg.wider.west2k : cfg.wider.west, cfg.wider.south].map(f => cfg.assets + f) } : {}), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=ced87ebd" }
+        surface: cfg.assets + "inverloch-surface/index.json?v=29ed9c50" }
         // Moorooka's map, heights and ground picture with their versions too, so a phone never puts a new model with an old map (tools/moorooka/versions.py)
         : cfg.place === "moo" ? { base: cfg.assets, town: cfg.assets + cfg.pre[0], height: cfg.assets + cfg.pre[1], ground: cfg.assets + (window.anSmallGround ? cfg.ground1k : cfg.pre[2]) } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
@@ -27147,6 +27147,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["A house at 48 Cashin Street", "It's for sale, and was an empty block here. One long level under a grey-brown hipped roof, the narrow garage on its north side, and the drive you go in one end of and out the other. Its place, size and roof are off an aerial from May 2025; the walls, windows and door are a guess", -1177, -572, -1.95, -0.03],
+    ["Two blocks of land, with no house on them", "8 Mangrove Drive, for sale as land: the made-up house, its path and its garden bed are gone. The same at 8 Capri Place", -2222, -522, -2.2, -0.05],
     ["Drive the second SES truck", "Out the front of the SES headquarters, 23 Bear Street: it was only for looking at. Get in and it's the same as Rescue 31, with Code 1, Lights, the radio's call-outs and the ladder, and it turns into the boat in the water", -995.2, -881.3, 1.831, -.06],
     ["People playing bowls", "The bowls club's west green: four in whites on one rink, four there for barefoot bowls on the next. They roll the jack, then two bowls each that curl in as they slow, walk in for a look and bowl it all back. They're drawn within 200 m", 184.8, -142.8, -.348, -.05],
     ["The Espy's sign, where you can read it", "A'Beckett Street: THE INVY ESPY was squashed flat on the wall behind the porch's roof. The real sign stands up over the porch, side on to the street, so you read it from up or down the road. From straight across you see its edge, as you do there", -84.0, -337.0, 2.034, 0.12],
