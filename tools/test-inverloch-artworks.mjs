@@ -28,5 +28,5 @@ test("the clock's blocks in the list are where the page draws them", () => {
 });
 test("Explore asks it on a click or a tap, and it listens for nothing itself", () => {
   const src = readFileSync(new URL("../town3d/artworks.mjs", import.meta.url), "utf8"); assert.equal((src.match(/addEventListener/g) || []).length, 1);
-  assert.ok(app.includes("BS.town.art?.tapAt(x, y)") && app.includes("T.art?.frame()") && app.includes("T.art?.dispose()") && app.includes("artworks.mjs?v="));
+  assert.ok(app.includes("BS.town.art?.tapAt(x, y)") && app.includes("T.art = artsAsset.install(") && app.includes("T.art?.frame()") && app.includes("T.art?.dispose()") && app.includes("artworks.mjs?v="));
 });
