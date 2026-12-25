@@ -7154,7 +7154,8 @@ What's really in use as the last pieces go in, after a forced clean-up in Chrome
 The shapes on the graphics chip are the whole town's now, not only what you'd looked at: before, they went across as you turned round, and got to about the same once you'd walked the town.
 
 **Nothing grows as you play.** Four laps of the town on foot, past everything: JavaScript 151 MB then 154, and every other figure the same after the first lap. Started again four times in the same page, the old town
-goes each time (`reopen.cjs`). **One thing does stay:** leave Inverloch with the X and it's kept until you open another town. That was so before this too (1,179 MB then and 825 now, in Chrome on Medium, picking the next one).
+goes each time (`reopen.cjs`). **One thing did stay:** leave Inverloch with the X and all of it was kept until you opened another town, through one button, the tide panel's
+Real tide (`bsTownTideNow`), whose press could see the town. It's in `TOWN_LEFT_ON` now, with the leave question and the flood notice, so it goes as the town closes.
 
 **What it was.** All of it was finished with, and all of it was kept:
 
