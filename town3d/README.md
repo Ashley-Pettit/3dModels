@@ -6284,6 +6284,20 @@ Ash: "Add Andy the mechanic a vendor out the front of the mechanic near the post
 
 Tests: `tools/test-inverloch-andy.mjs`. Tried on foot and in a car, Rescue 31 and the fire truck, in a browser at desktop and phone size; not on a phone.
 
+## The locals stand on the paving, in their own clothes (25 December 2026)
+
+Ash, told that Inverloch's postie stood in the asphalt with his face to the wall, and that Shirley should have a grey bun: "Yes fix those things".
+
+- **On the paving, not in it.** The locals (`townLocals`) stood at the height of the land under them, whatever had been laid on it since: Inverloch's postie 17 cm down in the Post Office's asphalt, Moorooka's pharmacist 30 cm down in
+  the chemist's row's paving, Logan's postie 25 cm down in the council's lawn, and the Mayor beside him (`townMayor`). They stand on whatever you'd stand on there now (`T.footY`, as the people walking about do), so paving laid later lifts
+  them with it. Paving that's only drawn, and `T.footY` doesn't know about, still needs `lift` on the local, as Andy's gravel does.
+- **`yaw` is the way someone looks:** `Math.atan2(dx, dz)` towards what they face. Inverloch's postie had a parked car's 3.01, so he faced the wall till you were 14 m off, when they all turn to you.
+- **Their own hair and clothes.** `look` in `MOO_LOCALS` is what they wear ("top.hair.colour"), but in `townLocals` it's also the way they're facing, and that was written over it. It's kept as `wear` now. Made in Africa, A La Mode
+  Hair, Shirley, Amina, Billy Thorpe, Tom Price and Chris Wallin had never shown theirs.
+- **Measuring feet:** stand by them first. From across town Moorooka's ground is drawn coarser, and Chris Wallin looked 34 cm down in it when he wasn't.
+
+Tests: `tools/test-inverloch-locals.mjs`.
+
 ## Moorooka: one town at a time on a phone (24 December 2026)
 
 Ash: "Moorooka just crashed for me during a race". His home-screen app went silent about 13 minutes in, without the note it sends when it's closed or put away, so the phone ended the page. The crash note only
