@@ -5751,8 +5751,8 @@ Ash: "Property lisitings. Add in the properties for sale with a for sale sign ou
 
 - **Six more** (Ash, 25 December 2026: "Yes" to signs for the listings the daily Worker found that had none; `tools/listings-worker/`). 8 Capri Place, 8 Mangrove Drive, 27A Pier Road, 30 A'Beckett Street and
   44 Lomandra Drive are Stockdale & Leggo's, 48 Cashin Street is Homes & Acreage's (black, as its logo is). `sales.py --add` places only what's new in the csv, so none of the 108 moved. **No sign:** 1 Bass Highway
-  (its number isn't in Vicmap's addresses, so where its 2 ha are would be a guess) and Lot 2 PS421374 Boundary Road (about 4 km past the edge of the map). 8 Capri Place and 8 Mangrove Drive are vacant land where
-  the town has a made up house (`VACANT`: it gets no more detail), and 48 Cashin Street's five-bedroom house isn't in the town. 30 A'Beckett Street has a paling
+  (its number isn't in Vicmap's addresses, so where its 2 ha are would be a guess) and Lot 2 PS421374 Boundary Road (about 4 km past the edge of the map). 8 Capri Place and 8 Mangrove Drive are vacant land
+  (`VACANT`), and 48 Cashin Street has a house the town didn't: both put right below. 30 A'Beckett Street has a paling
   fence across its front, so its sign stands against the street side of it (`STANDS`). These six were read on 25 December, and their cards say so (`LATER`).
 
 ### Their houses, in a little more detail (23 December 2026)
@@ -5792,6 +5792,14 @@ edge of the map. The other **17 are in `tools/inverloch/sale-homes.json`**, with
 `home()` puts each together as boxes by the model's own rules, and `shell()` draws what the model would have. They aren't in `town.json`: that would mean planning every kerb again. `sales.py` turns the file into
 `homes` in `inverloch-sales.json`, puts their drives in `inverloch-driveways.json` (`sale`, laid just as `join` is: over the footpath, with the kerb dropped), and writes the line in `app.html` that takes
 away the 14 trees and 3 made up sheds in their way. Their walls are solid (`T.invStatic`). **To add one, or put one right, change the file and run it.**
+
+**One more, and two taken away (25 December 2026).** Ash said yes to clearing the made up houses at 8 Capri Place and 8 Mangrove Drive and putting one at 48 Cashin Street. `sales.py --homes` does it and nothing
+else: no sign, home or drive that's already there moves.
+- *48 Cashin Street* is in `sale-homes.json`: where it stands, its size and its roof are off the aerial of 13 May 2025; one level, a single garage and the curved drive are from its listing. Its walls, door and
+  windows are made up (no photos were looked at), and just where the drive runs is a guess, as trees shade the front in the aerial.
+- *The two blocks* (`VACANT`): everything the town made up on them comes out by the same line in `app.html` as the trees and sheds. 8 Mangrove Drive is bare grass in that aerial too. The only aerial of 8 Capri
+  Place is from March 2022, so it wasn't used: its listing says it's a block of land. `turf()` paints grass over the made up drive, path and garden bed inside the boundary, in `inverloch-surface/`. **Run
+  `sales.py --homes` again after `tools/ground/inverloch/inv_ground.py`**, which paints them back.
 
 ## Inverloch: the real tide (23 December 2026)
 
