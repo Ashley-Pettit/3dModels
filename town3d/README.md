@@ -5159,7 +5159,7 @@ card, and what a tap lands on. Nothing is looked up as you play.
   (visitinverloch.co), Visit Bass Coast, newsXpress, Travel Victoria, Localsearch, Motel on A'Beckett's dining page, or OpenStreetMap. **Not Google listings: their terms don't allow a copy.**
   34 have hours and 42 a phone number. Where nothing was found the card says so.
 - **To check them again:** go down the list, open each `w`, fix `h`, `p` and `x` (one-off days), and change `CHECKED`. Holiday hours in `x` are TerryWhite Chemmart's for December 2026 and January 2027.
-- **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. `node --test tools/test-inverloch-shops.mjs` taps every one.
+- **To add one:** a line in `SHOPS`. `f` runs along the wall with the street on your right. What it is (`k`) also gives it its yellow button's words (`ASKS`). `node --test tools/test-inverloch-shops.mjs` taps every one.
 - **The GPS** lists them too, by name or by what they are (`as` has other words for each), in place of the older names under "In the town centre".
 - **Doubtful, as the websites and the signs disagree:** The Larder gives 10H A'Beckett, where the model has Vaughan's Cafe Deli. The model's Drift
   is Ray White now (Ash, 23 December 2026), 6 Williams Street by Visit Bass Coast. Which window at 14 to 16 Williams Street is whose goes by the street numbers.
@@ -6178,6 +6178,11 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
   built, and anything about the Rotary clock. To add one, add a line to `LANDMARKS`: a card needs at least one source.
 - **The two signs are ours,** not the clubs': plain letters, no emblems. The scouts' goes to Scouts Victoria's join page, as its own page for 1st Inverloch comes up empty (25 December 2026).
 - **Booking a table:** `books` in `inverloch-shops.mjs` picks them by what they are (restaurant, pub, bistro, dinner, wine bar), so Moorooka's have it too.
+- **The other businesses' yellow button** (Ash, 26 December 2026, of The Local: "have a button that say verbatim Order a coffee in real life - opens their website", then "Can you add similar as appropriate to other businesses"):
+  `ASKS` in `inverloch-shops.mjs` has the words by what a business is (`k`), the first line that fits, and `asks` is what the card shows. 74 more in Inverloch and 135 in Moorooka. One tap to its own website, or it rings if it hasn't one;
+  a line ending in 1 needs a website, as nobody rings a shop to buy a toy. `btn` on a business gives it its own words (the library, the museum), or "" for none. The cafes' words are Ash's, so leave them as they are.
+- **No button, on purpose:** bottle shops, tobacconists and breweries that don't say they take bookings (children play this), schools and childcare, funerals, churches, pathology, the fire brigade, the councillor, banks, petrol, and
+  anyone who only sells to the trade. Hiker and Slipstream do take bookings for a table (checked 26 December 2026), so they ask as a pub does. The words don't promise you can do it all online: some of the sites only have a menu or a phone number.
 - **Light:** one 512 by 512 picture and two draws. No listeners but the card's own buttons.
 
 - **Five more signs, off Rod's links** (Ash, 25 December 2026: "Do rod community groups"): the Amazon 1863 Project by the wreck, the Lions at their Den, the surf club, the fire brigade and the SES. The last two open the Facebook pages he
@@ -6538,6 +6543,8 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   - **The model has the pub and this row as one building** (9 in `town.json`), which filled the drive in. `outline` gives it a new outline as it's built, without the row and with the drive open: `globalThis.anOutline`, a change to the built model by hand (`anOutline1`, `?v=47`; put
     it back if the model's rebuilt). `town.json` is as it was, and the old outline is still run through first, or every roof after it would change colour. If the file doesn't load you get the old plain building.
   - **In `app.html`:** the flat fronts are out of `townModelExtras`, the pub's roof ends in a wall with a small hip over it, there's no parking bay across the drive (`bayRun`), and the kerb drops there (`shopDrive`).
+    Each old front also has a strip half a metre deep that stops you walking right up to the glass (cars go through it). The one here was left across the drive's mouth for a day, a wall you couldn't see (Ash, 26 December 2026: "Fix
+    invisible wall stopping me walking into thirsty camel drive thru"); it's only in front of the shop now. The other 25 were checked and each has a front you can see behind it. If you open up a front, cut its strip as well.
   - **Guesses:** the yard behind (concrete to the slatted fence, how far it goes behind the shops), the backs and roofs, what's on the shelves, and Barry Plant's and the butcher's windows, which one photo shows at an angle.
   - **Left out or our own:** the camel, the agents' badge, beer brands and prices (the posters are made up), the cameras, number plates and the people.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
