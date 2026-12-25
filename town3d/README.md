@@ -6235,7 +6235,7 @@ Ash, of a plan to bring more of Moorooka up to this: "Start with more work on th
 post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs` now: `vetHouse` and `vetGarden`, `postOfficeRow` and `postGround`.
 
 - **What it's from:** Street View, September 2026: 20 pictures, each camera placed against the survey first, then every corner, sill, post and sign from two or more of them, so mostly good to 5 to 10 cm. Durack Street's newest
-  pictures are October 2024, so they weren't used, and **the vet's back is plain** (the weatherboard rooms, from what shows over the roof and down the side).
+  pictures are October 2024, so its back and the car park beside it came later, below.
 - **The vet** (`VET`'s numbers: `x` along the front from Durack Street, `o` out to the road, `y` metres above the sea): render over a brick base with bricks showing through, tiled gables and a hood, small paned windows, the
   porch's arch and parapet, the louvred shutters and the Vet sign on the far end, the white room at the back. `cottageWindow`, `tiled`, `barge`, `brickBand` and `patch` would do another cottage.
 - **Its corner:** the ramp with its rails (you walk up it: `rampAt` is both what's drawn and where you stand), both footpaths, the dry grass up to the kerb (`KERB_V`, `kerbD`), mulch, rows of strappy plants, the clipped shrubs, the
@@ -6256,8 +6256,6 @@ post office's front was a guess at its verandah. Both are in `moorooka-strip.mjs
 - **Thin pipes, rails and bare limbs are drawn with `K.plain`.** `tri` makes up the colour of a face that looks down, and on a sloping one, or inside a pipe's open end, that came out lavender.
 - **Hey Moorooka's street picture** (`moorooka-ai/scene/shoot.cjs`) wasn't taken again: its camera stands by this corner, so the new trees and pole will be in it, and the page sits its jokes on the sign by hand.
 - **How much it draws:** over 10 views from the vet to Moorooka Central, 567 things to draw before and 570 now, 2.15 million triangles before and 2.19 million now, and 5 MB more of pictures. The town opens in the same time.
-(and in its first bullet, "so they weren't used, and **the vet's back is plain** (the weatherboard rooms, from what shows over the roof and down the side)" becomes "so its back and the car park beside it came later, below")
-
 - **Its back, and the car park beside it** (`moorooka-vet-back.mjs`, 25 December 2026, in place of a guess and of the survey's box at 107). From Street View on Durack Street: three spots in October 2024 and one in April 2024.
   Nothing newer has been taken there, and Ash said "Yes if nothing better" to using it. Beaudesert Road's, September 2026, show the same building over the roofs. The deck, its sails and the long roof are off Google's picture from
   straight above, marked 2026. Each camera was placed against what was measured already, then most corners came from two of them: the vet's back, the green room, the lane and the stair are good to about 0.15 m, the childcare centre's far
