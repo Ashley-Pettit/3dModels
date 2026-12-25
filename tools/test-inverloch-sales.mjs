@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { AGENCIES, BOARD, CLOSE, CONTACTS, LINK_ONLY, OWN, ways, DECLARE, FREE, LOOKS, SHEET, TO, bandAt, boards, email, hit, key, look, looksIn, missing, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
+import { AGENCIES, BOARD, CLOSE, CONTACTS, LINK_ONLY, OWN, ways, DECLARE, FREE, LOOKS, SHEET, TO, OFFER, bandAt, boards, email, hit, key, look, looksIn, missing, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), raw = text("town3d/inverloch-sales.json"), file = JSON.parse(raw), list = read(file), app = text("app.html"), town = JSON.parse(text("town3d/town.json"));
 
@@ -71,10 +71,10 @@ test("it's loaded with the town, and its listeners can never hold a thumb up", (
 test("the card offers the example house, and asks for this one in high res by email, with a declaration (Ash, 25 December 2026)", () => {
   assert.equal(TO, "Ashley@digital380.com.au"); const s = list[0], owner = { role: "owner", name: " Jo Bloggs ", sure: true };
   assert.equal(missing({})[0], "role"); assert.equal(missing({ role: "owner", name: " " })[0], "name"); assert.equal(missing({ role: "agent", name: "Jo", sure: true })[0], "agency"); assert.equal(missing({ role: "owner", name: "Jo" })[0], "sure"); assert.equal(missing(owner), null); assert.equal(missing({ role: "toString", name: "Jo", sure: true })[0], "role");
-  const m = email(s, "Inverloch", owner, "25 December 2026"); assert.ok(m.subject.includes(s.address)); for (const w of [s.address, s.link, "Jo Bloggs", "I own this property.", DECLARE, "$50, currently free", "25 December 2026"]) assert.ok(m.body.includes(w), w); assert.doesNotMatch(m.body, /Agency/);
+  const m = email(s, "Inverloch", owner, "25 December 2026"); assert.ok(m.subject.includes(s.address)); for (const w of [s.address, s.link, "Jo Bloggs", "I own this property.", DECLARE, "Price: free", "25 December 2026"]) assert.ok(m.body.includes(w), w); assert.doesNotMatch(m.body, /Agency/);
   const u = new URL(m.href); assert.equal(u.protocol, "mailto:"); assert.equal(u.pathname, TO); assert.equal(u.searchParams.get("body"), m.body); assert.equal(u.searchParams.get("subject"), m.subject); assert.ok(m.href.length < 1900, "some email apps cut a longer one off");
   const a = email(s, "Inverloch", { role: "agent", name: "Jo", agency: "Beach & Co, 012345", sure: true }, "25 December 2026"); assert.match(a.body, /Agency and licence number: Beach & Co, 012345/); assert.match(a.body, /owner's authority/);
-  assert.match(app, /example: inv \? houseAsset && \{ go: \(\) => T\.startAt\?\.\(houseAsset\.FRONT\) \}/); const src = text("town3d/inverloch-sales.mjs"); assert.match(src, /See an example high res house/); assert.match(src, /Make this house high res/); });
+  assert.match(app, /example: inv \? houseAsset && \{ go: \(\) => T\.startAt\?\.\(houseAsset\.FRONT\) \}/); const src = text("town3d/inverloch-sales.mjs"); assert.match(src, /See an example high res house/); assert.equal(OFFER, "Contact us if you'd like a free high res upgrade"); assert.match(src, /b\.append\(OFFER,/); assert.doesNotMatch(m.body, /\$\d|currently/i); });
 
 test("Inverloch's card has the listing's link and no other way to the agent; Moorooka's still has its buttons (Rod, 25 December 2026)", () => { assert.deepEqual([...LINK_ONLY], ["Inverloch"]);
   const src = text("town3d/inverloch-sales.mjs"); assert.match(src, /W = plain \? \[\] : ways\(s, town\)/); assert.match(src, /if \(plain\) kids\.push\(a\)/); for (const s of list) assert.match(s.link, /^https:\/\//, s.address); });
