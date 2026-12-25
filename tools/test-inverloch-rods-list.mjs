@@ -23,9 +23,9 @@ const build = (small, on = (x, z) => 15 - z * .01) => { let parts = []; const wa
 test("every place builds, whole and light, and they share what they draw with", () => {
   assert.deepEqual(B.said, []); assert.ok(Object.keys(P).length >= 3); for (const p of B.parts) { assert.ok(p.positions.length && p.positions.length % 9 === 0); for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); if (p.uvs) assert.equal(p.uvs.length * 3, p.positions.length * 2); if (p.colors) { assert.equal(p.colors.length, p.positions.length); assert.ok(p.colors.every(v => v >= 0 && v <= (p.onGround ? 1.701 : 1))); } assert.ok(p.styled); }
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
-  assert.ok(B.parts.length <= 22, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 8); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`);
+  assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 256, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 134000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 138000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -149,3 +149,15 @@ test("the skate park's letters stand on its own wall in the town, and what the w
   assert.ok(front > back && back - post > .01 && back - post < .05, `the letters' backs are ${((back - post) * 100).toFixed(1)} cm in front of the fence's posts`); assert.ok(Math.abs(front + .05) > .01, "and their faces aren't level with the wall's");
 });
 test("the app loads them, and has the old ones to fall back on", () => { assert.match(app, /inverloch-rods-list\.mjs\?v=\d+/); assert.match(app, /anOwnChurch = globalThis\.anOwnInlet = !!rodAsset/); assert.match(app, /if \(!globalThis\.anOwnChurch\) pave/); const l = read("town3d/inverloch-rods-list.mjs"); for (const k of Object.keys(P)) assert.match(l, new RegExp(`import \\* as ${k} from "\\./inverloch-[\\w-]+\\.mjs\\?v=\\d+"`)); });
+// Ash, 25 December 2026, with two photos of the Thirsty Camel: "More detail plz"
+test("the bottle shop's drive is open from the street to the yard, wide enough for a car, and you can walk along under the verandah", () => {
+  const { at, uo, BODY, REAR, outline, noPeople } = P.shop, pub = outline(-114.8, -309.2), ring = r => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]), R = ring(pub);
+  for (const p of along([at(-2, 6), at(-2, -19.7), at(4.5, -19.9)], .5)) { assert.ok(room(...p) > 1.25, `${room(...p).toFixed(2)} m at ${uo(...p).map(v => v.toFixed(1))}`); assert.ok(!inside(R, ...p), "the pub's still in the drive"); }
+  clearWay("the footpath", [[24.5, 1.4], [3.6, 1.3], [1, 1.1], [-3, 1.2], [-9, 1.4]].map(q => at(...q)), .4); clearWay("the doors", [at(3.7, 2.2), at(3.7, .45)], .4);
+  for (const p of [...BODY, ...REAR]) assert.ok(!onStreet(...p, 2), p.join()); const { lines } = JSON.parse(read("town3d/inverloch-walks.json")); let n = 0; for (const l of lines) { let x = l[2], z = l[3]; const p = [[x / 10, z / 10]]; for (let i = 4; i < l.length; i += 2) p.push([(x += l[i]) / 10, (z += l[i + 1]) / 10]); for (const q of along(p)) { const [u, o] = uo(...q); if (u > -7 && u < 18 && o > -1 && o < 3.3) { n++; assert.ok(room(...q) > .25, `someone walks ${room(...q).toFixed(2)} m off something at ${u.toFixed(1)}, ${o.toFixed(1)}`); } } } assert.ok(n > 50, String(n)); assert.ok(noPeople(...at(-3, -5)) && !noPeople(...at(-3, 1.2)));
+});
+test("the pub keeps the rest of its building, its middle and its colour, and no car parks across the drive", () => {
+  const { outline, BODY } = P.shop, old = rings[9], c = mid(old), q = outline(...c); assert.ok(q && !outline(c[0] + 3, c[1]) && rings.filter(r => outline(...mid(r))).length === 1); const R = Array.from({ length: q.length / 2 }, (_, i) => [q[i * 2], q[i * 2 + 1]]);
+  assert.ok(Math.hypot(...mid(R).map((v, i) => v - [-114.8, -309.2][i])) < 1.9, "the model goes by its corners' middle to give it no awning"); for (const p of [[-95, -315], [-105, -290], [-122, -275]]) assert.ok(inside(R, ...p) && inside(old, ...p)); for (const p of BODY.slice(1, 3)) assert.ok(!inside(R, ...p));
+  const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOutline?.(w,S)")); assert.match(app, /globalThis\.anOutline = rodAsset\?\.outline/); assert.match(app, /bayRun\(49, 75, 6\.4, 1\)/); assert.match(app, /shopDrive\(x\)/);
+});

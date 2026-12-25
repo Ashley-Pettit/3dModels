@@ -8394,13 +8394,16 @@ const handle = async (m, post) => {
         // "It's meant to curve like it did before", of #1283's straight kerb 3.6 m out, which is gone)
         const hotelWall = x => { const zc = streetAt(x, 0).z, zh = 54.9 + (x - 82.2) * (59.5 - 54.9) / (118.5 - 82.2); return (zh - zc) * .991; };
         const pathBack = x => x < 82.2 || x > 118.5 ? 10.05 : hotelWall(x) + 2;
-        { const path = [], pn = [], kerbP = [], kn = [], Y = G0 + .18, YK = G0 + .20, YB = G0 + .10;
+        { const path = [], pn = [], kerbP = [], kn = [], Y = G0 + .18, YK = G0 + .20, YB = G0 + .10, shopDrive = x => Math.max(0, Math.min(1, (x - 74.5) / 1, (82.5 - x) / 1));
           const pt = (x, south, y) => { const q = streetAt(x, south); return [q.x, y, q.z]; };
           const quad = (P, N, a, b2, c, d, n) => { for (const v of [a, b2, c, a, c, d]) { P.push(...v); N.push(...n); } };
           for (let x = 50; x < 106; x += 0.5) { const s0 = southIn(x), s1 = southIn(x + 0.5); if (s0 <= 0.001 && s1 <= 0.001) continue;
             const o0 = pt(x, pathBack(x + .25), Y), o1 = pt(x + 0.5, pathBack(x + .25), Y), i0 = pt(x, 10 - s0 + .25, Y), i1 = pt(x + 0.5, 10 - s1 + .25, Y);
-            quad(path, pn, i0, o0, o1, i1, [0, 1, 0]);  // the footpath, out over the street's edge
-            const k0 = pt(x, 10 - s0 - .012, YK), k1 = pt(x + 0.5, 10 - s1 - .012, YK), t0 = pt(x, 10 - s0 + .25, YK), t1 = pt(x + 0.5, 10 - s1 + .25, YK);
+            // (the kerb comes down to the gutter across the bottle shop's drive, and the last metre of footpath with it: Ash's photos, 24 December 2026)
+            const d0 = shopDrive(x), d1 = shopDrive(x + 0.5), y0 = YK - .08 * d0, y1 = YK - .08 * d1;
+            if (d0 || d1) { const m0 = pt(x, 10 - s0 + 1.25, Y), m1 = pt(x + 0.5, 10 - s1 + 1.25, Y); quad(path, pn, m0, o0, o1, m1, [0, 1, 0]); i0[1] = Math.min(Y, y0); i1[1] = Math.min(Y, y1); quad(path, pn, i0, m0, m1, i1, [0, 1, 0]); }
+            else quad(path, pn, i0, o0, o1, i1, [0, 1, 0]);  // the footpath, out over the street's edge
+            const k0 = pt(x, 10 - s0 - .012, y0), k1 = pt(x + 0.5, 10 - s1 - .012, y1), t0 = pt(x, 10 - s0 + .25, y0), t1 = pt(x + 0.5, 10 - s1 + .25, y1);
             quad(kerbP, kn, k0, t0, t1, k1, [0, 1, 0]);  // the kerb's top
             const f0 = pt(x, 10 - s0 - .012, YB), f1 = pt(x + 0.5, 10 - s1 - .012, YB); quad(kerbP, kn, f0, k0, k1, f1, [0, 0, -1]); }  // and its face (1.2 cm out from the slab's own edge, or the two flicker where they meet)
           const geo = (P, N) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); return g; };
@@ -8422,7 +8425,7 @@ const handle = async (m, post) => {
           }
         };
         bayRun(-54.5, 5.5, 2.72, -1);
-        bayRun(-54, 29, 6.4, 1); bayRun(50, 82.5, 6.4, 1);  // (none along the hotel: its kerb comes in, above)
+        bayRun(-54, 29, 6.4, 1); bayRun(49, 75, 6.4, 1);  // (none along the hotel: its kerb comes in, above; and none across the bottle shop's drive, 75 to 82)
         // the north side east of Reilly Street, angled (INV_AB_BAYS): the lines, the line along their tails, and the cars
         { const A = INV_AB_BAYS, NOSE = -9.85, TAIL = -5.05, lx = x => x + 196.72;  // (this block's own metres)
           const line = (a, b, w) => { const l = Math.hypot(b.x - a.x, b.z - a.z); put(mark, new THREE.BoxGeometry(l, .016, w), 0xe7e5db, mtx((a.x + b.x) / 2, G0 + .123, (a.z + b.z) / 2, Math.atan2(a.z - b.z, b.x - a.x))); };
@@ -20908,7 +20911,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -20941,7 +20944,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=13" : "moorooka-shops.mjs?v=9", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=14" : "moorooka-shops.mjs?v=9", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -20957,6 +20960,7 @@ const handle = async (m, post) => {
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
     const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=117560fa", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -20998,7 +21002,7 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -21017,6 +21021,7 @@ const handle = async (m, post) => {
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
       globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset;  // (and the path to where its front door used to be)
+      globalThis.anOutline = rodAsset?.outline || null;  // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
       globalThis.anOwnServo = globalThis.anOwnBowls = !!rodAsset;  // (and its made-up petrol station on the corner of Bayview Avenue: inverloch-bp.mjs has the real one)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
@@ -23436,6 +23441,7 @@ const handle = async (m, post) => {
         if (yachtAsset && m.addParts) try { const Y = T.yachtClub = yachtAsset.installYachtClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => Y.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the yacht club could not be added", e); }  // (you climb over its rock wall)
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
+        sounding?.then(asset => { if (asset && BS.town === T) T.heard = asset.townSounds(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 }); });
         if (!OFF.has("gps")) try { T.gpsMore = placesAsset; T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); };
@@ -27137,6 +27143,11 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Less drawn for shadows", "Pickets, wires, handles and paving throw no shadow of their own now: a quarter less to draw for shadows round the shops. Walls, posts, awnings, trees and cars still do. The fence here used to leave faint stripes on the grass", -46, -300, 4.4, -.05],
+    ["The Thirsty Camel, from your photos", "1A A'Beckett Street: the lime verandah with solar panels on it, a peaked parapet, a poster case each side of the doors, and fridges behind the glass. It was a flat front with a dark gap beside it", -117.5, -346.1, 2.654, 0.06],
+    ["The bottle shop's drive-through is open", "Between the pub and the shop: go in under the green canopy, past the drive-thru window and the shelves of stock, to the yard behind. It was a black panel on a wall, with a car parked across it. Walk or drive in", -119.0, -338.2, 3.060, 0.05],
+    ["The Espy's end wall", "Facing the drive: the tall chimney up the outside, the steel stairs down from the door upstairs, and the slatted fence with its one orange slat", -120.5, -341.3, -2.731, 0.15],
+    ["Barry Plant and the butcher", "Next along from the bottle shop: each has its own front, peaked parapet and colours along the verandah, and the red brick bands in the footpath run past all three", -137.3, -346.7, -2.935, 0.08],
+    ["Quiet sounds round town", "Stand by the netball: hands on the ball, the bounce and the umpire's whistle. The footy, the skate park, the scouts' fire, the bowls, the yacht club and a few big trees have their own, only when you're near. Settings, Time and graphics, Town sounds turns them off", -202.77, -479.07, -1.229, -.06],
     ["Contact the agent from a for sale sign", "Tap the sign, close by: Call, Text, Email and Website for whoever it's listed with, and their number written underneath. The email already says which house. A sale by the owner still goes to its listing. This is 12 Bayview Avenue", 150.2, -583.7, 3.017, -0.04],
     ["The example house isn't the real inside now", "1 Albatross Drive, inside: the rooms are moved round and it's a made-up house by the sea, with a sign on the wall that says so, for privacy. A living room with a stone fireplace, a study at the front, a surf room, and the main bedroom out by the patio", -2070.1, -528.3, 1.815, -0.03],
     ["Its living room", "Inside the same house: the fireplace, the wall of books behind you, and the island kitchen to the right", -2076.5, -529.2, 1.936, -0.05],
@@ -50462,29 +50473,16 @@ const handle = async (m, post) => {
     // Keep its footprint, collision and back tenancies. Apply only the north face and the hotel's upper floor.
     // October 2025 Street View from 10, 8 and 2 A'Beckett; the split between shops is estimated.
     {
-      const sheet = document.createElement("canvas"); sheet.width = 512; sheet.height = 256;
+      const sheet = document.createElement("canvas"); sheet.width = 512; sheet.height = 32;
       const pen = sheet.getContext("2d"), rowHeight = 32;
       const signs = [
-        ["BUTCHER", "#211e1e", "#e5ba90"], ["BARRYPLANT", "#f2f1ed", "#28415b"],
-        ["THIRSTY CAMEL", "#42483b", "#ece8d7"], ["THE INVY ESPY", "#f1ebd9", "#554e40"],
-        ["", "#26363c", ""], ["", "#344147", ""], ["", "#344836", ""]
+        ["THE INVY ESPY", "#f1ebd9", "#554e40"]
       ];
       signs.forEach(([text,bg,ink],i) => {
         const y=i*rowHeight; pen.fillStyle=bg; pen.fillRect(0,y,512,rowHeight);
         if (text) {
-          pen.fillStyle=ink; pen.font=i===0 ? "bold 25px Georgia" : "bold 23px Arial";
+          pen.fillStyle=ink; pen.font="bold 23px Arial";
           pen.textAlign="center"; pen.textBaseline="middle"; pen.fillText(text,256,y+16,475);
-        } else if (i===4) {
-          for (let j=0;j<13;j++) for (let k=0;k<2;k++) {
-            const x=7+j*39, v=y+3+k*14; pen.fillStyle="#d6d4c7"; pen.fillRect(x,v,31,12);
-            pen.fillStyle=["#718c94","#a0a296","#919d86"][j%3]; pen.fillRect(x+2,v+1,27,7);
-          }
-        } else if (i===5) {
-          pen.fillStyle="#cad3cc"; pen.fillRect(0,y+20,512,2);
-          for(let j=0;j<23;j++) { pen.fillStyle=["#b47d69","#a26454","#d4b79f"][j%3]; pen.fillRect(6+j*22,y+15-j%3,18,4); }
-        } else {
-          for (let j=0;j<6;j++) { const x=10+j*83; pen.fillStyle="#c5d49a"; pen.fillRect(x,y+3,60,25);
-            pen.fillStyle=["#928037","#809344","#bc7259"][j%3]; pen.fillRect(x+4,y+13,52,12); }
         }
       });
       const print = mesh({map:sheet,roughness:.72});
@@ -50503,41 +50501,25 @@ const handle = async (m, post) => {
         };
         return {length,point,solid,label};
       }
-      const row=face(56.5,52.8,82.2,54.9);
-      [[0,8.5,0,5,0x925239,0xbf653b],[8.5,16.7,1,4,0xe0ded6,0xd5d2c5],[16.7,25.8,2,6,0x505346,0xb4c751]].forEach(([start,end,sign,display,wall,trim])=>{
-        const width=end-start, mid=(start+end)/2, drive=sign===2, shop=drive?width*.61:width, centre=start+shop/2;
-        // The bottle-shop drive is a shaded recess in the native frontage; its existing collision stays in place.
-        row.solid(mid,.22,2.18,width,4.44,.40,wall);
-        row.solid(mid,1.63,3.14,width,.14,3.12,0xb4b4a9);
-        row.solid(mid,3.13,3.22,width,.35,.15,trim);
-        row.solid(start+.10,3.02,1.59,.11,3.18,.11,trim);
-        row.solid(centre,.46,1.47,shop-.42,2.46,.09,0x36403d);
-        row.label(centre,.52,1.49,shop-.52,1.68,display);
-        for(let j=1;j<3;j++) row.solid(start+shop*j/3,.55,1.55,.075,2.53,.075,0x524c45);
-        const w=sign===1?width*.84:width*.91;
-        row.label(mid,sign===1?3.23:.48,sign===1?3.28:3.98,w,sign===1?.53:.74,sign);
-        if(drive) {
-          const gap=width-shop; row.solid(end-gap/2,.46,1.38,gap-.1,2.8,.13,0x30312e);
-          row.solid(end-gap/2,.55,2.7,gap-.28,.18,.19,0x77766b);
-        }
-      });
+      // (the butcher, Barry Plant and the bottle shop beside it, 56.5 to 82.2 east, are inverloch-bottle-shop.mjs: Ash's photos, 24 December 2026)
       const hotel=face(82.2,54.9,118.5,59.5), Wd=hotel.length, cream=0xe0d7bb, mustard=0xb28d4f, iron=0xbac1be;
       // Draw the hotel above the existing one-storey footprint, set back at the corner arcade.
       const plan=[[0,0],[Wd-.7,0],[Wd+.1,-4.3],[Wd-5.7,-13],[0,-13]];
       const outline=new THREE.Shape(plan.map(([s,out])=>{const [x,z]=hotel.point(s,out);return new THREE.Vector2(x,-z);}));
       const upper=new THREE.ExtrudeGeometry(outline,{depth:3.6,bevelEnabled:false}); upper.rotateX(-Math.PI/2);
       add(bits,upper,cream,0,3.22,0);
-      // A long zincalume hipped roof with a short hip at the corner and tall rendered chimney at its west end.
-      const ridgeA=[4.8,-6.4,9.25], ridgeB=[Wd-6.8,-6.4,9.25];
+      // A long zincalume hipped roof with a short hip at the corner. Its west end is a wall up into the roof with only its top hipped, standing over the bottle shop's drive,
+      // with a tall chimney up the outside of it (Ash's photos, 24 December 2026; the chimney, the stairs and the wall itself are inverloch-bottle-shop.mjs)
+      const ridgeA=[2.3,-6.4,9.25], ridgeB=[Wd-6.8,-6.4,9.25];
       const eaves=plan.map(([s,out])=>[s,out,6.82]);
       const facet=(a,b,d)=>{
         const P=[]; for (const [s,out,y] of [a,b,d]) {const [x,z]=hotel.point(s,out);P.push(x,y,z);}
         const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.Float32BufferAttribute(P,3));geo.computeVertexNormals();
         add(bits,geo,iron,0,0,0);
       };
-      const roofQuads=[[eaves[0],eaves[1],ridgeB,ridgeA],[eaves[1],eaves[2],ridgeB],[eaves[2],eaves[3],ridgeB],[eaves[3],eaves[4],ridgeA,ridgeB],[eaves[4],eaves[0],ridgeA]];
+      const W0=[-.6,0,6.82], W1=[-.6,-3.37,8.1], W2=[-.6,-9.5,8.1], W3=[-.6,-13,6.82];  // (its west end, 60 cm out past the wall)
+      const roofQuads=[[W0,eaves[1],ridgeB,ridgeA,W1],[eaves[1],eaves[2],ridgeB],[eaves[2],eaves[3],ridgeB],[eaves[3],W3,W2,ridgeA,ridgeB],[W2,W1,ridgeA],[[0,0,6.8],[0,-3.37,8.08],[0,-9.5,8.08],[0,-13,6.8]]];
       for(const poly of roofQuads) for(let j=1;j<poly.length-1;j++) facet(poly[0],poly[j+1],poly[j]);
-      hotel.solid(4.1,-6.1,9.16,.85,3.1,1.0,0x9d9d86);
       hotel.solid(Wd/2,.18,2.06,Wd,4.32,.45,cream);
       hotel.solid(Wd/2,.44,.66,Wd,1.34,.13,mustard);
       hotel.solid(Wd/2,.26,6.82,Wd+.5,.18,.72,0xd5d2bb);
@@ -50556,7 +50538,7 @@ const handle = async (m, post) => {
       for(const offset of [-1.56,1.56]) hotel.solid(door+offset,2.52,1.55,.14,3.1,.14,cream);
       hotel.solid(door,1.50,3.1,3.55,.16,2.74,cream);
       for(const sd of [-1,1]) hotel.solid(door+sd*.87,1.50,3.48,1.97,.12,2.74,iron,0,-sd*.41);
-      hotel.label(door,.55,4.09,2.32,.62,3);
+      hotel.label(door,.55,4.09,2.32,.62,0);
       // The return verandah between A'Beckett and Ramsey, as in Street View (October 2025, looked at again 20 December 2026: Ash, "Use
       // street view to fix", of its corner drawn as a thick grey canopy on heavy blocks): slim square piers, a little wider at the foot,
       // from the ground up past the balcony; between them the balcony's solid cream wall, its top dipping in a shallow curve from pier
@@ -65445,9 +65427,10 @@ float anNoise(vec2 p) {
       section.append(el("span", "bs-me-lbl", "The Glade"), toggle, el("p", "", "Stalls on the Lions' own numbered sites, from their August 2026 map."));
       return section;
     };
-    const beachSection = () => { const section = el("div", "bs-me-sec"), toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(T.beach.on)); toggle.append(el("span", "", "Beach sound"), el("i"));
-      toggle.onclick = () => { T.beach.set(!T.beach.on); toggle.setAttribute("aria-checked", String(T.beach.on)); };
-      section.append(el("span", "bs-me-lbl", "Sound"), toggle, el("p", "", "Waves and gulls when you're near the water.")); return section; };
+    const soundSection = () => { const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Sound"));
+      for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls when you're near the water."], ["Town sounds", T.heard, "The footy, the netball, the skate park and a few other places, quietly, when you're near them."]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(el("span", "", name), el("i"));
+        toggle.onclick = () => { heard.set(!heard.on); toggle.setAttribute("aria-checked", String(heard.on)); }; section.append(toggle, el("p", "", text)); }
+      return section; };
     const meOpen = new Set(["you"]);
     const meDraw = () => { meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
       const head = el("div", "bs-me-head"), x = el("button", "bs-me-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close settings"); x.onclick = () => { meClose(); meBtn.focus(); }; head.append(el("h2", "", "Settings"), x);
@@ -65707,7 +65690,7 @@ float anNoise(vec2 p) {
         body.append(...kids); d.append(h, body); return d; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
       meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast("Finish the race first.", 2600); })]), grp("towns", "Other towns", [towns]),
-        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach ? beachSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
+        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
@@ -82495,7 +82478,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -82683,7 +82666,7 @@ float anNoise(vec2 p) {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
