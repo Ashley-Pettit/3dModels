@@ -7574,3 +7574,12 @@ that `under_streets.py` puts in the ground pictures under the streets. Going rou
 - **A strip stands in each join between two streets with a step in it,** or between a street and its own rounded mouth. They rarely come to one height where they meet: a lane is 10 cm lower than Surf Parade. That's `apply_seams` in `tools/lidar/model_lidar.py`, for steps over
   2.5 cm. The strips are lit as the road is, and drawn from the lower side only.
 - **What it costs:** one more draw and about 4,600 triangles for the whole town (under half a percent of what a phone draws there), and the pictures are 0.4 MB more in all.
+
+## Inverloch: the bowls club level on a phone too (26 December 2026)
+
+A phone (Medium and Low) keeps every second spot of `height.png`, 20 m apart, and High keeps every one. `club_land.py` had levelled the bowls club at 10 m, so on a computer it was right, and on a phone lawn stood up to 52 cm over the
+corner of the west green, the paths and the shelters' floors: a fifth of the place. It's a finer level piece now, the same on both, as the tennis courts and The Inlet's front are (the fourth of `SITES` in
+`tools/ground/inverloch/court_level.py`, model `?v=56`).
+
+- **Levelling land in `height.png` isn't enough by itself.** Anything laid at a height of its own needs a piece in `SITES` as well, or a phone shows the lawn through it. Look at it on Medium before calling it done.
+- **`tools/inverloch/land.mjs`** has the land as the model does, on High and on Medium, for a test to ask: `LANDS.Medium(x, z)`. `tools/test-inverloch-bowls-land.mjs` uses it, and it agrees with the running town to the millimetre.
