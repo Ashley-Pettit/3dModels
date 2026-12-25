@@ -6167,7 +6167,7 @@ Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, a
 ## Inverloch: read about the landmarks, join the clubs, book a table (25 December 2026)
 
 Ash, of the Ripple: "If I walk near the boat within 5m I want to be able to click and read about it. Add an indicator so a player knows they can", then "Do this for similar landmarks around Inverloch, render real information
-inside the app", "At the yacht club add a sign want to join the yacht club, link to their website", "Same for scouts" and "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked".
+inside the app", "At the yacht club add a sign want to join the yacht club, link to their website", "Same for scouts" and "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked". Later that day: "Drop the words go to their website. If they press the yellow btn just go there", so the yellow button only asks the question.
 
 - `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and two signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
 - **The indicator** is in the town, not on the page: a yellow "Tap to read" sign ("Click" with a mouse) by the nearest landmark from 25 m, turned to you, bobbing once you're within 5 m. Only its matrix changes, so nothing comes or goes under a thumb.
@@ -7084,6 +7084,8 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
+- **Her van's one to drive** (Ash, the same day: "I want to be able to drive Linda's wildlife van. A copy of the other one"). It's in `TOWN_RIDES` where `VAN` has it, after the one in Norman Road, and `install` is given no van, so
+  there's only the one there. `beacon` keeps its yellow lights flashing while it's parked where she left it; they're on as you get in, and off when you get out anywhere else. Move `VAN` and you have to move the ride too (a test says so).
 
 ## Inverloch: Ramsey Boulevard's shops and the Espy's signs (25 December 2026)
 
