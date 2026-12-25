@@ -5387,7 +5387,7 @@ From Ash's pictures of the real shops (looked at, not traced; plain lettering, n
   half way along the shop, and `level: "a name"` puts every shop with that name at one height. `oneSign` leaves off the second one up on the wall.
 - **The row:** no shop to let. `inlet` is Inlet Fish & Chips' own front (`inlet()`), `brick` the black parapet and curled verandah of the next two (`PARADE`), with a piece between runs at each corner.
   The signs' own art is `ART`, in the picture the rows already share (144 rows taller: about 1.5 MB).
-- **FoodWorks:** everything is counted from `FB`, the ground by its sign. `through()` draws the roof edge and the awning through a few points, in metres from the street corner.
+- **FoodWorks:** done again on 25 December 2026, from photos: see the last section.
 - **The car park:** the aisles stand 0.18 m over the bays, and their edge showed as a black line. The tar slopes up to them over 1.3 m, found from `roadSurfaceAt`, and starts 0.3 m in from the edge.
 - **One footpath** on Reilly Street by the car park, where the town centre's and the model's own overlapped (`invCentreFootpaths`).
 - **Parked cars** (`apply_park_flat` in `tools/lidar/model_lidar.py`, model `?v=25`): 1,068 of 1,814 stood with a wheel or two off the edge of the asphalt, 0.3 m lower. Each is drawn as far over as it
@@ -6852,6 +6852,22 @@ The ground pictures (`town3d/moorooka/surface/`) had bits left over from older f
 - Guesses: all of it is from the ground plan. No corner was checked against a photograph. A crossing's place is Street View's "at the left", "in the middle" or "at the right", 3.1 m wide.
 - Test: one more in `tools/test-inverloch-moorooka-driveways.mjs` (each of those houses has its own driveway to the kerb, painted all the way under, and no other).
 
+## Inverloch: FoodWorks, measured off photos (25 December 2026)
+
+Ash: "Add a bit more real detail to the foodworks". It's still in `townModelExtras` in `app.html`, so it's there even if a file doesn't arrive.
+
+- **Where the sizes come from:** two of Rod's photos of the skate park (18 December 2026) have FoodWorks behind the fence. The photos were lined up with the skate park as it's modelled, then with each other: the
+  street corner and the sign come out 10 to 20 cm apart. The corner is 7.4 m high (we had 5.5), the swell is over the porch, 15 m along, and the awning over the dock is 2.7 m deep (we had 4.4).
+- **New:** the wave-roofed porch over the doors with glass down its side; the Liquor tower, square and 5 m nearer the corner; the deliveries door in the tower's side, with its sign; the wide roller door; white rods
+  holding up both awnings; the taller part of the roof set back from the street.
+- **Heights** are metres over `FB`, the ground by the sign. Reilly Street climbs 1.6 m along the building, so what stands on the ground goes in `foot`, and what hangs level in `body`.
+- **Colours come straight off the photos** through `photo.tone`: the kit's `paint` (`inverloch-kit.mjs`), the same sums, for anything in `townModelExtras`. Give a mesh `photo.spec` and `tone`, as `body` has.
+- **Solid parts:** `collision.box(x, z, yaw, width, length)` takes the whole width and length. The old ones here were given half, and turned the wrong way.
+- The ute parked on the footpath at the doors was the model's own (`INV_CAR_TIDY`).
+- **From Street View** (October 2025), as before: the long canopy past the porch, the fruit and vegetables on the glass, the trolleys and the skip. The photos only show the start of that canopy.
+- Guesses: the porch's posts (kept clear of the doors), which windows show shelves, how far back the taller roof goes, and the yard behind the brown fence at the north end. In the photos nothing taller than a fence
+  shows there, though the mapped outline goes on for 5.5 m.
+- Test: `tools/test-inverloch-foodworks.mjs`.
 ## Inverloch: Linda and the wildlife van at Pensioners Point (25 December 2026)
 
 Ash: "Park a copy of the wildlife van at the inlet beach, add Linda in high res vest with wildlife vest on, near it with an animal net and animal crate. Make her walk to and from the van, Leave
