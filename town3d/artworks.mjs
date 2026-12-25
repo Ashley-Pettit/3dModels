@@ -1,11 +1,11 @@
 // Who made the artworks round Inverloch and Moorooka (Ash, 25 December 2026, about the pictures by the Rotary clock: "If clicked within 2m please show the
 // artists name", then "If any artwork around moorooka is clicked plz credit the artist, like on the local coffee shops businesses mural").
-// Click or tap one from within 2 m and a card says what it's called and who made it. Nothing is drawn here: it's only where each one is, and the card.
+// Click or tap one from within 4 m (2 at first; Ash, 26 December 2026: "Increase click distance on artworks by approx x2") and a card says what it's called and who made it. Nothing is drawn here: it's only where each one is, and the card.
 // What's on the walls in Explore is a simple drawing of our own of the same subject, never a copy: under Australian copyright law a painting, a mural or a mosaic
 // can't be reproduced without its artist's permission just because it's in public (section 65 covers sculpture and craft). The card says so.
 // One whose maker isn't known isn't in the list. Add one with the page its maker's name came from.
-export const NEAR = 2;     // how close you have to be (m, from you to the artwork)
-export const LEAVE = 4;    // and how far off its card goes away
+export const NEAR = 4;     // how close you have to be (m, from you to the artwork)
+export const LEAVE = 7;    // and how far off its card goes away
 const R = Math.SQRT1_2, side = (a, b, lo, hi) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), X = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, lo, hi, l, X, n: [-X[1], X[0]] }; };
 // a side of one: from a to b, left to right as you face it, and how high it goes from the ground
 // the four blocks by the Rotary clock, the nearest the clock first, a picture on each side: e looks at the A'Beckett and Reilly Streets corner, w at Sandy Mount Avenue
