@@ -14231,7 +14231,6 @@ const handle = async (m, post) => {
       T.rainbowShelter?.install(to);
       T.outriggerPath?.install(to);
       T.hillsidePublic?.install(to);
-      T.policeForecourt?.install(to);
       if (driven) {
         if (!staged) replaying = to;
         for (const pose of driven.values()) to.driveCar(...pose);
@@ -20986,8 +20985,6 @@ const handle = async (m, post) => {
       if (inv) clearLatLon.push({ lat: -38.64041640505, lon: 145.70979832782, r: .16 }); // Packed trees row 41029.
     const hillside = inv ? import(new URL("hillside-public.mjs?v=a2bc3b9636ea", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Hillside path details could not be loaded", error); return null; }) : null;
-    const policeForecourt = inv ? import(new URL("police-public-forecourt.mjs?v=9a452ef3", new URL(cfg.assets, document.baseURI)))
-      .catch(error => { console.warn("Inverloch: police forecourt could not be loaded", error); return null; }) : null;
     if (inv) clearLatLon.push({ lat: -38.627453434, lon: 145.742337491, r: 0.16 }); // 19 Stanley Court: houses slot 3097.
     if (inv) clearLatLon.push({ lat: -38.627307049, lon: 145.742305908, r: 0.16 }); // 19 Stanley Court: houses slot 3098.
     if (inv) clearLatLon.push({ lat: -38.627365603, lon: 145.742389172, r: 0.16 }); // 19 Stanley Court: trees slot 31770.
@@ -21050,7 +21047,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=6" : "moorooka-gps.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=7" : "moorooka-gps.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -21069,7 +21066,7 @@ const handle = async (m, post) => {
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=23", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -21332,7 +21329,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
           T.gladeLoad = invGladeLoad(T, m, cfg); T.marketDay = invMarketDay(T, m); }
         if (inv && m.addParts) {
-          import(new URL("bayview-coach-shelters.mjs", new URL(cfg.assets, document.baseURI)))
+          import(new URL("bayview-coach-shelters.mjs?v=2", new URL(cfg.assets, document.baseURI)))
             .then(({ installBayviewCoachShelters }) => {
               if (T.dead || BS.town !== T) return;
               const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
@@ -23593,38 +23590,6 @@ const handle = async (m, post) => {
             } catch (error) { console.warn("Inverloch: Hillside path details could not be placed", error); }
           };
           placeHillside();
-        });
-        if (policeForecourt) void policeForecourt.then(asset => {
-          if (!asset) return;
-          const placeForecourt = () => {
-            if (T.dead || BS.town !== T || !T.on) return;
-            const pair = T.pair, model = pair.cur;
-            if (!model?.addParts) return;
-            // Keep the same model and collision state throughout placement. A staged world
-            // will replay an already fitted layout, or finish before a new one is fitted.
-            if (pair.pendingQuality || !asset.policeForecourtCanPlace(model, F.pos, T.walk ? null : F.home,
-              T.car?.where?.(), T.traffic?.cars || [], T.car?.owns || [], T.peers?.list?.() || [])) {
-              T.policeForecourtRetry = setTimeout(placeForecourt, 400);
-              return;
-            }
-            try {
-              const layout = asset.installPoliceForecourt(BS.B.THREE);
-              layout.install(model);
-              layout.registerCollision(T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
-              T.policeForecourt = layout;
-              for (const { name, walk, target } of layout.jumps) {
-                const button = document.createElement("button");
-                button.type = "button";
-                button.setAttribute("role", "menuitem");
-                button.dataset.townGo = places.length;
-                button.textContent = name;
-                places.push({ name, walk, fly: above(target[0], target[1], walk.yaw) });
-                list.append(button);
-              }
-              // (no jump.hidden = false: Jump to gave way to GPS on 10 December 2026, and showing it put it under the GPS button)
-            } catch (error) { console.warn("Inverloch: police forecourt could not be placed", error); }
-          };
-          placeForecourt();
         });
         { const note = $("bsTownNote"); note.textContent = cfg.note || ""; note.hidden = !cfg.note; }  // Logan's standing note
         // Logan's Prototype information (a computer only, by its CSS): Close, Esc or a click outside the card shuts it, and Tab stays inside
@@ -27215,6 +27180,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The police station", "13 Bayview Avenue, off six of Rod's photos: the foyer with its curved roof, louvres and glass screen, the blue gable, the lantern on the roof, the garden, the flags and the sign. It was a plain grey house", -253.3, -655.5, -1.073, 0.02],
+    ["The police station: drive and gate", "The other end, from the footpath: the glass front under the eave, dark flax along it, the drive, the timber gate and the clipped hedges. The bus shelter's moved 5 m west to where it really is, out of the way in", -223.7, -650.5, 0.393, 0.02],
     ["Tap a business from Sky view", "Press Sky view, come down over the shops and tap one, on its roof or its front: its card opens with its hours, phone number and the yellow button that suits it, such as a booking. Tap the road, or move off, and it goes. Here, the Esplanade Hotel and the shops across from it", -98, -342, 3.02, 0.03],
     ["Tap to read signs: small from far, bigger up close", "The war memorial, A'Beckett Street: walk up to it and back off. The yellow sign grows as you get near, up to about a third of a phone's width, and hangs above the plaque, not across it. The other landmarks' do the same", -178.36, -357.4, 0.1, 0.03],
     ["Order a coffee in real life", "Walk up to The Local and tap it: the yellow button goes straight to its website. The other businesses have one that suits them, such as book a haircut, hire a bike, order groceries or find a home. One with no website rings instead", -40.91, -339.87, -1.713, 0.04],
@@ -27573,7 +27540,6 @@ const handle = async (m, post) => {
     ["The Espy's corner as it is", "From Street View: slim cream piers a little wider at the foot, the balcony's solid wall between them with its top dipping in a curve from pier to pier, and a small gabled roof over the corner on white posts with a slatted white frieze. It was a thick grey canopy on heavy blocks", -62.61, -341.73, 2.32, 0.12],
     ["No shelf along the arcade", "The pale shelf over the agency's side of the arcade is gone: from under it, it was a dark slab across the way through", -169.07, -332.26, 2.997, 0.45],
     ["Hillside foreshore path (Bangerz)", "Bangerz's work: Hillside's shared path along the foreshore now has its bench, weathered timber bollards and low planting, 145 m of it", -259.8, -12.2, 2.617, -0.03],
-    ["Police station forecourt (Bangerz)", "Bangerz's work: 13 Bayview Avenue's front was bare grass. Now a footway, a concrete apron to the door, low planting, the station's sign post and two flagpoles", -254.01, -652.9, -1.702, -0.02],
     ["Grass out to 200 m", "The painted grass now reaches 200 m before the aerial photo takes over (it faded out from about 130 m). Look along the highway paddocks", -1120, -1040, -1.47, -0.18],
     ["Beach teepees", "15 driftwood teepees along the beaches, from the surf beach in the west to the inlet beaches in the east, up on the dry sand. Walk in through the gap", -222.8, 27.2, 0.785, -0.12],
     ["Stand on the timber pier", "The brown timber pier beside the boat ramp: walk up its ramp from the beach and out along it to the end. Its rails keep you on it", 340.4, -149.8, -2.80, -0.1],
@@ -82572,7 +82538,7 @@ float anNoise(vec2 p) {
   function townModelOff() {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
-    BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; clearTimeout(T.policeForecourtRetry); T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
+    BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
     if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.lands?.dispose(); T.lands = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
