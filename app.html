@@ -20914,7 +20914,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -27145,6 +27145,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Footy and netball rest when you're away", "They're played and drawn within 180 m of the reserve now, not 260, and stop while you're on A'Beckett Street or high above. From here they're on; walk up to the shops and back and they carry on where they were", -190, -440, .9, -.05],
     ["Parked cars, simpler inside", "Each row of seats is one bench behind the glass, and what you couldn't see of the tyres is gone: over a third less trim to draw. Outside, and in any car you drive, they're the same", -143.5, -430.5, -.588, -.05],
     ["Less drawn for shadows", "Pickets, wires, handles and paving throw no shadow of their own now: a quarter less to draw for shadows round the shops. Walls, posts, awnings, trees and cars still do. The fence here used to leave faint stripes on the grass", -46, -300, 4.4, -.05],
     ["The Thirsty Camel, from your photos", "1A A'Beckett Street: the lime verandah with solar panels on it, a peaked parapet, a poster case each side of the doors, and fridges behind the glass. It was a flat front with a dark gap beside it", -117.5, -346.1, 2.654, 0.06],
