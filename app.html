@@ -20987,7 +20987,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=19" : "moorooka-shops.mjs?v=11", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=19" : "moorooka-shops.mjs?v=12", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21028,7 +21028,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=5" : "moorooka-gps.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=5" : "moorooka-gps.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -23792,7 +23792,7 @@ const handle = async (m, post) => {
     "moorooka-station.mjs?v=2",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
     "moorooka-state-school.mjs?v=1",  // the State School from Sherley Street: the timber blocks, the brick ones, the fence and its gates
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
-    "moorooka-st-brendans.mjs?v=1",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
+    "moorooka-st-brendans.mjs?v=2",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
     "moorooka-workshops.mjs?v=4",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
@@ -24375,9 +24375,9 @@ const handle = async (m, post) => {
       shops: [{ n: "The Thrifty Mumma", w: 11, c: ["#f7d6e0", "#8a2c4b"], what: "Op shop" }] },
     { kind: "sign", addr: "218 Evans Road, Salisbury", a: [659.4, 1155.3], b: [709.2, 1163.1], n: [-0.1547, 0.988], kerb: 9.86, across: 15.86, eave: 39.8, wall: "#e2e2df",
       shops: [{ n: "CREATIVE CUISINE", w: 14, c: ["#2b2b2b", "#f2a33a"], what: "Food supplier" }] },
-    { kind: "sign", addr: "172 Evans Road, Salisbury", a: [390.1, 1093.0], b: [428.5, 1100.2], n: [-0.1843, 0.9829], kerb: 24.35, across: 30.35, eave: 38.5, wall: "#e2e2df",
-      tenants: { lines: ["Australia Post", "Print Systems", "Redback Technologies", "One Purpose BJJ", "Go To Court Lawyers", "Impact Fitouts"], c: ["#ffffff", "#003b71"], foot: { n: "172 EVANS RD", c: ["#003b71", "#ffffff"] }, x: -1.5, back: 1.2 },
-      shops: [{ n: "PRINT SYSTEMS", sub: "AUSTRALIA", w: 12, c: ["#003b71", "#ffffff"], what: "Printers" }] },
+    { kind: "sign", addr: "172 Evans Road, Salisbury", a: [390.1, 1093.0], b: [428.5, 1100.2], n: [-0.1843, 0.9829], kerb: 24.35, across: 30.35, eave: 38.5, wall: "#e2e2df", noBoard: true,
+      tenants: { lines: ["Australia Post", "Redback Technologies", "One Purpose BJJ", "Go To Court Lawyers", "Impact Fitouts"], c: ["#ffffff", "#003b71"], foot: { n: "172 EVANS RD", c: ["#003b71", "#ffffff"] }, x: -1.5, back: 1.2 },
+      shops: [{ w: 12 }] },  // (Print Systems until 25 December 2026: its own website gives 4/32 Boyland Avenue, Coopers Plains now)
     { kind: "sign", addr: "163 Evans Road, Salisbury", a: [311.6, 1136.8], b: [287.3, 1133.1], n: [0.1505, -0.9886], kerb: 16.07, across: 22.07, eave: 32.5, wall: "#e2e2df",
       shops: [{ n: "Richmond Rolling Solutions", w: 14, c: ["#1d1d1d", "#ffffff"], what: "Steel rolling" }] },
     { kind: "sign", addr: "1337 Ipswich Road, Rocklea", a: [-1487.98, 966.13], b: [-1471.48, 970.33], n: [-0.2467, 0.9691], kerb: 54.27, across: 59.91, eave: 13.9, wall: "#d9d2c3",
@@ -24698,7 +24698,6 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "T9/26 Queens Way, Yeerongpilly", a: [-1277.1, -1164.4], b: [-1276.0, -1171.6], n: [0.9893, 0.146], kerb: 1.73, across: 8.93, eave: 17.5, wall: "#9a9da0", glass: "#22303a", sy: [3.3, 4.2],
       shops: [{ n: "YG Bakehouse", w: 7.3, c: ["#f3e6c8", "#5a3a1e"], what: "Bakery" }] },  // (next to Fresh N Local, where Google Maps has it)
     { kind: "sign", own: true, high: 3.1, hang: 0.2, jumpOut: 5.0, addr: "1 Sherley Street", a: [-143.13, 127.31], b: [-152.61, 125.74], n: [0.1634, -0.9866], kerb: 7.2, across: 17.8, shops: [{ n: "Moorooka State School", w: 9.61, c: ["#163e7a", "#ffffff"], what: "Primary school (heritage listed)", jump: true }] },  // (drawn by moorooka-state-school.mjs: here it only gets its name tag, over the foot gate)
-    { kind: "sign", own: true, high: 3.2, hang: 0.2, jumpOut: 3.4, addr: "17 Hawtree Street", a: [-646.45, 324.64], b: [-645.10, 317.06], n: [0.9846, 0.175], kerb: 4.95, across: 15.55, shops: [{ n: "St Brendan's School", w: 7.7, c: ["#7a1c2a", "#ffffff"], what: "Catholic primary school", jump: true }] },  // (the same)
     // Two signs off the shopping strip (Street View, 1 December 2026): the Queensland Ostomy Association's board on its fence at 22 Beaudesert
     // Road (a white board, blue letters, its hours on an orange band), and the Woodworkers Company's name on the containers at its factory
     // on Baldock Street (its shop is on Ipswich Road)
@@ -27766,6 +27765,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Two old names gone", "St Brendan's School closed at the end of 2026, so its name is off the wall and the fence here. The church next door keeps its sign. Print Systems is off 172 Evans Road too: it's in Coopers Plains now", -637.6, 330.6, 1.065, 0.05],
     ["Moorooka runs lighter", "It should turn and walk smoother: about 40% less to draw in each frame, and the shops, houses and signs look the same. What's behind you or too small to see isn't drawn now. The cars standing round, like these on the Magic Mile, have simpler seats inside; one you drive is whole", -1013.1, -56.5, -1.2, 0.04],
     ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, Zeitoon", -71.68, -161.05, -1.051, 0],
     ["For sale signs in the agent's colours", "Charcoal is Atlas, navy Harcourts, orange Place, yellow Ray White, and so on: the sign, its card, and its pin from above (Layers, For sale). Here are REMAX's and one of Atlas's. They were all pink", -967.6, 406.0, 2.956, -0.04],
@@ -27800,7 +27800,7 @@ const handle = async (m, post) => {
     ["Pick where to start", "Settings, under Go to a place, has six places with their pictures now, as Inverloch does: the vet, the shops, Woolworths, the skate park, Pegg's Park and the Magic Mile. New players get them on the start card. Tap one and you're there", -223.6, -451.8, 0.58, 0.03],
     ["Ten more short links", "https://moorooka.prime3d.au/stimpson-park opens the town here, at the memorial, and shows a picture of it when you share it. The others: moorooka-station, the-clubhouse, moorooka-community-centre, moorooka-state-school, st-brendans, peter-scott-skate-park, peggs-park, alexander-park and lions-picnic-ground", -379.3, -934.4, -2.22, 0.04],
     ["St Brendan's Church", "The brick church on Hawtree Street, with its round window. Go between the piers and up the steps to the doors", -647.7, 384.0, 1.562, 0.12],
-    ["St Brendan's School", "The school's front, its name and entrance, with the old timber house and the church along the street", -637.6, 330.6, 1.065, 0.05],
+    ["St Brendan's School", "The school's front and entrance, with the old timber house and the church along the street", -637.6, 330.6, 1.065, 0.05],
     ["Moorooka State School", "The red-roofed timber blocks and their verandahs, the brick blocks, and the black fence along Sherley Street with its two gates", -152.4, 104.9, 3.096, 0.06],
     ["The school's corner", "The school's name at Beaudesert Road, the tall brick block, and the drive at the vehicle gate", -214.5, 93.4, -2.946, 0.05],
     ["The skate park", "The Peter Scott Skate Park on Muriel Avenue, measured from a drone video: the raised deck and its white bank, the long steps, the curved bank, the pyramid and its rail, the box and the striped paving. Walk, ride or drive over all of it", -1079.5, 935.4, 0.732, -0.09],

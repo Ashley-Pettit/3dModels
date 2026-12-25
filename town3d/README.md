@@ -6606,7 +6606,11 @@ Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards fill
 - **Two of a name:** `BP@810` and `BP@1129`, `7-Eleven@841` and `7-Eleven@642`. The Woodworkers Company's showroom is `The Woodworkers Company@1095`, and its factory at 11 Baldock Street still has a card of its own with no hours.
 - **Kingz's plate** hangs on the right-hand door, clear of the OPEN sign: it's the fourth number in the shop's line in `SHOPS` (`moorooka-strip.mjs`), which is only for the plate.
 - **Dinder Kitchen's plate** can only be seen from close up. The next building is about 2.6 m away across Moorvale Lane, so a picture from further back is taken from inside it.
-- **Closed or moved, by their own pages.** The signs weren't touched, and the cards say so: St Brendan's School shut at the end of the 2026 school year, The Cleo Collective's web address goes to Cleo Hairdressing at 49, and Print Systems gives an address in Coopers Plains.
+- **Closed or moved, by their own pages.** St Brendan's School shut at the end of the 2026 school year, and Print Systems gives an address in Coopers Plains. Ash said yes to taking those two down (25 December
+  2026), so their signs, tags and cards are gone, and 172 Evans Road has no name on it. That makes 170 of 355 shops with details.
+- **Cleo is one business with two signs, and both stay.** The Cleo Collective's web address goes to Cleo Hairdressing, whose own page gives Shop 1/49, so it was put to Ash as having moved there, and he said yes to
+  taking the sign at the chemist's down. But Street View has both signs up in September 2026, his own photos, sent on 16 November, have the one at the chemist's, and Fresha lists The Cleo Collective at
+  2/116 with the same phone number, and another business at 1/49. So it wasn't taken down. Which one it works from isn't known: go and look.
 - **Look again after 2 January 2027.** Domino's, both post offices, Bugsy's, Red Rooster and Goodlife were showing Christmas week's hours, so their cards only have the ordinary days. The Woodworkers Company and WoodworkersXS have their Christmas hours in PDFs, which weren't opened.
 - **Still blank: 185.** 40 are on Beaudesert Road and have no page of their own that a search finds (the small grocers, barbers and takeaways): somebody could ask them. 18 have a page that was down, turned the browser away, wasn't theirs or had nothing to add; they're named in the pull request. 127 haven't been looked for.
 
@@ -6913,8 +6917,10 @@ the church's porch, and up the drive or round the south side to the car park.
   Hawtree Street, May 2024, the ground in the photos laid out flat. There's nothing newer, and Ash said "Yes if nothing better" to using it. Roofs, and what stands
   where: satellite pictures of 25 September and 17 November 2025, which win where the two differ. The church's front should be good to 0.2 m, the piers to 0.3 m, and the
   drive, 20 m off in the photo, to about a metre.
-- **At the school, only what a passer-by sees:** its name in plain letters, no crest, logo or motto, no notices, nothing about gates or times. Behind the front it's
+- **At the school, only what a passer-by sees:** no crest, logo or motto, no notices, nothing about gates or times. Behind the front it's
   plain boxes under the right roofs.
+- **The school's name came down** on 25 December 2026: the school closed at the end of the 2026 school year (Brisbane Catholic Education's page), and Ash said yes to taking its signs down. It was on the
+  white wall and on the panel by the gate, with a name tag and a card. The place stays in Go to, which says it was a school until then. The church keeps its sign.
 - **The church's name.** `MOO_FRONTS` had 27 Hawtree Street as the Moorooka Presbyterian Church, off a sign in Street View. The building is St Brendan's: GCatholic.org's
   entry (updated 9 November 2026) and the council's heritage list both give that address. Moorooka Presbyterian meets in it, as `moorooka-gps.mjs` says. So the name tag
   says St Brendan's now, and the church is in Jump to.
