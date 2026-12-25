@@ -7449,3 +7449,40 @@ made-up towers, sails and scattered tables. Ash, 26 December 2026: "Have we adde
   tables didn't move.
 - `rainbow-picnic-shelter.mjs`, a flat roof off a picture of 2014, is gone.
 - The signs are our own wording. The second picture of signs grows 128 rows at a time now, not twice as high (`talls` in `inverloch-kit.mjs`): it's 640 high.
+
+## Inverloch: tan scraps and dark yards off the lawns, and 699 driveways (26 December 2026)
+
+Ash, with a picture from his phone of a tan corner and a thin tan outline on a lawn: "Random artifacts around town". Four different faults in the ground pictures (`town3d/inverloch-surface`), all over town.
+
+- **Tan corners and outlines** (`tools/ground/inverloch/lawn_seams.py`). Each dot of the pictures says whether the ground there is drawn, or is grass if the photo's green there. Where it says neither, the photo from the
+  air shows, 2 m to a pixel. That was left in slivers along property lines, 3,800 of them, and all round every empty lot, where the shader goes from one to the other and a quarter of the photo came through between. It was
+  also left under whole streets of houses: Julia Street, Karkalla Drive, the west end of Headland Way, the caravan parks on Goroke Street, Townsend Bluff. All lawn now. Three blocks that had never been made are in
+  (`MORE`: past Lohr Avenue the lawn stopped in a straight line across the back yards).
+- **A ragged white line beside the foreshore paths** (`paths` in the same tool). The photo has its own pale path a metre or two from where ours is, and it showed between the path and the lawn: by the car parks on The
+  Esplanade and along Surf Parade. The lawn meets the path now. The sea's side of the path is still the photo.
+- **Dark asphalt yards round houses** (`tools/ground/inverloch/house_yards.py`). The first plan of the ground gave every big roof what a shop has: asphalt all round it. 92 of those were houses or units: 49,154 m2, in slabs
+  with sharp corners, some with nothing left standing on them. Google's satellite pictures of 2026 show gardens at every one that was looked at (26 views). The real ones are in `KEEP`: the industrial estate, the motel, the
+  caravan park's office, the clubs on the highway, the middle of town.
+- **Driveways** (the same tool). A house with no concrete within 6 m of it has one now, 3 m wide, straight to its street by the shortest way clear of the other houses: 699 of them. 147 have no clear way out (a house behind
+  a house) and still have none. They're made up, not measured: only that a house has one is true. Not where somebody has built a real one: `--built` takes what the app has laid, from `built_slabs.js`.
+- **Still photo, on purpose:** paddocks, the beach and everything between it and the first road (Ash, 10 December 2026), and the soft dry patches laid by hand on some empty lots.
+- **In this order**, from the pictures as they were: `lawn_seams.py`, `house_yards.py`, `scraps.py`, `lawn_seams.py` again, then `tools/inverloch/kerbs.py`, which drops the kerb at each new driveway. A second run finds next
+  to nothing, but the tool's own notes say why `lawn_seams.py` now needs `--only` by Screw Creek.
+- The pictures are 4% bigger in all (10.4 to 10.8 MB for the whole town), and a phone still holds as many at a time as it did. Nothing about how or when they load has changed. The kerbs' 457 new drops add
+  0 to 0.7% to what a phone draws in any one view. **Not looked at on his iPhone yet.**
+
+## Inverloch: what's on (26 December 2026)
+
+Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for dates and times. I'd pin the Lions' twilight market first, since The Glade hosts it from 30 December. Try to pin a few more".
+
+- **`inverloch-whats-on.mjs`** has it all: 25 events at nine places, off the Visit Inverloch guide's own pages and the organisers', read on 26 December 2026. It says at the top how to add one: usually one line.
+- **A calendar goes up by itself** at any place with something on in the next 45 days, showing the day of the next one (or TODAY and the time), moves on to the next date, and comes down when there's nothing left. It goes by the clock in Inverloch.
+  Which are up, and the day on each, is worked out as the town opens; the card's words are worked out each time it opens.
+- **Tap one** on foot from up to 70 m, or from Sky view, where they grow as you go up (their corners are moved in place: no new piece, no new picture). The taps come from Explore's own (`onWho` on foot, the town's `pointerup` in Sky view), so there's no new
+  listener. Nothing changes while a thumb's on a stick.
+- **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). **Layers** has a switch for the calendars, which this browser remembers. `usual` in `services.mjs` keeps the Layers button from lighting up for something
+  that's on to start with.
+- **About 0.15 MB**: one piece, and one picture at half size.
+- **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
+- **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
+- **When it's old:** nothing after 29 March 2027 is in here but parkrun. The guide's list is at <https://www.visitinverloch.co/whats-on>.
