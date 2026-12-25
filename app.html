@@ -13491,7 +13491,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=55", assets: TOWN3D, place: "inv", pre: ["town.json?v=adca6120", "height.png?v=08636cd0", "ground.webp?v=73c99d20"], ground2k: "ground-2k.webp?v=837fbca4",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=56", assets: TOWN3D, place: "inv", pre: ["town.json?v=adca6120", "height.png?v=08636cd0", "ground.webp?v=73c99d20"], ground2k: "ground-2k.webp?v=837fbca4",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -27194,6 +27194,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The bowls club's greens, on a phone", "On a phone the lawn came up through the corner of this green and over the shelters' paths, in big bright green pieces. The land under it all is level now, whatever the graphics are set to", 198.6, -166.0, 1.146, -0.12],
     ["No green lines across the roads", "Where two bits of road met at different heights you could see the lawn in between, as a thin green line. They're filled in all over town. This was one of the worst, the way into the roundabout on Ullathornes Road", -1865.7, -577.39, 1.209, -0.22],
     ["Motorbikes you can ride", "Three of them, under Things to ride in Go to. This is the red sports bike, the quickest, on the lawn by The Hub. Get on and it leans into the bends, and hold Boost from slow and the front wheel comes up. Ride any of them into deep water and it's a jet ski", -224.3, -373.5, 1.071, -0.2],
     ["The cruiser, by the pub", "Low, long and loud, at the kerb in A'Beckett Street outside Thirsty Camel. The easiest to ride", -129.8, -338.0, -1.648, -0.2],
