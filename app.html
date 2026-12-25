@@ -20907,7 +20907,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Inverloch: reserve detail could not be loaded", error); return null; }) : null;
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
-    const playing = inv ? import(new URL("inverloch-players.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
+    const playing = inv ? import(new URL("inverloch-players.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -20956,6 +20956,7 @@ const handle = async (m, post) => {
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
+    const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
     const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=117560fa", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -23435,6 +23436,7 @@ const handle = async (m, post) => {
         if (yachtAsset && m.addParts) try { const Y = T.yachtClub = yachtAsset.installYachtClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => Y.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the yacht club could not be added", e); }  // (you climb over its rock wall)
         if (duneAsset && m.addParts) try { T.surfBeach = duneAsset.installSurfBeach(T, m); } catch (e) { console.warn("Inverloch: the dune's grass could not be planted", e); }
         if (beachAsset) T.beach = beachAsset.beachSound(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 });
+        sounding?.then(asset => { if (asset && BS.town === T) T.heard = asset.townSounds(T, m, { fly: () => BS.fly, minutes: () => BS.exTimeSet ? bsMins(BS.view.ms) : 720 }); });
         if (!OFF.has("gps")) try { T.gpsMore = placesAsset; T.gps = townGps(T, m, F, ground, cfg, box); T.gps.places = places; } catch (e) { console.warn("Town model: the GPS couldn't start", e); }
         // its own button in the top row, not in Jump to (Ash, 22 November 2026: "Move gps out of jump to so users can find it more easily")
         { const gb = $("bsGpsBtn"); if (gb && T.gps) { gb.hidden = false; gb.onclick = () => { if (!list.hidden) openList(false); T.gps?.open(); gb.blur(); };
@@ -27135,6 +27137,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Quiet sounds round town", "Stand by the netball: hands on the ball, the bounce and the umpire's whistle. The footy, the skate park, the scouts' fire, the bowls, the yacht club and a few big trees have their own, only when you're near. Settings, Time and graphics, Town sounds turns them off", -202.77, -479.07, -1.229, -.06],
     ["Contact the agent from a for sale sign", "Tap the sign, close by: Call, Text, Email and Website for whoever it's listed with, and their number written underneath. The email already says which house. A sale by the owner still goes to its listing. This is 12 Bayview Avenue", 150.2, -583.7, 3.017, -0.04],
     ["The example house isn't the real inside now", "1 Albatross Drive, inside: the rooms are moved round and it's a made-up house by the sea, with a sign on the wall that says so, for privacy. A living room with a stone fireplace, a study at the front, a surf room, and the main bedroom out by the patio", -2070.1, -528.3, 1.815, -0.03],
     ["Its living room", "Inside the same house: the fireplace, the wall of books behind you, and the island kitchen to the right", -2076.5, -529.2, 1.936, -0.05],
@@ -65454,9 +65457,10 @@ float anNoise(vec2 p) {
       section.append(el("span", "bs-me-lbl", "The Glade"), toggle, el("p", "", "Stalls on the Lions' own numbered sites, from their August 2026 map."));
       return section;
     };
-    const beachSection = () => { const section = el("div", "bs-me-sec"), toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(T.beach.on)); toggle.append(el("span", "", "Beach sound"), el("i"));
-      toggle.onclick = () => { T.beach.set(!T.beach.on); toggle.setAttribute("aria-checked", String(T.beach.on)); };
-      section.append(el("span", "bs-me-lbl", "Sound"), toggle, el("p", "", "Waves and gulls when you're near the water.")); return section; };
+    const soundSection = () => { const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Sound"));
+      for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls when you're near the water."], ["Town sounds", T.heard, "The footy, the netball, the skate park and a few other places, quietly, when you're near them."]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(el("span", "", name), el("i"));
+        toggle.onclick = () => { heard.set(!heard.on); toggle.setAttribute("aria-checked", String(heard.on)); }; section.append(toggle, el("p", "", text)); }
+      return section; };
     const meOpen = new Set(["you"]);
     const meDraw = () => { meBox.replaceChildren(); const touch = matchMedia("(pointer: coarse)").matches;  // (it was used here with nothing called touch in reach, so Settings came up empty: Ash, 25 November 2026, "Settings is not loading")
       const head = el("div", "bs-me-head"), x = el("button", "bs-me-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close settings"); x.onclick = () => { meClose(); meBtn.focus(); }; head.append(el("h2", "", "Settings"), x);
@@ -65716,7 +65720,7 @@ float anNoise(vec2 p) {
         body.append(...kids); d.append(h, body); return d; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
       meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast("Finish the race first.", 2600); })]), grp("towns", "Other towns", [towns]),
-        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach ? beachSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
+        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
@@ -82504,7 +82508,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -82692,7 +82696,7 @@ float anNoise(vec2 p) {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
