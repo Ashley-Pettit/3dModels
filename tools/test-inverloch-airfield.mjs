@@ -1,0 +1,13 @@
+// The old Inverloch Airfield (town3d/inverloch-airfield.mjs) and the plane based on it (Rod, 25 December 2026)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as A from "../town3d/inverloch-airfield.mjs";
+
+const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), [W, E, N, S] = A.STRIP, inv = app.slice(app.indexOf("    inv: { planes: [{")), at = inv.match(/x: (-?[\d.]+), z: (-?[\d.]+), h: (-?[\d.]+)/).slice(1).map(Number);
+const build = () => { const laid = [], walls = [], posts = [], wires = []; A.build({ small: false, ground: () => 38, lay: (k, r) => laid.push([k, r]), box: p => posts.push(p), beam: (...a) => wires.push(a), wallIn: r => walls.push(r) }); return { laid, walls, posts, wires }; };
+test("the plane stands on the worn line where the hangar's track meets it, pointing down the strip with 800 m or more to go", () => { const [x, z, h] = at; assert.deepEqual([x, z], A.PLANE); assert.ok(z > A.WORN[0] + 5 && z < A.WORN[1] - 5); assert.ok(x > A.TRACK[0] && x < A.TRACK[1]);
+  assert.ok(Math.sin(h) < -.999, "due west"); assert.ok(x - W > 800); assert.ok(E - x > 100); });
+test("it's fenced all round but for the track, and nothing stands on the strip", () => { const { laid, walls, posts, wires } = build(); assert.equal(walls.length, 5); assert.ok(posts.length > 100 && wires.length > 300); for (const [x, z] of posts) assert.ok(Math.min(Math.abs(x - W), Math.abs(x - E), Math.abs(z - N), Math.abs(z - S)) < .01, `a post at ${x}, ${z}`);
+  assert.ok(!posts.some(([x, z]) => z > S - 1 && x > A.TRACK[0] - 1 && x < A.TRACK[1] + 1), "a post in the way out"); assert.ok(laid.every(([, r]) => r.every(([x, z]) => x > W && x < E && z > N && z <= A.HANGAR))); });
+test("nobody made up stands on it", () => { assert.ok(A.noPeople(...A.PLANE)); assert.ok(!A.noPeople(17.5, -1332)); });

@@ -21069,7 +21069,7 @@ const handle = async (m, post) => {
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -27209,6 +27209,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The plane is at the old airfield", "Off Rod's map: Inverloch Airfield, north of town, off a 2025 aerial. The mown strip is 1,100 m long between its wire fences, with the track down to the hangar, and the plane points down it ready to go", 690.0, -2690.0, 1.048, -0.03],
     ["Smaller Tap to read signs", "The war memorial, A'Beckett Street: the yellow sign's about half the size, doesn't grow as you step in, and hangs above the plaque, not across it. The other landmarks' are smaller too", -179.01, -363.87, 0.1, 0.05],
     ["Want to join the SES?", "Out the front of 23 Bear Street, from Rod's links. Walk up to the sign and tap it: a little about the unit, and a button to its own page. The next four are the same", -998.6, -870.6, 1.965, -0.05],
     ["Want to join the fire brigade?", "On the lawn by the station's front door, 28 A'Beckett Street. It opens the brigade's Facebook page", -346.6, -381.3, 0.177, -0.05],
@@ -27332,7 +27333,6 @@ const handle = async (m, post) => {
     ["The loading ring turns, with more to read", "Reload the page: the ring turns, whatever your computer's set to. With Windows' animation effects off it used to sit still. There are more words under the name too, right through to Nearly there", -184.5, -350.2, -0.46, 0.04],
     ["You start at 1.9 m, everyone", "Everyone's eyes start 1.9 m up, even if you'd picked a height before. Change Your height in Settings from here on and yours is kept", 39.2, 19.9, -1.72, 0.0],
     ["Tap to walk: the turn goes by where you tap", "Tap near the middle of the screen (the middle 30%) and you walk straight there with no turn. Tap further out and the view turns, more the nearer the edge. Walk into a wall, or tap one you're already up against, and the view still turns the way you tapped", 39.2, 19.9, -1.72, 0.0],
-    ["The plane is off the footy field", "It's in the farm paddock across Bass Highway now, the nearest open country to the shops, pointing down it with room to take off. The footy players have the whole oval, and the golden plane and helicopter won't turn up on it either", 9.0, -1317.0, -0.516, -0.06],
     ["Footy on the oval", "A game of footy at the Recreation Reserve: navy, white and gold against blue, white and maroon hoops, eighteen a side. They run, kick, mark and have shots at goal. Whoever stood about on the ground watches from the boundary now", -299.2, -556.4, -1.619, -0.06],
     ["Netball on the court", "Seven a side by the netball pavilion, with their positions on the front and back: navy and teal with gold against black with white bibs. They pass, defend with their arms up and shoot", -184.2, -470.5, 0.501, -0.08],
     ["Wheelie bins, on the kerb and three of them", "Outside the houses: the bins stood on the edge of the road in places, sunk in the kerb or the footpath. They're back off the street now and stand on top. Bass Coast's three: red lid for landfill, yellow for recycling, and the green lid for food and garden that was missing", -1500, 285.7, 3.14, -0.25],
@@ -63398,10 +63398,9 @@ float anNoise(vec2 p) {
       // (where the other golden helicopter stands, a different one each visit: open grass on Alexander Park's oval, the golden plane's and the one off Goburra
       // Street. It was 18 m beside any plane or helicopter, which could be right by a tree)
       roam: [[-208, 493], [11, -1576], [-1395, 1486]], possum: MOO_POSSUM, pigeon: MOO_PIGEON },  // (the bus drives itself now: townTraffic)
-    // (the plane in the farm paddock across Bass Highway, the nearest open country to the shops, at its east end and pointing down it, with over 300 m to take off. Ash, 24
-    // December 2026: "move the plane off the footy field, somewhere else that makes sense near the town". It was on the oval from 13 December ("Move the plane onto a field
-    // nearby"), before there was a game on it, and on the lawn in front of The Hub before that)
-    inv: { planes: [{ x: 17.5, z: -1332, h: -1.347, name: "The plane", at: "in the paddock across Bass Highway", what: "In the farm paddock on the far side of Bass Highway, north of the shops, pointing down it with room to take off. Walk up to it and get in" }],
+    // (the plane at the old Inverloch Airfield, on the strip where the hangar's track meets it, pointing west down it with 900 m to take off: Rod's idea, 25 December 2026, and Ash's yes.
+    // The strip is town3d/inverloch-airfield.mjs. It was in the paddock across Bass Highway from 24 December, and on the oval behind The Hub and the lawn in front of it before that)
+    inv: { planes: [{ x: 668, z: -2703.5, h: -1.5708, name: "The plane", at: "at the old airfield", what: "At the old Inverloch Airfield north of town, on the grass strip by the hangar, pointing down it with room to take off. Walk up to it and get in" }],
       cars: [{ x: -228.5, z: -375.5, h: Math.PI, spare: true, name: "The red car", what: "On the lawn by The Hub" }, { x: -232.5, z: -375.5, h: Math.PI, gold: true, name: "The golden car", what: "On the lawn by The Hub. A fifth faster than the red one" },
         // the potato hotrod (Ash, 26 November 2026): beside the golden car. 20 seconds after you get in, the T-rex comes (townCar). Logan has one too
         { x: -237.2, z: -375.5, h: Math.PI, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, on the lawn by The Hub. Get in if you dare" },
