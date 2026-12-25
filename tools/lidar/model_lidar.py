@@ -1197,6 +1197,25 @@ uniform float uTide;"""),
     return b
 
 
+RAINBOW_MARK = "/*anRainbow1*/"
+
+
+def apply_own_rainbow(b):
+    """Inverloch's: the model leaves out the towers, swings and coloured sails it made up for Rainbow Park, and the picnic tables it scatters
+    there, where the app has the real ones (globalThis.anOwnRainbow: town3d/inverloch-rainbow-park.mjs). It still takes the same number of
+    random numbers, so the other playgrounds and tables stay as they were."""
+    if RAINBOW_MARK in b:
+        return b
+    swaps = [(r"(function ([\w$]+)\(i,t,e,n,s\)\{const\[r,o\]=[\w$]+\(e\),a=t\.yAt\(r,o\)\+\.05,l=s\(\)\*Math\.PI;)(i\.frame\(r,a,o,l\);)", RAINBOW_MARK + "if(n&&globalThis.anOwnRainbow)return;"),
+             (r"(function ([\w$]+)\(i,t,e,n,s\)\{)(for\(let r=0;r<3;r\+\+\)\{const o=e\+\(s\(\)-\.5\)\*16)", "if(n>-200&&globalThis.anOwnRainbow){for(let r=0;r<9;r++)s();return}")]
+    for pattern, put in swaps:
+        r = re.compile(pattern)
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find Rainbow Park's playground or its tables (%d matches)." % len(r.findall(b)))
+        b = r.sub(lambda q: q.group(1) + put + q.group(3), b, count=1)
+    return b
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1231,7 +1250,7 @@ def main():
         b = path.read_text(encoding="utf8")
         out = apply(b)
         if "inverloch" in path.name:
-            out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
+            out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
             out = apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
