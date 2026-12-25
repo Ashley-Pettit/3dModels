@@ -6161,7 +6161,7 @@ Keep it low memory", then "They don't need to play properly".
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
 - **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
   They stand on what's been laid there (`foot`, which asks `T.footY`): two of them were in the grass bank in front of the football club's rooms up to their chests (Ash, 25 December 2026: "a few ppl are inside dirt").
-- **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 260 m, 30 times a second (0.2 ms each time on a computer without
+- **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 180 m (260 until 25 December 2026, when Ash asked for them to stop at the shops; how high you are counts too), 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
 - **Two kids at the skate park next door** (Ash, 25 December 2026: "Add a couple of kids staking at stake park. Keep simple for memory"): `inverloch-skaters.mjs`, put in by the same file. Each rolls to and fro on one line between two ramps, as fast as the height it has left
   to climb allows (`KIDS`: `E` is how high it has the speed for). The ramps' heights are read once, as the town opens, off what you'd walk on (`lane`, 860 spots, about 20 ms on a computer without a graphics chip). About 72 KB, six draws, no pictures, no listeners; worked out 30
@@ -7003,9 +7003,14 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
 - **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
   Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
 - **The card** (`artworks.mjs`): tap one from within 2 m (`NEAR`) on foot. It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
-  Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat. Moorooka: the signal box outside 139 Beaudesert Road.
-- **Not in it, as nobody's named for sure:** the environment centre's tree, fish and flower pieces. In Moorooka the other painted signal boxes aren't drawn yet.
-- Test: `tools/test-inverloch-artworks.mjs`.
+  Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat, the environment centre's wall. Moorooka: the signal box outside 139 Beaudesert Road, and the five below.
+- **The environment centre** (Ash: "Environment centre: the tree, fish and flower pieces have no credit yet", "Do"): they're one work, the Mangrove Mural, by students with art teacher Sarah Reark.
+  [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art) names them, with a photo of this wall.
+- **Moorooka's other painted boxes** (`moorooka-boxes.mjs`, one of `MOO_PIECES`): Welcome to Moo-Roo-Car (Maureen Young), Mooroonga Magic Mile (Sarah Sparks and Tom Hilton), The Joy of Reading
+  (Susie Szylkarski and family), Mooroonga Magic (Sarah Sparks) and Ironbark in Bloom (Annica Malmkvist). The names are from [Artforce Brisbane](https://artforcebrisbane.com.au/). Each stands where two or
+  three Street View pictures' bearings cross: September 2026, but June 2022 and October 2024 for the ironbark one, as nothing newer shows it. The pictures are our own. A piece gives its artworks back as `art`.
+- **Cafes:** no mural with a named artist was found on one in Moorooka. If there is one, put it in `MOOROOKA`.
+- Tests: `tools/test-inverloch-artworks.mjs`, `tools/test-inverloch-moorooka-boxes.mjs`.
 
 ## Moorooka: what's using the memory, and closed towns that stayed (25 December 2026)
 
