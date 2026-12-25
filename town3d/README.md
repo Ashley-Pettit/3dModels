@@ -107,7 +107,13 @@ Ash's iPhone closed Inverloch, then opened a 17-day-old copy of the page (`bd456
 (`checkBuild`) did hear of the newer version, but the town was open by then, and a town never reloads mid-game. So a small script at the top of
 each page (`STALE_GUARD` in `build.py`) asks `version.json` straight away and goes to the live page if that was built later (`at`, and the
 `an-at` meta). It acts only while the loading screen is up, once for each version, and keeps the rest of the address (an invite link). `sw.js` tries the
-live page before its saved copy even when the phone says it's offline. Where the phone kept the old copy isn't known.
+live page before its saved copy even when the phone says it's offline.
+
+**Where the old copy comes from (25 December 2026, Ash: "Y loading old model occasionally?").** The iPhone's own browser store. WebKit "never
+revalidate[s] in the case of a history navigation" (`NetworkCache.cpp`): a tab the phone closed and reopens gets the page it kept, whatever its age. Copies
+kept before 24 December have no `STALE_GUARD`, so they stayed old. `sw.js` (`rescue`) now sends those to the live page: every page asks `version.json` with
+`&g=1`, so one asking without it while its model loads is an old copy. **Keep the `&g=1` on every `version.json` a page asks for**, or that page is
+taken for an old one and loads twice.
 
 ## Moorooka close up
 

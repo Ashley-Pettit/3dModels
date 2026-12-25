@@ -83448,7 +83448,7 @@ float anNoise(vec2 p) {
     // app is updating, can you show a player. Sorry the map just updated, one second whilst we reload. And spawn them back where they were")
     if (BS.fly && !townQuiet()) return;
     if (!newBuild) try {
-      const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}`, { cache: "no-store" })).json();
+      const v = await (await fetch(new URL("version.json", location.href).href + `?t=${Date.now()}&g=1`, { cache: "no-store" })).json();
       if (v?.build && v.build !== mine) newBuild = v.build;
     } catch {}
     // In a town, no reload in the middle of a game at all now: the new version waits for your next visit, opening the page again or coming
