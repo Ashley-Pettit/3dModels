@@ -21,8 +21,8 @@ const CREAM = 0xe2d3ac, GREEN = 0x4d7a5c, STEEL = 0xc3c7c4, WHITE = 0xe8e8e3, DA
 const row = (side, a, b, n, w, h, c) => Array.from({ length: n }, (_, i) => { const m = a + (b - a) * (i + .5) / n; return [side, m - w / 2, m + w / 2, h, c]; });
 export const SHEDS = {
   behindMarine: { r: [70.2, 80, 37, 58.6], h: 4.4, rise: .9, ridge: "v", wall: STEEL, roof: 0xdadcd9, doors: [["s", 72.6, 77.4, 3.6, WHITE]] },
-  yamaha: { r: [88.3, 113.4, 65.6, 77.8], h: 4.3, rise: 1.1, ridge: "u", wall: STEEL, roof: ZINC, doors: [["e", 66.6, 70.8, 3.7, 0x2a2f33]], glass: [["e", 73, 76.2, .1, 2.2]] },
-  lots25: { r: [76.2, 118.1, 85, 98], h: 4.3, rise: 1.5, ridge: "u", wall: GREEN, roof: ZINC, trim: 0x6f3b33, doors: [["e", 87.4, 91, 3.7, DOOR], ["e", 91.6, 95.2, 3.7, DOOR], ["e", 85.4, 86.6, 2.1, WHITE], ["e", 96.3, 97.5, 2.1, WHITE]] },
+  yamaha: { r: [88.3, 113.7, 64.7, 77.4], own: true },
+  lots25: { r: [76, 118.1, 85.4, 97.4], own: true },
   shed101: { r: [59.1, 72, 108.4, 116.7], h: 3.2, rise: .8, ridge: "u", wall: STEEL, roof: ZINC, doors: [["s", 61, 64, 2.6, WHITE], ["s", 66, 69, 2.6, WHITE]] },
   red76: { r: [42.4, 60.7, 120.7, 129.9], h: 3.3, rise: .9, ridge: "u", wall: 0x9a5648, roof: 0x8f4a40, doors: [["w", 122, 125, 2.7, 0xb06a5a], ["s", 46, 49, 2.7, 0xb06a5a], ["s", 53, 56, 2.7, 0xb06a5a]] },
   invisage: { r: [15.5, 33.6, 123.2, 133.2], h: 3.5, rise: .4, ridge: "u", wall: WHITE, roof: 0xdcdedb, front: ["w", 1.0, 0x33302f], glass: [["w", 124.4, 129.6, .5, 2.6], ["w", 130.3, 131.9, .1, 2.6]] },
@@ -30,7 +30,7 @@ export const SHEDS = {
   mcA: { r: [57.9, 64.1, 156.1, 171], h: 3, rise: .5, ridge: "v", wall: DARK, roof: 0x6e767a },
   mcB: { r: [68.2, 75.6, 154.8, 169.2], h: 2.8, rise: .35, ridge: "v", wall: 0xc9b48a, roof: 0xcfd2cd, doors: row("e", 155.2, 168.8, 5, 2.1, 2.2, 0x9aa1a4) },
   mcC: { r: [81.2, 91, 154, 169.2], h: 2.8, rise: .35, ridge: "v", wall: 0xc9b48a, roof: 0xcfd2cd, doors: row("w", 154.4, 168.8, 5, 2.1, 2.2, 0x9aa1a4) },
-  self15: { r: [67.4, 118, 196.6, 206.2], h: 4, rise: .9, ridge: "u", wall: CREAM, roof: 0xe0dccd, trim: 0x7a2f33, doors: [...row("e", 196.9, 205.9, 3, 2.7, 3.2, 0xe9cf95), ...row("s", 70, 115, 9, 3, 3, 0xe9cf95)] },
+  self15: { r: [67.1, 118.05, 196.8, 206.5], own: true },
   cream13: { r: [91.5, 116.6, 214.4, 224.2], h: 3.8, rise: .9, ridge: "u", wall: CREAM, roof: 0xe6e2d4, doors: [["e", 217.4, 221.6, 3.2, WHITE]], glass: [["e", 222.4, 223.4, .1, 2.1]] },
   cream11: { r: [89, 118, 231.6, 240.7], h: 4, rise: 1, ridge: "u", wall: 0xe0c98f, roof: 0xe0d6b8, doors: [["e", 233, 238.6, 3.5, 0xe6cd8d]] },
   brick9: { r: [83.6, 109.2, 248.2, 261.6], h: 3.7, rise: .9, ridge: "u", wall: STEEL, roof: ZINC, front: ["e", 0, 0x9a6350], doors: [["e", 250.4, 254.7, 3.1, 0xece4da], ["e", 255.1, 259.4, 3.1, 0xece4da]] },
@@ -43,7 +43,7 @@ export const SHEDS = {
   units58: { r: [12.1, 62.7, 302.3, 312], h: 3.2, rise: 1.1, ridge: "u", wall: 0x8da491, roof: ZINC, doors: row("s", 15, 62, 14, 2.6, 2.5, 0x5f8a72) },
   units56: { r: [12.1, 62.5, 328, 337.4], h: 3.2, rise: 1.1, ridge: "u", wall: 0x8da491, roof: ZINC, doors: row("n", 15, 62, 14, 2.6, 2.5, 0x5f8a72) },
   talum: { r: [71.1, 117.7, 321.6, 333.6], h: 5.6, rise: 1, ridge: "u", wall: 0xd2cdbf, roof: ZINC, doors: [["e", 323, 327.6, 4.2, 0xe4e2da], ["s", 80, 84.5, 4, 0xe4e2da], ["s", 95, 99.5, 4, 0xe4e2da]], glass: [["e", 329.4, 332.6, .1, 2.3]] },
-  bikes54: { r: [15.7, 25.6, 343.4, 349.6], own: true },  // (own: drawn in inverloch-post-office.mjs, from Ash's photos)
+  bikes54: { r: [15.7, 25.6, 343.4, 349.6], own: true },  // (own: these three are drawn in inverloch-post-office.mjs, from Ash's photos; the other four in inverloch-bear-street.mjs, from Rod's, with STORE)
   post: { r: [11, 22.57, 371.8, 386.1], own: true },
   laAuto: { r: [29.5, 42.8, 352, 382.4], own: true },
   big62: { r: [68.6, 86.6, 344.8, 373.2], h: 7.2, rise: .5, ridge: "v", wall: 0xb9bdbd, roof: 0xe6e8e5, doors: [["s", 78.6, 83.6, 5.2, 0x4d5357]], glass: [["s", 70, 76, 4.6, 6.2]] },
@@ -57,7 +57,7 @@ export const SHEDS = {
   cottage32: { r: [154.3, 172, 50.3, 56.6], h: 2.6, rise: 1.4, ridge: "u", wall: 0xeae7de, roof: 0x9aa3a6, trim: 0x2e3336, glass: [["w", 51.2, 53, .7, 2.1], ["w", 54, 55, .1, 2.1]] },
   dark28: { r: [154, 175.4, 68.6, 78.2], h: 3.6, rise: .9, ridge: "u", wall: 0x515a5c, roof: 0xaab1b1, doors: [["w", 70, 74.4, 3, 0xc9ccca]], glass: [["w", 75.6, 76.6, .1, 2.1]] },
   garden: { r: [155.8, 171.4, 106.4, 115.4], h: 3.2, rise: .3, ridge: "u", wall: 0x23272a, roof: 0xb9c0c1, front: ["w", .9, 0x1d2022], glass: [["w", 108, 110.4, .2, 2.2]] },
-  gymFront: { r: [150.6, 154.62, 178.4, 188.8], h: 2.8, rise: .25, ridge: "v", wall: NAVY, roof: 0xe6e8e6, glass: [["w", 179.6, 182.2, .7, 2], ["w", 183.6, 184.6, .1, 2.1], ["w", 185.6, 187.8, .7, 2]] },
+  gymFront: { r: [151, 154.6, 180, 189.7], own: true },
   osteo: { r: [160.6, 193.6, 198.4, 210.4], h: 4.2, rise: 1, ridge: "u", wall: 0xdfe2e0, roof: 0xe9ebe9 },
   osteoFront: { r: [153.6, 160.6, 199.6, 209.2], h: 3, rise: .3, ridge: "v", wall: 0x8b9498, roof: 0xcdd1d0, glass: [["w", 201, 204.6, .2, 2.3], ["w", 205.2, 206.4, .1, 2.3]] },
   donmix: { r: [159.8, 184, 273.6, 282.8], h: 3.4, rise: .4, ridge: "u", wall: 0xd8cdae, roof: 0xb9beba, glass: [["w", 275, 277, .9, 2], ["n", 163, 166, .9, 2], ["n", 170, 172, .9, 2]] },
@@ -67,8 +67,8 @@ export const SHEDS = {
   shed54: { r: [186.8, 205.8, 343, 352.8], h: 3.6, rise: .9, ridge: "u", wall: 0xd9d3c0, roof: 0xdedcd0, doors: [["s", 190, 194, 3, WHITE]] },
   wash: { r: [168, 186.8, 348, 381], h: 4.6, rise: .5, ridge: "v", wall: 0xc9cdcd, roof: 0xe3e5e3, doors: [["w", 352, 356, 3.2, 0x2f3437], ["w", 358, 362, 3.2, 0x2f3437], ["w", 364, 368, 3.2, 0x2f3437]], glass: [["w", 371, 378, .3, 2.5]] },
 };
-export const EYE = ["big62", "front62", "osteo", "osteoFront", "wash"];  // (and Inverloch Self Storage, 19 Bear Street: STORE)
-export const STORE = [75, 124.4, 126.6, 147.4];
+export const EYE = ["big62", "front62", "osteo", "osteoFront", "wash"];  // (Inverloch Self Storage, 19 Bear Street, was too, till Rod's photos: STORE)
+export const STORE = [75, 119.9, 122.8, 147.4];
 
 // the model's own buildings these stand in for, by the middle of each, and the little houses it put here (cleared by outline)
 const OLD = [[-1046.8, -942.4], [-1024.3, -915.3], [-1030.6, -896.2], [-1064.7, -879.5], [-1080.2, -868.7], [-1107.3, -869.3], [-1098.3, -849.1], [-1050.8, -828.1], [-1064.9, -829.7], [-1075.9, -829.5], [-1040.5, -768.6], [-1052.7, -734.4], [-1114.2, -761], [-1118.1, -690.2],
@@ -87,17 +87,20 @@ export const PAINT = [
   // west of Bear Street, down from Wonthaggi Road
   ["L", 0, 48, -30, 14], ["L", 0, 10, 0, 182], ["A", 46, 90, -34, 64], ["C", 84, 118, -44, -14], ["A", 88, 134, -14, 24], ["G", 60, 88, 34, 104], ["L", 108, 134, -60, -33], ["A", 112, 128, -36, -26], ["C", 26, 48, -12, -1], ["C", 0, 10, 46, 55], ["C", 0, 7, 58, 60],
   ["L", 0, 9, 96, 122], ["G", 0, 46, 98, 112], ["A", 0, 42, 114, 121.5], ["A", 9, 14, 121, 156], ["A", 14, 74, 133.4, 141.6], ["L", 0, 62, 153, 182], ["L", 48, 134, 170, 182], ["G", 76, 81, 153, 182], ["G", 91, 128, 152, 168], ["L", 116, 134, 150, 182],
-  ["L", 128, 134, 24, 84], ["A", 118, 129, 24, 62], ["C", 113, 134, 59, 66], ["A", 113, 129, 66, 79], ["A", 128, 134, 30, 48], ["C", 118, 134, 84, 119], ["C", 70, 129.4, 122, 151], ["L", 129.4, 134, 119, 150], ["C", 124, 134, 149, 153.6],
+  ["L", 128, 134, 24, 84], ["A", 118, 129, 24, 62], ["C", 113, 134, 59, 66], ["A", 113, 129, 66, 79], ["A", 128, 134, 30, 48], ["C", 117, 134, 81, 119], ["A", 76, 117, 97.5, 103.5], ["A", 76, 117, 81, 85],
+  ["A", 113, 126.5, 71, 81], ["L", 126.5, 134, 71, 81], ["C", 111, 134, 61.5, 71], ["C", 118, 125, 26, 61.5], ["A", 125, 134, 24, 61.5], ["C", 125, 134, 33, 39.5], ["C", 70, 129, 117.5, 151.5], ["G", 119, 129, 144.5, 152], ["L", 129, 134, 119, 153], ["C", 129, 134, 143, 148.5], ["C", 124, 134, 117, 123],
+  // (Bluette's: the gravel garden, the path along the front and the bays in the street)
+  ["G", 118, 127.5, 153, 171.5], ["L", 99, 118, 167, 171.5], ["C", 106.5, 110.5, 167, 172], ["C", 93.5, 131, 171.5, 175], ["C", 95.5, 118.5, 175, 182],
   // between McIntosh Street and Dixon Street
-  ["L", 0, 10, 183, 404], ["L", 0, 134, 183, 191], ["G", 118, 134, 188, 212], ["G", 26, 41, 183, 192], ["A", 12, 66, 197, 228], ["A", 0, 20, 227, 234], ["G", 66, 88, 206, 262], ["L", 118, 134, 212, 267], ["C", 116, 134, 214, 221], ["C", 118, 134, 232, 240], ["C", 109, 122, 224, 247], ["A", 109, 134, 250, 258],
+  ["L", 0, 10, 183, 404], ["L", 0, 134, 183, 191], ["G", 62, 134, 183, 197], ["G", 118, 134, 188, 212], ["G", 26, 41, 183, 192], ["A", 12, 66, 197, 228], ["A", 0, 20, 227, 234], ["G", 66, 88, 206, 262], ["L", 118, 134, 212, 267], ["C", 116, 134, 214, 221], ["C", 118, 134, 232, 240], ["C", 109, 122, 224, 247], ["A", 109, 134, 250, 258],
   ["G", 0, 10, 263, 270], ["A", 0, 60, 266, 284], ["C", 0, 11, 285, 291], ["A", 10, 66, 312, 328], ["A", 0, 12, 316, 324], ["A", 66, 126, 264, 318], ["L", 119, 134, 267, 319], ["C", 126, 134, 292, 299], ["A", 119, 127, 277, 306], ["A", 68, 124, 334, 342], ["A", 118, 134, 320, 341],
   ["G", 41, 48, 344, 392], ["L", 0, 28, 339, 357], ["A", 0, 15.5, 343, 352.5], ["C", 14, 15.5, 346.5, 349.5], ["G", 8, 28, 357, 372], ["L", 0, 10, 361, 372], ["A", 0, 8, 357, 361], ["C", 0, 5, 361, 362], ["C", 10, 20, 361, 372], ["A", 22.5, 27.5, 372, 386], ["A", 0, 27.5, 386, 404], ["L", 0, 10, 390, 404], ["L", 10, 16, 396.5, 404], ["G", 27.5, 43.5, 382, 404], ["L", 43.5, 48, 387, 404], ["L", 48, 64, 386, 404], ["C", 57, 65, 392, 404], ["A", 62, 68, 344, 386], ["C", 66, 90, 373, 396], ["L", 64, 134, 395, 404], ["C", 69, 77, 394, 404], ["C", 84, 90, 386, 404], ["L", 90, 101, 385, 404], ["C", 101, 107, 342, 404], ["A", 107, 134, 344, 394], ["L", 122, 134, 356, 404], ["G", 104, 122, 394, 404], ["A", 122, 134, 372, 380],
   // east of Bear Street
   ["L", 142, 148, -60, 402], ["L", 142, 206, -60, -44], ["A", 148, 188, -30, 13], ["A", 142, 149, -8, 0], ["L", 145, 168, -46, -16], ["G", 143, 160, 24, 62], ["L", 142, 152, 24, 58], ["G", 142, 152, 27, 33], ["G", 142, 156, 58, 67], ["A", 152, 158, 57, 80], ["L", 142, 152, 67, 84], ["G", 142, 196, 79, 92], ["L", 142, 152, 92, 117],
-  ["C", 142, 155, 117, 134], ["L", 142, 200, 134, 159], ["C", 142, 154, 150, 157], ["A", 142, 153, 159, 172], ["C", 142, 154, 172, 192], ["L", 142, 154, 191, 236], ["C", 146, 160, 197, 212], ["C", 142, 148, 196, 201], ["L", 142, 162, 236, 250], ["C", 142, 206, 252, 266], ["C", 160, 206, 236, 284], ["C", 142, 160, 266, 273], ["L", 142, 159, 273, 286],
+  ["C", 142, 155, 117, 134], ["L", 142, 149, 117, 124], ["L", 142, 200, 134, 159], ["G", 142, 154, 129.5, 139], ["C", 142, 154, 150, 157], ["A", 142, 153, 159, 172], ["C", 142, 154, 172, 192], ["L", 142, 154, 191, 236], ["C", 146, 160, 197, 212], ["C", 142, 148, 196, 201], ["L", 142, 162, 236, 250], ["C", 142, 206, 252, 266], ["C", 160, 206, 236, 284], ["C", 142, 160, 266, 273], ["L", 142, 159, 273, 286],
   ["L", 142, 206, 285, 309], ["C", 142, 154, 311, 316], ["L", 142, 152, 317, 323], ["C", 142, 188, 335, 346], ["C", 142, 154, 325, 331], ["C", 146, 168, 346, 384], ["L", 142, 147, 346, 402], ["L", 142, 206, 385, 402], ["C", 156, 166, 383, 402], ["C", 187, 206, 353, 384], ["C", 190, 197, 384, 402],
   // left as they are: what others have laid
-  [".", 7, 20.5, 386, 393], [".", 17.6, 25, -2.9, 4.6], [".", 94, 105.8, -23.4, -20], [".", 117.2, 132.4, 98.8, 116.8], [".", 150.4, 154.4, 120.8, 132.4], [".", 97.4, 126, 166.6, 170.6], [".", 27.8, 38.8, 192.4, 196.4], [".", 9.2, 23.4, 249.6, 260.9], [".", 10.8, 37.6, 272.9, 282.7], [".", 10.9, 15, 285, 297.6], [".", 109.8, 119.8, 353.4, 387.6], [".", 50.1, 66.3, 385.6, 391.8], [".", 57.3, 61.7, 368, 385.6], [".", 145.6, 154.8, 15.4, 24],
+  [".", 7, 20.5, 386, 393], [".", 17.6, 25, -2.9, 4.6], [".", 94, 105.8, -23.4, -20], [".", 150.4, 154.4, 120.8, 132.4], [".", 27.8, 38.8, 192.4, 196.4], [".", 9.2, 23.4, 249.6, 260.9], [".", 10.8, 37.6, 272.9, 282.7], [".", 10.9, 15, 285, 297.6], [".", 109.8, 119.8, 353.4, 387.6], [".", 50.1, 66.3, 385.6, 391.8], [".", 57.3, 61.7, 368, 385.6], [".", 145.6, 154.8, 15.4, 24],
 ];
 // and what isn't square to the streets, laid over the top: [kind, corners]. The Post Office's drive runs in at an angle
 export const SLANTS = [["C", [5, 361], [10, 361], [10, 369], [5, 362]]];
@@ -109,20 +112,21 @@ export const kindAt = (g, u, v) => { const i = Math.floor((u - U0) * 2), j = Mat
 export const topEdge = u => u < 138.5 ? -.6 - .3205 * u : -48;
 
 // ---- what's in the yards
-export const TREES = [[7.4, 104, 5, 4], [9, 160, 9, 7], [24, 172, 10, 8], [40, 173, 11, 9], [53, 174, 9, 8], [66, 173, 6, 5], [122, 156, 11, 9], [126, 162, 9, 7], [130.4, 226, 12, 9], [8.6, 287, 7, 6], [42.4, 343.8, 14.5, 13.5], [47.4, 388.5, 8.5, 6], [92, 393, 9, 7], [128, 366, 9, 8], [130, 376, 10, 8], [128, 388, 9, 7],
+export const TREES = [[7.4, 104, 5, 4], [9, 160, 9, 7], [24, 172, 10, 8], [40, 173, 11, 9], [53, 174, 9, 8], [66, 173, 6, 5], [122, 156, 11, 9], [126, 162, 9, 7], [130.4, 226, 12, 9], [125.8, 149.8, 11, 7], [8.6, 287, 7, 6], [42.4, 343.8, 14.5, 13.5], [47.4, 388.5, 8.5, 6], [92, 393, 9, 7], [128, 366, 9, 8], [130, 376, 10, 8], [128, 388, 9, 7],
   [146.5, 38, 6, 6], [146, 244, 6, 6], [148, 268, 6, 6], [146.6, 288, 9, 7], [147, 296, 7, 6], [146.4, 305, 10, 7], [147.6, 351, 8, 8], [150, 392, 7, 6], [60, -30, 9, 8]];  // [u, v, how high, how wide]
-export const PALMS = [[128.6, 37.5, 5.4], [130.2, 42, 4.6], [129, 46.5, 5.8], [146.4, 99.4, 5.6], [147.4, 107.6, 6]];
+export const PALMS = [[146.4, 99.4, 5.6], [144.8, 120.6, 6]];
 export const POLES = [-22, 21, 64, 113, 158, 196, 234, 281, 325, 372].map(v => [143.6, v]);
 export const TOWER = [166, 246], SILOS = [[190, 270], [194.6, 270]];
 export const FENCES = [  // p: black palisade, w: wire, i: corrugated iron, t: timber. [kind, [u, v], [u, v], height, colour]
-  ["p", [127.6, 25], [127.6, 33.5]], ["p", [127.6, 45], [127.6, 58.6]], ["p", [127.6, 58.6], [119.4, 58.6]], ["p", [127.6, 66.8], [127.6, 84]], ["p", [129.8, 119], [129.8, 148.8]], ["p", [117.8, 118.4], [129.8, 118.4]],
+  ["p", [125, 24.6], [125, 61]], ["p", [125, 61], [119.2, 61]], ["p", [126.3, 80.9], [116.6, 80.9]], ["p", [116.6, 80.9], [116.6, 85.2]], ["p", [116.5, 97.6], [116.5, 103.6]],
+  ["p", [124.2, 117.2], [124.2, 122.9]], ["p", [124.2, 122.9], [129, 122.9]], ["p", [129, 122.9], [129, 152]], ["p", [129, 152.1], [118.2, 152.3]], ["p", [124.2, 117.1], [117.4, 117]], ["w", [117.4, 117], [80, 117.4]],
   ["p", [126.6, 212.6], [126.6, 214]], ["p", [126.6, 221], [126.6, 232]], ["p", [126.6, 240], [126.6, 250]], ["p", [126.6, 258], [126.6, 291.6]], ["p", [126.6, 299.4], [126.6, 319]], ["p", [68.4, 392.6], [76.4, 392.6]], ["p", [79.8, 392.6], [90, 392.6]],
   ["p", [148.6, -46], [148.6, -12]], ["p", [148.6, 1], [148.6, 12.6]], ["p", [149.6, 192.6], [149.6, 196.6]], ["p", [149.6, 201.4], [149.6, 236]],
   ["w", [62, 95], [6.4, 95]], ["w", [9.6, 96], [9.6, 101]], ["w", [9.6, 109], [9.6, 113.6]], ["w", [9.4, 300], [9.4, 315.6]], ["w", [9.4, 324.4], [9.4, 339]], ["w", [150.6, 24.6], [150.6, 26.6]], ["w", [150.6, 33.4], [150.6, 48]], ["w", [151, 80], [151, 84]], ["w", [151, 92], [151, 105]], ["w", [151, 134.6], [151, 149.6]], ["w", [150.6, 236], [150.6, 251.6]], ["w", [150.6, 266.4], [150.6, 285]],
   ["i", [9.6, 213], [9.6, 227], 1.9, 0x94433d], ["i", [9.6, 234], [9.6, 249], 1.9, 0xb4babc], ["i", [152, 309.8], [152, 303], 1.7, 0xe2e4e1], ["t", [152.6, 117.4], [152.6, 106], 1.7, 0xa08d72], ["t", [103.2, 385], [103.2, 397], 1.3, 0xa39a8a], ["t", [205, 62], [201.6, 120], 1.8, 0xc2a878],
 ];
 // parked, for the town's own cars you can drive: [u, v, the way it points (degrees round from east, clockwise from above), colour, kind]
-const PARKED = [[122, 5, 90, 0xdfe2e3, 0], [118.6, 5.4, 90, 0x2d4058, 1], [111, -24.6, 270, 0x23272b, 1], [121.6, 69, 180, 0xe6e7e6, 1], [121.6, 72.6, 180, 0xd9dcdc, 0], [121.6, 76, 180, 0x202326, 0], [131, 196, 180, 0xe9eae8, 1], [131, 200, 180, 0xeff0ee, 0], [11.4, 126, 90, 0xf0f1ef, 1], [22, 137.6, 0, 0x8d9498, 0], [40, 137.4, 0, 0xe4e6e6, 1],
+const PARKED = [[122, 5, 90, 0xdfe2e3, 0], [118.6, 5.4, 90, 0x2d4058, 1], [111, -24.6, 270, 0x23272b, 1], [121, 73.6, 180, 0xe6e7e6, 1], [121, 77, 180, 0x202326, 0], [131, 196, 180, 0xe9eae8, 1], [131, 200, 180, 0xeff0ee, 0], [11.4, 126, 90, 0xf0f1ef, 1], [22, 137.6, 0, 0x8d9498, 0], [40, 137.4, 0, 0xe4e6e6, 1],
   [22.3, 390.5, 270, 0x274a8c, 1], [25.6, 387.6, 270, 0xeceeec, 1], [24.6, 362, 270, 0xe3e5e4, 0], [29.2, 387.5, 95, 0x3b2f52, 0], [32.6, 386.3, 270, 0xf0f1ef, 1], [36.2, 386.6, 270, 0xb4babe, 0], [39.9, 385.6, 276, 0xb9bec2, 1], [73, 389, 270, 0x3b4147, 0], [112, 336, 0, 0xf0f1ef, 1], [153, 5, 0, 0x5d6a74, 0], [153, 8.6, 0, 0xe2e4e4, 0], [160, 2, 90, 0x2b3a4c, 0], [155, 61.6, 0, 0x8f979b, 1], [147.4, 187.4, 180, 0x8b9399, 0], [147.4, 176, 180, 0xe3e5e5, 0], [151.7, 206, 90, 0xe8e9e7, 0], [149.4, 328, 180, 0xe7e8e6, 1], [161, 340, 0, 0x27303a, 0], [149.6, 60, 0, 0xd7dada, 0],
   [31, -13.8, 107, 0xe8e9e8, 0], [35.6, -15.2, 107, 0x9e2426, 0], [44.8, -18.2, 107, 0x47525b, 1]];
 export const cars = PARKED.map(([u, v, deg, colour, kind]) => { const [x, z] = at(u, v), a = deg * Math.PI / 180, dx = C * Math.cos(a) - S * Math.sin(a), dz = S * Math.cos(a) + C * Math.sin(a); return { x: +x.toFixed(2), z: +z.toFixed(2), heading: Math.atan2(dx, dz), colour, kind }; });
@@ -133,10 +137,10 @@ export const noPeople = (x, z) => { const [u, v] = uv(x, z); return u > -2 && u 
 // the words on the signs, in plain lettering: [background, letters, first line, second line]
 export const SIGNS = {
   mitre: ["#2456a6", "#ffffff", "MITRE 10"], cape: ["#2456a6", "#ffffff", "CAPEVIEW", "MITRE 10"], trade: ["#d9572b", "#ffffff", "TRADE CENTRE"], entry: ["#2456a6", "#ffffff", "NO ENTRY"], gas: ["#a8322c", "#ffffff", "INVERLOCH GAS & HIRE"], hire: ["#eceae3", "#a8322c", "TRAILER HIRE   5674 2333"],
-  coffee: ["#1d1a1b", "#f0607a", "coffee love"], golf: ["#1f3f36", "#f4d35e", "LUCKY 13", "MINI GOLF & ARCADE"], marine: ["#f0f1ee", "#1d2f45", "INVERLOCH MARINE"], yamaha: ["#c9252b", "#ffffff", "YAMAHA"], quin: ["#f0f1ee", "#2458a0", "QUINTREX"], sale: ["#d0202c", "#ffffff", "BOAT SALES & SERVICE"],
-  lots: ["#eceee6", "#24382c", "LOTS A STORAGE", "0412 743 950"], self: ["#f0f1ee", "#1f4f8a", "INVERLOCH SELF STORAGE", "0447 635 556"], store5: ["#4a5054", "#f3d34a", "INVERLOCH STORAGE"], units: ["#b3302c", "#ffffff", "STORAGE UNITS"], unit15: ["#5f7f9c", "#ffffff", "SELF STORAGE"],
-  invisage: ["#1f1d1d", "#e9e6e0", "INVISAGE", "BLINDS, DRAPES & AWNINGS"], library: ["#2c3032", "#f0efe9", "THE CURATED LIBRARY", "HATCH DESIGN STUDIO"], plumb: ["#f1f2ef", "#1f4a6b", "BASS COAST", "PLUMBING & HEATING"], bluette: ["#22282c", "#efe9dc", "BLUETTE ON BEAR"], garden: ["#15181a", "#e8bf3c", "INVERLOCH GARDEN SUPPLIES", "5674 1707"],
-  bazaar: ["#2f363d", "#f0ede4", "SOUTHERN BAZAAR"], colvin: ["#2d4a6d", "#ffffff", "COLVIN", "CONSTRUCTION GROUP"], tomfit: ["#e7eaea", "#1f5fa8", "TOMFIT", "24/7 GYM"], osteo: ["#59646a", "#ffffff", "BASS COAST OSTEOPATHY"], donmix: ["#f2f3f0", "#1f6ea8", "DONMIX CONCRETE"], geo: ["#1b1d1e", "#d9d6cd", "GEOSTONE DISPLAY"],
+  coffee: ["#1d1a1b", "#f0607a", "coffee love"], golf: ["#1f3f36", "#f4d35e", "LUCKY 13", "MINI GOLF & ARCADE"],
+  lots: ["#eceee6", "#24382c", "LOTS A STORAGE", "0412 743 950"], store5: ["#4a5054", "#f3d34a", "INVERLOCH STORAGE"], units: ["#b3302c", "#ffffff", "STORAGE UNITS"],
+  invisage: ["#1f1d1d", "#e9e6e0", "INVISAGE", "BLINDS, DRAPES & AWNINGS"], library: ["#2c3032", "#f0efe9", "THE CURATED LIBRARY", "HATCH DESIGN STUDIO"], plumb: ["#f1f2ef", "#1f4a6b", "BASS COAST", "PLUMBING & HEATING"], garden: ["#15181a", "#e8bf3c", "INVERLOCH GARDEN SUPPLIES", "5674 1707"],
+  colvin: ["#2d4a6d", "#ffffff", "COLVIN", "CONSTRUCTION GROUP"], osteo: ["#59646a", "#ffffff", "BASS COAST OSTEOPATHY"], donmix: ["#f2f3f0", "#1f6ea8", "DONMIX CONCRETE"], geo: ["#1b1d1e", "#d9d6cd", "GEOSTONE DISPLAY"],
   pilates: ["#eee9e0", "#a5643f", "THE PILATES MVMT"], mech: ["#a63a2c", "#ffffff", "INVERLOCH", "MECHANICAL REPAIRS"], wash: ["#20313c", "#f2a93b", "CAR WASH", "& LAUNDRETTE"], mccall: ["#1f2a36", "#ffffff", "McCALL'S", "MECHANICAL & TYRES"], dirty: ["#4b575d", "#f1ece0", "DIRTY THREE WINES"], trent: ["#2b2d2f", "#f2f1ed", "TRENT ALLEN BUILDING"],
   top: ["#eef0ee", "#1c3c66", "TOPWATER MARINE"], shack: ["#5d7484", "#ffffff", "SHACK BAY BREWING"], talum: ["#f0f0ec", "#c8622d", "TALUM WINDOWS"],
 };
@@ -182,13 +186,8 @@ export function installEstate(THREE, T, m, { grid, shade, small } = {}) {
     for (const [k, p, z, hh, hex] of doors) { const [s0, s1] = pos(r, k, p, z); door(F[k], s0, s1, y, y + hh, hex); } for (const [k, p, z, y0, y1] of panes) { const [s0, s1] = pos(r, k, p, z); pane(F[k], s0, s1, y + y0, y + y1); }
     block(r); }
   const on = (key, shed, side, p, q, y0, y1, off = .09) => { const [s0, s1] = pos(SHEDS[shed].r, side, p, q); sign(key, walls[shed][side], s0, s1, floors[shed] + y0, floors[shed] + y1, off); };
-  on("yamaha", "yamaha", "e", 72.2, 76.8, 2.75, 3.7); on("lots", "lots25", "e", 88.4, 94.4, 4.05, 5.2); on("invisage", "invisage", "w", 124.6, 131.8, 2.95, 4.25); on("library", "sheds74", "w", 143.2, 148.4, 2.6, 3.5); on("plumb", "sheds74", "n", 30.4, 35.6, 2.2, 3.4); on("unit15", "self15", "e", 199.6, 203.2, 3.45, 4.35); on("units", "units58", "w", 305.6, 308.8, 2.5, 3.5);
+  on("invisage", "invisage", "w", 124.6, 131.8, 2.95, 4.25); on("library", "sheds74", "w", 143.2, 148.4, 2.6, 3.5); on("plumb", "sheds74", "n", 30.4, 35.6, 2.2, 3.4); on("units", "units58", "w", 305.6, 308.8, 2.5, 3.5);
   on("lots", "lotsN", "e", 270, 274.6, 2.3, 3.4); on("lots", "lotsS", "e", 308.6, 313.2, 2.3, 3.4); on("talum", "talum", "e", 323.4, 332, 4.55, 5.75); on("garden", "garden", "w", 107, 114.8, 2.7, 4); on("osteo", "osteoFront", "w", 200.6, 206.8, 2.42, 3); on("pilates", "pilates", "w", 311, 317.4, 2.3, 3.1); on("mech", "mech2", "w", 325, 331.2, 3.3, 4.3); on("wash", "wash", "s", 171, 184, 3, 4.6); on("donmix", "donmix", "n", 172.6, 182.6, 1.9, 3.1); on("store5", "mcB", "s", 69, 74.8, 1.4, 2.5);
-
-  // ---- Inverloch Self Storage, 19 Bear Street: one wide low roof with units all the way round it
-  { const [a, b, c, d] = STORE, y = high(STORE) + .1, e = y + 2.7, F = SIDE(STORE), low = Math.min(land(a, c), land(b, d), land(a, d), land(b, c)) - .4, ex = .5; for (const k of "senw") { const L = F[k], n = k === "s" || k === "n" ? 14 : 6; sheet(L.p(0, 0, low), L.p(L.l, 0, low), L.p(L.l, 0, e), L.p(0, 0, e), rgb(0xb7c0b0, k === "n" ? .92 : 1), L.l); for (let i = 0; i < n; i++) { const s = L.l * (i + .5) / n; door(L, s - 1.35, s + 1.35, y, y + 2.15, NAVY); } face(L, -ex, L.l + ex, e - .1, e + .3, ex + .01, 0xe3e6e1); }
-    under(a - ex, b + ex, c - ex, d + ex, e - .08, 0xd5d8d2); const mid = (c + d) / 2; for (const [v, k] of [[d + ex, 1], [c - ex, .96]]) sheet(X(a - ex, v, e + .3), X(b + ex, v, e + .3), X(b + ex, mid, e + 1), X(a - ex, mid, e + 1), rgb(0xecefec, k), b - a); for (const u of [a - ex, b + ex]) tri(X(u, c - ex, e + .3), X(u, d + ex, e + .3), X(u, mid, e + 1), rgb(0xe3e6e1));
-    sign("self", F.e, 7.4, 13.4, e - .02, e + 1.3, ex + .1); const L = F.e; quad(L.p(7.4, ex + .06, e + .3), L.p(13.4, ex + .06, e + .3), L.p(13.4, ex + .06, e + 1.3), L.p(7.4, ex + .06, e + 1.3), rgb(0x8d9498)); block(STORE); }
 
   // ---- signs, doors and shopfronts on the buildings that were already here
   const top = (...p) => Math.max(...p.map(q => land(...q)));
@@ -199,15 +198,10 @@ export function installEstate(THREE, T, m, { grid, shade, small } = {}) {
     sign("mitre", NW, 2.6, 11.4, f + 4.78, f + 6.1, .13); sign("mitre", NW, 22.4, 31.2, f + 4.78, f + 6.1, .13); const PW = line([24.69, 1.29], [18.18, 4.03]); sign("cape", PW, .7, PW.l - .7, f + 4.6, f + 6.5, .08);
     for (const v of [46.4, 54.6]) tube(4.9, v, land(4.9, v) - .1, land(4.9, v) + 1.1, .11, .11, 0xe9b52a, 6); }
   { const y = top([93.6, -20.2], [105.9, -20], [87.7, -14]) + .025, L = line([105.9, -20], [93.6, -20.2]); sign("gas", L, .45, 4.3, y + 2.5, y + 3.2, .16); const E = line([105.62, .7], [105.88, -19.8]); sign("hire", E, 4, 15, y + 2.3, y + 3.4, .06); }
-  { // Inverloch Marine's long front: roller doors, a shop window and boards
-    const y = top([95.2, 62.4], [94.7, 49.7], [104.8, 26.4], [117.7, 26.1], [118.7, 61.5]), L = line([118.7, 61.4], [117.7, 26.2]), g = s => land(119, 61 - s) + .1; for (const [a, b] of [[4, 8.4], [14, 18.4], [24, 27]]) door(L, a, b, g((a + b) / 2), g((a + b) / 2) + 3, 0xd5d8d5); pane(L, 28.6, 34, g(31), g(31) + 2.2); sign("marine", L, 27.6, 34.6, y + 2.45, y + 3.35, .09); sign("quin", L, 9.6, 13, y + 2.3, y + 3.1, .09); sign("yamaha", L, 19.4, 23, y + 2.3, y + 3.2, .09);
-    board("yamaha", [128.8, 57.4], [128.8, 54], 4.4, 1.5); }
-  { const y = top([154.5, 132.8], [154.2, 120.5]) + .07, L = line([154.2, 120.55], [154.5, 132.75]); sign("bazaar", L, 4.1, 7.2, y + 2.6, y + 3.4, .1); }
-  { const y = top([154.7, 176.9], [187.8, 176.9], [187.8, 190.1], [154.7, 190.1]), L = line([154.7, 177], [154.6, 190]); sign("tomfit", L, 3.6, 9.4, y + 3.55, y + 4.6, .06); }
   { const y = top([161.7, 160.3], [191.5, 169.3], [161.7, 169.3], [191.5, 160.3]), L = line([152.72, 164.9], [152.78, 169.2]); pane(L, .7, 1.7, y + 1, y + 2); pane(L, 2.6, 3.6, y + 1, y + 2); board("colvin", [148.4, 163.6], [148.4, 159.6], .9, 1); }
   { const y = top([20.6, 206.5], [20.5, 196.8]) + .06, L = line([20.52, 196.85], [20.62, 206.45]); sign("mccall", L, 1.6, 8, y + 2.95, y + 4.1, .05); board("mccall", [8, 208.6], [8, 204.6], .9, 1); }
   { const y = land(14.6, 254.9) + .06, L = line([14.07, 254.7], [14.53, 261.7]); sign("dirty", L, 1, 6, y + 1.9, y + 2.9, .06); }
-  board("trent", [8.2, 277.8], [8.2, 281.2], .7, 2.2, 0x2b2d2f); board("bluette", [130.6, 172.6], [127.4, 172.4], .5, .8); board("golf", [147.4, -9.4], [147.4, -14.4], 1, 1.3); board("shack", [124.6, 396.6], [120, 396.6], .8, 1.1);
+  board("trent", [8.2, 277.8], [8.2, 281.2], .7, 2.2, 0x2b2d2f); board("golf", [147.4, -9.4], [147.4, -14.4], 1, 1.3); board("shack", [124.6, 396.6], [120, 396.6], .8, 1.1);
   board("top", [49.4, 387.2], [55.6, 387.2], 2.3, 1.2);
   { const y = top([108.7, 353.1], [122, 353]) + .075, L = line([108.75, 353.14], [122.1, 353.1]); sign("shack", L, 3.4, 9.6, y + 3.14, y + 3.58, .06); }
 
@@ -232,12 +226,13 @@ export function installEstate(THREE, T, m, { grid, shade, small } = {}) {
   const wheel = (u, v, y, r, cu, cv, w = .2) => { const P = (i, s, k = 1) => { const a = i * .7854 + .39; return X(u + cu * s - cv * Math.cos(a) * r * k, v + cv * s + cu * Math.cos(a) * r * k, y + Math.sin(a) * r * k); }; for (let i = 0; i < 8; i++) { quad(P(i, -w / 2), P(i + 1, -w / 2), P(i + 1, w / 2), P(i, w / 2), rgb(0x1b1d1e)); for (const s of [-w / 2, w / 2]) { tri(P(i, s), P(i + 1, s), X(u + cu * s, v + cv * s, y), rgb(i % 2 ? 0x55595b : 0x232628)); } } };
 
   // ---- the yards
-  // a boat on its trailer, its bow the way `deg` points (round from east, clockwise from above)
-  const boat = (u, v, deg, l, hull, topside = 0xe9ecec) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), g = land(u, v) + .1, w = l * .19, P = (f, r, y) => X(u + c * f - s * r, v + s * f + c * r, g + y), R = [[-l / 2, w, .62, 1.5], [l * .12, w, .62, 1.56], [l * .36, w * .62, .72, 1.68], [l / 2, .04, 1.1, 1.82]];
+  // a boat on its trailer (`canopy`: with its cloth top up), its bow the way `deg` points (round from east, clockwise from above)
+  const boat = (u, v, deg, l, hull, topside = 0xe9ecec, canopy = false) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), g = land(u, v) + .1, w = l * .19, P = (f, r, y) => X(u + c * f - s * r, v + s * f + c * r, g + y), R = [[-l / 2, w, .62, 1.5], [l * .12, w, .62, 1.56], [l * .36, w * .62, .72, 1.68], [l / 2, .04, 1.1, 1.82]];
     for (let i = 0; i < 3; i++) for (const e of [1, -1]) { const [f0, r0, k0, t0] = R[i], [f1, r1, k1, t1] = R[i + 1]; quad(P(f0, 0, k0 - .14), P(f1, 0, k1 - .1), P(f1, r1 * e * .8, k1 + .22), P(f0, r0 * e * .8, k0 + .18), rgb(hull, .75)); quad(P(f0, r0 * e * .8, k0 + .18), P(f1, r1 * e * .8, k1 + .22), P(f1, r1 * e, t1), P(f0, r0 * e, t0), rgb(e > 0 ? hull : topside, .95)); if (e > 0) quad(P(f0, r0, t0 - (i ? .02 : .3)), P(f1, r1, t1 - (i ? .02 : .3)), P(f1, -r1, t1 - (i ? .02 : .3)), P(f0, -r0, t0 - (i ? .02 : .3)), rgb(topside, i ? 1 : .6)); }
-    quad(P(-l / 2, -w * .8, .7), P(-l / 2, w * .8, .7), P(-l / 2, w, 1.5), P(-l / 2, -w, 1.5), rgb(hull, .85)); quad(P(l * .1, -w * .8, 1.5), P(l * .1, w * .8, 1.5), P(l * .02, w * .74, 2.15), P(l * .02, -w * .74, 2.15), rgb(0x46565e), glass); bar(P(-l / 2 - .22, 0, .75), P(-l / 2 - .22, 0, 1.95), .3, 0x24282b); for (const e of [-1, 1]) { bar(P(-l / 2, w * .55 * e, .5), P(l * .5 + 1.1, 0, .52), .08, 0xaeb4b6); const f = -l * .12, r = w * .95 * e; wheel(u + c * f - s * r, v + s * f + c * r, g + .3, .3, -s, c); } };
-  boat(130.6, 63, 186, 6.4, 0x23282c); for (const [i, v] of [34.5, 38.3, 42.1, 52, 55.6].entries()) boat(123.6, v - 4.5, 0 + (i % 2) * 5, 5 + (i % 3) * .5, [0xdfe3e4, 0x2b3a52, 0xc8cccc, 0x8c1f27, 0xe4e6e6][i]); for (const [i, v] of [62.6, 66, 69.4, 72.8].entries()) boat(75, v, 180 + (i % 2) * 4, 5.2, [0xe5e7e7, 0x35506e, 0xd6d9d9, 0xe5e7e7][i]);
-  { const L = line([127.75, 57.6], [127.75, 47.2]), y = land(127.7, 52) + .1; sign("sale", L, 1, 9, y + .4, y + 1.45, .08); }
+    quad(P(-l / 2, -w * .8, .7), P(-l / 2, w * .8, .7), P(-l / 2, w, 1.5), P(-l / 2, -w, 1.5), rgb(hull, .85)); quad(P(l * .1, -w * .8, 1.5), P(l * .1, w * .8, 1.5), P(l * .02, w * .74, 2.15), P(l * .02, -w * .74, 2.15), rgb(0x46565e), glass); bar(P(-l / 2 - .22, 0, .75), P(-l / 2 - .22, 0, 1.95), .3, 0x24282b); if (canopy) { const f0 = -l * .32, f1 = l * .08, r = w * .82, y = 2.75; quad(P(f0, -r, y - .06), P(f1, -r, y), P(f1, r, y), P(f0, r, y - .06), rgb(0x232a3a)); for (const f of [f0, f1]) quad(P(f, -r, y - .2), P(f, r, y - .2), P(f, r, y - .005), P(f, -r, y - .005), rgb(0x232a3a, .85)); for (const e of [-1, 1]) for (const f of [f0 + .05, f1 - .05]) bar(P(-l * .12, r * e, 1.52), P(f, r * e, y - .05), .035, 0xc3c8ca); }
+    for (const e of [-1, 1]) { bar(P(-l / 2, w * .55 * e, .5), P(l * .5 + 1.1, 0, .52), .08, 0xaeb4b6); const f = -l * .12, r = w * .95 * e; wheel(u + c * f - s * r, v + s * f + c * r, g + .3, .3, -s, c); } };
+// (out the front of the marine as Rod's photos have them: five with their sterns to the street and their canopies up, two side on by the gate)
+  for (const [i, v] of [58.5, 55.9, 53.3, 50.7, 48.1].entries()) boat(121.6, v, 180 + [6, 3, 0, -2, -4][i], 5 + (i % 3) * .3, [0xdfe3e4, 0xe6e8e8, 0xdadfe1, 0xe4e6e6, 0xdfe3e4][i], 0xe9ecec, true); boat(121, 43.4, 96, 5.2, 0xe4e6e6, 0xe9ecec, true); boat(122.8, 36, 272, 4.6, 0x8f9aa0, 0xb4bcc0); boat(122.6, 29.6, 270, 5.4, 0x4f4a45, 0x8d8a84); for (const [i, v] of [62.6, 66, 69.4, 72.8].entries()) boat(75, v, 180 + (i % 2) * 4, 5.2, [0xe5e7e7, 0x35506e, 0xd6d9d9, 0xe5e7e7][i]);
   // Mitre 10's yard: packs of timber on racks, and its two long sails
   for (let i = 0; i < 9; i++) { const u = 49.4 + (i % 3) * 3.6, v = -4 + Math.floor(i / 3) * 9, g = high([u, u + 2.4, v, v + 6]) + .1; for (let k = 0; k < 2 + i % 2; k++) box(u, u + 2.4, v, v + 6, g + .1 + k * .8, g + .78 + k * .8, [0xc9a870, 0xb8b0a0, 0xd8bd8a, 0x7f9a86][(i + k) % 4]); block([u, u + 2.4, v, v + 6]); }
   for (const u of [62.6, 68.4]) { const g = high([u, u + 4.6, 2, 16]) + .1; quad(X(u, 2, g + 4.2), X(u + 4.6, 2, g + 3.2), X(u + 4.6, 16, g + 4.2), X(u, 16, g + 3.2), rgb(0x46607c)); for (const [a, b, h] of [[0, 2, 4.2], [4.6, 2, 3.2], [4.6, 16, 4.2], [0, 16, 3.2]]) { bar(X(u + a, b, g - .3), X(u + a, b, g + h), .12, 0x9aa1a3); post(u + a, b, .12); } }

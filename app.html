@@ -20672,7 +20672,7 @@ const handle = async (m, post) => {
     // outlines are INV_TOWN.b[31] and [30], which the town centre leaves out too: TOWN_GONE). The red-roofed one past those stays. Not by
     // clearPolygons: the model colours its buildings from one sequence, so one left out that way changes every roof after it. The model's
     // own patch (v78, ?v=14) asks this first and builds those two into nothing, using up their colours
-    if (inv) window.anGoneKeepColours = (x, z) => [[-120.5, -481.9], [-119.8, -499.1]].some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 81);  // the SES headquarters: invSesHq draws it  // FoodWorks: townModelExtras draws it
+    if (inv) window.anGoneKeepColours = (x, z) => [[-120.5, -481.9], [-119.8, -499.1]].some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 81);  // the SES headquarters: inverloch-bear-street.mjs draws it  // FoodWorks: townModelExtras draws it
     if (inv && BS.W.invTG && BS.W.invClock) TOWN_BLOCK.forEach(P => clearPolygons.push({ latLon: P.map(([x, z]) => townLL(x, z)), roads: true }));  // the town centre comes across whole
     if (inv && BS.W.invTG && BS.W.invClock) INV_PAVE_CLEAR.forEach(P => clearPolygons.push({ latLon: P.map(INV_INLET_LL), roads: true }));  // the older footpaths under invCentreFootpaths' own
     if (inv) clearLatLon.push({ lat: -38.629354189, lon: 145.758407525, r: .16 }); // 2 Estuary View main: supersede v52 shell 4744.
@@ -21064,12 +21064,12 @@ const handle = async (m, post) => {
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
-    const working = inv ? import(new URL("inverloch-estate.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
+    const working = inv ? import(new URL("inverloch-estate.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the two "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=19", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=20", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -21966,7 +21966,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invToorakRoad79To81(T, m, BS.B.THREE);
         if (inv && m.addParts) invCuttrissCornerStoreRoof(T, m, BS.B.THREE);
         if (inv && m.addParts) invBearMarineShowroomRoof(T, m, BS.B.THREE);
-        if (inv && m.addParts) invBluetteOnBear(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsCabins(T, m, BS.B.THREE);
         // (8, 12 and 14 to 16 Williams Street are inverloch-williams.mjs's now. These older ones are for when it can't be loaded; the clinic behind 12 is still from here)
         if (inv && m.addParts && !willAsset) invWilliamsRetailDeck(T, m, BS.B.THREE);
@@ -23771,9 +23770,8 @@ const handle = async (m, post) => {
   // Its outline (INV_TOWN.b[0]) in the town's metres, south-west corner first, clockwise on the map (convex, for clearPolygons)
   const TOWN_GONE = new Set([30, 31]);  // INV_TOWN.b's two buildings north of FoodWorks, taken out (21 December 2026)
   const TOWN_FOODWORKS = [53.0, -57.6, 77.2, -54.8, 100.1, -52.2, 103.7, -82.8, 56.6, -88.3];
-  // Inverloch SES's headquarters, 23 Bear Street: its shed's front north corner (from the satellite view), and the lot the model's own
-  // block is cleared from (the shed, the lean-to and the apron), in the town's metres, clockwise on the map (convex, for clearPolygons)
-  const TOWN_SES_HQ_NE = [-814.6, -494.9];
+  // Inverloch SES's headquarters, 23 Bear Street: the lot the model's own block is cleared from (the shed and the apron), in the town's
+  // metres, clockwise on the map (convex, for clearPolygons). town3d/inverloch-bear-street.mjs draws the shed
   const TOWN_SES_HQ = [-835.2, -495.6, -800.4, -495.6, -800.4, -477.6, -835.2, -477.6];
   const TOWN_OLD_MEMORIAL = [25, 0.5];             // where the weather's own memorial stands: left out of the model
   const TOWN_PLAZA = [18, 18.6, 0.115];            // the plaza's frame: a point in it, and A'Beckett Street's slant
@@ -27215,6 +27213,11 @@ const handle = async (m, post) => {
     ["Rescue 31 goes up and down with the tide", "At the end of the boat ramp jetty: she sits on the water whatever the tide's doing. Press Tide (K, or in Sky view on a phone) and slide it to see her rise and fall beside the landing", 318.5, -114.5, -2.262, -0.06],
     ["Paperplay's old sign is gone", "10 A'Beckett Street: a purple Paperplay board from before the shopfront was redone was hanging in the air over the kerb", -95.2, -349.6, 1.1, 0.06],
     ["One link on a for sale sign", "Tap the sign, close by: Open the listing, and no more Call, Text, Email and Website buttons for the agent. This is 12 Bayview Avenue", 150.2, -583.7, 3.017, -0.04],
+    ["Bluette on Bear, off Rod's photos", "The black café on the corner of McIntosh Street: its three big steel windows, the paperbark in a planter, the rusty mesh fence with timber crates behind it, the painted fence at the side (our own pattern, in its colours) and the angle bays out the front. Walk up the path to the door", -1049.2, -810.0, -1.111, 0.05],
+    ["The SES and Lots A Storage, off Rod's photos", "23 and 25 Bear Street: the SES's white shed with its two sliding doors, blue sign and three aerials, and the green storage shed next door with the SES's doors either side. NO PARKING is painted across the concrete. The truck out the front still drives", -996.0, -884.0, 1.742, 0.05],
+    ["Inverloch Marine, off Rod's photos", "29 to 31 Bear Street: the long pale front with its name board, the painted brick workshop with the porch, the black fence and gate, and the boats lined up behind it with their canopies up", -986.1, -936.2, 1.498, 0.03],
+    ["Both self storages, off Rod's photos", "19 Bear Street: grey iron with navy doors on every side, the corner cut off and planting along the fence. Turn round for number 15, the cream sheds with fourteen doors down McIntosh Street, on pale crushed rock", -996.4, -835.7, 0.932, 0.03],
+    ["The gym and the furniture warehouse", "Over the road: Tomfit's white gable with the low office across it, and Southern Bazaar's grey block front with its new sign, a bench and the rock on the lawn", -996.7, -810.5, -2.488, 0.05],
     ["Behind the Warrawee, off Rod's photos", "In off Bolding Place: the green shed with two roller doors (it was a house), the club's pale brick back rooms, two green tanks with posts round them, the hatched bay and the ramp to the side door", -271.22, -448.41, 2.754, 0.02],
     ["Mini golf and the kebab van", "20 A'Beckett: the orange Mini Golf sign over its yellow gate, the wire and the overgrown course behind it. Invy Kebab's van is end on to the street now, with the tent and the container beside it", -267.17, -371.20, -0.240, 0.05],
     ["Coffee at Bev's, down the back", "The green cabin with its counter and deck, timber tables on the gravel, the cream fence, the blue container behind, and further back a rusty trailer", -247.57, -424.48, 1.158, 0.02],
@@ -36190,167 +36193,6 @@ const handle = async (m, post) => {
     ]);
   }
 
-  // 17–17A Bear Street. Mapped café enclosure and public-facing garden.
-  function invBluetteOnBear(T, model, THREE) {
-    const origin = [-1030.25, -826];
-    const outline = [[9.475,7.239],[10.216,-6.211],[-9.343,-7.279],[-10.084,6.171]];
-    const world = ([x,z]) => [origin[0]+x,origin[1]+z];
-    const ground = p => model.groundAt(...world(p));
-    const lerp = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-    const point = ([x,z],y) => [x,y,z];
-    const floor = ground(outline[0])+.10, eave = floor+3.58;
-    const positions = [], colors = [], color = new THREE.Color();
-    const tri = (a,b,c,tint) => {
-      color.setHex(tint);
-      positions.push(...a,...b,...c);
-      for (let i=0; i<3; i++) colors.push(color.r,color.g,color.b);
-    };
-    const quad = (a,b,c,d,tint) => { tri(a,b,c,tint); tri(a,c,d,tint); };
-    const upward = (a,b,c,d,tint) => {
-      const crossY = (b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
-      if (crossY>0) quad(a,b,c,d,tint);
-      else quad(a,d,c,b,tint);
-    };
-    const seams = [0x565d5b,0x4b5552,0x515b58,0x4f5855];
-    const bays = [
-      [[.11,.32,1.02,2.12,3,1],[.40,.60,1.02,2.12,3,1]],
-      [],
-      [],
-      [[.27,.41,.07,2.42,2,2],[.71,.91,.56,2.85,3,4]],
-    ];
-    outline.forEach((a,index) => {
-      const b = outline[(index+1)%4], dx = b[0]-a[0], dz = b[1]-a[1];
-      const length = Math.hypot(dx,dz);
-      const p = (u,y,offset=0) => point([a[0]+u*dx+dz*offset/length,a[1]+u*dz-dx*offset/length],y);
-      const face = (l,r,h0,h1,tint,offset=0) => {
-        if (r-l>.00001 && h1-h0>.00001)
-          quad(p(l,h0,offset),p(r,h0,offset),p(r,h1,offset),p(l,h1,offset),tint);
-      };
-      const sill = Math.min(ground(a),ground(b),floor)-.15;
-      const panels = Math.ceil(length/.43);
-      const breaks = [...new Set([0,1,...bays[index].flatMap(([l,r])=>[l,r]),
-        ...Array.from({length:panels-1},(_,i)=>(i+1)/panels)])].sort((a,b)=>a-b);
-      breaks.slice(1).forEach((r,i) => {
-        const l = breaks[i], mid = (l+r)/2;
-        const window = bays[index].find(([lo,hi])=>mid>lo&&mid<hi);
-        const tint = seams[Math.floor(mid*panels)%seams.length];
-        const seam = Math.min(.014/length,(r-l)*.13);
-        const wallBand = (h0,h1) => {
-          face(l,l+seam,h0,h1,0x37413f);
-          face(l+seam,r,h0,h1,tint);
-        };
-        if (window) {
-          wallBand(sill,floor+window[2]);
-          wallBand(floor+window[3],eave);
-        } else wallBand(sill,eave);
-      });
-      for (const [l,r,low,high,cols,rows] of bays[index]) {
-        const bottom = floor+low, top = floor+high, inset = .16;
-        const frameX = .065/length, frameY = .065;
-        quad(p(l,bottom),p(l,bottom,inset),p(l,top,inset),p(l,top),0x70523f);
-        quad(p(r,bottom,inset),p(r,bottom),p(r,top),p(r,top,inset),0x654d3d);
-        upward(p(l,bottom),p(r,bottom),p(r,bottom,inset),p(l,bottom,inset),0x886653);
-        quad(p(l,top,inset),p(r,top,inset),p(r,top),p(l,top),0x483d33);
-        face(l,r,bottom,top,0x302d27,inset);
-        for (let col=0; col<cols; col++) {
-          for (let row=0; row<rows; row++) {
-            const u = (r-l)/cols, v = (top-bottom)/rows;
-            const gl = l+col*u+frameX, gr = l+(col+1)*u-frameX;
-            const y = bottom+row*v+frameY, h = bottom+(row+1)*v-frameY;
-            const tone = [0x78989e,0x8aa5a8,0x687e83][(col+row*2+index)%3];
-            face(gl,gr,y,h,tone,inset-.008);
-            face(gl,gr,y+(h-y)*.65,h,[0xa4b9be,0xa3b7ba,0x91a7ac][(col+index)%3],inset-.010);
-          }
-        }
-      }
-    });
-    const [se,ne,nw,sw] = outline;
-    const eastRidge = lerp(se,ne,.53), westRidge = lerp(sw,nw,.53);
-    upward(point(se,eave-.13),point(eastRidge,eave+.14),point(westRidge,eave+.14),point(sw,eave-.13),0x737770);
-    upward(point(eastRidge,eave+.14),point(ne,eave-.13),point(nw,eave-.13),point(westRidge,eave+.14),0x676d67);
-    for (const [a,b,ridge] of [[se,ne,eastRidge],[nw,sw,westRidge]]) {
-      tri(point(a,eave-.13),point(ridge,eave+.14),point(b,eave-.13),0x4a514d);
-    }
-
-    // Drape the light garden finish over the existing approach grade.
-    // Its outer edge stays on the lot, clear of the intersection and public path.
-    const garden = [sw,se,[18.18,7.74],[18.42,12.01],[-11.22,8.47]];
-    const projected = garden.map(([x,z])=>new THREE.Vector2(x,z));
-    for (const [i,j,k] of THREE.ShapeUtils.triangulateShape(projected,[])) {
-      const [a,b,c] = [i,j,k].map(n=>garden[n]);
-      const height = p => point(p,ground(p)+.041);
-      const count = 7, tones = [0xb6ad9b,0xc0b6a3,0xbcb29f,0xbeb4a1];
-      const vertex = (u,v) => [a[0]+(b[0]-a[0])*u/count+(c[0]-a[0])*v/count,
-        a[1]+(b[1]-a[1])*u/count+(c[1]-a[1])*v/count];
-      const gravel = (u,v,w,tint) => {
-        const [p,q,r]=[u,v,w].map(height);
-        const y=(q[2]-p[2])*(r[0]-p[0])-(q[0]-p[0])*(r[2]-p[2]);
-        if (y>0) tri(p,q,r,tint);
-        else tri(p,r,q,tint);
-      };
-      for (let u=0; u<count; u++) {
-        for (let v=0; v<count-u; v++) {
-          gravel(vertex(u,v),vertex(u+1,v),vertex(u,v+1),tones[(u+v*3+i)%tones.length]);
-          if (u+v+1<count)
-            gravel(vertex(u+1,v),vertex(u+1,v+1),vertex(u,v+1),tones[(u*3+v+j)%tones.length]);
-        }
-      }
-    }
-    const plants = [[-8.2,7.58,.39],[-6.8,7.72,.27],[-1.6,8.48,.41],[-.38,8.72,.34],
-      [3.0,8.93,.27],[4.12,9.14,.45],[12.9,10.1,.30],[14.0,10.4,.43],[15.16,10.7,.34]];
-    plants.forEach(([x,z,height],i) => {
-      const y = ground([x,z])+.045;
-      for (let blade=0; blade<8; blade++) {
-        const a = blade*2.399+i;
-        const dx = Math.cos(a)*height, dz = Math.sin(a)*height;
-        const v = [x-dz*.09,y,z+dx*.09], w = [x+dz*.09,y,z-dx*.09];
-        const tip = [x+dx*.58,y+height*(.62+(blade%3)*.17),z+dz*.58];
-        const tint = [0x7b8248,0x626e42,0x8e925e,0x68698b][(i+blade)%4];
-        tri(v,w,tip,tint);
-        tri(v,tip,w,tint);
-      }
-    });
-    const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
-    grid.polygon(outline.map(world));
-
-    // Two canopies corroborated by the May 2025 aerial and street photographs.
-    // Keep both slender trunks inside the garden edge and the Bear verge open.
-    const crown = new THREE.IcosahedronGeometry(1,0);
-    const leaf = crown.getAttribute('position');
-    function tree(x,z,height,spread,turn) {
-      const y=ground([x,z]), radius=.17;
-      const disk=Array.from({length:7},(_,i)=>{
-        const a=i*Math.PI*2/7;
-        return [x+Math.cos(a)*radius,z-Math.sin(a)*radius];
-      });
-      disk.forEach(([a,b],i)=>{
-        const [c,d]=disk[(i+1)%disk.length];
-        quad([a,y-.05,b],[c,y-.05,d],[x+(c-x)*.55,y+height*.77,z+(d-z)*.55],
-          [x+(a-x)*.55,y+height*.77,z+(b-z)*.55],i%2?0x817562:0x777061);
-      });
-      grid.polygon(disk.map(world));
-      for (const [dx,dy,dz,r] of [[0,.83,0,1],[-.57,.74,.20,.64],[.53,.74,.29,.69],
-          [.12,.70,-.64,.60],[-.45,.90,-.25,.62]]) {
-        for (let i=0;i<leaf.count;i+=3) {
-          const pt=k=>{
-            const u=leaf.getX(k), v=leaf.getZ(k);
-            return [x+dx*spread+(u*Math.cos(turn)-v*Math.sin(turn))*r*spread,
-              y+dy*height+leaf.getY(k)*r*spread*.83,
-              z+dz*spread+(u*Math.sin(turn)+v*Math.cos(turn))*r*spread];
-          };
-          const shade=[0x4e6339,0x596e42,0x60774a,0x697d50][(i/3+Math.floor(dy*20))%4];
-          tri(pt(i),pt(i+1),pt(i+2),shade);
-        }
-      }
-    }
-    tree(2.2,10.25,5.9,1.8,.26);
-    tree(19.05,-4.08,6.45,2.4,1.11);
-    crown.dispose();
-    model.addParts([{
-      positions:new Float32Array(positions), colors:new Float32Array(colors),
-      matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements, roughness:.86,
-    }]);
-  }
 
   // 18 Williams Street. Accommodation frontage and its four detached cabins.
   function invWilliamsCabins(T, model, THREE) {
@@ -37190,81 +37032,7 @@ const handle = async (m, post) => {
     invBeachcomberDrive28(T, m, THREE);
     T.fitMuseumFrontage = native => townMuseumFrontage(native, THREE);
     invLohrAvenue36(T, m, THREE);
-    try { invSesHq(T, m, THREE); } catch (e) { console.warn("Town model: the SES headquarters couldn't be added", e); }
     return jumps;
-  }
-  // Inverloch SES unit's headquarters, 23 Bear Street (Ash, 10 December 2026: "Add the ses headquarters to Inverloch in moderate
-  // res"). From Google Street View (October 2025) and the satellite view: a cream Colorbond shed, gable end to Bear Street, one wide
-  // roller door under the unit's blue sign and a floodlight, a radio mast on the ridge, and a lower lean-to down the south side; the
-  // unit's rooms are upstairs, so a row of high windows looks south over the lean-to. In front, a concrete apron painted SES PARKING
-  // with a pair of yellow bollards at the gate. The model's own generic block on the lot is left out (TOWN_SES_HQ).
-  function invSesHq(T, model, THREE) {
-    const [ex, ez] = TOWN_SES_HQ_NE;  // the shed's front north corner, in the town's metres (x east, z south)
-    const M = (x, z) => model.fromLatLon(...townLL(x, z));
-    const O = M(ex, ez), E = M(ex + 1, ez), S = M(ex, ez + 1);
-    const eu = [E[0] - O[0], E[1] - O[1]], sv = [S[0] - O[0], S[1] - O[1]];  // a metre east, and a metre south, in the model
-    const world = ([u, v]) => [O[0] + u * eu[0] + v * sv[0], O[1] + u * eu[1] + v * sv[1]];
-    const point = ([u, v], y) => { const [x, z] = world([u, v]); return [x - O[0], y, z - O[1]]; };
-    const ground = p => model.groundAt(...world(p));
-    const floor = Math.max(ground([-1, 2]), ground([-1, 10.5]), ground([-19, 6])) + 0.08;
-    const positions = [], colors = [];
-    const tint = hex => new THREE.Color(hex);
-    const [cream, trim, roof, roller, ribs, blue, white, orange, glass, conc, lean, yellow, steel, dark] =
-      [0xf4efe0, 0xe2dac6, 0xe4e2da, 0xf2f0ea, 0xd6d3ca, 0x1f4ea3, 0xf4f4f2, 0xf07a1a, 0x3a4a55, 0xb9b6ad, 0xcfc6ab, 0xf2c230, 0x8c8f90, 0x3b3f42].map(tint);
-    const quad = (a, b, c, d, t) => { positions.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) colors.push(t.r, t.g, t.b); };
-    const tri = (a, b, c, t) => { positions.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) colors.push(t.r, t.g, t.b); };
-    // a vertical panel along u (on the front, at u = const, from v0 to v1) or along v (a side, at v = const)
-    const front = (u, v0, v1, y0, y1, t) => quad(point([u, v0], floor + y0), point([u, v1], floor + y0), point([u, v1], floor + y1), point([u, v0], floor + y1), t);
-    const side = (v, u0, u1, y0, y1, t) => quad(point([u0, v], floor + y0), point([u1, v], floor + y0), point([u1, v], floor + y1), point([u0, v], floor + y1), t);
-    const lid = (u0, v0, u1, v1, y, t) => quad(point([u0, v0], y), point([u1, v0], y), point([u1, v1], y), point([u0, v1], y), t);
-    const blockXZ = (u0, v0, u1, v1, y0, y1, t) => { front(u1, v0, v1, y0, y1, t); front(u0, v1, v0, y0, y1, t); side(v0, u0, u1, y0, y1, t); side(v1, u1, u0, y0, y1, t); lid(u0, v0, u1, v1, floor + y1, t); };
-    const L = 20, W = 12.5, EAVE = 4.9, RIDGE = 6.3, MID = W / 2;
-    const bed = -0.5;  // walls run down into the ground on a slope
-    // the walls and the gables
-    for (const u of [0, -L]) { front(u, 0, W, bed, EAVE, cream); tri(point([u, 0], floor + EAVE), point([u, W], floor + EAVE), point([u, MID], floor + RIDGE), cream); }
-    side(0, -L, 0, bed, EAVE, cream); side(W, -L, 0, bed, EAVE, cream);
-    // the roof, a little past the walls, and its barge cappings
-    const roofAt = v => floor + EAVE + (RIDGE - EAVE) * (1 - Math.abs(v - MID) / MID);
-    for (const [a, b] of [[-0.3, MID], [MID, W + 0.3]]) quad(point([0.3, a], roofAt(a) - 0.06), point([0.3, b], roofAt(b)), point([-L - 0.3, b], roofAt(b)), point([-L - 0.3, a], roofAt(a) - 0.06), roof);
-    for (const [a, b] of [[-0.3, MID], [MID, W + 0.3]]) quad(point([0.32, a], roofAt(a) - 0.25), point([0.32, b], roofAt(b) - 0.2), point([0.32, b], roofAt(b) + 0.02), point([0.32, a], roofAt(a) - 0.04), trim);
-    // the roller door, its ribs and its frame
-    const D0 = MID - 3.8, D1 = MID + 3.8, DH = 4.55;
-    front(0.04, D0 - 0.18, D1 + 0.18, 0, DH + 0.2, trim); front(0.07, D0, D1, 0.02, DH, roller);
-    for (let y = 0.3; y < DH; y += 0.3) front(0.075, D0, D1, y, y + 0.025, ribs);
-    // the unit's sign (blue, white lettering bands, the orange SES mark) and the floodlight over the door
-    front(0.06, MID - 1.6, MID + 1.6, DH + 0.35, DH + 1.15, blue);
-    for (const [y, a, b] of [[DH + 0.78, -0.6, 1.3], [DH + 0.55, -0.6, 0.9]]) front(0.075, MID + a, MID + b, y, y + 0.12, white);
-    front(0.075, MID - 1.4, MID - 0.8, DH + 0.45, DH + 1.05, orange);
-    blockXZ(0.05, MID - 0.2, 0.45, MID + 0.2, DH + 0.22, DH + 0.36, dark);
-    // a side door and a window on the north wall near the front
-    side(-0.04, -3.6, -2.6, 0, 2.1, blue); side(-0.06, -8.2, -6.6, 1.2, 2.1, glass);
-    // the lean-to down the south side: lower, with its own roller door at the front
-    const LW = 3.6, LH0 = 3.0, LH1 = 2.6;
-    front(-1.2, W, W + LW, bed, LH1, lean); side(W + LW, -L, -1.2, bed, LH1, lean); front(-L, W + LW, W, bed, LH1, lean);
-    quad(point([-1.0, W], floor + LH0), point([-1.0, W + LW + 0.25], floor + LH1 - 0.05), point([-L - 0.2, W + LW + 0.25], floor + LH1 - 0.05), point([-L - 0.2, W], floor + LH0), roof);
-    front(-1.16, W + 0.4, W + LW - 0.4, 0.02, 2.3, roller); for (let y = 0.3; y < 2.3; y += 0.3) front(-1.155, W + 0.4, W + LW - 0.4, y, y + 0.025, ribs);
-    // upstairs, the unit's rooms: a row of windows high on the south wall, above the lean-to's roof
-    for (let u = -3.2; u > -L + 2; u -= 3.4) side(W + 0.04, u, u - 1.8, 3.35, 4.35, glass);
-    // the radio mast near the front of the ridge, and a short whip aerial
-    blockXZ(-2.6, MID - 0.05, -2.5, MID + 0.05, RIDGE - 0.2, RIDGE + 3.2, steel);
-    blockXZ(-2.6, MID - 0.45, -2.5, MID + 0.45, RIDGE + 2.3, RIDGE + 2.36, steel);
-    blockXZ(-6.02, MID - 0.03, -5.98, MID + 0.03, RIDGE - 0.1, RIDGE + 1.8, dark);
-    // the concrete apron out to the footpath, SES PARKING in yellow, and the bollards at the gate
-    const AP = 14;
-    { const g = u => Math.max(ground([u, 1]), ground([u, W])) + 0.03; quad(point([0, -1], g(0)), point([AP, -1], g(AP)), point([AP, W + LW + 0.5], g(AP)), point([0, W + LW + 0.5], g(0)), conc);
-      // SES PARKING in yellow, out by the footpath (the truck parks over the middle of the apron), read from the street (a 3 by 5 block font: each letter's rows, top first)
-      const y = g(7) + 0.01, at = (u0, v0, u1, v1) => quad(point([u0, v0], y), point([u1, v0], y), point([u1, v1], y), point([u0, v1], y), yellow);
-      const FONT = { S: "111100111001111", E: "111100111100111", P: "111101111100100", A: "111101111101101", R: "111101111110101", K: "101110100110101", I: "111010010010111", N: "101111111111101", G: "111100101101111" };
-      // (facing the door from the street, north is to the right and the door is the top of the letters)
-      const px = 0.17, word = "SES PARKING"; let v = MID + word.length * 4 * px / 2;
-      for (const ch of word) { const f = FONT[ch]; if (f) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (f[r * 3 + c] === "1") { const u = 10.6 + r * px * 1.4, w = v - c * px; at(u, w - px, u + px * 1.4, w); } v -= 4 * px; }
-      for (const v of [MID - 4.3, MID + 4.3]) blockXZ(AP - 0.6 - 0.09, v - 0.09, AP - 0.6 + 0.09, v + 0.09, g(AP) - floor, g(AP) - floor + 0.95, yellow); }
-    model.addParts([{ positions: new Float32Array(positions), colors: new Float32Array(colors),
-      matrix: new THREE.Matrix4().makeTranslation(O[0], 0, O[1]).elements, roughness: .85, doubleSide: true }]);
-    const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
-    grid.polygon([[0, 0], [0, W], [-1.2, W], [-1.2, W + LW], [-L, W + LW], [-L, 0]].map(world));
-    // (the unit's second truck, out the front on the apron, is one to drive: TOWN_RIDES)
-    for (const v of [MID - 4.3, MID + 4.3]) grid.post(...world([AP - 0.6, v]), 0.12);
   }
   // 8 The Mews. A low curved house roof leads to the flat double garage.
   function invTheMews8(T, model, THREE) {
