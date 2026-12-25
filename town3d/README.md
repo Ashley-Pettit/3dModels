@@ -6169,13 +6169,17 @@ Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, a
 Ash, of the Ripple: "If I walk near the boat within 5m I want to be able to click and read about it. Add an indicator so a player knows they can", then "Do this for similar landmarks around Inverloch, render real information
 inside the app", "At the yacht club add a sign want to join the yacht club, link to their website", "Same for scouts" and "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked". Later that day: "Drop the words go to their website. If they press the yellow btn just go there", so the yellow button only asks the question.
 
-- `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and two signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
+- `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and seven signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
 - **The indicator** is in the town, not on the page: a yellow "Tap to read" sign ("Click" with a mouse) by the nearest landmark from 25 m, turned to you, bobbing once you're within 5 m. Only its matrix changes, so nothing comes or goes under a thumb.
 - **What it says** is in our own words from the sources each card lists, all checked on 25 December 2026. Left out because sources disagree or say little: what the Ripple's fare was (5 shillings or £5), the year she sank, when the replica was
   built, and anything about the Rotary clock. To add one, add a line to `LANDMARKS`: a card needs at least one source.
 - **The two signs are ours,** not the clubs': plain letters, no emblems. The scouts' goes to Scouts Victoria's join page, as its own page for 1st Inverloch comes up empty (25 December 2026).
 - **Booking a table:** `books` in `inverloch-shops.mjs` picks them by what they are (restaurant, pub, bistro, dinner, wine bar), so Moorooka's have it too.
 - **Light:** one 512 by 512 picture and two draws. No listeners but the card's own buttons.
+
+- **Five more signs, off Rod's links** (Ash, 25 December 2026: "Do rod community groups"): the Amazon 1863 Project by the wreck, the Lions at their Den, the surf club, the fire brigade and the SES. The last two open the Facebook pages he
+  sent, and their boards say so. The picture went from 512 x 512 to 512 x 1024 for them, about 1.4 MB more on the graphics chip, and it's still two draws. **It's full now:** an eighth sign needs a taller one (`TALL`). Things change, so the
+  cards leave out fees, which groups are full, and anyone's name or number but the SES's 132 500.
 
 Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
 

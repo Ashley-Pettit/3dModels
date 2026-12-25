@@ -21067,8 +21067,8 @@ const handle = async (m, post) => {
     const working = inv ? import(new URL("inverloch-estate.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    // the landmarks you can read about, and the two "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
-    const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
+    // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
+    const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
@@ -27209,6 +27209,11 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Want to join the SES?", "Out the front of 23 Bear Street, from Rod's links. Walk up to the sign and tap it: a little about the unit, and a button to its own page. The next four are the same", -998.6, -870.6, 1.965, -0.05],
+    ["Want to join the fire brigade?", "On the lawn by the station's front door, 28 A'Beckett Street. It opens the brigade's Facebook page", -346.6, -381.3, 0.177, -0.05],
+    ["Want to join the Lions?", "On the gravel at the end of the Lions Den, Reilly Street", -180.6, -604.4, 0.647, -0.05],
+    ["Want to join the surf club?", "By the wall on Surf Parade's side, near the way in: Nippers, cadets and patrols", -2447.6, 1026.6, -2.835, -0.05],
+    ["Want to join the Amazon 1863 Project?", "On the surf beach by where the wreck lies: the locals looking after what's left of her", -2882.2, 1226.4, 2.659, -0.05],
     ["Cricket at Thompson Reserve", "Off Cuttriss Street: a 22 m pitch in the middle of the oval, with its creases and stumps. The footy posts, the centre square and the 50 m arcs are gone, as they play cricket and soccer there", 777.6, -1094.1, -0.62, -0.13],
     ["Rescue 31 goes up and down with the tide", "At the end of the boat ramp jetty: she sits on the water whatever the tide's doing. Press Tide (K, or in Sky view on a phone) and slide it to see her rise and fall beside the landing", 318.5, -114.5, -2.262, -0.06],
     ["Paperplay's old sign is gone", "10 A'Beckett Street: a purple Paperplay board from before the shopfront was redone was hanging in the air over the kerb", -95.2, -349.6, 1.1, 0.06],
