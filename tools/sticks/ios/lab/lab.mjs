@@ -24,14 +24,14 @@ const finger = (x, y, dx, dy, hold = 500, wait = 0, id = "a") => { const m = (k,
 const XS = [2, 8, 14, 20, 26, 32, 40, 52, 84], YS = [4, 12, 20, 28, 36, 48, 64];
 const DIR = { R: [45, 0], L: [-45, 0], U: [0, -45], D: [0, 45], UR: [32, -32], UL: [-32, -32] };
 const main = async () => {
-  const caps = { platformName: "iOS", "appium:automationName": "XCUITest", "appium:bundleId": "com.apple.mobilesafari", "appium:noReset": true, "appium:newCommandTimeout": 900, "appium:wdaLaunchTimeout": 600000, "appium:useNewWDA": false, "appium:waitForIdleTimeout": 0, "appium:udid": UDID, ...JSON.parse(process.env.CAPS || "{}") };
+  const caps = { platformName: "iOS", "appium:automationName": "XCUITest", "appium:bundleId": mode === "app" ? "com.apple.springboard" : "com.apple.mobilesafari", "appium:noReset": true, "appium:newCommandTimeout": 900, "appium:wdaLaunchTimeout": 600000, "appium:useNewWDA": false, "appium:waitForIdleTimeout": 0, "appium:udid": UDID, ...JSON.parse(process.env.CAPS || "{}") };
   const s = await wd("POST", "/session", { capabilities: { alwaysMatch: caps, firstMatch: [{}] } }, 1200000); sid = s.sessionId; say("session, iOS", s.capabilities?.["appium:platformVersion"] || s.capabilities?.platformVersion, mode);
   await S("POST", "/appium/settings", { settings: { waitForIdleTimeout: 0, animationCoolOffTimeout: 0 } }).catch(() => {});
   if (mode === "safari") for (let k = 0; k < 3; k++) { const e = await find(`type == 'XCUIElementTypeButton' AND label IN {"Close", "Dismiss", "Continue", "Not Now", "Got It"}`); if (!e) break; await S("POST", `/element/${e}/click`, {}, 60000).catch(() => {}); await sleep(1500); }
   if (mode === "app") { await S("POST", "/execute/sync", { script: "mobile: pressButton", args: [{ name: "home" }] }, 60000); await sleep(2000); await dump("home"); }
   const results = [], tables = [];
   for (const h of list.split(",")) try {
-    let st = await open(h); say("==", h, JSON.stringify(st)); await shot(`${mode}-${h}-open`); const win = await S("GET", "/window/rect", null, 120000), W = win.width, H = win.height;
+    let st = await open(h); say("==", h, JSON.stringify(st)); await shot(`${mode}-${h}-open`); const [W, H] = st.scr;
     // where the page starts on the screen: a tap in the middle, and where the page says it was
     events = []; await S("POST", "/actions", { actions: [finger(W / 2, H * 0.4, 0, 0, 50)] }, 90000); await sleep(900); const probe = events.find(e => e[2] === "touchstart")?.[3].t[0], off = probe ? [Math.round(W / 2) - probe[1], Math.round(H * 0.4) - probe[2]] : [0, 0]; say("  page starts at", off, "screen", W, H);
     const sy = off[1] + st.move[1] + 66, stickX = off[0] + st.move[0] + 66, lookX = off[0] + st.look[0] + 66, cases = [];
