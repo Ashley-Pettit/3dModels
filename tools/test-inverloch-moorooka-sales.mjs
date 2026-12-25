@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BOARD, CLOSE, CONTACTS, LOOKS, SETTLE, SHEET, boards, installSales, look, number, read, site, tall, ways } from "../town3d/inverloch-sales.mjs";
+import { BOARD, CLOSE, CONTACTS, LOOKS, SETTLE, SHEET, bandAt, boards, installSales, look, looksIn, number, read, site, tall, ways } from "../town3d/inverloch-sales.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), raw = text("town3d/moorooka-sales.json"), file = JSON.parse(raw), list = read(file), app = text("app.html"), src = text("town3d/inverloch-sales.mjs");
 const town = JSON.parse(text("town3d/moorooka/town.json")), lots = JSON.parse(text("town3d/moorooka/council/lots.json")), unit = s => s.address.includes("/");
@@ -59,13 +59,13 @@ class El { constructor(tag) { this.tag = tag; this.kids = []; this.hidden = fals
 const setUp = (more = {}) => { const pen = new Proxy({}, { get: (_, k) => k === "measureText" ? () => ({ width: 10 }) : () => {}, set: () => true }), root = new El("div"), heard = []; globalThis.document = { createElement: t => t === "canvas" ? { getContext: () => pen } : new El(t), head: new El("head"), body: { classList: { contains: () => false } }, querySelector: () => null };
   globalThis.addEventListener = (k, f, o) => heard.push([k, o]); globalThis.removeEventListener = () => {}; const W = { level: 20, made: [], gone: 0, cam: { x: 0, y: 23, z: 0, yaw: 0, pitch: 0 } }, F = { pos: { x: 0, y: 23, z: 0 } };
   const m = { groundAt: () => W.level, getCamera: () => W.cam, addParts: parts => { W.made.push(parts); return { remove: () => { W.gone++; } }; }, ...more }, T = { walk: true }, canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 800 }) };
-  return { W, F, T, root, heard, P: installSales(T, m, file, { root, canvas, fly: () => F, toast: () => {}, free: () => {}, now: () => new Date("2026-12-28") }) }; };
+  return { W, F, T, root, heard, P: installSales(T, m, file, { root, canvas, fly: () => F, toast: () => {}, free: () => {}, town: "Moorooka", bright: true, now: () => new Date("2026-12-28") }) }; };
 const lowest = parts => Math.min(...parts[0].positions.filter((_, i) => i % 3 === 1));
 
 test("the drawing's only as tall as the numbers need, and Inverloch's is the size it was", () => {
   const inverloch = JSON.parse(text("town3d/inverloch-sales.json")).sales.length; assert.equal(tall(inverloch), SHEET.h); assert.ok(tall(list.length) <= 512); assert.equal(tall(1), 256);
   // each number's corner of the drawing is inside it, whatever its height
-  const { uvs } = boards(list, list.map(() => 0)), v = uvs.filter((_, i) => i % 2); assert.ok(Math.min(...v) >= 0 && Math.max(...v) <= 1); const low = 1 - Math.min(...v); assert.ok(low * tall(list.length) > SHEET.art[1] + SHEET.cell[1], "the numbers are under the picture");
+  const { uvs } = boards(list, list.map(() => 0)), v = uvs.filter((_, i) => i % 2); assert.ok(Math.min(...v) >= 0 && Math.max(...v) <= 1); const low = 1 - Math.min(...v); assert.ok(low * tall(list.length, looksIn(list).length) > SHEET.art[1] + SHEET.cell[1], "the numbers are under the picture");
 });
 
 test("no detail is put on the houses, and the boards are one thing to draw", () => { const { P, W } = setUp(); assert.equal(P.houses, undefined); assert.equal(W.made.length, 1); assert.equal(W.made[0].length, 1); assert.ok(W.made[0][0].positions.length / 9 < 60 * list.length); });
@@ -79,7 +79,15 @@ test("the card has the address, the price as listed, the link and the day it was
   const { P, root } = setUp(), card = root.kids[0]; for (const s of list) { P.open(s); assert.equal(card.all("h2")[0].textContent, s.address); assert.equal(card.all("a").at(-1).href, s.link); assert.equal(card.all("p")[0].textContent, s.price || "No price on the listing"); assert.match(card.textContent, new RegExp(`Opens ${site(s.link)} in your browser\\. Price as listed on \\d+ \\w+ 20\\d\\d; it may have changed since`)); }
 });
 
-test("its agencies have no colours, so its signs, pins and the card's tag stay pink", () => { const { P, root } = setUp(); for (const s of P.list) assert.equal(look(s), LOOKS.ours); P.open(P.list[0]); assert.ok(root.kids[0].textContent.includes(`Listed with ${P.list[0].agency}`)); assert.match(P.layer.what, /^A pink pin/); assert.equal(P.layer.colour, "#ff4fa3"); });
+test("its signs, pins and the card's tag are in each agent's colours (Ash, 25 December 2026)", () => { const { P, root } = setUp(), used = looksIn(list); assert.ok(!used.includes(LOOKS.ours), "one's still pink"); assert.equal(used.length, 12);
+  for (const s of P.list) { P.open(s); assert.ok(root.kids[0].textContent.includes(`Listed with ${s.agency}`)); } assert.match(P.layer.what, /^A pin on the 28 .* charcoal is Atlas Brisbane, .*orange Place.* with the others in their own colours\. Tap one/); assert.doesNotMatch(P.layer.colour + P.layer.what, /pink|ff4fa3/);
+  // each band has a place of its own on the drawing, clear of the picture, the plain white and the numbers, and each board uses its own
+  const H = tall(list.length, used.length), at = used.map((_, i) => bandAt(i, list.length)), cells = [SHEET.art[1] + 6, SHEET.art[1] + 6 + Math.ceil(list.length / SHEET.cols) * (SHEET.cell[1] + 2)]; assert.ok(H <= 512); assert.equal(new Set(at.map(String)).size, at.length);
+  for (const [x, y] of at) { assert.ok(x + SHEET.band[0] <= SHEET.w && y + SHEET.band[1] <= H); assert.ok(y + SHEET.band[1] < 170 ? y === 0 || x >= SHEET.art[0] : y >= cells[1], `${x}, ${y}`); }
+  const b = boards(list, list.map(() => 0)), each = b.uvs.length / list.length; list.forEach((s, i) => { const [x, y] = bandAt(used.indexOf(look(s)), list.length), u = b.uvs.slice(i * each, i * each + 12), U = u.filter((_, k) => !(k % 2)).map(v => v * SHEET.w), V = u.filter((_, k) => k % 2).map(v => (1 - v) * H); assert.ok(Math.min(...U) >= x && Math.max(...U) <= x + 256 && Math.min(...V) >= y - .01 && Math.max(...V) <= y + 74, s.address); });
+});
+
+test("the boards are drawn at their own brightness: this town's model gives them no light of their own", () => { assert.match(app, /town: inv \? "Inverloch" : "Moorooka", bright: !inv/); const { W } = setUp(); assert.equal(!!W.made[0][0].unlit, true); });
 
 test("every home's card has ways to contact its agent (Ash, 25 December 2026)", () => { const { P, root } = setUp({}), card = root.kids[0];
   for (const s of list) { assert.ok(CONTACTS[s.agency], `${s.address}: no way to contact "${s.agency}"`); const W = ways(s, "Moorooka"); assert.equal(W[0][0], "Call"); assert.ok(W.length >= 2, s.address); assert.ok(W.every(w => /^(tel:(0\d{9}|1300\d{6})|sms:04\d{8}|mailto:|https:\/\/)/.test(w[1])), s.address);
