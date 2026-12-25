@@ -13474,7 +13474,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=117", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=0e1326a9", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=117", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=cf1b9147", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20951,7 +20951,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
@@ -23753,6 +23753,7 @@ const handle = async (m, post) => {
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
     "moorooka-workshops.mjs?v=3",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
+    "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=3",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=1",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -27702,6 +27703,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The back of the vet, from Durack Street", "White weatherboards on a red base, the little porch over the back door, the slatted screen, the big blue bin and the lane into the car park. From Street View, October 2024, the newest there is", -252.3, -454.9, -0.913, 0.02],
+    ["The car park under the childcare centre", "107 Beaudesert Road stands on columns, and you can walk or drive in under it off Durack Street, round, and back beside the vet. Past the first two rows, how it's laid out is a guess", -274.4, -458.3, -0.816, 0.00],
     ["Contact the agent from a for sale sign", "Tap the sign, close by. All 28 homes say who they're listed with, with a Call button, and Text, Email, Enquire or Website where that agent has them", 293.5, -713.7, -0.163, -0.04],
     ["Liberty's car park, from pictures", "Concrete all over, 18 bays round its gardens, yellow crossings, and ways in from Dexter Street, Ipswich Road and the drive-through's lane. It was 12 bays by rule. The 7-Eleven, with 14, and the Ampol, with two, are from Google's pictures now too", -863.5, -379.3, 2.1, -0.1],
     ["Mayfield Road's car park, by Snap Fitness", "19 bays, up both sides and outside the restaurant: it was eight and a garden. The yards behind the other shops are from pictures too: 11 bays behind a hedge on Wall Street, and the Mall's yard behind its cream fence", -38.8, -188.5, 3.083, -0.08],
@@ -80034,6 +80037,9 @@ float anNoise(vec2 p) {
     C.held = () => !!held;
     C.drop = () => { if (held) leave(false); };  // (a jump to a place from Explore mode: you get out of what you were in, where it stands)
     let camOff = null, camBack = 0;  // where the view is from what you're in (camBack: the race's start, metres further back)
+    // how high the view from behind a car (o) can be at (x, z), where a building stands over a car park you can drive into: a piece's lid says, or -Infinity where the view can't be at all, or
+    // null where it's as high as it likes (moorooka-vet-back.mjs has the only one: a few sums, and one comparison anywhere else)
+    const lids = (T.pieces || []).filter(q => q.lid), backAt = [1, 0.8, 0.55, 0.3], underRoof = (x, z, o) => { let y = Infinity; for (const q of lids) y = Math.min(y, q.lid(x, z, o) ?? Infinity); return y; };
     // the hotrod's view (Ash, 2 December 2026: "In the spud mobile, zoom the camera out a bit so I can see the Dino's head"): the usual view from
     // behind, but further back (rodBack: 2.5 m, and more the narrower the town's lens, 5.5 m in Logan on a phone held sideways) and ROD_FLAT
     // (radians) less from above, then tipped up (rodUp) until a T-rex ROD_FIT metres ahead fits under the top of the screen, as far as the car's
@@ -80608,7 +80614,8 @@ float anNoise(vec2 p) {
       const rod = (veh === "car" && !!car.hotrod) || gunning();  // (the hotrod's own view: ROD_FLAT, above)
       const yaw = camYaw + off[0], pitch = bsClamp((veh === "possum" && pos.mode === "climb" ? 0.3 : rod ? ROD_FLAT - 0.2 : -0.2) + off[1], -1.2, 0.35), cp = Math.cos(pitch), sx = Math.sin(yaw) * cp, sz = Math.cos(yaw) * cp;
       D *= F.vehOut || 1;  // (Ctrl and the wheel, or + and -: further back or nearer, F.zoom)
-      if (!o.air && !high && !(veh === "car" && car.lift > 2)) while (D > 2.5 && (solid(o.x + sx * D, o.z + sz * D) || solid(o.x + sx * D * 0.55, o.z + sz * D * 0.55) || (veh !== "car" && rexCam.d > 0.5 && [0.25, 0.4, 0.7, 0.85].some(f => solid(o.x + sx * D * f, o.z + sz * D * f))))) D -= 1.25;  // (further back in the T-rex fight: looked along more of the way, so it isn't put inside a building)
+      const roofed = lids.length > 0 && (veh === "car" || veh === "ride");
+      if (!o.air && !high && !(veh === "car" && car.lift > 2)) while (D > 2.5 && (solid(o.x + sx * D, o.z + sz * D) || solid(o.x + sx * D * 0.55, o.z + sz * D * 0.55) || (veh !== "car" && rexCam.d > 0.5 && [0.25, 0.4, 0.7, 0.85].some(f => solid(o.x + sx * D * f, o.z + sz * D * f))) || (roofed && backAt.some(f => underRoof(o.x + sx * D * f, o.z + sz * D * f, o) === -Infinity)))) D -= 1.25;  // (further back in the T-rex fight: looked along more of the way, so it isn't put inside a building)
       if (rod && D < 2.5) D = 2.5;  // (the hotrod's longer view steps in past 2.5 m, where a car's stops: no nearer than a car's, or it's in among the blower)
       const room = veh === "drone" && R6()?.floorAt(o.x, o.z, o.y) != null ? R6() : null;  // flying the drone indoors: the view stays in the room with it
       // (the fire truck in its bay, or coming out of it: the view stays in under the station's roof behind it, till it's clear of the door)
@@ -80616,7 +80623,7 @@ float anNoise(vec2 p) {
       if (room) { D = Math.min(D, room.near(o.x, o.z)); while (D > 0.6 && room.floorAt(o.x + sx * D, o.z + sz * D, o.y) == null) D -= 0.3; }
       else if (veh === "drone" && R6() && o.y < R6().ceil + 1) while (D > 0.6 && R6().inHouse(o.x + sx * D, o.z + sz * D)) D -= 0.3;  // (just out of the door: the view comes out with it, not left behind the wall)
       const px = o.x + sx * D, pz = o.z + sz * D, py0 = Math.max(o.y + (veh === "ride" ? RIDE_UP[ride.k] : veh === "car" ? (car.bus ? 3.4 : car.ses && !car.boat || car.fire ? 2.6 : 1.5) :  /* (the SES truck: a metre higher, Ash, 3 December 2026, "When driving the truck make my gamers a bit higher") */ critter ? 0.9 : veh === "drone" ? (room ? 0.55 : 1.0) : 2.4) - Math.sin(pitch) * D, critter ? surf(px, pz) + 0.5 : ground(px, pz) + 0.7);
-      const py = room && room.ceilAt(px, pz, o.y) != null ? Math.min(py0, room.ceilAt(px, pz, o.y) - 0.2) : bay < 17 ? Math.min(py0, o.y + 3.75) : py0;
+      const py = room && room.ceilAt(px, pz, o.y) != null ? Math.min(py0, room.ceilAt(px, pz, o.y) - 0.2) : bay < 17 ? Math.min(py0, o.y + 3.75) : roofed ? Math.min(py0, Math.max(o.y + 1.7, underRoof(px, pz, o))) : py0;  // (in a car park under a building: not up through the floor over it)
       // the view rides with what you're in and only eases its place round it (Ash, 15 November 2026: "When flying the plane it's a bit
       // laggy/choppy": it used to ease after the plane itself, so at speed it fell back further on a slow frame than a quick one and
       // the plane jumped about on the screen)
