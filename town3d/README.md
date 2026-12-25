@@ -6186,6 +6186,20 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
 
 Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
 
+## Inverloch and Moorooka: tap a business from Sky view (26 December 2026)
+
+Ash: "On sky view I want to be able to click businesses for hours and bookings".
+
+- **What it does:** a click or short tap on a business's front, verandah, roof or floating name opens the card you get on foot (hours, phone, website, the yellow booking button). A tap on anything else puts it away, as does moving on or going back On foot.
+  On foot nothing's changed: still within 5 m, or it walks you up.
+- **Which one a roof is:** `P.under` in `inverloch-shops.mjs`. The first front, or roof at 4 m up, the tap comes to. A roof belongs to the front it's behind: 10 m back (`NEAR`) without asking, as Moorooka's strip has no walls in `solidAt`, then on to 32 m (`DEEP`)
+  only while there's building all the way. Of two back to back, the nearer front. Up to 160 m off (`SKY`). Where shops share a roof (upstairs, or round a corner) it can be the neighbour's: tap the front for the exact one.
+- **For sale signs come first,** and with their pins on, a pin does. A double click still zooms, and puts the card away.
+- **The sticks:** no new listener. It's called from the map's own `pointerup` (`gest`), once every finger is up, and never with a thumb on a stick. Nothing's fetched or drawn.
+- **Moorooka's import of `inverloch-shops.mjs`** has its own `?v=`: raise it with the one in `app.html`.
+
+Tests: `tools/test-inverloch-shops.mjs` and `tools/test-inverloch-moorooka-shops.mjs`.
+
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
 Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with

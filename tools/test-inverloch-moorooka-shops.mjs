@@ -58,6 +58,10 @@ test("no shop's card is out of reach behind another's front", () => { const P = 
   const hidden = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l; return [1, 2, 3, 4, 5, 6, 7, 8, 9].some(k => { const q = P.find({ x: x0 + ux * l * k / 10 + uz * 4.5, z: z0 + uz * l * k / 10 - ux * 4.5, y: 1.6 }, [-uz, 0, ux])?.f.s; return q?.n === s.n && q.a === s.a; }); }));
   assert.deepEqual(hidden.map(s => s.n), []); });  // (Ampac's was, behind Greg's Office Furniture: 25 December 2026)
 
+test("from Sky view every front opens a card, its own but for two on one wall, and both towns load the same shops module", () => { const P = M.install({ walk: false, on: true }, { groundAt: () => 0 }, { root: new El("div"), fly: () => null, fronts: FRONTS });
+  const other = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / l, nz = -(x1 - x0) / l, x = (x0 + x1) / 2, z = (z0 + z1) / 2, d = [-nx * 30, -33, -nz * 30], n = Math.hypot(...d); return P.under({ x: x + nx * 30, y: 35, z: z + nz * 30 }, d.map(v => v / n), () => true)?.f.s.n === s.n; })); assert.ok(other.length < 9, other.map(s => s.n).join());
+  assert.equal(/inverloch-shops\.mjs\?v=(\d+)/.exec(src.slice(src.indexOf("import {")))[1], /inverloch-shops\.mjs\?v=(\d+)/.exec(app)[1]); });
+
 test("the app loads it, puts hours on the doors, and it adds no touch listeners", () => { for (const w of ["moorooka-shops.mjs?v=", "shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS })", "details.doorOf(s, f)", "details?.doorPart(doors, I)"]) assert.ok(app.includes(w), w); assert.doesNotMatch(src, /touch(start|move|end)|pointer(down|move|up)/);
   const doors = FRONTS.flatMap(f => f.shops.map(q => M.doorOf(q, f))).filter(Boolean); assert.ok(doors.length > 12 && doors.every(d => M.plateLines(d.D).length)); });
 

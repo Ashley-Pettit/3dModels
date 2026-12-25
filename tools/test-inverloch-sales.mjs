@@ -48,7 +48,7 @@ test("in Free view a tap opens the board under it when the view is within 30 m, 
   assert.equal(tap(14.5, .6), s); assert.equal(tap(29.5, .6), s); assert.equal(tap(29, 1.4), s); assert.equal(tap(29, .6, 20), s); assert.equal(tap(6, .3), s); assert.equal(tap(14, 1.4), s); assert.equal(tap(14, 1.4, 20, 18), s);
   assert.equal(tap(30.5, .6), null); assert.equal(tap(40, .7), null); assert.equal(tap(12, .6, 130), null); assert.equal(tap(12, .6, 0, 0, () => false), null);
   const src = text("town3d/inverloch-sales.mjs"); assert.match(src, /P\.tapAt = \(sx, sy\) => \{ if \(!P\.dead && !T\.walk\) \{ if \(P\.on \|\| held\(\)/); assert.match(src, /if \(!q \|\| off\(q\.s\) > CLOSE\) \{ P\.close\(\); return false; \}/);  // (never under a thumb; Explore as it was)
-  assert.match(app, /if \(T\.sales && p\?\.one && !p\.dz && !ptrs\.size && e\.type === "pointerup"[^\n]*T\.sales\.tapAt\(e\.clientX, e\.clientY\);/);
+  assert.match(app, /if \(p\?\.one && !p\.dz && !ptrs\.size && e\.type === "pointerup"[^\n]*\n\s*const sale = T\.sales\?\.on \? !!T\.sales\.sale : !!T\.sales\?\.tapAt\(e\.clientX, e\.clientY\),/);
 });
 test("light to draw: the boards are one part and the pins another", () => { const y0 = list.map(() => 0), b = boards(list, y0), p = pins(list, y0, 8); assert.equal(p.positions.length, p.colors.length); assert.equal(b.positions.length / 3, b.uvs.length / 2); assert.equal(b.positions.length, b.colors.length); assert.ok(b.positions.length / 9 < 5000); assert.ok(p.positions.length / 9 < 9000); assert.ok([...b.positions, ...p.positions, ...p.colors].every(Number.isFinite)); });
 // (Ash, 25 December 2026: "Use a colour that matches the agent, update the sign and the top down icon")

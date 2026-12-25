@@ -90,8 +90,19 @@ test("the card's buttons: call, directions, website", () => { const { P, root } 
   assert.deepEqual(A.map(a => a[0]), ["Call 03 5674 1722", "Directions", "Website"]); assert.equal(A[0][1], "tel:+61356741722"); assert.match(decodeURIComponent(A[1][1]), /Paul the Pieman, 5 A'Beckett Street, Inverloch VIC 3996$/); assert.equal(A[2][1], "https://www.paulthepieman.com/");
   P.open(shop("Paperplay")); assert.match(decodeURIComponent(root.kids[0].all("a")[1].href), /Paperplay, 10 A'Beckett Street/); P.open(shop("Benny")); assert.match(root.kids[0].textContent, /No hours or phone number found/); });
 
+test("from Sky view: every business opens by its front, and by its roof, from the air", () => { const { P } = world(), solid = () => true; let roofs = 0;
+  for (const s of S.SHOPS) { const q = front(s), eye = { x: q.x + q.nx * 35, y: 40, z: q.z + q.nz * 35 }, E = [eye.x, eye.y, eye.z]; assert.equal(P.under(eye, aim(E, [q.x, 2, q.z]), solid)?.f.s.n, s.n, "its front"); if (P.under(eye, aim(E, [q.x - q.nx * 4, 4, q.z - q.nz * 4]), solid)?.f.s === s) roofs++; }
+  assert.ok(roofs > S.SHOPS.length * .93, `${roofs} of ${S.SHOPS.length} roofs`); });
+
+test("Sky view's card: hours and the booking button, gone with a tap on the road, when you've moved on or are on foot, and never changed under a thumb", () => { const { F, T, P, root } = world(), card = root.kids[0], s = shop("Tomo"), q = front(s), eye = { x: q.x + q.nx * 30, y: 32, z: q.z + q.nz * 30 }, E = [eye.x, eye.y, eye.z], roof = aim(E, [q.x - q.nx * 3, 4, q.z - q.nz * 3]), run = n => { for (let i = 0; i < n; i++) P.frame(); }, no = () => false;
+  assert.equal(P.skyTap(eye, roof, no), false, "on foot it's P.tap's"); T.walk = false; Object.assign(F.pos, eye); assert.equal(P.skyTap(eye, roof, no), true); assert.match(card.textContent, /Tomo.*Want to make a booking in real life\?/); run(300); assert.equal(card.hidden, false);
+  F.thumb = true; assert.equal(P.skyTap(eye, aim(E, [q.x + q.nx * 14, 0, q.z + q.nz * 14]), no), false); assert.equal(card.hidden, false, "a thumb's down"); F.thumb = false; P.skyTap(eye, aim(E, [q.x + q.nx * 14, 0, q.z + q.nz * 14]), no); assert.equal(card.hidden, true, "the road");
+  P.skyTap(eye, roof, no); F.pos.x += 80; run(60); assert.equal(card.hidden, true, "moved on"); Object.assign(F.pos, eye); P.skyTap(eye, roof, no); T.walk = true; run(60); assert.equal(card.hidden, true, "on foot"); T.walk = false;
+  assert.equal(P.skyTap(eye, [0, 1, 0], no, " esplanade hotel "), true); assert.match(card.textContent, /Esplanade Hotel/, "by its floating name");
+  assert.equal(P.under(eye, aim(E, [q.x - q.nx * 20, 4, q.z - q.nz * 20]), no)?.f.s === s, false, "a yard out the back isn't the shop"); });
+
 test("the app uses it, and it adds no touch listeners", () => {
-  for (const w of ["inverloch-shops.mjs?v=", "shopsAsset.installShops(T, m, on)", "T.shops?.tap(cam,", "T.shops?.frame();", "T.shops?.dispose(); T.shops = null;", "BS.town?.shops?.close()", "T.shops?.places()"]) assert.ok(app.includes(w), w);
+  for (const w of ["inverloch-shops.mjs?v=", "shopsAsset.installShops(T, m, on)", "T.shops?.tap(cam,", "T.shops?.frame();", "T.shops?.dispose(); T.shops = null;", "BS.town?.shops?.close()", "T.shops?.places()", "T.shops.skyTap(R,"]) assert.ok(app.includes(w), w);
   assert.doesNotMatch(src, /touchstart|touchmove|touchend|pointerdown|pointermove|pointerup|wheel"/); assert.match(src, /held\(\)\) return null/); });
 
 test("the shopfronts: awnings behind their boards, bars in front of the goods, Ray White, and level signs", () => {

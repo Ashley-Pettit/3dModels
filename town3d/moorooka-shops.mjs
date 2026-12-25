@@ -9,7 +9,7 @@
 //   a  its address, if it's more exact          p, h, u, x, ph, w, t, s, on  as in inverloch-shops.mjs
 //   no the number on its door, if the address doesn't start with it
 // Where each came from is in town3d/README.md. No Google listings: they can't be copied.
-import { installShops, later, key, easter, nth, hours } from "./inverloch-shops.mjs?v=18";
+import { installShops, later, key, easter, nth, hours } from "./inverloch-shops.mjs?v=20";
 
 export const CHECKED = "23 December 2026";
 const NOV = "16 November 2026";  // (when Explore's food list was last taken from OpenStreetMap: tools/food.py)
