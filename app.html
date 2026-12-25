@@ -82619,7 +82619,11 @@ float anNoise(vec2 p) {
   function exploreInverloch() { townModelOpen(true, "inv"); }
   function openWeather() {
     if (!state.wx) { toast("The weather isn't available right now"); return; }
-    BS.view = { mode: "live", ms: Date.now(), play: true, day: null };  // plays on from now each time it opens
+    const live = { mode: "live", ms: Date.now(), play: true, day: null };  // plays on from now each time it opens
+    // (unless Explore's already on and a town is starting again in it: new graphics, or the phone took the last one's back. Time stands still at midday there, as bsFlyOn set it, and it's
+    // the view you leave Explore to that plays on. It used to set Explore's own going: the weather hidden behind the town ran for the rest of the game, and rewrote its forecast about once a
+    // second under your thumbs. Seen in the stick log of 26 December 2026)
+    if (BS.fly) { const day = bsKey(live.ms); BS.flyView = live; BS.view = { mode: "day", day, ms: bsMidnight(day) + 12 * 60 * 60000, play: false }; } else BS.view = live;
     BS.mooAlt = bsTurn("brief.sceneMoo"); BS.invBeach = bsTurn("brief.sceneInv");
     if (!BS.tick) BS.tick = setInterval(() => { if (!$("weather").hidden) bsTick(); }, 1000);
     renderWeather();
