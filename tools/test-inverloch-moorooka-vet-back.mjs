@@ -3,6 +3,8 @@
 // Run: node --test tools/test-inverloch-moorooka-vet-back.mjs (named so the pull request check, which runs tools/test-inverloch-*, picks it up)
 import test from "node:test";
 import assert from "node:assert/strict";
+import v8 from "node:v8";
+import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { fights } from "./flicker/planes.mjs";
 
@@ -62,3 +64,6 @@ test("the app loads it, before the clean-up that goes last, and nothing runs whi
   assert.doesNotMatch(src, /addEventListener|setInterval|setTimeout|requestAnimationFrame|fetch\(|new Image|\.(png|jpe?g|webp)"/); });
 
 test("it's drawn again only when the ground under it has changed, as when a computer gets its sharper ground, and it goes when it's told to", () => { const was = parts; Q.swapped(); assert.equal(parts, was); sharper = 0.2; Q.swapped(); assert.notEqual(parts, was); assert.equal(added, 1, "the old one's gone"); assert.ok(stand(5, -17.5) > ground(5, -17.5) + 0.03, "and the concrete's clear of it"); sharper = 0; Q.swapped(); Q.remove(); assert.equal(added, 0); });
+
+test("a town that's closed can go: nothing in this file holds on to it", async () => { v8.setFlagsFromString("--expose-gc"); const gc = vm.runInNewContext("gc"), town = (() => { const m = { groundAt: (x, z) => groundAt(x, z), addParts: () => ({ remove() {} }), big: new Float64Array(1000) }; assert.ok(M.install({}, m, { THREE, kit: KIT })); return new WeakRef(m); })();
+  for (let i = 0; i < 4; i++) { await new Promise(r => setTimeout(r, 5)); gc(); } assert.equal(town.deref(), undefined); });

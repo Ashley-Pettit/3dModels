@@ -228,10 +228,13 @@ export const lid = (x, z, car) => { if (x < -290 || x > -225 || z < -500 || z > 
   if (within(q, -0.3, 14.3, -15.7, 0) || within(q, gx - 0.2, gn + 0.2, wing(a), go + 0.2) || a > 16.15 && o > SIDE - 0.2 || a > FAR - 0.2 && o > wing(a) || a > gn && o < wing(a) + 0.2 && c[0] < FAR && c[1] > wing(c[0]) || c[0] > -1.1 && within(q, -9, -1, -25.6, -18.7)) return -Infinity;
   const out = beyond(a, o), into = -beyond(...c), low = car.y + 1; return out <= 0 ? top : into > 0 ? low + (top - low) * (1 + out / into) : out > 3 ? null : top + out * 0.8; };
 
+// (the town's ground, held loosely: this file stays loaded when a town closes, and the town is to be let go of)
+const groundOf = town => (x, o) => town.deref()?.groundAt(...on(x, o)) ?? 33.5;
+
 export function install(T, m, { THREE, kit }) {
   let H = null, seen = null; const PROBE = [[-3, -11], [-6, -20], [-10, -20], [-10, -41], [2, -20], [2, -34], [12, -20], [12, -34], [20, -16], [20, -34], [18, -2]], probe = () => PROBE.map(q => m.groundAt(...on(...q))), cut = P => THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []).map(t => t.map(i => P[i]));
   // the concrete goes just over the highest ground under it
-  const lie = () => { ground = (x, o) => m.groundAt(...on(x, o)); up = 0; let most = 0; for (let x = -2; x <= 24; x += 2) for (let o = x > 16 ? SIDE : -16.4; o > -41.6; o -= 1.8) if (o > wing(x)) most = Math.max(most, ground(x, o) + 0.05 - plane(o)); up = most; };
+  const lie = () => { ground = groundOf(new WeakRef(m)); up = 0; let most = 0; for (let x = -2; x <= 24; x += 2) for (let o = x > 16 ? SIDE : -16.4; o > -41.6; o -= 1.8) if (o > wing(x)) most = Math.max(most, ground(x, o) + 0.05 - plane(o)); up = most; };
   const make = () => { lie(); const K = kit.kit(m); try { draw(K, { ...kit, cut }); } catch (e) { console.warn("The vet's back and its car park couldn't be drawn", e); } H?.remove?.(); H = m.addParts(K.out); seen = probe(); };
   make();
   return { piece: "moorooka-vet-back.mjs", floor, walls, lid, remove: () => { H?.remove?.(); H = null; }, swapped: () => { if (probe().some((y, i) => Math.abs(y - seen[i]) > 0.02)) make(); } };
