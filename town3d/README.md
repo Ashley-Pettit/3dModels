@@ -7449,5 +7449,5 @@ Ash, with a picture from his phone of a tan corner and a thin tan outline on a l
 - **Still photo, on purpose:** paddocks, the beach and everything between it and the first road (Ash, 10 December 2026), and the soft dry patches laid by hand on some empty lots.
 - **In this order**, from the pictures as they were: `lawn_seams.py`, `house_yards.py`, `scraps.py`, `lawn_seams.py` again, then `tools/inverloch/kerbs.py`, which drops the kerb at each new driveway. A second run finds next
   to nothing, but the tool's own notes say why `lawn_seams.py` now needs `--only` by Screw Creek.
-- The pictures are 4% bigger in all (10.4 to 10.8 MB for the whole town), and a phone still holds as many at a time as it did. Nothing about how or when they load has changed. The kerbs' 457 new drops are 25,000 more
-  triangles over the whole town. **Not looked at on his iPhone yet.**
+- The pictures are 4% bigger in all (10.4 to 10.8 MB for the whole town), and a phone still holds as many at a time as it did. Nothing about how or when they load has changed. The kerbs' 457 new drops add
+  0 to 0.7% to what a phone draws in any one view. **Not looked at on his iPhone yet.**
