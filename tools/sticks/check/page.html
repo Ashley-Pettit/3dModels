@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stick check">
+<meta name="theme-color" content="#12324d">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>Stick check</title>
+<!-- Is it the phone or the game? (Ash, 26 December 2026: "Please consider Seperately the case for device issue".) Explore's two sticks, where Explore has them and heard the way it hears them,
+     with no game behind them: no 3D, nothing loading, nothing on a timer but the words. If the phone takes a thumb away here, it isn't Explore doing it. Four goes of 12 seconds, each with one
+     thing changed, so the log also says what would help: nothing at all; a page to go back to, which Explore has; the sticks higher up; the page claiming the touch. The result goes to the same
+     log as the sticks' own notes (p: "check"), with nothing personal in it. CLAUDE.md, "Explore's touch sticks", says how to read it. -->
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+body { background: #12324d; color: #fff; font: 17px/1.45 system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+main { position: absolute; left: 20px; right: 20px; top: calc(20px + env(safe-area-inset-top)); max-width: 520px; margin: 0 auto; }
+h1 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 8px; } p { margin: 0 0 12px; } #n { font-size: 1.15rem; font-weight: 700; min-height: 3em; }
+.joy { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; touch-action: none; background: rgba(10,12,28,.32); border: 1.5px solid rgba(255,255,255,.35); box-sizing: content-box; }
+.joy[data-joy="move"] { left: max(18px, env(safe-area-inset-left)); } .joy[data-joy="look"] { right: max(18px, env(safe-area-inset-right)); }
+.up .joy { bottom: calc(92px + env(safe-area-inset-bottom)); } .up .joy[data-joy="move"] { left: 32px; } .up .joy[data-joy="look"] { right: 32px; }
+.joy i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255,255,255,.82); pointer-events: none; }
+.joy b { position: absolute; left: 0; right: 0; top: -28px; text-align: center; font-size: .95rem; }
+[hidden] { display: none !important; }
+button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: #ffd36b; color: #1b1830; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+table { border-collapse: collapse; margin: 0 0 14px; } td { padding: 3px 18px 3px 0; } td + td { font-weight: 700; text-align: right; padding-right: 0; }
+</style></head><body>
+<main><h1 id="h">Stick check</h1>
+<p id="w">Just Explore's two sticks, with no game behind them. Hold both and move them about, as you would when you play. If one stops, lift that thumb and press again. It takes about a minute.</p>
+<p id="n" role="status">Press both sticks to start.</p><div id="out" hidden></div><button id="go" type="button" hidden>Go again</button></main>
+<div class="joy" data-joy="move"><b>Move</b><i></i></div><div class="joy" data-joy="look"><b>Look</b><i></i></div>
+<script>
+(() => {
+  const LOG = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t", $ = i => document.getElementById(i), now = () => performance.now(), SECS = 12, NEAR = 48;
+  const GOES = [{ n: "Just the sticks" }, { n: "With a page to go back to", back: 1 }, { n: "Sticks higher up", back: 1, up: 1 }, { n: "Page claims the touch", back: 1, claim: 1 }];
+  const app = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches ? 1 : 0; let go = 0, R = [], on = false, resting = false, notes = [], pushed = false, sent = 0, tops = [];
+  const J = [...document.querySelectorAll(".joy")].map(el => ({ el, knob: el.querySelector("i"), s: el.dataset.joy, id: null, from: [0, 0], at: 0, x: 0, y: 0, wide: 0, up: null }));
+  const say = t => { $("n").textContent = t; }, total = k => R.reduce((a, r) => a + r[k], 0);
+  const start = () => { const g = GOES[go]; document.body.classList.toggle("up", !!g.up); if (g.back && !pushed) { pushed = true; history.pushState({ sheet: "check" }, ""); } R.push({ n: g.n, held: 0, drops: 0, flick: 0, lifts: 0 }); resting = false; for (const j of J) j.el.hidden = false; };
+  const send = done => { const body = () => JSON.stringify({ k: "stick", p: "check", v: "1", q: done ? "done" : "part", app, w: innerWidth, h: innerHeight, sw: screen.width, sh: screen.height, back: history.length, goes: R.map(r => [r.held, r.drops, r.flick, r.lifts].map(Math.round)), log: notes, ua: navigator.userAgent.slice(0, 160) });
+    while (notes.length > 1 && body().length > 3900) notes.shift(); sent = total("held"); try { fetch(LOG, { method: "POST", body: body(), keepalive: true }).catch(() => {}); } catch {} };
+  const finish = () => { on = false; for (const j of J) { j.id = null; j.el.hidden = true; } send(true); const d = total("drops"), row = r => `<tr><td>${r.n}</td><td>${r.drops}</td></tr>`;
+    $("h").textContent = d ? `Dropped ${d} time${d === 1 ? "" : "s"}` : "No drops"; $("w").textContent = d ? "Your phone took a thumb off the sticks, on a page with no game on it. So it's the phone or iOS doing it, not Explore." : "Your phone held both thumbs the whole time. If Explore is dropping them right now, it's something about Explore, not the phone.";
+    say("The result has gone to Claude. Nothing to copy."); $("out").innerHTML = `<table>${R.map(row).join("")}</table>`; $("out").hidden = false; $("go").hidden = false; };
+  // time is counted while a thumb's on Move or Look, so stopping for a moment costs nothing
+  let last = now(); setInterval(() => { const t = now(), dt = Math.min((t - last) / 1000, .3); last = t; if (!on || resting) return; const r = R[go]; if (J.some(j => j.id !== null)) r.held += dt;
+    const left = Math.max(0, Math.ceil(SECS - r.held)); say(`Go ${go + 1} of ${GOES.length}: ${left} second${left === 1 ? "" : "s"} left. Dropped ${total("drops")} so far.`);
+    if (r.held >= SECS) { resting = true; for (const j of J) { j.id = null; j.knob.style.transform = ""; j.el.hidden = true; } if (go === GOES.length - 1) return finish(); say("Lift both thumbs."); setTimeout(() => { go++; start(); say(`Go ${go + 1} of ${GOES.length}: press both sticks again.`); }, 1400); } }, 200);
+  const set = (j, t) => { j.x = t.clientX; j.y = t.clientY; j.wide = t.radiusX || 0; const r = j.el.getBoundingClientRect(), M = r.width / 2 - 14; let dx = t.clientX - r.left - r.width / 2, dy = t.clientY - r.top - r.height / 2; const d = Math.hypot(dx, dy); if (d > M) { dx *= M / d; dy *= M / d; } j.knob.style.transform = `translate(${dx}px, ${dy}px)`; };
+  const mine = (e, f) => { for (const t of e.changedTouches) for (const j of J) if (j.id === t.identifier) f(j, t); };
+  let cancelAt = -1e9;
+  const h = {
+    touchstart: e => { tops.push([now(), e.touches.length]); if (tops.length > 8) tops.shift(); if (resting || go >= GOES.length || !$("go").hidden) return;
+      for (const t of e.changedTouches) for (const j of J) if (j.id === null && j.el.contains(t.target)) { if (j.up && now() - j.up[2] < 150 && Math.hypot(t.clientX - j.up[0], t.clientY - j.up[1]) < NEAR && R[go]) R[go].flick++; j.up = null; j.id = t.identifier; j.from = [t.clientX, t.clientY]; j.at = now(); set(j, t); if (!on) { on = true; if (!R.length) start(); } } },
+    touchmove: e => mine(e, set),
+    touchend: e => mine(e, (j, t) => { j.up = [t.clientX, t.clientY, now()]; j.id = null; j.knob.style.transform = ""; if (R[go]) R[go].lifts++; }),
+    // both thumbs taken at once is one drop. xy: where it came down, where it was when it went, how wide a touch, the most fingers down in the second before
+    touchcancel: e => mine(e, j => { j.id = null; j.knob.style.transform = ""; const r = R[go]; if (!r) return; if (now() - cancelAt > 30) r.drops++; cancelAt = now();
+      notes.push({ s: j.s, why: "cancelled in go " + (go + 1), held: +((now() - j.at) / 1000).toFixed(2), at: new Date().toISOString(), xy: [...j.from, j.x, j.y, j.wide, Math.max(0, ...tops.filter(q => now() - q[0] < 1000).map(q => q[1]))].map(Math.round) }); if (notes.length > 24) notes.shift(); }),
+  };
+  for (const [k, f] of Object.entries(h)) document.addEventListener(k, f, { capture: true, passive: true });
+  // (Explore's own listeners are passive. The last go claims the touch as it lands, which only a listener that isn't can do)
+  for (const j of J) j.el.addEventListener("touchstart", e => { if (GOES[go]?.claim && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && on && total("held") > sent + 1) send(false); });
+  $("go").onclick = () => location.reload();
+})();
+</script></body></html>
