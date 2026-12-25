@@ -148,11 +148,14 @@ lot("Queenscliff Drive bays", [(-2071.9, -355.6, 0), (-2069.6, -362.2, 1.5), (-2
 lot("Queenscliff Drive corner", [(-2089.6, -379.2, 0), (-2083, -379.6, 1), (-2082.6, -387.6, 1), (-2088.7, -388.6, 0, 1)], [row((-2083, -380), (-2082.6, -387.4), (-2095, -384), 2)])
 
 # ---- behind The Inlet (way 1123312815)
-lot("The Inlet", [(4.8, -305.8, 1.5), (25.3, -302.9, 1.5), (24.4, -291, 1.5), (11.9, -292.6, 1, 1), (4.6, -293.4, 1)], [row((6, -305.4), (24.8, -302.8), (14, -295), 7)])
+lot("The Inlet", [(4.8, -305.8, 1.5), (25.3, -302.9, 1.5), (24.4, -291, 1.5), (11.9, -292.6, 1, 3), (4.6, -293.4, 1)], [row((6, -305.4), (24.8, -302.8), (14, -295), 7)])
 
-# ---- the kerbside bays each side of The Inlet (ways 1123312813 and 1123312816): along The Esplanade, in off it
-lot("Inlet bays east", [(20.6, -254.6, 0), (27.4, -254.9, 1.5), (68.4, -227.4, 1.5), (66.6, -223.2, 0, 1)], [row((28.8, -253.7), (66.8, -228.2), (44, -238), side=True)])
-lot("Inlet bays west", [(-37.4, -291.7, 0), (-30.4, -292.6, 1.5), (-1.4, -273.2, 1.5), (-4.6, -270.5, 0, 1)], [row((-29, -291.4), (-3, -274.1), (-20, -280), side=True)])
+# ---- the kerbside bays each side of The Inlet (ways 1123312813 and 1123312816): along The Esplanade, in off it. They run on past the pub, where its deck stands in them, as the
+# state's aerial photo and Street View of October 2025 have them (they stopped short of it here, with grass between), and the kerb is down only across its drive and at the ramp off the road.
+# E: metres along the deck's front from its west end, and out from it towards the road (town3d/inverloch-the-inlet.mjs)
+E = lambda s, o: (round(8.14 + .834 * s - .551 * o, 2), round(-261.71 + .551 * s + .834 * o, 2))
+lot("Inlet bays", [(-37.4, -291.7, 0), (-30.4, -292.6, 1.5), (*E(-12, -4.62), 0, 3), (*E(-6.5, -4.72), 0), (*E(-4.15, -4.739), 0, 3), (*E(-.8, -4.766), 0), (27.4, -254.9, 0), (68.4, -227.4, 1.5), (66.6, -223.2, 0, 1)],
+    [row((28.8, -253.7), (66.8, -228.2), (44, -238), side=True), row((-29, -291.4), (-3, -274.1), (-20, -280), side=True)], own=(4,))
 
 
 # ---- the surf beach, in front of the surf club (way 205424788). Not by rule: how it's laid out was looked up on Google Street View (October 2025, from Surf
@@ -390,7 +393,7 @@ if __name__ == "__main__":
             return "{ " + ", ".join("%s: %s" % (k, js(x)) for k, x in v.items()) + " }"
         return "[" + ", ".join(js(x) for x in v) + "]"
     text = ["// Inverloch's car parks. Written by tools/inverloch/lots.py, which says where each comes from and checks them: change them there, not here.",
-            "// Map data (c) OpenStreetMap contributors, ODbL. Explore metres; ring: [x, z, corner radius, 1 where there's no kerb to the next, 2 a sandy shoulder];",
+            "// Map data (c) OpenStreetMap contributors, ODbL. Explore metres; ring: [x, z, corner radius, 1 where there's no kerb to the next, 2 a sandy shoulder, 3 no kerb and nothing laid behind where it stops];",
             "// clear: convex rings the model's own lanes, cars and trees are taken out of first; tidy: parked cars by its edge that go as well.", "export const LOTS = ["]
     for L in LOTS:
         o = dict(name=L["name"], tone=L["tone"], ring=[[float(p[0]), float(p[1])] + ([float(p[2])] if len(p) > 2 and (p[2] or len(p) > 3) else []) + ([int(p[3])] if len(p) > 3 and p[3] else []) for p in L["ring"]], rows=L["rows"])
