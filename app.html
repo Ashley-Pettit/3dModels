@@ -13474,7 +13474,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=117", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=cf1b9147", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=118", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=cf1b9147", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -14039,7 +14039,7 @@ const handle = async (m, post) => {
     const make = (q, own) => { const t0 = performance.now(); let mm = null;
       // (Logan on a phone at low quality builds lighter: parked cars as the far car, and no city-wide footpath strips (lite_paths.py).
       // Ash's iPhone, 11 December 2026: "Crashed Logan. Worked for about 3 secs", its crash notes 231 MB of shapes at low quality)
-      globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low";
+      globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low"; globalThis.anFewTrim = cfg.place === "moo";  // (its parked cars' lighter trim: townCarTrim)
       // (Logan's local streets in 2 km squares, only those near you drawn: about 3 km on foot, more from the air. They were all drawn
       // all the time, the whole city's, 394,000 of its roads' 591,000 triangles. Ash, 13 December 2026: "Roads alone are 591,000,
       // because every road in the whole city is drawn all the time, wherever you are. Fix". tools/logan/roads_near.py reads it)
@@ -27720,6 +27720,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Moorooka runs lighter", "It should turn and walk smoother: about 40% less to draw in each frame, and the shops, houses and signs look the same. What's behind you or too small to see isn't drawn now. The cars standing round, like these on the Magic Mile, have simpler seats inside; one you drive is whole", -1013.1, -56.5, -1.2, 0.04],
     ["For sale signs in the agent's colours", "Charcoal is Atlas, navy Harcourts, orange Place, yellow Ray White, and so on: the sign, its card, and its pin from above (Layers, For sale). Here are REMAX's and one of Atlas's. They were all pink", -967.6, 406.0, 2.956, -0.04],
     ["The back of the vet, from Durack Street", "White weatherboards on a red base, the little porch over the back door, the slatted screen, the big blue bin and the lane into the car park. From Street View, October 2024, the newest there is", -252.3, -454.9, -0.913, 0.02],
     ["The car park under the childcare centre", "107 Beaudesert Road stands on columns, and you can walk or drive in under it off Durack Street, round, and back beside the vet. Past the first two rows, how it's laid out is a guess", -274.4, -458.3, -0.816, 0.00],
@@ -70442,7 +70443,7 @@ float anNoise(vec2 p) {
     const yards = MOO_FRONTS.filter(f => f.flags && /car|dealer/i.test(f.shops?.[0]?.what || "") && f.kerb > 7);
     if (!yards.length) return P;
     const COLS = ["#f2f2ee", "#b8bcc2", "#1d1f24", "#2d5ea8", "#a8262c", "#5c6670", "#e4e1d6", "#3f6b4a", "#8c8f94", "#1f3a66", "#d9d9d4", "#7a1f24"];
-    const shapes = COLS.map((c, i) => townCarPart(i % 3, c)), panes = [0, 1, 2].map(k => townCarGlass(k));  // (Inverloch's new sedan, wagon and ute, as the traffic; their glass is a see-through part of its own)
+    const shapes = COLS.map((c, i) => townCarPart(i % 3, c, true)), panes = [0, 1, 2].map(k => townCarGlass(k));  // (Inverloch's new sedan, wagon and ute, as the traffic; their glass is a see-through part of its own)
     let rnd = 7; const ran = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;  // the same yards every time
     const pos = [], nor = [], col = [], gpos = [], gnor = [], gcol = [], dancers = [];
     for (const f of yards) { const X = [f.n[1], -f.n[0]], left = (f.b[0] - f.a[0]) * X[0] + (f.b[1] - f.a[1]) * X[1] >= 0 ? f.a : f.b;
@@ -70939,8 +70940,22 @@ float anNoise(vec2 p) {
   // (Logan on a phone at low quality: every parked car is the far car, about 40 triangles not 290, in its own paint, and no glass. Ash's
   // iPhone, 11 December 2026, closed Logan about 10 s in holding 231 MB of 3D shapes; the 558 parked cars round Logan Central alone were
   // about 20 MB of it, and building them the biggest spike while it opened. window.anLiteCars is set by townModelPair's make)
+  // A car that only stands there has lighter trim (Ash, 25 December 2026, of Moorooka: "maybe slightly lighter designs"; Inverloch's parked cars were done that morning, apply_trim in tools/lidar/model_lidar.py): each
+  // row of seats is one bench with its headrests, the box of dials is gone, and so is the top of each tyre's tread, up inside the wheel arch. 304 triangles to about 200 for a sedan. The body, glass, wheels, lights
+  // and window frames are the same. For Moorooka's parked cars and traffic (window.anFewTrim) and the Magic Mile's yards; one you drive is whole
+  const townCarFew = [], townCarTrim = k => { if (townCarFew[k]) return townCarFew[k]; townCarPart(k, "#ffffff"); const { p, ci } = townCarCache[k][1], P = [], K = [], seats = [], n = ci.length;
+    for (let i = 0; i < n; i += 3) { const j = i * 3, c = ci[i], ys = [p[j + 1], p[j + 4], p[j + 7]], xs = [p[j], p[j + 3], p[j + 6]];
+      if (c === 4 || c === 5) { seats.push(i); continue; }  // (4 the cushions and backs, 5 the headrests)
+      if (c === 9 && Math.min(...ys) > .5 && Math.max(...xs) - Math.min(...xs) > .05) continue;  // (the top of the tread: from any lower you'd see through the arch beside the wheel)
+      if (c === 1 && Math.min(...ys) > .9 && Math.max(...ys) < 1.16 && xs.every(x => x > -.61 && x < -.21)) continue;  // (the dials)
+      for (let q = 0; q < 9; q++) P.push(p[j + q]); K.push(ci[i], ci[i + 1], ci[i + 2]); }
+    const quad = (a, b, c, d, col) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); K.push(col, col, col, col, col, col); }, boxes = [];  // each run of ten triangles is one box: its cushion, its back or its headrest
+    for (let i = 0; i + 9 < seats.length; i += 10) { const b = { c: ci[seats[i]], lo: [9, 9, 9], hi: [-9, -9, -9] }; for (const v of seats.slice(i, i + 10)) for (let q = 0; q < 9; q++) { const w = p[v * 3 + q]; if (w < b.lo[q % 3]) b.lo[q % 3] = w; if (w > b.hi[q % 3]) b.hi[q % 3] = w; } boxes.push(b); }
+    const rows = new Map(); for (const b of boxes) { const key = [b.c, b.lo[1].toFixed(1), b.lo[2].toFixed(1), b.c === 5 ? b.lo[0].toFixed(1) : ""].join(), r = rows.get(key); if (r) { r.lo = r.lo.map((v, i) => Math.min(v, b.lo[i])); r.hi = r.hi.map((v, i) => Math.max(v, b.hi[i])); } else rows.set(key, b); }
+    for (const { c, lo: [a, y, z], hi: [b, h, f] } of rows.values()) { quad([a, y, f], [b, y, f], [b, h, f], [a, h, f], c); if (h - y > .1 && h > 1) quad([b, y, z], [a, y, z], [a, h, z], [b, h, z], c); if (c === 4) quad([a, h, f], [b, h, f], [b, h, z], [a, h, z], c); }
+    return townCarFew[k] = { p: Float32Array.from(P), ci: Uint8Array.from(K) }; };
   window.anCarShape = (b, kind, paint) => { if (window.anLiteCars && window.anCarFar) { window.anCarFar(b, kind, paint); return 0; } const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal;
-    for (const [g, painted] of [[townCarCache[k][0], true], [townCarCache[k][1], false]]) for (let i = 0; i + 2 < g.ci.length; i += 3) { const c = pal[g.ci[i]], p = g.p, j = i * 3;
+    for (const [g, painted] of [[townCarCache[k][0], true], [window.anFewTrim ? townCarTrim(k) : townCarCache[k][1], false]]) for (let i = 0; i + 2 < g.ci.length; i += 3) { const c = pal[g.ci[i]], p = g.p, j = i * 3;
       b.tri(p[j], p[j + 1], p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7], p[j + 8], painted ? [c[0] * paint[0], c[1] * paint[1], c[2] * paint[2]] : c); }
     return townCarCache[k][0].ci.length; };  // (how many of its corners are painted panels: the trim and cabin follow them)
   // ...and its window glass, apart (Ash, 28 November 2026: "move the new cars into all the suburbs including replacing all the parked
@@ -73432,11 +73447,11 @@ float anNoise(vec2 p) {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.91}]);
   }
 
-  function townCarPart(kind, hex) { const k = ((kind | 0) % 3 + 3) % 3;
+  function townCarPart(kind, hex, few) { const k = ((kind | 0) % 3 + 3) % 3;
     if (!townCarCache[k]) townCarCache[k] = TOWN_CAR_SHAPES.cars[k].map(b64 => { const b = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)), dv = new DataView(b.buffer), n = b.length / 7, p = new Float32Array(n * 3), ci = new Uint8Array(n);
       for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) p[i * 3 + j] = dv.getInt16(i * 7 + j * 2, true) / 1000; ci[i] = b[i * 7 + 6]; } return { p, ci }; });
     const v = parseInt(String(hex).replace("#", ""), 16), paint = [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2));
-    const [bd, tr] = townCarCache[k], n = bd.ci.length + tr.ci.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
+    const bd = townCarCache[k][0], tr = few ? townCarTrim(k) : townCarCache[k][1], n = bd.ci.length + tr.ci.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
     let o = 0; for (const [g, painted] of [[bd, true], [tr, false]]) for (let i = 0; i < g.ci.length; i++, o++) { P.set(g.p.subarray(i * 3, i * 3 + 3), o * 3);
       const c = TOWN_CAR_SHAPES.pal[g.ci[i]]; for (let j = 0; j < 3; j++) C[o * 3 + j] = painted ? c[j] * paint[j] : c[j]; }
     for (let t = 0; t < n; t += 3) { const a = t * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];  // flat normals
@@ -83784,11 +83799,13 @@ float anNoise(vec2 p) {
   const moved = q => { if (q.o.isInstancedMesh ? q.v0 !== undefined && q.o.instanceMatrix?.version !== q.v0 : !!q.at && (Math.abs(q.o.matrixWorld.elements[12] - q.at[0]) > 0.05 || Math.abs(q.o.matrixWorld.elements[14] - q.at[2]) > 0.05 || q.o.matrixWorld.elements[0] === 0)) {
       q.o.userData.anDyn = true; if (q.o.layers.mask === 0) q.o.layers.mask = q.mask; return true; } return false; };
   const cull = ci => { const now = performance.now(); if (now - candAt > 5000 && !pJob) { startPick(); candAt = now; }
-    const D = Math.min(6000, 700 + ci.alt * 8), thin = ci.alt > 200; let off = 0;
+    const D = Math.min(6000, 700 + ci.alt * 8), thin = ci.alt > 200; let off = 0, tiny = 0;
+    // (nor is a sign, a window or a bit of fence that's under a dot and a half across on the screen: about 14 pieces of the 88 the app adds that were in view, looking along a street. Its picture still goes to the graphics card when it did, above)
+    const cam = window.anCam, dots = (cam.projectionMatrix?.elements[5] || 0) * (window.anRenderer?.domElement?.height || 0);  // (how many dots tall 2 m is, a metre away)
     let dyn = false; for (const q of cands) if (q.o.userData.anDyn || moved(q)) dyn = true; if (dyn) cands = cands.filter(q => !q.o.userData.anDyn);
-    for (const q of cands) { const far = Math.hypot(q.c[0] - ci.x, q.c[2] - ci.z) - q.r > D; const want = far ? 0 : q.mask; if (want === 0 && q.o.userData.anMask === undefined) q.o.userData.anMask = q.mask; if (q.o.layers.mask !== want) q.o.layers.mask = want; if (far) off++;
+    for (const q of cands) { const d = Math.hypot(q.c[0] - ci.x, q.c[2] - ci.z) - q.r, small = dots > 0 && !!q.at && d > 60 && q.r * dots < 1.5 * d, far = d > D || small; if (small) tiny++; const want = far ? 0 : q.mask; if (want === 0 && q.o.userData.anMask === undefined) q.o.userData.anMask = q.mask; if (q.o.layers.mask !== want) q.o.layers.mask = want; if (far) off++;
       if (q.tree) { const N = q.o.userData.anN ?? (q.o.userData.anN = q.o.count), w = thin ? Math.ceil(N / 2) : N; if (q.o.count === N || q.o.count === Math.ceil(N / 2)) q.o.count = w; } }
-    window.anDrawInfo = { D: Math.round(D), alt: Math.round(ci.alt), off, of: cands.length, ground: window.anTerrainTris }; };
+    window.anDrawInfo = { D: Math.round(D), alt: Math.round(ci.alt), off, tiny, of: cands.length, ground: window.anTerrainTris }; };
   let cost = { cull: 0, terrain: 0, pick: 0, frame: 0, builds: 0, warmed: 0 };  // (how long each took last time, in ms: anDrawInfo.ms, for checking it never holds up a frame; frame: the most the runner has taken in one frame)
   const letGo = () => { cands = []; wQ = []; rend = tJob = pJob = tLast = tArr = null; candAt = 0; };  // (the closed town's: they held all of it until 5 s into the next one)
   setInterval(() => { try { if (!T3()) { if (rend || cands.length || wQ.length) letGo(); return; } const ci = camInfo(); let t = performance.now(); cull(ci); cost.cull = performance.now() - t;
