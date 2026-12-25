@@ -5118,14 +5118,16 @@ Ash: "Look for shops on william street and draw them more accurately in inverloc
 | | |
 |---|---|
 | 3 | A Slice of Paradise Bakery (6.4 m at the end of the corner building's wall; Stockdale & Leggo has the first 10.5) |
-| 1A | The Nest, with Sunni Rae in it |
+| 1A | The Nest: Sunni Rae, The Oak Clinic (suite 2), Bass Coast Therapy (level 1) |
 | 1 | Serious Surf Stuff |
-| 9 | the Invy Cafe, Al Mare |
+| 9 | the Invy Cafe, Al Mare, and Al Mare Bar |
+| 11 | Inverloch Childcare (`inverloch-childcare.mjs`) |
 | 6 | Ray White |
 | 8 | Inverloch Fishing and Outdoors, Gather & Devour |
-| 10 | The You Project, Zen Nails, Blue Salt Jewellers (10B, upstairs) |
+| 10 | The You Project, Shade & Honey (10A), Blue Salt Jewellers (10B, upstairs) |
 | 12 | the old post office arcade |
-| 14 to 16 | Bendigo Bank, the vet, the Chutney Bar, the foot clinic, The Break Massage, the Red Cross shop |
+| 14 to 16 | Bendigo Bank, the vet, the Chutney Bar, the foot clinic with Ortho Advantage, The Break Massage, the Red Cross shop |
+| 18 | Inverloch Cabins (`inverloch-cabins.mjs`) |
 
 - **From looking, drawn by hand:** Street View of October 2025 ([bakery](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMjMZ_PGvUCeNyAvYJ-PKw&heading=270) ·
   [surf shop and 8 to 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=essudwRUqwUemjMvLS87dQ&heading=270) · [12](https://www.google.com/maps/@?api=1&map_action=pano&pano=XpFOMAd6CcKp898ewjqpYg&heading=75) ·
@@ -5134,13 +5136,21 @@ Ash: "Look for shops on william street and draw them more accurately in inverloc
 - **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front is from one photo, on
   the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch). Its back, sides and the shop at the north end are plain, as nothing shows them. A shed the model had behind it is gone.
 - **Who is where, checked 23 December 2026:** Dot + Lu left 12 for 17B A'Beckett Street (its own site and Visit Inverloch), and nobody was found to say who has 12 now, so **12 has no name on it**. Green Heart at 8 is
-  Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site. Shade & Honey, a gallery, opened at 10A on 10 December 2026, but Zen Nails was still
-  trading that month and has the 10A front in the pictures, so **Shade & Honey isn't drawn**.
+  Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site.
+- **The ones that were missing** (26 December 2026. Ash: "Add the missing businesses on Williams street"), each from its own website unless it says:
+  - *Inverloch Cabins*, 18: the building was there with no name and no card. It's drawn again off Street View (below, with the other places of its kit). Its phone number is off its own sign.
+  - *Shade & Honey*, 10A, a gallery, shop and workshops, opened on 10 December 2026. It has the front Zen Nails had, and Zen Nails is at 10D A'Beckett Street now, where Rod's photo of 24 December has its sign. No picture of the gallery's front turned up, so the board there
+    has its name in the thin capitals of its website. It's by appointment only till 2 January.
+  - *The Oak Clinic* and *Bass Coast Therapy*, in The Nest: their names are on a plain board by the doors, as nothing shows how they're really signed. A tap on the doors or the board opens Bass Coast Therapy's card (it's upstairs), and one on the windows beside them The Oak Clinic's.
+  - *Ortho Advantage*, 14A: in the foot clinic's rooms on Tuesdays. Street View has its name on the end of the clinic's board, where the model said PODIATRY. It's on the clinic's card, not one of its own, as it's one day a week in the same room.
+  - *Al Mare Bar*, 9, and *Inverloch Childcare*, 11: both were drawn, and only had no card. The bar's listed apart from the cafe on Visit Inverloch; the childcare centre's hours are the national register's.
+  - *Looked at and left out:* Connect Grow Thrive (its own site says 8 Ramsey Boulevard), Lesa Nails (Zen Nails' owners' other name), Forster & Co and the Pop-up Art Co (gone), Sukha Clinic (shut for now), Laura Elizabeth Photography and Mac&Moff (no shop here), and
+    a few that only a bare listing puts here.
 - **The cafe** stood 6 m too far back: OpenStreetMap's outline there is another building. In life it's right on the footpath, but the model's path is itself about 5 m too far from the road there, so the cafe is behind that path with
   concrete out to the kerb. The childcare centre behind it is still a plain box.
 - **2 to 4 is as it was,** from Ash's own photos of 14 December 2026, which are newer.
 - **If the file can't be loaded** the older `invWilliamsRetailDeck`, `invWilliamsHighShops` and `invWilliamsSouthHigh` (the clinic behind 12 always comes from that one) and the made-up fronts come back.
-- 11,000 triangles in five pieces, and one picture for every sign and window (2048 x 768, or two thirds of that on a phone).
+- 11,000 triangles in five pieces, and one picture for every sign and window (2048 x 800, or two thirds of that on a phone). It's nearly full: `AH` makes it taller.
 - **To move or change one:** `FRONTS` has each front's two ends, `BODIES` and `THINGS` what you can't walk through. Then run the flicker check and the walks again. Tests: `tools/test-inverloch-williams.mjs`.
 
 ## Inverloch: tap a shop (22 December 2026)
@@ -6571,6 +6581,14 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   - *Its own leaves:* the gums' are pictures of hanging leaves (`drape`), two triangles each, round a small lump. They read as gums where lumps by themselves looked like broccoli.
   - *The people* walk between the deck and the tables now: four lines of `inverloch-walks.json` laid again by hand, then `inverloch_steps.js`.
   - *Guesses:* what's on the deck past the blinds, the back of the house, and the yard behind the shops. No sign with the cafe's name shows from the street, so it's on a plain board; the gallery's name can't be read past the tree, so its sign says ART.
+- **Inverloch Cabins, 18 Williams Street** (`inverloch-cabins.mjs`, 26 December 2026. Ash: "Add the missing businesses on Williams street"): the front building with its gable, the navy sign on a balcony held up on two posts, the canopy over the drive with ACCOMMODATION on it and
+  another balcony on top, the garages, the blue sign on the lawn, the pavers, the palings each side and the old bottlebrush by the kerb. It was a gold box with no name. The four cabins down the back are still `invWilliamsCabins` in `app.html`, which leaves its own front
+  out when this loads.
+  - *What it's from:* Google Street View of October 2025, looked at and drawn by hand (no picture of anyone's is in here), and the state's aerial photo. Five views from three spots were lined up with each other and agree to about 10 cm along the wall. Heights are off one spot: seen from the
+    other they're half a metre different, as the street climbs 6% here in the model and about half that in life. So the south end of it stands .5 m higher off its lawn than it should.
+  - *Where it is:* `at(u, o)` is metres along the front from its north end, and out to the street. **The town's footpath runs 1.6 m nearer the buildings than the real one here** (2 to 3 m further up the block), so the lawn is narrower and the sign and the parking are nearer the wall.
+  - *The bottlebrush* is hung with the Beach Box Cafe's gum leaves (`beachBox.drape`), so if that drawing goes, this place won't build. A test says so. The model's power pole stands 2 m from it. In life the pole's on the far side of the drive.
+  - *Guesses:* the back and the far end, how far back the garages go, and what's on the balcony. The pillar with 20 on it is next door's, whose blue townhouses the model still has as a plain house.
 - **An outline from a place (`outline`) is in metres, and the model's are in tenths of one.** The pub's went over as it was from 25 December, so the building behind Ramsey Boulevard's shops was a tenth of its size and stood in the inlet: grass where their
   roof should be, and nothing to stop you walking through a shopfront. `app.html` multiplies it by ten now (26 December 2026), and a test holds it to that.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
@@ -6579,7 +6597,8 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
 - **Kept light:** twenty-three pieces to draw however many places there are (136,000 triangles for these thirteen, about 6% of what the town draws, and 118,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
-- **The first picture of signs, 2048 by 1024, is full** (1,016 of 1,024 rows), and the test says so. New places' signs go on a second one, 2048 by 256: put `1` sixth in the sign's entry in `art`, as `inverloch-bottle-shop.mjs` does.
+- **The first picture of signs, 2048 by 1024, is full** (1,016 of 1,024 rows), and the test says so. New places' signs go on a second one: put `1` sixth in the sign's entry in `art`, as `inverloch-bottle-shop.mjs` does.
+  That one gets 64 rows taller when it has to (576 now, and the test allows 640). It doubled until 26 December 2026, which would have cost 5 MB for the cabins' five signs, not 0.7.
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
 

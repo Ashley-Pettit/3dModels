@@ -25,8 +25,9 @@ import * as thompson from "./inverloch-thompson.mjs?v=1";
 import * as airfield from "./inverloch-airfield.mjs?v=2";
 import * as police from "./inverloch-police.mjs?v=1";
 import * as beachBox from "./inverloch-beach-box.mjs?v=1";
+import * as cabins from "./inverloch-cabins.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, cabins };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
