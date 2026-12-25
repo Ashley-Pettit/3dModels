@@ -1,0 +1,4 @@
+18:23:05.419 session, iOS 27.2 safari
+18:23:48.289 == tap {"ready":true,"h":"tap","s":null,"step":0,"alone":false,"claim":false,"hist":1,"scr":[402,874],"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
+18:24:10.731   tapped through: {"ready":true,"h":"tap","s":null,"step":0,"alone":false,"claim":false,"hist":1,"scr":[402,874],"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
+18:24:14.101   page starts at [ 0, 62 ] screen 402 874
