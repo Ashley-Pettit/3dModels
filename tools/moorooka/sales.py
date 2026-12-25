@@ -6,8 +6,8 @@ offer to go to the listing"). Only the list and where each sign stands are Mooro
 To do the list again:
   1. Look through what's for sale in Moorooka on the agencies' own pages, Domain and Homely, and open every listing. Homely goes on showing homes long after they've gone (on 24 December
      2026 it still had one that sold that March), so one that's only there and isn't new needs a second page that agrees.
-  2. sales.csv has a line for each: the address as listed, the price or guide word for word (nothing, if it only says For Sale), the link, and the day you opened it. Nothing else from the listing:
-     no photos, wording, agency, agent's name or phone number, or whether anyone lives there. Leave out what's sold, withdrawn, off-market or under offer, land with no home on it, and any
+  2. sales.csv has a line for each: the address as listed, the price or guide word for word (nothing, if it only says For Sale), the link, the day you opened it, and the agency it's listed with
+     (a new one needs its line in CONTACTS in town3d/inverloch-sales.mjs, for the card's Call, Email and Website). Nothing else from the listing: no photos, wording, agent's name, or whether anyone lives there. Leave out what's sold, withdrawn, off-market or under offer, land with no home on it, and any
      with no address.
   3. python3 tools/moorooka/sales.py                    place every sign and write the list (and its ?v= in app.html)
      python3 tools/moorooka/sales.py --draw <folder>    the same, and draw a plan of each home's block to look over
@@ -195,7 +195,7 @@ def draw(folder, address, x, z, yaw):
 def build(folder=None):
     rows, taken, out = list(csv.DictReader(open(HERE / "sales.csv", encoding="utf8"))), [], []
     for r in rows:
-        date.fromisoformat(r["checked"]); bad, x, z, yaw, why = place(r["address"], taken); taken.append((x, z)); out.append([r["address"], r["price"], r["link"], round(x, 1), round(z, 1), round(yaw, 3)])
+        date.fromisoformat(r["checked"]); bad, x, z, yaw, why = place(r["address"], taken); taken.append((x, z)); out.append([r["address"], r["price"], r["link"], round(x, 1), round(z, 1), round(yaw, 3), r["agency"]])
         if folder: print(f"  {r['address']}: {bad:.1f} {why}"); draw(folder, r["address"], x, z, yaw)
         elif bad > 3: print(f"  look at {r['address']}: {bad:.1f} {why}")
     # (the card has one date for the whole list, so it's the oldest: it never says a price is newer than it is)
