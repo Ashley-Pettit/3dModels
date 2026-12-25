@@ -12336,7 +12336,7 @@ const handle = async (m, post) => {
         : `Saved on this device. To make it everyone's, save the GitHub key in Admin, then keep the view again.`, 8000); };
     // The on-screen sticks: drag the knob; it springs back when you let go. Touch events (each finger tracked by its own id)
     // so both sticks and Up/Down work at the same time on a phone; the mouse uses pointer events.
-    // ---- what changed on the page lately, for the stick's toast (Ash's phone only; BS.pageClues(ms) says what happened in the last ms):
+    // ---- what changed on the page lately, for the sticks' log (Ash's phone only; BS.pageClues(ms) says what happened in the last ms):
     // the page or the screen scrolling or resizing, an element appearing, going or being shown or hidden (writes that change nothing are
     // left out, as are the name tags' moves), the focus moving, and the main thread stalling for more than a tenth of a second
     if (!BS.pageClues && matchMedia("(pointer: coarse)").matches) try { if (isAsh()) { const L = [], add = w => { L.push([performance.now(), w]); if (L.length > 60) L.shift(); };
@@ -12358,43 +12358,67 @@ const handle = async (m, post) => {
     // moves hard (the Look thumb), and can send the new touch just before or just after the cancel. The stick used to ignore the new
     // touch (it was still holding the old one, or the thumb had slid off the stick so the touch landed on the view) and then let go on
     // the cancel. Now a cancel waits 0.4 s, keeping the stick where it was, and a new touch within 48 px of where the
-    // thumb last was, or anywhere on the stick, carries on holding it. Only if none comes does the stick let go (and Ash gets the toast).
-    const STICK_KEEP = 400, STICK_NEAR = 48;
+    // thumb last was, or anywhere on the stick, carries on holding it. Only if none comes does the stick let go.
+    // What's really on the glass (Ash, 23 December 2026, "Do this. 1-3 but don't notify me. Just backend logs"). The stick used to believe each
+    // message by itself, and the phone's messages can be wrong three ways: "lifted" for a thumb that's still down, a cancel handed back late
+    // because the page was busy, and no message at all. So each touch event's own list of fingers (e.touches) has the say:
+    // - a thumb that ends or is cancelled while another touch is already down where it was: that's the same thumb, and the stick goes on with it.
+    // - one missing from the list with nothing said: waited for as a cancelled one is, and any event that lists it again puts it right.
+    // - "lifted" lets go at once, as it should, but a touch back in the same place within 0.15 s is the same thumb; after a cancel, within 1.5 s.
+    // - the 0.4 s is counted in short steps, each worth 60 ms at most: a page that froze hasn't used it up before the touch waiting behind the
+    //   freeze is even read (1.5 s in all, whatever happens).
+    // A touch on a button is never taken for the thumb.
+    const STICK_KEEP = 400, STICK_NEAR = 48, STICK_LIFT = 150, STICK_AGAIN = 1500, STICK_MOST = 1500;
+    const onBtn = t => !!t.target?.closest?.("button, input, textarea, select, a");
+    // What the sticks did, for the log only: nothing is shown (Ash: "don't notify me. Just backend logs"). It's kept in BS.stickLog, and posted
+    // beside the crash notes (CRASH_NTFY, k: "stick") when the app is put away or Explore closes, never in the middle of a game. Nothing personal:
+    // the town, the version, what happened and when, the browser and the screen size
+    const stickSend = () => { const out = BS.stickOut; if (!out?.length) return; BS.stickOut = [];
+      const body = () => JSON.stringify({ k: "stick", p: PAGE_TOWN || BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", q: BS.town?.pair?.quality || "", lifts: BS.stickLifts || 0, log: out, ua: navigator.userAgent.slice(0, 160), sw: screen.width, sh: screen.height });
+      while (out.length > 1 && body().length > 3900) out.shift();
+      try { fetch(CRASH_NTFY, { method: "POST", body: body(), keepalive: true }).then(r => { if (!r.ok) throw 0; }).catch(() => { BS.stickOut = [...out, ...(BS.stickOut || [])].slice(-20); }); } catch {} };
+    F.stickSend = stickSend;
     F.joys = [...document.querySelectorAll("#bsFly .bs-joy")].map(el => {
-      const knob = el.querySelector("i"), v = el.dataset.joy === "move" ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, caught = 0;
+      const knob = el.querySelector("i"), move = el.dataset.joy === "move", v = move ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, back = null, caught = 0, heldAt = 0, far = 0;
+      const now = () => performance.now(), touching = () => id !== null && id !== "m";
+      const note = (why, clue = "") => { const n = { s: move ? "move" : "look", why, held: +((now() - heldAt) / 1000).toFixed(1), caught, at: new Date().toISOString() }; if (clue) n.clue = clue.slice(0, 160);
+        for (const k of ["stickLog", "stickOut"]) { const L = (BS[k] ||= []); L.push(n); if (L.length > 20) L.shift(); } };
       const set = p => { fx = p.clientX; fy = p.clientY; const r = el.getBoundingClientRect(), R = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
         const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; }
-        knob.style.transform = `translate(${dx}px, ${dy}px)`; v.x = dx / R; v.y = -dy / R; };
-      let heldAt = 0;
-      const end = why => { if (lost) { clearTimeout(lost.t); lost = null; } const was = id; id = null; knob.style.transform = ""; v.x = 0; v.y = 0;
-        // Why the Move stick let go, when it wasn't a thumb lifting (Ash, 29 November 2026, "Still bugged, fix the joystick"): a desktop
-        // test can't show what an iPhone does, so the phone says. Kept in BS.stickLog; shown to Ash as a toast
-        if (was === null || !why || why === "lifted" || v !== F.stick) return; const held = ((performance.now() - heldAt) / 1000).toFixed(1);
-        // (and, for Ash, what the page did in the second before: Ash, 4 December 2026, "the phone cancelled the touch (0 other fingers down)
-        // (held 0.3 s)" with nothing found on a desktop. bsPageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
-        const clue = BS.pageClues ? BS.pageClues(1000) : "", kept = caught ? ` (caught ${caught} before this, this game)` : "";
-        (BS.stickLog ||= []).push({ why, held, clue, caught, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
-        // (the note is off unless switched on in Settings > Admin > Joystick notes: Ash, 13 December 2026, "Hide the joystick dropped error
-        // note, bring it back if we get the joystick error. Sometimes it shows when there is no problem". BS.stickLog still keeps them)
-        // (on for Ash again since 22 December 2026, as he asked for if the error came back; Settings switches it off)
-        let notes = true; try { notes = localStorage.getItem("an-stick-notes") !== "0"; } catch {}
-        try { if (notes && isAsh()) toast(`Move stick let go: ${why}, and no touch came back (held ${held} s)${kept}${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
-      // the phone cancelled this thumb: hold on a moment for it to come back
-      const lose = why => { if (lost || id === null || id === "m") return; lost = { why, t: setTimeout(() => { if (lost) end(lost.why); }, STICK_KEEP) }; };
-      const near = (x, y) => Math.hypot(x - fx, y - fy) < STICK_NEAR;
+        if (far > .25 && !v.x && !v.y) note("the game centred the stick under the thumb");
+        knob.style.transform = `translate(${dx}px, ${dy}px)`; v.x = dx / R; v.y = -dy / R; far = Math.hypot(v.x, v.y); };
+      const found = () => { if (lost) { clearTimeout(lost.t); lost = null; } };
+      const end = why => { found(); const was = id; id = null; far = 0; knob.style.transform = ""; v.x = 0; v.y = 0; if (was === null || was === "m" || !why) return;
+        const closed = why === "Explore closed or restarted", lift = why === "lifted";
+        back = closed ? null : { at: now(), lift, till: now() + (lift ? STICK_LIFT : STICK_AGAIN), held: now() - heldAt };
+        if (lift) { BS.stickLifts = (BS.stickLifts || 0) + 1; return; }
+        // (and, on Ash's phone, what the page did in the second before: Ash, 4 December 2026, "the phone cancelled the touch (0 other fingers down)
+        // (held 0.3 s)" with nothing found on a desktop. BS.pageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
+        note("let go: " + why, BS.pageClues ? BS.pageClues(1000) : ""); };
+      // the phone cancelled this thumb, or stopped listing it: hold on a moment for it to come back
+      const lose = (why, sure) => { if (lost && sure) lost.why = why; if (lost || !touching()) return; if (document.hidden) return end();  // (the app put away: not a drop)
+        const L = lost = { why, t0: now(), at: now(), left: STICK_KEEP, t: 0 };
+        const step = () => { if (lost !== L) return; const t = now(); L.left -= Math.min(t - L.at, 60); L.at = t; if (t - L.t0 > STICK_MOST) L.left = Math.min(L.left, 50);
+          if (document.hidden) end(); else if (L.left <= 0) end(L.why); else L.t = setTimeout(step, 40); };
+        L.t = setTimeout(step, 40); };
+      const near = (x, y) => Math.hypot(x - fx, y - fy) < STICK_NEAR, again = () => id === null && back && now() < back.till;
+      const take = (t, why) => { const fresh = id === null; found(); back = null; id = t.identifier; caught++; if (fresh) { v.x = v.y = 0; far = 0; } set(t); note("kept: " + why); return true; };
       // a new touch: is it this stick's thumb, given back? (true: it's taken, and nothing else should have it)
-      const claim = t => { if (id === null || id === "m") return false; if (t.identifier === id) return true;
-        if (!near(t.clientX, t.clientY) && !(lost && el.contains(t.target))) return false;
-        const was = lost; if (lost) { clearTimeout(lost.t); lost = null; } id = t.identifier; caught++; set(t);
-        if (v === F.stick) { (BS.stickLog ||= []).push({ why: was ? "caught after the phone cancelled it" : "caught as the phone swapped it", held: ((performance.now() - heldAt) / 1000).toFixed(1), at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); }
-        return true; };
+      const claim = t => { if (id === "m" || onBtn(t)) return false; const at = near(t.clientX, t.clientY);
+        if (lost && (at || el.contains(t.target))) return take(t, lost.why + ", then gave it back");
+        if (again() && at) return take(t, back.lift ? "the phone said it lifted, and it was still there" : "back after the stick had let go");
+        return false; };
+      // it ended, but is there already another touch down where it was? Then that's the thumb (the phone can send the new one first)
+      const swap = (e, why) => { const t = [...e.touches].find(q => q.identifier !== id && near(q.clientX, q.clientY) && !onBtn(q) && !F.joys.some(j => j.has(q.identifier))); return !!t && take(t, why); };
       const h = {
         // two fingers down at once can come in one event: take the one on this stick, not just the first
         touchstart: e => {
           if (id !== null) return;
           const t = [...e.changedTouches].find(q => el.contains(q.target));
           if (!t) return;
-          id = t.identifier; heldAt = performance.now(); set(t); tip.classList.add("dim");
+          const b = back; back = null; id = t.identifier; far = 0;
+          if (b?.lift && b.held > 500 && now() - b.at < 600) { heldAt = now() - b.held; note(`lifted, then pressed again ${Math.round(now() - b.at)} ms later`); }  // (perhaps a real lift: only a pattern of them says anything)
+          heldAt = now(); set(t); tip.classList.add("dim");
         },
         pointerdown: e => { if (e.pointerType !== "mouse") return; id = "m"; try { el.setPointerCapture(e.pointerId); } catch {} set(e); tip.classList.add("dim"); e.preventDefault(); },
         pointermove: e => { if (e.pointerType === "mouse" && id === "m") set(e); },
@@ -12405,15 +12429,20 @@ const handle = async (m, post) => {
       // for a moment (loading tiles, the traffic) it gave up and cancelled the finger: the stick went back to the middle
       // (Ash, 15 November 2026, in all three towns)
       Object.entries(h).forEach(([k, f]) => el.addEventListener(k, f, { passive: /^touch/.test(k) || BS_PASSIVE }));  // (and its mouse ones too, on a phone)
-      return { el, h, end, lose, claim, has: n => id !== null && id === n, drag: set, claims: (x, y) => id !== null && id !== "m" && near(x, y), held: () => id !== null, move: v === F.stick };
+      // (seen: is this thumb in the event's list of fingers? If it's back in it, it was never gone)
+      const seen = e => { if (!touching()) return; const mine = q => q.identifier === id;
+        if ([...e.touches].some(mine)) found(); else if (![...e.changedTouches].some(mine)) lose("the phone stopped listing the thumb without saying it lifted"); };
+      return { el, h, end, lose, claim, swap, seen, has: n => id !== null && id === n, drag: set, claims: (x, y) => (touching() || again()) && near(x, y), held: () => id !== null, move };
     });
     // each thumb's moves, lift and cancel, followed on the whole page by the touch's id (passive, in the capture phase, so nothing on the
     // page can hide them); and a new touch first offered to the sticks, in case it's a thumb the phone has just given back
+    const stickOver = (e, f) => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { f(j, t); break; } }, stickSeen = e => { for (const j of F.joys) j.seen(e); };
     F.stickDoc = {
-      touchstart: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.claim(t)) break; },
-      touchmove: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.drag(t); break; } },
-      touchend: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.end("lifted"); break; } },
-      touchcancel: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.lose(`the phone cancelled the touch (${e.touches.length} other finger${e.touches.length === 1 ? "" : "s"} down)`); break; } },
+      touchstart: e => { stickSeen(e); for (const t of e.changedTouches) for (const j of F.joys) if (j.claim(t)) break; },
+      touchmove: e => { stickSeen(e); stickOver(e, (j, t) => j.drag(t)); },
+      touchend: e => { stickSeen(e); stickOver(e, j => { if (!j.swap(e, "the phone said it lifted, with a touch still there")) j.end("lifted"); }); },
+      touchcancel: e => { stickSeen(e); stickOver(e, j => { const why = `the phone cancelled the touch (${e.touches.length} other finger${e.touches.length === 1 ? "" : "s"} down)`; if (!j.swap(e, why + ", with a new one already there")) j.lose(why, true); }); },
+      visibilitychange: () => { if (document.hidden) stickSend(); },
     };
     Object.entries(F.stickDoc).forEach(([k, f]) => document.addEventListener(k, f, { capture: true, passive: true }));
     { const jb = $("bsFvJoy"); let on = false; try { on = localStorage.getItem("an3d-fvjoy") === "1"; } catch {}
@@ -12942,7 +12971,7 @@ const handle = async (m, post) => {
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.removeEventListener(k, F.on[k])); canvas.removeEventListener("wheel", F.on.wheel); canvas.removeEventListener("contextmenu", F.on.ctxmenu); canvas.style.cursor = "";
     if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     for (const j of [...(F.joys || []), ...(F.uds || [])]) { j.end("Explore closed or restarted"); Object.entries(j.h).forEach(([k, f]) => j.el.removeEventListener(k, f)); }
-    if (F.stickDoc) Object.entries(F.stickDoc).forEach(([k, f]) => document.removeEventListener(k, f, true));
+    if (F.stickDoc) { Object.entries(F.stickDoc).forEach(([k, f]) => document.removeEventListener(k, f, true)); F.stickSend(); }
     if (F.noGesture) ["gesturestart", "gesturechange"].forEach(k => document.removeEventListener(k, F.noGesture));
     if (F.unzoom) { const U = F.unzoom; ["touchstart", "touchend", "touchcancel"].forEach(k => document.removeEventListener(k, U.fingers)); U.vv.removeEventListener("resize", U.vr); U.vv.removeEventListener("scroll", U.refit); U.stop(); }
     clearTimeout(F.tipT); BS.fly = null;
@@ -13393,6 +13422,7 @@ const handle = async (m, post) => {
   // posts a short note to ntfy and says so once the town's up. Nothing personal goes in it: the town, the version, how far it got and
   // when, the errors, phone or computer, the browser and the screen and memory size. Read the notes with
   // curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h"
+  // (the sticks' log comes the same way, k: "stick": stickSend)
   const CRASH_NTFY = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t";
   const exCrumb = (() => { let c = null, tick = 0; const put = () => { try { localStorage.setItem("an3d-crumb", JSON.stringify(c)); } catch {} };
     const err = m => { if (c && !c.clean && Date.now() - c.t0 < 60000 && c.err.length < 4) { c.err.push(String(m).slice(0, 160)); put(); } };
@@ -27294,6 +27324,7 @@ const handle = async (m, post) => {
     ["Angle parking outside The Nest", "From the bakery's tables to the church's driveway, noses in the way this side drives. It was a strip of lawn, then square bays from the surf shop on. Across the road there's grass between the kerb and the path, from Ray White up", -41.2, -371, 0.42, -0.12],
     ["A wave on The Local's wall", "The black tangle on the Hopetoun Street side is a breaking wave now, one of our own: the real wall's is its artist's", -30, -353, 3.03, 0.05],
     ["Eagles Nest's new lookout", "As it was rebuilt this year: the walkway climbs over the scrub between hardwood battens to a wide deck with a curved rail, facing the rock stack. Walk back along it to the lawns, the round of concrete with its seats, and the smaller lookout on the west side. The artwork and the new shelter aren't in it", -5187.6, 3659.6, -2.6, -0.04],
+    ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", -1620, -40.3, 1.440, -0.12],
     ["Eagles Nest car park", "Marked bays round an island of scrub, kerbs, and timber posts along the grass, where cars stood about anywhere", -5327.4, 3553.4, -2.3, -0.08],
     ["The RACV resort, up close", "The main building is here now, where there was only a paddock: two storeys of glass to the sea under a charcoal roof, orange boards on the side you arrive at, the wings of rooms with their balconies, and both car parks", -3728, 1330, 1.15, 0.06],
     ["The RACV's cabins, villas and playground", "Forty-two cabins and villas where they really stand, with decks and solar roofs, and the playground under its blue and yellow sails with the jumping pillow beside it", -4030, 1296, -0.75, 0.03],
@@ -27645,6 +27676,7 @@ const handle = async (m, post) => {
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", 5754.2, -13194.7, 0.292, -0.05],
+    ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", 390.5, 44.5, -2.486, -0.12],
     ["People have arms and legs", "Logan Central, round the council: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", 5754.2, -13194.7, 0.292, -0.05],
     ["No blue dot in Sky view", "Press Sky view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or On foot, still takes you back down to that spot", 5754.2, -13194.7, 0.292, -0.05],
     ["Link to this spot", "Tap Join a friend, then Link to this spot: it copies (or shares, on a phone) a link that opens the town right where you're standing, looking the same way. From Sky view it opens at the same height", 5754.2, -13194.7, 0.292, -0.05],
@@ -27856,6 +27888,7 @@ const handle = async (m, post) => {
     ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. Their player still stands where they left it. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -168.7, -278.9, 0.265, -0.05],
     ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
+    ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", -168.7, -278.9, 0.265, -0.05],
     ["People have arms and legs", "Beaudesert Road by the shops: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", -168.7, -278.9, 0.265, -0.05],
     ["No blue dot in Sky view", "Press Sky view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or On foot, still takes you back down to that spot", -168.7, -278.9, 0.265, -0.05],
@@ -65647,14 +65680,6 @@ float anNoise(vec2 p) {
             : "Memory: this browser doesn't report it (iPhone Safari doesn't). Open the same town on a computer in Chrome, Settings > Admin, to see it.")); }
         for (const g of A.gold) sec.append(btn(g, "bs-me-go"));
         // the daily tidy-up, now (it runs by itself at 4 am)
-        // the Move stick's "let go" note, off unless the joystick bug is back (Ash, 13 December 2026, "Hide the joystick dropped error note,
-        // bring it back if we get the joystick error"): the drops are still kept in BS.stickLog either way
-        { const on = () => { try { return localStorage.getItem("an-stick-notes") !== "0"; } catch { return true; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
-          const b = btn({ name: "", what: "Shows a note when the Move stick lets go of your thumb. Turn it on if the joystick bug comes back", run: () => {} }, "bs-me-go");
-          const label = () => { b.textContent = `Joystick notes: ${on() ? "on" : "off"}${n ? ` (${n} drop${n === 1 ? "" : "s"} this game)` : ""}`; };
-          b.onclick = () => { try { localStorage.setItem("an-stick-notes", on() ? "0" : "1"); } catch {} label();
-            toast(on() ? "Joystick notes on: you'll see a note if the Move stick lets go of your thumb." : "Joystick notes off.", 2600, true); };
-          label(); sec.append(b); }
         if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day, and to a car left out of sight for 5 minutes)",
           run: () => { const n = T.car.tidy(); toast(n ? `Put ${n} ride${n === 1 ? "" : "s"} back where ${n === 1 ? "it" : "they"} started.` : "Everything is already where it started.", 2600, true); } }, "bs-me-go"));
         // (New to check is at the top of Settings now: newsSec)
