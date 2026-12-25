@@ -9,7 +9,7 @@
 //
 // Every height is over Y, which is how high the camera in the street was. The land the front stands on is levelled to suit (tools/inverloch/inlet_land.py), and the parking bays and
 // their kerb are inverloch-lots.mjs's.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=8";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=9";
 
 export const Y = 12.4;
 // the plan, x east and z south: the cafe's porch, the wall with the long window, the entry, the right wing, the back
@@ -22,12 +22,12 @@ export const SLEEPERS = [[11.96, -270.38], [13.43, -270.12], [14.89, -269.85], [
 export const TABLES = [[12.99, -268.56], [15.45, -268.5], [14.54, -266.8], [16.4, -265.8]], POINT = [.469, -.883];
 // the deck: two steel frames the size of a 40 foot container, side by side in the parking bays. s along it from its west end, o out from its front to the road (minus is towards the footpath)
 export const DECK = line([8.14, -261.71], [18.3, -255]), DEEP = 4.7, JOIN = -2.35, D = (s, o) => DECK.at(s, o);
-export const deckBase = s => 9.6 - .046 * s;                       // (it lies on the bays, which fall to the east)
+let fall = .046; export const deckBase = s => 9.64 - fall * s;       // (it lies on the bays, which fall to the east: less on Medium and Low, whose ground is coarser, so `build` asks the ground)
 const ring = (a, b, c, d) => four(DECK, a, b, c, d);
 export const FLOOR = .32, WAYS = { end: [-DEEP + .2, JOIN - .15], path: [4.25, 5.35] };   // its floor over the asphalt, the way in at its west end (from o to o) and off the footpath (from s to s)
 export const STEPS = 5, PATH = [-6.85, -5.75];                       // steps up to the door, and the footpath, o to o
 // the kerb along the bays (its line, o at s: inverloch-lots.mjs's), let down at the ramp off the road from s to s, with its sides splayed that much further, and the drain with a lid on it
-export const KERB = s => -4.72 - .008 * (s + 6.5), RAMP = [-3.6, -1.35], SPLAY = .55, DRAIN = [18.5, 20.7];
+export const KERB = s => -4.72 - .008 * (s + 6.5), RAMP = [-3.6, -1.35], SPLAY = .55, DRAIN = [18.35, 20.45];
 export const gone = () => false;
 export const noPeople = (x, z) => inside(ring(-.4, 12.6, -DEEP - .2, .4), x, z) || inside(OUTLINE, x, z) || inside([D(-4.2, PATH[0]), D(9.4, PATH[0]), WING[0], ENTRY[0], BAY[1], BAY[0], PORCH[1]], x, z);
 // (what the model scatters along the front, and its own lane up the side, which is narrower than the drive: from under the bays' asphalt to under the car park's)
@@ -75,17 +75,15 @@ export function build(K, T, m) {
   T.kerbs?.leave?.([D(-16, -4.3), D(-3, -4.3), D(-3, -9), D(-16, -9)]);   // (the plan rounds the corners of the model's own lane there)
   // ==== the ground: the footpath, the drive up the side and where it crosses to the road, the way in to the cafe, the forecourt, and the pad by the way on to the deck
   { const P0 = line(...PORCH), [far, near] = PATH; K.lay("lawn", [D(-7.6, far - .02), D(-2.5, far - .02), [11.86, -271.9], [8.5, -274], [6.2, -274.7]]); K.lay("lawn", [D(9, far - .02), D(21.6, far - .02), D(21.6, -9.3), [20.2, -263.6]]);
-    // (the ground's picture is worn beside the drive and in the gap by the units next door, where the old lane and the bays' ends were)
-    K.lay("lawn", [[-.46, -273.23], [.82, -272.39], [1.6, -272.9], [2.7, -273.9], [3.3, -278], [6, -293.7], [4.4, -293.9], [-1.3, -295.8]]); // (in rows of small pieces: the land has a step 7 cm high along z = -254.4 there, the edge of the Glade's finer ground, and comes up through a big one)
-    { const x0 = z => z > -254.19 ? 29.05 + (z + 254.19) * 1.489 : z > -257.57 ? 29.05 - (z + 254.19) * .66 : 30.12 - (z + 258.15) * .1114, x1 = z => Math.max(34.5, Math.min(47, 34.5 + (z + 261.8) * 1.664)), Z = [-263.6, -260.6, -257.57, -254.42, -251.5, -248.6, -245.7, -242.4];
-      for (let j = 0; j + 1 < Z.length; j++) { const [a, b] = [Z[j], Z[j + 1]], n = Math.max(1, Math.round((x1((a + b) / 2) - x0((a + b) / 2)) / 3.2)), X = (z, i) => [x0(z) + (x1(z) - x0(z)) * i / n, z]; for (let i = 0; i < n; i++) K.lay("lawn", [X(a, i), X(b, i), X(b, i + 1), X(a, i + 1)]); } }
+    // (and beside the drive, where the ground's picture is worn from the old lane)
+    K.lay("lawn", [[-.46, -273.23], [.82, -272.39], [1.6, -272.9], [2.7, -273.9], [3.3, -278], [6, -293.7], [4.4, -293.9], [-1.3, -295.8]]);
     K.lay("concrete", [D(-11.72, near), D(21.6, near), D(21.6, far), D(-11.75, far)]);
     K.lay("concrete", [D(-11.75, far), D(-7.5, far), [6.13, -274.75], [9.43, -292.6], [9.4, -293.2], [5.5, -293.6], [2.75, -278.1], [2.25, -274.6]]); K.bank("concrete", D(-6.5, -4.7), D(-12, -4.6), 1.1, .1, [D(-11.7, near), D(-6.95, near)]);
     // between the kerb and the footpath: grass level with the kerb's top, then a short bank down to the path (the land's 30 cm under the kerb, so it lay out of sight in a ditch). `hv`: how high
     // over the land; `lip`: how far from the path the bank starts
-    { const back = s => KERB(s) - .205, [r0, r1] = RAMP, end = 21.6, dip = s => Math.min(1, Math.max(0, r0 - s, s - r1) / SPLAY), lip = near + .22, on = s => s < r0 - SPLAY || s > r1 + SPLAY, hv = (s, o) => .045 + ((on(s) ? .27 * Math.min(1, end - s) + .045 * Math.max(0, s - end + 1) : .135 + .135 * dip(s)) - .045) * Math.max(0, Math.min(1, (o - near) / ((on(s) ? lip : back(s)) - near)));
+    { const back = s => KERB(s) - .205, [r0, r1] = RAMP, end = 21.6, dip = s => Math.min(1, Math.max(0, r0 - s, s - r1) / SPLAY), lip = near + .22, on = s => s < r0 - SPLAY || s > r1 + SPLAY, hv = (s, o) => .045 + ((on(s) ? .27 * Math.min(1, end - s) + .045 * Math.max(0, s - end + 1) : .135 + .135 * dip(s)) - .045) * Math.max(0, Math.min(1, (o - near) / ((on(s) ? lip : back(s)) - near))) + (o > back(s) && on(s) ? .03 : 0);
       const top = (k, a, b, fa = a, fb = b) => { const at = (s, f) => s + (f - s) * (back(s) - lip) / (back(s) - near), la = D(at(a, fa), lip), lb = D(at(b, fb), lip); K.lay(k, [D(a, back(a)), D(b, back(b)), lb, la], .235); K.bank(k, la, lb, 1, .235, [D(fb, near), D(fa, near)]); }, P = (s, o, h) => { const [x, z] = D(s, o); return [x, ground(x, z) + h, z]; }, cover = (pts, hex) => { const at = pts.map(([s, o, h]) => [...D(s, o), h]); K.pave(at.map(q => q.slice(0, 2)), (x, z) => ground(x, z) + at.reduce((g, q) => Math.hypot(q[0] - x, q[1] - z) < .001 ? q[2] : g, 0), hex); }, PALE = 0xbcb9b0;
-      top("lawn", -6.42, r0 - SPLAY, -6.86, r0 + .18); top("lawn", r1 + SPLAY, 4.2, r1 - .02, 4.2); top("concrete", 4.2, 5.45); top("lawn", 5.45, end - 1); K.bank("lawn", D(end - 1, back(end)), D(end - .99, back(end)), 1, .235, [D(end, near), D(end - 1, near)]);
+      top("lawn", -6.42, r0 - SPLAY, -6.86, r0 + .18); top("lawn", r1 + SPLAY, 4.2, r1 - .02, 4.2); top("concrete", 4.2, 5.45); top("lawn", 5.45, end - 1); K.bank("lawn", D(end - 1, back(end)), D(end - 1, lip), 1, .235, [D(end, near), D(end - .02, near + .012)]); K.bank("lawn", D(end - 1, lip), D(end - .99, lip), 1, .235, [D(end, near), D(end - 1, near)]);
       // (the end of the kerb goes round to the path beside the drive)
       { const m = P(-6.47 - .43 * (back(-6.42) - lip) / (back(-6.42) - near), lip, .19); K.beam(P(-6.47, KERB(-6.5) - .05, .2), m, .06, 0xd9d4c9, .94, .1); K.beam(m, P(-6.9, near + .02, -.03), .06, 0xd9d4c9, .94, .1); }
       // the ramp, its two sides, and the ribbed white mat on it
@@ -94,7 +92,7 @@ export function build(K, T, m) {
       { const [a, b, c, d] = [-3.2, -1.75, -5.62, -4.88], q = [[a, d], [b, d], [b, c], [a, c]].map(([s, o]) => P(s, o, hv(s, o) + .035)); K.plate(q, 0xf0f0ec, { eave: DECK.u, t: .03, edge: 0xb9b9b4, under: 0x777777 }); }
       // the drain: a slot in the kerb's face under a concrete lid
       { const [a, b] = DRAIN; quad(solid, P(a + .1, KERB(a) + .012, .17), P(b - .1, KERB(b) + .012, .17), P(b - .1, KERB(b) + .002, .262), P(a + .1, KERB(a) + .002, .262), rgb(0x14171a)); cover([[a, back(a) - .01, .3], [b, back(b) - .01, .3], [b, lip + .01, .295], [a, lip + .01, .295]], 0x8f8d86); }
-      K.floor([D(-6.5, KERB(-6.5) - .05), D(end, KERB(end) - .05), D(end, near), D(-6.9, near)], (x, z) => { const [s, o] = DECK.from(x, z); return ground(x, z) + hv(s, o); }); }
+      K.floor([D(-6.5, KERB(-6.5)), D(end, KERB(end)), D(end, near), D(-6.9, near)], (x, z) => { const [s, o] = DECK.from(x, z); return ground(x, z) + hv(s, o); }); }
     // the joints in the footpath and along its back, and the white line round the bays the deck's in, which runs on to the kerb at an angle at each end
     for (const s of [-10.9, -9.2, -7.6, -6.05, -4.45, -2.78, -1.25, .35, 1.95, 3.55, 5.75, 7.35, 8.95, 10.55, 12.15, 13.75, 15.35, 16.95, 18.55, 20.15]) K.mark([D(s, far + .02), D(s, near - .02)], .022, 0x8e897d, .012); K.mark([D(-11.6, far), D(9.1, far)], .022, 0x8e897d, .012);
     K.mark([D(-.4, -4.5), D(-3.7, -.45), D(-.2, -.3)], .09, 0xe8e6da, .14); K.mark([D(12.3, .02), D(16.8, 0), D(20.3, -4.6)], .09, 0xe8e6da, .14); K.mark([D(13.7, -.08), D(17.1, -4.6)], .09, 0xe8e6da, .14);
@@ -109,7 +107,7 @@ export function build(K, T, m) {
     // (the low wall sweeps up to meet the corner)
     { const n = 8, C = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * Math.PI / 2; return [.62 * (1 - Math.cos(t)), -1.8 + .86 * (1 - Math.sin(t))]; }); for (let i = 0; i < n; i++) { const [a, b] = [C[i], C[i + 1]]; for (const o of [0, -.2]) quad(solid, F.X(a[0], o, -1.8), F.X(b[0], o, -1.8), F.X(b[0], o, b[1]), F.X(a[0], o, a[1]), rgb(SLATE)); quad(solid, F.X(a[0], 0, a[1]), F.X(b[0], 0, b[1]), F.X(b[0], -.2, b[1]), F.X(a[0], -.2, a[1]), rgb(SLATE, .9)); } }
     // three steps up, with a rail
-    const rise = (fl + .02 - (ground(...F.at(2.9, .15)) - Y)) / 3; for (let i = 1; i < 3; i++) F.box(2.34, 3.49, -.3 * i, -.3 * (i - 1) + (i === 1 ? .02 : 0), lo, fl - rise * (3 - i), STEP, 1 - i * .04); F.box(2.34, 3.49, -.62, -.6, lo, fl - .01, STEP, .9);
+    const rise = (fl + .02 - (ground(...F.at(2.9, .15)) - Y)) / 3; for (let i = 1; i < 3; i++) F.box(2.34, 3.49, -.3 * i, -.3 * (i - 1) + (i === 1 ? .02 : 0), lo, fl - rise * (3 - i), STEP, 1 - i * .04); F.box(2.34, 3.49, -.62, -.6, lo, fl - .01, STEP, .9); for (const u of [2.26, 3.496]) F.box(u, u + .074, -.625, -.15, lo, fl - .012, SLATE, .9);
     K.beam(F.X(3.4, .12, fl - rise * 2 + .72), F.X(3.4, -.85, fl + .95), .022, BLACK); for (const [o, h, d] of [[.1, fl - rise * 2 + .74, 1.4], [-.83, fl + .95, .95]]) F.box(3.38, 3.42, o - .02, o + .02, h - d, h, BLACK);
     K.pave(inn, Y + fl, 0x7f8183); K.floor(inn, Y + fl); K.floor(four(line(...PORCH), 2.34, 3.49, -.6, .02), (x, z) => { const [, o] = line(...PORCH).from(x, z); return Y + fl - rise * (o > -.3 ? 2 : 1); });
     // the wall behind it: a window, a light, a chalkboard, the door, and glass to the end
@@ -152,12 +150,12 @@ export function build(K, T, m) {
   { W.box(-.25, W.L, -.2, 0, .87, 1.68, SLATE); W.box(-.25, .41, -.2, 0, foot(W), .87, SLATE, .98); cap(W, [[-.25, 1.68], [W.L + .03, 1.68]]); W.box(.42, 1.92, .0, .12, .95, 1.55, 0x15181c); W.pic("dining", .44, 1.9, .97, 1.53, .135);
     const R = [[-.06, .8], [L - .02, .8], [L - .02, 1.6], [2.1, 2.42], [-.06, 1.6]]; F.skin("rib", BLACK, R, [], { o: .05 }); F.skin("rib", BLACK, R, [], { o: -.08 }); F.flat(CAP, -.06, L - .02, .74, .82, .07); quad(solid, F.X(-.06, .05, .8), F.X(L - .02, .05, .8), F.X(L - .02, -.08, .8), F.X(-.06, -.08, .8), rgb(BLACK)); F.skin("plain", 0x101317, Array.from({ length: 12 }, (_, i) => [2.1 + Math.cos(i * .5236) * .25, 1.62 + Math.sin(i * .5236) * .25]), [], { o: .065 }); for (const h of [1.52, 1.62, 1.72]) F.box(1.9, 2.3, .065, .085, h - .012, h + .012, 0x3f4853);
     K.gable(F, { u0: 0, u1: L, ur: 2.1, o0: -5.2, o1: .06, he0: 1.7, he1: 1.66, hr: 2.5, over: [.06, .1, 0], hex: 0xd7dad9, trim: CAP, under: 0x4b5561, gutter: null });
-    const inn = [W.at(.35, 0), corner, F.at(.9, 0), F.at(.9, .25), F.at(3.1, .25), F.at(3.1, 0), F.at(L + .02, 0), F.at(L + .28, -2.35), F.at(.3, -2.35)], B = on(F.at(.3, -2.3), F.at(L + .25, -2.3), Y); K.pave(inn, y1, 0x74787b); K.floor(inn, y1); K.ceil([W.at(.35, -.03), W.at(2.36, -.03), F.at(.12, -.09), F.at(L, -.09), F.at(L + .25, -2.28), F.at(.3, -2.28)], Y + .8, 0x5c5d59);
-    B.wall("plain", BLACK, [[-.1, fl - .2], [B.L, fl - .2], [B.L, .85], [-.1, .85]], [{ at: [.35, 2.55, fl + .02, .55], d: .08, glass: { ...DOORS, bar: 0x30363e, w: .07, cols: [.5], rows: [.42] } }]); for (const u of [1.36, 1.54]) B.box(u - .02, u + .02, .0, .05, -1.05, -.6, 0xb4b9ba); { const E = on(F.at(L + .26, -2.3), F.at(L + .02, -.05), Y); E.skin("plain", SLATE, [[0, fl - .2], [E.L, fl - .2], [E.L, .85], [0, .85]], [], { k: .6 }); E.box(.57, 1.41, .0, .03, -1.33, .43, 0x2c323a); E.pic("notice", .6, 1.38, -1.3, .4, .045); }
-    F.box(-.04, .1, -.1, .04, fl, .785, BLACK); F.box(3.66, 4.08, -.44, -.02, fl, .8, BLACK); K.wallIn(four(line(...ENTRY), 3.62, 4.12, -.5, -.02)); K.post(...F.at(.03, -.03), .1);
+    const inn = [W.at(.35, 0), corner, F.at(.9, 0), F.at(.9, .25), F.at(3.1, .25), F.at(3.1, 0), F.at(L + .02, 0), F.at(L + .28, -2.35), F.at(.3, -2.35)], B = on(F.at(.3, -2.3), F.at(L + .25, -2.3), Y); K.pave(inn, y1, 0x74787b); K.floor(inn, y1); K.ceil([W.at(.35, -.03), W.at(2.36, -.03), F.at(.12, -.09), F.at(L, -.09), F.at(L + .25, -2.28), F.at(.3, -2.28)], Y + .855, 0x5c5d59);
+    B.wall("plain", BLACK, [[-.1, fl - .2], [B.L, fl - .2], [B.L, .88], [-.1, .88]], [{ at: [.35, 2.55, fl + .02, .55], d: .08, glass: { ...DOORS, bar: 0x30363e, w: .07, cols: [.5], rows: [.42] } }]); for (const u of [1.36, 1.54]) B.box(u - .02, u + .02, .0, .05, -1.05, -.6, 0xb4b9ba); { const E = on(F.at(L + .26, -2.3), F.at(L + .02, -.05), Y); E.skin("plain", SLATE, [[0, fl - .2], [E.L, fl - .2], [E.L, .88], [0, .88]], [], { k: .6 }); E.box(.57, 1.41, .0, .03, -1.33, .43, 0x2c323a); E.pic("notice", .6, 1.38, -1.3, .4, .045); }
+    F.box(-.04, .1, -.1, .04, fl, .785, BLACK); F.box(3.66, 4.08, -.44, -.02, fl, .84, BLACK); K.wallIn(four(line(...ENTRY), 3.62, 4.12, -.5, -.02)); K.post(...F.at(.03, -.03), .1);
     { const [x, z] = F.at(3.5, -1.7); K.box([x, z], F.u, .95, .85, .36, Y + 2.05, 0xd9dcda); K.box([x + F.n[0] * .185, z + F.n[1] * .185], F.u, .62, .62, .02, Y + 2.16, 0x8f9698); } }
   // ==== the ramp up to it along the window, behind its wall of sleepers, and the pencil pine at the top
-  { const A = line(SLEEPERS[0], SLEEPERS[3]), y0 = ground(...SLEEPERS[0]) + .05, slope = (x, z) => y0 + (y1 - y0) * Math.max(0, Math.min(1, A.from(x, z)[0] / A.L)), top = [[16.49, -270.87], [17.6, -270.6], [17.33, -268.5]], bed = [SLEEPERS[4], SLEEPERS[5], SLEEPERS[6], F.at(.88, 0), corner, top[2]];
+  { const A = line(SLEEPERS[0], SLEEPERS[3]), y0 = Math.max(ground(...SLEEPERS[0]), ground(11.86, -271.93), ground(12.4, -271.9)) + .05, slope = (x, z) => y0 + (y1 - y0) * Math.max(0, Math.min(1, A.from(x, z)[0] / A.L)), top = [[16.49, -270.87], [17.6, -270.6], [17.33, -268.5]], bed = [SLEEPERS[4], SLEEPERS[5], SLEEPERS[6], F.at(.88, 0), corner, top[2]];
     K.pave([...SLEEPERS.slice(0, 4), top[0], [11.86, -271.93]], slope, 0x83878a); K.pave([SLEEPERS[3], SLEEPERS[4], top[2], top[1], top[0]], y1, 0x83878a); K.pave(bed, y1 - .02, 0x6d6a63); K.floor([...SLEEPERS.slice(0, 5), top[2], top[1], [11.86, -271.93]], slope); K.floor(bed, y1 - .02);
     const lift = SLEEPERS.map((p, i) => i < 3 ? slope(...p) + .1 : y1 + .1); for (let i = 0; i < 6; i++) sleepers(SLEEPERS[i], SLEEPERS[i + 1], lift[i], lift[i + 1]); sleepers(SLEEPERS[6], F.at(.9, .26), y1 + .1, y1 + .1);
     const rail = SLEEPERS.slice(0, 5).map(([x, z], i) => [x, lift[i] + .84, z]); rail.forEach((p, i) => { upright(p, .9); if (i) K.beam(rail[i - 1], p, .024, BLACK); });
@@ -193,6 +191,7 @@ export function build(K, T, m) {
     { const [x, z] = [12.67, -268.88], g = ground(x, z), roll = (a, b, r, s, k) => K.limb([x, g + a, z], [x, g + b, z], r, s, 0x31518c, k); K.bar(x, z, g, g + 2.75, .022, BLACK); roll(2.66, 2.4, .03, .15, 1.1); roll(2.4, 1.85, .15, .1, 1); K.limb([x, g + 1.85, z], [x, g + 1.76, z], .105, .105, 0xc9cfd4); roll(1.76, 1.22, .1, .18, .92); } }
 
   // ==== the deck: a flat steel frame with corners you could crane it by, boards to waist height, posts, rolled up blinds and an iron roof
+  fall = Math.min(.046, (9.64 - ground(...D(DECK.L, -1.2)) - .21) / DECK.L);
   { const X = (s, o, h) => { const [x, z] = D(s, o); return [x, deckBase(s) + h, z]; }, L = DECK.L, E = -DEEP, TOP = 2.56, WAIST = 1.07, mid = L / 2, w = .26;
     const bx = (s0, s1, o0, o1, h0, h1, hex, k = 1) => { const v = [X(s0, o1, h0), X(s1, o1, h0), X(s1, o0, h0), X(s0, o0, h0), X(s0, o1, h1), X(s1, o1, h1), X(s1, o0, h1), X(s0, o0, h1)], q = (a, b, c, d, t) => quad(solid, v[a], v[b], v[c], v[d], rgb(hex, k * t)); q(0, 1, 5, 4, 1); q(1, 2, 6, 5, .92); q(2, 3, 7, 6, .95); q(3, 0, 4, 7, .92); q(4, 5, 6, 7, 1.04); q(3, 2, 1, 0, .6); };
     // the frame: its rails, their pockets for a forklift, and the floor
@@ -220,6 +219,8 @@ export function build(K, T, m) {
     // two rows of tables, with room to walk past them on the footpath side
     for (const s of [2.05, 4.1, 7.2, 9.15, 11.05]) for (const o of [-1, -2.62]) { for (const b of [-.25, 0, .25]) bx(s - .87, s + .87, o + b - .117, o + b + .117, FLOOR + .7, FLOOR + .745, DARK, 1.05 + b * .3); for (const e of [-1, 1]) { bx(s - .87, s + .87, o + e * .66 - .12, o + e * .66 + .12, FLOOR + .42, FLOOR + .46, DARK); for (const a of [-.6, .6]) K.beam(X(s + a, o + e * .6, FLOOR), X(s + a, o + e * .2, FLOOR + .7), .035, DARK, .85); } for (const a of [-.6, .6]) bx(s + a - .03, s + a + .03, o - .74, o + .74, FLOOR + .33, FLOOR + .42, DARK, .85); }
     // you can walk in either way and sit down; its sides stop you
+    // (a steel plate over the gap between it and the kerb, at the way in off the footpath)
+    bx(WAYS.path[0] + .05, WAYS.path[1] - .05, E - .16, E + .155, FLOOR - .035, FLOOR + .012, STEEL, 1.2); K.floor(ring(...WAYS.path, E - .16, E + .05), (x, z) => deckBase(DECK.from(x, z)[0]) + FLOOR);
     K.floor(ring(.02, L - .02, E + .02, -.05), (x, z) => deckBase(DECK.from(x, z)[0]) + FLOOR); { const [a, b] = [WAYS.end[0], -3.64], p = X(-.15, (a + b) / 2, 0); K.box([p[0], p[2]], DECK.u, .28, .4, b - a, deckBase(0) + FLOOR / 2 - .37, STEEL); K.floor(ring(-.3, .02, a, b), () => deckBase(0) + FLOOR / 2 + .03); }
     for (const q of [[.02, L - .02, -.2, 0], [0, .14, WAYS.end[1], -.05], [0, .16, E, WAYS.end[0]], [L - .14, L, E, 0], [.14, WAYS.path[0], E, E + .14], [WAYS.path[1], L - .1, E, E + .14]]) K.wallIn(ring(...q)); }
 }
