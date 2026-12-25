@@ -14027,14 +14027,15 @@ const handle = async (m, post) => {
     // picture only its size is kept. In WebKit, which is Safari's engine and every other iPhone browser's, the page got to 2.2 GB while the town was built (tools/memory/README.md). It also
     // leaves less to send in the middle of a game. Nothing in Inverloch draws on a picture it's handed over: what changes is made as a new piece
     let quay = null; const weigh = g => { let n = g.index?.array?.byteLength || 0; for (const k in g.attributes) n += (g.attributes[k].data || g.attributes[k]).array?.byteLength || 0; return n; };
-    const letGo = () => { try { const { scene, camera, renderer } = cur.insides?.() || {}, last = scene?.children.at(-1); if (!exLoad || !renderer?.initTexture || last?.name !== "guest" || quay?.last === last) return;
+    const letGo = () => { if (!exLoad) { quay = null; return; }  // (you're playing: from here a piece goes to the graphics chip when you first look its way, as it always has)
+     try { const { scene, camera, renderer } = cur.insides?.() || {}, last = scene?.children.at(-1); if (!renderer?.initTexture || last?.name !== "guest" || quay?.last === last) return;
       const wait = o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) { quay.all.children.push(o); quay.bytes += weigh(o.geometry); } };
-      if (quay?.scene !== scene) { quay = { scene, bytes: 0, all: new scene.constructor(), eye: camera.clone() }; quay.all.matrixWorldAutoUpdate = false; scene.traverse(o => { if (!quay.all.overrideMaterial && o.material?.isMeshBasicMaterial) quay.all.overrideMaterial = new o.material.constructor(); }); for (const g of scene.children) if (g !== last) g.traverseVisible(wait); }
+      if (quay?.scene !== scene) { quay = { scene, bytes: 0, all: new scene.constructor(), eye: camera.clone() }; quay.all.matrixWorldAutoUpdate = false; scene.traverse(o => { if (!quay.all.overrideMaterial && o.material?.isMeshBasicMaterial) quay.all.overrideMaterial = Object.assign(new o.material.constructor(), { colorWrite: false, depthWrite: false }); }); for (const g of scene.children) if (g !== last) g.traverseVisible(wait); }
       quay.last = last; last.traverseVisible(wait);
       for (const o of last.children) for (const t of [o.material?.map, o.material?.emissiveMap]) { const c = t?.source?.data; if (!(c instanceof HTMLCanvasElement) || !c.width || !c.height) continue;
         renderer.initTexture(t); t.source.data = { width: c.width, height: c.height }; Object.defineProperty(t, "needsUpdate", { configurable: true, set() { console.warn("Town model: this picture was let go of once it was drawn"); } }); }
-      if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled); for (const o of far) o.frustumCulled = false;
-      try { renderer.render(quay.all, quay.eye); } finally { for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
+      if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; renderer.autoClear = false;
+      try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
     } catch (e) { console.warn("Town model: a piece could not be handed over early", e); } };
     // Ordinary native cars use their surveyed home position as a stable identity across presets.
     const driven = cfg.place === "inv" ? new Map() : null;
