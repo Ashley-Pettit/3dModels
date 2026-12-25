@@ -75,10 +75,11 @@ export const SHOPS = [
   { n: "Framed Inverloch", k: "Picture framing", a: "Shop K, 10 A'Beckett Street", p: "0409 809 855", t: "By appointment.", w: "https://www.framedinverloch.com/", s: "guide", f: [-111.8, -392.4, -102.8, -390.9] },
   { n: "FoodWorks", k: "Supermarket", as: "groceries food milk bread", a: "10-12 Reilly Street", p: "03 5674 1482", h: "Mo-Sa 07:30-19:30; Su 07:30-19:00", w: "https://inverloch-shop.foodworks.com.au/", s: "own", f: [[-96.6, -439.8, -143.7, -445.3], [-143.7, -445.3, -140.1, -476.1]] },
   // Ramsey Boulevard and The Esplanade
-  { n: "Hotondo Homes", k: "Home builder", a: "2 Ramsey Boulevard", w: "https://www.hotondo.com.au/home-builders/inverloch-leongatha/", f: [-93.1, -297.8, -97.2, -291.4] },
-  { n: "Paradise Pizza", k: "Pizza and pasta", a: "2A Ramsey Boulevard", p: "03 5674 6995", s: "motel", f: [-97.2, -291.4, -101.9, -283.9] },
-  { n: "Inverloch Fish & Chips", k: "Fish and chips", a: "4 Ramsey Boulevard", p: "03 5674 1175", h: "Mo-Su 11:00-20:30", w: "https://www.inverlochfishchips.com/", s: "bass", f: [-101.9, -283.9, -108.3, -274.0] },
-  { n: "MK Thai", k: "Thai restaurant", a: "4A Ramsey Boulevard", p: "03 5674 2515", t: "Its website has today's hours.", w: "https://mkthai.lifeintouch.net/", s: "guide", f: [-108.3, -274.0, -113.3, -266.2] },
+  { n: "Paradise Pizza", k: "Pizza and pasta", a: "2A Ramsey Boulevard", p: "03 5674 6995", s: "motel", f: [-93.1, -297.8, -97.6, -290.8] },
+  // (the model had Hotondo Homes here. Street View of October 2025 and the spa's own website both have it at number 2)
+  { n: "Mind Body Day Spa", k: "Massage, facials and beauty", as: "massage beauty skin hotondo", a: "2 Ramsey Boulevard", p: "03 5674 2413", h: "Mo 09:00-17:30; Tu 09:00-16:00; We 09:00-17:30; Th-Fr 09:00-18:30; Sa 09:30-17:00", t: "Some listings give shorter hours, so ring first.", w: "https://www.mindbodydayspa.com.au/", s: "own", on: "25 December 2026", f: [-97.6, -290.8, -103.7, -281.3] },
+  { n: "Inverloch Fish & Chips", k: "Fish and chips", a: "4 Ramsey Boulevard", p: "03 5674 1175", h: "Mo-Su 11:00-20:30", w: "https://www.inverlochfishchips.com/", s: "bass", f: [-103.7, -281.3, -109.9, -271.5] },
+  { n: "MK Thai", k: "Thai restaurant", a: "4A Ramsey Boulevard", p: "03 5674 2515", t: "Its website has today's hours.", w: "https://mkthai.lifeintouch.net/", s: "guide", f: [-109.9, -271.5, -113.3, -266.2] },
   { n: "Beach Box Cafe", k: "Cafe", as: "coffee breakfast", a: "6A Ramsey Boulevard", p: "03 5674 2679", s: "local", f: [-121.4, -257.0, -122.6, -250.8] },
   { n: "Bunurong Environment Centre", k: "Shell museum, dinosaur fossils and shop", a: "1 Ramsey Boulevard", p: "03 5674 3738", h: "Mo-Su 10:00-16:00", ph: ["Christmas Day", "Boxing Day"], shut: 8, t: "Shut in August.", w: "https://www.sgcs.org.au/our-centre", s: "own",
     f: [[-82.6, -275.3, -54.6, -255.4], [-90.5, -264.2, -82.6, -275.3], [-77.3, -254.8, -90.5, -264.2]] },

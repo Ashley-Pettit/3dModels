@@ -7030,6 +7030,21 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
 
+## Inverloch: Ramsey Boulevard's shops and the Espy's signs (25 December 2026)
+
+Ash, with a picture of the row: "Redo these shops", and of the pub: "I don't like the position of the espy sign, I can't read it. Is this like this in reality?" It wasn't.
+
+- **What's there** (Google Street View, October 2025, looked at and drawn by hand): from the pub south, Paradise Pizza, Mind Body Day Spa, Inverloch Fish & Chips and MK Thai. One long low building
+  with a charcoal brick parapet and one pale green verandah. Hotondo Homes isn't there now: the day spa gives 2 Ramsey Boulevard on its own website, so it has that place in `inverloch-shops.mjs` too.
+- **The hotel's side** is a plain cream wall, mustard at the foot, two storeys for 20 m and then one, with the sports bar's gabled porch next to the shops. The green verandah with "Esplanade Hotel
+  Bistro" and "Sports Bar TAB" on it was made up. Its own sign is on A'Beckett Street, standing over the porch, square to the street. The model's was flat on the wall behind the porch's roof.
+- `inverloch-ramsey.mjs`, one of the places in `inverloch-rods-list.mjs`. `globalThis.anOwnRamsey` takes out the first of `ROWS`, the flat sign and the model's awning posts along there. If the
+  module can't load, the old row stays.
+- **The model draws its own window displays 11 cm out from its walls,** so the shops' fronts stand 24 cm off it and the hotel's 36 cm (its wall runs up to 10 cm out of line with the shops').
+- **Estimated:** where each shop starts and stops (about half a metre), heights (about 20 cm), and the sizes of the signs. The tables outside the fish shop are nearer the windows than they are in life,
+  because the model's footpath is narrower. No logos, crests or artwork.
+- Its signs are on the second picture, with the bottle shop's.
+
 ## Who made the artworks (25 December 2026)
 
 Ash: "Are the pictures by the rotary clock the real ones? Can we legally add the real ones? If clicked within 2m please show the artists name", then "If any artwork around moorooka is
