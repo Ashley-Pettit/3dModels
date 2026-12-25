@@ -20941,13 +20941,13 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=16", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=17", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=14" : "moorooka-shops.mjs?v=9", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=15" : "moorooka-shops.mjs?v=9", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21000,12 +21000,12 @@ const handle = async (m, post) => {
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
-    const williams = inv ? import(new URL("inverloch-williams.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
+    const williams = inv ? import(new URL("inverloch-williams.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
     const working = inv ? import(new URL("inverloch-estate.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=13", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -27146,6 +27146,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Inverloch Childcare, off Rod's photos", "Williams Street: the brick room with its steep roof, the porch with the name and the painted hands, the front yard with its fort and cubby bits, and the path in between the fence and the garden. It was a plain box", -33.5, -481.5, 1.958, 0.06],
+    ["The childcare centre's car park and play area", "The crossing to the gate, the marked bays, bins behind the brick, and the big covered play area at the far end with a boat, swings and stepping stones", -60, -494, 2.279, -0.02],
+    ["Gelato Alley, down the side of the cafe", "The south end of the Invy Cafe: the pale blue wall, the red gelato sign, the way in to Gelato Alley and the block building behind", -37.4, -469.6, 2.453, .08],
+    ["The vacant block next to the cafe", "Temporary fence on its concrete feet, gravel, and two white containers at the back, where there was a lawn", -35, -433, 1.068, 0],
     ["Footy and netball rest when you're away", "They're played and drawn within 180 m of the reserve now, not 260, and stop while you're on A'Beckett Street or high above. From here they're on; walk up to the shops and back and they carry on where they were", -190, -440, .9, -.05],
     ["Parked cars, simpler inside", "Each row of seats is one bench behind the glass, and what you couldn't see of the tyres is gone: over a third less trim to draw. Outside, and in any car you drive, they're the same", -143.5, -430.5, -.588, -.05],
     ["Less drawn for shadows", "Pickets, wires, handles and paving throw no shadow of their own now: a quarter less to draw for shadows round the shops. Walls, posts, awnings, trees and cars still do. The fence here used to leave faint stripes on the grass", -46, -300, 4.4, -.05],
@@ -27286,7 +27290,7 @@ const handle = async (m, post) => {
     ["Williams Street: A Slice of Paradise Bakery", "Red brick under a black iron verandah that curls down at the front, the black board with the arch in it on top, blue screens round the tables. Tap any shop on the street for who it is", -42.5, -368.6, 1.42, 0.06],
     ["The Nest, and Sunni Rae in it", "1A Williams Street, new in October 2026 on the empty lot between the bakery and the surf shop: timber hoods with round ends, the white awning, Sunni Rae's pink letters. From one photo of its front, so the back and the far shop are plain. Serious Surf Stuff beside it has its climbing roof, orange wall and sign up on a frame", -42.0, -385.6, 1.6, 0.1],
     ["Williams Street's east side, redrawn", "From the left: 12 (brown brick, green roof, two gables), 10 (Blue Salt Jewellers up top, Zen Nails and the You Project below), Inverloch Fishing and Outdoors, Gather & Devour, and Ray White's navy gable. You can walk up onto the decks", -42.0, -398.5, -1.78, 0.05],
-    ["The Invy Cafe, out on the footpath", "9 Williams Street: brick and red timber under the deep black Cafe sign, where it really stands. It was a grey box set back on the lawn", -36.2, -457.5, 1.6, 0.08],
+    ["The Invy Cafe, out on the footpath", "9 Williams Street: brick and red timber under the deep black Cafe sign, where it really stands. It was a grey box set back on the lawn", -33.6, -455.5, 1.268, 0.1],
     ["The bank, the vet and the Chutney Bar", "14 to 16 Williams Street: each shop with its own board, and the Red Cross op shop round the corner of High Street", -27.5, -470.5, -1.5, 0.08],
     ["Market day: all 65 stalls", "From the top of the Esplanade steps: go down, press the yellow button, and a stall goes up on every one of the Lions' 65 sites. The steps, the wooden stairs, both picnic shelters, the path by site 63 and two trees moved to where the Lions' drone photo has them, and the bank moved about 8 m with them, so the steps climb it", 11.2, -221.0, -2.959, -0.2],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -78.9, -294.7, 2.522, -0.2],
@@ -60964,11 +60968,12 @@ const handle = async (m, post) => {
       [[-49.13,-412.25,.36],[-52.1,-412.65,.14]],
       [[-48.6,-416.4,.36],[-51.54,-416.8,.13]],
       [[-46.75,-430.3,.20],[-49.2,-430.6,.12]],
-      [[-45.4,-440.1,.13],[-47.55,-440.38,.105]],
-      [[-43.85,-451.8,.13],[-45.99,-452.1,.11]],
-      [[-41.9,-466.7,.18],[-46.1,-467.27,.12]],
-      [[-40.05,-479.2,.18],[-44.4,-479.85,.12]],
-      [[-38.65,-488.3,.125],[-40.56,-488.6,.12]]];
+      // (past the empty block, the cafe and the childcare centre's fence, which all stand on one line: Rod's photos, 24 December 2026. It ran 4 m further back, through their yard)
+      [[-40.1,-441.04,.15],[-41.98,-441.27,.12]],
+      [[-38.88,-451.07,.15],[-40.76,-451.3,.12]],
+      [[-37.41,-463.13,.15],[-39.3,-463.36,.12]],
+      [[-35.76,-476.78,.15],[-37.64,-477,.12]],
+      [[-35.03,-482.74,.125],[-36.92,-482.97,.12]]];
     front(west.slice(0,6).map(([p]) => [p[0],p[1],p[2]-.09,.09]),west.slice(0,6).map(([,q]) => q));
     pave(west.slice(5),kerb);
     bays([-51.75,-372.65,.21],[-46.5,-372.2,.30],[-51.55,-393.6,.27],[-45.41,-392.72,.31],6,-.13,[[0,0xe4e6e5],[1,0x3b4a5c],[3,0x8b2f2a],[4,0xb9bfc3]],
@@ -61054,7 +61059,7 @@ const handle = async (m, post) => {
         pave([[-1,1].map(k=>point(k*w/2,side*.72,.126)),[l,r]],0,apron,8);
       }
     };
-    run([[-39.61,-488.43,.122],[-36.37,-510],[-31.72,-541],[-27.23,-570.5],[-26.7,-575],[-26.3,-585.92,.19]],
+    run([[-34.85,-492.1,.124],[-35.6,-503],[-36.37,-510],[-31.72,-541],[-27.23,-570.5],[-26.7,-575],[-26.3,-585.92,.19]],
         [[514,1,4],[542,1],[557,1,5],[575,1,6]]);
     // Widen the walking surface to the recessed frontage under the verandah. Its two
     // posts would otherwise sit in the middle of a narrow path with grass behind them.
@@ -61064,12 +61069,9 @@ const handle = async (m, post) => {
     path([[-32.14,-542,.115],[-39.1,-542.82,.065]],1.45);
     path([[-29.8,-557,.115],[-35.08,-557.74,.065]],1.45);
     // Off-street parking beside the shops. The through path crosses the concrete entrance.
-    bays([-57.8,-495.57,.07],[-52.23,-494.73,.069],[-59.09,-487.43,.07],[-53.52,-486.59,.069],3,0);
-    pave([[[-52.23,-494.73,.07],[-53.52,-486.59,.069]],
-          [[-43.92,-493.45,.075],[-45.03,-486.84,.075]],
-          [[-39.76,-491.48,.115],[-40.33,-487.07,.115]]],0,apron,5);
-    pave([[[-39.76,-491.48,.115],[-40.33,-487.07,.115]],
-          [[-32,-490.49,.31],[-32.61,-485.9,.31]]],0,apron,6);
+    // (the childcare centre's car park behind it is inverloch-childcare.mjs's)
+    pave([[[-35.73,-492.69,.115],[-36.92,-482.97,.115]],
+          [[-31.86,-492.2,.31],[-33.05,-482.5,.31]]],0,apron,6);
     run([[-14.5,-490.42,.12],[-11.58,-510],[-6.96,-541],[-2.5,-570.5],[2.1,-586.5],[4,-592],[5.4,-595],[8,-597.2],[11.9,-598.7],[14.8,-603.02,.245]],
         [[500,-1,4.6],[521,-1],[542,-1],[561,-1],[579,-1]]);
     // Paths turn outside the roundabout. Finish each ramp at its own kerb, never across a lane.
@@ -69646,7 +69648,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=43f37b1f").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=4f317694").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
