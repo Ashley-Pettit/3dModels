@@ -65,7 +65,7 @@ export const PLACES = [
   p(SPORT, "The netball courts", "Salisbury Recreation Reserve", 1205, 1540, [1180, 1513.5, 3.14], "netball southern districts russ hall park sports ground"),
 
   p(COMM, "Moorooka State School", "Sherley Street, heritage listed", -203.6, 131.6, [-213.5, 110, -2.71], "primary school"),
-  p(COMM, "St Brendan's School", "Catholic primary, 17 Hawtree Street", -650, 317.1, [-627, 318, 1.53], "primary school catholic saint brendans", { is: ["st brendan's primary school"] }),
+  p(COMM, "St Brendan's School", "Catholic primary school until the end of 2026, 17 Hawtree Street", -650, 317.1, [-627, 318, 1.53], "primary school catholic saint brendans", { is: ["st brendan's primary school"] }),
   p(COMM, "C&K Moorooka Kindergarten", "Behind the state school, Blomfield Street", -161.4, 399.5, [-149, 407.4, 0.59], "kindy kinder preschool c and k", { is: ["c&k moorooka"] }),
   p(COMM, "Moorooka Community Centre", "Hall and meeting room for hire, 40 Gainsborough Street", -487, 90, [-488.5, 67, -3.08], "public hall classes"),
   p(COMM, "The Clubhouse Moorooka", "Lawn bowls, cafe and bar, 76 Koala Road", 212, -365, [207.3, -358.8, -0.41], "bowls club bowling green bean on the green coffee trivia bingo community club"),

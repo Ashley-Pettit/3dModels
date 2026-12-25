@@ -203,10 +203,7 @@ has broken three times. Before any change that touches Explore's input, loading 
     and the news render all skip while `BS.fly` is set.
   - *Don't move or rescale the game sheet while a finger is down.* #434's zoom fit did, and came out with #557; it came back in #561
     fitting only once every finger is up (without it an iPhone that zooms in anyway stays zoomed: "Regression? Zoom issue").
-  - *The Move stick says why it let go* (#558): `BS.stickLog` for everyone, and a toast for Ash only when Settings > Admin > Joystick
-    notes is on (off from 13 December 2026: "Hide the joystick dropped error note, bring it back if we get the joystick error. Sometimes
-    it shows when there is no problem"; it's `localStorage` "an-stick-notes"). When Ash reports a drop, ask him to turn it on, then ask what
-    it says: "the phone cancelled the touch" means the browser took the touch (look for page scrolling, viewport or layout
+  - *The Move stick says why it let go* (#558): `BS.stickLog` for everyone, posted to the log since 23 December 2026 (below). The toast and its switch are gone. In the log: "the phone cancelled the touch" means the browser took the touch (look for page scrolling, viewport or layout
     changes under the thumb); "Explore closed or restarted" means `bsFlyOff` ran mid-game.
   - Music that decodes in the middle of a fight (#446) is still a suspect for lag; decode it before the fight starts.
 - **7 December 2026: an iPhone can cancel a thumb that's still down and give it straight back as a new touch.** Ash, with nothing
@@ -275,8 +272,30 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
   21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
   if the stick drops, take this out first.**
+- **23 December 2026, night: the sticks go by the fingers really on the glass, and drops go to a log, not the screen.** Ash asked why all three
+  towns break at once (they're one app: the stick code is the same in every page, so a change to one town's own model can't be the whole cause when all
+  three drop), then, given three gaps found in the code: "Do this. 1-3 but don't notify me. Just backend logs". Keep these:
+  - *Each touch event's own list (`e.touches`) has the say.* A thumb the phone says has lifted, or cancels, is kept if another touch is already
+    where it was, or lands there within 0.15 s of a lift (1.5 s of a cancel). One missing from the list with no message is waited for, then let go.
+  - *A second finger beside a held thumb doesn't take the stick.* It did: when that finger lifted, the stick let go under the thumb, with nothing in the log.
+  - *The 0.4 s wait counts a frozen page as 60 ms*, so the touch waiting behind the freeze is read before the stick gives up.
+  - *No toast, and no Joystick notes switch.* `BS.stickLog` has both sticks' drops and catches. They're posted beside the crash notes as `k: "stick"`,
+    only when the app is put away or Explore closes, never mid-game, and kept 24 hours. When Ash reports a drop, read them first (don't ask him to):
+    `curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h" | grep stick`
+  - `node tools/sticks/real-fingers.js` plays each of these to the code (no build needed). It doesn't show that an iPhone holds the stick.
+  **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
 - **24 December 2026: getting round 1 Albatross Drive, by itself** (Inverloch only: `bsGoVia`, `bsToDoor`, `bsHouseLens`, and `T.openHouse.tap` in `clickGo`). It touches how a tap walks you and
   how walls stop you, but only in and round that house, and adds no listener, fetch or DOM change. **Not confirmed on his iPhone yet: if the stick drops in Inverloch, take this out first.**
+- **25 December 2026: "Inverloch joystick bug near footy oval and scout campfire"** (live then: `7fc3f01`). Looked at in Chrome and Safari's engine at phone size, walking through both with
+  the stick held: it never let go, so the cause isn't known. What only those two places share is that morning's players and scouts (#1526, #1619) and their sounds (#1628), all light (about 0.5 ms and
+  0.1 ms a frame). Settings, Time and graphics, Town sounds switches the sounds off on the phone, so try that before taking code out. Not it: the parked car you pass being swapped for a close-up
+  one (`selectCabin`) builds a shader under a held thumb, but the main street does it ten times in 40 m and the oval not once.
+- **25 December 2026: a phone doesn't keep a second copy of what the app adds to Moorooka and Logan** ([#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647), live as
+  [`1ab74cc`](https://github.com/Ashley-Pettit/3dModels/commit/1ab74cc)). It goes behind the loading screen, and nothing's loaded, drawn or let go of once you're playing. But it's about memory on a phone, as 14 December's were.
+  **Not confirmed on his iPhone yet: if the stick drops in Moorooka or Logan, take this out first.**
+- **25 December 2026: Inverloch opens with less memory** ([#1652](https://github.com/Ashley-Pettit/3dModels/pull/1652)), for the crashes while it loads. Shapes and sign pictures go to the graphics chip behind the loading
+  screen and are let go of there, where they used to go as you first looked their way, in the middle of a game. Nothing's sent early or let go of once you're playing, and no listener or timer changed. It went live minutes after the
+  sticks' own change (#1502), so: **not confirmed on his iPhone yet. If a stick drops in Inverloch and not in Moorooka, take this out first; if it drops in both, #1502.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

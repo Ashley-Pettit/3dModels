@@ -6613,7 +6613,11 @@ Ash's plan, Job 7: "Shop cards with hours and phone numbers". 53 more cards fill
 - **Two of a name:** `BP@810` and `BP@1129`, `7-Eleven@841` and `7-Eleven@642`. The Woodworkers Company's showroom is `The Woodworkers Company@1095`, and its factory at 11 Baldock Street still has a card of its own with no hours.
 - **Kingz's plate** hangs on the right-hand door, clear of the OPEN sign: it's the fourth number in the shop's line in `SHOPS` (`moorooka-strip.mjs`), which is only for the plate.
 - **Dinder Kitchen's plate** can only be seen from close up. The next building is about 2.6 m away across Moorvale Lane, so a picture from further back is taken from inside it.
-- **Closed or moved, by their own pages.** The signs weren't touched, and the cards say so: St Brendan's School shut at the end of the 2026 school year, The Cleo Collective's web address goes to Cleo Hairdressing at 49, and Print Systems gives an address in Coopers Plains.
+- **Closed or moved, by their own pages.** St Brendan's School shut at the end of the 2026 school year, and Print Systems gives an address in Coopers Plains. Ash said yes to taking those two down (25 December
+  2026), so their signs, tags and cards are gone, and 172 Evans Road has no name on it. That makes 170 of 355 shops with details.
+- **Cleo is one business with two signs, and both stay.** The Cleo Collective's web address goes to Cleo Hairdressing, whose own page gives Shop 1/49, so it was put to Ash as having moved there, and he said yes to
+  taking the sign at the chemist's down. But Street View has both signs up in September 2026, his own photos, sent on 16 November, have the one at the chemist's, and Fresha lists The Cleo Collective at
+  2/116 with the same phone number, and another business at 1/49. So it wasn't taken down. Which one it works from isn't known: go and look.
 - **Look again after 2 January 2027.** Domino's, both post offices, Bugsy's, Red Rooster and Goodlife were showing Christmas week's hours, so their cards only have the ordinary days. The Woodworkers Company and WoodworkersXS have their Christmas hours in PDFs, which weren't opened.
 - **Still blank: 185.** 40 are on Beaudesert Road and have no page of their own that a search finds (the small grocers, barbers and takeaways): somebody could ask them. 18 have a page that was down, turned the browser away, wasn't theirs or had nothing to add; they're named in the pull request. 127 haven't been looked for.
 
@@ -6920,8 +6924,10 @@ the church's porch, and up the drive or round the south side to the car park.
   Hawtree Street, May 2024, the ground in the photos laid out flat. There's nothing newer, and Ash said "Yes if nothing better" to using it. Roofs, and what stands
   where: satellite pictures of 25 September and 17 November 2025, which win where the two differ. The church's front should be good to 0.2 m, the piers to 0.3 m, and the
   drive, 20 m off in the photo, to about a metre.
-- **At the school, only what a passer-by sees:** its name in plain letters, no crest, logo or motto, no notices, nothing about gates or times. Behind the front it's
+- **At the school, only what a passer-by sees:** no crest, logo or motto, no notices, nothing about gates or times. Behind the front it's
   plain boxes under the right roofs.
+- **The school's name came down** on 25 December 2026: the school closed at the end of the 2026 school year (Brisbane Catholic Education's page), and Ash said yes to taking its signs down. It was on the
+  white wall and on the panel by the gate, with a name tag and a card. The place stays in Go to, which says it was a school until then. The church keeps its sign.
 - **The church's name.** `MOO_FRONTS` had 27 Hawtree Street as the Moorooka Presbyterian Church, off a sign in Street View. The building is St Brendan's: GCatholic.org's
   entry (updated 9 November 2026) and the council's heritage list both give that address. Moorooka Presbyterian meets in it, as `moorooka-gps.mjs` says. So the name tag
   says St Brendan's now, and the church is in Jump to.
@@ -7129,6 +7135,52 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
 - **Cafes:** no mural with a named artist was found on one in Moorooka. If there is one, put it in `MOOROOKA`.
 - Tests: `tools/test-inverloch-artworks.mjs`, `tools/test-inverloch-moorooka-boxes.mjs`.
 
+## Inverloch: opening with less memory (25 December 2026)
+
+Ash: "crash during load on iOS". His iPhone sent ten crash notes between 7:45 am and 12:45 pm that day, as Inverloch opened on Ultra standard, High and Medium, in Safari and in Edge. No error and no lost graphics: the page ran out of
+memory. Weighed on Ultra standard at phone size with the graphics left out, as an iPhone keeps those in another process (`node tools/memory/opening.cjs`, the middle of three):
+
+| | before | now |
+|---|---:|---:|
+| the most, just before you're in | 2,432 MB | 1,998 MB |
+| 15 s after | 1,341 | 1,082 |
+
+What's really in use as the last pieces go in, after a forced clean-up in Chrome, went from 470 MB to 240. An iPhone's browser clears up late, so the most comes down by less than that.
+
+**What's using it**, once you're in, at phone size on Ultra standard, in MB (Chrome, which can say what's what):
+
+| | before | now |
+|---|---:|---:|
+| in the page: JavaScript | 235 | 152 |
+| in the page: lists of numbers, mostly shapes | 280 | 120 |
+| pictures drawn for signs | 119 | 35 |
+| on the graphics chip: pictures | 207 | 242 |
+| on the graphics chip: shapes | 89 | 201 |
+| all of it | 930 | 750 |
+
+The shapes on the graphics chip are the whole town's now, not only what you'd looked at: before, they went across as you turned round, and got to about the same once you'd walked the town.
+
+**Nothing grows as you play.** Four laps of the town on foot, past everything: JavaScript 151 MB then 154, and every other figure the same after the first lap. Started again four times in the same page, the old town
+goes each time (`reopen.cjs`). **One thing does stay:** leave Inverloch with the X and it's kept until you open another town. That was so before this too (1,179 MB then and 825 now, in Chrome on Medium, picking the next one).
+
+**What it was.** All of it was finished with, and all of it was kept:
+
+- **A second copy of every piece** (`log` in `townModelPair`), so it could be laid again in a sharper town: 76 MB of shapes, and the signs' pictures. Inverloch on a phone never makes a second town, nor does a level that's
+  fixed (`single`), so nothing's kept there now. A computer on Auto still keeps it and still swaps up to High.
+- **The lists the places were gathered in**, about 70 MB: `inverloch-kit.mjs` (43 with Safari's engine), streets, A'Beckett Street's top end, the estate, the Post Office corner, Williams Street and the open house empty theirs now.
+- **Shapes and pictures the graphics chip already had, or hadn't been sent yet.** The model lets go of a shape's lists when it's first drawn, so what's behind you kept its own, about 95 MB. Now, while the loading screen's up,
+  each piece is sent as it's added (`letGo`): shapes about 8 MB at a time, in a pass that paints nothing, and a sign's picture as it comes, with only its size kept (120 MB).
+
+**Keep in mind**
+
+- **Nothing's sent early once the loading screen's gone.** From then on a piece goes when you first look its way, as before: nothing heavy in the middle of a game.
+- **Don't draw on a picture you've handed over.** Make a new piece. Setting `needsUpdate` on one that's been let go says so in the console and leaves the sign as it was.
+- **It's by itself, for the sticks.** Moorooka's signs let go once drawn (#1194) was one of the six updates that came out on 14 December, when a stick dropped. This is the same idea, done before you're playing instead of during.
+  Not confirmed on Ash's iPhone yet: **if a stick drops in Inverloch and not in Moorooka, take this out first.** If it drops in both, look at the sticks' own change that went live minutes before it (#1502).
+- Pausing between the big pieces so the browser could clean up was tried and dropped: 46 pictures that wait for the town to open never went up, and it saved no more than this does.
+- The town's the same: every triangle and picture was compared with the version before, at phone size on Medium and Ultra standard.
+- Tests: `tools/test-inverloch-lighter-load.mjs`.
+
 ## Moorooka: what's using the memory, and closed towns that stayed (25 December 2026)
 
 Ash: "do a memory check of moorooka. What is using memory ... Look for memory leaks". Weighed in Chrome and in Safari's engine on Linux, with no graphics chip, never on his iPhone. The whole of it
@@ -7138,11 +7190,54 @@ was in the pull request that added this.
   `townModelOff`, now takes the town's things off Explore's own buttons, `BS`, `BS.fly` and `window`. **Put something of a town's on any of those and it has to come off there, or in that part's own `dispose`**: one
   leftover button is enough to hold all of it, because its press can see the whole town.
 - **To check:** `node tools/memory/reopen.cjs webkit` and `chromium` (how is at the top of the file). It opens a town, starts it again in the same page and ends with an error if the old one's still held.
-  Try both: they don't let go of the same things. `tools/test-inverloch-moorooka-closing.mjs` looks at the code for the same.
+  Then it leaves with the X and looks again. Try both: they don't let go of the same things, and with Safari's go to five or six times, as a small leak doesn't show in one. `tools/test-inverloch-moorooka-closing.mjs`
+  looks at the code for the same.
 - **Chrome still kept the first one of the page** after that, about 550 MB, once. The list of things Moorooka's model can do had a getter in it (`get floodDrop()`), added on top of a copy of another list, and
   Chrome hangs on to the first getter it sees there. `tools/memory/let_go.py` makes it a plain thing (run it again after a rebuild). So no getters in what a model hands over.
+- **Leaving with the X kept it too**, for as long as the page you pick the next town from was up: the chat box's keys, the controls' × and what the model asks as it's built (`anRails` and the like) could all
+  still see it. They're in `TOWN_LEFT_ON` and `TOWN_ASKED` in `app.html`: add a button or a question to a town and it goes in there (a test says which one's missing). That page at phone size: 1,156 MB down
+  to 404 in Chrome, 1,305 down to 716 in Safari's engine.
+- **Safari's engine kept the painted signs of every town after the first**, though nothing could see them: about 200 MB more each time Moorooka started again (1,922 MB at first, 2,924 after five). Chrome
+  doesn't, and nor does Safari's engine on a plain page with 300 painted pictures, so why isn't known. `townModelPair` empties them as Moorooka closes, by making them 0 wide: 1,816 MB at first, 2,204 after five
+  and 2,156 after six. **A picture that the next town uses again has to say so** (`canvas.kept = true`, as the workshops' stripes do) or it comes out blank; `reopen.cjs` looks for that. Inverloch and Logan don't
+  do it: some of theirs belong to the weather's own scene, which stays.
 - **What's big**, at phone size on Medium, once you've been to a dozen places: 755 MB on the graphics chip. Ground pictures near you and close up 181, shop signs, windows and doors 170, houses 146,
   Beaudesert Road's shops and the Square 104, schools, station, clubs and playgrounds 32, kerbs 26, fences 21, the Magic Mile's car yards 18, everything else 57. Beside it, in the page: 223 MB of the pictures
   signs were painted on, kept after the chip has its own copy, 101 MB of lists of numbers, and 100 MB of everything else in JavaScript. High standard on a phone is 800 on the chip, High on a computer 920.
-- **Nothing grew** walking and driving round those dozen places six times, or getting in and out of 15 cars, planes and helicopters. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
+- **The second copy of what the app adds** (shops, signs, people, cars: 60 of those 101 MB) is there to put it all into another model when the graphics change. A phone never builds another one in Moorooka or
+  Logan once you're playing, so there it's let go of behind the loading screen (`keeping` and `forget` in `townModelPair`), which saves about 50 MB. Computers and Inverloch keep theirs. If a phone is ever to change
+  model mid-game again, it needs the copy back. Test: `tools/test-inverloch-moorooka-copies.mjs`.
+- **Nothing grew** walking and driving round those dozen places six times, getting in and out of 15 cars, planes and helicopters, opening and shutting the menus 20 times and the shops' cards 120, changing the
+  graphics back and forth, or going to Inverloch and back three times. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
   `keep`), and the small lists of streets that cars and footpaths make as they need them stop at the number of streets.
+
+## Moorooka: a lag scan, and less to draw (25 December 2026)
+
+Ash: "Moorooka a needs lag scan and improvements, maybe slightly lighter designs". Counted at phone size on Medium, looking four ways from 16 places (the shops, the Magic Mile, the station, the schools, the skate park, a house
+street), in a test browser with no graphics chip, never on his iPhone.
+
+- **What was wrong:** half of all that was drawn was what the app adds, 660,000 triangles a frame wherever you stood. The Magic Mile's 390 cars for sale were one piece of 165,700 triangles over 1.3 km, so they were drawn from everywhere
+  in Moorooka, and again for the sun's shadows; four more pieces ran from end to end of the suburb, 130,000 between them. The draw distance (app.html's "Lighter Moorooka") leaves alone anything over 420 m across, so it never touched them.
+- **Blocks** (`tools/moorooka/blocks.py`, model `?v=118`): each big piece is drawn as blocks, so what's behind you isn't. Inverloch's blocks have shapes of their own; **these all read one copy**, each a run of the same list, so everything still goes to
+  the graphics chip at once as the town opens, and nothing new is sent as you walk or turn. **A tool that reads a mesh's triangles has to keep to `geometry.userData.anRun`** or it sees them once for every block (`tools/flicker` and `open_town.cjs` do).
+- **What's too small to see isn't drawn:** in a block, what would be under about a dot tall; and a whole piece (a sign, a window) under a dot and a half across. Its picture still goes to the graphics card when it did.
+- **Small things throw no shadow**, as in Inverloch: under 70 cm, or within 40 cm of the ground. Not thin ones too, as there: the spiky plants down Beaudesert Road are all thin leaves. *High with high quality shadows* keeps them all.
+  A parked car's shadow is its body's and its glass's, not its trim's.
+- **See-through panes** were drawn twice, and three.js looked their shader up again both times, every frame. Once now (`forceSinglePass`).
+- **What never moves** (houses, trees, kerbs, fences, what the app adds) isn't worked out again every frame.
+- **Lighter cars** (`townCarTrim`): cars that only stand there, and the traffic, have a bench for each row of seats, no dials, and no tread up inside the wheel arch. The outside is the same, and one you drive is whole.
+
+| phone size, average of 32 views | before | now |
+|---|---|---|
+| Low: triangles a frame | 671,000 | 418,000 |
+| Medium (with shadows) | 1,215,000 | 681,000 |
+| Medium, the heaviest view | 1,598,000 | 966,000 |
+| High (with shadows) | 1,588,000 | 1,045,000 |
+| Medium: pieces drawn a frame | 219 | 218 |
+| Medium: the page's own work to draw a frame, slow test machine | 1.9 ms | 1.4 to 1.75 ms |
+| shapes kept in the page's memory | 286 MB | 282 MB |
+
+Sorting it all into blocks takes under a second of a 33 second opening in the slow test browser.
+
+Pictures of 24 places before and after are the same but for what moves. No listener, no picture and nothing loaded or sent mid-game. Test: `tools/test-inverloch-moorooka-blocks.mjs`.
+**Not confirmed on his iPhone yet: if the stick drops in Moorooka after this goes live, take this out first.**

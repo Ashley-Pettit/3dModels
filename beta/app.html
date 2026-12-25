@@ -10632,7 +10632,7 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v54-f16f466a.js?v=54", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=117", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=118", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20530,6 +20530,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Moorooka runs lighter", "It should turn and walk smoother: about 40% less to draw in each frame, and the shops, houses and signs look the same. What's behind you or too small to see isn't drawn now. The cars standing round, like these on the Magic Mile, have simpler seats inside; one you drive is whole", -1013.1, -56.5, -1.2, 0.04],
     ["Anna: book a real life music lesson", "Anna, the violin teacher, talks to you here. Tap Book a real life music lesson: it says she hasn't authorised it yet, check back soon", -135.54, -267.73, -1.025, -0.05],
     ["Cleaner concrete", "Forest Street: the curly pencil lines are gone from driveways and footpaths, all over Moorooka. The road keeps its own for now", -763, -253.5, 0.048, -0.38],
     ["Past the Breeze to Bracken Street, both sides", "The rest of the way down Beaudesert Road, as it was in September 2026: the flats, the houses, their fences and gardens, and the big trees, from 218 to Bracken Street. Walk down either footpath", -88.3, -45, 2.684, 0.06],

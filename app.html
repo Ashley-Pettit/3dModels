@@ -12336,7 +12336,7 @@ const handle = async (m, post) => {
         : `Saved on this device. To make it everyone's, save the GitHub key in Admin, then keep the view again.`, 8000); };
     // The on-screen sticks: drag the knob; it springs back when you let go. Touch events (each finger tracked by its own id)
     // so both sticks and Up/Down work at the same time on a phone; the mouse uses pointer events.
-    // ---- what changed on the page lately, for the stick's toast (Ash's phone only; BS.pageClues(ms) says what happened in the last ms):
+    // ---- what changed on the page lately, for the sticks' log (Ash's phone only; BS.pageClues(ms) says what happened in the last ms):
     // the page or the screen scrolling or resizing, an element appearing, going or being shown or hidden (writes that change nothing are
     // left out, as are the name tags' moves), the focus moving, and the main thread stalling for more than a tenth of a second
     if (!BS.pageClues && matchMedia("(pointer: coarse)").matches) try { if (isAsh()) { const L = [], add = w => { L.push([performance.now(), w]); if (L.length > 60) L.shift(); };
@@ -12358,43 +12358,67 @@ const handle = async (m, post) => {
     // moves hard (the Look thumb), and can send the new touch just before or just after the cancel. The stick used to ignore the new
     // touch (it was still holding the old one, or the thumb had slid off the stick so the touch landed on the view) and then let go on
     // the cancel. Now a cancel waits 0.4 s, keeping the stick where it was, and a new touch within 48 px of where the
-    // thumb last was, or anywhere on the stick, carries on holding it. Only if none comes does the stick let go (and Ash gets the toast).
-    const STICK_KEEP = 400, STICK_NEAR = 48;
+    // thumb last was, or anywhere on the stick, carries on holding it. Only if none comes does the stick let go.
+    // What's really on the glass (Ash, 23 December 2026, "Do this. 1-3 but don't notify me. Just backend logs"). The stick used to believe each
+    // message by itself, and the phone's messages can be wrong three ways: "lifted" for a thumb that's still down, a cancel handed back late
+    // because the page was busy, and no message at all. So each touch event's own list of fingers (e.touches) has the say:
+    // - a thumb that ends or is cancelled while another touch is already down where it was: that's the same thumb, and the stick goes on with it.
+    // - one missing from the list with nothing said: waited for as a cancelled one is, and any event that lists it again puts it right.
+    // - "lifted" lets go at once, as it should, but a touch back in the same place within 0.15 s is the same thumb; after a cancel, within 1.5 s.
+    // - the 0.4 s is counted in short steps, each worth 60 ms at most: a page that froze hasn't used it up before the touch waiting behind the
+    //   freeze is even read (1.5 s in all, whatever happens).
+    // A touch on a button is never taken for the thumb.
+    const STICK_KEEP = 400, STICK_NEAR = 48, STICK_LIFT = 150, STICK_AGAIN = 1500, STICK_MOST = 1500;
+    const onBtn = t => !!t.target?.closest?.("button, input, textarea, select, a");
+    // What the sticks did, for the log only: nothing is shown (Ash: "don't notify me. Just backend logs"). It's kept in BS.stickLog, and posted
+    // beside the crash notes (CRASH_NTFY, k: "stick") when the app is put away or Explore closes, never in the middle of a game. Nothing personal:
+    // the town, the version, what happened and when, the browser and the screen size
+    const stickSend = () => { const out = BS.stickOut; if (!out?.length) return; BS.stickOut = [];
+      const body = () => JSON.stringify({ k: "stick", p: PAGE_TOWN || BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", q: BS.town?.pair?.quality || "", lifts: BS.stickLifts || 0, log: out, ua: navigator.userAgent.slice(0, 160), sw: screen.width, sh: screen.height });
+      while (out.length > 1 && body().length > 3900) out.shift();
+      try { fetch(CRASH_NTFY, { method: "POST", body: body(), keepalive: true }).then(r => { if (!r.ok) throw 0; }).catch(() => { BS.stickOut = [...out, ...(BS.stickOut || [])].slice(-20); }); } catch {} };
+    F.stickSend = stickSend;
     F.joys = [...document.querySelectorAll("#bsFly .bs-joy")].map(el => {
-      const knob = el.querySelector("i"), v = el.dataset.joy === "move" ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, caught = 0;
+      const knob = el.querySelector("i"), move = el.dataset.joy === "move", v = move ? F.stick : F.lookStick; let id = null, fx = 0, fy = 0, lost = null, back = null, caught = 0, heldAt = 0, far = 0;
+      const now = () => performance.now(), touching = () => id !== null && id !== "m";
+      const note = (why, clue = "") => { const n = { s: move ? "move" : "look", why, held: +((now() - heldAt) / 1000).toFixed(1), caught, at: new Date().toISOString() }; if (clue) n.clue = clue.slice(0, 160);
+        for (const k of ["stickLog", "stickOut"]) { const L = (BS[k] ||= []); L.push(n); if (L.length > 20) L.shift(); } };
       const set = p => { fx = p.clientX; fy = p.clientY; const r = el.getBoundingClientRect(), R = r.width / 2 - 14; let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
         const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; }
-        knob.style.transform = `translate(${dx}px, ${dy}px)`; v.x = dx / R; v.y = -dy / R; };
-      let heldAt = 0;
-      const end = why => { if (lost) { clearTimeout(lost.t); lost = null; } const was = id; id = null; knob.style.transform = ""; v.x = 0; v.y = 0;
-        // Why the Move stick let go, when it wasn't a thumb lifting (Ash, 29 November 2026, "Still bugged, fix the joystick"): a desktop
-        // test can't show what an iPhone does, so the phone says. Kept in BS.stickLog; shown to Ash as a toast
-        if (was === null || !why || why === "lifted" || v !== F.stick) return; const held = ((performance.now() - heldAt) / 1000).toFixed(1);
-        // (and, for Ash, what the page did in the second before: Ash, 4 December 2026, "the phone cancelled the touch (0 other fingers down)
-        // (held 0.3 s)" with nothing found on a desktop. bsPageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
-        const clue = BS.pageClues ? BS.pageClues(1000) : "", kept = caught ? ` (caught ${caught} before this, this game)` : "";
-        (BS.stickLog ||= []).push({ why, held, clue, caught, at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); console.warn("Move stick let go:", why, held + " s", clue);
-        // (the note is off unless switched on in Settings > Admin > Joystick notes: Ash, 13 December 2026, "Hide the joystick dropped error
-        // note, bring it back if we get the joystick error. Sometimes it shows when there is no problem". BS.stickLog still keeps them)
-        // (on for Ash again since 22 December 2026, as he asked for if the error came back; Settings switches it off)
-        let notes = true; try { notes = localStorage.getItem("an-stick-notes") !== "0"; } catch {}
-        try { if (notes && isAsh()) toast(`Move stick let go: ${why}, and no touch came back (held ${held} s)${kept}${clue ? ". Just before: " + clue : ". Nothing changed on the page just before"}`, clue ? 9000 : 5000, true); } catch {} };
-      // the phone cancelled this thumb: hold on a moment for it to come back
-      const lose = why => { if (lost || id === null || id === "m") return; lost = { why, t: setTimeout(() => { if (lost) end(lost.why); }, STICK_KEEP) }; };
-      const near = (x, y) => Math.hypot(x - fx, y - fy) < STICK_NEAR;
+        if (far > .25 && !v.x && !v.y) note("the game centred the stick under the thumb");
+        knob.style.transform = `translate(${dx}px, ${dy}px)`; v.x = dx / R; v.y = -dy / R; far = Math.hypot(v.x, v.y); };
+      const found = () => { if (lost) { clearTimeout(lost.t); lost = null; } };
+      const end = why => { found(); const was = id; id = null; far = 0; knob.style.transform = ""; v.x = 0; v.y = 0; if (was === null || was === "m" || !why) return;
+        const closed = why === "Explore closed or restarted", lift = why === "lifted";
+        back = closed ? null : { at: now(), lift, till: now() + (lift ? STICK_LIFT : STICK_AGAIN), held: now() - heldAt };
+        if (lift) { BS.stickLifts = (BS.stickLifts || 0) + 1; return; }
+        // (and, on Ash's phone, what the page did in the second before: Ash, 4 December 2026, "the phone cancelled the touch (0 other fingers down)
+        // (held 0.3 s)" with nothing found on a desktop. BS.pageClues: a scroll, the screen's size, a button shown or hidden, the main thread stalling)
+        note("let go: " + why, BS.pageClues ? BS.pageClues(1000) : ""); };
+      // the phone cancelled this thumb, or stopped listing it: hold on a moment for it to come back
+      const lose = (why, sure) => { if (lost && sure) lost.why = why; if (lost || !touching()) return; if (document.hidden) return end();  // (the app put away: not a drop)
+        const L = lost = { why, t0: now(), at: now(), left: STICK_KEEP, t: 0 };
+        const step = () => { if (lost !== L) return; const t = now(); L.left -= Math.min(t - L.at, 60); L.at = t; if (t - L.t0 > STICK_MOST) L.left = Math.min(L.left, 50);
+          if (document.hidden) end(); else if (L.left <= 0) end(L.why); else L.t = setTimeout(step, 40); };
+        L.t = setTimeout(step, 40); };
+      const near = (x, y) => Math.hypot(x - fx, y - fy) < STICK_NEAR, again = () => id === null && back && now() < back.till;
+      const take = (t, why) => { const fresh = id === null; found(); back = null; id = t.identifier; caught++; if (fresh) { v.x = v.y = 0; far = 0; } set(t); note("kept: " + why); return true; };
       // a new touch: is it this stick's thumb, given back? (true: it's taken, and nothing else should have it)
-      const claim = t => { if (id === null || id === "m") return false; if (t.identifier === id) return true;
-        if (!near(t.clientX, t.clientY) && !(lost && el.contains(t.target))) return false;
-        const was = lost; if (lost) { clearTimeout(lost.t); lost = null; } id = t.identifier; caught++; set(t);
-        if (v === F.stick) { (BS.stickLog ||= []).push({ why: was ? "caught after the phone cancelled it" : "caught as the phone swapped it", held: ((performance.now() - heldAt) / 1000).toFixed(1), at: new Date().toISOString() }); if (BS.stickLog.length > 20) BS.stickLog.shift(); }
-        return true; };
+      const claim = t => { if (id === "m" || onBtn(t)) return false; const at = near(t.clientX, t.clientY);
+        if (lost && (at || el.contains(t.target))) return take(t, lost.why + ", then gave it back");
+        if (again() && at) return take(t, back.lift ? "the phone said it lifted, and it was still there" : "back after the stick had let go");
+        return false; };
+      // it ended, but is there already another touch down where it was? Then that's the thumb (the phone can send the new one first)
+      const swap = (e, why) => { const t = [...e.touches].find(q => q.identifier !== id && near(q.clientX, q.clientY) && !onBtn(q) && !F.joys.some(j => j.has(q.identifier))); return !!t && take(t, why); };
       const h = {
         // two fingers down at once can come in one event: take the one on this stick, not just the first
         touchstart: e => {
           if (id !== null) return;
           const t = [...e.changedTouches].find(q => el.contains(q.target));
           if (!t) return;
-          id = t.identifier; heldAt = performance.now(); set(t); tip.classList.add("dim");
+          const b = back; back = null; id = t.identifier; far = 0;
+          if (b?.lift && b.held > 500 && now() - b.at < 600) { heldAt = now() - b.held; note(`lifted, then pressed again ${Math.round(now() - b.at)} ms later`); }  // (perhaps a real lift: only a pattern of them says anything)
+          heldAt = now(); set(t); tip.classList.add("dim");
         },
         pointerdown: e => { if (e.pointerType !== "mouse") return; id = "m"; try { el.setPointerCapture(e.pointerId); } catch {} set(e); tip.classList.add("dim"); e.preventDefault(); },
         pointermove: e => { if (e.pointerType === "mouse" && id === "m") set(e); },
@@ -12405,15 +12429,20 @@ const handle = async (m, post) => {
       // for a moment (loading tiles, the traffic) it gave up and cancelled the finger: the stick went back to the middle
       // (Ash, 15 November 2026, in all three towns)
       Object.entries(h).forEach(([k, f]) => el.addEventListener(k, f, { passive: /^touch/.test(k) || BS_PASSIVE }));  // (and its mouse ones too, on a phone)
-      return { el, h, end, lose, claim, has: n => id !== null && id === n, drag: set, claims: (x, y) => id !== null && id !== "m" && near(x, y), held: () => id !== null, move: v === F.stick };
+      // (seen: is this thumb in the event's list of fingers? If it's back in it, it was never gone)
+      const seen = e => { if (!touching()) return; const mine = q => q.identifier === id;
+        if ([...e.touches].some(mine)) found(); else if (![...e.changedTouches].some(mine)) lose("the phone stopped listing the thumb without saying it lifted"); };
+      return { el, h, end, lose, claim, swap, seen, has: n => id !== null && id === n, drag: set, claims: (x, y) => (touching() || again()) && near(x, y), held: () => id !== null, move };
     });
     // each thumb's moves, lift and cancel, followed on the whole page by the touch's id (passive, in the capture phase, so nothing on the
     // page can hide them); and a new touch first offered to the sticks, in case it's a thumb the phone has just given back
+    const stickOver = (e, f) => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { f(j, t); break; } }, stickSeen = e => { for (const j of F.joys) j.seen(e); };
     F.stickDoc = {
-      touchstart: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.claim(t)) break; },
-      touchmove: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.drag(t); break; } },
-      touchend: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.end("lifted"); break; } },
-      touchcancel: e => { for (const t of e.changedTouches) for (const j of F.joys) if (j.has(t.identifier)) { j.lose(`the phone cancelled the touch (${e.touches.length} other finger${e.touches.length === 1 ? "" : "s"} down)`); break; } },
+      touchstart: e => { stickSeen(e); for (const t of e.changedTouches) for (const j of F.joys) if (j.claim(t)) break; },
+      touchmove: e => { stickSeen(e); stickOver(e, (j, t) => j.drag(t)); },
+      touchend: e => { stickSeen(e); stickOver(e, j => { if (!j.swap(e, "the phone said it lifted, with a touch still there")) j.end("lifted"); }); },
+      touchcancel: e => { stickSeen(e); stickOver(e, j => { const why = `the phone cancelled the touch (${e.touches.length} other finger${e.touches.length === 1 ? "" : "s"} down)`; if (!j.swap(e, why + ", with a new one already there")) j.lose(why, true); }); },
+      visibilitychange: () => { if (document.hidden) stickSend(); },
     };
     Object.entries(F.stickDoc).forEach(([k, f]) => document.addEventListener(k, f, { capture: true, passive: true }));
     { const jb = $("bsFvJoy"); let on = false; try { on = localStorage.getItem("an3d-fvjoy") === "1"; } catch {}
@@ -12942,7 +12971,7 @@ const handle = async (m, post) => {
     ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(k => canvas.removeEventListener(k, F.on[k])); canvas.removeEventListener("wheel", F.on.wheel); canvas.removeEventListener("contextmenu", F.on.ctxmenu); canvas.style.cursor = "";
     if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     for (const j of [...(F.joys || []), ...(F.uds || [])]) { j.end("Explore closed or restarted"); Object.entries(j.h).forEach(([k, f]) => j.el.removeEventListener(k, f)); }
-    if (F.stickDoc) Object.entries(F.stickDoc).forEach(([k, f]) => document.removeEventListener(k, f, true));
+    if (F.stickDoc) { Object.entries(F.stickDoc).forEach(([k, f]) => document.removeEventListener(k, f, true)); F.stickSend(); }
     if (F.noGesture) ["gesturestart", "gesturechange"].forEach(k => document.removeEventListener(k, F.noGesture));
     if (F.unzoom) { const U = F.unzoom; ["touchstart", "touchend", "touchcancel"].forEach(k => document.removeEventListener(k, U.fingers)); U.vv.removeEventListener("resize", U.vr); U.vv.removeEventListener("scroll", U.refit); U.stop(); }
     clearTimeout(F.tipT); BS.fly = null;
@@ -13393,6 +13422,7 @@ const handle = async (m, post) => {
   // posts a short note to ntfy and says so once the town's up. Nothing personal goes in it: the town, the version, how far it got and
   // when, the errors, phone or computer, the browser and the screen and memory size. Read the notes with
   // curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h"
+  // (the sticks' log comes the same way, k: "stick": stickSend)
   const CRASH_NTFY = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t";
   const exCrumb = (() => { let c = null, tick = 0; const put = () => { try { localStorage.setItem("an3d-crumb", JSON.stringify(c)); } catch {} };
     const err = m => { if (c && !c.clean && Date.now() - c.t0 < 60000 && c.err.length < 4) { c.err.push(String(m).slice(0, 160)); put(); } };
@@ -13474,7 +13504,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=117", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=cf1b9147", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=118", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=cf1b9147", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -13491,7 +13521,7 @@ const handle = async (m, post) => {
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
     logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=86"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
-      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=34", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
+      start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=33", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 and 2022 floods as mapped by the State and Logan City Council, every flood set to the river gauges' levels, and the design floods worked out from rainfall and gauge records over 10 m LiDAR ground", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
   };
@@ -13934,6 +13964,8 @@ const handle = async (m, post) => {
     (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(walls);
   }
 
+  // (out here, not in a town: a browser keeps the first of these it's given for as long as the page is open, and one made inside a town kept the whole of that town)
+  const PICTURE_GONE = { configurable: true, set() { console.warn("Town model: this picture was let go of once it was drawn"); } };
   function townModelPair(T, library, box, cfg, opts, cb) {
     const lib = { ...library, create(node, options) {
       return (cur && graphics && library.createStaged?.(node, options, cur)) || library.create(node, options);
@@ -14018,6 +14050,25 @@ const handle = async (m, post) => {
     globalThis.anResLock = !graphics && manual;
     const hiBox = $("bsHiRes");
     let cur = null, next = null, dead = false;
+    // Inverloch at a fixed level, or on a phone (where Low and Medium change in place), is one town for the whole visit: nothing's ever laid again in a second one. So what's been
+    // handed to the model isn't kept here as well. It was, in case: 76 MB of shapes, and 120 MB of pictures drawn for the signs and already on the graphics chip. Ash's iPhone closed
+    // while Inverloch opened on Ultra standard, four times in half an hour (crash notes, 25 December 2026)
+    const single = () => !!graphics && (manual || touch && !!cur?.setQualityInPlace);
+    // And everything goes to the graphics chip as it's added, while the loading screen's up, not when you first look its way: shapes in one quick pass that paints nothing you'd see, each time
+    // there are 8 MB of them waiting (the model's own go with the first), and the signs' pictures. Then it's let go of here: the model drops a shape's lists once it's been drawn, and of a
+    // picture only its size is kept. In WebKit, which is Safari's engine and every other iPhone browser's, the page got to 2.2 GB while the town was built (tools/memory/README.md). It also
+    // leaves less to send in the middle of a game. Nothing in Inverloch draws on a picture it's handed over: what changes is made as a new piece
+    let quay = null; const weigh = g => { let n = g.index?.array?.byteLength || 0; for (const k in g.attributes) n += (g.attributes[k].data || g.attributes[k]).array?.byteLength || 0; return n; };
+    const letGo = () => { if (!exLoad) { quay = null; return; }  // (you're playing: from here a piece goes to the graphics chip when you first look its way, as it always has)
+     try { const { scene, camera, renderer } = cur.insides?.() || {}, last = scene?.children.at(-1); if (!renderer?.initTexture || last?.name !== "guest" || quay?.last === last) return;
+      const wait = o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) { quay.all.children.push(o); quay.bytes += weigh(o.geometry); } };
+      if (quay?.scene !== scene) { quay = { scene, bytes: 0, all: new scene.constructor(), eye: camera.clone() }; quay.all.matrixWorldAutoUpdate = false; scene.traverse(o => { if (!quay.all.overrideMaterial && o.material?.isMeshBasicMaterial) quay.all.overrideMaterial = Object.assign(new o.material.constructor(), { colorWrite: false, depthWrite: false }); }); for (const g of scene.children) if (g !== last) g.traverseVisible(wait); }
+      quay.last = last; last.traverseVisible(wait);
+      for (const o of last.children) for (const t of [o.material?.map, o.material?.emissiveMap]) { const c = t?.source?.data; if (!(c instanceof HTMLCanvasElement) || !c.width || !c.height) continue;
+        renderer.initTexture(t); t.source.data = { width: c.width, height: c.height }; Object.defineProperty(t, "needsUpdate", PICTURE_GONE); }
+      if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; renderer.autoClear = false;
+      try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
+    } catch (e) { console.warn("Town model: a piece could not be handed over early", e); } };
     // Ordinary native cars use their surveyed home position as a stable identity across presets.
     const driven = cfg.place === "inv" ? new Map() : null;
     let replaying = null;
@@ -14039,7 +14090,7 @@ const handle = async (m, post) => {
     const make = (q, own) => { const t0 = performance.now(); let mm = null;
       // (Logan on a phone at low quality builds lighter: parked cars as the far car, and no city-wide footpath strips (lite_paths.py).
       // Ash's iPhone, 11 December 2026: "Crashed Logan. Worked for about 3 secs", its crash notes 231 MB of shapes at low quality)
-      globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low";
+      globalThis.anLiteCars = globalThis.anLiteRoads = cfg.place === "logan" && touch && q === "low"; globalThis.anFewTrim = cfg.place === "moo";  // (its parked cars' lighter trim: townCarTrim)
       // (Logan's local streets in 2 km squares, only those near you drawn: about 3 km on foot, more from the air. They were all drawn
       // all the time, the whole city's, 394,000 of its roads' 591,000 triangles. Ash, 13 December 2026: "Roads alone are 591,000,
       // because every road in the whole city is drawn all the time, wherever you are. Fix". tools/logan/roads_near.py reads it)
@@ -14070,7 +14121,7 @@ const handle = async (m, post) => {
             let saved = h.calls.get(key);
             if (!saved) { saved = [a[0], new Float64Array(16)]; h.calls.set(key, saved); }
             saved[1].set(a[1]);
-          } else h.calls.set(key, a);
+          } else if (keeping) h.calls.set(key, a);
           // taken out again: forgotten, so it isn't made again (and taken out again) in a model swapped in later, and what it was made from
           // isn't kept for as long as Explore is open (Logan's Services lay and lift tiles of pipes as you move)
           if (k === "remove") { const i = handles.indexOf(h), j = log.findIndex(entry => entry[2] === h); if (i >= 0) handles.splice(i, 1); if (j >= 0) log.splice(j, 1); }
@@ -14078,6 +14129,13 @@ const handle = async (m, post) => {
         }; } });
       return H; };
     const handles = [];
+    // Everything the app adds (shops, signs, people, cars) is kept here as it was handed over, with the last thing said to each piece, so it can all be put into another model when the graphics change. On a phone Moorooka
+    // and Logan are only ever built the once, or the once more while the loading screen's still up: from then on it was a second copy of all of it for nothing, about 50 MB in Moorooka (25 December 2026). So it's let go of then
+    let keeping = !((mooPhone || loganPhone) && direct); const forget = () => { if (!mooPhone && !loganPhone) return; keeping = false; for (const H of handles) H.calls.clear(); handles.length = log.length = 0; };
+    // The pictures painted for this town (its signs, windows and doors, 200 MB of them in Moorooka) are emptied as it closes. Safari's engine kept those of every town after the first, each time Moorooka started
+    // again, though nothing on the page could see them any more: a picture 0 wide takes nothing (25 December 2026). One that the next town uses again says so itself (kept). Not in Inverloch or Logan, where some
+    // belong to the weather's own scene, which stays
+    const painted = [], noted = new WeakSet(); const note = parts => { if (cfg.place === "moo" && Array.isArray(parts)) for (const q of parts) { const c = q?.map; if (typeof c?.getContext === "function" && !noted.has(c)) { noted.add(c); painted.push(new WeakRef(c)); } } };
     let ids = 0; const tag = mm => { mm.id = ++ids; const el = box.lastElementChild; if (el) el.dataset.anModel = String(mm.id); };
     cur = make(first, true);
     // (Logan's model draws a part's points in order and ignores `indices`, so a shape made from shared points (the T-rex, Mumma, the hotrod,
@@ -14088,13 +14146,13 @@ const handle = async (m, post) => {
     let joiner = null; const join = joinParts => { const J = joiner = joinParts(parts => { joiner = null; try { return m.addParts(parts); } finally { joiner = J.done ? null : J; } }); return () => { J.done = true; joiner = null; return J.finish(); }; };
     const m = new Proxy({}, { get: (_, k) => {
       if (k === "ready") return ready;
-      if (k === "dispose") return () => { dead = true; hiBox.hidden = true; if (BS.town === T || !BS.town) globalThis.anResLock = false; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} };
+      if (k === "dispose") return () => { dead = true; hiBox.hidden = true; if (BS.town === T || !BS.town) globalThis.anResLock = false; try { cur.dispose(); } catch {} try { next?.dispose(); } catch {} for (const r of painted.splice(0)) { const c = r.deref(); if (c && !c.kept) c.width = c.height = 0; } };
       if (cur[k] == null && _[k] != null) return _[k];  // (what the app adds itself where a model has none, such as Logan's solidAt: townLoganSolid)
       if (typeof cur[k] !== "function") return cur[k];
       // (looked up as it's called, never kept in here: something that holds on to m.groundAt for the visit, as number 6 does, held on to the
       // whole town it came from, so every phone that opened Moorooka on its light town first had two in memory until it closed. Ash, 24
       // December 2026: "Moorooka just crashed for me during a race")
-      return (...a) => { if (joiner && k === "addParts") return joiner.add(a[0]); if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; const r = cur[k]?.apply(cur, a);
+      return (...a) => { if (joiner && k === "addParts") return joiner.add(a[0]); if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; if (k === "addParts") note(a[0]); const r = cur[k]?.apply(cur, a);
         if (driven && (k === "driveCar" || k === "resetCar")) {
           if (r) {
             const id = a[0]+","+a[1];
@@ -14105,8 +14163,10 @@ const handle = async (m, post) => {
         }
         if (k === "setControlledCar" && replaying) replaying.setControlledCar?.(...a);
         if (k === "setRemoved" && T.invStatic) T.invStatic.hideCars(a[0]?.cars || []);
-        if (k === "addParts" || k === "addTrafficCar") { const H = handle(r); handles.push(H); log.push([k, a, H]); return H.proxy; }
-        if (k === "addPad" || k === "addCars") log.push([k, a]); else if (LAST.includes(k)) last[k] = a;
+        const one = single(); if (one && k === "addParts") letGo();  // (Inverloch, when it's one town for the visit)
+        if (!keeping) return r;  // (Moorooka and Logan on a phone)
+        if (k === "addParts" || k === "addTrafficCar") { const H = handle(r); handles.push(H); if (!one) log.push([k, a, H]); return H.proxy; }
+        if (k === "addPad" || k === "addCars") { if (!one) log.push([k, a]); } else if (LAST.includes(k)) last[k] = a;
         if ((k === "setCamera" || k === "setMinutes") && next) try { next[k](...a); } catch {}  // the one being built out of sight looks the same way
         return r; }; } });
     const drop = () => { const n = next; next = null; hiBox.hidden = true; if (n) try { n.dispose(); } catch {} };
@@ -14210,6 +14270,7 @@ const handle = async (m, post) => {
     const inPlace = to => mooPhone && built === "medium" && (to === "low" || to === "medium");
     const changeQuality = async (target, initialLoadMs, calm) => {
       if (inPlace(target) && shade(target === "medium")) { activeQuality = target; return true; }
+      if (!keeping) return false;  // (a phone that's let go of its list: it stays as it is, rather than change to a town without its shops)
       pendingQuality = target;
       try {
         if (graphics && (target === "medium" || target === "low") && cur.setQualityInPlace) {
@@ -14225,7 +14286,7 @@ const handle = async (m, post) => {
             return true;
           }
         }
-        if (!currentTown()) return false;
+        if (!currentTown() || single()) return false;  // (one town: it stays at the level it's on)
         const n = next = make(target, false); tag(n);
         const el = rootOf(n); if (el) el.style.visibility = "hidden";
         try {
@@ -14276,6 +14337,7 @@ const handle = async (m, post) => {
       if (lock) return;
       hiBox.hidden = false;
       if (!await changeQuality(target, initialLoadMs)) return;
+      if (inPlace("low")) forget();  // (now, while the loading screen's still up: from here a phone's step back to Low is only its shadows)
       sharpening = false;
       // the sharp one has to keep up: if it can't, back to light, and Auto leaves that level alone for 2 minutes this visit. It gets 5 s to
       // settle first (its first seconds are spent compiling and uploading, which made a phone that runs it fine look slow), then 3 s are timed,
@@ -14287,7 +14349,7 @@ const handle = async (m, post) => {
         holdOff(target); save({ aq: "low" });
         await changeQuality("low", initialLoadMs);
       } else if (currentTown() && !lock) save({ aq: target });
-      } finally { upgrading = sharpening = false; settledAt = performance.now(); }
+      } finally { upgrading = sharpening = false; settledAt = performance.now(); forget(); }
     };
     // ---- Auto's watch on the detail level (see Graphics, above): it counts the frames over 2 s, rests half a second, and looks again. Moving
     // about counts toward a step up (standing still draws little, so it says nothing); anything counts toward a step down
@@ -20941,13 +21003,13 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=19", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=20", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=19" : "moorooka-shops.mjs?v=11", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=19" : "moorooka-shops.mjs?v=12", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -20988,26 +21050,26 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=5" : "moorooka-gps.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=5" : "moorooka-gps.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
-    const housing = inv ? import(new URL("inverloch-open-house.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
+    const housing = inv ? import(new URL("inverloch-open-house.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
     const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
-    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
+    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
-    const williams = inv ? import(new URL("inverloch-williams.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
+    const williams = inv ? import(new URL("inverloch-williams.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
-    const working = inv ? import(new URL("inverloch-estate.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
-    const posting = inv ? import(new URL("inverloch-post-office.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
+    const working = inv ? import(new URL("inverloch-estate.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
+    const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the two "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=18", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=19", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -22807,7 +22869,7 @@ const handle = async (m, post) => {
             box(x + 0.42, g - 0.1, z - 0.04, x + 0.5, g + 0.78, z + 0.04, WHITE);                       // the marker post
             box(x + 0.415, g + 0.78, z - 0.045, x + 0.505, g + 0.95, z + 0.045, BLUE); }                 // its blue reflector
           if (!P.length) return;
-          try { T.hydrants = m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), roughness: 0.75, matrix: new BS.B.THREE.Matrix4().elements }]); } catch (e) { console.warn("hydrants", e); }
+          try { T.hydrants = m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), roughness: 0.75, matrix: new BS.B.THREE.Matrix4().elements }]); } catch (e) { console.warn("hydrants", e); } P.length = C.length = 0;
           // only when they're wanted (Ash, 13 December 2026: "Hide the fire hydrants unless I'm in the ses car or have pipes on"): in Rescue 31
           // (the truck or the boat), or with Pipes' Water on. Checked twice a second, a couple of reads; shown or hidden by moving the one mesh
           if (!T.hydrants) return; const THREE = BS.B.THREE, HERE = new THREE.Matrix4().elements, AWAY = new THREE.Matrix4().makeTranslation(0, -1e5, 0).elements;
@@ -23750,9 +23812,9 @@ const handle = async (m, post) => {
     "moorooka-station.mjs?v=2",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
     "moorooka-state-school.mjs?v=1",  // the State School from Sherley Street: the timber blocks, the brick ones, the fence and its gates
     "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
-    "moorooka-st-brendans.mjs?v=1",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
+    "moorooka-st-brendans.mjs?v=2",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
-    "moorooka-workshops.mjs?v=3",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
+    "moorooka-workshops.mjs?v=4",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=3",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
@@ -24333,9 +24395,9 @@ const handle = async (m, post) => {
       shops: [{ n: "The Thrifty Mumma", w: 11, c: ["#f7d6e0", "#8a2c4b"], what: "Op shop" }] },
     { kind: "sign", addr: "218 Evans Road, Salisbury", a: [659.4, 1155.3], b: [709.2, 1163.1], n: [-0.1547, 0.988], kerb: 9.86, across: 15.86, eave: 39.8, wall: "#e2e2df",
       shops: [{ n: "CREATIVE CUISINE", w: 14, c: ["#2b2b2b", "#f2a33a"], what: "Food supplier" }] },
-    { kind: "sign", addr: "172 Evans Road, Salisbury", a: [390.1, 1093.0], b: [428.5, 1100.2], n: [-0.1843, 0.9829], kerb: 24.35, across: 30.35, eave: 38.5, wall: "#e2e2df",
-      tenants: { lines: ["Australia Post", "Print Systems", "Redback Technologies", "One Purpose BJJ", "Go To Court Lawyers", "Impact Fitouts"], c: ["#ffffff", "#003b71"], foot: { n: "172 EVANS RD", c: ["#003b71", "#ffffff"] }, x: -1.5, back: 1.2 },
-      shops: [{ n: "PRINT SYSTEMS", sub: "AUSTRALIA", w: 12, c: ["#003b71", "#ffffff"], what: "Printers" }] },
+    { kind: "sign", addr: "172 Evans Road, Salisbury", a: [390.1, 1093.0], b: [428.5, 1100.2], n: [-0.1843, 0.9829], kerb: 24.35, across: 30.35, eave: 38.5, wall: "#e2e2df", noBoard: true,
+      tenants: { lines: ["Australia Post", "Redback Technologies", "One Purpose BJJ", "Go To Court Lawyers", "Impact Fitouts"], c: ["#ffffff", "#003b71"], foot: { n: "172 EVANS RD", c: ["#003b71", "#ffffff"] }, x: -1.5, back: 1.2 },
+      shops: [{ w: 12 }] },  // (Print Systems until 25 December 2026: its own website gives 4/32 Boyland Avenue, Coopers Plains now)
     { kind: "sign", addr: "163 Evans Road, Salisbury", a: [311.6, 1136.8], b: [287.3, 1133.1], n: [0.1505, -0.9886], kerb: 16.07, across: 22.07, eave: 32.5, wall: "#e2e2df",
       shops: [{ n: "Richmond Rolling Solutions", w: 14, c: ["#1d1d1d", "#ffffff"], what: "Steel rolling" }] },
     { kind: "sign", addr: "1337 Ipswich Road, Rocklea", a: [-1487.98, 966.13], b: [-1471.48, 970.33], n: [-0.2467, 0.9691], kerb: 54.27, across: 59.91, eave: 13.9, wall: "#d9d2c3",
@@ -24656,7 +24718,6 @@ const handle = async (m, post) => {
     { kind: "sign", addr: "T9/26 Queens Way, Yeerongpilly", a: [-1277.1, -1164.4], b: [-1276.0, -1171.6], n: [0.9893, 0.146], kerb: 1.73, across: 8.93, eave: 17.5, wall: "#9a9da0", glass: "#22303a", sy: [3.3, 4.2],
       shops: [{ n: "YG Bakehouse", w: 7.3, c: ["#f3e6c8", "#5a3a1e"], what: "Bakery" }] },  // (next to Fresh N Local, where Google Maps has it)
     { kind: "sign", own: true, high: 3.1, hang: 0.2, jumpOut: 5.0, addr: "1 Sherley Street", a: [-143.13, 127.31], b: [-152.61, 125.74], n: [0.1634, -0.9866], kerb: 7.2, across: 17.8, shops: [{ n: "Moorooka State School", w: 9.61, c: ["#163e7a", "#ffffff"], what: "Primary school (heritage listed)", jump: true }] },  // (drawn by moorooka-state-school.mjs: here it only gets its name tag, over the foot gate)
-    { kind: "sign", own: true, high: 3.2, hang: 0.2, jumpOut: 3.4, addr: "17 Hawtree Street", a: [-646.45, 324.64], b: [-645.10, 317.06], n: [0.9846, 0.175], kerb: 4.95, across: 15.55, shops: [{ n: "St Brendan's School", w: 7.7, c: ["#7a1c2a", "#ffffff"], what: "Catholic primary school", jump: true }] },  // (the same)
     // Two signs off the shopping strip (Street View, 1 December 2026): the Queensland Ostomy Association's board on its fence at 22 Beaudesert
     // Road (a white board, blue letters, its hours on an orange band), and the Woodworkers Company's name on the containers at its factory
     // on Baldock Street (its shop is on Ipswich Road)
@@ -27160,6 +27221,7 @@ const handle = async (m, post) => {
     ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, MK Thai", -106.5, -262.5, 0.540, -.02],
     ["The Inverloch RSL, off Rod's photos", "15 Bolding Place: the cream hall with its porch and slate steps, the arch and ramp down the side, the pebble garden with the cross, the memorial stones and the poppies. Walk in through the arch", -332.15, -452.99, 2.161, 0.04],
     ["The RSL's flag and front walls", "From the street: the flag on its pole over the lawn, planters of marigolds, and dark panels between cream posts", -340.88, -466.96, 3.115, 0.06],
+    ["Opens with less memory", "For your iPhone, which has been closing Inverloch before it's up. In Settings, Time and graphics, pick Ultra standard, close the page and open Inverloch three or four times: it should get all the way in each time. Then walk with both thumbs for a minute. If a stick drops, say so: this comes out first", -60, -330, 1.571, -.04],
     ["The RSL's car park", "It was a square of asphalt with kerbs all round. Now it has the way in and the way out with a garden between, angled bays by the hall, the shed, the lawn at the back and the big pine", -313.71, -455.07, 2.481, 0],
     ["Read about the Ripple, and six more landmarks", "A yellow Tap to read sign hangs by each one from 25 m off. Within 5 m, tap it, or the thing itself, for its real story and where that's from. Also the Rocket Shed, the war memorial, the Heritage Walk behind the Hub, Eagles Nest, the dinosaur dig and the wreck of the Amazon", 112, -193.5, -2.45, -.05],
     ["Want to join the yacht club?", "A sign on the drive in. Walk up and tap it for the club's own website", 119, -153.5, 0.785, -.05],
@@ -27287,6 +27349,7 @@ const handle = async (m, post) => {
     ["Angle parking outside The Nest", "From the bakery's tables to the church's driveway, noses in the way this side drives. It was a strip of lawn, then square bays from the surf shop on. Across the road there's grass between the kerb and the path, from Ray White up", -41.2, -371, 0.42, -0.12],
     ["A wave on The Local's wall", "The black tangle on the Hopetoun Street side is a breaking wave now, one of our own: the real wall's is its artist's", -30, -353, 3.03, 0.05],
     ["Eagles Nest's new lookout", "As it was rebuilt this year: the walkway climbs over the scrub between hardwood battens to a wide deck with a curved rail, facing the rock stack. Walk back along it to the lawns, the round of concrete with its seats, and the smaller lookout on the west side. The artwork and the new shelter aren't in it", -5187.6, 3659.6, -2.6, -0.04],
+    ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", -1620, -40.3, 1.440, -0.12],
     ["Eagles Nest car park", "Marked bays round an island of scrub, kerbs, and timber posts along the grass, where cars stood about anywhere", -5327.4, 3553.4, -2.3, -0.08],
     ["The RACV resort, up close", "The main building is here now, where there was only a paddock: two storeys of glass to the sea under a charcoal roof, orange boards on the side you arrive at, the wings of rooms with their balconies, and both car parks", -3728, 1330, 1.15, 0.06],
     ["The RACV's cabins, villas and playground", "Forty-two cabins and villas where they really stand, with decks and solar roofs, and the playground under its blue and yellow sails with the jumping pillow beside it", -4030, 1296, -0.75, 0.03],
@@ -27638,6 +27701,7 @@ const handle = async (m, post) => {
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", 5754.2, -13194.7, 0.292, -0.05],
+    ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", 390.5, 44.5, -2.486, -0.12],
     ["People have arms and legs", "Logan Central, round the council: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", 5754.2, -13194.7, 0.292, -0.05],
     ["No blue dot in Sky view", "Press Sky view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or On foot, still takes you back down to that spot", 5754.2, -13194.7, 0.292, -0.05],
     ["Link to this spot", "Tap Join a friend, then Link to this spot: it copies (or shares, on a phone) a link that opens the town right where you're standing, looking the same way. From Sky view it opens at the same height", 5754.2, -13194.7, 0.292, -0.05],
@@ -27727,6 +27791,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Two old names gone", "St Brendan's School closed at the end of 2026, so its name is off the wall and the fence here. The church next door keeps its sign. Print Systems is off 172 Evans Road too: it's in Coopers Plains now", -637.6, 330.6, 1.065, 0.05],
+    ["Moorooka runs lighter", "It should turn and walk smoother: about 40% less to draw in each frame, and the shops, houses and signs look the same. What's behind you or too small to see isn't drawn now. The cars standing round, like these on the Magic Mile, have simpler seats inside; one you drive is whole", -1013.1, -56.5, -1.2, 0.04],
     ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, Zeitoon", -71.68, -161.05, -1.051, 0],
     ["For sale signs in the agent's colours", "Charcoal is Atlas, navy Harcourts, orange Place, yellow Ray White, and so on: the sign, its card, and its pin from above (Layers, For sale). Here are REMAX's and one of Atlas's. They were all pink", -967.6, 406.0, 2.956, -0.04],
     ["The back of the vet, from Durack Street", "White weatherboards on a red base, the little porch over the back door, the slatted screen, the big blue bin and the lane into the car park. From Street View, October 2024, the newest there is", -252.3, -454.9, -0.913, 0.02],
@@ -27760,7 +27826,7 @@ const handle = async (m, post) => {
     ["Pick where to start", "Settings, under Go to a place, has six places with their pictures now, as Inverloch does: the vet, the shops, Woolworths, the skate park, Pegg's Park and the Magic Mile. New players get them on the start card. Tap one and you're there", -223.6, -451.8, 0.58, 0.03],
     ["Ten more short links", "https://moorooka.prime3d.au/stimpson-park opens the town here, at the memorial, and shows a picture of it when you share it. The others: moorooka-station, the-clubhouse, moorooka-community-centre, moorooka-state-school, st-brendans, peter-scott-skate-park, peggs-park, alexander-park and lions-picnic-ground", -379.3, -934.4, -2.22, 0.04],
     ["St Brendan's Church", "The brick church on Hawtree Street, with its round window. Go between the piers and up the steps to the doors", -647.7, 384.0, 1.562, 0.12],
-    ["St Brendan's School", "The school's front, its name and entrance, with the old timber house and the church along the street", -637.6, 330.6, 1.065, 0.05],
+    ["St Brendan's School", "The school's front and entrance, with the old timber house and the church along the street", -637.6, 330.6, 1.065, 0.05],
     ["Moorooka State School", "The red-roofed timber blocks and their verandahs, the brick blocks, and the black fence along Sherley Street with its two gates", -152.4, 104.9, 3.096, 0.06],
     ["The school's corner", "The school's name at Beaudesert Road, the tall brick block, and the drive at the vehicle gate", -214.5, 93.4, -2.946, 0.05],
     ["The skate park", "The Peter Scott Skate Park on Muriel Avenue, measured from a drone video: the raised deck and its white bank, the long steps, the curved bank, the pyramid and its rail, the box and the striped paving. Walk, ride or drive over all of it", -1079.5, 935.4, 0.732, -0.09],
@@ -27849,6 +27915,7 @@ const handle = async (m, post) => {
     ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. Their player still stands where they left it. You need a second person in town to see it", -168.7, -278.9, 0.265, -0.05],
     ["GPS is Go to now", "The button up the right says Go to instead of GPS, and so do the words that went with it. It does the same things: type an address or pick a place, and it shows you the way (I on a keyboard)", -168.7, -278.9, 0.265, -0.05],
     ["Tap to walk: a softer turn on a phone", "On a phone, tap somewhere off to the side to walk there. The view still ends up past where you tapped, but the whole turn is 35% smaller: tap 20 degrees to the right and you end up facing 39, where it was 60. It starts just as soon. With a mouse it's as it was.", 390.5, 44.5, -2.486, -0.12],
+    ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", 390.5, 44.5, -2.486, -0.12],
     ["Your own legs swing as you walk", "Zoom out to see yourself (-, or Ctrl and the wheel) and walk: your legs swing with your arms, and so do your friends' (their arms didn't move before either). A giant takes longer, slower steps", -168.7, -278.9, 0.265, -0.05],
     ["People have arms and legs", "Beaudesert Road by the shops: the people walking the footpaths swing their arms and legs as they go, and have shoes. Their arms had been left on the ground at their feet, and their legs never moved", -168.7, -278.9, 0.265, -0.05],
     ["No blue dot in Sky view", "Press Sky view: the blue dot, its circle and the blue cone that marked where you were standing are gone. F, or On foot, still takes you back down to that spot", -168.7, -278.9, 0.265, -0.05],
@@ -38824,7 +38891,7 @@ const handle = async (m, post) => {
       parts.push({ positions: new Float32Array(b.pos), normals: b.nor ? new Float32Array(b.nor) : undefined, colors: b.col ? new Float32Array(b.col) : undefined, uvs: b.uv ? new Float32Array(b.uv) : undefined,
         ...look(b.mat), asphaltEnds, matrix: new THREE.Matrix4().elements, onGround: true }); used.push(b.mat); }
     if (!parts.length) return null;
-    glows(m.addParts(parts), used);
+    glows(m.addParts(parts), used); buckets.clear();  // (handed over: what they were gathered in isn't needed)
     const inPilot = (x,z) => townInBlock((x-o0[0])/kx, (z-o0[1])/kz);
     return { at, place, inPilot, stands, parts: parts.length, corners: parts.reduce((n, p) => n + p.positions.length / 3, 0) };
   }
@@ -65405,14 +65472,6 @@ float anNoise(vec2 p) {
             : "Memory: this browser doesn't report it (iPhone Safari doesn't). Open the same town on a computer in Chrome, Settings > Admin, to see it.")); }
         for (const g of A.gold) sec.append(btn(g, "bs-me-go"));
         // the daily tidy-up, now (it runs by itself at 4 am)
-        // the Move stick's "let go" note, off unless the joystick bug is back (Ash, 13 December 2026, "Hide the joystick dropped error note,
-        // bring it back if we get the joystick error"): the drops are still kept in BS.stickLog either way
-        { const on = () => { try { return localStorage.getItem("an-stick-notes") !== "0"; } catch { return true; } }, n = (BS.stickLog || []).filter(x => !/^caught/.test(x.why)).length;
-          const b = btn({ name: "", what: "Shows a note when the Move stick lets go of your thumb. Turn it on if the joystick bug comes back", run: () => {} }, "bs-me-go");
-          const label = () => { b.textContent = `Joystick notes: ${on() ? "on" : "off"}${n ? ` (${n} drop${n === 1 ? "" : "s"} this game)` : ""}`; };
-          b.onclick = () => { try { localStorage.setItem("an-stick-notes", on() ? "0" : "1"); } catch {} label();
-            toast(on() ? "Joystick notes on: you'll see a note if the Move stick lets go of your thumb." : "Joystick notes off.", 2600, true); };
-          label(); sec.append(b); }
         if (T.car?.tidy) sec.append(btn({ name: "Put every ride back", what: "Every car, plane, helicopter, the possum and the pigeon nobody is in goes back where it started (this happens by itself at 4 am each day, and to a car left out of sight for 5 minutes)",
           run: () => { const n = T.car.tidy(); toast(n ? `Put ${n} ride${n === 1 ? "" : "s"} back where ${n === 1 ? "it" : "they"} started.` : "Everything is already where it started.", 2600, true); } }, "bs-me-go"));
         // (New to check is at the top of Settings now: newsSec)
@@ -68776,7 +68835,7 @@ float anNoise(vec2 p) {
       BS.arShut = () => { removeEventListener("message", msg); wrap.remove(); BS.arShut = null; BS.arOpen = false; BS.lastT = performance.now() / 1000;
         if (box) box.style.visibility = ""; };
       addEventListener("message", msg); f.focus?.(); };
-    const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=4", base))
+    const start = () => loading ||= import(new URL(cfg.svcMod || "services.mjs?v=33", base))
       .then(mod => mod.create({ T, m, F, ground, base, btn, eoBtn, layers: !!words?.eoText, lidarButton: !!(cfg.lidar || cfg.place === "logan"), list, card, toast, esc, touch: matchMedia("(pointer: coarse)").matches, flood, ash: isAsh, tags, ar, box, closeList: () => open(false), size: cfg.svcSize || null, floodLayers: cfg.floodLayers, more: T.sales ? [T.sales.layer] : null }))
       .then(made => { if (dead) made.dispose(); else lib = made; });
     const out = e => { if (!list.hidden && !list.contains(e.target) && !btn.contains(e.target) && !eoBtn?.contains(e.target)) open(false); };
@@ -70218,7 +70277,7 @@ float anNoise(vec2 p) {
     const yards = MOO_FRONTS.filter(f => f.flags && /car|dealer/i.test(f.shops?.[0]?.what || "") && f.kerb > 7);
     if (!yards.length) return P;
     const COLS = ["#f2f2ee", "#b8bcc2", "#1d1f24", "#2d5ea8", "#a8262c", "#5c6670", "#e4e1d6", "#3f6b4a", "#8c8f94", "#1f3a66", "#d9d9d4", "#7a1f24"];
-    const shapes = COLS.map((c, i) => townCarPart(i % 3, c)), panes = [0, 1, 2].map(k => townCarGlass(k));  // (Inverloch's new sedan, wagon and ute, as the traffic; their glass is a see-through part of its own)
+    const shapes = COLS.map((c, i) => townCarPart(i % 3, c, true)), panes = [0, 1, 2].map(k => townCarGlass(k));  // (Inverloch's new sedan, wagon and ute, as the traffic; their glass is a see-through part of its own)
     let rnd = 7; const ran = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;  // the same yards every time
     const pos = [], nor = [], col = [], gpos = [], gnor = [], gcol = [], dancers = [];
     for (const f of yards) { const X = [f.n[1], -f.n[0]], left = (f.b[0] - f.a[0]) * X[0] + (f.b[1] - f.a[1]) * X[1] >= 0 ? f.a : f.b;
@@ -70715,8 +70774,22 @@ float anNoise(vec2 p) {
   // (Logan on a phone at low quality: every parked car is the far car, about 40 triangles not 290, in its own paint, and no glass. Ash's
   // iPhone, 11 December 2026, closed Logan about 10 s in holding 231 MB of 3D shapes; the 558 parked cars round Logan Central alone were
   // about 20 MB of it, and building them the biggest spike while it opened. window.anLiteCars is set by townModelPair's make)
+  // A car that only stands there has lighter trim (Ash, 25 December 2026, of Moorooka: "maybe slightly lighter designs"; Inverloch's parked cars were done that morning, apply_trim in tools/lidar/model_lidar.py): each
+  // row of seats is one bench with its headrests, the box of dials is gone, and so is the top of each tyre's tread, up inside the wheel arch. 304 triangles to about 200 for a sedan. The body, glass, wheels, lights
+  // and window frames are the same. For Moorooka's parked cars and traffic (window.anFewTrim) and the Magic Mile's yards; one you drive is whole
+  const townCarFew = [], townCarTrim = k => { if (townCarFew[k]) return townCarFew[k]; townCarPart(k, "#ffffff"); const { p, ci } = townCarCache[k][1], P = [], K = [], seats = [], n = ci.length;
+    for (let i = 0; i < n; i += 3) { const j = i * 3, c = ci[i], ys = [p[j + 1], p[j + 4], p[j + 7]], xs = [p[j], p[j + 3], p[j + 6]];
+      if (c === 4 || c === 5) { seats.push(i); continue; }  // (4 the cushions and backs, 5 the headrests)
+      if (c === 9 && Math.min(...ys) > .5 && Math.max(...xs) - Math.min(...xs) > .05) continue;  // (the top of the tread: from any lower you'd see through the arch beside the wheel)
+      if (c === 1 && Math.min(...ys) > .9 && Math.max(...ys) < 1.16 && xs.every(x => x > -.61 && x < -.21)) continue;  // (the dials)
+      for (let q = 0; q < 9; q++) P.push(p[j + q]); K.push(ci[i], ci[i + 1], ci[i + 2]); }
+    const quad = (a, b, c, d, col) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); K.push(col, col, col, col, col, col); }, boxes = [];  // each run of ten triangles is one box: its cushion, its back or its headrest
+    for (let i = 0; i + 9 < seats.length; i += 10) { const b = { c: ci[seats[i]], lo: [9, 9, 9], hi: [-9, -9, -9] }; for (const v of seats.slice(i, i + 10)) for (let q = 0; q < 9; q++) { const w = p[v * 3 + q]; if (w < b.lo[q % 3]) b.lo[q % 3] = w; if (w > b.hi[q % 3]) b.hi[q % 3] = w; } boxes.push(b); }
+    const rows = new Map(); for (const b of boxes) { const key = [b.c, b.lo[1].toFixed(1), b.lo[2].toFixed(1), b.c === 5 ? b.lo[0].toFixed(1) : ""].join(), r = rows.get(key); if (r) { r.lo = r.lo.map((v, i) => Math.min(v, b.lo[i])); r.hi = r.hi.map((v, i) => Math.max(v, b.hi[i])); } else rows.set(key, b); }
+    for (const { c, lo: [a, y, z], hi: [b, h, f] } of rows.values()) { quad([a, y, f], [b, y, f], [b, h, f], [a, h, f], c); if (h - y > .1 && h > 1) quad([b, y, z], [a, y, z], [a, h, z], [b, h, z], c); if (c === 4) quad([a, h, f], [b, h, f], [b, h, z], [a, h, z], c); }
+    return townCarFew[k] = { p: Float32Array.from(P), ci: Uint8Array.from(K) }; };
   window.anCarShape = (b, kind, paint) => { if (window.anLiteCars && window.anCarFar) { window.anCarFar(b, kind, paint); return 0; } const k = ((kind | 0) % 3 + 3) % 3; townCarPart(k, "#ffffff"); const pal = TOWN_CAR_SHAPES.pal;
-    for (const [g, painted] of [[townCarCache[k][0], true], [townCarCache[k][1], false]]) for (let i = 0; i + 2 < g.ci.length; i += 3) { const c = pal[g.ci[i]], p = g.p, j = i * 3;
+    for (const [g, painted] of [[townCarCache[k][0], true], [window.anFewTrim ? townCarTrim(k) : townCarCache[k][1], false]]) for (let i = 0; i + 2 < g.ci.length; i += 3) { const c = pal[g.ci[i]], p = g.p, j = i * 3;
       b.tri(p[j], p[j + 1], p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7], p[j + 8], painted ? [c[0] * paint[0], c[1] * paint[1], c[2] * paint[2]] : c); }
     return townCarCache[k][0].ci.length; };  // (how many of its corners are painted panels: the trim and cabin follow them)
   // ...and its window glass, apart (Ash, 28 November 2026: "move the new cars into all the suburbs including replacing all the parked
@@ -73208,11 +73281,11 @@ float anNoise(vec2 p) {
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),matrix,roughness:.91}]);
   }
 
-  function townCarPart(kind, hex) { const k = ((kind | 0) % 3 + 3) % 3;
+  function townCarPart(kind, hex, few) { const k = ((kind | 0) % 3 + 3) % 3;
     if (!townCarCache[k]) townCarCache[k] = TOWN_CAR_SHAPES.cars[k].map(b64 => { const b = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)), dv = new DataView(b.buffer), n = b.length / 7, p = new Float32Array(n * 3), ci = new Uint8Array(n);
       for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) p[i * 3 + j] = dv.getInt16(i * 7 + j * 2, true) / 1000; ci[i] = b[i * 7 + 6]; } return { p, ci }; });
     const v = parseInt(String(hex).replace("#", ""), 16), paint = [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2));
-    const [bd, tr] = townCarCache[k], n = bd.ci.length + tr.ci.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
+    const bd = townCarCache[k][0], tr = few ? townCarTrim(k) : townCarCache[k][1], n = bd.ci.length + tr.ci.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3);
     let o = 0; for (const [g, painted] of [[bd, true], [tr, false]]) for (let i = 0; i < g.ci.length; i++, o++) { P.set(g.p.subarray(i * 3, i * 3 + 3), o * 3);
       const c = TOWN_CAR_SHAPES.pal[g.ci[i]]; for (let j = 0; j < 3; j++) C[o * 3 + j] = painted ? c[j] * paint[j] : c[j]; }
     for (let t = 0; t < n; t += 3) { const a = t * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];  // flat normals
@@ -82490,7 +82563,14 @@ float anNoise(vec2 p) {
   function townLetGo(T) {
     T.jumpBack?.(); T.jumpBack = null; for (const id of ["bsMe", "bsEmotes", "bsTownList", "bsTownFloods", "bsSvcList"]) $(id)?.replaceChildren();  // (each is filled again when it's opened)
     BS.mapStyle = null; if (BS.fly) BS.fly.heightAt = null; globalThis.anStandY = null; window.anScene = window.anCam = window.anRenderer = window.anTerrain = null;
+    // And once you've left with the X: the page you pick the next town from held all of the one you'd left until you picked. What still could see it: the chat box, a few of Explore's own buttons as the
+    // town had set them, and what the model asks as it's built. All of them are set again each time a town opens
+    for (const id of TOWN_LEFT_ON) { const e = $(id); if (e) e.onclick = e.oninput = e.onkeydown = e.onkeyup = e.onblur = null; }
+    for (const k of TOWN_ASKED) globalThis[k] = null;
   }
+  const TOWN_LEFT_ON = ["bsChatIn", "bsKeysX", "bsProtoBtn", "bsProtoInfo", "bsTownList", "bsTownMode", "bsTownFlood", "bsTownFloods", "bsTownRiseIn", "bsTownTideIn", "bsTideBtn", "bsNamesBtn"];
+  const TOWN_ASKED = ["anOwnStrip", "anOwnMedian", "anNoShelter", "anOwnPath", "anOwnKerb", "anOwnTree", "anOwnRing", "anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails", "anOwnGreen", "anDeck",
+    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople"];
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
   // (If the model can't load, the weather's own scene of the place.) Moorooka's and Logan's show where that is your area;
@@ -83563,11 +83643,13 @@ float anNoise(vec2 p) {
   const moved = q => { if (q.o.isInstancedMesh ? q.v0 !== undefined && q.o.instanceMatrix?.version !== q.v0 : !!q.at && (Math.abs(q.o.matrixWorld.elements[12] - q.at[0]) > 0.05 || Math.abs(q.o.matrixWorld.elements[14] - q.at[2]) > 0.05 || q.o.matrixWorld.elements[0] === 0)) {
       q.o.userData.anDyn = true; if (q.o.layers.mask === 0) q.o.layers.mask = q.mask; return true; } return false; };
   const cull = ci => { const now = performance.now(); if (now - candAt > 5000 && !pJob) { startPick(); candAt = now; }
-    const D = Math.min(6000, 700 + ci.alt * 8), thin = ci.alt > 200; let off = 0;
+    const D = Math.min(6000, 700 + ci.alt * 8), thin = ci.alt > 200; let off = 0, tiny = 0;
+    // (nor is a sign, a window or a bit of fence that's under a dot and a half across on the screen: about 14 pieces of the 88 the app adds that were in view, looking along a street. Its picture still goes to the graphics card when it did, above)
+    const cam = window.anCam, dots = (cam.projectionMatrix?.elements[5] || 0) * (window.anRenderer?.domElement?.height || 0);  // (how many dots tall 2 m is, a metre away)
     let dyn = false; for (const q of cands) if (q.o.userData.anDyn || moved(q)) dyn = true; if (dyn) cands = cands.filter(q => !q.o.userData.anDyn);
-    for (const q of cands) { const far = Math.hypot(q.c[0] - ci.x, q.c[2] - ci.z) - q.r > D; const want = far ? 0 : q.mask; if (want === 0 && q.o.userData.anMask === undefined) q.o.userData.anMask = q.mask; if (q.o.layers.mask !== want) q.o.layers.mask = want; if (far) off++;
+    for (const q of cands) { const d = Math.hypot(q.c[0] - ci.x, q.c[2] - ci.z) - q.r, small = dots > 0 && !!q.at && d > 60 && q.r * dots < 1.5 * d, far = d > D || small; if (small) tiny++; const want = far ? 0 : q.mask; if (want === 0 && q.o.userData.anMask === undefined) q.o.userData.anMask = q.mask; if (q.o.layers.mask !== want) q.o.layers.mask = want; if (far) off++;
       if (q.tree) { const N = q.o.userData.anN ?? (q.o.userData.anN = q.o.count), w = thin ? Math.ceil(N / 2) : N; if (q.o.count === N || q.o.count === Math.ceil(N / 2)) q.o.count = w; } }
-    window.anDrawInfo = { D: Math.round(D), alt: Math.round(ci.alt), off, of: cands.length, ground: window.anTerrainTris }; };
+    window.anDrawInfo = { D: Math.round(D), alt: Math.round(ci.alt), off, tiny, of: cands.length, ground: window.anTerrainTris }; };
   let cost = { cull: 0, terrain: 0, pick: 0, frame: 0, builds: 0, warmed: 0 };  // (how long each took last time, in ms: anDrawInfo.ms, for checking it never holds up a frame; frame: the most the runner has taken in one frame)
   const letGo = () => { cands = []; wQ = []; rend = tJob = pJob = tLast = tArr = null; candAt = 0; };  // (the closed town's: they held all of it until 5 s into the next one)
   setInterval(() => { try { if (!T3()) { if (rend || cands.length || wQ.length) letGo(); return; } const ci = camInfo(); let t = performance.now(); cull(ci); cost.cull = performance.now() - t;

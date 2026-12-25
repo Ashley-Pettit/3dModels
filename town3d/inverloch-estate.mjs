@@ -290,5 +290,6 @@ export function installEstate(THREE, T, m, { grid, shade, small } = {}) {
   const flat = (k, look, color, more) => ({ positions: f32(laid[k]), color, matrix: I, onGround: true, doubleSide: true, roughness: .96, onMesh: shade?.(look), ...more });
   const parts = [of(solid), of(rib, { map: ribs, roughness: .7 }), of(glass, { roughness: .2 }), of(signs, { map: art, roughness: .7 }), of(lip, { onGround: true, roughness: .95 }), of(bays, { onGround: true, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -12 }); } }),
     flat(1, 1, [.105, .215, .052]), flat(2, 5, [.082, .086, .094], { wetAsphalt: true }), flat(3, 3, [.5, .485, .435], { wetAsphalt: true }), flat(4, 6, [.24, .235, .222], { wetAsphalt: true })];
-  m.addParts(parts); return { triangles: parts.reduce((n, p) => n + p.positions.length / 9, 0), parts: parts.length, plan };
+  m.addParts(parts); for (const k of [solid, rib, glass, signs, lip, bays]) k.P.length = k.C.length = k.U.length = 0; for (const k in laid) laid[k].length = 0;  // (handed over: the lists aren't kept)
+  return { triangles: parts.reduce((n, p) => n + p.positions.length / 9, 0), parts: parts.length, plan };
 }
