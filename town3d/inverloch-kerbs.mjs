@@ -79,7 +79,9 @@ export function makeKerbs(plan, { road, ground }) {
     for (const r of runs) for (let i = 1; i < r.far.length; i++) { const L = r.far[i] - r.far[i - 1], n = Math.max(1, Math.ceil(L / .4)); for (let k = 0; k < n; k++) { const t = (k + .5) / n; if (within(r.p[i * 2 - 2] + (r.p[i * 2] - r.p[i * 2 - 2]) * t, r.p[i * 2 - 1] + (r.p[i * 2 + 1] - r.p[i * 2 - 1]) * t)) r.mine.push([r.far[i - 1] + L * k / n, r.far[i - 1] + L * (k + 1) / n]); } }
   }
 
-  // The corners' asphalt, as heights over the ground: each spot on a street is as high as the street, and the curve goes evenly from one to the other
+  // The corners' asphalt, as heights over the ground: each spot on a street is as high as the street, and the curve goes evenly from one to the other. Where a street
+  // rises or dips between two of those spots by more than 2 cm, the corner's edge goes with it: it ran straight on, up to 10 cm over the street or under it, and the lawn
+  // showed through between them (26 December 2026)
   function cornerParts() {
     const over = (x, z) => { const y = road(x, z); return y == null ? null : y - ground(x, z); }, out = [];
     for (const c of corners) { if (c.taken) continue; const n = c.marks.length, h = new Array(n).fill(null);
@@ -88,7 +90,13 @@ export function makeKerbs(plan, { road, ground }) {
           for (let o = .15; !(h[i] >= ASPHALT) && o < 2.5; o += .15) { const q = over(x + ux * o, z + uz * o); if (q == null || first != null && q < ASPHALT) continue; c.p[i * 2] = x + ux * (o + .2); c.p[i * 2 + 1] = z + uz * (o + .2); h[i] = over(c.p[i * 2], c.p[i * 2 + 1]) ?? q; if (first == null && q < ASPHALT) break; } }
       if (h.filter(v => v != null).length < 2) { c.taken = true; continue; }  // (there's no street here now)
       const from = h.findIndex(v => v != null); for (let k = 0; k < n;) { const i = (from + k) % n; if (h[i] != null) { k++; continue; } let e = k; while (h[(from + e) % n] == null) e++; const a = h[(from + k - 1) % n], b = h[(from + e) % n]; for (let q = k; q < e; q++) h[(from + q) % n] = a + (b - a) * (q - k + 1) / (e - k + 1); k = e; }
-      const put = i => out.push(c.p[i * 2], h[i], c.p[i * 2 + 1]); if (c.tris) for (let t = 0; t < c.tris.length; t += 3) { put(c.tris[t]); put(c.tris[t + 2]); put(c.tris[t + 1]); } else for (let i = 1; i + 1 < n; i++) { put(0); put(i + 1); put(i); } }
+      const at = i => [c.p[i * 2], h[i], c.p[i * 2 + 1]], bends = c.marks.split("").map((_, i) => { const j = (i + 1) % n, a = at(i), b = at(j), m = Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / .8), P = [a]; if (m < 2 || c.marks[i] !== "s" || c.marks[j] !== "s") return [];
+        for (let k = 1; k < m; k++) { const [x, y, z] = [0, 1, 2].map(q => a[q] + (b[q] - a[q]) * k / m); P.push([x, over(x, z) ?? y, z]); } P.push(b);
+        const go = (f, l) => { let most = .02, at = 0; for (let k = f + 1; k < l; k++) { const o = Math.abs(P[k][1] - P[f][1] - (P[l][1] - P[f][1]) * (k - f) / (l - f)); if (o > most) { most = o; at = k; } } return at ? [...go(f, at), P[at], ...go(at, l)] : []; }; return go(0, m); });
+      const lay = (...T) => { const P = T.map(at), side = T.map((i, k) => bends[i].length && T[(k + 1) % 3] === (i + 1) % n ? bends[i] : []);
+        const ring = P.flatMap((p, k) => [p, ...side[k]]), one = side.filter(s => s.length).length === 1, from = one ? P[(side.findIndex(s => s.length) + 2) % 3] : ring.length > 3 ? [0, 1, 2].map(k => (P[0][k] + P[1][k] + P[2][k]) / 3) : P[0];
+        for (let k = 0; k < ring.length; k++) { const p = ring[k], q = ring[(k + 1) % ring.length]; if (p !== from && q !== from) out.push(...from, ...q, ...p); } };
+      if (c.tris) for (let t = 0; t < c.tris.length; t += 3) lay(c.tris[t], c.tris[t + 1], c.tris[t + 2]); else for (let i = 1; i + 1 < n; i++) lay(0, i, i + 1); }
     return new Float32Array(out);
   }
 
@@ -198,11 +206,12 @@ export function installKerbs(T, m, plan) {
     seen: p => { try { kerbs.seen(p); } catch {} },
     leave: kerbs.leave,
     finish(asphalt) {
-      const corner = kerbs.cornerParts(), pull = (d, a, b) => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: a, polygonOffsetUnits: b }); };
+      const up = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; }, corner = kerbs.cornerParts(), pull = (d, a, b) => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: a, polygonOffsetUnits: b }); };
       const below = kerbs.underParts(); if (below.length) m.addParts([{ positions: below, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -1, -2) }]);
-      if (corner.length) m.addParts([{ positions: corner, color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, doubleSide: true, roughness: .92, onMesh: d => pull(d, -2, -4) }]);
+      // (lit as if they were flat, and drawn from above only: a splinter of one that stands nearly on end between two streets was a black line across the mouth of Goroke Street, 26 December 2026)
+      if (corner.length) m.addParts([{ positions: corner, normals: up(corner.length), color: asphalt, matrix: ID, onGround: true, wetAsphalt: true, roughness: .92, onMesh: d => pull(d, -2, -4) }]);
       const { tiles: list, stats } = kerbs.build(); soil = earth(); room = m.insides?.()?.scene;
-      const up = n => { const a = new Float32Array(n); for (let i = 1; i < n; i += 3) a[i] = 1; return a; }, [wide, deep] = plan.size, Att = soil?.geometry.attributes.uv.constructor;  // (the ground's picture covers the whole model, its middle at 0, 0. And the grass is lit as if it were flat, like the ground it joins)
+      const [wide, deep] = plan.size, Att = soil?.geometry.attributes.uv.constructor;  // (the ground's picture covers the whole model, its middle at 0, 0. And the grass is lit as if it were flat, like the ground it joins)
       const parts = [], keep = (me, town, d) => { if (me.town !== town) { me.town = town; me.meshes = []; me.on = true; } me.meshes.push(d); };  // (town: 0 for the one it opens with, 1 for the next)
       for (const t of list) { const me = { x: t.x, z: t.z, on: true, meshes: [], bank: null, fresh: false, town: 0 }; let laid = 0, sown = 0; tiles.push(me);
         if (t.kerb.idx.length) parts.push({ positions: new Float32Array(t.kerb.pos), normals: up(t.kerb.pos.length), colors: new Float32Array(t.kerb.col), indices: t.kerb.idx, matrix: ID, roughness: .95, flatShading: true, onMesh: d => { const n = laid++; if (ones[n]) { d.material.dispose(); d.material = ones[n]; d.castShadow = false; } else { pull(d, -3, -6); ones[n] = d.material; } keep(me, n, d); } });

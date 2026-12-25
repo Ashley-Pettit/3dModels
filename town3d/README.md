@@ -7559,3 +7559,18 @@ they stand is made up.
 - **The sticks:** no new listener, timer or fetch. The rider, the moving pieces and the jet ski are all made as you press "Get on", once for each bike, and put away, not thrown out, as you get off: nothing's made while you ride.
   **Not tried on Ash's iPhone yet.** If a stick drops only while riding one, take the three lines out of `TOWN_RIDES.inv.cars`: then none of it runs.
 - `tools/test-inverloch-motorbikes.mjs` checks both tyres and the stand are on the ground, nothing's in the same place as anything else, the rider's hands stay on the bars whatever it's doing, and that it leans, lifts and steers the right way.
+
+## Inverloch: no green lines across the roads (26 December 2026)
+
+Ash had asked for these to go twice on 23 December ("fix random white lines", "Some roads so not fully connect not green line"), and the lawns of the 26th brought some of them back: they were painted over the asphalt
+that `under_streets.py` puts in the ground pictures under the streets. Going round every junction turned up others that had been there all along.
+
+- **The asphalt under the streets is back**, and it's under the rounded corners now too, to 35 cm from the edge (it stopped 80 cm short, and left the corners out). `lawn_seams.py` puts it back itself after painting. The list of
+  pictures says which ones it was last run on (`under`), and `tools/test-inverloch-under-streets.mjs` fails if anything has painted them since.
+- **Corner pieces next to each other overlap.** At seven places, five of them the ways into a roundabout, they stopped 2 to 5 cm short of one another: a bright green curve across the road, as at Ullathornes Road's
+  roundabout. `kerbs.py` runs each 30 cm into the next.
+- **A corner's edge goes up and down with its street** (`cornerParts` in `inverloch-kerbs.mjs`), wherever that's more than 2 cm. It ran straight from one end to the other, up to 10 cm over the street or under it. The black line in
+  the mouth of Goroke Street was a splinter of a corner standing nearly on end: corners are lit as if they were flat now, and drawn from above only.
+- **A strip stands in each join between two streets with a step in it,** or between a street and its own rounded mouth. They rarely come to one height where they meet: a lane is 10 cm lower than Surf Parade. That's `apply_seams` in `tools/lidar/model_lidar.py`, for steps over
+  2.5 cm. The strips are lit as the road is, and drawn from the lower side only.
+- **What it costs:** one more draw and about 4,600 triangles for the whole town (under half a percent of what a phone draws there), and the pictures are 0.4 MB more in all.
