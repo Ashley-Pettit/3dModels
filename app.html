@@ -20941,13 +20941,13 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=18", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=19", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=18" : "moorooka-shops.mjs?v=11", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=19" : "moorooka-shops.mjs?v=11", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -20966,7 +20966,7 @@ const handle = async (m, post) => {
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=0035c3d6", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=6", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=1c059969", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=ffddfc8e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -20998,7 +20998,7 @@ const handle = async (m, post) => {
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
     const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
-    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
+    const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
@@ -21007,7 +21007,7 @@ const handle = async (m, post) => {
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the two "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=16", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -27150,6 +27150,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Behind the Warrawee, off Rod's photos", "In off Bolding Place: the green shed with two roller doors (it was a house), the club's pale brick back rooms, two green tanks with posts round them, the hatched bay and the ramp to the side door", -271.22, -448.41, 2.754, 0.02],
+    ["Mini golf and the kebab van", "20 A'Beckett: the orange Mini Golf sign over its yellow gate, the wire and the overgrown course behind it. Invy Kebab's van is end on to the street now, with the tent and the container beside it", -267.17, -371.20, -0.240, 0.05],
+    ["Coffee at Bev's, down the back", "The green cabin with its counter and deck, timber tables on the gravel, the cream fence, the blue container behind, and further back a rusty trailer", -247.57, -424.48, 1.158, 0.02],
     ["Drive Linda's wildlife van", "At Pensioners Point: it was only for looking at. Get in and it's the same as the one at 11 Norman Road. Its yellow lights are already flashing: Lights turns them off and on. Linda carries on without it. It's in Go to as Linda's van", -337.64, 124.08, -1.674, -.08],
     ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, MK Thai", -106.5, -262.5, 0.540, -.02],
     ["The Inverloch RSL, off Rod's photos", "15 Bolding Place: the cream hall with its porch and slate steps, the arch and ramp down the side, the pebble garden with the cross, the memorial stones and the poppies. Walk in through the arch", -332.15, -452.99, 2.161, 0.04],
@@ -27302,7 +27305,7 @@ const handle = async (m, post) => {
     ["The car park near the Glade", "Off Ramsey Boulevard, opposite St Kilda Street: in round a grass island, bays under the trees to the left, bays along the foreshore path to the right, and 7 more nose in off the road. No kerbs, sandy edges. You can drive in", -196.2, -135.4, -2.339, -0.12],
     ["The fire station", "28 A'Beckett Street, up the top end: three engine bays with red doors, the pumper in the middle one, the red blade wall, the brick and board office, the flagpoles and the radio tower out the back. You can walk into the open bay. It's in Go to as well, and https://inverloch.prime3d.au/fire-station opens you here", -360.5, -375.8, -0.12, 0.05],
     ["Two motels at the top of A'Beckett", "Motel on A'Beckett (24), with its balcony, blue rails, palms and drive-through, and the Inverloch Central Motor Inn (32 to 34), red brick with its conifers and blue signs. The telephone exchange is between them. Tap a front for its phone number", -304.2, -369.2, 0.156, 0.03],
-    ["The Warrawee Club and the food vans", "22 A'Beckett: the club's breeze blocks, white zigzag rail and gold name. Next door at 20A to D, Invy Kebab's trailer is out the front and Coffee at Bev's is down the back, with its tables", -270.5, -364.6, 0.433, 0.02],
+    ["The Warrawee Club and the food vans", "22 A'Beckett: the club's breeze blocks, white zigzag rail and gold name. Next door at 20A to D are the food vans", -270.5, -364.6, 0.433, 0.02],
     ["Saltwater House on the corner", "39 A'Beckett, the chiropractor and Pilates: cream weatherboard under brown tiles, the slat fence, the boardwalk through the garden and the new timber treatment room at the end of the drive", -404.7, -381.5, 2.999, 0.01],
     ["A friend in Sky view", "When someone in town with you goes to Sky view, the yellow arrow to them goes away (it only pointed at the spot they'd left). A small note under Settings says who it is instead: 'Rod is here, in Sky view'. Their player still stands where they left it. You need a second person in town to see it", -78.9, -294.7, 2.522, -0.2],
     ["Inside the arcade: The Larder's courtyard", "Off the walkway in the arcade at 10 A'Beckett: The Larder's black sign, the long table, the barn door, festoon and fairy lights on old timber beams, plants, and a skylight over it, from photos of 2025 and 2026", -120.41, -377.11, 0.154, 0.03],
