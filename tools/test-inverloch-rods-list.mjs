@@ -142,6 +142,11 @@ test("Bear Street: up to Bluette's door, the SES's doors, the gym and the wareho
   // (the estate leaves these to this file, and the old café and SES shed are gone from the app)
   const e = read("town3d/inverloch-estate.mjs"), v = s => s.match(/inverloch-estate\.mjs\?v=(\d+)/)[1]; assert.equal(v(read("town3d/inverloch-bear-street.mjs")), v(app), "one copy of the estate's file, not two"); assert.ok(!/invBluetteOnBear|invSesHq/.test(app)); for (const k of ["yamaha", "lots25", "self15", "gymFront"]) assert.match(e, new RegExp(`\\n  ${k}: \\{ r: \\[[^\\]]*\\], own: true`));
 });
+test("the beach end of the bowls club car park: along the gravel, through the gap to the fence, and people come and go past the posts", () => {
+  const { at, EDGE, POSTS, GAP, FENCE, TREE } = P.beach, way = (what, q, r) => clearWay(what, q.map(p => at(...p)), r), R = build(false, land); assert.deepEqual(R.said, []);
+  way("along the gravel", [[47, 1], [47, 36]]); way("through the gap", [[46, 16.4], [51.3, 16.3]], .34); way("the track to the club's side", [[43.7, 34], [49.5, 33.7], [55, 39.4]]); assert.ok(POSTS.every(v => v < GAP[0] || v > GAP[1])); assert.ok(TREE[0] > EDGE + 6 && FENCE.every(p => p[0] > TREE[0]));
+  const L = read("town3d/inverloch-lots.mjs").match(/name: "Bowls club".*/)[0], ring = JSON.parse(L.match(/ring: (\[\[.*?\]\]), rows/)[1]), u = ([x, z]) => (x - 126) * .1801 + (z + 169.8) * .9836; assert.ok(Math.abs(Math.max(...ring.map(u)) - EDGE) < .1, "the asphalt stops where the gravel starts");
+});
 test("the arcade's front: you can walk the footpath under its verandah and in at every door, and so do the people walking about", () => {
   const { X, WALLS, EDGE, POSTS, noPeople } = P.arcade, way = q => q.map(p => X(...p)); clearWay("the footpath", way([[20.9, 36.6], [17, 37.4], [9.5, 37.6], [5, 38.18], [-2.66, 38.17], [-9, 38.15], [-12.07, 38.2], [-15, 37.75], [-27, 37.45], [-28.8, 37.7], [-33, 38.3]]), .3); clearWay("the arcade's doors", way([[-2.66, 38.2], [-2.66, 32.4]]), .9);
   for (const [name, u, w, d] of [["TerryWhite", -30.4, 38, 34.2], ["the green door", -22.3, 38, 36.8], ["Homes & Acreage", -19.9, 38, 36.8], ["Jeminy", -14.15, 36.6, 34.6], ["Bliss", -7, 36.8, 32.5], ["Zen", 2.6, 36.8, 32.5], ["Paperplay", 9.9, 37.4, 34.6]]) clearWay(name, way([[u, w], [u, d]]), .35);
