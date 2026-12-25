@@ -27121,6 +27121,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
+    ["FoodWorks' Reilly Street side", "The awning hangs on white rods over the dock, with the wide roller door, the deliveries door and the square Liquor tower", -162, -447.5, -.899, .1],
     ["Linda and the wildlife van at Pensioners Point", "The van's parked on the grass by the inlet beach with its yellow lights flashing. Linda walks down to the beach and back in her WILDLIFE vest, with a net and an animal crate. Bunurong Wildlife Care's real logo is on the van, the vest and the crate, and on the van at 11 Norman Road too. Its link to send: /pensioners-point", -342.2, 109.7, -2.46, -.05],
     ["Andy the mechanic, by the Post Office", "Out the front of L.A. Auto Service, 66 Dixon Street. Walk up to him, or pull up beside him in a car, and pick one of the five upgrades Moorooka's mechanic has: Turbo, Launch control, Bigger nitro tank, Quick refill or Sports tyres. One at a time, and you can swap whenever you like. Rescue 31 (on land) and the fire truck can pull up too", -1131.5, -599.4, 0.122, -0.03],
     ["For sale signs in the agents' colours", "Williams Street: a yellow Ray White sign beside a light blue @realty one. Red is Stockdale & Leggo, dark blue Barry Plant, black the smaller agencies and green a sale by the owner. Tap a sign and its card says who it's listed with. The pins match: Layers, then For sale", -21, -508, -0.623, -0.03],
@@ -31746,6 +31748,7 @@ const handle = async (m, post) => {
     [-2215.74,569.86],[-2166.1,813.19],[-1421.37,-212.17],[-1881.58,-61.52],[-1350.37,138.7],[-1230.16,-102.49],[-1225.24,-170.91],[-757.01,-132.3],
     [-495.84,79.0],[-338.86,-19.15],[267.87,-1299.32],[482.91,-944.8],[603.05,-925.19],[688.74,-920.07],[1252.41,-2411.22],[942.69,-930.67],
     [1390.37,-1102.5],[-273,-237],[-69.5,-341.5],[330.31,-408.18],[-155.6,-388.11],[-163.96,-395.29],[-154.72,-394.07],
+    [-134.75,-440.75],  // (on the footpath at FoodWorks' front doors)
     // on the lawn by the Bunurong Environment Centre, beside Ramsey Boulevard (Ash, 19 December 2026: "Remove these 3-4 parked cars")
     [-86.75,-276.25],[-82.25,-281.75],[-77.75,-287.25],
   ];  // (Inverloch's parked cars in the street: taken out, T.tidyCars)
@@ -50399,8 +50402,18 @@ const handle = async (m, post) => {
       M.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(sx, sy, sz)); N.getNormalMatrix(M); if (b.col) c.setHex(colour);
       const P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv; if (b.at) b.at.push([b.pos.length, ...block.at(x, z)]);
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const [X, Z] = block.at(v.x, v.z); b.pos.push(X, v.y, Z);
-        v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); b.nor.push(v.x, v.y, v.z);
-        if (b.col) b.col.push(c.r, c.g, c.b); else b.uv.push(U.getX(i), U.getY(i)); } };
+        v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); const hue = b.tone?.(colour, Math.max(0, v.y)); if (hue && v.y < -.35) v.set(.3, .05, .95);  // (a ceiling gets a wall's light: the light from underneath is green, off the grass)
+        b.nor.push(v.x, v.y, v.z); if (hue) b.col.push(...hue); else if (b.col) b.col.push(c.r, c.g, c.b); else b.uv.push(U.getX(i), U.getY(i)); } };
+    // Colours as they are in a photo. With the summer sun nearly overhead a wall here gets a fifth of the light the ground does, so a colour sampled off a picture comes out far too dark on one. `tone` works the
+    // town's light and its film curve back out of a colour, by how much the face it's on looks up (0 a wall, 1 flat): the same sums as `paint` in town3d/inverloch-kit.mjs, which has the why. A mesh with `tone`
+    // on it is made with `spec` (up to 3.2 times as bright as paint can be; the touch of metal, too little to see, keeps it out of the town's joined-up pieces, which can't be). `picture` does it to a whole canvas.
+    const photo = (() => { const LIFT = 3.2, M1 = [.64304, .31119, .04578, .05927, .93144, .00929, .00596, .06393, .93012], M2 = [1.76474, -.67578, -.08896, -.14703, 1.16025, -.01322, -.03634, -.16244, 1.19877], lift = [LIFT, LIFT, LIFT], had = new Map(), hue = new THREE.Color();
+      const work = (r, g, b, up) => { const s = .55 + .33 * up, w = [0, 3, 6].map(i => { const k = Math.max(1e-5, Math.min(.9, (M1[i] * r + M1[i + 1] * g + M1[i + 2] * b) * s)), a = 1 - .983729 * k, h = .0245786 - .432951 * k, q = -.000090537 - .238081 * k; return (-h + Math.sqrt(h * h - 4 * a * q)) / (2 * a); });
+        const o = [0, 3, 6].map((i, j) => Math.max(0, (M2[i] * w[0] + M2[i + 1] * w[1] + M2[i + 2] * w[2]) * .6 / ([.14, .165, .165][j] + [.63, .635, .585][j] * up)) / LIFT), top = Math.max(1, ...o); return o.map(k => k / top); };
+      const tone = (hex, up) => { const n = Math.round(up * 8), key = hex * 16 + n; let t = had.get(key); if (!t) { hue.setHex(hex); had.set(key, t = work(hue.r, hue.g, hue.b, n / 8)); } return t; };
+      const picture = canvas => { const g = canvas.getContext("2d"), D = g.getImageData(0, 0, canvas.width, canvas.height), px = D.data, lut = [0, 1, 2].map(() => new Uint8ClampedArray(256));
+        for (let i = 0; i < 256; i++) { const l = i > 10 ? ((i / 255 + .055) / 1.055) ** 2.4 : i / 3294.6; work(l, l, l, 0).forEach((k, j) => { lut[j][i] = 255 * (k > .0031308 ? 1.055 * k ** (1 / 2.4) - .055 : k * 12.92); }); } for (let i = 0; i < px.length; i += 4) for (let j = 0; j < 3; j++) px[i + j] = lut[j][px[i + j]]; g.putImageData(D, 0, 0); };
+      return { tone, picture, lift, spec: { roughness: .9, metalness: .06, color: lift, doubleSide: true } }; })();
     const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), rod = (r, h, n = 8, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
     // (what stands on the footpath outside the outer shops: tables, chairs, A-frames, a bench, a bin. Set down last of all, on the paving as it is by then: they were
     // put on the ground under it, so the bench was 34 cm down in the concrete. Ash, 23 December 2026: "raise chair, inside of concrete")
@@ -50638,113 +50651,148 @@ const handle = async (m, post) => {
         const [x, z] = hotel.point(at, .50); add(pk, new THREE.PlaneGeometry(2.24, .6), 0xffffff, x, 3.4, z, hy + Math.PI); }
     }
 
-    // FoodWorks, 10–12 Reilly Street (Ash, 6 December 2026: "Add more detail to the supermarket in Inverloch. Use street view for
-    // images"). From Google Street View on Reilly Street (October 2025) and a 360 photo in its car park (April 2022): a cream rendered
-    // box whose parapet rises and falls in waves, edged with a blue band. The car park side (south) has the red FOODWORKS sign on a
-    // plain wall at its west end, then a long wavy canopy on slim posts over glazing printed with fruit and vegetables, the sliding
-    // doors under an orange disc, and trolleys by the zebra crossing. Reilly Street (west) is the loading side: the Liquor tower with
-    // its orange disc at the north corner, a deep wavy canopy over the dock, roller doors, a Deliveries sign, pallets and cardboard
-    // bales, and a blue skip. (Ash, 23 December 2026, with a picture from the street: "Fix sign for foodworks" and "make updates to make the wavey roof more
-    // accurate including the flat part". From the street corner the roof edge is flat for 6 m, over the sign; then it swells up over the doors, 0.75 m, and
-    // slides down to a metre and more below where it began. The awning does the same after it: flat for 8 m, then up over the tall glass of the
-    // entrance. All of it hangs level now (`FB`, heights off the sea): it followed the ground, so nothing on it was ever flat.) The model's own plain two-storey box here is left out (TOWN_FOODWORKS, its outline in INV_TOWN).
+    // FoodWorks, 10–12 Reilly Street (Ash, 6 December 2026: "Add more detail to the supermarket in Inverloch. Use street view for images"; 23 December: "Fix sign for foodworks" and "make
+    // updates to make the wavey roof more accurate including the flat part"; 25 December: "Add a bit more real detail to the foodworks"). The roof's edge, the sign, the awnings, the
+    // porch over the doors, the Liquor tower and the deliveries door are measured off two of Rod's photos, taken through the skate park's fence on 18 December 2026. What they don't
+    // show, past the porch on the car park side, is from Google Street View (October 2025). Plain lettering, no logos. Every height is metres over `FB`, the ground by the sign, so all
+    // of it hangs level: Reilly Street climbs 1.6 m along the building. The model's own plain two-storey box here is left out (TOWN_FOODWORKS, its outline in INV_TOWN).
     {
-      const sheet = document.createElement("canvas"); sheet.width = 512; sheet.height = 384; const pen = sheet.getContext("2d"), RH = 64;
-      // 0 the FOODWORKS sign, 1 fruit and vegetables on the glass, 2 Liquor, 3 Deliveries, 4 a roller door, 5 glass with shelves behind
-      pen.fillStyle = "#e2591c"; pen.fillRect(0, 0, 512, RH); pen.fillStyle = "#ffffff"; pen.textAlign = "center"; pen.textBaseline = "middle";
-      pen.save(); pen.translate(256, 34); pen.scale(2.55, 1); pen.font = "900 39px Arial"; pen.fillText("FOODWORKS", 0, 0, 184); pen.restore();  // (stretched, as the sign on the wall is three times as wide as it's high and this strip is eight)
-      { const y = RH; const gr = pen.createLinearGradient(0, y, 0, y + RH); gr.addColorStop(0, "#f4f1e4"); gr.addColorStop(1, "#cfe3b4"); pen.fillStyle = gr; pen.fillRect(0, y, 512, RH);
-        const C = ["#d8342a", "#f08a1c", "#f5c932", "#6aa53a", "#2f7d32", "#9c2f5d", "#e8622c"];
-        for (let i = 0; i < 90; i++) { const t = rnd(i * 3.1 + 7), u = rnd(i * 5.7 + 2), r = 5 + rnd(i * 1.9) * 9; pen.fillStyle = C[i % C.length]; pen.beginPath(); pen.arc(t * 512, y + 10 + u * 48, r, 0, Math.PI * 2); pen.fill(); }
-        pen.fillStyle = "rgba(255,255,255,.55)"; for (let k = 1; k < 8; k++) pen.fillRect(k * 64 - 1, y, 2, RH); }
-      pen.fillStyle = "#f07c1f"; pen.fillRect(0, 2 * RH, 512, RH); pen.fillStyle = "#ffffff"; pen.font = "italic 700 44px Arial"; pen.fillText("Liquor", 256, 2 * RH + 33, 470);
-      pen.fillStyle = "#a3241c"; pen.fillRect(0, 3 * RH, 512, RH); pen.fillStyle = "#ffffff"; pen.font = "700 40px Arial"; pen.fillText("Deliveries", 256, 3 * RH + 33, 470);
-      pen.fillStyle = "#b9bbb6"; pen.fillRect(0, 4 * RH, 512, RH); pen.fillStyle = "#9a9d98"; for (let k = 0; k < 16; k++) pen.fillRect(0, 4 * RH + k * 4, 512, 1);
-      pen.fillStyle = "#2b3a44"; pen.fillRect(0, 5 * RH, 512, RH); for (let k = 0; k < 3; k++) { pen.fillStyle = "#4d5e66"; pen.fillRect(0, 5 * RH + 14 + k * 16, 512, 3);
-        for (let j = 0; j < 40; j++) { pen.fillStyle = ["#9a5b4a", "#c8b46a", "#5f7f9a", "#b8b8b0"][(j + k) % 4]; pen.fillRect(j * 13 + 2, 5 * RH + 5 + k * 16, 10, 9); } }
-      const print = mesh({ map: sheet, roughness: 0.62, flat: true }), body = mesh({ roughness: 0.86, doubleSide: true, flat: true }), high = mesh({ roughness: 0.78, flat: true }), foot = mesh({ roughness: 0.86, doubleSide: true });
+      const sheet = document.createElement("canvas"); sheet.width = 512; sheet.height = 384; const pen = sheet.getContext("2d"), rect = (c, x, y, w, h) => { pen.fillStyle = c; pen.fillRect(x, y, w, h); };
+      // where each picture is on it: x, y, width, height
+      const SIGN = [0, 0, 512, 72], FRUIT = [0, 72, 512, 128], SHELF = [0, 200, 512, 128], LIQUOR = [0, 328, 120, 56], GOODS = [122, 328, 164, 56], ROLLER = [288, 328, 224, 56];
+      const word = (text, x, y, font, most, wide = 1) => { pen.save(); pen.translate(x, y); pen.scale(wide, 1); pen.font = font; pen.fillText(text, 0, 0, most / wide); pen.restore(); };  // (wide: drawn stretched, as much as the wall squashes it)
+      pen.textAlign = "center"; pen.textBaseline = "middle";
+      rect("#dd6430", ...SIGN); pen.fillStyle = "#ffffff"; word("FOODWORKS", 256, 38, "900 48px Arial", 452, 1.45);
+      // fruit and vegetables in a heap, the ones further down in front
+      { const y = FRUIT[1], gr = pen.createLinearGradient(0, y, 0, y + 128), dot = (c, x, v, r, sq = 1, turn = 0) => { pen.fillStyle = c; pen.beginPath(); pen.ellipse(x, v, r, r * sq, turn, 0, Math.PI * 2); pen.fill(); };
+        gr.addColorStop(0, "#f3f2ea"); gr.addColorStop(1, "#bcd79a"); rect(gr, ...FRUIT); pen.save(); pen.beginPath(); pen.rect(...FRUIT); pen.clip(); pen.lineCap = "round";
+        for (let i = 0; i < 96; i++) { const k = (i * 5 + Math.floor(rnd(i) * 3)) % 7, x = rnd(i * 3.1 + 7) * 512, v = y + 48 + i * .72 + rnd(i * 5.7 + 2) * 14, t = (rnd(i * 2.3) - .5) * 1.4;
+          if (k < 3) { const c = ["#c9302b", "#e98620", "#7fae3c"][k]; dot(c, x, v, 13, .93); dot("rgba(255,255,255,.3)", x - 4, v - 5, 4, .8); pen.strokeStyle = "#4f6b2a"; pen.lineWidth = 2; pen.beginPath(); pen.moveTo(x, v - 11); pen.lineTo(x + 3, v - 16); pen.stroke(); }
+          else if (k === 3) { pen.strokeStyle = "#e9c53a"; pen.lineWidth = 9; pen.beginPath(); pen.arc(x, v - 14, 21, .5 + t * .4, 2.3 + t * .4); pen.stroke(); }
+          else if (k === 4) { pen.save(); pen.translate(x, v); pen.rotate(t + 1.2); pen.fillStyle = "#e3752b"; pen.beginPath(); pen.moveTo(-6, -17); pen.lineTo(6, -17); pen.lineTo(0, 22); pen.fill(); pen.strokeStyle = "#5d8f36"; pen.lineWidth = 3; for (const q of [-5, 0, 5]) { pen.beginPath(); pen.moveTo(0, -16); pen.lineTo(q, -28); pen.stroke(); } pen.restore(); }
+          else if (k === 5) for (let j = 0; j < 7; j++) dot(j % 2 ? "#4c7f33" : "#62993f", x + Math.cos(j * .9) * 10, v + Math.sin(j * .9) * 7, 8);
+          else for (let j = 0; j < 9; j++) dot(j % 2 ? "#6d3058" : "#83406b", x + (j % 3 - 1) * 8, v + (Math.floor(j / 3) - 1) * 8, 5.5); }
+        pen.restore(); }
+      // shelves, dim behind dark glass, with the lights over them
+      rect("#2a363d", ...SHELF); for (let j = 0; j < 6; j++) rect("rgba(214,226,224,.5)", 30 + j * 84, SHELF[1] + 7, 34, 3);
+      pen.globalAlpha = .5; for (let k = 0, q = 0; k < 4; k++) { const y = SHELF[1] + 38 + k * 26; rect("#5b6970", 0, y, 512, 2);  // (a few of each thing in a row, with its label)
+        for (let x = 3; x < 506; q++) { const w = 6 + rnd(q * 7.3) * 5, h = 10 + rnd(q * 2.9) * 8, c = ["#a8604c", "#c3ae62", "#5f86a3", "#b9bab3", "#76946a", "#a77a9a"][Math.floor(rnd(q * 5.1) * 6)]; for (let n = 3 + Math.floor(rnd(q * 3.7) * 5); n-- && x < 506; x += w + .8) { rect(c, x, y - h, w, h); rect("#dcdcd2", x + 1, y - h * .68, w - 2, h * .3); } x += 4; } } pen.globalAlpha = 1;
+      rect("#e8862f", ...LIQUOR); pen.fillStyle = "#ffffff"; word("Liquor", 60, 358, "700 36px Arial", 108);
+      rect("#dd6430", 122, 328, 164, 29); rect("#f4f3ef", 122, 357, 164, 27); pen.fillStyle = "#ffffff"; word("FOODWORKS", 204, 344, "700 17px Arial", 118); pen.fillStyle = "#23272a"; word("Deliveries", 204, 371, "700 21px Arial", 116);
+      rect("#a8a395", ...ROLLER); for (let k = 0; k < 14; k++) rect("#8b8678", 288, 328 + k * 4, 224, 1); photo.picture(sheet);
+      // (`body` hangs level, `foot` stands on the ground; both in the photos' own colours, as `photo` has it)
+      const print = mesh({ map: sheet, roughness: .7, color: photo.lift, flat: true }), body = { ...mesh({ ...photo.spec, flat: true }), tone: photo.tone }, foot = { ...mesh({ ...photo.spec }), tone: photo.tone }; parts.splice(-2, 2, body, foot);
       const FB = m.groundAt(...block.at(TOWN_FOODWORKS[0] + 6, TOWN_FOODWORKS[1] + 3));  // (the ground by the sign: what every height below is counted from, but for what stands on the ground)
-      const CREAM = 0xc6bcac, SILL = 0xaba291, BLUE = 0x4a6684, GLASS = 0x2c3d47, FRAME = 0xd9dcd8;
-      const face = (ax, az, bx, bz) => { const length = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / length, tz = (bz - az) / length, yaw = -Math.atan2(tz, tx);
-        const point = (s, out) => [ax + s * tx + out * tz, az + s * tz - out * tx];
-        const solid = (s, out, y, w, h, d, tint, b = bits) => { const [x, z] = point(s, out); add(b, box(w, h, d), tint, x, b === bits ? y : y + FB, z, yaw); };
-        const up = (s, out, y, w, h, d, tint) => solid(s, out, y, w, h, d, tint, high);
-        const label = (s, out, y, w, h, row) => { const [x, z] = point(s, out), g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv, v1 = 1 - (row * RH + 2) / sheet.height, v0 = v1 - (RH - 4) / sheet.height;
-          for (let j = 0; j < uv.count; j++) uv.setXY(j, (uv.getX(j) * 508 + 2) / 512, v0 + uv.getY(j) * (v1 - v0)); add(print, g, 0xffffff, x, y + FB, z, yaw + Math.PI); };
-        // a band along the face from s0 to s1, out from the wall, from lo(s) up to hi(s) (heights above the ground)
-        const band = (s0, s1, out, lo, hi, tint, step = 1, b0 = body) => { const P = [], n = Math.max(1, Math.ceil((s1 - s0) / step));
-          for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n, [ax2, az2] = point(a, out), [bx2, bz2] = point(b, out);
-            P.push(ax2, lo(a), az2, bx2, lo(b), bz2, bx2, hi(b), bz2, ax2, lo(a), az2, bx2, hi(b), bz2, ax2, hi(a), az2); }
-          const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); add(b0, g, tint, 0, b0 === body ? FB : 0, 0); };
-        // a sloping sheet from the wall (out0) to out1, heights following y(s)
-        const sheetOut = (s0, s1, out0, out1, y0, y1, tint, step = 1) => { const P = [], n = Math.max(1, Math.ceil((s1 - s0) / step));
-          for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n, A = point(a, out0), B = point(b, out0), C = point(b, out1), E = point(a, out1);
-            P.push(A[0], y0(a), A[1], B[0], y0(b), B[1], C[0], y1(b), C[1], A[0], y0(a), A[1], C[0], y1(b), C[1], E[0], y1(a), E[1]); }
-          const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); add(body, g, tint, 0, FB, 0); };
-        return { length, point, solid, up, label, band, sheetOut, yaw }; };
-      const [SW, , SE, NE, NW] = Array.from({ length: 5 }, (_, i) => TOWN_FOODWORKS.slice(2 * i, 2 * i + 2));
-      const zero = () => 0, deep = () => -1.6;  // (deep: a level wall's foot, down in the ground)
-      // a smooth line through [metres along, height] points
-      const through = pts => s => { if (s <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (s <= pts[i][0]) { const [a, ya] = pts[i - 1], [b, yb] = pts[i], t = (s - a) / (b - a); return ya + (yb - ya) * t * t * (3 - 2 * t); } return pts.at(-1)[1]; };
-      // ---- the car park side, s from the east end (0) to the west end
-      // (w, below, is metres from the west corner, by the street, where the sign is)
-      const S = face(SE[0], SE[1], SW[0], SW[1]), L = S.length, top = (f => s => f(L - s))(through([[6.4, 6.05], [10, 6.8], [18.6, 4.85], [29, 6.0], [39, 4.9], [L, 5.5]])), can = (f => s => f(L - s))(through([[8.2, 3.7], [14, 4.75], [20.5, 3.35], [29.5, 3.75], [39, 3.3], [L, 3.5]]));
-      S.band(0, L, 0, deep, top, CREAM, .5); S.band(0, L, 0.05, s => top(s) - 0.36, s => top(s) + 0.02, BLUE, .5); S.band(0, L, 0.02, zero, () => 0.4, SILL, 1, foot);
-      const C0 = 2.2, C1 = L - 1.8;  // the awning, from near the east corner to near the west one
-      S.sheetOut(C0, C1, 0, 1.9, s => can(s) + 0.12, can, 0xaeb4b6, .5); S.band(C0, C1, 1.9, s => can(s) - 0.05, s => can(s) + 0.3, BLUE, .5); S.up(C1 + 0.03, 0.95, can(C1) + 0.12, 0.06, 0.35, 1.9, BLUE);
-      for (const w of [1.95, 7.0, 8.9, 11.2, 13.8]) { const s = L - w, y0 = can(s) + 0.2, y1 = Math.min(top(s) - 0.55, y0 + 1.5), h = y1 - y0, [x, z] = S.point(s, 0.85), [ex, ez] = S.point(s, 1.6), len = Math.hypot(h, 1.5);
-        add(high, rod(0.025, len, 6), 0xd9dcda, x, FB + y0 + h / 2, z, Math.atan2(ex - x, ez - z), -Math.atan2(1.5, h)); }  // (the rods it hangs from, by the sign and over the doors)
-      for (let s = C0 + 0.6; s < L - 19; s += 5.9) { S.up(s, 1.78, can(s) / 2 - 0.5, 0.12, can(s) + 1, 0.12, 0x4a6684); const [x, z] = S.point(s, 1.78); collision.post(x, z, 0.12); }
-      for (let s = C0 + 1.5; s < C1; s += 3) S.up(s, 1.0, can(s) + 0.03, 0.9, 0.04, 0.12, 0xfff7e0);
-      // the entrance: tall glass right up to the awning where it swells, standing 1.2 m out from the wall, blue frames
-      const E0 = L - 16.8, E1 = L - 10.0, DOOR = (E0 + E1) / 2, EO = 1.2;
-      S.band(E0, E1, EO, deep, s => can(s) + 0.04, GLASS, .5); for (const e of [E0, E1]) { const [x, z] = S.point(e, EO / 2); add(high, box(0.05, can(e) + 1.6, EO), GLASS, x, FB + can(e) / 2 - 0.8, z, S.yaw); }
-      for (let k = 0; k <= 6; k++) { const s = E0 + (E1 - E0) * k / 6, h = can(s) + 1; S.up(s, EO + 0.03, h / 2 - 1, k % 6 ? 0.07 : 0.12, h, 0.08, 0x3f5a78); } for (const y of [2.45, 0.12]) S.up(DOOR, EO + 0.03, y, E1 - E0, 0.09, 0.07, 0x3f5a78);
-      for (const d of [-0.58, 0.58]) { S.up(DOOR + d, EO + 0.05, 1.2, 1.05, 2.4, 0.03, 0x8fa8b2); S.up(DOOR + d, EO + 0.075, 1.2, 0.05, 2.4, 0.03, FRAME); }
-      { const a = S.point(E0, EO / 2), b = S.point(E1, EO / 2); collision.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -S.yaw, (E1 - E0) / 2, EO / 2); }
-      // the low windows: a short run between the sign's wall and the entrance with the fruit and vegetables on it, and the long one past it
-      const glaze = (g0, g1, row) => { S.up((g0 + g1) / 2, 0.07, 1.36, g1 - g0, 2.0, 0.06, GLASS); const n = Math.max(1, Math.round((g1 - g0) / 2.2)), w = (g1 - g0) / n;
-        for (let k = 0; k <= n; k++) S.up(g0 + k * w, 0.12, 1.36, 0.08, 2.08, 0.09, 0x3f5a78); for (const y of [0.35, 2.38]) S.up((g0 + g1) / 2, 0.12, y, g1 - g0, 0.09, 0.1, 0x3f5a78);
-        for (let k = 0; k < n; k++) S.label(g0 + (k + .5) * w, 0.11, 1.36, w - 0.1, 1.9, typeof row === "number" ? row : row(k)); };
-      const G0 = 4.2, G1 = E0 - 0.5; glaze(E1 + 0.35, L - 5.4, 1); glaze(G0, G1, k => k % 3 ? 5 : 1);
-      // the sign: white letters on orange in a white box, on the flat wall by the street corner
-      S.up(L - 4.4, 0.1, 4.98, 4.4, 1.36, 0.18, 0xf4f3ef); S.label(L - 4.4, 0.205, 4.98, 4.22, 1.2, 0);
-      S.solid(L / 2, 2.7, 0.03, L, 0.06, 5.4, 0xbab7ae);  // the footpath under the awning, out to the car park (it stopped 1.3 m short, and the ground's own picture showed between)
-      const TR = E0 - 3.2;
-      // trolleys by the doors, and the rail they're kept in
-      for (const r of [-1, 1]) { S.solid(TR, 3.6 + r * 0.7, 0.5, 4.2, 0.06, 0.06, 0xb9bdbc); for (const e of [-2.05, 2.05]) S.solid(TR + e, 3.6 + r * 0.7, 0.25, 0.06, 0.5, 0.06, 0xb9bdbc); }
-      for (let k = 0; k < 7; k++) { const s = TR - 1.7 + k * 0.42;  // nested trolleys: wire baskets, a red handle each
-        S.solid(s, 3.6, 0.72, 0.34, 0.46, 0.56, 0xc3c7c8); S.solid(s, 3.6, 0.3, 0.3, 0.04, 0.5, 0x9a9e9f); S.solid(s - 0.2, 3.6, 1.0, 0.07, 0.07, 0.6, 0xc8201a);
-        for (const e of [-0.24, 0.24]) S.solid(s, 3.6 + e, 0.12, 0.08, 0.16, 0.05, 0x2a2a2a); }
-      { const [x, z] = S.point(TR, 3.6); collision.box(x, z, -S.yaw, 0.8, 2.3); }
-      // the zebra crossing from the doors into the car park, and the kerb along the footpath
-      for (let k = 5.65; k < 10; k++) painted(S.point(21, k), S.point(24, k), S.point(24, k + .5), S.point(21, k + .5));  // (in line with the car park's own path)
-      S.solid(L / 2, 5.3, 0.08, L, 0.16, 0.2, 0xbdbab0);
-      // ---- Reilly Street, s from the south corner (0) to the north
-      const Wf = face(SW[0], SW[1], NW[0], NW[1]), WL = Wf.length, wtop = through([[9, 6.05], [15, 6.55], [22, 5.5], [WL, 6.0]]), dock = through([[10, 4.2], [16, 4.6], [22, 4.0], [WL, 4.2]]);
-      Wf.band(0, WL - 2.2, 0, deep, wtop, CREAM, .5); Wf.band(0, WL - 2.2, 0.05, s => wtop(s) - 0.36, s => wtop(s) + 0.02, BLUE, .5); Wf.band(0, WL, 0.02, zero, () => 0.4, SILL, 1, foot);
-      const D0 = 6.5, D1 = WL - 5.2;
-      Wf.sheetOut(D0, D1, 0, 4.4, s => dock(s) + 0.3, dock, 0xc9ccc8); Wf.band(D0, D1, 4.4, s => dock(s) - 0.05, s => dock(s) + 0.4, BLUE);
-      for (let s = D0 + 0.5; s < D1; s += 6.6) { Wf.up(s, 4.2, dock(s) / 2 - 0.5, 0.16, dock(s) + 1, 0.16, 0xd7d9d5); const [x, z] = Wf.point(s, 4.2); collision.post(x, z, 0.12); }
-      Wf.solid(WL / 2, 2.4, 0.03, WL, 0.06, 4.8, 0xa9a7a0);  // the concrete dock apron
-      for (const s of [10.5, 16.2]) { Wf.solid(s, 0.05, 1.75, 3.6, 3.5, 0.08, 0x8e918c); Wf.label(s, 0.1, 1.72, 3.3, 3.3, 4); }
-      Wf.solid(20.4, 0.08, 1.25, 1.0, 2.3, 0.06, 0x6f7774); Wf.label(22.6, 0.08, 2.9, 1.9, 0.48, 3);
-      // the Liquor tower at the north corner: round, taller than the rest, with its orange disc to the street
-      { const [x, z] = Wf.point(WL - 2.0, 2.0); add(high, rod(2.45, 8.9, 24), CREAM, x, 2.95 + FB, z); add(high, rod(2.5, 0.42, 24), BLUE, x, 5.55 + FB, z);
-        const [dx, dz] = Wf.point(WL - 2.6, 0.48); add(high, rod(0.8, 0.12, 24), 0xf07c1f, dx, 4.3 + FB, dz, Wf.yaw, Math.PI / 2);
-        const [lx, lz] = Wf.point(WL - 2.6, 0.56); add(print, (() => { const g = new THREE.PlaneGeometry(1.25, 0.42), uv = g.attributes.uv, v1 = 1 - (2 * RH + 14) / sheet.height, v0 = 1 - (3 * RH - 14) / sheet.height;
-          for (let j = 0; j < uv.count; j++) uv.setXY(j, 0.12 + uv.getX(j) * 0.76, v0 + uv.getY(j) * (v1 - v0)); return g; })(), 0xffffff, lx, 4.3 + FB, lz, Wf.yaw + Math.PI); }
-      // on the dock: stacked pallets, cardboard bales, a wire cage; and the skip by the tower
-      [[8.0, 1.6, 0], [8.0, 1.6, 1], [13.1, 2.4, 0], [19.0, 1.4, 0], [19.0, 1.4, 1], [19.0, 1.4, 2]].forEach(([s, o, k]) => Wf.solid(s, o, 0.08 + k * 0.15, 1.2, 0.14, 1.0, 0xa47e52));
-      [[12.2, 1.5], [13.4, 1.4], [12.8, 2.7]].forEach(([s, o], i) => Wf.solid(s, o, 0.6, 1.1, 1.1, 1.0, [0xb69466, 0xa98656, 0xbd9c6c][i]));
-      Wf.solid(17.0, 1.8, 0.85, 1.2, 1.7, 1.0, 0xcfd3d4); Wf.solid(17.0, 1.8, 0.85, 1.05, 1.55, 0.86, 0x9ea5a8);
-      for (const [s, o, w, d] of [[8.0, 1.6, 1.2, 1.0], [12.8, 2.0, 2.4, 2.6], [17.0, 1.8, 1.2, 1.0], [19.0, 1.4, 1.2, 1.0]]) { const [x, z] = Wf.point(s, o); collision.box(x, z, -Wf.yaw, w / 2, d / 2); }
-      { const [x, z] = Wf.point(WL - 5.4, 1.4); add(bits, box(1.9, 1.15, 1.45), 0x2a6fb8, x, 0.6, z, Wf.yaw); add(bits, box(1.95, 0.08, 1.5), 0x23599a, x, 1.2, z, Wf.yaw); collision.box(x, z, -Wf.yaw, 1.0, 0.75); }
-      // ---- the back (north) and the east side: plain render under the same blue band
-      for (const [A, B] of [[NW, NE], [NE, SE]]) { const f = face(A[0], A[1], B[0], B[1]); f.band(0, f.length, 0, deep, () => 5.75, CREAM, 4); f.band(0, f.length, 0.05, () => 5.39, () => 5.77, BLUE, 4); f.band(0, f.length, 0.02, zero, () => 0.4, SILL, 4, foot); }
-      // the roof: pale sheet just under the lowest of the parapet, and the plant on it
-      { const sh = new THREE.Shape([SW, SE, NE, NW].map(([x, z]) => new THREE.Vector2(x, -z))), g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); add(body, g, 0xb7bab6, 0, 4.6 + FB, 0);  /* (under the lowest of the roof's edge) */
-        [[70, -66], [74, -76], [84, -70], [90, -62], [80, -80]].forEach(([x, z], i) => { add(high, box(2.2, 1.1, 1.6), 0xc4c7c4, x, 5.15 + FB, z, 0.12); if (i % 2) add(high, rod(0.4, 0.5, 10), 0x9da1a0, x + 1.6, 4.85 + FB, z); }); }
+      const CREAM = 0xb9b3a7, SHADE = 0x8d8981, SILL = 0x9f998d, BLUE = 0x4f7ca0, SKY = 0x7daccb, SHEET = 0xc3c8ca, LINING = 0x6f6e69, SLATE = 0x4c586c, PALE = 0xa9b5be, GLASS = 0x26323a, BAR = 0x415c76, FRAME = 0xd3d8d6, LAMP = 0xfff7e0, TIMBER = 0x86705a, FENCE = 0x5f4c3d;
+      // a wall from one corner to another: s is metres along it, out is metres off it, to its right as you go (or its left: side -1)
+      const face = (ax, az, bx, bz, side = 1) => { const length = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / length, tz = (bz - az) / length, yaw = -Math.atan2(tz, tx);
+        const point = (s, out) => [ax + s * tx + side * out * tz, az + s * tz - side * out * tx];
+        const solid = (s, out, y, w, h, d, tint, b = foot) => { const [x, z] = point(s, out); add(b, box(w, h, d), tint, x, b === body ? y + FB : y, z, yaw); };
+        const up = (s, out, y, w, h, d, tint) => solid(s, out, y, w, h, d, tint, body);
+        // part of the sheet on it: `u` is where to start along that picture, 0 to 1, for a piece of it as wide as this is, not squashed (left out: all of it)
+        const label = (s, out, y, w, h, [px, py, pw, ph], u) => { const [x, z] = point(s, out), g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv, wide = u == null ? pw - 2 : Math.min(pw - 2, ph * w / h), left = px + 1 + (u ?? 0) * (pw - 2 - wide);
+          for (let j = 0; j < uv.count; j++) uv.setXY(j, (left + uv.getX(j) * wide) / 512, 1 - (py + ph - 1 - uv.getY(j) * (ph - 2)) / 384); add(print, g, 0xffffff, x, y + FB, z, yaw + (side > 0 ? Math.PI : 0)); };
+        // a strip from s0 to s1 between two lines, each giving [metres out, height] at s. (Seen from above, a roof; `below`, a ceiling)
+        const strip = (s0, s1, a, b, tint, step = 1, to = body, below = false) => { const P = [], n = Math.max(1, Math.ceil((s1 - s0) / step - 1e-6)), at = (f, s) => { const [o, y] = f(s), [x, z] = point(s, o); return [x, y, z]; };
+          for (let i = 0; i < n; i++) { const p = s0 + (s1 - s0) * i / n, q = s0 + (s1 - s0) * (i + 1) / n, A = at(a, p), B = at(a, q), C = at(b, q), E = at(b, p); const over = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]) > 0; P.push(...(over === below ? [A, C, B, A, E, C] : [A, B, C, A, C, E]).flat()); }
+          const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); add(to, g, tint, 0, to === body ? FB : 0, 0); };
+        const band = (s0, s1, out, lo, hi, tint, step, to) => strip(s0, s1, s => [out, lo(s)], s => [out, hi(s)], tint, step, to);
+        // a rod between two places, each [along, out, height]
+        const tie = (a, b, r, tint) => { const [x, z] = point(a[0], a[1]), [X, Z] = point(b[0], b[1]), dx = X - x, dy = b[2] - a[2], dz = Z - z, flat = Math.hypot(dx, dz); add(body, rod(r, Math.hypot(flat, dy), 5), tint, (x + X) / 2, FB + (a[2] + b[2]) / 2, (z + Z) / 2, Math.atan2(dx, dz), Math.atan2(flat, dy)); };
+        // a post from the ground up to y
+        const post = (s, out, y, w, tint) => { up(s, out, y / 2 - .2, w, y + .4, w, tint); const [x, z] = point(s, out); collision.post(x, z, w * .8); };
+        return { length, point, solid, up, label, strip, band, tie, post, yaw }; };
+      const [SW, , SE, NE, NW] = Array.from({ length: 5 }, (_, i) => TOWN_FOODWORKS.slice(2 * i, 2 * i + 2)), same = h => () => h, deep = same(-1.6);  // (deep: a level wall's foot, down in the ground)
+      // a smooth curve through [metres along, height] points, level past both ends
+      const through = pts => { const lean = pts.map((p, i) => { const a = pts[i - 1], b = pts[i + 1]; return a && b ? (b[1] - a[1]) / (b[0] - a[0]) : 0; });
+        return s => { if (s <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (s <= pts[i][0]) { const [a, ya] = pts[i - 1], [b, yb] = pts[i], w = b - a, t = (s - a) / w, u = 1 - t; return ya * u * u * (1 + 2 * t) + yb * t * t * (1 + 2 * u) + w * t * u * (lean[i - 1] * u - lean[i] * t); } return pts.at(-1)[1]; }; };
+      const capped = (f, s0, s1, y, step) => { f.band(s0, s1, 0, deep, y, CREAM, step); f.band(s0, s1, .05, s => y(s) - .34, s => y(s) + .02, BLUE, step); f.band(s0, s1, .03, same(0), same(.4), SILL, step, foot); };  // render, the blue band along its top and the darker foot of it
+
+      // ---- Reilly Street, from the corner by the car park (0) north. The Liquor tower stands out from the wall from T0 to T1
+      const St = face(...SW, ...NW), T0 = 18.2, T1 = 25.5, TO = 2.68;
+      capped(St, 0, T1, through([[0, 7.38], [3.3, 7.36], [5.1, 7.72], [7.2, 8.04], [8.4, 7.92], [9.9, 7.6], [12.1, 6.86], [14.3, 6.3], [16.8, 6.04], [20.9, 5.97]]), .5);
+      // the awning over the dock, hung from the wall on white rods
+      const eave = through([[.5, 5.01], [4, 5.01], [5.2, 5.13], [6.1, 5.4], [7, 5.58], [8, 5.7], [8.9, 5.66], [10, 5.5], [11, 5.14], [12.2, 4.96], [T0, 4.95]]);
+      St.strip(.5, T0, s => [0, eave(s) + .22], s => [2.7, eave(s) - .02], SHEET, .5); St.strip(.5, T0, s => [0, eave(s) + .14], s => [2.67, eave(s) - .1], LINING, .5, body, true); St.band(.5, T0, 2.7, s => eave(s) - .3, eave, BLUE, .5); St.up(.5, 1.35, 4.86, .05, .3, 2.66, BLUE); St.band(.5, T0, .012, deep, s => eave(s) + .14, SHADE, .5);
+      for (let s = 1.9; s < T0 - 1; s += 2.05) St.up(s, 1.36, eave(s) - .05, .08, .12, 2.6, 0x565a5c);
+      for (const [s, y] of [[.35, 6.19], [4.3, 6.42], [8.8, 6.86]]) St.tie([s, .02, y], [s + 1, 2.62, eave(s + 1)], .022, 0xe4e6e4);
+      for (const s of [10, 14.2]) St.post(s, 2.3, eave(s) - .08, .15, 0x5a6f82);
+      for (const s of [3.4, 9.3, 12.5, 15.4]) St.up(s, 1.5, eave(s) - .16, 1.2, .07, .14, LAMP);
+      St.up(5.2, .06, 1.2, 6.76, 3.06, .08, 0x8f8a7d); St.label(5.2, .115, 1.35, 6.6, 2.7, ROLLER);  // the wide roller door
+      // the Liquor tower: square, a wave along its top and its own piece of the blue band, with the orange disc
+      const crown = through([[T0, 6.1], [19.7, 6.2], [20.5, 6.41], [21.3, 6.6], [22.2, 6.78], [23.2, 6.86], [24, 6.83], [24.9, 6.61], [25.7, 6.38]]), belt = through([[T0, 4.95], [19.5, 4.97], [20.2, 5.09], [21, 5.32], [21.9, 5.56], [22.8, 5.66], [24, 5.65], [24.9, 5.47], [25.7, 5.23]]);
+      St.band(T0, T1, TO, deep, crown, CREAM, .5); St.band(T0, T1, -.6, same(5.3), crown, CREAM, .5); St.strip(T0, T1, s => [TO, crown(s) - .03], s => [-.6, crown(s) - .03], SHEET, .5);
+      St.band(T0, T1, TO + .02, s => belt(s) - .3, belt, BLUE, .5); St.band(T0, T1, TO + .03, same(0), same(.4), SILL, 1.5, foot);
+      { const [x, z] = St.point(23.4, TO + .08); add(body, rod(.55, .1, 28), 0xe8862f, x, 4.59 + FB, z, St.yaw, Math.PI / 2); St.label(23.4, TO + .145, 4.59, .9, .4, LIQUOR); }
+      { const [x, z] = St.point((T0 + T1) / 2, TO / 2); collision.box(x, z, St.yaw, T1 - T0, TO); }
+      // its side towards the dock is the deliveries door, dark inside, in a timber frame with the sign over it
+      const Dk = face(...St.point(T0, 0), ...St.point(T0, TO)), Bk = face(...St.point(T1, TO), ...St.point(T1, 0));
+      Dk.band(-.6, TO, 0, deep, same(crown(T0)), CREAM, 4); Dk.band(.02, 2.66, .012, deep, same(4.9), SHADE, 4); Bk.band(0, TO + .6, 0, deep, same(crown(T1)), CREAM, 4);
+      Dk.up(1.4, .03, 1.6, 2.3, 3.9, .04, 0x14181b); for (const s of [.2, 2.58]) Dk.up(s, .05, 1.6, .1, 3.98, .08, TIMBER); Dk.up(1.39, .05, 3.6, 2.48, .1, .08, TIMBER);
+      Dk.up(1.36, .05, 4.16, 2.56, .92, .06, 0xf4f3ef); Dk.label(1.36, .095, 4.16, 2.5, .86, GOODS);
+      // on the dock: pallets, crates, cardboard bales, a wire cage and two cones
+      for (const k of [0, 1, 2]) St.solid(11.3, .9, .08 + k * .15, 1.2, .14, 1, 0xa47e52);
+      for (let k = 0; k < 8; k++) St.solid(12.65 + (k % 2) * .62, .62, .2 + (k >> 1) * .3, .58, .27, .4, k % 3 ? 0x3b4148 : 0x4d5a66);
+      [[9.35, .75], [9.5, 1.85]].forEach(([s, o], i) => St.solid(s, o, .55, 1.1, 1.05, 1, i ? 0xa98656 : 0xb69466));
+      St.solid(15, .85, .85, 1.2, 1.7, 1, 0xcfd3d4); St.solid(15, .85, .85, 1.05, 1.76, .86, 0x9ea5a8);
+      for (const [s, o] of [[13.6, 2.2], [16.9, 2.35]]) { const [x, z] = St.point(s, o); add(foot, rod(.15, .52, 9, .03), 0xe8621c, x, .32, z); add(foot, box(.36, .04, .36), 0x2b2d30, x, .08, z, St.yaw); }
+      for (const [s, o, w, d] of [[9.42, 1.3, 1.3, 2.2], [11.3, .9, 1.2, 1], [12.96, .62, 1.3, .5], [15, .85, 1.2, 1]]) { const [x, z] = St.point(s, o); collision.box(x, z, St.yaw, w, d); }
+      St.solid(St.length / 2, 2.375, .03, St.length, .06, 4.85, 0xa9a7a0, bits);  // the concrete they stand on
+
+      // ---- past the tower nothing of the building shows in the photos over a brown fence: a yard, with the skip outside it
+      const YARD = 12, Nw = face(...NW, ...NE), N1 = Nw.point(YARD, 0), W1 = St.point(T1, 0), I1 = [N1[0] + W1[0] - NW[0], N1[1] + W1[1] - NW[1]];
+      St.band(T1, St.length, 0, same(-.2), same(1.75), FENCE, 1.4, foot); Nw.band(0, YARD, 0, same(-.2), same(1.75), FENCE, 1.5, foot);
+      for (let s = T1 + .3; s < St.length; s += 1.3) St.solid(s, .03, .9, .1, 1.8, .06, 0x4e3e32); for (let s = .3; s < YARD; s += 1.95) Nw.solid(s, .03, .9, .1, 1.8, .06, 0x4e3e32);
+      St.strip(T1 + .05, St.length - .05, () => [-.05, .06], () => [.05 - YARD, .06], 0x9d9b94, 1.4, bits);
+      { const [x, z] = St.point(27.6, 1.05); add(foot, box(1.9, 1.15, 1.45), 0x2f6aa8, x, .6, z, St.yaw); add(foot, box(1.96, .08, 1.51), 0x285a90, x, 1.21, z, St.yaw); collision.box(x, z, St.yaw, 1.96, 1.5); }
+      // the yard's two walls, the back (north) and the east side: plain render under the same blue band
+      for (const [A, B, a, b] of [[W1, I1, 5.97, 5.97], [I1, N1, 5.97, 5.97], [N1, NE, 5.97, 6.2], [NE, SE, 6.2, 6.9]]) { const f = face(...A, ...B); capped(f, 0, f.length, s => a + (b - a) * s / f.length, 4); }
+
+      // ---- the car park side, from the street corner (0) east
+      const S = face(...SW, ...SE, -1), L = S.length, P0 = 8.4, P1 = 19.6, lip = s => 4 + .08 * (s - P0);  // (P0 to P1: the porch, and how far out its front is)
+      capped(S, 0, L, through([[0, 7.38], [8, 7.55], [9.8, 7.68], [11.5, 8.03], [13.2, 8.42], [15.1, 8.55], [17, 8.33], [20.4, 7.52], [22.2, 7.04], [24.4, 6.74], [33.4, 6.73], [39, 6.87], [L, 6.9]]), .5);
+      S.up(6.82, .1, 6.17, 6.03, 1.35, .16, 0xf4f3ef); S.label(6.82, .195, 6.17, 5.83, 1.17, SIGN);  // white letters on orange in a white frame
+      // the level awning under it, on rods too, and the downpipe
+      S.strip(.5, 8.05, () => [0, 4.88], () => [2.6, 4.66], SHEET, 4); S.strip(.5, 8.05, () => [0, 4.8], () => [2.57, 4.58], LINING, 4, body, true); S.band(.5, P0, .012, deep, same(4.8), SHADE, 4); S.band(.5, 8.05, 2.6, same(4.37), same(4.68), BLUE, 4); for (const s of [.5, 8.05]) S.up(s, 1.3, 4.53, .05, .3, 2.56, BLUE);
+      for (const s of [2.6, 4.7, 6.7]) S.up(s, 1.3, 4.63, .08, .12, 2.5, 0x565a5c); for (const s of [3.6, 7.2]) S.up(s, 1.4, 4.52, 1.2, .07, .14, LAMP);
+      for (const s of [1, 2.9]) S.tie([s, .06, 7.02], [s + .4, 2.5, 4.69], .022, 0xe4e6e4);  // (clear of the sign: the real ones cross it, but Ash wanted nothing in front of it)
+      S.up(1.65, .09, 2.1, .09, 5, .09, 0x857460);
+      // the porch over the doors: a blue roof that swells up and runs down to the east, pale along the front, slate at the side, dark boards underneath
+      const arch = through([[8.4, 4.8], [9, 5], [9.9, 5.27], [10.7, 5.45], [11.6, 5.55], [12.6, 5.45], [13.6, 5.22], [14.9, 4.83], [16.4, 4.33], [17.9, 3.85], [P1, 3.42]]);
+      S.strip(P0, P1, s => [.06, arch(s)], s => [lip(s), arch(s)], SKY, .5); S.strip(P0, P1, s => [.06, arch(s) - .28], s => [lip(s) - .03, arch(s) - .28], 0x3b424e, .5, body, true); S.band(P0, P1, .012, deep, s => arch(s) - .28, 0x7d7a74, .5); S.strip(P0, P1, s => [lip(s), arch(s) - .36], s => [lip(s), arch(s) + .02], PALE, .5);
+      for (let s = P0 + .75; s < P1; s += 1.3) S.up(s, lip(s) / 2, arch(s) - .33, .14, .07, lip(s) - .3, 0x555d6b); for (const s of [10.4, 13.6]) S.up(s, 2.6, arch(s) - .4, .9, .06, .16, LAMP);
+      for (const s of [10.6, 13]) S.tie([s, .06, 7.15], [s + .4, 3, arch(s + .4) + .02], .022, 0x9fa6ad);
+      const Pw = face(...S.point(P0, 0), ...S.point(P0, lip(P0)), -1), Pe = face(...S.point(P1, 0), ...S.point(P1, lip(P1)));
+      Pw.band(.06, Pw.length, 0, same(arch(P0) - .36), same(arch(P0) + .02), SLATE, 5); Pe.band(.06, Pe.length, 0, same(arch(P1) - .36), same(arch(P1) + .02), PALE, 5);
+      Pw.up(2.6, -.1, 3.53, 2.5, 1.86, .03, GLASS); for (let k = 0; k <= 6; k++) Pw.up(1.35 + k * .417, -.1, 3.52, .06, 1.84, .08, BAR); Pw.up(2.6, -.1, 2.6, 2.58, .1, .1, BAR);  // (glass down its side, over your head)
+      for (const s of [8.6, 15.4]) S.post(s, lip(s) - .15, arch(s) - .29, .13, BAR);  // (either side of the doors)
+      // glass between two places: dark panes in blue frames, a picture on each
+      const glaze = (g0, g1, lo, hi, pic) => { S.up((g0 + g1) / 2, .07, (lo + hi) / 2, g1 - g0, hi - lo, .06, GLASS); const n = Math.max(1, Math.round((g1 - g0) / 2.2)), w = (g1 - g0) / n;
+        for (let k = 0; k <= n; k++) S.up(g0 + k * w, .12, (lo + hi) / 2, .08, hi - lo + .08, .09, BAR); for (const y of [lo, hi]) S.up((g0 + g1) / 2, .12, y, g1 - g0, .09, .1, BAR);
+        for (let k = 0; k < n; k++) S.label(g0 + (k + .5) * w, .11, (lo + hi) / 2, w - .1, hi - lo - .11, pic(k), rnd(g0 + k * 3.7)); };
+      glaze(7.3, 11.3, .3, 3.3, () => FRUIT); glaze(14.7, 18.2, .3, 2.9, () => SHELF); glaze(18.9, L - 4.2, .35, 2.38, k => k % 3 === 1 ? SHELF : FRUIT);
+      // the sliding doors, and the mat
+      S.up(13, .07, 1.5, 3.3, 3.6, .06, GLASS); S.up(13, .12, 2.52, 3.3, .14, .1, BAR); S.up(13, .12, 3.3, 3.3, .09, .1, BAR); for (const d of [-.58, .58]) { S.up(13 + d, .125, 1.15, 1.05, 2.5, .03, 0x8fa8b2); S.up(13 + d, .15, 1.15, .05, 2.5, .03, FRAME); }
+      S.solid(13, .95, .08, 2.3, .03, 1.2, 0x3a3e41, bits);
+      // the long canopy past it, lower, with its own small waves, blue on top
+      const C0 = 17.6, C1 = L - 2.2, CO = 5, can = through([[C0, 2.74], [19.6, 2.98], [22.3, 3.72], [25, 3.46], [29, 3.12], [33, 3.45], [36.5, 3.7], [40.5, 3.35], [C1, 3.1]]);
+      S.strip(C0, C1, s => [.06, can(s)], s => [CO, can(s)], SKY, .5); S.strip(C0, C1, s => [.06, can(s) - .06], s => [CO - .03, can(s) - .06], 0xa3aaab, .5, body, true); S.band(P1, C1, .012, deep, s => can(s) - .06, SHADE, .5); S.strip(C0, C1, s => [CO, can(s) - .24], s => [CO, can(s) + .02], 0x86b3cf, .5);
+      for (const [s, side] of [[C0, -1], [C1, 1]]) { const e = face(...S.point(s, 0), ...S.point(s, CO), side); e.band(.06, CO, 0, same(can(s) - .24), same(can(s) + .02), 0x86b3cf, 6); }
+      for (const s of [19.2, 22.9, 27.4, 32.8, 38.2, 43.6]) S.post(s, CO - .22, can(s) - .07, .11, BAR); for (let s = 21.5; s < C1; s += 5.4) S.up(s, 2.4, can(s) - .12, 1.2, .07, .14, LAMP);
+      S.solid(L / 2, 2.7, .03, L, .06, 5.4, 0xbab7ae, bits);  // the footpath under it all, out to the car park (it stopped 1.3 m short, and the ground's own picture showed between)
+      S.solid(L / 2, 5.3, .08, L, .16, .2, 0xbdbab0, bits);
+      // trolleys past the doors, and the rail they're kept in
+      for (const r of [-1, 1]) { S.solid(20, 3.95 + r * .7, .5, 4.2, .06, .06, 0xb9bdbc); for (const e of [-2.05, 2.05]) S.solid(20 + e, 3.95 + r * .7, .25, .06, .5, .06, 0xb9bdbc); }
+      for (let k = 0; k < 7; k++) { const s = 21.7 - k * .42;  // nested: wire baskets, a red handle each
+        S.solid(s, 3.95, .72, .34, .46, .56, 0xc3c7c8); S.solid(s, 3.95, .3, .3, .04, .5, 0x9a9e9f); S.solid(s + .2, 3.95, 1, .07, .07, .6, 0xc8201a); for (const e of [-.24, .24]) S.solid(s, 3.95 + e, .12, .08, .16, .05, 0x2a2a2a); }
+      { const [x, z] = S.point(20, 3.95); collision.box(x, z, S.yaw, 4.3, 1.5); }
+      // the zebra crossing into the car park, in line with the car park's own path
+      for (let k = 5.65; k < 10; k++) painted(S.point(L - 21, k), S.point(L - 24, k), S.point(L - 24, k + .5), S.point(L - 21, k + .5));
+
+      // ---- the roof, under the lowest of its edges and 5 cm in from the walls, with the taller part back from the street, the plant, and a mast at the corner
+      { const g = new THREE.ShapeGeometry(new THREE.Shape([SW, SE, NE, N1, I1, W1].map(([x, z]) => new THREE.Vector2(x + Math.sign(80 - x) * .05, -z - Math.sign(-70 - z) * .05)))); g.rotateX(-Math.PI / 2); add(body, g, 0xbfc2c0, 0, 5.4 + FB, 0); }
+      St.up(17.05, -8.5, 6.85, 8.7, 3.2, 9, CREAM); St.up(17.05, -8.5, 8.47, 8.8, .06, 9.1, 0xd0cfc8); St.up(9, -1.1, 8.1, .9, .8, .9, 0x8d9297); St.tie([.9, -.2, 7.2], [.9, -.2, 8.3], .02, 0x9aa0a4); St.up(.9, -.2, 8.2, .5, .03, .03, 0x9aa0a4);
+      [[70, -66], [74, -76], [84, -70], [90, -62], [80, -80]].forEach(([x, z], i) => { add(body, box(2.2, 1.1, 1.6), 0xc4c7c4, x, 5.94 + FB, z, .12); if (i % 2) add(body, rod(.4, .5, 10), 0x9da1a0, x + 1.6, 5.64 + FB, z); });
     }
 
     // red bricks laid in courses, for the paving
