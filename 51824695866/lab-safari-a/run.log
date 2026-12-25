@@ -10,3 +10,20 @@
 18:04:03.923    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
 18:04:07.045    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
 18:04:10.282    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:13.584    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:16.743    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:19.908    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":48,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:27.893    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:31.298    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":64,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:05:17.974 
+| safari | none | left R | . | . | . | . | . | . | . | . | . |
+| safari | none | left UR | . | . | . | . | . | . | . | . | . |
+| safari | none | left U | . | . | . | . | . | . | . | . | . |
+| safari | none | right L | . | . | . | . | . | . | . | . | . |
+| safari | none | right UL | . | . | . | . | . | . | . | . | . |
+| safari | none | right U | . | . | . | . | . | . | . | . | . |
+| safari | none | bottom U | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
+18:06:06.121 == push {"ready":true,"h":"none","step":0,"alone":false,"claim":false,"hist":1,"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
+18:06:15.572   page starts at [ 0, 0 ] screen 402 874
+18:06:18.572    no touch {"h":"push","mode":"safari","where":"left","x":2,"fromEdge":2,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:06:22.412    note {"h":"push","mode":"safari","where":"left","x":2,"fromEdge":2,"d":"UR","start":[2,561,"l"],"cancel":null,"moves":57,"end":true,"nav":["page"],"err":null}
