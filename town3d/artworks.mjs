@@ -31,7 +31,7 @@ export const INVERLOCH = [
   // the environment centre's wall to the street: the fish, the big mangrove and the leaves round the corner are all the one work
   // (so is the low green wall between them, but the Birdseat stands in front of that, and a tap there is on the Birdseat)
   { title: "The Mangrove Mural", by: "local students, with art teacher Sarah Reark", about: "Outside the Bunurong Environment Centre: a flowering 100-year-old mangrove, and the fish, crabs and birds that live round it.", from: "https://www.melbourneplaygrounds.com.au/bass-coast-shire-street-and-public-art",
-    sides: [side([-83.658, -273.886], [-84.819, -272.258], 0, 1.45), side([-86.967, -269.245], [-89.87, -265.174], 0, 1.05), side([-83.334, -275.805], [-82.52, -275.224], 0, 1.0)] },
+    sides: [side([-83.658, -273.886], [-84.819, -272.258], 0, 1.45), side([-86.967, -269.245], [-89.87, -265.174], 0, 1.05), side([-82.52, -275.224], [-83.334, -275.805], 0, 1)] },
 ];
 // the painted signal box by the crossing outside 139 Beaudesert Road. The other painted boxes are drawn in moorooka-boxes.mjs, which says who made each (its `art`, [from, to, low, high] a side)
 const P = (x, o) => [-97.6 - .541859 * x + .840469 * o, -165.7 - .840469 * x - .541859 * o];
