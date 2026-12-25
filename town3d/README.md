@@ -7315,3 +7315,23 @@ From six photos Rod took on 18 December, which were in the first big zip he sent
 - **`police-public-forecourt.mjs`** (off pictures of 2014) isn't loaded any more: its path, planting, sign and poles are drawn here, where the photos have them. The beta still uses it.
 - **Next door:** the school's paling fence stopped across the station's drive, and two of its bushes stood in it. The fence now ends at the boundary. The real boundary is about 4 m further east, so the drive is that much narrower here.
 - **The bus shelter** moved 5 m west (`bayview-coach-shelters.md`).
+
+## Inverloch: Anderson Inlet (26 December 2026)
+
+Ash: "More detail to the inlet in Inverloch plz". (He meant the business, The Inlet, which has its own section. He'd seen this by then: "It's good you are doing this so keep going".) The
+inlet was a flat grey basin with a few smooth lumps in it.
+
+- **The ground.** Its channels, sandbanks, spit and dry sand are redrawn in `height.png`, `ground.webp` and `ground-2k.webp` from 42 satellite passes and the port's depth survey. Where each part
+  comes from, and what's by eye, is in `tools/inverloch/inlet/README.md`. The blue in `height.png` is how open to the sea a spot is: the bar's is now where the passes show white water, so that's
+  where the surf breaks.
+- **How it's drawn from near by** is `apply_inlet` in `tools/lidar/model_lidar.py`: ripples and sand waves on sand the tide covers, water lying in the hollows, a shine along the edge, a line of weed at
+  the top of the tide, greener and clearer water up the inlet, and light moving on the bottom in the shallows. They're in the two shaders that drew it before, so nothing is fetched or made mid-game.
+- **Ayr Creek's lagoon** is a second piece of the sea's own shader (`water-lagoon`), held at 0.86 m whatever the tide does. A tide higher than that covers it.
+- **What's on it** is `town3d/inverloch-estuary.mjs`: the port's 18 buoys, the birds and the dune grass, all copies of small shapes in the townspeople's material. The birds follow the
+  water's edge (`edge`), and the small ones fly to their other spot when you come close.
+- **The trees**: 5,689 more in `town.json`, and four that now stood in water taken out (51,517 in all).
+- **The boats at anchor**: eight, in the port's mooring area east of the jetty. There were sixteen, most of them in the channel west of it.
+- Two teepees (`INV_TEEPEES`) moved up onto dry sand: the water reaches where they were.
+
+If a stick drops in Inverloch and not in the other towns, take out in this order: `T.estuary` (one line in `app.html`), then `apply_inlet`'s sand (the block after "sand the tide covers and leaves").
+Neither listens to anything or changes the page, and neither is confirmed on Ash's iPhone yet.
