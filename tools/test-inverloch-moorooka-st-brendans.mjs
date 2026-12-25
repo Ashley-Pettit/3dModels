@@ -1,4 +1,4 @@
-// St Brendan's (town3d/moorooka-st-brendans.mjs): that it draws, fits its budget, takes the place of the right boxes, lets you up to the church's doors and not into the school, and says only its name.
+// St Brendan's (town3d/moorooka-st-brendans.mjs): that it draws, fits its budget, takes the place of the right boxes, lets you up to the church's doors and not into the school, and says only the church's name.
 // Run: node --test tools/test-inverloch-moorooka-st-brendans.mjs (named so the pull request check, which runs tools/test-inverloch-*, picks it up)
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -24,7 +24,8 @@ test("it draws, in numbers that are all numbers, inside its budget and on its ow
   for (const p of parts) for (const k of ["positions", "normals", "colors", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.ok(parts.reduce((n, p) => n + p.positions.length / 9, 0) < 7000); assert.ok(parts.reduce((n, p) => n + (p.map ? p.map.width * p.map.height : 0), 0) <= 1024 * 512);
   for (const p of parts) for (let i = 0; i < p.positions.length; i += 3) { const [a, o] = back(p.positions[i], p.positions[i + 2]), y = p.positions[i + 1]; assert.ok(a > -12 && a < 104 && o > -41 && o < 20 && y > 32 && y < 49, `a corner at ${a.toFixed(1)}, ${o.toFixed(1)}, ${y.toFixed(1)}`); } });
 
-test("the only words on it are the church's name and the school's", () => assert.deepEqual([...words].filter(w => !kits.has(w)).sort(), ["CATHOLIC PRIMARY SCHOOL", "Catholic Church", "St Brendan's"]));
+// (the school's name came down when it closed, at the end of 2026: Ash, 25 December 2026)
+test("the only words on it are the church's name", () => assert.deepEqual([...words].filter(w => !kits.has(w)).sort(), ["Catholic Church", "St Brendan's"]));
 
 test("it takes the place of three of the survey's outlines, two trees and two back fences, and the three cars it leaves out are cars the town has", () => { assert.ok(mids.length > 8000); assert.equal(mids.filter(q => M.gone(...q)).length, 3); const t = ints(town.trees); let n = 0; for (let i = 0; i + 2 < t.length; i += 3) n += M.ownTree(t[i] / 4, t[i + 1] / 4); assert.equal(n, 2); const f = ints(town.fences); n = 0; for (let i = 0; i + 3 < f.length; i += 4) n += M.ownFence((f[i] + f[i + 2]) / 20, (f[i + 1] + f[i + 3]) / 20); assert.equal(n, 2);
   const c = ints(town.cars), near = q => { for (let i = 0; i + 3 < c.length; i += 4) if (Math.hypot(c[i] / 4 - q[0], c[i + 1] / 4 - q[1]) < 0.3) return true; return false; }; assert.equal(T.tidyCars.length, 3); assert.ok(T.tidyCars.every(near), "town.json has moved them: put CARS right"); });
@@ -36,7 +37,7 @@ test("you can walk up the drive, across the lawn's edge to the church, and round
 
 test("the wall, the fence and the gate close the school's front off, and the footpath's clear", () => { for (let a = 53.7; a < 102; a += 0.2) { let k = false; for (let o = 13; o > 5; o -= 0.1) k ||= shut(a, o); assert.ok(k, `you could walk in at ${a.toFixed(1)}`); } for (let o = 8.8; o < 11.2; o += 0.1) assert.ok(shut(53.9, o) || o > 10.1, `a way in beside the house at ${o.toFixed(1)}`); along([[-14, 12.9], [20, 12.6], [45, 12.8], [70, 12.6], [103, 12.2]], (a, o) => assert.ok(!shut(a, o), `a wall on the footpath at ${a.toFixed(1)}`)); });
 
-test("the app loads it, both keep their name tags, the stand-in walls step aside, and nothing runs while you play", () => { assert.match(app, /"moorooka-st-brendans\.mjs\?v=\d+"/); assert.match(app, /own: true[^\n]*addr: "27 Hawtree Street"[^\n]*\n[^\n]*St Brendan's Church/); assert.match(app, /own: true[^\n]*addr: "17 Hawtree Street"[^\n]*St Brendan's School/); assert.doesNotMatch(app, /Moorooka Presbyterian/);
+test("the app loads it, the church keeps its name tag and the school hasn't one, the stand-in walls step aside, and nothing runs while you play", () => { assert.match(app, /"moorooka-st-brendans\.mjs\?v=\d+"/); assert.match(app, /own: true[^\n]*addr: "27 Hawtree Street"[^\n]*\n[^\n]*St Brendan's Church/); assert.doesNotMatch(app, /n: "St Brendan's School"/); assert.doesNotMatch(app, /Moorooka Presbyterian/);
   for (const n of [7, 9, 11, 15, 17, 19, 21, 23, 25, 27, 29]) assert.match(app, new RegExp(`strip: true \\},  // ${n} Hawtree Street`)); assert.doesNotMatch(src, /addEventListener|setInterval|setTimeout|requestAnimationFrame|fetch\(|new Image|\.(png|jpe?g|webp)"/); });
 
 test("it's drawn again only when the ground under it has changed, as when a computer gets its sharper ground, and it goes when it's told to", () => { const was = parts; Q.swapped(); assert.equal(parts, was); sharper = 0.2; Q.swapped(); assert.notEqual(parts, was); assert.equal(added, 1); sharper = 0; Q.remove(); assert.equal(added, 0); });
