@@ -6322,8 +6322,10 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 - **What's ours, not theirs:** the mural is our own drawing of the same things (a wreck, a reef, a sunset, a surfer), Inlet's and the surf shop's signs are in plain lettering, there are no brands' badges, no number plates and nobody who was walking past.
 - **The primary school:** two dark block buildings on the outlines the town had, the yellow front folded in plan (`FOLDS`), and two ramps you can walk up (`K.floor`), cut into sloping land. Its car park (`Primary school` in `tools/inverloch/lots.py`) is 22 m of gravel by
   the building. The asphalt one there ran on another 20 m behind the police station, past a fence, where the photos have trees: OpenStreetMap's outline does that. `spare` in `lots.py` keeps the cars in every other car park as they were.
-  Its name runs round two bends of one wall (`NAME`: where each letter starts and ends along each piece, off two of the photos lined up with each other). The first go had a step in the wall at the second bend that split it INVERLO / CH PRIMARY. The C and the Y
-  are bent round the corners, half on each piece.
+  Its name runs round two bends of one wall. The first go had a step in the wall that split it INVERLO / CH PRIMARY, and the second was three pictures, each in its own shade of steel off the photo, with the C and the Y folded round the
+  bends (Ash, 25 December 2026: "Messy and inconsistent"). Now the letters are flat shapes (`LETTERS`: strokes, 380 triangles in all), one steel, `spread` evenly so the C still sits on the first bend and the Y on the second, each flat across its
+  corner. The real ones look blue at one end and grey at the other because they're mirroring the sky: don't bring that back. The wall is mitred (`face`), not five boxes end to end. The white wall behind it is 12 cm lower than the photo has it,
+  so no strip of it shows over the name, and the pine's leaves start above it.
 - **The BP:** the model had made up a petrol station at the same corner (`b3` in its code: a canopy turned the wrong way, and pumps). `globalThis.anOwnServo` leaves it out, a change to the built model by hand like `anOwnRamp` (`?v=43`). The clearing carries `roads: true`,
   so the asphalt lanes through the forecourt go as well. The concrete slopes up to the two streets (`slope`), and the kerbs' own module lays the kerb flat across each way in once it finds paving there. The ground picture's grass and concrete follow the new outline
   (`YARD` in `tools/ground/inverloch/reserve_lawn.py`), and the footpath in `invCentreFootpaths` goes round the garden. The five cars are in `lots.py`, as car parks with nothing laid.
@@ -6862,6 +6864,7 @@ Ash: "Add a bit more real detail to the foodworks". It's still in `townModelExtr
 - Guesses: the porch's posts (kept clear of the doors), which windows show shelves, how far back the taller roof goes, and the yard behind the brown fence at the north end. In the photos nothing taller than a fence
   shows there, though the mapped outline goes on for 5.5 m.
 - Test: `tools/test-inverloch-foodworks.mjs`.
+
 ## Inverloch: Linda and the wildlife van at Pensioners Point (25 December 2026)
 
 Ash: "Park a copy of the wildlife van at the inlet beach, add Linda in high res vest with wildlife vest on, near it with an animal net and animal crate. Make her walk to and from the van, Leave
