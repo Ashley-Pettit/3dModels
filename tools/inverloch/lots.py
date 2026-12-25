@@ -133,8 +133,8 @@ lot("Golf club", [(887.8, -1150.3, 2), (909.3, -1151.8, 2), (911.3, -1123.7, 2),
 # ---- Ramsey Boulevard, on the foreshore (way 612478686): nose to the road, off the lane behind
 lot("Ramsey foreshore", [(-709.6, 217.9, 1.5), (-663.2, 214.4, 1.5), (-662.3, 226.9, 1.5), (-706.9, 230.4, 3), (-711.2, 228.6, 1, 1), (-715.4, 222.4, 1)], [row((-706.6, 217.7), (-664.4, 214.5), (-685, 226), 15)])
 
-# ---- between the units off Bolding Place, east of the RSL (way 1084208983). West of it (1084209518) is the fire brigade's own concrete drive: town3d/inverloch-cfa.mjs
-lot("Bolding Place east", [(-335.9, -462.6, 1.5), (-329, -461.9, 1, 1), (-321.2, -461, 1), (-318.4, -460.6, 1.5), (-321.8, -429.4, 1.5), (-339.3, -431.3, 1.5)], [row((-336.3, -459.8), (-339, -433.6), (-328, -446)), row((-318.8, -457.8), (-321.6, -431.8), (-328, -446))], spare=13)
+# ---- the RSL's off Bolding Place (way 1084208983): only the cars. Its asphalt, lawn and lines are in town3d/inverloch-rsl.mjs, off Rod's photos of 24 December 2026.
+# West of it (1084209518) is the fire brigade's own concrete drive: town3d/inverloch-cfa.mjs. b: metres east and north, as in both of those.
 
 # ---- the bays off The Esplanade by Cuttriss Street (way 186249852): straight in from the road, the path to the beach between them
 lot("Esplanade at Cuttriss", [(905.6, -298.6, 0), (909.6, -283.6, 1.5), (921.7, -281.9, .5), (921.7, -293.4, 0, 1)], [row((909.6, -283.3), (921.3, -281.8), (915, -295), 4)])
@@ -238,6 +238,10 @@ lot("BP, south side", [b(-.95, -5.2), b(-.95, -11.9), b(2.3, -11.9), b(2.3, -5.2
 for n, t, k in ((0, 3.7, 1.95), (2, 3.3, -1.95)):
     lot("BP, at pumps %s" % ("8 and 11" if n == 0 else "5 and 12"), [i(n, t + .4, k - 1.45), i(n, t + .4, k + 1.45), i(n, t - 6.2, k + 1.45), i(n, t - 6.2, k - 1.45)],
         [row(i(n, t, k - 1.05), i(n, t, k + 1.05), i(n, t - 9, k), 1, w=2.1, fill=1, lines=False)], **only)
+
+# ---- the RSL's cars: a few in the middle block, a couple against the hall
+b = lambda u, v: (round(-369.8 + .99127 * u + .1319 * v, 2), round(-389.9 + .1319 * u - .99127 * v, 2))
+lot("RSL, middle", [b(35.7, 50), b(46.2, 50), b(46.2, 72), b(35.7, 72)], [row(b(46.1, 52), b(46.1, 71.5), b(38, 60), 7, depth=4.95, off=.1, fill=.3, lines=False), row(b(35.8, 53), b(35.8, 72.5), b(44, 60), 7, depth=4.95, off=.1, fill=.3, lines=False)], **only)
 
 # ---- and at the childcare centre on Williams Street (the same day's photos): only the cars again, five along the back fence and one by the building, as they were parked.
 # c: metres west along the building from its porch, and south of the porch's front (inverloch-childcare.mjs has the asphalt and its lines)

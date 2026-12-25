@@ -26,7 +26,7 @@ export const STATION = { bays: [.7, 16, 6.8, 19.96], office: [16.4, 24.4, 3.8, 2
 export const floor28 = land => { let g = -1e9; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 4; j++) g = Math.max(g, land(1 + 15 * i / 6, 5.5 + 2.5 * j / 4)); return g + .06; };
 export const INN = { main: [-35.4, -24, 5.8, 18.6], wing: [-45.2, -35.4, 5.6, 35.6], port: [-24, -19.2, 5.8, 13.2] };
 export const EXCHANGE = { main: [27.5, 37.1, 8.7, 27.2], rear: [28.7, 36.8, 27.4, 33] };
-export const MOTEL = { main: [48, 66, 5.6, 16.6], gable: [54.2, 59.8, 4.3, 5.6], port: [66, 74, 5.5, 14], shed: [41.9, 47.8, 6.2, 18.9], mid: [45.4, 60, 27.6, 39], long: [53.6, 61, 39, 69] };
+export const MOTEL = { main: [48, 66, 5.6, 16.6], gable: [54.2, 59.8, 4.3, 5.6], port: [66, 74, 5.5, 14], shed: [41.9, 47.8, 6.2, 18.9], mid: [45.4, 60, 27.6, 35.6], long: [53.6, 61, 35.6, 69] };
 export const CLUB = { front: [78.2, 90.5, 7, 23.5], rear: [78, 94.2, 23.5, 34.6], hall: [77, 94.2, 34.6, 43.5], tanks: [[87.5, 46.6], [91.5, 46.8]] };
 export const VANS = { kebab: [103.8, 110.6, 1.3, 3.7], bevs: [109.6, 114.8, 54, 56.6] };
 export const SALT = { main: [-45.2, -31.9, -40.3, -33], bay: [-42.6, -38.2, -33, -31.5], ext: [-41.8, -31.9, -48.4, -40.3], cabin: [-31.8, -29.05, -41, -37.2] };
