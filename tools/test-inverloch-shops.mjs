@@ -71,6 +71,15 @@ test("the yellow booking button is one tap to their website, with nothing else w
   const mk = book("MK Thai"); assert.equal(mk.textContent.trim(), "Want to make a booking in real life?"); assert.equal(mk.href, shop("MK Thai").w); assert.equal(mk.target, "_blank");
   const pz = book("Paradise Pizza"); assert.match(pz.textContent, /Call 03 5674 6995/); assert.equal(pz.href, "tel:+61356746995"); });
 
+test("The Local's yellow button says Order a coffee in real life, word for word, and is one tap to its website", () => { const { P, root } = world(); P.open(shop("The Local")); const Y = root.kids[0].all("a").filter(a => a.className === "book"); assert.equal(Y.length, 1);
+  assert.equal(Y[0].textContent, "Order a coffee in real life"); assert.equal(Y[0].href, "https://www.thelocalcafe.com.au/"); assert.equal(Y[0].target, "_blank"); assert.equal(Y[0].rel, "noopener"); });
+
+test("the other businesses' buttons suit what they are, and go somewhere", () => { const { P, root } = world(), says = n => S.asks(shop(n));
+  for (const [n, t] of Object.entries({ "Paul the Pieman": "Order a pie", "Inverloch Fish & Chips": "Order fish and chips", "Coastal Clippers": "Book a haircut", "Motel on A'Beckett": "Book a room", "Inverloch Bikes": "Hire a bike", "FoodWorks": "Order groceries", "Inverloch Library": "Borrow a book", "Barry Plant": "Find a home", "Serious Surf Stuff": "Buy a surfboard" })) assert.equal(says(n), t + " in real life", n);
+  for (const s of S.SHOPS) { P.open(s); const Y = root.kids[0].all("a").filter(a => a.className === "book"), t = S.asks(s); assert.equal(Y.length, t ? 1 : 0, s.n); if (!t) continue; assert.match(t, /^[A-Z][^.!]* in real life\??$/, s.n); assert.equal(Y[0].href, s.w || S.tel(s.p), s.n); assert.equal(Y[0].textContent, s.w ? t : ` ${t} Call ${s.p}`.trim(), s.n); }
+  for (const n of ["Thirsty Camel", "Inverloch Fire Station", "Community Bank", "BP Inverloch", "Shack Bay Brewing", "Benny's"]) assert.equal(says(n), "", `${n}: no button`);
+  assert.equal(says("Mookah"), "", "nobody rings a shop to buy an outfit"); });
+
 test("from across the street a tap walks you to the shop, with no card", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 6, y: 2.4, z: q.z + q.nz * 6 }; Object.assign(F.pos, eye);
   const r = P.tap(eye, aim([eye.x, eye.y, eye.z], [q.x, 1.6, q.z]), Infinity); assert.equal(r.shop.n, "Paul the Pieman"); assert.ok(Math.abs(Math.hypot(r.go.x - q.x, r.go.z - q.z) - 3.4) < 0.1, "to its front"); assert.equal(root.kids[0].hidden, true); });
 
@@ -87,7 +96,7 @@ test("getting into something puts the card away", () => { const { F, T, P, root 
   T.car = { in: true }; for (let i = 0; i < 60; i++) P.frame(); assert.equal(root.kids[0].hidden, true); });
 
 test("the card's buttons: call, directions, website", () => { const { P, root } = world(); P.open(shop("Paul")); const A = root.kids[0].all("a").map(a => [a.textContent, a.href]);
-  assert.deepEqual(A.map(a => a[0]), ["Call 03 5674 1722", "Directions", "Website"]); assert.equal(A[0][1], "tel:+61356741722"); assert.match(decodeURIComponent(A[1][1]), /Paul the Pieman, 5 A'Beckett Street, Inverloch VIC 3996$/); assert.equal(A[2][1], "https://www.paulthepieman.com/");
+  assert.deepEqual(A.map(a => a[0]), ["Call 03 5674 1722", "Directions", "Website", "Order a pie in real life"]); assert.equal(A[3][1], A[2][1]); assert.equal(A[0][1], "tel:+61356741722"); assert.match(decodeURIComponent(A[1][1]), /Paul the Pieman, 5 A'Beckett Street, Inverloch VIC 3996$/); assert.equal(A[2][1], "https://www.paulthepieman.com/");
   P.open(shop("Paperplay")); assert.match(decodeURIComponent(root.kids[0].all("a")[1].href), /Paperplay, 10 A'Beckett Street/); P.open(shop("Benny")); assert.match(root.kids[0].textContent, /No hours or phone number found/); });
 
 test("from Sky view: every business opens by its front, and by its roof, from the air", () => { const { P } = world(), solid = () => true; let roofs = 0;
