@@ -20947,7 +20947,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=17" : "moorooka-shops.mjs?v=10", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=18" : "moorooka-shops.mjs?v=11", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -27151,13 +27151,13 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Drive Linda's wildlife van", "At Pensioners Point: it was only for looking at. Get in and it's the same as the one at 11 Norman Road. Its yellow lights are already flashing: Lights turns them off and on. Linda carries on without it. It's in Go to as Linda's van", -337.64, 124.08, -1.674, -.08],
+    ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, MK Thai", -106.5, -262.5, 0.540, -.02],
     ["The Inverloch RSL, off Rod's photos", "15 Bolding Place: the cream hall with its porch and slate steps, the arch and ramp down the side, the pebble garden with the cross, the memorial stones and the poppies. Walk in through the arch", -332.15, -452.99, 2.161, 0.04],
     ["The RSL's flag and front walls", "From the street: the flag on its pole over the lawn, planters of marigolds, and dark panels between cream posts", -340.88, -466.96, 3.115, 0.06],
     ["The RSL's car park", "It was a square of asphalt with kerbs all round. Now it has the way in and the way out with a garden between, angled bays by the hall, the shed, the lawn at the back and the big pine", -313.71, -455.07, 2.481, 0],
     ["Read about the Ripple, and six more landmarks", "A yellow Tap to read sign hangs by each one from 25 m off. Within 5 m, tap it, or the thing itself, for its real story and where that's from. Also the Rocket Shed, the war memorial, the Heritage Walk behind the Hub, Eagles Nest, the dinosaur dig and the wreck of the Amazon", 112, -193.5, -2.45, -.05],
     ["Want to join the yacht club?", "A sign on the drive in. Walk up and tap it for the club's own website", 119, -153.5, 0.785, -.05],
     ["Want to join the Scouts?", "The same, outside the scout hall on Reilly Street", -136, -604, 2.208, -.05],
-    ["Book a real table", "Walk up to a restaurant, pub or bistro and tap it: the card asks if you want to make a booking in real life, and takes you to their website (or rings them, if they haven't one). Here, MK Thai", -106.5, -262.5, 0.540, -.02],
     ["A house at 48 Cashin Street", "It's for sale, and was an empty block here. One long level under a grey-brown hipped roof, the narrow garage on its north side, and the drive you go in one end of and out the other. Its place, size and roof are off an aerial from May 2025; the walls, windows and door are a guess", -1177, -572, -1.95, -0.03],
     ["Two blocks of land, with no house on them", "8 Mangrove Drive, for sale as land: the made-up house, its path and its garden bed are gone. The same at 8 Capri Place", -2222, -522, -2.2, -0.05],
     ["Drive the second SES truck", "Out the front of the SES headquarters, 23 Bear Street: it was only for looking at. Get in and it's the same as Rescue 31, with Code 1, Lights, the radio's call-outs and the ladder, and it turns into the boat in the water", -995.2, -881.3, 1.831, -.06],
@@ -27721,6 +27721,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Book a real table, in one tap", "Walk up to a restaurant, pub or bistro and tap it, then tap the yellow button: it goes straight to their website (or rings them, if they haven't one). Here, Zeitoon", -71.68, -161.05, -1.051, 0],
     ["For sale signs in the agent's colours", "Charcoal is Atlas, navy Harcourts, orange Place, yellow Ray White, and so on: the sign, its card, and its pin from above (Layers, For sale). Here are REMAX's and one of Atlas's. They were all pink", -967.6, 406.0, 2.956, -0.04],
     ["The back of the vet, from Durack Street", "White weatherboards on a red base, the little porch over the back door, the slatted screen, the big blue bin and the lane into the car park. From Street View, October 2024, the newest there is", -252.3, -454.9, -0.913, 0.02],
     ["The car park under the childcare centre", "107 Beaudesert Road stands on columns, and you can walk or drive in under it off Durack Street, round, and back beside the vet. Past the first two rows, how it's laid out is a guess", -274.4, -458.3, -0.816, 0.00],
