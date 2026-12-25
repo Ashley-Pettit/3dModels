@@ -13491,7 +13491,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=53", assets: TOWN3D, place: "inv", pre: ["town.json?v=ebadf63f", "height.png?v=08636cd0", "ground.webp?v=73c99d20"], ground2k: "ground-2k.webp?v=837fbca4",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=54", assets: TOWN3D, place: "inv", pre: ["town.json?v=ebadf63f", "height.png?v=08636cd0", "ground.webp?v=73c99d20"], ground2k: "ground-2k.webp?v=837fbca4",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -27191,6 +27191,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["No more dark line across the lawns", "On High, the ground had a step in it 4 to 8 cm high, running 230 m through town beside The Esplanade. It drew a thin dark line over the grass, here by the units next to The Inlet, and cut through the parking bays", 44, -252, 0.983, -0.12],
     ["The Inlet, rebuilt", "3 to 5 The Esplanade, measured off Street View: the cafe porch with its bar stools and menus, the long windows, the entry under its black gable, the pencil pine, the solar panels and the lights strung over the tables. It was a plain charcoal box", -11.5, -258, -1.1, 0.02],
     ["The Inlet's deck", "Two container frames in the parking bays, with timber walls, rolled up blinds and an iron roof. Walk in off the footpath through the gap in the rail, or at the end where the chain's down", 11.2, -267.2, -2.721, 0.02],
     ["Up to The Inlet's door", "The ramp along the window with its rail, or the five steps by the pine. It opens on to a porch now, with the doors at the back of it and a noticeboard on its side wall", 12.3, -265.6, -0.974, 0.04],

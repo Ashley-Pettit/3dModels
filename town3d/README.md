@@ -7522,3 +7522,10 @@ Ash, about the water of Anderson Inlet: "It's good you are doing this so keep go
 `tools/test-inverloch-the-inlet.mjs` builds it on the land of both qualities: no floor under the ground, no step over 28 cm on the ways in, and no two surfaces in one place.
 
 It's built behind the loading screen with the other places. It listens to nothing, fetches nothing and changes nothing on the page once you're playing. It hasn't been tried on Ash's iPhone yet.
+
+## Inverloch: the dark line across the lawns (26 December 2026)
+
+Found while building The Inlet. On High, a step 4 to 8 cm high ran 230 m along z = -254.35, from Ramsey Boulevard to past the pub: a thin dark line over the grass, and a slit in the asphalt of the bays. It's the north edge of the
+Glade's finer ground. The Glade's bank was moved about 8 m to match the Lions' photo (`apply_glade_bank` in `tools/lidar/model_lidar.py`), and the move was meant to fade to nothing at the edges, where that ground meets the rest. At the
+north edge it faded out 8 m too late. `GLADE_FADE` ends it where the edge is. The bank, its steps and its contours haven't moved: only the 18 m next to that edge has, by up to 8 cm. Medium and Low have the edge 10 m further north and
+never had the step. `tools/test-inverloch-glade-ground.mjs` lays that ground with the model's own code and checks all four edges.
