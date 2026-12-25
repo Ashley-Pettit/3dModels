@@ -6171,6 +6171,8 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
 
 - `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and seven signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
 - **The indicator** is in the town, not on the page: a yellow "Tap to read" sign ("Click" with a mouse) by the nearest landmark from 25 m, turned to you, bobbing once you're within 5 m. Only its matrix changes, so nothing comes or goes under a thumb.
+- **How big it is** (Ash, 25 December 2026: "Tap to read, too large. Esp on war memorial"): about a quarter of a phone's width, from 17 m to right up close. It was nearly 40% and had a smallest size, so up close it filled the screen. The words are bigger on
+  it, to stay readable. `tag: [how big, how high]` on a landmark changes its own: the memorial's is 15% smaller again and hangs at 2.5 m, on the bare stone above the plaque. The spot that takes a tap is about twice the sign's height.
 - **What it says** is in our own words from the sources each card lists, all checked on 25 December 2026. Left out because sources disagree or say little: what the Ripple's fare was (5 shillings or £5), the year she sank, when the replica was
   built, and anything about the Rotary clock. To add one, add a line to `LANDMARKS`: a card needs at least one source.
 - **The two signs are ours,** not the clubs': plain letters, no emblems. The scouts' goes to Scouts Victoria's join page, as its own page for 1st Inverloch comes up empty (25 December 2026).
