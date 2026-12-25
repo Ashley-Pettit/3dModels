@@ -1,0 +1,33 @@
+18:36:11.329 session, iOS 27.2 safari
+18:36:36.139 == hand {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
+18:36:43.719   page starts at [ 0, 62 ] screen 402 874
+18:36:51.870    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"still","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:37:00.769    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"still","saw":false,"taken":["move"],"after":265,"together":1,"left":0,"nav":[],"err":null}
+18:37:09.850    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"sideways 6","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:37:17.927    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"sideways 6","saw":false,"taken":["move"],"after":267,"together":1,"left":0,"nav":[],"err":null}
+18:37:25.270    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"sideways 14","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:37:33.094    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"sideways 14","saw":false,"taken":["move"],"after":246,"together":1,"left":0,"nav":[],"err":null}
+18:37:40.940    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"sideways 40","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:37:48.988    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"sideways 40","saw":false,"taken":["move"],"after":247,"together":1,"left":0,"nav":[],"err":null}
+18:37:57.459    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"up 6","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:38:05.472    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"up 6","saw":false,"taken":["move"],"after":363,"together":1,"left":0,"nav":[],"err":null}
+18:38:13.391    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"up 14","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:38:21.189    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"up 14","saw":false,"taken":["move"],"after":206,"together":1,"left":0,"nav":[],"err":null}
+18:38:29.349    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"up 40","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:38:37.667    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"up 40","saw":false,"taken":["move"],"after":274,"together":1,"left":0,"nav":[],"err":null}
+18:38:45.753    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"still","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:38:54.020    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"still","saw":false,"taken":["move"],"after":246,"together":1,"left":0,"nav":[],"err":null}
+18:39:01.877    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"sideways 6","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:39:10.194    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"sideways 6","saw":false,"taken":["move"],"after":208,"together":1,"left":0,"nav":[],"err":null}
+18:39:18.660    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"sideways 14","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:39:27.155    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"sideways 14","saw":false,"taken":["move"],"after":363,"together":1,"left":0,"nav":[],"err":null}
+18:39:34.864    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"sideways 40","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:39:42.545    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"sideways 40","saw":false,"taken":["move"],"after":218,"together":1,"left":0,"nav":[],"err":null}
+18:39:50.239    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"up 6","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:39:57.783    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"up 6","saw":false,"taken":["move"],"after":178,"together":1,"left":0,"nav":[],"err":null}
+18:40:05.524    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"up 14","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:40:13.316    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"up 14","saw":false,"taken":["move"],"after":169,"together":1,"left":0,"nav":[],"err":null}
+18:40:22.167    kept {"h":"hand","mode":"safari","where":"hand","up":4,"x":60,"name":"up 40","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:40:29.801    TAKEN {"h":"hand","mode":"safari","where":"hand","up":4,"x":342,"name":"up 40","saw":false,"taken":["move"],"after":231,"together":1,"left":0,"nav":[],"err":null}
+18:40:37.367    kept {"h":"hand","mode":"safari","where":"hand","up":8,"x":60,"name":"still","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:40:44.878    TAKEN {"h":"hand","mode":"safari","where":"hand","up":8,"x":342,"name":"still","saw":false,"taken":["move"],"after":150,"together":1,"left":0,"nav":[],"err":null}
