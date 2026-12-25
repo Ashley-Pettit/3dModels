@@ -8,7 +8,7 @@
 //
 // u: metres east and v: metres north, as in inverloch-cfa.mjs. h: over the ground at the hall's street corner by the arch.
 import { clear, inside, four, line } from "./inverloch-kit.mjs?v=7";
-import { at } from "./inverloch-cfa.mjs?v=6";
+import { at } from "./inverloch-cfa.mjs?v=7";
 export { at };
 
 const P = (...q) => q.map(p => at(...p)), rect = (a, b, c, d) => P([a, c], [b, c], [b, d], [a, d]);
