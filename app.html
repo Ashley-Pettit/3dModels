@@ -14054,7 +14054,7 @@ const handle = async (m, post) => {
             let saved = h.calls.get(key);
             if (!saved) { saved = [a[0], new Float64Array(16)]; h.calls.set(key, saved); }
             saved[1].set(a[1]);
-          } else h.calls.set(key, a);
+          } else if (keeping) h.calls.set(key, a);
           // taken out again: forgotten, so it isn't made again (and taken out again) in a model swapped in later, and what it was made from
           // isn't kept for as long as Explore is open (Logan's Services lay and lift tiles of pipes as you move)
           if (k === "remove") { const i = handles.indexOf(h), j = log.findIndex(entry => entry[2] === h); if (i >= 0) handles.splice(i, 1); if (j >= 0) log.splice(j, 1); }
@@ -14062,6 +14062,9 @@ const handle = async (m, post) => {
         }; } });
       return H; };
     const handles = [];
+    // Everything the app adds (shops, signs, people, cars) is kept here as it was handed over, with the last thing said to each piece, so it can all be put into another model when the graphics change. On a phone Moorooka
+    // and Logan are only ever built the once, or the once more while the loading screen's still up: from then on it was a second copy of all of it for nothing, 60 MB in Moorooka (25 December 2026). So it's let go of there
+    let keeping = !((mooPhone || loganPhone) && direct); const forget = () => { if (!mooPhone && !loganPhone) return; keeping = false; for (const H of handles) H.calls.clear(); handles.length = log.length = 0; };
     let ids = 0; const tag = mm => { mm.id = ++ids; const el = box.lastElementChild; if (el) el.dataset.anModel = String(mm.id); };
     cur = make(first, true);
     // (Logan's model draws a part's points in order and ignores `indices`, so a shape made from shared points (the T-rex, Mumma, the hotrod,
@@ -14089,6 +14092,7 @@ const handle = async (m, post) => {
         }
         if (k === "setControlledCar" && replaying) replaying.setControlledCar?.(...a);
         if (k === "setRemoved" && T.invStatic) T.invStatic.hideCars(a[0]?.cars || []);
+        if (!keeping) return r;
         if (k === "addParts" || k === "addTrafficCar") { const H = handle(r); handles.push(H); log.push([k, a, H]); return H.proxy; }
         if (k === "addPad" || k === "addCars") log.push([k, a]); else if (LAST.includes(k)) last[k] = a;
         if ((k === "setCamera" || k === "setMinutes") && next) try { next[k](...a); } catch {}  // the one being built out of sight looks the same way
@@ -14271,7 +14275,7 @@ const handle = async (m, post) => {
         holdOff(target); save({ aq: "low" });
         await changeQuality("low", initialLoadMs);
       } else if (currentTown() && !lock) save({ aq: target });
-      } finally { upgrading = sharpening = false; settledAt = performance.now(); }
+      } finally { upgrading = sharpening = false; settledAt = performance.now(); forget(); }
     };
     // ---- Auto's watch on the detail level (see Graphics, above): it counts the frames over 2 s, rests half a second, and looks again. Moving
     // about counts toward a step up (standing still draws little, so it says nothing); anything counts toward a step down
