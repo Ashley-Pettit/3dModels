@@ -6122,7 +6122,8 @@ the real inside of this house." It's **1 Albatross Drive**, the example of a hou
 - **The two offers on every for sale sign's card** (`inverloch-sales.mjs`, so Moorooka's signs too). Ash: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers
   email to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority." The first goes to the front of the example house (in Moorooka it opens Inverloch there). The second asks owner or licensed
   agent, a name, the agency and licence number, and a tick for the declaration that authorises **the real house, inside and out** (Ash: "If they authorise we will make the real house"), then opens the person's own email app with it all written (`email`). **They press Send:** the site has no server that can send email, and nothing
-  typed is kept or sent anywhere else. The price is `PRICE`; take "Currently free" out of `cost` and `email` when it isn't.
+  typed is kept or sent anywhere else. It said $50, currently free, until 26 December. Now it's Rod's wording
+  (`OFFER`): "Contact us if you'd like a free high res upgrade", since a price puts people off while the site has few users. If it's ever charged for, say so there, in `P.ask` and in `email`.
 - **The ground:** `tools/inverloch/open_house.py` levels it. The block climbs 85 cm, front to back, and below High the town's heights are only every 20 m, so moving those can't make a floor. It adds a finer patch
   (`fine` in `town3d/wider/town.json`, as Eagles Nest's cliffs have), the same at every quality. **Run it again after `tools/inverloch/wider/build.py`**, which writes that file afresh.
 - **Light:** the inside is lit evenly (`unlit`), as with the lights on, so it's bright by day and glows at night. Nothing in it casts a shadow. It's drawn within 70 m; from further off the windows are plain dark glass. Built once as the
