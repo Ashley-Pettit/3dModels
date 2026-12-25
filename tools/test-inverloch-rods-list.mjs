@@ -46,7 +46,7 @@ test("a photo's colour comes out of the town's light as itself, near enough: lig
   for (const c of [[.35, .26, .17], [.07, .07, .08], [.33, .43, .38]]) { const w = paint(c, 0), g = paint(c, 1); w.forEach((v, i) => assert.ok(v > g[i] && v > c[i] && v <= 2.601, `${w}`)); } assert.ok(paint([.9, .9, .9], 0, 1).every(v => v <= 1));
 });
 test("the model leaves out only what these stand in for, and nothing it needs goes with the trees", () => {
-  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 205, 210, 211, 212, 240, 241, 266, 311, 312]);
+  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 205, 210, 211, 212, 225, 240, 241, 266, 311, 312]);
   const convex = r => { let s = 0; return r.every((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-6) return true; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); return true; }); };
   assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(!inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }
   const [a, b] = clear([[0, 0], [10, 0], [10, 10], [0, 10]], [5, 5]).map(c => c.latLon.map(metres)); assert.ok(Math.abs(area(a) + area(b) - 92) < .1 && !inside(a, 5, 5) && !inside(b, 5, 5));
@@ -190,6 +190,19 @@ test("the pub keeps the rest of its building, its middle and its colour, and no 
   const { outline, BODY } = P.shop, old = rings[9], c = mid(old), q = outline(...c); assert.ok(q && !outline(c[0] + 3, c[1]) && rings.filter(r => outline(...mid(r))).length === 1); const R = Array.from({ length: q.length / 2 }, (_, i) => [q[i * 2], q[i * 2 + 1]]);
   assert.ok(Math.hypot(...mid(R).map((v, i) => v - [-114.8, -309.2][i])) < 1.9, "the model goes by its corners' middle to give it no awning"); for (const p of [[-95, -315], [-105, -290], [-122, -275]]) assert.ok(inside(R, ...p) && inside(old, ...p)); for (const p of BODY.slice(1, 3)) assert.ok(!inside(R, ...p));
   const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOutline?.(w,S)")); assert.match(app, /globalThis\.anOutline = rodAsset\?\.outline/); assert.match(app, /bayRun\(49, 75, 6\.4, 1\)/); assert.match(app, /shopDrive\(x\)/);
+});
+// Ash, 26 December 2026: "Redo beach cafe in Inverloch", "Beach box cafe"
+test("Beach Box Cafe: in off the footpath, up the ramp and round the tables on the deck, down the lane, and past its screens along the footpath", () => {
+  const { at, hall, from, HALL, WING, HOUSE, SCREENS, TREES, FRONT, WAY, noPeople } = P.beachBox, up = hall((WAY[0] + WAY[1]) / 2 + .2, -1.9);
+  clearWay("the ramp", [at(-1, 4.2), at(-.4, 1.6), at(1.3, .9), at(1.7, .1), up, hall(-3.9, -.6)], .3); clearWay("the deck", [hall(-3.9, -.45), hall(-2.4, -.2), hall(-.4, -.3)], .2); clearWay("the lane", [at(-1.8, 4.2), at(-1.8, 0), hall(-7.4, 3), hall(-7.4, 12)], .4); clearWay("in behind the screens", [at(-.4, 1.4), at(1, 1), at(8.2, 1)], .25);
+  for (const r of [HALL, WING, HOUSE]) for (const p of r) { assert.ok(!onStreet(...p, 2), p.join()); for (const [i, q] of rings.entries()) assert.ok(i === 225 || !inside(q, ...p), `it stands in building ${i} at ${p}`); }
+  for (const t of [...SCREENS.map(q => at(...q)), ...TREES]) assert.ok(!onStreet(...t), `${t} is on the road`);
+  // (nobody made up walks through it: 25 cm is a shoulder)
+  const { lines } = JSON.parse(read("town3d/inverloch-walks.json")); let n = 0; for (const l of lines) { let x = l[2], z = l[3]; const p = [[x / 10, z / 10]]; for (let i = 4; i < l.length; i += 2) p.push([(x += l[i]) / 10, (z += l[i + 1]) / 10]); for (const q of along(p)) { const [s, o] = from(...q); if (s > -6 && s < 14 && o > -20 && o < 5.2) { n++; assert.ok(room(...q) > .25, `someone walks ${room(...q).toFixed(2)} m off something at ${s.toFixed(1)}, ${o.toFixed(1)}`); } } }
+  assert.ok(noPeople(...hall(0, 5)) && noPeople(...at(4, 3)) && !noPeople(...at(-2, 4)));
+  // its card is on its own front, and the shops next door have their building behind them (it was a tenth of its size, out in the inlet)
+  const card = read("town3d/inverloch-shops.mjs").match(/n: "Beach Box Cafe"[^\n]*f: \[([-\d., ]+)\]/)[1].split(",").map(Number); for (const [k, p] of [at(0), at(FRONT)].entries()) assert.ok(Math.hypot(card[k * 2] - p[0], card[k * 2 + 1] - p[1]) < .2);
+  assert.match(app, /globalThis\.anOutline = rodAsset\?\.outline \? \(x, z\) => rodAsset\.outline\(x, z\)\?\.map\(v => v \* 10\)/); assert.match(app, /anOwnBeachBox = !!rodAsset\?\.PLACES\?\.beachBox/); console.log("walks past the cafe:", n);
 });
 test("the police station: up to the door from either street, in off Bayview Avenue to the gate, the shelter clear of the drive, and nothing of the yard behind", () => {
   const { at, GATE, FENCE, FOYER, SCREEN, ARC, noPeople } = P.police, way = (what, q, r) => clearWay(what, q.map(p => at(...p)), r), R = build(false, land); assert.deepEqual(R.said, []);

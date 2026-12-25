@@ -17,16 +17,17 @@ import * as skate from "./inverloch-skate-corner.mjs?v=3";
 import * as ramsey from "./inverloch-ramsey.mjs?v=1";
 import * as childcare from "./inverloch-childcare.mjs?v=2";
 import * as almare from "./inverloch-almare.mjs?v=2";
-import * as rsl from "./inverloch-rsl.mjs?v=3";
+import * as rsl from "./inverloch-rsl.mjs?v=4";
 import * as warrawee from "./inverloch-warrawee.mjs?v=2";
 import * as bear from "./inverloch-bear-street.mjs?v=1";
 import * as beach from "./inverloch-beach-park.mjs?v=1";
 import * as thompson from "./inverloch-thompson.mjs?v=1";
 import * as airfield from "./inverloch-airfield.mjs?v=2";
 import * as police from "./inverloch-police.mjs?v=1";
+import * as beachBox from "./inverloch-beach-box.mjs?v=1";
 import * as theInlet from "./inverloch-the-inlet.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, theInlet };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, theInlet };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);

@@ -189,8 +189,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   fixed until he says so. There's no stick test to run first any more: the two-finger test held in a desktop browser while the stick dropped on
   his phone (Ash, 24 November 2026: "It hasn't been picking up the bug anyway"; 22 December 2026: "Drop the stick test from your rules as it
   doesn't work anyway"). Older notes that ask for it are out of date.
-- **If Ash reports the stick dropping again,** revert the most recent change to Explore loading or input first, then investigate.
-  Don't stack fixes on top.
+- **If Ash reports the stick dropping again,** read the stick log and ask him to run Stick check (below) while it's still dropping, before touching any code (26 December 2026: "Don't revert, look for the cause
+  and fix"). Revert the most recent change to Explore loading or input only if the log shows the page doing something just before the drops: a stall, a scroll, a resize. Don't stack fixes on top.
 - **Resolved 29 November 2026: the stick dropped because the page changed under a held thumb.** Ash's iPhone (Safari and Edge) said
   "Move stick let go: the phone cancelled the touch (0 other fingers down)": not a second finger, not Explore restarting. Fixed in
   #560 (live as 9458c0c; Ash: "Issue resolved, mark this as a resolve for the future"). Keep all of these:
@@ -303,6 +303,15 @@ has broken three times. Before any change that touches Explore's input, loading 
   - *Inverloch only:* [#1652](https://github.com/Ashley-Pettit/3dModels/pull/1652).
 
   **None of the four is confirmed on his iPhone yet.** The live version with all of them in is [`1fa99d4`](https://github.com/Ashley-Pettit/3dModels/commit/1fa99d4) or later.
+- **26 December 2026: "Joystick bugged in Inverloch near mechanic ... Don't revert, look for the cause and fix"** (Moorooka too). **The phone was taking the thumbs away, and nothing we'd changed switched it on
+  or off.** The stick log has at least 125 cancels between 2:55 and 4:16 am, in both towns' Home Screen apps and in Edge, and a fresh start didn't stop it. The sticks' code was the same to the letter in the
+  version that worked the evening before (`6f03702`), the four that dropped (`a2824eb`, `8eaf4d1`, `02c4dae`, `bedea93`) and the one that worked again at 4:49 am (`ad72ed8`; Ash: "Sticks are now working in
+  game and in the stick check"). So a good spell after a fix goes out doesn't show the fix did it.
+  - *How an iPhone can do it*, on a simulated one (iOS 27.2; branch `claude/stick-ios-swipe-lab`, `tools/sticks/ios/lab`), with two sticks and no game: hold Move, and put a second touch within 8 points of the
+    bottom of the screen. When it moved 14 points, iOS took the thumb away 60 times out of 60, about 0.4 s after it landed. When it kept still, or was 14 points up, never. iOS's own log calls it the app
+    switcher's edge swipe, "began & stealing touches": the heel of a hand on the bar at the bottom. `touch-action: none` doesn't stop it, and a page can't ask iOS to hold that swipe off. (A native app can,
+    with `preferredScreenEdgesDeferringSystemGestures`: not tried.) **Likely on Ash's phone, not proven there:** Stick check was only run once it had come good.
+  - *Turned down:* walking on for a moment after a dropped thumb ([#1677](https://github.com/Ashley-Pettit/3dModels/pull/1677), closed). Ash: "That doesn't sound useful". Don't bring it back.
 - **Is it the phone or the game? Stick check says** (26 December 2026, Ash: "Please consider Seperately the case for device issue"): <https://ashley-pettit.github.io/3dModels/stick-check/> is Explore's
   two sticks with no game behind them (`tools/sticks/check/page.html`). When a stick is dropping, ask Ash to hold both there for a minute, in the browser or the Home Screen app, whichever is dropping.
   Its four goes, 12 seconds each: just the sticks; with a page to go back to, as Explore has; the sticks 70 px higher and 14 px further in; the page claiming the touch. The result is in the stick log
