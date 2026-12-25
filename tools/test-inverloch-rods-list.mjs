@@ -25,7 +25,7 @@ test("every place builds, whole and light, and they share what they draw with", 
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
   assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 512, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 210000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 215000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -190,4 +190,17 @@ test("the pub keeps the rest of its building, its middle and its colour, and no 
   const { outline, BODY } = P.shop, old = rings[9], c = mid(old), q = outline(...c); assert.ok(q && !outline(c[0] + 3, c[1]) && rings.filter(r => outline(...mid(r))).length === 1); const R = Array.from({ length: q.length / 2 }, (_, i) => [q[i * 2], q[i * 2 + 1]]);
   assert.ok(Math.hypot(...mid(R).map((v, i) => v - [-114.8, -309.2][i])) < 1.9, "the model goes by its corners' middle to give it no awning"); for (const p of [[-95, -315], [-105, -290], [-122, -275]]) assert.ok(inside(R, ...p) && inside(old, ...p)); for (const p of BODY.slice(1, 3)) assert.ok(!inside(R, ...p));
   const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOutline?.(w,S)")); assert.match(app, /globalThis\.anOutline = rodAsset\?\.outline/); assert.match(app, /bayRun\(49, 75, 6\.4, 1\)/); assert.match(app, /shopDrive\(x\)/);
+});
+// Ash, 26 December 2026: "Redo beach cafe in Inverloch", "Beach box cafe"
+test("Beach Box Cafe: in off the footpath, up the ramp and round the tables on the deck, down the lane, and past its screens along the footpath", () => {
+  const { at, hall, from, HALL, WING, HOUSE, SCREENS, TREES, FRONT, WAY, noPeople } = P.beachBox, up = hall((WAY[0] + WAY[1]) / 2 + .2, -1.9);
+  clearWay("the ramp", [at(-1, 4.2), at(-.4, 1.6), at(1.3, .9), at(1.7, .1), up, hall(-3.9, -.6)], .3); clearWay("the deck", [hall(-3.9, -.45), hall(-2.4, -.2), hall(-.4, -.3)], .2); clearWay("the lane", [at(-1.8, 4.2), at(-1.8, 0), hall(-7.4, 3), hall(-7.4, 12)], .4); clearWay("in behind the screens", [at(-.4, 1.4), at(1, 1), at(8.2, 1)], .25);
+  for (const r of [HALL, WING, HOUSE]) for (const p of r) { assert.ok(!onStreet(...p, 2), p.join()); for (const [i, q] of rings.entries()) assert.ok(i === 225 || !inside(q, ...p), `it stands in building ${i} at ${p}`); }
+  for (const t of [...SCREENS.map(q => at(...q)), ...TREES]) assert.ok(!onStreet(...t), `${t} is on the road`);
+  // (nobody made up walks through it: 25 cm is a shoulder)
+  const { lines } = JSON.parse(read("town3d/inverloch-walks.json")); let n = 0; for (const l of lines) { let x = l[2], z = l[3]; const p = [[x / 10, z / 10]]; for (let i = 4; i < l.length; i += 2) p.push([(x += l[i]) / 10, (z += l[i + 1]) / 10]); for (const q of along(p)) { const [s, o] = from(...q); if (s > -6 && s < 14 && o > -20 && o < 5.2) { n++; assert.ok(room(...q) > .25, `someone walks ${room(...q).toFixed(2)} m off something at ${s.toFixed(1)}, ${o.toFixed(1)}`); } } }
+  assert.ok(noPeople(...hall(0, 5)) && noPeople(...at(4, 3)) && !noPeople(...at(-2, 4)));
+  // its card is on its own front, and the shops next door have their building behind them (it was a tenth of its size, out in the inlet)
+  const card = read("town3d/inverloch-shops.mjs").match(/n: "Beach Box Cafe"[^\n]*f: \[([-\d., ]+)\]/)[1].split(",").map(Number); for (const [k, p] of [at(0), at(FRONT)].entries()) assert.ok(Math.hypot(card[k * 2] - p[0], card[k * 2 + 1] - p[1]) < .2);
+  assert.match(app, /globalThis\.anOutline = rodAsset\?\.outline \? \(x, z\) => rodAsset\.outline\(x, z\)\?\.map\(v => v \* 10\)/); assert.match(app, /anOwnBeachBox = !!rodAsset\?\.PLACES\?\.beachBox/); console.log("walks past the cafe:", n);
 });
