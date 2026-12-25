@@ -20,8 +20,9 @@ import * as almare from "./inverloch-almare.mjs?v=2";
 import * as rsl from "./inverloch-rsl.mjs?v=3";
 import * as warrawee from "./inverloch-warrawee.mjs?v=2";
 import * as bear from "./inverloch-bear-street.mjs?v=1";
+import * as beach from "./inverloch-beach-park.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);

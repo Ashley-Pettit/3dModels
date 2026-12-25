@@ -6494,6 +6494,10 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   switch can't turn them off. The seven shops came out 52 m long and the map has 49 between Reilly Street and the empty block, so what's west of the arcade is a tenth narrower than life (`X`). The kerb in the town is a metre nearer the
   shops than the real one, so the verandah is 2.5 m deep at its narrowest, not 3.3. TerryWhite's doors are set back under the corner, so Reilly Street's wall and its noticeboard end 2.8 m further up. Zen Nails Design stands where the town had a general store
   (a guess from Street View). The pharmacy's posters are our own, phone numbers are left off, and the front doors stand open.
+- **The beach end of the car park by the Bowls Club, 22 The Esplanade** (`inverloch-beach-park.mjs`, 25 December 2026, with three photos Rod took the day before). OpenStreetMap's outline for the car park takes in the sandy
+  gravel past the last bays, so it had been asphalt right to the bank, with a garden bed that isn't there and nothing past it but grass. `lots.py` now stops the asphalt 4.4 m short, with a row of bays along it.
+  - *Measured:* two photos were taken along the painted line between the two rows of bays, which gives where they stood and faced; the third is of the gap, and its bin, post and sign were matched with theirs. How far the asphalt stops
+    short is the least sure of it (about a metre), as the ground rises a little there and the town's land doesn't.
 - **Bear Street** (`inverloch-bear-street.mjs`, 25 December 2026, with thirty-five photos Rod took the day before). The sheds were the estate's (`inverloch-estate.mjs`), off Street View from October, and
   Bluette and the SES's shed were each a function in `app.html`: those two are gone from it, and the estate now leaves four sheds (`own`) and `STORE` to this file. The ground, fences, boats and parked cars stay the estate's.
   - *Measured:* twenty-one photos lined up with the outlines in `town.json` in three goes, 1 to 5 px out in 1600. The marine, the gym and the warehouse were too long or too plain for that and were read off photos taken square on.
