@@ -35,7 +35,7 @@ test("people stand on the paving, not in it", () => {
   const at = new Map(); for (let i = 0, x = 0, z = 0; i < up.length; i += 3) { x += up[i]; z += up[i + 1]; assert.ok(up[i + 2] > 0 && up[i + 2] <= 75, `${up[i + 2]} cm at ${x / 2}, ${z / 2}`); at.set(x + "," + z, up[i + 2]); }
   assert.equal(at.size, up.length / 3, "a square is in there twice");
   // outside FoodWorks, along its front on Reilly Street, and outside 9 Williams Street
-  for (const [x, z] of [[-113.4, -439.8], [-124.6, -441.5], [-43.2, -455.4], [-25, -431.1]]) assert.ok(at.get(Math.floor(x * 2) + "," + Math.floor(z * 2)) >= 5, `nothing to stand on at ${x}, ${z}`);
+  for (const [x, z] of [[-113.4, -439.8], [-124.6, -441.5], [-39.0, -455.4], [-25, -431.1]]) assert.ok(at.get(Math.floor(x * 2) + "," + Math.floor(z * 2)) >= 5, `nothing to stand on at ${x}, ${z}`);
 });
 
 // Ash, 24 December 2026: "Also fix the people's walk paths around the new buildings"
@@ -43,7 +43,7 @@ test("people walk past the new buildings, and right along", () => {
   const near = (x, z) => { let best = 99, at = null; for (const w of walks) for (let i = 1; i < w.p.length; i++) { const [a, b] = [w.p[i - 1], w.p[i]], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z); if (d < best) { best = d; at = w; } } return [best, at]; };
   const up1 = new Map(), top = i => { while (up1.has(i)) i = up1.get(i); return i; }; for (const w of walks) { const a = top(w.a), b = top(w.b); if (a !== b) up1.set(a, b); }
   // the length of the school's front, the church from one side of its drive to the other, and Paperplay's end wall to Inlet's tables
-  for (const [name, ...pts] of [["school", [-168, -641], [-137.2, -637.2], [-120.8, -634.8]], ["church", [-48.4, -414.4], [-46.6, -432.4], [-45.2, -451.6]], ["Inlet", [-108, -354], [-92, -351.8]]]) {
+  for (const [name, ...pts] of [["school", [-168, -641], [-137.2, -637.2], [-120.8, -634.8]], ["church", [-48.4, -414.4], [-46.6, -432.4], [-39.3, -451.6]], ["Inlet", [-108, -354], [-92, -351.8]]]) {
     const on = pts.map(([x, z]) => { const [d, w] = near(x, z); assert.ok(d < 1.5, `${name}: nobody walks at ${x}, ${z} (${d.toFixed(1)} m off)`); return top(w.a); });
     assert.equal(new Set(on).size, 1, `${name}: the footpath's in pieces`); }
 });

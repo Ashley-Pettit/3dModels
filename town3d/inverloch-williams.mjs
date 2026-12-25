@@ -15,7 +15,7 @@ export const FRONTS = {
   bakery: [[-57.2, -354.3], [-53.7, -375.0]],       // (the wall as OpenStreetMap has it, 21 m: the agent's has 10.5 m of it, the bakery 6.4 m, and the last 4 m is its yard)
   nest: [[-54.22, -375.61], [-55.69, -388.93]],       // (13.4 m, and the lane beside it 4.6: Rod's photos of its back, 24 December 2026. It was 15.1 and the lane under 2)
   surf: [[-56.2, -393.6], [-54.5, -405.2]],
-  cafe: [[-47.55, -451.6], [-46.2, -463.7]],
+  cafe: [[-40.73, -451.29], [-39.27, -463.36]],       // (on the footpath, in line with the childcare centre's fence: it was drawn 7 m further back until Rod's photos of 24 December 2026)
   ray: [[-28.0, -377.3], [-29.6, -365.9]],
   eight: [[-26.2, -397.5], [-28.8, -378.9]],
   ten: [[-22.6, -414.1], [-24.9, -399.0]],
@@ -38,7 +38,8 @@ export const lineOf = key => line(FRONTS[key]);
 const plan = (key, u0, u1, o0, o1) => { const q = lineOf(key); return [[u0, o1], [u1, o1], [u1, o0], [u0, o0]].map(p => q.at(...p)); };
 // what you can't walk into, as rings on the map: the buildings, then the rails, planters and beds in front of them
 export const BODIES = {
-  nest: [FRONTS.nest[0], FRONTS.nest[1], [-81.13, -393.26], [-82.2, -387.6], [-77.29, -386.67], [-78.68, -379.34]], surf: plan("surf", 0, 11.72, -DEPTH.surf, 0), cafe: plan("cafe", 0, 12.17, -DEPTH.cafe, 0), childcare: [[-73.4, -468.4], [-54.6, -466.1], [-56.1, -454.2], [-74.9, -456.6]],
+  nest: [FRONTS.nest[0], FRONTS.nest[1], [-81.13, -393.26], [-82.2, -387.6], [-77.29, -386.67], [-78.68, -379.34]], surf: plan("surf", 0, 11.72, -DEPTH.surf, 0), cafe: [[0, 0], [12.17, 0], [12.17, -DEPTH.cafe], [4.6, -DEPTH.cafe], [4.6, -3.6], [0, -3.6]].map(p => lineOf("cafe").at(...p)), rear: [[-50.41, -465.61], [-51.86, -453.71], [-74.94, -456.6], [-73.4, -468.4]],   // (the grey block building behind the cafe: inverloch-almare.mjs draws it)
+ 
   ray: [[-13.3, -375.3], [-15.6, -358.9], [-22.8, -359.9], [-22.1, -364.8], [-29.6, -365.9], [-28.0, -377.3]], eight: [[-26.2, -397.5], [-4.7, -394.5], [-7.3, -375.9], [-28.8, -378.9]],
   ten: [[-9.1, -396.7], [-6.8, -412.1], [-22.6, -414.1], [-24.9, -399.0]], twelve: plan("twelve", 0, 17.02, -DEPTH.twelve, 0),
   row: [[-11.32, -485.56], [-14.48, -464.86], [-9.37, -457.18], [2.08, -455.47], [5.74, -477.9], [10.93, -477.15], [11.7, -483.05]],
@@ -263,7 +264,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
 
   // ==== 9: the Invy Cafe, Al Mare. It stands right on the footpath: brick and red timber under a deep black board that gets deeper to the north
   { const K = on("cafe", floorAt("cafe", 7.5, 1, .17)), L = K.L, RED = 0xc05f49, WOOD = [0x7a3b28, 0x8a4630, 0x6d3323, 0x95503a, 0x753725], BLACK = 0x23272d;
-    body(wall(BODIES.childcare), K.base - 2.5, K.base + 3.9, 0xcfc6b4, 0x6e7274); body(wall(BODIES.cafe), K.base - 2, K.base + 3.4, 0xb9afa0, 0xc4c7c5);
+    body(wall(BODIES.cafe), K.base - 2, K.base + 3.4, 0xb9afa0, 0xc4c7c5);
     K.bricks(0, L, -1.4, 3.1, .03, RED); K.boards(4.0, L - .05, 2.3, 3.2, .06, WOOD, .13); K.boards(5.6, 6.35, .9, 2.3, .06, WOOD, .13);
     // the open bar, its counter and lights; the menu window; the door; the folding windows
     K.box(.45, 3.75, .02, .09, .95, 2.45, 0x1a1c1e); K.sign("cafe", .55, 3.65, 1.02, 2.38, .105, [0, .02]); K.face(.55, 3.65, 1.02, 2.38, .1, 0x3a2620); K.sign("bakery", .6, 3.6, 1.05, 2.0, .11, [.05, .5]); K.box(.4, 3.8, .02, .32, .88, .95, 0x4a4d50); for (let u = .8; u < 3.6; u += .4) K.box(u - .03, u + .03, .2, .26, 2.15, 2.24, 0xffe7ad); K.box(.45, 3.75, .02, .12, 2.45, 3.05, 0xb9bdbf); K.box(3.8, 4.0, .02, .16, -.4, 3.15, 0x4a3428);
@@ -273,13 +274,11 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
     { const a = -1.0, b = L + .5, o = 1.5, y0 = 3.12, t = u => 4.2 + .1 * u, X = K.X; quad(solid, X(a, o, y0), X(b, o, y0), X(b, o, t(b)), X(a, o, t(a)), rgb(BLACK)); quad(solid, X(a, -.6, y0), X(a, o, y0), X(a, o, t(a)), X(a, -.6, t(a)), rgb(BLACK, .85)); quad(solid, X(b, o, y0), X(b, -2.6, y0), X(b, -2.6, t(b)), X(b, o, t(b)), rgb(BLACK, .95)); quad(solid, X(a, o, t(a)), X(b, o, t(b)), X(b, o - .14, t(b)), X(a, o - .14, t(a)), rgb(0x8d9396)); quad(solid, X(b, o - .14, y0), X(a, o - .14, y0), X(a, o - .14, t(a)), X(b, o - .14, t(b)), rgb(BLACK, .8));
       quad(solid, X(a, o - .1, y0 + .3), X(b, o - .1, y0 + .3), X(b, -.6, y0 + .32), X(a, -.6, y0 + .32), rgb(0xa9adab)); K.under(a, b, -.02, y0 - .005, o - .01, y0 - .005, 0xa5683f); for (const u of [1, 3.2, 5.4, 7.6, 9.8]) K.under(u - .08, u + .08, .8, y0 - .015, .96, y0 - .015, 0xfff3d2);
       K.sign("invy", 2.55, 3.95, 3.2, 4.5, o + .015); K.sign("alMare", 4.4, 10.3, 3.2, 4.52, o + .015); const S = on("cafe", K.base, [K.at(b, o), K.at(b, -2.6)]); S.sign("alMare", .4, 3.7, 3.3, 4.1, .015); }
-    // the brick pier and iron gate at the south end; the concrete out to the kerb, and what's on it
-    K.box(-1.75, -1.2, -.35, .1, -.6, 1.35, 0x9c4a38); for (let u = -1.1; u < -.05; u += .13) K.bar([u, -.1, -.1], [u, -.1, 1.45], .012, 0x3a3230); K.bar([-1.15, -.1, 1.35], [0, -.1, 1.35], .02, 0x3a3230); K.bar([-1.15, -.1, .1], [0, -.1, .1], .02, 0x3a3230);
-    let out = 12; for (const u of [0, L / 2, L]) for (let o = 3; o < out; o += .1) { const [x, z] = K.at(u, o); if (m.roadSurfaceAt?.(x, z) != null) { out = o; break; } } out = Math.min(out - .2, 9.6); if (out > 2.6) K.pave(-1.4, L + 1.3, .04, out, (u, o) => .2 - .09 * Math.max(0, o - out + 1), 0xc0baad, 1.0);  // (over the mapped path, which comes through here)
-    const f = (u, o) => K.gh(u, o) + .2; table(K, 6.5, 3.3, f(6.5, 3.3), 0xb9a58a, 0xe8e6df); table(K, 9.6, 3.3, f(9.6, 3.3), 0xb9a58a, 0x9a6a45); for (const [a, b] of [[5.3, 7.7], [8.3, 11.1]]) { const h = f((a + b) / 2, 4.3); K.box(a, b, 4.25, 4.31, h + .1, h + .92, 0x26282a); for (const u of [a, b]) K.box(u - .03, u + .03, 4.22, 4.34, h - .1, h + .98, 0x17181a); grid?.polygon(plan("cafe", a, b, 4.2, 4.36)); }
-    { const u = 6.5, o = 3.3, h = f(u, o); K.box(u - .025, u + .025, o - .025, o + .025, h, h + 2.35, 0xb79b72); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283, p = (t, r, y) => K.X(u + Math.cos(t) * r, o + Math.sin(t) * r, h + y), c = K.X(u, o, h + 2.45); tri(solid, p(b, 1.25, 2.0), p(a, 1.25, 2.0), c, rgb(0xf0efec, i % 2 ? 1 : .95)); quad(solid, p(b, 1.27, 1.86), p(a, 1.27, 1.86), p(a, 1.25, 2.0), p(b, 1.25, 2.0), rgb(0xe3e1dc)); } } aframe(K, 3.0, 2.9, f(3, 2.9), 0x1e2021);
-    { const h = f(12.4, 3.6); for (let i = 0; i < 6; i++) K.box(11.6, 13.4, 3.2 + i * .15, 3.33 + i * .15, h + .42, h + .47, i % 2 ? 0x8fb2cf : 0xdfe6ea); for (const [a, b] of [[11.65, 3.25], [13.25, 3.25], [11.65, 3.95], [13.25, 3.95]]) K.box(a, a + .1, b, b + .1, h, h + .42, 0x7fa3c2); grid?.polygon(plan("cafe", 11.6, 13.4, 3.2, 4.1)); }
-    grid?.polygon(BODIES.cafe); grid?.polygon(BODIES.childcare); }
+    // the low brick pier at the south end, by the paling fence; the concrete out to the kerb, and what's on it
+    K.box(-1.1, -.68, -.3, .08, -.6, 1.4, 0x9c4a38);
+    let out = 12; for (const u of [0, L / 2, L]) for (let o = 3; o < out; o += .1) { const [x, z] = K.at(u, o); if (m.roadSurfaceAt?.(x, z) != null) { out = o; break; } } out = Math.min(out - .2, 9.6); if (out > 1.2) K.pave(-1.4, L + 1.3, .04, out, (u, o) => .2 - .09 * Math.max(0, o - out + 1), 0xc0baad, 1.0);  // (over the mapped path, which comes through here)
+    // (the tables, umbrella and bench that were out here have gone: the footpath's clear in Rod's photos)
+    grid?.polygon(BODIES.cafe); }
 
   // ==== 6: Ray White. A navy weatherboard house, its gable to the street, on a timber deck behind hedges
   { const K = on("ray", floorAt("ray", 0, 1, .5)), L = K.L, NAVY = 0x43506a, W0 = 2.55, mid = (W0 + L) / 2, EAVE = 2.75, APEX = 5.3, X = K.X, ROOF = 0xb9bfc1;

@@ -17,10 +17,11 @@ export const REACH = 45;   // how far off a click on one walks you up to it (Sim
 export const ABOVE = 18;   // how high up you have to be for the pins (m over the ground)
 export const BOARD = { w: 1.8, low: .75, high: 1.95, post: .09 };
 const STEP = 1.35;         // the pins are made again when they'd be this many times too big or small
+export const SETTLE = 400; // how long a card that's just come up can't be pressed (ms)
 const DAYS = 45;           // past this, the card says the list is getting old
 
 // what a board and its pin look like. c: the band and the top of the pin, ink: the words on it, side: down the pin, ring: round its top. The agencies' own colours, read from their
-// sites and their logos on Homely, 25 December 2026. `ours` is for a listing with no agency given (all of Moorooka's). There's room on the drawing for seven
+// sites and their logos on Homely, 25 December 2026. `ours` is for a listing whose agency has no colour here (all of Moorooka's). There's room on the drawing for seven
 export const LOOKS = {
   ours: { c: "#e0317f", ink: "#ffffff", side: "#c2186b", ring: "#ffffff", pin: "#ff4fa3" },
   ray: { c: "#ffe206", ink: "#3a3c3e", side: "#b89f00", ring: "#3a3c3e" },
@@ -29,18 +30,33 @@ export const LOOKS = {
   realty: { c: "#1a98e8", ink: "#0b1a26", side: "#0d639b", ring: "#ffffff" },
   black: { c: "#141414", ink: "#ffffff", side: "#000000", ring: "#ffffff" },
   owner: { c: "#12b448", ink: "#07240f", side: "#0a7a2f", ring: "#ffffff" } };
-export const AGENCIES = { "Ray White": "ray", "Stockdale & Leggo": "stockdale", "Barry Plant": "barry", "@realty": "realty", "Area Specialist": "black", "eXp Australia": "black", "Independent Estate Agents": "black", "For Sale By Owner": "owner" };
+export const AGENCIES = { "Ray White": "ray", "Stockdale & Leggo": "stockdale", "Barry Plant": "barry", "@realty": "realty", "Area Specialist": "black", "eXp Australia": "black", "Independent Estate Agents": "black", "Homes & Acreage": "black", "For Sale By Owner": "owner" };
 export const look = s => LOOKS[AGENCIES[s.agency]] || LOOKS.ours;
 
 // ways to get hold of the agent (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent, like their email, consider phone, website etc"). An office's own number and address
-// where it has them, else the number on the listing itself: read off the agencies' pages and Homely that day. Nobody's name is in here. No line for a private seller: their number isn't ours to put up, so it's
+// where it has them, else the number on the listing itself: read off the agencies' pages and Homely that day. Nobody's name is in here, but for an address an office gives as its own. No line for a private seller: their number isn't ours to put up, so it's
 // the listing. OWN: listings whose agent isn't the one the rest of that agency's are with. A new agency, or a new @realty agent, needs its line
 export const CONTACTS = {
   "Ray White": { phone: "03 5662 9533", email: "inverloch@raywhite.com", web: "https://raywhiteinverloch.com.au/" },
   "Stockdale & Leggo": { phone: "03 5674 3977", email: "inverloch@stockdaleleggo.com.au", web: "https://www.stockdaleleggo.com.au/agency/stockdale-leggo-inverloch-113/" },
   "Barry Plant": { phone: "03 5674 2255", ask: "https://www.barryplant.com.au/offices/inverloch/enquiry", web: "https://www.barryplant.com.au/offices/inverloch" },
   "@realty": { phone: "0472 523 445", email: "leo@atrealty.com.au", web: "https://inverlochatrealty.com.au/" },
-  "Area Specialist": { phone: "0477 014 357" }, "eXp Australia": { phone: "0400 303 671" }, "Independent Estate Agents": { phone: "0433 301 181" } };
+  "Area Specialist": { phone: "0477 014 357" }, "eXp Australia": { phone: "0400 303 671" }, "Independent Estate Agents": { phone: "0433 301 181" },
+  "Homes & Acreage": { phone: "1300 077 557", email: "office@homesacreage.com.au", web: "https://homesacreage.com.au/" },
+  // (Moorooka's, the same day. A mobile is the one on the listing, where the office's own number couldn't be read)
+  "Atlas Brisbane": { phone: "1300 898 597", email: "info@atlas.com.au", web: "https://www.atlas.com.au/office/brisbane" },
+  "Harcourts All About Property": { phone: "07 3848 7369", email: "reception@harcourtsaap.com.au", web: "https://harcourts.net/au/office/all-about-property" },
+  "Harcourts Property Centre": { phone: "07 3397 4280", ask: "https://harcourts.net/au/office/property-centre/contact", web: "https://harcourts.net/au/office/property-centre" },
+  "Place Woolloongabba": { phone: "07 3153 2999", web: "https://www.eplace.com.au/office/woolloongabba" },
+  "Place Graceville": { phone: "07 3379 4311", web: "https://eplace.com.au/office/graceville" },
+  "Ray White Moorooka": { phone: "07 3147 8130", email: "moorooka.qld@raywhite.com", web: "https://raywhitemoorooka.com.au/" },
+  "Ray White AKG": { phone: "07 3805 3108", email: "akg.qld@raywhite.com", web: "https://www.raywhite.com/office/akg.qld" },
+  "BHGRE Connect": { phone: "07 3848 9433", email: "tracy.kennedy@bhgre.com.au", web: "https://www.bhgre.com.au/office/connect/" },
+  "Belle Property West End": { phone: "07 3333 1000", web: "https://www.belleproperty.com/west-end" },
+  "Public Trustee of Queensland": { phone: "1300 360 044", email: "realestate@pt.qld.gov.au", web: "https://realestate.pt.qld.gov.au/" },
+  "Q Realty": { phone: "0420 988 751", ask: "https://qrealty.com.au/contact-sales/", web: "https://www.qrealty.com.au/" },
+  "Stalwart Real Estate": { phone: "0490 191 111", web: "https://www.stalwartrealestate.com.au/" },
+  "Mark Ward Property": { phone: "0434 917 766" }, "Property Network Salisbury": { phone: "0400 652 424" }, "Torres Property": { phone: "0413 756 333" }, "REMAX HRG": { phone: "0403 794 074" }, "Base Property Group": { phone: "0413 318 954" } };
 export const OWN = { "50 Dixon Street": { phone: "0407 831 214" } };
 export const contact = s => OWN[s.address] || CONTACTS[s.agency] || null;
 // as links: [what the button says, where it goes, what it's called to a screen reader]. A mobile can be texted
@@ -49,8 +65,8 @@ export const ways = (s, town) => { const c = contact(s), out = [], e = encodeURI
   if (c.email) out.push(["Email", `mailto:${c.email}?subject=${e(`Enquiry: ${at}`)}&body=${e(`Hi,\r\n\r\nI'd like to know more about ${at}.\r\n${s.link}\r\n\r\nThanks`)}`, `Email ${who}`]); else if (c.ask) out.push(["Enquire", c.ask, `Send ${who} an enquiry on their website`]);
   if (c.web) out.push(["Website", c.web, `Open the agency's website`]); return out; };
 
-// a listing as it is in the file: [address, price, link, x, z, yaw (which way the board looks), the agency it's with if that's known]
-export const read = file => file.sales.map(([address, price, link, x, z, yaw, agency = ""]) => ({ address, price, link, x, z, yaw, agency, nx: Math.sin(yaw), nz: Math.cos(yaw) }));
+// a listing as it is in the file: [address, price, link, x, z, yaw (which way the board looks), the agency it's with if that's known, and the day it was read if that's not the list's `checked`]
+export const read = file => file.sales.map(([address, price, link, x, z, yaw, agency = "", on = file.checked]) => ({ address, price, link, x, z, yaw, agency, on, nx: Math.sin(yaw), nz: Math.cos(yaw) }));
 const day = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
 export const site = link => { try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return ""; } };
 export const when = iso => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${y}`; };
@@ -85,8 +101,8 @@ export const email = (sale, town, who, day) => { const subject = `High res house
 // what goes on its board in big figures, so you know which house it's for: "12", "2/21", "7B", "Lot 2"
 export const number = address => address.match(/^Lot \d+/)?.[0] || address.split(" ")[0].toUpperCase();
 // the drawing the boards share: their picture (ART), then a small space for each one's number
-export const SHEET = { w: 1024, h: 768, art: [256, 192], band: [256, 74], cell: [100, 50], cols: 10 };
-export const tall = n => Math.min(SHEET.h, Math.ceil((SHEET.art[1] + 6 + Math.ceil(n / SHEET.cols) * (SHEET.cell[1] + 2)) / 128) * 128);  // (only as tall as this many numbers need: SHEET.h for Inverloch's 108, half that for Moorooka's 28)
+export const SHEET = { w: 1024, h: 896, art: [256, 192], band: [256, 74], cell: [100, 50], cols: 10 };
+export const tall = n => Math.min(SHEET.h, Math.ceil((SHEET.art[1] + 6 + Math.ceil(n / SHEET.cols) * (SHEET.cell[1] + 2)) / 128) * 128);  // (only as tall as this many numbers need: SHEET.h for Inverloch's 114, half that for Moorooka's 28)
 export const bandAt = L => { const i = Object.values(LOOKS).indexOf(L); return i < 4 ? [i * 256, 0] : [(i - 3) * 256, 76]; };  // (each look's FOR SALE band: the first at the top of the shared picture, the rest beside it)
 const cellAt = i => [2 + (i % SHEET.cols) * (SHEET.cell[0] + 2), SHEET.art[1] + 6 + Math.floor(i / SHEET.cols) * (SHEET.cell[1] + 2)];
 
@@ -151,7 +167,7 @@ const CSS = `
 
 // example: { go: takes you to the example house (false if it can't just now) } or { link: its page, in a town without one }; town: its name, for the email. root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); free: takes you to Free view; toast: a word on the screen
 export function installSales(T, m, file, { root, canvas, fly, free, toast, example, town = "Inverloch", now = () => new Date() }) {
-  const list = read(file), y0 = list.map(s => m.groundAt(s.x, s.z)), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], P = { list, dead: false, sale: null, on: false }, ours = !list.some(s => s.agency);  // (ours: a town whose list doesn't say who each is with, so they're all pink)
+  const list = read(file), y0 = list.map(s => m.groundAt(s.x, s.z)), I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], P = { list, dead: false, sale: null, on: false }, ours = list.every(s => look(s) === LOOKS.ours);  // (ours: a town with no agency's colours, so they're all pink)
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const paint = () => { const c = document.createElement("canvas"); c.width = SHEET.w; c.height = tall(list.length); const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
     g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 50px Arial, Helvetica, sans-serif"; for (const L of Object.values(LOOKS)) { const [x, y] = bandAt(L); g.fillStyle = L.c; g.fillRect(x, y, ...SHEET.band); g.fillStyle = L.ink; g.fillText("FOR SALE", x + 128, y + 39, 236); }
@@ -170,15 +186,17 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
   P.close = sure => { if (card.hidden || (P.asking && sure !== true)) return false; card.hidden = true; P.sale = null; P.asking = false; return true; };
   const button = (cls, text, f) => { const b = el("button", cls, text); b.type = "button"; b.addEventListener("click", e => { e.stopPropagation(); f(b); }); return b; };
   const top = s => { const hd = el("div", "hd"), who = el("div"), x = button("x", "\u00d7", () => P.close(true)); x.setAttribute("aria-label", "Close"); const L = look(s), tag = el("span", "tag", "For sale"), pr = el("p", "pr", s.price || "No price on the listing"); who.append(tag, el("h2", "", s.address), pr);
-    if (s.agency) { tag.setAttribute("style", `background:${L.c};color:${L.ink};box-shadow:0 0 0 1px rgba(255,255,255,.45)`); pr.setAttribute("style", "color:#fff"); who.append(el("p", "ag", `Listed with ${s.agency}`)); } hd.append(who, x); return hd; };
+    if (L !== LOOKS.ours) { tag.setAttribute("style", `background:${L.c};color:${L.ink};box-shadow:0 0 0 1px rgba(255,255,255,.45)`); pr.setAttribute("style", "color:#fff"); } if (s.agency) { who.append(el("p", "ag", `Listed with ${s.agency}`)); } hd.append(who, x); return hd; };
   const cost = tag => { const c = el(tag, "cost"); c.append(el("s", "", PRICE), " ", el("b", "", "Currently free")); return c; };
-  P.open = s => { if (P.asking && P.sale === s) return; P.sale = s; P.board = false; P.asking = false; const a = el("a", "", "Open the listing"), home = T.openHouse?.address === s.address, eg = example && (example.link || T.openHouse) ? example : null; a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
+  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: Call, or the $50 request. So a card that's just come up can't be pressed for a moment)
+  const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, SETTLE); };
+  P.open = s => { if (P.asking && P.sale === s) return; settle(); P.sale = s; P.board = false; P.asking = false; const a = el("a", "", "Open the listing"), home = T.openHouse?.address === s.address, eg = example && (example.link || T.openHouse) ? example : null; a.href = s.link; a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", () => a.blur()); card.setAttribute("aria-label", `For sale: ${s.address}`);
     const kids = [top(s)], W = ways(s, town), c = contact(s);
     if (W.length) { const row = el("div", "ways"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Contact the agent"); for (const [text, href, label] of W) { const w = el("a", "", text); w.href = href; w.setAttribute("aria-label", label); if (/^https/.test(href)) { w.target = "_blank"; w.rel = "noopener"; } w.addEventListener("click", () => w.blur()); row.append(w); } kids.push(row, el("p", "no", [c.phone, c.email].filter(Boolean).join("  \u00b7  "))); }
     if (home) kids.push(el("p", "in", "This is the example house: walk in the front door and look round. For privacy, the inside isn't the real one."));  // (inverloch-open-house.mjs)
     if (eg && !home) { let b; if (eg.link) { b = el("a", "go first"); b.href = eg.link; b.target = "_blank"; b.rel = "noopener"; b.addEventListener("click", () => b.blur()); } else b = button("go first", "", () => { if (eg.go() === false) toast?.("Finish the race first."); else P.close(true); }); b.append("See an example high res house", el("small", "", eg.link ? "One you can walk into, in Inverloch" : "Goes to one you can walk into")); kids.push(b); }
     if (!home) { const b = button("go" + (eg ? "" : " first"), "", () => P.ask(s)); b.append("Make this house high res"); b.append(cost("small")); kids.push(b); }
-    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
+    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(s.on)}${old(s.on, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
   // ---- asking for a house in high res: who you are, a declaration, then the email
   P.ask = s => { P.sale = s; P.asking = true; const box = el("div", "ask"), bad = el("p", "bad"), set = el("fieldset"), who = {}, line = (key, text, max, auto) => { const l = el("label", "line", text), i = el("input"); i.type = "text"; i.maxLength = max; i.autocomplete = auto; i.addEventListener("input", () => { who[key] = i.value; }); l.append(i); who["$" + key] = i; return l; };
     bad.setAttribute("role", "alert"); set.append(el("legend", "", "Who are you?")); const agency = line("agency", "Agency and licence number", 80, "organization"); agency.hidden = true;
@@ -230,6 +248,6 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
   P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(true); else if (P.sale && P.board && !T.walk && away(P.sale) > FREE + 6) P.close(true); };
   // a computer has changed to its sharper town: in Moorooka the ground's up to 30 cm different there, so the boards and pins go on that. Nothing's touched where it's the same (Inverloch, and any phone)
   P.swapped = () => { if (P.dead) return; const now = list.map(s => m.groundAt(s.x, s.z)); if (now.every((y, i) => Math.abs(y - y0[i]) < .02)) return; y0.splice(0, y0.length, ...now); stood?.remove?.(); stood = stand(); if (parts) { drop(); lay(); } };
-  P.dispose = () => { P.dead = true; P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
+  P.dispose = () => { P.dead = true; clearTimeout(P.wait); P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
   return P;
 }
