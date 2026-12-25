@@ -7060,4 +7060,10 @@ was in the pull request that added this.
   leftover button is enough to hold all of it, because its press can see the whole town.
 - **To check:** `node tools/memory/reopen.cjs webkit` and `chromium` (how is at the top of the file). It opens a town, starts it again in the same page and ends with an error if the old one's still held.
   Try both: they don't let go of the same things. `tools/test-inverloch-moorooka-closing.mjs` looks at the code for the same.
-- **What's big**, at phone size on Medium, after going round town: MORE TO COME
+- **Chrome still kept the first one of the page** after that, about 550 MB, once. The list of things Moorooka's model can do had a getter in it (`get floodDrop()`), added on top of a copy of another list, and
+  Chrome hangs on to the first getter it sees there. `tools/memory/let_go.py` makes it a plain thing (run it again after a rebuild). So no getters in what a model hands over.
+- **What's big**, at phone size on Medium, once you've been to a dozen places: 755 MB on the graphics chip. Ground pictures near you and close up 181, shop signs, windows and doors 170, houses 146,
+  Beaudesert Road's shops and the Square 104, schools, station, clubs and playgrounds 32, kerbs 26, fences 21, the Magic Mile's car yards 18, everything else 57. Beside it, in the page: 223 MB of the pictures
+  signs were painted on, kept after the chip has its own copy, 101 MB of lists of numbers, and 100 MB of everything else in JavaScript. High standard on a phone is 800 on the chip, High on a computer 920.
+- **Nothing grew** walking and driving round those dozen places six times, or getting in and out of 15 cars, planes and helicopters. The ground pictures stop at 181 MB on Medium and 224 on High (`slots` and
+  `keep`), and the small lists of streets that cars and footpaths make as they need them stop at the number of streets.
