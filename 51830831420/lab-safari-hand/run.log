@@ -1,0 +1,11 @@
+18:47:46.942 session, iOS 27.2 safari
+18:47:50.964 == hand {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
+18:47:56.137   page starts at [ 0, 62 ] screen 402 874
+18:48:01.536    kept {"h":"hand","mode":"safari","where":"hand","who":"thumb alone","up":0,"x":0,"name":null,"saw":false,"taken":[],"after":null,"apart":0,"start":[true,false],"end":[2846,null],"nav":[],"err":null}
+18:48:08.415    kept {"h":"hand","mode":"safari","where":"hand","who":"both thumbs alone","up":0,"x":0,"name":null,"saw":false,"taken":[],"after":null,"apart":0,"start":[true,true],"end":[2864,1],"nav":[],"err":null}
+18:48:14.243    kept {"h":"hand","mode":"safari","where":"hand","who":"thumb + hand","up":4,"x":201,"name":"still","saw":false,"taken":[],"after":null,"apart":0,"start":[true,false],"end":[2849,null],"nav":[],"err":null}
+18:48:22.085    TAKEN {"h":"hand","mode":"safari","where":"hand","who":"thumb + hand","up":4,"x":201,"name":"sideways 14","saw":false,"taken":["move"],"after":502,"apart":0,"start":[true,false],"end":[null,null],"nav":[],"err":null}
+18:48:28.067    TAKEN {"h":"hand","mode":"safari","where":"hand","who":"thumb + hand","up":4,"x":201,"name":"up 14","saw":false,"taken":["move"],"after":347,"apart":0,"start":[true,false],"end":[null,null],"nav":[],"err":null}
+18:48:33.809    kept {"h":"hand","mode":"safari","where":"hand","who":"thumb + hand","up":4,"x":20,"name":"still","saw":false,"taken":[],"after":null,"apart":0,"start":[true,false],"end":[2849,null],"nav":[],"err":null}
+18:48:40.303    TAKEN {"h":"hand","mode":"safari","where":"hand","who":"thumb + hand","up":4,"x":20,"name":"sideways 14","saw":false,"taken":["move"],"after":333,"apart":0,"start":[true,false],"end":[null,null],"nav":[],"err":null}
+18:48:46.870    TAKEN {"h":"hand","mode":"safari","where":"hand","who":"thumb + hand","up":4,"x":20,"name":"up 14","saw":false,"taken":["move"],"after":364,"apart":0,"start":[true,false],"end":[null,null],"nav":[],"err":null}
