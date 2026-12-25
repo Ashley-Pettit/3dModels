@@ -21657,7 +21657,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invAlbertRuttle119(T, m, BS.B.THREE);
         if (rides) for (const G of rides.cars) { if ((G.spare && m.nearestCar) || G.gold) continue; /* a red car of the app's own only where the model has no cars to hand over */ const dx = Math.sin(G.h) * (G.bus ? 13 : 5.5), dz = Math.cos(G.h) * (G.bus ? 13 : 5.5);  // in front of its nose (nearer to it than to a car parked beside it)
           // (the SES boat: on the jetty beside it, not in the water off its bow)
-          if (G.van) { const sd = G.fire ? 1 : -1, bx = Math.sin(G.h) * 8 * sd, bz = Math.cos(G.h) * 8 * sd; mine.push({ ride: G, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + bx, z: G.z + bz, yaw: Math.atan2(bx, bz), pitch: -0.1 }, target: [G.x, G.z] }); continue; }  // (behind it, on the driveway: in front of its nose is the garage. The fire truck, in front: the back of the bay's behind it)
+          if (G.van || G.hq) { const sd = G.fire || G.hq ? 1 : -1, bx = Math.sin(G.h) * 8 * sd, bz = Math.cos(G.h) * 8 * sd; mine.push({ ride: G, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + bx, z: G.z + bz, yaw: Math.atan2(bx, bz), pitch: -0.1 }, target: [G.x, G.z] }); continue; }  // (behind it, on the driveway: in front of its nose is the garage. The fire truck and the SES truck, in front: the station's behind them)
           if (G.ses) { const [sx, sz] = TOWN_SES_STAND; mine.push({ ride: G, ses: true, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: sx, z: sz, yaw: Math.atan2(sx - G.x, sz - G.z), pitch: -0.12 }, target: [G.x, G.z] }); continue; }
           mine.push({ ride: G, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + dx, z: G.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.1 }, target: [G.x, G.z] }); }
         if (rides && inv && !T.lifeOff) { const H = TOWN_QANTY_HOME, dx = Math.sin(H.h) * 4, dz = Math.cos(H.h) * 4; mine.push({ name: "The Qantassaurus", group: "Shops and places", what: "A life-size Qantassaurus intrepidus outside the Bunurong Environment Centre. Real Qantassaurus jaws were found at Flat Rocks, near Inverloch. Call him and he comes with you", walk: { x: H.x + dx, z: H.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.15 }, target: [H.x, H.z] }); }
@@ -27147,6 +27147,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Drive the second SES truck", "Out the front of the SES headquarters, 23 Bear Street: it was only for looking at. Get in and it's the same as Rescue 31, with Code 1, Lights, the radio's call-outs and the ladder, and it turns into the boat in the water", -995.2, -881.3, 1.831, -.06],
     ["People playing bowls", "The bowls club's west green: four in whites on one rink, four there for barefoot bowls on the next. They roll the jack, then two bowls each that curl in as they slow, walk in for a look and bowl it all back. They're drawn within 200 m", 184.8, -142.8, -.348, -.05],
     ["The Espy's sign, where you can read it", "A'Beckett Street: THE INVY ESPY was squashed flat on the wall behind the porch's roof. The real sign stands up over the porch, side on to the street, so you read it from up or down the road. From straight across you see its edge, as you do there", -84.0, -337.0, 2.034, 0.12],
     ["Ramsey Boulevard's shops, redone", "From Street View of October 2025: Paradise Pizza, Mind Body Day Spa, Inverloch Fish & Chips and MK Thai under one long pale green verandah, with a charcoal brick top. Hotondo Homes is gone: the day spa has number 2 now. Click the spa to read about it", -88.6, -280.7, 1.301, 0.05],
@@ -37175,16 +37176,8 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(O[0], 0, O[1]).elements, roughness: .85, doubleSide: true }]);
     const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
     grid.polygon([[0, 0], [0, W], [-1.2, W], [-1.2, W + LW], [-L, W + LW], [-L, 0]].map(world));
-    // the unit's truck parked out the front, nose to Bear Street (Ash, 10 December 2026: "Park a copy of the ses truck out the front"): the
-    // same Isuzu as the drivable one (townSesParts), without its crew, standing still on the apron in front of the roller door
-    let truck = null;
-    try { const L = typeof townSesParts === "function" ? townSesParts("truck") : null;
-      if (L) { const n = Math.hypot(...eu), zx = eu[0] / n, zz = eu[1] / n, [tx, tz] = world([5.2, MID]), ty = ground([5.2, MID]) + 0.03;
-        const mat = new THREE.Matrix4().set(zz, 0, zx, tx, 0, 1, 0, ty, -zx, 0, zz, tz, 0, 0, 0, 1).elements;
-        truck = model.addParts(L.slice(0, L.crewFrom ?? L.length).map(q => ({ ...q, matrix: mat.slice() }))); } } catch (e) { console.warn("Inverloch: the parked SES truck couldn't be added", e); }
-
+    // (the unit's second truck, out the front on the apron, is one to drive: TOWN_RIDES)
     for (const v of [MID - 4.3, MID + 4.3]) grid.post(...world([AP - 0.6, v]), 0.12);
-    if (truck) grid.polygon([[1.6, MID - 1.2], [8.8, MID - 1.2], [8.8, MID + 1.2], [1.6, MID + 1.2]].map(world));
   }
   // 8 The Mews. A low curved house roof leads to the flat double garage.
   function invTheMews8(T, model, THREE) {
@@ -63556,7 +63549,10 @@ float anNoise(vec2 p) {
         // the brigade's pumper (Ash, 24 December 2026: "Make able to drive fire truck"): in the station's open bay, nose to the street, where inverloch-abeckett-top.mjs used to draw it
         // (its STATION.truck, by at()). `van` as well, since it goes about as the van does; its lights and siren are the SES truck's (sesSet)
         { x: -359.319, z: -400.056, h: -0.1323, van: true, fire: true, name: "The fire truck", what: "Inverloch brigade's pumper, in the open bay of the fire station, 28 A'Beckett Street. Drive it straight out. Code 1 (2) is siren and lights, Lights (1) is lights only" },
-        { ...TOWN_SES_HOME, ses: true, name: "Rescue 31 (SES)", what: "Inverloch SES's rescue boat, along the low landing at the end of the boat ramp jetty. Drive it onto land and it's the SES truck" }],
+        { ...TOWN_SES_HOME, ses: true, name: "Rescue 31 (SES)", what: "Inverloch SES's rescue boat, along the low landing at the end of the boat ramp jetty. Drive it onto land and it's the SES truck" },
+        // the unit's second truck, out the front of its headquarters, nose to Bear Street: the same in every way (Ash, 25 December 2026: "Make 2nd ses truck the same as the first. So I can
+        // drive it"). It was a copy of the truck standing there since 10 December. After Rescue 31 in this list, as whatever wants "the" SES vehicle takes the first
+        { x: -1007.24, z: -878.14, h: 1.5708, ses: true, hq: true, name: "The SES truck", what: "Inverloch SES's second truck, out the front of its headquarters, 23 Bear Street. The same as Rescue 31: Code 1, Lights, the radio's call-outs and the ladder, and it's a boat in the water" }],
       more: { planes: [{ x: -1602.1, z: 422, h: 2.6, heli: true, name: "The helicopter", at: "behind 11 Norman Road", what: "On the grass behind 11 Norman Road" }], cars: [{ x: -206.731, z: -362.25, h: -1.683, bus: true, hide: [[-202.84, -361.78], [-211.01, -362.72]], name: "The bus", what: "In A'Beckett Street, at the kerb out the front of The Hub" }] },
       roam: [[-260, -1425], [627, -1086], [-108, -190], [48, -175], [-1585, 1221], [575, 1066]], possum: INV_POSSUM, pigeon: INV_PIGEON },
     logan: { planes: [{ x: 5732, z: -12989, h: 1.0, name: "The plane", at: "on the big lawn in Civic Centre Park", what: "On the big open lawn in Civic Centre Park, behind the council, with room to take off" }],
@@ -77415,7 +77411,7 @@ float anNoise(vec2 p) {
         G.parts.setMatrix(8, C.turretAt?.(car?.own === G ? "" : null, M, G.h) || M.elements.slice()); } };
     const WT = new THREE.Matrix4(), SC = new THREE.Matrix4(), ST = new THREE.Matrix4(), SR = new THREE.Matrix4(), SE = new THREE.Euler(), SE2 = new THREE.Matrix4();  // (SC..SE: the SES crew)
     // the SES one is on water deep enough for the boat (as boatCheck: half a metre), and not on a deck over it
-    let sesLit = false, sesWail = 0, vanLit = false;  // (the SES lights and siren: sesSet. sesWail: 0 off, 1 the wail, 2 the yelp. vanLit: the wildlife van's, vanLights)
+    let sesLit = false, sesWail = 0, vanLit = false, sesMine = null;  // (the SES lights and siren: sesSet. sesWail: 0 off, 1 the wail, 2 the yelp. vanLit: the wildlife van's, vanLights)
     const sesWet = G => { const w = m.waterAt ? m.waterAt(G.x, G.z) : m.waterLevel?.(); if (!(w > -1e4)) return false; const dk = T.deckAt?.(G.x, G.z); return !(dk != null && dk > w) && w - ground.bed(G.x, G.z) > 0.3; };
     // a golden car that parks somewhere different each visit: in the place of a parked car near one of the town's places
     const parkAt = home => { if (!home.park || !m.nearestCar || !m.spots) return home; const spots = m.spots().filter(s => s.kind !== "water" && Math.hypot(s.tx - home.x, s.tz - home.z) < 1200);  // (near its usual place: Logan's places run out to Jimboomba)
@@ -79671,7 +79667,7 @@ float anNoise(vec2 p) {
     // there to do it (no Code 1 needed out of the truck); a job on the water needs the boat
     let sesFoot = null;
     const sesMe = () => veh === "car" && car?.ses ? car : !veh && sesJob && F.pos ? { x: F.pos.x, z: F.pos.z, v: sesFoot?.v || 0, boat: false, foot: true } : null;
-    const sesHome = () => owns.find(o => o.ses) || null;  // (Rescue 31 where it was left)
+    const sesHome = () => sesMine || owns.find(o => o.ses) || null;  // (whichever of the two you came in, where it was left)
     let sesJob = null, sesMin = 0, sesStreets = null, sesMark = null, sesRouteKey = "", sesUiAt = 0, sesCallEl = null, sesCardEl = null, sesOnCall = 0;
     // (the streets to send you to, and to name a spot on the water by: town.json's named roads you can drive, a point every 20 m or so)
     const sesLoad = () => { if (sesStreets) return; sesStreets = []; townStreetData(T.cfg).then(d => { const t = d.town, N = t?.names || [];
@@ -81622,6 +81618,7 @@ float anNoise(vec2 p) {
       else if (c.plane) { plane = c.plane; veh = "plane"; if (T.cfg?.place === "moo") loadRoofs(); /* (Moorooka's roofs, so planes and helicopters meet them) */ plane.v = 0; plane.spin = 0; plane.turn = 0; camYaw = plane.h + Math.PI; document.body.classList.add("bsdrive", "bsplane"); document.body.classList.toggle("bsheli", !!plane.heli); boostBtn.style.setProperty("--charge", "100%"); }
       else { if (c.own && !owns.includes(c.own)) { const G = T.traffic?.take?.(c.own); if (!G) return true; owns.push(G); c.own = G; }
         car = c.own ? { own: c.own, gold: c.own.gold, striped: !!c.own.striped, bus: c.own.bus, hotrod: !!c.own.hotrod, ses: !!c.own.ses, van: !!c.own.van, fire: !!c.own.fire, x: c.own.x, z: c.own.z, h: c.own.h, dir: c.own.h, y: c.own.y, p: c.own.p, r: c.own.r, v: 0, steer: 0 } : { id: c.id, kind: c.kind, bus: !!c.bus, x: c.x, z: c.z, h: c.heading, dir: c.heading, y: ground(c.x, c.z) + 0.05, p: 0, r: 0, v: 0, steer: 0 };
+        if (c.own?.ses) sesMine = c.own;  // (there are two of them)
         if (!car.own && !m.driveCar(c.id[0], c.id[1], car.x, car.y, car.z, car.h, 0, 0)) { car = null; toast("That car won't start. Try another one."); return true; }
         if (car.id && !moved.has(car.id.join(","))) moved.set(car.id.join(","), { id: car.id.slice(), x: car.x, z: car.z, h: car.h });  // (where it was parked, for the daily tidy-up)
         selectCabin(car.id,car.own?.trafficCar ? car.own.parts : null);
