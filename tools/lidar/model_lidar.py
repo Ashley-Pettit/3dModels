@@ -996,6 +996,32 @@ def apply_cast(b):
     return b[:start] + CAST + b[start:]
 
 
+TRIM_MARK = "/*anTrim1*/"
+
+
+def apply_trim(b):
+    """Inverloch's: the parked cars' trim close up is lighter (Ash, 25 December 2026, from a list of what's heavy: "Do 1 3 4", 3 being "Simplify the trim on close-up
+    cars"). Round the shops 94,000 of the 1.15 million triangles in view were the trim of parked cars: wheels, seats, dashboards, lights and window frames. Each
+    row of seats is one bench with its back and headrests now, the box of dials is gone, and so is the top half of each tyre's tread, which is up inside the wheel
+    arch. The body, glass, wheels, lights, frames and steering are as they were, and how big a car is to bump into. Only cars standing parked: one you drive, or
+    in traffic, is made whole, as before."""
+    if TRIM_MARK in b:
+        return b
+    swaps = [("function Oc(i){const t=new ae,e=new ae,n=new ae;return kc(i,t,e,P(16777215),n),", TRIM_MARK + "function Oc(i,few){const t=new ae,e=new ae,n=new ae;return kc(i,t,e,P(16777215),n,few),"),
+             ("function kc(i,t,e,n,s){", "function kc(i,t,e,n,s,few){"),
+             ("const n=Oc(e-1),s=n.body.boundingBox", "const n=Oc(e-1,!0),s=n.body.boundingBox"),
+             ("tt=J=>{for(const W of[-.38,.38])", "tt=J=>{if(few){const w0=.61,f=J-.075,k=J-.21,h=y+.24;e.quad(-w0,y-.06,J+.27,w0,y-.06,J+.27,w0,y-.06,k,-w0,y-.06,k,I);e.quad(-w0,.695,J+.27,w0,.695,J+.27,w0,y-.06,J+.27,-w0,y-.06,J+.27,I);"
+              "e.quad(-w0,y-.085,f,w0,y-.085,f,w0,h,f,-w0,h,f,I);e.quad(w0,y-.085,k,-w0,y-.085,k,-w0,h,k,w0,h,k,I);e.quad(-w0,h,f,w0,h,f,w0,h,k,-w0,h,k,I);"
+              "for(const W of[-.38,.38])e.quad(W-.103,h,J-.08,W+.103,h,J-.08,W+.103,y+.36,J-.08,W-.103,y+.36,J-.08,H),e.quad(W+.103,h,J-.1,W-.103,h,J-.1,W-.103,y+.36,J-.1,W+.103,y+.36,J-.1,H);return}for(const W of[-.38,.38])"),
+             ("e.box(-.6,y,E-.43,-.22,y+.105,E-.26,d),tt(", "few||e.box(-.6,y,E-.43,-.22,y+.105,E-.26,d),tt("),
+             ("M(e,$(I,q,W,.34),mt,at,$(I,q,rt,.34),u,V<0),V>0?", "few&&J<4||M(e,$(I,q,W,.34),mt,at,$(I,q,rt,.34),u,V<0),V>0?")]
+    for old, to in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the parked cars' trim (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, to)
+    return b
+
+
 PLAIN_MARK = "/*anPlain1*/"
 
 
@@ -1079,7 +1105,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
-            out = apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))
+            out = apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

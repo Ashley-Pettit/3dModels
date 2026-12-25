@@ -5363,6 +5363,12 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: lighter trim on the parked cars (25 December 2026)
+
+Ash, of the same list: 3, "Simplify the trim on close-up cars". `apply_trim` in `tools/lidar/model_lidar.py` (model `?v=48`): each row of seats is one bench with a back and headrests, the box of dials is gone, and so is the half of each tyre's
+tread that's up inside the wheel arch. 304 triangles to 178 for a sedan. Body, glass, wheels, lights and window frames are the same, and so is the size you bump into. A car you drive, or in traffic, is whole. In the shops at Medium: 94,000
+triangles of trim a frame before, 58,000 now. Test: `tools/test-inverloch-car-trim.mjs`.
+
 ## Inverloch: small things throw no shadow (25 December 2026)
 
 Ash asked what's heavy in Inverloch, then "Do 1 3 4", 1 being "Stop small hand-built bits casting shadows". What the app adds was 228,000 of the 371,000 triangles drawn a second time for shadows.
@@ -6097,8 +6103,8 @@ the real inside of this house." It's **1 Albatross Drive**, the example of a hou
   cameras or locks. The outside is the house's own, as seen from the street, so its windows and outside doors are where they are. The sign (`SIGN`) hangs in the entry and again straight ahead of the front door.
   Its card says it's the example (`T.openHouse.address`). **If it sells,** take it off `sales.csv` as usual; a test then says so. Take the word off the card with it, and the OPEN board.
 - **Contacting the agent** (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent"): Call, Text (a mobile), Email or Enquire, and Website, under who it's listed with. `CONTACTS` in
-  `inverloch-sales.mjs`, by agency, with `OWN` for a listing whose agent is someone else. Office details where there are any, no names, nothing for a private seller. Moorooka's list doesn't say who each is with, so
-  its cards have the listing only.
+  `inverloch-sales.mjs`, by agency, with `OWN` for a listing whose agent is someone else. Office details where there are any, no names, nothing for a private seller. Moorooka's
+  cards have them too, since later that day.
 - **The two offers on every for sale sign's card** (`inverloch-sales.mjs`, so Moorooka's signs too). Ash: "1 - see an example high res house with walk in. 2 - please make this house high res $50. Currently free. Triggers
   email to Ashley@digital380.com.au. Person declares if owner or licensed agent with authority." The first goes to the front of the example house (in Moorooka it opens Inverloch there). The second asks owner or licensed
   agent, a name, the agency and licence number, and a tick for the declaration that authorises **the real house, inside and out** (Ash: "If they authorise we will make the real house"), then opens the person's own email app with it all written (`email`). **They press Send:** the site has no server that can send email, and nothing
@@ -6703,8 +6709,13 @@ made-up sign.
 Inverloch's signs, card and pins (`town3d/inverloch-sales.mjs`, shared, not copied) with Moorooka's own list. Pressing **For sale** in Layers puts the pins up. No detail is put on the houses (a list with no
 `houses` gets none) and there's no house to walk into: Ash hasn't picked one.
 
-- **The list** is `tools/moorooka/sales.csv`: 28 homes, each with its address, its price as listed, its link and the day it was checked. Every listing page was opened on 24 December 2026, on Homely, Domain,
+- **The list** is `tools/moorooka/sales.csv`: 28 homes, each with its address, its price as listed, its link, the day it was checked and the agency it's listed with. Every listing page was opened on 24 December 2026, on Homely, Domain,
   Harcourts' and Ray White Moorooka's own pages. realestate.com.au doesn't let itself be read this way, so a home that's only there is missing.
+- **Contacting the agent** (Ash, 25 December 2026: yes to "look up the agents for Moorooka's 28 homes and add the same buttons there"): the same buttons as Inverloch's, from the same `CONTACTS`. 17 agencies, read
+  off each listing, and their numbers off their own office pages that day. Seven had no office page that could be read (Mark Ward Property, Property Network Salisbury, Torres Property, REMAX HRG, Base Property
+  Group, Stalwart and Q Realty), so theirs is the mobile on the listing or their site. The signs and pins are still pink: none of these agencies has a line in `AGENCIES`, and the drawing has no room for a look each.
+- **A card that's just come up can't be pressed for 0.4 s** (`SETTLE`, both towns). It opens as the finger lifts, and the phone's click came just after, on whatever was under the finger by then: at 28 Millicent
+  Street one tap opened the card and pressed "Make this house high res". It could as well have been Call.
 - **Homely keeps old listings.** It still showed one home that had sold nine months before and one withdrawn just as long ago. One that's only on Homely and isn't new needs a second page that agrees.
 - **Left out on purpose:** anything under offer, off-market or not on the market yet, land with no home on it, a house and land package with no address, and one listing that nothing newer backed up.
   Homes that aren't for sale aren't named here or in the files.
@@ -6995,3 +7006,15 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
   Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat. Moorooka: the signal box outside 139 Beaudesert Road.
 - **Not in it, as nobody's named for sure:** the environment centre's tree, fish and flower pieces. In Moorooka the other painted signal boxes aren't drawn yet.
 - Test: `tools/test-inverloch-artworks.mjs`.
+
+## Moorooka: what's using the memory, and closed towns that stayed (25 December 2026)
+
+Ash: "do a memory check of moorooka. What is using memory ... Look for memory leaks". Weighed in Chrome and in Safari's engine on Linux, with no graphics chip, never on his iPhone. The whole of it
+was in the pull request that added this.
+
+- **A town that starts again used to keep the whole old one** (Settings > Reopen, or a phone taking its graphics back): about 600 MB more each time at phone size, and it never stopped. `townLetGo`, at the end of
+  `townModelOff`, now takes the town's things off Explore's own buttons, `BS`, `BS.fly` and `window`. **Put something of a town's on any of those and it has to come off there, or in that part's own `dispose`**: one
+  leftover button is enough to hold all of it, because its press can see the whole town.
+- **To check:** `node tools/memory/reopen.cjs webkit` and `chromium` (how is at the top of the file). It opens a town, starts it again in the same page and ends with an error if the old one's still held.
+  Try both: they don't let go of the same things. `tools/test-inverloch-moorooka-closing.mjs` looks at the code for the same.
+- **What's big**, at phone size on Medium, after going round town: MORE TO COME
