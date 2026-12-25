@@ -6164,6 +6164,21 @@ Both sides were measured every 10 cm: what's drawn between 25 cm and 1.9 m up, a
 - **What you stand on:** the pub's walkway counts right up to the wall (`up` on a slab), where you dropped 30 cm through the brick band, and a seam up to 30 cm wide between two slabs is paving too.
 - **The people:** `inverloch-walks.json` worked out again (`tools/walkers/inverloch_walks.py`, then `arcade_line.mjs`), so they walk past the fish and chip shop, where their way used to break.
 
+## Inverloch: read about the landmarks, join the clubs, book a table (25 December 2026)
+
+Ash, of the Ripple: "If I walk near the boat within 5m I want to be able to click and read about it. Add an indicator so a player knows they can", then "Do this for similar landmarks around Inverloch, render real information
+inside the app", "At the yacht club add a sign want to join the yacht club, link to their website", "Same for scouts" and "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked".
+
+- `town3d/inverloch-landmarks.mjs` (`T.lands`): seven landmarks and two signs, in one list. A tap works as a shop's does: within 5 m the card opens, further off you walk up. The card is the shops' (`.bs-shop`).
+- **The indicator** is in the town, not on the page: a yellow "Tap to read" sign ("Click" with a mouse) by the nearest landmark from 25 m, turned to you, bobbing once you're within 5 m. Only its matrix changes, so nothing comes or goes under a thumb.
+- **What it says** is in our own words from the sources each card lists, all checked on 25 December 2026. Left out because sources disagree or say little: what the Ripple's fare was (5 shillings or £5), the year she sank, when the replica was
+  built, and anything about the Rotary clock. To add one, add a line to `LANDMARKS`: a card needs at least one source.
+- **The two signs are ours,** not the clubs': plain letters, no emblems. The scouts' goes to Scouts Victoria's join page, as its own page for 1st Inverloch comes up empty (25 December 2026).
+- **Booking a table:** `books` in `inverloch-shops.mjs` picks them by what they are (restaurant, pub, bistro, dinner, wine bar), so Moorooka's have it too.
+- **Light:** one 512 by 512 picture and two draws. No listeners but the card's own buttons.
+
+Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
+
 ## Inverloch: the second SES truck, to drive (25 December 2026)
 
 Ash: "Make 2nd ses truck the same as the first. So I can drive it". The copy of the truck that `invSesHq` stood out the front of 23 Bear Street (10 December) is a ride now: the same `ses: true` as Rescue 31 in `TOWN_RIDES`, with
