@@ -27658,6 +27658,7 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["For sale signs: see an example, or ask for high res", "Tap the sign, close by. Two new buttons: one opens the example house in Inverloch that you can walk into, the other asks for that home in high res ($50, currently free). It asks if you're the owner or a licensed agent, then writes an email to you in their email app", -710.3, 127.6, -0.177, -0.04],
+    ["Anna: book a real life music lesson", "Anna, the violin teacher, talks to you here. Tap Book a real life music lesson: it says she hasn't authorised it yet, check back soon", -131.83, -268.71, -1.025, -0.05],
     ["Shirley's grey bun, and everyone's own look", "By the post office. Made in Africa wears kente cloth, A La Mode Hair has a red bun, Amina and Billy Thorpe have long black hair, and Tom Price and Chris Wallin have gone grey. They all had the same short brown hair, and Made in Africa a plain shirt", -204.3, -332.6, 1.705, -0.08],
     ["The pharmacist stands on the paving", "Outside TerryWhite Chemmart. It was laid 30 cm higher when the row was redone, and the pharmacist was down in it to the shins. All the locals stand on whatever you'd stand on now, so it won't happen again", -165.9, -412.4, -1.377, -0.08],
     ["Hours and phone numbers on 78 more shops", "Tap The Cheesecake Shop here for its hours and phone number, from its own site. 161 shops have hours or a number now. Try the post office, Floss & Gloss, Zeitoon or The Willow", -162.7, -400.3, -1.513, 0.08],
@@ -70662,7 +70663,9 @@ float anNoise(vec2 p) {
       if (q.id === "yoga") return k.yoga ? show(q, "Namaste! Lovely to see you again. Breathe in\u2026 and out. Your yoga's in Emotes.", [["Namaste", () => {}]])
         : show(q, "Welcome to Little Village! Join the yoga class? You'll learn the moves.", [["Join the class", () => { yogaClass(q); return "keep"; }, "ok"], ["Another time", () => {}]]);
       if (q.id === "venky") return show(q, "Hello, hello! I'm Venky, from out the back of number 10. Lovely day for it. Would you like a chai?", [["Yes please", () => { toast("\u2615 Venky's masala chai: sweet, spicy and just right. You feel ready for anything.", 3500); }, "ok"], ["Another time", () => {}]]);
-      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Maybe later", () => {}]]);
+      // (booking isn't real yet: Ash, 25 December 2026, "have a book a real life music btn, if clicked say sorry Anna hasn't authorised this yet.
+      // Check back soon". Don't link it to a real booking until Anna has said yes)
+      if (q.id === "anna") return show(q, "I teach music in Moorooka! In the real world! \ud83c\udfbb Want to hear a little tune?", [["Play me something", () => { annaTune(); toast("\ud83c\udfb5 Anna plays you a little tune on her violin.", 3000); }, "ok"], ["Book a real life music lesson", () => { toast("Sorry, Anna hasn't authorised this yet. Check back soon.", 5000, true); }], ["Maybe later", () => {}]]);
       if (q.id === "flick") { const S = TOWN_RIDES.moo.pigeon, at = T.car?.probe?.()?.pg || S;
         if (T.car?.where?.()?.kind === "pigeon" && k.wasPigeon) return show(q, `There you are, my beautiful boy! Tip: ${PIGEON_TIPS[Math.floor(Math.random() * PIGEON_TIPS.length)]} Here's your pigeon food. Pick what it does, one at a time.`, [["Coo, thanks Flick", () => {}]],
           pick(q, PIGEON_UPS, "pigeon", "pigeon", label => `🌾 ${label}! The pigeon food's doing its thing. Come back any time to swap.`));
