@@ -181,6 +181,8 @@ def main():
         for k, im in new.items(): Image.fromarray(im).save(SURF / f'{k}.webp', lossless=True, quality=100, method=6)
         INDEX['made'] = hashlib.sha256(b''.join((SURF / f'{n}.webp').read_bytes() for n in INDEX['tiles'])).hexdigest()[:12]; (SURF / 'index.json').write_text(json.dumps(INDEX, separators=(',', ':')))
         v = hashlib.sha256((SURF / 'index.json').read_bytes()).hexdigest()[:8]; A = ROOT / 'app.html'; s, k = re.subn(r'inverloch-surface/index\.json\?v=[0-9a-f]+', f'inverloch-surface/index.json?v={v}', A.read_text(encoding='utf8')); assert k == 1; A.write_text(s, encoding='utf8'); print('wrote them; index ?v=' + v)
+        # (and the asphalt under the streets again, which the lawns have just gone over: without it they show through the joins as green lines across the road)
+        subprocess.run([sys.executable, str(Path(__file__).with_name('under_streets.py')), '--write'], check=True)
 
 
 if __name__ == '__main__': main()
