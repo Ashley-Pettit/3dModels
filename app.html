@@ -21009,7 +21009,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=21" : "moorooka-shops.mjs?v=14", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=22" : "moorooka-shops.mjs?v=15", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21068,7 +21068,7 @@ const handle = async (m, post) => {
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
-    const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
+    const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=3", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
@@ -21813,7 +21813,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invSomersetPlace46(T, m, BS.B.THREE);
         const endMapPointer = id => { if (ptrs.delete(id)) pinch = null; };
         if (inv && m.addParts) invPearsallsRoad10(T, m, BS.B.THREE);
-        const EARTH_TIP = "Sky view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt. Double tap and hold, then slide, to zoom.";  // (Google Earth style on a phone)
+        const EARTH_TIP = "Sky view: drag to move, pinch to zoom, twist to turn, two fingers up or down to tilt. Double tap and hold, then slide, to zoom." + (T.shops ? " Tap a business for its hours." : "");  // (Google Earth style on a phone)
         const setMode = (walk, to) => { if (walk && F.home) { if (F.home.veh && T.car?.held?.()) T.car.drop?.(); F.home = null; }  // (Jump to from Explore mode, while in a car: it was left held, and you stuck half in it)
           if (walk) clearMapGesture();
           T.walk = walk; T.car?.walkKeys?.(walk); document.body.classList.toggle("bswalk", walk); F.walk = walk ? () => ground() + (T.bal6 ? T.bal6.eye(F.eye) : T.openHouse?.holds(F.pos.x, F.pos.z) ? Math.min(F.eye, 1.7) : F.eye) : null; tideBtn.hidden = (walk && matchMedia("(pointer: coarse)").matches) || !tidal;  /* (on a computer Tide stays in Explore too: Ash, 10 December 2026, "make a btn for tide on pc similar to phone") */ tideBox.hidden = tideBtn.hidden || tideBtn.getAttribute("aria-expanded") !== "true"; F.lim = walk ? inner : outer;
@@ -21822,7 +21822,7 @@ const handle = async (m, post) => {
           F.vert = 0; F.keys.clear();  // (the sticks are left alone: a thumb still on one carries on, and lifting it centres it)
           // one set of controls for every town model (Inverloch, Moorooka, Logan)
           if (touch && !walk && document.body.classList.contains("bsearth")) tip.textContent = EARTH_TIP;
-          else if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : exSay("Sky view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Sky view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.");
+          else if (touch) tip.textContent = walk ? "Left stick to walk, right stick to look around." : exSay("Sky view: drag the view, pinch to zoom, two fingers to turn. Your player stays where you left them.", "Sky view: drag the view, pinch to zoom, two fingers to turn. You stay where you were.") + (walk || !T.shops ? "" : " Tap a business for its hours.");
           else bsTip("? for camera mode (hides the buttons)");  // (no list of keys: the buttons have their keys on them)
           tip.classList.remove("dim"); clearTimeout(F.tipT); F.tipT = setTimeout(() => tip.classList.add("dim"), 7000);
           T.tween = to ? { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: to, t0: performance.now(), ms: 900 } : null; };
@@ -22031,9 +22031,10 @@ const handle = async (m, post) => {
           if (ms) T.tween = { a: { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, b: { x, y, z, yaw: F.yaw, pitch: F.pitch }, t0: performance.now(), ms };
           else { F.pos.set(x, y, z); keepIn(); } };
         T.earth = { north: () => orbitTo(0, F.pitch), reset: () => orbitTo(0, TOP), flat: () => orbitTo(F.yaw, F.pitch < -1.25 ? ANGLED : TOP) };
+        let shopT = 0;  // (a business's card about to open: below)
         let lastTap = null;  // (the last quick click or tap: a second one soon after, near it, is a double click, or a double tap and hold)
         const gest = {
-          pointerdown: e => { if (T.admin?.down(e)) return; if (T.walk) return; driveHide(); list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
+          pointerdown: e => { clearTimeout(shopT); if (T.admin?.down(e)) return; if (T.walk) return; driveHide(); list.hidden = true; jump.setAttribute("aria-expanded", "false"); fl.hidden = true; fb.setAttribute("aria-expanded", "false"); closeAsk(); try { box.setPointerCapture(e.pointerId); } catch {}
             ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, b: e.button, one: ptrs.size === 0 }); pinch = null; T.tween = null; tip.classList.add("dim");
             if (e.pointerType !== "mouse" && ptrs.size === 1 && earthOn() && lastTap && e.timeStamp - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) ptrs.get(e.pointerId).dz = true;  // (Google Earth: double tap and hold)
             e.preventDefault(); },
@@ -22060,11 +22061,16 @@ const handle = async (m, post) => {
             e.preventDefault(); },
           pointerup: e => { const p = ptrs.get(e.pointerId); endMapPointer(e.pointerId); if (T.admin?.up(e)) return;
             // (Inverloch: a click or short tap on a for sale sign within 30 m of the view opens its card in Free view too. Ash, 24 December 2026. Explore's own taps on them, and their 8 m, are as they were)
-            if (T.sales && p?.one && !p.dz && !ptrs.size && e.type === "pointerup" && p.b === 0 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (e.pointerType === "mouse" ? 6 : 10) && e.timeStamp - p.t < 450) T.sales.tapAt(e.clientX, e.clientY);
+            // (and a business: its front, its roof or its floating name opens its card, with its hours, phone number and booking link. Ash, 26 December 2026: "On sky view I want to be able to click businesses for hours and bookings". inverloch-shops.mjs, P.under)
+            if (p?.one && !p.dz && !ptrs.size && e.type === "pointerup" && p.b === 0 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (e.pointerType === "mouse" ? 6 : 10) && e.timeStamp - p.t < 450) {
+              const sale = T.sales?.on ? !!T.sales.sale : !!T.sales?.tapAt(e.clientX, e.clientY), R = !sale && !driveTap && T.shops && townRayAt(m, F, e.clientX, e.clientY, 60); if (sale) T.shops?.close();
+              if (R) { const name = [...box.querySelectorAll(".inv-label")].find(b => { if (b.style.visibility === "hidden") return false; const c = b.getBoundingClientRect(); return c.width && e.clientX > c.left - 4 && e.clientX < c.right + 4 && e.clientY > c.top - 4 && e.clientY < c.bottom + 10; })?.textContent;
+                const open = () => { if (BS.town === T) T.shops?.skyTap(R, [R.dx, R.dy, R.dz], T.invStatic?.wholeTown ? (x, z) => T.invStatic.depth(x, z, 0, 0, .1) > 0 : (x, z) => !!m.solidAt?.(x, z), name); };
+                if (e.pointerType === "mouse" || earthOn()) shopT = setTimeout(open, 300); else open(); } }  // (where a double click or tap zooms, only once it isn't one: the card would be in the way of the second)
             // (Google Earth: a double click zooms in towards the spot, a right double click out from it; a double tap zooms in on a phone)
             if (p && p.one && e.type === "pointerup" && (earthOn() || (e.pointerType === "mouse" && (p.b === 0 || p.b === 2))) && !driveTap) { const mouse = e.pointerType === "mouse", quick = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (mouse ? 6 : 12) && e.timeStamp - p.t < 350, L = lastTap;
               if (!quick) lastTap = null;
-              else if (p.dz || (mouse && L && L.b === p.b && e.timeStamp - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 10)) { lastTap = null; zoomAt(e.clientX, e.clientY, mouse && p.b === 2 ? 2.2 : 0.45, 420); }
+              else if (p.dz || (mouse && L && L.b === p.b && e.timeStamp - L.t < 450 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 10)) { lastTap = null; clearTimeout(shopT); T.shops?.close(); zoomAt(e.clientX, e.clientY, mouse && p.b === 2 ? 2.2 : 0.45, 420); }
               else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY, b: p.b }; }
             // (a computer as a phone: the Drive me there switch, and with it on a click drives you there. Ash, 10 December 2026: "With drive me
             // there on pc make it a toggle like on mobile". It was a Drive me there button by every click)
@@ -27209,12 +27215,13 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Tap a business from Sky view", "Press Sky view, come down over the shops and tap one, on its roof or its front: its card opens with its hours, phone number and the yellow button that suits it, such as a booking. Tap the road, or move off, and it goes. Here, the Esplanade Hotel and the shops across from it", -98, -342, 3.02, 0.03],
+    ["Tap to read signs: small from far, bigger up close", "The war memorial, A'Beckett Street: walk up to it and back off. The yellow sign grows as you get near, up to about a third of a phone's width, and hangs above the plaque, not across it. The other landmarks' do the same", -178.36, -357.4, 0.1, 0.03],
     ["Order a coffee in real life", "Walk up to The Local and tap it: the yellow button goes straight to its website. The other businesses have one that suits them, such as book a haircut, hire a bike, order groceries or find a home. One with no website rings instead", -40.91, -339.87, -1.713, 0.04],
     ["Walk into the bottle shop's drive-through", "There was a wall across the Thirsty Camel's drive that you couldn't see: cars got in, you didn't on foot. It's gone. Walk straight ahead, under the green canopy to the yard behind", -119.4, -339.5, 3.060, 0.02],
     ["Tap an artwork from twice as far", "4 m now, where it was 2, for every mural, mosaic and sculpture whose artist we credit. You're 3.6 m from Samuel Anderson's mosaic by the Rotary clock: tap it", -174.74, -362.83, 2.356, -0.2],
     ["The high res upgrade is just free", "Tap the sign, close by. It now says \"Contact us if you'd like a free high res upgrade\", Rod's wording, and the $50 is off the card, the form and the email", 150.2, -583.7, 3.017, -0.04],
     ["The plane is at the old airfield", "Off Rod's map: Inverloch Airfield, north of town, off a 2025 aerial. The mown strip is 1,100 m long between its wire fences, with the track down to the hangar, and the plane points down it ready to go", 690.0, -2690.0, 1.048, -0.03],
-    ["Smaller Tap to read signs", "The war memorial, A'Beckett Street: the yellow sign's about half the size, doesn't grow as you step in, and hangs above the plaque, not across it. The other landmarks' are smaller too", -179.01, -363.87, 0.1, 0.05],
     ["Want to join the SES?", "Out the front of 23 Bear Street, from Rod's links. Walk up to the sign and tap it: a little about the unit, and a button to its own page. The next four are the same", -998.6, -870.6, 1.965, -0.05],
     ["Want to join the fire brigade?", "On the lawn by the station's front door, 28 A'Beckett Street. It opens the brigade's Facebook page", -346.6, -381.3, 0.177, -0.05],
     ["Want to join the Lions?", "On the gravel at the end of the Lions Den, Reilly Street", -180.6, -604.4, 0.647, -0.05],
@@ -27805,6 +27812,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Tap a business from Sky view", "Press Sky view, come down over the shops and tap one, on its roof or its front: its card opens with its hours, phone number and the yellow button that suits it, such as a booking. Tap the road, or move off, and it goes. Here, Zeitoon", -71.68, -161.05, -1.051, 0],
     ["Book a haircut in real life", "Walk up to Kingz Barbershop and tap it: the yellow button goes straight to its booking page. The other businesses have one that suits them, such as order a coffee, a pizza or a cake, hire a car or get a dent fixed. One with no website rings instead", -105.50, -227.22, -0.982, 0.02],
     ["Tap an artwork from twice as far", "4 m now, where it was 2, for every painted box whose artist we credit. You're 3.6 m from Cooktown Orchid, by the crossing at 139 Beaudesert Road: tap it", -163.61, -280.08, 2.143, -0.2],
     ["The high res upgrade is just free", "Tap the sign, close by. It now says \"Contact us if you'd like a free high res upgrade\", Rod's wording, and the $50 is off the card, the form and the email", -710.3, 127.6, -0.177, -0.04],
@@ -77778,7 +77786,7 @@ float anNoise(vec2 p) {
         ...(k === "heli" ? [[simple ? ["Right click"] : ["Q", "Right click"], simple ? "Barrel roll, to that side" : "Barrel roll"], [["Shift"], "Boost"]] : [])]; };
     const showKeys = kind => { keysKind = kind; keysNow.textContent = ""; keysOff(keysShut); keysH.textContent = KEYS_TITLE[kind] || ""; keysBox.hidden = !kind || touch;  // (the possum and the pigeon too now: Ash, 3 December 2026, "Keep the controls bottom left all the time on pc". Before, 16 November 2026, none for the possum: "I don't think any are needed")  // (on a phone it shows once there is something to say)
       const earthDesk = document.body.classList.contains("bsearth") && matchMedia("(hover: hover) and (pointer: fine)").matches;  // (Google Earth style: its own lists, the mouse always a pointer)
-      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], T.shops ? "Free the mouse: then click to walk there, or a shop for its details. Hold and drag to look" : "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : KEYS_FEW[kind] || []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+      keysList.replaceChildren(...[...(earthDesk && kind === "free" ? KEYS_EARTH : earthDesk && kind === "walk" ? [[["W", "A", "S", "D"], "Walk"], [["Drag"], "Look around"], [["Click"], "Walk there"], [["Scroll"], "Forwards and back"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself"]] : kind === "walk" && document.body.classList.contains("bsgmap") && matchMedia("(hover: hover) and (pointer: fine)").matches ? [[["W", "A", "S", "D"], "Walk"], [["Mouse"], "Look around"], [["Scroll"], "Forwards and back"], [["Right click"], T.shops ? "Free the mouse: then click to walk there, or a shop for its details. Hold and drag to look" : "Free the mouse: then click to walk there, hold and drag to look"], [["Space"], "Jump"], [["+", "-"], "Zoom out to see yourself (Ctrl and scroll too)"]] : kind === "free" && !document.body.classList.contains("bsgmap") ? KEYS_FREE_WASD : KEYS_FEW[kind] || []), ...(kind === "free" && BS.town?.shops ? [[["Click"], "A business, for its hours and booking"]] : []), ...(kind === "walk" && townRole() === "ses" ? [[["9"], "Ladder up or down"]] : []), ...(/^(car|bus|gold)$/.test(kind) ? (gmDesk() ? [[["Click"], "The road, and the car drives you there"]] : [[["G"], "Drive for me, and stop"], [["<", ">"], "The next left, the next right"]]) : [])].map(([ks, what]) => [ks, what]).filter(([ks]) => !(kind === "plane" && plane && !canBoost(plane) && ks[0] === "Shift")).flatMap(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
         for (const key of ks) { const kb = document.createElement("kbd"); kb.textContent = key; dt.append(kb); } dd.textContent = what; return [dt, dd]; }));
       // the boss fight's own keys, in orange, on top: firing, and the choppa's roll and boost (bossKeys)
       { const bk = bossKeys(); if (bk.length) { const rows = bk.map(([ks, what]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.className = dd.className = "bs-key-boss";
