@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { AGENCIES, BOARD, CLOSE, DECLARE, FREE, LOOKS, SHEET, TO, bandAt, boards, email, hit, look, missing, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
+import { AGENCIES, BOARD, CLOSE, CONTACTS, OWN, ways, DECLARE, FREE, LOOKS, SHEET, TO, bandAt, boards, email, hit, look, missing, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), raw = text("town3d/inverloch-sales.json"), file = JSON.parse(raw), list = read(file), app = text("app.html"), town = JSON.parse(text("town3d/town.json"));
 
@@ -71,3 +71,10 @@ test("the card offers the example house, and asks for this one in high res by em
   const u = new URL(m.href); assert.equal(u.protocol, "mailto:"); assert.equal(u.pathname, TO); assert.equal(u.searchParams.get("body"), m.body); assert.equal(u.searchParams.get("subject"), m.subject); assert.ok(m.href.length < 1900, "some email apps cut a longer one off");
   const a = email(s, "Inverloch", { role: "agent", name: "Jo", agency: "Beach & Co, 012345", sure: true }, "25 December 2026"); assert.match(a.body, /Agency and licence number: Beach & Co, 012345/); assert.match(a.body, /owner's authority/);
   assert.match(app, /example: inv \? houseAsset && \{ go: \(\) => T\.startAt\?\.\(houseAsset\.FRONT\) \}/); const src = text("town3d/inverloch-sales.mjs"); assert.match(src, /See an example high res house/); assert.match(src, /Make this house high res/); });
+
+test("the card has ways to contact the agent, each one that works for them, and none for a private seller (Ash, 25 December 2026)", () => {
+  for (const [who, c] of [...Object.entries(CONTACTS), ...Object.entries(OWN)]) { assert.match(c.phone, /^(0[2378] \d{4} \d{4}|04\d\d \d{3} \d{3})$/, who); if (c.email) assert.match(c.email, /^[\w.]+@[\w.]+\.au$|^[\w.]+@raywhite\.com$/, who); for (const u of [c.web, c.ask]) if (u) assert.match(u, /^https:\/\//, who); }
+  for (const a of Object.keys(AGENCIES)) if (a !== "For Sale By Owner") assert.ok(CONTACTS[a], `no way to contact ${a}`); for (const a of Object.keys(OWN)) assert.ok(list.some(s => s.address === a), `${a} isn't for sale now: take it out of OWN`);
+  for (const s of list) { const W = ways(s, "Inverloch"), names = W.map(w => w[0]); if (s.agency === "For Sale By Owner") { assert.deepEqual(W, [], s.address); continue; } assert.equal(names[0], "Call", s.address); assert.equal(names.includes("Text"), /^tel:04/.test(W[0][1])); assert.ok(W.every(w => /^(tel:\d{10}|sms:04\d{8}|mailto:|https:\/\/)/.test(w[1])), s.address);
+    const m = W.find(w => w[0] === "Email"); if (m) { const u = new URL(m[1]); assert.ok(u.searchParams.get("subject").includes(s.address)); assert.ok(u.searchParams.get("body").includes(s.link)); } }
+  const pick = a => ways(list.find(s => s.address === a), "Inverloch").map(w => w[0]).join(); assert.equal(pick("12 Bayview Avenue"), "Call,Email,Website"); assert.equal(pick("1 Albatross Drive"), "Call,Text,Email,Website"); assert.equal(pick("50 Dixon Street"), "Call,Text"); });
