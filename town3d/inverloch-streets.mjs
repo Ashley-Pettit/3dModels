@@ -249,7 +249,7 @@ function kit(THREE, m, grid, seed = 20261222) {
   const onMesh = d => { d.castShadow = false; };
   const finish = () => { const part = (B, more) => ({ positions: F(B.P), colors: F(B.C), roughness: .92, doubleSide: true, matrix: I4, ...more });
     const parts = [part(tar, { onGround: true, wetAsphalt: true, onMesh }), part(base, { onGround: true, onMesh }), part(solid, {}), { positions: F(paint), color: rgb(LINE), unlit: true, doubleSide: true, matrix: I4, roadOverlay: true }].filter(p => p.positions.length);
-    m.addParts(parts); return parts.reduce((n, p) => n + p.positions.length / 9, 0); };
+    m.addParts(parts); for (const B of [tar, base, solid]) B.P.length = B.C.length = 0; paint.length = 0; return parts.reduce((n, p) => n + p.positions.length / 9, 0); };  // (handed over: the lists aren't kept)
   return { rnd, rgb, buf, tri, quad, flat, V, F, solid, tar, blob, stroke, cars, lay, finish, onMesh };
 }
 

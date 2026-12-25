@@ -410,6 +410,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   if (brick.P.length) parts.push({ positions: f32(brick.P), colors: f32(brick.C), uvs: f32(brick.U), map: bricks, matrix: I, roughness: .92 });
   let art1 = sheet; if (small) { art1 = document.createElement("canvas"); art1.width = AW * 2 / 3 | 0; art1.height = AH * 2 / 3 | 0; const g = art1.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(sheet, 0, 0, art1.width, art1.height); sheet.width = sheet.height = 0; }  // (a phone gets the picture at two thirds: 3 MB, not 6)
   if (pics.P.length) parts.push({ positions: f32(pics.P), colors: f32(pics.C), uvs: f32(pics.U), map: art1, matrix: I, roughness: .5 });
-  const guest = m.addParts(parts);
-  return { guest, triangles: (solid.P.length + under.P.length + shine.P.length + brick.P.length + pics.P.length) / 9 };
+  const guest = m.addParts(parts), triangles = (solid.P.length + under.P.length + shine.P.length + brick.P.length + pics.P.length) / 9;
+  for (const k of [solid, under, shine, brick, pics]) for (const n in k) if (Array.isArray(k[n])) k[n].length = 0;  // (handed over: the lists aren't kept)
+  return { guest, triangles };
 }
