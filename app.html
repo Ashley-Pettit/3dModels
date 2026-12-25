@@ -7872,34 +7872,44 @@ const handle = async (m, post) => {
       const prof = new THREE.Shape([[-0.55, 0], [0.55, 0], [0.2, 1.4], [-0.2, 1.4]].map(([x, y]) => new THREE.Vector2(x, y)));
       const blockGeo = new THREE.ExtrudeGeometry(prof, { depth: 1.5, bevelEnabled: false }); blockGeo.translate(0, 0, -0.75); blockGeo.rotateY(Math.PI / 2);
       const conc = new THREE.MeshStandardMaterial({ color: 0xcbc7be, roughness: .95 }), tilt = Math.atan2(0.35, 1.4);
-      const PALS = [["#2f6fd0", "#f2c230", "#e0463a", "#ffffff", "#3d9bd9"], ["#f2b33d", "#7a4fb5", "#d8433a", "#3e9a4b", "#f6e7b0"], ["#4f9e3b", "#8fcf5a", "#6b4b33", "#e9f1f7", "#9bbbe0"], ["#3a7fd6", "#7cc4f0", "#e8f2fa", "#c43a33", "#59a34b"]];
-      PALS.forEach((pal, k) => { const b = new THREE.Mesh(blockGeo, conc); b.position.set(-7.2 + k * 2.1, 0.3, -2.6); clk.add(b);
-        // the four painted tiles, as in Street View: a portrait of an old local, a ship off the pier, the beach and its boat sheds,
-        // and the coast; each in a blue tiled frame, drawn sharp
-        const mc = document.createElement("canvas"); mc.width = mc.height = 256; const g = mc.getContext("2d"), W2 = 256;
-        g.fillStyle = "#3f78c4"; g.fillRect(0, 0, W2, W2); for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#5b93d6" : "#2f63a8"; g.fillRect(i * 16, 0, 16, 10); g.fillRect(i * 16, W2 - 10, 16, 10); g.fillRect(0, i * 16, 10, 16); g.fillRect(W2 - 10, i * 16, 10, 16); }
-        const X = 14, Y = 14, S = W2 - 28, sky = (c1, c2) => { const gr = g.createLinearGradient(0, Y, 0, Y + S * 0.6); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(X, Y, S, S); };
-        if (k === 0) {  // a portrait: an old local in a dark coat and tie
-          sky("#e9e2cf", "#cfc6ae"); g.fillStyle = "#26282d"; g.beginPath(); g.moveTo(X + 30, Y + S); g.quadraticCurveTo(X + S / 2, Y + 120, X + S - 30, Y + S); g.fill();
-          g.fillStyle = "#f4f1ea"; g.beginPath(); g.moveTo(X + S / 2 - 22, Y + 150); g.lineTo(X + S / 2, Y + 200); g.lineTo(X + S / 2 + 22, Y + 150); g.fill(); g.fillStyle = "#7a1f22"; g.fillRect(X + S / 2 - 6, Y + 160, 12, 44);
-          g.fillStyle = "#e3b48e"; g.beginPath(); g.ellipse(X + S / 2, Y + 95, 44, 56, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#d8d4cc"; g.beginPath(); g.ellipse(X + S / 2, Y + 52, 46, 22, 0, Math.PI, 0); g.fill();
-          g.fillStyle = "#3a2a20"; [[-16, 90], [16, 90]].forEach(([dx, dy]) => g.fillRect(X + S / 2 + dx - 5, Y + dy, 10, 5)); g.fillStyle = "#b07a5c"; g.fillRect(X + S / 2 - 12, Y + 125, 24, 4);
-        } else if (k === 1) {  // a two-masted ship off the pier
-          sky("#9fd0f0", "#e8f4fb"); g.fillStyle = "#2f7fb7"; g.fillRect(X, Y + S * 0.62, S, S * 0.38); g.fillStyle = "#ffffff"; for (let i = 0; i < 6; i++) g.fillRect(X + 10 + i * 36, Y + S * 0.7 + (i % 2) * 18, 22, 3);
-          g.fillStyle = "#2b2b2b"; g.beginPath(); g.moveTo(X + 50, Y + S * 0.6); g.lineTo(X + 190, Y + S * 0.6); g.lineTo(X + 175, Y + S * 0.68); g.lineTo(X + 62, Y + S * 0.68); g.fill();
-          g.fillStyle = "#f6f2e6"; [[90, 70], [140, 55]].forEach(([x, h]) => { g.beginPath(); g.moveTo(X + x, Y + S * 0.58); g.lineTo(X + x, Y + S * 0.58 - h * 1.6); g.lineTo(X + x + 40, Y + S * 0.58); g.fill(); });
-          g.fillStyle = "#7a5a3c"; g.fillRect(X, Y + S * 0.6, 48, 6); for (let i = 0; i < 4; i++) g.fillRect(X + 4 + i * 12, Y + S * 0.6, 4, 30);
-        } else if (k === 2) {  // the beach: sand, sea, a red boat and the boat sheds
-          sky("#8cc6ea", "#dff0fa"); g.fillStyle = "#3a8cc2"; g.fillRect(X, Y + S * 0.45, S, S * 0.2); g.fillStyle = "#e8d4a2"; g.fillRect(X, Y + S * 0.65, S, S * 0.35);
-          ["#c8342c", "#f2c230", "#2e8b57", "#ffffff"].forEach((c, i) => { g.fillStyle = c; g.fillRect(X + 18 + i * 52, Y + S * 0.34, 40, 34); g.fillStyle = "#6b4b33"; g.beginPath(); g.moveTo(X + 14 + i * 52, Y + S * 0.34); g.lineTo(X + 38 + i * 52, Y + S * 0.26); g.lineTo(X + 62 + i * 52, Y + S * 0.34); g.fill(); });
-          g.fillStyle = "#c8342c"; g.beginPath(); g.moveTo(X + 60, Y + S * 0.8); g.lineTo(X + 170, Y + S * 0.8); g.lineTo(X + 150, Y + S * 0.88); g.lineTo(X + 78, Y + S * 0.88); g.fill();
-        } else {  // the coast: green headland, cliffs, the sea, a gull
-          sky("#7fbde6", "#e6f3fb"); g.fillStyle = "#4b9e45"; g.beginPath(); g.moveTo(X, Y + S * 0.42); g.quadraticCurveTo(X + S * 0.5, Y + S * 0.3, X + S, Y + S * 0.5); g.lineTo(X + S, Y + S * 0.6); g.lineTo(X, Y + S * 0.6); g.fill();
-          g.fillStyle = "#b07a4a"; g.fillRect(X, Y + S * 0.55, S, S * 0.1); g.fillStyle = "#2a7fbf"; g.fillRect(X, Y + S * 0.65, S, S * 0.35); g.fillStyle = "#e9f4fb"; for (let i = 0; i < 5; i++) g.fillRect(X + 16 + i * 44, Y + S * 0.72 + (i % 2) * 22, 26, 3);
-          g.strokeStyle = "#2b2b2b"; g.lineWidth = 3; g.beginPath(); g.moveTo(X + 150, Y + 60); g.quadraticCurveTo(X + 162, Y + 50, X + 174, Y + 60); g.quadraticCurveTo(X + 186, Y + 50, X + 198, Y + 60); g.stroke(); }
-        const mt = new THREE.CanvasTexture(mc); mt.anisotropy = 8; if ("colorSpace" in mt) mt.colorSpace = THREE.SRGBColorSpace;
-        const mm = new THREE.MeshStandardMaterial({ map: mt, roughness: .4, metalness: .1 });
-        [1, -1].forEach(sd => { const pnl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.05), mm); pnl.position.set(b.position.x, 0.3 + 0.72, -2.6 + sd * 0.385); pnl.rotation.set(-sd * tilt, sd > 0 ? 0 : Math.PI, 0); clk.add(pnl); }); });
+      // the eight pictures on them, one on each side of each block (Ash, 25 December 2026: "Are the pictures by the rotary clock the real ones?"). The real ones are glass tile
+      // murals made from local artists' paintings, and theirs: a mural isn't covered by the law that lets you draw a public sculpture. So these are simple drawings of our own of
+      // the same eight subjects, laid out differently, and artworks.mjs says who made the real one. One sheet of 4 by 2: the side that looks at the A'Beckett and Reilly
+      // Streets corner along the top, nearest the clock first, and the side that looks at Sandy Mount Avenue under it
+      const artC = document.createElement("canvas"); artC.width = 1024; artC.height = 512; { const g = artC.getContext("2d"), S = 228, TAU = Math.PI * 2;
+        const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, O = (c, x, y, a, b = a, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); g.fill(); };
+        const F = (c, ...P) => { g.fillStyle = c; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); }, L = (c, w, ...P) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+        const sky = (a, b) => { const q = g.createLinearGradient(0, 0, 0, S * 0.7); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, S, S); }, waves = (y, n, c = "#e9f4fb") => { for (let i = 0; i < n; i++) L(c, 3, [12 + (i * 67) % 190, y + (i * 23) % 60], [32 + (i * 67) % 190, y + (i * 23) % 60]); };
+        const hill = (c, y, h, x0 = 0, x1 = S) => { g.fillStyle = c; g.beginPath(); g.moveTo(x0, S); g.lineTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y - h, x1, y); g.lineTo(x1, S); g.fill(); };
+        [ // Samuel Anderson: a small boat rowed in from the sea, and his tent on the shore
+          () => { sky("#f3c98b", "#fbe9c6"); O("#f7a54a", 176, 62, 22); hill("#6f8f5a", 104, 26, 90, S); R("#3f8fb5", 0, 104, S, 124); waves(116, 6); F("#e6cf9b", [0, S], [0, 178], [96, 196], [S, 168], [S, S]); F("#f4efe0", [150, 190], [180, 142], [212, 190]); F("#8a6a48", [174, 190], [180, 158], [187, 190]);
+            F("#7a3e28", [36, 146], [118, 146], [104, 166], [50, 166]); O("#2b2f3a", 78, 124, 8); F("#2b2f3a", [68, 146], [73, 130], [84, 130], [89, 146]); L("#c9a26a", 4, [82, 138], [132, 164]); L("#c9a26a", 4, [74, 138], [26, 164]); },
+          // the Ripple: a ketch bow on, late in the day
+          () => { sky("#2f5f97", "#f0a56a"); R("#234f78", 0, 146, S, 82); for (let i = 0; i < 7; i++) R("#f0b57e", 92 - i * 5 + (i % 2) * 9, 154 + i * 9, 44, 3); L("#2a1d18", 5, [114, 40], [114, 150]); L("#2a1d18", 4, [152, 70], [152, 150]);
+            F("#f1e3c6", [110, 46], [110, 138], [52, 138]); F("#d9543a", [118, 58], [118, 138], [146, 138]); F("#f1e3c6", [156, 76], [156, 138], [186, 138]); F("#1d2a33", [40, 142], [196, 142], [178, 168], [62, 168]); R("#e8d9b8", 48, 146, 142, 3); },
+          // coal: a loaded truck of it at the jetty's end, and the steamer waiting
+          () => { sky("#b9cfd8", "#ece7d6"); R("#4d7f93", 0, 128, S, 100); waves(140, 5); F("#23282d", [122, 118], [218, 118], [206, 142], [132, 142]); R("#c9b48a", 146, 100, 44, 18); R("#b23a2c", 162, 74, 14, 28); for (let i = 0; i < 4; i++) O("rgba(90,90,95,.45)", 172 - i * 16, 62 - i * 10, 9 + i * 4, 7 + i * 3);
+            R("#7a5a3c", 0, 168, 140, 10); for (let i = 0; i < 5; i++) R("#5f452d", 8 + i * 28, 178, 7, 50); F("#8a5a34", [18, 130], [108, 130], [100, 156], [26, 156]); for (let i = 0; i < 16; i++) O(i % 3 ? "#17191b" : "#2f3438", 26 + (i * 5) % 76, 128 - (i % 4) * 6, 8, 6); for (const x of [40, 86]) { O("#2b2018", x, 158, 11); O("#8a5a34", x, 158, 5); } },
+          // Shack Bay and Eagles Nest: the rock stack in the sea, a row of tin shacks, and fish drying on a line
+          () => { sky("#8fd0e6", "#f1f4e2"); R("#2f8fa8", 0, 92, S, 62); waves(98, 4); F("#a8764a", [30, 116], [40, 64], [58, 48], [72, 66], [84, 116]); O("#5f8a46", 57, 50, 15, 7); R("#ecd6a2", 0, 146, S, 82); [["#7fa7b0", 104], ["#d98a4a", 146], ["#8c9a5a", 186]].forEach(([c, x]) => { R(c, x, 122, 32, 32); F("#6c7376", [x - 4, 124], [x + 16, 106], [x + 36, 124]); R("#3b2f28", x + 11, 134, 10, 20); });
+            L("#5a4632", 4, [26, 216], [26, 172]); L("#5a4632", 4, [200, 216], [200, 172]); L("#efe9d8", 2, [26, 176], [113, 184], [200, 176]); for (let i = 0; i < 5; i++) { const x = 52 + i * 31; O("#7f9db0", x, 197, 5, 12); F("#7f9db0", [x, 206], [x - 6, 214], [x + 6, 214]); } },
+          // beef and dairy: a milk can by the fence, and cows up the hill
+          () => { sky("#a9d8ef", "#eef6e6"); hill("#8fbf5a", 118, 48); hill("#6fa544", 158, 26); [[60, 112, "#7a3b22"], [112, 100, "#1f1f22"], [160, 114, "#7a3b22"]].forEach(([x, y, c]) => { O(c, x, y, 17, 9); O("#f4efe6", x + 3, y, 6, 5); O(c, x + 18, y - 5, 6, 5); for (const d of [-11, -5, 7, 12]) R(c, x + d, y + 6, 3, 11); });
+            for (let i = 0; i < 4; i++) R("#8a6b48", 14 + i * 34, 160, 7, 52); for (const y of [172, 190]) L("#8a6b48", 4, [0, y], [130, y]); F("#c3ccd1", [152, 216], [152, 168], [166, 154], [192, 154], [206, 168], [206, 216]); R("#aab5bb", 164, 140, 30, 14); R("#dfe5e8", 160, 172, 7, 40); O("#8d989e", 179, 140, 18, 5); },
+          // Pine Lodge: tall pines, the long low house, and its pool in front
+          () => { sky("#c6e2ee", "#f6efd9"); R("#7fa85c", 0, 128, S, 100); [[26, 34], [62, 14], [170, 20], [206, 40]].forEach(([x, y]) => { R("#5b4028", x - 4, 108, 8, 28); for (let i = 0; i < 4; i++) F("#2f5f3f", [x, y + i * 20], [x - 13 - i * 4, y + 32 + i * 20], [x + 13 + i * 4, y + 32 + i * 20]); });
+            R("#f2e6cc", 52, 108, 126, 40); F("#a3452f", [42, 110], [62, 84], [168, 84], [188, 110]); R("#8b5a3a", 108, 122, 14, 26); for (const x of [64, 86, 132, 154]) R("#5f8ca0", x, 118, 13, 14); F("#e9e2d2", [48, 168], [180, 168], [204, 212], [24, 212]); F("#3fb0cf", [56, 174], [172, 174], [190, 206], [38, 206]); L("#d9f2f7", 3, [70, 188], [104, 188]); L("#d9f2f7", 3, [122, 196], [160, 196]); },
+          // vineyards and pottery: rows of vines running up to a hill, and a big glazed pot
+          () => { sky("#f5d79a", "#fbf0d2"); hill("#c98f5a", 98, 30); R("#b98a52", 0, 98, S, 130); for (let i = -4; i <= 4; i++) { L("#4f7f3a", 12, [114 + i * 14, 102], [114 + i * 62, S]); L("#7a2f56", 4, [116 + i * 14, 108], [118 + i * 62, S]); } O("#2f6f8f", 114, 160, 42, 46); R("#2f6f8f", 94, 104, 40, 24); O("#24566f", 114, 104, 27, 7); O("#123040", 114, 103, 20, 4); g.save(); g.beginPath(); g.ellipse(114, 160, 42, 46, 0, 0, TAU); g.clip(); R("#e9c46a", 60, 146, 110, 8); R("#e9c46a", 60, 170, 110, 8); for (let i = 0; i < 6; i++) O("#f4ead0", 76 + i * 16, 162, 4); g.restore(); },
+          // fishing and windsurfing: a rod on the beach, a float out in the inlet, and a sail going past
+          () => { sky("#5fb4e0", "#d8eff5"); hill("#5f8f62", 88, 14, 0, 150); R("#2478a8", 0, 86, S, 112); waves(96, 8); F("#e6cf9b", [0, S], [0, 200], [S, 184], [S, S]); F("#f2563c", [156, 34], [160, 128], [112, 122]); F("#f7d24a", [156, 34], [150, 78], [134, 78]); L("#22303a", 3, [156, 32], [161, 134]); F("#f4f4ee", [112, 136], [186, 130], [192, 134], [120, 142]); O("#22303a", 178, 98, 5); L("#22303a", 6, [178, 106], [172, 130]); L("#22303a", 3, [176, 108], [160, 104]);
+            L("#6b4a2c", 5, [22, 216], [64, 112]); L("#f2f2f2", 1.5, [64, 112], [92, 166]); O("#e0463a", 92, 168, 5); R("#3f6fa0", 34, 200, 24, 18); L("#22303a", 2, [36, 200], [46, 190], [56, 200]); }
+        ].forEach((draw, i) => { const x = i % 4 * 256, y = (i >> 2) * 256; g.save(); g.translate(x, y); R("#3f78c4", 0, 0, 256, 256); for (let k = 0; k < 16; k++) { const c = k % 2 ? "#5b93d6" : "#2f63a8"; R(c, k * 16, 0, 16, 10); R(c, k * 16, 246, 16, 10); R(c, 0, k * 16, 10, 16); R(c, 246, k * 16, 10, 16); }
+          g.beginPath(); g.rect(14, 14, S, S); g.clip(); g.translate(14, 14); draw(); g.restore(); }); }
+      W.invArt = artC;  // (the town in Explore puts the same sheet on its own blocks: townModelExtras)
+      const artT = new THREE.CanvasTexture(artC); artT.anisotropy = 8; if ("colorSpace" in artT) artT.colorSpace = THREE.SRGBColorSpace; const artM = new THREE.MeshStandardMaterial({ map: artT, roughness: .4, metalness: .1 });
+      for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(blockGeo, conc); b.position.set(-7.2 + k * 2.1, 0.3, -2.6); clk.add(b);
+        [1, -1].forEach(sd => { const pnl = new THREE.Mesh(invArtPane(THREE, 1.1, 1.05, k + (sd > 0 ? 4 : 0)), artM); pnl.position.set(b.position.x, 0.3 + 0.72, -2.6 + sd * 0.385); pnl.rotation.set(-sd * tilt, sd > 0 ? 0 : Math.PI, 0); clk.add(pnl); }); }
       clk.scale.setScalar(1.45); W.invClock = clk;  // placed with the town, below
       // Inverloch's offset from UTC (+11 in summer, +10 in winter), worked out once a minute
       const melOff = () => { const n = Date.now(); if (!(n - (melOff.t || 0) < 6e4)) { melOff.t = n;
@@ -12574,8 +12584,8 @@ const handle = async (m, post) => {
         if (D?.car) { clearTimeout(F.mdT); if (D.on) { F.stick.x = 0; F.stick.y = 0; F.mdOn = false; if (D.car !== "car") { F.boost = false; if (D.car === "possum") F.vert = 0; } return; } }
         if (D?.walk) { clearTimeout(F.mdT); if (D.on) { F.mw = 0; F.lookStick.x = 0; F.mdOn = false; return; } }
         const ate = F.ate === e.timeStamp;  // (a click that got you into the car beside you: townCar)
-        // (a click or a short tap on another player: join them, or come to me. townPeers, P.tapAt. Never with a thumb on a stick. The same for a for sale sign you're close to)
-        const onWho = (x, y) => { try { return !!BS.town?.on && (!!BS.town.peers?.tapAt?.(x, y) || !!BS.town.sales?.tapAt(x, y)); } catch { return false; } }, held = document.pointerLockElement === canvas, mid = held && canvas.getBoundingClientRect();
+        // (a click or a short tap on another player: join them, or come to me. townPeers, P.tapAt. Never with a thumb on a stick. The same for a for sale sign you're close to, and an artwork: who made it)
+        const onWho = (x, y) => { try { return !!BS.town?.on && (!!BS.town.peers?.tapAt?.(x, y) || !!BS.town.sales?.tapAt(x, y) || !!BS.town.art?.tapAt(x, y)); } catch { return false; } }, held = document.pointerLockElement === canvas, mid = held && canvas.getBoundingClientRect();
         const who = D && !D.fire && !ate && !D.both && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - (D.t ?? 0) < 450 && onWho(held ? mid.left + mid.width / 2 : e.clientX, held ? mid.top + mid.height / 2 : e.clientY);
         if (who) { /* (they have the click) */ }
         else if (D && !D.fire && !ate && (F.simple || D.walk || D.gmLook) && e.pointerType === "mouse" && D.b === 0 && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 6 && performance.now() - D.t < 450) F.on.clickGo?.(e.clientX, e.clientY, true);
@@ -20939,10 +20949,12 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=11", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4623393a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=12", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4623393a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=11", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=a986a7c2", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=12", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=a986a7c2", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
+    // who made the artworks: a card when you click or tap one from within 2 m (Ash, 25 December 2026)
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
@@ -20991,7 +21003,7 @@ const handle = async (m, post) => {
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=2", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, rainbow, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, clubbing, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, rainbowAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, clubAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
       townVanDress = wildAsset?.dress || null;  // (the logo on the wildlife van, before any van's made: townVanParts)
       // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
@@ -23407,6 +23419,7 @@ const handle = async (m, post) => {
         if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(), town: inv ? "Inverloch" : "Moorooka",
           example: inv ? houseAsset && { go: () => T.startAt?.(houseAsset.FRONT) } : { link: townShareUrl("explore", { at: "-2059.1,-526.2,1.376,0.02" }, "inv") || "https://ashley-pettit.github.io/3dModels/inverloch/explore/?at=-2059.1,-526.2,1.376,0.02" } }); } catch (e) { T.sales = null; console.warn("Town model: the for sale signs could not be added", e); }
+        if (artsAsset) try { T.art = artsAsset.install(T, m, cfg.place, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly }); } catch (e) { T.art = null; console.warn("Town model: the artists' names can't be shown", e); }
         if (houseAsset && m.addParts) try { T.openHouse = houseAsset.installOpenHouse(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { T.openHouse = null; console.warn("Inverloch: 1 Albatross Drive could not be added", e); }
         if (clubAsset && m.addParts) try { T.surfClub = clubAsset.installSurfClub(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: the surf club could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
@@ -23468,7 +23481,7 @@ const handle = async (m, post) => {
           enter: () => T.car?.enter(), keys: () => !!T.car?.keys?.(), undo: () => !!T.admin?.undo?.(), emotes: () => !!T.peers?.menu?.(), chat: () => !!T.peers?.chat?.(), emote: i => !!T.peers?.emote?.(i), gold: () => isAsh() && !!T.car?.toGold?.(),
           n: () => T.namesToggle?.(),
           j: () => openList(list.hidden),
-          esc: () => { if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (T.sales?.close()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
+          esc: () => { if (T.proto?.()) return true; if (!ask.hidden) { closeAsk(); return true; } if (T.svc?.esc()) return true; if (T.sales?.close()) return true; if (T.art?.close()) return true; if (!list.hidden) { openList(false); return true; } if (!fl.hidden) { fl.hidden = true; fb.setAttribute("aria-expanded", "false"); return true; } return false; },
           r: () => { if (!T.walk && (document.body.classList.contains("bsearth") || (document.body.classList.contains("bsgmap") && !matchMedia("(pointer: coarse)").matches))) { T.earth?.reset(); return; }  // (Google Earth style, in Free view: reset the view, north up and straight down)
             T.tween = null; F.eye = townEyeHeight(); if (T.walk !== startWalk) setMode(startWalk); F.pos.copy(F.start.pos); F.yaw = F.start.yaw; F.pitch = F.start.pitch; } };
         modeBox.hidden = false; T.on = true; box.hidden = false;  /* (Walk and Fly back in Moorooka too: Ash, 16 November 2026, "Add fly/walk back to moorooka like the other apps") */  /* (Moorooka is on foot only: Ash, 15 November 2026, "Move walk/settings in moorooka but not in Logan or Inverloch"; F still flies on a keyboard) */
@@ -27125,12 +27138,15 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Parked cars, simpler inside", "Each row of seats is one bench behind the glass, and what you couldn't see of the tyres is gone: over a third less trim to draw. Outside, and in any car you drive, they're the same", -143.5, -430.5, -.588, -.05],
     ["Less drawn for shadows", "Pickets, wires, handles and paving throw no shadow of their own now: a quarter less to draw for shadows round the shops. Walls, posts, awnings, trees and cars still do. The fence here used to leave faint stripes on the grass", -46, -300, 4.4, -.05],
+    ["Contact the agent from a for sale sign", "Tap the sign, close by: Call, Text, Email and Website for whoever it's listed with, and their number written underneath. The email already says which house. A sale by the owner still goes to its listing. This is 12 Bayview Avenue", 150.2, -583.7, 3.017, -0.04],
     ["The example house isn't the real inside now", "1 Albatross Drive, inside: the rooms are moved round and it's a made-up house by the sea, with a sign on the wall that says so, for privacy. A living room with a stone fireplace, a study at the front, a surf room, and the main bedroom out by the patio", -2070.1, -528.3, 1.815, -0.03],
     ["Its living room", "Inside the same house: the fireplace, the wall of books behind you, and the island kitchen to the right", -2076.5, -529.2, 1.936, -0.05],
     ["For sale signs: see an example, or ask for high res", "Tap the sign, close by. Two new buttons: one takes you to the example house, the other asks for that house in high res ($50, currently free). It asks if you're the owner or a licensed agent, then writes an email to you in their email app", 150.2, -583.7, 3.017, -0.04],
     ["Scouts round the fire", "Outside the scout hall on Reilly Street: three toast marshmallows, two sit on the log, and their leader in the big hat waves when you walk up", -146.3, -573.03, .952, -.1],
     ["The postie stands on the asphalt, facing the street", "By the Post Office's door, 68 Dixon Street. He was 17 cm down in it, and faced the wall till you were close", -1151, -607.5, 0.052, -0.08],
     ["The primary school's name, tidied up", "Bayview Avenue: INVERLOCH PRIMARY SCHOOL is one steel all the way along, evenly spaced, with no letter folded round a bend, and it stays sharp up close. The wall behind it is one piece, and the little pine doesn't cover it", -160.8, -640.8, -.45, -.02],
+    ["Who made the clock's pictures", "By the Rotary clock: walk up to a picture until you're within 2 m, then tap it for the artist's name. There are eight now, one on each side of each block, on the real eight subjects. They're simple drawings of our own, as the real mosaics belong to their artists", -176.6, -363.1, 2.331, -0.35],
+    ["Who painted The Local's wave", "Walk right up to the black and white wall and tap it: Rohan Manhal. Serious Surf Stuff's lane, the Community House, the skate park and the bird seat at the environment centre do it too", -30.8, -344.1, 3.044, 0.1],
     ["FoodWorks, off Rod's photos", "The roof's wave, the awnings, the sign and the porch over the doors are the size of the real ones, in the real colours, with fruit and veg in the windows. The ute that was parked at the front doors is gone", -143.5, -430.5, -.588, .1],
     ["FoodWorks' Reilly Street side", "The awning hangs on white rods over the dock, with the wide roller door, the deliveries door and the square Liquor tower", -162, -447.5, -.899, .1],
     ["Linda and the wildlife van at Pensioners Point", "The van's parked on the grass by the inlet beach with its yellow lights flashing. Linda walks down to the beach and back in her WILDLIFE vest, with a net and an animal crate. Bunurong Wildlife Care's real logo is on the van, the vest and the crate, and on the van at 11 Norman Road too. Its link to send: /pensioners-point", -344.2, 107.2, -2.455, -.05],
@@ -27666,6 +27682,7 @@ const handle = async (m, post) => {
     ["The pharmacist stands on the paving", "Outside TerryWhite Chemmart. It was laid 30 cm higher when the row was redone, and the pharmacist was down in it to the shins. All the locals stand on whatever you'd stand on now, so it won't happen again", -165.9, -412.4, -1.377, -0.08],
     ["Hours and phone numbers on 78 more shops", "Tap The Cheesecake Shop here for its hours and phone number, from its own site. 161 shops have hours or a number now. Try the post office, Floss & Gloss, Zeitoon or The Willow", -162.7, -400.3, -1.513, 0.08],
     ["Street corners tidied", "Northview Outlook at Moriac Street: the grass comes right up to the kerb. At 315 of Moorooka's 717 corners there was a black patch of old road behind the kerb. Bits of old concrete are off the lawns and verges too", 562.9, -739.7, 2.991, -0.25],
+    ["Who painted the signal box", "The painted box by the crossing at 139 Beaudesert Road. Tap it from within 2 m: Cooktown Orchid, by Elise McKenzie", -165.1, -279.1, 2.143, -0.35],
     ["One driveway each, Beaudesert Road", "33 houses had two driveways: one with a gap in the fence, and another beside it that came from the road. Each has one now, from the road to the house", -473.8, 825.8, 2.023, -0.1],
     ["Two Highs: standard, and high quality shadows", "Settings > Graphics > Detail. High standard is High with Medium's lighter shadows, which take a quarter of the memory, and it's what a phone gets. On a computer, High with high quality shadows is the High you had. Moorooka has no Ultra: High is its most", -209.6, -459.4, 1.4, 0.07],
     ["The ward office's forecourt, 122 Beaudesert Road", "Pale concrete now, as in Google's picture from above, with a crossing in from the road at its south end and two bays with their noses to the road", -176, -360.5, -0.852, -0.08],
@@ -49270,6 +49287,9 @@ const handle = async (m, post) => {
       "4c39gGBEqwMuwml98p03jsL+ikyhickaUE7LWa/yzDT8+ve7PQAoTtl/SwA=";
   }
 
+  // a flat piece w by h with picture i of the clock's eight on it (W.invArt: 4 across, 2 down)
+  const invArtPane = (THREE, w, h, i) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % 4 + .004 + uv.getX(k) * .992) / 4, (1 - (i >> 2) + .004 + uv.getY(k) * .992) / 2); return g; };
+
   // Things made for the model's town centre alone. The foot of the Rotary clock as in photos of it: brick paving, a planted
   // bed of tussock grasses and low shrubs round the two poles, their broad teal bases, and the four mosaic blocks in a row out
   // the front, towards the library (their pictures are the weather's own). Then tables and chairs outside the bakery and The
@@ -50893,7 +50913,7 @@ const handle = async (m, post) => {
       bed(3.6, 5.7, 3.6, 4.0); bed(-6.5, 0.95, 1.2, 4.5);
       // the garden on the corner, inside its kerb: mulch, shrubs, tussocks and a few in flower
       slab(3.55, 9.9, 3.7, 4.0, bits, 0x5a4a3a, PL + 0.06); bed(3.55, 9.9, 3.5, 3.8);
-      [[2.6, 11.0], [4.6, 9.0], [2.3, 8.6]].forEach(([a, b], k) => thing(bush, 0xd98ab0, a, 0.2 + 0.3, b, k, 0, 0, 0.9, 0.6, 0.8)); }
+      [[2.6, 11.0], [4.6, 9.0], [4.7, 10.6]].forEach(([a, b], k) => thing(bush, 0xd98ab0, a, 0.2 + 0.3, b, k, 0, 0, 0.9, 0.6, 0.8)); }
 
     // ---- the foot of the clock, in its own frame: a across (to the right, seen from the lawn side), b out towards the lawn
     if (W.invClock) { const cr = TOWN_CLOCK[2], at = (a, b) => [TOWN_CLOCK[0] + Math.cos(cr) * a + Math.sin(cr) * b, TOWN_CLOCK[1] - Math.sin(cr) * a + Math.cos(cr) * b];
@@ -50915,16 +50935,15 @@ const handle = async (m, post) => {
       [-0.452 * K, 0.452 * K].forEach(a => { put(bits, rod(0.3 * K, 0.1, 14), 0x2c6f68, a, BED + 0.05, 0); put(bits, rod(0.22 * K, 1.25 * K, 14, 0.2 * K), 0x3b8f86, a, BED + 0.72 * K, 0);
         put(bits, rod(0.255 * K, 0.08, 14), 0x2c6f68, a, BED + 1.36 * K, 0); put(bits, rod(0.24 * K, 0.06, 14), 0x2c6f68, a, BED + 0.5 * K, 0); });
       // the four mosaic blocks: concrete wedges in a row running north-west from the poles towards the memorial, a picture on each sloping face
-      const maps = []; W.invClock.traverse(o => { const mp = o.isMesh && o.geometry?.type === "PlaneGeometry" && o.material?.map; if (mp?.image && !maps.includes(mp.image)) maps.push(mp.image); });
+      const pic = W.invArt ? mesh({ map: W.invArt, roughness: 0.4, metalness: 0.1 }) : null;  // (one sheet, a cell for each side: invArtPane)
       const wedge = new THREE.ExtrudeGeometry(new THREE.Shape([[-0.37, 0], [0.37, 0], [0.13, 1.02], [-0.13, 1.02]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.96, bevelEnabled: false });
       wedge.translate(0, 0, -0.48); wedge.rotateY(Math.PI / 2);
-      const tilt = Math.atan2(0.24, 1.02), pane = new THREE.PlaneGeometry(0.76, 0.8), ry = -Math.PI / 4;
+      const tilt = Math.atan2(0.24, 1.02), ry = -Math.PI / 4;
       for (let k = 0; k < 4; k++) { const x = TOWN_CLOCK[0] - 1.0 - k * 0.82, z = TOWN_CLOCK[1] - 1.0 - k * 0.82;
         collision.box(x,z,ry,1.04,.82);
         add(bits, wedge, 0xcfcbc1, x, PL, z, ry); add(bits, box(1.0, 0.05, 0.3), 0xdedad0, x, PL + 1.045, z, ry); add(bits, box(1.04, 0.06, 0.82), 0xb9b4a8, x, PL + 0.03, z, ry);
-        const pic = maps[k] ? mesh({ map: maps[k], roughness: 0.4, metalness: 0.1 }) : null;
         [1, -1].forEach(sd => { const off = (0.25 + 0.012) * sd, px = x + Math.sin(ry) * off, pz = z + Math.cos(ry) * off;
-          if (pic) add(pic, pane, 0, px, PL + 0.52, pz, ry + (sd > 0 ? 0 : Math.PI), -tilt, 0);
+          if (pic) add(pic, invArtPane(THREE, 0.76, 0.8, k + (sd > 0 ? 4 : 0)), 0, px, PL + 0.52, pz, ry + (sd > 0 ? 0 : Math.PI), -tilt, 0);
           else add(bits, box(0.76, 0.8, 0.01), 0x3f78c4, px, PL + 0.52, pz, ry, -tilt * sd, 0); }); }
     }
 
@@ -50993,7 +51012,7 @@ const handle = async (m, post) => {
       add(bits, box(0.2, 1.1, 0.2), 0x8a7a5e, cx + 1.3, PL + 0.55, cz + 1.6); add(bits, rod(0.09, 0.02, 12), 0x3f78c4, cx + 1.3, PL + 0.9, cz + 1.71, 0, Math.PI / 2);
       collision.box(cx+1.3,cz+1.6,0,.2,.2);
       const bush = new THREE.IcosahedronGeometry(0.5, 1);
-      add(bits, bush, 0x5a2f4a, cx - 1.6, PL + 0.55, cz - 3.2, 0, 0, 0, 1.5, 1.1, 1.4);
+      add(bits, bush, 0x5a2f4a, cx - 3.0, PL + 0.5, cz + 1.15, 0, 0, 0, 1.4, 1.0, 1.3);  // (at the end of the kerb's row: it stood in front of two of the clock's pictures)
       [[-1.6, 0.9, 0.8], [-0.6, 1.25, 0.9], [0.5, 1.25, 0.8], [-2.0, 0.1, 0.8]].forEach(([dx, dz, k], i) => add(bits, bush, [0x355a2b, 0x40662f, 0x2f4f29][i % 3], cx + dx, PL + 0.3 * k, cz + dz, i, 0, 0, 1.3 * k, 0.8 * k, 1.1 * k));
       if (D.lib) {
         const [ex, ez, , , nx, nz] = D.lib, face = Math.atan2(nx, nz);
@@ -82477,7 +82496,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
+    T.traffic?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.surfBeach?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.wildlife?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -82665,7 +82684,7 @@ float anNoise(vec2 p) {
     if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.beach?.dispose(); T.beach = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
