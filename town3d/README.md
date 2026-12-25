@@ -6931,3 +6931,18 @@ the yellow lights on, pensions point. Add the real buneroung logo for her busine
 - **The link to send** is <https://ashley-pettit.github.io/3dModels/pensioners-point/> (`local/inv/places.json`), which Ash asked for. It stands you on the verge across the
   road, 4 m back from the kerb so no passing car brings up Get in the car (it does within 5.6 m), where the van, both its logos and Linda are in view the whole way round, on a phone held upright too. New to check uses the same spot.
 - Test: `tools/test-inverloch-wildlife.mjs`.
+
+## Who made the artworks (25 December 2026)
+
+Ash: "Are the pictures by the rotary clock the real ones? Can we legally add the real ones? If clicked within 2m please show the artists name", then "If any artwork around moorooka is
+clicked plz credit the artist, like on the local coffee shops businesses mural".
+
+- **No, and not without asking.** The clock's pictures were made up. The real ones are eight glass tile murals made from local artists' paintings. Section 65 of the Copyright Act lets you
+  draw a sculpture or a work of craft that's always on show in public; [Arts Law](https://www.artslaw.com.au/art-law/entry/without-my-permission-photographing-public-sculptures/) says it doesn't
+  cover paintings, murals or mosaics. So a real one needs its artist's yes, in writing. If one comes, put its picture in that cell of `W.invArt`.
+- **Eight of our own.** One on each side of each block (there were four, the same on both sides), on the real eight subjects, laid out differently. One 1024 by 512 sheet, one draw where there were four.
+  Which is where: Google's photo of February 2026 (the side to the corner) and [Melbourne Playgrounds](https://www.melbourneplaygrounds.com.au/inverloch-ceramic-murals) (the other side).
+- **The card** (`artworks.mjs`): tap one from within 2 m (`NEAR`) on foot. It's asked by Explore's own click and tap (`onWho`), as the for sale signs are, and adds no listener. Each entry has the page its name came from.
+  Inverloch: the eight, The Local, Serious Surf Stuff's lane, the Community House, the skate park, the Birdseat. Moorooka: the signal box outside 139 Beaudesert Road.
+- **Not in it, as nobody's named for sure:** the environment centre's tree, fish and flower pieces. In Moorooka the other painted signal boxes aren't drawn yet.
+- Test: `tools/test-inverloch-artworks.mjs`.
