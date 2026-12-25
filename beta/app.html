@@ -1815,6 +1815,8 @@ body.bsreview #bsFly > *, body.bsreview #bsTown > :is(.bs-peer, .bs-news, .bs-ri
 /* (a phone on its side: room for the card, and its buttons kept in sight at the bottom as the rest scrolls: Ash, 18 November 2026, the
    hairdresser's Do my hair was out of sight) */
 @media (max-height: 520px) { .bs-offer { max-height: calc(100% - 136px); } }
+/* (writing a letter: the card runs down to just above the sticks, so the whole letter shows with Send it under it, not over it. The × closes it. Ash, 25 December 2026, the postie on his iPhone: "Fix") */
+@media (min-height: 521px) { .bs-review.bs-offer:has(.bs-letter) { max-height: calc(100% - 124px - env(safe-area-inset-top) - 200px - env(safe-area-inset-bottom)); background: #181a24; } }
 /* (a phone held upright, a list to pick from: the card runs down to just above the sticks, with Boost and the Handbrake hidden while
    it's open (they drew over it), its rows show the name and what it does to your car, and Not today moves up beside the title, so all
    five upgrades fit without scrolling. The upgrade chip hides while it's open so it can't sit on the title. Ash, 25 November 2026, the mechanic on his iPhone: "I can't see all the options.
@@ -20528,6 +20530,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The postie's letter card fits", "At the Post Office: the whole letter shows, with Send it under it. The × closes it", -197.1, -349.6, 3.061, 0.12],
     ["Cleaner concrete", "Forest Street: the curly pencil lines are gone from driveways and footpaths, all over Moorooka. The road keeps its own for now", -763, -253.5, 0.048, -0.38],
     ["Past the Breeze to Bracken Street, both sides", "The rest of the way down Beaudesert Road, as it was in September 2026: the flats, the houses, their fences and gardens, and the big trees, from 218 to Bracken Street. Walk down either footpath", -88.3, -45, 2.684, 0.06],
     ["The flats at 222", "They step back one after another, with a balcony on each corner, up behind the trees. You can walk up the drive", -66.9, -78.8, 3.035, 0.12],
@@ -44071,31 +44074,6 @@ const handle = async (m, post) => {
           try { localStorage.setItem("an3d-inv-mist", T.coastalMist ? "1" : "0"); } catch {}
         };
         effects.append(mist);
-        if (m.captureStill) {
-          const photo = el("button", "bs-me-go", "Save antialiased photo");
-          const download = el("a", "bs-me-go", "Download last photo");
-          photo.type = "button"; photo.disabled = !!T.capturingStill;
-          download.download = "Inverloch.png"; download.hidden = !T.photoUrl;
-          if (T.photoUrl) download.href = T.photoUrl;
-          photo.onclick = async () => {
-            if (T.capturingStill) return;
-            T.capturingStill = true; photo.disabled = true;
-            try {
-              const blob = await m.captureStill();
-              if (T.dead) return;
-              if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
-              T.photoUrl = URL.createObjectURL(blob);
-              download.href = T.photoUrl; download.hidden = false;
-              if (download.isConnected) download.click();
-            } catch {
-              if (!T.dead) toast("The photo could not be saved. Hold the view still and try again.");
-            } finally {
-              T.capturingStill = false; photo.disabled = false;
-              if (!T.dead && !meBox.hidden && !photo.isConnected) meDraw();
-            }
-          };
-          effects.append(photo, download);
-        }
         you.prepend(effects);
       }
       // play as an explorer or a construction worker (who sees themselves from behind and can suggest changes to the ground)
@@ -47623,16 +47601,16 @@ const handle = async (m, post) => {
           show(q, `Posted to ${who}! Want to send them the app too, so they can read it?`, [["Share the app", () => { const url = location.origin + location.pathname.replace(/[^/]*$/, ""), text = `I sent you a letter in 3D Moorooka! Open Awesome News, go to Explore and walk up to the Moorooka Post Office to read it.`;
             if (navigator.share) navigator.share({ title: "Awesome News", text, url }).catch(() => {}); else navigator.clipboard?.writeText(`${text} ${url}`).then(() => toast("Link copied. Paste it to them.", 2600), () => {}); }, "ok"], ["No thanks", () => {}]]); } }); return "keep"; }, "ok"]; };
     // the post office card: your letters, and a new one to send
-    P.card = (q, show, shut) => { const box = document.createElement("div"); box.className = "bs-mail"; const seen = read(), mine = P.letters.slice().sort((a, b) => b.t - a.t).slice(0, 6);
+    P.card = (q, show, shut) => { const box = document.createElement("div"); box.className = "bs-mail bs-letter"; const seen = read(), mine = P.letters.slice().sort((a, b) => b.t - a.t).slice(0, 6);
       if (mine.length) { const h = document.createElement("small"); h.textContent = "Your letters"; box.append(h); for (const l of mine) { const p = document.createElement("p"); p.className = seen.has(l.id) ? "" : "new"; p.textContent = `${l.from}: “${l.text}”`; box.append(p); } markRead(mine.map(l => l.id)); }
-      show(q, mine.length ? "Here's your mail. Sending one?" : "Sending a letter? Write the player's name and your note.", [write(q, show, box), ["Close", () => {}]], box); };
+      show(q, mine.length ? "Here's your mail. Sending one?" : "Sending a letter? Write the player's name and your note.", [write(q, show, box)], box); };
     // your letterbox at number 6 (Ash): the same letters to read, and a letter to send from there too (Ash, 25 November 2026: "Allow me
     // to also send mail from my mailbox")
-    P.box = (q, show) => { const box = document.createElement("div"); box.className = "bs-mail"; const seen = read(), mine = P.letters.slice().sort((a, b) => b.t - a.t).slice(0, 8);
+    P.box = (q, show) => { const box = document.createElement("div"); box.className = "bs-mail bs-letter"; const seen = read(), mine = P.letters.slice().sort((a, b) => b.t - a.t).slice(0, 8);
       if (mine.length) { const h = document.createElement("small"); h.textContent = "Your letters"; box.append(h); }
       for (const l of mine) { const p = document.createElement("p"); p.className = seen.has(l.id) ? "" : "new"; p.textContent = `${l.from}: “${l.text}”`; box.append(p); }
       const n = mine.filter(l => !seen.has(l.id)).length; markRead(mine.map(l => l.id));
-      return show(q, !mine.length ? "Nothing in the letterbox today. Sending a letter? Write the player's name and your note." : n ? `${n === 1 ? "A new letter" : `${n} new letters`}! Sending one back?` : "Your letters. Sending one?", [write(q, show, box), ["Close", () => {}]], box); };
+      return show(q, !mine.length ? "Nothing in the letterbox today. Sending a letter? Write the player's name and your note." : n ? `${n === 1 ? "A new letter" : `${n} new letters`}! Sending one back?` : "Your letters. Sending one?", [write(q, show, box)], box); };
     P.dispose = () => { dead = true; clearInterval(poll); };
     return P;
   }
@@ -54159,7 +54137,6 @@ const handle = async (m, post) => {
 
   function townModelFrame() {
     const T = BS.town, F = BS.fly, m = T.model;
-    if (T.capturingStill) return;
     // gliding between walking and flying
     if (T.tween) { const w = T.tween, k = Math.min(1, (performance.now() - w.t0) / w.ms), e = k * k * (3 - 2 * k), L = (a, b) => a + (b - a) * e, dy = w.b.yaw - w.a.yaw;
       F.pos.set(L(w.a.x, w.b.x), L(w.a.y, w.b.y) + (w.arc || 0) * Math.sin(Math.PI * e), L(w.a.z, w.b.z)); F.yaw = w.a.yaw + Math.atan2(Math.sin(dy), Math.cos(dy)) * e; F.pitch = L(w.a.pitch, w.b.pitch);
@@ -54342,7 +54319,6 @@ const handle = async (m, post) => {
     try { sessionStorage.removeItem("an-ex-town"); } catch {}
     const T = BS.town; if (!T) return;
     BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; clearTimeout(T.policeForecourtRetry); T.ungest?.(); T.unlay?.(); T.unflood?.();
-    if (T.photoUrl) URL.revokeObjectURL(T.photoUrl);
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
     if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.gps?.dispose(); T.gps = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.ladder?.dispose(); T.ladder = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;

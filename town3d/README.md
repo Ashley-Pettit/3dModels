@@ -6276,13 +6276,22 @@ Ash: "Add Andy the mechanic a vendor out the front of the mechanic near the post
 
 - **Where:** `T.invMechanic` in `app.html`, beside `T.invPostie`: out the front of L.A. Auto Service, 66 Dixon Street, on the gravel between its parked cars and the street. He's 8 m in from the street's edge, so nobody driving past
   sets him talking, and over 6 m from the parked cars, so Get in the car doesn't come up while you're with him (on a phone it sat on the edge of his card).
-- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both. `hi` is what he says first.
+- **What he does:** he's Moorooka's mechanic by another name. `townLocals` takes him from `MOO_LOCALS` (`mech`), so the five upgrades are the same list (`CAR_UPS`), one at a time, and a change to it is a change for both.
+- **What he says first** (Ash, the same morning: "Make this better, talk about Andy the real mechanic here, then offer to upgrade your car"): `T.invWorkshop`, then the offer, and the five upgrades only once you say yes. It holds only what
+  the business lists about itself (name, address, trade and the number on its shop card). Nothing's been made up about the man: anything more comes from Ash or Andy.
 - **Your pick is kept on the device** (`an3d-perks`, `car`), so it's on your car in either town at the same address. A town with an address of its own (inverloch.prime3d.au) keeps its own.
 - **In a car:** pull up beside him, as in Moorooka. Rescue 31 and the fire truck count as cars too, as the upgrades work on them.
 - **`lift`** on a local is how far what's laid where they stand is over the land: his gravel is 9 cm.
 - **Kept light:** one more person, three small pieces, drawn only within 260 m. Nothing more loads, and nothing new listens.
 
 Tests: `tools/test-inverloch-andy.mjs`. Tried on foot and in a car, Rescue 31 and the fire truck, in a browser at desktop and phone size; not on a phone.
+
+## The postie's letter card, and no photo button (25 December 2026)
+
+- **The letter card** (Ash, a picture of it on his iPhone: "Fix"): Send it and Close sat over the bottom half of the letter. The card (`.bs-letter`) runs down to just above the sticks now, as the mechanic's list does, and only the ×
+  closes it. In every town, and the beta.
+- **A local's name tag hides while their card is open**, as the card says who's talking and the tag slid under the buttons at the top.
+- **Save antialiased photo is gone** from Settings > Ultra effects (Ash: "Remove save anti photo"). The model's `captureStill` is still in the bundle, with nothing calling it.
 
 ## The locals stand on the paving, in their own clothes (25 December 2026)
 
