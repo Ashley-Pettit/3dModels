@@ -29,7 +29,7 @@ export const LOOKS = {
   realty: { c: "#1a98e8", ink: "#0b1a26", side: "#0d639b", ring: "#ffffff" },
   black: { c: "#141414", ink: "#ffffff", side: "#000000", ring: "#ffffff" },
   owner: { c: "#12b448", ink: "#07240f", side: "#0a7a2f", ring: "#ffffff" } };
-export const AGENCIES = { "Ray White": "ray", "Stockdale & Leggo": "stockdale", "Barry Plant": "barry", "@realty": "realty", "Area Specialist": "black", "eXp Australia": "black", "Independent Estate Agents": "black", "For Sale By Owner": "owner" };
+export const AGENCIES = { "Ray White": "ray", "Stockdale & Leggo": "stockdale", "Barry Plant": "barry", "@realty": "realty", "Area Specialist": "black", "eXp Australia": "black", "Independent Estate Agents": "black", "Homes & Acreage": "black", "For Sale By Owner": "owner" };
 export const look = s => LOOKS[AGENCIES[s.agency]] || LOOKS.ours;
 
 // ways to get hold of the agent (Ash, 25 December 2026: "On the for sale sign offer multiple ways of contacting the agent, like their email, consider phone, website etc"). An office's own number and address
@@ -40,7 +40,8 @@ export const CONTACTS = {
   "Stockdale & Leggo": { phone: "03 5674 3977", email: "inverloch@stockdaleleggo.com.au", web: "https://www.stockdaleleggo.com.au/agency/stockdale-leggo-inverloch-113/" },
   "Barry Plant": { phone: "03 5674 2255", ask: "https://www.barryplant.com.au/offices/inverloch/enquiry", web: "https://www.barryplant.com.au/offices/inverloch" },
   "@realty": { phone: "0472 523 445", email: "leo@atrealty.com.au", web: "https://inverlochatrealty.com.au/" },
-  "Area Specialist": { phone: "0477 014 357" }, "eXp Australia": { phone: "0400 303 671" }, "Independent Estate Agents": { phone: "0433 301 181" } };
+  "Area Specialist": { phone: "0477 014 357" }, "eXp Australia": { phone: "0400 303 671" }, "Independent Estate Agents": { phone: "0433 301 181" },
+  "Homes & Acreage": { phone: "1300 077 557", email: "office@homesacreage.com.au", web: "https://homesacreage.com.au/" } };
 export const OWN = { "50 Dixon Street": { phone: "0407 831 214" } };
 export const contact = s => OWN[s.address] || CONTACTS[s.agency] || null;
 // as links: [what the button says, where it goes, what it's called to a screen reader]. A mobile can be texted
@@ -49,8 +50,8 @@ export const ways = (s, town) => { const c = contact(s), out = [], e = encodeURI
   if (c.email) out.push(["Email", `mailto:${c.email}?subject=${e(`Enquiry: ${at}`)}&body=${e(`Hi,\r\n\r\nI'd like to know more about ${at}.\r\n${s.link}\r\n\r\nThanks`)}`, `Email ${who}`]); else if (c.ask) out.push(["Enquire", c.ask, `Send ${who} an enquiry on their website`]);
   if (c.web) out.push(["Website", c.web, `Open the agency's website`]); return out; };
 
-// a listing as it is in the file: [address, price, link, x, z, yaw (which way the board looks), the agency it's with if that's known]
-export const read = file => file.sales.map(([address, price, link, x, z, yaw, agency = ""]) => ({ address, price, link, x, z, yaw, agency, nx: Math.sin(yaw), nz: Math.cos(yaw) }));
+// a listing as it is in the file: [address, price, link, x, z, yaw (which way the board looks), the agency it's with if that's known, and the day it was read if that's not the list's `checked`]
+export const read = file => file.sales.map(([address, price, link, x, z, yaw, agency = "", on = file.checked]) => ({ address, price, link, x, z, yaw, agency, on, nx: Math.sin(yaw), nz: Math.cos(yaw) }));
 const day = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
 export const site = link => { try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return ""; } };
 export const when = iso => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${y}`; };
@@ -85,8 +86,8 @@ export const email = (sale, town, who, day) => { const subject = `High res house
 // what goes on its board in big figures, so you know which house it's for: "12", "2/21", "7B", "Lot 2"
 export const number = address => address.match(/^Lot \d+/)?.[0] || address.split(" ")[0].toUpperCase();
 // the drawing the boards share: their picture (ART), then a small space for each one's number
-export const SHEET = { w: 1024, h: 768, art: [256, 192], band: [256, 74], cell: [100, 50], cols: 10 };
-export const tall = n => Math.min(SHEET.h, Math.ceil((SHEET.art[1] + 6 + Math.ceil(n / SHEET.cols) * (SHEET.cell[1] + 2)) / 128) * 128);  // (only as tall as this many numbers need: SHEET.h for Inverloch's 108, half that for Moorooka's 28)
+export const SHEET = { w: 1024, h: 896, art: [256, 192], band: [256, 74], cell: [100, 50], cols: 10 };
+export const tall = n => Math.min(SHEET.h, Math.ceil((SHEET.art[1] + 6 + Math.ceil(n / SHEET.cols) * (SHEET.cell[1] + 2)) / 128) * 128);  // (only as tall as this many numbers need: SHEET.h for Inverloch's 114, half that for Moorooka's 28)
 export const bandAt = L => { const i = Object.values(LOOKS).indexOf(L); return i < 4 ? [i * 256, 0] : [(i - 3) * 256, 76]; };  // (each look's FOR SALE band: the first at the top of the shared picture, the rest beside it)
 const cellAt = i => [2 + (i % SHEET.cols) * (SHEET.cell[0] + 2), SHEET.art[1] + 6 + Math.floor(i / SHEET.cols) * (SHEET.cell[1] + 2)];
 
@@ -178,7 +179,7 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     if (home) kids.push(el("p", "in", "This is the example house: walk in the front door and look round. For privacy, the inside isn't the real one."));  // (inverloch-open-house.mjs)
     if (eg && !home) { let b; if (eg.link) { b = el("a", "go first"); b.href = eg.link; b.target = "_blank"; b.rel = "noopener"; b.addEventListener("click", () => b.blur()); } else b = button("go first", "", () => { if (eg.go() === false) toast?.("Finish the race first."); else P.close(true); }); b.append("See an example high res house", el("small", "", eg.link ? "One you can walk into, in Inverloch" : "Goes to one you can walk into")); kids.push(b); }
     if (!home) { const b = button("go" + (eg ? "" : " first"), "", () => P.ask(s)); b.append("Make this house high res"); b.append(cost("small")); kids.push(b); }
-    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(file.checked)}${old(file.checked, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
+    card.replaceChildren(...kids, a, el("p", "ck", `Opens ${site(s.link)} in your browser. Price as listed on ${when(s.on)}${old(s.on, now()) ? ", which is a while ago now, so it may have changed or sold" : "; it may have changed since"}. ${home ? "The listing shows the real inside." : "The house here is a rough model."}`)); card.hidden = false; card.scrollTop = 0; };
   // ---- asking for a house in high res: who you are, a declaration, then the email
   P.ask = s => { P.sale = s; P.asking = true; const box = el("div", "ask"), bad = el("p", "bad"), set = el("fieldset"), who = {}, line = (key, text, max, auto) => { const l = el("label", "line", text), i = el("input"); i.type = "text"; i.maxLength = max; i.autocomplete = auto; i.addEventListener("input", () => { who[key] = i.value; }); l.append(i); who["$" + key] = i; return l; };
     bad.setAttribute("role", "alert"); set.append(el("legend", "", "Who are you?")); const agency = line("agency", "Agency and licence number", 80, "organization"); agency.hidden = true;
