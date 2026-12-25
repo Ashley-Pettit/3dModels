@@ -6,7 +6,7 @@
 // aerial photo, and agree within about 10 cm, but for heights: the street here climbs twice as fast in the model as it does in life, so what's at the south end stands a bit higher off the lawn.
 // The town's footpath runs 1.6 m nearer the buildings than the real one, so the lawn is that much narrower and the sign and the parking come in with it. The four cabins down the back are
 // app.html's (invWilliamsCabins, which leaves out its own front when this loads). Not here: the parked cars, who's staying, and anything through the windows.
-import { inside } from "./inverloch-kit.mjs?v=8";
+import { inside } from "./inverloch-kit.mjs?v=9";
 
 // u: metres along the front from its north end, going south; o: metres out from it to the street (less than nothing going back along the drive)
 const A = [-8.1, -497.1], U = [-.124, .9923], N = [-.9923, -.124];
