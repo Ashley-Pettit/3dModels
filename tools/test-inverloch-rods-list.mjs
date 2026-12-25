@@ -23,9 +23,9 @@ const build = (small, on = (x, z) => 15 - z * .01) => { let parts = []; const wa
 test("every place builds, whole and light, and they share what they draw with", () => {
   assert.deepEqual(B.said, []); assert.ok(Object.keys(P).length >= 3); for (const p of B.parts) { assert.ok(p.positions.length && p.positions.length % 9 === 0); for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); if (p.uvs) assert.equal(p.uvs.length * 3, p.positions.length * 2); if (p.colors) { assert.equal(p.colors.length, p.positions.length); assert.ok(p.colors.every(v => v >= 0 && v <= (p.onGround ? 1.701 : 1))); } assert.ok(p.styled); }
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
-  assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 512, `the second is ${B.r.second[1]} high`);
+  assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 640, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 220000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 234000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
@@ -48,7 +48,7 @@ test("a photo's colour comes out of the town's light as itself, near enough: lig
 test("the model leaves out only what these stand in for, and nothing it needs goes with the trees", () => {
   assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 205, 210, 211, 212, 240, 241, 266, 311, 312]);
   const convex = r => { let s = 0; return r.every((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-6) return true; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); return true; }); };
-  assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(!inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }
+  assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(i === 222 || !inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }  // (222: Rainbow Park's shelter, taken out whole since rainbow-picnic-shelter.mjs, and the colours after it are used to that)
   const [a, b] = clear([[0, 0], [10, 0], [10, 10], [0, 10]], [5, 5]).map(c => c.latLon.map(metres)); assert.ok(Math.abs(area(a) + area(b) - 92) < .1 && !inside(a, 5, 5) && !inside(b, 5, 5));
 });
 test("the church stands off the street, clear of the shops beside it", () => {
@@ -197,3 +197,14 @@ test("the police station: up to the door from either street, in off Bayview Aven
   assert.ok(ARC.every((p, i) => !i || p[0] < ARC[i - 1][0])); assert.ok(ARC[0][0] > FOYER[2] && ARC.at(-1)[0] < SCREEN); assert.ok(noPeople(...at(5, 5)) && !noPeople(...at(5, -6.6)));
   const [, x, z] = read("town3d/bayview-coach-shelters.mjs").match(/north: \{ x: (-?[\d.]+), z: (-?[\d.]+)/).map(Number), [dx, dz] = [x - at(0, 0)[0], z - at(0, 0)[1]], a = dx * Math.cos(.1309) + dz * Math.sin(.1309); assert.ok(a + 2 < 17 && a - 2 > 6, `the shelter's ${a.toFixed(1)} m along`);
   assert.ok(!/oliceForecourt/.test(app)); assert.doesNotMatch(read("town3d/inverloch-police.mjs").replace(/\/\/.*/g, ""), /camera|alarm|antenna|keypad/i); assert.ok(FENCE > 5 && GATE[1] - GATE[0] > 3); });
+
+// Rod's photos, 14 December 2026
+test("Rainbow Park: you can walk into the barbecue shelter and round the playground, nothing's in the same space, and the made-up one is gone", () => {
+  const { at, play, stop, BARK, SWING, NET, BASKET, PODS, RIDE, SPRING, BBQ, TABLES, SEATS, BINS, INFO, FENCE, STOPS, TURF } = P.rainbow;
+  clearWay("into the shelter", [[0, 9.4], [0, 3], [-1.5, 1]].map(q => at(...q)), .3); clearWay("round the bark", [[-100, -204], [-94, -190.6], [-105.5, -181.8], [-113, -177.4]], .4); clearWay("under the bridge's side", [[1.7, 2.6], [4.4, 1.8]].map(q => play(...q)), .2);
+  for (const q of [play(0, 0), play(5.5, -3.3), play(-1.4, -3.7), play(2.15, 3.55), ...SWING, NET, BASKET, ...PODS, RIDE, SPRING]) assert.ok(inside(BARK, ...q), `${q} is off the bark`);
+  for (const q of [BBQ, INFO, ...TABLES, ...SEATS, ...BINS]) assert.ok(!inside(BARK, ...q), `${q} is on the bark`);
+  const paths = roads.filter(r => r.kind > 3); for (const q of [...BARK, ...FENCE, ...TABLES, ...SEATS, ...BINS, BBQ, INFO, ...STOPS.flatMap((s, i) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => stop(i, a * s.long, b * s.deep))), ...TURF]) assert.ok(!onStreet(q[0], q[1], .5) && !paths.some(r => toLine(r.line, q[0], q[1]) < r.half), `${q.slice(0, 2)} is on a path`);
+  const others = Object.entries(P).filter(([n]) => n !== "rainbow"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.rainbow; delete P.rainbow; Object.assign(P, Object.fromEntries(others), { rainbow: own }); }
+  assert.match(app, /globalThis\.anOwnRainbow = !!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0], model = read("town3d/" + file); assert.equal(model.split("globalThis.anOwnRainbow").length - 1, 2);
+});

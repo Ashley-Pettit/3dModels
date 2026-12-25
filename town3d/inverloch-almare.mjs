@@ -3,7 +3,7 @@
 //
 // The cafe's front, in inverloch-williams.mjs, came 7 m forward to the footpath with these: that's where the phone's own position, the childcare centre's fence and the brick pier beside the path
 // all put it. The upstairs room was lined up from both sides (3 px); the rest here is read off one photo at a time, so it's good to half a metre or so. The back of it all is a guess.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=8";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=9";
 import { at } from "./inverloch-childcare.mjs?v=2";
 
 const P = (...q) => q.map(p => at(...p));

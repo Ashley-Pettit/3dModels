@@ -1,31 +1,32 @@
 // The places on Rod's list (24 December 2026: "Covers things I noticed were wrong in the current model for central Inverloch features"), each in a file of its own, drawn
 // from the photos he took that day. They share one set of pictures and patterns (inverloch-kit.mjs), so they're added together. Raise a place's ?v= when its file changes.
-import { placesKit } from "./inverloch-kit.mjs?v=8";
-import * as church from "./inverloch-church.mjs?v=8";
-import * as lane from "./inverloch-lane.mjs?v=8";
-import * as inlet from "./inverloch-inlet.mjs?v=9";
-import * as school from "./inverloch-school.mjs?v=10";
-import * as bp from "./inverloch-bp.mjs?v=7";
-import * as bowls from "./inverloch-bowls.mjs?v=6";
-import * as yacht from "./inverloch-yacht.mjs?v=6";
-import * as scouts from "./inverloch-scouts.mjs?v=6";
-import * as cfa from "./inverloch-cfa.mjs?v=8";
-import * as arcade from "./inverloch-arcade-front.mjs?v=4";
-import * as netball from "./inverloch-netball.mjs?v=4";
-import * as shop from "./inverloch-bottle-shop.mjs?v=2";
-import * as skate from "./inverloch-skate-corner.mjs?v=3";
-import * as ramsey from "./inverloch-ramsey.mjs?v=1";
-import * as childcare from "./inverloch-childcare.mjs?v=2";
-import * as almare from "./inverloch-almare.mjs?v=2";
-import * as rsl from "./inverloch-rsl.mjs?v=3";
-import * as warrawee from "./inverloch-warrawee.mjs?v=2";
-import * as bear from "./inverloch-bear-street.mjs?v=1";
-import * as beach from "./inverloch-beach-park.mjs?v=1";
-import * as thompson from "./inverloch-thompson.mjs?v=1";
-import * as airfield from "./inverloch-airfield.mjs?v=2";
-import * as police from "./inverloch-police.mjs?v=1";
+import { placesKit } from "./inverloch-kit.mjs?v=9";
+import * as church from "./inverloch-church.mjs?v=9";
+import * as lane from "./inverloch-lane.mjs?v=9";
+import * as inlet from "./inverloch-inlet.mjs?v=10";
+import * as school from "./inverloch-school.mjs?v=11";
+import * as bp from "./inverloch-bp.mjs?v=8";
+import * as bowls from "./inverloch-bowls.mjs?v=7";
+import * as yacht from "./inverloch-yacht.mjs?v=7";
+import * as scouts from "./inverloch-scouts.mjs?v=7";
+import * as cfa from "./inverloch-cfa.mjs?v=9";
+import * as arcade from "./inverloch-arcade-front.mjs?v=5";
+import * as netball from "./inverloch-netball.mjs?v=5";
+import * as shop from "./inverloch-bottle-shop.mjs?v=3";
+import * as skate from "./inverloch-skate-corner.mjs?v=4";
+import * as ramsey from "./inverloch-ramsey.mjs?v=2";
+import * as childcare from "./inverloch-childcare.mjs?v=3";
+import * as almare from "./inverloch-almare.mjs?v=3";
+import * as rsl from "./inverloch-rsl.mjs?v=4";
+import * as warrawee from "./inverloch-warrawee.mjs?v=3";
+import * as bear from "./inverloch-bear-street.mjs?v=2";
+import * as beach from "./inverloch-beach-park.mjs?v=2";
+import * as thompson from "./inverloch-thompson.mjs?v=2";
+import * as airfield from "./inverloch-airfield.mjs?v=3";
+import * as police from "./inverloch-police.mjs?v=2";
+import * as rainbow from "./inverloch-rainbow-park.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, rainbow };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
