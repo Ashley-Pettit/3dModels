@@ -68,8 +68,6 @@ jobs:
           TOKEN: ${{ github.token }}
           IMAGE: ${{ matrix.set.name }}
         run: |
-          # (what Safari says about swipes, and what iOS says about taking touches away. The stream can die, so it's started again)
-          (while true; do xcrun simctl spawn "$UDID" log stream --style compact --level debug --predicate '(subsystem == "com.apple.WebKit" AND category == "ViewGestures") OR (subsystem == "com.apple.WebKit" AND eventMessage CONTAINS "UI Navigation") OR (process == "backboardd" AND subsystem == "com.apple.BackBoard" AND category == "TouchEvents" AND eventMessage CONTAINS[c] "cancel") OR (process == "SpringBoard" AND (eventMessage CONTAINS[c] "system gesture" OR category CONTAINS[c] "gesture" OR category CONTAINS[c] "FluidSwitcher"))' >> "$RUNNER_TEMP/out/ios.log" 2>&1; sleep 1; done &)
           (while sleep 60; do bash tools/sticks/ios/put.sh >/dev/null 2>&1; done) &
           export CAPS="{\"appium:platformVersion\": \"$IOS\", \"appium:webDriverAgentUrl\": \"http://127.0.0.1:8100\", \"appium:isHeadless\": true, \"appium:simulatorStartupTimeout\": 600000, \"appium:reduceMotion\": false}"
           node tools/sticks/ios/lab/lab.mjs "${{ matrix.set.mode }}" "$RUNNER_TEMP/sites" "${{ matrix.set.ways }}" 2>&1 | tee "$RUNNER_TEMP/out/run.log"
