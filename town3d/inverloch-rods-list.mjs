@@ -13,8 +13,11 @@ import * as cfa from "./inverloch-cfa.mjs?v=4";
 import * as arcade from "./inverloch-arcade-front.mjs?v=2";
 import * as netball from "./inverloch-netball.mjs?v=2";
 import * as skate from "./inverloch-skate-corner.mjs?v=2";
+// (and the ones he sent on 25 December 2026)
+import * as childcare from "./inverloch-childcare.mjs?v=1";
+import * as almare from "./inverloch-almare.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, childcare, almare };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
