@@ -1,3 +1,12 @@
 18:00:14.010 session, iOS 27.2 safari
 18:00:39.051 == none {"ready":true,"h":"none","step":0,"alone":false,"claim":false,"hist":1,"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
 18:00:44.773   page starts at [ 0, 62 ] screen 402 874
+18:03:42.272    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":4,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:03:45.993    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":4,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:03:49.299    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":12,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:03:52.567    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":12,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:03:56.912    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":20,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:00.421    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":20,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:03.923    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:07.045    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":28,"d":"R","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
+18:04:10.282    no touch {"h":"none","mode":"safari","where":"bottom","x":84,"fromEdge":36,"d":"U","start":null,"cancel":null,"moves":null,"end":false,"nav":[],"err":null}
