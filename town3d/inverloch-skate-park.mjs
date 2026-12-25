@@ -61,7 +61,24 @@ export const WALK = [[-.08, -1.85, 1.45, 2.65, "NAVY HISTORY"], [-.15, -1.85, .1
   row(-12.77, -14.2, "VIETNAM"), row(-14.3, -15.75, "RAAF HISTORY"), row(-15.9, -17.45, "AFGHANISTAN"), [-19.57, -21.35, 1.45, 2.65, "PEACE KEEPING"], [-19.57, -21.35, .14, 1.36, "RESERVISTS"], [-7.84, -13.34, 2.9, 3.5, "banner"]];
 export const SERVICES = [[0, -7, 0x3a4a78], [-7, -14.1, 0x8a3a35], [-14.1, -21.4, 0x7fcbe0]];
 
-export function installSkatePark(THREE, T, m, { grid, asphalt } = {}) {
+// The two big pictures, the paintings and the heritage walk's panels, are 11 MB each on the graphics chip, and were there from anywhere in town (Ash, 25 December 2026:
+// "The skate park's murals and heritage walk use 22 MB of that, even when you're at the shops. - lower load range"). What's on the walls is a copy a quarter the size each
+// way (0.7 MB each, as sharp as you can see past 30 m); the full one goes on within NEAR metres, and is let go past FAR. Nothing is fetched or drawn again: the full pictures
+// wait on the page, as they did. One at a time, and never with a thumb on a stick or a finger on the view (CLAUDE.md, the sticks): until you let go it's the small one.
+export const NEAR = 60, FAR = 100;
+export const away = (x, y, z, base) => { const [u, v] = uv(x, z), out = (a, lo, hi) => Math.max(lo - a, 0, a - hi); return Math.hypot(out(u, -40, 26), out(v, -22, 10), out(y - base, -2, 6)); };
+export function nearPictures(list, base, fly) {
+  const P = list.map(([small, full]) => ({ small, full, meshes: [], low: null, big: null })); let room = null, last = -1e9;
+  // (whose picture it is, by the canvas; looked for once for each model, as the graphics level can bring in another)
+  const find = scene => { for (const p of P) { p.big?.dispose(); p.big = p.low = null; p.meshes = []; } for (const g of scene.children) if (g.name === "guest") for (const o of g.children) for (const p of P) if (o.material?.map?.image === p.small) { p.meshes.push(o); p.low = o.material.map; } room = scene; };
+  return model => { const now = performance.now(); if (now - last < 400) return; last = now; const F = fly?.(), scene = model?.insides?.()?.scene; if (!F || !scene || document.hidden || F.touches?.size || F.joys?.some(j => j.held())) return;
+    if (scene !== room) find(scene); const d = away(F.pos.x, F.pos.y, F.pos.z, base);
+    for (const p of P) { if (!p.low) continue;
+      if (!p.big && d < NEAR) { const t = p.low.clone(); t.source = new p.low.source.constructor(p.full); t.needsUpdate = true; p.big = t; for (const o of p.meshes) o.material.map = t; return; }
+      if (p.big && d > FAR) { for (const o of p.meshes) o.material.map = p.low; p.big.dispose(); p.big = null; return; } } };
+}
+
+export function installSkatePark(THREE, T, m, { grid, asphalt, fly } = {}) {
   let seed = 77; const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 374761393 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296; };
   const col = new THREE.Color(), rgb = (hex, k = 1) => { col.setHex(hex); return [col.r * k, col.g * k, col.b * k]; }, land = (u, v) => m.groundAt(...at(u, v));
   const base = baseOf(m), out = wayOut(m, base);
@@ -202,7 +219,7 @@ export function installSkatePark(THREE, T, m, { grid, asphalt } = {}) {
   DRAW.plaque = (g, w, h) => { fill(g, w, h, "#1f2a52"); g.fillStyle = "#efe9d8"; g.fillRect(w * .05, h * .2, w * .9, h * .56); text(g, "INVERLOCH RSL SUB-BRANCH", w / 2, h * .12, w * .8, h * .05, "#efe9d8"); [["AUSTRALIAN MILITARY", .27, .075], ["HERITAGE WALK", .35, .075], ["ACKNOWLEDGING OUR SUPPORTERS", .44, .04], ["Community Bank Inverloch", .53, .055], ["Inverloch RSL", .61, .05], ["Bass Coast Shire Council", .69, .05]].forEach(([t, y, z]) => text(g, t, w / 2, h * y, w * .82, h * z, "#26305f")); g.fillStyle = "#d98a4a"; g.fillRect(w * .05, h * .78, w * .9, h * .1); for (const x of [.14, .24, .78, .87]) blob(g, w * x, h * .9, w * .055, w * .05, "#c8262c"); text(g, "LEST WE FORGET", w / 2, h * .935, w * .5, h * .045, "#efe9d8"); };
   const card = c => (g, w, h) => { fill(g, w, h, c); const pale = parseInt(c.slice(1, 3), 16) > 200 ? "#33476b" : pick(["#eef0ea", "#f0d070", "#e9a07a", "#cfe3ea"]), k = Math.min(w, h), x = w * .5, y = h * .55; blob(g, x, y, k * .26, k * .17, pale); blob(g, x + k * .24, y - k * .12, k * .11, k * .1, pale); blob(g, x + k * .27, y - k * .14, k * .02, k * .02, "#1d1f22"); line(g, [[x - k * .24, y], [x - k * .4, y - k * .05], [x - k * .36, y - k * .22]], pale, k * .05); for (const s of [-.12, .1]) line(g, [[x + k * s, y + k * .12], [x + k * s, y + k * .2], [x + k * s, y + k * .28]], pale, k * .05); };
   const poster = heap(), hang = (words, w0, h0, PX, k, what, glow = 1) => { const [c, g] = canvas(w0, h0), rows = []; fill(g, w0, h0, "#888"); let y = 0; for (const q of [...words].sort((a, b) => b.h - a.h)) { const w = Math.round(q.w * PX), h = Math.round(q.h * PX); let r = rows.find(r => r.x + w + 4 <= w0 && h <= r.h); if (!r) { r = { x: 2, y: y + 2, h }; y += h + 4; rows.push(r); } g.save(); g.translate(r.x, r.y); g.beginPath(); g.rect(-1, -1, w + 2, h + 2); g.clip(); (DRAW[q.key] || (q.key[0] === "#" ? card(q.key) : panel(q.key)))(g, w, h); g.restore(); q.at = [r.x / w0, 1 - (r.y + h) / h0, (r.x + w) / w0, 1 - r.y / h0]; r.x += w + 4; } if (y > h0) console.warn(`Inverloch: ${what} don't fit their sheet`);
-    for (const q of words) { const e = p => q.a[0] === q.b[0] ? [p[0] + q.off, p[1]] : [p[0], p[1] + q.off], [s0, t0, s1, t1] = q.at; quad(X(...e(q.a), q.h0), X(...e(q.b), q.h0), X(...e(q.b), q.h1), X(...e(q.a), q.h1), rgb(0xffffff, q.glow ?? glow), k); k.U.push(s0, t0, s1, t0, s1, t1, s0, t0, s1, t1, s0, t1); } k.map = c; };
+    for (const q of words) { const e = p => q.a[0] === q.b[0] ? [p[0] + q.off, p[1]] : [p[0], p[1] + q.off], [s0, t0, s1, t1] = q.at; quad(X(...e(q.a), q.h0), X(...e(q.b), q.h0), X(...e(q.b), q.h1), X(...e(q.a), q.h1), rgb(0xffffff, q.glow ?? glow), k); k.U.push(s0, t0, s1, t0, s1, t1, s0, t0, s1, t1, s0, t1); } k.full = c; const [f, d] = canvas(w0 / 4, h0 / 4); d.imageSmoothingQuality = "high"; d.drawImage(c, 0, 0, w0 / 4, h0 / 4); k.map = f; };
   { const words = [], board = (a, b, h0, h1, key, off = .03) => words.push({ a, b, h0, h1, key, off, w: Math.hypot(b[0] - a[0], b[1] - a[1]), h: h1 - h0 }), { u1, v1 } = TOILETS;
     // (a, then b, going left to right as you face it: from the east along the north side, from the south on the plaza side)
     for (const [a, b, h0, h1, key] of ART) board([a, 0], [b, 0], h0, h1, key); board([7.9, v1], [4.27, v1], .8, 3.28, "big"); ["#5b3f8c", "#3f9a55", "#37a0c4", "#e6a9b5"].forEach((c, i) => board([3.35 - i * .82, v1], [2.68 - i * .82, v1], 2.55, 3.2, c)); board([0, -.75], [0, -.25], 1.75, 2.35, "#c5303a"); board([0, -1.2], [0, -.3], 4.3, 4.9, "victoria", .05); board([BLOCK.e, BLOCK.s], [BLOCK.e, BLOCK.n], -.35, .66, "front", .02); words.at(-1).glow = 1.8; board([-37.9, 9.65], [-37.9, 2.7], .05, 1.4, "scribble", -.02);
@@ -211,6 +228,6 @@ export function installSkatePark(THREE, T, m, { grid, asphalt } = {}) {
   const matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], made = (k, more) => ({ positions: new Float32Array(k.P), colors: new Float32Array(k.C), ...(k.U.length ? { uvs: new Float32Array(k.U) } : {}), roughness: .88, doubleSide: true, matrix, ...more });
   const parts = [made(solid), made(stone, { map: concrete(), roughness: .94 }), made(brick, { map: courses() }), made(iron, { map: ribs(), roughness: .75 }), made(signs, { map: signs.map }), made(poster, { map: poster.map }), made(mesh, { map: wire(), onMesh: M => { const t = M.material; if (t) { t.alphaTest = .3; t.transparent = false; t.needsUpdate = true; } M.castShadow = false; } }),
     { positions: new Float32Array(sand), color: rgb(0xc9c0ae), roughness: .97, doubleSide: true, matrix }, { positions: new Float32Array(tar), color: rgb(0x6d6e6d), roughness: .95, doubleSide: true, matrix, onMesh: asphalt }];
-  m.addParts(parts);
-  return { base, topAt, heightAt: over, triangles: (solid.P.length + stone.P.length + brick.P.length + iron.P.length + signs.P.length + poster.P.length + mesh.P.length + sand.length + tar.length) / 9 };
+  m.addParts(parts); const frame = nearPictures([[signs.map, signs.full], [poster.map, poster.full]], base, fly);
+  return { frame: () => frame(T.pair?.cur || m), base, topAt, heightAt: over, triangles: (solid.P.length + stone.P.length + brick.P.length + iron.P.length + signs.P.length + poster.P.length + mesh.P.length + sand.length + tar.length) / 9 };
 }

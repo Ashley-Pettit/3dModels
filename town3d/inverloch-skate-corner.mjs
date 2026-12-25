@@ -4,7 +4,7 @@
 //
 // From Rod's 11 photos of 18 December 2026: where he stood for each was worked out together with where everything is, and most of it came out within 5 cm. The letters on the signs are
 // plain ones, with no council badge, phone numbers or graffiti. The bushes and the shed are where the photos have them; how the fence goes on past the photos is a guess.
-import { AWNING, BAY, BLOCK, SIDE, STREET, at, baseOf, uv, wayOut } from "./inverloch-skate-park.mjs?v=4";
+import { AWNING, BAY, BLOCK, SIDE, STREET, at, baseOf, uv, wayOut } from "./inverloch-skate-park.mjs?v=5";
 
 const NAVY = "#1f3a63", WHITE = "#f3f4f2", MAUVE = 0x93837c, FRAME = 0x83736c, TAN = 0xb99d72, STEEL = 0x98a0a3, CONCRETE = 0x7d786d;
 // the doors along the wall: from, to (north, metres), what kind. And the gates folded back against it

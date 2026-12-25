@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ART, AWNING, FLOOR, HALL, RAMPS, SERVICES, SOLID, STREET, TOILETS, WALK, at, clearings, installSkatePark, uv } from "../town3d/inverloch-skate-park.mjs";
+import { ART, AWNING, FAR, NEAR, away, nearPictures, FLOOR, HALL, RAMPS, SERVICES, SOLID, STREET, TOILETS, WALK, at, clearings, installSkatePark, uv } from "../town3d/inverloch-skate-park.mjs";
 import { uv as court } from "../town3d/inverloch-netball.mjs";
 
 const root = new URL("../", import.meta.url), read = p => readFileSync(new URL(p, root), "utf8"), app = read("app.html"), model = read("town3d/inverloch-model-v78-13cee243.js");
@@ -55,3 +55,16 @@ test("every piece the town waits for lines up with the name it's given", () => {
   const waits = m[1].split(", "), names = m[2].split(", "); assert.equal(waits.length, names.length); assert.equal(names[waits.indexOf("skating")], "skateAsset");
   for (const name of names) assert.ok(!app.slice(app.indexOf("const skating"), m.index).includes(name), name + " is used before it's here");
 });
+
+// ---- the big pictures only when you're near (Ash, 25 December 2026: "lower load range")
+test("the full pictures go on near by, one at a time and never under a thumb, and are let go further off", () => {
+  class Source { constructor(data) { this.data = data; } } class Texture { constructor(image) { this.source = new Source(image); this.gone = 0; } get image() { return this.source.data; } clone() { const t = new Texture(); t.source = this.source; return t; } dispose() { this.gone++; } }
+  const list = [["s1", "f1"], ["s2", "f2"]].map(p => p.map(name => ({ name }))), scene = () => ({ children: [{ name: "guest", children: [...list.map(([s]) => ({ material: { map: new Texture(s) } })), { material: { map: new Texture({}) } }, { material: {} }] }, { name: "life", children: [] }] });
+  let t = 1e6, held = false; const real = performance.now, F = { pos: { x: 0, y: 17, z: 0 }, touches: new Map(), joys: [{ held: () => held }] }; performance.now = () => t;
+  try { let S = scene(); const frame = nearPictures(list, 16, () => F), go = () => { t += 1000; for (let i = 0; i < 15; i++) frame({ insides: () => ({ scene: S }) }); return S.children[0].children.slice(0, 2).map(o => o.material.map.image.name).join(); }, stand = d => { [F.pos.x, F.pos.z] = at(26 + d, 0); };
+    stand(FAR + 5); assert.equal(go(), "s1,s2"); stand(NEAR - 5); held = true; assert.equal(go(), "s1,s2", "a thumb on a stick"); held = false; F.touches.set(1, {}); assert.equal(go(), "s1,s2", "a finger on the view"); F.touches.clear();
+    assert.equal(go(), "f1,s2", "one at a time"); assert.equal(go(), "f1,f2"); const big = S.children[0].children.slice(0, 2).map(o => o.material.map); stand((NEAR + FAR) / 2); assert.equal(go(), "f1,f2", "not to and fro on the line");
+    stand(FAR + 5); held = true; assert.equal(go(), "f1,f2"); held = false; assert.equal(go(), "s1,f2"); assert.equal(go(), "s1,s2"); assert.deepEqual(big.map(b => b.gone), [1, 1], "let go");
+    stand(0); go(); go(); S = scene(); assert.equal(go(), "f1,s2", "another model's own"); F.pos.y = 200; go(); assert.equal(go(), "s1,s2", "and from high up"); } finally { performance.now = real; } });
+test("every wall with a picture is inside what counts as near, and the shops are not", () => { const from = (u, v) => { const [x, z] = at(u, v); return away(x, 17, z, 16); }; for (const [a, b] of WALK) for (const v of [a, b]) assert.equal(from(HALL.u0, v), 0); for (const [a, b] of ART) for (const u of [a, b]) assert.equal(from(u, 0), 0);
+  for (const [x, z] of [[-100, -342], [-160, -346], [-46, -300]]) assert.ok(away(x, 20, z, 16) > NEAR, `${x} ${z}: ${away(x, 20, z, 16)}`); assert.match(app, /T\.skatePark\?\.frame\?\.\(\)/); assert.match(app, /fly: \(\) => BS\.fly \}\); \} catch \(e\) \{ console\.warn\("Inverloch: the skate park/); });

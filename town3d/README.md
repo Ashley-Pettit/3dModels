@@ -5348,6 +5348,15 @@ The last of the four, and **the likeliest to upset the sticks**: Moorooka's pack
 
 Test: `tools/test-inverloch-pack.mjs`.
 
+## Inverloch: the skate park's big pictures only when you're near (25 December 2026)
+
+Ash: "The skate park's murals and heritage walk use 22 MB of that, even when you're at the shops. - lower load range". `nearPictures` in `inverloch-skate-park.mjs`: the walls have a copy a quarter the size each way, and the full picture
+goes on within 60 m (`NEAR`) and is let go past 100 (`FAR`). Pictures on the graphics chip from the shops, at Medium: 223 MB before, 203 now.
+
+- **It uploads pictures mid-game, which is the first suspect for the stick dropping (14 December).** So: one at a time, never with a thumb on a stick or a finger on the view, nothing fetched or decoded, no new shader. With a thumb held all the way in
+  it stays the small copy, which looks the same from about 10 m. **On Ash's iPhone by itself first. If the stick drops round the skate park, take this out.**
+- The full pictures still wait on the page, as they did. It's the graphics chip's memory that's saved.
+
 ## Inverloch: the wheelie bins (24 December 2026)
 
 Ash: "Check the bin colours are correct for Inverloch", "Also bins are inside the concrete in places". Bass Coast Shire has three: dark green with a red lid (landfill), a yellow lid (recycling) and a green lid (food and
