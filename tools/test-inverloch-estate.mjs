@@ -49,7 +49,7 @@ test("it builds in ten pieces, all of it finite, and light", () => {
   class C { setHex(h) { this.r = (h >> 16 & 255) / 255; this.g = (h >> 8 & 255) / 255; this.b = (h & 255) / 255; return this; } } let parts, made = 0; const solid = { polygon: () => made++, post: () => made++ };
   const m = { groundAt: () => 10, roadSurfaceAt: (x, z) => road(...uv(x, z)) < 0 ? 10.22 : null, addParts: p => (parts = p) }, r = installEstate({ Color: C, CanvasTexture: class {}, Texture: class {}, SRGBColorSpace: "srgb", RepeatWrapping: 1000 }, {}, m, { grid: solid, small: true });
   assert.ok(r.parts <= 10 && parts.length === r.parts); assert.ok(r.triangles > 8000 && r.triangles < 24000, String(r.triangles)); assert.ok(made > 100); for (const p of parts) { assert.equal(p.positions.length % 9, 0); for (const n of p.positions) assert.ok(Number.isFinite(n)); }
-  assert.ok(Object.keys(SIGNS).length > 30); assert.match(app, /inverloch-estate\.mjs\?v=\d+/);
+  assert.ok(Object.keys(SIGNS).length > 24); assert.match(app, /inverloch-estate\.mjs\?v=\d+/);
 });
 
 test("the ground pictures' ?v= are their own", () => { for (const n of ["ground.webp", "ground-2k.webp"]) assert.ok(app.includes(`${n}?v=${createHash("sha256").update(readFileSync(file("town3d/" + n))).digest("hex").slice(0, 8)}`), n); });

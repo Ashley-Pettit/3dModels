@@ -16,7 +16,8 @@ const land = (u, v) => 25.05 + (u - 11) * .05 + (386 - v) * .022;
 
 test("it's on the estate's own grid, and the estate leaves these three to it", () => {
   for (const p of [[11, 386.1], [29.5, 382.4]]) assert.ok(Math.hypot(...at(...p).map((q, i) => q - estate.at(...p)[i])) < 1e-9); for (const [k, r] of [["post", PO], ["laAuto", LA], ["bikes54", BIKES]]) { assert.ok(estate.SHEDS[k].own, k); assert.deepEqual(estate.SHEDS[k].r, r); }
-  assert.equal(Object.values(estate.SHEDS).filter(s => s.own).length, 3); assert.ok(!("post" in estate.SIGNS) && !("la" in estate.SIGNS));
+  assert.deepEqual(Object.keys(estate.SHEDS).filter(k => estate.SHEDS[k].own).sort(), ["bikes54", "gymFront", "laAuto", "lots25", "post", "self15", "yamaha"]);  // (the other four are inverloch-bear-street.mjs's)
+  assert.ok(!("post" in estate.SIGNS) && !("la" in estate.SIGNS));
 });
 
 test("it's all off the streets, and nothing stands in anything else", () => {
