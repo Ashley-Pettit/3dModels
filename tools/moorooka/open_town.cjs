@@ -16,7 +16,7 @@ exports.open = async (base = "http://localhost:8765/3dModels", { quality = "medi
   await c.addInitScript(quality => { const raf = window.requestAnimationFrame.bind(window), q = []; window.requestAnimationFrame = f => window.__hold ? (q.push(f), q.length) : raf(f); window.__let = (n = 1) => { const t = performance.now(); for (let i = 0; i < n; i++) for (const f of q.splice(0)) f(t + i * 16); };
     window.WebSocket = class { constructor() { throw new Error("no sockets"); } }; try { for (const [k, v] of [["an-player", "Tom"], ["an-player-asked", "1"], ["an-tut", "offered"], ["an3d-ctl", "gmaps"], ["an3d-moo", JSON.stringify({ gv: 2, lock: quality })]]) localStorage.setItem(k, v); } catch {} }, quality);
   const page = await c.newPage(); page.setDefaultTimeout(900000); page.on("pageerror", e => console.warn("page error:", String(e).slice(0, 200)));
-  await page.goto(`${base}/moorooka/explore/`, { waitUntil: "domcontentloaded" }); await page.waitForFunction(() => window.BS && BS.town?.model && BS.fly && !document.querySelector(".ex-load"), null, { polling: 1000 });
+  await page.goto(`${base}/moorooka/explore/`, { waitUntil: "domcontentloaded" }); await page.waitForFunction(() => window.BS && BS.town?.on && BS.town.model && BS.fly && !document.querySelector(".ex-load"), null, { polling: 1000 });
   await page.waitForTimeout(4000); await page.evaluate(() => { window.__hold = true; }); return { page, close: () => browser.close() }; };
 
 // In the page: how near anything drawn is to each place you'd stand, from shin to head height (30 cm to 1.75 m), and what it is. The ground, water, sky and paint don't count,

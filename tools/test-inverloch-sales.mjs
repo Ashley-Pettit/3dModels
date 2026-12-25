@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { AGENCIES, BOARD, CLOSE, CONTACTS, OWN, ways, DECLARE, FREE, LOOKS, SHEET, TO, bandAt, boards, email, hit, look, missing, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
+import { AGENCIES, BOARD, CLOSE, CONTACTS, OWN, ways, DECLARE, FREE, LOOKS, SHEET, TO, bandAt, boards, email, hit, key, look, looksIn, missing, near, number, old, pins, read, site, when } from "../town3d/inverloch-sales.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), raw = text("town3d/inverloch-sales.json"), file = JSON.parse(raw), list = read(file), app = text("app.html"), town = JSON.parse(text("town3d/town.json"));
 
@@ -57,8 +57,8 @@ test("every listing says who it's with, and its sign and its pin are in that age
   for (const [host, who] of [["raywhiteinverloch.com.au", "Ray White"], ["barryplant.com.au", "Barry Plant"], ["leoedwards.agentlive.com.au", "@realty"], ["stockdaleleggo.com.au", "Stockdale & Leggo"], ["homesacreage.com.au", "Homes & Acreage"]]) for (const s of list) if (site(s.link) === host) assert.equal(s.agency, who, s.address);
   assert.ok(new Set(list.map(look)).size >= 6); assert.ok(!list.some(s => look(s) === LOOKS.ours), "one's still pink");
   // each band has its own place on the drawing, clear of the picture under the first and of the plain white the rest of the board uses
-  const at = Object.values(LOOKS).map(bandAt); assert.equal(new Set(at.map(String)).size, at.length); for (const [x, y] of at) { assert.ok(x + SHEET.band[0] <= SHEET.w && y + SHEET.band[1] < 170); assert.ok(y === 0 || x >= SHEET.art[0]); }
-  const y0 = list.map(() => 0), b = boards(list, y0), each = b.uvs.length / list.length; list.forEach((s, i) => { const [x, y] = bandAt(look(s)), u = b.uvs.slice(i * each, i * each + 12), U = u.filter((_, k) => !(k % 2)).map(v => v * SHEET.w), V = u.filter((_, k) => k % 2).map(v => (1 - v) * SHEET.h); assert.ok(Math.min(...U) >= x && Math.max(...U) <= x + 256 && Math.min(...V) >= y && Math.max(...V) <= y + 74, s.address); });
+  const used = looksIn(list), at = used.map((_, i) => bandAt(i, list.length)); assert.equal(key(list), "yellow is Ray White, red Stockdale & Leggo, dark blue Barry Plant, light blue @realty, black the smaller agencies and green a sale by the owner"); assert.equal(new Set(at.map(String)).size, at.length); for (const [x, y] of at) { assert.ok(x + SHEET.band[0] <= SHEET.w && y + SHEET.band[1] < 170); assert.ok(y === 0 || x >= SHEET.art[0]); }
+  const y0 = list.map(() => 0), b = boards(list, y0), each = b.uvs.length / list.length; list.forEach((s, i) => { const [x, y] = bandAt(used.indexOf(look(s)), list.length), u = b.uvs.slice(i * each, i * each + 12), U = u.filter((_, k) => !(k % 2)).map(v => v * SHEET.w), V = u.filter((_, k) => k % 2).map(v => (1 - v) * SHEET.h); assert.ok(Math.min(...U) >= x && Math.max(...U) <= x + 256 && Math.min(...V) >= y && Math.max(...V) <= y + 74, s.address); });
   const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); for (const [k, L] of Object.entries(LOOKS)) { const [a, c] = [lum(L.c), lum(L.ink)].sort((p, q) => q - p); assert.ok((a + .05) / (c + .05) > 4, `${k}: its words are hard to read`); }
 });
 test("two pins that overlap never have their tops in the same space", () => { for (const r of [2.2, 8, 30, 100]) { const { tops } = pins(list, list.map(() => 10), r); list.forEach((s, i) => { for (let j = 0; j < i; j++) if (Math.hypot(list[j].x - s.x, list[j].z - s.z) < r * 2) assert.ok(Math.abs(tops[i] - tops[j]) >= r * .099, `${s.address} and ${list[j].address}, ${r} m`); }); assert.ok(Math.max(...tops) < 10 + Math.max(9, r * 2.4) * 3, `${r}: ${Math.max(...tops)}`); } });
