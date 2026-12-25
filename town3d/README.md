@@ -7346,3 +7346,31 @@ inlet was a flat grey basin with a few smooth lumps in it.
 
 If a stick drops in Inverloch and not in the other towns, take out in this order: `T.estuary` (one line in `app.html`), then `apply_inlet`'s sand (the block after "sand the tide covers and leaves").
 Neither listens to anything or changes the page, and neither is confirmed on Ash's iPhone yet.
+
+## Inverloch: the RACV's tennis courts and grounds, and the tennis club (26 December 2026)
+
+Ash: "Tennis courts are RACV are bad" (the RACV resort's). They were white lines on a blurred patch of the photo from the air, over land that fell 2.9 m from one corner to the other, so the lines and nets ran up and down
+with it, and nothing stood round them. The tennis club off Pier Road was the same, six times over, so that's done as well.
+
+- **`inverloch-tennis.mjs`** draws both. It's a place on Rod's list (`inverloch-rods-list.mjs`), so it shares that list's pictures and patterns and adds no draws. Lines and nets are the size the rules lay down, the
+  lines 2 cm wider so a phone can show them.
+  - The resort: two pale green courts on one slab, black chain wire round it, the low stone wall that holds up the car park, the cream wall that hides the plant, a shelter, two tables on the sand and the trees. You go in
+    by the gate on the far side from the cars.
+  - The club: four courts and two, grey on mint, 14 lights, INVERLOCH in white on the green, the clubhouse with its verandah (the town had a red-roofed box there), the shade sails, the practice wall and the car park.
+- **Level ground** (`tools/ground/inverloch/court_level.py`): a finer piece of ground under each, dead flat out past the fence, then a bank to the town's own land. It's a patch on the model, in the page's copy and the
+  worker's, as the skate park's is: **run both tools again after a rebuild of the model.** `level` in the module and `SITES` in the tool are the same numbers, and the test holds them together. A point every 2.5 m, not 1.25:
+  everything laid on it is cut at every point, so the finer one cost 50,000 more triangles for the same flat court.
+- **`town.json`**: the eight pitches are `court` now, not `tennis`, which the model draws nothing for. If `inverloch-tennis.mjs` can't load there are no lines or nets, only grass.
+- **The resort's road:** its loop road (`roads` 214 to 219) was 2.8 m of pale concrete, like a house's driveway. It's sealed and 5.5 m wide, as the satellite picture has it. The roundabout by the courts is red clay
+  paving round a bed of shrubs, with a kerb. (Its `2` flag is off: with it on, the model stands a green cone in the middle.)
+- **The resort's grounds:**
+  - The lawn along its sea side was one flat bright green shape with the path through the middle. It's the town's mown grass now, up to the glass. The path (`roads` 419) ran within a step of the building's corner; it's
+    where the satellite picture has it, up to 3 m further out.
+  - A planted bed below the rooms at the north end, and the rest of the grass a dry December's, where it was the blurred photo. Its edges are under the roads, the paths and the buildings.
+  - The boardwalk down from the recreation centre (`roads` 418) went through the hill for 5 m. It lies on the ground now.
+- **Car parks** (`tools/inverloch/lots.py`): the edge of the resort's east one by the courts was 5 m too far over, up against them. The club's was sandy gravel with a square outline; it's plain asphalt, the shape it is,
+  with the cars nosed up to a log.
+- **From:** Google's satellite pictures of 2026 for where things are (good to half a metre or so, a metre or two at the front of the resort), the resort's own photo of its courts and the club's photo from a drone for what
+  they look like. All looked at only; none of them is in here. **Guessed:** every height, the clubhouse's doors and windows, the gates, what the resort's shelter is, the plants in the beds, and the board on the clubhouse,
+  which has only the club's name on it.
+- 15,000 triangles (12,300 on a phone), with nothing loaded, drawn or listened for once you're playing. Tests: `tools/test-inverloch-tennis.mjs`. **Not looked at on his iPhone yet.**
