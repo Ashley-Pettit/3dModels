@@ -1,0 +1,5 @@
+18:36:11.329 session, iOS 27.2 safari
+18:36:36.139 == hand {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,714],"move":[18,557,135,135],"look":[249,557,135,135]}
+18:36:43.719   page starts at [ 0, 62 ] screen 402 874
+18:36:51.870    kept {"h":"hand","mode":"safari","where":"hand","up":1,"x":60,"name":"still","saw":false,"taken":[],"after":null,"together":0,"left":null,"nav":[],"err":null}
+18:37:00.769    TAKEN {"h":"hand","mode":"safari","where":"hand","up":1,"x":342,"name":"still","saw":false,"taken":["move"],"after":265,"together":1,"left":0,"nav":[],"err":null}
