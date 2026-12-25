@@ -219,10 +219,13 @@ const CSS = `
 .bs-shop .go { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .bs-shop .go a { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .bs-shop .go a.call { flex-basis: 100%; border-color: #fff; background: #fff; color: #101820; }
+.bs-shop a.book { display: flex; flex-direction: column; gap: 2px; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #ffd257; color: #101820; text-decoration: none; } .bs-shop a.book b { font-weight: 800; } .bs-shop a.book span { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .bs-shop dl + dl { padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
 .bs-shop .ck { margin: 10px 0 0; color: #c9d3de; font-size: 0.8rem; }
 .bs-shop a:focus-visible, .bs-shop button:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
 @media (max-height: 520px) { .bs-shop { top: calc(54px + env(safe-area-inset-top)); width: min(340px, calc(100% - 330px)); min-width: 260px; max-height: calc(100% - 66px - env(safe-area-inset-top)); } }`;
+// somewhere that takes bookings for a table, by what it is: restaurants, pubs and bistros, and places that do dinner. Not takeaways, bottle shops or cafes that are only a cafe
+export const books = s => /restaurant|bistro|\bpub\b|dinner|share plates|wine bar|pizza and pasta/i.test(s.k || "") && !/takeaway|van\b|^arcade/i.test(s.k || "");
 export const tel = p => { const d = p.replace(/\D/g, ""); return "tel:" + (d.startsWith("1300") ? d : "+61" + d.slice(1)); };
 const list = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walks you there, as anywhere
@@ -243,6 +246,8 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
     if (st.text) all.push(el("p", "now" + (st.open === true ? " yes" : st.open === false ? " no" : ""), st.text));
     const go = el("div", "go"); if (s.p) go.append(link("call", `Call ${s.p}`, tel(s.p)));  // (up here, so they're on the screen however much there is to read)
     go.append(link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${s.n}, ${s.a.replace(/^Shops? .*?, /, "").replace(/ \(.*?\)/g, "")}, ${s.post || town.post}`))); if (s.w) go.append(link("", "Website", s.w)); all.push(go);
+    // (somewhere you'd book a table: its own website, or its phone if it hasn't one. Ash, 25 December 2026: "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked")
+    if (books(s) && (s.w || s.p)) { const b = link("book", "", s.w || tel(s.p)); b.append(el("b", "", "Want to make a booking in real life?"), el("span", "", s.w ? "Go to their website" : `Call ${s.p}`)); if (s.w) { b.target = "_blank"; b.rel = "noopener"; } all.push(b); }
     for (const rows of [hours(s, at, town), sp.days]) if (rows.length) { const dl = el("dl"); for (const [a, b] of rows) dl.append(el("dt", "", a), el("dd", "", b)); all.push(dl); }
     if (sp.unknown.length) all.push(el("p", "say", `No hours given for ${list(sp.unknown)}. ${s.p ? "Ring first." : "Check first."}`));
     if (s.t) all.push(el("p", "say", s.t));
