@@ -13459,7 +13459,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=59f7af96", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=116", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=0e1326a9", "height.png?v=368a72ad", "ground.webp?v=3fe92527"], ground1k: "ground-1k.webp?v=c2176a6b", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -31263,10 +31263,10 @@ const handle = async (m, post) => {
     { N: [-199.2, -257.5], S: [-205.1, -251.1], f: ["s", "#dcd6c4", 1.9, "#5a564f", 0.45] },
     { N: [-205.1, -251.1], S: [-201.2, -245.0], f: ["s", "#dcd6c4", 1.9, "#5a564f", 0.45] },
     { N: [-201.2, -245.0], S: [-192.7, -250.6], f: ["s", "#dcd6c4", 1.9, "#8a5a44", 0.6] },
-    { N: [-98.5, -282.8], S: [-110.2, -275.3], f: ["s", "#566d88", 1.8] },  // between the two yards behind 148 to 160
+    { N: [-98.3, -283.15], S: [-110.2, -275.6], f: ["s", "#566d88", 1.8] },  // between the two yards behind 148 to 160
     { N: [-194.6, -480.45], S: [-157.8, -487.45], f: ["s", "#8d8072", 1.7] },  // between 102 and 106 Beaudesert Road, and between 106 and 108: palings
     { N: [-191.9, -465.6], S: [-155.2, -472.6], f: ["s", "#8d8072", 1.7] },
-    { N: [-130.6, -133.9], S: [-125.4, -126.1], f: ["t", "#c4c8c9", 1.7], c: [[0.3, 5.2]] },  // behind the Willow Hotel: its bar fence, with the gate open
+    { N: [-130.6, -133.9], S: [-125.4, -126.1], f: ["t", "#c4c8c9", 1.7], from: 5.2 },  // behind the Willow Hotel: its bar fence, with the gate open
     { N: [-885.4, -378.4], S: [-881.6, -386.6], f: ["t", "#23262a", 1.8] },  // between Liberty and the storage place, off Dexter Street
     { N: [-910.19, -307.16], S: [-898.79, -299.66], f: ["s", "#e3e1da", 0.6] },  // Liberty's low white walls by Michlin Street, either side of the steps
     { N: [-914.07, -311.96], S: [-912.02, -310.46], f: ["s", "#e3e1da", 0.6] },

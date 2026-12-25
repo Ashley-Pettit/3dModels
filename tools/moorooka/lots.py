@@ -153,16 +153,16 @@ def bays(r):
     return out
 
 
-def lot(name, source, at, rows, kerbs=(), beds=(), strokes=(), gold=(), shapes=(), slabs=(), tar=(), hedges=(), canopy=None, ways=(), sweep=(), solid=(), clear=5.8):
+def lot(name, source, at, rows, kerbs=(), beds=(), strokes=(), gold=(), shapes=(), slabs=(), tar=(), hedges=(), canopy=None, ways=(), sweep=(), solid=(), clear=5.8, tight=1.05):
     """source: what it's laid out from. at: its middle. kerbs: [points (x, z, corner radius), what's behind it, a point on the driving side if both sides are sealed].
     beds: gardens (bed()). strokes: painted lines [a, b, width], and gold the same in yellow. shapes: arrows' heads. slabs: concrete laid on the ground: a yard, or a crossing over the verge as
     far as the back of the road's kerb (then put it in LAID, in kerb_drops.py, which lowers the kerb). tar: bitumen laid the same way, over grass that isn't there. Concrete that touches is one
     sheet, and goes round a servo's pad; what's under a garden or a building isn't laid. hedges: clipped ones [width, height, points], on a garden or the ground. canopy: a servo's outline, whose
     pad the model lays. ways: a point in the street outside each way in. sweep: the ground to clear of badly parked cars. solid: walls the survey doesn't have. clear: metres to drive in behind a
-    bay. Fences round it go in MOO_LITE (app.html), with the town's others"""
+    bay. tight: how far the middle of a car keeps from anything on its way to one. Fences round it go in MOO_LITE (app.html), with the town's others"""
     LOTS.append(dict(name=name, source=source, at=at, rows=list(rows), kerbs=[list(k) + [None] * (3 - len(k)) for k in kerbs], beds=[dict(b) for b in beds], strokes=[list(q) for q in strokes], gold=[list(q) for q in gold],
                      shapes=[list(q) for q in shapes], slabs=[list(q) for q in slabs], tar=[list(q) for q in tar], hedges=[list(h) for h in hedges], canopy=canopy, ways=list(ways), sweep=Polygon([p[:2] for p in sweep]).buffer(0),
-                     solid=[Polygon(p) for p in solid], clear=clear))
+                     solid=[Polygon(p) for p in solid], clear=clear, tight=tight))
 
 
 def rounded(pts, closed):
@@ -292,10 +292,10 @@ E8 = Frame((-152.45, -464.9), (-151.98, -462.4), (-156, -463))  # and its back o
 N2 = Frame((-172.2, -499.3), (-161.6, -500.7), (-168, -494))  # the accountants' north side
 F6 = Frame((-195.3, -480.32), (-192.47, -465.49), (-180, -475))  # the dentist's front, as in MOO_LITE
 lot("102 to 108 Beaudesert Road", "picture", (-170, -480),
-    [row(D6, 1.6, 0, 5.3, 6, w=2.4, fill=.35), row(A6, 0, 0, 5.3, 1, w=2.55, accessible=(0,)), row(A6, -2.2, 0, 3.9, 1, w=2.05, hatch=(0,), gold=True), row(V8, 0, 0, 5, 1, marked=False, fill=1), row(E8, 0, .2, 5.1, 1, w=2.5, marked=False, fill=1), row(N2, 0, 0, 2.4, 2, w=5.2, along=True, marked=False, fill=.5)],
+    [row(D6, 1.6, 0, 5.3, 6, w=2.4, fill=.35), row(A6, 0, 0, 5.3, 1, w=2.55, accessible=(0,)), row(A6, -2.2, 0, 3.9, 1, w=2.05, hatch=(0,), gold=True), row(V8, 0, 0, 5, 1, marked=False, fill=1), row(E8, 0, .2, 5.1, 1, w=2.5, marked=False, fill=1), row(N2, 5.6, 0, 2.4, 1, w=5.2, along=True, marked=False, fill=1)],
     gold=[[D6(1.5, 5.95), D6(16.1, 5.95), .9], [(-186.1, -475.4), (-186.25, -478.4), .12], [(-186.2, -478.5), (-180.3, -479.45), .12]],
-    hedges=[[.8, 1.7, [D6(.4, -.6), D6(16.6, -.6)]], [1.5, 1.7, [D6(-.2, 12.3), D6(16.6, 12.3)]], [1.2, 1.6, [D6(17.7, 10.6), D6(17.7, 1.0)]]],
-    slabs=[[F6(-.2, -1.25), F6(-.8, -3.76), F6(4.8, -3.76), F6(4.2, -1.25)], [D6(-1.0, -.15), D6(16.95, -.15), D6(16.95, 11.3), D6(-.2, 11.3), D6(-1.6, 9.4), D6(-1.6, 1.4)], [(-168.1, -455.05), (-163.4, -455.85), (-163.6, -457.4), (-168.0, -457.6)]],
+    hedges=[[.8, 1.7, [D6(.4, -.6), D6(16.6, -.6)]], [1.5, 1.7, [D6(3.4, 12.25), D6(16.9, 12.5)]], [1.2, 1.6, [D6(17.7, 10.6), D6(17.7, 1.0)]]],
+    slabs=[[F6(-.2, -1.25), F6(-.8, -3.76), F6(4.8, -3.76), F6(4.2, -1.25)], [D6(-1.0, -.15), D6(16.95, -.15), D6(16.95, 11.3), D6(-.2, 11.3), D6(-1.6, 9.4), D6(-1.6, 1.4)], [(-168.3, -454.0), (-163.2, -454.85), (-163.6, -457.4), (-168.0, -457.6)]],
     ways=[(-205, -496.5), (-202.5, -478.8), (-164.6, -449.5)], sweep=[(-158.4, -501.6), (-178.6, -498.4), (-179.2, -500.6), (-196.4, -498), (-197.4, -481), (-192.9, -456), (-168.2, -457), (-150.4, -457.6), (-155.8, -487.8)])
 
 # ---- the chemist's, 114 to 120 Beaudesert Road. From Google's view from straight above (marked 2026, with no date for when it was
@@ -338,13 +338,13 @@ lot("The ward office, 122 Beaudesert Road", "picture", (-165, -371),
 # ---- behind 148 to 160 Beaudesert Road, off Wall Street. From above, and Street View (May 2024: nothing newer). Two yards with a steel fence between them. The south one's concrete, with two slanted
 # bays along the wall and room by them (three lines can be seen; how long they are is a guess, because the wall's shadow hides their ends). The north one's rough bitumen with nothing painted. The container and the
 # shed at its north end aren't drawn
-S8 = Frame((-106.8, -270.0), (-95.0, -277.3), (-105, -280))  # along the south wall from the corner, and out from it
+S8 = Frame((-106.8, -270.0), (-96.0, -277.0), (-105, -280))  # along the south wall from the corner, and out from it
 W8 = Frame((-109.2, -277.3), (-116.5, -288.1), (-105, -290))  # up the butcher's wall from the south
 lot("Behind 148 to 160 Beaudesert Road", "picture", (-106, -283),
-    [row(S8, .95, .2, 3.45, 2, w=3.7, lean=3.3, fill=.5, clear=2.6), row(W8, .7, 1.9, 6.9, 1, w=2.6, marked=False, fill=1), row(W8, 5.3, .7, 5.7, 1, w=2.6, marked=False, fill=1)],
-    gold=[[S8(1.2, 5.6), S8(12.6, 5.6), .12]],
-    slabs=[[(-110.25, -275.25), (-98.45, -282.75), (-94.95, -277.4), (-106.85, -269.9)]],
-    ways=[(-103, -297), (-92.6, -281)], sweep=[(-121, -295.5), (-111, -300), (-96, -277.5), (-106.8, -270), (-109, -277)],
+    [row(S8, .95, .6, 3.8, 2, w=3.7, lean=3.3, fill=.5, clear=2.1), row(W8, .7, 1.9, 6.9, 1, w=2.6, marked=False, fill=1), row(W8, 5.3, .7, 5.7, 1, w=2.6, marked=False, fill=1)],
+    gold=[[S8(1.2, 5.85), S8(12.4, 5.85), .12]],
+    slabs=[[(-110.4, -275.5), (-98.35, -283.05), (-94.95, -277.4), (-106.85, -269.9)]],
+    tight=.9, ways=[(-103, -297), (-92.6, -281)], sweep=[(-121, -295.5), (-111, -300), (-96, -277.5), (-106.8, -270), (-109, -277)],
     solid=[[(-121.1, -295.4), (-116.4, -288.3), (-133.9, -276.6), (-138.7, -283.7)], [(-116.5, -288.1), (-109.2, -277.3), (-126.6, -265.7), (-133.9, -276.5)],
            [(-110.7, -275.9), (-106.8, -270.0), (-122.5, -259.5), (-126.4, -265.4)], [(-96.0, -277.0), (-91.7, -270.4), (-118.0, -252.8), (-122.4, -259.4)]])
 
@@ -356,7 +356,7 @@ lot("Behind 182 to 190 Beaudesert Road", "picture", (-55, -226),
     kerbs=[([W9(28.0, 3.75), W9(28.0, 7.6)], "path", W9(26, 6))],
     beds=[bed(W9, [(-.1, -.05, .3), (27.95, -.05, .3), (27.95, 3.7, .2), (28.95, 3.7, .3), (28.95, -1.55, .6), (-.1, -1.5, .5)], 3, tufts=4)],
     hedges=[[1.3, 1.4, [W9(u - 1.1, -.85), W9(u + 1.1, -.85)]] for u in (4.5, 9.1, 14.3, 19.4, 25)] + [[1.3, 1.4, [W9(27.4, -.85), W9(28.7, -.85)]]],
-    slabs=[[(-58.7, -245.5), (-46.9, -243.75), (-46.2, -236.95), (-51.35, -238.0), (-56.6, -238.85), (-58.3, -239.2)]], tar=[[W9(.25, 9.0), W9(26.2, 9.3), W9(26.5, 11), W9(.1, 11.2)]],
+    slabs=[[(-60.0, -245.6), (-46.9, -243.75), (-46.2, -236.95), (-51.35, -238.0), (-56.6, -238.85), (-59.4, -239.4)]], tar=[[W9(.25, 9.0), W9(26.2, 9.3), W9(26.5, 11), W9(.1, 11.2)]],
     ways=[(-66, -240.6)], sweep=[(-55, -245.4), (-60.8, -213.4), (-61, -210.5), (-53.5, -210), (-45.5, -243)])
 
 # ---- Snap Fitness and the restaurant, off Mayfield Road. From above, and Street View (May 2024: nothing newer): five bays to the west kerb, four and the accessible one square to the gym's wall, six to
@@ -368,7 +368,7 @@ G6 = Frame((-30.6, -180.9), (-33.82, -164.8), (-40, -172))  # and down the kerb 
 R3 = Frame((-28.07, -176.1), (-13.7, -173.7), (-20, -180))  # along the restaurant's front from the west
 T9 = Frame((-40.1, -156.5), (-22.0, -153.4), (-30, -165))  # and along the south building
 lot("Snap Fitness and the restaurant, off Mayfield Road", "picture", (-37, -171),
-    [row(G1, 0, .15, 4.85, 5, w=[2.8, 2.5, 2.5, 2.6, 2.5], fill=.6), row(G9, 7.9, .5, 5.2, 4, w=[2.4, 2.45, 2.5, 2.4], fill=.75, clear=3), row(G9, 17.65, 2.7, 7.5, 1, w=2.9, accessible=(0,)), row(G6, 0, .15, 4.7, 6, w=[2.76, 2.63, 2.6, 2.55, 2.6, 3.25], skip=(0,), fill=.5, clear=3.8),
+    [row(G1, 0, .27, 4.95, 5, w=[2.8, 2.5, 2.5, 2.6, 2.5], fill=.6), row(G9, 7.9, .5, 5.2, 4, w=[2.4, 2.45, 2.5, 2.4], fill=.75, clear=2.9), row(G9, 17.65, 2.7, 7.5, 1, w=2.9, accessible=(0,)), row(G6, 0, .27, 4.82, 6, w=[2.76, 2.63, 2.6, 2.55, 2.6, 3.25], skip=(0,), fill=.5, clear=3.7),
      row(R3, 6.35, .3, 5.0, 3, w=[2.45, 2.55, 2.6], fill=.67), row(R3, .1, .25, 3.7, 1, w=6.1, hatch=(0,), gold=True), row(T9, 3.8, .15, 1.5, 1, w=6.2, hatch=(0,)), row(Frame((-29.1, -161.9), (-24.2, -161.5), (-27, -158)), 0, 0, 2.3, 1, w=4.9, along=True, marked=False, fill=1)],
     kerbs=[([(-46.65, -184.7), (-48.0, -176.6, 1), (-48.95, -171.3)], "path", (-42, -178)), ([(-30.45, -181.6), (-31.55, -175.9), (-32.75, -169.9), (-33.75, -164.9, 1), (-33.7, -163.5, 1), (-32.45, -161.7)], "path", (-40, -170))],
     strokes=[[(-32.15, -161.35), (-25.3, -155.0), .2]],
@@ -385,8 +385,8 @@ M2 = Frame((-192.3, -250.6), (-185.6, -240.2), (-196, -244))  # along the brick 
 ML = Frame((-196.0, -268.9), (-203.0, -272.15), (-197, -266))  # out from the first yard to Luxworth Street, and south across the way in
 lot("Behind Moorooka Mall, off Luxworth Street and Radburn Lane", "picture", (-191, -254),
     [row(M1, .1, .75, 5.6, 3, w=2.25, marked=False, fill=.67), row(M9, 8.2, 3.0, 5.4, 1, w=4.9, along=True, marked=False, fill=1), row(M2, 5.35, .95, 5.75, 1, w=2.3, marked=False, fill=1)],
-    strokes=[[M2(7.75, .3), M2(7.75, 5.2), .1]], gold=[[M2(4.65, 1.0), M2(4.65, 9.6), .1], [M2(5.15, 1.0), M2(5.15, 9.6), .1]],
-    slabs=[[ML(-.6, -2.0), ML(3.2, -2.0), ML(3.2, 2.0), ML(-.6, 2.2)], [ML(4.3, -2.0), ML(7.75, -2.0), ML(7.3, 2.0), ML(4.3, 2.0)], [(-201.0, -245.4), (-192.35, -251.05), (-185.55, -240.5), (-190.9, -237.2), (-192.9, -236.4), (-196.9, -242.7), (-200.2, -243.9)]],
+    strokes=[[M2(7.75, .3), M2(7.75, 5.2), .1]], gold=[[M2(4.65, 1.0), M2(4.65, 9.5), .1], [M2(5.15, 1.0), M2(5.15, 9.3), .1]],
+    slabs=[[ML(-.6, -2.0), ML(3.2, -2.0), ML(3.2, 2.0), ML(-.6, 2.2)], [ML(4.3, -2.0), ML(7.75, -2.0), ML(7.3, 2.0), ML(4.3, 2.0)], [(-201.0, -245.4), (-192.35, -251.05), (-185.55, -240.5), (-190.9, -237.2), (-192.5, -235.2), (-195.2, -239.5), (-196.1, -239.6), (-198.2, -241.1), (-200.7, -244.5)]],
     ways=[(-207.5, -274.3), (-201, -240)], sweep=[(-205.1, -251.1), (-199.2, -257.5), (-196.9, -265.9), (-191.8, -269.4), (-179.8, -259.8), (-192.3, -250.6), (-185.6, -240.2), (-192, -236), (-201.2, -245)],
     solid=[[(-185.6, -240.2), (-192.3, -250.6), (-168.0, -266.3), (-161.3, -255.9)], [(-167.5, -266.7), (-175.4, -279.0), (-179.7, -279), (-188.4, -273.4), (-191.8, -269.4), (-179.8, -260)], [(-185.4, -284.1), (-193.9, -272.5), (-193.7, -272.3), (-185.2, -284.0)]])
 
@@ -537,7 +537,7 @@ def work_out(L):
         no &= ~inside(whole.buffer(.3))  # (a crossing stops at the road's kerb: the dot of lawn left between them is no hedge)
     for g in [w for w, what in things if what != "somebody who stands there" and what != "the hotrod"] + beds + [Polygon(b["p"]) for _, b in spots]:
         no |= inside(g.buffer(.1))  # (so a fence is wider than a dot of it, and nothing slips through)
-    room = ndimage.distance_transform_edt(~no) / RES > 1.05; lab, _ = ndimage.label(room); cell = lambda p: (int((p[1] - z0) * RES), int((p[0] - x0) * RES)); ends = set()
+    room = ndimage.distance_transform_edt(~no) / RES > L["tight"]; lab, _ = ndimage.label(room); cell = lambda p: (int((p[1] - z0) * RES), int((p[0] - x0) * RES)); ends = set()
     for w in L["ways"]:
         if not lab[cell(w)]:
             fault("the way in at %.1f, %.1f isn't open" % w)
