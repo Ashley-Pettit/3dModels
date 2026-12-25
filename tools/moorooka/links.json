@@ -1,0 +1,25 @@
+{
+  "about": "Moorooka's short links: what each says and where it stands you. link_pictures.cjs, beside this, takes their pictures and writes local/moo/places.json, which build.py makes the pages from. at: x, z, yaw and pitch in Explore's model metres (x east, z south). wait: the link isn't in yet, as that place was being rebuilt when this was written (24 December 2026). go: those stand you where Go to does (that name in town3d/moorooka-gps.mjs) when their picture's taken, as whoever builds there may move it.",
+  "places": [
+    { "slug": "moorooka-shops", "name": "Beaudesert Road", "what": "Moorooka's main street, with shops down both sides. Tap to stand there in 3D.", "at": [-121.6, -249.2, 0.75, 0.04] },
+    { "slug": "moorooka-post-office", "name": "The post office", "what": "Moorooka Post Office, 131 Beaudesert Road. Tap to stand out the front in 3D.", "at": [-200.6, -320.2, 1.12, 0.03] },
+    { "slug": "moorooka-vet", "name": "Greencross Vets", "what": "The vet on Beaudesert Road, with the sign that tells a joke. Tap to stand there in 3D.", "at": [-223.6, -451.8, 0.58, 0.03] },
+    { "slug": "moorooka-chemist", "name": "The chemist's row", "what": "The chemist and The Cheesecake Shop, 114 to 120 Beaudesert Road. Tap to stand out the front in 3D.", "at": [-183.2, -409.8, -1.46, 0.05] },
+    { "slug": "willow-hotel", "name": "The Willow Hotel", "what": "The pub at 215 Beaudesert Road. Tap to stand on the corner by its front door in 3D.", "at": [-90.6, -92.5, 0.12, 0.05] },
+    { "slug": "rannchhod-arcade", "name": "Rannchhod Arcade", "what": "In the middle of the shops, at 201 Beaudesert Road. Tap to stand across the road from it in 3D.", "at": [-80.2, -186.8, 2.13, 0.05] },
+    { "slug": "magic-mile", "name": "The Magic Mile", "what": "Ipswich Road's car yards. Tap to stand among them in 3D.", "at": [-1013.1, -56.5, -1.2, 0.04] },
+    { "slug": "luxworth-place", "name": "Luxworth Place", "what": "The little square beside the shops on Beaudesert Road. Tap to stand there in 3D.", "at": [-186.4, -299.6, -2.48, 0.04] },
+    { "slug": "toohey-forest", "name": "Toohey Forest", "what": "Bushland on the ridge east of Moorooka, off Toohey Road. Tap to stand among the trees in 3D.", "at": [1475.8, 186.6, 0.8, 0.05] },
+    { "slug": "moorooka-station", "name": "The station", "what": "Moorooka Station, on Ipswich Road. It's shut till late 2027 while it's rebuilt. Tap to stand outside it in 3D.", "at": [-1131.4, 101, 2.279, 0.03] },
+    { "slug": "the-clubhouse", "name": "The Clubhouse", "what": "Lawn bowls, a cafe and a bar at 76 Koala Road. Tap to stand out the front in 3D.", "at": [207.3, -358.8, -0.41, 0.03] },
+    { "slug": "moorooka-community-centre", "name": "The community centre", "what": "Moorooka Community Centre, 40 Gainsborough Street. Tap to stand out the front in 3D.", "at": [-488.5, 67, -3.08, 0.03] },
+    { "slug": "moorooka-state-school", "name": "The state school", "what": "Moorooka State School, on Sherley Street. Tap to stand out the front in 3D.", "at": [-213.5, 110, -2.71, 0.03] },
+    { "slug": "st-brendans", "name": "St Brendan's School", "what": "17 Hawtree Street. Tap to stand out the front in 3D.", "at": [-627, 318, 1.53, 0.03] },
+    { "slug": "peter-scott-skate-park", "name": "Peter Scott Skate Park", "what": "In Muriel Avenue Park. Tap to stand beside it in 3D.", "at": [-1068, 916.5, 2.09, 0.03] },
+    { "slug": "peggs-park", "name": "Pegg's Park", "what": "The playground and half court between Koala Road and Vendale Avenue. Tap to stand in the park in 3D.", "at": [609.6, -251.2, 1.481, 0.12] },
+    { "slug": "alexander-park", "name": "Alexander Park", "what": "The footy ground on Beaudesert Road, and its playground on Currey Avenue. Tap to stand there in 3D.", "at": [-183, 541.3, -0.87, 0.03] },
+    { "slug": "lions-picnic-ground", "name": "The Lions Picnic Ground", "what": "The playground and barbecues on Gow Street. Tap to stand there in 3D.", "at": [-495.4, -906.5, -0.799, 0.06] },
+    { "slug": "stimpson-park", "name": "Stimpson Park", "what": "Between Ipswich Road and Beaudesert Road. Tap to stand in the park in 3D.", "at": [-379.3, -934.4, -2.22, 0.04] },
+    { "slug": "moorooka-square", "name": "Moorooka Square", "what": "The shopping centre, with Woolworths, on Beaudesert Road. Tap to stand across the road from it in 3D.", "at": [-175, -352, 1, 0.03] }
+  ]
+}

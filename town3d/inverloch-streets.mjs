@@ -12,7 +12,7 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=5";    // (raise these when the files change)
+import { LOTS } from "./inverloch-lots.mjs?v=10";    // (raise these when the files change)
 import { LINES, SKIP } from "./inverloch-lines.mjs?v=4";
 import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 
@@ -222,7 +222,8 @@ function kit(THREE, m, grid, seed = 20261222) {
   // ---- a whole car park
   let nth = Math.floor(rnd() * 11);
   const lay = L => { const edge = roundRing(L.ring), gardens = (L.gardens || []).map(g => roundRing(g.ring).pts), loose = L.tone === "gravel";
-    fill(tar, edge.pts, gardens, loose ? .07 : TOP, rgb(loose ? GRAVEL : ASPHALT)); if (!loose) runKerb(edge.pts, edge.open, 1);
+    if (!L.bare) fill(tar, edge.pts, gardens, loose ? .07 : TOP, rgb(loose ? GRAVEL : ASPHALT));  // (bare: its surface is laid with the place it belongs to, as the school's is)
+    if (!loose) runKerb(edge.pts, edge.open, 1);
     // where the kerb stops at a way in, with a street close behind it: asphalt behind its last metre and a half as well, or there's a scrap of grass between the two
     if (!loose) { const n = edge.pts.length, out = outward(edge.pts, Math.sign(area(edge.pts))); for (let i = 0; i < n; i++) for (const step of [1, -1]) { if (edge.open[step > 0 ? i : (i + n - 1) % n] || edge.open[step > 0 ? (i + n - 1) % n : i] !== true) continue;
       const o = (k, d) => [edge.pts[k][0] + out[k][0] * d, edge.pts[k][1] + out[k][1] * d]; if (![.4, .7, 1].some(d => m.roadSurfaceAt(...o(i, d)) != null)) continue;
@@ -310,16 +311,17 @@ export function installRamp(THREE, m, { grid } = {}) {
     // (over the lanes it goes from the asphalt's slope to level; outside them it stays a few centimetres over the ground)
     const y = (u, k, w) => { const g = ground(u, w) + TOP - .01, l = wide && k > 4 ? ground(u, w) + .06 + (ys[us.indexOf(u)] - ground(u, w) - .06) * (1 - (k - 4) / 3) : ys[us.indexOf(u)], q = on(u); return g + (l - g) * q; };
     const A = row(a), B = row(b); for (let k = 0; k + 1 < A.length; k++) flat(slab, spot(a, A[k], y(a, k, A[k])), spot(b, B[k], y(b, k, B[k])), spot(b, B[k + 1], y(b, k + 1, B[k + 1])), spot(a, A[k + 1], y(a, k + 1, A[k + 1])), t); }
-  // the path beside it, up from the asphalt to the jetty's deck (3 m, as invWestJettyParts has it), with its two sides down into the ground
+  // the path beside it, up from the asphalt to the jetty's deck (3 m, as invWestJettyParts has it), with its two sides down into the ground (7 cm in from its
+  // edges, behind the jetty's own timbers: level with those, they flickered)
   const deck = 3, half = 1.42, path = rgb(0xa5a399), side = path.map(v => v * .82), rise = u => { const e = ground(R.u0, 0) + TOP - .01; return e + (deck - e) * on(u, 0); };
   const pu = [R.u0 - .4]; for (let u = R.u0; u < 1e-6; u += .5) pu.push(Math.min(0, u));
   const py = (u, w) => u < R.u0 ? ground(u, w) + TOP - .05 : Math.max(rise(u), ground(u, w) + .06), across = [-1, -.5, 0, .5, 1].map(t => t * half);
   for (let i = 0; i + 1 < pu.length; i++) { const [a, b] = [pu[i], pu[i + 1]], P = (u, w, y = py(u, w)) => spot(u, w, y); for (let k = 0; k < 4; k++) flat(slab, P(a, across[k]), P(b, across[k]), P(b, across[k + 1]), P(a, across[k + 1]), path);
-    for (const w of [-half, half]) quad(slab, P(a, w), P(b, w), P(b, w, py(b, w) - .7), P(a, w, py(a, w) - .7), side); }
+    for (const w of [.07 - half, half - .07]) quad(slab, P(a, w), P(b, w), P(b, w, py(b, w) - .7), P(a, w, py(a, w) - .7), side); }
   // a low concrete edge down both sides of the lanes, into the ground, and the line between the two lanes down to the water
   const beam = (w, s) => { for (let i = 0; i + 1 < us.length; i++) { const [a, b] = [us[i], us[i + 1]]; if (a < R.neck - 1e-6) continue; const ya = ys[i], yb = ys[i + 1], t = tone(a, (ya + yb) / 2), P = (u, d, y) => V(rampAt(u, w + d), y), up0 = .13 * Math.min(1, (a - R.neck) / 1.5), up1 = .13 * Math.min(1, (b - R.neck) / 1.5);
       flat(solid, P(a, 0, ya + up0), P(b, 0, yb + up1), P(b, .22 * s, yb + up1), P(a, .22 * s, ya + up0), t); quad(solid, P(a, 0, ya - .02), P(b, 0, yb - .02), P(b, 0, yb + up1), P(a, 0, ya + up0), t.map(v => v * .85)); quad(solid, P(a, .22 * s, ya + up0), P(b, .22 * s, yb + up1), P(b, .22 * s, yb - 1.3), P(a, .22 * s, ya - 1.3), t.map(v => v * .8)); } };
-  beam(R.w0, 1); beam(R.w1, -1);
+  beam(R.w0, 1); beam(R.w1 + .04, -1);  // (4 cm in on that side: level with the timber pier's bearer, they flickered)
   { const w = (R.w0 + R.w1) / 2, n = us.findIndex((u, i) => ys[i] < water + .5); for (let u = R.neck; u + 1.5 < us[n < 0 ? us.length - 1 : n]; u += 3) stroke(rampAt(u, w), rampAt(u + 1.5, w), .12); }
 
   // ---- the rocks

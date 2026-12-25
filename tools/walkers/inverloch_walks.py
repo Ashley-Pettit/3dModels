@@ -14,6 +14,8 @@ they follow the mapped footpaths (town.json), cut wherever one crosses a street,
     python3 tools/walkers/inverloch_walks.py /tmp/surfaces.json             # writes town3d/inverloch-walks.json
 
     node tools/walkers/arcade_line.mjs                                      # then the one through the arcade, which is under a roof
+    node tools/walkers/inverloch_steps.js                                   # then how high the paving stands along them all
+    node tools/walkers/inverloch_blocked.js                                 # and, on a new build, anything still in people's way
 
 Run them again after changing a footpath, a shopfront or a street, and raise its ?v= in app.html.
 """
@@ -49,7 +51,7 @@ def centre(d):
     lab, n = nd.label(clear, np.ones((3, 3)))
     size = nd.sum(clear, lab, range(1, n + 1))
     clear = np.isin(lab, [i + 1 for i, s in enumerate(size) if s > 40])
-    return trace(skeletonize(clear)), (X0, Z0, ST, W, H)
+    return trace(skeletonize(clear)), (X0, Z0, ST, W, H), clear
 
 
 def trace(sk):
@@ -169,22 +171,57 @@ def split(lines, reach=2.2):
     return out
 
 
+def mend(lines, clear, X0, Z0, ST, reach=4.5):
+    """Taking side branches off can leave a gap in a footpath that carries on (across a drive, say). An end with nothing near it is joined to the nearest
+    other end it can be walked to in a straight line."""
+    H, W = clear.shape
+    wide = nd.binary_dilation(clear, iterations=1)
+    ends = [(k, l[0] if e == 0 else l[-1]) for k, l in enumerate(lines) for e in (0, 1)]
+    gap = lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1])  # noqa: E731
+
+    def open_way(a, b):
+        n = max(2, int(gap(a, b) / 0.2))
+        for t in range(n + 1):
+            i, j = round((a[0] + (b[0] - a[0]) * t / n - X0) / ST), round((a[1] + (b[1] - a[1]) * t / n - Z0) / ST)
+            if not (0 <= i < W and 0 <= j < H and wide[j, i]):
+                return False
+        return True
+    out, done = [], set()
+    for n, (k, q) in enumerate(ends):
+        if n in done or any(m != n and gap(q, p) < 2.2 for m, (_, p) in enumerate(ends)):
+            continue
+        for d, m in sorted((gap(q, p), m) for m, (o, p) in enumerate(ends) if o != k):
+            if d > reach:
+                break
+            if open_way(q, ends[m][1]):
+                out.append([q, ends[m][1]])
+                done |= {n, m}
+                break
+    return out
+
+
 def main():
     text = Path(sys.argv[1]).read_text()
     d = json.loads(text[text.index("{"):].strip().split("\n")[0])
     W, H = d["W"], d["H"]
     # inside the buildings (their outlines, from the page): a shop's floor or a roof is no footpath
     d["_roofs"] = np.frombuffer(base64.b64decode(d["inside"]), np.uint8).reshape(H, W) > 0
-    skeleton, (X0, Z0, ST, _, _) = centre(d)
+    skeleton, (X0, Z0, ST, _, _), clear = centre(d)
     M = 3.0
     box = (X0 + M, Z0 + M, X0 + W * ST - M, Z0 + H * ST - M)
     town = [smooth([(X0 + i * ST, Z0 + j * ST) for i, j in r]) for r in skeleton]
+    joins = mend(town, clear, X0, Z0, ST)
+    print(len(joins), "gaps closed:", *(f"({(a[0] + b[0]) / 2:.0f}, {(a[1] + b[1]) / 2:.0f})" for a, b in joins))
+    town += joins
     rest, _ = mapped(box)
     lines = split(town + rest)
     # ends that meet, round one point: within 2.2 m, or 4.5 m at the box's edge, where the two kinds meet
     ends = [(k, e, (l[0] if e == 0 else l[-1])) for k, l in enumerate(lines) for e in (0, 1)]
-    at, nodes = {}, []
+    at, nodes, given = {}, [], {}  # (given: a spot goes to one point only, however many lines end there, or the ones either side of a join came apart)
     for k, e, q in ends:
+        if q in given:
+            at[k, e] = given[q]
+            continue
         edge = min(abs(q[0] - box[0]), abs(q[0] - box[2]), abs(q[1] - box[1]), abs(q[1] - box[3])) < 6
         best = min(((math.hypot(q[0] - n[0], q[1] - n[1]), i) for i, n in enumerate(nodes)), default=(9e9, 0))
         if best[0] < (4.5 if edge else 2.2):
@@ -192,6 +229,7 @@ def main():
         else:
             nodes.append(q)
             at[k, e] = len(nodes) - 1
+        given[q] = at[k, e]
     keep = []
     for k, l in enumerate(lines):
         a, b = at[k, 0], at[k, 1]
@@ -221,7 +259,8 @@ def main():
         for (px, pz), (x, z) in zip(q, q[1:]):
             flat += [x - px, z - pz]
         out.append(flat)
-    OUT.write_text(json.dumps({"note": "Where Inverloch's people walk, by tools/walkers/inverloch_walks.py. Decimetres.", "box": [round(v, 1) for v in box], "lines": out}, separators=(",", ":")))
+    up = json.loads(OUT.read_text()).get("up", []) if OUT.exists() else []  # (the paving's heights go by where they are, so they still hold: inverloch_steps.js)
+    OUT.write_text(json.dumps({"note": "Where Inverloch's people walk, by tools/walkers/inverloch_walks.py. Decimetres.", "box": [round(v, 1) for v in box], "lines": out, "up": up}, separators=(",", ":")))
     print(len(out), "lines,", round(sum(length(l) for _, _, l in keep) / 1000, 1), "km,", OUT.stat().st_size // 1024, "KB;", round(sum(length(l) for l in town)), "m round the centre")
 
 

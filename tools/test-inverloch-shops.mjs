@@ -67,6 +67,10 @@ test("a tap on each shop's window or name board opens its own card close by, and
   for (const s of S.SHOPS) { const q = front(s), eye = { x: q.x + q.nx * 4.5, y: 2.4, z: q.z + q.nz * 4.5 }, off = { x: q.x + q.nx * 6, y: 2.4, z: q.z + q.nz * 6 }, c = root.kids[0], way = (e, out, h) => aim([e.x, e.y, e.z], [q.x + q.nx * out, h, q.z + q.nz * out]);
     for (const [out, h] of [[0, 1.6], [2.6, 3.4]]) { P.close(); Object.assign(F.pos, eye); const r = P.tap(eye, way(eye, out, h), Infinity); assert.equal(r?.shop.n, s.n, `${s.n}: ${r?.shop.n}`); assert.equal(r.go, null); assert.equal(c.hidden, false); assert.equal(c.all("h2")[0].textContent, s.n); } } });
 
+test("the yellow booking button is one tap to their website, with nothing else written on it, or says the number it rings", () => { const { P, root } = world(), book = n => { P.open(shop(n)); return root.kids[0].all("a").find(a => /booking in real life/.test(a.textContent)); };
+  const mk = book("MK Thai"); assert.equal(mk.textContent.trim(), "Want to make a booking in real life?"); assert.equal(mk.href, shop("MK Thai").w); assert.equal(mk.target, "_blank");
+  const pz = book("Paradise Pizza"); assert.match(pz.textContent, /Call 03 5674 6995/); assert.equal(pz.href, "tel:+61356746995"); });
+
 test("from across the street a tap walks you to the shop, with no card", () => { const { F, P, root } = world(), q = front(shop("Paul")), eye = { x: q.x + q.nx * 6, y: 2.4, z: q.z + q.nz * 6 }; Object.assign(F.pos, eye);
   const r = P.tap(eye, aim([eye.x, eye.y, eye.z], [q.x, 1.6, q.z]), Infinity); assert.equal(r.shop.n, "Paul the Pieman"); assert.ok(Math.abs(Math.hypot(r.go.x - q.x, r.go.z - q.z) - 3.4) < 0.1, "to its front"); assert.equal(root.kids[0].hidden, true); });
 
@@ -106,7 +110,7 @@ test("Ramsey Boulevard's four shops: single storey, level, one sign and one set 
 test("2 to 8 A'Beckett Street: no shop to let, one sign each, and what hangs level isn't draped on the ground", () => {
   assert.doesNotMatch(app, /"FOR LEASE", "#/); assert.match(app, /\[0, 15\.8, "INLET FISH & CHIPS",[^\]]*inlet: true, level: true/);
   assert.match(app, /const PARADE = \{ brick: true, level: "parade", oneSign: true, noBlade: true/); assert.match(app, /onGround: !b\.spec\.flat/);
-  const inlet = S.SHOPS.find(s => s.n === "Inlet Fish & Chips").f; assert.ok(Math.abs(Math.hypot(inlet[0] - inlet[2], inlet[1] - inlet[3]) - 15.8) < .2, "the whole of the west end can be tapped");
+  const [front, side] = S.SHOPS.find(s => s.n === "Inlet Fish & Chips").f, long = f => Math.hypot(f[0] - f[2], f[1] - f[3]); assert.ok(Math.abs(long(front) - 11.1) < .2, "the whole of its front can be tapped, back behind the tables"); assert.ok(Math.abs(long(side) - 5.5) < .2, "and the end wall with its sign");
 });
 
 test("every parked car is stood by anPark, which keeps its place in the list", () => {

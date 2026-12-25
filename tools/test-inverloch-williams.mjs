@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FRONTS, BAKERY, YARD, DEPTH, BODIES, THINGS, gone, noPeople, lineOf } from "../town3d/inverloch-williams.mjs";
+import { FRONTS, BAKERY, YARD, ENTRY, BACK, DEPTH, BODIES, THINGS, gone, noPeople, lineOf } from "../town3d/inverloch-williams.mjs";
 import { SHOPS } from "../town3d/inverloch-shops.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json"));
@@ -16,8 +16,11 @@ test("each front faces the street", () => {
 });
 
 test("the bakery's building ends where the bakery does, and its yard is open to the street", () => {
-  const q = lineOf("bakery"), R = town.buildings.map(ring).find(r => inside(r, -75, -362)), end = R.map(p => q.from(...p)).filter(([, o]) => Math.abs(o) < .1).map(([u]) => u).sort((a, b) => b - a)[0];
-  assert.ok(Math.abs(end - BAKERY[1]) < .15, `the wall stops at ${end.toFixed(2)}`); for (let u = YARD[0] + .3; u < 20.6; u += .5) for (let o = -7; o < 0; o += 1) { const p = q.at(u, o); assert.ok(!inside(R, ...p) && !inside(BODIES.nest, ...p), p.join()); }
+  const q = lineOf("bakery"), R = town.buildings.map(ring).find(r => inside(r, -75, -362)), P = R.map(p => q.from(...p)), most = Math.max(...P.map(([u]) => u));
+  assert.ok(Math.abs(most - BAKERY[1]) < .2, `the wall stops at ${most.toFixed(2)}`); for (let u = YARD[0] + .3; u < 20.6; u += .5) for (let o = -7; o < 0; o += 1) { const p = q.at(u, o); assert.ok(!inside(R, ...p) && !inside(BODIES.nest, ...p), p.join()); }
+  // the way in: the corner's cut off the walls where the doors are set back, so you can stand under the roof there
+  const [a, b, back] = ENTRY, near = (u, o) => P.some(([x, y]) => Math.hypot(x - u, y - o) < .15); assert.ok(near(BAKERY[0] + a, 0) && near(BAKERY[0] + b, -back)); assert.ok(!inside(R, ...q.at(BAKERY[1] - .4, -.5)) && inside(R, ...q.at(BAKERY[0] + a - .5, -.5)));
+  assert.ok(BACK > 4 && !noPeople(...q.at(20, -3)) && noPeople(...q.at(20, -BACK)));
 });
 
 test("only the five buildings these replace are left out of the model", () => {
@@ -27,7 +30,7 @@ test("only the five buildings these replace are left out of the model", () => {
 });
 
 test("the buildings keep clear of each other, and nobody walks through them", () => {
-  const E = Object.entries(BODIES); for (const [a, R] of E) for (const [b, S] of E) if (a !== b && !(/cafe|childcare/.test(a) && /cafe|childcare/.test(b))) for (const p of R) assert.ok(!inside(S, ...p), `${a} in ${b}`);
+  const E = Object.entries(BODIES); for (const [a, R] of E) for (const [b, S] of E) if (a !== b && !(/cafe|rear/.test(a) && /cafe|rear/.test(b))) for (const p of R) assert.ok(!inside(S, ...p), `${a} in ${b}`);
   const { lines } = JSON.parse(read("town3d/inverloch-walks.json")), all = [...Object.values(BODIES), ...Object.values(THINGS).flat()]; let n = 0;
   for (const [, , x0, z0, ...r] of lines) { let x = x0, z = z0; for (let i = 0; i < r.length; i += 2) { const k = Math.ceil(Math.hypot(r[i], r[i + 1]) / 2); for (let j = 0; j <= k; j++) { const p = [(x + r[i] * j / k) / 10, (z + r[i + 1] * j / k) / 10]; if (p[0] < -100 || p[0] > 20 || p[1] < -490 || p[1] > -350) continue; n++; for (const R of all) assert.ok(!inside(R, ...p), p.join()); } x += r[i]; z += r[i + 1]; } }
   assert.ok(n > 500); assert.ok(noPeople(-60, -384) && !noPeople(-40, -384));

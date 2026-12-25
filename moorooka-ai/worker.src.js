@@ -5,9 +5,13 @@
 // Build BUILD_ID
 
 const KNOWLEDGE = /*KNOWLEDGE*/;
+const EVENTS = /*EVENTS*/;            // the dated events from data.js, for soonLine below
 const MODEL = "claude-haiku-5-5";     // free for everyone. Premium (a stronger model for signed-in, paying people) isn't built:
                                       // when it is, choose the model here on the server after checking the payment, never from the page.
 const MAX_MSGS = 10, MAX_CHARS = 1500;
+// Haiku 5.5 thinks before it answers unless told not to, and that counts towards max_tokens. At 1,200 some questions were all thinking and no
+// answer ("Nothing came back", 24 December 2026), so answers get more room and a light touch, and the short job drafts don't think at all.
+const ANSWER = {max_tokens: 4000, output_config: {effort: "low"}}, DRAFT = {max_tokens: 1000, thinking: {type: "disabled"}};
 // The throttle: how many questions one visitor (by IP address) may ask.
 const LIMIT_PER_HOUR = 20;            // in any hour
 const LIMIT_PER_DAY = 100;            // in any 24 hours
@@ -181,7 +185,7 @@ an acceptance. Nobody signs in: a post belongs to the phone that put it up, and 
 secrets kept in each browser (only hashes are stored). Hey Moorooka never takes payment: people pay each other. */
 const JOBS = /*JOBS*/;
 const JOB_DAYS = 30, JOB_NEW_PER_DAY = 5, REPLIES_PER_DAY = 15, REPLIES_PER_JOB = 25;
-const TITLE_MIN = 6, TITLE_MAX = 70, DETAILS_MIN = 20, DETAILS_MAX = 400, MSG_MIN = 10, MSG_MAX = 400, NOTE_MAX = 200;
+const TITLE_MIN = 3, TITLE_MAX = 70, DETAILS_MIN = 3, DETAILS_MAX = 400, MSG_MIN = 10, MSG_MAX = 400, NOTE_MAX = 200;
 
 const META_MAX = 1000;                    // KV metadata tops out at 1024 bytes
 const jobShown = j => {
@@ -212,7 +216,7 @@ async function askJson(env, ctx, system, text) {
     let res; try {
       res = await fetch("https://api.anthropic.com/v1/messages", {method: "POST",
         headers: {"content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01"},
-        body: JSON.stringify({model: env.MODEL || MODEL, max_tokens: 700, system, messages: [{role: "user", content: text}]})});
+        body: JSON.stringify({model: env.MODEL || MODEL, ...DRAFT, system, messages: [{role: "user", content: text}]})});
     } catch { continue; }
     if (!res.ok) { if (res.status < 500 && res.status !== 429) return null; continue; }
     const out = await res.json();
@@ -238,7 +242,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     const all = url.searchParams.get("hidden") === "1" && env.ADMIN_KEY && url.searchParams.get("admin") === env.ADMIN_KEY;
     const keys = (await kv.list({prefix: "j:", limit: 1000})).keys;
     const jobs = keys.map(k => k.metadata).filter(m => m && m.id && (all || !m.hidden)).sort((a, b) => b.at - a.at);
-    return json({jobs, days: JOB_DAYS}, 200, h);
+    return json({jobs, days: JOB_DAYS, links: true, short: true}, 200, h);   // links: this server has /j/ (jobLink below), so the page can share those; short: a few words make a post
   }
   if (what === "one" && req.method === "GET") {
     const j = await getJob(url.searchParams.get("id"));
@@ -256,7 +260,7 @@ async function localJobs(req, env, h, what, ip, ctx) {
     if (name.length < 2 || name.length > NAME_MAX) return bad(`Please give a first name between 2 and ${NAME_MAX} letters.`);
     if (!/^[\p{L}][\p{L}\p{M}'’. -]*$/u.test(name) || name.split(" ").length > 2) return bad("Please use a first name only, with no numbers.");
     if (title.length < TITLE_MIN || title.length > TITLE_MAX) return bad(`Please give a short title, between ${TITLE_MIN} and ${TITLE_MAX} characters.`);
-    if (details.length < DETAILS_MIN) return bad(kind === "want" ? "Please say a bit more about the job, so people know what they'd be quoting on." : "Please say a bit more about what you offer.");
+    if (details.length < DETAILS_MIN) return bad(kind === "want" ? "What's the job? A few words is plenty." : "What can you do? A few words is plenty.");
     if (details.length > DETAILS_MAX) return bad(`Please keep the details under ${DETAILS_MAX} characters.`);
     if (!JOBS.cats.includes(body.cat)) return bad("Please choose a category from the list.");
     if (!MEET.suburbs.includes(body.suburb)) return bad("Please choose a suburb from the list.");
@@ -403,12 +407,12 @@ async function localJobs(req, env, h, what, ip, ctx) {
     const now = body.now && typeof body.now === "object" ? {title: String(body.now.title || "").slice(0, TITLE_MAX), details: String(body.now.details || "").slice(0, DETAILS_MAX), cat: String(body.now.cat || "").slice(0, 40),
       suburb: String(body.now.suburb || "").slice(0, 40), price: cleanPrice(body.now.price), per: body.now.per === "hour" ? "hour" : "job"} : null;
     const home = MEET.suburbs.includes(body.suburb) ? body.suburb : "Moorooka";   // where they posted from last, sent by their phone
-    const none = () => bad(offer ? "Say what you can do, like \"I mow lawns on weekends, $50\"." : "Say what you need done, like \"Mow my lawn this Saturday, $60\".", 422, "not_a_job");
+    const none = () => bad(offer ? "Say what you can do, like \"I mow lawns on weekends, $100\"." : "Say what you need done, like \"Mow my lawn this Saturday, $100\".", 422, "not_a_job");
     if (rough.length < 3) return none();
     const d = await askJson(env, ctx, `You write posts for a local jobs board in Moorooka, Brisbane. ${now ? `Below is ${offer ? "a neighbour's post offering a service" : "a neighbour's post for a job they want done"} and the change they want. Make that change and keep everything else as it is.` : `A neighbour has described ${offer ? "a service they offer" : "a job they want done"}.`}
 Reply with one JSON object and nothing else: {"title": "...", "details": "...", "cat": "...", "suburb": "...", "price": number or null, "per": "job" or "hour"}.
-- title: plain and specific, ${TITLE_MIN} to ${TITLE_MAX} characters, no emoji.
-- details: ${DETAILS_MIN} to ${DETAILS_MAX - 40} characters, plain Australian English, written as the neighbour. Say only what they told you. Never add tasks, times, tools, conditions or requests they didn't mention, and never talk about the post itself, an earlier draft or what is missing. One short sentence is fine.
+- title: plain and specific, up to ${TITLE_MAX} characters, no emoji.
+- details: up to ${DETAILS_MAX - 40} characters, plain Australian English, written as the neighbour. Say only what they told you. Never add tasks, times, tools, conditions or requests they didn't mention, and never talk about the post itself, an earlier draft or what is missing. One short sentence is fine.
 - cat: one of ${JOBS.cats.join(", ")}.
 - suburb: one of ${MEET.suburbs.join(", ")}. ${now ? "Keep the one it has" : home} unless they named another.
 - price: only if they named one, in whole Australian dollars, otherwise null.
@@ -442,9 +446,24 @@ Reply with one JSON object and nothing else: {"title": "...", "details": "...", 
   return bad("Method not allowed", 405);
 }
 
+// Today's date in Brisbane, like 2026-12-24.
+const brisDay = now => new Date(now + 10 * HOUR).toISOString().slice(0, 10);
+
+// The next two weeks from EVENTS, worked out here so the AI never has to do sums with dates. Sent with each question.
+function soonLine(now){
+  const today = brisDay(now), plus = n => brisDay(now + n * DAY), say = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-AU", {timeZone: "UTC", weekday: "long", day: "numeric", month: "long"});
+  const wd = new Date(today + "T00:00:00Z").getUTCDay(), sat = wd === 0 ? plus(-1) : plus(6 - wd), sun = wd === 0 ? today : plus(7 - wd);
+  const mins = t => { const m = t.match(/^(\d+)(?::(\d+))?(am|pm)$/); return (m[1] % 12 + (m[3] === "pm" ? 12 : 0)) * 60 + +(m[2] || 0); };
+  const gone = (d, to) => Date.parse(d + "T00:00:00+10:00") + mins(to) * 60000 <= now, last = plus(14);
+  const on = EVENTS.flatMap(e => e.dates.filter(([d]) => d >= today && d <= last && !gone(d, e.to)).map(([d, end]) => ({d, m: mins(e.from), s: `- ${say(d)}, ${e.from} to ${e.to}: ${e.title}, ${e.where}. ${e.web}${end}`, e})))
+    .sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.m - b.m);
+  const we = on.filter(x => x.d === sat || x.d === sun).map(x => x.e.title);
+  return `This weekend is ${say(sat)} and ${say(sun)}. ${we.length ? `From EVENTS COMING UP, this weekend has: ${we.join(", ")}.` : "Nothing in EVENTS COMING UP falls on this weekend."}\n`
+    + (on.length ? `EVENTS COMING UP in the next two weeks:\n${on.map(x => x.s).join("\n")}` : "Nothing in EVENTS COMING UP falls in the next two weeks.");
+}
+
 // Throttle: one visitor can't flood the AI. The page shows these messages as they are (type "visitor_limit").
 // Returns a refusal to send, or null when the question may go ahead (and counts it).
-const brisDay = now => new Date(now + 10 * HOUR).toISOString().slice(0, 10);
 async function throttle(env, ip, h){
   const now = Date.now();
   const list = (hits.get(ip) || []).filter(t => now - t < DAY);
@@ -539,6 +558,32 @@ function cors(origin, env){
 }
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), {status, headers: {...headers, "content-type": "application/json"}});
 
+/* ================= One job's own link: /j/<id> =================
+Facebook and message apps read a link's title from the page's first bytes and never run its script, so a link to the app
+itself always showed the general card. This is a small page with the job's own title that sends a person on to the app.
+Everything a neighbour typed goes through html() before it's on the page. It shows only what's already public on the board. */
+const APP = "APP_URL";
+const html = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+async function jobLink(req, env, id){
+  let j = null; try { j = env.LOCALS && JSON.parse(await env.LOCALS.get("j:" + id)); } catch {}
+  if (j && j.hidden) j = null;
+  const here = new URL(req.url).origin + "/j/" + id, to = APP + (j ? "#job=" + id : "#jobs"), nonce = rand(12);
+  const price = j && j.price ? `, $${Number(j.price).toLocaleString("en-AU")}${j.per === "hour" ? " an hour" : ""}` : "";
+  const kind = j && (j.status !== "open" ? "Taken" : j.kind === "offer" ? "Offering" : "Wanted");
+  const title = j ? `${kind}${j.title.toLowerCase().includes(j.suburb.toLowerCase()) ? "" : " in " + j.suburb}: ${j.title}${price}` : "Hey Moorooka: post a job or find local work";
+  const said = j ? j.details.replace(/\s+/g, " ").trim() : "";
+  const text = j ? `${said.length > 150 ? said.slice(0, 150).replace(/\s+\S*$/, "") + "…" : said} ${j.kind === "offer" ? "Get in touch" : "Make an offer"} on Hey Moorooka. No fees, no sign-up.` : "That post has gone. See the other jobs around Moorooka, or post your own. No fees, no sign-up.";
+  const page = `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>${html(title)}</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hey Moorooka">
+<meta property="og:title" content="${html(title)}"><meta property="og:description" content="${html(text)}">
+<meta property="og:url" content="${html(j ? here : APP)}"><meta property="og:image" content="SHARE_IMG"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="description" content="${html(text)}"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style nonce="${nonce}">body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:48px 24px;color:#1C1917;background:#fff}main{max-width:520px;margin:auto}h1{font-size:24px;line-height:1.25}a{display:inline-block;margin-top:12px;padding:13px 22px;border-radius:12px;background:#17684A;color:#fff;text-decoration:none;font-weight:600}</style>
+</head><body><main><h1>${html(title)}</h1><p>${html(text)}</p><a href="${html(to)}">Open Hey Moorooka</a></main><script nonce="${nonce}">location.replace(${JSON.stringify(to)})</script></body></html>`;
+  return new Response(req.method === "HEAD" ? null : page, {status: 200, headers: {"content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
+    "content-security-policy": `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`}});
+}
+
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "";
@@ -550,6 +595,8 @@ export default {
     // Meet locals lives under /locals and Local jobs under /jobs; the AI answers on the address itself.
     const path = new URL(req.url).pathname;
     const meet = path.match(/\/locals(?:\/([a-z]+))?\/?$/), jobs = path.match(/\/jobs(?:\/([a-z]+))?\/?$/), signs = path.match(/\/signs(?:\/([a-z]+))?\/?$/);
+    const link = path.match(/^\/j\/([a-f0-9]{6,40})\/?$/);
+    if (link && (req.method === "GET" || req.method === "HEAD")) return jobLink(req, env, link[1]);
     // The health check answers anyone, so opening the Worker's address in a browser shows that it is up (SETUP.md).
     if (!meet && !jobs && !signs && req.method === "GET") return json({ok: true, app: "Hey Moorooka", build: "BUILD_ID", meet: !!env.LOCALS, jobs: !!env.LOCALS, signs: !!env.LOCALS}, 200, h);
 
@@ -577,8 +624,8 @@ export default {
 
     const stamp = new Date().toLocaleString("en-AU", {timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit"});
     const payload = (withSearch) => ({
-      model: env.MODEL || MODEL, max_tokens: 1200, stream: true,
-      system: [{type: "text", text: KNOWLEDGE, cache_control: {type: "ephemeral"}}, {type: "text", text: `Right now it is ${stamp} in Brisbane.`}],
+      model: env.MODEL || MODEL, ...ANSWER, stream: true,
+      system: [{type: "text", text: KNOWLEDGE, cache_control: {type: "ephemeral"}}, {type: "text", text: `Right now it is ${stamp} in Brisbane.\n${soonLine(Date.now())}`}],
       messages: msgs,
       ...(withSearch ? {tools: [{type: "web_search_20250305", name: "web_search", max_uses: 3,
         user_location: {type: "approximate", city: "Brisbane", region: "Queensland", country: "AU", timezone: "Australia/Brisbane"}}]} : {})

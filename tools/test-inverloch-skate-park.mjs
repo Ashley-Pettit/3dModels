@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ART, FLOOR, HALL, RAMPS, SERVICES, SOLID, WALK, at, clearings, installSkatePark, uv } from "../town3d/inverloch-skate-park.mjs";
+import { ART, AWNING, FLOOR, HALL, RAMPS, SERVICES, SOLID, STREET, TOILETS, WALK, at, clearings, installSkatePark, uv } from "../town3d/inverloch-skate-park.mjs";
+import { uv as court } from "../town3d/inverloch-netball.mjs";
 
 const root = new URL("../", import.meta.url), read = p => readFileSync(new URL(p, root), "utf8"), app = read("app.html"), model = read("town3d/inverloch-model-v78-13cee243.js");
 const ctx = new Proxy({}, { get: (t, k) => k === "measureText" ? () => ({ width: 10 }) : /^create/.test(k) ? () => ({ addColorStop() {} }) : t[k] ?? (() => {}), set: (t, k, v) => (t[k] = v, true) });
@@ -25,6 +26,9 @@ test("the floor joins it all up, and nothing solid stands in the way along the h
   for (let u = -40; u < 9; u += .5) { assert.equal(h(u, 1.4), 0, `along the hall at ${u}`); assert.ok(!SOLID.some(P => inside(P, u, 1.4))); }
   for (let t = 0; t <= 1; t += .05) assert.ok(!SOLID.some(P => inside(P, 10.8, 16 - 8 * t)) && h(10.8, 16 - 8 * t) != null, "down the bank from the path, west of the low fence"); assert.ok(FLOOR.length > 10);
 });
+test("the way through by the toilets is level with the park, then runs down to Reilly Street with no step in it", () => {
+  for (let v = 1; v > -11.5; v -= .5) assert.equal(h(8.9, v), 0, `under the awning at ${v}`); let last = 0; for (let u = 8.9; u < STREET - .05; u += .3) { const y = h(u, -9.2); assert.ok(y != null && Math.abs(last - y) < .03 && (u > 22 || y < .001), `${y} after ${last} at ${u.toFixed(1)}`); last = y; } assert.ok(AWNING.under > 2.2 && AWNING.u1 - TOILETS.u1 > 1.9);
+});
 test("the heritage walk: every heading, in order from the north end, on the right colour, and none on top of another", () => {
   assert.deepEqual(WALK.map(w => w[4]), ["NAVY HISTORY", "Womens Land Army", "GALLIPOLI", "WORLD WAR 2", "ARMY HISTORY", "KOREA", "plaque", "MALAYA", "VIETNAM", "RAAF HISTORY", "AFGHANISTAN", "PEACE KEEPING", "RESERVISTS", "banner"]);
   assert.deepEqual([SERVICES[0][0], SERVICES.at(-1)[1]], [0, HALL.v0]); for (const [a, b] of WALK) assert.ok(a <= 0 && b < a && b >= HALL.v0);
@@ -36,8 +40,9 @@ test("the town makes room: the hall's outline is cut back, the old pieces are go
 });
 test("the ground: level under the park and the hall, the town's own at its edges, on a 10 m and a 20 m grid", () => {
   const i = model.indexOf("function anSkateLevel"), level = new Function(model.slice(i, model.indexOf("dx,dz,y}}", i) + 9) + "; return anSkateLevel;")(), slope = (x, z) => 15.9 + Math.max(0, -443 - z) * .09;
-  for (const step of [10, 20]) { const g = { xMin: -4000, zMin: -3440, dx: step, dz: step, nx: 9999, nz: 9999, baseYAt: slope }, p = level(g, []); assert.ok(p.nx * p.nz < 9000);
-    for (let q = 0; q < p.nz; q++) for (let k = 0; k < p.nx; k++) { const x = p.xMin + k * p.dx, z = p.zMin + q * p.dz, y = p.y[q * p.nx + k], [u, v] = uv(x, z); assert.ok(y <= slope(x, z) + 1e-4); if (!k || !q || k === p.nx - 1 || q === p.nz - 1) assert.ok(Math.abs(y - slope(x, z)) < 1e-4, "meets the town's ground"); if (u > -40 && u < 21 && v > -20 && v < 6) assert.ok(y < 16.1, `${y} at (${u.toFixed(1)}, ${v.toFixed(1)})`); } }
+  for (const step of [10, 20]) { const g = { xMin: -4000, zMin: -3440, dx: step, dz: step, nx: 9999, nz: 9999, baseYAt: slope }, p = level(g, []); assert.ok(p.nx * p.nz < 11000);
+    for (let q = 0; q < p.nz; q++) for (let k = 0; k < p.nx; k++) { const x = p.xMin + k * p.dx, z = p.zMin + q * p.dz, y = p.y[q * p.nx + k], [u, v] = uv(x, z), [a, b] = court(x, z), COURT = 18.35; if (v < 12) assert.ok(y <= slope(x, z) + 1e-4);
+      if (a > -33 && a < 20.4 && b > -20.3 && b < 20.4 && (a > -19.6 || b > -10.9)) assert.ok(Math.abs(y - COURT) < 1e-4, `the courts and the pavilion are level: ${y} at ${a.toFixed(1)}, ${b.toFixed(1)}`); if (a > -18 && a < 20 && b < -23.5) assert.ok(Math.abs(y - slope(x, z)) < 1e-4, "and the oval's as it was"); assert.ok(y < Math.max(slope(x, z), COURT) + 1e-4); if (!k || !q || k === p.nx - 1 || q === p.nz - 1) assert.ok(Math.abs(y - slope(x, z)) < 1e-4, "meets the town's ground"); if (u > -40 && u < 21 && v > -20 && v < 6) assert.ok(y < 16.1, `${y} at (${u.toFixed(1)}, ${v.toFixed(1)})`); } }
   assert.equal(level({ xMin: -4000, zMin: -3440, dx: 10, dz: 10, nx: 9999, nz: 9999, baseYAt: slope }, [{ i0: 0, i1: 9999, j0: 0, j1: 9999 }]), null, "never over another finer piece");
 });
 test("what it clears from the model misses the middle of every building, so no other roof changes colour", () => {

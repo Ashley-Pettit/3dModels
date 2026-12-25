@@ -18,14 +18,14 @@
 // in place of INVERLOCH below. Two more things a shop can say there: u, the days nobody has given its hours for ("Sa-Su"), and on, when its
 // details were checked if it wasn't with the rest. A front can carry how far out its card walks you, how far out its name board hangs and how high it goes.
 export const CHECKED = "22 December 2026";
-const SAYS = { own: "its own website", guide: "the Visit Inverloch guide", bass: "Visit Bass Coast", osm: "OpenStreetMap", motel: "Motel on A'Beckett's dining page", local: "Localsearch", travel: "Travel Victoria", news: "newsXpress", council: "Bass Coast Shire's directory" };
+const SAYS = { own: "its own website", guide: "the Visit Inverloch guide", bass: "Visit Bass Coast", osm: "OpenStreetMap", motel: "Motel on A'Beckett's dining page", local: "Localsearch", travel: "Travel Victoria", news: "newsXpress", council: "Bass Coast Shire's directory", white: "the White Pages", gather: "Gather Local's directory", rwc: "Victorian Roadworthy Centres" };
 export const SHOPS = [
   // A'Beckett Street, the south side, from the hotel west
   { n: "Esplanade Hotel", k: "Pub: bistro, sports bar and beer garden", as: "espy beer food", a: "1 A'Beckett Street", p: "03 5674 1432", h: "Mo-Th 11:00-22:00; Fr-Sa 10:00-late; Su 11:00-22:00", w: "https://www.invyespy.com.au/", s: "own",
     f: [[-114.5, -332.3, -78.1, -327.7], [-78.1, -327.7, -76.8, -323.1], [-76.8, -323.1, -93.1, -297.8]] },
-  { n: "Thirsty Camel", k: "Bottle shop, drive-through", as: "beer wine liquor", a: "1A A'Beckett Street", h: "Mo-Th 11:00-20:30; Fr-Su 10:00-21:30", s: "guide", f: [-123.1, -333.0, -114.5, -332.3] },
-  { n: "Barry Plant", k: "Real estate", a: "1B A'Beckett Street", p: "03 5674 2255", h: "Mo-Fr 09:00-17:00; Sa 09:30-16:00", ph: "off", w: "https://www.barryplant.com.au/offices/inverloch/", s: "own", f: [-131.6, -333.7, -123.1, -333.0] },
-  { n: "The butcher's", k: "Butcher", as: "meat", a: "A'Beckett Street", f: [-140.2, -334.4, -131.6, -333.7] },
+  { n: "Thirsty Camel", k: "Bottle shop, drive-through", as: "beer wine liquor", a: "1A A'Beckett Street", h: "Mo-Th 11:00-20:30; Fr-Su 10:00-21:30", s: "guide", f: [-129.0, -333.5, -121.8, -332.9] },
+  { n: "Barry Plant", k: "Real estate", a: "1B A'Beckett Street", p: "03 5674 2255", h: "Mo-Fr 09:00-17:00; Sa 09:30-16:00", ph: "off", w: "https://www.barryplant.com.au/offices/inverloch/", s: "own", f: [-135.0, -334.0, -129.0, -333.5] },
+  { n: "The butcher's", k: "Butcher", as: "meat", a: "A'Beckett Street", f: [-140.2, -334.4, -135.0, -334.0] },
   { n: "Gigi by Nature", k: "Clothing, homewares and gifts", as: "clothes that eco place", a: "3 A'Beckett Street", t: "It was That Eco Place.", w: "https://gigibynature.au/", s: "own", f: [-147.3, -335.0, -140.2, -334.4] },
   { n: "Salt & Sand Clothing", k: "Women's clothing", as: "clothes", a: "3A A'Beckett Street", h: "Mo-Tu 10:00-16:30; Th-Fr 10:00-16:30; Sa 10:00-16:00; Su 10:00-14:00", w: "https://www.saltandsandclothing.com.au/", s: "own", f: [-154.5, -335.6, -147.3, -335.0] },
   { n: "Paul the Pieman", k: "Bakery and cafe", as: "pies bread coffee cakes", a: "5 A'Beckett Street", p: "03 5674 1722", h: "Mo-Su 07:30-17:00", ph: ["Christmas Day", "Boxing Day"], w: "https://www.paulthepieman.com/", s: "own", f: [-166.6, -337.1, -154.5, -335.6] },
@@ -56,15 +56,15 @@ export const SHOPS = [
   { n: "Stockdale & Leggo", k: "Real estate", a: "2A A'Beckett Street", p: "03 5674 3977", h: "Mo-Sa 09:00-17:00; Su 10:00-16:00", w: "https://www.stockdaleleggo.com.au/agency/stockdale-leggo-inverloch-113", s: "own",
     f: [[-63.0, -349.7, -68.9, -350.6], [-57.2, -354.4, -63.0, -349.7], [-55.45, -364.6, -57.2, -354.4]] },
   { n: "Inverloch Palace", k: "Chinese restaurant", a: "2 A'Beckett Street", f: [-68.9, -350.6, -78.2, -352.0] },
-  { n: "Inlet Fish & Chips", k: "Fish and chips", a: "4 A'Beckett Street", p: "03 5674 1820", s: "osm", f: [-78.2, -352.0, -93.8, -354.3] },
-  { n: "Paperplay", k: "Toys, papers and stationery", as: "newsagent books cards", a: "Shops E and F, 10 A'Beckett Street", p: "03 5674 1177", h: "Mo-Fr 07:30-17:00; Sa 08:00-16:00; Su 08:00-14:30", ph: "off", t: "It takes the tennis court bookings too.", w: "https://www.newsxpress.com.au/store/paperplay-inverloch", s: "news", f: [-105.6, -354.9, -113.2, -356.9] },
-  { n: "Inverloch General Store", k: "Convenience store", as: "milk drinks lollies", a: "10 A'Beckett Street", f: [-113.2, -356.5, -120.8, -357.4] },
-  { n: "Bliss in Inverloch", k: "Women's clothing", as: "clothes fashion boutique", a: "10C A'Beckett Street", w: "https://www.blissininverloch.com.au/", f: [-123.6, -357.7, -126.7, -358.1] },
-  { n: "Jeminy Hair & Health", k: "Hairdresser", as: "hair haircut salon", a: "10 A'Beckett Street", f: [-126.7, -358.1, -129.9, -358.5] },
-  { n: "Homes & Acreage", k: "Real estate", a: "10A A'Beckett Street", p: "1300 077 557", w: "https://homesacreage.com.au/", s: "own", f: [-133.8, -359.2, -140.4, -360.1] },
+  { n: "Inlet Fish & Chips", k: "Fish and chips", a: "4 A'Beckett Street", p: "03 5674 1820", s: "osm", f: [[-79.3, -355.5, -90.3, -357.2], [-90.3, -357.2, -89.5, -362.6]] },
+  { n: "Paperplay", k: "Toys, papers and stationery", as: "newsagent books cards", a: "Shops E and F, 10 A'Beckett Street", p: "03 5674 1177", h: "Mo-Fr 07:30-17:00; Sa 08:00-16:00; Su 08:00-14:30", ph: "off", t: "It takes the tennis court bookings too.", w: "https://www.newsxpress.com.au/store/paperplay-inverloch", s: "news", f: [[-105.6, -354.5, -110.9, -355.4], [-110.5, -357.7, -116.5, -358.6]] },
+  { n: "Zen Nails Design", k: "Nail salon", as: "manicure pedicure lashes waxing beauty", a: "10 A'Beckett Street", f: [-116.2, -360.7, -121.5, -361.5] },
+  { n: "Bliss in Inverloch", k: "Women's clothing", as: "clothes fashion boutique", a: "10C A'Beckett Street", w: "https://www.blissininverloch.com.au/", f: [-125.3, -362.1, -130.0, -362.8] },
+  { n: "Jeminy Hair & Health", k: "Hairdresser", as: "hair haircut salon", a: "10 A'Beckett Street", f: [-130.3, -360.6, -135.7, -361.4] },
+  { n: "Homes & Acreage", k: "Real estate", a: "10A A'Beckett Street", p: "1300 077 557", w: "https://homesacreage.com.au/", s: "own", f: [-136.0, -359.2, -142.1, -360.1] },
   { n: "TerryWhite Chemmart", k: "Pharmacy", as: "chemist scripts", a: "1/12 A'Beckett Street", p: "03 5674 1652", h: "Mo-Fr 08:30-17:30; Sa 09:00-14:00; Su 09:00-13:00", w: "https://terrywhitechemmart.com.au/stores/terrywhite-chemmart-inverloch", s: "own",
     x: { "2026-12-24": "08:30-16:30", "2026-12-25": "off", "2026-12-26": "09:00-14:00", "2026-12-28": "09:00-15:00", "2026-12-31": "08:30-16:30", "2027-01-01": "09:00-14:00", "2027-01-26": "09:00-14:00" },
-    f: [[-140.4, -360.1, -149.7, -361.4], [-149.7, -361.4, -154.3, -361.9], [-154.3, -361.9, -151.1, -383.0]] },
+    f: [[-142.1, -360.1, -149.0, -361.1], [-148.6, -363.9, -154.1, -364.7], [-154.1, -364.7, -151.1, -383.0]] },
   { n: "Visitor Information Centre", k: "At the Hub", as: "tourist info", a: "16 A'Beckett Street", p: "1300 762 433", h: "Mo-Su 10:00-16:00", ph: ["Good Friday", "Christmas Day"], s: "guide", f: [[-183.6, -381.0, -198.3, -383.2], [-181.2, -395.0, -183.6, -381.0]] },
   { n: "Inverloch Library", k: "At the Hub", as: "books", a: "16 A'Beckett Street", p: "03 5674 1169", h: "Mo-We 09:30-17:00; Th 09:30-18:00; Fr 09:30-17:00; Sa 10:00-13:00", w: "https://www.myli.org.au/locations/inverloch-2", s: "own", f: [[-198.6, -382.2, -203.1, -380.7], [-203.1, -380.7, -228.2, -384.4]] },
   { n: "Inverloch Community House", k: "At the Hub", a: "16 A'Beckett Street", p: "03 5674 2444", h: "Mo-Fr 10:00-14:00", s: "guide", f: [-178.5, -412.0, -180.6, -399.0] },
@@ -75,10 +75,11 @@ export const SHOPS = [
   { n: "Framed Inverloch", k: "Picture framing", a: "Shop K, 10 A'Beckett Street", p: "0409 809 855", t: "By appointment.", w: "https://www.framedinverloch.com/", s: "guide", f: [-111.8, -392.4, -102.8, -390.9] },
   { n: "FoodWorks", k: "Supermarket", as: "groceries food milk bread", a: "10-12 Reilly Street", p: "03 5674 1482", h: "Mo-Sa 07:30-19:30; Su 07:30-19:00", w: "https://inverloch-shop.foodworks.com.au/", s: "own", f: [[-96.6, -439.8, -143.7, -445.3], [-143.7, -445.3, -140.1, -476.1]] },
   // Ramsey Boulevard and The Esplanade
-  { n: "Hotondo Homes", k: "Home builder", a: "2 Ramsey Boulevard", w: "https://www.hotondo.com.au/home-builders/inverloch-leongatha/", f: [-93.1, -297.8, -97.2, -291.4] },
-  { n: "Paradise Pizza", k: "Pizza and pasta", a: "2A Ramsey Boulevard", p: "03 5674 6995", s: "motel", f: [-97.2, -291.4, -101.9, -283.9] },
-  { n: "Inverloch Fish & Chips", k: "Fish and chips", a: "4 Ramsey Boulevard", p: "03 5674 1175", h: "Mo-Su 11:00-20:30", w: "https://www.inverlochfishchips.com/", s: "bass", f: [-101.9, -283.9, -108.3, -274.0] },
-  { n: "MK Thai", k: "Thai restaurant", a: "4A Ramsey Boulevard", p: "03 5674 2515", t: "Its website has today's hours.", w: "https://mkthai.lifeintouch.net/", s: "guide", f: [-108.3, -274.0, -113.3, -266.2] },
+  { n: "Paradise Pizza", k: "Pizza and pasta", a: "2A Ramsey Boulevard", p: "03 5674 6995", s: "motel", f: [-93.1, -297.8, -97.6, -290.8] },
+  // (the model had Hotondo Homes here. Street View of October 2025 and the spa's own website both have it at number 2)
+  { n: "Mind Body Day Spa", k: "Massage, facials and beauty", as: "massage beauty skin hotondo", a: "2 Ramsey Boulevard", p: "03 5674 2413", h: "Mo 09:00-17:30; Tu 09:00-16:00; We 09:00-17:30; Th-Fr 09:00-18:30; Sa 09:30-17:00", t: "Some listings give shorter hours, so ring first.", w: "https://www.mindbodydayspa.com.au/", s: "own", on: "25 December 2026", f: [-97.6, -290.8, -103.7, -281.3] },
+  { n: "Inverloch Fish & Chips", k: "Fish and chips", a: "4 Ramsey Boulevard", p: "03 5674 1175", h: "Mo-Su 11:00-20:30", w: "https://www.inverlochfishchips.com/", s: "bass", f: [-103.7, -281.3, -109.9, -271.5] },
+  { n: "MK Thai", k: "Thai restaurant", a: "4A Ramsey Boulevard", p: "03 5674 2515", t: "Its website has today's hours.", w: "https://mkthai.lifeintouch.net/", s: "guide", f: [-109.9, -271.5, -113.3, -266.2] },
   { n: "Beach Box Cafe", k: "Cafe", as: "coffee breakfast", a: "6A Ramsey Boulevard", p: "03 5674 2679", s: "local", f: [-121.4, -257.0, -122.6, -250.8] },
   { n: "Bunurong Environment Centre", k: "Shell museum, dinosaur fossils and shop", a: "1 Ramsey Boulevard", p: "03 5674 3738", h: "Mo-Su 10:00-16:00", ph: ["Christmas Day", "Boxing Day"], shut: 8, t: "Shut in August.", w: "https://www.sgcs.org.au/our-centre", s: "own",
     f: [[-82.6, -275.3, -54.6, -255.4], [-90.5, -264.2, -82.6, -275.3], [-77.3, -254.8, -90.5, -264.2]] },
@@ -97,7 +98,7 @@ export const SHOPS = [
   { n: "Blue Salt Jewellers", k: "Jeweller", as: "rings jewellery", a: "10B Williams Street", p: "03 5674 5590", t: "Upstairs. The door is down the side, behind the nail salon. It often opens by appointment, so ring or text first.", w: "https://www.bluesaltjewellers.com/", s: "own", f: [-22.6, -414.1, -14.7, -413.1] },
   { n: "Sunni Rae", k: "Women's clothing, accessories and gifts", as: "clothes homewares the nest", a: "1/1A Williams Street", h: "Mo-Su 10:00-17:00", t: "In The Nest, new in October 2026. It says it's open longer over summer.", w: "https://sunnirae.com.au/", s: "guide", f: [-55.4, -386.6, -54.4, -376.8] },
   { n: "Serious Surf Stuff", k: "Surf shop", as: "boards wetsuits", a: "1 Williams Street", p: "03 5674 2540", h: "Mo-Sa 10:00-17:00; Su 10:00-15:00", w: "https://serioussurf.com.au/", s: "own", f: [-54.5, -405.3, -56.2, -393.6] },
-  { n: "Invy Cafe", k: "Cafe, ice cream and gelati", as: "coffee gelato", a: "9 Williams Street", p: "03 5674 6164", h: "Mo-Tu 08:00-15:00; Th-Sa 08:00-16:00; Su 08:00-15:00", s: "guide", f: [-46.2, -463.6, -47.5, -451.6] },
+  { n: "Invy Cafe", k: "Cafe, ice cream and gelati", as: "coffee gelato", a: "9 Williams Street", p: "03 5674 6164", h: "Mo-Tu 08:00-15:00; Th-Sa 08:00-16:00; Su 08:00-15:00", s: "guide", f: [-39.3, -463.3, -40.7, -451.3] },
   // (14 to 16: who has which window is by the street numbers, south to north. The signs aren't modelled)
   { n: "Red Cross Shop", k: "Op shop", as: "second hand clothes", a: "14 Williams Street", w: "https://www.redcross.org.au/places/retail-stores/inverloch/", f: [[-9.4, -457.2, -14.5, -464.9], [2.1, -455.5, -9.4, -457.2]] },
   { n: "The Break Massage", k: "Massage", a: "14A Williams Street", w: "https://www.thebreakmassage.com/", f: [-14.5, -464.9, -14.0, -468.1] },
@@ -108,9 +109,36 @@ export const SHOPS = [
   { n: "BP Inverloch", k: "Petrol and shop", as: "servo fuel diesel", a: "25 Williams Street", h: "Mo-Su 06:00-21:00", t: "Petrol all day and night if you pay at the pump.", s: "guide", f: [[-64.5, -590.1, -71.0, -591.2], [-63.0, -601.7, -64.5, -590.1], [-69.5, -602.6, -63.0, -601.7]] },
   // further out
   { n: "Inverloch Corner Store", k: "Milk bar, coffee, fish and chips", as: "cafe takeaway", a: "2 Cuttriss Street", p: "03 5674 6097", h: "Mo-Su 06:30-19:00", s: "guide", f: [[955.0, -311.4, 941.5, -312.0], [941.5, -312.0, 937.0, -315.9], [937.0, -315.9, 934.9, -327.0]] },
-  { n: "Inverloch Post Office", k: "Australia Post", as: "mail parcel stamps", a: "68 Dixon Street", h: "Mo-Fr 09:00-17:00; Sa 09:00-11:00", w: "https://auspost.com.au/locate/post-office/vic/inverloch/3996/inverloch-post-office-335118", s: "osm", f: [-1143.1, -614.8, -1156.5, -615.5] },
+  { n: "Inverloch Post Office", k: "Australia Post", as: "mail parcel stamps", a: "68 Dixon Street", h: "Mo-Fr 09:00-17:00; Sa 09:00-11:00", w: "https://auspost.com.au/locate/post-office/vic/inverloch/3996/inverloch-post-office-335118", s: "osm", f: [-1143.1, -613.9, -1154.6, -615.4] },
   { n: "Bluette on Bear", k: "Cafe", as: "coffee breakfast", a: "17A Bear Street", p: "03 5115 8664", h: "Mo-Su 07:00-15:00", s: "guide", f: [[-1020.8, -818.8, -1040.3, -819.8], [-1020.0, -832.2, -1020.8, -818.8]] },
-  { n: "Mitre 10", k: "Hardware", as: "tools paint plants", a: "91-97 Wonthaggi Road", p: "03 5674 2907", w: "https://www.mitre10.com.au/", s: "osm", f: [-1109.9, -985.5, -1077.7, -994.3] },
+  { n: "Mitre 10", k: "Hardware, timber and trade centre", as: "tools paint plants", a: "91-97 Wonthaggi Road", p: "03 5674 2907", w: "https://www.mitre10.com.au/", s: "osm", f: [-1109.9, -985.5, -1077.7, -994.3] },
+  // the industrial estate: Wonthaggi Road, Cashin, Dixon and Bear Streets (checked 24 December 2026; the buildings are in inverloch-estate.mjs)
+  { n: "Inverloch Gas & Hire", k: "Gas bottles and trailer hire", as: "lpg bbq elgas trailer", a: "87-89 Wonthaggi Road", p: "03 5674 2333", t: "Its website gives two different lots of hours, so ring first.", w: "https://www.inverlochgasandhire.com/", s: "own", on: "24 December 2026", f: [-1019.4, -1007.2, -1007.4, -1005.7] },
+  { n: "Coffee Love Van", k: "Coffee van", as: "cafe takeaway", a: "89 Wonthaggi Road", h: "Mo-Fr 06:00-13:30; Sa 07:00-12:30", s: "guide", on: "24 December 2026", f: [-995.0, -1016.7, -990.3, -1016.1] },
+  { n: "Lucky 13 Mini Golf", k: "Mini golf and arcade games", as: "putt putt fun kids", a: "83-85 Wonthaggi Road", p: "03 5644 2039", s: "guide", on: "24 December 2026", f: [-967.7, -988.2, -966.7, -996.1] },
+  { n: "Inverloch Marine", k: "Boats, outboards and servicing", as: "yamaha quintrex boat motor", a: "29-31 Bear Street", p: "03 5674 1502", h: "Mo-Fr 08:30-17:00", w: "https://www.inverlochmarine.com.au/", s: "own", on: "24 December 2026", f: [-1001.2, -957.9, -1005.7, -923.4] },
+  { n: "Lots A Storage", k: "Self storage", as: "storage shed unit", a: "3-7 and 25 Bear Street", p: "0412 743 950", w: "https://lotsastorage.com.au/facility/inverloch", s: "own", on: "24 December 2026", f: [[-1009.0, -899.9, -1010.7, -887.0], [-1032.0, -718.8, -1033.2, -709.4], [-1037.1, -680.4, -1038.3, -671.0]] },
+  { n: "Inverloch Self Storage", k: "Self storage", as: "storage shed unit", a: "19 Bear Street", p: "0447 635 556", h: "Mo-Su 06:00-23:00", t: "Those are the hours you can get to a unit.", w: "https://inverlochselfstorage.com/", s: "own", on: "24 December 2026", f: [-1008.2, -857.8, -1010.9, -837.2] },
+  { n: "Invisage", k: "Blinds, drapes and awnings", as: "curtains shutters", a: "76 Cashin Street", p: "03 5674 6247", h: "Mo-Fr 09:00-16:00", w: "https://www.invisageblinds.com/", s: "own", on: "24 December 2026", f: [-1117.0, -865.5, -1115.7, -875.4] },
+  { n: "The Curated Library", k: "Fireplaces, with Hatch Design Studio", as: "wood heater gas fire interior design", a: "2/74 Cashin Street", p: "0413 492 736", t: "By appointment.", w: "https://www.thecuratedlibrary.com.au/", s: "own", on: "24 December 2026", f: [-1120.0, -846.7, -1118.6, -856.9] },
+  { n: "Bass Coast Plumbing & Heating", k: "Plumber", as: "heater hot water", a: "74 Cashin Street", p: "0417 195 727", w: "https://basscoastplumbing.com.au/", s: "local", on: "24 December 2026", f: [-1105.8, -855.2, -1093.9, -853.6] },
+  { n: "McCall's Mechanical and Tyres", k: "Mechanic and tyres", as: "car service tyre repco", a: "70 Cashin Street", h: "Mo-Fr 08:00-16:00", x: { "2026-12-24": "off", "2026-12-29": "off", "2026-12-30": "off", "2026-12-31": "off", "2027-01-04": "off", "2027-01-05": "off", "2027-01-06": "off", "2027-01-07": "off", "2027-01-08": "off" }, ph: "off", t: "Shut for Christmas till Monday 11 January 2027.", w: "https://www.mccallsmechanicalandtyres.repcoservice.net/", s: "own", on: "24 December 2026", f: [-1121.6, -792.3, -1120.4, -801.8] },
+  { n: "Dirty Three Wines", k: "Cellar door and wine bar", as: "winery wine tasting", a: "64 Cashin Street", p: "03 5606 8128", h: "Th-Su 12:00-17:30", w: "https://www.dirtythreewines.com.au/", s: "own", on: "24 December 2026", f: [[-1135.1, -738.4, -1134.2, -745.1], [-1133.8, -745.3, -1124.5, -744.1]] },
+  { n: "Trent Allen Building", k: "Builder's showroom", as: "home builder", a: "2/60 Cashin Street", p: "03 5674 3058", h: "Mo-Fr 09:00-16:00", w: "https://trentallenbuilding.com.au/", s: "own", on: "24 December 2026", f: [-1138.9, -702.8, -1137.3, -715.1] },
+  { n: "L.A. Auto Service", k: "Mechanic", as: "car service repairs", a: "66 Dixon Street", p: "03 5674 2390", s: "white", on: "24 December 2026", f: [-1122.6, -614.9, -1135.8, -616.6] },
+  { n: "Inverloch Bikes", k: "Bike hire and sales", as: "bicycle ebike rental inverloch bike hire", a: "54 Cashin Street", p: "0455 896 240", w: "https://www.inverlochbikes.com/", s: "bass", on: "24 December 2026", f: [-1145.2, -651.0, -1144.3, -657.1] },
+  { n: "Topwater Marine", k: "Boats, Suzuki outboards and servicing", as: "top water suzuki boat motor", a: "64 Dixon Street", p: "0402 761 692", h: "Mo-Fr 08:30-17:00; Sa 09:00-14:00", w: "https://inverloch.suzukimarine.com.au/", s: "own", on: "24 December 2026", f: [-1108.5, -609.8, -1116.7, -610.9] },
+  { n: "Shack Bay Brewing", k: "Brewery", as: "beer", a: "58 Dixon Street", p: "0412 990 009", t: "It was still fitting out its brewery here in October 2026, so check before you go.", w: "https://www.shackbaybrewing.com.au/", s: "own", on: "24 December 2026", f: [-1040.2, -633.6, -1053.3, -635.3] },
+  { n: "Talum Windows", k: "Windows, doors and flyscreens", as: "glass aluminium", a: "1 Bear Street", on: "24 December 2026", f: [-1040.4, -665.3, -1041.9, -653.5] },
+  { n: "Inverloch Carwash & Laundrette", k: "Car, boat and dog wash, and a laundrette", as: "car wash laundry laundromat dog", a: "56 Dixon Street", p: "0428 873 214", s: "gather", on: "24 December 2026", f: [[-1012.7, -618.9, -1011.5, -628.3], [-1014.5, -605.0, -1013.3, -614.5], [-979.6, -597.4, -998.3, -599.9]] },
+  { n: "Inverloch Mechanical Repairs", k: "Mechanic and roadworthies", as: "car service rwc roadworthy", a: "2 Bear Street", p: "03 5674 2177", s: "rwc", on: "24 December 2026", f: [-1006.2, -648.3, -1004.9, -657.8] },
+  { n: "The Pilates Mvmt", k: "Pilates studio", as: "gym fitness class yoga", a: "4 Bear Street", t: "Book a class on its website.", w: "https://www.thepilatesmvmt.com.au/", s: "own", on: "24 December 2026", f: [-1004.3, -663.8, -1003.2, -671.5] },
+  { n: "Donmix Concrete", k: "Concrete, and the Geostone display", as: "cement geostone", a: "14 Bear Street", p: "03 5672 3733", h: "Mo-Fr 06:00-17:00; Sa 06:00-12:00", t: "The Geostone samples by the street are out every day, 7 am to 6 pm.", w: "https://www.donmix.com.au/locations", s: "own", on: "24 December 2026", f: [[-998.1, -758.6, -997.1, -765.7], [-992.1, -707.4, -968.3, -704.2]] },
+  { n: "Bass Coast Osteopathy", k: "Osteopath", as: "back physio", a: "16 Bear Street", p: "0405 134 855", t: "Monday to Saturday, by appointment.", w: "https://www.basscoastosteopathy.com.au/contact", s: "own", on: "24 December 2026", f: [-990.0, -772.1, -988.8, -781.6] },
+  { n: "TOMFIT", k: "Gym and classes", as: "fitness 24 hour", a: "18 Bear Street", p: "0407 743 950", h: "Mo-Th 06:00-11:00,15:00-20:00; Fr 06:00-11:00,16:00-19:00; Sa 07:30-10:30", t: "Members with a 24 hour pass can get in any time.", w: "https://www.tomfit.net/", s: "own", on: "24 December 2026", f: [-990.3, -792.7, -989.0, -803.0] },
+  { n: "Colvin Construction Group", k: "Builder", as: "home builder", a: "20 Bear Street", p: "0409 777 660", w: "https://www.colvingroup.com.au/", s: "own", on: "24 December 2026", f: [[-985.6, -811.8, -985.1, -816.2], [-976.2, -815.0, -975.6, -819.4]] },
+  { n: "Southern Bazaar", k: "Furniture and homewares, the warehouse store", as: "furniture decor", a: "24 Bear Street", p: "0407 474 895", s: "guide", on: "24 December 2026", f: [-979.3, -847.8, -977.7, -859.8] },
+  { n: "Inverloch Garden Supplies", k: "Sand, soil, mulch, stone and firewood", as: "landscape nursery plants", a: "26 Bear Street", p: "03 5674 1707", h: "Mo-Fr 07:30-16:30; Sa 08:00-14:00; Su 09:00-13:00", s: "own", on: "24 December 2026", f: [-979.1, -863.2, -977.6, -874.5] },
 ];
 
 // ---- the time in Inverloch, wherever you're playing from
@@ -191,10 +219,13 @@ const CSS = `
 .bs-shop .go { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .bs-shop .go a { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .bs-shop .go a.call { flex-basis: 100%; border-color: #fff; background: #fff; color: #101820; }
+.bs-shop a.book { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; box-sizing: border-box; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #ffd257; color: #101820; text-decoration: none; } .bs-shop a.book b { font-weight: 800; } .bs-shop a.book span { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .bs-shop dl + dl { padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
 .bs-shop .ck { margin: 10px 0 0; color: #c9d3de; font-size: 0.8rem; }
 .bs-shop a:focus-visible, .bs-shop button:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
 @media (max-height: 520px) { .bs-shop { top: calc(54px + env(safe-area-inset-top)); width: min(340px, calc(100% - 330px)); min-width: 260px; max-height: calc(100% - 66px - env(safe-area-inset-top)); } }`;
+// somewhere that takes bookings for a table, by what it is: restaurants, pubs and bistros, and places that do dinner. Not takeaways, bottle shops or cafes that are only a cafe
+export const books = s => /restaurant|bistro|\bpub\b|dinner|share plates|wine bar|pizza and pasta/i.test(s.k || "") && !/takeaway|van\b|^arcade/i.test(s.k || "");
 export const tel = p => { const d = p.replace(/\D/g, ""); return "tel:" + (d.startsWith("1300") ? d : "+61" + d.slice(1)); };
 const list = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 const REACH = 45;  // how far off a shop can be tapped (m): past that a tap walks you there, as anywhere
@@ -215,6 +246,8 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
     if (st.text) all.push(el("p", "now" + (st.open === true ? " yes" : st.open === false ? " no" : ""), st.text));
     const go = el("div", "go"); if (s.p) go.append(link("call", `Call ${s.p}`, tel(s.p)));  // (up here, so they're on the screen however much there is to read)
     go.append(link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${s.n}, ${s.a.replace(/^Shops? .*?, /, "").replace(/ \(.*?\)/g, "")}, ${s.post || town.post}`))); if (s.w) go.append(link("", "Website", s.w)); all.push(go);
+    // (somewhere you'd book a table: its own website, or its phone if it hasn't one. Ash, 25 December 2026: "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked", then "Drop the words go to their website. If they press the yellow btn just go there")
+    if (books(s) && (s.w || s.p)) { const b = link("book", "", s.w || tel(s.p)); b.append(el("b", "", "Want to make a booking in real life?")); if (!s.w) b.append(el("span", "", `Call ${s.p}`)); if (s.w) { b.target = "_blank"; b.rel = "noopener"; } all.push(b); }
     for (const rows of [hours(s, at, town), sp.days]) if (rows.length) { const dl = el("dl"); for (const [a, b] of rows) dl.append(el("dt", "", a), el("dd", "", b)); all.push(dl); }
     if (sp.unknown.length) all.push(el("p", "say", `No hours given for ${list(sp.unknown)}. ${s.p ? "Ring first." : "Check first."}`));
     if (s.t) all.push(el("p", "say", s.t));
@@ -222,10 +255,12 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
     const src = source(s, town); if (src) all.push(el("p", "ck", src)); card.replaceChildren(...all); card.scrollTop = 0; card.hidden = false; };
   // a tap: eye, the way it points (a unit vector) and how far off it meets the ground or a wall. The nearest shop it lands on, on the wall or
   // on the name along the verandah's edge, or null. Close by it opens the card; further off it says where to walk to
+  // (where two fronts share a wall, the narrower one's asked first: a long one over the top of it used to take every tap, so Ampac's card never opened)
+  const byWidth = [...fronts].sort((p, q) => p.L - q.L);
   P.find = (eye, [dx, dy, dz], stop = Infinity) => { let best = null;
-    for (const f of fronts) { const into = dx * f.nx + dz * f.nz; if (into > -0.05) continue;  // (from the street side only)
+    for (const f of byWidth) { const into = dx * f.nx + dz * f.nz; if (into > -0.05) continue;  // (from the street side only)
       for (const [out, low, high] of [[f.eave, 2.1, Math.min(5.2, f.top)], [0, 0.15, f.top]]) { const t = ((f.x0 + f.nx * out - eye.x) * f.nx + (f.z0 + f.nz * out - eye.z) * f.nz) / into;
-        if (!(t > 0.3) || t > REACH || t > stop + 3 || (best && t >= best.t - 0.02)) continue;  // (two on the one wall: the first in the list)
+        if (!(t > 0.3) || t > REACH || t > stop + 3 || (best && t >= best.t - 0.02)) continue;  // (two on the one wall: the first of them)
        
         const a = (eye.x + dx * t - f.x0) * f.ux + (eye.z + dz * t - f.z0) * f.uz, y = eye.y + dy * t - f.y;
         if (a > -0.15 && a < f.L + 0.15 && y > low && y < high) best = { t, f, a: Math.max(0.6, Math.min(f.L - 0.6, a)) }; } }

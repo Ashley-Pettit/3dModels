@@ -11,6 +11,7 @@ The Local directory is built fresh each time from what the rest of this repo alr
   - the hand-written notes in data.js, which win where a place appears twice.
 """
 import argparse, hashlib, json, os, re, shutil, subprocess, unicodedata
+from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_APP = os.path.join(HERE, "..", "app.html")
@@ -30,7 +31,7 @@ MEET = {
         {"id": "beangreen", "n": "Bean on the Green", "w": "76 Koala Rd, Moorooka"},
         {"id": "moorvale", "n": "The Moorvale shops", "w": "Beaudesert Rd, Moorooka"},
         {"id": "peggs", "n": "Pegg's Park", "w": "Vendale Ave, Moorooka"},
-        {"id": "ccentre", "n": "Moorooka Community Centre", "w": "Beaudesert Rd, Moorooka"},
+        {"id": "ccentre", "n": "Moorooka Community Centre", "w": "40 Gainsborough St, Moorooka"},
         {"id": "mayfield", "n": "Mayfield Gardens", "w": "311 Tarragindi Rd, Moorooka"},
         {"id": "evans", "n": "Evans Road dog park", "w": "Evans Rd, Salisbury"},
         {"id": "library", "n": "Coopers Plains Library", "w": "107 Orange Grove Rd"},
@@ -82,7 +83,7 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and"))
 
 
-ACRONYMS = {"BP", "BWS", "AMW", "BCM", "RJ", "MCA", "FF", "GJ", "AFG", "SJK", "HRG", "JAX", "JB", "KD", "JSK", "H&R", "C&K",
+ACRONYMS = {"BP", "BWS", "AMW", "BCM", "RJ", "MCA", "FF", "GJ", "AFG", "TLC", "SJK", "HRG", "JAX", "JB", "KD", "JSK", "H&R", "C&K",
             "RE/MAX", "4WD", "BBQ", "YG", "RSPCA", "KTM", "B", "C", "M", "N"}
 SMALL = {"OF", "AND", "THE", "A"}
 
@@ -204,6 +205,28 @@ def from_curated(data_js):
     return out
 
 
+def read_events(data_js):
+    """The dated events in data.js (see "What's coming up" in SETUP.md), for what the AI is told."""
+    blk = data_js.split("  events: [", 1)[1].split("\n  ],", 1)[0]
+    blk = re.sub(r'\b(id|title|art|where|addr|from|to|cost|who|book|tags|blurb|web|dates):(?=["\[])', r'"\1":', blk)
+    blk = re.sub(r",(\s*[\]}])", r"\1", "[" + blk + "]")
+    return json.loads(blk)
+
+
+def event_lines(events):
+    """One line each, with every date and its weekday written out so the AI never has to work one out."""
+    out = []
+    for e in sorted(events, key=lambda e: e["dates"][0][0]):
+        d = [date.fromisoformat(x[0]) for x in e["dates"]]
+        say = lambda x: f"{x:%a} {x.day} {x:%b %Y}"
+        if len(d) > 3 and all((b - a).days == 7 for a, b in zip(d, d[1:])): when = f"every {d[0]:%A} from {say(d[0])} to {say(d[-1])}"
+        else: when = ", ".join(say(x) for x in d)
+        who = e["who"] and (f"Ages {e['who']}" if e["who"][0].isdigit() else e["who"])
+        bits = [e["cost"] or "Cost not listed", who, e["book"], e["blurb"].rstrip(".")]
+        out.append(f"- {e['title']}: {when}, {e['from']} to {e['to']}. {e['where']}, {e['addr']}. " + ". ".join(b for b in bits if b) + ".")
+    return "\n".join(out)
+
+
 ALIAS = {"rannchhodarcade": "ranchhodarcade", "salinarestaurant": "salinaeritreancafe", "theclubhousemoorooka": "theclubhousemoorooka",
          "arhibu": "arhibuethiopianrestaurant", "zeitoonrestaurant": "zeitoon", "sheeshmahalindianrestaurant": "sheeshmahal",
          "jaojormthairestaurant": "jaojormthai", "dominospizzamoorooka": "dominos", "brumbysbakeries": "brumbysbakeries",
@@ -249,10 +272,11 @@ def build_biz(app, data_js):
 
 
 def png_icons(out):
-    """Home-screen icons, drawn from the same leaf mark the app shows (rendered once with Playwright if it's there)."""
+    """Home-screen icons: the cow in its yellow square (icons/make.cjs draws them from icons/cow.svg)."""
     src = os.path.join(HERE, "icons")
     if os.path.isdir(src):
-        for f in os.listdir(src): shutil.copy(os.path.join(src, f), out)
+        for f in os.listdir(src):
+            if f.endswith(".png"): shutil.copy(os.path.join(src, f), out)
 
 
 def main():
@@ -280,37 +304,46 @@ def main():
     directory = "\n".join(line(b) for b in sorted(biz, key=lambda x: (x["c"], x["n"].lower())))
     knowledge = knowledge.replace("EXPLORE_3D_URL", EXPLORE_3D).replace("{{DIRECTORY}}", directory or "(not available)")
     knowledge = knowledge.replace("{{JOB_CATS}}", ", ".join(JOBS["cats"])).replace("{{JOB_SUBURBS}}", ", ".join(MEET["suburbs"]))
+    events = read_events(data)
+    knowledge = knowledge.replace("{{EVENTS}}", event_lines(events))
+    ejson = json.dumps([{k: e[k] for k in ("title", "where", "from", "to", "web", "dates")} for e in events], ensure_ascii=False, separators=(",", ":"))
     kjson = json.dumps(knowledge)
     mjson = json.dumps(MEET, ensure_ascii=False, separators=(",", ":"))
     jjson = json.dumps(JOBS, ensure_ascii=False, separators=(",", ":"))
     html = (html.replace("/*DATA*/", data).replace("/*BIZ*/", "const BIZ = " + json.dumps(biz, ensure_ascii=False, separators=(",", ":")) + ";")
                 .replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("/*ENDPOINT*/", a.endpoint).replace("BUILD_ID", build)
                 .replace("EXPLORE_3D_URL", EXPLORE_3D).replace("APP_URL", APP_URL))
-    import base64
+    import base64, urllib.parse
+    cow = re.sub(r">\s+<", "><", re.search(r"<svg[^>]*>(.*)</svg>", read("icons/cow.svg"), re.S)[1].strip())
+    tiny = re.sub(r'<path class="num".*?/>|<g class="stalk">.*?</g>', "", cow)   # the browser tab's: too small for the postcode and the grass
+    html = html.replace("/*COW*/", cow).replace("FAVICON", "data:image/svg+xml," + urllib.parse.quote(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#FFC72E'/><g transform='translate(32 32.5) translate(-32 -32.7)'>{tiny}</g></svg>".replace('"', "'"), safe=" ='/:.,()-"), 1)
     uri = lambda p, mime: f"data:{mime};base64," + base64.b64encode(open(os.path.join(HERE, p), "rb").read()).decode()
     for k in ("day", "dawn", "dusk", "night"):   # the street on the home page, for each sky
-        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-")): html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp")
+        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-"), ("IMG_SHOPS_", "shops-")):
+            if f"{tag}{k}" not in html: continue
+            pic = open(os.path.join(HERE, "assets", f"{n}{k}.webp"), "rb").read()   # (a retaken picture gets a new address, so nobody sees an old saved copy)
+            html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp?v={hashlib.md5(pic).hexdigest()[:6]}")
     if a.artifact:   # one self-contained page: fonts and pictures inline
         html = re.sub(r"<!--PWA-->.*?<!--/PWA-->", "", html, flags=re.S)
-        html = (html.replace("FONT_GEIST", uri("assets/geist.woff2", "font/woff2")).replace("FONT_DISPLAY", uri("assets/bricolage.woff2", "font/woff2")).replace("IMG_3D", uri("assets/moorooka-3d.jpg", "image/jpeg")).replace("IMG_HERO", uri("assets/moorooka-hero.jpg", "image/jpeg"))
+        html = (html.replace("FONT_GEIST", uri("assets/geist.woff2", "font/woff2")).replace("FONT_DISPLAY", uri("assets/bricolage.woff2", "font/woff2"))
                     .replace("IMG_ICON", uri("icons/icon-180.png", "image/png")))
     else:            # the site: separate files the browser can cache
-        html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_3D", "moorooka-3d.jpg").replace("IMG_HERO", "moorooka-hero.jpg").replace("IMG_ICON", "icon-180.png")
-    worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("BUILD_ID", build)
+        html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_ICON", "icon-180.png")
+    worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*EVENTS*/", ejson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("APP_URL", APP_URL).replace("SHARE_IMG", re.search(r'og:image" content="([^"]+)', html)[1]).replace("BUILD_ID", build)
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(html)
     open(os.path.join(a.out, "worker.js"), "w", encoding="utf-8").write(worker)
     if not a.artifact:
         shutil.copy(os.path.join(HERE, "sw.js"), a.out)
-        for f in ("geist.woff2", "bricolage.woff2", "moorooka-3d.jpg", "share.jpg", *(f"{n}-{k}.webp" for n in ("scene", "cars", "town") for k in ("day", "dawn", "dusk", "night"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
+        for f in ("geist.woff2", "bricolage.woff2", "share.jpg", *sorted(f for f in os.listdir(os.path.join(HERE, "assets")) if f.endswith(".webp"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
         png_icons(a.out)
         json.dump({"id": "./", "name": "Hey Moorooka", "short_name": "Hey Moorooka",
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
                    "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
                    "background_color": "#FFFFFF", "theme_color": "#FFFFFF", "categories": ["lifestyle", "travel"],
-                   "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-                             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-                             {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
+                   "icons": [{"src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                             {"src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                             {"src": "maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
                   open(os.path.join(a.out, "manifest.webmanifest"), "w"), indent=1)
     if a.old:        # shared links and home-screen apps from before the address changed
         shutil.rmtree(a.old, ignore_errors=True); shutil.copytree(a.out, a.old)

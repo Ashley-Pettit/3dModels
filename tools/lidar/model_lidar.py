@@ -471,8 +471,9 @@ def apply_corner_posts(b):
 
 def apply_corner_middle(b):
     """Inverloch's: that building is known by its middle, and it's 4 m shorter at the bakery's end since 23 December 2026 (town.json), so its middle has moved.
-    Run after apply_corner_posts, which looks for it where it was."""
-    return re.sub(r"\(([\w$]+)\+75\.86,([\w$]+)\+364\.66\)<2", r"(\1+76.31,\2+362.61)<2", b)
+    It moved again on 24 December 2026, when the corner was cut back for the bakery's way in (more points on that side). Run after apply_corner_posts, which
+    looks for it where it was."""
+    return re.sub(r"\(([\w$]+)\+(?:75\.86|76\.31),([\w$]+)\+(?:364\.66|362\.61)\)<2", r"(\1+72.3,\2+364.03)<2", b)
 
 
 UNITS_MARK = "/*anRoofUnits1*/"
@@ -714,6 +715,85 @@ def apply_own_ramp(b):
     return b.replace(was, "of globalThis.anOwnRamp?[]:[[-38.63595,145.73085]])")
 
 
+SETTLE_MARK = "/*anSettle1*/"
+SETTLE = SETTLE_MARK + r"""function anSettle(hf,p){const P=p.positions,I=p.indices,n=P?I?I.length:P.length/3:0;if(n<3||p.onMesh)return p;const M=p.matrix;let own=!1;if(M)for(let i=0;i<16;i++)if(M[i]!==(i%5?0:1))own=!0;
+if(own&&(Math.abs(M[13])>3e3||!M[0]&&!M[1]&&!M[2]))return p;const sg=own&&M[0]*(M[5]*M[10]-M[6]*M[9])-M[4]*(M[1]*M[10]-M[2]*M[9])+M[8]*(M[1]*M[6]-M[2]*M[5])<0?-1:1;
+const K=p.colors,N=p.normals,U=p.uvs,OVER=.008,least=own?.3:.02,v=new Float64Array(9),found=[],lift=d=>d>=.018?d:.018-.01*(1-Math.exp((d-.018)/.08));
+const point=q=>{const a=new Float64Array(11),x=P[q*3],y=P[q*3+1],z=P[q*3+2];if(own){a[0]=M[0]*x+M[4]*y+M[8]*z+M[12];a[1]=M[1]*x+M[5]*y+M[9]*z+M[13];a[2]=M[2]*x+M[6]*y+M[10]*z+M[14]}else a[0]=x,a[1]=y,a[2]=z;if(N)a[3]=N[q*3],a[4]=N[q*3+1],a[5]=N[q*3+2];if(K)a[6]=K[q*3],a[7]=K[q*3+1],a[8]=K[q*3+2];if(U)a[9]=U[q*2],a[10]=U[q*2+1];return a};
+for(let t=0;t+2<n;t+=3){for(let c=0;c<3;c++){const q=(I?I[t+c]:t+c)*3,x=P[q],y=P[q+1],z=P[q+2];if(own){v[c*3]=M[0]*x+M[4]*y+M[8]*z+M[12];v[c*3+1]=M[1]*x+M[5]*y+M[9]*z+M[13];v[c*3+2]=M[2]*x+M[6]*y+M[10]*z+M[14]}else v[c*3]=x,v[c*3+1]=y,v[c*3+2]=z}
+const ux=v[3]-v[0],uy=v[4]-v[1],uz=v[5]-v[2],wx=v[6]-v[0],wy=v[7]-v[1],wz=v[8]-v[2],up=(uz*wx-ux*wz)*sg;if((p.doubleSide?Math.abs(up):up)<least)continue;const nx=uy*wz-uz*wy,nz=ux*wy-uy*wx;if(nx*nx+nz*nz>.12*up*up)continue;
+const d=v[1]-hf.yAt(v[0],v[2]);if(!(d<1&&d>-1))continue;const e=v[4]-hf.yAt(v[3],v[5]),f=v[7]-hf.yAt(v[6],v[8]),low=Math.min(d,e,f),wide=Math.max(Math.abs(ux),Math.abs(uz),Math.abs(wx),Math.abs(wz),Math.abs(ux-wx),Math.abs(uz-wz));if(low>(wide>1.2?.5:OVER)||low<-.45)continue;
+const at=[];let lo=9,hi=-9;@CUT(hf,point(I?I[t]:t),point(I?I[t+1]:t+1),point(I?I[t+2]:t+2),(a,b,c)=>{for(const q of[a,b,c]){const g=hf.yAt(q[0],q[2]),h=q[1]-g;if(h<lo)lo=h;if(h>hi)hi=h;const r=Float64Array.from(q);r[1]=g+lift(h);at.push(r)}});if(lo>=OVER||lo<-.45||hi<-.15)continue;found.push({t,hi,at,on:hi>=0})}
+if(!found.length)return p;const seen=new Set,key=a=>Math.round(a[0]*50)+","+Math.round(a[2]*50),mark=q=>{for(const a of q.at)seen.add(key(a))};for(const q of found)q.on&&mark(q);for(let more=!0;more;){more=!1;for(const q of found)!q.on&&q.at.some(a=>seen.has(key(a)))&&(q.on=more=!0,mark(q))}
+const list=found.filter(q=>q.on);if(!list.length)return p;const gone=new Set(list.map(q=>q.t)),keep=n-n%3-gone.size*3,base=I?P.length/3:keep,size=base+list.reduce((s,q)=>s+q.at.length,0),mk=w=>new Float32Array(size*w),out={positions:mk(3),normals:N&&mk(3),colors:K&&mk(3),uvs:U&&mk(2)};
+const from=[[P,out.positions,3],[N,out.normals,3],[K,out.colors,3],[U,out.uvs,2]].filter(q=>q[0]);let o=0;const idx=I&&[];if(I){for(const[a,b]of from)b.set(a);for(let t=0;t+2<n;t+=3)gone.has(t)||idx.push(I[t],I[t+1],I[t+2]);o=base}else for(let t=0;t+2<n;t+=3){if(gone.has(t))continue;for(const[a,b,w]of from)for(let i=0;i<w*3;i++)b[o*w+i]=a[t*w+i];o+=3}
+const back=own?new @MAT().fromArray(Array.from(M)).invert().elements:null;for(const q of list)for(const a of q.at){const[x,y,z]=a;out.positions[o*3]=back?back[0]*x+back[4]*y+back[8]*z+back[12]:x;out.positions[o*3+1]=back?back[1]*x+back[5]*y+back[9]*z+back[13]:y;out.positions[o*3+2]=back?back[2]*x+back[6]*y+back[10]*z+back[14]:z;if(N)for(let i=0;i<3;i++)out.normals[o*3+i]=a[3+i];if(K)for(let i=0;i<3;i++)out.colors[o*3+i]=a[6+i];if(U)out.uvs[o*2]=a[9],out.uvs[o*2+1]=a[10];idx&&idx.push(o);o++}
+return{...p,...out,indices:idx||void 0}}"""
+
+
+def apply_settle(b):
+    """Inverloch's: no grass coming up through paving. A drive, a yard or a patio is laid flat, or from corner to corner, and the ground bulges up through the
+    middle of it: a jagged patch of lawn in the concrete (Ash, 23 December 2026, with a picture of A'Beckett Street: "look around inverloch for random artifacts like this
+    one"). Every part addParts is given goes through anSettle, on whatever ground this model has (Low and Medium's is coarser than High's). Where the ground
+    comes up through something flat, that triangle is cut along the ground's own folds and lifted to just over it. What's clear of the ground isn't touched,
+    nor what's 45 cm or more under it, nor what's buried and joins on to nothing you can see. Two things one over the other stay that way round.
+    A part with an onMesh isn't (the kerbs' and the driveways' pictures are worked out point by point)."""
+    if SETTLE_MARK in b:
+        return b
+    r = re.compile(r"function ([\w$]+)\(([\w$]+),([\w$]+)\)\{const ([\w$]+)=\3\.positions,[^{}]{0,200}?([\w$]+)=new ([\w$]+)\(\)\.fromArray\(Array\.from\(\3\.matrix\)\)")
+    m = r.findall(b)
+    if len(m) != 1:
+        raise SystemExit("Can't find what lays a part on the ground (%d matches)." % len(m))
+    lay, mat = m[0][0], m[0][5]
+    q = r.search(b)
+    cut = re.findall(r";([\w$]+)\(%s,[\w$]+,[\w$]+,[\w$]+,[\w$]+\)\}return\{positions:new Float32Array" % re.escape(m[0][1]), b[q.start():q.start() + 1500])
+    if len(cut) != 1:
+        raise SystemExit("Can't find what cuts a triangle along the ground (%d matches)." % len(cut))
+    use = re.compile(r"([\w$]+)\.onGround\?\{\.\.\.\1,\.\.\.%s\(this\.hf,\1\),indices:void 0\}:\1," % re.escape(lay))
+    if len(use.findall(b)) != 1:
+        raise SystemExit("Can't find where addParts lays a part on the ground (%d matches)." % len(use.findall(b)))
+    b = use.sub(lambda k: k.group(0)[:-1 - len(k.group(1))] + "anSettle(this.hf,%s)," % k.group(1), b, count=1)
+    return b[:q.start()] + SETTLE.replace("@CUT", cut[0]).replace("@MAT", mat) + b[q.start():]
+
+
+DECK_MARK = "/*anDecks1*/"
+
+
+def apply_decks(b):
+    """Inverloch's: a house's verandah floor clear of the ground. It was level with the ground under the middle of the house, so on a slope half of it was under
+    the lawn, cut off on a slant (about 450 houses). It goes up to the highest ground under it now; where that's more than 70 cm it's left out, and the lawn
+    runs up to the wall."""
+    if DECK_MARK in b:
+        return b
+    # the houses made up for the empty lots, then the ones with a front designed for them, which aren't given the ground: it's handed on
+    a = re.compile(r"([\w$]+)\.box\(-([\w$]+),-\.12,([\w$]+),\2,\.02,\3\+([\w$]+),([\w$]+)\),")
+    c = re.compile(r"([\w$]+)\.box\(([\w$]+)-([\w$]+),-\.12,([\w$]+),\2\+\3,\.02,\4\+([\w$]+),([\w$]+)\),")
+    if len(a.findall(b)) != 1 or len(c.findall(b)) != 1:
+        raise SystemExit("Can't find the verandahs' floors (%d and %d matches)." % (len(a.findall(b)), len(c.findall(b))))
+    fn = lambda at: [k for k in re.finditer(r"function ([\w$]+)\(([\w$,\[\]]+)\)\{", b[:at])][-1]
+    m = a.search(b); f = fn(m.start()); args = f.group(2).split(",")
+    b = b[:m.start()] + "anDeck(%s,%s,-%s,%s,%s,%s+%s,%s)," % (args[0], args[1], m.group(2), m.group(2), m.group(3), m.group(3), m.group(4), m.group(5)) + b[m.end():]
+    m = c.search(b); f = fn(m.start()); name, args = f.group(1), f.group(2)
+    build = args.split(",")[0]
+    b = b[:m.start()] + "anDeck(%s,$hf,%s-%s,%s+%s,%s,%s+%s,%s)," % (build, m.group(2), m.group(3), m.group(2), m.group(3), m.group(4), m.group(4), m.group(5), m.group(6)) + b[m.end():]
+    call = re.compile(r"function ([\w$]+)\(([\w$]+),([\w$]+),([\w$,]+)\)\{(?:(?!function ).)*?[^\w$]%s\((?:[^()]|\([^()]*\))*\)" % re.escape(name), re.S)
+    calls = [k for k in re.finditer(r"(?<![\w$])(?<!function )%s\(" % re.escape(name), b)]
+    if len(calls) != 1:
+        raise SystemExit("Can't find where the designed houses are built (%d matches)." % len(calls))
+    outer = fn(calls[0].start()); hf = outer.group(2).split(",")[1]
+    i, deep = calls[0].end(), 1
+    while deep:
+        deep += {"(": 1, ")": -1}.get(b[i], 0); i += 1
+    b = b[:i - 1] + "," + hf + b[i - 1:]
+    head = "function %s(%s){" % (name, args)
+    if b.count(head) != 1:
+        raise SystemExit("Can't find the designed houses' builder (%d matches)." % b.count(head))
+    b = b.replace(head, "function %s(%s,$hf){" % (name, args), 1)
+    deck = DECK_MARK + "function anDeck(b,f,l,r,n,o,t){let h=-9;const c=Math.ceil((r-l)/.5);for(let i=0;i<=c;i++)for(let j=0;j<=4;j++){const x=l+(r-l)*i/c,z=n+(o-n)*j/4;h=Math.max(h,f.yAt(b.wx(x,z),b.wz(x,z))-(b.oy||0))}if(h>.67)return;b.box(l,-.12,n,r,Math.max(.02,h+.04),o,t)}"  # (one-letter names: tools/test-inverloch-sale-houses.mjs cuts it out of the bundle by its names)
+    at = b.index(head[:-2] + ",$hf){")
+    return b[:at] + deck + b[at:]
+
+
 def apply_glade_bank(b):
     """Inverloch's: the 0.2 m contours the Glade's bank is shaped from sat about 8 m south-east of where they belong. Moved to match the Lions'
     drone photo as the stall finder's GPS survey places it (Ash, 23 December 2026: "Move things around accordingly"): the gap the Esplanade steps leave
@@ -745,6 +825,249 @@ def apply_glade_bank(b):
     if "gladeBankAt" not in inside:
         b = b.replace(worker[0], base64.b64encode(moved(inside).encode("utf8")).decode())
     return b if "gladeBankAt" in b else moved(b)
+
+
+BLOCKS_MARK = "/*anBlocks1*/"
+# (as the bundle's own code: @G is three.js's BufferGeometry, @A its BufferAttribute, @M its Mesh)
+BLOCKS = BLOCKS_MARK + r"""function anBlocks(g,most,least){const P=g.attributes.position,I=g.index?.array,n=P?.array?(I?I.length:P.count)/3|0:0;if(n<=most||g.groups.length||g.morphAttributes.position||g.userData.keepArrays||g.drawRange.count!==1/0)return null;
+const all=Object.entries(g.attributes);if(all.some(q=>!q[1].isBufferAttribute||q[1].isInterleavedBufferAttribute||!q[1].array||q[1].isInstancedBufferAttribute))return null;const A=P.array,X=new Float32Array(n),Z=new Float32Array(n);
+for(let t=0;t<n;t++){const a=(I?I[t*3]:t*3)*3,b=(I?I[t*3+1]:t*3+1)*3,c=(I?I[t*3+2]:t*3+2)*3;X[t]=(A[a]+A[b]+A[c])/3;Z[t]=(A[a+2]+A[b+2]+A[c+2])/3}
+let T=new Uint32Array(n),S=new Uint32Array(n);for(let t=0;t<n;t++)T[t]=t;const leaves=[],cut=(i,j)=>{let a=1/0,b=-1/0,c=1/0,d=-1/0;for(let k=i;k<j;k++){const x=X[T[k]],z=Z[T[k]];x<a&&(a=x);x>b&&(b=x);z<c&&(c=z);z>d&&(d=z)}
+if(!(j-i>most&&Math.max(b-a,d-c)>=least)){leaves.push([i,j]);return}const V=b-a>d-c?X:Z,mid=V===X?(a+b)/2:(c+d)/2;let l=i,r=0;for(let k=i;k<j;k++){const t=T[k];V[t]<mid?T[l++]=t:S[r++]=t}if(l===i||l===j){r&&T.set(S.subarray(0,r),l);leaves.push([i,j]);return}T.set(S.subarray(0,r),l);cut(i,l);cut(l,j)};cut(0,n);if(leaves.length<2)return null;
+const at=I?new Int32Array(P.count).fill(-1):null;return leaves.map(([i,j])=>{const q=new @G,m=(j-i)*3,from=new Uint32Array(m);let k=0,ix=null;if(I){ix=new Uint32Array(m);let w=0;for(let t=i;t<j;t++)for(let c=0;c<3;c++){const v=I[T[t]*3+c];at[v]<0&&(at[v]=k,from[k++]=v);ix[w++]=at[v]}for(let v=0;v<k;v++)at[from[v]]=-1;k<65536&&(ix=Uint16Array.from(ix))}else for(let t=i;t<j;t++)for(let c=0;c<3;c++)from[k++]=T[t]*3+c;
+for(const[name,a]of all){const s=a.itemSize,F=a.array,O=new F.constructor(k*s);for(let v=0;v<k;v++)for(let c=0,f=from[v]*s,o=v*s;c<s;c++)O[o+c]=F[f+c];q.setAttribute(name,new @A(O,s,a.normalized))}ix&&q.setIndex(new @A(ix,1));q.computeBoundingBox();q.computeBoundingSphere();return q})}
+function anInBlocks(d,most,least){const L=anBlocks(d.geometry,most,least);if(!L)return[d];d.geometry=L[0];return[d,...L.slice(1).map(g=>{const q=new @M(g,d.material);q.name=d.name;q.castShadow=d.castShadow;q.receiveShadow=d.receiveShadow;q.renderOrder=d.renderOrder;q.visible=d.visible;q.matrixAutoUpdate=d.matrixAutoUpdate;q.matrix.copy(d.matrix);q.userData.fixed=d.userData.fixed;return q})]}
+"""
+
+
+def apply_blocks(b):
+    """Inverloch's: the big pieces are cut into blocks, so what's behind you isn't drawn (Ash, 23 December 2026: "Do a lag check of Inverloch model. What could
+    we remove or optimise for best wins", then "Do 1 2 4 6"). three.js leaves out a piece only when all of it is out of view, and every street in town was one piece
+    (193,000 triangles), the buildings were 900 m squares and what the app adds was joined in 480 m ones (town3d/join-parts.mjs). So four in five of the triangles
+    sent to the graphics chip were off the screen, or in the sun's pass and too far off to throw a shadow you'd see. A piece with more triangles than `most` is
+    halved across its longer side until each block has no more than that, or is smaller than `least` metres across. The triangles, their order in a block and their
+    finish stay the same. Done once, as each piece is made. The numbers trade triangles for pieces to draw: smaller blocks saved more of the first and cost more of the second.
+    Left whole: what has an onMesh (the kerbs, the driveways, the construction worker's ground: they keep hold of their mesh), wet asphalt the rain shades, and
+    anything see-through. A part's handle works as before: its blocks move, glow and go together."""
+    if BLOCKS_MARK in b:
+        return b
+    hook = re.compile(r"/\*anPartHook1\*/([\w$]+)\.onMesh&&\1\.onMesh\(([\w$]+)\),([\w$]+)\.add\(\2\),\2\}\)")
+    made = re.compile(r"addParts\(t\)\{const e=new [\w$]+;e\.name=\"guest\";const n=t\.map\(s=>\{.{0,900}?=new ([\w$]+),[\w$]+=\(p,M\)=>new ([\w$]+)\(p instanceof Float32Array", re.S)
+    mesh = re.compile(r",([\w$]+)=new ([\w$]+)\(([\w$]+),([\w$]+)\);return \1\.matrixAutoUpdate=!1,[\w$]+\.onGround\|\|")
+    move = re.compile(r"(/\*anUnplaced1\*/([\w$]+)\.visible=!!\(([\w$]+)\[0\]\|\|\3\[1\]\|\|\3\[2\]\),\2\.matrixWorldNeedsUpdate=!0,)(this\.dirty=!0\)\})")
+    gone = re.compile(r"(this\.roadOverlay\.remove\(([\w$]+)\.geometry\.getAttribute\(\"position\"\)\.array\),)(\2\.geometry\.dispose\(\);)")
+    streets = re.compile(r"([\w$]+)\.name=\"road-markings\";const ([\w$]+)=new [\w$]+;\2\.add\(([\w$]+),\1\);")
+    houses = re.compile(r"const ([\w$]+)=new ([\w$]+)\(([\w$]+)\.build\(\),([\w$]+)\);\1\.castShadow=!0,\1\.receiveShadow=!0,([\w$]+)\.add\(\1\)\}return\{group:\5,footprints:")
+    for what, r in (("the part hook", hook), ("addParts' geometry", made), ("addParts' mesh", mesh), ("setMatrix", move), ("a part's removal", gone), ("the streets", streets), ("the buildings", houses)):
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find %s to cut into blocks (%d matches)." % (what, len(r.findall(b))))
+    geometry, attribute = made.search(b).groups()
+    code = BLOCKS.replace("@G", geometry).replace("@A", attribute).replace("@M", mesh.search(b).group(2))
+    b = hook.sub(lambda q: "/*anPartHook1*/{r}.onMesh&&{r}.onMesh({d}),{r}.onMesh||{r}.opacity<1?{e}.add({d}):({d}.anBits=anInBlocks({d},9e3,110),{e}.add(...{d}.anBits)),{d}}})".format(r=q.group(1), d=q.group(2), e=q.group(3)), b, count=1)
+    b = move.sub(lambda q: "%s%s.anBits?.length>1&&%s.anBits.forEach(q=>{q.matrix.copy(%s.matrix),q.visible=%s.visible,q.matrixWorldNeedsUpdate=!0}),%s" % (q.group(1), q.group(2), q.group(2), q.group(2), q.group(2), q.group(4)), b, count=1)
+    b = gone.sub(lambda q: "%s%s.anBits?.forEach(q=>q.geometry.dispose()),%s" % (q.group(1), q.group(2), q.group(3)), b, count=1)
+    b = streets.sub(lambda q: q.group(0).replace("%s.add(%s,%s);" % (q.group(2), q.group(3), q.group(1)), "%s.add(...anInBlocks(%s,16e3,200),...anInBlocks(%s,16e3,200));" % (q.group(2), q.group(3), q.group(1))), b, count=1)
+    b = houses.sub(lambda q: q.group(0).replace("%s.add(%s)}" % (q.group(5), q.group(1)), "%s.add(...anInBlocks(%s,12e3,150))}" % (q.group(5), q.group(1))), b, count=1)
+    start = b.find(SETTLE_MARK)
+    if start < 0:
+        raise SystemExit("Can't find where to put the block cutter: run apply_settle first.")
+    return b[:start] + code + b[start:]
+
+
+BATCH_MARK = "/*anBatches1*/"
+# (as the bundle's own code: @I is three.js's InstancedMesh, @B its Box3, @S its Sphere)
+BATCHES = BATCH_MARK + r"""class anCars{constructor(group,sets){this.group=group;this.more(sets)}
+more(sets){for(const m of(this.levels||[]).flat())m.removeFromParent(),m.dispose();this.contact=void 0;sets=this.sets=[...(this.sets||[]),...sets];const group=this.group;this.at=new Int8Array(sets.length).fill(3);this.was=new Int32Array(sets.length);let n=0;for(const s of sets)n+=s.body.count;const one=sets[0].meshes;
+this.levels=[[0,1,2],[3],[4]].map(L=>{const all=L.map(i=>{const q=one[i],m=new @I(q.geometry,q.material,n);m.name=q.name;m.castShadow=i===0||i===3;m.receiveShadow=q.receiveShadow;m.visible=!1;m.count=0;m.matrixAutoUpdate=!1;m.boundingSphere=new @S;m.userData.anBatch=!0;if(q.instanceColor)m.setColorAt(0,q.instanceColor.constructor===Object?0:anWhite(q));group.add(m);return m});
+for(const m of all.slice(1))m.instanceMatrix=all[0].instanceMatrix,m.boundingSphere=all[0].boundingSphere;return all});
+const c=one[0].children.find(q=>q.name==="parked-car-contact");if(c){const m=new @I(c.geometry,c.material,n);m.name=c.name;m.count=0;m.instanceMatrix=this.levels[0][0].instanceMatrix;m.boundingSphere=this.levels[0][0].boundingSphere;this.levels[0][0].add(m);this.contact=m}}
+update(){let due=0;for(let i=0;i<this.sets.length;i++){const s=this.sets[i],l=s.lod.level,v=s.body.instanceMatrix.version;if(l===this.at[i]&&v===this.was[i])continue;due|=1<<this.at[i]|1<<l;this.at[i]=l;this.was[i]=v}for(let l=0;l<3;l++)due>>l&1&&this.fill(l)}
+fill(l){const all=this.levels[l],first=all[0],box=new @B;let n=0;for(const s of this.sets){if(s.lod.level!==l)continue;const from=s.meshes[l?l+2:0],k=from.count;first.instanceMatrix.array.set(from.instanceMatrix.array.subarray(0,k*16),n*16);first.instanceColor&&from.instanceColor&&first.instanceColor.array.set(from.instanceColor.array.subarray(0,k*3),n*3);n+=k;box.union(s.lod.bounds)}
+for(const a of[first.instanceMatrix,first.instanceColor])if(a&&n){const w=n*a.itemSize;a.clearUpdateRanges();a.addUpdateRange(0,w);a.needsUpdate=!0}if(n)box.getBoundingSphere(first.boundingSphere);for(const m of all)m.count=n,m.visible=n>0;l===0&&this.contact&&(this.contact.count=n)}}
+class anTrees{constructor(group,list){const by=new Map;this.all=[];for(const[key,lod,mesh]of list){const[s,x,z]=key.split(":").map(Number),k=s+":"+(x>>1)+":"+(z>>1);by.has(k)||by.set(k,[]);by.get(k).push({lod,mesh})}
+for(const L of by.values()){if(L.length<2)continue;const one=L[0].mesh,m=new @I(one.geometry,one.material,L.reduce((n,q)=>n+q.mesh.count,0)),box=new @B;let n=0;m.setColorAt(0,new @C(1,1,1));
+for(const q of L){const k=q.mesh.count;m.instanceMatrix.array.set(q.mesh.instanceMatrix.array.subarray(0,k*16),n*16);m.instanceColor.array.set(q.mesh.instanceColor.array.subarray(0,k*3),n*3);n+=k;box.union(q.lod.bounds)}
+m.name=one.name;m.receiveShadow=one.receiveShadow;m.matrixAutoUpdate=!1;m.visible=!1;m.boundingSphere=box.getBoundingSphere(new @S);group.add(m);this.all.push({m,L})}}
+update(){for(const s of this.all){let on=!0;for(const q of s.L)if(q.lod.level!==2){on=!1;break}if(on===s.m.visible)continue;s.m.visible=on;for(const q of s.L)q.mesh.visible=!on&&q.lod.level===2}}}
+"""
+
+
+def apply_batches(b):
+    """Inverloch's: parked cars are drawn a kind and a level at a time, not a group at a time (Ash, 24 December 2026: "Do 1 2 4 6", 2 being "Group parked cars and far
+    trees into bigger batches"). They stand in 123 groups of about 15, each its own body, trim and glass near, one piece at a middling distance and one far off: a quarter
+    of all the pieces a phone drew. Each group still picks its level from its own distance, as before, so every car looks the same from everywhere. But a group only
+    holds its cars' places now, and those of every group at a level are drawn as one: 15 pieces at most, and 6 for the shadows. The list is written again only when a group
+    changes level or one of its cars is moved, hidden or put back (a few KB of numbers, no picture and no new shader).
+
+    And the far trees: they stand in 650 m squares, a piece for each of the three kinds. Where all of a kind in four squares side by side are at their farthest level, one
+    piece made when the town opens draws them in place of the four. How far off a tree changes isn't touched (Ash, 2 December 2026, chose to leave that as it is)."""
+    if BATCH_MARK in b:
+        return b
+    lod = re.compile(r"class ([\w$]+)\{constructor\(t,e\)\{k\(this,\"bounds\",new ([\w$]+)\);k\(this,\"level\",-1\);.{0,240}?getBoundingSphere\(new ([\w$]+)\)", re.S)
+    if len(lod.findall(b)) != 1:
+        raise SystemExit("Can't find what picks a group's level (%d matches)." % len(lod.findall(b)))
+    level, box, sphere = lod.search(b).groups()
+    sets = re.compile(r"(addParkedShape\(t,e\)\{if\(!t\.length\)return;)(.{0,900}?new ([\w$]+)\(n\.body,this\.carMat,l\.length\).{0,1400}?const v=new %s\(\[\[h,u,d\],\[f\],\[p\]\],)this\.group(\);.{0,700}?this\.showParkedCar\(this\.parkedAt\.get\([\w$]+\),!1\)\}\))\}\}" % re.escape(level), re.S)
+    step = "updateParkedLod(t,e,n){for(const s of this.parkedSets)s.lod.update(t,e,n)}"
+    if len(sets.findall(b)) != 1 or b.count(step) != 1:
+        raise SystemExit("Can't find the parked cars' groups (%d and %d matches)." % (len(sets.findall(b)), b.count(step)))
+    inst = sets.search(b).group(3)
+    b = sets.sub(lambda q: q.group(1) + "const anFrom=this.parkedSets.length;" + q.group(2) + "{add(){}}" + q.group(4) + "}const anKind=(this.anKinds??=[])[e],anNew=this.parkedSets.slice(anFrom);anKind?anKind.more(anNew):(this.anCars??=[]).push(this.anKinds[e]=new anCars(this.group,anNew))}", b, count=1)
+    b = b.replace(step, "updateParkedLod(t,e,n){for(const s of this.parkedSets)s.lod.update(t,e,n);for(const s of this.anCars||[])s.update()}")
+    white = re.compile(r",g=new ([\w$]+);l\.forEach\(\(x,y\)=>")
+    if len(white.findall(b)) != 1:
+        raise SystemExit("Can't find the parked cars' paint (%d matches)." % len(white.findall(b)))
+    grown = re.compile(r"([\w$]+)\.push\(new %s\(([\w$]+)\.map\(T=>\[T\]\),([\w$]+)\)\),([\w$]+)\+=([\w$]+)\.length\}return\{group:\3,count:\4,dispose\(\)\{" % re.escape(level))
+    look = re.compile(r"updateLod\(_,L,w\)\{for\(const S of ([\w$]+)\)S\.update\(_,L,w\);")
+    each = re.compile(r"for\(const\[_,([\w$]+)\]of ([\w$]+)\)\{const w=Number\(_\.split\(\":\"\)\[0\]\),")
+    if len(grown.findall(b)) != 1 or len(look.findall(b)) != 1 or len(each.findall(b)) != 1:
+        raise SystemExit("Can't find the trees' groups (%d, %d and %d matches)." % (len(grown.findall(b)), len(look.findall(b)), len(each.findall(b))))
+    b = each.sub(lambda q: "const anFar=[];" + q.group(0), b, count=1)
+    b = grown.sub(lambda q: "{a}.push(new {l}({s}.map(T=>[T]),{g})),anFar.push([_,{a}[{a}.length-1],{s}[2]]),{n}+={c}.length}}const anTree=new anTrees({g},anFar);return{{group:{g},count:{n},dispose(){{".format(a=q.group(1), l=level, s=q.group(2), g=q.group(3), n=q.group(4), c=q.group(5)), b, count=1)
+    b = look.sub(lambda q: q.group(0) + "anTree.update();", b, count=1)
+    code = BATCHES.replace("@C", white.search(b).group(1)).replace("@I", inst).replace("@B", box).replace("@S", sphere).replace("q.instanceColor.constructor===Object?0:anWhite(q)", "new %s(1,1,1)" % white.search(b).group(1))
+    at = b.find("class %s{constructor(t,e){" % level)
+    return b[:at] + code + b[at:]
+
+
+PACK_MARK = "/*anPack1*/"
+# (as the bundle's own code: @A is three.js's BufferAttribute)
+PACK = PACK_MARK + r"""class anTight extends @A{constructor(array){super(array,4,!0);this.itemSize=3;this.isInterleavedBufferAttribute=!0;this.offset=0;this.data=new @A(array,4,!0);this.data.stride=4;this.top=array instanceof Int8Array?127:65535}
+getX(i){return this.data.array[i*4]/this.top}getY(i){return this.data.array[i*4+1]/this.top}getZ(i){return this.data.array[i*4+2]/this.top}}
+function anPack(g){if(g.userData.keepArrays)return g;for(const name of["normal","color"]){const a=g.attributes[name],F=a?.array;if(!(F instanceof Float32Array)||a.itemSize!==3||a.isInterleavedBufferAttribute||a.count<300)continue;
+const n=a.count,up=name==="normal",O=up?new Int8Array(n*4):new Uint16Array(n*4),top=up?127:65535,low=up?-1.001:0,high=up?1.001:1;let ok=!0;for(let i=0,j=0;i<F.length;i+=3,j+=4){const x=F[i],y=F[i+1],z=F[i+2];if(!(x>=low&&x<=high&&y>=low&&y<=high&&z>=low&&z<=high)){ok=!1;break}O[j]=Math.round(x*top);O[j+1]=Math.round(y*top);O[j+2]=Math.round(z*top)}
+ok&&g.setAttribute(name,new anTight(O))}return g}
+"""
+
+
+def apply_pack(b):
+    """Inverloch's: the shapes of the buildings and of what the app adds take a third less of the graphics chip's memory (Ash, 24 December 2026: "Do 1 2 4 6", 6 being
+    "Pack the shape data tighter"). Each corner was 36 bytes: where it is, which way it faces and its colour, 12 each. Where it is stays as it was. Which way it faces is
+    4 bytes now (to half a degree) and its colour 8 (65,536 steps a channel, so the dark ones don't band). Done once as each piece is made, before it's sent to the chip.
+    The ground, the streets and anything the rain shades are left alone: they're lit across long smooth slopes. The same shaders draw both, so there's nothing more to
+    compile. Moorooka had packed normals too, from #1194, and they came out with the rest of the memory updates on 14 December 2026 when the stick dropped: so this goes
+    in by itself, tried on Ash's iPhone."""
+    if PACK_MARK in b:
+        return b
+    free = re.compile(r"([\w$]+)\.array=([\w$]+)\.get\(([\w$]+)\)\}\}\},!0\}\)\(\)\)")
+    part = "e.add(...d.anBits)),d})"
+    house = re.compile(r"add\(\.\.\.anInBlocks\(([\w$]+),12e3,150\)\)\}")
+    made = re.compile(r"q\.setAttribute\(name,new ([\w$]+)\(O,s,a\.normalized\)\)")
+    for what, n in (("what lets the arrays go", len(free.findall(b))), ("the parts", b.count(part)), ("the buildings", len(house.findall(b))), ("the block cutter", len(made.findall(b)))):
+        if n != 1:
+            raise SystemExit("Can't find %s to pack (%d matches)." % (what, n))
+    attribute = made.search(b).group(1)
+    b = free.sub(lambda q: "{c}.array={m}.get({h}),{c}.data&&({c}.data.array={c}.array)}}}}}},!0}})())".format(c=q.group(1), m=q.group(2), h=q.group(3)), b, count=1)
+    b = b.replace(part, "e.add(...d.anBits)),(d.anBits||[d]).forEach(q=>anPack(q.geometry)),d})")
+    b = house.sub(lambda q: "add(...anInBlocks(%s,12e3,150).map(q=>(anPack(q.geometry),q)))}" % q.group(1), b, count=1)
+    start = b.find(BLOCKS_MARK)
+    return b[:start] + PACK.replace("@A", attribute) + b[start:]
+
+CAST_MARK = "/*anCast1*/"
+# (plain JavaScript: it uses none of the bundle's own classes)
+CAST = CAST_MARK + r"""function anCast(d,hf){const g=d.geometry,P=g?.attributes.position,I=g?.index?.array,A=P?.array;if(!d.castShadow||!A?.length||P.itemSize!==3||P.isInterleavedBufferAttribute||g.userData.keepArrays||g.groups.length||g.drawRange.count!==1/0)return;const n=(I?I.length:P.count)/3|0;if(n<60)return;
+const all=Object.values(g.attributes);if(all.some(a=>!a.array||a.isInterleavedBufferAttribute||a.isInstancedBufferAttribute))return;const M=d.matrix.elements,k=Math.hypot(M[0],M[1],M[2])||1,V=P.count,up=new Int32Array(V),find=v=>{while(up[v]!==v)v=up[v]=up[up[v]];return v};
+let size=1024;while(size<V*2)size*=2;const table=new Int32Array(size).fill(-1),key=new Int32Array(V*3);for(let v=0;v<V;v++){up[v]=v;const x=key[v*3]=Math.round(A[v*3]*500),y=key[v*3+1]=Math.round(A[v*3+1]*500),z=key[v*3+2]=Math.round(A[v*3+2]*500);let h=(Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791))>>>0;h=(h^h>>>15)&size-1;
+for(;;){const w=table[h];if(w<0){table[h]=v;break}if(key[w*3]===x&&key[w*3+1]===y&&key[w*3+2]===z){up[v]=w;break}h=h+1&size-1}}
+const at=(t,c)=>I?I[t*3+c]:t*3+c;for(let t=0;t<n;t++){const a=find(at(t,0)),b=find(at(t,1));a!==b&&(up[b]=a);const c=find(at(t,2)),e=find(a);c!==e&&(up[c]=e)}
+const box=new Float32Array(V*6),area=new Float32Array(V);for(let v=0;v<V;v++)for(let c=0;c<3;c++)box[v*6+c]=1/0,box[v*6+3+c]=-1/0;
+for(let t=0;t<n;t++){const a=at(t,0)*3,b=at(t,1)*3,c=at(t,2)*3,r=find(at(t,0)),x=A[b]-A[a],y=A[b+1]-A[a+1],z=A[b+2]-A[a+2],u=A[c]-A[a],v=A[c+1]-A[a+1],w=A[c+2]-A[a+2];area[r]+=Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)/2;for(const q of[a,b,c])for(let e=0;e<3;e++){const f=A[q+e];f<box[r*6+e]&&(box[r*6+e]=f);f>box[r*6+3+e]&&(box[r*6+3+e]=f)}}
+const small=v=>{const r=find(v),L=k*Math.hypot(box[r*6+3]-box[r*6],box[r*6+4]-box[r*6+1],box[r*6+5]-box[r*6+2]);return L<.7||area[r]*k*k/(4*L)<.05},still=hf&&M.every((v,i)=>v===(i%5?0:1)),low=v=>A[v*3+1]-hf.yAt(A[v*3],A[v*3+2])<.4,none=t=>{const a=at(t,0);return small(a)||still&&low(a)&&low(at(t,1))&&low(at(t,2))},off=new Uint8Array(n),T=new Uint32Array(n);let on=0;for(let t=0;t<n;t++)none(t)?off[t]=1:T[on++]=t;if(n-on<40||n-on<n*.05)return;if(!on){d.castShadow=!1;return}
+let j=on;for(let t=0;t<n;t++)off[t]&&(T[j++]=t);if(I){const O=I.slice();for(let t=0;t<n;t++)for(let c=0;c<3;c++)I[t*3+c]=O[T[t]*3+c]}else for(const a of all){const s=a.itemSize*3,F=a.array,O=F.slice();for(let t=0;t<n;t++)for(let c=0,f=T[t]*s,o=t*s;c<s;c++)F[o+c]=O[f+c]}
+g.userData.anCast=on*3;d.onBeforeShadow=anCastOn;d.onAfterShadow=anCastOff}
+function anCastOn(r,o,c,s,g){g.drawRange.count=g.userData.anCast??1/0}function anCastOff(r,o,c,s,g){g.drawRange.count=1/0}
+"""
+
+
+def apply_cast(b):
+    """Inverloch's: the small things the app adds throw no shadow (Ash, 25 December 2026, from a list of what's heavy: "Do 1 3 4", 1 being "Stop small hand-built bits
+    casting shadows"). At Medium a point of the shadows' picture is 10.7 cm and at High 8.8, so a wire, a picket, a glazing bar, a handle or a letter left no shadow of its
+    own, only specks, and its triangles went to the graphics chip a second time to do it. A small thing is a run of joined up triangles under 70 cm from corner to
+    corner, a bar under about 10 cm wide (a flat strip under 20), or whatever lies within 40 cm of the bare ground: paving, paths and kerbs, which had nothing to shade. They're moved to the end of their block once, as it's made, and the sun's pass stops short of them
+    (drawRange), so there are no more pieces to draw, no more memory and no new shader. What you see of the things themselves is the same. Left as they were: whatever
+    has an onMesh, and Ultra with high quality shadows, whose points are half the size (`anFineShadow`)."""
+    if CAST_MARK in b:
+        return b
+    old = "(d.anBits||[d]).forEach(q=>anPack(q.geometry)),d})"
+    if b.count(old) != 1:
+        raise SystemExit("Can't find where the app's parts are packed (%d matches)." % b.count(old))
+    b = b.replace(old, "(d.anBits||[d]).forEach(q=>{r.onMesh||globalThis.anFineShadow||anCast(q,this.hf);anPack(q.geometry)}),d})")
+    start = b.find(BLOCKS_MARK)
+    return b[:start] + CAST + b[start:]
+
+
+TRIM_MARK = "/*anTrim1*/"
+
+
+def apply_trim(b):
+    """Inverloch's: the parked cars' trim close up is lighter (Ash, 25 December 2026, from a list of what's heavy: "Do 1 3 4", 3 being "Simplify the trim on close-up
+    cars"). Round the shops 94,000 of the 1.15 million triangles in view were the trim of parked cars: wheels, seats, dashboards, lights and window frames. Each
+    row of seats is one bench with its back and headrests now, the box of dials is gone, and so is the top half of each tyre's tread, which is up inside the wheel
+    arch. The body, glass, wheels, lights, frames and steering are as they were, and how big a car is to bump into. Only cars standing parked: one you drive, or
+    in traffic, is made whole, as before."""
+    if TRIM_MARK in b:
+        return b
+    swaps = [("function Oc(i){const t=new ae,e=new ae,n=new ae;return kc(i,t,e,P(16777215),n),", TRIM_MARK + "function Oc(i,few){const t=new ae,e=new ae,n=new ae;return kc(i,t,e,P(16777215),n,few),"),
+             ("function kc(i,t,e,n,s){", "function kc(i,t,e,n,s,few){"),
+             ("const n=Oc(e-1),s=n.body.boundingBox", "const n=Oc(e-1,!0),s=n.body.boundingBox"),
+             ("tt=J=>{for(const W of[-.38,.38])", "tt=J=>{if(few){const w0=.61,f=J-.075,k=J-.21,h=y+.24;e.quad(-w0,y-.06,J+.27,w0,y-.06,J+.27,w0,y-.06,k,-w0,y-.06,k,I);e.quad(-w0,.695,J+.27,w0,.695,J+.27,w0,y-.06,J+.27,-w0,y-.06,J+.27,I);"
+              "e.quad(-w0,y-.085,f,w0,y-.085,f,w0,h,f,-w0,h,f,I);e.quad(w0,y-.085,k,-w0,y-.085,k,-w0,h,k,w0,h,k,I);e.quad(-w0,h,f,w0,h,f,w0,h,k,-w0,h,k,I);"
+              "for(const W of[-.38,.38])e.quad(W-.103,h,J-.08,W+.103,h,J-.08,W+.103,y+.36,J-.08,W-.103,y+.36,J-.08,H),e.quad(W+.103,h,J-.1,W-.103,h,J-.1,W-.103,y+.36,J-.1,W+.103,y+.36,J-.1,H);return}for(const W of[-.38,.38])"),
+             ("e.box(-.6,y,E-.43,-.22,y+.105,E-.26,d),tt(", "few||e.box(-.6,y,E-.43,-.22,y+.105,E-.26,d),tt("),
+             ("M(e,$(I,q,W,.34),mt,at,$(I,q,rt,.34),u,V<0),V>0?", "few&&J<4||M(e,$(I,q,W,.34),mt,at,$(I,q,rt,.34),u,V<0),V>0?")]
+    for old, to in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the parked cars' trim (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, to)
+    return b
+
+
+PLAIN_MARK = "/*anPlain1*/"
+
+
+def apply_plain(b):
+    """Inverloch's: no shadow falls on the plain buildings (Ash, 24 December 2026: "From low res buildings remove shadows. Dont do it for nicely styled ones"). On a flat
+    wall all it showed was the shadow of the eaves, as a ragged band. Two kinds: the model's own houses, sheds and cabins, made from the map, and what the app adds
+    marked `noShade` (join-parts.mjs says which). They still throw their shadows on the ground. The mapped buildings within 420 m of the town centre (the shops) and the
+    ones drawn by hand (X2, L2 and H2) keep theirs, in pieces of their own."""
+    if PLAIN_MARK in b:
+        return b
+    swaps = [("d.receiveShadow=!r.roadOverlay", "d.receiveShadow=!r.roadOverlay&&!r.noShade"),
+             ("c=(L,w)=>{const S=`${Math.floor(L/a)}:${Math.floor(w/a)}`;", PLAIN_MARK + "c=(L,w,keep)=>{const S=`${keep?\"s\":\"p\"}:${Math.floor(L/a)}:${Math.floor(w/a)}`;"),
+             ("f.push(nf(c(w,S),t,L,e,d,u,p))", "f.push(nf(c(w,S,Math.hypot(w-u[0],S-u[1])<420),t,L,e,d,u,p))"),
+             ("X2(c(w,S),t,L,v,p)", "X2(c(w,S,1),t,L,v,p)"), ("L2(c(x,y),t)", "L2(c(x,y,1),t)"), ("H2(c(w,S),t,L,C,T,E)", "H2(c(w,S,1),t,L,C,T,E)"),
+             ("for(const L of l.values()){L.frame()", "for(const[key,L]of l){L.frame()"),
+             ("w.castShadow=!0,w.receiveShadow=!0,r.add(...anInBlocks(w,", "w.castShadow=!0,w.receiveShadow=key[0]===\"s\",r.add(...anInBlocks(w,")]
+    for old, new in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the plain buildings (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, new)
+    return b
+
+
+
+BINS_MARK = "/*anBins1*/"
+
+
+def apply_bins(b):
+    """Inverloch's: the wheelie bins and letterboxes out the front of the houses (Ash, 24 December 2026: "Check the bin colours are correct for Inverloch", "Also bins are
+    inside the concrete in places"). A third of them stood on the edge of the street, up to 44 cm down in the kerb or the footpath laid since. They come back off the
+    street until they're 85 cm clear of it, to the middle of the bin (or aren't there), and stand on whatever is highest under them. The first model is made before the paving is, so each one's
+    corners are kept (`anStood`) and the app stands them up once it's down (app.html, after anResit); a sharper model swapped in later asks anStandY as it goes.
+    Colours, from Bass Coast Shire: dark green, a red lid for landfill, yellow for recycling, and the green lid for food and garden that was missing."""
+    if BINS_MARK in b:
+        return b
+    swaps = [("h=[P(13115434),P(15254046)]", "h=[P(13115434),P(15254046),P(0x6fae2e)]," + BINS_MARK + "stood=[],stand=(x,z,F,a,b,d)=>{const c=Math.cos(F),s=Math.sin(F),C=[[a,-d],[b,-d],[b,d],[a,d],[(a+b)/2,0]].map(([i,j])=>[x+i*c+j*s,z-i*s+j*c]),f=globalThis.anStandY??((p,q)=>e.yAt(p,q)),y=Math.max(...C.map(q=>f(q[0],q[1])));stood.push([r.vertexCount,y,C]);r.frame(x,y,z,F)}"),
+             ("(r.frame(Z,e.yAt(Z,$),$,F),r.box(-.05,0,-.05", "(stand(Z,$,F,-.06,.06,.06),r.box(-.05,-.12,-.05"),
+             ("const V=T.px+U*(A-1.1)+G*(C+E*1.5),q=T.pz+z*(A-1.1)+B*(C+E*1.5);r.frame(V,e.yAt(V,q),q,F),h.forEach((I,H)=>{r.box(H*.72-.28,0,-.33",
+              "let k=A-1.1;const X=()=>T.px+U*k+G*(C+E*1.5),Y=()=>T.pz+z*k+B*(C+E*1.5);for(;k<A+2.2&&n.onPavement(X(),Y(),.85);)k+=.15;if(k<A+2.2){const V=X(),q=Y();h.forEach((I,Hi)=>{const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);r.box(H*.72-.28,-.08,-.33"),
+             ("r.box(H*.72-.3,.96,-.36,H*.72+.3,1.04,.36,I)})", "r.box(H*.72-.3,.96,-.36,H*.72+.3,1.04,.36,I)})}"),
+             ('_.name="street-detail"', '_.name="street-detail",_.geometry.userData.keepArrays=!0,_.userData.anStood=stood')]
+    for old, new in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s for the bins (%d matches)." % (old[:60], b.count(old)))
+        b = b.replace(old, new)
+    return b
 
 
 def apply(b):
@@ -782,6 +1105,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out))))))))))))))))))))))))))))
+            out = apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

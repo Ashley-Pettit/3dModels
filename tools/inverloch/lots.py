@@ -86,13 +86,16 @@ lot("A'Beckett shops", [(-270.1, -314.7, 0), (-162.6, -299.2, 1), (-150.4, -297.
 # ---- the bowls club and the park by it (way 383543341)
 O, U, V = (126.0, -169.8), (.1801, .9836), (.9836, -.1801)
 P = lambda u, v: (O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u + V[1] * v)
-lot("Bowls club", [(*P(0, 0), 2), (*P(-.3, 20.3), 1.5, 1), (*P(-.3, 26.9), 1.5), (*P(0, 37), 2), (*P(49.4, 37), 2), (*P(49.4, 0), 2)],
-    [row(P(8, 0), P(27, 0), P(8, 9)), row(P(31.4, 0), P(42.4, 0), P(31.4, 9)), double(P(10, 18.5), P(39.3, 18.5)), row(P(6, 37), P(42.5, 37), P(8, 20))],
-    [(pill(P(8.8, 13.4), P(8.8, 23.6), .75), 3), (pill(P(40.5, 13.4), P(40.5, 23.6), .75), 3)])
+# (open to the club's gate at the south-east, and to the yacht club's drive and the track to the beach on the west, with nobody parked across them: Rod's photos, 24 December 2026)
+lot("Bowls club", [(*P(0, 0), 2), (*P(-.3, 20.3), 1.5, 1), (*P(-.3, 26.9), 1.5), (*P(0, 37), 2), (*P(35.8, 37), 0, 1), (*P(41.9, 37), 0), (*P(49.4, 37), 2), (*P(49.4, 0), 2), (*P(21.1, 0), 0, 1), (*P(16.7, 0), 0)],
+    [row(P(8, 0), P(16.2, 0), P(8, 9)), row(P(25, 0), P(43.3, 0), P(31.4, 9)), double(P(10, 18.5), P(39.3, 18.5)), row(P(6, 37), P(42.5, 37), P(8, 20), skip=(11, 12, 13))],
+    [(pill(P(8.8, 13.4), P(8.8, 23.6), .75), 3), (pill(P(40.5, 13.4), P(40.5, 23.6), .75), 3)], spare=4)
 
-# ---- the police station, Bayview Avenue (way 852240669): behind its forecourt, in off Bayview Avenue
-lot("Police station", [(-227.6, -685.4, 2), (-188.9, -681.3, 2), (-191.6, -657.2, 2), (-202.7, -658.1, 2), (-201.9, -645.1, 0, 1), (-208.6, -645.6, 0), (-209.4, -658.7, 2), (-231.2, -660.5, 2)],
-    [row((-227, -684.8), (-190.2, -680.9), (-210, -670)), row((-230.2, -661), (-211, -659.4), (-220, -672)), double((-222.4, -672.9), (-198, -670.4), 9)], [])
+# ---- the primary school's, Bayview Avenue (way 852240669): gravel, between the school's block wall and a paling fence, as Rod's photos of 24 December 2026 show it.
+# OpenStreetMap's outline runs on behind the police station, past that fence, where the photos have trees
+lot("Primary school", [(-212.6, -683.9, 1.5), (-189.3, -681.4, 1.5), (-190.9, -669.2, 0), (-192.6, -655.9, 0), (-193.1, -653.2, 0), (-193.6, -648.2, 0), (-199.7, -647.1, 0), (-201.3, -646, 0, 1), (-208.7, -646.9, 1), (-210.4, -649.6, 1.5), (-216.2, -652.6, 1.5)],
+    [row((-211.6, -683), (-190.1, -680.7), (-205, -670), fill=.5, lines=False), row((-215.1, -655.5), (-212.6, -678), (-200, -668), fill=.4, lines=False)], tone="gravel", bare=True,
+    gone=[[(-231.6, -660.9), (-228, -685.8), (-212.2, -684.2), (-216, -652.9)]], spare=23)
 
 # ---- the transfer station (way 1544672703): gravel, as mapped, with logs where the bays would be
 lot("Transfer station", [(-1024.4, -1167.5, 3), (-993.8, -1165.4, 3), (-994.9, -1149, 3), (-951.4, -1145.4, 2), (-952, -1137.6, 1), (-1026.2, -1143, 1)],
@@ -130,9 +133,8 @@ lot("Golf club", [(887.8, -1150.3, 2), (909.3, -1151.8, 2), (911.3, -1123.7, 2),
 # ---- Ramsey Boulevard, on the foreshore (way 612478686): nose to the road, off the lane behind
 lot("Ramsey foreshore", [(-709.6, 217.9, 1.5), (-663.2, 214.4, 1.5), (-662.3, 226.9, 1.5), (-706.9, 230.4, 3), (-711.2, 228.6, 1, 1), (-715.4, 222.4, 1)], [row((-706.6, 217.7), (-664.4, 214.5), (-685, 226), 15)])
 
-# ---- between the units off Bolding Place, and beside the RSL (ways 1084208983 and 1084209518)
-lot("Bolding Place east", [(-335.9, -462.6, 1.5), (-329, -461.9, 1, 1), (-321.2, -461, 1), (-318.4, -460.6, 1.5), (-321.8, -429.4, 1.5), (-339.3, -431.3, 1.5)], [row((-336.3, -459.8), (-339, -433.6), (-328, -446)), row((-318.8, -457.8), (-321.6, -431.8), (-328, -446))])
-lot("RSL", [(-360.3, -466, 1.5), (-356.8, -465.5, 1, 1), (-350.8, -464.8, 1), (-348.2, -464.4, 1.5), (-353, -424.2, 1.5), (-365, -425.6, 1.5)], [row((-348.7, -461), (-352.7, -427), (-360, -445))])
+# ---- the RSL's off Bolding Place (way 1084208983): only the cars. Its asphalt, lawn and lines are in town3d/inverloch-rsl.mjs, off Rod's photos of 24 December 2026.
+# West of it (1084209518) is the fire brigade's own concrete drive: town3d/inverloch-cfa.mjs. b: metres east and north, as in both of those.
 
 # ---- the bays off The Esplanade by Cuttriss Street (way 186249852): straight in from the road, the path to the beach between them
 lot("Esplanade at Cuttriss", [(905.6, -298.6, 0), (909.6, -283.6, 1.5), (921.7, -281.9, .5), (921.7, -293.4, 0, 1)], [row((909.6, -283.3), (921.3, -281.8), (915, -295), 4)])
@@ -226,8 +228,30 @@ lot("The Glade, Ramsey Boulevard north", [(*g(14.3, 4), 0, 1), (*g(22.9, 4), 0, 
 lot("The Glade, Ramsey Boulevard south", [(*g(-.9, 4), 0, 1), (*g(10.3, 4), 0, 2), (*g(10.3, 10.4), .8, 2), (*g(-.9, 10.4), .8, 2)], [row(g(-.6, 10.4), g(10, 10.4), g(5, 0), 4, fill=.75)])
 
 
+# ---- the cars at the BP (24 December 2026, Rod's photos): two bays by the shop, one along the south kerb, and one each side of the middle pumps. Only the cars: the ground and its
+# yellow lines are inverloch-bp.mjs's. b: metres north along the front of the canopy, and back from it; i: along an island towards the shop from its front post, and to its north side
+b = lambda u, v: (round(-48.5 + .1414 * u - .98995 * v, 2), round(-587.4 - .98995 * u - .1414 * v, 2))
+i = lambda n, t, s: b((3.41, 10.43, 17.47)[n] + .287 * t + .958 * s, 2.88 + .958 * t - .287 * s)
+only = dict(tone="gravel", bare=True)
+lot("BP, by the shop", [b(15.15, 20.7), b(21, 20.7), b(21, 14.2), b(15.15, 14.2)], [row(b(15.4, 20.4), b(20.8, 20.4), b(18, 10), 2, w=2.7, fill=1, lines=False)], **only)
+lot("BP, south side", [b(-.95, -5.2), b(-.95, -11.9), b(2.3, -11.9), b(2.3, -5.2)], [row(b(-.8, -5.5), b(-.8, -11.7), b(5, -8), 1, off=.1, side=True, fill=1, lines=False)], **only)
+for n, t, k in ((0, 3.7, 1.95), (2, 3.3, -1.95)):
+    lot("BP, at pumps %s" % ("8 and 11" if n == 0 else "5 and 12"), [i(n, t + .4, k - 1.45), i(n, t + .4, k + 1.45), i(n, t - 6.2, k + 1.45), i(n, t - 6.2, k - 1.45)],
+        [row(i(n, t, k - 1.05), i(n, t, k + 1.05), i(n, t - 9, k), 1, w=2.1, fill=1, lines=False)], **only)
+
+# ---- the RSL's cars: a few in the middle block, a couple against the hall
+b = lambda u, v: (round(-369.8 + .99127 * u + .1319 * v, 2), round(-389.9 + .1319 * u - .99127 * v, 2))
+lot("RSL, middle", [b(35.7, 50), b(46.2, 50), b(46.2, 72), b(35.7, 72)], [row(b(46.1, 52), b(46.1, 71.5), b(38, 60), 7, depth=4.95, off=.1, fill=.3, lines=False), row(b(35.8, 53), b(35.8, 72.5), b(44, 60), 7, depth=4.95, off=.1, fill=.3, lines=False)], **only)
+
+# ---- and at the childcare centre on Williams Street (the same day's photos): only the cars again, five along the back fence and one by the building, as they were parked.
+# c: metres west along the building from its porch, and south of the porch's front (inverloch-childcare.mjs has the asphalt and its lines)
+c = lambda a, b: (round(-44.64 - .9927 * a - .1206 * b, 2), round(-477.86 - .1206 * a + .9927 * b, 2))
+lot("Childcare, by the fence", [c(-.4, -19.65), c(21.9, -19.65), c(21.9, -13.6), c(-.4, -13.6)], [row(c(.6, -19.55), c(21.4, -19.55), c(10, -10), 8, fill=.62, lines=False)], **only)
+lot("Childcare, by the building", [c(12.3, -3.3), c(17.4, -3.3), c(17.4, -9.2), c(12.3, -9.2)], [row(c(12.35, -3.35), c(17.25, -3.35), c(15, -9), 2, w=2.42, fill=.5, lines=False)], **only)
+
+
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
-LAID = ("gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
+LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
 def rounded(ring):
     return Polygon([p[:2] for p in ring])
 
@@ -271,7 +295,7 @@ def packed(key, k):
     return np.frombuffer(base64.b64decode(TOWN[key]), np.int16).reshape(-1, k).astype(float)
 
 
-BUILT = [Polygon([(b["p"][i] / 10, b["p"][i + 1] / 10) for i in range(0, len(b["p"]), 2)]).buffer(0) for b in TOWN["buildings"]]
+BUILT = [Polygon([(b["p"][i] / 10, b["p"][i + 1] / 10) for i in range(0, len(b["p"]), 2)]).buffer(0) for b in TOWN["buildings"] if b["k"] != "roof"]  # (a car can stand under a canopy)
 for h in packed("houses", 10):
     c, s, a, b = math.cos(h[4] / 1800 * math.pi), math.sin(h[4] / 1800 * math.pi), h[2] / 20, h[3] / 20
     BUILT.append(Point(h[0] / 4, h[1] / 4).buffer(min(a, b) * .9))
@@ -279,7 +303,7 @@ LANES = [(r[0], LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, l
 WIDER = json.loads((ROOT / "town3d/wider/town.json").read_text(encoding="utf8"))  # (past the RACV resort: the made-up cars by Eagles Nest)
 CARS = [(c[0] / 4, c[1] / 4) for c in packed("cars", 4)] + [(c[0] / 4, c[1] / 4) for c in np.frombuffer(base64.b64decode(WIDER["cars"]), np.int16).reshape(-1, 4).astype(float)]
 AROUND = {"Eagles Nest": box(-5348, 3515, -5250, 3612),  # (the town parked cars all over it, and in the scrub round it)
-          "Police station": box(-232.6, -662, -190, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
+          "Primary school": box(-232.6, -686, -189, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
 bad = []
 
 
@@ -330,6 +354,8 @@ for L in LOTS:
             if rnd.random() < r["fill"] and i not in r.get("free", ()):
                 full.append(i)
         r["cars"] = full; cars += len(full); r.pop("fill"); r.pop("free", None)
+    for _ in range(L.pop("spare", 0)):  # (it had this many more bays once: the car parks after it keep the cars they had)
+        rnd.random()
     # what the model has there is cut out first: a little in from the edge, so its lanes run in under this one's
     # (and the town's own parked cars that would stand half on it, or double-parked at its bays, go too)
     L["tidy"] = [[float(x), float(z)] for x, z in CARS if poly.buffer(1.7).contains(Point(x, z)) and not poly.buffer(-.35).contains(Point(x, z)) or L["name"] in AROUND and AROUND[L["name"]].contains(Point(x, z)) and not poly.contains(Point(x, z))]

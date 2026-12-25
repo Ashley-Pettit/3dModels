@@ -4,7 +4,7 @@
     { "slug": "lions-den", "name": "The Lions Den", "what": "The Lions Club's sheds by the Recreation Reserve. Tap to stand out the front in 3D.", "at": [-175.4, -601.5, 0.864, 0.03] },
     { "slug": "skate-park", "name": "The skate park", "what": "On Reilly Street, behind The Hub, with every ramp where it really is. Tap to stand by it in 3D.", "at": [-170.1, -452.7, 1.937, -0.08] },
     { "slug": "heritage-walk", "name": "The Australian Military Heritage Walk", "what": "Along the back wall of the hall by the skate park. Tap to stand in front of it in 3D.", "at": [-237.5, -441.9, -1.794, 0.06] },
-    { "slug": "netball-courts", "name": "The netball courts and pavilion", "what": "At the Recreation Reserve, off Reilly Street. Tap to stand on the courts by the club rooms in 3D.", "at": [-189.9, -494.6, 2.02, 0.03] },
+    { "slug": "netball-courts", "name": "The netball courts and pavilion", "what": "At the Recreation Reserve, off Reilly Street. Tap to stand beside the courts by the club rooms in 3D.", "at": [-177.8, -499.9, 1.987, 0.03] },
     { "slug": "football-club", "name": "The football and netball club rooms", "what": "The club rooms at the Recreation Reserve. Tap to stand out the front in 3D.", "at": [-292.6, -518.4, 2.109, 0.02] },
     { "slug": "footy-oval", "name": "The footy oval", "what": "The Recreation Reserve's oval. Tap to stand behind the goals in 3D.", "at": [-199, -520, 0.62, -0.08] },
     { "slug": "the-hub", "name": "The Hub", "what": "The library, visitor information and community rooms on A'Beckett Street. Tap to stand out the front in 3D.", "at": [-188, -366, 0.08, 0.08] },
@@ -22,7 +22,7 @@
     { "slug": "angling-club", "name": "The Angling Club", "what": "Anderson Inlet Angling Club. Tap to stand out the front in 3D.", "at": [1004, -250, 0, 0.02] },
     { "slug": "surf-beach", "name": "The surf beach", "what": "On the sand by the water. Tap to stand there in 3D.", "at": [-2424, 1128, 3.05, -0.04] },
     { "slug": "surf-club", "name": "The surf club", "what": "Inverloch Surf Life Saving Club. Tap to stand out the front in 3D.", "at": [-2449.5, 1006.5, -2.65, 0.06] },
-    { "slug": "rsl", "name": "The RSL", "what": "Inverloch RSL. Tap to stand out the front in 3D.", "at": [-367.2, -415.8, -0.79, 0.04] },
+    { "slug": "rsl", "name": "The RSL", "what": "Inverloch RSL. Tap to stand beside it in 3D.", "at": [-338.8, -462.5, 2.815, 0.08] },
     { "slug": "police-station", "name": "The police station", "what": "On Bayview Avenue. Tap to stand out the front in 3D.", "at": [-263, -643, -0.87, 0.04] },
     { "slug": "ses", "name": "The SES shed", "what": "Inverloch SES, 23 Bear Street, with the truck out the front. Tap to stand there in 3D.", "at": [-992.9, -876.5, 1.571, 0.1] },
     { "slug": "post-office", "name": "The post office", "what": "68 Dixon Street. Tap to stand out the front in 3D.", "at": [-1147.5, -589, -0.13, 0.02] },
@@ -31,6 +31,7 @@
     {"slug": "the-caves", "name": "The Caves", "what": "The sea caves on the Bunurong coast road. Tap to stand in front of them in 3D.", "at": [-4296, 2846, 1.02, 0.08]},
     {"slug": "shack-bay", "name": "Shack Bay", "what": "The little bay past Eagles Nest, at the foot of its stairs. Tap to stand on the sand in 3D.", "at": [-6262, 3895, 2.0, 0.1]},
     {"slug": "racv-resort", "name": "The RACV resort", "what": "RACV Inverloch Resort, on the hill above the coast road. Tap to fly in over it in 3D.", "at": [-3925, 1440, 0.95, -0.24, 45]},
-    { "slug": "fire-station", "name": "The fire station", "what": "Inverloch Fire Brigade, 28 A'Beckett Street, with the pumper in the middle bay. Tap to stand out the front in 3D.", "at": [-360.5, -375.8, -0.12, 0.05] }
+    { "slug": "fire-station", "name": "The fire station", "what": "Inverloch Fire Brigade, 28 A'Beckett Street, with the pumper in the middle bay. Tap to stand out the front in 3D.", "at": [-360.5, -375.8, -0.12, 0.05] },
+    { "slug": "pensioners-point", "name": "Linda and the wildlife van", "what": "Bunurong Wildlife Care's van is parked by the inlet beach at Pensioners Point, and Linda's walking down to the water with her net and crate. Tap to stand there in 3D.", "at": [-344.2, 107.2, -2.455, -0.05] }
   ]
 }

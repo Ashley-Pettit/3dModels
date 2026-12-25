@@ -35,12 +35,28 @@ test("open now, by Brisbane's clock", () => { const say = (n, t) => { const q = 
   assert.deepEqual(say("Inline Physio", "2027-01-08T10:00:00Z"), [false, "Closed now. Next hours given: 8 am Monday"], "nobody's said about the weekend");
   assert.deepEqual(say("Inline Physio", "2027-01-09T01:00:00Z"), [null, "No hours given for Saturdays, so ring first"]); });
 
+test("a shop that's away for Christmas is shut till the day it's back", () => { const say = (n, t) => { const q = S.status(shop(n), at(t), M.MOOROOKA); return [q.open, nb(q.text)]; };  // (the times are Greenwich's: Brisbane's are 10 hours on)
+  assert.deepEqual(say("Bare Knuckles BBQ", "2026-12-30T02:00:00Z"), [false, "Closed now. Opens 10 am Wednesday"]); assert.deepEqual(say("Bare Knuckles BBQ", "2027-01-06T01:00:00Z"), [true, "Open now, till 8 pm"]);
+  assert.deepEqual(say("Skye Therapy", "2026-12-31T00:00:00Z")[0], false); assert.deepEqual(say("Skye Therapy", "2027-01-04T00:00:00Z"), [true, "Open now, till 5 pm"]);
+  assert.deepEqual(say("Salisbury Doctors", "2026-12-29T00:00:00Z")[0], false); assert.deepEqual(say("Salisbury Doctors", "2027-01-04T00:00:00Z"), [true, "Open now, till 5 pm"]);
+  assert.deepEqual(say("Queensland Ostomy Association", "2027-01-04T00:00:00Z")[0], false); assert.deepEqual(say("Queensland Ostomy Association", "2027-01-05T00:00:00Z"), [true, "Open now, till 3 pm"]);
+  assert.deepEqual(say("MyOwnVet", "2026-12-31T03:00:00Z"), [true, "Open now, till 2 pm"]); assert.deepEqual(say("MyOwnVet", "2026-12-31T05:00:00Z")[0], false);
+  assert.equal(!!M.DETAILS["BARE KNUCKLES BBQ"].t, Date.now() < Date.parse("2027-01-06"), "its Christmas line goes when it's back");
+  for (const [k, D] of Object.entries(M.DETAILS)) for (const [day, h] of Object.entries(D.x || {})) { assert.match(day, /^20\d\d-\d\d-\d\d$/, k); assert.match(h, /^(off|\d\d:\d\d-\d\d:\d\d(,\d\d:\d\d-\d\d:\d\d)*)$/, k); } });
+
+test("two shops with one name keep their own numbers", () => { const N = L.filter(s => s.n === "National Storage"); assert.deepEqual(N.map(s => [s.a.split(" ")[0], s.p]).sort(), [["1117-1133", "07 3518 2838"], ["312", "07 2115 7684"]]);
+  assert.equal(shop("Motorama Car Buying Centre").p, "07 3215 7781"); assert.ok(!L.find(s => s.a.startsWith("1160")).p, "the used car yard at 1160 has nothing of its own yet"); });
+
 test("a day nobody mentioned says so, on the card and not on the door", () => { const D = M.DETAILS["TerryWhite Chemmart"]; assert.deepEqual(S.hours(D, at("2026-12-22T00:00:00Z"), M.MOOROOKA).map(r => nb(r.join(" "))), ["Mon to Fri 8:30 am to 6 pm", "Sat 9 am to 2 pm", "Sun Not given"]);
   assert.deepEqual(M.plateLines(D).map(r => nb(r.join(" ").trim())), ["Mon to Fri 8:30 am to 6 pm", "Sat 9 am to 2 pm", "07 3848 7988"]); });
 
 test("a tap opens the shop's own card close by, whoever else is on the wall", () => { const F = { pos: { x: 0, y: 2.4, z: 0 }, joys: [] }, root = new El("div"), P = M.install({ walk: true, on: true }, { groundAt: () => 0 }, { root, fly: () => F, fronts: FRONTS, now: () => at("2026-12-22T23:00:00Z") });
   for (const n of ["Ho Choi", "Moorooka Chiropractic Centre", "Kip McGrath", "PaintRight", "Cleo Hairdressing", "Gold Saint", "Domino's", "Starbucks", "The Willow Hotel", "Bec Martin", "Hair Chapter"]) { const s = shop(n), [x0, z0, x1, z1] = s.f[0], l = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / l, nz = -(x1 - x0) / l, x = (x0 + x1) / 2, z = (z0 + z1) / 2;
     for (const d of [4.5, 5.5, 20]) { P.close(); Object.assign(F.pos, { x: x + nx * d, z: z + nz * d }); const r = P.tap({ x: F.pos.x, y: 1.6, z: F.pos.z }, [-nx, 0, -nz], Infinity); assert.equal(r?.shop.n, n); assert.equal(root.kids[0].hidden, d > 5, `${n} from ${d} m`); if (d < 5) assert.match(root.kids[0].textContent, new RegExp(n.replace(/[.()]/g, "."))); else assert.ok(r.go); } } });
+
+test("no shop's card is out of reach behind another's front", () => { const P = M.install({ walk: true, on: true }, { groundAt: () => 0 }, { root: new El("div"), fly: () => null, fronts: FRONTS });
+  const hidden = L.filter(s => !s.f.some(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l; return [1, 2, 3, 4, 5, 6, 7, 8, 9].some(k => { const q = P.find({ x: x0 + ux * l * k / 10 + uz * 4.5, z: z0 + uz * l * k / 10 - ux * 4.5, y: 1.6 }, [-uz, 0, ux])?.f.s; return q?.n === s.n && q.a === s.a; }); }));
+  assert.deepEqual(hidden.map(s => s.n), []); });  // (Ampac's was, behind Greg's Office Furniture: 25 December 2026)
 
 test("the app loads it, puts hours on the doors, and it adds no touch listeners", () => { for (const w of ["moorooka-shops.mjs?v=", "shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS })", "details.doorOf(s, f)", "details?.doorPart(doors, I)"]) assert.ok(app.includes(w), w); assert.doesNotMatch(src, /touch(start|move|end)|pointer(down|move|up)/);
   const doors = FRONTS.flatMap(f => f.shops.map(q => M.doorOf(q, f))).filter(Boolean); assert.ok(doors.length > 12 && doors.every(d => M.plateLines(d.D).length)); });

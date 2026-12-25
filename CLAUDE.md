@@ -107,6 +107,11 @@ check round what you built (it takes a minute or two and must say "nothing flick
 `node tools/flicker/check.js <moorooka|inverloch> http://localhost:8765/3dModels <x> <z> <radius>`. More in `town3d/README.md`, "two things in
 the same space flicker".
 
+**A box's ends count too.** Most of what was still flickering on 25 December 2026 was a box ending level with the wall beside it, or its back on the
+wall it's fixed to: stop it 3 cm short, or take it 1 cm or more past. Make the radius reach every corner of what you built, the back as well. If your
+piece has a test that builds it, add `assert.deepEqual(fights(parts), [])` from `tools/flicker/planes.mjs`: it takes a second and runs on every pull
+request (`tools/test-inverloch-rods-list.mjs` has one).
+
 Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
 for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
@@ -133,10 +138,16 @@ Ash words it differently, their wording wins.
 Every tester (an agent or a person running Explore to check something) sets their player name to **Tom**: type Tom when Explore
 asks for a name, or set `localStorage["an-player"] = "Tom"` before the page loads in a scripted browser. Never join as Ash (or
 Ashley): that name turns on Ash's admin tools (New to check, the stick notes, his drives), and in multiplayer it shows up as Ash
-himself.
+himself. Don't use a role's name (Ren, Jo, Sam, Ari), "Mate", "Claude" or "Tester", and don't leave it blank. Two or more at once are
+"Tom 1", "Tom 2". When you brief another agent to test, put this in its instructions, because it may not see this file.
+
+The game backs this up: in a scripted browser (`navigator.webdriver`) `testerName` in `app.html` shows any other name to players and the
+visit log as Tom. A script can still save "Ash" or "Rod" to test what that name switches on. Claude in Chrome and other browsers that a
+person could be using aren't caught, so check the name there yourself, and put it back afterwards if you changed Ash's own.
 
 Where this comes from: on 14 December 2026 Ash said "Testers are joining with the name ash, update memory so all testers know to
-set their name as Tom". This section is Claude's reading of that; if Ash words it differently, his wording wins.
+set their name as Tom", and on 24 December 2026 "The ai testers in Inverloch are not following their rules to join with the name Tom"
+(the playtest briefs had them typing their role's name). This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
 For Inverloch playtests, use the [playtest guide](tools/playtest/README.md) to choose a player role or a technical protocol and record the build tested.
 
@@ -250,6 +261,14 @@ has broken three times. Before any change that touches Explore's input, loading 
   desktop but leave as is for mobile", so about a quarter less again for a mouse (`GO_PAST_MOUSE`, 0.6), and still nothing touched for a finger. That night: "The pivot is
   oversteering on mobile. Dial it back about 35%", so a finger's whole turn is 35% less, 1.95 times the way you tapped where it was 3 (`GO_PAST` from 2 to 0.95), by itself:
   how soon and how fast it starts, and a mouse's turn, weren't touched.
+- **24 December 2026: the pivot goes by where on the screen you tap, by itself.** Ash: "if I click near the centre of the screen it shouldn't turn at all middle 30%. If I click hard
+  on the sides it should turn more. If I run into a wall, still pivot the camera". `goGain`: nothing in the middle 30%, about the old turn half way out, half as much again at the edge (a quarter
+  with a mouse). A walk stopped by a wall hands its turn to `F.faceTo`, as one that gets there does, so a thumb on either stick still ends it. No listener, timing or DOM change.
+  **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
+- **24 December 2026: Moorooka's taps, by itself.** Ash: "Apply the same pivot rules from Inverloch to moorooka". The rules were the same already, but Moorooka's model never said how wide its view is, so taps were worked out for 50 degrees
+  when it's 60: off the middle of the screen you walked to a spot about a quarter too near it, and the view turned about a quarter less than in Inverloch, where the same thing was put right earlier that day (`m.fov`, in `app.html`). So a tap
+  at the side turns Moorooka's view further than before. No listener, timing or DOM change. Asked whether the sticks hold in Moorooka with it, Ash
+  said on 25 December 2026, 8:01 am: "Stick working atm" (live then: `15c40b0` or `6afee36`, with the night's driveways, kerbs, car parks and places in too). If one drops there after all, this is the first to take out.
 - **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
   21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
   if the stick drops, take this out first.**
@@ -265,6 +284,12 @@ has broken three times. Before any change that touches Explore's input, loading 
     `curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h" | grep stick`
   - `node tools/sticks/real-fingers.js` plays each of these to the code (no build needed). It doesn't show that an iPhone holds the stick.
   **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
+- **24 December 2026: getting round 1 Albatross Drive, by itself** (Inverloch only: `bsGoVia`, `bsToDoor`, `bsHouseLens`, and `T.openHouse.tap` in `clickGo`). It touches how a tap walks you and
+  how walls stop you, but only in and round that house, and adds no listener, fetch or DOM change. **Not confirmed on his iPhone yet: if the stick drops in Inverloch, take this out first.**
+- **25 December 2026: "Inverloch joystick bug near footy oval and scout campfire"** (live then: `7fc3f01`). Looked at in Chrome and Safari's engine at phone size, walking through both with
+  the stick held: it never let go, so the cause isn't known. What only those two places share is that morning's players and scouts (#1526, #1619) and their sounds (#1628), all light (about 0.5 ms and
+  0.1 ms a frame). Settings, Time and graphics, Town sounds switches the sounds off on the phone, so try that before taking code out. Not it: the parked car you pass being swapped for a close-up
+  one (`selectCabin`) builds a shader under a held thumb, but the main street does it ten times in 40 m and the oval not once.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
