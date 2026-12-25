@@ -149,3 +149,8 @@ test("the skate park's letters stand on its own wall in the town, and what the w
   assert.ok(front > back && back - post > .01 && back - post < .05, `the letters' backs are ${((back - post) * 100).toFixed(1)} cm in front of the fence's posts`); assert.ok(Math.abs(front + .05) > .01, "and their faces aren't level with the wall's");
 });
 test("the app loads them, and has the old ones to fall back on", () => { assert.match(app, /inverloch-rods-list\.mjs\?v=\d+/); assert.match(app, /anOwnChurch = globalThis\.anOwnInlet = !!rodAsset/); assert.match(app, /if \(!globalThis\.anOwnChurch\) pave/); const l = read("town3d/inverloch-rods-list.mjs"); for (const k of Object.keys(P)) assert.match(l, new RegExp(`import \\* as ${k} from "\\./inverloch-[\\w-]+\\.mjs\\?v=\\d+"`)); });
+
+test("Ramsey Boulevard's shops: who's there now, each on its own stretch of the row, and the old row only if this can't load", () => {
+  const R = P.ramsey, shops = read("town3d/inverloch-shops.mjs"); assert.ok(R); assert.ok(!/n: "Hotondo Homes"/.test(shops)); assert.match(shops, /n: "Mind Body Day Spa"[^\n]*2 Ramsey Boulevard/);
+  assert.match(app, /globalThis\.anOwnRamsey = !!rodAsset\?\.PLACES\?\.ramsey/); assert.match(app, /if \(globalThis\.anOwnRamsey\) ROWS\.shift\(\)/); assert.match(app, /if \(!globalThis\.anOwnRamsey\) hotel\.label\(door/);
+});
