@@ -21392,7 +21392,7 @@ const handle = async (m, post) => {
           if (m.addParts) invLohrAvenue101And103(T, m, BS.B.THREE);
           if (m.addParts) invDriftwoodCottage(T, m, BS.B.THREE);
           if (m.addParts) invHobsonPlace6And8(T, m, BS.B.THREE);
-          invMotelFrontage(T, m, BS.B.THREE);
+          if (!rodAsset?.PLACES?.motel) invMotelFrontage(T, m, BS.B.THREE);  // (inverloch-motel.mjs has the real one)
           if (m.addParts) invAlbatrossDrive13(T, m, BS.B.THREE);
           if (m.addParts) invLavenderHouse(T, m, BS.B.THREE);
           if (m.addParts) invHobsonPlace5(T, m, BS.B.THREE);
