@@ -1178,9 +1178,13 @@ export function place(fronts, people = []) {
 // ======== all of it, a piece at a time ========
 const PIECES = [K => { northEnd(K); groundNorth(K); }, luxworth, streetEast, streetWest, median, moorookaCentral, K => { shops148to162(K); shops166to180(K); }, K => { block182(K); mayfieldCorner(K); }, hughesCentre, K => { gym(K); hughesGround(K); }, K => { house214(K); breeze(K); }, southMedian, K => { vetHouse(K); vetGarden(K); }, K => { postOfficeRow(K); postGround(K); }, squareSouth, K => { squareEntry(K); squareNorth(K); }, squareGround, K => K.use(W, () => { persianCorner(K); clarityRadiology(K); moorookaMall(K); }), K => K.use(W, () => { shops157to175(K); shops181to211(K); }), willowPokies];
 
+// how much of the sky's light the shops get next to the rest of the town: most of them are under an awning or face away from the sun, and at 1 they were nearly as dark as the back of a house (the model's shade: tools/moorooka/shade_model.py).
+// app.html gives the other shopfronts the same
+export const SHADE = 2;
+
 export function install(T, m) {
   let H = null, seen = null; const probe = () => outlines.map(([x, z]) => m.groundAt(x, z));
-  const draw = () => { const K = kit(m); for (const fn of PIECES) try { K.piece(() => fn(K)); } catch (e) { console.warn("Beaudesert Road's shops: a piece couldn't be drawn", e); } H?.remove?.(); H = m.addParts(K.out); seen = probe(); };
+  const draw = () => { const K = kit(m); for (const fn of PIECES) try { K.piece(() => fn(K)); } catch (e) { console.warn("Beaudesert Road's shops: a piece couldn't be drawn", e); } H?.remove?.(); H = m.addParts(K.out.map(p => ({ shade: SHADE, ...p }))); seen = probe(); };
   draw();
   // where you stand: on the paving, up Moorooka Central's steps onto its terrace, and up the gym's stairs
   const G0 = (F, x, o) => { const p = on(F, x, o); return m.groundAt(p[0], p[1]) + LIFT; }, UP = LIFT + 0.03, asE = (F, x, o) => { const p = on(F, x, o); return [alongOf(E, p), outOf(E, p)]; };
