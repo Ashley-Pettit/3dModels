@@ -4456,7 +4456,12 @@ ${b_}`).replace("#include <map_fragment>",`
         vec4 kinds = vec4(0.0);
         ${_.slice(Fs).map(b=>`if (uDetailOn${b} > 0.5) {
           vec2 duv = (vMapUv - uDetailRect${b}.xy) / (uDetailRect${b}.zw - uDetailRect${b}.xy);
-          if (duv.x >= 0.0 && duv.x <= 1.0 && duv.y >= 0.0 && duv.y <= 1.0) kinds = vec4(textureGrad(uDetail${b}, duv, mapDx / (uDetailRect${b}.zw - uDetailRect${b}.xy), mapDy / (uDetailRect${b}.zw - uDetailRect${b}.xy)).rgb, 1.0);
+          if (duv.x >= -0.00001 && duv.x <= 1.00001 && duv.y >= -0.00001 && duv.y <= 1.00001) {
+            kinds = vec4(textureGrad(uDetail${b}, duv, mapDx / (uDetailRect${b}.zw - uDetailRect${b}.xy), mapDy / (uDetailRect${b}.zw - uDetailRect${b}.xy)).rgb, 1.0);
+            // past the outside dots (half of one 1024th in from the side) it carries on the way it was going
+            vec2 anJoinEnd = clamp(duv, 0.00048828125, 0.99951171875);
+            if (anJoinEnd != duv) kinds.rgb = 2.0 * kinds.rgb - textureGrad(uDetail${b}, 2.0 * anJoinEnd - duv, mapDx / (uDetailRect${b}.zw - uDetailRect${b}.xy), mapDy / (uDetailRect${b}.zw - uDetailRect${b}.xy)).rgb;
+          }
         }`).join(`
 `)}
         ${w_}
