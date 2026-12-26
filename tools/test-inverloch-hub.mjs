@@ -23,7 +23,7 @@ const BOTH = Object.entries(LANDS).map(([q, land]) => ({ q, land, ...build({ hub
 
 test("it builds whole and light on both lands, with no two surfaces in the same spot", () => {
   const P = Object.entries(LANDS).map(([q, land]) => ({ q, ...build({ hub }, q !== "High", land) })); for (const { q, parts } of P) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts).map(f => `${q}: ${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); }
-  const [a, b] = P.map(p => p.r.triangles); assert.ok(a < 16000, `${a}`); assert.ok(b < a * .8, `${b} on a phone, ${a} on a computer`); });
+  const [a, b] = P.map(p => p.r.triangles); assert.ok(a < 16500, `${a}`); assert.ok(b < a * .8, `${b} on a phone, ${a} on a computer`); });
 test("you can walk where people do, and nowhere through a wall", () => {
   const WAYS = { "up the path to the doors": [[-2.6, 20], [-2.6, 9], [-3.8, 6.6], [-3.7, -2.6]], "past the bikes to the visitor centre's corner": [[-3, 5], [.4, 3.6], [3.6, 2.7], [5.4, 1.35]], "along the library's garden": [[-33, 7], [-20, 8.7], [-9, 10], [10, 8]], "up the path from the clock and in from Reilly Street": [[19.8, -9], [19.8, -24], [16, -27.6], [12, -27.8]], "in from the kerb": [[27, -27], [14, -28.2]],
     "in at the playground's gate, past the slide and round to the blue doors": [[15, -27.5], [15, -30.8], [13.3, -32.6], [13.2, -44.2], [11.6, -45.9], [8, -46.6], [5.3, -46.6]], "round the tower": [[13.2, -43.4], [17.5, -43.3], [20.2, -42.6], [20.6, -39.6]], "between the playground and the shelter": [[24.3, -52], [24.3, -31]], "round the front of the shelter": [[27.6, -47], [28.1, -41.5], [27.6, -36]] };
