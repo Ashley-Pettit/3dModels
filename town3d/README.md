@@ -7519,10 +7519,11 @@ Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for 
 - **`inverloch-whats-on.mjs`** has it all: 25 events at nine places, off the Visit Inverloch guide's own pages and the organisers', read on 26 December 2026. It says at the top how to add one: usually one line.
 - **A calendar goes up by itself** at any place with something on in the next 45 days, showing the day of the next one (or TODAY and the time), moves on to the next date, and comes down when there's nothing left. It goes by the clock in Inverloch.
   Which are up, and the day on each, is worked out as the town opens; the card's words are worked out each time it opens.
-- **Tap one** on foot from up to 70 m, or from Sky view, where they grow as you go up (their corners are moved in place: no new piece, no new picture). The taps come from Explore's own (`onWho` on foot, the town's `pointerup` in Sky view), so there's no new
-  listener. Nothing changes while a thumb's on a stick.
-- **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). **Layers** has a switch for the calendars, which this browser remembers. `usual` in `services.mjs` keeps the Layers button from lighting up for something
-  that's on to start with.
+- **On foot they're part of the town**, always there, 82 cm wide and 3 m high. **In Sky view they're a layer**, off as the town opens and turned on in Layers, as For sale is (Ash, later that day: "The what's on boxes are a bit big. In sky view they should be a layer". They
+  were 1.3 m wide and 4.2 m high, and always up). Turned on from the ground, it takes you up to Sky view. `see()` says whether they're up. They're also drawn while the loading screen is, whichever view you start in, so they go to the graphics chip then and not mid-game.
+- **Tap one** on foot from up to 45 m, or from Sky view with the layer on, where they grow as you go up (their corners are moved in place: no new piece, no new picture), about a quarter smaller than they were. The taps come from Explore's own (`onWho` on foot, the town's
+  `pointerup` in Sky view), so there's no new listener. Nothing changes while a thumb's on a stick.
+- **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). `usual` in `services.mjs` keeps the Layers button from lighting up for a layer that's on to start with. None is now.
 - **About 0.15 MB**: one piece, and one picture at half size.
 - **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
 - **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
