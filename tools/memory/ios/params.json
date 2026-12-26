@@ -1,8 +1,11 @@
 {
- "town": "moorooka",
+ "town": "inverloch",
  "phone": "iPhone 17",
- "modes": "first,next",
+ "modes": "next,high",
  "times": "2",
  "only": "",
- "builds": { "before": "1092e0dd43da4f0079f59f0a39f24aaaa23223a2", "after": "ee7a11a0222a18bd448300d6c3014ec5f0701832" }
+ "extra": "soft=before",
+ "builds": {
+  "before": "09775742b3081343c9a5e1dfc8126e6a13002614"
+ }
 }

@@ -1,7 +1,8 @@
 // What a town takes in Safari on a simulated iPhone, by Apple's own count (footprint: what iOS closes a page by), the graphics chip's share included. Run by .github/workflows/ios-memory.yml, on a Mac.
 // node tools/memory/ios/weigh.mjs <folder of built sites> <town> <build,build> <first,next> <times each>      UDID=the simulator
 // TIMES=1: how long each part of opening takes, and nothing weighed while it does (footprint takes a good share of the Mac).
-// first: a phone's first visit. next: one that has been here before, on Medium. It plays as Tom, and nothing the page sends leaves this Mac: no notes, no players, no map edits from the Worker
+// first: a phone's first visit. next: one that has been here before, on Medium. high (or low, medium): that level fixed in Settings. A build named older, middle, newer or newest is opened as that kind of iPhone (?phone=).
+// It plays as Tom, and nothing the page sends leaves this Mac: no notes, no players, no map edits from the Worker
 import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import { execFileSync as run } from "node:child_process";
 const [root, town = "moorooka", builds, modes = "first,next", times = "2"] = process.argv.slice(2), UDID = process.env.UDID, PORT = 8765, key = { moorooka: "an3d-moo", inverloch: "an3d-inv", logan: "an3d-logan" }[town];
 const sleep = ms => new Promise(r => setTimeout(r, ms)), say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -16,7 +17,7 @@ addEventListener("error", e => say("error", String(e.message).slice(0, 200))); }
 let notes = []; const pages = new Map();
 http.createServer((q, r) => { const u = new URL(q.url, "http://x");
   if (u.pathname === "/__log") { let b = ""; q.on("data", d => b += d).on("end", () => { r.end("ok"); try { notes.push([Date.now(), ...JSON.parse(b)]); } catch {} }); return; }
-  if (u.pathname === "/__go") { const store = { "an-player": "Tom", "an-player-asked": "1", "an-tut": "offered", "an3d-ctl": "gmaps", "an3d-start2": "explore", [key]: u.searchParams.get("store") }; r.setHeader("content-type", TYPE.html); r.setHeader("cache-control", "no-store");
+  if (u.pathname === "/__go") { const store = { "an-player": "Tom", "an-player-asked": "1", "an-tut": "offered", "an3d-ctl": "gmaps", "an3d-start2": "explore", [key]: u.searchParams.get("store"), ...(JSON.parse(u.searchParams.get("store")).lock ? { "an3d-inv-graphics": JSON.stringify({ gv: 2, preset: JSON.parse(u.searchParams.get("store")).lock, frameTarget: 60 }) } : {}) }; r.setHeader("content-type", TYPE.html); r.setHeader("cache-control", "no-store");
     return r.end(`<!doctype html><meta name=viewport content="width=device-width"><h1>Setting up</h1><script>localStorage.clear();sessionStorage.clear();const s=${JSON.stringify(store)};for(const k in s)localStorage.setItem(k,s[k]);setTimeout(()=>location.replace(${JSON.stringify(u.searchParams.get("to"))}),1500)</script>`); }
   let f = path.join(root, path.normalize(decodeURIComponent(u.pathname))); try { if (fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); let b = pages.get(f);
     if (!b) { b = fs.readFileSync(f); if (f.endsWith("explore/index.html")) { let s = b.toString("utf8"); if (!s.includes("  const BS = { B: null")) throw new Error("BS not found"); s = s.replace("  const BS = { B: null", "  const BS = window.BS = { B: null").replace("<head>", () => "<head>" + SHIM);
@@ -29,7 +30,7 @@ const MB = (n, u) => +n * ({ B: 1 / 1048576, KB: 1 / 1024, MB: 1, GB: 1024 }[u] 
 const stop = async () => { sh("xcrun", ["simctl", "terminate", UDID, "com.apple.mobilesafari"]); await sleep(2500); for (const p of web()) sh("kill", ["-9", p.pid]); await sleep(1500); };
 const results = []; let shown = 0;
 for (let n = 1; n <= +times; n++) for (const mode of modes.split(",")) for (const build of builds.split(",")) { const [name, dir] = build.split("="); await stop(); notes = [];
-  const store = mode === "first" ? { gv: 2 } : { gv: 2, aq: "medium", q: "medium", ms: 3000 }, to = `/${dir || name}/3dModels/${town}/explore/?t=${Date.now()}${name !== (dir || name) ? "&v=" + name : ""}`; sh("xcrun", ["simctl", "openurl", UDID, `http://localhost:${PORT}/__go?store=${encodeURIComponent(JSON.stringify(store))}&to=${encodeURIComponent(to)}`], 180000);
+  const store = mode === "first" ? { gv: 2 } : mode === "next" ? { gv: 2, aq: "medium", q: "medium", ms: 3000 } : { gv: 2, lock: mode }, to = `/${dir || name}/3dModels/${town}/explore/?t=${Date.now()}${name !== (dir || name) ? "&v=" + name : ""}${["older", "middle", "newer", "newest"].includes(name) ? "&phone=" + name : ""}`; sh("xcrun", ["simctl", "openurl", UDID, `http://localhost:${PORT}/__go?store=${encodeURIComponent(JSON.stringify(store))}&to=${encodeURIComponent(to)}`], 180000);
   const t0 = Date.now(), line = []; let playing = 0, on = 0, opened = 0, deaths = 0, most = 0, last = null;
   if (process.env.TIMES) { let on = 0, done = 0; for (let k = 0; k < 900 && !done; k++) { await sleep(200); const A = notes.filter(q => q[1] === "at").map(q => { const i = q[2].indexOf(" "); return [+q[2].slice(0, i), JSON.parse(q[2].slice(i + 1))]; }); on = A.find(q => q[1][2])?.[0] || 0; done = A.find(q => q[1][2] && !q[1][4])?.[0] || 0; } await sleep(3500);
     const r = { build: name, mode, n, on, open: done, took: JSON.parse(notes.filter(q => q[1] === "took").at(-1)?.[2] || "{}"), load: sh("uptime", []).split("averages:")[1]?.trim() }; results.push(r); say("RESULT", JSON.stringify(r)); continue; }
