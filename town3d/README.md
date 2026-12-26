@@ -8091,6 +8091,26 @@ builds the Lions' shelter in The Glade now).
 
 **Left out.** The padlocks and cabinets' labels, phone numbers, web addresses, the plastic chairs, the emblems on the signs, and people.
 
+## Inverloch: Thompson Reserve (26 December 2026)
+
+`town3d/inverloch-thompson-reserve.mjs`, from 36 photos Rod took on 26 December 2026 and the state's aerial photo. None of them is in the repo. The cricket pitch in the middle was here before (`inverloch-thompson.mjs`). Round it there were two plain buildings and grass.
+
+- **The new pavilion, as it was that day:** roof on, walls up, windows boarded, blue wrap and tan board over the blocks, red pickets in front and builders' mesh round the yard. **It's being built, so it'll change.** The part of `build` headed "the pavilion" is the one to redo when Rod sends the finished one.
+- **The sheds and huts:** the clubs' two sheds, nine huts and containers, the gravel in from the highway and round the oval's north-east side, and a white car parked by the nets.
+- **The practice nets:** three lanes. You go in at the south-east corner, round a screen of wire and through a gate that stands open.
+- **Round the oval:** white posts, bollards, the farm gate, goals, three light poles 28 m high and the phone tower, 42 m.
+- **The BMX track:** the hill and the banks were in the land already. This is the dirt on them, the start gate, a seat and a table.
+- **The bush** that closes it all in, made by `inverloch-scrub.mjs`. It has gaps where the town's walking tracks go through. `THIN` is a belt with less room behind it, by the south track.
+- **Each has its own dice.** The bush's is `SEED`, and the weeds' is another, so moving a post doesn't move the bush. If the test says two leaves share a spot, try the next number.
+- **The car park's bays** are in `inverloch-lots.mjs`. It was called the golf club's, and gravel. It's Thompson Reserve's, sealed, with 16 bays. In `tools/inverloch/lots.py` it's now last in the list and The Hub's has `spare=14`: which bays have cars in them goes by a bay's number, so without those two every car
+  park after it would have changed its cars.
+- **How it was lined up:** 24 of the 36 photos fitted to the aerial and to each other, to about 4 pixels in 2,000, then each looked at beside the same view in the town. The aerial is from before the old pavilion came down, so the new one's place is from the photos alone.
+- **What it costs:** 13,400 triangles (11,600 on a phone) with no new kind of piece, and 128 more rows on the second signs picture. The list's limits went from 472,000 to 485,000 triangles and from 1,536 rows to 1,664. It all goes behind the loading screen: no listener, timer or fetch.
+
+**Guesses.** The pavilion's back, how far north its low wing goes, the backs of the huts, what's behind the nets, how high the bush is, and the start gate at the BMX track.
+
+**Left out.** Company names and phone numbers on the huts and signs, the clubs' badges, the maker's name on the wrap, graffiti, and people.
+
 ## Which iPhone it is, and Inverloch lighter on one (26 December 2026)
 
 Ash: "Moorooka and Inverloch are crashing on iPhones. We may need to detect the device on load and load the appropriate graphics setting". Moorooka's half is "Moorooka opens light on a phone", above. This is Inverloch's, and the detecting.
