@@ -7575,6 +7575,8 @@ Ash: "Add motorbikes that I can ride". There are three: a red sports bike on the
 they stand is made up.
 
 - **`motorbikes.mjs`** draws them and works out how they move. `KINDS` at the top of the bikes says how each one goes, next to a car: top speed, pull, turning, how far it leans, how far its front wheel comes up, and its engine's note.
+- **How fast** (Ash, later that day: "The motorbikes are a bit fast"): about a quarter slower than they were at any moment, as `go` and `pull` both came down by it. Flat out, and on Boost: red 120 and 210 km/h (it was 156 and 273), blue 102 and 179 (132 and 231),
+  yellow 92 and 162 (120 and 210). A car does 120 and 210. The jet skis go by the same numbers.
 - **To the rest of the app a motorbike's a car** with `moto` set to `s`, `c` or `t`, so walls, traffic, Boost, the handbrake, Go to and getting off all come from `townCar`. What's its own: it's 0.84 by 2.16 m (`townTrafficBodies.moto`), it leans into a bend by how hard
   the bend pushes, and Boost from slow lifts its front wheel. Boost it off the beach and it's a jet ski, as the cars are boats.
 - **To stand one in Moorooka or Logan,** add a line with `moto` to that town's `cars` in `TOWN_RIDES`. Nothing else is needed, and a town with none doesn't load the file.
