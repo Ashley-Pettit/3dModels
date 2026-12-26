@@ -5,8 +5,10 @@
     python3 tools/moorooka/join_paths.py --write    # paints them in town3d/moorooka/surface. Then what town3d/README.md lists under "After any change to surface/"
 
 The footpaths were read off an aerial photograph, and a tree over the path left a hole in it. This walks each side of every street and joins two ends of path where they're no more than MOST metres apart, in line with each
-other to SHIFT, with nothing but grass or bare ground between them, and a good run of path each way (RUN), so a path that really does stop isn't carried on.
+other to SHIFT, with nothing but grass or bare ground between them, and a good run of path each way (RUN), so a path that really does stop isn't carried on. Where one of the town's buildings or side fences stands across
+the way it's left as it is: the path was cut there so it didn't run into a wall.
 """
+import base64
 import sys
 
 import cv2
@@ -88,11 +90,24 @@ def breaks(K):
     return keep
 
 
+def buildings():
+    """the outline of each building, and the middle of it and how far it reaches from there"""
+    B, out, i = np.frombuffer(base64.b64decode(D.T["buildings"]), "<i2"), [], 0
+    while i < len(B):
+        n = int(B[i])
+        P = B[i + 7:i + 7 + 2 * n].reshape(-1, 2) / 10
+        c = P.mean(0)
+        out.append((P, c, float(np.hypot(*(P - c).T).max())))
+        i += 7 + 2 * n
+    return out
+
+
 def main():
     g, K = whole()
+    B, fences = buildings(), D.packed("fences", 4) / 10
     L = breaks(K)
     print(len(L), "breaks,", round(sum(f["gap"] for f in L)), "metres;", {f"up to {n} m": sum(f["gap"] <= n for f in L) for n in (1, 2, 3, 5, 8.5)})
-    done = []
+    done, walls = [], 0
     for f in L:
         p = f["line"]
         W = Window(g, *(p.min(0) - 1), *(p.max(0) + 1))
@@ -106,14 +121,20 @@ def main():
             ends.append(set(near[near > 0].tolist()))
         if not ends[0] or not ends[1] or ends[0] & ends[1]:
             continue
-        strip = np.zeros(W.K.shape, np.uint8)
-        cv2.polylines(strip, [np.round(W.px(p) * 16).astype(np.int32)], False, 1, max(1, round(f["wide"] / (W.x[1] - W.x[0]))), cv2.LINE_8, 4)
+        strip, near = np.zeros(W.K.shape, np.uint8), np.zeros(W.K.shape, np.uint8)
+        for m, wide in ((strip, f["wide"]), (near, f["wide"] + .5)):
+            cv2.polylines(m, [np.round(W.px(p) * 16).astype(np.int32)], False, 1, max(1, round(wide / (W.x[1] - W.x[0]))), cv2.LINE_8, 4)
+        c = p.mean(0)
+        F = fences[np.hypot(*(fences.reshape(-1, 2, 2).mean(1) - c).T) < 40]
+        if any(((near > 0) & W.ring(P)).any() for P, q, far in B if np.hypot(*(q - c)) < far + 8) or len(F) and ((near > 0) & W.line(F[:, :2], F[:, 2:])).any():
+            walls += 1
+            continue
         lay = (strip > 0) & np.isin(W.K, (LAWN, EARTH))
         W.K[lay] = CONC
         f["m2"] = W.done()
         f["at"] = [round(float(v), 1) for v in p[len(p) // 2]]
         done.append(f)
-    print(len(done), "joined,", round(sum(f["gap"] for f in done)), "metres,", round(sum(f["m2"] for f in done)), "square metres,", len(g.new), "blocks")
+    print(walls, "with a building or a fence across them;", len(done), "joined,", round(sum(f["gap"] for f in done)), "metres,", round(sum(f["m2"] for f in done)), "square metres,", len(g.new), "blocks")
     if "--write" in sys.argv:
         print(g.save())
     return done
