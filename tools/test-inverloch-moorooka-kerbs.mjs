@@ -50,8 +50,8 @@ test("the kerb's face comes down to the road all along, so nothing painted under
   assert.ok(n > 9000 && over < n * 0.005, `at ${over} of ${n} places the kerb's foot is over the road`);
 });
 
-test("no more things to draw, and hardly more triangles than before the drops (242,604 on Medium, and 18,000 more for the 345 corners in kerbRound)", () => {
-  assert.ok(medium.meshes.length <= 241 && high.meshes.length <= 241); assert.ok(plain.triangles < 178000, `${plain.triangles} without the drops`); assert.ok(medium.triangles < 280000 && high.triangles < 290000, `${medium.triangles} and ${high.triangles}`);
+test("hardly more to draw than before the drops (242,604 triangles on Medium, then 18,000 more for the 345 corners in kerbRound and 43,000 for the 6 km in kerbLine, all over the town)", () => {
+  assert.ok(medium.meshes.length <= 242 && high.meshes.length <= 242); assert.ok(plain.triangles < 205000, `${plain.triangles} without the drops`); assert.ok(medium.triangles < 310000 && high.triangles < 320000, `${medium.triangles} and ${high.triangles}`);
 });
 
 test("nothing in a kerb is on the same plane as another part of it", () => {
