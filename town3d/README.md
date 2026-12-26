@@ -7632,6 +7632,8 @@ they stand is made up.
 - **To the rest of the app a motorbike's a car** with `moto` set to `s`, `c` or `t`, so walls, traffic, Boost, the handbrake, Go to and getting off all come from `townCar`. What's its own: it's 0.84 by 2.16 m (`townTrafficBodies.moto`), it leans into a bend by how hard
   the bend pushes, and Boost from slow lifts its front wheel. Boost it off the beach and it's a jet ski, as the cars are boats.
 - **To stand one in Moorooka or Logan,** add a line with `moto` to that town's `cars` in `TOWN_RIDES`. Nothing else is needed, and a town with none doesn't load the file.
+- **Moorooka has all three too** (27 December 2026, Ash: "Add anything missing to moorooka prime"): the red one on the paving outside the motorbike showroom at 1019 Ipswich Road, the blue one in a free bay of the chemist's car park across from the vet, and the yellow one
+  at the top of the dirt track in Muriel Avenue Park.
 - **Other players** see the bike, its lean and its front wheel up, and a rider with their own colour on their jacket. It's sent as `moto~s` (`moto~sw` on water). Someone whose copy of the app is older sees them on foot. It takes one: nobody can hop on behind.
 - **What it costs:** a parked one is 2 draws and 10,000 to 15,000 triangles, one with a rider 9 draws and 14,000 to 19,000. The file's 53 KB (19 KB sent), loaded behind the loading screen with the others.
 - **The sticks:** no new listener, timer or fetch. The rider, the moving pieces and the jet ski are all made as you press "Get on", once for each bike, and put away, not thrown out, as you get off: nothing's made while you ride.
