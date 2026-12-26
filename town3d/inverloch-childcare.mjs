@@ -4,7 +4,7 @@
 //
 // Seven of the photos were lined up with each other (to about 1 px in 1600) and set on the outline OpenStreetMap has. The north side of the car park is from two more, less exactly.
 // The way in is as open as any other porch, but there's no inside: nothing past the doors is drawn, no children, no staff, and none of the cameras that are on its walls.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=11";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=12";
 
 // a: metres west along the building from the porch's corner by the street; b: metres south of the porch's front
 const O = [-44.64, -477.86], A = [-.9927, -.1206], B = [-.1206, .9927];

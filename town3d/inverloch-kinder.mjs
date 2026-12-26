@@ -6,7 +6,7 @@
 // notices and sponsors' names, the bags by the door, and the picture on the sign, which is a plain one of our own.
 //
 // a: metres along the front, to the south, and b: metres back from the street, to the east, both from the corner of the block wall by the garden. h: over the ground there.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=11";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
 
 const O = [-240.65, -706.8], T = 97.72 * Math.PI / 180, C = Math.cos(T), S = Math.sin(T);
 export const at = (a, b) => [O[0] + a * C + b * S, O[1] + a * S - b * C];

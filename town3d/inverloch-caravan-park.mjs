@@ -5,7 +5,7 @@
 // picture of 23 February 2025: each van here is where one was that day, to a metre or two, though which way it points is only close and what it looks like is made up. What
 // each building is isn't known, except by its size and place: the big one in the middle is taken to be the amenities. The tents and people's things are made up, as it's
 // Christmas. The other park, on Cuttriss Street, has its own cabins already (app.html).
-import { westKit, inside, rect, smooth, toLine, latLon } from "./west-kit.mjs?v=1";
+import { westKit, inside, rect, smooth, toLine, latLon } from "./west-kit.mjs?v=2";
 
 export const AREA = [[1067, -297], [1176, -293.4], [1273, -286], [1340, -292], [1760, -292], [1758, -236], [1590, -225], [1410, -223], [1200, -240], [1067, -243]];
 // gravel tracks off the road

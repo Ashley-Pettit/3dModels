@@ -3634,7 +3634,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   // logan-model.js ?v=44 and moorooka-model.js ?v=37 name ground-1k.webp.
   window.anSmallGround = matchMedia("(pointer: coarse)").matches;
   // How a picture that's painted once and handed to a town is painted on a phone: in the page, not on the graphics side, which is where Safari paints unless it's told. It had to fetch each one back to send it on, and Moorooka's
-  // 514 took 4.4 s of its opening on a simulated iPhone, 0.7 this way (26 December 2026). Only for those: what's drawn over and over on the screen is better where it was. The town's own files use it too: getContext("2d", anOnce)
+  // 514 took 4.4 s of its opening on a simulated iPhone, 0.7 this way (26 December 2026). Only for those: what's drawn over and over on the screen is better where it was. (The pictures of the weather's own Inverloch, under the town, are painted this way too: 36 MB of them that stay, and an iPhone held each three times over) The town's own files use it too: getContext("2d", anOnce)
   window.anOnce = window.anSmallGround ? { willReadFrequently: true } : undefined;
   // and Logan's big fixed meshes (the precinct's ground and buildings, the footpaths, the blocks) let go of their copy in JavaScript
   // once they're on the graphics card: about 80 MB that sat there twice over (Ash, 16 November 2026: the app closed on his iPhone in
@@ -3644,6 +3644,19 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
   window.anFreeCpu = mesh => { const g = mesh?.geometry; if (!g?.attributes) return;
     g.computeBoundingSphere(); g.computeBoundingBox(); const free = function () { this.array = null; };
     for (const k in g.attributes) g.attributes[k].onUpload?.(free); g.index?.onUpload?.(free); };
+  // ---- Which iPhone this is (Ash, 26 December 2026: "Moorooka and Inverloch are crashing on iPhones. We may need to detect the device on load and load the
+  // appropriate graphics setting"). An iPhone closes a page that takes too much memory. How much is too much goes by how much the phone has, and Safari won't say. Two things
+  // it does say tell the phones apart: how big the screen is, and whether it can play AV1 video, which only the 15 Pro and everything since can (their chip has the part for it).
+  // Read once, as the page opens: nothing's asked, fetched or timed.
+  //   newer: the 15 Pro and everything since (8 GB or more)    middle: 14 Pro, 14 Plus, 15, the 12 and 13 Pro Max (6 GB)    older: the rest (4 GB or less, and the 14, whose screen is a 13's)
+  // `level` is the most Auto goes to there, where that isn't what any phone gets. `pics` is how big Inverloch's signs are painted, each way (`lighter`, in townModelPair), and `least` as coarse as that can make
+  // one, in pixels to the metre: what's coarse already stays as it is. A phone that isn't an iPhone isn't in here and gets what it always did. ?phone=older on a town's address shows you what another gets
+  const PHONES = { newer: { pics: 0.75, least: 80 }, middle: { pics: 0.6, least: 60 }, older: { pics: 0.5, least: 50, level: "low" } };
+  const phoneKind = ({ ua, w, h, av1 }) => { if (!/iPhone|iPod/.test(ua)) return ""; const across = Math.min(w, h);
+    return av1 || [402, 420, 440].includes(across) || across > 440 ? "newer" : [393, 428, 430].includes(across) ? "middle" : "older"; };  // (402, 420 and 440: no phone before the 16 Pro has a screen that size)
+  window.anPhone = (() => { let kind = ""; try { const asked = new URLSearchParams(location.search).get("phone");
+      kind = Object.keys(PHONES).includes(asked) ? asked : phoneKind({ ua: navigator.userAgent, w: screen.width, h: screen.height, av1: !!document.createElement("video").canPlayType('video/mp4; codecs="av01.0.08M.08"') }); } catch {}
+    return { kind, pics: 1, ...PHONES[kind] }; })();
   // When the phone reloads the page in the middle of a game (iOS does when a tab runs out of memory), come back to the town you were
   // in, not the one the address names: switching towns doesn't change the address (Ash, 16 November 2026: "Logan just crashed then
   // reload as moorooka"). The town is kept for this tab only, from opening a town until you leave Explore.
@@ -7816,7 +7829,7 @@ const handle = async (m, post) => {
       front.position.set(0, CY, frontZ); tower.add(front);
       const housing = new THREE.Mesh(new THREE.CylinderGeometry(2.04, 2.04, frontZ - backZ, 32), navy);
       housing.rotation.x = Math.PI / 2; housing.position.y = CY; tower.add(housing);
-      const cv = document.createElement("canvas"); cv.width = cv.height = 512; const g = cv.getContext("2d"), C = 256;
+      const cv = document.createElement("canvas"); cv.width = cv.height = 512; const g = cv.getContext("2d", window.anOnce), C = 256;
       g.fillStyle = "#e9ad2c"; g.beginPath(); g.arc(C, C, C, 0, Math.PI * 2); g.fill();
       g.fillStyle = "#1d3fa0"; g.beginPath(); g.arc(C, C, C * 0.93, 0, Math.PI * 2); g.fill();
       g.strokeStyle = "#e9ad2c"; g.lineWidth = 9; g.beginPath(); g.arc(C, C, C * 0.885, 0, Math.PI * 2); g.stroke();
@@ -7881,7 +7894,7 @@ const handle = async (m, post) => {
       // murals made from local artists' paintings, and theirs: a mural isn't covered by the law that lets you draw a public sculpture. So these are simple drawings of our own of
       // the same eight subjects, laid out differently, and artworks.mjs says who made the real one. One sheet of 4 by 2: the side that looks at the A'Beckett and Reilly
       // Streets corner along the top, nearest the clock first, and the side that looks at Sandy Mount Avenue under it
-      const artC = document.createElement("canvas"); artC.width = 1024; artC.height = 512; { const g = artC.getContext("2d"), S = 228, TAU = Math.PI * 2;
+      const artC = document.createElement("canvas"); artC.width = 1024; artC.height = 512; { const g = artC.getContext("2d", window.anOnce), S = 228, TAU = Math.PI * 2;
         const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, O = (c, x, y, a, b = a, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); g.fill(); };
         const F = (c, ...P) => { g.fillStyle = c; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); }, L = (c, w, ...P) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
         const sky = (a, b) => { const q = g.createLinearGradient(0, 0, 0, S * 0.7); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, S, S); }, waves = (y, n, c = "#e9f4fb") => { for (let i = 0; i < n; i++) L(c, 3, [12 + (i * 67) % 190, y + (i * 23) % 60], [32 + (i * 67) % 190, y + (i * 23) % 60]); };
@@ -8503,7 +8516,7 @@ const handle = async (m, post) => {
       // ---- buildings. The Hub, library and hall: timber battens over charcoal, with a deep roof edge. Everything else in one mesh.
       const WALL = [[0xe9dcc0, 0x9b5743, 0xf2efe6, 0xc9b79a, 0xd8cdb5, 0xa86a52], [0x8e9498], [0xece4d6, 0xe3dccd, 0xd9d2c0, 0xf2ece0], [0xc9b08a], [0xe8c35a], [0xd8d6cf], [0xeee2c2]];
       const bld = bag(), roofEdge = bag(), ROOFS = [0x7a8085, 0x8f969b, 0xa9adaf, 0x6c767d, 0x9c968b, 0x84908f, 0xb7b9b6, 0x737b86];  // sheeting colours, building by building
-      const batt = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); g.fillStyle = "#47586c"; g.fillRect(0, 0, 256, 256);  // blue-grey cladding panels
+      const batt = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d", window.anOnce); g.fillStyle = "#47586c"; g.fillRect(0, 0, 256, 256);  // blue-grey cladding panels
         for (let x = 0; x < 256; x += 64) { g.fillStyle = "#3b4a5c"; g.fillRect(x, 0, 3, 256); } g.fillStyle = "#3b4a5c"; g.fillRect(0, 128, 256, 3); g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(0, 0, 256, 60);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5); if ("colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace; return t; })();
       const civicWall = new THREE.MeshStandardMaterial({ map: batt, roughness: .85 }), civicRoof = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: .7, metalness: .2 });
@@ -8705,7 +8718,7 @@ const handle = async (m, post) => {
       // lag"): one small picture of seven window displays, the library's shelves, the Hub's foyer and four doors, cut up across every
       // shopfront and the Hub's glass in one mesh, so the whole town centre's worth costs one picture and one draw. It glows from
       // inside at night with the rest of the glass.
-      { const c = document.createElement("canvas"); c.width = 2048; c.height = 768; const g = c.getContext("2d"), TW = 512, TH = 256;
+      { const c = document.createElement("canvas"); c.width = 2048; c.height = 768; const g = c.getContext("2d", window.anOnce), TW = 512, TH = 256;
         const hsh = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
         const box = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
         const oval = (x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
@@ -8892,7 +8905,7 @@ const handle = async (m, post) => {
           // that reads white)
           const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, srgb = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
           const red = "rgb(" + [16, 8, 0].map(k => Math.round(255 * srgb(0.75 * lin((agent.trim >> k & 255) / 255)))).join(",") + ")";
-          const cv = document.createElement("canvas"); cv.width = cv.height = 512; const g = cv.getContext("2d");
+          const cv = document.createElement("canvas"); cv.width = cv.height = 512; const g = cv.getContext("2d", window.anOnce);
           // the logo's outline: a half round at the left, straight along the top, the right end cut on a slant (k), straight back underneath
           const pill = (x, y, w, h, k) => { const r = h / 2; g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w, y); g.lineTo(x + w - k, y + h); g.lineTo(x + r, y + h);
             g.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); g.closePath(); };
@@ -8960,7 +8973,7 @@ const handle = async (m, post) => {
         }
         const canvas=document.createElement("canvas"); canvas.width=cellW*2;
         canvas.height=2**Math.ceil(Math.log2(Math.max(1,Math.ceil(tiles.size/2))*cellH));
-        const ctx=canvas.getContext("2d"), css=n=>"#"+n.toString(16).padStart(6,"0");
+        const ctx=canvas.getContext("2d", window.anOnce), css=n=>"#"+n.toString(16).padStart(6,"0");
         for (const t of tiles.values()) {
           const x=t.index%2*cellW, y=Math.floor(t.index/2)*cellH; ctx.save(); ctx.translate(x,y);
           ctx.fillStyle=css(t.bg); ctx.fillRect(0,0,cellW,cellH);
@@ -9183,7 +9196,7 @@ const handle = async (m, post) => {
               put(van, new THREE.CylinderGeometry(0.2, 0.2, 0.26, 10).rotateZ(Math.PI / 2), 0xa9adb1, vm(a, G0 + 0.37, b)); put(van, new THREE.CylinderGeometry(0.45, 0.45, 0.2, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(Math.PI / 2), 0x2b2e31, vm(a * 1.02, G0 + 0.4, b)); });
             [-0.7, 0.7].forEach(a => put(van, new THREE.BoxGeometry(0.06, 0.06, 3.8), 0x55595c, vm(a, G0 + 2.18, 0.2))); [-1.3, 0, 1.3].forEach(b => put(van, new THREE.BoxGeometry(1.5, 0.05, 0.06), 0x55595c, vm(0, G0 + 2.2, b)));  // roof racks
             // "WILDLIFE" in green and yellow: on the back window (as in the photo) and down both sides
-            const wl = (() => { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d"); g.fillStyle = "#cfe63a"; g.fillRect(0, 0, 512, 96);
+            const wl = (() => { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d", window.anOnce); g.fillStyle = "#cfe63a"; g.fillRect(0, 0, 512, 96);
               g.fillStyle = "#1f6b3a"; g.fillRect(0, 0, 512, 10); g.fillRect(0, 86, 512, 10); g.font = "900 64px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("WILDLIFE", 256, 50);
               const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); })();
             const decal = (w, h, x, y, z, ry) => { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wl); d.applyMatrix4(vm(x, y, z, ry)); vanRoot.add(d); };
@@ -9473,7 +9486,7 @@ const handle = async (m, post) => {
       const SIGN = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"]];
       const signTex = (text, bg, fg, w, h) => {
         const c = document.createElement("canvas"); c.width = Math.min(2048, Math.max(512, Math.round(w * 90))); c.height = Math.max(40, Math.round(c.width / (w / h)));
-        const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+        const g = c.getContext("2d", window.anOnce); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
         g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
         let fs = c.height * .6;
         const font = () => '800 ' + fs + 'px "Bricolage Grotesque", "Schibsted Grotesk", system-ui, sans-serif';
@@ -9525,7 +9538,7 @@ const handle = async (m, post) => {
       // front of the hall. The hall stands up behind them all in cream sheeting. The Community House's wall is an ocean of our own
       // drawing, not a copy of the mural; its name is the sign on it.
       { const hb = bag(), CREAM = 0xd9d1bf, RIB = 0xc4bba7;
-        const tex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); if ("colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+        const tex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d", window.anOnce), w, h); const t = new THREE.CanvasTexture(c); if ("colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
         // a wall from INV_TOWN.g: s metres along it from its first corner, out from its face
         const wallOf = ([x1, z1, x2, z2, nx, nz]) => { const L = Math.hypot(x2 - x1, z2 - z1), ux = (x2 - x1) / L, uz = (z2 - z1) / L, r = Math.atan2(ux, uz), face = Math.atan2(nx, nz);
           const at = (s, out) => [x1 + ux * s + nx * out, z1 + uz * s + nz * out];
@@ -9810,7 +9823,7 @@ const handle = async (m, post) => {
           for (const e of [-0.75, 0.75]) box(0x1e1f21, 0.75, 0.37, w + e, 0.6, 0.74, 0.05); }
         done(ar, { roughness: .8 });
         // the pictures: listings in the windows and on the wall, the agency's boards, Chop's sign, the gallery's sign
-        const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512; const g = cv.getContext("2d");
+        const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512; const g = cv.getContext("2d", window.anOnce);
         const house = (x, y, w, h, k) => { g.fillStyle = ["#9cc7e6", "#a9d0ea", "#8fbde0"][k % 3]; g.fillRect(x, y, w, h); g.fillStyle = "#7fae62"; g.fillRect(x, y + h * 0.66, w, h * 0.34);
           g.fillStyle = ["#eceae4", "#d9d2c3", "#c9b9a0"][k % 3]; g.fillRect(x + w * 0.2, y + h * 0.4, w * 0.6, h * 0.32); g.fillStyle = ["#7b5a44", "#4a4f55", "#a0522d"][k % 3];
           g.beginPath(); g.moveTo(x + w * 0.14, y + h * 0.42); g.lineTo(x + w * 0.5, y + h * 0.18); g.lineTo(x + w * 0.86, y + h * 0.42); g.fill(); };
@@ -9867,7 +9880,7 @@ const handle = async (m, post) => {
           const po = new THREE.CylinderGeometry(0.1, 0.13, 0.8, 4).rotateY(Math.PI / 4); put(mg, po, 0xeceae4, mm(x, G0 + 0.5, z)); put(mg, new THREE.ConeGeometry(0.1, 0.22, 4).rotateY(Math.PI / 4), 0xeceae4, mm(x, G0 + 1.0, z));
           put(mg, new THREE.SphereGeometry(0.03, 6, 4), 0xc21b2a, mm(x + Math.cos(a2) * 0.1, G0 + 0.75, z + Math.sin(a2) * 0.1)); }
         put(mg, new THREE.BoxGeometry(1.8, 0.08, 0.5), 0x7a5a3c, mm(3.4, G0 + 0.48, -4.6)); put(mg, new THREE.BoxGeometry(1.8, 0.45, 0.06), 0x7a5a3c, mm(3.4, G0 + 0.75, -4.83)); [-0.8, 0.8].forEach(x => put(mg, new THREE.BoxGeometry(0.06, 0.45, 0.5), 0x2d3033, mm(3.4 + x, G0 + 0.24, -4.6)));  // a bench behind
-        const plaque = (lines, w, h, bg, fg) => { const c = document.createElement("canvas"); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+        const plaque = (lines, w, h, bg, fg) => { const c = document.createElement("canvas"); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext("2d", window.anOnce); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
           g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(10, 10, c.width - 20, c.height - 20); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
           let fs = Math.min(56, (c.height - 40) / lines.length * 0.72); const fnt = () => g.font = `700 ${fs}px Georgia, "Times New Roman", serif`; fnt();
           while (fs > 10 && Math.max(...lines.map(t => g.measureText(t).width)) > c.width - 56) { fs -= 2; fnt(); }
@@ -13448,7 +13461,7 @@ const handle = async (m, post) => {
         const body = JSON.stringify({ k: "crash", ...o, secs: Math.round((o.t - o.t0) / 100) / 10, ua: navigator.userAgent.slice(0, 160), dm: navigator.deviceMemory || 0, sw: screen.width, sh: screen.height, dpr: devicePixelRatio });
         setTimeout(() => { fetch(CRASH_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); }, 4000); BS.lastCrash = o; } } catch {}
     const f = stage => { const now = Date.now();
-      if (stage === "open") { c = { p: BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", t0: now, t: now, s: "open", err: [], m: matchMedia("(pointer: coarse)").matches ? 1 : 0 };
+      if (stage === "open") { c = { p: BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", t0: now, t: now, s: "open", err: [], m: matchMedia("(pointer: coarse)").matches ? 1 : 0, ...(window.anPhone?.kind ? { ph: window.anPhone.kind } : {}) };
         let n = 0; clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); if (c && !c.clean) { c.clean = 1; put(); } return; } c.t = Date.now(); n++;
           try { if (performance.memory) c.h = Math.round(performance.memory.usedJSHeapSize / 1e6); } catch {}
           // (what the 3D scene holds: Safari has no memory figures, so these say what was filling the phone. Ash's iPhone, 11 December 2026,
@@ -13975,12 +13988,14 @@ const handle = async (m, post) => {
   }
 
   // (out here, not in a town: a browser keeps the first of these it's given for as long as the page is open, and one made inside a town kept the whole of that town)
+  // a picture that belongs to the weather's own scene, which the next town opened uses again: a phone doesn't empty it once it's been sent (`letGo`, in townModelPair)
+  const townKept = c => c ? Object.assign(c, { kept: true }) : undefined;
   const PICTURE_GONE = { configurable: true, set() { console.warn("Town model: this picture was let go of once it was drawn"); } };
   function townModelPair(T, library, box, cfg, opts, cb) {
     const lib = { ...library, create(node, options) {
       return (cur && graphics && library.createStaged?.(node, options, cur)) || library.create(node, options);
     } };
-    const key = "an3d-" + cfg.place, mem = navigator.deviceMemory || 8, touch = matchMedia("(pointer: coarse)").matches;
+    const key = "an3d-" + cfg.place, mem = navigator.deviceMemory || 8, touch = matchMedia("(pointer: coarse)").matches, phone = globalThis.anPhone || { pics: 1 };
     let seen = {}; try { seen = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch {}
     let commitWaitMs = 0;
     const save = o => {
@@ -14020,7 +14035,8 @@ const handle = async (m, post) => {
     // any level that was too slow. (Logan on a phone went to High for its lighter phone High, tools/logan/phone_tune.py, #1172. That came
     // out on 14 December 2026 with the other memory updates, which left a phone on Logan's full computer High: Ash, 18 December 2026,
     // "Logan feels a bit laggy". Fixed High in Settings still works)
-    const top = navigator.connection?.saveData || mem < 4 ? "low" : touch || mem <= 4 ? "medium" : "high";
+    // (an iPhone doesn't say how much memory it has: window.anPhone knows the ones with 4 GB or less)
+    const top = navigator.connection?.saveData || mem < 4 || phone.level === "low" ? "low" : touch || mem <= 4 ? "medium" : "high";
     const ceiling = () => { let c = LV.indexOf(top); for (const q of LV) if (caps[q] > Date.now()) c = Math.min(c, LV.indexOf(q) - 1); return LV[Math.max(0, c)]; };
     const clamp = q => LV[Math.min(LV.indexOf(q), LV.indexOf(ceiling()))];
     const best = ceiling();
@@ -14070,18 +14086,21 @@ const handle = async (m, post) => {
     // there are 8 MB of them waiting (the model's own go with the first), and the signs' pictures. Then it's let go of here: the model drops a shape's lists once it's been drawn, and of a
     // picture only its size is kept. In WebKit, which is Safari's engine and every other iPhone browser's, the page got to 2.2 GB while the town was built (tools/memory/README.md). It also
     // leaves less to send in the middle of a game. Nothing in Inverloch draws on a picture it's handed over: what changes is made as a new piece
-    // (Moorooka on a phone the same, since 26 December 2026, and there each picture's canvas is emptied as well: 200 MB of them, and Safari keeps a canvas's picture until it next clears up.
+    // (Moorooka on a phone the same, since 26 December 2026, and on a phone each picture's canvas is emptied as well, in both towns: 200 MB of them in Moorooka, and Safari keeps a canvas's picture until it next clears up.
     // One that's painted on again says so itself: kept)
     let quay = null; const weigh = g => { let n = g.index?.array?.byteLength || 0; for (const k in g.attributes) n += (g.attributes[k].data || g.attributes[k]).array?.byteLength || 0; return n; };
     const letGo = () => { if (!exLoad) { quay = null; return; }  // (you're playing: from here a piece goes to the graphics chip when you first look its way, as it always has)
      try { const { scene, camera, renderer } = cur.insides?.() || cur.lgDebug?.() || {}, last = scene?.children.at(-1); if (!renderer?.initTexture || last?.name !== "guest" || quay?.last === last) return;
+      const spent = new Set(), first = new Map();  // (emptied once the lot's been sent. Two pieces that came together with the one picture, as Inverloch's shop signs do, share the one copy of it: they go together too)
       const sent = t => { const c = t?.source?.data; if (!(c instanceof HTMLCanvasElement) || !c.width || !c.height) return;
-        renderer.initTexture(t); t.source.data = { width: c.width, height: c.height }; t.anSent = true; Object.defineProperty(t, "needsUpdate", PICTURE_GONE); if (mooPhone && !c.kept) c.width = c.height = 0; };
+        renderer.initTexture(t); t.source.data = { width: c.width, height: c.height }; t.anSent = true; Object.defineProperty(t, "needsUpdate", PICTURE_GONE); if ((mooPhone || graphics && touch) && !c.kept) spent.add(c); };
       const wait = o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh) { quay.all.children.push(o); quay.bytes += weigh(o.geometry); } };
       if (quay?.scene !== scene) { quay = { scene, bytes: 0, all: new scene.constructor(), eye: camera.clone() }; quay.all.matrixWorldAutoUpdate = false; scene.traverse(o => { if (!quay.all.overrideMaterial && o.material?.isMeshBasicMaterial) quay.all.overrideMaterial = Object.assign(new o.material.constructor(), { colorWrite: false, depthWrite: false }); }); for (const g of scene.children) if (g !== last) g.traverseVisible(wait);
         if (mooPhone) scene.traverse(o => { if (o.parent !== last) for (const q of [].concat(o.material || [])) { sent(q.map); sent(q.emissiveMap); } }); }  // (and Moorooka Square's own signs, which the model paints)
       quay.last = last; last.traverseVisible(wait);
-      for (const o of last.children) for (const t of [o.material?.map, o.material?.emissiveMap]) sent(t);
+      for (const o of last.children) { const M = o.material, t = M?.map, c = t?.source?.data, q = c instanceof HTMLCanvasElement ? first.get(c) : null;
+        if (q && q !== t && q.repeat?.equals(t.repeat) && (!M.emissiveMap || M.emissiveMap === t)) { M.map = q; if (M.emissiveMap) M.emissiveMap = q; continue; } if (c instanceof HTMLCanvasElement && !q) first.set(c, t); sent(t); sent(M?.emissiveMap); }
+      for (const c of spent) { c.anGone = `${c.width} x ${c.height}`; c.width = c.height = 0; }
       if (quay.bytes < 8e6 || !quay.all.overrideMaterial) return; const L = quay.all.children, far = L.filter(o => o.frustumCulled), wipes = renderer.autoClear; for (const o of far) o.frustumCulled = false; renderer.autoClear = false;
       try { renderer.render(quay.all, quay.eye); } finally { renderer.autoClear = wipes; for (const o of far) o.frustumCulled = true; L.length = quay.bytes = 0; }
     } catch (e) { console.warn("Town model: a piece could not be handed over early", e); } };
@@ -14152,6 +14171,20 @@ const handle = async (m, post) => {
     // again, though nothing on the page could see them any more: a picture 0 wide takes nothing (25 December 2026). One that the next town uses again says so itself (kept). Not in Inverloch or Logan, where some
     // belong to the weather's own scene, which stays
     const painted = [], noted = new WeakSet(); const note = parts => { if (cfg.place === "moo" && Array.isArray(parts)) for (const q of parts) { const c = q?.map; if (typeof c?.getContext === "function" && !noted.has(c)) { noted.add(c); painted.push(new WeakRef(c)); } } };
+    // Inverloch on an iPhone with less room has its signs smaller (phone.pics: how big, each way. Moorooka's are painted small to start with, in townShops). Done as each is handed over, on the picture itself, so a sheet of signs that several pieces
+    // share is made smaller once and they all have it; what's on it, and where, is the same. Not the small ones, a brick pattern or a street number: there's nothing in them to save.
+    // `fine` is how many of a picture's pixels go to a metre of what it's on, so one that's coarse already, as the shopfronts are, stays as it is
+    const fine = ({ positions: P, uvs: U, indices: I, matrix, map: c }) => { if (!P || !U) return 0; const e = matrix?.elements || matrix || [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], n = (I ? I.length : P.length / 3) / 3 | 0, step = Math.max(1, n / 300 | 0); let px = 0, m2 = 0;
+      for (let t = 0; t < n; t += step) { const [a, b, d] = [0, 1, 2].map(k => I ? I[t * 3 + k] : t * 3 + k), to = i => { const x = P[i * 3] - P[a * 3], y = P[i * 3 + 1] - P[a * 3 + 1], z = P[i * 3 + 2] - P[a * 3 + 2]; return [0, 1, 2].map(k => e[k] * x + e[4 + k] * y + e[8 + k] * z); }, u = to(b), v = to(d);
+        m2 += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+        px += Math.abs((U[b * 2] - U[a * 2]) * (U[d * 2 + 1] - U[a * 2 + 1]) - (U[d * 2] - U[a * 2]) * (U[b * 2 + 1] - U[a * 2 + 1])) * c.width * c.height; }
+      return m2 ? Math.sqrt(px / m2) : 0; };
+    const smaller = new WeakSet(); let spare = null, softer = false; const lighter = parts => { if (Array.isArray(parts)) for (const q of parts) if (q?.map?.anGone) console.warn("Town model: a picture was emptied once it had been sent, and is handed over again. Set kept = true on it", q.map.anGone); if (!graphics || !(phone.pics < 1) || !Array.isArray(parts)) return;
+      for (const q of parts) { const c = q?.map; if (!(c instanceof HTMLCanvasElement) || smaller.has(c) || c.width * c.height < 40000) continue; smaller.add(c);
+        try { const f = fine(q), k = f ? Math.max(phone.pics, phone.least / f) : phone.pics; if (k > 0.95) continue;
+          const w = Math.max(1, Math.round(c.width * k)), h = Math.max(1, Math.round(c.height * k)), g = c.getContext("2d"); if (!g) continue;
+          spare ??= document.createElement("canvas"); spare.width = w; spare.height = h; const s = spare.getContext("2d"); s.imageSmoothingQuality = "high"; s.drawImage(c, 0, 0, w, h);
+          c.width = w; c.height = h; g.drawImage(spare, 0, 0); spare.width = spare.height = 0; softer = true; } catch {} } };
     let ids = 0; const tag = mm => { mm.id = ++ids; const el = box.lastElementChild; if (el) el.dataset.anModel = String(mm.id); };
     cur = make(first, true);
     // (Logan's model draws a part's points in order and ignores `indices`, so a shape made from shared points (the T-rex, Mumma, the hotrod,
@@ -14168,7 +14201,7 @@ const handle = async (m, post) => {
       // (looked up as it's called, never kept in here: something that holds on to m.groundAt for the visit, as number 6 does, held on to the
       // whole town it came from, so every phone that opened Moorooka on its light town first had two in memory until it closed. Ash, 24
       // December 2026: "Moorooka just crashed for me during a race")
-      return (...a) => { if (joiner && k === "addParts") return joiner.add(a[0]); if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; if (k === "addParts") note(a[0]); const r = cur[k]?.apply(cur, a);
+      return (...a) => { if (joiner && k === "addParts") return joiner.add(a[0]); if (flat && k === "addParts" && Array.isArray(a[0])) a = [townFlatParts(a[0]), ...a.slice(1)]; if (k === "addParts") { lighter(a[0]); note(a[0]); } const r = cur[k]?.apply(cur, a);
         if (driven && (k === "driveCar" || k === "resetCar")) {
           if (r) {
             const id = a[0]+","+a[1];
@@ -14456,6 +14489,8 @@ const handle = async (m, post) => {
       if (warming) return s + " Its shadows come on once it's been running well for a few seconds.";
       const nxt = !lock && LV.includes(seen.aq) ? clamp(seen.aq) : null;
       if (nxt && nxt !== q) s += ` ${NAMES[nxt]} from the next time ${name} opens.`;
+      if (touch && lock && LV.indexOf(lock === "ultra" ? "high" : lock) > LV.indexOf(top)) s += " It takes more memory than Auto would use on this phone: if the town closes by itself, go back to Auto.";
+      if (softer) s += " Signs are drawn a little softer on this iPhone, so the town doesn't run out of memory.";
       if (loganPhone && !lock) s += motionText();
       return s;
     };
@@ -21059,7 +21094,7 @@ const handle = async (m, post) => {
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=a2693b2e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=a2693b2e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=d7b83253", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -21078,9 +21113,9 @@ const handle = async (m, post) => {
     const wading = inv ? import(new URL("inverloch-estuary.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
     // the RACV club"); and the caravan park on the foreshore ("Add the caravan park to Inverloch"). Each takes out what the model had there, and draws its own once
-    const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
-    const resorting = inv && cfg.wider ? import(new URL("inverloch-racv.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the RACV resort could not be loaded", error); return null; }) : null;
-    const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
+    const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
+    const resorting = inv && cfg.wider ? import(new URL("inverloch-racv.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the RACV resort could not be loaded", error); return null; }) : null;
+    const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
     const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=10" : "moorooka-gps.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
@@ -21097,16 +21132,16 @@ const handle = async (m, post) => {
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
-    const working = inv ? import(new URL("inverloch-estate.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
-    const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
+    const working = inv ? import(new URL("inverloch-estate.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
+    const posting = inv ? import(new URL("inverloch-post-office.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=47", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=50", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
-    const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=4", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
+    const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
     const chatting = inv ? import(new URL("inverloch-linda.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
@@ -22011,7 +22046,7 @@ const handle = async (m, post) => {
         const mapCar = (sx, sy) => [townClickAt(m, F, sx, sy, far * 1.2, false)];  // (the spot only: Free view gets you into no car you tap)
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinWarehouse70(T, m, BS.B.THREE);
-        if (inv && m.addParts) invCashinCellar64(T, m, BS.B.THREE);
+        if (inv && m.addParts && !rodAsset?.PLACES?.dirtyThree) invCashinCellar64(T, m, BS.B.THREE);  // (inverloch-dirty-three.mjs has it now)
         if (inv && m.addParts) invBearShowroom24(T, m, BS.B.THREE);
         if (inv && m.addParts) invDixonShed58(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinShowroom60(T, m, BS.B.THREE);
@@ -27243,6 +27278,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Inverloch opens lighter on an iPhone", "Safari closes a page that takes too much memory. On an iPhone the signs are painted a little smaller now, and smaller again on an older one with less memory. Each one's picture is let go of once it's been sent to be drawn. Read the Lions Club noticeboard here: it should be as clear as ever. If you've fixed the graphics higher than Auto would go, Settings says so, under Time and graphics", -156.3, -370.1, -1.708, 0],
+    ["Dirty Three Wines, from Rod's photos", "The winery in Cashin Street was a plain white shed. Now it has its black front and signs, the terrace with its sails and barrel tables, the garden behind the wire fence, and the yard with its barrels, crates and tubs. The gates are open, so walk in", -1142.85, -752.33, -2.381, 0],
+    ["L.A. Auto's painted doors, from Rod's photos", "The workshop's doors have their outback painting now: a cream ute, a red sedan and a white beetle on red earth. To the right are the wire gate, the lane behind it, and Topwater Marine with its sign on the wall", -1130.4, -606.2, 0.07, 0.02],
     ["Inverloch Healthcare and its neighbours, from Rod's photos", "Reilly Street had four made-up buildings here. Now there's the tan brick healthcare house with its green roof, ramp and sign, the fenced empty block beside FoodWorks, the gravel car park with the rusty gates, and the brick units past it", -138.2, -509.1, -0.809, 0],
     ["The Inverloch Motel, from Rod's photos", "It was a two-storey block behind silver slats. It's the long low white motel now, behind its cream picket fence, with the clipped shrubs, the row of palms and the tall sign. Follow the path round to the roses, and look over A'Beckett Street for the clubs' sign", -742, -1078, 1.966, 0],
     ["The Hub, as it really is", "From Rod's photos: the library's long glass front with its round window, the visitor centre with its posters, bike racks and little dinosaurs, and the doors set back between them. It was one big block, courtyards and all, 2 m too far out. You can walk right up to the doors now. The car park side and the roofs' heights at the back are a guess, and the posters are plain ones of ours", -194.08, -372.25, 0.255, 0.04],
@@ -32869,7 +32907,7 @@ const handle = async (m, post) => {
           let b = buckets.get(key); if (!b) buckets.set(key, b = { P: [], N: [], U: [], C: [], mat }); const col = lin(mat.userData.hex || "#ffffff"), rx = map ? map.repeat.x : 1, ry = map ? map.repeat.y : 1;
           for (let i = gr.start; i < gr.start + gr.count; i++) { p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
             b.P.push(p.x, p.y, p.z); b.N.push(n.x, n.y, n.z); b.C.push(col[0], col[1], col[2]); if (map) b.U.push(U ? U.getX(i) * rx : 0, U ? U.getY(i) * ry : 0); } } });
-      return [...buckets.values()].map(b => ({ positions: new Float32Array(b.P), normals: new Float32Array(b.N), colors: new Float32Array(b.C), ...(b.mat.map ? { uvs: new Float32Array(b.U), map: b.mat.map.image } : {}),
+      return [...buckets.values()].map(b => ({ positions: new Float32Array(b.P), normals: new Float32Array(b.N), colors: new Float32Array(b.C), ...(b.mat.map ? { uvs: new Float32Array(b.U), map: townKept(b.mat.map.image) } : {}),
         matrix: FRAME.elements.slice(), color: [1, 1, 1], roughness: b.mat.roughness, metalness: b.mat.metalness, opacity: b.mat.opacity, doubleSide: b.mat.side === THREE.DoubleSide })); };
     const sets = { house: flatten(house), now: flatten(now), bal: flatten(bal) }, handles = {}, counts = {};
     for (const k in sets) { counts[k] = sets[k].length; handles[k] = m.addParts(sets[k]); }
@@ -34883,7 +34921,7 @@ const handle = async (m, post) => {
   function normanHouseFinishes(THREE, parent, frame) {
     const sheet = document.createElement("canvas");
     sheet.width = sheet.height = 512;
-    const g = sheet.getContext("2d"), regions = {};
+    const g = sheet.getContext("2d", window.anOnce), regions = {};
     let seed = 11;
     const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
     const rect = (colour, x, y, w, h) => { g.fillStyle = colour; g.fillRect(x, y, w, h); };
@@ -36883,7 +36921,7 @@ const handle = async (m, post) => {
     T.live = []; T.glow = []; T.roots = []; T.cars = []; T.groundGuests = [];
     const rgb = c => [c.r, c.g, c.b], matOf = o => Array.isArray(o.material) ? o.material[0] : o.material;
     const plain = mat => mat && (mat.isMeshStandardMaterial || mat.isMeshBasicMaterial || mat.isMeshLambertMaterial || mat.isMeshPhongMaterial);
-    const look = mat => ({ color: mat.color ? rgb(mat.color) : [1, 1, 1], map: mat.map?.image || undefined, mapRepeat: mat.map ? [mat.map.repeat.x, mat.map.repeat.y] : undefined,
+    const look = mat => ({ color: mat.color ? rgb(mat.color) : [1, 1, 1], map: townKept(mat.map?.image), mapRepeat: mat.map ? [mat.map.repeat.x, mat.map.repeat.y] : undefined,
       wetAsphalt: mat.name === "Inverloch bitumen", roughness: mat.roughness, metalness: mat.metalness, emissive: mat.emissive ? rgb(mat.emissive) : undefined, emissiveIntensity: mat.emissiveIntensity,
       glowMap: !!mat.map && mat.emissiveMap === mat.map, opacity: mat.transparent ? mat.opacity : 1, doubleSide: mat.side === THREE.DoubleSide, flatShading: !!mat.flatShading, unlit: !!mat.isMeshBasicMaterial });
     const glows = (h, mats) => mats.forEach((mat, i) => { if (mat.emissive) T.glow.push({ h, i, mat, k: NaN }); });
@@ -50847,7 +50885,7 @@ const handle = async (m, post) => {
       [-0.452 * K, 0.452 * K].forEach(a => { put(bits, rod(0.3 * K, 0.1, 14), 0x2c6f68, a, BED + 0.05, 0); put(bits, rod(0.22 * K, 1.25 * K, 14, 0.2 * K), 0x3b8f86, a, BED + 0.72 * K, 0);
         put(bits, rod(0.255 * K, 0.08, 14), 0x2c6f68, a, BED + 1.36 * K, 0); put(bits, rod(0.24 * K, 0.06, 14), 0x2c6f68, a, BED + 0.5 * K, 0); });
       // the four mosaic blocks: concrete wedges in a row running north-west from the poles towards the memorial, a picture on each sloping face
-      const pic = W.invArt ? mesh({ map: W.invArt, roughness: 0.4, metalness: 0.1 }) : null;  // (one sheet, a cell for each side: invArtPane)
+      const pic = W.invArt ? mesh({ map: townKept(W.invArt), roughness: 0.4, metalness: 0.1 }) : null;  // (one sheet, a cell for each side: invArtPane)
       const wedge = new THREE.ExtrudeGeometry(new THREE.Shape([[-0.37, 0], [0.37, 0], [0.13, 1.02], [-0.13, 1.02]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.96, bevelEnabled: false });
       wedge.translate(0, 0, -0.48); wedge.rotateY(Math.PI / 2);
       const tilt = Math.atan2(0.24, 1.02), ry = -Math.PI / 4;
@@ -50888,7 +50926,7 @@ const handle = async (m, post) => {
         if (Math.hypot(pw.x - OX, pw.z - OZ) < 3.2 && pw.y < 6 && !pics.some(k => k.img === mp.image)) pics.push({ img: mp.image, w: q.width, h: q.height }); });
       pics.sort((p, q) => q.w - p.w);
       const plaque = (k, a, y, b, ry, rx, sc = 1, rim = 0x1b1c1e) => { const pic = pics[k], w = (pic ? pic.w : 0.9) * sc, h = (pic ? pic.h : 0.5) * sc, [ox, oz] = [Math.sin(ry) * 0.012, Math.cos(ry) * 0.012];
-        put(bits, box(w + 0.1, h + 0.1, 0.02), rim, a, y, b, ry, rx); if (pic) put(mesh({ map: pic.img, roughness: 0.5, metalness: 0.3 }), new THREE.PlaneGeometry(w, h), 0, a + ox, y, b + oz, ry, rx); };
+        put(bits, box(w + 0.1, h + 0.1, 0.02), rim, a, y, b, ry, rx); if (pic) put(mesh({ map: townKept(pic.img), roughness: 0.5, metalness: 0.3 }), new THREE.PlaneGeometry(w, h), 0, a + ox, y, b + oz, ry, rx); };
       plaque(0, 0, PL + 0.95, 1.162, 0, 0, 0.85); plaque(3, 0, PL + 3.0, 0.775, 0, -0.133, 1.2);
       // the bollards: little granite obelisks with a poppy, round the pad
       [[-1.9, 1.3], [-0.75, 2.2], [0.75, 2.2], [1.9, 1.3], [-2.2, -0.4], [2.2, -0.4]].forEach(([a, b]) => { put(bits, new THREE.CylinderGeometry(0.13, 0.2, 1.05, 4), GRANITE, a, PL + 0.525, b, Q);
@@ -50901,7 +50939,7 @@ const handle = async (m, post) => {
         put(bits, new THREE.DodecahedronGeometry(0.3, 0), 0x4d4944, a + 0.35, PL + 0.2, b - 0.3, i, 0.4, 0, 1.2, 0.8, 1);
         put(bits, box(0.55, 0.36, 0.03), 0x7a6a3e, a, PL + 0.3, b + 0.62, r * 0.3, -0.3); });
       // the flagpoles either side in front, and the flags out on the breeze
-      const flag = W.invAustr?.image ? mesh({ map: W.invAustr.image, roughness: 0.8, doubleSide: true }) : null;
+      const flag = W.invAustr?.image ? mesh({ map: townKept(W.invAustr.image), roughness: 0.8, doubleSide: true }) : null;
       [[-2.6, 3.0, 0.5], [4.2, 0.0, 0.2]].forEach(([a, b, r]) => { put(bits, rod(0.06, 9.5, 10, 0.045), 0xf4f3ef, a, PL + 4.75, b); put(bits, new THREE.SphereGeometry(0.09, 10, 8), 0xf4f3ef, a, PL + 9.55, b); put(bits, rod(0.14, 0.12, 10), 0xdedad2, a, PL + 0.06, b);
         collision.post(...at(a,b),.11);
         if (flag) put(flag, new THREE.PlaneGeometry(1.8, 0.9), 0, a + Math.cos(r) * 0.95, PL + 8.9, b - Math.sin(r) * 0.95, r); });
@@ -51154,7 +51192,7 @@ const handle = async (m, post) => {
         // the verandah where there wasn't one, and café tables and an A-frame board out the front of the ones that serve food.
         // One picture holds the lot: the town's window pictures, the doors, the blade signs and the fascias
         const AT = W.invShopWin?.map?.image, CW = 2048, FR = 56, BW = 192, BH = 80, XT = 512 + Math.ceil(shops.length / 2) * FR, XW = 256, XH = 160, AY = XT + XH, CH = AY + 216;  // (XT: where the rows' own window pictures start. AY: two strips for the signs painted at their own shape)
-        const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; const g = cv.getContext("2d");
+        const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH; const g = cv.getContext("2d", window.anOnce);
         const KIND = n => /SLICE|BAKE|PIEMAN/.test(n) ? 0 : /SUNNI|CLOTH/.test(n) ? 2 : /STOCKDALE|ESTATE|BARRY|RAY WHITE/.test(n) ? 3 : 1, FOOD = n => KIND(n) < 2;
         if (AT) { for (let k = 0; k < 4; k++) g.drawImage(AT, k * 512, 0, 512, 256, k * 512, 0, 512, 256); g.drawImage(AT, 1024, 512, 512, 256, 0, 256, 512, 256); }  // (the window tiles, then the four doors)
         else { g.fillStyle = "#26323b"; g.fillRect(0, 0, CW, 512); }
@@ -74739,7 +74777,7 @@ float anNoise(vec2 p) {
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,roughness:.88,doubleSide:true}]);
   }
 
-  // 64 Dixon Street: brick workshop entry and open side shelter.
+  // 64 Dixon Street: brick workshop entry and open side shelter. (Its sign, dark gable and ribbed sides are inverloch-la-auto.mjs's, from Rod's photos of 26 December 2026)
   function invDixonWorkshop64(T, model, THREE) {
     const origin=[-1116.073,-610.801], width=7.916, depth=24.544;
     const positions=[],colors=[],swatches=new Map();
@@ -74760,21 +74798,21 @@ float anNoise(vec2 p) {
       pt(u,depth,eave),pt(u,0,eave),0xb8b4a8);
     for(const v of [0,depth]){
       quad(pt(0,v,ground(0,v)-.08),pt(width,v,ground(width,v)-.08),pt(width,v,eave),pt(0,v,eave),
-        v===0?0xa17855:0xb7b4a8);
+        v===0?0x8f6f5e:0xb7b4a8);
       tri(pt(0,v,eave),pt(width,v,eave),pt(width/2,v,roofY(width/2)),0xc4c3b6);
     }
     const roof=(u,v)=>pt(u,v,roofY(u)+.024);
     quad(roof(0,-.09),roof(width/2,-.09),roof(width/2,depth+.1),roof(0,depth+.1),0xa1a7a6);
     quad(roof(width/2,-.09),roof(width,-.09),roof(width,depth+.1),roof(width/2,depth+.1),0xb1b4af);
     for(let i=0,y=floor+.064;y<eave-.03;i++,y+=.084){
-      face(.018,width-.018,y,y+.011,-.015,0x8f765e);
+      face(.018,width-.018,y,y+.011,-.015,0x7b6558);
       for(let u=.17+i%2*.13;u<width-.12;u+=.29){
-        face(u,u+.017,y+.012,y+.08,-.020,(i+Math.floor(u*8))%6===0?0x765a46:0xb79268);
+        face(u,u+.017,y+.012,y+.08,-.020,(i+Math.floor(u*8))%6===0?0x67503f:0xa58873);
       }
     }
-    face(3.92,5.26,floor+.035,floor+2.14,-.032,0x574f40);
-    face(4.00,5.18,floor+.060,floor+2.07,-.045,0xaca89a);
-    face(5.94,7.56,floor+1.05,floor+2.03,-.033,0x665d50);
+    face(3.92,5.26,floor+.035,floor+2.14,-.032,0x35383a);
+    face(4.00,5.18,floor+.060,floor+2.07,-.045,0x4a4e50);
+    face(5.94,7.56,floor+1.05,floor+2.03,-.033,0x35383a);
     face(6.02,7.48,floor+1.14,floor+1.95,-.044,0x63747d);
     face(6.70,6.76,floor+1.13,floor+1.95,-.051,0xb2aea0);
     const pad=(u,v)=>pt(u,v,ground(u,v)+.044);

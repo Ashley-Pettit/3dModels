@@ -6,7 +6,7 @@
 // by hand; no picture of anyone's is in here. The path out to it is OpenStreetMap's (way 385035466, ODbL). Where the round of concrete, the lawns and the second,
 // smaller lookout on the west side go is worked out from the photo from the air: good to 3 metres or so. Not here: the artwork (it's the Bunurong artists' own),
 // and the shelter that was to come in late October 2026 (no photo of it was found). The car park is inverloch-lots.mjs's.
-import { westKit, inside, toLine, smooth, latLon } from "./west-kit.mjs?v=1";
+import { westKit, inside, toLine, smooth, latLon } from "./west-kit.mjs?v=2";
 
 const START = [-5194, 3654.7], DIP = [-5186, 3661.5], BEND = [-5180.3, 3672.5], NECK = [-5174.8, 3685], T = (() => { const dx = NECK[0] - BEND[0], dz = NECK[1] - BEND[1], l = Math.hypot(dx, dz); return [dx / l, dz / l]; })();
 export const WALK = smooth([START, DIP, BEND, NECK], 6), WIDE = 2.7;

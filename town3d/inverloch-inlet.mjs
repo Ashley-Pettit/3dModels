@@ -4,7 +4,7 @@
 // and a pale block one on the other.
 //
 // Sizes were worked out from three photos lined up with each other (to 4 px in 1600). Signs are in plain lettering, with waves of our own.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=11";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=12";
 
 export const FRONT = [[-90.3, -357.2], [-79.25, -355.5]], SIDE = [[-89.5, -362.6], [-90.3, -357.2]], BRICK = [[-87.3, -374.8], [-89.5, -362.6]], BACK = [[-73.4, -372.6], [-87.3, -374.8]], RED = [[-79.25, -355.5], [-79.7, -352.2]], PAPER = [[-105.62, -354.64], [-102.56, -373.36]];  // (PAPER: Paperplay's own side, from the face of its shopfront to its back corner, as INV_TOWN.b has it)
 const Q = line(...FRONT);
