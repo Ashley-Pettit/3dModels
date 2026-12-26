@@ -7834,9 +7834,11 @@ from about 1.5 GB, and it counts what the graphics chip holds. On a simulated iP
 
 | | the most | once you're playing |
 |---|---|---|
-| before, a first visit: Low, then Medium built beside it | 1,240 to 1,370 MB | 1,210 MB |
-| before, every visit after that | 1,490 MB | 1,480 MB |
-| now, either | 780 to 840 MB | 740 to 760 MB |
+| before, a first visit: Low, then Medium built beside it | 1,230 to 1,660 MB | 1,200 to 1,400 MB |
+| before, every visit after that | 1,450 to 1,500 MB | 1,450 to 1,490 MB |
+| now, either | 750 to 840 MB | 725 to 830 MB |
+
+It opens sooner as well: the loading screen went after 17 s, where it was 26 (the middle of six each, on a slow Mac).
 
 About 600 MB of it was the signs: 200 MB of canvases, each held three times over by an iPhone long after they'd been sent to be drawn.
 
