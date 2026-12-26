@@ -8453,3 +8453,23 @@ road that changes its name at a bend looks like that to it. There were 25: Citru
 - **`MOO_BENDS`** in `app.html` has them, each a spot where one street's end meets the end of just one other. `anNoPaint` says there's no paint to do there, which the model already asks before it paints a line.
 - `tools/test-inverloch-moorooka-bends.mjs` works the list out from `town.json`, so it says if a street changes and the list doesn't, and checks that no real corner lost its line.
 - Less is drawn, and nothing else about loading or playing changed.
+
+## Moorooka: Luxworth Place (27 December 2026)
+
+The square behind the shops was a bare slab with the survey's two grey boxes on it, and Lyon Street's asphalt ran right up to the post office's back wall. It's now drawn from Google's Street View (September 2026, five places along
+Beaudesert Road) and its 2026 aerial photograph.
+
+- **`town3d/moorooka-luxworth.mjs`**, one of `MOO_PIECES`: the stage, the toilets, the long kerbed bed with its several-trunked tree, the memorial stone on the lawn, two lamps, two seats, the light pole, the drinking tap, seven trees,
+  palms and shrubs. One mesh, 5,500 triangles, and one 1024 by 192 picture. What the survey had there goes by `gone` and `ownTree`.
+- **The way in from the crossing** is in `moorooka-strip.mjs` (`luxworth`, `IN`): a gap in the bed along the road, with a green fence and a hedge each side. The trees along there have moved to where they are.
+- **The blue sign** had a line on it that somebody made up. It says what the real one does now: Luxworth Place, and Manmeet's Paradise in English and Punjabi.
+- **A 15th landmark, Manmeet's Paradise** (`moorooka-landmarks.mjs`). The square was named on 28 October 2017 after Manmeet Sharma, the bus driver killed at work on Beaudesert Road a year before. The words are from SBS News and Monument
+  Australia, which agree. It's a real person's memorial: keep games, signs and jokes out of this square.
+- **The ground** is `tools/moorooka/luxworth_ground.py`: the footpath and gardens along Lyon Street and round the bend, the paving, and the driveway behind the post office. It also takes that stretch off `kerbOff`, so the model lays its own
+  kerb there. `bare_kerbs.py --write` then makes the bend's, but it finds 11 more all over town as well: only the bend's was kept, and the others want looking at. The driveway is on `ALSO` in `kerb_drops.py`.
+- **Order it was run in:** `luxworth_ground.py --write`, `bare_kerbs.py --write` (the bend's only), `luxworth_ground.py --write` again (it trims to that kerb), `straight_edges.py --only 6_6 6_7 --write`, `off_new_paving.py`, `ground_sync.py`,
+  `versions.py`. `scraps.py`, `kerb_drops.py --write` and `bin_night.py --write` each want to move a few hundred things all over town by 10 cm or so since the edges were straightened, so they were left for a change of their own.
+- **Guesses:** the side of the toilets that faces Luxworth Street, the stage's floor, and where the stone stands and what it looks like. The only picture from that side is from May 2024. The real Beaudesert Road is 2.4 m further east than
+  the town's, so what's near it has moved over with it.
+- **`tools/flicker/check.js`** waits for the whole town now. It could start before the pieces were in: one go read 927 triangles here, where there are 21,000, and said nothing flickers.
+- Test: `tools/test-inverloch-moorooka-luxworth.mjs`.

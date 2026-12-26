@@ -43,7 +43,7 @@ export const PLACES = [
   p(PARK, "Victory Park", "Dogs off the lead, Evans Road and Beaudesert Road", -420, 916, [-417, 908, -3.12], "dog park dogs off leash evans road park small dogs fenced tap water bubbler"),
   p(PARK, "Stimpson Park", "War memorial, toilets and seats, Ipswich Road", -340, -950, [-343, -953, -2.72], "memorial australia remembers ww2 world war anzac pigeon tap water bubbler"),
   p(PARK, "Koala Park", "Community garden, picnic shelter and shared path, Vendale Avenue", 232, -462, [224.5, -469.5, 0.8], "picnic shelter walk bikeway tap water bubbler"),
-  p(PARK, "Luxworth Place", "Stage, seats and toilets by the shops, Beaudesert Road", -187, -295, [-186.4, -299.6, -2.48], "plaza square stage memorial seats tap water bubbler"),
+  p(PARK, "Luxworth Place", "Stage, seats and toilets by the shops, Beaudesert Road", -196.5, -301, [-189.4, -297, 1.058], "manmeet's paradise manmeets plaza square stage memorial seats tap water bubbler"),
   p(PARK, "Mayfield Gardens", "Bushland, a path and a seat, Tarragindi Road", 622, -134, [617, -135, -1.42], "bush walk garden greening"),
   p(PARK, "Toohey Forest", "Bushwalks and picnic tables, Toohey Road", 1478, 188, [1475.8, 186.6, -1.16], "bush walk walking tracks hike mountain bike lookout picnic tap water bubbler"),
   p(PARK, "Yeronga Memorial Park", "Playground and picnic tables, School Road, Yeronga", -306, -1474, [-304.5, -1462.5, 0.02], "yeronga park playground kids swings slide bbq barbecue picnic shelter war memorial anzac tap water bubbler"),
@@ -82,7 +82,7 @@ export const PLACES = [
   p(HELP, "Moorooka Ward Office", "Your councillor's office, 122 Beaudesert Road", -157, -373, [-174.2, -366, -1.16], "council councillor"),
   p(HELP, "Commonwealth Bank", "Moorooka Central, Beaudesert Road", -143.4, -285.6, [-143.8, -282.6, -0.57], "bank money cash commbank"),
   p(HELP, "Greencross Vets", "The vet, 111 Beaudesert Road", -228.5, -464.6, [-223.6, -451.8, 0.58], "vet animals pets"),
-  p(HELP, "Toilets at Luxworth Place", "By the shops, open in daylight", -191.5, -288, [-186.2, -292.4, 2.18], "toilet loo public toilets", { quiet: true }),
+  p(HELP, "Toilets at Luxworth Place", "By the shops, open in daylight", -195.4, -286.8, [-199.6, -291.4, -2.4], "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at Stimpson Park", "Open in daylight", -327, -923.5, [-334, -927.5, -1.85], "toilet loo public toilets", { quiet: true }),
   p(HELP, "Toilets at Toohey Forest", "Off Toohey Road, open in daylight", 1612, 265, [1603, 263, -1.89], "toilet loo public toilets", { quiet: true }),
 

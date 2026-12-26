@@ -13530,7 +13530,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=128", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=128", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21086,7 +21086,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
@@ -21126,7 +21126,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=12" : "moorooka-gps.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=12" : "moorooka-gps.mjs?v=9", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -21144,7 +21144,7 @@ const handle = async (m, post) => {
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
-    const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=8" : "../moorooka-landmarks.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
+    const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=8" : "../moorooka-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
     const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=59", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
@@ -21155,7 +21155,7 @@ const handle = async (m, post) => {
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
     // Moorooka's are an ibis and a brush turkey, and those, koalas and echidnas about (Ash, 27 December 2026). They use Inverloch's file as well
     const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-animals.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the animals could not be loaded", error); return null; }) : null;
+      : cfg.place === "moo" ? import(new URL("moorooka-animals.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the animals could not be loaded", error); return null; }) : null;
     // bin night: which of the bins out the front of the houses go out this week, from the council's calendar, and a card about it (Ash, 26 December 2026). The model asks as it's built
     // Moorooka's go out to the kerb the night before, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs)
     const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
@@ -23905,6 +23905,7 @@ const handle = async (m, post) => {
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=3",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
+    "moorooka-luxworth.mjs?v=1",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
   ];
@@ -27976,6 +27977,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Luxworth Place is a proper square", "The square behind the shops was a bare slab with two grey boxes on it. Now it has its stage, the toilets, the long garden bed, lamps, red seats, a drinking tap and big shade trees, and you can walk in from the crossing between the green fences. The memorial stone tells you about Manmeet Sharma, the bus driver it's named after. Round the back, Lyon Street has its footpath and gardens again, where there was road right up to the post office wall", -184.5, -298.2, 1.495, 0],
     ["Moorooka opens sooner", "The loading screen used to stay up 5 to 15 seconds after the town was ready. Now it's 1.5 to 8, the same as Inverloch. Close Moorooka and open it again to see. If the first few seconds feel jerky, or the Move stick lets go, say so and this is the first thing to put back", 176.5, -168, 3.12, 0.05],
     ["No give way lines in the middle of a bend", "Where a street changed its name round a bend, both sides had a give way line painted across, though it's one road. All 25 are gone. This one is Lyon Street turning into Luxworth Street, behind the shops", -215.5, -291.5, -2.467, -0.22],
     ["Name tags are never cut in half", "A place's name used to be sliced through when it got near the buttons along the top, or the sticks on a phone, and half of it hung in the sky. Now it goes away whole, and comes back whole. Look slowly up and down here and watch the Moorooka Mosque tag over the road", 176.5, -168, 3.12, 0.05],
@@ -28080,7 +28082,7 @@ const handle = async (m, post) => {
     ["Two small playgrounds", "Feldt Street Park's swings, by the path from Feldt Street. The other is Tennessee Avenue Park: two low decks and a ladder on red bark, as much as shows from above", 581, 33.5, -0.576, 0.0],
     ["Moorooka Station is shut", "It closed on 2 March 2026 to be rebuilt and reopens in late 2027, so the town has the site as it stands: the barriers and shade cloth along Ipswich Road, the white frames for the new bridge, platform 3's lift shaft and the canopies in blue netting. You can't go in off the road, and the trains go straight through. Go to and the map's tag say so", -1131.4, 101, 2.279, 0.05],
     ["Short links to ten places", "https://moorooka.prime3d.au/moorooka-vet opens the town right here, out the front of the vet, and shows a picture of it when you share it. There's also moorooka-shops, moorooka-post-office, moorooka-chemist, moorooka-square, willow-hotel, rannchhod-arcade, magic-mile, luxworth-place and toohey-forest", -223.6, -451.8, 0.58, 0.03],
-    ["Go to knows the parks, toilets and bus stops", "Press Go to: under the shops there's now Parks and playgrounds, Sport, Schools and community, Help and services, and Getting around. Or type what you're after: playground, toilets, half court, police, tap, bus stop. Jump stands you there, facing it. This is Luxworth Place, beside the shops", -186.4, -299.6, -2.48, 0.04],
+    ["Go to knows the parks, toilets and bus stops", "Press Go to: under the shops there's now Parks and playgrounds, Sport, Schools and community, Help and services, and Getting around. Or type what you're after: playground, toilets, half court, police, tap, bus stop. Jump stands you there, facing it. This is Luxworth Place, beside the shops", -189.4, -297, 1.058, 0.04],
     ["Hours and phone numbers on 51 more shops", "Walk up to Roo Kitchen here, within about 5 m, and tap it: whether it's open, its hours, phone number and website, from its own site. 87 shops have them now. Try the dentists at 132, Todd and Pup, the Clubhouse, Slipstream, or the car yards on Ipswich Road", -108.1, -183.9, 1.964, 0.08],
     ["The plane and helicopters are on real ovals", "They were in yards and on roads, and one was off the map. Now it's four sports ovals, off Goburra Street, Beaudesert Road, Fairlie Terrace and Assembly Street, and they swap round each day. There's always one here, and on plane days it has 120 m of clear grass to take off", -279, 283, 3.107, -0.06],
     ["Cleaner concrete", "Forest Street: the curly pencil lines are gone from driveways and footpaths, all over Moorooka. The road keeps its own for now", -763, -253.5, 0.048, -0.38],

@@ -135,7 +135,7 @@ Object.assign(BE, {
 //   koalas            [x, z of a gum, x, z of where people see it from]
 // The first of each is there every day, by the one you can be or where you'd go to look
 export const SPOTS = {
-  ibises: [[-187.5, -297, 3, 9],                                             // (Luxworth Place, by the bins)
+  ibises: [[-187.5, -290.5, 2.5, 8],                                             // (Luxworth Place, by the bins)
     [506, -268, 4, 14], [-192, 532, 4, 13], [-493.5, -908, 3, 12], [-186, 823, 5, 16], [-16.5, -673, 3, 11],      // (Pegg's Park, Alexander Park, the Lions picnic ground's bins, Moorooka Playground Park, Moolabin Park's bins)
     [-890, 560, 4, 14], [-1060, 955, 5, 17], [-330, -940, 4, 14], [-293, -1470, 4, 14], [1186, 1529, 6, 22], [-11, -1494, 4, 15]],  // (Veterans, Muriel Avenue, Stimpson, Yeronga Memorial and the reserve in Salisbury, and Souths)
   turkeys: [[254, -449.5, 3, 10],                                            // (Koala Park, by the mound)
