@@ -1,6 +1,6 @@
 // The places on Rod's list (24 December 2026: "Covers things I noticed were wrong in the current model for central Inverloch features"), each in a file of its own, drawn
 // from the photos he took that day. They share one set of pictures and patterns (inverloch-kit.mjs), so they're added together. Raise a place's ?v= when its file changes.
-import { placesKit } from "./inverloch-kit.mjs?v=9";
+import { placesKit } from "./inverloch-kit.mjs?v=10";
 import * as church from "./inverloch-church.mjs?v=9";
 import * as lane from "./inverloch-lane.mjs?v=9";
 import * as inlet from "./inverloch-inlet.mjs?v=10";
@@ -30,11 +30,14 @@ import * as rainbow from "./inverloch-rainbow-park.mjs?v=1";
 import * as point from "./inverloch-point.mjs?v=1";
 import * as cabins from "./inverloch-cabins.mjs?v=1";
 import * as theInlet from "./inverloch-the-inlet.mjs?v=1";
+import * as surfside from "./inverloch-surfside.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
+// what's parked there, for the town's own cars you can drive
+export const cars = all.flatMap(p => p.cars || []);
 // a building of the model's that a place draws part of: the outline it should have instead (x1, z1, x2, z2 ...), or nothing
 export const outline = (x, z) => all.map(p => p.outline?.(x, z)).find(Boolean) || null;
 

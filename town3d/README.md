@@ -7597,3 +7597,21 @@ verandah over the road. They're all in now, where they are.
   nobody else's house changed. A home with no room for a verandah was given a number that doesn't get one (`porch`, which is the model's own dice).
 - The town draws those streets a metre wider than they are, and some of the homes stand right on them, so a wall that was within 1.3 m of a street comes in that far.
 - **What it costs:** 38 more houses in the town's 6,346, and 41 drives, all in pieces that are there already, so no new draws. A phone standing in the village draws about 1% more, and nothing more anywhere else.
+
+## Inverloch: the caravan park on Goroke Street (26 December 2026)
+
+Inverloch Surfside was a hundred made-up cabins and vans standing about on one lawn, with no lanes. It's built as it is now: 155 sites in their rows, 1.4 km of lanes, the office and the games room, the playground under its sails, the
+oval, the shed and the boats, the timber signs and boom gates, the fence, and the slanted parking along the street. `inverloch-surfside.mjs` is one more place on Rod's list (`inverloch-rods-list.mjs`), so it shares that list's draws.
+
+- **Where it's all from.** Every roof (where it is, which way it runs, how long and wide, its colour), the lanes, the sails, the parked cars and the big trees are off the satellite picture of 2026, lined up on the town's own streets,
+  which agree with it to half a metre. The numbers, which way in each row has, and what's under the trees are off the park's own map of 2025: about one site in six can't be made out from the air. The front is from Street View of October
+  2025. None of those pictures are in the repo, nor the park's badge.
+- **Guessed:** every height, the walls' colours (but for the front row and the ones that were for sale), windows, doors, and what's to climb on in the playground. The boom gates are drawn up, so you can drive in.
+- **The lanes are streets like any other,** in `town.json` (`tools/inverloch/surfside_lanes.py --write`; running it again changes nothing). So they stand up to a car, the kerb opens for them, and they come out in the ground's
+  picture. They've no names, so no traffic goes in. It also moves the shared path along the front 2 to 3 m west, off the parking and on to where it runs. After it: `tools/inverloch/kerbs.py`, `tools/ground/inverloch/under_streets.py --write`.
+  A lane's end is round, half as wide as the lane: stop it that far short, or it opens the kerb across the street.
+- **Paint and pavers on a street** vanished from about ten metres off, because the town's streets are drawn a touch nearer than they are and paint wasn't. `asStreet` in `inverloch-kit.mjs` draws them as much nearer.
+- **The top row stands on a bank:** its floors are at most 1.15 m over the lowest corner, and the back is dug in. Without that they were on stilts 3 m high.
+- **What it costs:** about 42,000 triangles on a computer and 38,000 on a phone, in 110 m blocks, less the hundred cabins it replaces, and no new draws. `tools/test-inverloch-surfside.mjs` checks that nothing stands on a lane or in
+  anything else, that you can walk every lane, and that no two surfaces share a spot.
+- It replaces the first pass at the entrance (`surfside-goroke-arrival.md`).
