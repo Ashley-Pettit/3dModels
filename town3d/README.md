@@ -7395,6 +7395,20 @@ Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land
 
 Tests: `tools/test-inverloch-prime-signs.mjs`.
 
+## Inverloch: what each real estate agent is selling (26 December 2026)
+
+Ash: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in Inverloch, if pressed go to sky view showing only their properties", and "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **The question** is on the card of each real estate office (`k: "Real estate"` in `inverloch-shops.mjs`), with a pin in the colours its homes have. `P.homesOf` in `inverloch-sales.mjs` finds their homes by the office's name, or its `sells` where the list calls it
+  something else (Ray White Inverloch is "Ray White"). An office with none on the list, such as Alex Scott & Staff, gets a line saying so and the day the list was read.
+- **Pressed**, it fetches `inverloch-agent-homes.mjs`, with a spinner where the pin was, then goes to Sky view the usual way (`T.toMode`), so your player stays at the office. The view stops where all of their pins fit between the buttons and the sticks, or the keys
+  list on a computer. North's at the top, but on a phone held upright it looks along the town instead, or it'd be twice as high. Over 3 km up it leaves out up to one home in seven, the furthest off, and the bar says how many.
+- **Only theirs:** `P.just("Barry Plant")` puts everyone else's pins away, the What's on calendars rest (`T.whatson.rest`, which doesn't change what you've picked in Layers) and the town's floating names are hidden, as one can cover a pin. A tap on a pin opens its
+  listing as ever. The bar's ×, On foot, or For sale in Layers ends it, and it's all back as it was.
+- It's Inverloch's only: Moorooka shares the cards and the pins, but isn't given `homes` in `app.html`.
+
+Tests: `tools/test-inverloch-agent-homes.mjs`.
+
 ## Inverloch: bin night (26 December 2026)
 
 Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
@@ -7647,3 +7661,13 @@ artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person
   dropping out for up to 13 s at a time: they all end on the same list.
 - **On the page:** with a thumb held from before Start to the end, the only thing that comes or goes is the game's own card, once, three seconds before go. After that it's only words, colours and which way the arrow points. No touch listeners of its own.
 - 44 KB, one marker of eight triangles made with the town, and about 0.02 ms a frame in a game. Tests: `tools/test-inverloch-escape-artist.mjs`. **Not played on his iPhone yet.** Moorooka and Logan don't have it.
+
+## Moorooka: front fences with bars in them (26 December 2026)
+
+378 homes and businesses in `MOO_LITE` have a see-through front fence (`f: ["t", ...]`), about 7 km in all, and each was a top and a bottom rail in mid-air, with nothing between them and nothing holding them up. An earlier go at a
+see-through panel "didn't draw", so the rails were left on their own.
+
+- **The bars and posts are one picture,** 512 dots by 8 (`FENCE_BARS`, `townHousesLite`), laid between the rails with `opacity: 0.99`, which is what makes `addParts` take the see-through part of a picture (the state school's fences are done
+  the same way). It's white, and each fence's own colour goes over it.
+- **Whole panels only.** As many are fitted into a run as sit nearest to 2.4 m each, with a post to finish on, so there's one at both ends and either side of every gateway. Only the posts reach the ground.
+- **What it costs:** one more draw for the whole suburb, and two triangles for each run of fence. Nothing to download.

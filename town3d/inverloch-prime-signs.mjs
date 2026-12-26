@@ -123,7 +123,9 @@ export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, 
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive && !T.race?.locked?.();
   P.close = () => { if (wrap.hidden) return false; P.leave?.(); wrap.hidden = true; P.sign = null; P.body = null; card.replaceChildren(); return true; };   // (emptied, so its pictures are let go of. P.leave: what the page that's up does first, such as stopping the video)
   // the card's frame: its heading in the sign's colour, a way back if there is one, and somewhere for what's in it
-  P.frame = (q, title, back) => { P.leave?.(); const hd = el("div", "pr-hd"), h = el("h2", "", title), x = el("button", "", "\u00d7"), body = el("div", "pr-in"); if (back) { const b = el("button", "", "\u2039"); b.type = "button"; b.setAttribute("aria-label", "Back"); b.addEventListener("click", back); hd.append(b); } x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", () => P.close()); hd.append(h, x);
+  // (on a phone it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: Watch the video, or a Go. So for a moment after it comes up it can't be pressed)
+  let wait = 0; const settle = () => { if (!touch || !wrap.hidden) return; clearTimeout(wait); wrap.inert = true; wait = setTimeout(() => { wrap.inert = false; }, 400); };
+  P.frame = (q, title, back) => { P.leave?.(); settle(); const hd = el("div", "pr-hd"), h = el("h2", "", title), x = el("button", "", "\u00d7"), body = el("div", "pr-in"); if (back) { const b = el("button", "", "\u2039"); b.type = "button"; b.setAttribute("aria-label", "Back"); b.addEventListener("click", back); hd.append(b); } x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", () => P.close()); hd.append(h, x);
     card.style.setProperty("--pr", hex(q.edge)); card.setAttribute("aria-label", title); card.replaceChildren(hd, body); P.sign = q; P.body = body; wrap.hidden = false; body.scrollTop = 0; return body; };
   P.wait = (body, text) => { const w = el("div", "pr-wait"); w.setAttribute("role", "status"); w.append(el("span", "pr-spin"), el("span", "", text)); body.replaceChildren(w); return w; };
   // a sign opened: the card and a spinner straight away, then what's on it once it's here
@@ -136,6 +138,6 @@ export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, 
     if (!on?.front || Math.hypot(on.q.at[0] - F.pos.x, on.q.at[1] - F.pos.z) > NEAR) return false; return P.open(on.q.id); };
   // a tap from further off, or on a sign's back: where to walk to, four and a half metres out the front of it
   P.tap = (eye, way, stop = Infinity) => { if (P.dead || held()) return null; const on = hit(ys, eye, way, Math.min(FAR, stop + 1)); return on && { prime: on.q, go: { x: on.q.at[0] + on.q.face[0] * 4.5, z: on.q.at[1] + on.q.face[1] * 4.5 } }; };
-  P.dispose = () => { P.dead = true; P.leave?.(); P.tour?.end?.(); wrap.remove(); style.remove(); try { part?.remove?.(); } catch {} };
+  P.dispose = () => { P.dead = true; clearTimeout(wait); P.leave?.(); P.tour?.end?.(); wrap.remove(); style.remove(); try { part?.remove?.(); } catch {} };
   return P;
 }
