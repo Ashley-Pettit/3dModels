@@ -6214,6 +6214,26 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
 
 Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
 
+## Inverloch: the wreck of the Amazon (27 December 2026)
+
+Ash: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button". She's the *Amazon*, a wooden three-masted barque, 40 m long, built in Jersey in 1855 and driven ashore here on 15 December 1863. Everyone got off alive. The link to
+send is <https://ashley-pettit.github.io/3dModels/amazon-wreck/>.
+
+- **Where:** 38.64874 S 145.69653 E, 28.5 m long and side on to the beach. That's Heritage Victoria and Flinders University's GPS point (good to about 3 m) and tape from November 2018
+  ([the report](https://inverlochhistory.com/wp-content/uploads/The_Amazon_Shipwreck_Project_Report_2019.pdf), CC BY 4.0). It comes out between the town's tide marks, so **the real tide covers her and uncovers her**: high water leaves the tips of a few ribs.
+- **What's drawn** (`town3d/inverloch-amazon.mjs`, `T.amazon`): ribs in pairs down both sides, some planks still on them, two lengths of the timber over her keel, the ballast stones, rusted iron and weed. The report says "ballast stones and wooden frames". How the timbers
+  look is off the Amazon 1863 Project's [photos of 11 October 2025](https://amazon1863.org.au/spring-2025-reveal-update/), the last time any of her was out of the sand.
+- **Guesses:** which ribs stand and how high, the planks, how the stones lie and the timbers lying about. Nobody has published a plan of this part of her, and in real life she's mostly under sand. The card says so.
+- **Not in:** her bow. It broke off, a storm floated it 60 to 70 m along the beach in September 2024, and since September 2026 it's been under the new dune. Heritage Victoria's 3D scan of it is
+  [on Sketchfab](https://sketchfab.com/3d-models/amazon-bow-section-03092024-55b16f54b9bc41fa8332babf3cf2e3ca) (CC BY 4.0, 2.7 million triangles); the card has a button to it. None of anyone's photos are in the repo.
+- **The info button** is a blue board with a big yellow "i" by her east end, held over head height so you see her under it. It's her entry in `inverloch-landmarks.mjs`: `board` on a landmark stands one by it that opens the same card. The yellow "Tap to read" sign hangs by her
+  too, once you're nearer to her than to the board. The link, the GPS, the Inverloch Prime menu and New to check all put you where one tap on the board opens the card, with all of her in view on an iPhone.
+- **The story** is in our own words from the four pages the card links. Sources disagree on the day (the ship's log, the survey and the heritage database say the 15th) and on when help came (the 21st or the 23rd: "about a week").
+- **Light:** 6,476 triangles (3,358 on a phone) and one picture 256 px square (128 on a phone), in one draw, not drawn from more than 800 m off. It isn't on Rod's list, which has no room left for it. It's all made and sent behind the loading screen; in play it checks how far off you are
+  four times a second. No listener, timer or fetch. You walk round her, not through her.
+
+Tests: `tools/test-inverloch-amazon.mjs`, `tools/test-inverloch-landmarks.mjs`. Looked at in a browser at iPhone 13 and computer sizes, at low and high water. **Not tried on a real iPhone.**
+
 ## Inverloch and Moorooka: tap a business from Sky view (26 December 2026)
 
 Ash: "On sky view I want to be able to click businesses for hours and bookings".
@@ -8327,22 +8347,19 @@ Ash: "Add anything missing to moorooka prime". Inverloch had got its animals the
 
 **Left out.** People, number plates, phone numbers, web addresses, prices, cameras, and the makers' names and badges on the signs. The posters are made up.
 
-## Inverloch: the wreck of the Amazon (27 December 2026)
+## Moorooka: quiet sounds round town (27 December 2026)
 
-Ash: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button". She's the *Amazon*, a wooden three-masted barque, 40 m long, built in Jersey in 1855 and driven ashore here on 15 December 1863. Everyone got off alive. The link to
-send is <https://ashley-pettit.github.io/3dModels/amazon-wreck/>.
+Ash: "Add anything missing to moorooka prime". Trains rolled through in silence and so did everything else on foot. `town3d/moorooka-town-sound.mjs`, made the way Inverloch's are (`inverloch-town-sound.mjs`, `?v=2`, which takes another town's own sounds now: `more`, in `makeTown`. Inverloch's are the same).
 
-- **Where:** 38.64874 S 145.69653 E, 28.5 m long and side on to the beach. That's Heritage Victoria and Flinders University's GPS point (good to about 3 m) and tape from November 2018
-  ([the report](https://inverlochhistory.com/wp-content/uploads/The_Amazon_Shipwreck_Project_Report_2019.pdf), CC BY 4.0). It comes out between the town's tide marks, so **the real tide covers her and uncovers her**: high water leaves the tips of a few ribs.
-- **What's drawn** (`town3d/inverloch-amazon.mjs`, `T.amazon`): ribs in pairs down both sides, some planks still on them, two lengths of the timber over her keel, the ballast stones, rusted iron and weed. The report says "ballast stones and wooden frames". How the timbers
-  look is off the Amazon 1863 Project's [photos of 11 October 2025](https://amazon1863.org.au/spring-2025-reveal-update/), the last time any of her was out of the sand.
-- **Guesses:** which ribs stand and how high, the planks, how the stones lie and the timbers lying about. Nobody has published a plan of this part of her, and in real life she's mostly under sand. The card says so.
-- **Not in:** her bow. It broke off, a storm floated it 60 to 70 m along the beach in September 2024, and since September 2026 it's been under the new dune. Heritage Victoria's 3D scan of it is
-  [on Sketchfab](https://sketchfab.com/3d-models/amazon-bow-section-03092024-55b16f54b9bc41fa8332babf3cf2e3ca) (CC BY 4.0, 2.7 million triangles); the card has a button to it. None of anyone's photos are in the repo.
-- **The info button** is a blue board with a big yellow "i" by her east end, held over head height so you see her under it. It's her entry in `inverloch-landmarks.mjs`: `board` on a landmark stands one by it that opens the same card. The yellow "Tap to read" sign hangs by her
-  too, once you're nearer to her than to the board. The link, the GPS, the Inverloch Prime menu and New to check all put you where one tap on the board opens the card, with all of her in view on an iPhone.
-- **The story** is in our own words from the four pages the card links. Sources disagree on the day (the ship's log, the survey and the heritage database say the 15th) and on when help came (the 21st or the 23rd: "about a week").
-- **Light:** 6,476 triangles (3,358 on a phone) and one picture 256 px square (128 on a phone), in one draw, not drawn from more than 800 m off. It isn't on Rod's list, which has no room left for it. It's all made and sent behind the loading screen; in play it checks how far off you are
-  four times a second. No listener, timer or fetch. You walk round her, not through her.
+- **What moves is heard as it goes:** the trains (a rumble by how near and quick, the wheels over a joint every carriage length, six pips of the doors once it's been at a platform for 7 s) and a car as it passes you. They're read off the scene (`life`'s carriages) and the traffic's own list.
+- **By day:** rattle guns, hammers and air lines at 28 real workshops, cups at 19 cafés, a digger backing up and hammering where the station's being rebuilt, bowls on the Clubhouse's greens. **Of an evening:** plates at 12 restaurants and a murmur at three pubs. **All day:** the tick of the button at
+  ten crossings, then its chirp and quick tick when it's time to go; and a hum within 95 m of the main roads.
+- **Birds** in 19 clumps of trees: rainbow lorikeets, noisy miners, magpies and crows, the lorikeets all at once at dusk in two of them, a kookaburra in the bush at first light and dusk. Cicadas in Toohey Forest from November to March. At night, crickets and now and then a curlew. The town opens at midday,
+  so set the time in Settings to hear those.
+- **Every place is a real one:** the test holds the workshops, cafés, restaurants and pubs to the shopfronts in `app.html` (`MOO_FRONTS`). If a shop moves or shuts, it fails and says which.
+- **How loud:** each was rendered on its own and measured, near enough, beside Inverloch's, which Ash asked to be "not loud". They're level with its chirps and whistle or under them. Half that in a car, less again in a race, and it falls away as you fly up.
+- **Light:** no files, nothing decoded, no listener of its own. Made once, between thumbs, then a few short notes at a time, worked out 20 times a second.
+- **The sound starts with your first tap on foot now,** as it has in Inverloch (`townSound(...)` in `app.html`: never under a thumb). It used to wait till you got in something. **Not confirmed on Ash's iPhone yet.**
+- **The switch:** Settings, Time and graphics, Town sounds (`an3d-moo-sounds`).
 
-Tests: `tools/test-inverloch-amazon.mjs`, `tools/test-inverloch-landmarks.mjs`. Looked at in a browser at iPhone 13 and computer sizes, at low and high water. **Not tried on a real iPhone.**
+Tests: `tools/test-inverloch-moorooka-town-sound.mjs`.
