@@ -6001,7 +6001,7 @@ Ash: "remove start now, let it load a little longer so its not jittery on start"
   the loading screen, and in the test browser a hidden canvas's frames looked smooth when they weren't), then one look all the way round (`T.lookOff`, drawn only: the player doesn't turn, and not in Logan), then 2 s with no hitch.
 - At least 5 s, and never more than 15 s, after "Nearly there". No button. If Ash says it sticks again (3 December 2026, "spinner sticks often"), `LOAD_MAX` is the one to bring down.
 - **Inverloch's is shorter** (24 December 2026, Ash: "The Inverloch loader is taking a bit long. Decrease the maximum load time. There is a forced wait in atm. Dial it down"): at least 1.5 s, never more than 8 s,
-  up to 5 s for the Glade, and 1 s with no hitch (`QUICK`). Same order, and the other towns are as they were. A device that needs more than 8 s has the rest come in after, as it did past 15 s. If the start is jittery there again, or the
+  up to 5 s for the Glade, and 1 s with no hitch (`QUICK`). Same order. **Moorooka's is the same since 27 December 2026** (it had the full 5 to 15 s till then); Logan is as it was. A device that needs more than 8 s has the rest come in after, as it did past 15 s. If the start is jittery there again, or the
   Move stick drops, raise it before looking elsewhere.
 - **Nothing new runs once you're playing:** it's the same work, sooner. If the Move stick drops after this, it's still one to rule out.
 
