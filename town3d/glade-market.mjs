@@ -50,7 +50,7 @@ const FIXTURES = [
   { at: [14.4, -219.4], radius: .55 },
   { at: [-47, -199.5], radius: 6 }, // Roaming aircraft and room around it.
   // (the pine, the old tree, the leaning gum, the tables and the four posts: inverloch-glade-bush.mjs)
-  { at: [-27, -178], radius: .6 }, { at: [-21.6, -156.4], radius: .7 }, { at: [54.7, -184.6], radius: .35 }, { at: [50.6, -181.6], radius: 1.4 }, { at: [61.4, -185.7], radius: 1.4 }, { at: [44.9, -181.4], radius: .55 },
+  { at: [-27, -178], radius: .6 }, { at: [-20.9, -157], radius: .7 }, { at: [54.7, -184.6], radius: .35 }, { at: [50.6, -181.6], radius: 1.4 }, { at: [61.4, -185.7], radius: 1.4 }, { at: [44.9, -181.4], radius: .55 },
 ];
 
 // Every site where the Lions' map and the GPS survey put it (glade-market-data.mjs). A marquee is up to 3.47 m wide, in the middle of its site.

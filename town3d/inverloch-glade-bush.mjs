@@ -47,7 +47,7 @@ export const DECK = [[-10.6, -121.1], [-5, -121], [-4.7, -123.9], [-8.4, -124.9]
 const PADS = { one: [39.9, -186.4, .09, 3.3, 2.9], two: [50.6, -181.6, .4, 3, 2.7], three: [61.4, -185.7, -.1, 3, 2.7], seat: [-4.7, -153.75, 2.015, 2.4, 1.3] };
 const square = ([x, z, turn, l, d]) => { const c = Math.cos(turn), s = Math.sin(turn); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * l / 2 * c - b * d / 2 * s, z + a * l / 2 * s + b * d / 2 * c]); };
 const BOARD = [27.7, -235.1];
-export const TREES = { pine: [-27, -178], old: [-21.6, -156.4], gum: [54, -176], entrance: [40.6, -171.6], leaning: [54.7, -184.6] };
+export const TREES = { pine: [-27, -178], old: [-20.9, -157], gum: [54, -176], entrance: [40.6, -171.6], leaning: [54.7, -184.6] };
 
 export const gone = () => false;
 export const noPeople = (x, z) => x > -92 && x < 94 && z > -192 && z < -111 && (inBush(x, z) && gap(x, z) > 1.2 || inside(DECK, x, z) || Object.values(PADS).some(p => Math.hypot(x - p[0], z - p[1]) < 1.8) || Object.values(TREES).some(p => Math.hypot(x - p[0], z - p[1]) < 1));
