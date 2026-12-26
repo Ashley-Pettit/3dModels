@@ -8380,3 +8380,13 @@ Ash: "Add anything missing to moorooka prime". Trains rolled through in silence 
 - **The switch:** Settings, Time and graphics, Town sounds (`an3d-moo-sounds`).
 
 Tests: `tools/test-inverloch-moorooka-town-sound.mjs`.
+
+## Name tags are never cut in half (27 December 2026, Inverloch and Moorooka)
+
+A place's name near the buttons along the top, or round the sticks on a phone, was sliced through by the edge of its layer (`clip-path` on `.inv-embed-labels`), and half of it hung in the sky.
+
+- Both models have always been able to keep a name out of a strip of the screen (`setLabelObstacles`), as they keep names off each other, and `app.html` has always handed them the strips. Their handles didn't pass it on.
+  `tools/town/label_obstacles.py` adds it (Inverloch's model `?v=59`, Moorooka's `?v=127`). Run it again after a rebuild. If a model clashes with main, take main's and run it again. Logan's always had it.
+- `app.html` reads where the layer is cut off back from the page, so the phone's own bars count (from the Home Screen the top one adds about 60 px).
+- No listener, timer or fetch: the models hide a name the same way they do when two would overlap.
+- From 60 ways of looking in each town, at phone size: 7 of the 79 names showing were cut before, and none of 72 after. `tools/test-inverloch-label-obstacles.mjs`.
