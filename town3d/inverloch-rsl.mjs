@@ -7,8 +7,8 @@
 // The RSL's badge is theirs, so the plaques here are a plain shield and a poppy of our own. The camera, the lock boxes and the number plates aren't drawn.
 //
 // u: metres east and v: metres north, as in inverloch-cfa.mjs. h: over the ground at the hall's street corner by the arch.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=10";
-import { at } from "./inverloch-cfa.mjs?v=10";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=11";
+import { at } from "./inverloch-cfa.mjs?v=11";
 export { at };
 
 const P = (...q) => q.map(p => at(...p)), rect = (a, b, c, d) => P([a, c], [b, c], [b, d], [a, d]);

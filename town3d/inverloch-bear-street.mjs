@@ -8,7 +8,7 @@
 // plates, cameras, alarms or locks.
 //
 // u: metres east of the middle of Cashin Street, v: metres south of Wonthaggi Road, as in the estate.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=10";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=11";
 import { at, STORE } from "./inverloch-estate.mjs?v=4";
 export { at };
 

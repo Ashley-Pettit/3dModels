@@ -4,7 +4,7 @@
 //
 // Seven of the photos were lined up with each other (to about 1 px in 1600) and set on the outline OpenStreetMap has. The north side of the car park is from two more, less exactly.
 // The way in is as open as any other porch, but there's no inside: nothing past the doors is drawn, no children, no staff, and none of the cameras that are on its walls.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=10";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=11";
 
 // a: metres west along the building from the porch's corner by the street; b: metres south of the porch's front
 const O = [-44.64, -477.86], A = [-.9927, -.1206], B = [-.1206, .9927];
@@ -60,7 +60,7 @@ export function build(K, T, m) {
     for (const [F, u0, u1] of [[N, 0, 4.93], [E, 0, 6.78], [W2, 0, W2.L]]) F.flat(FASCIA, u0, u1, S, H, 0); for (const [F, l] of [[N, 4.95], [E, 6.76]]) F.box(-.03, l, .005, .05, H - .05, H + .02, 0x5b616b);
     K.ceil(P([.02, .02], [7.14, .04], [7.14, 6.72], [.02, 6.72]), G + S, SOFFIT); flat([[0, 0], [7.16, 0], [8.43, -1.08], [40.6, -1.08], [40.6, 10.6], [9.75, 10.6], [9.75, 6.55], [0, 6.55]], H + .06, 0x7c8084);
     E.pic("name", .62, 4.97, 2.31, 2.77, .03); E.pic("hands", 5.25, 6.17, 2.16, 3.08, .06); N.pic("name", .3, 4.6, 2.31, 2.76, .03); W2.pic("welcome", .22, 1.3, 2.36, 2.66, .03); W2.pic("hands", 1.42, 2.08, 2.12, 2.78, .06);
-    for (const [a, b] of [[.08, .08], [4.86, .08], [.08, 5.6]]) { const g = ground(...at(a, b)) - G; K.box(at(a, b), A, .15, S - g, .15, G + g, POST); K.post(...at(a, b), .12); }
+    for (const [a, b] of [[.08, .08], [4.86, .08], [.08, 5.6]]) { const g = ground(...at(a, b)) - G; K.box(at(a, b), A, .15, S - g - .01, .15, G + g, POST); K.post(...at(a, b), .12); }
     // (the back of the porch, brick and then dark glass; its white door stands ajar on nothing but the dark)
     const Q = on([.32, 6.74], [7.1, 6.74]); Q.wall("brick", 0x96815f, [[.9, -.1], [5.1, -.1], [5.1, S], [.9, S]], []); Q.flat(0x24282c, 5.1, 6.78, -.1, S, -.01); Q.flat(0x2d3036, 0, .9, -.1, S, -.01); const D = on([7.08, 6.72], [7.08, 2.07]); D.wall("plain", 0x33373d, [[0, -.1], [D.L, -.1], [D.L, S], [0, S]], [{ at: [.5, 2.5, .02, 2.1], d: .08, jamb: 0x2a2d32, glass: glass(0x25292e, [.5], [.45]) }, { at: [3.1, 4.05, .02, 2.1], d: .06, door: 0x363b41, jamb: 0xc9cac5 }]);
     // shelves, boxes of toys, the low table with its cushion

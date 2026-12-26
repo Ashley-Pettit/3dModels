@@ -5,7 +5,7 @@
 //
 // The model had made-up towers, swings and seven coloured sails here, and scattered tables: it leaves them out now (globalThis.anOwnRainbow; apply_own_rainbow in
 // tools/lidar/model_lidar.py). The shelter takes over from rainbow-picnic-shelter.mjs, a flat roof off a picture of 2014.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=10";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=11";
 
 // ---- the shelter's own measure: u metres along it to the north-east, v metres out of its open side, towards the playground
 const C = [-114.2, -217.35], U = [.8229, -.5682], V = [.5682, .8229];

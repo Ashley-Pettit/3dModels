@@ -7,8 +7,8 @@
 // is narrowest, not 3.3. The pharmacy's posters are our own; the names are in plain lettering, and the phone numbers are left off.
 //
 // u, w: the arcade's own metres (east of the middle of its back door; in from the car park). Heights are true ones.
-import { four } from "./inverloch-kit.mjs?v=10";
-import { at as town, DOORS } from "./inverloch-arcade.mjs?v=2";
+import { four } from "./inverloch-kit.mjs?v=11";
+import { at as town, DOORS } from "./inverloch-arcade.mjs?v=3";
 
 const MAROON = 0x74424b, POST = 0x7f5355, CREAM = 0xcbc2ad, LINING = 0xcac5b8, BRICK = 0x7a5d4d, CAP = 0xc9c3b2, RED = 0xb18a77, GREEN = "#1f7a4d";
 export const X = (u, w) => { const [x, z] = town(u, w); return [-196.7827 + x * 1.0013083, -387.4197 + z * 1.0042383]; };   // to Explore's metres, as the town centre's block is
