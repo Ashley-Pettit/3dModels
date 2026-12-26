@@ -156,34 +156,38 @@ lot("Inlet bays", [(-37.4, -291.7, 0), (-30.4, -292.6, 1.5), (*E(-12, -4.62), 0,
     [row((28.8, -253.7), (66.8, -228.2), (44, -238), side=True), row((-29, -291.4), (-3, -274.1), (-20, -280), side=True)], own=(4,))
 
 
-# ---- the surf beach, in front of the surf club (way 205424788). Not by rule: how it's laid out was looked up on Google Street View (October 2025, from Surf
-# Parade at both its ends) and Google's satellite view, and drawn by hand (Ash, 23 December 2026: "Fix the surf beach carpark. Use street view"). Good to a
-# metre or two. In and out at the west end, opposite Goroke Street, with a give way sign; in only at the east. 18 bays nose to the scrub along Surf Parade, 7 and 6
-# nose to the club's concrete, 3 end on at the west (one accessible), and the yard at the east end where the club's yellow trailer lives.
+# ---- the surf beach, in front of the surf club (way 205424788). Not by rule: its north side was looked up on Google Street View (October 2025, from Surf
+# Parade at both its ends) and Google's satellite view, and drawn by hand (Ash, 23 December 2026: "Fix the surf beach carpark. Use street view"). Its south side, by the club,
+# is off the state's aerial photo and Rod's photos of 26 December 2026: it stood 2 to 4 m too far south, with the bays on the club's own concrete. In and out at the west end,
+# opposite Goroke Street, with a give way sign; in only at the east. 18 bays nose to the scrub along Surf Parade; 7 nose to the grass, 5 to the concrete outside the club's garage
+# (the first is an accessible one, and the third the club's ute's: town3d/inverloch-surf-club.mjs), 4 in front of the toilets and the kiosk, 3 end on at the west (one
+# accessible), and the yard at the east end where the surf school's trailer lives. (`full`: the bays with a car in, without rolling for them)
 # A 2 for the fourth number of a corner: no kerb, a sandy shoulder
 SX, SZ = (-2445.6, -2397.9), (1002.45, 1009.68)
+CLUB = lambda u, v: (round(-2447.65 + .99523 * u + .09758 * v, 2), round(1033.2 - .09758 * u + .99523 * v, 2))   # metres along the club's front and back from it, as in its own file
 lot("Surf beach", [(-2461.5, 997.62, 0, 1), (-2451.3, 997.0, 0, 1), (-2443.2, 998.0, 0), (-2446.9, 1000.8, 2.5), (-2446.5, 1002.0, .5, 2), (-2395.6, 1009.7, .6, 2), (-2390.2, 1006.5, 2, 2), (-2391.4, 1004.95, 0, 1), (-2376.6, 1006.9, 0, 2),
-    (-2381.6, 1008.6, 3, 2), (-2394.0, 1018.2, 3, 2), (-2394.6, 1022, 2, 2), (-2395.2, 1031.2, 1, 2), (-2405.4, 1031.4, .6), (-2405.7, 1029.6, .5), (-2423, 1026.75, 1), (-2425.6, 1026.75, 1), (-2446.2, 1028.4, 1.5), (-2447.6, 1022.4, 2),
-    (-2457.9, 1021.5, .5), (-2458, 1012.6, .5), (-2456.1, 1011.2, 1.2), (-2456.1, 1003, 7)],
-    [row((SX[0], SZ[0]), (SX[1], SZ[1]), (-2420, 1020), 18, 5.2, 2.65), row((-2445, 1028.31), (-2426.6, 1026.83), (-2436, 1015), 7, 5.2), row((-2422.2, 1026.88), (-2406.6, 1029.45), (-2415, 1015), 6, 5.2),
-     dict(row((-2457.95, 1013.2), (-2457.95, 1021.1), (-2440, 1016), 3, 5.3), close="b", free=[2])],
-    arrows=[(-2392.4, 1012, -.79, .61)], own=[4],
+    (-2381.6, 1008.6, 3, 2), (-2394.0, 1018.2, 3, 2), (-2394.6, 1022, 2, 2), (-2394.9, 1030.3, 1.5, 2), (-2399.3, 1030.5, 1, 2), (-2399.4, 1026.9, .5), (-2417.6, 1023.3, .6), (-2420.8, 1022.75, .6), (-2434, 1024.1, 1), (-2445.4, 1024.9, 1),
+    (-2448.6, 1025.05, .2, 2), (-2452.6, 1025.1, 1.2, 2), (-2455.2, 1022.6, 1.5, 2), (-2457.9, 1021.5, .5), (-2458, 1012.6, .5), (-2456.1, 1011.2, 1.2), (-2456.1, 1003, 7)],
+    [dict(row((SX[0], SZ[0]), (SX[1], SZ[1]), (-2420, 1020), 18, 5.2, 2.65), full=[0, 1, 4, 5, 6, 8, 11, 13, 16]), dict(row((-2417.5, 1023.3), (-2399.8, 1026.6), (-2408, 1015), 7, 5.0), full=[0, 2, 5]),
+     dict(row((-2434.2, 1024.0), (-2420.7, 1022.75), (-2428, 1012), 5, 5.0), full=[1, 4]), dict(row((-2445.2, 1024.85), (-2434.2, 1024.0), (-2440, 1012), 4, 5.0), full=[0, 2]),
+     dict(row((-2457.95, 1013.2), (-2457.95, 1021.1), (-2440, 1016), 3, 5.3), close="b", full=[0])],
+    arrows=[(-2392.4, 1012, -.79, .61)], own=[4], spare=34,
     lines=[*arc((-2450.9, 998.9), (-2451.6, 1004.2), (-2448.6, 1007.4), .12),   # the curved line down the middle of the way in
            [[-2460.2, 998.2], [-2444.6, 998.45], .3, .6, .6], [[-2403.6, 1021.4], [-2395.2, 1020.3], .1]],                                             # give way; the yard's edge
-    # the club's concrete, from the kerb to its walls, and round to the west where the path to the beach starts
-    aprons=[[[-2446.5, 1021.5], [-2444, 1027], [-2425.6, 1025.5], [-2423, 1025.5], [-2414.4, 1027], [-2414.6, 1030.1], [-2422.4, 1030.75], [-2451, 1033.75], [-2455.4, 1032.4], [-2454.6, 1021]]],
-    # [x, z, how high, what]: timber bollards, and yellow ones by the club's garage and doors; timber by the yard
-    posts=[[x, 1028.95 - (x + 2446) * .0792, 1.0, 0] for x in (-2446, -2443.9, -2441.6, -2438.8, -2436.8)] + [[x, 1028.95 - (x + 2446) * .0792, 1.05, 1] for x in (-2434.4, -2432.2, -2430, -2427.8)]
-        + [[x, 1027.45 + (x + 2422.8) * .165, 1.05, 1] for x in (-2422.8, -2420.6, -2418.4, -2416.2)] + [[-2394.9, 1021, 1.1, 1], [-2396.6, 1021.3, 1.1, 0], [-2396.8, 1024.4, 1.1, 0], [-2396.9, 1027.4, 1.1, 0], [-2459.2, 1008.6, 1, 0], [-2459.2, 1010.4, 1, 0]],
+    # the club's concrete, from the kerb to its walls
+    aprons=[[CLUB(-.2, -8.16), [-2445.4, 1024.9], [-2434, 1024.1], [-2422, 1022.8], [-2420.4, 1024], [-2418.4, 1028.5], CLUB(28.3, -.05), CLUB(27.6, .06), CLUB(17.56, .06), CLUB(17.56, 1.16), CLUB(12.24, 1.16), CLUB(12.24, .06), CLUB(-.2, .06)]],
+    # [x, z, how high, what]: timber bollards along the grass, the yard and the kiosk's sand, and a few yellow ones by the garage
+    posts=[[round(-2416.2 + 1.56 * k, 2), round(1024.55 + .355 * k, 2), 1.05, 0] for k in range(11)] + [[-2399, 1024.4, 1, 0], [-2399.6, 1026.6, 1, 0], [-2397.9, 1024.1, 1.1, 1], [-2433.5, 1024.95, 1.05, 1], [-2431.9, 1024.8, 1.05, 1], [-2420.8, 1024.35, 1.05, 1]]
+        + [[x, z, 1, 0] for x, z in ((-2444.8, 1025.6), (-2442.1, 1025.4), (-2439.4, 1025.2), (-2436.7, 1025))] + [[x, 1026.1, 1.05, 0] for x in (-2447.9, -2449.2, -2450.7, -2452.05, -2453.55)] + [[-2459.2, 1008.6, 1, 0], [-2459.2, 1010.4, 1, 0]],
     # the old gravel path to the beach started in the middle of the bays: gone from the lot and from under the concrete, on from there
     gone=[[[-2451.5, 1020.6], [-2447.3, 1020.6], [-2447.6, 1025.5], [-2450.2, 1032.2], [-2454.2, 1032], [-2453, 1026]]],
-    accessible=[[-2455.3, 1019.78, -1, 0]],
+    accessible=[[-2455.3, 1019.78, -1, 0], [-2433.1, 1020.6, .09, 1]],
     # tea-tree and she-oak: [x, z, how tall]
-    trees=[[-2440.3, 1028.55, 5], [-2443.1, 1028.85, 4.2], [-2440.8, 1000.6, 5.6], [-2437.4, 1001.4, 5], [-2430, 1002.5, 4.4], [-2423.6, 1003.5, 5.2], [-2416.4, 1004.5, 4.6], [-2409.6, 1005.6, 5.4], [-2403.4, 1006.5, 4.8], [-2398, 1007.1, 6], [-2395.6, 1007, 5.6],
-        [-2463.4, 1003.8, 5.8], [-2464.2, 1011.6, 5], [-2461.4, 1016.4, 5.4], [-2461.8, 1020.4, 4.6], [-2391.6, 1021.8, 5], [-2390.8, 1027, 4.6]],
+    trees=[[-2443.4, 1027.2, 4.6], [-2440.2, 1027, 3.9], [-2440.8, 1000.6, 5.6], [-2437.4, 1001.4, 5], [-2430, 1002.5, 4.4], [-2423.6, 1003.5, 5.2], [-2416.4, 1004.5, 4.6], [-2409.6, 1005.6, 5.4], [-2403.4, 1006.5, 4.8], [-2398, 1007.1, 6], [-2395.6, 1007, 5.6],
+        [-2463.4, 1003.8, 5.8], [-2464.2, 1011.6, 5], [-2461.4, 1016.4, 5.4], [-2461.8, 1020.4, 4.6], [-2391.6, 1021.8, 5], [-2390.8, 1025.2, 4.6]],
     # the scrub between it and Surf Parade: along each line, this wide and this tall
     scrub=[[[-2442.6, 1000.7], [-2397.4, 1007.5], 1.5, 1.7], [[-2459.8, 1015.4], [-2459.9, 1021], 1, 1.5]],
-    things=[["trailer", -2399.2, 1025.2, 0, -1], ["table", -2462, 1007.6, .3, 1], ["table", -2461.6, 1013.2, 1, .2], ["bins", -2456.4, 1022.9, 0, 1], ["giveway", -2457.1, 1004.4, 0, 1], ["board", -2443.7, 1000.05, -.55, -.83]])
+    things=[["table", -2462, 1007.6, .3, 1], ["table", -2461.6, 1013.2, 1, .2], ["bins", -2419, 1024.7, 0, 1], ["giveway", -2457.1, 1004.4, 0, 1], ["board", -2443.7, 1000.05, -.55, -.83]])
 
 # ---- Eagles Nest (way 490467959, and its lanes): on the coast road, 5 km west of town (Ash, 23 December 2026: "Polish ... the carpark near it"). The lane in goes on
 # to a dead end by the grass, the loop goes round an island of scrub, and the bays are where they show in the satellite picture of January 2026: nose to the island
@@ -359,9 +363,9 @@ for L in LOTS:
             if any(q.intersection(o).area > .05 for o in seen):
                 bad.append((L["name"], "bay %d of %s is on another" % (i, [round(v) for v in r["a"][0]])))
             seen.append(q)
-            if rnd.random() < r["fill"] and i not in r.get("free", ()):
+            if i in r["full"] if "full" in r else rnd.random() < r["fill"] and i not in r.get("free", ()):
                 full.append(i)
-        r["cars"] = full; cars += len(full); r.pop("fill"); r.pop("free", None)
+        r["cars"] = full; cars += len(full); r.pop("fill"); r.pop("free", None); r.pop("full", None)
     for _ in range(L.pop("spare", 0)):  # (it had this many more bays once: the car parks after it keep the cars they had)
         rnd.random()
     # what the model has there is cut out first: a little in from the edge, so its lanes run in under this one's

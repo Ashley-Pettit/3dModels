@@ -4,7 +4,7 @@
 //
 // Everything a place says is from the pages it lists, in our own words, checked on the day in CHECKED. The ones the town already has a sign by are the same words (inverloch-landmarks.mjs),
 // so there's one place to change them. No phone numbers.
-import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=5";
+import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=6";
 
 export const CHECKED = "26 December 2026";
 // the video about the town (15 MB). Nothing of it's fetched until Watch the video is pressed, and then it plays as it comes. (null: its button isn't there)
@@ -21,7 +21,7 @@ export const FUN = [
   { id: "seagull", n: "Fly a seagull", t: "On the sand at the surf beach. Walk it about, or hold Flap to fly.", ride: /seagull$/i, wild: true, pitch: -.3, told: "There's the seagull. Press Be the seagull." },
   { id: "sports-bike", n: "Ride the red sports bike", t: "On the lawn by The Hub. It's the quickest of the three bikes.", ride: /sports bike$/i, must: true, at: [-227.6, -375.3, .2], from: .85, off: 3.8, pitch: -.2, told: "Here's the sports bike. Get on when you're ready." },
   { id: "cruiser", n: "Ride the blue cruiser", t: "At the kerb outside Thirsty Camel. Low, loud and the easiest to ride.", ride: /cruiser$/i, must: true, at: [-125.9, -337.7, 3.8], from: .85, off: 3.8, pitch: -.2, told: "Here's the cruiser. Get on when you're ready." },
-  { id: "trail-bike", n: "Ride the yellow trail bike", t: "In the surf beach car park. The one for the sand, and for big wheelies.", ride: /trail bike$/i, must: true, at: [-2433.5, 1025.5, -3.06], from: .75, off: 3.8, pitch: -.2, told: "Here's the trail bike. Get on when you're ready." },
+  { id: "trail-bike", n: "Ride the yellow trail bike", t: "In the surf beach car park. The one for the sand, and for big wheelies.", ride: /trail bike$/i, must: true, at: [-2436.4, 1027.3, -3.06], from: 2.6, off: 3.8, pitch: -.2, told: "Here's the trail bike. Get on when you're ready." },
   { id: "qantassaurus", n: "Meet the Qantassaurus", t: "At the Environment Centre. Call him and he'll follow you.", pet: true, at: [-73.5, -277, 2.2], from: 0, off: 4, pitch: -.12, told: "Press Follow me and he'll come with you." },
   { id: "possum", silly: true, n: "Control a possum", t: "In Norman Road. Climb the trees and run over the roofs.", ride: /possum$/i, at: [-1592, 377, -2.54], from: Math.PI / 4, fixed: true, off: 4.2, pitch: -.16, told: "There's the possum. Press Be the possum." },
   { id: "kangaroo", silly: true, n: "Be a kangaroo", t: "On the grass at The Glade. Its big jump clears a car.", ride: /kangaroo$/i, wild: true, pitch: -.12, told: "There's the kangaroo. Press Be the kangaroo." },
