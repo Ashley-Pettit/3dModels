@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { at, uv, PO, LA, BIKES, GARAGE, LINK, PLANTER, HEDGE, POSTS, FENCES, SIGNPOST, DRUM, DIGGER, TABLE, APRON, FLOOR, VERANDAH, ART, apron, noPeople, installPostOffice } from "../town3d/inverloch-post-office.mjs";
+import { at, uv, PO, LA, SHED, BIKES, GARAGE, LINK, PLANTER, HEDGE, POSTS, FENCES, SIGNPOST, DRUM, DIGGER, TABLE, APRON, FLOOR, VERANDAH, ART, apron, noPeople, installPostOffice } from "../town3d/inverloch-post-office.mjs";
 import * as estate from "../town3d/inverloch-estate.mjs";
 import { SHOPS } from "../town3d/inverloch-shops.mjs";
 
@@ -54,3 +54,10 @@ test("it builds in three pieces, all of it finite and light, with a floor to sta
   assert.equal(r.floorAt(...at(17, 387)), FLOOR); assert.equal(r.floorAt(...at(9.5, 380)), VERANDAH); assert.ok(r.floorAt(...at(10.8, 380)) > VERANDAH + .15); assert.equal(r.floorAt(...at(17, 380)), null); assert.equal(r.floorAt(...at(3, 380)), null); assert.equal(r.floorAt(...at(17, 395)), null);
   assert.ok(noPeople(...at(9.5, 380)) && noPeople(...at(35, 370)) && noPeople(...at(9, 354)) && !noPeople(...at(3, 380)) && !noPeople(...at(100, 100))); assert.match(app, /inverloch-post-office\.mjs\?v=\d+/);
 });
+
+test("the shed down L.A. Auto's side is shut in between its wall and the fence, which runs straight back past it (Rod's photo, 26 December 2026)", () => {
+  assert.ok(SHED[1] < LA[0] && SHED[1] > LA[0] - .1, "against the wall"); assert.ok(SHED[3] < LA[3] - 2 && SHED[2] > LA[2], "set back from the front"); const [shared, across] = [FENCES[2].p, FENCES[3].p]; assert.ok(shared.every(p => p[0] < SHED[0] - .1 || p[1] < SHED[2])); assert.ok(shared.filter(p => p[1] < 390).every((p, i, L) => !i || p[1] < L[i - 1][1])); assert.ok(shared.at(-1)[1] < SHED[2]);
+  assert.ok(across.at(-1)[0] <= shared[2][0]); assert.ok(noPeople(...at(28.6, 372)));
+  // New to check stands you in front of it, clear of the wall, the fence and the car parked there
+  const [x, z, yaw] = app.match(/\["The side of L\.A\. Auto, from Rod's photo".*?", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)/).slice(1).map(Number), [u, v] = uv(x, z), [a, b] = uv(x - Math.sin(yaw) * 5, z - Math.cos(yaw) * 5); assert.ok(u > 27.6 + .6 && u < LA[0] - .6 && v > SHED[3] + 2, `${u}, ${v}`); assert.ok(within([a, b], SHED, .3), `${a}, ${b}`);
+  for (const c of estate.cars) { const p = uv(c.x, c.z); assert.ok(Math.hypot(p[0] - u, p[1] - v) > 2.9, "a parked car"); } });
