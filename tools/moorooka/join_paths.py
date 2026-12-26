@@ -9,7 +9,10 @@ other to SHIFT, with nothing but grass or bare ground between them, and a good r
 the way it's left as it is: the path was cut there so it didn't run into a wall.
 """
 import base64
+import json
+import subprocess
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -91,13 +94,14 @@ def breaks(K):
 
 
 def buildings():
-    """the outline of each building, and the middle of it and how far it reaches from there"""
+    """the outline of each building the game draws, where it draws it, and the middle of it and how far it reaches from there"""
     B, out, i = np.frombuffer(base64.b64decode(D.T["buildings"]), "<i2"), [], 0
-    while i < len(B):
+    for gone, by, _ in json.loads(subprocess.run(["node", str(Path(__file__).with_name("buildings.mjs"))], check=True, capture_output=True, text=True).stdout):
         n = int(B[i])
-        P = B[i + 7:i + 7 + 2 * n].reshape(-1, 2) / 10
+        P = B[i + 7:i + 7 + 2 * n].reshape(-1, 2) / 10 + (by or 0)
         c = P.mean(0)
-        out.append((P, c, float(np.hypot(*(P - c).T).max())))
+        if not gone:
+            out.append((P, c, float(np.hypot(*(P - c).T).max())))
         i += 7 + 2 * n
     return out
 
@@ -122,7 +126,7 @@ def main():
         if not ends[0] or not ends[1] or ends[0] & ends[1]:
             continue
         strip, near = np.zeros(W.K.shape, np.uint8), np.zeros(W.K.shape, np.uint8)
-        for m, wide in ((strip, f["wide"]), (near, f["wide"] + .5)):
+        for m, wide in ((strip, f["wide"]), (near, f["wide"] + .3)):
             cv2.polylines(m, [np.round(W.px(p) * 16).astype(np.int32)], False, 1, max(1, round(wide / (W.x[1] - W.x[0]))), cv2.LINE_8, 4)
         c = p.mean(0)
         F = fences[np.hypot(*(fences.reshape(-1, 2, 2).mean(1) - c).T) < 40]

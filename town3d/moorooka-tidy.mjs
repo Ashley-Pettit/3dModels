@@ -11,7 +11,7 @@
 // Eight buildings are in the survey twice: a grey copy, then the same one again 5 to 10 cm bigger, in its own colours. The grey one's eaves and window hoods stuck out through the other's walls.
 // The middle of each grey copy (the corners' average, as the model works it out). Five have exactly the middle of the building they're a copy of, so it goes by the order as well: the model
 // goes through its buildings in the survey's order, and the grey one comes just before the other. So: the first of two in a row
-export const TWICE = [[-85.925, 908.975], [-329.075, 32.5625], [525.6, -1434.525], [-77.05, -1423.225], [627.675, -438.75], [58.45, -320.35], [880.875, -1070.45], [-1408.55, -677.35]];
+export const TWICE = [[-85.925, 908.975], [-329.4125, 32.5375], [525.6, -1434.525], [-77.05, -1423.225], [627.675, -438.75], [58.45, -320.35], [879.275, -1070.75], [-1408.55, -677.35]];
 // 52 Helles Street, one of its houses: drawn below (house)
 export const HOUSE = [-322.21, -575.72];
 let last = -1;
