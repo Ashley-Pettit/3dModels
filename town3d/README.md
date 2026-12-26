@@ -8424,3 +8424,12 @@ A place's name near the buttons along the top, or round the sticks on a phone, w
 **Left out.** The care home's and the bus company's badges, the council's name, a sticker on a post, and most of the bark and sticks on the grass.
 
 **What both cost.** The list went from 518,500 triangles to 533,600 (418,000 to 430,700 on a phone), with no new kind of piece, and its second picture from 2,048 rows to 2,176. Its limits are 536,000 and those rows now. The estate leaves the yard's ground alone. It's all behind the loading screen: no listener, timer or fetch.
+
+## Moorooka: no give way lines in the middle of a bend (27 December 2026)
+
+Lyon Street turns into Luxworth Street behind the shops, and it's one road. The town had a give way line across it from both sides, as if they met at a corner. The model paints one wherever a street ends at another of its own size or bigger, and a
+road that changes its name at a bend looks like that to it. There were 25: Citrus Street into Mathilda Street, Mayfield Road into Strathfield Street, Skyline Avenue into Tennessee Avenue and the rest.
+
+- **`MOO_BENDS`** in `app.html` has them, each a spot where one street's end meets the end of just one other. `anNoPaint` says there's no paint to do there, which the model already asks before it paints a line.
+- `tools/test-inverloch-moorooka-bends.mjs` works the list out from `town.json`, so it says if a street changes and the list doesn't, and checks that no real corner lost its line.
+- Less is drawn, and nothing else about loading or playing changed.
