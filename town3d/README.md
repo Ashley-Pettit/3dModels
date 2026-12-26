@@ -7369,6 +7369,29 @@ inlet was a flat grey basin with a few smooth lumps in it.
 If a stick drops in Inverloch and not in the other towns, take out in this order: `T.estuary` (one line in `app.html`), then `apply_inlet`'s sand (the block after "sand the tide covers and leaves").
 Neither listens to anything or changes the page, and neither is confirmed on Ash's iPhone yet.
 
+## Inverloch: the three Inverloch Prime signs (26 December 2026)
+
+Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land I want a three nicely styled signs that I can click on", then "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **What's on them:** *What fun things can I do in Inverloch Prime?* (the plane, the helicopter, the drone, the pigeon and the Qantassaurus, then the silly ones: the possum, the race and the T-rex, each a button that puts you beside it);
+  *Learn about Inverloch Prime* (the video, a tour that flashes each button and says what it does, and a form to tell the team what you think); and *What are some interesting places around Inverloch?* (the start card's six, then fourteen more, to
+  read about or go to). The fourteen aren't on the start card: he asked for that.
+- **Two files.** `inverloch-prime-signs.mjs` comes with the town: the boards, their one picture (576 px wide on a phone, 1024 on a computer), one extra draw, the taps and an empty card with a spinner. `inverloch-prime-menu.mjs` is everything they
+  open. It's fetched the first time one's pressed, its pictures (`prime/`) as they come into view, and the card is emptied when it shuts. So nothing new loads or draws as you walk about, and nothing opens while a thumb's on a stick.
+- **The boards** (`build`) are made with the kit the places on Rod's list share, so the posts, the garden, the path and the little plane, "i" and pin on top cost no draws. Only the faces are the module's own.
+- **A tap** within 14 m of a sign (`NEAR`, so from the footpath) opens it, by Explore's own click and tap (`onWho`); from further off it walks you up to it (`clickGo`). `T.prime.open("places", "the-glade")` opens a page from anywhere.
+- **Where you're put:** each ride is asked where it is now (`T.car.ridesNow()`), not where it started, and you stand beside it on the first clear side (`beside`). `T.prime` stays shut in a race and in a vehicle.
+- **The words** on a place are from the pages it lists. Eight are the same words as the "Tap to read" signs (`inverloch-landmarks.mjs`), so change them there. Raise the `?v=` on it in both `app.html` and `inverloch-prime-menu.mjs`: a test says so if they differ.
+- **The pictures** are taken in the town by `node tools/inverloch/sign_pictures.cjs`. Take one again when its place changes, and raise the `?v=` on it. The T-rex's was taken by hand.
+- **The tour** flashes the real buttons (`steps`). If a button's renamed or moved it follows it; one that isn't on the screen is left out. It opens Go to for You drive, Autodrive and Jump, without bringing a phone's keyboard up.
+- **Feedback** goes to Ash as a letter in the town's mail, starting "Compliment:", "Complaint:" or "Request:". He sees what's come in under the form. It isn't private, and the form says so.
+- **The video** (`prime/inverloch-prime.mp4`, 15 MB: Ash's "Inverloch Prime v6 - small", taken from 60 to 30 pictures a second) isn't fetched until Watch the video is pressed. Its index is at the front of the file, so it plays as it comes, with a
+  spinner while it's waiting. The town's own sounds stop while it's on (`T.snd.quiet`) and the rest of it isn't fetched once you leave it (`P.leave`). For a new one: `ffmpeg -i new.mp4 -r 30 -c:v libx264 -crf 27 -g 90 -c:a copy -movflags +faststart`, a
+  picture of its first frame beside it, and raise both `?v=` in `VIDEO`.
+- On a computer, a click that both handed the mouse to the view and opened a card left you unable to click the card (the for sale signs had it too): the mouse is let go again now (`F.on.lockChange`).
+
+Tests: `tools/test-inverloch-prime-signs.mjs`.
+
 ## Inverloch: bin night (26 December 2026)
 
 Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
