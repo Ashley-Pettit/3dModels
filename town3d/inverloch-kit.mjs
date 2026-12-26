@@ -103,7 +103,7 @@ export function placesKit(THREE, T, m, { art = {}, grid, shade, small } = {}) {
         opens.forEach((q, i) => { const R = holes[i], d = q.d ?? .1, us = R.map(p => p[0]), hs = R.map(p => p[1]), a = Math.min(...us), b = Math.max(...us), c = Math.min(...hs), e = Math.max(...hs); F.jamb(R, d, q.jamb ?? hex, q.shade ?? .75);
           if (q.door != null) { F.flat(q.door, a, b, c, e, -d); if (q.frame != null) { const w = .06; for (const p of [[a, a + w, c, e], [b - w, b, c, e], [a + w, b - w, e - w, e]]) F.flat(q.frame, ...p, -d + .02); } if (q.knob !== false) F.box(b - .16, b - .1, -d - .01, -d + .045, c + .95, c + 1.1, 0xb9bdbd); }
           else if (q.roller != null) F.skin("rib", q.roller, R, [], { o: -d, across: true }); else if (q.gap != null) F.flat(q.gap, a, b, c, e, -d); else F.glass(R, { d, ...q.glass });
-          if (q.sill != null) F.box(a - .06, b + .06, -.02, .07, c - .1, c, q.sill); }); };
+          if (q.sill != null) F.box(a - .06, b + .06, 0, .07, c - .1, c, q.sill); /* (from the wall out: any further back and its top is in the same spot as the bottom of the opening) */ }); };
       return F; };
     // an arched window's outline, its sides straight up to `h1` and meeting in a point at `ha`
     const lancet = (u0, u1, h0, h1, ha, n = 4) => { const c = (u0 + u1) / 2, r = u1 - u0, out = [[u0, h0], [u1, h0]], k = (ha - h1) / (Math.sqrt(3) / 2 * r); for (let i = 0; i <= n; i++) { const t = i / n * Math.PI / 3; out.push([u0 + r * Math.cos(t), h1 + r * Math.sin(t) * k]); } for (let i = n - 1; i >= 0; i--) { const t = i / n * Math.PI / 3; out.push([u1 - r * Math.cos(t), h1 + r * Math.sin(t) * k]); } return out; };

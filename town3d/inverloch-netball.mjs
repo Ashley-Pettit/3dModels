@@ -9,7 +9,7 @@
 // Estimated: the back wall's windows south of the drainpipe, the two poles on the Reilly Street side, the shelter's inside. The way through the gate is 30 cm wider than the real one.
 // Signs say what they say, in plain letters: no logos, phone numbers or web addresses. Built with the kit the rest of Rod's list is (inverloch-rods-list.mjs adds it).
 // Metres: x east, z south; u, v are the courts' own directions (u across the two courts, away from the pavilion; v along them, towards the skate park).
-import { line, four } from "./inverloch-kit.mjs?v=10";
+import { line, four } from "./inverloch-kit.mjs?v=11";
 
 const X = -182.62, Z = -481.56, A = .177, C = Math.cos(A), S = Math.sin(A);
 export const at = (u, v) => [X + C * u - S * v, Z + S * u + C * v], uv = (x, z) => [C * (x - X) + S * (z - Z), -S * (x - X) + C * (z - Z)];

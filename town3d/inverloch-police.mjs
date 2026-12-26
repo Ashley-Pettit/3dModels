@@ -8,7 +8,7 @@
 // It stands in for police-public-forecourt.mjs too, a first go at the paths and the sign off pictures of 2014 (the beta still has it).
 //
 // a: metres along the front, to the east, and b: metres back from the street, to the north, both from the corner of the cream front by the foyer. h: over the ground there.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=10";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=11";
 
 const O = [-243.2, -659.7], C = Math.cos(7.5 * Math.PI / 180), S = Math.sin(7.5 * Math.PI / 180);
 export const at = (a, b) => [O[0] + a * C + b * S, O[1] + a * S - b * C];
