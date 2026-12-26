@@ -107,7 +107,7 @@ export const said = text => { const m = /^(Compliment|Complaint|Request): ([\s\S
 
 const CSS = `
 .bs-prime .pr-in p { margin: 0 0 12px; } .bs-prime .pr-in h3 { margin: 18px 0 8px; font: 800 1.02rem/1.25 "Bricolage Grotesque", var(--ui, system-ui, sans-serif); color: #17212b; } .bs-prime .pr-in h3:first-child { margin-top: 2px; }
-.bs-prime .pr-again, .bs-prime .pr-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; background: #ffd257; color: #1b1830; font: 800 1.05rem var(--ui, system-ui, sans-serif); cursor: pointer; } .bs-prime .pr-go:hover { background: #ffdd80; }
+.bs-prime .pr-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; background: #ffd257; color: #1b1830; font: 800 1.05rem var(--ui, system-ui, sans-serif); cursor: pointer; } .bs-prime .pr-go:hover { background: #ffdd80; }
 .bs-prime .pr-go .pr-spin, .bs-prime .pr-row .pr-spin { width: 20px; height: 20px; border-width: 3px; }
 .bs-prime .pr-pic { position: relative; display: block; overflow: hidden; background: #dfe8ec; aspect-ratio: 3 / 2; } .bs-prime .pr-pic img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.2s; } .bs-prime .pr-pic.ok img { opacity: 1; }
 .bs-prime .pr-pic:not(.ok):not(.no)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; box-sizing: border-box; border: 3px solid rgba(23, 33, 43, 0.16); border-top-color: #43525f; border-radius: 50%; animation: prSpin 0.8s linear infinite; }

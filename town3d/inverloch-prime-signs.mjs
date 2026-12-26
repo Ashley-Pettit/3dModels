@@ -106,14 +106,16 @@ const CSS = `
 .bs-prime .pr-in { flex: 1; min-height: 120px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 14px 16px 18px; }
 .bs-prime button:focus-visible, .bs-prime a:focus-visible, .bs-prime textarea:focus-visible { outline: 3px solid #1b6fd0; outline-offset: 2px; }
 .bs-prime .pr-wait { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 180px; color: #43525f; font-weight: 600; text-align: center; }
+.bs-prime .pr-again { min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: #ffd257; color: #1b1830; font: 800 1.05rem var(--ui, system-ui, sans-serif); cursor: pointer; }
 .pr-spin { display: inline-block; width: 38px; height: 38px; box-sizing: border-box; border: 4px solid rgba(23, 33, 43, 0.16); border-top-color: currentColor; border-radius: 50%; animation: prSpin 0.8s linear infinite; }
 @keyframes prSpin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .pr-spin { animation-duration: 2.4s; } }`;
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 
-// root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); touch: a finger or a mouse; menu: how to fetch what the signs open
-export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, menu = () => import("./inverloch-prime-menu.mjs?v=1") }) {
-  const P = { signs: SIGNS, root, dead: false, sign: null, body: null }, ys = SIGNS.map(q => m.groundAt(...q.at)), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+// root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); touch: a finger or a mouse; menu: how to fetch what the signs open. (n: how many times it's failed. Some browsers
+// remember that an address didn't load and never ask again, so each new go has its own)
+export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, menu = n => import("./inverloch-prime-menu.mjs?v=1" + (n ? "&again=" + n : "")) }) {
+  let missed = 0; const P = { signs: SIGNS, root, dead: false, sign: null, body: null }, ys = SIGNS.map(q => m.groundAt(...q.at)), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const part = m.addParts([{ ...faces(ys), map: paint(touch ? "Tap" : "Click", touch ? 576 : 1024), roughness: .85, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.56, .56, .56); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
   const style = el("style", "", CSS), wrap = el("div", "bs-prime"), card = el("div", "pr-card"); wrap.hidden = true; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); wrap.append(card); document.head.append(style); root.append(wrap);
   // (the keys are the card's while it's up, not the game's; a press outside it closes it)
@@ -126,7 +128,7 @@ export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, 
   P.wait = (body, text) => { const w = el("div", "pr-wait"); w.setAttribute("role", "status"); w.append(el("span", "pr-spin"), el("span", "", text)); body.replaceChildren(w); return w; };
   // a sign opened: the card and a spinner straight away, then what's on it once it's here
   P.open = (id, page) => { const q = SIGNS.find(s => s.id === id); if (!q || P.dead) return false; T.shops?.close?.(); T.lands?.close?.(); T.sales?.close?.(); T.art?.close?.(); T.bins?.close?.(); T.whatson?.close?.(); const F = fly(); if (F) { F.goTo = null; F.faceTo = null; } const body = P.frame(q, q.title); P.wait(body, "Loading\u2026");
-    menu().then(M => { if (!P.dead && P.body === body) M.fill(q, page, { T, m, P, el, fly, touch, tools }); }).catch(error => { if (P.dead || P.body !== body) return; console.warn("Inverloch: the sign's page could not be loaded", error); const w = el("div", "pr-wait"), b = el("button", "pr-again", "Try again"); b.type = "button"; b.addEventListener("click", () => P.open(id, page)); w.append(el("span", "", "That didn't load. Check you're online."), b); body.replaceChildren(w); }); return true; };
+    menu(missed).then(M => { if (!P.dead && P.body === body) M.fill(q, page, { T, m, P, el, fly, touch, tools }); }).catch(error => { missed++; if (P.dead || P.body !== body) return; console.warn("Inverloch: the sign's page could not be loaded", error); const w = el("div", "pr-wait"), b = el("button", "pr-again", "Try again"); b.type = "button"; b.addEventListener("click", () => P.open(id, page)); w.append(el("span", "", "That didn't load. Check you're online."), b); body.replaceChildren(w); }); return true; };
   // a click or a short tap at a spot on the screen: true if it was on a sign you're near enough to
   P.tapAt = (sx, sy) => { const F = fly(); if (P.dead || !F || !foot() || held() || !m.getCamera || Math.hypot(F.pos.x - HERE[0], F.pos.z - HERE[1]) > NEAR + 8) return false;
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;

@@ -50,7 +50,7 @@ test("twenty places: the start card's six first, each to read about and to go to
 });
 test("plain words: no phone numbers, no long dashes", () => { const all = [...whole.flatMap(p => [p.n, p.k, ...p.t]), ...M.FUN.flatMap(f => [f.n, f.t, f.told || ""]), ...[true, false].flatMap(t => M.steps(t).flatMap(s => [s.n, s.t]))]; for (const s of all) { assert.ok(!/[\u2013\u2014]/.test(s), s); assert.ok(!/\b0\d[\d ]{7,}|\b1[38]\d{2,}/.test(s.replace(/\b1[89]\d\d\b/g, "")), s); } });
 test("only the boards come with the town: what they open is fetched when one's pressed", () => {
-  assert.ok(!app.includes("inverloch-prime-menu")); assert.equal((signs.match(/inverloch-prime-menu\.mjs\?v=/g) || []).length, 1); assert.match(signs, /menu = \(\) => import\("\.\/inverloch-prime-menu\.mjs\?v=\d+"\)/); assert.ok(!/fetch\(|new Image|<img/.test(signs));
+  assert.ok(!app.includes("inverloch-prime-menu")); assert.equal((signs.match(/inverloch-prime-menu\.mjs\?v=/g) || []).length, 1); assert.match(signs, /menu = n => import\("\.\/inverloch-prime-menu\.mjs\?v=\d+" \+ \(n \? "&again=" \+ n : ""\)\)/); assert.match(signs, /menu\(missed\)\.then/); assert.ok(!/fetch\(|new Image|<img/.test(signs));
   assert.ok(/P\.wait\(body, "Loading/.test(signs), "a spinner while it comes"); assert.match(menu, /im\.loading = "lazy"/); assert.ok(!/<video|\.mp4/.test(signs + app.slice(app.indexOf("asset.installPrimeSigns"), app.indexOf("asset.installPrimeSigns") + 600)));
 });
 test("the video starts as it comes, and the town's quiet while it's on", () => {
