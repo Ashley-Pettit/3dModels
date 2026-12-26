@@ -21077,7 +21077,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=27" : "moorooka-shops.mjs?v=21", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=27" : "moorooka-shops.mjs?v=22", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -23590,7 +23590,7 @@ const handle = async (m, post) => {
         // (and Moorooka's, the same: its view is 60 degrees too, but nothing said so, so a tap off the middle walked you to a spot about a quarter too near it and turned the
         // view about a quarter less than the same tap does in Inverloch. Ash, 24 December 2026: "Apply the same pivot rules from Inverloch to moorooka")
         if (cfg.place === "moo" && !m.fov) m.fov = () => window.anCam?.fov || 60;
-        if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly, ...(inv ? { homes: s => T.sales?.homesOf?.(s) || null } : {}) }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
+        if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly, ...(inv || cfg.place === "moo" ? { homes: s => T.sales?.homesOf?.(s) || null } : {}) }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (eventsAsset && m.addParts) try { T.whatson = eventsAsset.installWhatsOn(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(), loading: () => !!exLoad, shut: () => { T.shops?.close(); T.sales?.close(); T.lands?.close(); T.bins?.close(); T.art?.close(); } }); } catch (e) { T.whatson = null; console.warn("Town model: what's on could not be added", e); }
         if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(), town: inv ? "Inverloch" : "Moorooka", bright: !inv,
           example: inv ? houseAsset && { go: () => T.startAt?.(houseAsset.FRONT) } : { link: townShareUrl("explore", { at: "-2059.1,-526.2,1.376,0.02" }, "inv") || "https://ashley-pettit.github.io/3dModels/inverloch/explore/?at=-2059.1,-526.2,1.376,0.02" } }); } catch (e) { T.sales = null; console.warn("Town model: the for sale signs could not be added", e); }
@@ -27950,6 +27950,10 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Places with a story", "14 of them, each with a Tap to read sign once you're near: the station and how Moorooka got its name, the US Army camp, the tram, St Brendan's, Honour Avenue, the arcade. This is the school's. Tap the sign for what happened here and where it's from. Go to has them too, nearest first, or type history", -140.5, 122.4, -2.953, 0.02],
+    ["What is each agent selling?", "Tap a real estate office, like Atlas here on School Road, and press What houses is Atlas Brisbane selling in Moorooka? You go up to Sky view with only their homes pinned. Tap a pin for its listing, and the \u00d7 on the bar puts it all back. Ray White on Tarragindi Road and REMAX on Currey Avenue do it too", -619.85, -1484.7, 2.964, 0.06],
+    ["Motorbikes you can ride", "Three of them, under Things to ride in Go to. This is the red sports bike, outside the motorbike showroom on the Magic Mile, and the quickest. Get on and it leans into the bends, and hold Boost from slow and the front wheel comes up", -822, -396.5, -0.352, -0.16],
+    ["The cruiser, across from the vet", "In a free bay of the chemist's car park: low, long and loud, and the easiest to ride", -174.6, -421.6, 1.603, -0.2],
+    ["The trail bike, at the dirt track", "On the grass at the top of the track in Muriel Avenue Park, by the skate park. It turns the sharpest and gets its front wheel up the highest. Take it round", -1134, 915.6, -2.56, -0.2],
     ["What's on", "A calendar on a post at the five places with something coming up, from Hey Moorooka's own list: free classes, a family fun day, archery, tai chi. Tap this one at the community centre for the dates. They're first in Go to as well, and a layer in Sky view", -491, 84.3, -1.98, 0.02],
     ["Bin night", "4,227 houses put their bins out the night before Council comes: Thursday for most of Moorooka, Monday for the streets by the railway, with the yellow or the green, whichever goes that week. Tap these to see when, then Put the bins out, and turn round to look along Kingwell Street", 418.5, -96.9, -1.94, -0.14],
     ["Houses off the footpath", "140 houses and sheds stood on the footpath or hard up against the kerb, a dozen of them out over the road. Their fronts are back behind the path now, and ten footpaths that stopped at a wall carry on past. Here, Sherley Street", -150, 111, -0.829, -0.06],
@@ -63375,7 +63379,12 @@ float anNoise(vec2 p) {
       cars: [MOO_RED6, MOO_GOLD_CAR,
         // Moorooka's potato hotrod and its T-rex (Ash, 27 November 2026: "Add the Dino's to moorooka, move the car for it into Woolworths
         // carpark"): in the car park on the Woolworths centre's far side from Beaudesert Road, in the aisle between the parked cars and the building. 20 seconds after you get in, the T-rex comes (townCar)
-        { x: -299.6, z: -398.8, h: 2.63, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, in the Woolworths car park. Get in if you dare" }],
+        { x: -299.6, z: -398.8, h: 2.63, hotrod: true, name: "The hotrod", what: "A potato hot rod with a blower and flames, in the Woolworths car park. Get in if you dare" },
+        // the motorbikes, Inverloch's three (Ash, 27 December 2026: "Add anything missing to moorooka prime"), each where you might find one: on the paving out the front of the Magic Mile's motorbike showroom,
+        // in a free bay of the chemist's car park across from the vet, nose out, and on the grass at the top of the dirt track in Muriel Avenue Park. They're nobody's: no make is copied
+        { x: -820.2, z: -401.4, h: 1.25, moto: "s", name: "Motorbike: the red sports bike", what: "On the Magic Mile, outside the motorbike showroom at 1019 Ipswich Road. The quickest of the three" },
+        { x: -179.3, z: -421.45, h: 1.793, moto: "c", name: "Motorbike: the blue cruiser", what: "In the chemist's car park, across Beaudesert Road from the vet. Low, long and loud" },
+        { x: -1131.5, z: 919.4, h: 0.12, moto: "t", name: "Motorbike: the yellow trail bike", what: "At the top of the dirt track in Muriel Avenue Park, by the skate park. The sharpest turner, and the one for the dirt" }],
       // (where the other golden helicopter stands, a different one each visit: open grass on Alexander Park's oval, the golden plane's and the one off Goburra
       // Street. It was 18 m beside any plane or helicopter, which could be right by a tree)
       roam: [[-208, 493], [11, -1576], [-1395, 1486]], possum: MOO_POSSUM, pigeon: MOO_PIGEON },  // (the bus drives itself now: townTraffic)

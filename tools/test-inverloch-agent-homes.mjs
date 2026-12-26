@@ -45,3 +45,10 @@ test("it's fetched when the question's pressed, with a spinner till then", () =>
   assert.deepEqual([...new Set([...mod.matchAll(/addEventListener\("(\w+)"/g)].map(q => q[1]))], ["click"]);
   const v = (src, f) => [...new Set([...src.matchAll(new RegExp(f.replace(".", "\\.") + "\\?v=(\\d+)", "g"))].map(q => q[1]))]; assert.deepEqual(v(app, "inverloch-shops.mjs"), v(text("town3d/moorooka-shops.mjs"), "inverloch-shops.mjs")); assert.equal(v(app, "inverloch-sales.mjs").length, 1);
 });
+// (Moorooka's offices, 27 December 2026: the same question, off its own list)
+test("Moorooka's offices ask it too, by the names their homes are listed under", async () => {
+  const M = await import("../town3d/moorooka-shops.mjs"), i = app.indexOf("  const MOO_FRONTS = ["), fronts = new Function(app.slice(i, app.indexOf("\n  ];", i)) + "\n  ];\nreturn MOO_FRONTS;")(), theirs = M.list(fronts).filter(s => /real estate/i.test(s.k || "")), homes = read(JSON.parse(text("town3d/moorooka-sales.json")));
+  assert.equal(theirs.length, 5); const has = n => homes.filter(h => h.agency === n).length; for (const [n, least] of [["Atlas Brisbane", 5], ["Ray White Moorooka", 1], ["REMAX HRG", 1]]) { assert.ok(theirs.some(s => s.n === n), `${n} has no office`); assert.ok(has(n) >= least, `${n}: ${has(n)} homes`); }
+  // (the biggest seller with an office in the model is one of them, and nobody's office is given another's homes)
+  for (const s of theirs) assert.ok(!s.sells || has(s.sells), s.n); assert.match(app, /inv \|\| cfg\.place === "moo" \? \{ homes: s => T\.sales\?\.homesOf\?\.\(s\) \|\| null \}/); assert.match(text("town3d/moorooka-shops.mjs"), /homes \? \{ homes \} : \{\}/);
+});

@@ -38,8 +38,8 @@ test("the car park's south side meets the club's concrete: its bays clear, the u
   for (const b of rows.flat()) for (const p of [...b.p, b.mid]) { assert.ok(!R.APRON.length || !inside(R.APRON, ...p), `a bay on the concrete at ${say(p)}`); for (const { small, room } of BOTH) if (b !== own) assert.ok(room(...p) > .25, `a bay at ${say(p)}: ${room(...p).toFixed(2)}${phone(small)}`); }
   // (the red flag's tied to the first of the kiosk's posts)
   for (const [x, z] of [...lot.posts, ...lot.trees]) for (const { small, room } of BOTH) assert.ok(room(x, z) > (x === -2447.9 ? .1 : .25), `the post or tree at ${x}, ${z}: ${room(x, z).toFixed(2)}${phone(small)}`);
-  // the trail bike stands clear of the posts, the trees and the sign about joining
-  const [x, z] = app.match(/\{ x: (-?[\d.]+), z: (-?[\d.]+), h: [-\d.]+, moto: "t"/).slice(1).map(Number), join = text("town3d/inverloch-landmarks.mjs").match(/Want to join the surf club\?".*?x: (-?[\d.]+), z: (-?[\d.]+)/).slice(1).map(Number); assert.ok(inside(R.APRON, x, z) && inside(R.APRON, ...join));
+  // the trail bike stands clear of the posts, the trees and the sign about joining (Inverloch's: Moorooka has one too, further up the file)
+  const [x, z] = app.slice(app.indexOf("    inv: { planes: [{")).match(/\{ x: (-?[\d.]+), z: (-?[\d.]+), h: [-\d.]+, moto: "t"/).slice(1).map(Number), join = text("town3d/inverloch-landmarks.mjs").match(/Want to join the surf club\?".*?x: (-?[\d.]+), z: (-?[\d.]+)/).slice(1).map(Number); assert.ok(inside(R.APRON, x, z) && inside(R.APRON, ...join));
   for (const { room } of BOTH) { assert.ok(room(x, z) > 1.1, `${room(x, z)}`); assert.ok(room(...join) > .3); } for (const p of [...lot.posts, ...lot.trees, join]) assert.ok(Math.hypot(p[0] - x, p[1] - z) > 1.3, say(p)); });
 
 test("its windows are between the floors and the roofs and don't overlap, and the garage's door is under the boards", () => {
