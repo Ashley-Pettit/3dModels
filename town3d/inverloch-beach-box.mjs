@@ -7,7 +7,7 @@
 // goes with them, and half a metre back, as the footpath's narrower here. No people, number plates, cameras or locks, and what's behind the doors isn't modelled.
 //
 // Not from it: no sign with the cafe's name shows from the street, so its name is on a plain board by the way in. The gallery's own name can't be read past the tree, so its board only says ART.
-import { clear, inside, line, paint } from "./inverloch-kit.mjs?v=11";
+import { clear, inside, line, paint } from "./inverloch-kit.mjs?v=12";
 
 // s: metres along the front from the corner by the lane, going south; o: metres out from it over the footpath
 const A = [-117.26, -263.31], U = [-.5512, .8344], N = [.8344, .5512];

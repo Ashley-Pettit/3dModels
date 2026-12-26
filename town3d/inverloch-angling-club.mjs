@@ -6,7 +6,7 @@
 // beside the deck; the town's own runs 5 m closer to the beach and stays, so there are the two, with the scrub between. The lettering's plain, drawn for this.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=11";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
 
 // the toilets, from the front's west end (the doors face south), and the deck: along the front, then the ramp's two runs down the west side
 export const LOO = [[959.7, -281.3], [969.4, -281.1], [969.5, -286.4], [959.9, -286.7]], UP = .45;

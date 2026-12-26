@@ -319,10 +319,15 @@ has broken three times. Before any change that touches Explore's input, loading 
   `[down x, down y, x and y when it went, width, most fingers down in the second before]` and `o` is anything else on the glass, `[x, y, width, ms it had been there]`: a hand on the bar at the bottom.
 - **26 December 2026: Escape Artist holds you still on purpose** (Inverloch, `town3d/escape-artist.mjs`): two seconds when you're caught, five at the start, by `F.numbTil`. The sticks' code isn't touched. It's only on for Ash, his testers and
   whoever comes by an invite to it, until he's played it on his iPhone: don't turn on `ESCAPE_ALL` before he says so. If a stick "drops" in the middle of a game of it, check the stick log for a cancel first: he may only have been caught.
+- **26 December 2026: Inverloch opens lighter on an iPhone.** Ash: "Moorooka and Inverloch are crashing on iPhones. We may need to detect the device on load and load the appropriate graphics setting". `window.anPhone` works out which iPhone it is as the page opens,
+  4 GB ones stay on Low, and the smaller ones have Inverloch's signs painted smaller. And each picture painted for the town is emptied once it's been sent to the graphics chip, as Moorooka's are. All of it is behind the loading screen: no listener, timer or fetch,
+  and nothing's sent, loaded or let go of once you're playing. **Not confirmed on his iPhone yet: if a stick drops in Inverloch and not in Moorooka, take `spent` out of `letGo` (in `townModelPair`) first.**
 - **26 December 2026: Moorooka opens light on a phone** ([#1707](https://github.com/Ashley-Pettit/3dModels/pull/1707)), because Safari was closing it as it opened. No listener, touch or page layout changed, and less goes on while you play: the
   signs' pictures used to go to the graphics chip one a frame as you walked, and now they're all there before you start. That does bring back part of #1194 (signs let go of once they're sent, and packed normals), but all behind the loading screen. The one new thing
   in play is `turnUp`: the shadows come on by themselves a few seconds in, only with nothing touching the screen, by the same switch Auto has used since 24 December. **Not confirmed on his iPhone yet: if a stick drops in Moorooka and not in Inverloch, take
   `turnUp` out first.**
+- **26 December 2026: the carnival's rides turn** (Inverloch, `T.carnival`, `town3d/inverloch-carnival-rides.mjs`). No listener, timer, fetch, picture or page change: about 0.1 ms, 30 times a second at most, only within 170 m of the reserve (the wheel 620 m), and all of it's sent behind
+  the loading screen. **Not confirmed on his iPhone yet: if a stick drops by the reserve and not elsewhere in Inverloch, take out the `installRides` line in `app.html` first.** The rides then stand there without what turns.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

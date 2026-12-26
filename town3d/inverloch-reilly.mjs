@@ -8,7 +8,7 @@
 // What doesn't show from the street isn't here: the backs are plain. The sign has no phone number or web address, and the pathology company's name is only words.
 //
 // Two measures: a metres north along the street, b metres east from the middle of it.
-import { clear, inside } from "./inverloch-kit.mjs?v=11";
+import { clear, inside } from "./inverloch-kit.mjs?v=12";
 
 export const P = (a, b) => [-143.8 + .1262 * a + .992 * b, -517.5 - .992 * a + .1262 * b];
 const rect = (a0, a1, b0, b1) => [P(a0, b0), P(a1, b0), P(a1, b1), P(a0, b1)], AX = [.1262, -.992], BX = [.992, .1262];

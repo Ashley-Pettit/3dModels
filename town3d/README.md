@@ -1005,9 +1005,9 @@ random ones respect the terrain."
 
 - **Both models now hand their cars over** the way Moorooka's does (`nearestCar`, `driveCar`), so the app's one
   `townCar` drives them with the same numbers and keys: walk up to any car, Enter. Up to twelve can be driven off.
-  - Inverloch (ai-forge `claude/drive-any-car`, `inverloch-model.js?v=15`): every standing car, and every car driving
+  - Inverloch (ai-forge `claude/drive-any-car`, `inverloch-model.js?v=23`): every standing car, and every car driving
     the streets (it stops driving itself). It also answers `solidAt`, so cars and planes now stop at buildings.
-  - Logan (ai-forge `claude/logan-drive`, `logan-model.js?v=31`): every car and bus drawn near you, at the kerbs
+  - Logan (ai-forge `claude/logan-drive`, `logan-model.js?v=45`): every car and bus drawn near you, at the kerbs
     across the city, in the council precinct and in the Browns Plains block. A bus drives as the app's bus does.
     Logan still has no `solidAt`: things pass through its buildings.
 - The app's own red car is no longer drawn in those two towns (the golden car and the bus stay).
@@ -1213,7 +1213,7 @@ violence." `TOWN_EMOTES` in `app.html`: Wave, Dance, Jump, Cheer, Spin, Bow and 
   wait on each other), and starts again elsewhere if stuck for 10 s. Each car sits on its four wheels like the car you drive
   (`lie()`'s method: the middle of four samples, tipped to the slope, eased), so they no longer sink into the road or float on
   a hill crest or dip.
-- **Inverloch's people** (`ai-forge` `inverloch3d/life.ts`, model `inverloch-model.js?v=17`): spots in the street are skipped
+- **Inverloch's people** (`ai-forge` `inverloch3d/life.ts`, model `inverloch-model.js?v=23`): spots in the street are skipped
   (`roads.clear`, 1.5 m clear of the carriageway; shoppers 2.3 to 3.3 m out from a main street's edge and clear of side streets).
 
 ## 6 Beaudesert Road's street, from Ash's photos (15 November 2026)
@@ -1361,8 +1361,8 @@ driving it, other players starting, and the ordinary weather view. Not checked o
 ## Calmer streets, and Explore's own settings (15 November 2026)
 
 - **No moving traffic in Moorooka or Inverloch** (Ash: "the cars are a bit dumb ... less is okay"). Both bundles are
-  patched: `moorooka-model.js?v=27` no longer calls `addTraffic` (parked cars and trains stay), and
-  `inverloch-model.js?v=19` makes its traffic with 0 cars (`s=0` in `addTraffic`; parked cars stay). When either model
+  patched: `moorooka-model.js?v=93` no longer calls `addTraffic` (parked cars and trains stay), and
+  `inverloch-model.js?v=23` makes its traffic with 0 cars (`s=0` in `addTraffic`; parked cars stay). When either model
   is rebuilt from ai-forge, make the same change in the source (Moorooka `addTraffic` in the life class; Inverloch's
   car count `Math.min(82, ...)`), or the moving cars come back.
 - **No people on Moorooka's roads** (Ash: "no people on roads"): the walkers' skip test also checks the road index
@@ -1551,8 +1551,8 @@ were not it.
   phone blur the moving 3D picture under it again each frame, and there are a dozen of them now (Share, Chat, Emote,
   the pencil were added today). Over a town model they're plain, a little more opaque (`--bs-scrim` .66).
 - **A little less resolution on phones**: the models' medium setting (what an iPhone gets) now draws at 1.3 times the
-  page size, down from 1.5: about a quarter fewer pixels to fill. Bundles patched (`moorooka-model.js?v=28`,
-  `inverloch-model.js?v=20`, `logan-model.js?v=37`); when a model is rebuilt from ai-forge, set `medium.pixelRatio` to
+  page size, down from 1.5: about a quarter fewer pixels to fill. Bundles patched (`moorooka-model.js?v=93`,
+  `inverloch-model.js?v=23`, `logan-model.js?v=45`); when a model is rebuilt from ai-forge, set `medium.pixelRatio` to
   1.3 in its quality table too.
 - **Street names** read the models' own labels from the page (a layout) only while the view is moving.
 
@@ -1782,7 +1782,7 @@ The Logan model raises houses out of the ground as they come within draw range (
 don't pop in. It started 70% of the way out, so on Low (1 km) every house from 700 m to 1 km stood half or less of its height:
 roofs lying on the grass, everywhere you looked from a plane or a hill. The rise now happens only in the last 6% of the range
 (`smoothstep(uRange * 0.94, uRange, ...)`), so almost every house you can see stands full height. Bundle patch only;
-`logan-model.js?v=39`. The ai-forge source (`src/features/logan3d/buildings.ts`) should get the same change.
+`logan-model.js?v=45`. The ai-forge source (`src/features/logan3d/buildings.ts`) should get the same change.
 
 ## Moorooka's shops, servos, locals, perks, letters and the possum mission (16 November 2026)
 
@@ -1867,7 +1867,7 @@ change my hairdo", Venky out the back of 10 Beaudesert Road ("Fix up this house"
   0.25), added by the app's ground function, so the golden car, the other cars you drive and people stand on it, not in it.
 - **Council building** (`townCouncil`): the precinct's buildings are solid to walk into too (`T.solid`, `T.solidWalk`; on foot you slide
   along a wall), and the entrance has two glass doors that slide apart as you come within 6 m, with the dark of the foyer behind.
-  The model's own static glass there is taken out (bundle patch, `logan-model.js?v=40`).
+  The model's own static glass there is taken out (bundle patch, `logan-model.js?v=45`).
 - **Traffic drives on the left** (it was on the right); the bus lets you off on the kerb side.
 - **The construction worker's button** sits above Sprint and Jump, twice the size, with ON/OFF on it.
 - **Pandy's cordial** lasts 10 minutes (she tops you up); **new clothes, hair and the chef no longer switch you to third person**.
@@ -3105,7 +3105,7 @@ Ash: "Remove the tree that goes through my balcony concept and the stairs that g
 Ash, on his iPhone: "See the issue with the pixelated wall here. Fix this and look for same issue on other buildings". The stepped band
 under a roof edge was the sun's shadow drawn too coarsely: on foot the shadow map (2048 pixels) covered 280 m, about 14 cm a pixel,
 so from a few metres away each step was 30 to 60 screen pixels tall, on every building. Patched in all three bundles
-(`moorooka-model.js?v=67` and the beta page's `moorooka-model-am.js`, `logan/logan-model.js?v=45`, `inverloch-model.js?v=22`; ai-forge's atmosphere `aimShadow` should get the
+(`moorooka-model.js?v=93` and the beta page's `moorooka-model-am.js`, `logan/logan-model.js?v=45`, `inverloch-model.js?v=23`; ai-forge's atmosphere `aimShadow` should get the
 same when the models are next built):
 
 - The smallest shadow area is 180 m across, not 280 (`clamp(e*.7, 90, 2400)`), and on foot in Moorooka and Inverloch it's aimed 40 m
@@ -3188,7 +3188,7 @@ Moorooka 545 MB to 333 MB; Inverloch's graphics memory 287 MB to 213 MB.
 - **No weather scene behind Moorooka and Logan.** This site has no news or weather, so Inverloch's town centre (the weather's view of
   the Rotary clock) isn't built when another town opens (`NO_NEWS && BS.exploreOnly !== "inv"` round its block in `bsBuild`). bsLite
   used to hide it after, but its lists stayed in memory: about 50 MB.
-- **Moorooka's detailed houses on demand** (`moorooka-model.js?v=68`, patched in the bundle; ai-forge's `Z_` should get the same). Each
+- **Moorooka's detailed houses on demand** (`moorooka-model.js?v=93`, patched in the bundle; ai-forge's `Z_` should get the same). Each
   420 m block had its detailed houses built at load, about 180 MB, though only the blocks within 380 m of you are ever drawn (and only
   then let go of by `anFreeCpu`). Now only the plain houses are built at load, plus the detailed ones near where you start; the next
   block's are built when you're within 630 m of it, 24 houses a frame, and its plain houses stand in until they're ready.
@@ -4428,7 +4428,7 @@ Ash, in Free view over the highway at Cashin Street: "Fix bass highway, cars on 
   (flag 4). They were 9.5 m two-way roads 7 to 9 m apart, so they overlapped, the short ones at the junctions kept a centre line,
   and the traffic, the GPS and Drive me there used both ways of both. The six splitter-island pieces at the roundabout north-east of
   town are one-way too, at the width they had (the model already lays each as a lane).
-- **`inverloch-model-v78-13cee243.js?v=6`**, patched by hand as with #1177: no kerb-parked cars on a highway (class 0) or a one-way
+- **`inverloch-model-v78-13cee243.js?v=34`**, patched by hand as with #1177: no kerb-parked cars on a highway (class 0) or a one-way
   carriageway (`addParkedCars`; the random draws are unchanged, so every other street keeps its cars). The same change is in ai-forge
   `src/features/inverloch3d/life.ts` for the next build.
 
@@ -4438,7 +4438,7 @@ Ash: "remove the red pole underneath the esp hotel". It was the model's own red 
 Esplanade Hotel to MK Thai. It's level, from the low end's ground, and the new fronts' verandah follows the ground up, so at the hotel's
 end it hung out below the sign.
 
-- **`inverloch-model-v78-13cee243.js?v=8`**, patched by hand in `nf` (the function that raises each building; rebuilding from source
+- **`inverloch-model-v78-13cee243.js?v=34`**, patched by hand in `nf` (the function that raises each building; rebuilding from source
   loses it, so put it back): the building whose middle is within 2 m of -114.8, -309.2 gets no awning, and its posts go up 3.3 m from
   the ground where each stands, to meet the verandah. Every other shop keeps its awning.
 
@@ -4574,7 +4574,7 @@ street, with each name on it twice (three times with the hanging sign), and red 
 Ash, at Inlet Fish & Chips: "Move signs up, fix flashing red roof". The model's own red awning still ran under the new verandahs along
 A'Beckett Street's north side (6-8, Inlet Fish & Chips, Inverloch Palace, Stockdale & Leggo), as it did on Ramsey Boulevard until 16 December.
 
-- **`inverloch-model-v78-13cee243.js?v=9`**, patched by hand in `nf` beside the Ramsey one (rebuilding from source loses it, so put it
+- **`inverloch-model-v78-13cee243.js?v=34`**, patched by hand in `nf` beside the Ramsey one (rebuilding from source loses it, so put it
   back): the building whose middle is within 2 m of -75.86, -364.66 gets no awning either, and its posts go up 3.3 m to meet the verandah.
 
 ### Grass out to 200 m (20 December 2026)
@@ -6425,7 +6425,7 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 - **Heights.** The land falls 0.9 m across the Post Office's block in the model. The asphalt outside its door is built up to meet the slab (`apron`), and stops where it meets the ground, so the estate lays nothing under it
   (`"."` in `PAINT`). `floorAt` tells the walker about it, the slab at the door, the path under the verandah and the step under the post boxes (through `T.deckAt`). `FLOOR` and `VERANDAH` are the model's own heights: look at them
   again if its land ever changes there.
-- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, L.A. Auto's doors have the colours of their painting but not the painting, and the posters are made up. No number plates,
+- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, and the posters are made up. L.A. Auto's doors had only the colours of their painting until 26 December 2026; the painting is in `inverloch-la-auto.mjs` now (see the end). No number plates,
   and nobody who was walking past. None of the photos is in the repo.
 - **Guesses:** the backs, L.A. Auto's far side, and what's in the yard behind the white fence (the orange digger is in the photos, but just where it stands isn't measured).
 - **Kept light:** three pieces to draw and about 7,400 triangles, with one 1024 px picture (768 on a phone) for every sign, window, brick and leaf. Nothing loads after the town opens, and nothing listens or changes as you walk.
@@ -7970,3 +7970,124 @@ garden is a metre short.
 
 **Left out.** The phone number, web address and pathology company's emblem (its name is plain words), house numbers, cars
 and plates. The danger boards say only DANGER, KEEP OUT.
+
+## Inverloch: L.A. Auto's painted doors, its lane and Topwater Marine (26 December 2026)
+
+`town3d/inverloch-la-auto.mjs`, from five photos Rod took at 66 Dixon Street. None of them is in the repo. The workshop is still
+`inverloch-post-office.mjs`'s; this adds what his photos show.
+
+- **The painted doors:** an outback scene across both doors, a cream ute, a red sedan and a white beetle on red earth under a
+  blue sky, with three gum trees. It's a drawing of its own, not the photo. The small door has its plate, green box and handle.
+- **The front's clear:** the two parked cars that stood in front of the doors are gone (none are there in the photos). The
+  purple one by the fence and the wagon by the window stay.
+- **The lane:** a tan panel, a chain wire double gate with three strands over it, and the grey iron fence, tall by the gate and
+  lower to the street, with bark and bushes in front. Behind the gate are old window frames, a lean-to, two bins, the white four-wheel
+  drive with a canopy and its spare wheel, and a yellow hatchback. The gate's shut, and those two can't be driven.
+- **Topwater Marine, number 64:** `invDixonWorkshop64` in `app.html` still draws the walls, now in brown brick with a dark door. This
+  file puts on the ribbed sides, dark blue gable, downpipe, air conditioner, aerial, and its sign on the wall instead of on posts.
+
+**How good it is.** The painting is within about 10 cm of where it is on the doors. The gate, fence and lane were placed by eye
+against the workshop's corner, so allow half a metre.
+
+**What it costs.** The painting takes the list's second signs picture from 1024 to 1152 rows (about 1.4 MB on High, less on a phone); the list's test allows
+that now.
+
+**Guesses.** The marine's far side and roof, the lane past the yellow car, and how far the fence goes back.
+
+**Left out.** Phone numbers, web addresses, the outboard maker's badge (its name is plain words), number plates.
+
+## Inverloch: Dirty Three Wines, 64 Cashin Street (26 December 2026)
+
+`town3d/inverloch-dirty-three.mjs`, from eight photos Rod took on 26 December 2026. None of them is in the repo. The model
+had a plain white shed on a patch of gravel here. Now there's:
+
+- **The street front:** chain-wire fence and gates, the garden bed of grey-green shrubs and golden grasses, the two tall
+  black signs back to back, the low sign with the opening hours, and the red letterbox.
+- **The cellar door:** the long low shed, black to the street and white down the side, with its glass doors, the window and
+  its black awning, black and pale sails on black posts, lamps, cask tables, stools, pots and the OPEN board.
+- **The yard:** dark gravel, and along the north fence racks of barrels, half-barrel tubs of shrubs, a stack of fruit crates
+  and old barrel hoops hung on the posts. Pallets and a white bin stand by the front, tanks and more bins at the back.
+- **Next door:** the brown brick office on the front of the big white shed over the fence.
+
+The gates were shut when Rod was there. They stand open here so you can walk in, down the terrace and through to the back.
+
+**How good it is.** All eight photos were lined up together. Along the fence and across the yard things are good to about
+30 cm against each other and heights to about 10 cm; the whole lot could be a metre or two out across the street. The tall
+signs are about 20 cm higher than in the photos, to clear the fence's top rail.
+
+**Guesses.** The shed's far end and south side, its two far windows, everything past the terrace (tanks, bins, how far back
+the yard goes), and the back of the office next door.
+
+**Left out.** The phone number and web address, the winery's own lettering (its name is in plain words), the ute parked in
+front, and the sign on the south neighbour's fence.
+
+## Inverloch: the Family Carnival at the Recreation Reserve (26 December 2026)
+
+`town3d/inverloch-carnival.mjs` is what stands still and `town3d/inverloch-carnival-rides.mjs` is what turns, from 98 photos Rod took on 26 December 2026 as it was being set up. None of them is in the repo.
+That side of the reserve was bare grass.
+
+- **The rides:** the big wheel, the teacups, the dodgems, the bungee trampolines, Go Gator, Crazy Wave, The Kraken and the Sizzler. They all go round but the bungee. They're to look at, not to ride.
+- **Down the oval side:** Laughing Clowns, the Family Fun Game and the Toy Factory with their flaps up, the ticket van, and coffee and donuts. Feather flags, Australian flags, bunting, yellow and silver barriers.
+- **There all year:** the black fence along Reilly Street with its gate open, five trees in front of it, the gravel round the oval and up to the car park behind the scout hall, and the crushed rock by the netball courts.
+- **It packs up by itself.** `SEASON` is 26 December 2026 to 26 January 2027, the dates on the What's on calendar, by Inverloch's clock and looked at once as the town opens. After that its pictures and the rides aren't made at all, only what's
+  there all year. For another summer change `SEASON`, that one line. `globalThis.anCarnival = true` (or `false`) before the page loads shows it (or doesn't) on any day.
+- **How it was measured.** 38 of the photos were lined up together (2.7 pixels out in 2,000), so each ride is within about 80 cm of where it stood. Heights came off them too. The rides' steel threw the phone's compass out by up to 20 degrees.
+- **Each ride has a measure of its own** (`WHEEL`, `CUPS` and so on: `F(u, v)`, u along its front, v out towards you), and stands level at the height `levels` gives it. The land here falls 2 m and more from the scout hall to the courts, more steeply than in life, so
+  skirts hang lower on the downhill side.
+- **What turns** is 18 shapes drawn as many times as they're needed (22,300 triangles, 17,800 on a phone), in the townspeople's own material, so there's no new shader and no picture. Where everything is comes from the clock alone, so everyone in town sees the same moment.
+  It's worked out at most 30 times a second and only within 170 m (the wheel, which shows over the roofs, within 620 m), which takes about 0.1 ms. No listener, timer or fetch. It's all drawn once behind the loading screen.
+- **Nothing goes through anything:** the Kraken's arms lift over its hut and sign, the Sizzler's cars clear their deck and fence, and the dodgems keep apart. `tools/test-inverloch-carnival.mjs` runs them for four minutes against everything that stands still. If you move
+  a ride or change its size, run that first.
+- **What it costs:** about 17,700 triangles that stand still (14,800 on a phone) with no new draws, 0.8 MB for what turns, and 128 more rows on the second signs picture. The list's limits went from 416,000 to 434,000 triangles and from 1,152 rows to 1,280.
+- **The What's on calendar** for the reserve stood where the vans are. It's just inside the gate now, and Go to puts you at the gate.
+
+**Guesses.** The Sizzler is 3 m further north than it was, as the netball courts are a little nearer here. How fast each ride goes and which way, how high the Kraken's arms lift, the back of the Go Gator's track, the backs of the vans, the lattice under the dodgems' roof, and
+where a few of the flags stood. The trees are 4 m nearer the fence than they are, because the town has a footpath where the real street has grass.
+
+**Left out.** The cartoon characters painted on the real rides and signs (these are plain pictures of ours), the operators' names and phone numbers, prices, the safety notices' words, the crew's trucks and caravans, the tarps and cones, and visitors.
+
+## Which iPhone it is, and Inverloch lighter on one (26 December 2026)
+
+Ash: "Moorooka and Inverloch are crashing on iPhones. We may need to detect the device on load and load the appropriate graphics setting". Moorooka's half is "Moorooka opens light on a phone", above. This is Inverloch's, and the detecting.
+The crash notes had it closing twice that night on an iPhone with its graphics fixed on High, 6 and 25 seconds in, with no error: the page ran out of memory. Safari may close a page from about 1.5 GB, and it counts what the graphics chip holds.
+On a simulated iPhone 17, by Apple's own count (`tools/memory/README.md`), page and graphics together, 15 s after you're in (the middle of what each was opened):
+
+| | before | now |
+|---|---:|---:|
+| Auto, the 15 Pro and later | 1,160 MB | 1,100 MB |
+| fixed on High | 1,220 | 1,180 |
+| Auto, a `middle` one | 1,160 | 1,110 |
+| Auto, an `older` one, on Low | 1,160 | 1,060 |
+
+**It leaves the pictures on the graphics chip out**, as a Mac keeps those somewhere else, and a real phone counts them. By what's sent, those are 224 MB before, and 156, 125 and 109 now on a `newer`, `middle` and `older` one. So it's 10 to 15% lighter in all. It helps. It isn't half, as Moorooka's was.
+
+**Which iPhone.** Safari won't say how much memory a phone has. `window.anPhone` works it out as the page opens, from the size of the screen and whether it can play AV1 video, which only the 15 Pro and later can. It's read once: no fetch, timer or listener.
+`?phone=older` (or `middle`, `newer`) on a town's address shows what another one gets, on anything. The crash note has it as `ph`.
+
+| | which | Inverloch's signs painted at | Auto goes to |
+|---|---|---:|---|
+| `newer` | the 15 Pro and everything since (8 GB or more) | 75% each way | Medium |
+| `middle` | 14 Pro, 14 Plus, 15, 12 and 13 Pro Max (6 GB) | 60% | Medium |
+| `older` | the rest (4 GB or less, and the 14, whose screen is a 13's) | 50% | Low, in every town |
+
+An iPad, an Android phone and a computer get what they always did. A level fixed in Settings is kept, whatever the phone: Settings says when it's more than Auto would use. A crash still doesn't lower anything (Ash, 14 December: "A crash shouldn't decrease graphics").
+
+**What makes it lighter**
+
+- **Smaller signs** (`lighter` in `townModelPair`), made smaller as each is handed over. A name over a shop is painted at 150 to 200 pixels to the metre and has some to spare. A wall or a shopfront painted at 40 hasn't, so `fine` works out which it is and `least` stops it
+  going under 80 (60 on `middle`, 50 on `older`). Moorooka's are painted small to start with, in `townShops`, and Logan has none.
+- **Each picture is emptied once it's been sent** (`letGo`), as Moorooka's are, but only after the whole batch has gone: two pieces that come together can have the one picture on them, and the second came up blank. If they lay it on the same way they share
+  the one copy on the graphics chip too (the main street's shop signs, 12 MB).
+- **The weather's own Inverloch, under the town, has its pictures painted in the page** (`anOnce`). There are 36 MB of them, they stay, and an iPhone held each three times over. Nothing's let go of there: that was #1183, which came out on 14 December.
+- **Two loops made 3 GB of short lists between them for nothing** as Rod's places were built: each surface held up against every one laid after it, and every kerb in town against each of them. They look at what's near first now. That step takes 2.7 s, not 3.8,
+  and what's laid is the same.
+
+**Keep in mind**
+
+- **A picture that the next town uses again has to say so** (`townKept(picture)`, or `kept = true`), or it's blank the second time the town opens. If one's missed the console says "a picture was emptied once it had been sent, and is handed over again".
+- **What's left is spread out**, and it's in use: 450 MB of ordinary page memory, 135 of number lists (30 of them kept by `join-parts.mjs` in case a joined piece moves), 120 of compiled code, and 250 of shapes on the graphics chip. What would bring it down a lot more is
+  leaving some far-off places out on the older iPhones: 25 of them came to about 290 MB in Safari's engine on Linux. That's Ash's call.
+- **Small pieces cost more than they look.** An iPhone rounds each list on the graphics chip up to 16 KB: 5,200 of them, 195 MB, take 253. One list for each small shape, not three or four, would save about 19 MB, for a change to the model. Not done.
+- **Tried, and no use:** gathering the model's shapes in tight lists of numbers rather than plain ones (the same peak), and prompting the engine to clear up (a frame that comes and goes, big lists made and dropped): it does it by itself within 10 s, and gets no lower.
+- The town's the same: every triangle was compared with the version before, at phone size on Medium and on a computer on High.
+- Tests: `tools/test-inverloch-which-iphone.mjs` (every iPhone's size, what a sign comes to, what Settings says) and `tools/test-inverloch-lighter-load.mjs`.
