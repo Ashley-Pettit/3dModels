@@ -16,8 +16,10 @@ const SIZES = [['6.3in', 402, 874], ['6.9in', 440, 956]];
   for (const [tag, w, h] of SIZES) {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' });
-    await c.route(/shiftr|emqx|ntfy\.sh|nostr|relay\./, r => r.abort());  // no multiplayer or usage notes from a test
-    await c.addInitScript(() => { try { localStorage.setItem('an-player', 'Mate'); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', 'offered'); } catch {} });
+    await c.route(/shiftr|emqx|ntfy\.sh|nostr|relay\.|workers\.dev/, r => r.abort());  // no multiplayer or usage notes from a test
+    await c.routeWebSocket(/.*/, () => {});  // (the relays are web sockets, which route() above doesn't see: a real player turned up in a picture, 27 December 2026)
+    // (testers are Tom: CLAUDE.md. an-eo-seen: no New tag on Layers)
+    await c.addInitScript(() => { try { localStorage.setItem('an-player', 'Tom'); localStorage.setItem('an-player-asked', '1'); localStorage.setItem('an-tut', 'offered'); localStorage.setItem('an-eo-seen', '1'); } catch {} });
     const p = await c.newPage(); p.setDefaultTimeout(180000);
     p.on('pageerror', e => report.errors.push(`${tag}: ${e.message}`));
     p.on('response', r => { const u = r.url(); if (u.startsWith(base) && r.status() >= 400) report.missing.push(`${r.status()} ${u.slice(base.length)}`); });
@@ -25,16 +27,24 @@ const SIZES = [['6.3in', 402, 874], ['6.9in', 440, 956]];
     for (let i = 0, ok = 0; i < 480 && ok < 4; i++) { await p.waitForTimeout(500); ok = (!(await p.locator('.ex-load').count()) && await p.evaluate(() => !!(window.BS && BS.town?.model))) ? ok + 1 : 0; }
     for (let i = 0; i < 8; i++) { await p.evaluate(() => document.querySelector('.bs-askwrap .skip')?.click()); await p.waitForTimeout(300); }
     await p.waitForTimeout(8000);
-    const shot = async name => { await p.waitForTimeout(6000); const f = path.join(out, `${tag}-${name}.png`); await p.screenshot({ path: f }); console.log('saved', f); };
+    const shot = async (name, wait = 6000) => { await p.waitForTimeout(wait); const f = path.join(out, `${tag}-${name}.png`); await p.screenshot({ path: f }); console.log('saved', f); };
     await shot('1-aerial');
-    // (Norman Road is left out until its houses no longer rest on Street View: see the listing's rejection risks)
-    const go = (key, up = 0, pitch = null) => p.evaluate(([key, up, pitch]) => { const F = BS.fly, s = BS.W?.[key]; if (!F || !s) return false;
-      F.pos.set(s.pos[0], s.pos[1] + up, s.pos[2]); F.yaw = s.yaw; F.pitch = pitch ?? s.pitch; return true; }, [key, up, pitch]);
-    // eye level by the clock on A'Beckett Street, then walking from there, then up above the town centre
-    if (await go('invSpot')) await shot('2-clock');
-    await p.evaluate(() => { if (!BS.town.walk) BS.fly.hot?.f?.(); }); await shot('3-walking');
-    await p.evaluate(() => { if (BS.town.walk) BS.fly.hot?.f?.(); }); await p.waitForTimeout(4000);
-    if (await go('invSpot', 160, -0.55)) await shot('4-town-centre');
+    // (Norman Road is left out until its houses no longer rest on Street View: see the listing's rejection risks. So is the
+    // carnival, which goes home on 26 January.) On foot at a spot from New to check in app.html: x, z, yaw, pitch
+    const stand = async (x, z, yaw, pitch) => { const at = () => p.evaluate(([x, z, yaw, pitch]) => { const F = BS.fly;
+      if (!BS.town.walk) F.hot?.f?.(); F.pos.set(x, (F.heightAt?.(x, z) ?? F.pos.y - 1.7) + 1.7, z); F.yaw = yaw; F.pitch = pitch; }, [x, z, yaw, pitch]);
+      await at(); await p.waitForTimeout(4000); await at(); };
+    await stand(-183.5, -348.3, -0.574, 0.02); await shot('2-clock');
+    // then into the car parked beside you, and down A'Beckett Street towards the bakery by itself
+    await p.getByText('Get in the car', { exact: true }).click(); await p.waitForTimeout(3000);
+    await p.evaluate(() => BS.town.car.driveTo(-75, -341));
+    await p.waitForFunction(() => BS.fly.pos.x > -158 && BS.fly.pos.x < -110, null, { timeout: 120000, polling: 200 }); await shot('3-driving', 0);
+    await p.evaluate(() => BS.town.car.enter()); await p.waitForTimeout(2000);
+    // the Qantassaurus wanders about by the shell museum, so go to where he is and look at him
+    await stand(-70.27, -279.35, 2.2, -0.1); await p.waitForFunction(() => { const t = document.querySelector('.bs-arlo-tag'); return t && !t.hidden; }, null, { timeout: 60000 }).catch(() => {});
+    await p.evaluate(() => { const F = BS.fly, q = BS.town.qanty.pet, x = q.x + 3, z = q.z - 2.1; F.pos.set(x, (F.heightAt?.(x, z) ?? F.pos.y - 1.7) + 1.7, z); F.yaw = Math.atan2(x - q.x, z - q.z); F.pitch = -0.16; });
+    await shot('4-qantassaurus', 1500);
+    await stand(-2380, 1125, 0.611, 0.02); await shot('5-surf-beach');
     report[tag] = await p.evaluate(() => ({ app: window.EXPLORE_APP, build: window.EXPLORE_APP_BUILD, chatButton: getComputedStyle(document.getElementById('bsChatBtn') || document.body).display,
       version: document.querySelector('meta[name="an-commit"]')?.content }));
     await c.close();
