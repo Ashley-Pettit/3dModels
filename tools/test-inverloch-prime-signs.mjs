@@ -45,6 +45,11 @@ test("the bikes are where the town parks them, and the animals say where to stan
   assert.equal(M.toFun(T, F, () => ({})), true); assert.deepEqual(went, [[roo.stand.x, roo.stand.z, roo.stand.yaw, F.pitch]]);
   // if somebody else is being it, or it's switched off, you stay where you are. The same for a bike that isn't there
   assert.equal(M.toFun({ ...T, car: { ridesNow: () => new Map([[roo, { x: 900, z: 900, h: 0 }]]), bring() {} } }, F, () => ({})), false); for (const id of ["kangaroo", "dolphin", "seagull", "sports-bike", "cruiser", "trail-bike"]) assert.equal(M.toFun({ ...T, car: { ridesNow: () => new Map(), bring() {} } }, M.FUN.find(f => f.id === id), () => ({})), false, id); assert.equal(went.length, 1);
+  // the trail bike's between two parked cars: you're put where it's nearer to you than either, or the button would be Get in the car. The same if another ride's been left beside it
+  const cars = [{ x: -2428.3, z: 1024 }, { x: -2438.6, z: 1024.8 }], bike = { x: -2433.5, z: 1025.5, h: -3.06 }, off = (p, q) => Math.hypot(p.x - q[0], p.z - q[1]), G = M.FUN.find(f => f.id === "trail-bike");
+  const lot = { standAt: (...q) => went.push(q), model: { nearestCar: (x, z, r) => cars.map(c => [Math.hypot(c.x - x, c.z - z), c]).filter(c => c[0] < r).sort((a, b) => a[0] - b[0])[0]?.[1] || null }, car: { ridesNow: () => new Map([[{ name: "Motorbike: the yellow trail bike" }, bike]]) } };
+  assert.equal(M.toFun(lot, G, () => ({})), true); for (const c of cars) assert.ok(off(c, went.at(-1)) > off(bike, went.at(-1)) + .3, went.at(-1).join());
+  const left = { x: went.at(-1)[0] - 1, z: went.at(-1)[1], h: 0 }; lot.car.ridesNow = () => new Map([[{ name: "Motorbike: the blue cruiser" }, left], [{ name: "Motorbike: the yellow trail bike" }, { ...bike }]]); assert.equal(M.toFun(lot, G, () => ({})), true); assert.ok(off(left, went.at(-1)) > off(bike, went.at(-1)) + .3, went.at(-1).join());
 });
 test("you're put beside a thing, looking at it, and round the other side if there's a wall in the way", () => {
   const p = { x: 10, z: 20 }, [x, z, yaw] = M.beside(p, 4, .7); assert.ok(Math.abs(Math.hypot(x - 10, z - 20) - 4) < 1e-9); assert.ok(Math.abs(-Math.sin(yaw) - (10 - x) / 4) < 1e-9 && Math.abs(-Math.cos(yaw) - (20 - z) / 4) < 1e-9, "looking at it");
