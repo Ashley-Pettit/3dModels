@@ -18,7 +18,7 @@ export const PLACES = {  // x and z are where its calendar stands, in the town's
   glade: { n: "The Glade", a: "The Esplanade", x: 10.2, z: -204.2, look: [15.4, -195.6, .543] },
   env: { n: "Bunurong Environment Centre", a: "1 Ramsey Boulevard", x: -80, z: -281, look: [-74, -288.5, 2.467] },
   hub: { n: "Inverloch Library and the Hub", a: "16 A'Beckett Street", x: -214.5, z: -374.2, look: [-207.5, -366.5, .738] },
-  reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -189.1, z: -529.4, look: [-181.5, -524.5, .997] },
+  reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -163.2, z: -517.6, look: [-154.3, -515.3, 1.318] },  // (just in the gate, clear of the carnival's rides: inverloch-carnival.mjs)
   bowls: { n: "Inverloch Bowls Club", a: "20 The Esplanade", x: 170.5, z: -133.5, look: [163.5, -126, -.751] },
   rotary: { n: "Rotary Centenary Park", a: "Ramsey Boulevard", x: -651, z: 233, look: [-645, 241, .644] },
   angling: { n: "Anderson Inlet Angling Club", a: "88 The Esplanade", x: 1010, z: -289, look: [1016.5, -296, 2.393] },
