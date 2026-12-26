@@ -37,9 +37,9 @@ test("each has a way in, and no kerb across it", () => {
 
 test("nobody stands in a car park", () => { for (const l of LOTS) for (const b of l.rows.flatMap(r => bays(r))) assert.ok(noPeople(...b.mid), l.name); });
 
-test("the surf beach's, drawn from Street View: 34 bays, the accessible one kept free, and nothing standing in a bay or on the way through", () => {
-  const l = LOTS.find(l => l.name === "Surf beach"), all = l.rows.flatMap(r => bays(r)); assert.equal(all.length, 34);
-  const [ax, az] = l.accessible[0], own = all.filter(b => insideRing(b.p, ax, az)); assert.equal(own.length, 1); assert.ok(!own[0].full);
+test("the surf beach's, off Street View, the aerial photo and Rod's photos: 37 bays, the accessible ones kept free, and nothing standing in a bay or on the way through", () => {
+  const l = LOTS.find(l => l.name === "Surf beach"), all = l.rows.flatMap(r => bays(r)); assert.equal(all.length, 37); assert.equal(l.accessible.length, 2);
+  for (const [ax, az] of l.accessible) { const own = all.filter(b => insideRing(b.p, ax, az)); assert.equal(own.length, 1); assert.ok(!own[0].full); }
   for (const [x, z] of [...l.posts, ...l.trees, ...l.things.map(t => t.slice(1))]) assert.ok(!all.some(b => insideRing(b.p, x, z)), `${x}, ${z}`);
   for (const [x, z] of [...l.posts, ...l.trees]) if (x < -2400) assert.ok(!insideRing(plain(l), x, z), `${x}, ${z} is on the asphalt`);
   const { open } = roundRing(l.ring); assert.ok(open.includes(true) && open.includes(2) && open.includes(false));
