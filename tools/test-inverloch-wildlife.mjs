@@ -32,8 +32,8 @@ test("the van has the logo on both front doors and a back door, 2 cm clear of it
   assert.deepEqual(fights(van.filter(q => !q.unlit), { least: .002 }).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); });
 
 test("no two of her surfaces share a spot, and flicker", () => {
-  const flat = (k, matrix) => { const p = PIECES[k]().part({ map: art }), by = A => Float32Array.from([...p.indices].flatMap(i => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]])); return { positions: by(p.positions), colors: by(p.colors), map: p.map, matrix }; }, M = pose(R, 40);
-  assert.deepEqual(fights(ORDER.map((k, i) => flat(k, M[i])).filter((_, i) => !gone(M[i])), { least: .0002 }).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); });
+  const flat = (k, matrix) => { const p = PIECES[k]().part({ map: art }), by = A => Float32Array.from([...p.indices].flatMap(i => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]])); return { positions: by(p.positions), colors: by(p.colors), map: p.map, matrix }; }, at = R.root(40);
+  for (const M of [pose(R, 40), pose(W.standing(R, at.x, at.z, .9, 0), 40)]) assert.deepEqual(fights(ORDER.map((k, i) => flat(k, M[i])).filter((_, i) => !gone(M[i])), { least: .0002 }).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); });
 
 test("it's parked on the grass, off every road and path, by the track to the beach", () => {
   const roads = town.roads.map(r => ({ half: r[3] / 20, line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) }));

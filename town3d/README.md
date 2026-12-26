@@ -7396,12 +7396,12 @@ Tests: `tools/test-inverloch-prime-signs.mjs`.
 
 Ash: "I want to be able to talk to Linda, she should provide factual information about buneroung wildlife. She should not give contact details other than a website".
 
-- **Tap her** within 11 m (`NEAR`) and she stops, turns to you and asks what you'd like to know; from further off a tap walks you up to her. There are sixteen questions, each with a short answer and where it's from. The view turns to her, and on a phone tips down a
+- **Tap her** within 11 m (`NEAR`) and she stops, turns to you and asks what you'd like to know; from further off a tap walks you up to her, she waits for you, and the chat starts when you get there. There are sixteen questions, each with a short answer and where it's from. The view turns to her, and on a phone tips down a
   little, so she's in the space over the card; it's put back when you've finished.
 - **Three files.** `inverloch-linda.mjs` comes with the town: the taps, and an empty card with a spinner. `inverloch-linda-says.mjs` is what she knows, fetched the first time you talk to her. `inverloch-wildlife.mjs` is Linda herself: `T.wildlife.hold(true)` stops her
   (`standing`, a pose with both feet down, eased in and out by `between`) and `hold(false)` sends her on her way. Only you see her stop. She goes on from where she'd got to, a third quicker, till she's back where everyone else sees her.
 - **What she can say:** only what's on the pages below, read on 26 December 2026, in our own words. She gives Bunurong Wildlife Care's website and no other way to get in touch: no phone numbers, emails or addresses, and where a fact is from is a name, not a link. A test
-  checks that, and that each question is in this list. She's a real person, so don't have her say things about herself.
+  checks that, and that each question is in this list. She speaks for Bunurong Wildlife Care there, so don't have her say anything about herself.
 
 | What you can ask | Where the answer's from |
 |---|---|

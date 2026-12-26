@@ -12714,6 +12714,9 @@ const handle = async (m, post) => {
       // as E can get you in; and once you're that near, a click on it gets you in (Ash, 3 December 2026)
       const vh = T.car?.pickRay?.(cam, [dx / dl, dy / dl, dz / dl]);
       if (T.signs?.tap(sx, sy, vh?.t)) return;  // the vet's sign: write a new joke on it
+      // Linda, ahead of her van, as she's often at its back doors (unless the van's in front of her): you walk up to her, and talk when you're there
+      const her = T.linda?.tap(cam, [dx / dl, dy / dl, dz / dl], Math.min(hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, vh ? vh.t + 1.2 : Infinity));
+      if (her) { for (const q of [T.shops, T.sales, T.lands, T.bins]) q?.close(); F.goTo = { x: her.go.x, z: her.go.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(her.go.x, her.go.z); return; }
       // (with a mouse, a car you're near enough to get into counts only when the click is on it, not just beside or above it: else you walk)
       const off = (c, x, z) => mouse && Math.hypot(x - F.pos.x, z - F.pos.z) < 5.6 && T.car?.clickOn?.(c, x, z, sx, sy) === false;
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
@@ -12726,7 +12729,7 @@ const handle = async (m, post) => {
         if (od < (th.type === "car" ? 5 : stop + 0.6)) { if (th.type === "car") { T.car?.clickCar?.(null, th.x, th.z, !mouse); } return; }  // (a car near enough to get into: the second click or tap gets you in)
         hit = { x: th.x - ox / od * stop, z: th.z - oz / od * stop }; T.shops?.close(); T.sales?.close(); T.lands?.close(); T.bins?.close(); }
       // a shop under the click: its card comes up if you're close to it, or you walk up to it if you're not (inverloch-shops.mjs). Any other click puts the card away
-      else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop), land = sale ? (T.lands?.close(), null) : T.linda?.tap(cam, way, stop) || T.prime?.tap(cam, way, stop) || T.lands?.tap(cam, way, stop), bin = sale || land ? (T.bins?.close(), null) : T.bins?.tap(cam, way, stop); if (sale || land || bin) T.shops?.close();  // (a for sale sign, a landmark and a wheelie bin, the same)
+      else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop), land = sale ? (T.lands?.close(), null) : T.prime?.tap(cam, way, stop) || T.lands?.tap(cam, way, stop), bin = sale || land ? (T.bins?.close(), null) : T.bins?.tap(cam, way, stop); if (sale || land || bin) T.shops?.close();  // (a for sale sign, a landmark and a wheelie bin, the same)
         const sh = sale || land || bin || T.shops?.tap(cam, way, stop); if (sh) { if (!sh.go) return; hit = sh.go; } }
       if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
       if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(end[0], end[1]); return; }
