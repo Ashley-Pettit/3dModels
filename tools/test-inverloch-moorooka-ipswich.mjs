@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { kerbs } from "./moorooka/kerb_lines.mjs";
 
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const app = read("app.html"), T = JSON.parse(read("town3d/moorooka/town.json"));
@@ -41,3 +42,12 @@ test("the page paints the whole of it, and the model none", () => {
 });
 
 test("the beta has the same islands: it shares the map and the ground", () => { assert.deepEqual(taken(read("beta/app.html"), "MOO_IPS").islands, IPS.islands); });
+
+test("there's a kerb round every corner, and the red patches stop at it", async () => {
+  const { laid } = await kerbs(), near = laid.map(([P, R]) => [[P[0], P[2]], [R[0], R[2]]]).filter(([a]) => IPS.reds.some(Q => Math.hypot(Q[0][0] - a[0], Q[0][1] - a[1]) < 60));
+  assert.equal(IPS.reds.length, 7);
+  for (const Q of IPS.reds) for (const [i, [ax, az, bx, bz]] of Q.entries()) for (const e of [[ax, az], [bx, bz]]) {
+    const d = Math.min(...near.map(l => toLine(e, l))); assert.ok(d < 0.75 && (i < 2 || d < 0.3), `cut ${i}: the kerb is ${d.toFixed(2)} m from the red's edge at ${e}`);
+    for (const l of near) for (const [p, q] of [[[ax, az], [bx, bz]]]) { const s = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); assert.ok(!(s(p, q, l[0]) * s(p, q, l[1]) < 0 && s(l[0], l[1], p) * s(l[0], l[1], q) < 0), `a kerb runs across the red at ${e}`); }
+  }
+});

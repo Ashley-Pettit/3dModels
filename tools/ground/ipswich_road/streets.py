@@ -7,9 +7,9 @@ What it does:
 - each piece of the road gets its line and width from design.py, and the side streets run on (or back) along their own line to meet it. The south-east side has one more piece than it had, at the end of the
   list (nothing else changes its place): the kerb steps back 2 m at the entrance at station 290;
 - the link across the middle at Chaucer Street goes (it's left in the list as a single point): the real island runs straight past it;
-- between the two outer kerbs it's all asphalt, with the mouths of the side streets rounded as the model rounds their kerbs. What was road and isn't any more is grass, but where real.py has it paved or a
+- between the two outer kerbs it's all asphalt, with the mouths of the side streets rounded as the model rounds their kerbs (kerbs.py). What was road and isn't any more is grass, but where real.py has it paved or a
   driveway across it. The footpaths stay where they were;
-- kerbOff is looked at again along the new kerbs, as ../lidar/lidar_streets.py does.
+- kerbOff is looked at again along the new kerbs, as ../lidar/lidar_streets.py does, but not where the asphalt behind the kerb is another street's: one of those anywhere round a corner and the model leaves the corner's kerb out.
 Afterwards run things.py, then what town3d/README.md lists under "After any change to surface/"."""
 import base64
 import json
@@ -21,6 +21,7 @@ import numpy as np
 
 import common as K
 import design as D
+import kerbs
 import real as R
 sys.path.insert(0, str(K.ROOT / "tools/moorooka"))
 import ground_patch as G
@@ -65,7 +66,38 @@ for side, at in SIDE.items():
             if i not in (1231, 477, 667, 141):
                 sides.append((i, e, side, s))
 T["roads"][CHAUCER][5] = tenths(node[1, 27.8])
+# Colebrook Avenue bends 27 degrees 11 m from the road. The model leaves the kerb out inside a bend of more than about 21, and the corner's with it, so the bend's in two halves 3 m either side of where it was
+p = np.array(T["roads"][24][5], float).reshape(-1, 2) / 10
+T["roads"][24][5] = tenths(np.vstack([p[:1], *[p[1] + (q - p[1]) * 3 / np.hypot(*(q - p[1])) for q in (p[0], p[2])], p[2:]]))
 ROADS = [np.array(r[5], float).reshape(-1, 2) / 10 for r in T["roads"]]
+
+# kerbOff without what was left out along the old road, and the kerbs the model draws on the new one: worked out again at the end, when the ground's in
+cells = set(map(tuple, np.frombuffer(base64.b64decode(T["kerbOff"]), "<i2").reshape(-1, 2).tolist()))
+A = np.array(sorted(cells), float)
+s_, o_, on = K.so(A + .5)
+drop = {tuple(int(v) for v in c) for c in A[on & (abs(o_) < 17)]}
+cells -= drop
+T["kerbOff"] = kerbs.packed(cells)
+BOX = [*np.min(K.C, 0) - 30, *np.max(K.C, 0) + 30]
+OURS = {q["i"] for q in D.PIECES}
+wants = []
+for i, e, side, s in sides:                                     # where each side street's two kerbs would cross the road's
+    p = ROADS[i] if e == 0 else ROADS[i][::-1]
+    L = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+    q, v = (np.array([np.interp(d, L, p[:, 0]), np.interp(d, L, p[:, 1])]) for d in (4, 8))
+    v = (v - q) / np.hypot(*(v - q))
+    _, u = K.at(s)
+    ln, wd = D.line_at(side)
+    a = K.xz(s, ln(s) + side * wd(s) / 2)
+    for sd in (-1, 1):
+        b = q + np.array([-v[1], v[0]]) * sd * T["roads"][i][3] / 20
+        wants.append((b + v * ((a - b)[0] * u[1] - (a - b)[1] * u[0]) / (v[0] * u[1] - v[1] * u[0]), i, OURS))
+STOPS, still = kerbs.stops(T, BOX, wants)
+cells |= STOPS
+T["kerbOff"] = kerbs.packed(cells)
+KERBS = kerbs.Kerbs(T, BOX)
+print(len(STOPS), "kerbs stopped short of a corner for it to be rounded;", [(T["names"][T["roads"][wants[n][1]][4]], K.so([wants[n][0]])[0].round(0).tolist()) for n in still], "still with none")
+CORNERS = [c for c in KERBS.corners if set(c["streets"]) & OURS and set(c["streets"]) & {i for i, *_ in sides}]
 
 # ---------------------------------------------------------------- the footpaths: measured from the kerb, so what's to be added or taken off to leave them where they were
 line, wide = {}, {}
@@ -123,7 +155,7 @@ def stations(X, Z, s0, s1):
 
 
 def corner(kerb, other):
-    """the rounded corner between the road's kerb and a side street's, as the model rounds it (moorooka-model.js, anJoin): its outline. kerb and other: a point on each and its direction away from the corner"""
+    """a rounded corner between the road's kerb and a side street's, for where the model draws no kerb round it: its outline. kerb and other: a point on each and its direction away from the corner"""
     (p, d), (q, e) = kerb, other
     cr = d[0] * e[1] - d[1] * e[0]
     ta = ((q - p)[0] * e[1] - (q - p)[1] * e[0]) / cr
@@ -135,13 +167,14 @@ def corner(kerb, other):
     return np.vstack([[P], (1 - u) ** 2 * A + 2 * (1 - u) * u * P + u * u * B])
 
 
-mouths = []
+mouths, guessed = [], 0
 for i, e, side, s in sides:
     p = ROADS[i] if e == 0 else ROADS[i][::-1]
     L = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
     _, u = K.at(s)
     w = T["roads"][i][3] / 20
-    shapes = []
+    shapes = [np.vstack([[c["tip"]], c["line"]]) for c in CORNERS if i in c["streets"]]
+    have = [c["tip"] for c in CORNERS if i in c["streets"]]
     for d0, d1 in ((4, 8), (9, 15)):                           # (a street can bend a little in its first few metres)
         q1, q2 = (np.array([np.interp(d, L, p[:, 0]), np.interp(d, L, p[:, 1])]) for d in (d0, d1))
         v = (q2 - q1) / np.hypot(*(q2 - q1))                   # away from the road
@@ -150,7 +183,10 @@ for i, e, side, s in sides:
             d = u * np.sign((n * sd) @ u)                      # along the road, away from the mouth on this side
             st = K.so([p[0]])[0][0] + np.sign(d @ u) * (w + 6)
             kerb = K.xz(st, line[side](st) + side * wide[side](st) / 2)
-            shapes.append(corner((kerb, d), (q1 + n * sd * w, v)))
+            q = corner((kerb, d), (q1 + n * sd * w, v))
+            if all(np.hypot(*(q[0] - t)) > 3 for t in have):    # (one the model has no kerb round, as another street comes in there)
+                shapes.append(q)
+                guessed += 1
     mouths.append((i, p, w, side, shapes))
 
 COL = np.array([[92, 150, 84], [70, 70, 70], [205, 212, 220], [70, 100, 140]], np.uint8)
@@ -230,20 +266,21 @@ for s0 in np.arange(-69, 1406, 50):
         cv2.imwrite(f"{LOOK}/{int(s0) + 70:04d}.png", im)
     total += W.done()
 
-# ---------------------------------------------------------------- kerbOff: a kerb is left out where there's asphalt 0.85 and 1.45 m behind it
-cells = set(map(tuple, np.frombuffer(base64.b64decode(T["kerbOff"]), "<i2").reshape(-1, 2).tolist()))
-
-
+# ---------------------------------------------------------------- kerbOff: a kerb is left out where there's asphalt 0.85 and 1.45 m behind it, that isn't another street's
 def kind(p):
     i, j = int((p[1] + G.D.SZ / 2) / G.D.PZ), int((p[0] + G.D.SX / 2) / G.D.PX)
     b = g.block(i // G.D.RES, j // G.D.RES)[i % G.D.RES, j % G.D.RES]
     return int(b.argmax()) if b.max() > 0 else G.EARTH
 
 
-A = np.array(sorted(cells), float)
-s_, o_, on = K.so(A + .5)
-drop = {tuple(int(v) for v in c) for c in A[on & (abs(o_) < 17)]}
-cells -= drop
+rounds = [np.asarray(q, np.float32).reshape(-1, 1, 2) for *_, shapes in mouths for q in shapes]
+
+
+def street(p):
+    r, w, _ = KERBS._far(*p)
+    return (r < w + .3).any() or any(cv2.pointPolygonTest(q, (float(p[0]), float(p[1])), True) > -.3 for q in rounds)
+
+
 for i in [q["i"] for q in D.PIECES] + [i for i, *_ in sides] + [1231, 477, 667, 141]:
     p, w = ROADS[i], T["roads"][i][3] / 20
     for a, b in zip(p[:-1], p[1:]):
@@ -254,10 +291,21 @@ for i in [q["i"] for q in D.PIECES] + [i for i, *_ in sides] + [1231, 477, 667, 
         _, o_, on = K.so(Q)
         for q in Q[on & (abs(o_) < 30)]:
             for sd in (-1, 1):
-                k = q + n * sd * w
-                if kind(q + n * sd * (w + .85)) == G.ASPH and kind(q + n * sd * (w + 1.45)) == G.ASPH:
-                    cells.add((int(np.floor(k[0])), int(np.floor(k[1]))))
-T["kerbOff"] = base64.b64encode(np.array(sorted(cells), "<i2").tobytes()).decode()
+                back = [q + n * sd * (w + d) for d in (.85, 1.45)]
+                if all(kind(v) == G.ASPH for v in back) and not any(street(v) for v in back):
+                    cells.add(kerbs.cell(q + n * sd * w))
+lost = set()
+for _ in range(6):                                              # (and none on a corner)
+    T["kerbOff"] = kerbs.packed(cells)
+    now = kerbs.Kerbs(T, BOX)
+    on_ = {kerbs.cell(v) for c in now.failed if c["left"] and set(c["streets"]) & OURS and set(c["streets"]) & {i for i, *_ in sides} for v in c["left"]} & cells - STOPS
+    if not on_:
+        break
+    lost |= on_
+    cells -= on_
+have = [c["tip"] for c in now.corners]
+missing = [c for c in CORNERS if min(np.hypot(*(np.array(have) - c["tip"]).T)) > 1]
+print(len(CORNERS), "corners with a kerb round them,", guessed, "without;", len(lost), "cells taken off corners;", len(missing), "corners lost", [K.so([c["tip"]])[0].round(0).tolist() for c in missing])
 
 print("footpaths, metres from the kerb, before and after:", said)
 print(f"{total:.0f} square metres of ground changed, {len(g.new)} blocks; kerbOff {len(drop)} cells out along the road, {len(cells)} in all now")

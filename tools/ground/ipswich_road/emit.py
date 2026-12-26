@@ -12,6 +12,7 @@ import numpy as np
 
 import common as K
 import design as D
+import kerbs
 import real as R
 
 T = json.loads(K.TOWN.read_text(encoding="utf-8"))
@@ -61,10 +62,12 @@ for a, b in R.YELLOW:                                           # (30 cm in from
 # ---------------------------------------------------------------- the side streets' mouths
 N = T["names"]
 reds = []
+KERBS = kerbs.Kerbs(T, [*np.min(K.C, 0) - 30, *np.max(K.C, 0) + 30])
+OURS = {q["i"] for q in D.PIECES}
 
 
 def mouth(name, side):
-    """the side street's middle where it crosses the kerb line, the way it heads off, half its width, and how much wider the rounded corners make it on each side, any distance back from the kerb"""
+    """the side street: its middle where it crosses the kerb line, the way it heads off, half its width, the station, and its number"""
     near = lambda i: abs(K.so([np.array(T["roads"][i][5][:2]) / 10])[1][0]) < 15 or abs(K.so([np.array(T["roads"][i][5][-2:]) / 10])[1][0]) < 15
     i = max((i for i, r in enumerate(T["roads"]) if r[4] >= 0 and N[r[4]] == name and len(r[5]) >= 4 and near(i) and r[0] == 3 and i not in (726, 1231, 477, 667, 141)),
             key=lambda i: -min(abs(K.so([np.array(T["roads"][i][5][k:k + 2]) / 10])[1][0]) for k in (0, len(T["roads"][i][5]) - 2)))
@@ -76,44 +79,40 @@ def mouth(name, side):
     k = int(np.argmax(o * side > np.array([kerb(side, v) * side for v in s])))
     c = d[k]
     v = d[k + 60] - c
-    return c, v / np.hypot(*v), T["roads"][i][3] / 20, s[k]
+    return c, v / np.hypot(*v), T["roads"][i][3] / 20, s[k], i
 
 
-def spread(c, v, w, s, side, sd):
-    """how far the corner reaches past the street's own edge, by the distance back from the kerb line, on one side (sd along the road)"""
+def edges(c, v, w, s, i, side):
+    """a place on the street's kerb on either side (-1, 1), any distance back from the road's kerb there, and in from the street's: round the corner as the model draws it, then the street's own"""
     _, u = K.at(s)
-    e, d = v, u * sd                                            # both away from the corner
-    x = d @ e
-    tl = min(14., 5 / np.sqrt(max(1e-4, (1 - x) / (1 + x))))
-    q = np.linspace(0, 1, 40)
-    along, back = (1 - q) ** 2 * tl, q * q * tl                 # along the road's kerb and along the street's, from where the two would cross
     n = np.array([-u[1], u[0]]) * side
-    return lambda far: float(np.interp(far, back * (e @ n), along))
+    half, slant = w / abs(v @ n), (v @ u) / (v @ n)             # (a street that meets the road on a slant is wider along it, and moves along as it goes back)
+    out = {}
+    for sd in (-1, 1):
+        mine = [q["line"] for q in KERBS.corners if i in q["streets"] and set(q["streets"]) & OURS and (q["tip"] - c) @ u * sd > 0]
+        far, along = np.zeros(0), np.zeros(0)
+        if mine:
+            far, along = (mine[0] - c) @ n, (mine[0] - c) @ u * sd
+            k = np.argsort(far, kind="stable")
+            far, along = far[k], along[k]
+        ends = max(far.max(initial=0), 0) + np.array([.01, 20.])
+        far, along = np.r_[far, ends], np.r_[along, half + sd * slant * ends]
+        # (the road's kerb can be further back on one side than on the other, so each side goes by its own)
+        out[sd] = lambda d, off, sd=sd, far=far, along=along: c + n * (far[0] + d) + u * sd * (float(np.interp(far[0] + d, far, along)) - off)
+    return out
 
 
+E = .32                                                         # the yellow edge
 for name, _, _, deep, _ in R.MOUTHS:
-    c, v, w, s = mouth(name, 1)
-    _, u = K.at(s)
-    n = np.array([-u[1], u[0]])
-    sp = {sd: spread(c, v, w, s, 1, sd) for sd in (-1, 1)}
-    half = w / abs(v @ n)
-    E = .32                                                     # the yellow edge
-    cuts = []
-    for far in [.55, .55 + E, 1.4, 2.2, 3.2, 4.4, deep + .3 - E, deep + .3]:
-        m = c + v * far / (v @ n)
-        cuts.append(r2([*(m - u * (half + sp[-1](far) - .12)), *(m + u * (half + sp[1](far) - .12))]))
-    reds.append(cuts)
-    m0, m1 = c + v * .55 / (v @ n), c + v * (deep + .3) / (v @ n)
-    lines.append([0, r2([*m0, *m1])])
-    a, b = c - u * (half + sp[-1](.1) - .5), c + u * (half + sp[1](.1) - .5)
-    lines.append([5, r2([*(a + n * .15), *(b + n * .15)])])
+    c, v, w, s, i = mouth(name, 1)
+    side = edges(c, v, w, s, i, 1)
+    cuts = [(side[-1](far, .12), side[1](far, .12)) for far in (.55, .55 + E, 1.4, 2.2, 3.2, 4.4, deep + .3 - E, deep + .3)]
+    reds.append([r2([*a, *b]) for a, b in cuts])
+    lines.append([0, [t for a, b in (cuts[0], cuts[-1]) for t in r2(c + v * ((a - c)[0] * (b - a)[1] - (a - c)[1] * (b - a)[0]) / (v[0] * (b - a)[1] - v[1] * (b - a)[0]))]])     # the street's middle, across it
+    lines.append([5, r2([*side[-1](.15, .5), *side[1](.15, .5)])])
 for name, _, _ in R.NORTH:
-    c, v, w, s = mouth(name, -1)
-    _, u = K.at(s)
-    n = np.array([-u[1], u[0]])
-    half = w / abs(v @ n)
-    a, b = c - u * (half + 1.2), c + u * (half + 1.2)
-    lines.append([5, r2([*(a - n * .15), *(b - n * .15)])])
+    side = edges(*mouth(name, -1), -1)
+    lines.append([5, r2([*side[-1](.15, .5), *side[1](.15, .5)])])
 
 # ---------------------------------------------------------------- the arrows
 arrows = []
