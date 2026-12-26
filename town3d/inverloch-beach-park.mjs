@@ -6,7 +6,7 @@
 // The asphalt and its bays are the car park's own (tools/inverloch/lots.py).
 //
 // u: metres south along the car park from its north-west corner, v: metres east across it, as in lots.py.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=9";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=11";
 
 export const at = (u, v) => [126 + .1801 * u + .9836 * v, -169.8 + .9836 * u - .1801 * v];
 const P = (...q) => q.map(p => at(...p));

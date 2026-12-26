@@ -7020,6 +7020,8 @@ Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've
   - `FLICKER_EACH=6` takes the biggest of each two colours, spread out, not the first. **The whole town takes about 20 minutes that way:** `FLICKER_EACH=6 node tools/flicker/check.js inverloch http://localhost:8765/3dModels`.
 - **`tools/flicker/planes.mjs`** (new) finds them from the shapes alone, in about a second and without a browser, so **it's in the tests every pull request runs**: Rod's list (`test-inverloch-rods-list.mjs`) and everything you
   drive (`test-inverloch-no-flicker.mjs`). Anything new that hands its parts to `addParts` can have the same: `assert.deepEqual(fights(parts), [])`. It only sees one piece at a time. Pieces against each other, and against the model's own houses, are `check.js`'s.
+  **It can't see into a courtyard,** and until 26 December 2026 it missed the top of a window's sill in a wall that faces north or south. `check.js` found both by the shops: the sill of every window built with
+  Rod's list's kit (its back was 2 cm inside the opening, level with the bottom of it), and in the arcade the fridge's foot and the sill under the Gippsland Providore sign.
 - **What else it found, and fixed:** 56 spots in the five places from Rod's list (Inlet's sills, the school's fascia, handles, the church's sign, the kerb marks into the BP), a few more at the bowls club and the yacht club the night they went in, the Williams Street cabins' fascia, which had the wall behind it all the way
   round, the kerbs' ends and one kerb's face on A'Beckett Street, the boat ramp's edge against the timber pier, the boards on the Ayr Creek and Screw Creek footbridges (3 mm over their frame, now 2 cm), the club rooms' lean-to (it had a back
   wall on the club rooms' own), and Rescue 31, the fire truck, the hot rod and the bus.
@@ -7369,6 +7371,68 @@ inlet was a flat grey basin with a few smooth lumps in it.
 If a stick drops in Inverloch and not in the other towns, take out in this order: `T.estuary` (one line in `app.html`), then `apply_inlet`'s sand (the block after "sand the tide covers and leaves").
 Neither listens to anything or changes the page, and neither is confirmed on Ash's iPhone yet.
 
+## Inverloch: the three Inverloch Prime signs (26 December 2026)
+
+Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land I want a three nicely styled signs that I can click on", then "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **What's on them:** *What fun things can I do in Inverloch Prime?* (the plane, the helicopter, the drone, the pigeon, the seagull, the three motorbikes and the Qantassaurus, then the silly ones: the possum, the kangaroo, the dolphin, the race and the T-rex, each a button that puts you beside it.
+  The seagull, the bikes, the kangaroo and the dolphin went in later the same day, when Ash said yes to them);
+  *Learn about Inverloch Prime* (the video, a tour that flashes each button and says what it does, and a form to tell the team what you think); and *What are some interesting places around Inverloch?* (the start card's six, then fourteen more, to
+  read about or go to). The fourteen aren't on the start card: he asked for that.
+- **Two files.** `inverloch-prime-signs.mjs` comes with the town: the boards, their one picture (576 px wide on a phone, 1024 on a computer), one extra draw, the taps and an empty card with a spinner. `inverloch-prime-menu.mjs` is everything they
+  open. It's fetched the first time one's pressed, its pictures (`prime/`) as they come into view, and the card is emptied when it shuts. So nothing new loads or draws as you walk about, and nothing opens while a thumb's on a stick.
+- **The boards** (`build`) are made with the kit the places on Rod's list share, so the posts, the garden, the path and the little plane, "i" and pin on top cost no draws. Only the faces are the module's own.
+- **A tap** within 14 m of a sign (`NEAR`, so from the footpath) opens it, by Explore's own click and tap (`onWho`); from further off it walks you up to it (`clickGo`). `T.prime.open("places", "the-glade")` opens a page from anywhere.
+- **Where you're put:** each ride is asked where it is now (`T.car.ridesNow()`), not where it started, and you stand beside it on the first clear side (`beside`). `T.prime` stays shut in a race and in a vehicle.
+- **The animals you can be** (`wild` in `FUN`) go the way Go to does it: brought home first if somebody's left one somewhere (`T.car.bring`), and you stand where `INV_ANIMALS` in `app.html` says. If somebody else is being it, or the animals are switched
+  off, you stay where you are and it says it isn't about right now. The same for a motorbike that isn't there (`must`).
+- **The words** on a place are from the pages it lists. Eight are the same words as the "Tap to read" signs (`inverloch-landmarks.mjs`), so change them there. Raise the `?v=` on it in both `app.html` and `inverloch-prime-menu.mjs`: a test says so if they differ.
+- **The pictures** are taken in the town by `node tools/inverloch/sign_pictures.cjs`. Take one again when its place changes, and raise the `?v=` on it. The T-rex's and the dolphin's were taken by hand.
+- **The tour** flashes the real buttons (`steps`). If a button's renamed or moved it follows it; one that isn't on the screen is left out. It opens Go to for You drive, Autodrive and Jump, without bringing a phone's keyboard up.
+- **Feedback** goes to Ash as a letter in the town's mail, starting "Compliment:", "Complaint:" or "Request:". He sees what's come in under the form. It isn't private, and the form says so.
+- **The video** (`prime/inverloch-prime.mp4`, 15 MB: Ash's "Inverloch Prime v6 - small", taken from 60 to 30 pictures a second) isn't fetched until Watch the video is pressed. Its index is at the front of the file, so it plays as it comes, with a
+  spinner while it's waiting. The town's own sounds stop while it's on (`T.snd.quiet`) and the rest of it isn't fetched once you leave it (`P.leave`). For a new one: `ffmpeg -i new.mp4 -r 30 -c:v libx264 -crf 27 -g 90 -c:a copy -movflags +faststart`, a
+  picture of its first frame beside it, and raise both `?v=` in `VIDEO`.
+- On a computer, a click that both handed the mouse to the view and opened a card left you unable to click the card (the for sale signs had it too): the mouse is let go again now (`F.on.lockChange`).
+
+Tests: `tools/test-inverloch-prime-signs.mjs`.
+
+## Inverloch: talk to Linda (26 December 2026)
+
+Ash: "I want to be able to talk to Linda", then, once it was live, "more generic information like call wildlife vic if you find hurt animals": an answer about one kind of animal could be wrong out of context.
+
+- **Tap her** within 11 m (`NEAR`) and she stops, turns to you and says to call Wildlife Victoria if you find a hurt animal; from further off a tap walks you up to her, she waits for you, and the chat starts when you get there. The view turns to her, and on a phone tips down
+  a little, so she's in the space over the card; it's put back when you've finished.
+- **Three files.** `inverloch-linda.mjs` comes with the town: the taps, and an empty card with a spinner. `inverloch-linda-says.mjs` is what she says, fetched the first time you talk to her. `inverloch-wildlife.mjs` is Linda herself: `T.wildlife.hold(true)` stops her
+  (`standing`, a pose with both feet down, eased in and out by `between`) and `hold(false)` sends her on her way. Only you see her stop. She goes on from where she'd got to, a third quicker, till she's back where everyone else sees her.
+- **What she can say: general tips only.** Who to call, and what's right whatever you've found. No facts about an animal, no numbers, and nothing you'd do for some animals and not others. She had sixteen answers about wombats, plovers and the rest for an hour; don't bring them
+  back or add to these without asking Ash. A test checks for animals' names and numbers.
+- **A website is the only way she gives to get in touch** (Ash: "She should not give contact details other than a website"): Wildlife Victoria's emergency page, which has their number at the top, and Bunurong Wildlife Care's. No phone numbers, emails or addresses. A test checks
+  that too.
+
+| What you can ask | What she says | In line with |
+|---|---|---|
+| What if I find a hurt animal? (she starts with this) | If you find a sick or hurt wild animal, call Wildlife Victoria. The number's on their website, and they'll tell you what to do. | <https://wildlifevictoria.org.au/report-a-wildlife-emergency/> |
+| Should I pick up a hurt animal? | Call Wildlife Victoria first, and do what they say. Until then, stay back, keep pets away, and don't give it food or water. | <https://www.wildlife.vic.gov.au/__data/assets/pdf_file/0031/710878/Living-with-Wildlife-Sick-or-Injured-Wildlife.pdf> |
+| How can I help wildlife? | Slow down on the road, keep your dog on a lead, and put your rubbish in a bin. Watch wild animals from a distance, and don't feed them. | <https://wildlifevictoria.org.au/learn/cause-of-injury-post/driving-and-wildlife/>, <https://www.wildlife.vic.gov.au/protecting-wildlife/protecting-wildlife> |
+| Where can I find out more? | Bunurong Wildlife Care's website is a good place to start. | <https://bunurongwildlifecare.au/> |
+
+Tests: `tools/test-inverloch-linda.mjs`, and `tools/test-inverloch-wildlife.mjs` for how she stops.
+
+## Inverloch: what each real estate agent is selling (26 December 2026)
+
+Ash: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in Inverloch, if pressed go to sky view showing only their properties", and "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **The question** is on the card of each real estate office (`k: "Real estate"` in `inverloch-shops.mjs`), with a pin in the colours its homes have. `P.homesOf` in `inverloch-sales.mjs` finds their homes by the office's name, or its `sells` where the list calls it
+  something else (Ray White Inverloch is "Ray White"). An office with none on the list, such as Alex Scott & Staff, gets a line saying so and the day the list was read.
+- **Pressed**, it fetches `inverloch-agent-homes.mjs`, with a spinner where the pin was, then goes to Sky view the usual way (`T.toMode`), so your player stays at the office. The view stops where all of their pins fit between the buttons and the sticks, or the keys
+  list on a computer. North's at the top, but on a phone held upright it looks along the town instead, or it'd be twice as high. Over 3 km up it leaves out up to one home in seven, the furthest off, and the bar says how many.
+- **Only theirs:** `P.just("Barry Plant")` puts everyone else's pins away, the What's on calendars rest (`T.whatson.rest`, which doesn't change what you've picked in Layers) and the town's floating names are hidden, as one can cover a pin. A tap on a pin opens its
+  listing as ever. The bar's ×, On foot, or For sale in Layers ends it, and it's all back as it was.
+- It's Inverloch's only: Moorooka shares the cards and the pins, but isn't given `homes` in `app.html`.
+
+Tests: `tools/test-inverloch-agent-homes.mjs`.
+
 ## Inverloch: bin night (26 December 2026)
 
 Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
@@ -7479,10 +7543,11 @@ Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for 
 - **`inverloch-whats-on.mjs`** has it all: 25 events at nine places, off the Visit Inverloch guide's own pages and the organisers', read on 26 December 2026. It says at the top how to add one: usually one line.
 - **A calendar goes up by itself** at any place with something on in the next 45 days, showing the day of the next one (or TODAY and the time), moves on to the next date, and comes down when there's nothing left. It goes by the clock in Inverloch.
   Which are up, and the day on each, is worked out as the town opens; the card's words are worked out each time it opens.
-- **Tap one** on foot from up to 70 m, or from Sky view, where they grow as you go up (their corners are moved in place: no new piece, no new picture). The taps come from Explore's own (`onWho` on foot, the town's `pointerup` in Sky view), so there's no new
-  listener. Nothing changes while a thumb's on a stick.
-- **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). **Layers** has a switch for the calendars, which this browser remembers. `usual` in `services.mjs` keeps the Layers button from lighting up for something
-  that's on to start with.
+- **On foot they're part of the town**, always there, 82 cm wide and 3 m high. **In Sky view they're a layer**, off as the town opens and turned on in Layers, as For sale is (Ash, later that day: "The what's on boxes are a bit big. In sky view they should be a layer". They
+  were 1.3 m wide and 4.2 m high, and always up). Turned on from the ground, it takes you up to Sky view. `see()` says whether they're up. They're also drawn while the loading screen is, whichever view you start in, so they go to the graphics chip then and not mid-game.
+- **Tap one** on foot from up to 45 m, or from Sky view with the layer on, where they grow as you go up (their corners are moved in place: no new piece, no new picture), about a quarter smaller than they were. The taps come from Explore's own (`onWho` on foot, the town's
+  `pointerup` in Sky view), so there's no new listener. Nothing changes while a thumb's on a stick.
+- **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). `usual` in `services.mjs` keeps the Layers button from lighting up for a layer that's on to start with. None is now.
 - **About 0.15 MB**: one piece, and one picture at half size.
 - **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
 - **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
@@ -7621,3 +7686,31 @@ artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person
   dropping out for up to 13 s at a time: they all end on the same list.
 - **On the page:** with a thumb held from before Start to the end, the only thing that comes or goes is the game's own card, once, three seconds before go. After that it's only words, colours and which way the arrow points. No touch listeners of its own.
 - 44 KB, one marker of eight triangles made with the town, and about 0.02 ms a frame in a game. Tests: `tools/test-inverloch-escape-artist.mjs`. **Not played on his iPhone yet.** Moorooka and Logan don't have it.
+
+## Moorooka: front fences with bars in them (26 December 2026)
+
+378 homes and businesses in `MOO_LITE` have a see-through front fence (`f: ["t", ...]`), about 7 km in all, and each was a top and a bottom rail in mid-air, with nothing between them and nothing holding them up. An earlier go at a
+see-through panel "didn't draw", so the rails were left on their own.
+
+- **The bars and posts are one picture,** 512 dots by 8 (`FENCE_BARS`, `townHousesLite`), laid between the rails with `opacity: 0.99`, which is what makes `addParts` take the see-through part of a picture (the state school's fences are done
+  the same way). It's white, and each fence's own colour goes over it.
+- **Whole panels only.** As many are fitted into a run as sit nearest to 2.4 m each, with a post to finish on, so there's one at both ends and either side of every gateway. Only the posts reach the ground.
+- **What it costs:** one more draw for the whole suburb, and two triangles for each run of fence. Nothing to download.
+
+## Inverloch: the caravan park on Goroke Street (26 December 2026)
+
+Inverloch Surfside was a hundred made-up cabins and vans standing about on one lawn, with no lanes. It's built as it is now: 155 sites in their rows, 1.4 km of lanes, the office and the games room, the playground under its sails, the
+oval, the shed and the boats, the timber signs and boom gates, the fence, and the slanted parking along the street. `inverloch-surfside.mjs` is one more place on Rod's list (`inverloch-rods-list.mjs`), so it shares that list's draws.
+
+- **Where it's all from.** Every roof (where it is, which way it runs, how long and wide, its colour), the lanes, the sails, the parked cars and the big trees are off the satellite picture of 2026, lined up on the town's own streets,
+  which agree with it to half a metre. The numbers, which way in each row has, and what's under the trees are off the park's own map of 2025: about one site in six can't be made out from the air. The front is from Street View of October
+  2025. None of those pictures are in the repo, nor the park's badge.
+- **Guessed:** every height, the walls' colours (but for the front row and the ones that were for sale), windows, doors, and what's to climb on in the playground. The boom gates are drawn up, so you can drive in.
+- **The lanes are streets like any other,** in `town.json` (`tools/inverloch/surfside_lanes.py --write`; running it again changes nothing). So they stand up to a car, the kerb opens for them, and they come out in the ground's
+  picture. They've no names, so no traffic goes in. It also moves the shared path along the front 2 to 3 m west, off the parking and on to where it runs. After it: `tools/inverloch/kerbs.py`, `tools/ground/inverloch/under_streets.py --write`.
+  A lane's end is round, half as wide as the lane: stop it that far short, or it opens the kerb across the street.
+- **Paint and pavers on a street** vanished from about ten metres off, because the town's streets are drawn a touch nearer than they are and paint wasn't. `asStreet` in `inverloch-kit.mjs` draws them as much nearer.
+- **The top row stands on a bank:** its floors are at most 1.15 m over the lowest corner, and the back is dug in. Without that they were on stilts 3 m high.
+- **What it costs:** about 42,000 triangles on a computer and 38,000 on a phone, in 110 m blocks, less the hundred cabins it replaces, and no new draws. `tools/test-inverloch-surfside.mjs` checks that nothing stands on a lane or in
+  anything else, that you can walk every lane, and that no two surfaces share a spot.
+- It replaces the first pass at the entrance (`surfside-goroke-arrival.md`).

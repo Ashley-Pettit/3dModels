@@ -4,7 +4,7 @@
 //
 // Measured off Esri's aerial (Vantor, 23 February 2025, 0.3 m to the pixel, good to about 5 m): the fences, their ends, the pale worn line down the middle and the track. Its middle is
 // within 10 m of where the airport lists have the airfield. The aerial shows no windsock, markers or sign, so there are none.
-import { clear, line, four } from "./inverloch-kit.mjs?v=9";
+import { clear, line, four } from "./inverloch-kit.mjs?v=11";
 
 // [west, east, north, south] in the town's metres, inside the fences; the worn line down the middle, from and to; and the track to the hangar
 export const STRIP = [-251, 848, -2731.5, -2672.5], WORN = [-2710, -2697], TRACK = [662, 678.5], HANGAR = -2612.5, PLANE = [668, -2703.5];

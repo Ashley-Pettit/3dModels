@@ -3,7 +3,7 @@
 // wing behind, a glass way in on the north side, and a brick bell tower standing by itself in a garden bed.
 //
 // Sizes were worked out from the photos lined up with each other: windows seen in two of them agree to 10 cm. The grounds are good to a metre or so.
-import { line, four, clear, inside } from "./inverloch-kit.mjs?v=9";
+import { line, four, clear, inside } from "./inverloch-kit.mjs?v=11";
 
 // u: metres north along the front from its south corner; v: metres back from the front (west)
 const A = [-59.6, -409.4], N = [.154, -.988], W = [-.988, -.154];

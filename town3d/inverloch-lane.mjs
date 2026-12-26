@@ -3,7 +3,7 @@
 //
 // Sizes were worked out from the photos lined up with each other (they agree to 2 px in 1600), tied to the church's roof and to the corner of Inlet's brick wall. They put The
 // Nest square to its neighbours, with 4.6 m of lane beside it; the front in inverloch-williams.mjs was narrowed to match. The mural is in our own drawing, not the painter's.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=9";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=11";
 
 // The Nest's back, north corner to south; the surf shop's lane wall and its north wall; the arcade's back wall, and the block wall round its corner
 export const REAR = [[-83.1, -393.6], [-85.6, -380.4]], LANE = [[-93.2, -399], [-56.2, -393.6]], NORTH = [[-54.5, -405.2], [-91.5, -410.6]], ARCADE = [[-105.4, -374], [-102.8, -390.9]], NOTCH = [[-102.5, -373.4], [-105.4, -374]], PAPER = [[-106.1, -353.6], [-102.5, -373.4]];

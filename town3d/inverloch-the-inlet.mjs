@@ -9,7 +9,7 @@
 //
 // Every height is over Y, which is how high the camera in the street was. The land the front stands on is levelled to suit (tools/inverloch/inlet_land.py), and the parking bays and
 // their kerb are inverloch-lots.mjs's.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=9";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=11";
 
 export const Y = 12.4;
 // the plan, x east and z south: the cafe's porch, the wall with the long window, the entry, the right wing, the back
