@@ -261,7 +261,7 @@ export function dress(body) { if (!art?.logo) return body; const S = shape(), li
   return { ...body, positions: long(body.positions, S.P, 3), normals: long(body.normals, S.N, 3), colors: long(body.colors, S.K, 3), uvs, map: art, onMesh: shared }; }
 // the logo, in before the town is (or not at all: everything else still comes)
 export async function load(base = import.meta.url) { if (art) return art; let logo = null; try { const im = new Image(); im.src = new URL("bunurong-wildlife-care.webp?v=1", base).href; await Promise.race([im.decode(), new Promise((_, no) => setTimeout(no, 8000, new Error("too slow")))]); logo = im; } catch (e) { console.warn("Inverloch: Bunurong Wildlife Care's logo could not be loaded", e); }
-  art = paintArt(document.createElement("canvas"), logo); art.logo = !!logo; return art; }
+  art = paintArt(document.createElement("canvas"), logo); art.logo = !!logo; art.kept = true; return art; }  // (kept: her vest's logo is on other people's shirts too, and the next town uses it again)
 
 // ---- into the town. `van`: the van's own pieces (its body, then the two halves of its flash), if it's only to be looked at. In Explore it's one to drive, so the app has it (TOWN_RIDES)
 // and there are none here. `grid`: what you can't walk or drive through

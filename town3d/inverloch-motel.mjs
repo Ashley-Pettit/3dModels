@@ -7,7 +7,7 @@
 // What doesn't show from the street isn't here: the back of the building is plain. The clubs' badges are plain discs and words of our own, the sign has no phone number, and its emblem is left out.
 //
 // Two measures, both from the bend in the fence. E: a metres along the fence to the east; W: the same line's other leg, a negative to the west. b: metres out from the fence towards the road.
-import { clear, inside, four, line, smooth } from "./inverloch-kit.mjs?v=11";
+import { clear, inside, four, line, smooth } from "./inverloch-kit.mjs?v=12";
 
 const O = [-766.6, -1071.23], turn = deg => { const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180); return (a, b) => [O[0] + a * c + b * s, O[1] + a * s - b * c]; };
 export const E = turn(19.6), W = turn(-13.6);

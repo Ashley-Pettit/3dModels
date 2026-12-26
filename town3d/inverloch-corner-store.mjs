@@ -7,7 +7,7 @@
 // the locks, the meters' insides or the small notices. The lettering's plain, drawn for this.
 //
 // The town's own places: metres, x to the east and z to the south. h: over the ground at the shop's corner.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=11";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
 
 // the corners round the front, from the north: under the balcony, the west front, the steep gable that faces the corner (P1 to P2), the brick pier, the Esplanade wall
 const N1 = [936.54, -327.76], L1 = [933.29, -325.82], L2 = [933.15, -322.5], D1 = [935.15, -321.6], D2 = [937, -313.1], P1 = [934.9, -314.75], P2 = [938.17, -311.71], S1 = [940.96, -311.34], S2 = [944.19, -311.34], SE = [957.9, -311.34], E1 = [940.96, -312.2], POST = [933.41, -328.27];

@@ -4,8 +4,8 @@
 // Its outline is read off the state's aerial photo to about 10 cm, except beside the ramp: the town's ramp heads a few degrees off the real one, so the walk's edge keeps to it, up to half a metre out.
 // Where the posts on the north side stand is from their shadows there; the south side's, the heights of the posts and what's under the deck are by eye from the photos. The deck is as high as the town's
 // old one was, and the grey jetty across the ramp is where it was. What it says on the small notices is a few grey lines. Not here: cameras, the people, and what they'd caught.
-import { inside, line } from "./inverloch-kit.mjs?v=11";
-import { bits, patch } from "./inverloch-bits.mjs?v=2";
+import { inside, line } from "./inverloch-kit.mjs?v=12";
+import { bits, patch } from "./inverloch-bits.mjs?v=3";
 
 const Y = 3.075;   // (the deck, once it's level: the town's hills are drawn half as high again, and this goes with them)
 // across the walk, from the car park out to the bend: its ramp side, its beach side, how high it is there
