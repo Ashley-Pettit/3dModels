@@ -7129,7 +7129,7 @@ was there twice, lays paving on the ground, and redraws three things. `tools/fli
 
 The ground pictures (`town3d/moorooka/surface/`) had bits left over from older footpaths, roads and driveways. `tools/moorooka/scraps.py` finds them by rule and takes them out: its top lists the kinds, and what it leaves. Most were at the kerb: the model turns its kerbs round a corner more tightly than the old road was drawn, so 315 of the 717 street corners had a black crescent behind the kerb.
 
-- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `bin_night.py --write` (where the bins go on bin night), `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
+- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `bin_night.py --write` (where the bins go on bin night), `straight_edges.py --write`, `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
 - **`tools/moorooka/ground_patch.py`** is how they change a picture: a window at a time, four times finer than the pictures and read the way the game reads them, so an edge that isn't touched keeps its place.
 - **Left on purpose:** pads and paths by a house's wall, patios, pool surrounds, anything with a car or a yard thing on it, car parks and yards, and the bare earth between a footpath and a kerb, which reads as a worn edge when you're standing there.
 - **One driveway each on Beaudesert Road** (`tools/moorooka/one_drive.py`). 47 fronts in `MOO_LITE` still drew a slab of their own (`d`, at one end of the front or in the middle, where Street View has it, September 2026), and the ground had another beside it with the crossing. `fronts_ground.py` had settled that for the rest of the town on 20 November, but these rows have no names, so it passed them by. Its rule is kept: Street View's wins over one that was placed by rule, and in the square round the shops, where the ground was read off the aerial photo, the ground's wins. The crossings are `drawn` in `driveways.json`.
@@ -8244,6 +8244,30 @@ Park and Tarragindi Recreation Reserve. It shows the day of the next one. Tap it
   made bigger by where it's put; in Sky view each goes up its post as it grows, over the place's name instead of behind it; and a class that's on for more than four weeks running says "Thursdays, 7 Jan to 25 Mar" (Inverloch's would too).
 - **Light:** five small pieces and one picture, about 0.1 MB, made as the town opens. Nothing's fetched, no new listener, and nothing changes while a thumb's on a stick.
 - `tools/test-inverloch-moorooka-whats-on.mjs` checks the list against the guide's, the dates by Brisbane's clock, each link, and that every calendar is off the road and out of the buildings.
+
+## Moorooka: straight edges (27 December 2026)
+
+Ash: "Add anything missing to moorooka prime. Fix bugs/ make better". In 120 street views taken all over town, the thing wrong in nearly all of them was the same: the side of every footpath wobbled. The ground pictures were worked out from a map of dots 20 cm
+apart, one kind to a dot, so an edge that isn't square to that map went along it in steps, 10 cm or so out one way and then the other, every metre or two.
+
+- **`tools/moorooka/straight_edges.py`** (its working part is `straight_edges.c`; it needs `gcc`, takes five minutes and says how at the top) finds every edge as the game draws it, 79,000 of them, and draws each as one line. How long a stretch is evened out is worked out at
+  each point: several metres along a road, a few centimetres at a corner, the most that keeps the line within 13 cm of where it was. No dot that was more than 10 cm inside what it's on has changed. Then the pictures' distances are measured again from the lines.
+- **A road's edge runs straight on past a driveway,** or anywhere else a third thing meets it: the two that carry on are one line.
+- **Gone with it:** threads of bare earth thinner than a dot, drawn as a brown line between a road and a lawn (the worn earth between a kerb and a footpath stays), and specks of four dots or less.
+- **`seam_model.py`** (model `?v=124`): where two pictures meet, every 206 m, a footpath crossing at a slant had a notch of up to 20 cm, and a row of pale dots across it. The shader carries each picture's edges on to the join now.
+- **The pictures are 23.7 MB, from 26.3,** so there's about a tenth less to fetch as you move about. Nothing else about how or when they load has changed, there's no new listener, and the shader looks at one more dot only within 10 cm of a join.
+- `town.json` is as it was: the kerbs were already smooth, and what the road's edge moved is under them.
+- **It's the last thing to run on the pictures** (the list under "After any change to `surface/`"). A straight edge hardly moves, so running it again does next to nothing. `python3 tools/moorooka/straight_edges.py --only 8_7 --to /tmp/new` does one block, to look at.
+
+## Moorooka: people walk on the footpath, not beside it (27 December 2026)
+
+Found in the same look round the town as the straight edges: everybody out walking was on the grass, with an empty footpath next to them.
+
+- **Why.** Each side of a street has a number in `town.json`'s `footpaths`, how far its footpath is from the kerb, and the model walked people 1.1 m further out than that. That was right when the strip was 2.2 m wide and the number was its near edge. Since 12 December the paths
+  are 1.4 m wide with the number down the middle (`footpaths_osm.py`), so people were 40 cm off the edge.
+- **`tools/walkers/on_the_path.py`** (model `?v=125`): where a side has a number, people walk down the middle. Where it hasn't, the shops being paved from the wall to the kerb, it's as it was. The walkers on the busy streets use the same lines (`walkNet`), so they moved too.
+- **Measured** at 2,400 places in seven parts of town: on concrete 88% of the way, from 28%, and on grass 10%, from 70% (the rest is where a street's footpath bends away from the line the map has). Places with a tree, a pole or a bin in the way: 42, from 172.
+- The Clubhouse kept them off its fences and garden because they came through a metre out (`noStroll`). They don't now, and it still suits: the middle of its footpath is clear.
 
 ## Moorooka: places with a story (27 December 2026)
 

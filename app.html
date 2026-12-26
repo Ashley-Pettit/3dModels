@@ -13527,7 +13527,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=123", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=125", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -27950,6 +27950,8 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Places with a story", "14 of them, each with a Tap to read sign once you're near: the station and how Moorooka got its name, the US Army camp, the tram, St Brendan's, Honour Avenue, the arcade. This is the school's. Tap the sign for what happened here and where it's from. Go to has them too, nearest first, or type history", -140.5, 122.4, -2.953, 0.02],
+    ["People on the footpaths", "They walked on the grass, 40 cm outside the path, nearly everywhere. They're down the middle of the footpath now, and through far fewer trees and poles. Wait a few seconds and somebody will come along here", -234, -649.2, -2.32, -0.12],
+    ["Straight footpaths and driveways", "Every footpath, driveway, lawn and road edge in Moorooka had a wobble in it, a step of 10 cm or so every metre or two. They run straight and round smoothly now, all over town, and it's slightly less to download. Here, Durack Street", -359.5, -470.8, -1.765, -0.14],
     ["What is each agent selling?", "Tap a real estate office, like Atlas here on School Road, and press What houses is Atlas Brisbane selling in Moorooka? You go up to Sky view with only their homes pinned. Tap a pin for its listing, and the \u00d7 on the bar puts it all back. Ray White on Tarragindi Road and REMAX on Currey Avenue do it too", -619.85, -1484.7, 2.964, 0.06],
     ["Motorbikes you can ride", "Three of them, under Things to ride in Go to. This is the red sports bike, outside the motorbike showroom on the Magic Mile, and the quickest. Get on and it leans into the bends, and hold Boost from slow and the front wheel comes up", -822, -396.5, -0.352, -0.16],
     ["The cruiser, across from the vet", "In a free bay of the chemist's car park: low, long and loud, and the easiest to ride", -174.6, -421.6, 1.603, -0.2],
