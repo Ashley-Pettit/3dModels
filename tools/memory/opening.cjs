@@ -1,7 +1,7 @@
 // How much memory does the page need while a town opens? In Safari's engine, which every browser on an iPhone uses, or in Chrome. Serve a build first (tools/moorooka/open_town.cjs says how):
 //   PLAYWRIGHT_BROWSERS_PATH=... node tools/memory/opening.cjs [webkit|chromium] [http://localhost:8765/3dModels] [inverloch|moorooka|logan] [low|medium|high|ultra-standard] [times]
 // Says the most the page's process held and when, and what it holds 15 s after the loading screen's gone; then the middle of so many openings. Run it on two builds and compare: openings differ by 50 MB or so.
-// The graphics are left out, as an iPhone keeps those in another process: nothing's sent to the graphics chip (GRAPHICS=1 sends it, drawn in software in this same process).
+// The graphics are left out: nothing's sent to the graphics chip (GRAPHICS=1 sends it, drawn in software in this same process, which holds about 600 MB of its own). An iPhone does count them against the page, though they're kept in another process.
 // It isn't a phone: no phone's number, only which of two builds is lighter. RAM=2048 tells Safari's engine it has that many MB, as a phone would: it cleans up a bit sooner. Nothing heavy running beside it.
 const fs = require("fs"); const [engine = "webkit", base = "http://localhost:8765/3dModels", town = "inverloch", level = "ultra-standard", times = "3"] = process.argv.slice(2);
 const PW = (() => { for (const p of ["playwright", "/opt/npm-tools/node_modules/playwright", "/usr/lib/node_modules/playwright"]) try { return require(p); } catch {} throw new Error("needs Playwright: npm i -g playwright, and NODE_PATH=$(npm root -g)"); })();
