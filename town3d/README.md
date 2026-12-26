@@ -7995,3 +7995,28 @@ that now.
 **Guesses.** The marine's far side and roof, the lane past the yellow car, and how far the fence goes back.
 
 **Left out.** Phone numbers, web addresses, the outboard maker's badge (its name is plain words), number plates.
+
+## Inverloch: Dirty Three Wines, 64 Cashin Street (26 December 2026)
+
+`town3d/inverloch-dirty-three.mjs`, from eight photos Rod took on 26 December 2026. None of them is in the repo. The model
+had a plain white shed on a patch of gravel here. Now there's:
+
+- **The street front:** chain-wire fence and gates, the garden bed of grey-green shrubs and golden grasses, the two tall
+  black signs back to back, the low sign with the opening hours, and the red letterbox.
+- **The cellar door:** the long low shed, black to the street and white down the side, with its glass doors, the window and
+  its black awning, black and pale sails on black posts, lamps, cask tables, stools, pots and the OPEN board.
+- **The yard:** dark gravel, and along the north fence racks of barrels, half-barrel tubs of shrubs, a stack of fruit crates
+  and old barrel hoops hung on the posts. Pallets and a white bin stand by the front, tanks and more bins at the back.
+- **Next door:** the brown brick office on the front of the big white shed over the fence.
+
+The gates were shut when Rod was there. They stand open here so you can walk in, down the terrace and through to the back.
+
+**How good it is.** All eight photos were lined up together. Along the fence and across the yard things are good to about
+30 cm against each other and heights to about 10 cm; the whole lot could be a metre or two out across the street. The tall
+signs are about 20 cm higher than in the photos, to clear the fence's top rail.
+
+**Guesses.** The shed's far end and south side, its two far windows, everything past the terrace (tanks, bins, how far back
+the yard goes), and the back of the office next door.
+
+**Left out.** The phone number and web address, the winery's own lettering (its name is in plain words), the ute parked in
+front, and the sign on the south neighbour's fence.
