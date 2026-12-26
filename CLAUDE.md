@@ -328,6 +328,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   `turnUp` out first.**
 - **26 December 2026: the carnival's rides turn** (Inverloch, `T.carnival`, `town3d/inverloch-carnival-rides.mjs`). No listener, timer, fetch, picture or page change: about 0.1 ms, 30 times a second at most, only within 170 m of the reserve (the wheel 620 m), and all of it's sent behind
   the loading screen. **Not confirmed on his iPhone yet: if a stick drops by the reserve and not elsewhere in Inverloch, take out the `installRides` line in `app.html` first.** The rides then stand there without what turns.
+- **27 December 2026: Moorooka's animals and its sounds, each by itself.** The animals ([#1739](https://github.com/Ashley-Pettit/3dModels/pull/1739), `T.herd` and `T.car.zoo`, as Inverloch has had since the 26th) are bent and moved a few times a second near you. The sounds (`T.heard`) are worked out 20 times a
+  second, and the game's sound now starts on your first tap on foot there, never under a thumb, by the code Inverloch has used for weeks. No listener, fetch or page change in either. **Not confirmed on his iPhone yet: if a stick drops in Moorooka and not in Inverloch,** have him turn off Town sounds
+  (Settings, Time and graphics) and then the animals (Settings, Explore's parts) before taking any code out.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
