@@ -11,6 +11,7 @@
 //   t  anything else worth saying   s  where the hours came from (SAYS, below)
 //   as other words someone might look for it by, in the GPS
 //   btn  the words on its yellow button, if what it is (k) doesn't already give it the right ones (ASKS, below), or "" for none
+//   sells  a real estate agent's name on the for sale list (inverloch-sales.json), where it isn't its name here
 //   f  its front: [x, z, x, z] along the wall in the town's metres, the way that puts the street on your right (n = (uz, -ux))
 //
 // Where it all came from, and how to check it again, is in town3d/README.md. No Google listings: they can't be copied.
@@ -92,7 +93,7 @@ export const SHOPS = [
   { n: "Inver Convenience", k: "Convenience store", as: "milk bread", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-38.7, -323.2, -37.2, -334.3] },
   { n: "Inver Accessories", k: "Accessories and more", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-40.2, -312.3, -38.7, -323.2] },
   // (it was Drift until Ash, 23 December 2026: "Drift Inverloch should be ray white". No hours are given anywhere that may be copied)
-  { n: "Ray White Inverloch", k: "Real estate", as: "estate agent houses rent holiday", a: "6 Williams Street", p: "03 5662 9533", w: "https://www.raywhiteinverloch.com.au/", s: "bass", f: [-29.6, -365.8, -28.0, -377.4] },
+  { n: "Ray White Inverloch", k: "Real estate", sells: "Ray White", as: "estate agent houses rent holiday", a: "6 Williams Street", p: "03 5662 9533", w: "https://www.raywhiteinverloch.com.au/", s: "bass", f: [-29.6, -365.8, -28.0, -377.4] },
   { n: "Gather & Devour", k: "Breakfast, lunch, dinner, tapas and wine bar", as: "cafe coffee restaurant", a: "8 Williams Street", p: "03 7056 8431", h: "Mo-Su 08:00-21:00", s: "guide", f: [-28.8, -379.0, -27.4, -388.9] },
   { n: "Inverloch Fishing and Outdoors", k: "Fishing, camping and outdoor shop", as: "bait tackle rods drift", a: "Shop 1-2, 8 Williams Street", p: "03 5674 3322", h: "Mo-Fr 09:00-17:00; Sa 08:00-16:00; Su 09:00-15:00", w: "https://inverlochfishingandoutdoors.com.au/", s: "own", f: [-27.4, -388.9, -26.2, -397.4] },
   { n: "The You Project", k: "Yoga and pilates studio", as: "reformer gym", a: "10 Williams Street", w: "https://youprojectco.com.au/", s: "own", f: [-24.9, -399.1, -23.5, -408.4] },
@@ -229,6 +230,8 @@ const CSS = `
 .bs-shop .go a { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .bs-shop .go a.call { flex-basis: 100%; border-color: #fff; background: #fff; color: #101820; }
 .bs-shop a.book { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; box-sizing: border-box; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #ffd257; color: #101820; text-decoration: none; } .bs-shop a.book b { font-weight: 800; } .bs-shop a.book span { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.bs-shop .homes { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; box-sizing: border-box; margin: 12px 0 0; padding: 9px 14px; border: 0; border-radius: 14px; background: #fff; color: #101820; font: 500 0.95rem/1.25 var(--ui, system-ui, sans-serif); text-align: left; cursor: pointer; } .bs-shop .homes:hover { background: #eef3f7; } .bs-shop .homes b { display: block; font-weight: 800; } .bs-shop .homes small { display: block; margin-top: 2px; color: #43525f; font-size: 0.84rem; }
+.bs-shop .homes svg { flex: none; width: 24px; height: 31px; } .bs-shop .homes i { flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 3px solid rgba(16, 24, 32, 0.18); border-top-color: #101820; border-radius: 50%; animation: shopSpin 0.8s linear infinite; } @keyframes shopSpin { to { transform: rotate(1turn); } } @media (prefers-reduced-motion: reduce) { .bs-shop .homes i { animation-duration: 2.4s; } }
 .bs-shop dl + dl { padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
 .bs-shop .ck { margin: 10px 0 0; color: #c9d3de; font-size: 0.8rem; }
 .bs-shop a:focus-visible, .bs-shop button:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
@@ -278,7 +281,8 @@ const CLOSE = 5;  // how close you have to be for its card (m from its front). F
 // are in a town's map of them, so the first NEAR metres don't ask)
 export const SKY = 160, NEAR = 10, DEEP = 32;
 const ROOF = 4;  // (about where a shop's roof is, over the street)
-export function installShops(T, m, { root, fly, now = () => new Date(), shops = SHOPS, town = INVERLOCH }) {
+// homes: what a real estate agent has for sale, if the town has its for sale signs (inverloch-sales.mjs, P.homesOf)
+export function installShops(T, m, { root, fly, now = () => new Date(), shops = SHOPS, town = INVERLOCH, homes = () => null }) {
   const P = { dead: false, shop: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   // each front: where it starts, the way along it (ux, uz), out to the street (nx, nz), its length and the ground there
   // (walk: how far out the front a tap walks you; eave: how far out its name board hangs; top: how high up the wall still counts)
@@ -293,6 +297,12 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
     if (st.text) all.push(el("p", "now" + (st.open === true ? " yes" : st.open === false ? " no" : ""), st.text));
     const go = el("div", "go"); if (s.p) go.append(link("call", `Call ${s.p}`, tel(s.p)));  // (up here, so they're on the screen however much there is to read)
     go.append(link("", "Directions", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${s.n}, ${s.a.replace(/^Shops? .*?, /, "").replace(/ \(.*?\)/g, "")}, ${s.post || town.post}`))); if (s.w) go.append(link("", "Website", s.w)); all.push(go);
+    // (a real estate agent: what they've got for sale, seen from Sky view. Ash, 26 December 2026: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in
+    // Inverloch, if pressed go to sky view showing only their properties", and "on demand load only ... show a spinner if pressed")
+    const H = homes(s); if (H?.n) { const b = el("button", "homes"), w = el("span"), note = el("small", "", H.note); let busy = false; b.type = "button"; w.append(el("b", "", H.ask), note); b.append(H.pin(), w); all.push(b);
+      b.addEventListener("click", e => { e.stopPropagation(); if (busy) return; busy = true; const pin = b.firstChild, spin = el("i"); pin.replaceWith(spin); note.textContent = "Going up to look\u2026"; const back = text => { busy = false; spin.replaceWith(pin); note.textContent = text; };
+        H.load().then(go => { if (P.shop !== s || card.hidden) return; if (go()) P.close(); else back("Finish your race first."); }).catch(error => { console.warn("The agent's homes could not be shown", error); back("That didn't load. Check you're online, then press it again."); }); }); }
+    else if (H) all.push(el("p", "say", H.none));
     // (somewhere you'd book a table: its own website, or its phone if it hasn't one. Ash, 25 December 2026: "If I click a restaurant I want it to say want to make a booking in real life? Link to their website if clicked", then "Drop the words go to their website. If they press the yellow btn just go there". The rest have their own words: ASKS, above)
     const ask = asks(s); if (ask) { const b = link("book", "", s.w || tel(s.p)); b.append(el("b", "", ask)); if (!s.w) b.append(el("span", "", `Call ${s.p}`)); if (s.w) { b.target = "_blank"; b.rel = "noopener"; } all.push(b); }
     for (const rows of [hours(s, at, town), sp.days]) if (rows.length) { const dl = el("dl"); for (const [a, b] of rows) dl.append(el("dt", "", a), el("dd", "", b)); all.push(dl); }
