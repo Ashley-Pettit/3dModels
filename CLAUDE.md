@@ -312,6 +312,9 @@ has broken three times. Before any change that touches Explore's input, loading 
     switcher's edge swipe, "began & stealing touches": the heel of a hand on the bar at the bottom. `touch-action: none` doesn't stop it, and a page can't ask iOS to hold that swipe off. (A native app can,
     with `preferredScreenEdgesDeferringSystemGestures`: not tried.) **Likely on Ash's phone, not proven there:** Stick check was only run once it had come good.
   - *Turned down:* walking on for a moment after a dropped thumb ([#1677](https://github.com/Ashley-Pettit/3dModels/pull/1677), closed). Ash: "That doesn't sound useful". Don't bring it back.
+- **A crash note isn't always a crash** (27 December 2026). Ash's iPhone sent four for Moorooka between 6 pm and 2:43 am, all `s: "open"`, 4.2 to 4.3 s in, with nothing drawn yet. His next visit was 8 to 17 minutes after each, and three
+  times he was playing Inverloch in between. A page the phone closes is opened again within seconds (the ones at 11:08 am the same day, from another iPhone, were). It looks like he'd put the app away while the town was still being built, when the page is too busy to
+  note it. Moorooka fixed on High was weighed on a simulated iPhone to be sure: 830 to 905 MB at most, and it never closed. So read `gap` in the note first (seconds from the end to the next visit): under about 20 is a crash, minutes probably isn't.
 - **Is it the phone or the game? Stick check says** (26 December 2026, Ash: "Please consider Seperately the case for device issue"): <https://ashley-pettit.github.io/3dModels/stick-check/> is Explore's
   two sticks with no game behind them (`tools/sticks/check/page.html`). When a stick is dropping, ask Ash to hold both there for a minute, in the browser or the Home Screen app, whichever is dropping.
   Its four goes, 12 seconds each: just the sticks; with a page to go back to, as Explore has; the sticks 70 px higher and 14 px further in; the page claiming the touch. The result is in the stick log
@@ -333,6 +336,9 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **27 December 2026: Moorooka's animals and its sounds, each by itself.** The animals ([#1739](https://github.com/Ashley-Pettit/3dModels/pull/1739), `T.herd` and `T.car.zoo`, as Inverloch has had since the 26th) are bent and moved a few times a second near you. The sounds (`T.heard`) are worked out 20 times a
   second, and the game's sound now starts on your first tap on foot there, never under a thumb, by the code Inverloch has used for weeks. No listener, fetch or page change in either. **Not confirmed on his iPhone yet: if a stick drops in Moorooka and not in Inverloch,** have him turn off Town sounds
   (Settings, Time and graphics) and then the animals (Settings, Explore's parts) before taking any code out.
+- **27 December 2026: Moorooka's loading screen goes sooner** ([#1746](https://github.com/Ashley-Pettit/3dModels/pull/1746), Ash: "Yes"): 1.5 to 8 s after the town's ready, not 5 to 15, as Inverloch's has been since 24 December (`QUICK` in
+  `townModelOpen`). Same work in the same order, and no listener, timer or fetch, but a phone that needs more than 8 s has the rest come in while you play. **Not confirmed on his iPhone yet: if a stick drops in Moorooka in the first half minute and
+  not in Inverloch, read the stick log, then take this out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
