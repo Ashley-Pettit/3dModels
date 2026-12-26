@@ -1,0 +1,12 @@
+// Nothing of the town's own standing where it couldn't (27 December 2026): node --test tools/test-inverloch-strays.mjs
+import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import { cars } from "../town3d/inverloch-surfside.mjs";
+const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), town = JSON.parse(read("town3d/town.json")), raw = Buffer.from(town.trees, "base64"), trees = [];
+for (let i = 0; i < raw.length; i += 6) trees.push([raw.readInt16LE(i) / 4, raw.readInt16LE(i + 2) / 4]);
+test("no tree stands in a road", () => { const cell = new Map(), key = (x, z) => Math.floor(x / 25) + "_" + Math.floor(z / 25);
+  town.roads.forEach(([, , , w, , p], n) => { for (let i = 0; i + 3 < p.length; i += 2) { const a = [p[i] / 10, p[i + 1] / 10, p[i + 2] / 10, p[i + 3] / 10, w / 20, n], r = w / 20; for (let x = Math.floor((Math.min(a[0], a[2]) - r) / 25); x <= Math.floor((Math.max(a[0], a[2]) + r) / 25); x++) for (let z = Math.floor((Math.min(a[1], a[3]) - r) / 25); z <= Math.floor((Math.max(a[1], a[3]) + r) / 25); z++) { const k = x + "_" + z; if (!cell.has(k)) cell.set(k, []); cell.get(k).push(a); } } });
+  const bad = []; for (const [x, z] of trees) for (const [ax, az, bx, bz, r] of cell.get(key(x, z)) || []) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < r - .4) { bad.push([x, z, +(d - r).toFixed(1)]); break; } }
+  // (seven more in the list are never planted: app.html clears them for the caravan park on Goroke Street, and the lookout's road at Eagles Nest)
+  const cleared = ([x, z]) => x > -2640 && x < -2425 && z > 590 && z < 770 || Math.hypot(x + 3791.75, z - 1070.25) < 1; assert.deepEqual(bad.filter(q => !cleared(q)), []); });
+test("nor up through the two roofs", () => { for (const [x, z] of [[1115.25, -612], [624.5, -665.5]]) assert.ok(!trees.some(t => Math.hypot(t[0] - x, t[1] - z) < 1)); });
+test("the car in the crossroads and the one across a road are taken out, and the caravan park's two are clear of a cabin and a fence", () => { const list = app.slice(app.indexOf("const INV_CAR_TIDY = [")).split("];")[0]; for (const id of ["[-2899.75,612.48]", "[2226.05,-2653.06]"]) assert.ok(list.includes(id));
+  for (const [x, z] of [[-2596.1, 668.5], [-2432.5, 744.2]]) assert.ok(cars.some(q => q.x === x && q.z === z)); });
