@@ -7732,10 +7732,10 @@ Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a b
 - **Finding its way:** straight at you if there's room, or a way round found on a grid (`search`), a little a frame, so no frame's held up. First a short one; if a fence has its gate a street away, a longer one while it heads for the nearest it can get. What stops it is what
   stops you: the walls in `T.invStatic`, deep water and the edge of town. Sent from one spot to another all over the real town 560 times, it got there 556. The other four started or ended in a yard with no way in or out on foot. It never goes through a wall to get there.
 - **It takes a car when you're in something,** the nearest parked one within 90 m, and gets out when you do, leaving it there, as a player does. It turns and brakes as your car does, and tops out at 120 km/h less its handicap. No Boost, but it picks up speed a bit quicker than you do
-  without yours. Jammed, it backs up and keeps out of that gap for 20 seconds; four times and it gets out and runs. It doesn't fly, or go on the water: fly and it waits underneath.
+  without yours. Jammed, it backs up and keeps out of that gap for 20 seconds; four times and it gets out, runs for five seconds, and leaves that car alone for a minute and a half. It doesn't fly, or go on the water: fly and it waits underneath.
 - **With other people in the game too,** what the bot says goes out as `by` and where it is as `bot`, five times a second (ten in a car). Everyone takes those only from the player whose bot it is (its id is theirs with `*1` on the end). When that player leaves, so do their bots.
 - **Your phone put away:** if it's only you and bots, the game waits.
-- 19 KB, fetched with the game, and about 0.15 ms a frame for one and 0.35 for three, measured on a slow computer. No listener, timer or fetch of its own, and nothing on the page changes when it gets in or out of a car. Tests: `tools/test-inverloch-escape-bot.mjs` runs it round a
+- 20 KB, fetched with the game, and about 0.15 ms a frame for one and 0.35 for three, measured on a slow computer. No listener, timer or fetch of its own, and nothing on the page changes when it gets in or out of a car. Tests: `tools/test-inverloch-escape-bot.mjs` runs it round a
   made-up town and plays whole games.
 
 ## Moorooka: front fences with bars in them (26 December 2026)
