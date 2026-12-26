@@ -6402,8 +6402,9 @@ Ash, with a picture from Sky view: "Add a bit more detail to this area of Inverl
 south of Wonthaggi Road. It was bare pale ground, with the model's own two-storey blocks and little houses standing in for the sheds, and only Mitre 10, Bluette on Bear, the SES and the post office to find.
 
 - **`inverloch-estate.mjs`** has it all: about 45 iron sheds with roller doors and shopfronts, self storage, Donmix's silos and mixers, the garden supply bays, boats and trailers, the coffee van and mini golf, the car
-  wash, the phone tower, fences, power poles, trees, 29 parked cars you can drive, and grass, asphalt, concrete and gravel under it. Mitre 10 has its blue band, trade door and timber yard. Everything's laid out on
+  wash, the phone tower, fences, power poles, trees, 24 parked cars you can drive, and grass, asphalt, concrete and gravel under it. Everything's laid out on
   the streets' own grid: u, metres east of the middle of Cashin Street, and v, metres south of its corner with Wonthaggi Road.
+- **Mitre 10, Gas & Hire, its trailers and the coffee van** moved to `inverloch-mitre10.mjs` on 27 December 2026, from Rod's photos: see "Inverloch: Mitre 10, its yard, and Gas & Hire", at the end. `PAINT` leaves their ground alone (`"."`).
 - **Where it's from:** the sheds stand on OpenStreetMap's outlines and Microsoft's footprints, already in `town.json`; six that neither has are placed by eye (`EYE`, and
   Inverloch Self Storage). How they look is drawn by hand after looking at
   Street View, October 2025 ([Bear Street north](https://www.google.com/maps/@?api=1&map_action=pano&pano=Yp7d7tbWgwFpRe-4mxpQhw), [Bluette](https://www.google.com/maps/@?api=1&map_action=pano&pano=MQEEixdtmVTGHQ6HbuzJlA), [Bear Street south](https://www.google.com/maps/@?api=1&map_action=pano&pano=zLmAO1BqvJLYcyl2wW4GmQ),
@@ -8302,3 +8303,26 @@ Ash: "Add anything missing to moorooka prime". Inverloch had got its animals the
 - **To leave them out:** Settings, Explore's parts (Ash's), "The animals you can be and the ones about town", then open the town again. No listener, fetch, timer or picture, and every mesh is made as the town opens. **Not confirmed on Ash's iPhone yet:** if a stick drops in Moorooka and not
   in Inverloch, read the stick log first (CLAUDE.md), then turn this off there before taking any code out.
 - `tools/test-inverloch-moorooka-animals.mjs` checks how each moves, that they keep off the streets and out of the houses, that each koala's gum is real, and that nothing's drawn for the ones far away.
+
+## Inverloch: Mitre 10, its yard, and Gas & Hire (27 December 2026)
+
+`town3d/inverloch-mitre10.mjs`, from the 35 photos Rod took round it on 26 December 2026 and the state's aerial photo. None of them is in the repo. It takes the place of what was worked out from Street View: `invCapeviewFrontage` and `invWonthaggiWorkshop` in `app.html`
+(they still run if this hasn't loaded), and Mitre 10, the hire trailers and the coffee van in `inverloch-estate.mjs`. It's on the estate's own grid: `u`, metres east of the middle of Cashin Street, and `v`, metres south of Wonthaggi Road.
+
+- **Mitre 10:** the shed at its real size, 33 m wide and up to 95 long, with the roof running on over the yard on posts. The tall blue way in, glass you can see through, the signs, the gas bottle cages, three dark plums, and four coolers on the roof.
+- **The trade door on Cashin Street is open.** Walk in round the end of the boom, past the shelves and out to the yard.
+- **The garden centre and the yard:** the dark netting with its green band, four sails, two tanks, pallets of white bags, packs of timber, the wire and its shut gates, and the sign that sends you round to Cashin Street.
+- **Gas & Hire:** the painted office, the workshop, the tall annex and the wall that says MECHANICAL REPAIRS over the orange containers. Behind the coffee van there's a way in to the hire yard, with six trailers, the scissor lift and the gas tank on its own trailer.
+- **The service road:** bays with their lines on both sides (the far row, across from the shop, is new), and no line down the middle. `noDash` says where a street has none. Any place on Rod's list can export one now. The town's own kerbs are left out where the road runs straight on into
+  the bays and the forecourt (`T.kerbs.leave`): their bank of grass lay over them.
+- **How it was lined up:** 14 of the photos fitted to each other to about 2 pixels in 2,000, by the corners, signs and downpipes, and set on the map by what the aerial shows on the ground. Walls, doors and signs are where they are in life to 10 or 20 cm. **The land isn't:** Cashin Street falls
+  1.7 m past the shed in the town and less in life, so the wall there is taller at its south end.
+- **The lettering's blue is matched to the wall's** (`BLUE` and `BAND_`, and the way in's own pair). Change one and work the other out again, or each name sits in a box you can see.
+- **Taps:** the shop's card opens on the way in, the wall either side of it or the trade door, and Gas & Hire's on its office or workshop. The van's follows the van. Go to's Mitre 10 is in front of the doors, where it was the middle of the shed.
+- **What it costs:** 10,300 triangles (8,500 on a phone) with no new kind of piece, and the second signs picture is 2,048 rows, from 1,792. The list's limits went from 510,000 to 521,000 triangles and to those rows. The two old pieces and part of the estate go. It's all behind the loading screen: no
+  listener, timer or fetch.
+- `tools/test-inverloch-mitre10.mjs` walks to the doors, through the shed, round the yard and in to the hire yard, and checks that the walls and wire stop you, that the cars stand clear in their bays, and that nothing shares a spot.
+
+**Guesses.** What's down the yard past the gate, the shed's south end, the sheds behind Gas & Hire, what's on the shelves, and which cars are there.
+
+**Left out.** People, number plates, phone numbers, web addresses, prices, cameras, and the makers' names and badges on the signs. The posters are made up.
