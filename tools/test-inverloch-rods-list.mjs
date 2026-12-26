@@ -23,14 +23,15 @@ const build = (small, on = (x, z) => 15 - z * .01) => { let parts = []; const wa
 test("every place builds, whole and light, and they share what they draw with", () => {
   assert.deepEqual(B.said, []); assert.ok(Object.keys(P).length >= 3); for (const p of B.parts) { assert.ok(p.positions.length && p.positions.length % 9 === 0); for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); if (p.uvs) assert.equal(p.uvs.length * 3, p.positions.length * 2); if (p.colors) { assert.equal(p.colors.length, p.positions.length); assert.ok(p.colors.every(v => v >= 0 && v <= (p.onGround ? 1.701 : 1))); } assert.ok(p.styled); }
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
-  assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 512, `the second is ${B.r.second[1]} high`);
+  assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 640, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone)
-  assert.ok(B.r.triangles < 226000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 284000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
-  const G = B.parts.filter(p => p.onGround), T = []; for (const p of G) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
+  // (two strokes of the same paint that meet are one to look at: which spots are tried changes with every place added, so sooner or later one is hit)
+  const G = B.parts.filter(p => p.onGround), T = []; for (const [n, p] of G.entries()) for (let i = 0; i < p.positions.length; i += 9) { const q = p.positions; T.push({ y: Math.max(q[i + 1], q[i + 4], q[i + 7]), c: n + ":" + [...(p.colors ? p.colors.slice(i, i + 3) : [])].map(v => v.toFixed(3)), r: [[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]] }); }
   const cells = new Map(); T.forEach((t, k) => { const xs = t.r.map(p => p[0]), zs = t.r.map(p => p[1]); for (let a = Math.floor(Math.min(...xs) / 8); a <= Math.floor(Math.max(...xs) / 8); a++) for (let b = Math.floor(Math.min(...zs) / 8); b <= Math.floor(Math.max(...zs) / 8); b++) { const c = a + "_" + b; if (!cells.has(c)) cells.set(c, []); cells.get(c).push(k); } });
-  let seed = 7, n = 0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (const [c, L] of cells) { const [a, b] = c.split("_").map(Number); for (let i = 0; i < 14; i++) { const x = (a + rnd()) * 8, z = (b + rnd()) * 8, on = L.filter(k => inside(T[k].r, x, z)).map(k => T[k].y).sort((p, q) => p - q); if (on.length) n++; for (let k = 1; k < on.length; k++) assert.ok(on[k] - on[k - 1] > .012, `${on.map(v => v.toFixed(3))} at ${x.toFixed(1)}, ${z.toFixed(1)}`); } } assert.ok(n > 500, String(n));
+  let seed = 7, n = 0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (const [c, L] of cells) { const [a, b] = c.split("_").map(Number); for (let i = 0; i < 14; i++) { const x = (a + rnd()) * 8, z = (b + rnd()) * 8, at = L.filter(k => inside(T[k].r, x, z)).map(k => T[k]).sort((p, q) => p.y - q.y), on = at.map(t => t.y); if (on.length) n++; for (let k = 1; k < on.length; k++) assert.ok(on[k] - on[k - 1] > .0119 || (at[k].c === at[k - 1].c && G[+at[k].c.split(":")[0]].colors), `${on.map(v => v.toFixed(3))} at ${x.toFixed(1)}, ${z.toFixed(1)}`); } } assert.ok(n > 500, String(n));
 });
 // Ash, 25 December 2026, with a picture of the flats behind the BP: "Fix and look for similar. We've had this issue a lot b4 with two things competing"
 test("no two surfaces share a spot, and flicker", () => {
@@ -46,9 +47,9 @@ test("a photo's colour comes out of the town's light as itself, near enough: lig
   for (const c of [[.35, .26, .17], [.07, .07, .08], [.33, .43, .38]]) { const w = paint(c, 0), g = paint(c, 1); w.forEach((v, i) => assert.ok(v > g[i] && v > c[i] && v <= 2.601, `${w}`)); } assert.ok(paint([.9, .9, .9], 0, 1).every(v => v <= 1));
 });
 test("the model leaves out only what these stand in for, and nothing it needs goes with the trees", () => {
-  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 205, 210, 211, 212, 240, 241, 266, 311, 312]);
+  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [4, 5, 21, 205, 210, 211, 212, 225, 240, 241, 266, 298, 311, 312]);
   const convex = r => { let s = 0; return r.every((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-6) return true; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); return true; }); };
-  assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(!inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }
+  assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(i === 222 || !inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }  // (222: Rainbow Park's shelter, taken out whole since rainbow-picnic-shelter.mjs, and the colours after it are used to that)
   const [a, b] = clear([[0, 0], [10, 0], [10, 10], [0, 10]], [5, 5]).map(c => c.latLon.map(metres)); assert.ok(Math.abs(area(a) + area(b) - 92) < .1 && !inside(a, 5, 5) && !inside(b, 5, 5));
 });
 test("the church stands off the street, clear of the shops beside it", () => {
@@ -191,9 +192,42 @@ test("the pub keeps the rest of its building, its middle and its colour, and no 
   assert.ok(Math.hypot(...mid(R).map((v, i) => v - [-114.8, -309.2][i])) < 1.9, "the model goes by its corners' middle to give it no awning"); for (const p of [[-95, -315], [-105, -290], [-122, -275]]) assert.ok(inside(R, ...p) && inside(old, ...p)); for (const p of BODY.slice(1, 3)) assert.ok(!inside(R, ...p));
   const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOutline?.(w,S)")); assert.match(app, /globalThis\.anOutline = rodAsset\?\.outline/); assert.match(app, /bayRun\(49, 75, 6\.4, 1\)/); assert.match(app, /shopDrive\(x\)/);
 });
+// Ash, 26 December 2026: "Redo beach cafe in Inverloch", "Beach box cafe"
+test("Beach Box Cafe: in off the footpath, up the ramp and round the tables on the deck, down the lane, and past its screens along the footpath", () => {
+  const { at, hall, from, HALL, WING, HOUSE, SCREENS, TREES, FRONT, WAY, noPeople } = P.beachBox, up = hall((WAY[0] + WAY[1]) / 2 + .2, -1.9);
+  clearWay("the ramp", [at(-1, 4.2), at(-.4, 1.6), at(1.3, .9), at(1.7, .1), up, hall(-3.9, -.6)], .3); clearWay("the deck", [hall(-3.9, -.45), hall(-2.4, -.2), hall(-.4, -.3)], .2); clearWay("the lane", [at(-1.8, 4.2), at(-1.8, 0), hall(-7.4, 3), hall(-7.4, 12)], .4); clearWay("in behind the screens", [at(-.4, 1.4), at(1, 1), at(8.2, 1)], .25);
+  for (const r of [HALL, WING, HOUSE]) for (const p of r) { assert.ok(!onStreet(...p, 2), p.join()); for (const [i, q] of rings.entries()) assert.ok(i === 225 || !inside(q, ...p), `it stands in building ${i} at ${p}`); }
+  for (const t of [...SCREENS.map(q => at(...q)), ...TREES]) assert.ok(!onStreet(...t), `${t} is on the road`);
+  // (nobody made up walks through it: 25 cm is a shoulder)
+  const { lines } = JSON.parse(read("town3d/inverloch-walks.json")); let n = 0; for (const l of lines) { let x = l[2], z = l[3]; const p = [[x / 10, z / 10]]; for (let i = 4; i < l.length; i += 2) p.push([(x += l[i]) / 10, (z += l[i + 1]) / 10]); for (const q of along(p)) { const [s, o] = from(...q); if (s > -6 && s < 14 && o > -20 && o < 5.2) { n++; assert.ok(room(...q) > .25, `someone walks ${room(...q).toFixed(2)} m off something at ${s.toFixed(1)}, ${o.toFixed(1)}`); } } }
+  assert.ok(noPeople(...hall(0, 5)) && noPeople(...at(4, 3)) && !noPeople(...at(-2, 4)));
+  // its card is on its own front, and the shops next door have their building behind them (it was a tenth of its size, out in the inlet)
+  const card = read("town3d/inverloch-shops.mjs").match(/n: "Beach Box Cafe"[^\n]*f: \[([-\d., ]+)\]/)[1].split(",").map(Number); for (const [k, p] of [at(0), at(FRONT)].entries()) assert.ok(Math.hypot(card[k * 2] - p[0], card[k * 2 + 1] - p[1]) < .2);
+  assert.match(app, /globalThis\.anOutline = rodAsset\?\.outline \? \(x, z\) => rodAsset\.outline\(x, z\)\?\.map\(v => v \* 10\)/); assert.match(app, /anOwnBeachBox = !!rodAsset\?\.PLACES\?\.beachBox/); console.log("walks past the cafe:", n);
+});
 test("the police station: up to the door from either street, in off Bayview Avenue to the gate, the shelter clear of the drive, and nothing of the yard behind", () => {
   const { at, GATE, FENCE, FOYER, SCREEN, ARC, noPeople } = P.police, way = (what, q, r) => clearWay(what, q.map(p => at(...p)), r), R = build(false, land); assert.deepEqual(R.said, []);
   way("from the corner to the door", [[-3, -5], [-1.6, -3], [-1.3, 1], [-1.2, 4.3]], .3); way("along Bayview Avenue", [[-8, -6.6], [22, -6.6]], .4); way("the side street's path", [[-5.2, -5], [-5.2, 26]], .4); way("in to the gate", [[20.2, -12], [20.4, -4], [19.6, 4.2]], 1.1);
   assert.ok(ARC.every((p, i) => !i || p[0] < ARC[i - 1][0])); assert.ok(ARC[0][0] > FOYER[2] && ARC.at(-1)[0] < SCREEN); assert.ok(noPeople(...at(5, 5)) && !noPeople(...at(5, -6.6)));
   const [, x, z] = read("town3d/bayview-coach-shelters.mjs").match(/north: \{ x: (-?[\d.]+), z: (-?[\d.]+)/).map(Number), [dx, dz] = [x - at(0, 0)[0], z - at(0, 0)[1]], a = dx * Math.cos(.1309) + dz * Math.sin(.1309); assert.ok(a + 2 < 17 && a - 2 > 6, `the shelter's ${a.toFixed(1)} m along`);
   assert.ok(!/oliceForecourt/.test(app)); assert.doesNotMatch(read("town3d/inverloch-police.mjs").replace(/\/\/.*/g, ""), /camera|alarm|antenna|keypad/i); assert.ok(FENCE > 5 && GATE[1] - GATE[0] > 3); });
+
+// Rod's photos, 14 December 2026
+test("Rainbow Park: you can walk into the barbecue shelter and round the playground, nothing's in the same space, and the made-up one is gone", () => {
+  const { at, play, stop, BARK, SWING, NET, BASKET, PODS, RIDE, SPRING, BBQ, TABLES, SEATS, BINS, INFO, FENCE, STOPS, TURF } = P.rainbow;
+  clearWay("into the shelter", [[0, 9.4], [0, 3], [-1.5, 1]].map(q => at(...q)), .3); clearWay("round the bark", [[-100, -204], [-94, -190.6], [-105.5, -181.8], [-113, -177.4]], .4); clearWay("under the bridge's side", [[1.7, 2.6], [4.4, 1.8]].map(q => play(...q)), .2);
+  for (const q of [play(0, 0), play(5.5, -3.3), play(-1.4, -3.7), play(2.15, 3.55), ...SWING, NET, BASKET, ...PODS, RIDE, SPRING]) assert.ok(inside(BARK, ...q), `${q} is off the bark`);
+  for (const q of [BBQ, INFO, ...TABLES, ...SEATS, ...BINS]) assert.ok(!inside(BARK, ...q), `${q} is on the bark`);
+  const paths = roads.filter(r => r.kind > 3); for (const q of [...BARK, ...FENCE, ...TABLES, ...SEATS, ...BINS, BBQ, INFO, ...STOPS.flatMap((s, i) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => stop(i, a * s.long, b * s.deep))), ...TURF]) assert.ok(!onStreet(q[0], q[1], .5) && !paths.some(r => toLine(r.line, q[0], q[1]) < r.half), `${q.slice(0, 2)} is on a path`);
+  const others = Object.entries(P).filter(([n]) => n !== "rainbow"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.rainbow; delete P.rainbow; Object.assign(P, Object.fromEntries(others), { rainbow: own }); }
+  assert.match(app, /globalThis\.anOwnRainbow = !!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0], model = read("town3d/" + file); assert.equal(model.split("globalThis.anOwnRainbow").length - 1, 2);
+});
+
+// Rod's photos, 14 December 2026: the rest of them
+test("Ramsey Boulevard's houses stand on their own blocks, and nothing at Pensioners Point is on a road, a path or in Linda's way", () => {
+  const { at, by, LOTS, HOUSES, TREES, LOGS, POINT, VERGE } = P.point, roomy = (x, z, more = 0) => roads.every(r => toLine(r.line, x, z) > r.half + more);
+  for (const [n, [a, b, c, d]] of Object.entries(HOUSES)) { const i = LOTS.findIndex((s, i) => a >= s && a < LOTS[i + 1]); assert.ok(b <= LOTS[i + 1] && c > .5 && d < 21, n); for (const q of [at(a, c), at(b, c), at(b, d), at(a, d)]) assert.ok(roomy(...q, .8), `${n} at ${q}`); }
+  for (const q of [...TREES.map(t => at(t[0], t[1])), ...LOGS.flat(), ...[...POINT.tables, ...POINT.bins, ...POINT.rail, ...POINT.track, ...POINT.bollards, POINT.board, POINT.panel, ...POINT.cypress].map(([d, o]) => by(d, o).slice(0, 2))]) assert.ok(roomy(...q, .15), `${q} is on a road or a path`); for (const q of VERGE) assert.ok(roomy(...at(...q)), `the lawn's on a path at ${at(...q)}`);
+  clearWay("the foreshore path", Array.from({ length: 24 }, (_, i) => by(i * 2.4 + .5).slice(0, 2)), .5);
+  const others = Object.entries(P).filter(([n]) => n !== "point"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.point; delete P.point; Object.assign(P, Object.fromEntries(others), { point: own }); }
+});

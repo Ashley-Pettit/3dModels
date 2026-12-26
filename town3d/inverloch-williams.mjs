@@ -63,7 +63,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   const WHITE1 = [1, 1, 1], ground = (x, z) => m.groundAt(x, z);
 
   // ---- the one picture: what's in the windows, the doors, and every sign
-  const AW = 2048, AH = 784, sheet = document.createElement("canvas"); sheet.width = AW; sheet.height = AH; const pen = sheet.getContext("2d"); pen.fillStyle = "#24282c"; pen.fillRect(0, 0, AW, AH);
+  const AW = 2048, AH = 800, sheet = document.createElement("canvas"); sheet.width = AW; sheet.height = AH; const pen = sheet.getContext("2d"); pen.fillStyle = "#24282c"; pen.fillRect(0, 0, AW, AH);
   const TILE = {}, tile = (key, x, y, w, h) => { TILE[key] = [x + 1.5, y + 1.5, w - 3, h - 3]; };
   const B = (x, y, w, h, c) => { pen.fillStyle = c; pen.fillRect(x, y, w, h); }, O = (x, y, rx, ry, c) => { pen.fillStyle = c; pen.beginPath(); pen.ellipse(x, y, rx, ry, 0, 0, 7); pen.fill(); };
   // (the town centre's own window pictures, a bit smaller: a bakery, a cafe, clothes, an agent's, gifts; and its doors)
@@ -99,6 +99,8 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   art("bakery2", 400, 56, plate("#17181a", ["A Slice of Paradise", .54, .72, "#57c3b8", "italic 700", SERIF]));
   art("sunni", 440, 104, (w, h) => { B(0, 0, w, h, "#eceeea"); words("SUNNI RAE", w / 2 + 3, h * .4 + 3, w * .92, h * .66, "#b9a3a8"); words("SUNNI RAE", w / 2, h * .4, w * .92, h * .66, "#eebccb"); words("WOMEN'S FASHION  ·  ACCESSORIES  ·  GIFTS", w / 2, h * .86, w * .94, h * .17, "#33363a", "600"); });
   art("nest", 230, 50, plate("#4a4f57", ["THE NEST", .54, .72, "#efe7d2", "700", SERIF, .06]));
+  // (who's in the suites, on a plain board by the doors: how they're really signed isn't known)
+  art("suites", 108, 74, plate("#e8e6df", ["THE NEST", .13, .13, "#3f444b", "700", SERIF, .08], ["SUITE 2", .33, .1, "#7a7e80", "700"], ["The Oak Clinic", .47, .17, "#2c4636", "600", SERIF], ["LEVEL 1", .7, .1, "#7a7e80", "700"], ["Bass Coast Therapy", .84, .155, "#2f4a63", "600", SERIF]));
   art("surf", 300, 160, (w, h) => { B(0, 0, w, h, "#5a646e"); [["SERIOUS", .3], ["SURF STUFF", .7]].forEach(([t, y], r) => { pen.font = `900 ${h * .4}px Impact, 'Arial Black', sans-serif`; const L = [...t], W = L.map(ch => pen.measureText(ch).width + 5), full = W.reduce((a, b) => a + b, 0), s = Math.min(1, w * .9 / full); let x = w / 2 - full * s / 2; pen.textBaseline = "middle"; pen.textAlign = "center"; pen.fillStyle = "#bfe3f2"; L.forEach((ch, i) => { pen.save(); pen.translate(x + W[i] * s / 2, h * y + ((i * 7 + r * 3) % 5 - 2) * 1.6); pen.rotate(((i * 5 + r) % 5 - 2) * .035); pen.scale(s, 1); pen.fillText(ch, 0, 0); pen.restore(); x += W[i] * s; }); }); });
   art("alMare", 512, 118, (w, h) => { B(0, 0, w, h, "#23272d"); words("LICENSED", w * .16, h * .22, w * .3, h * .2, "#f4f4f0", "700"); words("Café", w * .51, h * .54, w * .4, h * .98, "#f4f4f0", "italic 700", SERIF); words("AL MARE", w * .86, h * .82, w * .26, h * .2, "#f4f4f0", "700"); });
   art("invy", 112, 112, (w, h) => { B(0, 0, w, h, "#23272d"); O(w / 2, h / 2, w * .49, h * .49, "#f4f4f0"); O(w / 2, h / 2, w * .45, h * .45, "#8fb7cf"); words("the", w / 2, h * .34, w * .4, h * .2, "#ffffff", "600"); words("INVY", w / 2, h * .58, w * .7, h * .32, "#ffffff"); });
@@ -109,12 +111,13 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
   art("studio1", 700, 34, plate("#efeee9", ["YOGA", .54, .8, "#3a3d42", "700", SERIF, .3, .13, .22], ["PILATES", .54, .8, "#3a3d42", "700", SERIF, .3, .46, .3], ["REFORMER", .54, .8, "#3a3d42", "700", SERIF, .3, .82, .32]));
   art("you", 190, 34, plate("#2c2a2a", ["you project.", .5, .74, "#cfc4b8", "600", SANS, .08]));
   art("salt", 300, 118, plate("#2a2a63", ["Blue Salt", .36, .54, "#cdb27a", "italic 400", SERIF], ["JEWELLERS", .77, .27, "#d8c493", "500", SANS, .08]));
-  art("zen", 220, 60, plate("#dcebe2", ["Zen Nails", .38, .56, "#3f7f63", "700", SERIF], ["DESIGN & BEAUTY", .82, .22, "#c4687c", "700"]));
+  // (it was a nail salon till 2026. No picture of the gallery's front has turned up, so this is its name in the thin capitals its website uses, on the board that was there)
+  art("shade", 220, 60, plate("#f0eee7", ["SHADE & HONEY", .4, .44, "#222222", "400", SERIF, .1], ["GALLERY  ·  SHOP  ·  WORKSHOPS", .8, .17, "#55534e", "600"]));
   art("bankName", 440, 42, plate("#8a1f4c", ["Bendigo Bank", .54, .62, "#f6eef1", "700", SANS, 0, .24, .4], ["Community Bank Inverloch", .54, .4, "#f0d6e0", "600", SANS, 0, .76, .36]));
   art("vetName", 420, 42, plate("#eef1f5", ["INVERLOCH VETERINARY CLINIC", .54, .62, "#27325c", "800"]));
   art("chutney", 420, 42, (w, h) => { B(0, 0, w, h, "#ece9e3"); B(4, 4, w * .26, h - 8, "#f7f4ee"); words("KEBABS", w * .14, h * .54, w * .22, h * .74, "#c22a2a", "900"); words("chutney bar", w * .64, h * .5, w * .6, h * .84, "#b5352c", "400", SERIF); });
   art("chutney2", 230, 62, plate("#cf3a26", ["chutney bar", .4, .62, "#fbeee6", "400", SERIF], ["TANDOORI INDIAN", .83, .22, "#fbd9c8", "600"]));
-  art("foot", 380, 42, (w, h) => { B(0, 0, w, h, "#3f86cf"); words("Inlet Foot Clinic", w * .36, h * .54, w * .6, h * .62, "#ffffff", "600"); B(w * .76, 0, w * .24, h, "#e8f0ef"); words("PODIATRY", w * .88, h * .54, w * .2, h * .4, "#2f8f93", "700"); });
+  art("foot", 380, 42, (w, h) => { B(0, 0, w, h, "#3f86cf"); words("Inlet Foot Clinic", w * .36, h * .54, w * .6, h * .62, "#ffffff", "600"); B(w * .76, 0, w * .24, h, "#e8f0ef"); words("ORTHO", w * .88, h * .33, w * .2, h * .36, "#2f5f93", "800"); words("ADVANTAGE", w * .88, h * .72, w * .2, h * .32, "#2f5f93", "700"); });
   art("break", 130, 74, plate("#f2f2f4", ["the break", .42, .42, "#3c3f52", "italic 400", SERIF], ["MASSAGE", .78, .16, "#6a6d7c", "600", SANS, .1]));
   art("redcross", 380, 94, plate("#e9ecef", ["Australian Red Cross", .38, .42, "#c8202c", "800"], ["OP SHOP", .78, .24, "#3c4148", "700", SANS, .1]));
   art("coffee", 150, 44, plate("#23458c", ["coffee", .54, .62, "#f1f4fa", "italic 700", SERIF]));
@@ -224,7 +227,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
     K.window(.5, 3.1, .12, 2.95, .1, { n: 2, rail: [2.3], pic: "clothes", frame: DARK }); K.window(4.3, 6.7, .02, 2.95, .1, { n: 2, rail: [2.3], frame: DARK, pic: "clothes" }); K.box(5.46, 5.5, .11, .15, .9, 1.4, 0xc9cdd0);
     K.door(8.1, 9.7, 2.35, .1, { pair: true, pic: null, frame: DARK }); K.window(8.1, 9.7, 2.35, 2.95, .1, { frame: DARK });
     K.window(10.9, L - .35, .12, 2.95, .1, { n: 3, rail: [2.3], frame: DARK, tone: 0x33424a });
-    for (const u of [4.0, 7.4, 10.4]) K.box(u - .06, u + .06, .03, .1, 2.0, 2.3, 0x2b2e30);
+    for (const u of [4.0, 7.4, 10.4]) K.box(u - .06, u + .06, .03, .1, 2.0, 2.3, 0x2b2e30); K.box(9.84, 10.76, .03, .08, 1.14, 1.79, 0x2b2e30); K.sign("suites", 9.86, 10.74, 1.16, 1.77, .095);
     K.box(0, L, 0, .5, -1.2, -.02, 0xb8b2a5);
     // the awning
     K.box(-.12, L + .12, 0, 2.7, 3.35, 4.42, PALE); K.under(-.1, L + .1, .02, 3.34, 2.68, 3.34, 0xdfe0dc); for (let u = 1.2; u < L; u += 2.55) K.under(u - .09, u + .09, 1.4, 3.33, 1.58, 3.33, 0xfff6df); for (const u of [3.8, 9.3, 12.2]) K.face(u, u + .015, 3.35, 4.42, 2.705, 0xc6c9c5);
@@ -339,7 +342,7 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
     (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: (x, z, g) => { const [u, o] = K.from(x, z); if (o < 0 || o > o1 + .5 || u < 0 || u > L + .9) return g; if (o > o1 && !(u > r0 && u < r1) && !(u > s0)) return g; return Math.max(g, base + top(u, o)); } });
     grid?.polygon(BODIES.eight); for (const R of THINGS.eight) grid?.polygon(R); }
 
-  // ==== 10: two storeys of white: a nail salon and the You Project's studio below, Blue Salt Jewellers up the stairs
+  // ==== 10: two storeys of white: Shade & Honey and the You Project's studio below, Blue Salt Jewellers up the stairs
   { const K = on("ten", floorAt("ten", 4, 1, .18)), L = K.L, WHITE = 0xecebe6, DARK = 0x3f4347, U1 = 12.2, X = K.X, H = 6.6, G = BODIES.ten, D = 15.8;
     body(wall(G), K.base - 2.5, K.base + 3.25, WHITE, 0xb9bdbb);
     K.box(0, U1, -D + .3, .03, 3.2, H, WHITE); K.face(0, L, -2, 3.3, .03, WHITE);
@@ -348,9 +351,9 @@ export function installWilliams(THREE, T, m, { grid, windows, small } = {}) {
     K.window(1.3, 3.75, 4.15, 5.75, .1, { n: 3 }); K.box(1.22, 3.83, .03, .2, 5.75, 5.95, 0x33373a); K.window(8.5, 11.4, 4.15, 5.85, .1, { n: 3, tone: 0x4a5a63 }); K.box(8.42, 11.48, .03, .2, 5.85, 6.05, 0x33373a);
     K.box(4.7, 7.95, .03, .3, 4.0, 5.3, 0x24245a); K.sign("salt", 4.74, 7.91, 4.04, 5.26, .315); { const S = on("ten", K.base, [K.at(7.95, .3), K.at(7.95, .03)]); S.face(0, .27, 4.0, 5.3, .005, 0x24245a); }
     { const y = 3.32; K.box(U1, L, -4.5, .05, y - .06, y, 0x9a958c); for (const h of [.3, .62, .95]) { K.box(U1 + .03, L, -.02, .03, y + h, y + h + .16, DARK); const S = on("ten", K.base, [K.at(L, .03), K.at(L, -4.5)]); S.box(0, 4.5, -.05, 0, y + h, y + h + .16, DARK); } for (const [u, o] of [[L - .05, 0], [L - .05, -4.4], [U1 + .1, 0]]) K.box(u - .04, u + .04, o - .04, o + .04, y, y + 1.12, DARK); const S = on("ten", K.base, [K.at(U1, .03), K.at(U1, -D + .3)]); S.window(1.0, 3.0, 3.4, 5.5, .06, { n: 2 }); }
-    // the salon: three windows and a door in the white wall, a dark ledge over them
+    // Shade & Honey: three windows and a door in the white wall, a dark ledge over them
     for (const [a, b] of [[.7, 1.45], [2.0, 2.75], [4.65, 5.4]]) { K.window(a, b, .55, 2.3, .09, { frame: 0xf4f4f1, pic: "gifts" }); K.box(a - .06, b + .06, .03, .16, .47, .55, 0xdad9d3); } K.door(3.3, 4.15, 2.3, .09, { frame: 0x2f3336, pic: null }); for (const u of [3.03, 4.4]) { K.box(u - .1, u + .1, .04, .2, 1.45, 1.7, 0x3f6b45); K.box(u - .07, u + .07, .04, .16, 1.32, 1.45, 0x6b5138); }
-    K.box(-.05, 5.75, .03, .75, 2.86, 3.1, 0x3c4145); K.box(1.55, 4.55, .75, .81, 2.78, 3.5, 0xc9d8cf); K.sign("zen", 1.6, 4.5, 2.82, 3.46, .82);
+    K.box(-.05, 5.75, .03, .75, 2.86, 3.1, 0x3c4145); K.box(1.55, 4.55, .75, .81, 2.78, 3.5, 0xd9d6cc); K.sign("shade", 1.6, 4.5, 2.82, 3.46, .82);
     // the studio: brown glass from wall to wall, doors in the middle, a white box awning with what they teach along it
     K.face(5.85, L - .15, -.05, 2.8, .05, 0x3a3230); K.window(6.0, 9.2, .3, 2.65, .1, { n: 2, pic: "studio", frame: 0x2b2624 }); K.door(9.5, 11.3, 2.25, .1, { pair: true, frame: 0x2b2624, pic: null }); K.window(9.5, 11.3, 2.25, 2.65, .1, { frame: 0x2b2624 }); K.window(11.6, L - .3, .3, 2.65, .1, { n: 2, pic: "studio", frame: 0x2b2624 });
     K.box(5.75, L + .25, .03, 1.35, 2.88, 3.5, 0xefeee9); K.under(5.77, L + .23, .05, 2.87, 1.33, 2.87, 0xd9d7d1); K.sign("studio1", 6.1, L - .05, 3.0, 3.4, 1.365); K.box(9.3, 11.5, 1.2, 1.26, 2.52, 2.86, 0x232121); K.sign("you", 9.34, 11.46, 2.55, 2.83, 1.275);

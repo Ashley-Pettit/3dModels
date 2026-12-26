@@ -12,7 +12,7 @@
 //
 // Explore metres: x east, z south, heights over the model's own ground unless it says otherwise.
 
-import { LOTS } from "./inverloch-lots.mjs?v=12";    // (raise these when the files change)
+import { LOTS } from "./inverloch-lots.mjs?v=15";    // (raise these when the files change)
 import { LINES, SKIP } from "./inverloch-lines.mjs?v=4";
 import { HUB, FILL, HOLLOW, TOPS, RIMS } from "./inverloch-approach.mjs?v=1";
 
@@ -94,15 +94,16 @@ const RAMP_SPOT = [rampAt(-9, -1), rampAt(46, -1), rampAt(46, -11), rampAt(-9, -
 const YARDS = LOTS.map(l => { const xs = l.ring.map(p => p[0]), zs = l.ring.map(p => p[1]); return { ring: l.ring, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
 export const noPeople = (x, z) => YARDS.some(l => x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1 && inside(l.ring, x, z)) || x > 210 && x < 435 && z > -255 && z < -88 && (inside(RAMP_LOT.ring, x, z) || inside(RAMP_SPOT, x, z) || WALLS.some(w => inside(w, x, z)));
 
-// a ring with its corners rounded: [x, z] points, and for each whether there is no kerb from it to the next (true, or 2: a sandy shoulder down to the ground)
+// a ring with its corners rounded: [x, z] points, and for each whether there is no kerb from it to the next (true, 2: a sandy shoulder down to the ground, or 3: what's behind is somebody else's,
+// so no asphalt goes behind the kerb where it stops)
 export function roundRing(ring) {
-  const pts = [], open = [], n = ring.length;
+  const pts = [], open = [], n = ring.length, kind = p => p[3] > 1 ? p[3] : !!p[3];
   for (let i = 0; i < n; i++) {
-    const p = ring[i], a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], r = p[2] || 0, no = p[3] === 2 ? 2 : !!p[3];
+    const p = ring[i], a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], r = p[2] || 0, no = kind(p);
     const la = len(p, a), lb = len(p, b), ua = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], ub = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb];
     const half = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1]))) / 2, back = Math.min(r / Math.tan(half), la * .48, lb * .48);
     if (!(r > 0) || Math.PI / 2 - half < .02) { pts.push([p[0], p[1]]); open.push(no); continue; }
-    const s = [p[0] + ua[0] * back, p[1] + ua[1] * back], e = [p[0] + ub[0] * back, p[1] + ub[1] * back], k = Math.max(2, Math.ceil((Math.PI - half * 2) / .35)), was = a[3] === 2 ? 2 : !!a[3];
+    const s = [p[0] + ua[0] * back, p[1] + ua[1] * back], e = [p[0] + ub[0] * back, p[1] + ub[1] * back], k = Math.max(2, Math.ceil((Math.PI - half * 2) / .35)), was = kind(a);
     for (let j = 0; j <= k; j++) { const t = j / k, m = [s[0] * (1 - t) ** 2 + 2 * p[0] * t * (1 - t) + e[0] * t * t, s[1] * (1 - t) ** 2 + 2 * p[1] * t * (1 - t) + e[1] * t * t]; pts.push(m); open.push(j === k ? no : was && no); }
   }
   return { pts, open };

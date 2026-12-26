@@ -7,8 +7,8 @@
 // The RSL's badge is theirs, so the plaques here are a plain shield and a poppy of our own. The camera, the lock boxes and the number plates aren't drawn.
 //
 // u: metres east and v: metres north, as in inverloch-cfa.mjs. h: over the ground at the hall's street corner by the arch.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=8";
-import { at } from "./inverloch-cfa.mjs?v=8";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=9";
+import { at } from "./inverloch-cfa.mjs?v=9";
 export { at };
 
 const P = (...q) => q.map(p => at(...p)), rect = (a, b, c, d) => P([a, c], [b, c], [b, d], [a, d]);
@@ -65,7 +65,7 @@ export function build(K, T, m) {
   mk([42, 42.7], [45.1, 44.6]); mk([45.1, 44.6], [50.45, 43.8]); mk([45.1, 44.6], [44.35, 38.6]); mk([47.7, 44.2], [47.3, 38.5]);
   { const a = (u, v) => [33.9 + u, 72.6 + v]; K.mark(P(a(-.1, -1.2), a(.1, -1.2), a(.1, .3), a(-.1, .3)), 0, LINE, .02); K.mark(P(a(-.42, .3), a(.42, .3), a(0, 1.4)), 0, LINE, .02); }
   for (const v of [49.2, 52.3]) { const c = at(28.9, v - .55); K.painted("bay", c[0], c[1], Math.atan2(A[1], A[0]) + Math.PI / 2, 1.25, 1.25); }
-  for (const [u, v] of [[49, 42.6], [48.6, 60]]) { K.mark(P([u - .55, v - .4], [u + .55, v - .4], [u + .55, v + .4], [u - .55, v + .4]), 0, 0x6d7a82, .018); for (let i = -4; i < 5; i++) mk([u + i * .12, v - .36], [u + i * .12, v + .36], .035, 0x30373b); }
+  for (const [u, v] of [[49, 42.6], [48.6, 60]]) { K.mark(P([u - .55, v - .4], [u + .55, v - .4], [u + .55, v + .4], [u - .55, v + .4]), 0, 0x6d7a82, .018); for (let i = -4; i < 5; i++) K.mark(P([u + i * .12, v - .36], [u + i * .12, v + .36]), .035, 0x30373b, .034); }  // (the bars 16 mm over their plate: at 2 mm they flickered)
 
   // ==== the hall: cream block at the front, up to the point; boards down the sides; the part behind is lower
   { const F = on([UE, VN], [UW, VN]), L = F.L, U = u => UE - u, lo = lowest([UE, VN], [UW, VN]), T0 = u => roofAt(u) - .14, door = [U(20.38), U(18.84), .77, 2.8], win = [U(16.55), U(15.33), .85, 2.85];

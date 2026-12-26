@@ -1,7 +1,7 @@
 // The three Inverloch Prime signs in A'Beckett Street, and what they open: node --test tools/test-inverloch-prime-signs.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import * as S from "../town3d/inverloch-prime-signs.mjs";
 import * as M from "../town3d/inverloch-prime-menu.mjs";
 import { BLOCK } from "../town3d/inverloch-inlet.mjs";
@@ -32,7 +32,8 @@ test("the first sign has everything Ash asked for, and each has a picture", () =
   assert.deepEqual(M.FUN.filter(f => !f.silly).map(f => f.id), ["plane", "helicopter", "drone", "pigeon", "qantassaurus"]); assert.deepEqual(M.FUN.filter(f => f.silly).map(f => f.id), ["possum", "race", "trex"]);
   for (const f of M.FUN) { assert.ok(f.n && f.t && f.t.length < 80, f.id); const n = size(`prime/${f.id}.webp`); assert.ok(n > 1000 && n < 16000, `${f.id} ${n}`); assert.ok(f.go || f.at.every(Number.isFinite) && f.off > 1 && f.off < 10, f.id); }
   // (they start where TOWN_RIDES has them, if the town can't say where they are now)
-  assert.match(app, /inv: \{ planes: \[\{ x: 668, z: -2703\.5, h: -1\.5708, name: "The plane"/); assert.match(app, /\{ x: -1602\.1, z: 422, h: 2\.6, heli: true, name: "The helicopter"/); assert.ok(app.includes("C.bossGo = ") && app.includes("R.fromJump = "));
+  assert.match(app, /inv: \{ planes: \[\{ x: 668, z: -2703\.5, h: -1\.5708, name: "The plane"/); assert.match(app, /\{ x: -261, z: -475\.5, h: 1\.75, heli: true, name: "The helicopter"/); assert.ok(app.includes("TOWN_RIDES.inv.drone = { at: [-189.9, -371.3, 0.35]"));
+  for (const [id, x, z, h] of [["helicopter", -261, -475.5, 1.75], ["drone", -189.9, -371.3, .35]]) assert.deepEqual(M.FUN.find(f => f.id === id).at, [x, z, h], id); assert.ok(app.includes("C.bossGo = ") && app.includes("R.fromJump = "));
 });
 test("you're put beside a thing, looking at it, and round the other side if there's a wall in the way", () => {
   const p = { x: 10, z: 20 }, [x, z, yaw] = M.beside(p, 4, .7); assert.ok(Math.abs(Math.hypot(x - 10, z - 20) - 4) < 1e-9); assert.ok(Math.abs(-Math.sin(yaw) - (10 - x) / 4) < 1e-9 && Math.abs(-Math.cos(yaw) - (20 - z) / 4) < 1e-9, "looking at it");
@@ -50,9 +51,13 @@ test("twenty places: the start card's six first, each to read about and to go to
 test("plain words: no phone numbers, no long dashes", () => { const all = [...whole.flatMap(p => [p.n, p.k, ...p.t]), ...M.FUN.flatMap(f => [f.n, f.t, f.told || ""]), ...[true, false].flatMap(t => M.steps(t).flatMap(s => [s.n, s.t]))]; for (const s of all) { assert.ok(!/[\u2013\u2014]/.test(s), s); assert.ok(!/\b0\d[\d ]{7,}|\b1[38]\d{2,}/.test(s.replace(/\b1[89]\d\d\b/g, "")), s); } });
 test("only the boards come with the town: what they open is fetched when one's pressed", () => {
   assert.ok(!app.includes("inverloch-prime-menu")); assert.equal((signs.match(/inverloch-prime-menu\.mjs\?v=/g) || []).length, 1); assert.match(signs, /menu = \(\) => import\("\.\/inverloch-prime-menu\.mjs\?v=\d+"\)/); assert.ok(!/fetch\(|new Image|<img/.test(signs));
-  assert.ok(/P\.wait\(body, "Loading/.test(signs), "a spinner while it comes"); assert.match(menu, /im\.loading = "lazy"/); if (M.VIDEO) { assert.ok(existsSync(new URL("../town3d/" + M.VIDEO.src, import.meta.url)), M.VIDEO.src); assert.ok(!/<video/.test(signs)); }
+  assert.ok(/P\.wait\(body, "Loading/.test(signs), "a spinner while it comes"); assert.match(menu, /im\.loading = "lazy"/); assert.ok(!/<video|\.mp4/.test(signs + app.slice(app.indexOf("asset.installPrimeSigns"), app.indexOf("asset.installPrimeSigns") + 600)));
 });
-test("nothing in them can hold a finger up", () => { for (const src of [signs, menu]) { const on = [...src.matchAll(/addEventListener\("?(\w+)/g)].map(m => m[1]); for (const k of on) assert.ok(["click", "keydown", "keyup", "input", "load", "error", "waiting", "resize", "k"].includes(k), k); } assert.match(signs, /held\(\) \|\| !m\.getCamera/); });
+test("the video starts as it comes, and the town's quiet while it's on", () => {
+  const file = M.VIDEO.src.split("?")[0], b = readFileSync(new URL("../town3d/" + file, import.meta.url)), at = k => b.indexOf(k); assert.ok(b.length > 5e6 && b.length < 18e6, `${b.length} bytes`); assert.ok(at("moov") > 0 && at("moov") < at("mdat") && at("moov") < 100, "its index is at the front"); assert.ok(size(M.VIDEO.poster.split("?")[0]) < 90000);
+  assert.match(menu, /v\.play\(\)/); assert.match(menu, /T\.snd\?\.quiet\?\.\(document\.hidden \|\|/); assert.match(app, /quiet\(on\) \{ hush = !!on;/); assert.match(menu, /v\.removeAttribute\("src"\); v\.load\(\)/); assert.equal((signs.match(/P\.leave\?\.\(\)/g) || []).length, 3, "told when its page goes");
+});
+test("nothing in them can hold a finger up", () => { for (const src of [signs, menu]) { const on = [...src.matchAll(/addEventListener\("?(\w+)/g)].map(m => m[1]); for (const k of on) assert.ok(["click", "keydown", "keyup", "input", "load", "error", "waiting", "resize", "visibilitychange", "k"].includes(k), k); } assert.match(signs, /held\(\) \|\| !m\.getCamera/); });
 test("everyone has the same copy of each file", () => { const v = (src, f) => [...new Set([...src.matchAll(new RegExp(f.replace(".", "\\.") + "\\?v=(\\d+)", "g"))].map(m => m[1]))]; assert.deepEqual(v(app, "inverloch-prime-signs.mjs"), v(read("town3d/inverloch-rods-list.mjs"), "inverloch-prime-signs.mjs")); assert.deepEqual(v(menu, "inverloch-landmarks.mjs"), v(app, "inverloch-landmarks.mjs")); });
 test("the button tour covers Go to and its Autodrive, and every button it flashes is real", () => {
   for (const touch of [true, false]) { const L = M.steps(touch).map(s => s.n); assert.deepEqual(L.slice(L.indexOf("Go to"), L.indexOf("Go to") + 4), ["Go to", "You drive", "Autodrive", "Jump"]); assert.equal(L.at(-1), "That's the lot"); }

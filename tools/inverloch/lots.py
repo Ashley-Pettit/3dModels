@@ -116,8 +116,10 @@ lot("Esplanade lane", [(*Q(2.5, -2.75), 0), (*Q(5.5, -5.3), 1.5), (*Q(42.5, -5.3
 lot("Scarborough Street", [(-294.6, -234, 1.5), (-289.4, -233.4, 1, 1), (-282.8, -232.4, 1), (-279.7, -229.4, 1.5), (-287.8, -180.6, 2), (-302, -182.9, 2)],
     [row((-280.6, -227), (-287.6, -184.4), (-295, -205)), row((-295.7, -227.6), (-300.9, -191), (-285, -205), side=True)])
 
-# ---- the tennis club (way 1238487423): gravel, like the lane in
-lot("Tennis club", [(470.1, -1102.4, 2), (490.3, -1099.4, 2), (485.5, -1067.7, 2), (465.4, -1070.7, 2)], [row((489.2, -1097.6), (485, -1070), (475, -1085), 10, fill=.5, lines=False)], tone="gravel", logs=[((489.6, -1097.8), (485.3, -1069.6))])
+# ---- the tennis club (way 1238487423): plain asphalt with no lines and no kerb, its edges off the satellite picture of 2026. The cars nose up to a log along the fence, as in
+# the club's own photo from a drone
+lot("Tennis club", [(460.4, -1080.4, 3, 1), (466.4, -1090.9, 4, 1), (482.6, -1095.4, 4, 1), (488.6, -1092.6, 3, 1), (489, -1079.6, 3, 1), (487, -1076.2, 1, 1), (488.2, -1067.3, 1.2, 1), (473.8, -1069.4, 3, 1), (465, -1073.6, 3, 1)],
+    [row((487.2, -1067.8), (474.8, -1069.6), (481, -1080), 4, fill=.9, lines=False)], logs=[((474.6, -1069.1), (487.4, -1067.2))], spare=6)
 
 # ---- beside The Hub (way 852240666)
 lot("The Hub", [(-242, -424.4, 1.5), (-239, -424, 1, 1), (-233, -423.2, 1), (-226.4, -422.2, 1.5), (-232.2, -381.5, 1.5), (-235.6, -382, 1, 1), (-241.6, -382.8, 1), (-247.6, -383.7, 1.5)],
@@ -148,11 +150,14 @@ lot("Queenscliff Drive bays", [(-2071.9, -355.6, 0), (-2069.6, -362.2, 1.5), (-2
 lot("Queenscliff Drive corner", [(-2089.6, -379.2, 0), (-2083, -379.6, 1), (-2082.6, -387.6, 1), (-2088.7, -388.6, 0, 1)], [row((-2083, -380), (-2082.6, -387.4), (-2095, -384), 2)])
 
 # ---- behind The Inlet (way 1123312815)
-lot("The Inlet", [(4.8, -305.8, 1.5), (25.3, -302.9, 1.5), (24.4, -291, 1.5), (11.9, -292.6, 1, 1), (4.6, -293.4, 1)], [row((6, -305.4), (24.8, -302.8), (14, -295), 7)])
+lot("The Inlet", [(4.8, -305.8, 1.5), (25.3, -302.9, 1.5), (24.4, -291, 1.5), (11.9, -292.6, 1, 3), (4.6, -293.4, 1)], [row((6, -305.4), (24.8, -302.8), (14, -295), 7)])
 
-# ---- the kerbside bays each side of The Inlet (ways 1123312813 and 1123312816): along The Esplanade, in off it
-lot("Inlet bays east", [(20.6, -254.6, 0), (27.4, -254.9, 1.5), (68.4, -227.4, 1.5), (66.6, -223.2, 0, 1)], [row((28.8, -253.7), (66.8, -228.2), (44, -238), side=True)])
-lot("Inlet bays west", [(-37.4, -291.7, 0), (-30.4, -292.6, 1.5), (-1.4, -273.2, 1.5), (-4.6, -270.5, 0, 1)], [row((-29, -291.4), (-3, -274.1), (-20, -280), side=True)])
+# ---- the kerbside bays each side of The Inlet (ways 1123312813 and 1123312816): along The Esplanade, in off it. They run on past the pub, where its deck stands in them, as the
+# state's aerial photo and Street View of October 2025 have them (they stopped short of it here, with grass between), and the kerb is down only across its drive and at the ramp off the road.
+# E: metres along the deck's front from its west end, and out from it towards the road (town3d/inverloch-the-inlet.mjs)
+E = lambda s, o: (round(8.14 + .834 * s - .551 * o, 2), round(-261.71 + .551 * s + .834 * o, 2))
+lot("Inlet bays", [(-37.4, -291.7, 0), (-30.4, -292.6, 1.5), (*E(-12, -4.62), 0, 3), (*E(-6.5, -4.72), 0), (*E(-4.15, -4.739), 0, 3), (*E(-.8, -4.766), 0), (27.4, -254.9, 0), (68.4, -227.4, 1.5), (66.6, -223.2, 0, 1)],
+    [row((28.8, -253.7), (66.8, -228.2), (44, -238), side=True), row((-29, -291.4), (-3, -274.1), (-20, -280), side=True)], own=(4,))
 
 
 # ---- the surf beach, in front of the surf club (way 205424788). Not by rule: how it's laid out was looked up on Google Street View (October 2025, from Surf
@@ -200,9 +205,10 @@ lot("Eagles Nest", [(-5337.5, 3548.3, 0, 1), (-5325.6, 3541.9, 0), (-5326.6, 354
 # ---- the RACV resort's (way 484867703, and the asphalt by the front door, from the satellite picture of January 2026)
 lot("RACV front", [(-3796.1, 1286.4, 0), (-3802.6, 1288.4, 2), (-3852.2, 1350.6, 2), (-3859.2, 1357.6, 0, 1), (-3862.6, 1360.4, 0), (-3870, 1350.6, 2), (-3827.4, 1294.7, 0), (-3813.4, 1277.2, 2), (-3804.4, 1279.8, 2), (-3795.8, 1279.6, 0, 1)],
     [row((-3866.4, 1345.8), (-3829.4, 1297.4), (-3835, 1320), 22, fill=.6), row((-3826.2, 1293.2), (-3815.2, 1279.4), (-3805, 1290), 6, fill=.7)])
-lot("RACV east", [(-3789.3, 1277.6, 0, 1), (-3789.4, 1270.6, 0), (-3772, 1262, 3), (-3765.2, 1264, 2), (-3761.8, 1288, 1), (-3769.6, 1306.6, 2), (-3784.6, 1317, 2), (-3789.6, 1311, 2), (-3789.6, 1287, 2)],
-    [row((-3764.8, 1266.4), (-3762.1, 1287), (-3775, 1277), 7, fill=.8), row((-3762.4, 1289.6), (-3769.2, 1305.6), (-3780, 1297), 6, fill=.8)],
-    [([[-3785.2, 1281, 1.5], [-3777.4, 1277.4, 1.5], [-3775.6, 1290, 1.5], [-3783.4, 1299, 1.5], [-3785.4, 1297, 1.5]], 14, dict(r=.9, trees=[[-3781, 1284], [-3780.4, 1292]]))])
+# (the east one's edge by the tennis courts was 5 m too far over, up against them: put right off the picture of 2026, 26 December 2026. It has 3 bays fewer there)
+lot("RACV east", [(-3789.3, 1277.6, 0, 1), (-3789.4, 1270.9, 0), (-3777.6, 1266, 3), (-3770.5, 1265.2, 2), (-3767, 1272.5, 1.5), (-3765.4, 1281, 1.5), (-3767.6, 1291.5, 1.5), (-3770.6, 1304, 2), (-3784.6, 1314, 2), (-3789.6, 1309, 2), (-3789.6, 1287, 2)],
+    [row((-3766.9, 1273), (-3765.5, 1280.6), (-3775, 1277), 3, fill=.8), row((-3765.7, 1282.6), (-3767.4, 1291), (-3775, 1286), 3, fill=.8), row((-3767.9, 1292.6), (-3770.5, 1303.4), (-3780, 1297), 4, fill=.8)],
+    [([[-3785.2, 1281, 1.5], [-3779, 1278, 1.5], [-3778.2, 1290, 1.5], [-3783.6, 1299, 1.5], [-3785.4, 1297, 1.5]], 14, dict(r=.9, trees=[[-3782, 1284], [-3781.8, 1292]]))], spare=3)
 
 
 # ---- the Glade's, off Ramsey Boulevard opposite St Kilda Street (Ash, 23 December 2026, with a satellite picture: "also add the carpark near the glade"). It isn't on
@@ -303,7 +309,7 @@ for h in packed("houses", 10):
 LANES = [(r[0], LineString([(r[5][i] / 10, r[5][i + 1] / 10) for i in range(0, len(r[5]), 2)]), r[3] / 10) for r in TOWN["roads"] if len(r[5]) >= 4]
 WIDER = json.loads((ROOT / "town3d/wider/town.json").read_text(encoding="utf8"))  # (past the RACV resort: the made-up cars by Eagles Nest)
 CARS = [(c[0] / 4, c[1] / 4) for c in packed("cars", 4)] + [(c[0] / 4, c[1] / 4) for c in np.frombuffer(base64.b64decode(WIDER["cars"]), np.int16).reshape(-1, 4).astype(float)]
-AROUND = {"Eagles Nest": box(-5348, 3515, -5250, 3612),  # (the town parked cars all over it, and in the scrub round it)
+AROUND = {"Tennis club": box(455, -1106, 495, -1060), "Eagles Nest": box(-5348, 3515, -5250, 3612),  # (the town parked cars all over it, and in the scrub round it)
           "Primary school": box(-232.6, -686, -189, -644)}  # (its mapped outline takes in the forecourt, where the town parked two more rows)
 bad = []
 
@@ -390,7 +396,7 @@ if __name__ == "__main__":
             return "{ " + ", ".join("%s: %s" % (k, js(x)) for k, x in v.items()) + " }"
         return "[" + ", ".join(js(x) for x in v) + "]"
     text = ["// Inverloch's car parks. Written by tools/inverloch/lots.py, which says where each comes from and checks them: change them there, not here.",
-            "// Map data (c) OpenStreetMap contributors, ODbL. Explore metres; ring: [x, z, corner radius, 1 where there's no kerb to the next, 2 a sandy shoulder];",
+            "// Map data (c) OpenStreetMap contributors, ODbL. Explore metres; ring: [x, z, corner radius, 1 where there's no kerb to the next, 2 a sandy shoulder, 3 no kerb and nothing laid behind where it stops];",
             "// clear: convex rings the model's own lanes, cars and trees are taken out of first; tidy: parked cars by its edge that go as well.", "export const LOTS = ["]
     for L in LOTS:
         o = dict(name=L["name"], tone=L["tone"], ring=[[float(p[0]), float(p[1])] + ([float(p[2])] if len(p) > 2 and (p[2] or len(p) > 3) else []) + ([int(p[3])] if len(p) > 3 and p[3] else []) for p in L["ring"]], rows=L["rows"])
