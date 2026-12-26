@@ -7715,6 +7715,24 @@ oval, the shed and the boats, the timber signs and boom gates, the fence, and th
   anything else, that you can walk every lane, and that no two surfaces share a spot.
 - It replaces the first pass at the entrance (`surfside-goroke-arrival.md`).
 
+## Inverloch: the jetty, its toilets and the coach stop (Rod's photos, 26 December 2026)
+
+Rod sent 289 photos on 26 December 2026, a set for each place. These are the ones along the water. Four places on his list (`inverloch-rods-list.mjs`), so they share its draws.
+
+- **How it was measured.** Three photos of the toilets were solved together (the corners agree within 4 pixels), which gives the block's shape. Its size and where everything stands are off the state's aerial photo (Vicmap, about 12 cm a dot),
+  which agrees with the town's own car park and paths to about a metre. The phone's photos say they were taken with a 13 mm lens. They weren't: it works out at 23.4. Its compass is up to 15 degrees out. No photo or aerial is in the repo.
+- **`inverloch-jetty.mjs`, the timber jetty.** It was a brown boardwalk with a made-up ramp up off the beach and a wide square end. It's the real shape now, level with the car park where you walk on. The model still works out its own (for the
+  people, the gulls and the boats) but draws nothing when `anOwnJetty` is set (`apply_own_jetty` in `tools/lidar/model_lidar.py`), and `invTimberPier` in `app.html` is only for when this file can't load. The boat ramp's right side went 2 m
+  out to meet it (`RAMP.w1`), as the town's ramp heads a few degrees off the real one, and the car park's corner came in to the walk's edge.
+- **`inverloch-jetty-toilets.mjs`, the toilets and the park round them.** The path is moved on to the real one, and three tables, the stone barbecue, a seat, the two disabled bays and the scrub are new. The land fell 90 cm along the block, so
+  there's a level piece under it (`SITES` in `tools/ground/inverloch/court_level.py`, on the end of the bowls club's: two pieces of finer ground can't overlap).
+- **`inverloch-coach-stop.mjs`.** Two shelters where the town had one small one (`E.stop` in `invInletEsplanade`, still there for when this can't load).
+- **The Inlet's deck** has its orange sign, its blinds down, and new boards along the footpath and across the west end, so you go in off the footpath only.
+- **`tools/inverloch/rods_trees.py`** puts a place's `SCRUB` into the town's own list of trees, where it costs next to nothing, and moves the paths and the jetty's line. Run it after changing either. `inverloch-bits.mjs` has the small things
+  more than one of these places uses (tables, the timber seat, a solar light, boards with gaps between).
+- **Guessed:** the heights of the posts, what's under the deck, the south side's mooring posts, and what the small notices say (grey lines). Left out: every camera and its sign, the ads on the bins, and the people.
+- `tools/test-inverloch-foreshore.mjs` walks out along the jetty and through behind the toilets' screen, and checks that nothing stands in the land, on a path or on the road.
+
 ## Inverloch: the kindergarten (26 December 2026)
 
 Inverloch Kindergarten, 2 Edgar Street, was one plain house. `inverloch-kinder.mjs` is one more place on Rod's list, from nineteen photos he took that day (not in the repo). It faces A'Beckett Street.
