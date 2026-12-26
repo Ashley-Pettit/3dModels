@@ -45,6 +45,8 @@ test("it leans into a bend, further the harder it's going, and no further than i
 test("Boost from slow brings its front wheel up, and it comes down again as it gets going", () => { for (const k of ALL) { const K = M.KINDS[k]; assert.equal(ride(k, { v: 8 }, 1).up, 0, "not without Boost"); assert.equal(ride(k, { v: 0, boost: true }, 1).up, 0, "not standing still"); const u = ride(k, { v: 8, boost: true }, 1).up; assert.ok(u > K.wheelie * .9 && u <= K.wheelie, `${k}: ${u}`);
   assert.ok(ride(k, { v: 40, boost: true }, 2, { up: u }).up < .02); assert.ok(ride(k, { v: 8 }, 2, { up: u }).up < .02); } assert.ok(M.KINDS.t.wheelie > M.KINDS.s.wheelie && M.KINDS.s.wheelie > M.KINDS.c.wheelie); });
 
+test("none of them is faster than a car, and the red one's the quickest, then the cruiser, then the trail bike", () => { const { s, c, t } = M.KINDS; assert.ok(s.go <= 1 && s.go > c.go && c.go > t.go && t.go > .6, `${s.go}, ${c.go}, ${t.go}`); for (const k of ALL) { const K = M.KINDS[k]; assert.ok(K.pull >= K.go && K.pull < 1.1, `${k} pulls ${K.pull}`); } });
+
 test("somebody else's is drawn from only where it is: its wheels turn, its bars go the way it's going, and a jump doesn't spin them", () => { const W = {}; let x = 0, z = 0, h = 0; for (let i = 0; i < 90; i++) { h -= .02; x += Math.sin(h) * .2; z += Math.cos(h) * .2; M.follow("s", W, x, z, h, 1 / 60); } assert.ok(W.steer > .05 && W.steer < .5, `a right-hand bend: ${W.steer}`);
   const was = [W.front, W.steer]; M.follow("s", W, x + 900, z, h, 1 / 60); assert.deepEqual([W.front, W.steer], was); for (let i = 0; i < 90; i++) M.follow("s", W, W.x, W.z, h, 1 / 60); assert.ok(Math.abs(W.steer) < .01, "straight again, stopped"); });
 
