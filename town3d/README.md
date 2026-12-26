@@ -8283,3 +8283,14 @@ old ambulance station, St Brendan's, Australia Remembers Place, the coastwatcher
 - **To add one,** put it in the list with at least one page it's from. The test wants it short enough for a phone, its spot within reach of its `look`, and 15 m from the next.
 - **Light:** one sign and one small picture (512 by 128) for the lot, made as the town opens. Nothing's fetched, and nothing changes while a thumb's on a stick.
 - `tools/test-inverloch-moorooka-landmarks.mjs`: 8 tests.
+
+## Moorooka: brighter shopfronts in the shade (27 December 2026)
+
+Last on the list Ash said "Keep going" to: "Brighter shopfronts on the shady side (I'd show a before and after first)". What the sun doesn't reach gets about a fifth of the light. That's right for the back of a house, and too dark for a shop under an awning or
+facing away from the sun: the real ones have lights on inside and a pale footpath in front.
+
+- **`shade`** is a number a piece can have when it's given to the model (`addParts`; `tools/moorooka/shade_model.py`, model `?v=126`): 2 is twice the sky's light on it, with the sun's left alone. So every colour stays the colour it was, and what's in the sun hardly
+  changes. Adding light of the piece's own colour instead turned the awnings' undersides purple, as they're painted to look grey under the town's greenish light from below.
+- **Who has it:** everything `moorooka-strip.mjs` draws (`SHADE`), which is Beaudesert Road's shops with their awnings and paving, and the other shopfronts in `app.html` (`shady`), all at 2. The rest of the town is as it was.
+- **Light:** three more shaders, made behind the loading screen with the rest, and nothing more to draw, load or keep.
+- `tools/test-inverloch-moorooka-shade.mjs`: 3 tests.
