@@ -8258,3 +8258,14 @@ apart, one kind to a dot, so an edge that isn't square to that map went along it
 - **The pictures are 23.7 MB, from 26.3,** so there's about a tenth less to fetch as you move about. Nothing else about how or when they load has changed, there's no new listener, and the shader looks at one more dot only within 10 cm of a join.
 - `town.json` is as it was: the kerbs were already smooth, and what the road's edge moved is under them.
 - **It's the last thing to run on the pictures** (the list under "After any change to `surface/`"). A straight edge hardly moves, so running it again does next to nothing. `python3 tools/moorooka/straight_edges.py --only 8_7 --to /tmp/new` does one block, to look at.
+
+## Moorooka: people walk on the footpath, not beside it (27 December 2026)
+
+Found in the same look round the town as the straight edges: everybody out walking was on the grass, with an empty footpath next to them.
+
+- **Why.** Each side of a street has a number in `town.json`'s `footpaths`, how far its footpath is from the kerb, and the model walked people 1.1 m further out than that. That was right when the strip was 2.2 m wide and the number was its near edge. Since 12 December the paths
+  are 1.4 m wide with the number down the middle (`footpaths_osm.py`), so people were 40 cm off the edge.
+- **`tools/walkers/on_the_path.py`** (model `?v=125`): where a side has a number, people walk down the middle. Where it hasn't, the shops being paved from the wall to the kerb, it's as it was. The walkers on the busy streets use the same lines (`walkNet`), so they moved too.
+- **Measured** at 2,400 places in seven parts of town: on concrete 88% of the way, from 28%, and on grass 10%, from 70% (the rest is where a street's footpath bends away from the line the map has). Places with a tree, a pole or a bin in the way: 42, from 172.
+- The Clubhouse kept them off its fences and garden because they came through a metre out (`noStroll`). They don't now, and it still suits: the middle of its footpath is clear.
+
