@@ -8070,6 +8070,27 @@ where the photos and the aerial agree, to about 2 m. The steps go down 45 cm in 
 **Left out.** The graffiti on the Soundshell's back wall, the sponsors' logos and the web address on the festival's board, the red paint marks on the grass, and people. The Soundshell and the two shelters are as they were: the real Soundshell has a ramp with steel rails up its west side, and the Lions' shelter has
 a plain grey gable and a tall flue.
 
+## Inverloch: The Ripple's corner (26 December 2026)
+
+`town3d/inverloch-ripple.mjs`, from 28 photos Rod took on 26 December 2026 and the state's aerial photo. None of them is in the repo. The ketch, the Rocket Shed, a boardwalk and the yacht club's old shed were here before, by eye off Ash's photos of 14 December (`invEsplanadeHeritage` in `app.html`, which only
+builds the Lions' shelter in The Glade now).
+
+- **The ketch:** 16.7 m along the rail and 4.8 m wide (she was 13.2 by 3.5, up on props), down in her bed of wood chips, with her planks, black strip, deck boards, hatches, tiller, booms, bowsprit and rigging. You can't climb on her: there's a sign.
+- **The deck:** in from the footpath past two white posts, up one ramp to the corner, then either along the landing to the Rocket Shed's doors or up the second ramp to the platform. Red-brown rails with a steel tube on the ramps, two benches, eight history boards, two lights. The rails keep you on it. The landing's only
+  90 cm wide, so its rails stop you 12 cm later than the others do.
+- **The sheds:** the Rocket Shed is two metres from where it was, with its sign, louvre and cross on the gable. The Work Shed is beside it, with the ship's wheel and the banner along its roof, and red pickets round to the deck.
+- **The yacht club's old building:** pink-brown blocks on a stone foot, white boards in the gables, wire over the windows, the porch you can stand in, its poster and noticeboard, the two pennants on the roof and the low roof behind.
+- **The garden:** 65 tussocks, nine of them in the strip by the kerb, grey-green hedges, rocks and flagstones, an old anchor, 14 red-brown bollards and three black ones, two welcome boards and the flagpole. Bush and trees behind it all, and in front of the yacht club's round bushes by the car park.
+- **`inverloch-scrub.mjs`** is The Glade's way of making bush (cut-outs with a dark sheet behind, and lumps where you look down on it), for any place to use. It rolls its own dice (`SEED`), so what's built before it doesn't change it. If you move something and the test says two leaves share a spot, try the next number.
+- **How it was lined up:** 24 of the 28 photos fitted to the aerial and to each other, to about 3 pixels in 2,000, and then each looked at beside the same view in the town. Heights are over the footpath. The town's land rises half a metre from there to the sheds and the real ground hardly does, so each piece has its own
+  level (`HIGH`).
+- **What it costs:** 10,200 triangles (8,900 on a phone) with no new kind of piece, and 128 more rows on the second signs picture. The list's limits went from 462,000 to 472,000 triangles and from 1,408 rows to 1,536. It all goes behind the loading screen: no listener, timer or fetch.
+- **The cards you can read** (`inverloch-landmarks.mjs`) are on the real ketch and shed now, and their pictures on the Inverloch Prime signs are new. "The Ripple" there stands you where you see all of her.
+
+**Guesses.** The rigging past what the photos show, the small print and pictures on the boards (plain ones of our own), the backs of the sheds, which bush stands where, and how high. The car park's edge is about six metres further west in the town than in life, so the bush there is narrower.
+
+**Left out.** The padlocks and cabinets' labels, phone numbers, web addresses, the plastic chairs, the emblems on the signs, and people.
+
 ## Which iPhone it is, and Inverloch lighter on one (26 December 2026)
 
 Ash: "Moorooka and Inverloch are crashing on iPhones. We may need to detect the device on load and load the appropriate graphics setting". Moorooka's half is "Moorooka opens light on a phone", above. This is Inverloch's, and the detecting.
