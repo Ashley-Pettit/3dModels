@@ -17,5 +17,5 @@ test("six in Moorooka, the vet first, each with a small picture", () => {
 
 test("a town with no places has no picker", () => { assert.equal(startSpots({ cfg: { place: "logan" } }).length, 0); assert.equal(spotTiles({ cfg: { place: "logan" } }, null, () => {}), null); });
 
-test("on the start card and in Settings, and never in the middle of a race", () => {
-  assert.match(app, /card\.append\(el\("p", "bs-wel-lbl", "Where to start"\), seg3\)/); assert.match(app, /grp\("spots", "Go to a place", \[spotTiles\(T, undefined,/); assert.match(app, /T\.startAt = \(at, free\) => \{ if \(T\.race\?\.active\?\.\(\)\) return false;/); });
+test("on the start card and in Settings, and never in the middle of a race or Escape Artist", () => {
+  assert.match(app, /card\.append\(el\("p", "bs-wel-lbl", "Where to start"\), seg3\)/); assert.match(app, /grp\("spots", "Go to a place", \[spotTiles\(T, undefined,/); assert.match(app, /T\.startAt = \(at, free\) => \{ if \(T\.race\?\.active\?\.\(\) \|\| T\.tag\?\.active\?\.\(\)\) return false;/); });
