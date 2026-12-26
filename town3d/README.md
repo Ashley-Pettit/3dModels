@@ -7998,6 +7998,12 @@ and plates. The danger boards say only DANGER, KEEP OUT.
 - **Topwater Marine, number 64:** `invDixonWorkshop64` in `app.html` still draws the walls, now in brown brick with a dark door. This
   file puts on the ribbed sides, dark blue gable, downpipe, air conditioner, aerial, and its sign on the wall instead of on posts.
 
+**Its west side (27 December 2026).** Rod sent one more photo, down the workshop's side from the front corner. What stood there was an open awning, and the fence slanted in to the
+workshop's corner. It's a shut shed of brown-grey iron, set back 2.8 m from the front, about 2 m high under a flat pale roof, with the workshop's meter box and downpipe beside it and three
+rusty hoods over it; and the fence runs straight back past it, all the way to the bike shop's (`SHED` and `FENCES` in `inverloch-post-office.mjs`). In the photo the shed's 3 to 4 m wide. Here
+it's 1.7 m, which is what there is between the wall and the fence: the workshop stands about 2 m too far west (see "Where they stand" under the Post Office), and moving it would shut the lane on
+its other side.
+
 **How good it is.** The painting is within about 10 cm of where it is on the doors. The gate, fence and lane were placed by eye
 against the workshop's corner, so allow half a metre.
 
