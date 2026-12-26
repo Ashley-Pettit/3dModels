@@ -4,7 +4,7 @@
 //
 // Sizes were worked out from the eight photos lined up with each other (to about 2 px in 1600; the underside comes out at 4.05 m, and the sign on it says 4.1). The two streets' kerbs are where
 // the model has them, up to 4 m further out than they are, so the ways in are longer than in life. The shop's back and the flats' far sides aren't in the photos: they're plain.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=9";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=10";
 
 // u: metres north along the front of the big canopy, from its south end; v: metres back from its front (west)
 const O = [-48.5, -587.4], A = [.1414, -.98995], B = [-.98995, -.1414];

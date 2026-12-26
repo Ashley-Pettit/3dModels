@@ -107,7 +107,7 @@ export const PLACES = [
 
   p(STAY, "BIG4 Inverloch Holiday Park", "Cuttriss Street", 1019, -389, "caravan park cabins camping holiday park"),
   p(STAY, "Inverloch Foreshore Caravan Park", "The Esplanade", 1402, -254, "caravan park camping foreshore holiday park", { is: ["foreshore holiday parks"] }),
-  p(STAY, "Inverloch Surfside Holiday Retreat", "Near the surf beach", -2561, 673, "caravan park cabins western beach goroke"),
+  p(STAY, "Inverloch Surfside Holiday Retreat", "19-41 Goroke Street: the office", -2465.2, 688.4, "caravan park cabins western beach goroke"),
   p(STAY, "Sandcastle Cabin Park", "Cuttriss Street", 940, -514, "caravan park cabins"),
   p(STAY, "Motel on A'Beckett", "24 A'Beckett Street", -312.6, -387.9, "motel hotel rooms accommodation"),
   p(STAY, "Inverloch Central Motor Inn", "32-34 A'Beckett Street", -398.5, -399.6, "motel hotel rooms accommodation"),

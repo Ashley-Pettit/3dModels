@@ -13497,7 +13497,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=57", assets: TOWN3D, place: "inv", pre: ["town.json?v=da88a6a9", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=57", assets: TOWN3D, place: "inv", pre: ["town.json?v=26b6ad76", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21029,7 +21029,7 @@ const handle = async (m, post) => {
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=ac9af52c", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=7", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=2504242b", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=d7b83253", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -21053,7 +21053,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=8" : "moorooka-gps.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=9" : "moorooka-gps.mjs?v=7", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -21073,8 +21073,8 @@ const handle = async (m, post) => {
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=34", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=35", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=4", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she knows is fetched when you first ask. The town doesn't wait for it
@@ -21196,7 +21196,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), ...(cfg.wider ? { wider: cfg.assets + cfg.wider.town, widerHeight: cfg.assets + cfg.wider.height, wings: [window.anSmallGround ? cfg.wider.west2k : cfg.wider.west, cfg.wider.south].map(f => cfg.assets + f) } : {}), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=6a5e639b" }
+        surface: cfg.assets + "inverloch-surface/index.json?v=267e658f" }
         // Moorooka's map, heights and ground picture with their versions too, so a phone never puts a new model with an old map (tools/moorooka/versions.py)
         : cfg.place === "moo" ? { base: cfg.assets, town: cfg.assets + cfg.pre[0], height: cfg.assets + cfg.pre[1], ground: cfg.assets + (window.anSmallGround ? cfg.ground1k : cfg.pre[2]) } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
@@ -21521,7 +21521,7 @@ const handle = async (m, post) => {
         if (streetsAsset && m.addParts) try {
           const o = { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }, R = T.invRamp = streetsAsset.installRamp(BS.B.THREE, m, o), before = T.deckAt;
           T.deckAt = (x, z) => before?.(x, z) ?? R.deckAt(x, z);  // (over the rocks beside it)
-          const L = T.invLots = streetsAsset.installLots(BS.B.THREE, m, o); mine.push(streetsAsset.surfPark); m.addCars?.([...R.cars, ...L.cars, ...(T.estate ? estateAsset.cars : []), ...(racvAsset?.cars || [])]);  // (in one go: each lot of cars added is more to draw)
+          const L = T.invLots = streetsAsset.installLots(BS.B.THREE, m, o); mine.push(streetsAsset.surfPark); m.addCars?.([...R.cars, ...L.cars, ...(T.estate ? estateAsset.cars : []), ...(racvAsset?.cars || []), ...(rodAsset?.cars || [])]);  // (in one go: each lot of cars added is more to draw)
         } catch (e) { console.warn("Inverloch: the boat ramp and car parks could not be added", e); }
         if (streetsAsset?.installApproach && m.addParts) try { streetsAsset.installApproach(BS.B.THREE, m, { asphalt: INV_ASPHALT, lawn: townGroundShade(1) }); } catch (e) { console.warn("Inverloch: the highway's roundabout could not be finished", e); }
         if (inv && m.addParts) try { invBeachTeepees(T, m, BS.B.THREE); } catch (e) { console.warn("Inverloch: the beach teepees could not be added", e); }
@@ -21998,7 +21998,6 @@ const handle = async (m, post) => {
         if (inv && m.addParts && !willAsset) invWilliamsHighShops(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsSouthHigh(T, m, BS.B.THREE, !!willAsset);
         if (inv && m.addParts) invCapeviewFrontage(T, m, BS.B.THREE);
-        if (inv && m.addParts) invSurfsideArrival(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet71(T, m, BS.B.THREE);
         if (inv && m.addParts) invAlbatrossDrive4(T, m, BS.B.THREE);
         if (inv && m.addParts) invMangroveDrive4Ground(T, m, BS.B.THREE);
@@ -27214,6 +27213,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Talk to Linda about the wildlife", "Tap her at Pensioners Point and she stops, turns to you and asks what you'd like to know. She has answers to sixteen questions, from wombats and hooded plovers to what to do if you find a hurt animal, all from Bunurong Wildlife Care's website and pages like Parks Victoria's", -321.8, 124.8, 1.283, -0.04],
+    ["The caravan park on Goroke Street", "It was a hundred made-up cabins on a lawn, with no way through. It's all 155 sites now, where they are from the air, with the lanes between them, the office, the playground under its sails, the oval, and the parking along the street. Walk or drive in between the timber signs. The walls' colours, the windows and how high it all is are a guess", -2399.4, 685.6, 1.475, 0.02],
     ["What's on: smaller, and a layer in Sky view", "The calendars are over a third smaller and lower down, like this one at The Glade. In Sky view they're gone until you want them: press Layers, then What's on. They're smaller there too. Press it again and they go", 15.4, -195.6, 0.543, 0.06],
     ["Six more on the fun things sign", "Tap this one. The seagull, the three motorbikes, the kangaroo and the dolphin are on it now, each with a Go button that puts you beside it", -100.2, -357.2, 0.167, 0.02],
     ["What is each agent selling?", "Tap a real estate office, like Barry Plant here, and press What houses is Barry Plant selling in Inverloch? You go up to Sky view with only their homes pinned. Tap a pin for its listing, and the \u00d7 on the bar puts it all back", -131.4, -339.4, 3.05, 0.1],
@@ -36823,111 +36823,6 @@ const handle = async (m, post) => {
     matrix.setPosition(origin[0],0,origin[1]);
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
       matrix:matrix.elements,roughness:.87,doubleSide:true}]);
-  }
-
-  // Public approach to Surfside. This pass ends at the entrance and keeps both drive lanes open.
-  function invSurfsideArrival(T, model, THREE) {
-    const origin=[-2414.1,679.4];
-    const grade=(u,v)=>model.groundAt(origin[0]+u,origin[1]+v);
-    const p=(u,v,y)=>[u,y,v];
-    const positions=[],colors=[],paint=new THREE.Color();
-    const tri=(a,b,c,tone)=>{
-      positions.push(...a,...b,...c);
-      paint.setHex(tone);
-      for(let j=0;j<3;j++) colors.push(paint.r,paint.g,paint.b);
-    };
-    const quad=(a,b,c,d,tone)=>{tri(a,b,c,tone);tri(a,c,d,tone);};
-    const ground=(u,v,lift)=>p(u,v,grade(u,v)+lift);
-    const facade=(a,b,h0,h1,tone)=>{
-      quad(ground(...a,h0),ground(...b,h0),ground(...b,h1),ground(...a,h1),tone);
-    };
-    const rect=(u,v,l,w)=>[[u,v],[u+l,v],[u+l,v+w],[u,v+w]];
-    const grid=T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
-    const collider=ring=>grid.polygon(ring.map(([u,v])=>[origin[0]+u,origin[1]+v]));
-    const asphalt=0x505356, concrete=0xc4c0b1, wall=0xc6b58b, sandstone=0xba9f75;
-    const rust=0x7e5040, recess=0x623f33, orange=0xe98c3d, white=0xdbdbd4;
-    const solid=(u,v,l,w,h,tone)=>{
-      const ring=rect(u,v,l,w);
-      ring.forEach((q,i)=>facade(q,ring[(i+1)%4],-.045,h,tone));
-      quad(...ring.map(q=>ground(...q,h)),tone);
-      return ring;
-    };
-    // Match the native path and road's slight skew through the mapped crossover width.
-    // The native pavement has a render depth bias, so keep the crossing just above its draw layer.
-    const apron=[
-      [1.65,-5.90,5.65,.15,null],
-      [.12,-5.90,5.65,0,.225],
-      [-1.24,-5.34,5.34,.14,.271],
-      [-4.55,-4.25,4.36,.14,.271],
-      [-5.53,-4.09,4.24,.14,.133],
-      [-9.1,-3.77,3.97,0,.044],
-      [-15.8,-3.87,3.93,0,.044],
-      [-18.4,-3.87,3.93,0,.044],
-    ];
-    const apronPoint=([u,,,skew,lift],v,lip=0)=>{
-      const x=u-skew*v;
-      const road=lift===null?model.roadSurfaceAt(origin[0]+x,origin[1]+v):null;
-      return p(x,v,road==null?grade(x,v)+(lift??.215)+lip:road-.009);
-    };
-    for(let i=0;i<apron.length-1;i++){
-      const a=apron[i], b=apron[i+1];
-      for(let j=0;j<4;j++){
-        const edge=(row,n)=>row[1]+(row[2]-row[1])*n/4;
-        quad(apronPoint(a,edge(a,j)),apronPoint(b,edge(b,j)),
-          apronPoint(b,edge(b,j+1)),apronPoint(a,edge(a,j+1)),asphalt);
-      }
-      // The existing concrete footpath already meets both sides of the mouth.
-      if(i<4)continue;
-      for(const [edge,dir] of [[1,-1],[2,1]]){
-        quad(apronPoint(a,a[edge],.003),apronPoint(b,b[edge],.003),
-          apronPoint(b,b[edge]+dir*.16,.031),apronPoint(a,a[edge]+dir*.16,.031),concrete);
-      }
-    }
-    const along=v=>-5.98-.129*v;
-    for(const [a,b] of [[-18.2,-8.4],[8.25,17.25]]){
-      const u=along(a), end=along(b), bounds=[[u,a],[end,b],[end-.20,b],[u-.20,a]];
-      facade(bounds[0],bounds[1],0,.82,wall);
-      facade(bounds[3],bounds[2],0,.82,0xbba87b);
-      quad(...bounds.map(q=>ground(...q,.82)),0xd1c3a0);
-      collider(bounds);
-      const v=b>0?b-.48:a;
-      collider(solid(along(v)-.32,v,.56,.48,1.04,sandstone));
-      for(let row=1;row<=4;row++){
-        const x=along(v)+.249;
-        facade([x,v],[x-.061,v+.48],row*.20,row*.20+.019,0xd2b88c);
-      }
-    }
-    // The older geotagged ground views show splayed wood screens at both sides of the entrance.
-    for(const [near,far] of [[-4.5,-8.65],[4.55,8.63]]){
-      const a=[along(near)-.33,near],b=[along(far)-.48,far];
-      const topA=2.27,topB=1.64;
-      const ring=[a,b,[b[0]-.27,b[1]-.17],[a[0]-.27,a[1]+.17]];
-      quad(ground(...a,.065),ground(...b,.065),ground(...b,topB),ground(...a,topA),rust);
-      quad(ground(...ring[3],.065),ground(...ring[2],.065),ground(...ring[2],topB),ground(...ring[3],topA),recess);
-      collider(ring);
-      for(let row=1;row<=11;row++){
-        const lift=row*.135;
-        quad(ground(a[0]+.013,a[1],lift),ground(b[0]+.013,b[1],lift*.89),
-          ground(b[0]+.013,b[1],lift*.89+.029),ground(a[0]+.013,a[1],lift+.029),recess);
-      }
-      const t=.24,k=.76;
-      const sign=q=>[a[0]+(b[0]-a[0])*q+.029,a[1]+(b[1]-a[1])*q];
-      facade(sign(t),sign(k),.78,1.43,0xd5d4ce);
-    }
-    // Existing gated function is visible. An open arm pose keeps Explore's two lanes available.
-    collider(solid(-13.8,-.39,3.16,.78,.11,0xd3ba98));
-    for(const [u,v] of [[-11.54,-.29],[-13.38,.02]]){
-      collider(solid(u,v,.37,.27,.72,orange));
-      const y=grade(u,v);
-      for(let n=0;n<8;n++){
-        const a=n/8,b=(n+1)/8;
-        quad(p(u+.14-.66*a,v,y+.68+3.3*a),p(u+.14-.66*b,v,y+.68+3.3*b),
-          p(u+.25-.66*b,v,y+.74+3.3*b),p(u+.25-.66*a,v,y+.74+3.3*a),n%2?0xb85043:white);
-      }
-    }
-    const matrix=new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]);
-    model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
-      matrix:matrix.elements,roughness:.91,doubleSide:true}]);
   }
 
   function townModelGuests(T, m) {

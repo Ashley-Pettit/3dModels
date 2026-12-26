@@ -5,7 +5,7 @@
 // it's good to half a metre or so along the street and less sure going back. Only what shows from the road is here: sides and backs are plain, glass is dark, and nothing says who lives there.
 //
 // s: metres along the front fence from Hillside Avenue towards Venus Street. t: metres back from it, up the hill (the boulevard is the other way, below 0)
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=9";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=10";
 
 const O = [-292.9, -8], D = [-.5655, .8248], W = [-.8248, -.5655];
 export const at = (s, t) => [O[0] + D[0] * s + W[0] * t, O[1] + D[1] * s + W[1] * t];
