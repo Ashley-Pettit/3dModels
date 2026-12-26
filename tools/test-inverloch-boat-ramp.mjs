@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { RAMP_LOT, RAMP_CLEAR, ROCKS, RAMP, rampAt, bays, roundRing, insideRing, noPeople, clearings } from "../town3d/inverloch-streets.mjs";
+import { WALK as JETTY } from "../town3d/inverloch-jetty.mjs";
 
 const edge = RAMP_LOT.ring.map(([x, z]) => [x, z]);
 const toEdge = (ring, [x, z]) => Math.min(...ring.map(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length], ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz)));
@@ -32,8 +33,9 @@ test("every bay is on the asphalt, off the gardens and off its neighbours", () =
 
 test("the ramp runs on from the car park, clear of the jetty and the pier", () => {
   const edgeOf = [[332.5, -143.1], [328.6, -141.7]], [a, b] = [rampAt(RAMP.u0, RAMP.w0), rampAt(RAMP.u0, RAMP.apron)], [p, q] = edgeOf;
-  const t = (a[0] - p[0]) / (q[0] - p[0]); assert.ok(t > 0 && t < 1 && Math.abs(p[1] + (q[1] - p[1]) * t - a[1]) < .1 && Math.hypot(b[0] - 347.4, b[1] + 148.6) < .1, "its top is the car park's edge");
-  assert.ok(RAMP.w0 > -1.42 && RAMP.w0 < 0 && RAMP.w1 < -12.1 + 1.71 && RAMP.w1 > -12.1, "right across, from under the jetty's side to under the pier's"); assert.ok(Math.abs(RAMP.w0 - RAMP.w1 - 9.2) < 1e-9, "two lanes of 4.5 m");
+  const t = (a[0] - p[0]) / (q[0] - p[0]); assert.ok(t > 0 && t < 1 && Math.abs(p[1] + (q[1] - p[1]) * t - a[1]) < .1 && Math.hypot(b[0] - 343.35, b[1] + 147.11) < .1, "its top is the car park's edge");
+  // (right across, from under the jetty's side to the timber pier's: its deck is where the state's aerial photo has it, 26 December 2026)
+  assert.ok(RAMP.w0 > -1.42 && RAMP.w0 < 0); for (const u of [0, 4, 8, 12, 16, 20]) { const [x, z] = rampAt(u, RAMP.w1), side = JETTY.slice(4).map(w => w[0]).concat([[351.45, -118.8]]), i = side.findIndex((p, k) => k + 1 < side.length && side[k + 1][1] >= z); if (i < 0) continue; const [a, b] = [side[i], side[i + 1]], at = a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]); assert.ok(at - x < .65 && at - x > -.75, `${(at - x).toFixed(2)} m between the ramp and the pier ${u} m down`); }
 });
 
 test("nobody stands in the car park or on the ramp, and the rocks keep off both", () => {

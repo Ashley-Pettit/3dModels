@@ -13,7 +13,8 @@ The Inlet's front on The Esplanade is here as well (Ash, 26 December 2026): tool
 that, and the ground came up through the cafe's porch. This makes the front the same on all of them. Its test is tools/test-inverloch-the-inlet.mjs.
 
 So is the bowls club (26 December 2026), for the same reason: tools/inverloch/club_land.py has it level at 10 m, and on a phone the lawn came up as much as 50 cm through the corner of a green, the
-paths and the shelters' floors. Its test is tools/test-inverloch-bowls-land.mjs.
+paths and the shelters' floors. Its test is tools/test-inverloch-bowls-land.mjs. The toilets by the jetty are on the end of it (Rod's photos, 26 December 2026): they're one piece of finer ground, as two
+can't overlap. The land falls 90 cm along that block, and the real one stands on a level slab. Their test is tools/test-inverloch-foreshore.mjs.
 
 It's a patch on the bundle, in the page's copy of the code and in the worker's: run it again after a rebuild (python3 tools/ground/inverloch/court_level.py),
 then raise the model's ?v= in app.html. Running it twice does nothing the second time.
@@ -31,7 +32,7 @@ SITES = [
     [-3796, -3700, 1214, 1311, .9537, -.3007, .45, [[-3747.75, 1262.45, -20, 20, -19.4, 18.8, 25.6]]],
     [450, 552, -1122, -1007, .9907, .136, .35, [[493.35, -1041.95, -34.8, 34.8, -20, 20.6, 25.75], [493.35, -1041.95, -9, 17, -27, -19, 25.75], [516.8, -1091.2, -20, 20, -19.3, 20, 23.7]]],
     [4, 31, -284, -264.5, 1, 0, .35, [[9.5, -273.8, -2.8, 3.6, -2.6, 2.4, 9.86], [17, -268.6, -4.5, 6, -1.6, 2, 9.72]]],
-    [165, 275, -210, -121, .9588, -.284, .3, [[212.9, -171.3, -44.1, 44.1, -22.9, 24.6, 4.5], [212.9, -171.3, -11.3, 41.5, 18.6, 30.6, 4.5], [212.9, -171.3, -41.7, 41.7, -20.8, 20.4, 4.2]]],
+    [165, 303, -210, -121, .9588, -.284, .3, [[212.9, -171.3, -44.1, 44.1, -22.9, 24.6, 4.5], [212.9, -171.3, -11.3, 41.5, 18.6, 30.6, 4.5], [212.9, -171.3, -41.7, 41.7, -20.8, 20.4, 4.2], [288.44, -167.05, -8.2, 8.2, -6.4, 6.4, 5.42]]],
 ]
 CODE = """
 function anCourtLevel(i,L){
