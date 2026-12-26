@@ -7206,7 +7206,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
 ## Inverloch: opening with less memory (25 December 2026)
 
 Ash: "crash during load on iOS". His iPhone sent ten crash notes between 7:45 am and 12:45 pm that day, as Inverloch opened on Ultra standard, High and Medium, in Safari and in Edge. No error and no lost graphics: the page ran out of
-memory. Weighed on Ultra standard at phone size with the graphics left out, as an iPhone keeps those in another process (`node tools/memory/opening.cjs`, the middle of three):
+memory. Weighed on Ultra standard at phone size with the graphics left out (an iPhone keeps those in another process, but counts them against the page all the same) (`node tools/memory/opening.cjs`, the middle of three):
 
 | | before | now |
 |---|---:|---:|
@@ -7714,3 +7714,33 @@ oval, the shed and the boats, the timber signs and boom gates, the fence, and th
 - **What it costs:** about 42,000 triangles on a computer and 38,000 on a phone, in 110 m blocks, less the hundred cabins it replaces, and no new draws. `tools/test-inverloch-surfside.mjs` checks that nothing stands on a lane or in
   anything else, that you can walk every lane, and that no two surfaces share a spot.
 - It replaces the first pass at the entrance (`surfside-goroke-arrival.md`).
+
+## Moorooka opens light on a phone (26 December 2026)
+
+Ash, with Safari's "A problem repeatedly occurred" on Moorooka: "Fix moorooka, keep initial load light and dial up if possible". His iPhone's notes had it closing three times in half a minute, 6 to 14 seconds in, with no error. Safari may close a page
+from about 1.5 GB, and it counts what the graphics chip holds. On a simulated iPhone 17, by Apple's own count (`tools/memory/README.md`), page and graphics together:
+
+| | the most | once you're playing |
+|---|---|---|
+| before, a first visit: Low, then Medium built beside it | 1,240 to 1,370 MB | 1,210 MB |
+| before, every visit after that | 1,490 MB | 1,480 MB |
+| now, either | 780 to 840 MB | 740 to 760 MB |
+
+About 600 MB of it was the signs: 200 MB of canvases, each held three times over by an iPhone long after they'd been sent to be drawn.
+
+**On a phone** (`townModelPair` in `app.html`):
+
+- **One town, from the first visit:** Medium's (or Low's, on a phone that's been too slow for it). Never a second one beside it, so a phone keeps no list of what's handed over either.
+- **Sent and let go of as it's built** (`letGo`), as Inverloch's is: each shape and picture goes to the graphics chip behind the loading screen, and each canvas is emptied. One that's painted on or handed over again says so: `kept = true`.
+- **`townShops` paints its signs and windows 0.7 the size** each way, half the memory (`sized`). They're laid out at full size and drawn smaller, so nothing moves. The vet's joke is painted whole: its rails go on afterwards, by the canvas's size.
+- **Then it turns itself up** (`turnUp`). It opens without its shadows. Once it's kept up for three seconds running and nothing's touching the screen, they come up over half a second. It's the switch Auto has used since 24 December, so nothing's built,
+  loaded, painted or compiled while you play. If they slow it they go off again. Too slow even without them, and it opens on Low next time.
+
+**For everything** (`tools/moorooka/light.py`, model `?v=119`): a corner takes 24 bytes, not 40; each house is made once, its far-off version being the first part of the near one's list; and nothing's turned into a plain list on the way in. Opening asks for 2.8 GB
+in all, where Low alone asked for 4.6, and most of that was thrown away again: Safari's engine is slow to clear up.
+
+- **It looks the same.** 16 places at phone size and 7 on a computer, before and after, dot by dot: only the people, cars and the car yard's tube man had moved.
+- **Less goes on while you play.** The signs used to go to the graphics chip one a frame as you walked. They're all there before you start.
+- The crash note's `gmb` counts a list that several pieces share once: it said 681 MB where there were 169.
+- `tools/test-inverloch-moorooka-light.mjs` checks all of this, and that the shadows never come on under a held thumb.
+- Not in it: keeping fewer ground pictures as you walk away (#1182), which makes a phone load more while you play.
