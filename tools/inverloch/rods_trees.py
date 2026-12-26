@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]; TOWN = ROOT / "town3d/town.json"; KERBS = ROOT / "town3d/inverloch-kerbs-plan.json"; APP = ROOT / "app.html"; KEPT = Path(__file__).with_suffix(".json")
 # what: (roads or piers, how it was, how it is). Tenths of a metre: x, z, x, z ...
+# the town's own trees that stood somewhere no tree could: two up through a roof (1115, -612 and 624, -665), two in the middle of Albert Ruttle Drive (27 December 2026)
+STRAY = [(1115.25, -612), (624.5, -665.5), (-3713.75, 1204), (-3860, 1218.75)]
 LINES = [
     # the park by the jetty: the path from the car park round to the bowls club, and the one down the car park's edge (the two meet on the straight, or there's a notch where they join)
     ("roads", [2954, -1685, 2932, -1718, 2931, -1778, 2895, -1868, 2864, -1883, 2759, -1901, 2661, -1930, 2589, -1980, 2471, -2079],
@@ -31,7 +33,7 @@ def main():
     was = base64.b64decode(kept["in"]); mine = {was[i:i + 6] for i in range(0, len(was), 6)}; trees = [t for t in trees if t not in mine]
     # (what it took out goes back where it was, first)
     for i, t in sorted(kept["out"]): trees.insert(i, base64.b64decode(t))
-    rings = [r for _, _, taken in places for r in taken]; out = []
+    rings = [r for _, _, taken in places for r in taken] + [[(x + a, z + b) for a, b in ((-.6, -.6), (.6, -.6), (.6, .6), (-.6, .6))] for x, z in STRAY]; out = []
     def within(r, x, z):
         k = False
         for (ax, az), (bx, bz) in zip(r, r[-1:] + r[:-1]):

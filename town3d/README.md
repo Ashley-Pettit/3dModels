@@ -8425,6 +8425,15 @@ A place's name near the buttons along the top, or round the sticks on a phone, w
 
 **What both cost.** The list went from 518,500 triangles to 533,600 (418,000 to 430,700 on a phone), with no new kind of piece, and its second picture from 2,048 rows to 2,176. Its limits are 536,000 and those rows now. The estate leaves the yard's ground alone. It's all behind the loading screen: no listener, timer or fetch.
 
+## Inverloch: strays, and how to look for them (27 December 2026)
+
+Every parked car (1,780) and tree (22,370) was read back from the open town and checked against the walls (`T.invStatic.depth`, with the cars hidden) and the streets in `town.json`. Eight were wrong:
+
+- **Cars:** one in the middle of the crossroads at 2226, -2653 and one across the road at -2900, 612 (`INV_CAR_TIDY`). At the caravan park on Goroke Street one was in a cabin and one through the fence: moved 1.4 and 0.9 m (`PARKED` in `inverloch-surfside.mjs`).
+- **Trees:** two up through roofs and two in Albert Ruttle Drive (`STRAY` in `tools/inverloch/rods_trees.py`, which takes them out of `town.json`). If `town.json` clashes with main, take main's and run that again.
+- `tools/test-inverloch-strays.mjs` fails if a tree in the town's list is ever in a road again.
+- Moorooka was checked the same way: 3,314 parked cars and 9,590 trees, none in a road, and one tree touching the back of a roof (-276.75, -637.75), left.
+
 ## Moorooka: no give way lines in the middle of a bend (27 December 2026)
 
 Lyon Street turns into Luxworth Street behind the shops, and it's one road. The town had a give way line across it from both sides, as if they met at a corner. The model paints one wherever a street ends at another of its own size or bigger, and a
