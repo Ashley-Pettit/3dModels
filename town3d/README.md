@@ -8172,3 +8172,20 @@ roundabouts was bare grass, and so was the end of every dead end. 26 km of the t
 - **If a street or the ground changes there,** take the line out of `kerbLine` and run `bare_kerbs.py --write` again: it keeps the ones there are and looks at what's bare. After it, the list under "After any change to `surface/`".
 - Nothing here loads or changes once you're playing, and no listener or page layout changed.
 - `tools/test-inverloch-moorooka-bare-kerbs.mjs` checks that there's a kerb all along each, its back to the verge, joined at both ends, and that you can't walk out from any roundabout's middle and miss it except down a street.
+
+## Moorooka: houses off the footpath and out of the road (26 December 2026)
+
+The buildings' outlines came off a map drawn from above, a metre or three out in places, and the streets from another. So a front wall could stand in the middle of the footpath, or its roof hang out over the road. Ash has asked for three to be
+moved off it ("It's on the road"), and thirty-odd more were shifted by hand to get them off the asphalt. 140 were still on the footpath or hard up against the kerb, 12 of them out over it.
+
+- **`tools/moorooka/set_back.py`** measures every building against the kerbs as the model lays them (`kerb_lines.mjs`) and the footpath as it's painted. A front should be half a metre behind the back of the footpath, or 2 m from the kerb where
+  there's none. It takes the front off in line with the street and leaves the rest where it is, so nothing runs into the house behind, a fence or a pool: 137 of them, by 1.2 m in the middle and 6 m at most (a shed). Three small ones moved back
+  whole, as cutting them would have left too little. It writes `town.json`, and two flower beds in `yards.bin` went back with their fronts. Run again, it finds nothing.
+- **`tools/moorooka/buildings.mjs`** says what the game does with each building in the list: left out, moved or styled (`MOO_STYLE`, and what the town's own pieces stand in for). `join_paths.py` asks it too now.
+- **`MOO_STYLE` goes by where a building's middle is,** so 6 lines follow theirs, and 12 that only moved one are gone: `town.json` has those where they stand now. `beta/app.html` reads the same `town.json`, so its lines changed as well.
+- **Two that the survey has twice** (`TWICE` in `moorooka-tidy.mjs`) changed together, so the first is still the one that's left out.
+- **Ten footpaths that stopped at a wall** carry on past it (`join_paths.py`, 57 m). Eight still stop: six at a building or fence that's right, or has a front of its own on it, and two at old bus shelters, below.
+- **Left as they are:** 16 with a shopfront or a sign of their own, which would have to move too (`OWN` in the script), a big shed that Dexter Street ends at, and one that's too odd a shape. And **the two old bus shelters with tiled roofs,** on
+  Beaudesert Road by the park and Ipswich Road by the Liberty: they do stand across the footpath (Google's satellite picture, 26 December 2026), though the game draws each as a hut with no way in.
+- No street, kerb or picture changed but 8 ground blocks, and there's nothing more to draw.
+- `tools/test-inverloch-moorooka-set-back.mjs` checks that no building the game draws stands out over the road, and that every line in `MOO_STYLE` still finds its building.
