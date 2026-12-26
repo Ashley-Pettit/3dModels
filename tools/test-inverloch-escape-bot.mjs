@@ -76,6 +76,6 @@ test("three of them at once: still one escape artist, and one list", () => { con
 
 test("nobody's caught before the five seconds are up, bot or not", () => { for (let seed = 1; seed <= 4; seed++) { const { G } = whole({ seed, first: seed % 2 }); assert.ok(G.me.chain[1].t >= RULES.head, `${G.me.chain[1].t}`); } });
 
-test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=2"', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=1"')); });
+test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=1"')); });
 
 test("no listener, timer or fetch of its own", () => { assert.ok(!/addEventListener|setInterval|setTimeout|requestAnimationFrame|\bfetch\(|new Image|document\./.test(src)); });

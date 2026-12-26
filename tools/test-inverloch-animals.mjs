@@ -47,6 +47,11 @@ test("the gull walks, takes off while Flap's held, glides when it's let go, and 
   a = A.newGull(0, 0, 0); const up = fly(a, { ...UP, jump: true }, flat, 3); assert.ok(up.some(d => d[1] === "off") && a.s === "air" && a.y > 12, `${a.y} m up`); const y = a.y; let down = 0; fly(a, UP, flat, 60, t => { if (a.s === "air") down = t; }); assert.ok(a.s === "ground" && a.y === 0 && down > 9, `it glided for ${down} s from ${y} m`);
   const wall = { ...flat, floor: (x, z) => z > 30 ? 6 : 0 }; a = A.newGull(0, 0, 0); let in_ = -9; fly(a, UP, wall, 9, () => { if (a.y < 5) in_ = Math.max(in_, a.z); }); assert.ok(in_ < 30, "not through a wall on foot"); });
 
+// (the sum that bends a leg had them the wrong way round until 27 December 2026: a kangaroo with a person's knees on backwards)
+test("the kangaroo's knees point forwards and its heels are behind them, standing, grazing and hopping", () => {
+  const b = new A.Body(A.kangaroo(), A.BE.roo.bones), a = A.newRoo(0, 0, 0), look = what => { A.poseRoo(b, a); for (const [hip, knee, heel] of [[9, 10, 11], [12, 13, 14]]) { assert.ok(b.at[knee][2] > b.at[hip][2] - .03, `${what}: its knee is ${(b.at[hip][2] - b.at[knee][2]).toFixed(2)} m behind its hip`); assert.ok(b.at[knee][2] > b.at[heel][2] + .05, `${what}: its knee's behind its heel`); } };
+  look("standing"); hop(a, { way: 0, push: .3 }, flat, 3); look("on all fours"); hop(a, UP, flat, 2); hop(a, UP, flat, 2, () => look(`hopping, ${a.s} ${a.f.toFixed(2)}`)); });
+
 // ---- what they look like
 test("each is one light thing to draw: no pictures, stood on the ground, the right size, with nothing in the same place twice", () => {
   const size = { roo: [1.2, 1.9], dolphin: [2, 3.4], gull: [.3, .7] };
@@ -105,7 +110,7 @@ test("somebody else's kangaroo hops, their dolphin swims and their gull flaps, o
 // ---- the app
 const cut = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); };
 test("the app has them, with nothing that listens, fetches or loads a picture, and a switch to leave them out", () => {
-  for (const w of ['import(new URL("inverloch-animals.mjs?v=', "T.herd = animalAsset.install(T, m);", "T.herd?.frame();", "T.herd?.dispose(); T.herd = null;", '["animals", "Inverloch\'s kangaroo, dolphin, gulls, koalas and wombats"]', 'exOff().has("animals")']) assert.equal(app.split(w).length, 2, w);
+  for (const w of ['import(new URL("inverloch-animals.mjs?v=', "T.herd = animalAsset.install(T, m);", "T.herd?.frame();", "T.herd?.dispose(); T.herd = null;", '["animals", "The animals you can be and the ones about town (', 'exOff().has("animals")']) assert.equal(app.split(w).length, 2, w);
   assert.ok(!/addEventListener|fetch\(|setInterval|setTimeout|createElement|document\.|window\./.test(src)); });
 
 test("the animals you can be are where they live, and Go to stands you by each, facing it", () => {
@@ -114,7 +119,7 @@ test("the animals you can be are where they live, and Go to stands you by each, 
   const gull = list[2]; assert.ok(Math.hypot(gull.x - A.SPOTS.gulls[0][0], gull.z - A.SPOTS.gulls[0][1]) < 60, "with the others on the surf beach"); assert.ok(app.includes("animals: INV_ANIMALS")); assert.ok(app.includes("beast: g.beast, look: g.look")); assert.ok(app.includes("if (s.beast) T.car?.bring?.(s.beast);")); });
 
 test("another player's animal is one the app knows how to show, and what they're told it is", () => {
-  for (const k of ["roo", "dolphin", "gull"]) { assert.ok(A.BE[k]); assert.ok(cut("const RIDEK = new Set([", "]);").includes(`"${k}"`), k); assert.ok(new RegExp(`KEYS_FEW\\.${k} = `).test(app), `${k}'s keys`); } assert.ok(app.includes('for (const k of ["roo", "dolphin", "gull"]) SHAPES[k] = ')); });
+  for (const k of ["roo", "dolphin", "gull"]) { assert.ok(A.BE[k]); assert.ok(cut("const RIDEK = new Set([", "]);").includes(`"${k}"`), k); assert.ok(new RegExp(`KEYS_FEW\\.${k} = `).test(app), `${k}'s keys`); } assert.ok(app.includes("for (const k of Object.keys(T.animalKit.BE)) SHAPES[k] = ")); });
 
 // ---- "Move the drone away from 11 Norman Rd, somewhere near city, same for helicopter"
 test("the helicopter and the drone are in the middle of town, a long way from 11 Norman Road, with room to take off", () => {
