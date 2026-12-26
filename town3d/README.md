@@ -7945,3 +7945,28 @@ aren't there, because the model has a house standing on that spot. The picket ga
 timber fence, brick house and pencil pines over the drive, aren't there either.
 
 `invMotelFrontage` in `app.html` is still there, and is drawn only if `inverloch-rods-list.mjs` doesn't have the motel.
+
+## Inverloch: Inverloch Healthcare, 18 Reilly Street, and either side of it (26 December 2026)
+
+`town3d/inverloch-reilly.mjs`, from 13 photos Rod took on 26 December 2026. None of them is in the repo. The model had
+four made-up buildings here (three of them two-storey shops). From FoodWorks north it's now:
+
+- **The empty block:** dry grass and bare ground behind temporary mesh fencing, with keep-out boards and a bin on its side.
+- **The healthcare house:** tan brick with a dark band, green roofs, the corner window, the porch with its white rails, and
+  a ramp you can walk up. In front are the brick fence, clipped hedges, the two-sided sign, the pine screen with its yellow
+  kerb and the timber seat. The drive goes through to parking at the back.
+- **The car park:** dark gravel, the rusty mesh gates standing open, old grey pickets, white panels along the fence, the
+  concrete path, kerb stops, and the big trees.
+- **The brick units:** the front one with its cream gable, awning and screened porch, its garden wall with two
+  letterboxes, roses along the drive, and a plainer unit behind.
+
+**How good it is.** Four photos were lined up together with the house's outline from OpenStreetMap. The brick fence, sign,
+windows and porch are good to about 40 cm along the street and heights to about 15 cm; the lot could be a metre out
+together. The car park and units were placed by eye from where Rod stood, so allow a metre or two. The town's footpath is
+as wide as the real path and its grass together, so the front fences stand about two metres too far back and the front
+garden is a metre short.
+
+**Guesses.** All the backs, the healthcare's north side, the rear unit's shape and garage door, how far back the car park goes.
+
+**Left out.** The phone number, web address and pathology company's emblem (its name is plain words), house numbers, cars
+and plates. The danger boards say only DANGER, KEEP OUT.
