@@ -9,7 +9,7 @@ class El { constructor(tag) { this.tag = tag; this.kids = []; this.hidden = fals
 globalThis.document = { createElement: t => new El(t), head: new El("head"), body: new El("body") };
 const M = await import("../town3d/moorooka-landmarks.mjs"), I = await import("../town3d/inverloch-landmarks.mjs"), G = await import("../town3d/moorooka-gps.mjs"), L = M.LANDMARKS;
 
-test("each says something, where it's from, and nobody's phone number", () => { assert.equal(L.length, 14); assert.equal(new Set(L.map(q => q.n)).size, L.length);
+test("each says something, where it's from, and nobody's phone number", () => { assert.equal(L.length, 15); assert.equal(new Set(L.map(q => q.n)).size, L.length);
   for (const q of L) { assert.ok(q.k && q.t.length, q.n); assert.ok(q.src.length, `${q.n}: no source`); for (const [n, u] of q.src) { assert.ok(n); assert.match(u, /^https:\/\/\S+$/); } const all = [q.n, q.k, ...q.t].join(" "); assert.doesNotMatch(all, /\d{4} \d{3} ?\d{3}|\u2014/, q.n); assert.ok(all.split(" ").length < 120, `${q.n}: too long for a phone`); } });
 test("Go to's Jump puts you where one tap opens it, looking its way", () => { for (const q of L) { const [x, z, yaw] = q.look, n = I.nearest(q, x, z); assert.ok(n.d > 2 && n.d < I.CLOSE, `${q.n}: ${n.d.toFixed(1)} m off`); const to = Math.atan2(x - q.x, z - q.z), off = Math.abs(Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw))); assert.ok(off < .15, `${q.n}: ${off.toFixed(2)} to one side, and a phone held upright only shows .32`); assert.ok(Math.abs(q.x) < 1640 && Math.abs(q.z) < 1640, q.n); } });
 test("no two so close that you couldn't tell whose sign it is", () => { L.forEach((a, i) => L.slice(i + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 15, `${a.n} and ${b.n}`))); });
