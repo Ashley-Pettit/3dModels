@@ -7373,7 +7373,8 @@ Neither listens to anything or changes the page, and neither is confirmed on Ash
 
 Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land I want a three nicely styled signs that I can click on", then "Make sure this is an on demand load only, it show show a spinner if pressed".
 
-- **What's on them:** *What fun things can I do in Inverloch Prime?* (the plane, the helicopter, the drone, the pigeon and the Qantassaurus, then the silly ones: the possum, the race and the T-rex, each a button that puts you beside it);
+- **What's on them:** *What fun things can I do in Inverloch Prime?* (the plane, the helicopter, the drone, the pigeon, the seagull, the three motorbikes and the Qantassaurus, then the silly ones: the possum, the kangaroo, the dolphin, the race and the T-rex, each a button that puts you beside it.
+  The seagull, the bikes, the kangaroo and the dolphin went in later the same day, when Ash said yes to them);
   *Learn about Inverloch Prime* (the video, a tour that flashes each button and says what it does, and a form to tell the team what you think); and *What are some interesting places around Inverloch?* (the start card's six, then fourteen more, to
   read about or go to). The fourteen aren't on the start card: he asked for that.
 - **Two files.** `inverloch-prime-signs.mjs` comes with the town: the boards, their one picture (576 px wide on a phone, 1024 on a computer), one extra draw, the taps and an empty card with a spinner. `inverloch-prime-menu.mjs` is everything they
@@ -7381,8 +7382,10 @@ Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land
 - **The boards** (`build`) are made with the kit the places on Rod's list share, so the posts, the garden, the path and the little plane, "i" and pin on top cost no draws. Only the faces are the module's own.
 - **A tap** within 14 m of a sign (`NEAR`, so from the footpath) opens it, by Explore's own click and tap (`onWho`); from further off it walks you up to it (`clickGo`). `T.prime.open("places", "the-glade")` opens a page from anywhere.
 - **Where you're put:** each ride is asked where it is now (`T.car.ridesNow()`), not where it started, and you stand beside it on the first clear side (`beside`). `T.prime` stays shut in a race and in a vehicle.
+- **The animals you can be** (`wild` in `FUN`) go the way Go to does it: brought home first if somebody's left one somewhere (`T.car.bring`), and you stand where `INV_ANIMALS` in `app.html` says. If somebody else is being it, or the animals are switched
+  off, you stay where you are and it says it isn't about right now. The same for a motorbike that isn't there (`must`).
 - **The words** on a place are from the pages it lists. Eight are the same words as the "Tap to read" signs (`inverloch-landmarks.mjs`), so change them there. Raise the `?v=` on it in both `app.html` and `inverloch-prime-menu.mjs`: a test says so if they differ.
-- **The pictures** are taken in the town by `node tools/inverloch/sign_pictures.cjs`. Take one again when its place changes, and raise the `?v=` on it. The T-rex's was taken by hand.
+- **The pictures** are taken in the town by `node tools/inverloch/sign_pictures.cjs`. Take one again when its place changes, and raise the `?v=` on it. The T-rex's and the dolphin's were taken by hand.
 - **The tour** flashes the real buttons (`steps`). If a button's renamed or moved it follows it; one that isn't on the screen is left out. It opens Go to for You drive, Autodrive and Jump, without bringing a phone's keyboard up.
 - **Feedback** goes to Ash as a letter in the town's mail, starting "Compliment:", "Complaint:" or "Request:". He sees what's come in under the form. It isn't private, and the form says so.
 - **The video** (`prime/inverloch-prime.mp4`, 15 MB: Ash's "Inverloch Prime v6 - small", taken from 60 to 30 pictures a second) isn't fetched until Watch the video is pressed. Its index is at the front of the file, so it plays as it comes, with a
@@ -7391,6 +7394,20 @@ Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land
 - On a computer, a click that both handed the mouse to the view and opened a card left you unable to click the card (the for sale signs had it too): the mouse is let go again now (`F.on.lockChange`).
 
 Tests: `tools/test-inverloch-prime-signs.mjs`.
+
+## Inverloch: what each real estate agent is selling (26 December 2026)
+
+Ash: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in Inverloch, if pressed go to sky view showing only their properties", and "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **The question** is on the card of each real estate office (`k: "Real estate"` in `inverloch-shops.mjs`), with a pin in the colours its homes have. `P.homesOf` in `inverloch-sales.mjs` finds their homes by the office's name, or its `sells` where the list calls it
+  something else (Ray White Inverloch is "Ray White"). An office with none on the list, such as Alex Scott & Staff, gets a line saying so and the day the list was read.
+- **Pressed**, it fetches `inverloch-agent-homes.mjs`, with a spinner where the pin was, then goes to Sky view the usual way (`T.toMode`), so your player stays at the office. The view stops where all of their pins fit between the buttons and the sticks, or the keys
+  list on a computer. North's at the top, but on a phone held upright it looks along the town instead, or it'd be twice as high. Over 3 km up it leaves out up to one home in seven, the furthest off, and the bar says how many.
+- **Only theirs:** `P.just("Barry Plant")` puts everyone else's pins away, the What's on calendars rest (`T.whatson.rest`, which doesn't change what you've picked in Layers) and the town's floating names are hidden, as one can cover a pin. A tap on a pin opens its
+  listing as ever. The bar's ×, On foot, or For sale in Layers ends it, and it's all back as it was.
+- It's Inverloch's only: Moorooka shares the cards and the pins, but isn't given `homes` in `app.html`.
+
+Tests: `tools/test-inverloch-agent-homes.mjs`.
 
 ## Inverloch: bin night (26 December 2026)
 
@@ -7644,6 +7661,16 @@ artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person
   dropping out for up to 13 s at a time: they all end on the same list.
 - **On the page:** with a thumb held from before Start to the end, the only thing that comes or goes is the game's own card, once, three seconds before go. After that it's only words, colours and which way the arrow points. No touch listeners of its own.
 - 44 KB, one marker of eight triangles made with the town, and about 0.02 ms a frame in a game. Tests: `tools/test-inverloch-escape-artist.mjs`. **Not played on his iPhone yet.** Moorooka and Logan don't have it.
+
+## Moorooka: front fences with bars in them (26 December 2026)
+
+378 homes and businesses in `MOO_LITE` have a see-through front fence (`f: ["t", ...]`), about 7 km in all, and each was a top and a bottom rail in mid-air, with nothing between them and nothing holding them up. An earlier go at a
+see-through panel "didn't draw", so the rails were left on their own.
+
+- **The bars and posts are one picture,** 512 dots by 8 (`FENCE_BARS`, `townHousesLite`), laid between the rails with `opacity: 0.99`, which is what makes `addParts` take the see-through part of a picture (the state school's fences are done
+  the same way). It's white, and each fence's own colour goes over it.
+- **Whole panels only.** As many are fitted into a run as sit nearest to 2.4 m each, with a post to finish on, so there's one at both ends and either side of every gateway. Only the posts reach the ground.
+- **What it costs:** one more draw for the whole suburb, and two triangles for each run of fence. Nothing to download.
 
 ## Inverloch: the caravan park on Goroke Street (26 December 2026)
 
