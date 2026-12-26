@@ -21097,7 +21097,7 @@ const handle = async (m, post) => {
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
-    const working = inv ? import(new URL("inverloch-estate.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
+    const working = inv ? import(new URL("inverloch-estate.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
@@ -22011,7 +22011,7 @@ const handle = async (m, post) => {
         const mapCar = (sx, sy) => [townClickAt(m, F, sx, sy, far * 1.2, false)];  // (the spot only: Free view gets you into no car you tap)
         if (inv && m.addParts) invAlbatrossDrive6To14(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinWarehouse70(T, m, BS.B.THREE);
-        if (inv && m.addParts) invCashinCellar64(T, m, BS.B.THREE);
+        if (inv && m.addParts && !rodAsset?.PLACES?.dirtyThree) invCashinCellar64(T, m, BS.B.THREE);  // (inverloch-dirty-three.mjs has it now)
         if (inv && m.addParts) invBearShowroom24(T, m, BS.B.THREE);
         if (inv && m.addParts) invDixonShed58(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinShowroom60(T, m, BS.B.THREE);
