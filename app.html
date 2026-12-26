@@ -13761,7 +13761,9 @@ const handle = async (m, post) => {
     // 4. Then 2 s with no hitch, as before
     // (Inverloch's is shorter: Ash, 24 December 2026, "The Inverloch loader is taking a bit long. Decrease the maximum load time. There is a forced wait in atm.
     // Dial it down". 1.5 s at least, 8 s at most, 5 s for the Glade and 1 s with no hitch. The order above is the same, so a quick device still has it all in first)
-    const QUICK = cfg.place === "inv", LOAD_MAX = QUICK ? 8000 : 15000, LOAD_MIN = QUICK ? 1500 : 5000, GLADE_MAX = QUICK ? 5000 : 10000, FRAMES = QUICK ? 60 : 120, TURNS = cfg.place === "logan" ? 0 : 8;
+    // (Moorooka's the same since 27 December 2026. On a simulated iPhone the town was there after 14 s and the screen stayed its full 15 s more, every time, and Ash's own phone had put the app away while it was
+    // still opening five times since the evening before. Logan keeps the longer wait: its first draw is the phone's worst moment)
+    const QUICK = cfg.place !== "logan", LOAD_MAX = QUICK ? 8000 : 15000, LOAD_MIN = QUICK ? 1500 : 5000, GLADE_MAX = QUICK ? 5000 : 10000, FRAMES = QUICK ? 60 : 120, TURNS = cfg.place === "logan" ? 0 : 8;
     { let onAt = 0, last = "", still = 0, raf = 0, prev = 0, drawn = 0, turn = 0, waited = 0, seen = Date.now(), retry = null; const ft = [], stage = $("bsTown");
       const tick = t => {
         if (drawn && turn < TURNS * 3) { turn++; T.lookOff = (Math.floor(turn / 3) % TURNS) * 2 * Math.PI / TURNS; prev = 0; }  // (three frames each way)
@@ -27952,6 +27954,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Moorooka opens sooner", "The loading screen used to stay up 5 to 15 seconds after the town was ready. Now it's 1.5 to 8, the same as Inverloch. Close Moorooka and open it again to see. If the first few seconds feel jerky, or the Move stick lets go, say so and this is the first thing to put back", 176.5, -168, 3.12, 0.05],
     ["Be the bin chicken", "A white ibis by the bins at Luxworth Place. Walk up and press Be the ibis. Push the stick to walk or run, hold Flap to take off, let go to glide, and there's a Honk button. It's in Go to", -187.4, -290.4, -2.356, -0.3],
     ["Be the brush turkey", "By its mound in the community garden at Koala Park. It runs, it can flap up to a roof, and hold Dig and it rakes the dirt out behind it. It's in Go to", 244.4, -452.7, -0.748, -0.3],
     ["A koala up a gum", "In Toohey Forest, by the picnic ground: look up the trunk. This one's always there, and two more are up gums somewhere else each day, sometimes by Koala Road", 1479.4, 186.6, 2.96, 0.25],
