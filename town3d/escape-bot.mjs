@@ -1,0 +1,115 @@
+// A bot to play Escape Artist with when there's no one about (Ash, 27 December 2026: "Add in a bot into Inverloch 3d that I can test the tag game with").
+//
+// It's one more player, played by the phone of whoever added it: escape-artist.mjs gives it a game of its own, so it's caught, stunned and timed by the same rules as anyone, and
+// townPeers draws it with the other players. What's here is only how it gets about: after whoever has it, away from whoever's after it, round what's in the way, and into a parked
+// car when they're in something. What stops it is what stops you: that's W, which the town gives it, so tools/test-inverloch-escape-bot.mjs can run it round a made-up one.
+//
+// W.open(x, z, r): whether there's r m of room there all round, on land. W.slide(p, x, z): p, the step it's just taken from x, z, stopped or turned along by a wall as yours is.
+// W.fits(x, z, h, x2, z2, h2): whether a car gets from one to the other. W.y(x, z): the ground. W.car(x, z, r): the nearest parked car it could take within r m, { x, z, h }
+
+// run: m/s, what the Move stick gives you. flee: how much of that it manages when it's you after it, so it does get caught. see: how many seconds behind it sees you, as a person would be, so it can be dodged. roam: how far from the start it keeps when it's running
+// away (m), on foot and in a car. car: how far it'll go for one (m). top: its car's top speed, 120 km/h, as yours without the Boost
+export const BOT = { run: 11, flee: 0.92, see: 0.25, roam: [110, 260], car: 90, top: 120 / 3.6 };
+
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FOOT = 0.45, WIDE = 1.8, SQUEEZE = 1.35;  // (how much room it wants each side of it: on foot, in a car, and in one when there's no wider way)
+
+// room all the way along a straight line, but for the last `short` m of it
+export const clearWay = (open, ax, az, bx, bz, r, short = 0) => { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / (r * 0.9)); for (let i = 1; i <= n && d * i / n <= d - short; i++) if (!open(ax + (bx - ax) * i / n, az + (bz - az) * i / n, r)) return false; return true; };
+
+// The way from a to b round what's between them, over a square of 128 by 128 cells with a in the middle: the usual best-first search (A*), a little greedy, so it's quick rather than the
+// very shortest. It gives back something to call with how many more spots to look at: null till it's done, then { way: [[x, z], ...], there: whether it gets all the way, near: how far short
+// it stops (m) }. So a long way round is found over a second or two, a little a frame, and no frame's held up. most: how many cells before it gives up. M: its workings (mem)
+const SIDE = 128, HALF = 64, STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+export const mem = () => ({ cost: new Float32Array(SIDE * SIDE), from: new Int16Array(SIDE * SIDE), is: new Uint8Array(SIDE * SIDE), key: new Float32Array(40000), val: new Int16Array(40000) });
+export function search(M, open, ax, az, bx, bz, r, cell = 1, most = 1e9) {
+  const { cost, from, is, key, val } = M, d = Math.hypot(bx - ax, bz - az), lim = (HALF - 3) * cell, k = d > lim ? lim / d : 1, gi = Math.round((bx - ax) * k / cell) + HALF, gj = Math.round((bz - az) * k / cell) + HALF, s = HALF * SIDE + HALF; let n = 0, looks = 0, done = 0;
+  const X = c => ax + (c % SIDE - HALF) * cell, Z = c => az + ((c / SIDE | 0) - HALF) * cell, left = c => { const i = Math.abs(c % SIDE - gi), j = Math.abs((c / SIDE | 0) - gj); return Math.max(i, j) + 0.4142 * Math.min(i, j); };
+  const room = c => is[c] || (looks++, is[c] = open(X(c), Z(c), r) ? 1 : 2); cost.fill(Infinity); is.fill(0);  // (is: 1 there's room, 2 there isn't, 3 been through)
+  const push = (c, q) => { if (n >= key.length) return; let i = n++; for (; i > 0;) { const p = (i - 1) >> 1; if (key[p] <= q) break; key[i] = key[p]; val[i] = val[p]; i = p; } key[i] = q; val[i] = c; };
+  const pop = () => { const c = val[0], q = key[--n], v = val[n]; let i = 0; for (;;) { let e = 2 * i + 1; if (e >= n) break; if (e + 1 < n && key[e + 1] < key[e]) e++; if (key[e] >= q) break; key[i] = key[e]; val[i] = val[e]; i = e; } key[i] = q; val[i] = v; return c; };
+  // (and from one cell to the next: a fence is thin enough to stand between two of them without touching either)
+  const step = (c, e, w) => { const m = Math.ceil(w * cell / (r * 1.6)), x = X(c), z = Z(c), u = X(e) - x, v = Z(e) - z; for (let i = 1; i < m; i++) { looks++; if (!open(x + u * i / m, z + v * i / m, r)) return false; } return true; };
+  let best = s, near = left(s); cost[s] = 0; push(s, 0); const say = there => { const way = []; for (let c = best; c !== s; c = from[c]) way.push([X(c), Z(c)]); return { way: way.reverse(), there, near: near * cell }; };
+  return more => { for (looks = 0; n && looks < more && done < most;) { const c = pop(); if (is[c] === 3) continue; is[c] = 3; done++; const l = left(c); if (l < near) { near = l; best = c; }
+      if (l < 1.6 && (k < 1 || clearWay(open, X(c), Z(c), bx, bz, r * 0.7, 1.3))) { best = c; return say(true); }  // (next to it, and not with a wall in between)
+      const i = c % SIDE, j = c / SIDE | 0; for (const [u, v, w] of STEPS) { const a = i + u, b = j + v, e = b * SIDE + a; if (a < 1 || b < 1 || a > SIDE - 2 || b > SIDE - 2 || room(e) > 1 || (u && v && (room(j * SIDE + a) === 2 || room(b * SIDE + i) === 2))) continue;
+        const g = cost[c] + w; if (g < cost[e] - 1e-4 && step(c, e, w)) { cost[e] = g; from[e] = c; push(e, g + left(e) * 1.2); } } }
+    return n && done < most ? null : say(false); }; }
+
+// at: where it starts, { x, z, h }. k: how fast it is, 1 being as fast as you (its handicap). car: what it says it's in when it's in one ("car~m", as you would). lane: how far to one side
+// of you it comes from (m), so two of them don't run as one. look: what it wears, on the end of "walk"
+// step(dt, t, { still, hit, after, from, ride }): dt in seconds, t in ms. still: it can't move (hit: it's been caught). after: who it's chasing, or from: who's chasing it, each { k, x, y, z }
+// under an id. ride: whether they're in something, which it then wants to be too
+export function newBot({ W, at, k = 1, car = "car~m", lane = 0, look = "", rnd = Math.random }) {
+  const B = { k: "walk" + look, x: at.x, y: W.y(at.x, at.z), z: at.z, h: at.h || 0, p: 0, r: 0, v: 0, mode: "foot" }, home = { x: at.x, z: at.z }, saw = new Map();
+  let vx = 0, vz = 0, way = null, wi = 0, wayFor = null, wayTil = 0, plan = null, pi = 0, planFor = null, job = null, farAt = 0, fine = false, M = null, lookAt = 0, goal = null, goalTil = 0, dodge = null, dodgeAt = 0, want = null, carAt = 0, inAt = 0, back = 0, backs = 0, slow = 0, off = 0, was = null, turnBack = 1;
+  const inCar = () => B.mode === "car" || B.mode === "stop", room = () => inCar() ? (fine ? SQUEEZE : WIDE) : FOOT, away = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+  // (somewhere its car's been jammed, it keeps the car out of for the next 20 seconds: a gap can be wide enough for it and still have no room to turn in)
+  let bad = []; const open = (x, z, r) => W.open(x, z, r) && !(r > 1 && bad.length && bad.some(q => Math.hypot(x - q.x, z - q.z) < 2.6));
+
+  // where it thinks someone is: where they were a quarter of a second ago, and carrying on as they were then
+  const seen = (id, q, t) => { let L = saw.get(id); if (!L || away(L[L.length - 1], q) > 40) saw.set(id, L = [{ t: t - 1, x: q.x, z: q.z }]); if (t - L[L.length - 1].t > 45) L.push({ t, x: q.x, z: q.z }); while (L.length > 2 && L[1].t < t - BOT.see * 1000) L.shift();
+    const a = L[0], b = L[1] || q, s = Math.max(0.045, ((b.t ?? t) - a.t) / 1000), u = (b.x - a.x) / s, w = (b.z - a.z) / s; return { x: a.x + u * (t - a.t) / 1000, z: a.z + w * (t - a.t) / 1000, u, w, d: Math.hypot(q.x - B.x, q.z - B.z) }; };
+
+  // the next spot to make for on the way to x, z: straight there if it can, or round what's in the way, cutting the corners it can see past. It looks three or four times a second for whether
+  // it's straight there, and works out a way round a little a frame (a job: 350 spots). First a short one. If there isn't (a fence with its gate a street away), a longer one, heading for the
+  // nearest it can get meanwhile, and what comes of that is its plan. Two metres at a time, for how far that gets, then one, for the gaps it misses (between the trees in The Glade)
+  const by = (x, z, t, short) => { const r = room(), c = inCar(), to = [x, z], see = (p, q = 0) => clearWay(open, B.x, B.z, p[0], p[1], r, q), moved = p => Math.hypot(p[0] - x, p[1] - z), look = (k, p, cell, most) => { job = { k, at: to, go: search(M ||= mem(), open, B.x, B.z, p[0], p[1], r, cell, most) }; };
+    if (t >= lookAt) { lookAt = t + 260 + rnd() * 90; if (bad.length) bad = bad.filter(q => q.til > t); if (see(to, short)) way = plan = job = null;
+      else { if (plan) { for (let i = 0; i < 6 && pi < plan.length - 1 && (Math.hypot(plan[pi][0] - B.x, plan[pi][1] - B.z) < (c ? 8 : 4) || see(plan[pi + 1])); i++) pi++; if (see(plan[pi])) { way = [plan[pi]]; wi = 0; if (job?.k === "on") job = null; } else if (!job) look("on", plan[pi], c ? 2.5 : 1, 500); }
+        if (!job && (t > wayTil || (!plan && (!way || moved(wayFor) > 5)))) look("near", to, c ? 2.5 : 1, 700); } }
+    if (job) { const q = job.go(350); if (q) { const { k, at } = job; job = null; if (k === "far") { if (q.there) { plan = q.way; pi = 0; planFor = at; lookAt = 0; } else { plan = null; fine = !fine; farAt = t + (fine ? 0 : 4000); } }
+        else if (k === "on") { if (q.there) { way = q.way; wi = 0; } else plan = null; }
+        else { wayTil = t + 1100 + rnd() * 300; if (q.there || !plan) { way = q.way; wi = 0; wayFor = at; } if (q.there) plan = null; else if (t > farAt && (!plan || moved(planFor) > (c ? 25 : 12))) look("far", to, (c ? 4 : 2) / (fine ? 2 : 1), 10000); } } }
+    if (!way?.length) return job ? [B.x, B.z] : to; for (let i = 0; i < 4 && wi < way.length - 1 && see(way[wi + 1]); i++) wi++; if (wi < way.length - 1 && Math.hypot(way[wi][0] - B.x, way[wi][1] - B.z) < (c ? 4 : 0.7)) wi++; return way[wi]; };
+  const forget = () => { way = plan = job = null; lookAt = goalTil = wayTil = farAt = 0; };
+
+  // ---- running away: somewhere it can get straight to, that whoever's after it is furthest from by the time it's there. Not a dead end if there's anywhere else, and not off across town
+  const roomy = (x, z, r, m) => { let n = 0; for (let i = 0; i < 8; i++) if (clearWay(open, x, z, x + Math.sin(i * Math.PI / 4) * m, z + Math.cos(i * Math.PI / 4) * m, r)) n++; return n; };
+  const somewhere = foes => { const c = inCar(), r = room(), roam = BOT.roam[c ? 1 : 0], L = []; for (const R of c ? [18, 36, 62] : [7, 14, 26]) for (let i = 0; i < 16; i++) { const a = (i + rnd() * 0.7) * Math.PI / 8, x = B.x + Math.sin(a) * R, z = B.z + Math.cos(a) * R;
+        let s = 60; for (const f of foes) s = Math.min(s, Math.hypot(x - f.x, z - f.z) - R); const out = Math.max(0, Math.hypot(x - home.x, z - home.z) - roam); L.push([s - out * out * 0.008 - Math.abs(wrap(a - B.h)) * (c ? 5 : B.v > 2 ? 0.8 : 0) + R * 0.05, x, z]); }
+    L.sort((a, b) => b[0] - a[0]); let any = null, looks = 0; for (const [, x, z] of L) { if (!clearWay(open, B.x, B.z, x, z, r)) continue; any ||= [x, z]; if (roomy(x, z, r, c ? 12 : 5) > 2) return [x, z]; if (++looks > 5) break; } return any; };
+
+  // ---- on foot: up to speed and round corners about as quickly as you are
+  const run = (dt, x, z, speed) => { const dx = x - B.x, dz = z - B.z, d = Math.hypot(dx, dz) || 1, s = Math.min(speed, d / Math.max(dt, 0.02)), e = Math.min(1, dt * 8), ox = B.x, oz = B.z; vx += (dx / d * s - vx) * e; vz += (dz / d * s - vz) * e;
+    B.x += vx * dt; B.z += vz * dt; W.slide(B, ox, oz); const gx = B.x - ox, gz = B.z - oz, went = Math.hypot(gx, gz); if (went > 0.004) B.h = wrap(B.h + wrap(Math.atan2(gx, gz) - B.h) * Math.min(1, dt * 11)); B.v = dt ? went / dt : 0; B.y = W.y(B.x, B.z); };
+
+  // ---- in a car: it turns, picks up speed and brakes as yours does (townCar), slows for a bend or a wall ahead, scrapes along what it clips, and backs up when it's stuck
+  const drive = (dt, t, x, z, most) => { const top = BOT.top * k, s = Math.abs(B.v), lock = 0.55 / (1 + (s / (8 * k)) ** 2 * 1.2), most2 = s / 2.6 * Math.tan(lock) * 2, a = wrap(Math.atan2(x - B.x, z - B.z) - B.h), rev = t < back;
+    let clear = 2; for (const look = 6 + s * 1.3; clear < look; clear += 1.4) if (!W.open(B.x + Math.sin(B.h) * clear, B.z + Math.cos(B.h) * clear, 1)) break;
+    const aim = rev ? -6 : Math.min(most, top * (Math.abs(a) > 0.35 ? Math.max(0.2, 1 - Math.abs(a) / 2) : 1), Math.sqrt(18 * Math.max(0, clear - 3.4)) + 1.5); B.v += B.v < aim ? Math.min(aim - B.v, (B.v < 0 ? 11 : 7 * k * (1 - Math.max(0, B.v) / (top * 1.05))) * dt) : -Math.min(B.v - aim, (B.v > 0 ? 13 : 5) * dt);
+    const h = B.h + (rev ? turnBack * Math.min(1.2, most2) : clamp(a * 3.4, -most2, most2) * Math.sign(B.v || 1)) * dt, L = B.v * dt; let on = false; for (const g of [0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79]) { const nx = B.x + Math.sin(h + g) * L * Math.cos(g), nz = B.z + Math.cos(h + g) * L * Math.cos(g);
+      for (const nh of g ? [h + g * 0.1, B.h] : [h]) if (W.fits(B.x, B.z, B.h, nx, nz, nh)) { B.x = nx; B.z = nz; B.h = wrap(nh); if (g) B.v *= 0.95; on = true; break; } if (on) break; } if (!on) B.v *= -0.2;
+    slow = !rev && most > 3 && Math.abs(B.v) < 1.2 ? slow + dt : 0; if (slow > 0.8) { slow = 0; if (t - back > 7000) backs = 0; bad.push({ x: B.x + Math.sin(B.h) * 3.4, z: B.z + Math.cos(B.h) * 3.4, til: t + 20000 }); back = t + 900; turnBack = rnd() < 0.5 ? -1 : 1; forget(); if (++backs > 3) { backs = 0; off = t + 9000; B.mode = "stop"; } } sit(); };
+  const sit = () => { const s = Math.sin(B.h), c = Math.cos(B.h), f = W.y(B.x + s * 2.1, B.z + c * 2.1), b = W.y(B.x - s * 2.1, B.z - c * 2.1), r = W.y(B.x - c * 0.9, B.z + s * 0.9), l = W.y(B.x + c * 0.9, B.z - s * 0.9); B.y = (f + b + r + l) / 4 + 0.05; B.p = Math.atan2(f - b, 4.2); B.r = Math.atan2(l - r, 1.8); };
+  // out of it, on to whichever side there's room (or the back, or the front), and it's left there
+  const out = () => { for (const [u, v] of [[1.9, 0], [-1.9, 0], [0, -3.3], [0, 3.3], [2.8, 0], [-2.8, 0]]) { const x = B.x + Math.cos(B.h) * u + Math.sin(B.h) * v, z = B.z - Math.sin(B.h) * u + Math.cos(B.h) * v; if (W.open(x, z, 0.35)) { B.x = x; B.z = z; break; } }
+    B.k = "walk" + look; B.mode = "foot"; B.p = B.r = B.v = vx = vz = 0; B.y = W.y(B.x, B.z); forget(); };
+
+  // going nowhere on foot for most of a second: a step to one side, wherever there's room for one
+  const stuck = (t, trying) => { if (!was || !trying || t - was.t > 1500) { was = { t, x: B.x, z: B.z }; return; } if (t - was.t < 700) return; const still = Math.hypot(B.x - was.x, B.z - was.z) < 0.6; was = { t, x: B.x, z: B.z }; if (!still || job) return; lookAt = goalTil = wayTil = 0; const a0 = rnd() * 6.28;
+    for (const d of [0.8, 1.4, 2.4]) for (let i = 0; i < 8; i++) { const x = B.x + Math.sin(a0 + i * 0.785) * d, z = B.z + Math.cos(a0 + i * 0.785) * d; if (W.open(x, z, FOOT)) { B.x = x; B.z = z; vx = vz = 0; return; } } };
+
+  B.step = (dt, t, { still = false, hit = false, after = null, from = null, ride = false } = {}) => { dt = clamp(dt, 0, 0.1);
+    if (still) { vx = vz = B.v = 0; was = null; dodge = null; forget(); if (hit) B.h = wrap(B.h + dt * (inCar() ? Math.PI * 2 : Math.sin(t / 110) * 5)); if (inCar()) sit(); else B.y = W.y(B.x, B.z); return B; }  // (caught in a car, it spins, as yours does. On foot it's giddy)
+    const foes = Object.entries(from || {}).filter(([, q]) => q).map(([id, q]) => seen(id, q, t)).sort((a, b) => a.d - b.d), prey = Object.entries(after || {}).filter(([, q]) => q).map(([id, q]) => seen(id, q, t))[0];
+    // a car when they're in something, and out of it when they're not. (Not if they're parked right there: it only has to touch them)
+    const there = !!prey && prey.d < 16 && Math.hypot(prey.u, prey.w) < 4; if (B.mode === "foot" && ride && !there && t > off && t > carAt) { carAt = t + 1000; want = W.car(B.x, B.z, BOT.car); if (want) { B.mode = "to"; forget(); } }
+    if (B.mode === "to" && (!ride || !want || there)) { B.mode = "foot"; forget(); }
+    if (B.mode === "to") { const d = away(B, want); if (d > 3.3) { const [x, z] = by(want.x, want.z, t, 3); run(dt, x, z, BOT.run * k); stuck(t, true); return B; } const c = W.car(want.x, want.z, 1); if (!c) { B.mode = "foot"; carAt = t + 400; } else { B.mode = "in"; inAt = t + 450; want = c; vx = vz = B.v = 0; } return B; }
+    if (B.mode === "in") { if (t < inAt) return B; B.mode = "car"; B.k = car; B.x = want.x; B.z = want.z; B.h = want.h; B.v = 0; back = backs = slow = 0; forget(); inAt = t + 250; sit(); return B; }
+    if (B.mode === "car") { if (!ride) { B.mode = "stop"; carAt = t + 1500; } else if (t < inAt) return B; }
+    if (B.mode === "stop") { if (Math.abs(B.v) < 1.5) { out(); return B; } drive(dt, t, B.x + Math.sin(B.h) * 20, B.z + Math.cos(B.h) * 20, 0); return B; }
+    const c = inCar(), speed = (c ? BOT.top : BOT.run * (prey ? 1 : BOT.flee)) * k;
+    if (prey) { const lead = Math.min(c ? 1.6 : 0.8, prey.d / speed * 0.55), side = prey.d > 9 ? lane : 0, a = Math.atan2(prey.x - B.x, prey.z - B.z), x = prey.x + prey.u * lead + Math.cos(a) * side, z = prey.z + prey.w * lead - Math.sin(a) * side; const [gx, gz] = by(x, z, t, c ? 3 : 1.4);
+      if (c) drive(dt, t, gx, gz, speed); else { run(dt, gx, gz, speed); stuck(t, prey.d > 2.5); } return B; }
+    const f = foes[0]; if (!f) { if (c) drive(dt, t, B.x + Math.sin(B.h) * 9, B.z + Math.cos(B.h) * 9, 0); else run(dt, B.x, B.z, 0); return B; }
+    // someone nearly on it: a sharp turn to one side, every few seconds. A straight line only puts it off
+    if (!c && !dodge && f.d < 5 && t > dodgeAt) { const a = Math.atan2(B.x - f.x, B.z - f.z), g = 1.15 + rnd() * 0.75, L = rnd() < 0.5 ? [g, -g] : [-g, g]; for (const q of L) if (!dodge && clearWay(open, B.x, B.z, B.x + Math.sin(a + q) * 5, B.z + Math.cos(a + q) * 5, FOOT)) dodge = { a: a + q, til: t + 380 + rnd() * 200 }; dodgeAt = t + 2600 + rnd() * 2200; }
+    if (dodge && t > dodge.til) { dodge = null; goalTil = 0; } if (dodge) { run(dt, B.x + Math.sin(dodge.a) * 6, B.z + Math.cos(dodge.a) * 6, speed); stuck(t, true); return B; }
+    if (t > goalTil || (goal && Math.hypot(goal[0] - B.x, goal[1] - B.z) < (c ? 7 : 1.5))) { goal = somewhere(foes); goalTil = t + (c ? 900 : f.d < 9 ? 350 : 700); }
+    const g = goal || [B.x * 2 - f.x, B.z * 2 - f.z], easy = !c && f.d > 38 ? 0.4 : c && f.d > 130 ? 0.35 : 1;  // (nobody near: it doesn't run flat out, or you'd never see it again)
+    if (c) drive(dt, t, g[0], g[1], speed * easy); else { run(dt, g[0], g[1], speed * easy); stuck(t, true); } return B; };
+  B.dbg = () => ({ way, wi, plan, pi, job: job?.k, goal, dodge: !!dodge, want });  // (for checking)
+  return B; }

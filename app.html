@@ -21156,7 +21156,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=d9a7df86", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still for two seconds when you're caught, so it's only for Ash and his testers, and whoever comes by
     // an invite to it (?escape=1), until he's played it on his iPhone. ESCAPE_ALL turns it on for everyone
-    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -27271,6 +27271,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Escape Artist: play it against a bot", "On your own? Press Go to, top right, then Escape Artist, then Add a bot, and Start. It chases you when you're the escape artist and runs from you when it is, by the same rules: 1 m to catch, two seconds stunned, five minutes. Get in a car and it goes for one too. It starts with a handicap of 2, which is 10% slower than you: take that down to make it harder. Add up to three. Only you, your testers and anyone sent a link to the game have it", -248, -568, 0.9, -0.03],
     ["The side of L.A. Auto, from Rod's photo", "Between the workshop and the Post Office there's a shut iron shed now, with the workshop's meter box beside it, where there was an open awning. The fence runs straight back past it, where it used to cut in to the workshop's corner", -1137.1, -615.0, -0.293, 0.02],
     ["The surf club, from Rod's photos", "The right size and shape now, with its garage open. Walk in between the two buggies: there are the jet skis on their trailer, the rubber boats on their rack and paddle boards all the way up both walls. The club's ute is in its bay behind you. The car park meets the club's concrete where it really does, and past the deck there's grass, tables and the bike hoops", -2424.7, 1025.2, -3.115, -0.03],
     ["The surf club's kiosk", "Round the club's west end: the hatch and its menus, the members' door, picnic tables on the sand, and the water tank behind its brush fence. The deck bar is upstairs at the other end", -2453.4, 1030.2, -2.246, 0.05],
@@ -65099,7 +65100,7 @@ float anNoise(vec2 p) {
     // nearest other player on foot within 40 m, whose app walks them after you for 30 seconds
     let sendPotion = null; P.potion = () => { const n = Math.min(1, townPerks().potions | 0); if (n < 1) return false;
       // (players on foot send "walk~" and their look, so only a plain "walk" was ever matched: Ash, 18 November 2026, "Love potion isn't working")
-      const me = F.home ? { x: F.home.x, z: F.home.z } : { x: F.pos.x, z: F.pos.z }; let best = null, far = 40; for (const [id, q] of peers) { const s = q.shown, k0 = String(q.b?.k || "").split("~")[0]; if (!s || k0 !== "walk" && k0 !== "builder" && k0 !== "chef" && k0 !== "sesp") continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < far) { far = d; best = [id, q]; } }
+      const me = F.home ? { x: F.home.x, z: F.home.z } : { x: F.pos.x, z: F.pos.z }; let best = null, far = 40; for (const [id, q] of peers) { const s = q.shown, k0 = String(q.b?.k || "").split("~")[0]; if (!s || q.bot || k0 !== "walk" && k0 !== "builder" && k0 !== "chef" && k0 !== "sesp") continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d < far) { far = d; best = [id, q]; } }
       if (!best) { toast("No one on foot close enough. Get within 40 m of another player.", 2600); return false; }
       try { sendPotion?.(1, best[0]); } catch {} townPerkSet("potions", n - 1 || null); toast(`\ud83d\udc98 ${best[1].name || "They"} can't help following you for 30 seconds!`, 3000); return true; };
     // given one: walked after them for 30 seconds, however you steer
@@ -65178,6 +65179,11 @@ float anNoise(vec2 p) {
       q.a = q.b && now - q.b.t < 1500 ? (q.shown || q.b) : s; q.b = s; q.from = now; };
     const named = (raw, id) => { const n = Array.isArray(raw) ? raw[0] : raw, c = Array.isArray(raw) && TOPS[raw[1]]; if (c) { const q0 = peers.get(id); if (q0 && q0.colour !== c) { q0.colour = c; q0.kind = ""; } }
       const q = peers.get(id), name = window.EXPLORE_APP ? exSay("Player ", "Visitor ") + (String(id).replace(/[^a-z0-9]/gi, "").slice(-3).toUpperCase() || "1") : String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || exSay("Player", "Visitor");  /* (the iPhone app shows no names other players typed: App Store guideline 1.2) */ if (q) { if (!q.name && name.toLowerCase() !== String(playerName?.() || "").trim().toLowerCase()) toast(`${name} is here.`, 2500);  /* (not for someone with your own name, most likely you on another device: Ash, 26 November 2026, "Stop showing the toast ash is here. If ash is the player I am") */ q.name = name; q.el.textContent = name; } else { got([0, -1e5, 0, 0, "none", 0, 0], id); const p2 = peers.get(id); if (p2) { p2.name = name; p2.el.textContent = name; if (c) p2.colour = c; toast(`${name} is here.`, 2500); } } };
+    // a bot in Escape Artist (escape-artist.mjs), put in with the others so it's drawn, named and pointed to as they are. v: its { k, x, y, z, h, p, r }, or null when it goes. Played on this phone, it's told
+    // every frame and drawn right there. Someone else's comes a few times a second with their clock (at), and glides as they do. Nobody can invite one, or slip it a love potion (q.bot)
+    P.put = (id, name, v, at) => { if (!v) return drop(id); let q = peers.get(id); const now = performance.now();
+      if (!q || at != null) { got([v.x, v.y, v.z, v.h, v.k, v.p, v.r, 0, at ?? Math.round(now) % 1e7], id); q = peers.get(id); if (!q) return; if (!q.bot) { q.bot = true; q.name = name; q.el.textContent = name; } if (at != null) return; }
+      q.b = { x: v.x, y: v.y, z: v.z, h: v.h, p: v.p, r: v.r, k: v.k, fx: 0, free: false, t: now, ts: null }; if (q.kind === v.k) { q.shown = { x: v.x, y: v.y, z: v.z, h: v.h, p: v.p, r: v.r, k: v.k, t: now }; q.placed = true; } };  // (just got in or out of a car: the frame moves it, once it's left the last one where it was)
     // ---- My player (Ash, 15 November 2026: "In multiplayer I want a settings btn where the person can control their player"):
     // a button on the right edge opens the player's name and the colour of their top. A change goes to everyone at once.
     const meBtn = $("bsMeBtn"), meBox = $("bsMe"), myColour = () => { let c = NaN; try { c = parseInt(localStorage.getItem("an-player-colour"), 10); } catch {} return c >= 0 && c < TOPS.length ? c : -1; };
@@ -65613,12 +65619,12 @@ float anNoise(vec2 p) {
       here.setAttribute("aria-label", `Ask ${name} to come to you`); go.onclick = () => { go.blur(); invGo(to); }; here.onclick = () => { here.blur(); invAsk(id); };
       invPick.replaceChildren(head, go, here); invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); };
     P.tapAt = (x, y) => { if (invBtn.hidden) return false; const b = box.getBoundingClientRect(), near = (e, pad) => { if (!e || e.hidden) return Infinity; const c = e.getBoundingClientRect(), dx = Math.max(c.left - x, x - c.right, 0), dy = Math.max(c.top - y, y - c.bottom, 0), d = Math.hypot(dx, dy); return c.width && d <= pad ? d : Infinity; };
-      let best = null, bd = Infinity; for (const [id, q] of peers) { if (!q.b) continue; let d = Math.min(near(q.el, 10), near(q.el.edge, 10)); const a = q.at2;
+      let best = null, bd = Infinity; for (const [id, q] of peers) { if (!q.b || q.bot) continue; let d = Math.min(near(q.el, 10), near(q.el.edge, 10)); const a = q.at2;
           if (a && d === Infinity) { const ax = x - b.left - a[0], ay = y - b.top - a[1]; if (Math.abs(ax) < Math.max(14, a[2] * 0.28) && ay > 0 && ay < Math.max(24, a[2])) d = 11; } if (d < bd) { bd = d; best = [id, q]; } }
       if (!best) return false; invOne(...best); return true; };
     let invOpening = false;
     const invOpen = async () => { if (invOpening) return; invOpening = true; let share; try { share = await exploreShareKids(invClose); } catch { share = []; } finally { invOpening = false; }  // (first: the copy needs the tap)
-      const me = invWhere(), L = [...peers].filter(([, q]) => q.b).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
+      const me = invWhere(), L = [...peers].filter(([, q]) => q.b && !q.bot).map(([id, q]) => { const s = q.b.k === "none" ? (known(q.b) ? q.b : null) : q.shown;
         return { id, name: q.name || exSay("A player", "A visitor"), d: s ? Math.hypot(s.x - me.x, s.z - me.z) : null }; }).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
       const head = el("div", "bs-invite-head"), x = el("button", "bs-invite-x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => { invClose(); invBtn.focus({ preventScroll: true }); };
       head.append(el("h3", "", "Join a friend"), x);
@@ -65720,7 +65726,7 @@ float anNoise(vec2 p) {
     let smitLast = 0;
     P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now);
       // Invite: how many others are in town on it; and here by a link, a look for them each second
-      { if (invN !== peers.size) { invN = peers.size; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town), or share a link` : "Invite someone to join you, or share a link"); }
+      { let n = peers.size; for (const q of peers.values()) if (q.bot) n--; if (invN !== n) { invN = n; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town), or share a link` : "Invite someone to join you, or share a link"); }
         if (invArrive && now - invLookAt > 1000) { invLookAt = now; invLook(now); } }
       // under a love potion: you walk after whoever gave it to you, 2.5 m behind, facing them, until it wears off
       if (F.smitten) { const S = F.smitten, q = peers.get(S.id), s2 = q?.shown, dt = Math.min(0.1, (now - (smitLast || now)) / 1000);
