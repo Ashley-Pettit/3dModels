@@ -4824,7 +4824,7 @@ shed that isn't there any more.
 - **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
 - **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
   it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
-- **What it costs:** 25,400 triangles on a computer and 20,000 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
+- **What it costs:** 26,200 triangles on a computer and 20,300 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
 - **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
 ## Inverloch: A'Beckett Street's angle parking, one row (23 December 2026)

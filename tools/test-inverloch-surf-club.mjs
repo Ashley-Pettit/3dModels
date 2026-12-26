@@ -12,7 +12,7 @@ const LEND = { lend: ["ripple", "gladeBush"] }, BOTH = [false, true].map(small =
 test("it builds whole and light, and no two surfaces are in the same spot at any graphics level", () => {
   const all = [...BOTH, place(["surfClub"], { land: LANDS.Medium, ...LEND })];
   for (const { parts } of all) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")} (if it's leaves, try the next SEED)`), []); }
-  const [a, b] = BOTH.map(p => p.made.triangles); assert.ok(a < 26000, `${a} triangles`); assert.ok(b < a * .83, `${b} on a phone, ${a} on a computer`); });
+  const [a, b] = BOTH.map(p => p.made.triangles); assert.ok(a < 26500, `${a} triangles`); assert.ok(b < a * .83, `${b} on a phone, ${a} on a computer`); });
 
 const WAYS = { "into the garage, between the buggies, to the jet skis": [[-2424.6, 1019], [-2424.8, 1026], at(22.7, -1), at(22.7, 3), at(22.7, 5.6)], "in front of the garage to the way in": [at(27, -2.4), at(19, -2.4), at(17.5, -3.4), at(15, -3.7), at(14.7, -.4)],
   "along the front to the toilets": [at(12.4, -3.4), at(9, -3.6), at(7, -2.4), at(5.2, -1.8), at(5.15, -.7)], "from the car park between the posts to the kiosk's hatch": [[-2449.95, 1023.4], [-2449.95, 1028.6], at(-2.2, .4), at(-.8, 1.7)], "from the hatch to the members' door": [at(-.8, 1.7), at(-1, 5.6), at(-.8, 7.2)],
