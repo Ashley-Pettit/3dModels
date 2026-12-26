@@ -8193,7 +8193,7 @@ moved off it ("It's on the road"), and thirty-odd more were shifted by hand to g
 ## Moorooka: bin night (27 December 2026)
 
 First on the list of what to do next that Ash said "Keep going" to. Inverloch got its own the day before (his number 8 there: "the right lids at the kerb each week"). Moorooka's bins stood beside the houses, where you hardly saw them. Now,
-from three in the afternoon before a street's pick up until six that evening, they're at the kerb: the red one, with the yellow or the green, whichever goes that week. 4,230 of the 4,466 sets go out. Tap a bin on any day for the street's
+from three in the afternoon before a street's pick up until six that evening, they're at the kerb: the red one, with the yellow or the green, whichever goes that week. 4,227 of the 4,466 sets go out. Tap a bin on any day for the street's
 next four pick ups. **Put the bins out**, on the card, shows bin night all over town whenever you like.
 
 - **The days are Brisbane City Council's,** from two of its open data sets, "Waste Collection Days: Collection days" and "Collection weeks" (data.brisbane.qld.gov.au, © Brisbane City Council, CC BY 4.0, read 26 December 2026). Most of
@@ -8203,7 +8203,7 @@ next four pick ups. **Put the bins out**, on the card, shows bin night all over 
   half the houses have one day and half another: those 89 sets stay in, and the card says so.
 - **`tools/moorooka/bin_night.py`** finds each set its place: on the grass behind the kerb, out from its own house, with 30 cm between the two bins (Council's rule), off driveways, footpaths, trees, poles, letterboxes, bus stops and next door's.
   Where the footpath comes right to the kerb they stand on the grass behind it, or over its edge if there's a fence there. It needs the street lights, read out of the running town (`window.anLampSpots`), and writes `yards.bin`: a day on each set of
-  bins, and a row for each place at the kerb. **Run it after anything that moves houses, bins, driveways or footpaths.** 147 sets found no room and stay in.
+  bins, and a row for each place at the kerb. **Run it after anything that moves houses, bins, driveways or footpaths.** 150 sets found no room and stay in.
 - **`tools/moorooka/bin_model.py`** patches the model (`?v=123`), which asks `globalThis.anBinNight(day)` what's out as it draws each yard. A bin is a tapered one now, with a lid that hangs over and wheels at the back, to the property's side at the kerb.
   It was a box: 28 triangles, for 10.
 - **`town3d/moorooka-bins.mjs`** has the calendar and the card. A bin beside the house and the same one at the kerb are never both there.

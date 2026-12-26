@@ -18,6 +18,7 @@ letterboxes, bus stops and the neighbours' bins. Where the footpath comes right 
 import base64
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 
@@ -35,7 +36,8 @@ BINS, KERB = 10, 15
 YARDS, TOWN = D.TOWN / "yards.bin", D.TOWN / "town.json"
 BEHIND, DEEP, WIDE = .74, .36, .76               # how far the middle of a bin is behind the front of the kerb, half how deep one is, half how wide two are with the gap between them (metres)
 FAR, MOST, APART = 45., 70., 2.1                 # how far a set can go to the kerb, with something for each fence and wall in the way, and the least from the middle of one to the next along it
-WALL, FENCE, THING, ROAD, TAKEN = 10, 11, 12, 13, 14
+WALL, FENCE, THING, ROAD = 10, 11, 12, 13
+NOT = [(-183, -308, 20)]                         # and nowhere round here: the garden under Luxworth Place's sign, which the town draws by hand
 
 # the streets whose bins aren't Friday, Zone 1
 DAYS = {22: """Baldock Street, Dexter Street, Ellen Street, Evesham Street, Gow Street, Kensal Street, Lucy Street, Michlin Street, Unwin Street,
@@ -154,6 +156,11 @@ def main():
     drop = np.frombuffer(base64.b64decode(T["kerbDrop"]), "<i2").reshape(-1, 3) / 10         # (nor where it's let down for a driveway)
     d, j = cKDTree(drop[:, :2]).query(X, k=3)
     ok &= (d > drop[j, 2] + .5 + WIDE + .15).all(1)
+    lines = np.array(json.loads(subprocess.run(["node", str(D.ROOT / "tools/moorooka/kerb_lines.mjs")], check=True, capture_output=True, text=True).stdout))
+    hand = lines[lines[:, 9] > 0]                                                            # (nor where a piece of the town draws its own paving, which stands a little higher)
+    ok &= ~np.isfinite(cKDTree(np.vstack([hand[:, :2] + (hand[:, 2:4] - hand[:, :2]) * t for t in np.linspace(0, 1, 9)])).query(X, distance_upper_bound=1.5)[0])
+    for x, z, r in NOT:
+        ok &= np.hypot(*(X - (x, z)).T) > r
     i = np.arange(len(X))
     ok &= np.abs((N[np.minimum(i + 3, last)] * N[np.maximum(i - 3, first)]).sum(1)) > .97    # (nor round a corner)
     side = np.stack([-N[:, 1], N[:, 0]], 1)
