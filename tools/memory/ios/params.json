@@ -1,13 +1,13 @@
 {
- "town": "inverloch",
+ "town": "moorooka",
  "phone": "iPhone 17",
- "modes": "next,high",
- "times": "2",
- "only": "",
+ "modes": "medium,high",
+ "times": "3",
+ "only": "times",
  "extra": "",
  "builds": {
-  "before": "36d5feef44beea22dc35459d02b51c938411b13b",
-  "after": "53c2c17dccdd561c578bab62f74600a3f68a0a4c"
+  "before": "6e447ce023fa4024e1197f0673a082be7c1c67d1",
+  "after": "e04b033ce1d63307ab025c6abc1015037e75da68"
  },
- "note": "again"
+ "note": "How long Moorooka's loading screen stays once the town is there"
 }
