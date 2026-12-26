@@ -58,5 +58,7 @@ test("nothing in a kerb is on the same plane as another part of it", () => {
   // (the kerbs nearest to one drop in every 400)
   const far = (m, d) => { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return Math.hypot(d[0] - g.boundingSphere.center.x, d[1] - g.boundingSphere.center.z); };
   const P = [...new Set(drops.filter((d, i) => i % 400 === 0).map(d => medium.meshes.reduce((a, b) => far(b, d) < far(a, d) ? b : a)))].slice(0, 6);
-  assert.ok(P.length > 1); assert.deepEqual(fights(P.map(m => ({ positions: m.geometry.attributes.position.array, colors: m.geometry.attributes.color.array }))), []);
+  // (a corner's colour is packed since tools/moorooka/light.py: asked for, not read out of the list)
+  const colours = c => { const out = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) out.set([c.getX(i), c.getY(i), c.getZ(i)], i * 3); return out; };
+  assert.ok(P.length > 1); assert.deepEqual(fights(P.map(m => ({ positions: m.geometry.attributes.position.array, colors: colours(m.geometry.attributes.color) }))), []);
 });
