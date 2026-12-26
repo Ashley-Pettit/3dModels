@@ -39,7 +39,7 @@ jobs:
           for i in $(seq 12); do perl -e 'alarm 120; exec @ARGV' xcrun simctl openurl "$UDID" http://localhost:8799/ && sleep 8 && grep -q 'GET / ' "$RUNNER_TEMP/blank.log" && break; echo "not yet ($i)"; uptime; sleep 10; done; sleep 20; uptime
       - name: Weigh them
         env: { OUT: "${{ runner.temp }}/out" }
-        run: P=tools/memory/ios/params.json; node tools/memory/ios/weigh.mjs "$RUNNER_TEMP/sites" "$(jq -r .town $P)" "$BUILDS" "$(jq -r .modes $P)" "$(jq -r .times $P)"
+        run: P=tools/memory/ios/params.json; export TIMES="$(jq -r '.only // ""' $P)"; node tools/memory/ios/weigh.mjs "$RUNNER_TEMP/sites" "$(jq -r .town $P)" "$BUILDS" "$(jq -r .modes $P)" "$(jq -r .times $P)"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pictures, path: "${{ runner.temp }}/out", if-no-files-found: ignore }
