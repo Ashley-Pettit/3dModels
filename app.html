@@ -21074,7 +21074,7 @@ const handle = async (m, post) => {
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=38", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=40", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=4", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21108,7 +21108,7 @@ const handle = async (m, post) => {
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > (globalThis.anOwnRamsey ? -.5 : 29.7) && t < 69 && o > -1 && o < 6; };
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
-      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet;  // (and the path to where its front door used to be)
+      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anHubDrops = rodAsset?.PLACES?.hub?.drops || null;  // (and the path to where its front door used to be)
       globalThis.anOutline = rodAsset?.outline ? (x, z) => rodAsset.outline(x, z)?.map(v => v * 10) || null : null;  // (in tenths of a metre, as the model has its outlines: in metres the pub came out a tenth of its size and stood in the inlet, with nothing behind Ramsey Boulevard's shops)
        // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
       globalThis.anOwnRainbow = !!rodAsset?.PLACES?.rainbow;  // (and Rainbow Park's made-up playground and tables: inverloch-rainbow-park.mjs)
@@ -36900,7 +36900,8 @@ const handle = async (m, post) => {
     if (W.invClock && tower) { const still = new Set(); [W.invClock, W.invSkateSign, W.invCrossingMesh, ownCars ? W.invParkedMesh : null, ...flags, ...drive, ...moving, ...cars].filter(Boolean).forEach(r => r.traverse(o => still.add(o)));  // (the plaza and crossing pavers are built for the model, below)
       const t0 = performance.now();
       try { block = townModelBlock(T, m, { THREE, TG, toTG, look, glows, plain, skip: still, drop: (x, z, flat, top) => { const d = Math.hypot(x - TOWN_OLD_MEMORIAL[0], z - TOWN_OLD_MEMORIAL[1]);  // the weather's memorial and its paving (not the park's paths beside it), whatever lies under the plaza, and the benches and bins round the weather's clock
-        return (flat ? top > 0.102 && (d < 2.6 || (d < 14 && top < 0.1285)) : d < 7) || (flat && (townOnPlaza(x, z) || (top > 0.132 && Math.hypot(x - 15, z - 35.5) < 5.5))) || (!flat && Math.hypot(x - D.c[0], z - D.c[1]) < 9.5); } }); } catch (e) { console.warn("Town model: the town centre couldn't be added", e); }
+        return (flat ? top > 0.102 && (d < 2.6 || (d < 14 && top < 0.1285)) : d < 7) || (flat && (townOnPlaza(x, z) || (top > 0.132 && Math.hypot(x - 15, z - 35.5) < 5.5))) || (!flat && Math.hypot(x - D.c[0], z - D.c[1]) < 9.5)
+          || !!globalThis.anHubDrops?.(...m.fromLatLon(...townLL(x, z)), flat, top);  /* (and the old Hub with its made-up playground: inverloch-hub.mjs has the real one) */ } }); } catch (e) { console.warn("Town model: the town centre couldn't be added", e); }
       if (block) T.block = { parts: block.parts, corners: block.corners, ms: Math.round(performance.now() - t0) }; }
     if (block) { const [cx, cz] = block.at(D.c[0], D.c[1]);
       const collision = T.invStatic = invCivicCollision(block.at, block.inPilot);
