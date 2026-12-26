@@ -7732,3 +7732,92 @@ Rod sent 289 photos on 26 December 2026, a set for each place. These are the one
   more than one of these places uses (tables, the timber seat, a solar light, boards with gaps between).
 - **Guessed:** the heights of the posts, what's under the deck, the south side's mooring posts, and what the small notices say (grey lines). Left out: every camera and its sign, the ads on the bins, and the people.
 - `tools/test-inverloch-foreshore.mjs` walks out along the jetty and through behind the toilets' screen, and checks that nothing stands in the land, on a path or on the road.
+
+## Inverloch: the kindergarten (26 December 2026)
+
+Inverloch Kindergarten, 2 Edgar Street, was one plain house. `inverloch-kinder.mjs` is one more place on Rod's list, from nineteen photos he took that day (not in the repo). It faces A'Beckett Street.
+
+- **Sizes.** Six of the photos were lined up together, with the scale off the wall's blocks (20 cm a course) and the door. What shows from the street is good to about 15 cm, and the brick building, seen past trees and posts, to
+  about 40 cm. The bearings a phone writes in its photos were 10 to 24 degrees out here, so they weren't used.
+- **Guessed:** how far back both buildings go, their backs, and the roofs that can't be seen from the street. The playground behind isn't in any photo, so it isn't here.
+- **Left out:** the sponsors' names, the notices, and the artist's picture on the sign, which is a plain one of ours.
+- **Two floor levels,** as the land falls 1.4 m along the front: one for the green wing and the block wall, one for the brick building and its verandah.
+- **The old house** is one of the town's packed ones, so clearing the ground it stood on takes it out.
+- About 8,600 triangles (5,700 on a phone), and no new draws. `tools/test-inverloch-kinder.mjs` walks in at the gate, up the steps and down the ramp, on both of the town's lands.
+
+## Inverloch: the Inverloch Corner Store and The Sand Bar, 2 Cuttriss Street (26 December 2026)
+
+`town3d/inverloch-corner-store.mjs`, from photos Rod took on 26 December 2026. None of them is in the repo.
+It was a plain brown shell. It's the red-brown brick building with the cream band and dark windows now, two steep green
+roofs, and the corner tower. The shop's card, name and tap are the town's own and haven't changed.
+
+- **Out the front:** the balcony, the turf strip with its tables, the folded yellow umbrella and the hatched corner.
+- **On Cuttriss Street:** the outdoor tables, the ice cream hatch, the sliding gate, the beer garden (container bar,
+  tables, lights and screen), the trailer and the power pole.
+- **Behind:** the carport, bins and generator, and the brick house with its wall, awnings and flagpole.
+- **The crossing:** brick pavers with a dark edge, white bars each side, four yellow bollards, white posts and the
+  red-and-white hoops. The street's broken centre line stops for it.
+
+### The Cuttriss Street toilets and the Anderson Inlet Angling Club
+
+`town3d/inverloch-angling-club.mjs`, from the same photos. Both were boxes (town.json 217 and 0).
+
+- **Toilets:** grey boards under a sloping blue-grey roof, three doors, the basin, and a timber deck you reach by the ramp.
+- **Club:** pale boards, a wide hipped roof, the verandah on posts, the higher part at the east end and two signs.
+- **Round them:** the paths, a picnic table, a gum, scrub, the shower, a seat and the posts by the car park.
+
+**How good it is.** The buildings' outlines come from the map and the photos were lined up on them. Allow about half a
+metre on the shop and the toilets, and a metre or two in the beer garden, at the house and at the back of the club.
+
+**Guesses.** The back walls, the club's windows on the caravan park side, the inside of the beer garden, what's on the
+roofs, and how deep the house goes.
+
+**Left out.** People, cars, plates, cameras, phone numbers and logos. Also the give way and parking signs, and the third
+bay of the brick house, because the model has another house standing there.
+
+`invCuttrissCornerStoreRoof` in `app.html` is still there, and is drawn only if the list doesn't have `corner`.
+
+**Triangles.** About 12,400 more on High and 8,600 on a phone, with no new draws, so the list's limit in `tools/test-inverloch-rods-list.mjs` went from 345,000 to 358,000. `tools/test-inverloch-corner-store.mjs` tests both files.
+
+## Inverloch: Lucky 13 Mini Golf and the builders' yard (26 December 2026)
+
+`town3d/inverloch-lucky13.mjs`, 83 to 85 Wonthaggi Road, from ten photos Rod took that day (not in the repo). It was grey sheds from `app.html`, and eight made-up greens and a paling fence from the estate's file.
+
+- **The course:** the loop with its brick spiral and curved timber wall, the timber box, the yellow zigzag, the river with its seat, the blue and white one, the brick zigzag and the long green in the south-west corner. Then the
+  beds, tubs, cable reels, umbrellas, the row of planter boxes and the two wire fences with their banners.
+- **The sheds:** charcoal iron with white gutters, the glass door with its ramp and rails, the bike hoops, and the cross shed with its roller door.
+- **Behind:** Fair Dinkum Builds' yard with its black office, brush fence and steel. **In front:** the car park, its yellow posts and swing bar.
+- **How it was measured.** Seven photos were lined up together on the shed's long west wall (`u` and `v` are the estate's own metres). The wall is good to about 15 cm, the course to about 40 cm, and the car park, yard and office
+  to a metre or two.
+- **Guessed:** the backs and roofs, the car park's south end, the greens' numbers other than 4 and 9, and the south half of the south-west green. **Left out:** the phone number, the drink's name on the umbrellas, the trucks next door.
+- **The estate leaves the lot alone:** its `PAINT` has a `.` over it, so `groundPlan()` is empty there. `invWonthaggiArcade` in `app.html` is still there, and is drawn only if the list doesn't have `lucky`.
+- About 12,400 triangles (9,800 on a phone), with no new draws, so the list's limit went from 358,000 to 371,000. `tools/test-inverloch-lucky13.mjs` drives in, walks to the door and goes round the greens.
+
+## Inverloch: The Inverloch Motel, 39 Powlett Street (26 December 2026)
+
+`town3d/inverloch-motel.mjs`, from 25 photos Rod took on 26 December 2026. None of them is in the repo.
+It was a two-storey block with silver slats and six square hedges in front. It's the long, low, single-storey white
+building now, under a flat dark-edged roof with a bend in the middle, behind its cream picket fence.
+
+- **Along the front:** the fence with its dipping tops and grey posts, 17 clipped shrubs, 32 palms, the red-arrow sign,
+  the tall two-sided sign at the bend, the power pole and two marker posts.
+- **The office end:** the white pier with its diamond window, the MOTEL and OFFICE signs, the brick garden bed, a dark
+  sheet fence, two leafy trees, and the drive in dark asphalt round the back.
+- **Out the front:** the path that curves from Powlett Street to the drive, with its branch to the road and its loop round
+  the roses, the round rose bed, and the garden's sign. The folding NO VACANCY board is by the drive.
+- **Across A'Beckett Street:** the long rose bed, the frame with the service clubs on it, and the market board.
+
+**How good it is.** Ten photos were lined up together against the fence, which was already mapped
+([OpenStreetMap way 988785313](https://www.openstreetmap.org/way/988785313)). Spacing along the fence is good to about
+40 cm and heights to about 15 cm. The whole west leg could be a metre out along the fence. The office end, the drive and
+both gardens were placed by eye from where Rod stood, so allow a metre or two.
+
+**Guesses.** The back wall and the lower east end (from the mapped outline; the photos don't show them), the roof's
+colour, how far back the building goes (about 10 m), and what's behind the screens.
+
+**Left out.** The phone number, the motel's emblem (a plain blue hexagon instead), the clubs' badges (plain discs and
+words), the name on the garden sign, the camera on the pole, cars and plates. The black ivy fence and gate at the east end
+aren't there, because the model has a house standing on that spot. The picket gate marked 39 at the west end, and the
+timber fence, brick house and pencil pines over the drive, aren't there either.
+
+`invMotelFrontage` in `app.html` is still there, and is drawn only if `inverloch-rods-list.mjs` doesn't have the motel.
