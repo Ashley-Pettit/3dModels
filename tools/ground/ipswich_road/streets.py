@@ -21,10 +21,10 @@ import numpy as np
 
 import common as K
 import design as D
-import kerbs
 import real as R
 sys.path.insert(0, str(K.ROOT / "tools/moorooka"))
 import ground_patch as G
+import kerbs
 
 WRITE, LOOK = "--write" in sys.argv, os.environ.get("IPS_LOOK")
 T = json.loads(K.TOWN.read_text(encoding="utf-8"))

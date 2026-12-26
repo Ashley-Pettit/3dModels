@@ -1,6 +1,7 @@
 """The kerbs the model draws, worked out here as it does (moorooka-model.js, x1 and anJoin), so the ground and the paint can be cut to them: each street's own, stopping where it comes to another, then round the corner to the next one.
 
-A corner is 5 m, or tighter where a kerb stops closer to it than that, so it can't be had from the streets' lines alone. One place in kerbOff anywhere along a corner and the model leaves the whole corner out."""
+A corner is 5 m, or tighter where a kerb stops closer to it than that, so it can't be had from the streets' lines alone; or it's as town.json's kerbRound has it (round_corners.py). One place in kerbOff anywhere along a corner and
+the model leaves the whole corner out. kerb_lines.mjs beside this lays them with the model's own code, and is the one to check against: this is for trying things, and says why a corner has none."""
 import base64
 from collections import defaultdict
 
@@ -14,6 +15,11 @@ class Kerbs:
         """T: town.json. box: [x0, z0, x1, z1], the part to work out: streets with a point in it, and what's within 40 m of it"""
         x0, z0, x1, z1 = box
         self.off = set(map(tuple, np.frombuffer(base64.b64decode(T["kerbOff"]), "<i2").reshape(-1, 2).tolist()))
+        self.rounds = np.frombuffer(base64.b64decode(T.get("kerbRound", "")), "<i2").reshape(-1, 6) / 10
+        self.tip = np.repeat(self.rounds[:, :2], 2, 0)             # (each corner twice, once for each kerb: where they'd cross, where this one starts to turn, how far that is and the way from there)
+        self.start = self.rounds[:, 2:].reshape(-1, 2)
+        self.far = np.hypot(*(self.tip - self.start).T)
+        self.way = (self.tip - self.start) / np.maximum(self.far, 1e-9)[:, None]
         self.paths, seg = [], []
         for i, r in enumerate(T["roads"]):
             p = np.array(r[5], float).reshape(-1, 2) / 10
@@ -55,6 +61,14 @@ class Kerbs:
     def bad(self, x, z):
         return (int(np.floor(x)), int(np.floor(z))) in self.off
 
+    def _stopped(self, p, d):
+        """whether a kerb going the way d has come to where one of kerbRound's corners starts to turn"""
+        if not len(self.rounds):
+            return False
+        v = self.tip - p
+        s, w = (v * self.way).sum(1), self.way
+        return bool(((s > -.3) & (s < self.far - .05) & (abs(v[:, 0] * w[:, 1] - v[:, 1] * w[:, 0]) < .6) & (abs(w @ d) > .9)).any())
+
     def _street(self, i, flags, width, name, p):
         if flags & 3:                                              # bridges and roundabouts have their own
             return
@@ -70,7 +84,7 @@ class Kerbs:
                 d = unit(max(g - 1, 0), min(g + 1, n - 1))
                 out = np.array([-d[1], d[0]]) * side
                 at = lambda v: p[g] + out * (half + v)
-                ok = self.clear(*at(EA / 2)) and not self.bad(*at(0)) and not (flags & 4 and name >= 0 and any(median(*at(EA + v)) for v in (1.4, 3.2, 5.5, 8)))
+                ok = self.clear(*at(EA / 2)) and not self.bad(*at(0)) and not self._stopped(at(0), d) and not (flags & 4 and name >= 0 and any(median(*at(EA + v)) for v in (1.4, 3.2, 5.5, 8)))
                 K.append((ok, at(0), out))
             for g in range(n):
                 if not K[g][0]:
@@ -85,7 +99,8 @@ class Kerbs:
                 if not after:
                     self.ends.append((K[g][1], unit(g, g + 1) if g < n - 1 else unit(n - 2, n - 1), K[g][2], i, side))
 
-    def _join(self):
+    def meet(self, least=.3):
+        """the ends of kerbs that would meet round a corner, nearest first: [(how far they are from it together, one end, the other, how far each is)]"""
         E, C = self.ends, []
         P = np.array([e[0] for e in E])
         for a, A in enumerate(E):
@@ -97,11 +112,28 @@ class Kerbs:
                 if abs(cr) < .42:
                     continue
                 ta, tb = (D[0] * B[1][1] - D[1] * B[1][0]) / cr, (D[0] * A[1][1] - D[1] * A[1][0]) / cr
-                if min(ta, tb) < .3 or max(ta, tb) > 16 or -A[2] @ B[1] < .25 or -B[2] @ A[1] < .25:
+                if min(ta, tb) < least or max(ta, tb) > 16 or -A[2] @ B[1] < .25 or -B[2] @ A[1] < .25:
                     continue
                 C.append((ta + tb, a, b, ta, tb))
-        C.sort(key=lambda c: c[0])
+        return sorted(C, key=lambda c: c[0])
+
+    def _join(self):
+        E, C = self.ends, self.meet()
         used, out, self.failed = set(), [], []
+        P = np.array([e[0] for e in E]).reshape(-1, 2)
+        D = np.array([e[1] for e in E]).reshape(-1, 2)
+        for k in range(len(self.rounds)):                          # kerbRound's own first
+            got = []
+            for j in (2 * k, 2 * k + 1):
+                v, w = self.start[j] - P, self.way[j]
+                s = v @ w
+                ok = (s >= -.1) & (s <= 7) & (abs(v[:, 0] * w[1] - v[:, 1] * w[0]) <= .5) & (D @ w >= .95) & np.array([e not in used for e in range(len(E))])
+                got.append(int(np.where(ok, s, 99).argmin()) if ok.any() else None)
+                used |= {got[-1]} - {None}
+            tip, s1, s2 = self.tip[2 * k], self.start[2 * k], self.start[2 * k + 1]
+            u = np.linspace(0, 1, 9)[:, None]
+            line = np.vstack([*([P[got[0]]] if got[0] is not None else []), (1 - u) ** 2 * s1 + 2 * (1 - u) * u * tip + u * u * s2, *([P[got[1]]] if got[1] is not None else [])])
+            out.append(dict(line=line, tip=tip, streets=tuple(E[g][3] if g is not None else -1 for g in got), out=0, listed=k))
         for _, a, b, ta, tb in C:
             if a in used or b in used:
                 continue
