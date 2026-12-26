@@ -7989,6 +7989,9 @@ and plates. The danger boards say only DANGER, KEEP OUT.
 **How good it is.** The painting is within about 10 cm of where it is on the doors. The gate, fence and lane were placed by eye
 against the workshop's corner, so allow half a metre.
 
+**What it costs.** The painting takes the list's second signs picture from 1024 to 1152 rows (about 1.4 MB on High, less on a phone); the list's test allows
+that now.
+
 **Guesses.** The marine's far side and roof, the lane past the yellow car, and how far the fence goes back.
 
 **Left out.** Phone numbers, web addresses, the outboard maker's badge (its name is plain words), number plates.

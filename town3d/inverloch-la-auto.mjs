@@ -42,7 +42,7 @@ const mural = (g, w, h, { rnd }) => {
   g.fillStyle = "#33292a"; g.fillRect(829, 560, 11, 443); g.fillRect(1142, 632, 6, 371); g.fillRect(1386, 632, 6, 371); g.fillRect(1142, 630, 250, 7); g.restore(); };
 
 export const art = {
-  mural: [7.44, 2.15, 118, mural, true],
+  mural: [7.44, 2.15, 110, mural, true, 1],
   plate: [.6, .22, 150, (g, w, h, { box, text }) => { box("#2d5b46", 0, 0, w, h); text("L.A. AUTO SERVICE", w / 2, h * .5, h * .42, w * .9, "#b9c4b4"); }, false, 1],
   marine: [4.4, 1.14, 90, (g, w, h, { box, text }) => { box("#e9ebea", 0, 0, w, h); box("#c5cacc", w * .2, 0, 2, h); box("#c5cacc", w * .8, 0, 2, h); text("TOPWATER MARINE", w / 2, h * .52, h * .23, w * .54, "#22262b", { weight: 400 }); g.strokeStyle = "#2f86a8"; g.lineWidth = 3; for (const o of [0, 7]) { g.beginPath(); for (let i = 0; i <= 20; i++) g[i ? "lineTo" : "moveTo"](w * .43 + i * w * .007, h * .25 + o + Math.sin(i * .9) * 3); g.stroke(); } for (const x of [.1, .9]) { text("SUZUKI", w * x, h * .44, h * .16, w * .16, "#233f8f"); box("#233f8f", w * (x - .075), h * .58, w * .15, h * .16); text("MARINE", w * x, h * .665, h * .11, w * .12, "#eceeee"); } }, false, 1],
 };
