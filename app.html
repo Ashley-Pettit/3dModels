@@ -13491,7 +13491,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=56", assets: TOWN3D, place: "inv", pre: ["town.json?v=da88a6a9", "height.png?v=08636cd0", "ground.webp?v=73c99d20"], ground2k: "ground-2k.webp?v=837fbca4",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=57", assets: TOWN3D, place: "inv", pre: ["town.json?v=da88a6a9", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21039,7 +21039,7 @@ const handle = async (m, post) => {
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
     const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
     // the inlet: its buoys, its birds and the grass on its dunes (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz")
-    const wading = inv ? import(new URL("inverloch-estuary.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
+    const wading = inv ? import(new URL("inverloch-estuary.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
     // the RACV club"); and the caravan park on the foreshore ("Add the caravan park to Inverloch"). Each takes out what the model had there, and draws its own once
     const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
@@ -27195,6 +27195,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Ayr Creek's lagoon: its colour and size", "Dark olive green now, with the sky on it, where it was flat brown, and the brown's gone from the sand round it. Its edge is where a satellite had it on 22 December 2026: 4.2 hectares, about 440 m long, with the arm at the far end and the notch where the creek comes in. It stays full whatever the tide does", -1351, 566, -1.492, -0.13],
     ["The village off Ullathornes Road has its homes", "Julia, Belinda and Nadia Streets ran past empty lawn, and one house stood out in the corner of the road. All 49 homes are where they really are now, with their roofs' own colours and their drives. The walls' colours are a guess", -1786.5, -519.5, -1.693, 0],
     ["The bowls club's greens, on a phone", "On a phone the lawn came up through the corner of this green and over the shelters' paths, in big bright green pieces. The land under it all is level now, whatever the graphics are set to", 198.6, -166.0, 1.146, -0.12],
     ["No green lines across the roads", "Where two bits of road met at different heights you could see the lawn in between, as a thin green line. They're filled in all over town. This was one of the worst, the way into the roundabout on Ullathornes Road", -1865.7, -577.39, 1.209, -0.22],
@@ -27239,7 +27240,6 @@ const handle = async (m, post) => {
     ["Bin night: the right lids are out", "The bins out the front of 92 houses are the ones the council picks up next, off its own calendar: the green lid every week, with the red one week and the yellow the next. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["Beach Box Cafe, the real one", "6A Ramsey Boulevard. It was a grey box with a green verandah. Now it's the charcoal gable and covered deck, tables behind black screens on clay pavers, the gallery next door and the big gums. Walk in under the pergola and up on to the deck. The shops next door have their building behind them again, too", -111.9, -261.6, 1.874, 0.0],
     ["The inlet's real banks and channels", "The whole of Anderson Inlet redrawn from 42 satellite passes and the port's depth survey: the deep channel, the fan of sandbanks and the hole the dredge left, from Townsend Bluff. Slide the tide to cover them", 2250, -120, 2.088, -0.08],
-    ["Ayr Creek's lagoon", "It wasn't in the model: brown water behind a sand bar, below Surf Parade. It stays full whatever the tide does", -1104, 584, 1.247, -0.06],
     ["Birds on the spit", "Pelicans at the water's edge, terns, and stints that fly if you walk up to them. They follow the tide. Dune grass is behind you", 150, 694, 0.559, -0.08],
     ["The port's buoys, and boats at anchor", "All 18 buoys in the town's part of the inlet, red, green and yellow, where the port has them, and eight boats in the mooring area east of the jetty", 470, -213, -2.755, -0.03],
     ["Bush and mangroves at Screw Creek", "5,700 more trees round the inlet where the satellite has woodland and the model had grass: both sides of Screw Creek, Townsend Bluff and the mangroves across the water", 1962, -250, -0.035, 0.04],
