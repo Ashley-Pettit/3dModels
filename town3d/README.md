@@ -7369,6 +7369,29 @@ inlet was a flat grey basin with a few smooth lumps in it.
 If a stick drops in Inverloch and not in the other towns, take out in this order: `T.estuary` (one line in `app.html`), then `apply_inlet`'s sand (the block after "sand the tide covers and leaves").
 Neither listens to anything or changes the page, and neither is confirmed on Ash's iPhone yet.
 
+## Inverloch: the three Inverloch Prime signs (26 December 2026)
+
+Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land I want a three nicely styled signs that I can click on", then "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **What's on them:** *What fun things can I do in Inverloch Prime?* (the plane, the helicopter, the drone, the pigeon and the Qantassaurus, then the silly ones: the possum, the race and the T-rex, each a button that puts you beside it);
+  *Learn about Inverloch Prime* (the video, a tour that flashes each button and says what it does, and a form to tell the team what you think); and *What are some interesting places around Inverloch?* (the start card's six, then fourteen more, to
+  read about or go to). The fourteen aren't on the start card: he asked for that.
+- **Two files.** `inverloch-prime-signs.mjs` comes with the town: the boards, their one picture (576 px wide on a phone, 1024 on a computer), one extra draw, the taps and an empty card with a spinner. `inverloch-prime-menu.mjs` is everything they
+  open. It's fetched the first time one's pressed, its pictures (`prime/`) as they come into view, and the card is emptied when it shuts. So nothing new loads or draws as you walk about, and nothing opens while a thumb's on a stick.
+- **The boards** (`build`) are made with the kit the places on Rod's list share, so the posts, the garden, the path and the little plane, "i" and pin on top cost no draws. Only the faces are the module's own.
+- **A tap** within 14 m of a sign (`NEAR`, so from the footpath) opens it, by Explore's own click and tap (`onWho`); from further off it walks you up to it (`clickGo`). `T.prime.open("places", "the-glade")` opens a page from anywhere.
+- **Where you're put:** each ride is asked where it is now (`T.car.ridesNow()`), not where it started, and you stand beside it on the first clear side (`beside`). `T.prime` stays shut in a race and in a vehicle.
+- **The words** on a place are from the pages it lists. Eight are the same words as the "Tap to read" signs (`inverloch-landmarks.mjs`), so change them there. Raise the `?v=` on it in both `app.html` and `inverloch-prime-menu.mjs`: a test says so if they differ.
+- **The pictures** are taken in the town by `node tools/inverloch/sign_pictures.cjs`. Take one again when its place changes, and raise the `?v=` on it. The T-rex's was taken by hand.
+- **The tour** flashes the real buttons (`steps`). If a button's renamed or moved it follows it; one that isn't on the screen is left out. It opens Go to for You drive, Autodrive and Jump, without bringing a phone's keyboard up.
+- **Feedback** goes to Ash as a letter in the town's mail, starting "Compliment:", "Complaint:" or "Request:". He sees what's come in under the form. It isn't private, and the form says so.
+- **The video** (`prime/inverloch-prime.mp4`, 15 MB: Ash's "Inverloch Prime v6 - small", taken from 60 to 30 pictures a second) isn't fetched until Watch the video is pressed. Its index is at the front of the file, so it plays as it comes, with a
+  spinner while it's waiting. The town's own sounds stop while it's on (`T.snd.quiet`) and the rest of it isn't fetched once you leave it (`P.leave`). For a new one: `ffmpeg -i new.mp4 -r 30 -c:v libx264 -crf 27 -g 90 -c:a copy -movflags +faststart`, a
+  picture of its first frame beside it, and raise both `?v=` in `VIDEO`.
+- On a computer, a click that both handed the mouse to the view and opened a card left you unable to click the card (the for sale signs had it too): the mouse is let go again now (`F.on.lockChange`).
+
+Tests: `tools/test-inverloch-prime-signs.mjs`.
+
 ## Inverloch: bin night (26 December 2026)
 
 Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
@@ -7552,6 +7575,8 @@ Ash: "Add motorbikes that I can ride". There are three: a red sports bike on the
 they stand is made up.
 
 - **`motorbikes.mjs`** draws them and works out how they move. `KINDS` at the top of the bikes says how each one goes, next to a car: top speed, pull, turning, how far it leans, how far its front wheel comes up, and its engine's note.
+- **How fast** (Ash, later that day: "The motorbikes are a bit fast"): about a quarter slower than they were at any moment, as `go` and `pull` both came down by it. Flat out, and on Boost: red 120 and 210 km/h (it was 156 and 273), blue 102 and 179 (132 and 231),
+  yellow 92 and 162 (120 and 210). A car does 120 and 210. The jet skis go by the same numbers.
 - **To the rest of the app a motorbike's a car** with `moto` set to `s`, `c` or `t`, so walls, traffic, Boost, the handbrake, Go to and getting off all come from `townCar`. What's its own: it's 0.84 by 2.16 m (`townTrafficBodies.moto`), it leans into a bend by how hard
   the bend pushes, and Boost from slow lifts its front wheel. Boost it off the beach and it's a jet ski, as the cars are boats.
 - **To stand one in Moorooka or Logan,** add a line with `moto` to that town's `cars` in `TOWN_RIDES`. Nothing else is needed, and a town with none doesn't load the file.
@@ -7597,6 +7622,28 @@ verandah over the road. They're all in now, where they are.
   nobody else's house changed. A home with no room for a verandah was given a number that doesn't get one (`porch`, which is the model's own dice).
 - The town draws those streets a metre wider than they are, and some of the homes stand right on them, so a wall that was within 1.3 m of a street comes in that far.
 - **What it costs:** 38 more houses in the town's 6,346, and 41 drives, all in pieces that are there already, so no new draws. A phone standing in the village draws about 1% more, and nothing more anywhere else.
+
+## Inverloch: Escape Artist (26 December 2026)
+
+Ash: "Setup escape artist, one player is the escape artist and must not be touched by another player. Favour attacker 1m. Players can use vehicles but not free mode. Add handicaps. If I touch the escape artist, I am now the escape
+artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person who was the escape artist the longest wins. Ramming a car or plane counts as a catch." `escape-artist.mjs` has it all but what holds you still.
+
+- **On trial.** It's there for Ash and his testers (`isExploreTester`), and for anyone who comes by a link from Invite someone (`?escape=1`). Everyone else has none of it, and doesn't fetch it. It holds you still when you're caught, so it
+  waits for Ash to play it on his iPhone: `ESCAPE_ALL`, by `chasing` in `app.html`, turns it on for everyone.
+- **Starting one:** Go to, Escape Artist. Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
+  thumb on a stick, in a race or in a T-rex fight. Everyone's put where the host is, on foot, and one of them, picked by chance, gets five seconds' start.
+- **A catch** is decided on the screen of whoever does the touching, where the other one is drawn up to 0.75 s behind, and it counts from 1 m away, edge to edge: that's the attacker favoured. `SIZE` is how big everything is, measured off what
+  townPeers draws, a plane's wings and body on their own, and a motorbike and its jet ski. (Something new to ride needs its size there: a test says so if it's missing.) It looks at every 40 cm of the way between frames, so nobody's gone through on a slow phone. Players' cars don't bump each other in Explore: they go through, and this is what makes it count.
+- **Stunned** is `F.numbTil`, a time: until it, the stick and the keys don't reach your legs (`bsFlyTick`) or what you're in (`numb` in `townCar`), and there's no getting in or out. **The sticks themselves aren't touched**, so a thumb held right
+  through walks you off the moment it's over, and as it's a time it can't be left on. A car spins to a stop, and a plane rolls right over and flies on (`C.knock`).
+- **Handicaps** are 0 to 8, as in the race, 5% slower a step: `F.tagK` on foot, and the race's own (`raceRide`) in anything. `C.hcK` reaches the helicopter, the pigeon and the animals now too.
+- **Not in it:** Sky view, jumping across town (its buttons are away, and `keep` puts you back if you find another way), riding with someone, the bus and the drone (you'd be hidden, or standing where you left yourself). A second to get clear
+  after each catch isn't Ash's, it's ours: without it three chasers in a bunch pass it round in a blink.
+- **No server**, so who has it is worked out from a list of catches that every phone keeps, the same way on each (`chainOf`). Everyone says every 2 s which list they have, and any that differ are put together, so a lost message doesn't leave two
+  escape artists. A phone that's cut off takes back a catch nobody heard about, and if it's the escape artist's the others hand it on after 8 s. The test plays whole games between pretend phones with a quarter of the messages lost and phones
+  dropping out for up to 13 s at a time: they all end on the same list.
+- **On the page:** with a thumb held from before Start to the end, the only thing that comes or goes is the game's own card, once, three seconds before go. After that it's only words, colours and which way the arrow points. No touch listeners of its own.
+- 44 KB, one marker of eight triangles made with the town, and about 0.02 ms a frame in a game. Tests: `tools/test-inverloch-escape-artist.mjs`. **Not played on his iPhone yet.** Moorooka and Logan don't have it.
 
 ## Inverloch: the caravan park on Goroke Street (26 December 2026)
 
