@@ -127,7 +127,7 @@ export const FENCES = [  // p: black palisade, w: wire, i: corrugated iron, t: t
 ];
 // parked, for the town's own cars you can drive: [u, v, the way it points (degrees round from east, clockwise from above), colour, kind]
 const PARKED = [[122, 5, 90, 0xdfe2e3, 0], [118.6, 5.4, 90, 0x2d4058, 1], [111, -24.6, 270, 0x23272b, 1], [121, 73.6, 180, 0xe6e7e6, 1], [121, 77, 180, 0x202326, 0], [131, 196, 180, 0xe9eae8, 1], [131, 200, 180, 0xeff0ee, 0], [11.4, 126, 90, 0xf0f1ef, 1], [22, 137.6, 0, 0x8d9498, 0], [40, 137.4, 0, 0xe4e6e6, 1],
-  [22.3, 390.5, 270, 0x274a8c, 1], [25.6, 387.6, 270, 0xeceeec, 1], [24.6, 362, 270, 0xe3e5e4, 0], [29.2, 387.5, 95, 0x3b2f52, 0], [32.6, 386.3, 270, 0xf0f1ef, 1], [36.2, 386.6, 270, 0xb4babe, 0], [39.9, 385.6, 276, 0xb9bec2, 1], [73, 389, 270, 0x3b4147, 0], [112, 336, 0, 0xf0f1ef, 1], [153, 5, 0, 0x5d6a74, 0], [153, 8.6, 0, 0xe2e4e4, 0], [160, 2, 90, 0x2b3a4c, 0], [155, 61.6, 0, 0x8f979b, 1], [147.4, 187.4, 180, 0x8b9399, 0], [147.4, 176, 180, 0xe3e5e5, 0], [151.7, 206, 90, 0xe8e9e7, 0], [149.4, 328, 180, 0xe7e8e6, 1], [161, 340, 0, 0x27303a, 0], [149.6, 60, 0, 0xd7dada, 0],
+  [22.3, 390.5, 270, 0x274a8c, 1], [25.6, 387.6, 270, 0xeceeec, 1], [24.6, 362, 270, 0xe3e5e4, 0], [29.2, 387.5, 95, 0x3b2f52, 0], [39.9, 385.6, 276, 0xb9bec2, 1], [73, 389, 270, 0x3b4147, 0], [112, 336, 0, 0xf0f1ef, 1], [153, 5, 0, 0x5d6a74, 0], [153, 8.6, 0, 0xe2e4e4, 0], [160, 2, 90, 0x2b3a4c, 0], [155, 61.6, 0, 0x8f979b, 1], [147.4, 187.4, 180, 0x8b9399, 0], [147.4, 176, 180, 0xe3e5e5, 0], [151.7, 206, 90, 0xe8e9e7, 0], [149.4, 328, 180, 0xe7e8e6, 1], [161, 340, 0, 0x27303a, 0], [149.6, 60, 0, 0xd7dada, 0],
   [31, -13.8, 107, 0xe8e9e8, 0], [35.6, -15.2, 107, 0x9e2426, 0], [44.8, -18.2, 107, 0x47525b, 1]];
 export const cars = PARKED.map(([u, v, deg, colour, kind]) => { const [x, z] = at(u, v), a = deg * Math.PI / 180, dx = C * Math.cos(a) - S * Math.sin(a), dz = S * Math.cos(a) + C * Math.sin(a); return { x: +x.toFixed(2), z: +z.toFixed(2), heading: Math.atan2(dx, dz), colour, kind }; });
 
@@ -142,7 +142,7 @@ export const SIGNS = {
   invisage: ["#1f1d1d", "#e9e6e0", "INVISAGE", "BLINDS, DRAPES & AWNINGS"], library: ["#2c3032", "#f0efe9", "THE CURATED LIBRARY", "HATCH DESIGN STUDIO"], plumb: ["#f1f2ef", "#1f4a6b", "BASS COAST", "PLUMBING & HEATING"], garden: ["#15181a", "#e8bf3c", "INVERLOCH GARDEN SUPPLIES", "5674 1707"],
   colvin: ["#2d4a6d", "#ffffff", "COLVIN", "CONSTRUCTION GROUP"], osteo: ["#59646a", "#ffffff", "BASS COAST OSTEOPATHY"], donmix: ["#f2f3f0", "#1f6ea8", "DONMIX CONCRETE"], geo: ["#1b1d1e", "#d9d6cd", "GEOSTONE DISPLAY"],
   pilates: ["#eee9e0", "#a5643f", "THE PILATES MVMT"], mech: ["#a63a2c", "#ffffff", "INVERLOCH", "MECHANICAL REPAIRS"], wash: ["#20313c", "#f2a93b", "CAR WASH", "& LAUNDRETTE"], mccall: ["#1f2a36", "#ffffff", "McCALL'S", "MECHANICAL & TYRES"], trent: ["#2b2d2f", "#f2f1ed", "TRENT ALLEN BUILDING"],
-  top: ["#eef0ee", "#1c3c66", "TOPWATER MARINE"], shack: ["#5d7484", "#ffffff", "SHACK BAY BREWING"], talum: ["#f0f0ec", "#c8622d", "TALUM WINDOWS"],
+  shack: ["#5d7484", "#ffffff", "SHACK BAY BREWING"], talum: ["#f0f0ec", "#c8622d", "TALUM WINDOWS"],
 };
 
 export function installEstate(THREE, T, m, { grid, shade, small } = {}) {
@@ -201,7 +201,6 @@ export function installEstate(THREE, T, m, { grid, shade, small } = {}) {
   { const y = top([161.7, 160.3], [191.5, 169.3], [161.7, 169.3], [191.5, 160.3]), L = line([152.72, 164.9], [152.78, 169.2]); pane(L, .7, 1.7, y + 1, y + 2); pane(L, 2.6, 3.6, y + 1, y + 2); board("colvin", [148.4, 163.6], [148.4, 159.6], .9, 1); }
   { const y = top([20.6, 206.5], [20.5, 196.8]) + .06, L = line([20.52, 196.85], [20.62, 206.45]); sign("mccall", L, 1.6, 8, y + 2.95, y + 4.1, .05); board("mccall", [8, 208.6], [8, 204.6], .9, 1); }
   board("trent", [8.2, 277.8], [8.2, 281.2], .7, 2.2, 0x2b2d2f); board("shack", [124.6, 396.6], [120, 396.6], .8, 1.1);
-  board("top", [49.4, 387.2], [55.6, 387.2], 2.3, 1.2);
   { const y = top([108.7, 353.1], [122, 353]) + .075, L = line([108.75, 353.14], [122.1, 353.1]); sign("shack", L, 3.4, 9.6, y + 3.14, y + 3.58, .06); }
 
   // ---- fences

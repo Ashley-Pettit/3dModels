@@ -138,6 +138,9 @@ sign keeps the joke the model came with, and tapping it says it can't be changed
 
 - It works from prime3d.au and Ash's other addresses too: `SIGN_SITES` in `worker.src.js` lets them use `/signs` only. The chat, Meet
   locals and Local jobs still answer only the addresses in `ALLOWED_ORIGIN`. A new address for Explore goes in `SIGN_SITES`.
+  moorooka.prime3d.au and inverloch.prime3d.au went in on 26 December 2026: the vet's own short link, https://moorooka.prime3d.au/moorooka-vet, keeps you on that address, so the sign there never
+  showed a player's joke. **Paste the new `worker.js` into the Worker for it to work** (step 1, then Deploy). To check: `curl -sI -H "Origin: https://moorooka.prime3d.au" https://hey-moorooka.ashley-98e.workers.dev/signs`
+  should say 200, not 403.
 - To check it's on: https://hey-moorooka.ashley-98e.workers.dev/signs should say `{"signs":...}`, not `{"ok":true,...}` (an old Worker).
 - No moderation for now (Ash, 10 December 2026). Each visitor can change it at most once a minute, and the last 20 jokes are kept.
 - To take a bad one down: in Moorooka 3D as Ash, the sign's card has "Undo the last change", which puts the joke before it back.

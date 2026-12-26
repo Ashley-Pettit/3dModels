@@ -6425,7 +6425,7 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 - **Heights.** The land falls 0.9 m across the Post Office's block in the model. The asphalt outside its door is built up to meet the slab (`apron`), and stops where it meets the ground, so the estate lays nothing under it
   (`"."` in `PAINT`). `floorAt` tells the walker about it, the slab at the door, the path under the verandah and the step under the post boxes (through `T.deckAt`). `FLOOR` and `VERANDAH` are the model's own heights: look at them
   again if its land ever changes there.
-- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, L.A. Auto's doors have the colours of their painting but not the painting, and the posters are made up. No number plates,
+- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, and the posters are made up. L.A. Auto's doors had only the colours of their painting until 26 December 2026; the painting is in `inverloch-la-auto.mjs` now (see the end). No number plates,
   and nobody who was walking past. None of the photos is in the repo.
 - **Guesses:** the backs, L.A. Auto's far side, and what's in the yard behind the white fence (the orange digger is in the photos, but just where it stands isn't measured).
 - **Kept light:** three pieces to draw and about 7,400 triangles, with one 1024 px picture (768 on a phone) for every sign, window, brick and leaf. Nothing loads after the town opens, and nothing listens or changes as you walk.
@@ -7907,6 +7907,16 @@ in all, where Low alone asked for 4.6, and most of that was thrown away again: S
 The names on the map come from a list in the model, and `tools/moorooka/map_names.py` changes two of them (`moorooka-model.js` `?v=121`): 51 Mayfield Road was the Uniting Church and is the Moorooka Mosque, and St Brendan's Primary School closed at
 the end of 2026, so the name's on St Brendan's Church beside it. Go to had both right already. If the model clashes with main, take main's and run it again.
 
+## Moorooka: footpaths that carry on (26 December 2026)
+
+In 84 places a footpath stopped and started again a few steps on, in line, with nothing but grass between. `tools/moorooka/join_paths.py` joins 59 of them (172 m, 53 of the ground's blocks). The paths were read off an aerial photograph, where a tree
+hides what's under it: a guess, but a path that lines up with itself 3 m on hasn't stopped.
+
+- **18 are left on purpose:** one of the town's buildings or side fences stands across the way, and the path was cut there so it wouldn't run into the wall. (Those are the ones to look at next. A building on a footpath is usually a shop whose outline has its
+  awning in it, or a street drawn a little wide.)
+- 7 more are left because the two ends aren't two paths: a stub by a driveway, or a second path beside the first.
+- Run after it: `off_new_paving.py` (two street lights and a tree moved), `cars_off_path.py` (one car), then the rest of the list under "After any change to `surface/`". Run again, it finds nothing to join.
+
 ## Inverloch: The Inverloch Motel, 39 Powlett Street (26 December 2026)
 
 `town3d/inverloch-motel.mjs`, from 25 photos Rod took on 26 December 2026. None of them is in the repo.
@@ -7960,3 +7970,53 @@ garden is a metre short.
 
 **Left out.** The phone number, web address and pathology company's emblem (its name is plain words), house numbers, cars
 and plates. The danger boards say only DANGER, KEEP OUT.
+
+## Inverloch: L.A. Auto's painted doors, its lane and Topwater Marine (26 December 2026)
+
+`town3d/inverloch-la-auto.mjs`, from five photos Rod took at 66 Dixon Street. None of them is in the repo. The workshop is still
+`inverloch-post-office.mjs`'s; this adds what his photos show.
+
+- **The painted doors:** an outback scene across both doors, a cream ute, a red sedan and a white beetle on red earth under a
+  blue sky, with three gum trees. It's a drawing of its own, not the photo. The small door has its plate, green box and handle.
+- **The front's clear:** the two parked cars that stood in front of the doors are gone (none are there in the photos). The
+  purple one by the fence and the wagon by the window stay.
+- **The lane:** a tan panel, a chain wire double gate with three strands over it, and the grey iron fence, tall by the gate and
+  lower to the street, with bark and bushes in front. Behind the gate are old window frames, a lean-to, two bins, the white four-wheel
+  drive with a canopy and its spare wheel, and a yellow hatchback. The gate's shut, and those two can't be driven.
+- **Topwater Marine, number 64:** `invDixonWorkshop64` in `app.html` still draws the walls, now in brown brick with a dark door. This
+  file puts on the ribbed sides, dark blue gable, downpipe, air conditioner, aerial, and its sign on the wall instead of on posts.
+
+**How good it is.** The painting is within about 10 cm of where it is on the doors. The gate, fence and lane were placed by eye
+against the workshop's corner, so allow half a metre.
+
+**What it costs.** The painting takes the list's second signs picture from 1024 to 1152 rows (about 1.4 MB on High, less on a phone); the list's test allows
+that now.
+
+**Guesses.** The marine's far side and roof, the lane past the yellow car, and how far the fence goes back.
+
+**Left out.** Phone numbers, web addresses, the outboard maker's badge (its name is plain words), number plates.
+
+## Inverloch: Dirty Three Wines, 64 Cashin Street (26 December 2026)
+
+`town3d/inverloch-dirty-three.mjs`, from eight photos Rod took on 26 December 2026. None of them is in the repo. The model
+had a plain white shed on a patch of gravel here. Now there's:
+
+- **The street front:** chain-wire fence and gates, the garden bed of grey-green shrubs and golden grasses, the two tall
+  black signs back to back, the low sign with the opening hours, and the red letterbox.
+- **The cellar door:** the long low shed, black to the street and white down the side, with its glass doors, the window and
+  its black awning, black and pale sails on black posts, lamps, cask tables, stools, pots and the OPEN board.
+- **The yard:** dark gravel, and along the north fence racks of barrels, half-barrel tubs of shrubs, a stack of fruit crates
+  and old barrel hoops hung on the posts. Pallets and a white bin stand by the front, tanks and more bins at the back.
+- **Next door:** the brown brick office on the front of the big white shed over the fence.
+
+The gates were shut when Rod was there. They stand open here so you can walk in, down the terrace and through to the back.
+
+**How good it is.** All eight photos were lined up together. Along the fence and across the yard things are good to about
+30 cm against each other and heights to about 10 cm; the whole lot could be a metre or two out across the street. The tall
+signs are about 20 cm higher than in the photos, to clear the fence's top rail.
+
+**Guesses.** The shed's far end and south side, its two far windows, everything past the terrace (tanks, bins, how far back
+the yard goes), and the back of the office next door.
+
+**Left out.** The phone number and web address, the winery's own lettering (its name is in plain words), the ute parked in
+front, and the sign on the south neighbour's fence.

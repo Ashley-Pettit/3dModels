@@ -13514,7 +13514,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=121", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=18747755", "height.png?v=368a72ad", "ground.webp?v=e449aa65"], ground1k: "ground-1k.webp?v=ff047ef7", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=121", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=6d0b11e2", "height.png?v=368a72ad", "ground.webp?v=caab902d"], ground1k: "ground-1k.webp?v=d229cb75", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21097,14 +21097,14 @@ const handle = async (m, post) => {
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
-    const working = inv ? import(new URL("inverloch-estate.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
-    const posting = inv ? import(new URL("inverloch-post-office.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
+    const working = inv ? import(new URL("inverloch-estate.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
+    const posting = inv ? import(new URL("inverloch-post-office.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=47", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=49", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=4", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27243,6 +27243,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Dirty Three Wines, from Rod's photos", "The winery in Cashin Street was a plain white shed. Now it has its black front and signs, the terrace with its sails and barrel tables, the garden behind the wire fence, and the yard with its barrels, crates and tubs. The gates are open, so walk in", -1142.85, -752.33, -2.381, 0],
+    ["L.A. Auto's painted doors, from Rod's photos", "The workshop's doors have their outback painting now: a cream ute, a red sedan and a white beetle on red earth. To the right are the wire gate, the lane behind it, and Topwater Marine with its sign on the wall", -1130.4, -606.2, 0.07, 0.02],
     ["Inverloch Healthcare and its neighbours, from Rod's photos", "Reilly Street had four made-up buildings here. Now there's the tan brick healthcare house with its green roof, ramp and sign, the fenced empty block beside FoodWorks, the gravel car park with the rusty gates, and the brick units past it", -138.2, -509.1, -0.809, 0],
     ["The Inverloch Motel, from Rod's photos", "It was a two-storey block behind silver slats. It's the long low white motel now, behind its cream picket fence, with the clipped shrubs, the row of palms and the tall sign. Follow the path round to the roses, and look over A'Beckett Street for the clubs' sign", -742, -1078, 1.966, 0],
     ["The Hub, as it really is", "From Rod's photos: the library's long glass front with its round window, the visitor centre with its posters, bike racks and little dinosaurs, and the doors set back between them. It was one big block, courtyards and all, 2 m too far out. You can walk right up to the doors now. The car park side and the roofs' heights at the back are a guess, and the posters are plain ones of ours", -194.08, -372.25, 0.255, 0.04],
@@ -27909,6 +27911,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Footpaths that carry on", "In 59 places a footpath stopped and started again a few steps on, with grass between. They're joined up, 172 m of them. Here, Vasey Street", 240.9, 128.1, 2.877, -0.22],
     ["Two names put right in Sky view", "51 Mayfield Road is the Moorooka Mosque (it said Uniting Church), and St Brendan's name is on the church now, as the school beside it closed at the end of 2026. Tap Sky view to see them", 176.5, -168, 3.12, 0.05],
     ["Moorooka opens light, then turns itself up", "On a phone it takes about half the memory it did, so Safari shouldn't close it, and it should open sooner. It builds one town, not two, and starts without its shadows. A few seconds in, once it's running well, they come up by themselves, like this tree's on the road", -158.06, -284.97, -1.01, -0.05],
     ["Kerbs go round the corners", "345 street corners all over Moorooka had no kerb: it stopped short on each street, with an end sticking out into the road. They go right round now, along the edge of the grass. Here, Bracken Street and Truscott Street", 448.4, 255.5, 2.759, -0.2],
@@ -74738,7 +74741,7 @@ float anNoise(vec2 p) {
       matrix:new THREE.Matrix4().makeTranslation(origin[0],0,origin[1]).elements,roughness:.88,doubleSide:true}]);
   }
 
-  // 64 Dixon Street: brick workshop entry and open side shelter.
+  // 64 Dixon Street: brick workshop entry and open side shelter. (Its sign, dark gable and ribbed sides are inverloch-la-auto.mjs's, from Rod's photos of 26 December 2026)
   function invDixonWorkshop64(T, model, THREE) {
     const origin=[-1116.073,-610.801], width=7.916, depth=24.544;
     const positions=[],colors=[],swatches=new Map();
@@ -74759,21 +74762,21 @@ float anNoise(vec2 p) {
       pt(u,depth,eave),pt(u,0,eave),0xb8b4a8);
     for(const v of [0,depth]){
       quad(pt(0,v,ground(0,v)-.08),pt(width,v,ground(width,v)-.08),pt(width,v,eave),pt(0,v,eave),
-        v===0?0xa17855:0xb7b4a8);
+        v===0?0x8f6f5e:0xb7b4a8);
       tri(pt(0,v,eave),pt(width,v,eave),pt(width/2,v,roofY(width/2)),0xc4c3b6);
     }
     const roof=(u,v)=>pt(u,v,roofY(u)+.024);
     quad(roof(0,-.09),roof(width/2,-.09),roof(width/2,depth+.1),roof(0,depth+.1),0xa1a7a6);
     quad(roof(width/2,-.09),roof(width,-.09),roof(width,depth+.1),roof(width/2,depth+.1),0xb1b4af);
     for(let i=0,y=floor+.064;y<eave-.03;i++,y+=.084){
-      face(.018,width-.018,y,y+.011,-.015,0x8f765e);
+      face(.018,width-.018,y,y+.011,-.015,0x7b6558);
       for(let u=.17+i%2*.13;u<width-.12;u+=.29){
-        face(u,u+.017,y+.012,y+.08,-.020,(i+Math.floor(u*8))%6===0?0x765a46:0xb79268);
+        face(u,u+.017,y+.012,y+.08,-.020,(i+Math.floor(u*8))%6===0?0x67503f:0xa58873);
       }
     }
-    face(3.92,5.26,floor+.035,floor+2.14,-.032,0x574f40);
-    face(4.00,5.18,floor+.060,floor+2.07,-.045,0xaca89a);
-    face(5.94,7.56,floor+1.05,floor+2.03,-.033,0x665d50);
+    face(3.92,5.26,floor+.035,floor+2.14,-.032,0x35383a);
+    face(4.00,5.18,floor+.060,floor+2.07,-.045,0x4a4e50);
+    face(5.94,7.56,floor+1.05,floor+2.03,-.033,0x35383a);
     face(6.02,7.48,floor+1.14,floor+1.95,-.044,0x63747d);
     face(6.70,6.76,floor+1.13,floor+1.95,-.051,0xb2aea0);
     const pad=(u,v)=>pt(u,v,ground(u,v)+.044);
