@@ -1,12 +1,11 @@
 {
  "town": "inverloch",
  "phone": "iPhone 17",
- "modes": "next,high",
+ "modes": "next",
  "times": "2",
  "only": "",
- "extra": "",
+ "extra": "older=after,middle=after,newer=after",
  "builds": {
-  "before": "b878bbcbec25aadc30e6334d0db510120a02a44f",
   "after": "938b45de457c0640073856faa5ab544baa95845b"
  }
 }
