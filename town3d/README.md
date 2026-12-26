@@ -8221,3 +8221,17 @@ next four pick ups. **Put the bins out**, on the card, shows bin night all over 
   again, one a frame, as they are when you walk up to them, and never while a thumb's on a stick. So it isn't a suspect unless you've pressed that.
 - **When Council's days change** (its list is looked at every two years, next in November 2027): read the two data sets again, change `DAYS`, `CHECKED` and `LAST`, run `bin_night.py --write` and raise the `?v=` of `moorooka-bins.mjs`.
 - `tools/test-inverloch-moorooka-bins.mjs` checks the calendar against Council's weeks, that every place is off the road, off the driveways and clear of the next, that the model draws each bin where the card looks for it, and that nothing in one flickers.
+
+## Moorooka: what's on (27 December 2026)
+
+Next on the list Ash said "Keep going" to: "A what's-on calendar, like Inverloch's". A calendar on a post stands at each place with something coming up in the next 45 days: the community centre, the Clubhouse, Veterans Park, Yeronga Memorial
+Park and Tarragindi Recreation Reserve. It shows the day of the next one. Tap it for what's on there, the dates and times, and a link to each. The next six are near the top of Go to, and in Sky view they're a layer, under Events in Layers.
+
+- **The events are Hey Moorooka's** (`moorooka-ai/data.js`), each checked on the council's page or the organiser's on 23 December 2026. `node tools/moorooka/whats_on.mjs --write` puts the ones at a place on the map into `moorooka-whats-on.mjs` and
+  raises its `?v=` by itself. A test fails if the two lists don't match, so changing the guide's events means running it. The guide's list runs to the end of March 2027. Nobody's phone number comes across: the card says you have to book, and
+  the event's own page says how.
+- **To add a place,** put it in `PLACES` with what the guide's list calls it (`where`), then run the script. Not there: Shaftesbury Street Park, just off the top of the map, and the libraries and the showgrounds, which are further.
+- **The calendars and the card are Inverloch's** (`inverloch-whats-on.mjs`, `?v=5`), given a town of its own. Three things are Moorooka's: its model can't hand a piece back once it's made, so there's one piece for each calendar and it's shown, hidden and
+  made bigger by where it's put; in Sky view each goes up its post as it grows, over the place's name instead of behind it; and a class that's on for more than four weeks running says "Thursdays, 7 Jan to 25 Mar" (Inverloch's would too).
+- **Light:** five small pieces and one picture, about 0.1 MB, made as the town opens. Nothing's fetched, no new listener, and nothing changes while a thumb's on a stick.
+- `tools/test-inverloch-moorooka-whats-on.mjs` checks the list against the guide's, the dates by Brisbane's clock, each link, and that every calendar is off the road and out of the buildings.
