@@ -9,7 +9,7 @@
 //   a  its address, if it's more exact          p, h, u, x, ph, w, t, s, on  as in inverloch-shops.mjs
 //   no the number on its door, if the address doesn't start with it          btn  as in inverloch-shops.mjs
 // Where each came from is in town3d/README.md. No Google listings: they can't be copied.
-import { installShops, later, key, easter, nth, hours, BOOKING } from "./inverloch-shops.mjs?v=26";
+import { installShops, later, key, easter, nth, hours, BOOKING } from "./inverloch-shops.mjs?v=27";
 
 export const CHECKED = "23 December 2026";
 const NOV = "16 November 2026";  // (when Explore's food list was last taken from OpenStreetMap: tools/food.py)
@@ -261,7 +261,7 @@ export const plateLines = D => [...hours(D, new Date(0), MOOROOKA).filter(r => r
 export const PLATE = { w: 0.7, h: 0.44, nw: 0.46, nh: 0.2 };  // metres: the plate, and the number
 const S = 232, CW = Math.round(PLATE.w * S) + 4, CH = Math.round((PLATE.h + PLATE.nh) * S) + 8;
 // doors: [{ D, no, plate: [A, B, C, D], num: [A, B, C, D] }], each four corners (bottom left, bottom right, top right, top left) as you look at it, n the way it faces
-export function doorPart(doors, matrix) { if (!doors.length) return null; const cols = Math.floor(1024 / CW), rows = Math.ceil(doors.length / cols), c = document.createElement("canvas"); c.width = 1024; c.height = Math.ceil(rows * CH / 64) * 64; const g = c.getContext("2d"), P = [], N = [], U = [], FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+export function doorPart(doors, matrix) { if (!doors.length) return null; const cols = Math.floor(1024 / CW), rows = Math.ceil(doors.length / cols), c = document.createElement("canvas"); c.width = 1024; c.height = Math.ceil(rows * CH / 64) * 64; const g = c.getContext("2d", globalThis.anOnce), P = [], N = [], U = [], FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
   const quad = (Q, n, x, y, w, h) => { for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...Q[i]); N.push(n[0], 0, n[1]); U.push((x + (i === 1 || i === 2 ? w : 0)) / c.width, 1 - (y + (i < 2 ? h : 0)) / c.height); } };
   doors.forEach((d, i) => { const x = i % cols * CW + 2, y = Math.floor(i / cols) * CH + 2, w = Math.round(PLATE.w * S), h = Math.round(PLATE.h * S), L = plateLines(d.D);
     g.fillStyle = "#1c2126"; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 1.5; g.strokeRect(x + 4, y + 4, w - 8, h - 8); g.textBaseline = "middle";

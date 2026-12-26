@@ -1,6 +1,6 @@
 // Small things that stand in more than one of the places Rod photographed on 26 December 2026, built with inverloch-kit.mjs: the park table with a bench down each side, the timber seat, the
 // solar street light, boards you can see between, and trees by the patch. `bits(K)` gives them to a place's own kit.
-import { inside, toLine } from "./inverloch-kit.mjs?v=10";
+import { inside, toLine } from "./inverloch-kit.mjs?v=11";
 
 export const bits = K => {
   const { ground, box, beam, rgb } = K, dir = t => [Math.cos(t), Math.sin(t)], spot = (x, z, turn) => { const u = dir(turn), n = [-u[1], u[0]]; return [u, n, (a, b) => [x + u[0] * a + n[0] * b, z + u[1] * a + n[1] * b]]; };

@@ -49,6 +49,18 @@ def sync(img, scale):
         sub_src = src[y0:y1, x0:x1]; _, (iy, ix) = ndi.distance_transform_edt(~sub_src, return_indices=True)
         t = tgt[y0:y1, x0:x1]; ty, tx = np.where(t)
         out[y0 + ty, x0 + tx] = img[y0 + iy[ty, tx], x0 + ix[ty, tx]]; done += len(ty)
+        # (a wide new verge, more than 1.5 m from any grass there was: its nearest grass is the pale edge of a footpath, and it came out in white smears. It gets the grass of the lawns round it,
+        # from well inside them, with their own unevenness: Ipswich Road, 26 December 2026)
+        if K == LAWN:
+            wide = t & (ndi.distance_transform_edt(~sub_src) > max(1, 1.5 / (0.4 * max(scale, 1))))
+            well = ndi.binary_erosion(sub_src, iterations=2)
+            if wide.any() and well.any():
+                sub, rnd = img[y0:y1, x0:x1].astype(np.float32), np.random.default_rng(1)
+                # what the lawns within about 40 m look like at each place, and how much they vary
+                r = 40 / (0.4 * max(scale, 1)); w = ndi.gaussian_filter(well.astype(np.float32), r) + 1e-6
+                mean = np.stack([ndi.gaussian_filter(np.where(well, sub[..., k], 0).astype(np.float32), r) / w for k in range(3)], -1)
+                grain = ndi.gaussian_filter(rnd.standard_normal(t.shape).astype(np.float32), 1.2); grain *= (sub[well].mean(1).std() * 0.6) / grain.std()
+                out[y0:y1, x0:x1][wide] = np.clip(mean + grain[..., None], 0, 255).round().astype(np.uint8)[wide]
     return out, done
 if not chg.any(): sys.exit(0)
 # detail tiles: 4 x 4, each 2048 px = 4 blocks of 512
