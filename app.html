@@ -13527,7 +13527,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=127", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=128", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21081,7 +21081,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=9", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
@@ -26452,8 +26452,9 @@ const handle = async (m, post) => {
       return c; };
     const corrug = (w, d, col) => { const c = document.createElement("canvas"); c.width = Math.round(w * 24); c.height = 64; const g = c.getContext("2d"); g.fillStyle = col; g.fillRect(0, 0, c.width, 64);
       for (let x = 0; x < c.width; x += 4) { g.fillStyle = x % 8 ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.14)"; g.fillRect(x, 0, 2, 64); } return c; };
+    const shady = list => list.map(p => ({ shade: 2, ...p }));  // (twice the sky's light, as Beaudesert Road's have: SHADE in moorooka-strip.mjs)
     for (const f of MOO_FRONTS) {
-      if (small < 1 && parts.length > 40) m.addParts(parts.splice(0));  // (on a phone they go a few at a time: each lot's sent to the graphics chip and let go of before the next is painted)
+      if (small < 1 && parts.length > 40) m.addParts(shady(parts.splice(0)));  // (on a phone they go a few at a time: each lot's sent to the graphics chip and let go of before the next is painted)
       f.wall ||= "#e9e6df";  // (a front without a wall colour stopped every shop after it: its glass's plinth shaded an undefined colour)
       // the front's own frame: x along it from the left as you face it, y up from the ground at the wall, o out from the wall
       const len = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), X = [f.n[1], -f.n[0]], left = (f.b[0] - f.a[0]) * X[0] + (f.b[1] - f.a[1]) * X[1] >= 0 ? f.a : f.b;
@@ -27229,7 +27230,7 @@ const handle = async (m, post) => {
     }
     parts.push({ positions: new Float32Array(P), normals: new Float32Array(Nn), colors: new Float32Array(Cc), matrix: I, color: [1, 1, 1], roughness: 0.7, doubleSide: true });
     try { const plates = details?.doorPart(doors, I); if (plates) parts.push(plates); } catch (e) { console.warn("Town model: the shops' hours couldn't go on their doors", e); }
-    m.addParts(parts.splice(0)); P.length = Nn.length = Cc.length = 0;  // (the lists they were gathered in: the vet's joke keeps hold of this function)
+    m.addParts(shady(parts.splice(0))); P.length = Nn.length = Cc.length = 0;  // (the lists they were gathered in: the vet's joke keeps hold of this function)
     return out;
   }
   // ---- 6 Beaudesert Road's street, from Ash's photos (Ash, 15 November 2026: "improve the model near 6 Beaudesert rd for
@@ -27969,6 +27970,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Brighter shopfronts in the shade", "The shops under the awnings and on the shady side of Beaudesert Road were nearly as dark as the back of a house. They get twice the light in the shade now, so you can read the signs. What's in the sun looks the same", -113, -226, -1.019, 0.07],
     ["Name tags are never cut in half", "A place's name used to be sliced through when it got near the buttons along the top, or the sticks on a phone, and half of it hung in the sky. Now it goes away whole, and comes back whole. Look slowly up and down here and watch the Moorooka Mosque tag over the road", 176.5, -168, 3.12, 0.05],
     ["Moorooka has sounds", "Quiet ones, only when you're near. Here at Rocklea Station it's the trains: the rumble, the wheels over the joints and the doors. Rattle guns in the workshops, the button at a crossing, cups at the caf\u00e9s, a digger at the station works, lorikeets, magpies and crows, cicadas in Toohey Forest, and a curlew at night. Settings, Time and graphics, Town sounds turns them off", -1190.2, 1105, -2.13, 0],
     ["Be the bin chicken", "A white ibis by the bins at Luxworth Place. Walk up and press Be the ibis. Push the stick to walk or run, hold Flap to take off, let go to glide, and there's a Honk button. It's in Go to", -187.4, -290.4, -2.356, -0.3],

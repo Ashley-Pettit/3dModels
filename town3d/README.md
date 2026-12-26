@@ -8382,6 +8382,17 @@ Ash: "Add anything missing to moorooka prime". Trains rolled through in silence 
 
 Tests: `tools/test-inverloch-moorooka-town-sound.mjs`.
 
+## Moorooka: brighter shopfronts in the shade (27 December 2026)
+
+Last on the list Ash said "Keep going" to: "Brighter shopfronts on the shady side (I'd show a before and after first)". What the sun doesn't reach gets about a fifth of the light. That's right for the back of a house, and too dark for a shop under an awning or
+facing away from the sun: the real ones have lights on inside and a pale footpath in front.
+
+- **`shade`** is a number a piece can have when it's given to the model (`addParts`; `tools/moorooka/shade_model.py`, model `?v=128`): 2 is twice the sky's light on it, with the sun's left alone. So every colour stays the colour it was, and what's in the sun hardly
+  changes. Adding light of the piece's own colour instead turned the awnings' undersides purple, as they're painted to look grey under the town's greenish light from below.
+- **Who has it:** everything `moorooka-strip.mjs` draws (`SHADE`), which is Beaudesert Road's shops with their awnings and paving, and the other shopfronts in `app.html` (`shady`), all at 2. The rest of the town is as it was.
+- **Light:** three more shaders, made behind the loading screen with the rest, and nothing more to draw, load or keep.
+- `tools/test-inverloch-moorooka-shade.mjs`: 3 tests.
+
 ## Name tags are never cut in half (27 December 2026, Inverloch and Moorooka)
 
 A place's name near the buttons along the top, or round the sticks on a phone, was sliced through by the edge of its layer (`clip-path` on `.inv-embed-labels`), and half of it hung in the sky.
