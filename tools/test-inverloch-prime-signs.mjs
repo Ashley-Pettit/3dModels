@@ -29,11 +29,22 @@ test("a tap lands on the sign you tapped, from the footpath, and not on one behi
   assert.equal(S.hit(ys, { x: -97, y: 15, z: -300 }, [0, -.002, -1]), null); const back = S.hit(ys, { x: -96.5, y: 15, z: -372 }, [0, 0, 1]); assert.ok(back && !back.front);
 });
 test("the first sign has everything Ash asked for, and each has a picture", () => {
-  assert.deepEqual(M.FUN.filter(f => !f.silly).map(f => f.id), ["plane", "helicopter", "drone", "pigeon", "qantassaurus"]); assert.deepEqual(M.FUN.filter(f => f.silly).map(f => f.id), ["possum", "race", "trex"]);
-  for (const f of M.FUN) { assert.ok(f.n && f.t && f.t.length < 80, f.id); const n = size(`prime/${f.id}.webp`); assert.ok(n > 1000 && n < 16000, `${f.id} ${n}`); assert.ok(f.go || f.at.every(Number.isFinite) && f.off > 1 && f.off < 10, f.id); }
+  // (his first list, and the six he said yes to on 26 December 2026: the seagull, the three motorbikes, the kangaroo and the dolphin)
+  assert.deepEqual(M.FUN.filter(f => !f.silly).map(f => f.id), ["plane", "helicopter", "drone", "pigeon", "seagull", "sports-bike", "cruiser", "trail-bike", "qantassaurus"]); assert.deepEqual(M.FUN.filter(f => f.silly).map(f => f.id), ["possum", "kangaroo", "dolphin", "race", "trex"]);
+  for (const f of M.FUN) { assert.ok(f.n && f.t && f.t.length < 80, f.id); const n = size(`prime/${f.id}.webp`); assert.ok(n > 1000 && n < 16000, `${f.id} ${n}`); assert.ok(f.go || f.wild || f.at.every(Number.isFinite) && f.off > 1 && f.off < 10, f.id); }
   // (they start where TOWN_RIDES has them, if the town can't say where they are now)
   assert.match(app, /inv: \{ planes: \[\{ x: 668, z: -2703\.5, h: -1\.5708, name: "The plane"/); assert.match(app, /\{ x: -261, z: -475\.5, h: 1\.75, heli: true, name: "The helicopter"/); assert.ok(app.includes("TOWN_RIDES.inv.drone = { at: [-189.9, -371.3, 0.35]"));
   for (const [id, x, z, h] of [["helicopter", -261, -475.5, 1.75], ["drone", -189.9, -371.3, .35]]) assert.deepEqual(M.FUN.find(f => f.id === id).at, [x, z, h], id); assert.ok(app.includes("C.bossGo = ") && app.includes("R.fromJump = "));
+});
+test("the bikes are where the town parks them, and the animals say where to stand themselves", () => {
+  for (const [id, x, z, h, name] of [["sports-bike", -227.6, -375.3, "0.2", "Motorbike: the red sports bike"], ["cruiser", -125.9, -337.7, "3.8", "Motorbike: the blue cruiser"], ["trail-bike", -2433.5, 1025.5, "-3.06", "Motorbike: the yellow trail bike"]]) { const f = M.FUN.find(f => f.id === id); assert.deepEqual(f.at, [x, z, +h], id); assert.ok(app.includes(`{ x: ${x}, z: ${z}, h: ${h}, moto: "`), id); assert.match(name, f.ride); assert.ok(app.includes(`name: "${name}"`), name); assert.ok(f.must, id); }
+  const L = app.slice(app.indexOf("const INV_ANIMALS = ["), app.indexOf("}];", app.indexOf("const INV_ANIMALS = [")) + 3), zoo = new Function(L + "\nreturn INV_ANIMALS;")(); assert.equal(zoo.length, 3);
+  for (const f of M.FUN.filter(f => f.wild)) { const q = zoo.find(q => f.ride.test(q.name)); assert.ok(q, f.id); assert.ok([q.stand.x, q.stand.z, q.stand.yaw].every(Number.isFinite), f.id); }
+  // one that's been left somewhere is brought home, and you stand where it says, facing it
+  const roo = zoo.find(q => q.k === "roo"), went = [], out = { x: 900, z: 900, h: 0 }, T = { standAt: (...q) => went.push(q), car: { ridesNow: () => new Map([[roo, out]]), bring: q => { assert.equal(q, roo); out.x = q.x; out.z = q.z; } } }, F = M.FUN.find(f => f.id === "kangaroo");
+  assert.equal(M.toFun(T, F, () => ({})), true); assert.deepEqual(went, [[roo.stand.x, roo.stand.z, roo.stand.yaw, F.pitch]]);
+  // if somebody else is being it, or it's switched off, you stay where you are. The same for a bike that isn't there
+  assert.equal(M.toFun({ ...T, car: { ridesNow: () => new Map([[roo, { x: 900, z: 900, h: 0 }]]), bring() {} } }, F, () => ({})), false); for (const id of ["kangaroo", "dolphin", "seagull", "sports-bike", "cruiser", "trail-bike"]) assert.equal(M.toFun({ ...T, car: { ridesNow: () => new Map(), bring() {} } }, M.FUN.find(f => f.id === id), () => ({})), false, id); assert.equal(went.length, 1);
 });
 test("you're put beside a thing, looking at it, and round the other side if there's a wall in the way", () => {
   const p = { x: 10, z: 20 }, [x, z, yaw] = M.beside(p, 4, .7); assert.ok(Math.abs(Math.hypot(x - 10, z - 20) - 4) < 1e-9); assert.ok(Math.abs(-Math.sin(yaw) - (10 - x) / 4) < 1e-9 && Math.abs(-Math.cos(yaw) - (20 - z) / 4) < 1e-9, "looking at it");
