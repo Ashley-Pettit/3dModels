@@ -21108,7 +21108,7 @@ const handle = async (m, post) => {
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > (globalThis.anOwnRamsey ? -.5 : 29.7) && t < 69 && o > -1 && o < 6; };
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
-      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anHubDrops = rodAsset?.PLACES?.hub?.drops || null;  // (and the path to where its front door used to be)
+      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anHub = rodAsset?.PLACES?.hub || null;  // (and the path to where its front door used to be)
       globalThis.anOutline = rodAsset?.outline ? (x, z) => rodAsset.outline(x, z)?.map(v => v * 10) || null : null;  // (in tenths of a metre, as the model has its outlines: in metres the pub came out a tenth of its size and stood in the inlet, with nothing behind Ramsey Boulevard's shops)
        // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
       globalThis.anOwnRainbow = !!rodAsset?.PLACES?.rainbow;  // (and Rainbow Park's made-up playground and tables: inverloch-rainbow-park.mjs)
@@ -36903,7 +36903,7 @@ const handle = async (m, post) => {
       const t0 = performance.now();
       try { block = townModelBlock(T, m, { THREE, TG, toTG, look, glows, plain, skip: still, drop: (x, z, flat, top) => { const d = Math.hypot(x - TOWN_OLD_MEMORIAL[0], z - TOWN_OLD_MEMORIAL[1]);  // the weather's memorial and its paving (not the park's paths beside it), whatever lies under the plaza, and the benches and bins round the weather's clock
         return (flat ? top > 0.102 && (d < 2.6 || (d < 14 && top < 0.1285)) : d < 7) || (flat && (townOnPlaza(x, z) || (top > 0.132 && Math.hypot(x - 15, z - 35.5) < 5.5))) || (!flat && Math.hypot(x - D.c[0], z - D.c[1]) < 9.5)
-          || !!globalThis.anHubDrops?.(...m.fromLatLon(...townLL(x, z)), flat, top);  /* (and the old Hub with its made-up playground: inverloch-hub.mjs has the real one) */ } }); } catch (e) { console.warn("Town model: the town centre couldn't be added", e); }
+          || !!globalThis.anHub?.drops(...m.fromLatLon(...townLL(x, z)), flat, top);  /* (and the old Hub with its made-up playground: inverloch-hub.mjs has the real one) */ } }); } catch (e) { console.warn("Town model: the town centre couldn't be added", e); }
       if (block) T.block = { parts: block.parts, corners: block.corners, ms: Math.round(performance.now() - t0) }; }
     if (block) { const [cx, cz] = block.at(D.c[0], D.c[1]);
       const collision = T.invStatic = invCivicCollision(block.at, block.inPilot);
@@ -36917,7 +36917,9 @@ const handle = async (m, post) => {
       if (W.invSkateSign) { const sg = W.invSkateSign, [cx2, cz2] = sg.userData.samples[2], [X, Z] = block.at(cx2, cz2);  // level, on the highest ground under it
         const top = T.skateBase != null ? T.skateBase + 0.93 - 0.04 - sg.userData.foot : Math.max(...sg.userData.samples.map(([x, z]) => m.groundAt(...block.at(x, z))));  // (on the skate park's own wall, 0.93 m over its floor)
         fixed(sg, new THREE.Matrix4().makeTranslation(X - cx2, top + 0.04 - G0, Z - cz2)); }
-      flags.forEach(f => { v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(toTG); if (Math.hypot(v.x - TOWN_OLD_MEMORIAL[0], v.z - TOWN_OLD_MEMORIAL[1]) > 7) whole(f, block.place(v.x, v.z)); });  // (the memorial has its own two)
+      flags.forEach(f => { v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(toTG); if (Math.hypot(v.x - TOWN_OLD_MEMORIAL[0], v.z - TOWN_OLD_MEMORIAL[1]) <= 7) return;  // (the memorial has its own two)
+        const { x, y, z } = v, p = globalThis.anHub?.flag(...block.at(x, z));  // (The Hub's two fly where its poles really are, and smaller: inverloch-hub.mjs)
+        whole(f, p ? new THREE.Matrix4().makeTranslation(p.at[0], m.groundAt(...p.at) + p.up, p.at[1]).multiply(new THREE.Matrix4().makeScale(p.k, p.k, p.k)).multiply(new THREE.Matrix4().makeTranslation(-x, -y, -z)) : block.place(x, z)); });
       // somewhere to stand for the bakery (out in the mouth of Reilly Street, across from it) and for the war memorial (in front of it)
       const standAt = (name, fx, fz, tx, tz, pitch) => { const [x, z] = block.at(fx, fz), [ax, az] = block.at(tx, tz); jumps.push({ name, target: [ax, az], walk: { x, z, yaw: Math.atan2(x - ax, z - az), pitch } }); };
       if (ownCars) try { const cars = W.invParked.filter(([x, z]) => townInBlock(x, z) && !townOnPlaza(x, z) && Math.hypot(x - TOWN_CLOCK[0], z - TOWN_CLOCK[1]) > 5.5)
@@ -36954,7 +36956,7 @@ const handle = async (m, post) => {
           const sd = [1, -1].sort((a, b) => Math.hypot(best.x + best.ux * 42 * a - D.c[0], best.z + best.uz * 42 * a - D.c[1]) - Math.hypot(best.x + best.ux * 42 * b - D.c[0], best.z + best.uz * 42 * b - D.c[1])).find(k => townInBlock(best.x + best.ux * 42 * k, best.z + best.uz * 42 * k)) || 1;
           standAt("the shops", best.x + best.ux * 42 * sd, best.z + best.uz * 42 * sd, best.x - best.ux * 30 * sd, best.z - best.uz * 30 * sd, 0.03); } }
       // the block's buildings are solid to a car or a plane, as the model's own are (their outlines, in the model's metres)
-      { const polys = D.b.map(([, kind, f]) => { if (kind === 5) return null; // OSM building=roof (open shelter)
+      { const polys = D.b.map(([, kind, f], n) => { if (kind === 5 || globalThis.anHub?.OLD.includes(n)) return null; // OSM building=roof (open shelter), or the old Hub's
           const q = []; let cx = 0, cz = 0; for (let i = 0; i < f.length; i += 2) { cx += f[i]; cz += f[i + 1]; } cx /= f.length / 2; cz /= f.length / 2; if (!townInBlock(cx, cz) && kind !== 4) return null;  // (kind 4: FoodWorks, drawn by townModelExtras)
           let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < f.length; i += 2) { const [X, Z] = block.at(f[i], f[i + 1]); q.push(X, Z); x0 = Math.min(x0, X); x1 = Math.max(x1, X); z0 = Math.min(z0, Z); z1 = Math.max(z1, Z); } return { q, x0, x1, z0, z1 }; }).filter(Boolean);
         for (const {q} of polys) collision.polygon(Array.from({ length: q.length / 2 }, (_,i) => [q[2*i],q[2*i+1]]));
@@ -38770,14 +38772,15 @@ const handle = async (m, post) => {
     const layFlat = (bk, poly) => {
       for (let k = 1; k + 1 < poly.length; k++) { put(bk, poly[0]); put(bk, poly[k]); put(bk, poly[k + 1]); }
     };
-    // what's left of a flat shape outside INV_PAVE_CIVIC: a slice off it past each side in turn
-    const stopAt = INV_PAVE_CIVIC.map(([x, z]) => [(x - o0[0]) / kx, (z - o0[1]) / kz]);
-    const paveStop = poly => { const left = [];
+    // what's left of a flat shape outside INV_PAVE_CIVIC, and outside The Hub's own paving on Reilly Street (inverloch-hub.mjs): a slice off it past each side in turn
+    const stops = [INV_PAVE_CIVIC, ...(globalThis.anHub?.PAVED || [])].map(ring => ring.map(([x, z]) => [(x - o0[0]) / kx, (z - o0[1]) / kz]));
+    const outside = (poly, stopAt) => { const left = [];
       for (let i = 0; i < stopAt.length && poly.length; i++) { const [ax, az] = stopAt[i], [bx, bz] = stopAt[(i + 1) % stopAt.length], side = p => (bx - ax) * (p[2] - az) - (bz - az) * (p[0] - ax);
         const half = keep => { const out = []; for (let j = 0; j < poly.length; j++) { const p = poly[j], q = poly[(j + 1) % poly.length], sp = keep * side(p), sq = keep * side(q);
           if (sp >= 0) out.push(p); if ((sp >= 0) !== (sq >= 0)) out.push(p.map((v, k) => v + (q[k] - v) * sp / (sp - sq))); } return out; };
         const past = half(-1); if (past.length > 2) left.push(past); poly = half(1); }
       return left; };
+    const paveStop = poly => stops.reduce((left, ring) => left.flatMap(p => outside(p, ring)), [poly]);
     // The authored bitumen and the native road use different cross-sections at two block edges.
     // Sample across each driving lane and tie the final four metres to the adjoining pavement.
     const joinAsphalt = (bk, poly) => {
@@ -50880,7 +50883,7 @@ const handle = async (m, post) => {
       const bush = new THREE.IcosahedronGeometry(0.5, 1);
       add(bits, bush, 0x5a2f4a, cx - 3.0, PL + 0.5, cz + 1.15, 0, 0, 0, 1.4, 1.0, 1.3);  // (at the end of the kerb's row: it stood in front of two of the clock's pictures)
       [[-1.6, 0.9, 0.8], [-0.6, 1.25, 0.9], [0.5, 1.25, 0.8], [-2.0, 0.1, 0.8]].forEach(([dx, dz, k], i) => add(bits, bush, [0x355a2b, 0x40662f, 0x2f4f29][i % 3], cx + dx, PL + 0.3 * k, cz + dz, i, 0, 0, 1.3 * k, 0.8 * k, 1.1 * k));
-      if (D.lib) {
+      if (D.lib && !globalThis.anHub) {  // (inverloch-hub.mjs has the real rail and flag. There's no yellow sign in the middle of the path: Rod's photos, 26 December 2026)
         const [ex, ez, , , nx, nz] = D.lib, face = Math.atan2(nx, nz);
         const at = (along, out) => [ex + nz * along + nx * out, ez - nx * along + nz * out];
         const fixture = (batch, geo, color, along, out, y, pitch = 0) => {
