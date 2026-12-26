@@ -21138,10 +21138,10 @@ const handle = async (m, post) => {
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
-    const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
+    const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=52", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=53", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21853,7 +21853,7 @@ const handle = async (m, post) => {
         // (Logan's list starts with the whole city, which is only ever seen from the air, like the water.)
         if (inv && m.addParts) invCashinStreet109Upper(T, m, BS.B.THREE);
         if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
-        if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Rocket Shed, the Ripple, the yacht club and the Lions shelters
+        if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Lions shelter in the Glade
         if (inv && m.addParts) invGladeStairs(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
         if (inv && m.addParts) invBunurongCarPark(T, m, BS.B.THREE);  // its car park, as Street View shows it
@@ -27281,6 +27281,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Ripple's corner, from Rod's photos", "The ketch is her real shape and size now: 17 metres along the rail, down in her bed of wood chips, with her planks, hatches, tiller, booms and rigging. Go in between the two white posts at the left-hand end and up the ramps to the deck beside her. The Rocket Shed, the Work Shed with the ship's wheel on it, the yacht club's old building, the history boards, the tussocks and the bush behind are all from his photos too", 118.5, -206.8, 3.102, 0.05],
     ["The Glade's bush and the tracks through it, from Rod's photos", "The lawn used to run all the way down to the sand. The bush is there now, up to eight metres high, with the two tracks through it to the beach: one starts here, beside the Soundshell, and the other's a tunnel of tea-tree by the big old tree at the lawn's west end. A sandy path along the top of the beach joins them, with a two-rail fence and a small timber lookout. The kangaroo has moved up on to the lawn", 29.4, -176.9, -2.373, 0.03],
     ["The Family Carnival, from Rod's photos", "It's set up at the Recreation Reserve, and the rides are going round: the big wheel, the teacups, Crazy Wave, The Kraken, the Sizzler, Go Gator and the dodgems, with the stalls and vans along the oval side. Come in by the gate on Reilly Street, or this puts you in the middle of it. They're to look at, not to ride. It packs up by itself after 26 January, as the real one does", -171.5, -538.6, 0.24, 0.1],
     ["Inverloch opens lighter on an iPhone", "Safari closes a page that takes too much memory. On an iPhone the signs are painted a little smaller now, and smaller again on an older one with less memory. Each one's picture is let go of once it's been sent to be drawn. Read the Lions Club noticeboard here: it should be as clear as ever. If you've fixed the graphics higher than Auto would go, Settings says so, under Time and graphics", -156.3, -370.1, -1.708, 0],
@@ -61389,21 +61390,15 @@ const handle = async (m, post) => {
     if (out.length) m.addParts(out);
   }
 
-  // The foreshore by the Glade, from Ash's photos of 14 December 2026 (and Esri's aerial photo for where each stands): the Rocket Shed
-  // (22 The Esplanade), a pale yellow weatherboard shed, gabled, with brown double doors and a louvre under a white-trimmed gable; the
-  // ketch Ripple beside it, a two-masted wooden ketch on a gravel and tussock bed; the timber boardwalk past them with its brown rails,
-  // the history boards, a white flagpole and brown bollards; the South Gippsland Yacht Club's shed (20 The Esplanade), brick on a stone
-  // footing, white weatherboard gables and its SGYC pennant on the roof; and a Lions barbecue shelter in the Glade (18 The
-  // Esplanade): a timber gable with the Lions badge and a chimney. (The longer one, with a brick barbecue in the middle, stood where the yacht club's own white
-  // shed is: Ash's satellite picture of 23 December 2026. The Glade has a stone barbecue shelter already, glade-soundshell.mjs.)
+  // The Lions barbecue shelter in the Glade (18 The Esplanade), from Ash's photos of 14 December 2026: a timber gable with the Lions badge and a chimney. (The longer one, with a brick barbecue in the
+  // middle, stood where the yacht club's own white shed is: Ash's satellite picture of 23 December 2026. The Glade has a stone barbecue shelter already, glade-soundshell.mjs.)
+  // The Rocket Shed, the ketch Ripple, the deck and the yacht club's old building were made here too. They're in inverloch-ripple.mjs since Rod photographed them (26 December 2026).
   // Explore metres (east, south) from the model's origin. The OSM-less spots are cleared first (INV_ESP_CLEAR).
   const INV_ESP = {
-    shed: [122.6, -173.4, 0.05, 4.6, 6.4],           // x, z, turn (radians, from facing north), width, length
-    ketch: [120.2, -183.6, -0.07, 13.2, 3.5],        // x, z, the way its bow points (from east), length, beam
-    bed: [[110.6, -187.6], [130.2, -188.9], [130.6, -179.6], [111.0, -179.0]],
-    walk: [[110.2, -190.6], [110.0, -178.9], [119.8, -178.4]],
-    sgyc: [102.2, -187.0, -0.06, 11.0, 7.6],          // x, z, turn of its ridge (from east), length, depth
     lionsA: [60.2, -194.4, 0.23, 10.4, 6.4],         // the gable with the badge: x, z, turn (from east), length, width
+    // (only what's cleared for the others now, left as it was: what's taken out decides which colour every roof after it gets)
+    shed: [122.6, -173.4, 0.05, 4.6, 6.4], ketch: [120.2, -183.6, -0.07, 13.2, 3.5], sgyc: [102.2, -187.0, -0.06, 11.0, 7.6],
+    bed: [[110.6, -187.6], [130.2, -188.9], [130.6, -179.6], [111.0, -179.0]],
   };
   const INV_ESP_LL = (x, z) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072];
   // each footprint (turned) as four corners, so the model's trees and the house slot under the long shelter come out
@@ -61445,121 +61440,7 @@ const handle = async (m, post) => {
     };
     const gableEnd = (F, u, hw, ye, yr, hex) => tri(F(u, ye, -hw), F(u, ye, hw), F(u, yr, 0), hex);
 
-    // ---- the Rocket Shed: its doors on the north gable, towards the ketch and the boardwalk
-    { const [x, z, turn, W, L] = E.shed, ux = Math.sin(turn), uz = -Math.cos(turn);  // u: south to north, out of its doors
-      const F = frame(x, z, ux, uz), hl = L / 2, hw = W / 2, base = Math.max(...[[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(([u, v]) => G(...(([a, , b]) => [a, b])(F(u, 0, v))))) + 0.32;
-      const YE = base + 2.55, YR = YE + 1.55, cream = 0xe8d99a, board = 0xcbbb7e, white = 0xf2f0e8, roof = 0x8d969b, brown = 0x4b3626;
-      box(F, -hl, hl, -hw, hw, base - 0.8, base, 0x8e8577);  // the stumps' skirt
-      box(F, -hl, hl, -hw, hw, base, YE, cream);
-      for (let y = base + 0.22; y < YE - 0.05; y += 0.22) for (const s of [-1, 1]) quad(F(-hl - 0.004, y, s * (hw + 0.006)), F(hl + 0.004, y, s * (hw + 0.006)), F(hl + 0.004, y + 0.025, s * (hw + 0.006)), F(-hl - 0.004, y + 0.025, s * (hw + 0.006)), board);  // the weatherboards' lines
-      for (const s of [-1, 1]) gableEnd(F, s * (hl + 0.002), hw, YE, YR, cream);
-      gableRoof(F, -hl, hl, hw + 0.38, YE - 0.18, YR, roof, 0xb7ad86);
-      for (const s of [-1, 1]) { // the white bargeboards and the trim in the gable's peak, at both ends
-        const u = s * (hl + 0.38); for (const v of [-1, 1]) stick(F(u, YE - 0.2, v * (hw + 0.4)), F(u, YR + 0.03, 0), 0.16, white);
-        stick(F(u, YE + 0.55, -hw * 0.45), F(u, YE + 0.55, hw * 0.45), 0.08, white); stick(F(u, YE + 0.55, 0), F(u, YR + 0.55, 0), 0.08, white); }
-      // the doors (two leaves) and the sign above them, the louvre up in the gable
-      box(F, hl, hl + 0.06, -0.98, 0.98, base, base + 2.2, brown); quad(F(hl + 0.065, base + 0.05, -0.01), F(hl + 0.065, base + 0.05, 0.01), F(hl + 0.065, base + 2.15, 0.01), F(hl + 0.065, base + 2.15, -0.01), 0x2b1f16);
-      box(F, hl, hl + 0.05, -1.1, 1.1, base + 2.24, base + 2.5, 0xf5f5f0);
-      for (let i = 0; i < 4; i++) box(F, hl, hl + 0.07, -0.32, 0.32, YE + 0.45 + i * 0.13, YE + 0.52 + i * 0.13, 0x3a3a36);
-      box(F, -hl, -hl - 0.05, -0.5, 0.5, base + 1.0, base + 1.8, 0x6c7f88);  // a window at the back
-      const col4 = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)); col4.polygon([[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(([u, v]) => { const p = F(u, 0, v); return [p[0], p[2]]; })); }
-
-    // ---- the gravel and tussock bed, and the ketch Ripple on it, bow to the east
-    { const bed = E.bed, y = p => G(p[0], p[1]) + 0.05;
-      tri([bed[0][0], y(bed[0]), bed[0][1]], [bed[1][0], y(bed[1]), bed[1][1]], [bed[2][0], y(bed[2]), bed[2][1]], 0x8a7b68);
-      tri([bed[0][0], y(bed[0]), bed[0][1]], [bed[2][0], y(bed[2]), bed[2][1]], [bed[3][0], y(bed[3]), bed[3][1]], 0x8a7b68);
-      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      for (let i = 0; i < 46; i++) { // tussocks: little golden fans of blades
-        const a = rnd(), b = rnd(), x = bed[0][0] + (bed[1][0] - bed[0][0]) * a + (bed[3][0] - bed[0][0]) * b, z = bed[0][1] + (bed[1][1] - bed[0][1]) * a + (bed[3][1] - bed[0][1]) * b;
-        const [kx, kz] = E.ketch; if (Math.abs(x - kx) < 7.4 && Math.abs(z - kz) < 2.3) continue;
-        const g = G(x, z), h = 0.45 + rnd() * 0.35, hue = rnd() < 0.5 ? 0xb39a5c : 0x9d8a52;
-        for (let k = 0; k < 5; k++) { const t = k / 5 * Math.PI * 2 + rnd(), r = 0.32 + rnd() * 0.18; tri([x - 0.05, g, z], [x + 0.05, g, z], [x + Math.cos(t) * r, g + h, z + Math.sin(t) * r], hue); } }
-      const [x, z, a, Lh, B] = E.ketch, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), g = G(x, z) + 0.08, half = Lh / 2;
-      // the hull: stations along it, the beam at each (full amidships, fine at the bow, a transom at the stern), its sheer rising to the bow
-      const N = 14, st = [];
-      for (let i = 0; i <= N; i++) { const s = -1 + 2 * i / N, u = s * half;
-        const beam = (s > 0 ? Math.sqrt(Math.max(0, 1 - s ** 2.2)) : 0.62 + 0.38 * Math.sqrt(Math.max(0, 1 - (s * 1.05) ** 2))) * B / 2;
-        const deck = g + 1.75 + 0.42 * Math.max(0, s) ** 2 + 0.18 * Math.max(0, -s) ** 2, keel = g + 0.12 + 0.35 * Math.max(0, s) ** 3;
-        st.push({ u, beam, deck, keel }); }
-      const HULL = 0x7b4a26, HULL2 = 0x6a3e1f, DECK = 0x9d7048, RAIL = 0x5a3820;
-      for (let i = 0; i < N; i++) { const p = st[i], q = st[i + 1];
-        for (const sd of [-1, 1]) { // each side in two strakes, then the rail along the top
-          const mid = t => t.keel + (t.deck - t.keel) * 0.45, bilge = t => t.beam * 0.78;
-          quad(F(p.u, p.keel, 0), F(q.u, q.keel, 0), F(q.u, mid(q), sd * bilge(q)), F(p.u, mid(p), sd * bilge(p)), HULL2);
-          quad(F(p.u, mid(p), sd * bilge(p)), F(q.u, mid(q), sd * bilge(q)), F(q.u, q.deck, sd * q.beam), F(p.u, p.deck, sd * p.beam), HULL);
-          quad(F(p.u, p.deck, sd * p.beam), F(q.u, q.deck, sd * q.beam), F(q.u, q.deck + 0.22, sd * q.beam), F(p.u, p.deck + 0.22, sd * p.beam), RAIL); }
-        quad(F(p.u, p.deck, -p.beam), F(q.u, q.deck, -q.beam), F(q.u, q.deck, q.beam), F(p.u, p.deck, p.beam), DECK); }
-      { const t = st[0]; quad(F(t.u, t.keel, 0), F(t.u, t.deck + 0.22, -t.beam), F(t.u, t.deck + 0.22, t.beam), F(t.u, t.keel, 0), HULL2);
-        tri(F(t.u, t.keel, 0), F(t.u, t.deck + 0.22, -t.beam), F(t.u, t.deck + 0.22, t.beam), HULL2); }  // the transom
-      box(F, -half * 0.42, half * 0.05, -B * 0.22, B * 0.22, st[5].deck, st[5].deck + 0.62, 0x86592f);  // the deckhouse
-      box(F, -half * 0.4, half * 0.03, -B * 0.23, B * 0.23, st[5].deck + 0.62, st[5].deck + 0.7, 0x5e4026);
-      // masts, booms, the bowsprit and the rigging
-      const MAST = 0x6f4d2f, mainU = half * 0.2, mizU = -half * 0.58, mainTop = g + 12.4, mizTop = g + 9.6, deckAt = u => st[Math.round((u / half + 1) * N / 2)].deck;
-      stick(F(mainU, deckAt(mainU) - 0.3, 0), F(mainU, mainTop, 0), 0.2, MAST); stick(F(mizU, deckAt(mizU) - 0.3, 0), F(mizU, mizTop, 0), 0.17, MAST);
-      stick(F(mainU, deckAt(mainU) + 1.3, 0), F(mainU - 4.3, deckAt(mainU) + 1.55, 0), 0.12, MAST);
-      stick(F(mizU, deckAt(mizU) + 1.2, 0), F(mizU - 3.2, deckAt(mizU) + 1.35, 0), 0.11, MAST);
-      const bowTip = F(half + 4.6, st[N].deck + 0.9, 0);
-      stick(F(half - 1.2, st[N].deck + 0.25, 0), bowTip, 0.16, MAST);
-      const ROPE = 0x2c2a26, w = 0.035;
-      stick(F(mainU, mainTop - 0.3, 0), bowTip, w, ROPE); stick(F(mainU, mainTop - 0.6, 0), F(half - 0.2, st[N].deck + 0.25, 0), w, ROPE);
-      stick(F(mizU, mizTop - 0.2, 0), F(mainU, mainTop - 1.5, 0), w, ROPE); stick(F(mizU, mizTop - 0.3, 0), F(-half + 0.2, st[0].deck + 0.25, 0), w, ROPE);
-      for (const sd of [-1, 1]) for (const [mu, top, du] of [[mainU, mainTop - 1.0, [-0.6, 0.5]], [mizU, mizTop - 0.8, [-0.5, 0.4]]]) for (const d of du)
-        stick(F(mu, top, 0), F(mu + d, deckAt(mu + d) + 0.2, sd * (st[Math.round(((mu + d) / half + 1) * N / 2)].beam)), w, ROPE);
-      stick(bowTip, F(half - 0.1, st[N].keel + 0.6, 0), w, ROPE);  // the bobstay
-      const cradle = 0x6f6a62; for (const u of [-half * 0.5, 0, half * 0.45]) for (const sd of [-1, 1]) stick(F(u, g - 0.05, sd * B * 0.62), F(u, st[Math.round((u / half + 1) * N / 2)].keel + 0.5, sd * B * 0.36), 0.14, cradle);
-      const c = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)); c.polygon([[-half, -B / 2], [half, -B / 2], [half + 1, 0], [half, B / 2], [-half, B / 2]].map(([u, v]) => { const p = F(u, 0, v); return [p[0], p[2]]; })); }
-
-    // ---- the boardwalk: grey decking on a low frame, brown rails both sides, the history boards along it, bollards and the flagpole
-    { const W = E.walk, HALF = 0.85, DECK = 0x9a8f80, RAIL = 0x8c3f26;
-      for (let i = 1; i < W.length; i++) { const [ax, az] = W[i - 1], [bx, bz] = W[i], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, F = frame(ax, az, ux, uz);
-        const y = u => G(ax + ux * u, az + uz * u) + 0.32, e0 = i > 1 ? -HALF : 0, e1 = i < W.length - 1 ? HALF : 0;
-        for (let u = e0; u < L + e1 - 0.01; u += 1.2) { const u2 = Math.min(L + e1, u + 1.2); quad(F(u, y(u), -HALF), F(u2, y(u2), -HALF), F(u2, y(u2), HALF), F(u, y(u), HALF), DECK);
-          quad(F(u, y(u) - 0.3, -HALF), F(u2, y(u2) - 0.3, -HALF), F(u2, y(u2), -HALF), F(u, y(u), -HALF), 0x6b5d4c); quad(F(u, y(u) - 0.3, HALF), F(u2, y(u2) - 0.3, HALF), F(u2, y(u2), HALF), F(u, y(u), HALF), 0x6b5d4c); }
-        for (const sd of [-1, 1]) { if (i === 1 && sd > 0 && false) continue;
-          for (let u = e0; u <= L + e1 + 0.01; u += 1.8) box(F, u - 0.06, u + 0.06, sd * HALF - 0.06, sd * HALF + 0.06, y(u) - 0.05, y(u) + 1.02, RAIL);
-          for (const h of [0.5, 0.98]) { const u0 = e0, u1 = L + e1; stick(F(u0, y(u0) + h, sd * HALF), F(u1, y(u1) + h, sd * HALF), 0.09, RAIL); } } }
-      // the history boards: angled on two posts beside the walk, and the big one at the footpath
-      const board = (x, z, face, wd, ht, tilt = 0.55) => { const ux = Math.cos(face), uz = Math.sin(face), F = frame(x, z, ux, uz), g = G(x, z);
-        for (const s of [-1, 1]) stick(F(s * wd * 0.4, g, 0), F(s * wd * 0.4, g + 0.95, 0), 0.07, 0x6f7275);
-        const y0 = g + 0.85, y1 = y0 + ht * Math.sin(tilt + 0.5), back = ht * Math.cos(tilt + 0.5);
-        quad(F(-wd / 2, y0, 0), F(wd / 2, y0, 0), F(wd / 2, y1, back), F(-wd / 2, y1, back), 0x3e5f7d);
-        quad(F(-wd / 2 + 0.05, y0 + 0.012, -0.01), F(wd / 2 - 0.05, y0 + 0.012, -0.01), F(wd / 2 - 0.05, y1 - 0.01, back - 0.01), F(-wd / 2 + 0.05, y1 - 0.01, back - 0.01), 0xe9e2d2); };
-      board(108.6, -186.0, Math.PI / 2, 1.3, 0.75); board(108.8, -182.4, Math.PI / 2, 1.3, 0.75); board(111.6, -176.9, 0, 1.3, 0.75); board(115.4, -176.8, 0, 1.3, 0.75);
-      board(108.2, -190.6, 0.35, 1.6, 1.05, 0.7);
-      for (const [x, z] of [[111.6, -189.9], [113.2, -189.9], [114.8, -189.9], [116.4, -190.0], [118.0, -190.0], [108.6, -189.6]]) { const g = G(x, z); stick([x, g - 0.1, z], [x, g + 0.95, z], 0.2, 0x8c3f26); }
-      { const x = 108.9, z = -188.8, g = G(x, z); stick([x, g, z], [x, g + 8.2, z], 0.11, 0xf4f4f2); box(frame(x, z, 1, 0), -0.09, 0.09, -0.09, 0.09, g + 8.2, g + 8.33, 0xd8c070); } }
-
-    // ---- the yacht club's shed: brick on a stone footing, white weatherboard gables, its pennant on the roof
-    { const [x, z, a, L, D] = E.sgyc, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), hl = L / 2, hd = D / 2;
-      const base = Math.min(...[[-hl, -hd], [hl, -hd], [hl, hd], [-hl, hd]].map(([u, v]) => { const p = F(u, 0, v); return G(p[0], p[2]); })), top = Math.max(...[[-hl, -hd], [hl, -hd], [hl, hd], [-hl, hd]].map(([u, v]) => { const p = F(u, 0, v); return G(p[0], p[2]); }));
-      const YE = top + 2.75, YR = YE + 1.75, BRICK = 0x8b6c58, BRICK2 = 0x7d604f, STONE = 0x7a7166, WHITE = 0xeeeeea, ROOF = 0xb9bec0;
-      box(F, -hl, hl, -hd, hd, base - 0.3, top + 0.55, STONE);
-      box(F, -hl, hl, -hd, hd, top + 0.55, YE, BRICK);
-      for (let y = top + 0.8; y < YE - 0.1; y += 0.42) for (const sd of [-1, 1]) quad(F(-hl, y, sd * (hd + 0.005)), F(hl, y, sd * (hd + 0.005)), F(hl, y + 0.03, sd * (hd + 0.005)), F(-hl, y + 0.03, sd * (hd + 0.005)), BRICK2);
-      for (const s of [-1, 1]) { gableEnd(F, s * (hl + 0.004), hd, YE, YR, WHITE); box(F, s * hl - 0.03, s * hl + 0.03, -hd - 0.012, hd + 0.012, YE - 0.12, YE, WHITE); }
-      gableRoof(F, -hl, hl, hd + 0.45, YE - 0.2, YR, ROOF, 0xe0e0dc, 0.4);
-      for (const s of [-1, 1]) for (const v of [-1, 1]) stick(F(s * (hl + 0.4), YE - 0.22, v * (hd + 0.47)), F(s * (hl + 0.4), YR + 0.02, 0), 0.14, WHITE);
-      // barred windows on the road side and the club's door and notice board under the west gable
-      for (const u of [-2.6, 1.6]) { box(F, u - 0.65, u + 0.65, -hd - 0.05, -hd, top + 1.05, top + 2.15, 0xeeeeea); box(F, u - 0.55, u + 0.55, -hd - 0.07, -hd - 0.04, top + 1.12, top + 2.08, 0x52606a);
-        for (let k = -2; k <= 2; k++) box(F, u + k * 0.22 - 0.012, u + k * 0.22 + 0.012, -hd - 0.09, -hd - 0.07, top + 1.12, top + 2.08, 0xdddddd); }
-      box(F, -hl - 0.06, -hl, -0.4, 0.6, base, base + 2.1, 0x3f3b37); box(F, -hl - 0.06, -hl, -2.6, -1.2, top + 1.0, top + 2.0, 0xf2f2f0);
-      box(F, -1.2, 1.4, hd, hd + 3.2, base - 0.2, base + 2.3, BRICK);  // the lower annex behind
-      for (const sd of [-1, 1]) quad(F(-1.45 + 0 * sd, base + 2.25, hd), F(1.65, base + 2.25, hd), F(1.65, base + 2.0, hd + 3.45), F(-1.45, base + 2.0, hd + 3.45), 0xa8aeb1);
-      // the pennant: a long white triangle edged in blue, standing on the roof's road side, and SGYC on it in blue
-      { const slope = (YR - YE) / (hd + 0.45), v0 = -hd * 0.45, y0 = YE + (hd + 0.45 + v0) * slope + 0.05, u0 = hl - 0.9, PL = 3.4, PH = 1.0;
-        // (from the road, south of it, east is on the left: so the pole is at the east end, the pennant flies west and the letters run westward)
-        const pn = (u, h) => F(u0 - u, y0 + h, v0 - 0.02);
-        stick(F(u0, y0 - 0.3, v0), F(u0, y0 + PH + 0.1, v0), 0.07, 0x9aa1a5);
-        tri(pn(0, 0), pn(PL, PH / 2), pn(0, PH), 0x2b4ea8); tri(F(u0 - 0.12, y0 + 0.1, v0 - 0.035), F(u0 - PL + 0.5, y0 + PH / 2, v0 - 0.035), F(u0 - 0.12, y0 + PH - 0.1, v0 - 0.035), 0xf7f7f2);
-        // the letters in a little blocky type, 5 by 7: each a list of strokes [x0, y0, x1, y1] in cells, x to the right as you read it
-        const S5 = { S: [[0, 6, 4, 7], [0, 3, 1, 7], [0, 3, 4, 4], [3, 0, 4, 4], [0, 0, 4, 1]], G: [[0, 6, 4, 7], [0, 0, 1, 7], [0, 0, 4, 1], [3, 0, 4, 3], [2, 2, 4, 3]],
-          Y: [[0, 4, 1, 7], [3, 4, 4, 7], [0, 3, 4, 4], [1.5, 0, 2.5, 4]], C: [[0, 6, 4, 7], [0, 0, 1, 7], [0, 0, 4, 1]] };
-        const cell = 0.075, lh = 7 * cell, start = 0.28, baseH = y0 + PH / 2 - lh / 2;
-        [..."SGYC"].forEach((ch, i) => { for (const [a0, b0, a1, b1] of S5[ch]) { const uA = u0 - start - (i * 6 + a0) * cell, uB = u0 - start - (i * 6 + a1) * cell;
-          quad(F(uA, baseH + b0 * cell, v0 - 0.05), F(uB, baseH + b0 * cell, v0 - 0.05), F(uB, baseH + b1 * cell, v0 - 0.05), F(uA, baseH + b1 * cell, v0 - 0.05), 0x2b4ea8); } }); }
-      const c = (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)); c.polygon([[-hl, -hd], [hl, -hd], [hl, hd], [-hl, hd]].map(([u, v]) => { const p = F(u, 0, v); return [p[0], p[2]]; })); }
-
-    // ---- the Lions barbecue shelters in the Glade
+    // ---- the Lions barbecue shelter in the Glade
     const table = (F, u, v, g) => { const T2 = 0x6b4b30; box(F, u - 0.9, u + 0.9, v - 0.38, v + 0.38, g + 0.72, g + 0.77, T2);
       for (const s of [-1, 1]) { box(F, u - 0.9, u + 0.9, v + s * 0.62 - 0.14, v + s * 0.62 + 0.14, g + 0.42, g + 0.46, T2); for (const e of [-0.7, 0.7]) stick(F(u + e, g, v + s * 0.55), F(u + e, g + 0.75, v - s * 0.05), 0.07, T2); } };
     // a slab's floor: level with its highest corner (less a little, so the lawn meets it), and how far down its lowest goes
