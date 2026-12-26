@@ -5,8 +5,8 @@
 // What it looks like was looked at in photos on the resort's own site and drawn by hand, no picture of anyone's is in here: the charcoal band round the roof,
 // glass two storeys high to the sea, orange boards on the side you arrive at, the cabins' brown boards and red timber decks. Heights are by eye.
 // The rooms' windows on the inland side, and the insides, aren't known from any photo: plain. The car parks are inverloch-lots.mjs's.
-import { westKit, inside, rect, latLon } from "./west-kit.mjs?v=1";
-import * as sites from "./inverloch-racv-vans.mjs?v=1";  // (the caravan sites along its loop road)
+import { westKit, inside, rect, latLon } from "./west-kit.mjs?v=2";
+import * as sites from "./inverloch-racv-vans.mjs?v=2";  // (the caravan sites along its loop road)
 
 // u: metres along the front from its south corner, v: metres inland from the front
 const O = [-3791, 1363], U = [.81, -.587], N = [-.587, -.81];

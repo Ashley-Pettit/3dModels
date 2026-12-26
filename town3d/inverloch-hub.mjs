@@ -8,7 +8,7 @@
 // ones of ours, not copies. Not here: people, cameras, locks, phone numbers, the opening hours (lines stand for them), the bushfire sign and the defibrillator, which nobody should go looking for in a game.
 //
 // u: metres east along the fronts, v: south (towards A'Beckett Street), both from the visitor centre's south-west corner post; heights are over its floor.
-import { inside, clear } from "./inverloch-kit.mjs?v=11";
+import { inside, clear } from "./inverloch-kit.mjs?v=12";
 
 const TURN = 8.5 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [-195.93, -384.25];
 export const at = (u, v) => [O[0] + u * C - v * S, O[1] + u * S + v * C], uv = (x, z) => { const a = x - O[0], b = z - O[1]; return [a * C + b * S, b * C - a * S]; };

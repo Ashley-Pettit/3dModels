@@ -75,8 +75,11 @@ export function makeKerbs(plan, { road, ground }) {
   // No kerb inside this ring, [[x, z], ...]: somebody has moved the street's edge there and laid one of their own (outside the bakery: invCentreFootpaths)
   function leave(ring) {
     const within = (x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [p, q] = ring[j]; if ((b > z) !== (q > z) && x < (p - a) * (z - b) / (q - b) + a) c = !c; } return c; };
+    // (only what the ring's own box reaches: it's every kerb in town, at every 40 cm, for each ring, and nearly all of it is streets away. Looking at the lot made 1.5 GB of short lists as the town opened)
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const misses = (ax, az, bx, bz) => Math.max(ax, bx) < x0 || Math.min(ax, bx) > x1 || Math.max(az, bz) < z0 || Math.min(az, bz) > z1;
     for (const c of corners) if (within(c.x, c.z)) c.taken = true;
-    for (const r of runs) for (let i = 1; i < r.far.length; i++) { const L = r.far[i] - r.far[i - 1], n = Math.max(1, Math.ceil(L / .4)); for (let k = 0; k < n; k++) { const t = (k + .5) / n; if (within(r.p[i * 2 - 2] + (r.p[i * 2] - r.p[i * 2 - 2]) * t, r.p[i * 2 - 1] + (r.p[i * 2 + 1] - r.p[i * 2 - 1]) * t)) r.mine.push([r.far[i - 1] + L * k / n, r.far[i - 1] + L * (k + 1) / n]); } }
+    for (const r of runs) for (let i = 1; i < r.far.length; i++) { if (misses(r.p[i * 2 - 2], r.p[i * 2 - 1], r.p[i * 2], r.p[i * 2 + 1])) continue; const L = r.far[i] - r.far[i - 1], n = Math.max(1, Math.ceil(L / .4)); for (let k = 0; k < n; k++) { const t = (k + .5) / n; if (within(r.p[i * 2 - 2] + (r.p[i * 2] - r.p[i * 2 - 2]) * t, r.p[i * 2 - 1] + (r.p[i * 2 + 1] - r.p[i * 2 - 1]) * t)) r.mine.push([r.far[i - 1] + L * k / n, r.far[i - 1] + L * (k + 1) / n]); } }
   }
 
   // The corners' asphalt, as heights over the ground: each spot on a street is as high as the street, and the curve goes evenly from one to the other. Where a street

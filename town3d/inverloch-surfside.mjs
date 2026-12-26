@@ -10,7 +10,7 @@
 // Nothing older. None of those pictures are in here, nor the park's badge. Estimated: every height, the walls' colours but for the front row and the ones for sale, windows and doors, what the
 // children climb on, how high the trees are. The boom gates are drawn up, so you can drive in.
 // The lanes, the parking and the path along the street are town.json's (tools/inverloch/surfside_lanes.py). Built with the same kit as the places on Rod's list (inverloch-rods-list.mjs).
-import { inside, rect, toLine, latLon } from "./inverloch-kit.mjs?v=11";
+import { inside, rect, toLine, latLon } from "./inverloch-kit.mjs?v=12";
 
 const rad = a => a * Math.PI / 180, box4 = ([x, z, a, l, w]) => rect(x, z, rad(a), l, w);
 // ---- the sites: the number on the park's map; the middle of its roof; the way its front looks (degrees, east towards south); how long and how wide the roof is; what it is (g: a cabin with a

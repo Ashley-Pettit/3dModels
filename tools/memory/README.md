@@ -17,6 +17,8 @@ What to run when a phone closes Explore by itself, or before adding something bi
 The nearest thing to Ash's phone: real iPhone Safari on one of GitHub's Macs, weighed by Apple's own `footprint`, the graphics with it. It's on the branch `claude/ios-memory-moorooka`
 (`tools/memory/ios/weigh.mjs`, `.github/workflows/ios-memory.yml`). Put the commits to compare in `tools/memory/ios/params.json` on a branch called `claude/ios-memory-<anything>`, push, and read the job's log after about 15 minutes: `RESULT` lines, then
 what each process holds. It plays as Tom and sends nothing out: no notes, no players. It still isn't a phone: a Mac's graphics chip, and nothing else running.
+**It doesn't count pictures on the graphics chip**, only shapes: a Mac keeps them somewhere else, and a real phone does count them. Add up what's sent yourself (156 MB in Inverloch, 300 in Moorooka with the ground near you, on 26 December 2026). The copy of `weigh.mjs` on `claude/ios-memory-inverloch` can also open a town
+on a fixed level (`"modes": "high"`) and as another iPhone (`"extra": "older=after"`).
 
 **What it showed first:** a picture painted on a canvas is held three times over, twice by the page and once with the graphics, on top of the copy it's drawn from. 200 MB of signs came to 600.
 

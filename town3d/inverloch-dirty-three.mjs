@@ -6,7 +6,7 @@
 // The signs say what the real ones say in plain lettering, not the winery's own. No phone number, and nobody's car. The gates were shut that day; they stand open here so you can walk in.
 //
 // The estate's grid turned round: a, metres east of the middle of Cashin Street; b, metres north of a line 250 m down from Wonthaggi Road.
-import { clear, inside } from "./inverloch-kit.mjs?v=11";
+import { clear, inside } from "./inverloch-kit.mjs?v=12";
 
 export const P = (a, b) => [-1114.9 + .99138 * a - .13105 * (250 - b), -999.6 + .13105 * a + .99138 * (250 - b)];
 export const FENCE = 6.9, SHED = [14.6, 40.2, -11.45, -4.95], GATE = [-2.55, 1.65], NORTH = 3.25, SOUTH = -15.95, BACK = 46, POSTS = [17.3, 20.7, 23.9, 26.75, 30.95, 35.4, 40];

@@ -4,8 +4,8 @@
 // The block's sizes were worked out from three of his photos at once (their corners agree within 4 pixels), then brought to the state's aerial photo, which its roof fits within about 20 cm: it's 8.5 m
 // long. The paths, tables, barbecue and trees are where they are on that aerial. The land here falls 90 cm along the block and the real one stands on a level slab, so a piece of ground under it is made level
 // (SITES in tools/ground/inverloch/court_level.py, with the bowls club's). Not here: the cameras and their signs, the notices on the doors, and what's inside.
-import { inside, clear } from "./inverloch-kit.mjs?v=11";
-import { bits, patch } from "./inverloch-bits.mjs?v=2";
+import { inside, clear } from "./inverloch-kit.mjs?v=12";
+import { bits, patch } from "./inverloch-bits.mjs?v=3";
 
 // u: metres along the front from the car park's end; v: out from the row of doors towards the lawn (less than nothing back through the block)
 const A = [292.4, -169.5], U = [-.9593, .2823], N = [-.2823, -.9593];
