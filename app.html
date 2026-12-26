@@ -27860,6 +27860,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Front fences with bars in them", "378 homes and businesses have a tubular steel fence out the front, about 7 km of it, and each was two rails floating in mid-air. They have their bars and posts now, with a post either side of every gate and driveway. Here, 19 Errington Street", 233.8, -796.2, 2.595, -0.09],
     ["Tap a business from Sky view", "Press Sky view, come down over the shops and tap one, on its roof or its front: its card opens with its hours, phone number and the yellow button that suits it, such as a booking. Tap the road, or move off, and it goes. Here, Zeitoon", -71.68, -161.05, -1.051, 0],
     ["Book a haircut in real life", "Walk up to Kingz Barbershop and tap it: the yellow button goes straight to its booking page. The other businesses have one that suits them, such as order a coffee, a pizza or a cake, hire a car or get a dent fixed. One with no website rings instead", -105.50, -227.22, -0.982, 0.02],
     ["Tap an artwork from twice as far", "4 m now, where it was 2, for every painted box whose artist we credit. You're 3.6 m from Cooktown Orchid, by the crossing at 139 Beaudesert Road: tap it", -163.61, -280.08, 2.143, -0.2],
@@ -28141,7 +28142,7 @@ const handle = async (m, post) => {
   // house"): what makes a house recognisable from the street, from Street View (September 2026) and the satellite view, squared to its lot.
   // Its roof and wall colours and the right number of storeys are in MOO_STYLE (no memory at all); here, its front fence and its driveway,
   // each one flat panel (four corners, shared): a fence with a low wall under it is two, so at most three panels a house, under 0.5 KB.
-  // A tubular steel fence is its top and bottom rails, not pickets. All the houses are one piece.
+  // A tubular steel fence is its top and bottom rails, with its bars and posts in one see-through picture between them (FENCE_BARS). All the houses are one piece, and all the bars another.
   // N and S: the lot's front corners (the lot on your left walking from N to S); f: the fence: "s" solid (a wall, panels or a hedge) or
   // "t" tubular steel (its rails), its colour and height, and a low wall under it (colour, height); from: where along the front the fence starts;
   // d: the driveway: from and to along the front, how far in (metres); c: where the fence opens for the paving the ground draws
@@ -31723,11 +31724,19 @@ const handle = async (m, post) => {
     ]);
   }
 
+  // The bars of a tubular steel fence, a panel of them: a post, then a bar every 12 cm. White, so each fence's own colour goes over it, and see-through between. It's the same all
+  // the way up but for its foot, so it's only a few dots high. (An ImageData, not a canvas: a canvas forgets the colour of what's see-through, so a white fence would go dark from across the road.)
+  // Until 26 December 2026 these 378 fences were two rails in mid-air, with nothing between them and no posts
+  const FENCE_BARS = { panel: 2.4, post: 0.06, bar: 0.026, every: 0.12, W: 512, H: 8 };
+  const fenceBars = () => { const { panel, post, bar, every, W, H } = FENCE_BARS, px = new ImageData(W, H), n = Math.round(panel / every), cover = new Float32Array(W);
+    const add = (x0, x1) => { for (let i = Math.floor(x0); i < x1; i++) cover[i] = Math.min(1, cover[i] + Math.max(0, Math.min(i + 1, x1) - Math.max(i, x0))); }, k = W / panel;
+    for (let i = 1; i < n; i++) { const x = post / 2 + i * every; add((x - bar / 2) * k, (x + bar / 2) * k); } const bars = cover.slice(); cover.fill(0); add(0, post * k);
+    for (let i = 0; i < W * H; i++) { px.data[i * 4] = px.data[i * 4 + 1] = px.data[i * 4 + 2] = 255; px.data[i * 4 + 3] = Math.round(Math.min(1, cover[i % W] + (i < W * (H - 1) ? bars[i % W] : 0)) * 255); } return px; };  // (only the posts go down to the ground)
   function townHousesLite(T, m) {
     if (!m.addParts || !m.groundAt) return;
     const fronts = []; let mesh = null, key = null;
     const build = gone => { const k = JSON.stringify(gone); if (k === key) return; key = k; const first = !fronts.length;
-    const parts = { s: { P: [], C: [], I: [] } };
+    const parts = { s: { P: [], C: [], I: [] } }, bars = { P: [], C: [], I: [], U: [] };
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
     const quad = (Q, A, B, C, D, col) => { const k = Q.P.length / 3; for (const q of [A, B, C, D]) { Q.P.push(q[0], q[1], q[2]); Q.C.push(col[0], col[1], col[2]); } Q.I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
     for (const H of MOO_LITE) { if (H.strip && globalThis.anOwnStrip) continue;
@@ -31742,9 +31751,14 @@ const handle = async (m, post) => {
         if (B > at + 0.2) runs.push([at, B]);
         for (const [a0, a1] of runs) { const ga = g(a0, 0.25), gb = g(a1, 0.25);
           if (bcol) { const top = kind === "t" ? bh : Math.min(bh, h); quad(parts.s, pt(a0, w, ga - 0.3), pt(a1, w, gb - 0.3), pt(a1, w, gb + top), pt(a0, w, ga + top), lin(bcol)); }  // (stopping where a band along its top starts: both on the same spot flickered)
-          if (kind === "t") {  // tubular steel: its top rail, and its bottom rail where there's no wall under it (a see-through panel didn't draw)
+          if (kind === "t") {  // tubular steel: its top rail, its bottom rail where there's no wall under it, and the bars and posts between
             quad(parts.s, pt(a0, w, ga + h - 0.07), pt(a1, w, gb + h - 0.07), pt(a1, w, gb + h), pt(a0, w, ga + h), lin(col));
-            if (!bcol) quad(parts.s, pt(a0, w, ga + 0.08), pt(a1, w, gb + 0.08), pt(a1, w, gb + 0.15), pt(a0, w, ga + 0.15), lin(col)); }
+            if (!bcol) quad(parts.s, pt(a0, w, ga + 0.08), pt(a1, w, gb + 0.08), pt(a1, w, gb + 0.15), pt(a0, w, ga + 0.15), lin(col));
+            // (from the wall or the ground up to the top rail, a centimetre behind them. The picture starts with a post, and as many whole panels are fitted in as sit nearest to their own
+            // length, with a post to finish on, so there's one each side of every gateway)
+            const { panel, post } = FENCE_BARS, u1 = Math.max(1, Math.round((a1 - a0) / panel)) + post / panel, lo = bcol ? bh : 0, W = w - 0.01, c = lin(col), k = bars.P.length / 3;
+            for (const [a, y, u, v] of [[a0, ga + lo, 0, 0], [a1, gb + lo, u1, 0], [a1, gb + h - 0.02, u1, 1], [a0, ga + h - 0.02, 0, 1]]) { bars.P.push(...pt(a, W, y)); bars.C.push(c[0], c[1], c[2]); bars.U.push(u, v); }
+            bars.I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
           else quad(parts.s, pt(a0, w, ga + lo), pt(a1, w, gb + lo), pt(a1, w, gb + h), pt(a0, w, ga + h), lin(col)); } } }
       if (H.d && H.d[2]) { const [a0, a1] = H.d, dd = Math.abs(H.d[2]), q = (a, d) => pt(a, d, g(a, d) + 0.06); quad(parts.s, q(a0, 0), q(a1, 0), q(a1, dd), q(a0, dd), lin("#b9b5ac")); }  // the drive's slab (depth 0: none)
       // a business's forecourt or car park: a flat surface (a0..a1 along the front, d0..d1 in from it)
@@ -31752,7 +31766,9 @@ const handle = async (m, post) => {
     }
     const I = new BS.B.THREE.Matrix4().elements, out = [];
     for (const [k, Q] of Object.entries(parts)) if (Q.I.length) out.push({ positions: new Float32Array(Q.P), colors: new Float32Array(Q.C), indices: Q.I, matrix: I, color: [1, 1, 1], roughness: 0.85, doubleSide: true, flatShading: true });
-    const old = mesh; mesh = out.length ? m.addParts(T.settle?.(out, true) ?? out) : null; try { old?.remove?.(); } catch {} };  // (settle, moorooka-tidy.mjs: the lawn came up through the middle of the drives and forecourts)
+    const all = T.settle?.(out, true) ?? out;  // (settle, moorooka-tidy.mjs: the lawn came up through the middle of the drives and forecourts)
+    if (bars.I.length) all.push({ positions: new Float32Array(bars.P), colors: new Float32Array(bars.C), uvs: new Float32Array(bars.U), indices: bars.I, matrix: I, color: [1, 1, 1], map: fenceBars(), opacity: 0.99, roughness: 0.75, doubleSide: true, flatShading: true });
+    const old = mesh; mesh = all.length ? m.addParts(all) : null; try { old?.remove?.(); } catch {} };
     build(T.liteGone || []);
     T.housesLite = { fronts, set: build, relay: () => { key = null; build(T.liteGone || []); } };
   }
