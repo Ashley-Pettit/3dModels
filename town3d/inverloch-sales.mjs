@@ -153,6 +153,10 @@ export const pins = (sales, y0, r) => { const positions = [], colors = [], tops 
       add(top, s.x, t, s.z, s.x + a * q, t, s.z + b * q, s.x + c * q, t, s.z + d * q); } });
   return { positions: new Float32Array(positions), colors: new Float32Array(colors), tops, H }; };
 
+// a home's pin as a picture, for a button or a line of words: the same colours as the ones in the town
+export const pinIcon = s => { const L = look(s), v = document.createElementNS("http://www.w3.org/2000/svg", "svg"), add = (tag, o) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in o) e.setAttribute(k, o[k]); v.append(e); }; v.setAttribute("viewBox", "0 0 24 31"); v.setAttribute("aria-hidden", "true");
+  add("path", { d: "M2.6 15 12 30.4 21.4 15z", fill: L.side }); add("circle", { cx: 12, cy: 11.5, r: 10.9, fill: L.ring, stroke: "rgba(16,24,32,.35)", "stroke-width": .8 }); add("circle", { cx: 12, cy: 11.5, r: 8.2, fill: L.pin || L.c }); return v; };
+
 const CSS = `
 .bs-sale { position: absolute; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(340px, calc(100% - 24px)); box-sizing: border-box; padding: 12px 14px 14px; border-radius: 16px; background: rgba(18, 24, 32, 0.95); color: #fff; pointer-events: auto; font: 500 0.92rem/1.35 var(--ui, system-ui, sans-serif); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
 .bs-sale[hidden] { display: none; }
@@ -246,13 +250,13 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
     if (!q || off(q.s) > CLOSE) { P.close(); return false; } P.open(q.s); return true; };
 
   // ---- the pins, from above. Made when you're up there with the layer on, again when you've gone much higher or lower, and never under a thumb
-  let parts = null, size = 0, tops = [];
+  let parts = null, size = 0, tops = [], laid = [], over = null; P.only = null;  // (laid: whose pins those are. only: one agency's, and nobody else's: P.just)
   const drop = () => { if (parts) { parts.remove(); parts = null; } size = 0; }, up = () => { const c = m.getCamera?.(); return c && c.x != null ? c.y - m.groundAt(c.x, c.z) : 0; };
   const lay = () => { const h = up(); if (!P.on || h < ABOVE * (parts ? .85 : 1)) { drop(); return; } const r = Math.max(2.2, Math.min(100, h * .026)); if (parts && r < size * STEP && r > size / STEP) return;
-    drop(); size = r; const g = pins(list, y0, r); tops = g.tops; parts = m.addParts([{ positions: g.positions, colors: g.colors, unlit: true, doubleSide: true, matrix: I4 }]); };
+    drop(); size = r; const who = list.map((s, i) => [s, y0[i]]).filter(q => !P.only || q[0].agency === P.only), g = pins(who.map(q => q[0]), who.map(q => q[1]), r); laid = who.map(q => q[0]); tops = g.tops; parts = m.addParts([{ positions: g.positions, colors: g.colors, unlit: true, doubleSide: true, matrix: I4 }]); };
   // which pin is at a spot on the screen: the nearest whose top is within a fingertip of it
   P.pinAt = (sx, sy) => { const c = parts && m.getCamera?.(); if (!c || c.yaw == null) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch); let best = null;
-    list.forEach((s, i) => { const vx = s.x - c.x, vy = tops[i] - c.y, vz = s.z - c.z, x1 = cs * vx - sn * vz, z1 = sn * vx + cs * vz, z2 = -sp * vy + cp * z1; if (z2 > -.5) return;
+    laid.forEach((s, i) => { const vx = s.x - c.x, vy = tops[i] - c.y, vz = s.z - c.z, x1 = cs * vx - sn * vz, z1 = sn * vx + cs * vz, z2 = -sp * vy + cp * z1; if (z2 > -.5) return;
       const px = b.left + (x1 / -z2 / (t * W / H) + 1) / 2 * W, py = b.top + (1 - (cp * vy + sp * z1) / -z2 / t) / 2 * H, d = Math.hypot(px - sx, py - sy), near = Math.max(20, size / -z2 / t * H / 2); if (d < near && (!best || d < best.d)) best = { s, d }; });
     return best?.s || null; };
   // (listened for only while the layer is on and you're in Free view, passively: they can never hold a thumb up. One short tap with nothing else down)
@@ -260,15 +264,23 @@ export function installSales(T, m, file, { root, canvas, fly, free, toast, examp
   const pd = e => { if (mine(e.target) && !quiet()) downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), n: downs.size }); else downs.delete(e.pointerId); }, pc = e => downs.delete(e.pointerId);
   const pu = e => { const d = downs.get(e.pointerId); downs.delete(e.pointerId); if (!d || d.n || downs.size || quiet() || performance.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; const s = P.pinAt(e.clientX, e.clientY), sign = s || held() ? null : P.boardAt(e.clientX, e.clientY); if (s) P.open(s); else if (sign) { P.open(sign); P.board = true; } else P.close(); };
   const listen = yes => { const o = { capture: true, passive: true }, f = yes ? addEventListener : removeEventListener; f("pointerdown", pd, o); f("pointerup", pu, o); f("pointercancel", pc, o); downs.clear(); };
-  P.show = want => { if (P.dead || want === P.on) return; P.on = want; listen(want); if (!want) { drop(); return; } if (T.walk) { free?.(); } toast?.(`${list.length} properties for sale. ${ours ? "The pink pins show from above" : "The pins show from above, each in its agent's colour"}: tap one for its listing.`); };
+  // one agency's homes and nobody else's, for a real estate office's card (inverloch-agent-homes.mjs). Gives where they are. It ends with its x (P.just()), On foot, or For sale in Layers, and the pins
+  // go back to how they were. done: told when it does
+  const everyone = () => { if (!P.only) return P.on; const { was, done } = over; P.only = over = null; drop(); done?.(); return was; };
+  P.just = (agency, done) => { const was = everyone(); if (P.dead || !agency) { if (!was) P.show(false); return []; } P.only = agency; over = { was, done }; if (!P.on) { P.on = true; listen(true); } drop(); lay(); return list.flatMap((s, i) => s.agency === agency ? [[s.x, y0[i], s.z]] : []); };
+  P.show = want => { if (P.dead || (want === P.on && !P.only)) return; everyone(); if (want !== P.on) { P.on = want; listen(want); } if (!want) { drop(); return; } if (T.walk) { free?.(); } toast?.(`${list.length} properties for sale. ${ours ? "The pink pins show from above" : "The pins show from above, each in its agent's colour"}: tap one for its listing.`); };
   // the line for it in Layers (services.mjs, ctx.more)
   const [w1, w2] = ours ? ["A pink pin on the", ""] : ["A pin on the", `, in its agent's colour: ${key(list)}`];
-  P.layer = { id: "sale", name: "For sale", what: `${w1} ${list.length} properties listed for sale, seen from above${w2}. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: ours ? "#ff4fa3" : `conic-gradient(${looksIn(list).slice(0, 4).map((L, i) => `${L.c} ${i * 90}deg ${i * 90 + 90}deg`).join(", ")})`, on: () => P.on, toggle: () => P.show(!P.on) };
+  P.layer = { id: "sale", name: "For sale", what: `${w1} ${list.length} properties listed for sale, seen from above${w2}. Tap one for its listing. Checked ${when(file.checked)}.`, head: "Property", colour: ours ? "#ff4fa3" : `conic-gradient(${looksIn(list).slice(0, 4).map((L, i) => `${L.c} ${i * 90}deg ${i * 90 + 90}deg`).join(", ")})`, on: () => P.on && !P.only, toggle: () => P.show(!P.on || !!P.only) };
+  // what a real estate agent's card asks (inverloch-shops.mjs): the question, how many homes of theirs are on the list, and the way to see them from above, fetched when it's pressed. null: not an agent
+  let missed = 0; P.homesOf = shop => { if (!/real estate/i.test(shop.k || "")) return null; const name = shop.sells || shop.n, theirs = list.filter(s => s.agency === name), n = theirs.length, on = when(file.checked), pin = () => pinIcon(theirs[0]);
+    return { name, n, ask: `What houses is ${name} selling in ${town}?`, note: `${n} for sale. See ${n === 1 ? "it" : "them"} from Sky view.`, none: `No houses for sale in ${town} on our list, as of ${on}.`, pin,
+      load: () => import("./inverloch-agent-homes.mjs?v=1" + (missed ? "&again=" + missed : "")).then(M => () => M.showAgent({ T, m, S: P, name, on, pin, root, canvas, fly }), error => { missed++; throw error; }) }; };
 
   let last = 0;  // (four times a second, and never under a thumb)
-  P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(true); else if (P.sale && P.board && !T.walk && away(P.sale) > FREE + 6) P.close(true); };
+  P.frame = () => { P.houses?.frame(); const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.only && T.walk) P.just(); if (P.on || parts) lay(); if (P.sale && T.walk && (!foot() || off(P.sale) > CLOSE + 4)) P.close(true); else if (P.sale && P.board && !T.walk && away(P.sale) > FREE + 6) P.close(true); };
   // a computer has changed to its sharper town: in Moorooka the ground's up to 30 cm different there, so the boards and pins go on that. Nothing's touched where it's the same (Inverloch, and any phone)
   P.swapped = () => { if (P.dead) return; const now = list.map(s => m.groundAt(s.x, s.z)); if (now.every((y, i) => Math.abs(y - y0[i]) < .02)) return; y0.splice(0, y0.length, ...now); stood?.remove?.(); stood = stand(); if (parts) { drop(); lay(); } };
-  P.dispose = () => { P.dead = true; clearTimeout(P.wait); P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
+  P.dispose = () => { P.dead = true; over?.done?.(); clearTimeout(P.wait); P.houses?.dispose(); if (P.on) listen(false); parts = null; card.remove(); style.remove(); };
   return P;
 }
