@@ -7399,33 +7399,23 @@ Tests: `tools/test-inverloch-prime-signs.mjs`.
 
 ## Inverloch: talk to Linda (26 December 2026)
 
-Ash: "I want to be able to talk to Linda, she should provide factual information about buneroung wildlife. She should not give contact details other than a website".
+Ash: "I want to be able to talk to Linda", then, once it was live, "more generic information like call wildlife vic if you find hurt animals": an answer about one kind of animal could be wrong out of context.
 
-- **Tap her** within 11 m (`NEAR`) and she stops, turns to you and asks what you'd like to know; from further off a tap walks you up to her, she waits for you, and the chat starts when you get there. There are sixteen questions, each with a short answer and where it's from. The view turns to her, and on a phone tips down a
-  little, so she's in the space over the card; it's put back when you've finished.
-- **Three files.** `inverloch-linda.mjs` comes with the town: the taps, and an empty card with a spinner. `inverloch-linda-says.mjs` is what she knows, fetched the first time you talk to her. `inverloch-wildlife.mjs` is Linda herself: `T.wildlife.hold(true)` stops her
+- **Tap her** within 11 m (`NEAR`) and she stops, turns to you and says to call Wildlife Victoria if you find a hurt animal; from further off a tap walks you up to her, she waits for you, and the chat starts when you get there. The view turns to her, and on a phone tips down
+  a little, so she's in the space over the card; it's put back when you've finished.
+- **Three files.** `inverloch-linda.mjs` comes with the town: the taps, and an empty card with a spinner. `inverloch-linda-says.mjs` is what she says, fetched the first time you talk to her. `inverloch-wildlife.mjs` is Linda herself: `T.wildlife.hold(true)` stops her
   (`standing`, a pose with both feet down, eased in and out by `between`) and `hold(false)` sends her on her way. Only you see her stop. She goes on from where she'd got to, a third quicker, till she's back where everyone else sees her.
-- **What she can say:** only what's on the pages below, read on 26 December 2026, in our own words. She gives Bunurong Wildlife Care's website and no other way to get in touch: no phone numbers, emails or addresses, and where a fact is from is a name, not a link. A test
-  checks that, and that each question is in this list. She speaks for Bunurong Wildlife Care there, so don't have her say anything about herself.
+- **What she can say: general tips only.** Who to call, and what's right whatever you've found. No facts about an animal, no numbers, and nothing you'd do for some animals and not others. She had sixteen answers about wombats, plovers and the rest for an hour; don't bring them
+  back or add to these without asking Ash. A test checks for animals' names and numbers.
+- **A website is the only way she gives to get in touch** (Ash: "She should not give contact details other than a website"): Wildlife Victoria's emergency page, which has their number at the top, and Bunurong Wildlife Care's. No phone numbers, emails or addresses. A test checks
+  that too.
 
-| What you can ask | Where the answer's from |
-|---|---|
-| What do I do if I find a hurt animal? | <https://bunurongwildlifecare.au/> |
-| What does Bunurong Wildlife Care do? | <https://bunurongwildlifecare.au/> |
-| Which birds nest on the beach? | <https://www.environment.vic.gov.au/conserving-threatened-species/threatened-species-fact-sheets/hooded-plover>, <https://www.vic.gov.au/more-hooded-plover-parents-become-empty-nesters> (fewer than 600, May 2025), and Bass Coast's [Hooded Plover Strategy](https://www.basscoast.vic.gov.au/files/assets/public/v/1/living-in-bass-coast/documents/natural-environment/hooded-plover-strategy-2016.pdf) |
-| How long does a wombat stay with its mum? | <https://bunurongwildlifecare.au/>, <https://wildlifevictoria.org.au/learn/native-species-post/wombat> |
-| How much does a koala sleep? | <https://www.wildlife.vic.gov.au/__data/assets/pdf_file/0027/92439/Koala.pdf> |
-| Has an animal ever come back to see you? | <https://bunurongwildlifecare.au/trilby/> |
-| How do you look after a joey? | <https://bunurongwildlifecare.au/> |
-| Do echidnas really lay eggs? | <https://wildlifevictoria.org.au/learn/native-species-post/echidnas>, <https://www.environment.nsw.gov.au/topics/animals-and-plants/native-animals/native-animal-facts/land-mammals/echidnas> |
-| What do ringtail possums eat? | [A guide to the mammals](https://vnpa.org.au/wp-content/uploads/2017/02/Wombat-State-Forest-A-guide-to-the-mammals-Caught-on-Camera.pdf), Victorian National Parks Association |
-| What's in the rock pools? | <https://www.parks.vic.gov.au/places-to-see/parks/bunurong-marine-national-park> and Parks Victoria's natural values summary and visitor guide for it. (That a blue-ringed octopus's bite can kill isn't on those pages, but it's well known) |
-| What lives out at Eagles Nest? | the same park's page and visitor guide |
-| Can you see whales from here? | the same park's page and natural values summary |
-| Which birds come from furthest away? | <https://www.basscoast.vic.gov.au/Living-in-Bass-Coast/Natural-Environment/Creating-Habitat-Protecting-Biodiversity/Wildlife> |
-| What can drivers do to help? | <https://bunurongwildlifecare.au/signs/>, and Wildlife Victoria's pages on wombats and echidnas |
-| What if I find a sick or dead bird? | <https://bunurongwildlifecare.au/h5-avian-influenza/> |
-| How do I get in touch, or help out? | <https://bunurongwildlifecare.au/> |
+| What you can ask | What she says | In line with |
+|---|---|---|
+| What if I find a hurt animal? (she starts with this) | If you find a sick or hurt wild animal, call Wildlife Victoria. The number's on their website, and they'll tell you what to do. | <https://wildlifevictoria.org.au/report-a-wildlife-emergency/> |
+| Should I pick up a hurt animal? | Call Wildlife Victoria first, and do what they say. Until then, stay back, keep pets away, and don't give it food or water. | <https://www.wildlife.vic.gov.au/__data/assets/pdf_file/0031/710878/Living-with-Wildlife-Sick-or-Injured-Wildlife.pdf> |
+| How can I help wildlife? | Slow down on the road, keep your dog on a lead, and put your rubbish in a bin. Watch wild animals from a distance, and don't feed them. | <https://wildlifevictoria.org.au/learn/cause-of-injury-post/driving-and-wildlife/>, <https://www.wildlife.vic.gov.au/protecting-wildlife/protecting-wildlife> |
+| Where can I find out more? | Bunurong Wildlife Care's website is a good place to start. | <https://bunurongwildlifecare.au/> |
 
 Tests: `tools/test-inverloch-linda.mjs`, and `tools/test-inverloch-wildlife.mjs` for how she stops.
 

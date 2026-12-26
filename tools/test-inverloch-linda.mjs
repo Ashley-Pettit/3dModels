@@ -7,17 +7,18 @@ class El { constructor(tag) { this.tag = tag; this.kids = []; this.at = {}; this
   get textContent() { return this.text ?? this.kids.map(k => typeof k === "string" ? k : k.textContent).join(" "); } set textContent(v) { this.text = v; } getBoundingClientRect() { return { left: 0, top: 0, width: 390, height: 844 }; } all(cls) { return this.kids.flatMap(k => k instanceof El ? [...((k.className || "").split(" ").includes(cls) ? [k] : []), ...k.all(cls)] : []); } }
 globalThis.document = { createElement: t => new El(t), head: new El("head") }; const click = e => e.on.click({ stopPropagation() {} });
 const L = await import("../town3d/inverloch-linda.mjs"), S = await import("../town3d/inverloch-linda-says.mjs"), read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), shell = read("town3d/inverloch-linda.mjs"), says = read("town3d/inverloch-linda-says.mjs"), notes = read("town3d/README.md");
-const words = [S.HELLO, ...S.TOPICS.flatMap(t => [t.q, ...t.a, ...t.from])];
+const words = [S.HELLO, ...S.TOPICS.flatMap(t => [t.q, t.a])];
 
-test("the only way she gives to get in touch is the website", () => {
-  for (const w of words) { assert.ok(!/\d[\d ()-]{5,}\d/.test(w), `a number to ring: ${w}`); assert.ok(!/@|\b(phone|call|ring|text|email|e-mail|sms|facebook|instagram|post box|po box)\b/i.test(w), w); assert.ok(!/\b(street|parade|avenue|road) \d|\b\d+ [A-Z]\w+ (Street|Road|Parade|Avenue|Court|Drive)\b/.test(w), `an address: ${w}`); assert.ok(!/https?:|www\./.test(w), w); }
-  const links = [...new Set([...says.matchAll(/https?:\/\/[^"'`\s)]+/g)].map(m => m[0]))]; assert.deepEqual(links, ["https://bunurongwildlifecare.au/"]); assert.ok(!/tel:|mailto:|sms:/.test(says + shell)); assert.ok(!/https?:/.test(shell.replace(/^\/\/.*$/gm, "")));
-  for (const t of S.TOPICS) if (t.site != null) assert.match(t.site, /^([a-z0-9-]+\/)?$/); assert.ok(S.TOPICS.some(t => /hurt/.test(t.q) && t.site === "emergency/"));
+test("a website is the only way she gives to get in touch: Wildlife Victoria's emergency page, and Bunurong Wildlife Care's", () => {
+  for (const w of words) assert.ok(!/@|https?:|www\.|\.(com|org|net|au)\b|\b(email|e-mail|sms|facebook|instagram|post box|po box)\b/i.test(w), w);
+  const links = [...new Set([...says.matchAll(/https?:\/\/[^"'`\s)]+/g)].map(m => m[0]))]; assert.deepEqual(links, ["https://wildlifevictoria.org.au/report-a-wildlife-emergency/", "https://bunurongwildlifecare.au/"]); for (const [name, url] of Object.values(S.SITES)) assert.equal(new URL(url).host, name);
+  assert.ok(!/tel:|mailto:|sms:/.test(says + shell)); assert.ok(!/https?:/.test(shell.replace(/^\/\/.*$/gm, "")));
 });
-test("every answer is short, says where it's from, and is in the notes with the page it came off", () => {
-  assert.ok(S.TOPICS.length >= 14); assert.equal(new Set(S.TOPICS.map(t => t.q)).size, S.TOPICS.length); const part = notes.slice(notes.indexOf("## Inverloch: talk to Linda"), notes.indexOf("\n## ", notes.indexOf("## Inverloch: talk to Linda") + 5));
-  for (const t of S.TOPICS) { assert.match(t.q, /^[A-Z].*\?$/); assert.ok(t.q.length < 50, t.q); assert.ok(t.a.length >= 1 && t.a.length <= 2 && t.a.every(p => p.length > 40 && p.length < 240 && /[.]$/.test(p)), t.q); assert.ok(t.from.length >= 1); assert.ok(part.includes(t.q), `not in the notes: ${t.q}`); for (const w of [t.q, ...t.a]) assert.ok(!/[\u2013\u2014]/.test(w), w); }
-  assert.ok((part.match(/https:\/\//g) || []).length >= 10);
+test("she gives general tips only: nothing about one kind of animal and no numbers, and what she says is in the notes word for word", () => {
+  assert.ok(S.TOPICS.length >= 3 && S.TOPICS.length <= 6); assert.equal(new Set(S.TOPICS.map(t => t.q)).size, S.TOPICS.length); const part = notes.slice(notes.indexOf("## Inverloch: talk to Linda"), notes.indexOf("\n## ", notes.indexOf("## Inverloch: talk to Linda") + 5));
+  for (const w of words) { assert.ok(!/\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|dozen|hundred|thousand)\b/i.test(w), `a number: ${w}`); assert.ok(!/plover|bird|wombat|koala|kangaroo|wallab|joey|echidna|possum|bat|snake|lizard|turtle|frog|shark|octopus|whale|dolphin|seal|penguin|swan|duck|magpie|godwit|stint/i.test(w), `one kind of animal: ${w}`); assert.ok(!/[\u2013\u2014]/.test(w), w); }
+  for (const t of S.TOPICS) { assert.match(t.q, /^[A-Z].*\?$/); assert.ok(t.a.length > 30 && t.a.length < 170 && /[.]$/.test(t.a), t.a); assert.ok(part.includes(t.q) && part.includes(t.a), `not in the notes: ${t.q}`); assert.ok(t.site == null || S.SITES[t.site]); }
+  assert.match(S.TOPICS[0].a, /hurt wild animal, call Wildlife Victoria/); assert.equal(S.TOPICS[0].site, "wv");
 });
 test("a tap lands on her, not past her, behind you or over a wall", () => {
   const eye = { x: 0, y: 2.2, z: 0 }, at = [0, 0, -6], to = (x, y, z) => { const v = [x - eye.x, y - eye.y, z - eye.z], l = Math.hypot(...v); return v.map(k => k / l); };
@@ -26,11 +27,11 @@ test("a tap lands on her, not past her, behind you or over a wall", () => {
 const town = (says, far = 5) => { const her = { x: 0, z: -far }, held = [], T = { walk: true, wildlife: { at: () => her, high: () => 0, hold: v => held.push(v), tag: new El("div") } }, F = { pos: { x: 0, y: 2.2, z: 0 }, yaw: .3, pitch: 0, joys: [{ held: () => false }] }, m = { getCamera: () => ({ x: 0, y: 2.2, z: 0, yaw: 0, pitch: 0 }), fov: () => 60 }, root = new El("div"), P = L.installLinda(T, m, { root, canvas: new El("canvas"), fly: () => F, touch: true, says }); return { T, F, P, root, held, her, card: root.kids[0] }; };
 const now = performance.now; let ahead = 0; performance.now = () => now.call(performance) + ahead; const settle = () => new Promise(r => setTimeout(r, 0)), centre = [195, 422 + 731 * (1.2 / 5)];
 
-test("tap her and she stops, with a spinner till what she knows has come; ask, and she answers; and off she goes when you're done", async () => {
+test("tap her and she stops, with a spinner till what she says has come, then says who to call; ask, and she answers; and off she goes when you're done", async () => {
   let come; const { P, card, held, T, F } = town(() => new Promise(r => { come = r; })); assert.ok(card.hidden); assert.equal(T.wildlife.tag.dataset.say, "Tap to talk"); assert.equal(P.tapAt(10, 60), false); assert.equal(P.tapAt(...centre), true); assert.ok(!card.hidden && P.on); assert.deepEqual(held, [true]); assert.equal(card.all("wait").length, 1); assert.equal(T.wildlife.tag.dataset.say, undefined); assert.ok(card.inert, "the tap that opened it can't press it");
-  assert.ok(Math.abs(F.faceTo.turn + .3) < 1e-9, "you turn to her"); assert.ok(P.tilt < -.25 && P.tilt > -.7, "and look down a little, so she's over the card"); come(S); await settle(); assert.equal(card.all("wait").length, 0); assert.ok(card.textContent.includes(S.HELLO)); assert.equal(card.all("ask").length, S.TOPICS.length);
-  const hurt = S.TOPICS.find(t => /hurt/.test(t.q)); click(card.all("ask").find(b => b.textContent === hurt.q)); assert.ok(hurt.a.every(p => card.textContent.includes(p))); assert.equal(card.all("site")[0].href, "https://bunurongwildlifecare.au/emergency/"); assert.match(card.all("frm")[0].textContent, /^From Bunurong Wildlife Care, checked \d+ \w+ \d{4}\.$/); assert.equal(card.all("ask").length, S.TOPICS.length - 1);
-  const koala = S.TOPICS.find(t => /koala/.test(t.q)); click(card.all("ask").find(b => b.textContent === koala.q)); assert.equal(card.all("site").length, 0); assert.ok(card.all("ask").find(b => b.textContent === hurt.q).className.includes("asked"));
+  assert.ok(Math.abs(F.faceTo.turn + .3) < 1e-9, "you turn to her"); assert.ok(P.tilt < -.25 && P.tilt > -.7, "and look down a little, so she's over the card"); come(S); await settle(); assert.equal(card.all("wait").length, 0);
+  const [hurt, pick, help, more] = S.TOPICS, asks = () => card.all("ask").map(b => b.textContent), press = t => click(card.all("ask").find(b => b.textContent === t.q)); assert.ok(card.textContent.includes(`${S.HELLO} ${hurt.a}`)); assert.equal(card.all("site")[0].href, "https://wildlifevictoria.org.au/report-a-wildlife-emergency/"); assert.equal(card.all("site")[0].textContent, "Go to wildlifevictoria.org.au"); assert.deepEqual(asks(), [pick.q, help.q, more.q]);
+  press(help); assert.ok(card.textContent.includes(help.a) && !card.textContent.includes(S.HELLO)); assert.equal(card.all("site").length, 0); assert.deepEqual(asks(), [hurt.q, pick.q, more.q], "who to call is always there to ask"); press(more); assert.equal(card.all("site")[0].href, "https://bunurongwildlifecare.au/"); press(hurt); assert.ok(card.textContent.includes(hurt.a)); assert.equal(card.all("site")[0].href, "https://wildlifevictoria.org.au/report-a-wildlife-emergency/");
   // the view tips down over the next moment, and back when she's done with you
   for (let i = 0; i < 60; i++) { ahead += 30; P.frame(); } const low = F.pitch; assert.ok(low < -.2); assert.equal(P.close(), true); assert.deepEqual(held, [true, false]); assert.equal(T.wildlife.tag.dataset.say, "Tap to talk"); assert.equal(P.close(), false); for (let i = 0; i < 60; i++) { ahead += 30; P.frame(); } assert.ok(Math.abs(F.pitch) < .02);
 });
@@ -49,9 +50,9 @@ test("from further off a tap walks you up to her, she waits, and the chat starts
 test("it says so if it can't load, and asks afresh when you try again", async () => {
   const tried = [], { card, P } = town(async n => { tried.push(n); if (!n) throw new Error("offline"); return S; }), warn = console.warn; console.warn = () => {}; try { P.open(); await settle(); await settle(); assert.match(card.textContent, /didn't load/); click(card.all("again")[0]); await settle(); await settle(); } finally { console.warn = warn; } assert.deepEqual(tried, [0, 1]); assert.ok(card.textContent.includes(S.HELLO));
 });
-test("what she knows is fetched when you first ask, and the page has her on every kind of tap", () => {
+test("what she says is fetched when you first talk to her, and the page has her on every kind of tap", () => {
   assert.ok(!app.includes("inverloch-linda-says")); assert.match(shell, /says = n => import\("\.\/inverloch-linda-says\.mjs\?v=\d+" \+ \(n \? "&again=" \+ n : ""\)\)/); for (const src of [shell, says]) assert.deepEqual([...new Set([...src.matchAll(/addEventListener\("(\w+)"/g)].map(m => m[1]))], ["click"]);
   for (const w of ["!!BS.town.linda?.tapAt(x, y)", "const her = T.linda?.tap(cam, ", "if (T.linda?.close()) return true;", "T.linda?.frame();", "T.linda?.dispose(); T.linda = null;", "T.linda = asset.installLinda(T, m, {"]) assert.ok(app.includes(w), w); assert.ok(app.match(/const MENUS = "([^"]+)"/)[1].split(", ").includes(".bs-linda"));
   // (the classes she uses aren't ones the page has a look for already)
-  for (const c of ["her", "you", "site", "frm", "ask", "asked", "wait", "again"]) assert.ok(!new RegExp(`^\\.${c}\\b`, "m").test(app.slice(0, app.indexOf("</style>"))), c);
+  for (const c of ["her", "you", "site", "ask", "wait", "again"]) assert.ok(!new RegExp(`^\\.${c}\\b`, "m").test(app.slice(0, app.indexOf("</style>"))), c);
 });
