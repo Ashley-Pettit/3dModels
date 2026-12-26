@@ -14046,7 +14046,7 @@ const handle = async (m, post) => {
     // during a race"). Its Low is Medium's ground and buildings without the shadows and with fewer trees, so there Auto stops drawing the
     // shadows, and starts again when it's quick: nothing's built, loaded or compiled. Any other step waits for the next visit, as Logan's do
     // And not behind the loading screen either, since 26 December 2026 (Ash, with Safari's "A problem repeatedly occurred" on Moorooka: "Fix moorooka, keep initial load light and dial up if possible"). A first visit built
-    // Low, then Medium beside it: 2.4 GB at the most, where an iPhone closes a page at 2 at the latest. So it's one town from the start, and it turns itself up once you're playing (turnUp, below). README, "Moorooka opens light on a phone"
+    // Low, then Medium beside it, and every visit after that sat at 1.5 GB, where Safari starts closing pages. So it's one town from the start, and it turns itself up once you're playing (turnUp, below). README, "Moorooka opens light on a phone"
     const mooPhone = cfg.place === "moo" && touch;
     const target = manual ? lock : known || (loganPhone ? "low" : best);
     const direct = manual || target === "low" || loganPhone || mooPhone || (seen.q === target && seen.ms < 5000);

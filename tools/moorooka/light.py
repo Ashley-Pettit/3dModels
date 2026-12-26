@@ -3,7 +3,7 @@
 
 Ash, 26 December 2026, with Safari's "A problem repeatedly occurred" on Moorooka: "Fix moorooka, keep initial load light and dial up if possible". His phone's notes say it closed three times in a minute
 as the town came up. An iPhone gives a page about 1.5 GB before it may be closed, and 2 GB before it is, **the graphics chip's share included** (WebKit charges it to the page: its bugs 233941 and 277848), and
-Moorooka took 2.5 GB on a first visit and 1.9 on the next. Opening it asked for 4.6 GB in all, most of it thrown away again, and Safari's engine is slow to clear up.
+Moorooka sat at 1.48 once it was open (a simulated iPhone, by Apple's own count: tools/memory/README.md). Opening it asked for 4.6 GB in all, most of it thrown away again, and Safari's engine is slow to clear up.
 
 What this does to the built model:
 

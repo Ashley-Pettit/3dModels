@@ -1,5 +1,5 @@
 // Moorooka opens light on a phone and turns itself up (26 December 2026). Ash, with Safari's "A problem repeatedly occurred" on it: "Fix moorooka, keep initial load light and dial up if possible". A first visit built the
-// town twice, side by side, and Safari closes a page at 2 GB at the latest. How to weigh it: tools/memory/README.md. (Named so the pull request check, which runs tools/test-inverloch-*, picks it up)
+// town twice, side by side, and every visit after that sat at 1.5 GB, where Safari starts closing pages. How to weigh it: tools/memory/README.md. (Named so the pull request check, which runs tools/test-inverloch-*, picks it up)
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
