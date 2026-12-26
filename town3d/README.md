@@ -7778,3 +7778,71 @@ bay of the brick house, because the model has another house standing there.
 `invCuttrissCornerStoreRoof` in `app.html` is still there, and is drawn only if the list doesn't have `corner`.
 
 **Triangles.** About 12,400 more on High and 8,600 on a phone, with no new draws, so the list's limit in `tools/test-inverloch-rods-list.mjs` went from 345,000 to 358,000. `tools/test-inverloch-corner-store.mjs` tests both files.
+
+## Inverloch: Lucky 13 Mini Golf and the builders' yard (26 December 2026)
+
+`town3d/inverloch-lucky13.mjs`, 83 to 85 Wonthaggi Road, from ten photos Rod took that day (not in the repo). It was grey sheds from `app.html`, and eight made-up greens and a paling fence from the estate's file.
+
+- **The course:** the loop with its brick spiral and curved timber wall, the timber box, the yellow zigzag, the river with its seat, the blue and white one, the brick zigzag and the long green in the south-west corner. Then the
+  beds, tubs, cable reels, umbrellas, the row of planter boxes and the two wire fences with their banners.
+- **The sheds:** charcoal iron with white gutters, the glass door with its ramp and rails, the bike hoops, and the cross shed with its roller door.
+- **Behind:** Fair Dinkum Builds' yard with its black office, brush fence and steel. **In front:** the car park, its yellow posts and swing bar.
+- **How it was measured.** Seven photos were lined up together on the shed's long west wall (`u` and `v` are the estate's own metres). The wall is good to about 15 cm, the course to about 40 cm, and the car park, yard and office
+  to a metre or two.
+- **Guessed:** the backs and roofs, the car park's south end, the greens' numbers other than 4 and 9, and the south half of the south-west green. **Left out:** the phone number, the drink's name on the umbrellas, the trucks next door.
+- **The estate leaves the lot alone:** its `PAINT` has a `.` over it, so `groundPlan()` is empty there. `invWonthaggiArcade` in `app.html` is still there, and is drawn only if the list doesn't have `lucky`.
+- About 12,400 triangles (9,800 on a phone), with no new draws, so the list's limit went from 358,000 to 371,000. `tools/test-inverloch-lucky13.mjs` drives in, walks to the door and goes round the greens.
+
+## Inverloch: The Inverloch Motel, 39 Powlett Street (26 December 2026)
+
+`town3d/inverloch-motel.mjs`, from 25 photos Rod took on 26 December 2026. None of them is in the repo.
+It was a two-storey block with silver slats and six square hedges in front. It's the long, low, single-storey white
+building now, under a flat dark-edged roof with a bend in the middle, behind its cream picket fence.
+
+- **Along the front:** the fence with its dipping tops and grey posts, 17 clipped shrubs, 32 palms, the red-arrow sign,
+  the tall two-sided sign at the bend, the power pole and two marker posts.
+- **The office end:** the white pier with its diamond window, the MOTEL and OFFICE signs, the brick garden bed, a dark
+  sheet fence, two leafy trees, and the drive in dark asphalt round the back.
+- **Out the front:** the path that curves from Powlett Street to the drive, with its branch to the road and its loop round
+  the roses, the round rose bed, and the garden's sign. The folding NO VACANCY board is by the drive.
+- **Across A'Beckett Street:** the long rose bed, the frame with the service clubs on it, and the market board.
+
+**How good it is.** Ten photos were lined up together against the fence, which was already mapped
+([OpenStreetMap way 988785313](https://www.openstreetmap.org/way/988785313)). Spacing along the fence is good to about
+40 cm and heights to about 15 cm. The whole west leg could be a metre out along the fence. The office end, the drive and
+both gardens were placed by eye from where Rod stood, so allow a metre or two.
+
+**Guesses.** The back wall and the lower east end (from the mapped outline; the photos don't show them), the roof's
+colour, how far back the building goes (about 10 m), and what's behind the screens.
+
+**Left out.** The phone number, the motel's emblem (a plain blue hexagon instead), the clubs' badges (plain discs and
+words), the name on the garden sign, the camera on the pole, cars and plates. The black ivy fence and gate at the east end
+aren't there, because the model has a house standing on that spot. The picket gate marked 39 at the west end, and the
+timber fence, brick house and pencil pines over the drive, aren't there either.
+
+`invMotelFrontage` in `app.html` is still there, and is drawn only if `inverloch-rods-list.mjs` doesn't have the motel.
+
+## Inverloch: Inverloch Healthcare, 18 Reilly Street, and either side of it (26 December 2026)
+
+`town3d/inverloch-reilly.mjs`, from 13 photos Rod took on 26 December 2026. None of them is in the repo. The model had
+four made-up buildings here (three of them two-storey shops). From FoodWorks north it's now:
+
+- **The empty block:** dry grass and bare ground behind temporary mesh fencing, with keep-out boards and a bin on its side.
+- **The healthcare house:** tan brick with a dark band, green roofs, the corner window, the porch with its white rails, and
+  a ramp you can walk up. In front are the brick fence, clipped hedges, the two-sided sign, the pine screen with its yellow
+  kerb and the timber seat. The drive goes through to parking at the back.
+- **The car park:** dark gravel, the rusty mesh gates standing open, old grey pickets, white panels along the fence, the
+  concrete path, kerb stops, and the big trees.
+- **The brick units:** the front one with its cream gable, awning and screened porch, its garden wall with two
+  letterboxes, roses along the drive, and a plainer unit behind.
+
+**How good it is.** Four photos were lined up together with the house's outline from OpenStreetMap. The brick fence, sign,
+windows and porch are good to about 40 cm along the street and heights to about 15 cm; the lot could be a metre out
+together. The car park and units were placed by eye from where Rod stood, so allow a metre or two. The town's footpath is
+as wide as the real path and its grass together, so the front fences stand about two metres too far back and the front
+garden is a metre short.
+
+**Guesses.** All the backs, the healthcare's north side, the rear unit's shape and garage door, how far back the car park goes.
+
+**Left out.** The phone number, web address and pathology company's emblem (its name is plain words), house numbers, cars
+and plates. The danger boards say only DANGER, KEEP OUT.
