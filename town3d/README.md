@@ -8258,3 +8258,28 @@ apart, one kind to a dot, so an edge that isn't square to that map went along it
 - **The pictures are 23.7 MB, from 26.3,** so there's about a tenth less to fetch as you move about. Nothing else about how or when they load has changed, there's no new listener, and the shader looks at one more dot only within 10 cm of a join.
 - `town.json` is as it was: the kerbs were already smooth, and what the road's edge moved is under them.
 - **It's the last thing to run on the pictures** (the list under "After any change to `surface/`"). A straight edge hardly moves, so running it again does next to nothing. `python3 tools/moorooka/straight_edges.py --only 8_7 --to /tmp/new` does one block, to look at.
+
+## Moorooka: people walk on the footpath, not beside it (27 December 2026)
+
+Found in the same look round the town as the straight edges: everybody out walking was on the grass, with an empty footpath next to them.
+
+- **Why.** Each side of a street has a number in `town.json`'s `footpaths`, how far its footpath is from the kerb, and the model walked people 1.1 m further out than that. That was right when the strip was 2.2 m wide and the number was its near edge. Since 12 December the paths
+  are 1.4 m wide with the number down the middle (`footpaths_osm.py`), so people were 40 cm off the edge.
+- **`tools/walkers/on_the_path.py`** (model `?v=125`): where a side has a number, people walk down the middle. Where it hasn't, the shops being paved from the wall to the kerb, it's as it was. The walkers on the busy streets use the same lines (`walkNet`), so they moved too.
+- **Measured** at 2,400 places in seven parts of town: on concrete 88% of the way, from 28%, and on grass 10%, from 70% (the rest is where a street's footpath bends away from the line the map has). Places with a tree, a pole or a bin in the way: 42, from 172.
+- The Clubhouse kept them off its fences and garden because they came through a metre out (`noStroll`). They don't now, and it still suits: the middle of its footpath is clear.
+
+## Moorooka: places with a story (27 December 2026)
+
+Next on the list Ash said "Keep going" to: "tap-to-read landmarks, like Inverloch's". 14 places you can walk up to and read about: the state school, the station and how Moorooka got its name, the US Army's camp, the tram, the police station, the
+old ambulance station, St Brendan's, Australia Remembers Place, the coastwatchers' panel in Feldt Street Park, Yeronga Memorial Park's honour avenue, the war workers' streets, Clifton Hill's streets, Ranchhod Arcade and the Magic Mile. A yellow
+"Tap to read" sign hangs beside one from 25 m off, and a tap within 5 m opens its card. They're in Go to as well, under Places with a story, the six nearest first. Type history for more.
+
+- **`town3d/moorooka-landmarks.mjs`** is the list. How it works is Inverloch's (`inverloch-landmarks.mjs`), which now takes another town's list and the day it was checked, and does without its boards if there are none. Inverloch's own is the same as it was, so its pages
+  still ask for `?v=6`. **Raise the `?v=` in Moorooka's file whenever Inverloch's goes up.**
+- **Everything a card says is from the sources it links,** in our own words, all read on 27 December 2026: Council's heritage pages, Queensland's wartime places, Queensland Places, the Navy, the War Memorial's Places of Pride, Monument Australia, the State Library, the
+  Annerley-Stephens History Group, Must Do Brisbane and Wikipedia (its page on the school is the Queensland Heritage Register's own words). Where they disagree the card leaves it out. No private homes, though a few are heritage listed.
+- **The spots are by a footpath,** near enough to the thing to look at it. `look` is where Go to's Jump stands you, always close enough that one tap opens the card. Honour Avenue and the domed memorial are just past the top of the map, and the card says so.
+- **To add one,** put it in the list with at least one page it's from. The test wants it short enough for a phone, its spot within reach of its `look`, and 15 m from the next.
+- **Light:** one sign and one small picture (512 by 128) for the lot, made as the town opens. Nothing's fetched, and nothing changes while a thumb's on a stick.
+- `tools/test-inverloch-moorooka-landmarks.mjs`: 8 tests.
