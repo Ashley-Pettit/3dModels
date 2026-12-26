@@ -39,6 +39,8 @@ test("all of an agent's homes fit on the screen, on a phone either way up, a tab
 test("it's fetched when the question's pressed, with a spinner till then", () => {
   assert.ok(!app.includes("inverloch-agent-homes")); assert.ok(!shops.includes("inverloch-agent-homes.mjs?v=")); assert.equal((sales.match(/inverloch-agent-homes\.mjs\?v=/g) || []).length, 1); assert.match(sales, /load: \(\) => import\("\.\/inverloch-agent-homes\.mjs\?v=\d+"/);
   assert.match(shops, /pin\.replaceWith\(spin\)/); assert.match(shops, /\.bs-shop \.homes i \{[^}]*animation: shopSpin/); assert.match(shops, /That didn't load\. Check you're online/); assert.ok(app.includes("{ homes: s => T.sales?.homesOf?.(s) || null }"));
+  // (the tap that opens a card comes up as a click on whatever's under the finger: it doesn't press what's just come up)
+  assert.match(shops, /settle\(\); P\.shop = s;/); assert.match(shops, /card\.inert = true; P\.wait = setTimeout/); assert.match(text("town3d/inverloch-prime-signs.mjs"), /P\.leave\?\.\(\); settle\(\);/);
   // (and nothing of it can hold a thumb up)
   assert.deepEqual([...new Set([...mod.matchAll(/addEventListener\("(\w+)"/g)].map(q => q[1]))], ["click"]);
   const v = (src, f) => [...new Set([...src.matchAll(new RegExp(f.replace(".", "\\.") + "\\?v=(\\d+)", "g"))].map(q => q[1]))]; assert.deepEqual(v(app, "inverloch-shops.mjs"), v(text("town3d/moorooka-shops.mjs"), "inverloch-shops.mjs")); assert.equal(v(app, "inverloch-sales.mjs").length, 1);

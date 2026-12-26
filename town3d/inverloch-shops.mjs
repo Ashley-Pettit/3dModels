@@ -280,6 +280,7 @@ const CLOSE = 5;  // how close you have to be for its card (m from its front). F
 // off as SKY. Nothing's walked to. A roof has no name on it, so it goes by whose front it's behind: NEAR behind it, and on back to DEEP while there's building there (not every shop's walls
 // are in a town's map of them, so the first NEAR metres don't ask)
 export const SKY = 160, NEAR = 10, DEEP = 32;
+export const SETTLE = 400; // how long a card that's just come up can't be pressed (ms)
 const ROOF = 4;  // (about where a shop's roof is, over the street)
 // homes: what a real estate agent has for sale, if the town has its for sale signs (inverloch-sales.mjs, P.homesOf)
 export function installShops(T, m, { root, fly, now = () => new Date(), shops = SHOPS, town = INVERLOCH, homes = () => null }) {
@@ -291,7 +292,10 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
   const held = () => !!fly()?.joys?.some(j => j.held()), walking = () => !!T.walk && !T.car?.in && !fly()?.drive;
   const style = el("style", "", CSS), card = el("div", "bs-shop"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.shop = P.sky = null; return true; };
-  P.open = s => { P.shop = s; const at = now(), st = status(s, at, town), sp = special(s, at, town), link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; if (!cls) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => a.blur()); return a; };
+  // (it opens as the finger lifts, and the phone's click comes just after, on whatever's under the finger by then: Call, a website, or what an agent's selling. So a card that's just come up can't be
+  // pressed for a moment, as with a for sale sign's)
+  const settle = () => { if (!card.hidden) return; clearTimeout(P.wait); card.inert = true; P.wait = setTimeout(() => { card.inert = false; }, SETTLE); };
+  P.open = s => { settle(); P.shop = s; const at = now(), st = status(s, at, town), sp = special(s, at, town), link = (cls, text, href) => { const a = el("a", cls, text); a.href = href; if (!cls) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => a.blur()); return a; };
     const hd = el("div", "hd"), who = el("div"), h2 = el("h2", "", s.n), x = el("button", "x", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); });
     who.append(h2, ...[s.k, s.a].filter(Boolean).map(t => el("p", "", t))); hd.append(who, x); card.setAttribute("aria-label", s.n); const all = [hd];
     if (st.text) all.push(el("p", "now" + (st.open === true ? " yes" : st.open === false ? " no" : ""), st.text));
@@ -344,6 +348,6 @@ export function installShops(T, m, { root, fly, now = () => new Date(), shops = 
   // got into something. One opened in Sky view goes once the view's moved on, or you're back on foot
   let n = 0;
   P.frame = () => { if (P.dead || !P.shop || (++n % 30 && !(P.sky && T.walk))) return; const F = fly(), S = P.sky; if (S) { if (F && !held() && (T.walk || Math.hypot(F.pos.x - S.x, F.pos.y - S.y, F.pos.z - S.z) > S.far)) P.close(); return; } if (F && !held() && (!walking() || !fronts.some(f => f.s === P.shop && off(f, F) < CLOSE + 4))) P.close(); };
-  P.dispose = () => { P.dead = true; card.remove(); style.remove(); };
+  P.dispose = () => { P.dead = true; clearTimeout(P.wait); card.remove(); style.remove(); };
   return P;
 }
