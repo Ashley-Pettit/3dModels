@@ -5937,7 +5937,7 @@ Typing "netball", "war" or "toilets" found little or nothing: the popular places
 - **Where from:** OpenStreetMap, Vicmap Features of Interest and Vicmap Address (State of Victoria, CC BY 4.0), and the town's own pieces. Each one was jumped to and routed to
   from the town centre, and looked at from above (not the bus stops). Point Smythe is the one with no road from town, and says so.
 - **Search order:** the exact name, then whole words, then beginnings, then nearest. "War" gives the memorial before Warrawee.
-- **The Amazon shipwreck's** pin is by a guide's directions (about 450 m west of the surf club) and the old mouth of Wreck Creek: near it, not surveyed. Neither the wreck nor the BMX jumps are in the model.
+- **The Amazon shipwreck's** pin was by a guide's directions until 27 December 2026. It's at the wreck itself now, where she was surveyed ("Inverloch: the wreck of the Amazon"). The BMX jumps weren't in the model.
 - **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
 - To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
 
@@ -6209,7 +6209,7 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
 - **Light:** one 512 by 512 picture and two draws. No listeners but the card's own buttons.
 
 - **Five more signs, off Rod's links** (Ash, 25 December 2026: "Do rod community groups"): the Amazon 1863 Project by the wreck, the Lions at their Den, the surf club, the fire brigade and the SES. The last two open the Facebook pages he
-  sent, and their boards say so. The picture went from 512 x 512 to 512 x 1024 for them, about 1.4 MB more on the graphics chip, and it's still two draws. **It's full now:** an eighth sign needs a taller one (`TALL`). Things change, so the
+  sent, and their boards say so. The picture went from 512 x 512 to 512 x 1024 for them, about 1.4 MB more on the graphics chip, and it's still two draws. **It's full now:** another sign needs a taller one (`TALL`), as the wreck's info button did on 27 December 2026 (512 x 1152). Things change, so the
   cards leave out fees, which groups are full, and anyone's name or number but the SES's 132 500.
 
 Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
@@ -8275,8 +8275,8 @@ Next on the list Ash said "Keep going" to: "tap-to-read landmarks, like Inverloc
 old ambulance station, St Brendan's, Australia Remembers Place, the coastwatchers' panel in Feldt Street Park, Yeronga Memorial Park's honour avenue, the war workers' streets, Clifton Hill's streets, Ranchhod Arcade and the Magic Mile. A yellow
 "Tap to read" sign hangs beside one from 25 m off, and a tap within 5 m opens its card. They're in Go to as well, under Places with a story, the six nearest first. Type history for more.
 
-- **`town3d/moorooka-landmarks.mjs`** is the list. How it works is Inverloch's (`inverloch-landmarks.mjs`), which now takes another town's list and the day it was checked, and does without its boards if there are none. Inverloch's own is the same as it was, so its pages
-  still ask for `?v=6`. **Raise the `?v=` in Moorooka's file whenever Inverloch's goes up.**
+- **`town3d/moorooka-landmarks.mjs`** is the list. How it works is Inverloch's (`inverloch-landmarks.mjs`), which now takes another town's list and the day it was checked, and does without its boards if there are none. Both
+  towns ask for the same copy: **raise the `?v=` in Moorooka's file whenever Inverloch's goes up.**
 - **Everything a card says is from the sources it links,** in our own words, all read on 27 December 2026: Council's heritage pages, Queensland's wartime places, Queensland Places, the Navy, the War Memorial's Places of Pride, Monument Australia, the State Library, the
   Annerley-Stephens History Group, Must Do Brisbane and Wikipedia (its page on the school is the Queensland Heritage Register's own words). Where they disagree the card leaves it out. No private homes, though a few are heritage listed.
 - **The spots are by a footpath,** near enough to the thing to look at it. `look` is where Go to's Jump stands you, always close enough that one tap opens the card. Honour Avenue and the domed memorial are just past the top of the map, and the card says so.
@@ -8302,3 +8302,23 @@ Ash: "Add anything missing to moorooka prime". Inverloch had got its animals the
 - **To leave them out:** Settings, Explore's parts (Ash's), "The animals you can be and the ones about town", then open the town again. No listener, fetch, timer or picture, and every mesh is made as the town opens. **Not confirmed on Ash's iPhone yet:** if a stick drops in Moorooka and not
   in Inverloch, read the stick log first (CLAUDE.md), then turn this off there before taking any code out.
 - `tools/test-inverloch-moorooka-animals.mjs` checks how each moves, that they keep off the streets and out of the houses, that each koala's gum is real, and that nothing's drawn for the ones far away.
+
+## Inverloch: the wreck of the Amazon (27 December 2026)
+
+Ash: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button". She's the *Amazon*, a wooden three-masted barque, 40 m long, built in Jersey in 1855 and driven ashore here on 15 December 1863. Everyone got off alive. The link to
+send is <https://ashley-pettit.github.io/3dModels/amazon-wreck/>.
+
+- **Where:** 38.64874 S 145.69653 E, 28.5 m long and side on to the beach. That's Heritage Victoria and Flinders University's GPS point (good to about 3 m) and tape from November 2018
+  ([the report](https://inverlochhistory.com/wp-content/uploads/The_Amazon_Shipwreck_Project_Report_2019.pdf), CC BY 4.0). It comes out between the town's tide marks, so **the real tide covers her and uncovers her**: high water leaves the tips of a few ribs.
+- **What's drawn** (`town3d/inverloch-amazon.mjs`, `T.amazon`): ribs in pairs down both sides, some planks still on them, two lengths of the timber over her keel, the ballast stones, rusted iron and weed. The report says "ballast stones and wooden frames". How the timbers
+  look is off the Amazon 1863 Project's [photos of 11 October 2025](https://amazon1863.org.au/spring-2025-reveal-update/), the last time any of her was out of the sand.
+- **Guesses:** which ribs stand and how high, the planks, how the stones lie and the timbers lying about. Nobody has published a plan of this part of her, and in real life she's mostly under sand. The card says so.
+- **Not in:** her bow. It broke off, a storm floated it 60 to 70 m along the beach in September 2024, and since September 2026 it's been under the new dune. Heritage Victoria's 3D scan of it is
+  [on Sketchfab](https://sketchfab.com/3d-models/amazon-bow-section-03092024-55b16f54b9bc41fa8332babf3cf2e3ca) (CC BY 4.0, 2.7 million triangles); the card has a button to it. None of anyone's photos are in the repo.
+- **The info button** is a blue board with a big yellow "i" by her east end, held over head height so you see her under it. It's her entry in `inverloch-landmarks.mjs`: `board` on a landmark stands one by it that opens the same card. The yellow "Tap to read" sign hangs by her
+  too, once you're nearer to her than to the board. The link, the GPS, the Inverloch Prime menu and New to check all put you where one tap on the board opens the card, with all of her in view on an iPhone.
+- **The story** is in our own words from the four pages the card links. Sources disagree on the day (the ship's log, the survey and the heritage database say the 15th) and on when help came (the 21st or the 23rd: "about a week").
+- **Light:** 6,476 triangles (3,358 on a phone) and one picture 256 px square (128 on a phone), in one draw, not drawn from more than 800 m off. It isn't on Rod's list, which has no room left for it. It's all made and sent behind the loading screen; in play it checks how far off you are
+  four times a second. No listener, timer or fetch. You walk round her, not through her.
+
+Tests: `tools/test-inverloch-amazon.mjs`, `tools/test-inverloch-landmarks.mjs`. Looked at in a browser at iPhone 13 and computer sizes, at low and high water. **Not tried on a real iPhone.**
