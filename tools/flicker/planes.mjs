@@ -1,10 +1,11 @@
 // The same mistake check.js looks for, without a browser, so a test can look for it every time: two surfaces in the same place, in different colours. They take turns
 // to be in front as you move, and flicker (Ash, 25 December 2026: "We've had this issue a lot b4 with two things competing").
 //
-//   fights(parts, near)    parts: what a piece hands to addParts (positions, colors or color, map, onGround). near: how close counts, in metres (1 mm)
+//   fights(parts, { near, reach })    parts: what a piece hands to addParts (positions, colors or color, map, onGround). near: how close counts, in metres (1 mm).
+//   reach: how far the clear line has to go (45 m). Under a roof nothing's that open: give it 1 for a room
 //
 // Only where it can be seen: from one side of the spot or the other there's a clear line out into the open. A box's end hidden behind a wall is fine.
-// So it can't see into somewhere shut in, like the arcade's courtyard: run check.js there.
+// So it can't see into somewhere shut in, like the arcade's courtyard, unless reach is short: run check.js there as well.
 // It sees one piece at a time, so not a piece against the model's own houses or against another file's: check.js, in a browser, sees everything.
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const CELL = 2;
@@ -13,7 +14,7 @@ const CELL = 2;
 // a colour as bright as it looks, near enough, 0 to 1: paint can be over 1 here, and two that are both nearly white look the same
 const look = c => c.map(k => { const t = 1 - Math.exp(-1.1 * Math.max(0, k)); return t <= .0031308 ? t * 12.92 : 1.055 * t ** (1 / 2.4) - .055; });
 export const fights = (parts, o) => [parts.filter(p => !p.onGround), parts.filter(p => p.onGround)].flatMap(L => pairs(L, o)).sort((a, b) => b.area - a.area);
-function pairs(parts, { near = .001, least = .01, colour = .06 } = {}) {
+function pairs(parts, { near = .001, least = .01, colour = .06, reach = 45 } = {}) {
   const T = []; for (const p of parts) { const q = p.positions, c = p.colors, M = p.matrix; for (let i = 0; i + 8 < q.length; i += 9) { const v = [0, 3, 6].map(k => { const x = q[i + k], y = q[i + k + 1], z = q[i + k + 2]; return M ? [0, 1, 2].map(r => M[r] * x + M[4 + r] * y + M[8 + r] * z + M[12 + r]) : [x, y, z]; });
     const n = cross(sub(v[1], v[0]), sub(v[2], v[0])), l = Math.hypot(...n); if (!(l > 1e-4)) continue; const u = n.map(k => k / l); const own = [0, 1, 2].map(k => (c ? c[i + k] : 1) * (p.color?.[k] ?? 1)); T.push({ seen: look(own), thin: l / Math.max(...[0, 1, 2].map(k => Math.hypot(...sub(v[(k + 1) % 3], v[k])))) < .05, v, n: u, d: dot(u, v[0]), c: own, pic: p.map || null, lo: [0, 1, 2].map(k => Math.min(v[0][k], v[1][k], v[2][k])), hi: [0, 1, 2].map(k => Math.max(v[0][k], v[1][k], v[2][k])) }); } }
   const cells = new Map(), each = (lo, hi, f) => { for (let x = Math.floor(lo[0] / CELL); x <= Math.floor(hi[0] / CELL); x++) for (let y = Math.floor(lo[1] / CELL); y <= Math.floor(hi[1] / CELL); y++) for (let z = Math.floor(lo[2] / CELL); z <= Math.floor(hi[2] / CELL); z++) f(x + "_" + y + "_" + z); };
@@ -30,6 +31,6 @@ function pairs(parts, { near = .001, least = .01, colour = .06 } = {}) {
     const lift = r => { const w = []; w[ax] = r[0]; w[ay] = r[1]; w[az] = (p.d - p.n[ax] * r[0] - p.n[ay] * r[1]) / p.n[az]; return w; }, apart = Q.map(r => dot(q.n, lift(r)) - q.d); if (Math.min(...apart) > near || Math.max(...apart) < -near) continue;  // (they'd only meet somewhere else)
     let ar = 0; Q.forEach((k, i) => { const j = Q[(i + 1) % Q.length]; ar += k[0] * j[1] - j[0] * k[1]; }); ar = Math.abs(ar) / 2 / Math.abs(p.n[az]); if (ar < least) continue; const mid = [0, 1].map(k => Q.reduce((m, r) => m + r[k], 0) / Q.length);
     const seen = [mid, ...Q.map(r => r.map((k, i) => mid[i] + (k - mid[i]) * .8))].some(r => { const w = lift(r); return [1, -1].some(k => { const n = p.n.map(j => j * k); if (n[1] < -.5) return false;  // (undersides: check.js)
-      const flat = Math.abs(n[1]) > .9, from = w.map((j, i) => j + n[i] * .006); return (flat ? [[1, 0, 0], [0, 0, 1]] : [[-n[2] / Math.hypot(n[0], n[2]), 0, n[0] / Math.hypot(n[0], n[2])]]).some(e => [[0, 0], [.5, .1], [-.5, .1], [0, .5], [1.2, .3], [-1.2, .3]].some(([g, h]) => { const D = n.map((j, i) => j + e[i] * g + (i === 1 ? h : 0)), l = Math.hypot(...D); return !blocked(from, from.map((j, i) => j + D[i] / l * 45)); })); }) && (p.at = w); });
+      const flat = Math.abs(n[1]) > .9, from = w.map((j, i) => j + n[i] * .006); return (flat ? [[1, 0, 0], [0, 0, 1]] : [[-n[2] / Math.hypot(n[0], n[2]), 0, n[0] / Math.hypot(n[0], n[2])]]).some(e => [[0, 0], [.5, .1], [-.5, .1], [0, .5], [1.2, .3], [-1.2, .3]].some(([g, h]) => { const D = n.map((j, i) => j + e[i] * g + (i === 1 ? h : 0)), l = Math.hypot(...D); return !blocked(from, from.map((j, i) => j + D[i] / l * reach)); })); }) && (p.at = w); });
     if (!seen) continue; const at = p.at.map(k => Math.round(k * 10) / 10), k = at.map(v => Math.round(v)).join(), was = out.get(k), hex = t => (t.pic ? "picture " : "") + "#" + t.c.map(k => Math.round(255 * Math.min(1, k <= .0031308 ? k * 12.92 : 1.055 * k ** (1 / 2.4) - .055)).toString(16).padStart(2, "0")).join(""); if (!was || was.area < ar) out.set(k, { at, area: +ar.toFixed(3), of: [hex(p), hex(q)] }); }
   return [...out.values()]; }
