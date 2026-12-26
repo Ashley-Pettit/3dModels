@@ -34,7 +34,7 @@ import * as surfside from "./inverloch-surfside.mjs?v=2";
 import * as toilets from "./inverloch-jetty-toilets.mjs?v=1";
 import * as jetty from "./inverloch-jetty.mjs?v=1";
 import * as coach from "./inverloch-coach-stop.mjs?v=1";
-import * as prime from "./inverloch-prime-signs.mjs?v=6";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
+import * as prime from "./inverloch-prime-signs.mjs?v=7";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
 
 export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime };
 const all = Object.values(PLACES);
