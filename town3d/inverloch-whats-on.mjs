@@ -1,6 +1,7 @@
 // What's on: a calendar on a post at each place in Inverloch with something coming up, showing the day of the next one. Tap it for what's on there, the dates and times, and a link to each
 // (Ash, 26 December 2026, number 5 on the ideas list: "What's on pins (0.1 MB): tap for dates and times. I'd pin the Lions' twilight market first, since The Glade hosts it from 30 December",
-// and "Try to pin a few more"). From Sky view they grow as you go up, so you can still see and tap them. Layers turns them off. Go to has the same list, soonest first.
+// and "Try to pin a few more"). On foot they're part of the town. In Sky view they're a layer, off till you turn on What's on in Layers, as For sale is, and then they grow as you go up, so you can still
+// see and tap them (Ash, later that day: "The what's on boxes are a bit big. In sky view they should be a layer"). Go to has the same list, soonest first.
 //
 // TO ADD ONE: a line in EVENTS, and its place in PLACES if that's new. Nothing else: its calendar goes up SOON days before, moves on to the next date by itself, and comes down when it's over.
 //   at   its place, in PLACES      n  its name      say  anything else worth knowing, in a sentence      also  other words someone might look for it by, in Go to
@@ -17,7 +18,7 @@ export const PLACES = {  // x and z are where its calendar stands, in the town's
   glade: { n: "The Glade", a: "The Esplanade", x: 10.2, z: -204.2, look: [15.4, -195.6, .543] },
   env: { n: "Bunurong Environment Centre", a: "1 Ramsey Boulevard", x: -80, z: -281, look: [-74, -288.5, 2.467] },
   hub: { n: "Inverloch Library and the Hub", a: "16 A'Beckett Street", x: -214.5, z: -374.2, look: [-207.5, -366.5, .738] },
-  reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -190, z: -530, look: [-181.5, -524.5, .997] },
+  reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -189.1, z: -529.4, look: [-181.5, -524.5, .997] },
   bowls: { n: "Inverloch Bowls Club", a: "20 The Esplanade", x: 170.5, z: -133.5, look: [163.5, -126, -.751] },
   rotary: { n: "Rotary Centenary Park", a: "Ramsey Boulevard", x: -651, z: 233, look: [-645, 241, .644] },
   angling: { n: "Anderson Inlet Angling Club", a: "88 The Esplanade", x: 1010, z: -289, look: [1016.5, -296, 2.393] },
@@ -88,7 +89,7 @@ export const brief = (o, now) => { const n = Math.round((day(o.from) - day(now))
 export const page = (o, now) => day(o.from) <= day(now) ? ["TODAY", o.given.includes("a") ? time(o.from).toUpperCase() : ""] : [String(D(o.from).getUTCDate()), MONTH[month(o.from)].toUpperCase()];
 
 // ---- the calendars: a white block on a post, its head in purple with WHAT'S ON across it, the same on all four sides and on top. One picture: the head, then a page for each day that's needed, made at half this size (sharp), which reads as well from 5 m off
-export const SHEET = { w: 384, head: [288, 66], page: [96, 74], cols: 4, sharp: .5 }, BLOCK = { w: .66, low: 2.9, head: 3.9, high: 4.2, post: .045 };
+export const SHEET = { w: 384, head: [288, 66], page: [96, 74], cols: 4, sharp: .5 }, BLOCK = { w: .41, low: 2.15, head: 2.77, high: 2.96, post: .035 };
 export const tall = n => SHEET.head[1] + Math.ceil(n / SHEET.cols) * SHEET.page[1];
 const PURPLE = "#6a2bb8";
 export const paint = pages => { const c = document.createElement("canvas"), H = tall(pages.length); c.width = SHEET.w * SHEET.sharp; c.height = Math.round(H * SHEET.sharp); const g = c.getContext("2d"), [hw, hh] = SHEET.head, [pw, ph] = SHEET.page, face = "Arial, Helvetica, sans-serif";
@@ -103,25 +104,28 @@ export const shape = (cell, n) => { const P = [], C = [], U = [], H = tall(n), {
     const f = (a, h) => [nz * a + nx * p, h, -nx * a + nz * p]; quad(f(-p, -.4), f(p, -.4), f(p, low), f(-p, low), [.1 * s, .08 * s, .13 * s], plain); }
   const z0 = high - head, lid = (a, z) => [a, high, z]; quad(lid(-W, -W + z0), lid(W, -W + z0), lid(W, -W), lid(-W, -W), 1, top); quad(lid(-W, W), lid(W, W), lid(W, -W + z0), lid(-W, -W + z0), 1, leaf);
   quad([-W, low, -W], [W, low, -W], [W, low, W], [-W, low, W], .55, ink); return { P, C, U }; };
-// from Sky view: how many times bigger, for how high up the view is (m over the ground). On foot, and up to 24 m, as they are
-export const grow = up => Math.max(1, Math.min(120, up * .042));
-const STEP = 1.2, FOOT = 70;  // (changed only when they'd be this many times too big or small; and how far off a tap on one counts on foot, in metres)
+// from Sky view: how many times bigger, for how high up the view is (m over the ground). On foot, and up to 20 m, as they are
+export const grow = up => Math.max(1, Math.min(120, up * .05));
+const STEP = 1.2, FOOT = 45;  // (changed only when they'd be this many times too big or small; and how far off a tap on one counts on foot, in metres)
 
 const CSS = `.bs-shop.bs-on a.ev { display: block; margin: 8px 0 0; padding: 9px 12px 10px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: #fff; text-decoration: none; }
 .bs-on .ev .t { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .bs-on .ev b { font-weight: 800; } .bs-on .ev i { flex: none; font-style: normal; font-weight: 700; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px; } .bs-on .ev span { display: block; margin-top: 2px; } .bs-on .ev .w { color: #e3d2ff; font-weight: 600; }`;
-// root: Explore's layer; canvas: what the view's drawn on; fly: gives the view (BS.fly); shut: puts away any other card that's up
-export function installWhatsOn(T, m, { root, canvas, fly, shut, now = () => new Date() }) {
-  const P = { dead: false, on: true, place: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, KEEP = "an3d-inv-whatson"; try { P.on = localStorage.getItem(KEEP) !== "off"; } catch {}
+// root: Explore's layer; canvas: what the view's drawn on; fly: gives the view (BS.fly); shut: puts away any other card that's up; free: takes you to Sky view; loading: is the loading screen up?
+export function installWhatsOn(T, m, { root, canvas, fly, shut, free, loading, now = () => new Date() }) {
+  const P = { dead: false, on: false, place: null }, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };  // (on: the layer, in Sky view)
   // which places have one: those with something on in the next SOON days, as the town opens
   const t0 = wall(now()), up = Object.entries(PLACES).map(([id, q]) => ({ id, ...q, next: at(id, t0)[0]?.next })).filter(q => q.next && q.next.from - t0 < SOON * DAY); for (const q of up) q.y = m.groundAt(q.x, q.z); P.up = up;
   const pages = []; for (const q of up) { const v = page(q.next, t0), i = pages.findIndex(o => o[0] === v[0] && o[1] === v[1]); q.cell = i < 0 ? pages.push(v) - 1 : i; }
+  // are they up? On foot always, and in Sky view with the layer on. (And while the loading screen is, whichever view you start in, so they go to the graphics chip then and not in the middle of a game)
+  const see = () => !!T.walk || (P.on && !P.resting) || !!loading?.();
   // one piece for the lot. They're made bigger in place, about the foot of each one's post: no new piece, and no new picture
   let mesh = null, size = 1; const base = [], C = [], U = []; for (const q of up) { const s = shape(q.cell, pages.length); base.push(...s.P); C.push(...s.C); U.push(...s.U); } const each = up.length ? base.length / up.length : 0;
   const lay = (k, out) => { for (let i = 0; i < base.length; i += 3) { const q = up[i / each | 0]; out[i] = q.x + base[i] * k; out[i + 1] = q.y + base[i + 1] * k; out[i + 2] = q.z + base[i + 2] * k; } return out; };
   if (up.length) m.addParts([{ positions: lay(1, new Float32Array(base.length)), colors: new Float32Array(C), uvs: new Float32Array(U), map: paint(pages), unlit: true, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-    onMesh: M => { mesh = M; size = 1; lay(1, M.geometry.attributes.position.array); M.name = "whats-on"; M.geometry.userData.keepArrays = true; M.frustumCulled = false; M.castShadow = false; M.visible = P.on; } }]);
+    onMesh: M => { mesh = M; size = 1; lay(1, M.geometry.attributes.position.array); M.name = "whats-on"; M.geometry.userData.keepArrays = true; M.frustumCulled = false; M.castShadow = false; M.visible = see(); } }]);
   const held = () => !!fly()?.joys?.some(j => j.held()), afoot = () => !!T.walk && !T.car?.in && !fly()?.drive, cam = () => { const c = m.getCamera?.(); return c && c.x != null && c.yaw != null ? c : null; };
-  const fit = () => { if (!mesh || !P.on) return; const c = T.walk ? null : cam(), k = c ? grow(c.y - m.groundAt(c.x, c.z)) : 1; if (k === size || (k !== 1 && k < size * STEP && k > size / STEP)) return; const a = mesh.geometry.attributes.position; if (!a.array?.length) return; size = k; lay(k, a.array); a.needsUpdate = true; m.invalidate?.(); };
+  const fit = () => { if (!mesh) return; const yes = see(); if (mesh.visible !== yes) { mesh.visible = yes; m.invalidate?.(); } if (!yes) return;
+    const c = T.walk || !P.on ? null : cam(), k = c ? grow(c.y - m.groundAt(c.x, c.z)) : 1; if (k === size || (k !== 1 && k < size * STEP && k > size / STEP)) return; const a = mesh.geometry.attributes.position; if (!a.array?.length) return; size = k; lay(k, a.array); a.needsUpdate = true; m.invalidate?.(); };
 
   // ---- the card
   const style = el("style", "", CSS), card = el("div", "bs-shop bs-on"); card.hidden = true; card.setAttribute("role", "dialog"); document.head.append(style); root.append(card);
@@ -133,21 +137,22 @@ export function installWhatsOn(T, m, { root, canvas, fly, shut, now = () => new 
     go.append(link(el("a", "", "Directions"), "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${q.n}, ${q.a}, Inverloch VIC 3996`)), link(el("a", "", "All of Inverloch's events"), ALL));
     card.replaceChildren(hd, el("p", "now" + (L[0] && L[0].next.from <= t ? " yes" : ""), L[0] ? soon(L[0].next, t) : "Nothing more on here that we know of."), ...rows, go, el("p", "ck", `From the Visit Inverloch guide and the organisers, checked ${CHECKED}. Plans change, so check the details before you go.`)); card.scrollTop = 0; card.hidden = false; };
   // which calendar is at a spot on the screen: the nearest whose block is within a fingertip of it, and on foot one that's not far off, nor behind a building
-  P.find = (sx, sy) => { const c = P.on && !P.dead && up.length ? cam() : null; if (!c) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch), k = size; let best = null;
+  P.find = (sx, sy) => { const c = see() && !P.dead && up.length ? cam() : null; if (!c) return null; const b = canvas.getBoundingClientRect(), W = b.width, H = b.height, t = Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch), k = size; let best = null;
     for (const q of up) { const vx = q.x - c.x, vy = q.y + (BLOCK.low + BLOCK.high) / 2 * k - c.y, vz = q.z - c.z, far = Math.hypot(vx, vy, vz); if (T.walk && far > FOOT) continue; const z1 = sn * vx + cs * vz, z2 = -sp * vy + cp * z1; if (z2 > -.5) continue;
       const pm = H / 2 / -z2 / t, d = Math.hypot(b.left + W / 2 + (cs * vx - sn * vz) * pm - sx, b.top + H / 2 - (cp * vy + sp * z1) * pm - sy); if (d > Math.max(24, BLOCK.w * 1.35 * k * pm) || (best && d >= best.d)) continue;
       if (T.walk) { let hid = false; for (let s = 1.5; s < far - 1 && !hid; s += 1) { const f = s / far, x = c.x + vx * f, z = c.z + vz * f; hid = !!m.solidAt?.(x, z) && c.y + vy * f < m.groundAt(x, z) + 6; } if (hid) continue; } best = { q, d }; }
     return best?.q || null; };
-  // a click or a short tap, from Explore: on foot, or in Sky view. True if it was on one. Any other puts the card away
+  // a click or a short tap, from Explore: on foot, or in Sky view with the layer on. True if it was on one. Any other puts the card away
   P.tapAt = (sx, sy) => { if (P.dead || held() || (T.walk && !afoot())) return false; const q = P.find(sx, sy); if (!q) { P.close(); return false; } P.open(q); return true; };
   // for Go to: everything that's coming up, soonest first
   P.places = () => { const t = wall(now()); return Object.keys(PLACES).flatMap(id => at(id, t)).sort((a, b) => a.next.from - b.next.from).map(({ e, next }) => { const q = PLACES[e.at]; return { group: "What's on", text: e.n, sub: `${brief(next, t)} \u00b7 ${q.n}`, x: q.x, z: q.z, look: q.look, label: `${e.n}, ${q.n}`, words: `${e.also || ""} what's on whats event events` }; }); };
-  // the line for them in Layers (services.mjs, ctx.more). usual: they're on to start with, so the Layers button doesn't light up for them
-  P.show = want => { if (P.dead || want === P.on) return; P.on = want; P.resting = false; try { if (want) localStorage.removeItem(KEEP); else localStorage.setItem(KEEP, "off"); } catch {} if (mesh) mesh.visible = want; if (want) fit(); else P.close(); m.invalidate?.(); };
+  // the line for it in Layers (services.mjs, ctx.more). It works as For sale's does: off as the town opens, and turned on from the ground it takes you up to Sky view
+  const picked = () => P.on && !P.resting;
+  P.show = want => { if (P.dead || want === picked()) return; P.on = want; P.resting = false; if (!want) P.close(); else if (T.walk) free?.(); if (!held()) fit(); };
   // out of the way for a bit, without changing what you've picked in Layers: while you're looking at one real estate agent's homes from above (inverloch-agent-homes.mjs)
-  P.rest = yes => { if (P.dead || yes === !!P.resting || (yes && !P.on)) return; P.resting = yes; P.on = !yes; if (mesh) mesh.visible = P.on; if (P.on) fit(); else P.close(); m.invalidate?.(); };
-  P.layer = { id: "whatson", name: "What's on", what: `A purple calendar at each place with something on in the next few weeks: markets, music, fireworks, library days. Tap one for dates and times. Checked ${CHECKED}.`, head: "Events", colour: PURPLE, usual: true, on: () => P.on, toggle: () => P.show(!P.on) };
-  // four times a second, and never under a thumb: the right size from up here, and the card goes once you've moved off
+  P.rest = yes => { if (P.dead || yes === !!P.resting) return; P.resting = yes; if (yes) P.close(); if (!held()) fit(); };
+  P.layer = { id: "whatson", name: "What's on", what: `A purple calendar over the ${up.length} places with something on in the next few weeks, seen from above: markets, music, fireworks, library days. Tap one for dates and times. Checked ${CHECKED}.`, head: "Events", colour: PURPLE, on: picked, toggle: () => P.show(!picked()) };
+  // four times a second, and never under a thumb: up or not, the right size from up here, and the card goes once you've moved off
   let last = 0; P.frame = () => { const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; fit(); if (P.place && P.from) { const c = T.walk ? fly()?.pos : cam(); if (c && ((T.walk && !afoot()) || Math.hypot(c.x - P.from[0], c.y - P.from[1], c.z - P.from[2]) > P.far)) P.close(); } };
   P.dispose = () => { P.dead = true; mesh = null; card.remove(); style.remove(); };
   return P;
