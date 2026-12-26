@@ -7847,7 +7847,7 @@ bay of the brick house, because the model has another house standing there.
 
 ## Inverloch: The Hub from the outside (26 December 2026)
 
-`town3d/inverloch-hub.mjs`, 16 A'Beckett Street, from 102 photos Rod took that day (not in the repo). 78 of them are of the inside, which isn't built. It was one flat-roofed block over the whole site, 2 m too far out at the front, with a
+`town3d/inverloch-hub.mjs`, 16 A'Beckett Street, from 102 photos Rod took that day (not in the repo). 79 of them are of the inside, which is built now too: see "Inverloch: inside The Hub" further down. It was one flat-roofed block over the whole site, 2 m too far out at the front, with a
 made-up playground: part of the clock block (`townModelBlock` in `app.html`), which the weather view still uses.
 
 - **What's there now.** *A'Beckett Street:* the library (glass from end to end, every third bay louvres, a round window in its end wall), the doors set back under the name, the visitor centre with its posters and yellow window, the paving,
@@ -7860,13 +7860,13 @@ made-up playground: part of the clock block (`townModelBlock` in `app.html`), wh
   (the block's path on Reilly Street is cut at the forecourt, as it is at `INV_PAVE_CIVIC`), and `flag` (the block's two flags fly from the real poles, at three quarters the size). The handrail, slab, yellow pillar and "Open" flag that
   `townModelExtras` stood at the old doors aren't drawn: photo 96 looks straight down the path from the doors, and there's no pillar on it. The other yellow pillar, by the path to the street, stays.
 - **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
-- **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`.
+- **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`, from `plants(K)`, which the inside uses as well.
 - **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
-- **Guessed:** the walls round the courtyards and along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyards. **Ours, not copies:** the sea on the
+- **Guessed:** the walls along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyard behind the library. **Ours, not copies:** the sea on the
   Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
   for in a game.
 - The link to it (`/the-hub/`) stands you where its new picture was taken. The shop cards for the visitor centre, library and Community House are on the real walls, and the GPS leads to the doors (The Hub, the community hall) and to the skate park's toilets, not into a wall.
-- About 16,100 triangles (12,100 on a phone), with no new draws, and the list's limit went from 371,000 to 386,000. The town as a whole is a little lighter for it: with the old block's pieces gone a phone has 14 fewer draws in the town centre, 10 fewer pictures and
+- About 16,400 triangles (12,400 on a phone) now that you can see in, with no new draws, and the list's limit went from 371,000 to 386,000. The town as a whole is a little lighter for it: with the old block's pieces gone a phone has 14 fewer draws in the town centre, 10 fewer pictures and
   about 13,000 fewer triangles. `tools/test-inverloch-hub.mjs` walks to both doors, in at the playground's gate and round
   the tower, on the computer's land and the phone's.
 
@@ -8442,3 +8442,29 @@ road that changes its name at a bend looks like that to it. There were 25: Citru
 - **`MOO_BENDS`** in `app.html` has them, each a spot where one street's end meets the end of just one other. `anNoPaint` says there's no paint to do there, which the model already asks before it paints a line.
 - `tools/test-inverloch-moorooka-bends.mjs` works the list out from `town.json`, so it says if a street changes and the list doesn't, and checks that no real corner lost its line.
 - Less is drawn, and nothing else about loading or playing changed.
+
+## Inverloch: inside The Hub (27 December 2026)
+
+`town3d/inverloch-hub-inside.mjs`, from the 79 photos Rod took indoors on 26 December 2026 (not in the repo). The doors on both streets stand open, so you can walk in at A'Beckett Street and out at Reilly Street.
+
+- **The visitor centre**, on the right as you come in: the jungle in its corner, the whale's cupboard, the glass case of fossils, the map of where they were found, the big hunter along the wall, soft toys, racks, the wall of brochures, and the counter.
+- **The passage:** a strip of timber between white posts and two courtyards, with the bunting table, the bins, the old photographs and the big lady in the purple skirt. It opens on to a curved timber deck.
+- **The hall's foyer:** the deadwood of the Amazon in its white frame, the glass shelves beside it, the paintings, the shutter, the stacked chairs and the long black seat.
+- **The corridor** to Reilly Street, with its paintings, noticeboard and couch.
+- **Shut:** the library, the offices, the toilets, the hall and the Community House.
+- **How it was measured.** Seventeen photos of the foyer, the corridor and the passage were solved together (4.0 pixels out in 2,000) and six of the visitor centre (3.3). Both were set between the street doors, which the outside had. The passage came out 30 to 40 cm
+  further east than the aerial photo had it, so the outside's moved to match. Going by its doors and power points the building is 5 to 13% bigger here than in life. The plan agrees with the aerial photo, so that was left.
+- **The light.** The town has none indoors, and with the sun's shadows on a floor came out nearly black. So everything big in here goes on the sheet that undersides use (`K.roofed`), and `flat` on a wall from this file's own `on()` does too. On Low there are no shadows, and
+  what faces north or east still catches some sun.
+- **One run of luck.** Every place in the list draws its leaves from the same run of random numbers. One more leaf in a place shuffles every place after it, and two leaves somewhere else can land in the same spot: four shrubs in here put The Glade's trees wrong. So this place
+  is last in the list, and the courtyards' extra shrubs are planted here and not in `inverloch-hub.mjs`. Put a new place after the others.
+- **Flicker indoors.** `fights` in `tools/flicker/planes.mjs` looks for a clear line out into the open, so under a roof it finds nothing. Give it `{ reach: 1 }` for a room. `check.js` found 22 in here that the quick one had passed. There are none now.
+- About 6,900 triangles (6,100 on a phone). The list went from 533,600 to 540,800 (430,700 to 437,200 on a phone), with no new kind of piece, and its second picture from 2,176 rows to 2,304. Its limits are 546,000 and those rows now. It's all behind the loading screen: no
+  listener, timer or fetch.
+- `tools/test-inverloch-hub-inside.mjs` walks the ways through it, spreads out from the passage to see that nobody can get out through the glass or into a shut room, and checks that the land doesn't come up through the floor.
+
+**Guesses.** The ceilings' exact heights, what's under the visitor centre's tables, the backs of things, and the far end of the little passage by the offices.
+
+**Ours, not copies.** The dinosaurs, the jungle, the whale, the paintings and photographs, the posters, the brochures, the shirts and the fossil map.
+
+**Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say.
