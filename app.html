@@ -21077,7 +21077,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=27" : "moorooka-shops.mjs?v=21", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=27" : "moorooka-shops.mjs?v=22", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -23590,7 +23590,7 @@ const handle = async (m, post) => {
         // (and Moorooka's, the same: its view is 60 degrees too, but nothing said so, so a tap off the middle walked you to a spot about a quarter too near it and turned the
         // view about a quarter less than the same tap does in Inverloch. Ash, 24 December 2026: "Apply the same pivot rules from Inverloch to moorooka")
         if (cfg.place === "moo" && !m.fov) m.fov = () => window.anCam?.fov || 60;
-        if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly, ...(inv ? { homes: s => T.sales?.homesOf?.(s) || null } : {}) }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
+        if (shopsAsset) try { const on = { root: $("bsFly") || box, fly: () => BS.fly, ...(inv || cfg.place === "moo" ? { homes: s => T.sales?.homesOf?.(s) || null } : {}) }; T.shops = cfg.place === "moo" ? shopsAsset.install(T, m, { ...on, fronts: MOO_FRONTS }) : shopsAsset.installShops(T, m, on); } catch (e) { T.shops = null; console.warn("Town model: the shops can't be tapped", e); }
         if (eventsAsset && m.addParts) try { T.whatson = eventsAsset.installWhatsOn(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(), loading: () => !!exLoad, shut: () => { T.shops?.close(); T.sales?.close(); T.lands?.close(); T.bins?.close(); T.art?.close(); } }); } catch (e) { T.whatson = null; console.warn("Town model: what's on could not be added", e); }
         if (salesAsset && m.addParts) try { const [S, listed] = salesAsset; T.sales = S.installSales(T, m, listed, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, free: () => document.querySelector('#bsTownMode [data-town-mode="free"]')?.click(), town: inv ? "Inverloch" : "Moorooka", bright: !inv,
           example: inv ? houseAsset && { go: () => T.startAt?.(houseAsset.FRONT) } : { link: townShareUrl("explore", { at: "-2059.1,-526.2,1.376,0.02" }, "inv") || "https://ashley-pettit.github.io/3dModels/inverloch/explore/?at=-2059.1,-526.2,1.376,0.02" } }); } catch (e) { T.sales = null; console.warn("Town model: the for sale signs could not be added", e); }
@@ -27949,6 +27949,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["What is each agent selling?", "Tap a real estate office, like Atlas here on School Road, and press What houses is Atlas Brisbane selling in Moorooka? You go up to Sky view with only their homes pinned. Tap a pin for its listing, and the \u00d7 on the bar puts it all back. Ray White on Tarragindi Road and REMAX on Currey Avenue do it too", -619.85, -1484.7, 2.964, 0.06],
     ["Motorbikes you can ride", "Three of them, under Things to ride in Go to. This is the red sports bike, outside the motorbike showroom on the Magic Mile, and the quickest. Get on and it leans into the bends, and hold Boost from slow and the front wheel comes up", -822, -396.5, -0.352, -0.16],
     ["The cruiser, across from the vet", "In a free bay of the chemist's car park: low, long and loud, and the easiest to ride", -174.6, -421.6, 1.603, -0.2],
     ["The trail bike, at the dirt track", "On the grass at the top of the track in Muriel Avenue Park, by the skate park. It turns the sharpest and gets its front wheel up the highest. Take it round", -1134, 915.6, -2.56, -0.2],

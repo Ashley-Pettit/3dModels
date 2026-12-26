@@ -7439,7 +7439,8 @@ Ash: "If I click a real estate business in Inverloch show a prompt, what houses 
   list on a computer. North's at the top, but on a phone held upright it looks along the town instead, or it'd be twice as high. Over 3 km up it leaves out up to one home in seven, the furthest off, and the bar says how many.
 - **Only theirs:** `P.just("Barry Plant")` puts everyone else's pins away, the What's on calendars rest (`T.whatson.rest`, which doesn't change what you've picked in Layers) and the town's floating names are hidden, as one can cover a pin. A tap on a pin opens its
   listing as ever. The bar's ×, On foot, or For sale in Layers ends it, and it's all back as it was.
-- It's Inverloch's only: Moorooka shares the cards and the pins, but isn't given `homes` in `app.html`.
+- **Moorooka's do it too** (27 December 2026, Ash: "Add anything missing to moorooka prime"): `homes` goes to both towns in `app.html`. Three of its five offices have homes on the list, Atlas on School Road (8), Ray White on Tarragindi Road and REMAX on Currey Avenue, each called what its
+  homes are listed under in `moorooka-shops.mjs`. The other two, both in Tarragindi, say they've none. Harcourts, Place and the rest have no office in the model.
 
 Tests: `tools/test-inverloch-agent-homes.mjs`.
 
