@@ -13530,7 +13530,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=127", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=7da0c104"], ground1k: "ground-1k.webp?v=947ecf9d", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=127", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -27974,6 +27974,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Luxworth Place is a proper square", "The square behind the shops was a bare slab with two grey boxes on it. Now it has its stage, the toilets, the long garden bed, lamps, red seats, a drinking tap and big shade trees, and you can walk in from the crossing between the green fences. The memorial stone tells you about Manmeet Sharma, the bus driver it's named after. Round the back, Lyon Street has its footpath and gardens again, where there was road right up to the post office wall", -184.5, -298.2, 1.495, 0],
     ["No give way lines in the middle of a bend", "Where a street changed its name round a bend, both sides had a give way line painted across, though it's one road. All 25 are gone. This one is Lyon Street turning into Luxworth Street, behind the shops", -215.5, -291.5, -2.467, -0.22],
     ["Name tags are never cut in half", "A place's name used to be sliced through when it got near the buttons along the top, or the sticks on a phone, and half of it hung in the sky. Now it goes away whole, and comes back whole. Look slowly up and down here and watch the Moorooka Mosque tag over the road", 176.5, -168, 3.12, 0.05],
     ["Moorooka has sounds", "Quiet ones, only when you're near. Here at Rocklea Station it's the trains: the rumble, the wheels over the joints and the doors. Rattle guns in the workshops, the button at a crossing, cups at the caf\u00e9s, a digger at the station works, lorikeets, magpies and crows, cicadas in Toohey Forest, and a curlew at night. Settings, Time and graphics, Town sounds turns them off", -1190.2, 1105, -2.13, 0],

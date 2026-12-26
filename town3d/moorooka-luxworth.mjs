@@ -68,7 +68,7 @@ export function install(T, m, { kit }) {
     { const x = -179.3, z = -292.5, y = G(x, z); box(x - .11, x + .11, y - .1, y + .88, z - .11, z + .11, "#8f9a9c", "u"); box(x - .2, x + .2, y + .88, y + .95, z - .2, z + .2, "#b8c0c1"); bar([x + .1, y + .95, z], [x + .1, y + 1.06, z], .02, .02, 5, "#c9d0d1"); }
     for (const [x, z, h, w, big] of TREES) big ? K.spread(x, z, h, w, LEAF, { flat: .6, r: .17, fork: .8 }) : K.tree(x, z, h, w, { leaf: PALE, balls: 7, r: .11, fork: .36 }); for (const [x, z] of [TREES[2], TREES[3]]) K.pave(x - .7, x + .7, () => z - .7, () => z + .7, .03, MULCH, 1.4, 1);
     // by the post office: two clumps of palms and some shrubs in the grass
-    K.canes(-203.9, -300.5, 4.4, 3); K.canes(-201.8, -304.3, 3.8, 3); for (const [x, z, r, h] of [[-205.6, -298.2, .8, 1.1], [-206.8, -299.3, .7, .9], [-200.2, -305.4, .7, 1], [-203.4, -305.2, .8, 1.2], [-216.4, -301.6, .7, 1], [-211, -297.4, .7, .9], [-218.9, -303.4, .8, 1.1]]) K.bush(x, z, r, h, LEAF); }));
+    K.canes(-202.6, -299.2, 4.4, 3); K.canes(-201.8, -304.3, 3.8, 3); for (const [x, z, r, h] of [[-205.6, -298.2, .8, 1.1], [-206.8, -299.3, .7, .9], [-200.2, -305.4, .7, 1], [-203.4, -305.2, .8, 1.2], [-216.4, -301.6, .7, 1], [-211, -297.4, .7, .9], [-218.9, -303.4, .8, 1.1]]) K.bush(x, z, r, h, LEAF); }));
   const seats = K => K.raise(0, () => { K.use(CB, () => K.seat(2.6, -2.15, -1)); K.use(line([-183.9, -290], [-182.1, -291.2]), () => K.seat(1.08, 0, -1)); });
 
   const draw = () => { level(); const K = kit.kit(m); K.piece(() => { stage(K); toilets(K); bed(K); things(K); seats(K); }); H?.remove?.(); H = m.addParts(K.out); seen = probe(); };

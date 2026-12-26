@@ -42,6 +42,7 @@ BACK = 5.95                                                   # (where the model
 BEND = [tuple(B + N * HALF * .72 + M * HALF * .3), tuple(B + V * 2 + M * HALF), tuple(C + M * HALF), (-202.05, -282.6), (-201.6, -280.8), (-201.55, -278.0), (-201.9, -275.5)]
 KERB = [along(b, HALF) for b in (28.5, 20.5, 10, .6)] + BEND
 GARDENS = KERB[1:] + [(-197.6, -275.6), (-191.7, -281.6), (-187.0, -286.6), (-189.0, -290.2), (-192.0, -296.0), (-192.2, -300.5), (-190.2, -303.4), (-190.4, -307.9), (-194.6, -307.6), (-206.2, -306.1), (-208.4, -300.8), (-224.4, -313.0), (-226.4, -303.8)]
+VERGE = [along(31.5, HALF), along(26, HALF), along(26, HALF + 2.3), along(31.5, HALF + 2.3)]      # the grass on the far side of the driveway, which stopped a metre or two short of it
 DRIVE = [along(26.4, HALF), along(20.5, HALF), along(20.6, HALF + 3.9), along(26.4, HALF + 4.1)]
 JOIN = [(-227.4, -306.2), (-227.4, -304.4), (-224.2, -300.9), (-222.6, -301.9)]      # the footpath west of the driveway, to the one beyond it
 # in from the road between the gardens to the front of the stage, and along it to the post office's car park
@@ -50,6 +51,9 @@ PLAZA = [(-209.1, -293.2), along(.6, HALF), *BEND[:2], (-203.4, -284.9), (-200.3
 NORTH = [(-194.6, -307.0), (-194.5, -307.7), (-193.0, -312.6), (-190.0, -313.6), (-188.4, -310.6), (-189.4, -306.8)]      # on to the car park
 TOILETS = [(-196.6, -290.0), (-201.0, -286.4), (-201.3, -279.6), (-196.0, -282.9), (-193.5, -283.1), (-191.7, -288.2), (-194.4, -289.6)]                    # the paving in front of them
 BEHIND = [(-201.0, -279.8), (-196.1, -283.3), (-190.8, -281.3), (-188.6, -284.4), (-186.6, -285.0), (-184.9, -284.4), (-193.8, -272.3), (-197.4, -275.4)]   # and between them and the back of the bakery
+
+# scraps of the old road left between those
+BITS = [[(-232.1, -306.9), (-230.3, -306.3), (-230.5, -305.2), (-231.3, -305.1)], [(-183.1, -286.8), (-180.2, -286.8), (-180.2, -284.3), (-183.1, -284.3)], [(-189.0, -285.4), (-187.4, -285.4), (-187.4, -284.3), (-189.0, -284.3)]]
 
 
 def beside(line, wide):
@@ -64,8 +68,9 @@ def paint(folder=None):
     g = Ground(folder)
     w = Window(g, -236, -316, -182, -270)
     was = w.K.copy()
-    w.K[w.ring(GARDENS)] = LAWN
-    for P in (DRIVE, JOIN, beside([along(b, HALF) for b in (21, 14, 7, .6)] + BEND[:2], 3.0), beside(BEND[1:], 2.3), PLAZA, NORTH, TOILETS, BEHIND):
+    for P in (GARDENS, VERGE):
+        w.K[w.ring(P)] = LAWN
+    for P in (DRIVE, JOIN, beside([along(b, HALF) for b in (21, 14, 7, .6)] + BEND[:2], 3.0), beside(BEND[1:], 2.3), PLAZA, NORTH, TOILETS, BEHIND, *BITS):
         w.K[w.ring(P)] = CONC
     return g, w, was
 
