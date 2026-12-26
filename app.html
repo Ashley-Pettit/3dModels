@@ -21040,7 +21040,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=26" : "moorooka-shops.mjs?v=20", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=27" : "moorooka-shops.mjs?v=21", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21083,7 +21083,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=9" : "moorooka-gps.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=10" : "moorooka-gps.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -21104,7 +21104,7 @@ const handle = async (m, post) => {
     const reading = inv ? import(new URL("inverloch-landmarks.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=41", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=45", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=4", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21138,7 +21138,7 @@ const handle = async (m, post) => {
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > (globalThis.anOwnRamsey ? -.5 : 29.7) && t < 69 && o > -1 && o < 6; };
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
-      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet;  // (and the path to where its front door used to be)
+      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anHub = rodAsset?.PLACES?.hub || null;  // (and the path to where its front door used to be)
       globalThis.anOutline = rodAsset?.outline ? (x, z) => rodAsset.outline(x, z)?.map(v => v * 10) || null : null;  // (in tenths of a metre, as the model has its outlines: in metres the pub came out a tenth of its size and stood in the inlet, with nothing behind Ramsey Boulevard's shops)
        // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
       globalThis.anOwnRainbow = !!rodAsset?.PLACES?.rainbow;  // (and Rainbow Park's made-up playground and tables: inverloch-rainbow-park.mjs)
@@ -27243,6 +27243,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Hub, as it really is", "From Rod's photos: the library's long glass front with its round window, the visitor centre with its posters, bike racks and little dinosaurs, and the doors set back between them. It was one big block, courtyards and all, 2 m too far out. You can walk right up to the doors now. The car park side and the roofs' heights at the back are a guess, and the posters are plain ones of ours", -194.08, -372.25, 0.255, 0.04],
+    ["The Hub's doors on Reilly Street", "The Community House with the sea on its wall, the porch under the name, the post for filling water bottles and the hoops for bikes. The painting's one of ours, not a copy", -168.54, -403.82, 0.892, 0.03],
+    ["The Hub's playground, and the map by the kerb", "The tower with its two slides, the blue seats and the rubber dolphin, behind the fence and the tea-trees. Walk in at the gate by the porch. The town's map is in its shelter on the street", -171.62, -414.99, 0.364, 0.02],
     ["Lucky 13 Mini Golf & Arcade, and the builders' yard", "From Rod's photos, on the corner of Wonthaggi Road and Cashin Street: the charcoal shed with its sign, the greens in their real shapes, the blue river with the timber seat, the red umbrellas, the banners on the wire and the car park with its yellow posts. Fair Dinkum Builds' yard and black office are behind the brush fence. The backs, the roofs and most of the greens' numbers are guesses", -955.28, -1021.27, -3.128, -0.1],
     ["The Inverloch Corner Store and The Sand Bar", "From Rod's photos, 2 Cuttriss Street: the red-brown brick shop with its two steep green roofs and corner tower, the beer garden behind it, the ice cream hatch and the brick crossing. Over the road, the toilets with their timber deck and the Angling Club are the real ones now. The backs, the inside of the beer garden and what's on the roofs are guesses", 920.44, -312.16, -1.074, 0.020],
     ["Inverloch Kindergarten", "From Rod's photos, on A'Beckett Street: the green wing, the block wall with the pre-school's sign, and the brick building behind its verandah, with the ramp, the blue wave panel, the garden and the black fence. Walk in at the gate and up to the door. The backs and the roofs are a guess, and the picture on the sign is a plain one of ours", -250.6, -704.9, -1.548, 0.02],
@@ -36939,7 +36942,8 @@ const handle = async (m, post) => {
     if (W.invClock && tower) { const still = new Set(); [W.invClock, W.invSkateSign, W.invCrossingMesh, ownCars ? W.invParkedMesh : null, ...flags, ...drive, ...moving, ...cars].filter(Boolean).forEach(r => r.traverse(o => still.add(o)));  // (the plaza and crossing pavers are built for the model, below)
       const t0 = performance.now();
       try { block = townModelBlock(T, m, { THREE, TG, toTG, look, glows, plain, skip: still, drop: (x, z, flat, top) => { const d = Math.hypot(x - TOWN_OLD_MEMORIAL[0], z - TOWN_OLD_MEMORIAL[1]);  // the weather's memorial and its paving (not the park's paths beside it), whatever lies under the plaza, and the benches and bins round the weather's clock
-        return (flat ? top > 0.102 && (d < 2.6 || (d < 14 && top < 0.1285)) : d < 7) || (flat && (townOnPlaza(x, z) || (top > 0.132 && Math.hypot(x - 15, z - 35.5) < 5.5))) || (!flat && Math.hypot(x - D.c[0], z - D.c[1]) < 9.5); } }); } catch (e) { console.warn("Town model: the town centre couldn't be added", e); }
+        return (flat ? top > 0.102 && (d < 2.6 || (d < 14 && top < 0.1285)) : d < 7) || (flat && (townOnPlaza(x, z) || (top > 0.132 && Math.hypot(x - 15, z - 35.5) < 5.5))) || (!flat && Math.hypot(x - D.c[0], z - D.c[1]) < 9.5)
+          || !!globalThis.anHub?.drops(...m.fromLatLon(...townLL(x, z)), flat, top);  /* (and the old Hub with its made-up playground: inverloch-hub.mjs has the real one) */ } }); } catch (e) { console.warn("Town model: the town centre couldn't be added", e); }
       if (block) T.block = { parts: block.parts, corners: block.corners, ms: Math.round(performance.now() - t0) }; }
     if (block) { const [cx, cz] = block.at(D.c[0], D.c[1]);
       const collision = T.invStatic = invCivicCollision(block.at, block.inPilot);
@@ -36953,7 +36957,9 @@ const handle = async (m, post) => {
       if (W.invSkateSign) { const sg = W.invSkateSign, [cx2, cz2] = sg.userData.samples[2], [X, Z] = block.at(cx2, cz2);  // level, on the highest ground under it
         const top = T.skateBase != null ? T.skateBase + 0.93 - 0.04 - sg.userData.foot : Math.max(...sg.userData.samples.map(([x, z]) => m.groundAt(...block.at(x, z))));  // (on the skate park's own wall, 0.93 m over its floor)
         fixed(sg, new THREE.Matrix4().makeTranslation(X - cx2, top + 0.04 - G0, Z - cz2)); }
-      flags.forEach(f => { v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(toTG); if (Math.hypot(v.x - TOWN_OLD_MEMORIAL[0], v.z - TOWN_OLD_MEMORIAL[1]) > 7) whole(f, block.place(v.x, v.z)); });  // (the memorial has its own two)
+      flags.forEach(f => { v.setFromMatrixPosition(f.matrixWorld).applyMatrix4(toTG); if (Math.hypot(v.x - TOWN_OLD_MEMORIAL[0], v.z - TOWN_OLD_MEMORIAL[1]) <= 7) return;  // (the memorial has its own two)
+        const { x, y, z } = v, p = globalThis.anHub?.flag(...block.at(x, z));  // (The Hub's two fly where its poles really are, and smaller: inverloch-hub.mjs)
+        whole(f, p ? new THREE.Matrix4().makeTranslation(p.at[0], m.groundAt(...p.at) + p.up, p.at[1]).multiply(new THREE.Matrix4().makeScale(p.k, p.k, p.k)).multiply(new THREE.Matrix4().makeTranslation(-x, -y, -z)) : block.place(x, z)); });
       // somewhere to stand for the bakery (out in the mouth of Reilly Street, across from it) and for the war memorial (in front of it)
       const standAt = (name, fx, fz, tx, tz, pitch) => { const [x, z] = block.at(fx, fz), [ax, az] = block.at(tx, tz); jumps.push({ name, target: [ax, az], walk: { x, z, yaw: Math.atan2(x - ax, z - az), pitch } }); };
       if (ownCars) try { const cars = W.invParked.filter(([x, z]) => townInBlock(x, z) && !townOnPlaza(x, z) && Math.hypot(x - TOWN_CLOCK[0], z - TOWN_CLOCK[1]) > 5.5)
@@ -36990,7 +36996,7 @@ const handle = async (m, post) => {
           const sd = [1, -1].sort((a, b) => Math.hypot(best.x + best.ux * 42 * a - D.c[0], best.z + best.uz * 42 * a - D.c[1]) - Math.hypot(best.x + best.ux * 42 * b - D.c[0], best.z + best.uz * 42 * b - D.c[1])).find(k => townInBlock(best.x + best.ux * 42 * k, best.z + best.uz * 42 * k)) || 1;
           standAt("the shops", best.x + best.ux * 42 * sd, best.z + best.uz * 42 * sd, best.x - best.ux * 30 * sd, best.z - best.uz * 30 * sd, 0.03); } }
       // the block's buildings are solid to a car or a plane, as the model's own are (their outlines, in the model's metres)
-      { const polys = D.b.map(([, kind, f]) => { if (kind === 5) return null; // OSM building=roof (open shelter)
+      { const polys = D.b.map(([, kind, f], n) => { if (kind === 5 || globalThis.anHub?.OLD.includes(n)) return null; // OSM building=roof (open shelter), or the old Hub's
           const q = []; let cx = 0, cz = 0; for (let i = 0; i < f.length; i += 2) { cx += f[i]; cz += f[i + 1]; } cx /= f.length / 2; cz /= f.length / 2; if (!townInBlock(cx, cz) && kind !== 4) return null;  // (kind 4: FoodWorks, drawn by townModelExtras)
           let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < f.length; i += 2) { const [X, Z] = block.at(f[i], f[i + 1]); q.push(X, Z); x0 = Math.min(x0, X); x1 = Math.max(x1, X); z0 = Math.min(z0, Z); z1 = Math.max(z1, Z); } return { q, x0, x1, z0, z1 }; }).filter(Boolean);
         for (const {q} of polys) collision.polygon(Array.from({ length: q.length / 2 }, (_,i) => [q[2*i],q[2*i+1]]));
@@ -38806,14 +38812,15 @@ const handle = async (m, post) => {
     const layFlat = (bk, poly) => {
       for (let k = 1; k + 1 < poly.length; k++) { put(bk, poly[0]); put(bk, poly[k]); put(bk, poly[k + 1]); }
     };
-    // what's left of a flat shape outside INV_PAVE_CIVIC: a slice off it past each side in turn
-    const stopAt = INV_PAVE_CIVIC.map(([x, z]) => [(x - o0[0]) / kx, (z - o0[1]) / kz]);
-    const paveStop = poly => { const left = [];
+    // what's left of a flat shape outside INV_PAVE_CIVIC, and outside The Hub's own paving on Reilly Street (inverloch-hub.mjs): a slice off it past each side in turn
+    const stops = [INV_PAVE_CIVIC, ...(globalThis.anHub?.PAVED || [])].map(ring => ring.map(([x, z]) => [(x - o0[0]) / kx, (z - o0[1]) / kz]));
+    const outside = (poly, stopAt) => { const left = [];
       for (let i = 0; i < stopAt.length && poly.length; i++) { const [ax, az] = stopAt[i], [bx, bz] = stopAt[(i + 1) % stopAt.length], side = p => (bx - ax) * (p[2] - az) - (bz - az) * (p[0] - ax);
         const half = keep => { const out = []; for (let j = 0; j < poly.length; j++) { const p = poly[j], q = poly[(j + 1) % poly.length], sp = keep * side(p), sq = keep * side(q);
           if (sp >= 0) out.push(p); if ((sp >= 0) !== (sq >= 0)) out.push(p.map((v, k) => v + (q[k] - v) * sp / (sp - sq))); } return out; };
         const past = half(-1); if (past.length > 2) left.push(past); poly = half(1); }
       return left; };
+    const paveStop = poly => stops.reduce((left, ring) => left.flatMap(p => outside(p, ring)), [poly]);
     // The authored bitumen and the native road use different cross-sections at two block edges.
     // Sample across each driving lane and tie the final four metres to the adjoining pavement.
     const joinAsphalt = (bk, poly) => {
@@ -50916,7 +50923,7 @@ const handle = async (m, post) => {
       const bush = new THREE.IcosahedronGeometry(0.5, 1);
       add(bits, bush, 0x5a2f4a, cx - 3.0, PL + 0.5, cz + 1.15, 0, 0, 0, 1.4, 1.0, 1.3);  // (at the end of the kerb's row: it stood in front of two of the clock's pictures)
       [[-1.6, 0.9, 0.8], [-0.6, 1.25, 0.9], [0.5, 1.25, 0.8], [-2.0, 0.1, 0.8]].forEach(([dx, dz, k], i) => add(bits, bush, [0x355a2b, 0x40662f, 0x2f4f29][i % 3], cx + dx, PL + 0.3 * k, cz + dz, i, 0, 0, 1.3 * k, 0.8 * k, 1.1 * k));
-      if (D.lib) {
+      if (D.lib && !globalThis.anHub) {  // (inverloch-hub.mjs has the real rail and flag. There's no yellow sign in the middle of the path: Rod's photos, 26 December 2026)
         const [ex, ez, , , nx, nz] = D.lib, face = Math.atan2(nx, nz);
         const at = (along, out) => [ex + nz * along + nx * out, ez - nx * along + nz * out];
         const fixture = (batch, geo, color, along, out, y, pitch = 0) => {
@@ -69257,7 +69264,7 @@ float anNoise(vec2 p) {
         { text: "RACV Inverloch Resort", sub: "70 Cape Paterson-Inverloch Road", x: -3760, z: 1290, label: "RACV Inverloch Resort" },
         { text: "The Glade", sub: "The soundshell and the market on market day", x: INV_GLADE_AT[0], z: INV_GLADE_AT[1] },
         { text: "Bunurong Environment Centre", sub: "Shells, dinosaurs and the Qantassaurus out the front", x: TOWN_QANTY_HOME.x, z: TOWN_QANTY_HOME.z },
-        { text: "The Hub", sub: "Library and visitor information, 16 A'Beckett Street", x: -205, z: -407, label: "The Hub, A'Beckett Street" },
+        { text: "The Hub", sub: "Library and visitor information, 16 A'Beckett Street", x: -199.7, z: -383.3, label: "The Hub, A'Beckett Street" },
         { text: "The Esplanade Hotel", sub: "1 A'Beckett Street", ...(([x, z]) => ({ x, z }))(TL(100, 57)), label: "Esplanade Hotel, A'Beckett Street" },
         { text: "FoodWorks", sub: "The supermarket, Reilly Street", x: -119, z: -455, label: "FoodWorks, Reilly Street" },
         { text: "The post office", sub: "68 Dixon Street", ...(([x, z]) => ({ x, z }))(LL(-38.631467, 145.716832)), label: "68 Dixon Street" },

@@ -5618,7 +5618,7 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
     behind it, the rules, the mesh behind the letters, the tussocks, brick edge, bin and concrete out to the footpath.
   - *The big letters* stand on the street side of the fence, 1.5 cm in front of its posts, so a post only shows between two of them (Ash, 25 December 2026: "Fix fence blocking skate park sign": they had been 22 cm further in, behind the posts). They're drawn by `app.html` for the weather view as well. In the town they stand on the park's own wall (`T.skateBase`), and what the weather view has round them (its wall, bed, bin and fence) is marked `weatherOnly` and left out.
   - *The kindergarten* next door was part of the hall's two-storey outline. It's a one-storey wing of its own in `INV_TOWN` now, as the photos show it.
-  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: how the playground's fence goes on past the photos, the shape of the bushes, and the garden's edge to about 30 cm. The rules are in fewer words of our own,
+  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: the shape of the bushes, and the garden's edge to about 30 cm. (How the playground's fence goes on past these photos was a guess too, and so were a low wall and a shed behind the bay. Photos from inside the playground, 26 December 2026, showed otherwise: `inverloch-hub.mjs` has it now.) The rules are in fewer words of our own,
     there's no council badge on the signs or the bin, the concrete runs 2 m further out to meet the town's footpath, and the mesh behind the letters is finer than life so they can be read. None of the graffiti on the walls is there.
 - **Links to a spot** (Ash, 23 December 2026: "Create a link to load at specific location /view? https://inverloch.prime3d.au/lions-den. Add the common places"). `?at=x,z,yaw,pitch` on a town's Explore page puts you there on foot in model metres; a fifth number, metres up, opens Free view there instead (`townAtLink`). It's used once and taken off the address. Join a friend > Link to this spot makes one for where you are (`townSpotNow`), through the small page `/<town>/view/`. Inverloch's common places have short addresses at the top of the site (`/lions-den/`, `/skate-park/` and so on), made by `build.py` from `local/inv/places.json`, each with its own link picture, `local/inv/places/<slug>.jpg`: 1200 x 630, taken in Explore from that spot. To add one, add its line and its picture. After changing how a place looks, take its picture again.
 - **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
@@ -7792,6 +7792,31 @@ bay of the brick house, because the model has another house standing there.
 - **Guessed:** the backs and roofs, the car park's south end, the greens' numbers other than 4 and 9, and the south half of the south-west green. **Left out:** the phone number, the drink's name on the umbrellas, the trucks next door.
 - **The estate leaves the lot alone:** its `PAINT` has a `.` over it, so `groundPlan()` is empty there. `invWonthaggiArcade` in `app.html` is still there, and is drawn only if the list doesn't have `lucky`.
 - About 12,400 triangles (9,800 on a phone), with no new draws, so the list's limit went from 358,000 to 371,000. `tools/test-inverloch-lucky13.mjs` drives in, walks to the door and goes round the greens.
+
+## Inverloch: The Hub from the outside (26 December 2026)
+
+`town3d/inverloch-hub.mjs`, 16 A'Beckett Street, from 102 photos Rod took that day (not in the repo). 78 of them are of the inside, which isn't built. It was one flat-roofed block over the whole site, 2 m too far out at the front, with a
+made-up playground: part of the clock block (`townModelBlock` in `app.html`), which the weather view still uses.
+
+- **What's there now.** *A'Beckett Street:* the library (glass from end to end, every third bay louvres, a round window in its end wall), the doors set back under the name, the visitor centre with its posters and yellow window, the paving,
+  bike racks, four painted dinosaurs, the rail, the yellow flag, the two flagpoles, and the big gum with a picnic table under it. *Reilly Street:* the Community House, the porch, the brick store, the bottle-refill post, the hoops, the bench.
+  *The playground:* the tower, two slides, seats, table, dolphin, fence, gate, tea-trees, and the recess with the blue doors. *By the kerb:* the map shelter. *Behind:* the community hall with its solar panels, and three courtyards.
+- **How it was measured.** Seven photos of the front were solved together and six of the Reilly Street side (3.4 and 3.9 pixels out in 2,000), with the 1.2 m poster boards and the 2.04 m doors for scale. The plan, roofs and courtyards are off
+  the state's aerial photo, in which tall things lean 28 cm east for each metre they're high. With that taken out the two agree to about 30 cm. The blues were worked out from how the town's light falls on each side.
+- **Its own metres:** `at(u, v)`, u east along the fronts and v south, from the visitor centre's south-west corner post. Heights are over its floor, which is level all through and set just over the highest the land gets under the rooms.
+- **What it takes out of the clock block** (`globalThis.anHub`): `drops` (the old building, playground, front kerb and the path that ran into its doors), `OLD` (its outlines, which stopped people in the courtyards and out the front), `PAVED`
+  (the block's path on Reilly Street is cut at the forecourt, as it is at `INV_PAVE_CIVIC`), and `flag` (the block's two flags fly from the real poles, at three quarters the size). The handrail, slab, yellow pillar and "Open" flag that
+  `townModelExtras` stood at the old doors aren't drawn: photo 96 looks straight down the path from the doors, and there's no pillar on it. The other yellow pillar, by the path to the street, stays.
+- **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
+- **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`.
+- **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
+- **Guessed:** the walls round the courtyards and along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyards. **Ours, not copies:** the sea on the
+  Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
+  for in a game.
+- The link to it (`/the-hub/`) stands you where its new picture was taken. The shop cards for the visitor centre, library and Community House are on the real walls, and the GPS leads to the doors (The Hub, the community hall) and to the skate park's toilets, not into a wall.
+- About 16,100 triangles (12,100 on a phone), with no new draws, and the list's limit went from 371,000 to 386,000. The town as a whole is a little lighter for it: with the old block's pieces gone a phone has 14 fewer draws in the town centre, 10 fewer pictures and
+  about 13,000 fewer triangles. `tools/test-inverloch-hub.mjs` walks to both doors, in at the playground's gate and round
+  the tower, on the computer's land and the phone's.
 
 ## Moorooka: Ipswich Road through the Magic Mile, where it is (26 December 2026)
 

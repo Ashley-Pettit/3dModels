@@ -13,7 +13,7 @@ import * as cfa from "./inverloch-cfa.mjs?v=11";
 import * as arcade from "./inverloch-arcade-front.mjs?v=7";
 import * as netball from "./inverloch-netball.mjs?v=7";
 import * as shop from "./inverloch-bottle-shop.mjs?v=5";
-import * as skate from "./inverloch-skate-corner.mjs?v=4";
+import * as skate from "./inverloch-skate-corner.mjs?v=5";
 import * as ramsey from "./inverloch-ramsey.mjs?v=2";
 import * as childcare from "./inverloch-childcare.mjs?v=5";
 import * as almare from "./inverloch-almare.mjs?v=5";
@@ -32,15 +32,16 @@ import * as cabins from "./inverloch-cabins.mjs?v=3";
 import * as theInlet from "./inverloch-the-inlet.mjs?v=4";
 import * as surfside from "./inverloch-surfside.mjs?v=2";
 import * as kinder from "./inverloch-kinder.mjs?v=1";
-import * as toilets from "./inverloch-jetty-toilets.mjs?v=1";
-import * as jetty from "./inverloch-jetty.mjs?v=1";
+import * as toilets from "./inverloch-jetty-toilets.mjs?v=2";
+import * as jetty from "./inverloch-jetty.mjs?v=2";
 import * as coach from "./inverloch-coach-stop.mjs?v=1";
 import * as prime from "./inverloch-prime-signs.mjs?v=7";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
 import * as corner from "./inverloch-corner-store.mjs?v=1";
 import * as angling from "./inverloch-angling-club.mjs?v=1";
 import * as lucky from "./inverloch-lucky13.mjs?v=1";
+import * as hub from "./inverloch-hub.mjs?v=1";
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
