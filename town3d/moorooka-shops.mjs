@@ -200,6 +200,10 @@ export const DETAILS = {
   "Jessica James": { w: "https://www.jessicajames.com.au/", s: "own", on: XMAS },
   "Bureau of Beauty": { a: "Shop 6/26 Queens Way, Yeerongpilly", h: "Mo-Sa 09:30-17:00; Su 09:30-15:00", w: "https://www.fresha.com/a/bureau-of-beauty-yeerongpilly-yg-riverside-village-shop-6-26-queens-way-v6zl9jd3", s: "book", on: XMAS },
   "Jimmy Rods": { a: "T14/21 Queens Way, Yeerongpilly", p: "07 3260 1889", h: "Mo-Fr 09:00-17:30; Sa 08:00-16:00", t: "Walk in, or book.", w: "https://www.jimmyrods.com.au/locations-yeerongpilly", s: "own", on: XMAS },
+  // the real estate agents, each by the name its homes are listed under, so its card can say what it's selling (inverloch-sales.mjs has their numbers too)
+  "Ray White": { n: "Ray White Moorooka", k: "Real estate", a: "Shop 1, 398 Tarragindi Road", p: "07 3147 8130", w: "https://raywhitemoorooka.com.au/", s: "own", on: XMAS },
+  "ATLAS": { n: "Atlas Brisbane", k: "Real estate", a: "3/100 School Road, Yeronga", p: "1300 898 597", w: "https://www.atlas.com.au/office/brisbane", s: "own", on: XMAS },
+  "RE/MAX": { n: "REMAX HRG", k: "Real estate" },
   "Goodlife": { a: "Level 1, 25 Figtree Street, Yeerongpilly", p: "07 3845 0300", t: "Open 24 hours.", w: "https://www.goodlife.com.au/clubs/yeerongpilly/", s: "own", on: XMAS },
   "Figtree Social": { a: "25 Figtree Street, Yeerongpilly", p: "07 3477 9441", h: "Su-We 06:00-13:30; Th-Sa 06:00-13:30,18:00-20:30", t: "Dinner's on Thursday to Saturday.", w: "https://figtreesocial.com.au/", s: "own", on: XMAS },
   "PETAL PEDDLERS": { h: "Mo-Fr 03:45-11:00", t: "It only sells to the trade. Its number is 1300 998 881.", w: "https://www.petalpeddlers.com.au/contact/", s: "own", on: XMAS },
@@ -272,4 +276,5 @@ export function doorPart(doors, matrix) { if (!doors.length) return null; const 
     if (d.no) { const nw = Math.round(PLATE.nw * S), nh = Math.round(PLATE.nh * S), ny = y + h + 4; g.fillStyle = "#1c2126"; g.fillRect(x - 1, ny - 1, nw + 2, nh + 2); g.fillStyle = "#ffffff"; g.font = `800 34px ${FONT}`; g.textAlign = "center"; g.fillText(d.no, x + nw / 2, ny + nh / 2 + 1, nw - 10); quad(d.num, d.n, x, ny, nw, nh); } });
   return { positions: new Float32Array(P), normals: new Float32Array(N), uvs: new Float32Array(U), matrix, color: [1, 1, 1], map: c, roughness: 0.6, doubleSide: false }; }
 
-export const install = (T, m, { root, fly, fronts, now }) => installShops(T, m, { root, fly, shops: list(fronts), town: MOOROOKA, ...(now ? { now } : {}) });
+// (homes: what a real estate agent's selling, off the for sale signs' list, as in Inverloch)
+export const install = (T, m, { root, fly, fronts, now, homes }) => installShops(T, m, { root, fly, shops: list(fronts), town: MOOROOKA, ...(now ? { now } : {}), ...(homes ? { homes } : {}) });

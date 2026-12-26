@@ -19,7 +19,7 @@ test("every named shop has a card, with a name, an address and a front", () => {
 
 test("a detail always belongs to a shop that's there, and says who gave it", () => {
   for (const [k, D] of Object.entries(M.DETAILS)) { const [n, a] = k.split("@"); assert.ok(FRONTS.some(f => (!a || f.addr.startsWith(a)) && f.shops.some(q => q.n === n)), `${k} isn't in MOO_FRONTS`);
-    if (D.h || D.p || D.w || D.t) assert.ok(M.SAYS[D.s], `${k}: say where it came from`); if (D.p) assert.match(D.p, /^(07 \d{4} \d{4}|04\d\d \d{3} \d{3})$/, k); if (D.w) assert.match(D.w, /^https?:\/\//, k);
+    if (D.h || D.p || D.w || D.t) assert.ok(M.SAYS[D.s], `${k}: say where it came from`); if (D.p) assert.match(D.p, /^(07 \d{4} \d{4}|04\d\d \d{3} \d{3}|1300 \d{3} \d{3})$/, k); if (D.w) assert.match(D.w, /^https?:\/\//, k);
     if (D.h) { const W = S.week(D.h); assert.ok(W.some(d => d.length), k); for (const d of W) for (const [a0, b0] of d) assert.ok(b0 > a0, k); } } });
 
 test("no Google listing is a source, and no card says where Street View saw it", () => { assert.doesNotMatch(src.slice(src.indexOf("export const DETAILS")), /google\.com|goo\.gl/i); for (const s of L) assert.doesNotMatch(`${s.n} ${s.k} ${s.t || ""}`, /Google|Street View|upgrade for|love potion|sober you up|best chips/i, s.n); });
