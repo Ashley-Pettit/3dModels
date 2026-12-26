@@ -13514,7 +13514,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=58", assets: TOWN3D, place: "inv", pre: ["town.json?v=a5418353", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=59", assets: TOWN3D, place: "inv", pre: ["town.json?v=a5418353", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13527,7 +13527,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=124", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=125", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -23706,7 +23706,10 @@ const handle = async (m, post) => {
         // place names keep clear of the buttons along the top (and the sticks along the bottom on a touch screen). The sizes are
         // taken again whenever the view changes size: taken while it was still hidden they were 0, which let a name such as
         // "6 Beaudesert Road" slide under Walk and Fly on a phone
-        if (m.setLabelObstacles) { const lay = () => { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight; m.setLabelObstacles([[0, 0, w, 108], ...(touch ? [[0, h - 300, w, h]] : [])]); };
+        // (where the names' layer is cut off, clip-path above, is read back from the page, the phone's own bar and all, so a name goes just before it would be sliced through. Inverloch's and Moorooka's
+        // models only pass this on since 27 December 2026, tools/town/label_obstacles.py: until then half a name could hang in the sky)
+        if (m.setLabelObstacles) { const lay = () => { const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, L = box.querySelector(".inv-embed-labels"), cut = (L && getComputedStyle(L).clipPath.match(/-?[\d.]+(?=px)/g) || []).map(Number), top = cut[0] || 112, foot = cut[2] || 300;
+          m.setLabelObstacles([[0, 0, w, top - 4], ...(touch ? [[0, h - foot - 4, w, h]] : [])]); };
           lay(); let ro = null; try { ro = new ResizeObserver(lay); ro.observe(box); } catch {} addEventListener("resize", lay); T.unlay = () => { removeEventListener("resize", lay); ro?.disconnect(); }; }
         T.joined = joined?.();  // (the big pieces go in: how many, for checking)
         if (driveAsset && m.addParts) try { T.joins = driveAsset[0].installJoins(T, m, driveAsset[1]); } catch (e) { console.warn("Inverloch: the short driveways could not be joined to the street", e); }  // (before the kerbs, which drop for them)
