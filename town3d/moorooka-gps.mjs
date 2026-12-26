@@ -15,7 +15,7 @@
 export const GROUPS = ["Parks and playgrounds", "Sport", "Schools and community", "Help and services", "Getting around"];
 
 // The popular places, first in the list and in this order: the ones with no group below, and shops by the name the GPS has for them, which stay where MOO_FRONTS in app.html has them
-export const POPULAR = ["Woolworths", "BWS Moorooka Square", "Moorvale shops", "Moorooka Square", "The Willow Hotel", "Rannchhod Arcade", "Magic Mile"];
+export const POPULAR = ["Woolworths", "BWS Moorooka Square", "The Moorooka Prime signs", "Moorvale shops", "Moorooka Square", "The Willow Hotel", "Rannchhod Arcade", "Magic Mile"];
 // what else to find those shops by
 export const WORDS = { "Woolworths": "woolies supermarket groceries food", "BWS Moorooka Square": "bottle shop bottlo beer wine liquor", "The Willow Hotel": "pub beer bar", "Rannchhod Arcade": "ranchhod little africa african" };
 export const SAME = [];
@@ -24,6 +24,7 @@ const PARK = GROUPS[0], SPORT = GROUPS[1], COMM = GROUPS[2], HELP = GROUPS[3], R
 const p = (group, text, sub, x, z, look, words = "", more = {}) => ({ group, text, sub, x, z, look, words, ...more });
 
 export const PLACES = [
+  p("", "The Moorooka Prime signs", "Fun things to do, a tour of the buttons, and places with a story", -231.6, -455, [-221.5, -455.5, 1.754], "help tutorial what to do start plane helicopter fun feedback", { label: "the Moorooka Prime signs, Durack Street" }),
   p("", "Moorvale shops", "The main street, Beaudesert Road", -138, -238, [-121.6, -249.2, 0.75], "main street shopping strip village town centre little africa"),
   p("", "Moorooka Square", "The shopping centre, Beaudesert Road and Durack Street", -198.9, -367.4, [-175, -352, 1], "shopping centre mall supermarket"),
   p("", "Magic Mile", "The car yards on Ipswich Road", -1010, -62, [-1013.1, -56.5, -1.2], "car yards cars dealers motors showrooms"),

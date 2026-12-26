@@ -8488,3 +8488,21 @@ Beaudesert Road) and its 2026 aerial photograph.
 **Ours, not copies.** The dinosaurs, the jungle, the whale, the paintings and photographs, the posters, the brochures, the shirts and the fossil map.
 
 **Left out.** People, cameras, alarms, the fire gear, phone numbers, opening hours, prices, the council's badge, and what the plaques say.
+
+## Moorooka: the three Moorooka Prime signs (27 December 2026)
+
+Inverloch has had three signs since 26 December: what fun things there are to do, learn about the place, and twenty places with a story. Moorooka has them now, on the grass beside the vet in Durack Street, a few steps from where you start.
+
+- **They're made up.** There are no signs there. It's the one piece of public grass by the start that's big enough, and you read them from the footpath. They're turned 45 degrees off the street, towards the corner, so all three show from there and
+  from where you start. To move them, change `on`, `FACE` and `SIGNS` in `moorooka-prime-signs.mjs`, and the look in `moorooka-gps.mjs`. Not Luxworth Place: that's a memorial.
+- **Four files.** `moorooka-prime-signs.mjs` is the boards and their picture, one of `MOO_PIECES`, and the same file does the taps (`signing` in `townModelPair`). `moorooka-prime-menu.mjs` is what they open: Moorooka's lists, fetched when you press
+  one. How it all works is Inverloch's: `inverloch-prime-signs.mjs` and `inverloch-prime-menu.mjs` take another town's signs, pictures, lists, name and folder now, and Inverloch's own are the defaults.
+- **Purple, 13 fun things**, each with a Go that puts you beside it: the plane, the helicopter, the drone, the pigeon, the three motorbikes, a joke for the vet's sign, the ibis, the brush turkey, the possum, the race and the T-rex. The planes and
+  helicopters move from day to day, so the town's asked where they are.
+- **Green**: the button tour, and a message to the team, which goes to Ash in the town's own mail. There's no video of Moorooka, so there's no button for one: `VIDEO: null` in `TOWN`.
+- **Orange, 20 places**: the start card's six, then the 14 landmarks in the landmarks' own words. **A new landmark goes in `PLACES` too**: the test says so if it doesn't. New words here, checked that day: the vet's house (Brisbane's heritage register),
+  the shops (the same, and Must Do Brisbane), the skate park and Pegg's Park (Brisbane City Council, Skater Maps, Brisbane Festival).
+- **The pictures** are in `moorooka/prime`, taken in the town by `tools/moorooka/sign_pictures.cjs`. The race's and the T-rex's were taken by hand.
+- **Cost:** one mesh of 1,800 triangles, and one picture 1024 px wide (576 on a phone), sent behind the loading screen. No listener or timer until a card's open, and nothing's fetched until then either: then it's 50 KB of words and code, and each picture
+  (7 to 40 KB) as it comes into view.
+- Tests: `tools/test-inverloch-moorooka-prime-signs.mjs`, and Inverloch's own still pass as they were.
