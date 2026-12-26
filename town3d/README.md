@@ -6699,7 +6699,7 @@ Help and services, and Getting around, under the popular places, places to eat a
   police.qld.gov.au, Council's pages for the community centre, the archives, the pool and the tennis courts, Communify (The Social Space), C&K, Souths Rugby, SportUP (the soccer pitches), and Moorooka Presbyterian (it meets in
   St Brendan's Church). All read on 24 December 2026.
 - **True now, and will change:** Moorooka Station has been shut since 2 March 2026, till late 2027, while it's rebuilt for Cross River Rail (Translink, 3 December 2026). Its line says so, and to take the 19 bus. The stop on the
-  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road is the mosque.
+  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road was the mosque: it's called that since 26 December 2026.
 - **Where Jump stands you** (`look`): on the ground, outside, at least 0.6 m off the traffic, not on a private lot, with nothing solid within 40 cm. `tools/test-inverloch-moorooka-gps.mjs` checks the map part with no browser.
   **After building anything near one, run `tools/moorooka/spots.cjs`** (about a minute): it stands on them all in the town and names any that something's now in the way of. It found one the day it was written, a bus stop that 218 to
   Bracken Street had put a power pole beside.
@@ -7876,3 +7876,8 @@ in all, where Low alone asked for 4.6, and most of that was thrown away again: S
 - The crash note's `gmb` counts a list that several pieces share once: it said 681 MB where there were 169.
 - `tools/test-inverloch-moorooka-light.mjs` checks all of this, and that the shadows never come on under a held thumb.
 - Not in it: keeping fewer ground pictures as you walk away (#1182), which makes a phone load more while you play.
+
+## Moorooka: two names put right in Sky view (26 December 2026)
+
+The names on the map come from a list in the model, and `tools/moorooka/map_names.py` changes two of them (`moorooka-model.js` `?v=121`): 51 Mayfield Road was the Uniting Church and is the Moorooka Mosque, and St Brendan's Primary School closed at
+the end of 2026, so the name's on St Brendan's Church beside it. Go to had both right already. If the model clashes with main, take main's and run it again.

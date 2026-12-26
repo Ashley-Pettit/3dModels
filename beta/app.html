@@ -10632,7 +10632,7 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v54-f16f466a.js?v=54", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=120", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=121", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -20530,6 +20530,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Two names put right in Sky view", "51 Mayfield Road is the Moorooka Mosque (it said Uniting Church), and St Brendan's name is on the church now, as the school beside it closed at the end of 2026. Tap Sky view to see them", 176.5, -168, 3.12, 0.05],
     ["Kerbs go round the corners", "345 street corners all over Moorooka had no kerb: it stopped short on each street, with an end sticking out into the road. They go right round now, along the edge of the grass. Here, Bracken Street and Truscott Street", 448.4, 255.5, 2.759, -0.2],
     ["Room to walk on the Magic Mile", "The east side of Ipswich Road was drawn up to 8 m too wide, right over the footpath's grass. The kerb's where it is now, with the grass, the street trees and the big figs by Lyon Street back, and a dark divider down the middle where there was lawn", -748.6, -446.6, -0.445, -0.03],
     ["Moorooka runs lighter", "It should turn and walk smoother: about 40% less to draw in each frame, and the shops, houses and signs look the same. What's behind you or too small to see isn't drawn now. The cars standing round, like these on the Magic Mile, have simpler seats inside; one you drive is whole", -1013.1, -56.5, -1.2, 0.04],

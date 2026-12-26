@@ -62,3 +62,5 @@ test("every place to stand is on open ground: off the road, out of the buildings
   assert.deepEqual(bad, []); });
 
 test("the app loads it with the town, not later", () => { for (const w of ['"moorooka-gps.mjs?v=', "T.gpsMore = placesAsset;", "T.gpsMore?.find?.(q, own, hx, hz)"]) assert.ok(app.includes(w), w); assert.doesNotMatch(read("town3d/moorooka-gps.mjs"), /fetch\(|import\(|addEventListener|setInterval/); });
+
+test("Sky view's own names for the mosque and St Brendan's are Go to's", () => { const model = read("town3d/moorooka/moorooka-model.js"); for (const n of ["Moorooka Mosque", "St Brendan's Church"]) { assert.ok(model.includes(`name:"${n}",kind:"landmark"`), n); assert.ok(PLACES.some(p => p.text === n), n); } for (const n of ["Uniting Church", "St Brendan's Primary School"]) assert.ok(!model.includes(`name:"${n}"`), n); });
