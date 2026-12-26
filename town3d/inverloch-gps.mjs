@@ -30,7 +30,7 @@ export const PLACES = [
   p(SPORT, "The Lions Den", "The Recreation Reserve", -175.4, -601.5, "lions club", { look: [-175.4, -601.5, .864] }),
   p(SPORT, "The tennis courts", "Inverloch Tennis Club, Thompson Reserve", 490, -1070, "tennis club", { is: ["tennis club & oval"] }),
   p(SPORT, "Thompson Reserve", "Cricket and soccer, off Cuttriss Street", 787, -1106, "oval soccer cricket pitch sports ground"),
-  p(SPORT, "The BMX track", "Thompson Reserve, Cuttriss Street. The jumps aren't in the model yet", 924, -1178, "bmx bike jumps pump track"),
+  p(SPORT, "The BMX track", "Thompson Reserve, Cuttriss Street: down the hill and round the banked turns", 924, -1178, "bmx bike jumps pump track"),
   p(SPORT, "Broadbeach health club", "At Broadbeach", 1347, -479, "gym pool swimming fitness", { quiet: true }),
 
   p(SEA, "The yacht club", "South Gippsland Yacht Club, by its own ramp", 88, -131, "sailing boats south gippsland yacht club"),
@@ -95,7 +95,7 @@ export const PLACES = [
   p(ROUND, "Surf Parade car park", "Near Norman Road", -1327, 483, "parking beach", { quiet: true }),
   p(ROUND, "Surf Parade car park, Lohr Avenue", "On the beach side", -1624, 896, "parking beach", { quiet: true }),
   p(ROUND, "Screw Creek car park", "The end of The Esplanade", 1791, -240, "parking townsend bluff", { quiet: true }),
-  p(ROUND, "Thompson Reserve car park", "By the second oval", 897, -1140, "parking", { quiet: true }),
+  p(ROUND, "Thompson Reserve car park", "Off Cuttriss Street, between the oval and the BMX track", 897, -1140, "parking", { quiet: true }),
   p(ROUND, "Bus stop, Williams Street and Darling Avenue", "", 16, -691, "bus", { quiet: true }),
   p(ROUND, "Bus stop, Williams and Kenneth Streets", "", 76, -995, "bus", { quiet: true }),
   p(ROUND, "Bus stop, Venus Street and Sandy Mount Avenue", "", -472, 9, "bus", { quiet: true }),

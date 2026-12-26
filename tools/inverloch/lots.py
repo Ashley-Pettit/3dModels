@@ -123,11 +123,7 @@ lot("Tennis club", [(460.4, -1080.4, 3, 1), (466.4, -1090.9, 4, 1), (482.6, -109
 
 # ---- beside The Hub (way 852240666)
 lot("The Hub", [(-242, -424.4, 1.5), (-239, -424, 1, 1), (-233, -423.2, 1), (-226.4, -422.2, 1.5), (-232.2, -381.5, 1.5), (-235.6, -382, 1, 1), (-241.6, -382.8, 1), (-247.6, -383.7, 1.5)],
-    [row((-242.3, -421.4), (-247, -389.6), (-232, -405)), row((-227, -418.6), (-231.5, -386.6), (-240, -405), side=True)])
-
-# ---- the golf club's (way 1238487433): gravel
-lot("Golf club", [(887.8, -1150.3, 2), (909.3, -1151.8, 2), (911.3, -1123.7, 2), (889.7, -1122.2, 2)], [row((889, -1149.6), (890.6, -1129.4), (900, -1138), 7, fill=.4, lines=False), row((908.4, -1150.6), (909.9, -1130.4), (900, -1138), 7, fill=.3, lines=False)], tone="gravel",
-    logs=[((888.7, -1149.4), (890.3, -1129)), ((908.7, -1150.6), (910.2, -1130))])
+    [row((-242.3, -421.4), (-247, -389.6), (-232, -405)), row((-227, -418.6), (-231.5, -386.6), (-240, -405), side=True)], spare=14)
 
 # ---- Ramsey Boulevard, on the foreshore (way 612478686): nose to the road, off the lane behind
 lot("Ramsey foreshore", [(-709.6, 217.9, 1.5), (-663.2, 214.4, 1.5), (-662.3, 226.9, 1.5), (-706.9, 230.4, 3), (-711.2, 228.6, 1, 1), (-715.4, 222.4, 1)], [row((-706.6, 217.7), (-664.4, 214.5), (-685, 226), 15)])
@@ -256,6 +252,11 @@ c = lambda a, b: (round(-44.64 - .9927 * a - .1206 * b, 2), round(-477.86 - .120
 lot("Childcare, by the fence", [c(-.4, -19.65), c(21.9, -19.65), c(21.9, -13.6), c(-.4, -13.6)], [row(c(.6, -19.55), c(21.4, -19.55), c(10, -10), 8, fill=.62, lines=False)], **only)
 lot("Childcare, by the building", [c(12.3, -3.3), c(17.4, -3.3), c(17.4, -9.2), c(12.3, -9.2)], [row(c(12.35, -3.35), c(17.25, -3.35), c(15, -9), 2, w=2.42, fill=.5, lines=False)], **only)
 
+
+# ---- Thompson Reserve, off Cuttriss Street (way 1238487433): sealed, with white lines, off the state's aerial photo and Rod's photos of 26 December 2026. (It was here as the golf club's, in gravel with logs.
+# The way in from Cuttriss Street to the oval runs along its south side: inverloch-thompson-reserve.mjs lays the rest of that)
+lot("Thompson Reserve", [(888.9, -1150.3, .6, 1), (909.8, -1150.6, .6, 1), (910.4, -1129.9, 0, 1), (910.6, -1123.9, 0, 1), (888.7, -1123.3, 0, 1), (888.8, -1129.3, 0, 1)],
+    [row((889, -1144.9), (888.9, -1129.3), (900, -1138), 6, depth=5.2, w=2.56, fill=.34), row((893.6, -1150.4), (903.7, -1150.5), (899, -1138), 4, depth=5.2, w=2.5, fill=.5), row((909.8, -1145.5), (910.2, -1130), (900, -1138), 6, depth=5.2, w=2.56, fill=.34)])
 
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
 LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
