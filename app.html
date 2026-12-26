@@ -21117,7 +21117,7 @@ const handle = async (m, post) => {
       if (pymbleAsset) clearLatLon.push(...pymbleAsset.clearings);
       if (houseAsset) clearLatLon.push(...houseAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
-        globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); globalThis.anNoDash = streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
+        globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); const cross = rodAsset?.PLACES?.corner?.noDash; globalThis.anNoDash = cross ? (x, z) => streetsAsset.noDash?.(x, z) || cross(x, z) : streetsAsset.noDash; globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
       if (crossAsset) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || crossAsset.ownIslands(x, z); }  // (the hotel junction's, which it draws itself)  // (the model asks as it places its people, and as it paints its centre lines)
       for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
       for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset, postAsset, rodAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
@@ -21990,7 +21990,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invWonthaggiWorkshop(T, m, BS.B.THREE);
         if (inv && m.addParts) invBearStreetIndustrialShells(T, m, BS.B.THREE);
         if (inv && m.addParts) invToorakRoad79To81(T, m, BS.B.THREE);
-        if (inv && m.addParts) invCuttrissCornerStoreRoof(T, m, BS.B.THREE);
+        if (inv && m.addParts && !rodAsset?.PLACES?.corner) invCuttrissCornerStoreRoof(T, m, BS.B.THREE);  // (inverloch-corner-store.mjs has it now)
         if (inv && m.addParts) invBearMarineShowroomRoof(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsCabins(T, m, BS.B.THREE, !!rodAsset?.PLACES?.cabins);
         // (8, 12 and 14 to 16 Williams Street are inverloch-williams.mjs's now. These older ones are for when it can't be loaded; the clinic behind 12 is still from here)
