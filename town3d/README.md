@@ -7715,6 +7715,84 @@ oval, the shed and the boats, the timber signs and boom gates, the fence, and th
   anything else, that you can walk every lane, and that no two surfaces share a spot.
 - It replaces the first pass at the entrance (`surfside-goroke-arrival.md`).
 
+## Inverloch: the jetty, its toilets and the coach stop (Rod's photos, 26 December 2026)
+
+Rod sent 289 photos on 26 December 2026, a set for each place. These are the ones along the water. Four places on his list (`inverloch-rods-list.mjs`), so they share its draws.
+
+- **How it was measured.** Three photos of the toilets were solved together (the corners agree within 4 pixels), which gives the block's shape. Its size and where everything stands are off the state's aerial photo (Vicmap, about 12 cm a dot),
+  which agrees with the town's own car park and paths to about a metre. The phone's photos say they were taken with a 13 mm lens. They weren't: it works out at 23.4. Its compass is up to 15 degrees out. No photo or aerial is in the repo.
+- **`inverloch-jetty.mjs`, the timber jetty.** It was a brown boardwalk with a made-up ramp up off the beach and a wide square end. It's the real shape now, level with the car park where you walk on. The model still works out its own (for the
+  people, the gulls and the boats) but draws nothing when `anOwnJetty` is set (`apply_own_jetty` in `tools/lidar/model_lidar.py`), and `invTimberPier` in `app.html` is only for when this file can't load. The boat ramp's right side went 2 m
+  out to meet it (`RAMP.w1`), as the town's ramp heads a few degrees off the real one, and the car park's corner came in to the walk's edge.
+- **`inverloch-jetty-toilets.mjs`, the toilets and the park round them.** The path is moved on to the real one, and three tables, the stone barbecue, a seat, the two disabled bays and the scrub are new. The land fell 90 cm along the block, so
+  there's a level piece under it (`SITES` in `tools/ground/inverloch/court_level.py`, on the end of the bowls club's: two pieces of finer ground can't overlap).
+- **`inverloch-coach-stop.mjs`.** Two shelters where the town had one small one (`E.stop` in `invInletEsplanade`, still there for when this can't load).
+- **The Inlet's deck** has its orange sign, its blinds down, and new boards along the footpath and across the west end, so you go in off the footpath only.
+- **`tools/inverloch/rods_trees.py`** puts a place's `SCRUB` into the town's own list of trees, where it costs next to nothing, and moves the paths and the jetty's line. Run it after changing either. `inverloch-bits.mjs` has the small things
+  more than one of these places uses (tables, the timber seat, a solar light, boards with gaps between).
+- **Guessed:** the heights of the posts, what's under the deck, the south side's mooring posts, and what the small notices say (grey lines). Left out: every camera and its sign, the ads on the bins, and the people.
+- `tools/test-inverloch-foreshore.mjs` walks out along the jetty and through behind the toilets' screen, and checks that nothing stands in the land, on a path or on the road.
+
+## Inverloch: the kindergarten (26 December 2026)
+
+Inverloch Kindergarten, 2 Edgar Street, was one plain house. `inverloch-kinder.mjs` is one more place on Rod's list, from nineteen photos he took that day (not in the repo). It faces A'Beckett Street.
+
+- **Sizes.** Six of the photos were lined up together, with the scale off the wall's blocks (20 cm a course) and the door. What shows from the street is good to about 15 cm, and the brick building, seen past trees and posts, to
+  about 40 cm. The bearings a phone writes in its photos were 10 to 24 degrees out here, so they weren't used.
+- **Guessed:** how far back both buildings go, their backs, and the roofs that can't be seen from the street. The playground behind isn't in any photo, so it isn't here.
+- **Left out:** the sponsors' names, the notices, and the artist's picture on the sign, which is a plain one of ours.
+- **Two floor levels,** as the land falls 1.4 m along the front: one for the green wing and the block wall, one for the brick building and its verandah.
+- **The old house** is one of the town's packed ones, so clearing the ground it stood on takes it out.
+- About 8,600 triangles (5,700 on a phone), and no new draws. `tools/test-inverloch-kinder.mjs` walks in at the gate, up the steps and down the ramp, on both of the town's lands.
+
+## Inverloch: the Inverloch Corner Store and The Sand Bar, 2 Cuttriss Street (26 December 2026)
+
+`town3d/inverloch-corner-store.mjs`, from photos Rod took on 26 December 2026. None of them is in the repo.
+It was a plain brown shell. It's the red-brown brick building with the cream band and dark windows now, two steep green
+roofs, and the corner tower. The shop's card, name and tap are the town's own and haven't changed.
+
+- **Out the front:** the balcony, the turf strip with its tables, the folded yellow umbrella and the hatched corner.
+- **On Cuttriss Street:** the outdoor tables, the ice cream hatch, the sliding gate, the beer garden (container bar,
+  tables, lights and screen), the trailer and the power pole.
+- **Behind:** the carport, bins and generator, and the brick house with its wall, awnings and flagpole.
+- **The crossing:** brick pavers with a dark edge, white bars each side, four yellow bollards, white posts and the
+  red-and-white hoops. The street's broken centre line stops for it.
+
+### The Cuttriss Street toilets and the Anderson Inlet Angling Club
+
+`town3d/inverloch-angling-club.mjs`, from the same photos. Both were boxes (town.json 217 and 0).
+
+- **Toilets:** grey boards under a sloping blue-grey roof, three doors, the basin, and a timber deck you reach by the ramp.
+- **Club:** pale boards, a wide hipped roof, the verandah on posts, the higher part at the east end and two signs.
+- **Round them:** the paths, a picnic table, a gum, scrub, the shower, a seat and the posts by the car park.
+
+**How good it is.** The buildings' outlines come from the map and the photos were lined up on them. Allow about half a
+metre on the shop and the toilets, and a metre or two in the beer garden, at the house and at the back of the club.
+
+**Guesses.** The back walls, the club's windows on the caravan park side, the inside of the beer garden, what's on the
+roofs, and how deep the house goes.
+
+**Left out.** People, cars, plates, cameras, phone numbers and logos. Also the give way and parking signs, and the third
+bay of the brick house, because the model has another house standing there.
+
+`invCuttrissCornerStoreRoof` in `app.html` is still there, and is drawn only if the list doesn't have `corner`.
+
+**Triangles.** About 12,400 more on High and 8,600 on a phone, with no new draws, so the list's limit in `tools/test-inverloch-rods-list.mjs` went from 345,000 to 358,000. `tools/test-inverloch-corner-store.mjs` tests both files.
+
+## Inverloch: Lucky 13 Mini Golf and the builders' yard (26 December 2026)
+
+`town3d/inverloch-lucky13.mjs`, 83 to 85 Wonthaggi Road, from ten photos Rod took that day (not in the repo). It was grey sheds from `app.html`, and eight made-up greens and a paling fence from the estate's file.
+
+- **The course:** the loop with its brick spiral and curved timber wall, the timber box, the yellow zigzag, the river with its seat, the blue and white one, the brick zigzag and the long green in the south-west corner. Then the
+  beds, tubs, cable reels, umbrellas, the row of planter boxes and the two wire fences with their banners.
+- **The sheds:** charcoal iron with white gutters, the glass door with its ramp and rails, the bike hoops, and the cross shed with its roller door.
+- **Behind:** Fair Dinkum Builds' yard with its black office, brush fence and steel. **In front:** the car park, its yellow posts and swing bar.
+- **How it was measured.** Seven photos were lined up together on the shed's long west wall (`u` and `v` are the estate's own metres). The wall is good to about 15 cm, the course to about 40 cm, and the car park, yard and office
+  to a metre or two.
+- **Guessed:** the backs and roofs, the car park's south end, the greens' numbers other than 4 and 9, and the south half of the south-west green. **Left out:** the phone number, the drink's name on the umbrellas, the trucks next door.
+- **The estate leaves the lot alone:** its `PAINT` has a `.` over it, so `groundPlan()` is empty there. `invWonthaggiArcade` in `app.html` is still there, and is drawn only if the list doesn't have `lucky`.
+- About 12,400 triangles (9,800 on a phone), with no new draws, so the list's limit went from 358,000 to 371,000. `tools/test-inverloch-lucky13.mjs` drives in, walks to the door and goes round the greens.
+
 ## Moorooka opens light on a phone (26 December 2026)
 
 Ash, with Safari's "A problem repeatedly occurred" on Moorooka: "Fix moorooka, keep initial load light and dial up if possible". His iPhone's notes had it closing three times in half a minute, 6 to 14 seconds in, with no error. Safari may close a page
@@ -7732,6 +7810,8 @@ About 600 MB of it was the signs: 200 MB of canvases, each held three times over
 
 - **One town, from the first visit:** Medium's (or Low's, on a phone that's been too slow for it). Never a second one beside it, so a phone keeps no list of what's handed over either.
 - **Sent and let go of as it's built** (`letGo`), as Inverloch's is: each shape and picture goes to the graphics chip behind the loading screen, and each canvas is emptied. One that's painted on or handed over again says so: `kept = true`.
+- **They're painted in the page, not on the graphics side** (`anOnce`: `willReadFrequently`), which is where Safari paints unless it's told. It had to fetch each one back to send it on: 514 pictures took 4.4 s, and 0.7 this way. Use it for anything
+  painted once and handed over, `getContext("2d", globalThis.anOnce)`, and not for what's drawn over and over on the screen.
 - **`townShops` paints its signs and windows 0.7 the size** each way, half the memory (`sized`). They're laid out at full size and drawn smaller, so nothing moves. The vet's joke is painted whole: its rails go on afterwards, by the canvas's size.
 - **Then it turns itself up** (`turnUp`). It opens without its shadows. Once it's kept up for three seconds running and nothing's touching the screen, they come up over half a second. It's the switch Auto has used since 24 December, so nothing's built,
   loaded, painted or compiled while you play. If they slow it they go off again. Too slow even without them, and it opens on Low next time.

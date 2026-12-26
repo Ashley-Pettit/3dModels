@@ -88,6 +88,7 @@ SWAPS = [
     ("a picture taken out", "const a=r.material;(s=a.map)==null||s.dispose(),a.dispose()}", "const a=r.material;(s=a.map)==null||anPicGone(s),a.dispose()}"),
     ("where a part stands", "h.matrix.fromArray(Array.from(s.matrix))", "h.matrix.fromArray(s.matrix)"),
     ("a part that moves", "a.matrix.fromArray(Array.from(r))", "a.matrix.fromArray(r)"),
+    ("Moorooka Square's signs, painted in the page on a phone (anOnce in app.html)", 'n.height=t*ca;const s=n.getContext("2d");s.scale(ca,ca)', 'n.height=t*ca;const s=n.getContext("2d",window.anOnce);s.scale(ca,ca)'),
     ("a part's blocks", "e.add(...anMooBlocks(h,this.hf)),", "e.add(...anMooBlocks(h,this.hf)),anPackPart(h.anBits),"),
 ]
 
