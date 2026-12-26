@@ -7,7 +7,11 @@
 //
 // `build` makes everything but the faces with the kit the places on Rod's list share, so all that costs no extra draws. The faces are one picture and one draw.
 // Metres: x east, z south, y up. On a board: u along it from its left as you face it, o out towards you, h over the ground at its middle.
-import { line, four } from "./inverloch-kit.mjs?v=12";
+//
+// Moorooka's three signs (moorooka-prime-signs.mjs) are these boards with its own words, pictures and places: whatever here takes `signs` works for theirs as well. So nothing's brought in from the
+// kit, which Moorooka doesn't have.
+const line = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; return { L, at: (u, o) => [a[0] + ux * u - uz * o, a[1] + uz * u + ux * o] }; };   // (the kit's own two, as much of them as is used here)
+const four = (F, u0, u1, o0, o1) => [F.at(u0, o1), F.at(u1, o1), F.at(u1, o0), F.at(u0, o0)];
 
 const HERE = [-96.8, -364], U = [.9891, .1471], N = [-.1471, .9891];                                  // the middle sign, the way the street runs, and out to it
 const spot = (a, b) => [HERE[0] + U[0] * a + N[0] * b, HERE[1] + U[1] * a + N[1] * b], turn = deg => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [N[0] * c + U[0] * s, N[1] * c + U[1] * s]; };
@@ -51,7 +55,8 @@ export function build(K) {
 // ---- the picture: the three faces, one under the other, each drawn as if it were 1000 across and cut to the board's shape by the shape it's put on
 const TALL = Math.ceil(1000 * (SIDE + ARCH) / W);
 const FACE = '"Bricolage Grotesque", "Schibsted Grotesk", "Avenir Next", "Trebuchet MS", Arial, sans-serif';
-export function paint(verb, wide = 1024) { const k = wide / 1000, c = document.createElement("canvas"), cell = Math.round(TALL * k); c.width = wide; c.height = cell * SIGNS.length; const g = c.getContext("2d");
+// (draw: another town's own pictures, each drawn with these same tools)
+export function paint(verb, wide = 1024, { signs = SIGNS, name = "INVERLOCH PRIME", draw } = {}) { const k = wide / 1000, c = document.createElement("canvas"), cell = Math.round(TALL * k); c.width = wide; c.height = cell * signs.length; const g = c.getContext("2d");
   const say = (t, x, y, px, most, hex, weight = 800) => { g.font = `${weight} ${px}px ${FACE}`; const w = g.measureText(t).width; if (w > most) g.font = `${weight} ${px * most / w}px ${FACE}`; g.fillStyle = hex; g.fillText(t, x, y); };
   const poly = (pts, hex) => { g.fillStyle = hex; g.beginPath(); pts.forEach((p, i) => g[i ? "lineTo" : "moveTo"](...p)); g.fill(); }, dot = (x, y, r, hex) => { g.fillStyle = hex; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); };
   const pill = (x, y, w, h, r, hex) => { g.fillStyle = hex; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); };
@@ -80,20 +85,21 @@ export function paint(verb, wide = 1024) { const k = wide / 1000, c = document.c
       g.strokeStyle = "#fffaf0"; g.lineWidth = 8; g.lineCap = "round"; g.setLineDash([3, 19]); g.beginPath(); g.moveTo(150, 655); g.bezierCurveTo(270, 570, 350, 700, 470, 610); g.bezierCurveTo(560, 546, 700, 560, 850, 610); g.stroke(); g.setLineDash([]);
       const pin = (x, y, s, hex) => { g.fillStyle = "rgba(20,40,60,.25)"; g.beginPath(); g.ellipse(x, y, 20 * s, 7 * s, 0, 0, 6.2832); g.fill(); g.fillStyle = hex; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - 12 * s, y - 34 * s, x - 40 * s, y - 50 * s, x - 40 * s, y - 80 * s); g.arc(x, y - 80 * s, 40 * s, Math.PI, 0); g.bezierCurveTo(x + 40 * s, y - 50 * s, x + 12 * s, y - 34 * s, x, y); g.fill(); dot(x, y - 80 * s, 16 * s, "#fffaf0"); };
       pin(150, 655, .95, "#e0452f"); pin(470, 610, .85, "#ffcf4a"); pin(850, 610, 1.05, "#e0452f"); } };
-  SIGNS.forEach((q, i) => { g.save(); g.beginPath(); g.rect(0, i * cell, wide, cell); g.clip(); g.translate(0, i * cell); g.scale(k, cell / TALL); g.textBaseline = "middle"; g.textAlign = "center";
-    const sky = g.createLinearGradient(0, 0, 0, TALL); sky.addColorStop(0, q.sky[0]); sky.addColorStop(1, q.sky[1]); g.fillStyle = sky; g.fillRect(0, 0, 1000, TALL); DRAW[q.id]();
+  const pictures = draw ? draw({ g, dot, poly, pill, swell, say, TALL }) : DRAW;
+  signs.forEach((q, i) => { g.save(); g.beginPath(); g.rect(0, i * cell, wide, cell); g.clip(); g.translate(0, i * cell); g.scale(k, cell / TALL); g.textBaseline = "middle"; g.textAlign = "center";
+    const sky = g.createLinearGradient(0, 0, 0, TALL); sky.addColorStop(0, q.sky[0]); sky.addColorStop(1, q.sky[1]); g.fillStyle = sky; g.fillRect(0, 0, 1000, TALL); pictures[q.id]();
     // the name of the place, small, then what the sign's about, then a button
-    const three = q.say.length > 2, first = three ? 218 : 236, step = three ? 92 : 104, px = three ? 94 : 112; pill(352, 62, 296, 46, 23, "rgba(10,24,34,.3)"); g.letterSpacing = "3px"; say("INVERLOCH PRIME", 501, 86, 27, 270, "#fffaf0", 700); g.letterSpacing = "0px";
+    const three = q.say.length > 2, first = three ? 218 : 236, step = three ? 92 : 104, px = three ? 94 : 112; pill(352, 62, 296, 46, 23, "rgba(10,24,34,.3)"); g.letterSpacing = "3px"; say(name, 501, 86, 27, 270, "#fffaf0", 700); g.letterSpacing = "0px";
     q.say.forEach((t, j) => { g.save(); g.shadowColor = "rgba(10,20,30,.35)"; g.shadowBlur = 10 * k; g.shadowOffsetY = 4 * k; say(t, 500, first + j * step, j === q.say.length - 1 ? px * 1.06 : px, 860, j === q.say.length - 1 ? "#ffe894" : "#fffaf0"); g.restore(); });
     pill(322, 664, 356, 84, 42, "rgba(10,20,30,.3)"); pill(322, 656, 356, 84, 42, "#ffd257"); say(`${verb} to open`, 500, 700, 46, 300, "#1b1830");
     // a line round the edge, following the curve
     const at = ([u, h]) => [u / W * 1000, (UP + SIDE + ARCH - h) / W * 1000], in1 = 26, mid = [500, TALL * .55]; g.strokeStyle = "rgba(255,250,240,.9)"; g.lineWidth = 9; g.lineJoin = "round"; g.beginPath(); OUTLINE.forEach((p, j) => { const [x, y] = at(p), dx = mid[0] - x, dy = mid[1] - y; g[j ? "lineTo" : "moveTo"](x + Math.sign(dx) * Math.min(in1, Math.abs(dx)), y + Math.sign(dy) * in1); }); g.closePath(); g.stroke(); g.restore(); });
   return c; }
 // the faces, on the ground at these heights: a fan of triangles from the middle of each to its outline
-export function faces(ys) { const P = [], Nn = [], Uv = [], top = UP + SIDE + ARCH, n = SIGNS.length; SIGNS.forEach((q, i) => { const [a, b] = ends(q), Q = line(a, b), o = .065, v = ([u, h]) => { const [x, z] = Q.at(u, o); P.push(x, ys[i] + h, z); Nn.push(q.face[0], 0, q.face[1]); Uv.push(.0008 + u / W * .9984, 1 - (i + .0008 + (top - h) / (SIDE + ARCH) * .9984) / n); }, mid = [W / 2, UP + SIDE * .5]; for (let j = 0; j < OUTLINE.length; j++) { v(mid); v(OUTLINE[j]); v(OUTLINE[(j + 1) % OUTLINE.length]); } }); return { positions: new Float32Array(P), normals: new Float32Array(Nn), uvs: new Float32Array(Uv) }; }
+export function faces(ys, signs = SIGNS) { const P = [], Nn = [], Uv = [], top = UP + SIDE + ARCH, n = signs.length; signs.forEach((q, i) => { const [a, b] = ends(q), Q = line(a, b), o = .065, v = ([u, h]) => { const [x, z] = Q.at(u, o); P.push(x, ys[i] + h, z); Nn.push(q.face[0], 0, q.face[1]); Uv.push(.0008 + u / W * .9984, 1 - (i + .0008 + (top - h) / (SIDE + ARCH) * .9984) / n); }, mid = [W / 2, UP + SIDE * .5]; for (let j = 0; j < OUTLINE.length; j++) { v(mid); v(OUTLINE[j]); v(OUTLINE[(j + 1) % OUTLINE.length]); } }); return { positions: new Float32Array(P), normals: new Float32Array(Nn), uvs: new Float32Array(Uv) }; }
 
 // ---- which one a line from the eye lands on: how far along it is, and the sign. (y: the ground at each. From behind counts too, for a walk round to its front)
-export function hit(ys, eye, [dx, dy, dz], most = FAR) { let best = null; SIGNS.forEach((q, i) => { const [nx, nz] = q.face, k = dx * nx + dz * nz; if (Math.abs(k) < 1e-6) return; const t = ((q.at[0] - eye.x) * nx + (q.at[1] - eye.z) * nz) / k; if (t <= 0 || t > most) return; const x = eye.x + dx * t - q.at[0], z = eye.z + dz * t - q.at[1], u = x * nz - z * nx, h = eye.y + dy * t - ys[i]; if (Math.abs(u) > W / 2 + .3 || h < .1 || h > UP + SIDE + ARCH + .85) return; if (!best || t < best.t) best = { q, t, front: k < 0 }; }); return best; }
+export function hit(ys, eye, [dx, dy, dz], most = FAR, signs = SIGNS) { let best = null; signs.forEach((q, i) => { const [nx, nz] = q.face, k = dx * nx + dz * nz; if (Math.abs(k) < 1e-6) return; const t = ((q.at[0] - eye.x) * nx + (q.at[1] - eye.z) * nz) / k; if (t <= 0 || t > most) return; const x = eye.x + dx * t - q.at[0], z = eye.z + dz * t - q.at[1], u = x * nz - z * nx, h = eye.y + dy * t - ys[i]; if (Math.abs(u) > W / 2 + .3 || h < .1 || h > UP + SIDE + ARCH + .85) return; if (!best || t < best.t) best = { q, t, front: k < 0 }; }); return best; }
 
 const CSS = `
 .bs-prime { position: absolute; inset: 0; z-index: 29; display: grid; place-items: center; box-sizing: border-box; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(8, 14, 24, 0.62); pointer-events: auto; font: 500 1rem/1.45 var(--ui, system-ui, sans-serif); color: #17212b; }
@@ -114,9 +120,10 @@ const hex = n => "#" + n.toString(16).padStart(6, "0");
 
 // root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); touch: a finger or a mouse; menu: how to fetch what the signs open. (n: how many times it's failed. Some browsers
 // remember that an address didn't load and never ask again, so each new go has its own)
-export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, menu = n => import("./inverloch-prime-menu.mjs?v=7" + (n ? "&again=" + n : "")) }) {
-  let missed = 0; const P = { signs: SIGNS, root, dead: false, sign: null, body: null }, ys = SIGNS.map(q => m.groundAt(...q.at)), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  const part = m.addParts([{ ...faces(ys), map: paint(touch ? "Tap" : "Click", touch ? 576 : 1024), roughness: .85, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.56, .56, .56); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
+// Another town's: its own signs, the middle of them, its name, how far out the front of one you're walked to, and drawn: false if it's put the faces up itself
+export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, signs = SIGNS, here = HERE, town = "Inverloch", off = 4.5, drawn = true, menu = n => import("./inverloch-prime-menu.mjs?v=8" + (n ? "&again=" + n : "")) }) {
+  let missed = 0; const P = { signs, root, dead: false, sign: null, body: null }, ys = signs.map(q => m.groundAt(...q.at)), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const part = drawn && m.addParts([{ ...faces(ys), map: paint(touch ? "Tap" : "Click", touch ? 576 : 1024), roughness: .85, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.56, .56, .56); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
   const style = el("style", "", CSS), wrap = el("div", "bs-prime"), card = el("div", "pr-card"); wrap.hidden = true; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); wrap.append(card); document.head.append(style); root.append(wrap);
   // (the keys are the card's while it's up, not the game's; a press outside it closes it)
   wrap.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") P.close(); }); wrap.addEventListener("keyup", e => e.stopPropagation()); wrap.addEventListener("click", e => { if (e.target === wrap) P.close(); });
@@ -129,15 +136,15 @@ export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, 
     card.style.setProperty("--pr", hex(q.edge)); card.setAttribute("aria-label", title); card.replaceChildren(hd, body); P.sign = q; P.body = body; wrap.hidden = false; body.scrollTop = 0; return body; };
   P.wait = (body, text) => { const w = el("div", "pr-wait"); w.setAttribute("role", "status"); w.append(el("span", "pr-spin"), el("span", "", text)); body.replaceChildren(w); return w; };
   // a sign opened: the card and a spinner straight away, then what's on it once it's here
-  P.open = (id, page) => { const q = SIGNS.find(s => s.id === id); if (!q || P.dead) return false; T.shops?.close?.(); T.lands?.close?.(); T.sales?.close?.(); T.art?.close?.(); T.bins?.close?.(); T.whatson?.close?.(); const F = fly(); if (F) { F.goTo = null; F.faceTo = null; } const body = P.frame(q, q.title); P.wait(body, "Loading\u2026");
-    menu(missed).then(M => { if (!P.dead && P.body === body) M.fill(q, page, { T, m, P, el, fly, touch, tools }); }).catch(error => { missed++; if (P.dead || P.body !== body) return; console.warn("Inverloch: the sign's page could not be loaded", error); const w = el("div", "pr-wait"), b = el("button", "pr-again", "Try again"); b.type = "button"; b.addEventListener("click", () => P.open(id, page)); w.append(el("span", "", "That didn't load. Check you're online."), b); body.replaceChildren(w); }); return true; };
+  P.open = (id, page) => { const q = signs.find(s => s.id === id); if (!q || P.dead) return false; T.shops?.close?.(); T.lands?.close?.(); T.sales?.close?.(); T.art?.close?.(); T.bins?.close?.(); T.whatson?.close?.(); const F = fly(); if (F) { F.goTo = null; F.faceTo = null; } const body = P.frame(q, q.title); P.wait(body, "Loading\u2026");
+    menu(missed).then(M => { if (!P.dead && P.body === body) M.fill(q, page, { T, m, P, el, fly, touch, tools }); }).catch(error => { missed++; if (P.dead || P.body !== body) return; console.warn(`${town}: the sign's page could not be loaded`, error); const w = el("div", "pr-wait"), b = el("button", "pr-again", "Try again"); b.type = "button"; b.addEventListener("click", () => P.open(id, page)); w.append(el("span", "", "That didn't load. Check you're online."), b); body.replaceChildren(w); }); return true; };
   // a click or a short tap at a spot on the screen: true if it was on a sign you're near enough to
-  P.tapAt = (sx, sy) => { const F = fly(); if (P.dead || !F || !foot() || held() || !m.getCamera || Math.hypot(F.pos.x - HERE[0], F.pos.z - HERE[1]) > NEAR + 8) return false;
+  P.tapAt = (sx, sy) => { const F = fly(); if (P.dead || !F || !foot() || held() || !m.getCamera || Math.hypot(F.pos.x - here[0], F.pos.z - here[1]) > NEAR + 8) return false;
     const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 50) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
-    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), on = hit(ys, c, d.map(v => v / l), NEAR + 6);
+    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), on = hit(ys, c, d.map(v => v / l), NEAR + 6, signs);
     if (!on?.front || Math.hypot(on.q.at[0] - F.pos.x, on.q.at[1] - F.pos.z) > NEAR) return false; return P.open(on.q.id); };
   // a tap from further off, or on a sign's back: where to walk to, four and a half metres out the front of it
-  P.tap = (eye, way, stop = Infinity) => { if (P.dead || held()) return null; const on = hit(ys, eye, way, Math.min(FAR, stop + 1)); return on && { prime: on.q, go: { x: on.q.at[0] + on.q.face[0] * 4.5, z: on.q.at[1] + on.q.face[1] * 4.5 } }; };
+  P.tap = (eye, way, stop = Infinity) => { if (P.dead || held()) return null; const on = hit(ys, eye, way, Math.min(FAR, stop + 1), signs); return on && { prime: on.q, go: { x: on.q.at[0] + on.q.face[0] * off, z: on.q.at[1] + on.q.face[1] * off } }; };
   P.dispose = () => { P.dead = true; clearTimeout(wait); P.leave?.(); P.tour?.end?.(); wrap.remove(); style.remove(); try { part?.remove?.(); } catch {} };
   return P;
 }
