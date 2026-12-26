@@ -7714,3 +7714,15 @@ oval, the shed and the boats, the timber signs and boom gates, the fence, and th
 - **What it costs:** about 42,000 triangles on a computer and 38,000 on a phone, in 110 m blocks, less the hundred cabins it replaces, and no new draws. `tools/test-inverloch-surfside.mjs` checks that nothing stands on a lane or in
   anything else, that you can walk every lane, and that no two surfaces share a spot.
 - It replaces the first pass at the entrance (`surfside-goroke-arrival.md`).
+
+## Inverloch: the kindergarten (26 December 2026)
+
+Inverloch Kindergarten, 2 Edgar Street, was one plain house. `inverloch-kinder.mjs` is one more place on Rod's list, from nineteen photos he took that day (not in the repo). It faces A'Beckett Street.
+
+- **Sizes.** Six of the photos were lined up together, with the scale off the wall's blocks (20 cm a course) and the door. What shows from the street is good to about 15 cm, and the brick building, seen past trees and posts, to
+  about 40 cm. The bearings a phone writes in its photos were 10 to 24 degrees out here, so they weren't used.
+- **Guessed:** how far back both buildings go, their backs, and the roofs that can't be seen from the street. The playground behind isn't in any photo, so it isn't here.
+- **Left out:** the sponsors' names, the notices, and the artist's picture on the sign, which is a plain one of ours.
+- **Two floor levels,** as the land falls 1.4 m along the front: one for the green wing and the block wall, one for the brick building and its verandah.
+- **The old house** is one of the town's packed ones, so clearing the ground it stood on takes it out.
+- About 8,600 triangles (5,700 on a phone), and no new draws. `tools/test-inverloch-kinder.mjs` walks in at the gate, up the steps and down the ramp, on both of the town's lands.
