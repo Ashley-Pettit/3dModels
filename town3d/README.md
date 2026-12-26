@@ -8285,6 +8285,25 @@ old ambulance station, St Brendan's, Australia Remembers Place, the coastwatcher
 - **Light:** one sign and one small picture (512 by 128) for the lot, made as the town opens. Nothing's fetched, and nothing changes while a thumb's on a stick.
 - `tools/test-inverloch-moorooka-landmarks.mjs`: 8 tests.
 
+## Moorooka: an ibis and a brush turkey to be, and animals about (27 December 2026)
+
+Ash: "Add anything missing to moorooka prime". Inverloch had got its animals the day before; these are Brisbane's.
+
+- **`moorooka-animals.mjs`** has the shapes, sounds, numbers and places. How each is drawn, bent, moved and put about is `inverloch-animals.mjs` (`?v=3`), which takes another town's lists now (`install`'s `about`, `spots`, `gum`, `scene`, `blocked`). Inverloch's own came out the same
+  to the last figure: 1,800 frames of all 13, old file against new.
+- **The two you can be** are on `MOO_ANIMALS` in `app.html`, in Go to, and run by the same code as the kangaroo (`townCar`'s `zoo`). The ibis is by the bins at Luxworth Place and has a Honk. The brush turkey is by its mound in the community garden at Koala Park: it runs 27 km/h, flaps up to a
+  roof (about 13 m) and no higher, sinks fast, and its third button is Dig, which is Dive in the air. It can stand on the mound (`heap`).
+- **The ones about**, a day: 6 ibises of 12 spots, 4 brush turkeys of 10, 2 echidnas of 5 and 3 koalas of 11, shuffled by the date. The first on each list is there every day. An ibis flies off when you come up to it and a brush turkey runs, round anything solid. `keep`, the fourth number
+  of a spot, is how far from it one may go: there's a street just past it. An echidna hunches down and hides its face within 2 m.
+- **Why those.** Toohey Forest has koalas and echidnas (Council's page on Toohey Forest Park), and koalas have been seen in Moorooka itself. Ibises and brush turkeys are in most of Brisbane's suburbs.
+- **The model needed a hook** (`tools/moorooka/live_part_model.py`, model `?v=126`). An animal is one mesh, bent by writing over its own lists. Inverloch's model hands the mesh back (`onMesh`) and uses the lists it's given; this one did neither, so at first the ibis stood with its wings out.
+  A part with `live: true` gets it now, and nothing else does.
+- **A koala's gum.** The trees here have no names, so a gum is known by its number of corners (144). If the model's trees are redrawn, change `GUM` in the module: with no match there's no koala, and nothing else breaks.
+- **Inverloch's kangaroo had its knees on backwards**, found while bending the birds' legs with the same sum (`reachTo`). Its knees point forwards now and its heels are behind.
+- **To leave them out:** Settings, Explore's parts (Ash's), "The animals you can be and the ones about town", then open the town again. No listener, fetch, timer or picture, and every mesh is made as the town opens. **Not confirmed on Ash's iPhone yet:** if a stick drops in Moorooka and not
+  in Inverloch, read the stick log first (CLAUDE.md), then turn this off there before taking any code out.
+- `tools/test-inverloch-moorooka-animals.mjs` checks how each moves, that they keep off the streets and out of the houses, that each koala's gum is real, and that nothing's drawn for the ones far away.
+
 ## Inverloch: Mitre 10, its yard, and Gas & Hire (27 December 2026)
 
 `town3d/inverloch-mitre10.mjs`, from the 35 photos Rod took round it on 26 December 2026 and the state's aerial photo. None of them is in the repo. It takes the place of what was worked out from Street View: `invCapeviewFrontage` and `invWonthaggiWorkshop` in `app.html`
