@@ -196,9 +196,10 @@ for piece in shapely.get_parts(edge_of):
 
 
 # 5. the corners' asphalt: a ring of points, run 30 cm in under the streets it joins so there's no crack, whose first point sees all the others (so it's
-# laid as a fan). The few it can't be done for have their triangles listed
+# laid as a fan). The few it can't be done for have their triangles listed. It goes 30 cm into any piece like it next door as well: they stopped 2 to 5 cm
+# short of one another, and the lawn showed through as a bright green line round the way into a roundabout (26 December 2026)
 def fan(g):
-    q = shapely.union_all([g, g.buffer(.3, join_style="mitre").intersection(bare)]); q = max(shapely.get_parts(q.buffer(.01).buffer(-.01)), key=lambda v: v.area).simplify(.015); r = np.array(shapely.orient_polygons(q).exterior.coords)[:-1]
+    wide = g.buffer(.3, join_style="mitre"); q = shapely.union_all([g, wide.intersection(bare), *[wide.intersection(corner[k]) for k in piece.query(g, predicate="dwithin", distance=.1) if corner[k] is not g]]); q = max(shapely.get_parts(q.buffer(.01).buffer(-.01)), key=lambda v: v.area).simplify(.015); r = np.array(shapely.orient_polygons(q).exterior.coords)[:-1]
     for k in range(len(r)):
         t = np.roll(r, -k, 0); u, v = t[1:-1] - t[0], t[2:] - t[0]
         if (u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0] > -1e-6).all(): return t, None
@@ -208,7 +209,7 @@ def fan(g):
 def pack(p): return [int(v) for v in np.concatenate([p[:1], np.diff(p, axis=0)]).ravel()]  # (the first point, then the step to each next one)
 
 
-fans = []
+piece = shapely.STRtree(corner); fans = []
 for g in corner:
     ring, tris = fan(g); marks = "".join("s" if v else "-" for v in shapely.contains_xy(bare, ring[:, 0], ring[:, 1])); fans.append([pack(np.round(ring * 100).astype(int)), marks, *([tris] if tris else [])])
 # 6. what goes in under the streets where a car park or a yard meets them (seams.json, from seams.py): cut at 3 m, so it follows the ground

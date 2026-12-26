@@ -8,6 +8,7 @@
 // tree leans. The clubhouse's sign has only the club's name on it.
 // Metres: x east, z south; u and v are the courts' own directions, u across the courts, v along them (from the north end to the south). Added by inverloch-rods-list.mjs.
 import { line, four, clear, inside } from "./inverloch-kit.mjs?v=9";
+import * as sites from "./inverloch-racv-vans.mjs?v=1";  // (the resort's caravan sites: their ground is laid here with the rest of its grounds)
 
 const frame = (x, z, c, s, more) => ({ x, z, c, s, turn: Math.atan2(s, c), at: (u, v) => [x + c * u - s * v, z + s * u + c * v], uv: (a, b) => [c * (a - x) + s * (b - z), c * (b - z) - s * (a - x)], ...more });
 // u, v: the painted ground's edges; courts: how far across each court's middle is; level: how high the ground is
@@ -79,7 +80,9 @@ export function build(K) {
 
   // ==== the RACV resort's two
   { const F = RESORT, y = ground(F.x, F.z), at = F.at, wall = (a, b, h0, h1, hex, more) => K.low(at(...a), at(...b), y + h0, y + h1, hex, more);
-    for (const g of GRASS) K.lay("dry", g, -.01); K.lay("lawn", FRONT); K.lay("bark", ROOMS); K.lay("bark", poly(F, ...BED)); K.lay("bark", ring(F, -16.95, 16.4, 15.4, 16.6)); K.lay("bark", ring(F, -16.95, -16.2, -8.3, 15.4)); K.lay("sand", poly(F, ...SAND)); K.lay(PAINT.resort, ring(F, ...F.u, ...F.v));
+    for (const g of GRASS) K.lay("dry", g, -.01); K.lay("lawn", FRONT);
+    for (const g of [...sites.GRAVEL, sites.PLAY, sites.UNDER]) K.lay("sand", g); for (const g of sites.LAWNS) K.lay("dry", g); for (const g of sites.SLABS) K.lay("concrete", g);
+    K.lay("bark", ROOMS); K.lay("bark", poly(F, ...BED)); K.lay("bark", ring(F, -16.95, 16.4, 15.4, 16.6)); K.lay("bark", ring(F, -16.95, -16.2, -8.3, 15.4)); K.lay("sand", poly(F, ...SAND)); K.lay(PAINT.resort, ring(F, ...F.u, ...F.v));
     for (const c of F.courts) court(F, c, y); mesh(F, y, 3, 3.1, [1, ...GATES.resort], false);
     // the stone wall, and the cream ones round the plant (each stops short of the one it meets)
     for (let i = 0; i < 2; i++) { const [a, b] = [STONE[i], STONE[i + 1]]; wall([a[0], a[1] + i * .03], [b[0], b[1]], a[2], b[2], 0xb9744a, { top: 0xcb8a62, wide: .3, mat: "block" }); }

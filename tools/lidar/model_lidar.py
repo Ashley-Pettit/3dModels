@@ -794,6 +794,11 @@ def apply_decks(b):
     return b[:at] + deck + b[at:]
 
 
+# (the finer ground's north edge is at z -254.35 on High. The shift faded out at -262, 8 m past it, so there was a step along the whole edge, 4 to 8 cm high and 230 m long: a dark line
+# across the lawns and the Esplanade's bays. Medium and Low have the edge at -264.3, where there was nothing left of it)
+GLADE_FADE, GLADE_FADE_WAS = "f((z+254.3)/18.3)", "f((z+262)/26)"
+
+
 def apply_glade_bank(b):
     """Inverloch's: the 0.2 m contours the Glade's bank is shaped from sat about 8 m south-east of where they belong. Moved to match the Lions'
     drone photo as the stall finder's GPS survey places it (Ash, 23 December 2026: "Move things around accordingly"): the gap the Esplanade steps leave
@@ -811,7 +816,7 @@ def apply_glade_bank(b):
         # the coarse ground under the contours is out by as much, so inside the patch it moves with them; not at the patch's edges, which meet the rest
         return (code[:m[0].start()] + m[0][0].split("{", 1)[0] +
                 "{const gladeBankAt=(x,z)=>{const c=v=>Math.max(0,Math.min(1,v)),f=v=>c(v)*c(v)*(3-2*c(v)),a=c((17-x)/70),"
-                "w=f((x+150)/55)*f((90-x)/26)*f((z+262)/26)*f((-72-z)/28);return[w*(2*a-4.4),-w*(6.9+1.4*a)]},"
+                "w=f((x+150)/55)*f((90-x)/26)*" + GLADE_FADE + "*f((-72-z)/28);return[w*(2*a-4.4),-w*(6.9+1.4*a)]},"
                 "gladeBase=(x,z)=>{const d=gladeBankAt(x,z);return %s.baseYAt(x-d[0],z-d[1])}," % ground +
                 "%s=%s.slice();for(let k=0;k<%s.length;k+=4){const d=gladeBankAt(%s[k],%s[k+1]);%s[k]+=d[0];%s[k+1]+=d[1]}" % (t, points, t, t, t, t, t) +
                 "const %s=Math.floor(%s.length/4)" % (e, t) + body.replace(ground + ".baseYAt(", "gladeBase(") + code[end:])
@@ -822,9 +827,10 @@ def apply_glade_bank(b):
     if len(worker) != 1:
         raise SystemExit("Can't find the town's worker (%d matches)." % len(worker))
     inside = base64.b64decode(worker[0]).decode("utf8")
-    if "gladeBankAt" not in inside:
-        b = b.replace(worker[0], base64.b64encode(moved(inside).encode("utf8")).decode())
-    return b if "gladeBankAt" in b else moved(b)
+    if "gladeBankAt" not in inside or GLADE_FADE_WAS in inside:
+        inside = inside.replace(GLADE_FADE_WAS, GLADE_FADE) if "gladeBankAt" in inside else moved(inside)
+        b = b.replace(worker[0], base64.b64encode(inside.encode("utf8")).decode())
+    return b.replace(GLADE_FADE_WAS, GLADE_FADE) if "gladeBankAt" in b else moved(b)
 
 
 BLOCKS_MARK = "/*anBlocks1*/"
@@ -1229,6 +1235,63 @@ def apply_own_rainbow(b):
     return b
 
 
+SEAM_MARK = "/*anSeam1*/"
+SEAM_JS = """
+function anSeam(N,K,C,c,g){
+  const S=K.anSeams??=[],T=K.anTurn=(K.anTurn??0)+1,L=[];if(!g)return;for(const G of C)for(const B of G)B.g&&B.n!==T&&(B.n=T,L.push(B));
+  for(const A of N)for(let i=0;i<A.length;i++){
+    const p=A[i],q=A[(i+1)%A.length];if(Math.hypot(q[0]-p[0],q[2]-p[2])<.02)continue;
+    for(const B of L){
+      if(Math.min(p[0],q[0])>B.maxX+.01||Math.max(p[0],q[0])<B.minX-.01||Math.min(p[2],q[2])>B.maxZ+.01||Math.max(p[2],q[2])<B.minZ-.01)continue;
+      for(let j=0;j<3;j++){
+        const a=B.corners[j],b=B.corners[(j+1)%3],x=b[0]-a[0],z=b[2]-a[2],E=x*x+z*z,e=Math.sqrt(E),off=w=>Math.abs((w[0]-a[0])*z-(w[2]-a[2])*x)>.003*e;if(e<.01||off(p)||off(q))continue;
+        const m=((p[0]-a[0])*x+(p[2]-a[2])*z)/E,n=((q[0]-a[0])*x+(q[2]-a[2])*z)/E,lo=Math.max(0,Math.min(m,n)),hi=Math.min(1,Math.max(m,n));if((hi-lo)*e<.02)continue;
+        const at=t=>[a[0]+x*t,p[1]+(q[1]-p[1])*(t-m)/(n-m),a[2]+z*t,a[1]+(b[1]-a[1])*t],P=at(lo),Q=at(hi),d=P[3]-P[1],f=Q[3]-Q[1];
+        if(Math.max(Math.abs(d),Math.abs(f))<.025)continue;
+        for(const[U,V,k]of d*f<0?[[P,at(lo+(hi-lo)*d/(d-f)),d],[at(lo+(hi-lo)*d/(d-f)),Q,f]]:[[P,Q,d+f]])S.push(k>0?[U,V,B.c,B.g]:[V,U,c,g]);
+      }
+    }
+  }}
+function anSeams(o,K,z,B,shade){
+  const q=new o.constructor;
+  for(const[P,Q,c,g]of K.anSeams??[]){
+    const a=[P[0],Math.min(P[1],P[3])-.04,P[2]],b=[Q[0],Math.min(Q[1],Q[3])-.04,Q[2]],d=[Q[0],Math.max(Q[1],Q[3]),Q[2]],e=[P[0],Math.max(P[1],P[3]),P[2]];
+    for(const v of[a,b,d,a,d,e]){q.pos.push(...v);q.nor.push(0,1,0);q.col.push(c[0],c[1],c[2]);q.glo.push(g)}
+  }
+  if(!q.pos.length)return[];
+  const G=q.build(),m=new z.constructor({vertexColors:!0,roughness:z.roughness,metalness:0});
+  shade&&(G.setAttribute("aAsphalt",G.getAttribute("glow")),shade(m,!0));G.deleteAttribute("glow");
+  const M=new B.constructor(G,m);M.receiveShadow=!0;M.name="road-seams";return anInBlocks(M,16e3,200)}
+"""
+
+
+def apply_seams(b):
+    """Inverloch's: where one street is cut to fit round another, or rounded off where it meets one, a strip of the road's own colour stands in the join, from 4 cm under the lower of the two up to the
+    higher. Two streets rarely come to one height there, and at the way into a roundabout you looked in under the edge at the lawn: a thin green line across the
+    road (26 December 2026, found by going round every junction; Ash, 23 December: "Some roads so not fully connect not green line"). A street that carries on
+    under another 6 cm down (apply_lane_under) hides it where a side street ends, but not at a roundabout, nor where the step's more than that.
+    It's lit as the road is, so it doesn't show, and each is drawn from the lower side only. They're a mesh of their own: the streets are drawn a little nearer than they
+    are, more so the more edge-on something is, and these came through the road above them as thin black lines. Nothing asks them how high the road is."""
+    if SEAM_MARK in b:
+        return b
+    def once(r, what):
+        if len(r.findall(b)) != 1:
+            raise SystemExit("Can't find %s (%d matches)." % (what, len(r.findall(b))))
+        return r.search(b)
+    colour, shine = once(re.compile(r"emit\((?:[\w$]+,){10}([\w$]+),([\w$]+)=0\)\{"), "what cuts one street by another").groups()
+    cut = re.compile(r"(for\(const ([\w$]+) of ([\w$]+)\)for\(let ([\w$]+)=1;\4\+1<\2\.length;\4\+\+\)[\w$]+\(\2\[0\],\2\[\4\],\2\[\4\+1\]\)<-2\*[\w$]+&&[\w$]+\(\2\[0\],\2\[\4\],\2\[\4\+1\]\);)(const [\w$]+=\{corners:[\w$]+,)(minX:[^}]*\};for\(const [\w$]+ of ([\w$]+)\))")
+    once(cut, "where the pieces are laid")
+    b = cut.sub(lambda q: "%sanSeam(%s,this,%s,%s,%s);%sc:%s,g:%s,%s" % (q[1], q[3], q[7], colour, shine, q[5], colour, shine, q[6]), b, count=1)
+    kept = re.compile(r"function ([\w$]+)\(([\w$]+,){4}[\w$]+=\[\],\{islands:.*?,([\w$]+)=new ([\w$]+),([\w$]+)=([\w$]+)\([\w$]+\);for\(const", re.S)
+    k = once(kept, "the function that lays the streets")
+    built = re.compile(r"const ([\w$]+)=new [\w$]+\(\{vertexColors:!0,roughness:[\w$]+,metalness:0,side:[\w$]+,polygonOffset:!0,polygonOffsetFactor:-2,polygonOffsetUnits:-4\}\),[\w$]+=([\w$]+)\.build\(\);([\w$]+)&&.{0,120}?const ([\w$]+)=new [\w$]+\([\w$]+\([\w$]+\),\1\);\4\.receiveShadow=!0,\4\.name=\"roads\";")
+    m = once(built, "the streets' mesh")
+    added = re.compile(r"(([\w$]+)\.add\(\.\.\.anInBlocks\(%s,16e3,200\),\.\.\.anInBlocks\([\w$]+,16e3,200\)\);)" % re.escape(m[4]))
+    once(added, "where the streets go into the town")
+    b = added.sub(lambda q: "%s%s.add(...anSeams(%s,%s,%s,%s,%s));" % (q[1], q[2], m[2], k[3], m[1], m[4], m[3]), b, count=1)
+    return b.replace("function %s(" % k[1], SEAM_MARK + "".join(line.strip() for line in SEAM_JS.strip().split("\n")) + "function %s(" % k[1], 1)
+
+
 def apply(b):
     if MARK in b:
         return b
@@ -1264,7 +1327,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))
+            out = apply_seams(apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

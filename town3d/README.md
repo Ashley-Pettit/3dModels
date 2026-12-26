@@ -5120,14 +5120,16 @@ Ash: "Look for shops on william street and draw them more accurately in inverloc
 | | |
 |---|---|
 | 3 | A Slice of Paradise Bakery (6.4 m at the end of the corner building's wall; Stockdale & Leggo has the first 10.5) |
-| 1A | The Nest, with Sunni Rae in it |
+| 1A | The Nest: Sunni Rae, The Oak Clinic (suite 2), Bass Coast Therapy (level 1) |
 | 1 | Serious Surf Stuff |
-| 9 | the Invy Cafe, Al Mare |
+| 9 | the Invy Cafe, Al Mare, and Al Mare Bar |
+| 11 | Inverloch Childcare (`inverloch-childcare.mjs`) |
 | 6 | Ray White |
 | 8 | Inverloch Fishing and Outdoors, Gather & Devour |
-| 10 | The You Project, Zen Nails, Blue Salt Jewellers (10B, upstairs) |
+| 10 | The You Project, Shade & Honey (10A), Blue Salt Jewellers (10B, upstairs) |
 | 12 | the old post office arcade |
-| 14 to 16 | Bendigo Bank, the vet, the Chutney Bar, the foot clinic, The Break Massage, the Red Cross shop |
+| 14 to 16 | Bendigo Bank, the vet, the Chutney Bar, the foot clinic with Ortho Advantage, The Break Massage, the Red Cross shop |
+| 18 | Inverloch Cabins (`inverloch-cabins.mjs`) |
 
 - **From looking, drawn by hand:** Street View of October 2025 ([bakery](https://www.google.com/maps/@?api=1&map_action=pano&pano=nMjMZ_PGvUCeNyAvYJ-PKw&heading=270) ·
   [surf shop and 8 to 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=essudwRUqwUemjMvLS87dQ&heading=270) · [12](https://www.google.com/maps/@?api=1&map_action=pano&pano=XpFOMAd6CcKp898ewjqpYg&heading=75) ·
@@ -5136,13 +5138,21 @@ Ash: "Look for shops on william street and draw them more accurately in inverloc
 - **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front is from one photo, on
   the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch). Its back, sides and the shop at the north end are plain, as nothing shows them. A shed the model had behind it is gone.
 - **Who is where, checked 23 December 2026:** Dot + Lu left 12 for 17B A'Beckett Street (its own site and Visit Inverloch), and nobody was found to say who has 12 now, so **12 has no name on it**. Green Heart at 8 is
-  Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site. Shade & Honey, a gallery, opened at 10A on 10 December 2026, but Zen Nails was still
-  trading that month and has the 10A front in the pictures, so **Shade & Honey isn't drawn**.
+  Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site.
+- **The ones that were missing** (26 December 2026. Ash: "Add the missing businesses on Williams street"), each from its own website unless it says:
+  - *Inverloch Cabins*, 18: the building was there with no name and no card. It's drawn again off Street View (below, with the other places of its kit). Its phone number is off its own sign.
+  - *Shade & Honey*, 10A, a gallery, shop and workshops, opened on 10 December 2026. It has the front Zen Nails had, and Zen Nails is at 10D A'Beckett Street now, where Rod's photo of 24 December has its sign. No picture of the gallery's front turned up, so the board there
+    has its name in the thin capitals of its website. It's by appointment only till 2 January.
+  - *The Oak Clinic* and *Bass Coast Therapy*, in The Nest: their names are on a plain board by the doors, as nothing shows how they're really signed. A tap on the doors or the board opens Bass Coast Therapy's card (it's upstairs), and one on the windows beside them The Oak Clinic's.
+  - *Ortho Advantage*, 14A: in the foot clinic's rooms on Tuesdays. Street View has its name on the end of the clinic's board, where the model said PODIATRY. It's on the clinic's card, not one of its own, as it's one day a week in the same room.
+  - *Al Mare Bar*, 9, and *Inverloch Childcare*, 11: both were drawn, and only had no card. The bar's listed apart from the cafe on Visit Inverloch; the childcare centre's hours are the national register's.
+  - *Looked at and left out:* Connect Grow Thrive (its own site says 8 Ramsey Boulevard), Lesa Nails (Zen Nails' owners' other name), Forster & Co and the Pop-up Art Co (gone), Sukha Clinic (shut for now), Laura Elizabeth Photography and Mac&Moff (no shop here), and
+    a few that only a bare listing puts here.
 - **The cafe** stood 6 m too far back: OpenStreetMap's outline there is another building. In life it's right on the footpath, but the model's path is itself about 5 m too far from the road there, so the cafe is behind that path with
   concrete out to the kerb. The childcare centre behind it is still a plain box.
 - **2 to 4 is as it was,** from Ash's own photos of 14 December 2026, which are newer.
 - **If the file can't be loaded** the older `invWilliamsRetailDeck`, `invWilliamsHighShops` and `invWilliamsSouthHigh` (the clinic behind 12 always comes from that one) and the made-up fronts come back.
-- 11,000 triangles in five pieces, and one picture for every sign and window (2048 x 768, or two thirds of that on a phone).
+- 11,000 triangles in five pieces, and one picture for every sign and window (2048 x 800, or two thirds of that on a phone). It's nearly full: `AH` makes it taller.
 - **To move or change one:** `FRONTS` has each front's two ends, `BODIES` and `THINGS` what you can't walk through. Then run the flicker check and the walks again. Tests: `tools/test-inverloch-williams.mjs`.
 
 ## Inverloch: tap a shop (22 December 2026)
@@ -6573,6 +6583,14 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   - *Its own leaves:* the gums' are pictures of hanging leaves (`drape`), two triangles each, round a small lump. They read as gums where lumps by themselves looked like broccoli.
   - *The people* walk between the deck and the tables now: four lines of `inverloch-walks.json` laid again by hand, then `inverloch_steps.js`.
   - *Guesses:* what's on the deck past the blinds, the back of the house, and the yard behind the shops. No sign with the cafe's name shows from the street, so it's on a plain board; the gallery's name can't be read past the tree, so its sign says ART.
+- **Inverloch Cabins, 18 Williams Street** (`inverloch-cabins.mjs`, 26 December 2026. Ash: "Add the missing businesses on Williams street"): the front building with its gable, the navy sign on a balcony held up on two posts, the canopy over the drive with ACCOMMODATION on it and
+  another balcony on top, the garages, the blue sign on the lawn, the pavers, the palings each side and the old bottlebrush by the kerb. It was a gold box with no name. The four cabins down the back are still `invWilliamsCabins` in `app.html`, which leaves its own front
+  out when this loads.
+  - *What it's from:* Google Street View of October 2025, looked at and drawn by hand (no picture of anyone's is in here), and the state's aerial photo. Five views from three spots were lined up with each other and agree to about 10 cm along the wall. Heights are off one spot: seen from the
+    other they're half a metre different, as the street climbs 6% here in the model and about half that in life. So the south end of it stands .5 m higher off its lawn than it should.
+  - *Where it is:* `at(u, o)` is metres along the front from its north end, and out to the street. **The town's footpath runs 1.6 m nearer the buildings than the real one here** (2 to 3 m further up the block), so the lawn is narrower and the sign and the parking are nearer the wall.
+  - *The bottlebrush* is hung with the Beach Box Cafe's gum leaves (`beachBox.drape`), so if that drawing goes, this place won't build. A test says so. The model's power pole stands 2 m from it. In life the pole's on the far side of the drive.
+  - *Guesses:* the back and the far end, how far back the garages go, and what's on the balcony. The pillar with 20 on it is next door's, whose blue townhouses the model still has as a plain house.
 - **An outline from a place (`outline`) is in metres, and the model's are in tenths of one.** The pub's went over as it was from 25 December, so the building behind Ramsey Boulevard's shops was a tenth of its size and stood in the inlet: grass where their
   roof should be, and nothing to stop you walking through a shopfront. `app.html` multiplies it by ten now (26 December 2026), and a test holds it to that.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
@@ -6581,7 +6599,8 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
 - **Kept light:** twenty-three pieces to draw however many places there are (136,000 triangles for these thirteen, about 6% of what the town draws, and 118,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
   changes as you walk.
-- **The first picture of signs, 2048 by 1024, is full** (1,016 of 1,024 rows), and the test says so. New places' signs go on a second one, 2048 by 256: put `1` sixth in the sign's entry in `art`, as `inverloch-bottle-shop.mjs` does.
+- **The first picture of signs, 2048 by 1024, is full** (1,016 of 1,024 rows), and the test says so. New places' signs go on a second one: put `1` sixth in the sign's entry in `art`, as `inverloch-bottle-shop.mjs` does.
+  That one gets 128 rows taller when it has to (640 now with 582 used, and the test allows 640).
 
 Tests: `tools/test-inverloch-rods-list.mjs`.
 
@@ -7431,3 +7450,150 @@ made-up towers, sails and scattered tables. Ash, 26 December 2026: "Have we adde
   tables didn't move.
 - `rainbow-picnic-shelter.mjs`, a flat roof off a picture of 2014, is gone.
 - The signs are our own wording. The second picture of signs grows 128 rows at a time now, not twice as high (`talls` in `inverloch-kit.mjs`): it's 640 high.
+
+## Inverloch: tan scraps and dark yards off the lawns, and 699 driveways (26 December 2026)
+
+Ash, with a picture from his phone of a tan corner and a thin tan outline on a lawn: "Random artifacts around town". Four different faults in the ground pictures (`town3d/inverloch-surface`), all over town.
+
+- **Tan corners and outlines** (`tools/ground/inverloch/lawn_seams.py`). Each dot of the pictures says whether the ground there is drawn, or is grass if the photo's green there. Where it says neither, the photo from the
+  air shows, 2 m to a pixel. That was left in slivers along property lines, 3,800 of them, and all round every empty lot, where the shader goes from one to the other and a quarter of the photo came through between. It was
+  also left under whole streets of houses: Julia Street, Karkalla Drive, the west end of Headland Way, the caravan parks on Goroke Street, Townsend Bluff. All lawn now. Three blocks that had never been made are in
+  (`MORE`: past Lohr Avenue the lawn stopped in a straight line across the back yards).
+- **A ragged white line beside the foreshore paths** (`paths` in the same tool). The photo has its own pale path a metre or two from where ours is, and it showed between the path and the lawn: by the car parks on The
+  Esplanade and along Surf Parade. The lawn meets the path now. The sea's side of the path is still the photo.
+- **Dark asphalt yards round houses** (`tools/ground/inverloch/house_yards.py`). The first plan of the ground gave every big roof what a shop has: asphalt all round it. 92 of those were houses or units: 49,154 m2, in slabs
+  with sharp corners, some with nothing left standing on them. Google's satellite pictures of 2026 show gardens at every one that was looked at (26 views). The real ones are in `KEEP`: the industrial estate, the motel, the
+  caravan park's office, the clubs on the highway, the middle of town.
+- **Driveways** (the same tool). A house with no concrete within 6 m of it has one now, 3 m wide, straight to its street by the shortest way clear of the other houses: 699 of them. 147 have no clear way out (a house behind
+  a house) and still have none. They're made up, not measured: only that a house has one is true. Not where somebody has built a real one: `--built` takes what the app has laid, from `built_slabs.js`.
+- **Still photo, on purpose:** paddocks, the beach and everything between it and the first road (Ash, 10 December 2026), and the soft dry patches laid by hand on some empty lots.
+- **In this order**, from the pictures as they were: `lawn_seams.py`, `house_yards.py`, `scraps.py`, `lawn_seams.py` again, then `tools/inverloch/kerbs.py`, which drops the kerb at each new driveway. A second run finds next
+  to nothing, but the tool's own notes say why `lawn_seams.py` now needs `--only` by Screw Creek.
+- The pictures are 4% bigger in all (10.4 to 10.8 MB for the whole town), and a phone still holds as many at a time as it did. Nothing about how or when they load has changed. The kerbs' 457 new drops add
+  0 to 0.7% to what a phone draws in any one view. **Not looked at on his iPhone yet.**
+
+## Inverloch: what's on (26 December 2026)
+
+Number 5 on the ideas list, which Ash picked: "What's on pins (0.1 MB): tap for dates and times. I'd pin the Lions' twilight market first, since The Glade hosts it from 30 December. Try to pin a few more".
+
+- **`inverloch-whats-on.mjs`** has it all: 25 events at nine places, off the Visit Inverloch guide's own pages and the organisers', read on 26 December 2026. It says at the top how to add one: usually one line.
+- **A calendar goes up by itself** at any place with something on in the next 45 days, showing the day of the next one (or TODAY and the time), moves on to the next date, and comes down when there's nothing left. It goes by the clock in Inverloch.
+  Which are up, and the day on each, is worked out as the town opens; the card's words are worked out each time it opens.
+- **Tap one** on foot from up to 70 m, or from Sky view, where they grow as you go up (their corners are moved in place: no new piece, no new picture). The taps come from Explore's own (`onWho` on foot, the town's `pointerup` in Sky view), so there's no new
+  listener. Nothing changes while a thumb's on a stick.
+- **Go to** lists the next six first, soonest at the top, and finds the rest by typing ("market", "library", "fireworks"). **Layers** has a switch for the calendars, which this browser remembers. `usual` in `services.mjs` keeps the Layers button from lighting up for something
+  that's on to start with.
+- **About 0.15 MB**: one piece, and one picture at half size.
+- **Left out on purpose:** pubs, bars and tastings (children play this), anything in another town, and two listings that don't say enough: the Night Owls' exhibition at the Hub (are its doors open over the holidays?) and the Creative Flow studio (no address).
+- **The end of the surf days isn't given**, as the guide says noon and the organiser says 2 pm.
+- **When it's old:** nothing after 29 March 2027 is in here but parkrun. The guide's list is at <https://www.visitinverloch.co/whats-on>.
+
+## Inverloch: Ramsey Boulevard's houses and Pensioners Point (26 December 2026)
+
+The rest of Rod's 65 photos of 14 December 2026, "The Glade to Pensioners Point" (the first part is "Rainbow Park", above). `inverloch-point.mjs`, on Rod's list.
+
+- **The seven blocks** between Hillside Avenue and Venus Street are Vicmap Property's (State of Victoria, CC BY 4.0), read on 26 December 2026. They match the photos block for block: a black house, a grey cube with a low
+  wing, a long white one, an empty block, 9 Capri Place (in the town already, from Bangerz: left as it was), a small white one and a cream one on the corner. The model's plain houses on them were made up and are gone.
+- **How big they are** is read off the photos by the fence's piers, taken as 2.6 m apart: half a metre or so along the street, less sure going back. Sides and backs are plain, and nothing inside is shown.
+- **The point's tables, bins, signs, bollards, cypresses and rail** are in the order the photos have them along OpenStreetMap's path. How far apart is a guess, to 2 m or so. The real path is a little further from the road at its
+  north end. The lane's painted arrow, bays and stripes aren't here, and neither are the green direction sign or the thick scrub south of the track.
+- The log and the bend sign stand on the grass between the boulevard and the lane, clear of Linda's van and her walk.
+
+## Inverloch: The Inlet (26 December 2026)
+
+Ash, about the water of Anderson Inlet: "It's good you are doing this so keep going but i met the business". That's taken as the pub at 3 to 5 The Esplanade. (Inlet Fish & Chips, on A'Beckett Street, has been a place of its own since
+24 December.) It was a plain charcoal box whose roof followed the ground, with a dining deck beside it.
+
+- **`inverloch-the-inlet.mjs`**, a place on Rod's list. It was measured off Google Street View of October 2025, from four spots along the road lined up with each other: they agree to about 10 cm, and to about 4 cm for what's along the
+  kerb. The roofs and the deck's size are off the state's aerial photo. They were looked at and measured, and neither is in the repo.
+- **Its heights** are all over `Y`, how high the camera in the street was. The deck has its own measure, `D(s, o)`: `s` along its front from the west end, `o` out towards the road (minus is towards the footpath). The kerb, the ramp off the road
+  and the footpath are in that too.
+- **The land** fell nearly 2 m from the cafe's porch to the road, where it's half a metre in the street. `tools/inverloch/inlet_land.py` sets six of `height.png`'s spots so the front is level. Run it again and nothing changes.
+  That's only right on High. Medium (what a phone uses) and Low keep every second spot, so the ground came up through the cafe's porch and over its steps. So the front is also one of the level pieces in
+  `tools/ground/inverloch/court_level.py` (the tennis courts' tool), and it's now the same on all of them to about 15 cm. **Check any new place at Medium too.** The deck asks the ground at its east end how far to fall (`fall`).
+- **The parking bays** each side of it are one now ("Inlet bays" in `lots.py`): they run on past the pub, where the deck stands in them. The kerb is down across the drive and at the ramp. A 3 for the fourth number of a corner is new: no kerb, and
+  nothing of the car park's own laid behind it where it stops. With a 1, a scrap of asphalt turned up in the grass there.
+- **The grass along the kerb** is raised to the kerb's top, with a short bank down to the footpath. The land's 30 cm lower than the kerb there, so on the ground it lay out of sight in a ditch.
+- **You can walk** on to the deck off the footpath or in at its end, up the ramp or the steps to the doors, on to the cafe's porch, and up the drive. The tables aren't solid. The doors don't open.
+- **Plain or made up:** the inside (the glass is dark), the back and the small things on the roofs, which don't show from the street. The signs are in plain lettering with a plain hexagon, not the pub's own badge. Left out: its cameras, and what
+  was only there that day, like the motorbikes and the people.
+- **If it can't load,** the old box and deck are drawn (`anOwnTheInlet` in `app.html`).
+- **Next door** (the units at 7 The Esplanade) is still a plain dark block, and its drive isn't drawn, so the footpath stops at the pub's corner.
+
+`tools/test-inverloch-the-inlet.mjs` builds it on the land of both qualities: no floor under the ground, no step over 28 cm on the ways in, and no two surfaces in one place.
+
+It's built behind the loading screen with the other places. It listens to nothing, fetches nothing and changes nothing on the page once you're playing. It hasn't been tried on Ash's iPhone yet.
+
+## Inverloch: the dark line across the lawns (26 December 2026)
+
+Found while building The Inlet. On High, a step 4 to 8 cm high ran 230 m along z = -254.35, from Ramsey Boulevard to past the pub: a thin dark line over the grass, and a slit in the asphalt of the bays. It's the north edge of the
+Glade's finer ground. The Glade's bank was moved about 8 m to match the Lions' photo (`apply_glade_bank` in `tools/lidar/model_lidar.py`), and the move was meant to fade to nothing at the edges, where that ground meets the rest. At the
+north edge it faded out 8 m too late. `GLADE_FADE` ends it where the edge is. The bank, its steps and its contours haven't moved: only the 18 m next to that edge has, by up to 8 cm. Medium and Low have the edge 10 m further north and
+never had the step. `tools/test-inverloch-glade-ground.mjs` lays that ground with the model's own code and checks all four edges.
+
+## The caravan sites at the RACV resort (26 December 2026)
+
+Ash: "Look around Inverloch for any other things that don't look right and add or fix". The resort's loop road had ten made-up cabins along it (OpenStreetMap has none there), and since that road was made its real width most of
+them had their decks out on the asphalt. What's there is a caravan park. `inverloch-racv-vans.mjs` has it, put in by `inverloch-racv.mjs`.
+
+- **Where things are** is off Google's satellite pictures of 2026, lined up on the town's own road: the 32 sites, the vans and cars there that day, both amenities blocks, the camp kitchen with its sail, six ensuite
+  buildings, two playgrounds, a shelter, the bins, the hedges and the bigger trees. Good to a metre or two. The resort's own page says 32 sites, 12 with an ensuite, and that's what the picture has (two ensuites to a building).
+- **What they look like** is from photos on that page of a site, an ensuite and the inside of the kitchen: orange boards, a roof that rises to one side over a row of windows, a slab with gravel round it. None are in here.
+- **Guesses:** every height, the amenities' outsides (made like the ensuites), which side each roof rises to, doors and windows, what there is to climb on in the playgrounds, the colours of the vans.
+- **The ground** (gravel, slabs, strips of grass, sand) is laid by `inverloch-tennis.mjs` with the rest of the resort's grounds, so it's one piece with them. The vans are the foreshore park's (`caravans` in
+  `inverloch-caravan-park.mjs`), which comes out exactly as it did.
+- **The path** from the west (way 452 of `town.json`) went through the kitchen and the playground on the map. It goes past the kitchen's door and round now, as it does from the air.
+- **On a phone** the hedges leave out the low bushes along their feet. Seven of the fifteen cars that were there are in: every parked car is drawn wherever you are in the town, so they aren't free.
+- `tools/test-inverloch-racv-vans.mjs` checks that nothing's on the road, the path or anything else, and that no two surfaces share a spot.
+
+## Inverloch: motorbikes to ride (26 December 2026)
+
+Ash: "Add motorbikes that I can ride". There are three: a red sports bike on the lawn by The Hub, a blue cruiser at the kerb outside Thirsty Camel, by the pub, and a yellow trail bike in the surf beach car park. They're nobody's real bikes: no make is copied, and where
+they stand is made up.
+
+- **`motorbikes.mjs`** draws them and works out how they move. `KINDS` at the top of the bikes says how each one goes, next to a car: top speed, pull, turning, how far it leans, how far its front wheel comes up, and its engine's note.
+- **To the rest of the app a motorbike's a car** with `moto` set to `s`, `c` or `t`, so walls, traffic, Boost, the handbrake, Go to and getting off all come from `townCar`. What's its own: it's 0.84 by 2.16 m (`townTrafficBodies.moto`), it leans into a bend by how hard
+  the bend pushes, and Boost from slow lifts its front wheel. Boost it off the beach and it's a jet ski, as the cars are boats.
+- **To stand one in Moorooka or Logan,** add a line with `moto` to that town's `cars` in `TOWN_RIDES`. Nothing else is needed, and a town with none doesn't load the file.
+- **Other players** see the bike, its lean and its front wheel up, and a rider with their own colour on their jacket. It's sent as `moto~s` (`moto~sw` on water). Someone whose copy of the app is older sees them on foot. It takes one: nobody can hop on behind.
+- **What it costs:** a parked one is 2 draws and 10,000 to 15,000 triangles, one with a rider 9 draws and 14,000 to 19,000. The file's 53 KB (19 KB sent), loaded behind the loading screen with the others.
+- **The sticks:** no new listener, timer or fetch. The rider, the moving pieces and the jet ski are all made as you press "Get on", once for each bike, and put away, not thrown out, as you get off: nothing's made while you ride.
+  **Not tried on Ash's iPhone yet.** If a stick drops only while riding one, take the three lines out of `TOWN_RIDES.inv.cars`: then none of it runs.
+- `tools/test-inverloch-motorbikes.mjs` checks both tyres and the stand are on the ground, nothing's in the same place as anything else, the rider's hands stay on the bars whatever it's doing, and that it leans, lifts and steers the right way.
+
+## Inverloch: no green lines across the roads (26 December 2026)
+
+Ash had asked for these to go twice on 23 December ("fix random white lines", "Some roads so not fully connect not green line"), and the lawns of the 26th brought some of them back: they were painted over the asphalt
+that `under_streets.py` puts in the ground pictures under the streets. Going round every junction turned up others that had been there all along.
+
+- **The asphalt under the streets is back**, and it's under the rounded corners now too, to 35 cm from the edge (it stopped 80 cm short, and left the corners out). `lawn_seams.py` puts it back itself after painting. The list of
+  pictures says which ones it was last run on (`under`), and `tools/test-inverloch-under-streets.mjs` fails if anything has painted them since.
+- **Corner pieces next to each other overlap.** At seven places, five of them the ways into a roundabout, they stopped 2 to 5 cm short of one another: a bright green curve across the road, as at Ullathornes Road's
+  roundabout. `kerbs.py` runs each 30 cm into the next.
+- **A corner's edge goes up and down with its street** (`cornerParts` in `inverloch-kerbs.mjs`), wherever that's more than 2 cm. It ran straight from one end to the other, up to 10 cm over the street or under it. The black line in
+  the mouth of Goroke Street was a splinter of a corner standing nearly on end: corners are lit as if they were flat now, and drawn from above only.
+- **A strip stands in each join between two streets with a step in it,** or between a street and its own rounded mouth. They rarely come to one height where they meet: a lane is 10 cm lower than Surf Parade. That's `apply_seams` in `tools/lidar/model_lidar.py`, for steps over
+  2.5 cm. The strips are lit as the road is, and drawn from the lower side only.
+- **What it costs:** one more draw and about 4,600 triangles for the whole town (under half a percent of what a phone draws there), and the pictures are 0.4 MB more in all.
+
+## Inverloch: the bowls club level on a phone too (26 December 2026)
+
+A phone (Medium and Low) keeps every second spot of `height.png`, 20 m apart, and High keeps every one. `club_land.py` had levelled the bowls club at 10 m, so on a computer it was right, and on a phone lawn stood up to 52 cm over the
+corner of the west green, the paths and the shelters' floors: a fifth of the place. It's a finer level piece now, the same on both, as the tennis courts and The Inlet's front are (the fourth of `SITES` in
+`tools/ground/inverloch/court_level.py`, model `?v=56`).
+
+- **Levelling land in `height.png` isn't enough by itself.** Anything laid at a height of its own needs a piece in `SITES` as well, or a phone shows the lawn through it. Look at it on Medium before calling it done.
+- **`tools/inverloch/land.mjs`** has the land as the model does, on High and on Medium, for a test to ask: `LANDS.Medium(x, z)`. `tools/test-inverloch-bowls-land.mjs` uses it, and it agrees with the running town to the millimetre.
+
+## Inverloch: the homes in the village off Ullathornes Road (26 December 2026)
+
+The town's list of buildings is older than the village on Julia, Belinda and Nadia Streets. It had seven of what stood there before, a dozen of the village's 49 homes, and one of those out in the corner of Nadia Street with its
+verandah over the road. They're all in now, where they are.
+
+- **`tools/inverloch/village_homes.py`** holds them, measured off the satellite picture beside the town's own streets (which agree with it to 30 cm), and puts them in `town.json` (`houses`), their drives in `inverloch-driveways.json`
+  (`village`), and the 35 trees that stood on their spots in a line of `app.html`. Two homes under one roof are one. Running it again changes nothing. No picture is in the repo.
+- **Guessed:** the colour of the walls, where a drive meets the house, and that they're all single storey.
+- **The list's order matters.** The model throws its dice for a house (its door, its windows' lights, whether it has a verandah) by its number in the list. So the eleven old ones there were used again and the rest went on the end:
+  nobody else's house changed. A home with no room for a verandah was given a number that doesn't get one (`porch`, which is the model's own dice).
+- The town draws those streets a metre wider than they are, and some of the homes stand right on them, so a wall that was within 1.3 m of a street comes in that far.
+- **What it costs:** 38 more houses in the town's 6,346, and 41 drives, all in pieces that are there already, so no new draws. A phone standing in the village draws about 1% more, and nothing more anywhere else.

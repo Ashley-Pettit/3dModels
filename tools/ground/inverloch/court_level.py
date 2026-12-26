@@ -9,6 +9,12 @@ land was cut. Everything that asks for the ground's height gets it.
 
 The level is the middle of what the survey has on each court, so as little moves as can. What stands on them is town3d/inverloch-tennis.mjs, and its test holds the two together.
 
+The Inlet's front on The Esplanade is here as well (Ash, 26 December 2026): tools/inverloch/inlet_land.py levels it in height.png, but Medium and Low keep only every second spot of
+that, and the ground came up through the cafe's porch. This makes the front the same on all of them. Its test is tools/test-inverloch-the-inlet.mjs.
+
+So is the bowls club (26 December 2026), for the same reason: tools/inverloch/club_land.py has it level at 10 m, and on a phone the lawn came up as much as 50 cm through the corner of a green, the
+paths and the shelters' floors. Its test is tools/test-inverloch-bowls-land.mjs.
+
 It's a patch on the bundle, in the page's copy of the code and in the worker's: run it again after a rebuild (python3 tools/ground/inverloch/court_level.py),
 then raise the model's ?v= in app.html. Running it twice does nothing the second time.
 """
@@ -19,9 +25,13 @@ ROOT = Path(__file__).resolve().parents[3]
 # Each site: x and z from and to; the way the courts lie (u across them, v along them: cosine and sine of the turn from east towards south); how steep the ground round them gets;
 # and what's level: its middle, how far it goes each way (u from and to, v from and to, past the fence by more than a corner to corner of this ground) and its height.
 # (heights as the town draws its hills, 1.5 times what they are)
+# The third is The Inlet: under the cafe's porch, then the patio and the way in. The fourth is the bowls club: under the paths, out past the fences; under the club and its shed; then the two greens,
+# which are a step down. (What's laid there is at heights of its own, 4.56 and 4.29: this is what's underneath)
 SITES = [
     [-3796, -3700, 1214, 1311, .9537, -.3007, .45, [[-3747.75, 1262.45, -20, 20, -19.4, 18.8, 25.6]]],
     [450, 552, -1122, -1007, .9907, .136, .35, [[493.35, -1041.95, -34.8, 34.8, -20, 20.6, 25.75], [493.35, -1041.95, -9, 17, -27, -19, 25.75], [516.8, -1091.2, -20, 20, -19.3, 20, 23.7]]],
+    [4, 31, -284, -264.5, 1, 0, .35, [[9.5, -273.8, -2.8, 3.6, -2.6, 2.4, 9.86], [17, -268.6, -4.5, 6, -1.6, 2, 9.72]]],
+    [165, 275, -210, -121, .9588, -.284, .3, [[212.9, -171.3, -44.1, 44.1, -22.9, 24.6, 4.5], [212.9, -171.3, -11.3, 41.5, 18.6, 30.6, 4.5], [212.9, -171.3, -41.7, 41.7, -20.8, 20.4, 4.2]]],
 ]
 CODE = """
 function anCourtLevel(i,L){

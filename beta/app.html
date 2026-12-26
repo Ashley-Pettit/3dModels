@@ -33872,7 +33872,7 @@ const handle = async (m, post) => {
       if (prev) { removeShape(prev.shape); owned.delete(actor); }
       if (!occupied) {
         const {x,z,h} = actor;
-        owned.set(actor,{x,z,h,shape:worldBox(x,z,h,actor.bus ? 2.54 : actor.fire ? 2.44 : actor.van ? 1.98 : 1.96,actor.bus ? 11.1 : actor.fire ? 7.6 : actor.van ? 5.1 : 4.44)});
+        owned.set(actor,{x,z,h,shape:worldBox(x,z,h,actor.bus ? 2.54 : actor.fire ? 2.44 : actor.van ? 1.98 : actor.moto ? .84 : 1.96,actor.bus ? 11.1 : actor.fire ? 7.6 : actor.van ? 5.1 : actor.moto ? 2.16 : 4.44)});
       }
     }
     function hideCars(ids) {
@@ -33906,7 +33906,7 @@ const handle = async (m, post) => {
   }
 
   // Half width, half length and height in metres. The sedan follows the traffic sedan in townPlaneParts.
-  const townTrafficBodies = { walk: [0.32, 0.32, 1.75], car: [0.98, 2.22, 1.4], bus: [1.27, 5.55, 3.12] };
+  const townTrafficBodies = { walk: [0.32, 0.32, 1.75], car: [0.98, 2.22, 1.4], bus: [1.27, 5.55, 3.12], moto: [0.42, 1.08, 1.5] };
 
   // First contact in [0,1] for two moving footprints. Straight travel is a swept
   // separating-axis test. On turns, enclose the turning corners and refine only
