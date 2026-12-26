@@ -19,7 +19,7 @@ import * as childcare from "./inverloch-childcare.mjs?v=6";
 import * as almare from "./inverloch-almare.mjs?v=6";
 import * as rsl from "./inverloch-rsl.mjs?v=8";
 import * as warrawee from "./inverloch-warrawee.mjs?v=6";
-import * as bear from "./inverloch-bear-street.mjs?v=7";
+import * as bear from "./inverloch-bear-street.mjs?v=8";
 import * as beach from "./inverloch-beach-park.mjs?v=5";
 import * as thompson from "./inverloch-thompson.mjs?v=2";
 import * as airfield from "./inverloch-airfield.mjs?v=6";
@@ -49,8 +49,9 @@ import * as gladeBush from "./inverloch-glade-bush.mjs?v=1";
 import * as ripple from "./inverloch-ripple.mjs?v=1";
 import * as thompsonReserve from "./inverloch-thompson-reserve.mjs?v=1";   // (what stands round the oval: thompson, above, is the cricket pitch in the middle of it)
 import * as surfClub from "./inverloch-surf-club.mjs?v=2";
+import * as mitre from "./inverloch-mitre10.mjs?v=1";   // (Mitre 10, and Gas & Hire next door)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
