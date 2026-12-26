@@ -85,4 +85,13 @@ test("nobody's caught before the five seconds are up, bot or not", () => { for (
 
 test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=1"')); });
 
+test("in the town: nobody to chat to, so Chat and Emote don't come and go under your thumb as it runs about", () => {
+  for (const want of ["const nFolk = folk();", "const can = !!T.walk && !T.car?.in && (nFolk > 0 || isAsh());", "let near = ride && (nFolk > 0 || isAsh());", "if (!near && can && nFolk) for (const q of peers.values())", "if (s2 && !q.bot && Math.hypot("]) assert.ok(app.includes(want), want);
+  assert.ok(!/\(peers\.size > 0 \|\| isAsh\(\)\)/.test(app), "counting bots"); });
+
+test("in the town: no getting in with one, by the Drive button or by tapping its car, nor with anyone in a game", () => {
+  for (const want of ["bot: !!q.bot,", "mates = alone ? [] : (T.peers?.list?.() || []).filter(q => !q.bot);", "for (const q of T.tag?.active?.() ? [] : T.peers?.list?.() || []) if (!q.bot && RIDE_REACH[q.k]"]) assert.ok(app.includes(want), want); });
+
+test("in the town: twelve others in town already, and a bot's still there to be seen", () => { assert.ok(app.includes('if (peers.size >= (String(id).includes("*") ? 16 : 12)) return;')); assert.ok(tag.includes("`${me()}*${i + 1}`")); });
+
 test("no listener, timer or fetch of its own", () => { assert.ok(!/addEventListener|setInterval|setTimeout|requestAnimationFrame|\bfetch\(|new Image|document\./.test(src)); });

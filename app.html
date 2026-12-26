@@ -65058,7 +65058,7 @@ float anNoise(vec2 p) {
     chatIn.onblur = () => setTimeout(() => { if (document.activeElement !== chatIn) chatBar.hidden = true; }, 150);
     chatBar.onsubmit = e => { e.preventDefault(); chatSend(); };
     const chatSend = () => { const t = clean(chatIn.value); chatIn.value = ""; chatClose(); if (!t) return;
-      myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!peers.size) toast("Said. No one else is here right now to see it.", 2600); };
+      myChat = { text: t, t: performance.now() }; try { sendChat?.(t); } catch {} if (!folk()) toast("Said. No one else is here right now to see it.", 2600); };
     const chatted = (t, id) => { if (window.EXPLORE_APP) return; const q = peers.get(id), text = clean(t); if (!q || !text) return; if (q.chat && q.chat.text === text && performance.now() - q.chat.t < 3000) return;  // (the same words again, through the other message broker: once is enough)
       q.chat = { text, t: performance.now() }; T.snd?.pop?.(); if (q.name) toast(`${q.name}: ${text}`, Math.min(12000, 3500 + text.length * 80), true);  // (longer to read when it's long: Ash, 6 December 2026, "The chats in text fade to fast. If long leave up a bit longer")  // (what someone says: always shown)
       // and always read out, in Emma's voice, when they're within 40 m of you (it had a switch in Settings until 23 December 2026)
@@ -65074,11 +65074,12 @@ float anNoise(vec2 p) {
     // which shook it): drawn there by the same frame
     P.rideAt = id => { const q = peers.get(id); if (!q?.shown || q.b?.ts == null || q.b.k === "none" || q.b.k !== q.kind) return; const now = performance.now(), g = townGlide.at(q.glide ||= {}, now / 1000); if (!g) return;
       q.shown = { ...g, t: now, k: q.kind }; q.placed = true; };
+    const folk = () => { let n = peers.size; for (const q of peers.values()) if (q.bot) n--; return n; };  // (how many people are here: a bot isn't one, so Chat doesn't come and go under your thumb as it runs about)
     P.list = () => [...peers].filter(([, q]) => q.b && ((q.shown && q.b.k !== "none") || known(q.b))).map(([id, q]) => { const s = q.b.k === "none" ? q.b : q.shown;
       // (k: the kind of ride, without the look after "~": an ordinary car says "car~o" or "car~m", and wasn't found in the lists of
       // what you can ride in or hold on to, so another player's car couldn't be got into, or held on to by the possum. Ash, 3 December
       // 2026: "I couldn't get into his car", "When grippy was on on the possum, it wouldn't stick to his car". kind: the whole of it)
-      return { id, name: q.name || exSay("A player", "A visitor"), k: String(q.b.k).split("~")[0], kind: q.b.k, full: !!(q.b.fx & 16), high: q.b.k === "none", free: !!q.b.free, x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
+      return { id, bot: !!q.bot, name: q.name || exSay("A player", "A visitor"), k: String(q.b.k).split("~")[0], kind: q.b.k, full: !!(q.b.fx & 16), high: q.b.k === "none", free: !!q.b.free, x: s.x, y: s.y, z: s.z, h: s.h, p: s.p, r: s.r }; });
     // (holding on, the possum also says where on top it is: [2, along, side, turn], so the driver can draw it there, riding along
     // exactly; copies of the app from before take that as getting in)
     let sendRide = null; P.ride = (id, on, at) => { try { sendRide?.(on === 2 ? (at ? [2, ...at] : 2) : on ? 1 : 0, id); } catch {} };
@@ -65193,7 +65194,7 @@ float anNoise(vec2 p) {
     const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "moto", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone", "roo", "dolphin", "gull", "ibis", "turkey"]);
     const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
-      let q = peers.get(id); if (!q) { if (peers.size >= 12) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
+      let q = peers.get(id); if (!q) { if (peers.size >= (String(id).includes("*") ? 16 : 12)) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
       const now = performance.now(), s = { x: a[0], y: a[1], z: a[2], h: a[3], p: +a[5] || 0, r: +a[6] || 0, fx: (+a[7] || 0) & 23, /* (16: a spud car with someone on its turret) */ free: !!((+a[7] || 0) & 32), /* (they're in Free view: where they stand is only where they left their player) */ k: SHAPES[String(a[4]).split("~")[0]] ? String(a[4]).slice(0, 40) : a[4] === "none" ? "none" : "walk", t: now, ts: Number.isFinite(+a[8]) ? +a[8] : null };
       // (the same word twice, through both message brokers: once is enough. It came again a moment later and, at no distance in no time,
       // counted as stopping)
@@ -65756,7 +65757,7 @@ float anNoise(vec2 p) {
     let smitLast = 0;
     P.frame = () => { const now = performance.now(); if (discos.length) discoFrame(now);
       // Invite: how many others are in town on it; and here by a link, a look for them each second
-      { let n = peers.size; for (const q of peers.values()) if (q.bot) n--; if (invN !== n) { invN = n; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town), or share a link` : "Invite someone to join you, or share a link"); }
+      const nFolk = folk(); { if (invN !== nFolk) { invN = nFolk; invNum.textContent = String(invN); invNum.hidden = !invN; invBtn.setAttribute("aria-label", invN ? `Invite someone to join you (${invN} other${invN === 1 ? "" : "s"} in town), or share a link` : "Invite someone to join you, or share a link"); }
         if (invArrive && now - invLookAt > 1000) { invLookAt = now; invLook(now); } }
       // under a love potion: you walk after whoever gave it to you, 2.5 m behind, facing them, until it wears off
       if (F.smitten) { const S = F.smitten, q = peers.get(S.id), s2 = q?.shown, dt = Math.min(0.1, (now - (smitLast || now)) / 1000);
@@ -65774,15 +65775,15 @@ float anNoise(vec2 p) {
         // (two more words once you've stopped, so everyone knows you have, and nobody guesses you on past it)
         stillN = moved ? 0 : stillN + 1;
         if (moved || stillN <= 2 || now - lastAt > 3000) { lastSent = a; lastAt = now; try { sendPose(a); } catch {} } }
-      const can = !!T.walk && !T.car?.in && (peers.size > 0 || isAsh()); if (emoteBtn.hidden === can) { emoteBtn.hidden = !can; if (!can) emoteBox.hidden = true; }
+      const can = !!T.walk && !T.car?.in && (nFolk > 0 || isAsh()); if (emoteBtn.hidden === can) { emoteBtn.hidden = !can; if (!can) emoteBox.hidden = true; }
       // Chat (in the Emote menu too) gets a button of its own while another player is within 200 m (Ash, 16 November 2026: "When another
       // player is near, show chat as seperate to emote")
       // (as the possum too: Ash, 16 November 2026, "Whilst the possum I still want to be able to chat")
       // (and in a car, a plane, a helicopter or as the pigeon: Ash, 18 November 2026, "When in car or something allow chat")
       // (in a vehicle or as the possum, whenever anyone else is in town, near or not, since the Emote menu that holds Chat is hidden
       // then: Ash, 26 November 2026, "When in a vehicle I still want to be able to chat")
-      { const ride = !!T.car?.in || document.body.classList.contains("bspossum"); let near = ride && (peers.size > 0 || isAsh());
-        if (!near && can) for (const q of peers.values()) { const s2 = q.shown; if (s2 && Math.hypot(s2.x - F.pos.x, s2.z - F.pos.z) < 200) { near = true; break; } }
+      { const ride = !!T.car?.in || document.body.classList.contains("bspossum"); let near = ride && (nFolk > 0 || isAsh());
+        if (!near && can && nFolk) for (const q of peers.values()) { const s2 = q.shown; if (s2 && !q.bot && Math.hypot(s2.x - F.pos.x, s2.z - F.pos.z) < 200) { near = true; break; } }
         if (chatBtn.hidden === near) chatBtn.hidden = !near; }
       // what you just said: over you when you can see yourself (the worker view), otherwise at the top of the screen, for 30 s
       // (Ash, 15 November 2026: "The speech bubble didn't work": in your own eyes' view there was no you to put it over)
@@ -80658,7 +80659,7 @@ float anNoise(vec2 p) {
       }
     };
     const reach = (inspect = false) => {
-      const alone = !!T.tag?.active?.(), mates = alone ? [] : T.peers?.list?.() || [];  // (in Escape Artist: nothing you'd be hidden in, or left behind by)
+      const alone = !!T.tag?.active?.(), mates = alone ? [] : (T.peers?.list?.() || []).filter(q => !q.bot);  // (in Escape Artist: nothing you'd be hidden in, or left behind by)
       const native = parked(F.pos.x,F.pos.z,inspect && m.setControlledCar ? 10 : 5.6), c0 = native?.distance <= 5.6 ? native : null;
       const [G, dg] = nearOwn();
       if (inspect && m.setControlledCar) {
@@ -81574,7 +81575,7 @@ float anNoise(vec2 p) {
       for (const A of zoo) if (!A.takenBy) test(A.x, A.y + A.K.mid, A.z, A.K.hit, A.K.near, A.K.stop, { animal: A });
       if (remoteMesh && remoteAt && !dr?.takenBy) test(remoteAt.x, ground(remoteAt.x, remoteAt.z) + 0.6, remoteAt.z, 0.6, 3.5, 1.5, { remote: true });
       for (const G of owns) if (G && G.x != null) test(G.x, (G.y ?? ground(G.x, G.z)) + 0.8, G.z, G.bus ? 4 : G.moto ? 1.3 : 2.4, G.bus ? 15 : G.moto ? 4.5 : 5.6, G.bus ? 5 : G.moto ? 1.7 : 2.6, { own: G, gold: G.gold });
-      for (const q of T.peers?.list?.() || []) if (RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) test(q.x, q.y + 1, q.z, /plane/.test(q.k) ? 4.6 : /heli|bus/.test(q.k) ? 3.8 : q.k === "possum" ? 0.75 : 2.4, RIDE_REACH[q.k], Math.min(RIDE_REACH[q.k] - 1.5, q.k === "possum" ? 2 : 4), { ride: q });
+      for (const q of T.tag?.active?.() ? [] : T.peers?.list?.() || []) if (!q.bot && RIDE_REACH[q.k] && q.y - ground(q.x, q.z) < 3) test(q.x, q.y + 1, q.z, /plane/.test(q.k) ? 4.6 : /heli|bus/.test(q.k) ? 3.8 : q.k === "possum" ? 0.75 : 2.4, RIDE_REACH[q.k], Math.min(RIDE_REACH[q.k] - 1.5, q.k === "possum" ? 2 : 4), { ride: q });
       const B = T.traffic?.bus; if (B && B.x != null && !B.away) test(B.x, (B.y ?? ground(B.x, B.z)) + 1.6, B.z, 4, 9, 5, { bus: B });
       return best; };
     // get into the one a click picked (C.pickRay's want, or a parked car of the model's under the mouse at x, z)
