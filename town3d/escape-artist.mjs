@@ -19,7 +19,7 @@ export const RULES = { secs: 300, stun: 2, reach: 1, grace: 1, head: 5, wait: 7,
 const CAR = [[0.95, -2.25, 2.25, 0, 1.65]], SES = [[1.3, -3.4, 3.75, 0, 3.1]], BOAT = [[1.3, -5, 5.1, -0.6, 2.4]], PLANE = [[1.15, -4.45, 2.8, 0, 2.95], [5.8, -0.55, 0.95, 1.95, 2.2]], HELI = [[1, -5.8, 2.1, 0, 2.6]], BIRD = [[0.45, -0.4, 0.35, 0, 0.5]];
 const PERSON = [[0.3, -0.3, 0.3, 0, 1.8]], JETSKI = [[0.6, -1.35, 1.5, 0, 1.8]];
 export const SIZE = { car: CAR, gold: CAR, hotrod: [[1.45, -2.2, 1.9, 0, 2.3]], van: [[1.2, -2.7, 2.7, 0, 2.3]], ses: SES, fire: [[1.5, -4, 3.9, 0, 3.1]], moto: [[0.5, -1.2, 1.2, 0, 1.8]], bus: [[1.3, -5.55, 5.55, 0, 3.1]], plane: PLANE, goldplane: PLANE, heli: HELI, goldheli: HELI,
-  possum: [[0.2, -0.6, 0.45, 0, 0.5]], pigeon: BIRD, goldpigeon: BIRD, gull: BIRD, drone: [[0.7, -0.7, 0.7, 0, 0.4]], roo: [[0.35, -0.9, 0.6, 0, 1.7]], dolphin: [[0.35, -1.2, 1.2, -0.3, 0.6]] };
+  possum: [[0.2, -0.6, 0.45, 0, 0.5]], pigeon: BIRD, goldpigeon: BIRD, gull: BIRD, ibis: BIRD, turkey: BIRD, drone: [[0.7, -0.7, 0.7, 0, 0.4]], roo: [[0.35, -0.9, 0.6, 0, 1.7]], dolphin: [[0.35, -1.2, 1.2, -0.3, 0.6]] };
 // (what a player says they are: "car~m", "ses~b" the rescue boat, "moto~s" a motorbike and "moto~sw" the jet ski it is on the water, "walk~..." someone on foot, whatever they're wearing)
 export const boxes = k => { const [a, b = ""] = String(k || "").split("~"); return a === "ses" && b.includes("b") ? BOAT : a === "moto" && b[1] === "w" ? JETSKI : SIZE[a] || PERSON; };
 export const riding = k => boxes(k) !== PERSON;
