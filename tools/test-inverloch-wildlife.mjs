@@ -49,6 +49,22 @@ test("both hands hold what they hold, her feet stay on the ground, and nothing j
     const q = [x - VAN.x, z - VAN.z], [c, a] = [Math.cos(VAN.h), Math.sin(VAN.h)]; assert.ok(Math.abs(q[0] * c - q[1] * a) > .99 + .2 || Math.abs(q[0] * a + q[1] * c) > 2.66 + .15, `in the van, ${say}`); }
   assert.ok(walked / 120 > 45 && beach > 500); });
 
+test("stopped for a chat, wherever she'd got to: both feet down, and the net and the crate still in her hands", () => {
+  for (let t = 0; t < R.T; t += 2.3) for (const yaw of [-2.4, -.7, .9, 2.6]) for (const step of [0, 1.1]) { const r = R.root(t), M = pose(W.standing(R, r.x, r.z, yaw, step), t), say = `at ${t.toFixed(1)} s, facing ${yaw}`; assert.ok(M.every(m => m.every(Number.isFinite)), say); assert.ok(!gone(M[6]) && gone(M[16]), say);
+    const butt = pos(M[13]), d = way(M[13], 1), v = sub(hand(M[4]), butt); assert.ok(far(sub(v, d.map(c => c * dot(v, d)))) < .004, `the net, ${say}`); assert.ok(far(sub(hand(M[6]), put(M[15], [0, CRATE, 0]))) < .004, `the crate, ${say}`); const f = way(M[0], 2); assert.ok(f[0] * Math.sin(yaw) + f[2] * Math.cos(yaw) > .97, `she faces the way she's told, ${say}`);
+    const up = [M[9], M[12]].map(m => Math.min(...[-.05, .11].map(z => { const q = put(m, [0, -BODY.ankle, z]); return q[1] - ground(q[0], q[2]); }))); assert.ok(up.every(h => h > -.02), `${up} in the ground, ${say}`); assert.ok(Math.min(...up) < .035, `${up} off the ground, ${say}`); } });
+
+test("P.hold: she stops and turns to you, waits, then goes on from there and catches up with where everyone else sees her", () => {
+  const set = new Map(), eye = { x: 0, y: 8, z: 0, yaw: 0, pitch: 0 }; let ms = 5000, wall = 1798250000000 - (1798250000000 % Math.round(R.T * 1000)); const p0 = performance.now, d0 = Date.now; performance.now = () => ms; Date.now = () => wall + ms; try {
+    const P = W.install({ footY: ground }, { groundAt: ground, getCamera: () => eye, fov: () => 60, addParts: () => ({ setMatrix: (i, m) => set.set(i, m), remove() {} }) }, {}), run = (secs, each) => { for (const to = ms + secs * 1000; ms < to;) { ms += 16; P.frame(); each?.(); } };
+    for (const what of ["walk", "van", "beach", "turn"]) { for (let i = 0; i < 6000 && !(P.at().p.what === what && P.at().s > .8); i++) run(.016); assert.equal(P.at().p.what, what); const a = P.at(); eye.x = a.x - Math.sin(a.yaw) * 4; eye.z = a.z - Math.cos(a.yaw) * 4; run(.1); let was = null;  // (behind her, so she's as far to turn as she can be)
+      const smooth = () => { const now = ORDER.map((_, i) => gone(set.get(i)) ? null : pos(set.get(i))); if (was) now.forEach((q, i) => { if (q && was[i]) assert.ok(far(sub(q, was[i])) < .14, `${ORDER[i]} jumps ${far(sub(q, was[i])).toFixed(2)} m, from ${what}`); }); was = now; };
+      const b = P.at(); P.hold(true); run(2.5, smooth); assert.deepEqual([P.at().x, P.at().z], [b.x, b.z]); const f = way(set.get(0), 2), to = Math.atan2(eye.x - b.x, eye.z - b.z); assert.ok(f[0] * Math.sin(to) + f[2] * Math.cos(to) > .8, `turned to you, from ${what}`); run(20, smooth); assert.deepEqual([P.at().x, P.at().z], [b.x, b.z], "she waits");
+      P.hold(false); run(3.5, smooth); const later = d0.call(Date) && (Date.now() / 1000) % R.T, gap = ((later - ((P.at().p.from + P.at().s) % R.T)) + R.T) % R.T; assert.ok(gap > 15 && gap < 25, `${gap.toFixed(1)} s behind`); run(70); const now = R.root(Date.now() / 1000); assert.ok(Math.hypot(P.at().x - now.x, P.at().z - now.z) < .05, "back where everyone else sees her"); }
+    // walk off while she's stopped and she's put away as ever, and she's back in step when you return
+    P.hold(true); run(1); eye.x += 900; run(20); eye.x -= 900; run(.2); const now = R.root(Date.now() / 1000); assert.ok(Math.hypot(P.at().x - now.x, P.at().z - now.z) < .05); P.dispose();
+  } finally { performance.now = p0; Date.now = d0; } });
+
 test("in town: the flash never stops, she's put away when you're far off, and it all goes when the town does", () => {
   const set = new Map(), eye = { x: -318, y: 8, z: 130, yaw: 2, pitch: 0 }, solid = []; let list, off = false, now = 1000; const real = performance.now; performance.now = () => now; try {
     const P = W.install({ footY: ground }, { groundAt: ground, getCamera: () => eye, fov: () => 60, addParts: q => (list = q, { setMatrix: (i, m) => set.set(i, m), remove: () => off = true }) }, { van, grid: { worldBox: (...a) => solid.push(a) } });
