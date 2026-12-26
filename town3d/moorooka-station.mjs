@@ -161,7 +161,7 @@ export function install(T, m, { kit }) {
   const draw = () => { const K = kit.kit(m); K.piece(() => K.raise(0, () => site(K, m, kit, A ??= pictures(kit)))); H?.remove?.(); H = m.addParts(K.out); seen = probe(); };
   draw();
   // Go to and the map's tag put you on the concrete by the gate, looking at the sign with the station behind it, and say it's shut
-  const s = m.spots?.()?.find(q => q.id === "station"); if (s) { const yaw = Math.atan2(-1131.4 + 1137, 101 - 105.8); s.what = SAYS; s.stand = { x: -1131.4, z: 101, yaw, pitch: 0.05 }; s.look = [-1131.4, 101, yaw]; }
+  const s = m.spots?.()?.find(q => q.id === "station"); if (s) { const [x, z] = [-1133, 99.5], yaw = Math.atan2(x + 1137, z - 105.8); s.what = SAYS; s.stand = { x, z, yaw, pitch: 0.05 }; s.look = [x, z, yaw]; }
   // the gravel, where you'd stand on it
   const floor = (x, z, g) => x > -1182 && x < -1126 && z > 62 && z < 264 && inside(YARD, x, z) ? g + 0.12 : g;
   // you can't go in: the barriers, the fences and the gate, then the line between the yard and the tracks where it's fenced. And what's solid behind them
