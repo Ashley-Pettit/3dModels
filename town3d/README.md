@@ -6699,7 +6699,7 @@ Help and services, and Getting around, under the popular places, places to eat a
   police.qld.gov.au, Council's pages for the community centre, the archives, the pool and the tennis courts, Communify (The Social Space), C&K, Souths Rugby, SportUP (the soccer pitches), and Moorooka Presbyterian (it meets in
   St Brendan's Church). All read on 24 December 2026.
 - **True now, and will change:** Moorooka Station has been shut since 2 March 2026, till late 2027, while it's rebuilt for Cross River Rail (Translink, 3 December 2026). Its line says so, and to take the 19 bus. The stop on the
-  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road is the mosque.
+  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road was the mosque: it's called that since 26 December 2026.
 - **Where Jump stands you** (`look`): on the ground, outside, at least 0.6 m off the traffic, not on a private lot, with nothing solid within 40 cm. `tools/test-inverloch-moorooka-gps.mjs` checks the map part with no browser.
   **After building anything near one, run `tools/moorooka/spots.cjs`** (about a minute): it stands on them all in the town and names any that something's now in the way of. It found one the day it was written, a bus stop that 218 to
   Bracken Street had put a power pole beside.
@@ -7793,6 +7793,31 @@ bay of the brick house, because the model has another house standing there.
 - **The estate leaves the lot alone:** its `PAINT` has a `.` over it, so `groundPlan()` is empty there. `invWonthaggiArcade` in `app.html` is still there, and is drawn only if the list doesn't have `lucky`.
 - About 12,400 triangles (9,800 on a phone), with no new draws, so the list's limit went from 358,000 to 371,000. `tools/test-inverloch-lucky13.mjs` drives in, walks to the door and goes round the greens.
 
+## Inverloch: The Hub from the outside (26 December 2026)
+
+`town3d/inverloch-hub.mjs`, 16 A'Beckett Street, from 102 photos Rod took that day (not in the repo). 78 of them are of the inside, which isn't built. It was one flat-roofed block over the whole site, 2 m too far out at the front, with a
+made-up playground: part of the clock block (`townModelBlock` in `app.html`), which the weather view still uses.
+
+- **What's there now.** *A'Beckett Street:* the library (glass from end to end, every third bay louvres, a round window in its end wall), the doors set back under the name, the visitor centre with its posters and yellow window, the paving,
+  bike racks, four painted dinosaurs, the rail, the yellow flag, the two flagpoles, and the big gum with a picnic table under it. *Reilly Street:* the Community House, the porch, the brick store, the bottle-refill post, the hoops, the bench.
+  *The playground:* the tower, two slides, seats, table, dolphin, fence, gate, tea-trees, and the recess with the blue doors. *By the kerb:* the map shelter. *Behind:* the community hall with its solar panels, and three courtyards.
+- **How it was measured.** Seven photos of the front were solved together and six of the Reilly Street side (3.4 and 3.9 pixels out in 2,000), with the 1.2 m poster boards and the 2.04 m doors for scale. The plan, roofs and courtyards are off
+  the state's aerial photo, in which tall things lean 28 cm east for each metre they're high. With that taken out the two agree to about 30 cm. The blues were worked out from how the town's light falls on each side.
+- **Its own metres:** `at(u, v)`, u east along the fronts and v south, from the visitor centre's south-west corner post. Heights are over its floor, which is level all through and set just over the highest the land gets under the rooms.
+- **What it takes out of the clock block** (`globalThis.anHub`): `drops` (the old building, playground, front kerb and the path that ran into its doors), `OLD` (its outlines, which stopped people in the courtyards and out the front), `PAVED`
+  (the block's path on Reilly Street is cut at the forecourt, as it is at `INV_PAVE_CIVIC`), and `flag` (the block's two flags fly from the real poles, at three quarters the size). The handrail, slab, yellow pillar and "Open" flag that
+  `townModelExtras` stood at the old doors aren't drawn: photo 96 looks straight down the path from the doors, and there's no pillar on it. The other yellow pillar, by the path to the street, stays.
+- **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
+- **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`.
+- **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
+- **Guessed:** the walls round the courtyards and along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyards. **Ours, not copies:** the sea on the
+  Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
+  for in a game.
+- The link to it (`/the-hub/`) stands you where its new picture was taken. The shop cards for the visitor centre, library and Community House are on the real walls, and the GPS leads to the doors (The Hub, the community hall) and to the skate park's toilets, not into a wall.
+- About 16,100 triangles (12,100 on a phone), with no new draws, and the list's limit went from 371,000 to 386,000. The town as a whole is a little lighter for it: with the old block's pieces gone a phone has 14 fewer draws in the town centre, 10 fewer pictures and
+  about 13,000 fewer triangles. `tools/test-inverloch-hub.mjs` walks to both doors, in at the playground's gate and round
+  the tower, on the computer's land and the phone's.
+
 ## Moorooka: Ipswich Road through the Magic Mile, where it is (26 December 2026)
 
 1.4 km, from Moorooka Station to Beaudesert Road. It was the map's two carriageways, each one width all the way, with a strip of bright lawn halfway between them. Set beside an aerial photograph straightened along the road:
@@ -7877,27 +7902,7 @@ in all, where Low alone asked for 4.6, and most of that was thrown away again: S
 - `tools/test-inverloch-moorooka-light.mjs` checks all of this, and that the shadows never come on under a held thumb.
 - Not in it: keeping fewer ground pictures as you walk away (#1182), which makes a phone load more while you play.
 
-## Inverloch: The Hub from the outside (26 December 2026)
+## Moorooka: two names put right in Sky view (26 December 2026)
 
-`town3d/inverloch-hub.mjs`, 16 A'Beckett Street, from 102 photos Rod took that day (not in the repo). 78 of them are of the inside, which isn't built. It was one flat-roofed block over the whole site, 2 m too far out at the front, with a
-made-up playground: part of the clock block (`townModelBlock` in `app.html`), which the weather view still uses.
-
-- **What's there now.** *A'Beckett Street:* the library (glass from end to end, every third bay louvres, a round window in its end wall), the doors set back under the name, the visitor centre with its posters and yellow window, the paving,
-  bike racks, four painted dinosaurs, the rail, the yellow flag, the two flagpoles, and the big gum with a picnic table under it. *Reilly Street:* the Community House, the porch, the brick store, the bottle-refill post, the hoops, the bench.
-  *The playground:* the tower, two slides, seats, table, dolphin, fence, gate, tea-trees, and the recess with the blue doors. *By the kerb:* the map shelter. *Behind:* the community hall with its solar panels, and three courtyards.
-- **How it was measured.** Seven photos of the front were solved together and six of the Reilly Street side (3.4 and 3.9 pixels out in 2,000), with the 1.2 m poster boards and the 2.04 m doors for scale. The plan, roofs and courtyards are off
-  the state's aerial photo, in which tall things lean 28 cm east for each metre they're high. With that taken out the two agree to about 30 cm. The blues were worked out from how the town's light falls on each side.
-- **Its own metres:** `at(u, v)`, u east along the fronts and v south, from the visitor centre's south-west corner post. Heights are over its floor, which is level all through and set just over the highest the land gets under the rooms.
-- **What it takes out of the clock block** (`globalThis.anHub`): `drops` (the old building, playground, front kerb and the path that ran into its doors), `OLD` (its outlines, which stopped people in the courtyards and out the front), `PAVED`
-  (the block's path on Reilly Street is cut at the forecourt, as it is at `INV_PAVE_CIVIC`), and `flag` (the block's two flags fly from the real poles, at three quarters the size). The handrail, slab, yellow pillar and "Open" flag that
-  `townModelExtras` stood at the old doors aren't drawn: photo 96 looks straight down the path from the doors, and there's no pillar on it. The other yellow pillar, by the path to the street, stays.
-- **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
-- **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`.
-- **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
-- **Guessed:** the walls round the courtyards and along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyards. **Ours, not copies:** the sea on the
-  Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
-  for in a game.
-- The link to it (`/the-hub/`) stands you where its new picture was taken. The shop cards for the visitor centre, library and Community House are on the real walls, and the GPS leads to the doors (The Hub, the community hall) and to the skate park's toilets, not into a wall.
-- About 16,100 triangles (12,100 on a phone), with no new draws, and the list's limit went from 371,000 to 386,000. The town as a whole is a little lighter for it: with the old block's pieces gone a phone has 14 fewer draws in the town centre, 10 fewer pictures and
-  about 13,000 fewer triangles. `tools/test-inverloch-hub.mjs` walks to both doors, in at the playground's gate and round
-  the tower, on the computer's land and the phone's.
+The names on the map come from a list in the model, and `tools/moorooka/map_names.py` changes two of them (`moorooka-model.js` `?v=121`): 51 Mayfield Road was the Uniting Church and is the Moorooka Mosque, and St Brendan's Primary School closed at
+the end of 2026, so the name's on St Brendan's Church beside it. Go to had both right already. If the model clashes with main, take main's and run it again.
