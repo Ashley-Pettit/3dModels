@@ -7916,3 +7916,32 @@ hides what's under it: a guess, but a path that lines up with itself 3 m on hasn
   awning in it, or a street drawn a little wide.)
 - 7 more are left because the two ends aren't two paths: a stub by a driveway, or a second path beside the first.
 - Run after it: `off_new_paving.py` (two street lights and a tree moved), `cars_off_path.py` (one car), then the rest of the list under "After any change to `surface/`". Run again, it finds nothing to join.
+
+## Inverloch: The Inverloch Motel, 39 Powlett Street (26 December 2026)
+
+`town3d/inverloch-motel.mjs`, from 25 photos Rod took on 26 December 2026. None of them is in the repo.
+It was a two-storey block with silver slats and six square hedges in front. It's the long, low, single-storey white
+building now, under a flat dark-edged roof with a bend in the middle, behind its cream picket fence.
+
+- **Along the front:** the fence with its dipping tops and grey posts, 17 clipped shrubs, 32 palms, the red-arrow sign,
+  the tall two-sided sign at the bend, the power pole and two marker posts.
+- **The office end:** the white pier with its diamond window, the MOTEL and OFFICE signs, the brick garden bed, a dark
+  sheet fence, two leafy trees, and the drive in dark asphalt round the back.
+- **Out the front:** the path that curves from Powlett Street to the drive, with its branch to the road and its loop round
+  the roses, the round rose bed, and the garden's sign. The folding NO VACANCY board is by the drive.
+- **Across A'Beckett Street:** the long rose bed, the frame with the service clubs on it, and the market board.
+
+**How good it is.** Ten photos were lined up together against the fence, which was already mapped
+([OpenStreetMap way 988785313](https://www.openstreetmap.org/way/988785313)). Spacing along the fence is good to about
+40 cm and heights to about 15 cm. The whole west leg could be a metre out along the fence. The office end, the drive and
+both gardens were placed by eye from where Rod stood, so allow a metre or two.
+
+**Guesses.** The back wall and the lower east end (from the mapped outline; the photos don't show them), the roof's
+colour, how far back the building goes (about 10 m), and what's behind the screens.
+
+**Left out.** The phone number, the motel's emblem (a plain blue hexagon instead), the clubs' badges (plain discs and
+words), the name on the garden sign, the camera on the pole, cars and plates. The black ivy fence and gate at the east end
+aren't there, because the model has a house standing on that spot. The picket gate marked 39 at the west end, and the
+timber fence, brick house and pencil pines over the drive, aren't there either.
+
+`invMotelFrontage` in `app.html` is still there, and is drawn only if `inverloch-rods-list.mjs` doesn't have the motel.
