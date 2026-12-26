@@ -6425,7 +6425,7 @@ Dixon Street (one). The industrial estate had them as three plain sheds.
 - **Heights.** The land falls 0.9 m across the Post Office's block in the model. The asphalt outside its door is built up to meet the slab (`apron`), and stops where it meets the ground, so the estate lays nothing under it
   (`"."` in `PAINT`). `floorAt` tells the walker about it, the slab at the door, the path under the verandah and the step under the post boxes (through `T.deckAt`). `FLOOR` and `VERANDAH` are the model's own heights: look at them
   again if its land ever changes there.
-- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, L.A. Auto's doors have the colours of their painting but not the painting, and the posters are made up. No number plates,
+- **What isn't theirs:** Australia Post's badge is a plain envelope and the bike shop's a plain bicycle, and the posters are made up. L.A. Auto's doors had only the colours of their painting until 26 December 2026; the painting is in `inverloch-la-auto.mjs` now (see the end). No number plates,
   and nobody who was walking past. None of the photos is in the repo.
 - **Guesses:** the backs, L.A. Auto's far side, and what's in the yard behind the white fence (the orange digger is in the photos, but just where it stands isn't measured).
 - **Kept light:** three pieces to draw and about 7,400 triangles, with one 1024 px picture (768 on a phone) for every sign, window, brick and leaf. Nothing loads after the town opens, and nothing listens or changes as you walk.
@@ -7970,3 +7970,28 @@ garden is a metre short.
 
 **Left out.** The phone number, web address and pathology company's emblem (its name is plain words), house numbers, cars
 and plates. The danger boards say only DANGER, KEEP OUT.
+
+## Inverloch: L.A. Auto's painted doors, its lane and Topwater Marine (26 December 2026)
+
+`town3d/inverloch-la-auto.mjs`, from five photos Rod took at 66 Dixon Street. None of them is in the repo. The workshop is still
+`inverloch-post-office.mjs`'s; this adds what his photos show.
+
+- **The painted doors:** an outback scene across both doors, a cream ute, a red sedan and a white beetle on red earth under a
+  blue sky, with three gum trees. It's a drawing of its own, not the photo. The small door has its plate, green box and handle.
+- **The front's clear:** the two parked cars that stood in front of the doors are gone (none are there in the photos). The
+  purple one by the fence and the wagon by the window stay.
+- **The lane:** a tan panel, a chain wire double gate with three strands over it, and the grey iron fence, tall by the gate and
+  lower to the street, with bark and bushes in front. Behind the gate are old window frames, a lean-to, two bins, the white four-wheel
+  drive with a canopy and its spare wheel, and a yellow hatchback. The gate's shut, and those two can't be driven.
+- **Topwater Marine, number 64:** `invDixonWorkshop64` in `app.html` still draws the walls, now in brown brick with a dark door. This
+  file puts on the ribbed sides, dark blue gable, downpipe, air conditioner, aerial, and its sign on the wall instead of on posts.
+
+**How good it is.** The painting is within about 10 cm of where it is on the doors. The gate, fence and lane were placed by eye
+against the workshop's corner, so allow half a metre.
+
+**What it costs.** The painting takes the list's second signs picture from 1024 to 1152 rows (about 1.4 MB on High, less on a phone); the list's test allows
+that now.
+
+**Guesses.** The marine's far side and roof, the lane past the yellow car, and how far the fence goes back.
+
+**Left out.** Phone numbers, web addresses, the outboard maker's badge (its name is plain words), number plates.
