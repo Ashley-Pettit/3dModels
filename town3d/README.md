@@ -7906,3 +7906,13 @@ in all, where Low alone asked for 4.6, and most of that was thrown away again: S
 
 The names on the map come from a list in the model, and `tools/moorooka/map_names.py` changes two of them (`moorooka-model.js` `?v=121`): 51 Mayfield Road was the Uniting Church and is the Moorooka Mosque, and St Brendan's Primary School closed at
 the end of 2026, so the name's on St Brendan's Church beside it. Go to had both right already. If the model clashes with main, take main's and run it again.
+
+## Moorooka: footpaths that carry on (26 December 2026)
+
+In 84 places a footpath stopped and started again a few steps on, in line, with nothing but grass between. `tools/moorooka/join_paths.py` joins 59 of them (172 m, 53 of the ground's blocks). The paths were read off an aerial photograph, where a tree
+hides what's under it: a guess, but a path that lines up with itself 3 m on hasn't stopped.
+
+- **18 are left on purpose:** one of the town's buildings or side fences stands across the way, and the path was cut there so it wouldn't run into the wall. (Those are the ones to look at next. A building on a footpath is usually a shop whose outline has its
+  awning in it, or a street drawn a little wide.)
+- 7 more are left because the two ends aren't two paths: a stub by a driveway, or a second path beside the first.
+- Run after it: `off_new_paving.py` (two street lights and a tree moved), `cars_off_path.py` (one car), then the rest of the list under "After any change to `surface/`". Run again, it finds nothing to join.
