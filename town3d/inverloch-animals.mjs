@@ -408,7 +408,7 @@ export const SPOTS = {
     [-2506, 1130, 5], [-2410, 1150, 4], [-2100, 1124, 5], [-1764, 1092, 5], [-1588, 1004, 5],  // (more of the sand, along to the surf club and Surf Parade)
     [-20, -108, 4], [-97.5, -125.5, 3], [324, -124, 3.5], [368, -115, .8], [484, -240, 5],       // (The Glade's beach and its picnic tables, the boat ramp, out on the fishing jetty, past the caravans)
     [-212, 12, 4], [-276, 140, 5], [-69, -280.5, 4]],                                          // (the foreshore, the point, and the grass across from the pizza and the fish and chips)
-  wombats: [[-2465, 1033, 4],                                                  // (behind the surf club)
+  wombats: [[-2411.6, 1032, 3.4],                                              // (on the grass beside the surf club)
     [-115, -116, 5], [398, -224, 4], [-322, -179, 5], [-268, -656, 3.5], [-79, -755, 5], [-1439, 664, 5], [-1733, 940, 5], [-2051, 1015, 5], [-1988, 250, 4]],
   koalas: [[-124.5, -112.5, -110, -128],                                       // (The Glade)
     [-348.25, -614.75, -347.5, -612.4], [403.75, -222.5, 406.4, -218.6], [425, -742.25, 415.8, -746.1], [274.5, -168, 292.4, -171.6], [-382, 10.75, -374.7, -13.2],
