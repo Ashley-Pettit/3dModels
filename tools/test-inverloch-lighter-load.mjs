@@ -18,7 +18,7 @@ class Basic { constructor() { this.isMeshBasicMaterial = true; } }
 const mesh = (mb, more = {}) => new Thing({ isMesh: true, geometry: { index: null, attributes: { position: { array: { byteLength: mb * 1e6 } } } }, material: {}, ...more }), guest = (...kids) => new Thing({ name: "guest", children: kids });
 const town = (own = [mesh(1)]) => { const scene = new Scene(), sent = [], pictures = [], said = []; scene.children = [new Thing({ name: "buildings", children: own }), new Thing({ isMesh: true, geometry: { attributes: {} }, material: new Basic() })];
   const renderer = { autoClear: true, initTexture: t => pictures.push(t), render(s, eye) { sent.push({ all: [...s.children], culled: s.children.some(o => o.frustumCulled), wipes: this.autoClear, paint: s.overrideMaterial, eye }); if (renderer.breaks) throw new Error("lost"); } };
-  const env = { exLoad: {}, cur: { insides: () => ({ scene, renderer, camera: { clone: () => "a camera of its own" } }) }, HTMLCanvasElement: Canvas, console: { warn: (...a) => said.push(a.join(" ")) } }; env.PICTURE_GONE = new Function("console", `${gone}\nreturn PICTURE_GONE;`)(env.console);
+  const env = { exLoad: {}, mooPhone: false, cur: { insides: () => ({ scene, renderer, camera: { clone: () => "a camera of its own" } }) }, HTMLCanvasElement: Canvas, console: { warn: (...a) => said.push(a.join(" ")) } }; env.PICTURE_GONE = new Function("console", `${gone}\nreturn PICTURE_GONE;`)(env.console);
   const P = new Function("env", `with (env) { ${code}\n return { letGo, get waiting() { return quay && quay.all.children.length; }, get quay() { return quay; } }; }`)(env);
   return { scene, renderer, sent, pictures, said, env, P, add(g) { scene.children.push(g); P.letGo(); return g; } }; };
 

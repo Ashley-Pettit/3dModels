@@ -14139,8 +14139,8 @@ const handle = async (m, post) => {
       return H; };
     const handles = [];
     // Everything the app adds (shops, signs, people, cars) is kept here as it was handed over, with the last thing said to each piece, so it can all be put into another model when the graphics change. On a phone Moorooka
-    // and Logan are only ever built the once, or the once more while the loading screen's still up: from then on it was a second copy of all of it for nothing, about 50 MB in Moorooka (25 December 2026). So it's let go of then
-    let keeping = !((mooPhone || loganPhone) && direct); const forget = () => { if (!mooPhone && !loganPhone) return; keeping = false; for (const H of handles) H.calls.clear(); handles.length = log.length = 0; };
+    // and Logan are only ever built the once, so there it isn't: it was a second copy of all of it for nothing, about 50 MB in Moorooka (25 December 2026)
+    const keeping = !(mooPhone || loganPhone);
     // The pictures painted for this town (its signs, windows and doors, 200 MB of them in Moorooka) are emptied as it closes. Safari's engine kept those of every town after the first, each time Moorooka started
     // again, though nothing on the page could see them any more: a picture 0 wide takes nothing (25 December 2026). One that the next town uses again says so itself (kept). Not in Inverloch or Logan, where some
     // belong to the weather's own scene, which stays
@@ -14277,7 +14277,7 @@ const handle = async (m, post) => {
     const inPlace = to => mooPhone && built === "medium" && (to === "low" || to === "medium");
     const changeQuality = async (target, initialLoadMs, calm) => {
       if (inPlace(target) && shade(target === "medium")) { activeQuality = target; return true; }
-      if (!keeping) return false;  // (a phone that's let go of its list: it stays as it is, rather than change to a town without its shops)
+      if (!keeping) return false;  // (a phone, which has no list to lay again: it stays as it is, rather than change to a town without its shops)
       pendingQuality = target;
       try {
         if (graphics && (target === "medium" || target === "low") && cur.setQualityInPlace) {
@@ -14344,7 +14344,6 @@ const handle = async (m, post) => {
       if (lock) return;
       hiBox.hidden = false;
       if (!await changeQuality(target, initialLoadMs)) return;
-      if (inPlace("low")) forget();  // (now, while the loading screen's still up: from here a phone's step back to Low is only its shadows)
       sharpening = false;
       // the sharp one has to keep up: if it can't, back to light, and Auto leaves that level alone for 2 minutes this visit. It gets 5 s to
       // settle first (its first seconds are spent compiling and uploading, which made a phone that runs it fine look slow), then 3 s are timed,
@@ -14356,7 +14355,7 @@ const handle = async (m, post) => {
         holdOff(target); save({ aq: "low" });
         await changeQuality("low", initialLoadMs);
       } else if (currentTown() && !lock) save({ aq: target });
-      } finally { upgrading = sharpening = false; settledAt = performance.now(); forget(); }
+      } finally { upgrading = sharpening = false; settledAt = performance.now(); }
     };
     // ---- Auto's watch on the detail level (see Graphics, above): it counts the frames over 2 s, rests half a second, and looks again. Moving
     // about counts toward a step up (standing still draws little, so it says nothing); anything counts toward a step down
