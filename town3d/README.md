@@ -8392,6 +8392,39 @@ A place's name near the buttons along the top, or round the sticks on a phone, w
 - No listener, timer or fetch: the models hide a name the same way they do when two would overlap.
 - From 60 ways of looking in each town, at phone size: 7 of the 79 names showing were cut before, and none of 72 after. `tools/test-inverloch-label-obstacles.mjs`.
 
+## Inverloch: the yards past the mini golf, and the track beside them (27 December 2026)
+
+`town3d/inverloch-wonthaggi-yards.mjs`, from four of the photos Rod took round Mitre 10 on 26 December 2026 (29 to 32) and the state's aerial photo. None of them is in the repo. The town had one plain house there, and a bare paddock.
+
+- **Harvey's**, the panel beater's: the slate-blue shed with its red oval and black board over the door, the shed behind it, and an open one further back on the left. The tip truck has a digger standing in its tray, with buckets for it along the wire, stacked red cages, and split red gum in a heap.
+- **Along the front:** chain wire with barb on top, the big gates, and what hangs on it (kindling, firewood, earth moving, a FOR SALE strip and the shop's own banner, with two yuccas over it). Both gates were shut, on Boxing Day. **The wide one stands open here**, so you can walk or drive in.
+- **The builders next door** (`inverloch-lucky13.mjs`): their fence has its long banners, and their gate and way in moved 2 m west to where these photos have them. Their sheds are slate blue: the grey they were painted looked brown in the town's sun.
+- **The track:** off the footpath, past three posts, between the wire and the houses' paling fence, and into the bush. The posts, the fence, the power pole, the plums and 15 gums stand where the aerial photo has them.
+- **The street:** a footpath from the builders' to the houses, grass and a kerb where the town had none, pale concrete either side of the way in, and no line down the middle (`noDash`).
+- **How it was lined up:** the four photos fitted to each other and to the builders' shed to about 3 pixels in 2,000. What's on the fence is good to half a metre. The town's ground climbs about a metre to the back of the yard and the real one doesn't, so the sheds sit a little higher than in the photos.
+- About 7,300 triangles (5,800 on a phone). `tools/test-inverloch-wonthaggi-yards.mjs` walks in at the gate, round the truck, to both sheds and down the track.
+
+**Guesses.** The shed's back and sides, the one behind it, the open one's inside, and how high the trees are.
+
+**Left out.** Phone numbers, number plates, the firewood man's and the digger's makers' names, the notices about cameras, and what's wrong with the cars. BUILT TO LAST on the builders' banner is made up: it has their number there.
+
+## Inverloch: the bush across from Mitre 10 (27 December 2026)
+
+`town3d/inverloch-cashin-bush.mjs`, from six more of the same photos (14, 15 and 19 to 22) and the state's aerial photo. It's the first thing you pass coming into town on Cashin Street, and it was an open paddock.
+
+- **By the path:** a big old gum with two stems, brown and rough at the bottom and pale above, with its bark coming off in ribbons. The care home's blue and white sign stands in a bed of strappy plants with three cypresses behind it, and there's a sign asking you to keep to the tracks.
+- **The belt:** 25 gums along the north side of the track. One has a long pale limb right across the way through, about 2.5 m up, that you walk under. A row of timber posts runs along the other side.
+- **The care home** has a lawn and 11 trees round it now. The town had asphalt from its walls to the footpath.
+- **The bus stop** on Cashin Street, with its flag and timetable.
+- **It's set out from the town's own lines** (`TRACK`, `FOOTPATH` and `DRIVE`; the test checks they're still in `town.json`). In life the track runs about 5 m nearer the drive, so the belt starts 3 m north of the town's one.
+- About 7,900 triangles (7,000 on a phone). `tools/test-inverloch-cashin-bush.mjs` checks that you can walk every path, that nothing hangs lower than 2 m over them, and that the lawn stops at the walls.
+
+**Guesses.** How high the gums are, which way each one leans, and what's behind the first few.
+
+**Left out.** The care home's and the bus company's badges, the council's name, a sticker on a post, and most of the bark and sticks on the grass.
+
+**What both cost.** The list went from 518,500 triangles to 533,600 (418,000 to 430,700 on a phone), with no new kind of piece, and its second picture from 2,048 rows to 2,176. Its limits are 536,000 and those rows now. The estate leaves the yard's ground alone. It's all behind the loading screen: no listener, timer or fetch.
+
 ## Inverloch: strays, and how to look for them (27 December 2026)
 
 Every parked car (1,780) and tree (22,370) was read back from the open town and checked against the walls (`T.invStatic.depth`, with the cars hidden) and the streets in `town.json`. Eight were wrong:

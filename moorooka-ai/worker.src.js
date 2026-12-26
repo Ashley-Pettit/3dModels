@@ -3,6 +3,7 @@
 // Optional variables LIMIT_PER_HOUR, LIMIT_PER_DAY and DAILY_CAP_USD change the limits below without touching this code.
 // The overall daily spend cap needs the KV namespace bound as LOCALS (the same one Meet locals uses).
 // Build BUILD_ID
+import { WorkerEntrypoint } from "cloudflare:workers";
 
 const KNOWLEDGE = /*KNOWLEDGE*/;
 const EVENTS = /*EVENTS*/;            // the dated events from data.js, for soonLine below
@@ -582,6 +583,28 @@ async function jobLink(req, env, id){
 </head><body><main><h1>${html(title)}</h1><p>${html(text)}</p><a href="${html(to)}">Open Hey Moorooka</a></main><script nonce="${nonce}">location.replace(${JSON.stringify(to)})</script></body></html>`;
   return new Response(req.method === "HEAD" ? null : page, {status: 200, headers: {"content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
     "content-security-policy": `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`}});
+}
+
+/* ================= Class Compass writes with this key too =================
+Class Compass (Ash's lesson planner, github.com/Ashley-Pettit/lessonideas) is another Worker on the same Cloudflare account. Its lessons are
+written with this Worker's Claude key, so the key stays in one place and nobody has to copy it (Ash, 27 December 2026).
+- Only a Worker on the account that's been given a service binding to `ClassCompass` can call this. It has no web address of its own.
+- Whatever it's sent, it's this Worker's Haiku, no web search, and no longer than a lesson needs.
+- It isn't counted in the visitors' limits or DAILY_CAP_USD here: Class Compass has its own cap of US$0.30 a day. The key's monthly limit covers both. */
+const COMPASS_MAX = 16000;            // the most one lesson may write, thinking included
+export class ClassCompass extends WorkerEntrypoint {
+  async fetch(req) {
+    const key = this.env.ANTHROPIC_API_KEY;
+    if (!key) return json({error: {message: "Hey Moorooka's server has no Claude key."}}, 503, {});
+    let b; try { b = await req.json(); } catch { return json({error: {message: "Bad request"}}, 400, {}); }
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"},
+      body: JSON.stringify({model: MODEL, max_tokens: Math.min(num(b.max_tokens, 1000), COMPASS_MAX), stream: true,
+        ...(b.output_config ? {output_config: b.output_config} : {}), ...(b.thinking ? {thinking: b.thinking} : {}), system: b.system, messages: b.messages})
+    });
+    return new Response(res.body, {status: res.status, headers: {"content-type": res.headers.get("content-type") || "application/json", "cache-control": "no-store"}});
+  }
 }
 
 export default {

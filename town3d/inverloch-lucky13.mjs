@@ -46,7 +46,7 @@ export const art = {
 
 export function build(K) {
   const { ground, small, solid, rgb } = K, U = [C, S], V = [-S, C], land = (u, v) => ground(...at(u, v)), G = land(W - .5, -20) + .03, on = (p, q, y = G) => K.on(at(...p), at(...q), y), X = (u, v, h) => { const [x, z] = at(u, v); return [x, G + h, z]; }, XL = (u, v, h) => { const [x, z] = at(u, v); return [x, ground(x, z) + h, z]; };
-  const WALL = 0x4a4d53, BLACK = 0x232527, DOORS = 0x54585d, WHITE = 0xe2e5e5, ROOF = 0xbfc7ca, STEEL = 0xa7adaf, WIRE = 0x1b1c1e, SLEEPER = 0x9a9084, BRICK = 0x8c4a3a, RUBBER = 0x26282a, BLUESTONE = 0x4b4d50, HONEY = 0xb08a58, GOLD = 0xe3a51f, lo = -1.2;
+  const WALL = 0x4b5464, BLACK = 0x323945, DOORS = 0x54585d, WHITE = 0xe2e5e5, ROOF = 0xbfc7ca, STEEL = 0xa7adaf, WIRE = 0x1b1c1e, SLEEPER = 0x9a9084, BRICK = 0x8c4a3a, RUBBER = 0x26282a, BLUESTONE = 0x4b4d50, HONEY = 0xb08a58, GOLD = 0xe3a51f, lo = -1.2;
   const pane = (cols = [], hex = 0x3a4248) => ({ bar: 0x2a2d30, w: .05, cols, rows: [], hex, low: 0x14181b }), ribbon = (pts, ...a) => K.edge(P(...pts), ...a);
 
   // ==== the ground, in order: each cuts away what's under it
@@ -56,7 +56,7 @@ export function build(K) {
   K.lay("sand", P([155.95, -41.4], [156.6, -28], [156.95, -21], [156.95, -17.7], [166.95, -17.7], [166.95, -33.5], [166.3, -33.5], [165.6, -41.4])); K.lay("sand", P([150.9, -42.85], [152.4, -42.06], [155, -43.2], [155.8, -42.7], [157.4, -42.3], [157.6, -40.8], [155.9, -41.8], [151.7, -41.85])); K.lay("sand", P([156.95, -27.8], [151.8, -27.7], [151.8, -27.3], [156.95, -26.95])); K.lay("sand", P([152.2, -36.7], [152.2, -32.2], [155.6, -32.2], [155.6, -36.7]));
   K.lay("asphalt", P([155.85, -46.7], [155.9, -43.35], [157.4, -42.35], [157.65, -40.85], [165.55, -41.25], [164.75, FN(164.75) - .33], [155.5, FN(155.5) - .33]));
   K.lay("asphalt", P([148.2, -17.7], [166.95, -17.7], [166.95, 2.75], [185.5, 2.75], [185.5, 6.9], [148.2, 6.9])); K.lay("asphalt", rect(143.6, 148.2, -8, .2));
-  K.lay("asphalt", P([164.7, FN(164.7) - .33], [165.9, -40], [166.4, -33.45], [185.5, -33.45], [185.5, FN(185.5) - .33])); K.lay("concrete", P([165.4, FN(165.4) - 5.8], [174, FN(174) - 5.8], [174, FN(174) - .33], [165.4, FN(165.4) - .33]));
+  K.lay("asphalt", P([164.7, FN(164.7) - .33], [165.9, -40], [166.4, -33.45], [185.5, -33.45], [185.5, FN(185.5) - .33])); K.lay("concrete", P([165.4, FN(165.4) - 5.8], [171.4, FN(171.4) - 5.8], [171.4, FN(171.4) - .33], [165.4, FN(165.4) - .33]));
   K.lay("concrete", rect(165.55, 166.6, -17.5, -11.9)); K.lay(0x47704a, P([157.45, -32.95], [162.5, -32.35], [162.8, -28.3], [157.4, -28.1]));
   for (const [hex, r] of [[GREEN, LOOP], [BLUE, RIVER], [GREEN, TIMBER], [YELLOW, SEVEN], [BLUE, EIGHT], [YELLOW, [[151.95, -31.32], [155.34, -31.46], [155.2, -33], [154.2, -33.3], [152.9, -32.2]]], [GREEN, NINE], [GREEN, FIVE]]) K.lay(hex, P(...r)); K.mark(P([148.88, -34.65], [149.25, -34.72], [149.72, -34.42], [149.92, -34], [149.95, -33.74], [148.84, -33.7]), 0, YELLOW);
   for (const [u, v] of [[149.45, -42.05], [153.1, -44.6], [153.4, -37.6], [153.2, -34.1], [152.3, -28.3], [152.85, -26.9], [149.3, -31.9]]) K.mark(P([u - .06, v - .06], [u + .06, v - .06], [u + .06, v + .06], [u - .06, v + .06]), 0, 0xd9d4bd, .03);
@@ -122,7 +122,7 @@ export function build(K) {
 
   // ==== the fences. Black chain wire along both streets, with posts, a rail at the top and one half way
   const wire = (a, b, h = 1.85, step = 2.6) => { const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)), q = i => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; for (let i = 0; i <= n; i++) { const p = q(i), [x, z] = at(...p), g = ground(x, z); K.pole(x, z, g - .2, g + h + .12, .03, WIRE); if (i < n) { const r = q(i + 1); K.net(XL(...p, .04), XL(...r, .04), XL(...r, h), XL(...p, h)); for (const y of [h, h * .52]) K.beam(XL(...p, y), XL(...r, y), .018, WIRE); } } K.wallIn(four(line(at(...a), at(...b)), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), -.04, .04)); };
-  const NW = [FW, FN(FW)], NE = u => [u, FN(u)]; wire(NE(164.7), NW); wire(NW, [FW, -20.4]); wire([FW, -20.4], [FW, -17.4], 1.2); wire(NE(185.4), NE(174.2)); wire(NE(169.4), NE(164.9), 1.85, 2.3);   // (the yard gate, one half of it open)
+  const NW = [FW, FN(FW)], NE = u => [u, FN(u)]; wire(NE(164.7), NW); wire(NW, [FW, -20.4]); wire([FW, -20.4], [FW, -17.4], 1.2); wire(NE(185.4), NE(172.1)); wire(NE(168), NE(164.9), 1.85, 2.3);   // (the yard gate, open)
  
   // stumps inside the wire, and the brush screen between the course and the yard
   for (let i = 0; i < 9; i++) { const v = -45.2 + i * 2.4; K.pole(...at(FW + .45, v), land(FW + .45, v) - .1, land(FW + .45, v) + .62, .055, 0x35383b); } for (let i = 0; i < 6; i++) { const u = 150 + i * 2.5; K.pole(...at(u, FN(u) + .5), land(u, FN(u) + .5) - .1, land(u, FN(u) + .5) + .6, .055, 0x35383b); }
