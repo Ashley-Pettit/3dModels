@@ -4784,38 +4784,48 @@ Cape to Cape Resilience Project, CC BY 4.0).
   planted in September 2026. 14 trees that stood on the old ridge are gone.
 - **Not surveyed:** exactly where the old bank stands, and how steep the sand is (1 in 5).
 
-## Inverloch: the surf beach car park (23 December 2026)
+## Inverloch: the surf beach car park (23 December 2026, its south side 27 December 2026)
 
 Ash: "Fix the surf beach carpark. Use street view". It was two surfaces that didn't meet: the model's own lane, and a patch laid over the ground beside it
 (`surf-club-landward-arrival.mjs`), whose edge came out as saw teeth all along the lane. There were 8 painted bays, and the gravel path to the beach
 started in the middle of them.
 
 - **It's the 24th lot in `tools/inverloch/lots.py` now**, one surface with the lane cut out from under it, like the others; the patch is gone. The others'
-  bays are set out by rule. This one's were looked up on Google Street View (October 2025, from Surf Parade at both ends) and Google's satellite view, and
+  bays are set out by rule. This one's north side was looked up on Google Street View (October 2025, from Surf Parade at both ends) and Google's satellite view, and
   drawn by hand, good to a metre or two: in and out at the west with a give way sign and a curved centre line, in only at the east, 18 bays nose to the
-  scrub along Surf Parade, 7 and 6 nose to the club, 3 end on at the west. Nothing of Google's is in the repo.
+  scrub along Surf Parade, 3 end on at the west. Nothing of Google's is in the repo.
+- **Its south side is off the state's aerial photo and Rod's photos of 26 December 2026.** It had been 2 to 4 m too far south, with bays on the club's own concrete. 7 bays nose to
+  the grass, 5 to the concrete outside the garage (an accessible one first, the club's ute in the third), 4 in front of the toilets, then the kiosk's sand between its posts,
+  and the yard at the east end where the surf school's trailer stands.
 - **What a lot can have besides** (`LAID` in `lots.py`, laid by `more` in `inverloch-streets.mjs`): `aprons` (concrete, cut to the back of the kerb), `posts`,
   `trees` and `scrub` (tea-tree), `accessible`, `things` (a trailer, picnic tables, bins, a give way sign, a notice board), `gone` (what else of the
-  model's to cut out), `free` (a bay kept empty), and a corner's fourth number 2: no kerb but a sandy shoulder.
-- **Estimated:** exactly which bay is the accessible one's neighbour, how tall the trees are, and what's parked where. The notice board has no words. Which way
-  you may drive at the east end is read from the arrow painted there.
+  model's to cut out), `free` (a bay kept empty), and a corner's fourth number 2: no kerb but a sandy shoulder. A row's `full` says which of its bays have a car in without rolling
+  for them; with `spare` to match, the car parks after this one keep the cars they had.
+- **Estimated:** how tall the trees are, and what's parked where. The notice board has no words. Which way you may drive at the east end is read from the arrow painted there.
 
-## Inverloch: the surf club (23 December 2026)
+## Inverloch: the surf club (23 December 2026, rebuilt from Rod's photos 27 December 2026)
 
-Ash said yes to rebuilding it from Street View, then: "Only use new photos, it changes a lot", "Discard any photos from before 2022", "Don't use anything from
-that 2014 photo". It was the model's own grey box with a lookout tower on it, which the real one doesn't have.
+Rod sent 47 photos on 26 December 2026: 34 round the building and down the track to the beach, 13 of the garage with its doors up. It was here already, worked out from Street View (Ash: "Only
+use new photos, it changes a lot", "Discard any photos from before 2022"), but a twelfth too small, with its garage shut, no kiosk, the wrong windows at the west end, and a grey
+shed that isn't there any more.
 
-- **`town3d/inverloch-surf-club.mjs`** builds it: two wings of cream brick with blue-grey boards above, roofs that fall to the west, the brick tower between them
-  with the air conditioners in its open top, the canopy over the way in, the garage, the toilets, solar panels, and at the back two parts built out under
-  lower roofs and the deck with its tables. Also the water tank, the grey shed by the car park and the scrub on the bank. 9,758 triangles, one piece.
-- **Where it comes from:** OpenStreetMap's outline for where it stands. Google Street View, October 2025, for the car park side, its doors and windows worked out
-  from their angles (20 cm or so). Photos from the air for the beach side, roofs and deck: 2024, 2025, and the Bass Coast Post of 12 December 2025 (half a
-  metre). One of the drone shots has no date on it (its article is from 1 November 2024), and how deep the building is comes from Google's satellite view, which shows no
-  date either; both match the December 2025 one. All looked at only, nothing copied into the repo.
-- **A guess:** the window nearest the tower on the west wing is half behind a tree, the west end's windows are three of a size, and the deck's tables are about right in number.
-- **Its sign** is the red and yellow of the patrol flags. The club's badge is its own.
-- **The model leaves its box out** where `globalThis.anOwnClub` is set (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run it again after a rebuild**).
-  If the module doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
+- **`town3d/inverloch-surf-club.mjs`** (`surfClub` on Rod's list, built with the kit) is all of it: the two wings, the tower with the air conditioners in its open top, the way in under its
+  canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** two buggies, two jet skis on
+  their trailer with the rescue sleds, five rubber boats (three on a rack), outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear.
+- **Outside:** the club's ute in its bay, the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
+  school's trailer, bike hoops, the banner about the dunes and the old twisted tea-tree. The scrub is `inverloch-scrub.mjs`'s.
+- **The dune behind it** (`DUNE`, `duneAt`) stands up to 1.65 m over the model's ground, which is level there. That's why you see only the top storey from the beach, as in Rod's photos. You can
+  walk over it (`K.floor`). The kit's `bank` takes one height for a slope; here each corner of the crest carries its own.
+- **How it was measured:** 13 of the photos of the outside and 5 of the garage were lined up with each other to about 3 pixels in 2000 by the courses of its blocks (20 cm each), then set on the
+  map by the roofs and the car park's posts in the state's aerial photo. The two wings' upstairs floors aren't level: the east one is 47 cm higher. Heights are over the garage's floor.
+- **A guess:** the roof over the kitchen, what's behind the brick fins on the north side, the garage's far corners, which board or boat is where on its rack, and the height of the dune away from
+  the two places it was photographed from. In the photo there's a white ute between the buggies as well: that bay's left empty so you can walk in.
+- **Left out:** number plates, boat numbers, makers', sponsors' and the club's own badges, prices, phone numbers, cameras and people. The surf school's trailer has its name in plain letters.
+- **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
+- **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
+  it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
+- **What it costs:** 26,200 triangles on a computer and 20,300 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
+- **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
 ## Inverloch: A'Beckett Street's angle parking, one row (23 December 2026)
 

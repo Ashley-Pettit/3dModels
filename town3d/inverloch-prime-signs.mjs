@@ -114,7 +114,7 @@ const hex = n => "#" + n.toString(16).padStart(6, "0");
 
 // root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); touch: a finger or a mouse; menu: how to fetch what the signs open. (n: how many times it's failed. Some browsers
 // remember that an address didn't load and never ask again, so each new go has its own)
-export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, menu = n => import("./inverloch-prime-menu.mjs?v=5" + (n ? "&again=" + n : "")) }) {
+export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, menu = n => import("./inverloch-prime-menu.mjs?v=6" + (n ? "&again=" + n : "")) }) {
   let missed = 0; const P = { signs: SIGNS, root, dead: false, sign: null, body: null }, ys = SIGNS.map(q => m.groundAt(...q.at)), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const part = m.addParts([{ ...faces(ys), map: paint(touch ? "Tap" : "Click", touch ? 576 : 1024), roughness: .85, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.56, .56, .56); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
   const style = el("style", "", CSS), wrap = el("div", "bs-prime"), card = el("div", "pr-card"); wrap.hidden = true; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); wrap.append(card); document.head.append(style); root.append(wrap);
