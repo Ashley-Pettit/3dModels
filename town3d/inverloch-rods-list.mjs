@@ -44,8 +44,9 @@ import * as motel from "./inverloch-motel.mjs?v=2";
 import * as reilly from "./inverloch-reilly.mjs?v=2";
 import * as laAuto from "./inverloch-la-auto.mjs?v=1";
 import * as dirtyThree from "./inverloch-dirty-three.mjs?v=2";
+import * as carnival from "./inverloch-carnival.mjs?v=1";   // (there from Boxing Day to Australia Day)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);

@@ -326,6 +326,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   signs' pictures used to go to the graphics chip one a frame as you walked, and now they're all there before you start. That does bring back part of #1194 (signs let go of once they're sent, and packed normals), but all behind the loading screen. The one new thing
   in play is `turnUp`: the shadows come on by themselves a few seconds in, only with nothing touching the screen, by the same switch Auto has used since 24 December. **Not confirmed on his iPhone yet: if a stick drops in Moorooka and not in Inverloch, take
   `turnUp` out first.**
+- **26 December 2026: the carnival's rides turn** (Inverloch, `T.carnival`, `town3d/inverloch-carnival-rides.mjs`). No listener, timer, fetch, picture or page change: about 0.1 ms, 30 times a second at most, only within 170 m of the reserve (the wheel 620 m), and all of it's sent behind
+  the loading screen. **Not confirmed on his iPhone yet: if a stick drops by the reserve and not elsewhere in Inverloch, take out the `installRides` line in `app.html` first.** The rides then stand there without what turns.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

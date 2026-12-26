@@ -8021,6 +8021,31 @@ the yard goes), and the back of the office next door.
 **Left out.** The phone number and web address, the winery's own lettering (its name is in plain words), the ute parked in
 front, and the sign on the south neighbour's fence.
 
+## Inverloch: the Family Carnival at the Recreation Reserve (26 December 2026)
+
+`town3d/inverloch-carnival.mjs` is what stands still and `town3d/inverloch-carnival-rides.mjs` is what turns, from 98 photos Rod took on 26 December 2026 as it was being set up. None of them is in the repo.
+That side of the reserve was bare grass.
+
+- **The rides:** the big wheel, the teacups, the dodgems, the bungee trampolines, Go Gator, Crazy Wave, The Kraken and the Sizzler. They all go round but the bungee. They're to look at, not to ride.
+- **Down the oval side:** Laughing Clowns, the Family Fun Game and the Toy Factory with their flaps up, the ticket van, and coffee and donuts. Feather flags, Australian flags, bunting, yellow and silver barriers.
+- **There all year:** the black fence along Reilly Street with its gate open, five trees in front of it, the gravel round the oval and up to the car park behind the scout hall, and the crushed rock by the netball courts.
+- **It packs up by itself.** `SEASON` is 26 December 2026 to 26 January 2027, the dates on the What's on calendar, by Inverloch's clock and looked at once as the town opens. After that its pictures and the rides aren't made at all, only what's
+  there all year. For another summer change `SEASON`, that one line. `globalThis.anCarnival = true` (or `false`) before the page loads shows it (or doesn't) on any day.
+- **How it was measured.** 38 of the photos were lined up together (2.7 pixels out in 2,000), so each ride is within about 80 cm of where it stood. Heights came off them too. The rides' steel threw the phone's compass out by up to 20 degrees.
+- **Each ride has a measure of its own** (`WHEEL`, `CUPS` and so on: `F(u, v)`, u along its front, v out towards you), and stands level at the height `levels` gives it. The land here falls 2 m and more from the scout hall to the courts, more steeply than in life, so
+  skirts hang lower on the downhill side.
+- **What turns** is 18 shapes drawn as many times as they're needed (22,300 triangles, 17,800 on a phone), in the townspeople's own material, so there's no new shader and no picture. Where everything is comes from the clock alone, so everyone in town sees the same moment.
+  It's worked out at most 30 times a second and only within 170 m (the wheel, which shows over the roofs, within 620 m), which takes about 0.1 ms. No listener, timer or fetch. It's all drawn once behind the loading screen.
+- **Nothing goes through anything:** the Kraken's arms lift over its hut and sign, the Sizzler's cars clear their deck and fence, and the dodgems keep apart. `tools/test-inverloch-carnival.mjs` runs them for four minutes against everything that stands still. If you move
+  a ride or change its size, run that first.
+- **What it costs:** about 17,700 triangles that stand still (14,800 on a phone) with no new draws, 0.8 MB for what turns, and 128 more rows on the second signs picture. The list's limits went from 416,000 to 434,000 triangles and from 1,152 rows to 1,280.
+- **The What's on calendar** for the reserve stood where the vans are. It's just inside the gate now, and Go to puts you at the gate.
+
+**Guesses.** The Sizzler is 3 m further north than it was, as the netball courts are a little nearer here. How fast each ride goes and which way, how high the Kraken's arms lift, the back of the Go Gator's track, the backs of the vans, the lattice under the dodgems' roof, and
+where a few of the flags stood. The trees are 4 m nearer the fence than they are, because the town has a footpath where the real street has grass.
+
+**Left out.** The cartoon characters painted on the real rides and signs (these are plain pictures of ours), the operators' names and phone numbers, prices, the safety notices' words, the crew's trucks and caravans, the tarps and cones, and visitors.
+
 ## Which iPhone it is, and Inverloch lighter on one (26 December 2026)
 
 Ash: "Moorooka and Inverloch are crashing on iPhones. We may need to detect the device on load and load the appropriate graphics setting". Moorooka's half is "Moorooka opens light on a phone", above. This is Inverloch's, and the detecting.
