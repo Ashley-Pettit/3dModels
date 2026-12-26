@@ -7392,6 +7392,20 @@ Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land
 
 Tests: `tools/test-inverloch-prime-signs.mjs`.
 
+## Inverloch: what each real estate agent is selling (26 December 2026)
+
+Ash: "If I click a real estate business in Inverloch show a prompt, what houses is variable selling in Inverloch, if pressed go to sky view showing only their properties", and "Make sure this is an on demand load only, it show show a spinner if pressed".
+
+- **The question** is on the card of each real estate office (`k: "Real estate"` in `inverloch-shops.mjs`), with a pin in the colours its homes have. `P.homesOf` in `inverloch-sales.mjs` finds their homes by the office's name, or its `sells` where the list calls it
+  something else (Ray White Inverloch is "Ray White"). An office with none on the list, such as Alex Scott & Staff, gets a line saying so and the day the list was read.
+- **Pressed**, it fetches `inverloch-agent-homes.mjs`, with a spinner where the pin was, then goes to Sky view the usual way (`T.toMode`), so your player stays at the office. The view stops where all of their pins fit between the buttons and the sticks, or the keys
+  list on a computer. North's at the top, but on a phone held upright it looks along the town instead, or it'd be twice as high. Over 3 km up it leaves out up to one home in seven, the furthest off, and the bar says how many.
+- **Only theirs:** `P.just("Barry Plant")` puts everyone else's pins away, the What's on calendars rest (`T.whatson.rest`, which doesn't change what you've picked in Layers) and the town's floating names are hidden, as one can cover a pin. A tap on a pin opens its
+  listing as ever. The bar's ×, On foot, or For sale in Layers ends it, and it's all back as it was.
+- It's Inverloch's only: Moorooka shares the cards and the pins, but isn't given `homes` in `app.html`.
+
+Tests: `tools/test-inverloch-agent-homes.mjs`.
+
 ## Inverloch: bin night (26 December 2026)
 
 Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
