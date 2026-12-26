@@ -13510,7 +13510,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=119", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=18747755", "height.png?v=368a72ad", "ground.webp?v=e449aa65"], ground1k: "ground-1k.webp?v=ff047ef7", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=120", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=18747755", "height.png?v=368a72ad", "ground.webp?v=e449aa65"], ground1k: "ground-1k.webp?v=ff047ef7", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -27873,6 +27873,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Two names put right in Sky view", "51 Mayfield Road is the Moorooka Mosque (it said Uniting Church), and St Brendan's name is on the church now, as the school beside it closed at the end of 2026. Tap Sky view to see them", 176.5, -168, 3.12, 0.05],
     ["Kerbs go round the corners", "345 street corners all over Moorooka had no kerb: it stopped short on each street, with an end sticking out into the road. They go right round now, along the edge of the grass. Here, Bracken Street and Truscott Street", 448.4, 255.5, 2.759, -0.2],
     ["The Magic Mile's road is the real one", "Ipswich Road from the station to Beaudesert Road, 1.4 km of it: the dark divider between its kerbs, turn lanes with their arrows, stop lines and traffic lights, the red patches at the side streets, and the yellow no stopping line. It was a strip of bright lawn with no turn lanes", -683.6, -537.8, -0.08, -0.1],
     ["Room to walk on the Magic Mile", "The east side of the road was drawn up to 8 m too wide, right over the footpath's grass. The kerb's where it is now, with the grass, the street trees and the big figs by Lyon Street back, and the bus stop beside the road, not in the middle of it", -748.6, -446.6, -0.445, -0.03],
