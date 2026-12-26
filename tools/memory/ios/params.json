@@ -1,8 +1,8 @@
 {
  "town": "moorooka",
  "phone": "iPhone 17",
- "modes": "next",
- "times": "6",
- "only": "times",
+ "modes": "first,next",
+ "times": "2",
+ "only": "",
  "builds": { "before": "1092e0dd43da4f0079f59f0a39f24aaaa23223a2", "after": "ee7a11a0222a18bd448300d6c3014ec5f0701832" }
 }
