@@ -5937,7 +5937,7 @@ Typing "netball", "war" or "toilets" found little or nothing: the popular places
 - **Where from:** OpenStreetMap, Vicmap Features of Interest and Vicmap Address (State of Victoria, CC BY 4.0), and the town's own pieces. Each one was jumped to and routed to
   from the town centre, and looked at from above (not the bus stops). Point Smythe is the one with no road from town, and says so.
 - **Search order:** the exact name, then whole words, then beginnings, then nearest. "War" gives the memorial before Warrawee.
-- **The Amazon shipwreck's** pin is by a guide's directions (about 450 m west of the surf club) and the old mouth of Wreck Creek: near it, not surveyed. Neither the wreck nor the BMX jumps are in the model.
+- **The Amazon shipwreck's** pin was by a guide's directions until 27 December 2026. It's at the wreck itself now, where she was surveyed ("Inverloch: the wreck of the Amazon"). The BMX jumps weren't in the model.
 - **Not placed:** the Men's Shed and the Memorial Rose Garden. Nothing found says where in the reserve, or outside which building, they are.
 - To add one: a line in `PLACES`, raise the `?v=` in `app.html`, and `node --test tools/test-inverloch-gps.mjs`.
 
@@ -6209,10 +6209,30 @@ inside the app", "At the yacht club add a sign want to join the yacht club, link
 - **Light:** one 512 by 512 picture and two draws. No listeners but the card's own buttons.
 
 - **Five more signs, off Rod's links** (Ash, 25 December 2026: "Do rod community groups"): the Amazon 1863 Project by the wreck, the Lions at their Den, the surf club, the fire brigade and the SES. The last two open the Facebook pages he
-  sent, and their boards say so. The picture went from 512 x 512 to 512 x 1024 for them, about 1.4 MB more on the graphics chip, and it's still two draws. **It's full now:** an eighth sign needs a taller one (`TALL`). Things change, so the
+  sent, and their boards say so. The picture went from 512 x 512 to 512 x 1024 for them, about 1.4 MB more on the graphics chip, and it's still two draws. **It's full now:** another sign needs a taller one (`TALL`), as the wreck's info button did on 27 December 2026 (512 x 1152). Things change, so the
   cards leave out fees, which groups are full, and anyone's name or number but the SES's 132 500.
 
 Tests: `tools/test-inverloch-landmarks.mjs`. The cards looked at in a browser at iPhone 13 size. Not tried on a real phone.
+
+## Inverloch: the wreck of the Amazon (27 December 2026)
+
+Ash: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button". She's the *Amazon*, a wooden three-masted barque, 40 m long, built in Jersey in 1855 and driven ashore here on 15 December 1863. Everyone got off alive. The link to
+send is <https://ashley-pettit.github.io/3dModels/amazon-wreck/>.
+
+- **Where:** 38.64874 S 145.69653 E, 28.5 m long and side on to the beach. That's Heritage Victoria and Flinders University's GPS point (good to about 3 m) and tape from November 2018
+  ([the report](https://inverlochhistory.com/wp-content/uploads/The_Amazon_Shipwreck_Project_Report_2019.pdf), CC BY 4.0). It comes out between the town's tide marks, so **the real tide covers her and uncovers her**: high water leaves the tips of a few ribs.
+- **What's drawn** (`town3d/inverloch-amazon.mjs`, `T.amazon`): ribs in pairs down both sides, some planks still on them, two lengths of the timber over her keel, the ballast stones, rusted iron and weed. The report says "ballast stones and wooden frames". How the timbers
+  look is off the Amazon 1863 Project's [photos of 11 October 2025](https://amazon1863.org.au/spring-2025-reveal-update/), the last time any of her was out of the sand.
+- **Guesses:** which ribs stand and how high, the planks, how the stones lie and the timbers lying about. Nobody has published a plan of this part of her, and in real life she's mostly under sand. The card says so.
+- **Not in:** her bow. It broke off, a storm floated it 60 to 70 m along the beach in September 2024, and since September 2026 it's been under the new dune. Heritage Victoria's 3D scan of it is
+  [on Sketchfab](https://sketchfab.com/3d-models/amazon-bow-section-03092024-55b16f54b9bc41fa8332babf3cf2e3ca) (CC BY 4.0, 2.7 million triangles); the card has a button to it. None of anyone's photos are in the repo.
+- **The info button** is a blue board with a big yellow "i" by her east end, held over head height so you see her under it. It's her entry in `inverloch-landmarks.mjs`: `board` on a landmark stands one by it that opens the same card. The yellow "Tap to read" sign hangs by her
+  too, once you're nearer to her than to the board. The link, the GPS, the Inverloch Prime menu and New to check all put you where one tap on the board opens the card, with all of her in view on an iPhone.
+- **The story** is in our own words from the four pages the card links. Sources disagree on the day (the ship's log, the survey and the heritage database say the 15th) and on when help came (the 21st or the 23rd: "about a week").
+- **Light:** 6,476 triangles (3,358 on a phone) and one picture 256 px square (128 on a phone), in one draw, not drawn from more than 800 m off. It isn't on Rod's list, which has no room left for it. It's all made and sent behind the loading screen; in play it checks how far off you are
+  four times a second. No listener, timer or fetch. You walk round her, not through her.
+
+Tests: `tools/test-inverloch-amazon.mjs`, `tools/test-inverloch-landmarks.mjs`. Looked at in a browser at iPhone 13 and computer sizes, at low and high water. **Not tried on a real iPhone.**
 
 ## Inverloch and Moorooka: tap a business from Sky view (26 December 2026)
 
@@ -6402,8 +6422,9 @@ Ash, with a picture from Sky view: "Add a bit more detail to this area of Inverl
 south of Wonthaggi Road. It was bare pale ground, with the model's own two-storey blocks and little houses standing in for the sheds, and only Mitre 10, Bluette on Bear, the SES and the post office to find.
 
 - **`inverloch-estate.mjs`** has it all: about 45 iron sheds with roller doors and shopfronts, self storage, Donmix's silos and mixers, the garden supply bays, boats and trailers, the coffee van and mini golf, the car
-  wash, the phone tower, fences, power poles, trees, 29 parked cars you can drive, and grass, asphalt, concrete and gravel under it. Mitre 10 has its blue band, trade door and timber yard. Everything's laid out on
+  wash, the phone tower, fences, power poles, trees, 24 parked cars you can drive, and grass, asphalt, concrete and gravel under it. Everything's laid out on
   the streets' own grid: u, metres east of the middle of Cashin Street, and v, metres south of its corner with Wonthaggi Road.
+- **Mitre 10, Gas & Hire, its trailers and the coffee van** moved to `inverloch-mitre10.mjs` on 27 December 2026, from Rod's photos: see "Inverloch: Mitre 10, its yard, and Gas & Hire", at the end. `PAINT` leaves their ground alone (`"."`).
 - **Where it's from:** the sheds stand on OpenStreetMap's outlines and Microsoft's footprints, already in `town.json`; six that neither has are placed by eye (`EYE`, and
   Inverloch Self Storage). How they look is drawn by hand after looking at
   Street View, October 2025 ([Bear Street north](https://www.google.com/maps/@?api=1&map_action=pano&pano=Yp7d7tbWgwFpRe-4mxpQhw), [Bluette](https://www.google.com/maps/@?api=1&map_action=pano&pano=MQEEixdtmVTGHQ6HbuzJlA), [Bear Street south](https://www.google.com/maps/@?api=1&map_action=pano&pano=zLmAO1BqvJLYcyl2wW4GmQ),
@@ -8292,8 +8313,8 @@ Next on the list Ash said "Keep going" to: "tap-to-read landmarks, like Inverloc
 old ambulance station, St Brendan's, Australia Remembers Place, the coastwatchers' panel in Feldt Street Park, Yeronga Memorial Park's honour avenue, the war workers' streets, Clifton Hill's streets, Ranchhod Arcade and the Magic Mile. A yellow
 "Tap to read" sign hangs beside one from 25 m off, and a tap within 5 m opens its card. They're in Go to as well, under Places with a story, the six nearest first. Type history for more.
 
-- **`town3d/moorooka-landmarks.mjs`** is the list. How it works is Inverloch's (`inverloch-landmarks.mjs`), which now takes another town's list and the day it was checked, and does without its boards if there are none. Inverloch's own is the same as it was, so its pages
-  still ask for `?v=6`. **Raise the `?v=` in Moorooka's file whenever Inverloch's goes up.**
+- **`town3d/moorooka-landmarks.mjs`** is the list. How it works is Inverloch's (`inverloch-landmarks.mjs`), which now takes another town's list and the day it was checked, and does without its boards if there are none. Both
+  towns ask for the same copy: **raise the `?v=` in Moorooka's file whenever Inverloch's goes up.**
 - **Everything a card says is from the sources it links,** in our own words, all read on 27 December 2026: Council's heritage pages, Queensland's wartime places, Queensland Places, the Navy, the War Memorial's Places of Pride, Monument Australia, the State Library, the
   Annerley-Stephens History Group, Must Do Brisbane and Wikipedia (its page on the school is the Queensland Heritage Register's own words). Where they disagree the card leaves it out. No private homes, though a few are heritage listed.
 - **The spots are by a footpath,** near enough to the thing to look at it. `look` is where Go to's Jump stands you, always close enough that one tap opens the card. Honour Avenue and the domed memorial are just past the top of the map, and the card says so.
@@ -8319,3 +8340,43 @@ Ash: "Add anything missing to moorooka prime". Inverloch had got its animals the
 - **To leave them out:** Settings, Explore's parts (Ash's), "The animals you can be and the ones about town", then open the town again. No listener, fetch, timer or picture, and every mesh is made as the town opens. **Not confirmed on Ash's iPhone yet:** if a stick drops in Moorooka and not
   in Inverloch, read the stick log first (CLAUDE.md), then turn this off there before taking any code out.
 - `tools/test-inverloch-moorooka-animals.mjs` checks how each moves, that they keep off the streets and out of the houses, that each koala's gum is real, and that nothing's drawn for the ones far away.
+
+## Inverloch: Mitre 10, its yard, and Gas & Hire (27 December 2026)
+
+`town3d/inverloch-mitre10.mjs`, from the 35 photos Rod took round it on 26 December 2026 and the state's aerial photo. None of them is in the repo. It takes the place of what was worked out from Street View: `invCapeviewFrontage` and `invWonthaggiWorkshop` in `app.html`
+(they still run if this hasn't loaded), and Mitre 10, the hire trailers and the coffee van in `inverloch-estate.mjs`. It's on the estate's own grid: `u`, metres east of the middle of Cashin Street, and `v`, metres south of Wonthaggi Road.
+
+- **Mitre 10:** the shed at its real size, 33 m wide and up to 95 long, with the roof running on over the yard on posts. The tall blue way in, glass you can see through, the signs, the gas bottle cages, three dark plums, and four coolers on the roof.
+- **The trade door on Cashin Street is open.** Walk in round the end of the boom, past the shelves and out to the yard.
+- **The garden centre and the yard:** the dark netting with its green band, four sails, two tanks, pallets of white bags, packs of timber, the wire and its shut gates, and the sign that sends you round to Cashin Street.
+- **Gas & Hire:** the painted office, the workshop, the tall annex and the wall that says MECHANICAL REPAIRS over the orange containers. Behind the coffee van there's a way in to the hire yard, with six trailers, the scissor lift and the gas tank on its own trailer.
+- **The service road:** bays with their lines on both sides (the far row, across from the shop, is new), and no line down the middle. `noDash` says where a street has none. Any place on Rod's list can export one now. The town's own kerbs are left out where the road runs straight on into
+  the bays and the forecourt (`T.kerbs.leave`): their bank of grass lay over them.
+- **How it was lined up:** 14 of the photos fitted to each other to about 2 pixels in 2,000, by the corners, signs and downpipes, and set on the map by what the aerial shows on the ground. Walls, doors and signs are where they are in life to 10 or 20 cm. **The land isn't:** Cashin Street falls
+  1.7 m past the shed in the town and less in life, so the wall there is taller at its south end.
+- **The lettering's blue is matched to the wall's** (`BLUE` and `BAND_`, and the way in's own pair). Change one and work the other out again, or each name sits in a box you can see.
+- **Taps:** the shop's card opens on the way in, the wall either side of it or the trade door, and Gas & Hire's on its office or workshop. The van's follows the van. Go to's Mitre 10 is in front of the doors, where it was the middle of the shed.
+- **What it costs:** 10,300 triangles (8,500 on a phone) with no new kind of piece, and the second signs picture is 2,048 rows, from 1,792. The list's limits went from 510,000 to 521,000 triangles and to those rows. The two old pieces and part of the estate go. It's all behind the loading screen: no
+  listener, timer or fetch.
+- `tools/test-inverloch-mitre10.mjs` walks to the doors, through the shed, round the yard and in to the hire yard, and checks that the walls and wire stop you, that the cars stand clear in their bays, and that nothing shares a spot.
+
+**Guesses.** What's down the yard past the gate, the shed's south end, the sheds behind Gas & Hire, what's on the shelves, and which cars are there.
+
+**Left out.** People, number plates, phone numbers, web addresses, prices, cameras, and the makers' names and badges on the signs. The posters are made up.
+
+## Moorooka: quiet sounds round town (27 December 2026)
+
+Ash: "Add anything missing to moorooka prime". Trains rolled through in silence and so did everything else on foot. `town3d/moorooka-town-sound.mjs`, made the way Inverloch's are (`inverloch-town-sound.mjs`, `?v=2`, which takes another town's own sounds now: `more`, in `makeTown`. Inverloch's are the same).
+
+- **What moves is heard as it goes:** the trains (a rumble by how near and quick, the wheels over a joint every carriage length, six pips of the doors once it's been at a platform for 7 s) and a car as it passes you. They're read off the scene (`life`'s carriages) and the traffic's own list.
+- **By day:** rattle guns, hammers and air lines at 28 real workshops, cups at 19 cafés, a digger backing up and hammering where the station's being rebuilt, bowls on the Clubhouse's greens. **Of an evening:** plates at 12 restaurants and a murmur at three pubs. **All day:** the tick of the button at
+  ten crossings, then its chirp and quick tick when it's time to go; and a hum within 95 m of the main roads.
+- **Birds** in 19 clumps of trees: rainbow lorikeets, noisy miners, magpies and crows, the lorikeets all at once at dusk in two of them, a kookaburra in the bush at first light and dusk. Cicadas in Toohey Forest from November to March. At night, crickets and now and then a curlew. The town opens at midday,
+  so set the time in Settings to hear those.
+- **Every place is a real one:** the test holds the workshops, cafés, restaurants and pubs to the shopfronts in `app.html` (`MOO_FRONTS`). If a shop moves or shuts, it fails and says which.
+- **How loud:** each was rendered on its own and measured, near enough, beside Inverloch's, which Ash asked to be "not loud". They're level with its chirps and whistle or under them. Half that in a car, less again in a race, and it falls away as you fly up.
+- **Light:** no files, nothing decoded, no listener of its own. Made once, between thumbs, then a few short notes at a time, worked out 20 times a second.
+- **The sound starts with your first tap on foot now,** as it has in Inverloch (`townSound(...)` in `app.html`: never under a thumb). It used to wait till you got in something. **Not confirmed on Ash's iPhone yet.**
+- **The switch:** Settings, Time and graphics, Town sounds (`an3d-moo-sounds`).
+
+Tests: `tools/test-inverloch-moorooka-town-sound.mjs`.
