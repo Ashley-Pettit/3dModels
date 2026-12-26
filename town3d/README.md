@@ -2547,7 +2547,7 @@ Now all of that road's paint is drawn by the page, from `MOO_BEAU_MARKS`, and th
 
 Not done: the line along the parking lane (the model's road is narrower than the real one there, and parked cars would stand on it); the curved dashes that guide a turn through a junction, and the words and coloured
 patches on the road (50, school zone), anywhere but Durack Street (below); stop lines on Evans Road's own approaches (several one way pieces side by side). The beta page still has the old paint. Ipswich Road's gaps are made the same way
-as this road's were, so they probably have the same scraps of give way line: not looked at.
+as this road's were, so they probably have the same scraps of give way line: not looked at. (They did. Gone since 26 December 2026, when the page took over that road's paint too.)
 
 ### Durack Street's lines, from this year's photographs (24 December 2026)
 
@@ -2755,7 +2755,7 @@ Ash: "Spot check for mistakes through the app with paths, roads, trees, houses. 
   minutes before a browser sees it.
 - **Seen and not changed:** Evans Road has no centre line where it was looked at; Fairfield Road's two carriageways have no island
   between them; Ipswich Road's median is a plain strip of lawn with no turn lanes painted. Each is a road to do properly from the
-  aerial photograph, as Beaudesert Road was.
+  aerial photograph, as Beaudesert Road was. (Ipswich Road was done on 26 December 2026: see "Ipswich Road through the Magic Mile" below.)
 
 ## Moorooka's shops checked against Google Maps again (22 November 2026)
 
@@ -5618,7 +5618,7 @@ Ash, asked if note pinning should come out of the iPhone app so its privacy page
     behind it, the rules, the mesh behind the letters, the tussocks, brick edge, bin and concrete out to the footpath.
   - *The big letters* stand on the street side of the fence, 1.5 cm in front of its posts, so a post only shows between two of them (Ash, 25 December 2026: "Fix fence blocking skate park sign": they had been 22 cm further in, behind the posts). They're drawn by `app.html` for the weather view as well. In the town they stand on the park's own wall (`T.skateBase`), and what the weather view has round them (its wall, bed, bin and fence) is marked `weatherOnly` and left out.
   - *The kindergarten* next door was part of the hall's two-storey outline. It's a one-storey wing of its own in `INV_TOWN` now, as the photos show it.
-  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: how the playground's fence goes on past the photos, the shape of the bushes, and the garden's edge to about 30 cm. The rules are in fewer words of our own,
+  - *Estimates.* The big graffiti piece's edges, what's south of the hall, the shelter's roof and the planting. On the front: the shape of the bushes, and the garden's edge to about 30 cm. (How the playground's fence goes on past these photos was a guess too, and so were a low wall and a shed behind the bay. Photos from inside the playground, 26 December 2026, showed otherwise: `inverloch-hub.mjs` has it now.) The rules are in fewer words of our own,
     there's no council badge on the signs or the bin, the concrete runs 2 m further out to meet the town's footpath, and the mesh behind the letters is finer than life so they can be read. None of the graffiti on the walls is there.
 - **Links to a spot** (Ash, 23 December 2026: "Create a link to load at specific location /view? https://inverloch.prime3d.au/lions-den. Add the common places"). `?at=x,z,yaw,pitch` on a town's Explore page puts you there on foot in model metres; a fifth number, metres up, opens Free view there instead (`townAtLink`). It's used once and taken off the address. Join a friend > Link to this spot makes one for where you are (`townSpotNow`), through the small page `/<town>/view/`. Inverloch's common places have short addresses at the top of the site (`/lions-den/`, `/skate-park/` and so on), made by `build.py` from `local/inv/places.json`, each with its own link picture, `local/inv/places/<slug>.jpg`: 1200 x 630, taken in Explore from that spot. To add one, add its line and its picture. After changing how a place looks, take its picture again.
 - **Invite links** made in the app were `capacitor://localhost/...`, which open for no one. They go to https://prime3d.au/ now (`townShareUrl`).
@@ -6699,7 +6699,7 @@ Help and services, and Getting around, under the popular places, places to eat a
   police.qld.gov.au, Council's pages for the community centre, the archives, the pool and the tennis courts, Communify (The Social Space), C&K, Souths Rugby, SportUP (the soccer pitches), and Moorooka Presbyterian (it meets in
   St Brendan's Church). All read on 24 December 2026.
 - **True now, and will change:** Moorooka Station has been shut since 2 March 2026, till late 2027, while it's rebuilt for Cross River Rail (Translink, 3 December 2026). Its line says so, and to take the 19 bus. The stop on the
-  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road is the mosque.
+  station's side of Ipswich Road, opposite Keats Street, is shut too, so it's left out. Evans Road Park is Victory Park now (it still comes up as "evans road park"). The model's own "Uniting Church" at 51 Mayfield Road was the mosque: it's called that since 26 December 2026.
 - **Where Jump stands you** (`look`): on the ground, outside, at least 0.6 m off the traffic, not on a private lot, with nothing solid within 40 cm. `tools/test-inverloch-moorooka-gps.mjs` checks the map part with no browser.
   **After building anything near one, run `tools/moorooka/spots.cjs`** (about a minute): it stands on them all in the town and names any that something's now in the way of. It found one the day it was written, a bus stop that 218 to
   Bracken Street had put a power pole beside.
@@ -7206,7 +7206,7 @@ clicked plz credit the artist, like on the local coffee shops businesses mural".
 ## Inverloch: opening with less memory (25 December 2026)
 
 Ash: "crash during load on iOS". His iPhone sent ten crash notes between 7:45 am and 12:45 pm that day, as Inverloch opened on Ultra standard, High and Medium, in Safari and in Edge. No error and no lost graphics: the page ran out of
-memory. Weighed on Ultra standard at phone size with the graphics left out, as an iPhone keeps those in another process (`node tools/memory/opening.cjs`, the middle of three):
+memory. Weighed on Ultra standard at phone size with the graphics left out (an iPhone keeps those in another process, but counts them against the page all the same) (`node tools/memory/opening.cjs`, the middle of three):
 
 | | before | now |
 |---|---:|---:|
@@ -7792,6 +7792,120 @@ bay of the brick house, because the model has another house standing there.
 - **Guessed:** the backs and roofs, the car park's south end, the greens' numbers other than 4 and 9, and the south half of the south-west green. **Left out:** the phone number, the drink's name on the umbrellas, the trucks next door.
 - **The estate leaves the lot alone:** its `PAINT` has a `.` over it, so `groundPlan()` is empty there. `invWonthaggiArcade` in `app.html` is still there, and is drawn only if the list doesn't have `lucky`.
 - About 12,400 triangles (9,800 on a phone), with no new draws, so the list's limit went from 358,000 to 371,000. `tools/test-inverloch-lucky13.mjs` drives in, walks to the door and goes round the greens.
+
+## Inverloch: The Hub from the outside (26 December 2026)
+
+`town3d/inverloch-hub.mjs`, 16 A'Beckett Street, from 102 photos Rod took that day (not in the repo). 78 of them are of the inside, which isn't built. It was one flat-roofed block over the whole site, 2 m too far out at the front, with a
+made-up playground: part of the clock block (`townModelBlock` in `app.html`), which the weather view still uses.
+
+- **What's there now.** *A'Beckett Street:* the library (glass from end to end, every third bay louvres, a round window in its end wall), the doors set back under the name, the visitor centre with its posters and yellow window, the paving,
+  bike racks, four painted dinosaurs, the rail, the yellow flag, the two flagpoles, and the big gum with a picnic table under it. *Reilly Street:* the Community House, the porch, the brick store, the bottle-refill post, the hoops, the bench.
+  *The playground:* the tower, two slides, seats, table, dolphin, fence, gate, tea-trees, and the recess with the blue doors. *By the kerb:* the map shelter. *Behind:* the community hall with its solar panels, and three courtyards.
+- **How it was measured.** Seven photos of the front were solved together and six of the Reilly Street side (3.4 and 3.9 pixels out in 2,000), with the 1.2 m poster boards and the 2.04 m doors for scale. The plan, roofs and courtyards are off
+  the state's aerial photo, in which tall things lean 28 cm east for each metre they're high. With that taken out the two agree to about 30 cm. The blues were worked out from how the town's light falls on each side.
+- **Its own metres:** `at(u, v)`, u east along the fronts and v south, from the visitor centre's south-west corner post. Heights are over its floor, which is level all through and set just over the highest the land gets under the rooms.
+- **What it takes out of the clock block** (`globalThis.anHub`): `drops` (the old building, playground, front kerb and the path that ran into its doors), `OLD` (its outlines, which stopped people in the courtyards and out the front), `PAVED`
+  (the block's path on Reilly Street is cut at the forecourt, as it is at `INV_PAVE_CIVIC`), and `flag` (the block's two flags fly from the real poles, at three quarters the size). The handrail, slab, yellow pillar and "Open" flag that
+  `townModelExtras` stood at the old doors aren't drawn: photo 96 looks straight down the path from the doors, and there's no pillar on it. The other yellow pillar, by the path to the street, stays.
+- **The street isn't quite where it is in life.** Reilly Street's footpath and kerb are about 3 m further east here (the lanes were made to fit), so the map shelter stands 2 m east of where the photos have it, on the footpath by the kerb.
+- **The grasses** are one drawn tuft, cut out and stood up on 8 to 11 cards, as the skate park's are: a quarter of the triangles that blades took. To add one: `clump(u, v, r, h, GOLD or LEEK)`.
+- **Trees are the kit's here,** not `SCRUB`: the town's own list plants none inside the clock block.
+- **Guessed:** the walls round the courtyards and along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyards. **Ours, not copies:** the sea on the
+  Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
+  for in a game.
+- The link to it (`/the-hub/`) stands you where its new picture was taken. The shop cards for the visitor centre, library and Community House are on the real walls, and the GPS leads to the doors (The Hub, the community hall) and to the skate park's toilets, not into a wall.
+- About 16,100 triangles (12,100 on a phone), with no new draws, and the list's limit went from 371,000 to 386,000. The town as a whole is a little lighter for it: with the old block's pieces gone a phone has 14 fewer draws in the town centre, 10 fewer pictures and
+  about 13,000 fewer triangles. `tools/test-inverloch-hub.mjs` walks to both doors, in at the playground's gate and round
+  the tower, on the computer's land and the phone's.
+
+## Moorooka: Ipswich Road through the Magic Mile, where it is (26 December 2026)
+
+1.4 km, from Moorooka Station to Beaudesert Road. It was the map's two carriageways, each one width all the way, with a strip of bright lawn halfway between them. Set beside an aerial photograph straightened along the road:
+
+- **The south-east side was up to 8 m too wide** between Forest Street and Gow Street: asphalt over the whole verge and its street trees. The town's own bus stop at Lyon Street, which is where Translink says, stood in the middle of the
+  road, and people waited on the median.
+- **The median isn't grass.** It's dark bitumen between concrete kerbs, 1 to 3.5 m wide, and runs straight past Chaucer, Hansen, Lyon, Helles and Gaba Tepe Streets, where it was open.
+- **No turn lanes, arrows, stop lines, crossings or lights,** and none of the red patches, edged in yellow, in the mouths of the side streets.
+
+All of it is in now, from `tools/ground/ipswich_road/`:
+
+- **`real.py` has the real road,** as (metres along, metres across) from the line in `common.py`: kerbs, lane lines, islands, paint, side streets, driveways, trees, lights. `strips.py` straightens the photograph along that line and draws all
+  of it back on top, to read it and to check it. **Where** each thing is comes from Queensland's 10 cm photograph of 2022, the only one squared up well enough to measure (Esri's satellite picture is 1 to 2 m out here). **What's there** was
+  checked against Esri's of 17 November 2025 (the same lanes, arrows, islands and red patches) and Street View of August and September 2026 (the median, the yellow line, the grass and the trees). No picture is in the repo.
+- **`design.py` turns it into the model's streets.** A street has one width from end to end and its cars keep 1.7 m either side of its line, so each piece has the real lane line for its line and the width that suits its kerb best: the lanes
+  are within 0.4 m of the real ones and the kerbs within 0.9 m (they were up to 8.7 m out). **No carriageway of two lanes can be under 7.5 m:** `townLaneOf` in `app.html` counts it as one, and its cars drive down the lane line.
+- **`streets.py`** puts those in `town.json`, runs the side streets on to meet them, and lays the ground: asphalt between the kerbs, and what was road and isn't is grass, or paved where the real verge is. It runs once, on a town that hasn't had it.
+  The south-east side has a new piece, at the end of the list, as the kerb steps back 2 m by the entrance at station 290. The link across the middle at Chaucer Street is a single point now: the island's in the way.
+- **`tools/moorooka/kerbs.py` works out the kerbs the model will draw** (`x1` and `anJoin`, in Python: it puts all 22 corners along here where the model had them, to 5 cm), so the ground and the red patches are cut to them. A corner's 5 m, or tighter
+  where a kerb stops closer to it than that. **One place in `kerbOff` anywhere round a corner and the model leaves the whole corner's kerb out**, and asphalt behind a kerb at a side street's mouth is that street's, not a driveway, so those
+  aren't put in. Where two kerbs ran right up to each other and left a square gap, one is stopped a step short so there's room for the round (`stops`). All 34 corners have a kerb now.
+- **`things.py`** has the street trees (at the end of the list), and can be run again. **`emit.py`** writes `MOO_IPS` into `app.html`, and its islands into the beta, which shares the map.
+- **`medians()` in `townBowls` draws it** with Beaudesert Road's: kind 18 is a bitumen island, `reds` the red patches, 2 cm under the lines that cross them, and `lights` the traffic lights. The model leaves its own paint off (`anNoPaint`).
+- **What it costs:** nothing more to download but about 18 KB in the page, and no more to draw: 5 more draws in a view at most, and between 1% less and 1% more triangles.
+
+To change the paint: `real.py`, then `emit.py app.html beta/app.html`. To change a kerb: put `town.json` and `surface/` back as they were before this, run `streets.py --write` and `things.py --write`, then the list under "After any change
+to `surface/`".
+
+`tools/test-inverloch-moorooka-ipswich.mjs` checks that the pieces join, that a car in any lane keeps a metre and more off the islands, that no street crosses one, that the beta has the same ones, and that there's a kerb round
+every corner with a red patch, which stops at it.
+
+Not done: Lucy Street's slip lane and its little island; the slip lane into Gow Street; the words on the road (A7, Ipswich Rd); the overhead signs; the medians past either end. Traffic doesn't stop at the lights (nor at Beaudesert Road's).
+The trees are where they are to a few metres, and which are poincianas is a guess from Street View.
+
+## Moorooka: a kerb round the corners that had none (26 December 2026)
+
+At 491 of the town's 1,293 corners each street's kerb stopped short, with a square end sticking out past the grass into the road, and nothing round the corner between them. 345 of them have a kerb the whole way round now.
+
+- **Why they had none.** The model rounds a corner by 5 m, or tighter where a street's kerb comes closer to it than that, and the ground's corners are rounder. The kerb would have stood up to 1.6 m out in the road, so on
+  21 November those corners were left out (`kerbOff`), which was right as far as it went.
+- **`tools/moorooka/round_corners.py`** looks at each one and finds the round, each side on its own, that keeps to the edge of the ground's asphalt: 197 of them to 20 cm and all 345 to 50 cm. It puts them in `town.json`'s `kerbRound`. Run it
+  again after a change to the streets or the ground: it keeps what's there and looks at what's missing. It leaves alone a corner that suits no round: most of the 146 left are the outsides of roundabouts, slip lanes and driveways that come
+  out on the corner.
+- **`corner_model.py`** is the model's side of it (`moorooka-model.js` `?v=119`): each street's kerb stops where the round starts, the round is drawn between them, and then the model looks for its own corners as before. If the file clashes
+  with main, take main's and run it again.
+- **`kerbs.py`** works out what the model will draw, in Python, for trying things and to say why a corner has none. `kerb_lines.mjs` lays them with the model's own code, and is what the tests go by.
+- **What it costs:** 6 KB more in `town.json`, no more things to draw, and 18,000 more triangles over the whole town (1,000 to 5,000 in a view, of 750,000).
+
+`tools/test-inverloch-moorooka-corners.mjs` checks there's a kerb all the way round each of them, and no street's kerb running on past where the round starts.
+
+## Moorooka opens light on a phone (26 December 2026)
+
+Ash, with Safari's "A problem repeatedly occurred" on Moorooka: "Fix moorooka, keep initial load light and dial up if possible". His iPhone's notes had it closing three times in half a minute, 6 to 14 seconds in, with no error. Safari may close a page
+from about 1.5 GB, and it counts what the graphics chip holds. On a simulated iPhone 17, by Apple's own count (`tools/memory/README.md`), page and graphics together:
+
+| | the most | once you're playing |
+|---|---|---|
+| before, a first visit: Low, then Medium built beside it | 1,230 to 1,660 MB | 1,200 to 1,400 MB |
+| before, every visit after that | 1,450 to 1,500 MB | 1,450 to 1,490 MB |
+| now, either | 750 to 840 MB | 725 to 830 MB |
+
+It opens sooner as well: the loading screen went after 17 s, where it was 26 (the middle of six each, on a slow Mac).
+
+About 600 MB of it was the signs: 200 MB of canvases, each held three times over by an iPhone long after they'd been sent to be drawn.
+
+**On a phone** (`townModelPair` in `app.html`):
+
+- **One town, from the first visit:** Medium's (or Low's, on a phone that's been too slow for it). Never a second one beside it, so a phone keeps no list of what's handed over either.
+- **Sent and let go of as it's built** (`letGo`), as Inverloch's is: each shape and picture goes to the graphics chip behind the loading screen, and each canvas is emptied. One that's painted on or handed over again says so: `kept = true`.
+- **They're painted in the page, not on the graphics side** (`anOnce`: `willReadFrequently`), which is where Safari paints unless it's told. It had to fetch each one back to send it on: 514 pictures took 4.4 s, and 0.7 this way. Use it for anything
+  painted once and handed over, `getContext("2d", globalThis.anOnce)`, and not for what's drawn over and over on the screen.
+- **`townShops` paints its signs and windows 0.7 the size** each way, half the memory (`sized`). They're laid out at full size and drawn smaller, so nothing moves. The vet's joke is painted whole: its rails go on afterwards, by the canvas's size.
+- **Then it turns itself up** (`turnUp`). It opens without its shadows. Once it's kept up for three seconds running and nothing's touching the screen, they come up over half a second. It's the switch Auto has used since 24 December, so nothing's built,
+  loaded, painted or compiled while you play. If they slow it they go off again. Too slow even without them, and it opens on Low next time.
+
+**For everything** (`tools/moorooka/light.py`, model `?v=120`): a corner takes 24 bytes, not 40; each house is made once, its far-off version being the first part of the near one's list; and nothing's turned into a plain list on the way in. Opening asks for 2.8 GB
+in all, where Low alone asked for 4.6, and most of that was thrown away again: Safari's engine is slow to clear up.
+
+- **It looks the same.** 16 places at phone size and 7 on a computer, before and after, dot by dot: only the people, cars and the car yard's tube man had moved.
+- **Less goes on while you play.** The signs used to go to the graphics chip one a frame as you walked. They're all there before you start.
+- The crash note's `gmb` counts a list that several pieces share once: it said 681 MB where there were 169.
+- `tools/test-inverloch-moorooka-light.mjs` checks all of this, and that the shadows never come on under a held thumb.
+- Not in it: keeping fewer ground pictures as you walk away (#1182), which makes a phone load more while you play.
+
+## Moorooka: two names put right in Sky view (26 December 2026)
+
+The names on the map come from a list in the model, and `tools/moorooka/map_names.py` changes two of them (`moorooka-model.js` `?v=121`): 51 Mayfield Road was the Uniting Church and is the Moorooka Mosque, and St Brendan's Primary School closed at
+the end of 2026, so the name's on St Brendan's Church beside it. Go to had both right already. If the model clashes with main, take main's and run it again.
 
 ## Inverloch: The Inverloch Motel, 39 Powlett Street (26 December 2026)
 

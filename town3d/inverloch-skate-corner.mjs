@@ -3,15 +3,15 @@
 // fence, and the tussocks, brick edge and bin in front of the big letters. The park itself, its block wall and mesh fence, the awning and the path's surface: inverloch-skate-park.mjs.
 //
 // From Rod's 11 photos of 18 December 2026: where he stood for each was worked out together with where everything is, and most of it came out within 5 cm. The letters on the signs are
-// plain ones, with no council badge, phone numbers or graffiti. The bushes and the shed are where the photos have them; how the fence goes on past the photos is a guess.
+// plain ones, with no council badge, phone numbers or graffiti. The bushes are where the photos have them. The playground behind them, its other fences and the building beside it: inverloch-hub.mjs.
 import { AWNING, BAY, BLOCK, SIDE, STREET, at, baseOf, uv, wayOut } from "./inverloch-skate-park.mjs?v=4";
 
 const NAVY = "#1f3a63", WHITE = "#f3f4f2", MAUVE = 0x93837c, FRAME = 0x83736c, TAN = 0xb99d72, STEEL = 0x98a0a3, CONCRETE = 0x7d786d;
 // the doors along the wall: from, to (north, metres), what kind. And the gates folded back against it
 export const DOORS = [[-11.59, -10.6, "shut"], [-7.15, -6.08, "ajar"], [-3.96, -3.14, "open"]], GATES = [[-10.58, -9.66], [-6.03, -5.03], [-4.7, -3.92]];
 // the steel fence, each with the height of its foot over the park's floor (null: on the ground); how high it is
-export const FENCE = [[8.06, -11.93, .37], [11, -11.93, .37], [BAY + .05, -11.93, .37], [BAY + .05, -10.32, .13], [20.5, -10.36, null], [26.65, -10.4, null], [27.2, -14.5, null], [28.25, -23.2, null], [21.75, -23.3, null]], HIGH = 1.38;
-export const SEAT = { u0: 11.95, u1: 13.45, v0: -11.1, v1: -10.58 }, SHED = [8.95, 11.35, -12.95, -12.2], BIN = [28.85, -3.6], TUSSOCKS = [[-7.45, .88, 1.2], [-5.95, .9, 1.24], [-4.75, .7, 1], [-3.6, .62, .92], [-2.5, .62, .9], [-1.4, .6, .88], [-.3, .64, .94], [.85, .62, .9], [2.05, .66, .95], [3.25, .7, 1], [4.55, .74, 1.02], [5.8, .68, .95]];
+export const FENCE = [[8.06, -11.93, .37], [11, -11.93, .37], [BAY + .05, -11.93, .37], [BAY + .05, -10.32, .13], [20.5, -10.36, null], [26.65, -10.4, null]], HIGH = 1.38;
+export const SEAT = { u0: 11.95, u1: 13.45, v0: -11.1, v1: -10.58 }, BIN = [28.85, -3.6], TUSSOCKS = [[-7.45, .88, 1.2], [-5.95, .9, 1.24], [-4.75, .7, 1], [-3.6, .62, .92], [-2.5, .62, .9], [-1.4, .6, .88], [-.3, .64, .94], [.85, .62, .9], [2.05, .66, .95], [3.25, .7, 1], [4.55, .74, 1.02], [5.8, .68, .95]];
 export const noPeople = (x, z) => { const [u, v] = uv(x, z); return u > 7.8 && u < 29.4 && v > -13 && v < -8 || u > 25.4 && u < 27.2 && v > -8.3 && v < 6.8; };
 
 const tone = (hex, k = 1) => [16, 8, 0].map(s => ((hex >> s & 255) / 255) ** 2.2 * k);  // (a colour as the light has it)
@@ -64,7 +64,7 @@ export function build(K, T, m) {
   // ---- the rules, on the mesh fence over the block wall
   { const F = on([BLOCK.w + .055, -1.09], [BLOCK.w + .055, -1.68]); F.box(0, F.L, -.01, .012, 1.05, 2.22, 0xc9ccce); F.pic("rules", 0, F.L, 1.05, 2.22, .024); }
 
-  // ---- the bay: a concrete kerb with the steel fence on it, the seat with its back to that, and the shed behind
+  // ---- the bay: a concrete kerb with the steel fence on it, and the seat with its back to that
   const y = (u, v) => m.groundAt(...at(u, v)) - base, foot = ([u, v, h]) => h ?? Math.max(y(u, v), u < STREET - .5 && v > -10.6 ? out(u, SIDE[1]) + .02 : -9) + .08;
   { const kerb = (a, b, h0, top, w = .16) => { const Q = on(a, b); Q.box(0, Q.L, -w / 2, w / 2, h0, top, CONCRETE); }; kerb([8.06, -11.93], [BAY + .13, -11.93], -.5, .36); kerb([BAY + .05, -11.85], [BAY + .05, -10.24], -.5, .12);
     const n = 5, a0 = BAY + .13, b0 = 26.73; for (let i = 0; i < n; i++) { const p = a0 + (b0 - a0) * i / n, q = a0 + (b0 - a0) * (i + 1) / n, h = u => out(u, SIDE[1]) + .07, Q = on([q, -10.24], [p, -10.24]); K.quad(K.solid, Q.X(0, 0, h(q) - .5), Q.X(Q.L, 0, h(p) - .5), Q.X(Q.L, 0, h(p)), Q.X(0, 0, h(q)), tone(CONCRETE)); K.quad(K.solid, Q.X(0, 0, h(q)), Q.X(Q.L, 0, h(p)), Q.X(Q.L, -.18, h(p)), Q.X(0, -.18, h(q)), tone(CONCRETE)); K.quad(K.solid, Q.X(Q.L, -.18, h(p) - .5), Q.X(0, -.18, h(q) - .5), Q.X(0, -.18, h(q)), Q.X(Q.L, -.18, h(p)), tone(CONCRETE, .9)); }
@@ -76,15 +76,12 @@ export function build(K, T, m) {
     { const [u, v] = FENCE[2], w = FENCE[3][1], k = 10; for (let c = 1; c < k; c++) { const t = v + (w - v) * c / k; K.quad(K.solid, W(u, t - .006, .13), W(u, t + .006, .13), W(u, t + .006, 1.62), W(u, t - .006, 1.62), BAR); } for (const r of [.17, 1.45, 1.6]) K.beam(W(u, v, r), W(u, w, r), .008, STEEL); box(u, w, .055, 1.7, .055, 0, 0x7f878a); const Q = on([u, v], [u, w]); K.wallIn([Q.at(0, -.09), Q.at(Q.L, -.09), Q.at(Q.L, .09), Q.at(0, .09)]); }
     // the seat: dark slats on steel legs, its arms hooped
     const { u0, u1, v0, v1 } = SEAT, l = u1 - u0, c = (u0 + u1) / 2; for (let i = 0; i < 4; i++) box(c, v1 - .06 - i * .115, l, .035, .09, .43, 0x4d3d35, .95 + (i % 2) * .1); for (let i = 0; i < 4; i++) box(c, v0 + .04 - i * .025, l, .085, .03, .5 + i * .11, 0x4d3d35, .95 + (i % 2) * .1);
-    for (const u of [u0 + .06, u1 - .06]) { box(u, v1 - .05, .04, .62, .04, 0, 0x4b5054); box(u, v0 + .0275, .04, .9, .03, 0, 0x4b5054); const P = [[v1 - .05, .6], [v1 - .14, .7], [v0 + .2, .7], [v0 + .02, .66]]; for (let i = 0; i < 3; i++) K.beam(W(u, ...P[i]), W(u, ...P[i + 1]), .018, 0x6c7276); } K.wallIn(ring(u0 - .05, u1 + .05, v0 - .1, v1 + .02));
-    { const [a, b, c2, d] = SHED; for (const [p, q] of [[[b, d], [a, d]], [[a, d], [a, c2]], [[b, c2], [b, d]]]) { const F = on(p, q); F.skin("rib", 0x1c2740, [[0, -.6], [F.L, -.6], [F.L, 1.42], [0, 1.42]], [], { k: .35 }); } K.quad(K.solid, W(a - .05, d + .05, 1.44), W(b + .05, d + .05, 1.44), W(b + .05, c2, 1.5), W(a - .05, c2, 1.5), tone(0x8d9193)); } }
+    for (const u of [u0 + .06, u1 - .06]) { box(u, v1 - .05, .04, .62, .04, 0, 0x4b5054); box(u, v0 + .0275, .04, .9, .03, 0, 0x4b5054); const P = [[v1 - .05, .6], [v1 - .14, .7], [v0 + .2, .7], [v0 + .02, .66]]; for (let i = 0; i < 3; i++) K.beam(W(u, ...P[i]), W(u, ...P[i + 1]), .018, 0x6c7276); } K.wallIn(ring(u0 - .05, u1 + .05, v0 - .1, v1 + .02)); }
 
   // ---- behind the fence: bark, and the bushes that hide the playground, over the fence in places
   K.lay("bark", ring(8.1, 26.5, -12.95, -10.45)); K.lay("bark", [[24.6, -10.45], [26.6, -10.45], [27.1, -14.5], [27.3, -16.6], [24.9, -16.6]].map(p => at(...p)));
   { const put = (u, v, r, tall, hues, sprays) => { const [x, z] = at(u, v), g = m.groundAt(x, z), n = K.small ? 4 : 6; for (let i = 0; i < n; i++) { const f = (i + .5) / n, a = i * 2.4 + K.rnd() * .8, s = r * (.95 - f * .4), d = i ? r * .5 * (1 - f * .45) : 0; K.leaves(x + Math.cos(a) * d, g + tall * (.1 + .78 * f), z + Math.sin(a) * d, s, s * (.82 + K.rnd() * .3), hues[Math.floor(K.rnd() * hues.length)], { n: 6, rough: .3, sprays }); } K.limb([x, g - .1, z], [x + .15, g + tall * .55, z], .07, .04, 0x6f5d4a); };
     for (const b of [[15.6, -11.8, 1, 3.3], [17.2, -11.85, 1.1, 4.1], [18.8, -11.75, 1.1, 4.6], [20.4, -11.85, 1.15, 4.9], [22, -11.8, 1.2, 4.7], [23.5, -11.9, 1.2, 5]]) put(...b, [0x5f7838, 0x70883f, 0x52692f, 0x7c924a], 7); for (const b of [[25.1, -12.1, 1.35, 5.4], [25.55, -13.9, 1.2, 5.6], [26.05, -15.3, .8, 3.7]]) put(...b, [0x46603c, 0x526d44, 0x3f5738], 13); }
-  // the kindergarten's own wall behind the bay: one storey, windows under a deep navy edge
-  { const F = on([16.2, -12.84], [8.2, -12.84]), t = u => 16.2 - u; F.wall("plain", 0x4d565f, [[0, -.9], [F.L, -.9], [F.L, 2.22], [0, 2.22]], [[13.4, 15.6], [10.3, 12.7]].map(([a, b]) => ({ at: [t(b), t(a), .3, 2.1], d: .08, glass: { bar: 0xdfe2e2, cols: [.5] } })).concat({ at: [t(9.8), t(8.6), -.35, 2.1], d: .08, door: 0x14181d }), { k: .42 }); F.box(0, F.L, 0, .06, 2.22, 3.44, 0x2b3a55, .3); }
 
   // ---- behind the letters: the fence's mesh, as fine as it looks from the street
   { const u = BLOCK.e - .1, v0 = BLOCK.s + .1, v1 = BLOCK.n - .13, n = Math.round((v1 - v0) / (K.small ? .3 : .2)), INK = tone(0x24282b); K.quad(K.veil, W(u, v0, .95), W(u, v1, .95), W(u, v1, 2.1), W(u, v0, 2.1), INK); for (let i = 1; i < n; i++) { const v = v0 + (v1 - v0) * i / n; K.quad(K.solid, W(u, v - .003, .95), W(u, v + .003, .95), W(u, v + .003, 2.12), W(u, v - .003, 2.12), INK); } }

@@ -50,13 +50,15 @@ test("the kerb's face comes down to the road all along, so nothing painted under
   assert.ok(n > 9000 && over < n * 0.005, `at ${over} of ${n} places the kerb's foot is over the road`);
 });
 
-test("no more things to draw, and hardly more triangles than before the drops (242,604 on Medium)", () => {
-  assert.ok(medium.meshes.length <= 241 && high.meshes.length <= 241); assert.ok(plain.triangles < 160000, `${plain.triangles} without the drops`); assert.ok(medium.triangles < 262000 && high.triangles < 272000, `${medium.triangles} and ${high.triangles}`);
+test("no more things to draw, and hardly more triangles than before the drops (242,604 on Medium, and 18,000 more for the 345 corners in kerbRound)", () => {
+  assert.ok(medium.meshes.length <= 241 && high.meshes.length <= 241); assert.ok(plain.triangles < 178000, `${plain.triangles} without the drops`); assert.ok(medium.triangles < 280000 && high.triangles < 290000, `${medium.triangles} and ${high.triangles}`);
 });
 
 test("nothing in a kerb is on the same plane as another part of it", () => {
   // (the kerbs nearest to one drop in every 400)
   const far = (m, d) => { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return Math.hypot(d[0] - g.boundingSphere.center.x, d[1] - g.boundingSphere.center.z); };
   const P = [...new Set(drops.filter((d, i) => i % 400 === 0).map(d => medium.meshes.reduce((a, b) => far(b, d) < far(a, d) ? b : a)))].slice(0, 6);
-  assert.ok(P.length > 1); assert.deepEqual(fights(P.map(m => ({ positions: m.geometry.attributes.position.array, colors: m.geometry.attributes.color.array }))), []);
+  // (a corner's colour is packed since tools/moorooka/light.py: asked for, not read out of the list)
+  const colours = c => { const out = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) out.set([c.getX(i), c.getY(i), c.getZ(i)], i * 3); return out; };
+  assert.ok(P.length > 1); assert.deepEqual(fights(P.map(m => ({ positions: m.geometry.attributes.position.array, colors: colours(m.geometry.attributes.color) }))), []);
 });

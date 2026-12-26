@@ -50,11 +50,17 @@ SWAPS = [
      "function anDoor(i,L,F,S,C,n,W,G,enc,NH,gx,M,p,ST){const u=n?((n>>1)+.5)/n*L:L/2,D=[.147,.069,.031],anN=i.ns,\ndoor=y=>{i.ns=anN;i.quad("),
     ("NH||i.quad(u+1.05,ah,0,u-1.05,ah,0,u-1.05,ah-.3,1.2,u+1.05,ah-.3,1.2,C)},", "NH||i.quad(u+1.05,ah,0,u-1.05,ah,0,u-1.05,ah-.3,1.2,u+1.05,ah-.3,1.2,C);i.ns=0},"),
 ]
+# (tools/moorooka/light.py goes on after this one, and has three of them its own way)
+LATER = {
+    0: 'et(this,"anD",null);/*anPlainShade*/et(this,"ns",0);et(this,"wk",null);et(this,"ox",0);',
+    1: "G=Math.round((f-2*this.ns)*20),",
+    7: "anFront(i,ct,F,S,C,Yt,iu,anNH,anG))}}i=anI,i.ns=0,i.wk=null,i.frame()}function Z_(",
+}
 
 
 def main():
     s = MODEL.read_text(encoding="utf-8")
-    held = [new in s for _, new in SWAPS]
+    held = [new in s or LATER.get(i, new) in s for i, (_, new) in enumerate(SWAPS)]
     if all(held):
         print("the model leaves shadows off its plain buildings")
         return 0
