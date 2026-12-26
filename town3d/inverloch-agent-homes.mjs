@@ -29,7 +29,7 @@ body:has(.bs-agent) .inv-embed-labels { display: none; }
 .bs-agent button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: #fff; font: 700 1.4rem/1 var(--ui, system-ui, sans-serif); cursor: pointer; } .bs-agent button:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }`;
 
 // S: the for sale signs (T.sales); name: whose homes; pin: draws their pin, for the bar; on: the day the list was read. False if it can't go up just now
-export function showAgent({ T, m, S, name, on, pin, root, canvas, fly }) { const F = fly(); if (!F || T.race?.active?.()) return false; if (T.walk) T.toMode?.(false); if (T.walk) return false;
+export function showAgent({ T, m, S, name, on, pin, root, canvas, fly }) { const F = fly(); if (!F || T.race?.active?.() || T.tag?.active?.()) return false; if (T.walk) T.toMode?.(false); if (T.walk) return false;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, bar = el("div", "bs-agent"), said = el("span"), x = el("button", "", "\u00d7"), style = el("style", "", CSS);
   const spots = S.just(name, () => { bar.remove(); style.remove(); T.whatson?.rest?.(false); }); if (!spots.length) return false; T.whatson?.rest?.(true);
   x.type = "button"; x.setAttribute("aria-label", `Stop showing only ${name}'s homes`); x.addEventListener("click", e => { e.stopPropagation(); S.just(); }); const small = el("small"); said.append(el("b", "", words(spots.length, name)), small); bar.setAttribute("role", "status"); bar.append(pin(), said, x); document.head.append(style); root.append(bar);
