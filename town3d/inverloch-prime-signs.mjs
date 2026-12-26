@@ -7,7 +7,7 @@
 //
 // `build` makes everything but the faces with the kit the places on Rod's list share, so all that costs no extra draws. The faces are one picture and one draw.
 // Metres: x east, z south, y up. On a board: u along it from its left as you face it, o out towards you, h over the ground at its middle.
-import { line, four } from "./inverloch-kit.mjs?v=9";
+import { line, four } from "./inverloch-kit.mjs?v=10";
 
 const HERE = [-96.8, -364], U = [.9891, .1471], N = [-.1471, .9891];                                  // the middle sign, the way the street runs, and out to it
 const spot = (a, b) => [HERE[0] + U[0] * a + N[0] * b, HERE[1] + U[1] * a + N[1] * b], turn = deg => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [N[0] * c + U[0] * s, N[1] * c + U[1] * s]; };
