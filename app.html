@@ -13514,7 +13514,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=121", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=18747755", "height.png?v=368a72ad", "ground.webp?v=e449aa65"], ground1k: "ground-1k.webp?v=ff047ef7", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=121", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=6d0b11e2", "height.png?v=368a72ad", "ground.webp?v=caab902d"], ground1k: "ground-1k.webp?v=d229cb75", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -27908,6 +27908,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Footpaths that carry on", "In 59 places a footpath stopped and started again a few steps on, with grass between. They're joined up, 172 m of them. Here, Vasey Street", 240.9, 128.1, 2.877, -0.22],
     ["Two names put right in Sky view", "51 Mayfield Road is the Moorooka Mosque (it said Uniting Church), and St Brendan's name is on the church now, as the school beside it closed at the end of 2026. Tap Sky view to see them", 176.5, -168, 3.12, 0.05],
     ["Moorooka opens light, then turns itself up", "On a phone it takes about half the memory it did, so Safari shouldn't close it, and it should open sooner. It builds one town, not two, and starts without its shadows. A few seconds in, once it's running well, they come up by themselves, like this tree's on the road", -158.06, -284.97, -1.01, -0.05],
     ["Kerbs go round the corners", "345 street corners all over Moorooka had no kerb: it stopped short on each street, with an end sticking out into the road. They go right round now, along the edge of the grass. Here, Bracken Street and Truscott Street", 448.4, 255.5, 2.759, -0.2],
