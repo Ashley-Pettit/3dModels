@@ -1,13 +1,12 @@
 {
- "town": "inverloch",
+ "town": "moorooka",
  "phone": "iPhone 17",
- "modes": "next,high",
- "times": "2",
- "only": "",
+ "modes": "medium,high",
+ "times": "3",
+ "only": "times",
  "extra": "",
  "builds": {
-  "before": "36d5feef44beea22dc35459d02b51c938411b13b",
-  "after": "53c2c17dccdd561c578bab62f74600a3f68a0a4c"
+  "now": "d92e0ecfac23fc023d5610a3f78b1c5c1e4a9afa"
  },
- "note": "again"
+ "note": "Moorooka fixed on High on an iPhone: Ash's notes of 26 and 27 December stop 4.3 s in"
 }
