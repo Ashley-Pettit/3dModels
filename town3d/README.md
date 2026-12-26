@@ -8091,3 +8091,19 @@ An iPad, an Android phone and a computer get what they always did. A level fixed
 - **Tried, and no use:** gathering the model's shapes in tight lists of numbers rather than plain ones (the same peak), and prompting the engine to clear up (a frame that comes and goes, big lists made and dropped): it does it by itself within 10 s, and gets no lower.
 - The town's the same: every triangle was compared with the version before, at phone size on Medium and on a computer on High.
 - Tests: `tools/test-inverloch-which-iphone.mjs` (every iPhone's size, what a sign comes to, what Settings says) and `tools/test-inverloch-lighter-load.mjs`.
+
+## Moorooka: a kerb round the roundabouts and the dead ends (26 December 2026)
+
+Ash, of the list of what to do next (kerbs round the outside of the roundabouts was on it): "Keep going". The model lays each street's kerb and rounds the corners between two of them. Anywhere else it stopped, so the outside of all 13
+roundabouts was bare grass, and so was the end of every dead end. 26 km of the town's road edge had no kerb. 6 km of that has one now, in 529 pieces: 43 round the roundabouts, 91 dead ends, 106 odd corners and islands, 289 gaps.
+
+- **`tools/moorooka/bare_kerbs.py`** takes each end of kerb that nothing's joined to and follows the edge of the ground's asphalt to the next one. The kerb is the smoothest line that keeps to that edge: 12 cm off it if it can, half a metre at
+  most, 90 cm round a roundabout, where the edge came off a photograph and wanders. Then it trims the ground to the kerb, so there's no grass in the gutter or road behind it: 1,157 square metres. Its answer is `kerbLine` in `town.json`.
+- **`tools/moorooka/bare_model.py`** has the model draw them (`?v=122`): last, each from the end of one street's kerb to the end of another, by the same code. So the driveways' low parts work on them too (88 more in `kerbDrop`), and there's one more thing to draw in
+  the whole town and about 43,000 more triangles, all over it. `kerbs.py` knows about them as well.
+- **Left as they were:** a way in to a car park (the edge turns in to it), streets that run off the map or on to a bridge, and six places where something else is over the edge (`NOT`, with why). The other 20 km is mostly car parks beside a street, and
+  edges with a kerb a metre off.
+- **Round each island** the road goes right up to its kerb: the photograph had some of them a metre or so off, so there was a sliver of lawn round the outside of the bricks (Cracknell Road's was the widest).
+- **If a street or the ground changes there,** take the line out of `kerbLine` and run `bare_kerbs.py --write` again: it keeps the ones there are and looks at what's bare. After it, the list under "After any change to `surface/`".
+- Nothing here loads or changes once you're playing, and no listener or page layout changed.
+- `tools/test-inverloch-moorooka-bare-kerbs.mjs` checks that there's a kerb all along each, its back to the verge, joined at both ends, and that you can't walk out from any roundabout's middle and miss it except down a street.
