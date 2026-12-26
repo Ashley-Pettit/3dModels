@@ -13527,7 +13527,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=125", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=126", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21145,7 +21145,9 @@ const handle = async (m, post) => {
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
     const chatting = inv ? import(new URL("inverloch-linda.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
-    const roaming = inv && !exOff().has("animals") ? import(new URL("inverloch-animals.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; }) : null;
+    // Moorooka's are an ibis and a brush turkey, and those, koalas and echidnas about (Ash, 27 December 2026). They use Inverloch's file as well
+    const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-animals.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the animals could not be loaded", error); return null; }) : null;
     // bin night: which of the bins out the front of the houses go out this week, from the council's calendar, and a card about it (Ash, 26 December 2026). The model asks as it's built
     // Moorooka's go out to the kerb the night before, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs)
     const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
@@ -21156,7 +21158,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=d9a7df86", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still for two seconds when you're caught, so it's only for Ash and his testers, and whoever comes by
     // an invite to it (?escape=1), until he's played it on his iPhone. ESCAPE_ALL turns it on for everyone
-    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
@@ -21588,7 +21590,7 @@ const handle = async (m, post) => {
         if (rodAsset && m.addParts) try { T.rodsList = rodAsset.installRodsList(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Rod's list could not be added", e); }
         if (wildAsset && m.addParts) try { T.wildlife = wildAsset.install(T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); /* (her van is one to drive: TOWN_RIDES, `beacon`) */ } catch (e) { console.warn("Inverloch: Linda and the wildlife van could not be added", e); }
         if (inv && T.wildlife) chatting.then(asset => { if (!asset || BS.town !== T || !T.wildlife) return; try { T.linda = asset.installLinda(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Inverloch: Linda's chat could not be added", error); } });
-        if (animalAsset && m.addParts && !T.lifeOff) try { T.herd = animalAsset.install(T, m); } catch (e) { console.warn("Inverloch: the gulls, koalas and wombats could not be added", e); }
+        if (animalAsset && m.addParts && !T.lifeOff) try { T.herd = animalAsset.install(T, m); } catch (e) { console.warn("Town model: the animals about town could not be added", e); }
         if (streetsAsset && m.addParts) try {
           const o = { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }, R = T.invRamp = streetsAsset.installRamp(BS.B.THREE, m, o), before = T.deckAt;
           T.deckAt = (x, z) => before?.(x, z) ?? R.deckAt(x, z);  // (over the rocks beside it)
@@ -27271,6 +27273,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The kangaroo's knees", "They bent backwards. They point forwards now, with its heels behind, so it sits, grazes and hops like a real one. Same kangaroo, same place, on The Glade", -8.2, -175.2, 2.159, -0.12],
     ["The side of L.A. Auto, from Rod's photo", "Between the workshop and the Post Office there's a shut iron shed now, with the workshop's meter box beside it, where there was an open awning. The fence runs straight back past it, where it used to cut in to the workshop's corner", -1137.1, -615.0, -0.293, 0.02],
     ["The surf club, from Rod's photos", "The right size and shape now, with its garage open. Walk in between the two buggies: there are the jet skis on their trailer, the rubber boats on their rack and paddle boards all the way up both walls. The club's ute is in its bay behind you. The car park meets the club's concrete where it really does, and past the deck there's grass, tables and the bike hoops", -2424.7, 1025.2, -3.115, -0.03],
     ["The surf club's kiosk", "Round the club's west end: the hatch and its menus, the members' door, picnic tables on the sand, and the water tank behind its brush fence. The deck bar is upstairs at the other end", -2453.4, 1030.2, -2.246, 0.05],
@@ -27949,6 +27952,10 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Be the bin chicken", "A white ibis by the bins at Luxworth Place. Walk up and press Be the ibis. Push the stick to walk or run, hold Flap to take off, let go to glide, and there's a Honk button. It's in Go to", -187.4, -290.4, -2.356, -0.3],
+    ["Be the brush turkey", "By its mound in the community garden at Koala Park. It runs, it can flap up to a roof, and hold Dig and it rakes the dirt out behind it. It's in Go to", 244.4, -452.7, -0.748, -0.3],
+    ["A koala up a gum", "In Toohey Forest, by the picnic ground: look up the trunk. This one's always there, and two more are up gums somewhere else each day, sometimes by Koala Road", 1479.4, 186.6, 2.96, 0.25],
+    ["An echidna in the forest", "Under the trees by the picnic ground in Toohey Forest, nosing about. Go right up to it and it hunches down and hides its face. Ibises and brush turkeys are about the parks too, in different ones each day", 1452, 209, -0.927, -0.35],
     ["People on the footpaths", "They walked on the grass, 40 cm outside the path, nearly everywhere. They're down the middle of the footpath now, and through far fewer trees and poles. Wait a few seconds and somebody will come along here", -234, -649.2, -2.32, -0.12],
     ["Straight footpaths and driveways", "Every footpath, driveway, lawn and road edge in Moorooka had a wobble in it, a step of 10 cm or so every metre or two. They run straight and round smoothly now, all over town, and it's slightly less to download. Here, Durack Street", -359.5, -470.8, -1.765, -0.14],
     ["What is each agent selling?", "Tap a real estate office, like Atlas here on School Road, and press What houses is Atlas Brisbane selling in Moorooka? You go up to Sky view with only their homes pinned. Tap a pin for its listing, and the \u00d7 on the bar puts it all back. Ray White on Tarragindi Road and REMAX on Currey Avenue do it too", -619.85, -1484.7, 2.964, 0.06],
@@ -63373,6 +63380,12 @@ float anNoise(vec2 p) {
       stand: { x: 376.6, z: -116.1, yaw: Math.PI } },
     { k: "gull", x: -2456, z: 1131, h: 2.6, name: "Surf Beach: the seagull", what: "A silver gull on the sand at the surf beach. Be the gull: walk about, or hold Flap to take off, and it glides a long way",
       stand: { x: -2453.6, z: 1128.4, yaw: Math.atan2(2.4, -2.6) } }];
+  // and in Moorooka (Ash, 27 December 2026: "Add anything missing to moorooka prime"): Brisbane's own two, beside the possum and the pigeon. moorooka-animals.mjs has them
+  const MOO_ANIMALS = [
+    { k: "ibis", x: -184.6, z: -287.6, h: -2.3, name: "Luxworth Place: the ibis", what: "A white ibis, the bin chicken, by the bins at Luxworth Place. Be the ibis: walk about, or hold Flap to take off, and Honk when you see a bin",
+      stand: { x: -187.4, z: -290.4, yaw: Math.atan2(-2.8, -2.8) } },
+    { k: "turkey", x: 247, z: -455.5, h: -0.6, name: "Koala Park: the brush turkey", what: "A brush turkey by its mound in the community garden at Koala Park. Be the brush turkey: it runs, it can flap up to a roof, and hold Dig to rake up the garden",
+      stand: { x: 244.4, z: -452.7, yaw: Math.atan2(-2.6, 2.8) } }];
   // (what potters about beside where the helicopter used to stand, behind 11 Norman Road: townCritter)
   const INV_CRITTER = { x: -1602.1, z: 422, h: 2.6 };
   const TOWN_RIDES = {
@@ -63388,7 +63401,7 @@ float anNoise(vec2 p) {
         { x: -1131.5, z: 919.4, h: 0.12, moto: "t", name: "Motorbike: the yellow trail bike", what: "At the top of the dirt track in Muriel Avenue Park, by the skate park. The sharpest turner, and the one for the dirt" }],
       // (where the other golden helicopter stands, a different one each visit: open grass on Alexander Park's oval, the golden plane's and the one off Goburra
       // Street. It was 18 m beside any plane or helicopter, which could be right by a tree)
-      roam: [[-208, 493], [11, -1576], [-1395, 1486]], possum: MOO_POSSUM, pigeon: MOO_PIGEON },  // (the bus drives itself now: townTraffic)
+      roam: [[-208, 493], [11, -1576], [-1395, 1486]], possum: MOO_POSSUM, pigeon: MOO_PIGEON, animals: MOO_ANIMALS },  // (the bus drives itself now: townTraffic)
     // (the plane at the old Inverloch Airfield, on the strip where the hangar's track meets it, pointing west down it with 900 m to take off: Rod's idea, 25 December 2026, and Ash's yes.
     // The strip is town3d/inverloch-airfield.mjs. It was in the paddock across Bass Highway from 24 December, and on the oval behind The Hub and the lawn in front of it before that)
     inv: { planes: [{ x: 668, z: -2703.5, h: -1.5708, name: "The plane", at: "at the old airfield", what: "At the old Inverloch Airfield north of town, on the grass strip by the hangar, pointing down it with room to take off. Walk up to it and get in" }],
@@ -65011,7 +65024,7 @@ float anNoise(vec2 p) {
       plane: () => townPlaneParts().slice(0, 1), goldplane: () => townPlaneParts("#e2ad1c").slice(0, 1), heli: () => townPlaneParts("#c8322b", "heli").slice(0, 2), goldheli: () => townPlaneParts("#e2ad1c", "heli").slice(0, 2),
       possum: () => townPlaneParts(undefined, "possum"), drone: () => townPlaneParts(undefined, "drone"), pigeon: () => townPlaneParts(undefined, "pigeon"), goldpigeon: () => townPlaneParts("gold", "pigeon") };
     // (Inverloch's animals: each is bent on this screen by how it's been going)
-    if (T.animalKit) for (const k of ["roo", "dolphin", "gull"]) SHAPES[k] = () => T.animalKit.other(k);
+    if (T.animalKit) for (const k of Object.keys(T.animalKit.BE)) SHAPES[k] = () => T.animalKit.other(k);  // (roo, dolphin, gull; and in Moorooka ibis and turkey)
     const beastW = { floor: (x, z) => ground(x, z), level: () => m.waterLevel() };
     // (a motorbike: "moto~s", and "moto~sw" while it's a jet ski. Its rider's jacket is in their colour. An older copy of the app shows someone on foot going very fast)
     if (T.motoKit) SHAPES.moto = (c, lc) => { const k = T.motoKit.KINDS[lc?.[0]] ? lc[0] : "s", L = T.motoKit.riding(k, c); return lc?.[1] === "w" ? [...L, ...T.motoKit.ski(k)] : L; };
@@ -65161,7 +65174,7 @@ float anNoise(vec2 p) {
     // (someone getting into a car, plane, helicopter, the possum, the pigeon or the drone: your own copy of it is hidden while they have
     // it, and when they leave it it's moved to where they left it. README "Known gaps": "a vehicle someone else is in is drawn as well as
     // your own copy of it standing where it lives; cars others drive off still stand in your copy of the town")
-    const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "moto", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone", "roo", "dolphin", "gull"]);
+    const RIDEK = new Set(["car", "gold", "hotrod", "ses", "van", "fire", "moto", "bus", "plane", "goldplane", "heli", "goldheli", "possum", "pigeon", "goldpigeon", "drone", "roo", "dolphin", "gull", "ibis", "turkey"]);
     const drop = id => { riders?.delete(id); const q = peers.get(id); if (!q) return; if (RIDEK.has(String(q.kind || "").split("~")[0])) try { T.car?.peerLeft?.(id, q.shown || q.b); } catch {} try { q.parts?.remove(); } catch {} q.spin?.remove(); q.el.edge?.remove(); q.el.remove(); peers.delete(id); P.count = peers.size; };
     const got = (a, id) => { if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 4).every(Number.isFinite)) return;
       let q = peers.get(id); if (!q) { if (peers.size >= 12) return; q = { el: label(id), name: "", kind: "", parts: null, a: null, b: null, colour: TOPS[[...String(id)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % TOPS.length] }; peers.set(id, q); P.count = peers.size; }
@@ -77720,10 +77733,10 @@ float anNoise(vec2 p) {
     const anW = { level: () => m.waterLevel(), depth: (x, z) => inside(x, z) ? m.waterLevel() - ground.bed(x, z) : -1, floor: (x, z) => inside(x, z) ? surf(x, z) : Infinity, wet: (x, z) => { const w = m.waterLevel(); return w - ground.bed(x, z) > 0.12 && ground(x, z) < w + 0.02; } };
     const rooW = { ...anW, floor: (x, z) => { if (!inside(x, z)) return Infinity; const y = surf(x, z), w = m.waterLevel(); if (y > w + 0.02) return y; const b = ground.bed(x, z); return w - b > 0.7 ? Infinity : b; } };
     const worldOf = A => A.k === "roo" ? rooW : anW;
-    if (T.animalKit && !T.lifeOff) for (const home of RIDES.animals || []) try { const A = T.animalKit.ride(home, m, (x, z, q) => q.k === "dolphin" ? m.waterLevel() : ground(x, z)); A.wake(); zoo.push(A); } catch (e) { console.warn("Inverloch: " + home.name + " could not be added", e); }
+    if (T.animalKit && !T.lifeOff) for (const home of RIDES.animals || []) try { const A = T.animalKit.ride(home, m, (x, z, q) => q.k === "dolphin" ? m.waterLevel() : ground(x, z)); A.wake(); zoo.push(A); } catch (e) { console.warn("Town model: " + home.name + " could not be added", e); }
     // left alone, each does what it does where it lives, while you're near enough to see it. One you've left somewhere goes home once you're 150 m away
     let zooAt = 0; const zooTick = () => { if (!zoo.length) return; const now = performance.now(), dt = Math.min(0.1, (now - zooAt) / 1000); if (dt < 0.028) return; zooAt = now;
-      for (const A of zoo) { if (A === an) continue; if (A.takenBy) { A.draw(); continue; } const d = Math.hypot(A.x - F.pos.x, A.z - F.pos.z); if (A.out && d > 150) A.goHome(); if (d < (A.k === "gull" ? 120 : 220)) A.idle(worldOf(A), dt, Date.now()); else A.away(); } };
+      for (const A of zoo) { if (A === an) continue; if (A.takenBy) { A.draw(); continue; } const d = Math.hypot(A.x - F.pos.x, A.z - F.pos.z); if (A.out && d > 150) A.goHome(); if (d < (A.K.flies ? 120 : 220)) A.idle(worldOf(A), dt, Date.now()); else A.away(); } };
     // Go to: it's brought home first, wherever it had got to
     C.bring = home => { const A = zoo.find(q => q.home === home); if (A && A !== an && !A.takenBy && A.out) A.goHome(); };
     // the nearest place to stand, dry and clear, starting where you were looking from: for getting out, which can be a long way out to sea
@@ -77803,6 +77816,9 @@ float anNoise(vec2 p) {
     KEYS_FEW.dolphin = [[["W", "A", "S", "D"], "Swim that way"], [["Space"], "Leap (again: a spin)"], [["C"], "Dive"], [["Shift"], "Flat out"], [["X"], "Whistle"], [["E"], "Human again"]];
     KEYS.gull = [[["W", "A", "S", "D"], "Walk, or fly, that way from where you're looking"], [["Space"], "Flap: take off, and climb"], [["C"], "Dive"], [["Shift"], "Faster"], [["X"], "Squawk"], [["Drag"], "Look around"], [["E"], "Human again"]];
     KEYS_FEW.gull = [[["W", "A", "S", "D"], "Walk or fly"], [["Space"], "Flap: up"], [["C"], "Dive"], [["Shift"], "Faster"], [["X"], "Squawk"], [["E"], "Human again"]];
+    KEYS.ibis = [...KEYS.gull.slice(0, 4), [["X"], "Honk"], ...KEYS.gull.slice(5)]; KEYS_FEW.ibis = [...KEYS_FEW.gull.slice(0, 4), [["X"], "Honk"], ...KEYS_FEW.gull.slice(5)];
+    KEYS.turkey = [[["W", "A", "S", "D"], "Run that way, from where you're looking"], [["C"], "Dig (in the air: dive)"], [["Space"], "Flap: up to a roof, and not much further"], [["X"], "Grunt"], ...KEYS.gull.slice(5)];
+    KEYS_FEW.turkey = [[["W", "A", "S", "D"], "Run"], [["C"], "Dig"], [["Space"], "Flap: up"], [["X"], "Grunt"], ...KEYS_FEW.gull.slice(5)];
     KEYS.pigeon = [[["W", "A", "S", "D"], "Walk, or fly, that way from where you're looking"], [["Space"], "Flap: take off, and fly up"], [["C"], "Dive"], [["Shift"], "Faster"], [["E"], "Human again"]];
     // (only the sky rings' count and way: no tips bottom left, Ash, 16 November 2026, "The bottom left tooltips other that ? Aren't needed")
     const hint = text0 => { const text = /^Ring \d/.test(text0 || "") ? text0 : ""; if (keysNow.textContent !== text) { keysNow.textContent = text; if (touch) keysBox.hidden = !text; } };
@@ -77813,7 +77829,7 @@ float anNoise(vec2 p) {
     // their preference. With a small way to bring back")
     const KEYS_SHUT = "an3d-controls-shut"; let keysShut = false; try { keysShut = localStorage.getItem(KEYS_SHUT) === "1"; } catch {}
     const keysX = $("bsKeysX"), keysSet = off => { keysShut = off; try { off ? localStorage.setItem(KEYS_SHUT, "1") : localStorage.removeItem(KEYS_SHUT); } catch {} keysOff(off); };
-    const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone", free: "Sky view", possum: "The possum", pigeon: "The pigeon", roo: "The kangaroo", dolphin: "The dolphin", gull: "The seagull" };
+    const KEYS_TITLE = { walk: "On foot", car: "Driving", bus: "Driving the bus", gold: "The golden car", plane: "Flying the plane", heli: "Flying the helicopter", drone: "Flying the drone", free: "Sky view", possum: "The possum", pigeon: "The pigeon", roo: "The kangaroo", dolphin: "The dolphin", gull: "The seagull", ibis: "The ibis", turkey: "The brush turkey" };
     const keysOff = off => { keysBox.classList.toggle("off", off); keysQ.innerHTML = "<kbd>?</kbd>Camera mode (hides the buttons)"; keysX.textContent = off ? "Controls" : "\u00d7";
       keysX.setAttribute("aria-label", off ? "Show the controls" : "Hide the controls"); };
     keysX.onclick = e => { e.stopPropagation(); keysSet(!keysBox.classList.contains("off")); keysX.blur(); };
@@ -80335,8 +80351,8 @@ float anNoise(vec2 p) {
       } else if (veh === "animal") { const A = an, K = A.K, mag = Math.min(1, Math.hypot(str, thr)), low = has("KeyC") || !!F.hand; T.deckY = A.k === "dolphin" ? null : A.y; if (A.k !== "dolphin") findCarTops(A.x, A.z);
         // the stick (or W A S D) points the way to go from where you're looking, and the animal goes that way in its own time
         for (const e of A.rides({ way: mag > 0.15 ? F.yaw + Math.PI + Math.atan2(-str, thr) : null, push: mag, fast: has("ShiftLeft", "ShiftRight"), jump: has("Space") || !!F.boost, kick: low, dive: low }, worldOf(A), dt * (C.hcK || 1))) T.animalKit.heard(snd, A.k, e);
-        const [y, back, up] = K.view(A), high = A.k === "gull" ? A.y - ground(A.x, A.z) : 0; anUp = up; hint("");
-        o = { x: A.x, y, z: A.z, h: A.h, v: A.v, air: A.k === "gull" && A.s === "air" }; D = back; text = Math.round(A.v * 3.6) + " km/h" + (high > 1.5 ? " \u00b7 " + Math.round(high) + " m up" : "");
+        const [y, back, up] = K.view(A), high = A.K.flies ? A.y - ground(A.x, A.z) : 0; anUp = up; hint("");
+        o = { x: A.x, y, z: A.z, h: A.h, v: A.v, air: !!A.K.flies && A.s === "air" }; D = back; text = Math.round(A.v * 3.6) + " km/h" + (high > 1.5 ? " \u00b7 " + Math.round(high) + " m up" : "");
       } else if (veh === "drone") { const Dr = dr, vin = bsClamp((has("Space") ? 1 : 0) - (has("KeyC") ? 1 : 0) + F.vert, -1, 1);
         // the stick (a phone): it flies the way you push it from where you're looking, 35 km/h, half as fast again on Boost; Up and Down
         // (Space and C) climb and drop. The keys (a computer), as the helicopter's (Ash, 24 November 2026: "Make the controls for the drone
@@ -81582,7 +81598,9 @@ float anNoise(vec2 p) {
       else if (c.animal) { an = c.animal; veh = "animal"; an.held = true; an.out = true; camYaw = an.h + Math.PI; document.body.classList.add("bsdrive", "bspossum"); if (an.k !== "dolphin") { loadTrees(); loadRoofs(); }
         if (anSaid !== an.k) { anSaid = an.k; toast({ roo: touch ? "You're the kangaroo! Push the left stick and it hops that way, whichever way you're looking. A light push and it walks. Jump's a big one." : "You're the kangaroo! W A S D hop that way from where you're looking, Space is a big jump, Shift goes faster and C kicks. E to be human again.",
           dolphin: touch ? "You're the dolphin! Push the left stick to swim that way, and hold on: it's quick. Leap goes right up, and Leap again in the air spins. Dive goes just under." : "You're the dolphin! W A S D to swim, Space leaps (again in the air spins), C dives just under, Shift is flat out. E to be human again.",
-          gull: touch ? "You're the seagull! Hold Flap to take off and climb, push the stick to fly that way, and let go to glide." : "You're the seagull! Space flaps (take off, climb), W flies the way you're looking, C dives, X squawks. E to be human again." }[an.k], 5500); } }
+          gull: touch ? "You're the seagull! Hold Flap to take off and climb, push the stick to fly that way, and let go to glide." : "You're the seagull! Space flaps (take off, climb), W flies the way you're looking, C dives, X squawks. E to be human again.",
+          ibis: touch ? "You're the bin chicken! Push the stick to walk, all the way to run. Hold Flap to take off and climb, and let go to glide. Honk if you like bins." : "You're the bin chicken! Space flaps (take off, climb), W flies the way you're looking, C dives, X honks. E to be human again.",
+          turkey: touch ? "You're the brush turkey! Push the stick all the way and it runs. Hold Dig to rake up somebody's garden, and Flap gets you up to a roof." : "You're the brush turkey! W A S D to run, hold C to dig, Space flaps up to a roof and X grunts. E to be human again." }[an.k], 5500); } }
       else if (c.plane) { plane = c.plane; veh = "plane"; if (T.cfg?.place === "moo") loadRoofs(); /* (Moorooka's roofs, so planes and helicopters meet them) */ plane.v = 0; plane.spin = 0; plane.turn = 0; camYaw = plane.h + Math.PI; document.body.classList.add("bsdrive", "bsplane"); document.body.classList.toggle("bsheli", !!plane.heli); boostBtn.style.setProperty("--charge", "100%"); }
       else { if (c.own && !owns.includes(c.own)) { const G = T.traffic?.take?.(c.own); if (!G) return true; owns.push(G); c.own = G; }
         car = c.own ? { own: c.own, gold: c.own.gold, striped: !!c.own.striped, bus: c.own.bus, hotrod: !!c.own.hotrod, ses: !!c.own.ses, van: !!c.own.van, fire: !!c.own.fire, moto: c.own.moto || "", lean: 0, up: 0, tuck: 0, x: c.own.x, z: c.own.z, h: c.own.h, dir: c.own.h, y: c.own.y, p: c.own.p, r: c.own.r, v: 0, steer: 0 } : { id: c.id, kind: c.kind, bus: !!c.bus, x: c.x, z: c.z, h: c.heading, dir: c.heading, y: ground(c.x, c.z) + 0.05, p: 0, r: 0, v: 0, steer: 0 };
@@ -83349,7 +83367,7 @@ float anNoise(vec2 p) {
   }
   // Explore's parts, each switched on or off on this device by Ash (they were for finding what made an iPhone let go of the
   // stick, 15 November 2026). Read when a town opens.
-  const EX_PARTS = [["traffic", "A few moving cars"], ["animal", "The animal behind 11 Norman Road"], ["animals", "Inverloch's kangaroo, dolphin, gulls, koalas and wombats"], ["rides", "Cars, planes, helicopter and bus to drive"], ["admin", "Map editing (the pencil)"],
+  const EX_PARTS = [["traffic", "A few moving cars"], ["animal", "The animal behind 11 Norman Road"], ["animals", "The animals you can be and the ones about town (Inverloch's kangaroo, dolphin and gulls, Moorooka's ibises and brush turkeys, the koalas)"], ["rides", "Cars, planes, helicopter and bus to drive"], ["admin", "Map editing (the pencil)"],
     ["players", "Other players and the Settings gear"], ["me", "Construction worker view"], ["no6", "6 Beaudesert Road's street detail"], ["bal6", "Number 6's house and balcony concept"], ["home6", "Ash, Arlo and Pandy on Beaudesert Road"], ["qanty", "Inverloch's Qantassaurus"], ["streets", "Street names"], ["places", "Place names on the model"]];
   try { if (!localStorage.getItem("an3d-off-reset-1")) { localStorage.removeItem("an3d-off"); localStorage.setItem("an3d-off-reset-1", "1"); } } catch {}
   const exOff = () => { try { return new Set(JSON.parse(localStorage.getItem("an3d-off") || "[]")); } catch { return new Set(); } };
