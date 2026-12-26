@@ -6,7 +6,7 @@
 //
 // Each: n its name, k the line under it, x and z where its sign hangs (by a footpath, near enough to the thing to look at it), r and h what a tap lands on, t what there is to read, src where that's from,
 // look where Go to's Jump stands you and which way you face, words what else people might type for it.
-import { installLandmarks as install } from "./inverloch-landmarks.mjs?v=7";  // (Inverloch's own pages ask for v=6, which does the same for them. Raise this whenever theirs goes up)
+import { installLandmarks as install } from "./inverloch-landmarks.mjs?v=8";  // (the copy Inverloch's own pages ask for. Raise this whenever theirs goes up)
 export const CHECKED = "27 December 2026";
 const HERITAGE = n => `https://heritage.brisbane.qld.gov.au/heritage-places/${n}`, WAR = n => `https://www.ww2places.qld.gov.au/place?id=${n}`, STREETS = "https://www.brisbane.qld.gov.au/traffic-transport/roads-infrastructure-bikeways/streets-remembrance";
 // where its sign hangs, where you stand to read it, and what you'd rather look at: you face that, but never more than 8 degrees off the sign, as a phone held upright only shows 18 either side
