@@ -715,6 +715,17 @@ def apply_own_ramp(b):
     return b.replace(was, "of globalThis.anOwnRamp?[]:[[-38.63595,145.73085]])")
 
 
+def apply_own_jetty(b):
+    """Inverloch's: the model leaves out the brown jetty it draws beside the boat ramp, where the app has its own (globalThis.anOwnJetty:
+    town3d/inverloch-jetty.mjs). It still works out where it is, for the people on it, the gulls and the boats."""
+    if "globalThis.anOwnJetty" in b:
+        return b
+    was = "(h.jetty=x3(o,e,t.piers[0]))"
+    if b.count(was) != 1:
+        raise SystemExit("Can't find the timber jetty (%d matches)." % b.count(was))
+    return b.replace(was, "(h.jetty=x3(globalThis.anOwnJetty?{frame(){},quad(){},box(){},cyl(){},blob(){},wx:()=>0,wz:()=>0}:o,e,t.piers[0]))")
+
+
 SETTLE_MARK = "/*anSettle1*/"
 SETTLE = SETTLE_MARK + r"""function anSettle(hf,p){const P=p.positions,I=p.indices,n=P?I?I.length:P.length/3:0;if(n<3||p.onMesh)return p;const M=p.matrix;let own=!1;if(M)for(let i=0;i<16;i++)if(M[i]!==(i%5?0:1))own=!0;
 if(own&&(Math.abs(M[13])>3e3||!M[0]&&!M[1]&&!M[2]))return p;const sg=own&&M[0]*(M[5]*M[10]-M[6]*M[9])-M[4]*(M[1]*M[10]-M[2]*M[9])+M[8]*(M[1]*M[6]-M[2]*M[5])<0?-1:1;
@@ -1327,7 +1338,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_seams(apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))
+            out = apply_own_jetty(apply_seams(apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))
