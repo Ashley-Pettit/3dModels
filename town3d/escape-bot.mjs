@@ -7,8 +7,9 @@
 // W.open(x, z, r): whether there's r m of room there all round, on land. W.slide(p, x, z): p, the step it's just taken from x, z, stopped or turned along by a wall as yours is.
 // W.fits(x, z, h, x2, z2, h2): whether a car gets from one to the other. W.y(x, z): the ground. W.car(x, z, r): the nearest parked car it could take within r m, { x, z, h }
 
-// run: m/s, what the Move stick gives you. flee: how much of that it manages when it's you after it, so it does get caught. see: how many seconds behind it sees you, as a person would be, so it can be dodged. roam: how far from the start it keeps when it's running
-// away (m), on foot and in a car. car: how far it'll go for one (m). top: its car's top speed, 120 km/h, as yours without the Boost
+// run: m/s, what the Move stick gives you. flee: how much of that it manages when it's you after it, so it does get caught. see: how many seconds behind it sees you, as a person would be,
+// so it can be dodged. roam: how far from the start it keeps when it's running away (m), on foot and in a car. car: how far it'll go for one (m). top: its car's top speed, 120 km/h, as
+// yours without the Boost
 export const BOT = { run: 11, flee: 0.92, see: 0.25, roam: [110, 260], car: 90, top: 120 / 3.6 };
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FOOT = 0.45, WIDE = 1.8, SQUEEZE = 1.35;  // (how much room it wants each side of it: on foot, in a car, and in one when there's no wider way)
@@ -42,7 +43,7 @@ export function search(M, open, ax, az, bx, bz, r, cell = 1, most = 1e9) {
 // under an id. ride: whether they're in something, which it then wants to be too
 export function newBot({ W, at, k = 1, car = "car~m", lane = 0, look = "", rnd = Math.random }) {
   const B = { k: "walk" + look, x: at.x, y: W.y(at.x, at.z), z: at.z, h: at.h || 0, p: 0, r: 0, v: 0, mode: "foot" }, home = { x: at.x, z: at.z }, saw = new Map();
-  let vx = 0, vz = 0, way = null, wi = 0, wayFor = null, wayTil = 0, plan = null, pi = 0, planFor = null, job = null, farAt = 0, fine = false, M = null, lookAt = 0, goal = null, goalTil = 0, dodge = null, dodgeAt = 0, want = null, carAt = 0, inAt = 0, back = 0, backs = 0, slow = 0, off = 0, was = null, turnBack = 1;
+  let vx = 0, vz = 0, way = null, wi = 0, wayFor = null, wayTil = 0, plan = null, pi = 0, planFor = null, job = null, farAt = 0, fine = false, M = null, lookAt = 0, goal = null, goalTil = 0, dodge = null, dodgeAt = 0, want = null, carAt = 0, toTil = 0, inAt = 0, back = 0, backs = 0, slow = 0, off = 0, was = null, turnBack = 1;
   const inCar = () => B.mode === "car" || B.mode === "stop", room = () => inCar() ? (fine ? SQUEEZE : WIDE) : FOOT, away = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
   // (somewhere its car's been jammed, it keeps the car out of for the next 20 seconds: a gap can be wide enough for it and still have no room to turn in)
@@ -63,7 +64,7 @@ export function newBot({ W, at, k = 1, car = "car~m", lane = 0, look = "", rnd =
         else if (k === "on") { if (q.there) { way = q.way; wi = 0; } else plan = null; }
         else { wayTil = t + 1100 + rnd() * 300; if (q.there || !plan) { way = q.way; wi = 0; wayFor = at; } if (q.there) plan = null; else if (t > farAt && (!plan || moved(planFor) > (c ? 25 : 12))) look("far", to, (c ? 4 : 2) / (fine ? 2 : 1), 10000); } } }
     if (!way?.length) return job ? [B.x, B.z] : to; for (let i = 0; i < 4 && wi < way.length - 1 && see(way[wi + 1]); i++) wi++; if (wi < way.length - 1 && Math.hypot(way[wi][0] - B.x, way[wi][1] - B.z) < (c ? 4 : 0.7)) wi++; return way[wi]; };
-  const forget = () => { way = plan = job = null; lookAt = goalTil = wayTil = farAt = 0; };
+  const forget = () => { way = plan = job = null; lookAt = goalTil = wayTil = farAt = 0; fine = false; };
 
   // ---- running away: somewhere it can get straight to, that whoever's after it is furthest from by the time it's there. Not a dead end if there's anywhere else, and not off across town
   const roomy = (x, z, r, m) => { let n = 0; for (let i = 0; i < 8; i++) if (clearWay(open, x, z, x + Math.sin(i * Math.PI / 4) * m, z + Math.cos(i * Math.PI / 4) * m, r)) n++; return n; };
@@ -75,7 +76,8 @@ export function newBot({ W, at, k = 1, car = "car~m", lane = 0, look = "", rnd =
   const run = (dt, x, z, speed) => { const dx = x - B.x, dz = z - B.z, d = Math.hypot(dx, dz) || 1, s = Math.min(speed, d / Math.max(dt, 0.02)), e = Math.min(1, dt * 8), ox = B.x, oz = B.z; vx += (dx / d * s - vx) * e; vz += (dz / d * s - vz) * e;
     B.x += vx * dt; B.z += vz * dt; W.slide(B, ox, oz); const gx = B.x - ox, gz = B.z - oz, went = Math.hypot(gx, gz); if (went > 0.004) B.h = wrap(B.h + wrap(Math.atan2(gx, gz) - B.h) * Math.min(1, dt * 11)); B.v = dt ? went / dt : 0; B.y = W.y(B.x, B.z); };
 
-  // ---- in a car: it turns, picks up speed and brakes as yours does (townCar), slows for a bend or a wall ahead, scrapes along what it clips, and backs up when it's stuck
+  // ---- in a car: it turns and brakes as yours does (townCar), and picks up speed a bit quicker, as it's no Boost. It slows for a bend or a wall ahead, scrapes along what it clips, and backs
+  // up when it's stuck
   const drive = (dt, t, x, z, most) => { const top = BOT.top * k, s = Math.abs(B.v), lock = 0.55 / (1 + (s / (8 * k)) ** 2 * 1.2), most2 = s / 2.6 * Math.tan(lock) * 2, a = wrap(Math.atan2(x - B.x, z - B.z) - B.h), rev = t < back;
     let clear = 2; for (const look = 6 + s * 1.3; clear < look; clear += 1.4) if (!W.open(B.x + Math.sin(B.h) * clear, B.z + Math.cos(B.h) * clear, 1)) break;
     const aim = rev ? -6 : Math.min(most, top * (Math.abs(a) > 0.35 ? Math.max(0.2, 1 - Math.abs(a) / 2) : 1), Math.sqrt(18 * Math.max(0, clear - 3.4)) + 1.5); B.v += B.v < aim ? Math.min(aim - B.v, (B.v < 0 ? 11 : 7 * k * (1 - Math.max(0, B.v) / (top * 1.05))) * dt) : -Math.min(B.v - aim, (B.v > 0 ? 13 : 5) * dt);
@@ -84,18 +86,19 @@ export function newBot({ W, at, k = 1, car = "car~m", lane = 0, look = "", rnd =
     slow = !rev && most > 3 && Math.abs(B.v) < 1.2 ? slow + dt : 0; if (slow > 0.8) { slow = 0; if (t - back > 7000) backs = 0; bad.push({ x: B.x + Math.sin(B.h) * 3.4, z: B.z + Math.cos(B.h) * 3.4, til: t + 20000 }); back = t + 900; turnBack = rnd() < 0.5 ? -1 : 1; forget(); if (++backs > 3) { backs = 0; off = t + 9000; B.mode = "stop"; } } sit(); };
   const sit = () => { const s = Math.sin(B.h), c = Math.cos(B.h), f = W.y(B.x + s * 2.1, B.z + c * 2.1), b = W.y(B.x - s * 2.1, B.z - c * 2.1), r = W.y(B.x - c * 0.9, B.z + s * 0.9), l = W.y(B.x + c * 0.9, B.z - s * 0.9); B.y = (f + b + r + l) / 4 + 0.05; B.p = Math.atan2(f - b, 4.2); B.r = Math.atan2(l - r, 1.8); };
   // out of it, on to whichever side there's room (or the back, or the front), and it's left there
-  const out = () => { for (const [u, v] of [[1.9, 0], [-1.9, 0], [0, -3.3], [0, 3.3], [2.8, 0], [-2.8, 0]]) { const x = B.x + Math.cos(B.h) * u + Math.sin(B.h) * v, z = B.z - Math.sin(B.h) * u + Math.cos(B.h) * v; if (W.open(x, z, 0.35)) { B.x = x; B.z = z; break; } }
+  const out = () => { for (const [u, v] of [[1.9, 0], [-1.9, 0], [0, -3.3], [0, 3.3], [2.8, 0], [-2.8, 0]]) { const x = B.x + Math.cos(B.h) * u + Math.sin(B.h) * v, z = B.z - Math.sin(B.h) * u + Math.cos(B.h) * v; if (W.open(x, z, 0.35) && clearWay(W.open, B.x, B.z, x, z, 0.2)) { B.x = x; B.z = z; break; } }
     B.k = "walk" + look; B.mode = "foot"; B.p = B.r = B.v = vx = vz = 0; B.y = W.y(B.x, B.z); forget(); };
 
-  // going nowhere on foot for most of a second: a step to one side, wherever there's room for one
+  // going nowhere on foot for most of a second: a step to one side, wherever there's room for one, and never to the other side of a wall
   const stuck = (t, trying) => { if (!was || !trying || t - was.t > 1500) { was = { t, x: B.x, z: B.z }; return; } if (t - was.t < 700) return; const still = Math.hypot(B.x - was.x, B.z - was.z) < 0.6; was = { t, x: B.x, z: B.z }; if (!still || job) return; lookAt = goalTil = wayTil = 0; const a0 = rnd() * 6.28;
-    for (const d of [0.8, 1.4, 2.4]) for (let i = 0; i < 8; i++) { const x = B.x + Math.sin(a0 + i * 0.785) * d, z = B.z + Math.cos(a0 + i * 0.785) * d; if (W.open(x, z, FOOT)) { B.x = x; B.z = z; vx = vz = 0; return; } } };
+    for (const d of [0.8, 1.4, 2.4]) for (let i = 0; i < 8; i++) { const x = B.x + Math.sin(a0 + i * 0.785) * d, z = B.z + Math.cos(a0 + i * 0.785) * d; if (W.open(x, z, FOOT) && clearWay(W.open, B.x, B.z, x, z, 0.2)) { B.x = x; B.z = z; vx = vz = 0; return; } } };
 
   B.step = (dt, t, { still = false, hit = false, after = null, from = null, ride = false } = {}) => { dt = clamp(dt, 0, 0.1);
     if (still) { vx = vz = B.v = 0; was = null; dodge = null; forget(); if (hit) B.h = wrap(B.h + dt * (inCar() ? Math.PI * 2 : Math.sin(t / 110) * 5)); if (inCar()) sit(); else B.y = W.y(B.x, B.z); return B; }  // (caught in a car, it spins, as yours does. On foot it's giddy)
     const foes = Object.entries(from || {}).filter(([, q]) => q).map(([id, q]) => seen(id, q, t)).sort((a, b) => a.d - b.d), prey = Object.entries(after || {}).filter(([, q]) => q).map(([id, q]) => seen(id, q, t))[0];
     // a car when they're in something, and out of it when they're not. (Not if they're parked right there: it only has to touch them)
-    const there = !!prey && prey.d < 16 && Math.hypot(prey.u, prey.w) < 4; if (B.mode === "foot" && ride && !there && t > off && t > carAt) { carAt = t + 1000; want = W.car(B.x, B.z, BOT.car); if (want) { B.mode = "to"; forget(); } }
+    const there = !!prey && prey.d < 16 && Math.hypot(prey.u, prey.w) < 4; if (B.mode === "foot" && ride && !there && t > off && t > carAt) { carAt = t + 1000; want = W.car(B.x, B.z, BOT.car); if (want) { B.mode = "to"; toTil = t + 5000 + away(B, want) * 250; forget(); } }
+    if (B.mode === "to" && t > toTil) { off = t + 12000; want = null; }  // (it's behind a fence somewhere: on foot, then)
     if (B.mode === "to" && (!ride || !want || there)) { B.mode = "foot"; forget(); }
     if (B.mode === "to") { const d = away(B, want); if (d > 3.3) { const [x, z] = by(want.x, want.z, t, 3); run(dt, x, z, BOT.run * k); stuck(t, true); return B; } const c = W.car(want.x, want.z, 1); if (!c) { B.mode = "foot"; carAt = t + 400; } else { B.mode = "in"; inAt = t + 450; want = c; vx = vz = B.v = 0; } return B; }
     if (B.mode === "in") { if (t < inAt) return B; B.mode = "car"; B.k = car; B.x = want.x; B.z = want.z; B.h = want.h; B.v = 0; back = backs = slow = 0; forget(); inAt = t + 250; sit(); return B; }

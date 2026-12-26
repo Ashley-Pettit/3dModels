@@ -50,6 +50,10 @@ test("you're sat still in a car right by it: it just touches you", () => { const
 test("no car about: it stays on foot. One that's gone by the time it gets there: it goes without", () => { const you = { k: "car~m", x: 0, y: 0, z: 100 }; let W = town(), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, rnd: dice(4) }); go(W, B, 5, () => ({ after: { a: you }, ride: true })); assert.equal(B.k, "walk"); assert.ok(B.z > 30);
   W = town([], [{ x: 25, z: 0, h: 0 }]); B = newBot({ W, at: { x: 0, z: 0, h: 0 }, rnd: dice(4) }); go(W, B, 8, () => ({ after: { a: you }, ride: true }), s => { if (s > 1) W.cars[0].taken = true; }); assert.equal(B.k, "walk"); assert.ok(B.z > 20); });
 
+test("a wall's a wall: it never gets to the other side of one, however long it's stuck there. Nor to a car behind one, which it gives up on", () => { const box = [[-10, -10, 10, -9.9], [-10, 9.9, 10, 10], [-10, -10, -9.9, 10], [9.9, -10, 10, 10]];
+  for (let seed = 1; seed <= 4; seed++) { const W = town(box), B = newBot({ W, at: { x: 0, z: -30, h: 0 }, rnd: dice(seed) }); go(W, B, 40, () => ({ after: { a: { k: "walk", x: 0, y: 0, z: 0 } } }), (s, B) => { assert.ok(Math.abs(B.x) > 10 || Math.abs(B.z) > 10, `in at ${B.x}, ${B.z}`); return false; }); }
+  const W = town(box, [{ x: 0, z: 0, h: 0 }]), B = newBot({ W, at: { x: 0, z: -30, h: 0 }, rnd: dice(9) }), you = { k: "car", x: 80, y: 0, z: -60, h: 0 }; assert.ok(go(W, B, 40, () => ({ after: { a: you }, ride: true }), (s, B) => gap(B, you) <= RULES.reach) != null); assert.equal(B.k, "walk"); });
+
 test("in its car it goes round buildings, not through them, and gets away from someone slower", () => {
   const boxes = [[-30, 30, 30, 50], [-80, -40, -60, 40], [60, -80, 80, 10]], W = town(boxes, [{ x: 6, z: 0, h: 0 }]), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, k: 1, rnd: dice(8) }), you = { k: "car", x: 0, y: 0, z: 120 };
   const s = go(W, B, 40, () => ({ after: { a: you }, ride: true }), (s, B) => { if (riding(B.k)) { W.cars[0].taken = true; assert.ok(!W.hits(B.x, B.z, 0.9), `${B.x}, ${B.z}`); } return riding(B.k) && gap(B, { ...you, h: 0 }) <= RULES.reach; }); assert.ok(s != null && s < 25, `${s}`);
