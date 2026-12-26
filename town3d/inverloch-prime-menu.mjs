@@ -11,14 +11,21 @@ export const CHECKED = "26 December 2026";
 export const VIDEO = { src: "prime/inverloch-prime.mp4?v=1", poster: "prime/inverloch-prime.webp?v=1", long: "2 minutes" };
 
 // ---- the first sign. at: where it waits if nobody's moved it, [x, z, the way it faces]; ride: what it's called among the town's rides, which say where it is now;
-// from: which way off it you stand (radians, from the way it faces, or from north if `fixed`), and how far
+// from: which way off it you stand (radians, from the way it faces, or from north if `fixed`), and how far. wild: an animal you can be (INV_ANIMALS in app.html), which says where to stand itself;
+// must: it's a ride that can be missing, so there's no use standing where it would have been
 export const FUN = [
   { id: "plane", n: "Fly the plane", t: "At the old airfield, with plenty of room to take off.", ride: /plane$/i, at: [668, -2703.5, -1.5708], from: -.62, off: 8.6, pitch: -.06, told: "Here's the plane. Get in when you're ready." },
   { id: "helicopter", n: "Fly the helicopter", t: "On the grass behind The Hub. No runway needed.", ride: /helicopter$/i, at: [-261, -475.5, 1.75], from: -.62, off: 8.6, pitch: -.06, told: "Here's the helicopter. Get in when you're ready." },
   { id: "drone", n: "Fly the drone", t: "The remote's on the lawn out the front of The Hub.", at: [-189.9, -371.3, .35], from: Math.atan2(2.1, 2.4), fixed: true, off: 3, pitch: -.34, told: "The remote's in front of you. Press Fly the drone." },
   { id: "pigeon", n: "Fly a pigeon", t: "At The Glade, by the Soundshell. Fly out over the inlet.", ride: /pigeon$/i, at: [22, -206, 2.3], from: Math.atan2(2.4, -2.7), fixed: true, off: 3.6, pitch: -.25, told: "There's the pigeon. Press Be the pigeon." },
+  { id: "seagull", n: "Fly a seagull", t: "On the sand at the surf beach. Walk it about, or hold Flap to fly.", ride: /seagull$/i, wild: true, pitch: -.3, told: "There's the seagull. Press Be the seagull." },
+  { id: "sports-bike", n: "Ride the red sports bike", t: "On the lawn by The Hub. It's the quickest of the three bikes.", ride: /sports bike$/i, must: true, at: [-227.6, -375.3, .2], from: .85, off: 3.8, pitch: -.2, told: "Here's the sports bike. Get on when you're ready." },
+  { id: "cruiser", n: "Ride the blue cruiser", t: "At the kerb outside Thirsty Camel. Low, loud and the easiest to ride.", ride: /cruiser$/i, must: true, at: [-125.9, -337.7, 3.8], from: .85, off: 3.8, pitch: -.2, told: "Here's the cruiser. Get on when you're ready." },
+  { id: "trail-bike", n: "Ride the yellow trail bike", t: "In the surf beach car park. The one for the sand, and for big wheelies.", ride: /trail bike$/i, must: true, at: [-2433.5, 1025.5, -3.06], from: .75, off: 3.8, pitch: -.2, told: "Here's the trail bike. Get on when you're ready." },
   { id: "qantassaurus", n: "Meet the Qantassaurus", t: "At the Environment Centre. Call him and he'll follow you.", pet: true, at: [-73.5, -277, 2.2], from: 0, off: 4, pitch: -.12, told: "Press Follow me and he'll come with you." },
   { id: "possum", silly: true, n: "Control a possum", t: "In Norman Road. Climb the trees and run over the roofs.", ride: /possum$/i, at: [-1592, 377, -2.54], from: Math.PI / 4, fixed: true, off: 4.2, pitch: -.16, told: "There's the possum. Press Be the possum." },
+  { id: "kangaroo", silly: true, n: "Be a kangaroo", t: "On the grass at The Glade. Its big jump clears a car.", ride: /kangaroo$/i, wild: true, pitch: -.12, told: "There's the kangaroo. Press Be the kangaroo." },
+  { id: "dolphin", silly: true, n: "Be a dolphin", t: "Off the end of the fishing jetty. It's fast, and it leaps right out.", ride: /dolphin$/i, wild: true, pitch: -.2, told: "There's the dolphin. Press Be the dolphin." },
   { id: "race", silly: true, n: "Race around Inverloch with your friends", t: "One lap of town. Ash starts it, and you can invite people first.", go: T => T.race?.fromJump ? (T.race.fromJump(), true) : false },
   { id: "trex", silly: true, n: "Fight a T-rex", t: "You're in the potato hotrod by The Hub. Start when you're ready.", go: T => T.car?.bossGo?.() !== false && !!T.car?.bossGo },
 ];
@@ -57,10 +64,14 @@ export const place = (p, spots = []) => { const L = p.land && LANDMARKS.find(q =
 
 // ---- where to stand beside something: so far off it, on the side asked for, or the next clear spot round if there's something in the way. [x, z, the way you face]
 export const beside = (p, off, a, solid = () => false) => { for (const d of [0, .4, -.4, .8, -.8, 1.3, -1.3, 1.9, -1.9, 2.6, -2.6, 3.1]) { const x = p.x + Math.sin(a + d) * off, z = p.z + Math.cos(a + d) * off; if (!solid(x, z)) return [x, z, Math.atan2(x - p.x, z - p.z)]; } return [p.x + Math.sin(a) * off, p.z + Math.cos(a) * off, a]; };
-const now = (T, f) => { if (f.pet && T.qanty?.pet) return T.qanty.pet; if (f.ride) try { for (const [q, p] of T.car?.ridesNow?.() || []) if (!q.gold && f.ride.test(q.name || "")) return p; } catch {} return { x: f.at[0], z: f.at[1], h: f.at[2] }; };
+const ride = (T, f) => { try { for (const [q, p] of T.car?.ridesNow?.() || []) if (!q.gold && f.ride.test(q.name || "")) return [q, p]; } catch {} return null; };
+// (an animal goes home first, as it does for Go to, if somebody's left it somewhere. null: it isn't about, as somebody else is being it or it's switched off)
+const now = (T, f) => { if (f.pet && T.qanty?.pet) return T.qanty.pet; const on = f.ride && ride(T, f); if (f.wild) { if (!on) return null; T.car.bring?.(on[0]); const q = on[0], p = ride(T, f)?.[1]; return p && Math.hypot(p.x - q.x, p.z - q.z) < 25 ? q : null; } return on ? on[1] : f.must ? null : { x: f.at[0], z: f.at[1], h: f.at[2] }; };
+// something else to get into that's nearer to (x, z) than the ride you came for, which is `off` away at p: it would be that one's button that came up (the trail bike's parked between two cars)
+const nearer = (T, p, x, z, off) => { const close = q => Math.hypot(q.x - x, q.z - z) < off + .4; try { const c = T.model?.nearestCar?.(x, z, off + 2); return !!c && close(c) || [...(T.car?.ridesNow?.() || [])].some(([, q]) => (q.x !== p.x || q.z !== p.z) && close(q)); } catch { return false; } };
 // off to one of the fun things. True if you went. (busy: what you're in the middle of, if you can't)
 export const busy = T => T.race?.active?.() ? "Finish your race first." : T.tag?.active?.() ? "You're playing Escape Artist. Finish that first." : "";
-export function toFun(T, f, fly) { if (busy(T)) return false; const F = fly?.(); if (F) { F.goTo = null; F.faceTo = null; F.home = null; } if (f.go) return f.go(T); const p = now(T, f), solid = (x, z) => !!(T.invStatic?.depth(x, z, 0, 0, .5) || T.model?.solidAt?.(x, z)); T.standAt(...beside(p, f.off, f.fixed ? f.from : (p.h || 0) + f.from, solid), f.pitch); return true; }
+export function toFun(T, f, fly) { if (busy(T)) return false; const F = fly?.(); if (F) { F.goTo = null; F.faceTo = null; F.home = null; } if (f.go) return f.go(T); const p = now(T, f); if (!p) return false; if (f.wild) { T.standAt(p.stand.x, p.stand.z, p.stand.yaw, f.pitch); return true; } const solid = (x, z) => !!(T.invStatic?.depth(x, z, 0, 0, .5) || T.model?.solidAt?.(x, z) || (f.must && nearer(T, p, x, z, f.off))); T.standAt(...beside(p, f.off, f.fixed ? f.from : (p.h || 0) + f.from, solid), f.pitch); return true; }
 
 // ---- the button tour: each step flashes a real button and says what it does. `at`: what to flash; `key`: its key on a computer; `panel`: the Go to box is open for it
 const see = e => e && !e.hidden && e.getClientRects().length ? e : null, by = id => see(document.getElementById(id)), how = k => see(document.querySelector(`.bs-gps-box [data-how="${k}"]`));
