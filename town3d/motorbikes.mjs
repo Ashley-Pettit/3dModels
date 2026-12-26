@@ -110,11 +110,12 @@ export const KINDS = {
   s: { id: "s", name: "sports bike", front: [.7, .3], rear: [-.7, .315], head: [0, .84, .43], rake: .42, hip: [.095, .925, -.29], knee: [.215, .82, .1], foot: [.178, .425, -.13], neck: [0, 1.32, .14], grip: [.29, .855, .385], tuck: .16,
     // how it goes, next to a car: how fast, how hard it pulls, how sharply it turns, how far it'll lean, and how far up its front wheel comes on Boost. `note` is its engine's (townSound: how low it
     // ticks over, how far it climbs, and for a thumper how many beats to a turn and how deep). `spin`: how far a wheel may turn in one go, or its spokes look to run backwards
-    go: 1.3, pull: 1.35, turn: 1.15, lean: .84, wheelie: .34, note: [58, 250, 0, 0], spin: .5, paint: "#d3202a", helmet: "#d3202a", jacket: "#202228", trim: "#d3202a" },
+    // (all three go and pull about a quarter less than they did: Ash, 26 December 2026, "The motorbikes are a bit fast". This one's flat out where a car is, and the others are behind it)
+    go: 1, pull: 1.05, turn: 1.15, lean: .84, wheelie: .34, note: [58, 250, 0, 0], spin: .5, paint: "#d3202a", helmet: "#d3202a", jacket: "#202228", trim: "#d3202a" },
   c: { id: "c", name: "cruiser", front: [.83, .335], rear: [-.79, .33], head: [0, .88, .46], rake: .56, hip: [.1, .8, -.27], knee: [.265, .815, .16], foot: [.29, .415, .4], neck: [0, 1.32, -.2], grip: [.41, 1.055, .13], tuck: -.02,
-    go: 1.1, pull: 1.1, turn: 1, lean: .7, wheelie: .12, note: [27, 92, .16, .6], spin: .13, paint: "#1c2a4a", helmet: "#121316", jacket: "#33261d", trim: "#8a5a34" },
+    go: .85, pull: .85, turn: 1, lean: .7, wheelie: .12, note: [27, 92, .16, .6], spin: .13, paint: "#1c2a4a", helmet: "#121316", jacket: "#33261d", trim: "#8a5a34" },
   t: { id: "t", name: "trail bike", front: [.76, .35], rear: [-.69, .335], head: [0, .98, .42], rake: .48, hip: [.09, 1.03, -.2], knee: [.215, .9, .18], foot: [.2, .47, -.02], neck: [0, 1.58, .02], grip: [.38, 1.205, .25], tuck: .06,
-    go: 1, pull: 1.3, turn: 1.35, lean: .8, wheelie: .5, note: [44, 175, .14, .36], spin: .13, paint: "#f2b705", helmet: "#f2f3f1", jacket: "#1f3f8f", trim: "#f2b705" } };
+    go: .77, pull: 1, turn: 1.35, lean: .8, wheelie: .5, note: [44, 175, .14, .36], spin: .13, paint: "#f2b705", helmet: "#f2f3f1", jacket: "#1f3f8f", trim: "#f2b705" } };
 const DRAW = {
   // low bars, a full fairing, a tail up in the air
   s(d, s, f, K) { const RED = lin(K.paint), GOLD = lin("#c79a3a"), SMOKE = lin("#1a242e");
