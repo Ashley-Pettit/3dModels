@@ -2547,7 +2547,7 @@ Now all of that road's paint is drawn by the page, from `MOO_BEAU_MARKS`, and th
 
 Not done: the line along the parking lane (the model's road is narrower than the real one there, and parked cars would stand on it); the curved dashes that guide a turn through a junction, and the words and coloured
 patches on the road (50, school zone), anywhere but Durack Street (below); stop lines on Evans Road's own approaches (several one way pieces side by side). The beta page still has the old paint. Ipswich Road's gaps are made the same way
-as this road's were, so they probably have the same scraps of give way line: not looked at.
+as this road's were, so they probably have the same scraps of give way line: not looked at. (They did. Gone since 26 December 2026, when the page took over that road's paint too.)
 
 ### Durack Street's lines, from this year's photographs (24 December 2026)
 
@@ -2755,7 +2755,7 @@ Ash: "Spot check for mistakes through the app with paths, roads, trees, houses. 
   minutes before a browser sees it.
 - **Seen and not changed:** Evans Road has no centre line where it was looked at; Fairfield Road's two carriageways have no island
   between them; Ipswich Road's median is a plain strip of lawn with no turn lanes painted. Each is a road to do properly from the
-  aerial photograph, as Beaudesert Road was.
+  aerial photograph, as Beaudesert Road was. (Ipswich Road was done on 26 December 2026: see "Ipswich Road through the Magic Mile" below.)
 
 ## Moorooka's shops checked against Google Maps again (22 November 2026)
 
@@ -7792,3 +7792,37 @@ bay of the brick house, because the model has another house standing there.
 - **Guessed:** the backs and roofs, the car park's south end, the greens' numbers other than 4 and 9, and the south half of the south-west green. **Left out:** the phone number, the drink's name on the umbrellas, the trucks next door.
 - **The estate leaves the lot alone:** its `PAINT` has a `.` over it, so `groundPlan()` is empty there. `invWonthaggiArcade` in `app.html` is still there, and is drawn only if the list doesn't have `lucky`.
 - About 12,400 triangles (9,800 on a phone), with no new draws, so the list's limit went from 358,000 to 371,000. `tools/test-inverloch-lucky13.mjs` drives in, walks to the door and goes round the greens.
+
+## Moorooka: Ipswich Road through the Magic Mile, where it is (26 December 2026)
+
+1.4 km, from Moorooka Station to Beaudesert Road. It was the map's two carriageways, each one width all the way, with a strip of bright lawn halfway between them. Set beside an aerial photograph straightened along the road:
+
+- **The south-east side was up to 8 m too wide** between Forest Street and Gow Street: asphalt over the whole verge and its street trees. The town's own bus stop at Lyon Street, which is where Translink says, stood in the middle of the
+  road, and people waited on the median.
+- **The median isn't grass.** It's dark bitumen between concrete kerbs, 1 to 3.5 m wide, and runs straight past Chaucer, Hansen, Lyon, Helles and Gaba Tepe Streets, where it was open.
+- **No turn lanes, arrows, stop lines, crossings or lights,** and none of the red patches, edged in yellow, in the mouths of the side streets.
+
+All of it is in now, from `tools/ground/ipswich_road/`:
+
+- **`real.py` has the real road,** as (metres along, metres across) from the line in `common.py`: kerbs, lane lines, islands, paint, side streets, driveways, trees, lights. `strips.py` straightens the photograph along that line and draws all
+  of it back on top, to read it and to check it. **Where** each thing is comes from Queensland's 10 cm photograph of 2022, the only one squared up well enough to measure (Esri's satellite picture is 1 to 2 m out here). **What's there** was
+  checked against Esri's of 17 November 2025 (the same lanes, arrows, islands and red patches) and Street View of August and September 2026 (the median, the yellow line, the grass and the trees). No picture is in the repo.
+- **`design.py` turns it into the model's streets.** A street has one width from end to end and its cars keep 1.7 m either side of its line, so each piece has the real lane line for its line and the width that suits its kerb best: the lanes
+  are within 0.4 m of the real ones and the kerbs within 0.9 m (they were up to 8.7 m out). **No carriageway of two lanes can be under 7.5 m:** `townLaneOf` in `app.html` counts it as one, and its cars drive down the lane line.
+- **`streets.py`** puts those in `town.json`, runs the side streets on to meet them, and lays the ground: asphalt between the kerbs, and what was road and isn't is grass, or paved where the real verge is. It runs once, on a town that hasn't had it.
+  The south-east side has a new piece, at the end of the list, as the kerb steps back 2 m by the entrance at station 290. The link across the middle at Chaucer Street is a single point now: the island's in the way.
+- **`kerbs.py` works out the kerbs the model will draw** (`x1` and `anJoin`, in Python: it puts all 22 corners along here where the model had them, to 5 cm), so the ground and the red patches are cut to them. A corner's 5 m, or tighter
+  where a kerb stops closer to it than that. **One place in `kerbOff` anywhere round a corner and the model leaves the whole corner's kerb out**, and asphalt behind a kerb at a side street's mouth is that street's, not a driveway, so those
+  aren't put in. Where two kerbs ran right up to each other and left a square gap, one is stopped a step short so there's room for the round (`stops`). All 34 corners have a kerb now.
+- **`things.py`** has the street trees (at the end of the list), and can be run again. **`emit.py`** writes `MOO_IPS` into `app.html`, and its islands into the beta, which shares the map.
+- **`medians()` in `townBowls` draws it** with Beaudesert Road's: kind 18 is a bitumen island, `reds` the red patches, 2 cm under the lines that cross them, and `lights` the traffic lights. The model leaves its own paint off (`anNoPaint`).
+- **What it costs:** nothing more to download but about 18 KB in the page, and no more to draw: 5 more draws in a view at most, and between 1% less and 1% more triangles.
+
+To change the paint: `real.py`, then `emit.py app.html beta/app.html`. To change a kerb: put `town.json` and `surface/` back as they were before this, run `streets.py --write` and `things.py --write`, then the list under "After any change
+to `surface/`".
+
+`tools/test-inverloch-moorooka-ipswich.mjs` checks that the pieces join, that a car in any lane keeps a metre and more off the islands, that no street crosses one, that the beta has the same ones, and that there's a kerb round
+every corner with a red patch, which stops at it.
+
+Not done: Lucy Street's slip lane and its little island; the slip lane into Gow Street; the words on the road (A7, Ipswich Rd); the overhead signs; the medians past either end. Traffic doesn't stop at the lights (nor at Beaudesert Road's).
+The trees are where they are to a few metres, and which are poincianas is a guess from Street View.
