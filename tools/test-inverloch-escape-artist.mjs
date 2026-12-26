@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { RULES, boxes, chainOf, fmt, gap, met, newGame, riding, standings } from "../town3d/escape-artist.mjs";
+import * as MOTO from "../town3d/motorbikes.mjs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), near = (a, b, e = 0.02) => assert.ok(Math.abs(a - b) <= e, `${a} is about ${b}`);
 const at = (k, x, z = 0, h = 0, y = 0) => ({ k, x, y, z, h });
@@ -23,7 +24,11 @@ test("ramming a car or a plane counts, whichever end of it you hit", () => {
 test("the wing's out to the side and the tail's behind: a corner of the box round a plane isn't the plane", () => { assert.ok(gap(at("walk", 4.5, -4), at("plane", 0)) > 1.5); assert.ok(gap(at("walk", 0.5, -4), at("plane", 0)) < 1); });
 
 test("every ride the other players can see has a size, and anyone on foot is a person whatever they're wearing", () => {
-  const kinds = app.match(/const RIDEK = new Set\((\[[^\]]*\])\)/); assert.ok(kinds); for (const k of JSON.parse(kinds[1])) assert.ok(riding(k), k); for (const k of ["walk", "walk~abc", "builder", "chef~x", "sesp", "ghost", ""]) assert.ok(!riding(k), k); assert.notEqual(boxes("ses~bl"), boxes("ses~l")); });
+  const kinds = app.match(/const RIDEK = new Set\((\[[^\]]*\])\)/); assert.ok(kinds); for (const k of JSON.parse(kinds[1])) assert.ok(riding(k), k); for (const k of ["walk", "walk~abc", "builder", "chef~x", "sesp", "ghost", ""]) assert.ok(!riding(k), k); assert.notEqual(boxes("ses~bl"), boxes("ses~l")); assert.notEqual(boxes("moto~sw"), boxes("moto~s")); });
+
+test("a motorbike, and the jet ski it turns into, are as big as they're drawn with someone on", () => { for (const k of ["s", "c", "t"]) for (const wet of [false, true]) { const [[w, back, front, , top]] = boxes(`moto~${k}${wet ? "w" : ""}`), L = [...MOTO.riding(k), ...(wet ? MOTO.ski(k) : [])], at = MOTO.pose(k, MOTO.ID, { wet }), big = [0, 0, 0, 0];
+  L.forEach((p, i) => { const M = at[i] || MOTO.ID; if (!M[0] && !M[5] && !M[10]) return; for (let j = 0; j < p.positions.length; j += 3) { const [x, y, z] = MOTO.at(M, p.positions.slice(j, j + 3)); big[0] = Math.max(big[0], Math.abs(x)); big[1] = Math.min(big[1], z); big[2] = Math.max(big[2], z); big[3] = Math.max(big[3], y); } });
+  near(w, big[0], 0.12); near(back, big[1], 0.2); near(front, big[2], 0.21); near(top, big[3], 0.25); } });
 
 test("going right through someone between two frames is a catch", () => {
   const a0 = at("car", 0, -6), a1 = at("car", 0, 6), q = at("walk", 1.5, 0); assert.ok(met(a0, a1, q, q)); assert.ok(!met(at("car", 0, -6), at("car", 0, -4), q, q)); assert.ok(!met(at("walk", 0, 0), at("walk", 0, 90), at("walk", 0.2, 40), at("walk", 0.2, 40))); });  // (90 m in a frame is a jump, not a run)

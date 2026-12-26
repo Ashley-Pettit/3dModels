@@ -7545,6 +7545,58 @@ them had their decks out on the asphalt. What's there is a caravan park. `inverl
 - **On a phone** the hedges leave out the low bushes along their feet. Seven of the fifteen cars that were there are in: every parked car is drawn wherever you are in the town, so they aren't free.
 - `tools/test-inverloch-racv-vans.mjs` checks that nothing's on the road, the path or anything else, and that no two surfaces share a spot.
 
+## Inverloch: motorbikes to ride (26 December 2026)
+
+Ash: "Add motorbikes that I can ride". There are three: a red sports bike on the lawn by The Hub, a blue cruiser at the kerb outside Thirsty Camel, by the pub, and a yellow trail bike in the surf beach car park. They're nobody's real bikes: no make is copied, and where
+they stand is made up.
+
+- **`motorbikes.mjs`** draws them and works out how they move. `KINDS` at the top of the bikes says how each one goes, next to a car: top speed, pull, turning, how far it leans, how far its front wheel comes up, and its engine's note.
+- **To the rest of the app a motorbike's a car** with `moto` set to `s`, `c` or `t`, so walls, traffic, Boost, the handbrake, Go to and getting off all come from `townCar`. What's its own: it's 0.84 by 2.16 m (`townTrafficBodies.moto`), it leans into a bend by how hard
+  the bend pushes, and Boost from slow lifts its front wheel. Boost it off the beach and it's a jet ski, as the cars are boats.
+- **To stand one in Moorooka or Logan,** add a line with `moto` to that town's `cars` in `TOWN_RIDES`. Nothing else is needed, and a town with none doesn't load the file.
+- **Other players** see the bike, its lean and its front wheel up, and a rider with their own colour on their jacket. It's sent as `moto~s` (`moto~sw` on water). Someone whose copy of the app is older sees them on foot. It takes one: nobody can hop on behind.
+- **What it costs:** a parked one is 2 draws and 10,000 to 15,000 triangles, one with a rider 9 draws and 14,000 to 19,000. The file's 53 KB (19 KB sent), loaded behind the loading screen with the others.
+- **The sticks:** no new listener, timer or fetch. The rider, the moving pieces and the jet ski are all made as you press "Get on", once for each bike, and put away, not thrown out, as you get off: nothing's made while you ride.
+  **Not tried on Ash's iPhone yet.** If a stick drops only while riding one, take the three lines out of `TOWN_RIDES.inv.cars`: then none of it runs.
+- `tools/test-inverloch-motorbikes.mjs` checks both tyres and the stand are on the ground, nothing's in the same place as anything else, the rider's hands stay on the bars whatever it's doing, and that it leans, lifts and steers the right way.
+
+## Inverloch: no green lines across the roads (26 December 2026)
+
+Ash had asked for these to go twice on 23 December ("fix random white lines", "Some roads so not fully connect not green line"), and the lawns of the 26th brought some of them back: they were painted over the asphalt
+that `under_streets.py` puts in the ground pictures under the streets. Going round every junction turned up others that had been there all along.
+
+- **The asphalt under the streets is back**, and it's under the rounded corners now too, to 35 cm from the edge (it stopped 80 cm short, and left the corners out). `lawn_seams.py` puts it back itself after painting. The list of
+  pictures says which ones it was last run on (`under`), and `tools/test-inverloch-under-streets.mjs` fails if anything has painted them since.
+- **Corner pieces next to each other overlap.** At seven places, five of them the ways into a roundabout, they stopped 2 to 5 cm short of one another: a bright green curve across the road, as at Ullathornes Road's
+  roundabout. `kerbs.py` runs each 30 cm into the next.
+- **A corner's edge goes up and down with its street** (`cornerParts` in `inverloch-kerbs.mjs`), wherever that's more than 2 cm. It ran straight from one end to the other, up to 10 cm over the street or under it. The black line in
+  the mouth of Goroke Street was a splinter of a corner standing nearly on end: corners are lit as if they were flat now, and drawn from above only.
+- **A strip stands in each join between two streets with a step in it,** or between a street and its own rounded mouth. They rarely come to one height where they meet: a lane is 10 cm lower than Surf Parade. That's `apply_seams` in `tools/lidar/model_lidar.py`, for steps over
+  2.5 cm. The strips are lit as the road is, and drawn from the lower side only.
+- **What it costs:** one more draw and about 4,600 triangles for the whole town (under half a percent of what a phone draws there), and the pictures are 0.4 MB more in all.
+
+## Inverloch: the bowls club level on a phone too (26 December 2026)
+
+A phone (Medium and Low) keeps every second spot of `height.png`, 20 m apart, and High keeps every one. `club_land.py` had levelled the bowls club at 10 m, so on a computer it was right, and on a phone lawn stood up to 52 cm over the
+corner of the west green, the paths and the shelters' floors: a fifth of the place. It's a finer level piece now, the same on both, as the tennis courts and The Inlet's front are (the fourth of `SITES` in
+`tools/ground/inverloch/court_level.py`, model `?v=56`).
+
+- **Levelling land in `height.png` isn't enough by itself.** Anything laid at a height of its own needs a piece in `SITES` as well, or a phone shows the lawn through it. Look at it on Medium before calling it done.
+- **`tools/inverloch/land.mjs`** has the land as the model does, on High and on Medium, for a test to ask: `LANDS.Medium(x, z)`. `tools/test-inverloch-bowls-land.mjs` uses it, and it agrees with the running town to the millimetre.
+
+## Inverloch: the homes in the village off Ullathornes Road (26 December 2026)
+
+The town's list of buildings is older than the village on Julia, Belinda and Nadia Streets. It had seven of what stood there before, a dozen of the village's 49 homes, and one of those out in the corner of Nadia Street with its
+verandah over the road. They're all in now, where they are.
+
+- **`tools/inverloch/village_homes.py`** holds them, measured off the satellite picture beside the town's own streets (which agree with it to 30 cm), and puts them in `town.json` (`houses`), their drives in `inverloch-driveways.json`
+  (`village`), and the 35 trees that stood on their spots in a line of `app.html`. Two homes under one roof are one. Running it again changes nothing. No picture is in the repo.
+- **Guessed:** the colour of the walls, where a drive meets the house, and that they're all single storey.
+- **The list's order matters.** The model throws its dice for a house (its door, its windows' lights, whether it has a verandah) by its number in the list. So the eleven old ones there were used again and the rest went on the end:
+  nobody else's house changed. A home with no room for a verandah was given a number that doesn't get one (`porch`, which is the model's own dice).
+- The town draws those streets a metre wider than they are, and some of the homes stand right on them, so a wall that was within 1.3 m of a street comes in that far.
+- **What it costs:** 38 more houses in the town's 6,346, and 41 drives, all in pieces that are there already, so no new draws. A phone standing in the village draws about 1% more, and nothing more anywhere else.
+
 ## Inverloch: Escape Artist (26 December 2026)
 
 Ash: "Setup escape artist, one player is the escape artist and must not be touched by another player. Favour attacker 1m. Players can use vehicles but not free mode. Add handicaps. If I touch the escape artist, I am now the escape
@@ -7555,7 +7607,7 @@ artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person
 - **Starting one:** Go to, Escape Artist. Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
   thumb on a stick, in a race or in a T-rex fight. Everyone's put where the host is, on foot, and one of them, picked by chance, gets five seconds' start.
 - **A catch** is decided on the screen of whoever does the touching, where the other one is drawn up to 0.75 s behind, and it counts from 1 m away, edge to edge: that's the attacker favoured. `SIZE` is how big everything is, measured off what
-  townPeers draws, a plane's wings and body on their own. It looks at every 40 cm of the way between frames, so nobody's gone through on a slow phone. Players' cars don't bump each other in Explore: they go through, and this is what makes it count.
+  townPeers draws, a plane's wings and body on their own, and a motorbike and its jet ski. (Something new to ride needs its size there: a test says so if it's missing.) It looks at every 40 cm of the way between frames, so nobody's gone through on a slow phone. Players' cars don't bump each other in Explore: they go through, and this is what makes it count.
 - **Stunned** is `F.numbTil`, a time: until it, the stick and the keys don't reach your legs (`bsFlyTick`) or what you're in (`numb` in `townCar`), and there's no getting in or out. **The sticks themselves aren't touched**, so a thumb held right
   through walks you off the moment it's over, and as it's a time it can't be left on. A car spins to a stop, and a plane rolls right over and flies on (`C.knock`).
 - **Handicaps** are 0 to 8, as in the race, 5% slower a step: `F.tagK` on foot, and the race's own (`raceRide`) in anything. `C.hcK` reaches the helicopter, the pigeon and the animals now too.
