@@ -21093,7 +21093,8 @@ const handle = async (m, post) => {
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
-    const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the games, the skaters, the scouts' fire: heard near each)
+    const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
+      : cfg.place === "moo" ? import(new URL("moorooka-town-sound.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;  // (and the trains, the workshops, the crossings and the birds: Ash, 27 December 2026)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
     const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=a2693b2e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -27960,6 +27961,7 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["Name tags are never cut in half", "A place's name used to be sliced through when it got near the buttons along the top, or the sticks on a phone, and half of it hung in the sky. Now it goes away whole, and comes back whole. Look slowly up and down here and watch the Moorooka Mosque tag over the road", 176.5, -168, 3.12, 0.05],
+    ["Moorooka has sounds", "Quiet ones, only when you're near. Here at Rocklea Station it's the trains: the rumble, the wheels over the joints and the doors. Rattle guns in the workshops, the button at a crossing, cups at the caf\u00e9s, a digger at the station works, lorikeets, magpies and crows, cicadas in Toohey Forest, and a curlew at night. Settings, Time and graphics, Town sounds turns them off", -1190.2, 1105, -2.13, 0],
     ["Be the bin chicken", "A white ibis by the bins at Luxworth Place. Walk up and press Be the ibis. Push the stick to walk or run, hold Flap to take off, let go to glide, and there's a Honk button. It's in Go to", -187.4, -290.4, -2.356, -0.3],
     ["Be the brush turkey", "By its mound in the community garden at Koala Park. It runs, it can flap up to a roof, and hold Dig and it rakes the dirt out behind it. It's in Go to", 244.4, -452.7, -0.748, -0.3],
     ["A koala up a gum", "In Toohey Forest, by the picnic ground: look up the trunk. This one's always there, and two more are up gums somewhere else each day, sometimes by Koala Road", 1479.4, 186.6, 2.96, 0.25],
@@ -65354,7 +65356,7 @@ float anNoise(vec2 p) {
       return section;
     };
     const soundSection = () => { const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Sound"));
-      for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls when you're near the water."], ["Town sounds", T.heard, "The footy, the netball, the skate park and a few other places, quietly, when you're near them."]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(el("span", "", name), el("i"));
+      for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls when you're near the water."], ["Town sounds", T.heard, place === "moo" ? "Trains, workshops, crossings, cafés and the birds, quietly, when you're near them." : "The footy, the netball, the skate park and a few other places, quietly, when you're near them."]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(el("span", "", name), el("i"));
         toggle.onclick = () => { heard.set(!heard.on); toggle.setAttribute("aria-checked", String(heard.on)); }; section.append(toggle, el("p", "", text)); }
       return section; };
     const meOpen = new Set(["you"]);
@@ -77187,7 +77189,7 @@ float anNoise(vec2 p) {
           const mb = document.createElement("b"); mb.className = "bs-upmob"; mb.textContent = `${ic} ${UP_MOB[u[0]] || u[1]}`;
           upChip.append(b, sh, mb); } }
       if (upChip.hidden === !!u) upChip.hidden = !u; };
-    const R = townPerkRide(rideSettings()), GOLD = 1 + R.gold / 100, VREV = 6.05, LIFT = R.planeLift / 3.6, CRUISE = Math.max(R.planeTop, R.planeLift * 1.4) / 3.6, JET = Math.max(R.planeBoostTop, R.planeTop) / 3.6, canBoost = P => !P.heli && (P.gold || !!R.planeBoost), touch = matchMedia("(pointer: coarse)").matches, snd = townSound(T.cfg?.place === "inv"); T.snd = snd;
+    const R = townPerkRide(rideSettings()), GOLD = 1 + R.gold / 100, VREV = 6.05, LIFT = R.planeLift / 3.6, CRUISE = Math.max(R.planeTop, R.planeLift * 1.4) / 3.6, JET = Math.max(R.planeBoostTop, R.planeTop) / 3.6, canBoost = P => !P.heli && (P.gold || !!R.planeBoost), touch = matchMedia("(pointer: coarse)").matches, snd = townSound(T.cfg?.place === "inv" || T.cfg?.place === "moo"); T.snd = snd;
     snd.level(R.volume / 100); if (touch) snd.prepare();
     let veh = null, car = null, last = null, off = null, camYaw = 0, idle = 0, camSet = 0, at = 0, charge = 1, spent = false, auto = null, autoMark = null, want = null;  // (auto: the car driving itself; want: the car a click on the map picked)
     // whether something fits there: points along and across it (metres from its middle) clear of buildings, and out of deep water
