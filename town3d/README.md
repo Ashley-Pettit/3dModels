@@ -7732,3 +7732,15 @@ Rod sent 289 photos on 26 December 2026, a set for each place. These are the one
   more than one of these places uses (tables, the timber seat, a solar light, boards with gaps between).
 - **Guessed:** the heights of the posts, what's under the deck, the south side's mooring posts, and what the small notices say (grey lines). Left out: every camera and its sign, the ads on the bins, and the people.
 - `tools/test-inverloch-foreshore.mjs` walks out along the jetty and through behind the toilets' screen, and checks that nothing stands in the land, on a path or on the road.
+
+## Inverloch: the kindergarten (26 December 2026)
+
+Inverloch Kindergarten, 2 Edgar Street, was one plain house. `inverloch-kinder.mjs` is one more place on Rod's list, from nineteen photos he took that day (not in the repo). It faces A'Beckett Street.
+
+- **Sizes.** Six of the photos were lined up together, with the scale off the wall's blocks (20 cm a course) and the door. What shows from the street is good to about 15 cm, and the brick building, seen past trees and posts, to
+  about 40 cm. The bearings a phone writes in its photos were 10 to 24 degrees out here, so they weren't used.
+- **Guessed:** how far back both buildings go, their backs, and the roofs that can't be seen from the street. The playground behind isn't in any photo, so it isn't here.
+- **Left out:** the sponsors' names, the notices, and the artist's picture on the sign, which is a plain one of ours.
+- **Two floor levels,** as the land falls 1.4 m along the front: one for the green wing and the block wall, one for the brick building and its verandah.
+- **The old house** is one of the town's packed ones, so clearing the ground it stood on takes it out.
+- About 8,600 triangles (5,700 on a phone), and no new draws. `tools/test-inverloch-kinder.mjs` walks in at the gate, up the steps and down the ramp, on both of the town's lands.
