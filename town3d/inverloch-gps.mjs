@@ -18,7 +18,7 @@ export const PLACES = [
   p(WAR, "The war memorial", "The cenotaph, on the corner by the clock", -178, -380, "cenotaph anzac remembrance soldiers ww1 ww2 world war rose garden monument", { is: ["the war memorial"] }),
   p(WAR, "The Australian Military Heritage Walk", "The panels along the hall's back wall, by the car park", -237.5, -441.9, "war anzac gallipoli vietnam korea navy army air force raaf ww2 world war", { look: [-237.5, -441.9, -1.794] }),
   p(WAR, "The Rotary clock", "A'Beckett and Reilly Streets", -185, -354, "clock tower", { is: ["the clock"], look: [-183.5, -348.3, -.574] }),
-  p(WAR, "The Amazon shipwreck", "She ran ashore about here in December 1863. The wreck isn't in the model", -2888, 1236, "wreck ship 1863 history amazon"),
+  p(WAR, "The Amazon shipwreck", "On the surf beach, where she was driven ashore in December 1863", -2894.5, 1281.2, "wreck of the amazon sunken ship boat barque 1863 history", { look: [-2894.5, 1281.2, 2.51] }),
   p(WAR, "The dinosaur dig", "Park at The Caves and take the stairs to the beach", -4331, 2660, "flat rocks dinosaur dreaming fossils bones footprint"),
   p(WAR, "Meeting Place of Wise Men", "A seat by the boat ramp", 301, -150, "bench seat"),
   p(WAR, "Inverloch Cemetery", "Off Wonthaggi Road", -978, -1137, "graves graveyard"),

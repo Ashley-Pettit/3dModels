@@ -4,7 +4,7 @@
 //
 // Everything a place says is from the pages it lists, in our own words, checked on the day in CHECKED. The ones the town already has a sign by are the same words (inverloch-landmarks.mjs),
 // so there's one place to change them. No phone numbers.
-import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=6";
+import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=8";
 
 export const CHECKED = "26 December 2026";
 // the video about the town (15 MB). Nothing of it's fetched until Watch the video is pressed, and then it plays as it comes. (null: its button isn't there)
@@ -53,14 +53,14 @@ export const PLACES = [
   { id: "screw-creek", g: 2, n: "Screw Creek and Townsend Bluff", k: "A walk at the east end of town", at: [2050, -404, -1.7, -.05], t: ["It's a walk of about 1.8 km, or 40 minutes, through saltmarsh and mangroves, over this footbridge and up to a lookout.", "A letter from 1894 says the creek is named for the call of the wattlebird."], src: [["Visit Gippsland", "https://www.visitgippsland.com.au/products/screw-creek-nature-walk"], ["Bass Coast Post", "https://www.basscoastpost.com/bass-coast-prize/at-screw-creek"]] },
 
   { id: "surf-beach", g: 3, n: "The surf beach", k: "Surf Parade", at: [-2424, 1128, 3.05, -.04], t: ["The Inverloch surf life saving club started in 1956. Its clubhouse is the blue building behind the dune.", "The dune in front of it was rebuilt in 2026. The plan was for more than 4,500 truckloads of sand, and the Victorian Government calls it the state's largest dune reconstruction."], src: [["Marine and Coasts Victoria", "https://www.marineandcoasts.vic.gov.au/coastal-programs/cape-to-cape-resilience-project"], ["Premier of Victoria", "https://www.premier.vic.gov.au/cape-cape-resilience-plan-action"]] },
-  { id: "amazon", g: 3, land: "The wreck of the Amazon", at: [-2882.2, 1226.4, 2.659, -.03] },
+  { id: "amazon", g: 3, v: 2, land: "The wreck of the Amazon", at: [-2894.5, 1281.2, 2.51, -.06] },
   { id: "the-caves", g: 3, land: "The dinosaur dig", n: "The Caves", k: "Flat Rocks and the dinosaur dig", at: [-4296, 2846, 1.02, .08] },
   { id: "shack-bay", g: 3, n: "Shack Bay", k: "At the foot of the stairs, past Eagles Nest", at: [-6262, 3895, 2.0, .1], t: ["Shack Bay is in Bunurong Marine National Park, which covers 2,046 hectares. Parks Victoria says its rock platforms have the richest life between the tides in eastern Victoria.", "It's named after the holiday shacks that miners once had here.", "Hooded plovers breed on the sand from late August to March, so give them room."], src: [["Parks Victoria", "https://www.parks.vic.gov.au/places-to-see/parks/bunurong-marine-national-park"]] },
 
   { id: "airfield", g: 4, n: "The old airfield", k: "North of town", at: [690, -2690, 1.048, -.03], t: ["Inverloch's old airfield is still on the airport lists, with the code YIVE. It's a grass strip about 1,100 m long.", "The plane parked on it is yours to fly. Walk up and get in."], src: [["OurAirports", "https://ourairports.com/airports/YIVE/"]] },
 ];
 // a place whole: a landmark's words if it has them, and where the start card stands you if it's one of those (null: the town's own start)
-export const place = (p, spots = []) => { const L = p.land && LANDMARKS.find(q => q.n === p.land), s = p.start && spots.find(q => q[0] === p.start); return { g: 0, ...(L ? { n: L.n, k: L.k, t: L.t, src: L.src, on: READ } : {}), ...p, at: p.start ? s?.[2] ?? null : p.at, tile: s ? `start/${s[1]}.webp?v=1` : `prime/${p.id}.webp?v=${p.v || 1}` }; };
+export const place = (p, spots = []) => { const L = p.land && LANDMARKS.find(q => q.n === p.land), s = p.start && spots.find(q => q[0] === p.start); return { g: 0, ...(L ? { n: L.n, k: L.k, t: L.t, src: L.src, on: L.checked || READ } : {}), ...p, at: p.start ? s?.[2] ?? null : p.at, tile: s ? `start/${s[1]}.webp?v=1` : `prime/${p.id}.webp?v=${p.v || 1}` }; };
 
 // ---- where to stand beside something: so far off it, on the side asked for, or the next clear spot round if there's something in the way. [x, z, the way you face]
 export const beside = (p, off, a, solid = () => false) => { for (const d of [0, .4, -.4, .8, -.8, 1.3, -1.3, 1.9, -1.9, 2.6, -2.6, 3.1]) { const x = p.x + Math.sin(a + d) * off, z = p.z + Math.cos(a + d) * off; if (!solid(x, z)) return [x, z, Math.atan2(x - p.x, z - p.z)]; } return [p.x + Math.sin(a) * off, p.z + Math.cos(a) * off, a]; };

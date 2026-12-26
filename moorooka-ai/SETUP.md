@@ -52,6 +52,17 @@ Variables and Secrets). No code change or new publish is needed. Each question a
 The counts are kept in the Worker's memory, so they are best effort: Cloudflare can restart a Worker, which starts the
 counts again. That is why step 5's spend limit matters.
 
+## Class Compass uses the same key
+
+Class Compass, Ash's lesson planner (https://ashley-pettit.github.io/lessonideas/), writes its lessons with this Worker's Claude key (Ash, 27 December
+2026). So there's one key to look after, and it never leaves this Worker.
+
+- **How:** `ClassCompass` in `worker.src.js` passes a lesson on to Claude. It has no web address: only the `class-compass` Worker can call it, through a
+  service binding (its Settings > Bindings: `HEY_MOOROOKA`, service `hey-moorooka`, entrypoint `ClassCompass`).
+- **Cost:** Class Compass stops itself at US$0.30 a day. Both apps come out of the key's one monthly limit.
+- **If you take `ClassCompass` out, rename this Worker or delete the key,** Class Compass keeps going on Cloudflare's free AI. To check it:
+  https://class-compass.ashley-98e.workers.dev/health
+
 ## Turn Meet locals on (about 5 minutes, after the steps above)
 
 Meet locals is the noticeboard of neighbours keen to meet other locals. Until you do this the page says it isn't
