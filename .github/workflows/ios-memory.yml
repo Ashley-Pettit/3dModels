@@ -1,0 +1,45 @@
+name: What a town takes on an iPhone
+
+# Weighs one of the towns in Safari on an iPhone simulator, by Apple's own count, for each version named in tools/memory/ios/params.json (tools/memory/README.md, "On a simulated iPhone"). Runs when that file changes on a
+# claude/ios-memory-* branch, or by hand. It only reads the repo, keeps what it does on its own Mac and never touches the site.
+
+on:
+  push:
+    branches: ["claude/ios-memory-*"]
+    paths: ["tools/memory/ios/params.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weigh:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the versions to weigh
+        run: |
+          P=tools/memory/ios/params.json; L=""
+          for n in $(jq -r '.builds | keys_unsorted[]' $P); do ref=$(jq -r --arg n "$n" '.builds[$n]' $P); sha=$(git rev-parse "$ref"); git worktree add --force --detach "$RUNNER_TEMP/src-$n" "$sha" >/dev/null 2>&1
+            (cd "$RUNNER_TEMP/src-$n" && AN_COMMIT=$sha GITHUB_SHA=$sha python3 build.py "$RUNNER_TEMP/sites/$n/3dModels" | tail -1); echo "$n is $sha"; L="$L,$n"; done
+          echo "BUILDS=${L#,}" >> "$GITHUB_ENV"
+      - name: Start an iPhone
+        run: |
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; xcrun simctl list devices available | grep -i iphone | head -20
+          UDID=$(xcrun simctl list devices available -j | jq -r --arg m "$(jq -r '.phone // "iPhone 17"' tools/memory/ios/params.json)" '[.devices | to_entries[] | select(.key | test("iOS")) | .key as $k | .value[] | select(.name == $m) | . + {k: $k}] | sort_by(.k) | last | .udid')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -2; xcrun simctl list devices | grep "$UDID"
+          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/blank"; echo '<!doctype html><meta name=viewport content=width=device-width><h1>Ready</h1>' > "$RUNNER_TEMP/blank/index.html"; (cd "$RUNNER_TEMP/blank" && python3 -m http.server 8799 > "$RUNNER_TEMP/blank.log" 2>&1 &)
+          for i in $(seq 12); do perl -e 'alarm 120; exec @ARGV' xcrun simctl openurl "$UDID" http://localhost:8799/ && sleep 8 && grep -q 'GET / ' "$RUNNER_TEMP/blank.log" && break; echo "not yet ($i)"; uptime; sleep 10; done; sleep 20; uptime
+      - name: Weigh them
+        env: { OUT: "${{ runner.temp }}/out" }
+        run: P=tools/memory/ios/params.json; node tools/memory/ios/weigh.mjs "$RUNNER_TEMP/sites" "$(jq -r .town $P)" "$BUILDS" "$(jq -r .modes $P)" "$(jq -r .times $P)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: "${{ runner.temp }}/out", if-no-files-found: ignore }
