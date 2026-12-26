@@ -20,7 +20,7 @@ Two models, each separate from the weather's own scenes of the same place (which
 | `moorooka/town.json` | Streets, railway, every surveyed building with its roof height and colour, trees, cars, back fences |
 | `moorooka/detail/` | The ground at twice the sharpness, in 16 tiles. The model fetches the ones nearest the camera (not on the slowest devices) |
 | `moorooka/surface/` | What the ground is made of (lawn, asphalt, concrete) across the whole model, in 256 blocks of about 206 m (0.2 m detail), with `index.json` listing them and holding the car parks' painted lines. Fetched only close to the ground, four at a time, on devices that can draw it (see below) |
-| `moorooka/yards.bin` | What stands in the backyards: pools, clothes lines, sheds, trampolines, tanks, outdoor settings, bins, letterboxes, front fences, shrubs, the odd dog (about 25,000 things, 300 KB). Fetched once the model is up, not on the slowest devices; only the yards near the camera are built |
+| `moorooka/yards.bin` | What stands in the backyards: pools, clothes lines, sheds, trampolines, tanks, outdoor settings, bins (and where each set stands at the kerb on bin night), letterboxes, front fences, shrubs, the odd dog (about 27,000 things, 330 KB). Fetched once the model is up, not on the slowest devices; only the yards near the camera are built |
 | `moorooka/floods.json`, `moorooka/flood-1974.png`, `flood-2011.png`, `flood-2022.png`, `flood-aep1.png`, `flood-aep2.png`, `flood-aep5.png`, `flood-aep02.png` | Moorooka's floods: what they were, and each one's water levels. Fetched only when Flood is used |
 
 Nothing here is downloaded until someone opens a model. `build.py` copies this folder into the site.
@@ -7119,7 +7119,7 @@ was there twice, lays paving on the ground, and redraws three things. `tools/fli
 
 The ground pictures (`town3d/moorooka/surface/`) had bits left over from older footpaths, roads and driveways. `tools/moorooka/scraps.py` finds them by rule and takes them out: its top lists the kinds, and what it leaves. Most were at the kerb: the model turns its kerbs round a corner more tightly than the old road was drawn, so 315 of the 717 street corners had a black crescent behind the kerb.
 
-- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
+- **After any change to `surface/`, run in this order:** `scraps.py --write` (9 minutes; a second go finds next to nothing), `one_drive.py` if it's a front on Beaudesert Road, `off_new_paving.py` (lights and trees), `cars_off_path.py`, `kerb_drops.py --write`, `tidy_things.py --write` (bins out of parked cars), `bin_night.py --write` (where the bins go on bin night), `tools/ground/lidar/ground_sync.py`, `sales.py`, `versions.py`.
 - **`tools/moorooka/ground_patch.py`** is how they change a picture: a window at a time, four times finer than the pictures and read the way the game reads them, so an edge that isn't touched keeps its place.
 - **Left on purpose:** pads and paths by a house's wall, patios, pool surrounds, anything with a car or a yard thing on it, car parks and yards, and the bare earth between a footpath and a kerb, which reads as a worn edge when you're standing there.
 - **One driveway each on Beaudesert Road** (`tools/moorooka/one_drive.py`). 47 fronts in `MOO_LITE` still drew a slab of their own (`d`, at one end of the front or in the middle, where Street View has it, September 2026), and the ground had another beside it with the crossing. `fronts_ground.py` had settled that for the rest of the town on 20 November, but these rows have no names, so it passed them by. Its rule is kept: Street View's wins over one that was placed by rule, and in the square round the shops, where the ground was read off the aerial photo, the ground's wins. The crossings are `drawn` in `driveways.json`.
@@ -8169,3 +8169,25 @@ moved off it ("It's on the road"), and thirty-odd more were shifted by hand to g
   Beaudesert Road by the park and Ipswich Road by the Liberty: they do stand across the footpath (Google's satellite picture, 26 December 2026), though the game draws each as a hut with no way in.
 - No street, kerb or picture changed but 8 ground blocks, and there's nothing more to draw.
 - `tools/test-inverloch-moorooka-set-back.mjs` checks that no building the game draws stands out over the road, and that every line in `MOO_STYLE` still finds its building.
+
+## Moorooka: bin night (27 December 2026)
+
+First on the list of what to do next that Ash said "Keep going" to. Inverloch got its own the day before (his number 8 there: "the right lids at the kerb each week"). Moorooka's bins stood beside the houses, where you hardly saw them. Now,
+from three in the afternoon before a street's pick up until six that evening, they're at the kerb: the red one, with the yellow or the green, whichever goes that week. 4,230 of the 4,466 sets go out. Tap a bin on any day for the street's
+next four pick ups. **Put the bins out**, on the card, shows bin night all over town whenever you like.
+
+- **The days are Brisbane City Council's,** from two of its open data sets, "Waste Collection Days: Collection days" and "Collection weeks" (data.brisbane.qld.gov.au, © Brisbane City Council, CC BY 4.0, read 26 December 2026). Most of
+  Moorooka is Friday, Zone 1. The nine streets between Ipswich Road and the railway, and the railway's side of Ipswich Road down to number 1145, are Tuesday, Zone 2, like Yeerongpilly, Yeronga and most of Rocklea. The yellow bin goes in the weeks that are the
+  street's own zone and the green in the others, and the zones take turns: Council's list says so up to the end of 2028, and the card says it's a guess after that. Bins go on public holidays too.
+- **They go by address, and the town has no addresses.** So each set has the day of the street it's put out in (`DAYS` in `tools/moorooka/bin_night.py`), and the card says to look your own up, with a link. In six streets at the edges of the map
+  half the houses have one day and half another: those 89 sets stay in, and the card says so.
+- **`tools/moorooka/bin_night.py`** finds each set its place: on the grass behind the kerb, out from its own house, with 30 cm between the two bins (Council's rule), off driveways, footpaths, trees, poles, letterboxes, bus stops and next door's.
+  Where the footpath comes right to the kerb they stand on the grass behind it, or over its edge if there's a fence there. It needs the street lights, read out of the running town (`window.anLampSpots`), and writes `yards.bin`: a day on each set of
+  bins, and a row for each place at the kerb. **Run it after anything that moves houses, bins, driveways or footpaths.** 147 sets found no room and stay in.
+- **`tools/moorooka/bin_model.py`** patches the model (`?v=123`), which asks `globalThis.anBinNight(day)` what's out as it draws each yard. A bin is a tapered one now, with a lid that hangs over and wheels at the back, to the property's side at the kerb.
+  It was a box: 28 triangles, for 10.
+- **`town3d/moorooka-bins.mjs`** has the calendar and the card. A bin beside the house and the same one at the kerb are never both there.
+- **If a stick drops:** nothing's loaded once you're playing, and there's no new listener. The bins go out or in as the town's built, by the clock. The one thing that happens in play is after you press Put the bins out: the yards near you are drawn
+  again, one a frame, as they are when you walk up to them, and never while a thumb's on a stick. So it isn't a suspect unless you've pressed that.
+- **When Council's days change** (its list is looked at every two years, next in November 2027): read the two data sets again, change `DAYS`, `CHECKED` and `LAST`, run `bin_night.py --write` and raise the `?v=` of `moorooka-bins.mjs`.
+- `tools/test-inverloch-moorooka-bins.mjs` checks the calendar against Council's weeks, that every place is off the road, off the driveways and clear of the next, that the model draws each bin where the card looks for it, and that nothing in one flickers.

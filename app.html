@@ -13527,7 +13527,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=122", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=123", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=4f655795", "height.png?v=368a72ad", "ground.webp?v=566a8e51"], ground1k: "ground-1k.webp?v=a6334420", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21149,7 +21149,9 @@ const handle = async (m, post) => {
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
     const roaming = inv && !exOff().has("animals") ? import(new URL("inverloch-animals.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; }) : null;
     // bin night: which of the bins out the front of the houses go out this week, from the council's calendar, and a card about it (Ash, 26 December 2026). The model asks as it's built
-    const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; }) : null;
+    // Moorooka's go out to the kerb the night before, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs)
+    const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still for two seconds when you're caught, so it's only for Ash and his testers, and whoever comes by
@@ -21164,6 +21166,7 @@ const handle = async (m, post) => {
       T.motoKit = motoAsset;  // (the same two)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
       globalThis.anBinOut = binsAsset?.out() || null;  // (which bins are out this week. Without it they all are)
+      globalThis.anBinNight = binsAsset?.night?.() || null;  // (Moorooka's: which are at the kerb. Without it none are)
       townVanDress = wildAsset?.dress || null;  // (the logo on the wildlife van, before any van's made: townVanParts)
       // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
@@ -21411,7 +21414,7 @@ const handle = async (m, post) => {
             layout.install(T.pair.cur); T.reserveNetball = layout; return layout;
           } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
-        if (binsAsset && m.insides) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.bins = null; console.warn("Inverloch: the bins' card could not be added", e); }
+        if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (inv && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Inverloch: the landmarks could not be added", error); } });
         if (inv && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T) } }); } catch (error) { console.warn("Inverloch: the Inverloch Prime signs could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
@@ -27941,6 +27944,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Bin night", "4,230 houses put their bins out the night before Council comes: Thursday for most of Moorooka, Monday for the streets by the railway, with the yellow or the green, whichever goes that week. Tap these to see when, then Put the bins out, and turn round to look along Kingwell Street", 418.5, -96.9, -1.94, -0.14],
     ["Houses off the footpath", "140 houses and sheds stood on the footpath or hard up against the kerb, a dozen of them out over the road. Their fronts are back behind the path now, and ten footpaths that stopped at a wall carry on past. Here, Sherley Street", -150, 111, -0.829, -0.06],
     ["A kerb right round the roundabouts", "All 13 had one round the island and none round the outside, so the grass ran straight into the road between one street and the next. It's there now, all the way round. Here, Goodwin Terrace and Homestead Street", 311, -232, -2.498, -0.18],
     ["Dead ends have a kerb round the end", "91 of them just stopped in the grass. Another 395 gaps along the way are filled too, so there's 6 km more kerb, low at each driveway like the rest, and the road's edge is trimmed to it. Here, the end of Timbury Street", -493, 703.5, -1.816, -0.2],
@@ -82659,7 +82663,7 @@ float anNoise(vec2 p) {
   }
   const TOWN_LEFT_ON = ["bsChatIn", "bsKeysX", "bsProtoBtn", "bsProtoInfo", "bsTownList", "bsTownMode", "bsTownFlood", "bsTownFloods", "bsTownRiseIn", "bsTownTideIn", "bsTownTideNow", "bsTideBtn", "bsNamesBtn", "bsTownAsk", "bsFloodWarn"];
   const TOWN_ASKED = ["anOwnStrip", "anOwnMedian", "anNoShelter", "anOwnPath", "anOwnKerb", "anOwnTree", "anOwnRing", "anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails", "anOwnGreen", "anDeck",
-    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinOut"];
+    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut"];
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
   // (If the model can't load, the weather's own scene of the place.) Moorooka's and Logan's show where that is your area;
