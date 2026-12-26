@@ -13761,8 +13761,8 @@ const handle = async (m, post) => {
     // 4. Then 2 s with no hitch, as before
     // (Inverloch's is shorter: Ash, 24 December 2026, "The Inverloch loader is taking a bit long. Decrease the maximum load time. There is a forced wait in atm.
     // Dial it down". 1.5 s at least, 8 s at most, 5 s for the Glade and 1 s with no hitch. The order above is the same, so a quick device still has it all in first)
-    // (Moorooka's the same since 27 December 2026. On a simulated iPhone the town was there after 14 s and the screen stayed its full 15 s more, every time, and Ash's own phone had put the app away while it was
-    // still opening five times since the evening before. Logan keeps the longer wait: its first draw is the phone's worst moment)
+    // (Moorooka's the same since 27 December 2026. On a simulated iPhone the town was there after 14 s and the screen stayed its full 15 s more, every time, and Ash's own phone had put the app away while it
+    // was still opening, it seems, four times since the evening before. Logan keeps the longer wait: its first draw is the phone's worst moment)
     const QUICK = cfg.place !== "logan", LOAD_MAX = QUICK ? 8000 : 15000, LOAD_MIN = QUICK ? 1500 : 5000, GLADE_MAX = QUICK ? 5000 : 10000, FRAMES = QUICK ? 60 : 120, TURNS = cfg.place === "logan" ? 0 : 8;
     { let onAt = 0, last = "", still = 0, raf = 0, prev = 0, drawn = 0, turn = 0, waited = 0, seen = Date.now(), retry = null; const ft = [], stage = $("bsTown");
       const tick = t => {
