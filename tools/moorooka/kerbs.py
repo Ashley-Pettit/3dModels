@@ -1,13 +1,23 @@
 """The kerbs the model draws, worked out here as it does (moorooka-model.js, x1 and anJoin), so the ground and the paint can be cut to them: each street's own, stopping where it comes to another, then round the corner to the next one.
 
 A corner is 5 m, or tighter where a kerb stops closer to it than that, so it can't be had from the streets' lines alone; or it's as town.json's kerbRound has it (round_corners.py). One place in kerbOff anywhere along a corner and
-the model leaves the whole corner out. kerb_lines.mjs beside this lays them with the model's own code, and is the one to check against: this is for trying things, and says why a corner has none."""
+the model leaves the whole corner out. What's left bare after that has its line in kerbLine (bare_kerbs.py). kerb_lines.mjs beside this lays them with the model's own code, and is the one to check against: this is for trying things, and says why a corner has none."""
 import base64
 from collections import defaultdict
 
 import numpy as np
 
 EA, NEAR = .22, 14.
+
+
+def unpacked(b64):
+    """town.json's kerbLine: [(which side of it is the verge, its places)]. Int16 numbers: how many places, the side, the first in decimetres, then the way from each to the next in centimetres"""
+    v, i, out = np.frombuffer(base64.b64decode(b64), "<i2").astype(int), 0, []
+    while i < len(v):
+        n = v[i]
+        out.append((int(v[i + 1]), np.cumsum(np.vstack([v[i + 2:i + 4] * 10, v[i + 4:i + 2 + 2 * n].reshape(-1, 2)]), 0) / 100))
+        i += 2 + 2 * n
+    return out
 
 
 class Kerbs:
@@ -41,7 +51,9 @@ class Kerbs:
         self.ends, self.runs = [], []
         for path in self.paths:
             self._street(*path)
+        self.used = set()
         self.corners = self._join()
+        self.lines = [self._line(s, p) for s, p in unpacked(T.get("kerbLine", ""))]
 
     def _far(self, x, z):
         """how far each street near a place is from it: (metres, half its width, its name)"""
@@ -119,7 +131,7 @@ class Kerbs:
 
     def _join(self):
         E, C = self.ends, self.meet()
-        used, out, self.failed = set(), [], []
+        used, out, self.failed = self.used, [], []
         P = np.array([e[0] for e in E]).reshape(-1, 2)
         D = np.array([e[1] for e in E]).reshape(-1, 2)
         for k in range(len(self.rounds)):                          # kerbRound's own first
@@ -165,6 +177,18 @@ class Kerbs:
             used |= {a, b}
             out.append(dict(line=line, tip=tip, streets=(A[3], B[3]), out=turn))
         return out
+
+    def _line(self, side, p):
+        """one of kerbLine's, from the end of a street's kerb to the end of another where it has them"""
+        ends, p = [], p.copy()
+        for at, on in ((0, 1), (-1, -2)):
+            d = (p[on] - p[at]) / (np.hypot(*(p[on] - p[at])) or 1)
+            near = sorted((float(np.hypot(*(e[0] - p[at]))), k) for k, e in enumerate(self.ends) if k not in self.used and abs(e[0] - p[at]).max() <= .5 and e[1] @ d >= .3)
+            if near and near[0][0] <= .5:
+                self.used.add(near[0][1])
+                p[at] = self.ends[near[0][1]][0]
+                ends.append(near[0][1])
+        return dict(line=p, side=side, ends=ends)
 
 
 def packed(cells):
