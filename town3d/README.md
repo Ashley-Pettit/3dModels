@@ -8241,3 +8241,18 @@ Park and Tarragindi Recreation Reserve. It shows the day of the next one. Tap it
   made bigger by where it's put; in Sky view each goes up its post as it grows, over the place's name instead of behind it; and a class that's on for more than four weeks running says "Thursdays, 7 Jan to 25 Mar" (Inverloch's would too).
 - **Light:** five small pieces and one picture, about 0.1 MB, made as the town opens. Nothing's fetched, no new listener, and nothing changes while a thumb's on a stick.
 - `tools/test-inverloch-moorooka-whats-on.mjs` checks the list against the guide's, the dates by Brisbane's clock, each link, and that every calendar is off the road and out of the buildings.
+
+## Moorooka: places with a story (27 December 2026)
+
+Next on the list Ash said "Keep going" to: "tap-to-read landmarks, like Inverloch's". 14 places you can walk up to and read about: the state school, the station and how Moorooka got its name, the US Army's camp, the tram, the police station, the
+old ambulance station, St Brendan's, Australia Remembers Place, the coastwatchers' panel in Feldt Street Park, Yeronga Memorial Park's honour avenue, the war workers' streets, Clifton Hill's streets, Ranchhod Arcade and the Magic Mile. A yellow
+"Tap to read" sign hangs beside one from 25 m off, and a tap within 5 m opens its card. They're in Go to as well, under Places with a story, the six nearest first. Type history for more.
+
+- **`town3d/moorooka-landmarks.mjs`** is the list. How it works is Inverloch's (`inverloch-landmarks.mjs`), which now takes another town's list and the day it was checked, and does without its boards if there are none. Inverloch's own is the same as it was, so its pages
+  still ask for `?v=6`. **Raise the `?v=` in Moorooka's file whenever Inverloch's goes up.**
+- **Everything a card says is from the sources it links,** in our own words, all read on 27 December 2026: Council's heritage pages, Queensland's wartime places, Queensland Places, the Navy, the War Memorial's Places of Pride, Monument Australia, the State Library, the
+  Annerley-Stephens History Group, Must Do Brisbane and Wikipedia (its page on the school is the Queensland Heritage Register's own words). Where they disagree the card leaves it out. No private homes, though a few are heritage listed.
+- **The spots are by a footpath,** near enough to the thing to look at it. `look` is where Go to's Jump stands you, always close enough that one tap opens the card. Honour Avenue and the domed memorial are just past the top of the map, and the card says so.
+- **To add one,** put it in the list with at least one page it's from. The test wants it short enough for a phone, its spot within reach of its `look`, and 15 m from the next.
+- **Light:** one sign and one small picture (512 by 128) for the lot, made as the town opens. Nothing's fetched, and nothing changes while a thumb's on a stick.
+- `tools/test-inverloch-moorooka-landmarks.mjs`: 8 tests.
