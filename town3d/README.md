@@ -7897,6 +7897,7 @@ made-up playground: part of the clock block (`townModelBlock` in `app.html`), wh
 - **Guessed:** the walls round the courtyards and along the car park, the hall's walls (only their tops show in the photos), what the roofs do behind the front ones, and what's in the courtyards. **Ours, not copies:** the sea on the
   Community House, the posters, the panels on the refill post, the map. **Left out:** people, cameras, locks, phone numbers, the opening hours (lines stand for them), and the bushfire sign and the defibrillator, which nobody should go looking
   for in a game.
-- The shop cards for the visitor centre, library and Community House are on the real walls, and the GPS leads to the doors (The Hub, the community hall) and to the skate park's toilets, not into a wall.
-- About 15,400 triangles (11,300 on a phone), with no new draws. The skate park's corner lost some, and the list's limit went from 371,000 to 386,000. `tools/test-inverloch-hub.mjs` walks to both doors, in at the playground's gate and round
+- The link to it (`/the-hub/`) stands you where its new picture was taken. The shop cards for the visitor centre, library and Community House are on the real walls, and the GPS leads to the doors (The Hub, the community hall) and to the skate park's toilets, not into a wall.
+- About 16,100 triangles (12,100 on a phone), with no new draws, and the list's limit went from 371,000 to 386,000. The town as a whole is a little lighter for it: with the old block's pieces gone a phone has 14 fewer draws in the town centre, 10 fewer pictures and
+  about 13,000 fewer triangles. `tools/test-inverloch-hub.mjs` walks to both doors, in at the playground's gate and round
   the tower, on the computer's land and the phone's.

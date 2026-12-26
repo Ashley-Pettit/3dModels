@@ -7,7 +7,7 @@
     { "slug": "netball-courts", "name": "The netball courts and pavilion", "what": "At the Recreation Reserve, off Reilly Street. Tap to stand beside the courts by the club rooms in 3D.", "at": [-177.8, -499.9, 1.987, 0.03] },
     { "slug": "football-club", "name": "The football and netball club rooms", "what": "The club rooms at the Recreation Reserve. Tap to stand out the front in 3D.", "at": [-292.6, -518.4, 2.109, 0.02] },
     { "slug": "footy-oval", "name": "The footy oval", "what": "The Recreation Reserve's oval. Tap to stand behind the goals in 3D.", "at": [-199, -520, 0.62, -0.08] },
-    { "slug": "the-hub", "name": "The Hub", "what": "The library, visitor information and community rooms on A'Beckett Street. Tap to stand out the front in 3D.", "at": [-188, -366, 0.08, 0.08] },
+    { "slug": "the-hub", "name": "The Hub", "what": "The library, visitor information and community rooms on A'Beckett Street. Tap to stand out the front in 3D.", "at": [-192.7, -369, 0.24, 0.05] },
     { "slug": "clock", "name": "The Rotary clock", "what": "On the corner of A'Beckett and Reilly Streets, by the memorial, and it tells the time. Tap to stand there in 3D.", "at": [-183.5, -348.3, -0.574, 0.02] },
     { "slug": "main-street", "name": "A'Beckett Street", "what": "Inverloch's main street, from the hotel's corner. Tap to stand there in 3D.", "at": [-66, -336.5, 1.453, -0.03] },
     { "slug": "espy", "name": "The Esplanade Hotel", "what": "The Espy, on the corner of A'Beckett Street. Tap to stand across the road in 3D.", "at": [-64, -340.6, 2.32, 0.1] },
