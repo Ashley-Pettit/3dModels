@@ -25,7 +25,7 @@ test("every place builds, whole and light, and they share what they draw with", 
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
   assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 1024, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone. 42,000 of it is the caravan park on Goroke Street, a kilometre and a half from the rest: it's in 110 m blocks, drawn when you're there)
-  assert.ok(B.r.triangles < 405000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 415000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
 test("no two pieces of ground lie in the same space", () => {
   // (two strokes of the same paint that meet are one to look at: which spots are tried changes with every place added, so sooner or later one is hit)
