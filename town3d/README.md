@@ -7744,3 +7744,37 @@ Inverloch Kindergarten, 2 Edgar Street, was one plain house. `inverloch-kinder.m
 - **Two floor levels,** as the land falls 1.4 m along the front: one for the green wing and the block wall, one for the brick building and its verandah.
 - **The old house** is one of the town's packed ones, so clearing the ground it stood on takes it out.
 - About 8,600 triangles (5,700 on a phone), and no new draws. `tools/test-inverloch-kinder.mjs` walks in at the gate, up the steps and down the ramp, on both of the town's lands.
+
+## Inverloch: the Inverloch Corner Store and The Sand Bar, 2 Cuttriss Street (26 December 2026)
+
+`town3d/inverloch-corner-store.mjs`, from photos Rod took on 26 December 2026. None of them is in the repo.
+It was a plain brown shell. It's the red-brown brick building with the cream band and dark windows now, two steep green
+roofs, and the corner tower. The shop's card, name and tap are the town's own and haven't changed.
+
+- **Out the front:** the balcony, the turf strip with its tables, the folded yellow umbrella and the hatched corner.
+- **On Cuttriss Street:** the outdoor tables, the ice cream hatch, the sliding gate, the beer garden (container bar,
+  tables, lights and screen), the trailer and the power pole.
+- **Behind:** the carport, bins and generator, and the brick house with its wall, awnings and flagpole.
+- **The crossing:** brick pavers with a dark edge, white bars each side, four yellow bollards, white posts and the
+  red-and-white hoops. The street's broken centre line stops for it.
+
+### The Cuttriss Street toilets and the Anderson Inlet Angling Club
+
+`town3d/inverloch-angling-club.mjs`, from the same photos. Both were boxes (town.json 217 and 0).
+
+- **Toilets:** grey boards under a sloping blue-grey roof, three doors, the basin, and a timber deck you reach by the ramp.
+- **Club:** pale boards, a wide hipped roof, the verandah on posts, the higher part at the east end and two signs.
+- **Round them:** the paths, a picnic table, a gum, scrub, the shower, a seat and the posts by the car park.
+
+**How good it is.** The buildings' outlines come from the map and the photos were lined up on them. Allow about half a
+metre on the shop and the toilets, and a metre or two in the beer garden, at the house and at the back of the club.
+
+**Guesses.** The back walls, the club's windows on the caravan park side, the inside of the beer garden, what's on the
+roofs, and how deep the house goes.
+
+**Left out.** People, cars, plates, cameras, phone numbers and logos. Also the give way and parking signs, and the third
+bay of the brick house, because the model has another house standing there.
+
+`invCuttrissCornerStoreRoof` in `app.html` is still there, and is drawn only if the list doesn't have `corner`.
+
+**Triangles.** About 12,400 more on High and 8,600 on a phone, with no new draws, so the list's limit in `tools/test-inverloch-rods-list.mjs` went from 345,000 to 358,000. `tools/test-inverloch-corner-store.mjs` tests both files.
