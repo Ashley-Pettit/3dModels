@@ -7811,7 +7811,7 @@ All of it is in now, from `tools/ground/ipswich_road/`:
   are within 0.4 m of the real ones and the kerbs within 0.9 m (they were up to 8.7 m out). **No carriageway of two lanes can be under 7.5 m:** `townLaneOf` in `app.html` counts it as one, and its cars drive down the lane line.
 - **`streets.py`** puts those in `town.json`, runs the side streets on to meet them, and lays the ground: asphalt between the kerbs, and what was road and isn't is grass, or paved where the real verge is. It runs once, on a town that hasn't had it.
   The south-east side has a new piece, at the end of the list, as the kerb steps back 2 m by the entrance at station 290. The link across the middle at Chaucer Street is a single point now: the island's in the way.
-- **`kerbs.py` works out the kerbs the model will draw** (`x1` and `anJoin`, in Python: it puts all 22 corners along here where the model had them, to 5 cm), so the ground and the red patches are cut to them. A corner's 5 m, or tighter
+- **`tools/moorooka/kerbs.py` works out the kerbs the model will draw** (`x1` and `anJoin`, in Python: it puts all 22 corners along here where the model had them, to 5 cm), so the ground and the red patches are cut to them. A corner's 5 m, or tighter
   where a kerb stops closer to it than that. **One place in `kerbOff` anywhere round a corner and the model leaves the whole corner's kerb out**, and asphalt behind a kerb at a side street's mouth is that street's, not a driveway, so those
   aren't put in. Where two kerbs ran right up to each other and left a square gap, one is stopped a step short so there's room for the round (`stops`). All 34 corners have a kerb now.
 - **`things.py`** has the street trees (at the end of the list), and can be run again. **`emit.py`** writes `MOO_IPS` into `app.html`, and its islands into the beta, which shares the map.
@@ -7826,3 +7826,19 @@ every corner with a red patch, which stops at it.
 
 Not done: Lucy Street's slip lane and its little island; the slip lane into Gow Street; the words on the road (A7, Ipswich Rd); the overhead signs; the medians past either end. Traffic doesn't stop at the lights (nor at Beaudesert Road's).
 The trees are where they are to a few metres, and which are poincianas is a guess from Street View.
+
+## Moorooka: a kerb round the corners that had none (26 December 2026)
+
+At 491 of the town's 1,293 corners each street's kerb stopped short, with a square end sticking out past the grass into the road, and nothing round the corner between them. 345 of them have a kerb the whole way round now.
+
+- **Why they had none.** The model rounds a corner by 5 m, or tighter where a street's kerb comes closer to it than that, and the ground's corners are rounder. The kerb would have stood up to 1.6 m out in the road, so on
+  21 November those corners were left out (`kerbOff`), which was right as far as it went.
+- **`tools/moorooka/round_corners.py`** looks at each one and finds the round, each side on its own, that keeps to the edge of the ground's asphalt: 197 of them to 20 cm and all 345 to 50 cm. It puts them in `town.json`'s `kerbRound`. Run it
+  again after a change to the streets or the ground: it keeps what's there and looks at what's missing. It leaves alone a corner that suits no round: most of the 146 left are the outsides of roundabouts, slip lanes and driveways that come
+  out on the corner.
+- **`corner_model.py`** is the model's side of it (`moorooka-model.js` `?v=119`): each street's kerb stops where the round starts, the round is drawn between them, and then the model looks for its own corners as before. If the file clashes
+  with main, take main's and run it again.
+- **`kerbs.py`** works out what the model will draw, in Python, for trying things and to say why a corner has none. `kerb_lines.mjs` lays them with the model's own code, and is what the tests go by.
+- **What it costs:** 6 KB more in `town.json`, no more things to draw, and 18,000 more triangles over the whole town (1,000 to 5,000 in a view, of 750,000).
+
+`tools/test-inverloch-moorooka-corners.mjs` checks there's a kerb all the way round each of them, and no street's kerb running on past where the round starts.

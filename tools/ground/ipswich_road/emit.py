@@ -12,8 +12,9 @@ import numpy as np
 
 import common as K
 import design as D
-import kerbs
 import real as R
+sys.path.insert(0, str(K.ROOT / "tools/moorooka"))
+import kerbs
 
 T = json.loads(K.TOWN.read_text(encoding="utf-8"))
 line, wide = zip(D.line_at(-1), D.line_at(1))
