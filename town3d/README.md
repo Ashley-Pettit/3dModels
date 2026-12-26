@@ -5679,7 +5679,7 @@ Ash, with a picture from the top of the Esplanade steps: "fix the footpaths at t
 - **Gone, from `town.json`:** the long track across the lawn behind the Soundshell and out to the beach. OpenStreetMap has it as a plain path with no surface.
   (Its first part, from the wooden stairs to the side of the Soundshell, is real and came back the same day: see "the Glade's one path", below.)
 - **Still there:** the shared path along the top and its link to Ramsey Boulevard, the way to the steps and the steps, the wooden stairs and the path from them to the beach, and the one
-  along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash.
+  along the back of the beach. Which of those is really there wasn't checked on the ground: ask Ash. (Rod's photos of 26 December 2026 show the two through the bush and the one along the back of the beach: "The Glade's bush", below.)
 - Market day kept the same ways clear of stalls until later that day ("Market day's stalls where they really are", below).
 
 ## Inverloch: the Market Day button is on the steps' side of its sign (23 December 2026)
@@ -8045,6 +8045,30 @@ That side of the reserve was bare grass.
 where a few of the flags stood. The trees are 4 m nearer the fence than they are, because the town has a footpath where the real street has grass.
 
 **Left out.** The cartoon characters painted on the real rides and signs (these are plain pictures of ours), the operators' names and phone numbers, prices, the safety notices' words, the crew's trucks and caravans, the tarps and cones, and visitors.
+
+## Inverloch: The Glade's bush, and the tracks through it to the beach (26 December 2026)
+
+`town3d/inverloch-glade-bush.mjs`, from 76 photos Rod took on 26 December 2026 and the state's aerial photo. None of them is in the repo. The Glade was one bare lawn from The Esplanade down to the sand. The real one stops at a wall of coastal bush.
+
+- **The bush:** tea-tree, wattle, boobialla and saltbush, about 3.5 m high by the beach and 8 m by the lawn, from past the wooden stairs to the yacht club, with logs and leaf litter along its foot. You can't walk into it.
+- **Track 1** is a tunnel of tea-tree by the old bare tree at the lawn's west end. It's the town's own path (`OLD`), which was within 2.4 m of the real one, so it hasn't moved, and neither have the people who walk it.
+- **Track 2** starts beside the Soundshell, behind the beach's warning sign and the post marked 29, and goes down over three sleepers to the beach path. Wire and log rails both sides, timber edges.
+- **The beach path** joins them along the top of the dune: a grey two-rail fence on the sea side, dry grass beyond it, and a small timber lookout with a seat along its rail. It runs on into the yacht club's path. You stand on the lookout's boards.
+- **On the lawn:** the old bare tree and the big dark pine, the gum over the tables and the little one leaning out by them, two more tables and pads, a seat, the row of bins, four posts, two drains' grates, timber bollards along the footpath, and the Equinox Festival's board up by the road.
+- **These two tracks were in `town.json` until 23 December,** off OpenStreetMap, and came out when Ash said of the lawn's paths "most of these don't exist". The photos show both, from the bush's edge on. Nothing's back on the grass.
+- **How it's made.** What you look at is five cut-out bushes and clumps and a treetop, drawn once and used about 3,000 times, two triangles each, turned this way and that. Behind them is a dark sheet, so you can't see through, and plain lumps of leaves where it's tall and in the middle (478, for looking
+  down on). Trees are made the same way. To move an edge, change `BUSH` and `FACES` (a face is where you see it from: walk it with the bush on your left).
+- **`SEED`** rolls its dice. It's a number where no two cut-outs land on the same plane and flicker. If you move anything, run `tools/test-inverloch-glade-bush.mjs`, and if it says two do, try the next number.
+- **What it costs:** 28,000 triangles (22,400 on a phone) with no new kind of piece, and 128 more rows on the second signs picture. Looking at The Glade there's 2 to 5% more to draw. The list's limits went from 434,000 to 462,000 triangles and from 1,280 rows to 1,408. It all goes behind the loading screen:
+  no listener, timer or fetch.
+- **Moved out of its way:** the kangaroo (`INV_ANIMALS`), which stood in the middle of it, is up on the lawn by the old tree. The golden plane's spot at The Glade (`roam`) is on the flat top of the lawn, and its other one near here, which had Rainbow Park's playground built round it, is on the grass by
+  Ramsey Boulevard. The yacht club's scrub starts at the end of this (`WAY_IN` in `inverloch-yacht.mjs`).
+
+**Guesses.** Which bush stands where inside it, and how high (by eye off the photos). West of track 1 it's off the aerial alone, and stops at about -86, short of the koalas' gum: the real one goes on to the car park. The phone's compass was out by up to 30 degrees on the lawn, so the tables, posts and trees there are
+where the photos and the aerial agree, to about 2 m. The steps go down 45 cm in life. Here the dune is a touch higher than the track, so the sleepers lie nearly level.
+
+**Left out.** The graffiti on the Soundshell's back wall, the sponsors' logos and the web address on the festival's board, the red paint marks on the grass, and people. The Soundshell and the two shelters are as they were: the real Soundshell has a ramp with steel rails up its west side, and the Lions' shelter has
+a plain grey gable and a tall flue.
 
 ## Which iPhone it is, and Inverloch lighter on one (26 December 2026)
 
