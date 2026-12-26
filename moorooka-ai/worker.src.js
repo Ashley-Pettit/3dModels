@@ -500,8 +500,8 @@ async function addSpend(env, u, searches){
 // undone (POST /signs/undo with the ADMIN_KEY). Anyone can change one, at most once a minute each (by IP address).
 const SIGN_SPECS = {vet: {lines: 3, chars: 30}};
 // Moorooka 3D also runs on Ash's own addresses, which ALLOWED_ORIGIN leaves out: they may use /signs, and nothing else here (the
-// chat costs money, so it stays with ALLOWED_ORIGIN). Added 22 December 2026.
-const SIGN_SITES = ["https://prime3d.au", "https://www.prime3d.au", "https://3d.bunurongwildlifecare.au", "https://3d.aiappsstudio.au"];
+// chat costs money, so it stays with ALLOWED_ORIGIN). Added 22 December 2026; the two towns' own addresses, where the short links go, on 26 December.
+const SIGN_SITES = ["https://prime3d.au", "https://www.prime3d.au", "https://moorooka.prime3d.au", "https://inverloch.prime3d.au", "https://3d.bunurongwildlifecare.au", "https://3d.aiappsstudio.au"];
 const signClean = (v, n) => String(v || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 async function townSigns(req, env, h, what, ip) {
   const bad = (message, status = 400) => json({error: {message}}, status, h);
