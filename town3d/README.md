@@ -7706,20 +7706,38 @@ artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person
 
 - **On trial.** It's there for Ash and his testers (`isExploreTester`), and for anyone who comes by a link from Invite someone (`?escape=1`). Everyone else has none of it, and doesn't fetch it. It holds you still when you're caught, so it
   waits for Ash to play it on his iPhone: `ESCAPE_ALL`, by `chasing` in `app.html`, turns it on for everyone.
-- **Starting one:** Go to, Escape Artist. Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
+- **Starting one:** Go to, Escape Artist. On your own, add a bot (below). Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
   thumb on a stick, in a race or in a T-rex fight. Everyone's put where the host is, on foot, and one of them, picked by chance, gets five seconds' start.
 - **A catch** is decided on the screen of whoever does the touching, where the other one is drawn up to 0.75 s behind, and it counts from 1 m away, edge to edge: that's the attacker favoured. `SIZE` is how big everything is, measured off what
   townPeers draws, a plane's wings and body on their own, and a motorbike and its jet ski. (Something new to ride needs its size there: a test says so if it's missing.) It looks at every 40 cm of the way between frames, so nobody's gone through on a slow phone. Players' cars don't bump each other in Explore: they go through, and this is what makes it count.
 - **Stunned** is `F.numbTil`, a time: until it, the stick and the keys don't reach your legs (`bsFlyTick`) or what you're in (`numb` in `townCar`), and there's no getting in or out. **The sticks themselves aren't touched**, so a thumb held right
   through walks you off the moment it's over, and as it's a time it can't be left on. A car spins to a stop, and a plane rolls right over and flies on (`C.knock`).
 - **Handicaps** are 0 to 8, as in the race, 5% slower a step: `F.tagK` on foot, and the race's own (`raceRide`) in anything. `C.hcK` reaches the helicopter, the pigeon and the animals now too.
-- **Not in it:** Sky view, jumping across town (its buttons are away, and `keep` puts you back if you find another way), riding with someone, the bus and the drone (you'd be hidden, or standing where you left yourself). A second to get clear
+- **Not in it:** Sky view, jumping across town (its buttons are away, and `keep` puts you back if you find another way), riding with someone (nor by tapping their car, which got past this until 27 December 2026: `C.pickRay`), the bus and the drone (you'd be hidden, or standing where you left yourself). A second to get clear
   after each catch isn't Ash's, it's ours: without it three chasers in a bunch pass it round in a blink.
 - **No server**, so who has it is worked out from a list of catches that every phone keeps, the same way on each (`chainOf`). Everyone says every 2 s which list they have, and any that differ are put together, so a lost message doesn't leave two
   escape artists. A phone that's cut off takes back a catch nobody heard about, and if it's the escape artist's the others hand it on after 8 s. The test plays whole games between pretend phones with a quarter of the messages lost and phones
   dropping out for up to 13 s at a time: they all end on the same list.
 - **On the page:** with a thumb held from before Start to the end, the only thing that comes or goes is the game's own card, once, three seconds before go. After that it's only words, colours and which way the arrow points. No touch listeners of its own.
-- 44 KB, one marker of eight triangles made with the town, and about 0.02 ms a frame in a game. Tests: `tools/test-inverloch-escape-artist.mjs`. **Not played on his iPhone yet.** Moorooka and Logan don't have it.
+- 52 KB, one marker of eight triangles made with the town, and about 0.02 ms a frame in a game. Tests: `tools/test-inverloch-escape-artist.mjs`. **Not played on his iPhone yet.** Moorooka and Logan don't have it.
+
+### Its bots (27 December 2026)
+
+Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a bot, on the game's card, puts one in (up to three), so there's a game with nobody else about. `escape-bot.mjs` is how it gets about, and the rest is in `escape-artist.mjs`.
+
+- **It's one more player,** played by the phone of whoever added it. It has a `newGame` of its own, and what it and its player say to each other goes by the same words the others use, a frame later. So being caught, the two seconds, who has it and the times are the
+  game's own rules, not a copy of them. `P.put` in `townPeers` puts it in with the other players, so it's drawn, named and pointed to as they are. It isn't someone to invite, chat to or ride with: `folk()` counts the people in town without the bots, so
+  Chat and Emote don't come and go under your thumb as one runs in and out of 200 m. Twelve players is the most a town shows, and bots go over that (to sixteen), or there'd be one after you that you couldn't see.
+- **As quick as you, less its handicap.** On foot it runs at what the Move stick gives you, 11 m/s. It starts with a handicap of 2 (10% slower), which is on the card to change. Running away it only manages 92% of that, or it'd never be caught. It sees you a quarter of a
+  second late, so it can be dodged, and with you nearly on it, it turns sharply every few seconds. With you more than 38 m off it jogs. It keeps within a couple of hundred metres of the start.
+- **Finding its way:** straight at you if there's room, or a way round found on a grid (`search`), a little a frame, so no frame's held up. First a short one; if a fence has its gate a street away, a longer one while it heads for the nearest it can get. What stops it is what
+  stops you: the walls in `T.invStatic`, deep water and the edge of town. Sent from one spot to another all over the real town 560 times, it got there 556. The other four started or ended in a yard with no way in or out on foot. It never goes through a wall to get there.
+- **It takes a car when you're in something,** the nearest parked one within 90 m, and gets out when you do, leaving it there, as a player does. It turns and brakes as your car does, and tops out at 120 km/h less its handicap. No Boost, but it picks up speed a bit quicker than you do
+  without yours. Jammed, it backs up and keeps out of that gap for 20 seconds; four times and it gets out, runs for five seconds, and leaves that car alone for a minute and a half. It doesn't fly, or go on the water: fly and it waits underneath.
+- **With other people in the game too,** what the bot says goes out as `by` and where it is as `bot`, five times a second (ten in a car). Everyone takes those only from the player whose bot it is (its id is theirs with `*1` on the end). When that player leaves, so do their bots.
+- **Your phone put away:** if it's only you and bots, the game waits.
+- 20 KB, fetched with the game, and about 0.15 ms a frame for one and 0.35 for three, measured on a slow computer. No listener, timer or fetch of its own, and nothing on the page changes when it gets in or out of a car. Tests: `tools/test-inverloch-escape-bot.mjs` runs it round a
+  made-up town and plays whole games.
 
 ## Moorooka: front fences with bars in them (26 December 2026)
 
