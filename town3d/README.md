@@ -8433,3 +8433,12 @@ Every parked car (1,780) and tree (22,370) was read back from the open town and 
 - **Trees:** two up through roofs and two in Albert Ruttle Drive (`STRAY` in `tools/inverloch/rods_trees.py`, which takes them out of `town.json`). If `town.json` clashes with main, take main's and run that again.
 - `tools/test-inverloch-strays.mjs` fails if a tree in the town's list is ever in a road again.
 - Moorooka was checked the same way: 3,314 parked cars and 9,590 trees, none in a road, and one tree touching the back of a roof (-276.75, -637.75), left.
+
+## Moorooka: no give way lines in the middle of a bend (27 December 2026)
+
+Lyon Street turns into Luxworth Street behind the shops, and it's one road. The town had a give way line across it from both sides, as if they met at a corner. The model paints one wherever a street ends at another of its own size or bigger, and a
+road that changes its name at a bend looks like that to it. There were 25: Citrus Street into Mathilda Street, Mayfield Road into Strathfield Street, Skyline Avenue into Tennessee Avenue and the rest.
+
+- **`MOO_BENDS`** in `app.html` has them, each a spot where one street's end meets the end of just one other. `anNoPaint` says there's no paint to do there, which the model already asks before it paints a line.
+- `tools/test-inverloch-moorooka-bends.mjs` works the list out from `town.json`, so it says if a street changes and the list doesn't, and checks that no real corner lost its line.
+- Less is drawn, and nothing else about loading or playing changed.
