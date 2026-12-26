@@ -117,7 +117,7 @@ export function installWhatsOn(T, m, { root, canvas, fly, shut, free, loading, n
   const t0 = wall(now()), up = Object.entries(PLACES).map(([id, q]) => ({ id, ...q, next: at(id, t0)[0]?.next })).filter(q => q.next && q.next.from - t0 < SOON * DAY); for (const q of up) q.y = m.groundAt(q.x, q.z); P.up = up;
   const pages = []; for (const q of up) { const v = page(q.next, t0), i = pages.findIndex(o => o[0] === v[0] && o[1] === v[1]); q.cell = i < 0 ? pages.push(v) - 1 : i; }
   // are they up? On foot always, and in Sky view with the layer on. (And while the loading screen is, whichever view you start in, so they go to the graphics chip then and not in the middle of a game)
-  const see = () => !!T.walk || P.on || !!loading?.();
+  const see = () => !!T.walk || (P.on && !P.resting) || !!loading?.();
   // one piece for the lot. They're made bigger in place, about the foot of each one's post: no new piece, and no new picture
   let mesh = null, size = 1; const base = [], C = [], U = []; for (const q of up) { const s = shape(q.cell, pages.length); base.push(...s.P); C.push(...s.C); U.push(...s.U); } const each = up.length ? base.length / up.length : 0;
   const lay = (k, out) => { for (let i = 0; i < base.length; i += 3) { const q = up[i / each | 0]; out[i] = q.x + base[i] * k; out[i + 1] = q.y + base[i + 1] * k; out[i + 2] = q.z + base[i + 2] * k; } return out; };
@@ -147,8 +147,11 @@ export function installWhatsOn(T, m, { root, canvas, fly, shut, free, loading, n
   // for Go to: everything that's coming up, soonest first
   P.places = () => { const t = wall(now()); return Object.keys(PLACES).flatMap(id => at(id, t)).sort((a, b) => a.next.from - b.next.from).map(({ e, next }) => { const q = PLACES[e.at]; return { group: "What's on", text: e.n, sub: `${brief(next, t)} \u00b7 ${q.n}`, x: q.x, z: q.z, look: q.look, label: `${e.n}, ${q.n}`, words: `${e.also || ""} what's on whats event events` }; }); };
   // the line for it in Layers (services.mjs, ctx.more). It works as For sale's does: off as the town opens, and turned on from the ground it takes you up to Sky view
-  P.show = want => { if (P.dead || want === P.on) return; P.on = want; if (!want) P.close(); else if (T.walk) free?.(); if (!held()) fit(); };
-  P.layer = { id: "whatson", name: "What's on", what: `A purple calendar over the ${up.length} places with something on in the next few weeks, seen from above: markets, music, fireworks, library days. Tap one for dates and times. Checked ${CHECKED}.`, head: "Events", colour: PURPLE, on: () => P.on, toggle: () => P.show(!P.on) };
+  const picked = () => P.on && !P.resting;
+  P.show = want => { if (P.dead || want === picked()) return; P.on = want; P.resting = false; if (!want) P.close(); else if (T.walk) free?.(); if (!held()) fit(); };
+  // out of the way for a bit, without changing what you've picked in Layers: while you're looking at one real estate agent's homes from above (inverloch-agent-homes.mjs)
+  P.rest = yes => { if (P.dead || yes === !!P.resting) return; P.resting = yes; if (yes) P.close(); if (!held()) fit(); };
+  P.layer = { id: "whatson", name: "What's on", what: `A purple calendar over the ${up.length} places with something on in the next few weeks, seen from above: markets, music, fireworks, library days. Tap one for dates and times. Checked ${CHECKED}.`, head: "Events", colour: PURPLE, on: picked, toggle: () => P.show(!picked()) };
   // four times a second, and never under a thumb: up or not, the right size from up here, and the card goes once you've moved off
   let last = 0; P.frame = () => { const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; fit(); if (P.place && P.from) { const c = T.walk ? fly()?.pos : cam(); if (c && ((T.walk && !afoot()) || Math.hypot(c.x - P.from[0], c.y - P.from[1], c.z - P.from[2]) > P.far)) P.close(); } };
   P.dispose = () => { P.dead = true; mesh = null; card.remove(); style.remove(); };
