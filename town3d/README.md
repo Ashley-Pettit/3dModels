@@ -8564,3 +8564,19 @@ Rod sent a picture of ours in Rainbow Park with "Information shelter is not loca
 
 **Guesses.** Where the track goes once it's in the trees (it comes out where the aerial has a gap at the top of the beach), the bush's west end (it really carries on to the point), how far back the gums stand, and what's on the boards, which is made up.
 **Left out:** the small sign you can see inside the track, and the fallen branches.
+
+## Inverloch: the Lions' stall on market day, and its volunteers (27 December 2026)
+
+Rod sent ten photos of the Lions' stall at that morning's market, "Create a model and place on position", and five of the people, "to clone into avatars for use at the market" (`inverloch-lions-stall.mjs`). It's on site 43 of the Lions' map, and
+goes up and comes down with the other 64 when the Market Day button's pressed (`glade-market.mjs`).
+
+- **Where it is.** Four photos from all round it were solved together, for the four cameras and the marquee's corners at once. It's 3 m by 6 m, its middle at (-9.11, -194.42), and turned 9 degrees from the way the map has the site. The tables, the
+  trailer, the barbecue, the boards and the bins were then read off the photos in the marquee's own metres (`at(a, b)`), to about 15 cm.
+- **The lawn's not level** (23 cm across the marquee), so each lot of things stands on its own level (`level`), and the marquee is half way between level and the lawn, with its legs let out to suit.
+- **It has its own kit** (`placesKit`), made when the market goes up and let go of when it's packed away: about 5,900 triangles (4,900 on a phone) and one picture. That takes about 50 ms here, on the press.
+- **You can walk in under it.** What stops you is the trailer, the tables, the posts, the bins and the people (`SOLID`), not the whole site. The button won't put it up while you're standing where one of them goes.
+- **The people** are built in place, about 350 triangles each. Three right arms are pieces of their own and turn at the shoulder (`turn`): two cook, and one waves when you're within 11 m. `market.frame` is asked every frame from the button's, works them out
+  30 times a second and only within 60 m. Nothing listens or fetches.
+- **They're nobody in particular.** The photos are of real volunteers and the site's public, so they aren't copies: the club's blue shirts, caps, a hoodie and a hi-vis vest, mixed up, with no faces or names. The badge is a plain one with the club's name.
+
+**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor, the fruit stall and the truck next door, and the walking frame.

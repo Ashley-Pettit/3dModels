@@ -10,11 +10,11 @@ import { createGladeMarket } from "./glade-market.mjs";
 export const clearings = [...shellClearings, { lat: -38.63525689, lon: 145.72968417, r: .16 }];
 export const gladeJumps = [...soundshellJumps, ...gladeWalkingRoute.jumps];
 
-export function installGlade(THREE, kit, collision) {
+export function installGlade(THREE, kit, collision, options) {
   const details = gladeDetails(THREE, collision);
   const soundshell = installSoundshell(THREE, kit, collision, details);
   const fitted = new WeakMap();
-  const market = createGladeMarket(THREE, collision, gladeWalkingRoute);
+  const market = createGladeMarket(THREE, collision, gladeWalkingRoute, options);
   return {
     ...soundshell,
     jumps: gladeJumps,
