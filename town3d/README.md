@@ -8717,6 +8717,7 @@ shade, and this front's in it nearly all day. It's in this module now, in the ki
 - **What's different here:** its top's level, 18.45 m up, 18 cm under the end of the shops' as in the photos. But the town's street climbs 40 cm along its front, so it's 5.25 m high by the shops and 4.85 m at the corner. The shops are drawn a bit short, so it's 8.5 m wide. The door and the windows are the height they really
   are: what's over them is squeezed, and what's between them stretched. (`LOC` is what its heights are over, `HIGH` its top, `MID` where the sheets start.)
 - **The front**, from the corner: a window, the door, the big window with the bench along it, timber boards on end, then a black strip down the join with the shops. Its name's on the sheets in plain letters, not their own, and the takeaway cup sign sticks out from the corner.
+- **Behind the glass** (`cafe`, `nook` and `hall`) is a simple drawing of our own (Ash, 15 December 2026: "Shop windows for the local, and inver conv, follow normal pattern"). The bench, the stools, the curtain, the pots and the mustard wall inside the door are in the photos. The counter, the menu and the lamps are made up.
 - **The wave** is still `invWilliamsRow`'s, on this wall and as high up it as `WAVE` says. It fills the wall, as the real one does, and it's lit up about three times to match the white round it.
 - **The end of the shops' awning** facing The Local is white, as it is in the photo.
 
