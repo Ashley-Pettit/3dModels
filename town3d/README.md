@@ -8300,7 +8300,7 @@ Park and Tarragindi Recreation Reserve. It shows the day of the next one. Tap it
   raises its `?v=` by itself. A test fails if the two lists don't match, so changing the guide's events means running it. The guide's list runs to the end of March 2027. Nobody's phone number comes across: the card says you have to book, and
   the event's own page says how.
 - **To add a place,** put it in `PLACES` with what the guide's list calls it (`where`), then run the script. Not there: Shaftesbury Street Park, just off the top of the map, and the libraries and the showgrounds, which are further.
-- **The calendars and the card are Inverloch's** (`inverloch-whats-on.mjs`, `?v=5`), given a town of its own. Three things are Moorooka's: its model can't hand a piece back once it's made, so there's one piece for each calendar and it's shown, hidden and
+- **The calendars and the card are Inverloch's** (`inverloch-whats-on.mjs`, `?v=6`), given a town of its own. Three things are Moorooka's: its model can't hand a piece back once it's made, so there's one piece for each calendar and it's shown, hidden and
   made bigger by where it's put; in Sky view each goes up its post as it grows, over the place's name instead of behind it; and a class that's on for more than four weeks running says "Thursdays, 7 Jan to 25 Mar" (Inverloch's would too).
 - **Light:** five small pieces and one picture, about 0.1 MB, made as the town opens. Nothing's fetched, no new listener, and nothing changes while a thumb's on a stick.
 - `tools/test-inverloch-moorooka-whats-on.mjs` checks the list against the guide's, the dates by Brisbane's clock, each link, and that every calendar is off the road and out of the buildings.
