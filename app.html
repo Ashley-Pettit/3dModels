@@ -13539,7 +13539,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=e1c4becd", "ground.webp?v=d5970eb6"], ground2k: "ground-2k.webp?v=cbc8bf5c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21134,7 +21134,7 @@ const handle = async (m, post) => {
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=d7b83253", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
-    const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
+    const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the wreck of the Amazon, between the tide marks off the surf beach (Ash, 27 December 2026: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button"). Her info button is with the landmarks
     const wrecking = inv ? import(new URL("inverloch-amazon.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the wreck of the Amazon could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
@@ -21176,7 +21176,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=93", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=94", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27338,6 +27338,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Open sand past the surf club's picnic tables", "From Rod's photos: you look over the wire fence at sand and the sea. There was a green hill with trees on it, from a survey made before the sea took that part. The young grass comes in to the fence, there's brush and star pickets on the sand, and the scrub stops where it does now. Further along than the photos see, where it stops is off the aerial.", -2390, 1034, -2.007, -0.04],
+    ["The bush by the rescue trailer", "That corner was a dark lawn. It's thick bush now, right down to the sand, and the yellow marker with 35 on it is by the track, as in Rod's photos.", -2513, 1058.5, -0.96, 0.02],
     ["The bush and the boulders behind the Bowls Club", "The track along the water's as it is in Rod's photos: grey boulders right along one side, and on the other sand and leaf litter, then bush up over your head, with the two old plank seats tucked into it. It was five or six metres of lawn each side. How far out the rocks go is off the aerial, and what's in the bush is by eye.", 211, -128.2, 1.703, -0.04],
     ["Serious Surf Stuff, on the wall by the church", "The surf shop's dark wall comes up past its roof at the street end, with the name across it in light blue, as you see it from the church's lawn. The lettering's our own, not a copy of theirs.", -48, -414, 2.456, 0.12],
     ["The island in front of the BP", "From Rod's photos: gravel tops, a sloping kerb, a flat bit in the middle to cross at, give way and keep left on its pole, and the paint round it. The green sign to Korumburra and the street light are on the corner behind. It was a bare grey wedge in a hole in the road.", -7, -583, 1.083, 0.02],
