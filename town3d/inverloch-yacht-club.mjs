@@ -27,13 +27,21 @@ export const inside = (ring, x, z) => { let k = false; for (let i = 0, j = ring.
 export const ROCKS = { toe: [[81.5, -113], [91, -115.2], [100, -113], [109, -110.6], [119, -106.5], [129, -102.6], [138, -104], [146, -108]], top: [[85.5, -117.6], [93, -120.4], [101, -118.6], [110, -116], [120, -112.4], [130, -108.6], [138, -109.6], [146, -113.6]] };
 // and the other side of the ramp, from beside it out along the beach, below the path's fence
 export const WESTERN = { toe: [[86.4, -125.3], [80.6, -123], [75.6, -121], [71, -119.4], [64, -119.1], [56, -119.4]], top: [[86.6, -126.4], [81.4, -125.4], [76, -123.9], [71, -122.8], [64, -122.3], [56, -122.4]] };
+// and on from it to where the boat ramp's own starts (inverloch-streets.mjs), with a way down to the sand through it by the car park. It was lawn from the track to the beach there. Rod's photos of the track behind
+// the bowls club (24 December 2026) have grey boulders right beside it; how far out they go is off the state's aerial photo. The top keeps a metre and more off the track's black posts
+export const EAST = [
+  { toe: [[146, -108], [149, -109.3], [151.7, -110.5]], top: [[146, -113.6], [149, -115.4], [151.3, -117]] },
+  { toe: [[155.5, -111.3], [160, -111.9], [165, -112.3], [170, -112.7], [175, -113.2], [180, -113.4], [185, -113.5], [190, -113.9], [195, -114.7], [200, -116], [205, -117.6], [210, -119.3], [215, -120.8]],
+    top: [[154.7, -117.9], [160, -118.8], [165, -119.4], [170, -119.8], [175, -120.1], [180, -120.7], [185, -121.3], [190, -121.9], [195, -122.9], [200, -124.3], [205, -125.3], [210, -125.9], [215.4, -126]] }];
 const latLon = ring => ring.map(([x, z]) => [-38.637 - z / 111008.5, 145.73 + x / 87072]);
 const strip = () => [[-3, -4], [L + 3, -4], [L + 3, 4], [-3, 4]].map(p => rampAt(...p));
 // the model's own trees and boxes where any of it goes
-const ringed = W => [...W.top, ...W.toe.slice().reverse()], WALLS = [ringed(ROCKS), ringed(WESTERN)];
-export const clearings = [...YARD, strip(), ...WALLS].map(r => ({ latLon: latLon(r) }));
+const ringed = W => [...W.top, ...W.toe.slice().reverse()], WALLS = [ROCKS, WESTERN, ...EAST].map(ringed);
+// (a length at a time: a ring with a dent in it takes out nothing at all, and a tree the model made up stood in the rocks by the ramp for that)
+const lengths = W => W.toe.slice(1).map((p, i) => [W.toe[i], p, W.top[i + 1], W.top[i]]);
+export const clearings = [...YARD, strip(), ...[ROCKS, WESTERN, ...EAST].flatMap(lengths)].map(r => ({ latLon: latLon(r) }));
 export const gone = () => false;
-export const noPeople = (x, z) => x > 56 && x < 148 && z > -172 && z < -100 && [...YARD, ...SCRUB, strip(), ...WALLS].some(r => inside(r, x, z));
+export const noPeople = (x, z) => x > 56 && x < 216 && z > -172 && z < -100 && [...YARD, ...SCRUB, strip(), ...WALLS].some(r => inside(r, x, z));
 
 export function installYachtClub(THREE, m, { grid } = {}) {
   let seed = 1908; const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 374761393 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296; };
@@ -58,9 +66,11 @@ export function installYachtClub(THREE, m, { grid } = {}) {
   const ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed().attributes.position.array, DARK = [0x4f4d49, 0x5c5954, 0x45443f, 0x68645d, 0x56534e];
   const blob = ([x, z], y, rx, ry, rz, hex, rough, low = 1) => { const key = new Map(), a = rnd() * 6.28, ca = Math.cos(a), sa = Math.sin(a), q = []; for (let i = 0; i < ico.length; i += 3) { const k = ico[i].toFixed(2) + ico[i + 1].toFixed(2) + ico[i + 2].toFixed(2); let s = key.get(k); if (s === undefined) key.set(k, s = 1 - rough + rnd() * rough * 2); const px = ico[i] * rx * s, pz = ico[i + 2] * rz * s; q.push([x + px * ca + pz * sa, y + ico[i + 1] * ry * s, z - px * sa + pz * ca]); }
     for (let i = 0; i < q.length; i += 3) { const h = (q[i][1] + q[i + 1][1] + q[i + 2][1]) / 3 - y; if (h < -ry * .55) continue; tri(q[i], q[i + 1], q[i + 2], rgb(hex, (h > 0 ? 1.05 : low) * (.93 + rnd() * .14))); } };
-  let rocks = 0; for (const [W, rows, size, TONES] of [[ROCKS, 5, 1, DARK], [WESTERN, 4, .66, [0x6a6964, 0x77766f, 0x5a5954, 0x84827a, 0x706f69]]]) for (let i = 0; i + 1 < W.toe.length; i++) { const [a, b, c, d] = [W.toe[i], W.toe[i + 1], W.top[i], W.top[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.35 / size)), deep = Math.min(rows, Math.max(1, Math.round((Math.hypot(c[0] - a[0], c[1] - a[1]) + Math.hypot(d[0] - b[0], d[1] - b[1])) / 2.1 / size)));
-    for (let p = 0; p < n; p++) for (let q = 0; q < deep; q++) { const s = (p + .5 + (rnd() - .5) * .7) / n, t = (q + .5 + (rnd() - .5) * .6) / deep, at = mix(mix(a, b, s), mix(c, d, s), t), r = (.7 + rnd() * .5) * size; blob(at, land(...at) + r * .2, r * 1.2, r * .74, r * 1.05, TONES[Math.floor(rnd() * 5)], .26, .8); rocks++; } }
-  const deckAt = (x, z) => x > 55 && x < 147 && z > -127 && z < -102 && WALLS.some(r => inside(r, x, z)) ? land(x, z) + .35 : null;  // (you climb over them)
+  // (behind the bowls club they're greyer, some nearly white and some rusty, going over to the dark of the one next to it at each end)
+  const GREY = [0x86837c, 0x73706a, 0x9b9890, 0x67605a, 0x7f7064], greyer = at => { const k = Math.min(1, (at[0] - 146) / 9, (215 - at[0]) / 14); return rnd() < k ? GREY : DARK; };
+  let rocks = 0; for (const [W, rows, size, TONES] of [[ROCKS, 5, 1, DARK], [WESTERN, 4, .66, [0x6a6964, 0x77766f, 0x5a5954, 0x84827a, 0x706f69]], ...EAST.map(W => [W, 5, 1, greyer])]) for (let i = 0; i + 1 < W.toe.length; i++) { const [a, b, c, d] = [W.toe[i], W.toe[i + 1], W.top[i], W.top[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.35 / size)), deep = Math.min(rows, Math.max(1, Math.round((Math.hypot(c[0] - a[0], c[1] - a[1]) + Math.hypot(d[0] - b[0], d[1] - b[1])) / 2.1 / size)));
+    for (let p = 0; p < n; p++) for (let q = 0; q < deep; q++) { const s = (p + .5 + (rnd() - .5) * .7) / n, t = (q + .5 + (rnd() - .5) * .6) / deep, at = mix(mix(a, b, s), mix(c, d, s), t), r = (.7 + rnd() * .5) * size; blob(at, land(...at) + r * .2, r * 1.2, r * .74, r * 1.05, (TONES.call ? TONES(at) : TONES)[Math.floor(rnd() * 5)], .26, .8); rocks++; } }
+  const deckAt = (x, z) => x > 55 && x < 216 && z > -127 && z < -102 && WALLS.some(r => inside(r, x, z)) ? land(x, z) + .35 : null;  // (you climb over them)
 
   const parts = [{ positions: F(slab.P), colors: F(slab.C), roughness: .92, doubleSide: true, matrix: I4, onGround: true, wetAsphalt: true, onMesh: d => { d.castShadow = false; Object.assign(d.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); } },
     { positions: F(solid.P), colors: F(solid.C), roughness: .9, doubleSide: true, matrix: I4 }];
