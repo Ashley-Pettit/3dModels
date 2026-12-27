@@ -13530,7 +13530,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=128", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=129", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21086,7 +21086,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=12", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
