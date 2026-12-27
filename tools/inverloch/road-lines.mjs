@@ -25,16 +25,19 @@
 //   close up, hatching where it is wide enough. The measures are the Bass Highway's (invBassHighway in app.html);
 // - the highway's edge lines where invBassHighway hasn't painted them: unbroken, 0.75 m in from each edge of the two-way highway (class 0),
 //   with a gap where a street or a service road comes in on that side; and along the lanes into and out of the two roundabouts out of town.
+// - what Rod's photos and the state's aerial photo show at the south side of Sandy Mount Avenue's corner with Bayview Avenue and down past the Recreation Reserve: the
+//   raised crossing's teeth, the bike lanes' lines, the stop line and the refuge (strokes, in town3d/inverloch-reserve-way-in.mjs). There's a real island there, so no median.
 // Left alone: the Esplanade Hotel's junction (the model paints its own two, and its turning lanes are too short to want more) and Reilly
 // Street's line at the clock (the town centre's own).
 //
 // Model metres: x east, z south. We drive on the left, so a driver heading (dx, dz) has (dz, -dx) on the left.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { strokes as byHand } from "../../town3d/inverloch-reserve-way-in.mjs";
 
 const SIGNED = [[-274.6, -354.6, 0], [-139.9, -223.6, 0], [-36.8, -353.7, 0], [-130.9, -618.8, 1]];  // [x, z, a stop line?]: Alma, Scarborough and Hopetoun Streets; Reilly Street's stop at Bayview Avenue
-const OWN = [[-57, -322, 34], [-164.6, -354.8, 9]];  // [x, z, within this many metres]: the hotel junction, Reilly Street at the clock
-const ISLANDS = [[-57, -322, 60]];  // forks that have islands of their own (so no painted median): the hotel junction's three
+const OWN = [[-57, -322, 34], [-164.6, -354.8, 9], [-394.4, -672.6, 1]];  // [x, z, within this many metres]: the hotel junction, Reilly Street at the clock, Sandy Mount Avenue coming up to Bayview Avenue
+const ISLANDS = [[-57, -322, 60], [-399.3, -614.3, 1]];  // forks that have islands of their own (so no painted median): the hotel junction's three, Sandy Mount Avenue by the Recreation Reserve
 const EDGED = [[-1767.4, -1356.8, -1300.5, -1106.4], [-330.6, -1193.6, -533.9, -1149.9]];  // the two-way lengths of highway invBassHighway gives edge lines: [x, z, x, z], from the end where the plain highway carries on
 const RURAL = [[258, -1331]];  // the roundabout out of town whose lanes get edge lines from their own points (Powlett Street's, on the highway, has smooth ones: APPROACH)
 // Powlett Street's roundabout: one unbroken edge line each side of the highway's and the Kongwak road's approaches, from tools/inverloch/approaches.py (Ash, 23 December
@@ -276,6 +279,7 @@ export function plan(roads, names) {
     if (painted) note(endOf(h, e).x, endOf(h, e).z, h.name, "lane edge", painted); }
   for (const [ax, az, bx, bz] of APPROACH) { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 12)); for (let i = 0; i < n; i++) out.edges.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n, ax + (bx - ax) * (i + 1) / n, az + (bz - az) * (i + 1) / n, .16]); }
   note(HUB[0], HUB[1], "Powlett Street", "approach", APPROACH.length);
+  out.lines.push(...byHand()); note(-394, -659, "Sandy Mount Avenue", "by hand");
   return out;
 }
 

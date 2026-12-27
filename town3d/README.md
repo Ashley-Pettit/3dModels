@@ -8821,6 +8821,26 @@ The other half of Rod's "Mens Shed & Toilets": `inverloch-reserve-toilets.mjs` (
 **Guesses.** What's in the hedge, and its lane side; the round sign's words, too small to read; and the back of the switchboard.
 **Left out:** what's inside (the gates are shut in the photos), the trailer beside the switchboard, and the power pole.
 
+## Inverloch: the way in to the Recreation Reserve, and its edge up Sandy Mount Avenue and round the corner (27 December 2026)
+
+The last of Rod's "Mens Shed & Toilets": `inverloch-reserve-way-in.mjs` (`reserveWayIn` in Rod's list), from photos 1, 12, 15 to 18, 23, 34 and 43 to 47. There was only grass, a tan track, and an island painted on the road.
+
+- **Where it all goes** is off the state's aerial photo, to about 30 cm. Heights are off the photos: the ticket booth against its own 60 cm sign, the bank of bark against the 1.8 m fence. The big gum was placed from four photos at once.
+- **The way in:** the booth on its strip of concrete, with a dark doorway to the north, keep left signs, yellow posts, black wire both sides that drops from 1.8 m to 90 cm, concrete across the footpath and old asphalt.
+- **The edge:** 210 m of footpath from the drive round to the bus shelter, the fence inside it, and a bed with 28 white-flowered trees. The bank in it (`BANK`) is up to 1.45 m high coming to the corner. It's made with the kit's own `K.bank`, whose corners can each have a height
+  as a third number, so it's part of the piece all the dark bark is in. `land` is what you stand on, bank and all, and the plants stand on it.
+- **The corner:** the island with stop and keep left on one post, the raised crossing with its white teeth, the green bike lane, the give way sign with its yellow plate, and the club's sign on the fence. The town's two lanes meet Bayview Avenue further north than in life, so the island is 2.7 m further north, in
+  the middle of them. Down the avenue there's the refuge in two halves, by the drive.
+- **Paint on a street.** The white lines are `strokes()`, and `tools/inverloch/road-lines.mjs` puts them in with the rest of the town's: **run it after changing one**, and raise the `?v=` of `inverloch-lines.mjs` and `inverloch-streets.mjs`. The colours are `K.mark`, lifted by how far the street is over the land there
+  (24 to 32 cm: `m.roadSurfaceAt`), in pieces up to 3 m long. `roadOverlay` lays a shape at two heights, which doesn't show on a line but does on a band 2 m wide.
+- **The oval's light towers** are where they really stand. The model puts four round the oval by a rule, and one was in the middle of the car park. It asks `globalThis.anTower(x, z)` for each now: a change to the built model by hand (`anTower1`, `?v=62`), so put it back after a rebuild. `TOWERS` has the four.
+- **The gravel road** round the west and north of the oval takes the place of the tan track, which the town's walkers still follow. The test checks they're on it.
+- **Put right on the way:** the Men's Shed's clearing for that track had started out on the avenue and taken a square of its asphalt with it. A ring with `roads: true` takes out any road in it, so stop it at the kerb. `tools/test-inverloch-rods-list.mjs` checks every place's now.
+- About 11,200 triangles, 10,500 on a phone, and no more draws. The list is at 597,800 (481,400 on a phone) of its 610,000.
+
+**Guesses.** Which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
+**Left out:** the club's eagle and its prices, the numbers sprayed on the road, and the fence round the oval.
+
 ## Inverloch: the townhouses on the corner of Reilly Street and Bayview Avenue (27 December 2026)
 
 Rod, with 14 photos: "30 Reilly St apartment block". The corner had a red-roofed house the town made up and two flats made up behind the BP, with lawn out to both kerbs. It's `inverloch-townhouses.mjs` (`townhouses` in Rod's list) now.
@@ -8836,7 +8856,7 @@ Rod, with 14 photos: "30 Reilly St apartment block". The corner had a red-roofed
   They stand 33 cm over the land, as the streets do (`LIFT`). The kerb, with its corner rounded, is in `invCentreFootpaths` in `app.html`, and `T.kerbs.leave` keeps the town's own off the corner. People walk there now too: `tools/walkers/own_paths.py` has the townhouses beside Rainbow Park.
 - **What grows there**: clipped silver-green shrubs and tussocks along the footpaths, three gums on the grass (the old one near the corner has five trunks), soft young she-oaks behind the fence. All cut-outs from the scrub's, so nothing new for the pictures but the two boards, the raised bricks' shadows and a wreath.
 - **The lane beside the BP** is gravel, between the BP's wall and a paling fence that was 3 m too far over. `inverloch-bp.mjs` lost its two flats and that fence.
-- 13,600 triangles, 10,200 on a phone, no more draws, and it's all built behind the loading screen. No listener, timer or fetch. The whole list is 600,000 of its 610,000.
+- 13,600 triangles, 10,200 on a phone, no more draws, and it's all built behind the loading screen. No listener, timer or fetch. The whole list is 612,000, so its limit in the test went from 610,000 to 625,000.
 
 **Guesses.** Bayview Avenue is 2 m wider in the town than it is on this side, so the grass between its kerb and the footpath is 1.3 m wide, not 3.3, and the fence is 40 cm closer to the row. The back walls past the white box, the garages of the three far ones and the roof aren't in the photos.
 **Left out:** the unit numbers, the agents' names, faces and phone numbers on the two FOR SALE boards, the cameras, the cars, and the furniture on the balconies.

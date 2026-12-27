@@ -26,9 +26,15 @@ test("every place builds, whole and light, and they share what they draw with", 
   assert.ok(B.parts.length <= 26, `${B.parts.length} pieces`);  // (23 of the kit's; the big signs' boards; and the ground made up round the Men's Shed, grass and bark)
   assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 2560, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone. 42,000 of it is the caravan park on Goroke Street, a kilometre and a half from the rest: it's in 110 m blocks, drawn when you're there)
-  assert.ok(B.r.triangles < 610000, `${B.r.triangles} triangles`);  // (556,000 until 27 December 2026: 4 Williams Street and the shops in front of it, the gravel car park near 18A Ramsey Boulevard and a hectare of bush round it, then Rainbow Park's barbecue shed and the Men's Shed)
+  assert.ok(B.r.triangles < 625000, `${B.r.triangles} triangles`);  // (556,000 until 27 December 2026: 4 Williams Street and the shops in front of it, the gravel car park near 18A Ramsey Boulevard and a hectare of bush round it, then Rainbow Park's barbecue shed and the Men's Shed. 612,000 that night, with the way in to the reserve and the townhouses on Reilly Street)
   const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
+// (a ring with `roads: true` takes out any road in it, so one that runs out past a kerb leaves a hole in the street: the Men's Shed's did for a few hours, on Sandy Mount Avenue. The BP lays its own forecourt over the
+// edge of its two streets, and the Thompson reserve's is the end of its own drive)
+test("nothing a place clears takes a bite out of a street", () => {
+  const t = JSON.parse(read("town3d/town.json")), streets = t.roads.filter(r => r[0] <= 3).map(r => { const q = []; for (let i = 0; i < r[5].length; i += 2) q.push([r[5][i] / 10, r[5][i + 1] / 10]); return { q, w: r[3] / 20, n: t.names[r[4]] }; }), far = (q, x, z) => { let m = 1e9; for (let i = 1; i < q.length; i++) { const [a, b] = [q[i - 1], q[i]], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k)); } return m; };
+  for (const [name, p] of Object.entries(list.PLACES)) if (!["bp", "thompsonReserve"].includes(name)) for (const c of p.clearings || []) { if (!c.roads) continue; const r = c.latLon.map(metres), xs = r.map(v => v[0]), zs = r.map(v => v[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 1) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 1) { if (!inside(r, x, z)) continue; const s = streets.find(s => far(s.q, x, z) < s.w - .6); assert.ok(!s, `${name} takes a piece out of ${s?.n} at ${x.toFixed(1)}, ${z.toFixed(1)}: stop its ring at the kerb`); } } });
+
 test("no two pieces of ground lie in the same space", () => {
   // (two strokes of the same paint that meet are one to look at: which spots are tried changes with every place added, so sooner or later one is hit)
   // (and so are two pieces of the same ground where they join: only one that's still laid twice 1 cm to every side counts)
