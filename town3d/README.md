@@ -7818,6 +7818,8 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
   - *Rolls and gloats* go out as `roll` and `gloat`, and in the list with the catches. `story` works out from the three together what counted, so every phone agrees whichever word came first: a catch inside a roll (0.15 s before it to 0.25 s after) isn't one, and it's a point to the
     roller, one a roll however many hit them. A phone that already took it as a catch takes it back (`undone`). In a car it's the potato hotrod's dodge (`C.tagRoll`), and everyone sees it (`C.sawRoll`). 2 and 1 on a keyboard. Bots roll too, about two times in three, and gloat now and then.
   - *Settled* leaves room for every dodge and gloat anyone could still get, so it's called later than it was (about 3:51 for someone who's never caught).
+  - *Bumping:* police cars don't drive through one another (`solids`, `hits`, and `C.tagWall` into the car's own contact code, so it's the same soft bounce as off a wall). Each phone only stops its own car, at where it sees the others. The escape artist's left out of it: touching them's a catch or a dodge.
+  - *On the water* a police car's a police boat (`townRunabout(true)`, `policeboat~g`), yours and the bots'. Bots go in after someone who's out there in something, and not otherwise (`W.sea`).
   - *Four to a game:* `lobby.want`. Someone joining takes a bot's place. Up to seven bots.
   - *On the sign:* `escape` in `FUN` (`inverloch-prime-menu.mjs`), only for people who have the game (`when`), till `ESCAPE_ALL` is on.
 - **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, and nobody else. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
