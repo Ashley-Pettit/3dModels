@@ -12,8 +12,8 @@ globalThis.document ??= { createElement: () => ({ getContext: () => ctx }) };
 
 // (`lend`: places that aren't built, whose art these ones use)
 export const place = (names, { small = false, land = LANDS[small ? "Medium" : "High"], T = {}, lend = [] } = {}) => { let parts = []; const walls = [], grid = { polygon: p => walls.push(p), post: (x, z, r) => walls.push([[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]]) };
-  const kit = placesKit(THREE, T, { groundAt: land, addParts: p => (parts = p) }, { grid, shade: k => () => k, small, art: Object.fromEntries([...names, ...lend].flatMap(n => Object.entries(PLACES[n].art || {}).map(([k, a]) => [n + "." + k, a]))) });
-  names.forEach((n, i) => PLACES[n].build(kit.place(311 + i * 97, n), T, { groundAt: land })); const made = kit.finish();
+  const m = { groundAt: land, addParts: p => { parts.push(...p); } }, kit = placesKit(THREE, T, m, { grid, shade: k => () => k, small, art: Object.fromEntries([...names, ...lend].flatMap(n => Object.entries(PLACES[n].art || {}).map(([k, a]) => [n + "." + k, a]))) });
+  names.forEach((n, i) => PLACES[n].build(kit.place(311 + i * 97, n), T, m)); const made = kit.finish();
   // how far a spot is from the nearest thing that stops you (you're stopped 35 cm off), and how high you stand there
   const room = (x, z) => Math.min(...walls.map(r => inside(r, x, z) ? 0 : toLine([...r, r[0]], x, z))), floor = (x, z) => Math.max(T.deckAt?.(x, z) ?? -1e9, (T.pads || []).reduce((g, p) => p.surfaceAt(x, z, g), land(x, z)));
   return { parts, walls, T, made, room, floor, land }; };

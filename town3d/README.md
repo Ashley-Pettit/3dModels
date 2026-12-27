@@ -8700,6 +8700,15 @@ the back of the shops at 2, so the two are one place now: `inverloch-four-willia
 - **Next door**: the long cream house with the green roof behind the lawn stands where the model had a plain block (`gone`).
 - **Who walks there:** the lines along the shops ran through the new posts, so they're down the middle of the footpath, and a new one (the last) goes round the corner and along the fence to The Inlet.
 
+**The wall over the awning** (Ash, the same day, with a picture: "The top of this appears bugged?"). It had a flat tan block on it with four brown lines, 20 cm too low. The real one is where the last shop's CLOTHING / HOMEWARES sign was: pale cream, about as light as the wall,
+with the two rows it was fixed along and fine rust run down from them.
+
+- **How it was measured:** Rod's photo from across the road (14 December, 10:49), with the camera worked out from the upright and level edges in it. The front's drawn 22.4 m long to stop where The Local starts, about nine tenths of what it is, so heights read off the photo go up by 1.12 to match.
+- **`BARE`** is the patch and **`TOP`** the roofline: two steps up, then a low gable the same both sides. (It was lopsided: the north end was 35 cm low.)
+- **It's a picture** (`bare`), because lines that fine can't be flat pieces. Its dashes are where they are in the photo, and `wob` scatters the rust, not the kit's dice, or every plant drawn after it would move. The signs' second picture is all but full (2,432 rows is the most it can have), so the patch's 59 pixels a metre and the pink board's 42 are what fits.
+- **The return wall** behind the first step is level with the front now. It stood 25 cm higher, so a pale sliver of it showed over the shops from the street.
+- **The pink board** is one colour all along: the plain part either side of OPEN 7 DAYS A WEEK is the edge of the same picture, drawn out.
+
 **Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
 **Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.
 
@@ -8745,6 +8754,27 @@ It's `inverloch-bbq-shed.mjs` now, on Rod's list, and nothing of the old one is 
 **Guesses.** Which plants they are and how many, the back of the coloured bins, what's between the shed and the car park, and the inside of the roof by the far end.
 **Left out:** the concrete power pole by the footpath, the parking bays along the street (it's grass here between the path and the kerb), and the people and cars in the photos.
 
+## Inverloch: the Men's Shed, its garage and yard, and the gravel car park (27 December 2026)
+
+Rod, with 47 photos: "Inverloch Recreation Reserve, Mens Shed & Toilets". The whole corner between Sandy Mount Avenue, Bolding Place and the footy club rooms was bare lawn with a thin tan track across it. It's `inverloch-mens-shed.mjs` (`mensShed` in Rod's list). The toilets, the ticket
+booth and the hedge along the avenue come next.
+
+- **How it was measured.** 16 of the photos were solved together with the shed's own shape: where each was taken from, which way it faced, and how high. The banner on the west gable is really 2.4 by 1.2 m, and holding the solve to that put the shed at 30.9 by 14.76 m, 3.2 m to the eaves and 4.65 m to the
+  ridge. Doors and windows are good to about 5 cm, what stands round it to about 30. Everything's written in the shed's own measure (`at(u, v)`: metres west along the front, metres back from it), and the state's aerial says where that sits.
+- **Its floor is cut into the hill**, so there's a fifth level site in `tools/ground/inverloch/court_level.py`: the shed's floor, the garage's 46 cm lower, and what the concrete runs down over. Run that tool after any new build of the model. The town's land is a grid of 2 to 3 m squares, so it had to be
+  levelled a bit wider than the shed is. What that took away is made up again on top: the lawn behind its wall of sleepers, the garden's end by the driveway, and the garden over the walkway with the grass out to the footpath (`heap` and `patch`, in the town's own grass and garden-bed look). `rise` is how far that stands over the land, for
+  what's planted on it.
+- **The shed**: green iron with a rib every 19 cm, a roller door, two doors, two long windows with black diamond mesh, the Merv Riley Shed's door under a clear awning, clear sheets in the roof, four whirlybirds and 18 solar panels. The west gable hangs over a covered walkway: benches, tables, a steel cupboard, a drain, and a
+  wall of sleepers holding up the garden. You can walk right through it, down three steps from the lawn.
+- **Beside it**: the double garage with its lean-to, the concrete with its two disabled bays, a slab with frames of new timber on it. **Behind it**: the dust extractor on its legs with its duct into the wall, stacks of timber, the oval's 26 m light tower, a switchboard in a wire cage and a green garden shed.
+- **The gravel** (`PARK`) runs in from the avenue and across to the club rooms', whose west bank is gravel now too (it was a strip of grass between the two). The map's tan tracks under it are taken up (`TRACKS`, with `roads: true`), and the kerb across the south half of the way in (`T.kerbs.leave`).
+- **Along the edges**: the tall wire fence round the corner, a new footpath down Sandy Mount Avenue with a seat, and a tea-tree hedge along Bolding Place with a flowering gum at one end and a gap by the yard.
+- **The see-through trees** the barbecue shed had are in `inverloch-trees.mjs` now, for both.
+- About 9,900 triangles, 6,700 on a phone, and two more draws (the made-up grass and garden bed). The second signs' picture is 2,560 rows now, 128 more: about 1.4 MB on a computer and half a megabyte on a phone. The test's helper (`places-stub.mjs`) takes pieces a place adds by itself.
+
+**Guesses.** The back wall, which the hedge hides in every photo; which plants they are, and how many; and the yard's heights. Bolding Place is about 2 m higher against the shed in the town than in real life (the town's hills are half as high again), so from there you look down on it.
+**Left out:** cameras, alarms, locks and keypads; the web address on the banner; the makers' and clubs' names on the bins, the dust extractor and what's stored in the lean-to; the trailer; the pumpkin patch behind the cage; and the power poles.
+
 ## Inverloch: the carnival's off until you press its button (27 December 2026)
 
 Ash: "Turn off the carnivals by default and have a btn to turn it on like the market day btn".
@@ -8756,7 +8786,7 @@ Ash: "Turn off the carnivals by default and have a btn to turn it on like the ma
   counts within 40 m, not Market day's 160, as it's on a street people walk along.
 - **None of it's made until it's wanted.** What's always there (the fence, the trees, the gravel) is `build`, with Rod's list. The rest is `raise`, which `installCarnival` (`inverloch-carnival-rides.mjs`) puts up with a kit, a picture (2048 x 256) and
   walls of its own, in three steps a frame or more apart: 64, 149 and 40 ms on a slow test machine. Packed away, all of it goes: shapes, pictures and walls. It won't go up on top of you, or under a thumb on a stick.
-- **So the town opens with less in it:** 15,000 fewer triangles, none of the rides, and 128 fewer rows on the second signs picture (1 MB on a computer). That's 2,304 of the 2,432 it's allowed, so the next place with signs has some room. Nobody made up stands on that patch, up or not.
+- **So the town opens with less in it:** 15,000 fewer triangles, none of the rides, and 256 fewer rows on the second signs picture (about 2.8 MB on a computer). That's 2,304 of the 2,560 it's allowed, so the next place with signs has some room. Nobody made up stands on that patch, up or not.
 - **The round button over the yellow one** is moved by `transform` alone, and waits off the screen till you're near. Market day's used to be shown, hidden and resized as you walked, which is what the sticks' notes in `CLAUDE.md` say not to do.
 - **Two things put right on the way.** The flag The Ripple flies is one of the carnival's pictures, so The Ripple would have gone from the town with the carnival on 27 January: the flag's with the town's own signs now (`art`), and the rest are `pictures`.
   And you walked straight through Market day's stand, as its three posts stood somewhere else: `T.invStatic.post` takes a spot in the town centre's own metres unless it's told not to.
