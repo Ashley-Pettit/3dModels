@@ -29,3 +29,13 @@ test("only the plain block next door is left out of the model for it, and nothin
 });
 
 test("the page keeps its older cottage and awning for when this can't be loaded", () => { assert.match(app, /globalThis\.anFour = rodAsset\?\.PLACES\?\.four \|\| null/); assert.match(app, /!globalThis\.anFour\) invWilliams4/); assert.match(app, /const own = globalThis\.anFour, SOUTH/); assert.match(app, /INVY CAFE\|SUNNI RAE\)\$/); });
+
+test("the patch over the awning is on the wall all the way along, and nothing behind shows over the roofline", () => {
+  // how high the front is, t metres along it from the house (Ash, 27 December 2026, with a picture of it: "The top of this appears bugged?")
+  const high = t => { const i = four.TOP.findIndex((p, i) => i && t <= p[0] && four.TOP[i - 1][0] < p[0]), [a, b] = [four.TOP[i - 1], four.TOP[i]]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); }, [t0, t1, h0, h1] = four.BARE;
+  for (let t = t0; t <= t1; t += .1) assert.ok(high(t) - h1 > .08, `${t.toFixed(1)} m along`); assert.ok(h0 > 3.92 + .5, "clear of the awning"); assert.equal(four.TOP.at(-1)[0], four.LONG);
+  // from across the road at eye height, everything of the shops' own that's behind the front is under the line of sight over its top
+  const eye = [-22, 1.9 + .15], over = (a, t) => { const h = high(t) + .05; return h + (h - eye[1]) * a / -eye[0]; }; let seen = 0;
+  for (const p of B.parts) for (let i = 0; i < p.positions.length; i += 3) { const [x, y, z] = [p.positions[i], p.positions[i + 1], p.positions[i + 2]], X = x + 40.17, Z = z + 312.51, a = X * .9908 + Z * .1351, t = X * .1351 - Z * .9908; if (a < .1 || a > 7.7 || t < 5.4 || t > 22.3) continue; seen++; assert.ok(y - 12.45 <= over(a, t) + .02, `${(y - 12.45).toFixed(2)} m up, ${a.toFixed(1)} m behind the front, ${t.toFixed(1)} m along`); }
+  assert.ok(seen > 50);
+});
