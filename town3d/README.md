@@ -8980,3 +8980,16 @@ Ash: "Helicopter needs a little more detail". It was 230 triangles: a box with a
 - **What it's like to fly** hasn't changed, and nor has its size: the skids are on the ground, the blades reach as far, and the nose and tail are within half a metre of where they were, so what it bumps into and where a possum holds on still fit.
 - **Made up**, after no make or model. EXPLORE is along its tail. There's no registration or owner's name on it.
 - 3,350 triangles in five draws, where it was three. Moorooka has five of them, so that's about 1.7 MB on the graphics chip there. It's made behind the loading screen: no listener, timer, fetch or picture, and nothing new to do as it flies but turn two more parts.
+
+## Inverloch: a second plane and helicopter, at Bunurong Field (28 December 2026)
+
+Ash: "Add another plane and helicopter to inverloch, one the outskirts of the town. somewhere that makes sense".
+
+- **Where:** [Bunurong Field](https://www.runwaydirectionforecast.com/en/australia/inverloch-au-0650/), a real grass airfield on the south side of the Bass Highway, 5 km west of the clock, still on the airport lists in October 2026 with its two
+  strips. The wider ground (23 December) had it already, from OpenStreetMap: both strips on the ground's picture, the hangar and its driveway. So nothing was built for this, only the two rides (`TOWN_RIDES.inv.more` in `app.html`).
+- **The plane** is on the middle of the north to south strip, 26 m in from the end by the hangar, at (-5269.7, -2026), pointing south down it: a slight dip for the first 200 m, then up about 1 in 40 to the far end, 700 m off. The real one has power lines across the highway
+  end, so south is the way out there too. The lines aren't in the model.
+- **The helicopter** is on the grass between the strip and the hangar, at (-5291.5, -2017), about where visitors are told to park. Its blades are 5 m clear of the hangar and 4 m clear of the strip.
+- **Finding them:** they're in Go to by where they are ("The plane at Bunurong Field"), and so is the field itself. The first plane (the old airfield) and the first helicopter (behind The Hub) haven't moved, and the green sign's list still goes to those.
+- **What it costs:** two more of shapes the town already draws, made behind the loading screen. No file, picture, listener, timer or fetch.
+- **Not there:** anything on the ground to show the strips close up. They're a paler green from the air and hard to see standing on them.

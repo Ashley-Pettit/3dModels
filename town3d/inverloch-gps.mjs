@@ -79,6 +79,7 @@ export const PLACES = [
   p(HELP, "Toilets on Surf Parade", "Near Norman Road", -1332, 507, "toilet loo public toilets", { quiet: true }),
 
   p(ROUND, "Inverloch Airfield", "The grass airstrip north of town, by the hangar", 662, -2622, "airport runway plane airstrip"),
+  p(ROUND, "Bunurong Field", "The grass airfield west of town, off the Bass Highway", -5295, -2046, "airport airfield runway plane helicopter airstrip"),
   p(ROUND, "The coach stop", "Ramsey Boulevard and The Esplanade", -16, -266, "bus stop v/line vline"),
   p(ROUND, "The BP", "Williams Street and Bayview Avenue, by the roundabout", -41, -594, "petrol station servo service station fuel unleaded diesel gas lpg autogas bottle swap ice bait garage"),
   p(ROUND, "Car charging, Ramsey Boulevard", "Beside the Environment Centre", -88, -257, "ev charger electric charging station chargefox"),
