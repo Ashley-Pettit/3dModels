@@ -9292,21 +9292,22 @@ butcher, the painted walls round the pub's garden, the palings, and the tree in 
 - **The land falls 1.3 m from the arcade to the gum here,** where the photo has it near enough level. So the top of the wall comes down 60 cm along the block and 50 along the shed, to stay about as high over your head as it is in life.
 - **The yard** is in the town's metres. Its photo was solved by itself, off the lines of the walls and how high his eye was over the land, and the brick in it comes out right, 8.6 cm a course. The town has the hotel 3 m west of the
   aerial's, so the yard is too.
-- **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, with glass doors, posts, a rail and the
-  agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
+- **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, past a glass screen, with posts, a rail and
+  the agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
   the shed with strappy grasses round its foot.
-- **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. And the arcade has its red posts, windows and doors back along the agency's wall. They'd gone
-  when the south side went in the night before, because what comes out for it (`HAD`) went by the line of the agency's front, and its side along the arcade is 50 cm off square to that by the back (`lean`).
+- **Where it joins the arcade:** the arcade has its own file and its own section below. That stops at the glass, 3 m in from the back of the building, and this starts there. Its pavers and the wall that steps in on the right run on out to
+  here, so the two have to be moved together (`GLASS` and `WALL` here, `END` and `IN` there).
+- **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. Its side along the arcade is 50 cm off square to its front by the
+  back, and what comes out for it (`HAD`) goes by that now (`lean`).
 - **The yard behind:** the hotel's back wall with its name in iron letters and the striped awning; the garden's slatted fence on its mustard kerb, level along the top; the cool room, crates, kegs three high, the forklift, a skip and a bin,
   six parked cars and a long iron store. The pub's two other walls round the garden are a grey green in the model and cream in life, so they're painted 10 and 13 cm out from the model's own, clear of its windows (`NOOK`, `LONG`).
 - **The bottle shop's back** is red brick with a zinc gutter, 3.35 m up. Its canopy goes right to the back of the drive (from the street it had looked to stop 3 m short), with a second row of solar panels up on frames, and the slabs' store
   is under it.
 - **You can go right through** now, on foot or driving: in off A'Beckett Street, through the drive, across the yard, past the gum and out into the car park (the test drives it, at least 2.1 m wide). The car park has no kerb across its corner
   there, or in front of the roller doors, and two bays that stood in the way are gone (`tools/inverloch/lots.py`: 43 car parks, 472 bays, 0 faults). Its asphalt is 11 cm higher than the gravel, so there's a slope up to it (`K.bank`).
-- **What came out.** The old backs are in the town centre's block, which is built before his list has loaded, so `app.html` asks `beckettBack.drops` what to leave out as it lays that block, as it does for The Hub and the south side. The
-  bakery's own back wall and flat roof go too: the map has them 36 cm further out than the real wall. Its roof is laid again as far as the block building.
-- **Where you stand:** your feet were 16 cm down in the arcade's bricks, all the way along. They're on them now (`K.floor`), and on the bricks in front of the studio, with a slope between the two.
-- The place is 7,700 triangles, 5,700 on a phone, and no more draws. The list is at 681,100 (546,400 on a phone) of its 690,000. The signs' second picture is still 3,072 rows. No listener, timer or fetch, and it's all built behind the
+- **What came out.** The old backs are in the town centre's block, which is built before his list has loaded, so `app.html` asks `beckettBack.drops` what to leave out as it lays that block, as it does for The Hub and the south side: the
+  agency's plain back wall, which stood in front of the studio's window, and the bakery's back, side and flat roof, which the map has 36 cm further out than the real wall. Its roof is laid again as far as the block building.
+- The place is 7,700 triangles, 5,700 on a phone, and no more draws. The list is at 696,700 (556,000 on a phone) of its 700,000. The signs' second picture is still 3,072 rows. No listener, timer or fetch, and it's all built behind the
   loading screen.
 - Tests: `tools/test-inverloch-beckett-back.mjs`.
 
@@ -9356,3 +9357,23 @@ came from the survey the model's ground was made from, before the sea took that 
 About 5,400 triangles, 3,000 on a phone. The list's limit goes from 690,000 to 700,000. Tests: `tools/test-inverloch-surf-shore.mjs`, which looks out from where Rod stood, and `tools/test-inverloch-surf-beach.mjs`.
 
 **Guesses:** the bank past the first 30 m, and each stick, creeper and picket. **Left out:** the council's and the state's badges, the QR code and the small print on the signs.
+
+## Inverloch: the arcade at 7 A'Beckett Street, off Rod's photos (28 December 2026)
+
+The third lot of going back through Rod's photos. He took thirteen in the arcade between the pie shop and Alex Scott and Staff, on 18 December. The town's (19 December, worked out from Ash's own photos, in
+`app.html`) had a solid roof and one bare wall; `inverloch-scott-arcade.mjs` (`scottArcade` on Rod's list) takes its place, and only its night lights are left in `app.html`.
+
+- **What's in it:** eight bays of roof, every second one glass; the pie shop's cream block wall hung with listings, stepping in for the last few metres; the agency's red posts, windows and doors down the other
+  side; two tables, two folding boards, the hair studio's hanging sign; red pavers from the footpath out to the car park's kerb.
+- **It stops at the glass** (`END`), 3 m in from the back of the building. What's past that, the gable, the studio's front, the bins and the posts, is `inverloch-beckett-back.mjs`, off the photo Rod took from out there. Two
+  chats had each built that end; when they were put together the studio's door and windows, and the step in the wall opposite, moved 2 to 3 m towards the street, to end at the glass as they do in life. That photo has three
+  listings in the last bay but two as well, where there was one.
+- **It's a metre narrower than life.** The town's two buildings are 3.64 m apart there, so things are where they are along it, but not across it, and shopfronts that step in and out are flat on their wall.
+- **`at(u, w)`** is across and in from A'Beckett Street; heights go over the paving, which climbs 80 cm to the car park. Its `w` is 33.3 more than `inverloch-beckett-back.mjs`'s `o`.
+- **The big hall** (`inverloch-skate-park.mjs`) had no wall along its south side: from the car park you looked into a hollow building. It has brown brick under its sheeting there now, and the community hall in front
+  (`inverloch-hub.mjs`) is closed in at its north end. Neither end is in a photo close up, so the bricks are off the walls round the corner.
+- **One tree** by the netball courts' wine shed is gone (`clearings` in `inverloch-netball.mjs`): there isn't one in the photos.
+
+About 1,900 triangles, 1,800 on a phone. Test: `tools/test-inverloch-scott-arcade.mjs`.
+
+**Left out:** phone numbers, web addresses, badges, and any house that's really for sale: the listings are made up.

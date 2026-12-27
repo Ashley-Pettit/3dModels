@@ -9,7 +9,7 @@
 // Estimated: the back wall's windows south of the drainpipe, the two poles on the Reilly Street side, the shelter's inside. The way through the gate is 30 cm wider than the real one.
 // Signs say what they say, in plain letters: no logos, phone numbers or web addresses. Built with the kit the rest of Rod's list is (inverloch-rods-list.mjs adds it).
 // Metres: x east, z south; u, v are the courts' own directions (u across the two courts, away from the pavilion; v along them, towards the skate park).
-import { line, four } from "./inverloch-kit.mjs?v=12";
+import { line, four, latLon } from "./inverloch-kit.mjs?v=12";
 
 const X = -182.62, Z = -481.56, A = .177, C = Math.cos(A), S = Math.sin(A);
 export const at = (u, v) => [X + C * u - S * v, Z + S * u + C * v], uv = (x, z) => [C * (x - X) + S * (z - Z), -S * (x - X) + C * (z - Z)];
@@ -29,6 +29,8 @@ export const SHELTER = { u0: -22.15, u1: -20.25, v0: 23.62, v1: 25.15, h0: 2.42,
 // the asphalt from the pavilion to the gate, edged with logs
 export const APRON = [[-32.55, 9.75], [-19.65, 9.75], [-19.65, 19.45], [-19.9, 19.45], [-19.83, 20.2], [-19.78, 24], [-20.2, 23.66], [-22.2, 23.58], [-22.9, 23.9], [-25.35, 21.1], [-26.7, 18.1], [-32.55, 14.9]];
 const LOGS = [[[-22.75, 24.2], [-25.35, 21.45]], [[-25.45, 21.25], [-26.75, 18.35]], [[-26.85, 18.05], [-32.72, 15.05]]];
+// (the town's made-up tree in the grass by the wine shed: there's none in the photos)
+export const clearings = [{ latLon: [[-217.2, -466], [-215.8, -466], [-215.8, -464.5], [-217.2, -464.5]].map(latLon) }];
 export const noPeople = (x, z) => { const [u, v] = uv(x, z), on = (a, b, c, d) => u > a && u < b && v > c && v < d; return on(-22.5, 20.5, -23, -19.3) || on(-20.4, 20.5, 18.5, 20) || on(-27.5, -18.5, 18.5, 27) || on(-34.5, -23, -9, 9) || SHEDS.some(b => on(b.u0 - .5, -20, b.v0 - .5, b.v1 + .5)); };
 
 const BLUE = 0x63a0c6, WORN = 0x74a5c4, IRON = 0x565658, TRIM = 0x47494c, DOOR = 0x515559, FASCIA = 0x676a6e, SLAT = 0x857869, BLACK = 0x222426, STEEL = 0x9ba1a4, TUBE = 0xe4dfc6, CREAM = 0xd8d5ca, GREEN = 0x6d8a66;
