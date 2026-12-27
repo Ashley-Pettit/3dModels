@@ -21149,7 +21149,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=68", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=69", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21408,7 +21408,7 @@ const handle = async (m, post) => {
           const layout = outriggerPathAsset.installArrival(BS.B.THREE, grid);
           layout.install(T.pair.cur); T.outriggerPath = layout; mine.push(...layout.jumps);
         } catch (error) { console.warn("Inverloch: outrigger-public-path placement failed", error); }
-        if (inv && m.addParts) mine.push({ name: "Rainbow Park · playground and barbecues", target: [-107.5, -187.6], walk: { x: -99.4, z: -205.6, yaw: 2.719, pitch: 0 } });
+        if (inv && m.addParts) mine.push({ name: "Rainbow Park · playground and barbecues", target: [-107.1, -191], walk: { x: -99, z: -209, yaw: 2.719, pitch: 0 } });
         if (inv && ayrAsset && m.addParts) try {
           const grid = T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false);
           const layout = ayrAsset.installAyrBridge(BS.B.THREE, grid);
@@ -27294,6 +27294,9 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The wall over Inver Convenience", "2 Williams Street. The tan block with four brown lines on it, over the awning, was meant to be the bare patch where the last shop's long sign came down. It's drawn off Rod's photo now: pale cream, the rows the sign was fixed along, and faint rust run down from them. The low gable over it is the same both sides, the pale bit of wall that showed over the roofline is gone, and the pink board is as light as the real one, with no join in it", -58.6, -329.5, -1.767, 0.1],
+    ["Rainbow Park's barbecue shed, from Rod's photos", "Now it's the real one: the gated doorway and one long window on the street, round green posts, the steep iron roof with the little one over the way in, one long barbecue, dark tables, and terracotta tiles with cream diamonds. The gate's open, so walk through", -122.6, -219.4, -2.129, 0.03],
+    ["The shed's garden, its sign and the coloured fence", "The Wyeth-McNamara Park sign, the smooth old banksia by the path, the little trees along the wall, round grey shrubs, timber bollards and hoops for bikes. The footpath runs where it really does, 3 metres further from the shed, and so does the fence, in the right order of colours", -119.6, -228.9, -2.731, -0.016],
+    ["The barbecue shed from the playground", "The little roof over the way in, a pergola of green pipes each side of it with a table under each, the rails with their rings, the bottlebrushes, and the bins. Turn round for the two old gums, and the playground, which has moved 3.4 metres north to where it stands", -107.2, -205.9, 0.585, 0.036],
     ["The car park near 18A Ramsey Boulevard, in gravel", "From Rod's 15 photos. It was sealed, with white lines, on a bare lawn. It's a gravel drive now, in off the road and both ways: down past the old cypress to the fitness stop, and through the trees to Rainbow Park. The cars are on the grass beside it, and the bush comes right up to it and to the shared path, all the way down to the beach", -193.6, -106.6, -1.124, 0.04],
     ["The old cypress, sawn off", "In the same car park: a grey trunk as wide as a car with its limbs cut, green growing up its foot, and the living one behind it", -192.6, -106.8, 2.09, 0.16],
     ["Through the trees to Rainbow Park", "The gravel's other end. Logs and four posts where the grass track goes up through the trees, the big gum, the cabbage trees, and the information shelter at the far end", -167.4, -130.6, -0.92, 0.06],
@@ -27387,9 +27390,8 @@ const handle = async (m, post) => {
     ["What's on: the carnival and the fireworks", "The Recreation Reserve's calendar, with the Family Carnival every night till 26 January and the New Year's Eve fireworks. Press Go to, top right, and what's on comes first there too, soonest at the top", -154.3, -515.3, 1.318, 0.06],
     ["No more tan scraps on the lawns", "Bits of the old blurred photo were showing between lawns all over town, as tan corners and thin outlines. They're grass now, and so are the streets that were all photo, such as Karkalla Drive and Julia Street. Here, the lawn runs right up to the path along Surf Parade, where there was a ragged white line", -1905, 985, -1.438, -0.02],
     ["Driveways, and no more black yards", "699 houses had no driveway, and 92 had asphalt all round them, like a shop. Nearly every house has a concrete drive to its street now, with the kerb dropped for it. Here, Nesci Court", -1660, -1046, -2.14, -0.04],
-    ["Rainbow Park's playground, as it really is", "From Rod's photos: the two blue-roofed towers with the bridge between them, the yellow and blue slides, the rock ramp, the rings, the swings, the green rope net and the basket swing, all on bark. The coloured sails and made-up towers are gone", -99.4, -205.6, 2.719, 0],
-    ["Rainbow Park's barbecue shelter", "The green shelter with its steep roof, the little gable over the way in, tables under the pergola and barbecues inside. Walk in. The three coloured bins stand out the front, and the coloured fence runs along the road", -104.4, -209.1, 0.902, 0.03],
-    ["The barbecue and tables at Rainbow Park", "Past the basket swing: the free barbecue, the drinking fountain, and picnic tables under the cypresses", -131.5, -180.5, -2.316, 0],
+    ["Rainbow Park's playground, as it really is", "From Rod's photos: the two blue-roofed towers with the bridge between them, the yellow and blue slides, the rock ramp, the rings, the swings, the green rope net and the basket swing, all on bark. The coloured sails and made-up towers are gone", -99, -209, 2.719, 0],
+    ["The barbecue and tables at Rainbow Park", "Past the basket swing: the free barbecue, the drinking fountain, and picnic tables under the cypresses", -131.1, -183.9, -2.316, 0],
     ["The blue fitness stops", "One by the stone pavilion in the Glade (here), one along the foreshore path towards the car park: blue ground, benches, bars and a sign with what to do", -36.3, -188.4, 2.858, -0.05],
     ["The top of the Glade's steps", "The Inverloch Glade sign, the timber posts and the bins at the top, green turf in front of the Soundshell, and the wooden stairs by Rainbow Park are silver grey now", 12.2, -228.6, -3.01, -0.03],
     ["The RACV's tennis courts", "They were white lines on a blurred patch, running downhill. Now they're two level green courts behind a black fence, with the stone wall by the cars, the shelter and two tables on the sand. The gate's on this side, past the tree", -3718.7, 1268, 1.413, -0.05],
@@ -69600,7 +69602,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=b0302bca").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=daf7b908").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
