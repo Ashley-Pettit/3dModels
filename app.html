@@ -27983,6 +27983,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Moorooka Prime has a front page, so people can find it", "Google couldn't: it stops reading a page after 2 MB, so it never got past the loading screen, and the town was called 3D model of Moorooka. https://moorooka.prime3d.au/moorooka-prime/ is a quick page that says what this is, with 145 Moorooka streets you can type in and be standing in, the 13 things to do, the 20 places and their stories, and a poster to print. The poster's code opens it. Links you share say Moorooka Prime now, with this sign as their picture. Settings, Usage says how people found it", -209.6, -459.4, 1.401, 0.07],
     ["Three Moorooka Prime signs", "On the grass beside the vet, a few steps from where you start. Tap one. Purple has 13 fun things, and each button takes you there: the plane, the bikes, the bin chicken, the T-rex. Green flashes each button to show you what it does, or sends the team a message. Orange has 20 places to read about or go to. If you'd rather they were somewhere else, say where", -221.5, -455.5, 1.754, 0.02],
     ["Luxworth Place is a proper square", "The square behind the shops was a bare slab with two grey boxes on it. Now it has its stage, the toilets, the long garden bed, lamps, red seats, a drinking tap and big shade trees, and you can walk in from the crossing between the green fences. The memorial stone tells you about Manmeet Sharma, the bus driver it's named after. Round the back, Lyon Street has its footpath and gardens again, where there was road right up to the post office wall", -184.5, -298.2, 1.495, 0],
     ["Moorooka opens sooner", "The loading screen used to stay up 5 to 15 seconds after the town was ready. Now it's 1.5 to 8, the same as Inverloch. Close Moorooka and open it again to see. If the first few seconds feel jerky, or the Move stick lets go, say so and this is the first thing to put back", 176.5, -168, 3.12, 0.05],
@@ -65527,7 +65528,7 @@ float anNoise(vec2 p) {
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
       const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · iPhone app ${window.EXPLORE_APP_BUILD}` : ""}`);
       // (Ash, 16 November 2026: a note in settings about privacy)
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p><p>To see how the app is used, each visit sends its player name, the town, phone or computer, and how long it was open. No address or location.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p><p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
         const b = el("button", "bs-me-go", n ? `Review ${n} suggestion${n === 1 ? "" : "s"}` : "Check for suggestions"); b.type = "button"; b.onclick = () => { meClose(); T.admin.plans.open(); };
@@ -65583,10 +65584,14 @@ float anNoise(vec2 p) {
           const tday = vs.filter(v => v.s >= today), wk = vs.filter(v => v.s >= week);
           if (!vs.length) { body.replaceChildren(el("p", "bs-me-mem", "No visits counted yet. They show here within a minute or two of someone using the app.")); return; }
           const people = new Map(); for (const v of wk) { const k = key(v), p = people.get(k) || { name: who(v), n: 0, d: 0, last: 0, towns: new Set() }; p.n++; p.d += v.d; p.last = Math.max(p.last, v.s); p.towns.add(TOWN[v.p] || "?"); people.set(k, p); }
+          // (each person once for each way in, most first)
+          const WAY = { google: "Google", bing: "Bing", duckduckgo: "DuckDuckGo", facebook: "Facebook", messenger: "Messenger", instagram: "Instagram", reddit: "Reddit", chatgpt: "ChatGPT", perplexity: "Perplexity", claude: "Claude", github: "GitHub", poster: "the poster", front: "the front page", hey: "Hey Moorooka" }, by = {}; for (const v of wk) if (v.r) (by[v.r] ||= new Set()).add(key(v));
+          const ways = Object.entries(by).sort((a, b) => b[1].size - a[1].size).map(([r, n]) => `${WAY[r] || r} ${n.size}`);
           body.replaceChildren(
             el("p", "bs-me-mem", `Today: ${sum(tday)}${tday.length ? " (" + towns(tday) + ")" : ""}.`),
             el("p", "bs-me-mem", `Last 7 days: ${sum(wk)}${wk.length ? " (" + towns(wk) + ")" : ""}.`),
             el("p", "bs-me-mem", `Since ${new Date(vs[vs.length - 1].s * 1000).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}: ${sum(vs)}.`),
+            ...(ways.length ? [el("p", "bs-me-mem", `How they found it, last 7 days: ${ways.join(", ")}.`)] : []),
             el("span", "bs-me-lbl", "Who, last 7 days"),
             ul([...people.values()].sort((a, b) => b.d - a.d).slice(0, 15).map(p => [p.name, `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].join(" and ")}, last ${when(p.last)}`])),
             el("span", "bs-me-lbl", "Latest visits"),
@@ -82756,7 +82761,7 @@ float anNoise(vec2 p) {
   function exploreLink() { const k = BS.town?.cfg?.place || ({ invTown: "inv", invBeach: "inv", moo: "moo", mooBowls: "moo", logan: "logan" })[BS.sceneKey];
     const root = EXPLORE_HOME;  // (Explore's own site: the old pages send people on there)
     const dir = { inv: "inverloch/", moo: "moorooka/", logan: "logan/" }[k] || "", name = { inv: "Inverloch", moo: "Moorooka", logan: "Logan" }[k];
-    return { url: dir ? `${root}${dir}explore/` : `${root}#explore`, name }; }  // explore/: its own link preview (a picture of the model)
+    return { url: dir ? `${root}${dir}explore/` : `${root}#explore`, name, prime: k === "moo" ? "Moorooka Prime" : "" }; }  // explore/: its own link preview (a picture of the model). prime: what people call it, where it has a name of its own (PRIME in build.py)
   // Share (Ash, 15 November 2026: "When I click share, immediately copy the url including explore. Then also allow the person to
   // do the other things if they want to"): the tap copies the link, and a small menu under the button offers the phone's own
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
@@ -82779,7 +82784,7 @@ float anNoise(vec2 p) {
     const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
   // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
   if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
-  async function exploreShareKids(done) { const { url: url0, name } = exploreLink(), url = townShareUrl("3d") || url0, title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
+  async function exploreShareKids(done) { const { url: url0, name, prime } = exploreLink(), url = townShareUrl("3d") || url0, title = prime || (name ? `3D model of ${name}` : "Explore in 3D"), text = prime ? `${prime}: walk around ${name} in 3D` : name ? `Explore ${name} in 3D` : title;
     let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
       try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
     const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
@@ -83074,10 +83079,17 @@ float anNoise(vec2 p) {
   // ---- Usage: who visits Explore and for how long (Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"). Each
   // visit posts a small note to a public ntfy.sh topic (no account; ntfy keeps it 12 hours): its player name (or none), town, phone or
   // computer, whether it's the installed app, the seconds the page was showing, a random id for the visit and one for this browser,
-  // and the version. No address, no location. An hourly job (tools/usage/usage.py) files them on the `usage` branch; Ash reads them in
+  // the version, and one word for how they found it (google, facebook, poster: usageFrom). No address, no location. An hourly job (tools/usage/usage.py) files them on the `usage` branch; Ash reads them in
   // Settings. A visit counts from 15 seconds showing; its note goes when it's hidden or closed, and every five minutes while open.
   // Nothing here listens for touches. ----
   const USAGE_NTFY = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-usage-v6q3p", USAGE_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/usage/usage/visits.json";
+  // how somebody came to be here (Ash, 27 December 2026: "Help more people find moorooka prime", so he can see what's working): the word on the link they used (?via=poster, from the front page),
+  // or the site they came from. Never the page they were on. "": they typed it in, had it saved, or came from somewhere not on this list
+  const usageFrom = (search, ref) => { const q = new URLSearchParams(search), w = (q.get("via") || "").toLowerCase(); if (/^[a-z]{2,12}$/.test(w)) return w; if (q.has("fbclid")) return "facebook";  // (Facebook puts that on links by itself)
+    return (/\/\/(?:[^\/]*\.)?(google|bing|duckduckgo|facebook|messenger|instagram|reddit|chatgpt|perplexity|claude|github)\.[a-z.]+(?:[\/:]|$)/i.exec(ref || "") || [])[1]?.toLowerCase() || ""; };
+  const USAGE_FROM = usageFrom(location.search, document.referrer);
+  // (off the address once it's read, so a link copied from here doesn't say it's the poster's)
+  if (/[?&]via=/.test(location.search)) try { const q = new URLSearchParams(location.search); q.delete("via"); history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } catch {}
   function townUsage(place) {
     let uid = ""; try { uid = localStorage.getItem("an-uid") || ""; if (!/^[a-z0-9]{4,12}$/.test(uid)) { uid = Math.random().toString(36).slice(2, 10); localStorage.setItem("an-uid", uid); } } catch {}
     const id = Math.random().toString(36).slice(2, 12), start = Math.round(Date.now() / 1000), phone = matchMedia("(pointer: coarse)").matches,
@@ -83085,7 +83097,7 @@ float anNoise(vec2 p) {
     let shown = document.hidden ? 0 : performance.now(), spent = 0, sentAt = 0, dead = false;
     const secs = () => Math.round((spent + (shown ? performance.now() - shown : 0)) / 1000);
     const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; if (!window.EXPLORE_APP) try { n = testerName((localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16)); } catch {}  // (the iPhone app sends no name)
-      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app || window.EXPLORE_APP ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
+      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app || window.EXPLORE_APP ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "", ...(USAGE_FROM ? { r: USAGE_FROM } : {}) });
       try { if (navigator.sendBeacon?.(USAGE_NTFY, new Blob([body], { type: "text/plain" }))) return; } catch {}
       fetch(USAGE_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); };
     const vis = () => { if (document.hidden) { if (shown) { spent += performance.now() - shown; shown = 0; } send(); } else if (!shown) shown = performance.now(); };

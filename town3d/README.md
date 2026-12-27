@@ -8506,3 +8506,28 @@ Inverloch has had three signs since 26 December: what fun things there are to do
 - **Cost:** one mesh of 1,800 triangles, and one picture 1024 px wide (576 on a phone), sent behind the loading screen. No listener or timer until a card's open, and nothing's fetched until then either: then it's 50 KB of words and code, and each picture
   (7 to 40 KB) as it comes into view.
 - Tests: `tools/test-inverloch-moorooka-prime-signs.mjs`, and Inverloch's own still pass as they were.
+
+## Moorooka Prime's front page, and being found (27 December 2026)
+
+Ash: "Help more people find moorooka prime". On 27 December 2026 a search for it brought up our own pull requests on GitHub and not the town. Three things were in the way:
+
+- **Google stops reading a page after 2 MB** (its own blog, March 2026), and the town's is 4.5 MB, most of it the game. All it could see was a loading screen.
+- **Nothing called it Moorooka Prime.** The page said "3D model of Moorooka", from "Moorooka News".
+- **Every copy said it was really on github.io**, so moorooka.prime3d.au, the address people are given, told Google to ignore it.
+
+What there is now:
+
+- **A front page**, <https://moorooka.prime3d.au/moorooka-prime/>, 72 KB, for people who don't know what this is yet and for anything that reads instead of plays: find your street, the 13 things to do, the 20 places with their stories,
+  a few answers, a Share button and a poster. The town's own addresses still open straight into the town.
+  `tools/moorooka/front_page.mjs` writes it (`local/moo/front/index.html`). It has none of its own lists: it uses the signs' (`moorooka-prime-menu.mjs`, `moorooka-landmarks.mjs`), so **run it again after changing those**. Its test says so if you forget.
+- **Find your street**: 312 streets, 145 of them in Moorooka, each a link to a clear spot on the footpath about half way along (`?at=`, as the short links use). `tools/moorooka/street_spots.cjs` finds the spots, with the check the short links have for something in
+  the way, and writes `local/moo/streets.json`. Fourteen that only just touch the edge of the map have nowhere to stand, so they're left out.
+- **The town's page has its own name, words and address** (`PRIME` and `prime_head` in `build.py`), and so do the links the town shares and the short links. Inverloch and Logan are as they were: an entry each in `PRIME`, and a front page, would do the same for them.
+- **`robots.txt` and `sitemap.xml`** at the top of the site, and a key for IndexNow (`INDEXNOW`), which is how Bing and DuckDuckGo are told a page is new. Google takes neither that nor a nudge: it wants Search Console, which needs Ash's own Google account.
+- **The picture** on shared links, the page and the poster is the vet's sign with our own words on it, at 8 in the morning when the sun's on it (`tools/moorooka/front_pictures.cjs`). Only the test browser's copy of the sign is changed. Put `share` in `PRIME` up one
+  when it changes.
+- **The poster** is one A4 page (`tools/moorooka/front_poster.cjs`). Its code opens the front page with `?from=poster` on the end. **Posters that are up can't be changed, so keep that address working.**
+- **How they found it**: a visit's note has one more word in it, such as google, facebook, poster or hey (Hey Moorooka), from the link they used or the site they came from (`usageFrom`). Never which page. Settings, Usage adds them up for the last 7 days, and the
+  Privacy words say so. Before this, the 61 or so people who'd opened Moorooka since 2 December were mostly on the 2nd and 3rd.
+- **Hey Moorooka** calls it Moorooka Prime and links to moorooka.prime3d.au. Its chat only knows once the new `worker.js` is pasted into Cloudflare.
+- Tests: `tools/test-inverloch-moorooka-front.mjs`, and `tools/check-explore-pages.py` looks at the built pages.

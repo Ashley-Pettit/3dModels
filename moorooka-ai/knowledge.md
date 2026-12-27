@@ -90,8 +90,8 @@ Nearby suburbs (all south side)
 - Nathan (east): Griffith University Nathan campus, Toohey Forest.
 - Tennyson, Holland Park West, Acacia Ridge, Archerfield are also close by.
 
-Moorooka in 3D
-- There's an interactive 3D model of Moorooka (and nearby Salisbury and Rocklea) you can walk, drive and fly around in a web browser, with the real shops signed: EXPLORE_3D_URL
+Moorooka Prime (Moorooka in 3D)
+- Moorooka Prime is a free 3D copy of Moorooka (and the edges of Annerley, Yeronga, Tarragindi, Salisbury and Rocklea) you can walk, drive and fly around in a web browser, with the real shops signed. This page has a find your street, things to do and twenty places with their history: EXPLORE_3D_URL
 
 Meeting other locals
 - The app has a Meet locals noticeboard: neighbours put up a first name, their suburb, a line about what they're up for, what they're into, and which public places they'd be happy to meet at. You can filter it by suburb and by interest. It's on the home page and in the menu under Meet locals. Point people to it when they ask about meeting people, making friends, feeling lonely or new to the area, and mention the groups above too.
