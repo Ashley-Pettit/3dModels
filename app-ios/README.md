@@ -18,6 +18,16 @@ reject without filtering, reporting and blocking:
 
 The website is unchanged.
 
+## Both thumbs stay on the sticks
+
+iPhones swipe home from the bar at the bottom of the screen. With a hand resting on that bar, pushing a stick sets the swipe off,
+and the phone takes every finger off the game: the sticks spring back to the middle. The app asks the phone to hold that swipe
+off (`ExploreViewController` in `ios/App/App/SceneDelegate.swift`).
+
+- **To leave the app, swipe up twice.** The first swipe goes to the game.
+- A web page can't ask for this, so the website and its Home Screen app don't have it.
+- How it was tested is under "Explore's touch sticks" in `../CLAUDE.md` (27 December 2026).
+
 ## Folders
 
 - `prepare_www.py` copies the built Inverloch page and only the files it needs into `www/`.
