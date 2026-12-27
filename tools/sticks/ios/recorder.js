@@ -31,6 +31,11 @@
     const s = S(); if (s) { const k = s.h.join("") + (Math.hypot(...s.s) > 0.05 ? "M" : "-"); if (k !== was) { was = k; log("stick", { held: s.h, move: s.s.map(v => +v.toFixed(2)), touches: down }); } }
     if (now - sec > 5000) { if (sec) { const p = window.BS?.fly?.pos; log("fps", { fps: +(frames / (now - sec) * 1000).toFixed(1), worst: Math.round(worst), pos: p && [Math.round(p.x), Math.round(p.z)] }); } sec = now; frames = 0; worst = 0; }
     requestAnimationFrame(beat); }; requestAnimationFrame(beat);
+  // with ?escape=1 each test is a new game of Escape Artist, as one of the police, with three bots: the thumbs go down as it counts down
+  const game = async () => { const T = BS.town, wait = ms => new Promise(r => setTimeout(r, ms)), B = t => [...document.querySelectorAll(".bs-tag-ask button")].find(b => b.textContent.startsWith(t)); if (!T.tag) return "no Escape Artist here";
+    T.tag.leave?.(); await wait(150); T.car.out?.(); document.querySelectorAll(".bs-tag-ask button").forEach(b => { if (/^(Close|Cancel)$/.test(b.textContent) && b.getClientRects().length) b.click(); }); T.standAt(-150, -400, 0); await wait(100); T.tag.open(); await wait(150);
+    for (let k = 0; k < 8 && T.tag.state().lobby && T.tag.state().lobby.bots.length < 3; k++) { B("Add a bot").click(); await wait(80); }
+    const r = Math.random; let n = 0; Math.random = () => n++ === 0 ? 1.5 / 4 : r(); try { B("Start").click(); } finally { Math.random = r; } return { on: !!T.tag.state().game, first: T.tag.state().game?.first, me: T.peers.myId() }; };
   // the test asks for things only while no finger is down
   const ready = () => !document.querySelector(".ex-load") && !!(window.BS && BS.town?.model && BS.fly?.joys);
   const ask = { state: () => ({ ready: ready(), walk: !!window.BS?.town?.walk, card: !!document.querySelector(".bs-askwrap"), page: document.title, inner: [innerWidth, innerHeight], stickLog: window.BS?.stickLog || [] }),
@@ -41,7 +46,7 @@
     under: () => { const o = {}; for (let y = 8; y < innerHeight; y += 14) for (let x = 8; x < innerWidth; x += 14) { const e = document.elementFromPoint(x, y); if (!e) continue; let ta = [], n = e; for (; n && n.nodeType === 1; n = n.parentElement) { const v = getComputedStyle(n).touchAction; if (v !== "auto" && !ta.includes(v)) ta.push(v); if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) ta.push("scrolls:" + name(n)); }
       const k = (e.id ? "#" + e.id : e.tagName.toLowerCase() + "." + String(e.getAttribute("class") || "").split(" ")[0]) + " | " + (ta.join(" < ") || "auto"); (o[k] ||= { n: 0, at: [x, y] }).n++; } return o; },
     stand: a => { BS.town.standAt(a[0], a[1], a[2] || 0); return true; },
-    mark: a => { log("mark", a); return true; } };
+    mark: a => { log("mark", a); if (/escape=1/.test(location.search)) game().then(r => log("game", r), e => log("game", String(e))); return true; } };
   let busy = false; setInterval(async () => { flush(); if (down || busy) return; busy = true;
     try { const c = await (await realFetch("/__cmd?page=" + window.__stickPage)).json(); if (c?.do) { let r; try { r = ask[c.do](c.arg); } catch (e) { r = { error: String(e) }; } Q.push([at(), "answer", { id: c.id, r }]); flush(); } } catch {} busy = false; }, 500);
 })();

@@ -45,7 +45,7 @@ const main = async () => {
     for (const [n, [actions, asked]] of Object.entries(ways)) { events = []; let err = null; try { await S("POST", "/actions", { actions }, 90000); } catch (e) { err = e.message.slice(0, 160); } await sleep(1500); const ev = events.filter(e => /^touch/.test(e[1])), t0 = ev[0]?.[0], seen = ev.filter(e => e[1] === "touchstart").reduce((a, e) => a + e[2].t.length, 0);
       say("  way", seen === asked ? "GOOD" : "BAD ", n, `seen ${seen}, asked ${asked}`, err || "", ev.map(e => `${e[0] - t0}${{ touchstart: "+", touchend: "-", touchcancel: "x" }[e[1]]}${e[2].t.map(t => `${Math.abs(t[0]) % 100}@${t[1]},${t[2]}`).join("&")}`).join(" ")); } }
   for (const town of towns.split(",").filter(Boolean)) for (const build of builds.split(",")) { try {
-    say(town, build); await open(`${BASE}/${build}/3dModels/${town}/explore/?t=${Date.now()}`); const t0 = Date.now(); let st = null;
+    say(town, build); await open(`${BASE}/${build}/3dModels/${town}/explore/?escape=1&t=${Date.now()}`); const t0 = Date.now(); let st = null;
     while (Date.now() - t0 < 420000) { await sleep(3000); try { st = await srv.ask("state", null, 8000); if (st.ready) break; } catch { if (Date.now() - t0 > 60000 && !srv.page()) { await shot(`${town}-${build}-nothing-yet`); } } }
     if (!st?.ready) { await shot(`${town}-${build}-not-ready`); throw new Error("the town didn't open"); }
     say("  open after", Math.round((Date.now() - t0) / 1000), "s", JSON.stringify(st)); await srv.ask("start", null, 30000); await sleep(8000); await shot(`${town}-${build}-start`);
