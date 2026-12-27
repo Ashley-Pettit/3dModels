@@ -602,12 +602,14 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
             # to look, and local/<slug>/places/<place>.jpg is its link preview, taken in Explore from that spot
             places = Path(here) / "local" / slug / "places.json"
             for pl in json.loads(places.read_text(encoding="utf-8"))["places"] if places.is_file() else []:
-                key, at = pl["slug"], ",".join(f"{v:g}" for v in pl["at"]); assert re.fullmatch(r"[a-z0-9-]{2,32}", key), key
-                pd = Path(site) / key; assert not pd.exists(), f"{key} is already a page"
-                pd.mkdir(); photo = places.parent / "places" / f"{key}.jpg"; shutil.copy(photo, pd / "share.jpg")
-                pv = hashlib.sha1(photo.read_bytes()).hexdigest()[:8]
-                (pd / "index.html").write_text(share_page(said, f"{pl['name']}, {sub}", pl["what"], f"{top}{key}/", f"{top}{key}/share.jpg?v={pv}", f"share.jpg?v={pv}",
-                    f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True), encoding="utf-8")
+                key, at = pl["slug"], ",".join(f"{v:g}" for v in pl["at"])
+                photo = places.parent / "places" / f"{key}.jpg"; pv = hashlib.sha1(photo.read_bytes()).hexdigest()[:8]
+                for name in (key, *pl.get("was", [])):  # (was: an address it used to have. The same page, which says its address is the new one)
+                    assert re.fullmatch(r"[a-z0-9-]{2,32}", name), name
+                    pd = Path(site) / name; assert not pd.exists(), f"{name} is already a page"
+                    pd.mkdir(); shutil.copy(photo, pd / "share.jpg")
+                    (pd / "index.html").write_text(share_page(said, f"{pl['name']}, {sub}", pl["what"], f"{top}{key}/", f"{top}{key}/share.jpg?v={pv}", f"share.jpg?v={pv}",
+                        f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True), encoding="utf-8")
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:

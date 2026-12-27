@@ -740,7 +740,7 @@ photos to model businesses if you can".
   - `pub`: the Red Lion: name and TAB sign on the wall, and the low white wall of banners by the footpath.
   - `sign`: one sign on the wall (Rising Sun International Church, Starbucks, Vizzeto Woodfire, the community centre).
   New names this round: Butcher, H&R Block, Aussie, Jao Jorm Thai, a barber (two), Moorooka Mall (Ethiopian Village),
-  A La Mode Hair & Beauty, Afro Restaurant, Rannchhod Arcade (Arhibu), an optometrist, Baba Burger, Zeitoon, the TAB.
+  A La Mode Hair & Beauty, Afro Restaurant, Ranchhod Arcade (Arhibu), an optometrist, Baba Burger, Zeitoon, the TAB.
   143 Beaudesert Road is an RSPCA op shop in the photos (it was listed as Salvos). Shopfronts whose name could not be
   read are left plain. Tenants change: check a row against a current photo before adding to it.
   The model's heights are metres AHD (checked: ground 41 to 47 m along the strip), which is how `eave` sets a wall's
@@ -1827,7 +1827,7 @@ change my hairdo", Venky out the back of 10 Beaudesert Road ("Fix up this house"
   Mahal, Todd and Pup). Servo signs added for Coles Express, Pearl Energy and Moorooka Servo. A new front kind, `row`: one sign per
   business along a wall.
 - **Locals**: the Doctor (Medical Hub: sobers you up; drunk now stays, on this device, until you see them), Made in Africa (in the
-  Rannchhod Arcade: five shirts), A La Mode Hair (seven styles, seven colours), Venky (chai), Sue (walks Bohain Street; her magic
+  Ranchhod Arcade: five shirts), A La Mode Hair (seven styles, seven colours), Venky (chai), Sue (walks Bohain Street; her magic
   loaf makes you a giant for a minute: twice the stride, three times the size for everyone).
 - **Your look** travels in your figure's kind as `walk~top.hair.colour` (`.g` for a giant); older copies of the app see "walk".
   With a look of your own you see yourself in third person on foot, as the chef and the construction worker do.
@@ -2766,7 +2766,7 @@ back streets by kind) and each name compared with the names in `MOO_FRONTS`.
 - **In the model already:** all but eight. The strip's shops, the two arcades' tenant boards, the shopping centre, the car yards and
   the workshops agree with Google Maps by name and address.
 - **Changed** (words only, nothing drawn): the tobacconist at 173 is Cigar Heaven (its tag says so now; the sign still reads
-  TOBACCONIST), and the Rannchhod Arcade's tag names K:B Barbershop and Anina Dubai as well.
+  TOBACCONIST), and the Ranchhod Arcade's tag names K:B Barbershop and Anina Dubai as well.
 - **On Google Maps and not in the model** (not added: each needs its wall worked out from the lot survey, which `tools/ground/shops.py`
   does with `shapely`, and that could not be installed in this session): Bugsy's Fish & Chips, 293 Beaudesert Road; Auto Masters,
   1115 Ipswich Road (the Starbucks address); Umdorman Cafe, 173 Beaudesert Road (which shopfront is not known); Dufanda, a barber in
@@ -2925,7 +2925,7 @@ Ash: "Add them" (the four from the shops check above). Each was looked into firs
   is known, not something seen: the 2022 aerial photograph shows the lot still empty, and its workshop may be a building of its own
   that the model has not got. (It is a building of its own, and the model had it: put right the same day, see "The three places reviewed
   against Street View" below.)
-- **Dufanda, a barber in the Rannchhod Arcade (shop 19, 197).** On the arcade's tenant board with K:B Barbershop, which Google Maps
+- **Dufanda, a barber in the Ranchhod Arcade (shop 19, 197).** On the arcade's tenant board with K:B Barbershop, which Google Maps
   has at the same shop, and in the arcade's tag. The board has ten lines now and its lettering is a fifth smaller to fit.
 - **Umdorman Cafe, 173 Beaudesert Road: not added.** Must Do Brisbane's page for it (1/173, the same phone number as Google's
   listing) says it has permanently closed, and the Street View the row was drawn from has Habos Kitchen, JB Stevenson and the
@@ -6346,6 +6346,18 @@ All of it is in `moorooka-strip.mjs`.
 - **How much it draws:** over 17 views along the strip, 467 things to draw before and 426 now, 2.05 million triangles before and 2.13 million now, and 157 MB of pictures before and 160 MB now.
 - **New names since the old list:** Dubai Market, Moorooka Hot Food, Royal Group, Kabul Bazar, Cha Charcoal Grill, Brisbane Hairway, Austra Giftware, Ariana, MJ Juice and Cafe, Clarity Radiology.
 - **Left out:** "For lease" boards, phone numbers on the signs, graffiti and a builder's temporary fence.
+
+
+## Moorooka: two names Street View had doubled (27 December 2026)
+
+Kingz's big sign said BARBEERSHOP, on brown, and Ranchhod Arcade was "Rannchhod" in its name tag, Go to and its share link. Both had been copied faithfully off Street View.
+
+- **Street View is several photos joined up, and where they join it can repeat a strip.** It had doubled the E in one and the N in the other. From the next spot along, both are spelt right. If something small beside a sign is doubled as well
+  (KINGZ KINGZ, on the board under the arcade's), you're looking at a join.
+- **So read a name from two spots, or off the shop's own page, before it goes on a sign.** The colour too: Kingz's sign is shiny black, and the low sun had turned it brown from one side.
+- The other names painted on Beaudesert Road's shops, and on every front in `MOO_FRONTS`, were read through for more of them. None stood out.
+- Kingz has its hanging sign under the awning now, and its crest. In Hey Moorooka it was still in the arcade: it's at 180, and its own booking page says so.
+- **The arcade's old link still works.** `was` in `tools/moorooka/links.json` lists addresses a link used to have. `build.py` makes the same page at each, and that page gives the new address as its own.
 
 ## Moorooka: the vet and the post office, up close (24 December 2026)
 
