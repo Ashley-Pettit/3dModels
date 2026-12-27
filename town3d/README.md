@@ -7539,7 +7539,8 @@ Rod's 65 photos of 14 December 2026, "The Glade to Pensioners Point". Some had b
 made-up towers, sails and scattered tables. Ash, 26 December 2026: "Have we added all of dads photos?", then "Go". `inverloch-rainbow-park.mjs`, on Rod's list.
 
 - **What it's from.** Eleven of the photos were lined up with each other, scaled by the swing and the photographer's height, and set on the map by the tower and the shelter's roof in Esri's aerial. The playground's
-  pieces are right with one another to about half a metre, and where the lot sits to a metre or two. Behind the trees (the tables, the information shelter) it's looser, 2 to 4 m.
+  pieces are right with one another to about half a metre, and where the lot sits to a metre or two. Behind the trees (the tables) it's looser, 2 to 4 m. (The information shelter was 25 m out, and
+  isn't in the park at all: see "the information shelter and beach track 27".)
 - **The path past it** is OpenStreetMap's, and runs a little nearer the bark than in the photos. The path that hugged the open side of the shelter is the paving under its pergola.
 - **Estimated:** heights and rungs on the towers, the net's ropes, the far side of everything, the trees' shapes. The real bush between the path and the beach is much thicker than the row of scrub here.
 - **The model's own** playground and tables are left out by `globalThis.anOwnRainbow` (`apply_own_rainbow` in `tools/lidar/model_lidar.py`). It still draws the same random numbers, so the other playgrounds and
@@ -8551,3 +8552,18 @@ What there is now:
   Privacy words say so. Before this, the 61 or so people who'd opened Moorooka since 2 December were mostly on the 2nd and 3rd.
 - **Hey Moorooka** calls it Moorooka Prime and links to moorooka.prime3d.au. Its chat only knows once the new `worker.js` is pasted into Cloudflare.
 - Tests: `tools/test-inverloch-moorooka-front.mjs`, and `tools/check-explore-pages.py` looks at the built pages.
+
+## Inverloch: the information shelter and beach track 27 (27 December 2026)
+
+Rod sent a picture of ours in Rainbow Park with "Information shelter is not located here." It's 25 m further south, on the grass between the shared path and the foreshore's bush (`inverloch-info-shelter.mjs`).
+
+- **Where it is**: its roof is on the state's aerial at (-105.4, -135.3). `rainbow/33`, `35` and `37` were solved for their cameras (see the section above), which gives the blue seat, the long picnic table, the shared path's sign and the edges of the path
+  within about 40 cm. The path we had already fits.
+- **The bush** stopped at x = -90, so it's carried on 30 m west with `inverloch-scrub.mjs`, on both sides of a sandy track (`TRACK`) from the path to the beach. The Glade's west end has no face now: the two run into each other. `cut` works out how far short
+  of a corner the dark sheets behind two faces stop, so they meet there and you can't see between them. Litter is laid under the whole of it, which is what shows between the bushes from a drone.
+- **Three open gums** (`gum`): a trunk that forks into arms with a tuft at each end, about 150 triangles, for a tree you can see the sky through.
+- **The animals** that lived where the bush is have moved: a gull to the grass by the table, a wombat past the bend in the path, and the koala's gum is looked at from the west (`inverloch-animals.mjs`).
+- The model's own trees there are taken out by `clearings`, not `town.json`, so nothing else moves.
+
+**Guesses.** Where the track goes once it's in the trees (it comes out where the aerial has a gap at the top of the beach), the bush's west end (it really carries on to the point), how far back the gums stand, and what's on the boards, which is made up.
+**Left out:** the small sign you can see inside the track, and the fallen branches.

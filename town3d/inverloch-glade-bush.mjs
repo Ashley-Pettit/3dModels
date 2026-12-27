@@ -39,8 +39,8 @@ const FACES = [
   { on: back(BUSH.west.slice(0, 8)), tall: 1, log: 1 }, { on: back(BUSH.middle.slice(0, 13)), tall: 1, log: 1, mouth: [1, 1] }, { on: back(BUSH.east.slice(0, 8)), tall: 1, log: .2, mouth: [0, 1], out: .2 },
   // round to the yacht club's shed: the long log's stretch, then the hedge
   { on: back(BUSH.east.slice(7, 12)), low: 1, out: .1 }, { on: back(BUSH.east.slice(11, 19)), hedge: 1, out: .12 },
-  // the beach's, and the west end's
-  { on: back(BUSH.west.slice(15, 22)), low: 1 }, { on: [BUSH.west[0], ...back(BUSH.west.slice(22)), BUSH.west[21]], low: 1 }, { on: back(BUSH.east.slice(18, 23)), low: 1, out: .2 },
+  // the beach's. (The west end carries on as inverloch-info-shelter.mjs's, so there's no face there)
+  { on: back(BUSH.west.slice(15, 22)), low: 1 }, { on: back(BUSH.east.slice(18, 23)), low: 1, out: .2 },
   // the tracks', both sides
   { on: back(beside(OLD.slice(2, 6), 1.9)), way: 1, tall: 1 }, { on: back(beside(T1, 1.7)), way: 1 }, { on: beside(T1, -1.7), from: 2.7, way: 1 }, { on: back(beside(DOWN, 1.9)), way: 1 },
   { on: back(beside(TRACK, 1.75)), way: 1, mouth: [0, 1] }, { on: beside(TRACK, -1.75).slice(0, -1), way: 1, mouth: [1, 0] }, { on: [[-15.4, -129.6], [-11.9, -127.8], [-8.7, -126.2], [-4.6, -125.15], [-1, -124.6], ...beside(BEACH, -1.75).slice(7, 14)], way: 1 },
@@ -150,7 +150,7 @@ export function build(K, T) {
   // the tunnel: the bush meets overhead on track 1, a clump right across it every couple of metres and a lump inside each, so there's a roof when you look up
   walk([[-17.7, -149.2], [-15.1, -143.5], [-16.7, -131]], 2.2, ([x, z], n, u) => { const o = span(-.3, .3), X = x + n[0] * o, Z = z + n[1] * o; K.leaves(X, ground(x, z) + 3.7, Z, span(1.7, 2), .8, pick(TEA), { n: 6, rough: .2 }); card([X, Z], u, span(4.6, 5.4), span(2.3, 2.7), 2.35, pick(PUFFS), span(.75, .95), 0, span(-.12, .12)); for (const s of [-1, 1]) card([X + n[0] * s * 1.7 + u[0] * .9, Z + n[1] * s * 1.7 + u[1] * .9], u, 2.4, 2.4, 1.7, pick(PUFFS), span(.7, .95), 0, s * .5); });
   // in the corners where two faces meet. Then the other side of the beach path: a big one in its own corner of the fence, more along the dune, and dry grass
-  for (const q of [[-15, -148.6, 1.7, 3], [-13.6, -147.4, 1.6, 3.2], [-22, -147.6, 1.8, 3.3], [-19.9, -146.4, 1.4, 3], [-24.6, -150, 1.6, 2.9], [-19.9, -127.8, 1.5, 3], [-85, -155.2, 1.7, 2.9], [-84.8, -114.4, 1.6, 2.7], [-38.2, -114, 1.4, 2.3], [28.4, -167.4, 1.3, 2.6], [31.2, -168.9, 1.2, 2.7], [37.8, -173.6, 1.2, 2.6], [-13.6, -121.9, 2, 2.9], [-15.6, -119.4, 1.9, 2.3], [-22, -116.4, 1.7, 1.5], [-26.5, -114.8, 1.5, 1.4], [-3, -118.7, 1.6, 1.8], [1.2, -118.9, 1.8, 2], [4.6, -118.8, 1.5, 1.7], [20.5, -120, 1.3, 1.8], [32.6, -120.4, 1.7, 2.2], [36.4, -121, 1.4, 1.8], [45.4, -122, 1.8, 2.4], [49.4, -122.2, 1.5, 2], [52.6, -121.6, 1.3, 1.6]]) alone(...q);
+  for (const q of [[-15, -148.6, 1.7, 3], [-13.6, -147.4, 1.6, 3.2], [-22, -147.6, 1.8, 3.3], [-19.9, -146.4, 1.4, 3], [-24.6, -150, 1.6, 2.9], [-19.9, -127.8, 1.5, 3], [-38.2, -114, 1.4, 2.3], [28.4, -167.4, 1.3, 2.6], [31.2, -168.9, 1.2, 2.7], [37.8, -173.6, 1.2, 2.6], [-13.6, -121.9, 2, 2.9], [-15.6, -119.4, 1.9, 2.3], [-22, -116.4, 1.7, 1.5], [-26.5, -114.8, 1.5, 1.4], [-3, -118.7, 1.6, 1.8], [1.2, -118.9, 1.8, 2], [4.6, -118.8, 1.5, 1.7], [20.5, -120, 1.3, 1.8], [32.6, -120.4, 1.7, 2.2], [36.4, -121, 1.4, 1.8], [45.4, -122, 1.8, 2.4], [49.4, -122.2, 1.5, 2], [52.6, -121.6, 1.3, 1.6]]) alone(...q);
   walk(beside(DUNE, 1), small ? 1.5 : 1, (p, n) => { for (let i = 0; i < 2; i++) { const o = span(-.3, 2), q = [p[0] + n[0] * o + rnd() - .5, p[1] + n[1] * o]; card(q, [0, 1], span(1.2, 1.9), span(.42, .68), -.05, "straw", span(.85, 1.1), 0, rnd() * 3.14); } });
 
   // ==== fences. Grey sawn rails on the beach's side, two of them

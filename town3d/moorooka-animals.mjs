@@ -8,8 +8,8 @@
 // take off with Flap, glide and come down. The ibis is slower at all of it. The turkey runs, and flies badly: up to a roof and down again.
 //
 // For the sticks: as there, nothing here listens, fetches, paints a picture or changes the page, and every mesh is made as the town opens.
-import { BE, Body, Shape, SOUNDS, TAU, ABOUT, chance, clamp, dayOf, ease, install as put, mix, moveGull, near, newGull, note, blend, reachTo, rgb, step, through, wash } from "./inverloch-animals.mjs?v=3";
-export { BE, ride, other, heard, today, dayOf } from "./inverloch-animals.mjs?v=3";
+import { BE, Body, Shape, SOUNDS, TAU, ABOUT, chance, clamp, dayOf, ease, install as put, mix, moveGull, near, newGull, note, blend, reachTo, rgb, step, through, wash } from "./inverloch-animals.mjs?v=4";
+export { BE, ride, other, heard, today, dayOf } from "./inverloch-animals.mjs?v=4";
 
 // ======== what the two birds share ========
 // ---- a pair of wings. Each point of one knows where it goes with the wing out and with it folded along the bird's side, and goes part of the way between (A.fold)
