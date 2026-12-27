@@ -57,12 +57,25 @@ test("you're put beside a thing, looking at it, and round the other side if ther
   // where it is now, not where it started; and not in the middle of a race
   const went = [], T = { standAt: (...q) => went.push(q), car: { ridesNow: () => new Map([[{ name: "The golden plane", gold: true }, { x: 0, z: 0, h: 0 }], [{ name: "The plane" }, { x: 500, z: 600, h: 0 }]]) } }; assert.equal(M.toFun(T, M.FUN[0], () => ({})), true); assert.ok(Math.hypot(went[0][0] - 500, went[0][1] - 600) < 9); for (const game of ["race", "tag"]) { const q = { ...T, [game]: { active: () => true } }; assert.equal(M.toFun(q, M.FUN[0]), false, game); assert.match(M.busy(q), /first\.$/); } assert.equal(M.busy(T), ""); assert.equal(went.length, 1);
 });
-test("twenty places: the start card's six first, each to read about and to go to", () => {
-  assert.equal(M.PLACES.length, 20); assert.equal(new Set(M.PLACES.map(p => p.id)).size, 20); assert.deepEqual(M.PLACES.slice(0, 6).map(p => p.start), spots.map(s => s[0])); assert.ok(M.PLACES.slice(6).every(p => !p.start && p.g > 0 && M.GROUPS[p.g])); assert.equal(whole[0].at, null);
-  for (const p of whole) { assert.ok(p.n && p.k && p.t.length && p.t.every(s => s.length > 10), p.id); for (const [n, u] of p.src) assert.ok(n && /^https:\/\//.test(u), u); if (p.id !== "house-for-sale") assert.ok(p.src.length, p.id); if (p.id !== "town-centre") assert.ok(p.at?.length === 4 && p.at.every(Number.isFinite), p.id);
+test("fifty places: the start card's six first, each to read about, to go to and to copy a link to", () => {
+  assert.equal(M.PLACES.length, 50); assert.equal(new Set(M.PLACES.map(p => p.id)).size, 50); M.GROUPS.forEach((n, g) => assert.ok(M.PLACES.filter(p => (p.g || 0) === g).length >= 5, n));
+  const OURS = ["house-for-sale", "main-street", "the-arcade", "foodworks", "bakery", "police-station", "mitre-10"];  // (these only say what's in the town here, so there's no page to list)
+  assert.deepEqual(M.PLACES.slice(0, 6).map(p => p.start), spots.map(s => s[0])); assert.ok(M.PLACES.slice(6).every(p => !p.start && p.g > 0 && M.GROUPS[p.g])); assert.equal(whole[0].at, null);
+  for (const p of whole) { assert.ok(p.n && p.k && p.t.length && p.t.every(s => s.length > 10), p.id); for (const [n, u] of p.src) assert.ok(n && /^https:\/\//.test(u), u); assert.equal(!p.src.length, OURS.includes(p.id), p.id); if (p.id !== "town-centre") assert.ok(p.at?.length === 4 && p.at.every(Number.isFinite), p.id);
     const a = size(p.tile.split("?")[0]), b = size(`prime/${p.id}-l.webp`); assert.ok(a > 1000 && a < 16000, `${p.id} ${a}`); assert.ok(b > 4000 && b < 40000, `${p.id} ${b}`); }
   // (none of these is on the start card: "add more places just to this not the loading screen")
   assert.equal(spots.length, 6);
+});
+test("each has a web address of its own, whose page stands you where Go does", () => {
+  // (build.py makes the page from its line in local/inv/places.json: tools/test-inverloch-place-links.mjs. The town centre's is the town's own start, by the clock)
+  const LINKS = JSON.parse(read("local/inv/places.json")).places, seen = new Set(); for (const p of whole) { const url = M.address(p, M.HERE), q = LINKS.find(q => url === `https://inverloch.prime3d.au/${q.slug}`), [x, z] = p.at || [-185.3, -353.8]; assert.ok(q, `${p.id}: ${url} has no line in local/inv/places.json`); assert.ok(!seen.has(url), url); seen.add(url); assert.ok(Math.hypot(x - q.at[0], z - q.at[1]) < 110, `${p.id} is ${Math.hypot(x - q.at[0], z - q.at[1]).toFixed()} m from its link`); }
+  // a town that hasn't given a place one gets a link to the spot, and none at all if this copy of the app can't make them
+  const share = (kind, q) => `https://x/${kind}/?at=${q.at}`, T = { home: "https://y/", LINKS: { a: "aa" } }; assert.equal(M.address({ id: "a", at: [1, 2, 3, 0] }, T, share), "https://y/aa"); assert.equal(M.address({ id: "b", at: [1, 2, 3, 0] }, T, share), "https://x/view/?at=1,2,3,0"); assert.equal(M.address({ id: "b", at: [1, 2, 3, 0] }, T, () => null), ""); assert.equal(M.address({ id: "b", at: null }, T, share), "");
+});
+test("Go and Copy link are on every place in the list and on its own page, and a copy that doesn't work tells you the address", () => {
+  assert.equal((menu.match(/visit\(b, a\)\)/g) || []).length, 2); assert.equal((menu.match(/c = copier\(a\)/g) || []).length, 2); assert.match(menu, /navigator\.clipboard\.writeText\(url\); return true/); assert.match(menu, /execCommand\("copy"\)/); assert.match(app, /spots: \(\) => startSpots\(T\), share: townShareUrl \}/);
+  // (Explore keeps most notes to itself. These two get through)
+  const keep = new RegExp(app.match(/const TOAST_KEEP = \/(.+)\/;/)[1]); for (const t of ["Link copied: inverloch.prime3d.au/skate-park", "The link couldn't be copied. It's https://inverloch.prime3d.au/skate-park"]) assert.match(t, keep); assert.ok(menu.includes("`Link copied: ${bare(url)}` : `The link couldn't be copied. It's ${url}`"));
 });
 test("plain words: no phone numbers, no long dashes", () => { const all = [...whole.flatMap(p => [p.n, p.k, ...p.t]), ...M.FUN.flatMap(f => [f.n, f.t, f.told || ""]), ...[true, false].flatMap(t => M.steps(t).flatMap(s => [s.n, s.t]))]; for (const s of all) { assert.ok(!/[\u2013\u2014]/.test(s), s); assert.ok(!/\b0\d[\d ]{7,}|\b1[38]\d{2,}/.test(s.replace(/\b1[89]\d\d\b/g, "")), s); } });
 test("only the boards come with the town: what they open is fetched when one's pressed", () => {
