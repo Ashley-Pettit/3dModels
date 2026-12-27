@@ -9338,3 +9338,21 @@ looking the same way (his phone keeps where it was and which way it faced; the b
 - **No centre dashes on the 4.5 m lanes** in the town centre (`w > 5` where `app.html` paints them): Bolding Place has none in any of the photos.
 
 `tools/test-inverloch-shore-track.mjs` and `tools/test-inverloch-bp-corner.mjs` cover the two new places.
+
+## Inverloch: the beach past the surf club's picnic tables (28 December 2026)
+
+From the same go back through Rod's photos. Two of them look out over the wire fence by the club's bike hoops at open sand and the sea; the town had a green hill 6 m over the picnic tables, with trees on it. It
+came from the survey the model's ground was made from, before the sea took that part of the shore. `tools/inverloch/surf_beach.py` laid the rebuilt dune against that old line, which the model's own picture had.
+
+- **The land** (`tools/inverloch/surf_club_shore.py`): `height.png`, `ground.webp` and `ground-2k.webp`, from the tables to 270 m along. It only takes the land down, and what's further out than the dune's flat top
+  isn't touched. `EDGE` is where the scrub stops. For the first 90 m that's off the photos, and it's 15 m further in than the state's aerial has it (that's from before the sand was put back); from 160 m along it's
+  the aerial's, and it eases into the old line over the last 50 m.
+- **Which way a photo looks.** Rod turned round on the spot and took seven in twelve seconds, and the phone's compass lagged as he turned, by up to 27 degrees. Two that share something (the banner), the row of
+  bike hoops and where the waterline goes to on the horizon put them right. Don't take a bearing from a run of quick ones as it is.
+- **What's on it** (`inverloch-surf-shore.mjs`, `surfShore` on Rod's list): the scrub's front along the top of the bank, tea-trees behind the banner, brush, creepers and dry tufts on the sand, star pickets with
+  orange flags, the two signs on the fence, and by the rescue trailer the bush (it was a dark lawn) and the yellow marker. Its `clearings` take the model's trees off the sand.
+- **The young grass** (`inverloch-surf-beach.mjs`) comes in to the fence, thinner than on the dune: 3,900 plants, 23,600 triangles, still drawn only from nearby.
+
+About 5,400 triangles, 3,000 on a phone. The list's limit goes from 690,000 to 700,000. Tests: `tools/test-inverloch-surf-shore.mjs`, which looks out from where Rod stood, and `tools/test-inverloch-surf-beach.mjs`.
+
+**Guesses:** the bank past the first 30 m, and each stick, creeper and picket. **Left out:** the council's and the state's badges, the QR code and the small print on the signs.
