@@ -16,7 +16,7 @@ const p = (group, text, sub, x, z, words = "", more = {}) => ({ group, text, sub
 
 export const PLACES = [
   p(WAR, "The war memorial", "The cenotaph, on the corner by the clock", -178, -380, "cenotaph anzac remembrance soldiers ww1 ww2 world war rose garden monument", { is: ["the war memorial"] }),
-  p(WAR, "The Australian Military Heritage Walk", "The panels along the hall's back wall, by the car park", -237.5, -441.9, "war anzac gallipoli vietnam korea navy army air force raaf ww2 world war", { look: [-237.5, -441.9, -1.794] }),
+  p(WAR, "The Australian Military Heritage Walk", "The panels along the hall's back wall, by the car park", -237.5, -441.9, "war anzac gallipoli vietnam korea navy army air force raaf ww2 world war", { look: [-242.5, -444.5, -1.55] }),
   p(WAR, "The Rotary clock", "A'Beckett and Reilly Streets", -185, -354, "clock tower", { is: ["the clock"], look: [-183.5, -348.3, -.574] }),
   p(WAR, "The Amazon shipwreck", "On the surf beach, where she was driven ashore in December 1863", -2894.5, 1281.2, "wreck of the amazon sunken ship boat barque 1863 history", { look: [-2894.5, 1281.2, 2.51] }),
   p(WAR, "The dinosaur dig", "Park at The Caves and take the stairs to the beach", -4331, 2660, "flat rocks dinosaur dreaming fossils bones footprint"),
@@ -46,7 +46,7 @@ export const PLACES = [
   p(SEA, "Point Smythe", "Across the inlet: Jump there, no road from town", 590, 1040, "venus bay walk", { is: ["point smythe"] }),
   p(SEA, "The spit at Point Smythe", "Dunes and birds, across the inlet: Jump there", 146, 690, "sand spit pelicans terns birds dune grass"),
 
-  p(PARK, "Rainbow Park", "The playground, barbecues and picnic shelter", -101, -175, "playground bbq barbecue picnic wyeth mcnamara park kids swings slide", { is: ["rainbow park", "rainbow park · picnic shelter"], look: [-85, -205, 2.149] }),
+  p(PARK, "Rainbow Park", "The playground, barbecues and picnic shelter", -101, -175, "playground bbq barbecue picnic wyeth mcnamara park kids swings slide", { is: ["rainbow park", "rainbow park · picnic shelter"], look: [-99, -209, 2.719] }),
   p(PARK, "Wallace Avenue Community Park", "A playground on Wallace Avenue", 249, -895, "wallace park playground kids swings slide"),
   p(PARK, "Outrigger Reserve", "A playground off Outrigger Drive", -2082, 366, "playground kids swings slide", { is: ["outrigger reserve · public approach"] }),
   p(PARK, "Evergreen Avenue Reserve", "Evergreen Avenue", -1400, 243, "playground kids swings slide"),
@@ -56,7 +56,7 @@ export const PLACES = [
   p(PARK, "Dog off-leash reserve, Outrigger Drive", "Dogs can run here", -2051, 212, "dog park dogs off leash"),
   p(PARK, "Dog off-leash reserve, Queenscliff Drive", "Dogs can run here", -2044, -393, "dog park dogs off leash"),
 
-  p(HELP, "The police station", "Bayview Avenue", -251.5, -654.5, "police cops 000", { look: [-253.3, -655.5, -1.19] }),
+  p(HELP, "The police station", "Bayview Avenue", -251.5, -654.5, "police cops 000", { look: [-214, -645, 0.71] }),
   p(HELP, "The fire station", "Inverloch CFA, 28 A'Beckett Street", -359.5, -384, "cfa fire brigade truck 000", { look: [-360.5, -375.8, -.12] }),
   p(HELP, "Inverloch Primary School", "Bayview Avenue", -163, -678, "school", { is: ["primary school"] }),
   p(HELP, "Inverloch Kindergarten", "2 Edgar Street", -235, -705, "kinder preschool school"),

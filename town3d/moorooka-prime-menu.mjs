@@ -3,7 +3,7 @@
 //
 // Everything a place says is from the pages it lists, in our own words, checked on the day in CHECKED, or is about what's in the town itself. Fourteen are the landmarks', with the same words
 // (moorooka-landmarks.mjs), so there's one place to change them. No phone numbers. There's no video of Moorooka, so its sign hasn't got that button.
-import { HERE, fill as show } from "./inverloch-prime-menu.mjs?v=9";  // (the copy Inverloch's own signs ask for. Raise this whenever theirs goes up)
+import { HERE, fill as show } from "./inverloch-prime-menu.mjs?v=10";  // (the copy Inverloch's own signs ask for. Raise this whenever theirs goes up)
 import { LANDMARKS, CHECKED as READ } from "./moorooka-landmarks.mjs?v=3";
 
 export const CHECKED = "27 December 2026";
@@ -47,6 +47,9 @@ export const PLACES = [
   story("war-workers", 4, "The war workers' streets", .02), story("coastwatchers", 4, "The coastwatchers", 0),
 ];
 
+// which of them have an address of their own to copy, after moorooka.prime3d.au (tools/moorooka/links.json has them all). The rest give a link to the spot itself
+const LINKS = { "the-vet": "moorooka-vet", "the-shops": "moorooka-shops", woolworths: "moorooka-square", "skate-park": "peter-scott-skate-park", "peggs-park": "peggs-park", "magic-mile": "magic-mile", "ranchhod-arcade": "ranchhod-arcade", "state-school": "moorooka-state-school", "moorooka-station": "moorooka-station", "st-brendans": "st-brendans" };
+
 // what these signs open: Inverloch's pages, with all of this in them. Their pictures are in moorooka/prime, and the start card's in moorooka/start
-export const TOWN = { ...HERE, name: "Moorooka Prime", real: "suburb", FUN, GROUPS, PLACES, VIDEO: null, LANDMARKS, READ, CHECKED, base: new URL("./moorooka/", import.meta.url) };
+export const TOWN = { ...HERE, name: "Moorooka Prime", real: "suburb", home: "https://moorooka.prime3d.au/", LINKS, FUN, GROUPS, PLACES, VIDEO: null, LANDMARKS, READ, CHECKED, base: new URL("./moorooka/", import.meta.url) };
 export const fill = (q, page, ctx) => show(q, page, ctx, TOWN);
