@@ -11,6 +11,9 @@ along Bayview Avenue. WAY is that place's, taken and put the same way.
 
 The scout hall's corner across from them (more again; town3d/inverloch-reilly-verge.mjs): the map's footpath ran all down the reserve's side of Reilly Street, where there's none before the netball club's drive. DOWN
 goes, CUT is the real one, along Bayview Avenue and across the corner, and what's left of DOWN starts at LEFT.
+
+The gravel round the Recreation Reserve's oval (more again; town3d/inverloch-oval.mjs): the map's track runs within 45 cm of the fence that's there now, and of a pole of the net behind the east goals.
+ROUND goes, and OVAL is the same two walks a couple of metres clear of them.
 """
 import hashlib
 import json
@@ -37,7 +40,15 @@ WAY = [[(-71.3, -610.9), (-84.2, -612.5), (-96.1, -614.1), (-108.0, -615.6), (-1
         (-128.5, -579.2), (-128.9, -576.0), (-129.5, -572.0), (-131.7, -554.0)]]     # (and on down Reilly Street as it was)
 DOWN, LEFT = [(-138.8, -622.4), (-165.6, -407.6)], (-158.2, -461.9)
 CUT = [(-210.4, -630.5), (-200.0, -628.9), (-190.0, -627.4), (-182.0, -626.4), (-172.0, -624.8), (-162.0, -623.3), (-158.4, -622.7), (-156.0, -621.5), (-147.5, -615.0), (-143.2, -611.6), (-141.4, -610.6), (-138.4, -610.1)]
-SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT)}
+ROUND = [[(-338.8, -616.0), (-227.6, -616.8)], [(-203.6, -605.2), (-288.8, -489.2)]]
+OVAL = [[(-338.8, -616.0), (-337.6, -618.0), (-333.2, -621.3), (-330.0, -622.9), (-320.4, -627.1), (-316.0, -628.6), (-306.0, -629.0), (-295.2, -629.0), (-284.4, -629.1)],
+        [(-284.4, -629.1), (-273.6, -628.6), (-262.0, -626.9), (-250.8, -623.9), (-241.0, -620.3), (-233.6, -618.2), (-228.4, -617.4), (-227.6, -616.8)],
+        [(-203.6, -605.2), (-204.8, -604.8), (-206.3, -603.2), (-206.7, -602.4), (-206.7, -600.0), (-205.9, -597.2), (-205.1, -596.0), (-199.3, -589.6), (-198.3, -588.0), (-187.5, -562.4), (-186.2, -558.6), (-186.3, -548.0),
+         (-188.6, -537.6), (-191.7, -530.4)],
+        [(-191.7, -530.4), (-192.9, -528.4), (-204.5, -512.4), (-205.2, -511.7), (-206.4, -510.8), (-210.8, -508.3), (-238.4, -493.1), (-242.4, -491.0), (-244.8, -490.1), (-248.4, -490.0), (-250.4, -489.6), (-254.4, -489.6),
+         (-256.4, -489.2), (-260.0, -489.2), (-262.0, -488.8), (-266.0, -488.8), (-268.0, -488.4), (-272.0, -488.4), (-274.0, -488.0), (-277.6, -487.9), (-280.4, -487.1), (-283.2, -485.2), (-284.0, -484.9), (-284.8, -485.0),
+         (-285.6, -485.6), (-288.4, -488.4), (-288.8, -489.2)]]
+SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT), "the oval": (ROUND, OVAL, OVAL[0])}
 
 
 def points(line):
