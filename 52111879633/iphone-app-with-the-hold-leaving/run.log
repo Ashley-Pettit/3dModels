@@ -3,3 +3,5 @@
 13:05:31.916   page starts at [ 0, 0 ] screen 402 874
 13:05:57.297    leave {"h":"leave","mode":"native","where":"leave","swipes":1,"gap":0,"left":false,"from":[[201,871]],"events":[],"err":null}
 13:06:39.048    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":300,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
+13:07:31.897    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":700,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
+13:08:17.474    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":1500,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
