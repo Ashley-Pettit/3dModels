@@ -8784,8 +8784,9 @@ The other half of Rod's "Mens Shed & Toilets": `inverloch-reserve-toilets.mjs` (
   says where it sits. The photos by themselves make it half a metre shorter, so the walls are 11.1 m here, in between.
 - **The block**: red-brown brick, a flat green roof that falls to the back, a wall standing out at each end to hide the way in, a black mesh gate behind each (GENTS at the west, LADIES at the east), the drinking tap in a shallow niche, the services' gate and the bent white downpipe at the back.
 - **Round it**: concrete paths from the gravel to both ends and along the front, the reserve's blue-green switchboard on its slab, and the heap of bark behind the garage's slab. The Men's Shed's gravel (`PARK`) runs a couple of metres further south, to where the west path starts.
-- **The hedge** along Bolding Place, 55 m of tea-tree and wattle with a face on both sides (`HEDGE`), two old ones standing over it, and three bigger trees at the far end.
-- About 4,200 triangles, 3,300 on a phone, and no more draws.
+- **The hedge** along Bolding Place, 55 m of tea-tree and wattle, two old ones standing over it, and three bigger trees at the far end. It's made by `inverloch-hedge.mjs`, a hedge you see from both sides: rows of the scrub's cut-outs down each face with a dark sheet between them. The scrub's own `face` has round lumps
+  behind it, and in a hedge 3 m wide they came out the other side. It's about 12 triangles a metre.
+- About 3,000 triangles, 2,400 on a phone, and no more draws.
 
 **Guesses.** What's in the hedge, and its lane side; the round sign's words, too small to read; and the back of the switchboard.
 **Left out:** what's inside (the gates are shut in the photos), the trailer beside the switchboard, and the power pole.

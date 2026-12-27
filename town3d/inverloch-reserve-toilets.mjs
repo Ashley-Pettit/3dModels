@@ -7,6 +7,7 @@
 import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
 import { scrub } from "./inverloch-scrub.mjs?v=1";
 import { trees } from "./inverloch-trees.mjs?v=1";
+import { hedges } from "./inverloch-hedge.mjs?v=1";
 
 // ---- the block's own measure: a metres along its north wall from the west end, b metres back from it, to the south
 const O = [-342.1, -483.5], A = [.99523, .09758], B = [-.09758, .99523];
@@ -18,9 +19,9 @@ export const SIZE = { long: 11.1, deep: 4.05, west: 1.44, east: 9.75, screen: 2.
 // ---- the ground: the paths off the gravel, along the front and round both ends, a slab in each way in; and the switchboard on its own patch of gravel
 export const PATHS = [[[-1.06, -7.7], [-.08, -7.7], [-.08, -1.25], [11.55, -1.05], [12.85, -3.45], [14.1, -6.35], [15.1, -5.85], [13.75, -2.75], [12.3, -.25], [12.25, 4.25], [9.75, 4.3], [9.75, 2.75], [11.1, 2.75], [11.1, 0], [0, 0], [0, 2.8], [1.44, 2.7], [1.44, 4.12], [-1.1, 4.2]]];
 export const BOARD = [[-350.95, -479.35], [-348.3, -479.35], [-348.3, -478.25], [-350.95, -478.25]], PATCH = [[-354.4, -480.4], [-346.2, -480.9], [-345.2, -479.2], [-346, -476.6], [-354.6, -476.6]], PILE = [-357, -484.3];
-// ---- the hedge: the side you see from the grass, and the lane's
-export const HEDGE = { north: [[-306, -470.6], [-318, -471.9], [-330, -473.4], [-341, -474.6], [-350, -475.7], [-360.4, -476.7]], lane: [[-360.4, -474.4], [-350, -472.9], [-338, -471.2], [-322, -468.9], [-306, -466.7]] };
-const STRIP = [...HEDGE.north, ...HEDGE.lane];
+// ---- the hedge: its middle, how wide it is, and the strip of ground it stands on
+export const HEDGE = { mid: [[-360.4, -475.5], [-350, -474.2], [-341, -472.9], [-330, -471.4], [-318, -469.8], [-306, -468.2]], wide: 2.8 };
+const STRIP = HEDGE.mid.map(([x, z]) => [x, z - 1.7]).concat([...HEDGE.mid].reverse().map(([x, z]) => [x, z + 1.5]));
 
 export const gone = () => false;
 export const noPeople = (x, z) => { const [a, b] = from(x, z); return a > -.3 && a < 11.4 && b > -.3 && b < 4.4 || inside(STRIP, x, z) || inside(BOARD, x, z); };
@@ -53,21 +54,20 @@ export function build(K) {
     const P = (u, h) => F.X(u, .075, h), q = [[9.5 - W0, HS - .02], [9.5 - W0, 1.32], [8.5 - W0, .42], [8.45 - W0, -.35]]; for (let i = 0; i < 3; i++) K.limb(P(...q[i]), P(...q[i + 1]), .05, .05, WHITE); for (const u of [8.8, 2.55]) { const [x, z] = at(u, D + .16), g = ground(x, z); K.pole(x, z, g - .05, g + .6, .025, STEEL); K.box([x, z], A, .16, .05, .05, g + .56, STEEL); K.box([x, z], A, .34, .1, .28, g - .03, 0x9b9a92); } }
   // the gates: black mesh in a frame, shut, with the dark behind
   const gate = (p, q, h) => { const F = wall(p, q), g = Math.min(ground(...at(...p)), ground(...at(...q))) - base + .05; F.flat(DARK, 0, F.L, g - .3, h + .16, -.05); K.net(F.X(.03, 0, g + .05), F.X(F.L - .03, 0, g + .05), F.X(F.L - .03, 0, h), F.X(.03, 0, h)); for (const y of [g + .04, (g + h) / 2, h]) F.box(0, F.L, -.02, .02, y - .025, y + .025, IRON); for (const u of [.025, F.L - .025]) F.box(u - .025, u + .025, -.021, .021, g, h + .03, IRON); };
-  gate([T, SC - .02], [W0, SC - .14], 2.1); gate([E0, SC - .1], [L - T, SC - .02], 2.1); gate([GATE[0], D - .12], [GATE[1], D - .12], GATE[2] - .04);
+  gate([T + .025, SC - .02], [W0 - .025, SC - .13], 2.1); gate([E0 + .025, SC - .1], [L - T - .025, SC - .02], 2.1); gate([GATE[0] + .025, D - .12], [GATE[1] - .025, D - .12], GATE[2] - .06);
   // the roof: nearly flat, falling to the back, with a deep green edge all round
   K.plate([[-.09, -.08, HN + .27], [L + .09, -.08, HN + .27], [L + .09, D + .17, HS + .22], [-.09, D + .17, HS + .22]].map(p => X(...p)), 0xa9b3ab, { eave: A, t: .22, edge: GREEN, under: UNDER });
   K.wallIn(box4(0, L, 0, SC)); K.wallIn(box4(W0, E0, SC - .2, D));
 
   // ==== the switchboard: a long blue-green cabinet on its slab, and the little green pillar behind it
-  { const [p, , q] = BOARD, c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], w = q[0] - p[0], d = q[1] - p[1], g = ground(...c), F = K.on([q[0], p[1]], p, g); K.box(c, [1, 0], w + .3, .3, d + .3, g - .16, 0xb4b3ab); K.box(c, [1, 0], w, 1.95, d, g + .14, TEAL); K.box(c, [1, 0], w + .08, .06, d + .1, g + 2.09, 0x5d7a80); const seam = 0x4c686e;
+  { const [p, , q] = BOARD, c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], w = q[0] - p[0], d = q[1] - p[1], g = ground(...c), F = K.on([q[0], p[1]], p, g); K.box(c, [1, 0], w + .3, .3, d + .3, g - .16, 0xb4b3ab); K.box(c, [1, 0], w, 1.98, d, g + .11, TEAL); K.box(c, [1, 0], w + .08, .09, d + .1, g + 2.06, 0x5d7a80); const seam = 0x4c686e;
     for (const u of [w * .31, w * .67]) F.flat(seam, u - .01, u + .01, .18, 2.07, .014); F.flat(seam, w * .32, w - .03, 1.42, 1.44, .014); for (const u of [w * .27, w * .63, w * .7]) F.flat(0x2e3a3e, u - .02, u + .02, .95, 1.13, .016); for (const [u, h] of [[w * .15, 1.6], [w * .5, 1.63], [w * .84, 1.62], [w * .84, 1.2]]) F.flat(0xe2ddd6, u - .09, u + .09, h, h + .07, .016); K.wallIn(BOARD);
-    const s = [-351.4, -477], y = ground(...s); K.box(s, [1, 0], .58, 1, .5, y, 0x23493a); K.box(s, [1, 0], .64, .07, .56, y + 1, 0x2c5846); K.post(...s, .3); }
+    const s = [-351.4, -477], y = ground(...s); K.box(s, [1, 0], .58, 1.02, .5, y - .02, 0x23493a); K.box(s, [1, 0], .64, .1, .56, y + .97, 0x2c5846); K.post(...s, .3); }
   // the heap of bark at the back of the slab by the garage
   { const [x, z] = PILE, g = ground(x, z), n = small ? 8 : 12, R = [[1.75, -.08], [1.25, .42], [.6, .78]].map(([r, h], j) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832 + j * .2, k = r * (1 + .13 * Math.sin(i * 2.4 + j)); return [x + Math.cos(a) * k * 1.15, (j ? g : ground(x + Math.cos(a) * k * 1.15, z + Math.sin(a) * k)) + h, z + Math.sin(a) * k]; })), top = [x, g + .9, z]; for (let i = 0; i < n; i++) { const k = (i + 1) % n; for (let j = 0; j < 2; j++) K.quad(solid, R[j][k], R[j][i], R[j + 1][i], R[j + 1][k], rgb(0x6e4e38, .82 + (i * 7 + j * 3) % 5 * .06)); K.tri(solid, R[2][k], R[2][i], top, rgb(0x6e4e38, .95 + i % 3 * .05)); } K.wallIn(R[0].map(p => [p[0], p[2]])); }
 
   // ==== the hedge along the lane: tea-tree and wattle, with two bare-topped ones standing over it, and the bigger trees at its far end
-  G.face(HEDGE.north, { h: 4.6, kind: "green", ends: [.2, .2] }); G.face(HEDGE.lane, { h: 3.7, kind: "mixed", ends: [.2, .2] }); K.lay("bed", STRIP);
-  for (const R of [HEDGE.north, HEDGE.lane]) for (let i = 0; i + 1 < R.length; i++) { const Q = line(R[i], R[i + 1]); K.wallIn(four(Q, 0, Q.L, -1.1, -.5)); }
+  hedges(K, G).hedge(HEDGE.mid, { h: 4.4, wide: HEDGE.wide, kind: "mixed" }); K.lay("bed", STRIP); for (let i = 0; i + 1 < HEDGE.mid.length; i++) { const Q = line(HEDGE.mid[i], HEDGE.mid[i + 1]); K.wallIn(four(Q, 0, Q.L, -.8, .8)); }
   const { open } = trees(K, G); open([-343, -473.3], 9.4, { stems: [[1.2, .18], [3.2, .2], [5.2, .22]], r: .2, bark: 0x6f675c, hue: "tea", head: 1.7, arms: 4, low: .5 }); open([-347.3, -473.6], 8.8, { stems: [[.4, .16], [2.6, .22], [4.7, .2]], r: .18, bark: 0x756c60, hue: "dark", head: 1.55, arms: 4, low: .52 });
   for (const [x, z, h, w] of [[-301, -470.4, 8, 4.6], [-283, -472.4, 8.4, 4.8], [-272, -467.4, 7.6, 4.4]]) { G.tree(x, z, h, w, { hue: "tea", trunks: 2, r: .2, from: .24 }); K.post(x, z, .4); }
 }
