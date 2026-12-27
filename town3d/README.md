@@ -6541,7 +6541,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 
 - **`inverloch-rods-list.mjs`** adds them all together, each from a file of its own, built with **`inverloch-kit.mjs`** (walls with real openings, gable roofs, signs, fences, planting, ground), which stands on `west-kit.mjs`.
   So far: the Uniting Church (`inverloch-church.mjs`), the lane beside Serious Surf Stuff with the back of The Nest and its car park (`inverloch-lane.mjs`), Inlet Fish & Chips with the empty block (`inverloch-inlet.mjs`), the front of the primary school with its
-  car park (`inverloch-school.mjs`), the BP with the flats behind it (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
+  car park (`inverloch-school.mjs`), the BP (`inverloch-bp.mjs`), the bowls club (`inverloch-bowls.mjs`), the yacht club (`inverloch-yacht.mjs`), the scout hall
   (`inverloch-scouts.mjs`), the back of the fire station with what's either side of its drive (`inverloch-cfa.mjs`), the front of the arcade's building, all seven shops of it
   (`inverloch-arcade-front.mjs`; the inside is `inverloch-arcade.mjs`, under "inside the arcade" above), the netball courts and pavilion (`inverloch-netball.mjs`, under "the netball pavilion, and the courts" above), and the skate park's corner and front
   (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre, the cafe's side, the RSL, behind the Warrawee and Bear Street are in (below).
@@ -6639,7 +6639,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
 - **An outline from a place (`outline`) is in metres, and the model's are in tenths of one.** The pub's went over as it was from 25 December, so the building behind Ramsey Boulevard's shops was a tenth of its size and stood in the inlet: grass where their
   roof should be, and nothing to stop you walking through a shopfront. `app.html` multiplies it by ten now (26 December 2026), and a test holds it to that.
 - **Gates that are shut in the photos** (one at the bowls club, two at the yacht club) have a leaf standing open, so you can walk in.
-- **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop and of the flats, the far sides of the school,
+- **Guesses:** the scout hall's west side, which one photo shows over the carnival's trucks (a box on the wall, solar panels and hot water tubes on the roof are there, their sizes are rough); the RSL's street side and the units' far sides; the back of the bowls club and what's in its shed, the sponsors' names on its boards (made up on purpose) and its round sign (our own); inside the yacht club, behind its boat racks, and which boat is where on them; the back of the BP's shop, the far sides of the school,
   the church's south side and what's behind its hall, how deep The Nest is (its side wall may be 5 to 8 m shorter than drawn, with the front further back), what's inside, and the mural's far half, where the photos are at a sharp angle.
 - **Clearings** (`clear`): the model leaves out what it scatters inside a ring, but the ring mustn't hold the middle of any building, or every roof after that one changes colour. So it's cut in two, with a slit through that middle.
 - **Kept light:** twenty-three pieces to draw however many places there are (136,000 triangles for these thirteen, about 6% of what the town draws, and 118,000 on a phone, which has fewer leaves), a draw for each pattern (brick, block, ribbed iron, leaves), one for every sign, and one for each kind of ground. Nothing loads after the town opens, and nothing listens or
@@ -7058,7 +7058,7 @@ the church's porch, and up the drive or round the south side to the car park.
 
 Ash, with a picture of the flats behind the BP: "Fix and look for similar. We've had this issue a lot b4 with two things competing".
 
-- **The flats** (`inverloch-bp.mjs`): the balconies' boxes ended level with the walls at each end of the building. The near ones stop 3 cm short, behind the wall, and the far one's pale frame goes round the corner 4 cm out from it.
+- **The flats** (`inverloch-bp.mjs`, until 27 December 2026, when the real row took their place): the balconies' boxes ended level with the walls at each end of the building. The near ones stop 3 cm short, behind the wall, and the far one's pale frame goes round the corner 4 cm out from it.
 - **Why it wasn't found:** `tools/flicker/check.js` saw it straight away when pointed at it, but nobody had. Over the whole town it looked at the first three places it came to for each two colours, out of 82,000, and this
   wasn't one of them. Now:
   - It leaves out two surfaces that are back to back (only one is ever drawn from where you stand) and any that's pulled towards you. That's nine in ten of them: 9,000 are left.
@@ -8848,3 +8848,23 @@ The last of Rod's "Mens Shed & Toilets": `inverloch-reserve-way-in.mjs` (`reserv
 
 **Guesses.** Which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
 **Left out:** the club's eagle and its prices, the numbers sprayed on the road, and the fence round the oval.
+
+## Inverloch: the townhouses on the corner of Reilly Street and Bayview Avenue (27 December 2026)
+
+Rod, with 14 photos: "30 Reilly St apartment block". The corner had a red-roofed house the town made up and two flats made up behind the BP, with lawn out to both kerbs. It's `inverloch-townhouses.mjs` (`townhouses` in Rod's list) now.
+
+- **How it was measured.** Nine photos were solved together with the state's aerial. The aerial is older than the row (it's an empty block in it), so the row's plan comes from the photos alone, and what ties the two together is what both have: the pit in the grass, the green power pole, the footpaths
+  and the kerbs. The walls, windows and balconies are good to about 20 cm, the fences and gardens to about 30. Everything's in the row's own measure: `P(u, o)`, metres west along the front from its east end, and metres out from it towards Bayview Avenue.
+- **The row**: six townhouses that step down the hill. Each balcony is a frame of render with a glass rail, a dark wall and doors at the back of it, and a gas heater on its side wall. The one at the BP's end is dark grey with its front door at the back of a little porch, the four in the middle are white, and
+  the corner one is grey, with its frame carried round into Reilly Street, brown boards behind it, then a deep white window box and pale boards. The ground floors are pale brick (`BRICK`), with some bricks left standing out. Round the back are the garages, under upper floors that hang out over them.
+- **The fences**: black steel slats 16 mm wide and 65 mm deep, each one drawn (`slats`), so you see through them from in front and they're solid from along the footpath, as in the photos. A phone has half as many, twice as far apart. The gates on Bayview Avenue and Reilly Street are shut. The
+  driveway's is open, and you can walk up it past the garages.
+- **The land was built up for the row**, by 60 cm at the garages, and the town has it as it was. So the driveway stands at its real height (`HILL`, `yardAt`), on a sleeper wall along the back fence.
+- **Both streets.** The strip of footpath up Reilly Street's kerb is taken out as far as the next house (the second of `clearings`, with `roads: true`). In its place: two footpaths with grass between them and the kerb, the crossing to the scout hall, the driveway's apron, and the drain and pit covers.
+  They stand 33 cm over the land, as the streets do (`LIFT`). The kerb, with its corner rounded, is in `invCentreFootpaths` in `app.html`, and `T.kerbs.leave` keeps the town's own off the corner. People walk there now too: `tools/walkers/own_paths.py` has the townhouses beside Rainbow Park.
+- **What grows there**: clipped silver-green shrubs and tussocks along the footpaths, three gums on the grass (the old one near the corner has five trunks), soft young she-oaks behind the fence. All cut-outs from the scrub's, so nothing new for the pictures but the two boards, the raised bricks' shadows and a wreath.
+- **The lane beside the BP** is gravel, between the BP's wall and a paling fence that was 3 m too far over. `inverloch-bp.mjs` lost its two flats and that fence.
+- 13,600 triangles, 10,200 on a phone, no more draws, and it's all built behind the loading screen. No listener, timer or fetch. The whole list is 612,000, so its limit in the test went from 610,000 to 625,000.
+
+**Guesses.** Bayview Avenue is 2 m wider in the town than it is on this side, so the grass between its kerb and the footpath is 1.3 m wide, not 3.3, and the fence is 40 cm closer to the row. The back walls past the white box, the garages of the three far ones and the roof aren't in the photos.
+**Left out:** the unit numbers, the agents' names, faces and phone numbers on the two FOR SALE boards, the cameras, the cars, and the furniture on the balconies.
