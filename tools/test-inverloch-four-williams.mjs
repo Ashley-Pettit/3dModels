@@ -25,7 +25,7 @@ test("the fence goes all the way round, and the walls stop you", () => {
 
 test("only the plain block next door is left out of the model for it, and nothing of its own stands in a building that's still there", () => {
   const rings = town.buildings.map(b => Array.from({ length: b.p.length / 2 }, (_, i) => [b.p[i * 2] / 10, b.p[i * 2 + 1] / 10])), mid = r => [0, 1].map(k => r.reduce((s, p) => s + p[k], 0) / r.length); assert.deepEqual(rings.map((r, i) => four.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [275]);
-  for (const R of [four.BODY, four.SHED, four.NEXTDOOR, four.SIDE]) rings.forEach((r, i) => { if (i === 20 || i === 275) return; for (const p of R) assert.ok(!inside(r, ...p), `in building ${i}`); });
+  for (const R of [four.BODY, four.SHED, four.NEXTDOOR, four.SIDE, four.CAFE]) rings.forEach((r, i) => { if (i === 20 || i === 275) return; for (const p of R) assert.ok(!inside(r, ...p), `in building ${i}`); });
 });
 
 test("the page keeps its older cottage and awning for when this can't be loaded", () => { assert.match(app, /globalThis\.anFour = rodAsset\?\.PLACES\?\.four \|\| null/); assert.match(app, /!globalThis\.anFour\) invWilliams4/); assert.match(app, /const own = globalThis\.anFour, SOUTH/); assert.match(app, /INVY CAFE\|SUNNI RAE\)\$/); });
@@ -38,4 +38,22 @@ test("the patch over the awning is on the wall all the way along, and nothing be
   const eye = [-22, 1.9 + .15], over = (a, t) => { const h = high(t) + .05; return h + (h - eye[1]) * a / -eye[0]; }; let seen = 0;
   for (const p of B.parts) for (let i = 0; i < p.positions.length; i += 3) { const [x, y, z] = [p.positions[i], p.positions[i + 1], p.positions[i + 2]], X = x + 40.17, Z = z + 312.51, a = X * .9908 + Z * .1351, t = X * .1351 - Z * .9908; if (a < .1 || a > 7.7 || t < 5.4 || t > 22.3) continue; seen++; assert.ok(y - 12.45 <= over(a, t) + .02, `${(y - 12.45).toFixed(2)} m up, ${a.toFixed(1)} m behind the front, ${t.toFixed(1)} m along`); }
   assert.ok(seen > 50);
+});
+
+// Ash, 27 December 2026, asked "Want me to fix its height and white front next?": "Yes". It was 75 cm short of the shops beside it, and its top ran up the hill with the street
+test("The Local's top is level, just under the shops' beside it, its front goes down into the footpath, and there's room to walk past", () => {
+  const [A, , , E] = four.CAFE, top = four.LOC + four.HIGH, shops = 12.45 + four.TOP.at(-1)[1], L = Math.hypot(E[0] - A[0], E[1] - A[1]), at = (u, o) => [A[0] + (E[0] - A[0]) * u / L - (E[1] - A[1]) * o / L, A[1] + (E[1] - A[1]) * u / L + (E[0] - A[0]) * o / L];
+  assert.ok(shops - top > .1 && shops - top < .3, `${(shops - top).toFixed(2)} m under the shops`);
+  for (const q of [B, S]) { const front = []; for (const p of q.parts) for (let i = 0; i < p.positions.length; i += 9) { const V = [0, 3, 6].map(k => [...p.positions.slice(i + k, i + k + 3)]), W = V.map(([x, y, z]) => [((x - A[0]) * (E[0] - A[0]) + (z - A[1]) * (E[1] - A[1])) / L, y, ((x - A[0]) * (E[1] - A[1]) - (z - A[1]) * (E[0] - A[0])) / -L]); if (W.every(w => w[0] > -.1 && w[0] < L + .1 && Math.abs(w[2]) < .12)) front.push(W); }
+    assert.ok(front.length > 60); assert.ok(at(0, 1)[0] < A[0], "out is towards the street");
+    for (let u = .05; u < L - .05; u += .4) { const over = front.filter(W => Math.min(...W.map(w => w[0])) <= u && Math.max(...W.map(w => w[0])) >= u).flat().map(w => w[1]), land = q.land(...at(u, .15)); assert.ok(Math.abs(Math.max(...over) - top) < .06, `${(Math.max(...over) - top).toFixed(2)} m off level, ${u.toFixed(1)} m along`); assert.ok(Math.min(...over) < land - .05, `it's off the ground ${u.toFixed(1)} m along`); } }
+  // you can see into the cafe through both windows and the door (Ash, 15 December 2026: "Shop windows for the local, and inver conv, follow normal pattern")
+  for (const q of [B, S]) for (const u of [1.24, 2.89, 5.48]) { const [x, z] = at(u, 0), y = four.LOC + 2; assert.ok(q.parts.some(p => { if (!p.map || !p.uvs) return false; for (let i = 0; i < p.positions.length; i += 9) { const V = [0, 3, 6].map(k => [...p.positions.slice(i + k, i + k + 3)]); if (V.every(v => Math.hypot(v[0] - x, v[2] - z) < 1.6) && Math.min(...V.map(v => v[1])) < y && Math.max(...V.map(v => v[1])) > y) return true; } return false; }), `nothing behind the glass ${u} m along`); }
+  for (const p of along([at(0, 1.4), at(L, 1.4)])) assert.ok(B.room(...p) > .9, `${B.room(...p).toFixed(2)} m at ${p}`); assert.equal(B.room(...at(4, -5)), 0); assert.ok(four.noPeople(...at(4, -5)) && !four.noPeople(...at(4, 1)));
+});
+
+test("the wave stays on The Local's side wall, clear of the ground and the top", () => {
+  const [lo, hi] = four.WAVE, top = four.LOC + four.HIGH; for (const p of along([four.NW, four.NE], .5)) assert.ok(B.land(...p) < lo - .05, `${(B.land(...p) - lo).toFixed(2)} m at ${p}`); assert.ok(hi < top - .02 && hi > top - .1 && hi - lo > 4);
+  // the page only paints that when this has loaded: no walls, shopfront or sign of its own as well
+  assert.match(app, /\[lo, hi\] = own \? own\.WAVE : \[/); assert.match(app, /onGround: !own/);
 });
