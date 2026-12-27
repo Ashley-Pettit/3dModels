@@ -16,3 +16,24 @@
 13:23:24.511    kept {"h":"first","mode":"native","where":"first","x":20,"name":"hand, then Look","move":[],"look":[0],"taken":[],"at":null,"afterThumb":null,"left":null,"times":0,"hand":0,"gone":false,"err":null}
 13:23:35.392    kept {"h":"first","mode":"native","where":"first","x":20,"name":"hand, then Move, then Look","move":[0],"look":[750,850],"taken":[],"at":null,"afterThumb":null,"left":null,"times":0,"hand":0,"gone":false,"err":null}
 13:23:46.001    kept {"h":"first","mode":"native","where":"first","x":20,"name":"hand, then Look, then Move","move":[750,850],"look":[0],"taken":[],"at":null,"afterThumb":null,"left":null,"times":0,"hand":0,"gone":false,"err":null}
+13:24:00.036    kept {"h":"first","mode":"native","where":"first","x":20,"name":"hand, then both, and Look pressed three times","move":[0],"look":[530,646,1830,1930,3030,3130],"taken":[],"at":null,"afterThumb":null,"left":null,"times":0,"hand":0,"gone":false,"err":null}
+13:24:00.044 
+hand-first-iphone-app-with-the-hold: a hand resting on the bar before the thumbs come down (what was taken, how long after a thumb landed; . kept)
+| | x 201 | x 382 | x 20 |
+|---|---|---|---|
+| hand, then Move | . | . | . |
+| hand, then Look | . | . | . |
+| hand, then Move, then Look | . | . | . |
+| hand, then Look, then Move | . | . | . |
+| hand, then both, and Look pressed three times | . | . | . |
+| no hand, and Look pressed three times | . |  |  |
+
+hand-first-iphone-app-with-the-hold: a hand resting on the bar before the thumbs come down (what was taken, how long after a thumb landed; . kept)
+| | x 201 | x 382 | x 20 |
+|---|---|---|---|
+| hand, then Move | . | . | . |
+| hand, then Look | . | . | . |
+| hand, then Move, then Look | . | . | . |
+| hand, then Look, then Move | . | . | . |
+| hand, then both, and Look pressed three times | . | . | . |
+| no hand, and Look pressed three times | . |  |  |
