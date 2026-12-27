@@ -13518,7 +13518,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=62", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21119,7 +21119,7 @@ const handle = async (m, post) => {
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
     const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
     // the inlet: its buoys, its birds and the grass on its dunes (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz")
-    const wading = inv ? import(new URL("inverloch-estuary.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
+    const wading = inv ? import(new URL("inverloch-estuary.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
     // the RACV club"); and the caravan park on the foreshore ("Add the caravan park to Inverloch"). Each takes out what the model had there, and draws its own once
     const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
@@ -27300,6 +27300,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Anderson Inlet, lighter on everything but Ultra", "Only the birds near you are drawn now, not all 142 whenever one lot is close. On Low, Medium and High the sand keeps its ripples in a simpler version, and the light moving on the bottom in the shallows and the wind lines on the dry sand are gone. Ultra has the lot, as before.", 700, -205, 2.75, -0.16],
     ["The way in to the reserve, from Rod's photos", "The ticket booth stands on its strip of concrete between the two lanes, cream iron with the club's sign on it, with keep left signs and yellow posts. Black wire both sides, a big gum on the right, and yellow flowers on the corner. The light tower that stood in the middle of the car park is by the oval, where it really is.", -403, -534, -1.837, -0.02],
     ["The corner of Sandy Mount and Bayview Avenues", "It was bare road with stripes painted on it. Now it has its real island with the stop sign, the raised crossing with its white teeth, and the green bike lane. The footy club's sign is on the fence behind you.", -387.3, -646.6, 0.538, -0.04],
     ["The trees along Sandy Mount Avenue", "The footpath runs from the way in right round to the bus shelter on Bayview Avenue. Beside it are the black fence, a bank of bark, 28 trees with white flowers, and bushes under them. This was open grass.", -394.2, -594, -0.114, 0.06],
