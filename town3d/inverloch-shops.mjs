@@ -24,7 +24,7 @@ const SAYS = { own: "its own website", guide: "the Visit Inverloch guide", bass:
 export const SHOPS = [
   // A'Beckett Street, the south side, from the hotel west
   { n: "Esplanade Hotel", k: "Pub: bistro, sports bar and beer garden", as: "espy beer food", a: "1 A'Beckett Street", p: "03 5674 1432", h: "Mo-Th 11:00-22:00; Fr-Sa 10:00-late; Su 11:00-22:00", w: "https://www.invyespy.com.au/", s: "own",
-    f: [[-114.5, -332.3, -78.1, -327.7], [-78.1, -327.7, -76.8, -323.1], [-76.8, -323.1, -93.1, -297.8]] },
+    f: [[-114.4, -332.7, -76.5, -327.9], [-76.5, -327.9, -74.3, -324.8], [-74.3, -324.8, -92.1, -297.3]] },
   { n: "Thirsty Camel", k: "Bottle shop, drive-through", as: "beer wine liquor", a: "1A A'Beckett Street", h: "Mo-Th 11:00-20:30; Fr-Su 10:00-21:30", s: "guide", f: [-129.0, -333.5, -121.8, -332.9] },
   { n: "Barry Plant", k: "Real estate", a: "1B A'Beckett Street", p: "03 5674 2255", h: "Mo-Fr 09:00-17:00; Sa 09:30-16:00", ph: "off", w: "https://www.barryplant.com.au/offices/inverloch/", s: "own", f: [-135.0, -334.0, -129.0, -333.5] },
   { n: "The butcher's", k: "Butcher", as: "meat", a: "A'Beckett Street", f: [-140.2, -334.4, -135.0, -334.0] },
@@ -78,7 +78,8 @@ export const SHOPS = [
   { n: "Framed Inverloch", k: "Picture framing", a: "Shop K, 10 A'Beckett Street", p: "0409 809 855", t: "By appointment.", w: "https://www.framedinverloch.com/", s: "guide", f: [-111.8, -392.4, -102.8, -390.9] },
   { n: "FoodWorks", k: "Supermarket", as: "groceries food milk bread", a: "10-12 Reilly Street", p: "03 5674 1482", h: "Mo-Sa 07:30-19:30; Su 07:30-19:00", w: "https://inverloch-shop.foodworks.com.au/", s: "own", f: [[-96.6, -439.8, -143.7, -445.3], [-143.7, -445.3, -140.1, -476.1]] },
   // Ramsey Boulevard and The Esplanade
-  { n: "Paradise Pizza", k: "Pizza and pasta", a: "2A Ramsey Boulevard", p: "03 5674 6995", s: "motel", f: [-93.1, -297.8, -97.6, -290.8] },
+  // (Paradise Pizza until some time in 2026. Rod's photo of 14 December has a fried chicken shop here, its window lettered "Make today a Fryday!", but not its name or its number)
+  { n: "Fried chicken shop", k: "Fried chicken", as: "chicken takeaway pizza", a: "2A Ramsey Boulevard", s: "motel", f: [-93.1, -297.8, -97.6, -290.8] },
   // (the model had Hotondo Homes here. Street View of October 2025 and the spa's own website both have it at number 2)
   { n: "Mind Body Day Spa", k: "Massage, facials and beauty", as: "massage beauty skin hotondo", a: "2 Ramsey Boulevard", p: "03 5674 2413", h: "Mo 09:00-17:30; Tu 09:00-16:00; We 09:00-17:30; Th-Fr 09:00-18:30; Sa 09:30-17:00", t: "Some listings give shorter hours, so ring first.", w: "https://www.mindbodydayspa.com.au/", s: "own", on: "25 December 2026", f: [-97.6, -290.8, -103.7, -281.3] },
   { n: "Inverloch Fish & Chips", k: "Fish and chips", a: "4 Ramsey Boulevard", p: "03 5674 1175", h: "Mo-Su 11:00-20:30", w: "https://www.inverlochfishchips.com/", s: "bass", f: [-103.7, -281.3, -109.9, -271.5] },

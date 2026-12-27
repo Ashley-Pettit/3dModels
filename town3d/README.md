@@ -9236,3 +9236,30 @@ those two the kerb comes out into the street, with garden beds along it.
 
 **Guesses.** How deep the beds are, what grows in each, and which way the phone faces.
 **Left out:** everybody at the tables, the red umbrella in the arcade's mouth, the phone company's name, the shire's pictures and words on the banners, and the bike lane's paint.
+
+## Inverloch: the Esplanade Hotel, from Rod's photos (28 December 2026)
+
+Rod went round the hotel on 14 December. The town had its long front, but a small porch roof on the corner where its big gable is, a flat top all along Ramsey Boulevard, and its bistro sign over a porch that doesn't have one.
+`inverloch-espy.mjs` (`espy`, on his list) has it as it is.
+
+- **Where things are.** Eight of his photos show it. Five were lined up with each other and the state's aerial photo (301 measurements, a pixel out in the middle), so sizes are good to 10 cm or so. From above, its roof is the aerial's: the ridges, the hips, the corner's gable, both
+  dormers and the wing at the back.
+- **The front is 5.6 m too long** on the map, at the bottle shop's end, and the drive-through goes by the map. So the front runs on to meet it, and what's along it stands a sixth further apart than it does (`wide`). The corner, the balcony, the roof and the whole of Ramsey Boulevard's
+  side are true to size.
+- **Its own measure:** `at(u, o)` is metres east along the front from its true west corner, and out from it. `side(t, q)` is metres down Ramsey Boulevard's wall from the corner, and out from it. Heights are over a line 18 cm above the walkway at the front door.
+- **What's there:** the balcony right round the corner (`BALCONY`, seven square columns, its wall dipping between them) with the round sign on it; the gable over it with its slatted screen and pairs of posts; folding doors, eight sashes and the tall black windows; the porch over the front
+  door; the sports bar's porch, its light box and the sign up on its roof; POKIES twice; the bow-topped rail, two flagpoles, the street lamp and the garden bed with its posts and chain. An olive and two furled umbrellas show over the balcony's wall.
+- **Whose is what.** The end wall by the drive-through is the bottle shop's (`inverloch-bottle-shop.mjs`): its top goes by the hotel's roof now, and it's 8.6 m deep, not 13. The beer garden is `app.html`'s, and goes by the front door (`own`, `door`). The old hotel in `app.html` is only for when this can't load
+  (`anOwnEspy`). `inverloch-ramsey.mjs` had the hotel's side until today. It's only the shops now.
+- **The three traffic islands** across from it were nearly bare. They're thick with straw tussocks, strappy ones and low mounds, as in the photos, with a concrete way through the two wide ones (`PLANTED`) and a keep left sign on the narrow one. Their kerbs, and the pale gravel, are still `inverloch-junction.mjs`'s.
+- **Next door,** the first shop isn't a pizza shop any more. One photo has it from the hotel to its door: yellow over navy, white frames, "MAKE TODAY A FRYDAY!" over a window of yellow words, and two timber tables. Its card in `inverloch-shops.mjs` says Fried chicken shop, with no number to ring, because the photo
+  doesn't have its name.
+- **People** go between the wall and the garden bed, and two ways under the balcony (`tools/walkers/own_paths.py`). The map's lines ran through the walls once they stood where they really are, by up to 1.6 m.
+- **Where you stand:** there was a 40 cm gap beside the wall where the beer garden's floor stops and the street's hasn't started, and you dropped 30 cm in it. `K.floor` covers it.
+- About 5,600 triangles, 4,800 on a phone, less what came out, and no more draws. The list is at 673,900 (541,000 on a phone) of its 680,000. The signs' second picture is 3,072 rows, which is all its test lets it be: the next place with signs of its own needs some to go, or that raised. No listener, timer or fetch,
+  and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-espy.mjs`.
+
+**Guesses.** The back of it: the wing's end, no windows, and how far back the sports bar's low roof goes. What's inside past the glass. Which plant is where in the islands. The chicken shop past its door.
+**Left out:** everybody in the photos, the brands on the umbrellas, the round sign's own lettering, the pictures on the flags, the cameras, and what somebody's painted on the back of the roof sign.
+**Not done yet:** a parapet and some machinery that show over the sports bar's roof from the south.
