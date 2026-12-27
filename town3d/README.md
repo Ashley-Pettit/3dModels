@@ -3190,6 +3190,12 @@ Moorooka 545 MB to 333 MB; Inverloch's graphics memory 287 MB to 213 MB.
 - **No weather scene behind Moorooka and Logan.** This site has no news or weather, so Inverloch's town centre (the weather's view of
   the Rotary clock) isn't built when another town opens (`NO_NEWS && BS.exploreOnly !== "inv"` round its block in `bsBuild`). bsLite
   used to hide it after, but its lists stayed in memory: about 50 MB.
+  **Since 27 December 2026 the screen under every town is blank** (Ash: "Make this a blank screen to avoid loading unnecessary stuff"): no
+  forecast card, no 3D canvas of its own (each town page had two), and no sky, river, clouds, Brisbane or weather view of any town. Only
+  what a town takes from there is built: three.js, a camera and Inverloch's town centre. The rest sits between `BEGIN` and
+  `END WEATHER_SCENES` in `bsBuild`, which `build.py` leaves out of the Explore pages. If a town uses something from `BS.W`, start it
+  outside those marks (Inverloch's flags were caught by that: `tools/test-inverloch-blank-under.mjs`). A browser that can't draw 3D goes
+  to the picker, which says so.
 - **Moorooka's detailed houses on demand** (`moorooka-model.js?v=93`, patched in the bundle; ai-forge's `Z_` should get the same). Each
   420 m block had its detailed houses built at load, about 180 MB, though only the blocks within 380 m of you are ever drawn (and only
   then let go of by `anFreeCpu`). Now only the plain houses are built at load, plus the detailed ones near where you start; the next
@@ -7771,8 +7777,8 @@ the escape artist, my police vehicle turns into a normal vehicle. If the escape 
 need an indicator to show where the police are. With bots sometimes they fall behind, if they drop out of 200m away. Teleport them within 100m."
 
 - **Who's who:** whoever has it is the escape artist, and everyone else in the game is the police. That's worked out from the same list as ever, so nothing more goes between the phones.
-- **The start:** the police are sat in police cars at 13 Bayview Avenue (`STATION.bays`: the driveway, then beside the town's own police car, then the kerb out the front). The escape artist's on foot on a road 95 to 130 m off, a different one each
-  game, facing away. How far off is ours: near enough that five seconds' start doesn't put them past 200 m.
+- **The start:** the police are sat in police cars at 13 Bayview Avenue (`STATION.bays`: the driveway, then beside the town's own police car, then the kerb out the front). The escape artist's on foot at one of `SEEN`: 16 named
+  places 95 to 310 m off, picked by chance and never the same one twice running, facing away.
 - **The first 30 seconds** don't count for the one it was given to by chance (`RULES.free`, in `standings`). Whoever catches them scores from that moment, 30 seconds up or not.
 - **Your police car** is one of your own (`C.copReady` and what follows it in `townCar`), made as the game starts in both looks, police and ordinary. A catch only changes which shows, so nothing's made or fetched in the middle of a game. Its lights
   and siren go off with the paint, and Code 1 and Lights go once no thumb's on a stick. It's as quick as any car, not half as quick again like the town's own police car, or the escape artist would never get away in an ordinary one. Nobody else can
@@ -7781,22 +7787,39 @@ need an indicator to show where the police are. With bots sometimes they fall be
   a plane or helicopter, your police car's stood beside you where there's room and no fence in between. A van, the golden car, a motorbike and the like stay what they are.
 - **Air support:** while the escape artist's 5 m or more up in a plane or helicopter, the police have a Request air support button (R on a keyboard). It puts you in the police plane, already flying, 150 m behind them. It's yours till you get out
   of it. Catch them in it and its navy stripes go red. The button's never added or taken away, only shown (`visibility`), so it doesn't wait for a thumb, and it goes on the finger landing, as a phone sends no click while the other thumb's down.
-- **Nothing points the escape artist at the police:** no arrow or distance, no pointers at the edges of the screen, and no names over them (`body.bstagit`). The police still have the arrow to the escape artist.
+- **Nothing else points the escape artist at the police** (the lights in the sky do, below): no arrow or distance, no pointers at the edges of the screen, and no names over them (`body.bstagit`). The police still have the arrow to the escape artist.
 - To the others these are `police~g` (`police~gl` with its lights going), `car~1rrggbbg`, `plane~g` and `plane~rg`. The g means it isn't one of the town's, so your copy of the town's own police car, plane or parked cars isn't taken for it (`C.peerTook`).
+
+### Points, the radio, spins and lights in the sky (28 December 2026)
+
+Ash: "i want a few things like dominating or similar if a player stays uncaught for a while. Game should end if a player will definitely be the winner. Cops should default to alarms on. If someone is captured all players (except new escape artist) should
+spin for 2 seconds with 3 seconds for the caught player and 0 seconds for the new escape artist. Bots need to be about 25% faster. Or 50% faster if more than 100m away." "For the escape artist. Show the cops positions as blue or red halo type things that extend into the
+sky." "make the handicap affect handling about 50% less." "I want a start for the police to keep them entertained. Alpha two one niner we have a 10 11 in progress last seen at X location (Randomly place the escape artist), requesting your assistance. As the game
+starts, confirmed command, on route." "Rather than time I want points. Get +1 every 5 seconds you stay the escape Artist."
+
+- **Points:** one for every whole 5 seconds you stay the escape artist (`points`, `RULES.each`). What's left over when you're caught is lost, and level on points is a draw (both ours). They come from the list of catches, so every phone has the same ones.
+- **It ends early** the moment nobody else could have as many points by the end, though they got it there and then and kept it (`settled`). It waits 1.5 s in case a catch is still on its way, and carries on if one is.
+- **Uncaught for a while** (`STREAKS`; the names and times are ours): Slippery at 30 s, Dominating at a minute, Unstoppable at 90 s, Untouchable at 2 minutes, Legendary at 2 and a half. Counted from when their points started.
+- **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, 2 for the other police, none for the new escape artist. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
+- **The radio:** the police hear the call-out while they wait, with the street in it, and the answer as they're let go. `town3d/voice/radio` has a recording for each place (ElevenLabs, 25 KB each, squashed to sound like a radio); each police phone fetches its one and the
+  answer as the countdown starts, plays them once and lets go of them (`snd.line`). A new place in `SEEN` needs its own recording. The words are on the screen too.
+- **Sirens** are on from the start (2 on a keyboard, or Code 1, turns yours off), but held quiet till the radio's done (`snd.sirenHold`). Others' are heard within 160 m (`snd.sirenNear`).
+- **Lights in the sky:** for the escape artist, a beam 260 m tall over each of the police, red then blue, wider the further off (`haloMake`). Two see-through shapes each, made as the game starts and only moved after that.
+- **A handicap** still takes 5% a step off your speed, but half that off your steering (`RULES.handling`, `C.gripK`). The race is as it was.
 
 ### Its bots (27 December 2026)
 
 Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a bot, on the game's card, puts one in (up to three), so there's a game with nobody else about. `escape-bot.mjs` is how it gets about, and the rest is in `escape-artist.mjs`.
 
-- **It's one more player,** played by the phone of whoever added it. It has a `newGame` of its own, and what it and its player say to each other goes by the same words the others use, a frame later. So being caught, the two seconds, who has it and the times are the
+- **It's one more player,** played by the phone of whoever added it. It has a `newGame` of its own, and what it and its player say to each other goes by the same words the others use, a frame later. So being caught, the spins, who has it and the points are the
   game's own rules, not a copy of them. `P.put` in `townPeers` puts it in with the other players, so it's drawn, named and pointed to as they are. It isn't someone to invite, chat to or ride with: `folk()` counts the people in town without the bots, so
   Chat and Emote don't come and go under your thumb as one runs in and out of 200 m. Twelve players is the most a town shows, and bots go over that (to sixteen), or there'd be one after you that you couldn't see.
-- **As quick as you, less its handicap.** On foot it runs at what the Move stick gives you, 11 m/s. It starts with a handicap of 2 (10% slower), which is on the card to change. Running away it only manages 92% of that, or it'd never be caught. It sees you a quarter of a
+- **A quarter quicker than you, less its handicap,** and the police ones half as quick again when they're more than 100 m off (`BOT.quick`, since 28 December 2026), so on foot one gets away from you: take a car. On foot you run at 11 m/s, and it goes by that. It starts with a handicap of 2 (10% slower), which is on the card to change. Running away it only manages 92% of that, or it'd never be caught. It sees you a quarter of a
   second late, so it can be dodged, and with you nearly on it, it turns sharply every few seconds. With you more than 38 m off it jogs. It keeps within a couple of hundred metres of where it became the escape artist.
 - **Finding its way:** straight at you if there's room, or a way round found on a grid (`search`), a little a frame, so no frame's held up. First a short one; if a fence has its gate a street away, a longer one while it heads for the nearest it can get. What stops it is what
   stops you: the walls in `T.invStatic`, deep water and the edge of town. Sent from one spot to another all over the real town 560 times, it got there 556. The other four started or ended in a yard with no way in or out on foot. It never goes through a wall to get there.
 - **As the police** it has a police car of its own, lights going. It stays in it after someone on foot, and gets out if it's no nearer for three seconds (they're over a fence), leaving it there, and goes back to it once they're 45 m off. **More than 200 m
-  behind, it's put back within 100 m:** on a road 60 to 95 m away, the way you've come from if you're moving, and in its car (`W.near`). Four seconds after you take off it's in a plane 170 m behind you. It flies into you if it can, and if you leave it 200 m behind up there it's
+  behind, it's put back within 100 m:** on a road 60 to 95 m away, the way you've come from if you're moving, and in its car (`W.near`), but not in its first 15 seconds, as the escape artist can start further off than that. Four seconds after you take off it's in a plane 170 m behind you. It flies into you if it can, and if you leave it 200 m behind up there it's
   back 95 m behind you. When you land, it's in its car near you again. If it catches you up there it flies off, and with nobody up there after it for nine seconds it comes down on a road.
 - **As the escape artist it takes a car when anyone's in something,** the nearest parked one within 90 m, and keeps it. It turns and brakes as your car does, and tops out at 120 km/h less its handicap. No Boost, but it picks up speed a bit quicker than you do
   without yours. Jammed, it backs up and keeps out of that gap for 20 seconds; four times and it gets out, runs for five seconds, and leaves that car alone for a minute and a half. It doesn't go on the water, or fly if it isn't after you or hasn't just caught you up there.
@@ -9031,6 +9054,19 @@ down the lawn, and lawn all the way to the sand. It's two places on his list now
 
 **Guesses.** Which bush stands where, and how high. The bush west of the toilets' car park, and along the beach east of the second track, is off the aerial alone. How high the beach is, by eye. What's in the club's notice cabinet, and the back of the solar panels' frame.
 **Left out:** everybody in the photos and their things on the beach, who runs the classes in the hall, phone numbers, web and email addresses, and the holiday park map's small print.
+
+## Inverloch: a second plane and helicopter, at Bunurong Field (28 December 2026)
+
+Ash: "Add another plane and helicopter to inverloch, one the outskirts of the town. somewhere that makes sense".
+
+- **Where:** [Bunurong Field](https://www.runwaydirectionforecast.com/en/australia/inverloch-au-0650/), a real grass airfield on the south side of the Bass Highway, 5 km west of the clock, still on the airport lists in October 2026 with its two
+  strips. The wider ground (23 December) had it already, from OpenStreetMap: both strips on the ground's picture, the hangar and its driveway. So nothing was built for this, only the two rides (`TOWN_RIDES.inv.more` in `app.html`).
+- **The plane** is on the middle of the north to south strip, 26 m in from the end by the hangar, at (-5269.7, -2026), pointing south down it: a slight dip for the first 200 m, then up about 1 in 40 to the far end, 700 m off. The real one has power lines across the highway
+  end, so south is the way out there too. The lines aren't in the model.
+- **The helicopter** is on the grass between the strip and the hangar, at (-5291.5, -2017), about where visitors are told to park. Its blades are 5 m clear of the hangar and 4 m clear of the strip.
+- **Finding them:** they're in Go to by where they are ("The plane at Bunurong Field"), and so is the field itself. The first plane (the old airfield) and the first helicopter (behind The Hub) haven't moved, and the green sign's list still goes to those.
+- **What it costs:** two more of shapes the town already draws, made behind the loading screen. No file, picture, listener, timer or fetch.
+- **Not there:** anything on the ground to show the strips close up. They're a paler green from the air and hard to see standing on them.
 
 ## Inverloch: Bolding Place, its power line and the corner across from the Men's Shed (28 December 2026)
 
