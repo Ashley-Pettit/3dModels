@@ -57,3 +57,16 @@ test("the wave stays on The Local's side wall, clear of the ground and the top",
   // the page only paints that when this has loaded: no walls, shopfront or sign of its own as well
   assert.match(app, /\[lo, hi\] = own \? own\.WAVE : \[/); assert.match(app, /onGround: !own/);
 });
+
+// Ash, 27 December 2026, asked "Want me to add the takeaway window next?": "Yes"
+test("the takeaway window is in The Local's wave wall, over the footpath and under its own roof, and a tap on it is on The Local", async () => {
+  const [A, NE] = four.CAFE, L = Math.hypot(NE[0] - A[0], NE[1] - A[1]), at = (x, o) => [A[0] + (NE[0] - A[0]) * x / L + (NE[1] - A[1]) * o / L, A[1] + (NE[1] - A[1]) * x / L - (NE[0] - A[0]) * o / L], H = four.HATCH; assert.ok(at(2, 1)[1] < at(2, 0)[1], "out is to the north");
+  // (the paving's 13 cm over the land.) From the street corner: the blackboard, a shutter, the window, the other shutter, and none of them on top of another
+  assert.ok(H.board[0] > .1 && H.board[1] < H.shutters[0] && H.shutters[0] < H.window[0] && H.window[1] < H.shutters[1] && H.shutters[1] < L); assert.ok(H.roof[0] < H.window[0] && H.roof[1] > H.window[1] && H.roof[3] > H.window[3] && H.roof[4] < four.WAVE[1] - four.LOC);
+  for (const q of [B, S]) { for (const p of along([at(H.window[0], .3), at(H.window[1], .3)], .3)) { const up = four.LOC + H.window[2] - q.land(...p) - .13; assert.ok(up > .6 && up < 1, `the sill's ${up.toFixed(2)} m over the footpath`); } for (const p of along([at(H.roof[0], H.roof[2]), at(H.roof[1], H.roof[2])], .3)) assert.ok(four.LOC + H.roof[3] - .15 - .13 - q.land(...p) > 1.9, `${(four.LOC + H.roof[3] - .28 - q.land(...p)).toFixed(2)} m of headroom`); }
+  for (const p of along([at(0, 1.2), at(5, 1.2)])) assert.ok(B.room(...p) > .9, `room to walk by at ${p}`);
+  const { SHOPS } = await import("../town3d/inverloch-shops.mjs"), { INVERLOCH, hit } = await import("../town3d/artworks.mjs"), front = SHOPS.find(s => s.n === "The Local").f[1], near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < .06; assert.ok(near(front, at(.05, 0)) && near(front.slice(2), at(3.9, 0)) && 3.9 > H.shutters[1]);
+  // (the eye 3 m out from the wall, level with what's looked at)
+  const who = (x, h) => { const [ex, ez] = at(x, 3), [wx, wz] = at(x, 0); return hit(INVERLOCH, B.land, { x: ex, z: ez }, { x: ex, y: four.LOC + h, z: ez }, [(wx - ex) / 3, 0, (wz - ez) / 3])?.by; };
+  for (const [x, h] of [[2.6, 2], [.6, 2.5], [1.7, 1.6], [2.6, 3]]) assert.equal(who(x, h), undefined, `the artist's card, ${x} m back and ${h} m up`); for (const [x, h] of [[2.6, 4.4], [6, 2], [9, 3]]) assert.equal(who(x, h), "Rohan Manhal", `${x} m back and ${h} m up`);
+});
