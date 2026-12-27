@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as G from "../town3d/inverloch-glade-bush.mjs?v=1";
+import * as G from "../town3d/inverloch-glade-bush.mjs?v=2";
 import { marketSites, siteDepth } from "../town3d/glade-market-data.mjs";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), app = text("app.html"), num = v => +v;
@@ -12,7 +12,7 @@ const BOTH = [false, true].map(small => ({ small, ...place(["yacht", "gladeBush"
 test("it builds whole and light, and no two surfaces are in the same spot at any graphics level", () => {
   BOTH.push({ small: false, ...place(["yacht", "gladeBush"], { land: LANDS.Medium }) });
   for (const { parts } of BOTH) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")} (try the next SEED)`), []); }
-  const [a, b] = [0, 1].map(i => BOTH[i].made.triangles - YACHT[i]); assert.ok(a < 28500, `${a} triangles`); assert.ok(b < a * .84, `${b} on a phone, ${a} on a computer`); BOTH.pop(); });
+  const [a, b] = [0, 1].map(i => BOTH[i].made.triangles - YACHT[i]); assert.ok(a < 30500, `${a} triangles`); assert.ok(b < a * .84, `${b} on a phone, ${a} on a computer`); BOTH.pop(); });
 
 test("you can walk down one track, along the top of the beach by the lookout, and back up the other, and nowhere off them into the bush", () => {
   const TUNNEL = [[-19, -151.9], [-15.1, -143.5], [-17.4, -125.5]], WAYS = { "track 2": G.TRACK, "the steps to the beach path": [[59.2, -133.7], [57.6, -127.6], [56.4, -126]], "the beach path": G.BEACH, "on to the yacht club": [[62, -125.05], [71, -126], [79.5, -127.8]], "track 1": TUNNEL, "down to the sand": [[-17.4, -125.5], [-26.2, -120.4], [-34.1, -117.1], [-33.6, -114.6], [-39, -111.3], [-43, -107]] };

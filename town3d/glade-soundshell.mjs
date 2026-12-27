@@ -25,10 +25,9 @@ const START = [13.9, -198.8];
 // (No paths across the lawn: the one along it, the one from the steps to the Soundshell and the links to both shelters came with the handoff, and
 // aren't there. Ash, 23 December 2026: "fix the footpaths at the glade, most of these don't exist". The steps come down onto the grass)
 const shellShape = { anchor: SOURCE_SHELL, yaw: -.015, floor: .207 };
-// Both picnic shelters are where that photo has their roofs. The lawn is level with their floors there, so a short lip does for the way in: the
-// handoff's 4.8 m ramps were for the slope they stood on before, and aren't in the photo.
+// The stone picnic shelter is where that photo has its roof. The lawn is level with its floor there, so a short lip does for the way in: the
+// handoff's 4.8 m ramp was for the slope it stood on before, and isn't in the photo. (The timber one, the Lions', is inverloch-lions-bbq.mjs)
 export const stone = { anchor: [-31.698, -12.593], yaw: -.1051, floor: .08, mesh: { anchor: [-27.816, -13.566], yaw: -.15 } };  // (mesh: where the handoff's shape of it is)
-export const timber = { anchor: [53.515, 5.526], yaw: -.4402, floor: .08, mesh: { anchor: [52.725, 7.068], yaw: -.49 } };
 export const shelterWalk = .8;
 
 export function planar({ anchor, yaw }, x, z) {
@@ -88,7 +87,7 @@ export async function loadGlade(assets) {
     normals: unitBytes(normals, true, 127),
     ...(colors ? { colors: unitBytes(colors, false, 255) } : {}),
   }));
-  return { shell: decode("shell"), stone: decode("stone"), timber: decode("timber") };
+  return { shell: decode("shell"), stone: decode("stone") };
 }
 
 function polygonContains(points, x, z) {
@@ -316,19 +315,14 @@ export function installGlade(THREE, kit, collision, details) {
     solid(shellShape, 6.58 * side, .3, .24, 9);
     for (const z of [-3.85, 3.8]) solid(shellShape, 6.56 * side, z, .59, .66);
     for (const z of [-4.09, -1.37, 1.37, 4.09]) solid(stone, 2.632 * side, z, .50, .52);
-    for (const z of [-3.124, 0, 3.124]) solid(timber, 3.698 * side, z, .19, .19);
   }
   for (const z of [-4.09, 4.09]) solid(stone, 0, z, 5.324, .35);
   solid(stone, -2.632, 0, .36, 8.175);
   solid(stone, 2.632, 2.88, .36, 2.415);
   solid(stone, .43, -2.694, .87, .71);
-  solid(timber, .83, -2.98, 2.3, .21);
-  for (const [shape, w, d] of [[stone, 6.05, 9.29], [timber, 8.6, 7.1]]) {
-    for (const side of [-1, 1]) solid(shape, 0, side * d / 4, w * .46, 1.42);
-  }
+  for (const side of [-1, 1]) solid(stone, 0, side * 9.29 / 4, 6.05 * .46, 1.42);
   const shelters = [
     { shape: stone, geometry: kit.stone, w: 6.27, d: 9.53, edgeSide: 1, entryZ: -2.71 },
-    { shape: timber, geometry: kit.timber, w: 8.82, d: 7.34, edgeSide: -1, entryZ: -1.4 },
   ];
   // The raised platform edges are solid, with an opening at each graded entry.
   for (const { shape, w, d, edgeSide, entryZ } of shelters) {

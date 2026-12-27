@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fights } from "./flicker/planes.mjs";
 globalThis.anCarnival = true;   // (the flag's cloth is one of the carnival's, which only draws them while it's up)
-const { place, along, inside, LANDS } = await import("./inverloch/places-stub.mjs"), R = await import("../town3d/inverloch-ripple.mjs?v=1"), M = await import("../town3d/inverloch-prime-menu.mjs");
+const { place, along, inside, LANDS } = await import("./inverloch/places-stub.mjs"), R = await import("../town3d/inverloch-ripple.mjs?v=2"), M = await import("../town3d/inverloch-prime-menu.mjs");
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), app = text("app.html"), SRC = text("town3d/inverloch-ripple.mjs"), num = v => +v;
 const LEND = { lend: ["gladeBush", "carnival"] }, BOTH = [false, true].map(small => ({ small, ...place(["ripple"], { small, ...LEND }) })), decks = Object.values(R.DECK), onDeck = (x, z) => decks.some(r => inside(r, x, z)), phone = small => small ? " on a phone" : "";
 
@@ -39,5 +39,5 @@ test("the signs take you to clear spots that look at the ketch and the shed, and
   for (const { room } of BOTH) { for (const [id, [ring, far]] of Object.entries(LOOK)) { const at = M.PLACES.find(p => p.id === id).at; assert.ok(room(at[0], at[1]) > .5, `${id}: ${room(at[0], at[1]).toFixed(2)}`); assert.ok(sees(at, ring, far), id); } assert.ok(room(line[0], line[1]) > 1); assert.ok(sees(line, R.HULL_RING, 26)); } });
 
 test("the old ones are out of the page, and nothing here is anybody's: no phone numbers, web addresses or prices", () => {
-  const old = app.slice(app.indexOf("function invEsplanadeHeritage("), app.indexOf("\n  }\n", app.indexOf("function invEsplanadeHeritage("))); assert.ok(old.length > 500 && old.length < 9000, `${old.length}`); assert.doesNotMatch(old, /E\.(shed|ketch|sgyc|bed)\b|SGYC|ROCKET/i);
+  assert.doesNotMatch(app, /invEsplanadeHeritage/); assert.match(app, /INV_ESP_CLEAR\.forEach\(latLon => clearPolygons\.push/, "what they cleared still is: it decides which colour every roof after it gets");
   const says = [...SRC.matchAll(/text\((["'`])(.*?)\1/g)].map(q => q[2]).join(" "); assert.doesNotMatch(says, /\d{4}|www|\.com|@|\$/); });

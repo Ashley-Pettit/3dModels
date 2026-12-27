@@ -8506,3 +8506,20 @@ Inverloch has had three signs since 26 December: what fun things there are to do
 - **Cost:** one mesh of 1,800 triangles, and one picture 1024 px wide (576 on a phone), sent behind the loading screen. No listener or timer until a card's open, and nothing's fetched until then either: then it's 50 KB of words and code, and each picture
   (7 to 40 KB) as it comes into view.
 - Tests: `tools/test-inverloch-moorooka-prime-signs.mjs`, and Inverloch's own still pass as they were.
+
+## Inverloch: the Lions' barbecue shelter and the yacht club's corner (27 December 2026)
+
+Rod, with ten photos: "SGYC Shed & Lions BBQ, Fix errors in the bushes & path details. Also Lions BBQ shed is wrong".
+
+- **The shelter** (`inverloch-lions-bbq.mjs`) had been drawn twice, half on top of each other: a gable with a chimney in `app.html` (`invEsplanadeHeritage`), and the handoff's timber one in `glade-soundshell.mjs`. Both are out, and the
+  second's shape is out of `glade-soundshell-mesh.json` (46 KB less). What they cleared from the model is still cleared (`INV_ESP_CLEAR`): it decides which colour every roof after it gets. The land falls half a metre across the slab, so grass comes up to it
+  (`lawn`), which you walk up. Market day keeps off its roof by a copy of it, `LIONS_ROOF`.
+- **The bush** (`inverloch-glade-bush.mjs`, `BUSH.east` and `CORNER`): the strip of bark that ran round it like a path is a hand wide now, and it goes right up to the shed. A face with `hedge` is one low leafy kind, higher by the shed. Its last face was
+  written the wrong way round, so its dark backing stood outside the leaves: walk a face with the bush on your left.
+- **The shed** (`inverloch-ripple.mjs`) was measured from the ketch's side before. From its west end the roof is 40 cm higher and as steep on both sides, with a chimney, and a second shed with a rusty roof runs back from it (`SECOND`).
+- **The footpath runs right along behind the kerb** there, from the pines to the Ripple's garden, with no grass between. `WALKS` in `tools/inverloch/kerbs.py` says where (run it again after a change), the plan has a `walk` for each, and `inverloch-kerbs.mjs` lays
+  concrete from the kerb down to the path. Every other kerb in town came out the same. The bollards are 2.66 m apart, as in the aerial, and carry on to the pines.
+- **Rod's phone says some photos were taken with its widest lens (13 mm) when they weren't: they fit at 24.** Any photo with a focal length of 2.2 mm is like that. Compared with the town at 13, everything in it looks twice as far off. Its compass was up to
+  17 degrees out as well, where its position was good to a metre. So where a photo has three or four things in it whose place is known, solve for the camera (position, heading, tilt and lens together): these came out within 10 cm.
+
+**Guesses.** The frame under the shelter's roof, the back of the barbecue, the far end of the rusty shed, which twig goes where. **Left out:** the people and cars, the badge (ours is a plain round sign with the club's name) and the notices.

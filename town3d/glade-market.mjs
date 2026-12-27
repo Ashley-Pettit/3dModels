@@ -1,4 +1,4 @@
-import { gladeWorld, planar, shelterWalk, stone as stoneShelter, timber as timberShelter } from "./glade-soundshell.mjs";
+import { gladeWorld, planar, shelterWalk, stone as stoneShelter } from "./glade-soundshell.mjs";
 import { marketSites, siteDepth } from "./glade-market-data.mjs";
 
 const MATRIX = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -34,13 +34,14 @@ function landmarkFrame([x, z], yaw) {
   return (u, v) => gladeWorld(x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw));
 }
 const stage = landmarkFrame([9.348, 12.882], -.015);
-const stone = (u, v) => planar(stoneShelter, u, v), timber = (u, v) => planar(timberShelter, u, v);
+const stone = (u, v) => planar(stoneShelter, u, v);
+// the roof of the Lions' barbecue shelter: site 23 backs onto it (inverloch-lions-bbq.mjs's ROOF, which tools/test-inverloch-lions-bbq.mjs holds this to)
+export const LIONS_ROOF = [[54.99, -199], [65.13, -196.86], [63.59, -189.56], [53.45, -191.7]];
 const KEEP_OUT_AREAS = [
   corners((u, v) => stage(u, v - 2), 18.25, 17),
   corners(stone, 6.4, 9.7),
-  corners(timber, 9.1, 7.6),  // (its roof: site 23 backs onto it)
-  corners((u, v) => stone(3.135 + shelterWalk / 2 + u, -2.71 + v), shelterWalk, 1.4),  // (the way in to each shelter)
-  corners((u, v) => timber(-4.41 - shelterWalk / 2 + u, -1.4 + v), shelterWalk, 1.4),
+  LIONS_ROOF,
+  corners((u, v) => stone(3.135 + shelterWalk / 2 + u, -2.71 + v), shelterWalk, 1.4),  // (the way in)
 ];
 // The native trunks and the visible extents of the small park props.
 const FIXTURES = [
