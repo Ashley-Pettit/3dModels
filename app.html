@@ -27288,6 +27288,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
+    ["The Lions' volunteers", "Eight of them, in the club's blue shirts, once the Market Day button's been pressed. Two are cooking, and one out the front waves when you walk up. They're nobody in particular: no names, and no real faces", -13.2, -187.8, -0.45, 0],
     ["The information shelter, where it really is", "It isn't in Rainbow Park, as Rod pointed out. It's 25 metres further south, on the grass between the shared path and the bush, by the track to the beach: four round posts, a pale green roof, the boards in the middle and a blue 27 on the corner post. The blue seat and the long picnic table are where they really stand too. The old photos on the boards are made up", -113.6, -139.4, -2.0, 0.03],
     ["The sandy track through the bush to the beach", "From the shelter, under the branches and out by the sand. The bush stopped 15 metres short of here before, and now it comes right up to the shelter. Where the track goes once it's in the trees is a guess", -102.6, -138, -2.47, 0],
     ["The Lions' barbecue shelter, from Rod's photos", "It had been drawn twice, one on top of the other, with a chimney it doesn't have. This is the real one: the long low iron roof on twelve posts, the boarded bay, the meter box, the light on its tall post, the green barbecue and both tables. The lawn comes up level with it", 71, -197.4, 1.81, 0],
@@ -32179,7 +32181,7 @@ const handle = async (m, post) => {
     const load = () => p ||= (async () => {
       const mod = await get(base), kit = await mod.loadGlade(base);
       await frame(); if (gone()) return false;
-      const layout = mod.installGlade(BS.B.THREE, kit, T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+      const layout = mod.installGlade(BS.B.THREE, kit, T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), { small: BS_PASSIVE });
       await frame(); if (gone()) return false;
       T.gladeShelter?.remove(); T.gladeShelter = null;
       layout.install(T.pair.cur); T.glade = layout;
@@ -32348,6 +32350,7 @@ const handle = async (m, post) => {
     let last = "", tick = performance.now(), hinted = false;
     P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const now = performance.now(), dt = Math.min(0.1, (now - tick) / 1000); tick = now;
       show();  // (turned on or off in Settings too)
+      MK.frame?.(now, F.pos);  // (the Lions' volunteers)
       if (down > 0) { down = Math.max(0, down - dt / 0.22); const k = Math.sin(down * Math.PI) * (down > 0.5 ? 1 : down * 2);  // (down fast, back up a touch slower)
         try { parts.setMatrix(1, new BS.B.THREE.Matrix4().makeTranslation(DN[0] * k, DN[1] * k, DN[2] * k).elements); } catch {} }
       const cam = m.getCamera?.(), box2 = $("bsTown");

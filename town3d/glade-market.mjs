@@ -1,5 +1,6 @@
 import { gladeWorld, planar, shelterWalk, stone as stoneShelter } from "./glade-soundshell.mjs";
 import { marketSites, siteDepth } from "./glade-market-data.mjs";
+import * as lions from "./inverloch-lions-stall.mjs?v=1";  // (site 43 is their own, from Rod's photos)
 
 const MATRIX = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const CANOPIES = [0xe9e4d4, 0xf1ede2, 0x3a5973, 0x597d79, 0x81905e, 0xb56552, 0x9c829d, 0xbaa370];
@@ -202,14 +203,14 @@ function makeStalls(THREE, model, stalls) {
     matrix: MATRIX, roughness: .91, doubleSide: true };
 }
 
-export function createGladeMarket(THREE, collision, route) {
+export function createGladeMarket(THREE, collision, route, { small = false } = {}) {
   const stalls = chooseSites(collision, route);
-  const occupied = stalls.filter(stall => stall.occupied);
-  const blockers = occupied.map(({ x, z, yaw, width, depth }) => {
-    const shape = collision.worldBox(x, z, yaw, width + ROOF_OVERHANG * 2, depth + ROOF_OVERHANG * 2);
-    shape.hidden = true;
-    return shape;
-  });
+  const occupied = stalls.filter(stall => stall.occupied), theirs = occupied.some(stall => stall.id === lions.SITE), plain = occupied.filter(stall => stall.id !== lions.SITE);
+  const solid = [...plain.map(({ x, z, yaw, width, depth }) => [x, z, yaw, width + ROOF_OVERHANG * 2, depth + ROOF_OVERHANG * 2]),
+    // (you can walk in under the Lions': what stops you there is the trailer, the tables, the posts, the bins and whoever's standing about)
+    ...(theirs ? lions.SOLID.map(([a, b, width, depth]) => [...lions.at(a, b), -lions.TURN, width, depth]) : [])];
+  const blockers = solid.map(q => { const shape = collision.worldBox(...q); shape.hidden = true; return shape; });
+  const standing = [...plain, ...(theirs ? lions.SOLID.map(([a, b, width, depth]) => { const [x, z] = lions.at(a, b); return { x, z, yaw: -lions.TURN, width: width - ROOF_OVERHANG * 2, depth: depth - ROOF_OVERHANG * 2 }; }) : [])];
   // Keep the visible model and one incoming preset in step during a swap.
   // Work with raw model handles, outside townModelPair's replay log.
   const models = new Map();
@@ -219,7 +220,7 @@ export function createGladeMarket(THREE, collision, route) {
     const handle = models.get(model);
     if (!handle) return;
     models.set(model, null);
-    handle.remove();
+    for (const part of [handle.still, handle.arms]) part?.remove();
   }
 
   function remember(model) {
@@ -233,7 +234,20 @@ export function createGladeMarket(THREE, collision, route) {
   }
 
   function show(model) {
-    if (!models.get(model)) models.set(model, model.addParts([makeStalls(THREE, model, occupied)]));
+    if (models.get(model)) return;
+    let own = null;
+    if (theirs) try { own = lions.lionsStall(THREE, (x, z) => model.groundAt(x, z), { small }); } catch (error) { console.warn("Inverloch: the Lions' stall could not be made", error); }
+    models.set(model, { still: model.addParts([makeStalls(THREE, model, own ? plain : occupied), ...(own?.parts || [])]), arms: own ? model.addParts(own.arms) : null, own });
+  }
+  // the volunteers' arms: asked every frame, moved 30 times a second, and only with you within 60 m. The one out the front waves when you come up
+  let moved = 0, hello = 0;
+  function frame(now, pos) {
+    if (!enabled || !pos || now - moved < 33) return;
+    const far = Math.hypot(pos.x - lions.AT[0], pos.z - lions.AT[1]), dt = Math.min(.1, (now - moved) / 1000);
+    moved = now;
+    if (far > 60) return;
+    hello += ((far < 11 ? 1 : 0) - hello) * Math.min(1, dt * 4);
+    for (const handle of models.values()) if (handle?.arms) handle.own.frame(now / 1000, hello).forEach((matrix, i) => handle.arms.setMatrix(i, matrix));
   }
 
   function install(model) {
@@ -246,7 +260,7 @@ export function createGladeMarket(THREE, collision, route) {
     if (value) {
       const radius = pose?.radius ?? WALK_RADIUS;
       if (!occupied.length || ![pose?.x, pose?.z, radius].every(Number.isFinite) || radius < 0) return false;
-      if (occupied.some(stall => overlapsPose(stall, pose))) return false;
+      if (standing.some(stall => overlapsPose(stall, pose))) return false;
     }
     remember(model);
     // A model preceding the currently displayed one has already been replaced.
@@ -268,5 +282,5 @@ export function createGladeMarket(THREE, collision, route) {
     for (const shape of blockers) shape.hidden = !enabled;
     return true;
   }
-  return { get enabled() { return enabled; }, setEnabled, install, stalls };
+  return { get enabled() { return enabled; }, setEnabled, install, frame, stalls };
 }
