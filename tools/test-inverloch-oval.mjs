@@ -6,7 +6,7 @@ import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs
 import * as S from "../town3d/inverloch-oval.mjs?v=1";
 import { OVAL, WATCH, footy, oval } from "../town3d/inverloch-players.mjs";
 import { DRIVE, DRIVE_EAST } from "../town3d/inverloch-carnival.mjs?v=5";
-import { RING, TOWERS } from "../town3d/inverloch-reserve-way-in.mjs?v=2";
+import { RING, TOWERS } from "../town3d/inverloch-reserve-way-in.mjs?v=3";
 import * as club from "../town3d/inverloch-club-rooms.mjs";
 import { mem, search } from "../town3d/escape-bot.mjs";
 import { line } from "../town3d/inverloch-kit.mjs?v=12";
