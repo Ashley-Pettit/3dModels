@@ -8458,7 +8458,7 @@ const handle = async (m, post) => {
             } else if (x > 9.9 && x < abWest.to) {  // (in front of Benny's and the agency: the line runs on past the garden beds, and nobody parks. These keep their places in the list, or every car after them would change)
               paint(mid, 5.8, step, .09); previousEnd = x + step; bays.push({ gone: true }); continue;
             } else {
-              paint(mid, 7.4 - si, step - .14, .09); paint(x, 7.85 - si, .10, .95);
+              paint(mid, 7.4 - si, step - .14, .09); if (x > 1.9 && x < 4.3) paint(x, 7.4 - si, .14, .09); else paint(x, 7.85 - si, .10, .95);  // (the street tree's bed is there, by Style Mantra: the line goes on past it)
             }
             previousEnd = x + step;
             bays.push({ ...p, yaw: p.yaw + (side < 0 ? Math.PI / 2 : Math.PI) });

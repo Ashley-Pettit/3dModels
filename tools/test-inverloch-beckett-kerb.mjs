@@ -40,6 +40,12 @@ test("you stand on the new paving all the way along, not in it, and the bricks a
     const flat = parts.filter(p => p.onGround).flatMap(p => { const o = []; for (let i = 0; i < p.positions.length; i += 3) { const x = p.positions[i], y = p.positions[i + 1], z = p.positions[i + 2]; if (x > -187 && x < -160 && z < -339 && z > -349.5) { const [s, m] = from(x, z); if (m < 9.7 && m > KERB(s) - .05 && s < M.END + .1) o.push([s, m, y]); } } return o; }); assert.ok(flat.length > 100);
     for (const [s, m, y] of flat) assert.ok(y > .269 && y < .312 && (m > KERB(s) + .25 || y > .29), `${y.toFixed(3)} at ${say([s, m])}`); } });
 
+test("the street tree's bed by Style Mantra lies on the road, against the kerb", () => {
+  // (the road's 18 cm over the land there; the bricks and bark were 16 and 17, under it)
+  for (const { parts } of BOTH) { const o = parts.filter(p => p.onGround).flatMap(p => { const o = []; for (let i = 0; i < p.positions.length; i += 3) { const x = p.positions[i], z = p.positions[i + 2]; if (x > -197 && x < -192 && z < -344.5 && z > -347) { const [s, m] = from(x, z); if (m < 8.5) o.push([s, m, p.positions[i + 1]]); } } return o; }); assert.ok(o.length > 11, `${o.length}`);
+    for (const [s, m, y] of o) { assert.ok(y > .194 && y < .23, `${y.toFixed(3)} at ${say([s, m])}`); assert.ok(m < KERB(s) - .02 && m > 5.95, say([s, m])); } }
+  assert.match(app, /if \(x > 1\.9 && x < 4\.3\) paint\(x, 7\.4 - si, \.14, \.09\); else paint\(x, 7\.85 - si, \.10, \.95\);/); });
+
 test("the beds are behind the kerb, clear of the brick path and the shops", () => {
   for (const R of BEDS) for (const [x, z] of R) { const [s, m] = from(x, z); assert.ok(m > KERB(s) + .2 && m < 8.8, `${say([s, m])}`); assert.ok(s < WAY[0] + .01 || s > WAY[1] - .01); assert.ok(toLine([B.at(0), B.at(B.L)], x, z) > 3); }
   for (const p of [...TABLES, BOX, WIFI, PHONE]) assert.ok(!BEDS.some(R => inside(R, ...at(...p))), say(p)); });
