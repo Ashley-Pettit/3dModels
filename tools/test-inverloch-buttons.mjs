@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { BUTTON } from "../town3d/inverloch-carnival.mjs?v=3";
+import { BUTTON } from "../town3d/inverloch-carnival.mjs?v=4";
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), source = app.slice(app.indexOf("  function invGladeMarketButton("), app.indexOf("  // ---- the construction worker's kit, in a town whose model has no ground editing"));
 class Matrix4 { constructor() { this.elements = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; } makeTranslation(x, y, z) { this.elements[12] = x; this.elements[13] = y; this.elements[14] = z; return this; } }
 const brush = () => { const words = []; return new Proxy({ words }, { get: (t, k) => k === "fillText" ? w => words.push(w) : k === "createLinearGradient" ? () => ({ addColorStop() {} }) : t[k] ?? (() => {}), set: (t, k, v) => (t[k] = v, true) }); };

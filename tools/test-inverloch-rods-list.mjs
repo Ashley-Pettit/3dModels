@@ -123,7 +123,7 @@ test("you can walk in off the car park, through the yacht club's yard, on to its
   assert.ok(P.yacht.noPeople(100, -155) && P.yacht.noPeople(97, -133) && !P.yacht.noPeople(60, -190));
 });
 test("you can walk up to both of the scout hall's doors, and round to its west side", () => {
-  const { at, DECK, CDS, W, L, E2, V2 } = P.scouts, mid = (DECK[0] + DECK[1]) / 2; clearWay("the glass doors", [[9, 7.7], [.55, 7.7]].map(q => at(...q))); clearWay("the timber ramp", [[4, mid], [E2 + .5, mid]].map(q => at(...q))); clearWay("the drive", [[-9, -25], [-9.6, -16], [-13.2, -9], [-17, 0], [-17, 13]].map(q => at(...q)));
+  const { at, DECK, CDS, W, L, E2, V2 } = P.scouts, mid = (DECK[0] + DECK[1]) / 2; clearWay("the glass doors", [[9, 7.7], [.55, 7.7]].map(q => at(...q))); clearWay("the timber ramp", [[4, mid], [E2 + .5, mid]].map(q => at(...q))); clearWay("the drive, from inside its gate (shut: inverloch-reilly-verge.mjs)", [[-6.4, -15.4], [-6, -11], [-9.5, -7.2], [-14.5, -3.5], [-17, 0], [-17, 13]].map(q => at(...q)));
   const R = build(false, land), y = u => R.T.pads.reduce((g, p) => p.surfaceAt(...at(u, mid), g), land(...at(u, mid))); assert.ok(y(E2 + .3) > y(DECK[2] - .2) + .1, "the ramp climbs to the door"); for (const q of [[0, 0], [-W, 0], [0, L], [E2, V2], [CDS[1], CDS[3]]]) assert.ok(!onStreet(...at(...q), 2), q.join()); assert.ok(P.scouts.noPeople(...at(-5, 5)) && !P.scouts.noPeople(...at(5, 5)));
 });
 test("the brigade's drive runs from the street to its three back doors, over the land all the way", () => {
