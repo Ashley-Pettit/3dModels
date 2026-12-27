@@ -2,7 +2,7 @@
 // from the photos he took that day. They share one set of pictures and patterns (inverloch-kit.mjs), so they're added together. Raise a place's ?v= when its file changes.
 import { placesKit } from "./inverloch-kit.mjs?v=12";
 import * as church from "./inverloch-church.mjs?v=12";
-import * as lane from "./inverloch-lane.mjs?v=12";
+import * as lane from "./inverloch-lane.mjs?v=13";
 import * as inlet from "./inverloch-inlet.mjs?v=13";
 import * as school from "./inverloch-school.mjs?v=14";
 import * as bp from "./inverloch-bp.mjs?v=11";
