@@ -9211,9 +9211,19 @@ and falling in 508 m), and leant up to 27 in 100 towards the beach.
   `tools/inverloch/even_roads.py` works it out and sets 402 of `height.png`'s spots, none of them by more than 2.3 m as drawn (the bank's foot, by the houses). Its heights are in `even-roads.json`. Running it again changes nothing.
 - **What stayed.** The road's middle is as high as it was for the first few metres at Pensioners Point and the last 60 m to the hotel's corner, so it meets what's there; only its lean came out. What stands along here goes by the ground, so it came with it: nothing's floating or buried that wasn't
   (every solid piece within 40 m was measured before and after).
-- **Another road like it?** The same three things are true all over town. Give the script another `MAIN` and `SIDES`. The model has its own way to do this (`i2` in the bundle, six roads: Hillside Avenue is one), but a piece of finer ground can't overlap the Glade's, and here it would have taken the
+- **Another road like it?** The same three things are true all over town. Give the script another line in `ROADS`. The model has its own way to do this (`i2` in the bundle, six roads: Hillside Avenue is one), but a piece of finer ground can't overlap the Glade's, and here it would have taken the
   Glade's out. This costs nothing to draw: the same ground, at other heights. Anyone who's been before downloads the height picture again, once (0.7 MB).
 - Test: `tools/test-inverloch-even-roads.mjs`, on High's ground and Medium's.
+
+**West of Pensioners Point too.** That night, with two pictures from about 250 m along looking each way: "This road in the real world is almost flat". It went up and down by as much as 18 in 100 there and leant up to 66, because it runs along the foot of a bank, and the bank came
+down over it. The dip where it becomes Surf Parade was 1 to 2 m deep. It's under 5 in 100 now and level from side to side, for 900 m.
+
+- It's the second line in `ROADS`, 637 more of `height.png`'s spots. The survey has a spot every 5 m, so its own road leans here as well: the level's read 1 to 7 m out from the middle on the sea side, where the shelf the road's on is.
+- **How far spots move:** by up to 8.5 m as drawn, at the bank's foot. The land's let go of more than for the first road (`hold`): held as tightly, one spot behind the kerb stayed 1.2 m up and the kerb had a lump in it 280 m along.
+- **1 Miller Terrace** (`invMillerTerrace1` in `app.html`) has a floor of its own height, unlike the town's plain houses, which go by the highest corner. It went by the ground at the middle of the house, so most of its garage door was in the bank already, and levelling the road would have
+  put it under. It goes by the garage door now: a plinth on the low side, and a landing and steps up to the front door. `keep` in `ROADS` holds the land under it. The steps are a guess. If another road's levelled, look for houses like it: measure every built thing within 45 m before and after.
+- **Not changed:** Miller Terrace itself past its first 25 m. A few decks along here are further off the ground than they were (1.8 m for the one beside the flats), as others in town on a slope are.
+- Tests: `tools/test-inverloch-even-roads.mjs` and `tools/test-inverloch-miller-terrace.mjs`.
 
 What's along the kerb in front of it is the next section.
 

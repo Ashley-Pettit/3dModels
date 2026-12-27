@@ -26,3 +26,15 @@ test("the corner of St Kilda Street, where Ash saw it, is close to flat", () => 
   // (from where he stood it went up at 6 in 100, then down at 11, leaning 20)
   for (const [q, land] of Object.entries(LANDS)) { const at = ROAD.filter(([x, z]) => Math.hypot(x + 220, z + 101) < 45).map(([x, z]) => land(x, z)); assert.ok(at.length > 80); assert.ok(Math.max(...at) - Math.min(...at) < .75, `${q}: ${(Math.max(...at) - Math.min(...at)).toFixed(2)} m between its highest and lowest`); }
 });
+
+// the other way from Pensioners Point: under the bank, and into Surf Parade (Ash the same night, with two pictures: "This road in the real world is almost flat")
+const WEST = along([...piece(480), ...piece(862).slice(1)]);
+
+test("west of Pensioners Point it's as gentle, all the way under the bank and into Surf Parade", () => {
+  // (it was up to 18 in 100 and leant up to 66, because the bank came down over it, with a dip 1 to 2 m deep where the one becomes the other. The survey has 3 in 100 at most. The first 60 m eases into it)
+  assert.equal(names[roads[480][4]], "Ramsey Boulevard"); assert.equal(names[roads[862][4]], "Surf Parade");
+  for (const [q, land] of Object.entries(LANDS)) { const y = WEST.map(([x, z]) => land(x, z)); let ups = 0;
+    for (let s = 60; s < 900; s++) { const slope = (y[s + 10] - y[s]) * 10, [x, z, nx, nz] = WEST[s], lean = (land(x + nx * 4.5, z + nz * 4.5) - land(x - nx * 4.5, z - nz * 4.5)) / 9 * 100; ups += Math.abs(y[s + 1] - y[s]);
+      assert.ok(Math.abs(slope) < 5, `${q}: ${slope.toFixed(1)} in 100 at ${x.toFixed(0)}, ${z.toFixed(0)}`); assert.ok(Math.abs(lean) < 6, `${q}: leans ${lean.toFixed(1)} in 100 at ${x.toFixed(0)}, ${z.toFixed(0)}`); }
+    assert.ok(ups < 17, `${q}: ${ups.toFixed(1)} m up and down`); const near = y.slice(200, 310); assert.ok(Math.max(...near) - Math.min(...near) < 1, `${q}: ${(Math.max(...near) - Math.min(...near)).toFixed(2)} m between the highest and lowest where he stood`); }
+});
