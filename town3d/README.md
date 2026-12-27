@@ -978,7 +978,7 @@ Ash: "Add a helicopter, able to get into and drive buses. Pick a spot on the mag
 apartments that is proposed", and earlier "a btn that changes the model between standard vs the councils proposed
 changes for Moorooka ... If its a building that does not exist yet make that clear ... just for one building".
 
-- **Helicopter** (`heli: true` in a town's planes; `townPlaneParts(colour, "heli")`): one in each town, by the plane.
+- **Helicopter** (`heli: true` in a town's planes; `townPlaneParts(colour, "heli")`): one in each town, by the plane. (How it's drawn since 27 December 2026 is at the end: "the helicopter, in more detail".)
   Its rotor spins up, then the down arrow (or Space, or Up on a phone) lifts it straight off; the up arrow (or C)
   brings it down, and it sets down on open ground. W and S fly forward (to 180 km/h) and back, A and D turn it on the
   spot. No boost. You can only get out once it has landed.
@@ -8968,3 +8968,15 @@ Rod, with 11 photos: "Reilly Street near scout hall". The town had a footpath 4 
 
 **Guesses.** How high the trees are (they go out of the top of the photos), what's in the scrub and its beach side, and the back of the board.
 **Left out:** the people, the dogs and the parked cars, what's on the bins' labels, what's written small on the signs, the footpath's loop round the grass by the first table, and the garden trees across the road.
+
+## Explore: the helicopter, in more detail (27 December 2026)
+
+Ash: "Helicopter needs a little more detail". It was 230 triangles: a box with a blunt nose, a grey disc on its tail and a cross on top. `townHeliParts` in `app.html`, in all three towns, the golden one and other players' too.
+
+- **The skin** is one surface worked out from a table (`T`: how wide it is, its belly, its widest height, its top and how square, along its length), cut up along its length by the windows and round it by the sill, the window heads and the
+  paint (`round`). So a window is a few pieces left out of the body and put in the glass, and the red sweeps up over the back along a real edge. `strip` lays a line on it (the seals, the door gaps, the pinstripe), cut wherever the skin is, 4 to 16 mm out.
+- **Five parts:** the body with its seats and panel, the rotor (about the mast, 2.45 m up, as it was), the blur, the glass (see-through, as the cars') and the tail rotor (`TOWN_HELI_TAIL`), which turns two and a half times as fast as the rotor. Once
+  they're up to speed the blur stands in for both, and the hub stays put. Other players' have no blur: their blades are seen going round.
+- **What it's like to fly** hasn't changed, and nor has its size: the skids are on the ground, the blades reach as far, and the nose and tail are within half a metre of where they were, so what it bumps into and where a possum holds on still fit.
+- **Made up**, after no make or model. EXPLORE is along its tail. There's no registration or owner's name on it.
+- 3,350 triangles in five draws, where it was three. Moorooka has five of them, so that's about 1.7 MB on the graphics chip there. It's made behind the loading screen: no listener, timer, fetch or picture, and nothing new to do as it flies but turn two more parts.
