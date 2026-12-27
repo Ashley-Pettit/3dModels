@@ -58,3 +58,76 @@
 12:48:28.632    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":382,"name":"still","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2849,1],"nav":[],"err":null}
 12:48:38.769    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":382,"name":"sideways 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2848,1],"nav":[],"err":null}
 12:48:49.130    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":382,"name":"up 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2845,1],"nav":[],"err":null}
+12:49:26.490    leave {"h":"hand","mode":"native","where":"leave","swipes":1,"left":false,"events":[],"err":null}
+12:49:53.230    leave {"h":"hand","mode":"native","where":"leave","swipes":2,"left":false,"events":[],"err":null}
+12:49:54.400 thumbs alone: taken 0 of 2 | one thumb, hand sliding within 8 points of the bottom: taken 0 of 30 | one thumb, hand sliding 14 points up: taken 0 of 10 | one thumb, hand sliding twice: taken 0 of 6 | both thumbs, hand sliding: taken 0 of 6 | both thumbs, hand still: taken 0 of 3 | 1 long swipe up: still in the app | 2 long swipes up: still in the app
+12:49:54.401 
+iphone-app-with-the-hold
+- thumbs alone: taken 0 of 2
+- one thumb, hand sliding within 8 points of the bottom: taken 0 of 30
+- one thumb, hand sliding 14 points up: taken 0 of 10
+- one thumb, hand sliding twice: taken 0 of 6
+- both thumbs, hand sliding: taken 0 of 6
+- both thumbs, hand still: taken 0 of 3
+- 1 long swipe up: still in the app
+- 2 long swipes up: still in the app
+
+native, thumb + hand (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 1 | sideways 14 | . | . | . | . | . |
+| 1 | up 14 | . | . | . | . | . |
+| 4 | sideways 14 | . | . | . | . | . |
+| 4 | up 14 | . | . | . | . | . |
+| 8 | sideways 14 | . | . | . | . | . |
+| 8 | up 14 | . | . | . | . | . |
+| 14 | sideways 14 | . | . | . | . | . |
+| 14 | up 14 | . | . | . | . | . |
+
+native, thumb + hand twice (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 4 | sideways 14 |  | . | . | . |  |
+| 4 | up 14 |  | . | . | . |  |
+
+native, both + hand (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 4 | still | . |  | . |  | . |
+| 4 | sideways 14 | . |  | . |  | . |
+| 4 | up 14 | . |  | . |  | . |
+
+iphone-app-with-the-hold
+- thumbs alone: taken 0 of 2
+- one thumb, hand sliding within 8 points of the bottom: taken 0 of 30
+- one thumb, hand sliding 14 points up: taken 0 of 10
+- one thumb, hand sliding twice: taken 0 of 6
+- both thumbs, hand sliding: taken 0 of 6
+- both thumbs, hand still: taken 0 of 3
+- 1 long swipe up: still in the app
+- 2 long swipes up: still in the app
+
+native, thumb + hand (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 1 | sideways 14 | . | . | . | . | . |
+| 1 | up 14 | . | . | . | . | . |
+| 4 | sideways 14 | . | . | . | . | . |
+| 4 | up 14 | . | . | . | . | . |
+| 8 | sideways 14 | . | . | . | . | . |
+| 8 | up 14 | . | . | . | . | . |
+| 14 | sideways 14 | . | . | . | . | . |
+| 14 | up 14 | . | . | . | . | . |
+
+native, thumb + hand twice (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 4 | sideways 14 |  | . | . | . |  |
+| 4 | up 14 |  | . | . | . |  |
+
+native, both + hand (ms after the hand landed that the thumb was taken; . kept):
+| up from the bottom | hand | 20 | 84 | 201 | 318 | 382 |
+|---|---|---|---|---|---|---|
+| 4 | still | . |  | . |  | . |
+| 4 | sideways 14 | . |  | . |  | . |
+| 4 | up 14 | . |  | . |  | . |
