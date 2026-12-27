@@ -27,16 +27,18 @@
 //   with a gap where a street or a service road comes in on that side; and along the lanes into and out of the two roundabouts out of town.
 // - what Rod's photos and the state's aerial photo show at the south side of Sandy Mount Avenue's corner with Bayview Avenue and down past the Recreation Reserve: the
 //   raised crossing's teeth, the bike lanes' lines, the stop line and the refuge (strokes, in town3d/inverloch-reserve-way-in.mjs). There's a real island there, so no median.
+//   And the same at the top of Reilly Street, from photos of the scout hall's corner: the lines round its island, the stop line and the dashes beside it (town3d/inverloch-reilly-verge.mjs).
 // Left alone: the Esplanade Hotel's junction (the model paints its own two, and its turning lanes are too short to want more) and Reilly
 // Street's line at the clock (the town centre's own).
 //
 // Model metres: x east, z south. We drive on the left, so a driver heading (dx, dz) has (dz, -dx) on the left.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { strokes as byHand } from "../../town3d/inverloch-reserve-way-in.mjs";
+import { strokes as wayIn } from "../../town3d/inverloch-reserve-way-in.mjs";
+import { strokes as reilly } from "../../town3d/inverloch-reilly-verge.mjs";
 
-const SIGNED = [[-274.6, -354.6, 0], [-139.9, -223.6, 0], [-36.8, -353.7, 0], [-130.9, -618.8, 1]];  // [x, z, a stop line?]: Alma, Scarborough and Hopetoun Streets; Reilly Street's stop at Bayview Avenue
-const OWN = [[-57, -322, 34], [-164.6, -354.8, 9], [-394.4, -672.6, 1]];  // [x, z, within this many metres]: the hotel junction, Reilly Street at the clock, Sandy Mount Avenue coming up to Bayview Avenue
+const SIGNED = [[-274.6, -354.6, 0], [-139.9, -223.6, 0], [-36.8, -353.7, 0]];  // [x, z, a stop line?]: Alma, Scarborough and Hopetoun Streets
+const OWN = [[-57, -322, 34], [-164.6, -354.8, 9], [-394.4, -672.6, 1], [-130.6, -627.1, 1], [-130.9, -618.8, 1]];  // [x, z, within this many metres]: the hotel junction, Reilly Street at the clock, Sandy Mount Avenue and Reilly Street coming up to Bayview Avenue
 const ISLANDS = [[-57, -322, 60], [-399.3, -614.3, 1]];  // forks that have islands of their own (so no painted median): the hotel junction's three, Sandy Mount Avenue by the Recreation Reserve
 const EDGED = [[-1767.4, -1356.8, -1300.5, -1106.4], [-330.6, -1193.6, -533.9, -1149.9]];  // the two-way lengths of highway invBassHighway gives edge lines: [x, z, x, z], from the end where the plain highway carries on
 const RURAL = [[258, -1331]];  // the roundabout out of town whose lanes get edge lines from their own points (Powlett Street's, on the highway, has smooth ones: APPROACH)
@@ -50,7 +52,7 @@ const atFarm = (x, z) => FARM_ENDS.some(([a, b]) => { const dx = a - FARM[0], dz
 const HIGHWAY = 41;  // metres from Powlett Street's roundabout: past that the highway's lanes have the lines invBassHighway paints
 // Centre dashes the model should lay by its own rule that don't come out, [x, z] of the middle of each: found by comparing its rule with the paint in the running
 // model, 22 December 2026 (model v78). A'Beckett Street's and Reilly Street's in the town centre aren't here: those have their own
-const LOST = [[-1183.9, -464.1], [-132.2, -609], [242.2, -738], [-879.5, -674.5], [-1692.3, -470.9], [-1785.5, -518.4], [-1505.2, 433.5], [-1494.8, 439.2], [-2201.1, 389.7], [-2304.4, 376.8], [656.9, -429], [-220.9, -912.9], [190.4, -1090.3], [-972.9, -51.8], [-971.4, -63.6], [-2294.5, -198.6], [-1415.4, -214.1], [-1524.2, -779.5], [1173.8, -1116.4], [73.6, -599.7], [109.6, -596.1], [217.2, -582.7], [241.1, -579.6], [2224, -2656.4], [-2120.1, -165.6], [1860, -1026.8], [1748.3, -979.7], [1660.8, -991.7], [1674.2, -992.2], [1676, -986.2], [1664.8, -982.7], [-2078.1, -35.9], [1374.1, -1100.3], [1673.8, -1112.4], [-871.3, -142.7], [-2212.7, -580.9], [1527.8, -478.5], [1601.3, -363.9]];
+const LOST = [[-1183.9, -464.1], [242.2, -738], [-879.5, -674.5], [-1692.3, -470.9], [-1785.5, -518.4], [-1505.2, 433.5], [-1494.8, 439.2], [-2201.1, 389.7], [-2304.4, 376.8], [656.9, -429], [-220.9, -912.9], [190.4, -1090.3], [-972.9, -51.8], [-971.4, -63.6], [-2294.5, -198.6], [-1415.4, -214.1], [-1524.2, -779.5], [1173.8, -1116.4], [73.6, -599.7], [109.6, -596.1], [217.2, -582.7], [241.1, -579.6], [2224, -2656.4], [-2120.1, -165.6], [1860, -1026.8], [1748.3, -979.7], [1660.8, -991.7], [1674.2, -992.2], [1676, -986.2], [1664.8, -982.7], [-2078.1, -35.9], [1374.1, -1100.3], [1673.8, -1112.4], [-871.3, -142.7], [-2212.7, -580.9], [1527.8, -478.5], [1601.3, -363.9]];
 const RING = 2, ONE = 4, CELL = 30;
 
 export function plan(roads, names) {
@@ -279,7 +281,7 @@ export function plan(roads, names) {
     if (painted) note(endOf(h, e).x, endOf(h, e).z, h.name, "lane edge", painted); }
   for (const [ax, az, bx, bz] of APPROACH) { const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 12)); for (let i = 0; i < n; i++) out.edges.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n, ax + (bx - ax) * (i + 1) / n, az + (bz - az) * (i + 1) / n, .16]); }
   note(HUB[0], HUB[1], "Powlett Street", "approach", APPROACH.length);
-  out.lines.push(...byHand()); note(-394, -659, "Sandy Mount Avenue", "by hand");
+  out.lines.push(...wayIn(), ...reilly()); note(-394, -659, "Sandy Mount Avenue", "by hand"); note(-131, -612, "Reilly Street", "by hand");
   return out;
 }
 
