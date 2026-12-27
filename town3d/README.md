@@ -9031,3 +9031,22 @@ down the lawn, and lawn all the way to the sand. It's two places on his list now
 
 **Guesses.** Which bush stands where, and how high. The bush west of the toilets' car park, and along the beach east of the second track, is off the aerial alone. How high the beach is, by eye. What's in the club's notice cabinet, and the back of the solar panels' frame.
 **Left out:** everybody in the photos and their things on the beach, who runs the classes in the hall, phone numbers, web and email addresses, and the holiday park map's small print.
+
+## Inverloch: Bolding Place, its power line and the corner across from the Men's Shed (28 December 2026)
+
+What was still missing from Rod's "Mens Shed & Toilets" photos once all 47 were set beside the town: `inverloch-bolding-place.mjs` (`bolding` in Rod's list), from 2 to 7, 12, 15 to 17, 43 and 44, and a few things put right in the
+places next to it.
+
+- **The power line.** The avenue had no poles north of the lane, and the lane had none at all. There are seven now: five down the avenue (`AVENUE`), with three wires at the top and four lower down, and two up the lane (`UP`), with four. They
+  stand where their shadows start on the state's aerial photo, and they're as high as the photos make them, 8.6 to 12 m. The line changes sides of the avenue by the lane, as it does in life, and goes on from there to the first of the town's own
+  poles (`NEXT`), which the model draws: if the model ever moves that one, move this too. The town's walkers and cars pass clear of all of them.
+- **The lane's own measure** is `LANE.at(u, o)`: metres along its middle from the avenue, and out from it, more than 0 to the south. Its asphalt stands about 16 cm over the land, less at the avenue end, so the ramps are banks up to it (`RAMPS`).
+- **Signs:** two no stopping ones that look at you as you come up the lane, one with an arrow on and one with an arrow each way; the RSL Hall's blue finger on the corner pole; and white posts with a red reflector up the far end.
+- **The corner:** a ramp each side with its white pad, the kerb's ends, the path and drive, the round pit, a paling fence and two clumps of agapanthus. The house there is still the model's own, which isn't the real one.
+- **Put right next door:** the round grey bush by the shed was on the wrong side of the pole; the big gum's branches come lower on the inside; the path down the avenue ends at the ramp; a sliver of green beside the disabled bays has gone
+  (`inverloch-mens-shed.mjs`). The grass comes to a point where the gravel road leaves the drive, as it really does, and the drive's asphalt goes on to there. On the point are the yellow post with the school's keep left sign and a pole
+  that's been pushed over (`TIP` in `inverloch-reserve-way-in.mjs`).
+- About 2,000 triangles, 1,400 on a phone, and no more draws. The list is at 639,500 (514,500 on a phone) of its 645,000. The signs' second picture is still 2,560 rows. No listener, timer or fetch, and it's all built behind the loading screen.
+
+**Guesses.** The third and fourth poles on the avenue's far side, whose feet are behind trees in every photo; the back of the RSL's sign; the faces of the bent pole's two signs, which the photo only has the backs of, so they're plain.
+**Left out:** what somebody's drawn on one of the no stopping signs, the switches, cable boxes and transformer on the poles, and any light from their lamps at night.
