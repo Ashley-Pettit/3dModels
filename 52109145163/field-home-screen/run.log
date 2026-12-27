@@ -1,1 +1,4 @@
 12:45:37.381 session, iOS 27.2 app
+12:49:25.586 == field {"ready":true,"h":"field","s":null,"step":0,"alone":true,"claim":false,"hist":2,"scr":[402,874],"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
+12:49:34.481   page starts at [ 0, 62 ] screen 402 874
+12:49:39.541    fine before any text one {"h":"field","mode":"app","where":"field","label":"before any text","both":false,"seen":"0+move 1831-move:69","cancels":0,"lifted":true,"moves":69,"other":[],"err":null}
