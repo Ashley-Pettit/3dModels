@@ -174,3 +174,9 @@
 [HTTP] <-- POST /session/6b2d0779-e971-46d1-9523-215e16856f67/actions 200 1488 ms - 14
 [6b2d0779][HTTP] --> POST /session/6b2d0779-e971-46d1-9523-215e16856f67/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pointerMove","duration":0,"x":201,"y":871},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":201,"y":661},{"type":"pointerMove","duration":100,"x":201,"y":451},{"type":"pointerUp","button":0},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":201,"y":661},{"type":"pointerMove","duration":100,"x":201,"y":451},{"type":"pointerUp","button":0},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","duration":100},{"type":"pause","durati…
 [HTTP] <-- POST /session/6b2d0779-e971-46d1-9523-215e16856f67/actions 200 2023 ms - 14
+[6b2d0779][HTTP] --> DELETE /session/6b2d0779-e971-46d1-9523-215e16856f67 
+[6b2d0779][BaseDriver] Unsubscribing 9317a5d0-87a4-433c-8ac0-6a9ce6526986 from topic 'xcuitest:sessionUdidClaimed'
+[6b2d0779][XCUITestDriver@9317] Releasing connections for F852F897-E237-4900-A00E-504F5C61EED1 device on any port number
+[6b2d0779][XCUITestDriver@9317] Found cached connections to release: ["F852F897-E237-4900-A00E-504F5C61EED1:8100","F852F897-E237-4900-A00E-504F5C61EED1:9100"]
+[6b2d0779][AppiumDriver@8e6b] Removing session 6b2d0779-e971-46d1-9523-215e16856f67 from our master session list
+[HTTP] <-- DELETE /session/6b2d0779-e971-46d1-9523-215e16856f67 200 98 ms - 14
