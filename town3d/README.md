@@ -9200,7 +9200,7 @@ and falling in 508 m), and leant up to 27 in 100 towards the beach.
   and the lawn on the other. And the model draws every hill half as high again as life.
 - **What it is now.** The survey smoothed, with its slopes at their true size, on the town's own trend, so it still meets the land and the side streets. It's 5 in 100 at most, where the real one is about 3, and as good as level from side to side.
   `tools/inverloch/even_roads.py` works it out and sets 402 of `height.png`'s spots, none of them by more than 2.3 m as drawn (the bank's foot, by the houses). Its heights are in `even-roads.json`. Running it again changes nothing.
-- **What didn't move.** The first 6 m at Pensioners Point and the last 60 m to the hotel's corner, where things are laid at heights of their own. Everything else along here goes by the ground, so it came with it: nothing's floating or buried that wasn't
+- **What stayed.** The road's middle is as high as it was for the first few metres at Pensioners Point and the last 60 m to the hotel's corner, so it meets what's there; only its lean came out. What stands along here goes by the ground, so it came with it: nothing's floating or buried that wasn't
   (every solid piece within 40 m was measured before and after).
 - **Another road like it?** The same three things are true all over town. Give the script another `MAIN` and `SIDES`. The model has its own way to do this (`i2` in the bundle, six roads: Hillside Avenue is one), but a piece of finer ground can't overlap the Glade's, and here it would have taken the
   Glade's out. This costs nothing to draw: the same ground, at other heights. Anyone who's been before downloads the height picture again, once (0.7 MB).

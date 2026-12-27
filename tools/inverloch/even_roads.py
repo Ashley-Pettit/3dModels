@@ -9,8 +9,8 @@ Ash, 28 December 2026, with a picture from the corner of St Kilda Street looking
 The land's heights are 10 m apart (20 m on Medium and Low) and off a survey that's out by 20 to 40 cm along here, and the model draws them half as high again. So the road went up and down by as much
 as 12 in 100 every 20 m, and leant up to 27 in 100 towards the beach, because the spots each side of it are on the bank and down on the lawn. The survey, smoothed, has it at 3 in 100 at most.
 
-What it's set to: the survey's own slopes at their true size, on the town's trend (which is half as high again, or the road would part from the land round it), level from side to side, and as it was at
-both ends (Pensioners Point and the hotel's corner, which have things laid on them at heights of their own). The first bit of Scarborough Street, Hillside Avenue and St Kilda Street goes with it, so they
+What it's set to: the survey's own slopes at their true size, on the town's trend (which is half as high again, or the road would part from the land round it), level from side to side, and as high as
+it was at both ends (Pensioners Point and the hotel's corner), to meet what's there. The first bit of Scarborough Street, Hillside Avenue and St Kilda Street goes with it, so they
 still meet it. The heights are the least that spots can move for that, by least squares, on High's ground and on Medium's together. To work them out again (from height.png as it was before, or
 it's evened twice over), or to do another road, with a MAIN and SIDES of its own:
 
