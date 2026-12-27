@@ -6265,7 +6265,7 @@ Keep it low memory", then "They don't need to play properly".
   loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
-- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line (further where the fence is, since 27 December) and 3 beside the court, facing the game (`WATCH`).
   They stand on what's been laid there (`foot`, which asks `T.footY`): two of them were in the grass bank in front of the football club's rooms up to their chests (Ash, 25 December 2026: "a few ppl are inside dirt").
 - **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 180 m (260 until 25 December 2026, when Ash asked for them to stop at the shops; how high you are counts too), 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
@@ -8883,12 +8883,13 @@ The last of Rod's "Mens Shed & Toilets": `inverloch-reserve-way-in.mjs` (`reserv
 - **Paint on a street.** The white lines are `strokes()`, and `tools/inverloch/road-lines.mjs` puts them in with the rest of the town's: **run it after changing one**, and raise the `?v=` of `inverloch-lines.mjs` and `inverloch-streets.mjs`. The colours are `K.mark`, lifted by how far the street is over the land there
   (24 to 32 cm: `m.roadSurfaceAt`), in pieces up to 3 m long. `roadOverlay` lays a shape at two heights, which doesn't show on a line but does on a band 2 m wide.
 - **The oval's light towers** are where they really stand. The model puts four round the oval by a rule, and one was in the middle of the car park. It asks `globalThis.anTower(x, z)` for each now: a change to the built model by hand (`anTower1`, `?v=62`), so put it back after a rebuild. `TOWERS` has the four.
+  (The south one is 2.3 m further back than in life since that night, to stand outside the oval's fence.)
 - **The gravel road** round the west and north of the oval takes the place of the tan track, which the town's walkers still follow. The test checks they're on it.
 - **Put right on the way:** the Men's Shed's clearing for that track had started out on the avenue and taken a square of its asphalt with it. A ring with `roads: true` takes out any road in it, so stop it at the kerb. `tools/test-inverloch-rods-list.mjs` checks every place's now.
 - About 11,200 triangles, 10,500 on a phone, and no more draws. The list is at 597,800 (481,400 on a phone) of its 610,000.
 
 **Guesses.** Which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
-**Left out:** the club's eagle and its prices, the numbers sprayed on the road, and the fence round the oval.
+**Left out:** the club's eagle and its prices, and the numbers sprayed on the road. (The fence round the oval has a section of its own, further down.)
 
 ## Inverloch: the townhouses on the corner of Reilly Street and Bayview Avenue (27 December 2026)
 
@@ -8980,6 +8981,27 @@ Ash: "Helicopter needs a little more detail". It was 230 triangles: a box with a
 - **What it's like to fly** hasn't changed, and nor has its size: the skids are on the ground, the blades reach as far, and the nose and tail are within half a metre of where they were, so what it bumps into and where a possum holds on still fit.
 - **Made up**, after no make or model. EXPLORE is along its tail. There's no registration or owner's name on it.
 - 3,350 triangles in five draws, where it was three. Moorooka has five of them, so that's about 1.7 MB on the graphics chip there. It's made behind the loading screen: no listener, timer, fetch or picture, and nothing new to do as it flies but turn two more parts.
+
+## Inverloch: the fence round the footy oval, the nets behind its goals and the timekeepers' building (27 December 2026)
+
+The last of Rod's "Mens Shed & Toilets": `inverloch-oval.mjs` (`oval` in Rod's list), from photos 25, 33, 45 and 46. There was no fence at all, and the gravel came right up to the white line along the south and east.
+
+- **Where it goes.** The fence, its gate and the nets' poles are off the state's aerial photo, to about 30 cm. But the town's own oval (its white line, its goals and the mown grass, all off the map's outline) lies about 5 m further south than
+  the real one. So the fence is where it really is round the north and west, and along the south, where the real one would be inside the town's line, it's 1.5 m outside it (`RUNS`). For the same reason the timekeepers' building is 2.2 m further
+  back from the oval than in life, and the south light tower 2.3 m (`TOWERS` in `inverloch-reserve-way-in.mjs`). To move the oval itself, move the map's outline in `town.json`, `OVAL` in `inverloch-players.mjs` and the painted ground together.
+- **Ways in:** the gate on the north side (`GATE`: 6 m, its two leaves folded back along the fence), past the timekeepers' stairs from the car park, and round the east end of the club rooms. It stops you everywhere else, on foot or in a car.
+  The test has one of Escape Artist's bots find its way in and out.
+- **The boards** (`SHOWN`): 84 along the south, east and north, 26 different ones, each with its trade on it in the colours the real ones are. They hang on the oval's side, two between posts, and from outside you see their backs.
+- **The nets** are the kit's black chain wire, 9.4 m high, on five poles just outside the fence behind each goal.
+- **The gravel's edge** along the south and east (`DRIVE` and `DRIVE_EAST` in `inverloch-carnival.mjs`) is 25 cm past the fence now. The town's own grass was under it.
+- **Who's about:** whoever watches the footy stands behind the fence (`WATCH`, with how far out where that's more than 4 m). A goal lands at the foot of the net, where it used to come down 7 m past the line. The town's walkers pass a couple
+  of metres clear of the fence: the map's track ran within 45 cm of it and of one of the poles (`OVAL` in `tools/walkers/own_paths.py`).
+- **Go to, the green sign and the shared link** for the footy oval put you behind the west goals now, in front of the net. The old spot, by the netball courts, looked at the backs of the boards through the other net. Its three pictures are
+  retaken, with the sign's from in front of the goals (`CLOSE` in `tools/inverloch/sign_pictures.cjs`).
+- 1,610 triangles, 1,280 on a phone, and no more draws. The boards take 84 rows of the second signs' picture, which is at its limit of 2,560. With the Angling Club, the list is at 637,400 (513,000 on a phone) of its 645,000.
+
+**Guesses.** Heights (off the photos, against the doors), the oval's side of the timekeepers' building, and which boards are along the east, which no photo shows close up.
+**Left out:** whose boards they are, a small white roof by the south fence that's in the aerial but in none of the photos, and the little gate by the stairs.
 
 ## Inverloch: the Angling Club and the shore round it, from Rod's photos (27 December 2026)
 
