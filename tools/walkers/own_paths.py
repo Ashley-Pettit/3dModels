@@ -17,6 +17,9 @@ ROUND goes, and OVAL is the same two walks a couple of metres clear of them.
 
 The Angling Club on The Esplanade (more again; town3d/inverloch-angling-shore.mjs): the shared path went 8 m too far down the lawn past it, and back up through the car park. SHARED is the whole of it from the
 jetty's end, kept as far as TOILETS; CLUB is the real one from there, with a way off it to the club's east door and the two tracks down to the beach.
+
+Ramsey Boulevard's bush (more again; town3d/inverloch-ramsey-tracks.mjs): the shared path stays where it is, cut where tracks 24, 23 and 22 leave it (E24, E23 and E22), and people go down those to the sand and along
+the old path behind the dunes. A stub of a path out to the road by Hillside Avenue, which isn't there, goes.
 """
 import hashlib
 import json
@@ -59,8 +62,25 @@ CLUB = [
     [ARM, (1025.0, -256.0), (1026.0, -253.0), (1027.8, -249.0), (1028.0, -244.5), (1027.2, -240.0), (1024.0, -236.0), (1021.6, -232.4)],      # the narrow track
     [END, (1057.4, -250.8), (1058.5, -246.0), (1060.0, -240.0), (1060.4, -234.0)],                                                # and the wide one
 ]
+E24, E23, E22, J24, J23, HOLE = (-228.0, -48.1), (-269.7, 4.9), (-289.3, 57.9), (-193.8, -33.9), (-239.4, 9.5), (-234.2, 5.0)
+BOULEVARD = [[(-104.9, -149.8), (-259.8, -12.2)], [(-259.8, -12.2), (-299.3, 80.7)], [(-259.8, -12.2), (-271.4, -12.2)]]
+TRACKS = [
+    [E24],                                                                                                                        # (what comes before it, as it was)
+    [E24, (-237.8, -41.7), (-244.1, -35.3), (-259.8, -12.2), E23],
+    [E23, (-273.4, 11.3), (-275.7, 28.9), E22],
+    [E22, (-299.3, 80.7)],
+    [E24, (-225.5, -45.5), (-220.0, -42.9), (-211.5, -39.8), (-203.0, -37.9), (-196.6, -35.7), J24],                               # 24
+    [J24, (-191.6, -32.5), (-186.4, -28.4), (-181.4, -24.4)],
+    [J24, (-197.0, -29.2), (-200.6, -24.6), (-204.8, -20.4), (-210.6, -15.2), (-216.8, -10.2), (-223.0, -5.2), (-228.6, -0.4), HOLE],  # the old path
+    [HOLE, J23],
+    [HOLE, (-230.6, 7.0), (-225.4, 9.0), (-218.0, 11.6)],
+    [E23, (-266.2, 6.1), (-261.8, 6.9), (-254.0, 8.5), (-246.4, 9.7), J23],                                                       # 23
+    [E22, (-287.2, 58.1), (-281.6, 58.8), (-276.4, 59.5), (-272.4, 60.1), (-268.4, 61.0), (-262.8, 62.7), (-255.4, 65.7), (-246.4, 69.6)],  # 22
+]
+# (a line that comes from a long way off: what's put starts with the rest of it, from its other end to just before this spot)
+BEFORE = {TOILETS: TOILETS, E24: (-237.8, -41.7)}
 SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
-        "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0])}
+        "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0]), "Ramsey Boulevard's tracks": (BOULEVARD, TRACKS, TRACKS[2])}
 
 
 def points(line):
@@ -91,9 +111,9 @@ def main():
             put = [[*put[0], *rest[next(i for i, q in enumerate(rest) if near(q, last)) + 1:]]]
         if put[-1] == [LEFT]:  # (and here the other end of it, past a spot)
             put = [put[0], [LEFT, *[q for q in points(gone[0]) if q[1] > LEFT[1] + 1]]]
-        if put[0][0] == TOILETS:  # (and here it comes from a long way off: as it was, as far as a spot)
-            was = points(gone[0])
-            put = [[*was[:next(i for i, q in enumerate(was) if near(q, TOILETS))], *put[0]], *put[1:]]
+        if put[0][0] in BEFORE:  # (and here it comes from a long way off: as it was, as far as a spot)
+            was, spot = points(gone[0]), BEFORE[put[0][0]]
+            put = [[*was[:next(i for i, q in enumerate(was) if near(q, spot))], *put[0]], *put[1:]]
         at = {}
         for l in lines:
             p = points(l)
