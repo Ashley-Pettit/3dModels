@@ -140,7 +140,7 @@ export const SPOTS = {
     [-890, 560, 4, 14], [-1060, 955, 5, 17], [-330, -940, 4, 14], [-293, -1470, 4, 14], [1186, 1529, 6, 22], [-11, -1494, 4, 15]],  // (Veterans, Muriel Avenue, Stimpson, Yeronga Memorial and the reserve in Salisbury, and Souths)
   turkeys: [[254, -449.5, 3, 10],                                            // (Koala Park, by the mound)
     [631, -132, 4, 16], [1486, 194.5, 4, 14], [1544, 245, 4, 11], [-472, -921, 4, 12], [1, -681, 4, 13], [-198.5, -1061, 4, 9], [-163.5, -956, 5, 17], [-662, 608, 4, 11], [583, 31.5, 4, 10]],  // (Mayfield Gardens, two in Toohey Forest, Lions, Moolabin, Poinciana, Clifton, Tonks Street and Feldt Street)
-  echidnas: [[1456, 206, 5],                                                 // (Toohey Forest, by the picnic ground)
+  echidnas: [[1449.5, 209, 4.5],                                             // (Toohey Forest, by the picnic ground, and clear of its notice board)
     [1581, 291, 6], [1454, 422, 5], [1591, 301, 5], [645, -120, 4]],
   koalas: [[1481, 177.75, 1479.4, 186.6],                                    // (Toohey Forest, by the picnic ground)
     [338, -433.75, 332.2, -426.9], [609.25, -134.25, 600.4, -135.8], [-166.5, -938.5, -174.3, -934], [1456.75, 197, 1451, 203.9], [1578.25, 272.75, 1579.8, 281.6], [1528.5, 277.5, 1520.7, 273],  // (Vendale Avenue Park, by Koala Road; Mayfield Gardens; Clifton Park; and the rest in the forest)
