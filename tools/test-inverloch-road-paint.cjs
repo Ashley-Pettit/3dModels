@@ -51,8 +51,9 @@ test('side streets give way to the main roads, on the left of the street', () =>
   for (const [x0, , x1] of bars) assert.ok(x0 < alma[0] && x1 < alma[0] && x0 > alma[0] - 6, 'west of the middle: the left, heading north');
   assert.equal(near(spots('signed'), -139.5, -223.5, 1.5)[0]?.[2], 'Scarborough Street');
   assert.equal(near(spots('signed'), -37.7, -354, 1.5)[0]?.[2], 'Hopetoun Street');
-  assert.equal(near(spots('stop'), -130.8, -620.4, 1.5)[0]?.[2], 'Reilly Street');
-  assert.equal(spots('stop').length, 1);
+  // Reilly Street's stop at Bayview Avenue is by hand since 27 December 2026, with the lines round its island (town3d/inverloch-reilly-verge.mjs): one wide line across the lane coming out, west of the island
+  assert.equal(spots('stop').length, 0); assert.equal(near(spots('by hand'), -131, -612, 1.5)[0]?.[2], 'Reilly Street');
+  const stop = plan.lines.filter(l => l[4] === .3 && Math.hypot((l[0] + l[2]) / 2 + 139, (l[1] + l[3]) / 2 + 624) < 8); assert.ok(stop.length && stop.every(l => l[0] < -131 && l[2] < -131), 'left of the island, heading north');
 });
 
 test('the Esplanade Hotel junction and the clock keep the paint they have', () => {

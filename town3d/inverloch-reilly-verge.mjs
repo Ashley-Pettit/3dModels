@@ -54,7 +54,7 @@ export const clearings = [...[[bay(-.04, -.04), R(7.2, EDGE + .04), R(7.2, -10.6
 // ---- the white paint, [x, z, x, z, how wide], which tools/inverloch/road-lines.mjs puts in with the rest of the town's: the lines down both sides of the island to a point, two bars in its tail, the stop
 // line, and the short dashes across the way out
 export const strokes = () => { const out = [], add = (a, b, w) => out.push([...a, ...b, w]), run = (pts, w, most = 6) => { for (let i = 0; i + 1 < pts.length; i++) { const Q = line(pts[i], pts[i + 1]), n = Math.max(1, Math.ceil(Q.L / most)); for (let k = 0; k < n; k++) add(Q.at(Q.L * k / n), Q.at(Q.L * (k + 1) / n), w); } };
-  run([[-133.12, -611.3], [-131.43, -622], [-131.15, -622.75], [-130.55, -623.1], [-129.95, -622.95], [-129.42, -622.15], [-130.17, -611]], .13); run([[-133.6, -608.15], [-134.1, -592.1], [-130.65, -608.05]], .13); add([-133.42, -601], [-132.72, -599.85], .34); add([-133.72, -598.2], [-133.32, -597], .3);
+  run([[-133.12, -611.3], [-131.43, -622], [-131.15, -622.75], [-130.55, -623.1], [-129.95, -622.95], [-129.42, -622.15], [-130.17, -611]], .15); run([[-133.6, -608.15], [-134.1, -592.1], [-130.65, -608.05]], .15); add([-133.42, -601], [-132.72, -599.85], .34); add([-133.72, -598.2], [-133.32, -597], .3);
   run([bay(10.9, -.1), [-131.6, -623.05]], .3); { const Q = line([-129.2, -622.75], [-125.2, -622.25]); for (let u = 0; u < Q.L; u += 1.2) add(Q.at(u), Q.at(Math.min(Q.L, u + .6)), .15); }
   return out; };
 
