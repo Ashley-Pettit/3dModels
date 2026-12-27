@@ -12,3 +12,5 @@
 13:27:10.826    TAKEN {"h":"first","mode":"native","where":"first","x":382,"name":"hand, then Move, then Look","move":[0],"look":[],"taken":["move"],"at":238,"afterThumb":238,"left":0,"times":1,"hand":0,"gone":false,"err":null}
 13:27:35.036    TAKEN {"h":"first","mode":"native","where":"first","x":382,"name":"hand, then Look, then Move","move":[],"look":[0],"taken":["look"],"at":185,"afterThumb":185,"left":0,"times":1,"hand":0,"gone":false,"err":null}
 13:28:11.441    TAKEN {"h":"first","mode":"native","where":"first","x":382,"name":"hand, then both, and Look pressed three times","move":[0],"look":[],"taken":["move"],"at":259,"afterThumb":259,"left":0,"times":1,"hand":0,"gone":false,"err":null}
+13:29:10.228    TAKEN {"h":"first","mode":"native","where":"first","x":20,"name":"hand, then Move","move":[0],"look":[],"taken":["move"],"at":250,"afterThumb":250,"left":0,"times":1,"hand":0,"gone":false,"err":null}
+13:29:45.491    TAKEN {"h":"first","mode":"native","where":"first","x":20,"name":"hand, then Look","move":[],"look":[0],"taken":["look"],"at":299,"afterThumb":299,"left":0,"times":1,"hand":0,"gone":false,"err":null}
