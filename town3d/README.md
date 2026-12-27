@@ -9273,3 +9273,29 @@ Rod went round the hotel on 14 December. The town had its long front, but a smal
 **Guesses.** The back of it: the wing's end, no windows, and how far back the sports bar's low roof goes. What's inside past the glass. Which plant is where in the islands. The chicken shop past its door.
 **Left out:** everybody in the photos, the brands on the umbrellas, the round sign's own lettering, the pictures on the flags, the cameras, and what somebody's painted on the back of the roof sign.
 **Not done yet:** a parapet and some machinery that show over the sports bar's roof from the south.
+
+## Inverloch: the backs of the A'Beckett Street shops and the yard behind the bottle shop, from Rod's photos (28 December 2026)
+
+The last three of Rod's photos of 14 December are from behind the street: the back of the arcade from the car park, the bakery's block wall and the art studio's shed from further along, and the yard behind the bottle shop.
+The town had a plain white front for the hair studio, orange brick for the block wall, no shed, no gum and a lawn for the yard. `inverloch-beckett-backs.mjs` (`beckettBacks`, on his list) has them as they are, and the back of `inverloch-bottle-shop.mjs` is redone to match.
+
+- **Where things are.** The first two photos were lined up with each other and the state's aerial photo (79 measurements, a pixel out in the middle), so the wall's sizes are good to 10 cm or so. The yard's was solved by itself, off the lines of its walls and how high his eye was over the land: the land falls 34 cm from
+  where he stood to the grey door, and that's what the photo says too. It lands on the aerial to a metre or so.
+- **Its own measure:** `at(u, o)` is metres east along the wall from the middle of the arcade, and out from it towards the car park. The yard is in the town's metres. The town has the hotel 3 m west of the aerial's, so the yard is too.
+- **Along the wall:** the hair studio's long sign, its pointed window and its five bins in front of a timber screen; the arcade's way out under a maroon gable, with glass doors, two posts and the agents' red board; the bakery's block wall with its duct, roller door, white container, pallets and two skips; the gallery's
+  board on the paling fence; then number 12, the art studio's dark iron shed.
+- **The gum** leans over the shed. The lane is 1 m nearer the wall here than in life and the gum 2 m, so it's drawn a tenth bigger, to stand against the shed as it does in the photo.
+- **The yard:** the hotel's back wall with its name in iron letters and the striped awning; the garden's slatted fence on its mustard kerb, level along the top; the cool room, crates, kegs three high, the forklift, two bins, six parked cars and a long iron store.
+- **The bottle shop's back** is red brick with a zinc gutter, 3.35 m up, not brown brick 3.7 m up. Its canopy goes right to the back of the drive. From the street it had looked to stop 3 m short. It has a second row of solar panels, up on frames, and the slabs' store is under it. The slatted fence across the drive's far
+  end is gone: it was the garden's, seen slantwise from the street.
+- **You can go right through** now, on foot or driving: in off A'Beckett Street, through the drive, across the yard, round the gum and out into the car park. The car park has no kerb across its corner there, or in front of the roller doors, and two bays that stood in the way are gone (`tools/inverloch/lots.py`: 43 car parks,
+  472 bays, 0 faults).
+- **What came out.** The old backs are in the town centre's block, which is built before his list has loaded, so `app.html` asks `beckettBacks.drops` what to leave out as it lays that block, as it does for The Hub and the south side. The bakery's own back wall and flat roof go too: the map has them 36 cm further out than the
+  real wall. Its roof is laid again as far as the block building.
+- **Where you stand:** your feet were 16 cm down in the arcade's bricks, all the way along. They're on them now (`K.floor`), and on the bricks in front of the studio.
+- About 6,700 triangles, 4,900 on a phone, less what came out, and no more draws. The list is at 680,200 (545,500 on a phone). Its limit goes from 680,000 to 690,000. The signs' second picture is still 3,072 rows. No listener, timer or fetch, and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-beckett-backs.mjs`.
+
+**Guesses.** The long store and the parked cars, which are only on the aerial. The doors and the window along the bottle shop's back past the cool room. What's inside the garden's fence. The gum above the photo's top.
+**Left out:** phone and web addresses, the cameras, the hair studio's fist and scissors, the art studio's heart, the gallery's portrait (plain colours stand in for it), and the names on the skips, the forklift and the beer.
+**Not done yet:** the solar panels on the yard's side of the hotel's roof.
