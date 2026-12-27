@@ -9295,7 +9295,8 @@ butcher, the painted walls round the pub's garden, the palings, and the tree in 
 - **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, with glass doors, posts, a rail and the
   agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
   the shed with strappy grasses round its foot.
-- **The agency's roof** (`inverloch-beckett-south.mjs`) stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign.
+- **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. And the arcade has its red posts, windows and doors back along the agency's wall. They'd gone
+  when the south side went in the night before, because what comes out for it (`HAD`) went by the line of the agency's front, and its side along the arcade is 50 cm off square to that by the back (`lean`).
 - **The yard behind:** the hotel's back wall with its name in iron letters and the striped awning; the garden's slatted fence on its mustard kerb, level along the top; the cool room, crates, kegs three high, the forklift, a skip and a bin,
   six parked cars and a long iron store. The pub's two other walls round the garden are a grey green in the model and cream in life, so they're painted 10 and 13 cm out from the model's own, clear of its windows (`NOOK`, `LONG`).
 - **The bottle shop's back** is red brick with a zinc gutter, 3.35 m up. Its canopy goes right to the back of the drive (from the street it had looked to stop 3 m short), with a second row of solar panels up on frames, and the slabs' store
