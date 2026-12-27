@@ -1,3 +1,4 @@
 13:20:00.356 session, iOS 27.2 native
 13:20:26.425 == again {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,874],"move":[18,717,135,135],"look":[249,717,135,135]}
 13:20:35.307   page starts at [ 0, 0 ] screen 402 874
+13:21:09.349    TAKEN {"h":"again","mode":"native","where":"again","x":201,"name":"resting","start":[true,true],"taken":["move","look"],"at":1209,"touch":1,"saw":2,"end":[null,220],"gone":false,"err":null}
