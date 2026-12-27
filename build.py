@@ -32,6 +32,26 @@ repo = os.environ.get("GITHUB_REPOSITORY", "Ashley-Pettit/awesome-news")
 owner, name = repo.split("/", 1)
 site_url = os.environ.get("SITE_URL", f"https://{owner.lower()}.github.io/{name}/")
 desc = "News that's all about you and what you're interested in. Customise your news feed, full articles, TV and listen modes. Optionally decrease negative news."
+# A town people know by a name and an address of its own (Ash, 27 December 2026: "Help more people find moorooka prime"). Google and link previews had Moorooka's as "3D model of Moorooka" on
+# github.io, so nobody looking for Moorooka Prime could find it, whichever address they'd been given. What's in here goes in its page's head (prime_head), on its shared links and its short links.
+# front: its front page, which people and Google can both read (tools/moorooka/front_page.mjs makes it). share: its link preview's ?v=, up one with each new picture, or Facebook and Messages keep the old one
+PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/", "front": "moorooka-prime", "share": 3,
+                 "title": "Moorooka Prime: Moorooka, Brisbane, in 3D",
+                 "desc": "Walk, drive and fly around Moorooka in 3D. Find your own street, ride a motorbike or be a bin chicken. Free, in your browser, with nothing to install.",
+                 "alt": "A vet's sign beside the road in Moorooka Prime. It says: What do you call Moorooka in 3D? Moorooka Prime."}}
+# the key IndexNow knows the site by (indexnow.org: how Bing, DuckDuckGo and the rest are told a page is new). It's meant to be public: having it on the site is what shows the site's ours
+INDEXNOW = "4324d7704e4815a26e62177ce304a310"
+def prime_head(head, town, title, desc, url):
+    """The town page's head with its own name, address and words in place of "3D model of <suburb>" at url. Each has to be there to be changed."""
+    q, front = lambda x: html.escape(x, quote=True), Path(here) / "local" / "moo" / "front" / "page.html"
+    said = re.search(r'<script type="application/ld\+json">.*?</script>', front.read_text(encoding="utf-8"), re.S)[0]  # (what it is, for Google: the front page says the same)
+    pairs = [(f"<title>{title}</title>", f"<title>{q(town['title'])}</title>"), (f'"og:title" content="{title}"', f'"og:title" content="{q(town["title"])}"'), (f'"twitter:title" content="{title}"', f'"twitter:title" content="{q(town["title"])}"'),
+             (desc, q(town["desc"])), (f'<link rel="canonical" href="{url}">', f'<link rel="canonical" href="{town["home"]}">\n{said}'), (f'"og:url" content="{url}"', f'"og:url" content="{town["home"]}"'),
+             (f"{url}explore-share.jpg?v=2", f'{town["home"]}moorooka/explore/explore-share.jpg?v={town["share"]}'), (f"{title}, seen from the air", q(town["alt"]))]
+    for old, new in pairs:
+        assert old in head, f"the town page's head has no {old[:60]}"
+        head = head.replace(old, new)
+    return re.sub(r'(<meta property="og:site_name" content=")[^"]*', lambda m: m[1] + q(town["name"]), head, count=1)
 def share_page(site, title, desc, page, image, image_here, alt, button, go, extra, icons="../explore/", fixed=False):
     """A small page a shared link opens: the words and picture a message shows, then straight on to `go` with the link's own ?query
     (or `extra` if it has none; `fixed`: always `go` and `extra`, whatever a site has added to the link). Whatever fetches it for a preview
@@ -70,6 +90,9 @@ a{{display:flex;justify-content:center;align-items:center;min-height:48px;border
 <main><img src="{q(image_here)}" alt="{q(alt)}"><div><h1>{q(title)}</h1><p>{q(desc)}</p><a id="go" href="{q(go + extra)}">{q(button)}</a></div></main>
 <script>
 var go = {json.dumps(go + extra) if fixed else json.dumps(go) + " + (location.search || " + json.dumps(extra) + ") + location.hash"};
+// (the site you came from, in a word, so Ash can see what's bringing people: usageFrom in app.html)
+var from = /[?&]fbclid=/.test(location.search) ? "facebook" : (/\\/\\/(?:[^\\/]*\\.)?(google|bing|duckduckgo|facebook|messenger|instagram|reddit|chatgpt|perplexity|claude|github)\\.[a-z.]+(?:[\\/:]|$)/i.exec(document.referrer) || [])[1];
+if (from && !/[?&]via=/.test(go)) go = go.replace(/(#.*)?$/, function (h) {{ return (go.indexOf("?") < 0 ? "?" : "&") + "via=" + from.toLowerCase() + h; }});
 document.getElementById("go").href = go;
 if (!/bot|crawl|spider|preview|externalhit/i.test(navigator.userAgent)) setTimeout(function () {{ location.replace(go); }}, 150);
 </script>
@@ -467,9 +490,10 @@ if os.path.exists(os.path.join(here, "local", "brands.json")):
                 write_florida_review_pages(ehead, b, icon)
                 ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + inverloch_preloads(lbody), 1)
             ehead = ehead.replace('<base href="../../">', '<base href="../../">\n' + library_preload(lbody).rstrip(), 1)
+            prime = PRIME.get(slug)
             with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
                 route_body = own_town(direct_explore_body(lbody), slug)[0]  # (only this town's code: tools/pages/own_town.py)
-                f.write(stamped(ehead, route_body, ex) + route_body.strip() + "\n</body>\n</html>\n")
+                f.write(stamped(prime_head(ehead, prime, t, dsc, eu) if prime else ehead, route_body, ex) + route_body.strip() + "\n</body>\n</html>\n")
             # the T-rex fight invite (/<dir>/rex/), in Inverloch and Logan: the same app, opening Explore, with its own link preview, so a
             # "Seek help" link in WhatsApp or Messages shows "HELP! A T-rex is loose in Inverloch" and its picture (Ash, 27 November 2026: "I
             # moreso meant the text and image when I invite a friend in WhatsApp or similar"). The link's ?rex=1&from=<name> puts them in the
@@ -544,15 +568,18 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
             # looks nice?"): a few KB each, so Messages can read the picture and words (the town's page is nearly 8 MB), then on to the town
             # with whatever the link says (who asked, and where they are). app.html's townShareUrl makes the links
             has_rex = os.path.exists(os.path.join(here, "local", slug, "rex-share.jpg"))
+            # (a town with its own address: that's the one a preview shows, and its short links too)
+            said, pub, top, xs = (prime["name"], f'{prime["home"]}{d}/', prime["home"], f'../explore/explore-share.jpg?v={prime["share"]}') if prime else (f"{sub} 3D", url, site_url, "../explore/explore-share.jpg?v=2")
+            seen = prime["alt"] if prime else f"{t}, seen from the air"
             for kind, ct, cd, extra, img, alt, btn in (
-                    ("3d", f"Explore {sub} in 3D", f"Walk, drive and fly around the real {sub}, right in your browser. Nothing to install.", "", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", f"Explore {sub}"),
-                    ("join", f"Come and explore {sub} with me in 3D", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", "Join in"),
-                    ("view", f"Have a look at this spot in {sub}", "Tap to stand right there in 3D. It opens in your browser, nothing to install.", "", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", "Take me there"),
-                    ("race", f"Race me around {sub}", "Tap and you'll be at the start line in a car, ready to go.", "?race=1", "../explore/explore-share.jpg?v=2", f"{t}, seen from the air", "To the start line"),
-                    ("help", f"🦖 HELP! A T-rex is loose in {sub}", "I need backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", "?rex=1", "../rex/rex-share.jpg?v=1" if has_rex else "../explore/explore-share.jpg?v=2", f"A T-rex loose in {sub}", "Jump into the fight")):
+                    ("3d", f"{prime['name']}: walk around {sub} in 3D" if prime else f"Explore {sub} in 3D", prime["desc"] if prime else f"Walk, drive and fly around the real {sub}, right in your browser. Nothing to install.", "", xs, seen, f"Explore {sub}"),
+                    ("join", f"Come and explore {sub} with me in 3D", "Tap to go straight to where I am. It opens in your browser, nothing to install.", "?join=1", xs, seen, "Join in"),
+                    ("view", f"Have a look at this spot in {sub}", "Tap to stand right there in 3D. It opens in your browser, nothing to install.", "", xs, seen, "Take me there"),
+                    ("race", f"Race me around {sub}", "Tap and you'll be at the start line in a car, ready to go.", "?race=1", xs, seen, "To the start line"),
+                    ("help", f"🦖 HELP! A T-rex is loose in {sub}", "I need backup. Tap to jump straight into the fight: you'll be in a car right next to it, spud gun loaded.", "?rex=1", "../rex/rex-share.jpg?v=1" if has_rex else xs, f"A T-rex loose in {sub}", "Jump into the fight")):
                 gd = os.path.join(out, kind); os.makedirs(gd, exist_ok=True)
                 with open(os.path.join(gd, "index.html"), "w", encoding="utf-8") as f:
-                    f.write(share_page(f"{sub} 3D", ct, cd, f"{url}{kind}/", url + img[3:], img, alt, btn, "../explore/", extra))
+                    f.write(share_page(said, ct, cd, f"{pub}{kind}/", pub + img[3:], img, alt, btn, "../explore/", extra))
             # A short address for each common place, at the top of the site (Ash, 23 December 2026: "Create a link to load at specific location
             # /view? https://inverloch.prime3d.au/lions-den. Add the common places"): local/<slug>/places.json says where to stand and which way
             # to look, and local/<slug>/places/<place>.jpg is its link preview, taken in Explore from that spot
@@ -562,14 +589,19 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                 pd = Path(site) / key; assert not pd.exists(), f"{key} is already a page"
                 pd.mkdir(); photo = places.parent / "places" / f"{key}.jpg"; shutil.copy(photo, pd / "share.jpg")
                 pv = hashlib.sha1(photo.read_bytes()).hexdigest()[:8]
-                (pd / "index.html").write_text(share_page(f"{sub} 3D", f"{pl['name']}, {sub}", pl["what"], f"{site_url}{key}/", f"{site_url}{key}/share.jpg?v={pv}", f"share.jpg?v={pv}",
+                (pd / "index.html").write_text(share_page(said, f"{pl['name']}, {sub}", pl["what"], f"{top}{key}/", f"{top}{key}/share.jpg?v={pv}", f"share.jpg?v={pv}",
                     f"{pl['name']} in the 3D model of {sub}", "Take me there", f"../{d}/explore/", f"?at={at}", icons=f"../{d}/explore/", fixed=True), encoding="utf-8")
             # its own home-screen app (Ash, 15 November 2026: "In settings show how someone can make this explore an app on their
             # phone"): added from this page, it opens straight into the 3D model
             with open(os.path.join(ex, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-                json.dump({"name": t, "short_name": f"{sub} 3D", "description": dsc, "start_url": "./", "scope": "./", "id": "./",
+                json.dump({"name": prime["name"] if prime else t, "short_name": f"{sub} 3D", "description": prime["desc"] if prime else dsc, "start_url": "./", "scope": "./", "id": "./",
                            "display": "standalone", "background_color": "#0e0d16", "theme_color": "#0e0d16",
                            "icons": [{"src": "explore-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "explore-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, f)
+            # its front page, for people who don't know what it is yet, and for Google, which only reads the first 2 MB of a page and so never got past the town's loading screen
+            if prime:
+                src, fp = Path(here) / "local" / slug / "front", Path(site) / prime["front"]; assert not fp.exists(), f"{prime['front']} is already a page"
+                fp.mkdir(); (fp / "index.html").write_text((src / "page.html").read_text(encoding="utf-8").replace("__COMMIT__", (revision or "dev")[:7]), encoding="utf-8")
+                for f in (src / "sign.webp", src / "moorooka-prime-poster.pdf", Path(here) / "moorooka-ai" / "assets" / "bricolage.woff2"): shutil.copy(f, fp)
         print(f"Built {out}/index.html")
 # See the pipes (Ash, 2 December 2026: "For moorooka 3d I want to add an ar feature where I can use my camera to see where pipes are in
 # the real world", then "Add this to Logan"): ar/index.html at /moorooka/ar/ and /logan/ar/, opened from Explore Moorooka's What's here
@@ -615,5 +647,11 @@ if os.path.isdir(os.path.join(here, "app-ios", "pages")):
 if os.path.isdir(os.path.join(here, "logan-lidar")):
     from tools.logan.lidar_viewer import stage as stage_lidar_viewer
     stage_lidar_viewer(os.path.join(site, "logan-lidar"), revision or "", f"{site_url}logan-lidar/")
+# For search engines: they can look at anything, and here's what there is to find. One copy of the site is behind prime3d.au, moorooka.prime3d.au and inverloch.prime3d.au, so it's one list for all
+# three, and each address on it is the one the page itself says it goes by
+finds = [u for p in PRIME.values() for u in (p["home"], f'{p["home"]}{p["front"]}/')]
+Path(site, "robots.txt").write_text("User-agent: *\nAllow: /\n\n" + "".join(f'Sitemap: {p["home"]}sitemap.xml\n' for p in PRIME.values()), encoding="utf-8")
+Path(site, "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc></url>\n" for u in finds) + "</urlset>\n", encoding="utf-8")
+Path(site, f"{INDEXNOW}.txt").write_text(INDEXNOW, encoding="utf-8")
 open(os.path.join(site, ".nojekyll"), "w").close()
 print(f"Built {site}/index.html")
