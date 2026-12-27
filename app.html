@@ -21849,6 +21849,7 @@ const handle = async (m, post) => {
           // (the SES boat: on the jetty beside it, not in the water off its bow)
           if (G.van || G.hq) { const sd = G.fire || G.hq ? 1 : -1, bx = Math.sin(G.h) * 8 * sd, bz = Math.cos(G.h) * 8 * sd; mine.push({ ride: G, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + bx, z: G.z + bz, yaw: Math.atan2(bx, bz), pitch: -0.1 }, target: [G.x, G.z] }); continue; }  // (behind it, on the driveway: in front of its nose is the garage. The fire truck and the SES truck, in front: the station's behind them)
           if (G.ses) { const [sx, sz] = TOWN_SES_STAND; mine.push({ ride: G, ses: true, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: sx, z: sz, yaw: Math.atan2(sx - G.x, sz - G.z), pitch: -0.12 }, target: [G.x, G.z] }); continue; }
+          if (G.unit) { const look = unitStand(G); mine.push({ ride: G, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: look[0], z: look[1], yaw: look[2], pitch: look[3] }, look, target: [G.x, G.z] }); continue; }
           mine.push({ ride: G, name: G.name, group: "Things to drive and fly", what: G.what, walk: { x: G.x + dx, z: G.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.1 }, target: [G.x, G.z] }); }
         if (rides && inv && !T.lifeOff) { const H = TOWN_QANTY_HOME, dx = Math.sin(H.h) * 4, dz = Math.cos(H.h) * 4; mine.push({ name: "The Qantassaurus", group: "Shops and places", what: "A life-size Qantassaurus intrepidus outside the Bunurong Environment Centre. Real Qantassaurus jaws were found at Flat Rocks, near Inverloch. Call him and he comes with you", walk: { x: H.x + dx, z: H.z + dz, yaw: Math.atan2(dx, dz), pitch: -0.15 }, target: [H.x, H.z] }); }
         if (inv && m.addParts) invRodondoPlace4Ground(T, m, BS.B.THREE);
@@ -63576,14 +63577,14 @@ float anNoise(vec2 p) {
         { x: -125.9, z: -337.7, h: 3.8, moto: "c", name: "Motorbike: the blue cruiser", what: "At the kerb in A'Beckett Street outside Thirsty Camel, by the pub. Low, long and loud" },
         { x: -2436.4, z: 1027.3, h: -3.06, moto: "t", name: "Motorbike: the yellow trail bike", what: "In the surf beach car park, by the surf club. The sharpest turner, and the one for the sand" },
         // what's in the surf club's shed (Ash, 27 December 2026: "I want to be able to drive the vehicles in the surf life saving shed"), each where inverloch-surf-club.mjs had it as part of the building. `out`: where
-        // one that's boxed in is wheeled to as you get on: the middle of the way in, or out on the concrete if something's there. `perch`: it stands on something, the skis' trailer
+        // one that's boxed in is wheeled to as you get on: out on the concrete, pointing at the gap in the parked cars and with the view from behind it between the buggies, or beside that if something's there (the last is between the buggies). `stand`: where Go to stands you by one that's behind another
         ...[{ x: -2422.39, z: 1032.57, h: -3.0439, unit: "buggy", name: "Surf club: the black buggy", what: "By the way in to the surf club's shed, on the right. Drive it straight out and down to the sand" },
           { x: -2427.61, z: 1033.61, h: -3.0439, unit: "bigbuggy", name: "Surf club: the green buggy", what: "By the way in to the surf club's shed, on the left. Two rows of seats" },
-          { x: -2424.76, z: 1039.86, h: -3.0439, unit: "rescueski", perch: true, name: "Surf club: the jet ski", what: "On the trailer at the back of the surf club's shed. Get on and it's wheeled out on beach wheels. Take it into the water and it leaves them behind" },
-          { x: -2423.49, z: 1039.73, h: -3.0439, unit: "rescueski", perch: true, name: "Surf club: the other jet ski", what: "Beside the first one, on the trailer at the back of the surf club's shed" },
-          { x: -2426.71, z: 1037.68, h: -3.1039, unit: "redboat", name: "Surf club: the red rescue boat", what: "On its trolley behind the green buggy, in the surf club's shed. Get in and it's wheeled out. Take it into the water and it floats off" },
-          { x: -2421.52, z: 1036.08, h: -2.9939, unit: "orangeboat", name: "Surf club: the orange rescue boat", what: "On its trolley behind the black buggy, in the surf club's shed" }]
-          .map(q => /buggy/.test(q.unit) ? q : { ...q, out: [[-2424.91, 1033.99], [-2425.54, 1027.62], [-2428.69, 1027.72], [-2422.4, 1027.31]].map(([x, z]) => [x, z, -3.0439]) })],
+          { x: -2424.76, z: 1039.86, h: -3.0439, unit: "rescueski", stand: [-2425.11, 1036.32], name: "Surf club: the jet ski", what: "On the trailer at the back of the surf club's shed. Get on and it's wheeled out the front on beach wheels. Take it into the water and it leaves them behind" },
+          { x: -2423.49, z: 1039.73, h: -3.0439, unit: "rescueski", stand: [-2423.83, 1036.19], name: "Surf club: the other jet ski", what: "Beside the first one, on the trailer at the back of the surf club's shed" },
+          { x: -2426.71, z: 1037.68, h: -3.1039, unit: "redboat", stand: [-2424.54, 1036.26], name: "Surf club: the red rescue boat", what: "On its trolley behind the green buggy, in the surf club's shed. Get in and it's wheeled out the front. Take it into the water and it floats off" },
+          { x: -2421.52, z: 1036.08, h: -2.9939, unit: "orangeboat", stand: [-2424.02, 1036.41], name: "Surf club: the orange rescue boat", what: "On its trolley behind the black buggy, in the surf club's shed" }]
+          .map(q => /buggy/.test(q.unit) ? q : { ...q, out: [[-2424.51, 1027.31, 3.0293], [-2421.5, 1027.32], [-2427.49, 1027.71], [-2430.65, 1027.12], [-2424.91, 1033.99]].map(([x, z, h = -3.0439]) => [x, z, h]) })],
       // (the helicopter's on the grass behind The Hub, about 140 m from the clock, clear of the oval, the netball courts and the light towers. It was behind 11 Norman Road, 1.6 km out, until
       // 26 December 2026: Ash, "Move the drone away from 11 Norman Rd, somewhere near city, same for helicopter")
       more: { planes: [{ x: -261, z: -475.5, h: 1.75, heli: true, name: "The helicopter", at: "behind The Hub", what: "On the grass behind The Hub, by the footy oval. Walk up to it and get in" }], cars: [{ x: -206.731, z: -362.25, h: -1.683, bus: true, hide: [[-202.84, -361.78], [-211.01, -362.72]], name: "The bus", what: "In A'Beckett Street, at the kerb out the front of The Hub" }] },
@@ -65168,6 +65169,8 @@ float anNoise(vec2 p) {
   // lists that go by what somebody's in. Nothing, where there are none
   const unitIs = (T, k) => T.unitKit?.KINDS[String(k || "").split("~")[0]] || null;
   const unitEach = (T, f) => Object.fromEntries(Object.entries(T.unitKit?.KINDS || {}).map(([k, K]) => [k, f(K)]).filter(([, v]) => v != null));
+  // where Go to stands you by one of them, looking at it: in front of its nose, or where it says while it's where it lives
+  const unitStand = (q, { x, z, h } = q) => { const [a, b] = q.stand && x === q.x && z === q.z ? q.stand : [x + Math.sin(h) * 5.5, z + Math.cos(h) * 5.5]; return [a, b, Math.atan2(a - x, b - z), -0.1]; };
   // (the police's plane in Escape Artist, by what comes after "plane~": its stripes. Navy, and red once whoever's in it is the escape artist)
   const TOWN_COP_PLANE = { g: "#16296e", rg: "#c8322b" };
   function townPeers(T, m, F, ground, place, box) {
@@ -69461,7 +69464,7 @@ float anNoise(vec2 p) {
         const nw = now?.get(q), x = nw ? nw.x : Array.isArray(q.at) ? q.at[0] : q.x, z = nw ? nw.z : Array.isArray(q.at) ? q.at[1] : q.z; if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
         const [where, what] = q.name.includes(": ") ? q.name.split(": ") : ["", q.name], text = what[0].toUpperCase() + what.slice(1);
         if (R.animals?.includes(q)) { if (T.animalKit && !T.lifeOff) out.push({ text, sub: where, x: q.stand.x, z: q.stand.z, look: [q.stand.x, q.stand.z, q.stand.yaw, -0.2], beast: q }); continue; }  // (beside where it lives, which it's back in by the time you're there: the dolphin's in the water)
-        out.push({ text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z }); }
+        out.push({ text, sub: where || (typeof q.at === "string" ? q.at[0].toUpperCase() + q.at.slice(1) : ""), x, z, ...(q.unit && { look: unitStand(q, nw || q) }) }); }
       return out; };
     // suggestions: places on this map first, then addresses
     const local = q => { const w = plain(q).trim(), st = w.replace(/^\d+[a-z]?\s+/, ""); if (!w) return [];
@@ -69502,10 +69505,10 @@ float anNoise(vec2 p) {
       if (T.car.drivePath?.(R.pts.slice(Math.max(0, R.i - 2) * 2), { hoon: true })) { R.dest.auto = R.dest.was = true; R.t0 = performance.now(); toast("Autodrive's got it.", 1600); }
       else toast("Autodrive can't take over here. Drive onto the line and try again.", 3000); goShow(); };
     // Jump: on your feet at the place, or the nearest clear spot to it (an address is often inside its building), facing it
-    const jumpThere = (x, z, label, look) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)); let px = x, pz = z;
+    const jumpThere = (x, z, label, look) => { const blocked = (a, b) => !!(T.solid?.(a, b) || m.solidAt?.(a, b)), W = T.invStatic, inWay = (a, b) => W?.wholeTown ? W.depth(a, b, 0, 0, 0.25) > 0 : blocked(a, b); let px = x, pz = z;  // (inWay: where you can walk, in Inverloch, which takes in the surf club's shed. The model has the whole building solid)
       // (in something: it comes too)
       const ride = (qx, qz) => { const how = T.walk && !T.tween ? T.car?.takeTo?.(x, z, qx, qz) : false; if (how) toast(how === "car" ? `You're at ${label}, on the nearest road.` : how === "air" ? `${label} is just ahead.` : `You're at ${label}.`, 2400); return !!how; };
-      if (look && !blocked(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2], look[3]); toast(`You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
+      if (look && !inWay(look[0], look[1])) { px = look[0]; pz = look[1]; if (ride(px, pz)) return; T.standAt?.(look[0], look[1], look[2], look[3]); toast(`You're at ${label}.`, 2200); return; }  // (where the links to it stand you, facing it)
       if (blocked(x, z)) search: for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (!blocked(qx, qz)) { px = qx; pz = qz; break search; } }
       if (ride(px, pz)) return;
       const moved = Math.hypot(x - px, z - pz) > 0.5; T.standAt?.(px, pz, moved ? Math.atan2(-(x - px), -(z - pz)) : F.yaw); toast(`You're at ${label}.`, 2200); };
@@ -80232,7 +80235,7 @@ float anNoise(vec2 p) {
         const i = owns.indexOf(own); if (i >= 0) owns.splice(i,1);
         return true;
       }
-      const bay = own?.home0 ? {x:own.home0[0], z:own.home0[1], h:own.home0[2], w:own.body ? own.body[0] : own.bus ? 1.27 : own.moto ? .42 : .98, l:own.body ? own.body[1] : own.bus ? 5.55 : own.moto ? 1.08 : 2.22, bare:!!own.src?.perch}
+      const bay = own?.home0 ? {x:own.home0[0], z:own.home0[1], h:own.home0[2], w:own.body ? own.body[0] : own.bus ? 1.27 : own.moto ? .42 : .98, l:own.body ? own.body[1] : own.bus ? 5.55 : own.moto ? 1.08 : 2.22, bare:!!own.src?.out}  // (one of the surf club's that's boxed in: what's round it there is meant to be, the skis' trailer and the rack, so only another car's in its way)
         : id ? (grid?.originalBay(id) || {bare:true, x:id[0], z:id[1], h:moved.get(id.join(","))?.h ?? 0, w:.98, l:2.22}) : null;
       if (!bay) return true;
       // (without the grid, or for one the grid never had: any other car in the way of it)
@@ -81903,7 +81906,7 @@ float anNoise(vec2 p) {
       if (veh && T.race?.locked?.()) { toast("You're racing: leave the race with \u00d7 on the race card to get out.", 2600); return true; }
       if (veh === "car" && place === "inv") {
         const door = findWalkSpot(car.x, car.z, car.h + (car.moto ? 1 : -1) * Math.PI / 2, true);  // (off a motorbike on its left, where its stand is)
-        if (door) leave(true, door); else toast(car.boat && (car.moto || car.U?.wet) ? `You can't get ${car.moto || car.U.on ? "off" : "out"} out here. Take it back to the shore first.` : `Both sides are blocked. Move the ${car.moto ? "motorbike" : "car"} and try again.`, 2600);
+        if (door) leave(true, door); else toast(car.boat && (car.moto || car.U?.wet) ? `You can't get ${car.moto || car.U.on ? "off out here" : "out on the water"}. Take it back to the shore first.` : `Both sides are blocked. Move the ${car.moto ? "motorbike" : "car"} and try again.`, 2600);
         return true;
       }
       if (veh) { if (veh === "plane" && plane.heli && plane.air) return toast(touch ? "Land first: hold Down until it is on the ground." : "Land first: hold the up arrow (or C) until it is on the ground."), true;

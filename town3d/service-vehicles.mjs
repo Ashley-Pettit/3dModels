@@ -22,7 +22,7 @@ export const KINDS = {
   // the surf club's: its two buggies, the jet skis off the trailer, and the two rubber boats on trolleys. Those last three are slow on land, on their beach wheels, and leave them behind in the water
   buggy: { name: "the black buggy", seat: "in the surf club's buggy", go: .75, turn: 1.15, body: [.92, 1.52, 2], cam: 6, note: [34, 128, .25, .22], brakes: [.58, .68, .8, .98, -1.507], top: 2.1, ride: [8, 6, 1.6] },
   bigbuggy: { name: "the green buggy", seat: "in the surf club's buggy", go: .75, turn: 1.05, body: [.92, 2.04, 2], cam: 6.6, note: [32, 116, .25, .22], brakes: [.58, .68, .8, .98, -2.027], top: 2.1, ride: [8, 6.6, 1.6] },
-  rescueski: { name: "the jet ski", seat: "on the surf club's jet ski", on: true, go: .4, turn: 1.35, body: [.66, 1.7, 1.9], cam: 5.4, note: [58, 215, 0, 0], top: 1.3, wet: { sinks: .63, go: 1.15 } },
+  rescueski: { name: "the jet ski", seat: "on the surf club's jet ski", on: true, go: .4, turn: 1.35, body: [.62, 1.7, 1.9], cam: 5.4, note: [58, 215, 0, 0], top: 1.3, wet: { sinks: .63, go: 1.15 } },
   redboat: { name: "the red rescue boat", seat: "in the surf club's rescue boat", go: .4, turn: 1.35, body: [.88, 1.95, 1.2], cam: 6.4, note: [42, 150, .5, .3], top: .95, ride: [8, 6.4, 1.6], wet: { sinks: .61, go: 1 } },
 };
 KINDS.orangeboat = { ...KINDS.redboat, name: "the orange rescue boat" };
