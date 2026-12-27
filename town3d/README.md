@@ -8996,6 +8996,8 @@ The last of Rod's "Mens Shed & Toilets": `inverloch-oval.mjs` (`oval` in Rod's l
 - **The gravel's edge** along the south and east (`DRIVE` and `DRIVE_EAST` in `inverloch-carnival.mjs`) is 25 cm past the fence now. The town's own grass was under it.
 - **Who's about:** whoever watches the footy stands behind the fence (`WATCH`, with how far out where that's more than 4 m). A goal lands at the foot of the net, where it used to come down 7 m past the line. The town's walkers pass a couple
   of metres clear of the fence: the map's track ran within 45 cm of it and of one of the poles (`OVAL` in `tools/walkers/own_paths.py`).
+- **Go to, the green sign and the shared link** for the footy oval put you behind the west goals now, in front of the net. The old spot, by the netball courts, looked at the backs of the boards through the other net. Its three pictures are
+  retaken, with the sign's from in front of the goals (`CLOSE` in `tools/inverloch/sign_pictures.cjs`).
 - 1,610 triangles, 1,280 on a phone, and no more draws. The boards take 84 rows of the second signs' picture, which is at its limit of 2,560. The list is at 622,500 (500,400 on a phone) of its 625,000.
 
 **Guesses.** Heights (off the photos, against the doors), the oval's side of the timekeepers' building, and which boards are along the east, which no photo shows close up.

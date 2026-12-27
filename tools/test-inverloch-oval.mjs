@@ -49,6 +49,10 @@ test("the nets are behind the goals, and a goal lands at the foot of one", () =>
 test("every board has its words, each says a trade, and none says whose it is", () => {
   for (const r of S.RUNS) if (r.boards) { const L = S.SHOWN[r.boards]; assert.equal(L.length, (r.pts.length - 1) * 2, r.boards); for (const [i, n] of L.entries()) { assert.ok(S.art[n], n); assert.notEqual(n, L[i + 1]); } } assert.ok(Object.values(S.art).every(a => a[0] === 3.6 && a[5] === 1)); assert.doesNotMatch(SRC, /www\.|\.com|\d{4} \d{3}|pty/i); });
 
+test("Go to, the sign and its link all stand you behind the west goals, in front of the net, looking up the ground", async () => {
+  const G = await import("../town3d/inverloch-gps.mjs"), M = await import("../town3d/inverloch-prime-menu.mjs"), links = JSON.parse(text("local/inv/places.json")).places, look = G.PLACES.find(p => p.text === "The footy oval").look, at = M.PLACES.find(p => p.id === "footy-oval").at, link = links.find(p => p.slug === "footy-oval").at;
+  assert.deepEqual(at.slice(0, 3), look); assert.deepEqual(link, at); const [x, z, yaw] = look, [a, b] = oval.in(x, z), up = oval.out(0, 0); assert.ok(a < -OVAL.a - 2 && Math.abs(b) < .5, `${say([a, b])}`); assert.ok(Math.abs(Math.atan2(x - up[0], z - up[1]) - yaw) < .02); for (const { room } of BOTH) assert.ok(room(x, z) > 1, `${room(x, z).toFixed(1)} m`); });
+
 test("the building's by the car park, behind the line, and the app has it all", () => {
   for (const r of S.SOLID) for (const p of along([...r, r[0]], .25)) assert.ok(past(...p) > 1.4, `${past(...p).toFixed(2)} m at ${say(p)}`); for (const b of S.BOLLARDS) assert.ok(BOTH.every(q => q.room(...S.at(...b)) < .2)); assert.match(text("town3d/inverloch-rods-list.mjs"), /import \* as oval from "\.\/inverloch-oval\.mjs\?v=1"/);
   const at = n => { const e = app.match(new RegExp(`\\["${n}", "[^"]*", (-?[\\d.]+), (-?[\\d.]+), (-?[\\d.]+), (-?[\\d.]+)\\]`)); assert.ok(e, n); return e.slice(1).map(Number); };
