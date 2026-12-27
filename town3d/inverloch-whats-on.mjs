@@ -21,7 +21,7 @@ export const PLACES = {  // x and z are where its calendar stands, in the town's
   reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -163.2, z: -517.6, look: [-154.3, -515.3, 1.21] },  // (just in the gate, clear of the carnival's rides. You're put where you can see its button beside it as well: inverloch-carnival.mjs)
   bowls: { n: "Inverloch Bowls Club", a: "20 The Esplanade", x: 170.5, z: -133.5, look: [163.5, -126, -.751] },
   rotary: { n: "Rotary Centenary Park", a: "Ramsey Boulevard", x: -651, z: 233, look: [-645, 241, .644] },
-  angling: { n: "Anderson Inlet Angling Club", a: "88 The Esplanade", x: 1010, z: -289, look: [1016.5, -296, 2.393] },
+  angling: { n: "Anderson Inlet Angling Club", a: "88 The Esplanade", x: 996.6, z: -272.3, look: [1003, -266.3, .817] },
   surf: { n: "Inverloch Surf Beach", a: "Surf Parade", x: -2457.4, z: 1033.2, look: [-2450, 1026.5, 2.307] },
   yacht: { n: "South Gippsland Yacht Club", a: "22 The Esplanade", x: 88.3, z: -153.5, look: [92, -145, .41] },
 };

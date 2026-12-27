@@ -100,11 +100,8 @@ lot("Primary school", [(-212.6, -683.9, 1.5), (-189.3, -681.4, 1.5), (-190.9, -6
 
 # ---- the transfer station (way 1544672703): gravel, as mapped, with logs where the bays would be
 lot("Transfer station", [(-1024.4, -1167.5, 3), (-993.8, -1165.4, 3), (-994.9, -1149, 3), (-951.4, -1145.4, 2), (-952, -1137.6, 1), (-1026.2, -1143, 1)],
-    [row((-1023.6, -1166.6), (-995, -1164.6), (-1010, -1150), 11, fill=.4, lines=False)], tone="gravel", logs=[((-1023, -1166.8), (-995.4, -1164.9))])
-
-# ---- the foreshore by the Angling Club (way 186249850)
-lot("Angling Club", [(1027.8, -291.9, 0, 1), (1033.2, -291.5, 1), (1046.3, -290.6, 1, 1), (1054.6, -290.3, 1), (1060.4, -256, 2), (1026.3, -267.4, 2), (1027.4, -286.9, .5, 1)],
-    [row((1027.4, -286), (1026.6, -269.6), (1040, -276)), row((1054.4, -285.6), (1059.6, -258.4), (1040, -272))], [(pill((1041.4, -284.5), (1043, -270), 2.2, 1.6), 8)])
+    [row((-1023.6, -1166.6), (-995, -1164.6), (-1010, -1150), 11, fill=.4, lines=False)], tone="gravel", logs=[((-1023, -1166.8), (-995.4, -1164.9))], spare=16)
+# (the Angling Club's, which came after it with 16 bays, is at the end now)
 
 # ---- the lane beside The Esplanade by the Environment Centre (way 852240667): bays both sides of it
 O2, U2, V2 = (-6.4, -240.9), (-.8283, -.5603), (.5603, -.8283)
@@ -261,6 +258,15 @@ t = lambda s, o: (round(-156.9 + .8622 * s - .5065 * o, 2), round(-133.5 - .5065
 lot("The Glade, under the trees", [t(-.2, -.2), t(17.2, -.2), t(17.2, 5.6), t(-.2, 5.6)], [row(t(0, 0), t(17, 0), t(8, 9), 6, depth=5, off=.1, w=2.8, fill=.7, lines=False)], **only)
 lot("The Glade, on the grass", [(-167.9, -136.9), (-174.6, -140), (-176.8, -135.2), (-170.1, -132.1)], [row((-168.1, -136.9), (-174.3, -139.8), (-172, -130), 2, depth=5, off=.1, w=3.2, fill=1, lines=False)], **only)
 lot("The Glade, by Rainbow Park", [(-138.7, -129.3), (-129.2, -135.7), (-132.5, -140.6), (-142, -134.2)], [row((-138.5, -129.5), (-129.5, -135.6), (-137, -138), 4, depth=5, off=.1, w=2.7, fill=.75, lines=False)], **only)
+
+# ---- the foreshore by the Angling Club (way 186249850). It was here as asphalt with white lines and a garden in the middle. Rod's photos of 27 December 2026 show gravel, with people parked on the grass at its
+# edge: so only the cars, about where they were. The gravel, the posts and the rest are inverloch-angling-shore.mjs's.
+# a: along the posts by the path from the club's end, and back from the noses; e: down the old fence from the street, and back from it
+a = lambda s, o: (round(1030.2 + .966 * s + .2584 * o, 2), round(-261.2 + .2584 * s - .966 * o, 2))
+e = lambda s, o: (round(1065.6 - .0866 * s - .9962 * o, 2), round(-289.5 + .9962 * s - .0866 * o, 2))
+lot("Angling Club, by the path", [a(-.2, -.2), a(24, -.2), a(24, 5.6), a(-.2, 5.6)], [row(a(0, 0), a(23.8, 0), a(12, 9), 8, depth=5, off=.1, w=2.9, fill=.85, lines=False)], **only)
+lot("Angling Club, by the fence", [e(-.2, -.2), e(23.6, -.2), e(23.6, 5.6), e(-.2, 5.6)], [row(e(0, 0), e(23.4, 0), e(12, 9), 7, depth=5, off=.1, w=3.2, fill=.45, lines=False)], **only)
+lot("Angling Club, under the trees", [(1027.6, -291), (1037.4, -291), (1037.4, -285.2), (1027.6, -285.2)], [row((1027.8, -290.8), (1037.2, -290.8), (1032, -280), 3, depth=5, off=.1, w=3.1, fill=.9, lines=False)], **only)
 
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
 LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
