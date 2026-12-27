@@ -64,3 +64,12 @@
 13:17:02.353    kept {"h":"map","mode":"native","where":"map","up":2,"x":201,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
 13:17:09.394    kept {"h":"map","mode":"native","where":"map","up":2,"x":342,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
 13:17:16.265    kept {"h":"map","mode":"native","where":"map","up":2,"x":394,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:17:23.494    kept {"h":"map","mode":"native","where":"map","up":5,"x":8,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:17:31.165    kept {"h":"map","mode":"native","where":"map","up":5,"x":60,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:17:38.867    kept {"h":"map","mode":"native","where":"map","up":5,"x":201,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:17:46.484    kept {"h":"map","mode":"native","where":"map","up":5,"x":342,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:17:53.902    kept {"h":"map","mode":"native","where":"map","up":5,"x":394,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:18:06.637    kept {"h":"map","mode":"native","where":"map","up":8,"x":8,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:18:15.768    kept {"h":"map","mode":"native","where":"map","up":8,"x":60,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:18:23.840    kept {"h":"map","mode":"native","where":"map","up":8,"x":201,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:18:31.160    kept {"h":"map","mode":"native","where":"map","up":8,"x":342,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
