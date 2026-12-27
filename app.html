@@ -13517,7 +13517,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=59", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=60", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13530,7 +13530,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=127", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=129", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21086,7 +21086,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=12", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
@@ -21149,7 +21149,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=65", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=66", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21159,9 +21159,11 @@ const handle = async (m, post) => {
     const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-animals.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the animals could not be loaded", error); return null; }) : null;
     // bin night: which of the bins out the front of the houses go out this week, from the council's calendar, and a card about it (Ash, 26 December 2026). The model asks as it's built
-    // Moorooka's go out to the kerb the night before, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs)
-    const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
+    // Moorooka's are at the kerb all of the day before and all of the day, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs). Inverloch's the same since 27 December 2026
+    // (?bins=out or ?bins=emptied in the address: as they are the day before, or after 8 am on the day, whatever day it is)
+    const binShow = (/[?&]bins=(out|emptied)(?![\w-])/.exec(location.search) || [])[1] || "";
+    const binning = inv ? import(new URL("inverloch-bins.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
     const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
@@ -21177,8 +21179,9 @@ const handle = async (m, post) => {
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
-      globalThis.anBinOut = binsAsset?.out() || null;  // (which bins are out this week. Without it they all are)
-      globalThis.anBinNight = binsAsset?.night?.() || null;  // (Moorooka's: which are at the kerb. Without it none are)
+      globalThis.anBinOut = binsAsset?.out(new Date(), binShow) || null;  // (which bins are out, and with their lids back. Without it they all are out)
+      globalThis.anBinNight = binsAsset?.night?.(new Date(), binShow) || null;  // (Moorooka's: which are at the kerb. Without it none are)
+      globalThis.anBinDraw = binsAsset?.draw || null;  // (a bin's shape, for both)
       townVanDress = wildAsset?.dress || null;  // (the logo on the wildlife van, before any van's made: townVanParts)
       // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
@@ -21193,6 +21196,7 @@ const handle = async (m, post) => {
       globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anHub = rodAsset?.PLACES?.hub || null;  // (and the path to where its front door used to be)
       globalThis.anOutline = rodAsset?.outline ? (x, z) => rodAsset.outline(x, z)?.map(v => v * 10) || null : null;  // (in tenths of a metre, as the model has its outlines: in metres the pub came out a tenth of its size and stood in the inlet, with nothing behind Ramsey Boulevard's shops)
        // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
+      globalThis.anFour = rodAsset?.PLACES?.four || null;  // (4 Williams Street and the shops it's on the back of: inverloch-four-williams.mjs)
       globalThis.anOwnRainbow = !!rodAsset?.PLACES?.rainbow;  // (and Rainbow Park's made-up playground and tables: inverloch-rainbow-park.mjs)
       globalThis.anOwnServo = globalThis.anOwnBowls = globalThis.anOwnJetty = globalThis.anOwnCoach = !!rodAsset;  // (and its made-up petrol station on the corner of Bayview Avenue: inverloch-bp.mjs has the real one)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
@@ -21426,7 +21430,7 @@ const handle = async (m, post) => {
             layout.install(T.pair.cur); T.reserveNetball = layout; return layout;
           } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
-        if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
+        if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T) } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
@@ -21874,7 +21878,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invInletEsplanade(T, m, BS.B.THREE);  // the Inlet Hotel, the vacant land at 16 The Esplanade, the V/Line stop
         if (inv && m.addParts) invCentreFootpaths(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsRow(T, m, BS.B.THREE);  // 2-4 Williams Street: The Local, Inver Convenience, Inver Accessories
-        if (inv && m.addParts) invWilliams4(T, m, BS.B.THREE);  // 4 Williams Street's cottage and its black fence
+        if (inv && m.addParts && !globalThis.anFour) invWilliams4(T, m, BS.B.THREE);  // 4 Williams Street's cottage and its black fence (for when inverloch-four-williams.mjs can't be loaded)
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
@@ -26460,8 +26464,9 @@ const handle = async (m, post) => {
       return c; };
     const corrug = (w, d, col) => { const c = document.createElement("canvas"); c.width = Math.round(w * 24); c.height = 64; const g = c.getContext("2d"); g.fillStyle = col; g.fillRect(0, 0, c.width, 64);
       for (let x = 0; x < c.width; x += 4) { g.fillStyle = x % 8 ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.14)"; g.fillRect(x, 0, 2, 64); } return c; };
+    const shady = list => list.map(p => ({ shade: 2, ...p }));  // (twice the sky's light, as Beaudesert Road's have: SHADE in moorooka-strip.mjs)
     for (const f of MOO_FRONTS) {
-      if (small < 1 && parts.length > 40) m.addParts(parts.splice(0));  // (on a phone they go a few at a time: each lot's sent to the graphics chip and let go of before the next is painted)
+      if (small < 1 && parts.length > 40) m.addParts(shady(parts.splice(0)));  // (on a phone they go a few at a time: each lot's sent to the graphics chip and let go of before the next is painted)
       f.wall ||= "#e9e6df";  // (a front without a wall colour stopped every shop after it: its glass's plinth shaded an undefined colour)
       // the front's own frame: x along it from the left as you face it, y up from the ground at the wall, o out from the wall
       const len = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), X = [f.n[1], -f.n[0]], left = (f.b[0] - f.a[0]) * X[0] + (f.b[1] - f.a[1]) * X[1] >= 0 ? f.a : f.b;
@@ -27237,7 +27242,7 @@ const handle = async (m, post) => {
     }
     parts.push({ positions: new Float32Array(P), normals: new Float32Array(Nn), colors: new Float32Array(Cc), matrix: I, color: [1, 1, 1], roughness: 0.7, doubleSide: true });
     try { const plates = details?.doorPart(doors, I); if (plates) parts.push(plates); } catch (e) { console.warn("Town model: the shops' hours couldn't go on their doors", e); }
-    m.addParts(parts.splice(0)); P.length = Nn.length = Cc.length = 0;  // (the lists they were gathered in: the vet's joke keeps hold of this function)
+    m.addParts(shady(parts.splice(0))); P.length = Nn.length = Cc.length = 0;  // (the lists they were gathered in: the vet's joke keeps hold of this function)
     return out;
   }
   // ---- 6 Beaudesert Road's street, from Ash's photos (Ash, 15 November 2026: "improve the model near 6 Beaudesert rd for
@@ -27289,10 +27294,13 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The plane has more to look at", "At the old airfield. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", 661, -2698, -0.905, -0.03],
+    ["4 Williams Street, the house and its fence", "From Rod's six photos. The white weatherboard house with its two gables, the stone-ended verandah (you can walk up onto it), the chimney and the pink hydrangeas. The black steel fence goes all the way round now: up on a low blue wall along Williams Street, round the corner and right along the front to The Inlet, then palings up the side. There's a footpath outside it where there was only grass, and the cream house with the green roof behind", -41.6, -300.6, -0.95, 0.03],
+    ["2 Williams Street's shops, and the ramp on the corner", "The long awning on its twelve posts, Inver Accessories' black windows with the gold stroke, and the stepped wall over them. They stop where the house's boards start. The footpath runs on past the power pole to a ramp with two pale panels, for the crossing", -50.9, -302.4, -0.79, 0.05],
     ["The Nest's front, square and off Rod's photos", "1A Williams Street. Its front runs square to its sides now, where it stood on an angle. There's a balcony at each end upstairs, behind the bands of timber. Downstairs it's set back in the middle, with a glass door across each corner, a step up with a rail, and a rack of clothes by Sunni Rae's, which is the right-hand shop. The other one's for lease", -39.1, -379.7, 1.411, 0.12],
     ["The loading zone by the bakery", "Yellow lines along the kerb from the bakery's tables to the middle of The Nest, then the angle parking, with the kerb's own signs at each end. The kerb comes in a little further along to leave room to walk", -44.4, -386.2, 2.5, -0.22],
     ["The carnival's printed banners, from Rod's photos", "Down the drive by the netball courts and behind the seats: pink and blue rays, the fair in black along the foot, the big yellow oval and FAMILY CARNIVAL in orange, on temporary fence with coloured feet. The operator's own logo is left off, so the oval says Inverloch. Look the other way from the courts for the second one", -207, -505.6, -0.85, 0.05],
     ["The carnival's gravel drive, round the oval", "It was a narrow tan track over grass. Now it's dark gravel from the oval's edge to the netball pavilion, from the football club round to the scout hall, as the aerial photo has it", -232, -498, -1.11, 0],
+    ["Bins out for two days, then in", "They're at the kerb all of Tuesday and all of Wednesday, bin day, and from 8 am on the Wednesday the lids hang back, as the truck leaves them. The other five days there are none out. To see it any day, put ?bins=emptied on the end of Inverloch's address. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["The picnic table on the bark is gone", "One stood by itself in here, in the bark between the trees east of the playground. There isn't one: Rod's photo of this spot has only the bark, the rocks and the trees. The long table is over by the information shelter, where it really stands", -88.6, -171.9, 2.3, -0.12],
     ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, over a picture taken from here, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -185.6, -348.4, -0.44, 0.03],
     ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
@@ -27392,7 +27400,6 @@ const handle = async (m, post) => {
     ["Wombats", "Three nosing about on the grass, in different spots each day. There's always one here, on the grass beside the surf club", -2405.4, 1029.4, 1.970, -0.12],
     ["The helicopter's behind The Hub", "On the grass by the footy oval. It was behind 11 Norman Road", -249, -484, 2.187, -0.03],
     ["The drone's out the front of The Hub", "On the lawn by the library, with its remote. It was on the driveway at 11 Norman Road", -187.8, -368.9, 0.499, -0.42],
-    ["Bin night: the right lids are out", "The bins out the front of 92 houses are the ones the council picks up next, off its own calendar: the green lid every week, with the red one week and the yellow the next. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["Beach Box Cafe, the real one", "6A Ramsey Boulevard. It was a grey box with a green verandah. Now it's the charcoal gable and covered deck, tables behind black screens on clay pavers, the gallery next door and the big gums. Walk in under the pergola and up on to the deck. The shops next door have their building behind them again, too", -111.9, -261.6, 1.874, 0.0],
     ["The inlet's real banks and channels", "The whole of Anderson Inlet redrawn from 42 satellite passes and the port's depth survey: the deep channel, the fan of sandbanks and the hole the dredge left, from Townsend Bluff. Slide the tide to cover them", 2250, -120, 2.088, -0.08],
     ["Birds on the spit", "Pelicans at the water's edge, terns, and stints that fly if you walk up to them. They follow the tide. Dune grass is behind you", 150, 694, 0.559, -0.08],
@@ -27996,10 +28003,12 @@ const handle = async (m, post) => {
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
     ["The plane has more to look at", "In Alexander Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", -246.9, 456.8, 2.237, -0.03],
+    ["Brighter shopfronts in the shade", "The shops under the awnings and on the shady side of Beaudesert Road were nearly as dark as the back of a house. They get twice the light in the shade now, so you can read the signs. What's in the sun looks the same", -115.3, -220.3, -0.976, 0.09],
     ["Yeronga Park's swimming pools", "This was all lawn. The 50 m pool's here now, with its eight lanes, and the 25 m one behind it under its blue shade, the children's pool, the sails, the brollies and the loungers. They're measured off the 2026 satellite view. Walk in: it's a paddle", -312.6, -1553.3, 0.939, -0.08],
     ["Toohey Forest's picnic grounds", "They were grey boxes. This is the notice board at Mayne Estate, as it is in Street View, with the dark roof beside it, then the white one with the barbecue. Over the hill there are three more shelters and the toilets", 1461, 213.5, 0.271, 0.04],
     ["Koala Park's rotunda", "Another grey box gone: the picnic shelter in the trees by the community garden, with its tables and tap. The brush turkey's mound is just over there", 262, -452, 0.862, 0.02],
     ["The playground in Yeronga Memorial Park", "Red rubber, swings, a small tower with a slide and something to rock on, by the path from School Road, with a pale roof over the seats and two more shelters in the trees behind. Its layout's from the air: no recent photo shows it from the ground, so the gear is plain", -283, -1501.5, 2.481, 0],
+    ["Bins out for two days, then in", "They're at the kerb all of the day before bin day and all of the day, and from 8 am on the day the lids hang back, as the truck leaves them. Monday and Tuesday by the railway, Thursday and Friday for nearly everyone else. To see it any day, tap a bin here, then Put the bins out, then Empty them, and turn round to look along Kingwell Street", 418.5, -96.9, -1.94, -0.14],
     ["Clifton Hill Peace Park's hut and sails", "The six-sided hut with its terracotta roof, the barbecue, and the green sail and the grey-blue one over the playground, in the park between Marjorie Street and Eric Crescent", 510, -1238, -2.498, 0.02],
     ["Kingz and Ranchhod Arcade, spelt right", "Kingz Barbershop's sign had an extra E and was brown. It's black, as the real one is, and its other sign hangs under the awning. Ranchhod Arcade had an extra N in its name tag, in Go to and in its link (the old link still works). Street View joins several photos, and it had doubled a letter in each", -115.3, -220.3, -0.976, 0.09],
     ["Moorooka Prime has a front page, so people can find it", "Google couldn't: it stops reading a page after 2 MB, so it never got past the loading screen, and the town was called 3D model of Moorooka. https://moorooka.prime3d.au/moorooka-prime/ is a quick page that says what this is, with 145 Moorooka streets you can type in and be standing in, the 13 things to do, the 20 places and their stories, and a poster to print. The poster's code opens it. Links you share say Moorooka Prime now, with this sign as their picture. Settings, Usage says how people found it", -209.6, -459.4, 1.401, 0.07],
@@ -28021,7 +28030,6 @@ const handle = async (m, post) => {
     ["The cruiser, across from the vet", "In a free bay of the chemist's car park: low, long and loud, and the easiest to ride", -174.6, -421.6, 1.603, -0.2],
     ["The trail bike, at the dirt track", "On the grass at the top of the track in Muriel Avenue Park, by the skate park. It turns the sharpest and gets its front wheel up the highest. Take it round", -1134, 915.6, -2.56, -0.2],
     ["What's on", "A calendar on a post at the five places with something coming up, from Hey Moorooka's own list: free classes, a family fun day, archery, tai chi. Tap this one at the community centre for the dates. They're first in Go to as well, and a layer in Sky view", -491, 84.3, -1.98, 0.02],
-    ["Bin night", "4,227 houses put their bins out the night before Council comes: Thursday for most of Moorooka, Monday for the streets by the railway, with the yellow or the green, whichever goes that week. Tap these to see when, then Put the bins out, and turn round to look along Kingwell Street", 418.5, -96.9, -1.94, -0.14],
     ["Houses off the footpath", "140 houses and sheds stood on the footpath or hard up against the kerb, a dozen of them out over the road. Their fronts are back behind the path now, and ten footpaths that stopped at a wall carry on past. Here, Sherley Street", -150, 111, -0.829, -0.06],
     ["A kerb right round the roundabouts", "All 13 had one round the island and none round the outside, so the grass ran straight into the road between one street and the next. It's there now, all the way round. Here, Goodwin Terrace and Homestead Street", 311, -232, -2.498, -0.18],
     ["Dead ends have a kerb round the end", "91 of them just stopped in the grass. Another 395 gaps along the way are filled too, so there's 6 km more kerb, low at each driveway like the rest, and the road's edge is trimmed to it. Here, the end of Timbury Street", -493, 703.5, -1.816, -0.2],
@@ -32139,6 +32147,7 @@ const handle = async (m, post) => {
     [-41.5,-416.75],[-42.25,-410.5],[-43.25,-404.25],[-31.25,-415.25],
     // Keep the four Williams crossovers north of High clear of the original roadside parking.
     [-31,-491.25],[-18.75,-502.5],[-15.75,-522.75],[-21.25,-557.25],
+    [-41.75,-302.25],  // on the corner's footpath, by the fence at 4 Williams Street
     [-608.499373,76.254422],  // 37 Venus Street driveway mouth
     [9.5,-624.25],[-146.75,-415.25],[-12.5,-638.75],[-7.25,-525.25],  // the four that stood on a footpath (23 December 2026: every car's outline tried against every path)
     // and 88 more (Ash, 15 December 2026: "Fix parked cars, don't park cars in middle of roads or near intersections"): every car on a
@@ -51197,7 +51206,7 @@ const handle = async (m, post) => {
     // a shopfront on the model's own wall: found by stepping in from the sign's spot until the model is solid there (or out, until
     // it isn't), then a verandah with its name on the front edge, glass in a frame and a door. One picture holds every name. FoodWorks and
     // Serious Surf Stuff have their own, above
-    { const OWN = globalThis.anOwnWilliams ? /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL|RAY WHITE INVERLOCH|GATHER & DEVOUR|INVY CAFE)$/ : /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow, and the rest of that street in inverloch-williams.mjs)
+    { const OWN = globalThis.anOwnWilliams ? /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL|RAY WHITE INVERLOCH|GATHER & DEVOUR|INVY CAFE|SUNNI RAE)$/ : /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow, and the rest of that street in inverloch-williams.mjs. Sunni Rae's old shop, in the middle of that row, had a verandah of its own under the row's)
        PAL = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"], ["#f4d21f", "#2b2e31"]];
       const solid = (x, z) => { const [X, Z] = block.at(x, z); return !!m.solidAt?.(X, Z); };
       // Inverloch Palace is listed at 2 A'Beckett: the grey wall between Inlet Fish & Chips (4) and Stockdale & Leggo (2A), which
@@ -61060,6 +61069,17 @@ const handle = async (m, post) => {
       [[-25.9,-341.85,.12],[-31.2,-342.55,.12],[-33.2,-342.8,.12],
         ...spread([-34.8,-343.02,.12],row(.03)),
         row(.055),row(.18),row(.46),row(.73),row(1.05)]);
+    // ...and on from there round the corner, past the low wall at 4 Williams Street, then along The Esplanade between its fence and the kerb (Rod's photos, 14 and 27 December 2026).
+    // It was lawn from the end of the shops
+    if (globalThis.anFour) {
+      // (the kerb is let down for the crossing just past the power pole. It's this one as far as the paving goes: the town's own stops wherever somebody has paved up to it)
+      const ramp = [[-44.2,-305.85,.252,.02],[-41.1,-305.85,.11]], off = [[-44.2,-303.7,.255,.02],[-41.42,-303.5,.11]];
+      front([[-43.92,-310.7,.265],[-44.2,-308.5,.262],[-44.2,-306.35,.254],ramp[0]],[row(1.05),[-40.74,-308.5,.11],[-41.03,-306.35,.11],ramp[1]]);
+      front([ramp[0],off[0]],[ramp[1],off[1]],[0xb7afa0],99);
+      front([off[0],[-44.2,-303.1,.256,.075],[-44.2,-301.1,.258,.075]],[off[1],[-42.05,-303,.12],[-41.52,-302.62,.12]]);
+      under([-43.78,-310.7,.345],row(1.05)); under([-44.06,-301.1,.33],[-41.52,-302.62,.12]);
+      pave([[[-44.06,-301.1,.333],[-41.52,-302.62,.12]],[[-42.3,-300.75,.13],[-40.35,-301.85,.12]],[[-40.64,-300.31,.13],[-39.26,-301.14,.12]],[[-34.45,-296.25,.13],[-33.66,-297.46,.12]],[[-28.6,-292.41,.13],[-27.81,-293.62,.12]],[[-22.75,-288.57,.13],[-21.95,-289.78,.12]],[[-16.9,-284.73,.13],[-16.1,-285.94,.12]],[[-11.04,-280.89,.13],[-10.25,-282.1,.12]],[[-5.19,-277.05,.13],[-4.4,-278.26,.12]],[[-2.35,-275.18,.13],[-1.55,-276.39,.12]],[[2.23,-272.04,.13],[3.09,-273.27,.12]]]);
+    }
     // The far side of High, both fronts of 14 to 16 Williams Street: out from the paving under its verandah (invWilliamsHighShops) to the
     // kerb. A path and a branch of it ran along here on bare ground, over the edge of that paving.
     front([[2.5,-449.8,.22,.06],[-9.5,-451.43,.22,.06],[-16.5,-452.38,.22,.04],
@@ -61218,6 +61238,7 @@ const handle = async (m, post) => {
     panel(-34.4,-359.42,.13);
     panel(-34.4,-347.68,.13);
     panel(-43.63,-413.83,-1.44);
+    if (globalThis.anFour) { panel(-42.3,-304.05,.05); panel(-43.33,-304.55,-.785); }  // (and off 4 Williams Street's corner)
 
     const common={doubleSide:true,roughness:.94,onGround:true,matrix:new THREE.Matrix4().elements};
     // Drawn as the model draws its streets: no shadow of their own on the ground beside them, and the same pull towards the camera
@@ -61250,8 +61271,9 @@ const handle = async (m, post) => {
   // (what OpenStreetMap had, cleared of the model's own building too)
   const INV_WIL_OSM = [[[-42.2, -312.4], [-38.0, -343.4], [-36.02, -343.13], [-40.22, -312.13]]];
   const INV_WIL_CLEAR = [...INV_WIL.tris, ...INV_WIL_OSM].map(t => t.map(([x, z]) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]));
+  // (since 27 December 2026 the shops as far as The Local, and the house on the end of them, are inverloch-four-williams.mjs's: `own`. The Local and the mural are still here)
   function invWilliamsRow(T, m, THREE) {
-    const E = INV_WIL, parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
+    const own = globalThis.anFour, SOUTH = INV_WIL.outline[7], E = own ? { outline: [INV_WIL.outline[0], INV_WIL.outline[1], [-27.03, -333.32], [-37.21, -334.33]] } : INV_WIL, parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
     const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
     const add = (b, geo, hex, x, y, z, ry = 0) => { const g = geo.index ? geo.toNonIndexed() : geo;
       M4.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0, "YXZ")), new THREE.Vector3(1, 1, 1)); N3.getNormalMatrix(M4); if (b.col) col.setHex(hex);
@@ -61295,9 +61317,9 @@ const handle = async (m, post) => {
       const cap = new THREE.ExtrudeGeometry(shape, { depth: .12, bevelEnabled: false }); cap.rotateX(-Math.PI / 2); add(plain, cap, 0xd9d6cf, 0, H, 0); }
     (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(E.outline);
     // the Williams Street front, t from its south end (0) to the north (31.3)
-    const W = line(E.outline[7], E.outline[0]);
-    W.put(plain, box(14, .9, .3), WHITE, 17, H + .45, .1); W.put(plain, box(14.2, .1, .36), 0xd9d6cf, 17, H + .92, .1);  // the stepped parapet's raised middle
-    W.put(plain, box(7.2, .62, .06), 0xe6dccb, 17.2, H - .2, .05); W.put(sign, plane(7, .6, 2), 0xffffff, 17.2, H - .2, .09);
+    const W = line(SOUTH, E.outline[0]);
+    if (!own) W.put(plain, box(14, .9, .3), WHITE, 17, H + .45, .1); if (!own) W.put(plain, box(14.2, .1, .36), 0xd9d6cf, 17, H + .92, .1);  // the stepped parapet's raised middle
+    if (!own) { W.put(plain, box(7.2, .62, .06), 0xe6dccb, 17.2, H - .2, .05); W.put(sign, plane(7, .6, 2), 0xffffff, 17.2, H - .2, .09); }
     // The shopfronts, built like the town centre's (Ash, 15 December 2026: "Shop windows for the local, and inver conv, follow normal
     // pattern"): a tiled riser under the glass, the town centre's pictures of what's inside (shelves of small things at Inver Convenience,
     // gifts and things hung up at Inver Accessories, a café's counter and tables at The Local), aluminium framing and mullions, a glazed
@@ -61322,14 +61344,16 @@ const handle = async (m, post) => {
       for (const e of [d0 - .04, d1 + .04]) W.put(plain, box(.08, 2.4, .08), ALU, e, 1.2, .23);  // (their backs 2 cm in front of the windows: they were on the same plane, and flickered)
       const gw = t1 - t0 - .4, gc = (t0 + t1) / 2;
       W.put(plain, box(gw, .08, .08), ALU, gc, 2.43, .23); W.put(plain, box(gw, .42, .05), 0x2b3a44, gc, 2.68, .15); W.put(plain, box(gw, .07, .08), ALU, gc, 2.9, .23); };
-    front(.2, 11.2, 8.9, [512, 0], 0);    // Inver Accessories
-    front(11.2, 22.4, 13.6, [0, 0], 1);   // Inver Convenience
+    if (!own) front(.2, 11.2, 8.9, [512, 0], 0);    // Inver Accessories
+    if (!own) front(11.2, 22.4, 13.6, [0, 0], 1);   // Inver Convenience
     front(23.5, 31.1, 27.6, [0, 256], 0); // The Local
-    for (const t of [.12, 11.2, 22.45, 23.45, 31.18]) W.put(plain, box(.3, 2.95, .2), TRIM, t, 1.47, .1);  // the pilasters
+    for (const t of own ? [23.45, 31.18] : [.12, 11.2, 22.45, 23.45, 31.18]) W.put(plain, box(.3, 2.95, .2), TRIM, t, 1.47, .1);  // the pilasters
     // the awning (south 22 m) on posts, its navy fascia and boards
+    if (!own) {
     W.put(plain, box(22.4, .14, 2.8), 0xdcdad3, 11.2, 3.05, 1.4); W.put(plain, box(22.4, .6, .12), 0x1d2a4a, 11.2, 3.3, 2.8);
     for (let t = .3; t <= 22.3; t += 3.7) W.put(plain, box(.1, 3.0, .1), 0x1d2a4a, t, 1.5, 2.65);
     W.put(sign, plane(5.2, .56, 0), 0xffffff, 16.8, 3.3, 2.87); W.put(sign, plane(5.6, .56, 1), 0xffffff, 5.6, 3.3, 2.87);
+    }
     // The Local, at the north end: its timber-trimmed door and its sign
     for (const e of [27.03, 28.17]) W.put(plain, box(.1, 2.45, .14), 0x6b4a32, e, 1.22, .26);
     W.put(sign, plane(2.6, .7, 3), 0xffffff, 26.6, 3.3, .05);
@@ -69573,7 +69597,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=eca84fb8").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=b0302bca").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
@@ -82775,7 +82799,7 @@ float anNoise(vec2 p) {
   }
   const TOWN_LEFT_ON = ["bsChatIn", "bsKeysX", "bsProtoBtn", "bsProtoInfo", "bsTownList", "bsTownMode", "bsTownFlood", "bsTownFloods", "bsTownRiseIn", "bsTownTideIn", "bsTownTideNow", "bsTideBtn", "bsNamesBtn", "bsTownAsk", "bsFloodWarn"];
   const TOWN_ASKED = ["anOwnStrip", "anOwnMedian", "anNoShelter", "anOwnPath", "anOwnKerb", "anOwnTree", "anOwnRing", "anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails", "anOwnGreen", "anDeck",
-    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut"];
+    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut", "anBinDraw"];
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
   // (If the model can't load, the weather's own scene of the place.) Moorooka's and Logan's show where that is your area;
