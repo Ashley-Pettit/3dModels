@@ -13,7 +13,8 @@ const dump = async n => { try { fs.writeFileSync(path.join(out, n + ".xml"), awa
 const find = async q => { try { const e = await S("POST", "/element", { using: "-ios predicate string", value: q }, 60000); return Object.values(e)[0]; } catch { return null; } };
 const BUNDLE = "io.github.ashleypettit.inverloch3d", simctl = (...a) => run("xcrun", ["simctl", ...a], { timeout: 120000, stdio: "pipe" });
 const url = h => { const [k, claim] = h.split("+"); return `${BASE}/lab/?h=${k}${claim ? "&claim=1" : ""}`; };
-const open = async h => { srv.drop(); events = [];
+const open = async h => { for (let go = 1; ; go++) try { return await openOnce(h); } catch (e) { if (go === 3) throw e; say("   again:", e.message); } };  // (the first page a slow Mac opens can stay blank)
+const openOnce = async h => { srv.drop(); events = [];
   if (mode === "safari") { for (let k = 0; k < 4; k++) try { run("xcrun", ["simctl", "openurl", UDID, url(h) + "&run=" + Date.now()], { timeout: 120000, stdio: "pipe" }); break; } catch { await sleep(5000); } }
   else if (mode === "native") { try { simctl("terminate", UDID, BUNDLE); } catch {} await sleep(1200); for (let k = 0; k < 4; k++) try { simctl("launch", UDID, BUNDLE); break; } catch { await sleep(5000); } }
   else { await S("POST", "/execute/sync", { script: "mobile: pressButton", args: [{ name: "home" }] }, 60000); await sleep(1500); let el = null;
