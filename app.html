@@ -13538,7 +13538,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=c7f1a668", "ground.webp?v=d5970eb6"], ground2k: "ground-2k.webp?v=cbc8bf5c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=e1c4becd", "ground.webp?v=d5970eb6"], ground2k: "ground-2k.webp?v=cbc8bf5c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -27339,6 +27339,7 @@ const handle = async (m, post) => {
     ["The hotel's side on Ramsey Boulevard", "A real roof with two dormers where it was flat, the sports bar's porch and its two signs, the street lamp and the garden bed. The islands in the road are thick with tussocks, as in life, with a keep left sign.", -70.6, -296.6, 0.625, 0.07],
     ["The shop next to the hotel", "It isn't a pizza shop any more. Rod's photo has it yellow and navy, with MAKE TODAY A FRYDAY! over the window. All four shops stand on the footpath again too: they were up to 46 cm over it since the road was levelled last night.", -89.1, -293.6, 1.32, 0.03],
     ["Escape Artist: caught flying, and you're in the police plane", "Get caught in a plane or the chopper and, once you've stopped spinning, you're in the police plane instead, right where you were. Caught in one on the ground, it's your police car. The one you were in goes home", -220.5, -651.36, 0.345, -0.08],
+    ["Ramsey Boulevard's nearly flat past Pensioners Point too", "The bank came down over the road here, so it climbed and dropped by as much as 18 in 100 and leant right over towards the beach. Now it's level from side to side and close to flat, all the way to Surf Parade. The house on the corner of Miller Terrace is out of the bank as well, with steps up to its front door", -608.7, 202.5, 1.685, -0.1],
     ["Motorbikes wheelie on Boost", "Get on any motorbike, get rolling and hold Boost: the front wheel comes up and stays up until you let go or it runs out. It used to be only as you set off. The yellow trail bike's goes the highest, and this red one's next", -224.3, -373.5, 1.071, -0.2],
     ["The police car asks: Escape Artist, or nah?", "Walk up to the police car here and get in. It asks if you want to play Escape Artist. Let's play (Y) opens the game, ready to start with three bots, and asks anyone else in town. Nah (N) and it's just a police car", -219.6, -650.9, 0.435, -0.12],
     ["No more chef, and no hats through the roof", "The pizza chef stays in Moorooka now, where he's from, so you're yourself again here. And whatever's on your head, a tall hat or a big hairdo, you sit low enough to fit under the roof of the car you're in. Your head used to come out of the golden car here, even without a hat", -229.2, -383.6, 2.766, -0.1],
@@ -73496,13 +73497,15 @@ float anNoise(vec2 p) {
     };
     const world = ([x, z]) => [origin[0] + x, origin[1] + z];
     const ground = point => model.groundAt(...world(point));
-    const datum = ground([0, 0]);
+    // Its floor's where the garage door meets its drive (it was the ground at the middle of the house, 1.3 m lower, and most of the door was in the bank). The lot falls away to the boulevard, so what's
+    // under the floor on that side is a plinth, and there are steps up to the front door. 28 December 2026, when the boulevard was levelled
+    const datum = Math.max(ground([0, 0]), ground([-3.71, -15.1]) - .1);
     const positions = [], colors = [];
     const paint = color => new THREE.Color(color).toArray();
     const wall = paint(0xd7d3c1), frame = paint(0xede7d5), trim = paint(0x41484b);
     const paleMetal = paint(0x8a9397), charcoal = paint(0x646b70), glass = paint(0x2d3b41);
     const washedOak = paint(0x887562), brush = paint(0x5c5348), brushCap = paint(0x827668);
-    const gravel = paint(0xb9ac91);
+    const gravel = paint(0xb9ac91), plinth = paint(0x96938a), step = paint(0xaaa59a);
     const recipes = {
       garage: [2.46, .72, paleMetal], 'rear-link': [2.77, .26, charcoal],
       'main-barrel': [3.82, 1.00, paleMetal], 'south-wing': [2.54, .48, paleMetal],
@@ -73535,7 +73538,9 @@ float anNoise(vec2 p) {
       const [eave, rise, color] = recipes[name];
       const [nw, ne, se, sw] = roof;
       const y = datum + eave;
-      ring(corners, (a, b) => edge(a, b, ground(a)-.055, ground(b)-.055, y, y, wall));
+      ring(corners, (a, b) => { const under = p => Math.min(ground(p)-.3, datum);
+        edge(a, b, under(a), under(b), datum, datum, plinth);
+        edge(a, b, datum, datum, y, y, wall); });
       grid.polygon(corners.map(world));
       const soffit = roof.map(p => at(p, y-.035));
       quad(...soffit, frame);
@@ -73581,6 +73586,14 @@ float anNoise(vec2 p) {
     }
     panel(front(mainA,mainB,.020),.667,.869,.13,2.34,washedOak);
     panel(front(mainA,mainB,.033),.709,.825,.33,2.19,glass);
+    // Up to the front door: a landing under the awning, then a step every 17 cm till they're down to the ground
+    { const spot = (t,push) => front(mainA,mainB,push)(t), S=.635, E=.9, tops=[[0,1.25,datum+.11]];
+      for (let y=datum-.06, out=1.25; tops.length<12 && y>ground(spot((S+E)/2,out+.15))+.03; y-=.17, out+=.3) tops.push([out,out+.3,y]);
+      tops.forEach(([near,far,y],i) => { const [a,b,c,d]=[spot(S,near),spot(E,near),spot(E,far),spot(S,far)], low=p=>Math.min(ground(p)-.3,y-.02), next=tops[i+1]?.[2];
+        quad(at(a,y),at(d,y),at(c,y),at(b,y),step);
+        edge(b,c,low(b),low(c),y,y,plinth); edge(d,a,low(d),low(a),y,y,plinth);
+        edge(c,d,next??low(c),next??low(d),y,y,plinth); });
+      const far=tops[tops.length-1][1]; if (tops.length>1) grid.polygon([spot(S,0),spot(E,0),spot(E,far),spot(S,far)].map(world)); }
     // The sheltered entry curves toward the garden rather than running to the curb.
     const wallLine = front(mainA,mainB,.016);
     const entryEdge = [[.60,.12],[.67,.64],[.75,.93],[.84,.84],[.93,.42],[.96,.10]];
