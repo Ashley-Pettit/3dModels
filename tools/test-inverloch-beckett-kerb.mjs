@@ -1,0 +1,46 @@
+// What's along the kerb in A'Beckett Street, in front of the pie shop, the agency and Benny's (town3d/inverloch-beckett-kerb.mjs), and the kerb itself (app.html): node --test tools/test-inverloch-beckett-kerb.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
+import * as M from "../town3d/inverloch-beckett-kerb.mjs?v=1";
+import { ROW, BENNY } from "../town3d/inverloch-beckett-south.mjs?v=1";
+import { line } from "../town3d/inverloch-kit.mjs?v=12";
+import { fights } from "./flicker/planes.mjs";
+const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-beckett-kerb.mjs"), say = p => (p || []).map(v => v.toFixed(1)).join(", ");
+const LEND = { lend: ["ripple", "gladeBush", "anglingShore", "arcade"] }, HERE = ["beckettSouth", "beckettKerb"], BOTH = [false, true].map(small => ({ small, ...place(HERE, { small, ...LEND }) })), on = small => small ? " on a phone" : "", least = (room, l) => along(l, .1).reduce((m, p) => { const r = room(...p); return r < m[0] ? [r, p] : m; }, [9, null]);
+const { at, KERB, BEDS, TABLES, BOLLARDS, BOX, WIFI, PHONE, ZONE, WAY } = M, F = line(...ROW), B = line(...BENNY);
+// (a spot, as the street's own measure has it: metres east along the middle, and south of it)
+const from = (x, z) => { let s = x / 1.0013 + 196.5, m = 9; for (let i = 0; i < 40; i++) { const p = at(s, m), q = at(s + .1, m), r = at(s, m + .1), a = [(q[0] - p[0]) * 10, (q[1] - p[1]) * 10], b = [(r[0] - p[0]) * 10, (r[1] - p[1]) * 10], d = a[0] * b[1] - a[1] * b[0], e = [x - p[0], z - p[1]]; s += (e[0] * b[1] - e[1] * b[0]) / d; m += (a[0] * e[1] - a[1] * e[0]) / d; } return [s, m]; };
+
+test("it builds whole and light with the shops behind it, and no two surfaces are in the same spot at any graphics level", () => {
+  for (const { parts } of [...BOTH, place(HERE, { land: LANDS.Medium, ...LEND })]) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []); }
+  const a = place(["beckettKerb"], LEND).made.triangles, b = place(["beckettKerb"], { small: true, ...LEND }).made.triangles; assert.ok(a < 2300, `${a} triangles`); assert.ok(b < a, `${b} on a phone`); });
+
+test("the kerb is where this has it, and where the street's bays, lamps and paving go by", () => {
+  const row = new Function("abWestEase", "abWest", "return " + app.match(/const abRowIn = (s => [^\n]+?);\n/)[1])(t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, { to: +app.match(/const abWest = \{ from: -60, shops: -47, to: ([\d.]+) \}/)[1] });
+  for (let s = -32; s < M.END; s += .5) assert.ok(Math.abs(10 - row(s) - KERB(s)) < 1e-9, `${s}: ${10 - row(s)}, not ${KERB(s)}`); assert.equal(row(M.END + .1), 0); assert.equal(row(-34), 0);
+  assert.match(app, /southKerb = s => Math\.min\(abWestKerb\(s\), 10 - abRowIn\(s\)\)/); assert.match(app, /const southIn = abSouthIn = x => x < abWest\.to \? 10 - Math\.min\(abWestKerb\(x\), 10 - abRowIn\(x\)\)/); assert.match(app, /streetAt\(st, 10\.2 - abSouthIn\(st\)\)/); assert.match(app, /const st = ax \+ ux \* s, row = sd \* ux > 0 && st > -33 && st < abWest\.to/);
+  // (the three bays that went keep their places in the list, so nobody's parked car changed)
+  assert.match(app, /else if \(x > 9\.9 && x < abWest\.to\) \{[^\n]*\n[^\n]*bays\.push\(\{ gone: true \}\); continue;/); assert.match(app, /if \(bay\.gone\) \{ if \(\(i \* 7 \+ 3\) % 10 < 6\) W\.invParkedGone = \+\+gone; \}/); });
+
+test("the verandahs' posts stand on the footpath, not in the parking bays", () => {
+  for (const u of [.22, 5.33, 10.34, 15.1, 15.55, 20.54, 25.52, 30.83]) { const [s, m] = from(...F.at(u, 3.18)); assert.ok(m > KERB(s) + .3, `the post ${u} m along is ${(m - KERB(s)).toFixed(2)} m behind the kerb`); }
+  for (const [u, o] of [[1.15, 3.8], [27.6, 3.65]]) { const [s, m] = from(...F.at(u, o)); assert.ok(m > KERB(s) + .05, `the bins ${u} m along are out in the road`); } });
+
+test("you can walk past it all, sit down at a table, post a letter, and go through the beds to the road at the brick path", () => {
+  const WAYS = { "along the footpath": [at(36, 11.2), at(33, 11.1), at(27, 11.1), at(20, 11), at(14, 11), at(9, 11.2)], "to the road": [at(19.05, 11), at(19.05, 6.2)], "to the post box": [at(27.1, 11), at(27.1, 10.1)], "to the phone": [at(26.1, 11), at(26.1, 10.4)], "between the tables": [at(19.3, 10.6), at(19.3, 8.9)], "from the crossing": [at(40.3, 6), at(40.3, 11)] };
+  for (const { small, room } of BOTH) for (const [n, l] of Object.entries(WAYS)) { const [r, p] = least(room, l); assert.ok(r > .4, `${n}: ${r.toFixed(2)} m at ${say(p)}${on(small)}`); }
+  for (const { room } of BOTH) for (const p of [...TABLES, ...BOLLARDS, BOX, WIFI, PHONE, ZONE, [29, 7.9], [24, 7.9], [15.4, 7.9]]) assert.equal(room(...at(...p)), 0, say(p)); });
+
+test("the beds are behind the kerb, clear of the brick path and the shops", () => {
+  for (const R of BEDS) for (const [x, z] of R) { const [s, m] = from(x, z); assert.ok(m > KERB(s) + .2 && m < 8.8, `${say([s, m])}`); assert.ok(s < WAY[0] + .01 || s > WAY[1] - .01); assert.ok(toLine([B.at(0), B.at(B.L)], x, z) > 3); }
+  for (const p of [...TABLES, BOX, WIFI, PHONE]) assert.ok(!BEDS.some(R => inside(R, ...at(...p))), say(p)); });
+
+test("the town's walkers go past the tables", () => {
+  const lines = JSON.parse(text("town3d/inverloch-walks.json")).lines.map(([, , x, z, ...d]) => { const p = [[x / 10, z / 10]]; for (let i = 0; i < d.length; i += 2) { x += d[i]; z += d[i + 1]; p.push([x / 10, z / 10]); } return p; }), near = lines.flatMap(l => along(l, .2)).filter(([x, z]) => x < -158 && x > -218 && z < -336 && z > -348); assert.ok(near.length > 200, `${near.length}`);
+  for (const { small, room } of BOTH) for (const p of near) assert.ok(room(...p) > .3, `${room(...p).toFixed(2)} m at ${say(p)}${on(small)}`); for (const p of near) assert.ok(!M.noPeople(...p), say(p)); for (const p of [TABLES[1], BOX, [24, 7.9]]) assert.ok(M.noPeople(...at(...p)), say(p)); });
+
+test("the guesses are owned up to, and New to check looks at it", () => {
+  assert.match(SRC, /Guesses:/); assert.match(SRC, /Left out:/); assert.ok(!/@|www\.|https?:|Telstra/i.test(SRC));
+  const N = app.slice(app.indexOf("  const INV_NEW = [")), mine = [...N.slice(0, N.indexOf("\n  ];")).matchAll(/\["([^"]*)", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/g)].slice(0, 6).filter(q => +q[2] > -225 && +q[2] < -150 && +q[3] < -335 && +q[3] > -362); assert.ok(mine.length >= 2, `${mine.length}`); for (const q of mine) for (const { room } of BOTH) assert.ok(room(+q[2], +q[3]) > .35, `${q[1]}: you'd be stood in something`); });

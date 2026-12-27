@@ -9167,4 +9167,22 @@ Rod walked the street on 14 December and took one photo square on to each shop, 
 
 **Guesses.** What's inside each window past the first metre or two, the backs of the row and of number 23, the roofs no photo sees over, and how deep the dentist's is.
 **Left out:** everybody in the photos, prices, phone numbers and web addresses on the glass, the pie shop's chef and Teepees' own tent (plain ones stand in for both), and what the shops' posters say.
-**Not done yet:** in front of the agency and Benny's the kerb comes out about 3 m, with garden beds, a brick path, tables and four flagpoles. The town still has parking there.
+What's along the kerb in front of it is the next section.
+
+## Inverloch: the kerb along A'Beckett Street's south side, and what's on it (28 December 2026)
+
+The street's own kerb was 2.4 m out from the shops between Mookah and the massage shop, so their verandahs' posts stood in the parking bays, and there was parking right up to the footpath in front of Benny's and the agency. In life the footpath's about 4 m wide, and in front of
+those two the kerb comes out into the street, with garden beds along it.
+
+- **The kerb** is the town centre's (`app.html`). `abRowIn(s)` is how far it comes out from its old line, 10 m from the middle of the street, by station (metres east along that middle line): 1.6 m along the row, easing to 3.3 m in front of Benny's and the agency, up to the
+  crossing's own garden bed at 33.6. The footpath, the parking bays and their cars, the white line and the lamps all go by it (`abSouthIn`), so change it there and they follow. `KERB` in `inverloch-beckett-kerb.mjs` is the same sum, and a test holds the two together.
+- **Three bays went.** They keep their places in the list (`gone`), because a parked car's colour and kind go by its place, and every car after them would have changed.
+- **What stands on it** is `inverloch-beckett-kerb.mjs` (`beckettKerb`, on Rod's list), in the street's own measure: `at(s, m)` is `s` metres east along the middle and `m` metres south of it. Two beds with a brick path between them, four tables with benches (the pie shop's was in
+  `inverloch-beckett-south.mjs`, further along than it is), four bollards, the post box, the free wifi sign, the phone and the loading zone's sign. You can't walk through the beds, but for the brick path and the pit's lid.
+- **How far along** each thing is comes from the photos, lined up with each other. **How far out** is off the state's aerial: from a photo at eye height, half a degree out puts the kerb 5 m wrong.
+- **The banners** on the flagpoles were plain navy. They're in the colours of the summer ones in the photos, turn about, and two of the poles by the crossing are now four in front of the agency, as in life.
+- About 1,800 triangles, 1,500 on a phone, and no more draws. The list is at 669,200 (537,100 on a phone) of its 680,000. No listener, timer or fetch, and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-beckett-kerb.mjs`.
+
+**Guesses.** How deep the beds are, what grows in each, and which way the phone faces.
+**Left out:** everybody at the tables, the red umbrella in the arcade's mouth, the phone company's name, the shire's pictures and words on the banners, and the bike lane's paint.
