@@ -2,7 +2,7 @@
 // page is 4.5 MB of game, and Google reads the first 2 MB of a page, so all it ever saw was the loading screen. This is a small one, in plain words, with a way in to the town from every line of it.
 //   node tools/moorooka/front_page.mjs            writes local/moo/front/page.html, which build.py puts at /moorooka-prime/
 // Nothing on it is written twice: the things to do and the places are the signs' (town3d/moorooka-prime-menu.mjs, moorooka-landmarks.mjs), where you stand is theirs too, and the streets are
-// local/moo/streets.json (street_spots.cjs). Run it after changing any of those (its test says when). Its pictures: front_pictures.cjs. Its poster: front_poster.cjs.
+// local/moo/streets.json (street_spots.cjs). Run it after changing any of those (its test says when). Its pictures: front_pictures.cjs. Its poster: tools/front_poster.cjs.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
