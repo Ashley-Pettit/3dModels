@@ -17815,7 +17815,7 @@ const handle = async (m, post) => {
       tenants: { lines: ["Ethiopian Village", "Culture Cuts Barber", "Mitchells Solicitors", "Amal Express"], c: ["#f4f1ea", "#2a2a2a"], x: 16.95, o: 0.8, w: 1.5 } },
     { kind: "strip", addr: "201 Beaudesert Road", a: [-97.6, -165.7], b: [-108.0, -182.3], n: [0.8474, -0.5309], kerb: 2.21, across: 13.21, eave: 50.6, wall: "#8f8678", awning: "#3a3a3a", arcadeRoof: 52.6,
       shops: [{ n: "Afro Restaurant", display: "dining", w: 6, c: ["#ffffff", "#1a1a1a"], stripe: ["#1f8a3b", "#f2c230", "#d42a2a"], what: "African restaurant", jump: true },
-        { n: "Rannchhod Arcade", sub: "Made in Africa \u00b7 Arhibu \u00b7 Eliza", w: 7, c: ["#141414", "#ffffff"], arcade: true, checks: true, rearTenant: "Made in Africa", what: "Arcade, with Made in Africa and Arhibu (Ethiopian) and Eliza (Eritrean) restaurants, the barbers K:B and Dufanda, and Anina Dubai", jump: true }, { n: "David Stephensen Optometrist", display: "eyewear", w: 6.6, c: ["#efe9d6", "#2e5d46"], what: "Optometrist", jump: true }],
+        { n: "Ranchhod Arcade", sub: "Made in Africa \u00b7 Arhibu \u00b7 Eliza", w: 7, c: ["#141414", "#ffffff"], arcade: true, checks: true, rearTenant: "Made in Africa", what: "Arcade, with Made in Africa and Arhibu (Ethiopian) and Eliza (Eritrean) restaurants, the barbers K:B and Dufanda, and Anina Dubai", jump: true }, { n: "David Stephensen Optometrist", display: "eyewear", w: 6.6, c: ["#efe9d6", "#2e5d46"], what: "Optometrist", jump: true }],
       tenants: { lines: ["Arhibu", "Eliza Eritrean", "Made in Africa", "Fathia Hair Studio", "Sulafa Beauty", "Seamstress & Tailor", "Juba Express", "Dahabshiil", "K:B Barbershop", "Dufanda Barber"], c: ["#141414", "#ffffff"], x: 7.4, o: 0.75, y: 0.3, lh: 0.195, w: 1.5 } },
     { kind: "strip", addr: "204 Beaudesert Road", shadePanels: true, a: [-73.8, -173.8], b: [-60.9, -151.3], n: [-0.8675, 0.4974], kerb: 1.22, across: 13.42, eave: 51.5, wall: "#e9e7e2", awning: "#2b2b2b",
       // (upstairs from Baba Burger along: cream render, a round bay with three slot windows at its end, white canvas hoods over a row of
@@ -18683,7 +18683,7 @@ const handle = async (m, post) => {
     { at: [-92.6, -243.68], kind: 2, flat: true, wall: [228, 216, 192] },    // 180 (Big Boss Pizzas, Kingz): cream render, two storeys
     { at: [-75.41, -218.78], kind: 2, hip: true, noShop: true, wall: [234, 233, 228] },    // Rooka Acai's corner (Mayfield Road): off-white under a low hipped roof (noShop: its front is drawn in MOO_FRONTS, and the model's own red awning showed through the new one)
     { at: [-131.77, -177.47], kind: 2, flat: true, wall: [238, 236, 230] },  // 193 (Roo Kitchen): white, a curved verandah
-    { at: [-122.05, -162.03], kind: 2, noShop: true, flat: true, wall: [130, 118, 104], eave: 52.6, ridge: 52.8 },  // 201 (Rannchhod Arcade): brown-grey brick, two storeys (eave raised to two storeys, as in Street View)
+    { at: [-122.05, -162.03], kind: 2, noShop: true, flat: true, wall: [130, 118, 104], eave: 52.6, ridge: 52.8 },  // 201 (Ranchhod Arcade): brown-grey brick, two storeys (eave raised to two storeys, as in Street View)
     { at: [-115.58, -143.52], kind: 2, flat: true, wall: [232, 226, 210] },  // 205 (Dinder Giftware): cream
     { at: [-180.8, -489.8], wall: [236, 233, 224] },                         // 102 (Macro Tax): a white Queenslander
     { at: [-235.32, -517.58], wall: [169, 177, 185], roof: [62, 68, 76], noShop: true, shift: [-6.89, 1.24] },
@@ -19464,7 +19464,7 @@ const handle = async (m, post) => {
         : /grocer|supermarket|butcher|store|op shop|tobacco|gift|pharmacy|chemist|market|bottle|biltong/.test(t) || s.post ? "shop"
         : /restaurant|cafe|café|pizza|burger|kebab|takeaway|dim sim|bakery|bakeries|sushi|fish|kitchen|coffee|acai|injera|cakes|food/.test(t) ? "food"
         : /solicitor|lawyer|tax|accountant|bank|optometr|chiro|physio|dental|medical|doctor|office|real estate/.test(t) ? "office" : "plain"; };
-    // Rannchhod Arcade seen from the footpath. Project the passage into its existing shop canvas.
+    // Ranchhod Arcade seen from the footpath. Project the passage into its existing shop canvas.
     // The glazing rhythm, colours and apparent depth are inferred. The atrium and shops are inside the block.
     const arcadePassage = (g, left, right, Y, scale, shop) => {
       g.save();
@@ -19482,7 +19482,7 @@ const handle = async (m, post) => {
       };
       if (shop.mallPassage) {
         // Moorooka Mall, October 2024: white entrance piers, a dark straight passage and a chequered floor.
-        // Keep its back wall enclosed. The circular atrium belongs to Rannchhod Arcade.
+        // Keep its back wall enclosed. The circular atrium belongs to Ranchhod Arcade.
         g.fillStyle = "#332f2d"; g.fillRect(0, 0, 1, 1);
         face("#77766e", [[0,0],[1,0],project(1,0,4),project(0,0,4)]);
         for (let row = 0; row < 12; row++) for (let col = 0; col < 6; col++) {
@@ -19719,7 +19719,7 @@ const handle = async (m, post) => {
           for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? "#e8e6e0" : "#1b1b1b"; g.fillRect((x0 + 0.3 + i * (x1 - x0 - 0.6) / 12) * S, Y(0.28), (x1 - x0 - 0.6) / 12 * S, 0.28 * S); }
           g.fillStyle = "rgba(255,236,200,0.75)"; for (let lx = x0 + 0.8; lx < x1 - 0.5; lx += 1.1) R(lx - 0.15, lx + 0.15, 2.38, 2.44);  // lights down the arcade
           if (s.rearTenant) arcadePassage(g, x0 + 0.3, x1 - 0.3, Y, S, s);
-          if (s.checks) for (const px of [x0, x1 - 0.3]) for (let k = 0, yy = 0.3; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); } }  // (Rannchhod Arcade's black and white pillars)
+          if (s.checks) for (const px of [x0, x1 - 0.3]) for (let k = 0, yy = 0.3; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); } }  // (Ranchhod Arcade's black and white pillars)
         else { const kind = shopKind(s), dx = x0 + W * (s.post ? 0.5 : 0.62) - 0.5, free = (a, b) => b < dx - 0.08 || a > dx + 1.08;  // the door: 1 m wide
           g.fillStyle = { food: "#3a2e24", hair: "#2c3034", shop: "#2b3034", office: "#2c343b", wash: "#2e3438", plain: "#1f3340" }[kind]; R(x0, x1, 0.45, 2.5); R(dx, dx + 1, 0, 0.45);
           const lt = { food: "255,206,140", hair: "225,232,238", shop: "236,240,244", office: "205,215,225", wash: "220,232,240", plain: "160,200,220" }[kind];

@@ -72,13 +72,35 @@ def check_moorooka_prime(site):
         found = site / "moorooka-prime" / asset
         if not (found / "index.html" if asset.endswith("/") else found).is_file():
             raise SystemExit(f"The front page links to {asset}, which isn't there")
-    listed = re.findall(r"<loc>([^<]+)</loc>", (site / "sitemap.xml").read_text(encoding="utf-8"))
-    if listed != [home, f"{home}moorooka-prime/"] or f"Sitemap: {home}sitemap.xml" not in (site / "robots.txt").read_text(encoding="utf-8") or "Disallow: /" in (site / "robots.txt").read_text(encoding="utf-8"):
+    listed, robots = re.findall(r"<loc>([^<]+)</loc>", (site / "sitemap.xml").read_text(encoding="utf-8")), (site / "robots.txt").read_text(encoding="utf-8")
+    if listed != [home, f"{home}moorooka-prime/", INVERLOCH] or any(f"Sitemap: {h}sitemap.xml\n" not in robots for h in (home, INVERLOCH)) or "Disallow: /" in robots:
         raise SystemExit("robots.txt or sitemap.xml isn't right")
     for poster in ("moorooka-prime/moorooka-prime-poster.pdf", "inverloch-prime/inverloch-prime-poster.pdf"):
         if not (site / poster).is_file() or (site / poster).read_bytes()[:4] != b"%PDF":
             raise SystemExit(f"{poster} isn't there to print")
     print("Moorooka Prime can be found: its name, address, front page and sitemap verified")
+
+
+INVERLOCH = "https://inverloch.prime3d.au/"
+
+
+def check_inverloch_prime(site):
+    """Every page of Inverloch's that Google or a shared link looks at goes by Inverloch Prime and its own address, with a picture that's there (27 December 2026: they said Coastline News, on github.io)."""
+    places = json.loads((Path(__file__).resolve().parent.parent / "local" / "inv" / "places.json").read_text(encoding="utf-8"))["places"]
+    pages = {"inverloch": "", "inverloch/explore": "", **{f"inverloch/{kind}": f"inverloch/{kind}/" for kind in ("rex", "3d", "join", "view", "race", "help")}, **{p["slug"]: f"{p['slug']}/" for p in places}}
+    for route, address in pages.items():
+        head = (site / route / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
+        said, home = dict(re.findall(r'<meta property="og:(site_name|url|image)" content="([^"]*)"', head)), re.findall(r'<link rel="canonical" href="([^"]*)"', head)
+        if said.get("site_name") != "Inverloch Prime" or said.get("url") != INVERLOCH + address or any(h != INVERLOCH + address for h in home):
+            raise SystemExit(f"/{route}/ doesn't go by Inverloch Prime and {INVERLOCH}{address}: {said} {home}")
+        card = said.get("image", "")
+        if not card.startswith(INVERLOCH) or not (site / card[len(INVERLOCH):].split("?")[0]).is_file() or f'name="twitter:image" content="{card}"' not in head:
+            raise SystemExit(f"/{route}/ has no picture for a shared link: {card}")
+        if not address:  # (what Google lists)
+            about = re.findall(r'<script type="application/ld\+json">(.*?)</script>', head, re.S)
+            if "<title>Inverloch Prime: " not in head or "noindex" in head or len(home) != 1 or len(about) != 1 or {(q["name"], q["url"]) for q in json.loads(about[0])["@graph"]} != {("Inverloch Prime", INVERLOCH)}:
+                raise SystemExit(f"/{route}/ doesn't tell Google what it is")
+    print(f"Inverloch Prime can be found: its name, address and picture verified on {len(pages)} pages")
 
 
 def check_version_numbers(site):
@@ -107,4 +129,5 @@ if __name__ == "__main__":
     check(site, sys.argv[2])
     check_weather_scene_routes(site)
     check_moorooka_prime(site)
+    check_inverloch_prime(site)
     check_version_numbers(site)
