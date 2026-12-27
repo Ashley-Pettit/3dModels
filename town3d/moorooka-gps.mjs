@@ -15,9 +15,9 @@
 export const GROUPS = ["Parks and playgrounds", "Sport", "Schools and community", "Help and services", "Getting around"];
 
 // The popular places, first in the list and in this order: the ones with no group below, and shops by the name the GPS has for them, which stay where MOO_FRONTS in app.html has them
-export const POPULAR = ["Woolworths", "BWS Moorooka Square", "The Moorooka Prime signs", "Moorvale shops", "Moorooka Square", "The Willow Hotel", "Rannchhod Arcade", "Magic Mile"];
+export const POPULAR = ["Woolworths", "BWS Moorooka Square", "The Moorooka Prime signs", "Moorvale shops", "Moorooka Square", "The Willow Hotel", "Ranchhod Arcade", "Magic Mile"];
 // what else to find those shops by
-export const WORDS = { "Woolworths": "woolies supermarket groceries food", "BWS Moorooka Square": "bottle shop bottlo beer wine liquor", "The Willow Hotel": "pub beer bar", "Rannchhod Arcade": "ranchhod little africa african" };
+export const WORDS = { "Woolworths": "woolies supermarket groceries food", "BWS Moorooka Square": "bottle shop bottlo beer wine liquor", "The Willow Hotel": "pub beer bar", "Ranchhod Arcade": "rannchhod little africa african" };
 export const SAME = [];
 
 const PARK = GROUPS[0], SPORT = GROUPS[1], COMM = GROUPS[2], HELP = GROUPS[3], ROUND = GROUPS[4];

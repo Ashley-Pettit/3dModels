@@ -21082,11 +21082,11 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=28" : "moorooka-shops.mjs?v=23", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=28" : "moorooka-shops.mjs?v=24", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
@@ -21126,7 +21126,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=12" : "moorooka-gps.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=12" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -23926,7 +23926,7 @@ const handle = async (m, post) => {
       tenants: { lines: ["Ethiopian Village", "Culture Cuts Barber", "Mitchells Solicitors", "Amal Express"], c: ["#f4f1ea", "#2a2a2a"], x: 16.95, o: 0.8, w: 1.5 } },
     { kind: "strip", addr: "201 Beaudesert Road", a: [-97.6, -165.7], b: [-108.0, -182.3], n: [0.8474, -0.5309], kerb: 2.21, across: 13.21, eave: 50.6, wall: "#8f8678", awning: "#3a3a3a", arcadeRoof: 52.6,
       shops: [{ n: "Afro Restaurant", display: "dining", w: 6, c: ["#ffffff", "#1a1a1a"], stripe: ["#1f8a3b", "#f2c230", "#d42a2a"], what: "African restaurant", jump: true },
-        { n: "Rannchhod Arcade", sub: "Made in Africa \u00b7 Arhibu \u00b7 Eliza", w: 7, c: ["#141414", "#ffffff"], arcade: true, checks: true, rearTenant: "Made in Africa", what: "Arcade, with Made in Africa and Arhibu (Ethiopian) and Eliza (Eritrean) restaurants, the barbers K:B and Dufanda, Anina Dubai and Moorvale Pharmacy", jump: true }, { n: "David Stephensen Optometrist", display: "eyewear", w: 6.6, c: ["#efe9d6", "#2e5d46"], what: "Optometrist", jump: true }],
+        { n: "Ranchhod Arcade", sub: "Made in Africa \u00b7 Arhibu \u00b7 Eliza", w: 7, c: ["#141414", "#ffffff"], arcade: true, checks: true, rearTenant: "Made in Africa", what: "Arcade, with Made in Africa and Arhibu (Ethiopian) and Eliza (Eritrean) restaurants, the barbers K:B and Dufanda, Anina Dubai and Moorvale Pharmacy", jump: true }, { n: "David Stephensen Optometrist", display: "eyewear", w: 6.6, c: ["#efe9d6", "#2e5d46"], what: "Optometrist", jump: true }],
       tenants: { lines: ["Arhibu", "Eliza Eritrean", "Made in Africa", "Moorvale Pharmacy", "Fathia Hair Studio", "Sulafa Beauty", "Seamstress & Tailor", "Juba Express", "Dahabshiil", "K:B Barbershop", "Dufanda Barber"], c: ["#141414", "#ffffff"], x: 7.4, o: 0.75, y: 0.3, lh: 0.18, w: 1.5 } },
     { kind: "strip", addr: "204 Beaudesert Road", shadePanels: true, a: [-73.8, -173.8], b: [-60.9, -151.3], n: [-0.8675, 0.4974], kerb: 1.22, across: 13.42, eave: 51.5, wall: "#e9e7e2", awning: "#2b2b2b",
       // (upstairs from Baba Burger along: cream render, a round bay with three slot windows at its end, white canvas hoods over a row of
@@ -24927,7 +24927,7 @@ const handle = async (m, post) => {
     { at: [-92.6, -243.68], kind: 2, flat: true, wall: [228, 216, 192] },    // 180 (Big Boss Pizzas, Kingz): cream render, two storeys
     { at: [-75.41, -218.78], kind: 2, hip: true, noShop: true, wall: [234, 233, 228] },    // Rooka Acai's corner (Mayfield Road): off-white under a low hipped roof (noShop: its front is drawn in MOO_FRONTS, and the model's own red awning showed through the new one)
     { at: [-131.77, -177.47], kind: 2, flat: true, wall: [238, 236, 230] },  // 193 (Roo Kitchen): white, a curved verandah
-    { at: [-122.05, -162.03], kind: 2, noShop: true, flat: true, wall: [130, 118, 104], eave: 52.6, ridge: 52.8 },  // 201 (Rannchhod Arcade): brown-grey brick, two storeys (eave raised to two storeys, as in Street View)
+    { at: [-122.05, -162.03], kind: 2, noShop: true, flat: true, wall: [130, 118, 104], eave: 52.6, ridge: 52.8 },  // 201 (Ranchhod Arcade): brown-grey brick, two storeys (eave raised to two storeys, as in Street View)
     { at: [-115.58, -143.52], kind: 2, flat: true, wall: [232, 226, 210] },  // 205 (Dinder Giftware): cream
     { at: [-180.8, -489.8], wall: [236, 233, 224] },                         // 102 (Macro Tax): a white Queenslander
     { at: [-235.32, -517.58], wall: [169, 177, 185], roof: [62, 68, 76], noShop: true, shift: [-6.89, 1.24] },
@@ -26138,7 +26138,7 @@ const handle = async (m, post) => {
         : /grocer|supermarket|butcher|store|op shop|tobacco|gift|pharmacy|chemist|market|bottle|biltong/.test(t) || s.post ? "shop"
         : /restaurant|cafe|café|pizza|burger|kebab|takeaway|dim sim|bakery|bakeries|sushi|fish|kitchen|coffee|acai|injera|cakes|food/.test(t) ? "food"
         : /solicitor|lawyer|tax|accountant|bank|optometr|chiro|physio|dental|medical|doctor|office|real estate/.test(t) ? "office" : "plain"; };
-    // Rannchhod Arcade seen from the footpath. Project the passage into its existing shop canvas.
+    // Ranchhod Arcade seen from the footpath. Project the passage into its existing shop canvas.
     // The glazing rhythm, colours and apparent depth are inferred. The atrium and shops are inside the block.
     const arcadePassage = (g, left, right, Y, scale, shop) => {
       g.save();
@@ -26156,7 +26156,7 @@ const handle = async (m, post) => {
       };
       if (shop.mallPassage) {
         // Moorooka Mall, October 2024: white entrance piers, a dark straight passage and a chequered floor.
-        // Keep its back wall enclosed. The circular atrium belongs to Rannchhod Arcade.
+        // Keep its back wall enclosed. The circular atrium belongs to Ranchhod Arcade.
         g.fillStyle = "#332f2d"; g.fillRect(0, 0, 1, 1);
         face("#77766e", [[0,0],[1,0],project(1,0,4),project(0,0,4)]);
         for (let row = 0; row < 12; row++) for (let col = 0; col < 6; col++) {
@@ -26392,7 +26392,7 @@ const handle = async (m, post) => {
           for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? "#e8e6e0" : "#1b1b1b"; g.fillRect((x0 + 0.3 + i * (x1 - x0 - 0.6) / 12) * S, Y(0.28), (x1 - x0 - 0.6) / 12 * S, 0.28 * S); }
           g.fillStyle = "rgba(255,236,200,0.75)"; for (let lx = x0 + 0.8; lx < x1 - 0.5; lx += 1.1) R(lx - 0.15, lx + 0.15, 2.38, 2.44);  // lights down the arcade
           if (s.rearTenant) arcadePassage(g, x0 + 0.3, x1 - 0.3, Y, S, s);
-          if (s.checks) for (const px of [x0, x1 - 0.3]) for (let k = 0, yy = 0.3; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); } }  // (Rannchhod Arcade's black and white pillars)
+          if (s.checks) for (const px of [x0, x1 - 0.3]) for (let k = 0, yy = 0.3; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); } }  // (Ranchhod Arcade's black and white pillars)
         else { const kind = shopKind(s), dx = x0 + W * (s.post ? 0.5 : 0.62) - 0.5, free = (a, b) => b < dx - 0.08 || a > dx + 1.08;  // the door: 1 m wide
           g.fillStyle = { food: "#3a2e24", hair: "#2c3034", shop: "#2b3034", office: "#2c343b", wash: "#2e3438", plain: "#1f3340" }[kind]; R(x0, x1, 0.45, 2.5); R(dx, dx + 1, 0, 0.45);
           const lt = { food: "255,206,140", hair: "225,232,238", shop: "236,240,244", office: "205,215,225", wash: "220,232,240", plain: "160,200,220" }[kind];
@@ -27290,6 +27290,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["The carnival's printed banners, from Rod's photos", "Down the drive by the netball courts and behind the seats: pink and blue rays, the fair in black along the foot, the big yellow oval and FAMILY CARNIVAL in orange, on temporary fence with coloured feet. The operator's own logo is left off, so the oval says Inverloch. Look the other way from the courts for the second one", -207, -505.6, -0.85, 0.05],
     ["The carnival's gravel drive, round the oval", "It was a narrow tan track over grass. Now it's dark gravel from the oval's edge to the netball pavilion, from the football club round to the scout hall, as the aerial photo has it", -232, -498, -1.11, 0],
+    ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, over a picture taken from here, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -185.6, -348.4, -0.44, 0.03],
     ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
     ["The Lions' volunteers", "Eight of them, in the club's blue shirts, once the Market Day button's been pressed. Two are cooking, and one out the front waves when you walk up. They're nobody in particular: no names, and no real faces", -13.2, -187.8, -0.45, 0],
     ["The information shelter, where it really is", "It isn't in Rainbow Park, as Rod pointed out. It's 25 metres further south, on the grass between the shared path and the bush, by the track to the beach: four round posts, a pale green roof, the boards in the middle and a blue 27 on the corner post. The blue seat and the long picnic table are where they really stand too. The old photos on the boards are made up", -113.6, -139.4, -2.0, 0.03],
@@ -27989,6 +27990,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Kingz and Ranchhod Arcade, spelt right", "Kingz Barbershop's sign had an extra E and was brown. It's black, as the real one is, and its other sign hangs under the awning. Ranchhod Arcade had an extra N in its name tag, in Go to and in its link (the old link still works). Street View joins several photos, and it had doubled a letter in each", -115.3, -220.3, -0.976, 0.09],
     ["Moorooka Prime has a front page, so people can find it", "Google couldn't: it stops reading a page after 2 MB, so it never got past the loading screen, and the town was called 3D model of Moorooka. https://moorooka.prime3d.au/moorooka-prime/ is a quick page that says what this is, with 145 Moorooka streets you can type in and be standing in, the 13 things to do, the 20 places and their stories, and a poster to print. The poster's code opens it. Links you share say Moorooka Prime now, with this sign as their picture. Settings, Usage says how people found it", -209.6, -459.4, 1.401, 0.07],
     ["Three Moorooka Prime signs", "On the grass beside the vet, a few steps from where you start. Tap one. Purple has 13 fun things, and each button takes you there: the plane, the bikes, the bin chicken, the T-rex. Green flashes each button to show you what it does, or sends the team a message. Orange has 20 places to read about or go to. If you'd rather they were somewhere else, say where", -221.5, -455.5, 1.754, 0.02],
     ["Luxworth Place is a proper square", "The square behind the shops was a bare slab with two grey boxes on it. Now it has its stage, the toilets, the long garden bed, lamps, red seats, a drinking tap and big shade trees, and you can walk in from the crossing between the green fences. The memorial stone tells you about Manmeet Sharma, the bus driver it's named after. Round the back, Lyon Street has its footpath and gardens again, where there was road right up to the post office wall", -184.5, -298.2, 1.495, 0],
@@ -28094,7 +28096,7 @@ const handle = async (m, post) => {
     ["Veterans Park playground", "Anson Street: the pink sails and red ground, two exercise pads and two shelters, from the satellite view. The grey tower and swings are stand-ins: a photo of the real ones would fix them", -852.2, 604, 0.904, 0.08],
     ["Two small playgrounds", "Feldt Street Park's swings, by the path from Feldt Street. The other is Tennessee Avenue Park: two low decks and a ladder on red bark, as much as shows from above", 581, 33.5, -0.576, 0.0],
     ["Moorooka Station is shut", "It closed on 2 March 2026 to be rebuilt and reopens in late 2027, so the town has the site as it stands: the barriers and shade cloth along Ipswich Road, the white frames for the new bridge, platform 3's lift shaft and the canopies in blue netting. You can't go in off the road, and the trains go straight through. Go to and the map's tag say so", -1131.4, 101, 2.279, 0.05],
-    ["Short links to ten places", "https://moorooka.prime3d.au/moorooka-vet opens the town right here, out the front of the vet, and shows a picture of it when you share it. There's also moorooka-shops, moorooka-post-office, moorooka-chemist, moorooka-square, willow-hotel, rannchhod-arcade, magic-mile, luxworth-place and toohey-forest", -223.6, -451.8, 0.58, 0.03],
+    ["Short links to ten places", "https://moorooka.prime3d.au/moorooka-vet opens the town right here, out the front of the vet, and shows a picture of it when you share it. There's also moorooka-shops, moorooka-post-office, moorooka-chemist, moorooka-square, willow-hotel, ranchhod-arcade, magic-mile, luxworth-place and toohey-forest", -223.6, -451.8, 0.58, 0.03],
     ["Go to knows the parks, toilets and bus stops", "Press Go to: under the shops there's now Parks and playgrounds, Sport, Schools and community, Help and services, and Getting around. Or type what you're after: playground, toilets, half court, police, tap, bus stop. Jump stands you there, facing it. This is Luxworth Place, beside the shops", -189.4, -297, 1.058, 0.04],
     ["Hours and phone numbers on 51 more shops", "Walk up to Roo Kitchen here, within about 5 m, and tap it: whether it's open, its hours, phone number and website, from its own site. 87 shops have them now. Try the dentists at 132, Todd and Pup, the Clubhouse, Slipstream, or the car yards on Ipswich Road", -108.1, -183.9, 1.964, 0.08],
     ["The plane and helicopters are on real ovals", "They were in yards and on roads, and one was off the map. Now it's four sports ovals, off Goburra Street, Beaudesert Road, Fairlie Terrace and Assembly Street, and they swap round each day. There's always one here, and on plane days it has 120 m of clear grass to take off", -279, 283, 3.107, -0.06],
@@ -65646,7 +65648,7 @@ float anNoise(vec2 p) {
       item("link", "Link to this spot", "Opens right here", invSpot);  // (it works later too, when you're not here)
       const sh = el("div", "bs-invite-share"); sh.append(...share);
       invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
-        ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
+        ...(share.length ? [el("h4", "", `Share ${exploreLink().prime || TOWN_NAME + " 3D"}`), sh] : []));
       invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
     invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
@@ -82710,7 +82712,7 @@ float anNoise(vec2 p) {
   function exploreLink() { const k = BS.town?.cfg?.place || ({ invTown: "inv", invBeach: "inv", moo: "moo", mooBowls: "moo", logan: "logan" })[BS.sceneKey];
     const root = EXPLORE_HOME;  // (Explore's own site: the old pages send people on there)
     const dir = { inv: "inverloch/", moo: "moorooka/", logan: "logan/" }[k] || "", name = { inv: "Inverloch", moo: "Moorooka", logan: "Logan" }[k];
-    return { url: dir ? `${root}${dir}explore/` : `${root}#explore`, name, prime: k === "moo" ? "Moorooka Prime" : "" }; }  // explore/: its own link preview (a picture of the model). prime: what people call it, where it has a name of its own (PRIME in build.py)
+    return { url: dir ? `${root}${dir}explore/` : `${root}#explore`, name, prime: { inv: "Inverloch Prime", moo: "Moorooka Prime" }[k] || "" }; }  // explore/: its own link preview (a picture of the model). prime: what people call it, where it has a name of its own (PRIME in build.py)
   // Share (Ash, 15 November 2026: "When I click share, immediately copy the url including explore. Then also allow the person to
   // do the other things if they want to"): the tap copies the link, and a small menu under the button offers the phone's own
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
@@ -82729,7 +82731,9 @@ float anNoise(vec2 p) {
   function townSpotNow(T, F) { const m = T.model, W = T.car?.in ? T.car.where?.() : null, x = W?.x ?? F.pos.x, z = W?.z ?? F.pos.z, up = T.walk || W ? 0 : F.pos.y - m.groundAt(x, z), n = (v, k) => String(+v.toFixed(k));
     return [n(x, 1), n(z, 1), n(Math.atan2(Math.sin(F.yaw), Math.cos(F.yaw)), 2), n(W ? 0 : F.pitch, 2), ...(up > 0 ? [n(Math.max(1, up), 0)] : [])].join(","); }
   function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
-    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), live = window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname),
+      // (Inverloch's always go to its own address, the one its cards show, from the copy on GitHub and the iPhone app as well: 27 December 2026)
+      site = place === "inv" && (live || /\.github\.io$/.test(location.hostname)) ? "https://inverloch.prime3d.au/" : at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : live ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
     const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
   // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
   if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }

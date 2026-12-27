@@ -54,7 +54,7 @@ Community, groups and connecting
 - Libraries (no library in Moorooka itself): Coopers Plains Library, 107 Orange Grove Rd, 07 3403 1530 (Tue, Thu, Fri 10am-5pm; Wed 10am-8pm; Sat 9am-4pm; closed Sun, Mon, public holidays). Annerley Library, 450 Ipswich Rd, 07 3403 1735 (it closed for repairs after ex-Cyclone Alfred in 2025, so check it's open).
 
 Haircuts and beauty (Beaudesert Rd unless noted)
-- Kingz Barbershop: Shop 3, Ranchhod Arcade, 197-201 Beaudesert Rd. Open 7 days 9am-6pm, walk-ins welcome, very well reviewed; book on Fresha. Men's cuts from about $50, kids from about $35.
+- Kingz Barbershop: 180 Beaudesert Rd, next to Big Boss Pizzas (it used to be in Ranchhod Arcade). Open 7 days 9am-6pm, walk-ins welcome, very well reviewed; book on Fresha. Men's cuts from about $50, kids from about $35.
 - Moorooka Barber Shop (also listed as The Moon Barber): 125 Beaudesert Rd. Phone 0431 572 380.
 - Cutting Master Barbershop & Hair Salon: 3/147 Beaudesert Rd. Phone 0470 055 216.
 - Dufanda: barber, 147 Beaudesert Rd (book on Fresha).
