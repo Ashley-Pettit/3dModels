@@ -6041,7 +6041,7 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
   stairs was 1.8 m. The Lions' 65 surveyed market stalls line both sides of it and all clear it by 40 cm or more, which is a second check on where it is, and their drone photo shows it too
   (`NATIVE_PATHS`; `town3d/glade-soundshell.md`, "Market day").
 - **The foreshore path** by the car park moved up to 3 m towards the sea, to where the pictures have it. OpenStreetMap's line went through the parked cars.
-- **The car park** isn't on OpenStreetMap. It's three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
+- **The car park** (gravel with no lines since 27 December, off Rod's photos: `inverloch-ramsey-foreshore.mjs`, below) isn't on OpenStreetMap. It was three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
   east, 18 along the foreshore path) and two short rows nose in off the road, with the power pole's bit of grass between them. Sandy edges, no kerbs.
 - **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
   east the pictures don't show the bays, only cars between the branches.
@@ -8704,6 +8704,24 @@ the back of the shops at 2, so the two are one place now: `inverloch-four-willia
 **Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
 **Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.
 
+## Inverloch: the gravel car park near 18A Ramsey Boulevard, and the bush round it (27 December 2026)
+
+Rod sent 15 photos: "near 18A Ramsey Blv. Car park, walking paths & park land. Use to update model in this location." This was "The Glade's car park" (23 December, above): sealed, with kerbs and white lines, on a bare lawn. The real one is gravel, with people parked on the grass
+each side of it and bush all round. It's `inverloch-ramsey-foreshore.mjs` (`foreshore` in Rod's list).
+
+- **Where it is.** The gravel, the bush's edges and the big trees are off the state's aerial photo, to about a metre. Rod stood in two spots. His phone's compass was up to 20 degrees out, so each photo was turned until the power pole, the old trunk, the fitness stop and the information
+  shelter were where the aerial has them. The posts, logs and cars were then measured off the photos.
+- **The gravel** (`GRAVEL`) comes in off the road and splits: down past the old cypress to the fitness stop, and through the trees to Rainbow Park. The dirt and the worn grass on it are cut-out flecks (`daub`), 5 to 11 cm over the ground: laid as ground they'd cut each other into thousands of pieces.
+- **The cars** are still `tools/inverloch/lots.py`'s: six rows with nothing laid under them and no lines, about where people were parked. It keeps everybody else's cars where they were (`spare`).
+- **The bush** (`BUSH`) is four pieces made with `inverloch-scrub.mjs`: `road` between the street and the grass track to Rainbow Park, `track` on its other side, `belt` between the gravel and the shared path, and `sea` from the path to the sand, joined to the information shelter's. Behind its faces
+  `sea` is only big round crowns, a quarter of what bushes would cost. `clearings` takes the model's own trees out by convex rings, so some of them go a little past the bush.
+- **The power pole** by the way in is where it really is, with its lamp. The town had made one up 17 m along, in the middle of the cars.
+- **The koala** you can count on was in a gum that's inside the bush now, so it's moved to one over the shared path towards The Glade.
+- About 19,000 triangles, 14,000 on a phone. If you move anything in the bush, two leaves may end up in the same spot: the test says so, and the next `seed` or the one after fixes it.
+
+**Guesses.** Which tree is which inside the bush, everything between the path and the sand (that's the aerial alone), and how high the tall ones are. The town's path is 2 to 3 m nearer the sea than the real one along here, and its street 3 m nearer the houses, so there's a bit more grass on both sides.
+**Left out:** the folding sign by the pole, and everybody in the photos.
+
 ## Inverloch: Rainbow Park's barbecue shed, its garden and the coloured fence (27 December 2026)
 
 Rod, with 43 photos: "Ramsey Blv, Rainbow Park, BBQ Shed to improve model". The town had a shelter there since the day before, from the few pictures of 14 December that had it in the distance: two small windows on the street, and no way in.
@@ -8722,7 +8740,7 @@ It's `inverloch-bbq-shed.mjs` now, on Rod's list, and nothing of the old one is 
 - **Who walks there**: `tools/walkers/own_paths.py` takes three of the map's lines out of `inverloch-walks.json` and puts in six along the paths laid here. Run it after `inverloch_walks.py`, which only knows the map's.
 - **All the places draw on one run of random numbers** (`rnd` in `inverloch-kit.mjs`), so taking the old shelter out moved the trees in every place after Rainbow Park a little, and two bunches of leaves a kilometre away landed in one spot. The last line of `inverloch-rainbow-park.mjs`
   draws 502 more, which leaves nothing sharing a spot anywhere. The shed's own plants have a run of their own (`SEED`).
-- The whole list is 570,000 triangles, 3,000 of them from this, and its test's limit is 590,000 now. The shed, its garden and the fence are 8,800, 7,600 on a phone. The second signs' picture is full to its limit again (2,432 rows): the next place with signs has to
+- The whole list is 589,000 triangles, 3,000 of them from this, and its test's limit is 610,000 now. The shed, its garden and the fence are 8,800, 7,600 on a phone. The second signs' picture is full to its limit again (2,432 rows): the next place with signs has to
   shrink some, or put it up another 128.
 
 **Guesses.** Which plants they are and how many, the back of the coloured bins, what's between the shed and the car park, and the inside of the roof by the far end.
