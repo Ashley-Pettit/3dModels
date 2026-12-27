@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
 import * as S from "../town3d/inverloch-info-shelter.mjs?v=1";
 import * as G from "../town3d/inverloch-glade-bush.mjs?v=3";
-import { SPOTS } from "../town3d/inverloch-animals.mjs?v=4";
+import { SPOTS } from "../town3d/inverloch-animals.mjs?v=5";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-info-shelter.mjs"), num = v => +v, say = p => p.map(v => v.toFixed(1)).join(", ");
 const LEND = { lend: ["ripple", "gladeBush"] }, BOTH = [false, true].map(small => ({ small, ...place(["infoShelter"], { small, ...LEND }) }));

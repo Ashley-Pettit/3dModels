@@ -6041,7 +6041,7 @@ Ash, with a picture from the bottom of the wooden stairs: "Look for photos of th
   stairs was 1.8 m. The Lions' 65 surveyed market stalls line both sides of it and all clear it by 40 cm or more, which is a second check on where it is, and their drone photo shows it too
   (`NATIVE_PATHS`; `town3d/glade-soundshell.md`, "Market day").
 - **The foreshore path** by the car park moved up to 3 m towards the sea, to where the pictures have it. OpenStreetMap's line went through the parked cars.
-- **The car park** isn't on OpenStreetMap. It's three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
+- **The car park** (gravel with no lines since 27 December, off Rod's photos: `inverloch-ramsey-foreshore.mjs`, below) isn't on OpenStreetMap. It was three lots in `tools/inverloch/lots.py`, 45 bays: "The Glade" (in off Ramsey Boulevard round a grass island, 20 bays under the trees to the
   east, 18 along the foreshore path) and two short rows nose in off the road, with the power pole's bit of grass between them. Sandy edges, no kerbs.
 - **Estimated:** which bays have lines (the last 9 to the south-west are on bare earth and have none), how many fit, the trees, and what's parked where. Under the trees to the
   east the pictures don't show the bays, only cars between the branches.
@@ -8701,6 +8701,24 @@ the back of the shops at 2, so the two are one place now: `inverloch-four-willia
 
 **Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
 **Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.
+
+## Inverloch: the gravel car park near 18A Ramsey Boulevard, and the bush round it (27 December 2026)
+
+Rod sent 15 photos: "near 18A Ramsey Blv. Car park, walking paths & park land. Use to update model in this location." This was "The Glade's car park" (23 December, above): sealed, with kerbs and white lines, on a bare lawn. The real one is gravel, with people parked on the grass
+each side of it and bush all round. It's `inverloch-ramsey-foreshore.mjs` (`foreshore` in Rod's list).
+
+- **Where it is.** The gravel, the bush's edges and the big trees are off the state's aerial photo, to about a metre. Rod stood in two spots. His phone's compass was up to 20 degrees out, so each photo was turned until the power pole, the old trunk, the fitness stop and the information
+  shelter were where the aerial has them. The posts, logs and cars were then measured off the photos.
+- **The gravel** (`GRAVEL`) comes in off the road and splits: down past the old cypress to the fitness stop, and through the trees to Rainbow Park. The dirt and the worn grass on it are cut-out flecks (`daub`), 5 to 11 cm over the ground: laid as ground they'd cut each other into thousands of pieces.
+- **The cars** are still `tools/inverloch/lots.py`'s: six rows with nothing laid under them and no lines, about where people were parked. It keeps everybody else's cars where they were (`spare`).
+- **The bush** (`BUSH`) is four pieces made with `inverloch-scrub.mjs`: `road` between the street and the grass track to Rainbow Park, `track` on its other side, `belt` between the gravel and the shared path, and `sea` from the path to the sand, joined to the information shelter's. Behind its faces
+  `sea` is only big round crowns, a quarter of what bushes would cost. `clearings` takes the model's own trees out by convex rings, so some of them go a little past the bush.
+- **The power pole** by the way in is where it really is, with its lamp. The town had made one up 17 m along, in the middle of the cars.
+- **The koala** you can count on was in a gum that's inside the bush now, so it's moved to one over the shared path towards The Glade.
+- About 19,000 triangles, 14,000 on a phone. If you move anything in the bush, two leaves may end up in the same spot: the test says so, and the next `seed` or the one after fixes it.
+
+**Guesses.** Which tree is which inside the bush, everything between the path and the sand (that's the aerial alone), and how high the tall ones are. The town's path is 2 to 3 m nearer the sea than the real one along here, and its street 3 m nearer the houses, so there's a bit more grass on both sides.
+**Left out:** the folding sign by the pole, and everybody in the photos.
 
 ## Inverloch: the carnival's off until you press its button (27 December 2026)
 
