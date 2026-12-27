@@ -31,7 +31,7 @@ test("the island stands in the middle of the street, and leaves room for a car t
 test("its lines are in the street's paint, the model's own broken line is left off beside it, and the old stop line's gone", () => {
   const all = text("town3d/inverloch-lines.mjs"), mine = V.strokes(); assert.ok(mine.length > 12 && mine.every(q => q.length === 5 && q.every(Number.isFinite))); assert.ok(strokes().length > 10);
   for (const q of mine) for (const p of along([[q[0], q[1]], [q[2], q[3]]], .3)) assert.ok(street(...p) > -.05, `off the road at ${say(p)}`);
-  for (const s of [0, 8, 20]) assert.ok(V.noDash(...R(s, 0)), `${s}`); assert.ok(!V.noDash(...R(40, 0)) && !V.noDash(...R(10, 6))); assert.match(text("tools/inverloch/road-lines.mjs"), /out\.lines\.push\(\.\.\.wayIn\(\), \.\.\.reilly\(\)\)/); assert.ok(all.length > 1000); });
+  for (const s of [0, 8, 20]) assert.ok(V.noDash(...R(s, 0)), `${s}`); assert.ok(!V.noDash(...R(40, 0)) && !V.noDash(...R(10, 6))); assert.match(text("tools/inverloch/road-lines.mjs"), /out\.lines\.push\(\.\.\.wayIn\(\), \.\.\.reilly\(\)/); assert.ok(all.length > 1000); });
 
 test("the footpath that was made up is gone, whole, and the street isn't cut into", () => {
   const strip = V.clearings.filter(c => c.roads).map(back), all = V.clearings.map(back);

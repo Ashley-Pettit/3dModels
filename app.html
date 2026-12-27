@@ -21776,7 +21776,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) try { invBassHighway(m, BS.B.THREE); } catch (e) { console.warn("Could not draw the Bass Highway approach", e); }
         if (inv && m.addParts) try { invRoundabout259(m, BS.B.THREE); } catch (e) { console.warn("Could not tidy the roundabout at (259, -1330)", e); }
         if (inv && m.addParts) try { invRoadPaint(T, m, cfg, streetsAsset); } catch (e) { console.warn("Inverloch: the road lines couldn't be started", e); }
-        if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m)); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
+        if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m), INV_OWN_SIGNS); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) invGlendaleCourt8To12(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invBeachcomberDrive32(T, m, BS.B.THREE);
@@ -25740,7 +25740,9 @@ const handle = async (m, post) => {
   // as one circle and lists them, with their islands' radius, how high their asphalt sits and the streets coming in; it leaves the islands
   // to this (roundaboutIslands: false). Each: [x, z, R, streets, the island's radius, the asphalt's height over the ground, the ring's width].
   const invRings = m => (m.roundabouts() || []).map(o => [o.x, o.z, o.r, o.streets, o.island, o.lift, o.w]);
-  function townRoundabouts(T, m, rings = MOO_RINGS) {
+  // (give way signs that stand on their street's own island instead, so there's none on the verge: Williams Street by the BP, in town3d/inverloch-bp-corner.mjs)
+  const INV_OWN_SIGNS = [[-21.8, -591.4]];
+  function townRoundabouts(T, m, rings = MOO_RINGS, own = []) {
     const THREE = BS.B.THREE, P = [], C = [], SP = [], SU = [];
     const lin = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
     const tone = (c, k) => c.map(v => Math.min(1, v * k));
@@ -25867,7 +25869,7 @@ const handle = async (m, post) => {
             for (let k = 1; k <= 3; k++) { const s = s1 + k * 1.9, o = 0.6 * (1 - (s - s1 + 0.3) / 9.3) * 0.85; paint(...XZ(s - 0.5, o), ...XZ(s + 0.5, -o), 0.28); }
           }
         }
-        const gp = W(R + half + back, w / 2 + 0.9, -LIFT); post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);  // (on the verge, not the road)
+        const gp = W(R + half + back, w / 2 + 0.9, -LIFT); if (own.some(([x, z]) => Math.hypot(gp[0] - x, gp[2] - z) < 2.5)) continue; post(gp[0], gp[2], gp[1] - 0.1, gp[1] + 2.62);  // (on the verge, not the road)
         face(gp[0] + ux * 0.04, gp[1] + 2.24, gp[2] + uz * 0.04, ux, uz, giveWay); face(gp[0] + ux * 0.04, gp[1] + 1.55, gp[2] + uz * 0.04, ux, uz, disc);
       }
     }
@@ -27336,6 +27338,12 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The bush and the boulders behind the Bowls Club", "The track along the water's as it is in Rod's photos: grey boulders right along one side, and on the other sand and leaf litter, then bush up over your head, with the two old plank seats tucked into it. It was five or six metres of lawn each side. How far out the rocks go is off the aerial, and what's in the bush is by eye.", 211, -128.2, 1.703, -0.04],
+    ["Serious Surf Stuff, on the wall by the church", "The surf shop's dark wall comes up past its roof at the street end, with the name across it in light blue, as you see it from the church's lawn. The lettering's our own, not a copy of theirs.", -48, -414, 2.456, 0.12],
+    ["The island in front of the BP", "From Rod's photos: gravel tops, a sloping kerb, a flat bit in the middle to cross at, give way and keep left on its pole, and the paint round it. The green sign to Korumburra and the street light are on the corner behind. It was a bare grey wedge in a hole in the road.", -7, -583, 1.083, 0.02],
+    ["The white house next to the BP", "Number 23, behind its shrubs. There was a shop there. From the street you only see a wall and a window, so the rest of it's a guess, and it's plain.", -20, -566, 1.249, 0.02],
+    ["Three signs that read back to front", "The RSL's by its driveway (this one), the kindergarten's staff parking and CAR PARK AT REAR on Reilly Street were all up facing their own fence. They read the right way round now, and a test keeps them that way.", -314, -461.5, -1.787, -0.03],
+    ["No white dashes down Bolding Place", "There are none in any of Rod's photos of it, so they're gone, and off the narrow lanes behind the shops as well. The streets keep theirs.", -237.2, -452, 2.993, -0.1],
     ["The back of the bakery", "From Rod's photo: grey block with the flue across it, the roller door and the brown one, the shipping container with pallets leant on it, and the two big skips. Then the dark studio next door, with the old gum leaning over it. It was a plain wall and a lawn before.", -160.5, -280, 0, 0.05],
     ["Behind the Thirsty Camel", "The way out the back of the drive-through, from Rod's photo: kegs and crates, the gas cage, the cool room, and the pub's garden behind its brown slats. You can walk or drive right through from the street to the gravel where the shops park. It was all lawn before. The long white shed is a guess: only its roof shows, from the air.", -129.5, -303.5, -0.667, 0.05],
     ["The butcher's window", "As it is in Rod's photo: one wide black window with shelves of jars and Quality Meats across the top, the air conditioner over the door, and an orange edge round the board on the roof. Barry Plant's windows next door are redone from it as well.", -130.8, -343, 2.548, 0.05],

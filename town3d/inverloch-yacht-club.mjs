@@ -38,8 +38,10 @@ const strip = () => [[-3, -4], [L + 3, -4], [L + 3, 4], [-3, 4]].map(p => rampAt
 // the model's own trees and boxes where any of it goes
 const ringed = W => [...W.top, ...W.toe.slice().reverse()], WALLS = [ROCKS, WESTERN, ...EAST].map(ringed);
 // (a length at a time: a ring with a dent in it takes out nothing at all, and a tree the model made up stood in the rocks by the ramp for that)
-const lengths = W => W.toe.slice(1).map((p, i) => [W.toe[i], p, W.top[i + 1], W.top[i]]);
-export const clearings = [...YARD, strip(), ...[ROCKS, WESTERN, ...EAST].flatMap(lengths)].map(r => ({ latLon: latLon(r) }));
+// It goes 1.6 m past the top as well: a little conifer stood right on the edge. And ONE is a big tree out on the rocks behind the bowls club, where the aerial has none
+const past = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [q[0] + (q[0] - p[0]) / l * 1.6, q[1] + (q[1] - p[1]) / l * 1.6]; };
+const lengths = W => W.toe.slice(1).map((p, i) => [W.toe[i], p, past(p, W.top[i + 1]), past(W.toe[i], W.top[i])]), ONE = [[215.6, -129], [224, -129.6], [224, -123], [215.6, -122.4]];
+export const clearings = [...YARD, strip(), ONE, ...[ROCKS, WESTERN, ...EAST].flatMap(lengths)].map(r => ({ latLon: latLon(r) }));
 export const gone = () => false;
 export const noPeople = (x, z) => x > 56 && x < 216 && z > -172 && z < -100 && [...YARD, ...SCRUB, strip(), ...WALLS].some(r => inside(r, x, z));
 

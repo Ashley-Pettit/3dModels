@@ -9292,3 +9292,26 @@ The last of Rod's 14 December walk. Between the bakery, the bottle shop, the hot
 
 **Guesses.** The long white shed (only its roof shows, from the air) and everything south of it, what's in the garden past the first table, the pub's doors and windows, and the walls no photo sees.
 **Left out:** the makers' names on the skips and the forklift, the studio's badge and web address, the picture on the gallery's board, the cameras, number plates, and who was there.
+
+## Inverloch: going back through Rod's photos one by one (28 December 2026)
+
+Ash asked "Have we done all of rods photos now?". Every pack had been built from, but the yard behind the shops had been missed three times over, so each photo was put beside the town from the same spot,
+looking the same way (his phone keeps where it was and which way it faced; the bearings are magnetic, so 11.6 degrees goes on). This is the first lot of what that found.
+
+- **Signs facing their own fence** (`inverloch-rsl.mjs`, `inverloch-kinder.mjs`, `inverloch-reilly.mjs`): the RSL's three by its drive, the kindergarten's STAFF PARKING ONLY and CAR PARK AT REAR on Reilly Street
+  read back to front. `K.on(a, b)` runs left to right **as you face the wall**, so a and b the wrong way round turn a sign to its fence. `tools/test-inverloch-signs-read-right.mjs` has where you'd stand to read each.
+- **The track behind the Bowls Club** (`inverloch-shore-track.mjs`, `shoreTrack` on Rod's list): sand and leaf litter beside the track, the bush, seven tea-trees over it, tussocks and the old sleeper. It
+  was lawn. What stops you in the bush is `BUSH`, a length at a time, each one convex. The two seats, the marker and the black posts were there already (`inverloch-bowls.mjs`; the seats are two planks on
+  chunky posts now).
+- **The boulders beside it** (`EAST` in `inverloch-yacht-club.mjs`): two more lengths of the rock wall, from the car park to where the boat ramp's own starts, with a way down to the sand between them. How far
+  out they go is off the state's aerial photo. They're greyer than the yacht club's, and go dark at each end to meet what's there.
+- **A clearing with a dent in it clears nothing**, and says nothing: the model only takes convex rings. The rock wall's was dented, so made-up trees stood in the rocks. `clearings` there is a quad a length now.
+- **The surf shop's wall by the church** (`inverloch-lane.mjs`, `inverloch-williams.mjs`): carried up past the roof at its street end, with the name in light blue. The letters are ours, cut out with straight
+  sides, not the shop's own drawing of them. The roof there is lower and flatter as well, and the board on it is blank on the church's side.
+- **The corner in front of the BP** (`inverloch-bp-corner.mjs`, `bpCorner`): Williams Street's island in two parts with a way through, its signs, the paint round it (`strokes()`, which
+  `tools/inverloch/road-lines.mjs` puts in with the rest), the green sign, the street light, a drain and its post, and number 23. The town's two lanes leave a gap there, so it lays its own asphalt (`GAP`); what
+  takes the old wedge out (`WEDGE`, `roads: true`) has to stay inside that. The app's own give way sign on the verge is off (`INV_OWN_SIGNS` in `app.html`): this one's on the island. Number 23 stands on the
+  town's outline of it. From the street it's a wall and a window over the bushes, so the rest is a guess.
+- **No centre dashes on the 4.5 m lanes** in the town centre (`w > 5` where `app.html` paints them): Bolding Place has none in any of the photos.
+
+`tools/test-inverloch-shore-track.mjs` and `tools/test-inverloch-bp-corner.mjs` cover the two new places.
