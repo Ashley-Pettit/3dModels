@@ -34,7 +34,11 @@ function invCivicCollision(at, inPilot) {
   }
   const box = (x,z,h,w,l) => rectangle(x,z,h,w,l,at);
   const worldBox = (x,z,h,w,l) => rectangle(x,z,h,w,l,identity);
+  // Signs, street lights, traffic lights and every other thin post don't stop you, on foot or driving (Ash, 28 December 2026: "Remove collision from any small
+  // signs, walk or drive. Like traffic lights, street lights, speed signs"). Tree trunks, tanks and bollards (which ask for .17) still do
+  const THIN = .165;
   function post(x,z,r,transform = at) {
+    if (r <= THIN) return;
     polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
   }
   // For circles use signed distance to the real boundary (including concave recesses). For a

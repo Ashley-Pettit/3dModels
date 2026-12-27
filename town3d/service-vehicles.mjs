@@ -14,16 +14,19 @@
 
 // name: what it's called. seat: what a player in one is doing, for the invite list. on: you get on it, not in it. lights: it has Code 1 and Lights. go: how quick it is, next to a car. turn: and how sharply it turns.
 // car: which of the town's three car shapes it is, for its hubcaps and tail lamps. body: half its width, half its length and its height, where it isn't a car's. cam: how far back your view is. note: its engine's, if not a car's.
-// brakes: where its brake lamps are, if it isn't one of the town's cars: from and to across, from and to up, and how far back.
+// amber: its Lights are flashing orange ones, with no siren. brakes: where its brake lamps are, if it isn't one of the town's cars: from and to across, from and to up, and how far back.
 // top: how high its roof is, for the possum. ride: another player can get in with you: how near they need to be, how far back their view is and how high.
-// wet: it floats by itself, where a car turns into a boat: how far it sinks into the water from where it stands on land, and how quick it is there
+// wet: it floats by itself, where a car turns into a boat: how far it sinks into the water from where it stands on land, and how quick it is there. as: which of these it turns into
+const RUBBER = { sinks: .61, go: 1, as: "redboat" };  // (Ash, 28 December 2026: "turn into a surf life saving boat if I go in water")
 export const KINDS = {
   police: { name: "the police car", seat: "in the police car", lights: true, go: 1.5, car: 1, top: 1.76, ride: [9, 7.5, 1.6] },  // (as quick as the SES truck, on a call like it)
   // the surf club's: its two buggies, the jet skis off the trailer, and the two rubber boats on trolleys. Those last three are slow on land, on their beach wheels, and leave them behind in the water
-  buggy: { name: "the black buggy", seat: "in the surf club's buggy", go: .75, turn: 1.15, body: [.92, 1.52, 2], cam: 6, note: [34, 128, .25, .22], brakes: [.58, .68, .8, .98, -1.507], top: 2.1, ride: [8, 6, 1.6] },
-  bigbuggy: { name: "the green buggy", seat: "in the surf club's buggy", go: .75, turn: 1.05, body: [.92, 2.04, 2], cam: 6.6, note: [32, 116, .25, .22], brakes: [.58, .68, .8, .98, -2.027], top: 2.1, ride: [8, 6.6, 1.6] },
+  buggy: { name: "the black buggy", seat: "in the surf club's buggy", go: .75, turn: 1.15, body: [.92, 1.52, 2], cam: 6, note: [34, 128, .25, .22], brakes: [.58, .68, .8, .98, -1.507], top: 2.1, ride: [8, 6, 1.6], wet: RUBBER },
+  bigbuggy: { name: "the green buggy", seat: "in the surf club's buggy", go: .75, turn: 1.05, body: [.92, 2.04, 2], cam: 6.6, note: [32, 116, .25, .22], brakes: [.58, .68, .8, .98, -2.027], top: 2.1, ride: [8, 6.6, 1.6], wet: RUBBER },
   rescueski: { name: "the jet ski", seat: "on the surf club's jet ski", on: true, go: .4, turn: 1.35, body: [.62, 1.7, 1.9], cam: 5.4, note: [58, 215, 0, 0], top: 1.3, wet: { sinks: .63, go: 1.15 } },
   redboat: { name: "the red rescue boat", seat: "in the surf club's rescue boat", go: .4, turn: 1.35, body: [.88, 1.95, 1.2], cam: 6.4, note: [42, 150, .5, .3], top: .95, ride: [8, 6.4, 1.6], wet: { sinks: .61, go: 1 } },
+  // and its ute, out the front (28 December 2026: "Yes", to making it one you can drive)
+  ute: { name: "the surf club's ute", seat: "in the surf club's ute", amber: true, sit: [-.36, -.14, .1], body: [.95, 2.76, 1.9], cam: 8.2, brakes: [.72, .92, .6, .94, -2.672], top: 1.86, ride: [9, 8, 1.6], wet: RUBBER },
 };
 KINDS.orangeboat = { ...KINDS.redboat, name: "the orange rescue boat" };
 const lin = hex => { const v = parseInt(hex.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
@@ -59,7 +62,7 @@ const paint = (P, way, s, off = .012) => { const [u, v] = REST[way], T = []; for
 const GONE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], times = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 const move = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1], yaw = a => { const c = Math.cos(a), n = Math.sin(a); return [c, 0, -n, 0, 0, 1, 0, 0, n, 0, c, 0, 0, 0, 0, 1]; }, tip = a => { const c = Math.cos(a), n = Math.sin(a); return [1, 0, 0, 0, 0, c, n, 0, 0, -n, c, 0, 0, 0, 0, 1]; };
 // each one's wheels: how big round, and where: [half their track, forwards], the front pair by themselves as they steer
-const WHEELS = { buggy: { R: .33, w: .25, r: .655, front: .96, rear: -.88 }, bigbuggy: { R: .33, w: .25, r: .655, front: 1.48, rear: -1.4 }, rescueski: { R: .21, w: .2, r: .62, rear: -.3 }, redboat: { R: .24, w: .18, r: .63, rear: -.75 } }; WHEELS.orangeboat = WHEELS.redboat;
+const WHEELS = { buggy: { R: .33, w: .25, r: .655, front: .96, rear: -.88 }, bigbuggy: { R: .33, w: .25, r: .655, front: 1.48, rear: -1.4 }, rescueski: { R: .21, w: .2, r: .62, rear: -.3 }, redboat: { R: .24, w: .18, r: .63, rear: -.75 }, ute: { R: .36, w: .24, r: .825, front: 1.6, rear: -1.5 } }; WHEELS.orangeboat = WHEELS.redboat;
 // (held back at speed, or the pattern on a tyre looks to roll backwards)
 export const roll = (k, S, go, steer = 0) => { const W = WHEELS[k]; if (W) { S.turned = ((S.turned || 0) + Math.max(-.45, Math.min(.45, go / W.R))) % 6.28319; S.steer = steer; } return S; };
 export const follow = (k, S, x, z, h) => { const dx = x - (S.x ?? x), dz = z - (S.z ?? z), dh = Math.atan2(Math.sin(h - (S.h ?? h)), Math.cos(h - (S.h ?? h))), go = dx * Math.sin(h) + dz * Math.cos(h); S.x = x; S.z = z; S.h = h; const to = Math.abs(go) > .01 ? Math.max(-.5, Math.min(.5, -Math.atan(2.4 * dh / go))) : S.steer || 0; return roll(k, S, Math.abs(go) < 4 ? go : 0, (S.steer || 0) + (to - (S.steer || 0)) * .25); };
@@ -122,6 +125,20 @@ export const kit = ({ carPart, carGlass, few }) => {
     const body = S.take(), glass = sketch(); glass.quad(P(cab - .04, -.55, 1), P(cab - .04, .55, 1), P(cab - .44, .52, y - .03), P(cab - .44, -.52, y - .03), 0x9fabac);
     const f = cab - .74; return [body, glass.take({ opacity: .3, roughness: .2 }), ...wheels(k, 0x3b3e40), saver({ hip: [f, -.27, .97], neck: [f - .1, -.27, 1.46], knees: [[f + .47, -.16, 1], [f + .47, -.38, 1]], feet: [[f + .64, -.17, .64], [f + .64, -.37, .64]], hands: [[cab - .28, -.15, 1.13], [cab - .3, -.39, 1.05]] })]; };
 
+  // ---- the ute that's parked out the front: white, two rows of seats behind dark windows, hoops over the tray, a bull bar, and an orange light bar on the roof (off Rod's photos, as the rest are)
+  const ute = () => { const S = sketch(), { P, tri, quad, part, bar, side, say, checks } = S, W = 0xf0f1ee, PIPE = 0xc3c8ca, TRIM = 0x25282b;
+    part(.78, -2.45, 2.45, .28, .46, 0x26292b); part(.925, -2.62, 2.5, .44, .94, W, .915, -2.64, 2.58); part(.9, 1.12, 2.56, .94, 1.1, W, .8, 1.02, 2.36); part(.905, -1.02, 1.12, .94, 1.04, W); part(.735, -.92, .5, 1.68, 1.75, W, .66, -.84, .38);
+    // the dark inside of its wheel arches, then its markings over the paint
+    for (const f of [1.6, -1.5]) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const q = k => P(f + Math.cos(k * .5236) * .45, s * .934, .36 + Math.sin(k * .5236) * .45); tri(q(i), q(i + 1), P(f, s * .934, .36), 0x191b1d); }
+    for (const s of [1, -1]) { const on = side(s); checks(on, -2.6, 2.48, .74, .9); say(on, s, "SURF RESCUE", .325, .585, .0173, 0xf0932b); }
+    { const L = paint(S.G.so(), 2, -1), on = (r0, r1, y0, y1, hex) => { for (const t of L.lay([[-r1, y0], [-r0, y0], [-r0, y1], [-r1, y1]])) S.G.tri(...t, rgb(hex)); }; say(on, 1, "SURF RESCUE", 0, .82, .0152, 0xf0932b); }
+    for (const s of [-1, 1]) { for (const [a, b, t] of [[1.2, .42, .045], [.14, .1, .05], [-.98, -.88, .06]]) bar(P(a, s * .885, 1.03), P(b, s * .728, 1.7), t, W); part(.04, -2.62, -1.02, .94, 1.04, W, .04, -2.62, -1.02, s * .885); part(.09, .98, 1.14, 1.06, 1.22, W, .08, .98, 1.12, s * 1.03);
+      quad(P(-2.655, s * .72, .6), P(-2.655, s * .92, .6), P(-2.66, s * .92, .94), P(-2.66, s * .72, .94), 0xb3221f); quad(P(2.6, s * .5, .74), P(2.56, s * .9, .74), P(2.56, s * .9, .92), P(2.6, s * .5, .92), 0xe4e9ea); for (const f of [-1.12, -2.46]) bar(P(f, s * .8, 1.02), P(f, s * .78, 1.62), .032, PIPE); bar(P(2.78, s * .5, .5), P(2.55, s * .5, .5), .03, PIPE); bar(P(2.8, s * .5, .5), P(2.62, s * .95, .5), .035, PIPE); }
+    for (const f of [-1.12, -2.46]) bar(P(f, -.82, 1.62), P(f, .82, 1.62), .042, PIPE); bar(P(2.8, -.5, .5), P(2.8, .5, .5), .035, PIPE); quad(P(2.6, -.46, .58), P(2.6, .46, .58), P(2.6, .46, .92), P(2.6, -.46, .92), 0x24282b); quad(P(-2.58, -.84, .95), P(-2.58, .84, .95), P(-1.03, .84, .95), P(-1.03, -.84, .95), 0xcfd2d0, .9); part(.88, -2.66, -2.6, .94, 1.04, W); part(.8, -2.8, -2.64, .42, .54, TRIM); part(.58, -.2, .1, 1.76, 1.86, 0xe8952a); const body = S.take(), C = sketch(); C.part(.88, -1, 1.16, 1.045, 1.675, 0x59666e, .72, -.86, .4); const glass = C.take({ opacity: .42, roughness: .2 });  // (see-through, so you show at the wheel)
+    // each half of the light bar, lit
+    const lamp = s => { const L = sketch(); L.part(.29, -.213, .113, 1.775, 1.873, 0xffb733, .29, -.213, .113, s * .302); return L.take({ unlit: true, roughness: 1 }); };
+    return [body, glass, lamp(1), lamp(-1), ...wheels("ute", 0xb7bcbe)]; };
+
   // ---- the rubber boats: two fat tubes that meet in a lifted bow, the floor between them and a board across the stern, on a trolley with two knobbly wheels. (f, how far out, how high, how fat, which way out it faces there)
   const RIB = [[-1.88, .62, .3, .06, 0], [-1.62, .62, .3, .2, 0], [.6, .62, .3, .21, 0], [1.24, .52, .37, .21, .42], [1.64, .3, .47, .2, 1], [1.8, 0, .53, .19, 1.5708]], UP = .34;
   const rib = (k, hex, top, deck) => { const S = sketch(), { P, quad, part, bar, side, say } = S, n = few ? 6 : 8, q = ([f, r, y, R, a], s, i) => { const t = i / n * 6.2832, o = Math.cos(t) * R; return P(f + Math.sin(a) * o, s * (r + Math.cos(a) * o), UP + y + Math.sin(t) * R); };
@@ -142,12 +159,15 @@ export const kit = ({ carPart, carGlass, few }) => {
     const T = sketch(), W = WHEELS.rescueski; T.bar(P(W.rear, -.53, W.R), P(W.rear, .53, W.R), .025, STEEL); for (const r of [-.24, .24]) { T.bar(P(-1.2, r, Y + .02), P(.75, r, Y + .02), .03, 0x2b2e30); T.bar(P(W.rear, r, W.R), P(W.rear, r, Y), .022, STEEL); } T.bar(P(.72, -.24, Y - .02), P(1.75, 0, Y + .02), .022, STEEL); T.bar(P(.72, .24, Y - .02), P(1.75, 0, Y + .02), .022, STEEL); T.bar(P(1.75, 0, Y + .02), P(2, 0, .74), .022, STEEL); T.bar(P(2, -.2, .74), P(2, .2, .74), .022, 0x2b2e30);
     return [hull, T.take(), ...wheels("rescueski", 0xc9b36a), saver({ hip: [-.42, 0, Y + 1.03], neck: [-.16, 0, Y + 1.5], knees: [[.02, .3, Y + .92], [.02, -.3, Y + .92]], feet: [[-.2, .42, Y + .56], [-.2, -.42, Y + .56]], hands: [[.27, .33, Y + 1.19], [.27, -.33, Y + 1.19]] })]; };
 
-  const MAKE = { police, buggy: () => buggy("buggy", 1.48, 1, 0x3b4043, true), bigbuggy: () => buggy("bigbuggy", 2, 2, 0x2f5747, false), rescueski, redboat: () => rib("redboat", 0xc92a24, 0xe6b92a, 0x8e2320), orangeboat: () => rib("orangeboat", 0xe2622d, 0xe2622d, 0x5a4a40) }, made = {};
+  const MAKE = { police, ute, buggy: () => buggy("buggy", 1.48, 1, 0x3b4043, true), bigbuggy: () => buggy("bigbuggy", 2, 2, 0x2f5747, false), rescueski, redboat: () => rib("redboat", 0xc92a24, 0xe6b92a, 0x8e2320), orangeboat: () => rib("orangeboat", 0xe2622d, 0xe2622d, 0x5a4a40) }, made = {};
+  // (one that turns into a rubber boat has that as well: the hull and its motor in one piece, and who's in it)
+  const one = L => ({ ...L[0], ...Object.fromEntries(["positions", "normals", "colors"].map(k => { const o = new Float32Array(L.reduce((n, q) => n + q[k].length, 0)); let n = 0; for (const q of L) { o.set(q[k], n); n += q[k].length; } return [k, o]; })) });
+  const parts = k => made[k] ||= [...MAKE[k](), ...(KINDS[k].wet?.as ? (B => [one([B[0], B[3]]), B[4]])(parts(KINDS[k].wet.as)) : [])];
   const PERCH = .2;  // (a jet ski's trailer holds it this much higher than its trolley does)
   const wheelAt = (k, M, { turned = 0, steer = 0 }) => { const W = WHEELS[k], spin = tip(turned), rear = times(times(M, move(0, W.R, W.rear)), spin); return W.front == null ? [rear] : [...[-1, 1].map(s => times(times(times(M, move(s * W.r, W.R, W.front)), yaw(-steer)), spin)), rear]; };
-  return { KINDS, roll, follow, parts: k => made[k] ||= MAKE[k](), at: (k, M, o = {}) => { const { lit, now = 0, on, wet, home } = o;
+  return { KINDS, roll, follow, parts, at: (k, M, o = {}) => { const { lit, now = 0, on, wet, home } = o;
+    if (KINDS[k].wet?.as) { const L = k === "ute" ? [M, M, ...[0, 1].map(i => lit && Math.floor(now / 260) % 2 === i ? M : GONE), ...wheelAt(k, M, o)] : [M, M, ...wheelAt(k, M, o), on ? M : GONE]; return wet ? [...L.map(() => GONE), M, on ? M : GONE] : [...L, GONE, GONE]; }  // (the ute's lamps take turns, as the wildlife van's do)
     if (k === "police") return [M, M, ...[0, 1].map(i => lit && Math.floor(now / 230) % 2 === i ? M : GONE)];  // (its lamps take turns, as the SES truck's do)
-    if (WHEELS[k].front) return [M, M, ...wheelAt(k, M, o), on ? M : GONE];
     const [w] = wet ? [GONE] : wheelAt(k, M, o), ride = on ? M : GONE;
     return k === "rescueski" ? [home ? times(M, move(0, PERCH, 0)) : M, wet || home ? GONE : M, home ? GONE : w, ride] : [M, wet ? GONE : M, w, home ? GONE : M, ride]; } };
 };

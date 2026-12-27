@@ -4820,7 +4820,7 @@ shed that isn't there any more.
 - **`town3d/inverloch-surf-club.mjs`** (`surfClub` on Rod's list, built with the kit) is all of it: the two wings, the tower with the air conditioners in its open top, the way in under its
   canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** the trailer with the
   rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The two buggies, the two jet skis and the two boats on trolleys are to drive, and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
-- **Outside:** the club's ute in its bay, the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
+- **Outside:** (the ute in its bay is one to drive: `service-vehicles.mjs`) the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
   school's trailer, bike hoops, the banner about the dunes and the old twisted tea-tree. The scrub is `inverloch-scrub.mjs`'s.
 - **The dune behind it** (`DUNE`, `duneAt`) stands up to 1.65 m over the model's ground, which is level there. That's why you see only the top storey from the beach, as in Rod's photos. You can
   walk over it (`K.floor`). The kit's `bank` takes one height for a slope; here each corner of the crest carries its own.
@@ -4832,7 +4832,7 @@ shed that isn't there any more.
 - **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
 - **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
   it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
-- **What it costs:** 24,100 triangles on a computer and 18,500 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
+- **What it costs:** 23,500 triangles on a computer and 18,000 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
 - **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
 ## Inverloch: A'Beckett Street's angle parking, one row (23 December 2026)
@@ -7807,7 +7807,7 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
   have their top speed decreased by 5% but no change to accel. Add in some rubber band mechanics. Players with low scores should quietly have their speed increased so they can come back. As their score equalises, ensure their bonus is removed. For the final minute - go it's time
   for double points - teleport the escape artist to the chopper. The police as per normal can get their aircraft."
   - *Gold:* 3 s (`RULES.grace`, in `chainOf`, so every phone turns down the same catches). A glowing coat round whatever they're in on everyone's screen (`coatDraw`), and a gold edge on their own.
-  - *Speed* (`speeds`, from the list of catches): twice on top and pulling away for 10 s, then 5% off the top only. The other way in is `C.tagGo(top, pull)` in `townCar`, and `F.tagK` on foot. Bots have it in `go`.
+  - *Speed* (`speeds`, from the list of catches): twice on top and pulling away for 8 s (10 till later that night), then 5% off the top only. The other way in is `C.tagGo(top, pull)` in `townCar`, and `F.tagK` on foot. Bots have it in `go`.
   - *Catching up:* 2% quicker for each point behind the leader, 20% at most (ours), police or escape artist, bots too. Worked out from the points as they stand, so it goes as they draw level. It's meant to be quiet: nothing in the game says so.
   - *The final minute* (`finale`, `RULES.last`): a point then counts twice (`points`), everyone hears `radio/final.mp3`, and whoever has it is put in a helicopter of their own, 35 m up over where they were (`C.copChop`). So is anyone who catches them without flying. Bots too.
 - **Later still** Ash: "I want the escape artists max speed to degrade slowly the longer they remain on the run reset once caught. Maybe 1% top speed every 5 secs. Give the escape artist a barrel roll. 2 secs of invul. Favour defender. Dodges left or right no collision occurs.
@@ -7818,11 +7818,15 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
   - *Rolls and gloats* go out as `roll` and `gloat`, and in the list with the catches. `story` works out from the three together what counted, so every phone agrees whichever word came first: a catch inside a roll (0.15 s before it to 0.25 s after) isn't one, and it's a point to the
     roller, one a roll however many hit them. A phone that already took it as a catch takes it back (`undone`). In a car it's the potato hotrod's dodge (`C.tagRoll`), and everyone sees it (`C.sawRoll`). 2 and 1 on a keyboard. Bots roll too, about two times in three, and gloat now and then.
   - *Settled* leaves room for every dodge and gloat anyone could still get, so it's called later than it was (about 3:51 for someone who's never caught).
+  - *Bumping:* police cars don't drive through one another (`solids`, `hits`, and `C.tagWall` into the car's own contact code, so it's the same soft bounce as off a wall). Each phone only stops its own car, at where it sees the others. The escape artist's left out of it: touching them's a catch or a dodge.
+  - *On the water* a police car's a police boat (`townRunabout(true)`, `policeboat~g`), yours and the bots'. Bots go in after someone who's out there in something, and not otherwise (`W.sea`).
   - *Four to a game:* `lobby.want`. Someone joining takes a bot's place. Up to seven bots.
   - *On the sign:* `escape` in `FUN` (`inverloch-prime-menu.mjs`), only for people who have the game (`when`), till `ESCAPE_ALL` is on.
 - **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, and nobody else. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
 - **The radio:** everyone hears the call-out while the police wait, with the street in it, and the answer 2 s before they're let go (`RULES.reply`; the police only, till Ash asked for the escape artist to hear it as well). `town3d/voice/radio` has a recording for each place (ElevenLabs, 25 KB each, squashed to sound like a radio); each phone fetches its one and the
   answer as the countdown starts, plays them once and lets go of them (`snd.line`). A new place in `SEEN` needs its own recording. The words are on the screen too.
+- **How you placed** (`placed`): Stuart says it as the results come up, from how far in front or behind you were (Ash, 28 December 2026: "At the end have Emma or Stuart tell me how I placed"). Within 4 points is close, 12 or more in front is "You dominated it!". It's
+  only fetched then, and it's on the results in words as well.
 - **Sirens** are on from the start (2 on a keyboard, or Code 1, turns yours off), but held quiet till the radio's done (`snd.sirenHold`). Others' are heard within 160 m (`snd.sirenNear`).
 - **Lights in the sky:** for the escape artist, a beam 260 m tall over each of the police, red then blue, wider the further off (`haloMake`). Two see-through shapes each, made as the game starts and only moved after that.
 - **A handicap** still takes 5% a step off your speed, but half that off your steering (`RULES.handling`, `C.gripK`). The race is as it was.
@@ -7834,7 +7838,7 @@ Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a b
 - **It's one more player,** played by the phone of whoever added it. It has a `newGame` of its own, and what it and its player say to each other goes by the same words the others use, a frame later. So being caught, the spins, who has it and the points are the
   game's own rules, not a copy of them. `P.put` in `townPeers` puts it in with the other players, so it's drawn, named and pointed to as they are. It isn't someone to invite, chat to or ride with: `folk()` counts the people in town without the bots, so
   Chat and Emote don't come and go under your thumb as one runs in and out of 200 m. Twelve players is the most a town shows, and bots go over that (to sixteen), or there'd be one after you that you couldn't see.
-- **A quarter quicker than you, less its handicap,** and the police ones half as quick again when they're more than 100 m off (`BOT.quick`, since 28 December 2026), so on foot one gets away from you: take a car. On foot you run at 11 m/s, and it goes by that. It starts with a handicap of 2 (10% slower), which is on the card to change. Running away it only manages 92% of that, or it'd never be caught. It sees you a quarter of a
+- **About a fifth quicker than you, less its handicap,** and the police ones over two fifths when they're more than 100 m off (`BOT.quick`; a quarter and a half till Ash's "Decrease bot speed by 5%", 28 December 2026), so on foot one gets away from you: take a car. On foot you run at 11 m/s, and it goes by that. It starts with a handicap of 2 (10% slower), which is on the card to change. Running away it only manages 92% of that, or it'd never be caught. It sees you a quarter of a
   second late, so it can be dodged, and with you nearly on it, it turns sharply every few seconds. With you more than 38 m off it jogs. It keeps within a couple of hundred metres of where it became the escape artist.
 - **Finding its way:** straight at you if there's room, or a way round found on a grid (`search`), a little a frame, so no frame's held up. First a short one; if a fence has its gate a street away, a longer one while it heads for the nearest it can get. What stops it is what
   stops you: the walls in `T.invStatic`, deep water and the edge of town. Sent from one spot to another all over the real town 560 times, it got there 556. The other four started or ended in a yard with no way in or out on foot. It never goes through a wall to get there.
@@ -8987,6 +8991,24 @@ Ash: "I want to be able to drive the vehicles in the surf life saving shed". Bot
 - **What it costs:** 750 to 1,700 triangles each, and one to six draws. The file's 11 KB (it was 4). **The sticks:** no new listener, timer or fetch, nothing's built once you're playing, and a drive with a thumb held on the stick changes nothing on the page that a car's doesn't.
   **Not tried on Ash's iPhone yet.** If a stick drops only in one of these, take its line out of `TOWN_RIDES.inv.cars`.
 - `tools/test-inverloch-surf-vehicles.mjs` checks the shapes, the wheels, SURF RESCUE both ways round, that all six fit in the shed with none touching, that each comes out somewhere clear with a clear run to the lane, and where Go to stands you.
+
+## Inverloch: the surf club's ute, and boats on the water (28 December 2026)
+
+- **The ute** (`ute` in `service-vehicles.mjs`) was part of the building. `amber` gives it the wildlife van's Lights button, for the orange bar on its roof. No siren.
+- **"Turn into a surf life saving boat if I go in water"** (Ash): the two buggies and the ute have `wet.as`, the kind they turn into. Each carries the red boat's hull and motor in one piece, and who's in it, hidden till it's wet.
+- **"Park this dude around here"** (Ash): a red boat at the yellow umbrellas. `crew` has its lifesaver in it while it's where it lives and nobody's driving.
+- **"A few more trail bikes around town and some as JetSkis"** (Ash): three on land and three in the shallows. A trail bike in half a metre of water is a jet ski already, so they're all `moto: "t"`. At a very low tide one could be a bike on the sand.
+- **The view behind every car was held down** by the shed's `lid` for an hour: the Hub has a `lid` too, that's something else. `T.lids` names the shed now.
+
+## You're in the car (28 December 2026)
+
+Ash: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem". It's the figure of you that third person has always had (`townMe`), sat down at the wheel with its legs put away, so there's nothing new to keep. `C.seat` in `townCar` says where.
+In every town, in cars with see-through windows. Not in the vans, the trucks, the bus or the hotrod, nor where somebody's drawn driving already. Other players don't see you in it.
+
+## Thin posts don't stop you (28 December 2026)
+
+Ash: "Remove collision from any small signs, walk or drive. Like traffic lights, street lights, speed signs". `post` in `src/explore/collision.mjs` takes nothing thinner than 16.5 cm (`THIN`), so signs, light poles, bollards and stakes can still be asked for and don't stop anyone.
+Give a trunk or a tank its real size, and a fence its `polygon`. Moorooka's street lights, which the possum climbs, don't stop cars or planes either.
 
 ## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
 
