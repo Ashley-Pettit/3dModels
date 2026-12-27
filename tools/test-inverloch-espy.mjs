@@ -59,5 +59,5 @@ test("the traffic islands are planted inside their kerbs, clear of the ways thro
 
 test("the guesses are owned up to, there's nobody's name or brand in it, and New to check looks at it", () => {
   assert.match(SRC, /Guesses:/); assert.match(SRC, /Left out:/); assert.ok(!/@|www\.|https?:|beer brand|Peroni|Pepper/i.test(SRC));
-  const NEW = app.slice(app.indexOf("  const INV_NEW = [")), mine = [...NEW.slice(0, NEW.indexOf("\n  ];")).matchAll(/\["([^"]*)", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/g)].slice(0, 8).filter(q => +q[2] > -125 && +q[2] < -40 && +q[3] < -285 && +q[3] > -350); assert.ok(mine.length >= 2, `${mine.length}`);
+  const NEW = app.slice(app.indexOf("  const INV_NEW = [")), mine = [...NEW.slice(0, NEW.indexOf("\n  ];")).matchAll(/\["([^"]*)", "[^"]*", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/g)].filter(q => /^(The Esplanade Hotel, from Rod's photos|The hotel's side on Ramsey Boulevard|The shop next to the hotel)$/.test(q[1])); assert.equal(mine.length, 3); for (const q of mine) assert.ok(+q[2] > -125 && +q[2] < -40 && +q[3] < -285 && +q[3] > -350, q[1]);
   for (const q of mine) for (const { room } of BOTH) assert.ok(room(+q[2], +q[3]) > .35, `${q[1]}: you'd start in something`); });
