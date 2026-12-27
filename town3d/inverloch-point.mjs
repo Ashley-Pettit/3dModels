@@ -1,5 +1,5 @@
-// Ramsey Boulevard between Hillside Avenue and Venus Street, and Pensioners Point across from it: five of the houses above the boulevard with the long pier and slat fence in front, the
-// empty block, the old gums on the verge, and the point's tables, bins, signs, rails, cypresses and logs. From fifteen photos Rod took on 14 December 2026 (none of them is in here).
+// Ramsey Boulevard between Hillside Avenue and Venus Street: five of the houses above the boulevard with the long pier and slat fence in front, the empty block, and the old gums on the verge. From fifteen
+// photos Rod took on 14 December 2026 (none of them is in here). Pensioners Point, across the road, was in here too until he took 23 more of it: it's inverloch-pensioners.mjs.
 //
 // The blocks' outlines are Vicmap Property's (State of Victoria, CC BY 4.0), and each house stands on its own. How wide and high they are is read off the photos by the fence's piers, so
 // it's good to half a metre or so along the street and less sure going back. Only what shows from the road is here: sides and backs are plain, glass is dark, and nothing says who lives there.
@@ -14,24 +14,14 @@ const ring = (a, b, c, d) => [at(a, c), at(b, c), at(b, d), at(a, d)];
 export const LOTS = [0, 26, 42.1, 58, 74.1, 91, 102, 132], HOUSES = { black: [7.2, 23.6, 4, 11.5], cube: [33.6, 39.4, 4.2, 14], link: [39.44, 41.5, 6.5, 13.9], low: [27.6, 33.56, 8, 13.9], white: [44, 56.6, 5, 15.5], small: [92.2, 100.6, 4.2, 13], corner: [104.6, 121, 5, 14] };
 export const VERGE = [[1.5, -.4], [122.5, -.4], [122.5, -12.4], [118, -13.2], [111.9, -9.7], [104.2, -7.9], [91.1, -6.7], [80.3, -7.7], [70.7, -10.8], [60, -12.4], [49, -13.4], [35.1, -11.8], [17.2, -5.4], [3, -2.2]];
 export const TREES = [[31, -16.4, 7, 2.9, 0], [52.5, -17.6, 6, 2, 0], [47, -9.6, 7.5, 3.2, 1], [79, -13.2, 9, 3.8, 1], [98.5, -13.4, 9.5, 4, 1], [107.5, -15.4, 10.5, 3.6, 1], [114.5, -17.4, 9.5, 3.8, 1]];
-// ---- Pensioners Point: along the foreshore path from its north end (OpenStreetMap's line), and metres out from the middle of it towards the water
-export const PATH = [[-299.3, 80.7], [-305.3, 92.3], [-316.3, 108.9], [-319.6, 115], [-321.4, 119.9], [-331.3, 136], [-338.8, 145.7]];
-export const by = (d, o = 0) => { for (let i = 0; i + 1 < PATH.length; i++) { const Q = line(PATH[i], PATH[i + 1]); if (d <= Q.L || i + 2 === PATH.length) return [...Q.at(d, -o), Math.atan2(Q.u[1], Q.u[0])]; d -= Q.L; } };
-export const POINT = { tables: [[25.5, 3.1], [37.2, 3.2]], bins: [[15.4, 2.3], [29.3, 2.5], [43.2, 2.5]], board: [32.6, 3.3], panel: [31, 3.4], rail: [[11.4, 3.4], [14.3, 3.4]], bollards: [[13.5, -1.9], [17.6, -2], [21.6, -1.9]], track: [[49.4, 2.8], [54.8, 2.8]], cypress: [[39.6, 4.2, 12.5, 5], [42, 5.2, 11, 4.6]] };
-export const LOGS = [[[-327.4, 116.4], [-330.4, 117.7]], [at(103.5, -13.2), at(100.6, -15)]];
+export const LOGS = [[at(103.5, -13.2), at(100.6, -15)]];
 export const gone = () => false;
 export const noPeople = (x, z) => Object.values(HOUSES).some(([a, b, c, d]) => inside(ring(a - .5, b + .5, c - .5, d + .5), x, z));
 // (each block, a little in from its edges: the plain houses the town had there are packed ones, so clearing the ground they stand on takes them out)
-export const clearings = [...clear([at(1.5, .6), at(25.6, .6), at(25.6, 21), [-324, -9.9], [-300, -7.9]]), ...[1, 2, 3, 5].flatMap(i => clear(ring(LOTS[i] + .3, LOTS[i + 1] - .3, .4, 21))), ...clear([[-351.6, 77.4], [-367.4, 99.8], [-385.6, 97.4], [-370.6, 75.2]]), ...clear([[-303, 88], [-296, 91], [-313, 118], [-321, 116]]), ...clear([[-321, 116], [-313, 118], [-319, 126], [-323.4, 122]])];
+export const clearings = [...clear([at(1.5, .6), at(25.6, .6), at(25.6, 21), [-324, -9.9], [-300, -7.9]]), ...[1, 2, 3, 5].flatMap(i => clear(ring(LOTS[i] + .3, LOTS[i + 1] - .3, .4, 21))), ...clear([[-351.6, 77.4], [-367.4, 99.8], [-385.6, 97.4], [-370.6, 75.2]])];
 
-const wide = (w, h, px, f) => [w, h, px, f, false, 1];
 export const art = {
   slats: [2.2, .72, 40, (g, w, h) => { g.fillStyle = "#25282a"; for (let i = 0; i < 6; i++) g.fillRect(0, h * (.02 + i * .165), w, h * .115); }, true, 1],
-  marker: wide(1.15, .62, 80, (g, w, h, { box, text }) => { box("#2c6a45", 0, 0, w, h); text("EMERGENCY MARKER", w / 2, h * .15, h * .13, w * .86, "#d5dad4"); text("000", w / 2, h * .43, h * .3, w * .5, "#d5dad4"); text("BCS400", w / 2, h * .79, h * .3, w * .84, "#d5dad4"); }),
-  dogs: wide(.8, .62, 70, (g, w, h, { box }) => { box("#c6c9c6", 0, 0, w, h); for (const [x, c] of [[.27, "#b03a30"], [.73, "#3d6fae"]]) { g.strokeStyle = c; g.lineWidth = h * .07; g.beginPath(); g.arc(w * x, h * .45, h * .27, 0, 6.3); g.stroke(); box("#2c2e2f", w * x - h * .13, h * .4, h * .26, h * .11); box("#2c2e2f", w * x - h * .13, h * .48, h * .05, h * .1); box("#2c2e2f", w * x + h * .08, h * .48, h * .05, h * .1); } box("#7d8280", w * .1, h * .84, w * .8, h * .05); }),
-  beach: wide(.55, .95, 70, (g, w, h, { box }) => { box("#c6c9c6", 0, 0, w, h); box("#b7433a", w * .06, h * .04, w * .88, h * .13); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { g.save(); g.translate(w * (.28 + i * .44), h * (.31 + j * .22)); g.rotate(.785); box("#c9a52c", -w * .12, -w * .12, w * .24, w * .24); g.restore(); } box("#2f5fa0", w * .06, h * .68, w * .88, h * .27); }),
-  story: wide(1, .6, 60, (g, w, h, { box }) => { box("#6fa6c4", 0, 0, w, h); box("#d0c39a", 0, h * .6, w, h * .4); box("#c9d0d0", w * .06, h * .1, w * .4, h * .3); for (let i = 0; i < 4; i++) box("#5c6a70", w * .54, h * (.12 + i * .09), w * .38, h * .035); }),
-  bend: [.75, .75, 60, (g, w, h) => { g.translate(w / 2, h / 2); g.rotate(Math.PI / 4); g.fillStyle = "#24241f"; g.fillRect(-w * .35, -h * .35, w * .7, h * .7); g.fillStyle = "#cf9422"; g.fillRect(-w * .325, -h * .325, w * .65, h * .65); g.rotate(-Math.PI / 4); g.strokeStyle = "#24241f"; g.lineWidth = w * .05; g.beginPath(); g.moveTo(-w * .1, h * .2); g.lineTo(-w * .1, 0); g.lineTo(-w * .04, -h * .2); g.moveTo(w * .1, h * .2); g.lineTo(w * .1, 0); g.lineTo(w * .04, -h * .2); g.stroke(); }, true, 1],
 };
 
 export function build(K) {
@@ -76,18 +66,5 @@ export function build(K) {
 
   // ==== trees along the verge: she-oaks, then gums; a log lying where one came down
   for (const [s, t, h, r, gum] of TREES) K.tree(...at(s, t), h, r, gum ? { trunks: 2, bark: 0x75614f, leaf: [0x5b6c43, 0x68794b, 0x4e5f3a], r: .3, from: .42, clumps: small ? 8 : 12, sprays: small ? 0 : 3 } : { trunks: 2, bark: 0x54483f, leaf: [0x4a5743, 0x546148, 0x414d3a], r: .17, from: .34, clumps: small ? 7 : 10, sprays: 0 });
-  LOGS.forEach(([a, b], i) => { const p = [a[0], ground(...a) + (i ? .25 : .3), a[1]], q = [b[0], ground(...b) + (i ? 1.5 : 1.15), b[1]]; K.limb(p, q, i ? .42 : .5, i ? .34 : .24, i ? 0x6b5949 : 0xa89c8b); for (const [o, k] of [[p, .4], [q, .27]]) K.lump(...o, k, k, k, i ? 0x5c4b3e : 0x8f8373, .12); K.wallIn(four(line(a, b), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), -.4, .4)); });
-
-  // ==== the point: tables on slabs by the sand, pairs of bins, the boards, a rail, black bollards along the road's side of the path
-  const slab = (d, o, w, dp) => { const [x, z, a] = by(d, o), c = Math.cos(a), s = Math.sin(a), p = (u, v) => [x + u * c - v * s, z + u * s + v * c]; K.lay(0xa8a398, [p(-w, -dp), p(w, -dp), p(w, dp), p(-w, dp)]); }, pole = (x, z, h, r = .035, hex = STEEL) => { const g = ground(x, z); K.pole(x, z, g - .2, g + h, r, hex); K.post(x, z, r + .04); };
-  K.lay("sand", [[22.6, 1.5], [32.9, 1.55], [39.8, 1.5], [39.6, 5.6], [33, 6.8], [22.9, 6.4]].map(q => by(...q).slice(0, 2)));
-  for (const [d, o] of POINT.tables) { slab(d, o, 1.6, 1.45); const [x, z, a] = by(d, o); K.picnic(x, z, a, 0x4b4540, 1.95); } for (const [d, o] of POINT.bins) { slab(d, o, .95, .5); const [x, z, a] = by(d, o), u = [Math.cos(a), Math.sin(a)]; K.wheelie(x - u[0] * .42, z - u[1] * .42, a, 0xd9b429, 0x2b4034); K.wheelie(x + u[0] * .42, z + u[1] * .42, a, 0xb23a35, 0x2b4034); K.pole(x, z, ground(x, z) - .1, ground(x, z) + 1.15, .035, STEEL); K.post(x, z, .7); }
-  // a sign facing the path, its left end the one further north
-  const sign = (d, o, w, names, top, legs = 2, hex = STEEL) => { const [x, z, a] = by(d, o), u = [Math.cos(a), Math.sin(a)], p = [x + u[0] * w / 2, z + u[1] * w / 2], q = [x - u[0] * w / 2, z - u[1] * w / 2], g = Math.max(ground(...p), ground(...q)), F = K.on(q, p, g), R = K.on(p, q, g); for (const c of legs === 2 ? [p, q] : [[x, z]]) pole(...c, top, .035, hex); for (const [n, u0, u1, h0, h1] of names) { F.pic(n, u0, u1, h0, h1, .05); R.flat(0x9aa0a0, w - u1, w - u0, h0, h1, .05); } };
-  sign(POINT.board[0], POINT.board[1], 1.2, [["marker", .02, 1.17, 1.35, 1.97]], 2); sign(POINT.board[0] - 1.15, POINT.board[1] + .05, .8, [["dogs", 0, .8, 1.3, 1.92]], 1.95, 1); { const [d, o] = POINT.panel, [x, z, a] = by(d, o + .5), u = [Math.cos(a), Math.sin(a)], n = [-u[1], u[0]], g = ground(x, z), s = 1, P = (e, f, h) => [x + u[0] * e + n[0] * f * s, g + h, z + u[1] * e + n[1] * f * s]; K.pic("story", P(-.5, .22, .62), P(.5, .22, .62), P(.5, -.22, .95), P(-.5, -.22, .95)); K.quad(solid, P(.5, .22, .59), P(-.5, .22, .59), P(-.5, -.22, .92), P(.5, -.22, .92), rgb(0x6d7374)); for (const e of [-.35, .35]) K.box([P(e, 0, 0)[0], P(e, 0, 0)[2]], u, .07, .85, .07, g - .1, 0x6d7374); K.post(x, z, .4); }
-  for (const [d, o] of POINT.track) sign(d, o, .55, [["beach", 0, .55, .95, 1.9]], 1.95, 1, 0x857a6a);
-  { const [a, b] = POINT.rail.map(q => by(...q)), Q = line(a, b); for (const s of [0, Q.L]) { const p = Q.at(s); K.box(p, Q.u, .16, 1.15, .16, ground(...p) - .15, 0x5d5148); } for (const h of [.45, .85]) K.beam([a[0], ground(a[0], a[1]) + h, a[1]], [b[0], ground(b[0], b[1]) + h, b[1]], .06, 0x6a5d52); K.wallIn(four(Q, 0, Q.L, -.1, .1)); }
-  for (const [d, o] of POINT.bollards) { const [x, z] = by(d, o); K.bollard(x, z, 1.05, .075, 0x33383a); }
-  for (const [d, o, h, r] of POINT.cypress) { const [x, z] = by(d, o); K.tree(x, z, h, r, { trunks: 3, bark: 0x6b594b, leaf: [0x2b3c29, 0x34472f, 0x263523], r: .5, from: .4, clumps: small ? 8 : 12, fat: 1.2 }); }
-  { const x = -329.5, z = 120.4, u = [-.85, -.52], g = ground(x, z), F = K.on([x - u[0] * .37, z - u[1] * .37], [x + u[0] * .37, z + u[1] * .37], g), R = K.on([x + u[0] * .37, z + u[1] * .37], [x - u[0] * .37, z - u[1] * .37], g); pole(x, z, 2.7); F.pic("bend", 0, .74, 1.95, 2.69, .05); R.pic("bend", 0, .74, 1.95, 2.69, .05); }
+  for (const [a, b] of LOGS) { const p = [a[0], ground(...a) + .25, a[1]], q = [b[0], ground(...b) + 1.5, b[1]]; K.limb(p, q, .42, .34, 0x6b5949); for (const [o, k] of [[p, .4], [q, .27]]) K.lump(...o, k, k, k, 0x5c4b3e, .12); K.wallIn(four(line(a, b), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), -.4, .4)); }
 }

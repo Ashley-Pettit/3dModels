@@ -7195,8 +7195,8 @@ Ash: "Add a bit more real detail to the foodworks". It's still in `townModelExtr
 Ash: "Park a copy of the wildlife van at the inlet beach, add Linda in high res vest with wildlife vest on, near it with an animal net and animal crate. Make her walk to and from the van, Leave
 the yellow lights on, pensions point. Add the real buneroung logo for her business. I have authority to use this logo". It's all in `inverloch-wildlife.mjs`.
 
-- **Where.** Pensioners Point is Point Hughes, where Venus Street meets Ramsey Boulevard (Victoria Government Gazette S20, 4 February 2015). The van's on the grass beside the car park's one lane, by the
-  sandy track to the beach, where Google's 2026 satellite picture has cars parked. Guess: the exact spot.
+- **Where.** Pensioners Point is Point Hughes, where Venus Street meets Ramsey Boulevard (Victoria Government Gazette S20, 4 February 2015). The van's beside the car park's one lane, by the
+  sandy track to the beach, where Google's 2026 satellite picture has cars parked. Guess: the exact spot. (Since 27 December 2026 that's one of the lane's parking bays: `inverloch-pensioners.mjs`.)
 - **The van** is the one you drive (`townVanParts`), with its yellow lights always on. This one's only parked: the one at 11 Norman Road is still the one to drive. It's solid.
 - **The logo belongs to Bunurong Wildlife Care** and isn't covered by this repository's licence. `bunurong-wildlife-care.webp` is the one on their website, packed without losing anything. Don't use it for
   anything else without asking. `dress` puts it on both front doors and a back door as part of the van's body, so the van at 11 Norman Road has it too, and so does one another player's driving.
@@ -7613,9 +7613,7 @@ The rest of Rod's 65 photos of 14 December 2026, "The Glade to Pensioners Point"
 - **The seven blocks** between Hillside Avenue and Venus Street are Vicmap Property's (State of Victoria, CC BY 4.0), read on 26 December 2026. They match the photos block for block: a black house, a grey cube with a low
   wing, a long white one, an empty block, 9 Capri Place (in the town already, from Bangerz: left as it was), a small white one and a cream one on the corner. The model's plain houses on them were made up and are gone.
 - **How big they are** is read off the photos by the fence's piers, taken as 2.6 m apart: half a metre or so along the street, less sure going back. Sides and backs are plain, and nothing inside is shown.
-- **The point's tables, bins, signs, bollards, cypresses and rail** are in the order the photos have them along OpenStreetMap's path. How far apart is a guess, to 2 m or so. The real path is a little further from the road at its
-  north end. The lane's painted arrow, bays and stripes aren't here, and neither are the green direction sign or the thick scrub south of the track.
-- The log and the bend sign stand on the grass between the boulevard and the lane, clear of Linda's van and her walk.
+- **The point across the road** was in here too, its things set out by guess along the path. Rod took 23 more photos of it on 27 December 2026, so it's a place of its own now: "Pensioners Point, from Rod's photos", at the end.
 
 ## Inverloch: The Inlet (26 December 2026)
 
@@ -8840,3 +8838,23 @@ The last of Rod's "Mens Shed & Toilets": `inverloch-reserve-way-in.mjs` (`reserv
 
 **Guesses.** Which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
 **Left out:** the club's eagle and its prices, the numbers sprayed on the road, and the fence round the oval.
+
+## Inverloch: Pensioners Point, from Rod's photos (27 December 2026)
+
+`inverloch-pensioners.mjs` (`pensioners` on Rod's list), from the 23 photos in his "Ramsey Blv, Venus St, Pensioners Point". It takes the place of what `inverloch-point.mjs` had of it.
+
+- **Where it all is.** Rod stood in four spots and turned round in each. Which way each thing is in each photo, the bins and the first table's slab on the state's aerial photo, and which way Venus Street runs, were solved together. His phone's
+  compass was out by up to 35 degrees, so it was only a hint. Things seen from two or more spots are good to about a metre. The town's own path is where the real one is, to half a metre, so nothing had to be shifted to suit it, but for three
+  things: the green sign is 3 m further west (it hid Linda's van from the link people are sent), the board is about a metre north of where the photos put it, and the low sloping one by it a metre, to keep them off the brown track the town's
+  walkers and Linda go down.
+- **The cypresses.** `shelf` is a flat dark lump with sprays (`cyp`) standing out round its rim. The old one is twelve of those on ten limbs, high enough to walk under, and its lowest limb runs along the ground to a young one grown up from its
+  end. The bare one beside it has The Thompson reserve's dead branches at the top. The thick one up the path is four rings of shelves, lowest on its beach side.
+- **The sand** is a plain colour (`BEACH`) picked to come out the same as the town's own beach at midday. In the morning and at night you can just see the join. The kit's own "sand" is greyer and showed as a patch.
+  Footprints (`prints`) and the ragged edge of the grass (the foreshore's `worn`) are cut-outs painted flat, and no two in the same layer overlap.
+- **The bays** are asphalt level with the lane, which lies 15 cm over the land, with `K.floor` so that you, Linda and her van stand on it. The kerb by the path has a gap where Linda crosses.
+- **The scrub** is `G.face` at its low height along both sides, so without the bare-branched tops, with domes shoulder to shoulder behind.
+- **The map's seat.** `hillside-public.mjs` had one here off OpenStreetMap, 8 m from the only one in the photos. It's left out when this has loaded (`globalThis.anOwnSeat`).
+- About 10,100 triangles, 7,600 on a phone, and no more draws. The list is at 605,700 (487,300 on a phone) of its 610,000: the next place of any size needs that raised, or something made lighter.
+
+**Guesses.** How high the trees are (they go out of the top of the photos), what's in the scrub and its beach side, and the back of the board.
+**Left out:** the people, the dogs and the parked cars, what's on the bins' labels, what's written small on the signs, the footpath's loop round the grass by the first table, and the garden trees across the road.
