@@ -65,3 +65,5 @@
 [8972d759][HTTP] --> POST /session/8972d759-147d-4830-ae9f-135afec40f1c/element/00010000-0000-0000-980D-000000000000/click {}
 [8972d759][XCUITestDriver@281d] Driver proxy active, passing request on via HTTP proxy
 [8972d759][HTTP] <-- POST /session/8972d759-147d-4830-ae9f-135afec40f1c/element/00010000-0000-0000-980D-000000000000/click 200 1205 ms - 14
+[8972d759][HTTP] --> GET /session/8972d759-147d-4830-ae9f-135afec40f1c/source 
+[HTTP] <-- GET /session/8972d759-147d-4830-ae9f-135afec40f1c/source 200 4444 ms - 24010
