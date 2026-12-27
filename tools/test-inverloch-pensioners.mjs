@@ -14,7 +14,7 @@ const roads = town.roads.map(r => ({ kind: r[0], half: r[3] / 20, p: r[5].reduce
 
 test("it builds whole and light, and no two surfaces are in the same spot at any graphics level", () => {
   for (const { parts } of [...BOTH, place(["pensioners"], { land: LANDS.Medium, ...LEND })]) { for (const p of parts) for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); assert.deepEqual(fights(parts).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")} (if it's leaves, try the next SEED)`), []); }
-  const [a, b] = BOTH.map(q => q.made.triangles); assert.ok(a < 11500, `${a} triangles`); assert.ok(b < a * .8, `${b} on a phone, ${a} on a computer`); });
+  const [a, b] = BOTH.map(q => q.made.triangles); assert.ok(a < 9500, `${a} triangles`); assert.ok(b < a * .88, `${b} on a phone, ${a} on a computer`); });
 
 test("the path and the lane the module goes by are the town's own", () => {
   for (const [L, name] of [[S.PATH, "path"], [S.LANE, "lane"]]) assert.ok(roads.some(r => L.every(p => r.p.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < .06))), name); });
