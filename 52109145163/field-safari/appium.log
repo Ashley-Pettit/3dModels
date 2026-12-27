@@ -1,0 +1,57 @@
+[Appium] Welcome to Appium v4.1.0
+[Appium] Non-default server args:
+[Appium] { logNoColors: true }
+[Appium] Attempting to load driver xcuitest...
+[HTTP] Appium REST http interface listener started on http://0.0.0.0:4723
+[HTTP] You can provide the following URLs in your client code to connect to this server:
+	http://127.0.0.1:4723/ (only accessible from the same host)
+	http://192.168.64.4:4723/
+[Appium] Available drivers:
+[Appium]   - xcuitest@13.15.0 (automationName 'XCUITest')
+[Appium] No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
+[HTTP] --> GET /status 
+[HTTP] <-- GET /status 200 8 ms - 110
+[HTTP] --> POST /session {"capabilities":{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:bundleId":"com.apple.mobilesafari","appium:noReset":true,"appium:newCommandTimeout":900,"appium:wdaLaunchTimeout":600000,"appium:useNewWDA":false,"appium:waitForIdleTimeout":0,"appium:udid":"F852F897-E237-4900-A00E-504F5C61EED1","appium:platformVersion":"27.2","appium:webDriverAgentUrl":"http://127.0.0.1:8100","appium:isHeadless":true,"appium:simulatorStartupTimeout":600000,"appium:reduceMotion":false},"firstMatch":[{}]}}
+[Appium] Attempting to find matching driver for automationName 'XCUITest' and platformName 'iOS'
+[Appium] The 'xcuitest' driver was installed and matched caps.
+[Appium] Will require it at /Users/runner/.appium/node_modules/appium-xcuitest-driver
+[AppiumDriver@9034] Appium v4.1.0 creating new XCUITestDriver (v13.15.0) session
+[AppiumDriver@9034] Checking BaseDriver versions for Appium and XCUITestDriver
+[AppiumDriver@9034] Appium's BaseDriver version is 11.0.3
+[AppiumDriver@9034] XCUITestDriver's BaseDriver version is 11.0.3
+[563238e7][XCUITestDriver@a0da] Session created with session id: 563238e7-a2ef-41f6-b200-f63d4429cf4a
+[563238e7][XCUITestDriver@a0da] Constructing iOS simulator for Xcode version 27.1 with udid 'F852F897-E237-4900-A00E-504F5C61EED1'
+[563238e7][XCUITestDriver@a0da] Determining device to run tests on: udid: 'F852F897-E237-4900-A00E-504F5C61EED1', real device: false
+[563238e7][BaseDriver] Subscribing a0dacc2a-94c2-4de8-bb34-ade353da2c45 to topic 'xcuitest:sessionUdidClaimed'
+[563238e7][BaseDriver] Subscribing a0dacc2a-94c2-4de8-bb34-ade353da2c45 to topic 'xcuitest:sessionUdidContended'
+[563238e7][BaseDriver] Subscribing a0dacc2a-94c2-4de8-bb34-ade353da2c45 to topic 'xcuitest:sessionUdidReleased'
+[563238e7][BaseDriver] Unsubscribing a0dacc2a-94c2-4de8-bb34-ade353da2c45 from topic 'xcuitest:sessionUdidContended'
+[563238e7][BaseDriver] Unsubscribing a0dacc2a-94c2-4de8-bb34-ade353da2c45 from topic 'xcuitest:sessionUdidReleased'
+[563238e7][XCUITestDriver@a0da] Using WDA path: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent'
+[563238e7][XCUITestDriver@a0da] Using WDA agent: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent/WebDriverAgent.xcodeproj'
+[563238e7][XCUITestDriver@a0da] Setting up simulator
+[563238e7][XCUITestDriver@a0da] Simulator with UDID 'F852F897-E237-4900-A00E-504F5C61EED1' is already booted in headless mode.
+[563238e7][XCUITestDriver@a0da] Setting reduceMotion to false
+[563238e7][XCUITestDriver@a0da] Requesting connection for device F852F897-E237-4900-A00E-504F5C61EED1 on local port 8100
+[563238e7][XCUITestDriver@a0da] Successfully requested the connection for F852F897-E237-4900-A00E-504F5C61EED1:8100
+[563238e7][XCUITestDriver@a0da] Selected 'existing-url' WebDriverAgent startup strategy
+[563238e7][XCUITestDriver@a0da] Using provided WebdriverAgent at 'http://127.0.0.1:8100'
+[563238e7][XCUITestDriver@a0da] WDA session startup took 8633ms
+[563238e7][XCUITestDriver@a0da] WebDriverAgent version: '17.7.1'
+[563238e7][XCUITestDriver@a0da] Requesting connection for device F852F897-E237-4900-A00E-504F5C61EED1 on local port 9100, device port 9100
+[563238e7][XCUITestDriver@a0da] Successfully requested the connection for F852F897-E237-4900-A00E-504F5C61EED1:9100
+[563238e7][BaseDriver] Unsubscribing a0dacc2a-94c2-4de8-bb34-ade353da2c45 from topic 'xcuitest:sessionUdidClaimed'
+[563238e7][BaseDriver] Subscribing a0dacc2a-94c2-4de8-bb34-ade353da2c45 to topic 'xcuitest:sessionUdidClaimed'
+[563238e7][AppiumDriver@9034] New XCUITestDriver session created successfully, session 563238e7-a2ef-41f6-b200-f63d4429cf4a added to master session list
+[HTTP] <-- POST /session 200 28999 ms - 653
+[563238e7][HTTP] --> POST /session/563238e7-a2ef-41f6-b200-f63d4429cf4a/appium/settings {"settings":{"waitForIdleTimeout":0,"animationCoolOffTimeout":0}}
+[563238e7][HTTP] <-- POST /session/563238e7-a2ef-41f6-b200-f63d4429cf4a/appium/settings 200 3454 ms - 14
+[563238e7][HTTP] --> POST /session/563238e7-a2ef-41f6-b200-f63d4429cf4a/element {"using":"-ios predicate string","value":"type == 'XCUIElementTypeButton' AND label IN {\"Close\", \"Dismiss\", \"Continue\", \"Not Now\", \"Got It\"}"}
+[563238e7][HTTP] <-- POST /session/563238e7-a2ef-41f6-b200-f63d4429cf4a/element 200 3061 ms - 137
+[563238e7][HTTP] --> POST /session/563238e7-a2ef-41f6-b200-f63d4429cf4a/element/35000000-0000-0000-DD24-000000000000/click {}
+[563238e7][XCUITestDriver@a0da] Driver proxy active, passing request on via HTTP proxy
+[563238e7][XCUITestDriver@a0da] Got response with status 404: {"value":{"error":"stale element reference","message":"The previously found element \"\"StopButton\" Button\" is not present in the current view anymore. Make sure the application UI has the expected state. Original error: No matches found for Elements matching predicate 'BLOCKPREDICATE(0x111008690)' from input {(\n    Window (Main), {{0.0, 0.0}, {402.0, 874.0}},\n    Window, {{0.0, 0.0}, {402.0, 874.0}},\n    Other, {{0.0, 0.0}, {402.0, 874.0}},\n    Other, {{0.0, 0.0}, {402.0, 874.0}},\n    Other, {{0.0, 0.0}, {402.0, 874.0}},\n    Other, {{0.0, 0.0}, {402.0, 874.0}},\n    Other, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'SafariWindow?View=Narrow&BarsKeptMinimized=false&UUID=DB1CC93B-9BB8-4312-82DA-5281B98767F9&UsingLoweredBar=true&IsSecure=false&IsTabBarAvailable=false',\n    Other, {{0.0, 0.0}, {402.0, 874.0}},\n    Other, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'CapsuleViewController',\n    Other, {{0.0, 0.0}, {402.0, 874.0}},\n    Other, {{0.0, 776.0}, {402.0, 98.0}},\n    Other, {{0.0, 0.0}, {402.0,…
+[563238e7][HTTP] <-- POST /session/563238e7-a2ef-41f6-b200-f63d4429cf4a/element/35000000-0000-0000-DD24-000000000000/click 404 3927 ms - 5605
+[563238e7][HTTP] --> POST /session/563238e7-a2ef-41f6-b200-f63d4429cf4a/element {"using":"-ios predicate string","value":"type == 'XCUIElementTypeButton' AND label IN {\"Close\", \"Dismiss\", \"Continue\", \"Not Now\", \"Got It\"}"}
+[563238e7][XCUITestDriver@a0da] Got response with status 404: {"value":{"error":"no such element","message":"unable to find an element using 'predicate string', value 'type == 'XCUIElementTypeButton' AND label IN {\"Close\", \"Dismiss\", \"Continue\", \"Not Now\", \"Got It\"}'","traceback":"(\n\t0   WebDriverAgentLib                   0x00000001071f2f34 FBNoSuchElementErrorResponseForRequest + 252\n\t1   WebDriverAgentLib                   0x00000001071f2d34 +[FBFindElementCommands handleFindElement:] + 344\n\t2   WebDriverAgentLib                   0x00000001071c007c -[FBRoute_TargetAction mountRequest:intoResponse:] + 168\n\t3   WebDriverAgentLib                   0x000000010719e068 __37-[FBWebServer registerRouteHandlers:]_block_invoke + 460\n\t4   WebDriverAgentLib                   0x0000000107235520 __56-[FBHTTPServer dispatchMethod:pathAndQuery:body:client:]_block_invoke + 72\n\t5   libdispatch.dylib                   0x00000001e67256a0 _dispatch_call_block_and_release + 24\n\t6   libdispatch.dylib                   0x00000001e673ffb8 _dispatch_client_callout + …
+[563238e7][HTTP] <-- POST /session/563238e7-a2ef-41f6-b200-f63d4429cf4a/element 404 3079 ms - 1943
