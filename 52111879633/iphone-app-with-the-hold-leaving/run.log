@@ -5,3 +5,5 @@
 13:06:39.048    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":300,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
 13:07:31.897    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":700,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
 13:08:17.474    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":1500,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
+13:08:50.961    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":3000,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
+13:09:26.831    leave {"h":"leave","mode":"native","where":"leave","swipes":3,"gap":500,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
