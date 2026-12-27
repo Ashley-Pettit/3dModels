@@ -93,7 +93,7 @@ export const PLACES = [
   { id: "foodworks", g: 5, n: "FoodWorks", k: "The supermarket, Reilly Street", at: [-150, -425, -.563, .08], t: ["Tap it to see if it's open right now, and for its hours and website."], src: [] },
   { id: "bakery", g: 5, n: "The bakery", k: "A Slice of Paradise, 3 Williams Street", at: [-42.5, -368.6, 1.42, .06], t: ["Its tables are out the front, behind the blue screens. Tap the shop to see if it's open right now."], src: [] },
   { id: "post-office", g: 5, n: "The post office", k: "68 Dixon Street", at: [-1147.5, -589, -.13, .02], on: NOW, t: ["The town's first post office opened on 1 September 1883, under the name Anderson's Inlet. It's been Inverloch since 1889.", "Tap this one for its hours."], src: [HS] },
-  { id: "police-station", g: 5, n: "The police station", k: "Bayview Avenue", at: [-253.3, -655.5, -1.19, .05], t: ["Look for the blue and white checked sign out the front. In an emergency, call 000 from wherever you are."], src: [] },
+  { id: "police-station", g: 5, n: "The police station", k: "Bayview Avenue", at: [-215.5, -646.5, .93, .02], t: ["The police car out the front is yours to drive. Walk up and get in. Code 1 is the siren and the lights.", "In a real emergency, call 000 from wherever you are."], src: [] },
   { id: "mitre-10", g: 5, n: "Mitre 10", k: "The hardware shop, Wonthaggi Road", at: [-1120, -1012, -2.7, .04], t: ["Capeview Mitre 10, where Cashin Street meets Wonthaggi Road. Tap it for its address and website."], src: [] },
 ];
 // a place whole: a landmark's words if it has them, and where the start card stands you if it's one of those (null: the town's own start)

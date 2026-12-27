@@ -8,7 +8,7 @@ import * as school from "./inverloch-school.mjs?v=14";
 import * as bp from "./inverloch-bp.mjs?v=12";
 import * as bowls from "./inverloch-bowls.mjs?v=10";
 import * as yacht from "./inverloch-yacht.mjs?v=11";
-import * as scouts from "./inverloch-scouts.mjs?v=10";
+import * as scouts from "./inverloch-scouts.mjs?v=11";
 import * as cfa from "./inverloch-cfa.mjs?v=12";
 import * as arcade from "./inverloch-arcade-front.mjs?v=8";
 import * as netball from "./inverloch-netball.mjs?v=8";
@@ -45,7 +45,7 @@ import * as motel from "./inverloch-motel.mjs?v=2";
 import * as reilly from "./inverloch-reilly.mjs?v=2";
 import * as laAuto from "./inverloch-la-auto.mjs?v=1";
 import * as dirtyThree from "./inverloch-dirty-three.mjs?v=2";
-import * as carnival from "./inverloch-carnival.mjs?v=3";   // (only what's there all year: its button puts the rest up, inverloch-carnival-rides.mjs)
+import * as carnival from "./inverloch-carnival.mjs?v=4";   // (only what's there all year: its button puts the rest up, inverloch-carnival-rides.mjs)
 import * as gladeBush from "./inverloch-glade-bush.mjs?v=3";
 import * as ripple from "./inverloch-ripple.mjs?v=2";
 import * as thompsonReserve from "./inverloch-thompson-reserve.mjs?v=1";   // (what stands round the oval: thompson, above, is the cricket pitch in the middle of it)
@@ -62,8 +62,9 @@ import * as mensShed from "./inverloch-mens-shed.mjs?v=3";   // (in the Recreati
 import * as reserveToilets from "./inverloch-reserve-toilets.mjs?v=1";   // (behind the footy club rooms, with the hedge along Bolding Place)
 import * as reserveWayIn from "./inverloch-reserve-way-in.mjs?v=1";   // (the ticket booth, and the reserve's edge up Sandy Mount Avenue and round the corner)
 import * as townhouses from "./inverloch-townhouses.mjs?v=1";   // (the six on the corner of Reilly Street and Bayview Avenue, with the footpaths round them)
+import * as reillyVerge from "./inverloch-reilly-verge.mjs?v=1";   // (the scout hall's corner across from them: the traffic island, the footpath and fence round it, and the grass and old trees down that side)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
