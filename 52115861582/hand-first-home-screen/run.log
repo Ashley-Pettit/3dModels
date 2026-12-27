@@ -1,1 +1,4 @@
 13:42:13.532 session, iOS 27.2 app
+13:47:17.959 == first {"ready":true,"h":"first","s":null,"step":0,"alone":true,"claim":false,"hist":2,"scr":[402,874],"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
+13:47:50.368   page starts at [ 0, 62 ] screen 402 874
+13:48:06.508    TAKEN {"h":"first","mode":"app","where":"first","x":201,"name":"hand, then Move","move":[0,73],"look":[],"taken":["move"],"at":436,"afterThumb":363,"left":0,"times":1,"hand":1,"gone":false,"err":null}
