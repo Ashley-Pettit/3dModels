@@ -9000,6 +9000,11 @@ Ash: "I want to be able to drive the vehicles in the surf life saving shed". Bot
 - **"A few more trail bikes around town and some as JetSkis"** (Ash): three on land and three in the shallows. A trail bike in half a metre of water is a jet ski already, so they're all `moto: "t"`. At a very low tide one could be a bike on the sand.
 - **The view behind every car was held down** by the shed's `lid` for an hour: the Hub has a `lid` too, that's something else. `T.lids` names the shed now.
 
+## You're in the car (28 December 2026)
+
+Ash: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem". It's the figure of you that third person has always had (`townMe`), sat down at the wheel with its legs put away, so there's nothing new to keep. `C.seat` in `townCar` says where.
+In every town, in cars with see-through windows. Not in the vans, the trucks, the bus or the hotrod, nor where somebody's drawn driving already. Other players don't see you in it.
+
 ## Thin posts don't stop you (28 December 2026)
 
 Ash: "Remove collision from any small signs, walk or drive. Like traffic lights, street lights, speed signs". `post` in `src/explore/collision.mjs` takes nothing thinner than 16.5 cm (`THIN`), so signs, light poles, bollards and stakes can still be asked for and don't stop anyone.
