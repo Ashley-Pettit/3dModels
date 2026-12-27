@@ -123,7 +123,7 @@ test("you can walk in off the car park, through the yacht club's yard, on to its
   assert.ok(P.yacht.noPeople(100, -155) && P.yacht.noPeople(97, -133) && !P.yacht.noPeople(60, -190));
 });
 test("you can walk up to both of the scout hall's doors, and round to its west side", () => {
-  const { at, DECK, CDS, W, L, E2, V2 } = P.scouts, mid = (DECK[0] + DECK[1]) / 2; clearWay("the glass doors", [[9, 7.7], [.55, 7.7]].map(q => at(...q))); clearWay("the timber ramp", [[4, mid], [E2 + .5, mid]].map(q => at(...q))); clearWay("the drive", [[-9, -25], [-9.6, -16], [-13.2, -9], [-17, 0], [-17, 13]].map(q => at(...q)));
+  const { at, DECK, CDS, W, L, E2, V2 } = P.scouts, mid = (DECK[0] + DECK[1]) / 2; clearWay("the glass doors", [[9, 7.7], [.55, 7.7]].map(q => at(...q))); clearWay("the timber ramp", [[4, mid], [E2 + .5, mid]].map(q => at(...q))); clearWay("the drive, from inside its gate (shut: inverloch-reilly-verge.mjs)", [[-6.4, -15.4], [-6, -11], [-9.5, -7.2], [-14.5, -3.5], [-17, 0], [-17, 13]].map(q => at(...q)));
   const R = build(false, land), y = u => R.T.pads.reduce((g, p) => p.surfaceAt(...at(u, mid), g), land(...at(u, mid))); assert.ok(y(E2 + .3) > y(DECK[2] - .2) + .1, "the ramp climbs to the door"); for (const q of [[0, 0], [-W, 0], [0, L], [E2, V2], [CDS[1], CDS[3]]]) assert.ok(!onStreet(...at(...q), 2), q.join()); assert.ok(P.scouts.noPeople(...at(-5, 5)) && !P.scouts.noPeople(...at(5, 5)));
 });
 test("the brigade's drive runs from the street to its three back doors, over the land all the way", () => {
@@ -234,10 +234,10 @@ test("Rainbow Park: you can walk round the playground, nothing's in the same spa
 });
 
 // Rod's photos, 14 December 2026: the rest of them
-test("Ramsey Boulevard's houses stand on their own blocks, and nothing at Pensioners Point is on a road, a path or in Linda's way", () => {
-  const { at, by, LOTS, HOUSES, TREES, LOGS, POINT, VERGE } = P.point, roomy = (x, z, more = 0) => roads.every(r => toLine(r.line, x, z) > r.half + more);
+test("Ramsey Boulevard's houses stand on their own blocks, and the gums, the log and the lawn keep off the roads", () => {
+  const { at, LOTS, HOUSES, TREES, LOGS, VERGE } = P.point, roomy = (x, z, more = 0) => roads.every(r => toLine(r.line, x, z) > r.half + more);
   for (const [n, [a, b, c, d]] of Object.entries(HOUSES)) { const i = LOTS.findIndex((s, i) => a >= s && a < LOTS[i + 1]); assert.ok(b <= LOTS[i + 1] && c > .5 && d < 21, n); for (const q of [at(a, c), at(b, c), at(b, d), at(a, d)]) assert.ok(roomy(...q, .8), `${n} at ${q}`); }
-  for (const q of [...TREES.map(t => at(t[0], t[1])), ...LOGS.flat(), ...[...POINT.tables, ...POINT.bins, ...POINT.rail, ...POINT.track, ...POINT.bollards, POINT.board, POINT.panel, ...POINT.cypress].map(([d, o]) => by(d, o).slice(0, 2))]) assert.ok(roomy(...q, .15), `${q} is on a road or a path`); for (const q of VERGE) assert.ok(roomy(...at(...q)), `the lawn's on a path at ${at(...q)}`);
-  clearWay("the foreshore path", Array.from({ length: 24 }, (_, i) => by(i * 2.4 + .5).slice(0, 2)), .5);
+  for (const q of [...TREES.map(t => at(t[0], t[1])), ...LOGS.flat()]) assert.ok(roomy(...q, .15), `${q} is on a road or a path`); for (const q of VERGE) assert.ok(roomy(...at(...q)), `the lawn's on a path at ${at(...q)}`);
+  // (Pensioners Point, across the road, has a test of its own: test-inverloch-pensioners.mjs)
   const others = Object.entries(P).filter(([n]) => n !== "point"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.point; delete P.point; Object.assign(P, Object.fromEntries(others), { point: own }); }
 });
