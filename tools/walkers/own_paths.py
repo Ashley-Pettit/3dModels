@@ -77,10 +77,13 @@ TRACKS = [
     [E23, (-266.2, 6.1), (-261.8, 6.9), (-254.0, 8.5), (-246.4, 9.7), J23],                                                       # 23
     [E22, (-287.2, 58.1), (-281.6, 58.8), (-276.4, 59.5), (-272.4, 60.1), (-268.4, 61.0), (-262.8, 62.7), (-255.4, 65.7), (-246.4, 69.6)],  # 22
 ]
+PIES = (-165.5, -338.4)                                                                                                           # between the pie shop and the table by its garden bed
+BECKETT = [[PIES], [PIES, (-163.1, -337.8), (-158.8, -337.3), (-155.7, -337.7), (-153.6, -337.4), (-150.8, -336.8), (-141.6, -336.8)]]
 # (a line that comes from a long way off: what's put starts with the rest of it, from its other end to just before this spot)
-BEFORE = {TOILETS: TOILETS, E24: (-237.8, -41.7)}
+BEFORE = {TOILETS: TOILETS, E24: (-237.8, -41.7), PIES: (-166.0, -338.8)}
 SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
-        "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0]), "Ramsey Boulevard's tracks": (BOULEVARD, TRACKS, TRACKS[2])}
+        "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0]), "Ramsey Boulevard's tracks": (BOULEVARD, TRACKS, TRACKS[2]),
+        "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1])}
 
 
 def points(line):
