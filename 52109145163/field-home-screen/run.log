@@ -2,3 +2,11 @@
 12:49:25.586 == field {"ready":true,"h":"field","s":null,"step":0,"alone":true,"claim":false,"hist":2,"scr":[402,874],"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
 12:49:34.481   page starts at [ 0, 62 ] screen 402 874
 12:49:39.541    fine before any text one {"h":"field","mode":"app","where":"field","label":"before any text","both":false,"seen":"0+move 1831-move:69","cancels":0,"lifted":true,"moves":69,"other":[],"err":null}
+12:49:46.532    fine before any text both {"h":"field","mode":"app","where":"field","label":"before any text","both":true,"seen":"0+move 219+look 220-look:0 321+look 1835-move:65 1835-look:47","cancels":0,"lifted":true,"moves":65,"other":[],"err":null}
+12:49:51.832    fine before any text one {"h":"field","mode":"app","where":"field","label":"before any text","both":false,"seen":"0+move 1823-move:68","cancels":0,"lifted":true,"moves":68,"other":[],"err":null}
+12:50:05.296    your name, in the middle blur and gone chosen: {"on":"f","from":0,"to":3,"top":201,"vv":443,"inner":672,"y":140}
+12:50:21.421    fine your name, in the middle: blur and gone one {"h":"field","mode":"app","where":"field","label":"your name, in the middle: blur and gone","both":false,"seen":"0+move 1838-move:69","cancels":0,"lifted":true,"moves":69,"other":[],"err":null}
+12:50:27.744    fine your name, in the middle: blur and gone both {"h":"field","mode":"app","where":"field","label":"your name, in the middle: blur and gone","both":true,"seen":"0+move 222+look 224-look:0 323+look 1838-move:69 1838-look:57","cancels":0,"lifted":true,"moves":69,"other":[],"err":null}
+12:50:32.373    fine your name, in the middle: blur and gone one {"h":"field","mode":"app","where":"field","label":"your name, in the middle: blur and gone","both":false,"seen":"0+move 1831-move:69","cancels":0,"lifted":true,"moves":69,"other":[],"err":null}
+12:50:38.313    fine your name, in the middle: blur and gone both {"h":"field","mode":"app","where":"field","label":"your name, in the middle: blur and gone","both":true,"seen":"0+move 214+look 216-look:0 314+look 1829-move:69 1829-look:57","cancels":0,"lifted":true,"moves":69,"other":[],"err":null}
+12:50:53.664    your name, in the middle gone chosen: {"on":"f","from":0,"to":3,"top":201,"vv":443,"inner":672,"y":140}
