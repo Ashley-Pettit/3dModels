@@ -32,14 +32,16 @@ test('every stroke is a finite, short mark on a sealed street', () => {
 });
 
 test('every way into the six roundabouts has a holding line', () => {
-  const rings = [[-8, -608, 4, 'Williams Street and Bayview Avenue'], [-724, -1109, 4, 'Powlett Street'],
+  // (three of Williams Street and Bayview Avenue's: the fourth, by the BP, runs from its island to the kerb as Rod's photo has it, in town3d/inverloch-bp-corner.mjs)
+  const rings = [[-8, -608, 3, 'Williams Street and Bayview Avenue'], [-724, -1109, 4, 'Powlett Street'],
     [-1875, -569, 3, 'Ullathornes Road'], [1199, -833, 3, 'Meanderri Drive and Bursaria Grove'], [1119, -583, 3, 'Meanderri Drive and Lindsey Close']];
   for (const [x, z, ways, name] of rings) assert.equal(near(spots('ring'), x, z, 40).length, ways, name);
-  assert.equal(spots('ring').length, 17);
+  assert.equal(spots('ring').length, 16);
   // (the sixth, by the farm on the Bass Highway, has its own from invRoundabout259 in the app, one to each way in)
   const app = readFileSync(join(__dirname, '../app.html'), 'utf8'), own = app.slice(app.indexOf('function invRoundabout259('), app.indexOf('function townRoundabouts(')); assert.ok(own.includes('// Give Way: short dashes across the lane coming in'));
   // Williams Street and Bayview Avenue: in the lane that comes in, which is the one on the left of its splitter island
-  for (const [x, z] of [[-15.3, -594.6], [0.2, -621.9], [-21.7, -616.1], [6.8, -603.4]]) assert.equal(near(spots('ring'), x, z, 1).length, 1, `the line at ${x}, ${z}`);
+  const near4 = plan.lines.filter(([a, b, c, d, w]) => w === .3 && Math.hypot((a + c) / 2 + 16.7, (b + d) / 2 + 597.8) < 3.6); assert.ok(near4.length >= 5, `${near4.length} dashes by the BP`);
+  for (const [x, z] of [[0.2, -621.9], [-21.7, -616.1], [6.8, -603.4]]) assert.equal(near(spots('ring'), x, z, 1).length, 1, `the line at ${x}, ${z}`);
 });
 
 test('side streets give way to the main roads, on the left of the street', () => {
