@@ -8148,7 +8148,8 @@ const handle = async (m, post) => {
       const abCuts = abJoins.flatMap(x => [x - abTaperLength, x, x + abTaperLength]).sort((a, b) => b - a);
       // A'Beckett's west end is laid afresh further down ("A'Beckett's west end"), so here the street's own footpaths (both sides) keep
       // out from 60 to 47 west, and its south kerb from 60 to 20 west: stations, metres east along its centre line
-      const abWest = { from: -60, shops: -47, to: -20 };
+      // (and, since 28 December 2026, its south kerb on to 33.6 east, where the garden bed by the crossing starts: "The kerb in front of the row")
+      const abWest = { from: -60, shops: -47, to: 33.6 }; let abSouthIn = () => 0;  // (how far the south kerb comes out into the street from 10 m out, by station)
       // Stations on A'Beckett at the outside edges of the plaza's brickwork and garden.
       // In the plaza's frame these are -5.8 m and +5.4 m across. Its own kerb turns out into the street.
       const plazaEdges = [10.28, 21.38];
@@ -8363,6 +8364,10 @@ const handle = async (m, post) => {
         // model's kerbs and edges were measured in pictures from straight above, to 2 cm: its roadSurfaceAt reads 0.3 m north of what it draws
         const abWestEase = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
         const abWestKerb = s => s >= -23 ? 10 : s >= -33 ? 10 - 2.4 * abWestEase((-23 - s) / 10) : 7.6 - 2.34 * abWestEase((-50.5 - s) / 5);
+        // The kerb in front of the row, Mookah to the massage shop (28 December 2026, off Rod's photos of the 14th and the state's aerial): 1.6 m out into the street, with its parking bays, so there are
+        // about 4 m of footpath under the verandahs, as there are in life. It was 2.4 m, and their posts stood in the bays. In front of Benny's and the agency it's 3.3 m out, with garden beds along it and
+        // nowhere to park, and it meets the side of the garden bed by the crossing (inverloch-beckett-kerb.mjs has what stands on it)
+        const abRowIn = s => s < -33 || s > abWest.to ? 0 : 1.6 + 1.7 * abWestEase((s - 11.2) / 3.8);
         { const YB = G0 + .10, BATTER = .3, up = [0, 1, 0], walkP = [], walkN = [], kerbP = [], kerbN = [];
           // (where it meets the model's footpath, at the block's edge, it is the model's: 3 cm higher on the south side and 4.8 cm on the
           // north, its kerb 0.2 m wide and level with the path. Over the first few metres those ease to the street's own: 0.25 m wide and 2 cm
@@ -8391,9 +8396,9 @@ const handle = async (m, post) => {
             if (skirt) { const v = (q, y) => [q[0], y, q[1]], t0 = at(s0, side * (back(s0, m) + BATTER)), t1 = at(s1, side * (back(s1, m) + BATTER)), n = [(far[0] - mid[0]) / 40 * 0.55, 0.83, (far[1] - mid[1]) / 40 * 0.55];
               tri(walkP, walkN, v(b0, z0), v(t0, G0 - .02), v(t1, G0 - .02), n); tri(walkP, walkN, v(b0, z0), v(t1, G0 - .02), v(b1, z1), n); } };
           // south: 60 to 20 west
-          { const CORNER = [-48.04, 11.31], ST = stations(abWest.from, abWest.to, [-56, -55.5, -50.5, CORNER[0], abWest.shops, -44.5, -33, -23]);  // (the shop's north-west corner: its station, and metres out)
-            const back = (s, m) => m > abWest.shops ? 10.05 : m > CORNER[0] ? CORNER[1] + 0.3 : 8.88 + (CORNER[1] - 8.88) * Math.max(0, Math.min(1, (s + 56) / (CORNER[0] + 56)));  // (under the street's own footpath; into the shop; from the back of the model's footpath to the shop's corner)
-            for (let i = 1; i < ST.length; i++) piece(ST[i - 1], ST[i], 1, abWestKerb, back, ST[i] <= CORNER[0]); }
+          { const CORNER = [-48.04, 11.31], ST = stations(abWest.from, abWest.to, [-56, -55.5, -50.5, CORNER[0], abWest.shops, -44.5, -33, -23, 11.2, 15]);  // (the shop's north-west corner: its station, and metres out)
+            const southKerb = s => Math.min(abWestKerb(s), 10 - abRowIn(s)), back = (s, m) => m > abWest.shops ? 10.05 : m > CORNER[0] ? CORNER[1] + 0.3 : 8.88 + (CORNER[1] - 8.88) * Math.max(0, Math.min(1, (s + 56) / (CORNER[0] + 56)));  // (under the street's own footpath; into the shop; from the back of the model's footpath to the shop's corner)
+            for (let i = 1; i < ST.length; i++) piece(ST[i - 1], ST[i], 1, southKerb, back, ST[i] <= CORNER[0]); }
           // north: 60 west to the lane's corner, where a kerb crosses its end
           { const KERB = 5.39, BACK = 9.09, END = -47.2, KW = .2, Y = G0 + .18, YK = G0 + .20, ST = stations(abWest.from, END - KW, [-48.96, END - KW]), kerb = () => KERB, back = s => s <= -48.96 ? BACK : BACK + (10.02 - BACK) * (s + 48.96) / 1.76;  // (the back widens to the lane's corner, over the last of the street's own bitumen)
             for (let i = 1; i < ST.length; i++) piece(ST[i - 1], ST[i], -1, kerb, back, true);
@@ -8420,7 +8425,7 @@ const handle = async (m, post) => {
         // on this (townModelExtras: they follow this kerb, so change kerbOut there with southIn here). The town centre's block ends at
         // 97 east: past it the kerb and the paving are the model's own
         const abEase = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-        const southIn = x => x < 0 ? 10 - abWestKerb(x) : x <= 82 ? 1.8 * Math.max(0, Math.min(1, (x - 50) / 6)) : 1.8 + (4.65 - 1.8) * abEase((x - 82) / 10) + 0.06 * abEase((x - 94) / 3);  // (the last 6 cm: the model's kerb, from 97 on, stands that much further out)
+        const southIn = abSouthIn = x => x < abWest.to ? 10 - Math.min(abWestKerb(x), 10 - abRowIn(x)) : x <= 82 ? 1.8 * Math.max(0, Math.min(1, (x - 50) / 6)) : 1.8 + (4.65 - 1.8) * abEase((x - 82) / 10) + 0.06 * abEase((x - 94) / 3);  // (the last 6 cm: the model's kerb, from 97 on, stands that much further out)
         // (and at the west end, as above)
         // The footpath runs on under the hotel's wall (Ash, 15 December 2026: "The footpath doesn't reach the building yet"): how far south of
         // the middle its face is (82.2 to 118.5 east), and a couple of metres past it. The kerb keeps to the model's own curve (the same day:
@@ -8450,8 +8455,10 @@ const handle = async (m, post) => {
               if (x !== previousEnd) paint(x, -7.45, .10, 4.8);
               paint(x + step, -7.45, .10, 4.8);
               paint(mid, -5.05, step, .10);
+            } else if (x > 9.9 && x < abWest.to) {  // (in front of Benny's and the agency: the line runs on past the garden beds, and nobody parks. These keep their places in the list, or every car after them would change)
+              paint(mid, 5.8, step, .09); previousEnd = x + step; bays.push({ gone: true }); continue;
             } else {
-              paint(mid, 7.4 - si, step - .14, .09); paint(x, 7.85 - si, .10, .95);
+              paint(mid, 7.4 - si, step - .14, .09); if (x > 1.9 && x < 4.3) paint(x, 7.4 - si, .14, .09); else paint(x, 7.85 - si, .10, .95);  // (the street tree's bed is there, by Style Mantra: the line goes on past it)
             }
             previousEnd = x + step;
             bays.push({ ...p, yaw: p.yaw + (side < 0 ? Math.PI / 2 : Math.PI) });
@@ -9381,7 +9388,8 @@ const handle = async (m, post) => {
       if (ab) ab.pts.forEach((p, i) => { if (i === ab.pts.length - 1) return; const [ax, az] = p, [bx, bz] = ab.pts[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
         for (let s = 8; s < L; s += 24) [-1, 1].forEach(sd => { let x = ax + ux * s - uz * 10.6 * sd, z = az + uz * s + ux * 10.6 * sd;
           if (Math.hypot(x - D.c[0], z - D.c[1]) > 140 || nearOther(x, z, ab, 1)) return;
-          const arcade = Math.hypot(x - 71.6, z - 31.9) < 1, m = !arcade && offPath(x, z, 0.15); if (m) { W.invOffPath.moved.push(["lamp", x, z, m[0], m[1], m[2]]); [x, z] = m; if (m[2]) W.invKerbKeep.push([x, z, 0.35]); }
+          const st = ax + ux * s, row = sd * ux > 0 && st > -33 && st < abWest.to; if (row) { const q = streetAt(st, 10.2 - abSouthIn(st)); [x, z] = [q.x, q.z]; }  // (in front of the row and Benny's: at the kerb, as Rod's photos have them)
+          const arcade = Math.hypot(x - 71.6, z - 31.9) < 1, m = !arcade && !row && offPath(x, z, 0.15); if (m) { W.invOffPath.moved.push(["lamp", x, z, m[0], m[1], m[2]]); [x, z] = m; if (m[2]) W.invKerbKeep.push([x, z, 0.35]); }
           if (arcade) { x = 61.06; z = 31.35; }  // (10 A'Beckett Street's: at the kerb by Homes & Acreage, not in front of the arcade's doors)
           if (Math.hypot(x - 95.5, z - 34.2) < 1) { x -= 0.18; z += 1.2; }  // (by the fenced block at 8 A'Beckett: at the kerb. It stood in the middle of the footpath, inside a tree that isn't there in life)
           if (x > -75 && x < -48 && z > 28) { x += 0.27; z -= 2.34; }  // (and the one near Alma Street, where the path is 5 m wide: at the kerb, not in the middle)
@@ -9393,7 +9401,7 @@ const handle = async (m, post) => {
           put(fu, new THREE.CylinderGeometry(0.22, 0.3, 0.3, 10), 0x24584f, mtx(x + uz * 1.1 * sd, G0 + 6.05, z - ux * 1.1 * sd, 0));
           lights(x + uz * 1.1 * sd, G0 + 5.85, z - ux * 1.1 * sd); }); });
       if (ab) {
-        for (const [x, side] of [[-2.4, -10], [.1, -10], [35, 8.3], [37.0, 8.7], [44, 8.25], [46.2, 8.55], [43.2, -7.5], [46.5, -7.8]]) {
+        let banners = 0; for (const [x, side] of [[-2.4, -10], [.1, -10], [25.8, 7.45], [27.6, 7.45], [29.5, 7.4], [31.4, 7.4], [44, 8.25], [46.2, 8.55], [43.2, -7.5], [46.5, -7.8]]) {
           const p = streetAt(x, side);
           civicPosts.push([p.x,p.z,.085]);
           put(fu, new THREE.CylinderGeometry(.045, .085, 7.9, 7), 0xb8b7b0, mtx(p.x, G0 + 4.2, p.z, 0));
@@ -9401,8 +9409,11 @@ const handle = async (m, post) => {
           const yaw = side > 0 ? p.yaw - .30 : p.yaw - .72;
           const cloth = (offset, y, w, h, colour, fold = 0, out = 0) => put(fu, new THREE.BoxGeometry(w, h, .028), colour,
             mtx(p.x + Math.cos(yaw) * offset + Math.sin(yaw) * out, G0 + y, p.z - Math.sin(yaw) * offset + Math.cos(yaw) * out, yaw + fold));
-          cloth(-.31, 6.8, .62, 2.58, 0x2c3c55); cloth(-.77, 6.83, .36, 2.52, 0x414c63, -.29);
-          for (let j = 0; j < 4; j++) cloth(-.31, 6.11 + j * .11, .48 - (j % 2) * .09, .035, 0xc4ad78, 0, -.024);
+          // (the summer ones, in the colours Rod's photos of 14 December 2026 have, turn about: a navy sky with a big round spot, a blue or green sea, a navy or red foot.
+          // Just the colours and some baubles: the shire's pictures and words aren't on them)
+          const B = banners++ % 2 ? [0x23336b, 0x2f8f78, 0xc4323b, 0x43a58b, 0x2a3f86] : [0x23336b, 0x4c9fd3, 0x24356c, 0xcf3a42, 0xc4323b], shade = c => (c >> 16 & 255) * .84 << 16 | (c >> 8 & 255) * .84 << 8 | (c & 255) * .84;
+          for (const [y, h, c] of [[7.66, .86, B[0]], [6.6, 1.26, B[1]], [5.74, .46, B[2]]]) { cloth(-.31, y, .62, h, c); cloth(-.77, y + .03, .36, h, shade(c), -.29); }
+          for (const [o, y, q, c] of [[-.33, 7.66, .25, B[3]], [-.2, 6.98, .09, 0xcf3a42], [-.46, 6.62, .1, B[4]], [-.19, 6.3, .08, 0xe7e3d6]]) put(fu, new THREE.CylinderGeometry(q, q, .05, q > .2 ? 14 : 8).rotateX(Math.PI / 2), c, mtx(p.x + Math.cos(yaw) * o, G0 + y, p.z - Math.sin(yaw) * o, yaw));
         }
         for (const [x, side] of [[43, 6.85], [38.2, -7.1]]) {
           const p = streetAt(x, side), sign = mtx(p.x, G0 + 2.35, p.z, p.yaw);
@@ -9442,14 +9453,14 @@ const handle = async (m, post) => {
       const carAt = (x, z, yaw, c, kind) => {
         if (W.invKerbKeep.some(([kx, kz, r]) => { const dx = kx - x, dz = kz - z, a = dx * Math.sin(yaw) + dz * Math.cos(yaw), b = dx * Math.cos(yaw) - dz * Math.sin(yaw); return Math.abs(a) < 2.4 + r && Math.abs(b) < 1 + r; })) return;  // (a lamp or a tree there)
         const m = mtx(x, G0 + 0.08, z, yaw - Math.PI / 2);  // the shapes run along x: turned to face yaw
-        W.invParked.push([x, z, yaw, c, kind ? 2 : W.invParked.length % 2]);
+        W.invParked.push([x, z, yaw, c, kind ? 2 : (W.invParked.length + (W.invParkedGone || 0)) % 2]);
         put(cars, carGeo.body, c, m); put(cars, kind ? carGeo.ute : carGeo.cabin, 0x1d2630, m);
         put(cars, new THREE.BoxGeometry(kind ? 1.4 : 2.3, 0.06, kind ? 1.45 : 1.38), c, m.clone().multiply(new THREE.Matrix4().makeTranslation(kind ? 0.15 : -0.6, kind ? 1.5 : 1.45, 0)));  // roof
         [[1.35, 0.92], [1.35, -0.92], [-1.4, 0.92], [-1.4, -0.92]].forEach(([a, b]) => { const mm = m.clone().multiply(new THREE.Matrix4().makeTranslation(a, 0.33, b));
           put(cars, wheel, 0x17181a, mm); put(cars, hub, 0xa9adb1, mm); });
         [0.6, -0.6].forEach(b => { put(cars, new THREE.BoxGeometry(0.06, 0.14, 0.32), 0xf4f1e6, m.clone().multiply(new THREE.Matrix4().makeTranslation(2.27, 0.62, b)));
           put(cars, new THREE.BoxGeometry(0.06, 0.16, 0.3), 0xa3161c, m.clone().multiply(new THREE.Matrix4().makeTranslation(-2.29, 0.66, b))); }); };
-      if (ab) { bays.forEach((bay, i) => { if (bay.full || (i * 7 + 3) % 10 < 6) carAt(bay.x, bay.z, bay.yaw, CARS[(i * 31) % CARS.length], i % 6 === 0); });
+      if (ab) { let gone = 0; bays.forEach((bay, i) => { if (bay.gone) { if ((i * 7 + 3) % 10 < 6) W.invParkedGone = ++gone; } else if (bay.full || (i * 7 + 3) % 10 < 6) carAt(bay.x, bay.z, bay.yaw, CARS[(i * 31) % CARS.length], i % 6 === 0); });
         let n = 0; ab.pts.forEach((p, i) => { if (i === ab.pts.length - 1) return; const [ax, az] = p, [bx, bz] = ab.pts[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, r = Math.atan2(ux, uz);
         for (let s = 2.9; s < L - 1; s += 2.9) [-1, 1].forEach(sd => { n++; if ((n * 7919) % 10 < 3) return;
           const x = ax + ux * (s + 1.4) - uz * (ab.w / 2 - 2.6) * sd, z = az + uz * (s + 1.4) + ux * (ab.w / 2 - 2.6) * sd;
@@ -21164,7 +21175,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=90", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=91", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27324,6 +27335,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The garden beds and tables in front of Benny's", "The kerb comes out into the street here now, with tussocks and strappy plants all along it, a brick path through to the road, tables with benches, the post box, the free wifi phone and four banners. It was parking bays right up to the footpath.", -184, -355, 2.95, 0.02],
+    ["The footpath from Mookah to the massage shop", "It's 4 m wide under the verandahs, as it is in life. It was 2.4 m, and the verandahs' posts stood out in the parking bays. The parked cars, the white line and the lamps have moved out with the kerb.", -191, -345.2, 1.72, 0.0],
+    ["The street's summer banners", "Navy, blue, green and red, turn about, in the colours they are in Rod's photos: four in front of the agency and two either side of the street by the crossing. Just the colours, not the shire's pictures.", -172, -355, 3.05, 0.1],
     ["Escape Artist: caught, and you're back in a police car", "Whatever you're caught in turns into your police car now: a car out of the traffic, a van, a motorbike, or afloat, not just a parked car. Get into an ordinary car as the police and that does too. Bots as well. Code 1 and Lights work in it, and its lights aren't left flashing once you're out", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: the bots have names, and dodge half as often", "Mick, Tess, Harvey and the rest, no two alike in a game. Come at one that's the escape artist and it's a coin toss, once each time, whether it dodges at all. They're 5% slower too, and start with no handicap (it was 2). + beside its name slows it 5% a time, and that works in a car now too: the first three did nothing there", -220.5, -651.36, 0.345, -0.08],
     ["Ramsey Boulevard isn't hilly any more", "It went up and down by as much as 12 in 100 every 20 m, and leant towards the beach. Now it's as gentle as the real one and level from side to side. St Kilda Street's on your left, and the hotel's straight ahead", -235, -83, -0.544, -0.12],
