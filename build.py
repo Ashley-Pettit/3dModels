@@ -43,7 +43,7 @@ PRIME = {"moo": {"name": "Moorooka Prime", "home": "https://moorooka.prime3d.au/
 INDEXNOW = "4324d7704e4815a26e62177ce304a310"
 def prime_head(head, town, title, desc, url):
     """The town page's head with its own name, address and words in place of "3D model of <suburb>" at url. Each has to be there to be changed."""
-    q, front = lambda x: html.escape(x, quote=True), Path(here) / "local" / "moo" / "front" / "index.html"
+    q, front = lambda x: html.escape(x, quote=True), Path(here) / "local" / "moo" / "front" / "page.html"
     said = re.search(r'<script type="application/ld\+json">.*?</script>', front.read_text(encoding="utf-8"), re.S)[0]  # (what it is, for Google: the front page says the same)
     pairs = [(f"<title>{title}</title>", f"<title>{q(town['title'])}</title>"), (f'"og:title" content="{title}"', f'"og:title" content="{q(town["title"])}"'), (f'"twitter:title" content="{title}"', f'"twitter:title" content="{q(town["title"])}"'),
              (desc, q(town["desc"])), (f'<link rel="canonical" href="{url}">', f'<link rel="canonical" href="{town["home"]}">\n{said}'), (f'"og:url" content="{url}"', f'"og:url" content="{town["home"]}"'),
@@ -600,7 +600,7 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
             # its front page, for people who don't know what it is yet, and for Google, which only reads the first 2 MB of a page and so never got past the town's loading screen
             if prime:
                 src, fp = Path(here) / "local" / slug / "front", Path(site) / prime["front"]; assert not fp.exists(), f"{prime['front']} is already a page"
-                fp.mkdir(); (fp / "index.html").write_text((src / "index.html").read_text(encoding="utf-8").replace("__COMMIT__", (revision or "dev")[:7]), encoding="utf-8")
+                fp.mkdir(); (fp / "index.html").write_text((src / "page.html").read_text(encoding="utf-8").replace("__COMMIT__", (revision or "dev")[:7]), encoding="utf-8")
                 for f in (src / "sign.webp", src / "moorooka-prime-poster.pdf", Path(here) / "moorooka-ai" / "assets" / "bricolage.woff2"): shutil.copy(f, fp)
         print(f"Built {out}/index.html")
 # See the pipes (Ash, 2 December 2026: "For moorooka 3d I want to add an ar feature where I can use my camera to see where pipes are in

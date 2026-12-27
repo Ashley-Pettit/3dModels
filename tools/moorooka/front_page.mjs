@@ -1,6 +1,6 @@
 // Moorooka Prime's front page: /moorooka-prime/, the page for people who don't know what this is yet, and for Google (Ash, 27 December 2026: "Help more people find moorooka prime"). The town's own
 // page is 4.5 MB of game, and Google reads the first 2 MB of a page, so all it ever saw was the loading screen. This is a small one, in plain words, with a way in to the town from every line of it.
-//   node tools/moorooka/front_page.mjs            writes local/moo/front/index.html, which build.py puts at /moorooka-prime/
+//   node tools/moorooka/front_page.mjs            writes local/moo/front/page.html, which build.py puts at /moorooka-prime/
 // Nothing on it is written twice: the things to do and the places are the signs' (town3d/moorooka-prime-menu.mjs, moorooka-landmarks.mjs), where you stand is theirs too, and the streets are
 // local/moo/streets.json (street_spots.cjs). Run it after changing any of those (its test says when). Its pictures: front_pictures.cjs. Its poster: front_poster.cjs.
 import { createHash } from "node:crypto";
@@ -194,4 +194,4 @@ ${areas}
 </html>
 `; }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) { const html = page(); writeFileSync(at("local/moo/front/index.html"), html); console.log(`local/moo/front/index.html: ${Math.round(html.length / 1024)} KB`); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const html = page(); writeFileSync(at("local/moo/front/page.html"), html); console.log(`local/moo/front/page.html: ${Math.round(html.length / 1024)} KB`); }

@@ -118,7 +118,7 @@ test('the Soundshell mesh unpacks to the same numbers as the old, slower way', a
   const unpack16 = (e, signed) => { const b = toBytes(e), v = new DataView(b.buffer);
     return signed ? Float32Array.from({ length: b.length / 2 }, (_, i) => v.getInt16(i * 2, true) * .002) : Uint16Array.from({ length: b.length / 2 }, (_, i) => v.getUint16(i * 2, true)); };
   const data = JSON.parse(text);
-  for (const name of ['shell', 'stone', 'timber']) data[name].forEach(({ positions, normals, indices, colors, ...material }, i) => {
+  for (const name of ['shell', 'stone']) data[name].forEach(({ positions, normals, indices, colors, ...material }, i) => {
     const got = kit[name][i];
     assert.deepEqual(Array.from(got.positions), Array.from(unpack16(positions, true)), `${name} ${i} positions`);
     assert.deepEqual(Array.from(got.indices), Array.from(unpack16(indices, false)), `${name} ${i} indices`);

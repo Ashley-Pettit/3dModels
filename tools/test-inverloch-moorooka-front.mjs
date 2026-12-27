@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { page, TITLE, ABOUT, HOME, PAGE } from "./moorooka/front_page.mjs";
-const at = p => new URL("../" + p, import.meta.url), read = p => readFileSync(at(p), "utf8"), html = read("local/moo/front/index.html"), app = read("app.html"), build = read("build.py"), town = JSON.parse(read("town3d/moorooka/town.json")), { streets } = JSON.parse(read("local/moo/streets.json"));
+const at = p => new URL("../" + p, import.meta.url), read = p => readFileSync(at(p), "utf8"), html = read("local/moo/front/page.html"), app = read("app.html"), build = read("build.py"), town = JSON.parse(read("town3d/moorooka/town.json")), { streets } = JSON.parse(read("local/moo/streets.json"));
 const all = (re, s = html) => [...s.matchAll(re)].map(m => m[1]), plain = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 
 test("it's in step with the signs, the landmarks and the streets", () => assert.equal(html, page(), "run node tools/moorooka/front_page.mjs"));
