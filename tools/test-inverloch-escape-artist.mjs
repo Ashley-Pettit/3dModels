@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
-import { RULES, SEEN, STATION, STREAKS, boxes, chainOf, fmt, gap, met, gold, newGame, placed, points, rank, story, extras, riding, seenAt, settled, speeds, standings, streak } from "../town3d/escape-artist.mjs";
+import { RULES, SEEN, botName, isBot, throwDice, STATION, STREAKS, boxes, chainOf, fmt, gap, met, gold, newGame, placed, points, rank, story, extras, riding, seenAt, settled, speeds, standings, streak } from "../town3d/escape-artist.mjs";
 import * as MOTO from "../town3d/motorbikes.mjs";
 import { KINDS as UNITS } from "../town3d/service-vehicles.mjs";
 
@@ -231,3 +231,12 @@ test("how you placed, on the radio once it's over: a line for every place, what 
   assert.equal(K(R(12, 10, 5), "b"), "second-close"); assert.equal(K(R(20, 10, 5), "b"), "second"); assert.equal(K(R(20, 10, 5), "c"), "third"); assert.equal(K(R(20, 10, 5, 1), "d"), "last"); assert.equal(K(R(20, 10, 5, 4, 1), "d"), "fourth"); assert.equal(K(R(9, 8, 7, 6, 5, 4, 3, 2), "g"), "seventh"); assert.equal(K(R(9, 8, 7, 6, 5, 4, 3, 2), "h"), "last");
   assert.equal(K(R(9, 5, 0, 0), "c"), "third"); assert.equal(placed(R(9), "a"), null); assert.equal(placed([{ id: "a", pts: 9 }, { id: "b", pts: 3, left: true }], "a"), null); assert.match(placed(R(20, 10), "b").words, /^Second place\. Nice try/);
   for (const k of ["first-easy", "first", "first-close", "second-close", "second", "third", "fourth", "fifth", "sixth", "seventh", "last", "draw"]) { const n = statSync(new URL(`../town3d/voice/radio/${k}.mp3`, import.meta.url)).size; assert.ok(n > 5000 && n < 32000, k); } });
+
+test("the bots' names: a person's, no two alike in a game, the same on every phone, and nobody Ash knows", () => { for (const who of ["6lkicipx", "s9s4wuhu", "a", "zz-9"]) { const L = Array.from({ length: 7 }, (_, i) => botName(`${who}*${i + 1}`)); assert.equal(new Set(L).size, 7, L.join()); assert.deepEqual(L, Array.from({ length: 7 }, (_, i) => botName(`${who}*${i + 1}`))); for (const n of L) assert.match(n, /^[A-Z][a-z]{2,8}$/); for (const n of ["Ash", "Rod", "Hotrod", "Ben", "Tom", "Bot"]) assert.ok(!L.includes(n), n); }
+  assert.ok(isBot("6lkicipx*1")); assert.ok(!isBot("6lkicipx")); assert.ok(src.includes('el("small", "", "bot")')); assert.ok(src.includes('isBot(r.id) ? "bot, " : ""')); assert.ok(src.includes("HANDY = 0")); });
+
+test("a bot throws the dice once each time somebody comes at it, and dodges about half of them", () => { let r = 12345; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; let yes = 0; const N = 4000; for (let i = 0; i < N; i++) { let d = null, first = null, throws = 0; for (let m = 30; m > 0; m -= 0.5) { d = throwDice(d, m, 13, 0.5, () => { throws++; return rnd(); }); if (m >= 13) assert.equal(d, null); else first ??= d; if (m < 13) assert.equal(d, first); } assert.equal(throws, 1); if (first) yes++; } assert.ok(Math.abs(yes / N - 0.5) < 0.03, `${yes / N}`);
+  assert.equal(throwDice(false, 15, 13, 0.5, () => 0), false, "hanging back a few metres isn't coming again"); assert.equal(throwDice(false, 22, 13, 0.5, () => 0), null); });
+
+test("caught in anything on wheels, you're back in your police car: from the traffic, afloat, or in a van. Its lights work, and aren't left on", () => { const swap = app.slice(app.indexOf("C.copSwap = "), app.indexOf("C.copIn = ")); for (const want of ["T.traffic?.rejoin?.(old)", 'Object.defineProperty(car, "U"', "C.copPut(x, z, h, true)", "ownHome(old)", "carBack(id, bay.x, bay.z, bay.h)"]) assert.ok(swap.includes(want), want); assert.ok(!/car\.boat/.test(swap), "afloat too");
+  assert.ok(app.includes("if (car?.own !== copCar) { if (copCar.lamps) showOwn(copCar); return; }")); assert.ok(src.includes("if (g.cop === false) g.swap = true;")); });
