@@ -18,8 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         set:
-          - { name: map-iphone-app-without-the-hold, image: xcode-27, mode: native, ways: "map", hold: "no" }
-          - { name: map-home-screen, image: xcode-27, mode: app, ways: "map", hold: "no" }
+          - { name: hand-first-home-screen, image: xcode-27, mode: app, ways: "first", hold: "no" }
     runs-on: ${{ matrix.set.image }}
     timeout-minutes: 90
     steps:
