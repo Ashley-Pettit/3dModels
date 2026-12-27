@@ -4820,7 +4820,7 @@ shed that isn't there any more.
 - **`town3d/inverloch-surf-club.mjs`** (`surfClub` on Rod's list, built with the kit) is all of it: the two wings, the tower with the air conditioners in its open top, the way in under its
   canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** the trailer with the
   rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The two buggies, the two jet skis and the two boats on trolleys are to drive, and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
-- **Outside:** the club's ute in its bay, the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
+- **Outside:** (the ute in its bay is one to drive: `service-vehicles.mjs`) the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
   school's trailer, bike hoops, the banner about the dunes and the old twisted tea-tree. The scrub is `inverloch-scrub.mjs`'s.
 - **The dune behind it** (`DUNE`, `duneAt`) stands up to 1.65 m over the model's ground, which is level there. That's why you see only the top storey from the beach, as in Rod's photos. You can
   walk over it (`K.floor`). The kit's `bank` takes one height for a slope; here each corner of the crest carries its own.
@@ -4832,7 +4832,7 @@ shed that isn't there any more.
 - **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
 - **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
   it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
-- **What it costs:** 24,100 triangles on a computer and 18,500 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
+- **What it costs:** 23,500 triangles on a computer and 18,000 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
 - **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
 ## Inverloch: A'Beckett Street's angle parking, one row (23 December 2026)
@@ -8977,6 +8977,14 @@ Ash: "I want to be able to drive the vehicles in the surf life saving shed". Bot
 - **What it costs:** 750 to 1,700 triangles each, and one to six draws. The file's 11 KB (it was 4). **The sticks:** no new listener, timer or fetch, nothing's built once you're playing, and a drive with a thumb held on the stick changes nothing on the page that a car's doesn't.
   **Not tried on Ash's iPhone yet.** If a stick drops only in one of these, take its line out of `TOWN_RIDES.inv.cars`.
 - `tools/test-inverloch-surf-vehicles.mjs` checks the shapes, the wheels, SURF RESCUE both ways round, that all six fit in the shed with none touching, that each comes out somewhere clear with a clear run to the lane, and where Go to stands you.
+
+## Inverloch: the surf club's ute, and boats on the water (28 December 2026)
+
+- **The ute** (`ute` in `service-vehicles.mjs`) was part of the building. `amber` gives it the wildlife van's Lights button, for the orange bar on its roof. No siren.
+- **"Turn into a surf life saving boat if I go in water"** (Ash): the two buggies and the ute have `wet.as`, the kind they turn into. Each carries the red boat's hull and motor in one piece, and who's in it, hidden till it's wet.
+- **"Park this dude around here"** (Ash): a red boat at the yellow umbrellas. `crew` has its lifesaver in it while it's where it lives and nobody's driving.
+- **"A few more trail bikes around town and some as JetSkis"** (Ash): three on land and three in the shallows. A trail bike in half a metre of water is a jet ski already, so they're all `moto: "t"`. At a very low tide one could be a bike on the sand.
+- **The view behind every car was held down** by the shed's `lid` for an hour: the Hub has a `lid` too, that's something else. `T.lids` names the shed now.
 
 ## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
 
