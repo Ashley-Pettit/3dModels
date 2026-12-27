@@ -13518,7 +13518,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=62", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21083,7 +21083,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=29" : "moorooka-shops.mjs?v=25", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=30" : "moorooka-shops.mjs?v=25", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21096,7 +21096,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=18", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -21119,7 +21119,7 @@ const handle = async (m, post) => {
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
     const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
     // the inlet: its buoys, its birds and the grass on its dunes (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz")
-    const wading = inv ? import(new URL("inverloch-estuary.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
+    const wading = inv ? import(new URL("inverloch-estuary.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
     // the RACV club"); and the caravan park on the foreshore ("Add the caravan park to Inverloch"). Each takes out what the model had there, and draws its own once
     const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
@@ -21150,7 +21150,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=78", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=79", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27306,6 +27306,8 @@ const handle = async (m, post) => {
     ["The island in Reilly Street", "A long concrete island at the top of the street, with keep left signs, white lines round it and a flat bit in the middle to walk across on. There was only a broken line up the middle of the road", -126.4, -609.8, 1.288, -0.14],
     ["The old trees down Reilly Street", "Seven of them, on grass between the kerb and the reserve's fence, where there was a footpath 4 m wide. The power poles are across the street, where the real ones are", -134.2, -553, 2.67, 0.05],
     ["Round the back of the scout hall", "The black water tank stands on its slab with the gutter's pipe running round to it, and there are three little windows up high with hoods over them", -155.3, -563.4, 0.837, 0.1],
+    ["Anderson Inlet, lighter on everything but Ultra", "Only the birds near you are drawn now, not all 142 whenever one lot is close. On Low, Medium and High the sand keeps its ripples in a simpler version, and the light moving on the bottom in the shallows and the wind lines on the dry sand are gone. Ultra has the lot, as before.", 700, -205, 2.75, -0.16],
+    ["The Local's takeaway window, from Rod's photo", "Round the corner in the wave wall: the white sliding window, its timber shutters folded back, a little black iron roof over it and the blackboard. Tap it for The Local's hours", -36.2, -349.2, -2.78, 0.06],
     ["The townhouses on Reilly Street, from Rod's photos", "Six of them, stepping down the hill along Bayview Avenue, where there was a made-up house with a red roof. The corner one has its grey frame wrapped round brown boards and a glass balcony. The black fence is steel slats: you see through it from in front, and it's solid from along the footpath", -122.1, -618.6, -2.52, 0.12],
     ["The townhouses' driveway and garages", "The gate's open, so you can walk up past the garages, with the brown box and the white one hanging out overhead. The driveway climbs from the footpath as the real one does", -126.5, -595.4, -1.63, 0.1],
     ["Footpaths and grass round the townhouses", "The footpath up Reilly Street stood hard against the road, and Bayview Avenue had none. Now there's grass by both kerbs, a rounded corner, the crossing to the scout hall, clipped shrubs along the fence, and the old gum with its five trunks further on", -73.1, -611.1, 1.48, 0.05],

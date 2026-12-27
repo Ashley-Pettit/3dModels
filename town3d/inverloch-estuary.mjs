@@ -91,7 +91,7 @@ const nowhere = (E, i) => { for (let k = 0; k < 15; k++) E[i * 16 + k] = 0; E[i 
 export function edge(ground, [a, b], water, over = .06, N = 28) { let was = null; for (let i = 0; i <= N; i++) { const t = i / N, y = ground(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) - water - over; if (y >= 0) return was == null ? 0 : t - y / (y - was) / N; was = y; } return null; }
 
 export function installEstuary(T, m, { small: phone = false, held } = {}) {
-  let room = null, group = null, life = null, K = null, grass = [], water = NaN, last = 0, count = 0, spread = 0;
+  let room = null, group = null, life = null, K = null, grass = [], water = NaN, last = 0, count = 0, spread = 0, shown = 0;
   const lifeOf = scene => scene.children.find(g => g.name === "life")?.userData.life, ground = (x, z) => m.groundAt(x, z);
   const birds = FLOCKS.map((f, k) => { const rnd = dice(900 + k * 37); return { ...f, ...KIND[f.kind], fly: f.spots.length > 1, at: 0, t: 0, where: null, birds: Array.from({ length: f.n }, (_, i) => ({ u: ((i + .2 + rnd() * .6) / f.n * 2 - 1) * f.wide * (.55 + .45 * Math.abs((i + .5) / f.n * 2 - 1)), v: rnd() * rnd() * f.wide * .28 + .1, ph: rnd() * 40, h: rnd() * 6.28, s: .9 + rnd() * .2, late: rnd() * .22 })) }; });
   const build = scene => { life = lifeOf(scene); const like = life?.walkers?.bodies; if (!like) return false;
@@ -103,13 +103,16 @@ export function installEstuary(T, m, { small: phone = false, held } = {}) {
     K = { can: make("can", of("can").length, i => hue(of("can")[i]), afloat), cone: make("cone", of("cone").length, i => hue(of("cone")[i]), afloat), spar: make("spar", of("spar").length, () => YELLOW, afloat), cross: make("cross", X.length, () => YELLOW, afloat), fair: make("fair", 1, null, afloat) };
     K.marks = [["can", of("can")], ["cone", of("cone")], ["spar", of("spar")], ["cross", X], ["fair", of("fair")]]; for (const [k, L] of K.marks) { K[k].visible = true; L.forEach(([, x, z], i) => place(K[k].instanceMatrix.array, i, x * .37, 0, 0, 1, x, 0, z)); K[k].castShadow = k !== "cross"; K[k].computeBoundingSphere(); K[k].frustumCulled = true; }
     // the birds
-    const small = birds.filter(f => f.fly), n = small.reduce((s, f) => s + f.n, 0), shade = []; small.forEach(f => { f.from = shade.length; for (let i = 0; i < f.n; i++) shade.push(f.tint); });
-    for (const k of ["stand", "up", "down"]) K[k] = make(k, n, i => shade[i]);
+    // (the small ones share three shapes, with room in each for every flock. Only the flocks near you are in them, one after another from the first copy, and only those are drawn: `gather`. All 142
+    // were drawn, 20,732 triangles of them, whenever any one flock was near. Ash, 27 December 2026)
+    const small = birds.filter(f => f.fly), n = small.reduce((s, f) => s + f.n, 0), SMALL = ["stand", "up", "down"]; for (const k of SMALL) { K[k] = make(k, n); K[k].count = 0; } shown = 0;
+    K.gather = () => { let near = 0, at = 0; small.forEach((f, i) => { if (f.on) near |= 1 << i; }); if (near === shown) return; shown = near;
+      for (const f of small) { if (!f.on) continue; f.from = at; tint.set(f.tint); for (let i = 0; i < f.n; i++, at++) for (const k of SMALL) K[k].setColorAt(at, tint); } for (const k of SMALL) { K[k].count = at; K[k].instanceColor.needsUpdate = true; } };
     for (const k of ["oyster", "pelican", "swan"]) { const L = birds.filter(f => f.kind === k); let i = 0; L.forEach(f => { f.from = i; i += f.n; }); K[k] = make(k, i); K[k].castShadow = k === "pelican"; }
     // the dune grass, in pieces about 90 m square, each drawn only from near
     const tiles = new Map(), SIDE = 90; for (const q of tufts(phone ? 13 : 7)) { const k = Math.floor(q[0] / SIDE) + "_" + Math.floor(q[1] / SIDE); (tiles.get(k) || tiles.set(k, []).get(k)).push(q); }
     grass = [...tiles.values()].map(L => { const q = new Inst(shapes.tuft ??= cut("tuft"), like.material, L.length); q.name = "estuary-marram"; let x = 0, z = 0; L.forEach(([a, b, s, h, c], i) => { x += a / L.length; z += b / L.length; place(q.instanceMatrix.array, i, h, 0, 0, s, a, ground(a, b), b); q.setColorAt(i, tint.setRGB(c * .98, c, c * .9)); }); q.computeBoundingSphere(); q.visible = false; group.add(q); return { q, x, z }; });
-    spread = grass.reduce((s, g) => s + g.q.count, 0); life.group.add(group); life.afloat.add(afloat); K.afloat = afloat; water = NaN; for (const f of birds) { f.where = null; f.t = 0; } return true; };
+    spread = grass.reduce((s, g) => s + g.q.count, 0); life.group.add(group); life.afloat.add(afloat); K.afloat = afloat; water = NaN; for (const f of birds) { f.where = null; f.t = 0; f.on = false; } return true; };
   // where a flock stands with the water where it is: the middle, which way the water is, and whether there's anywhere dry
   const settle = f => { const [a, b] = f.spots[f.at], w = f.afloat ? -99 : water, t = f.afloat ? 0 : edge(ground, [a, b], w, f.deep ? -f.deep * 1.5 : .06); const l = Math.hypot(b[0] - a[0], b[1] - a[1]), up = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; f.where = t == null ? null : { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, up }; };
   const spot = (f, w, b, time) => { const [ux, uz] = w.up; // (they run a little way along the edge and stop, over and over)
@@ -130,8 +133,9 @@ export function installEstuary(T, m, { small: phone = false, held } = {}) {
       if (!(Math.abs(y - water) < .03) && (water !== water || !held?.())) { water = y; for (const f of birds) if (!f.t) settle(f); }
       if (count++ % 12 === 0) for (const g of grass) { const on = Math.hypot(c.x - g.x, c.z - g.z, Math.max(0, c.y - 40)) < 165; if (on !== g.q.visible) g.q.visible = on; }
       for (const [k, L] of K.marks) { let any = false; L.forEach(([, x, z], i) => { if (Math.hypot(c.x - x, c.z - z) > 260) return; any = true; place(K[k].instanceMatrix.array, i, x * .37, .05 + Math.sin(time * 1.3 + x) * .05, Math.sin(time * 1.05 + z) * .06, 1, x, Math.sin(time * .9 + x * .3) * .05, z); }); if (any) K[k].instanceMatrix.needsUpdate = true; }
-      for (const f of birds) { const w = f.where || { x: f.spots[f.at][1][0], z: f.spots[f.at][1][1] }, d = Math.hypot(c.x - w.x, c.z - w.z), on = d < f.seen || f.t > 0; if (!on && !f.on) continue; f.on = on;
-        if (f.fly && !f.t && f.where && d < f.shy + f.wide * .35 && c.y - ground(w.x, w.z) < 9) { const old = f.where; f.at = 1 - f.at; settle(f); if (f.where) { f.old = old; f.t = .001; f.time = 3 + Math.hypot(f.where.x - old.x, f.where.z - old.z) / 11; } else { f.at = 1 - f.at; f.where = old; } }
+      for (const f of birds) { const w = f.where || { x: f.spots[f.at][1][0], z: f.spots[f.at][1][1] }; f.d = Math.hypot(c.x - w.x, c.z - w.z); f.was = f.on; f.on = f.d < f.seen || f.t > 0; } K.gather();
+      for (const f of birds) { const d = f.d, on = f.on; if (!on && (f.fly || !f.was)) continue;
+        if (f.fly && !f.t && f.where && d < f.shy + f.wide * .35 && c.y - ground(f.where.x, f.where.z) < 9) { const old = f.where; f.at = 1 - f.at; settle(f); if (f.where) { f.old = old; f.t = .001; f.time = 3 + Math.hypot(f.where.x - old.x, f.where.z - old.z) / 11; } else { f.at = 1 - f.at; f.where = old; } }
         if (f.t) { f.t += dt; if (f.t > f.time * 1.02) { f.t = 0; settle(f); } }
         drawFlock(on ? f : { ...f, where: null }, time, dt); for (const k of f.fly ? ["stand", "up", "down"] : [f.kind]) K[k].instanceMatrix.needsUpdate = true; }
       for (const k of ["stand", "oyster", "pelican", "swan"]) K[k].visible = birds.some(f => f.on && (f.fly ? "stand" : f.kind) === k); K.up.visible = K.down.visible = birds.some(f => f.t > 0); } };

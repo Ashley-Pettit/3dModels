@@ -7409,6 +7409,14 @@ inlet was a flat grey basin with a few smooth lumps in it.
   22 December 2026 (`tools/inverloch/inlet/lagoon.py`): it was brown, and Ash said it "looks a little too much like poo". The line of weed that the tide leaves is kept off its edge, where it made brown blotches.
 - **What's on it** is `town3d/inverloch-estuary.mjs`: the port's 18 buoys, the birds and the dune grass, all copies of small shapes in the townspeople's material. The birds follow the
   water's edge (`edge`), and the small ones fly to their other spot when you come close.
+- **Its triangles**, counted on 27 December 2026 (Ash: "how many trianlges being used for andersons inlet. i may have accidentally gotten you to make it too detailed"), shadows and all: from the foreshore, about 42,000 of the
+  964,000 a phone draws on Medium, and 49,000 of 1.87 million on a computer's High. The most is in the mangroves out east, 224,000 of 810,000 on a phone, and that's still less than half of what A'Beckett Street draws. The ground
+  has none of them: its squares are the ones it had. About half of the foreshore's were small birds nowhere near you: all 142 were drawn (20,732 triangles) whenever any one flock was close. Now only the flocks near you are (`gather`): they move up to the front
+  of the same three shapes, so there's no new shape or picture, and going up to a flock sends its colours (under 2 KB) and nothing else.
+- **The effects are in full on Ultra only** (Ash, the same day: "lighten the effects on anything other than ultra"): `apply_inlet_light` in `tools/lidar/model_lidar.py`, by a word the ground and the water are built with (`INLET_FULL`), on both Ultras. On Low,
+  Medium and High the sand waves and ripples take one look at the noise, not five, and the waves fade out sooner. The light moving on the bottom and the wind's ripples on dry sand aren't there, the weed takes one look, not two, and the lagoon has one roughness all over. The
+  colours, the wet shine, the surf and the banks are the same everywhere. Low and Medium change in place, so they have to stay the same as each other here. It saves about 3% of what the ground and the water cost for each dot on the screen
+  (timed without a graphics chip, the two on one page in turns: 2 to 3.5% at the inlet, half a per cent in the street): these were never the heavy part.
 - **The trees**: 5,689 more in `town.json`, and four that now stood in water taken out (51,517 in all).
 - **The boats at anchor**: eight, in the port's mooring area east of the jetty. There were sixteen, most of them in the channel west of it.
 - Two teepees (`INV_TEEPEES`) moved up onto dry sand: the water reaches where they were.
@@ -8721,7 +8729,11 @@ shade, and this front's in it nearly all day. It's in this module now, in the ki
 - **The wave** is still `invWilliamsRow`'s, on this wall and as high up it as `WAVE` says. It fills the wall, as the real one does, and it's lit up about three times to match the white round it.
 - **The end of the shops' awning** facing The Local is white, as it is in the photo.
 
-**Left out of The Local:** the takeaway window in the wave wall with its little roof and its blackboard, the two pipes out of the ground there, the sandwich board, and the Christmas pictures on the glass.
+**The takeaway window** (Ash, that evening, asked "Want me to add the takeaway window next?": "Yes"). It's in the wave wall, `HATCH`, measured off the photo from the corner with the camera the front was worked out with: 1.05 m wide and a metre high, two metres back from the street, with its sill about 80 cm
+off the footpath. A white sliding window with a ledge, the timber shutters folded back each side of it, a little black iron roof on two brackets, and the blackboard by the corner. What's on the blackboard isn't theirs: a cup and a few lines. It all stands in front of the wave, which is one flat picture.
+Tap it and The Local's card comes up: the window's a second front of its own in `inverloch-shops.mjs`, and the wave's artist (`artworks.mjs`) has the rest of the wall.
+
+**Left out of The Local:** the two white marker posts by the corner, the mat under the takeaway window, the sandwich board, and the Christmas pictures on the glass.
 
 **Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
 **Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.
