@@ -7,3 +7,12 @@
 13:08:17.474    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":1500,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
 13:08:50.961    leave {"h":"leave","mode":"native","where":"leave","swipes":2,"gap":3000,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
 13:09:26.831    leave {"h":"leave","mode":"native","where":"leave","swipes":3,"gap":500,"left":true,"from":[[201,871],[201,871]],"events":["pointercancel","touchcancel"],"err":null}
+13:09:40.439 == map {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,874],"move":[18,683,135,135],"look":[249,683,135,135]}
+13:09:47.383   page starts at [ 0, 0 ] screen 402 874
+13:09:54.899    kept {"h":"map","mode":"native","where":"map","up":2,"x":8,"move":0,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:10:01.841    kept {"h":"map","mode":"native","where":"map","up":2,"x":60,"move":0,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:10:09.567    kept {"h":"map","mode":"native","where":"map","up":2,"x":201,"move":0,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:10:17.607    kept {"h":"map","mode":"native","where":"map","up":2,"x":342,"move":0,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:10:24.861    kept {"h":"map","mode":"native","where":"map","up":2,"x":394,"move":0,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:10:32.226    kept {"h":"map","mode":"native","where":"map","up":5,"x":8,"move":0,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:10:39.058    kept {"h":"map","mode":"native","where":"map","up":5,"x":60,"move":0,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
