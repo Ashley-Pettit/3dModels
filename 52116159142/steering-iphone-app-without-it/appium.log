@@ -1,0 +1,51 @@
+[Appium] Welcome to Appium v4.1.0
+[Appium] Non-default server args:
+[Appium] { logNoColors: true }
+[Appium] Attempting to load driver xcuitest...
+[HTTP] Appium REST http interface listener started on http://0.0.0.0:4723
+[HTTP] You can provide the following URLs in your client code to connect to this server:
+	http://127.0.0.1:4723/ (only accessible from the same host)
+	http://192.168.64.3:4723/
+[Appium] Available drivers:
+[Appium]   - xcuitest@13.15.0 (automationName 'XCUITest')
+[Appium] No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
+[HTTP] --> GET /status 
+[HTTP] <-- GET /status 200 25 ms - 110
+[HTTP] --> POST /session {"capabilities":{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:bundleId":"com.apple.springboard","appium:noReset":true,"appium:newCommandTimeout":900,"appium:wdaLaunchTimeout":600000,"appium:useNewWDA":false,"appium:waitForIdleTimeout":0,"appium:udid":"F852F897-E237-4900-A00E-504F5C61EED1","appium:platformVersion":"27.2","appium:webDriverAgentUrl":"http://127.0.0.1:8100","appium:isHeadless":true,"appium:simulatorStartupTimeout":600000,"appium:reduceMotion":false},"firstMatch":[{}]}}
+[Appium] Attempting to find matching driver for automationName 'XCUITest' and platformName 'iOS'
+[Appium] The 'xcuitest' driver was installed and matched caps.
+[Appium] Will require it at /Users/runner/.appium/node_modules/appium-xcuitest-driver
+[AppiumDriver@0e18] Appium v4.1.0 creating new XCUITestDriver (v13.15.0) session
+[AppiumDriver@0e18] Checking BaseDriver versions for Appium and XCUITestDriver
+[AppiumDriver@0e18] Appium's BaseDriver version is 11.0.3
+[AppiumDriver@0e18] XCUITestDriver's BaseDriver version is 11.0.3
+[7f1ba145][XCUITestDriver@9187] Session created with session id: 7f1ba145-2db3-42c2-8d57-75dcf078ab70
+[7f1ba145][XCUITestDriver@9187] Constructing iOS simulator for Xcode version 27.1 with udid 'F852F897-E237-4900-A00E-504F5C61EED1'
+[7f1ba145][XCUITestDriver@9187] Determining device to run tests on: udid: 'F852F897-E237-4900-A00E-504F5C61EED1', real device: false
+[7f1ba145][BaseDriver] Subscribing 91875dca-3de9-4547-9033-822b9233e48f to topic 'xcuitest:sessionUdidClaimed'
+[7f1ba145][BaseDriver] Subscribing 91875dca-3de9-4547-9033-822b9233e48f to topic 'xcuitest:sessionUdidContended'
+[7f1ba145][BaseDriver] Subscribing 91875dca-3de9-4547-9033-822b9233e48f to topic 'xcuitest:sessionUdidReleased'
+[7f1ba145][BaseDriver] Unsubscribing 91875dca-3de9-4547-9033-822b9233e48f from topic 'xcuitest:sessionUdidContended'
+[7f1ba145][BaseDriver] Unsubscribing 91875dca-3de9-4547-9033-822b9233e48f from topic 'xcuitest:sessionUdidReleased'
+[7f1ba145][XCUITestDriver@9187] Using WDA path: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent'
+[7f1ba145][XCUITestDriver@9187] Using WDA agent: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent/WebDriverAgent.xcodeproj'
+[7f1ba145][XCUITestDriver@9187] Setting up simulator
+[7f1ba145][XCUITestDriver@9187] Simulator with UDID 'F852F897-E237-4900-A00E-504F5C61EED1' is already booted in headless mode.
+[7f1ba145][XCUITestDriver@9187] Setting reduceMotion to false
+[7f1ba145][XCUITestDriver@9187] Requesting connection for device F852F897-E237-4900-A00E-504F5C61EED1 on local port 8100
+[7f1ba145][XCUITestDriver@9187] Successfully requested the connection for F852F897-E237-4900-A00E-504F5C61EED1:8100
+[7f1ba145][XCUITestDriver@9187] Selected 'existing-url' WebDriverAgent startup strategy
+[7f1ba145][XCUITestDriver@9187] Using provided WebdriverAgent at 'http://127.0.0.1:8100'
+[7f1ba145][XCUITestDriver@9187] WDA session startup took 170ms
+[7f1ba145][XCUITestDriver@9187] WebDriverAgent version: '17.7.1'
+[7f1ba145][XCUITestDriver@9187] Requesting connection for device F852F897-E237-4900-A00E-504F5C61EED1 on local port 9100, device port 9100
+[7f1ba145][XCUITestDriver@9187] Successfully requested the connection for F852F897-E237-4900-A00E-504F5C61EED1:9100
+[7f1ba145][BaseDriver] Unsubscribing 91875dca-3de9-4547-9033-822b9233e48f from topic 'xcuitest:sessionUdidClaimed'
+[7f1ba145][BaseDriver] Subscribing 91875dca-3de9-4547-9033-822b9233e48f to topic 'xcuitest:sessionUdidClaimed'
+[7f1ba145][AppiumDriver@0e18] New XCUITestDriver session created successfully, session 7f1ba145-2db3-42c2-8d57-75dcf078ab70 added to master session list
+[HTTP] <-- POST /session 200 5561 ms - 652
+[7f1ba145][HTTP] --> POST /session/7f1ba145-2db3-42c2-8d57-75dcf078ab70/appium/settings {"settings":{"waitForIdleTimeout":0,"animationCoolOffTimeout":0}}
+[7f1ba145][HTTP] <-- POST /session/7f1ba145-2db3-42c2-8d57-75dcf078ab70/appium/settings 200 53 ms - 14
+[7f1ba145][HTTP] --> POST /session/7f1ba145-2db3-42c2-8d57-75dcf078ab70/actions {"actions":[{"type":"pointer","id":"a","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":201,"y":350},{"type":"pointerDown","button":0},{"type":"pause","duration":40},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pause","duration":50},{"type":"pointerMove","duration":40,"x":201,"y":350},{"type":"pointerMove","duration":40,"x":201,"y":350},{"type":"pointerMove","duration":40,"x":201,"y":350},{"type":"pointerMove","duration":40,"x":201,"y":350},{"type":"pause","duration":120},{"type":"pointerUp","button":0}]}]}
+[HTTP] <-- POST /session/7f1ba145-2db3-42c2-8d57-75dcf078ab70/actions 200 3324 ms - 14
+[7f1ba145][HTTP] --> POST /session/7f1ba145-2db3-42c2-8d57-75dcf078ab70/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":84,"y":759},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":92,"y":759},{"type":"pointerMove","duration":100,"x":100,"y":761},{"type":"pointerMove","duration":100,"x":106,"y":763},{"type":"pointerMove","duration":100,"x":112,"y":766},{"type":"pointerMove","duration":100,"x":116,"y":769},{"type":"pointerMove","duration":100,"x":118,"y":773},{"type":"pointerMove","duration":100,"x":118,"y":777},{"type":"pointerMove","duration":100,"x":116,"y":782},{"type":"pointerMove","duration":100,"x":113,"y":786},{"type":"pointerMove","duration":100,"x":107,"y":790},{"type":"pointerMove","duration":100,"x":101,"y":795},{"type":"pointerMove","duration":100,"x":94,"y":798},{"type":"pointerMove","duration":100,"x":86,"y":802},{"type":"pointerMove","duration":100,"x":78,"y":804},{"type":"pointerMove","duration":100,"x":70,"y":806},{"type":"poin…
