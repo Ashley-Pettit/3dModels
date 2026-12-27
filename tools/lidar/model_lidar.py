@@ -1102,6 +1102,24 @@ def apply_binweek(b):
     return b.replace(old, "h.forEach((I,Hi)=>{" + BINWEEK_MARK + "if(globalThis.anBinOut&&!globalThis.anBinOut(Hi))return;const H=Hi<2?Hi:E>0?-1:2;stand(V,q,F,H*.72-.28,H*.72+.28,.33);stood[stood.length-1].push(Hi);")
 
 
+BINLID_MARK = "/*anBinLid1*/"
+
+
+def apply_binlids(b):
+    """Inverloch's: the bins only while they're out, and with their lids back once they've been emptied (Ash, 27 December 2026: "in Inverloch and moorooka I want the bins out on bin day and the day
+    before. On the day of after 8am, fold the lid back"). anBinOut(lid) is 0 for one that's in, 1 for one that's at the kerb and 2 if its lid's back. The shape is the app's, the same as Moorooka's:
+    `globalThis.anBinDraw` (draw in town3d/inverloch-bins.mjs). Without it they're the two boxes they were."""
+    if BINLID_MARK in b:
+        return b
+    boxes = "r.box(H*.72-.28,-.08,-.33,H*.72+.28,.96,.33,c),r.box(H*.72-.3,.96,-.36,H*.72+.3,1.04,.36,I)"
+    for old, new in [("if(globalThis.anBinOut&&!globalThis.anBinOut(Hi))return;", BINLID_MARK + "const anW=globalThis.anBinOut?+globalThis.anBinOut(Hi):1;if(!anW)return;"),
+                     (boxes, "globalThis.anBinDraw?globalThis.anBinDraw(r,H*.72,I,{body:c,hex:P,back:anW>1,foot:-.06}):(" + boxes + ")")]:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find the bins, for their lids (%d matches)." % b.count(old))
+        b = b.replace(old, new)
+    return b
+
+
 INLET_MARK = "/*anInlet1*/"
 # Ayr Creek's lagoon, a little wider than its edge so that the sand cuts it: x, z of each corner, then the triangles. tools/inverloch/inlet/lagoon.py writes both
 LAGOON = [-1003, 338, -1026, 327, -1041, 326, -1094, 344, -1109, 356, -1163, 426, -1167, 401, -1175, 394, -1191, 396, -1201, 411, -1214, 460, -1231, 463, -1261, 452, -1279, 463, -1299, 510, -1322, 530, -1341, 556, -1362, 595, -1366, 621, -1358, 631, -1336, 630, -1329, 636, -1321, 669, -1312, 683, -1293, 684, -1263, 661, -1250, 643, -1246, 621, -1219, 617, -1184, 598, -1146, 591, -1092, 540, -1083, 524, -1088, 497, -1084, 452, -1069, 432, -1058, 402, -1008, 378, -998, 369, -995, 350]
@@ -1338,7 +1356,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_own_jetty(apply_seams(apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))
+            out = apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

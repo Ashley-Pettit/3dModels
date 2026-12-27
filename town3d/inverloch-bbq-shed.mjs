@@ -3,7 +3,7 @@
 //
 // From 24 of the photos he took that morning (none of them is in here). Where each was taken from was solved with the shed's own shape, so sizes are good to about 5 cm, and what stands round it to
 // about 30. The state's aerial photo says where the lot sits, to about half a metre. Guesses: which plants, and how many; the back of the bins; what's between the shed and the car park.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
+import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=12";
 import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
 
 // ---- the shed's own measure: u metres along it from its middle to the north-east, v metres across it to the south-east (the open side, towards the playground)
@@ -31,7 +31,9 @@ export const GUMS = [[-111.4, -203.4], [-115.4, -202.2]];   // (the two old gums
 export const LAWNS = { mat: box4(-4.95, 4.7, 7.75, 9.5), pavers: box4(-1.2, 1.6, 6.05, 7.75) };
 
 export const gone = () => false;
-export const noPeople = (x, z) => { const [u, v] = from(x, z); return u > -8 && u < 7.2 && v > -8.7 && v < 10.2 && !inside(FOOTPATH, x, z) && !(v > 7.75 && u > -5 && u < 4.7) || Object.values(BEDS).some(b => inside(b, x, z)); };
+// (the beds run in under the paths, so the paths come first)
+export const onPath = (x, z) => inside(FOOTPATH, x, z) || toLine(CUT, x, z) < .78 || inside(to([...ROUND.inner, ...ROUND.outer]), x, z);
+export const noPeople = (x, z) => { const [u, v] = from(x, z); return !onPath(x, z) && (u > -8 && u < 7.2 && v > -8.7 && v < 7.75 || Object.values(BEDS).some(b => inside(b, x, z))); };
 // (roads: the map's footpath along the street, which ran past the shed's corner, and its path along the open side)
 export const clearings = [[[-123.4, -212.5], [-122.9, -215.6], [-119.5, -226], [-115.15, -232.2], [-113.15, -230.9], [-119.4, -213.6], [-120.4, -211.6]], [[-123.6, -214.4], [-119.4, -211], [-134.6, -188.3], [-139.6, -190.6]], [[-139.8, -191], [-134.4, -188], [-140.7, -181.4], [-144.2, -183]], [[-103, -223.4], [-102.9, -220.8], [-106.9, -214.6], [-114, -210.2], [-118.4, -211], [-117, -214.4], [-106.6, -223.6]]].flatMap(r => clear(r)).map(c => ({ ...c, roads: true }))
   .concat([[[-119, -219], [-118.4, -227.4], [-114.4, -232], [-110.6, -235.2], [-101, -228], [-101.4, -223], [-106, -217.6]], [[-121, -217], [-105, -223], [-104.4, -212], [-112, -205], [-117.4, -205.4], [-122.6, -211]]].flatMap(r => clear(r)));
@@ -47,7 +49,7 @@ export const art = {
   organics: [.78, 1.16, 70, (g, w, h, { box, text }) => { box("#eef1ec", 0, 0, w, h); for (const [i, t] of ["Keep rubbish out", "of your food and", "garden organics bin."].entries()) text(t, w * .06, h * (.08 + i * .075), h * .065, w * .8, "#2c6e6a", { align: "left" }); for (let i = 0; i < 4; i++) box("#a9b4ae", w * .06, h * (.33 + i * .035), w * (.5 - (i === 3 ? .2 : 0)), h * .012); box("#5ba6c4", 0, h * .54, w, h * .3); box("#7fae4c", 0, h * .74, w, h * .26); g.fillStyle = "#d99a63"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(w * (.5 + s * .16), h * .68, w * .16, h * .1, s * .7, 0, 6.3); g.fill(); } box("#2f5d86", w * .36, h * .76, w * .3, h * .16); g.fillStyle = "#c8453a"; g.beginPath(); g.arc(w * .5, h * .7, w * .06, 0, 6.3); g.fill(); }, 0, 1],
 };
 
-const SEED = 9;   // (what the plants are grown from. If the check says two of them share a spot after a change here, try the next number)
+const SEED = 17;   // (what the plants are grown from. If the check says two of them share a spot after a change here, try the next number)
 export function build(K) {
   const { ground, small, solid, rgb } = K, G = scrub(K, { seed: SEED }), { span } = G, [HU, HV] = HALF, T = .2, LO = -.9, W = 2 * HU, D = 2 * HV, SLOPE = (RIDGE - EAVE) / (HV + .2), WALLTOP = RIDGE - SLOPE * HV - .1;
   const WALL = 0x687b6b, BAND = 0x627464, IN = 0x62735e, POST = 0x9bae9e, IRON = 0x7e9391, UNDER = 0x989389, TUBE = 0x737d70, BLACK = 0x1b1e1e, WOOD = 0x4b3b37, LEG = 0x2a2b2d, STEEL = 0xb9bdbd, BRICK = 0x8b4a3b, TIMBER = 0x8f8878;
@@ -86,9 +88,9 @@ export function build(K) {
   for (const v of [-HV - .14, HV + .16]) { for (const u of [-HU - .02, ...FRAMES, HU + .02]) { pole(u, v, EAVE - .2, .07, POST); K.post(...at(u, v), .09); } const Q = on([-HU - .1, v], [HU + .1, v]); Q.box(0, Q.L, -.05, .05, EAVE - .23, EAVE - .045, POST); }
   K.gable(on([HU, HV], [HU, -HV]), { u0: 0, u1: D, o0: -W, o1: 0, he0: RIDGE - SLOPE * HV, hr: RIDGE, over: [.22, .1, .1], hex: IRON, trim: POST, under: UNDER, t: .07 });
   for (const s of [-1, 1]) { for (const u of [...FRAMES, -4.72, 4.72]) tube(X(u, s * (HV + .1), RIDGE - SLOPE * (HV + .1) - .15), X(u, 0, RIDGE - .15), .055, TUBE); for (const v of [.72, 1.45]) tube(X(-4.8, s * v, RIDGE - SLOPE * v - .11), X(4.8, s * v, RIDGE - SLOPE * v - .11), .03, TUBE); }
-  // the gates: a tall leaf, and a short fixed one past the post it shuts on. (The tall one's shut in Rod's photos. Here it stands open, or nobody could walk in off the street)
-  { const F = on([d1, -HV + .1], [d0, -HV + .1]), L = F.L, foot = ground(...at(-3, -HV)) - base, a = .09, turn = 1.36, G2 = on([d1 - a, -HV + .16], [d1 - a - Math.cos(turn), -HV + .16 + Math.sin(turn)]), leaf = (Q, p, q, h) => { const n = Math.round((q - p) / .105), bar = u => Q.box(u - .009, u + .009, -.009, .009, foot + .13, h - .01, BLACK); for (let i = 1; i < n; i++) bar(p + (q - p) * i / n); for (const y of [foot + .1, h - .03]) Q.box(p, q, -.014, .014, y, y + .035, BLACK); };
-    for (const [u, w] of [[.045, .045], [1.1, .06], [L - .035, .035]]) F.box(u - w, u + w, -w, w, foot, 1.58, BLACK); leaf(G2, 0, .93, 1.53); for (const u of [.012, .93]) G2.box(u - .02, u + .02, -.02, .02, foot + .1, 1.55, BLACK); leaf(F, 1.16, L - .07, 1.27); K.wallIn(four(F, 1.02, L, -.06, .06)); K.wallIn(four(G2, 0, .96, -.04, .04)); }
+  // the gates: a tall leaf, and a short fixed one past the post it shuts on. (The tall one's shut in Rod's photos. Here it's folded back on the wall inside, or nobody could walk in off the street)
+  { const F = on([d1, -HV + .1], [d0, -HV + .1]), L = F.L, foot = ground(...at(-3, -HV)) - base, G2 = on([d1 - .01, -HV + .27], [d1 + .99, -HV + .25]), leaf = (Q, p, q, h) => { const n = Math.round((q - p) / .105), bar = u => Q.box(u - .009, u + .009, -.009, .009, foot + .13, h - .01, BLACK); for (let i = 1; i < n; i++) bar(p + (q - p) * i / n); for (const y of [foot + .1, h - .03]) Q.box(p, q, -.014, .014, y, y + .035, BLACK); };
+    for (const [u, w] of [[.045, .045], [1.1, .06], [L - .035, .035]]) F.box(u - w, u + w, -w, w, foot, 1.58, BLACK); leaf(G2, 0, .93, 1.53); for (const u of [.012, .93]) G2.box(u - .02, u + .02, -.02, .02, foot + .1, 1.55, BLACK); leaf(F, 1.16, L - .07, 1.27); K.wallIn(four(F, 1.1, L, -.06, .06)); K.wallIn(four(G2, 0, .96, -.04, .04)); }
 
   // ==== the barbecue: two hotplates in one long bench, and its steel doors
   { const [a, b, c, d] = BENCH, m = at((a + b) / 2, (c + d) / 2), g = ground(...m) + .07, N = K.on(at(b, d), at(b, c), g), S = K.on(at(a, c), at(a, d), g); K.box(m, U, b - a, 1, d - c, g - .15, 0x8b9197); K.box(m, U, b - a + .07, .085, d - c + .07, g + .83, STEEL);
@@ -145,6 +147,6 @@ export function build(K) {
   for (const q of [[-4.1, 6.75, .7, .8], [5.7, 4.75, .65, .85], [2.1, 6.85, .6, .7], [-2.55, 7.15, .5, .6], [-2.2, -5.75, .4, .6], [-4.3, -3.4, .3, .5], [.1, -8.1, .4, .5]]) tuft(...q); for (const q of [[6.4, -1.3, 1.2, 2.7, "gold"], [7.2, -.3, .8, 1.5, "gold"], [6.6, -3.4, 1.1, 2.3, "tea"], [-.75, -5.35, .45, .8, "fresh"], [-3.05, -4.95, .28, .5, "gold"], [.55, -6.75, .4, .85, "leaf"], [2.2, -8.75, .95, 1.1, "leaf"], [3.7, -9.3, 1.1, 1.5, "salt"], [2.7, -5.6, .6, 1, "leaf"], [4.4, -7.4, 1, 1.8, "olive"], [4.3, -4.6, .9, 1.7, "tea"], [6, -5.6, 1.1, 2.2, "tea"], [5.4, -9.2, 1, 1.6, "leaf"]]) shrub(...q);
   // the garden from the sign to the crossing, and the one between the short cut and the car park: thick, under taller trees
   for (const [x, z, r, h, hue] of [[-114.6, -227.9, .85, 1.3, "olive"], [-113.6, -226.4, 1.1, 2, "tea"], [-111.6, -227.7, .9, 1.5, "fresh"], [-112, -224.9, 1, 1.9, "tea"], [-109.8, -223.6, .8, 1.3, "fresh"], [-111, -233, .8, 1.1, "salt"], [-109.4, -231.6, 1, 1.7, "tea"], [-107.6, -230.4, .9, 1.4, "olive"], [-106.9, -227.7, 1.1, 1.9, "gold"], [-104.8, -227.8, .9, 1.4, "fresh"], [-104.2, -225.2, .9, 1.5, "tea"], [-102.8, -227, .7, 1, "salt"]]) G.alone(x, z, r, h, hue);
-  for (const [x, z, h, w, hue] of [[-114.1, -224.6, 6.6, 2.5, "tea"], [-111.2, -226, 7.2, 2.6, "olive"], [-113.4, -229, 5.6, 2, "tea"], [-108.3, -229.8, 6.4, 2.4, "tea"], [-105.3, -226.6, 7, 2.5, "olive"]]) { G.tree(x, z, h, w, { hue, trunks: 3, n: small ? 4 : 6, r: .13, from: .42, bark: 0x5b4a40 }); K.post(x, z, .22); }
+  for (const [x, z, h, a, hue] of [[-114.1, -224.6, 6.6, .3, "tea"], [-111.2, -226, 7.2, 1.2, "olive"], [-113.4, -229, 5.6, 2.2, "tea"], [-108.3, -229.8, 6.4, .8, "tea"], [-105.3, -226.6, 7, 1.7, "olive"]]) open(from(x, z), h, { stems: [[a, .3], [a + 2, .34], [a + 4.1, .28]], r: .12, bark: 0x5b4a40, hue, head: h * .2, arms: small ? 3 : 4, low: .44 });
   for (const [x, z, r, h] of [[-108.6, -224.4, .7, .9], [-107.8, -226.6, .6, .8], [-110.2, -228.7, .7, .9], [-106.2, -223.9, .55, .7]]) { const [u, v] = from(x, z); tuft(u, v, r, h); }
 }

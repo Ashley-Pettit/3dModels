@@ -5106,7 +5106,7 @@ What was wrong, and what it is now:
   `town.json` (building 16; `INV_TOWN` too) and the yard drawn: iron fence, bins, tables, an umbrella. The model knows that building by its middle, which moved (`apply_corner_middle`).
 - **Colours:** Stockdale & Leggo's red band along the verandah, with its name on the black one round the corner and a plain black parapet above; the brick a darker red; brown paving under the
   verandah; bark, shrubs and tussocks where there was lawn; a coast banksia on the point.
-- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. Its own pictures from 2025 are from before The Nest was built, so how the bays meet its front is a guess.
+- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. (Since 27 December 2026 there's a loading zone outside the bakery's half of The Nest: "The Nest's front", at the end.)
 - **The Local's wall** has a wave of our own on it. The real one is an artist's, so it isn't copied.
 - **Not checked:** the backs of the shops, how high anything is beyond comparing it with a person or a door, and the exact line of the kerbs.
 
@@ -5147,15 +5147,15 @@ Ash: "Look for shops on william street and draw them more accurately in inverloc
   [surf shop and 8 to 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=essudwRUqwUemjMvLS87dQ&heading=270) · [12](https://www.google.com/maps/@?api=1&map_action=pano&pano=XpFOMAd6CcKp898ewjqpYg&heading=75) ·
   [cafe](https://www.google.com/maps/@?api=1&map_action=pano&pano=u-cs7H54WNJont1W8AHMeg&heading=270) · [14 to 16](https://www.google.com/maps/@?api=1&map_action=pano&pano=sF2t2pTcSPR3QCXCpMhIHg&heading=82)). Linked only:
   no picture or measurement from it is in the game. Sizes are by eye, fitted to OpenStreetMap's walls. Names are in plain lettering, not logos, and there's no red cross on the Red Cross shop: the emblem's protected by law.
-- **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front is from one photo, on
-  the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch). Its back, sides and the shop at the north end are plain, as nothing shows them. A shed the model had behind it is gone.
+- **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front was from one photo, on
+  the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch), till Rod photographed it ("The Nest's front", at the end). A shed the model had behind it is gone.
 - **Who is where, checked 23 December 2026:** Dot + Lu left 12 for 17B A'Beckett Street (its own site and Visit Inverloch), and nobody was found to say who has 12 now, so **12 has no name on it**. Green Heart at 8 is
   Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site.
 - **The ones that were missing** (26 December 2026. Ash: "Add the missing businesses on Williams street"), each from its own website unless it says:
   - *Inverloch Cabins*, 18: the building was there with no name and no card. It's drawn again off Street View (below, with the other places of its kit). Its phone number is off its own sign.
   - *Shade & Honey*, 10A, a gallery, shop and workshops, opened on 10 December 2026. It has the front Zen Nails had, and Zen Nails is at 10D A'Beckett Street now, where Rod's photo of 24 December has its sign. No picture of the gallery's front turned up, so the board there
     has its name in the thin capitals of its website. It's by appointment only till 2 January.
-  - *The Oak Clinic* and *Bass Coast Therapy*, in The Nest: their names are on a plain board by the doors, as nothing shows how they're really signed. A tap on the doors or the board opens Bass Coast Therapy's card (it's upstairs), and one on the windows beside them The Oak Clinic's.
+  - *The Oak Clinic* and *Bass Coast Therapy*, in The Nest: their names are on plain plates on the glass of the middle doors, where Rod's photos have a list of who's there (too small to read). A tap on the right-hand side of the doors opens Bass Coast Therapy's card (it's upstairs), and one on the left The Oak Clinic's.
   - *Ortho Advantage*, 14A: in the foot clinic's rooms on Tuesdays. Street View has its name on the end of the clinic's board, where the model said PODIATRY. It's on the clinic's card, not one of its own, as it's one day a week in the same room.
   - *Al Mare Bar*, 9, and *Inverloch Childcare*, 11: both were drawn, and only had no card. The bar's listed apart from the cafe on Visit Inverloch; the childcare centre's hours are the national register's.
   - *Looked at and left out:* Connect Grow Thrive (its own site says 8 Ramsey Boulevard), Lesa Nails (Zen Nails' owners' other name), Forster & Co and the Pop-up Art Co (gone), Sukha Clinic (shut for now), Laura Elizabeth Photography and Mac&Moff (no shop here), and
@@ -6547,7 +6547,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre, the cafe's side, the RSL, behind the Warrawee and Bear Street are in (below).
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
-- **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
+- **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 12.9 m, square to its neighbours (its front too, since 27 December), and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
   3 m back from the street, so its outline in `town.json` was set back too, and `tools/inverloch/road-lines.mjs` and `kerbs.py` were run again (nothing moved but the stamp).
 - **Colours are the photos' own.** `paint` works the town's midday light back out of them. A wall gets about a fifth of the light the ground does and the picture's tone curve darkens it again, so a hex read off a photo comes out far too dark if it's
   used plainly. Undersides are lit as walls (`under`), or the light off the grass turns them green.
@@ -7483,9 +7483,14 @@ Tests: `tools/test-inverloch-agent-homes.mjs`.
 
 Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
 
+- **Out for two days, in both towns** (Ash, 27 December 2026: "in Inverloch and moorooka I want the bins out on bin day and the day before. On the day of after 8am, fold the lid back"). All of the day before and all of the day, by the
+  town's own clock, not the time of day you've set. From 8 am on the day the lids hang down the back, on the house's side, and you can see in. The other five days they're in: in Inverloch that means there are none, in Moorooka they're
+  beside the houses. It's decided as the town opens, so one that's left open past midnight or 8 am changes the next time.
+- **To see it on any day,** put `?bins=out` or `?bins=emptied` on the end of either town's address. In Moorooka you can also tap a bin: Put the bins out, then Empty them.
+- **One bin for both towns:** `draw` in `inverloch-bins.mjs`, 28 triangles shut and 48 with its lid back. The models ask for it as `globalThis.anBinDraw` (`apply_binlids` in `tools/lidar/model_lidar.py`, `LIDS` in `tools/moorooka/bin_model.py`).
 - **Which go out** is in `inverloch-bins.mjs`, off Bass Coast Shire's bin calendar for Zone 2, September 2026 to August 2027. All of Inverloch is picked up on Wednesdays: the green lid (food and garden) every week, the red (landfill) one week and
   the yellow (recycling) the next, and the yellow every week for four weeks of summer. The calendar's own dates are in `tools/test-inverloch-bins.mjs`, which checks the rule against every one of them. It goes by the day in Inverloch, wherever you play from.
-- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden, and there's a little less to draw than before (92 of the 276 bins, most weeks).
+- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden. Two of each set of three are out most weeks, 184 bins, and none for five days of the seven.
   A sharper model swapped in later asks the same. Each bin has its lid at the end of its line in `anStood`; a letterbox has none.
 - **Tap a bin** within 5 m and a card in the shops' style has the next four pick ups and a link to the council's calendar. Further off, a tap walks you up to it. It comes through Explore's own taps (`F.on.clickGo`), so there's no new listener.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
@@ -7555,7 +7560,8 @@ made-up towers, sails and scattered tables. Ash, 26 December 2026: "Have we adde
 - **What it's from.** Eleven of the photos were lined up with each other, scaled by the swing and the photographer's height, and set on the map by the tower and the shelter's roof in Esri's aerial. The playground's
   pieces are right with one another to about half a metre, and where the lot sits to a metre or two. Behind the trees (the tables) it's looser, 2 to 4 m. (The information shelter was 25 m out, and
   isn't in the park at all: see "the information shelter and beach track 27".)
-- **The path past it** is OpenStreetMap's, and runs a little nearer the bark than in the photos. The path that hugged the open side of the shelter is the paving under its pergola.
+- **The path past it** is OpenStreetMap's, and runs a little nearer the bark than in the photos.
+- **Since then:** the shelter and the coloured fence are `inverloch-bbq-shed.mjs`, and the playground, its seats, the barbecue and the tables have moved 3.4 m north (see "Rainbow Park's barbecue shed", 27 December).
 - **Estimated:** heights and rungs on the towers, the net's ropes, the far side of everything, the trees' shapes. The real bush between the path and the beach is much thicker than the row of scrub here.
 - **The model's own** playground and tables are left out by `globalThis.anOwnRainbow` (`apply_own_rainbow` in `tools/lidar/model_lidar.py`). It still draws the same random numbers, so the other playgrounds and
   tables didn't move.
@@ -8266,8 +8272,9 @@ moved off it ("It's on the road"), and thirty-odd more were shifted by hand to g
 ## Moorooka: bin night (27 December 2026)
 
 First on the list of what to do next that Ash said "Keep going" to. Inverloch got its own the day before (his number 8 there: "the right lids at the kerb each week"). Moorooka's bins stood beside the houses, where you hardly saw them. Now,
-from three in the afternoon before a street's pick up until six that evening, they're at the kerb: the red one, with the yellow or the green, whichever goes that week. 4,227 of the 4,466 sets go out. Tap a bin on any day for the street's
-next four pick ups. **Put the bins out**, on the card, shows bin night all over town whenever you like.
+all of the day before a street's pick up and all of the day, they're at the kerb: the red one, with the yellow or the green, whichever goes that week. From 8 am on the day their lids hang down the back. (Those hours are Ash's, 27 December
+2026: see "Inverloch: bin night". It was three in the afternoon until six the next evening, with the lids shut.) 4,227 of the 4,466 sets go out. Tap a bin on any day for the street's
+next four pick ups. **Put the bins out**, on the card, shows bin night all over town whenever you like, and then **Empty them** folds the lids back.
 
 - **The days are Brisbane City Council's,** from two of its open data sets, "Waste Collection Days: Collection days" and "Collection weeks" (data.brisbane.qld.gov.au, © Brisbane City Council, CC BY 4.0, read 26 December 2026). Most of
   Moorooka is Friday, Zone 1. The nine streets between Ipswich Road and the railway, and the railway's side of Ipswich Road down to number 1145, are Tuesday, Zone 2, like Yeerongpilly, Yeronga and most of Rocklea. The yellow bin goes in the weeks that are the
@@ -8280,7 +8287,7 @@ next four pick ups. **Put the bins out**, on the card, shows bin night all over 
 - **`tools/moorooka/bin_model.py`** patches the model (`?v=123`), which asks `globalThis.anBinNight(day)` what's out as it draws each yard. A bin is a tapered one now, with a lid that hangs over and wheels at the back, to the property's side at the kerb.
   It was a box: 28 triangles, for 10.
 - **`town3d/moorooka-bins.mjs`** has the calendar and the card. A bin beside the house and the same one at the kerb are never both there.
-- **If a stick drops:** nothing's loaded once you're playing, and there's no new listener. The bins go out or in as the town's built, by the clock. The one thing that happens in play is after you press Put the bins out: the yards near you are drawn
+- **If a stick drops:** nothing's loaded once you're playing, and there's no new listener. The bins go out or in as the town's built, by the clock. The one thing that happens in play is after you press Put the bins out (or Empty them): the yards near you are drawn
   again, one a frame, as they are when you walk up to them, and never while a thumb's on a stick. So it isn't a suspect unless you've pressed that.
 - **When Council's days change** (its list is looked at every two years, next in November 2027): read the two data sets again, change `DAYS`, `CHECKED` and `LAST`, run `bin_night.py --write` and raise the `?v=` of `moorooka-bins.mjs`.
 - `tools/test-inverloch-moorooka-bins.mjs` checks the calendar against Council's weeks, that every place is off the road, off the driveways and clear of the next, that the model draws each bin where the card looks for it, and that nothing in one flickers.
@@ -8561,7 +8568,9 @@ What there is now:
 - **`robots.txt` and `sitemap.xml`** at the top of the site, and a key for IndexNow (`INDEXNOW`), which is how Bing and DuckDuckGo are told a page is new. Google takes neither that nor a nudge: it wants Search Console, which needs Ash's own Google account.
 - **The picture** on shared links, the page and the poster is the vet's sign with our own words on it, at 8 in the morning when the sun's on it (`tools/moorooka/front_pictures.cjs`). Only the test browser's copy of the sign is changed. Put `share` in `PRIME` up one
   when it changes.
-- **The poster** is one A4 page (`tools/moorooka/front_poster.cjs`). Its code opens the front page with `?from=poster` on the end. **Posters that are up can't be changed, so keep that address working.**
+- **The poster** is one A4 page (`tools/front_poster.cjs moo`). Its code opens the front page with `?from=poster` on the end. **Posters that are up can't be changed, so keep that address working.**
+- **Inverloch's poster** is the same page with its own picture and words (`tools/front_poster.cjs inv`; Ash, 27 December 2026: "do the same poster but for inverloch"), at <https://inverloch.prime3d.au/inverloch-prime/inverloch-prime-poster.pdf>.
+  The picture is the Rotary clock at five in the afternoon, with the kangaroo stood beside it (`tools/inverloch/poster_picture.cjs`). Inverloch has no front page yet, so its code opens the town itself: <https://inverloch.prime3d.au/?via=poster>. Keep that one working too.
 - **How they found it**: a visit's note has one more word in it, such as google, facebook, poster or hey (Hey Moorooka), from the link they used or the site they came from (`usageFrom`). Never which page. Settings, Usage adds them up for the last 7 days, and the
   Privacy words say so. Before this, the 61 or so people who'd opened Moorooka since 2 December were mostly on the 2nd and 3rd.
 - **Hey Moorooka** calls it Moorooka Prime and links to moorooka.prime3d.au. Its chat only knows once the new `worker.js` is pasted into Cloudflare.
@@ -8578,6 +8587,8 @@ Rod sent a picture of ours in Rainbow Park with "Information shelter is not loca
 - **Three open gums** (`gum`): a trunk that forks into arms with a tuft at each end, about 150 triangles, for a tree you can see the sky through.
 - **The animals** that lived where the bush is have moved: a gull to the grass by the table, a wombat past the bend in the path, and the koala's gum is looked at from the west (`inverloch-animals.mjs`).
 - The model's own trees there are taken out by `clearings`, not `town.json`, so nothing else moves.
+- **The stray table** (Rod, later that day, with another picture: "Picnic table & Information Shelter are not located in these positions. Delete them"): the one at (-94.6, -166.6), from 26 December, is gone from
+  `inverloch-rainbow-park.mjs`. His photo of that spot (`rainbow/26`) has bark, rocks and trees there. Only the table's 156 triangles went.
 
 **Guesses.** Where the track goes once it's in the trees (it comes out where the aerial has a gap at the top of the beach), the bush's west end (it really carries on to the point), how far back the gums stand, and what's on the boards, which is made up.
 **Left out:** the small sign you can see inside the track, and the fallen branches.
@@ -8609,6 +8620,10 @@ github.io. Its share picture came from there as well, so it would have gone from
 - **Links shared from Inverloch always go to inverloch.prime3d.au** (`townShareUrl`), from the copy on GitHub and the iPhone app as well. The other towns' stay on the copy you're on.
 - **Not done:** Google only reads the first 2 MB of a page and this one is 6.9 MB, so it gets the name and the words at the top but none of the town. A front page like Moorooka's would fix that. Google Search Console needs Ash's own Google account.
 - `tools/check-explore-pages.py` looks at all 41 pages in every build: the name, the address, and that the picture's there.
+- **A poster's scans are counted.** A place link passes on its `?via=` (`share_page`), so <https://inverloch.prime3d.au/dinosaur?via=poster>, the code on the visitor centre's poster, shows as "poster" in Usage. Any plain word of 2 to 12 letters does, so another poster can have its own.
+- **Six pictures in 4K** for anyone writing about the town, in `town3d/prime/pictures/` (Ash: "Make sure screenshot are of high res impressive things"), such as <https://inverloch.prime3d.au/town3d/prime/pictures/inverloch-from-the-air.jpg>. Nothing in the town loads them. Taken on
+  High, with the stalls up, from (x, z, height, yaw, pitch, lens): the air -226, -628, 78, -2.708, -.233, 60; the carnival from above -158, -572, 33, 2.741, -.276, 64, and on foot at -171.5, -538.6, yaw .24, pitch .14, 66; market day 3, -229, 17.5, -3.063, -.221, 64; the jetty 404, -52, 44, 1.011, -.102, 56;
+  and the Qantassaurus at Eagles Nest, where he'll follow you. No shop's sign is close up in any of them.
 
 ## Inverloch: the carnival's printed banners, and the gravel drive (27 December 2026)
 
@@ -8622,3 +8637,62 @@ Rod, with four photos: "Inverloch Family Carnival - Some minor signage improveme
 - The second signs' picture was full, so it's 128 rows taller (2,432): 1 MB more on a computer, under half that on a phone.
 
 **Left out:** the operator's name and logo (the oval says Inverloch), the trucks behind, and the oval's own fence.
+
+## Inverloch: The Nest's front, square and off Rod's photos (27 December 2026)
+
+Rod sent six photos of 1A Williams Street: "Update model of front of building. Sunni Rae is on RHS. LHS shop is for lease. Aerial view - Building is a rectangle. The front face is at right angles to the side walls, not
+at an angle as currently modelled." It's the block "1A: The Nest" in `inverloch-williams.mjs`.
+
+- **Where it is.** The side walls haven't moved: they're off Rod's photos of the back, 24 December. The front goes square across them now (`FRONTS.nest`, 12.9 m), so its north corner is 2.8 m further out and its south one 0.7 m further back.
+  `inverloch-lane.mjs` draws the side walls, so it has the same two corners (`NEST`), and a test holds the two together.
+- **Its sizes** come from four of the photos lined up with each other. Downstairs is set back 1.1 m in the middle (`NEST`: the front along the ground), with a glass door across each corner: the empty shop on the left with its FOR LEASE board,
+  the doors up to the offices in the middle, Sunni Rae on the right. The floor in there is level and the path climbs, so there's a step at the bakery's end with a steel rail along it. Upstairs there's a balcony at each end, 3.3 m deep, between two
+  bands of timber that curl round into the white wall.
+- **Heights** are over a line 4 cm under the ground at the north corner. The top is 22.05 m up, so the back and sides (`HT` in `inverloch-lane.mjs`) came down 20 cm to meet it.
+- **The kerb** comes in with the north corner, 1.3 m at most, all the way to the church's driveway (`west` in `invCentreFootpaths`, `app.html`). That leaves 2.2 to 3.2 m of footpath and bays 4.8 m deep. There's more of both in real life, 3.3 and 5.7 m:
+  the street's wider in the town than it is.
+- **The loading zone** is from the bakery's tables to the middle of The Nest, then four bays where there were six: a yellow line 1.6 m off the kerb, strokes in to it, and a hatched corner at the first bay. `bays` has a `from` for which white line to start at.
+  The model lays the bays over the ground in bits, so `lies` puts the paint over both the bays' own flat face and the ground's shape. The three signs along the kerb are as Rod's photos have them.
+- **Who walks there:** line 144 of `inverloch-walks.json` goes round the new corner. The three cards' fronts are in `inverloch-shops.mjs`.
+
+**Guesses.** What's in the empty shop (dark glass), the plates on the middle doors, the clothes, and the roof. The ring over the name is a plain one of ours, not their logo.
+**Left out:** the agent's name and number on the FOR LEASE board, the web address, the cameras, and everybody in the photos.
+
+## Moorooka: the park shelters that were grey boxes, and Yeronga Park's pools (27 December 2026)
+
+Part of Ash's "Add anything missing to mooroooka prime. Fix bugs/ make better". The survey has a box for every picnic shelter and nothing about what it is, so in four parks they stood there as plain grey blocks. Those are drawn now, at the end of
+`moorooka-playgrounds.mjs`, and the model leaves its twelve boxes out (`GONE`). And where Yeronga Park Pool should have been there was only lawn.
+
+- **Where they are**: the survey's boxes for the shelters, and its laser heights. Everything else is measured off Google's satellite view (its imagery is marked 2026), put on the town's metres by the buildings beside it, at 7.4 to 7.55 pixels a metre. Measured that way the
+  long pool comes out at 49.95 m, so it's about as good as it can be.
+- **Koala Park**: the rotunda. **Toohey Forest**: Mayne Estate's two roofs, barbecue and notice board, and over the hill three more shelters and the toilets. **Yeronga Memorial Park**: the playground on its red rubber, the pale roof beside it, two shelters in the trees and the hut by the
+  children's pool. **Clifton Hill Peace Park**: the six-sided hut, its barbecue and two sails.
+- **What's a guess, on purpose plain**: only Mayne Estate's dark roof and notice board are in anything recent from the ground (Street View, September 2026). Nothing newer than 2024 shows the rest, and Ash's rule is to leave older pictures alone unless he says so. So what's under the other roofs and under Peace Park's sails is plain,
+  the two roofs in Yeronga's trees are a made-up green, and so are the toilets' walls and doors. If he's happy to use the older Street View (Yeronga and Peace Park are June 2022), they could be done properly.
+- **The pools** (`pool`): the ground can't be dug out, so the water's 7 cm over it and the concrete round it a step up, level all the way round. Each lane's line is let in between two strips of water, so nothing's lying on anything. Nothing stops you walking in: you paddle.
+- Two brown and grey boxes stay as they were, in Yeronga Memorial Park (-285, -1582) and by the pool's plant (-372, -1545): it isn't clear what they are.
+- **The echidna's round** by Mayne Estate went through where the notice board is, so it's moved 7 m west.
+- Tests: `tools/test-inverloch-moorooka-playgrounds.mjs` has the pools' sizes, that their water's level, over the ground and under the concrete, and the twelve boxes. `fights` finds nothing that flickers. 25,500 triangles in all, up from 19,700.
+
+## Inverloch: Rainbow Park's barbecue shed, its garden and the coloured fence (27 December 2026)
+
+Rod, with 43 photos: "Ramsey Blv, Rainbow Park, BBQ Shed to improve model". The town had a shelter there since the day before, from the few pictures of 14 December that had it in the distance: two small windows on the street, and no way in.
+It's `inverloch-bbq-shed.mjs` now, on Rod's list, and nothing of the old one is left in `inverloch-rainbow-park.mjs`.
+
+- **How it was measured.** 24 of the photos were solved together: where each was taken from, which way it faced, and the shed's own shape, with every point that shows up in two or more of them. The shed comes out 10.02 by 4.04 m, 2.5 m to the eaves, with its roof at 45
+  degrees and 4.77 m to the ridge, each good to about 5 cm. Its garden and paths are good to about 30 cm. Everything's written in the shed's own measure (`at(u, v)`: metres along it and out of its open side), and the state's aerial says where that sits.
+- **The shed**: one gated doorway and one long window on the street, no wall at all on the park's side, two bent steel frames, one long steel barbecue with two hotplates, three tables, a bench along the wall, terracotta tiles with cream diamonds let into them, a
+  little roof over the way in and a pergola of green pipe each side of it, with a rail that has a ring in each cross. In Rod's photos the tall leaf of the gate is shut. Here it's folded back on the wall inside, or nobody could walk in off the street.
+- **The street side**: the footpath runs 3 m further out than the map has it, so the map's was taken up (`clearings` with `roads: true`) and laid again, with the way in, the path round the shed's far end and the short cut to the crossing. The Wyeth-McNamara Park sign, timber
+  bollards, two hoops for bikes, the red brick edge, and the coloured fence down to the south, 19 panels of 2 m in the order the photos have them.
+- **The trees** (`open`) are ones you can see through: stems that fork, bent arms, and a bunch of leaves on each end. There's no dark lump in the middle, so they're fine to walk under. The big banksia by the corner, a smooth one by the path, the little ones in flower along the
+  wall, two bottlebrushes, five taller ones in the garden, and the two old gums out the front (`GUMS`).
+- **The playground moved.** Rod photographed it from beside the shed as well (`rainbow/10`, `11` and `13` to `15`). The gums, the net, the swings, the tower and the bark's corner, each seen from two spots, all come out 0.4 m east and 3.4 m north of where they stood, and the aerial agrees. So the whole lot went:
+  bark, play things, seats, bins, tables and cypresses. The seat by the road went 4.4 m.
+- **Who walks there**: `tools/walkers/own_paths.py` takes three of the map's lines out of `inverloch-walks.json` and puts in six along the paths laid here. Run it after `inverloch_walks.py`, which only knows the map's.
+- **All the places draw on one run of random numbers** (`rnd` in `inverloch-kit.mjs`), so taking the old shelter out moved the trees in every place after Rainbow Park a little, and two bunches of leaves a kilometre away landed in one spot. The last line of `inverloch-rainbow-park.mjs`
+  draws 502 more, which leaves nothing sharing a spot anywhere. The shed's own plants have a run of their own (`SEED`).
+- The whole list is 559,000 triangles, up 3,000, so its test's limit is 590,000 now. The shed, its garden and the fence are 8,800 of them, 7,600 on a phone.
+
+**Guesses.** Which plants they are and how many, the back of the coloured bins, what's between the shed and the car park, and the inside of the roof by the far end.
+**Left out:** the concrete power pole by the footpath, the parking bays along the street (it's grass here between the path and the kerb), and the people and cars in the photos.

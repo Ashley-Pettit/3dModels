@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where people walk on the footpaths we've laid ourselves, in place of the map's (town3d/inverloch-walks.json). Run it after inverloch_walks.py, which only knows the map's:
+"""Where people walk on the footpaths we've laid ourselves, in place of the map's (town3d/inverloch-walks.json). Run it after inverloch_walks.py, which only knows the map's, and before inverloch_steps.js:
 
     python3 tools/walkers/own_paths.py            # writes the file, and its ?v= in app.html
 

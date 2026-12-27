@@ -14,8 +14,8 @@ they follow the mapped footpaths (town.json), cut wherever one crosses a street,
     python3 tools/walkers/inverloch_walks.py /tmp/surfaces.json             # writes town3d/inverloch-walks.json
 
     node tools/walkers/arcade_line.mjs                                      # then the one through the arcade, which is under a roof
+    python3 tools/walkers/own_paths.py                                      # and the footpaths we've laid ourselves, in place of the map's
     node tools/walkers/inverloch_steps.js                                   # then how high the paving stands along them all
-    python3 tools/walkers/own_paths.py                                      # then the footpaths we've laid ourselves, in place of the map's
     node tools/walkers/inverloch_blocked.js                                 # and, on a new build, anything still in people's way
 
 Run them again after changing a footpath, a shopfront or a street, and raise its ?v= in app.html.

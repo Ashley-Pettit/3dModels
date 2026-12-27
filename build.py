@@ -122,8 +122,8 @@ a{{display:flex;justify-content:center;align-items:center;min-height:48px;border
 <main><img src="{q(image_here)}" alt="{q(alt)}"><div><h1>{q(title)}</h1><p>{q(desc)}</p><a id="go" href="{q(go + extra)}">{q(button)}</a></div></main>
 <script>
 var go = {json.dumps(go + extra) if fixed else json.dumps(go) + " + (location.search || " + json.dumps(extra) + ") + location.hash"};
-// (the site you came from, in a word, so Ash can see what's bringing people: usageFrom in app.html)
-var from = /[?&]fbclid=/.test(location.search) ? "facebook" : (/\\/\\/(?:[^\\/]*\\.)?(google|bing|duckduckgo|facebook|messenger|instagram|reddit|chatgpt|perplexity|claude|github)\\.[a-z.]+(?:[\\/:]|$)/i.exec(document.referrer) || [])[1];
+// (how you came, in a word, so Ash can see what's bringing people: usageFrom in app.html. The link's own ?via=, such as a poster's, or the site you were on)
+var from = (/[?&]via=([a-z]{{2,12}})(?![a-z])/i.exec(location.search) || [])[1] || (/[?&]fbclid=/.test(location.search) ? "facebook" : (/\\/\\/(?:[^\\/]*\\.)?(google|bing|duckduckgo|facebook|messenger|instagram|reddit|chatgpt|perplexity|claude|github)\\.[a-z.]+(?:[\\/:]|$)/i.exec(document.referrer) || [])[1]);
 if (from && !/[?&]via=/.test(go)) go = go.replace(/(#.*)?$/, function (h) {{ return (go.indexOf("?") < 0 ? "?" : "&") + "via=" + from.toLowerCase() + h; }});
 document.getElementById("go").href = go;
 if (!/bot|crawl|spider|preview|externalhit/i.test(navigator.userAgent)) setTimeout(function () {{ location.replace(go); }}, 150);
@@ -641,6 +641,9 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                 src, fp = Path(here) / "local" / slug / "front", Path(site) / prime["front"]; assert not fp.exists(), f"{prime['front']} is already a page"
                 fp.mkdir(); (fp / "index.html").write_text((src / "page.html").read_text(encoding="utf-8").replace("__COMMIT__", (revision or "dev")[:7]), encoding="utf-8")
                 for f in (src / "sign.webp", src / "moorooka-prime-poster.pdf", Path(here) / "moorooka-ai" / "assets" / "bricolage.woff2"): shutil.copy(f, fp)
+            # Inverloch has a poster, and no front page yet: its code opens the town itself (tools/front_poster.cjs). So the folder a front page would have has just the poster in it, to print
+            elif slug == "inv":
+                fp = Path(site) / "inverloch-prime"; fp.mkdir(); shutil.copy(Path(here) / "local" / slug / "front" / "inverloch-prime-poster.pdf", fp)
         print(f"Built {out}/index.html")
 # See the pipes (Ash, 2 December 2026: "For moorooka 3d I want to add an ar feature where I can use my camera to see where pipes are in
 # the real world", then "Add this to Logan"): ar/index.html at /moorooka/ar/ and /logan/ar/, opened from Explore Moorooka's What's here
