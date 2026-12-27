@@ -27,7 +27,7 @@ import * as police from "./inverloch-police.mjs?v=5";
 import * as beachBox from "./inverloch-beach-box.mjs?v=5";
 import * as tennis from "./inverloch-tennis.mjs?v=6";
 import * as rainbow from "./inverloch-rainbow-park.mjs?v=7";
-import * as point from "./inverloch-point.mjs?v=5";
+import * as point from "./inverloch-point.mjs?v=6";
 import * as cabins from "./inverloch-cabins.mjs?v=4";
 import * as theInlet from "./inverloch-the-inlet.mjs?v=5";
 import * as surfside from "./inverloch-surfside.mjs?v=4";
@@ -58,16 +58,17 @@ import * as cashinBush from "./inverloch-cashin-bush.mjs?v=1";   // (the big gum
 import * as lionsBbq from "./inverloch-lions-bbq.mjs?v=1";   // (the shelter in The Glade, and the young trees along the path)
 import * as infoShelter from "./inverloch-info-shelter.mjs?v=1";   // (by beach track 27, with the bush round it)
 import * as bbqShed from "./inverloch-bbq-shed.mjs?v=4";   // (in Rainbow Park, with its garden and the coloured fence)
-import * as mensShed from "./inverloch-mens-shed.mjs?v=3";   // (in the Recreation Reserve's corner, with its garage and yard)
+import * as mensShed from "./inverloch-mens-shed.mjs?v=4";   // (in the Recreation Reserve's corner, with its garage and yard)
 import * as reserveToilets from "./inverloch-reserve-toilets.mjs?v=1";   // (behind the footy club rooms, with the hedge along Bolding Place)
-import * as reserveWayIn from "./inverloch-reserve-way-in.mjs?v=2";   // (the ticket booth, and the reserve's edge up Sandy Mount Avenue and round the corner)
+import * as reserveWayIn from "./inverloch-reserve-way-in.mjs?v=3";   // (the ticket booth, and the reserve's edge up Sandy Mount Avenue and round the corner)
 import * as townhouses from "./inverloch-townhouses.mjs?v=1";   // (the six on the corner of Reilly Street and Bayview Avenue, with the footpaths round them)
 import * as reillyVerge from "./inverloch-reilly-verge.mjs?v=1";   // (the scout hall's corner across from them: the traffic island, the footpath and fence round it, and the grass and old trees down that side)
 import * as pensioners from "./inverloch-pensioners.mjs?v=1";   // (Pensioners Point: the cypresses, tables, bins and boards, the bays and the scrub. point, above, is the houses across the road)
 import * as anglingShore from "./inverloch-angling-shore.mjs?v=1";   // (the shore by the Angling Club: the path, the gravel car park, the bush, the two tracks and the beach)
 import * as oval from "./inverloch-oval.mjs?v=1";   // (the Recreation Reserve's: the fence round it with its boards, the nets behind the goals and the timekeepers' building)
+import * as bolding from "./inverloch-bolding-place.mjs?v=1";   // (the lane beside the reserve: its poles and signs, the corner across from the Men's Shed, and the power line down Sandy Mount Avenue)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
