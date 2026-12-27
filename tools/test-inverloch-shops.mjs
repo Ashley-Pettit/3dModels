@@ -69,7 +69,7 @@ test("a tap on each shop's window or name board opens its own card close by, and
 
 test("the yellow booking button is one tap to their website, with nothing else written on it, or says the number it rings", () => { const { P, root } = world(), book = n => { P.open(shop(n)); return root.kids[0].all("a").find(a => /booking in real life/.test(a.textContent)); };
   const mk = book("MK Thai"); assert.equal(mk.textContent.trim(), "Want to make a booking in real life?"); assert.equal(mk.href, shop("MK Thai").w); assert.equal(mk.target, "_blank");
-  const pz = book("Paradise Pizza"); assert.match(pz.textContent, /Call 03 5674 6995/); assert.equal(pz.href, "tel:+61356746995"); });
+  const gd = book("Gather & Devour"); assert.match(gd.textContent, /Call 03 7056 8431/); assert.equal(gd.href, "tel:+61370568431"); });
 
 test("The Local's yellow button says Order a coffee in real life, word for word, and is one tap to its website", () => { const { P, root } = world(); P.open(shop("The Local")); const Y = root.kids[0].all("a").filter(a => a.className === "book"); assert.equal(Y.length, 1);
   assert.equal(Y[0].textContent, "Order a coffee in real life"); assert.equal(Y[0].href, "https://www.thelocalcafe.com.au/"); assert.equal(Y[0].target, "_blank"); assert.equal(Y[0].rel, "noopener"); });

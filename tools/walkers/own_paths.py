@@ -22,7 +22,7 @@ Ramsey Boulevard's bush (more again; town3d/inverloch-ramsey-tracks.mjs): the sh
 the old path behind the dunes. A stub of a path out to the road by Hillside Avenue, which isn't there, goes.
 
 The Esplanade Hotel (his photos of 14 December; town3d/inverloch-espy.mjs): its wall on Ramsey Boulevard stands up to 1.6 m further out than the map has it, so every loop the map's lines made there ran
-through the wall, the garden bed or a column. PUB goes: one way along between the wall and the bed from the pizza shop (PIZZA), two under the balcony, and on by the front door as it was from PORCH.
+through the wall, the garden bed or a column. PUB goes: one way along between the wall and the bed from the fried chicken shop (CHICKEN), two under the balcony, and on by the front door as it was from PORCH.
 """
 import hashlib
 import json
@@ -82,12 +82,12 @@ TRACKS = [
 ]
 PIES = (-165.5, -338.4)                                                                                                           # between the pie shop and the table by its garden bed
 BECKETT = [[PIES], [PIES, (-163.1, -337.8), (-158.8, -337.3), (-155.7, -337.7), (-153.6, -337.4), (-150.8, -336.8), (-141.6, -336.8)]]
-PIZZA, BALCONY, FRONT, PORCH = (-90.0, -297.2), (-78.4, -315.9), (-80.6, -329.9), (-83.2, -330.2)
-PUB = [(PIZZA, (-88.4, -300.8)), ((-88.4, -300.8), (-85.6, -304.4)), ((-85.6, -304.4), (-83.6, -308.4)), ((-83.6, -308.4), (-80.0, -312.0)), ((-80.0, -312.0), (-78.4, -316.0)), ((-78.4, -316.0), (-75.6, -319.2)),
+CHICKEN, BALCONY, FRONT, PORCH = (-94.8, -290.0), (-78.4, -315.9), (-80.6, -329.9), (-83.2, -330.2)
+PUB = [(CHICKEN, (-91.6, -294.4)), ((-91.6, -294.4), (-90.0, -297.2)), ((-90.0, -297.2), (-88.4, -300.8)), ((-88.4, -300.8), (-85.6, -304.4)), ((-85.6, -304.4), (-83.6, -308.4)), ((-83.6, -308.4), (-80.0, -312.0)), ((-80.0, -312.0), (-78.4, -316.0)), ((-78.4, -316.0), (-75.6, -319.2)),
        ((-75.6, -319.2), (-72.4, -323.2)), ((-75.6, -319.2), (-74.8, -323.2)), ((-72.4, -323.2), (-74.8, -323.2)), ((-72.4, -323.2), (-71.6, -327.2)), ((-71.6, -327.2), (-73.6, -328.8)), ((-73.6, -328.8), (-76.0, -328.4)),
        ((-74.8, -323.2), (-76.0, -328.4)), ((-76.0, -328.4), (-79.2, -331.6)), ((-73.6, -328.8), (-79.2, -331.6)), ((-79.2, -331.6), (-82.0, -332.4)), ((-82.0, -332.4), (-138.8, -336.4))]
 ESPY = [
-    [PIZZA, (-89.4, -299.3), (-86.3, -304.0), (-82.6, -309.9), BALCONY],
+    [CHICKEN, (-95.3, -291.1), (-94.7, -292.6), (-92.4, -296.1), (-89.4, -299.3), (-86.3, -304.0), (-82.6, -309.9), BALCONY],
     [BALCONY, (-75.5, -320.3), (-73.4, -323.5), (-73.7, -326.4), (-74.5, -328.0), (-76.3, -329.3), FRONT],                 # beside the wall
     [BALCONY, (-75.4, -318.4), (-72.6, -322.3), (-72.7, -326.7), (-73.7, -329.1), (-75.3, -330.5), (-78.1, -330.9), FRONT],  # and by the columns
     [FRONT, PORCH],                                                                                                               # (and what comes after it, as it was)

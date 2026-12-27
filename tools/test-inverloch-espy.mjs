@@ -24,12 +24,12 @@ test("it's as big as the photos have it: gutters 5.9 m up, a ridge at 9.9, dorme
     assert.ok(Math.abs(top(([u, o]) => u > -8 && u < 32 && o > 1.1 && o < 1.4) - 5.95) < .12); const dorm = P.filter(([u, o]) => { const [t, q] = tq(u, o); return t > 5.9 && t < 17 && q < -.5 && q > -.7; }); assert.ok(Math.abs(Math.max(...dorm.map(p => p[2])) - 7.78) < .1);
     assert.ok(P.some(([u, o, h]) => Math.abs(o - 4.4) < .06 && u > 28.5 && u < 33.6 && h > 3.9 && h < 4.4), "the balcony's wall"); } });
 
-test("the front runs on to the bottle shop's drive, its end wall's under the roof, and the pizza shop's front is past its last corner", () => {
+test("the front runs on to the bottle shop's drive, its end wall's under the roof, and the shop next door starts at its last corner", () => {
   const S = PLACES.shop, corner = at(WEST), end = S.END ? S.END.at(0) : [-114.45, -332.28]; assert.ok(Math.hypot(corner[0] - end[0], corner[1] - end[1]) < .45, `${say(corner)} and ${say(end)}`);  // (the front stands .4 m out from the model's own wall, which that one's on: a piece round the corner closes it)
-  const p = side(END), R = PLACES.ramsey.at(0, .24); assert.ok(Math.hypot(p[0] - R[0], p[1] - R[1]) < 1.1, `${say(p)} and ${say(R)}`); assert.ok(H.wide(CORNER) === CORNER && Math.abs(H.wide(0) - WEST) < 1e-9);
+  const p = side(END), R = PLACES.ramsey.at(0, .24); assert.ok(Math.hypot(p[0] - R[0], p[1] - R[1]) < 1.1, `${say(p)} and ${say(R)}`); { const [t] = tq(...uo(...R)); assert.ok(END - t > .005 && END - t < .06, `you can see in between them: ${(t - END).toFixed(3)} m`); } assert.ok(H.wide(CORNER) === CORNER && Math.abs(H.wide(0) - WEST) < 1e-9);
   for (const { land } of ALONE) { const B = land(...at(DOOR, .8)) + .52, s = land(...S.at(0, .5)) + .3; assert.ok(Math.abs(B - s) < .5); } });
 
-test("you can walk past the front door, round the corner under the balcony, down to the sports bar and on to the pizza shop", () => {
+test("you can walk past the front door, round the corner under the balcony, down to the sports bar and on to the shops", () => {
   const WAYS = { "past the front door": [at(-4, 1.25), at(CORNER - 4, 1.25)], "round the corner": [at(28, 1.6), at(33, 1.7), at(35.4, -.6), side(1, 1.5), side(9, 1.3)], "by the columns": [at(29.5, 1.8), at(33.4, 2.75), at(36.5, -.7), side(1.2, 2.6), side(9, 1.6)], "past the garden bed": [side(9, 1.2), side(25, 1.2), side(32, 1.2)],
     "in at the sports bar": [side(26.9, 1.2), side(26.9, -.25)], "through the porch": [at(DOOR - 2.6, 1.2), at(DOOR + 2.6, 1.2)], "up to the front door": [at(DOOR, 1.2), at(DOOR, .45)], "out to the road at the corner": [at(34.8, 2.4), at(34.8, 4.7)] };
   for (const { small, room } of BOTH) { for (const [n, l] of Object.entries(WAYS)) { const [r, p] = least(room, l); assert.ok(r > .4, `${n}: ${r.toFixed(2)} m at ${say(uo(...p))}${on(small)}`); }
