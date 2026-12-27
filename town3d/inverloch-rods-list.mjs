@@ -13,7 +13,7 @@ import * as cfa from "./inverloch-cfa.mjs?v=12";
 import * as arcade from "./inverloch-arcade-front.mjs?v=8";
 import * as netball from "./inverloch-netball.mjs?v=8";
 import * as shop from "./inverloch-bottle-shop.mjs?v=8";
-import * as skate from "./inverloch-skate-corner.mjs?v=5";
+import * as skate from "./inverloch-skate-corner.mjs?v=6";
 import * as ramsey from "./inverloch-ramsey.mjs?v=3";
 import * as childcare from "./inverloch-childcare.mjs?v=6";
 import * as almare from "./inverloch-almare.mjs?v=6";
@@ -39,8 +39,8 @@ import * as prime from "./inverloch-prime-signs.mjs?v=17";   // (the boards of t
 import * as corner from "./inverloch-corner-store.mjs?v=2";
 import * as angling from "./inverloch-angling-club.mjs?v=3";
 import * as lucky from "./inverloch-lucky13.mjs?v=3";
-import * as hub from "./inverloch-hub.mjs?v=3";
-import * as hubInside from "./inverloch-hub-inside.mjs?v=1";
+import * as hub from "./inverloch-hub.mjs?v=4";
+import * as hubInside from "./inverloch-hub-inside.mjs?v=2";
 import * as motel from "./inverloch-motel.mjs?v=2";
 import * as reilly from "./inverloch-reilly.mjs?v=3";
 import * as laAuto from "./inverloch-la-auto.mjs?v=1";
@@ -75,8 +75,9 @@ import * as beckettBack from "./inverloch-beckett-back.mjs?v=1";   // (behind th
 import * as shoreTrack from "./inverloch-shore-track.mjs?v=1";   // (the track along the water behind the Bowls Club: the bush and the sand beside it)
 import * as bpCorner from "./inverloch-bp-corner.mjs?v=1";   // (in front of the BP: the traffic island and its signs, the green sign and the light on the corner, and the white house next door)
 import * as surfShore from "./inverloch-surf-shore.mjs?v=1";   // (the beach past the wire fence by the surf club's tables: the scrub along the old bank, what's on the sand, and the marker by the rescue trailer)
+import * as scottArcade from "./inverloch-scott-arcade.mjs?v=1";   // (the arcade at 7 A'Beckett Street, between the pie shop and Alex Scott and Staff, out to the car park, with the hair studio at the back)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);

@@ -9792,95 +9792,9 @@ const handle = async (m, post) => {
         const R2 = wallAt([46.76, -3.63, 45.66, 3.57, -0.989, -0.146]);
         for (let k = 0; k < 5; k++) { const s = 4.3 + k * 0.58; R2.box(0x2f5f45, s, s + 0.46, 2.45, 2.9, 0.22, 0.04); }
         done(sp, { roughness: .8 }); }
-      // ---- 7 A'Beckett: the arcade between Paul the Pieman and Alex Scott and Staff (Ash's photos of the front, inside and the back,
-      // 19 December 2026; Street View for where it is only). About 3.6 m wide and 33 m deep, from A'Beckett Street through to the car
-      // park behind: brick paving, red steel portal frames under a pitched roof with a clear skylight along the ridge, cream block on the
-      // bakery's side hung with the agency's red-framed listings, the agency's own windows of listings on the other, two timber tables
-      // and benches at the front, its red A-frame board out on the footpath. Out the back, a red-trimmed gable, Chop's white hair studio
-      // with its blue sign and pointed window, a row of wheelie bins and a timber bench, and the gallery's sign on the grey block next
-      // door. Its walls are the two buildings' outlines (INV_TOWN.b, pulled apart to leave the way through); the frame spacing, heights
-      // and roof pitch are estimated from the photos
-      { const ar = bag(), ar2 = bag(), O = [28.4, 49.985], DX = -0.144, DZ = 0.9896, EX = 0.9896, EZ = 0.144, RY = Math.atan2(DX, DZ), RW = 1.78, LEN = 33.3, F0 = 0;  // (F0: it starts at the shopfronts, so the footpath is clear: Ash, 19 December 2026)
-        const P = (u, w) => [O[0] + EX * u + DX * w, O[1] + EZ * u + DZ * w];
-        const box = (col, u, y, w, sx, sy, sz, rz = 0) => { const [x, z] = P(u, w); put(ar, new THREE.BoxGeometry(sx, sy, sz), col, rz ? mtx(x, G0 + y, z, RY).multiply(new THREE.Matrix4().makeRotationZ(rz)) : mtx(x, G0 + y, z, RY)); };
-        const RED = 0xa8233a, EAVE = 3.1, RIDGE = 4.75, SP = RW - 0.12, SLOPE = Math.atan2(RIDGE - EAVE, SP), SL = Math.hypot(RIDGE - EAVE, SP);
-        // the paving, from the footpath's edge to the car park
-        box(0xa65d48, 0, 0.05, (F0 + LEN + 0.2) / 2, RW * 2 + 0.04, 0.1, LEN - F0 + 0.2);
-        // the frames: a post each side, rafters up to the ridge
-        const frames = []; for (let w = F0 + 0.15; w <= LEN - 0.1; w += 3.3) frames.push(w); if (LEN - 0.15 - frames[frames.length - 1] > 1) frames.push(LEN - 0.15);
-        for (const w of frames) { for (const s of [-1, 1]) { box(RED, s * SP, EAVE / 2, w, 0.14, EAVE, 0.14);
-            const f = 0.5, u = s * SP * (1 - f), y = EAVE + (RIDGE - EAVE) * f; box(RED, u, y, w, SL + 0.1, 0.16, 0.12, s > 0 ? -SLOPE : SLOPE); }
-          box(RED, 0, EAVE - 0.05, w, SP * 2, 0.1, 0.1); }
-        frames.forEach((w, i) => { if (i % 2) { const [x, z] = P(0, w); lights(x, G0 + EAVE + 0.5, z); } });
-        box(RED, 0, RIDGE + 0.02, (F0 + LEN) / 2, 0.14, 0.14, LEN - F0);  // the ridge
-        for (const s of [-1, 1]) box(RED, s * SP, EAVE + 0.02, (F0 + LEN) / 2, 0.16, 0.16, LEN - F0);  // the eaves
-        // the roof: corrugated iron down low, the skylight along the top, glazing bars across it
-        for (const s of [-1, 1]) { const at = f => [s * SP * (1 - f), EAVE + (RIDGE - EAVE) * f], rz = s > 0 ? -SLOPE : SLOPE, up = 0.1, nU = s * Math.sin(SLOPE) * up, nY = Math.cos(SLOPE) * up;
-          { const [u, y] = at(0.27); box(0xaeb4b8, u + nU, y + nY, (F0 + LEN) / 2, SL * 0.56, 0.03, LEN - F0, rz); }
-          { const [u, y] = at(0.77); box(0xf4f9fb, u + nU, y + nY, (F0 + LEN) / 2, SL * 0.46, 0.03, LEN - F0, rz); }
-          { const [u, y] = at(0.27); box(0xd9dcdc, u + nU * 0.4, y + nY * 0.4, (F0 + LEN) / 2, SL * 0.54, 0.02, LEN - F0 - 0.1, rz); }  // (the iron's paler underside, seen from the walkway)
-          { const [u, y] = at(0.77); box(0xffffff, u + nU * 0.4, y + nY * 0.4, (F0 + LEN) / 2, SL * 0.44, 0.02, LEN - F0 - 0.1, rz); }
-          for (let w = F0 + 0.15 + 0.825; w < LEN; w += 0.825) { const [u, y] = at(0.77); box(0xf2f2ee, u + nU * 1.4, y + nY * 1.4, w, SL * 0.46, 0.03, 0.04, rz); } }
-        // a gable at each end: red trim round a glazed triangle
-        const gableEnd = w => { const sh = new THREE.Shape([new THREE.Vector2(-SP, 0), new THREE.Vector2(SP, 0), new THREE.Vector2(0, RIDGE - EAVE)]);
-          const tri = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }); tri.translate(0, 0, -0.02); const [x, z] = P(0, w); put(ar, tri, 0xd5e2e7, mtx(x, G0 + EAVE, z, RY));
-          for (let k = -2; k <= 2; k++) if (k) { const u = k * SP / 3, h = (RIDGE - EAVE) * (1 - Math.abs(u) / SP); box(0xf2f2ee, u, EAVE + h / 2, w, 0.04, h, 0.07); } };
-        gableEnd(F0 + 0.15); gableEnd(LEN - 0.15);
-        // the bakery's side: red brick at the street, then cream block, hung with the agency's listings in red frames
-        box(0x9b4a37, RW - 0.03, 1.55, F0 / 2 + 1.5, 0.06, 3.1, 3 - F0);
-        box(0xe7e1d1, RW - 0.03, 1.55, (3 + LEN) / 2, 0.06, 3.1, LEN - 3);
-        for (let w = 0.6; w < LEN - 0.5; w += 0.6) box(0xd5cfbf, RW - 0.07, 1.55, w, 0.02, 3.1, 0.02);  // (the block joints)
-        for (let y = 0.2; y < 3.1; y += 0.2) box(0xd5cfbf, RW - 0.07, y, (3 + LEN) / 2, 0.02, 0.02, LEN - 3);
-        // the agency's side: white render, its windows of listings first, then the other shops' windows and doors
-        box(0xeeebe4, -RW + 0.03, 1.55, (F0 + LEN) / 2, 0.06, 3.1, LEN - F0);
-        for (const [w0, w1] of [[0.4, 3.6], [4.0, 7.6], [15.5, 18.6], [22.5, 25.6], [28.6, 31.4]]) { box(0x2c3843, -RW + 0.07, 1.45, (w0 + w1) / 2, 0.04, 1.9, w1 - w0); box(0xe4e0d8, -RW + 0.1, 0.25, (w0 + w1) / 2, 0.1, 0.5, w1 - w0 + 0.1); }
-        for (const w of [8.3, 19.2, 26.2]) { box(0x3b4650, -RW + 0.07, 1.1, w, 0.04, 2.15, 0.95); box(0xb9bec2, -RW + 0.1, 1.1, w - 0.47, 0.05, 2.2, 0.05); box(0xb9bec2, -RW + 0.1, 1.1, w + 0.47, 0.05, 2.2, 0.05); }
-        // (no soffit shelf along this side: seen from under it, it was a dark slab across the arcade. Ash, 20 December 2026: "Remove this beam")
-        // out the back: Chop's white front on the agency's building (the bakery's grey block, and the paling fence the gallery's board hangs on, are in inverloch-beckett-back.mjs)
-        const B = (u0, u1, y0, y1, col, out = 0.03, d = 0.06) => box(col, (u0 + u1) / 2, (y0 + y1) / 2, LEN + out + d / 2, u1 - u0, y1 - y0, d);
-        B(-7.6, -RW, 0, 3.9, 0xf1f0ea, -0.1, 0.4); B(-6.1, -3.0, 2.7, 3.35, 0x2b5ea8, 0.3, 0.04);
-        B(-5.2, -3.9, 0.5, 1.9, 0x24303a, 0.3, 0.03);
-        { const sh = new THREE.Shape([new THREE.Vector2(-0.85, 0), new THREE.Vector2(0.85, 0), new THREE.Vector2(0, 0.75)]), tri = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }); const [x, z] = P(-4.55, LEN + 0.315); put(ar, tri, 0x24303a, mtx(x, G0 + 1.9, z, RY)); }
-        // the bins in a row in front of Chop, a timber bench behind them
-        box(0x8a6a48, -5.0, 0.45, LEN + 0.58, 3.9, 0.08, 0.45); for (const u of [-6.8, -3.2]) box(0x6b5236, u, 0.22, LEN + 0.58, 0.08, 0.44, 0.4);
-        [0xe2b82a, 0xc0392f, 0xe2b82a, 0xe2b82a, 0xc0392f].forEach((lid, i) => { const u = -6.6 + i * 0.75; box(0x2f5b3b, u, 0.5, LEN + 1.3, 0.58, 1.0, 0.7); box(lid, u, 1.03, LEN + 1.27, 0.62, 0.06, 0.76); });
-        // two timber tables with their benches inside the front, and the agency's A-frame just inside the way in (off the footpath)
-        for (const w of [1.3, 3.8]) { box(0x9a9186, 0.75, 0.76, w, 0.72, 0.05, 1.8); for (const s of [-1, 1]) { box(0x9a9186, 0.75 + s * 0.6, 0.45, w, 0.3, 0.04, 1.8); box(0x1e1f21, 0.75 + s * 0.6, 0.22, w - 0.75, 0.05, 0.44, 0.05); box(0x1e1f21, 0.75 + s * 0.6, 0.22, w + 0.75, 0.05, 0.44, 0.05); }
-          for (const e of [-0.75, 0.75]) box(0x1e1f21, 0.75, 0.37, w + e, 0.6, 0.74, 0.05); }
-        done(ar, { roughness: .8 });
-        // the pictures: listings in the windows and on the wall, the agency's boards, Chop's sign, the gallery's sign
-        const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512; const g = cv.getContext("2d", window.anOnce);
-        const house = (x, y, w, h, k) => { g.fillStyle = ["#9cc7e6", "#a9d0ea", "#8fbde0"][k % 3]; g.fillRect(x, y, w, h); g.fillStyle = "#7fae62"; g.fillRect(x, y + h * 0.66, w, h * 0.34);
-          g.fillStyle = ["#eceae4", "#d9d2c3", "#c9b9a0"][k % 3]; g.fillRect(x + w * 0.2, y + h * 0.4, w * 0.6, h * 0.32); g.fillStyle = ["#7b5a44", "#4a4f55", "#a0522d"][k % 3];
-          g.beginPath(); g.moveTo(x + w * 0.14, y + h * 0.42); g.lineTo(x + w * 0.5, y + h * 0.18); g.lineTo(x + w * 0.86, y + h * 0.42); g.fill(); };
-        const card = (x, y, w, h, k) => { g.fillStyle = "#ffffff"; g.fillRect(x, y, w, h); g.fillStyle = "#c8102e"; g.fillRect(x, y, w, h * 0.12); house(x + 3, y + h * 0.15, w - 6, h * 0.5, k);
-          g.fillStyle = "#b9bec2"; for (let r = 0; r < 3; r++) g.fillRect(x + 4, y + h * 0.7 + r * h * 0.08, (w - 8) * (1 - r * 0.2), 2); };
-        // 0..512 wide, 0..512 tall: a window of listings
-        g.fillStyle = "#1d252c"; g.fillRect(0, 0, 512, 512); g.fillStyle = "#c8102e"; g.fillRect(0, 0, 512, 52); g.fillStyle = "#ffffff"; g.font = "800 30px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("ALEX SCOTT and STAFF   5674 1111", 256, 27);
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) card(14 + c * 99, 70 + r * 140, 88, 126, r * 5 + c);
-        // 512..768: a red-framed listing on the wall
-        g.fillStyle = "#c8102e"; g.fillRect(512, 0, 256, 512); g.fillStyle = "#ffffff"; g.fillRect(526, 14, 228, 484); g.fillStyle = "#c8102e"; g.fillRect(526, 14, 228, 64);
-        g.fillStyle = "#ffffff"; g.font = "800 34px Arial"; g.fillText("FOR SALE", 640, 47); house(536, 92, 208, 170, 1); house(536, 270, 100, 90, 2); house(644, 270, 100, 90, 0);
-        g.fillStyle = "#2b2e31"; for (let r = 0; r < 6; r++) g.fillRect(540, 380 + r * 16, 200 - (r % 3) * 40, 6); g.fillStyle = "#c8102e"; g.font = "800 22px Arial"; g.fillText("5674 1111", 640, 482);
-        // 768..1024, top half: Chop's sign; bottom half: the gallery's
-        g.fillStyle = "#2b5ea8"; g.fillRect(768, 0, 256, 128); g.fillStyle = "#ffffff"; g.font = "700 22px Arial"; g.fillText("HAIR STUDIO", 896, 28); g.font = "italic 800 52px Georgia, serif"; g.fillText("Chop", 896, 72); g.font = "600 18px Arial"; g.fillText("03 5674 1911", 896, 112);
-        g.fillStyle = "#1c1d20"; g.fillRect(768, 128, 256, 384); g.fillStyle = "#e9e3d6"; g.font = "600 26px Georgia, serif"; ["Fiona", "Kennedy"].forEach((t, i) => g.fillText(t, 896, 180 + i * 34));
-        g.font = "600 18px Arial"; g.fillText("ART STUDIO", 896, 262); g.fillText("GALLERY", 896, 288); g.fillStyle = "#b8442f"; g.fillRect(820, 320, 152, 150); g.fillStyle = "#e0b04a"; g.beginPath(); g.arc(896, 395, 46, 0, 7); g.fill();
-        const tex = new THREE.CanvasTexture(cv); if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .6 });
-        const pic = (u, y, w, pw, ph, face, [u0, u1, v0, v1]) => { const geo = new THREE.PlaneGeometry(pw, ph), uv = geo.attributes.uv;
-          for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? u1 : u0, uv.getY(i) ? v1 : v0);
-          const m = new THREE.Mesh(geo, mat), [x, z] = P(u, w); m.position.set(x, G0 + y, z); m.rotation.y = RY + face; TG.add(m); };
-        const WIN = [0, 0.5, 0, 1], LIST = [0.5, 0.75, 0, 1], CHOP = [0.75, 1, 0.75, 1], GAL = [0.75, 1, 0, 0.75];
-        for (const [w0, w1] of [[0.4, 3.6], [4.0, 7.6]]) pic(-RW + 0.115, 1.45, (w0 + w1) / 2, w1 - w0 - 0.1, 1.85, Math.PI / 2, WIN);
-        for (let w = 4.2; w < LEN - 2; w += 2.6) pic(RW - 0.1, 1.55, w, 0.95, 1.9, -Math.PI / 2, LIST);
-        pic(-4.55, 3.03, LEN + 0.36, 3.0, 0.62, 0, CHOP);
-        const GU = 2.73, GW = LEN + 2.77;  // (the gallery's board, on the front of the bakery's paling fence)
-        { const [x, z] = P(GU, GW); put(ar2, new THREE.BoxGeometry(1.0, 1.5, 0.08), 0x1c1d20, mtx(x, G0 + 1.4, z, RY)); }
-        pic(GU, 1.4, GW + 0.05, 0.94, 1.42, 0, GAL);
-        // the A-frame: two red boards leant together, the listing picture on each face
-        { const [x, z] = P(-1.15, 0.7); for (const s of [-1, 1]) { const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.03), new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: .6 }));
-            m2.position.set(x + DX * s * 0.14, G0 + 0.46, z + DZ * s * 0.14); m2.rotation.order = "YXZ"; m2.rotation.y = RY; m2.rotation.x = -s * 0.2; TG.add(m2); } }
-        done(ar2, { roughness: .8 }); }
+      // ---- 7 A'Beckett: the arcade between Paul the Pieman and Alex Scott and Staff, and the hair studio behind it, are in town3d/inverloch-scott-arcade.mjs since 28 December 2026, off the
+      // photos Rod took in it. (It was drawn here, from Ash's, with a solid roof and a bare wall.) These are its lights at night
+      for (let w = 3.45; w < 33; w += 6.6) lights(28.4 - 0.144 * w, G0 + 3.6, 49.985 + 0.9896 * w);
       // the Rotary clock on its garden bed at the corner of A'Beckett and Reilly, library side; it reads from both sides (north-west and south-east). Explore starts in front of it.
       { const fx = Math.sin(D.c[2] + 0.4), fz = Math.cos(D.c[2] + 0.4), s = toW(D.c[0] + fx * 13, G0 + 4.2, D.c[1] + fz * 13), l = toW(D.c[0], G0 + 4.8, D.c[1]).sub(s);
         W.invSpot = { pos: [s.x, s.y, s.z], yaw: Math.atan2(-l.x, -l.z), pitch: Math.atan2(l.y, Math.hypot(l.x, l.z)) }; }
@@ -21161,7 +21075,7 @@ const handle = async (m, post) => {
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
-    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
+    const skating = inv ? import(new URL("inverloch-skate-park.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the skate park could not be loaded", error); return null; }) : null;
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
@@ -21176,7 +21090,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=94", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=95", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
