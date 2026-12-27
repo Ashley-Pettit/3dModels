@@ -9351,3 +9351,16 @@ The third lot of going back through Rod's photos. He took thirteen in the arcade
 About 2,700 triangles, 2,470 on a phone. Test: `tools/test-inverloch-scott-arcade.mjs`.
 
 **Left out:** the artist's painting on the gallery's board (it has a few flowers of our own), phone numbers, web addresses, badges, and any house that's really for sale: the listings are made up.
+
+## Pipes in Layers, and For sale on its own button (Inverloch and Moorooka, 28 December 2026)
+
+Ash: "Put the pipes menu into layers, then take out for sale and put that where pipes was". So the top row's `#bsSvcBtn` (key 9) is **For sale** in a town with homes for sale, and what Pipes had is under its own
+heading in Layers.
+
+- **For sale is a switch, not a menu.** One press takes you up to Sky view with the pins on, the next turns them off. Back on foot with them still on, a press takes you up to them. It's `T.sales.layer`, as the line in
+  Layers was, so nothing's fetched for it. The word shows on a computer and the sign alone on a phone, as Pipes' did. In `townServices` (`app.html`): `sale`, `SALE_ICON`, `saleUi`; the words are `SVC_WORDS`' `sale`.
+- **Layers** gets `pipesIn`, and no `btn`: `pipesHtml` in `logan/services/services.mjs` for Inverloch, `PIPES_IN` in `moorooka/council/council.mjs` for Moorooka. Its button lights for the pipes too.
+- **Logan keeps Pipes**: it has nothing for sale. So does a town whose list of homes couldn't be fetched.
+- Inverloch Prime's tour of the buttons (`steps` in `inverloch-prime-menu.mjs`) says For sale where it said Pipes.
+
+Test: `tools/test-inverloch-for-sale-button.mjs`.

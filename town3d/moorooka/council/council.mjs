@@ -429,8 +429,9 @@ export async function create(ctx) {
   const legendDraw = () => { const rows = W?.legend || []; legendBox.hidden = !rows.length || info; const html = rows.map(([n, c]) => li(c, n)).join(""); if (legendBox.innerHTML !== html) legendBox.innerHTML = html; };
   // Layers and Pipes (Ash, 12 December 2026, after Logan's: "do apply the same in all towns making the necessary adjustments to make it suit
   // the local town"): with ctx.layers the one list is drawn as two, Pipes (the stormwater, sewer and water, on the Services button) and
-  // Layers (the flood, the property, and the rest, on the Layers button), as Logan's are. view() says which
-  const LAYERED = !!ctx.layers, PIPED = new Set(["storm", "sewer", "water"]), PROPERTY = new Set(["lots", "zone", "char"]); let only = null;
+  // Layers (the flood, the property, and the rest, on the Layers button), as Logan's are. view() says which.
+  // With homes for sale in town the pipes are in Layers as well, and For sale has the button Pipes had (ctx.pipesIn, with no ctx.btn: 28 December 2026, as in services.mjs)
+  const LAYERED = !!ctx.layers, PIPES_IN = !!ctx.pipesIn, PIPED = new Set(["storm", "sewer", "water"]), PROPERTY = new Set(["lots", "zone", "char"]); let only = null;
   const sec = t => `<p class="bs-eo-hd">${esc(t)}</p>`;
   const item = L => { const s = index.sources[asAt[L.id]], busy = on.has(L.id) && pending(L.id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(L.id)}" data-svc="${L.id}"${busy ? ' class="busy" aria-busy="true"' : ""}><i style="background:${L.colour}"></i>${esc(L.name)}<small>${esc(L.what)}.${s?.asAt ? " As at " + esc(date(s.asAt)) + "." : ""}</small></button>`; };
   const floodItem = fl => `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods and the 1 in 100 year and others, from our own simulation" + (ctx.floodLayers ? ", and the City Plan's flood overlays" : "")}</small></button>`;
@@ -441,7 +442,7 @@ export async function create(ctx) {
   const moreItems = head => (ctx.more || []).filter(q => q.head === head).map(q => `<button type="button" role="menuitemcheckbox" aria-checked="${!!q.on()}" data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join(""), moreHeads = () => [...new Set((ctx.more || []).map(q => q.head).filter(Boolean))].map(h => sec(h) + moreItems(h)).join("");
   const draw = () => { const fl = flood?.state?.() || "";
     if (LAYERED) { list.innerHTML = only === "layers"
-        ? (flood ? floodItem(fl) : "") + moreHeads() + sec("Property") + moreItems() + shown.filter(L => PROPERTY.has(L.id)).map(item).join("") + spotItem()
+        ? (flood ? floodItem(fl) : "") + moreHeads() + (PIPES_IN ? sec("Pipes") + shown.filter(L => PIPED.has(L.id)).map(item).join("") + arItem : "") + sec("Property") + moreItems() + shown.filter(L => PROPERTY.has(L.id)).map(item).join("") + spotItem()
           + sec("Around town") + shown.filter(L => !PIPED.has(L.id) && !PROPERTY.has(L.id)).map(item).join("")
         : arItem + sec("Pipes") + shown.filter(L => PIPED.has(L.id)).map(item).join("") + spotItem();
       filled = ""; fill(); return; }
@@ -460,9 +461,9 @@ export async function create(ctx) {
     if (note) note.textContent = (on.has("sewer") || on.has("water") ? "A guide only, from Brisbane City Council and Urban Utilities open data. Never dig or design from this: use Before You Dig Australia. Not endorsed by either."
       : "A guide only, from Brisbane City Council open data. Never dig or design from this: use Before You Dig Australia and the City Plan. Not endorsed by Brisbane City Council.")
       + (on.has("towers") ? " Phone towers: based on Australian Communications and Media Authority information." : ""); card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
-    legendDraw(); ctx.btn.setAttribute("aria-pressed", String(LAYERED ? [...on].some(id => PIPED.has(id)) : [...on].some(id => !FLOODS.has(id)) || info || !!ctx.more?.some(q => q.on())));  // (the flood layers press Flood)
+    legendDraw(); ctx.btn?.setAttribute("aria-pressed", String(LAYERED ? [...on].some(id => PIPED.has(id)) : [...on].some(id => !FLOODS.has(id)) || info || !!ctx.more?.some(q => q.on())));  // (the flood layers press Flood)
     // (Layers: pressed for anything of its own that's on, the flood and its overlays included)
-    if (LAYERED && ctx.eoBtn) ctx.eoBtn.setAttribute("aria-pressed", String([...on].some(id => !PIPED.has(id)) || info || !!flood?.state?.() || !!ctx.more?.some(q => q.on()))); };
+    if (LAYERED && ctx.eoBtn) ctx.eoBtn.setAttribute("aria-pressed", String([...on].some(id => PIPES_IN || !PIPED.has(id)) || info || !!flood?.state?.() || !!ctx.more?.some(q => q.on()))); };
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; }
     // (on a phone, turning one on closes the list so its pins can be seen)
     const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { mq.toggle(); draw(); showCard(); if (ctx.touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
