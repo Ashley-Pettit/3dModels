@@ -5106,7 +5106,7 @@ What was wrong, and what it is now:
   `town.json` (building 16; `INV_TOWN` too) and the yard drawn: iron fence, bins, tables, an umbrella. The model knows that building by its middle, which moved (`apply_corner_middle`).
 - **Colours:** Stockdale & Leggo's red band along the verandah, with its name on the black one round the corner and a plain black parapet above; the brick a darker red; brown paving under the
   verandah; bark, shrubs and tussocks where there was lawn; a coast banksia on the point.
-- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. Its own pictures from 2025 are from before The Nest was built, so how the bays meet its front is a guess.
+- **In front of The Nest and the surf shop** it's angle parking, not lawn and square bays. (Since 27 December 2026 there's a loading zone outside the bakery's half of The Nest: "The Nest's front", at the end.)
 - **The Local's wall** has a wave of our own on it. The real one is an artist's, so it isn't copied.
 - **Not checked:** the backs of the shops, how high anything is beyond comparing it with a person or a door, and the exact line of the kerbs.
 
@@ -5147,15 +5147,15 @@ Ash: "Look for shops on william street and draw them more accurately in inverloc
   [surf shop and 8 to 10](https://www.google.com/maps/@?api=1&map_action=pano&pano=essudwRUqwUemjMvLS87dQ&heading=270) · [12](https://www.google.com/maps/@?api=1&map_action=pano&pano=XpFOMAd6CcKp898ewjqpYg&heading=75) ·
   [cafe](https://www.google.com/maps/@?api=1&map_action=pano&pano=u-cs7H54WNJont1W8AHMeg&heading=270) · [14 to 16](https://www.google.com/maps/@?api=1&map_action=pano&pano=sF2t2pTcSPR3QCXCpMhIHg&heading=82)). Linked only:
   no picture or measurement from it is in the game. Sizes are by eye, fitted to OpenStreetMap's walls. Names are in plain lettering, not logos, and there's no red cross on the Red Cross shop: the emblem's protected by law.
-- **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front is from one photo, on
-  the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch). Its back, sides and the shop at the north end are plain, as nothing shows them. A shed the model had behind it is gone.
+- **The Nest** opened after those pictures: a permit for shops and offices at 1A (PDPLANPER-2024/002125, February 2025), and Sunni Rae's move there on 8 October 2026. Its front was from one photo, on
+  the [Visit Inverloch Christmas page](https://www.visitinverloch.co/christmas-in-inverloch), till Rod photographed it ("The Nest's front", at the end). A shed the model had behind it is gone.
 - **Who is where, checked 23 December 2026:** Dot + Lu left 12 for 17B A'Beckett Street (its own site and Visit Inverloch), and nobody was found to say who has 12 now, so **12 has no name on it**. Green Heart at 8 is
   Gather & Devour. Its sign's look is a guess: only its name and that it does breakfast, lunch, dinner and wine are from its own site.
 - **The ones that were missing** (26 December 2026. Ash: "Add the missing businesses on Williams street"), each from its own website unless it says:
   - *Inverloch Cabins*, 18: the building was there with no name and no card. It's drawn again off Street View (below, with the other places of its kit). Its phone number is off its own sign.
   - *Shade & Honey*, 10A, a gallery, shop and workshops, opened on 10 December 2026. It has the front Zen Nails had, and Zen Nails is at 10D A'Beckett Street now, where Rod's photo of 24 December has its sign. No picture of the gallery's front turned up, so the board there
     has its name in the thin capitals of its website. It's by appointment only till 2 January.
-  - *The Oak Clinic* and *Bass Coast Therapy*, in The Nest: their names are on a plain board by the doors, as nothing shows how they're really signed. A tap on the doors or the board opens Bass Coast Therapy's card (it's upstairs), and one on the windows beside them The Oak Clinic's.
+  - *The Oak Clinic* and *Bass Coast Therapy*, in The Nest: their names are on plain plates on the glass of the middle doors, where Rod's photos have a list of who's there (too small to read). A tap on the right-hand side of the doors opens Bass Coast Therapy's card (it's upstairs), and one on the left The Oak Clinic's.
   - *Ortho Advantage*, 14A: in the foot clinic's rooms on Tuesdays. Street View has its name on the end of the clinic's board, where the model said PODIATRY. It's on the clinic's card, not one of its own, as it's one day a week in the same room.
   - *Al Mare Bar*, 9, and *Inverloch Childcare*, 11: both were drawn, and only had no card. The bar's listed apart from the cafe on Visit Inverloch; the childcare centre's hours are the national register's.
   - *Looked at and left out:* Connect Grow Thrive (its own site says 8 Ramsey Boulevard), Lesa Nails (Zen Nails' owners' other name), Forster & Co and the Pop-up Art Co (gone), Sukha Clinic (shut for now), Laura Elizabeth Photography and Mac&Moff (no shop here), and
@@ -6547,7 +6547,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   (`inverloch-skate-corner.mjs`, with the skate park above). **That's every place he sent photos of.** No photos came that day for the Thirsty Camel (two did later: below), the childcare centre, Bear Street, or the motel, Warrawee and the RSL's front. Those came on 25 December 2026: the childcare centre, the cafe's side, the RSL, behind the Warrawee and Bear Street are in (below).
 - **Sizes are measured.** Corners picked in two or three photos of a place were solved together for where the phone was, which way it pointed and how big the building is. They agree to 2 to 4 px in 1600. The phone's own compass was up to 30 degrees
   out and its GPS a few metres, so neither was trusted alone. Heights here are true, though the town's hills are drawn half as high again.
-- **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 13.4 m, square to its neighbours, and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
+- **What the photos moved.** The Nest was drawn 15.1 m wide and turned, which left under 2 m of lane beside it: it's 12.9 m, square to its neighbours (its front too, since 27 December), and the lane is 4.6 (`FRONTS.nest` in `inverloch-williams.mjs`, with an open bay under its back). Inlet's front is
   3 m back from the street, so its outline in `town.json` was set back too, and `tools/inverloch/road-lines.mjs` and `kerbs.py` were run again (nothing moved but the stamp).
 - **Colours are the photos' own.** `paint` works the town's midday light back out of them. A wall gets about a fifth of the light the ground does and the picture's tone curve darkens it again, so a hex read off a photo comes out far too dark if it's
   used plainly. Undersides are lit as walls (`under`), or the light off the grass turns them green.
@@ -8586,6 +8586,8 @@ Rod sent a picture of ours in Rainbow Park with "Information shelter is not loca
 - **Three open gums** (`gum`): a trunk that forks into arms with a tuft at each end, about 150 triangles, for a tree you can see the sky through.
 - **The animals** that lived where the bush is have moved: a gull to the grass by the table, a wombat past the bend in the path, and the koala's gum is looked at from the west (`inverloch-animals.mjs`).
 - The model's own trees there are taken out by `clearings`, not `town.json`, so nothing else moves.
+- **The stray table** (Rod, later that day, with another picture: "Picnic table & Information Shelter are not located in these positions. Delete them"): the one at (-94.6, -166.6), from 26 December, is gone from
+  `inverloch-rainbow-park.mjs`. His photo of that spot (`rainbow/26`) has bark, rocks and trees there. Its four random numbers are still drawn, so everything after it looks the same: only the table's 156 triangles went.
 
 **Guesses.** Where the track goes once it's in the trees (it comes out where the aerial has a gap at the top of the beach), the bush's west end (it really carries on to the point), how far back the gums stand, and what's on the boards, which is made up.
 **Left out:** the small sign you can see inside the track, and the fallen branches.
@@ -8630,3 +8632,23 @@ Rod, with four photos: "Inverloch Family Carnival - Some minor signage improveme
 - The second signs' picture was full, so it's 128 rows taller (2,432): 1 MB more on a computer, under half that on a phone.
 
 **Left out:** the operator's name and logo (the oval says Inverloch), the trucks behind, and the oval's own fence.
+
+## Inverloch: The Nest's front, square and off Rod's photos (27 December 2026)
+
+Rod sent six photos of 1A Williams Street: "Update model of front of building. Sunni Rae is on RHS. LHS shop is for lease. Aerial view - Building is a rectangle. The front face is at right angles to the side walls, not
+at an angle as currently modelled." It's the block "1A: The Nest" in `inverloch-williams.mjs`.
+
+- **Where it is.** The side walls haven't moved: they're off Rod's photos of the back, 24 December. The front goes square across them now (`FRONTS.nest`, 12.9 m), so its north corner is 2.8 m further out and its south one 0.7 m further back.
+  `inverloch-lane.mjs` draws the side walls, so it has the same two corners (`NEST`), and a test holds the two together.
+- **Its sizes** come from four of the photos lined up with each other. Downstairs is set back 1.1 m in the middle (`NEST`: the front along the ground), with a glass door across each corner: the empty shop on the left with its FOR LEASE board,
+  the doors up to the offices in the middle, Sunni Rae on the right. The floor in there is level and the path climbs, so there's a step at the bakery's end with a steel rail along it. Upstairs there's a balcony at each end, 3.3 m deep, between two
+  bands of timber that curl round into the white wall.
+- **Heights** are over a line 4 cm under the ground at the north corner. The top is 22.05 m up, so the back and sides (`HT` in `inverloch-lane.mjs`) came down 20 cm to meet it.
+- **The kerb** comes in with the north corner, 1.3 m at most, all the way to the church's driveway (`west` in `invCentreFootpaths`, `app.html`). That leaves 2.2 to 3.2 m of footpath and bays 4.8 m deep. There's more of both in real life, 3.3 and 5.7 m:
+  the street's wider in the town than it is.
+- **The loading zone** is from the bakery's tables to the middle of The Nest, then four bays where there were six: a yellow line 1.6 m off the kerb, strokes in to it, and a hatched corner at the first bay. `bays` has a `from` for which white line to start at.
+  The model lays the bays over the ground in bits, so `lies` puts the paint over both the bays' own flat face and the ground's shape. The three signs along the kerb are as Rod's photos have them.
+- **Who walks there:** line 144 of `inverloch-walks.json` goes round the new corner. The three cards' fronts are in `inverloch-shops.mjs`.
+
+**Guesses.** What's in the empty shop (dark glass), the plates on the middle doors, the clothes, and the roof. The ring over the name is a plain one of ours, not their logo.
+**Left out:** the agent's name and number on the FOR LEASE board, the web address, the cameras, and everybody in the photos.
