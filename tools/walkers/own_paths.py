@@ -11,6 +11,9 @@ along Bayview Avenue. WAY is that place's, taken and put the same way.
 
 The scout hall's corner across from them (more again; town3d/inverloch-reilly-verge.mjs): the map's footpath ran all down the reserve's side of Reilly Street, where there's none before the netball club's drive. DOWN
 goes, CUT is the real one, along Bayview Avenue and across the corner, and what's left of DOWN starts at LEFT.
+
+The Angling Club on The Esplanade (more again; town3d/inverloch-angling-shore.mjs): the shared path went 8 m too far down the lawn past it, and back up through the car park. SHARED is the whole of it from the
+jetty's end, kept as far as TOILETS; CLUB is the real one from there, with a way off it to the club's east door and the two tracks down to the beach.
 """
 import hashlib
 import json
@@ -37,7 +40,16 @@ WAY = [[(-71.3, -610.9), (-84.2, -612.5), (-96.1, -614.1), (-108.0, -615.6), (-1
         (-128.5, -579.2), (-128.9, -576.0), (-129.5, -572.0), (-131.7, -554.0)]]     # (and on down Reilly Street as it was)
 DOWN, LEFT = [(-138.8, -622.4), (-165.6, -407.6)], (-158.2, -461.9)
 CUT = [(-210.4, -630.5), (-200.0, -628.9), (-190.0, -627.4), (-182.0, -626.4), (-172.0, -624.8), (-162.0, -623.3), (-158.4, -622.7), (-156.0, -621.5), (-147.5, -615.0), (-143.2, -611.6), (-141.4, -610.6), (-138.4, -610.1)]
-SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT)}
+SHARED, TOILETS, ARM, END = [(301.5, -242.5), (1054.6, -266.6)], (950.3, -271.1), (1024.6, -260.0), (1053.4, -252.0)
+CLUB = [
+    [TOILETS, (953.4, -272.6), (954.5, -276.6), (956.0, -278.0), (969.6, -277.9), (975.2, -275.2), (982.5, -272.3), (990.0, -269.8), (1002.5, -266.0), (1011.1, -263.5), ARM],
+    [ARM, (1035.0, -257.2), (1046.2, -254.4), END],
+    [ARM, (1024.6, -272.8), (1018.9, -274.3)],                                                                                    # to the club's door
+    [ARM, (1025.0, -256.0), (1026.0, -253.0), (1027.8, -249.0), (1028.0, -244.5), (1027.2, -240.0), (1024.0, -236.0), (1021.6, -232.4)],      # the narrow track
+    [END, (1057.4, -250.8), (1058.5, -246.0), (1060.0, -240.0), (1060.4, -234.0)],                                                # and the wide one
+]
+SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
+        "the Angling Club": ([SHARED], CLUB, CLUB[1])}
 
 
 def points(line):
@@ -68,6 +80,9 @@ def main():
             put = [[*put[0], *rest[next(i for i, q in enumerate(rest) if near(q, last)) + 1:]]]
         if put[-1] == [LEFT]:  # (and here the other end of it, past a spot)
             put = [put[0], [LEFT, *[q for q in points(gone[0]) if q[1] > LEFT[1] + 1]]]
+        if put[0][0] == TOILETS:  # (and here it comes from a long way off: as it was, as far as a spot)
+            was = points(gone[0])
+            put = [[*was[:next(i for i, q in enumerate(was) if near(q, TOILETS))], *put[0]], *put[1:]]
         at = {}
         for l in lines:
             p = points(l)
