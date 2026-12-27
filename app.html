@@ -9835,12 +9835,11 @@ const handle = async (m, post) => {
         for (const [w0, w1] of [[0.4, 3.6], [4.0, 7.6], [15.5, 18.6], [22.5, 25.6], [28.6, 31.4]]) { box(0x2c3843, -RW + 0.07, 1.45, (w0 + w1) / 2, 0.04, 1.9, w1 - w0); box(0xe4e0d8, -RW + 0.1, 0.25, (w0 + w1) / 2, 0.1, 0.5, w1 - w0 + 0.1); }
         for (const w of [8.3, 19.2, 26.2]) { box(0x3b4650, -RW + 0.07, 1.1, w, 0.04, 2.15, 0.95); box(0xb9bec2, -RW + 0.1, 1.1, w - 0.47, 0.05, 2.2, 0.05); box(0xb9bec2, -RW + 0.1, 1.1, w + 0.47, 0.05, 2.2, 0.05); }
         // (no soffit shelf along this side: seen from under it, it was a dark slab across the arcade. Ash, 20 December 2026: "Remove this beam")
-        // out the back: Chop's white front on the agency's building, the grey block of the gallery's on the bakery's
+        // out the back: Chop's white front on the agency's building (the bakery's grey block, and the paling fence the gallery's board hangs on, are in inverloch-beckett-back.mjs)
         const B = (u0, u1, y0, y1, col, out = 0.03, d = 0.06) => box(col, (u0 + u1) / 2, (y0 + y1) / 2, LEN + out + d / 2, u1 - u0, y1 - y0, d);
         B(-7.6, -RW, 0, 3.9, 0xf1f0ea, -0.1, 0.4); B(-6.1, -3.0, 2.7, 3.35, 0x2b5ea8, 0.3, 0.04);
         B(-5.2, -3.9, 0.5, 1.9, 0x24303a, 0.3, 0.03);
         { const sh = new THREE.Shape([new THREE.Vector2(-0.85, 0), new THREE.Vector2(0.85, 0), new THREE.Vector2(0, 0.75)]), tri = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }); const [x, z] = P(-4.55, LEN + 0.315); put(ar, tri, 0x24303a, mtx(x, G0 + 1.9, z, RY)); }
-        B(RW, 6.5, 0, 4.4, 0x9fa3a2, 0, 0.45); for (let y = 0.4; y < 4.4; y += 0.4) B(RW, 6.5, y, y + 0.025, 0x8a8e8d, 0.45, 0.02);
         // the bins in a row in front of Chop, a timber bench behind them
         box(0x8a6a48, -5.0, 0.45, LEN + 0.58, 3.9, 0.08, 0.45); for (const u of [-6.8, -3.2]) box(0x6b5236, u, 0.22, LEN + 0.58, 0.08, 0.44, 0.4);
         [0xe2b82a, 0xc0392f, 0xe2b82a, 0xe2b82a, 0xc0392f].forEach((lid, i) => { const u = -6.6 + i * 0.75; box(0x2f5b3b, u, 0.5, LEN + 1.3, 0.58, 1.0, 0.7); box(lid, u, 1.03, LEN + 1.27, 0.62, 0.06, 0.76); });
@@ -9874,8 +9873,9 @@ const handle = async (m, post) => {
         for (const [w0, w1] of [[0.4, 3.6], [4.0, 7.6]]) pic(-RW + 0.115, 1.45, (w0 + w1) / 2, w1 - w0 - 0.1, 1.85, Math.PI / 2, WIN);
         for (let w = 4.2; w < LEN - 2; w += 2.6) pic(RW - 0.1, 1.55, w, 0.95, 1.9, -Math.PI / 2, LIST);
         pic(-4.55, 3.03, LEN + 0.36, 3.0, 0.62, 0, CHOP);
-        { const [x, z] = P(2.6, LEN + 0.9); put(ar2, new THREE.BoxGeometry(1.0, 1.5, 0.08), 0x1c1d20, mtx(x, G0 + 1.4, z, RY)); put(ar2, new THREE.BoxGeometry(0.06, 0.7, 0.06), 0x2a2a2a, mtx(x, G0 + 0.35, z, RY)); }
-        pic(2.6, 1.4, LEN + 0.95, 0.94, 1.42, 0, GAL);
+        const GU = 2.73, GW = LEN + 2.77;  // (the gallery's board, on the front of the bakery's paling fence)
+        { const [x, z] = P(GU, GW); put(ar2, new THREE.BoxGeometry(1.0, 1.5, 0.08), 0x1c1d20, mtx(x, G0 + 1.4, z, RY)); }
+        pic(GU, 1.4, GW + 0.05, 0.94, 1.42, 0, GAL);
         // the A-frame: two red boards leant together, the listing picture on each face
         { const [x, z] = P(-1.15, 0.7); for (const s of [-1, 1]) { const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.03), new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: .6 }));
             m2.position.set(x + DX * s * 0.14, G0 + 0.46, z + DZ * s * 0.14); m2.rotation.order = "YXZ"; m2.rotation.y = RY; m2.rotation.x = -s * 0.2; TG.add(m2); } }
@@ -21108,7 +21108,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=32" : "moorooka-shops.mjs?v=27", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=33" : "moorooka-shops.mjs?v=28", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21175,7 +21175,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=91", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=92", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27335,6 +27335,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The back of the bakery", "From Rod's photo: grey block with the flue across it, the roller door and the brown one, the shipping container with pallets leant on it, and the two big skips. Then the dark studio next door, with the old gum leaning over it. It was a plain wall and a lawn before.", -160.5, -280, 0, 0.05],
+    ["Behind the Thirsty Camel", "The way out the back of the drive-through, from Rod's photo: kegs and crates, the gas cage, the cool room, and the pub's garden behind its brown slats. You can walk or drive right through from the street to the gravel where the shops park. It was all lawn before. The long white shed is a guess: only its roof shows, from the air.", -129.5, -303.5, -0.667, 0.05],
+    ["The butcher's window", "As it is in Rod's photo: one wide black window with shelves of jars and Quality Meats across the top, the air conditioner over the door, and an orange edge round the board on the roof. Barry Plant's windows next door are redone from it as well.", -130.8, -343, 2.548, 0.05],
     ["The Esplanade Hotel, from Rod's photos", "The corner as it is: a balcony on seven square columns, its wall dipping between them, and the big gable over it with its slatted screen. Tall black windows, the porch over the front door, the rail and two flagpoles. There was a small porch roof on the corner before.", -67, -341.6, 2.508, 0.1],
     ["The hotel's side on Ramsey Boulevard", "A real roof with two dormers where it was flat, the sports bar's porch and its two signs, the street lamp and the garden bed. The islands in the road are thick with tussocks, as in life, with a keep left sign.", -70.6, -296.6, 0.625, 0.07],
     ["The shop next to the hotel", "It isn't a pizza shop any more. Rod's photo has it yellow and navy, with MAKE TODAY A FRYDAY! over the window. All four shops stand on the footpath again too: they were up to 46 cm over it since the road was levelled last night.", -89.1, -293.6, 1.32, 0.03],
@@ -28021,7 +28024,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
-    ["No heads through the car's roof", "Your head came out through the roof of the golden car, behind the council. And a tall hat or a big hairdo stays under the roof of any other car now. The pizza chef's outfit stays in Moorooka, where it's from", 5781.5, -13199.5, -0.954, -0.1],
+    ["No heads through the car's roof", "Your head came out through the roof of the golden car, behind the council. And a tall hat or a big hairdo stays under the roof of any other car now. The pizza chef's outfit stays in Moorooka, where it's from", 5791.9, -13199.0, 0.524, -0.1],
     ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Logan, then Start the race", 5754.2, -13194.7, 0.292, -0.05],
     ["The helicopter has more to look at", "In Civic Centre Park, by the police station. Doors and windows you can see through, to two seats, a bench and the instrument panel. EXPLORE along the tail, the engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", 5851.8, -12979.6, 1.768, -0.03],
     ["The plane has more to look at", "On the big lawn in Civic Centre Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did", 5740.9, -12989.9, 1.672, -0.03],
