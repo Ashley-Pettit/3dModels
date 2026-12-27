@@ -11,3 +11,4 @@
 13:33:02.509    TAKEN {"h":"again","mode":"native","where":"again","x":382,"name":"swiping up 60","start":[true,true],"taken":["look","move"],"at":941,"touch":1,"saw":0,"end":[null,137],"gone":false,"err":null}
 13:34:44.508    TAKEN {"h":"again","mode":"native","where":"again","x":20,"name":"resting","start":[true,true],"taken":["look","move"],"at":884,"touch":0,"saw":0,"end":[null,59],"gone":false,"err":null}
 13:36:15.809    TAKEN {"h":"again","mode":"native","where":"again","x":20,"name":"sliding sideways","start":[true,true],"taken":["look","move"],"at":1020,"touch":1,"saw":0,"end":[null,205],"gone":false,"err":null}
+13:37:52.245    TAKEN {"h":"again","mode":"native","where":"again","x":20,"name":"sliding up","start":[true,true],"taken":["look","move"],"at":1019,"touch":1,"saw":0,"end":[null,199],"gone":false,"err":null}
