@@ -27,6 +27,10 @@ test("the walls, the rails, the barbecue and the fence stop you, and there's one
     stops("the rail", [A(-HU, S.OUT), A(-1.2, S.OUT)]); stops("the rail", [A(1.65, S.OUT), A(HU, S.OUT)]); stops("the rail's end", [A(HU, HV + .1), A(HU, S.OUT)]); stops("the fence", [S.FENCE.wall, ...S.FENCE.run], .2);
     for (const p of [A(0, 0), A(...S.TABLES[0]), A(...S.TABLES[1]), A(...S.TABLES[2]), A(...S.BINS.row), ...S.BINS.wheelies.map(q => A(...q)), ...S.BOLLARDS.map(q => A(...q)), ...S.GUMS]) assert.ok(room(...p) < .06, `${say(p)}: ${room(...p).toFixed(2)}${on}`); } });
 
+// (they went out without: a comment had swallowed the line that draws them)
+test("every table has its top, and a bench down each side", () => {
+  for (const { parts, land, small } of BOTH) for (const [u, v] of S.TABLES) for (const [n, a, h] of [["the top", 0, .74], ["a bench", -.82, .45], ["a bench", .82, .45]]) { const [x, z] = A(u + a, v), g = land(x, z) + .07 + h, over = parts.some(p => { const q = p.positions; if (p.onGround) return false; for (let i = 0; i < q.length; i += 9) if (Math.abs(q[i + 1] - g) < .06 && Math.abs(q[i + 4] - g) < .06 && Math.abs(q[i + 7] - g) < .06 && inside([[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]], x, z)) return true; return false; }); assert.ok(over, `${n} of the table at ${u}, ${v} isn't there${small ? " on a phone" : ""}`); } });
+
 test("the town's people keep to the footpaths laid here, clear of everything, and none of them is in the shed or the garden", () => {
   const near = WALKS.filter(l => along(l, .5).some(p => Math.hypot(p[0] + 116, p[1] + 212) < 22)); assert.ok(near.length >= 6, `${near.length} lines`);
   for (const l of near) { for (const { room } of BOTH) { const [r, at] = least(room, l); assert.ok(r > .48, `${r.toFixed(2)} m at ${say(at)}`); } for (const p of along(l, .5)) assert.ok(!S.noPeople(...p), `nobody made up goes at ${say(p)}, but there's a walk through it`); }
