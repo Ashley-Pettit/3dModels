@@ -7483,9 +7483,14 @@ Tests: `tools/test-inverloch-agent-homes.mjs`.
 
 Number 8 on the ideas list, which Ash picked: "Bin night (0 MB): the right lids at the kerb each week, using the bins already there".
 
+- **Out for two days, in both towns** (Ash, 27 December 2026: "in Inverloch and moorooka I want the bins out on bin day and the day before. On the day of after 8am, fold the lid back"). All of the day before and all of the day, by the
+  town's own clock, not the time of day you've set. From 8 am on the day the lids hang down the back, on the house's side, and you can see in. The other five days they're in: in Inverloch that means there are none, in Moorooka they're
+  beside the houses. It's decided as the town opens, so one that's left open past midnight or 8 am changes the next time.
+- **To see it on any day,** put `?bins=out` or `?bins=emptied` on the end of either town's address. In Moorooka you can also tap a bin: Put the bins out, then Empty them.
+- **One bin for both towns:** `draw` in `inverloch-bins.mjs`, 28 triangles shut and 48 with its lid back. The models ask for it as `globalThis.anBinDraw` (`apply_binlids` in `tools/lidar/model_lidar.py`, `LIDS` in `tools/moorooka/bin_model.py`).
 - **Which go out** is in `inverloch-bins.mjs`, off Bass Coast Shire's bin calendar for Zone 2, September 2026 to August 2027. All of Inverloch is picked up on Wednesdays: the green lid (food and garden) every week, the red (landfill) one week and
   the yellow (recycling) the next, and the yellow every week for four weeks of summer. The calendar's own dates are in `tools/test-inverloch-bins.mjs`, which checks the rule against every one of them. It goes by the day in Inverloch, wherever you play from.
-- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden, and there's a little less to draw than before (92 of the 276 bins, most weeks).
+- **The model leaves the others out** (`apply_binweek` in `tools/lidar/model_lidar.py`): it asks `globalThis.anBinOut(lid)` as it's built, so nothing is made and then hidden. Two of each set of three are out most weeks, 184 bins, and none for five days of the seven.
   A sharper model swapped in later asks the same. Each bin has its lid at the end of its line in `anStood`; a letterbox has none.
 - **Tap a bin** within 5 m and a card in the shops' style has the next four pick ups and a link to the council's calendar. Further off, a tap walks you up to it. It comes through Explore's own taps (`F.on.clickGo`), so there's no new listener.
 - **Every September:** the council puts out a new calendar. `inverloch-bins.mjs` says at the top which four things to change. Until then the card says that weeks past August 2027 are a guess.
@@ -8266,8 +8271,9 @@ moved off it ("It's on the road"), and thirty-odd more were shifted by hand to g
 ## Moorooka: bin night (27 December 2026)
 
 First on the list of what to do next that Ash said "Keep going" to. Inverloch got its own the day before (his number 8 there: "the right lids at the kerb each week"). Moorooka's bins stood beside the houses, where you hardly saw them. Now,
-from three in the afternoon before a street's pick up until six that evening, they're at the kerb: the red one, with the yellow or the green, whichever goes that week. 4,227 of the 4,466 sets go out. Tap a bin on any day for the street's
-next four pick ups. **Put the bins out**, on the card, shows bin night all over town whenever you like.
+all of the day before a street's pick up and all of the day, they're at the kerb: the red one, with the yellow or the green, whichever goes that week. From 8 am on the day their lids hang down the back. (Those hours are Ash's, 27 December
+2026: see "Inverloch: bin night". It was three in the afternoon until six the next evening, with the lids shut.) 4,227 of the 4,466 sets go out. Tap a bin on any day for the street's
+next four pick ups. **Put the bins out**, on the card, shows bin night all over town whenever you like, and then **Empty them** folds the lids back.
 
 - **The days are Brisbane City Council's,** from two of its open data sets, "Waste Collection Days: Collection days" and "Collection weeks" (data.brisbane.qld.gov.au, © Brisbane City Council, CC BY 4.0, read 26 December 2026). Most of
   Moorooka is Friday, Zone 1. The nine streets between Ipswich Road and the railway, and the railway's side of Ipswich Road down to number 1145, are Tuesday, Zone 2, like Yeerongpilly, Yeronga and most of Rocklea. The yellow bin goes in the weeks that are the
@@ -8280,7 +8286,7 @@ next four pick ups. **Put the bins out**, on the card, shows bin night all over 
 - **`tools/moorooka/bin_model.py`** patches the model (`?v=123`), which asks `globalThis.anBinNight(day)` what's out as it draws each yard. A bin is a tapered one now, with a lid that hangs over and wheels at the back, to the property's side at the kerb.
   It was a box: 28 triangles, for 10.
 - **`town3d/moorooka-bins.mjs`** has the calendar and the card. A bin beside the house and the same one at the kerb are never both there.
-- **If a stick drops:** nothing's loaded once you're playing, and there's no new listener. The bins go out or in as the town's built, by the clock. The one thing that happens in play is after you press Put the bins out: the yards near you are drawn
+- **If a stick drops:** nothing's loaded once you're playing, and there's no new listener. The bins go out or in as the town's built, by the clock. The one thing that happens in play is after you press Put the bins out (or Empty them): the yards near you are drawn
   again, one a frame, as they are when you walk up to them, and never while a thumb's on a stick. So it isn't a suspect unless you've pressed that.
 - **When Council's days change** (its list is looked at every two years, next in November 2027): read the two data sets again, change `DAYS`, `CHECKED` and `LAST`, run `bin_night.py --write` and raise the `?v=` of `moorooka-bins.mjs`.
 - `tools/test-inverloch-moorooka-bins.mjs` checks the calendar against Council's weeks, that every place is off the road, off the driveways and clear of the next, that the model draws each bin where the card looks for it, and that nothing in one flickers.

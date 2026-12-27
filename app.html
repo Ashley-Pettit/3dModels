@@ -13517,7 +13517,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=59", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=60", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13530,7 +13530,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=127", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=128", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21159,9 +21159,11 @@ const handle = async (m, post) => {
     const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-animals.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the animals could not be loaded", error); return null; }) : null;
     // bin night: which of the bins out the front of the houses go out this week, from the council's calendar, and a card about it (Ash, 26 December 2026). The model asks as it's built
-    // Moorooka's go out to the kerb the night before, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs)
-    const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
+    // Moorooka's are at the kerb all of the day before and all of the day, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs). Inverloch's the same since 27 December 2026
+    // (?bins=out or ?bins=emptied in the address: as they are the day before, or after 8 am on the day, whatever day it is)
+    const binShow = (/[?&]bins=(out|emptied)(?![\w-])/.exec(location.search) || [])[1] || "";
+    const binning = inv ? import(new URL("inverloch-bins.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
     const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
@@ -21177,8 +21179,9 @@ const handle = async (m, post) => {
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
-      globalThis.anBinOut = binsAsset?.out() || null;  // (which bins are out this week. Without it they all are)
-      globalThis.anBinNight = binsAsset?.night?.() || null;  // (Moorooka's: which are at the kerb. Without it none are)
+      globalThis.anBinOut = binsAsset?.out(new Date(), binShow) || null;  // (which bins are out, and with their lids back. Without it they all are out)
+      globalThis.anBinNight = binsAsset?.night?.(new Date(), binShow) || null;  // (Moorooka's: which are at the kerb. Without it none are)
+      globalThis.anBinDraw = binsAsset?.draw || null;  // (a bin's shape, for both)
       townVanDress = wildAsset?.dress || null;  // (the logo on the wildlife van, before any van's made: townVanParts)
       // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
@@ -21426,7 +21429,7 @@ const handle = async (m, post) => {
             layout.install(T.pair.cur); T.reserveNetball = layout; return layout;
           } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
-        if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
+        if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T) } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
@@ -27292,6 +27295,7 @@ const handle = async (m, post) => {
     ["The loading zone by the bakery", "Yellow lines along the kerb from the bakery's tables to the middle of The Nest, then the angle parking, with the kerb's own signs at each end. The kerb comes in a little further along to leave room to walk", -44.4, -386.2, 2.5, -0.22],
     ["The carnival's printed banners, from Rod's photos", "Down the drive by the netball courts and behind the seats: pink and blue rays, the fair in black along the foot, the big yellow oval and FAMILY CARNIVAL in orange, on temporary fence with coloured feet. The operator's own logo is left off, so the oval says Inverloch. Look the other way from the courts for the second one", -207, -505.6, -0.85, 0.05],
     ["The carnival's gravel drive, round the oval", "It was a narrow tan track over grass. Now it's dark gravel from the oval's edge to the netball pavilion, from the football club round to the scout hall, as the aerial photo has it", -232, -498, -1.11, 0],
+    ["Bins out for two days, then in", "They're at the kerb all of Tuesday and all of Wednesday, bin day, and from 8 am on the Wednesday the lids hang back, as the truck leaves them. The other five days there are none out. To see it any day, put ?bins=emptied on the end of Inverloch's address. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["The picnic table on the bark is gone", "One stood by itself in here, in the bark between the trees east of the playground. There isn't one: Rod's photo of this spot has only the bark, the rocks and the trees. The long table is over by the information shelter, where it really stands", -88.6, -171.9, 2.3, -0.12],
     ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, over a picture taken from here, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -185.6, -348.4, -0.44, 0.03],
     ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
@@ -27391,7 +27395,6 @@ const handle = async (m, post) => {
     ["Wombats", "Three nosing about on the grass, in different spots each day. There's always one here, on the grass beside the surf club", -2405.4, 1029.4, 1.970, -0.12],
     ["The helicopter's behind The Hub", "On the grass by the footy oval. It was behind 11 Norman Road", -249, -484, 2.187, -0.03],
     ["The drone's out the front of The Hub", "On the lawn by the library, with its remote. It was on the driveway at 11 Norman Road", -187.8, -368.9, 0.499, -0.42],
-    ["Bin night: the right lids are out", "The bins out the front of 92 houses are the ones the council picks up next, off its own calendar: the green lid every week, with the red one week and the yellow the next. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["Beach Box Cafe, the real one", "6A Ramsey Boulevard. It was a grey box with a green verandah. Now it's the charcoal gable and covered deck, tables behind black screens on clay pavers, the gallery next door and the big gums. Walk in under the pergola and up on to the deck. The shops next door have their building behind them again, too", -111.9, -261.6, 1.874, 0.0],
     ["The inlet's real banks and channels", "The whole of Anderson Inlet redrawn from 42 satellite passes and the port's depth survey: the deep channel, the fan of sandbanks and the hole the dredge left, from Townsend Bluff. Slide the tide to cover them", 2250, -120, 2.088, -0.08],
     ["Birds on the spit", "Pelicans at the water's edge, terns, and stints that fly if you walk up to them. They follow the tide. Dune grass is behind you", 150, 694, 0.559, -0.08],
@@ -27997,6 +28000,7 @@ const handle = async (m, post) => {
     ["Toohey Forest's picnic grounds", "They were grey boxes. This is the notice board at Mayne Estate, as it is in Street View, with the dark roof beside it, then the white one with the barbecue. Over the hill there are three more shelters and the toilets", 1461, 213.5, 0.271, 0.04],
     ["Koala Park's rotunda", "Another grey box gone: the picnic shelter in the trees by the community garden, with its tables and tap. The brush turkey's mound is just over there", 262, -452, 0.862, 0.02],
     ["The playground in Yeronga Memorial Park", "Red rubber, swings, a small tower with a slide and something to rock on, by the path from School Road, with a pale roof over the seats and two more shelters in the trees behind. Its layout's from the air: no recent photo shows it from the ground, so the gear is plain", -283, -1501.5, 2.481, 0],
+    ["Bins out for two days, then in", "They're at the kerb all of the day before bin day and all of the day, and from 8 am on the day the lids hang back, as the truck leaves them. Monday and Tuesday by the railway, Thursday and Friday for nearly everyone else. To see it any day, tap a bin here, then Put the bins out, then Empty them, and turn round to look along Kingwell Street", 418.5, -96.9, -1.94, -0.14],
     ["Clifton Hill Peace Park's hut and sails", "The six-sided hut with its terracotta roof, the barbecue, and the green sail and the grey-blue one over the playground, in the park between Marjorie Street and Eric Crescent", 510, -1238, -2.498, 0.02],
     ["Kingz and Ranchhod Arcade, spelt right", "Kingz Barbershop's sign had an extra E and was brown. It's black, as the real one is, and its other sign hangs under the awning. Ranchhod Arcade had an extra N in its name tag, in Go to and in its link (the old link still works). Street View joins several photos, and it had doubled a letter in each", -115.3, -220.3, -0.976, 0.09],
     ["Moorooka Prime has a front page, so people can find it", "Google couldn't: it stops reading a page after 2 MB, so it never got past the loading screen, and the town was called 3D model of Moorooka. https://moorooka.prime3d.au/moorooka-prime/ is a quick page that says what this is, with 145 Moorooka streets you can type in and be standing in, the 13 things to do, the 20 places and their stories, and a poster to print. The poster's code opens it. Links you share say Moorooka Prime now, with this sign as their picture. Settings, Usage says how people found it", -209.6, -459.4, 1.401, 0.07],
@@ -28018,7 +28022,6 @@ const handle = async (m, post) => {
     ["The cruiser, across from the vet", "In a free bay of the chemist's car park: low, long and loud, and the easiest to ride", -174.6, -421.6, 1.603, -0.2],
     ["The trail bike, at the dirt track", "On the grass at the top of the track in Muriel Avenue Park, by the skate park. It turns the sharpest and gets its front wheel up the highest. Take it round", -1134, 915.6, -2.56, -0.2],
     ["What's on", "A calendar on a post at the five places with something coming up, from Hey Moorooka's own list: free classes, a family fun day, archery, tai chi. Tap this one at the community centre for the dates. They're first in Go to as well, and a layer in Sky view", -491, 84.3, -1.98, 0.02],
-    ["Bin night", "4,227 houses put their bins out the night before Council comes: Thursday for most of Moorooka, Monday for the streets by the railway, with the yellow or the green, whichever goes that week. Tap these to see when, then Put the bins out, and turn round to look along Kingwell Street", 418.5, -96.9, -1.94, -0.14],
     ["Houses off the footpath", "140 houses and sheds stood on the footpath or hard up against the kerb, a dozen of them out over the road. Their fronts are back behind the path now, and ten footpaths that stopped at a wall carry on past. Here, Sherley Street", -150, 111, -0.829, -0.06],
     ["A kerb right round the roundabouts", "All 13 had one round the island and none round the outside, so the grass ran straight into the road between one street and the next. It's there now, all the way round. Here, Goodwin Terrace and Homestead Street", 311, -232, -2.498, -0.18],
     ["Dead ends have a kerb round the end", "91 of them just stopped in the grass. Another 395 gaps along the way are filled too, so there's 6 km more kerb, low at each driveway like the rest, and the road's edge is trimmed to it. Here, the end of Timbury Street", -493, 703.5, -1.816, -0.2],
@@ -82730,7 +82733,7 @@ float anNoise(vec2 p) {
   }
   const TOWN_LEFT_ON = ["bsChatIn", "bsKeysX", "bsProtoBtn", "bsProtoInfo", "bsTownList", "bsTownMode", "bsTownFlood", "bsTownFloods", "bsTownRiseIn", "bsTownTideIn", "bsTownTideNow", "bsTideBtn", "bsNamesBtn", "bsTownAsk", "bsFloodWarn"];
   const TOWN_ASKED = ["anOwnStrip", "anOwnMedian", "anNoShelter", "anOwnPath", "anOwnKerb", "anOwnTree", "anOwnRing", "anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails", "anOwnGreen", "anDeck",
-    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut"];
+    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut", "anBinDraw"];
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
   // (If the model can't load, the weather's own scene of the place.) Moorooka's and Logan's show where that is your area;
