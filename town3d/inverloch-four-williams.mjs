@@ -1,4 +1,4 @@
-// 4 Williams Street: the old white weatherboard house on its big lawn, its black steel fence, and the shops at 2 that it's built on to the back of, with their long awning on posts.
+// 4 Williams Street: the old white weatherboard house on its big lawn, its black steel fence, and the shops at 2 that it's built on to the back of, with their long awning on posts, up to The Local on the corner.
 // From six photos Rod took on 27 December 2026 ("The building is wrong. Use the attached photos to correct the building & complete the fence") and three of his of 14 December. None of them is in
 // here. Four were lined up together with the state's aerial photo (1.5 px over in 2,000), then one more for the shops' front.
 //
@@ -7,6 +7,9 @@
 //
 // The wall over the awning is from the 14 December photo taken across the road: cream where the last shop's long sign came down (`BARE`), and the steps and the low gable along its top (`TOP`).
 //
+// The Local is off three of his of 14 December at once (from across the road, the corner and the south-west), good to about 5 cm. It's 5.4 m high at the corner and 7.4 m wide. Here it's 4.9 and 8.5: the town's ground climbs
+// 40 cm along its front, and the shops beside it are drawn a bit short, so what's over the door is squeezed and what's between the windows is stretched. The door and the windows are the height they are.
+//
 // Guesses: the back of it all, the shops' roofs, and what's in the windows. Left out: what one window sells (it's for smokers: it only has the gold stroke), the phone numbers and the small notices.
 import { four, inside, clear, line } from "./inverloch-kit.mjs?v=12";
 
@@ -14,8 +17,12 @@ import { four, inside, clear, line } from "./inverloch-kit.mjs?v=12";
 const U = [.9908, .1351], V = [-.1351, .9908], O = [-40.17, -312.51];
 export const at = (a, b) => [O[0] + U[0] * a + V[0] * b, O[1] + U[1] * a + V[1] * b];
 const ring = R => R.map(p => at(...p)), HOUSE = 12.7, ROW = 12.45;   // (what the heights of the house, and of the shops and the wall next to them, are over)
-// the shops' front runs back up Williams Street from the house: t metres along it from the south end. The Local, past LONG, is still invWilliamsRow's in app.html
+// the shops' front runs back up Williams Street from the house: t metres along it from the south end. Past LONG is The Local, up to the corner
 export const LONG = 22.4;
+// The Local: its street corner and the one behind it, up A'Beckett Street's side; what its heights are over; how high it goes, and how high up the white front stops and the sheets start. Its front stands 10 cm out from the shops'
+export const NW = [-36.02, -343.13], NE = [-25.9, -341.8], LOC = 13, HIGH = 5.45, MID = 3.25, PROUD = .1, CORNER = [NW[0] - .0991, NW[1] - .013], CAFE = [CORNER, NE, at(10.2, -LONG), at(-PROUD, -LONG)];
+// (how high the wave goes on that wall, bottom and top. app.html paints it: invWilliamsRow)
+export const WAVE = [LOC + 1.12, LOC + HIGH - .03];
 // what you can't walk into: the two gables and the shops, with the verandah left open; the sheds behind; the stone at each end of the verandah
 export const BODY = ring([[0, -.1], [5.1, -.1], [5.1, -.4], [12.35, -.4], [12.35, -2.2], [17.7, -2.2], [17.7, -.4], [22.55, -.4], [22.75, -8.4], [10.2, -8.4], [10.2, -LONG], [0, -LONG]]), SHED = ring([[10.2, -9.95], [16.05, -9.95], [16.05, -17.5], [10.2, -17.5]]);
 export const STONES = [ring([[11.72, .2], [14.36, .2], [14.36, -.3], [11.72, -.3]]), ring([[15.74, .2], [18.26, .2], [18.26, -.3], [15.74, -.3]])];
@@ -28,7 +35,7 @@ export const NEXT = [[-10, -322.8], [7.4, -320.8]], DEEP = 10.3, ROOM = 3.25;
 export const TOP = [[0, 5.62], [5.3, 5.62], [5.3, 6.1], [10.8, 6.08], [10.8, 6.28], [16.5, 6.58], [LONG, 6.27]], BARE = [8.85, 19.17, 4.83, 5.97];
 const N = line(...NEXT); export const NEXTDOOR = four(N, 0, N.L, -DEEP, 0), SIDE = four(N, -ROOM, 0, -7.4, -1.2);
 // (the model had a plain block of its own there, by its middle)
-export const gone = (x, z) => Math.hypot(x + .7, z + 326.95) < 2, noPeople = (x, z) => [BODY, SHED, NEXTDOOR, SIDE].some(r => inside(r, x, z)) || inside(LAWN, x, z);
+export const gone = (x, z) => Math.hypot(x + .7, z + 326.95) < 2, noPeople = (x, z) => [BODY, SHED, NEXTDOOR, SIDE, CAFE].some(r => inside(r, x, z)) || inside(LAWN, x, z);
 export const clearings = clear([LOW[0], LOW[1], STEEL[1], [2.9, -309.3], [-14, -311.6]]);
 
 const DARK = "#14171b", stroke = (g, w, h, x0, x1, y, k = 1) => { const G = g.createLinearGradient(x0, 0, x1, 0); G.addColorStop(0, "#f0dc9a"); G.addColorStop(.5, "#c79a4a"); G.addColorStop(1, "#f3e2a8"); g.fillStyle = G; g.beginPath(); g.moveTo(x0, y); g.bezierCurveTo(x0 + (x1 - x0) * .3, y + h * .12 * k, x0 + (x1 - x0) * .6, y - h * .02 * k, x1, y - h * .12 * k); g.bezierCurveTo(x0 + (x1 - x0) * .62, y + h * .05 * k, x0 + (x1 - x0) * .3, y + h * .19 * k, x0, y + h * .06 * k); g.fill(); };
@@ -51,6 +58,8 @@ export const art = {
     for (const [x, foot, n] of [[.105, .98, 5], [.2, .98, 10], [.248, .98, 13], [.42, .98, 6], [.515, .67, 5], [.6, .67, 10], [.632, .67, 9], [.72, .98, 7], [.757, .67, 10], [.86, .33, 6]]) for (let i = 0; i < n; i++) { const k = wob(i + x * 900), t = h * (.05 + wob(i + x * 500) * .13); bit(RUST[i % 2], .16, w * (x + (k - .5) * .016), h * foot - t, 1.1, t); }
     for (const [y, D] of ROWS) for (let i = 0; i < D.length; i += 2) { const a = D[i] / 1e3 * w, b = D[i + 1] / 1e3 * w, k = wob(i + y * 10); bit("#75583c", .34 + k * .16, a, y * h - .5, b - a, 1.1); bit("#5f462e", .34, a + (b - a) * k * .5, y * h - .5, (b - a) * .5, 1.2); bit("#fffdf4", .55, a + 1, y * h + .8, (b - a) * .8, .9); }
     for (let x = 0; x < w; x += 4) bit("#5b4a3a", .3 + wob(x) * .45, x, 0, 4, .8 + wob(x + 7) * 1.1); for (const x of [.0005, .303, .422, .84, .885, .96, .998]) bit("#75583c", .22, x * w, x > .3 && x < .43 ? h * .67 : 0, .9, h); g.globalAlpha = 1; }, false, 1],
+  // The Local's name, up on the sheets: plain letters, not their own
+  local: [1.95, 1.75, 60, (g, w, h, { box, text }) => { box("#e9ecea", -2, -2, w + 4, h + 4); box("#c9cecd", -2, h * .505, w + 4, 1); text("T H E", w / 2, h * .1, h * .125, w * .3, "#2a2d30", { weight: 500 }); text("Local.", w / 2, h * .5, h * .5, w * .78, "#1b1e20", { weight: "italic 400", face: "Georgia, 'Times New Roman', serif" }); text("I N V E R L O C H", w / 2, h * .9, h * .125, w * .96, "#2a2d30", { weight: 500 }); }, false, 1],
   // behind the two big windows: a blind over net curtains, and mauve ones
   nets: [1.7, 1.4, 60, (g, w, h, { rnd, box }) => { pleats(g, w, h, 0, "#c3cac9", "#8f9b9c", "#dfe5e4", rnd); box("#aa9873", 0, 0, w, h * .34); box("#8b7a58", 0, h * .32, w, h * .025); g.fillStyle = "#aa9873"; for (let x = 0; x < w; x += w / 14) { g.beginPath(); g.arc(x + w / 28, h * .345, w / 28, 0, 3.15); g.fill(); } }, false, 1],
   mauve: [1.7, 1.4, 60, (g, w, h, { rnd }) => pleats(g, w, h, 0, "#8a849c", "#6d6780", "#a59fb6", rnd), false, 1],
@@ -130,11 +139,27 @@ export function build(K, T, m) {
     flat(NAVY, 0, 21.7, foot, 1.02, .02); flat(NAVY, 0, .84, 1.02, 1.64, .02); flat(NAVY, 6.45, 7.5, 1.02, 1.64, .02); for (const [name, t0, t1, h0, h1] of [["plain", .87, 4.2, 1.14, 2.48], ["more", 5.5, 6.38, .95, 2.68], ["gifts", 7.56, 9.18, .96, 2.67], ["accessories", 10.88, 12.98, .96, 2.64], ["homeware", 15.12, 17.07, .95, 2.58], ["groceries", 17.3, 19.6, .92, 2.54]]) { box(t0 - .05, t1 + .05, .005, .05, h0 - .05, h1 + .05, 0x3a4250); R.pic(name, u(t1), u(t0), h0, h1, .064); }
     for (const [t0, t1, n] of [[4.31, 5.4, 1], [13.06, 14.74, 2]]) { box(t0, t1, .005, .05, foot, 2.5, 0x20242a); for (let i = 0; i < n; i++) { const a = t0 + (t1 - t0) * i / n + .1, b = t0 + (t1 - t0) * (i + 1) / n - .1; flat(0x39434a, a, b, .5, 2.36, .062); box(a + .05, a + .09, .062, .11, 1.1, 1.5, 0xaeb4b8); } } box(9.62, 10.76, .005, .1, 1.28, 2.24, 0x2a2e33); R.pic("notices", u(10.72), u(9.66), 1.32, 2.2, .112);
     // the awning: a flat top, its boards, a dark end, and twelve posts along the kerb
-    const [t0, t1] = [1.04, 22.04], OUT = 2.8, H = [2.98, 3.92]; box(t0, t1, .02, OUT - .06, 3.74, 3.84, 0xd9dad6); box(t0, t1, OUT - .06, OUT, H[0], H[1], 0x2c2f34); box(t0 - .06, t0, .02, OUT, H[0], H[1], 0x2f3237); box(t1, t1 + .06, .02, OUT, H[0], H[1], 0x2f3237); R.pic("inver", u(5.8), u(t0), H[0] + .01, H[1] - .01, OUT + .014); R.pic("seven", u(14.33), u(9.33), H[0] + .01, H[1] - .01, OUT + .014); for (const [a, b] of [[u(17.82), u(14.33)], [u(9.33), u(5.84)]]) K.piece("seven", [R.X(a, OUT + .014, H[0] + .01), R.X(b, OUT + .014, H[0] + .01), R.X(b, OUT + .014, H[1] - .01), R.X(a, OUT + .014, H[1] - .01)], .01, .03, 0, 1); R.pic("convenience", u(t1), u(17.86), H[0] + .01, H[1] - .01, OUT + .014);
+    const [t0, t1] = [1.04, 22.04], OUT = 2.8, H = [2.98, 3.92]; box(t0, t1, .02, OUT - .06, 3.74, 3.84, 0xd9dad6); box(t0, t1, OUT - .06, OUT, H[0], H[1], 0x2c2f34); box(t0 - .06, t0, .02, OUT, H[0], H[1], 0x2f3237); box(t1, t1 + .06, .02, OUT, H[0], H[1], 0xc9cecd); R.pic("inver", u(5.8), u(t0), H[0] + .01, H[1] - .01, OUT + .014); R.pic("seven", u(14.33), u(9.33), H[0] + .01, H[1] - .01, OUT + .014); for (const [a, b] of [[u(17.82), u(14.33)], [u(9.33), u(5.84)]]) K.piece("seven", [R.X(a, OUT + .014, H[0] + .01), R.X(b, OUT + .014, H[0] + .01), R.X(b, OUT + .014, H[1] - .01), R.X(a, OUT + .014, H[1] - .01)], .01, .03, 0, 1); R.pic("convenience", u(t1), u(17.86), H[0] + .01, H[1] - .01, OUT + .014);
     K.ceil([[t0, .03], [t1, .03], [t1, OUT - .07], [t0, OUT - .07]].map(([t, o]) => R.at(u(t), o)), ROW + 3.72, 0x8f9291); for (const t of [1.12, 2.7, 4.57, 6.58, 8.53, 10.5, 12.5, 14.4, 16.3, 18.17, 20, 21.9]) { box(t - .045, t + .045, OUT - .2, OUT - .11, foot, H[0] + .02, STEELY); K.post(...R.at(u(t), OUT - .155), .08); }
     // behind: the shops' roof, the walls round it, and the sheds on the back
     K.plate([P(.12, -6.4, ROW + 5.5), P(.12, -LONG, ROW + 5.5), P(10.3, -LONG, ROW + 4.9), P(10.3, -6.4, ROW + 4.9)], IRON, { eave: V, t: .06, edge: 0xb9bcb6 }); K.on(at(10.2, -LONG), at(0, -LONG), ROW).skin("plain", 0xd9d8d2, [[0, 3], [10.2, 3], [10.2, 6.25], [10, 5.5], [0, 4.9]]); east(10.2, -6.45, -LONG, ROW).skin("plain", 0xcfcdc5, rect(0, LONG - 6.45, -.4, 4.9)); K.on(at(7.6, -6.45), at(10.2, -6.45), ROW).skin("plain", 0xcfcdc5, [[0, 3.4], [2.6, 3.4], [2.6, 4.9], [0, 5.05]]);
     { const c = east(16.05, -9.95, -17.5, ROW), d = K.on(at(10.2, -9.95), at(16.05, -9.95), ROW), e = K.on(at(16.05, -17.5), at(10.2, -17.5), ROW); for (const F of [c, d, e]) F.skin("rib", 0xd2d1c8, rect(0, F.L, -.4, 3.35)); K.plate([P(16.25, -9.8, ROW + 3.35), P(16.25, -17.65, ROW + 3.35), P(10.2, -17.65, ROW + 3.75), P(10.2, -9.8, ROW + 3.75)], 0xd6d8d3, { eave: V, t: .05 }); } }
+  // ---- The Local, on the corner: a white front with black round its two windows and the door, boards of timber at the end of it, and sheets over that up to a level top. The wave on its side is app.html's
+  { const F = K.on(CORNER, at(-PROUD, -LONG + .03), LOC), L = F.L, INK = 0x1b1d20, PAINT = 0xfcfdfb, SHEET = 0xe9ecea, DIM = 0x2b3237, g = u => ground(...F.at(u, .15)) - LOC + .13, lo = Math.min(g(0), g(L)) - .7, w1 = [.34, 2.14], door = [2.42, 3.36], w2 = [4.02, 6.94], wood = [7, 7.86], sill = .82, head = 2.62, dark = { hex: 0x3b444a, low: 0x15191c, bar: 0xdfe3e1, w: .045 };
+    F.wall("plain", PAINT, [[0, lo], [L, lo], [L, MID], [0, MID]], [{ at: [...w1, sill, head], glass: dark, jamb: 0xd9dddb }, { at: [...door, g(2.9), head - .04], gap: 0xeef1ee, d: .08, jamb: 0xd9dddb }, { at: [...w2, sill, head], glass: dark, jamb: 0xd9dddb }]);
+    // black down each side and over the top of them, round the timber too, along the foot, and down the end by the shops
+    for (const [a, b, c] of [[...w1, sill], [...door, g(2.9) - .1], [w2[0], wood[1], .74]]) for (const q of [[a - .09, a, c, head + .09], [b, b + .09, c, head + .09], [a, b, head, head + .09]]) F.box(q[0], q[1], 0, .025, q[2], q[3], INK); for (const [a, b] of [[0, w1[0] + 2.0], [door[1] + .09, wood[0] - .06], [wood[1] + .09, L - .14]]) F.skin("plain", INK, [[a, lo], [b, lo], [b, g(b) + .1], [a, g(a) + .1]], [], { o: .018 }); F.box(L - .14, L, 0, .03, lo, MID, INK);
+    for (const [a, b] of [w1, w2]) F.box(a, b, 0, .05, sill - .05, sill, 0xe6e9e6);
+    // the door's two panes and its handle, the bench along the big window, and the timber: boards on end, on a white block
+    F.flat(DIM, door[0] + .13, door[1] - .13, 1.52, head - .17, -.055); F.flat(DIM, door[0] + .13, door[1] - .13, g(2.9) + .26, 1.36, -.055); F.box(door[0] + .04, door[0] + .08, -.08, -.03, 1.36, 1.58, 0x9aa1a3); F.flat(0x8f6237, w2[0] + .05, w2[1] - .05, 1.42, 1.48, -.06);
+    F.box(w2[1], wood[0], 0, .03, sill - .05, head, 0xe6e9e6); F.flat(0xa06a3a, ...wood, .74, head, .015); for (let u = wood[0] + .06; u < wood[1] - .02; u += small ? .16 : .08) F.flat(0x7c4d29, u, u + .012, .74, head, .027); F.box(wood[0] - .07, wood[1] + .1, 0, .07, lo, .74, PAINT);
+    // the sheets: their joins, a line of shade under them, and the name
+    F.box(0, L, 0, .04, MID, HIGH, SHEET); F.flat(0xa9afb0, 0, L, MID - .035, MID, .012); F.flat(0xc9cecd, 4.4, 4.415, MID, HIGH, .055); F.flat(0xc9cecd, 0, L, 4.36, 4.375, .065); F.pic("local", 6.3, 8.25, 3.5, 5.25, .08, .945);
+    // the little sign that sticks out from the corner, a takeaway cup on each side of it
+    F.box(.03, .11, .04, .42, 3.98, 4.5, 0xf4f5f3); for (const [a, b] of [[.04, .42], [.42, .04]]) { const u = a < b ? .03 : .11, C = K.on(F.at(u, a), F.at(u, b), LOC); C.skin("plain", 0x7a5237, [[.14, 4.08], [.24, 4.08], [.265, 4.32], [.115, 4.32]], [], { o: .012 }); C.flat(0x22262a, .1, .28, 4.32, 4.37, .014); }
+    // the other three sides (the wave's on the first), a roof behind them, and a capping round the top. The side to the shops only shows over their roof, but for the 10 cm the front stands out
+    const N = K.on(NE, CORNER, LOC), E = K.on(at(10.2, -LONG + .03), NE, LOC), S = K.on(at(-PROUD, -LONG + .03), at(10.2, -LONG + .03), LOC), back = 4.85; N.skin("plain", 0xf1f3f0, rect(0, N.L, -.3, HIGH)); E.skin("plain", 0xd9d8d2, rect(0, E.L, -.3, back)); S.skin("plain", SHEET, [[0, lo], [PROUD, lo], [PROUD, 4.1], [S.L, 4.1], [S.L, HIGH], [0, HIGH]]);
+    K.plate([F.X(.05, -.12, 5.1), F.X(L - .05, -.12, 5.1), E.X(.05, -.02, back), E.X(E.L - .05, -.02, back)], IRON, { eave: V, t: .05, edge: 0xb9bcb6 }); for (const [Q, a, b] of [[F, -.03, L + .03], [N, 0, N.L], [S, 0, S.L]]) K.beam(Q.X(a, Q === F ? .02 : 0, HIGH + .02), Q.X(b, Q === F ? .02 : 0, HIGH + .02), .06, 0xdfe0dc, 1, .03); K.wallIn(CAFE); }
   // ---- next door: cream boards on stumps, a pale green roof, a ramp up to the door under the end of it
   { const y0 = Math.max(ground(...N.at(1, .3)), ground(...N.at(N.L - 1, .3))), y = y0 + .45, CREAM = 0xf0dfae, GREEN = 0xa9c7b6, EDGE = 0x63786f, DIM = 0x2e363c, top = 2.62, F = K.on(N.at(6.1), N.at(N.L), y), B = K.on(N.at(0, -1.2), N.at(6.1, -1.2), y), lo = Math.min(ground(...N.at(-3)), ground(...N.at(N.L))) - y - .3;
     const panes = (W, L) => { for (const [a, b, c, d, n = 2] of L) W.wall && (W.box(a - .05, b + .05, .004, .03, c - .05, d + .05, 0x6f7c78), W.flat(DIM, a, b, c, d, .044), n > 1 && W.box((a + b) / 2 - .025, (a + b) / 2 + .025, .044, .058, c, d, 0x7d8984)); };
