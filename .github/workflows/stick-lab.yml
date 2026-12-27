@@ -18,8 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         set:
-          - { name: iphone-app-with-the-hold, image: xcode-27, mode: native, ways: "hand", hold: "yes" }
-          - { name: iphone-app-without-it, image: xcode-27, mode: native, ways: "hand", hold: "no" }
+          - { name: field-home-screen, image: xcode-27, mode: app, ways: "field" }
+          - { name: field-safari, image: xcode-27, mode: safari, ways: "field" }
     runs-on: ${{ matrix.set.image }}
     timeout-minutes: 90
     steps:

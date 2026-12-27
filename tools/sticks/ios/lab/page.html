@@ -25,7 +25,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
   const alone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, push = () => history.pushState({ sheet: "weather" }, "");
   let ready = false; const go = f => setTimeout(f, 500);
   // how the page came to be open. None of it by a person's tap, as in the game (it opens its town by itself, and a new version reloads itself)
-  ({ none() { ready = true; }, push() { push(); ready = true; }, hand() { push(); ready = true; }, push2() { push(); push(); ready = true; },
+  ({ none() { ready = true; }, push() { push(); ready = true; }, hand() { push(); ready = true; }, field() { push(); ready = true; }, push2() { push(); push(); ready = true; },
     replace() { if (!step) { next(1); go(() => location.replace(location.pathname + location.search + "&b=1")); } else { push(); ready = true; } },
     href() { if (!step) { next(1); go(() => { location.href = location.pathname + location.search + "&b=2"; }); } else { push(); ready = true; } },
     reload() { push(); if (!step) { next(1); go(() => location.reload()); } else ready = true; },
@@ -35,16 +35,20 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
     back() { push(); go(() => { history.back(); setTimeout(() => { ready = true; }, 300); }); } })[h]();
   addEventListener("popstate", () => { log("popstate", history.length); if (h !== "back") push(); });
   const name = n => { const j = n?.closest?.(".bs-joy"); return j ? j.dataset.joy : n?.id || n?.nodeName; }, list = L => [...L].map(t => [t.identifier, Math.round(t.clientX), Math.round(t.clientY), name(t.target)]);
-  let moves = 0; const opt = { capture: true, passive: true };
-  for (const k of ["touchstart", "touchend", "touchcancel"]) document.addEventListener(k, e => { log(k, { t: list(e.changedTouches), left: e.touches.length, moves, lag: Math.round(performance.now() - e.timeStamp) }); if (k === "touchstart") moves = 0; }, opt);
-  document.addEventListener("touchmove", () => { moves++; }, opt);
+  let moves = 0; const per = {}, opt = { capture: true, passive: true };
+  for (const k of ["touchstart", "touchend", "touchcancel"]) document.addEventListener(k, e => { log(k, { t: list(e.changedTouches), per: [...e.changedTouches].map(t => per[t.identifier] || 0), left: e.touches.length, moves, lag: Math.round(performance.now() - e.timeStamp) }); if (k === "touchstart") moves = 0; }, opt);
+  document.addEventListener("touchmove", e => { moves++; for (const t of e.changedTouches) per[t.identifier] = (per[t.identifier] || 0) + 1; }, opt);
   document.addEventListener("pointercancel", e => log("pointercancel", e.pointerId), opt);
   for (const k of ["visibilitychange", "contextmenu", "focusin", "selectionchange"]) document.addEventListener(k, () => log(k, document.visibilityState), opt);
   for (const k of ["pagehide", "pageshow", "blur", "focus", "resize", "scroll"]) addEventListener(k, () => { log(k, [innerWidth, innerHeight]); if (k === "pagehide") flush(); }, opt);
   visualViewport?.addEventListener("resize", () => log("vv", visualViewport.scale)); visualViewport?.addEventListener("scroll", () => log("vvscroll", visualViewport.offsetLeft));
   for (const el of document.querySelectorAll(".bs-joy")) for (const k of ["touchstart", "touchmove", "touchend"]) el.addEventListener(k, e => { if (claim && k === "touchstart") e.preventDefault(); }, { passive: !claim });
   const box = s => { const r = document.querySelector(`.bs-joy[data-joy="${s}"]`).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
-  const ask = { state: () => ({ ready, h, s: q.get("s"), step, alone, claim, hist: history.length, scr: [screen.width, screen.height], inner: [innerWidth, innerHeight], move: box("move"), look: box("look") }), mark: a => { log("mark", a); return true; } };
+  const ask = { state: () => ({ ready, h, s: q.get("s"), step, alone, claim, hist: history.length, scr: [screen.width, screen.height], inner: [innerWidth, innerHeight], move: box("move"), look: box("look") }), mark: a => { log("mark", a); return true; },
+    // a text box, as the game has (your name in the middle at the start, Chat above the sticks), and what's chosen in it
+    box: a => { document.getElementById("f")?.remove(); const i = document.createElement("input"); i.id = "f"; i.type = "text"; i.value = "Tom Tester"; i.autocomplete = "off"; i.spellcheck = false; i.style.cssText = `position:absolute;left:${a[0]}px;top:${a[1]}px;width:${a[2]}px;height:40px;box-sizing:border-box;padding:0 12px;border:0;border-radius:11px;font:500 16px system-ui;color:#111;background:#fff;touch-action:auto;-webkit-user-select:text;user-select:text`; document.body.append(i); const r = i.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); },
+    chosen: () => { const i = document.getElementById("f"); return { on: document.activeElement?.id || document.activeElement?.nodeName, from: i?.selectionStart, to: i?.selectionEnd, top: Math.round(i?.getBoundingClientRect().top || 0), vv: Math.round(visualViewport.height), inner: innerHeight, y: scrollY }; },
+    away: how => { const i = document.getElementById("f"); if (how !== "gone") i?.blur(); if (how !== "blur") i?.remove(); return true; } };
   log("page", { h, step, alone, hist: history.length, url: location.search });
   setInterval(async () => { if (document.hidden) return; flush(); document.getElementById("t").textContent = `${h} step ${step}${claim ? " claim" : ""}${alone ? " app" : " browser"} history ${history.length} ${ready ? "ready" : "..."}`;
     try { const c = await (await fetch("/__cmd?page=" + page)).json(); if (c?.do) { let r; try { r = ask[c.do](c.arg); } catch (e) { r = { error: String(e) }; } Q.push([at(), "answer", { id: c.id, r }]); flush(); } } catch {} }, 250);
