@@ -18,7 +18,7 @@
 // balk: how long it'll sit in its car getting no nearer to someone on foot before it gets out after them (s)
 export const BOT = { run: 11, flee: 0.92, see: 0.25, roam: [110, 260], car: 90, top: 120 / 3.6, fly: 223 / 3.6, lost: 200, call: 170, back: 95, radio: 4, give: 15, balk: 3, quick: [1.25, 1.5], far: 100 };
 // what the others see it in: its police car (lights and siren going) and the police's plane, which is a red one once it's the escape artist's. The g's for the game: it isn't one of the town's (townPeers)
-export const COP = "police~gls", JET = "plane~g", PLAIN = "plane~rg";
+export const COP = "police~gls", JET = "plane~g", PLAIN = "plane~rg", CHOP = "heli~g";  // (and the helicopter the escape artist has for the final minute)
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FOOT = 0.45, WIDE = 1.8, SQUEEZE = 1.35;  // (how much room it wants each side of it: on foot, in a car, and in one when there's no wider way)
 
@@ -48,10 +48,10 @@ export function search(M, open, ax, az, bx, bz, r, cell = 1, most = 1e9) {
 // at: where it starts, { x, z, h }. k: how fast it is, 1 being as fast as you (its handicap), and grip: how well it turns and pulls away. car: what it says it's in when it's in one ("car~m", as you would). lane: how far to one side
 // of you it comes from (m), so two of them don't run as one. look: what it wears, on the end of "walk". own: what its own car is while it's the escape artist, and police while it isn't. seat: it starts in it
 // step(dt, t, { still, hit, after, from, ride, cop }): dt in seconds, t in ms. still: it can't move (hit: it's been caught). after: who it's chasing, or from: who's chasing it, each { k, x, y, z, up }
-// under an id (up: they're flying). ride: whether they're in something, which it then wants to be too. cop: whether it's the police. B.lot: where it's left its own car, while it's out of it
+// under an id (up: they're flying). go: how quick it is just now, 1 as usual. heli: the final minute: if it's the escape artist, it's up in a helicopter. ride: whether they're in something, which it then wants to be too. cop: whether it's the police. B.lot: where it's left its own car, while it's out of it
 export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat = false, lane = 0, look = "", rnd = Math.random }) {
   const B = { k: "walk" + look, x: at.x, y: W.y(at.x, at.z), z: at.z, h: at.h || 0, p: 0, r: 0, v: 0, mode: "foot", lot: null }, home = { x: at.x, z: at.z }, saw = new Map();
-  let cop = seat, pace = 1, mine = false, best = 1e9, bestAt = 0, farAway = 0, begun = 0, upAt = 0, downAt = 0, alone = 0, wide = false, vy = 0, pad = null;  // (mine: it's in its own car. best: the nearest it's got to someone on foot, in this car)
+  let cop = seat, pace = 1, chop = false, mine = false, best = 1e9, bestAt = 0, farAway = 0, begun = 0, upAt = 0, downAt = 0, alone = 0, wide = false, vy = 0, pad = null;  // (mine: it's in its own car. best: the nearest it's got to someone on foot, in this car)
   let vx = 0, vz = 0, way = null, wi = 0, wayFor = null, wayTil = 0, plan = null, pi = 0, planFor = null, job = null, farAt = 0, fine = false, M = null, lookAt = 0, goal = null, goalTil = 0, dodge = null, dodgeAt = 0, want = null, carAt = 0, toTil = 0, inAt = 0, back = 0, backs = 0, slow = 0, off = 0, jam = null, jamTil = 0, was = null, turnBack = 1;  // (jam: where it gave up on a car. It doesn't get back in that one)
   const inCar = () => B.mode === "car" || B.mode === "stop", room = () => inCar() ? (fine ? SQUEEZE : WIDE) : FOOT, away = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -83,7 +83,7 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
 
   // ---- on foot: up to speed and round corners about as quickly as you are
   // (quicker: more time goes by for it than for you, in steps no longer than they were, so it takes the same corners and stops at the same walls)
-  const quick = go => (dt, ...a) => { const n = dt * pace > 0.045 ? 2 : 1; for (let i = 0; i < n; i++) go(dt * pace / n, ...a); };
+  const quick = go => (dt, ...a) => { const n = Math.max(1, Math.ceil(dt * pace / 0.045)); for (let i = 0; i < n; i++) go(dt * pace / n, ...a); };
   const run = quick((dt, x, z, speed) => { const dx = x - B.x, dz = z - B.z, d = Math.hypot(dx, dz) || 1, s = Math.min(speed, d / Math.max(dt, 0.02)), e = Math.min(1, dt * 8), ox = B.x, oz = B.z; vx += (dx / d * s - vx) * e; vz += (dz / d * s - vz) * e;
     B.x += vx * dt; B.z += vz * dt; W.slide(B, ox, oz); const gx = B.x - ox, gz = B.z - oz, went = Math.hypot(gx, gz); if (went > 0.004) B.h = wrap(B.h + wrap(Math.atan2(gx, gz) - B.h) * Math.min(1, dt * 11)); B.v = dt ? went / dt : 0; B.y = W.y(B.x, B.z); });
 
@@ -101,7 +101,7 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
     B.k = "walk" + look; B.mode = "foot"; B.p = B.r = B.v = vx = vz = 0; B.y = W.y(B.x, B.z); forget(); };
 
   // ---- its own car: into it, where it's put. (An ordinary one while it's the escape artist, a police car while it isn't)
-  const paint = () => { if (B.mode === "air") B.k = cop ? JET : PLAIN; else if (mine && inCar()) B.k = cop ? COP : own; };
+  const paint = () => { if (B.mode === "air") B.k = cop ? JET : chop ? CHOP : PLAIN; else if (mine && inCar()) B.k = cop ? COP : own; };
   const into = (s, v = 0) => { Object.assign(B, { x: s.x, z: s.z, h: s.h, v, mode: "car", lot: null }); mine = true; vx = vz = vy = 0; back = backs = slow = inAt = 0; best = 1e9; farAway = downAt = 0; dodge = want = pad = null; saw.clear(); forget(); sit(); paint(); };
   if (seat) into(at);
 
@@ -117,12 +117,13 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
   const stuck = (t, trying) => { if (!was || !trying || t - was.t > 1500) { was = { t, x: B.x, z: B.z }; return; } if (t - was.t < 700) return; const still = Math.hypot(B.x - was.x, B.z - was.z) < 0.6; was = { t, x: B.x, z: B.z }; if (!still || job) return; lookAt = goalTil = wayTil = 0; const a0 = rnd() * 6.28;
     for (const d of [0.8, 1.4, 2.4]) for (let i = 0; i < 8; i++) { const x = B.x + Math.sin(a0 + i * 0.785) * d, z = B.z + Math.cos(a0 + i * 0.785) * d; if (W.open(x, z, FOOT) && clearWay(W.open, B.x, B.z, x, z, 0.2)) { B.x = x; B.z = z; vx = vz = 0; return; } } };
 
-  B.step = (dt, t, { still = false, hit = false, after = null, from = null, ride = false, cop: now = cop } = {}) => { dt = clamp(dt, 0, 0.1);
+  B.step = (dt, t, { still = false, hit = false, after = null, from = null, ride = false, cop: now = cop, go = 1, heli = false } = {}) => { dt = clamp(dt, 0, 0.1);
     // it's just been caught, or it's just caught someone. Its own car changes with it, and if it's on foot with none about, there's one beside it. Caught in a car it took, that's its police car now
     if (now !== cop) { cop = now; Object.assign(home, { x: B.x, z: B.z }); best = 1e9; farAway = 0; alone = t; pad = null; if (cop && !inCar() && B.mode !== "air" && !(B.lot && away(B, B.lot) < 40)) B.lot = W.beside?.(B.x, B.z, B.h) || B.lot; if (cop && own && inCar()) { mine = true; B.lot = null; } paint(); }
     if (still && B.mode === "air") { if (hit) B.r = wrap(B.r + dt * Math.PI * 2); B.x += Math.sin(B.h) * B.v * dt; B.z += Math.cos(B.h) * B.v * dt; B.y = Math.max(B.y, W.y(B.x, B.z) + 9); saw.clear(); return B; }  // (caught up there: it rolls over once a second and flies on, as yours does)
     if (still) { vx = vz = B.v = 0; was = null; dodge = null; forget(); if (hit) B.h = wrap(B.h + dt * Math.PI * 2); if (inCar()) sit(); else B.y = W.y(B.x, B.z); return B; }  // (someone's been caught: it spins, once a second, as you do)
-    const look2 = L => Object.entries(L || {}).filter(([, q]) => q).map(([id, q]) => Object.assign(seen(id, q, t), { at: q, up: !!q.up })), foes = look2(from).sort((a, b) => a.d - b.d), prey = look2(after)[0]; pace = BOT.quick[cop && prey && prey.d > BOT.far ? 1 : 0];
+    const look2 = L => Object.entries(L || {}).filter(([, q]) => q).map(([id, q]) => Object.assign(seen(id, q, t), { at: q, up: !!q.up })), foes = look2(from).sort((a, b) => a.d - b.d), prey = look2(after)[0]; pace = BOT.quick[cop && prey && prey.d > BOT.far ? 1 : 0] * go;
+    if (heli && !cop && B.mode !== "air") { if (mine && inCar()) B.lot = { x: B.x, y: B.y, z: B.z, h: B.h, p: B.p, r: B.r }; mine = false; chop = true; Object.assign(B, { mode: "air", y: W.y(B.x, B.z) + 35, v: 20, p: 0, r: 0 }); alone = t; pad = null; forget(); paint(); } if (cop) chop = false;
     if (cop && prey) { const P = prey.at; begun ||= t; if (prey.d <= BOT.lost) begun = -1e9; upAt = prey.up ? upAt || t : 0; farAway = prey.d > BOT.lost && t - begun > BOT.give * 1000 ? farAway || t : 0;
       // they've taken off: so does it, once its plane's come
       if (prey.up && B.mode !== "air" && t - upAt > BOT.radio * 1000) lift(prey, BOT.call);
@@ -133,7 +134,7 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
     if (B.mode === "air") {
       if (prey) { const P = prey.at, lead = Math.min(2.2, prey.d / Math.max(20, B.v * pace)) * 0.8; fly(dt, prey.x + prey.u * lead, P.y + (prey.up ? 0 : 40), prey.z + prey.w * lead, BOT.fly * k, prey.up ? 5 : 30); return B; }
       // the escape artist, up here: away from whoever's flying after it, weaving. With nobody up here for nine seconds, it comes down on a road and drives off
-      const f = foes.find(f => f.up); if (f || !alone) alone = t;
+      const f = foes.find(f => f.up); if (f || !alone || heli) alone = t;
       if (t - alone > 9000) { pad ||= W.near?.(B.x, B.z, -Math.sin(B.h), -Math.cos(B.h)) || null; if (pad) { const d = Math.hypot(pad.x - B.x, pad.z - B.z); if (d < 22) { into(pad, 12); return B; } fly(dt, pad.x, W.y(pad.x, pad.z) + 4 + d * 0.3, pad.z, BOT.fly * k * 0.55, 5); wide = wide && d > 40; return B; } alone = t; }
       const out = Math.hypot(B.x - home.x, B.z - home.z), a = out > 700 ? Math.atan2(home.x - B.x, home.z - B.z) : f ? Math.atan2(B.x - f.x, B.z - f.z) + Math.sin(t / 1900) * 0.7 : B.h + 0.5;
       fly(dt, B.x + Math.sin(a) * 300, W.y(B.x, B.z) + 55 + Math.sin(t / 3100) * 15, B.z + Math.cos(a) * 300, BOT.fly * k * BOT.flee * 0.9, 25); return B; }
