@@ -7456,7 +7456,7 @@ Ash, with a picture of the list: "Add in more locations and URLs specific for ea
 
 - **Thirty more places** in `PLACES` (`inverloch-prime-menu.mjs`): 12 in town, 7 by the inlet, 2 on the coast, 4 round the edge of town, and five handy ones (FoodWorks, the bakery, the post office, the police station, Mitre 10). With that many, the list has a button
   for each part of it along the top (`.pr-jump`, only in a list of more than 24, so not in Moorooka).
-- **Go and Copy link** are under every picture and on every place's own page, where its address is written out too. A copy that doesn't work tells you the address instead.
+- **Go and Copy link** are under every picture and on every place's own page, where its address is written out too. A copy that doesn't work tells you the address instead. On a very narrow phone one goes under the other.
 - **Each has an address of its own**, such as <https://inverloch.prime3d.au/skate-park>, which stands you where Go does and shows a picture of the place when it's sent. They're the short links Inverloch has had since 23 December ("Links to a spot"), with 19 more of
   them: 52 in all. The other two, `clock` and `football-club`, are next to places that are on the list.
 - **To add a place:** a line in `PLACES`, a line in `local/inv/places.json` with the same spot, its pictures (`node tools/inverloch/sign_pictures.cjs <served build> <id>`, then the same with `links <slug>`), and raise the menu's `?v=`. The tests say so if one's missing.
