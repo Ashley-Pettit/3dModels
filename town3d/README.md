@@ -8580,6 +8580,8 @@ Rod sent a picture of ours in Rainbow Park with "Information shelter is not loca
 - **Three open gums** (`gum`): a trunk that forks into arms with a tuft at each end, about 150 triangles, for a tree you can see the sky through.
 - **The animals** that lived where the bush is have moved: a gull to the grass by the table, a wombat past the bend in the path, and the koala's gum is looked at from the west (`inverloch-animals.mjs`).
 - The model's own trees there are taken out by `clearings`, not `town.json`, so nothing else moves.
+- **The stray table** (Rod, later that day, with another picture: "Picnic table & Information Shelter are not located in these positions. Delete them"): the one at (-94.6, -166.6), from 26 December, is gone from
+  `inverloch-rainbow-park.mjs`. His photo of that spot (`rainbow/26`) has bark, rocks and trees there. Its four random numbers are still drawn, so everything after it looks the same: only the table's 156 triangles went.
 
 **Guesses.** Where the track goes once it's in the trees (it comes out where the aerial has a gap at the top of the beach), the bush's west end (it really carries on to the point), how far back the gums stand, and what's on the boards, which is made up.
 **Left out:** the small sign you can see inside the track, and the fallen branches.
