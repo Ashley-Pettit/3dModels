@@ -83,6 +83,8 @@ export function installHillsidePublic(THREE) {
       }
     }
     // A low, broken coastal understory leaves the sea view and all path joins open.
+    // (Rod's photos of 27 December 2026 have it 3 to 8 m high here, with three tracks through: inverloch-ramsey-tracks.mjs has that, so the app says so and these are left out)
+    if(!globalThis.anOwnScrub) {
     const crown=new THREE.IcosahedronGeometry(1,0),v=crown.attributes.position;
     for(let j=0;j<12;j++) {
       const p=station(10+j*6.7,-3.5-(j%3)*.45),g=model.groundAt(p.x,p.z);
@@ -95,7 +97,9 @@ export function installHillsidePublic(THREE) {
         }
       }
     }
-    crown.dispose();cube.dispose();
+    crown.dispose();
+    }
+    cube.dispose();
     model.addParts([{positions:Float32Array.from(positions),colors:Float32Array.from(colors),matrix:I,roughness:.96,doubleSide:true}]);
     fitted.add(model);
   }

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
 import * as F from "../town3d/inverloch-ramsey-foreshore.mjs?v=1";
 import * as S from "../town3d/inverloch-info-shelter.mjs?v=1";
-import { SPOTS } from "../town3d/inverloch-animals.mjs?v=5";
+import { SPOTS } from "../town3d/inverloch-animals.mjs?v=6";
 import { fights } from "./flicker/planes.mjs";
 const LEND = { lend: ["ripple", "gladeBush", "infoShelter"] }, BOTH = [false, true].map(small => ({ small, ...place(["foreshore"], { small, ...LEND }) })), say = p => p.map(v => v.toFixed(1)).join(", ");
 const ARMS = [[[-189.6, -133.6], [-181.4, -127], [-180, -120], [-182.6, -112.6], [-187.8, -106.4], [-193, -100.4], [-197.2, -94], [-201.2, -86.4], [-205, -79.4], [-208, -74.6]], [[-183, -130], [-174, -127.6], [-165, -128.8], [-157, -131.4], [-149, -134.6], [-141.6, -138], [-133, -139.4]]];
