@@ -12,3 +12,6 @@
 13:52:26.789    TAKEN {"h":"first","mode":"app","where":"first","x":382,"name":"hand, then Move","move":[0],"look":[],"taken":["move"],"at":245,"afterThumb":245,"left":0,"times":1,"hand":0,"gone":false,"err":null}
 13:53:04.601    again: no icon on the Home Screen for first
 13:53:20.409    TAKEN {"h":"first","mode":"app","where":"first","x":382,"name":"hand, then Look","move":[],"look":[0],"taken":["look"],"at":296,"afterThumb":296,"left":0,"times":1,"hand":0,"gone":false,"err":null}
+13:53:55.715    TAKEN {"h":"first","mode":"app","where":"first","x":382,"name":"hand, then Move, then Look","move":[0],"look":[],"taken":["move"],"at":244,"afterThumb":244,"left":0,"times":1,"hand":0,"gone":false,"err":null}
+13:54:15.701    TAKEN {"h":"first","mode":"app","where":"first","x":382,"name":"hand, then Look, then Move","move":[],"look":[0],"taken":["look"],"at":245,"afterThumb":245,"left":0,"times":1,"hand":0,"gone":false,"err":null}
+13:54:40.578    TAKEN {"h":"first","mode":"app","where":"first","x":382,"name":"hand, then both, and Look pressed three times","move":[0],"look":[],"taken":["move"],"at":245,"afterThumb":245,"left":0,"times":1,"hand":0,"gone":false,"err":null}
