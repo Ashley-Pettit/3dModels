@@ -8381,6 +8381,7 @@ Ash: "Add anything missing to moorooka prime". Inverloch had got its animals the
 - **What it costs:** 10,300 triangles (8,500 on a phone) with no new kind of piece, and the second signs picture is 2,048 rows, from 1,792. The list's limits went from 510,000 to 521,000 triangles and to those rows. The two old pieces and part of the estate go. It's all behind the loading screen: no
   listener, timer or fetch.
 - `tools/test-inverloch-mitre10.mjs` walks to the doors, through the shed, round the yard and in to the hire yard, and checks that the walls and wire stop you, that the cars stand clear in their bays, and that nothing shares a spot.
+- **One pole at the corner, not two** (Ash, 27 December 2026: "Remove random pole on road"). A second, bare one stands by it in Rod's photos, but the town's kerb runs inside where it was, so it stood on the road.
 
 **Guesses.** What's down the yard past the gate, the shed's south end, the sheds behind Gas & Hire, what's on the shelves, and which cars are there.
 
