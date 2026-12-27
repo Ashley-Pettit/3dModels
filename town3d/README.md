@@ -7806,8 +7806,8 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
 - **Later that night** Ash: "Rather than everyone getting stunned, only stun the player that got caught. But give the new escape artist 3 seconds of invulnerability (looks gold) and 10 seconds of double speed and acceleration. During standard times. The escape artist should
   have their top speed decreased by 5% but no change to accel. Add in some rubber band mechanics. Players with low scores should quietly have their speed increased so they can come back. As their score equalises, ensure their bonus is removed. For the final minute - go it's time
   for double points - teleport the escape artist to the chopper. The police as per normal can get their aircraft."
-  - *Gold:* 3 s (`RULES.grace`, in `chainOf`, so every phone turns down the same catches). A glowing coat round whatever they're in on everyone's screen (`coatDraw`), and a gold edge on their own.
-  - *Speed* (`speeds`, from the list of catches): twice on top and pulling away for 10 s, then 5% off the top only. The other way in is `C.tagGo(top, pull)` in `townCar`, and `F.tagK` on foot. Bots have it in `go`.
+  - *Gold:* 5 s (3 till later that night; `RULES.grace`, in `chainOf`, so every phone turns down the same catches). A glowing coat round whatever they're in on everyone's screen (`coatDraw`), and a gold edge on their own.
+  - *Speed* (`speeds`, from the list of catches): twice on top and pulling away for 8 s (10 till later that night), then 5% off the top only. The other way in is `C.tagGo(top, pull)` in `townCar`, and `F.tagK` on foot. Bots have it in `go`.
   - *Catching up:* 2% quicker for each point behind the leader, 20% at most (ours), police or escape artist, bots too. Worked out from the points as they stand, so it goes as they draw level. It's meant to be quiet: nothing in the game says so.
   - *The final minute* (`finale`, `RULES.last`): a point then counts twice (`points`), everyone hears `radio/final.mp3`, and whoever has it is put in a helicopter of their own, 35 m up over where they were (`C.copChop`). So is anyone who catches them without flying. Bots too.
 - **Later still** Ash: "I want the escape artists max speed to degrade slowly the longer they remain on the run reset once caught. Maybe 1% top speed every 5 secs. Give the escape artist a barrel roll. 2 secs of invul. Favour defender. Dodges left or right no collision occurs.
@@ -7818,11 +7818,15 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
   - *Rolls and gloats* go out as `roll` and `gloat`, and in the list with the catches. `story` works out from the three together what counted, so every phone agrees whichever word came first: a catch inside a roll (0.15 s before it to 0.25 s after) isn't one, and it's a point to the
     roller, one a roll however many hit them. A phone that already took it as a catch takes it back (`undone`). In a car it's the potato hotrod's dodge (`C.tagRoll`), and everyone sees it (`C.sawRoll`). 2 and 1 on a keyboard. Bots roll too, about two times in three, and gloat now and then.
   - *Settled* leaves room for every dodge and gloat anyone could still get, so it's called later than it was (about 3:51 for someone who's never caught).
+  - *Bumping:* police cars don't drive through one another (`solids`, `hits`, and `C.tagWall` into the car's own contact code, so it's the same soft bounce as off a wall). Each phone only stops its own car, at where it sees the others. The escape artist's left out of it: touching them's a catch or a dodge.
+  - *On the water* a police car's a police boat (`townRunabout(true)`, `policeboat~g`), yours and the bots'. Bots go in after someone who's out there in something, and not otherwise (`W.sea`).
   - *Four to a game:* `lobby.want`. Someone joining takes a bot's place. Up to seven bots.
   - *On the sign:* `escape` in `FUN` (`inverloch-prime-menu.mjs`), only for people who have the game (`when`), till `ESCAPE_ALL` is on.
 - **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, and nobody else. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
 - **The radio:** everyone hears the call-out while the police wait, with the street in it, and the answer 2 s before they're let go (`RULES.reply`; the police only, till Ash asked for the escape artist to hear it as well). `town3d/voice/radio` has a recording for each place (ElevenLabs, 25 KB each, squashed to sound like a radio); each phone fetches its one and the
   answer as the countdown starts, plays them once and lets go of them (`snd.line`). A new place in `SEEN` needs its own recording. The words are on the screen too.
+- **How you placed** (`placed`): Stuart says it as the results come up, from how far in front or behind you were (Ash, 28 December 2026: "At the end have Emma or Stuart tell me how I placed"). Within 4 points is close, 12 or more in front is "You dominated it!". It's
+  only fetched then, and it's on the results in words as well.
 - **Sirens** are on from the start (2 on a keyboard, or Code 1, turns yours off), but held quiet till the radio's done (`snd.sirenHold`). Others' are heard within 160 m (`snd.sirenNear`).
 - **Lights in the sky:** for the escape artist, a beam 260 m tall over each of the police, red then blue, wider the further off (`haloMake`). Two see-through shapes each, made as the game starts and only moved after that.
 - **A handicap** still takes 5% a step off your speed, but half that off your steering (`RULES.handling`, `C.gripK`). The race is as it was.
@@ -7834,7 +7838,7 @@ Ash: "Add in a bot into Inverloch 3d that I can test the tag game with." Add a b
 - **It's one more player,** played by the phone of whoever added it. It has a `newGame` of its own, and what it and its player say to each other goes by the same words the others use, a frame later. So being caught, the spins, who has it and the points are the
   game's own rules, not a copy of them. `P.put` in `townPeers` puts it in with the other players, so it's drawn, named and pointed to as they are. It isn't someone to invite, chat to or ride with: `folk()` counts the people in town without the bots, so
   Chat and Emote don't come and go under your thumb as one runs in and out of 200 m. Twelve players is the most a town shows, and bots go over that (to sixteen), or there'd be one after you that you couldn't see.
-- **A quarter quicker than you, less its handicap,** and the police ones half as quick again when they're more than 100 m off (`BOT.quick`, since 28 December 2026), so on foot one gets away from you: take a car. On foot you run at 11 m/s, and it goes by that. It starts with a handicap of 2 (10% slower), which is on the card to change. Running away it only manages 92% of that, or it'd never be caught. It sees you a quarter of a
+- **About a fifth quicker than you, less its handicap,** and the police ones over two fifths when they're more than 100 m off (`BOT.quick`; a quarter and a half till Ash's "Decrease bot speed by 5%", 28 December 2026), so on foot one gets away from you: take a car. On foot you run at 11 m/s, and it goes by that. It starts with a handicap of 2 (10% slower), which is on the card to change. Running away it only manages 92% of that, or it'd never be caught. It sees you a quarter of a
   second late, so it can be dodged, and with you nearly on it, it turns sharply every few seconds. With you more than 38 m off it jogs. It keeps within a couple of hundred metres of where it became the escape artist.
 - **Finding its way:** straight at you if there's room, or a way round found on a grid (`search`), a little a frame, so no frame's held up. First a short one; if a fence has its gate a street away, a longer one while it heads for the nearest it can get. What stops it is what
   stops you: the walls in `T.invStatic`, deep water and the edge of town. Sent from one spot to another all over the real town 560 times, it got there 556. The other four started or ended in a yard with no way in or out on foot. It never goes through a wall to get there.
@@ -8996,6 +9000,11 @@ Ash: "I want to be able to drive the vehicles in the surf life saving shed". Bot
 - **"A few more trail bikes around town and some as JetSkis"** (Ash): three on land and three in the shallows. A trail bike in half a metre of water is a jet ski already, so they're all `moto: "t"`. At a very low tide one could be a bike on the sand.
 - **The view behind every car was held down** by the shed's `lid` for an hour: the Hub has a `lid` too, that's something else. `T.lids` names the shed now.
 
+## You're in the car (28 December 2026)
+
+Ash: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem". It's the figure of you that third person has always had (`townMe`), sat down at the wheel with its legs put away, so there's nothing new to keep. `C.seat` in `townCar` says where.
+In every town, in cars with see-through windows. Not in the vans, the trucks, the bus or the hotrod, nor where somebody's drawn driving already. Other players don't see you in it.
+
 ## Thin posts don't stop you (28 December 2026)
 
 Ash: "Remove collision from any small signs, walk or drive. Like traffic lights, street lights, speed signs". `post` in `src/explore/collision.mjs` takes nothing thinner than 16.5 cm (`THIN`), so signs, light poles, bollards and stakes can still be asked for and don't stop anyone.
@@ -9161,6 +9170,26 @@ fitness stop down to where `inverloch-pensioners.mjs` starts, about 190 m of it.
 
 **Guesses.** Which bush stands where, and how high the trees are. How the tracks bend between two photos. What grows between the old path and the sand. Where each tussock and clump of dune grass is.
 **Left out:** everybody in the photos, their cars' number plates, and the small print on the signs.
+
+## Inverloch: A'Beckett Street's south side, from Rod's photos (28 December 2026)
+
+Rod walked the street on 14 December and took one photo square on to each shop, Gigi by Nature to the dentist (3A to 27). The names were already on, over flat fronts. `inverloch-beckett-south.mjs` (`beckettSouth`, on his list) has the shops themselves.
+
+- **Where things are.** Nine of the photos were lined up with each other (130 corners, a pixel out on average) and tied to the state's aerial photo, so sizes are good to 10 cm or so. The map has these walls 3.5 m further west than the aerial, and 1.4 m further back.
+  They stand where the map has them, as the street in front does. Each is its own length but three, to meet what's beside it: 3A is a seventh longer, the pie shop a twelfth shorter and the dentist's a sixteenth shorter.
+- **A front's own measure** is `F`: `u` along it from its left end as you face it, `o` out from it to the street, and heights over the sea. `A3`, `PIE`, `AGENT`, `BENNY`, `ROW` (11 to 19) and `WEST` (23 to 27) are the lines.
+- **What came out.** The town centre's own shops here (`OLD`, four of `INV_TOWN`'s buildings), and what it stood on the footpath under its verandahs (`front`, `drops`): the app asks `globalThis.anSouth`. `invABeckettWest` is only for when this can't load. What it lays flat stays, and so
+  do the lamps, the garden beds, the arcade, and Alex Scott and Staff's red fascia, posts and roof sign.
+- **Signs.** One that's the colour of the board it's on is painted 2 px past its edges (`box(hex, -2, -2, w + 4, h + 4)`), or a thin line shows round it. In capitals, a sign's size is about 1.3 times the picture's height to fill it.
+- **Shop cards:** each front in `inverloch-shops.mjs` is where that shop's window is now. The row's were out by up to 5 m.
+- **People** walk past the pie shop's table, not through it (`tools/walkers/own_paths.py`).
+- About 6,100 triangles, 5,300 on a phone, less what came out, and no more draws. The list is at 667,500 (535,600 on a phone), and its limit went up to 680,000. Its 54 signs and windows take the signs' second picture from 2,560 rows to 2,944: about 4 MB more for a computer's
+  graphics chip and 1.5 MB for a phone's. No listener, timer or fetch, and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-beckett-south.mjs`.
+
+**Guesses.** What's inside each window past the first metre or two, the backs of the row and of number 23, the roofs no photo sees over, and how deep the dentist's is.
+**Left out:** everybody in the photos, prices, phone numbers and web addresses on the glass, the pie shop's chef and Teepees' own tent (plain ones stand in for both), and what the shops' posters say.
+**Not done yet:** in front of the agency and Benny's the kerb comes out about 3 m, with garden beds, a brick path, tables and four flagpoles. The town still has parking there.
 
 ## Inverloch: Ramsey Boulevard without the humps (28 December 2026)
 
