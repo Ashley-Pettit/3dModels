@@ -8403,6 +8403,17 @@ Ash: "Add anything missing to moorooka prime". Trains rolled through in silence 
 
 Tests: `tools/test-inverloch-moorooka-town-sound.mjs`.
 
+## Moorooka: brighter shopfronts in the shade (27 December 2026)
+
+Last on the list Ash said "Keep going" to: "Brighter shopfronts on the shady side (I'd show a before and after first)". What the sun doesn't reach gets about a fifth of the light. That's right for the back of a house, and too dark for a shop under an awning or
+facing away from the sun: the real ones have lights on inside and a pale footpath in front.
+
+- **`shade`** is a number a piece can have when it's given to the model (`addParts`; `tools/moorooka/shade_model.py`, model `?v=128`): 2 is twice the sky's light on it, with the sun's left alone. So every colour stays the colour it was, and what's in the sun hardly
+  changes. Adding light of the piece's own colour instead turned the awnings' undersides purple, as they're painted to look grey under the town's greenish light from below.
+- **Who has it:** everything `moorooka-strip.mjs` draws (`SHADE`), which is Beaudesert Road's shops with their awnings and paving, and the other shopfronts in `app.html` (`shady`), all at 2. The rest of the town is as it was.
+- **Light:** three more shaders, made behind the loading screen with the rest, and nothing more to draw, load or keep.
+- `tools/test-inverloch-moorooka-shade.mjs`: 3 tests.
+
 ## Name tags are never cut in half (27 December 2026, Inverloch and Moorooka)
 
 A place's name near the buttons along the top, or round the sticks on a phone, was sliced through by the edge of its layer (`clip-path` on `.inv-embed-labels`), and half of it hung in the sky.
@@ -8672,3 +8683,22 @@ Part of Ash's "Add anything missing to mooroooka prime. Fix bugs/ make better". 
 - Two brown and grey boxes stay as they were, in Yeronga Memorial Park (-285, -1582) and by the pool's plant (-372, -1545): it isn't clear what they are.
 - **The echidna's round** by Mayne Estate went through where the notice board is, so it's moved 7 m west.
 - Tests: `tools/test-inverloch-moorooka-playgrounds.mjs` has the pools' sizes, that their water's level, over the ground and under the concrete, and the twelve boxes. `fights` finds nothing that flickers. 25,500 triangles in all, up from 19,700.
+
+## Inverloch: 4 Williams Street, its fence, and the shops in front of it (27 December 2026)
+
+Rod sent six photos: "Fence - Complete the font (front) property fence. Building - The building is wrong. Use the attached photos to correct the building & complete the fence." The town had a small cottage on its own with a short piece of fence. The house is really built on to
+the back of the shops at 2, so the two are one place now: `inverloch-four-williams.mjs` (`four` in Rod's list).
+
+- **Where it is.** Four of the photos were lined up with each other and with the state's aerial photo, and a fifth, one of his of 14 December from across the road, gave the shops' front. The town stands 2.3 m further west than the aerial along here (the shops were moved back from
+  the road on 15 December), so all of it's moved with them. `at(a, b)` is the house's own measure: a metres east along it from the shops' wall, b metres out onto the lawn.
+- **Its heights** are over 12.7 m (the house) and 12.45 m (the shops). The land climbs a metre along the house in the town and 30 cm in real life, so its west end has more wall under it.
+- **The fence**: a low blue wall along Williams Street with spiked steel on it, its posts where they are in the photo, round the corner and all along the front (`STEEL`), then palings up the side (`PALING`).
+- **The shops**: 22.4 m of front from the house up to The Local, which `invWilliamsRow` still draws. That has a shorter outline and leaves out its own parapet, windows and awning when this has loaded (`own`), and `invWilliams4`, the old cottage, is only for when it hasn't.
+  Sunni Rae's old shopfront was still in the middle of the row, with a verandah of its own under the awning, so it's in `OWN` with the others.
+- **The corner** (`invCentreFootpaths`): the footpath was lawn from the end of the shops. It runs on to the kerb now, past the power pole to a ramp with two pale panels, then along The Esplanade 1.2 m off the fence to The Inlet's. The town's own kerb stops wherever somebody has paved
+  up to it, so that kerb is this one's as far as the paving goes.
+- **Next door**: the long cream house with the green roof behind the lawn stands where the model had a plain block (`gone`).
+- **Who walks there:** the lines along the shops ran through the new posts, so they're down the middle of the footpath, and a new one (the last) goes round the corner and along the fence to The Inlet.
+
+**Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
+**Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.
