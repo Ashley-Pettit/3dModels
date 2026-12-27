@@ -11,3 +11,21 @@
 13:27:00.187    kept {"h":"again","mode":"native","where":"again","x":382,"name":"swiping up 60","start":[true,true],"taken":[],"at":null,"touch":null,"saw":0,"end":[9554,134],"gone":false,"err":null}
 13:27:36.485    kept {"h":"again","mode":"native","where":"again","x":20,"name":"resting","start":[true,true],"taken":[],"at":null,"touch":null,"saw":0,"end":[9651,219],"gone":false,"err":null}
 13:28:14.369    kept {"h":"again","mode":"native","where":"again","x":20,"name":"sliding sideways","start":[true,true],"taken":[],"at":null,"touch":null,"saw":0,"end":[9655,216],"gone":false,"err":null}
+13:29:10.347    kept {"h":"again","mode":"native","where":"again","x":20,"name":"sliding up","start":[true,true],"taken":[],"at":null,"touch":null,"saw":0,"end":[9640,212],"gone":false,"err":null}
+13:29:47.368    kept {"h":"again","mode":"native","where":"again","x":20,"name":"swiping up 60","start":[true,true],"taken":[],"at":null,"touch":null,"saw":0,"end":[9654,224],"gone":false,"err":null}
+13:29:57.305 
+again-iphone-app-with-the-hold: both thumbs held for 9 s, a hand on the bar 8 times in that (which touch of the hand took the thumbs, and when; . all 8 and never)
+| hand | x 201 | x 382 | x 20 |
+|---|---|---|---|
+| resting | . | . | . |
+| sliding sideways | . | . | . |
+| sliding up | . | . | . |
+| swiping up 60 | . | . | . |
+
+again-iphone-app-with-the-hold: both thumbs held for 9 s, a hand on the bar 8 times in that (which touch of the hand took the thumbs, and when; . all 8 and never)
+| hand | x 201 | x 382 | x 20 |
+|---|---|---|---|
+| resting | . | . | . |
+| sliding sideways | . | . | . |
+| sliding up | . | . | . |
+| swiping up 60 | . | . | . |
