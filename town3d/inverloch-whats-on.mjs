@@ -18,7 +18,7 @@ export const PLACES = {  // x and z are where its calendar stands, in the town's
   glade: { n: "The Glade", a: "The Esplanade", x: 10.2, z: -204.2, look: [15.4, -195.6, .543] },
   env: { n: "Bunurong Environment Centre", a: "1 Ramsey Boulevard", x: -80, z: -281, look: [-74, -288.5, 2.467] },
   hub: { n: "Inverloch Library and the Hub", a: "16 A'Beckett Street", x: -214.5, z: -374.2, look: [-207.5, -366.5, .738] },
-  reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -163.2, z: -517.6, look: [-154.3, -515.3, 1.318] },  // (just in the gate, clear of the carnival's rides: inverloch-carnival.mjs)
+  reserve: { n: "The Recreation Reserve", a: "11 Reilly Street", x: -163.2, z: -517.6, look: [-154.3, -515.3, 1.21] },  // (just in the gate, clear of the carnival's rides. You're put where you can see its button beside it as well: inverloch-carnival.mjs)
   bowls: { n: "Inverloch Bowls Club", a: "20 The Esplanade", x: 170.5, z: -133.5, look: [163.5, -126, -.751] },
   rotary: { n: "Rotary Centenary Park", a: "Ramsey Boulevard", x: -651, z: 233, look: [-645, 241, .644] },
   angling: { n: "Anderson Inlet Angling Club", a: "88 The Esplanade", x: 1010, z: -289, look: [1016.5, -296, 2.393] },
@@ -26,7 +26,7 @@ export const PLACES = {  // x and z are where its calendar stands, in the town's
   yacht: { n: "South Gippsland Yacht Club", a: "22 The Esplanade", x: 88.3, z: -153.5, look: [92, -145, .41] },
 };
 export const EVENTS = [
-  { at: "reserve", n: "Inverloch Family Carnival", also: "rides show fairground fun fair ferris dodgems", on: [["2026-12-26..2027-01-26", "18:00-22:00"]], say: "Rides, games, fairy floss and donuts. Free to get in, then you pay by the ride. Cash only, with an ATM there.", u: V + "inverloch-family-carnival-sadxw" },
+  { at: "reserve", n: "Inverloch Family Carnival", also: "rides show fairground fun fair ferris dodgems", on: [["2026-12-26..2027-01-26", "18:00-22:00"]], say: "Rides, games, fairy floss and donuts. Free to get in, then you pay by the ride. Cash only, with an ATM there. To see it here, press the yellow button inside the gate.", u: V + "inverloch-family-carnival-sadxw" },
   { at: "reserve", n: "New Year's Eve fireworks", also: "nye new years countdown", on: [["2026-12-31", "21:15-22:00"]], say: "They start at 9:30 pm. There are none at midnight.", u: V + "inverloch-new-years-eve-fireworks" },
   { at: "glade", n: "Farmers' market", also: "lions community sunday stalls produce", on: [["2026-12-27", "08:00-13:00"]], say: "The Inverloch Lions' market: local produce, food stalls and music.", u: V + "inverloch-lions-community-farmers-market-the-glade-lm3ct-n8ycx-h7kcp-dwhgm-wgrh8" },
   { at: "glade", n: "Twilight market and music", also: "lions farmers stalls produce band night", on: [["2026-12-30 2027-01-06 2027-01-13 2027-01-20", "15:00-20:00"]], say: "The Inverloch Lions' market: local stalls, food and live music.", u: V + "inverloch-lions-twilight-community-farmers-market" },

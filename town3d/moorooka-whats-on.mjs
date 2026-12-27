@@ -5,7 +5,7 @@
 // After changing that list, or a place below, run
 //   node tools/moorooka/whats_on.mjs --write
 // which puts the ones at a place on the map in here, and raises this file's ?v= in app.html. tools/test-inverloch-moorooka-whats-on.mjs fails until you do.
-import { installWhatsOn as install } from "./inverloch-whats-on.mjs?v=5";
+import { installWhatsOn as install } from "./inverloch-whats-on.mjs?v=6";
 
 export const PLACES = {  // x and z are where its calendar stands, in the town's metres; look is where Go to's Jump puts you, and which way you face. where: what Hey Moorooka's list calls it
   centre: { n: "Moorooka Community Centre", a: "40 Gainsborough Street", x: -484.5, z: 86.3, look: [-491, 84.3, -1.98], where: "Moorooka Community Centre" },

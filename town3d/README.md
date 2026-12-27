@@ -8108,8 +8108,7 @@ That side of the reserve was bare grass.
 - **The rides:** the big wheel, the teacups, the dodgems, the bungee trampolines, Go Gator, Crazy Wave, The Kraken and the Sizzler. They all go round but the bungee. They're to look at, not to ride.
 - **Down the oval side:** Laughing Clowns, the Family Fun Game and the Toy Factory with their flaps up, the ticket van, and coffee and donuts. Feather flags, Australian flags, bunting, yellow and silver barriers.
 - **There all year:** the black fence along Reilly Street with its gate open, five trees in front of it, the gravel round the oval and up to the car park behind the scout hall, and the crushed rock by the netball courts.
-- **It packs up by itself.** `SEASON` is 26 December 2026 to 26 January 2027, the dates on the What's on calendar, by Inverloch's clock and looked at once as the town opens. After that its pictures and the rides aren't made at all, only what's
-  there all year. For another summer change `SEASON`, that one line. `globalThis.anCarnival = true` (or `false`) before the page loads shows it (or doesn't) on any day.
+- **It's off until its button's pressed** (27 December 2026: "Inverloch: the carnival's off until you press its button", further down). For its first two days it went by the date instead.
 - **How it was measured.** 38 of the photos were lined up together (2.7 pixels out in 2,000), so each ride is within about 80 cm of where it stood. Heights came off them too. The rides' steel threw the phone's compass out by up to 20 degrees.
 - **Each ride has a measure of its own** (`WHEEL`, `CUPS` and so on: `F(u, v)`, u along its front, v out towards you), and stands level at the height `levels` gives it. The land here falls 2 m and more from the scout hall to the courts, more steeply than in life, so
   skirts hang lower on the downhill side.
@@ -8117,7 +8116,7 @@ That side of the reserve was bare grass.
   It's worked out at most 30 times a second and only within 170 m (the wheel, which shows over the roofs, within 620 m), which takes about 0.1 ms. No listener, timer or fetch. It's all drawn once behind the loading screen.
 - **Nothing goes through anything:** the Kraken's arms lift over its hut and sign, the Sizzler's cars clear their deck and fence, and the dodgems keep apart. `tools/test-inverloch-carnival.mjs` runs them for four minutes against everything that stands still. If you move
   a ride or change its size, run that first.
-- **What it costs:** about 17,700 triangles that stand still (14,800 on a phone) with no new draws, 0.8 MB for what turns, and 128 more rows on the second signs picture. The list's limits went from 416,000 to 434,000 triangles and from 1,152 rows to 1,280.
+- **What it costs, when it's up:** about 15,000 triangles that stand still (13,000 on a phone) and 0.8 MB for what turns.
 - **The What's on calendar** for the reserve stood where the vans are. It's just inside the gate now, and Go to puts you at the gate.
 
 **Guesses.** The Sizzler is 3 m further north than it was, as the netball courts are a little nearer here. How fast each ride goes and which way, how high the Kraken's arms lift, the back of the Go Gator's track, the backs of the vans, the lattice under the dodgems' roof, and
@@ -8301,7 +8300,7 @@ Park and Tarragindi Recreation Reserve. It shows the day of the next one. Tap it
   raises its `?v=` by itself. A test fails if the two lists don't match, so changing the guide's events means running it. The guide's list runs to the end of March 2027. Nobody's phone number comes across: the card says you have to book, and
   the event's own page says how.
 - **To add a place,** put it in `PLACES` with what the guide's list calls it (`where`), then run the script. Not there: Shaftesbury Street Park, just off the top of the map, and the libraries and the showgrounds, which are further.
-- **The calendars and the card are Inverloch's** (`inverloch-whats-on.mjs`, `?v=5`), given a town of its own. Three things are Moorooka's: its model can't hand a piece back once it's made, so there's one piece for each calendar and it's shown, hidden and
+- **The calendars and the card are Inverloch's** (`inverloch-whats-on.mjs`, `?v=6`), given a town of its own. Three things are Moorooka's: its model can't hand a piece back once it's made, so there's one piece for each calendar and it's shown, hidden and
   made bigger by where it's put; in Sky view each goes up its post as it grows, over the place's name instead of behind it; and a class that's on for more than four weeks running says "Thursdays, 7 Jan to 25 Mar" (Inverloch's would too).
 - **Light:** five small pieces and one picture, about 0.1 MB, made as the town opens. Nothing's fetched, no new listener, and nothing changes while a thumb's on a stick.
 - `tools/test-inverloch-moorooka-whats-on.mjs` checks the list against the guide's, the dates by Brisbane's clock, each link, and that every calendar is off the road and out of the buildings.
@@ -8775,3 +8774,20 @@ booth and the hedge along the avenue come next.
 
 **Guesses.** The back wall, which the hedge hides in every photo; which plants they are, and how many; and the yard's heights. Bolding Place is about 2 m higher against the shed in the town than in real life (the town's hills are half as high again), so from there you look down on it.
 **Left out:** cameras, alarms, locks and keypads; the web address on the banner; the makers' and clubs' names on the bins, the dust extractor and what's stored in the lean-to; the trailer; the pumpkin patch behind the cage; and the power poles.
+
+## Inverloch: the carnival's off until you press its button (27 December 2026)
+
+Ash: "Turn off the carnivals by default and have a btn to turn it on like the market day btn".
+
+- **The button** is on a stand like Market day's, in red and cream, just inside the gate on Reilly Street and on your right (`BUTTON` in `inverloch-carnival.mjs`). Press it and the carnival goes up, press it again and it's packed away, on any day of the
+  year. Settings has it too: Time and graphics, under Market day. Go to's Inverloch Family Carnival puts you at the gate with the button in view, on an upright phone as well, and its card says to press it.
+- **It stays how Ash leaves it, for everyone,** as Market day does, in a layer of its own on his Worker (`inverloch-carnival`). Anyone else's press changes only their own screen. If he's left it on, it goes up behind the loading screen.
+- **The two buttons are the same code now,** in `app.html`: `invStand` (the stand, the sign, the press) and `invKept` (how it stays). Another one needs what it switches, where it goes, its words and its colours. A click on the carnival's from further off
+  counts within 40 m, not Market day's 160, as it's on a street people walk along.
+- **None of it's made until it's wanted.** What's always there (the fence, the trees, the gravel) is `build`, with Rod's list. The rest is `raise`, which `installCarnival` (`inverloch-carnival-rides.mjs`) puts up with a kit, a picture (2048 x 256) and
+  walls of its own, in three steps a frame or more apart: 64, 149 and 40 ms on a slow test machine. Packed away, all of it goes: shapes, pictures and walls. It won't go up on top of you, or under a thumb on a stick.
+- **So the town opens with less in it:** 15,000 fewer triangles, none of the rides, and 256 fewer rows on the second signs picture (about 2.8 MB on a computer). That's 2,304 of the 2,560 it's allowed, so the next place with signs has some room. Nobody made up stands on that patch, up or not.
+- **The round button over the yellow one** is moved by `transform` alone, and waits off the screen till you're near. Market day's used to be shown, hidden and resized as you walked, which is what the sticks' notes in `CLAUDE.md` say not to do.
+- **Two things put right on the way.** The flag The Ripple flies is one of the carnival's pictures, so The Ripple would have gone from the town with the carnival on 27 January: the flag's with the town's own signs now (`art`), and the rest are `pictures`.
+  And you walked straight through Market day's stand, as its three posts stood somewhere else: `T.invStatic.post` takes a spot in the town centre's own metres unless it's told not to.
+- Tests: `tools/test-inverloch-carnival.mjs` (off to start with, up and down whole, never on top of you, where the stand is), `tools/test-inverloch-buttons.mjs` (the stand, for both) and `tools/test-inverloch-market-day-shared.mjs` (how both stay).
