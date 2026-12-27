@@ -7756,8 +7756,8 @@ verandah over the road. They're all in now, where they are.
 Ash: "Setup escape artist, one player is the escape artist and must not be touched by another player. Favour attacker 1m. Players can use vehicles but not free mode. Add handicaps. If I touch the escape artist, I am now the escape
 artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person who was the escape artist the longest wins. Ramming a car or plane counts as a catch." `escape-artist.mjs` has it all but what holds you still.
 
-- **On trial.** It's there for Ash and his testers (`isExploreTester`), and for anyone who comes by a link from Invite someone (`?escape=1`). Everyone else has none of it, and doesn't fetch it. It holds you still when you're caught, so it
-  waits for Ash to play it on his iPhone: `ESCAPE_ALL`, by `chasing` in `app.html`, turns it on for everyone.
+- **On for everyone** since 28 December 2026 (Ash: "Yes on"). Until then it was there for him and his testers (`isExploreTester`), and for anyone who came by a link from Invite someone (`?escape=1`). `ESCAPE_ALL = false`, by `chasing` in `app.html`,
+  puts it back like that, and then nobody else fetches it.
 - **Starting one:** Go to, Escape Artist. On your own, add a bot (below). Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
   thumb on a stick, in a race or in a T-rex fight. Where they start is in "The escape artist and the police", below: until the night of 27 December 2026 it was where the host stood, everyone on foot.
 - **A catch** is decided on the screen of whoever does the touching, where the other one is drawn up to 0.75 s behind, and it counts from 1 m away, edge to edge: that's the attacker favoured. `SIZE` is how big everything is, measured off what
@@ -7821,7 +7821,7 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
   - *Bumping:* police cars don't drive through one another (`solids`, `hits`, and `C.tagWall` into the car's own contact code, so it's the same soft bounce as off a wall). Each phone only stops its own car, at where it sees the others. The escape artist's left out of it: touching them's a catch or a dodge.
   - *On the water* a police car's a police boat (`townRunabout(true)`, `policeboat~g`), yours and the bots'. Bots go in after someone who's out there in something, and not otherwise (`W.sea`).
   - *Four to a game:* `lobby.want`. Someone joining takes a bot's place. Up to seven bots.
-  - *On the sign:* `escape` in `FUN` (`inverloch-prime-menu.mjs`), only for people who have the game (`when`), till `ESCAPE_ALL` is on.
+  - *On the sign:* `escape` in `FUN` (`inverloch-prime-menu.mjs`), only for people who have the game (`when`), which is everyone while `ESCAPE_ALL` is on.
 - **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, and nobody else. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
 - **The radio:** everyone hears the call-out while the police wait, with the street in it, and the answer 2 s before they're let go (`RULES.reply`; the police only, till Ash asked for the escape artist to hear it as well). `town3d/voice/radio` has a recording for each place (ElevenLabs, 25 KB each, squashed to sound like a radio); each phone fetches its one and the
   answer as the countdown starts, plays them once and lets go of them (`snd.line`). A new place in `SEEN` needs its own recording. The words are on the screen too.
