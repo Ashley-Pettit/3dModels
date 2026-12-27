@@ -62,10 +62,11 @@ test('the Esplanade Hotel junction and the clock keep the paint they have', () =
 });
 
 test('forks round an island that is not raised get a painted median', () => {
-  assert.deepEqual(spots('median').map(s => s[2]).sort(), ['Ramsey Boulevard', 'Sandy Mount Avenue', 'Sandy Mount Avenue']);
+  // (Sandy Mount Avenue's other one, south of Powlett Street, has its real island since 27 December 2026: town3d/inverloch-reserve-way-in.mjs)
+  assert.deepEqual(spots('median').map(s => s[2]).sort(), ['Ramsey Boulevard', 'Sandy Mount Avenue']); assert.ok(spots('median').every(s => s[2] !== 'Sandy Mount Avenue' || s[1] < -675));
   for (const s of spots('median')) assert.ok(s[4] > 3.7, 'the lanes part far enough for two lines');
   const hatches = plan.lines.filter(l => l[4] === .42);
-  assert.ok(hatches.length >= 6 && hatches.every(([x, z]) => Math.hypot(x + 393, z + 668) < 60), 'hatching on Sandy Mount Avenue only');
+  assert.ok(hatches.length >= 4 && hatches.every(([x, z]) => Math.hypot(x + 393, z + 668) < 60), 'hatching on Sandy Mount Avenue only');
 });
 
 test('the lanes each side of an island are one-way and keep left', () => {
