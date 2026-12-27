@@ -9816,7 +9816,7 @@ const handle = async (m, post) => {
         // the roof: corrugated iron down low, the skylight along the top, glazing bars across it
         for (const s of [-1, 1]) { const at = f => [s * SP * (1 - f), EAVE + (RIDGE - EAVE) * f], rz = s > 0 ? -SLOPE : SLOPE, up = 0.1, nU = s * Math.sin(SLOPE) * up, nY = Math.cos(SLOPE) * up;
           { const [u, y] = at(0.27); box(0xaeb4b8, u + nU, y + nY, (F0 + LEN) / 2, SL * 0.56, 0.03, LEN - F0, rz); }
-          { const [u, y] = at(0.77); box(0xf4f9fb, u + nU, y + nY, (F0 + LEN) / 2, SL * 0.46, 0.03, LEN - F0, rz); }
+          { const [u, y] = at(0.77); box(0xf4f9fb, u + nU, y + nY, (F0 + LEN) / 2, SL * 0.43, 0.03, LEN - F0, rz); }
           { const [u, y] = at(0.27); box(0xd9dcdc, u + nU * 0.4, y + nY * 0.4, (F0 + LEN) / 2, SL * 0.54, 0.02, LEN - F0 - 0.1, rz); }  // (the iron's paler underside, seen from the walkway)
           { const [u, y] = at(0.77); box(0xffffff, u + nU * 0.4, y + nY * 0.4, (F0 + LEN) / 2, SL * 0.44, 0.02, LEN - F0 - 0.1, rz); }
           for (let w = F0 + 0.15 + 0.825; w < LEN; w += 0.825) { const [u, y] = at(0.77); box(0xf2f2ee, u + nU * 1.4, y + nY * 1.4, w, SL * 0.46, 0.03, 0.04, rz); } }
