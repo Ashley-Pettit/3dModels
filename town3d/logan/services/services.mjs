@@ -95,8 +95,10 @@ export async function create(ctx) {
   // Logan's two lists (ctx.layers; Ash, 12 December 2026: "The pipes contains things that aren't pipes. So we need some kind of a menu
   // that contains things"): Pipes, the pipes alone (water, sewer, stormwater, and seeing them through the camera); Layers (the Satellite
   // button renamed), the rest: the flood, the property, the street things, power and gas, phone towers, and the satellite part.
-  // Elsewhere (Inverloch) the lists are as they were
-  const LAYERS = !!ctx.layers, flood = ctx.flood, SIZE = ctx.size || {};
+  // Elsewhere (Inverloch) the lists are as they were.
+  // Where the town has homes for sale, the pipes are in Layers as well, and For sale has the button Pipes had (ctx.pipesIn, with no ctx.btn; Ash,
+  // 28 December 2026: "Put the pipes menu into layers, then take out for sale and put that where pipes was")
+  const LAYERS = !!ctx.layers, PIPES_IN = !!ctx.pipesIn, flood = ctx.flood, SIZE = ctx.size || {};
   const get = async name => { const r = await fetch(new URL(name, base)); if (!r.ok) throw new Error(name + " " + r.status); return r.json(); };
   const index = await fetch(new URL("index.json", base), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("index.json " + r.status); return r.json(); });  // (always the latest: it names the build the rest belong to)
   const TILE = index.tile, UNIT = 1 / index.scale;
@@ -505,8 +507,13 @@ export async function create(ctx) {
   // Logan's Layers: the flood (Ash's alone there, as before), the property, the street and the rest of what isn't a pipe, then the satellite part
   // (ctx.more: a town's own lines, drawn by its own module and only turned on and off from here. Inverloch's properties for sale, and its what's on. usual: on to start with, so its being on doesn't light the button)
   const moreHtml = () => (ctx.more || []).map(q => sec(q.head) + `<button type="button" role="menuitemcheckbox" aria-checked="${!!q.on()}" data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join("");
+  // the pipes, with what's under you and the warning: Pipes' own list, or a part of Layers
+  const pipesHtml = () => sec("Pipes") + themes(t => PIPES.includes(t))
+    + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The nearest pipes to where you stand or look: size, material, age and levels</small></button>`
+    + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
+    + (index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : "");  // (Inverloch's: what its water data is, and what isn't published)
   const layersHtml = () => { const fl = flood?.state?.() || "", around = themes(t => !PIPES.includes(t));
-    return moreHtml() + (flood ? `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods, and the 1 in 100 year and others"}</small></button>` : "")
+    return moreHtml() + (PIPES_IN ? pipesHtml() + (AR ? arItem : "") : "") + (flood ? `<button type="button" role="menuitem" data-svc="flood"><i style="background:#1e88e5"></i>${esc(fl || "Flood")}<small>${fl ? "Showing now. Choose another, or No flood" : "Past floods, and the 1 in 100 year and others"}</small></button>` : "")
       + (!site ? "" : sec("Property")
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
         + `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("a")}" data-svc="a"><i style="background:${SITE.a.colour}"></i>${esc(SITE.a.name)}<small>The ${esc(site.stats.da.toLocaleString("en-AU"))} applications council is assessing, without applicants' names. As at ${esc(date(site.asAt.da))}.</small></button>`
@@ -514,11 +521,7 @@ export async function create(ctx) {
       + (around ? sec("Around town") + around : "")  // (Inverloch has none: its Layers are the satellite part)
       + (eo ? eo.menu() : noEo) + (around && !index.notes ? powerNote() : "") + siteNote(); };
   const draw = () => { if (only === "eo") { list.innerHTML = LAYERS ? layersHtml() : eo ? eo.menu() : noEo; filled = ""; if (LAYERS) fill(); return; }
-    if (LAYERS) { list.innerHTML = (AR ? arItem : "") + sec("Pipes") + themes(t => PIPES.includes(t))
-      + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The nearest pipes to where you stand or look: size, material, age and levels</small></button>`
-      + `<p><b>Never dig or design from this.</b> It is a guide only, from open data, and not endorsed by ${esc(ORG)}. Lodge a free <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Before You Dig Australia</a> enquiry.</p>`
-      + (index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : "");  // (Inverloch's: what its water data is, and what isn't published)
-      filled = ""; fill(); return; }
+    if (LAYERS) { list.innerHTML = (AR ? arItem : "") + pipesHtml(); filled = ""; fill(); return; }
     list.innerHTML = (AR ? arItem : "") + (eo && !ctx.eoBtn ? eo.menu() : "")  // (no Satellite button, as in beta: its part is here)
       + index.themes.filter(t => THEME[t.id]).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)).map(t => `<button type="button" role="menuitemcheckbox" aria-checked="${on.has(t.id)}" data-svc="${t.id}"><i style="background:${THEME[t.id].colour}"></i>${esc(t.name)}<small>${esc(t.what || THEME[t.id].what)}. ${t.id === "e" ? "Revised" : "As at"} ${esc(date(t.asAt))}.</small></button>`).join("")
       + (!site ? "" : `<button type="button" role="menuitemcheckbox" aria-checked="${on.has("l")}" data-svc="l"><i style="background:${SITE.l.colour}"></i>${esc(SITE.l.name)}<small>Lot boundaries, with easements in violet. What's here gives the lot's zone and planning overlays. As at ${esc(date(site.asAt.lots))}.</small></button>`
@@ -531,8 +534,8 @@ export async function create(ctx) {
     filled = ""; fill(); };
   const showCard = () => { card.hidden = !on.size && !eo?.active(); const warn = card.querySelector(":scope > p:not(.bs-svc-h)"); if (warn) warn.hidden = !on.size;  // (the pipes' warning, with the pipes)
     card.querySelector("[data-svc-here]").hidden = !info; if (!info) { cross.hidden = true; describe.last = ""; card.querySelector("[data-svc-here]").innerHTML = ""; }
-    ctx.btn.setAttribute("aria-pressed", String(LAYERS ? PIPES.some(t => on.has(t)) : on.size > 0));
-    if (LAYERS && ctx.eoBtn) { const es = eo?.state?.(); ctx.eoBtn.setAttribute("aria-pressed", String(!!(es?.on || es?.pick) || [...on].some(t => !PIPES.includes(t)) || !!flood?.state?.() || !!ctx.more?.some(q => q.on() && !q.usual))); } };  // (the Satellite and evidence part shows on its own button, ctx.eoBtn)
+    ctx.btn?.setAttribute("aria-pressed", String(LAYERS ? PIPES.some(t => on.has(t)) : on.size > 0));
+    if (LAYERS && ctx.eoBtn) { const es = eo?.state?.(); ctx.eoBtn.setAttribute("aria-pressed", String(!!(es?.on || es?.pick) || [...on].some(t => PIPES_IN || !PIPES.includes(t)) || !!flood?.state?.() || !!ctx.more?.some(q => q.on() && !q.usual))); } };  // (the Satellite and evidence part shows on its own button, ctx.eoBtn)
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; }
     const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { mq.toggle(); draw(); showCard(); if (touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
     // (on a phone, turning something on closes the list so it can be seen: its controls are on the screen)
