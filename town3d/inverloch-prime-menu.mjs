@@ -14,6 +14,7 @@ export const VIDEO = { src: "prime/inverloch-prime.mp4?v=2", poster: "prime/inve
 
 // ---- the first sign. at: where it waits if nobody's moved it, [x, z, the way it faces]; ride: what it's called among the town's rides, which say where it is now;
 // from: which way off it you stand (radians, from the way it faces, or from north if `fixed`), and how far. wild: an animal you can be (INV_ANIMALS in app.html), which says where to stand itself;
+// when: only there if this says so (Escape Artist, till it's on for everyone);
 // must: it's a ride that can be missing, so there's no use standing where it would have been
 export const FUN = [
   { id: "plane", n: "Fly the plane", t: "At the old airfield, with plenty of room to take off.", ride: /plane$/i, at: [668, -2703.5, -1.5708], from: -.62, off: 8.6, pitch: -.06, told: "Here's the plane. Get in when you're ready." },
@@ -29,6 +30,7 @@ export const FUN = [
   { id: "kangaroo", silly: true, n: "Be a kangaroo", t: "On the grass at The Glade. Its big jump clears a car.", ride: /kangaroo$/i, wild: true, pitch: -.12, told: "There's the kangaroo. Press Be the kangaroo." },
   { id: "dolphin", silly: true, n: "Be a dolphin", t: "Off the end of the fishing jetty. It's fast, and it leaps right out.", ride: /dolphin$/i, wild: true, pitch: -.2, told: "There's the dolphin. Press Be the dolphin." },
   { id: "race", silly: true, n: "Race around Inverloch with your friends", t: "One lap of town. Ash starts it, and you can invite people first.", go: T => T.race?.fromJump ? (T.race.fromJump(), true) : false },
+  { id: "escape", silly: true, n: "Play Escape Artist", t: "One on the run, everyone else the police. Bots make up the numbers.", when: T => !!T.tag, go: T => T.tag ? (T.tag.open(), true) : false },
   { id: "trex", silly: true, n: "Fight a T-rex", t: "You're in the potato hotrod by The Hub. Start when you're ready.", go: T => T.car?.bossGo?.() !== false && !!T.car?.bossGo },
 ];
 
@@ -207,7 +209,7 @@ export function fill(q, page, ctx, town = HERE) {
   const top = body => { if (!touch) body.querySelector("button")?.focus?.({ preventScroll: true }); };   // (for the keys. On a phone it would only draw a ring round the first one)
 
   const fun = () => { const body = P.frame(q, q.title), rows = list => { const ul = el("ul", "pr-rows"); for (const f of list) { const li = el("li"), b = btn("pr-row", "", () => go(tag, () => toFun(T, f, fly), f.told)), w = el("span", "w"), tag = el("i", "", "Go"); w.append(el("b", "", f.n), el("small", "", f.t)); b.append(pic(`prime/${f.id}.webp?v=${f.v || 1}`), w, tag); li.append(b); ul.append(li); } return ul; };
-    body.append(el("p", "", `${touch ? "Tap" : "Click"} one and you're there.`), rows(FUN.filter(f => !f.silly)), el("h3", "", "Feeling like something a bit silly?"), rows(FUN.filter(f => f.silly))); top(body); };
+    body.append(el("p", "", `${touch ? "Tap" : "Click"} one and you're there.`), rows(FUN.filter(f => !f.silly && (!f.when || f.when(T)))), el("h3", "", "Feeling like something a bit silly?"), rows(FUN.filter(f => f.silly && (!f.when || f.when(T))))); top(body); };
 
   // (a long list has a button for each part of it along the top, which stay put as you go down it)
   const places = () => { const body = P.frame(q, q.title), jump = PLACES.length > 24 ? el("div", "pr-jump") : null, calm = matchMedia("(prefers-reduced-motion: reduce)").matches; body.append(el("p", "", `${touch ? "Tap" : "Click"} a place to read about it, go there, or copy its own link to send to someone.`)); if (jump) body.append(jump);
