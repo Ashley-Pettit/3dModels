@@ -9050,3 +9050,26 @@ Ash: "Add another plane and helicopter to inverloch, one the outskirts of the to
 - **Finding them:** they're in Go to by where they are ("The plane at Bunurong Field"), and so is the field itself. The first plane (the old airfield) and the first helicopter (behind The Hub) haven't moved, and the green sign's list still goes to those.
 - **What it costs:** two more of shapes the town already draws, made behind the loading screen. No file, picture, listener, timer or fetch.
 - **Not there:** anything on the ground to show the strips close up. They're a paler green from the air and hard to see standing on them.
+
+## Inverloch: the foreshore along Ramsey Boulevard, from Rod's photos (28 December 2026)
+
+Rod sent 127 photos: "Ramsey Blv, Bush, beach & tracks to Pensioners Point". The town had open lawn from the shared path to the sand here, with a few trees on it. `inverloch-ramsey-tracks.mjs` (`ramseyTracks`, on his list) has what's there, from the
+fitness stop down to where `inverloch-pensioners.mjs` starts, about 190 m of it.
+
+- **Where things are.** The bush's edges, the big trees and the gravel are off the state's aerial photo, to about a metre. The tracks run under the trees, so they go by where each photo was taken (his phone was out by up to 5 m in there) and where each comes
+  out on the sand. The town's shared path stays where it was, 1 to 3 m from the real one, and what's beside it is measured from it (`PATH`). The town's road is nearer the path than the real one, so the lawn and the gravel are narrower.
+- **The bush** is four patches (`BUSH`), walked with the bush on your left (`EDGE`): a face along each edge, a row of round bushes behind it, and crowns in the middle, each with bare branches on top so the skyline isn't smooth. Solid all round, with no
+  people, animals or gulls in it. Along the path it has the old wire fence, thick with dead vines (`vine`).
+- **The tracks** (`WAYS`): 24, 23 and 22, each with its two rails, its sign and its number. 24 has round posts and a wire, 23 has logs along the ground, and 22 has log rails, five old sleepers for steps and what's left of a concrete landing. `old` is the sealed
+  path behind the dunes, from 24 round to 23: a steel rail on the beach side, a wall of logs and a long seat, and a gap in the rail where you get down to the sand (`out`). `arch` leans tea-trees over them, so you walk through a tunnel.
+- **The lawn** (`LAWN`): six old gums, the one by the path with its limb sawn off, the bed of bushes, the big cypress and the dead tree by the fitness stop, seven young trees between stakes, 21 black posts, 11 timber ones, the street's name and three signs.
+- **Where people park** (`GRAVEL`): two strips of gravel with grass between, tussocks and a clipped hedge. The cars are three lots at the end of `tools/inverloch/lots.py`, so nobody else's changed.
+- **What came out:** the model's trees on the lawn (`clearings`: a ring with a dent in it takes out nothing at all, and says nothing, so the test checks each one), a made-up path to the road at z -12, and a koala whose gum went with them. `anOwnScrub`, set in
+  `app.html`, leaves out twelve low shrubs, a pair of posts and some tufts of `hillside-public.mjs` that Rod's photos have elsewhere or not at all. The rest of that file's posts and tufts are still there.
+- **People** walk the path, all three tracks and the old path (`tools/walkers/own_paths.py`).
+- About 22,800 triangles, 16,300 on a phone, and no more draws. The list is at 661,000 (530,000 on a phone), and its limit went up to 670,000. Its five small pictures went into gaps in the signs' second one, which is still 2,560 rows. No listener, timer or fetch, and it's all
+  built behind the loading screen.
+- Tests: `tools/test-inverloch-ramsey-tracks.mjs`.
+
+**Guesses.** Which bush stands where, and how high the trees are. How the tracks bend between two photos. What grows between the old path and the sand. Where each tussock and clump of dune grass is.
+**Left out:** everybody in the photos, their cars' number plates, and the small print on the signs.
