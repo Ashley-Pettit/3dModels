@@ -7643,6 +7643,9 @@ The rest of Rod's 65 photos of 14 December 2026, "The Glade to Pensioners Point"
 - **The seven blocks** between Hillside Avenue and Venus Street are Vicmap Property's (State of Victoria, CC BY 4.0), read on 26 December 2026. They match the photos block for block: a black house, a grey cube with a low
   wing, a long white one, an empty block, 9 Capri Place (in the town already, from Bangerz: left as it was), a small white one and a cream one on the corner. The model's plain houses on them were made up and are gone.
 - **How big they are** is read off the photos by the fence's piers, taken as 2.6 m apart: half a metre or so along the street, less sure going back. Sides and backs are plain, and nothing inside is shown.
+- **The one on the corner** was 4 m short, stood 3.5 m back from its fence and was too far along the boulevard. Since 28 December 2026 it's where the aerial photo and the first of Rod's 27 December photos have it (`HOUSES.corner`), 20.7 m
+  long, with its windows and the pergola's posts where they are in that photo. The higher room at the back is really the top of the house behind: it's kept, as from the Point that's how it looks. If you change how many bushes it has, everything
+  built after it on Rod's list comes out differently: they share their dice.
 - **The point across the road** was in here too, its things set out by guess along the path. Rod took 23 more photos of it on 27 December 2026, so it's a place of its own now: "Pensioners Point, from Rod's photos", at the end.
 
 ## Inverloch: The Inlet (26 December 2026)
