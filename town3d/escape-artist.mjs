@@ -334,7 +334,8 @@ export function installEscapeArtist(T, m, { root, view, fly, toast, myName, word
   // (looked for once a second at most, if there's no room for it)
   const role = g => { const t = now(), cop = g.it() !== me(), foot = !T.car?.in, flew = !foot && /plane|heli/.test(T.car.pose?.()?.k || ""); if (cop !== g.cop) { T.car?.copLook?.(!cop); document.body.classList.toggle("bstagit", !cop); }
     // (in a car that isn't their police car: it is now. Caught in something with buttons of its own, a van or a motorbike, the page changes too, so that waits for a moment with no thumb on a stick, or for when they can go again)
-    if (!cop || foot || T.car?.copIn?.()) g.swap = false; else { if (g.cop === false) g.swap = true; if (g.state === "on" || g.swap) T.car?.copSwap?.(g.swap && (t >= g.stunTil - 200 || !fly()?.joys?.some(j => j.held()))); }
+    if (!cop || foot || T.car?.copIn?.()) g.swap = false; else { if (g.cop === false) g.swap = true; if (g.state === "on" || g.swap) T.car?.copSwap?.(g.swap && (t >= g.stunTil - 200 || !fly()?.joys?.some(j => j.held())));
+      if (g.swap && flew && t >= g.stunTil) { g.swap = false; const w = T.car?.copWing?.(); if (w) { g.wasAt = null; tell(w === "plane" ? "You're in the police plane now" : "You're in your police car now"); } } }
     if (cop && foot && g.state === "on") { const F = fly(), c = T.car?.copCar?.(); if (g.cop === false || g.flew || (!c && t > (g.lookAt || 0))) { g.lookAt = t + 1000; if (!c || Math.hypot(c.x - F.pos.x, c.z - F.pos.z) > 40) { const s = W.beside(F.pos.x, F.pos.z, F.yaw + Math.PI); if (s && T.car?.copPut?.(s.x, s.z, s.h)) tell("Your police car's right beside you"); } } }
     g.cop = cop; g.flew = flew; };
   // the escape artist's flying: the police can call in a plane, and they're in it, up behind them. (There for as long as they're up, and for a second and a half after, so it doesn't flicker as they bounce)

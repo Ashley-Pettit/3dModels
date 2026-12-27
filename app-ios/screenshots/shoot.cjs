@@ -35,7 +35,9 @@ const SIZES = [['6.3in', 402, 874], ['6.9in', 440, 956]];
       if (!BS.town.walk) F.hot?.f?.(); F.pos.set(x, (F.heightAt?.(x, z) ?? F.pos.y - 1.7) + 1.7, z); F.yaw = yaw; F.pitch = pitch; }, [x, z, yaw, pitch]);
       await at(); await p.waitForTimeout(4000); await at(); };
     await stand(-183.5, -348.3, -0.574, 0.02); await shot('2-clock');
-    // then into the car parked beside you, and down A'Beckett Street towards the bakery by itself
+    // then a few steps to the first parked car, into it, and down A'Beckett Street towards the bakery by itself
+    // (one was parked beside you at the clock's spot until 28 December 2026: the kerb comes out there now, with garden beds along it)
+    await stand(-189.5, -349, 0.4, 0);
     await p.getByText('Get in the car', { exact: true }).click(); await p.waitForTimeout(3000);
     await p.evaluate(() => BS.town.car.driveTo(-75, -341));
     await p.waitForFunction(() => BS.fly.pos.x > -158 && BS.fly.pos.x < -110, null, { timeout: 120000, polling: 200 }); await shot('3-driving', 0);
