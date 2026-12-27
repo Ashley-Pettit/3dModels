@@ -14,9 +14,9 @@
 // run: m/s, what the Move stick gives you. flee: how much of that it manages when it's you after it, so it does get caught. see: how many seconds behind it sees you, as a person would be,
 // so it can be dodged. roam: how far from the start it keeps when it's running away (m), on foot and in a car. car: how far it'll go for one (m). top: its car's top speed, 120 km/h, as
 // yours without the Boost. fly: its plane's, 223 km/h, as yours. lost: how far behind is left behind (m). call: how far behind you its plane comes in (m), and back: when it's been left behind. radio: how long before its plane comes (s). give: how long it has from the off to get within lost of them by itself: the escape artist can start further off than that (s).
-// quick: how many times as fast it does everything, and how much when it's the police and further off than far (m): Ash, that night, "Bots need to be about 25% faster. Or 50% faster if more than 100m away".
+// quick: how many times as fast it does everything, and how much when it's the police and further off than far (m): Ash, that night, "Bots need to be about 25% faster. Or 50% faster if more than 100m away". Then 5% off both, 28 December 2026: "Decrease bot speed by 5%".
 // balk: how long it'll sit in its car getting no nearer to someone on foot before it gets out after them (s)
-export const BOT = { run: 11, flee: 0.92, see: 0.25, roam: [110, 260], car: 90, top: 120 / 3.6, fly: 223 / 3.6, lost: 200, call: 170, back: 95, radio: 4, give: 15, balk: 3, quick: [1.25, 1.5], far: 100 };
+export const BOT = { run: 11, flee: 0.92, see: 0.25, roam: [110, 260], car: 90, top: 120 / 3.6, fly: 223 / 3.6, lost: 200, call: 170, back: 95, radio: 4, give: 15, balk: 3, quick: [1.19, 1.43], far: 100 };
 // what the others see it in: its police car (lights and siren going) and the police's plane, which is a red one once it's the escape artist's. The g's for the game: it isn't one of the town's (townPeers)
 export const COP = "police~gls", JET = "plane~g", PLAIN = "plane~rg", CHOP = "heli~g", SEA = "policeboat~gls", BOAT = "runabout~g";  // (and the helicopter the escape artist has for the final minute; and what its car is on the water, the police's or not)
 

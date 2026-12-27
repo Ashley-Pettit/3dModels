@@ -2,14 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
-import { RULES, SEEN, STATION, STREAKS, boxes, chainOf, fmt, gap, met, gold, newGame, points, rank, story, extras, riding, seenAt, settled, speeds, standings, streak } from "../town3d/escape-artist.mjs";
+import { RULES, SEEN, STATION, STREAKS, boxes, chainOf, fmt, gap, met, gold, newGame, placed, points, rank, story, extras, riding, seenAt, settled, speeds, standings, streak } from "../town3d/escape-artist.mjs";
 import * as MOTO from "../town3d/motorbikes.mjs";
 import { KINDS as UNITS } from "../town3d/service-vehicles.mjs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), near = (a, b, e = 0.02) => assert.ok(Math.abs(a - b) <= e, `${a} is about ${b}`);
 const at = (k, x, z = 0, h = 0, y = 0) => ({ k, x, y, z, h });
 
-test("the rules Ash asked for", () => { assert.equal(RULES.secs, 300); assert.equal(RULES.stun, 3); assert.equal(RULES.grace, 3); assert.equal(RULES.rush, 10); assert.equal(RULES.twice, 2); assert.equal(RULES.top, 0.95); assert.equal(RULES.last, 60); assert.equal(RULES.reach, 1); assert.equal(RULES.steps, 8); assert.equal(RULES.step, 0.05); assert.equal(RULES.free, 30); assert.equal(RULES.each, 5); });
+test("the rules Ash asked for", () => { assert.equal(RULES.secs, 300); assert.equal(RULES.stun, 3); assert.equal(RULES.grace, 3); assert.equal(RULES.rush, 8); assert.equal(RULES.twice, 2); assert.equal(RULES.top, 0.95); assert.equal(RULES.last, 60); assert.equal(RULES.reach, 1); assert.equal(RULES.steps, 8); assert.equal(RULES.step, 0.05); assert.equal(RULES.free, 30); assert.equal(RULES.each, 5); });
 // what everyone's times come to: the whole game, or as far as it got, less the first one's opening seconds with it (up to 30), which don't count
 const adds = (g, e = 1e-6) => near(g.table().reduce((n, r) => n + r.secs, 0), g.end - Math.min(RULES.free, g.chain[1]?.t ?? g.end), e);
 
@@ -188,8 +188,8 @@ test("a new escape artist's gold for three seconds and can't be caught, and it's
   // (a third player stood right on them the whole time gets them as it wears off, and not before)
   const { G } = play({ ids: ["a", "b", "c"], move: (q, s) => at("walk", { a: 0, b: Math.max(1.2, 22 - s), c: s > 15 ? 1.6 : 60 }[q]), until: 40 }); for (let i = 2; i < G.a.chain.length; i++) assert.ok(G.a.chain[i].t - G.a.chain[i - 1].t >= 3); assert.ok(G.a.chain.length > 2); });
 
-test("speeds: twice as quick for ten seconds, 5% off the top after that and nothing off the pull, and quicker the further behind", () => { const C = chainOf([{ n: 1, by: "b", from: "a", t: 50 }], "a"), R = (a, b, c = 0) => [["a", a], ["b", b], ["c", c]].map(([id, pts]) => ({ id, pts })).sort((p, q) => q.pts - p.pts), V = (id, t, r) => { const v = speeds(id, C, t, r); return [v.top, v.pull].map(n => Math.round(n * 1000) / 1000); };
-  assert.deepEqual(V("b", 55, R(4, 4, 4)), [2, 2]); assert.deepEqual(V("b", 60, R(4, 4, 4)), [0.95, 1]); assert.deepEqual(V("a", 55, R(4, 4, 4)), [1, 1]); const s = speeds("a", chainOf([], "a"), 5, R(0, 0)); near(s.top, 0.95); assert.equal(s.pull, 1);  // (the first one has their head start, not the rush)
+test("speeds: twice as quick for eight seconds, 5% off the top after that and nothing off the pull, and quicker the further behind", () => { const C = chainOf([{ n: 1, by: "b", from: "a", t: 50 }], "a"), R = (a, b, c = 0) => [["a", a], ["b", b], ["c", c]].map(([id, pts]) => ({ id, pts })).sort((p, q) => q.pts - p.pts), V = (id, t, r) => { const v = speeds(id, C, t, r); return [v.top, v.pull].map(n => Math.round(n * 1000) / 1000); };
+  assert.deepEqual(V("b", 55, R(4, 4, 4)), [2, 2]); assert.deepEqual(V("b", 58, R(4, 4, 4)), [0.95, 1]); assert.deepEqual(V("a", 55, R(4, 4, 4)), [1, 1]); const s = speeds("a", chainOf([], "a"), 5, R(0, 0)); near(s.top, 0.95); assert.equal(s.pull, 1);  // (the first one has their head start, not the rush)
   assert.deepEqual(V("a", 70, R(3, 8)), [1.1, 1.1]); assert.deepEqual(V("a", 70, R(7, 8)), [1.02, 1.02]); assert.deepEqual(V("a", 70, R(8, 8)), [1, 1]); assert.deepEqual(V("a", 70, R(9, 8)), [1, 1]); assert.deepEqual(V("a", 70, R(0, 40)), [1.2, 1.2]);
   // (it's quiet: nothing on the screen mentions it)
   assert.ok(!/say\([^\n]*(catch.?up|bonus|behind the leader)/i.test(src)); for (const want of ["* (C.tagPull || 1) *", "tagV = (C.tagTop || 1) / (C.tagPull || 1)", "C.tagGo = (top = 1, pull = top) =>"]) assert.ok(app.includes(want), want); assert.ok(src.includes("pacing(v.top, v.pull)")); assert.ok(src.includes("G.hk = k; pacing(1, 1);")); });
@@ -218,10 +218,16 @@ test("rolls and gloats get to every phone, late or lost words and all, and every
   run(130); assert.equal(G.a.move("gloat"), true); assert.equal(G.a.move("roll"), false); run(133); at2.c.x = 0.9; run(140); for (const id of ids) { assert.equal(G[id].it(), "c", id); assert.equal(G[id].gloats[0].won, -2, id); assert.deepEqual(G[id].table(), G.a.table()); } });
 
 test("the escape artist slows down the longer they're free, 1% every five seconds, and starts again once caught", () => { const R = [{ id: "a", pts: 0 }, { id: "b", pts: 0 }], V = (t, C = chainOf([], "a")) => Math.round(speeds("a", C, t, R).top * 1000) / 1000; assert.equal(V(0), 0.95); assert.equal(V(5), 0.94); assert.equal(V(50), 0.85); assert.equal(V(280), 0.6); assert.equal(speeds("a", chainOf([], "a"), 50, R).pull, 1);
-  const C = chainOf([{ n: 1, by: "b", from: "a", t: 60 }, { n: 2, by: "a", from: "b", t: 80 }], "a"); assert.equal(V(85, C), 2); assert.equal(V(90, C), 0.95); assert.equal(V(100, C), 0.93); });
+  const C = chainOf([{ n: 1, by: "b", from: "a", t: 60 }, { n: 2, by: "a", from: "b", t: 80 }], "a"); assert.equal(V(85, C), 2); assert.equal(V(88, C), 0.95); assert.equal(V(98, C), 0.93); });
 
 test("four to a game, with bots making it up and more if you want them", () => { assert.equal(RULES.fill, 4); assert.ok(src.includes("lobby.want - 1 - lobby.in.size")); assert.ok(STATION.bays.length >= 8); assert.ok(statSync(new URL("../town3d/voice/radio/gloat.mp3", import.meta.url)).size < 32000);
   assert.ok(src.includes("WTF! He dodged us!")); for (const want of ["C.tagRoll = side =>", "C.sawRoll = (id, side) =>", "const dg = T.car?.dodgePose?.(id);"]) assert.ok(app.includes(want), want); assert.ok(src.includes('if (e.pointerType !== "mouse") doMove(k); }, { passive: true });')); });
 
 test("police cars bump into one another, and a police car's a police boat on the water", () => { for (const want of ["const trafficTravel = (x, z, h, hit) => C.tagWall?.(car.x, car.z, car.h, x, z, h) ? 0 : T.traffic", "function townRunabout(cop = false)", 'car.boat ? "policeboat~g" : "police~g"', "policeboat: () => afloat(townRunabout(true))", '"policeboat", "runabout", ...Object.keys']) assert.ok(app.includes(want), want);
   assert.ok(src.includes("T.car.tagWall = null")); assert.ok(src.includes("id !== g.it() && g.about(id)")); assert.ok(riding("policeboat~gls")); assert.equal(boxes("policeboat~gls"), boxes("runabout~g")); });
+
+test("how you placed, on the radio once it's over: a line for every place, what each says, and a recording of each", () => { const R = (...pts) => pts.map((p, i) => ({ id: "abcdefgh"[i], pts: p, left: false })), K = (rows, id) => placed(rows, id)?.key;
+  assert.equal(K(R(30, 10, 5, 2), "a"), "first-easy"); assert.equal(K(R(30, 22), "a"), "first"); assert.equal(K(R(12, 10, 5), "a"), "first-close"); assert.equal(K(R(12, 12, 5), "a"), "draw"); assert.equal(K(R(12, 12, 5), "b"), "draw"); assert.equal(K(R(12, 12, 5), "c"), "third");
+  assert.equal(K(R(12, 10, 5), "b"), "second-close"); assert.equal(K(R(20, 10, 5), "b"), "second"); assert.equal(K(R(20, 10, 5), "c"), "third"); assert.equal(K(R(20, 10, 5, 1), "d"), "last"); assert.equal(K(R(20, 10, 5, 4, 1), "d"), "fourth"); assert.equal(K(R(9, 8, 7, 6, 5, 4, 3, 2), "g"), "seventh"); assert.equal(K(R(9, 8, 7, 6, 5, 4, 3, 2), "h"), "last");
+  assert.equal(K(R(9, 5, 0, 0), "c"), "third"); assert.equal(placed(R(9), "a"), null); assert.equal(placed([{ id: "a", pts: 9 }, { id: "b", pts: 3, left: true }], "a"), null); assert.match(placed(R(20, 10), "b").words, /^Second place\. Nice try/);
+  for (const k of ["first-easy", "first", "first-close", "second-close", "second", "third", "fourth", "fifth", "sixth", "seventh", "last", "draw"]) { const n = statSync(new URL(`../town3d/voice/radio/${k}.mp3`, import.meta.url)).size; assert.ok(n > 5000 && n < 32000, k); } });

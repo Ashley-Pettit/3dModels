@@ -22,7 +22,7 @@ test("you can get about: into the garage, up to the kiosk and the doors, down to
   for (const { small, room } of BOTH) for (const [n, l] of Object.entries(WAYS)) for (const p of along(l, .1)) assert.ok(room(...p) > .4, `${n}: ${room(...p).toFixed(2)} m at ${say(p)}${phone(small)}`); });
 
 test("the building, the deck, what's in the garage and the fences stop you", () => {
-  for (const { small, room } of BOTH) { for (const [n, p] of Object.entries({ "west wing": at(6, 5), "its back": at(8, 13), kitchen: at(15, 12.4), tower: at(15, 4), deck: at(24, 13), "deck's end": at(29, 6), rack: at(25.7, 8.6), "the jet skis' trailer": at(22.7, 8.6), ute: [-2427.65, 1021], trailer: [-2397.3, 1027.2], van: [-2508.1, 1052.2], tank: at(2.3, 13.7) })) assert.equal(room(...p), 0, `${n}${phone(small)}`);
+  for (const { small, room } of BOTH) { for (const [n, p] of Object.entries({ "west wing": at(6, 5), "its back": at(8, 13), kitchen: at(15, 12.4), tower: at(15, 4), deck: at(24, 13), "deck's end": at(29, 6), rack: at(25.7, 8.6), "the jet skis' trailer": at(22.7, 8.6), trailer: [-2397.3, 1027.2], van: [-2508.1, 1052.2], tank: at(2.3, 13.7) })) assert.equal(room(...p), 0, `${n}${phone(small)}`);
     // (all the way round the garage's walls, but for its door)
     const { u0, u1, v0, v1, u2, v2 } = R.IN, [d0, d1] = R.DOOR; for (const l of [[[d1, v0], [u1, v0], [u1, v1], [u2, v1], [u2, v2], [u0, v2], [u0, v0], [d0, v0]]]) for (const p of along(l.map(q => at(...q)), .3)) assert.ok(room(...p) < .06, `the garage's wall at ${say(p)}: ${room(...p).toFixed(2)}${phone(small)}`);
     for (const p of along([at(.16, 11.2), at(.16, 18.3)], .3)) assert.ok(room(...p) < .06, `the brush fence at ${say(p)}${phone(small)}`); } });
