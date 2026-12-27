@@ -87,7 +87,7 @@ test("three of them at once: still one escape artist, and one list", () => { con
 
 test("nobody's caught before the five seconds are up, bot or not", () => { for (let seed = 1; seed <= 4; seed++) { const { G } = whole({ seed, first: seed % 2 }); assert.ok(G.me.chain[1].t >= RULES.head, `${G.me.chain[1].t}`); } });
 
-test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=3"')); });
+test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=4"')); });
 
 test("in the town: nobody to chat to, so Chat and Emote don't come and go under your thumb as it runs about", () => {
   for (const want of ["const nFolk = folk();", "const can = !!T.walk && !T.car?.in && (nFolk > 0 || isAsh());", "let near = ride && (nFolk > 0 || isAsh());", "if (!near && can && nFolk) for (const q of peers.values())", "if (s2 && !q.bot && Math.hypot("]) assert.ok(app.includes(want), want);
@@ -139,3 +139,8 @@ test("in the town: nowhere to put it back isn't a crash, and its plane never goe
   roads(W); Object.assign(you, { k: "heli", y: 26, up: true }); go(W, B, 40, () => ({ after: { a: you }, cop: true, ride: true }), (s, B) => { if (B.mode === "air") assert.ok(B.y > W.y(B.x, B.z) + 4.9, `${B.y - W.y(B.x, B.z)}`); you.x -= 0.4; return false; }); });
 
 test("no listener, timer or fetch of its own", () => { assert.ok(!/addEventListener|setInterval|setTimeout|requestAnimationFrame|\bfetch\(|new Image|document\./.test(src)); });
+
+test("the final minute: the escape artist's up in a helicopter and stays up, and in the police's plane once it's caught", () => { const W = roads(town()), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, own: "car~1", rnd: dice(5) }); let top = 0; go(W, B, 20, () => ({ from: { a: { k: "walk", x: 60, y: 0, z: 0 } }, cop: false, heli: true, go: 0.95 }), (s, B) => { if (s > 1) { assert.equal(B.k, "heli~g"); assert.ok(B.y > 12, `${B.y} m up`); } top = Math.max(top, B.y); });
+  assert.ok(top < 120); B.step(0.033, 30000, { after: { a: { k: "heli~g", x: B.x + 200, y: 60, z: B.z, h: 0, up: true } }, cop: true, heli: true }); assert.equal(B.k, "plane~g"); });
+
+test("twice as quick for its first ten seconds as the escape artist", () => { const run = go2 => { const W = town(), B = newBot({ W, at: { x: 0, z: -100, h: 0 }, own: "car~1", rnd: dice(3) }); go(W, B, 3, () => ({ from: { a: { k: "walk", x: B.x, y: 0, z: B.z - 25 } }, cop: false, go: go2 })); return Math.hypot(B.x, B.z + 100); }; const a = run(1), b = run(2); assert.ok(b > a * 1.7 && b < a * 2.4, `${a} and ${b}`); });

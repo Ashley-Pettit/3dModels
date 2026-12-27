@@ -157,7 +157,8 @@ lot("Inlet bays", [(-37.4, -291.7, 0), (-30.4, -292.6, 1.5), (*E(-12, -4.62), 0,
 # Parade at both its ends) and Google's satellite view, and drawn by hand (Ash, 23 December 2026: "Fix the surf beach carpark. Use street view"). Its south side, by the club,
 # is off the state's aerial photo and Rod's photos of 26 December 2026: it stood 2 to 4 m too far south, with the bays on the club's own concrete. In and out at the west end,
 # opposite Goroke Street, with a give way sign; in only at the east. 18 bays nose to the scrub along Surf Parade; 7 nose to the grass, 5 to the concrete outside the club's garage
-# (the first is an accessible one, and the third the club's ute's: town3d/inverloch-surf-club.mjs), 4 in front of the toilets and the kiosk, 3 end on at the west (one
+# (the first is an accessible one, and the third the club's ute's: town3d/inverloch-surf-club.mjs. The last two are left empty: they're the way out of the shed for what you can drive in there), 4 in front
+# of the toilets and the kiosk, 3 end on at the west (one
 # accessible), and the yard at the east end where the surf school's trailer lives. (`full`: the bays with a car in, without rolling for them)
 # A 2 for the fourth number of a corner: no kerb, a sandy shoulder
 SX, SZ = (-2445.6, -2397.9), (1002.45, 1009.68)
@@ -166,7 +167,7 @@ lot("Surf beach", [(-2461.5, 997.62, 0, 1), (-2451.3, 997.0, 0, 1), (-2443.2, 99
     (-2381.6, 1008.6, 3, 2), (-2394.0, 1018.2, 3, 2), (-2394.6, 1022, 2, 2), (-2394.9, 1030.3, 1.5, 2), (-2399.3, 1030.5, 1, 2), (-2399.4, 1026.9, .5), (-2417.6, 1023.3, .6), (-2420.8, 1022.75, .6), (-2434, 1024.1, 1), (-2445.4, 1024.9, 1),
     (-2448.6, 1025.05, .2, 2), (-2452.6, 1025.1, 1.2, 2), (-2455.2, 1022.6, 1.5, 2), (-2457.9, 1021.5, .5), (-2458, 1012.6, .5), (-2456.1, 1011.2, 1.2), (-2456.1, 1003, 7)],
     [dict(row((SX[0], SZ[0]), (SX[1], SZ[1]), (-2420, 1020), 18, 5.2, 2.65), full=[0, 1, 4, 5, 6, 8, 11, 13, 16]), dict(row((-2417.5, 1023.3), (-2399.8, 1026.6), (-2408, 1015), 7, 5.0), full=[0, 2, 5]),
-     dict(row((-2434.2, 1024.0), (-2420.7, 1022.75), (-2428, 1012), 5, 5.0), full=[1, 4]), dict(row((-2445.2, 1024.85), (-2434.2, 1024.0), (-2440, 1012), 4, 5.0), full=[0, 2]),
+     dict(row((-2434.2, 1024.0), (-2420.7, 1022.75), (-2428, 1012), 5, 5.0), full=[1]), dict(row((-2445.2, 1024.85), (-2434.2, 1024.0), (-2440, 1012), 4, 5.0), full=[0, 2, 3]),
      dict(row((-2457.95, 1013.2), (-2457.95, 1021.1), (-2440, 1016), 3, 5.3), close="b", full=[0])],
     arrows=[(-2392.4, 1012, -.79, .61)], own=[4], spare=34,
     lines=[*arc((-2450.9, 998.9), (-2451.6, 1004.2), (-2448.6, 1007.4), .12),   # the curved line down the middle of the way in
@@ -267,6 +268,19 @@ e = lambda s, o: (round(1065.6 - .0866 * s - .9962 * o, 2), round(-289.5 + .9962
 lot("Angling Club, by the path", [a(-.2, -.2), a(24, -.2), a(24, 5.6), a(-.2, 5.6)], [row(a(0, 0), a(23.8, 0), a(12, 9), 8, depth=5, off=.1, w=2.9, fill=.85, lines=False)], **only)
 lot("Angling Club, by the fence", [e(-.2, -.2), e(23.6, -.2), e(23.6, 5.6), e(-.2, 5.6)], [row(e(0, 0), e(23.4, 0), e(12, 9), 7, depth=5, off=.1, w=3.2, fill=.45, lines=False)], **only)
 lot("Angling Club, under the trees", [(1027.6, -291), (1037.4, -291), (1037.4, -285.2), (1027.6, -285.2)], [row((1027.8, -290.8), (1037.2, -290.8), (1032, -280), 3, depth=5, off=.1, w=3.1, fill=.9, lines=False)], **only)
+
+# ---- Ramsey Boulevard, between the road and the shared path, from Hillside Avenue down to the big cypress (Rod's photos of 27 December 2026): people park nose in to the tussocks, on gravel and on the grass between.
+# The town's road is nearer the path than the real one, so they're on a slant here to keep off it, and by the way in to track 23 they're along the road. The gravel and the tussocks are inverloch-ramsey-tracks.mjs's.
+def slant(r, by):
+    """the same bays with their tails moved `by` metres along, towards the end of the line"""
+    (x0, z0), (x1, z1) = r["b"]; L = math.dist(*r["a"]); u = [(q - p) / L for p, q in zip(*r["a"])]
+    r["b"] = [(round(x + u[0] * by, 2), round(z + u[1] * by, 2)) for x, z in ((x0, z0), (x1, z1))]; r["a"] = [tuple(round(v, 2) for v in p) for p in r["a"]]; return r
+
+
+lot("Ramsey Boulevard, along the road", [(-273.6, -.4), (-278.1, 13.6), (-282, 13.4), (-277.2, -1.6)], [row((-274.3, .6), (-278.3, 12.7), (-284, 8), 2, side=True, off=.1, fill=.95, lines=False)], **only)
+lot("Ramsey Boulevard, on the grass", [(-277.4, 18.6), (-278.8, 28.4), (-289.8, 51.4), (-295.6, 50.6), (-290.4, 38.6), (-284.6, 19.6)],
+    [slant(row((-278, 19.6), (-279.05, 27.7), (-290, 22), 3, depth=4.7, off=.1, w=2.7, fill=.9, lines=False), 1.4), slant(row((-280.4, 30.2), (-289, 48.6), (-300, 40), 7, depth=4.3, off=.1, w=2.9, fill=.7, lines=False), 2.1)], **only)
+lot("Ramsey Boulevard, by the tussocks", [(-296.7, 67.4), (-304.4, 85.4), (-306.4, 87.6), (-311.6, 88.4), (-309.4, 83), (-302, 66.4)], [slant(row((-297.9, 68.8), (-304.8, 84.4), (-316, 76), 6, depth=4.3, off=.1, w=2.8, fill=.7, lines=False), 2.1)], **only)
 
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
 LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")

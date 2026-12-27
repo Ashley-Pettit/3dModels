@@ -14,7 +14,8 @@ function station(distance,side=0) {
 const posts = [5,17,30,44,58,73,87].flatMap(d=>[d,d+1.2].map(n=>station(n,2.45)));
 const boxes = [...posts.map(p=>({x:p.x,z:p.z,hw:.095,hd:.095})),{x:BENCH[0],z:BENCH[1],hw:.975,hd:.35}];
 // (Rod's photos of 27 December 2026 have one seat here, 8 m further up: inverloch-pensioners.mjs has it, so the app says so and this one's left out)
-const things=()=>globalThis.anOwnSeat ? boxes.slice(0,-1) : boxes;
+// (and neither his pair of posts out on the lawn nor the tufts there are in them)
+const things=()=>boxes.filter((b,i)=>!(globalThis.anOwnSeat && i===boxes.length-1) && !(globalThis.anOwnScrub && i<2));
 const nearBox=(actor,b,r)=>actor&&Math.hypot(Math.max(0,Math.abs(actor.x-b.x)-b.hw),Math.max(0,Math.abs(actor.z-b.z)-b.hd))<r;
 function spansBox(actor,b,clearance=.45) {
   if(!actor)return false;
@@ -54,7 +55,7 @@ export function installHillsidePublic(THREE) {
       }
     }
     // Slender weathered posts, with grain and level chamfered caps.
-    for(const p of posts) {
+    for(const p of globalThis.anOwnScrub ? posts.slice(2) : posts) {
       const y=model.groundAt(p.x,p.z);
       box(p.x,p.z,y-.12,y+.83,.17,.17,0x9d9680);
       box(p.x,p.z,y+.83,y+.87,.145,.145,0xc2bca7);
@@ -73,7 +74,7 @@ export function installHillsidePublic(THREE) {
     }
     // Photographed verge vocabulary; exact clump positions and species are estimates.
     const leaf=tint(0x74834a),dry=tint(0xaca77b);
-    for(let j=0;j<42;j++) {
+    for(let j=globalThis.anOwnScrub ? 7 : 0;j<42;j++) {
       const p=station(3+j*2.05,3.15+(j%3)*.16),base=model.groundAt(p.x,p.z);
       for(let k=0;k<9;k++) {
         const angle=k*Math.PI*2/9+j*.7,rad=.24+(k%3)*.07,h=.38+(k%4)*.065;
@@ -83,6 +84,8 @@ export function installHillsidePublic(THREE) {
       }
     }
     // A low, broken coastal understory leaves the sea view and all path joins open.
+    // (Rod's photos of 27 December 2026 have it 3 to 8 m high here, with three tracks through: inverloch-ramsey-tracks.mjs has that, so the app says so and these are left out)
+    if(!globalThis.anOwnScrub) {
     const crown=new THREE.IcosahedronGeometry(1,0),v=crown.attributes.position;
     for(let j=0;j<12;j++) {
       const p=station(10+j*6.7,-3.5-(j%3)*.45),g=model.groundAt(p.x,p.z);
@@ -95,7 +98,9 @@ export function installHillsidePublic(THREE) {
         }
       }
     }
-    crown.dispose();cube.dispose();
+    crown.dispose();
+    }
+    cube.dispose();
     model.addParts([{positions:Float32Array.from(positions),colors:Float32Array.from(colors),matrix:I,roughness:.96,doubleSide:true}]);
     fitted.add(model);
   }

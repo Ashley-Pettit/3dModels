@@ -51,7 +51,7 @@ import * as ripple from "./inverloch-ripple.mjs?v=2";
 import * as thompsonReserve from "./inverloch-thompson-reserve.mjs?v=1";   // (what stands round the oval: thompson, above, is the cricket pitch in the middle of it)
 import * as four from "./inverloch-four-williams.mjs?v=4";
 import * as foreshore from "./inverloch-ramsey-foreshore.mjs?v=1";
-import * as surfClub from "./inverloch-surf-club.mjs?v=2";
+import * as surfClub from "./inverloch-surf-club.mjs?v=3";
 import * as mitre from "./inverloch-mitre10.mjs?v=2";   // (Mitre 10, and Gas & Hire next door)
 import * as yards from "./inverloch-wonthaggi-yards.mjs?v=1";   // (the panel beater's, the firewood and the truck, past the mini golf)
 import * as cashinBush from "./inverloch-cashin-bush.mjs?v=1";   // (the big gum, the care home's sign and the belt of trees across from Mitre 10)
@@ -67,9 +67,10 @@ import * as pensioners from "./inverloch-pensioners.mjs?v=1";   // (Pensioners P
 import * as anglingShore from "./inverloch-angling-shore.mjs?v=1";   // (the shore by the Angling Club: the path, the gravel car park, the bush, the two tracks and the beach)
 import * as oval from "./inverloch-oval.mjs?v=1";   // (the Recreation Reserve's: the fence round it with its boards, the nets behind the goals and the timekeepers' building)
 import * as bolding from "./inverloch-bolding-place.mjs?v=1";   // (the lane beside the reserve: its poles and signs, the corner across from the Men's Shed, and the power line down Sandy Mount Avenue)
+import * as ramseyTracks from "./inverloch-ramsey-tracks.mjs?v=1";   // (Ramsey Boulevard's side of the beach, from the fitness stop to Pensioners Point: the bush, tracks 24, 23 and 22, the old path behind the dunes, the lawn and the gravel)
 import * as beckettSouth from "./inverloch-beckett-south.mjs?v=1";   // (the other side of A'Beckett Street from the arcade: Gigi by Nature to the dentist)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, beckettSouth };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);

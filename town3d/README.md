@@ -4818,8 +4818,8 @@ use new photos, it changes a lot", "Discard any photos from before 2022"), but a
 shed that isn't there any more.
 
 - **`town3d/inverloch-surf-club.mjs`** (`surfClub` on Rod's list, built with the kit) is all of it: the two wings, the tower with the air conditioners in its open top, the way in under its
-  canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** two buggies, two jet skis on
-  their trailer with the rescue sleds, five rubber boats (three on a rack), outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear.
+  canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** the trailer with the
+  rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The two buggies, the two jet skis and the two boats on trolleys are to drive, and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
 - **Outside:** the club's ute in its bay, the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
   school's trailer, bike hoops, the banner about the dunes and the old twisted tea-tree. The scrub is `inverloch-scrub.mjs`'s.
 - **The dune behind it** (`DUNE`, `duneAt`) stands up to 1.65 m over the model's ground, which is level there. That's why you see only the top storey from the beach, as in Rod's photos. You can
@@ -4832,7 +4832,7 @@ shed that isn't there any more.
 - **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
 - **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
   it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
-- **What it costs:** 26,200 triangles on a computer and 20,300 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
+- **What it costs:** 24,100 triangles on a computer and 18,500 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
 - **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
 ## Inverloch: A'Beckett Street's angle parking, one row (23 December 2026)
@@ -7803,8 +7803,15 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
 - **Points:** one for every whole 5 seconds you stay the escape artist (`points`, `RULES.each`). What's left over when you're caught is lost, and level on points is a draw (both ours). They come from the list of catches, so every phone has the same ones.
 - **It ends early** the moment nobody else could have as many points by the end, though they got it there and then and kept it (`settled`). It waits 1.5 s in case a catch is still on its way, and carries on if one is.
 - **Uncaught for a while** (`STREAKS`; the names and times are ours): Slippery at 30 s, Dominating at a minute, Unstoppable at 90 s, Untouchable at 2 minutes, Legendary at 2 and a half. Counted from when their points started.
-- **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, 2 for the other police, none for the new escape artist. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
-- **The radio:** the police hear the call-out while they wait, with the street in it, and the answer as they're let go. `town3d/voice/radio` has a recording for each place (ElevenLabs, 25 KB each, squashed to sound like a radio); each police phone fetches its one and the
+- **Later that night** Ash: "Rather than everyone getting stunned, only stun the player that got caught. But give the new escape artist 3 seconds of invulnerability (looks gold) and 10 seconds of double speed and acceleration. During standard times. The escape artist should
+  have their top speed decreased by 5% but no change to accel. Add in some rubber band mechanics. Players with low scores should quietly have their speed increased so they can come back. As their score equalises, ensure their bonus is removed. For the final minute - go it's time
+  for double points - teleport the escape artist to the chopper. The police as per normal can get their aircraft."
+  - *Gold:* 3 s (`RULES.grace`, in `chainOf`, so every phone turns down the same catches). A glowing coat round whatever they're in on everyone's screen (`coatDraw`), and a gold edge on their own.
+  - *Speed* (`speeds`, from the list of catches): twice on top and pulling away for 10 s, then 5% off the top only. The other way in is `C.tagGo(top, pull)` in `townCar`, and `F.tagK` on foot. Bots have it in `go`.
+  - *Catching up:* 2% quicker for each point behind the leader, 20% at most (ours), police or escape artist, bots too. Worked out from the points as they stand, so it goes as they draw level. It's meant to be quiet: nothing in the game says so.
+  - *The final minute* (`finale`, `RULES.last`): a point then counts twice (`points`), everyone hears `radio/final.mp3`, and whoever has it is put in a helicopter of their own, 35 m up over where they were (`C.copChop`). So is anyone who catches them without flying. Bots too.
+- **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, and nobody else. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
+- **The radio:** everyone hears the call-out while the police wait, with the street in it, and the answer 2 s before they're let go (`RULES.reply`; the police only, till Ash asked for the escape artist to hear it as well). `town3d/voice/radio` has a recording for each place (ElevenLabs, 25 KB each, squashed to sound like a radio); each phone fetches its one and the
   answer as the countdown starts, plays them once and lets go of them (`snd.line`). A new place in `SEEN` needs its own recording. The words are on the screen too.
 - **Sirens** are on from the start (2 on a keyboard, or Code 1, turns yours off), but held quiet till the radio's done (`snd.sirenHold`). Others' are heard within 160 m (`snd.sirenNear`).
 - **Lights in the sky:** for the escape artist, a beam 260 m tall over each of the police, red then blue, wider the further off (`haloMake`). Two see-through shapes each, made as the game starts and only moved after that.
@@ -8952,6 +8959,25 @@ Ash: "Add a cop car I can drive at police station". It's on the concrete out the
   **Not tried on Ash's iPhone yet.** If a stick drops only while driving it, take its line out of `TOWN_RIDES.inv.cars`: then none of it runs.
 - `tools/test-inverloch-police-car.mjs` checks it says POLICE the right way round from each side, its markings are laid just off its paint, nothing on it's in the same place as anything else, its lamps take turns, and it's clear of the gate.
 
+## Inverloch: driving what's in the surf club's shed (28 December 2026)
+
+Ash: "I want to be able to drive the vehicles in the surf life saving shed". Both buggies, both jet skis and the two rubber boats on trolleys: six more lines with `unit` in `TOWN_RIDES`, five more kinds in `KINDS` and `MAKE` (`service-vehicles.mjs`). The three boats on the rack stay put.
+
+- **Their shapes** are the ones off Rod's photos that `inverloch-surf-club.mjs` had, moved over, each where it stood. New, and made up: whoever's driving (yellow shirt, red shorts, the red and yellow cap), the motors on the boats, and beach wheels under a jet ski that's off its trailer.
+- **On land** the buggies do three quarters of a car's speed, and a boat or a jet ski is wheeled along at 40% of it. **In the water** a jet ski goes 15% quicker than a car does, and a boat as quick. They leave their wheels behind, sit in the water (`wet.sinks`), bob, and lean into a turn (`car.heel`).
+  Driven back out, the wheels are there again. The buggies float as every car here does.
+- **What's behind the buggies** is wheeled out as you get on, to the first of `out` that's clear. The first points at the gap between the club's ute and the next parked car, and is turned a little so the view from behind it is between the buggies and not inside one. The last is between the buggies.
+  `stand` is where Go to puts you for those four, beside them and looking at them.
+- **The parked car across the way out** (made up, as they all are) is in front of the toilets now (`tools/inverloch/lots.py`).
+- **Getting off in the water** isn't on: it says to take it back to the shore, as a motorbike that's turned into a jet ski does.
+- **Left somewhere,** they go home after five minutes with nobody about, as cars do. What's round a boxed-in one's place there (the trailer, the rack) doesn't count as in its way: only another car does (`bare`, in `restoreAbandoned`).
+- **How big one is** (`body`: half its width, half its length, its height) goes to what you bump into, what bumps into it, the traffic and other players' cars, where a car's own size went before. It's in `src/explore/collision.mjs`, so run `python3 tools/explore_collision.py --write` after changing that.
+- **The view** keeps under the shed's ceiling and out of the rooms beside it: `lid(x, z, o)` in a place's file says how high it may be at a spot (null: this isn't its business; -Infinity: not there at all). The model has the whole club down as one solid building, so `wall()` lets the view in where there's a lid.
+- **Other players** see them as `buggy`, `bigbuggy`, `rescueski`, `redboat` and `orangeboat`, with `~w` afloat, and can ride along in all but the jet skis. Someone whose copy of the app is older sees them on foot.
+- **What it costs:** 750 to 1,700 triangles each, and one to six draws. The file's 11 KB (it was 4). **The sticks:** no new listener, timer or fetch, nothing's built once you're playing, and a drive with a thumb held on the stick changes nothing on the page that a car's doesn't.
+  **Not tried on Ash's iPhone yet.** If a stick drops only in one of these, take its line out of `TOWN_RIDES.inv.cars`.
+- `tools/test-inverloch-surf-vehicles.mjs` checks the shapes, the wheels, SURF RESCUE both ways round, that all six fit in the shed with none touching, that each comes out somewhere clear with a clear run to the lane, and where Go to stands you.
+
 ## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
 
 Rod, with 11 photos: "Reilly Street near scout hall". The town had a footpath 4 m wide all down that side with the power line on it, a broken line up the middle of the street, and bare lawn on the corner. It's `inverloch-reilly-verge.mjs` (`reillyVerge` in Rod's list) now.
@@ -9089,3 +9115,46 @@ places next to it.
 
 **Guesses.** The third and fourth poles on the avenue's far side, whose feet are behind trees in every photo; the back of the RSL's sign; the faces of the bent pole's two signs, which the photo only has the backs of, so they're plain.
 **Left out:** what somebody's drawn on one of the no stopping signs, the switches, cable boxes and transformer on the poles, and any light from their lamps at night.
+
+## Inverloch: the foreshore along Ramsey Boulevard, from Rod's photos (28 December 2026)
+
+Rod sent 127 photos: "Ramsey Blv, Bush, beach & tracks to Pensioners Point". The town had open lawn from the shared path to the sand here, with a few trees on it. `inverloch-ramsey-tracks.mjs` (`ramseyTracks`, on his list) has what's there, from the
+fitness stop down to where `inverloch-pensioners.mjs` starts, about 190 m of it.
+
+- **Where things are.** The bush's edges, the big trees and the gravel are off the state's aerial photo, to about a metre. The tracks run under the trees, so they go by where each photo was taken (his phone was out by up to 5 m in there) and where each comes
+  out on the sand. The town's shared path stays where it was, 1 to 3 m from the real one, and what's beside it is measured from it (`PATH`). The town's road is nearer the path than the real one, so the lawn and the gravel are narrower.
+- **The bush** is four patches (`BUSH`), walked with the bush on your left (`EDGE`): a face along each edge, a row of round bushes behind it, and crowns in the middle, each with bare branches on top so the skyline isn't smooth. Solid all round, with no
+  people, animals or gulls in it. Along the path it has the old wire fence, thick with dead vines (`vine`).
+- **The tracks** (`WAYS`): 24, 23 and 22, each with its two rails, its sign and its number. 24 has round posts and a wire, 23 has logs along the ground, and 22 has log rails, five old sleepers for steps and what's left of a concrete landing. `old` is the sealed
+  path behind the dunes, from 24 round to 23: a steel rail on the beach side, a wall of logs and a long seat, and a gap in the rail where you get down to the sand (`out`). `arch` leans tea-trees over them, so you walk through a tunnel.
+- **The lawn** (`LAWN`): six old gums, the one by the path with its limb sawn off, the bed of bushes, the big cypress and the dead tree by the fitness stop, seven young trees between stakes, 21 black posts, 11 timber ones, the street's name and three signs.
+- **Where people park** (`GRAVEL`): two strips of gravel with grass between, tussocks and a clipped hedge. The cars are three lots at the end of `tools/inverloch/lots.py`, so nobody else's changed.
+- **What came out:** the model's trees on the lawn (`clearings`: a ring with a dent in it takes out nothing at all, and says nothing, so the test checks each one), a made-up path to the road at z -12, and a koala whose gum went with them. `anOwnScrub`, set in
+  `app.html`, leaves out twelve low shrubs, a pair of posts and some tufts of `hillside-public.mjs` that Rod's photos have elsewhere or not at all. The rest of that file's posts and tufts are still there.
+- **People** walk the path, all three tracks and the old path (`tools/walkers/own_paths.py`).
+- About 22,600 triangles, 16,300 on a phone, and no more draws. The list is at 663,500 (532,000 on a phone), and its limit went up to 670,000. Its five small pictures went into gaps in the signs' second one, which is still 2,560 rows. No listener, timer or fetch, and it's all
+  built behind the loading screen.
+- Tests: `tools/test-inverloch-ramsey-tracks.mjs`.
+
+**Guesses.** Which bush stands where, and how high the trees are. How the tracks bend between two photos. What grows between the old path and the sand. Where each tussock and clump of dune grass is.
+**Left out:** everybody in the photos, their cars' number plates, and the small print on the signs.
+
+## Inverloch: A'Beckett Street's south side, from Rod's photos (28 December 2026)
+
+Rod walked the street on 14 December and took one photo square on to each shop, Gigi by Nature to the dentist (3A to 27). The names were already on, over flat fronts. `inverloch-beckett-south.mjs` (`beckettSouth`, on his list) has the shops themselves.
+
+- **Where things are.** Nine of the photos were lined up with each other (130 corners, a pixel out on average) and tied to the state's aerial photo, so sizes are good to 10 cm or so. The map has these walls 3.5 m further west than the aerial, and 1.4 m further back.
+  They stand where the map has them, as the street in front does. Each is its own length but three, to meet what's beside it: 3A is a seventh longer, the pie shop a twelfth shorter and the dentist's a sixteenth shorter.
+- **A front's own measure** is `F`: `u` along it from its left end as you face it, `o` out from it to the street, and heights over the sea. `A3`, `PIE`, `AGENT`, `BENNY`, `ROW` (11 to 19) and `WEST` (23 to 27) are the lines.
+- **What came out.** The town centre's own shops here (`OLD`, four of `INV_TOWN`'s buildings), and what it stood on the footpath under its verandahs (`front`, `drops`): the app asks `globalThis.anSouth`. `invABeckettWest` is only for when this can't load. What it lays flat stays, and so
+  do the lamps, the garden beds, the arcade, and Alex Scott and Staff's red fascia, posts and roof sign.
+- **Signs.** One that's the colour of the board it's on is painted 2 px past its edges (`box(hex, -2, -2, w + 4, h + 4)`), or a thin line shows round it. In capitals, a sign's size is about 1.3 times the picture's height to fill it.
+- **Shop cards:** each front in `inverloch-shops.mjs` is where that shop's window is now. The row's were out by up to 5 m.
+- **People** walk past the pie shop's table, not through it (`tools/walkers/own_paths.py`).
+- About 6,100 triangles, 5,300 on a phone, less what came out, and no more draws. The list is at 667,500 (535,600 on a phone), and its limit went up to 680,000. Its 54 signs and windows take the signs' second picture from 2,560 rows to 2,944: about 4 MB more for a computer's
+  graphics chip and 1.5 MB for a phone's. No listener, timer or fetch, and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-beckett-south.mjs`.
+
+**Guesses.** What's inside each window past the first metre or two, the backs of the row and of number 23, the roofs no photo sees over, and how deep the dentist's is.
+**Left out:** everybody in the photos, prices, phone numbers and web addresses on the glass, the pie shop's chef and Teepees' own tent (plain ones stand in for both), and what the shops' posters say.
+**Not done yet:** in front of the agency and Benny's the kerb comes out about 3 m, with garden beds, a brick path, tables and four flagpoles. The town still has parking there.
