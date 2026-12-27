@@ -7704,7 +7704,7 @@ they stand is made up.
 - **How fast** (Ash, later that day: "The motorbikes are a bit fast"): about a quarter slower than they were at any moment, as `go` and `pull` both came down by it. Flat out, and on Boost: red 120 and 210 km/h (it was 156 and 273), blue 102 and 179 (132 and 231),
   yellow 92 and 162 (120 and 210). A car does 120 and 210. The jet skis go by the same numbers.
 - **To the rest of the app a motorbike's a car** with `moto` set to `s`, `c` or `t`, so walls, traffic, Boost, the handbrake, Go to and getting off all come from `townCar`. What's its own: it's 0.84 by 2.16 m (`townTrafficBodies.moto`), it leans into a bend by how hard
-  the bend pushes, and Boost from slow lifts its front wheel. Boost it off the beach and it's a jet ski, as the cars are boats.
+  the bend pushes, and holding Boost lifts its front wheel, at any speed. Boost it off the beach and it's a jet ski, as the cars are boats.
 - **To stand one in Moorooka or Logan,** add a line with `moto` to that town's `cars` in `TOWN_RIDES`. Nothing else is needed, and a town with none doesn't load the file.
 - **Moorooka has all three too** (27 December 2026, Ash: "Add anything missing to moorooka prime"): the red one on the paving outside the motorbike showroom at 1019 Ipswich Road, the blue one in a free bay of the chemist's car park across from the vet, and the yellow one
   at the top of the dirt track in Muriel Avenue Park.
