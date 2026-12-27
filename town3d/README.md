@@ -8694,7 +8694,7 @@ the back of the shops at 2, so the two are one place now: `inverloch-four-willia
   the road on 15 December), so all of it's moved with them. `at(a, b)` is the house's own measure: a metres east along it from the shops' wall, b metres out onto the lawn.
 - **Its heights** are over 12.7 m (the house) and 12.45 m (the shops). The land climbs a metre along the house in the town and 30 cm in real life, so its west end has more wall under it.
 - **The fence**: a low blue wall along Williams Street with spiked steel on it, its posts where they are in the photo, round the corner and all along the front (`STEEL`), then palings up the side (`PALING`).
-- **The shops**: 22.4 m of front from the house up to The Local, which `invWilliamsRow` still draws. That has a shorter outline and leaves out its own parapet, windows and awning when this has loaded (`own`), and `invWilliams4`, the old cottage, is only for when it hasn't.
+- **The shops**: 22.4 m of front from the house up to The Local. The page's older drawings, `invWilliamsRow` for the whole row and `invWilliams4` for the cottage, are only for when this hasn't loaded (`own`), but for the wave on The Local's side wall: see below.
   Sunni Rae's old shopfront was still in the middle of the row, with a verandah of its own under the awning, so it's in `OWN` with the others.
 - **The corner** (`invCentreFootpaths`): the footpath was lawn from the end of the shops. It runs on to the kerb now, past the power pole to a ramp with two pale panels, then along The Esplanade 1.2 m off the fence to The Inlet's. The town's own kerb stops wherever somebody has paved
   up to it, so that kerb is this one's as far as the paving goes.
@@ -8709,6 +8709,19 @@ with the two rows it was fixed along and fine rust run down from them.
 - **It's a picture** (`bare`), because lines that fine can't be flat pieces. Its dashes are where they are in the photo, and `wob` scatters the rust, not the kit's dice, or every plant drawn after it would move. The signs' second picture is all but full (2,432 rows is the most it can have), so the patch's 59 pixels a metre and the pink board's 42 are what fits.
 - **The return wall** behind the first step is level with the front now. It stood 25 cm higher, so a pale sliver of it showed over the shops from the street.
 - **The pink board** is one colour all along: the plain part either side of OPEN 7 DAYS A WEEK is the edge of the same picture, drawn out.
+
+**The Local, on the corner** (Ash, the same day, asked "Want me to fix its height and white front next?": "Yes"). It stopped 75 cm short of the shops beside it, its top ran up the hill with the street, and its white walls came out grey-green: what the page draws itself has no allowance for
+shade, and this front's in it nearly all day. It's in this module now, in the kit's paint.
+
+- **How it was measured:** three of Rod's photos of 14 December at once (from across the road, from the corner and from the south-west), good to about 5 cm. In real life it's 5.4 m high at the corner, 7.4 m wide, and 13 cm further out than the shops' wall. The white front stops 3 m up and flat sheets go on from there.
+- **What's different here:** its top's level, 18.45 m up, 18 cm under the end of the shops' as in the photos. But the town's street climbs 40 cm along its front, so it's 5.25 m high by the shops and 4.85 m at the corner. The shops are drawn a bit short, so it's 8.5 m wide. The door and the windows are the height they really
+  are: what's over them is squeezed, and what's between them stretched. (`LOC` is what its heights are over, `HIGH` its top, `MID` where the sheets start.)
+- **The front**, from the corner: a window, the door, the big window with the bench along it, timber boards on end, then a black strip down the join with the shops. Its name's on the sheets in plain letters, not their own, and the takeaway cup sign sticks out from the corner.
+- **Behind the glass** (`cafe`, `nook` and `hall`) is a simple drawing of our own (Ash, 15 December 2026: "Shop windows for the local, and inver conv, follow normal pattern"). The bench, the stools, the curtain, the pots and the mustard wall inside the door are in the photos. The counter, the menu and the lamps are made up.
+- **The wave** is still `invWilliamsRow`'s, on this wall and as high up it as `WAVE` says. It fills the wall, as the real one does, and it's lit up about three times to match the white round it.
+- **The end of the shops' awning** facing The Local is white, as it is in the photo.
+
+**Left out of The Local:** the takeaway window in the wave wall with its little roof and its blackboard, the two pipes out of the ground there, the sandwich board, and the Christmas pictures on the glass.
 
 **Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
 **Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.
@@ -8823,7 +8836,7 @@ The last of Rod's "Mens Shed & Toilets": `inverloch-reserve-way-in.mjs` (`reserv
 - **The oval's light towers** are where they really stand. The model puts four round the oval by a rule, and one was in the middle of the car park. It asks `globalThis.anTower(x, z)` for each now: a change to the built model by hand (`anTower1`, `?v=62`), so put it back after a rebuild. `TOWERS` has the four.
 - **The gravel road** round the west and north of the oval takes the place of the tan track, which the town's walkers still follow. The test checks they're on it.
 - **Put right on the way:** the Men's Shed's clearing for that track had started out on the avenue and taken a square of its asphalt with it. A ring with `roads: true` takes out any road in it, so stop it at the kerb. `tools/test-inverloch-rods-list.mjs` checks every place's now.
-- About 11,200 triangles, 10,500 on a phone, and no more draws. The list is at 597,500 (481,100 on a phone) of its 610,000.
+- About 11,200 triangles, 10,500 on a phone, and no more draws. The list is at 597,800 (481,400 on a phone) of its 610,000.
 
 **Guesses.** Which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
 **Left out:** the club's eagle and its prices, the numbers sprayed on the road, and the fence round the oval.
