@@ -27288,6 +27288,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, over a picture taken from here, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -185.6, -348.4, -0.44, 0.03],
     ["The information shelter, where it really is", "It isn't in Rainbow Park, as Rod pointed out. It's 25 metres further south, on the grass between the shared path and the bush, by the track to the beach: four round posts, a pale green roof, the boards in the middle and a blue 27 on the corner post. The blue seat and the long picnic table are where they really stand too. The old photos on the boards are made up", -113.6, -139.4, -2.0, 0.03],
     ["The sandy track through the bush to the beach", "From the shelter, under the branches and out by the sand. The bush stopped 15 metres short of here before, and now it comes right up to the shelter. Where the track goes once it's in the trees is a guess", -102.6, -138, -2.47, 0],
     ["The Lions' barbecue shelter, from Rod's photos", "It had been drawn twice, one on top of the other, with a chimney it doesn't have. This is the real one: the long low iron roof on twelve posts, the boarded bay, the meter box, the light on its tall post, the green barbecue and both tables. The lawn comes up level with it", 71, -197.4, 1.81, 0],
@@ -65641,7 +65642,7 @@ float anNoise(vec2 p) {
       item("link", "Link to this spot", "Opens right here", invSpot);  // (it works later too, when you're not here)
       const sh = el("div", "bs-invite-share"); sh.append(...share);
       invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
-        ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
+        ...(share.length ? [el("h4", "", `Share ${exploreLink().prime || TOWN_NAME + " 3D"}`), sh] : []));
       invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
     invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
@@ -82705,7 +82706,7 @@ float anNoise(vec2 p) {
   function exploreLink() { const k = BS.town?.cfg?.place || ({ invTown: "inv", invBeach: "inv", moo: "moo", mooBowls: "moo", logan: "logan" })[BS.sceneKey];
     const root = EXPLORE_HOME;  // (Explore's own site: the old pages send people on there)
     const dir = { inv: "inverloch/", moo: "moorooka/", logan: "logan/" }[k] || "", name = { inv: "Inverloch", moo: "Moorooka", logan: "Logan" }[k];
-    return { url: dir ? `${root}${dir}explore/` : `${root}#explore`, name, prime: k === "moo" ? "Moorooka Prime" : "" }; }  // explore/: its own link preview (a picture of the model). prime: what people call it, where it has a name of its own (PRIME in build.py)
+    return { url: dir ? `${root}${dir}explore/` : `${root}#explore`, name, prime: { inv: "Inverloch Prime", moo: "Moorooka Prime" }[k] || "" }; }  // explore/: its own link preview (a picture of the model). prime: what people call it, where it has a name of its own (PRIME in build.py)
   // Share (Ash, 15 November 2026: "When I click share, immediately copy the url including explore. Then also allow the person to
   // do the other things if they want to"): the tap copies the link, and a small menu under the button offers the phone's own
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
@@ -82724,7 +82725,9 @@ float anNoise(vec2 p) {
   function townSpotNow(T, F) { const m = T.model, W = T.car?.in ? T.car.where?.() : null, x = W?.x ?? F.pos.x, z = W?.z ?? F.pos.z, up = T.walk || W ? 0 : F.pos.y - m.groundAt(x, z), n = (v, k) => String(+v.toFixed(k));
     return [n(x, 1), n(z, 1), n(Math.atan2(Math.sin(F.yaw), Math.cos(F.yaw)), 2), n(W ? 0 : F.pitch, 2), ...(up > 0 ? [n(Math.max(1, up), 0)] : [])].join(","); }
   function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
-    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), live = window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname),
+      // (Inverloch's always go to its own address, the one its cards show, from the copy on GitHub and the iPhone app as well: 27 December 2026)
+      site = place === "inv" && (live || /\.github\.io$/.test(location.hostname)) ? "https://inverloch.prime3d.au/" : at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : live ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
     const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
   // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
   if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
