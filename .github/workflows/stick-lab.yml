@@ -18,8 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         set:
-          - { name: iphone-app-with-the-hold-leaving, image: xcode-27, mode: native, ways: "leave,map", hold: "yes" }
-          - { name: home-screen-both-thumbs, image: xcode-27, mode: app, ways: "map", hold: "no" }
+          - { name: again-iphone-app-with-the-hold, image: xcode-27, mode: native, ways: "again", hold: "yes" }
+          - { name: again-iphone-app-without-it, image: xcode-27, mode: native, ways: "again", hold: "no" }
     runs-on: ${{ matrix.set.image }}
     timeout-minutes: 90
     steps:
