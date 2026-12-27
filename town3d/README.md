@@ -9333,3 +9333,21 @@ came from the survey the model's ground was made from, before the sea took that 
 About 5,400 triangles, 3,000 on a phone. The list's limit goes from 690,000 to 700,000. Tests: `tools/test-inverloch-surf-shore.mjs`, which looks out from where Rod stood, and `tools/test-inverloch-surf-beach.mjs`.
 
 **Guesses:** the bank past the first 30 m, and each stick, creeper and picket. **Left out:** the council's and the state's badges, the QR code and the small print on the signs.
+
+## Inverloch: the arcade at 7 A'Beckett Street, off Rod's photos (28 December 2026)
+
+The third lot of going back through Rod's photos. He took thirteen in the arcade between the pie shop and Alex Scott and Staff, on 18 December. The town's (19 December, worked out from Ash's own photos, in
+`app.html`) had a solid roof and one bare wall; `inverloch-scott-arcade.mjs` (`scottArcade` on Rod's list) takes its place, and only its night lights are left in `app.html`.
+
+- **What's in it:** eight bays of roof, every second one glass; the pie shop's cream block wall hung with listings, stepping in for the last few metres; the agency's red posts, windows and doors down the other
+  side; two tables, two folding boards, the hair studio's hanging sign; red pavers from the footpath out to the car park's kerb. Behind it, the studio's white front, its bins, the rail, the pots and the open red
+  truss.
+- **It's a metre narrower than life.** The town's two buildings are 3.64 m apart there, so things are where they are along it, but not across it, and shopfronts that step in and out are flat on their wall.
+- **`at(u, w)`** is across and in from A'Beckett Street; heights go over the paving, which climbs 80 cm to the car park. `inverloch-beckett-back.mjs` has the yard next door, and the gallery's board is on its fence.
+- **The big hall** (`inverloch-skate-park.mjs`) had no wall along its south side: from the car park you looked into a hollow building. It has brown brick under its sheeting there now, and the community hall in front
+  (`inverloch-hub.mjs`) is closed in at its north end. Neither end is in a photo close up, so the bricks are off the walls round the corner.
+- **One tree** by the netball courts' wine shed is gone (`clearings` in `inverloch-netball.mjs`): there isn't one in the photos.
+
+About 2,700 triangles, 2,470 on a phone. Test: `tools/test-inverloch-scott-arcade.mjs`.
+
+**Left out:** the artist's painting on the gallery's board (it has a few flowers of our own), phone numbers, web addresses, badges, and any house that's really for sale: the listings are made up.
