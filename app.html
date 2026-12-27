@@ -9824,7 +9824,8 @@ const handle = async (m, post) => {
         const gableEnd = w => { const sh = new THREE.Shape([new THREE.Vector2(-SP, 0), new THREE.Vector2(SP, 0), new THREE.Vector2(0, RIDGE - EAVE)]);
           const tri = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }); tri.translate(0, 0, -0.02); const [x, z] = P(0, w); put(ar, tri, 0xd5e2e7, mtx(x, G0 + EAVE, z, RY));
           for (let k = -2; k <= 2; k++) if (k) { const u = k * SP / 3, h = (RIDGE - EAVE) * (1 - Math.abs(u) / SP); box(0xf2f2ee, u, EAVE + h / 2, w, 0.04, h, 0.07); } };
-        gableEnd(F0 + 0.15); gableEnd(LEN - 0.15);
+        const backs = globalThis.anOwnBacks;  // (inverloch-beckett-backs.mjs has what's out the back, from Rod's photos. What's here of it is only for when that can't load)
+        gableEnd(F0 + 0.15); if (!backs) gableEnd(LEN - 0.15);
         // the bakery's side: red brick at the street, then cream block, hung with the agency's listings in red frames
         box(0x9b4a37, RW - 0.03, 1.55, F0 / 2 + 1.5, 0.06, 3.1, 3 - F0);
         box(0xe7e1d1, RW - 0.03, 1.55, (3 + LEN) / 2, 0.06, 3.1, LEN - 3);
@@ -9837,13 +9838,13 @@ const handle = async (m, post) => {
         // (no soffit shelf along this side: seen from under it, it was a dark slab across the arcade. Ash, 20 December 2026: "Remove this beam")
         // out the back: Chop's white front on the agency's building, the grey block of the gallery's on the bakery's
         const B = (u0, u1, y0, y1, col, out = 0.03, d = 0.06) => box(col, (u0 + u1) / 2, (y0 + y1) / 2, LEN + out + d / 2, u1 - u0, y1 - y0, d);
-        B(-7.6, -RW, 0, 3.9, 0xf1f0ea, -0.1, 0.4); B(-6.1, -3.0, 2.7, 3.35, 0x2b5ea8, 0.3, 0.04);
+        if (!backs) { B(-7.6, -RW, 0, 3.9, 0xf1f0ea, -0.1, 0.4); B(-6.1, -3.0, 2.7, 3.35, 0x2b5ea8, 0.3, 0.04);
         B(-5.2, -3.9, 0.5, 1.9, 0x24303a, 0.3, 0.03);
         { const sh = new THREE.Shape([new THREE.Vector2(-0.85, 0), new THREE.Vector2(0.85, 0), new THREE.Vector2(0, 0.75)]), tri = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }); const [x, z] = P(-4.55, LEN + 0.315); put(ar, tri, 0x24303a, mtx(x, G0 + 1.9, z, RY)); }
         B(RW, 6.5, 0, 4.4, 0x9fa3a2, 0, 0.45); for (let y = 0.4; y < 4.4; y += 0.4) B(RW, 6.5, y, y + 0.025, 0x8a8e8d, 0.45, 0.02);
         // the bins in a row in front of Chop, a timber bench behind them
         box(0x8a6a48, -5.0, 0.45, LEN + 0.58, 3.9, 0.08, 0.45); for (const u of [-6.8, -3.2]) box(0x6b5236, u, 0.22, LEN + 0.58, 0.08, 0.44, 0.4);
-        [0xe2b82a, 0xc0392f, 0xe2b82a, 0xe2b82a, 0xc0392f].forEach((lid, i) => { const u = -6.6 + i * 0.75; box(0x2f5b3b, u, 0.5, LEN + 1.3, 0.58, 1.0, 0.7); box(lid, u, 1.03, LEN + 1.27, 0.62, 0.06, 0.76); });
+        [0xe2b82a, 0xc0392f, 0xe2b82a, 0xe2b82a, 0xc0392f].forEach((lid, i) => { const u = -6.6 + i * 0.75; box(0x2f5b3b, u, 0.5, LEN + 1.3, 0.58, 1.0, 0.7); box(lid, u, 1.03, LEN + 1.27, 0.62, 0.06, 0.76); }); }
         // two timber tables with their benches inside the front, and the agency's A-frame just inside the way in (off the footpath)
         for (const w of [1.3, 3.8]) { box(0x9a9186, 0.75, 0.76, w, 0.72, 0.05, 1.8); for (const s of [-1, 1]) { box(0x9a9186, 0.75 + s * 0.6, 0.45, w, 0.3, 0.04, 1.8); box(0x1e1f21, 0.75 + s * 0.6, 0.22, w - 0.75, 0.05, 0.44, 0.05); box(0x1e1f21, 0.75 + s * 0.6, 0.22, w + 0.75, 0.05, 0.44, 0.05); }
           for (const e of [-0.75, 0.75]) box(0x1e1f21, 0.75, 0.37, w + e, 0.6, 0.74, 0.05); }
@@ -9873,9 +9874,9 @@ const handle = async (m, post) => {
         const WIN = [0, 0.5, 0, 1], LIST = [0.5, 0.75, 0, 1], CHOP = [0.75, 1, 0.75, 1], GAL = [0.75, 1, 0, 0.75];
         for (const [w0, w1] of [[0.4, 3.6], [4.0, 7.6]]) pic(-RW + 0.115, 1.45, (w0 + w1) / 2, w1 - w0 - 0.1, 1.85, Math.PI / 2, WIN);
         for (let w = 4.2; w < LEN - 2; w += 2.6) pic(RW - 0.1, 1.55, w, 0.95, 1.9, -Math.PI / 2, LIST);
-        pic(-4.55, 3.03, LEN + 0.36, 3.0, 0.62, 0, CHOP);
-        { const [x, z] = P(2.6, LEN + 0.9); put(ar2, new THREE.BoxGeometry(1.0, 1.5, 0.08), 0x1c1d20, mtx(x, G0 + 1.4, z, RY)); put(ar2, new THREE.BoxGeometry(0.06, 0.7, 0.06), 0x2a2a2a, mtx(x, G0 + 0.35, z, RY)); }
-        pic(2.6, 1.4, LEN + 0.95, 0.94, 1.42, 0, GAL);
+        if (!backs) pic(-4.55, 3.03, LEN + 0.36, 3.0, 0.62, 0, CHOP);
+        if (!backs) { const [x, z] = P(2.6, LEN + 0.9); put(ar2, new THREE.BoxGeometry(1.0, 1.5, 0.08), 0x1c1d20, mtx(x, G0 + 1.4, z, RY)); put(ar2, new THREE.BoxGeometry(0.06, 0.7, 0.06), 0x2a2a2a, mtx(x, G0 + 0.35, z, RY)); }
+        if (!backs) pic(2.6, 1.4, LEN + 0.95, 0.94, 1.42, 0, GAL);
         // the A-frame: two red boards leant together, the listing picture on each face
         { const [x, z] = P(-1.15, 0.7); for (const s of [-1, 1]) { const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.03), new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: .6 }));
             m2.position.set(x + DX * s * 0.14, G0 + 0.46, z + DZ * s * 0.14); m2.rotation.order = "YXZ"; m2.rotation.y = RY; m2.rotation.x = -s * 0.2; TG.add(m2); } }
@@ -21102,7 +21103,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=32", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=33", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -21224,7 +21225,7 @@ const handle = async (m, post) => {
       globalThis.anNoPost = (x, z) => { const X = x + 76.85, Z = z + 323.1, t = X * -0.5403 + Z * 0.8415, o = X * 0.842 + Z * 0.54; return t > (globalThis.anOwnRamsey ? -.5 : 29.7) && t < 69 && o > -1 && o < 6; };
       // (the model leaves its own out, or keeps it if this one didn't come)
       globalThis.anOwnWilliams = !!willAsset;  // (the shopfronts made up for Williams Street stay away)
-      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnEspy = !!rodAsset?.PLACES?.espy; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anHub = rodAsset?.PLACES?.hub || null; globalThis.anSouth = rodAsset?.PLACES?.beckettSouth || null;  // (and the path to where its front door used to be)
+      globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnEspy = !!rodAsset?.PLACES?.espy; globalThis.anOwnBacks = !!rodAsset?.PLACES?.beckettBacks; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anHub = rodAsset?.PLACES?.hub || null; globalThis.anSouth = rodAsset?.PLACES?.beckettSouth || null;  // (and the path to where its front door used to be)
       globalThis.anOutline = rodAsset?.outline ? (x, z) => rodAsset.outline(x, z)?.map(v => v * 10) || null : null;  // (in tenths of a metre, as the model has its outlines: in metres the pub came out a tenth of its size and stood in the inlet, with nothing behind Ramsey Boulevard's shops)
        // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
       globalThis.anFour = rodAsset?.PLACES?.four || null;  // (4 Williams Street and the shops it's on the back of: inverloch-four-williams.mjs)
@@ -83247,7 +83248,7 @@ float anNoise(vec2 p) {
   }
   const TOWN_LEFT_ON = ["bsChatIn", "bsKeysX", "bsProtoBtn", "bsProtoInfo", "bsTownList", "bsTownMode", "bsTownFlood", "bsTownFloods", "bsTownRiseIn", "bsTownTideIn", "bsTownTideNow", "bsTideBtn", "bsNamesBtn", "bsTownAsk", "bsFloodWarn"];
   const TOWN_ASKED = ["anOwnStrip", "anOwnMedian", "anNoShelter", "anOwnPath", "anOwnKerb", "anOwnTree", "anOwnRing", "anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails", "anOwnGreen", "anDeck",
-    "anNoPost", "anTower", "anOwnSeat", "anOwnScrub", "anOwnEspy", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut", "anBinDraw"];
+    "anNoPost", "anTower", "anOwnSeat", "anOwnScrub", "anOwnEspy", "anOwnBacks", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut", "anBinDraw"];
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
   // (If the model can't load, the weather's own scene of the place.) Moorooka's and Logan's show where that is your area;
