@@ -15,3 +15,22 @@
 13:48:51.161    kept {"h":"steer","mode":"native","where":"steer","up":14,"x":20,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
 13:49:01.676    kept {"h":"steer","mode":"native","where":"steer","up":24,"x":201,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
 13:49:11.841    kept {"h":"steer","mode":"native","where":"steer","up":24,"x":382,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:49:22.521    kept {"h":"steer","mode":"native","where":"steer","up":24,"x":20,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:49:22.752 
+steering-iphone-app-with-the-hold: one thumb on Move, and a hand that lands on the bar and rests (ms after it landed that the thumb was taken; . kept)
+| thumb | up from the bottom | x 201 | x 382 | x 20 |
+|---|---|---|---|---|
+| held still | 4 | . | . | . |
+| steering | 4 | . | . | . |
+| steering | 8 | . | . | . |
+| steering | 14 | . | . | . |
+| steering | 24 | . | . | . |
+
+steering-iphone-app-with-the-hold: one thumb on Move, and a hand that lands on the bar and rests (ms after it landed that the thumb was taken; . kept)
+| thumb | up from the bottom | x 201 | x 382 | x 20 |
+|---|---|---|---|---|
+| held still | 4 | . | . | . |
+| steering | 4 | . | . | . |
+| steering | 8 | . | . | . |
+| steering | 14 | . | . | . |
+| steering | 24 | . | . | . |
