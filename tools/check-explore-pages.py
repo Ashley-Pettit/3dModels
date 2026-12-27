@@ -75,6 +75,9 @@ def check_moorooka_prime(site):
     listed, robots = re.findall(r"<loc>([^<]+)</loc>", (site / "sitemap.xml").read_text(encoding="utf-8")), (site / "robots.txt").read_text(encoding="utf-8")
     if listed != [home, f"{home}moorooka-prime/", INVERLOCH] or any(f"Sitemap: {h}sitemap.xml\n" not in robots for h in (home, INVERLOCH)) or "Disallow: /" in robots:
         raise SystemExit("robots.txt or sitemap.xml isn't right")
+    for poster in ("moorooka-prime/moorooka-prime-poster.pdf", "inverloch-prime/inverloch-prime-poster.pdf"):
+        if not (site / poster).is_file() or (site / poster).read_bytes()[:4] != b"%PDF":
+            raise SystemExit(f"{poster} isn't there to print")
     print("Moorooka Prime can be found: its name, address, front page and sitemap verified")
 
 
