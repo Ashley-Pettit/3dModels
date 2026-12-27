@@ -9005,6 +9005,9 @@ Ash: "I want to be able to drive the vehicles in the surf life saving shed". Bot
 Ash: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem". It's the figure of you that third person has always had (`townMe`), sat down at the wheel with its legs put away, so there's nothing new to keep. `C.seat` in `townCar` says where.
 In every town, in cars with see-through windows. Not in the vans, the trucks, the bus or the hotrod, nor where somebody's drawn driving already. Other players don't see you in it.
 
+**Your hat fits.** Ash, that night, in Inverloch: "For some reason my character is a chef! I think it brought my moorooka character. So my chefs hat is through car roof!" You're made as tall as there's room for under that car's roof, hat and hair and all (`room`, from
+`C.seat`: 1.49 to 1.63 m by the car's shape), so a mohawk or an Afro fits too. The golden car and the red one have solid windows and a roof at chin height, so you aren't drawn in those. And **the pizza chef's only the chef in Moorooka** (`townChef`): what you've picked up is kept for every town.
+
 ## Thin posts don't stop you (28 December 2026)
 
 Ash: "Remove collision from any small signs, walk or drive. Like traffic lights, street lights, speed signs". `post` in `src/explore/collision.mjs` takes nothing thinner than 16.5 cm (`THIN`), so signs, light poles, bollards and stakes can still be asked for and don't stop anyone.

@@ -15,7 +15,7 @@
 // name: what it's called. seat: what a player in one is doing, for the invite list. on: you get on it, not in it. lights: it has Code 1 and Lights. go: how quick it is, next to a car. turn: and how sharply it turns.
 // car: which of the town's three car shapes it is, for its hubcaps and tail lamps. body: half its width, half its length and its height, where it isn't a car's. cam: how far back your view is. note: its engine's, if not a car's.
 // amber: its Lights are flashing orange ones, with no siren. brakes: where its brake lamps are, if it isn't one of the town's cars: from and to across, from and to up, and how far back.
-// top: how high its roof is, for the possum. ride: another player can get in with you: how near they need to be, how far back their view is and how high.
+// sit: where its driver goes, where that isn't a car's seat, and roof: how high the inside of its roof is over them. top: how high its roof is, for the possum. ride: another player can get in with you: how near they need to be, how far back their view is and how high.
 // wet: it floats by itself, where a car turns into a boat: how far it sinks into the water from where it stands on land, and how quick it is there. as: which of these it turns into
 const RUBBER = { sinks: .61, go: 1, as: "redboat" };  // (Ash, 28 December 2026: "turn into a surf life saving boat if I go in water")
 export const KINDS = {
@@ -26,7 +26,7 @@ export const KINDS = {
   rescueski: { name: "the jet ski", seat: "on the surf club's jet ski", on: true, go: .4, turn: 1.35, body: [.62, 1.7, 1.9], cam: 5.4, note: [58, 215, 0, 0], top: 1.3, wet: { sinks: .63, go: 1.15 } },
   redboat: { name: "the red rescue boat", seat: "in the surf club's rescue boat", go: .4, turn: 1.35, body: [.88, 1.95, 1.2], cam: 6.4, note: [42, 150, .5, .3], top: .95, ride: [8, 6.4, 1.6], wet: { sinks: .61, go: 1 } },
   // and its ute, out the front (28 December 2026: "Yes", to making it one you can drive)
-  ute: { name: "the surf club's ute", seat: "in the surf club's ute", amber: true, sit: [-.36, -.14, .1], body: [.95, 2.76, 1.9], cam: 8.2, brakes: [.72, .92, .6, .94, -2.672], top: 1.86, ride: [9, 8, 1.6], wet: RUBBER },
+  ute: { name: "the surf club's ute", seat: "in the surf club's ute", amber: true, sit: [-.36, -.14, .1], roof: 1.68, body: [.95, 2.76, 1.9], cam: 8.2, brakes: [.72, .92, .6, .94, -2.672], top: 1.86, ride: [9, 8, 1.6], wet: RUBBER },
 };
 KINDS.orangeboat = { ...KINDS.redboat, name: "the orange rescue boat" };
 const lin = hex => { const v = parseInt(hex.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
