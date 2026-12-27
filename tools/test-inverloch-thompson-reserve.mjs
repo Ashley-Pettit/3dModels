@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fights } from "./flicker/planes.mjs";
 import { LOTS } from "../town3d/inverloch-lots.mjs";
-globalThis.anCarnival = true;   // (some of the list's pictures are the carnival's, which only draws them while it's up)
 const { place, along, inside, LANDS } = await import("./inverloch/places-stub.mjs"), R = await import("../town3d/inverloch-thompson-reserve.mjs?v=1"), C = await import("../town3d/inverloch-thompson.mjs");
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), app = text("app.html"), SRC = text("town3d/inverloch-thompson-reserve.mjs"), num = v => +v;
 const LEND = { lend: ["ripple", "gladeBush", "hub"] }, BOTH = [false, true].map(small => ({ small, ...place(["thompsonReserve"], { small, ...LEND }) })), phone = small => small ? " on a phone" : "", say = p => p.map(v => v.toFixed(1)).join(", ");

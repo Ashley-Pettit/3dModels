@@ -12718,8 +12718,9 @@ const handle = async (m, post) => {
       // number 6's yellow balcony button under the click (further off than its own round button shows): pressed, and you walk up to it.
       // (Whatever the ray met first: the front fence counts as a wall, and the button stands up over it)
       // (and the Glade's market day button, the same: Ash, 3 December 2026, "a button that turns on market day. Like the balcony button")
-      const gb = T.gladeBtn?.clickAt?.(sx, sy), bb = gb || T.bal6?.clickAt?.(sx, sy);
-      if (bb) { (gb ? T.gladeBtn : T.bal6).press?.();
+      // (and the carnival's: Ash, 27 December 2026, "like the market day btn")
+      let bb = null; const pressed = [T.gladeBtn, T.carnivalBtn, T.bal6].find(q => bb = q?.clickAt?.(sx, sy) || null);
+      if (bb) { pressed.press?.();
         const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
         if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
         return; }
@@ -21050,8 +21051,8 @@ const handle = async (m, post) => {
     let reserveAsset = null; reserveDetail?.then(a => { reserveAsset = a; });  // (the town doesn't wait for it: it's small, and in long before the model)
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
     const playing = inv ? import(new URL("inverloch-players.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
-    // the carnival's rides, turning (Rod's photos, 26 December 2026). Only while it's in town: after Australia Day there's nothing to add
-    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival's rides could not be loaded", error); return null; }) : null;
+    // the Family Carnival (Rod's photos, 26 December 2026), which its button puts up and packs away: off to start with, and nothing of it made till then
+    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -21149,7 +21150,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=72", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=74", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21166,8 +21167,8 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
-    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=d9a7df86", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
+    const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=a1b1098a", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still for two seconds when you're caught, so it's only for Ash and his testers, and whoever comes by
     // an invite to it (?escape=1), until he's played it on his iPhone. ESCAPE_ALL turns it on for everyone
     const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
@@ -21434,7 +21435,12 @@ const handle = async (m, post) => {
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T) } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
-        if (inv && m.insides && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { T.carnival = asset.installRides(T, m, { small: matchMedia("(pointer: coarse)").matches, loading: () => !!exLoad }); } catch (error) { console.warn("Inverloch: the carnival's rides could not be added", error); } });
+        // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
+        if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
+          T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
+            wait: () => !!(F()?.joys?.some(j => j.held()) || F()?.touches?.size), pose: () => F()?.pos && { x: F().pos.x, z: F().pos.z, ...(!T.walk || T.car?.in ? { radius: 3 } : {}) } });
+          T.carnivalDay = invCarnivalDay(T); T.carnivalBtn = invCarnivalButton(T, m); T.carnivalDay.early();
+        } catch (error) { console.warn("Inverloch: the carnival could not be added", error); } });
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
           T.gladeLoad = invGladeLoad(T, m, cfg); T.marketDay = invMarketDay(T, m); }
@@ -27293,6 +27299,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The pole in the road at Mitre 10 is gone", "It was a bare one, just outside the kerb where you turn into Cashin Street. The power pole on the grass is still there.", -1124, -1000, -1.973, 0.12],
+    ["The carnival's off until you press its button", "Just inside the gate on Reilly Street, on your right: a stand like Market day's, in red and cream. Press the yellow button and the rides go up. Press it again and they're packed away. It's in Settings too, under Time and graphics. It stays how you leave it for every player, as Market day does, and anyone else's press only changes their own screen", -154.3, -515.3, 1.21, -0.02],
     ["Inverloch Men's Shed, from Rod's photos", "There was only grass here. Now it's the long green shed, cut into the hill: the roller door, the dark windows, the Merv Riley Shed's door under its clear awning, solar panels on the roof, and a garden with stakes and big round bushes. A wall of old sleepers holds the lawn up beside the driveway", -381, -512, -2.921, -0.03],
     ["The Men's Shed's garage and the gravel car park", "Two dark roller doors back under a brown roof, with a lean-to down the side, and concrete out the front with two disabled bays. The gravel goes all the way out to Sandy Mount Avenue, where there was a thin tan track, and across to the footy club rooms", -359.5, -510, 2.684, 0.02],
     ["The Men's Shed's banner and covered walkway", "From the new footpath on Sandy Mount Avenue, by its seat. To walk through, go round to the lawn and down the three steps, past the benches and the tables", -408, -489.9, -1.259, 0.05],
@@ -27309,7 +27317,7 @@ const handle = async (m, post) => {
     ["2 Williams Street's shops, and the ramp on the corner", "The long awning on its twelve posts, Inver Accessories' black windows with the gold stroke, and the stepped wall over them. They stop where the house's boards start. The footpath runs on past the power pole to a ramp with two pale panels, for the crossing", -50.9, -302.4, -0.79, 0.05],
     ["The Nest's front, square and off Rod's photos", "1A Williams Street. Its front runs square to its sides now, where it stood on an angle. There's a balcony at each end upstairs, behind the bands of timber. Downstairs it's set back in the middle, with a glass door across each corner, a step up with a rail, and a rack of clothes by Sunni Rae's, which is the right-hand shop. The other one's for lease", -39.1, -379.7, 1.411, 0.12],
     ["The loading zone by the bakery", "Yellow lines along the kerb from the bakery's tables to the middle of The Nest, then the angle parking, with the kerb's own signs at each end. The kerb comes in a little further along to leave room to walk", -44.4, -386.2, 2.5, -0.22],
-    ["The carnival's printed banners, from Rod's photos", "Down the drive by the netball courts and behind the seats: pink and blue rays, the fair in black along the foot, the big yellow oval and FAMILY CARNIVAL in orange, on temporary fence with coloured feet. The operator's own logo is left off, so the oval says Inverloch. Look the other way from the courts for the second one", -207, -505.6, -0.85, 0.05],
+    ["The carnival's printed banners, from Rod's photos", "Press the yellow button at the Reilly Street gate first. Down the drive by the netball courts and behind the seats: pink and blue rays, the fair in black along the foot, the big yellow oval and FAMILY CARNIVAL in orange, on temporary fence with coloured feet. The operator's own logo is left off, so the oval says Inverloch. Look the other way from the courts for the second one", -207, -505.6, -0.85, 0.05],
     ["The carnival's gravel drive, round the oval", "It was a narrow tan track over grass. Now it's dark gravel from the oval's edge to the netball pavilion, from the football club round to the scout hall, as the aerial photo has it", -232, -498, -1.11, 0],
     ["Bins out for two days, then in", "They're at the kerb all of Tuesday and all of Wednesday, bin day, and from 8 am on the Wednesday the lids hang back, as the truck leaves them. The other five days there are none out. To see it any day, put ?bins=emptied on the end of Inverloch's address. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["The picnic table on the bark is gone", "One stood by itself in here, in the bark between the trees east of the playground. There isn't one: Rod's photo of this spot has only the bark, the rocks and the trees. The long table is over by the information shelter, where it really stands", -88.6, -171.9, 2.3, -0.12],
@@ -27344,7 +27352,7 @@ const handle = async (m, post) => {
     ["The BMX track at Thompson Reserve", "Off Cuttriss Street, beside the car park. You're at the top of the start hill: go down it and round, through all the banked turns, to the end by the picnic table. The hill and the banks are the real shape of the land. The car park has its white lines too", 925.5, -1206.9, 3.119, -0.12],
     ["The Ripple's corner, from Rod's photos", "The ketch is her real shape and size now: 17 metres along the rail, down in her bed of wood chips, with her planks, hatches, tiller, booms and rigging. Go in between the two white posts at the left-hand end and up the ramps to the deck beside her. The Rocket Shed, the Work Shed with the ship's wheel on it, the yacht club's old building, the history boards, the tussocks and the bush behind are all from his photos too", 118.5, -206.8, 3.102, 0.05],
     ["The Glade's bush and the tracks through it, from Rod's photos", "The lawn used to run all the way down to the sand. The bush is there now, up to eight metres high, with the two tracks through it to the beach: one starts here, beside the Soundshell, and the other's a tunnel of tea-tree by the big old tree at the lawn's west end. A sandy path along the top of the beach joins them, with a two-rail fence and a small timber lookout. The kangaroo has moved up on to the lawn", 29.4, -176.9, -2.373, 0.03],
-    ["The Family Carnival, from Rod's photos", "It's set up at the Recreation Reserve, and the rides are going round: the big wheel, the teacups, Crazy Wave, The Kraken, the Sizzler, Go Gator and the dodgems, with the stalls and vans along the oval side. Come in by the gate on Reilly Street, or this puts you in the middle of it. They're to look at, not to ride. It packs up by itself after 26 January, as the real one does", -171.5, -538.6, 0.24, 0.1],
+    ["The Family Carnival, from Rod's photos", "Press the yellow button at the gate on Reilly Street, and it goes up on the Recreation Reserve with the rides going round: the big wheel, the teacups, Crazy Wave, The Kraken, the Sizzler, Go Gator and the dodgems, with the stalls and vans along the oval side. Then walk on in. They're to look at, not to ride", -154.3, -515.3, 1.21, -0.02],
     ["Inverloch opens lighter on an iPhone", "Safari closes a page that takes too much memory. On an iPhone the signs are painted a little smaller now, and smaller again on an older one with less memory. Each one's picture is let go of once it's been sent to be drawn. Read the Lions Club noticeboard here: it should be as clear as ever. If you've fixed the graphics higher than Auto would go, Settings says so, under Time and graphics", -156.3, -370.1, -1.708, 0],
     ["Dirty Three Wines, from Rod's photos", "The winery in Cashin Street was a plain white shed. Now it has its black front and signs, the terrace with its sails and barrel tables, the garden behind the wire fence, and the yard with its barrels, crates and tubs. The gates are open, so walk in", -1142.85, -752.33, -2.381, 0],
     ["L.A. Auto's painted doors, from Rod's photos", "The workshop's doors have their outback painting now: a cream ute, a red sedan and a white beetle on red earth. To the right are the wire gate, the lane behind it, and Topwater Marine with its sign on the wall", -1130.4, -606.2, 0.07, 0.02],
@@ -32239,8 +32247,14 @@ const handle = async (m, post) => {
   // Asked for within 400 m of the Glade, then every 30 s there while the page is showing. As with the vet's sign and the map edits, nothing
   // is asked for or put up under a held thumb, nor in a race or a T-rex fight, and nothing's redone unless Ash changed it. If you're
   // standing (or parked) where a stall goes, it waits until you've moved
-  function invMarketDay(T, m) {
-    const S = { on: null, at: 0, dead: false }, API = EDITS_API + "inverloch-market";
+  function invMarketDay(T, m) { return invKept(T, { layer: "inverloch-market", at: INV_GLADE_AT, has: () => !!T.glade?.market, set: (on, pose) => T.glade.market.setEnabled(T.pair?.cur || m, on, pose),
+    sorry: "Market day couldn't be saved for everyone yet. It'll keep trying while you're here." }); }
+  // The Family Carnival's the same, by its own button (Ash, 27 December 2026: "have a btn to turn it on like the market day btn"), in a layer of its own, within 400 m of the reserve
+  function invCarnivalDay(T) { return invKept(T, { layer: "inverloch-carnival", at: [-172, -536], has: () => !!T.carnival, set: (on, pose) => T.carnival.setEnabled(on, pose),
+    sorry: "The carnival couldn't be saved for everyone yet. It'll keep trying while you're here." }); }
+  // (layer: what it's kept as. at: the middle of it. has: whether it's here to be switched. set: on or off, given where you are, and whether that worked)
+  function invKept(T, { layer, at: MID, has, set, sorry }) {
+    const S = { on: null, at: 0, dead: false }, API = EDITS_API + layer;
     let seen = 0, asked = -Infinity, look = 0, busy = null, owed = null, sending = false, sentAt = -Infinity, told = false;
     const thumbs = () => !!BS.fly?.joys?.some(j => j.held()) || !!BS.fly?.touches?.size;
     const quiet = () => T.race?.active?.() || T.tag?.active?.() || T.car?.rexInfo?.()?.live;
@@ -32249,20 +32263,22 @@ const handle = async (m, post) => {
       try { const r = await fetch(API + "/all", { cache: "no-store" }); if (r.ok) for (const q of (await r.json()).paint || []) if (Array.isArray(q) && q[1] > S.at) { S.at = q[1]; S.on = !!q[0]; } } catch {}
       busy = null; })();
     const send = async () => { if (sending || !owed || S.dead) return; sending = true; sentAt = performance.now(); const q = owed; let bad = -1;
-      try { const r = await fetch(API, { method: "POST", headers: { "X-Edits-Name": playerName() }, body: JSON.stringify({ town: "inverloch-market", v: 1, paint: [q], gone: {} }) }); bad = r.ok ? 0 : r.status; } catch {}
+      try { const r = await fetch(API, { method: "POST", headers: { "X-Edits-Name": playerName() }, body: JSON.stringify({ town: layer, v: 1, paint: [q], gone: {} }) }); bad = r.ok ? 0 : r.status; } catch {}
       sending = false; if ((!bad || bad === 401) && owed === q) { owed = null; if (!bad) told = false; }
-      if (bad && !told && !S.dead) { told = true; toast("Market day couldn't be saved for everyone yet. It'll keep trying while you're here.", 4000, true); } };
+      if (bad && !told && !S.dead) { told = true; toast(sorry, 4000, true); } };
     // you've just turned it on or off: true if that's for everyone
     S.pressed = on => { seen = S.at; if (!S.shared()) return false;
       S.on = !!on; seen = S.at = Math.max(Date.now(), S.at + 1); owed = [on ? 1 : 0, S.at]; send(); return true; };
-    // the shared market put up or packed away here, if Ash changed it since this screen last did
-    S.follow = () => { const MK = T.glade?.market, F = BS.fly; if (!MK || S.dead || S.on === null || S.at <= seen) return;
+    // put up or packed away here, if Ash changed it since this screen last did
+    S.follow = () => { const F = BS.fly; if (S.dead || S.on === null || S.at <= seen || !has()) return;
       const inCar = !T.walk || T.car?.in, pose = F?.pos && { x: F.pos.x, z: F.pos.z, ...(inCar ? { radius: 3 } : {}) };
-      if (MK.setEnabled(T.pair?.cur || m, S.on, pose)) seen = S.at; };
+      if (set(S.on, pose)) seen = S.at; };
+    // (asked for behind the loading screen, to go up there if it's on and the answer's in time. Market day's is asked for by the Glade: invGladeLoad)
+    S.early = () => { if (exLoad) S.refresh().then(() => { if (exLoad) S.follow(); }); };
     S.frame = () => { const now = performance.now(); if (now < look) return; look = now + 700;
       if (S.dead || !T.on || exLoad || document.hidden || thumbs() || quiet()) return;
       if (owed && now - sentAt > 8000) send();
-      const at = BS.fly?.pos; if (!at || Math.hypot(at.x - INV_GLADE_AT[0], at.z - INV_GLADE_AT[1]) > 400) return;
+      const at = BS.fly?.pos; if (!at || Math.hypot(at.x - MID[0], at.z - MID[1]) > 400) return;
       if (now - asked > 30000) S.refresh();
       S.follow(); };
     S.dispose = () => { S.dead = true; };
@@ -32270,7 +32286,7 @@ const handle = async (m, post) => {
   }
   function invGladeMarketButton(T, m) {
     const G = T.glade, MK = G?.market, J = G?.jumps?.[0]?.walk; if (!MK || !J || !m.addParts || !m.getCamera) return null;
-    const P = { dead: false }, stalls = (MK.stalls || []).filter(q => q.occupied), gy = (x, z) => m.groundAt?.(x, z) ?? 0;
+    const stalls = (MK.stalls || []).filter(q => q.occupied);
     // the spot: just past the foot of the Esplanade steps (Ash, 10 December 2026: "Make the market day button up just past the stairs"), beside
     // the path so it doesn't block it, clear of every stall and wall; if there's no room there, beside the Soundshell's stand point as before
     const FOOT = [12.5, -213.95], free = (x, z) => !(m.solidAt?.(x, z) || T.solid?.(x, z) || stalls.some(q => Math.hypot(q.x - x, q.z - z) < Math.max(q.width || 3, q.depth || 3) / 2 + 1.6));
@@ -32279,7 +32295,30 @@ const handle = async (m, post) => {
     const rx = Math.cos(J.yaw), rz = -Math.sin(J.yaw), fx = -Math.sin(J.yaw), fz = -Math.cos(J.yaw);
     if (!at) for (const [a, b] of [[2.6, 0.6], [-2.6, 0.6], [3.4, -1], [-3.4, -1], [2, 2.4], [-2, 2.4], [4.5, 0], [-4.5, 0]]) { const x = J.x + rx * a + fx * b, z = J.z + rz * a + fz * b; if (free(x, z)) { at = [x, z]; break; } }
     if (!at) at = [J.x + rx * 2.6, J.z + rz * 2.6];
-    const [X, Z] = at; if (face == null) face = Math.atan2(J.x - X, J.z - Z);
+    if (face == null) face = Math.atan2(J.x - at[0], J.z - at[1]);
+    const stallsUp = () => (MK.stalls || []).filter(q => q.occupied).length || stalls.length;
+    return invStand(T, m, { at, face, isOn: () => !!MK.enabled, set: (on, pose) => MK.setEnabled(T.pair?.cur || m, on, pose), kept: () => T.marketDay, frame: (now, pos) => MK.frame?.(now, pos),  // (frame: the Lions' volunteers)
+      sign: on => [on ? "The Glade · today" : "Inverloch · The Glade", on ? "Market's On" : "Market Day"], label: on => on ? "Pack the market away" : "Market day: put the stalls up",
+      walk: "Get out and walk to set up the market.", clear: "Move clear of the stall sites and try again.", hint: "Market day button: press it to put the stalls up round the Glade.",
+      done: (on, all) => on ? `Market day! ${stallsUp()} stalls are up round the Glade${all ? ", for everyone. They stay up until you pack them away." : ". Press it again to pack up."}`
+        : all ? "The market's packed away, for everyone." : "The market's packed away. Press it again for market day." });
+  }
+  // the Family Carnival's (Ash, 27 December 2026: "Turn off the carnivals by default and have a btn to turn it on like the market day btn"): the same stand in red and cream, just inside the gate on Reilly Street,
+  // on your right as you walk in. It's clear of the way in, of every ride and of the What's on calendar beside it (tools/test-inverloch-carnival.mjs)
+  function invCarnivalButton(T, m) {
+    const C = T.carnival; if (!C || !m.addParts || !m.getCamera) return null;
+    const { at, from } = C.button;  // (reach: a street people walk along, so a tap that way from further off only walks you there)
+    return invStand(T, m, { at, face: Math.atan2(from[0] - at[0], from[1] - at[1]), reach: 40, isOn: () => C.enabled, set: (on, pose) => C.setEnabled(on, pose), kept: () => T.carnivalDay,
+      steel: "#8e2130", steel2: "#661522", roof: ["#a8242f", "#ece0c6"], ridge: "#661522", ink: "#a3202c", edge: "#a3202c", foot: "#274a8f", flags: ["#a8242f", "#e9b949", "#2a5fa8", "#efe6cf", "#3f8a4a"],
+      sign: on => [on ? "The Reserve · today" : "Inverloch · The Reserve", on ? "Carnival's On" : "Carnival"], label: on => on ? "Pack the carnival away" : "Carnival: put the rides up",
+      walk: "Get out and walk to put the carnival up.", clear: "Move clear of where the rides go and try again.",
+      done: (on, all) => on ? `Carnival time! The rides are going up on the reserve${all ? ", for everyone. They stay up until you pack them away." : ". Press it again to pack up."}`
+        : all ? "The carnival's packed away, for everyone." : "The carnival's packed away. Press it again to bring it back." });
+  }
+  // ---- the stand they're both on: a sign with a big yellow button in front of it. at, face: where, and which way you read it from. isOn, set(on, where you are): what it switches, and whether that worked.
+  // kept(): how it stays as Ash leaves it (invKept). sign(on): its two lines. label(on): what it says to a screen reader. reach: how far off a click on it counts. The rest is colours and what it tells you
+  function invStand(T, m, { at: [X, Z], face, isOn, set, kept, frame, sign: words, label: said, walk, clear, hint, done, reach = 160, steel = "#2f5443", steel2 = "#24413a", roof = ["#3f6150"], ridge = "#2d473b", ink = "#24413a", edge = "#2f5443", foot = "#c8553d", flags = ["#c8553d", "#e9b949", "#3d8a8a", "#efe6cf", "#7a9a52"] }) {
+    const P = { dead: false }, gy = (x, z) => m.groundAt?.(x, z) ?? 0;
     const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => Math.pow(c / 255, 2.2)); };
     const s = Math.sin(face), c = Math.cos(face);
     // the paved pad is level and the lawn isn't: it starts climbing to the bank here, and came up through the pad's corner (Ash, 23 December 2026, with
@@ -32313,7 +32352,7 @@ const handle = async (m, post) => {
     // and the single post are gone. Now it's a farmers' market sign: two timber posts on footings either side of a cream board, under a
     // little gabled roof in green steel with bunting and festoon bulbs along its eave, on a paved pad; in front, standing on its own, a
     // painted steel lectern with a brass edge and the big yellow button on its sloping top
-    const TIMBER = lin("#8a6a48"), TIMB2 = lin("#6a4e36"), STEEL = lin("#2f5443"), STEEL2 = lin("#24413a"), BRASS = lin("#b8963e"), ROOFC = lin("#3f6150");
+    const TIMBER = lin("#8a6a48"), TIMB2 = lin("#6a4e36"), STEEL = lin(steel), STEEL2 = lin(steel2), BRASS = lin("#b8963e");
     const body = mesh(), SW = 0.8;  // (half the sign's width)
     body.box(upright, -PAD.hw, PAD.hw, lo - Y - 0.15, 0.035, PAD.z0, PAD.z1, lin("#8f887c")); body.box(upright, -0.98, 0.98, 0.0, 0.05, PAD.z0 + 0.07, PAD.z1 - 0.07, lin("#b9b1a3"));  // the paved pad and its edging
     for (const x of [-SW, SW]) { body.box(upright, x - 0.12, x + 0.12, 0.05, 0.15, SZ - 0.12, SZ + 0.12, lin("#a39b8e")); body.box(upright, x - 0.065, x + 0.065, 0.15, 2.32, SZ - 0.065, SZ + 0.065, TIMBER);
@@ -32322,12 +32361,13 @@ const handle = async (m, post) => {
     body.box(upright, -SW + 0.06, SW - 0.06, 1.37, 2.13, SZ - 0.025, SZ + 0.025, TIMB2);  // (the board's backing)
     // the roof: two slopes of green steel from a ridge, timber gables, a ridge cap and fascias
     const RY = 2.68, EY = 2.32, RD = 0.52, RX = 1.02;
-    for (const sd of [1, -1]) { body.quad(upright(-RX, RY, SZ), upright(RX, RY, SZ), upright(RX, EY, SZ + RD * sd), upright(-RX, EY, SZ + RD * sd), ROOFC);
+    // (in one colour, or in stripes)
+    for (const sd of [1, -1]) { const n = roof.length > 1 ? 9 : 1; for (let i = 0; i < n; i++) { const x0 = -RX + 2 * RX * i / n, x1 = -RX + 2 * RX * (i + 1) / n; body.quad(upright(x0, RY, SZ), upright(x1, RY, SZ), upright(x1, EY, SZ + RD * sd), upright(x0, EY, SZ + RD * sd), lin(roof[i % roof.length])); }
       body.box(upright, -RX, RX, EY - 0.07, EY + 0.01, SZ + RD * sd - 0.025, SZ + RD * sd + 0.025, lin("#e9e3d4")); }
     for (const x of [-SW - 0.08, SW + 0.08]) body.tri(upright(x, EY, SZ - RD + 0.04), upright(x, EY, SZ + RD - 0.04), upright(x, RY - 0.03, SZ), TIMBER);
-    body.box(upright, -RX - 0.02, RX + 0.02, RY - 0.03, RY + 0.04, SZ - 0.05, SZ + 0.05, lin("#2d473b"));
+    body.box(upright, -RX - 0.02, RX + 0.02, RY - 0.03, RY + 0.04, SZ - 0.05, SZ + 0.05, lin(ridge));
     // bunting along the front eave
-    for (const sd of [1, -1]) { const n = 9, cols = ["#c8553d", "#e9b949", "#3d8a8a", "#efe6cf", "#7a9a52"]; for (let i = 0; i < n; i++) { const x0 = -RX + 0.04 + i * (2 * RX - 0.08) / n, x1 = x0 + (2 * RX - 0.08) / n * 0.86, d = SZ + (RD + 0.03) * sd;
+    for (const sd of [1, -1]) { const n = 9, cols = flags; for (let i = 0; i < n; i++) { const x0 = -RX + 0.04 + i * (2 * RX - 0.08) / n, x1 = x0 + (2 * RX - 0.08) / n * 0.86, d = SZ + (RD + 0.03) * sd;
         body.tri(upright(x0, EY - 0.075, d), upright(x1, EY - 0.075, d), upright((x0 + x1) / 2, EY - 0.27, d), lin(cols[(i + (sd < 0 ? 2 : 0)) % cols.length])); } }  // (along both eaves)
     // the lectern: a painted steel stand with a flange at its foot and a brass edge round its sloping top, which holds the button
     body.box(upright, -0.25, 0.25, 0.05, 0.12, LZ - 0.2, LZ + 0.2, STEEL2); body.box(upright, -0.18, 0.18, 0.12, 0.99, LZ - 0.13, LZ + 0.13, STEEL);
@@ -32342,61 +32382,61 @@ const handle = async (m, post) => {
     const parts = m.addParts([body.done(), cap.done({ roughness: 0.3 }), bulbs.done({ roughness: 0.2 })]);
     // the button's press: down along its own tipped axis
     const p0 = put(0, 0, 0), p1 = put(0, -0.06, 0), DN = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
-    // the sign under the awning, both sides: MARKET DAY / Press the button while it's off; MARKET'S ON / Press to pack up while it's on
+    // the sign under the awning, both sides: MARKET DAY / Press the button while it's off; MARKET'S ON / Press to pack up while it's on (and the carnival's the same)
     let sign = null; try {
       const draw = on => { const cv = document.createElement("canvas"); cv.width = 512; cv.height = 248; const g = cv.getContext("2d");
         const gr = g.createLinearGradient(0, 0, 0, 248); gr.addColorStop(0, "#f6efdc"); gr.addColorStop(1, "#e9dfc4"); g.fillStyle = gr; g.fillRect(0, 0, 512, 248);
-        g.strokeStyle = "#2f5443"; g.lineWidth = 6; g.strokeRect(14, 14, 484, 220); g.lineWidth = 2; g.strokeRect(24, 24, 464, 200);
-        g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#8a6a48"; g.font = "italic 600 26px Georgia, serif"; g.fillText(on ? "The Glade · today" : "Inverloch · The Glade", 256, 54, 440);
-        g.fillStyle = "#24413a"; g.font = "700 64px Georgia, serif"; g.fillText(on ? "Market's On" : "Market Day", 256, 112, 450);
-        g.fillStyle = "#c8553d"; g.fillRect(156, 148, 200, 3); g.font = "600 30px Georgia, serif"; g.fillText(on ? "Press to pack up" : "Press the button", 256, 186, 440); return cv; };
+        g.strokeStyle = edge; g.lineWidth = 6; g.strokeRect(14, 14, 484, 220); g.lineWidth = 2; g.strokeRect(24, 24, 464, 200);
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#8a6a48"; g.font = "italic 600 26px Georgia, serif"; const [over, name] = words(on); g.fillText(over, 256, 54, 440);
+        g.fillStyle = ink; g.font = "700 64px Georgia, serif"; g.fillText(name, 256, 112, 450);
+        g.fillStyle = foot; g.fillRect(156, 148, 200, 3); g.font = "600 30px Georgia, serif"; g.fillText(on ? "Press to pack up" : "Press the button", 256, 186, 440); return cv; };
       const quadUV = () => { const SP = [], UV = [], w = SW - 0.07, ya = 1.38, yb = 2.12, dz = 0.03;
         for (const side of [1, -1]) { const q = [[-w * side, ya, SZ + dz * side, 0, 0], [w * side, ya, SZ + dz * side, 1, 0], [w * side, yb, SZ + dz * side, 1, 1], [-w * side, yb, SZ + dz * side, 0, 1]].map(([x, y, z, u, v]) => [upright(x, y, z), u, v]);
           for (const k of [0, 1, 2, 0, 2, 3]) { SP.push(...q[k][0]); UV.push(q[k][1], q[k][2]); } }
         return { positions: new Float32Array(SP), uvs: new Float32Array(UV) }; };
       sign = m.addParts([false, true].map(on => ({ ...quadUV(), map: draw(on), color: [1, 1, 1], roughness: 0.7, doubleSide: true, matrix: on ? FAR.slice() : I4() })));
-    } catch (e) { console.warn("Inverloch: the market day sign couldn't be drawn", e); }
-    { const [lx, , lz] = upright(0, 0, LZ); T.invStatic?.post?.(lx, lz, 0.3); } for (const x of [-SW, SW]) { const [px, , pz] = upright(x, 0, SZ); T.invStatic?.post?.(px, pz, 0.14); }  // (you walk round the stand and the sign's posts, not through them)
+    } catch (e) { console.warn("Inverloch: a button's sign couldn't be drawn", e); }
+    // (you walk round the stand and the sign's posts, not through them. as they are: these are the town's own metres, not the town centre's, which is what post() takes them for. Market day's stood somewhere else, till 27 December 2026)
+    { const as = (x, z) => [x, z], [lx, , lz] = upright(0, 0, LZ); T.invStatic?.post?.(lx, lz, 0.3, as); for (const x of [-SW, SW]) { const [px, , pz] = upright(x, 0, SZ); T.invStatic?.post?.(px, pz, 0.14, as); } }
     { const v = (PAD.z0 + PAD.z1) / 2, [x, , z] = upright(0, 0, v); (T.pads ??= []).push({ x, z, c, s, hw: PAD.hw, hd: (PAD.z1 - PAD.z0) / 2, top: Y + 0.05 }); }  // (and you stand on the pad, not in it)
     const PIN = (([x, , z]) => [x, z])(upright(0, 0, LZ)), PINY = H + 0.15;
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-bal6";
+    const label = () => { btn.setAttribute("aria-label", said(isOn())); btn.setAttribute("aria-pressed", String(isOn())); };
     let lit = null, down = 0;
-    const show = () => { const on = !!MK.enabled; if (on === lit) return; lit = on;
+    const show = () => { const on = isOn(); if (on === lit) return; lit = on; label();
       try { parts.setEmissive(1, 1, 0.55, 0.08, on ? 0.9 : 0); parts.setEmissive(2, 1, 0.8, 0.45, on ? 1.4 : 0); } catch {}
       try { sign?.setMatrix(0, on ? FAR.slice() : I4()); sign?.setMatrix(1, on ? I4() : FAR.slice()); } catch {} };
     show();
-    const stallsUp = () => (MK.stalls || []).filter(q => q.occupied).length || stalls.length;
-    P.press = () => { const F = BS.fly, on = !MK.enabled; down = 1; T.snd?.click?.();
-      if (on && (!T.walk || T.car?.in)) { toast("Get out and walk to set up the market.", 2400, true); return; }
-      if (!MK.setEnabled(T.pair?.cur || m, on, F?.pos)) { toast("Move clear of the stall sites and try again.", 2400, true); return; }
+    P.press = () => { const F = BS.fly, on = !isOn(); down = 1; T.snd?.click?.();
+      if (on && (!T.walk || T.car?.in)) { toast(walk, 2400, true); return; }
+      if (!set(on, F?.pos)) { toast(clear, 2400, true); return; }
       const t = (f0, ms) => setTimeout(() => T.snd?.tone?.(f0, f0 * 1.01, 0.32, 0.07, "triangle"), ms);
       if (on) { t(523, 60); t(659, 190); t(784, 320); } else { t(659, 60); t(494, 220); }  // (a rising chime for up, a falling one for packed away)
-      const all = T.marketDay?.pressed(on);
-      toast(on ? `Market day! ${stallsUp()} stalls are up round the Glade${all ? ", for everyone. They stay up until you pack them away." : ". Press it again to pack up."}`
-        : all ? "The market's packed away, for everyone." : "The market's packed away. Press it again for market day.", 3200, true); show(); label(); };
-    const btn = document.createElement("button"); btn.type = "button"; btn.className = "bs-bal6"; btn.hidden = true;
-    const label = () => { btn.setAttribute("aria-label", MK.enabled ? "Pack the market away" : "Market day: put the stalls up"); btn.setAttribute("aria-pressed", String(!!MK.enabled)); }; label();
+      toast(done(on, !!kept()?.pressed(on)), 3200, true); show(); };
     btn.addEventListener("click", e => { e.stopPropagation(); btn.blur(); P.press(); });
     ($("bsFly") || document.body).append(btn);
     const onScreen = (cam, w, h) => { const f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360), cp = Math.cos(cam.pitch), fx2 = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz2 = -Math.cos(cam.yaw) * cp, rx2 = Math.cos(cam.yaw), rz2 = -Math.sin(cam.yaw), ux = -fy * rz2, uy = rz2 * fx2 - rx2 * fz2, uz = fy * rx2;
       const ax = PIN[0] - cam.x, ay = PINY - cam.y, az = PIN[1] - cam.z, dep = ax * fx2 + ay * fy + az * fz2; if (dep < 1) return null;
       return { sx: w / 2 + (ax * rx2 + az * rz2) / dep * f * (h / 2), sy: h / 2 - (ax * ux + ay * uy + az * uz) / dep * f * (h / 2), dep, head: 0.5 / dep * f * h }; };
-    let last = "", tick = performance.now(), hinted = false;
+    let last = "", tick = performance.now(), hinted = !hint;
+    // (its round button waits off the screen till you're near, and only its place and size on the screen change, by transform: so nothing on the page comes, goes or is laid out again under a thumb on a stick)
+    const park = () => { if (last === "away") return; last = "away"; btn.tabIndex = -1; btn.setAttribute("aria-hidden", "true"); btn.style.transform = "translate(-400px, -400px)"; }; park();
     P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const now = performance.now(), dt = Math.min(0.1, (now - tick) / 1000); tick = now;
       show();  // (turned on or off in Settings too)
-      MK.frame?.(now, F.pos);  // (the Lions' volunteers)
+      frame?.(now, F.pos);
       if (down > 0) { down = Math.max(0, down - dt / 0.22); const k = Math.sin(down * Math.PI) * (down > 0.5 ? 1 : down * 2);  // (down fast, back up a touch slower)
         try { parts.setMatrix(1, new BS.B.THREE.Matrix4().makeTranslation(DN[0] * k, DN[1] * k, DN[2] * k).elements); } catch {} }
       const cam = m.getCamera?.(), box2 = $("bsTown");
-      if (!cam || !box2 || !T.walk || F.drive || Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]) > 30) { if (!btn.hidden) btn.hidden = true; return; }
+      if (!cam || !box2 || !T.walk || F.drive || Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]) > 30) return park();
       // the first time you walk up to it, a word on what it's for
-      if (!hinted && !MK.enabled && Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]) < 7) { hinted = true; toast("Market day button: press it to put the stalls up round the Glade.", 3200); }
-      const w = box2.clientWidth, h = box2.clientHeight, sc = onScreen(cam, w, h); if (!sc) { if (!btn.hidden) btn.hidden = true; return; }
-      const sx = Math.round(sc.sx), sy = Math.round(sc.sy); if (sx < 40 || sx > w - 40 || sy < 70 || sy > h - 60) { if (!btn.hidden) btn.hidden = true; return; }
-      const size = Math.round(Math.max(56, Math.min(170, sc.head * 1.4))), k = sx + "," + sy + "," + size + MK.enabled; if (btn.hidden) btn.hidden = false;
-      if (k !== last) { last = k; label(); btn.style.width = btn.style.height = size + "px"; btn.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%)`; } };
+      if (!hinted && !isOn() && Math.hypot(F.pos.x - PIN[0], F.pos.z - PIN[1]) < 7) { hinted = true; toast(hint, 3200); }
+      const w = box2.clientWidth, h = box2.clientHeight, sc = onScreen(cam, w, h); if (!sc) return park();
+      const sx = Math.round(sc.sx), sy = Math.round(sc.sy); if (sx < 40 || sx > w - 40 || sy < 70 || sy > h - 60) return park();
+      const size = Math.round(Math.max(56, Math.min(170, sc.head * 1.4))), k = sx + "," + sy + "," + size; if (k === last) return;
+      if (last === "away") { btn.tabIndex = 0; btn.removeAttribute("aria-hidden"); } last = k; btn.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${size / 48})`; };
     // a click on it from further off, with click to move: pressed all the same, and you walk up to it (F.on.clickGo)
     P.clickAt = (cx, cy) => { const F = BS.fly, cam = m.getCamera?.(), box2 = $("bsTown"); if (!F || P.dead || !cam || !box2 || F.drive) return null;
-      const sc = onScreen(cam, box2.clientWidth, box2.clientHeight); if (!sc || sc.dep > 160) return null;
+      const sc = onScreen(cam, box2.clientWidth, box2.clientHeight); if (!sc || sc.dep > reach) return null;
       const r = box2.getBoundingClientRect(); if (Math.hypot(cx - r.left - sc.sx, cy - r.top - sc.sy) > Math.max(22, sc.head / 2)) return null;
       return { x: PIN[0], z: PIN[1], d: Math.hypot(PIN[0] - cam.x, PIN[1] - cam.z) }; };
     P.at = { x: X, z: Z, y: H };  // (for checking in the console)
@@ -65402,6 +65442,13 @@ float anNoise(vec2 p) {
       section.append(el("span", "bs-me-lbl", "The Glade"), toggle, el("p", "", "Stalls on the Lions' own numbered sites, from their August 2026 map."));
       return section;
     };
+    // the Family Carnival, as its button has it (invCarnivalButton)
+    const carnivalSection = () => { const C = T.carnival, section = el("div", "bs-me-sec"), toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.append(el("span", "", "Carnival"), el("i"));
+      const sync = () => toggle.setAttribute("aria-checked", String(C.enabled)); sync();
+      toggle.onclick = () => { const on = !C.enabled; if (on && (!T.walk || T.car?.in)) return toast("Switch to Walk on foot to put the carnival up.", 3200, true);
+        if (!C.setEnabled(on, F.pos)) return toast("Move clear of where the rides go and try again.", 3200, true);
+        if (T.carnivalDay?.pressed(on)) toast(on ? "The carnival's up for everyone. It stays up until you turn it off." : "The carnival's packed away for everyone.", 3200, true); sync(); };
+      section.append(el("span", "bs-me-lbl", "The Recreation Reserve"), toggle, el("p", "", "The Family Carnival's rides and stalls, off Reilly Street. There's a yellow button for it at the gate.")); return section; };
     const soundSection = () => { const section = el("div", "bs-me-sec"); section.append(el("span", "bs-me-lbl", "Sound"));
       for (const [name, heard, text] of [["Beach sound", T.beach, "Waves and gulls when you're near the water."], ["Town sounds", T.heard, place === "moo" ? "Trains, workshops, crossings, cafés and the birds, quietly, when you're near them." : "The footy, the netball, the skate park and a few other places, quietly, when you're near them."]]) { if (!heard) continue; const toggle = el("button", "bs-me-show"); toggle.type = "button"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", String(heard.on)); toggle.append(el("span", "", name), el("i"));
         toggle.onclick = () => { heard.set(!heard.on); toggle.setAttribute("aria-checked", String(heard.on)); }; section.append(toggle, el("p", "", text)); }
@@ -65636,7 +65683,7 @@ float anNoise(vec2 p) {
         body.append(...kids); d.append(h, body); return d; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
       meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, !!T.tag?.active?.()); })]), grp("towns", "Other towns", [towns]),
-        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null]),
+        grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null, T.carnival ? carnivalSection() : null]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
         grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
@@ -82597,7 +82644,7 @@ float anNoise(vec2 p) {
     // (the worker view sets the camera first, so names and bubbles are placed from where you really look; the traffic, the animal,
     // number 6 and the people out the front had been left out of every frame by a note on the same line, from #128 to 15 November 2026)
     T.car?.frame(); T.me?.frame(); T.peers?.frame();
-    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.whatson?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
+    T.traffic?.frame(); T.lands?.frame(); T.bins?.frame(); T.whatson?.frame(); T.earthNav?.frame(); T.critter?.frame(); T.no6?.frame(); T.qanty?.frame(); T.bal6?.frame(); T.gladeLoad?.near(); T.marketDay?.frame(); T.gladeBtn?.frame(); T.carnivalDay?.frame(); T.carnivalBtn?.frame(); T.ladder?.frame(); T.kit?.frame(); T.board?.frame(); T.shops?.frame(); if (T.openHouse) { T.openHouse.frame(); bsHouseLens(T); } T.sales?.frame(); T.art?.frame(); T.tide?.frame(); T.beach?.frame(); T.heard?.frame(); T.surfBeach?.frame(F.pos); T.amazon?.frame(F.pos); T.kerbs?.frame(F.pos); T.driveways?.frame(F.pos); T.home6?.frame(); T.mayor?.frame(); T.council?.frame(); T.locals?.frame(); T.yards?.frame(); T.walkers?.frame(); T.players?.frame(); T.carnival?.frame(); T.wildlife?.frame(); T.linda?.frame(); T.herd?.frame(); T.estuary?.frame(); T.gps?.frame(); T.svc?.frame(); T.race?.frame(); T.tag?.frame();
     // flying: held down at the lowest you can fly (Down, or C) for a moment, and you are on foot there
     if (!T.walk && !T.tween && !F.drive && F.floor && F.hot?.f) { const low = F.pos.y <= F.floor() + 0.1, down = F.vert < -0.3 || F.keys.has("KeyC"), now = performance.now();
       if (!(low && down)) T.downAt = 0; else if (!T.downAt) T.downAt = now; else if (now - T.downAt > 1200) { T.downAt = 0; F.hot.f(); } }
@@ -82784,7 +82831,7 @@ float anNoise(vec2 p) {
     BS.town = null; T.dead = true; T.on = false; clearTimeout(T.hillsidePublicRetry); T.hillsidePublicRetry = null; T.ungest?.(); T.unlay?.(); T.unflood?.(); T.proto?.(false); $("bsProtoBtn").hidden = true; T.signs?.dispose?.(); T.signs = null;
     T.streets?.dispose(); T.streets = null; $("bsNamesBtn").hidden = true;
     T.admin?.dispose(); T.admin = null;
-    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.tag?.dispose(); T.tag = null; T.lands?.dispose(); T.lands = null; T.prime?.dispose(); T.prime = null; T.linda?.dispose(); T.linda = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
+    if (T.listOut) { document.removeEventListener("pointerdown", T.listOut, true); T.listOut = null; } T.race?.dispose(); T.race = null; T.tag?.dispose(); T.tag = null; T.lands?.dispose(); T.lands = null; T.prime?.dispose(); T.prime = null; T.linda?.dispose(); T.linda = null; T.bins?.dispose(); T.bins = null; T.whatson?.dispose(); T.whatson = null; T.gps?.dispose(); T.gps = null; T.svc?.dispose(); T.svc = null; T.usage?.stop(); T.usage = null; { const gb = document.getElementById("bsGpsBtn"); if (gb) { gb.hidden = true; gb.onclick = null; gb.setAttribute("aria-pressed", "false"); } } T.car?.dispose(); T.car = null; T.peers?.dispose(); T.peers = null; T.me?.dispose(); T.me = null; T.yards?.dispose(); T.yards = null; T.bowls?.dispose(); T.bowls = null; T.walkers?.dispose(); T.walkers = null; T.traffic?.dispose(); T.traffic = null; T.mayor?.dispose(); T.mayor = null; T.council?.dispose(); T.council = null; T.critter?.dispose(); T.critter = null; T.home6?.dispose(); T.home6 = null; T.qanty?.dispose(); T.qanty = null; T.bal6?.dispose(); T.bal6 = null; T.gladeBtn?.dispose(); T.gladeBtn = null; T.marketDay?.dispose(); T.marketDay = null; T.carnivalBtn?.dispose(); T.carnivalBtn = null; T.carnivalDay?.dispose(); T.carnivalDay = null; T.carnival?.dispose(); T.carnival = null; T.ladder?.dispose(); T.ladder = null; T.kit?.dispose(); T.kit = null; T.board?.dispose(); T.board = null; T.shops?.dispose(); T.shops = null; T.sales?.dispose(); T.sales = null; T.art?.dispose(); T.art = null; T.openHouse?.dispose(); T.openHouse = null; T.wildlife?.dispose(); T.wildlife = null; T.herd?.dispose(); T.herd = null; T.beach?.dispose(); T.beach = null; T.heard?.dispose(); T.heard = null; T.locals?.dispose(); T.locals = null; T.mail?.dispose(); T.mail = null;
     T.unbar?.();
     if (BS.fly) { const F = BS.fly; F.walk = F.speed = F.floor = F.hot = F.drive = null; F.ceil = 0; F.lim = null; }  // Explore, if it carries on, is its old self
     try { T.model?.dispose(); } catch {}
