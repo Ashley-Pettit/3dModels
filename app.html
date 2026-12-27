@@ -27299,6 +27299,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Local's taller, with its white front", "It stopped well short of the shops beside it, and its white walls looked grey-green. From Rod's photos: a level top just under theirs, black round the windows and the door, the timber boards at the end, its name up high and the takeaway cup sign on the corner. The wave fills the whole side wall now", -53, -343.5, -1.87, 0.09],
     ["The pole in the road at Mitre 10 is gone", "It was a bare one, just outside the kerb where you turn into Cashin Street. The power pole on the grass is still there.", -1124, -1000, -1.973, 0.12],
     ["The carnival's off until you press its button", "Just inside the gate on Reilly Street, on your right: a stand like Market day's, in red and cream. Press the yellow button and the rides go up. Press it again and they're packed away. It's in Settings too, under Time and graphics. It stays how you leave it for every player, as Market day does, and anyone else's press only changes their own screen", -154.3, -515.3, 1.21, -0.02],
     ["Inverloch Men's Shed, from Rod's photos", "There was only grass here. Now it's the long green shed, cut into the hill: the roller door, the dark windows, the Merv Riley Shed's door under its clear awning, solar panels on the roof, and a garden with stakes and big round bushes. A wall of old sleepers holds the lawn up beside the driveway", -381, -512, -2.921, -0.03],
@@ -61356,7 +61357,7 @@ const handle = async (m, post) => {
       for (let k = 0; k < 90; k++) { const t = k / 89, x = 620 * (1 - t) ** 2 + 2 * 420 * t * (1 - t) + 336 * t * t, y = 34 * (1 - t) ** 2 + 2 * 44 * t * (1 - t) + 196 * t * t; foam(x + (wob(k) - .5) * 26, y + (wob(k + 200) - .5) * 24, 5 + wob(k + 400) * 11, k % 4 ? "#f6f5f1" : "#cfd2d1"); }
       for (let k = 0; k < 46; k++) foam(330 - wob(k + 600) * 120, 60 + wob(k + 700) * 170, 1.5 + wob(k + 800) * 4.5, k % 3 ? "#8f9495" : "#26292c");
       for (let k = 0; k < 130; k++) foam(150 + wob(k + 900) * 380, 322 + wob(k + 1000) * 62 - Math.sin(wob(k + 900) * 3.14) * 26, 6 + wob(k + 1100) * 15, ["#f6f5f1", "#dfe0de", "#b9bcbc"][k % 3]); }
-    const sign = mesh({ map: cv, roughness: .6 }), mural = mesh({ map: mv, roughness: .85, ...(own && { color: [2.45, 2.3, 2.5] }) }), plain = mesh({ roughness: .86 }), glassM = mesh({ roughness: .12, metalness: .3 });
+    const sign = mesh({ map: cv, roughness: .6 }), mural = mesh({ map: mv, roughness: .85, ...(own && { color: [3, 2.82, 3.05] }) }), plain = mesh({ roughness: .86 }), glassM = mesh({ roughness: .12, metalness: .3 });
     const plane = (w, h, i, n = 4) => { const pg = new THREE.PlaneGeometry(w, h), uv = pg.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j), 1 - (i + 1) / n + uv.getY(j) / n); return pg; };
     // along an edge of the outline, out to its left (the outside)
     const line = ([ax, az], [bx, bz]) => { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, ry = Math.atan2(nx, nz);
