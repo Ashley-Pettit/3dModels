@@ -1245,6 +1245,73 @@ uniform float uTide;"""),
     return b
 
 
+INLET_LIGHT_MARK = "/*anInletLight1*/"
+
+
+def apply_inlet_light(b):
+    """Inverloch's: the inlet's own touches (apply_inlet) in full on Ultra only, and a lighter lot below it (Ash, 27 December 2026: "lighten the effects on anything other than ultra").
+    It's settled as the ground and the water are made (`anFull`: both Ultras), as a word the shaders are built with (INLET_FULL), so nothing's asked for each dot and nothing's built mid-game:
+    Auto only changes between Low and Medium in place, and they're the same here. On Low, Medium and High:
+    - the sand waves on the banks and the ripples underfoot share one look at the noise, where they took five, and the waves fade out at under half the distance. The water lying in them and the
+      shine along the edge are as they were.
+    - there are no ripples from the wind on the dry sand, and no light moving on the bottom in the shallows.
+    - the line of weed takes one look, not two, and the lagoon's surface is one roughness all over.
+    The colours, the banks and channels, the surf and everything that was there before the inlet's update are the same on every level."""
+    if INLET_LIGHT_MARK in b:
+        return b
+    weed_from, weed_to = "          if (sandy > 0.0 && uCoast < 0.5 && reach < 0.30 && high > 0.55) {\n", "          // sand the tide covers and leaves\n"
+    if b.count(weed_from) != 1 or b.count(weed_to) != 1:
+        raise SystemExit("Can't find the inlet's dry sand, to lighten it.")
+    i, j = b.index(weed_from), b.index(weed_to)
+    line = re.search(r"            float line = .*?;\n", b[i:j])
+    if not line:
+        raise SystemExit("Can't find the inlet's line of weed, to lighten it.")
+    b = b[:i] + "          #ifdef INLET_FULL\n" + b[i:j] + """          #else
+          if (sandy > 0.0 && uCoast < 0.5 && reach < 0.30 && high > 0.58 && high < 0.94) {
+""" + line[0] + """            if (line > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.062, 0.035), smoothstep(0.60, 0.84, invNoise(vWPos.xz * 2.7 + 4.0)) * line * sandy * 0.72 * (1.0 - smoothstep(0.10, 0.30, reach)));
+          }
+          #endif
+""" + b[j:]
+    swaps = [
+        # which it is
+        ("S.an=this.meta;this.scene.add(", "S.an=this.meta;" + INLET_LIGHT_MARK + "S.anFull=this.quality===\"ultra\";this.scene.add("),
+        ("anT||o.color.set(0x7c8c52);", "anT||o.color.set(0x7c8c52);i.anFull&&(o.defines.INLET_FULL=1);"),
+        ("defines:e?{RAIN_RIPPLES:1}:{}})", "defines:{...e?{RAIN_RIPPLES:1}:{},...i.anFull?{INLET_FULL:1}:{}}})"),
+        ("defines:{LAGOON:1}}", "defines:{LAGOON:1,...i.anFull?{INLET_FULL:1}:{}}}"),
+        # the banks
+        ("            if (reach < 1.1) {\n", "            #ifdef INLET_FULL\n            if (reach < 1.1) {\n"),
+        ("""              lying = smoothstep(0.36, 0.08, crest) * far1 * smoothstep(0.42, 0.10, above) * 0.9;
+            }
+""", """              lying = smoothstep(0.36, 0.08, crest) * far1 * smoothstep(0.42, 0.10, above) * 0.9;
+            }
+            #else
+            if (reach < 0.45) {
+              vec2 q = vWPos.xz, bend = invNoise2(q * 0.21) - 0.5;
+              float crest = 0.5 + 0.5 * sin((dot(q, vec2(0.62, 0.78)) + bend.x * 3.6 + bend.y * 2.0) * 3.5), far1 = (1.0 - smoothstep(0.10, 0.45, reach)) * smoothstep(-0.18, 0.20, bend.y);
+              float ripple = (crest - 0.5) * 0.17 * far1;
+              if (reach < 0.085) ripple += sin((dot(q, vec2(0.80, 0.60)) + bend.x * 1.3) * 44.0) * 0.085 * (1.0 - smoothstep(0.02, 0.085, reach)) * (0.45 + 0.55 * smoothstep(-0.18, 0.20, bend.y));
+              diffuseColor.rgb *= 1.0 + ripple * between;
+              lying = smoothstep(0.36, 0.08, crest) * far1 * smoothstep(0.42, 0.10, above) * 0.9;
+            }
+            #endif
+"""),
+        # the water
+        ("  chop = 0.20 + 0.34 * smoothstep(0.30, 0.66, wNoise(p * 0.03 + uTime * 0.03));  // (sheltered: still, with the wind crossing it in patches)\n", """  #ifdef INLET_FULL
+  chop = 0.20 + 0.34 * smoothstep(0.30, 0.66, wNoise(p * 0.03 + uTime * 0.03));  // (sheltered: still, with the wind crossing it in patches)
+  #else
+  chop = 0.36;
+  #endif
+"""),
+        ("  #ifndef LAGOON\n  // the light the ripples throw on the bottom", "  #if defined(INLET_FULL) && !defined(LAGOON)\n  // the light the ripples throw on the bottom"),
+        ('o.customProgramCacheKey=()=>"inverloch-terrain-9"', 'o.customProgramCacheKey=()=>"inverloch-terrain-10"'),
+    ]
+    for old, to in swaps:
+        if b.count(old) != 1:
+            raise SystemExit("Can't find %s to lighten the inlet (%d matches)." % (old[:70].strip(), b.count(old)))
+        b = b.replace(old, to)
+    return b
+
+
 RAINBOW_MARK = "/*anRainbow1*/"
 
 
@@ -1356,7 +1423,7 @@ def main():
         out = apply(b)
         if "inverloch" in path.name:
             out = apply_own_rainbow(apply_own_gardens(apply_glade_bank(apply_wider(apply_limbs(apply_roof_units(apply_no_posts(apply_own_ramp(apply_park_flat(apply_own_club(apply_own_islands(apply_bits(apply_corner_middle(apply_corner_posts(apply_windows(apply_awnings(apply_lane_under(apply_no_dash(apply_street_ends(apply_no_cracks(apply_street_index(apply_unplaced(apply_cars_near(apply_insides(apply_no_people(apply_part_hook(apply_grass_low(apply_poles(apply_bare(out)))))))))))))))))))))))))))))
-            out = apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out))))))))))))))
+            out = apply_own_jetty(apply_seams(apply_binlids(apply_binweek(apply_inlet_light(apply_inlet(apply_trim(apply_cast(apply_bins(apply_plain(apply_pack(apply_batches(apply_blocks(apply_decks(apply_settle(out)))))))))))))))
         name = path.relative_to(ROOT)
         if "--check" in sys.argv:
             print("%s %s the LiDAR patch." % (name, "holds" if out == b else "lacks"))

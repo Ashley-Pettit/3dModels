@@ -35,7 +35,8 @@ test("nothing stands on a street, the lane or the path", () => {
 
 test("the lawn, the sand and the concrete by the kerb run in under the path, so no line of the town's green shows along it", () => {
   for (const { parts, small } of BOTH) { const T = parts.filter(p => p.onGround).flatMap(p => { const q = p.positions, L = []; for (let i = 0; i < q.length; i += 9) L.push([[q[i], q[i + 2]], [q[i + 3], q[i + 5]], [q[i + 6], q[i + 8]]]); return L; });
-    for (const [side, from, to] of [[-1.05, 1, 9], [-1.6, 1, 9], [-2.2, 1, 9], [1.05, 3, 7]]) for (const p of along(beside(S.PATH, side).slice(from, to + 1), .3).slice(2, -2)) assert.ok(T.some(t => inside(t, ...p)), `nothing under the path's edge at ${say(p)}${small ? " on a phone" : ""}`); } });
+    for (const [side, from, to] of [[-1.05, 1, 9], [-1.6, 1, 9], [-2.2, 1, 9], [1.05, 3, 7]]) for (const p of along(beside(S.PATH, side).slice(from, to + 1), .3).slice(2, -2)) assert.ok(T.some(t => inside(t, ...p)), `nothing under the path's edge at ${say(p)}${small ? " on a phone" : ""}`);
+    for (const p of along(beside(S.LANE, -1.6).slice(1, 6), .3).slice(2, -2)) assert.ok(T.some(t => inside(t, ...p)), `nothing under the lane's edge at ${say(p)}`); } });
 
 test("the van stands in a bay, level with the lane, and the way to it from the link to send is clear", () => {
   const [a, b] = [beside(S.LANE, S.BAY[0]), beside(S.LANE, S.BAY[1])], ring = [...a, ...b.reverse()]; for (const q of [[.99, 2.5], [-.99, 2.5], [.99, -2.5], [-.99, -2.5]].map(p => byVan(...p))) { assert.ok(inside(ring, ...q), `a wheel's off the bay at ${say(q)}`); for (const { floor, land } of BOTH) { const up = floor(...q) - land(...q); assert.ok(up > .1 && up < .17, `${up.toFixed(2)} m`); } }

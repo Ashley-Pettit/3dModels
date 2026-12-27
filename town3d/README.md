@@ -7409,6 +7409,14 @@ inlet was a flat grey basin with a few smooth lumps in it.
   22 December 2026 (`tools/inverloch/inlet/lagoon.py`): it was brown, and Ash said it "looks a little too much like poo". The line of weed that the tide leaves is kept off its edge, where it made brown blotches.
 - **What's on it** is `town3d/inverloch-estuary.mjs`: the port's 18 buoys, the birds and the dune grass, all copies of small shapes in the townspeople's material. The birds follow the
   water's edge (`edge`), and the small ones fly to their other spot when you come close.
+- **Its triangles**, counted on 27 December 2026 (Ash: "how many trianlges being used for andersons inlet. i may have accidentally gotten you to make it too detailed"), shadows and all: from the foreshore, about 42,000 of the
+  964,000 a phone draws on Medium, and 49,000 of 1.87 million on a computer's High. The most is in the mangroves out east, 224,000 of 810,000 on a phone, and that's still less than half of what A'Beckett Street draws. The ground
+  has none of them: its squares are the ones it had. About half of the foreshore's were small birds nowhere near you: all 142 were drawn (20,732 triangles) whenever any one flock was close. Now only the flocks near you are (`gather`): they move up to the front
+  of the same three shapes, so there's no new shape or picture, and going up to a flock sends its colours (under 2 KB) and nothing else.
+- **The effects are in full on Ultra only** (Ash, the same day: "lighten the effects on anything other than ultra"): `apply_inlet_light` in `tools/lidar/model_lidar.py`, by a word the ground and the water are built with (`INLET_FULL`), on both Ultras. On Low,
+  Medium and High the sand waves and ripples take one look at the noise, not five, and the waves fade out sooner. The light moving on the bottom and the wind's ripples on dry sand aren't there, the weed takes one look, not two, and the lagoon has one roughness all over. The
+  colours, the wet shine, the surf and the banks are the same everywhere. Low and Medium change in place, so they have to stay the same as each other here. It saves about 3% of what the ground and the water cost for each dot on the screen
+  (timed without a graphics chip, the two on one page in turns: 2 to 3.5% at the inlet, half a per cent in the street): these were never the heavy part.
 - **The trees**: 5,689 more in `town.json`, and four that now stood in water taken out (51,517 in all).
 - **The boats at anchor**: eight, in the port's mooring area east of the jetty. There were sixteen, most of them in the channel west of it.
 - Two teepees (`INV_TEEPEES`) moved up onto dry sand: the water reaches where they were.
@@ -8873,13 +8881,14 @@ Rod, with 14 photos: "30 Reilly St apartment block". The corner had a red-roofed
   walkers and Linda go down.
 - **The cypresses.** `shelf` is a flat dark lump with sprays (`cyp`) standing out round its rim. The old one is twelve of those on ten limbs, high enough to walk under, and its lowest limb runs along the ground to a young one grown up from its
   end. The bare one beside it has The Thompson reserve's dead branches at the top. The thick one up the path is four rings of shelves, lowest on its beach side.
-- **The sand** is a plain colour (`BEACH`) picked to come out the same as the town's own beach at midday. In the morning and at night you can just see the join. The kit's own "sand" is greyer and showed as a patch.
-  Footprints (`prints`) and the ragged edge of the grass (the foreshore's `worn`) are cut-outs painted flat, and no two in the same layer overlap.
-  The town's path is 13 cm up and has no side to it, so the sand, the lawn and the concrete by the kerb run in under it: stopped at its edge, they left a thin line of the town's green lawn along it.
+- **The sand** is laid only where the town's own ground was grass: from the path to a line 5 to 10 m out, past which the town's picture is sand already. It's a plain colour (`BEACH`) with faint blotches on it (`mottle`),
+  picked to come out the same as the town's beach beside it, and both run a little way across the line, so you don't see one. (The kit's own "sand" is greyer and showed as a patch.) Footprints (`prints`), closer together by
+  the tables, and the ragged edge of the grass (the foreshore's `worn`) are cut-outs painted flat, and no two in the same layer overlap. The town's path and lane are 13 cm up with no sides to them, so the sand, the lawn and the
+  concrete by the kerb run in under them: stopped at the edge, they left a thin line of the town's green lawn along it.
 - **The bays** are asphalt level with the lane, which lies 15 cm over the land, with `K.floor` so that you, Linda and her van stand on it. The kerb by the path has a gap where Linda crosses.
 - **The scrub** is `G.face` at its low height along both sides, so without the bare-branched tops, with domes shoulder to shoulder behind.
 - **The map's seat.** `hillside-public.mjs` had one here off OpenStreetMap, 8 m from the only one in the photos. It's left out when this has loaded (`globalThis.anOwnSeat`).
-- About 10,100 triangles, 7,600 on a phone, and no more draws. The list is at 619,300 (497,200 on a phone) of its 625,000: the next place of any size needs that raised, or something made lighter.
+- About 10,300 triangles, 7,700 on a phone, and no more draws. The list is at 619,600 (497,300 on a phone) of its 625,000: the next place of any size needs that raised, or something made lighter.
 
 **Guesses.** How high the trees are (they go out of the top of the photos), what's in the scrub and its beach side, and the back of the board.
 **Left out:** the people, the dogs and the parked cars, what's on the bins' labels, what's written small on the signs, the footpath's loop round the grass by the first table, and the garden trees across the road.
