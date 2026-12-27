@@ -8871,6 +8871,21 @@ Rod, with 14 photos: "30 Reilly St apartment block". The corner had a red-roofed
 **Guesses.** Bayview Avenue is 2 m wider in the town than it is on this side, so the grass between its kerb and the footpath is 1.3 m wide, not 3.3, and the fence is 40 cm closer to the row. The back walls past the white box, the garages of the three far ones and the roof aren't in the photos.
 **Left out:** the unit numbers, the agents' names, faces and phone numbers on the two FOR SALE boards, the cameras, the cars, and the furniture on the balconies.
 
+## Inverloch: a police car to drive (27 December 2026)
+
+Ash: "Add a cop car I can drive at police station". It's on the concrete out the front of the station in Bayview Avenue, in front of the gate, nose down the driveway: get in and drive straight out.
+
+- **`service-vehicles.mjs`** draws it and says how it goes. It's the town's own wagon, white, with three rows of blue and white checks along it, POLICE on its doors, bonnet and back, a light bar and a whip aerial. **All made up:** Rod's photos of the station have no car in them.
+  It has no badge, number, number plate or maker's name, as the station's own sign hasn't.
+- **Code 1 and Lights** are the SES truck's (`sesSet`), so the rule's the same: never a siren without lights. Its bar flashes red then blue, and hold Tab for wah wah. It's half as quick again as a car, as the SES truck is. Traffic doesn't pull over for it, or for any of them.
+- **`paint`** lays a flat patch onto whatever's under it, 12 mm off, cut where a panel ends and bent where it bends. Use it for the markings on the next one.
+- **To the rest of the app it's a car** with `unit` set to its kind in that file, and `unitIs` and `unitEach` in `app.html` get what a kind's like to the lists that go by what somebody's in: traffic, the people you talk to, riding along, the possum's grip, invites. So another kind goes in
+  `KINDS`, with its shapes in `MAKE`, and needs a line with `unit` in `TOWN_RIDES`. A town with none doesn't load the file.
+- **Other players** see it as `police`, or `police~l` with its lights on, and can ride along. Someone whose copy of the app is older sees them on foot.
+- **What it costs:** 4 draws and about 1,500 triangles, two of the draws only while it's lit. The file's 10 KB. **The sticks:** no new listener, timer or fetch, and its shapes are made behind the loading screen, once: another player getting into one makes nothing new.
+  **Not tried on Ash's iPhone yet.** If a stick drops only while driving it, take its line out of `TOWN_RIDES.inv.cars`: then none of it runs.
+- `tools/test-inverloch-police-car.mjs` checks it says POLICE the right way round from each side, its markings are laid just off its paint, nothing on it's in the same place as anything else, its lamps take turns, and it's clear of the gate.
+
 ## Inverloch: Pensioners Point, from Rod's photos (27 December 2026)
 
 `inverloch-pensioners.mjs` (`pensioners` on Rod's list), from the 23 photos in his "Ramsey Blv, Venus St, Pensioners Point". It takes the place of what `inverloch-point.mjs` had of it.
