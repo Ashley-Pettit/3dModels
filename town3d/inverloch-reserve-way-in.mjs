@@ -48,7 +48,7 @@ export const strokes = () => { const out = [], add = (a, b, w) => out.push([...a
   return out; };
 
 // ---- the oval's four light towers: where the model's rule puts each, and where it is. The app asks as the model's built (globalThis.anTower)
-export const TOWERS = [[[-347.1, -510.9], [-350.6, -544.4]], [[-306.7, -640], [-310.8, -625]], [[-203.5, -607.8], [-212, -600.9]], [[-244.1, -478.6], [-241.4, -498.9]]];
+export const TOWERS = [[[-347.1, -510.9], [-350.6, -544.4]], [[-306.7, -640], [-310.8, -625]], [[-203.5, -607.8], [-212, -600.9]], [[-244.1, -478.6], [-240.95, -496.6]]];
 export const tower = (x, z) => TOWERS.find(([[a, b]]) => Math.hypot(a - x, b - z) < 4)?.[1] ?? null;
 
 export const gone = () => false;
@@ -131,7 +131,7 @@ export function build(K, T, m, o = {}) {
     const band = (pts, from, to) => { const L = beside(pts, from), R = beside(pts, to); for (let i = 0; i + 1 < pts.length; i++) { const l = line(pts[i], pts[i + 1]).L, n = Math.max(1, Math.ceil(l / 3)); for (let k = 0; k < n; k++) { const t = k / n - .04 / l, u = (k + 1) / n + .04 / l; cell([mix(L[i], L[i + 1], t), mix(L[i], L[i + 1], u), mix(R[i], R[i + 1], u), mix(R[i], R[i + 1], t)], GREEN); } } };
     band(THROUGH, 2.68, 3.97); band([e[0], e[1], mix(e[1], e[2], .55)], -.36, -1.5); band(KERBS.south, .1, 1.24); const at = (u, v) => mix(mix(a, b, u / 8), mix(d, c, u / 8), v / 2); for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) cell([at(i, j), at(i + 1.03, j), at(i + 1.03, j + 1.03), at(i, j + 1.03)], 0xa99c84); }
   // the switch box beside each light tower, between two yellow posts: its middle, and the way it runs
-  for (const [x, z, t] of [[-352.4, -545.7, 1.05], [-312.7, -625.1, -.28], [-210.4, -599.8, .75], [-239.3, -497.6, .1]]) { const u = [Math.cos(t), Math.sin(t)], g = ground(x, z); K.box([x, z], u, 1, 1.35, .45, g - .1, 0x84948e); K.box([x, z], u, 1.08, .07, .53, g + 1.25, 0x74837d); K.wallIn(four(line([x - u[0] * .5, z - u[1] * .5], [x + u[0] * .5, z + u[1] * .5]), 0, 1, -.23, .23)); for (const e of [-.85, .85]) K.bollard(x + u[0] * e, z + u[1] * e, 1.1, .06, YELLOW); }
+  for (const [x, z, t] of [[-352.4, -545.7, 1.05], [-312.7, -625.1, -.28], [-210.4, -599.8, .75], [-238.15, -495.5, .1]]) { const u = [Math.cos(t), Math.sin(t)], g = ground(x, z); K.box([x, z], u, 1, 1.35, .45, g - .1, 0x84948e); K.box([x, z], u, 1.08, .07, .53, g + 1.25, 0x74837d); K.wallIn(four(line([x - u[0] * .5, z - u[1] * .5], [x + u[0] * .5, z + u[1] * .5]), 0, 1, -.23, .23)); for (const e of [-.85, .85]) K.bollard(x + u[0] * e, z + u[1] * e, 1.1, .06, YELLOW); }
 
   // ==== what grows here
   const K2 = { ...K, ground: land }, G = scrub(K2, { seed: SEED }), { span } = G, TREE = trees(K2, G);
