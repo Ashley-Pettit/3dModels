@@ -3,12 +3,12 @@
 // within a metre of where it stands and gave their sizes.
 //
 // It's off until it's wanted (Ash, 27 December 2026: "Turn off the carnivals by default and have a btn to turn it on like the market day btn"). The Carnival button just inside the gate on Reilly Street puts
-// it up and packs it away, on any day of the year, and none of it is made until then. The fence and the trees along Reilly Street, and the gravel round the oval, are always there (`build`, with Rod's list).
+// it up and packs it away, on any day of the year, and none of it is made until then. The fence along Reilly Street and the gravel round the oval are always there (`build`, with Rod's list). The trees outside the fence: inverloch-reilly-verge.mjs.
 //
 // What stands still is here (`raise`). What turns is in inverloch-carnival-rides.mjs, which uses the places and heights below, and puts the lot up and packs it away.
 //
-// Guesses: the dodgems' back half, the backs of the vans, what's in the stalls past the front row, how fast each ride goes, and who's driving the dodgems. The street's footpath is 4 m nearer than
-// the real one, so the fence and what's beside it are that much further in.
+// Guesses: the dodgems' back half, the backs of the vans, what's in the stalls past the front row, how fast each ride goes, and who's driving the dodgems. The town had a footpath
+// 4 m wide outside the fence, where there's grass (it went on 27 December), so the fence and what's beside it are up to a metre further in than they are.
 // Not here: the trucks and caravans, the jumping castles (they were lying flat), the rides' own cartoon pictures (these are our own), prices, phone numbers and number plates.
 //
 // Rod, 27 December, with four more photos: "Some minor signage improvements". The printed banners along the temporary fence, down the drive and behind the netball courts (BANNERS), and the drive itself:
@@ -30,11 +30,10 @@ const ringOf = (F, r, n = 12) => Array.from({ length: n }, (_, i) => F(r * Math.
 export const levels = ground => ({ wheel: top(ground, rect(WHEEL, -4.5, 3.7, -2, 3.4)), cups: top(ground, ringOf(CUPS, SIZE.cups[1])) + .3, dodgem: top(ground, rect(DODGEM, 0, SIZE.floor[0], -SIZE.floor[1], 0)) + .25, bungee: top(ground, ringOf(BUNGEE, 3.6)), wave: top(ground, ringOf(WAVE, 1.6)), gator: top(ground, rect(GATOR, -1.4, 8.3, -8.6, .2)) - .28,
   kraken: top(ground, rect(KRAKEN, -3.6, 3.6, -8.6, .3)), sizzler: top(ground, rect(SIZZLER, -1, 9, -1.1, 1.1)), stalls: [[0, 6.2], [6.8, 11], [12.75, 19.25]].map(([a, b]) => top(ground, rect(STALLS, a, b, -2.4, 0))), vans: top(ground, [...rect(TICKETS, 0, 2.35, -3, 0), ...rect(DONUTS, 0, 2.3, -2.3, 0)]) });
 
-// ---- the fence along Reilly Street, inside the town's footpath, and its gate. It's there all year, and so are the trees
+// ---- the fence along Reilly Street, and its gate. It's there all year
 export const FENCE = [[-159, -500.9], [-157.5, -506.3], [-155.75, -518.4], [-152.85, -540], [-150.45, -556.5]], GATE = [-156.05, -516.6, 3.2];
-// its button's stand, just inside the gate on your right, and where you read it from: the footpath at the gate, where Go to puts you (app.html's invCarnivalButton)
+// its button's stand, just inside the gate on your right, and where you read it from: the grass at the gate, where Go to puts you (app.html's invCarnivalButton)
 export const BUTTON = { at: [-160.3, -518.4], from: [-154.3, -515.3] };
-const TREES = [[-158.75, -496.6, 8, 3.9], [-157.15, -505.2, 7.6, 3.7], [-155.75, -513.4, 7, 3.2], [-151.75, -542.7, 7.8, 3.8], [-150.55, -551.1, 6.6, 3.1]];
 // what's under it all: the gravel the stalls back on to, out to the track round the oval; the car park it runs up to, between the scout hall and the football club's yard; and the pale crushed rock by the courts
 export const GRAVEL = [[-184.7, -561.2], [-181, -560.5], [-180.4, -551.6], [-181.6, -543], [-182.6, -533], [-181.9, -526.2], [-178.4, -521.5], [-178.9, -511.4], [-187, -509.4], [-196.1, -511.2], [-197, -512.7], [-189.55, -530.6], [-186.5, -551]];
 export const PARKING = [[-185, -560.9], [-197.2, -590.1], [-205.2, -598.9], [-179.3, -594.3], [-175.3, -617.4], [-159.3, -617.2], [-164.8, -609.1], [-167.95, -599.5], [-169.5, -586.4], [-170.4, -580], [-173.6, -570], [-177.5, -560.9], [-180.6, -552.6], [-181.2, -560.7]], ROCK = [[-167, -507.6], [-160.3, -507.1], [-160.2, -502.9], [-167.3, -504.3]];
@@ -139,11 +138,13 @@ export const pictures = {
   superstar: [1.35, .36, 44, (g, w, h, { text }) => { fade(g, 0, 0, w, 0, "#4b2f8f", "#d8398a", w, h); edged(text, "SUPERSTAR", w / 2, h * .54, h * .56, w * .88, "#e9ecef", "#1c1c2a", h * .06); }, false, 1],
   tower: [.62, 3, 34, (g, w, h, { text }) => { fade(g, 0, 0, 0, h, "#d8398a", "#2f55b0", w, h); [..."SUPERSTAR"].forEach((c, i) => edged(text, c, w / 2, h * (.07 + i * .106), h * .1, w * .8, "#f3f1ec", "#24307a", h * .006)); }, false, 1],
   free: [1.45, 1.2, 46, (g, w, h, { box, text }) => { box("#b9301f", 0, 0, w, h); box("#d8452a", w * .04, h * .05, w * .92, h * .9); edged(text, "FREE", w / 2, h * .32, h * .38, w * .7, "#f0b23a", "#3f1208", h * .025); edged(text, "ENTRY", w / 2, h * .71, h * .38, w * .84, "#f0b23a", "#3f1208", h * .025); for (const [x, y] of [[.1, .13], [.9, .13], [.1, .87], [.9, .87]]) star(g, w * x, h * y, h * .07, "#4fb8b0"); }, false, 1],
+  entry: [1.15, 1.5, 46, (g, w, h, { box, text }) => { box("#e9d9a0", 0, 0, w, h); g.strokeStyle = "#d9b95e"; g.lineWidth = 1; for (let i = -12; i < 12; i++) for (const s of [1, -1]) { g.beginPath(); g.moveTo(w * i / 8, 0); g.lineTo(w * i / 8 + h * .6 * s, h); g.stroke(); } g.strokeStyle = "#b3301f"; g.lineWidth = w * .03; g.strokeRect(w * .03, h * .025, w * .94, h * .95); edged(text, "FREE", w * .5, h * .27, h * .32, w * .7, "#c4301f", "#3f1208", h * .014); edged(text, "ENTRY", w * .5, h * .74, h * .32, w * .84, "#c4301f", "#3f1208", h * .014); for (const [x, y] of [[.12, .5], [.87, .47], [.12, .09], [.88, .1]]) star(g, w * x, h * y, h * .05, "#3f8fc4"); }, false, 1],
+  open: [1.45, 1.5, 46, (g, w, h, { box, text }) => { box("#efe6d0", 0, 0, w, h); for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) if ((i + j) % 2) box("#e2c6b4", w * i / 16, h * j / 16, w / 16, h / 16); for (const [t, y, m] of [["OPEN", .22, .76], ["FROM", .5, .8]]) text(t, w * .53, h * y, h * .27, w * m, "#b3242f", { weight: 900 }); box("#cfc6ba", w * .14, h * .66, w * .4, h * .2); text("6-10", w * .34, h * .77, h * .17, w * .34, "#b3242f", { weight: 900 }); text("PM.", w * .72, h * .78, h * .17, w * .26, "#b3242f", { weight: 900 }); }, false, 1],
   ninety: [1.9, 1.85, 40, (g, w, h, { box, text }) => { box("#dfe4ea", 0, 0, w, h); g.strokeStyle = "#7d8fae"; g.lineWidth = 2; g.strokeRect(w * .03, h * .03, w * .94, h * .94); text("1936 - 2026", w / 2, h * .1, h * .09, w * .6, "#2a3f7a", { weight: 900 }); fair(g, w * .3, h * .42, h * .15, "#c9762c"); fair(g, w * .72, h * .46, h * .1, "#2a3f7a"); edged(text, "90", w * .5, h * .6, h * .3, w * .4, "#2a3f7a", "#f6f7f9", h * .012); text("YEARS OF THE", w / 2, h * .8, h * .075, w * .6, "#c2342c", { weight: 900 }); text("INVERLOCH CARNIVAL", w / 2, h * .91, h * .1, w * .86, "#2a3f7a", { weight: 900 }); }, false, 1],
   booth: [1.5, 2.6, 32, (g, w, h, { box, text }) => { box("#8d9499", 0, 0, w, h); box("#2a56a8", w * .1, h * .22, w * .8, h * .42); box("#1c3a78", w * .485, h * .22, w * .03, h * .42); box("#b3242c", 0, h * .04, w, h * .14); edged(text, "TICKETS", w / 2, h * .115, h * .09, w * .82, "#4fa9e0", "#1b1b20", h * .006); lamps(g, w, h * .19, h * .009, h * .03); box("#6b4f86", 0, h * .86, w, h * .14); }, false, 1],
 };
 
-// ---- always there: the gravel round the oval and up to the car park, the black fence along the street with its gate standing open, and the trees over the footpath
+// ---- always there: the gravel round the oval and up to the car park, and the black fence along the street with its gate standing open
 const BLACK = 0x1d1f21;
 export function build(K) {
   const { ground, small } = K, land = p => ground(...p);
@@ -151,7 +152,6 @@ export function build(K) {
   { const on = line(FENCE[1], FENCE[2]), post = (p, h = 1.85, r = .035) => { const y = land(p); K.pole(...p, y - .2, y + h, r, BLACK); }; const mesh = (a, b) => { const Q = line(a, b), n = Math.max(1, Math.round(Q.L / 3)); for (let i = 0; i < n; i++) { const p = Q.at(Q.L * i / n), q = Q.at(Q.L * (i + 1) / n), y0 = land(p), y1 = land(q); K.net([p[0], y0 + .04, p[1]], [q[0], y1 + .04, q[1]], [q[0], y1 + 1.75, q[1]], [p[0], y0 + 1.75, p[1]]); K.beam([p[0], y0 + 1.78, p[1]], [q[0], y1 + 1.78, q[1]], .017, BLACK); post(p); if (i === n - 1) post(q); } K.wallIn(four(Q, 0, Q.L, -.06, .06)); };
     const at = Math.hypot(GATE[0] - FENCE[1][0], GATE[1] - FENCE[1][1]), a = on.at(at - GATE[2] / 2), b = on.at(at + GATE[2] / 2); mesh(FENCE[0], FENCE[1]); mesh(FENCE[1], a); mesh(b, FENCE[2]); mesh(FENCE[2], FENCE[3]); mesh(FENCE[3], FENCE[4]);
     for (const [p, s] of [[a, 1], [b, -1]]) { const q = [p[0] - 1.5, p[1] - s * .35], y0 = land(p), y1 = land(q); K.net([p[0], y0 + .1, p[1]], [q[0], y1 + .1, q[1]], [q[0], y1 + 1.75, q[1]], [p[0], y0 + 1.75, p[1]]); for (const h of [.1, .9, 1.75]) K.beam([p[0], y0 + h, p[1]], [q[0], y1 + h, q[1]], .02, BLACK); K.beam([q[0], y1 + .1, q[1]], [q[0], y1 + 1.75, q[1]], .02, BLACK); K.wallIn(four(line(p, q), 0, Math.hypot(q[0] - p[0], q[1] - p[1]), -.05, .05)); } }
-  for (const [x, z, h, w] of TREES) K.tree(x, z, h, w, { bark: 0x4d4439, leaf: [0x35482a, 0x3f5531, 0x2f4026], trunks: 3, clumps: small ? 9 : 13, r: .15, from: .34, fat: 1.18 });
 }
 
 // ---- there only while it's up
@@ -289,9 +289,9 @@ export function raise(K) {
 
   // ---- flags, bunting, mats on the grass, and the boards on the fence
   for (const q of [[-180.2, -540.9, 5.4, 0xe8874a], [-169.2, -552.4, 4.6, 0x8a4fa8], [-176.6, -555.2, 4.4, 0x8fc97a], [-176.9, -549.9, 4, 0x2f9b9b, 0xd8486a], [-171.1, -547.9, 4, 0x2f9b9b, 0xd8486a], [-167.1, -538.4, 5, 0xe8c032], [-165.1, -549.2, 3.4, 0x7bc24a, 0xe2702c], [-157.8, -549.5, 3.6, 0xc43a7a, 0x2f3f9a], [-156.8, -541.5, 3.6, 0x7bc24a, 0xe2702c], [-164.9, -540.1, 3.6, 0xc43a7a, 0x2f3f9a], [-170.2, -522.9, 4.6, 0xe0486e], [-181.6, -511.9, 4, 0xe86a86, 0xa8c94a], [-163.6, -508.6, 4, 0xe86a86, 0xa8c94a]]) feather(...q);
-  for (const q of [[-165.3, -536.6, 6.2], [-158.6, -537.4, 5.4], [-164.4, -505.9, 5], [-181.9, -506.6, 5], [-157.2, -513.2, 5.2]]) flagpole(...q);
+  for (const q of [[-165.3, -536.6, 6.2], [-158.6, -537.4, 5.4], [-164.4, -505.9, 5], [-181.9, -506.6, 5], [-157.2, -513.2, 5.2], [-150.85, -557.2, 5.6]]) flagpole(...q);
   { const p = FENCE.map(q => [q[0], land(q) + 3, q[1]]), mid = (a, b, t) => { const x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t; return [x, ground(x, z) + 3, z]; }, L = [p[0], p[1], mid(p[1], p[2], .52), p[2], mid(p[2], p[3], .33), mid(p[2], p[3], .67), p[3], mid(p[3], p[4], .5), p[4]]; L.forEach((q, i) => { K.pole(q[0], q[2], q[1] - 3.2, q[1] + .05, .03, 0x6d5a4a); if (i) bunting(L[i - 1], q, 13); }); }
   for (const r of [[[-171.6, -554.6], [-167.6, -553.6], [-166.9, -550.9], [-170.9, -551.6]], [[-167.2, -553.4], [-163.9, -552.6], [-163.4, -551.2], [-166.5, -550.8]]]) K.lay(0x9a8674, r);
-  { const board = (name, i, z, w, h, up) => { const t = (z - FENCE[i][1]) / (FENCE[i + 1][1] - FENCE[i][1]), at = s => { const Q = line(FENCE[i + 1], FENCE[i]), k = Q.L * (1 - t) + s; return Q.at(k, .07); }, a = at(-w / 2), b = at(w / 2), g = (land(a) + land(b)) / 2 + up; K.pic(name, [b[0], g, b[1]], [a[0], g, a[1]], [a[0], g + h, a[1]], [b[0], g + h, b[1]]); quad([a[0] - .03, g, a[1]], [b[0] - .03, g, b[1]], [b[0] - .03, g + h, b[1]], [a[0] - .03, g + h, a[1]], 0xb9b4ac); }; board("free", 1, -508.6, 1.45, 1.2, .55); board("ninety", 0, -503.6, 1.9, 1.75, .05); }
+  { const board = (name, i, z, w, h, up) => { const t = (z - FENCE[i][1]) / (FENCE[i + 1][1] - FENCE[i][1]), at = s => { const Q = line(FENCE[i + 1], FENCE[i]), k = Q.L * (1 - t) + s; return Q.at(k, .07); }, a = at(-w / 2), b = at(w / 2), g = (land(a) + land(b)) / 2 + up; K.pic(name, [b[0], g, b[1]], [a[0], g, a[1]], [a[0], g + h, a[1]], [b[0], g + h, b[1]]); quad([a[0] - .03, g, a[1]], [b[0] - .03, g, b[1]], [b[0] - .03, g + h, b[1]], [a[0] - .03, g + h, a[1]], 0xb9b4ac); }; board("free", 1, -508.6, 1.45, 1.2, .55); board("ninety", 0, -503.6, 1.9, 1.75, .05); board("free", 2, -538.3, 1.45, 1.2, .5); board("open", 3, -547.9, 1.45, 1.5, .3); board("entry", 3, -555, 1.15, 1.5, .35); }
   { const F = frame(-181.6, -562.3, -160), y = land([-181.6, -562.3]); rails([[-184.8, -561.4], [-180.6, -562.7], [-177.6, -563.4]], { h: 1.7, gap: .3, hex: 0x9ba1a4 }); pic("free", F, [-.72, .1], [.73, .1], y + .5, y + 1.7); paintOn(0xb9b4ac, F, [.73, .06], [-.72, .06], y + .5, y + 1.7); }
 }

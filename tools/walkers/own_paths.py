@@ -8,6 +8,9 @@ and its path along the shed's open side went through the pergola. TAKE says whic
 
 Reilly Street and Bayview Avenue, round the townhouses (more of his photos from that day; town3d/inverloch-townhouses.mjs): the map's path ran up the kerb, where there's grass now, and there was none
 along Bayview Avenue. WAY is that place's, taken and put the same way.
+
+The scout hall's corner across from them (more again; town3d/inverloch-reilly-verge.mjs): the map's footpath ran all down the reserve's side of Reilly Street, where there's none before the netball club's drive. DOWN
+goes, CUT is the real one, along Bayview Avenue and across the corner, and what's left of DOWN starts at LEFT.
 """
 import hashlib
 import json
@@ -32,7 +35,9 @@ PUT = [
 REILLY = [(-121.6, -618.8), (-140.4, -477.6)]
 WAY = [[(-71.3, -610.9), (-84.2, -612.5), (-96.1, -614.1), (-108.0, -615.6), (-120.5, -617.2), (-121.5, -616.9), (-121.9, -616.1), (-123.1, -606.6), (-124.0, -599.7), (-124.8, -593.3), (-126.4, -589.2),
         (-128.5, -579.2), (-128.9, -576.0), (-129.5, -572.0), (-131.7, -554.0)]]     # (and on down Reilly Street as it was)
-SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None)}
+DOWN, LEFT = [(-138.8, -622.4), (-165.6, -407.6)], (-158.2, -461.9)
+CUT = [(-210.4, -630.5), (-200.0, -628.9), (-190.0, -627.4), (-182.0, -626.4), (-172.0, -624.8), (-162.0, -623.3), (-158.4, -622.7), (-156.0, -621.5), (-147.5, -615.0), (-143.2, -611.6), (-141.4, -610.6), (-138.4, -610.1)]
+SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT)}
 
 
 def points(line):
@@ -61,6 +66,8 @@ def main():
         if sign is None:      # (the end of a line that goes on past what we've laid: the rest of it, from the last of ours)
             rest, last = points(gone[0]), put[0][-1]
             put = [[*put[0], *rest[next(i for i, q in enumerate(rest) if near(q, last)) + 1:]]]
+        if put[-1] == [LEFT]:  # (and here the other end of it, past a spot)
+            put = [put[0], [LEFT, *[q for q in points(gone[0]) if q[1] > LEFT[1] + 1]]]
         at = {}
         for l in lines:
             p = points(l)

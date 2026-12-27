@@ -4,7 +4,7 @@
 // Light: each kind of piece is one shape, drawn as many times as there are of it, in the townspeople's own material, so no new shader and no picture. Where a piece goes is worked out from the
 // clock alone, 30 times a second at most and only near the carnival (NEAR; the wheel, which shows over the roofs, further off). Nothing's fetched, listened for or put on the page.
 import { inside, paint, placesKit, toLine } from "./inverloch-kit.mjs?v=12";
-import { BUTTON, CUPS, DODGEM, GATOR, KRAKEN, SIZE, SIZZLER, WAVE, WHEEL, art, levels, pictures, raise, track } from "./inverloch-carnival.mjs?v=3";
+import { BUTTON, CUPS, DODGEM, GATOR, KRAKEN, SIZE, SIZZLER, WAVE, WHEEL, art, levels, pictures, raise, track } from "./inverloch-carnival.mjs?v=4";
 
 export const NEAR = 170, FAR = 620;   // metres: how near you are for all of it, and for the wheel
 const TAU = Math.PI * 2, lin = hex => [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);

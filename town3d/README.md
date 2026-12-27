@@ -6569,7 +6569,7 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   bollards, so it was moved in `town.json` to where he stood on it, and `kerbs.py` run again. (That also laid the kerb flat across the BP's ways in, which the last run was too early for.) `lots.py` opens the car park there and to the drive: one bay fewer.
   `K.twigs` puts leafy sprays round a lump of scrub, two triangles each, or it looks like a boulder. `dry` and `sand` are the town's grass and gravel, toned.
 - **The scout hall, Reilly Street:** eleven photos solved together (2 px), set on OpenStreetMap's outline. Raven's Hall is 13.9 by 14.9 m with 1.7 m eaves down both sides, and the older hall behind it is 5.8 by 16.9. The container deposit machine carries its words but
-  no logos. A travelling carnival was on the reserve that week: its trucks, temporary fence, container and ferris wheel are left out.
+  no logos. A travelling carnival was on the reserve that week: its trucks, temporary fence, container and ferris wheel are left out. (Its street fence, what grows round it and its south end are off later photos: "the scout hall's corner", further down.)
 - **The back of the fire station, Bolding Place:** seven photos solved together (2 px), in the measure `inverloch-abeckett-top.mjs` uses for the front (`at`, `uv`, and `floor28`, the bays' floor, come from there, so keep the `?v=` in its import the same as `app.html`'s).
   That file still draws the front, the open bay and the roof, which falls to the back now so the wall comes out as high as it is in the photos. Its own guesses at the tower, a shed and the back walls are gone. The drive was a car park of thirteen bays in `lots.py` ("RSL"),
   asphalt with kerbs and parked cars: it's the brigade's, concrete, and empty. `S(u, v)` is its surface: level at the three doors, falling with the land to the street, and up to a metre over the RSL's side of the fence, where the hill drops away faster than it does in life.
@@ -8107,7 +8107,7 @@ That side of the reserve was bare grass.
 
 - **The rides:** the big wheel, the teacups, the dodgems, the bungee trampolines, Go Gator, Crazy Wave, The Kraken and the Sizzler. They all go round but the bungee. They're to look at, not to ride.
 - **Down the oval side:** Laughing Clowns, the Family Fun Game and the Toy Factory with their flaps up, the ticket van, and coffee and donuts. Feather flags, Australian flags, bunting, yellow and silver barriers.
-- **There all year:** the black fence along Reilly Street with its gate open, five trees in front of it, the gravel round the oval and up to the car park behind the scout hall, and the crushed rock by the netball courts.
+- **There all year:** the black fence along Reilly Street with its gate open (the trees in front of it are `inverloch-reilly-verge.mjs`'s now: "the scout hall's corner", further down), the gravel round the oval and up to the car park behind the scout hall, and the crushed rock by the netball courts.
 - **It's off until its button's pressed** (27 December 2026: "Inverloch: the carnival's off until you press its button", further down). For its first two days it went by the date instead.
 - **How it was measured.** 38 of the photos were lined up together (2.7 pixels out in 2,000), so each ride is within about 80 cm of where it stood. Heights came off them too. The rides' steel threw the phone's compass out by up to 20 degrees.
 - **Each ride has a measure of its own** (`WHEEL`, `CUPS` and so on: `F(u, v)`, u along its front, v out towards you), and stands level at the height `levels` gives it. The land here falls 2 m and more from the scout hall to the courts, more steeply than in life, so
@@ -8860,3 +8860,25 @@ Rod, with 14 photos: "30 Reilly St apartment block". The corner had a red-roofed
 
 **Guesses.** Bayview Avenue is 2 m wider in the town than it is on this side, so the grass between its kerb and the footpath is 1.3 m wide, not 3.3, and the fence is 40 cm closer to the row. The back walls past the white box, the garages of the three far ones and the roof aren't in the photos.
 **Left out:** the unit numbers, the agents' names, faces and phone numbers on the two FOR SALE boards, the cameras, the cars, and the furniture on the balconies.
+
+## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
+
+Rod, with 11 photos: "Reilly Street near scout hall". The town had a footpath 4 m wide all down that side with the power line on it, a broken line up the middle of the street, and bare lawn on the corner. It's `inverloch-reilly-verge.mjs` (`reillyVerge` in Rod's list) now.
+
+- **Where it all goes** is off the state's aerial photo, to about 30 cm. The two photos from the corner across the street were lined up with it, to about 3 px in 2,000, and gave the signs, the gate and the fence's height. The others were lined up by the kerb and the trees, so the bushes beside the hall are
+  good to about a metre. `R(s, e)` is the street's own measure: metres south down it from Bayview Avenue, and metres east of its middle.
+- **The island**: 11 m and 5 m long with a flat bit between them to walk across on, 15 cm high with its edges sloping in, keep left at both ends. It keeps within 1.5 m of the street's middle. The town's own traffic doesn't use this street, and a car that drives itself keeps 2.7 m left of the middle, so neither
+  runs over it. Streets are drawn a touch nearer than they are, so from high up they cover anything standing on them that's this low: there are `K.mark`s the same shape inside the island, which show instead.
+- **The white lines** (`strokes`) go down both sides of it to a point, with the stop line and the short dashes. `tools/inverloch/road-lines.mjs` puts them in with the rest of the town's, so **run it after changing one**. `noDash` keeps the model's own broken line off.
+- **The corner** is rounded (11.5 m, off the aerial). Its kerb and the asphalt that fills it in are in `invCentreFootpaths` in `app.html`, which goes on down to the netball club's drive, and `T.kerbs.leave` keeps the town's own kerb off.
+- **The grass** slopes down off the kerb, since the town's land is 25 to 30 cm lower than its streets. On it there's the footpath from the bus shelter across the corner to the crossing, the seven big old trees, and the signs. The model's rings (`clearings`) **have to be convex**: one with a dent in it takes out nothing at all,
+  and nothing tells you. The test checks.
+- **The power poles** are across the street, on the townhouses' side, from the green one on down. The old ones went with the footpath they stood on.
+- **The scout hall's yard** (`inverloch-scouts.mjs`): the gravel drive starts at the double gate (it ran straight out to the avenue through the fence), the chip heap's the size it is, and there are big bushes behind the wire. The older hall's south end is off photo 11: three small windows up high with a hood over each, and the black
+  tank on its slab with the gutter's pipe running round the corner to it. It had two windows at eye level.
+- **The carnival** (`inverloch-carnival.mjs`) has its two yellow FREE ENTRY boards, the OPEN FROM one and its flagpole by the fence, when it's up.
+- People walk along the new footpath and across the corner, and not where the old one was (`tools/walkers/own_paths.py`).
+- 6,650 triangles, 4,800 on a phone, and no more draws. No listener, timer or fetch, and it's all built behind the loading screen.
+
+**Guesses.** Which plants, and how many; what the signs that face away from the photos say (the yellow one and the two small ones by the kerb); where the last two power poles stand.
+**Left out:** the carnival's trucks and trailers, number plates, and what's on the blue plate under the street's name.
