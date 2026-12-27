@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, LANDS } from "./inverloch/places-stub.mjs";
 import * as Y from "../town3d/inverloch-beckett-back.mjs?v=1";
+import { BOARD } from "../town3d/inverloch-scott-arcade.mjs?v=1";
 import { at as shop, uo, DRIVE_END } from "../town3d/inverloch-bottle-shop.mjs?v=8";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-beckett-back.mjs"), say = p => p.map(v => v.toFixed(1)).join(", ");
@@ -46,10 +47,9 @@ test("nobody made up stands in it, and the town's walkers don't come through", (
   for (const p of [[-132, -306], [-144, -285], [-122, -305], BAK.at(12, 1), BAK.at(JOIN + 5, -3)]) assert.ok(Y.noPeople(...p), say(p)); assert.ok(!Y.noPeople(...BAK.at(12, 6)));
   for (const l of JSON.parse(text("town3d/inverloch-walks.json")).lines) { let x = l[2], z = l[3]; const p = [[x / 10, z / 10]]; for (let i = 4; i < l.length; i += 2) p.push([(x += l[i]) / 10, (z += l[i + 1]) / 10]); for (const q of along(p, .5)) assert.ok(![YARD, GRAVEL, GARDEN].some(R => inside(R, ...q)), `someone walks at ${say(q)}`); } });
 
-// (the arcade, its own back wall and the board are in the town centre's metres in app.html, and the fence is here)
+// (the board's in inverloch-scott-arcade.mjs since 28 December 2026, with the arcade beside it, and the fence is here)
 test("the gallery's board hangs on the front of the paling fence, and the old plain wall behind it is gone", () => {
-  assert.ok(!/B\(RW, 6\.5, 0, 4\.4/.test(app)); const [, gu, over] = app.match(/const GU = ([\d.]+), GW = LEN \+ ([\d.]+);/), w = 33.3 + +over, X = 28.4 + .9896 * gu - .144 * w, Z = 49.985 + .144 * gu + .9896 * w;
-  const lat = -38.63351 - Z / 110540, lon = 145.72774 + X / (111320 * Math.cos(38.63351 * Math.PI / 180)), p = [(lon - 145.73) * 87072, -(lat + 38.637) * 111008.5], [u, o] = BAK.from(...p); assert.ok(u > GABLE + .75 && u < 5.4, `${u.toFixed(2)} m along`); const out = o - (OUT + 2.05); assert.ok(out > .1 && out < .18, `${out.toFixed(2)} m in front of the fence`); });
+  assert.ok(!/B\(RW, 6\.5, 0, 4\.4/.test(app)); const [from, to, o] = BOARD; assert.ok(from > GABLE + .25 && to < 5.4 && to - from < 1.3, `${from} to ${to} m along`); const out = o - (OUT + 2.05); assert.ok(out > .1 && out < .18, `${out.toFixed(2)} m in front of the fence`); });
 
 test("the guesses are owned up to, there's nobody's name or brand in it, and New to check looks at it", () => {
   assert.match(SRC, /Guesses:/); assert.match(SRC, /Left out:/); assert.ok(!/@|www\.|https?:|kennedy|veolia|toyota|bass coast/i.test(SRC));
