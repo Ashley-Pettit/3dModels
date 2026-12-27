@@ -238,6 +238,8 @@ test("Ramsey Boulevard's houses stand on their own blocks, and the gums, the log
   const { at, LOTS, HOUSES, TREES, LOGS, VERGE } = P.point, roomy = (x, z, more = 0) => roads.every(r => toLine(r.line, x, z) > r.half + more);
   for (const [n, [a, b, c, d]] of Object.entries(HOUSES)) { const i = LOTS.findIndex((s, i) => a >= s && a < LOTS[i + 1]); assert.ok(b <= LOTS[i + 1] && c > .5 && d < 21, n); for (const q of [at(a, c), at(b, c), at(b, d), at(a, d)]) assert.ok(roomy(...q, .8), `${n} at ${q}`); }
   for (const q of [...TREES.map(t => at(t[0], t[1])), ...LOGS.flat()]) assert.ok(roomy(...q, .15), `${q} is on a road or a path`); for (const q of VERGE) assert.ok(roomy(...at(...q)), `the lawn's on a path at ${at(...q)}`);
+  // (the one on the corner of Venus Street is where its roof is on the aerial photo: its two ends along the boulevard)
+  { const [a, b, c] = HOUSES.corner; for (const [q, real] of [[at(a, c), [-355.2, 81]], [at(b, c), [-366.5, 97.7]]]) assert.ok(Math.hypot(q[0] - real[0], q[1] - real[1]) < 1.2, `${q.map(v => v.toFixed(1))}, not ${real}`); }
   // (Pensioners Point, across the road, has a test of its own: test-inverloch-pensioners.mjs)
   const others = Object.entries(P).filter(([n]) => n !== "point"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.point; delete P.point; Object.assign(P, Object.fromEntries(others), { point: own }); }
 });
