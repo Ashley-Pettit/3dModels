@@ -80486,7 +80486,7 @@ float anNoise(vec2 p) {
         if (v > vmax && !boosting && !teamOn) v = Math.max(vmax, v - 9 * K * dt);  // off the boost, it eases back to its own top speed
         if (v < -VREV && !back) v = Math.min(-VREV, v + 9 * K * dt);  // and from boosting backwards, back to its own reversing speed
         v = bsClamp(v, -vboost, vboost);
-        car.steer += (str * 0.55 / (1 + (Math.abs(v) / (8 * (car.U ? Math.max(1, K) : K) * (C.gripK || 1))) ** 2 * (R.lockFade ?? 1.2)) - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes (and by the speed itself for a slow one, or a boat on its trolley hardly turned at 40 km/h)
+        car.steer += (str * 0.55 / (1 + (Math.abs(v) / (8 * K * (C.gripK || 1))) ** 2 * (car.U ? Math.min(1, K) ** 2 : 1) * (R.lockFade ?? 1.2)) - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes (and by the speed itself for a slow one, or a boat on its trolley hardly turned at 40 km/h)
         car.v = v; let bump = 0;
         const trafficTravel = (x, z, h, hit) => T.traffic?.travel?.(car.bus ? "bus" : car.moto ? "moto" : car.U?.body ? car.unit : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;
         // (Inverloch's own contact model, where a head-on hit stopped the car dead, is off: every town bounces softly off walls as Moorooka
