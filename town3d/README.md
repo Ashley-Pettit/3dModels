@@ -8700,5 +8700,14 @@ the back of the shops at 2, so the two are one place now: `inverloch-four-willia
 - **Next door**: the long cream house with the green roof behind the lawn stands where the model had a plain block (`gone`).
 - **Who walks there:** the lines along the shops ran through the new posts, so they're down the middle of the footpath, and a new one (the last) goes round the corner and along the fence to The Inlet.
 
+**The wall over the awning** (Ash, the same day, with a picture: "The top of this appears bugged?"). It had a flat tan block on it with four brown lines, 20 cm too low. The real one is where the last shop's CLOTHING / HOMEWARES sign was: pale cream, about as light as the wall,
+with the two rows it was fixed along and fine rust run down from them.
+
+- **How it was measured:** Rod's photo from across the road (14 December, 10:49), with the camera worked out from the upright and level edges in it. The front's drawn 22.4 m long to stop where The Local starts, about nine tenths of what it is, so heights read off the photo go up by 1.12 to match.
+- **`BARE`** is the patch and **`TOP`** the roofline: two steps up, then a low gable the same both sides. (It was lopsided: the north end was 35 cm low.)
+- **It's a picture** (`bare`), because lines that fine can't be flat pieces. Its dashes are where they are in the photo, and `wob` scatters the rust, not the kit's dice, or every plant drawn after it would move. The signs' second picture is nearly full (2,424 of 2,432 rows), so 59 pixels a metre is what fits.
+- **The return wall** behind the first step is level with the front now. It stood 25 cm higher, so a pale sliver of it showed over the shops from the street.
+- **The pink board** is one colour all along: the plain part either side of OPEN 7 DAYS A WEEK is the edge of the same picture, drawn out.
+
 **Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
 **Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.
