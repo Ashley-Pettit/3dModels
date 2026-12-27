@@ -25,3 +25,4 @@
 12:53:03.557    fine Chat, above the sticks: blur and gone (nothing chosen) one {"h":"field","mode":"app","where":"field","label":"Chat, above the sticks: blur and gone (nothing chosen)","both":false,"seen":"0+move 1868-move:65","cancels":0,"lifted":true,"moves":65,"other":[],"err":null}
 12:53:12.811    fine Chat, above the sticks: blur and gone (nothing chosen) both {"h":"field","mode":"app","where":"field","label":"Chat, above the sticks: blur and gone (nothing chosen)","both":true,"seen":"0+move 222+look 226-look:0 321+look 1835-move:64 1836-look:52","cancels":0,"lifted":true,"moves":64,"other":[],"err":null}
 12:54:38.584   FAILED field the page didn't answer: chosen
+no table
