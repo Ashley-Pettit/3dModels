@@ -4818,8 +4818,8 @@ use new photos, it changes a lot", "Discard any photos from before 2022"), but a
 shed that isn't there any more.
 
 - **`town3d/inverloch-surf-club.mjs`** (`surfClub` on Rod's list, built with the kit) is all of it: the two wings, the tower with the air conditioners in its open top, the way in under its
-  canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** two buggies, two jet skis on
-  their trailer with the rescue sleds, five rubber boats (three on a rack), outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear.
+  canopy, the kiosk's hatch and menus, the members' door, the deck with its tables and rail, solar panels, tank and brush fence. **You can walk into the garage:** the trailer with the
+  rescue sleds, three rubber boats on a rack, outboard motors, paddle boards up both walls and under the ceiling, rescue tubes, and the shelves of gear. The two buggies, the two jet skis and the two boats on trolleys are to drive, and are in `service-vehicles.mjs` now ("driving what's in the surf club's shed").
 - **Outside:** the club's ute in its bay, the sandy yard with its posts, flags and tables, the track down to the yellow Surf Rescue van, the rescue tube, the grass at the east end with the surf
   school's trailer, bike hoops, the banner about the dunes and the old twisted tea-tree. The scrub is `inverloch-scrub.mjs`'s.
 - **The dune behind it** (`DUNE`, `duneAt`) stands up to 1.65 m over the model's ground, which is level there. That's why you see only the top storey from the beach, as in Rod's photos. You can
@@ -4832,7 +4832,7 @@ shed that isn't there any more.
 - **Moved to make room:** the trail bike, the sign about joining the club and the wombat's patch of grass.
 - **The model leaves its box out** where `globalThis.anOwnClub` is set, now when Rod's list has loaded with `surfClub` in it (`apply_own_club` in `tools/lidar/model_lidar.py`, `?v=25`; **run
   it again after a rebuild**). If the list doesn't load, the box stays. The flags, tents and boards on the beach are still the model's.
-- **What it costs:** 26,200 triangles on a computer and 20,300 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
+- **What it costs:** 24,100 triangles on a computer and 18,500 on a phone, in the list's own draws (the one before was 9,800 in a draw of its own), and 128 more rows of the second picture.
 - **Tests:** `node --test tools/test-inverloch-surf-club.mjs`.
 
 ## Inverloch: A'Beckett Street's angle parking, one row (23 December 2026)
@@ -8958,6 +8958,25 @@ Ash: "Add a cop car I can drive at police station". It's on the concrete out the
 - **What it costs:** 4 draws and about 1,500 triangles, two of the draws only while it's lit. The file's 10 KB. **The sticks:** no new listener, timer or fetch, and its shapes are made behind the loading screen, once: another player getting into one makes nothing new.
   **Not tried on Ash's iPhone yet.** If a stick drops only while driving it, take its line out of `TOWN_RIDES.inv.cars`: then none of it runs.
 - `tools/test-inverloch-police-car.mjs` checks it says POLICE the right way round from each side, its markings are laid just off its paint, nothing on it's in the same place as anything else, its lamps take turns, and it's clear of the gate.
+
+## Inverloch: driving what's in the surf club's shed (28 December 2026)
+
+Ash: "I want to be able to drive the vehicles in the surf life saving shed". Both buggies, both jet skis and the two rubber boats on trolleys: six more lines with `unit` in `TOWN_RIDES`, five more kinds in `KINDS` and `MAKE` (`service-vehicles.mjs`). The three boats on the rack stay put.
+
+- **Their shapes** are the ones off Rod's photos that `inverloch-surf-club.mjs` had, moved over, each where it stood. New, and made up: whoever's driving (yellow shirt, red shorts, the red and yellow cap), the motors on the boats, and beach wheels under a jet ski that's off its trailer.
+- **On land** the buggies do three quarters of a car's speed, and a boat or a jet ski is wheeled along at 40% of it. **In the water** a jet ski goes 15% quicker than a car does, and a boat as quick. They leave their wheels behind, sit in the water (`wet.sinks`), bob, and lean into a turn (`car.heel`).
+  Driven back out, the wheels are there again. The buggies float as every car here does.
+- **What's behind the buggies** is wheeled out as you get on, to the first of `out` that's clear. The first points at the gap between the club's ute and the next parked car, and is turned a little so the view from behind it is between the buggies and not inside one. The last is between the buggies.
+  `stand` is where Go to puts you for those four, beside them and looking at them.
+- **The parked car across the way out** (made up, as they all are) is in front of the toilets now (`tools/inverloch/lots.py`).
+- **Getting off in the water** isn't on: it says to take it back to the shore, as a motorbike that's turned into a jet ski does.
+- **Left somewhere,** they go home after five minutes with nobody about, as cars do. What's round a boxed-in one's place there (the trailer, the rack) doesn't count as in its way: only another car does (`bare`, in `restoreAbandoned`).
+- **How big one is** (`body`: half its width, half its length, its height) goes to what you bump into, what bumps into it, the traffic and other players' cars, where a car's own size went before. It's in `src/explore/collision.mjs`, so run `python3 tools/explore_collision.py --write` after changing that.
+- **The view** keeps under the shed's ceiling and out of the rooms beside it: `lid(x, z, o)` in a place's file says how high it may be at a spot (null: this isn't its business; -Infinity: not there at all). The model has the whole club down as one solid building, so `wall()` lets the view in where there's a lid.
+- **Other players** see them as `buggy`, `bigbuggy`, `rescueski`, `redboat` and `orangeboat`, with `~w` afloat, and can ride along in all but the jet skis. Someone whose copy of the app is older sees them on foot.
+- **What it costs:** 750 to 1,700 triangles each, and one to six draws. The file's 11 KB (it was 4). **The sticks:** no new listener, timer or fetch, nothing's built once you're playing, and a drive with a thumb held on the stick changes nothing on the page that a car's doesn't.
+  **Not tried on Ash's iPhone yet.** If a stick drops only in one of these, take its line out of `TOWN_RIDES.inv.cars`.
+- `tools/test-inverloch-surf-vehicles.mjs` checks the shapes, the wheels, SURF RESCUE both ways round, that all six fit in the shed with none touching, that each comes out somewhere clear with a clear run to the lane, and where Go to stands you.
 
 ## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
 
