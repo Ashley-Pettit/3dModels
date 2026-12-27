@@ -8757,8 +8757,8 @@ It's `inverloch-bbq-shed.mjs` now, on Rod's list, and nothing of the old one is 
 
 ## Inverloch: the Men's Shed, its garage and yard, and the gravel car park (27 December 2026)
 
-Rod, with 47 photos: "Inverloch Recreation Reserve, Mens Shed & Toilets". The whole corner between Sandy Mount Avenue, Bolding Place and the footy club rooms was bare lawn with a thin tan track across it. It's `inverloch-mens-shed.mjs` (`mensShed` in Rod's list). The toilets, the ticket
-booth and the hedge along the avenue come next.
+Rod, with 47 photos: "Inverloch Recreation Reserve, Mens Shed & Toilets". The whole corner between Sandy Mount Avenue, Bolding Place and the footy club rooms was bare lawn with a thin tan track across it. It's `inverloch-mens-shed.mjs` (`mensShed` in Rod's list). The toilets are in
+the next section. The ticket booth and the hedge along the avenue come after that.
 
 - **How it was measured.** 16 of the photos were solved together with the shed's own shape: where each was taken from, which way it faced, and how high. The banner on the west gable is really 2.4 by 1.2 m, and holding the solve to that put the shed at 30.9 by 14.76 m, 3.2 m to the eaves and 4.65 m to the
   ridge. Doors and windows are good to about 5 cm, what stands round it to about 30. Everything's written in the shed's own measure (`at(u, v)`: metres west along the front, metres back from it), and the state's aerial says where that sits.
@@ -8792,3 +8792,18 @@ Ash: "Turn off the carnivals by default and have a btn to turn it on like the ma
 - **Two things put right on the way.** The flag The Ripple flies is one of the carnival's pictures, so The Ripple would have gone from the town with the carnival on 27 January: the flag's with the town's own signs now (`art`), and the rest are `pictures`.
   And you walked straight through Market day's stand, as its three posts stood somewhere else: `T.invStatic.post` takes a spot in the town centre's own metres unless it's told not to.
 - Tests: `tools/test-inverloch-carnival.mjs` (off to start with, up and down whole, never on top of you, where the stand is), `tools/test-inverloch-buttons.mjs` (the stand, for both) and `tools/test-inverloch-market-day-shared.mjs` (how both stay).
+
+## Inverloch: the Recreation Reserve's toilets, and the hedge along Bolding Place (27 December 2026)
+
+The other half of Rod's "Mens Shed & Toilets": `inverloch-reserve-toilets.mjs` (`reserveToilets` in Rod's list). It was one of the town's packed houses, a grey box with an orange roof, solar panels and a front door, in a clump of the model's trees.
+
+- **How it was measured.** Six photos were solved together with the block's own shape. Its scale comes from the brick: the walls were straightened out in the photos and their courses counted, 27.5 at the west end and 30 at the east (86 mm each), so it's 2.4 to 2.6 m high as the land falls away. The state's aerial has the roof at 11.4 by 4.2 m and
+  says where it sits. The photos by themselves make it half a metre shorter, so the walls are 11.1 m here, in between.
+- **The block**: red-brown brick, a flat green roof that falls to the back, a wall standing out at each end to hide the way in, a black mesh gate behind each (GENTS at the west, LADIES at the east), the drinking tap in a shallow niche, the services' gate and the bent white downpipe at the back.
+- **Round it**: concrete paths from the gravel to both ends and along the front, the reserve's blue-green switchboard on its slab, and the heap of bark behind the garage's slab. The Men's Shed's gravel (`PARK`) runs a couple of metres further south, to where the west path starts.
+- **The hedge** along Bolding Place, 55 m of tea-tree and wattle, two old ones standing over it, and three bigger trees at the far end. It's made by `inverloch-hedge.mjs`, a hedge you see from both sides: rows of the scrub's cut-outs down each face with a dark sheet between them. The scrub's own `face` has round lumps
+  behind it, and in a hedge 3 m wide they came out the other side. It's about 12 triangles a metre.
+- About 3,000 triangles, 2,400 on a phone, and no more draws.
+
+**Guesses.** What's in the hedge, and its lane side; the round sign's words, too small to read; and the back of the switchboard.
+**Left out:** what's inside (the gates are shut in the photos), the trailer beside the switchboard, and the power pole.
