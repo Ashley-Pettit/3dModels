@@ -1,0 +1,57 @@
+[Appium] Welcome to Appium v4.1.0
+[Appium] Non-default server args:
+[Appium] { logNoColors: true }
+[Appium] Attempting to load driver xcuitest...
+[HTTP] Appium REST http interface listener started on http://0.0.0.0:4723
+[HTTP] You can provide the following URLs in your client code to connect to this server:
+	http://127.0.0.1:4723/ (only accessible from the same host)
+	http://192.168.64.8:4723/
+[Appium] Available drivers:
+[Appium]   - xcuitest@13.15.0 (automationName 'XCUITest')
+[Appium] No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
+[HTTP] --> GET /status 
+[HTTP] <-- GET /status 200 6 ms - 110
+[HTTP] --> POST /session {"capabilities":{"alwaysMatch":{"platformName":"iOS","appium:automationName":"XCUITest","appium:bundleId":"com.apple.springboard","appium:noReset":true,"appium:newCommandTimeout":900,"appium:wdaLaunchTimeout":600000,"appium:useNewWDA":false,"appium:waitForIdleTimeout":0,"appium:udid":"F852F897-E237-4900-A00E-504F5C61EED1","appium:platformVersion":"27.2","appium:webDriverAgentUrl":"http://127.0.0.1:8100","appium:isHeadless":true,"appium:simulatorStartupTimeout":600000,"appium:reduceMotion":false},"firstMatch":[{}]}}
+[Appium] Attempting to find matching driver for automationName 'XCUITest' and platformName 'iOS'
+[Appium] The 'xcuitest' driver was installed and matched caps.
+[Appium] Will require it at /Users/runner/.appium/node_modules/appium-xcuitest-driver
+[AppiumDriver@e6f7] Appium v4.1.0 creating new XCUITestDriver (v13.15.0) session
+[AppiumDriver@e6f7] Checking BaseDriver versions for Appium and XCUITestDriver
+[AppiumDriver@e6f7] Appium's BaseDriver version is 11.0.3
+[AppiumDriver@e6f7] XCUITestDriver's BaseDriver version is 11.0.3
+[a1b66cfb][XCUITestDriver@8922] Session created with session id: a1b66cfb-c92e-4a6b-ac92-79e5a23472d4
+[a1b66cfb][XCUITestDriver@8922] Constructing iOS simulator for Xcode version 27.1 with udid 'F852F897-E237-4900-A00E-504F5C61EED1'
+[a1b66cfb][XCUITestDriver@8922] Determining device to run tests on: udid: 'F852F897-E237-4900-A00E-504F5C61EED1', real device: false
+[a1b66cfb][BaseDriver] Subscribing 89228785-dd4c-4663-8458-a18574c5851f to topic 'xcuitest:sessionUdidClaimed'
+[a1b66cfb][BaseDriver] Subscribing 89228785-dd4c-4663-8458-a18574c5851f to topic 'xcuitest:sessionUdidContended'
+[a1b66cfb][BaseDriver] Subscribing 89228785-dd4c-4663-8458-a18574c5851f to topic 'xcuitest:sessionUdidReleased'
+[a1b66cfb][BaseDriver] Unsubscribing 89228785-dd4c-4663-8458-a18574c5851f from topic 'xcuitest:sessionUdidContended'
+[a1b66cfb][BaseDriver] Unsubscribing 89228785-dd4c-4663-8458-a18574c5851f from topic 'xcuitest:sessionUdidReleased'
+[a1b66cfb][XCUITestDriver@8922] Using WDA path: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent'
+[a1b66cfb][XCUITestDriver@8922] Using WDA agent: '/Users/runner/.appium/node_modules/appium-xcuitest-driver/node_modules/appium-webdriveragent/WebDriverAgent.xcodeproj'
+[a1b66cfb][XCUITestDriver@8922] Setting up simulator
+[a1b66cfb][XCUITestDriver@8922] Simulator with UDID 'F852F897-E237-4900-A00E-504F5C61EED1' is already booted in headless mode.
+[a1b66cfb][XCUITestDriver@8922] Setting reduceMotion to false
+[a1b66cfb][XCUITestDriver@8922] Requesting connection for device F852F897-E237-4900-A00E-504F5C61EED1 on local port 8100
+[a1b66cfb][XCUITestDriver@8922] Successfully requested the connection for F852F897-E237-4900-A00E-504F5C61EED1:8100
+[a1b66cfb][XCUITestDriver@8922] Selected 'existing-url' WebDriverAgent startup strategy
+[a1b66cfb][XCUITestDriver@8922] Using provided WebdriverAgent at 'http://127.0.0.1:8100'
+[a1b66cfb][XCUITestDriver@8922] WDA session startup took 73ms
+[a1b66cfb][XCUITestDriver@8922] WebDriverAgent version: '17.7.1'
+[a1b66cfb][XCUITestDriver@8922] Requesting connection for device F852F897-E237-4900-A00E-504F5C61EED1 on local port 9100, device port 9100
+[a1b66cfb][XCUITestDriver@8922] Successfully requested the connection for F852F897-E237-4900-A00E-504F5C61EED1:9100
+[a1b66cfb][BaseDriver] Unsubscribing 89228785-dd4c-4663-8458-a18574c5851f from topic 'xcuitest:sessionUdidClaimed'
+[a1b66cfb][BaseDriver] Subscribing 89228785-dd4c-4663-8458-a18574c5851f to topic 'xcuitest:sessionUdidClaimed'
+[a1b66cfb][AppiumDriver@e6f7] New XCUITestDriver session created successfully, session a1b66cfb-c92e-4a6b-ac92-79e5a23472d4 added to master session list
+[HTTP] <-- POST /session 200 4460 ms - 652
+[a1b66cfb][HTTP] --> POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/appium/settings {"settings":{"waitForIdleTimeout":0,"animationCoolOffTimeout":0}}
+[a1b66cfb][HTTP] <-- POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/appium/settings 200 43 ms - 14
+[a1b66cfb][HTTP] --> POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions {"actions":[{"type":"pointer","id":"a","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":201,"y":350},{"type":"pointerDown","button":0},{"type":"pause","duration":40},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pointerMove","duration":38,"x":201,"y":350},{"type":"pause","duration":50},{"type":"pointerMove","duration":40,"x":201,"y":350},{"type":"pointerMove","duration":40,"x":201,"y":350},{"type":"pointerMove","duration":40,"x":201,"y":350},{"type":"pointerMove","duration":40,"x":201,"y":350},{"type":"pause","duration":120},{"type":"pointerUp","button":0}]}]}
+[HTTP] <-- POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions 200 1980 ms - 14
+[a1b66cfb][HTTP] --> POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":201,"y":870},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type"…
+[a1b66cfb][HTTP] <-- POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions 200 7470 ms - 14
+[a1b66cfb][HTTP] --> POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":201,"y":870},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type"…
+[a1b66cfb][HTTP] <-- POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions 200 7328 ms - 14
+[a1b66cfb][HTTP] --> POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":201,"y":870},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type"…
+[a1b66cfb][HTTP] <-- POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions 200 10209 ms - 14
+[a1b66cfb][HTTP] --> POST /session/a1b66cfb-c92e-4a6b-ac92-79e5a23472d4/actions {"actions":[{"type":"pointer","id":"f0","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":201,"y":870},{"type":"pointerDown","button":0},{"type":"pause","duration":100},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type":"pointerMove","duration":100,"x":201,"y":870},{"type"…

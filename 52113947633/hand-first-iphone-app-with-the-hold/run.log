@@ -1,0 +1,6 @@
+13:20:43.896 session, iOS 27.2 native
+13:21:00.609 == first {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,874],"move":[18,717,135,135],"look":[249,717,135,135]}
+13:21:13.470   page starts at [ 0, 0 ] screen 402 874
+13:21:21.646    kept {"h":"first","mode":"native","where":"first","x":201,"name":"hand, then Move","move":[0,111],"look":[],"taken":[],"at":null,"afterThumb":null,"left":null,"times":0,"hand":1,"gone":false,"err":null}
+13:21:29.683    kept {"h":"first","mode":"native","where":"first","x":201,"name":"hand, then Look","move":[],"look":[0,99],"taken":[],"at":null,"afterThumb":null,"left":null,"times":0,"hand":1,"gone":false,"err":null}
+13:21:40.605    kept {"h":"first","mode":"native","where":"first","x":201,"name":"hand, then Move, then Look","move":[0,100],"look":[750,850],"taken":[],"at":null,"afterThumb":null,"left":null,"times":0,"hand":1,"gone":false,"err":null}
