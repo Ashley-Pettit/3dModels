@@ -21149,7 +21149,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=65", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=66", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27289,6 +27289,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["4 Williams Street, the house and its fence", "From Rod's six photos. The white weatherboard house with its two gables, the stone-ended verandah (you can walk up onto it), the chimney and the pink hydrangeas. The black steel fence goes all the way round now: up on a low blue wall along Williams Street, round the corner and right along the front to The Inlet, then palings up the side. There's a footpath outside it where there was only grass, and the cream house with the green roof behind", -41.6, -300.6, -0.95, 0.03],
+    ["2 Williams Street's shops, and the ramp on the corner", "The long awning on its twelve posts, Inver Accessories' black windows with the gold stroke, and the stepped wall over them. They stop where the house's boards start. The footpath runs on past the power pole to a ramp with two pale panels, for the crossing", -50.9, -302.4, -0.79, 0.05],
     ["The Nest's front, square and off Rod's photos", "1A Williams Street. Its front runs square to its sides now, where it stood on an angle. There's a balcony at each end upstairs, behind the bands of timber. Downstairs it's set back in the middle, with a glass door across each corner, a step up with a rail, and a rack of clothes by Sunni Rae's, which is the right-hand shop. The other one's for lease", -39.1, -379.7, 1.411, 0.12],
     ["The loading zone by the bakery", "Yellow lines along the kerb from the bakery's tables to the middle of The Nest, then the angle parking, with the kerb's own signs at each end. The kerb comes in a little further along to leave room to walk", -44.4, -386.2, 2.5, -0.22],
     ["The carnival's printed banners, from Rod's photos", "Down the drive by the netball courts and behind the seats: pink and blue rays, the fair in black along the foot, the big yellow oval and FAMILY CARNIVAL in orange, on temporary fence with coloured feet. The operator's own logo is left off, so the oval says Inverloch. Look the other way from the courts for the second one", -207, -505.6, -0.85, 0.05],
@@ -51196,7 +51198,7 @@ const handle = async (m, post) => {
     // a shopfront on the model's own wall: found by stepping in from the sign's spot until the model is solid there (or out, until
     // it isn't), then a verandah with its name on the front edge, glass in a frame and a door. One picture holds every name. FoodWorks and
     // Serious Surf Stuff have their own, above
-    { const OWN = globalThis.anOwnWilliams ? /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL|RAY WHITE INVERLOCH|GATHER & DEVOUR|INVY CAFE)$/ : /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow, and the rest of that street in inverloch-williams.mjs)
+    { const OWN = globalThis.anOwnWilliams ? /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL|RAY WHITE INVERLOCH|GATHER & DEVOUR|INVY CAFE|SUNNI RAE)$/ : /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow, and the rest of that street in inverloch-williams.mjs. Sunni Rae's old shop, in the middle of that row, had a verandah of its own under the row's)
        PAL = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"], ["#f4d21f", "#2b2e31"]];
       const solid = (x, z) => { const [X, Z] = block.at(x, z); return !!m.solidAt?.(X, Z); };
       // Inverloch Palace is listed at 2 A'Beckett: the grey wall between Inlet Fish & Chips (4) and Stockdale & Leggo (2A), which
@@ -61062,8 +61064,13 @@ const handle = async (m, post) => {
     // ...and on from there round the corner, past the low wall at 4 Williams Street, then along The Esplanade between its fence and the kerb (Rod's photos, 14 and 27 December 2026).
     // It was lawn from the end of the shops
     if (globalThis.anFour) {
-      pave([[[-43.78,-310.72,.33],row(1.05)],[[-44.0,-306.6,.31],[-41.88,-306.3,.12]],[[-43.95,-303.6,.29],[-41.75,-304.6,.12]],[[-43.3,-300.9,.24],[-41.3,-302.75,.12]],[[-42.35,-299.4,.18],[-40.9,-301.95,.12]]]);
-      path([[-41.62,-300.68,.13],[-37,-297.45,.12],[-29.5,-292.2,.12],[-21,-286.3,.12],[-12.5,-280.4,.12],[-4,-274.45,.12],[.7,-271.2,.12]],1.5);
+      // (the kerb is let down for the crossing just past the power pole. It's this one as far as the paving goes: the town's own stops wherever somebody has paved up to it)
+      const ramp = [[-44.2,-305.85,.252,.02],[-41.1,-305.85,.11]], off = [[-44.2,-303.7,.255,.02],[-41.42,-303.5,.11]];
+      front([[-43.92,-310.7,.265],[-44.2,-308.5,.262],[-44.2,-306.35,.254],ramp[0]],[row(1.05),[-40.74,-308.5,.11],[-41.03,-306.35,.11],ramp[1]]);
+      front([ramp[0],off[0]],[ramp[1],off[1]],[0xb7afa0],99);
+      front([off[0],[-44.2,-303.1,.256,.075],[-44.2,-301.1,.258,.075]],[off[1],[-42.05,-303,.12],[-41.52,-302.62,.12]]);
+      under([-43.78,-310.7,.345],row(1.05)); under([-44.06,-301.1,.33],[-41.52,-302.62,.12]);
+      pave([[[-44.06,-301.1,.333],[-41.52,-302.62,.12]],[[-42.3,-300.75,.13],[-40.35,-301.85,.12]],[[-40.64,-300.31,.13],[-39.26,-301.14,.12]],[[-34.45,-296.25,.13],[-33.66,-297.46,.12]],[[-28.6,-292.41,.13],[-27.81,-293.62,.12]],[[-22.75,-288.57,.13],[-21.95,-289.78,.12]],[[-16.9,-284.73,.13],[-16.1,-285.94,.12]],[[-11.04,-280.89,.13],[-10.25,-282.1,.12]],[[-5.19,-277.05,.13],[-4.4,-278.26,.12]],[[-2.35,-275.18,.13],[-1.55,-276.39,.12]],[[2.23,-272.04,.13],[3.09,-273.27,.12]]]);
     }
     // The far side of High, both fronts of 14 to 16 Williams Street: out from the paving under its verandah (invWilliamsHighShops) to the
     // kerb. A path and a branch of it ran along here on bare ground, over the edge of that paving.
@@ -61223,6 +61230,7 @@ const handle = async (m, post) => {
     panel(-34.4,-359.42,.13);
     panel(-34.4,-347.68,.13);
     panel(-43.63,-413.83,-1.44);
+    if (globalThis.anFour) { panel(-42.3,-304.05,.05); panel(-43.33,-304.55,-.785); }  // (and off 4 Williams Street's corner)
 
     const common={doubleSide:true,roughness:.94,onGround:true,matrix:new THREE.Matrix4().elements};
     // Drawn as the model draws its streets: no shadow of their own on the ground beside them, and the same pull towards the camera
@@ -69581,7 +69589,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=eca84fb8").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=b0302bca").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
