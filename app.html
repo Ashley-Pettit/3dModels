@@ -21162,9 +21162,9 @@ const handle = async (m, post) => {
     const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=8" : "../moorooka-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=16", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=88", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=6", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=89", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21185,7 +21185,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=9efb4f9e", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still for two seconds when you're caught, so it's only for Ash and his testers, and whoever comes by
     // an invite to it (?escape=1), until he's played it on his iPhone. ESCAPE_ALL turns it on for everyone
-    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -23941,7 +23941,7 @@ const handle = async (m, post) => {
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=3",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
-    "moorooka-prime-signs.mjs?v=5",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
+    "moorooka-prime-signs.mjs?v=6",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
     "moorooka-luxworth.mjs?v=1",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -27357,6 +27357,7 @@ const handle = async (m, post) => {
     ["The island in Reilly Street", "A long concrete island at the top of the street, with keep left signs, white lines round it and a flat bit in the middle to walk across on. There was only a broken line up the middle of the road", -126.4, -609.8, 1.288, -0.14],
     ["The old trees down Reilly Street", "Seven of them, on grass between the kerb and the reserve's fence, where there was a footpath 4 m wide. The power poles are across the street, where the real ones are", -134.2, -553, 2.67, 0.05],
     ["Round the back of the scout hall", "The black water tank stands on its slab with the gutter's pipe running round to it, and there are three little windows up high with hoods over them", -155.3, -563.4, 0.837, 0.1],
+    ["Escape Artist: roll, gloat and four players", "The escape artist can barrel roll left or right (Roll, or 2): for 2 seconds nobody can catch you, and if one of the police runs into you, that's a bonus point. Every 20 seconds. On foot, from 2 minutes in, they can Gloat (or 1): stuck to the spot for 5 seconds for 5 points, but caught doing it and you lose 2. Their top speed drops 1% for every 5 seconds they stay free. Games start with four, bots making up the numbers, and you can add more. It's on the Inverloch Prime sign's fun things now too", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: gold, double speed and a final minute", "Only whoever's caught spins now, for 3 seconds. The new escape artist is gold for 3 seconds, when they can't be caught, and has double speed for 10. After that their top speed is 5% less than the police's. The final minute is double points, and the escape artist's put in a helicopter: the police can call in their plane", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: points, radio, spins and sky lights", "Stay the escape artist and you get a point every 5 seconds. The police hear a radio call saying where they were last seen (somewhere new each game), then answer it and go, sirens on. Stay uncaught and everyone's told: Slippery, Dominating, Unstoppable, Untouchable, Legendary. It stops as soon as nobody can beat the leader. The escape artist sees a red and blue light in the sky over each of the police. Bots are 25% quicker, or 50% when they're over 100 m behind, and a handicap takes half as much off your steering", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: the escapee and the police", "Press Go to, top right, then Escape Artist. The police start here, in police cars, and the escape artist starts on foot a street or so away, with no points for the first 30 seconds. Catch them and your police car turns into an ordinary one. If they take off in the plane or the helicopter, Request air support (R) puts you in the police plane behind them. The escape artist has nothing pointing at the police. A bot that's left 200 m behind is brought back within 100 m", -220.5, -651.36, 0.345, -0.08],
@@ -66056,7 +66057,7 @@ float anNoise(vec2 p) {
         let up = 0, turn = 0, lean = 0, armR = 0, armL = 0, fwdR = 0, fwdL = 0, sign = "";
         if (q.emote && fig) { const et = (now - q.emote.t0) / 1000, [name, , sg, , secs] = q.emote.e, ease = Math.min(1, et * 5, (secs - et) * 5);
           if (et > secs) q.emote = null; else { sign = sg; ({ up, turn, lean, armR, armL, fwdR, fwdL } = townEmotePose(name, et, secs)); } }
-        const dg = base === "hotrod" ? T.car?.dodgePose?.(id) : null;  // (a spud car dodging: over it goes, on everyone's screen)
+        const dg = T.car?.dodgePose?.(id);  // (a spud car dodging: over it goes, on everyone's screen)
         M.compose(V.set(s.x + (dg ? Math.cos(s.h) * dg.x : 0), s.y + up * big + (dg ? dg.y : 0), s.z - (dg ? Math.sin(s.h) * dg.x : 0)), Q.setFromEuler(E.set(lean - s.p, s.h + turn, s.r + (dg ? dg.roll : 0), "YXZ")), big > 1 ? V2.set(big, big, big) : ONE); q.parts.setMatrix(0, q.creature ? q.creature.at(s, beastW, now) : M.elements.slice());
         if (base === "hotrod") q.parts.setMatrix(1, T.car?.turretAt?.(id, M, s.h) || M.elements.slice());  // (its turret, the way its passenger's aiming)
         if (base === "car" && lc !== "o") q.parts.setMatrix(1, M.elements.slice());  // (a new car's glass)
@@ -77608,7 +77609,7 @@ float anNoise(vec2 p) {
         const dg = car.dodge ? C.dodgePose("") : null;  // (dodging: drawn rolling right over, about its middle)
         Object.assign(car.own, { x: car.x + (dg ? Math.cos(hd) * dg.x : 0), y: cy + (dg ? dg.y : 0), z: car.z - (dg ? Math.sin(hd) * dg.x : 0), h: hd, p: car.p, r: rd + (dg ? dg.roll : 0) }); showOwn(car.own); car.own.y = car.y; if (dg) { car.own.x = car.x; car.own.z = car.z; car.own.r = rd; }
         if (signal !== (car.own.litSignal || 0)) { car.own.parts.setSignal?.(signal); car.own.litSignal = signal; }
-      } else m.driveCar(car.id[0], car.id[1], car.x, cy, car.z, hd, car.p, rd, signal);
+      } else { const dg = car.dodge ? C.dodgePose("") : null; m.driveCar(car.id[0], car.id[1], car.x + (dg ? Math.cos(hd) * dg.x : 0), cy + (dg ? dg.y : 0), car.z - (dg ? Math.sin(hd) * dg.x : 0), hd, car.p, rd + (dg ? dg.roll : 0), signal); }
       // a parked car you've taken in Moorooka or Logan: the app draws its indicators (Moorooka's are all sedans; Logan's mix the three shapes)
       if (!car.bus && !car.moto && T.cfg?.place !== "inv" && (signal || mySig)) { if (!mySig) mySig = townSignals(m, car.own ? (car.own.carKind ?? "own") : T.cfg?.place === "moo" ? 0 : -1);
         M.compose(V.set(car.x, cy, car.z), Q.setFromEuler(E.set(-car.p, hd, rd, "YXZ")), ONE); mySig.at(M.elements.slice()); mySig.set(signal); }
@@ -82352,6 +82353,11 @@ float anNoise(vec2 p) {
       if (veh === "car" && car && !car.trick && !car.flip) { car.spinY = 0; car.hop = 0; } C.reread(); };
     // (Escape Artist: how quick you are just now, on top of your handicap. top: your top speed, and pull: how hard you pull away)
     C.tagGo = (top = 1, pull = top) => { C.tagTop = top; C.tagPull = pull; C.hcK = (C.hcBase || 1) * top; };
+    // (Escape Artist: the escape artist's barrel roll. Over you go, to the left (-1) or the right, up to 5 m across if there's room. In a plane it's a roll in the air. Someone else's: drawn rolling)
+    C.sawRoll = (id, side) => { dodges.set(id, { t0: rexMs(), side: side < 0 ? -1 : 1 }); };
+    C.tagRoll = side => { side = side < 0 ? -1 : 1; if (veh === "car" && car && !car.dodge) { let d = 0; if (!car.trick && !car.flip) for (let q = 0.5; q <= DODGE_M; q += 0.5) { const x = car.x - Math.cos(car.h) * side * q, z = car.z + Math.sin(car.h) * side * q; if (!inside(x, z) || !fits(CAR, x, z, car.h)) break; d = q; }
+        if (auto) autoEnd(); car.dodge = { side, dist: d, sm: 0, t0: rexMs() }; dodges.set("", { t0: rexMs(), side }); } else if (veh === "plane" && plane && plane.air && !plane.flip) { plane.ap = null; plane.trick = { t: 0, rolls: 1, len: 0.9 }; } snd.whoosh(); snd.boing?.(); return true; };
+    C.nudge = (dx, dz) => { if (veh === "plane" && plane) { plane.x = bsClamp(plane.x + dx, F.lim[0], F.lim[1]); plane.z = bsClamp(plane.z + dz, F.lim[2], F.lim[3]); } };
     // (Escape Artist: someone's caught. Whatever you're in spins once a second for as long as you're held: a car on the spot, a plane or a helicopter that's up rolling right over as it flies on. hard: it was you, with a
     // bang. No time at all: you've got it after all, so stop)
     C.knock = (ms, hard = true) => { const n = performance.now(), turns = Math.max(1, Math.round(ms / 1000)); if (!ms) { if (C.rSpin) { C.rSpin = null; if (car) car.spinY = 0; } if (plane?.trick?.len) { plane.trick = null; plane.roll = 0; } return; }
