@@ -12,3 +12,20 @@
 13:34:44.508    TAKEN {"h":"again","mode":"native","where":"again","x":20,"name":"resting","start":[true,true],"taken":["look","move"],"at":884,"touch":0,"saw":0,"end":[null,59],"gone":false,"err":null}
 13:36:15.809    TAKEN {"h":"again","mode":"native","where":"again","x":20,"name":"sliding sideways","start":[true,true],"taken":["look","move"],"at":1020,"touch":1,"saw":0,"end":[null,205],"gone":false,"err":null}
 13:37:52.245    TAKEN {"h":"again","mode":"native","where":"again","x":20,"name":"sliding up","start":[true,true],"taken":["look","move"],"at":1019,"touch":1,"saw":0,"end":[null,199],"gone":false,"err":null}
+13:39:32.206    TAKEN {"h":"again","mode":"native","where":"again","x":20,"name":"swiping up 60","start":[true,true],"taken":["move","look"],"at":1009,"touch":1,"saw":0,"end":[null,138],"gone":false,"err":null}
+13:39:37.862 
+again-iphone-app-without-it: both thumbs held for 9 s, a hand on the bar 8 times in that (which touch of the hand took the thumbs, and when; . all 8 and never)
+| hand | x 201 | x 382 | x 20 |
+|---|---|---|---|
+| resting | X touch 1, 1209 ms | X touch 1, 1062 ms | X touch 0, 884 ms |
+| sliding sideways | X touch 1, 1016 ms | X touch 1, 1039 ms | X touch 1, 1020 ms |
+| sliding up | X touch 1, 1002 ms | X touch 1, 1029 ms | X touch 1, 1019 ms |
+| swiping up 60 | X touch 1, 1343 ms | X touch 1, 941 ms | X touch 1, 1009 ms |
+
+again-iphone-app-without-it: both thumbs held for 9 s, a hand on the bar 8 times in that (which touch of the hand took the thumbs, and when; . all 8 and never)
+| hand | x 201 | x 382 | x 20 |
+|---|---|---|---|
+| resting | X touch 1, 1209 ms | X touch 1, 1062 ms | X touch 0, 884 ms |
+| sliding sideways | X touch 1, 1016 ms | X touch 1, 1039 ms | X touch 1, 1020 ms |
+| sliding up | X touch 1, 1002 ms | X touch 1, 1029 ms | X touch 1, 1019 ms |
+| swiping up 60 | X touch 1, 1343 ms | X touch 1, 941 ms | X touch 1, 1009 ms |
