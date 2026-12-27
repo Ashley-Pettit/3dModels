@@ -17,8 +17,8 @@ export const LEGS = [-1, 1].flatMap(x => [-2.95, 0, 2.95].map(b => [x * 1.47, b]
 // ---- the volunteers: where, which way they face (a, b), how tall, and what they have on. `arms`: down, table (hands on it), grill (one hand on the hotplate's edge), hold (something in both). `move`: which arm of theirs moves
 const POLO = 0x1d4fb4, SKIN = [0xd9a587, 0xe2b596, 0xcf9a78, 0xdcab8c], GREY = 0xb9b6b0, WHITE = 0xe6e4df, SILVER = 0x8f8c88;
 export const CREW = [
-  { a: -.12, b: 1.4, face: [.12, -1], tall: 1.79, skin: 0, hair: "thin", tint: SILVER, legs: 0x26272b, arms: "grill", move: "tongs" },
-  { a: .82, b: 1.45, face: [-.2, -1], tall: 1.66, skin: 1, hair: "curls", tint: GREY, legs: 0x2b2c31, arms: "grill", move: "turner" },
+  { a: -.12, b: 1.2, face: [.12, -1], tall: 1.79, skin: 0, hair: "thin", tint: SILVER, legs: 0x26272b, arms: "grill", move: "tongs" },
+  { a: .82, b: 1.22, face: [-.2, -1], tall: 1.66, skin: 1, hair: "curls", tint: GREY, legs: 0x2b2c31, arms: "grill", move: "turner" },
   { a: .3, b: 2.02, face: [-.1, 1], tall: 1.74, skin: 2, cap: true, tint: GREY, legs: 0x3a3540, arms: "table", wide: 1.06 },
   { a: -1.2, b: 2.1, face: [.05, 1], tall: 1.71, skin: 3, hair: "short", tint: WHITE, legs: 0x1f2024, arms: "table" },
   { a: -2.35, b: 3.7, face: [.55, .85], tall: 1.76, skin: 0, cap: true, tint: WHITE, legs: 0x3f5f8c, arms: "down", move: "wave" },
