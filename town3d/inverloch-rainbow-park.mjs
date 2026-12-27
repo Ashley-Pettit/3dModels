@@ -1,5 +1,5 @@
 // Rainbow Park and the foreshore path past it: the playground on its bark, the green barbecue shelter, the barbecue, seats, tables, bins, drinking fountain and coloured fence, the
-// information shelter by the beach track, the big gums and cypresses, and the two blue fitness stops (one by the stone pavilion in the Glade, one down towards Ramsey Boulevard's houses).
+// big gums and cypresses, and the two blue fitness stops (one by the stone pavilion in the Glade, one down towards Ramsey Boulevard's houses).
 // From photos Rod took on 14 December 2026 (none of them is in here). Eleven were lined up with each other for where things stand, and an aerial picture for where the lot sits, so
 // the playground's pieces are right with one another to about half a metre and on the map to a metre or two. How many bars and rungs, and the park's scrub, are only like the real ones.
 //
@@ -17,7 +17,7 @@ export const play = (a, b) => [TOWER[0] + A[0] * a + N[0] * b, TOWER[1] + A[1] *
 export const BARK = [[-100.9, -202], [-95.2, -189.6], [-105.3, -183.2], [-113.6, -178.2], [-113.9, -176.8], [-122, -174.7], [-127.9, -177.7], [-117.2, -186.6], [-118.6, -188.5]];
 export const SWING = [[-100.8, -195.9], [-103.7, -194.2]], NET = [-116.9, -183], BASKET = [-121.6, -178.35], RIDE = [-98, -191], SPRING = [-113.2, -180.6];
 export const PODS = [[-109.4, -190.7], [-110, -190.2], [-110.5, -189.6], [-111.6, -186.4], [-112.2, -186], [-112.8, -185.8], [-113.3, -185.5]];
-export const BBQ = [-123.3, -171.9], TAP = [-119.4, -173.3], INFO = [-99.9, -160.4], TABLES = [[-127.6, -164.8, .55], [-119.2, -168.3, .35], [-94.6, -166.6, -.55], [-117.6, -163.2, .4]];
+export const BBQ = [-123.3, -171.9], TAP = [-119.4, -173.3], TABLES = [[-127.6, -164.8, .55], [-119.2, -168.3, .35], [-117.6, -163.2, .4]];
 export const SEATS = [[-95.9, -200.9, 1.9], [-120.9, -188.2, -1.35], [-116.4, -172.7, -.25]], BINS = [[-93.4, -197.3, -.57, 0xb23a35, 0xb23a35], [-122.9, -163.9, .4, 0xb23a35, 0xd9b429]];
 export const GUMS = [[-111.4, -200.6], [-115.7, -199]], PINES = [[-112.6, -171.5, 13, 4.6], [-109.8, -167.2, 11, 5.4], [-111, -161.2, 11.5, 5.2], [-117.6, -158.6, 12.5, 5.8]];
 export const FENCE = [[-144.7, -175.9], [-123.4, -207.9]];
@@ -48,7 +48,6 @@ export const art = {
   glade: [1.25, 1.75, 70, (g, w, h, { box, text }) => { box("#1f3144", 0, 0, w, h); box("#b9c7cc", 0, 0, w, h * .13); g.fillStyle = "#5fa3b4"; g.beginPath(); g.moveTo(0, h * .13); g.quadraticCurveTo(w * .4, h * .06, w, h * .17); g.lineTo(w, h * .2); g.lineTo(0, h * .2); g.fill(); text("Inverloch Glade", w * .1, h * .32, h * .06, w * .8, "#d8dcdc", { align: "left" }); text("The Esplanade, Inverloch", w * .1, h * .41, h * .036, w * .8, "#b9c0c2", { align: "left" }); for (let i = 0; i < 4; i++) box("#8d989d", w * .1, h * (.5 + i * .045), w * (i === 3 ? .3 : .78), h * .014); g.fillStyle = "#c9a13a"; g.beginPath(); g.arc(w * .74, h * .83, w * .1, 0, 6.3); g.fill(); }, false, 1],
   slip: [.62, .62, 70, (g, w, h, { text }) => { g.translate(w / 2, h / 2); g.rotate(Math.PI / 4); g.fillStyle = "#24241f"; g.fillRect(-w * .35, -h * .35, w * .7, h * .7); g.fillStyle = "#d08a22"; g.fillRect(-w * .325, -h * .325, w * .65, h * .65); g.rotate(-Math.PI / 4); text("STEPS", 0, 0, h * .17, w * .56, "#24241f", { weight: 900 }); }, true, 1],
   heart: poster(["HEART CHECK", "FITNESS"], 3, "#1f2c42"), series: poster(["FITNESS TRAIL", "SERIES 2"], 3),
-  maps: [.8, 1.1, 60, (g, w, h, { box }) => { box("#b9bdb8", 0, 0, w, h); box("#4a6f86", w * .06, h * .05, w * .88, h * .2); box("#6b8b58", w * .06, h * .3, w * .42, h * .3); for (let i = 0; i < 5; i++) box("#7c8280", w * .54, h * (.32 + i * .06), w * .38, h * .02); box("#a58c5f", w * .06, h * .66, w * .88, h * .28); }, false, 1],
 };
 
 export function build(K) {
@@ -58,7 +57,7 @@ export function build(K) {
   // ==== the ground: bark in its timber edge, slabs, the paving under the pergola, the green mat along the front of the shelter, its garden beds
   K.lay("bark", BARK); K.edge([...BARK, BARK[0]], .15, .13, TIMBER);
   const slab = (x, z, turn, w, d) => { const c = Math.cos(turn), s = Math.sin(turn), p = (a, b) => [x + a * c - b * s, z + a * s + b * c]; K.lay(SLAB, [p(-w, -d), p(w, -d), p(w, d), p(-w, d)]); };
-  for (const [x, z, t] of SEATS) slab(x, z, t, 1.15, .7); for (const [x, z, t] of TABLES) slab(x, z, t, 1.5, 1.45); for (const [x, z, t] of BINS) slab(x, z, t, .9, .55); slab(...BBQ, 0, 2.1, 1.35); slab(...TAP, .3, .8, .7); slab(...INFO, .5, 1.6, 1.6);
+  for (const [x, z, t] of SEATS) slab(x, z, t, 1.15, .7); for (const [x, z, t] of TABLES) slab(x, z, t, 1.5, 1.45); for (const [x, z, t] of BINS) slab(x, z, t, .9, .55); slab(...BBQ, 0, 2.1, 1.35); slab(...TAP, .3, .8, .7);
   K.lay("bed", box4(5.15, 7.2, -2.6, 7.1)); K.lay("bed", box4(1.35, 5.2, 5.5, 7.1)); K.lay("bed", box4(-7.2, -5.15, -2.6, 7.1)); K.lay("bed", box4(-5.2, -1.35, 5.5, 7.1));
   K.lay({ paver: 0x7d4c43 }, box4(-5.1, 5.1, -2.2, OUT)); K.lay({ paver: 0x7d4c43 }, box4(-1.3, 1.3, OUT, 7.15)); K.lay(0x4b6a49, box4(-6.4, 4.6, 7.15, 9.3));
   K.lay("concrete", [at(6.55, 3.05), at(8.1, 3.6), at(7.6, 6.9), at(7.2, 7.1), at(7.2, 4.6)]); K.lay("concrete", [at(7.6, 6.9), at(7.2, 8), at(5.9, 9.3), at(4.6, 9.3), at(4.6, 7.15), at(7.2, 7.1)]);
@@ -122,15 +121,10 @@ export function build(K) {
   { const [x, z] = BBQ, g = ground(x, z), F = K.on([x - 1.2, z - .52], [x + 1.2, z - .52], g); K.box(BBQ, [1, 0], 2.4, .88, 1.04, g - .05, 0x79858d); K.box(BBQ, [1, 0], 2.5, .06, 1.14, g + .83, 0xa9b0b2); for (const s of [-.6, .6]) K.box([x + s, z], [1, 0], .8, .04, .6, g + .89, 0xc3c7c7); K.wallIn([[x - 1.25, z - .57], [x + 1.25, z - .57], [x + 1.25, z + .57], [x - 1.25, z + .57]]);
     const B = K.on([x + 1.2, z - .52], [x - 1.2, z - .52], g); B.flat(0x9aa2a4, .18, .85, .12, .62, .02); B.flat(0xc9ccc8, .32, .72, .3, .5, .035); }
   { const g = ground(...TAP), u = [.955, .295]; K.box(TAP, u, .3, 1.35, .16, g - .05, 0xb9bfc0); const F = K.on([TAP[0] - u[0] * .15 + .02, TAP[1] - u[1] * .15], [TAP[0] + u[0] * .15, TAP[1] + u[1] * .15], g); F.flat(0x2f6fb4, .03, .27, .3, .62, .1); F.flat(0x27425c, .03, .27, .9, 1.24, .1); K.box([TAP[0] - u[0] * .3, TAP[1] - u[1] * .3], u, .34, .06, .3, g + .82, STEEL); K.post(...TAP, .2); }
-  for (const [x, z, t] of SEATS) K.seat(x, z, t, { hex: 0xb79a6d, l: 1.7, leg: 0x2f3634 }); TABLES.forEach(([x, z, t], i) => K.picnic(x, z, t, i ? 0x4e4238 : 0x9c8a78, 1.95));
+  for (const [x, z, t] of SEATS) K.seat(x, z, t, { hex: 0xb79a6d, l: 1.7, leg: 0x2f3634 }); TABLES.forEach(([x, z, t], i) => { K.picnic(x, z, t, i ? 0x4e4238 : 0x9c8a78, 1.95); if (i === 1) for (let k = 0; k < 4; k++) K.rnd(); });  // (one more stood out east on the bark till Rod said, 27 December 2026: its numbers are still drawn, or everything after it would look different)
   for (const [x, z, t, l, m] of BINS) { const u = [Math.cos(t), Math.sin(t)]; K.wheelie(x - u[0] * .42, z - u[1] * .42, t, l, 0x2b4034); K.wheelie(x + u[0] * .42, z + u[1] * .42, t, m, 0x2b4034); K.pole(x, z, ground(x, z) - .1, ground(x, z) + 1.15, .035, STEEL); K.post(x, z, .75); }
   { const c = at(-2.1, 9.95), w = 2.55, d = .78, F = K.on(at(-2.1 - w / 2, 9.95 + d / 2), at(-2.1 + w / 2, 9.95 + d / 2), ground(...c)), R = K.on(at(-2.1 + w / 2, 9.95 - d / 2), at(-2.1 - w / 2, 9.95 - d / 2), ground(...c)); F.box(0, w, -d, 0, -.1, 1.28, 0x8a8f8f); for (const Q of [F, R]) ["recycling", "organics", "landfill"].forEach((n, i) => Q.pic(n, .05 + i * .835, .83 + i * .835, .12, 1.2, .015)); for (let i = 0; i < 3; i++) { F.box(.04 + i * .84, .82 + i * .84, -d - .05, .05, 1.5, 1.54, STEEL); for (const u of [.07, .77]) F.box(u + i * .84, u + .03 + i * .84, -d / 2 - .02, -d / 2 + .02, 1.28, 1.5, STEEL); } K.wallIn(four(line(at(-2.1 - w / 2, 9.95), at(-2.1 + w / 2, 9.95)), 0, w, -d / 2, d / 2)); }
   { const [x, z] = at(3.3, 6.75), t = Math.atan2(U[1], U[0]); K.wheelie(x - U[0] * .45, z - U[1] * .45, t, 0xb23a35, 0x2b4034); K.wheelie(x + U[0] * .45, z + U[1] * .45, t, 0xd9b429, 0x2b4034); K.pole(x, z, ground(x, z) - .1, ground(x, z) + 1.15, .035, STEEL); K.post(x, z, .7); }
-
-  // ==== the information shelter: four posts, a pyramid of green iron, a stand of maps in the middle
-  { const [x, z] = INFO, t = .5, c = Math.cos(t), s = Math.sin(t), p = (a, b) => [x + a * c - b * s, z + a * s + b * c], g = Math.max(...[[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4]].map(q => ground(...p(...q)))), e = [[-1.75, -1.75], [1.75, -1.75], [1.75, 1.75], [-1.75, 1.75]].map(q => up(p(...q), g + 2.3)), top = [x, g + 3.12, z]; for (const q of [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4]]) { const o = p(...q); K.pole(...o, ground(...o) - .1, g + 2.3, .07, 0x7f7a66); K.post(...o, .1); }
-    for (let i = 0; i < 4; i++) { const a = e[i], b = e[(i + 1) % 4], d = [b[0] - a[0], b[2] - a[2]], l = Math.hypot(...d); K.tri(solid, a, b, top, rgb(0x8c9a87, i % 2 ? .86 : 1)); K.quad(solid, [a[0], a[1] - .16, a[2]], [b[0], b[1] - .16, b[2]], b, a, rgb(0x5f6f5c)); } for (const f of [[0, 1, 2], [0, 2, 3]]) K.roofed(...f.map(i => [e[i][0], e[i][1] - .16, e[i][2]]), 0x6b7365);
-    for (const [a, b] of [[p(-.5, -.3), p(.35, -.3)], [p(.45, .4), p(-.4, .4)]]) { const F = K.on(a, b, g); F.box(0, F.L, -.06, 0, .7, 1.85, 0x6f7a70); F.pic("maps", .04, F.L - .04, .74, 1.81, .015); K.pole(...a, g - .1, g + 1.9, .03, 0x5d665e); K.pole(...b, g - .1, g + 1.9, .03, 0x5d665e); } K.post(x, z, .6); }
 
   // ==== the fence along the road: blue posts, a colour to each panel
   { const Q = line(...FENCE), n = Math.round(Q.L / 2.45), s = Q.L / n; for (let i = 0; i <= n; i++) { const p = Q.at(s * i), g = ground(...p); K.box(p, Q.u, .075, 1.32, .075, g - .1, 0x25407f); if (i === n) break; const q = Q.at(s * (i + 1)), h = ground(...q), c = [[.8, .2, .13], [.95, .7, .16], [.16, .22, .42], [.95, .7, .16]][i % 4]; K.pic("pickets", up(p, g + .1), up(q, h + .1), up(q, h + 1.12), up(p, g + 1.12), c); } K.wallIn(four(Q, 0, Q.L, -.06, .06)); }

@@ -1272,7 +1272,7 @@ html.held .joke *{animation:none!important}
       <div id="recent"></div>
     </div>
   </div>
-  <a class="town" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><span class="pic"><i></i></span><span class="cap"><b>Moorooka in 3D</b><small>Walk or drive around town</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+  <a class="town" id="nav-3d" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><span class="pic"><i></i></span><span class="cap"><b>Moorooka Prime</b><small>Walk around Moorooka in 3D</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
   <div class="side-foot">
     <button class="promo" id="promo" hidden>Get the app</button>
     <button class="linkbtn" id="aboutBtn">About</button>
@@ -1768,7 +1768,7 @@ function renderBento(){
   const count = c => BIZ.filter(b=>b.c===c).length, evs = evNext(), ev = evs.find(e => /\bbig\b/.test(e.tags)) || evs[0];
   const card = (attrs, cls, cb, ci, art, title, desc, stat) => `<button class="d-card ${cls}" style="--cb:${cb};--ci:${ci}" ${attrs}><span class="d-top">${art}${stat?`<span class="d-n">${stat}</span>`:""}</span><span><b>${title}</b><span class="d">${esc(desc)}</span></span></button>`, cream = "#FFF9EC", ink = "#1C1917";
   $("#bento").innerHTML = [
-    `<a class="d-feature" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><img src="${SHOPS[sky]}" data-sky="${sky}" alt="Moorooka in 3D: standing on the footpath by the Beaudesert Road shops, looking up the street" loading="lazy"><span class="d-go">${ico("cube",2)}Open</span><span class="d-cap"><b>Moorooka in 3D</b><span>Walk, drive or fly around the whole suburb</span></span></a>`,
+    `<a class="d-feature" href="EXPLORE_3D_URL" target="_blank" rel="noopener"><img src="${SHOPS[sky]}" data-sky="${sky}" alt="Moorooka Prime: standing on the footpath by the Beaudesert Road shops, looking up the street" loading="lazy"><span class="d-go">${ico("cube",2)}Open</span><span class="d-cap"><b>Moorooka Prime</b><span>Walk, drive or fly around the whole suburb in 3D</span></span></a>`,
     card(`data-page="local"`, "c-shop", "#E6DAC1", ink, ico("store",1.9,"ln"), "Local businesses", `${count("Food and drink")} places to eat, ${count("Hair and beauty")} for hair and beauty, and plenty more`, BIZ.length),
     card(`data-page="todo"`, "c-todo", "#46357C", cream, ev ? evTile(ev.left[0][0]) : ico("tree",1.9,"ln"), "Things to do", ev ? `Next: ${ev.title}, ${evDay(ev.left[0][0],{weekday:"long"})}` : n===total ? "You've ticked off the lot" : n ? `${n} ticked off. Next: ${next.title}` : `Start with: ${next.title}`, n ? `${n}/${total}` : ""),
     card(`data-page="community"`, "c-com", "#651B30", cream, ico("people",1.9,"ln"), "Community", "Your councillor, local groups and where to get help", ""),

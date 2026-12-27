@@ -1,4 +1,4 @@
-// Moorooka's playgrounds, ten of them, each laid out as it really is: Pegg's Park (Koala Road) and Alexander Park (Currey Avenue, with its Aussie Rules oval)
+// Moorooka's playgrounds, and four more parks' picnic shelters (at the end: Koala Park, Toohey Forest, Yeronga Memorial Park and Clifton Hill Peace Park). Ten playgrounds, each laid out as it really is: Pegg's Park (Koala Road) and Alexander Park (Currey Avenue, with its Aussie Rules oval)
 // first and in most detail, then the Lions picnic ground, Moorooka Playground Park, Moolabin, Tonks Street, Poinciana, Veterans, Feldt Street and Tennessee
 // Avenue (Ash, 24 December 2026: "Spin up lots of agents to assign work not done yet"). Muriel Avenue, Stimpson, John Bright Street and Evans Road are in the
 // skate park's file.
@@ -11,7 +11,8 @@
 
 // ======== what the model leaves out, because it's drawn here ========
 // the survey's boxes for the picnic shelters, a shade sail and the oval's three huts, by the middle of their corners
-const GONE = [[-485.48, -924.97], [-487.17, -934.45], [-177.62, 847.68], [-633.88, 592.8], [-193.1, -1072.9], [-877.25, 568.75], [-898.8, 583.9], [-233.65, 522.88], [-219.05, 523.05], [-198.18, 525.55]];
+const GONE = [[-485.48, -924.97], [-487.17, -934.45], [-177.62, 847.68], [-633.88, 592.8], [-193.1, -1072.9], [-877.25, 568.75], [-898.8, 583.9], [-233.65, 522.88], [-219.05, 523.05], [-198.18, 525.55],
+  [250.95, -462.53], [1466.88, 192.6], [1496.67, 183.32], [1568.13, 264.25], [1591.17, 271.45], [1598.78, 282.83], [1614.85, 267.25], [-306.48, -1491.05], [-312.6, -1478.35], [-295.45, -1484.47], [-300.05, -1550.38], [521, -1227.47]];
 export const gone = (x, z) => GONE.some(([a, b]) => Math.abs(a - x) < 0.6 && Math.abs(b - z) < 0.6);
 // the oval's white fence, a run at a time between its gates, clockwise from the clubhouse end
 const RAILS = [[[-236.9, 524.1], [-236.9, 520.1], [-249.1, 515.7]], [[-251.6, 514.9], [-260.4, 511.3]], [[-262.4, 510.5], [-270.1, 505.7]], [[-271.5, 503.8], [-278.2, 497.3], [-283, 490.6], [-287, 483.8], [-290.3, 477], [-292.9, 470.3], [-294.1, 464], [-294.3, 458], [-293.9, 453.6]],
@@ -59,7 +60,10 @@ const picture = ({ paint, FONT }) => paint(512, 512, q => { const g = q.g, W = "
   const N = "#23262b"; for (const [x, y] of [[98, 446], [98, 466], [98, 486], [106, 456], [106, 476], [106, 496], [204, 446], [204, 466], [204, 486], [196, 456], [196, 476], [196, 496]]) { g.strokeStyle = N; g.lineWidth = 2; g.strokeRect(x, y, 16, 9); } g.fillStyle = N; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 15px ${FONT}`; g.fillText("CORNER", 160, 418, 70); g.fillText("STORE", 160, 433, 60);
   for (const x of [246, 262, 278]) path([[x, 440], [x, 480]], 7, "#8a6a10"); g.fillStyle = N; g.beginPath(); g.arc(262, 460, 8, 0, TAU); g.fill(); box(292, 402, 28, 28, N); path([[292, 452], [304, 444], [318, 450], [316, 466], [298, 474], [292, 488], [306, 494]], 3.4, N);
   // Council's blue board of park rules (336..432 x 398..510): its heading in plain letters, the rules as lines
-  box(336, 398, 96, 112, "#2140a0"); g.fillStyle = W; g.font = `800 10px ${FONT}`; g.fillText("BRISBANE", 384, 409, 84); g.fillText("CITY COUNCIL", 384, 420, 84); for (let i = 0; i < 9; i++) box(344, 432 + i * 8, [80, 72, 78, 40, 52, 66, 48, 58, 70][i], 3.4, "rgba(255,255,255,0.8)"); }, 1);
+  box(336, 398, 96, 112, "#2140a0"); g.fillStyle = W; g.font = `800 10px ${FONT}`; g.fillText("BRISBANE", 384, 409, 84); g.fillText("CITY COUNCIL", 384, 420, 84); for (let i = 0; i < 9; i++) box(344, 432 + i * 8, [80, 72, 78, 40, 52, 66, 48, 58, 70][i], 3.4, "rgba(255,255,255,0.8)");
+  // Toohey Forest's notice board (440..512 x 398..452): a map of the tracks, a notice and a red one. And the word on the toilets (440..512 x 458..476)
+  box(440, 398, 72, 54, "#e9e4d2"); box(440, 398, 72, 11, "#2f5a41"); g.fillStyle = W; g.font = `800 7px ${FONT}`; g.fillText("TOOHEY FOREST", 476, 404, 66); box(444, 412, 44, 37, "#8fae74"); for (const P of [[[446, 440], [456, 430], [462, 434], [474, 420], [486, 416]], [[456, 430], [452, 415]], [[462, 434], [471, 446]]]) path(P, 1.3, "#8a5a32"); g.fillStyle = "#d3322a"; g.beginPath(); g.arc(462, 434, 2.4, 0, TAU); g.fill(); box(492, 412, 17, 15, "#f7f4ea"); for (let i = 0; i < 3; i++) box(494, 415 + i * 4, 13, 1.6, "#6b6f6a"); box(492, 431, 17, 18, "#c2402f"); for (let i = 0; i < 3; i++) box(494, 435 + i * 4, 13, 1.6, W);
+  box(440, 458, 72, 18, "#2140a0"); g.fillStyle = W; g.font = `800 12px ${FONT}`; g.fillText("TOILETS", 476, 467.5, 62); }, 1);
 
 function parts(K, kit, solids, floors) {
   const { line, shade, rgb } = kit, { at, G, gy, box, bar, tri, q4, up4, plain } = K, N = { P: [], N: [], C: [], U: [] };
@@ -79,6 +83,8 @@ function parts(K, kit, solids, floors) {
   const sheet = (R, cols) => { for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i + 1 < R[j].length; i++) up4(R[j][i], R[j][i + 1], R[j + 1][i + 1], R[j + 1][i], cols[i % cols.length]); };
   // somewhere low to step up onto, y high, beside the line from a to b
   const ledge = (a, b, o0, o1, y) => turn(...a, b[0] - a[0], b[1] - a[1], () => { const l = far(a, b); floors.push({ P: [flat(-0.08, o0), flat(l + 0.08, o0), flat(l + 0.08, o1), flat(-0.08, o1)], Y: () => y }); });
+  // the top of something flat, y high, to stand on
+  const stand = (x0, x1, o0, o1, y) => { floors.push({ P: [flat(x0, o0), flat(x1, o0), flat(x1, o1), flat(x0, o1)], Y: () => y }); };
   // a flat shape standing up (its corners as [x, y]), t thick, at o
   const panel = (P, o, c, t = 0.04) => { const E = ears(P), f = t / 2, V = (i, s) => at(P[i][0], P[i][1], o + s * f), d = rgb(shade(c, 0.88)), k = rgb(c), e = shade(c, 0.8), s = area(P) > 0 ? 1 : -1; for (const [a, b, q] of E) { tri(V(a, 1), V(b, 1), V(q, 1), k); if (t) tri(V(b, -1), V(a, -1), V(q, -1), d); } if (t) P.forEach((p, i) => { const j = (i + 1) % P.length; s > 0 ? q4(V(j, 1), V(i, 1), V(i, -1), V(j, -1), e) : q4(V(i, 1), V(j, 1), V(j, -1), V(i, -1), e); }); };
   // upright boards side by side between two points
@@ -133,6 +139,13 @@ function parts(K, kit, solids, floors) {
   // a picnic shelter in the middle of the page: w by d over its roof, its eaves up from the slab
   const shelter = (w, d, eave, rise, { roof, post, fascia = post, r = 0.07, over = 0.45, floor = "#b8b3a7", hip = true, ridge, end, ground = 0.1, back }) => { const Y = pad(rect(-w / 2 + ground, w / 2 - ground, -d / 2 + ground, d / 2 - ground), floor), a = w / 2 - over, b = d / 2 - over, g = Math.max(Y(a, b), Y(-a, b), Y(a, -b), Y(-a, -b)), y = g + eave; for (const x of [-a, a]) for (const o of [-b, b]) { box(x - r, x + r, Y(x, o) - 0.1, y + 0.05, o - r, o + r, post, "ut"); solid(x - r, x + r, o - r, o + r); }
     K.roof(-w / 2, w / 2, -d / 2, d / 2, y + 0.12, rise, [roof, shade(roof, 0.93)], { hip, ridge, step: 1.5, end: end || fascia }); box(-w / 2, w / 2, y, y + 0.12, d / 2 - 0.05, d / 2, fascia, "t"); box(-w / 2, w / 2, y, y + 0.12, -d / 2, -d / 2 + 0.05, fascia, "t"); if (hip) for (const x of [-w / 2 + 0.025, w / 2 - 0.025]) box(x - 0.025, x + 0.025, y, y + 0.12, -d / 2 + 0.05, d / 2 - 0.05, fascia, "tfb"); if (back) { box(-a, a, g + 0.1, y, -b - 0.03, -b + 0.03, back); solid(-a, a, -b - 0.1, -b + 0.1); } return { Y, g }; };
+  // a thin roof of any shape, its corners on the page and H(x, o) how high it is there: sheets of two shades side by side, an underside and an edge. And the posts it's on, from a slab (Y) up into it
+  const lid = (P, H, c, { under = "#74797c", edge = shade(c, 0.78), w = 0.8, t = 0.09 } = {}) => { const xs = P.map(p => p[0]), os = P.map(p => p[1]), x0 = Math.min(...xs), l = Math.max(...xs) - x0, o0 = Math.min(...os) - 1, o1 = Math.max(...os) + 1, n = Math.max(1, Math.round(l / w)), V = (p, d = 0) => at(p[0], H(...p) - d, p[1]);
+    for (let i = 0; i < n; i++) { const Q = clip(P, rect(x0 + l * i / n, x0 + l * (i + 1) / n, o0, o1)), c1 = i % 2 ? shade(c, 0.93) : c; if (Q.length > 2) for (const [i, j, k] of ears(Q)) up4(V(Q[i]), V(Q[j]), V(Q[k]), V(Q[k]), c1); }
+    for (const [i, j, k] of ears(P)) K.dn4(V(P[i], t), V(P[j], t), V(P[k], t), V(P[k], t), under); P.forEach((p, i) => { const q = P[(i + 1) % P.length]; q4(V(p, t), V(q, t), V(q), V(p), edge); }); };
+  const legs = (P, Y, H, r, c, t = 0.09) => { for (const [x, o] of P) { box(x - r, x + r, Y(x, o) - 0.1, H(x, o) - t + 0.03, o - r, o + r, c, "ut"); solid(x - r, x + r, o - r, o + r); } };
+  // a brolly: its pole, and n sides from y up to a point
+  const brolly = (x, o, h, r, rise, c, { n = 8, pole: p = "#c9cccb", under = shade(c, 0.72) } = {}) => { const g = G(x, o), y = g + h, V = i => at(x + Math.cos((i + 0.5) / n * TAU) * r, y, o + Math.sin((i + 0.5) / n * TAU) * r), tip = at(x, y + rise, o), low = at(x, y + rise - 0.05, o); pole(x, o, y + rise - 0.03, 0.03, p, 4, true, false); for (let i = 0; i < n; i++) { const a = V(i), b = V(i + 1); up4(a, b, tip, tip, i % 2 ? c : shade(c, 0.95)); K.dn4([a[0], a[1] - 0.02, a[2]], [b[0], b[1] - 0.02, b[2]], low, low, under); } };
   // a table with a bench each side, along x
   const table = (x, o, g, c, leg = "#3b3f42", w = 1.8) => { box(x - w / 2, x + w / 2, g + 0.7, g + 0.76, o - 0.38, o + 0.38, c); for (const s of [-1, 1]) { box(x - w / 2, x + w / 2, g + 0.41, g + 0.46, o + s * 0.72 - 0.14, o + s * 0.72 + 0.14, c); box(x + s * w * 0.3 - 0.04, x + s * w * 0.3 + 0.04, g - 0.05, g + 0.7, o - 0.25, o + 0.25, leg, "ut"); box(x + s * w * 0.3 - 0.03, x + s * w * 0.3 + 0.03, g + 0.33, g + 0.41, o - 0.8, o + 0.8, leg, "tu"); } solid(x - w / 2, x + w / 2, o - 0.85, o + 0.85); };
   // a seat with a back, along x, looking the way o runs (turn: -1, the other way)
@@ -148,7 +161,7 @@ function parts(K, kit, solids, floors) {
   const fence = (P, h, { every = 2.6, wire = true, c = "#15171a" } = {}) => { for (let i = 0; i + 1 < P.length; i++) { const n = Math.max(1, Math.round(far(P[i], P[i + 1]) / every)), V = k => { const p = mix(P[i], P[i + 1], k / n); return [p, G(...p)]; }; for (let k = 0; k <= n; k++) { const [p, g] = V(k); if (k < n || i + 2 === P.length) wire ? box(p[0] - 0.03, p[0] + 0.03, g - 0.15, g + h + 0.03, p[1] - 0.03, p[1] + 0.03, c, "u") : box(p[0] - 0.065, p[0] + 0.065, g - 0.15, g + h + 0.09, p[1] - 0.065, p[1] + 0.065, c, "u");
         if (k < n) { const [q, f] = V(k + 1); if (wire) pipe([[p[0], g + h, p[1]], [q[0], f + h, q[1]]], 0.026, c); const w = wire ? WIRE : PALE; cut(at(p[0], g + 0.03, p[1]), at(q[0], f + 0.03, q[1]), at(q[0], f + h, q[1]), at(p[0], g + h, p[1]), 0, 512, w[0] + 1, w[1] - 1, wire ? c : "#f3f2ec"); } } stop(P[i], P[i + 1]); } };
   const nets = () => { if (N.P.length) K.out.push({ positions: new Float32Array(N.P), normals: new Float32Array(N.N), colors: new Float32Array(N.C), uvs: new Float32Array(N.U), matrix: I, color: [1, 1, 1], map: picture(kit), opacity: 0.99, roughness: 0.9, doubleSide: true }); };
-  return { turn, flat, wall, solid, stop, base, pipe, rope, pole, mast, sheet, ledge, panel, boards, railing, cut, net, card, soft, patch, slab, pad, stripe, sail, twist, deck, tower, chute, swings, spring, shelter, table, seat, barbecue, tap, bin, log, logs, fence, nets };
+  return { turn, flat, wall, solid, stop, base, pipe, rope, pole, mast, sheet, ledge, panel, boards, railing, cut, net, card, soft, patch, slab, pad, stripe, stand, sail, twist, deck, tower, chute, swings, spring, shelter, lid, legs, brolly, table, seat, barbecue, tap, bin, log, logs, fence, nets };
 }
 
 const BLACK = "#1c1f22", BARK = ["#a98a68", "#a58664", "#ad8e6c", "#a28361"], CONCRETE = "#c4c0b4";
@@ -366,9 +379,94 @@ function tennessee(K, D) {
   D.turn(547.15, -1082.1, 0.82, -0.57, () => { const g = D.base(-1, 1, -0.1, 0.1); box(-1.05, 1.05, g + 0.26, g + 0.38, -0.13, 0.13, PALE); for (const x of [-0.8, 0.8]) box(x - 0.07, x + 0.07, g - 0.2, g + 0.26, -0.09, 0.09, PINE, "ut"); D.solid(-1.05, 1.05, -0.15, 0.15); });
 }
 
-const PLACES = [peggs, alexander, lions, nettleton, moolabin, tonks, poinciana, veterans, feldt, tennessee];
+// ======== Four more parks, where the model had only grey boxes for the shelters ========
+// Where each one is, and how high, is the survey's. What it looks like is from above (the satellite view, 2026), except Mayne Estate's dark roof and notice board, which are in Street View from Toohey
+// Road, September 2026. Nothing newer than 2024 shows the rest from the ground, and trees hide some of the roofs, so what's under them is plain on purpose, and so are the two green ones in Yeronga
+const WOOD = "#6b5747", STEEL = "#8b9296", TOP = "#8b8f90", LEG = "#5d6264", SLAB = "#b8b3a7";
+
+// ======== Koala Park, 114 Vendale Avenue: the rotunda, in the trees by the community garden ========
+function koala(K, D) {
+  D.turn(250.95, -462.52, -0.73, 0.683, () => { const q = D.shelter(6.4, 6, 2.55, 0.9, { roof: "#8f9292", post: WOOD, fascia: "#565b5c", hip: false, ridge: "x", over: 0.5, r: 0.08 }); for (const x of [-1.45, 1.45]) D.table(x, 0, q.g, TOP, LEG); });
+  D.tap(255.2, -460.1);
+}
+
+// ======== Toohey Forest: Mayne Estate's picnic ground, on Toohey Road, and the picnic area over the hill ========
+function toohey(K, D) {
+  const { box, q4, at } = K, inn = (P, w) => inset(P, w);
+  // Mayne Estate: the dark roof on thin steel posts, the notice board beside it, and the white roof with its barbecue
+  D.turn(1466.88, 192.6, 0.328, 0.944, () => { const P = rect(-2.45, 2.45, -1.95, 1.95), Y = D.pad(inn(P, 0.12), SLAB), g = Math.max(Y(2, 1.5), Y(-2, -1.5), Y(2, -1.5), Y(-2, 1.5)), H = (x, o) => g + 2.86 - o * 0.06; D.lid(P, H, "#474c55"); D.legs([[-2.05, -1.55], [2.05, -1.55], [2.05, 1.55], [-2.05, 1.55]], Y, H, 0.045, STEEL); D.table(0, 0, Y(0, 0), TOP, LEG); });
+  D.turn(1457, 205.7, 0.9, -0.4, () => { const q = D.shelter(3.2, 1.7, 2.1, 0.32, { roof: "#8b9590", post: WOOD, fascia: "#5a6a5f", hip: false, ridge: "x", over: 0.28, back: "#3c4a42" }), b = 0.57; D.card(-0.75, 0.75, q.g + 0.85, q.g + 1.95, -b + 0.045, 440, 512, 398, 452); });
+  D.turn(1496.67, 183.32, 0.196, 0.98, () => { const Y = D.pad([[-2.2, -1.85], [2.2, -1.85], [2.2, 2], [1.9, 4.5], [1, 6.8], [-0.9, 11.1], [-3.3, 10.8], [-2.3, 7.8], [-1.6, 5.7], [-2.05, 3.8], [-2.2, 1.95]], "#c9c2ba"), g = Math.max(Y(1.9, 1.5), Y(-1.9, -1.5), Y(1.9, -1.5), Y(-1.9, 1.5)), H = (x, o) => g + 2.78 - o * 0.06; D.lid(rect(-2.3, 2.3, -1.95, 1.95), H, "#dfe0e2"); D.legs([[-1.9, -1.55], [1.9, -1.55], [1.9, 1.55], [-1.9, 1.55]], Y, H, 0.05, "#d6d8d8"); D.table(0, 0, Y(0, 0), TOP, LEG); D.barbecue(0.75, 4.3, Y(0.75, 4.3)); });
+  D.tap(1504.4, 193.1);
+  // the picnic area: the grey roof beside the track, on its paving with the barbecue; the big pale one, a corner short of square; a small one; and the toilets
+  D.turn(1568.12, 264.25, 0.953, 0.302, () => { const Y = D.pad(rect(-2.1, 2.1, -2.05, 2.05), "#c6bdb4"), B = D.pad([[-5.1, -2.6], [-2.14, -2.6], [-2.14, 1.6], [-5.1, 1.2]], "#c6bdb4", { up: 0.07 }), g = Math.max(Y(1.8, 1.7), Y(-1.8, -1.7), Y(1.8, -1.7), Y(-1.8, 1.7)), H = (x, o) => g + 2.95 - o * 0.05; D.lid(rect(-2.15, 2.15, -2.12, 2.12), H, "#c3c5c3"); D.legs([[-1.75, -1.72], [1.75, -1.72], [1.75, 1.72], [-1.75, 1.72]], Y, H, 0.05, STEEL); D.table(0, 0, Y(0, 0), TOP, LEG, 2); D.barbecue(-3.9, -0.5, B(-3.9, -0.5)); });
+  D.turn(1591.6, 272.1, 0.894, 0.447, () => { const P = [[-3.7, -1.2], [-2.05, -1.2], [-2.05, -3.6], [3.7, -3.6], [3.7, 3.6], [-3.7, 3.6]], Q = [[-3.3, -0.8], [-1.65, -3.2], [1, -3.2], [3.3, -3.2], [3.3, 0], [3.3, 3.2], [0, 3.2], [-3.3, 3.2]], Y = D.pad(inn(P, 0.15), SLAB), g = Math.max(...Q.map(q => Y(...q))), H = (x, o) => g + 3.1 - o * 0.055; D.lid(P, H, "#cfd0c9"); D.legs(Q, Y, H, 0.06, STEEL); for (const [x, o] of [[1.2, -1.6], [1.8, 1.6], [-1.6, 1.6]]) D.table(x, o, Y(x, o), TOP, LEG); });
+  D.turn(1598.78, 282.83, 0.177, -0.984, () => { const P = rect(-1.98, 1.98, -1.52, 1.52), Q = [[-1.65, -1.2], [1.65, -1.2], [1.65, 1.2], [-1.65, 1.2]], Y = D.pad(inn(P, 0.12), SLAB), g = Math.max(...Q.map(q => Y(...q))), H = (x, o) => g + 2.85 - o * 0.05; D.lid(P, H, "#c9cac4"); D.legs(Q, Y, H, 0.05, STEEL); D.table(0, 0, Y(0, 0), TOP, LEG); });
+  D.turn(1614.85, 267.25, -0.991, 0.134, () => { const P = rect(-2.98, 2.98, -2.78, 2.78), a = 2.55, b = 2.35, Y = D.pad(rect(-2.8, 2.8, -2.6, 2.75), SLAB), g = Math.max(Y(a, b), Y(-a, b), Y(a, -b), Y(-a, -b)), H = (x, o) => g + 2.95 + o * 0.035; D.lid(P, H, "#bfc3c1");
+    box(-a, a, g - 0.3, g + 2.4, -b, b, "#cdc4b1", "u"); box(-a + 0.12, a - 0.12, g + 2.42, g + 2.8, -b + 0.12, b - 0.12, "#2f3436", "ut"); for (const x of [-a + 0.1, 0, a - 0.1]) for (const o of [-b + 0.1, b - 0.1]) box(x - 0.045, x + 0.045, g + 2.42, H(x, o) - 0.06, o - 0.045, o + 0.045, STEEL, "ut"); D.solid(-a, 0, -b, b); D.solid(0, a, -b, b);
+    for (const x of [-1.5, 1.5]) { box(x - 0.52, x + 0.52, g + 0.02, g + 2.12, b + 0.012, b + 0.045, "#8f9a92", "b"); box(x - 0.45, x + 0.45, g + 0.04, g + 2.05, b + 0.05, b + 0.075, "#41584c", "b"); box(x + 0.3, x + 0.36, g + 0.98, g + 1.12, b + 0.085, b + 0.12, "#c9cdce", "b"); } D.card(-0.62, 0.62, g + 1.95, g + 2.26, b + 0.03, 440, 512, 458, 476); });
+  D.tap(1600.1, 272.9);
+}
+
+// ======== Yeronga Memorial Park: the playground by the path from School Road, two shelters in the trees behind it, and the hut by the children's pool ========
+function yeronga(K, D) {
+  const { at, box, up4 } = K, RED = ["#a4564c", "#9d5147", "#ab5c51", "#a0544a"], BLUE = "#6f8fae", GREY = "#8b9094", GREEN = "#5d6f60";
+  D.soft([[-293, -1499.7], [-290, -1499.9], [-288.2, -1499.3], [-287, -1497.7], [-287.8, -1495.7], [-288.7, -1493.1], [-289.5, -1491.2], [-289.9, -1489.4], [-290.4, -1487.6], [-290.2, -1485.9], [-290.3, -1484.2], [-290.4, -1482.6], [-290, -1481.2], [-289.2, -1479.4], [-289.4, -1478.1], [-290.4, -1476.7], [-292.5, -1475.8], [-294.5, -1475.8], [-295.7, -1476.9], [-295.4, -1478.5], [-294.4, -1480.2], [-293.3, -1481.6], [-292.6, -1483.1], [-293.5, -1485], [-295.1, -1487.7], [-296.6, -1487.4], [-298.4, -1487.4], [-299.8, -1489.5], [-298.9, -1491.3], [-298.1, -1493.4], [-296.6, -1495.7], [-295, -1497.5]], RED, "#7c7264");
+  // the pale roof over the seats, the swings, a little tower with a slide, and something small on a spring: by their shapes and shadows from above
+  D.turn(-295.45, -1484.47, 0.506, 0.862, () => { const q = D.shelter(5.3, 4.9, 2.95, 1.45, { roof: "#ced0cf", post: STEEL, fascia: "#a9afb1", ground: 0.62, over: 0.85, r: 0.05 }); D.table(0, 0, q.g, TOP, LEG); });
+  D.turn(-291.55, -1495.55, 0.89, 0.456, () => D.swings(2.6, 2.3, 1.05, { c: BLUE, leg: "#4b5054", hang: [[-0.6, "flat"], [0.6, "baby"]] }));
+  D.turn(-292.45, -1489.1, 0.787, -0.617, () => { const g = D.base(-1.6, 2.6, -0.6, 0.6); D.tower(-0.55, 0.55, -0.55, 0.55, g, 1.2, 2.3, GREY); K.roof(-0.75, 0.75, -0.75, 0.75, g + 2.3, 0.7, [BLUE, "#6683a1"], { step: 3 }); D.boards([-0.5, -0.6], [0.5, -0.6], g + 1.25, g + 2, [BLUE, GREY]); D.boards([0.5, 0.6], [-0.5, 0.6], g + 1.25, g + 2, [GREY, BLUE]); D.chute([[0.55, g + 1.17, 0], [1.1, g + 0.86, 0], [1.9, g + 0.34, 0], [2.45, g + 0.22, 0]], 0.56, 0.2, "#c9ced2"); for (const o of [-0.28, 0.28]) D.pipe([[-1.25, g - 0.1, o], [-0.6, g + 1.2, o], [-0.6, g + 1.75, o]], 0.028, GREY); for (let i = 1; i < 5; i++) D.pipe([[-1.25 + i * 0.13, g - 0.1 + i * 0.26, -0.28], [-1.25 + i * 0.13, g - 0.1 + i * 0.26, 0.28]], 0.02, GREY); D.solid(-1.25, -0.55, -0.3, 0.3); });
+  D.turn(-292.7, -1479.55, 0.55, -0.835, () => { const g = D.base(0, 0, 0, 0); D.spring(0, 0, g, 0.36); box(-0.58, 0.58, g + 0.37, g + 0.44, -0.14, 0.14, BLUE); for (const x of [-0.24, 0.24]) { D.pipe([[x, g + 0.44, 0], [x, g + 0.76, 0]], 0.02, "#2b2f31"); D.pipe([[x, g + 0.76, -0.17], [x, g + 0.76, 0.17]], 0.02, "#2b2f31"); } });
+  // the two in the trees
+  D.turn(-306.48, -1491.05, 0.949, 0.316, () => { const q = D.shelter(4.1, 3.8, 2.5, 1.2, { roof: GREEN, post: WOOD, fascia: "#4a594d" }); D.table(0, 0, q.g, TOP, LEG); }); D.turn(-312.6, -1478.35, 0.972, 0.234, () => { const q = D.shelter(4.3, 4.2, 2.5, 1.25, { roof: GREEN, post: WOOD, fascia: "#4a594d" }); D.table(0, 0, q.g, TOP, LEG); });
+  // by the children's pool: a hut with a tan roof and a seat each side
+  D.turn(-300.05, -1550.38, 0.859, 0.511, () => { const q = D.shelter(4.9, 4.9, 2.6, 1.3, { roof: "#c0a295", post: "#d9d6cc", fascia: "#a68c80", over: 0.5 }); for (const s of [-1, 1]) { box(-1.4, 1.4, q.g + 0.42, q.g + 0.48, s * 1.35 - 0.2, s * 1.35 + 0.2, "#8d7355"); for (const x of [-1.1, 1.1]) box(x - 0.04, x + 0.04, q.g - 0.08, q.g + 0.42, s * 1.35 - 0.16, s * 1.35 + 0.16, LEG, "ut"); D.solid(-1.4, 1.4, s * 1.35 - 0.2, s * 1.35 + 0.2); } });
+  for (const p of [[-319.8, -1479.9], [-339, -1579.7], [-332, -1572.8]]) D.tap(...p);
+}
+
+// ======== Yeronga Park Pool, 55 School Road: the 50 m pool, the 25 m one, the children's, and their shade ========
+// All from above (the satellite view, 2026), and the long one measures 49.95 m. The ground can't be dug out, so the water's just over it and the concrete round it is a step up. You can paddle
+function pool(K, D) {
+  const { at, box, up4, q4, G } = K, CON = "#cdc4bc", EDGE = "#eceeec", LINE = "#2f7f98", BLUE = "#4d7bcb", WHITE = "#eef0ee";
+  // one pool, w long the way you swim and d wide, in n lanes, with concrete out to [x0, x1, o0, o1]. Gives back how high the concrete is
+  const water = (w, d, n, [x0, x1, o0, o1], c, ropes) => { let hi = -1e9; for (let i = 0; i <= 30; i++) for (let j = 0; j <= 24; j++) hi = Math.max(hi, G(x0 + (x1 - x0) * i / 30, o0 + (o1 - o0) * j / 24)); const y = hi + 0.2, s = hi + 0.07, e = 0.34, l = d / n, h = 0.12, Q = (a, b, p, q, k) => up4(at(a, s, p), at(b, s, p), at(b, s, q), at(a, s, q), k);
+    // (the concrete's in eight pieces with their corners in the same places, so there's no crack between them, and one skirt round the outside)
+    const X = [x0, -e, w + e, x1], O = [o0, -e, d + e, o1], R = [[x0, o0], [x1, o0], [x1, o1], [x0, o1]]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== 1 || j !== 1) up4(at(X[i], y, O[j]), at(X[i + 1], y, O[j]), at(X[i + 1], y, O[j + 1]), at(X[i], y, O[j + 1]), CON); R.forEach((p, i) => { const q = R[(i + 1) % 4]; q4(at(p[0], y - 0.8, p[1]), at(q[0], y - 0.8, q[1]), at(q[0], y, q[1]), at(p[0], y, p[1]), "#a69e97"); }); for (const [a, b, p, q] of [[x0, x1, o0, -e], [x0, x1, d + e, o1], [x0, -e, -e, d + e], [w + e, x1, -e, d + e]]) D.stand(a, b, p, q, y);
+    for (const [a, b, p, q] of [[-e, w + e, -e, 0], [-e, w + e, d, d + e], [-e, 0, 0, d], [w, w + e, 0, d]]) { box(a, b, y - 0.4, y + 0.02, p, q, EDGE, "u"); D.stand(a, b, p, q, y + 0.02); }
+    // (each lane's line is let in between two strips of water, so nothing's lying on anything)
+    for (let i = 0; i < n; i++) { const m = (i + 0.5) * l; Q(0, w, i * l, m - h, c); Q(0, w, m + h, (i + 1) * l, c); Q(0, 2, m - h, m + h, c); Q(w - 2, w, m - h, m + h, c); Q(2, w - 2, m - h, m + h, LINE); }
+    if (ropes) for (let i = 1; i < n; i++) for (const [a, b, k] of [[0.02, 5, "#3e6fbe"], [5, w - 5, WHITE], [w - 5, w - 0.02, "#3e6fbe"]]) box(a, b, s - 0.04, s + 0.06, i * l - 0.045, i * l + 0.045, k, "u"); return y; };
+  D.turn(-355.43, -1584.56, 0.7787, 0.6274, () => { const y = water(50, 18.04, 8, [-0.92, 54.6, -4.1, 21], "#93d6e8", true); for (let i = 0; i < 8; i++) { const o = (i + 0.5) * 18.04 / 8; box(-0.78, -0.3, y - 0.05, y + 0.5, o - 0.27, o + 0.27, WHITE, "u"); D.solid(-0.78, -0.3, o - 0.27, o + 0.27); }
+    // the loungers on the grass
+    for (let i = 0; i < 10; i++) { const x = 19.8 + i * 1.22, g = D.base(x, x + 0.6, 22.3, 24.2, 0); box(x, x + 0.6, g + 0.24, g + 0.3, 22.3, 23.7, WHITE); up4(at(x, g + 0.3, 23.7), at(x + 0.6, g + 0.3, 23.7), at(x + 0.6, g + 0.62, 24.25), at(x, g + 0.62, 24.25), WHITE); for (const o of [22.45, 23.55]) box(x + 0.04, x + 0.56, g - 0.05, g + 0.24, o - 0.03, o + 0.03, "#c5c9c8", "ut"); D.solid(x, x + 0.6, 22.3, 24.1); } });
+  // the 25 m pool, a boom across it, and the shade over the shallow end, held out over the water from five posts
+  D.turn(-328.69, -1621.43, 0.761, 0.649, () => { const y = water(24.6, 37.5, 15, [-4, 26.7, -1.1, 41.4], "#a3d8dc", false), s = y - 0.13; box(0.02, 24.58, s - 0.05, s + 0.1, 27.38, 27.62, "#d5dbd9", "u"); const H = (x, t) => y + 3.05 + t * 0.75 + Math.sin(Math.PI * t) * 0.35; D.sheet(Array.from({ length: 5 }, (_, j) => Array.from({ length: 7 }, (_, i) => { const x = 1.1 + 23.2 * i / 6, t = j / 4; return at(x, H(x, t), 37.8 - 7.7 * t); })), [BLUE, "#5583d2"]);
+    for (const x of [2.8, 7.4, 12.7, 18, 22.6]) { D.pole(x, 38.85, y + 3.05, 0.09, WHITE, 6); D.pipe([[x, y + 2.98, 38.85], [x, H(x, 0.3) - 0.12, 35.5], [x, H(x, 0.96) - 0.08, 30.4]], 0.05, WHITE); } });
+  // the children's pool: a pale floor with a bit of water over it, two sprays like toadstools, and the path round it
+  D.soft([[-313.4, -1548.8], [-311.8, -1550.1], [-309.1, -1551.3], [-305.9, -1549], [-303.4, -1546.7], [-302.1, -1543.9], [-302.4, -1541.5], [-304.8, -1539.3], [-306.8, -1537.7], [-308, -1535], [-309.4, -1532.6], [-311.3, -1530.7], [-312.1, -1528.8], [-314.5, -1527.3], [-317.5, -1528], [-319.8, -1530.3], [-319.2, -1533], [-316.6, -1535.8], [-314.4, -1538.4], [-314.1, -1540.2], [-315.5, -1541.4], [-316.6, -1543.3], [-315.5, -1546]], ["#e2dad0", "#ded5ca", "#e5ded5"], null, { up: 0.05 });
+  D.soft([[-312.6, -1547.7], [-311.3, -1549], [-309.1, -1550.1], [-306.4, -1548.1], [-304.5, -1546.1], [-303.4, -1543.6], [-303.7, -1542], [-305.9, -1540.4], [-308, -1538.8], [-309.2, -1535.9], [-310.6, -1533.6], [-312.5, -1531.7], [-313.2, -1529.9], [-314.9, -1528.5], [-316.9, -1529.2], [-318.6, -1530.9], [-318.1, -1532.8], [-315.6, -1535.5], [-313.2, -1538.5], [-312.8, -1540.4], [-314.2, -1541.7], [-315.4, -1543.4], [-314.2, -1545.5]], ["#d3ddcf", "#cddacd", "#d8e0d3"], EDGE, { up: 0.12, w: 0.2 });
+  D.patch([[-311.8, -1547.2], [-309, -1549], [-306, -1546.6], [-304.4, -1543.5], [-306.6, -1541.2], [-309.6, -1540.4], [-312.6, -1542.8]], "#b3dedd"); D.patch([[-316.9, -1532], [-315, -1529.7], [-313.6, -1531.2], [-312, -1534], [-311, -1536.6], [-313.4, -1536.6]], "#b3dedd");
+  for (const [x, z] of [[-311.8, -1543.6], [-315.8, -1531.9]]) D.brolly(x, z, 1.75, 0.6, 0.35, "#9cc3a3", { pole: "#8fb39a" });
+  // the sails, the brollies outside the cafe, and the one on its own by the big sail
+  const P = (x, z, h) => { D.mast(x, z, G(x, z) + h + 0.1, 0.08, "#b9bfc1"); return [x, G(x, z) + h, z]; }; for (const [C, pull] of [[[[-320, -1582.5, 5.4], [-299.8, -1566.1, 3.7], [-307.5, -1556.2, 5.2], [-327.1, -1572.4, 3.7]], 0.16], [[[-316.9, -1543.1, 4.4], [-312.6, -1540, 3.4], [-319.4, -1531.2, 4.4], [-324, -1534.6, 3.4]], 0.14], [[[-298.7, -1530.9, 3.4], [-295.6, -1527.8, 4.3], [-299.9, -1522, 3.4], [-303.4, -1525.1, 4.3]], 0.12]]) D.twist(C.map(q => P(...q)), BLUE, { pull });
+  for (const [x, z, r, c] of [[-329.5, -1535, 1.5, WHITE], [-329.8, -1531.6, 1.5, WHITE], [-331.1, -1528.2, 1.5, WHITE], [-310.5, -1553.1, 0.9, WHITE], [-315.6, -1547.6, 1.1, "#8fb4e6"], [-322.1, -1540, 1.1, "#8fb4e6"]]) D.brolly(x, z, 2.25, r, r * 0.32, c);
+}
+
+// ======== Clifton Hill Peace Park, between Marjorie Street and Eric Crescent: the six-sided hut and the two sails ========
+// (Nothing recent shows what's under the sails, so the tower and the swings are stand-ins, as at Veterans Park)
+function peace(K, D) {
+  const { G } = K, c = [521, -1227.47], R = (r, i) => [c[0] + Math.cos(i * TAU / 6) * r, c[1] + Math.sin(i * TAU / 6) * r], N = [0, 1, 2, 3, 4, 5], Y = D.slab(N.map(i => R(3.05, i)), "#c8b5a4"), g = Math.max(...N.map(i => Y(...R(2.7, i)))), e = g + 2.45, tip = [c[0], e + 1.5, c[1]], TILE = ["#cb7a62", "#c06d57", "#b5604d", "#b9654f", "#c57259", "#d08069"], GREY = "#8b9094";
+  N.forEach(i => { const a = R(3.3, i), b = R(3.3, i + 1), p = R(2.7, i); K.up4([a[0], e, a[1]], [b[0], e, b[1]], tip, tip, TILE[i]); K.dn4([a[0], e - 0.1, a[1]], [b[0], e - 0.1, b[1]], [tip[0], tip[1] - 0.12, tip[2]], [tip[0], tip[1] - 0.12, tip[2]], "#7d6a58"); K.q4([a[0], e - 0.15, a[1]], [b[0], e - 0.15, b[1]], [b[0], e + 0.01, b[1]], [a[0], e + 0.01, a[1]], "#8a4d3e"); D.pole(...p, e + 0.12, 0.075, WOOD, 6, true, false); });
+  D.turn(...c, 1, 0, () => D.table(0, 0, g, TOP, LEG, 2)); D.turn(516.9, -1230.2, 0.94, 0.34, () => { const y = D.pad(rect(-0.95, 0.95, -0.7, 0.8), CONCRETE); D.barbecue(0, 0, y(0, 0), "#c9c4b8"); }); D.tap(525.6, -1230.7);
+  // the sails, pale green and grey blue, over bark
+  D.soft([[517.4, -1217.4], [519.6, -1219], [522.5, -1217.8], [525.6, -1216.3], [528.6, -1214.1], [531.1, -1211], [530.3, -1208.1], [527.6, -1206], [524.6, -1206.5], [521.8, -1207.9], [519, -1210.2], [516.4, -1213.1]], BARK, "#8d8272");
+  const P = (x, z, h) => { D.mast(x, z, G(x, z) + h + 0.1, 0.075, GREY); return [x, G(x, z) + h, z]; }; D.twist([P(519.65, -1218.55, 4.7), P(525.1, -1215.9, 3.7), P(522.1, -1211.2, 4.7), P(516.75, -1213.5, 3.7)], "#bccf9b", { pull: 0.2 }); D.twist([P(525.75, -1215.1, 4.6), P(530.7, -1210.8, 3.6), P(527.35, -1206.55, 4.6), P(522.45, -1208.25, 3.6)], "#8d92aa", { pull: 0.2 });
+  D.turn(520.9, -1215, 0.5, 0.866, () => { const f = D.base(-1, 1, -1, 2.8); D.tower(-0.6, 0.6, -0.6, 0.6, f, 1.3, 2.4, GREY); D.boards([-0.6, -0.64], [0.6, -0.64], f + 1.35, f + 2.15, [GREY, "#a3a8ab"]); D.chute([[0, f + 1.27, 0.6], [0, f + 0.9, 1.3], [0, f + 0.35, 2.2], [0, f + 0.22, 2.8]], 0.6, 0.22, "#a3a8ab"); }); D.turn(526.7, -1210.9, 0.84, 0.54, () => D.swings(2.6, 2.3, 0.95, { c: GREY, hang: [[-0.6, "flat"], [0.6, "flat"]] }));
+}
+
+const PLACES = [peggs, alexander, lions, nettleton, moolabin, tonks, poinciana, veterans, feldt, tennessee, koala, toohey, yeronga, pool, peace];
 // where the ground's looked at, to see if a computer has changed it (below)
-const LOOK = [[595, -253], [481, -283], [493, -269], [559, -267], [-170, 532], [-218, 523], [-130, 485], [-288, 455], [-476, -925], [-177, 847], [-8, -688], [-637, 616], [-196, -1093], [-863, 598], [-877, 569], [587, 23], [547, -1082]];
+const LOOK = [[595, -253], [481, -283], [493, -269], [559, -267], [-170, 532], [-218, 523], [-130, 485], [-288, 455], [-476, -925], [-177, 847], [-8, -688], [-637, 616], [-196, -1093], [-863, 598], [-877, 569], [587, 23], [547, -1082], [251, -462], [1467, 193], [1494, 184], [1566, 263], [1591, 272], [1615, 267], [-291, -1490], [-309, -1485], [-300, -1550], [-340, -1562], [-332, -1598], [-309, -1545], [521, -1227], [524, -1212]];
 
 export function install(T, m, { kit }) {
   const W = kit.line([0, 0], [1, 0]); let H = null, seen = null, solids = [], floors = []; const probe = () => LOOK.map(([x, z]) => m.groundAt(x, z));

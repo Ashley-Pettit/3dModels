@@ -2,8 +2,8 @@
 const DATA = {
   businesses: [
     { id:"kingz", name:"Kingz Barbershop", cat:"Hair & beauty", art:"scissors", tag:"Barber, open 7 days",
-      blurb:"Hugely popular barber in Ranchhod Arcade. Walk-ins welcome, open 9am to 6pm every day. Men's cuts from about $50, kids from about $35.",
-      address:"Shop 3, Ranchhod Arcade, 197-201 Beaudesert Rd, Moorooka", web:"https://www.fresha.com/a/kingz-barbershop-moorooka-197-201-beaudesert-road-qr91r0xr" },
+      blurb:"Hugely popular barber on the main strip, next to Big Boss Pizzas. Walk-ins welcome, open 9am to 6pm every day. Men's cuts from about $50, kids from about $35.",
+      address:"180 Beaudesert Rd, Moorooka", web:"https://www.fresha.com/a/kingz-barbershop-moorooka-180-beaudesert-road-n3ut51jj" },
     { id:"moorookabarber", name:"Moorooka Barber Shop", cat:"Hair & beauty", art:"scissors", tag:"Barber",
       blurb:"Classic barber on the main strip for cuts, beard trims, head shaves and hot towel shaves. Also listed as The Moon Barber.",
       address:"125 Beaudesert Rd, Moorooka", phone:"0431572380" },
@@ -198,8 +198,8 @@ const DATA = {
       blurb:"Free festival of African, Pacific and First Nations music and food." },
     { id:"t-markets", title:"Sunday at Rocklea Markets", art:"bag", when:"Sunday mornings", where:"Rocklea (next suburb)",
       blurb:"Fresh produce and bargains just over the border." },
-    { id:"t-3d", title:"Explore Moorooka in 3D", art:"cube", when:"Any time", where:"Online, in your browser",
-      blurb:"Walk, drive or fly around a 3D model of Moorooka with the real shops signed, built from open map data.", web:"EXPLORE_3D_URL" },
+    { id:"t-3d", title:"Walk around Moorooka Prime", art:"cube", when:"Any time", where:"Online, in your browser",
+      blurb:"It's Moorooka in 3D. Find your own street, walk past the real shops, ride a motorbike or be a bin chicken.", web:"EXPLORE_3D_URL" },
     { id:"t-library", title:"Storytime or a quiet read", art:"book", when:"Tue-Sat", where:"Coopers Plains Library",
       blurb:"Kids sessions, English groups and free wifi." },
   ]

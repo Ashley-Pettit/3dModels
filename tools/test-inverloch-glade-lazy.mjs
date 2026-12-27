@@ -34,14 +34,14 @@ const setup = ({ fail = false } = {}) => {
   const BS = { town: T, B: { THREE: {} }, fly: { pos: { x: 0, y: 6, z: 0 } } };
   const layout = { install: model => calls.install.push(model), market: {} };
   const ctx = {
-    BS, exLoad: null, INV_GLADE_AT: [18.6, -178.55], INV_GLADE_NEAR: 250, URL, document: { baseURI: 'https://example.test/inverloch/explore/' },
+    BS, BS_PASSIVE: true, exLoad: null, INV_GLADE_AT: [18.6, -178.55], INV_GLADE_NEAR: 250, URL, document: { baseURI: 'https://example.test/inverloch/explore/' },
     performance: { now: () => now }, requestAnimationFrame: f => setImmediate(f),
     console: { warn: () => { calls.warn++; } },
     invCivicCollision: () => ({ grid: true }),
     invGladeMarketButton: () => { calls.button++; return { frame() {} }; },
   };
   const make = vm.runInNewContext(source + ';invGladeLoad', ctx);
-  const get = async () => { calls.get++; if (fail) throw new Error('offline'); return { loadGlade: async () => ({ kit: true }), installGlade: () => layout }; };
+  const get = async () => { calls.get++; if (fail) throw new Error('offline'); return { loadGlade: async () => ({ kit: true }), installGlade: (three, kit, grid, options) => { calls.small = options.small; return layout; } }; };
   const load = make(T, {}, { assets: 'town3d/' }, get);
   const at = (x, z, y = 6) => Object.assign(BS.fly.pos, { x, y, z });
   const tick = ms => { now += ms; load.near(); };
@@ -60,6 +60,7 @@ test('the Glade is fetched within 250 m of the Soundshell, once the loading scre
   w.at(-120, -320); w.tick(600); await w.settle();
   assert.equal(w.calls.get, 1, 'within 200 m');
   assert.equal(w.T.glade, w.layout);
+  assert.equal(w.calls.small, true, 'and told when it is on a phone, for the Lions\' stall');
   assert.deepEqual(w.calls.install, [w.T.pair.cur]);
   assert.equal(w.calls.removed, 1, 'the stand-in shelter goes');
   assert.equal(w.T.gladeShelter, null);
@@ -118,7 +119,7 @@ test('the Soundshell mesh unpacks to the same numbers as the old, slower way', a
   const unpack16 = (e, signed) => { const b = toBytes(e), v = new DataView(b.buffer);
     return signed ? Float32Array.from({ length: b.length / 2 }, (_, i) => v.getInt16(i * 2, true) * .002) : Uint16Array.from({ length: b.length / 2 }, (_, i) => v.getUint16(i * 2, true)); };
   const data = JSON.parse(text);
-  for (const name of ['shell', 'stone', 'timber']) data[name].forEach(({ positions, normals, indices, colors, ...material }, i) => {
+  for (const name of ['shell', 'stone']) data[name].forEach(({ positions, normals, indices, colors, ...material }, i) => {
     const got = kit[name][i];
     assert.deepEqual(Array.from(got.positions), Array.from(unpack16(positions, true)), `${name} ${i} positions`);
     assert.deepEqual(Array.from(got.indices), Array.from(unpack16(indices, false)), `${name} ${i} indices`);

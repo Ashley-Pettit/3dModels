@@ -13517,7 +13517,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=59", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=60", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -20838,7 +20838,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.644988127, lon: 145.705017801, r: 0.16 }); // 97–99 Lohr Avenue: remove the generated lawn shell 2650.
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
     if (inv) INV_ABW_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invABeckettWest)
-    if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
+    if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (along The Esplanade: see there)
     if (inv) clearPolygons.push({ latLon: INV_STAIRS_CLEAR, roads: true });  // (invGladeStairs)
     if (inv) INV_BUN_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invBunurongCentre)
     if (inv) clearLatLon.push({ lat: -38.6350227, lon: 145.7293339, r: .16 });  // the shed on the vacant land at 16 The Esplanade, house 6206 (Ash, 20 December 2026: it doesn't exist)
@@ -21051,7 +21051,7 @@ const handle = async (m, post) => {
     // footy on the oval and netball on the court, in the uniforms from Ash's pictures (Ash, 24 December 2026). 9 KB, and the town doesn't wait for it
     const playing = inv ? import(new URL("inverloch-players.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the footy and netball players could not be loaded", error); return null; }) : null;
     // the carnival's rides, turning (Rod's photos, 26 December 2026). Only while it's in town: after Australia Day there's nothing to add
-    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival's rides could not be loaded", error); return null; }) : null;
+    const riding = inv ? import(new URL("inverloch-carnival-rides.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the carnival's rides could not be loaded", error); return null; }) : null;
       // 29-35 Florida Avenue. Withdraw only source-checked procedural replacements.
       if (inv) clearLatLon.push({ lat: -38.64042541337, lon: 145.70962892778, r: .16 }); // Packed houses row 166.
       if (inv) clearLatLon.push({ lat: -38.64026776778, lon: 145.70964041253, r: .16 }); // Packed houses row 168.
@@ -21082,7 +21082,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=28" : "moorooka-shops.mjs?v=23", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=29" : "moorooka-shops.mjs?v=25", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21102,7 +21102,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-town-sound.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;  // (and the trains, the workshops, the crossings and the birds: Ash, 27 December 2026)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=2f6f0184", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=d512d176", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=d7b83253", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -21111,7 +21111,7 @@ const handle = async (m, post) => {
     // the wreck of the Amazon, between the tide marks off the surf beach (Ash, 27 December 2026: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button"). Her info button is with the landmarks
     const wrecking = inv ? import(new URL("inverloch-amazon.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the wreck of the Amazon could not be loaded", error); return null; }) : null;
     // the football and netball club rooms at the Recreation Reserve, in place of the model's own two-storey grey box (Ash, 23 December 2026: from his dad's photos)
-    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
+    const rooming = inv ? import(new URL("inverloch-club-rooms.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the club rooms could not be loaded", error); return null; }) : null;
     // the Lions Den across the oval from them, the same way (Ash, 23 December 2026)
     const denning = inv ? import(new URL("inverloch-lions-den.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Lions Den could not be loaded", error); return null; }) : null;
     // Eagles Nest, The Caves and Shack Bay, past the RACV resort (Ash, 23 December 2026: "it should cover a bit past eagles nest, rscv, and the caves and a
@@ -21126,7 +21126,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=12" : "moorooka-gps.mjs?v=9", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=12" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -21138,7 +21138,7 @@ const handle = async (m, post) => {
     // the top of A'Beckett Street, the same way: the fire station, both motels, the Warrawee Club, the food vans and Saltwater House (Ash, 23 December 2026)
     const topping = inv ? import(new URL("inverloch-abeckett-top.mjs?v=7", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the top of A'Beckett Street could not be loaded", error); return null; }) : null;
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
-    const williams = inv ? import(new URL("inverloch-williams.mjs?v=8", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
+    const williams = inv ? import(new URL("inverloch-williams.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
     const working = inv ? import(new URL("inverloch-estate.mjs?v=9", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
@@ -21146,20 +21146,24 @@ const handle = async (m, post) => {
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
     const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=8" : "../moorooka-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; }) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=59", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=65", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
     const chatting = inv ? import(new URL("inverloch-linda.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Linda can't be talked to", error); return null; }) : null;
     // the kangaroo, the dolphin and the gull you can be, and the gulls, koalas and wombats about town (Ash, 26 December 2026)
     // Moorooka's are an ibis and a brush turkey, and those, koalas and echidnas about (Ash, 27 December 2026). They use Inverloch's file as well
-    const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-animals.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the animals could not be loaded", error); return null; }) : null;
+    const roaming = exOff().has("animals") ? null : inv ? import(new URL("inverloch-animals.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the animals could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-animals.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the animals could not be loaded", error); return null; }) : null;
     // bin night: which of the bins out the front of the houses go out this week, from the council's calendar, and a card about it (Ash, 26 December 2026). The model asks as it's built
-    // Moorooka's go out to the kerb the night before, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs)
-    const binning = inv ? import(new URL("inverloch-bins.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
+    // Moorooka's are at the kerb all of the day before and all of the day, by Brisbane's own calendar, and tap one there too (moorooka-bins.mjs). Inverloch's the same since 27 December 2026
+    // (?bins=out or ?bins=emptied in the address: as they are the day before, or after 8 am on the day, whatever day it is)
+    const binShow = (/[?&]bins=(out|emptied)(?![\w-])/.exec(location.search) || [])[1] || "";
+    const binning = inv ? import(new URL("inverloch-bins.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the bin calendar could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-bins.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: the bin calendar could not be loaded", error); return null; }) : null;
     // what's on: a calendar on a post at each place with something coming up, and a card with the dates and times (Ash, 26 December 2026). In Sky view it's a layer
     // (Moorooka's are Hey Moorooka's events, on the same calendars)
     const eventing = inv ? import(new URL("inverloch-whats-on.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: what's on could not be loaded", error); return null; })
@@ -21175,8 +21179,9 @@ const handle = async (m, post) => {
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
       globalThis.anStandY = globalThis.anPeople = null;  // (until this town's own are in: below, and townWalkers)
-      globalThis.anBinOut = binsAsset?.out() || null;  // (which bins are out this week. Without it they all are)
-      globalThis.anBinNight = binsAsset?.night?.() || null;  // (Moorooka's: which are at the kerb. Without it none are)
+      globalThis.anBinOut = binsAsset?.out(new Date(), binShow) || null;  // (which bins are out, and with their lids back. Without it they all are out)
+      globalThis.anBinNight = binsAsset?.night?.(new Date(), binShow) || null;  // (Moorooka's: which are at the kerb. Without it none are)
+      globalThis.anBinDraw = binsAsset?.draw || null;  // (a bin's shape, for both)
       townVanDress = wildAsset?.dress || null;  // (the logo on the wildlife van, before any van's made: townVanParts)
       // (what the model leaves out because a piece draws it: any of them can say so. Asked as it's built, by place)
       const ownMoo = [stripAsset, ...(pieceAssets || [])].filter(Boolean), says = k => { const fs = ownMoo.map(a => a[k]).filter(f => typeof f === "function"); return fs.length ? (x, z) => fs.some(f => f(x, z)) : null; };
@@ -21424,9 +21429,9 @@ const handle = async (m, post) => {
             layout.install(T.pair.cur); T.reserveNetball = layout; return layout;
           } catch (error) { console.warn("Inverloch: reserve detail could not be placed", error); return null; } };
         if (inv && m.addParts) { const layout = placeReserve(reserveAsset); if (layout) mine.push(...layout.jumps); else reserveDetail?.then(placeReserve); }
-        if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
+        if (binsAsset && (m.insides || cfg.place === "moo")) try { T.bins = binsAsset.installBins(T, m, { root: $("bsFly") || box, fly: () => BS.fly, show: binShow }); } catch (e) { T.bins = null; console.warn("Town model: the bins' card could not be added", e); }
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
-        if (inv && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T) } }); } catch (error) { console.warn("Inverloch: the Inverloch Prime signs could not be added", error); } });
+        if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T) } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { T.carnival = asset.installRides(T, m, { small: matchMedia("(pointer: coarse)").matches, loading: () => !!exLoad }); } catch (error) { console.warn("Inverloch: the carnival's rides could not be added", error); } });
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
@@ -21866,7 +21871,6 @@ const handle = async (m, post) => {
         // (Logan's list starts with the whole city, which is only ever seen from the air, like the water.)
         if (inv && m.addParts) invCashinStreet109Upper(T, m, BS.B.THREE);
         if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
-        if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Lions shelter in the Glade
         if (inv && m.addParts) invGladeStairs(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
         if (inv && m.addParts) invBunurongCarPark(T, m, BS.B.THREE);  // its car park, as Street View shows it
@@ -23898,13 +23902,14 @@ const handle = async (m, post) => {
     "moorooka-community-centre.mjs?v=1",  // 40 Gainsborough Street: the hall, its wings and house, the front wall and both drives
     "moorooka-station.mjs?v=3",  // Moorooka Station, shut and being rebuilt: the site as it stands (September 2026)
     "moorooka-state-school.mjs?v=1",  // the State School from Sherley Street: the timber blocks, the brick ones, the fence and its gates
-    "moorooka-playgrounds.mjs?v=1",  // ten parks' playgrounds, and Alexander Park's oval
+    "moorooka-playgrounds.mjs?v=2",  // ten parks' playgrounds and Alexander Park's oval, and the picnic shelters in Koala Park, Toohey Forest, Yeronga and Peace Park
     "moorooka-st-brendans.mjs?v=2",  // St Brendan's on Hawtree Street: the church, the old timber house, the school's front and the brick wall
     "moorooka-clubhouse.mjs?v=1",  // The Clubhouse, 76 Koala Road, and its greens (walls from July and May 2024: nothing newer shows them)
     "moorooka-workshops.mjs?v=5",  // the workshops off Ipswich Road: Kensal, Evesham, Baldock, Lucy, Unwin and Dexter Streets
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=3",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
+    "moorooka-prime-signs.mjs?v=1",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
     "moorooka-luxworth.mjs?v=1",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -23924,7 +23929,7 @@ const handle = async (m, post) => {
       tenants: { lines: ["Ethiopian Village", "Culture Cuts Barber", "Mitchells Solicitors", "Amal Express"], c: ["#f4f1ea", "#2a2a2a"], x: 16.95, o: 0.8, w: 1.5 } },
     { kind: "strip", addr: "201 Beaudesert Road", a: [-97.6, -165.7], b: [-108.0, -182.3], n: [0.8474, -0.5309], kerb: 2.21, across: 13.21, eave: 50.6, wall: "#8f8678", awning: "#3a3a3a", arcadeRoof: 52.6,
       shops: [{ n: "Afro Restaurant", display: "dining", w: 6, c: ["#ffffff", "#1a1a1a"], stripe: ["#1f8a3b", "#f2c230", "#d42a2a"], what: "African restaurant", jump: true },
-        { n: "Rannchhod Arcade", sub: "Made in Africa \u00b7 Arhibu \u00b7 Eliza", w: 7, c: ["#141414", "#ffffff"], arcade: true, checks: true, rearTenant: "Made in Africa", what: "Arcade, with Made in Africa and Arhibu (Ethiopian) and Eliza (Eritrean) restaurants, the barbers K:B and Dufanda, Anina Dubai and Moorvale Pharmacy", jump: true }, { n: "David Stephensen Optometrist", display: "eyewear", w: 6.6, c: ["#efe9d6", "#2e5d46"], what: "Optometrist", jump: true }],
+        { n: "Ranchhod Arcade", sub: "Made in Africa \u00b7 Arhibu \u00b7 Eliza", w: 7, c: ["#141414", "#ffffff"], arcade: true, checks: true, rearTenant: "Made in Africa", what: "Arcade, with Made in Africa and Arhibu (Ethiopian) and Eliza (Eritrean) restaurants, the barbers K:B and Dufanda, Anina Dubai and Moorvale Pharmacy", jump: true }, { n: "David Stephensen Optometrist", display: "eyewear", w: 6.6, c: ["#efe9d6", "#2e5d46"], what: "Optometrist", jump: true }],
       tenants: { lines: ["Arhibu", "Eliza Eritrean", "Made in Africa", "Moorvale Pharmacy", "Fathia Hair Studio", "Sulafa Beauty", "Seamstress & Tailor", "Juba Express", "Dahabshiil", "K:B Barbershop", "Dufanda Barber"], c: ["#141414", "#ffffff"], x: 7.4, o: 0.75, y: 0.3, lh: 0.18, w: 1.5 } },
     { kind: "strip", addr: "204 Beaudesert Road", shadePanels: true, a: [-73.8, -173.8], b: [-60.9, -151.3], n: [-0.8675, 0.4974], kerb: 1.22, across: 13.42, eave: 51.5, wall: "#e9e7e2", awning: "#2b2b2b",
       // (upstairs from Baba Burger along: cream render, a round bay with three slot windows at its end, white canvas hoods over a row of
@@ -24925,7 +24930,7 @@ const handle = async (m, post) => {
     { at: [-92.6, -243.68], kind: 2, flat: true, wall: [228, 216, 192] },    // 180 (Big Boss Pizzas, Kingz): cream render, two storeys
     { at: [-75.41, -218.78], kind: 2, hip: true, noShop: true, wall: [234, 233, 228] },    // Rooka Acai's corner (Mayfield Road): off-white under a low hipped roof (noShop: its front is drawn in MOO_FRONTS, and the model's own red awning showed through the new one)
     { at: [-131.77, -177.47], kind: 2, flat: true, wall: [238, 236, 230] },  // 193 (Roo Kitchen): white, a curved verandah
-    { at: [-122.05, -162.03], kind: 2, noShop: true, flat: true, wall: [130, 118, 104], eave: 52.6, ridge: 52.8 },  // 201 (Rannchhod Arcade): brown-grey brick, two storeys (eave raised to two storeys, as in Street View)
+    { at: [-122.05, -162.03], kind: 2, noShop: true, flat: true, wall: [130, 118, 104], eave: 52.6, ridge: 52.8 },  // 201 (Ranchhod Arcade): brown-grey brick, two storeys (eave raised to two storeys, as in Street View)
     { at: [-115.58, -143.52], kind: 2, flat: true, wall: [232, 226, 210] },  // 205 (Dinder Giftware): cream
     { at: [-180.8, -489.8], wall: [236, 233, 224] },                         // 102 (Macro Tax): a white Queenslander
     { at: [-235.32, -517.58], wall: [169, 177, 185], roof: [62, 68, 76], noShop: true, shift: [-6.89, 1.24] },
@@ -26136,7 +26141,7 @@ const handle = async (m, post) => {
         : /grocer|supermarket|butcher|store|op shop|tobacco|gift|pharmacy|chemist|market|bottle|biltong/.test(t) || s.post ? "shop"
         : /restaurant|cafe|café|pizza|burger|kebab|takeaway|dim sim|bakery|bakeries|sushi|fish|kitchen|coffee|acai|injera|cakes|food/.test(t) ? "food"
         : /solicitor|lawyer|tax|accountant|bank|optometr|chiro|physio|dental|medical|doctor|office|real estate/.test(t) ? "office" : "plain"; };
-    // Rannchhod Arcade seen from the footpath. Project the passage into its existing shop canvas.
+    // Ranchhod Arcade seen from the footpath. Project the passage into its existing shop canvas.
     // The glazing rhythm, colours and apparent depth are inferred. The atrium and shops are inside the block.
     const arcadePassage = (g, left, right, Y, scale, shop) => {
       g.save();
@@ -26154,7 +26159,7 @@ const handle = async (m, post) => {
       };
       if (shop.mallPassage) {
         // Moorooka Mall, October 2024: white entrance piers, a dark straight passage and a chequered floor.
-        // Keep its back wall enclosed. The circular atrium belongs to Rannchhod Arcade.
+        // Keep its back wall enclosed. The circular atrium belongs to Ranchhod Arcade.
         g.fillStyle = "#332f2d"; g.fillRect(0, 0, 1, 1);
         face("#77766e", [[0,0],[1,0],project(1,0,4),project(0,0,4)]);
         for (let row = 0; row < 12; row++) for (let col = 0; col < 6; col++) {
@@ -26390,7 +26395,7 @@ const handle = async (m, post) => {
           for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? "#e8e6e0" : "#1b1b1b"; g.fillRect((x0 + 0.3 + i * (x1 - x0 - 0.6) / 12) * S, Y(0.28), (x1 - x0 - 0.6) / 12 * S, 0.28 * S); }
           g.fillStyle = "rgba(255,236,200,0.75)"; for (let lx = x0 + 0.8; lx < x1 - 0.5; lx += 1.1) R(lx - 0.15, lx + 0.15, 2.38, 2.44);  // lights down the arcade
           if (s.rearTenant) arcadePassage(g, x0 + 0.3, x1 - 0.3, Y, S, s);
-          if (s.checks) for (const px of [x0, x1 - 0.3]) for (let k = 0, yy = 0.3; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); } }  // (Rannchhod Arcade's black and white pillars)
+          if (s.checks) for (const px of [x0, x1 - 0.3]) for (let k = 0, yy = 0.3; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); } }  // (Ranchhod Arcade's black and white pillars)
         else { const kind = shopKind(s), dx = x0 + W * (s.post ? 0.5 : 0.62) - 0.5, free = (a, b) => b < dx - 0.08 || a > dx + 1.08;  // the door: 1 m wide
           g.fillStyle = { food: "#3a2e24", hair: "#2c3034", shop: "#2b3034", office: "#2c343b", wash: "#2e3438", plain: "#1f3340" }[kind]; R(x0, x1, 0.45, 2.5); R(dx, dx + 1, 0, 0.45);
           const lt = { food: "255,206,140", hair: "225,232,238", shop: "236,240,244", office: "205,215,225", wash: "220,232,240", plain: "160,200,220" }[kind];
@@ -27287,6 +27292,23 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Nest's front, square and off Rod's photos", "1A Williams Street. Its front runs square to its sides now, where it stood on an angle. There's a balcony at each end upstairs, behind the bands of timber. Downstairs it's set back in the middle, with a glass door across each corner, a step up with a rail, and a rack of clothes by Sunni Rae's, which is the right-hand shop. The other one's for lease", -39.1, -379.7, 1.411, 0.12],
+    ["The loading zone by the bakery", "Yellow lines along the kerb from the bakery's tables to the middle of The Nest, then the angle parking, with the kerb's own signs at each end. The kerb comes in a little further along to leave room to walk", -44.4, -386.2, 2.5, -0.22],
+    ["The carnival's printed banners, from Rod's photos", "Down the drive by the netball courts and behind the seats: pink and blue rays, the fair in black along the foot, the big yellow oval and FAMILY CARNIVAL in orange, on temporary fence with coloured feet. The operator's own logo is left off, so the oval says Inverloch. Look the other way from the courts for the second one", -207, -505.6, -0.85, 0.05],
+    ["The carnival's gravel drive, round the oval", "It was a narrow tan track over grass. Now it's dark gravel from the oval's edge to the netball pavilion, from the football club round to the scout hall, as the aerial photo has it", -232, -498, -1.11, 0],
+    ["Bins out for two days, then in", "They're at the kerb all of Tuesday and all of Wednesday, bin day, and from 8 am on the Wednesday the lids hang back, as the truck leaves them. The other five days there are none out. To see it any day, put ?bins=emptied on the end of Inverloch's address. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
+    ["The picnic table on the bark is gone", "One stood by itself in here, in the bark between the trees east of the playground. There isn't one: Rod's photo of this spot has only the bark, the rocks and the trees. The long table is over by the information shelter, where it really stands", -88.6, -171.9, 2.3, -0.12],
+    ["Inverloch Prime, on Google and on the links you share", "Tap Join a friend and send yourself a link. The card says Inverloch Prime now, over a picture taken from here, and goes to inverloch.prime3d.au. It used to say Coastline News over an old view from the air, and every copy of the town told Google that its real home was on GitHub. The short links, like inverloch.prime3d.au/dinosaur, say it too", -185.6, -348.4, -0.44, 0.03],
+    ["The Lions' stall on market day", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). From Rod's photos, where he took them: the long blue and white marquee, the club's barbecue trailer under it with sausages on, the sauces, the blue cloth, the cakes, and Father Christmas on his stake", -10.2, -187.9, -0.26, 0.02],
+    ["The Lions' volunteers", "Eight of them, in the club's blue shirts, once the Market Day button's been pressed. Two are cooking, and one out the front waves when you walk up. They're nobody in particular: no names, and no real faces", -13.2, -187.8, -0.45, 0],
+    ["The information shelter, where it really is", "It isn't in Rainbow Park, as Rod pointed out. It's 25 metres further south, on the grass between the shared path and the bush, by the track to the beach: four round posts, a pale green roof, the boards in the middle and a blue 27 on the corner post. The blue seat and the long picnic table are where they really stand too. The old photos on the boards are made up", -113.6, -139.4, -2.0, 0.03],
+    ["The sandy track through the bush to the beach", "From the shelter, under the branches and out by the sand. The bush stopped 15 metres short of here before, and now it comes right up to the shelter. Where the track goes once it's in the trees is a guess", -102.6, -138, -2.47, 0],
+    ["The Lions' barbecue shelter, from Rod's photos", "It had been drawn twice, one on top of the other, with a chimney it doesn't have. This is the real one: the long low iron roof on twelve posts, the boarded bay, the meter box, the light on its tall post, the green barbecue and both tables. The lawn comes up level with it", 71, -197.4, 1.81, 0],
+    ["The yacht club's corner, the hedge and the footpath", "A strip of bark ran round the bush here like a path. Now it's Rod's: the round green hedge right up to the shed, the long log with a stump behind it, two dead trees and the young ones on their stakes. The shed's roof is steeper, with its chimney and the rusty shed behind, and the footpath runs right up to the kerb", 80.6, -196.4, -2.06, 0],
+    ["Inside The Hub, from Rod's photos", "The front doors on A'Beckett Street are open. Walk down the timber between two courtyards, past the big lady in the purple skirt, to the hall's foyer. The visitor centre's through the glass on your right as you come in", -198.88, -389.85, -0.148, -0.02],
+    ["The dinosaurs in the visitor centre", "The jungle in the corner, the whale's cupboard, the case of fossils, the map of where they were found, and the big hunter behind it, nearly three metres from nose to tail. The brochures, the soft toys and the counter are behind you. The dinosaurs are ones we drew, not copies", -194.04, -388.11, -0.073, -0.03],
+    ["The hall's foyer, and the timber from the Amazon", "A big timber from the ship that went ashore here in 1863 stands in its white frame by the hall's doors, with glass shelves of finds beside it. Turn round for the long black seat, the pot plants and the deck in the curved corner. The hall itself is shut", -201.67, -406.04, 0.813, 0.02],
+    ["Right through The Hub to Reilly Street", "The corridor past the paintings comes out at the doors on Reilly Street, and they're open too. So you can walk in one side and out the other", -193.24, -411.05, -1.622, 0],
     ["Strays: cars and trees in the wrong spot", "Every parked car and tree in town checked against the roads, corners and buildings: 1,780 cars and 22,370 trees, and 8 were wrong. A car had stopped in the middle of this crossroads, one was across a road, one was in a cabin and one through a fence. Two trees grew up through roofs and two stood in a road", 2223.5, -2633, -0.126, -0.08],
     ["The yards past the mini golf, from Rod's photos", "Harvey's slate-blue shed with its red sign, behind the wire and the big gates (one's open, so you can go in), the tip truck with a digger on its back, buckets, red cages, the firewood and its signs, and the builders' long banners next door. The builders' sheds are slate blue now as well, and their way in is where it should be", -920.6, -1052.4, -2.756, 0.02],
     ["The track beside the yards", "A gravel track off the footpath, between the yard's wire and the houses' paling fence, with three posts across the way in, dark-red plums, a power pole, and gums closing in as you go", -900.2, -1044.2, -2.792, 0.04],
@@ -27348,7 +27370,7 @@ const handle = async (m, post) => {
     ["The Inlet's drive and the bays", "The land here is level now, so the porch, the patio and the parking bays sit where they do in the street. The drive runs up beside the building to the car park behind, and there's a ramp off the road with its white mat, grass along the kerb and lines round the bays", -5.6, -266.4, -0.731, 0.03],
     ["Inverloch Cabins, 18 Williams Street", "It was a gold box with no name on it. Now it's the tan block gable with the big navy sign on its balcony, ACCOMMODATION over the drive with another balcony on top, the blue sign on the lawn, pavers, and the old bottlebrush by the kerb", -18.2, -502.6, -2.24, 0.06],
     ["Shade & Honey, where Zen Nails was", "10A Williams Street: a gallery, shop and workshops that opened in December. Tap it for its hours. Zen Nails is on A'Beckett Street now", -30.5, -411.4, -1.626, 0.1],
-    ["Who's in The Nest", "The Oak Clinic and Bass Coast Therapy, on a board by the doors. Tap the doors for one and the windows beside them for the other", -50.6, -385.4, 1.55, 0.03],
+    ["Who's in The Nest", "The Oak Clinic and Bass Coast Therapy, on the glass of the middle doors, up the step. Tap one side of the doors for one and the other side for the other", -51.6, -382.4, 1.57, 0.02],
     ["Ortho Advantage at the foot clinic", "Its name is on the end of the clinic's board, where the real one has it, and its day and number are on the clinic's card. The bar at Al Mare and the childcare centre have cards of their own now too", -20.6, -469.2, -1.717, 0.12],
     ["Ramsey Boulevard's new houses", "Between Hillside Avenue and Venus Street, from Rod's photos: the black one on the corner, the grey cube with its big window, the long white one with the stone wall, the empty block, the small white one and the cream one with the pergola, behind their pier and slat fence. The one on posts is Bangerz's", -300.4, 26.9, 1.234, 0.04],
     ["The corner of Ramsey Boulevard and Venus Street", "The cream house with brown panels, its pergola and stone chimney, and the old gums and the fallen log on the verge", -344.8, 89.8, 0.97, 0.04],
@@ -27359,7 +27381,7 @@ const handle = async (m, post) => {
     ["Driveways, and no more black yards", "699 houses had no driveway, and 92 had asphalt all round them, like a shop. Nearly every house has a concrete drive to its street now, with the kerb dropped for it. Here, Nesci Court", -1660, -1046, -2.14, -0.04],
     ["Rainbow Park's playground, as it really is", "From Rod's photos: the two blue-roofed towers with the bridge between them, the yellow and blue slides, the rock ramp, the rings, the swings, the green rope net and the basket swing, all on bark. The coloured sails and made-up towers are gone", -99.4, -205.6, 2.719, 0],
     ["Rainbow Park's barbecue shelter", "The green shelter with its steep roof, the little gable over the way in, tables under the pergola and barbecues inside. Walk in. The three coloured bins stand out the front, and the coloured fence runs along the road", -104.4, -209.1, 0.902, 0.03],
-    ["The barbecue and tables at Rainbow Park", "Past the basket swing: the free barbecue, the drinking fountain, picnic tables under the cypresses, and the information shelter across the path", -131.5, -180.5, -2.316, 0],
+    ["The barbecue and tables at Rainbow Park", "Past the basket swing: the free barbecue, the drinking fountain, and picnic tables under the cypresses", -131.5, -180.5, -2.316, 0],
     ["The blue fitness stops", "One by the stone pavilion in the Glade (here), one along the foreshore path towards the car park: blue ground, benches, bars and a sign with what to do", -36.3, -188.4, 2.858, -0.05],
     ["The top of the Glade's steps", "The Inverloch Glade sign, the timber posts and the bins at the top, green turf in front of the Soundshell, and the wooden stairs by Rainbow Park are silver grey now", 12.2, -228.6, -3.01, -0.03],
     ["The RACV's tennis courts", "They were white lines on a blurred patch, running downhill. Now they're two level green courts behind a black fence, with the stone wall by the cars, the shelter and two tables on the sand. The gate's on this side, past the tree", -3718.7, 1268, 1.413, -0.05],
@@ -27374,7 +27396,6 @@ const handle = async (m, post) => {
     ["Wombats", "Three nosing about on the grass, in different spots each day. There's always one here, on the grass beside the surf club", -2405.4, 1029.4, 1.970, -0.12],
     ["The helicopter's behind The Hub", "On the grass by the footy oval. It was behind 11 Norman Road", -249, -484, 2.187, -0.03],
     ["The drone's out the front of The Hub", "On the lawn by the library, with its remote. It was on the driveway at 11 Norman Road", -187.8, -368.9, 0.499, -0.42],
-    ["Bin night: the right lids are out", "The bins out the front of 92 houses are the ones the council picks up next, off its own calendar: the green lid every week, with the red one week and the yellow the next. Tap a bin for the next four weeks", -152.3, -227.6, 0, -0.15],
     ["Beach Box Cafe, the real one", "6A Ramsey Boulevard. It was a grey box with a green verandah. Now it's the charcoal gable and covered deck, tables behind black screens on clay pavers, the gallery next door and the big gums. Walk in under the pergola and up on to the deck. The shops next door have their building behind them again, too", -111.9, -261.6, 1.874, 0.0],
     ["The inlet's real banks and channels", "The whole of Anderson Inlet redrawn from 42 satellite passes and the port's depth survey: the deep channel, the fan of sandbanks and the hole the dredge left, from Townsend Bluff. Slide the tide to cover them", 2250, -120, 2.088, -0.08],
     ["Birds on the spit", "Pelicans at the water's edge, terns, and stints that fly if you walk up to them. They follow the tide. Dune grass is behind you", 150, 694, 0.559, -0.08],
@@ -27534,7 +27555,7 @@ const handle = async (m, post) => {
     ["A home with a wing", "19 Tower Street: blue roof, solar, and the double garage in a wing to one side, with its drive over the footpath to the street", 363.1, -1073.8, -0.202, 0.04],
     ["The junction outside the bakery", "Williams Street meets Hopetoun, A'Beckett and Ramsey as it does in life: 13 m wide outside the bakery where it was pinched to 8, the long garden island with its keep left sign, the round one with its give way sign, gardens in place of the grey blocks, and the lines painted: the middle, a bike lane each side, and who keeps which side of the islands", -41.5, -372, 2.976, -0.06],
     ["The bakery and Stockdale & Leggo, to size", "The bakery is 6.4 m of its building, not 8.4, in a darker brick, with its yard beside it: the iron fence, the bins, the tables. Its tables out the front go to the kerb behind the blue screens. The agent's has its red band, its posters and a plain black top, with a bed of shrubs in front and a banksia on the corner", -38.5, -361.5, 1.38, 0.05],
-    ["Angle parking outside The Nest", "From the bakery's tables to the church's driveway, noses in the way this side drives. It was a strip of lawn, then square bays from the surf shop on. Across the road there's grass between the kerb and the path, from Ray White up", -41.2, -371, 0.42, -0.12],
+    ["Angle parking outside The Nest", "From the middle of The Nest to the church's driveway, noses in the way this side drives. It was a strip of lawn, then square bays from the surf shop on. Across the road there's grass between the kerb and the path, from Ray White up", -41.2, -371, 0.42, -0.12],
     ["A wave on The Local's wall", "The black tangle on the Hopetoun Street side is a breaking wave now, one of our own: the real wall's is its artist's", -30, -353, 3.03, 0.05],
     ["Eagles Nest's new lookout", "As it was rebuilt this year: the walkway climbs over the scrub between hardwood battens to a wide deck with a curved rail, facing the rock stack. Walk back along it to the lawns, the round of concrete with its seats, and the smaller lookout on the west side. The artwork and the new shelter aren't in it", -5187.6, 3659.6, -2.6, -0.04],
     ["The sticks follow your real fingers", "On a phone, walk with one thumb and look round with the other. If the phone loses track of a thumb that's still down, or the page stops for a moment, the stick picks it up again where before it sprang back. Resting another finger beside your thumb doesn't let go of the stick any more. Nothing is shown when one drops: it goes in the log", -1620, -40.3, 1.440, -0.12],
@@ -27565,7 +27586,7 @@ const handle = async (m, post) => {
     ["Inside the arcade: The Larder's courtyard", "Off the walkway in the arcade at 10 A'Beckett: The Larder's black sign, the long table, the barn door, festoon and fairy lights on old timber beams, plants, and a skylight over it, from photos of 2025 and 2026", -120.41, -377.11, 0.154, 0.03],
     ["Inside the arcade", "The arcade at 10 A'Beckett is the real one inside now, not a bare passage: brick shops with maroon windows, Coastal Clippers & Cuts, The Larder's side, slate paving, the glass partition. It runs at the building's own angle, so its door on A'Beckett Street is 2.4 m further west and the car park's 4 m further east. Walk right through. Jeminy, Bliss in Inverloch and Inverloch General Store are on the street now (it said Vaughan's and Beaches & Cream)", -115.78, -391.96, 2.980, 0.0],
     ["Williams Street: A Slice of Paradise Bakery", "Red brick under a black iron verandah that curls down at the front, the black board with the arch in it on top, blue screens round the tables. Tap any shop on the street for who it is", -42.5, -368.6, 1.42, 0.06],
-    ["The Nest, and Sunni Rae in it", "1A Williams Street, new in October 2026 on the empty lot between the bakery and the surf shop: timber hoods with round ends, the white awning, Sunni Rae's pink letters. From one photo of its front, so the back and the far shop are plain. Serious Surf Stuff beside it has its climbing roof, orange wall and sign up on a frame", -42.0, -385.6, 1.6, 0.1],
+    ["The Nest, and Sunni Rae in it", "1A Williams Street, new in October 2026 on the empty lot between the bakery and the surf shop: timber hoods with round ends, the white awning, Sunni Rae's pink letters. Serious Surf Stuff beside it has its climbing roof, orange wall and sign up on a frame", -42.0, -385.6, 1.6, 0.1],
     ["Williams Street's east side, redrawn", "From the left: 12 (brown brick, green roof, two gables), 10 (Blue Salt Jewellers up top, Zen Nails and the You Project below), Inverloch Fishing and Outdoors, Gather & Devour, and Ray White's navy gable. You can walk up onto the decks", -42.0, -398.5, -1.78, 0.05],
     ["The Invy Cafe, out on the footpath", "9 Williams Street: brick and red timber under the deep black Cafe sign, where it really stands. It was a grey box set back on the lawn", -33.6, -455.5, 1.268, 0.1],
     ["The bank, the vet and the Chutney Bar", "14 to 16 Williams Street: each shop with its own board, and the Red Cross op shop round the corner of High Street", -27.5, -470.5, -1.5, 0.08],
@@ -27796,7 +27817,6 @@ const handle = async (m, post) => {
     ["The Bass Highway's ground, tidied", "Under the divided highway the ground was still the old single 9.5 m road, so asphalt and footpath scraps showed round the two lanes. Now each lane has its own asphalt, the strip between them is a pale median and the leftover bits are grass, from Cashin Street to past the roundabout.", -1030, -1000, 1.11, -0.6],
     ["A'Beckett's south side shops, from your photos", "The sawtooth row is now Mookah, Style Mantra Inverloch, Beachside Bargains, Treat Time, then Dot + Lu and the massage, gifts and interiors shop (Southern Bazaar's gone, and Mookah moved to its real spot). Gigi by Nature has That Eco Place's front, and Salt & Sand's sign is navy. Past Teepees to Alma Street: Tomo Japanese, Bass Coast Legal and Inverloch Animal Doc in the grey row, the A'Beckett Medical Clinic and A'Beckett St Dental on the corner", -200.79, -354.28, 2.898, 0.05],
     ["The Rocket Shed and the Ripple", "From your photos: the Rocket Shed, pale yellow weatherboard with its brown doors and white gable trim, the ketch Ripple on its gravel and tussock bed with both masts and the rigging, the boardwalk with its brown rails and history boards, the flagpole and the bollards, and the yacht club's brick shed with SGYC on its pennant", 113.5, -196, -2.77, 0.05],
-    ["The Lions barbecue shelters", "Both shelters in the Glade: the timber gable with the Lions badge and a chimney, and the long one with the brick barbecue and flue in the middle, with their tables", 47, -204, -2.23, -0.02],
     ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", -1612, 371, 0, -0.45],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", -1612, 371, 0, -0.45],
     ["The Bass Highway into town, divided", "From west of Cashin Street to past the Powlett Street roundabout it's a divided road: each carriageway is now one lane one way, so the traffic keeps left and Drive me there and the GPS keep to the right side. It was two full-width two-way roads laid over each other, with cars both ways down both. No more cars parked on the highway either. Here, at Cashin Street looking west", -1098, -1031, 1.28, -0.08],
@@ -27977,6 +27997,15 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Yeronga Park's swimming pools", "This was all lawn. The 50 m pool's here now, with its eight lanes, and the 25 m one behind it under its blue shade, the children's pool, the sails, the brollies and the loungers. They're measured off the 2026 satellite view. Walk in: it's a paddle", -312.6, -1553.3, 0.939, -0.08],
+    ["Toohey Forest's picnic grounds", "They were grey boxes. This is the notice board at Mayne Estate, as it is in Street View, with the dark roof beside it, then the white one with the barbecue. Over the hill there are three more shelters and the toilets", 1461, 213.5, 0.271, 0.04],
+    ["Koala Park's rotunda", "Another grey box gone: the picnic shelter in the trees by the community garden, with its tables and tap. The brush turkey's mound is just over there", 262, -452, 0.862, 0.02],
+    ["The playground in Yeronga Memorial Park", "Red rubber, swings, a small tower with a slide and something to rock on, by the path from School Road, with a pale roof over the seats and two more shelters in the trees behind. Its layout's from the air: no recent photo shows it from the ground, so the gear is plain", -283, -1501.5, 2.481, 0],
+    ["Bins out for two days, then in", "They're at the kerb all of the day before bin day and all of the day, and from 8 am on the day the lids hang back, as the truck leaves them. Monday and Tuesday by the railway, Thursday and Friday for nearly everyone else. To see it any day, tap a bin here, then Put the bins out, then Empty them, and turn round to look along Kingwell Street", 418.5, -96.9, -1.94, -0.14],
+    ["Clifton Hill Peace Park's hut and sails", "The six-sided hut with its terracotta roof, the barbecue, and the green sail and the grey-blue one over the playground, in the park between Marjorie Street and Eric Crescent", 510, -1238, -2.498, 0.02],
+    ["Kingz and Ranchhod Arcade, spelt right", "Kingz Barbershop's sign had an extra E and was brown. It's black, as the real one is, and its other sign hangs under the awning. Ranchhod Arcade had an extra N in its name tag, in Go to and in its link (the old link still works). Street View joins several photos, and it had doubled a letter in each", -115.3, -220.3, -0.976, 0.09],
+    ["Moorooka Prime has a front page, so people can find it", "Google couldn't: it stops reading a page after 2 MB, so it never got past the loading screen, and the town was called 3D model of Moorooka. https://moorooka.prime3d.au/moorooka-prime/ is a quick page that says what this is, with 145 Moorooka streets you can type in and be standing in, the 13 things to do, the 20 places and their stories, and a poster to print. The poster's code opens it. Links you share say Moorooka Prime now, with this sign as their picture. Settings, Usage says how people found it", -209.6, -459.4, 1.401, 0.07],
+    ["Three Moorooka Prime signs", "On the grass beside the vet, a few steps from where you start. Tap one. Purple has 13 fun things, and each button takes you there: the plane, the bikes, the bin chicken, the T-rex. Green flashes each button to show you what it does, or sends the team a message. Orange has 20 places to read about or go to. If you'd rather they were somewhere else, say where", -221.5, -455.5, 1.754, 0.02],
     ["Luxworth Place is a proper square", "The square behind the shops was a bare slab with two grey boxes on it. Now it has its stage, the toilets, the long garden bed, lamps, red seats, a drinking tap and big shade trees, and you can walk in from the crossing between the green fences. The memorial stone tells you about Manmeet Sharma, the bus driver it's named after. Round the back, Lyon Street has its footpath and gardens again, where there was road right up to the post office wall", -184.5, -298.2, 1.495, 0],
     ["Moorooka opens sooner", "The loading screen used to stay up 5 to 15 seconds after the town was ready. Now it's 1.5 to 8, the same as Inverloch. Close Moorooka and open it again to see. If the first few seconds feel jerky, or the Move stick lets go, say so and this is the first thing to put back", 176.5, -168, 3.12, 0.05],
     ["No give way lines in the middle of a bend", "Where a street changed its name round a bend, both sides had a give way line painted across, though it's one road. All 25 are gone. This one is Lyon Street turning into Luxworth Street, behind the shops", -215.5, -291.5, -2.467, -0.22],
@@ -27986,7 +28015,7 @@ const handle = async (m, post) => {
     ["Brighter shopfronts in the shade", "The shops under the awnings and on the shady side of Beaudesert Road were nearly as dark as the back of a house. They get twice the light in the shade now, so you can read the signs. What's in the sun looks the same", -113, -226, -1.019, 0.07],
     ["Be the brush turkey", "By its mound in the community garden at Koala Park. It runs, it can flap up to a roof, and hold Dig and it rakes the dirt out behind it. It's in Go to", 244.4, -452.7, -0.748, -0.3],
     ["A koala up a gum", "In Toohey Forest, by the picnic ground: look up the trunk. This one's always there, and two more are up gums somewhere else each day, sometimes by Koala Road", 1479.4, 186.6, 2.96, 0.25],
-    ["An echidna in the forest", "Under the trees by the picnic ground in Toohey Forest, nosing about. Go right up to it and it hunches down and hides its face. Ibises and brush turkeys are about the parks too, in different ones each day", 1452, 209, -0.927, -0.35],
+    ["An echidna in the forest", "Under the trees by the picnic ground in Toohey Forest, nosing about. Go right up to it and it hunches down and hides its face. Ibises and brush turkeys are about the parks too, in different ones each day", 1453.5, 212, 0.927, -0.35],
     ["Places with a story", "14 of them, each with a Tap to read sign once you're near: the station and how Moorooka got its name, the US Army camp, the tram, St Brendan's, Honour Avenue, the arcade. This is the school's. Tap the sign for what happened here and where it's from. Go to has them too, nearest first, or type history", -140.5, 122.4, -2.953, 0.02],
     ["People on the footpaths", "They walked on the grass, 40 cm outside the path, nearly everywhere. They're down the middle of the footpath now, and through far fewer trees and poles. Wait a few seconds and somebody will come along here", -234, -649.2, -2.32, -0.12],
     ["Straight footpaths and driveways", "Every footpath, driveway, lawn and road edge in Moorooka had a wobble in it, a step of 10 cm or so every metre or two. They run straight and round smoothly now, all over town, and it's slightly less to download. Here, Durack Street", -359.5, -470.8, -1.765, -0.14],
@@ -27995,7 +28024,6 @@ const handle = async (m, post) => {
     ["The cruiser, across from the vet", "In a free bay of the chemist's car park: low, long and loud, and the easiest to ride", -174.6, -421.6, 1.603, -0.2],
     ["The trail bike, at the dirt track", "On the grass at the top of the track in Muriel Avenue Park, by the skate park. It turns the sharpest and gets its front wheel up the highest. Take it round", -1134, 915.6, -2.56, -0.2],
     ["What's on", "A calendar on a post at the five places with something coming up, from Hey Moorooka's own list: free classes, a family fun day, archery, tai chi. Tap this one at the community centre for the dates. They're first in Go to as well, and a layer in Sky view", -491, 84.3, -1.98, 0.02],
-    ["Bin night", "4,227 houses put their bins out the night before Council comes: Thursday for most of Moorooka, Monday for the streets by the railway, with the yellow or the green, whichever goes that week. Tap these to see when, then Put the bins out, and turn round to look along Kingwell Street", 418.5, -96.9, -1.94, -0.14],
     ["Houses off the footpath", "140 houses and sheds stood on the footpath or hard up against the kerb, a dozen of them out over the road. Their fronts are back behind the path now, and ten footpaths that stopped at a wall carry on past. Here, Sherley Street", -150, 111, -0.829, -0.06],
     ["A kerb right round the roundabouts", "All 13 had one round the island and none round the outside, so the grass ran straight into the road between one street and the next. It's there now, all the way round. Here, Goodwin Terrace and Homestead Street", 311, -232, -2.498, -0.18],
     ["Dead ends have a kerb round the end", "91 of them just stopped in the grass. Another 395 gaps along the way are filled too, so there's 6 km more kerb, low at each driveway like the rest, and the road's edge is trimmed to it. Here, the end of Timbury Street", -493, 703.5, -1.816, -0.2],
@@ -28081,7 +28109,7 @@ const handle = async (m, post) => {
     ["Veterans Park playground", "Anson Street: the pink sails and red ground, two exercise pads and two shelters, from the satellite view. The grey tower and swings are stand-ins: a photo of the real ones would fix them", -852.2, 604, 0.904, 0.08],
     ["Two small playgrounds", "Feldt Street Park's swings, by the path from Feldt Street. The other is Tennessee Avenue Park: two low decks and a ladder on red bark, as much as shows from above", 581, 33.5, -0.576, 0.0],
     ["Moorooka Station is shut", "It closed on 2 March 2026 to be rebuilt and reopens in late 2027, so the town has the site as it stands: the barriers and shade cloth along Ipswich Road, the white frames for the new bridge, platform 3's lift shaft and the canopies in blue netting. You can't go in off the road, and the trains go straight through. Go to and the map's tag say so", -1131.4, 101, 2.279, 0.05],
-    ["Short links to ten places", "https://moorooka.prime3d.au/moorooka-vet opens the town right here, out the front of the vet, and shows a picture of it when you share it. There's also moorooka-shops, moorooka-post-office, moorooka-chemist, moorooka-square, willow-hotel, rannchhod-arcade, magic-mile, luxworth-place and toohey-forest", -223.6, -451.8, 0.58, 0.03],
+    ["Short links to ten places", "https://moorooka.prime3d.au/moorooka-vet opens the town right here, out the front of the vet, and shows a picture of it when you share it. There's also moorooka-shops, moorooka-post-office, moorooka-chemist, moorooka-square, willow-hotel, ranchhod-arcade, magic-mile, luxworth-place and toohey-forest", -223.6, -451.8, 0.58, 0.03],
     ["Go to knows the parks, toilets and bus stops", "Press Go to: under the shops there's now Parks and playgrounds, Sport, Schools and community, Help and services, and Getting around. Or type what you're after: playground, toilets, half court, police, tap, bus stop. Jump stands you there, facing it. This is Luxworth Place, beside the shops", -189.4, -297, 1.058, 0.04],
     ["Hours and phone numbers on 51 more shops", "Walk up to Roo Kitchen here, within about 5 m, and tap it: whether it's open, its hours, phone number and website, from its own site. 87 shops have them now. Try the dentists at 132, Todd and Pup, the Clubhouse, Slipstream, or the car yards on Ipswich Road", -108.1, -183.9, 1.964, 0.08],
     ["The plane and helicopters are on real ovals", "They were in yards and on roads, and one was off the map. Now it's four sports ovals, off Goburra Street, Beaudesert Road, Fairlie Terrace and Assembly Street, and they swap round each day. There's always one here, and on plane days it has 120 m of clear grass to take off", -279, 283, 3.107, -0.06],
@@ -32170,7 +32198,7 @@ const handle = async (m, post) => {
     const load = () => p ||= (async () => {
       const mod = await get(base), kit = await mod.loadGlade(base);
       await frame(); if (gone()) return false;
-      const layout = mod.installGlade(BS.B.THREE, kit, T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false));
+      const layout = mod.installGlade(BS.B.THREE, kit, T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), { small: BS_PASSIVE });
       await frame(); if (gone()) return false;
       T.gladeShelter?.remove(); T.gladeShelter = null;
       layout.install(T.pair.cur); T.glade = layout;
@@ -32339,6 +32367,7 @@ const handle = async (m, post) => {
     let last = "", tick = performance.now(), hinted = false;
     P.frame = () => { const F = BS.fly; if (!F || P.dead) return; const now = performance.now(), dt = Math.min(0.1, (now - tick) / 1000); tick = now;
       show();  // (turned on or off in Settings too)
+      MK.frame?.(now, F.pos);  // (the Lions' volunteers)
       if (down > 0) { down = Math.max(0, down - dt / 0.22); const k = Math.sin(down * Math.PI) * (down > 0.5 ? 1 : down * 2);  // (down fast, back up a touch slower)
         try { parts.setMatrix(1, new BS.B.THREE.Matrix4().makeTranslation(DN[0] * k, DN[1] * k, DN[2] * k).elements); } catch {} }
       const cam = m.getCamera?.(), box2 = $("bsTown");
@@ -60816,21 +60845,21 @@ const handle = async (m, post) => {
     };
     // A parking apron starts at the kerb. Its long edge follows the gutter and the bay ends
     // are left open to the road. No painted strokes across paths, shop doors or crossovers.
-    // `edge` is the street's own edge where that isn't a straight line from b to d.
-    const bays = (a,b,c,d,n,skew,occupied=[],edge=[b,d]) => {
-      const gutter=(u,v) => at(u,v,.23), p=gutter(a,b), q=gutter(c,d);
+    // `edge` is the street's own edge where that isn't a straight line from b to d. The white lines start with number `from`: none in a loading zone.
+    const bays = (a,b,c,d,n,skew,occupied=[],edge=[b,d],from=0) => {
+      const gutter=(u,v) => at(u,v,.23), p=gutter(a,b), q=gutter(c,d), laid=occupied.length || from;
       // (skew: how far on along the row a bay's tail is from its nose. A negative one is for traffic running from a to c, which noses in forwards)
       const span=1-Math.abs(skew), lead=Math.max(0,-skew);
       const far = t => { // that far along the edge
         const part=edge.slice(1).map((v,i) => len(edge[i],v)); let s=t*part.reduce((u,v) => u+v,0), i=0;
         while (i<part.length-1 && s>part[i]) s-=part[i++];
         const v=mix(edge[i],edge[i+1],Math.min(s/part[i],1));
-        return occupied.length ? level(v,street(at(v,mix(p,q,t),-.08),v[2])) : v;
+        return laid ? level(v,street(at(v,mix(p,q,t),-.08),v[2])) : v;
       };
       quad(a,c,q,p,apron);
       // Give the car suspension the same heights as the rendered asphalt. Keep the existing
       // off-street car park on its native ground, and use the model's own drivable cars.
-      if (occupied.length) {
+      if (laid) {
         for (let j=0;j<n;j++) {
           const [u,v]=[j/n,(j+1)/n];
           road(parking,mix(p,q,u),mix(p,q,v),far(v)); road(parking,mix(p,q,u),far(v),far(u));
@@ -60846,12 +60875,12 @@ const handle = async (m, post) => {
         const edge=(r,s)=>[r[0]+s*dx,r[1]+s*dz,r[2]+.014];
         quad(edge(u,1),edge(v,1),edge(v,-1),edge(u,-1),0xeeeadd,false);
       };
-      for(let j=0;j<=n;j++) {
+      for(let j=from;j<=n;j++) {
         const t=lead+j/n*span, u=mix(p,q,t), v=far(t+skew);
-        stroke(u,occupied.length ? at(v,u,.17) : v,.09);
+        stroke(u,laid ? at(v,u,.17) : v,.09);
       }
       // Shallow concrete channel where the bays meet the street, lying over the edge of both so neither shows through the other.
-      if (occupied.length) return sheet(Array.from({length:n+1},(_,j) => {
+      if (laid) return sheet(Array.from({length:n+1},(_,j) => {
         const v=far(j/n), u=mix(p,q,j/n), lift = r => level(r,r[2]+.012);
         return [lift(level(at(v,u,-.08),v[2])),lift(at(v,u,.17))];
       }),[0x958f83],99);
@@ -60952,13 +60981,17 @@ const handle = async (m, post) => {
 
     // West side of Williams. Separate the footpath from the perpendicular parking by the surf
     // shop. Carry it behind the bays to the church and across the driveway at the far end.
-    // (Angle parking all the way from the bakery's tables to the church's driveway, noses in for the way this side goes. There was a strip of
-    // lawn in front of The Nest, and square bays from the surf shop on)
+    // (Angle parking from The Nest's middle to the church's driveway, noses in for the way this side goes. There was a strip of lawn in front of
+    // The Nest, and square bays from the surf shop on)
+    // (The Nest stands square to its sides, so its north corner is out here and the kerb comes in with it: Rod's photos, 27 December 2026)
     const west = [[[-51.75,-372.6,.30],[-53.97,-373,.145]],
-      [[-51.7,-378.1,.3157],[-54.25,-378.7,.12]],
-      [[-51.576,-390.9,.3523],[-55.61,-391.43,.12]],
-      [[-51.55,-393.6,.36],[-56.22,-394.25,.14]],
-      [[-50.0,-405.65,.36],[-54.58,-406.27,.14]],
+      [[-51.53,-375.7,.309],[-55.1,-376,.125]],
+      [[-51.36,-378.1,.3157],[-54.72,-378.6,.12]],
+      [[-50.66,-387.9,.345],[-53.15,-388.2,.12]],
+      [[-50.61,-388.6,.347],[-55.3,-389.2,.12]],
+      [[-50.44,-390.9,.3523],[-55.61,-391.43,.12]],
+      [[-50.25,-393.6,.36],[-56.22,-394.25,.14]],
+      [[-49.53,-405.65,.36],[-54.58,-406.27,.14]],
       [[-49.13,-412.25,.36],[-52.1,-412.65,.14]],
       [[-48.6,-416.4,.36],[-51.54,-416.8,.13]],
       [[-46.75,-430.3,.20],[-49.2,-430.6,.12]],
@@ -60968,11 +61001,26 @@ const handle = async (m, post) => {
       [[-37.41,-463.13,.15],[-39.3,-463.36,.12]],
       [[-35.76,-476.78,.15],[-37.64,-477,.12]],
       [[-35.03,-482.74,.125],[-36.92,-482.97,.12]]];
-    front(west.slice(0,6).map(([p]) => [p[0],p[1],p[2]-.09,.09]),west.slice(0,6).map(([,q]) => q));
-    pave(west.slice(5),kerb);
-    bays([-51.75,-372.65,.21],[-46.5,-372.2,.30],[-51.55,-393.6,.27],[-45.41,-392.72,.31],6,-.13,[[0,0xe4e6e5],[1,0x3b4a5c],[3,0x8b2f2a],[4,0xb9bfc3]],
-      [[-46.5,-372.2,.30],[-46.36,-376,.30],[-46.02,-382,.295],[-45.68,-388,.30],[-45.41,-392.72,.31]]);
-    bays([-51.55,-393.6,.27],[-45.41,-392.72,.31],[-49.13,-412.25,.27],[-43.36,-411.42,.31],6,-.14,
+    front(west.slice(0,9).map(([p]) => [p[0],p[1],p[2]-.09,.09]),west.slice(0,9).map(([,q]) => q));
+    pave(west.slice(8),kerb);
+    // Outside The Nest: a loading zone from the bakery's tables to the middle of its front, then four bays. The zone has a yellow line 1.6 m off the kerb with
+    // strokes in to it, and a hatched corner at the first bay (`s` metres along the kerb, `d` out from it). Rod's photos, 27 December 2026
+    { const A=[-51.75,-372.65,.21], C=[-50.25,-393.6,.27], N=mix(A,C,8.6/len(A,C)), M=[-46.065,-381.2,.2957], first=parking.length;
+      bays(A,[-46.5,-372.2,.30],N,M,3,0,[],[[-46.5,-372.2,.30],[-46.36,-376,.30],M],99);
+      bays(N,M,C,[-45.41,-392.72,.31],4,-.12,[[0,0xd9cfa2],[2,0x23262a],[3,0x34383d]],[M,[-46.02,-382,.295],[-45.68,-388,.30],[-45.41,-392.72,.31]],1);
+      const bed=[]; for (let i=first;i<parking.length;i+=9) bed.push([0,3,6].map(k => [parking[i+k],parking[i+k+2],parking[i+k+1],m.groundAt(parking[i+k],parking[i+k+2])]));
+      // (the bays are laid over the ground in bits, so what a line lies on is somewhere between their own flat face and the ground's shape: over both)
+      const lies = (x,z) => { let h=0; const g=m.groundAt(x,z); for (const [a,b,c] of bed) { const det=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]), u=((x-a[0])*(c[1]-a[1])-(z-a[1])*(c[0]-a[0]))/det, v=((b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0]))/det; if (u<-.02 || v<-.02 || u+v>1.02) continue; const at3 = k => a[k]+u*(b[k]-a[k])+v*(c[k]-a[k]); h=Math.max(h,at3(2)+Math.max(0,at3(3)-g)); } return h+.015; };
+      const l=len(A,C), ux=(C[0]-A[0])/l, uz=(C[1]-A[1])/l, spot = (s,d) => [A[0]+ux*s-uz*d,A[1]+uz*s+ux*d];
+      const paint = (a,b,w) => { const p=spot(...a), q=spot(...b), k=len(p,q), n=Math.ceil(k/.9), dx=-(q[1]-p[1])/k*w/2, dz=(q[0]-p[0])/k*w/2, on2 = (t,e) => { const [x,z]=mix(p,q,t); return [x+dx*e,z+dz*e,lies(x+dx*e,z+dz*e)]; };
+        for (let i=0;i<n;i++) quad(on2(i/n,1),on2((i+1)/n,1),on2((i+1)/n,-1),on2(i/n,-1),0xe0a832,false); };
+      const D=4.8, W=1.85, turnAt=8, nose=10.08, apex=8.68, lean=.58, right = d => nose+(apex-nose)*(d-.27)/(D-.27), left = d => turnAt+(apex-turnAt)*(d-W)/(D-W);
+      for (const [a,b] of [[[.35,D],[1.9,W]],[[1.9,W],[turnAt,W]],[[turnAt,W],[apex,D]],[[nose,.27],[apex,D]]]) paint(a,b,.11);
+      for (let s=1.15;s<nose-.5;s+=.74) { const out=(right(0)-s)/(lean-(right(1)-right(0))), wide=s+lean*W>turnAt; paint([s+lean*.3,.3],wide ? [s+lean*out,out] : [s+lean*(W-.05),W-.05],.08);
+        if (!wide) { const k=left(1)-left(0), from=(left(0)-s)/(lean-k); if (from<out-.3) paint([s+lean*from,from],[s+lean*out,out],.08); } }
+      for (const d of [2.7,3.5,4.3]) { const s=.35+(1.9-.35)*(D-d)/(D-W); paint([Math.max(.14,s-lean*(d-.3)),d-(s-Math.max(.14,s-lean*(d-.3)))/lean],[s,d],.08); }
+    }
+    bays([-50.25,-393.6,.27],[-45.41,-392.72,.31],[-49.13,-412.25,.27],[-43.36,-411.42,.31],6,-.14,
       [[0,0x765450],[2,0xd1d6da],[3,0x2e4358],[5,0xf0efec]],
       [[-45.41,-392.72,.31],[-45.15,-397.15,.31],[-44.49,-403.03,.31],[-43.73,-408.89,.31],[-43.4,-411.42,.31]]);
     pave([[[-48.6,-416.4,.36],[-42.73,-415.68,.305]],[[-49.11,-412.4,.36],[-43.08,-411.7,.313]]]);
@@ -61434,13 +61482,11 @@ const handle = async (m, post) => {
     if (out.length) m.addParts(out);
   }
 
-  // The Lions barbecue shelter in the Glade (18 The Esplanade), from Ash's photos of 14 December 2026: a timber gable with the Lions badge and a chimney. (The longer one, with a brick barbecue in the
-  // middle, stood where the yacht club's own white shed is: Ash's satellite picture of 23 December 2026. The Glade has a stone barbecue shelter already, glade-soundshell.mjs.)
-  // The Rocket Shed, the ketch Ripple, the deck and the yacht club's old building were made here too. They're in inverloch-ripple.mjs since Rod photographed them (26 December 2026).
-  // Explore metres (east, south) from the model's origin. The OSM-less spots are cleared first (INV_ESP_CLEAR).
+  // What the model leaves out along The Esplanade, for the Lions' barbecue shelter (inverloch-lions-bbq.mjs), and the Rocket Shed, the ketch Ripple and the yacht club's old building (inverloch-ripple.mjs).
+  // They were made here until Rod photographed them (26 and 27 December 2026). These outlines are the old ones, left as they were: what's taken out decides which colour every roof after it gets.
+  // Explore metres (east, south) from the model's origin.
   const INV_ESP = {
-    lionsA: [60.2, -194.4, 0.23, 10.4, 6.4],         // the gable with the badge: x, z, turn (from east), length, width
-    // (only what's cleared for the others now, left as it was: what's taken out decides which colour every roof after it gets)
+    lionsA: [60.2, -194.4, 0.23, 10.4, 6.4],         // x, z, turn (from east), length, width
     shed: [122.6, -173.4, 0.05, 4.6, 6.4], ketch: [120.2, -183.6, -0.07, 13.2, 3.5], sgyc: [102.2, -187.0, -0.06, 11.0, 7.6],
     bed: [[110.6, -187.6], [130.2, -188.9], [130.6, -179.6], [111.0, -179.0]],
   };
@@ -61454,62 +61500,6 @@ const handle = async (m, post) => {
       rect(gx, gz, ...east(ga), gl / 2 + 1, gd / 2 + 1), ...["lionsA"].map(k => { const [x, z, a, l, w] = E[k]; return rect(x, z, ...east(a), l / 2 + 1.2, w / 2 + 1.2); }),
       E.bed.map(([x, z]) => INV_ESP_LL(x, z))];
   })();
-  function invEsplanadeHeritage(T, m, THREE) {
-    const E = INV_ESP, P = [], C = [], col = new THREE.Color(), G = (x, z) => m.groundAt(x, z);
-    const tri = (a, b, c, hex) => { P.push(...a, ...b, ...c); col.set(hex); for (let i = 0; i < 3; i++) C.push(col.r, col.g, col.b); };
-    const quad = (a, b, c, d, hex) => { tri(a, b, c, hex); tri(a, c, d, hex); };
-    // a frame: its middle, the way its u axis runs (unit), and points in it (u along, v across, y up)
-    const frame = (x0, z0, ux, uz) => (u, y, v) => [x0 + ux * u - uz * v, y, z0 + uz * u + ux * v];
-    const box = (F, u0, u1, v0, v1, y0, y1, hex, sides = hex) => {
-      const p = (u, y, v) => F(u, y, v);
-      quad(p(u0, y1, v0), p(u1, y1, v0), p(u1, y1, v1), p(u0, y1, v1), hex);  // top
-      { const y = y0 + 0.004; quad(p(u0, y, v0), p(u1, y, v0), p(u1, y, v1), p(u0, y, v1), sides); }  // and underneath, for the ones you look up at (a hair up: they stand on each other)
-      quad(p(u0, y0, v0), p(u1, y0, v0), p(u1, y1, v0), p(u0, y1, v0), sides);
-      quad(p(u0, y0, v1), p(u1, y0, v1), p(u1, y1, v1), p(u0, y1, v1), sides);
-      quad(p(u0, y0, v0), p(u0, y0, v1), p(u0, y1, v1), p(u0, y1, v0), sides);
-      quad(p(u1, y0, v0), p(u1, y0, v1), p(u1, y1, v1), p(u1, y1, v0), sides);
-    };
-    // a stick from a to b (world points), square, w across
-    const stick = (a, b, w, hex) => {
-      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1;
-      let px = -dz, pz = dx, pl = Math.hypot(px, pz); if (pl < 1e-6) { px = 1; pz = 0; pl = 1; } px *= w / 2 / pl; pz *= w / 2 / pl;
-      const qx = (dy * pz) / L, qy = (dz * px - dx * pz) / L, qz = (-dy * px) / L, ql = Math.hypot(qx, qy, qz) || 1, k = w / 2 / ql;
-      const o = [[px + qx * k, qy * k, pz + qz * k], [-px + qx * k, qy * k, -pz + qz * k], [-px - qx * k, -qy * k, -pz - qz * k], [px - qx * k, -qy * k, pz - qz * k]];
-      for (let i = 0; i < 4; i++) { const s = o[i], t = o[(i + 1) % 4]; quad([a[0] + s[0], a[1] + s[1], a[2] + s[2]], [b[0] + s[0], b[1] + s[1], b[2] + s[2]], [b[0] + t[0], b[1] + t[1], b[2] + t[2]], [a[0] + t[0], a[1] + t[1], a[2] + t[2]], hex); }
-    };
-    // a gabled roof over u0..u1, its ridge along u at v = 0: eaves at ±hv, eave height ye, ridge yr, overhanging o at the gables
-    const gableRoof = (F, u0, u1, hv, ye, yr, roof, under, o = 0.35) => {
-      for (const s of [-1, 1]) { quad(F(u0 - o, ye, s * hv), F(u1 + o, ye, s * hv), F(u1 + o, yr, 0), F(u0 - o, yr, 0), roof);
-        quad(F(u0 - o, ye - 0.04, s * hv), F(u1 + o, ye - 0.04, s * hv), F(u1 + o, yr - 0.04, 0), F(u0 - o, yr - 0.04, 0), under); }
-    };
-    const gableEnd = (F, u, hw, ye, yr, hex) => tri(F(u, ye, -hw), F(u, ye, hw), F(u, yr, 0), hex);
-
-    // ---- the Lions barbecue shelter in the Glade
-    const table = (F, u, v, g) => { const T2 = 0x6b4b30; box(F, u - 0.9, u + 0.9, v - 0.38, v + 0.38, g + 0.72, g + 0.77, T2);
-      for (const s of [-1, 1]) { box(F, u - 0.9, u + 0.9, v + s * 0.62 - 0.14, v + s * 0.62 + 0.14, g + 0.42, g + 0.46, T2); for (const e of [-0.7, 0.7]) stick(F(u + e, g, v + s * 0.55), F(u + e, g + 0.75, v - s * 0.05), 0.07, T2); } };
-    // a slab's floor: level with its highest corner (less a little, so the lawn meets it), and how far down its lowest goes
-    const floorOf = (F, hl, hw) => { const h = [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [0, 0]].map(([u, v]) => { const p = F(u, 0, v); return G(p[0], p[2]); }); return [Math.max(...h) - 0.05, Math.min(...h)]; };
-    { // A: a timber gable, the Lions badge on its gable end, a chimney, the power box on a post, one barbecue and a table
-      const [x, z, a, L, W] = E.lionsA, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), hl = L / 2 - 0.9, hw = W / 2 - 0.7, [g, low] = floorOf(F, hl + 0.4, hw + 0.4);
-      const TIMBER = 0x7f7468, YE = g + 2.45, YR = YE + 1.5;
-      box(F, -hl - 0.4, hl + 0.4, -hw - 0.4, hw + 0.4, low - 0.25, g + 0.07, 0xb9b5ac);
-      for (const u of [-hl, -hl / 3, hl / 3, hl]) for (const s of [-1, 1]) box(F, u - 0.1, u + 0.1, s * hw - 0.1, s * hw + 0.1, g, YE, TIMBER);
-      for (const s of [-1, 1]) { box(F, -hl - 0.2, hl + 0.2, s * hw - 0.12, s * hw + 0.12, YE - 0.3, YE, TIMBER); gableEnd(F, s * (hl + 0.3), hw + 0.2, YE, YR, 0x8a7e70); }
-      gableRoof(F, -hl, hl, hw + 0.7, YE - 0.25, YR, 0x7c8285, 0x6d625a, 0.5);
-      for (const s of [-1, 1]) for (const v of [-1, 1]) stick(F(s * (hl + 0.8), YE - 0.27, v * (hw + 0.72)), F(s * (hl + 0.8), YR + 0.02, 0), 0.2, 0x6e6254);
-      // the badge: a gold ring on purple with a gold L, on the west gable
-      { const u = -hl - 0.33, cy = YE + 0.62, R = 0.5, n = 20; for (let i = 0; i < n; i++) { const t0 = i / n * Math.PI * 2, t1 = (i + 1) / n * Math.PI * 2;
-          tri(F(u, cy, 0), F(u, cy + Math.sin(t0) * R, Math.cos(t0) * R), F(u, cy + Math.sin(t1) * R, Math.cos(t1) * R), 0xd9b23a);
-          tri(F(u - 0.01, cy, 0), F(u - 0.01, cy + Math.sin(t0) * R * 0.8, Math.cos(t0) * R * 0.8), F(u - 0.01, cy + Math.sin(t1) * R * 0.8, Math.cos(t1) * R * 0.8), 0x4b2f86); }
-        box(F, u - 0.03, u - 0.015, -0.16, -0.06, cy - 0.24, cy + 0.26, 0xd9b23a); box(F, u - 0.03, u - 0.015, -0.16, 0.16, cy - 0.24, cy - 0.14, 0xd9b23a); }
-      // the barbecue and its chimney through the roof at the east end, the power box, one table
-      box(F, hl - 1.3, hl - 0.1, -0.55, 0.55, g, g + 0.92, 0x8e877c); box(F, hl - 1.25, hl - 0.15, -0.5, 0.5, g + 0.92, g + 0.96, 0x2f2f2f);
-      box(F, hl + 0.05, hl + 0.55, -0.35, 0.35, g, YR + 1.2, 0x9a8f84); box(F, hl + 0.02, hl + 0.58, -0.38, 0.38, YR + 1.2, YR + 1.3, 0x5a5550);
-      box(F, hl - 0.5, hl - 0.3, hw + 0.05, hw + 0.4, g, g + 1.6, 0x7f7468); box(F, hl - 0.9, hl - 0.25, hw + 0.4, hw + 0.62, g + 0.7, g + 1.5, 0xd8d3c4);
-      table(F, -0.8, 0, g + 0.07); }
-
-    m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: 0.88, doubleSide: true }]);
-  }
 
   // 7 Dalmont Bay Court. Hipped roof and two-tone court facade in one untextured guest.
   // The single-storey house and driveway at 2–4 Dalmont Bay Court.
@@ -65521,7 +65511,7 @@ float anNoise(vec2 p) {
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
       const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · iPhone app ${window.EXPLORE_APP_BUILD}` : ""}`);
       // (Ash, 16 November 2026: a note in settings about privacy)
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p><p>To see how the app is used, each visit sends its player name, the town, phone or computer, and how long it was open. No address or location.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p><p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
         const b = el("button", "bs-me-go", n ? `Review ${n} suggestion${n === 1 ? "" : "s"}` : "Check for suggestions"); b.type = "button"; b.onclick = () => { meClose(); T.admin.plans.open(); };
@@ -65577,10 +65567,14 @@ float anNoise(vec2 p) {
           const tday = vs.filter(v => v.s >= today), wk = vs.filter(v => v.s >= week);
           if (!vs.length) { body.replaceChildren(el("p", "bs-me-mem", "No visits counted yet. They show here within a minute or two of someone using the app.")); return; }
           const people = new Map(); for (const v of wk) { const k = key(v), p = people.get(k) || { name: who(v), n: 0, d: 0, last: 0, towns: new Set() }; p.n++; p.d += v.d; p.last = Math.max(p.last, v.s); p.towns.add(TOWN[v.p] || "?"); people.set(k, p); }
+          // (each person once for each way in, most first)
+          const WAY = { google: "Google", bing: "Bing", duckduckgo: "DuckDuckGo", facebook: "Facebook", messenger: "Messenger", instagram: "Instagram", reddit: "Reddit", chatgpt: "ChatGPT", perplexity: "Perplexity", claude: "Claude", github: "GitHub", poster: "the poster", front: "the front page", hey: "Hey Moorooka" }, by = {}; for (const v of wk) if (v.r) (by[v.r] ||= new Set()).add(key(v));
+          const ways = Object.entries(by).sort((a, b) => b[1].size - a[1].size).map(([r, n]) => `${WAY[r] || r} ${n.size}`);
           body.replaceChildren(
             el("p", "bs-me-mem", `Today: ${sum(tday)}${tday.length ? " (" + towns(tday) + ")" : ""}.`),
             el("p", "bs-me-mem", `Last 7 days: ${sum(wk)}${wk.length ? " (" + towns(wk) + ")" : ""}.`),
             el("p", "bs-me-mem", `Since ${new Date(vs[vs.length - 1].s * 1000).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}: ${sum(vs)}.`),
+            ...(ways.length ? [el("p", "bs-me-mem", `How they found it, last 7 days: ${ways.join(", ")}.`)] : []),
             el("span", "bs-me-lbl", "Who, last 7 days"),
             ul([...people.values()].sort((a, b) => b.d - a.d).slice(0, 15).map(p => [p.name, `${p.n} visit${p.n === 1 ? "" : "s"}, ${span(p.d)}, ${[...p.towns].join(" and ")}, last ${when(p.last)}`])),
             el("span", "bs-me-lbl", "Latest visits"),
@@ -65686,7 +65680,7 @@ float anNoise(vec2 p) {
       item("link", "Link to this spot", "Opens right here", invSpot);  // (it works later too, when you're not here)
       const sh = el("div", "bs-invite-share"); sh.append(...share);
       invPick.replaceChildren(head, el("p", "", L.length ? (seat ? "Go to someone, or bring them here: they get in with you once they say yes." : "Go to someone, or bring them here: they come once they say yes.") : `No one else is in ${TOWN_NAME} right now. Send a friend a link and they'll come straight to you.`), ...items,
-        ...(share.length ? [el("h4", "", `Share ${TOWN_NAME} 3D`), sh] : []));
+        ...(share.length ? [el("h4", "", `Share ${exploreLink().prime || TOWN_NAME + " 3D"}`), sh] : []));
       invPick.hidden = false; invBtn.setAttribute("aria-expanded", "true"); (items[0]?.matches("button") ? items[0] : items[0]?.querySelector("button"))?.focus({ preventScroll: true }); };
     invBtn.onclick = () => { if (invPick.hidden) invOpen(); else invClose(); invBtn.blur(); };
     invPick.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); invClose(); invBtn.focus({ preventScroll: true }); } });
@@ -69581,7 +69575,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=7a24a592").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=eca84fb8").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
@@ -82741,7 +82735,7 @@ float anNoise(vec2 p) {
   }
   const TOWN_LEFT_ON = ["bsChatIn", "bsKeysX", "bsProtoBtn", "bsProtoInfo", "bsTownList", "bsTownMode", "bsTownFlood", "bsTownFloods", "bsTownRiseIn", "bsTownTideIn", "bsTownTideNow", "bsTideBtn", "bsNamesBtn", "bsTownAsk", "bsFloodWarn"];
   const TOWN_ASKED = ["anOwnStrip", "anOwnMedian", "anNoShelter", "anOwnPath", "anOwnKerb", "anOwnTree", "anOwnRing", "anShut", "anOwnWay", "anOwnFence", "anOwnStop", "anOwnMast", "anNoStroll", "anRails", "anOwnGreen", "anDeck",
-    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut"];
+    "anNoPost", "anOutline", "anNoPeople", "anNoDash", "anOwnIslands", "anGoneKeepColours", "anPeople", "anBinNight", "anBinOut", "anBinDraw"];
   // "Virtually explore Inverloch": the whole-town model, on foot at the clock. "Virtually explore Moorooka": the suburb,
   // on foot at the shops. "Virtually explore Logan": the whole city, from the air over the council's administration centre.
   // (If the model can't load, the weather's own scene of the place.) Moorooka's and Logan's show where that is your area;
@@ -82750,7 +82744,7 @@ float anNoise(vec2 p) {
   function exploreLink() { const k = BS.town?.cfg?.place || ({ invTown: "inv", invBeach: "inv", moo: "moo", mooBowls: "moo", logan: "logan" })[BS.sceneKey];
     const root = EXPLORE_HOME;  // (Explore's own site: the old pages send people on there)
     const dir = { inv: "inverloch/", moo: "moorooka/", logan: "logan/" }[k] || "", name = { inv: "Inverloch", moo: "Moorooka", logan: "Logan" }[k];
-    return { url: dir ? `${root}${dir}explore/` : `${root}#explore`, name }; }  // explore/: its own link preview (a picture of the model)
+    return { url: dir ? `${root}${dir}explore/` : `${root}#explore`, name, prime: { inv: "Inverloch Prime", moo: "Moorooka Prime" }[k] || "" }; }  // explore/: its own link preview (a picture of the model). prime: what people call it, where it has a name of its own (PRIME in build.py)
   // Share (Ash, 15 November 2026: "When I click share, immediately copy the url including explore. Then also allow the person to
   // do the other things if they want to"): the tap copies the link, and a small menu under the button offers the phone's own
   // share sheet, a text, an email, WhatsApp and Facebook. Tap Share again (or anything else) to close it.
@@ -82769,11 +82763,13 @@ float anNoise(vec2 p) {
   function townSpotNow(T, F) { const m = T.model, W = T.car?.in ? T.car.where?.() : null, x = W?.x ?? F.pos.x, z = W?.z ?? F.pos.z, up = T.walk || W ? 0 : F.pos.y - m.groundAt(x, z), n = (v, k) => String(+v.toFixed(k));
     return [n(x, 1), n(z, 1), n(Math.atan2(Math.sin(F.yaw), Math.cos(F.yaw)), 2), n(W ? 0 : F.pitch, 2), ...(up > 0 ? [n(Math.max(1, up), 0)] : [])].join(","); }
   function townShareUrl(kind, q = {}, place = BS.town?.cfg?.place) { const dir = { inv: "inverloch", moo: "moorooka", logan: "logan" }[place], P = location.pathname; if (!dir || /\/beta\//.test(P)) return null;
-    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), site = at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname) ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
+    const at = /^(.*\/)(?:moorooka|inverloch|logan)\/(?:explore|rex)(?:\/|$)/.exec(P), live = window.EXPLORE_APP || /(^|\.)prime3d\.au$/.test(location.hostname),
+      // (Inverloch's always go to its own address, the one its cards show, from the copy on GitHub and the iPhone app as well: 27 December 2026)
+      site = place === "inv" && (live || /\.github\.io$/.test(location.hostname)) ? "https://inverloch.prime3d.au/" : at && /^https?:$/.test(location.protocol) ? location.origin + at[1] : live ? "https://prime3d.au/" : null; if (!site) return null;  // (the iPhone app's own address, capacitor://localhost, opens for no one else)
     const u = new URL(site + dir + "/" + kind + "/"); for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v); return u.href; }
   // (and a phone's own Share button, in the browser, sends a page's canonical link where it has one. Not for search engines)
   if (matchMedia("(pointer: coarse)").matches && !/bot|crawl|spider|facebookexternalhit/i.test(navigator.userAgent)) { const c = document.querySelector('link[rel="canonical"]'), k = document.querySelector('meta[name="an-explore"]')?.content, u = c && k && townShareUrl("3d", {}, k); if (u) c.href = u; }
-  async function exploreShareKids(done) { const { url: url0, name } = exploreLink(), url = townShareUrl("3d") || url0, title = name ? `3D model of ${name}` : "Explore in 3D", text = name ? `Explore ${name} in 3D` : title;
+  async function exploreShareKids(done) { const { url: url0, name, prime } = exploreLink(), url = townShareUrl("3d") || url0, title = prime || (name ? `3D model of ${name}` : "Explore in 3D"), text = prime ? `${prime}: walk around ${name} in 3D` : name ? `Explore ${name} in 3D` : title;
     let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {
       try { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); copied = document.execCommand("copy"); ta.remove(); } catch {} }
     const e = encodeURIComponent, msg = `${text}: ${url}`, links = [/* ("Text message" taken out: Ash, 23 November 2026, "Share via txt msg doesn't work. If you can't make work on iOS remove"; More options has Messages) */["Email", `mailto:?subject=${e(title)}&body=${e(msg)}`], ["WhatsApp", `https://wa.me/?text=${e(msg)}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`]];
@@ -83068,10 +83064,17 @@ float anNoise(vec2 p) {
   // ---- Usage: who visits Explore and for how long (Ash, 2 December 2026: "Add usage stats to settings, who visited, how long"). Each
   // visit posts a small note to a public ntfy.sh topic (no account; ntfy keeps it 12 hours): its player name (or none), town, phone or
   // computer, whether it's the installed app, the seconds the page was showing, a random id for the visit and one for this browser,
-  // and the version. No address, no location. An hourly job (tools/usage/usage.py) files them on the `usage` branch; Ash reads them in
+  // the version, and one word for how they found it (google, facebook, poster: usageFrom). No address, no location. An hourly job (tools/usage/usage.py) files them on the `usage` branch; Ash reads them in
   // Settings. A visit counts from 15 seconds showing; its note goes when it's hidden or closed, and every five minutes while open.
   // Nothing here listens for touches. ----
   const USAGE_NTFY = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-usage-v6q3p", USAGE_FILE = "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/usage/usage/visits.json";
+  // how somebody came to be here (Ash, 27 December 2026: "Help more people find moorooka prime", so he can see what's working): the word on the link they used (?via=poster, from the front page),
+  // or the site they came from. Never the page they were on. "": they typed it in, had it saved, or came from somewhere not on this list
+  const usageFrom = (search, ref) => { const q = new URLSearchParams(search), w = (q.get("via") || "").toLowerCase(); if (/^[a-z]{2,12}$/.test(w)) return w; if (q.has("fbclid")) return "facebook";  // (Facebook puts that on links by itself)
+    return (/\/\/(?:[^\/]*\.)?(google|bing|duckduckgo|facebook|messenger|instagram|reddit|chatgpt|perplexity|claude|github)\.[a-z.]+(?:[\/:]|$)/i.exec(ref || "") || [])[1]?.toLowerCase() || ""; };
+  const USAGE_FROM = usageFrom(location.search, document.referrer);
+  // (off the address once it's read, so a link copied from here doesn't say it's the poster's)
+  if (/[?&]via=/.test(location.search)) try { const q = new URLSearchParams(location.search); q.delete("via"); history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } catch {}
   function townUsage(place) {
     let uid = ""; try { uid = localStorage.getItem("an-uid") || ""; if (!/^[a-z0-9]{4,12}$/.test(uid)) { uid = Math.random().toString(36).slice(2, 10); localStorage.setItem("an-uid", uid); } } catch {}
     const id = Math.random().toString(36).slice(2, 12), start = Math.round(Date.now() / 1000), phone = matchMedia("(pointer: coarse)").matches,
@@ -83079,7 +83082,7 @@ float anNoise(vec2 p) {
     let shown = document.hidden ? 0 : performance.now(), spent = 0, sentAt = 0, dead = false;
     const secs = () => Math.round((spent + (shown ? performance.now() - shown : 0)) / 1000);
     const send = () => { const d = secs(); if (d < 15 || d === sentAt) return; sentAt = d; let n = ""; if (!window.EXPLORE_APP) try { n = testerName((localStorage.getItem("an-player") || "").replace(/[<>]/g, "").trim().slice(0, 16)); } catch {}  // (the iPhone app sends no name)
-      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app || window.EXPLORE_APP ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "" });
+      const body = JSON.stringify({ k: "v", i: id, u: uid, n, p: place, s: start, d, m: phone ? 1 : 0, a: app || window.EXPLORE_APP ? 1 : 0, v: document.querySelector('meta[name="an-commit"]')?.content || "", ...(USAGE_FROM ? { r: USAGE_FROM } : {}) });
       try { if (navigator.sendBeacon?.(USAGE_NTFY, new Blob([body], { type: "text/plain" }))) return; } catch {}
       fetch(USAGE_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); };
     const vis = () => { if (document.hidden) { if (shown) { spent += performance.now() - shown; shown = 0; } send(); } else if (!shown) shown = performance.now(); };

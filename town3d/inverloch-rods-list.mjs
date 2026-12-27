@@ -2,7 +2,7 @@
 // from the photos he took that day. They share one set of pictures and patterns (inverloch-kit.mjs), so they're added together. Raise a place's ?v= when its file changes.
 import { placesKit } from "./inverloch-kit.mjs?v=12";
 import * as church from "./inverloch-church.mjs?v=12";
-import * as lane from "./inverloch-lane.mjs?v=12";
+import * as lane from "./inverloch-lane.mjs?v=13";
 import * as inlet from "./inverloch-inlet.mjs?v=13";
 import * as school from "./inverloch-school.mjs?v=14";
 import * as bp from "./inverloch-bp.mjs?v=11";
@@ -26,7 +26,7 @@ import * as airfield from "./inverloch-airfield.mjs?v=6";
 import * as police from "./inverloch-police.mjs?v=5";
 import * as beachBox from "./inverloch-beach-box.mjs?v=5";
 import * as tennis from "./inverloch-tennis.mjs?v=6";
-import * as rainbow from "./inverloch-rainbow-park.mjs?v=4";
+import * as rainbow from "./inverloch-rainbow-park.mjs?v=6";
 import * as point from "./inverloch-point.mjs?v=4";
 import * as cabins from "./inverloch-cabins.mjs?v=4";
 import * as theInlet from "./inverloch-the-inlet.mjs?v=5";
@@ -35,25 +35,28 @@ import * as kinder from "./inverloch-kinder.mjs?v=2";
 import * as toilets from "./inverloch-jetty-toilets.mjs?v=3";
 import * as jetty from "./inverloch-jetty.mjs?v=3";
 import * as coach from "./inverloch-coach-stop.mjs?v=1";
-import * as prime from "./inverloch-prime-signs.mjs?v=11";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
+import * as prime from "./inverloch-prime-signs.mjs?v=12";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
 import * as corner from "./inverloch-corner-store.mjs?v=2";
 import * as angling from "./inverloch-angling-club.mjs?v=2";
 import * as lucky from "./inverloch-lucky13.mjs?v=3";
-import * as hub from "./inverloch-hub.mjs?v=2";
+import * as hub from "./inverloch-hub.mjs?v=3";
+import * as hubInside from "./inverloch-hub-inside.mjs?v=1";
 import * as motel from "./inverloch-motel.mjs?v=2";
 import * as reilly from "./inverloch-reilly.mjs?v=2";
 import * as laAuto from "./inverloch-la-auto.mjs?v=1";
 import * as dirtyThree from "./inverloch-dirty-three.mjs?v=2";
-import * as carnival from "./inverloch-carnival.mjs?v=1";   // (there from Boxing Day to Australia Day)
-import * as gladeBush from "./inverloch-glade-bush.mjs?v=1";
-import * as ripple from "./inverloch-ripple.mjs?v=1";
+import * as carnival from "./inverloch-carnival.mjs?v=2";   // (there from Boxing Day to Australia Day)
+import * as gladeBush from "./inverloch-glade-bush.mjs?v=3";
+import * as ripple from "./inverloch-ripple.mjs?v=2";
 import * as thompsonReserve from "./inverloch-thompson-reserve.mjs?v=1";   // (what stands round the oval: thompson, above, is the cricket pitch in the middle of it)
 import * as surfClub from "./inverloch-surf-club.mjs?v=2";
 import * as mitre from "./inverloch-mitre10.mjs?v=1";   // (Mitre 10, and Gas & Hire next door)
 import * as yards from "./inverloch-wonthaggi-yards.mjs?v=1";   // (the panel beater's, the firewood and the truck, past the mini golf)
 import * as cashinBush from "./inverloch-cashin-bush.mjs?v=1";   // (the big gum, the care home's sign and the belt of trees across from Mitre 10)
+import * as lionsBbq from "./inverloch-lions-bbq.mjs?v=1";   // (the shelter in The Glade, and the young trees along the path)
+import * as infoShelter from "./inverloch-info-shelter.mjs?v=1";   // (by beach track 27, with the bush round it)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
@@ -64,6 +67,6 @@ export const outline = (x, z) => all.map(p => p.outline?.(x, z)).find(Boolean) |
 
 export function installRodsList(THREE, T, m, o = {}) {
   const kit = placesKit(THREE, T, m, { ...o, art: Object.fromEntries(Object.entries(PLACES).flatMap(([name, p]) => Object.entries(p.art || {}).map(([n, a]) => [name + "." + n, a]))) });
-  Object.entries(PLACES).forEach(([name, p], i) => { try { p.build(kit.place(311 + i * 97, name), T, m); } catch (e) { console.warn("Inverloch: " + name + " could not be added", e); } });  // (one that fails leaves the others standing)
+  Object.entries(PLACES).forEach(([name, p], i) => { try { p.build(kit.place(311 + i * 97, name), T, m, o); } catch (e) { console.warn("Inverloch: " + name + " could not be added", e); } });  // (one that fails leaves the others standing)
   return kit.finish();
 }

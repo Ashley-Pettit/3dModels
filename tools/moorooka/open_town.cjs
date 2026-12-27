@@ -36,9 +36,9 @@ exports.near = async spots => { const T = BS.town, m = T.model, S = window.anSce
     if (n % 60 === 0) await new Promise(r => setTimeout(r, 0)); }
   return out.map(([d, w]) => [+d.toFixed(2), d < 1 ? w : ""]); };
 
-// In the page: stand at a spot, let the town come in round you, and draw it once at the size wanted: [[x, z, yaw, pitch], width, height] gives back a JPEG, as base64
-exports.shoot = async ([at, W, H]) => { const T = BS.town, F = BS.fly, S = window.anScene, C = window.anCam, [x, z, yaw, pitch = 0] = at, wait = ms => new Promise(r => setTimeout(r, ms));
+// In the page: stand at a spot, let the town come in round you, and draw it once at the size wanted: [[x, z, yaw, pitch, how high over the ground the camera is if it isn't your eyes, how wide its lens is], width, height] gives back a JPEG, as base64
+exports.shoot = async ([at, W, H]) => { const T = BS.town, F = BS.fly, S = window.anScene, C = window.anCam, [x, z, yaw, pitch = 0, up, fov = 52] = at, wait = ms => new Promise(r => setTimeout(r, ms));
   if (!window.__R) { const was = S.onBeforeRender; await new Promise(ok => { S.onBeforeRender = function (r, ...a) { window.__R = r; ok(); return was.call(this, r, ...a); }; window.__let(3); setTimeout(ok, 8000); }); S.onBeforeRender = was; } const R = window.__R, draw = R?.render; if (!R) throw new Error("nothing's being drawn");
   T.standAt(x, z, yaw, pitch); R.render = () => {}; for (let i = 0; i < 70; i++) { window.__let(1); await wait(70); } R.render = draw; for (let i = 0; i < 4; i++) { window.__let(1); await wait(60); }  // (not drawn while it comes in: drawing's most of the time it takes)
-  const s = R.getSize(new C.position.constructor()), pr = R.getPixelRatio(), was = [C.fov, C.aspect]; R.setPixelRatio(1); R.setSize(W, H, false); C.position.copy(F.pos); C.rotation.set(pitch, yaw, 0, "YXZ"); C.fov = 52; C.aspect = W / H; C.updateProjectionMatrix(); C.updateMatrixWorld(true); R.render(S, C);
+  const s = R.getSize(new C.position.constructor()), pr = R.getPixelRatio(), was = [C.fov, C.aspect]; R.setPixelRatio(1); R.setSize(W, H, false); C.position.copy(F.pos); if (up != null) C.position.y = T.model.groundAt(x, z) + up; C.rotation.set(pitch, yaw, 0, "YXZ"); C.fov = fov; C.aspect = W / H; C.updateProjectionMatrix(); C.updateMatrixWorld(true); R.render(S, C);
   const u = R.domElement.toDataURL("image/jpeg", .84); [C.fov, C.aspect] = was; C.updateProjectionMatrix(); R.setPixelRatio(pr); R.setSize(s.x, s.y, false); return u.split(",")[1]; };

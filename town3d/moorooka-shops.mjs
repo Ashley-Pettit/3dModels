@@ -9,7 +9,7 @@
 //   a  its address, if it's more exact          p, h, u, x, ph, w, t, s, on  as in inverloch-shops.mjs
 //   no the number on its door, if the address doesn't start with it          btn  as in inverloch-shops.mjs
 // Where each came from is in town3d/README.md. No Google listings: they can't be copied.
-import { installShops, later, key, easter, nth, hours, BOOKING } from "./inverloch-shops.mjs?v=28";
+import { installShops, later, key, easter, nth, hours, BOOKING } from "./inverloch-shops.mjs?v=29";
 
 export const CHECKED = "23 December 2026";
 const NOV = "16 November 2026";  // (when Explore's food list was last taken from OpenStreetMap: tools/food.py)
@@ -75,7 +75,7 @@ export const DETAILS = {
   "Roo Kitchen & Bar": { a: "1/193 Beaudesert Road", p: "0490 782 214", h: "Mo-Sa 06:00-14:15; Su 06:30-14:15", t: "Family owned, with brunch all day.", w: "https://www.rookitchen.com.au/", s: "ownmdb", on: DEC },
   "H24 Gym": { k: "24-hour gym", a: "2/193 Beaudesert Road", p: "0455 264 111", t: "Members can get in 24 hours. There's someone there 10 am to 7 pm Monday to Friday, and 10 am to 5 pm on weekends.", w: "https://www.h24gym.com.au/", s: "own", on: XMAS },
   "David Stephensen Optometrist": { a: "195-197 Beaudesert Road", no: "195", p: "07 3848 8979", w: "http://dsoptom.com.au/", s: "hd" },
-  "Rannchhod Arcade": { k: "Arcade: African and Middle Eastern groceries, fabrics, restaurants and barbers", a: "197-201 Beaudesert Road", t: "Made in Africa, Arhibu and Eliza restaurants, the barbers K:B and Dufanda, Anina Dubai and Moorvale Pharmacy are inside. Arhibu's downstairs, with Ethiopian food for breakfast, lunch and dinner.", s: "hey", on: "November 2026" },
+  "Ranchhod Arcade": { k: "Arcade: African and Middle Eastern groceries, fabrics, restaurants and barbers", a: "197-201 Beaudesert Road", t: "Made in Africa, Arhibu and Eliza restaurants, the barbers K:B and Dufanda, Anina Dubai and Moorvale Pharmacy are inside. Arhibu's downstairs, with Ethiopian food for breakfast, lunch and dinner.", s: "hey", on: "November 2026" },
   "Afro Restaurant": { k: "Ethiopian and Eritrean restaurant", t: "The chef's platters feed 2 to 5 people, and there are vegan dishes.", s: "hey", on: "November 2026" },
   "Ho Choi": { p: "07 3848 3785", h: "Tu-Th 11:00-21:00; Fr-Sa 11:00-21:30; Su 11:00-21:00", s: "osm", on: NOV },
   "Zeitoon": { a: "4/204 Beaudesert Road", p: "07 3848 0271", w: "https://zeitoonrestaurant.com.au/contact", s: "own", on: XMAS },

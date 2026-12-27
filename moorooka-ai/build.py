@@ -15,7 +15,8 @@ from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_APP = os.path.join(HERE, "..", "app.html")
-EXPLORE_3D = "https://ashley-pettit.github.io/3dModels/moorooka/explore/"
+EXPLORE_3D = "https://moorooka.prime3d.au/?via=hey"  # Moorooka Prime (via: Usage in its Settings can say who came from here)
+EXPLORE_3D_PAGE = "https://moorooka.prime3d.au/moorooka-prime/"  # what it is, for the chat to send people to
 
 # Meet locals: the only suburbs, interests and meeting places a profile may use. One list, shared by the page and the
 # Cloudflare Worker, so a profile can never carry a place or an interest somebody typed in themselves. Every meeting
@@ -302,7 +303,7 @@ def main():
         if b["s"] not in (b["a"] or ""): t += f" ({b['s']})"
         return t
     directory = "\n".join(line(b) for b in sorted(biz, key=lambda x: (x["c"], x["n"].lower())))
-    knowledge = knowledge.replace("EXPLORE_3D_URL", EXPLORE_3D).replace("{{DIRECTORY}}", directory or "(not available)")
+    knowledge = knowledge.replace("EXPLORE_3D_URL", EXPLORE_3D_PAGE).replace("{{DIRECTORY}}", directory or "(not available)")
     knowledge = knowledge.replace("{{JOB_CATS}}", ", ".join(JOBS["cats"])).replace("{{JOB_SUBURBS}}", ", ".join(MEET["suburbs"]))
     events = read_events(data)
     knowledge = knowledge.replace("{{EVENTS}}", event_lines(events))
