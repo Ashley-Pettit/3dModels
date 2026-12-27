@@ -9190,3 +9190,18 @@ Rod walked the street on 14 December and took one photo square on to each shop, 
 **Guesses.** What's inside each window past the first metre or two, the backs of the row and of number 23, the roofs no photo sees over, and how deep the dentist's is.
 **Left out:** everybody in the photos, prices, phone numbers and web addresses on the glass, the pie shop's chef and Teepees' own tent (plain ones stand in for both), and what the shops' posters say.
 **Not done yet:** in front of the agency and Benny's the kerb comes out about 3 m, with garden beds, a brick path, tables and four flagpoles. The town still has parking there.
+
+## Inverloch: Ramsey Boulevard without the humps (28 December 2026)
+
+Ash, with a picture from the corner of St Kilda Street looking up to the Esplanade Hotel: "This road is a bit hilly. In the real world it isn't this hilly". It went up and down by as much as 12 in 100, a different way every 20 m or so (20.6 m of climbing
+and falling in 508 m), and leant up to 27 in 100 towards the beach.
+
+- **Why.** Three things on top of each other. The survey's out by 20 to 40 cm along here, which is nothing for a hill and a lot for a road. The land's a spot every 10 m (20 on Medium and Low), so a road at the foot of a bank is held up by the bank on one side
+  and the lawn on the other. And the model draws every hill half as high again as life.
+- **What it is now.** The survey smoothed, with its slopes at their true size, on the town's own trend, so it still meets the land and the side streets. It's 5 in 100 at most, where the real one is about 3, and as good as level from side to side.
+  `tools/inverloch/even_roads.py` works it out and sets 402 of `height.png`'s spots, none of them by more than 2.3 m as drawn (the bank's foot, by the houses). Its heights are in `even-roads.json`. Running it again changes nothing.
+- **What stayed.** The road's middle is as high as it was for the first few metres at Pensioners Point and the last 60 m to the hotel's corner, so it meets what's there; only its lean came out. What stands along here goes by the ground, so it came with it: nothing's floating or buried that wasn't
+  (every solid piece within 40 m was measured before and after).
+- **Another road like it?** The same three things are true all over town. Give the script another `MAIN` and `SIDES`. The model has its own way to do this (`i2` in the bundle, six roads: Hillside Avenue is one), but a piece of finer ground can't overlap the Glade's, and here it would have taken the
+  Glade's out. This costs nothing to draw: the same ground, at other heights. Anyone who's been before downloads the height picture again, once (0.7 MB).
+- Test: `tools/test-inverloch-even-roads.mjs`, on High's ground and Medium's.
