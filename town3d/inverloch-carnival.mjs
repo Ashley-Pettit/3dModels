@@ -2,10 +2,10 @@
 // Sizzler, four stalls, the ticket van, and coffee and donuts. From 98 photos Rod took there on 26 December 2026 (none of them is in here). About 40 were lined up together, which put each ride
 // within a metre of where it stands and gave their sizes.
 //
-// It's in town only while it's on: from 26 December to 26 January, by the day in Inverloch (SEASON, the dates the What's on calendar has), then it packs up by itself and the grass is back. To have
-// it another summer, change SEASON. The fence and the trees along Reilly Street, and the gravel round the oval, stay.
+// It's off until it's wanted (Ash, 27 December 2026: "Turn off the carnivals by default and have a btn to turn it on like the market day btn"). The Carnival button just inside the gate on Reilly Street puts
+// it up and packs it away, on any day of the year, and none of it is made until then. The fence and the trees along Reilly Street, and the gravel round the oval, are always there (`build`, with Rod's list).
 //
-// What stands still is here, built with Rod's list. What turns is in inverloch-carnival-rides.mjs, which uses the places and heights below.
+// What stands still is here (`raise`). What turns is in inverloch-carnival-rides.mjs, which uses the places and heights below, and puts the lot up and packs it away.
 //
 // Guesses: the dodgems' back half, the backs of the vans, what's in the stalls past the front row, how fast each ride goes, and who's driving the dodgems. The street's footpath is 4 m nearer than
 // the real one, so the fence and what's beside it are that much further in.
@@ -14,11 +14,6 @@
 // Rod, 27 December, with four more photos: "Some minor signage improvements". The printed banners along the temporary fence, down the drive and behind the netball courts (BANNERS), and the drive itself:
 // it's dark gravel from the oval's edge to the pavilion, and was a narrow tan track. The operator's logo in the yellow oval is left off: ours says Inverloch.
 import { clear, four, inside, line } from "./inverloch-kit.mjs?v=12";
-
-export const SEASON = ["2026-12-26", "2027-01-26"];
-export const dayThere = now => { const q = Object.fromEntries(new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Melbourne", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now).map(p => [p.type, p.value])); return `${q.year}-${q.month}-${q.day}`; };
-export const isOn = (now = new Date()) => { const d = dayThere(now); return d >= SEASON[0] && d <= SEASON[1]; };
-export const ON = globalThis.anCarnival ?? isOn();   // (looked at once, as the town opens)
 
 // ---- where things are. Each has a measure of its own: u along it, v across it to the right (so out towards you, where it has a front), from a corner or its middle, turned this many degrees from
 // east towards south
@@ -37,13 +32,15 @@ export const levels = ground => ({ wheel: top(ground, rect(WHEEL, -4.5, 3.7, -2,
 
 // ---- the fence along Reilly Street, inside the town's footpath, and its gate. It's there all year, and so are the trees
 export const FENCE = [[-159, -500.9], [-157.5, -506.3], [-155.75, -518.4], [-152.85, -540], [-150.45, -556.5]], GATE = [-156.05, -516.6, 3.2];
+// its button's stand, just inside the gate on your right, and where you read it from: the footpath at the gate, where Go to puts you (app.html's invCarnivalButton)
+export const BUTTON = { at: [-160.3, -518.4], from: [-154.3, -515.3] };
 const TREES = [[-158.75, -496.6, 8, 3.9], [-157.15, -505.2, 7.6, 3.7], [-155.75, -513.4, 7, 3.2], [-151.75, -542.7, 7.8, 3.8], [-150.55, -551.1, 6.6, 3.1]];
 // what's under it all: the gravel the stalls back on to, out to the track round the oval; the car park it runs up to, between the scout hall and the football club's yard; and the pale crushed rock by the courts
 export const GRAVEL = [[-184.7, -561.2], [-181, -560.5], [-180.4, -551.6], [-181.6, -543], [-182.6, -533], [-181.9, -526.2], [-178.4, -521.5], [-178.9, -511.4], [-187, -509.4], [-196.1, -511.2], [-197, -512.7], [-189.55, -530.6], [-186.5, -551]];
 export const PARKING = [[-185, -560.9], [-197.2, -590.1], [-205.2, -598.9], [-179.3, -594.3], [-175.3, -617.4], [-159.3, -617.2], [-164.8, -609.1], [-167.95, -599.5], [-169.5, -586.4], [-170.4, -580], [-173.6, -570], [-177.5, -560.9], [-180.6, -552.6], [-181.2, -560.7]], ROCK = [[-167, -507.6], [-160.3, -507.1], [-160.2, -502.9], [-167.3, -504.3]];
 const all = [[-196.4, -509.5], [-187, -504.6], [-157.7, -504.4], [-150.6, -556.5], [-150.4, -564.6], [-165.8, -567.8], [-184.2, -561.5]];
 export const gone = () => false;
-export const noPeople = (x, z) => ON && inside(all, x, z);
+export const noPeople = (x, z) => inside(all, x, z);   // (up or not, as it can go up any time)
 // the gravel drive round the oval's south side, off the state's aerial, from the club rooms to here (and out in front of the netball pavilion), and the tan track it takes the place of
 export const DRIVE = [[-281.4, -494.6], [-279.6, -496], [-276, -498.6], [-268, -497.9], [-258, -497.7], [-249, -498.6], [-240, -500.3], [-231, -503.2], [-222, -507], [-213.6, -512.4], [-207.5, -517.6], [-203.6, -521.9], [-200.4, -526.6], [-198, -532.2], [-196.7, -537.6], [-195.6, -545], [-193.8, -553], [-192.6, -560.4], [-185, -560.9],
   [-186.5, -551], [-189.55, -530.6], [-197, -512.7], [-196.1, -511.2], [-200.2, -510], [-205, -507.4], [-210, -504.4], [-214.4, -502.3], [-215.4, -496], [-218.3, -478.6], [-221, -474.6], [-226, -476.6], [-232, -481.5], [-237.5, -485.2], [-244, -487], [-256, -487.6], [-270, -487], [-280, -486.2], [-287.4, -484.4]];
@@ -71,7 +68,12 @@ const donut = (g, x, y, r) => { ball(g, x, y, r, r * .86, "#c97a2c"); ball(g, x,
 const cup = (g, x, y, s) => { for (let i = 0; i < 11; i++) ball(g, x + s * (-.62 + i * .125), y + s * (.66 + (i % 2) * .1), s * .1, s * .065, i % 3 ? "#5a3218" : "#7a4a26", i); g.fillStyle = "#e9cfae"; g.beginPath(); g.moveTo(x - s * .44, y - s * .55); g.lineTo(x + s * .44, y - s * .55); g.lineTo(x + s * .31, y + s * .72); g.lineTo(x - s * .31, y + s * .72); g.fill(); g.fillStyle = "#c98a5a"; g.beginPath(); g.moveTo(x + s * .12, y - s * .55); g.lineTo(x + s * .44, y - s * .55); g.lineTo(x + s * .31, y + s * .72); g.lineTo(x + s * .1, y + s * .72); g.fill(); ball(g, x - s * .06, y + s * .1, s * .2, s * .16, "#7a4426"); ball(g, x - s * .06, y + s * .06, s * .13, s * .08, "#e9cfae"); ball(g, x, y - s * .58, s * .52, s * .15, "#8fa3b8"); ball(g, x, y - s * .64, s * .47, s * .13, "#dfe6ec"); };
 const tooth = (g, w, h, a, b) => { g.fillStyle = a; g.beginPath(); g.moveTo(0, 0); for (let i = 0; i <= 24; i++) g.lineTo(w * i / 24, h * (.2 + (i % 2 ? .1 : 0))); g.lineTo(w, 0); g.fill(); g.strokeStyle = b; g.lineWidth = h * .05; g.beginPath(); for (let i = 0; i <= 48; i++) g.lineTo(w * i / 48, h * (.3 + .06 * Math.sin(i * 1.05))); g.stroke(); };
 
-export const art = !ON ? {} : {
+// the flag's in the list's own picture, always, as The Ripple flies one too
+export const art = {
+  flag: [1.7, .85, 40, (g, w, h, { box }) => { box("#1d2f6f", 0, 0, w, h); const W = w / 2, H = h / 2; g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.lineWidth = H * .22; g.strokeStyle = "#f3f1ec"; for (const [a, b] of [[0, H], [H, 0]]) { g.beginPath(); g.moveTo(0, a); g.lineTo(W, b); g.stroke(); } g.lineWidth = H * .08; g.strokeStyle = "#c2242c"; for (const [a, b] of [[0, H], [H, 0]]) { g.beginPath(); g.moveTo(0, a); g.lineTo(W, b); g.stroke(); } box("#f3f1ec", W * .41, 0, W * .18, H); box("#f3f1ec", 0, H * .35, W, H * .3); box("#c2242c", W * .45, 0, W * .1, H); box("#c2242c", 0, H * .4, W, H * .2); g.restore(); star(g, w * .25, h * .76, h * .13, "#f3f1ec", 7); for (const [x, y, r] of [[.75, .18, .07], [.75, .84, .07], [.62, .46, .07], [.87, .38, .07], [.8, .56, .04]]) star(g, w * x, h * y, h * r, "#f3f1ec", 7); }, false, 1],
+};
+// and these are painted when the carnival goes up, in a picture of its own
+export const pictures = {
   // the printed banners: pink and blue rays, the fair in black along the foot, a yellow oval, and the name in orange letters
   fairground: [6.6, 1.72, 44, (g, w, h, { box }) => { rays(g, w, h, w * .62, h * 1.1, 13, "#db4f7e", "#a9b7e4"); const INK = "#1b1a26"; g.fillStyle = INK; g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= 22; i++) g.lineTo(w * i / 22, h * (.84 - .05 * Math.sin(i * 1.3) - .04 * Math.sin(i * .5))); g.lineTo(w, h); g.fill(); fair(g, w * .53, h * .46, h * .27, INK); fair(g, w * .9, h * .52, h * .18, INK);
     for (const [x, y, s] of [[.1, .3, .17], [.27, .42, .12], [.36, .36, .13], [.72, .4, .13]]) { g.fillStyle = INK; g.fillRect(w * x - h * .018, h * y, h * .036, h * (.85 - y)); ball(g, w * x, h * y, h * s * 1.5, h * s * .3, INK); g.strokeStyle = INK; g.lineWidth = 1; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(w * x + i * h * s * .42, h * y); g.lineTo(w * x + i * h * s * .56, h * (y + s * 1.5)); g.stroke(); g.fillRect(w * x + i * h * s * .56 - h * .012, h * (y + s * 1.5), h * .024, h * .04); } } for (const [x, y] of [[.2, .2], [.66, .22], [.8, .3]]) { ball(g, w * x, h * y, h * .06, h * .04, INK); g.fillRect(w * x - h * .012, h * (y + .05), h * .024, h * .03); }
@@ -138,20 +140,23 @@ export const art = !ON ? {} : {
   tower: [.62, 3, 34, (g, w, h, { text }) => { fade(g, 0, 0, 0, h, "#d8398a", "#2f55b0", w, h); [..."SUPERSTAR"].forEach((c, i) => edged(text, c, w / 2, h * (.07 + i * .106), h * .1, w * .8, "#f3f1ec", "#24307a", h * .006)); }, false, 1],
   free: [1.45, 1.2, 46, (g, w, h, { box, text }) => { box("#b9301f", 0, 0, w, h); box("#d8452a", w * .04, h * .05, w * .92, h * .9); edged(text, "FREE", w / 2, h * .32, h * .38, w * .7, "#f0b23a", "#3f1208", h * .025); edged(text, "ENTRY", w / 2, h * .71, h * .38, w * .84, "#f0b23a", "#3f1208", h * .025); for (const [x, y] of [[.1, .13], [.9, .13], [.1, .87], [.9, .87]]) star(g, w * x, h * y, h * .07, "#4fb8b0"); }, false, 1],
   ninety: [1.9, 1.85, 40, (g, w, h, { box, text }) => { box("#dfe4ea", 0, 0, w, h); g.strokeStyle = "#7d8fae"; g.lineWidth = 2; g.strokeRect(w * .03, h * .03, w * .94, h * .94); text("1936 - 2026", w / 2, h * .1, h * .09, w * .6, "#2a3f7a", { weight: 900 }); fair(g, w * .3, h * .42, h * .15, "#c9762c"); fair(g, w * .72, h * .46, h * .1, "#2a3f7a"); edged(text, "90", w * .5, h * .6, h * .3, w * .4, "#2a3f7a", "#f6f7f9", h * .012); text("YEARS OF THE", w / 2, h * .8, h * .075, w * .6, "#c2342c", { weight: 900 }); text("INVERLOCH CARNIVAL", w / 2, h * .91, h * .1, w * .86, "#2a3f7a", { weight: 900 }); }, false, 1],
-  flag: [1.7, .85, 40, (g, w, h, { box }) => { box("#1d2f6f", 0, 0, w, h); const W = w / 2, H = h / 2; g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); g.lineWidth = H * .22; g.strokeStyle = "#f3f1ec"; for (const [a, b] of [[0, H], [H, 0]]) { g.beginPath(); g.moveTo(0, a); g.lineTo(W, b); g.stroke(); } g.lineWidth = H * .08; g.strokeStyle = "#c2242c"; for (const [a, b] of [[0, H], [H, 0]]) { g.beginPath(); g.moveTo(0, a); g.lineTo(W, b); g.stroke(); } box("#f3f1ec", W * .41, 0, W * .18, H); box("#f3f1ec", 0, H * .35, W, H * .3); box("#c2242c", W * .45, 0, W * .1, H); box("#c2242c", 0, H * .4, W, H * .2); g.restore(); star(g, w * .25, h * .76, h * .13, "#f3f1ec", 7); for (const [x, y, r] of [[.75, .18, .07], [.75, .84, .07], [.62, .46, .07], [.87, .38, .07], [.8, .56, .04]]) star(g, w * x, h * y, h * r, "#f3f1ec", 7); }, false, 1],
   booth: [1.5, 2.6, 32, (g, w, h, { box, text }) => { box("#8d9499", 0, 0, w, h); box("#2a56a8", w * .1, h * .22, w * .8, h * .42); box("#1c3a78", w * .485, h * .22, w * .03, h * .42); box("#b3242c", 0, h * .04, w, h * .14); edged(text, "TICKETS", w / 2, h * .115, h * .09, w * .82, "#4fa9e0", "#1b1b20", h * .006); lamps(g, w, h * .19, h * .009, h * .03); box("#6b4f86", 0, h * .86, w, h * .14); }, false, 1],
 };
 
-export function build(K, T) {
-  const { ground, small, solid, veil, rgb } = K, land = p => ground(...p), quad = (a, b, c, d, hex, k = 1, S = solid) => K.quad(S, a, b, c, d, rgb(hex, k)), X = (F, u, v, y) => { const [x, z] = F(u, v); return [x, y, z]; };
-  // ---- all year: the gravel round the oval and up to the car park, the black fence along the street with its gate standing open, and the trees over the footpath
+// ---- always there: the gravel round the oval and up to the car park, the black fence along the street with its gate standing open, and the trees over the footpath
+const BLACK = 0x1d1f21;
+export function build(K) {
+  const { ground, small } = K, land = p => ground(...p);
   K.lay("gravel", PARKING); K.lay("gravel", DRIVE); K.lay("gravel", DRIVE_EAST); K.lay("gravel", GRAVEL); K.lay("sand", ROCK);
-  const BLACK = 0x1d1f21; { const on = line(FENCE[1], FENCE[2]), post = (p, h = 1.85, r = .035) => { const y = land(p); K.pole(...p, y - .2, y + h, r, BLACK); }; const mesh = (a, b) => { const Q = line(a, b), n = Math.max(1, Math.round(Q.L / 3)); for (let i = 0; i < n; i++) { const p = Q.at(Q.L * i / n), q = Q.at(Q.L * (i + 1) / n), y0 = land(p), y1 = land(q); K.net([p[0], y0 + .04, p[1]], [q[0], y1 + .04, q[1]], [q[0], y1 + 1.75, q[1]], [p[0], y0 + 1.75, p[1]]); K.beam([p[0], y0 + 1.78, p[1]], [q[0], y1 + 1.78, q[1]], .017, BLACK); post(p); if (i === n - 1) post(q); } K.wallIn(four(Q, 0, Q.L, -.06, .06)); };
+  { const on = line(FENCE[1], FENCE[2]), post = (p, h = 1.85, r = .035) => { const y = land(p); K.pole(...p, y - .2, y + h, r, BLACK); }; const mesh = (a, b) => { const Q = line(a, b), n = Math.max(1, Math.round(Q.L / 3)); for (let i = 0; i < n; i++) { const p = Q.at(Q.L * i / n), q = Q.at(Q.L * (i + 1) / n), y0 = land(p), y1 = land(q); K.net([p[0], y0 + .04, p[1]], [q[0], y1 + .04, q[1]], [q[0], y1 + 1.75, q[1]], [p[0], y0 + 1.75, p[1]]); K.beam([p[0], y0 + 1.78, p[1]], [q[0], y1 + 1.78, q[1]], .017, BLACK); post(p); if (i === n - 1) post(q); } K.wallIn(four(Q, 0, Q.L, -.06, .06)); };
     const at = Math.hypot(GATE[0] - FENCE[1][0], GATE[1] - FENCE[1][1]), a = on.at(at - GATE[2] / 2), b = on.at(at + GATE[2] / 2); mesh(FENCE[0], FENCE[1]); mesh(FENCE[1], a); mesh(b, FENCE[2]); mesh(FENCE[2], FENCE[3]); mesh(FENCE[3], FENCE[4]);
     for (const [p, s] of [[a, 1], [b, -1]]) { const q = [p[0] - 1.5, p[1] - s * .35], y0 = land(p), y1 = land(q); K.net([p[0], y0 + .1, p[1]], [q[0], y1 + .1, q[1]], [q[0], y1 + 1.75, q[1]], [p[0], y0 + 1.75, p[1]]); for (const h of [.1, .9, 1.75]) K.beam([p[0], y0 + h, p[1]], [q[0], y1 + h, q[1]], .02, BLACK); K.beam([q[0], y1 + .1, q[1]], [q[0], y1 + 1.75, q[1]], .02, BLACK); K.wallIn(four(line(p, q), 0, Math.hypot(q[0] - p[0], q[1] - p[1]), -.05, .05)); } }
   for (const [x, z, h, w] of TREES) K.tree(x, z, h, w, { bark: 0x4d4439, leaf: [0x35482a, 0x3f5531, 0x2f4026], trunks: 3, clumps: small ? 9 : 13, r: .15, from: .34, fat: 1.18 });
-  if (!ON) return;
+}
 
+// ---- there only while it's up
+export function raise(K) {
+  const { ground, small, solid, veil, rgb } = K, land = p => ground(...p), quad = (a, b, c, d, hex, k = 1, S = solid) => K.quad(S, a, b, c, d, rgb(hex, k)), X = (F, u, v, y) => { const [x, z] = F(u, v); return [x, y, z]; };
   // ---- what the rides share
   const Y = levels(ground), WHITE = 0xe4e6e5, STEEL = 0xb4babd, RED = 0xc4303c, BLUE = 0x2a5fb5, GOLD = 0xe2a722, GREEN = 0x4f9a35, DARK = 0x26282c;
   const box = (F, u0, u1, v0, v1, y0, y1, hex, k = 1) => K.box(F((u0 + u1) / 2, (v0 + v1) / 2), F.u, u1 - u0, y1 - y0, v1 - v0, y0, hex, k), bar = (F, [u0, v0, y0], [u1, v1, y1], t, hex, k = 1) => K.beam(X(F, u0, v0, y0), X(F, u1, v1, y1), t, hex, k), solidRing = (F, ...r) => K.wallIn(r.map(p => F(...p)));
@@ -231,7 +236,7 @@ export function build(K, T) {
   { const F = GATOR, y = Y.gator, d = y + .88, L = 6.93, lo = Math.min(...[-1.7, 3, 8.6].map(u => land(F(u, 0)))) - .15; box(F, -1.7, 8.65, -2.3, -.02, d - .14, d - .02, 0xd8722c); box(F, -1.62, 8.57, -2.22, -.1, d - .02, d, 0x4f8f3e); strip("teal", 3.45, F, [-1.72, .02], [8.65, .02], lo, d - .06); paintOn(0x2b2e31, F, [8.65, -2.3], [-1.7, -2.3], y - .1, d - .14, .8); for (const [a, b] of [[[-1.72, -2.3], [-1.72, .02]], [[8.67, .02], [8.67, -2.3]]]) paintOn(0x1f5e63, F, a, b, lo, d - .06);
     for (const u of [0, L]) { box(F, u - .07, u + .07, -.12, .02, d, d + 2.35, WHITE); bar(F, [u, -.1, d + 1.35], [u, -2.2, d + 2.22], .035, WHITE); bar(F, [u, -.05, d + 2.2], [u + (u ? -.95 : .95), .06, d + .02], .05, RED); } box(F, -.12, L + .12, -.13, .03, d + 2.2, d + 2.42, 0xd3d8da); box(F, -.1, L + .1, -2.3, -.14, d + 2.24, d + 2.3, 0xc9cfd1); for (let i = 0; i <= 6; i++) bar(F, [L * i / 6, -.2, d + 2.18], [L * i / 6, -2.25, d + 2.18], .025, WHITE); for (const u of [1.2, 5.7]) lampbox(F, u, .12, d + 2.05);
     pic("letters", F, [.02, -.04], [6.91, -.04], d + 2.46, d + 3.6); for (const u of [0, 1.86, 3.5, 5.2, 6.93]) bar(F, [u, -.08, d + 2.4], [u, -.08, d + 3.66], .014, 0x2c3a5a); bar(F, [0, -.08, d + 3.64], [6.93, -.08, d + 3.64], .012, 0x2c3a5a); for (const u of [-1.72, 7.02]) { pic("jungle", F, [u, .035], [u + 1.63, .035], d - .1, d + 2.35); paintOn(WHITE, F, [u + 1.63, 0], [u, 0], d - .1, d + 2.35, .92); }
-    rails([F(.12, -.2), F(4.95, -.2)], { y: d, h: .95, hex: 0xc23a48, gap: .14, panel: 1.6, hard: false }); bar(F, [6.5, -.2, d + .95], [L, -.2, d + .95], .02, 0x6cb53a); box(F, .1, L - .1, -.95, -.75, d, d + .28, RED); steps(F, 5.02, 6.45, .03, 1.15, land(F(5.8, 1.2)), d, 4, 0xa3a8a6);
+    rails([F(.12, -.2), F(4.95, -.2)], { y: d, h: .95, hex: 0xc23a48, gap: .14, panel: 1.6, hard: false }); bar(F, [6.5, -.2, d + .95], [L, -.2, d + .95], .02, 0x6cb53a); box(F, .1, L - .1, -.93, -.75, d, d + .28, RED); steps(F, 5.02, 6.45, .03, 1.15, land(F(5.8, 1.2)), d, 4, 0xa3a8a6);
     const N = small ? 30 : 46, at = (t, o) => { const [u, v, h] = track(t), [u1, v1] = track(t + .004), l = Math.hypot(u1 - u, v1 - v) || 1; return [u - (v1 - v) / l * o, v + (u1 - u) / l * o, y + h]; }; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N; for (const o of [-.3, .3]) bar(F, at(a, o), at(b, o), .035, 0x24262a); const p = at(a, -.3), q = at(a, .3), [w] = [.05]; bar(F, [p[0], p[1], p[2] - .06], [q[0], q[1], q[2] - .06], w, 0xe06a2c); }
     for (const t of [.045, .125, .205, .285, .365, .455]) { const [u, v, h] = track(t), g = land(F(u, v)), top = y + h - .1; bar(F, [u, v, g - .1], [u, v, top], .05, GOLD); box(F, u - .16, u + .16, v - .16, v + .16, g - .02, g + .03, GOLD); const [a, b] = [at(t - .022, 0), at(t + .022, 0)]; for (const q of [a, b]) bar(F, [u, v, g + .28], [q[0], q[1], q[2] - .1], .028, GOLD); }
     const out = Array.from({ length: 13 }, (_, i) => { const t = -.035 + i * .57 / 12, [u, v] = track(t), [cu, cv] = [3.45, -4.45], l = Math.hypot(u - cu, v - cv); return [u + (u - cu) / l * .95, Math.min(-.2, v + (v - cv) / l * .85)]; }), ring = [[8.65, -.4], ...out, [-1.72, -.4]].map(p => F(...p)); rails(ring, { hex: 0xe1e3e2, panel: 2.2 }); solidRing(F, [-1.75, .08], [4.95, .08], [4.95, 1.2], [6.5, 1.2], [6.5, .08], [8.7, .08], [8.7, -2.4], [-1.75, -2.4]); }

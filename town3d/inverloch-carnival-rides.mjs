@@ -1,10 +1,10 @@
 // What turns at the Inverloch Family Carnival (inverloch-carnival.mjs has the rest, and where it all is): the big wheel, the teacups, Crazy Wave, The Kraken, the Sizzler, the Go Gator's train and
-// the dodgems.
+// the dodgems. And at the end, what puts the whole carnival up and packs it away.
 //
 // Light: each kind of piece is one shape, drawn as many times as there are of it, in the townspeople's own material, so no new shader and no picture. Where a piece goes is worked out from the
 // clock alone, 30 times a second at most and only near the carnival (NEAR; the wheel, which shows over the roofs, further off). Nothing's fetched, listened for or put on the page.
-import { paint } from "./inverloch-kit.mjs?v=12";
-import { CUPS, DODGEM, GATOR, KRAKEN, ON, SIZE, SIZZLER, WAVE, WHEEL, levels, track } from "./inverloch-carnival.mjs?v=2";
+import { inside, paint, placesKit, toLine } from "./inverloch-kit.mjs?v=12";
+import { BUTTON, CUPS, DODGEM, GATOR, KRAKEN, SIZE, SIZZLER, WAVE, WHEEL, art, levels, pictures, raise, track } from "./inverloch-carnival.mjs?v=3";
 
 export const NEAR = 170, FAR = 620;   // metres: how near you are for all of it, and for the wheel
 const TAU = Math.PI * 2, lin = hex => [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
@@ -79,7 +79,7 @@ export const lift = (b, t, i) => .17 + .95 * Math.max(0, Math.cos(b - Math.atan2
 export const parked = i => { const [L, D] = SIZE.floor; return [[1, -1.35, 1.48], [1, -3.5, 1.6], [L - 1, -D + 1.35, 1.66], [L - 1, -D + 3.5, 1.52]][i]; };
 
 export function installRides(T, m, { small = false, loading = () => false } = {}) {
-  const P = { frame() {}, dispose() {} }; if (!ON || !m.insides) return P;
+  const P = { frame() {}, dispose() {} }; if (!m.insides) return P;
   let room = null, group = null, K = null, Y = null, last = 0, near = null;
   // (Y: how high each ride stands. Worked out once: what stands still was built on that land, and stays there if the town's drawn at another level later)
   const free = () => { for (const q of Object.values(K)) { q.geometry.dispose(); q.dispose?.(); } K = null; };
@@ -105,3 +105,18 @@ export function installRides(T, m, { small = false, loading = () => false } = {}
     const t = Date.now() / 1000 % 86400; wheel(t); K.wheel.instanceMatrix.needsUpdate = K.cage.instanceMatrix.needsUpdate = true; if (!close) return; rest(t); for (const q of Object.values(K)) q.instanceMatrix.needsUpdate = true; };
   P.frame = () => { try { tick(); } catch (e) { P.frame = () => {}; group?.parent?.remove(group); console.warn("Inverloch: the carnival's rides stopped", e); } };  // (never the whole town with them)
   P.dispose = () => { group?.parent?.remove(group); if (K) free(); }; P.near = () => near; return P; }
+
+// ---- the whole carnival, put up and packed away: C.setEnabled(on, where you are), then C.frame() does it. It's off to start with, and none of it's made until it's wanted: what stands still is shaped, then
+// painted and added with what stops you, then what turns, each in a frame of its own. Packed away, all of it's let go of. Nothing's made or taken away while `wait` says so: a thumb on a stick.
+// It won't go up on top of you: setEnabled says false if you're where something goes, and if you've walked there since, it waits until you've moved (`pose`: { x, z, radius }).
+export function installCarnival(THREE, T, m, { grid, shade, small = false, loading = () => false, wait = () => false, pose = () => null } = {}) {
+  const C = { enabled: false, button: BUTTON, setEnabled, frame, dispose }, UP = 3; let stage = 0, kit = null, rings = null, still = null, sheets = [], walls = [], rides = null, dead = false, broken = false;
+  const shape = () => { const R = [], to = { groundAt: (x, z) => m.groundAt(x, z), addParts: parts => { sheets = parts.map(p => p.map).filter(Boolean); still = m.addParts(parts); } }, K = placesKit(THREE, T, to, { art: { ...art, ...pictures }, grid: { polygon: r => { R.push(r); }, post: (x, z, r) => { R.push(Array.from({ length: 8 }, (_, i) => [x + r * Math.cos(i * Math.PI / 4), z + r * Math.sin(i * Math.PI / 4)])); } }, shade, small }); raise(K.place(1226, "carnival")); kit = K; rings = R; stage = 1; };
+  const clear = p => !p || !rings.some(r => inside(r, p.x, p.z) || toLine([...r, r[0]], p.x, p.z) < (p.radius ?? .35) + .1);
+  const down = () => { rides?.dispose(); try { still?.remove(); } catch {} for (const w of walls) grid?.remove(w); for (const c of sheets) if (c.width) c.width = c.height = 0; /* (Safari keeps a picture until it next clears up) */ kit = still = rides = null; sheets = []; walls = []; stage = 0; };
+  const failed = e => { console.warn("Inverloch: the carnival could not be put up", e); C.enabled = false; broken = true; down(); };  // (and it isn't tried again: Ash's leaving it on asks every second)
+  function setEnabled(on, at) { if (dead) return false; if (!on === !C.enabled) return true; if (on) { if (broken) return false; if (!rings) try { shape(); } catch (e) { failed(e); return false; } if (!clear(at)) { if (!still) down(); return false; } } C.enabled = !!on; return true; }
+  function frame() { if (dead) return; rides?.frame(); if (stage === (C.enabled ? UP : 0) || wait()) return; if (!C.enabled) return down();
+    try { if (!stage) shape(); else if (stage === 1) { if (!clear(pose())) return; kit.finish(); kit = null; walls = rings.map(r => grid?.polygon(r)); stage = 2; } else { rides = installRides(T, m, { small, loading }); stage = UP; } } catch (e) { failed(e); } }
+  function dispose() { if (dead) return; dead = true; down(); }
+  return C; }
