@@ -36,3 +36,12 @@
 12:48:15.027    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":201,"name":"sideways 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2840,null],"nav":[],"err":null}
 12:48:34.599    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":201,"name":"up 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2772,null],"nav":[],"err":null}
 12:48:43.623    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":20,"name":"sideways 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2855,null],"nav":[],"err":null}
+12:48:50.828    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":20,"name":"up 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2857,null],"nav":[],"err":null}
+12:48:58.221    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":84,"name":"sideways 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2851,null],"nav":[],"err":null}
+12:49:06.074    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":84,"name":"up 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2866,null],"nav":[],"err":null}
+12:49:13.296    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":318,"name":"sideways 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2848,null],"nav":[],"err":null}
+12:49:20.087    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":318,"name":"up 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2865,null],"nav":[],"err":null}
+12:49:27.190    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":382,"name":"sideways 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2866,null],"nav":[],"err":null}
+12:49:34.049    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":382,"name":"up 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2865,null],"nav":[],"err":null}
+12:49:41.646    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand twice","up":4,"x":201,"name":"sideways 14","saw":3,"taken":["move"],"after":465,"cancels":[[1099,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
+12:49:52.458    again: the thumb didn't land thumb + hand twice 4 201 up 14
