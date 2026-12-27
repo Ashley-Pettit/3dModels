@@ -50,6 +50,7 @@ import * as gladeBush from "./inverloch-glade-bush.mjs?v=3";
 import * as ripple from "./inverloch-ripple.mjs?v=2";
 import * as thompsonReserve from "./inverloch-thompson-reserve.mjs?v=1";   // (what stands round the oval: thompson, above, is the cricket pitch in the middle of it)
 import * as four from "./inverloch-four-williams.mjs?v=2";
+import * as foreshore from "./inverloch-ramsey-foreshore.mjs?v=1";
 import * as surfClub from "./inverloch-surf-club.mjs?v=2";
 import * as mitre from "./inverloch-mitre10.mjs?v=1";   // (Mitre 10, and Gas & Hire next door)
 import * as yards from "./inverloch-wonthaggi-yards.mjs?v=1";   // (the panel beater's, the firewood and the truck, past the mini golf)
@@ -57,7 +58,7 @@ import * as cashinBush from "./inverloch-cashin-bush.mjs?v=1";   // (the big gum
 import * as lionsBbq from "./inverloch-lions-bbq.mjs?v=1";   // (the shelter in The Glade, and the young trees along the path)
 import * as infoShelter from "./inverloch-info-shelter.mjs?v=1";   // (by beach track 27, with the bush round it)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
