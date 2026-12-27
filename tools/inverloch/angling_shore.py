@@ -5,7 +5,8 @@
     python3 tools/inverloch/angling_shore.py <folder with height.png, ground.webp, ground-2k.webp and inverloch-surface as they were before>
     python3 tools/ground/inverloch/under_streets.py --write
 
-  - It was lawn from the shared path down to a line about 45 m out from where the sand starts. That's sand now, the colour the town's own beach is just below it, with leaf litter under the bush, a patch of grass the
+  - It was lawn from the shared path down to a line about 45 m out from where the sand starts. That's sand now, the colour the town's own beach is just below it, with brown leaf litter under the bush (a phone's picture keeps colour in
+    8 m squares, so with a green one there the narrow track came out green as well), a patch of grass the
     colour of straw, and the old path and lanes rubbed out.
   - The lawns there are half dry in the photos, so they're mottled with straw.
   - A strip of drawn lawn a few metres wide went along the street's edge, far greener than the grass past it, and the old lanes were drawn in it. That's the picture's too now, but for the last metre by the street.
@@ -29,7 +30,7 @@ from yacht_club import mask, noise
 UP = 1.5                                                  # the model draws the hills half as high again
 TEXT = open(os.path.join(TOWN3D, "inverloch-angling-shore.mjs"), encoding="utf8").read(); SHORE = json.loads(re.search(r"export const SHORE = (\{.*?\});\n", TEXT)[1])
 FOOT = np.array(SHORE["foot"], float); X0, X1 = FOOT[0, 0], FOOT[-1, 0]
-SAND, LITTER, STRAW, WORN, LAWN = (217, 203, 162), (70, 78, 44), (186, 158, 100), (170, 160, 98), (132, 152, 88)
+SAND, LITTER, STRAW, WORN, LAWN = (217, 203, 162), (84, 73, 47), (186, 158, 100), (170, 160, 98), (132, 152, 88)
 EDGE = np.array([(1006, -297.3), (1015, -297.9), (1022, -298.35), (1053, -297.05), (1062, -296.8), (1086, -296.2)], float)      # the street's south edge, and as far as its drawn lawn goes
 
 
