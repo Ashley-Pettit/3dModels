@@ -3,3 +3,5 @@
 13:21:08.414   page starts at [ 0, 0 ] screen 402 874
 13:21:46.881    kept {"h":"again","mode":"native","where":"again","x":201,"name":"resting","start":[true,true],"taken":[],"at":null,"touch":null,"saw":16,"end":[9628,200],"gone":false,"err":null}
 13:22:26.754    kept {"h":"again","mode":"native","where":"again","x":201,"name":"sliding sideways","start":[true,true],"taken":[],"at":null,"touch":null,"saw":16,"end":[9644,228],"gone":false,"err":null}
+13:23:05.976    kept {"h":"again","mode":"native","where":"again","x":201,"name":"sliding up","start":[true,true],"taken":[],"at":null,"touch":null,"saw":16,"end":[9635,219],"gone":false,"err":null}
+13:23:43.406    kept {"h":"again","mode":"native","where":"again","x":201,"name":"swiping up 60","start":[true,true],"taken":[],"at":null,"touch":null,"saw":16,"end":[9643,213],"gone":false,"err":null}
