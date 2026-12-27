@@ -152,6 +152,8 @@ export function build(K) {
   { const on = line(FENCE[1], FENCE[2]), post = (p, h = 1.85, r = .035) => { const y = land(p); K.pole(...p, y - .2, y + h, r, BLACK); }; const mesh = (a, b) => { const Q = line(a, b), n = Math.max(1, Math.round(Q.L / 3)); for (let i = 0; i < n; i++) { const p = Q.at(Q.L * i / n), q = Q.at(Q.L * (i + 1) / n), y0 = land(p), y1 = land(q); K.net([p[0], y0 + .04, p[1]], [q[0], y1 + .04, q[1]], [q[0], y1 + 1.75, q[1]], [p[0], y0 + 1.75, p[1]]); K.beam([p[0], y0 + 1.78, p[1]], [q[0], y1 + 1.78, q[1]], .017, BLACK); post(p); if (i === n - 1) post(q); } K.wallIn(four(Q, 0, Q.L, -.06, .06)); };
     const at = Math.hypot(GATE[0] - FENCE[1][0], GATE[1] - FENCE[1][1]), a = on.at(at - GATE[2] / 2), b = on.at(at + GATE[2] / 2); mesh(FENCE[0], FENCE[1]); mesh(FENCE[1], a); mesh(b, FENCE[2]); mesh(FENCE[2], FENCE[3]); mesh(FENCE[3], FENCE[4]);
     for (const [p, s] of [[a, 1], [b, -1]]) { const q = [p[0] - 1.5, p[1] - s * .35], y0 = land(p), y1 = land(q); K.net([p[0], y0 + .1, p[1]], [q[0], y1 + .1, q[1]], [q[0], y1 + 1.75, q[1]], [p[0], y0 + 1.75, p[1]]); for (const h of [.1, .9, 1.75]) K.beam([p[0], y0 + h, p[1]], [q[0], y1 + h, q[1]], .02, BLACK); K.beam([q[0], y1 + .1, q[1]], [q[0], y1 + 1.75, q[1]], .02, BLACK); K.wallIn(four(line(p, q), 0, Math.hypot(q[0] - p[0], q[1] - p[1]), -.05, .05)); } }
+  // (everyone's leaves come out of the one run of random numbers, and five trees here used some: use up as many, so the ones in the places after this stay as they were, with none in the same spot)
+  for (let i = small ? 993 : 1803; i--;) K.rnd();
 }
 
 // ---- there only while it's up

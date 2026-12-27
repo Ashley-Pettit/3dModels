@@ -126,4 +126,6 @@ export function build(K, T, m) {
 
   // what you can't walk through
   K.wallIn(HALL); K.wallIn(P([W2, L], [E2, L], [E2, V2], [W2, V2])); K.wallIn(P([W2 - 2, 21.4], [W2, 21.4], [W2, 29.2], [W2 - 2, 29.2]));
+  // (everyone's leaves come out of the one run of random numbers, and the bushes that were here used some: use up as many, so the ones in the places after this stay as they were)
+  for (let i = small ? 608 : 824; i--;) K.rnd();
 }
