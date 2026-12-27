@@ -2,3 +2,6 @@
 13:47:17.959 == first {"ready":true,"h":"first","s":null,"step":0,"alone":true,"claim":false,"hist":2,"scr":[402,874],"inner":[402,812],"move":[18,621,135,135],"look":[249,621,135,135]}
 13:47:50.368   page starts at [ 0, 62 ] screen 402 874
 13:48:06.508    TAKEN {"h":"first","mode":"app","where":"first","x":201,"name":"hand, then Move","move":[0,73],"look":[],"taken":["move"],"at":436,"afterThumb":363,"left":0,"times":1,"hand":1,"gone":false,"err":null}
+13:49:11.366    again: no icon on the Home Screen for first
+13:49:27.972    TAKEN {"h":"first","mode":"app","where":"first","x":201,"name":"hand, then Look","move":[],"look":[0,115],"taken":["look"],"at":317,"afterThumb":202,"left":0,"times":1,"hand":1,"gone":false,"err":null}
+13:50:13.731    TAKEN {"h":"first","mode":"app","where":"first","x":201,"name":"hand, then Move, then Look","move":[0,117],"look":[],"taken":["move"],"at":248,"afterThumb":131,"left":0,"times":1,"hand":1,"gone":false,"err":null}
