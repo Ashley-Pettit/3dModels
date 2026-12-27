@@ -1,3 +1,9 @@
 13:45:27.673 session, iOS 27.2 native
 13:46:02.018 == steer {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,874],"move":[18,717,135,135],"look":[249,717,135,135]}
 13:46:13.666   page starts at [ 0, 0 ] screen 402 874
+13:46:26.604    kept {"h":"steer","mode":"native","where":"steer","up":4,"x":201,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:46:39.602    kept {"h":"steer","mode":"native","where":"steer","up":4,"x":201,"name":"held still","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:46:51.813    kept {"h":"steer","mode":"native","where":"steer","up":4,"x":382,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:47:04.878    kept {"h":"steer","mode":"native","where":"steer","up":4,"x":382,"name":"held still","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:47:17.871    kept {"h":"steer","mode":"native","where":"steer","up":4,"x":20,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:47:30.001    kept {"h":"steer","mode":"native","where":"steer","up":4,"x":20,"name":"held still","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
