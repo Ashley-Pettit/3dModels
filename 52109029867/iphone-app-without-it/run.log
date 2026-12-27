@@ -45,3 +45,6 @@
 12:49:34.049    kept {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":14,"x":382,"name":"up 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2865,null],"nav":[],"err":null}
 12:49:41.646    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand twice","up":4,"x":201,"name":"sideways 14","saw":3,"taken":["move"],"after":465,"cancels":[[1099,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
 12:49:52.458    again: the thumb didn't land thumb + hand twice 4 201 up 14
+12:50:40.401    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand twice","up":4,"x":201,"name":"up 14","saw":3,"taken":["move"],"after":417,"cancels":[[1041,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
+12:50:48.234    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand twice","up":4,"x":84,"name":"sideways 14","saw":3,"taken":["move"],"after":383,"cancels":[[1014,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
+12:50:55.441    again: the thumb didn't land thumb + hand twice 4 84 up 14
