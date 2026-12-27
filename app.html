@@ -64897,7 +64897,7 @@ float anNoise(vec2 p) {
     P.frame = () => { if (!P.cars.length) return; const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (!dt) return;
       // you: on foot, or in whatever you are driving
       const me = T.car?.in ? T.car.pose?.() : T.walk ? { x: F.pos.x, z: F.pos.z } : null;
-      const kind = contact && me && (T.car?.in ? (me.k === "gold" || me.k === "hotrod" || me.k === "ses" || me.k?.startsWith("car~") || /^(van|fire)(~|$)/.test(me.k || "") || unitIs(T, me.k) ? "car" : me.k?.startsWith("moto~") ? "moto" : me.k) : "walk");
+      const kind = contact && me && (T.car?.in ? (me.k === "gold" || me.k === "hotrod" || me.k === "ses" || me.k?.startsWith("car~") || /^(van|fire)(~|$)/.test(me.k || "") || T.unitKit?.KINDS[String(me.k).split("~")[0]] ? "car" : me.k?.startsWith("moto~") ? "moto" : me.k) : "walk");
       const player = townTrafficBodies[kind] ? { x: me.x, z: me.z, h: me.h || 0, y: me.y ?? ground(me.x, me.z) + (F.jumpH || 0) } : null;
       // Every traffic car near enough to see into has its see-through glass and its cabin, as the parked cars now do. (It was the
       // nearest one alone, within 12 m. Ash, 28 November 2026: "move the new cars into all the suburbs")

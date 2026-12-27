@@ -47,6 +47,6 @@ test("it's out the front of the station, clear of the gate and the wall, nose do
 
 test("the page treats it as a car everywhere one counts, and nothing breaks if it can't load", () => {
   assert.match(app, /RIDEK = new Set\(\[[^\]]*unitKit/); for (const list of ["SEAT", "RIDE_REACH", "RIDE_BACK", "RIDE_UP", "CLING", "CLING_TOP"]) assert.match(app, new RegExp(`\\b${list} = \\{[^}]*unitEach`), list);
-  assert.match(app, /me\.k \|\| ""\) \|\| unitIs\(T, me\.k\) \? "car"/, "traffic"); assert.match(app, /\|\| unitIs\(T, me\.k\) \? \(q\.car \|\| 0\)/, "the people you talk to"); assert.match(line("const serving = "), /service-vehicles\.mjs\?v=\d+.*\.catch\(/); assert.match(app, /\(!home\.unit \|\| T\.unitKit\)/); for (const k of ["name", "seat", "go", "car", "top", "ride"]) assert.ok(S.KINDS.police[k], k); });
+  assert.match(app, /me\.k \|\| ""\) \|\| T\.unitKit\?\.KINDS\[String\(me\.k\)\.split\("~"\)\[0\]\] \? "car"/, "traffic"); assert.match(app, /\|\| unitIs\(T, me\.k\) \? \(q\.car \|\| 0\)/, "the people you talk to"); assert.match(line("const serving = "), /service-vehicles\.mjs\?v=\d+.*\.catch\(/); assert.match(app, /\(!home\.unit \|\| T\.unitKit\)/); for (const k of ["name", "seat", "go", "car", "top", "ride"]) assert.ok(S.KINDS.police[k], k); });
 
 test("it listens to nothing, fetches nothing and keeps no time: the sticks are none of its business", () => { assert.doesNotMatch(src, /addEventListener|fetch\(|import\(|document\.|window\.|localStorage|setInterval|setTimeout|performance|Date/); });
