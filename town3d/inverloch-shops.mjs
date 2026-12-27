@@ -89,7 +89,8 @@ export const SHOPS = [
   { n: "Inlet Hotel", k: "Pub: bistro, bar and live music", as: "beer food", a: "3-5 The Esplanade", p: "03 5674 1481", t: "Its website says 11 am till late every day, and from 4 pm on Monday and Tuesday. Ring first.", w: "https://www.inlethotel.com.au/", s: "own",
     f: [[30.1, -258.15, 20.3, -263.5], [21.6, -267.57, 17.28, -268.19], [17.57, -270.64, 11.75, -271.99], [10.4, -270.95, 6.1, -274.75], [6.1, -274.75, 9.4, -292.6]] },
   // Williams Street
-  { n: "The Local", k: "Cafe", as: "coffee breakfast", a: "2-4 Williams Street", h: "Mo-Su 06:00-13:00", w: "https://www.thelocalcafe.com.au/", s: "own", f: [-37.1, -335.4, -36.0, -343.1] },
+  { n: "The Local", k: "Cafe", as: "coffee breakfast", a: "2-4 Williams Street", h: "Mo-Su 06:00-13:00", w: "https://www.thelocalcafe.com.au/", s: "own",
+    f: [[-37.1, -335.4, -36.0, -343.1], [-36.07, -343.14, -32.25, -342.63, 1.5, .85, 2.9]] },  // (the front, then the takeaway window and its blackboard, round the corner in the wave)
   { n: "Inver Convenience", k: "Convenience store", as: "milk bread", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-38.7, -323.2, -37.2, -334.3] },
   { n: "Inver Accessories", k: "Accessories and more", a: "2-4 Williams Street", t: "The sign says open 7 days a week.", f: [-40.2, -312.3, -38.7, -323.2] },
   // (it was Drift until Ash, 23 December 2026: "Drift Inverloch should be ray white". No hours are given anywhere that may be copied)

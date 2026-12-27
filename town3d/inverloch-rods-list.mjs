@@ -5,7 +5,7 @@ import * as church from "./inverloch-church.mjs?v=12";
 import * as lane from "./inverloch-lane.mjs?v=13";
 import * as inlet from "./inverloch-inlet.mjs?v=13";
 import * as school from "./inverloch-school.mjs?v=14";
-import * as bp from "./inverloch-bp.mjs?v=11";
+import * as bp from "./inverloch-bp.mjs?v=12";
 import * as bowls from "./inverloch-bowls.mjs?v=10";
 import * as yacht from "./inverloch-yacht.mjs?v=11";
 import * as scouts from "./inverloch-scouts.mjs?v=10";
@@ -49,7 +49,7 @@ import * as carnival from "./inverloch-carnival.mjs?v=3";   // (only what's ther
 import * as gladeBush from "./inverloch-glade-bush.mjs?v=3";
 import * as ripple from "./inverloch-ripple.mjs?v=2";
 import * as thompsonReserve from "./inverloch-thompson-reserve.mjs?v=1";   // (what stands round the oval: thompson, above, is the cricket pitch in the middle of it)
-import * as four from "./inverloch-four-williams.mjs?v=3";
+import * as four from "./inverloch-four-williams.mjs?v=4";
 import * as foreshore from "./inverloch-ramsey-foreshore.mjs?v=1";
 import * as surfClub from "./inverloch-surf-club.mjs?v=2";
 import * as mitre from "./inverloch-mitre10.mjs?v=2";   // (Mitre 10, and Gas & Hire next door)
@@ -57,13 +57,14 @@ import * as yards from "./inverloch-wonthaggi-yards.mjs?v=1";   // (the panel be
 import * as cashinBush from "./inverloch-cashin-bush.mjs?v=1";   // (the big gum, the care home's sign and the belt of trees across from Mitre 10)
 import * as lionsBbq from "./inverloch-lions-bbq.mjs?v=1";   // (the shelter in The Glade, and the young trees along the path)
 import * as infoShelter from "./inverloch-info-shelter.mjs?v=1";   // (by beach track 27, with the bush round it)
-import * as bbqShed from "./inverloch-bbq-shed.mjs?v=3";   // (in Rainbow Park, with its garden and the coloured fence)
+import * as bbqShed from "./inverloch-bbq-shed.mjs?v=4";   // (in Rainbow Park, with its garden and the coloured fence)
 import * as mensShed from "./inverloch-mens-shed.mjs?v=3";   // (in the Recreation Reserve's corner, with its garage and yard)
 import * as reserveToilets from "./inverloch-reserve-toilets.mjs?v=1";   // (behind the footy club rooms, with the hedge along Bolding Place)
 import * as reserveWayIn from "./inverloch-reserve-way-in.mjs?v=1";   // (the ticket booth, and the reserve's edge up Sandy Mount Avenue and round the corner)
+import * as townhouses from "./inverloch-townhouses.mjs?v=1";   // (the six on the corner of Reilly Street and Bayview Avenue, with the footpaths round them)
 import * as pensioners from "./inverloch-pensioners.mjs?v=1";   // (Pensioners Point: the cypresses, tables, bins and boards, the bays and the scrub. point, above, is the houses across the road)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, pensioners };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, pensioners };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);

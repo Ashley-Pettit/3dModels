@@ -67,4 +67,6 @@ export function build(K) {
   // ==== trees along the verge: she-oaks, then gums; a log lying where one came down
   for (const [s, t, h, r, gum] of TREES) K.tree(...at(s, t), h, r, gum ? { trunks: 2, bark: 0x75614f, leaf: [0x5b6c43, 0x68794b, 0x4e5f3a], r: .3, from: .42, clumps: small ? 8 : 12, sprays: small ? 0 : 3 } : { trunks: 2, bark: 0x54483f, leaf: [0x4a5743, 0x546148, 0x414d3a], r: .17, from: .34, clumps: small ? 7 : 10, sprays: 0 });
   for (const [a, b] of LOGS) { const p = [a[0], ground(...a) + .25, a[1]], q = [b[0], ground(...b) + 1.5, b[1]]; K.limb(p, q, .42, .34, 0x6b5949); for (const [o, k] of [[p, .4], [q, .27]]) K.lump(...o, k, k, k, 0x5c4b3e, .12); K.wallIn(four(line(a, b), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), -.4, .4)); }
+  // (Rod's places all roll the same dice, one after another. The tables, signs and log that were in here took this many rolls, so every bush built after it comes out as it was, and as it was checked)
+  for (let i = small ? 401 : 716; i--;) K.rnd();
 }

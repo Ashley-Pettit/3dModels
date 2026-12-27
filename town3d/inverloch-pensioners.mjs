@@ -20,10 +20,11 @@ export const DOGS = [-331.5, 149, 300], TRACK = [-335.5, 153.4, 330], POLE = [-3
 export const BOLLARDS = [[-307.1, 91.6], [-309.5, 95], [-311.6, 98.4], [-313.9, 101.9], [-316.1, 105.3]];   // (on the road's side of the path)
 // ---- the trees: the big old one, the bare one beside it, the thick one up the path (two trunks), the young one grown up from the old one's lowest limb, and the gum across the road
 export const OLD = [-331.5, 141.15], BARE = [-326, 135.1], THICK = [[-310.9, 105.7], [-308.9, 105.2]], YOUNG = [-330.6, 150.9], GUM = [-358.2, 131.4];
-// ---- the ground: sand from the path to the beach, the dry lawn and its concrete edge, and the dry grass round the trees and the board
-export const SAND = [...beside(PATH, -1.28).slice(3, 6), [-341, 150.3], [-338.4, 152.6], [-335.9, 154.9], [-334, 158.5], [-333.6, 163], [-335.6, 168.4], [-329, 169.4], [-321.6, 163.2], [-316, 154.4], [-310.2, 146], [-306.4, 137], [-303.6, 127.4], [-302.2, 117.6], [-306, 115.6], [-317.6, 116.4]];
+// ---- the ground: sand from the path to the beach, the dry lawn and its concrete edge, and the dry grass round the trees and the board. (The path's 13 cm up, so what meets it runs in under it: a line of
+// the town's green lawn showed there)
+export const SAND = [...beside(PATH, -.7).slice(3, 6), [-341.8, 150], [-341, 150.3], [-338.4, 152.6], [-335.9, 154.9], [-334, 158.5], [-333.6, 163], [-335.6, 168.4], [-329, 169.4], [-321.6, 163.2], [-316, 154.4], [-310.2, 146], [-306.4, 137], [-303.6, 127.4], [-302.2, 117.6], [-306, 115.6], [-317.6, 116.4], [-319.75, 117.44]];
 export const EDGE = [[-303.4, 112.9], [-306.9, 118.4], [-309.6, 122.2], [-314.8, 128.75]];
-const LAWN = [[-309.6, 101.4], [-313.6, 107.4], [-318.2, 115.8], [-319.4, 119], [-316.2, 120.5], [-312.8, 120.4], [-310.4, 119.6], [-308.4, 120.2], [-306.8, 118.2], [-303.4, 112.9], [-302.6, 106], [-303.4, 100]];
+const LAWN = [[-310.1, 101.05], ...beside(PATH, -.8).slice(1, 3), [-320.2, 118.7], [-319.4, 119], [-316.2, 120.5], [-312.8, 120.4], [-310.4, 119.6], [-308.4, 120.2], [-306.8, 118.2], [-303.4, 112.9], [-302.6, 106], [-303.4, 100]];
 const DRY = [[[-323.6, 127.7], [-322.9, 129.3], [-320.6, 129.4], [-318.6, 127.7], [-318.3, 125.9], [-319.7, 125.1], [-322.6, 125.9]],
   [[-328.4, 133.7], [-331.1, 138], [-335.6, 143.7], [-337.6, 146.2], [-333.6, 148], [-333, 151.4], [-329.4, 153.4], [-326.6, 151.6], [-327.6, 147], [-325.4, 142], [-323.2, 138.8], [-321, 136.6], [-321.2, 134.6], [-324.2, 134.8], [-325.6, 131.8]]];
 // ---- the scrub south of the track: its edge along the path, then back along the beach. The rail in front of it
@@ -64,7 +65,7 @@ export function build(K, T, m) {
   const G = scrub(K, { seed: SEED }), { span, pick } = G, up = ([x, z], h) => [x, ground(x, z) + h, z];
 
   // ==== the ground: sand up to the path, the dry lawn and its concrete edge, dry grass round the trees and on the mound by the board, and the slabs
-  K.lay(BEACH, SAND); K.lay("dry", LAWN); for (const r of DRY) K.lay("dry", r); K.strip(CONC, EDGE, .3); for (const r of SLABS) K.lay("concrete", r); { const a = beside(PATH, -1.28).slice(5, 10), b = beside(PATH, -3.4).slice(5, 10); for (let i = 0; i + 1 < a.length; i++) K.lay("dry", [i ? a[i] : [-341, 150.3], a[i + 1], b[i + 1], i ? b[i] : [-338.8, 152.4]]); }
+  K.lay(BEACH, SAND); K.lay("dry", LAWN); for (const r of DRY) K.lay("dry", r); K.strip(CONC, EDGE, .3); for (const r of SLABS) K.lay("concrete", r); { const a = beside(PATH, -.7).slice(5, 10), b = beside(PATH, -3.4).slice(5, 10); for (let i = 0; i + 1 < a.length; i++) K.lay("dry", [i ? a[i] : [-341.8, 150], a[i + 1], b[i + 1], i ? b[i] : [-338.8, 152.4]]); }
   K.lay("dry", [[-341.2, 150.1], [-336.4, 153.4], [-335, 156.4], [-337.2, 156], [-340.4, 154.4], [-343, 155.4], [-344, 153.2]]); K.lay("bed", BUSH);
   { const u = turn(34); for (const [x, z] of BINS.slice(0, 2)) { const n = [-u[1], u[0]], r = [[-.85, -1.05], [.85, -1.05], [.85, .5], [-.85, .5]].map(([a, b]) => [x + u[0] * a + n[0] * b, z + u[1] * a + n[1] * b]); K.lay("concrete", r, .01); } }
 
@@ -72,7 +73,7 @@ export function build(K, T, m) {
   const H = .12, bays = BAY.map(o => beside(LANE, o));
   for (let i = 0; i + 1 < LANE.length; i++) { const R = [bays[0][i], bays[0][i + 1], bays[1][i + 1], bays[1][i]]; K.lay("asphalt", R, H); K.floor(R, (x, z) => ground(x, z) + H + .02); K.bank("sand", bays[1][i], bays[1][i + 1], BAY[2] - BAY[1], H, [bays[2][i + 1], bays[2][i]]); }
   { const L = beside(LANE, 2.06), W = 0xdfe0da; for (let i = 0; i + 1 < L.length; i++) K.mark([L[i], L[i + 1]], .1, W, H + .02); G.walk(LANE, 6.05, ([x, z], n) => K.mark([[x + n[0] * 2.12, z + n[1] * 2.12], [x + n[0] * (BAY[1] - .12), z + n[1] * (BAY[1] - .12)]], .1, W, H + .02), 4.4); }
-  { const L = beside(LANE, -1.86), P = beside(PATH, 1.27), on = [[P[3], P[4], P[5], P[6], P[7]], [L[1], L[2], L[3], L[4], L[5]]]; for (let i = 0; i < 4; i++) K.lay("concrete", [on[0][i], on[0][i + 1], on[1][i + 1], on[1][i]]); }
+  { const L = beside(LANE, -1.86), P = beside(PATH, .7), on = [[P[3], P[4], P[5], P[6], P[7]], [L[1], L[2], L[3], L[4], L[5]]]; for (let i = 0; i < 4; i++) K.lay("concrete", [on[0][i], on[0][i + 1], on[1][i + 1], on[1][i]]); }
   { const Q = beside(LANE, -1.97), cut = line(Q[1], Q[2]); for (const p of [[Q[0], Q[1], cut.at(5.2)], [cut.at(9.2), ...Q.slice(2)]]) K.edge(p, .16, .2, 0xa9a69c); }
 
   // ==== the tables: recycled plastic, nearly black, on three feet each
@@ -130,9 +131,10 @@ export function build(K, T, m) {
   // ==== the gum across the road, the scrub, and what grows in the sand
   trees(K, G).open(GUM, 14, { stems: [[.5, .34], [2.1, .3], [3.5, .36], [5.2, .32]], r: .34, bark: 0xb3a797, hue: "olive", head: 2.1, arms: small ? 3 : 4, low: .4 }); K.post(...GUM, .55);
   { const on = BUSH.slice(0, 7), sea = [...BUSH.slice(6), BUSH[0]], rim = [...BUSH, BUSH[0]]; G.face(on, { h: 2.35, kind: "green", ends: [1.2, .4] }); G.face(sea, { h: 2.1, kind: "mixed", ends: [.4, .2], step: 1.6 }); K.wallIn(BUSH); G.alone(-343.9, 155.7, 1.15, 1.9, "fresh", .95); G.alone(-341.6, 154.9, 1, 1.7, "tea", 1);
-    // (behind those, domes shoulder to shoulder, higher the further in)
+    // (behind those, domes shoulder to shoulder, higher the further in. The lumps inside them are darker and lower than the leaves on them, so where one shows it's shade)
+    const shady = c => [16, 8, 0].reduce((n, s) => n | Math.round((c >> s & 255) * .7) << s, 0);
     const S = small ? 3.4 : 2.8, xs = BUSH.map(p => p[0]), zs = BUSH.map(p => p[1]); let j = 0; for (let z = Math.min(...zs); z < Math.max(...zs); z += S * .87, j++) for (let x = Math.min(...xs) + (j % 2) * S / 2; x < Math.max(...xs); x += S) { const X = x + span(-.5, .5), Z = z + span(-.5, .5), d = inside(BUSH, X, Z) ? toLine(rim, X, Z) : 0; if (d < 1.5) continue;
-      const H = 2.5 + Math.min(1, (d - 1.5) / 4) * 1.3 + .45 * Math.sin(X * .33 + Z * .21) + span(-.15, .25), r = S * span(.62, .74), hue = pick(["fresh", "leaf", "tea", "tea", "dark", "olive"]), a0 = span(0, 6.28); G.lump(X, Z, r * .84, H * .56, H * .4, G.tone("green")); for (let i = 0; i < (small ? 3 : 4); i++) { const a = a0 + i * 6.283 / (small ? 3 : 4), m = [Math.cos(a), Math.sin(a)]; G.card([X + m[0] * r * .72, Z + m[1] * r * .72], m, r * span(1.8, 2.2), H * span(.6, .72), H * .3, "clump", HUES[hue], span(.78, .98), -r * .3, 0); }
+      const H = 2.5 + Math.min(1, (d - 1.5) / 4) * 1.3 + .45 * Math.sin(X * .33 + Z * .21) + span(-.15, .25), r = S * span(.62, .74), hue = pick(["fresh", "leaf", "tea", "tea", "dark", "olive"]), a0 = span(0, 6.28); G.lump(X, Z, r * .8, H * .5, H * .35, shady(G.tone("green"))); for (let i = 0; i < (small ? 3 : 4); i++) { const a = a0 + i * 6.283 / (small ? 3 : 4), m = [Math.cos(a), Math.sin(a)]; G.card([X + m[0] * r * .72, Z + m[1] * r * .72], m, r * span(1.8, 2.2), H * span(.6, .72), H * .3, "clump", HUES[hue], span(.78, .98), -r * .3, 0); }
       for (const e of small ? [0] : [0, 1.57]) G.card([X, Z], [Math.cos(a0 + e), Math.sin(a0 + e)], r * span(1.7, 2.1), H * span(.36, .44), H * .68, "clump", HUES[hue], span(.86, 1.02), 0, 0); } }
   for (const [x, z, r, h, hue] of [[-301.6, 108.4, 1.6, 2.1, "fresh"], [-300.2, 112.2, 1.7, 2, "lime"], [-302.2, 104.6, 1.5, 1.9, "leaf"], [-299.4, 116, 1.4, 1.5, "fresh"], [-298, 108.6, 1.8, 2.3, "olive"], [-297.2, 113.4, 1.6, 1.8, "tea"], [-303.4, 115.6, 1, 1, "lime"]]) G.alone(x, z, r, h, hue, 1.05);
   // painted flat on the ground: footprints all over the sand, and the ragged edge of the grass where it thins out into it
