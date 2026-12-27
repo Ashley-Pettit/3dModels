@@ -23,7 +23,8 @@ export const INVERLOCH = [
   tile(1, false, "Pine Lodge", "John Mutsaers", "The 1930s guest house, with Inverloch's first private swimming pool."),
   tile(2, false, "Vineyards and Pottery", "Janice Orchard", "Local vines, first planted in 1980, and local potters. Titles by Sylvie Ritchie and Trudy Barclay."),
   tile(3, false, "Fishing and Windsurfing", "Valda Cooper", "Out on Anderson Inlet and at Venus Bay."),
-  { title: "The wave on The Local's wall", by: "Rohan Manhal", about: "An Inverloch artist. The real one is a big surf wave in black, white and grey.", from: WALLS, sides: [side([-25.9, -341.8], [-36.02, -343.13], .2, 4.8)] },
+  { title: "The wave on The Local's wall", by: "Rohan Manhal", about: "An Inverloch artist. The real one is a big surf wave in black, white and grey.", from: WALLS, 
+    sides: [side([-25.9, -341.8], [-32.25, -342.63], .2, 4.8), side([-32.25, -342.63], [-36.02, -343.13], 3.1, 4.8)] },  // (the second is over the takeaway window: a tap on that is on The Local, inverloch-shops.mjs)
   { title: "Serious Surf Stuff's lane mural", by: "Set It Off", about: "A Melbourne mural artist, 2021.", from: WALLS, sides: [side([-93.2, -399], [-57.63, -393.81], 0, 4.6)] },
   { title: "The Community House's seaside mural", by: "more than 600 local school children", about: "From Inverloch and Kongwak, over about three years.", from: WALLS, sides: [side([-180.4, -398.85], [-178.5, -410.79], 0, 4.4)] },
   { title: "The skate park's murals", by: "Tom Murray-White and Rohan Manhal, with local school children", about: "Painted together at the Mural Jam in 2015.", from: WALLS, sides: [side([-191.186, -444.448], [-229.115, -450.253], 0, 3.1), side([-183.66, -440.514], [-187.249, -441.063], .7, 3.5)] },
