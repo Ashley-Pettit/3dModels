@@ -8980,3 +8980,32 @@ Ash: "Helicopter needs a little more detail". It was 230 triangles: a box with a
 - **What it's like to fly** hasn't changed, and nor has its size: the skids are on the ground, the blades reach as far, and the nose and tail are within half a metre of where they were, so what it bumps into and where a possum holds on still fit.
 - **Made up**, after no make or model. EXPLORE is along its tail. There's no registration or owner's name on it.
 - 3,350 triangles in five draws, where it was three. Moorooka has five of them, so that's about 1.7 MB on the graphics chip there. It's made behind the loading screen: no listener, timer, fetch or picture, and nothing new to do as it flies but turn two more parts.
+
+## Inverloch: the Angling Club and the shore round it, from Rod's photos (27 December 2026)
+
+Rod sent 87 photos of 88 The Esplanade: the club, its car park, the tracks down to the beach and the way in to the holiday park. The town had a plain grey box with the wrong roof, a sealed car park with painted bays, the shared path 8 m too far
+down the lawn, and lawn all the way to the sand. It's two places on his list now: `inverloch-angling-club.mjs` (`angling`: the club, and the toilets that were there already) and `inverloch-angling-shore.mjs` (`anglingShore`: everything round it).
+
+- **The club** is off twelve of the photos solved together with the state's aerial photo, good to about 10 cm: 27.25 m by 10.37 m. `at(u, v)` is its own measure, metres along the front from its west corner and metres out towards the beach.
+  Its floor (`floorOf`) goes by the land round it. The front's slope and the east door's go down to the path however high the land's drawn: on a phone it's 45 cm lower there.
+- **The shore** is off the aerial photo to about half a metre, and the photos where the sea has taken some since: there's a gap by the toilets where you look straight out over the beach, and dry grass where the aerial has bush.
+- **The bush** is `G.face` along each edge (`EDGE`), a row of round bushes behind that, and plain crowns in the middles for when you look down on them. `BUSH` is the outlines: solid all round, and no people, gulls or animals in them.
+- **Leaves and grass that cross at a small angle flicker**, and with this many some always did, whichever `SEED`. `stands` turns a card 3 or 6 degrees when it's nearly in line with one it crosses. Use it (`{ ...K, pic: stands }`) for any other big patch of bush.
+- **The land.** The town's had a ridge of lawn 4 to 5 m up between the bush and the water, which hid it. The sea has taken that since. `tools/inverloch/angling_shore.py` brings it down (83 heights in `height.png`), and puts five up behind the club, where
+  the slab stood 60 cm over the grass. Nothing below the top of the tide is touched.
+- **The ground's colour** is in the ground pictures (`ground.webp`, and `ground-2k.webp` for phones), by the same script: the sand, the two tracks, straw, brown litter under the bush, half-dry lawns, and the old path and lanes rubbed out. The sand's the
+  colour of the town's own beach below it. The drawn lawn (`inverloch-surface`) is left to the picture there, but for a metre by the street, and `under_streets.py` doesn't put asphalt back under the lanes that are gone (`GONE`).
+  It reads where things are out of `SHORE` and `EDGE` in the place's file. **Run it again after changing either**, on the pictures as they were before it:
+
+      mkdir /tmp/was && for f in height.png ground.webp ground-2k.webp; do git show fc87e212:town3d/$f > /tmp/was/$f; done; git archive fc87e212 town3d/inverloch-surface | tar -x --strip-components=1 -C /tmp/was
+      python3 tools/inverloch/angling_shore.py /tmp/was && python3 tools/ground/inverloch/under_streets.py --write
+
+  (If those pictures have been changed somewhere else since, take them from just before the change instead, or that's undone.)
+- **The car park** is gravel, with the cars nose in to the blue posts, on the grass by the old fence and under the trees: three lots at the end of `tools/inverloch/lots.py`, so nobody else's cars changed. Its old kerbs came out of the kerbs' plan (`seams.json`).
+- **People** walk along the real path, in to the club's side door and down both tracks (`tools/walkers/own_paths.py`). The club's calendar, and where the sign's Go and <https://inverloch.prime3d.au/angling-club> put you, have moved to the front door: they were in the bush.
+- About 14,900 more triangles, 12,500 on a phone, and no more draws. The list is at 637,000 (512,700 on a phone), and its limit went up to 645,000. The signs' second picture is full: 2,560 rows. No listener, timer or fetch, and it's all built behind the loading screen.
+  Anyone who's been before downloads the height and ground pictures again, once: 1.4 MB, or 1 MB on a phone.
+- Tests: `tools/test-inverloch-angling-shore.mjs`, and `tools/test-inverloch-corner-store.mjs` for the club and the toilets.
+
+**Guesses.** Which bush stands where, and how high. The bush west of the toilets' car park, and along the beach east of the second track, is off the aerial alone. How high the beach is, by eye. What's in the club's notice cabinet, and the back of the solar panels' frame.
+**Left out:** everybody in the photos and their things on the beach, who runs the classes in the hall, phone numbers, web and email addresses, and the holiday park map's small print.

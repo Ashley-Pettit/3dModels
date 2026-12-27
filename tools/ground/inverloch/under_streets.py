@@ -26,6 +26,8 @@ from PIL import Image
 HERE = Path(__file__).resolve().parents[3]; sys.path.insert(0, str(HERE / 'tools/inverloch'))
 import asphalt
 INSET, BAND = .35, 1.55                         # metres: how far in from the street's edge it starts, and as far as the pictures can say (127 / 80)
+# lanes in town.json that a place takes out, so there's no street over them: the ones through the Angling Club's old car park (inverloch-angling-shore.mjs), up to the street's edge
+GONE = shapely.Polygon([(1006, -297.6), (1015, -298.2), (1022, -298.65), (1053, -297.35), (1064, -297), (1066, -262), (1006, -262)])
 ROOT = HERE / 'town3d'; SURF = ROOT / 'inverloch-surface'; T = json.load(open(ROOT / 'town.json')); INDEX = json.load(open(SURF / 'index.json')); BS, RES = INDEX['block'], INDEX['res']; M = BS / RES; PAD = 16
 
 
@@ -35,7 +37,7 @@ def shape():
     def ring_of(p):
         q = np.cumsum(np.array(p).reshape(-1, 2), 0) / 100; return shapely.make_valid(shapely.Polygon(q))
     corners = [ring_of(c[0]) for c in json.load(open(ROOT / 'inverloch-kerbs-plan.json'))['corners']]
-    return shapely.union_all([g, *corners]).buffer(.03).buffer(-.03 - INSET)
+    return shapely.union_all([g, *corners]).buffer(.03).buffer(-.03 - INSET).difference(GONE)
 
 
 if __name__ == '__main__':
