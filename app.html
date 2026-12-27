@@ -27293,6 +27293,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The plane has more to look at", "At the old airfield. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", 661, -2698, -0.905, -0.03],
     ["4 Williams Street, the house and its fence", "From Rod's six photos. The white weatherboard house with its two gables, the stone-ended verandah (you can walk up onto it), the chimney and the pink hydrangeas. The black steel fence goes all the way round now: up on a low blue wall along Williams Street, round the corner and right along the front to The Inlet, then palings up the side. There's a footpath outside it where there was only grass, and the cream house with the green roof behind", -41.6, -300.6, -0.95, 0.03],
     ["2 Williams Street's shops, and the ramp on the corner", "The long awning on its twelve posts, Inver Accessories' black windows with the gold stroke, and the stepped wall over them. They stop where the house's boards start. The footpath runs on past the power pole to a ramp with two pale panels, for the crossing", -50.9, -302.4, -0.79, 0.05],
     ["The Nest's front, square and off Rod's photos", "1A Williams Street. Its front runs square to its sides now, where it stood on an angle. There's a balcony at each end upstairs, behind the bands of timber. Downstairs it's set back in the middle, with a glass door across each corner, a step up with a rail, and a rack of clothes by Sunni Rae's, which is the right-hand shop. The other one's for lease", -39.1, -379.7, 1.411, 0.12],
@@ -27890,6 +27891,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The plane has more to look at", "On the big lawn in Civic Centre Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did", 5740.9, -12989.9, 1.672, -0.03],
     ["The Mayor and the postie stand on the lawn", "Out the front of the council. They were 25 cm down in it", 5848, -13199.6, -0.829, -0.06],
     ["No more old town after a crash", "If the phone closes the page and brings back an old saved copy, it goes to the latest version by itself while the loading screen is up. The number at the bottom right should be the one Claude gave you. Once you're in the town it never reloads on you", 5754.2, -13194.7, 0.292, -0.05],
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", 5754.2, -13194.7, 0.292, -0.05],
@@ -28000,6 +28002,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The plane has more to look at", "In Alexander Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", -246.9, 456.8, 2.237, -0.03],
     ["Brighter shopfronts in the shade", "The shops under the awnings and on the shady side of Beaudesert Road were nearly as dark as the back of a house. They get twice the light in the shade now, so you can read the signs. What's in the sun looks the same", -115.3, -220.3, -0.976, 0.09],
     ["Yeronga Park's swimming pools", "This was all lawn. The 50 m pool's here now, with its eight lanes, and the 25 m one behind it under its blue shade, the children's pool, the sails, the brollies and the loungers. They're measured off the 2026 satellite view. Walk in: it's a paddle", -312.6, -1553.3, 0.939, -0.08],
     ["Toohey Forest's picnic grounds", "They were grey boxes. This is the notice board at Mayne Estate, as it is in Street View, with the dark roof beside it, then the white one with the barbecue. Over the hill there are three more shelters and the toilets", 1461, 213.5, 0.271, 0.04],
@@ -73685,22 +73688,64 @@ float anNoise(vec2 p) {
       for (const sx of [-1, 1]) { b.box(sx * 0.6 - 0.14, sx * 0.6 + 0.14, 0.5, 0.58, 2.1, 2.17, lin("#fff6d8")); b.box(sx * 0.6 - 0.14, sx * 0.6 + 0.14, 0.58, 0.68, -2.17, -2.12, lin("#b3202a")); for (const z of [1.32, -1.3]) b.wheel(sx * 0.86, 0.34, z, 0.34, 0.26); }
       return [b.part({ roughness: 0.3 })];
     }
-    // the body, nose to tail: spinner, cowl, firewall, cabin, tail cone
-    const S = [[2.78, 0.07, 1.24, 1.38], [2.5, 0.45, 0.95, 1.6], [1.5, 0.58, 0.85, 1.75], [0.85, 0.6, 0.8, 2.0], [-1.0, 0.58, 0.85, 1.98], [-2.8, 0.3, 1.2, 1.75], [-4.4, 0.08, 1.45, 1.7]];
-    S.slice(0, -1).forEach((s, i) => b.hull(s, S[i + 1], i === 0 ? GREY : WHITE, i === 2 ? GLASS : WHITE, i === 0 || i === S.length - 2));  // the slope from the cowl up to the roof is the windscreen
+    // the body, nose to tail: nose bowl, cowl, firewall, cabin, tail cone
+    // (more to look at since 27 December 2026. Ash: "The plane needs a little more detail in the model". A spinner and air intakes on its nose, a propeller with yellow tips, a wing with a
+    // curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side, a door, covers over the wheels, struts with some
+    // thickness, an aerial and a beacon on the fin. Nothing's moved: the wheels, the span and the hub are where they were. Whatever's laid on a surface stands 1.2 cm off it, so nothing flickers)
+    const RED = lin("#c8322b"), GREEN = lin("#1f9d4d"), LAMP = lin("#fff3c4"), SEAM = lin("#8d9299"), TIPY = lin("#e9b824");
+    const S = [[2.62, 0.36, 1.03, 1.52], [2.5, 0.45, 0.95, 1.6], [1.5, 0.58, 0.85, 1.75], [0.85, 0.6, 0.8, 2.0], [-1.0, 0.58, 0.85, 1.98], [-2.8, 0.3, 1.2, 1.75], [-4.4, 0.08, 1.45, 1.7]];
+    S.slice(0, -1).forEach((s, i) => b.hull(s, S[i + 1], WHITE, i === 2 ? GLASS : WHITE, i === 0 || i === S.length - 2));  // the slope from the cowl up to the roof is the windscreen
+    const side = z => { let i = 0; while (i < S.length - 2 && z < S[i + 1][0]) i++; return S[i][1] + (S[i + 1][1] - S[i][1]) * (S[i][0] - z) / (S[i][0] - S[i + 1][0]); };  // how far out the body's side is at z
+    const band = z => 0.6085 + 0.0065 * (1.45 - z) / 2.45;  // and the stripe along the cabin
+    // a flat piece facing `o`, and a run of pieces end to end (each [z, half width, bottom, top], x of its middle given)
+    const face = (a, c, e, f, col, o) => { const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = e[0] - a[0], vy = e[1] - a[1], vz = e[2] - a[2];
+      if ((uy * vz - uz * vy) * o[0] + (uz * vx - ux * vz) * o[1] + (ux * vy - uy * vx) * o[2] >= 0) b.quad(a, c, e, f, col); else b.quad(f, e, c, a, col); };
+    const run = (L, x, col, top = col) => L.slice(0, -1).forEach((s, i) => b.hull([...s, x], [...L[i + 1], x], col, top, i === 0 || i === L.length - 2));
+    // a bar from a to c across the plane (x, y), from z0 back to z1, t thick
+    const bar = (a, c, z0, z1, t, col) => { const dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * t / 2, ny = dx / l * t / 2, q = (p, s, z) => [p[0] + nx * s, p[1] + ny * s, z];
+      face(q(a, 1, z0), q(c, 1, z0), q(c, 1, z1), q(a, 1, z1), col, [nx, ny, 0]); face(q(a, -1, z0), q(c, -1, z0), q(c, -1, z1), q(a, -1, z1), col, [-nx, -ny, 0]);
+      face(q(a, -1, z0), q(c, -1, z0), q(c, 1, z0), q(a, 1, z0), col, [0, 0, 1]); face(q(a, -1, z1), q(c, -1, z1), q(c, 1, z1), q(a, 1, z1), col, [0, 0, -1]); };
+    const wingTop = z => 2.035 + 0.135 * (z + 0.55) / 0.55 + 0.012, tailTop = z => 1.572 + 0.028 * (z + 4.35) / 0.5 + 0.012;  // just over the wing behind its thickest part, and over the back of the tailplane
     for (const sx of [-1, 1]) {
-      b.quad([sx * 0.612, 1.3, 0.75], [sx * 0.612, 1.3, -0.85], [sx * 0.6, 1.9, -0.85], [sx * 0.612, 1.9, 0.75], GLASS);  // side windows
-      b.quad([sx * 0.47, 1.2, 2.45], [sx * 0.6, 1.22, 1.45], [sx * 0.6, 1.36, 1.45], [sx * 0.47, 1.34, 2.45], BLUE); b.quad([sx * 0.6, 1.0, 1.45], [sx * 0.615, 1.0, -1.0], [sx * 0.615, 1.2, -1.0], [sx * 0.6, 1.2, 1.45], BLUE);  // the stripe
+      const gx = z => sx * (side(z) + 0.012), dx = z => sx * (band(z) + 0.011), out = [sx, 0, 0], up = [0, 1, 0];
+      face([gx(0.75), 1.32, 0.75], [gx(0.06), 1.32, 0.06], [gx(0.06), 1.9, 0.06], [gx(0.75), 1.9, 0.75], GLASS, out);  // the door's window
+      face([gx(-0.06), 1.32, -0.06], [gx(-0.85), 1.38, -0.85], [gx(-0.85), 1.8, -0.85], [gx(-0.06), 1.9, -0.06], GLASS, out);  // the back seat's
+      face([gx(1.4), 1.6, 1.4], [gx(0.9), 1.36, 0.9], [gx(0.9), 1.9, 0.9], [gx(1.4), 1.72, 1.4], GLASS, out);  // and the windscreen comes round the corner
+      for (const [z0, z1, y0, y1] of [[0.77, 0.79, 0.9, 1.93], [0.02, 0.04, 0.9, 1.93], [0.04, 0.77, 0.9, 0.92]]) face([dx(z1), y0, z1], [dx(z0), y0, z0], [dx(z0), y1, z0], [dx(z1), y1, z1], SEAM, out);  // the door, and its handle
+      b.box(Math.min(sx * 0.59, sx * 0.635), Math.max(sx * 0.59, sx * 0.635), 1.245, 1.275, 0.1, 0.2, DARK);
+      b.quad([sx * 0.47, 1.2, 2.45], [sx * 0.6, 1.22, 1.45], [sx * 0.6, 1.36, 1.45], [sx * 0.47, 1.34, 2.45], BLUE); b.quad([sx * 0.6085, 1.0, 1.45], [sx * 0.615, 1.0, -1.0], [sx * 0.615, 1.2, -1.0], [sx * 0.6085, 1.2, 1.45], BLUE);  // the stripe (a full centimetre off the cabin at its widest: it was 4 mm)
       b.quad([sx * 0.6, 1.02, -1.0], [sx * 0.31, 1.36, -2.8], [sx * 0.31, 1.5, -2.8], [sx * 0.6, 1.2, -1.0], BLUE); b.quad([sx * 0.31, 1.36, -2.8], [sx * 0.09, 1.5, -4.38], [sx * 0.09, 1.6, -4.38], [sx * 0.31, 1.5, -2.8], BLUE);
-      b.box(sx * 5.4 - 0.4, sx * 5.4 + 0.4, 1.99, 2.17, -0.56, 0.96, BLUE);  // wing tips
-      b.quad([sx * 0.55, 0.9, 0.42], [sx * 2.4, 2.0, 0.42], [sx * 2.4, 2.0, 0.3], [sx * 0.55, 0.9, 0.3], GREY);  // wing strut
-      b.quad([sx * 0.5, 0.88, -0.05], [sx * 1.15, 0.3, -0.05], [sx * 1.15, 0.3, -0.2], [sx * 0.5, 0.88, -0.2], GREY); b.wheel(sx * 1.2, 0.24, -0.12, 0.24, 0.14);  // main wheels
+      face([sx * 0.17, 1.27, 2.632], [sx * 0.32, 1.27, 2.632], [sx * 0.32, 1.45, 2.632], [sx * 0.17, 1.45, 2.632], DARK, [0, 0, 1]);  // an air intake each side of the spinner
+      // the wing's tip, rounded off, with its light: red on the left (+x), green on the right
+      [[0.965, 0.2, 1.99, 2.072], [0.6, 0.38, 1.99, 2.212], [0.0, 0.41, 1.99, 2.182], [-0.565, 0.33, 1.99, 2.047]].forEach((s, i, L) => { if (i < L.length - 1) { const e = L[i + 1]; b.hull([...s, sx * (4.99 + s[1])], [...e, sx * (4.99 + e[1])], BLUE, BLUE, i === 0 || i === L.length - 2); } });
+      b.box(Math.min(sx * 5.73, sx * 5.79), Math.max(sx * 5.73, sx * 5.79), 2.06, 2.14, 0.42, 0.58, sx > 0 ? RED : GREEN);
+      // flaps inboard and ailerons outboard: the line they hinge on, and where each starts and stops
+      face([sx * 0.62, wingTop(-0.215), -0.215], [sx * 4.97, wingTop(-0.215), -0.215], [sx * 4.97, wingTop(-0.185), -0.185], [sx * 0.62, wingTop(-0.185), -0.185], SEAM, up);
+      for (const x of [0.62, 2.75, 4.955]) face([sx * x, wingTop(-0.2), -0.2], [sx * (x + 0.025), wingTop(-0.2), -0.2], [sx * (x + 0.025), wingTop(-0.54), -0.54], [sx * x, wingTop(-0.54), -0.54], SEAM, up);
+      face([sx * 0.16, tailTop(-4.1), -4.1], [sx * 1.77, tailTop(-4.1), -4.1], [sx * 1.77, tailTop(-4.07), -4.07], [sx * 0.16, tailTop(-4.07), -4.07], SEAM, up);  // the elevator's
+      face([sx * 0.052, 1.76, -4.13], [sx * 0.052, 1.76, -4.16], [sx * 0.052, 2.56, -4.16], [sx * 0.052, 2.56, -4.13], SEAM, out);  // and the rudder's
+      bar([sx * 0.56, 0.92], [sx * 2.4, 2.02], 0.42, 0.3, 0.04, GREY);  // wing strut
+      bar([sx * 0.5, 0.9], [sx * 1.17, 0.46], -0.04, -0.2, 0.05, GREY); b.wheel(sx * 1.2, 0.24, -0.12, 0.24, 0.14);  // main wheels, each under its cover
+      run([[0.34, 0.035, 0.27, 0.37], [0.14, 0.1, 0.17, 0.5], [-0.12, 0.105, 0.15, 0.54], [-0.44, 0.08, 0.2, 0.47], [-0.74, 0.02, 0.31, 0.37]], sx * 1.2, WHITE, BLUE);
     }
-    b.box(-5.0, 5.0, 2.0, 2.16, -0.55, 0.95, WHITE);  // the wing, over the cabin
-    b.box(-1.8, 1.8, 1.52, 1.6, -4.35, -3.5, WHITE);  // tailplane
-    b.hull([-3.3, 0.04, 1.68, 1.7], [-4.42, 0.04, 1.68, 2.95], WHITE); b.hull([-3.98, 0.045, 2.6, 2.62], [-4.44, 0.045, 2.6, 2.97], BLUE);  // fin, with a blue tip
+    run([[0.95, 5.0, 2.0, 2.06], [0.6, 5.0, 2.0, 2.2], [0.0, 5.0, 2.0, 2.17], [-0.55, 5.0, 2.0, 2.035]], 0, WHITE);  // the wing, over the cabin: flat underneath, curved on top
+    run([[-3.45, 1.15, 1.545, 1.575], [-3.85, 1.8, 1.52, 1.6], [-4.1, 1.8, 1.534, 1.586], [-4.35, 1.8, 1.548, 1.572]], 0, WHITE);  // tailplane, swept at the front
+    b.hull([-3.3, 0.04, 1.68, 1.7], [-4.42, 0.04, 1.68, 2.95], WHITE); b.hull([-3.98, 0.05, 2.6, 2.62], [-4.44, 0.05, 2.6, 2.97], BLUE);  // fin, with a blue tip (a centimetre proud of it each side: it was half that)
+    b.box(-0.03, 0.03, 2.9, 3.04, -4.43, -4.35, RED); b.box(-0.03, 0.03, 1.54, 1.62, -4.46, -4.39, LAMP);  // the beacon on top of it, and the white light at the tail
     b.box(-0.04, 0.04, 0.2, 0.95, 1.95, 2.05, GREY); b.wheel(0, 0.2, 2.0, 0.2, 0.12);  // nose wheel
-    const p = mesh(); p.box(-0.95, 0.95, -0.075, 0.075, -0.02, 0.02, DARK); p.box(-0.12, 0.12, -0.12, 0.12, -0.05, 0.12, GREY);
+    run([[2.36, 0.03, 0.23, 0.31], [2.2, 0.085, 0.15, 0.42], [2.0, 0.09, 0.13, 0.46], [1.74, 0.07, 0.18, 0.4], [1.5, 0.02, 0.27, 0.32]], 0, WHITE, BLUE);
+    for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2, a1 = (i + 1) / 8 * Math.PI * 2; b.tri([0, 1.31, 2.93], [Math.cos(a0) * 0.14, 1.31 + Math.sin(a0) * 0.14, 2.6], [Math.cos(a1) * 0.14, 1.31 + Math.sin(a1) * 0.14, 2.6], BLUE); }  // the spinner
+    face([0.13, 1.07, 2.632], [0.27, 1.07, 2.632], [0.27, 1.15, 2.632], [0.13, 1.15, 2.632], LAMP, [0, 0, 1]); b.box(-0.31, -0.23, 0.78, 0.95, 1.82, 1.9, DARK);  // landing light, exhaust
+    face([-0.02, 1.7687, 1.4848], [0.02, 1.7687, 1.4848], [0.02, 2.0037, 0.8738], [-0.02, 2.0037, 0.8738], WHITE, [0, 1, 0.4]);  // the post up the middle of the windscreen
+    face([-0.459, 1.9868, -1.0415], [0.459, 1.9868, -1.0415], [0.402, 1.928, -1.5015], [-0.402, 1.928, -1.5015], GLASS, [0, 1, 0]);  // the back window, behind the wing
+    b.box(-0.012, 0.012, 2.15, 2.4, 0.02, 0.12, WHITE); b.box(-0.008, 0.008, 1.96, 2.42, -0.78, -0.764, DARK);  // aerials
+    b.box(3.0, 3.03, 1.9, 2.01, 0.62, 0.7, GREY); b.box(2.995, 3.035, 1.895, 1.935, 0.62, 0.98, GREY);  // the pitot tube under the left wing
+    // the propeller: two blades, thinner toward their yellow tips (the spinner over its middle is on the body, so a friend's plane has one too)
+    const p = mesh(), K = [[0.03, 0.07, 0.02], [0.5, 0.085, 0.02], [0.82, 0.066, 0.016], [0.95, 0.05, 0.012]];  // (how far out, half its width, half its thickness)
+    const LEAN = 1.2, cl = Math.cos(LEAN), sl = Math.sin(LEAN);  // (stopped, it leans over, clear of the air intakes)
+    for (const sx of [-1, 1]) { const ring = k => [[sx * k[0], -k[1], -k[2]], [sx * k[0], k[1], -k[2]], [sx * k[0], k[1], k[2]], [sx * k[0], -k[1], k[2]]].map(([x, y, z]) => [x * cl - y * sl, x * sl + y * cl, z]), put = (a, c, e, f, col) => sx > 0 ? p.quad(a, c, e, f, col) : p.quad(f, e, c, a, col);
+      K.slice(0, -1).forEach((k, i) => { const A = ring(k), B = ring(K[i + 1]); for (let j = 0; j < 4; j++) put(A[j], A[(j + 1) % 4], B[(j + 1) % 4], B[j], i === K.length - 2 ? TIPY : DARK); });
+      const E = ring(K[K.length - 1]); put(E[0], E[1], E[2], E[3], TIPY); }
     const d = mesh(); for (let i = 0; i < 20; i++) { const a0 = i / 20 * Math.PI * 2, a1 = (i + 1) / 20 * Math.PI * 2; d.tri([0, 0, 0], [Math.cos(a0) * 0.97, Math.sin(a0) * 0.97, 0], [Math.cos(a1) * 0.97, Math.sin(a1) * 0.97, 0], GREY); }
     return [b.part({}), p.part({}), d.part({ opacity: 0.22, unlit: true })];
   }
