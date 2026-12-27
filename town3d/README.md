@@ -3190,6 +3190,12 @@ Moorooka 545 MB to 333 MB; Inverloch's graphics memory 287 MB to 213 MB.
 - **No weather scene behind Moorooka and Logan.** This site has no news or weather, so Inverloch's town centre (the weather's view of
   the Rotary clock) isn't built when another town opens (`NO_NEWS && BS.exploreOnly !== "inv"` round its block in `bsBuild`). bsLite
   used to hide it after, but its lists stayed in memory: about 50 MB.
+  **Since 27 December 2026 the screen under every town is blank** (Ash: "Make this a blank screen to avoid loading unnecessary stuff"): no
+  forecast card, no 3D canvas of its own (each town page had two), and no sky, river, clouds, Brisbane or weather view of any town. Only
+  what a town takes from there is built: three.js, a camera and Inverloch's town centre. The rest sits between `BEGIN` and
+  `END WEATHER_SCENES` in `bsBuild`, which `build.py` leaves out of the Explore pages. If a town uses something from `BS.W`, start it
+  outside those marks (Inverloch's flags were caught by that: `tools/test-inverloch-blank-under.mjs`). A browser that can't draw 3D goes
+  to the picker, which says so.
 - **Moorooka's detailed houses on demand** (`moorooka-model.js?v=93`, patched in the bundle; ai-forge's `Z_` should get the same). Each
   420 m block had its detailed houses built at load, about 180 MB, though only the blocks within 380 m of you are ever drawn (and only
   then let go of by `anFreeCpu`). Now only the plain houses are built at load, plus the detailed ones near where you start; the next
@@ -6265,7 +6271,7 @@ Keep it low memory", then "They don't need to play properly".
   loose way with no score, umpire or rules to speak of. Each player's game is their own: it isn't sent to anybody else in town.
 - **Uniforms:** the pictures' colours in plain shapes. Navy, white and gold against blue, white and maroon hoops; navy to teal with gold against black with white, with positions front and back.
   **Left out on purpose:** the club emblems, league and maker's badges, sponsors, the artwork on the netball dress, and anybody's likeness.
-- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line and 3 beside the court, facing the game (`WATCH`).
+- **Who was there:** the 14 people the model stood on the oval are the same copies, moved: 11 to 4 m outside the boundary line (further where the fence is, since 27 December) and 3 beside the court, facing the game (`WATCH`).
   They stand on what's been laid there (`foot`, which asks `T.footY`): two of them were in the grass bank in front of the football club's rooms up to their chests (Ash, 25 December 2026: "a few ppl are inside dirt").
 - **Memory:** about 141 KB in all, 13 draws, no pictures, no new shader (it's the townspeople's own material). Only drawn and worked out within 180 m (260 until 25 December 2026, when Ash asked for them to stop at the shops; how high you are counts too), 30 times a second (0.2 ms each time on a computer without
   a graphics chip); the letters within 60 m. No listeners and nothing to load later.
@@ -8883,12 +8889,13 @@ The last of Rod's "Mens Shed & Toilets": `inverloch-reserve-way-in.mjs` (`reserv
 - **Paint on a street.** The white lines are `strokes()`, and `tools/inverloch/road-lines.mjs` puts them in with the rest of the town's: **run it after changing one**, and raise the `?v=` of `inverloch-lines.mjs` and `inverloch-streets.mjs`. The colours are `K.mark`, lifted by how far the street is over the land there
   (24 to 32 cm: `m.roadSurfaceAt`), in pieces up to 3 m long. `roadOverlay` lays a shape at two heights, which doesn't show on a line but does on a band 2 m wide.
 - **The oval's light towers** are where they really stand. The model puts four round the oval by a rule, and one was in the middle of the car park. It asks `globalThis.anTower(x, z)` for each now: a change to the built model by hand (`anTower1`, `?v=62`), so put it back after a rebuild. `TOWERS` has the four.
+  (The south one is 2.3 m further back than in life since that night, to stand outside the oval's fence.)
 - **The gravel road** round the west and north of the oval takes the place of the tan track, which the town's walkers still follow. The test checks they're on it.
 - **Put right on the way:** the Men's Shed's clearing for that track had started out on the avenue and taken a square of its asphalt with it. A ring with `roads: true` takes out any road in it, so stop it at the kerb. `tools/test-inverloch-rods-list.mjs` checks every place's now.
 - About 11,200 triangles, 10,500 on a phone, and no more draws. The list is at 597,800 (481,400 on a phone) of its 610,000.
 
 **Guesses.** Which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
-**Left out:** the club's eagle and its prices, the numbers sprayed on the road, and the fence round the oval.
+**Left out:** the club's eagle and its prices, and the numbers sprayed on the road. (The fence round the oval has a section of its own, further down.)
 
 ## Inverloch: the townhouses on the corner of Reilly Street and Bayview Avenue (27 December 2026)
 
@@ -8980,6 +8987,56 @@ Ash: "Helicopter needs a little more detail". It was 230 triangles: a box with a
 - **What it's like to fly** hasn't changed, and nor has its size: the skids are on the ground, the blades reach as far, and the nose and tail are within half a metre of where they were, so what it bumps into and where a possum holds on still fit.
 - **Made up**, after no make or model. EXPLORE is along its tail. There's no registration or owner's name on it.
 - 3,350 triangles in five draws, where it was three. Moorooka has five of them, so that's about 1.7 MB on the graphics chip there. It's made behind the loading screen: no listener, timer, fetch or picture, and nothing new to do as it flies but turn two more parts.
+
+## Inverloch: the fence round the footy oval, the nets behind its goals and the timekeepers' building (27 December 2026)
+
+The last of Rod's "Mens Shed & Toilets": `inverloch-oval.mjs` (`oval` in Rod's list), from photos 25, 33, 45 and 46. There was no fence at all, and the gravel came right up to the white line along the south and east.
+
+- **Where it goes.** The fence, its gate and the nets' poles are off the state's aerial photo, to about 30 cm. But the town's own oval (its white line, its goals and the mown grass, all off the map's outline) lies about 5 m further south than
+  the real one. So the fence is where it really is round the north and west, and along the south, where the real one would be inside the town's line, it's 1.5 m outside it (`RUNS`). For the same reason the timekeepers' building is 2.2 m further
+  back from the oval than in life, and the south light tower 2.3 m (`TOWERS` in `inverloch-reserve-way-in.mjs`). To move the oval itself, move the map's outline in `town.json`, `OVAL` in `inverloch-players.mjs` and the painted ground together.
+- **Ways in:** the gate on the north side (`GATE`: 6 m, its two leaves folded back along the fence), past the timekeepers' stairs from the car park, and round the east end of the club rooms. It stops you everywhere else, on foot or in a car.
+  The test has one of Escape Artist's bots find its way in and out.
+- **The boards** (`SHOWN`): 84 along the south, east and north, 26 different ones, each with its trade on it in the colours the real ones are. They hang on the oval's side, two between posts, and from outside you see their backs.
+- **The nets** are the kit's black chain wire, 9.4 m high, on five poles just outside the fence behind each goal.
+- **The gravel's edge** along the south and east (`DRIVE` and `DRIVE_EAST` in `inverloch-carnival.mjs`) is 25 cm past the fence now. The town's own grass was under it.
+- **Who's about:** whoever watches the footy stands behind the fence (`WATCH`, with how far out where that's more than 4 m). A goal lands at the foot of the net, where it used to come down 7 m past the line. The town's walkers pass a couple
+  of metres clear of the fence: the map's track ran within 45 cm of it and of one of the poles (`OVAL` in `tools/walkers/own_paths.py`).
+- **Go to, the green sign and the shared link** for the footy oval put you behind the west goals now, in front of the net. The old spot, by the netball courts, looked at the backs of the boards through the other net. Its three pictures are
+  retaken, with the sign's from in front of the goals (`CLOSE` in `tools/inverloch/sign_pictures.cjs`).
+- 1,610 triangles, 1,280 on a phone, and no more draws. The boards take 84 rows of the second signs' picture, which is at its limit of 2,560. With the Angling Club, the list is at 637,400 (513,000 on a phone) of its 645,000.
+
+**Guesses.** Heights (off the photos, against the doors), the oval's side of the timekeepers' building, and which boards are along the east, which no photo shows close up.
+**Left out:** whose boards they are, a small white roof by the south fence that's in the aerial but in none of the photos, and the little gate by the stairs.
+
+## Inverloch: the Angling Club and the shore round it, from Rod's photos (27 December 2026)
+
+Rod sent 87 photos of 88 The Esplanade: the club, its car park, the tracks down to the beach and the way in to the holiday park. The town had a plain grey box with the wrong roof, a sealed car park with painted bays, the shared path 8 m too far
+down the lawn, and lawn all the way to the sand. It's two places on his list now: `inverloch-angling-club.mjs` (`angling`: the club, and the toilets that were there already) and `inverloch-angling-shore.mjs` (`anglingShore`: everything round it).
+
+- **The club** is off twelve of the photos solved together with the state's aerial photo, good to about 10 cm: 27.25 m by 10.37 m. `at(u, v)` is its own measure, metres along the front from its west corner and metres out towards the beach.
+  Its floor (`floorOf`) goes by the land round it. The front's slope and the east door's go down to the path however high the land's drawn: on a phone it's 45 cm lower there.
+- **The shore** is off the aerial photo to about half a metre, and the photos where the sea has taken some since: there's a gap by the toilets where you look straight out over the beach, and dry grass where the aerial has bush.
+- **The bush** is `G.face` along each edge (`EDGE`), a row of round bushes behind that, and plain crowns in the middles for when you look down on them. `BUSH` is the outlines: solid all round, and no people, gulls or animals in them.
+- **Leaves and grass that cross at a small angle flicker**, and with this many some always did, whichever `SEED`. `stands` turns a card 3 or 6 degrees when it's nearly in line with one it crosses. Use it (`{ ...K, pic: stands }`) for any other big patch of bush.
+- **The land.** The town's had a ridge of lawn 4 to 5 m up between the bush and the water, which hid it. The sea has taken that since. `tools/inverloch/angling_shore.py` brings it down (83 heights in `height.png`), and puts five up behind the club, where
+  the slab stood 60 cm over the grass. Nothing below the top of the tide is touched.
+- **The ground's colour** is in the ground pictures (`ground.webp`, and `ground-2k.webp` for phones), by the same script: the sand, the two tracks, straw, brown litter under the bush, half-dry lawns, and the old path and lanes rubbed out. The sand's the
+  colour of the town's own beach below it. The drawn lawn (`inverloch-surface`) is left to the picture there, but for a metre by the street, and `under_streets.py` doesn't put asphalt back under the lanes that are gone (`GONE`).
+  It reads where things are out of `SHORE` and `EDGE` in the place's file. **Run it again after changing either**, on the pictures as they were before it:
+
+      mkdir /tmp/was && for f in height.png ground.webp ground-2k.webp; do git show fc87e212:town3d/$f > /tmp/was/$f; done; git archive fc87e212 town3d/inverloch-surface | tar -x --strip-components=1 -C /tmp/was
+      python3 tools/inverloch/angling_shore.py /tmp/was && python3 tools/ground/inverloch/under_streets.py --write
+
+  (If those pictures have been changed somewhere else since, take them from just before the change instead, or that's undone.)
+- **The car park** is gravel, with the cars nose in to the blue posts, on the grass by the old fence and under the trees: three lots at the end of `tools/inverloch/lots.py`, so nobody else's cars changed. Its old kerbs came out of the kerbs' plan (`seams.json`).
+- **People** walk along the real path, in to the club's side door and down both tracks (`tools/walkers/own_paths.py`). The club's calendar, and where the sign's Go and <https://inverloch.prime3d.au/angling-club> put you, have moved to the front door: they were in the bush.
+- About 14,900 more triangles, 12,500 on a phone, and no more draws. The list is at 637,000 (512,700 on a phone), and its limit went up to 645,000. The signs' second picture is full: 2,560 rows. No listener, timer or fetch, and it's all built behind the loading screen.
+  Anyone who's been before downloads the height and ground pictures again, once: 1.4 MB, or 1 MB on a phone.
+- Tests: `tools/test-inverloch-angling-shore.mjs`, and `tools/test-inverloch-corner-store.mjs` for the club and the toilets.
+
+**Guesses.** Which bush stands where, and how high. The bush west of the toilets' car park, and along the beach east of the second track, is off the aerial alone. How high the beach is, by eye. What's in the club's notice cabinet, and the back of the solar panels' frame.
+**Left out:** everybody in the photos and their things on the beach, who runs the classes in the hall, phone numbers, web and email addresses, and the holiday park map's small print.
 
 ## Inverloch: a second plane and helicopter, at Bunurong Field (28 December 2026)
 
