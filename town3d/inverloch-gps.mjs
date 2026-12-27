@@ -24,7 +24,7 @@ export const PLACES = [
   p(WAR, "Inverloch Cemetery", "Off Wonthaggi Road", -978, -1137, "graves graveyard"),
 
   p(SPORT, "The netball courts", "The Recreation Reserve", -181, -480, "netball pavilion court ikfnc", { is: ["recreation reserve · netball courts"], look: [-177.8, -499.9, 1.987] }),
-  p(SPORT, "The footy oval", "The Recreation Reserve", -274, -555, "football ground afl cricket recreation reserve sports ground", { is: ["recreation reserve"], look: [-199, -520, .62] }),
+  p(SPORT, "The footy oval", "The Recreation Reserve", -274, -555, "football ground afl cricket recreation reserve sports ground", { is: ["recreation reserve"], look: [-356.2, -584.7, -1.875] }),
   p(SPORT, "The football and netball club rooms", "Beside the oval, at the Recreation Reserve", -292.6, -518.4, "footy clubrooms ikfnc sea eagles", { look: [-292.6, -518.4, 2.109] }),
   p(SPORT, "The scout hall", "1st Inverloch Scout Group, Reilly Street", -145, -589, "scouts cubs joeys venturers rovers raven's hall 1st inverloch"),
   p(SPORT, "The Lions Den", "The Recreation Reserve", -175.4, -601.5, "lions club", { look: [-175.4, -601.5, .864] }),
@@ -79,6 +79,7 @@ export const PLACES = [
   p(HELP, "Toilets on Surf Parade", "Near Norman Road", -1332, 507, "toilet loo public toilets", { quiet: true }),
 
   p(ROUND, "Inverloch Airfield", "The grass airstrip north of town, by the hangar", 662, -2622, "airport runway plane airstrip"),
+  p(ROUND, "Bunurong Field", "The grass airfield west of town, off the Bass Highway", -5295, -2046, "airport airfield runway plane helicopter airstrip"),
   p(ROUND, "The coach stop", "Ramsey Boulevard and The Esplanade", -16, -266, "bus stop v/line vline"),
   p(ROUND, "The BP", "Williams Street and Bayview Avenue, by the roundabout", -41, -594, "petrol station servo service station fuel unleaded diesel gas lpg autogas bottle swap ice bait garage"),
   p(ROUND, "Car charging, Ramsey Boulevard", "Beside the Environment Centre", -88, -257, "ev charger electric charging station chargefox"),
