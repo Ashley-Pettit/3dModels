@@ -641,6 +641,9 @@ document.getElementById("go").href = go; setTimeout(function () {{ location.repl
                 src, fp = Path(here) / "local" / slug / "front", Path(site) / prime["front"]; assert not fp.exists(), f"{prime['front']} is already a page"
                 fp.mkdir(); (fp / "index.html").write_text((src / "page.html").read_text(encoding="utf-8").replace("__COMMIT__", (revision or "dev")[:7]), encoding="utf-8")
                 for f in (src / "sign.webp", src / "moorooka-prime-poster.pdf", Path(here) / "moorooka-ai" / "assets" / "bricolage.woff2"): shutil.copy(f, fp)
+            # Inverloch has a poster, and no front page yet: its code opens the town itself (tools/front_poster.cjs). So the folder a front page would have has just the poster in it, to print
+            elif slug == "inv":
+                fp = Path(site) / "inverloch-prime"; fp.mkdir(); shutil.copy(Path(here) / "local" / slug / "front" / "inverloch-prime-poster.pdf", fp)
         print(f"Built {out}/index.html")
 # See the pipes (Ash, 2 December 2026: "For moorooka 3d I want to add an ar feature where I can use my camera to see where pipes are in
 # the real world", then "Add this to Logan"): ar/index.html at /moorooka/ar/ and /logan/ar/, opened from Explore Moorooka's What's here
