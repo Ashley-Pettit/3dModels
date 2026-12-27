@@ -33,6 +33,13 @@ test("you can walk past it all, sit down at a table, post a letter, and go throu
   for (const { small, room } of BOTH) for (const [n, l] of Object.entries(WAYS)) { const [r, p] = least(room, l); assert.ok(r > .4, `${n}: ${r.toFixed(2)} m at ${say(p)}${on(small)}`); }
   for (const { room } of BOTH) for (const p of [...TABLES, ...BOLLARDS, BOX, WIFI, PHONE, ZONE, [29, 7.9], [24, 7.9], [15.4, 7.9]]) assert.equal(room(...at(...p)), 0, say(p)); });
 
+test("you stand on the new paving all the way along, not in it, and the bricks and beds lie on it", () => {
+  // (the town centre only counts the pieces of its paving that are big enough to stand on, and some here were cut smaller: you sank 8 cm between Treat Time and the massage shop)
+  for (const { floor, land, parts } of BOTH) { for (let s = -28.5; s < 33; s += .7) for (let m = KERB(s) + .1; m < 10; m += .3) { const p = at(s, m); assert.ok(Math.abs(floor(...p) - land(...p) - .26) < 1e-6, `${(floor(...p) - land(...p)).toFixed(3)} at ${say([s, m])}`); } const out = at(-5, 8); assert.equal(floor(...out), land(...out));
+    // (`onGround`: heights over the land. 1 to 5 cm over the paving, which is .26, and 1 cm or more off the kerb's own top, .28, where they cross it)
+    const flat = parts.filter(p => p.onGround).flatMap(p => { const o = []; for (let i = 0; i < p.positions.length; i += 3) { const x = p.positions[i], y = p.positions[i + 1], z = p.positions[i + 2]; if (x > -187 && x < -160 && z < -339 && z > -349.5) { const [s, m] = from(x, z); if (m < 9.7 && m > KERB(s) - .05 && s < M.END + .1) o.push([s, m, y]); } } return o; }); assert.ok(flat.length > 100);
+    for (const [s, m, y] of flat) assert.ok(y > .269 && y < .312 && (m > KERB(s) + .25 || y > .29), `${y.toFixed(3)} at ${say([s, m])}`); } });
+
 test("the beds are behind the kerb, clear of the brick path and the shops", () => {
   for (const R of BEDS) for (const [x, z] of R) { const [s, m] = from(x, z); assert.ok(m > KERB(s) + .2 && m < 8.8, `${say([s, m])}`); assert.ok(s < WAY[0] + .01 || s > WAY[1] - .01); assert.ok(toLine([B.at(0), B.at(B.L)], x, z) > 3); }
   for (const p of [...TABLES, BOX, WIFI, PHONE]) assert.ok(!BEDS.some(R => inside(R, ...at(...p))), say(p)); });

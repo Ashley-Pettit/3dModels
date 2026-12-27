@@ -17,7 +17,8 @@ export const at = (s, m) => { const i = Math.max(0, MID.findIndex(([x], k) => k 
 const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 // how far out the kerb is, as app.html has it
 export const KERB = s => 10 - (1.6 + 1.7 * ease((s - 11.2) / 3.8)), END = 33.6;
-const PATH = .28, run = (s0, s1, m, n = 1) => Array.from({ length: n + 1 }, (_, i) => { const s = s0 + (s1 - s0) * i / n; return at(s, typeof m === "function" ? m(s) : m); });
+// PATH: what the boxes stand from. PAVED: how high the paving is over the land, and LAY: 2 cm over that (the kit lays its ground 3.5 cm higher than it's told)
+const PATH = .28, PAVED = .26, LAY = PAVED + .02 - .035, run = (s0, s1, m, n = 1) => Array.from({ length: n + 1 }, (_, i) => { const s = s0 + (s1 - s0) * i / n; return at(s, typeof m === "function" ? m(s) : m); });
 // ---- the beds, from the crossing's own bed to the brick path, and from there round to where the kerb goes back in; the pit's lid; the path
 const BACK = 8.7, INNER = s => KERB(s) + .26, bed = (s0, s1, n) => [...run(s0, s1, INNER, n), ...run(s1, s0, BACK)];
 export const BEDS = [bed(33.58, 20.5, 1), bed(17.6, 12.9, 9)], PIT = [33.2, 31.7], WAY = [17.6, 20.5];
@@ -35,9 +36,11 @@ export const SEED = 9;
 export function build(K) {
   const { ground, small } = K, G = scrub(K, { seed: SEED }), { span, pick } = G, up = ([x, z], h) => [x, ground(x, z) + PATH + h, z], dir = s => line(at(s + .5, 8), at(s - .5, 8)), BRICK = { paver: 0xa8563f }, STEEL = 0x9ba1a3;
   // ==== the ground: bark in the beds, a brick edge along the back of them, and the brick path with two concrete slabs in it
-  for (const B of BEDS) K.lay("bark", B, PATH + .022); K.lay("concrete", [...run(PIT[0], PIT[1], KERB), ...run(PIT[1], PIT[0], 7.75)], PATH + .036);
-  for (const [a, b] of [[33.58, 20.5], [17.6, 12.9]]) K.lay(BRICK, [...run(a, b, BACK), ...run(b, a, BACK + .36)], PATH + .02);
-  const SLABS = [[7.4, 8.2], [8.5, 9.3]], [w0, w1] = WAY; for (const [a, b, c, d] of [[w0, w0 + .42, KERB, 9.66], [w1 - .42, w1, KERB, 9.66]]) K.lay(BRICK, [...run(b, a, c), ...run(a, b, d)], PATH + .02); for (const [m0, m1] of [[6.96, SLABS[0][0]], [SLABS[0][1], SLABS[1][0]], [SLABS[1][1], 9.66]]) K.lay(BRICK, [...run(w1 - .42, w0 + .42, m0), ...run(w0 + .42, w1 - .42, m1)], PATH + .02); for (const [m0, m1] of SLABS) K.lay("concrete", [...run(w1 - .42, w0 + .42, m0), ...run(w0 + .42, w1 - .42, m1)], PATH + .02);
+  for (const B of BEDS) K.lay("bark", B, LAY); K.lay("concrete", [...run(PIT[0], PIT[1], KERB), ...run(PIT[1], PIT[0], 7.75)], LAY + .02);
+  for (const [a, b] of [[33.58, 20.5], [17.6, 12.9]]) K.lay(BRICK, [...run(a, b, BACK), ...run(b, a, BACK + .36)], LAY);
+  const SLABS = [[7.4, 8.2], [8.5, 9.3]], [w0, w1] = WAY; for (const [a, b, c, d] of [[w0, w0 + .42, INNER, 9.66], [w1 - .42, w1, INNER, 9.66]]) K.lay(BRICK, [...run(b, a, c), ...run(a, b, d)], LAY); for (const [m0, m1] of [[INNER(19), SLABS[0][0]], [SLABS[0][1], SLABS[1][0]], [SLABS[1][1], 9.66]]) K.lay(BRICK, [...run(w1 - .42, w0 + .42, m0), ...run(w0 + .42, w1 - .42, m1)], LAY); for (const [m0, m1] of SLABS) K.lay("concrete", [...run(w1 - .42, w0 + .42, m0), ...run(w0 + .42, w1 - .42, m1)], LAY);
+  // (what you stand on: the new paving, which the town only knows by the pieces of it big enough to stand on, and some were cut smaller than that)
+  K.floor([...run(-29, END - .1, KERB, 64), ...run(END - .1, -29, 10.4, 4)], (x, z) => ground(x, z) + PAVED);
 
   // ==== what grows in them. Tussocks: straw, or green with straw tips; strappy green ones with seed heads; round dense shrubs
   const tuft = (s, m, w, h, k, n = small ? 3 : 4) => { const [x, z] = at(s, m), g = ground(x, z) + PATH - .06, t = span(0, 3); for (let i = 0; i < n; i++) { const a = t + i * 3.1416 / n + span(-.1, .1), c = Math.cos(a) * w / 2, d = Math.sin(a) * w / 2, f = span(.86, 1.06); K.pic("anglingShore.marram", [x - c, g, z - d], [x + c, g, z + d], [x + c, g + h * f, z + d], [x - c, g + h * f, z - d], k.map(v => v * f)); } };

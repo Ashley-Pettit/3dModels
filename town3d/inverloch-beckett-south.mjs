@@ -235,7 +235,7 @@ export function build(K) {
   // ---- 25: the A'Beckett Medical Clinic, set back up five steps, with a ramp behind a low white wall
   { const v = path(F, 18.2, .3) - 18.2, g = h => h + v, fl = g(19), NAVY = 0x24314e, STONE = 0xd6caac, WH = 0xe2e0dc, lo = low(F, 16.4, 26, -1);
     const P = on(F.at(0, -1.75), F.at(37, -1.75)), W = on(F.at(0, -2.9), F.at(37, -2.9)), B = on(F.at(0, -2.05), F.at(37, -2.05));
-    front(W, "plain", 0x5a6062, box4(17.4, 23.2, fl - .4, g(21.45)), [{ at: [17.44, 23.1, fl + .02, g(21.32)], pics: [["clinicglass"]], frame: 0x24282b }]); stack(F, 16.44, 17.42, -2.95, -1.75, lo, g(22.45), "block", STONE); stack(F, 23.1, 26.12, -3.1, -2.05, lo, g(22.28), "block", STONE);
+    front(W, "plain", 0x5a6062, box4(17.4, 23.2, fl - .4, g(21.45)), [{ at: [17.44, 23.1, fl + .02, g(21.32)], pics: [["clinicglass"]], frame: 0x24282b }]); stack(F, 16.44, 17.42, -2.95, -1.75, lo, g(22.45), "block", STONE); stack(F, 23.06, 26.12, -3.1, -2.05, lo, g(22.28), "block", STONE);
     K.ceil(four(F, 17.42, 23.1, -2.9, -1.6), g(21.29), 0x8f9294); F.box(17.24, 23.09, -3.1, -1.55, g(21.27), g(22.33), NAVY); F.pic("clinic", 18.6, 21.8, g(21.5), g(22.12), -1.535);
     // (the floor out the front, the steps up to it, the walls beside them)
     const top = four(F, 17.42, 26, -2.9, -1.62), n = 5, rise = u => fl - path(F, u, .1); F.box(17.44, 26, -2.87, -1.62, lo, fl, 0xa9a08c); for (let i = 1; i < n; i++) { const h = fl - i * (rise(18.3) / n), o = -1.62 + i * .32; F.box(17.16, 19.5, o - .32, o, lo, h, i % 2 ? 0xb3a381 : 0xab9b7a); K.floor(four(F, 17.16, 19.5, o - .32, o), h); } K.floor(top, fl);
