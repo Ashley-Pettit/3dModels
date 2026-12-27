@@ -8613,6 +8613,10 @@ github.io. Its share picture came from there as well, so it would have gone from
 - **Links shared from Inverloch always go to inverloch.prime3d.au** (`townShareUrl`), from the copy on GitHub and the iPhone app as well. The other towns' stay on the copy you're on.
 - **Not done:** Google only reads the first 2 MB of a page and this one is 6.9 MB, so it gets the name and the words at the top but none of the town. A front page like Moorooka's would fix that. Google Search Console needs Ash's own Google account.
 - `tools/check-explore-pages.py` looks at all 41 pages in every build: the name, the address, and that the picture's there.
+- **A poster's scans are counted.** A place link passes on its `?via=` (`share_page`), so <https://inverloch.prime3d.au/dinosaur?via=poster>, the code on the visitor centre's poster, shows as "poster" in Usage. Any plain word of 2 to 12 letters does, so another poster can have its own.
+- **Six pictures in 4K** for anyone writing about the town, in `town3d/prime/pictures/` (Ash: "Make sure screenshot are of high res impressive things"), such as <https://inverloch.prime3d.au/town3d/prime/pictures/inverloch-from-the-air.jpg>. Nothing in the town loads them. Taken on
+  High, with the stalls up, from (x, z, height, yaw, pitch, lens): the air -226, -628, 78, -2.708, -.233, 60; the carnival from above -158, -572, 33, 2.741, -.276, 64, and on foot at -171.5, -538.6, yaw .24, pitch .14, 66; market day 3, -229, 17.5, -3.063, -.221, 64; the jetty 404, -52, 44, 1.011, -.102, 56;
+  and the Qantassaurus at Eagles Nest, where he'll follow you. No shop's sign is close up in any of them.
 
 ## Inverloch: the carnival's printed banners, and the gravel drive (27 December 2026)
 

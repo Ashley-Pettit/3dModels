@@ -122,8 +122,8 @@ a{{display:flex;justify-content:center;align-items:center;min-height:48px;border
 <main><img src="{q(image_here)}" alt="{q(alt)}"><div><h1>{q(title)}</h1><p>{q(desc)}</p><a id="go" href="{q(go + extra)}">{q(button)}</a></div></main>
 <script>
 var go = {json.dumps(go + extra) if fixed else json.dumps(go) + " + (location.search || " + json.dumps(extra) + ") + location.hash"};
-// (the site you came from, in a word, so Ash can see what's bringing people: usageFrom in app.html)
-var from = /[?&]fbclid=/.test(location.search) ? "facebook" : (/\\/\\/(?:[^\\/]*\\.)?(google|bing|duckduckgo|facebook|messenger|instagram|reddit|chatgpt|perplexity|claude|github)\\.[a-z.]+(?:[\\/:]|$)/i.exec(document.referrer) || [])[1];
+// (how you came, in a word, so Ash can see what's bringing people: usageFrom in app.html. The link's own ?via=, such as a poster's, or the site you were on)
+var from = (/[?&]via=([a-z]{{2,12}})(?![a-z])/i.exec(location.search) || [])[1] || (/[?&]fbclid=/.test(location.search) ? "facebook" : (/\\/\\/(?:[^\\/]*\\.)?(google|bing|duckduckgo|facebook|messenger|instagram|reddit|chatgpt|perplexity|claude|github)\\.[a-z.]+(?:[\\/:]|$)/i.exec(document.referrer) || [])[1]);
 if (from && !/[?&]via=/.test(go)) go = go.replace(/(#.*)?$/, function (h) {{ return (go.indexOf("?") < 0 ? "?" : "&") + "via=" + from.toLowerCase() + h; }});
 document.getElementById("go").href = go;
 if (!/bot|crawl|spider|preview|externalhit/i.test(navigator.userAgent)) setTimeout(function () {{ location.replace(go); }}, 150);
