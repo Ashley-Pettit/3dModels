@@ -18,7 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         set:
-          - { name: hand-first-home-screen, image: xcode-27, mode: app, ways: "first", hold: "no" }
+          - { name: steering-iphone-app-with-the-hold, image: xcode-27, mode: native, ways: "steer", hold: "yes" }
+          - { name: steering-iphone-app-without-it, image: xcode-27, mode: native, ways: "steer", hold: "no" }
     runs-on: ${{ matrix.set.image }}
     timeout-minutes: 90
     steps:
