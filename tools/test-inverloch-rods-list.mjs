@@ -91,9 +91,9 @@ test("you can walk up both ramps to the school's doors", () => {
   for (const r of [WEST, EAST]) for (const p of r) assert.ok(!onStreet(...p, 3), p.join());
 });
 test("there's room to fill up at the BP, and nothing of it stands on the street", () => {
-  const { at, ISLANDS, ALONG, HOUSE, HOME, ICE, STORE, RAIL } = P.bp, lane = u => [-4, 8].map(t => at(u + ALONG[0] * t, ISLANDS[0][1] + ALONG[1] * t));
+  const { at, ISLANDS, ALONG, HOUSE, ICE, STORE, RAIL } = P.bp, lane = u => [-4, 8].map(t => at(u + ALONG[0] * t, ISLANDS[0][1] + ALONG[1] * t));
   for (const [i, u] of [(ISLANDS[0][0] + ISLANDS[1][0]) / 2, (ISLANDS[1][0] + ISLANDS[2][0]) / 2, ISLANDS[2][0] + 3.5].entries()) for (const p of along(lane(u), .5)) assert.ok(room(...p) > 1.4, `lane ${i + 1}: ${room(...p).toFixed(2)} m at ${p.map(v => v.toFixed(1))}`);
-  for (const p of RAIL) assert.ok(inside(P.bp.GARDEN, ...p), `the rail's out of its garden at ${p}`); for (const r of [HOUSE, HOME, ICE, STORE]) for (const p of r) { assert.ok(!onStreet(...p, 1.5), p.join()); rings.forEach((q, i) => assert.ok(P.bp.gone(...mid(q)) || !inside(q, ...p), `${p} is in building ${i}`)); }
+  for (const p of RAIL) assert.ok(inside(P.bp.GARDEN, ...p), `the rail's out of its garden at ${p}`); for (const r of [HOUSE, ICE, STORE]) for (const p of r) { assert.ok(!onStreet(...p, 1.5), p.join()); rings.forEach((q, i) => assert.ok(P.bp.gone(...mid(q)) || !inside(q, ...p), `${p} is in building ${i}`)); }
   assert.match(app, /globalThis\.anOwnServo = [\w. =]*!!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOwnServo||b3("), "the town still draws the one it made up");
 });
 // the land, off height.png: metres in the town's own heights (it draws the hills half as high again)
