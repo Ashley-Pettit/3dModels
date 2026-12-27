@@ -1,26 +1,22 @@
-// Rainbow Park and the foreshore path past it: the playground on its bark, the green barbecue shelter, the barbecue, seats, tables, bins, drinking fountain and coloured fence, the
-// big gums and cypresses, and the two blue fitness stops (one by the stone pavilion in the Glade, one down towards Ramsey Boulevard's houses).
-// From photos Rod took on 14 December 2026 (none of them is in here). Eleven were lined up with each other for where things stand, and an aerial picture for where the lot sits, so
-// the playground's pieces are right with one another to about half a metre and on the map to a metre or two. How many bars and rungs, and the park's scrub, are only like the real ones.
+// Rainbow Park and the foreshore path past it: the playground on its bark, the barbecue, seats, tables, bins and drinking fountain, the big cypresses, and
+// the two blue fitness stops (one by the stone pavilion in the Glade, one down towards Ramsey Boulevard's houses). The barbecue shed and the coloured fence are inverloch-bbq-shed.mjs.
+// From photos Rod took on 14 December 2026 (none of them is in here). Eleven were lined up with each other for where things stand, so its pieces are right with one another to about half a
+// metre. On 27 December he photographed the park again, from beside the barbecue shed: that, and the state's aerial, put the lot 3.4 m further north than it was. How many bars and rungs, and the
+// park's scrub, are only like the real ones.
 //
 // The model had made-up towers, swings and seven coloured sails here, and scattered tables: it leaves them out now (globalThis.anOwnRainbow; apply_own_rainbow in
-// tools/lidar/model_lidar.py). The shelter takes over from rainbow-picnic-shelter.mjs, a flat roof off a picture of 2014.
+// tools/lidar/model_lidar.py).
 import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
 
-// ---- the shelter's own measure: u metres along it to the north-east, v metres out of its open side, towards the playground
-const C = [-114.2, -217.35], U = [.8229, -.5682], V = [.5682, .8229];
-export const at = (u, v) => [C[0] + U[0] * u + V[0] * v, C[1] + U[1] * u + V[1] * v];
-export const HALF = [5.1, 2.26], OUT = 5.46, PORCH = 1.15;
 // ---- the playground: a along from the tall tower to the other one, b to the north-west (towards the road) of that
-const TOWER = [-105.8, -189.4], A = [-.977, .213], N = [-.213, -.977];
+const TOWER = [-105.4, -192.8], A = [-.977, .213], N = [-.213, -.977];
 export const play = (a, b) => [TOWER[0] + A[0] * a + N[0] * b, TOWER[1] + A[1] * a + N[1] * b];
-export const BARK = [[-100.9, -202], [-95.2, -189.6], [-105.3, -183.2], [-113.6, -178.2], [-113.9, -176.8], [-122, -174.7], [-127.9, -177.7], [-117.2, -186.6], [-118.6, -188.5]];
-export const SWING = [[-100.8, -195.9], [-103.7, -194.2]], NET = [-116.9, -183], BASKET = [-121.6, -178.35], RIDE = [-98, -191], SPRING = [-113.2, -180.6];
-export const PODS = [[-109.4, -190.7], [-110, -190.2], [-110.5, -189.6], [-111.6, -186.4], [-112.2, -186], [-112.8, -185.8], [-113.3, -185.5]];
-export const BBQ = [-123.3, -171.9], TAP = [-119.4, -173.3], TABLES = [[-127.6, -164.8, .55], [-119.2, -168.3, .35], [-94.6, -166.6, -.55], [-117.6, -163.2, .4]];
-export const SEATS = [[-95.9, -200.9, 1.9], [-120.9, -188.2, -1.35], [-116.4, -172.7, -.25]], BINS = [[-93.4, -197.3, -.57, 0xb23a35, 0xb23a35], [-122.9, -163.9, .4, 0xb23a35, 0xd9b429]];
-export const GUMS = [[-111.4, -200.6], [-115.7, -199]], PINES = [[-112.6, -171.5, 13, 4.6], [-109.8, -167.2, 11, 5.4], [-111, -161.2, 11.5, 5.2], [-117.6, -158.6, 12.5, 5.8]];
-export const FENCE = [[-144.7, -175.9], [-123.4, -207.9]];
+export const BARK = [[-100.5, -205.4], [-94.8, -193], [-104.9, -186.6], [-113.2, -181.6], [-113.5, -180.2], [-121.6, -178.1], [-127.5, -181.1], [-116.8, -190], [-118.2, -191.9]];
+export const SWING = [[-100.4, -199.3], [-103.3, -197.6]], NET = [-116.5, -186.4], BASKET = [-121.2, -181.75], RIDE = [-97.6, -194.4], SPRING = [-112.8, -184];
+export const PODS = [[-109, -194.1], [-109.6, -193.6], [-110.1, -193], [-111.2, -189.8], [-111.8, -189.4], [-112.4, -189.2], [-112.9, -188.9]];
+export const BBQ = [-122.9, -175.3], TAP = [-119, -176.7], TABLES = [[-127.2, -168.2, .55], [-118.8, -171.7, .35], [-94.6, -166.6, -.55], [-117.2, -166.6, .4]];
+export const SEATS = [[-95.5, -204.3, 1.9], [-121.6, -192.6, -1.35], [-116, -176.1, -.25]], BINS = [[-93, -200.7, -.57, 0xb23a35, 0xb23a35], [-122.5, -167.3, .4, 0xb23a35, 0xd9b429]];
+export const PINES = [[-112.2, -174.9, 13, 4.6], [-109.4, -170.6, 11, 5.4], [-110.6, -164.6, 11.5, 5.2], [-117.2, -162, 12.5, 5.8]];
 // ---- the two fitness stops: their middles, the way they run, half as long and half as deep as they are
 export const STOPS = [{ mid: [-38.4, -180.7], u: [.999, -.037], long: 3.1, deep: 2.1 }, { mid: [-213.4, -65.8], u: [.745, -.667], long: 2.7, deep: 2.6 }];
 export const stop = (i, p, q) => { const { mid, u } = STOPS[i]; return [mid[0] + u[0] * p - u[1] * q, mid[1] + u[1] * p + u[0] * q]; };
@@ -28,59 +24,29 @@ const ring = (i, l = STOPS[i].long, d = STOPS[i].deep) => [stop(i, -l, -d), stop
 // ---- in the Glade: the green turf in front of the Soundshell's stage (its inner edge follows the stage's, from glade-soundshell.mjs), and the sign, posts and bins where the steps start
 export const TURF = [[24.62, -182.97], [23.96, -183.59], [22.38, -183.91], [20.13, -183.86], [17.55, -183.47], [15.03, -182.77], [12.96, -181.9], [11.65, -180.96], [11.3, -180.12], [9.54, -185.39], [24.07, -188.5]];
 export const STEPS = { sign: [[17, -221.1], [15.75, -221]], posts: [[11.55, -220.9], [14.25, -220.9]], bins: [7.4, -221], caution: [-69.6, -196.9] };
-const box4 = (u0, u1, v0, v1) => [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
 
 export const gone = () => false;
-export const noPeople = (x, z) => inside(box4(-5.5, 5.5, -2.7, 5.7), x, z) || inside(BARK, x, z) || STOPS.some((s, i) => inside(ring(i), x, z));
-export const clearings = [...clear([[-119.7, -216.3], [-111.3, -222.1], [-108.7, -218.4], [-117.1, -212.6]]), ...clear([[-121.5, -196], [-108, -205], [-94, -203], [-93.5, -188], [-112, -176], [-129, -173.5], [-130, -179]]),
-  // (OpenStreetMap's path along the open side of the shelter is the paving under its pergola)
-  ...clear(box4(-6.6, 6.2, 2.4, 6)).map(c => ({ ...c, roads: true })), ...clear([[-130, -175], [-107.5, -175], [-107.5, -156], [-130, -156]]), ...clear([[-119, -207.5], [-109, -210], [-108, -205], [-116, -200.5]]), ...STOPS.flatMap((s, i) => clear(ring(i, s.long + 2.5, s.deep + 2.5)))];
+export const noPeople = (x, z) => inside(BARK, x, z) || STOPS.some((s, i) => inside(ring(i), x, z));
+export const clearings = [...clear([[-121.1, -199.4], [-107.6, -208.4], [-93.6, -206.4], [-93.1, -191.4], [-111.6, -179.4], [-128.6, -176.9], [-129.6, -182.4]]), ...clear([[-130, -178.6], [-107.5, -178.6], [-107.5, -156], [-130, -156]]),
+  ...clear([[-119, -207.5], [-109, -210], [-107.6, -208], [-116, -200.5]]), ...STOPS.flatMap((s, i) => clear(ring(i, s.long + 2.5, s.deep + 2.5)))];
 
-const bin = (name, hex, draw) => [.78, 1.02, 70, (g, w, h, help) => { const { box, text } = help; box("#26292a", 0, 0, w, h * .24); text(name, w / 2, h * .13, h * .15, w * .84, "#d8d8d4"); box(hex, 0, h * .24, w, h * .76); draw(g, w, h, help); }, false, 1];
 const poster = (title, rows, back = "#1d2124") => [.8, 1.25, 80, (g, w, h, { box, text }) => { box(back, 0, 0, w, h); title.forEach((t, i) => text(t, w / 2, h * (.08 + i * .075), h * .065, w * .8, "#cfd3d3", { weight: 900 })); for (let i = 0; i < rows; i++) { const y = h * (.3 + i * .6 / rows), s = h * .5 / rows; box("#b9bebd", w * .12, y, w * .3, s); g.strokeStyle = "#23282a"; g.lineWidth = 2; g.beginPath(); g.moveTo(w * .16, y + s * .8); g.lineTo(w * .28, y + s * .4); g.lineTo(w * .38, y + s * .6); g.stroke(); for (let j = 0; j < 3; j++) box("#8f9594", w * .48, y + s * (.1 + j * .28), w * (.36 - j * .06), s * .1); } }, false, 1];
 export const art = {
-  recycling: bin("Recycling", "#c9ac1f", (g, w, h) => { g.strokeStyle = "#1f2120"; g.lineWidth = h * .075; for (let i = 0; i < 3; i++) { const a = i * 2.094 - 1.2; g.beginPath(); g.arc(w / 2, h * .62, h * .19, a, a + 1.5); g.stroke(); } }),
-  organics: bin("Organics", "#3f9a4c", (g, w, h) => { g.strokeStyle = "#1f2120"; g.lineWidth = h * .035; g.beginPath(); g.arc(w / 2, h * .62, h * .24, .3, 6); g.stroke(); g.fillStyle = "#1f2120"; g.beginPath(); g.arc(w / 2, h * .57, h * .09, 0, 6.3); g.arc(w / 2, h * .69, h * .09, 0, 6.3); g.fill(); }),
-  landfill: bin("Landfill", "#c23a2c", (g, w, h, { box }) => { box("#23201f", w * .3, h * .5, w * .4, h * .36); box("#23201f", w * .24, h * .42, w * .52, h * .06); for (const x of [.38, .48, .58]) box("#c23a2c", w * x, h * .55, w * .04, h * .27); }),
   web: [.95, .95, 60, (g, w, h, { box }) => { box("#a8323a", 0, 0, w, h); g.fillStyle = "#2b4a86"; g.beginPath(); g.arc(w / 2, h / 2, w * .42, 0, 6.3); g.fill(); g.strokeStyle = "#8a6f9a"; g.lineWidth = 1.6; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 + Math.cos(i * .785) * w * .42, h / 2 + Math.sin(i * .785) * w * .42); g.stroke(); } for (const r of [.12, .22, .32]) { g.beginPath(); g.arc(w / 2, h / 2, w * r, 0, 6.3); g.stroke(); } }, false, 1],
   pickets: [2.4, 1, 54, (g, w, h) => { g.fillStyle = "#e6e6e6"; for (let i = 0; i < 20; i++) g.fillRect(w * (i + .3) / 20, 0, w * .022, h); g.fillRect(0, h * .06, w, h * .05); g.fillRect(0, h * .88, w, h * .05); }, true, 1],
-  mesh: [2.2, 1.2, 40, (g, w, h, { box }) => { box("#77807b", 0, 0, w, h); g.fillStyle = "#59625e"; for (let i = 0; i < 44; i++) for (let j = 0; j < 24; j++) if ((i + j) % 2) g.fillRect(w * i / 44, h * j / 24, w / 60, h / 34); }, false, 1],
   glade: [1.25, 1.75, 70, (g, w, h, { box, text }) => { box("#1f3144", 0, 0, w, h); box("#b9c7cc", 0, 0, w, h * .13); g.fillStyle = "#5fa3b4"; g.beginPath(); g.moveTo(0, h * .13); g.quadraticCurveTo(w * .4, h * .06, w, h * .17); g.lineTo(w, h * .2); g.lineTo(0, h * .2); g.fill(); text("Inverloch Glade", w * .1, h * .32, h * .06, w * .8, "#d8dcdc", { align: "left" }); text("The Esplanade, Inverloch", w * .1, h * .41, h * .036, w * .8, "#b9c0c2", { align: "left" }); for (let i = 0; i < 4; i++) box("#8d989d", w * .1, h * (.5 + i * .045), w * (i === 3 ? .3 : .78), h * .014); g.fillStyle = "#c9a13a"; g.beginPath(); g.arc(w * .74, h * .83, w * .1, 0, 6.3); g.fill(); }, false, 1],
   slip: [.62, .62, 70, (g, w, h, { text }) => { g.translate(w / 2, h / 2); g.rotate(Math.PI / 4); g.fillStyle = "#24241f"; g.fillRect(-w * .35, -h * .35, w * .7, h * .7); g.fillStyle = "#d08a22"; g.fillRect(-w * .325, -h * .325, w * .65, h * .65); g.rotate(-Math.PI / 4); text("STEPS", 0, 0, h * .17, w * .56, "#24241f", { weight: 900 }); }, true, 1],
   heart: poster(["HEART CHECK", "FITNESS"], 3, "#1f2c42"), series: poster(["FITNESS TRAIL", "SERIES 2"], 3),
 };
 
 export function build(K) {
-  const { rgb, ground, small, solid } = K, PINK = 0xc58a9c, RED = 0xb23440, ROOF = 0x2f59b9, YELLOW = 0xdda52c, GREEN = 0x2f7c58, BLACK = 0x2c2e2f, TIMBER = 0x8a8176, SLAB = 0xaaa69c, STEEL = 0x9aa0a1, POST = 0x6f8172, WALL = 0x748572, SKIRT = 0x677863, IRON = 0x9aa595, DARK = 0x24292a;
+  const { rgb, ground, small, solid } = K, PINK = 0xc58a9c, RED = 0xb23440, ROOF = 0x2f59b9, YELLOW = 0xdda52c, GREEN = 0x2f7c58, BLACK = 0x2c2e2f, TIMBER = 0x8a8176, SLAB = 0xaaa69c, STEEL = 0x9aa0a1;
   const up = (p, h) => [p[0], h, p[1]], bar = (a, b, r, hex) => K.beam(a, b, r, hex), stick = (p, y0, y1, r, hex) => K.pole(p[0], p[1], y0, y1, r, hex);
 
-  // ==== the ground: bark in its timber edge, slabs, the paving under the pergola, the green mat along the front of the shelter, its garden beds
+  // ==== the ground: bark in its timber edge, and slabs
   K.lay("bark", BARK); K.edge([...BARK, BARK[0]], .15, .13, TIMBER);
   const slab = (x, z, turn, w, d) => { const c = Math.cos(turn), s = Math.sin(turn), p = (a, b) => [x + a * c - b * s, z + a * s + b * c]; K.lay(SLAB, [p(-w, -d), p(w, -d), p(w, d), p(-w, d)]); };
   for (const [x, z, t] of SEATS) slab(x, z, t, 1.15, .7); for (const [x, z, t] of TABLES) slab(x, z, t, 1.5, 1.45); for (const [x, z, t] of BINS) slab(x, z, t, .9, .55); slab(...BBQ, 0, 2.1, 1.35); slab(...TAP, .3, .8, .7);
-  K.lay("bed", box4(5.15, 7.2, -2.6, 7.1)); K.lay("bed", box4(1.35, 5.2, 5.5, 7.1)); K.lay("bed", box4(-7.2, -5.15, -2.6, 7.1)); K.lay("bed", box4(-5.2, -1.35, 5.5, 7.1));
-  K.lay({ paver: 0x7d4c43 }, box4(-5.1, 5.1, -2.2, OUT)); K.lay({ paver: 0x7d4c43 }, box4(-1.3, 1.3, OUT, 7.15)); K.lay(0x4b6a49, box4(-6.4, 4.6, 7.15, 9.3));
-  K.lay("concrete", [at(6.55, 3.05), at(8.1, 3.6), at(7.6, 6.9), at(7.2, 7.1), at(7.2, 4.6)]); K.lay("concrete", [at(7.6, 6.9), at(7.2, 8), at(5.9, 9.3), at(4.6, 9.3), at(4.6, 7.15), at(7.2, 7.1)]);
-  K.edge([at(1.4, 7.1), at(7.1, 7.1), at(7.1, 4.7)], .12, .1, 0x8a5548); K.edge([at(-1.4, 7.1), at(-7.1, 7.1), at(-7.1, -2.4)], .12, .1, 0x8a5548);
-  for (const v of [6.35, 4.3]) K.mark([at(-.75, v), at(0, v - .5), at(.75, v), at(0, v + .5)], 0, 0x9c9a78, .03);
-
-  // ==== the shelter: rendered ends and back, dark inside, two holes through the back wall, and a steep iron roof with mesh in the tops of its gables
-  { const [hu, hv] = HALF, G = Math.max(...[[-hu, hv], [0, hv], [hu, hv], [hu, -hv], [-hu, -hv], [0, 0]].map(q => ground(...at(...q)))) + .05, on = (a, b) => K.on(at(...a), at(...b), G), lo = -.9, EAVE = 2.32, RIDGE = 4.5, W = 2 * hu, X = (u, v, h) => { const [x, z] = at(u, v); return [x, G + h, z]; };
-    const front = on([-hu, hv], [hu, hv]), rect = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]]; for (const [a, b] of [[0, 1.05], [W - 1.05, W]]) { front.skin("plain", WALL, rect(a, b, .62, EAVE)); front.box(a, b, -.02, .035, lo, .62, SKIRT); } front.box(1.05, W - 1.05, -.16, .02, 2.12, EAVE, POST);
-    const holes = [rect(1.95, 3.25, .7, 1.95), rect(6.95, 8.85, .7, 1.95)], back = on([hu, -hv], [-hu, -hv]), inn = on([-hu + .14, -hv + .14], [hu - .14, -hv + .14]); back.skin("plain", WALL, rect(0, W, lo, EAVE), holes.map(r => r.map(([u, h]) => [W - u, h]))); inn.skin("plain", DARK, rect(0, W - .28, lo, EAVE), holes.map(r => r.map(([u, h]) => [u - .14, h]))); for (const r of holes) back.jamb(r.map(([u, h]) => [W - u, h]).reverse(), .14, DARK);
-    for (const s of [1, -1]) { const F = s > 0 ? on([hu, hv], [hu, -hv]) : on([-hu, -hv], [-hu, hv]), I = s > 0 ? on([hu - .14, -hv + .14], [hu - .14, hv]) : on([-hu + .14, hv], [-hu + .14, -hv + .14]); F.skin("plain", WALL, rect(0, 2 * hv, .62, EAVE)); F.box(0, 2 * hv, -.02, .035, lo, .62, SKIRT); I.skin("plain", DARK, rect(0, 2 * hv - .14, lo, EAVE));
-      const T = [[.12, EAVE], [2 * hv - .12, EAVE], [hv, RIDGE - .2]]; K.pic("mesh", F.X(.1, .01, EAVE), F.X(2 * hv - .1, .01, EAVE), F.X(hv, .01, RIDGE - .16), F.X(hv, .01, RIDGE - .16)); F.box(0, 2 * hv, .02, .1, EAVE - .06, EAVE + .06, POST); }
-    K.gable(on([hu, hv], [hu, -hv]), { u0: 0, u1: 2 * hv, o0: -W, o1: 0, he0: EAVE, hr: RIDGE, over: [.35, .3, .3], hex: IRON, trim: POST, under: 0x4b5350, t: .07 });
-    for (const r of [box4(-hu, -hu + 1.05, hv - .16, hv), box4(hu - 1.05, hu, hv - .16, hv), box4(-hu, hu, -hv, -hv + .14), box4(-hu, -hu + .14, -hv, hv), box4(hu - .14, hu, -hv, hv)]) K.wallIn(r);
-    // the pergola: round posts and rails, a little pitched roof over the way in, the low rail with its crossed bars
-    const p = (u, v, h0, h1, r = .055) => { const q = at(u, v); stick(q, h0 == null ? ground(...q) - .15 : G + h0, G + h1, r, POST); }, rail = (a, b, h, r = .04, g = h) => bar(X(...a, h), X(...b, g), r, POST);
-    for (const s of [-1, 1]) { const e = s * (hu - .08), q = s * PORCH; p(e, OUT, null, 2.45, .075); p(q, OUT, null, 2.45, .06); p(q * .95, 2.9, null, 2.3, .05); K.post(...at(e, OUT), .1); K.post(...at(q, OUT), .09); rail([e, OUT], [q, OUT], 2.42); rail([e, hv + .1], [e, OUT], 2.42); rail([e, hv + .1], [q, OUT], 2.36, .032); rail([q, hv + .1], [e, OUT], 2.3, .032); rail([q, hv + .1], [q, OUT], 2.42);
-      const bay = (a, b) => { rail(a, b, .95, .045); rail(a, b, .22, .035); rail(a, b, .24, .018, .92); rail(a, b, .92, .018, .24); }; bay([e, OUT], [q, OUT]); bay([e, hv + .1], [e, (hv + OUT) / 2]); bay([e, (hv + OUT) / 2], [e, OUT]); p(e, (hv + OUT) / 2, null, .95, .045); K.wallIn(four(line(at(Math.min(e, q), OUT), at(Math.max(e, q), OUT)), 0, Math.abs(e - q), -.06, .06)); K.wallIn(four(line(at(e, hv), at(e, OUT)), 0, OUT - hv, -.06, .06));
-      for (const [v, h] of [[OUT + .02, 1], [3.7, 0]]) rail([q, v], [0, v], 2.45, .05, 3.55); rail([q * .55, 1.2], [q * .55, 3.8], 3, .035); }
-    K.gable(on([-PORCH - .06, OUT + .1], [PORCH + .06, OUT + .1]), { u0: 0, u1: 2 * PORCH + .12, o0: -2, o1: 0, he0: 2.5, hr: 3.62, over: [.04, 0, 0], hex: IRON, trim: POST, under: 0x5d6863, t: .05 }); rail([0, 1.6], [0, 3.6], 3.5, .035);
-    for (const u of [0, -3.1]) { const q = at(u, -.5), g = ground(...q); K.box(q, U, .95, .86, .9, g, 0x8b9293); K.box(q, U, 1.02, .05, .96, g + .86, 0xb4b8b8); K.wallIn(box4(u - .5, u + .5, -.98, -.02)); }
-    for (const u of [-3.1, 3.1]) { const [x, z] = at(u, 3.8); K.picnic(x, z, Math.atan2(V[1], V[0]), 0x3f3b39, 2.1); } }
-
   // ==== the two towers and what hangs off them. Heights are over the bark at the tall one
   { const Y = ground(...TOWER), P = (a, b, h) => { const [x, z] = play(a, b); return [x, Y + h, z]; }, leg = (a, b, h, hex = PINK) => { const p = play(a, b); K.box(p, A, .1, h + .25, .1, Y - .25, hex); K.box(p, A, .115, .05, .115, Y + h, ROOF); }, deck = (a, b, w, d, h) => K.box(play(a, b), A, w, .09, d, Y + h - .09, BLACK), S = .55;
     const lid = (a, b, he, hr) => { const r = S + .17, e = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([p, q]) => P(a + p, b + q, he)), t = [[-.14, -.14], [.14, -.14], [.14, .14], [-.14, .14]].map(([p, q]) => P(a + p, b + q, hr)), low = e.map(p => [p[0], p[1] - .13, p[2]]); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; K.quad(solid, e[i], e[j], t[j], t[i], rgb(ROOF, i % 2 ? .84 : 1)); K.quad(solid, low[i], low[j], e[j], e[i], rgb(ROOF, 1.1)); } K.quad(solid, ...t, rgb(ROOF, 1.15)); for (const f of [[0, 1, 2], [0, 2, 3]]) K.roofed(...f.map(i => low[i]), 0x24407f); };
@@ -117,23 +83,15 @@ export function build(K) {
     const arm = i => { const t = i / n; return [-.95 + 4.6 * t, 2.45 + 1.25 * Math.sin(Math.min(1, t * 1.35) * 1.5708) - Math.max(0, t - .74) * .55]; }; tube([0, -.2], [-.95, 2.5], .1, .1, .13, .13, TEAL); for (let i = 0; i < n; i++) tube(arm(i), arm(i + 1), .08 - i * .004, .076 - i * .004, .1 - i * .008, .092 - i * .008, PURPLE);
     const c = 3, yb = .52, R = 12; for (let i = 0; i < R; i++) { const a = i / R * 6.283, b = (i + 1) / R * 6.283, p = S(c + Math.cos(a) * .55, yb, Math.sin(a) * .55), q = S(c + Math.cos(b) * .55, yb, Math.sin(b) * .55); K.beam(p, q, .055, BLACK); if (i % 3 === 0) { bar(p, S(c, 2.6), .012, 0x55595a); bar(p, S(c - Math.cos(a) * .55, yb - .06, -Math.sin(a) * .55), .01, 0x4a4d4e); } } bar(S(c, 2.6), S(c, 3.55), .02, 0x8b9091); K.post(...BASKET, .16); }
 
-  // ==== the barbecue, the drinking fountain, seats, tables and bins; the three bins in their steel case by the shelter
+  // ==== the barbecue, the drinking fountain, seats, tables and bins
   { const [x, z] = BBQ, g = ground(x, z), F = K.on([x - 1.2, z - .52], [x + 1.2, z - .52], g); K.box(BBQ, [1, 0], 2.4, .88, 1.04, g - .05, 0x79858d); K.box(BBQ, [1, 0], 2.5, .06, 1.14, g + .83, 0xa9b0b2); for (const s of [-.6, .6]) K.box([x + s, z], [1, 0], .8, .04, .6, g + .89, 0xc3c7c7); K.wallIn([[x - 1.25, z - .57], [x + 1.25, z - .57], [x + 1.25, z + .57], [x - 1.25, z + .57]]);
     const B = K.on([x + 1.2, z - .52], [x - 1.2, z - .52], g); B.flat(0x9aa2a4, .18, .85, .12, .62, .02); B.flat(0xc9ccc8, .32, .72, .3, .5, .035); }
   { const g = ground(...TAP), u = [.955, .295]; K.box(TAP, u, .3, 1.35, .16, g - .05, 0xb9bfc0); const F = K.on([TAP[0] - u[0] * .15 + .02, TAP[1] - u[1] * .15], [TAP[0] + u[0] * .15, TAP[1] + u[1] * .15], g); F.flat(0x2f6fb4, .03, .27, .3, .62, .1); F.flat(0x27425c, .03, .27, .9, 1.24, .1); K.box([TAP[0] - u[0] * .3, TAP[1] - u[1] * .3], u, .34, .06, .3, g + .82, STEEL); K.post(...TAP, .2); }
   for (const [x, z, t] of SEATS) K.seat(x, z, t, { hex: 0xb79a6d, l: 1.7, leg: 0x2f3634 }); TABLES.forEach(([x, z, t], i) => K.picnic(x, z, t, i ? 0x4e4238 : 0x9c8a78, 1.95));
   for (const [x, z, t, l, m] of BINS) { const u = [Math.cos(t), Math.sin(t)]; K.wheelie(x - u[0] * .42, z - u[1] * .42, t, l, 0x2b4034); K.wheelie(x + u[0] * .42, z + u[1] * .42, t, m, 0x2b4034); K.pole(x, z, ground(x, z) - .1, ground(x, z) + 1.15, .035, STEEL); K.post(x, z, .75); }
-  { const c = at(-2.1, 9.95), w = 2.55, d = .78, F = K.on(at(-2.1 - w / 2, 9.95 + d / 2), at(-2.1 + w / 2, 9.95 + d / 2), ground(...c)), R = K.on(at(-2.1 + w / 2, 9.95 - d / 2), at(-2.1 - w / 2, 9.95 - d / 2), ground(...c)); F.box(0, w, -d, 0, -.1, 1.28, 0x8a8f8f); for (const Q of [F, R]) ["recycling", "organics", "landfill"].forEach((n, i) => Q.pic(n, .05 + i * .835, .83 + i * .835, .12, 1.2, .015)); for (let i = 0; i < 3; i++) { F.box(.04 + i * .84, .82 + i * .84, -d - .05, .05, 1.5, 1.54, STEEL); for (const u of [.07, .77]) F.box(u + i * .84, u + .03 + i * .84, -d / 2 - .02, -d / 2 + .02, 1.28, 1.5, STEEL); } K.wallIn(four(line(at(-2.1 - w / 2, 9.95), at(-2.1 + w / 2, 9.95)), 0, w, -d / 2, d / 2)); }
-  { const [x, z] = at(3.3, 6.75), t = Math.atan2(U[1], U[0]); K.wheelie(x - U[0] * .45, z - U[1] * .45, t, 0xb23a35, 0x2b4034); K.wheelie(x + U[0] * .45, z + U[1] * .45, t, 0xd9b429, 0x2b4034); K.pole(x, z, ground(x, z) - .1, ground(x, z) + 1.15, .035, STEEL); K.post(x, z, .7); }
 
-  // ==== the fence along the road: blue posts, a colour to each panel
-  { const Q = line(...FENCE), n = Math.round(Q.L / 2.45), s = Q.L / n; for (let i = 0; i <= n; i++) { const p = Q.at(s * i), g = ground(...p); K.box(p, Q.u, .075, 1.32, .075, g - .1, 0x25407f); if (i === n) break; const q = Q.at(s * (i + 1)), h = ground(...q), c = [[.8, .2, .13], [.95, .7, .16], [.16, .22, .42], [.95, .7, .16]][i % 4]; K.pic("pickets", up(p, g + .1), up(q, h + .1), up(q, h + 1.12), up(p, g + 1.12), c); } K.wallIn(four(Q, 0, Q.L, -.06, .06)); }
-
-  // ==== trees: two old gums by the shelter, the cypresses towards the beach, shrubs in the shelter's beds, scrub and rocks across the path
-  const GUM = { trunks: 3, bark: 0x5e4a3e, leaf: [0x5c6b43, 0x6a7848, 0x4f5f39], r: .42, from: .42, clumps: small ? 9 : 13, fat: 1.15, sprays: small ? 0 : 3 }; K.tree(...GUMS[0], 13.5, 5.2, GUM); K.tree(...GUMS[1], 12, 4.6, { ...GUM, bark: 0x3e332d });
+  // ==== trees: the cypresses towards the beach, scrub and rocks across the path
   for (const [x, z, h, r] of PINES) K.tree(x, z, h, r, { trunks: 3, bark: 0x54483f, leaf: [0x2b3c29, 0x34472f, 0x263523], r: .45, from: .34, clumps: small ? 8 : 12, fat: 1.2 });
-  K.tree(...at(6.2, 5.9), 3.6, 1.6, { trunks: 2, bark: 0x7d6a55, leaf: [0x5d7238, 0x4e6231], r: .13, from: .3, clumps: 8 }); K.tree(...at(-6.3, .2), 6.2, 2.6, { trunks: 3, bark: 0x6e5a48, leaf: [0x66764a, 0x57683e], r: .16, from: .4, clumps: 9 });
-  for (const [u, v, r, h] of [[2.3, 6.3, .55, .85], [5.9, 1.2, .75, 1.15], [-5.8, 4.4, .7, 1.1], [-3, 6.3, .6, .8]]) { const [x, z] = at(u, v); K.bush(x, z, r, h, 0x7c8a6c); } for (const [u, v] of [[4.9, 6.4], [-6, 6.3], [6.1, 3.2], [-1.9, 6.3]]) { const [x, z] = at(u, v); K.tussock(x, z, .55, .85, [0x8d8a52, 0x7c7d48, 0x9c9460], small ? 14 : 26); }
   for (let i = 0; i < (small ? 8 : 14); i++) { const t = i / (small ? 7 : 13), x = -95.4 + Math.sin(i * 2.3) * 1.3 + t * 1.6, z = -181.5 + t * 13.5, g = ground(x, z), h = 1.2 + (i * .618 % 1) * 1.1; K.leaves(x + 4.4, g + h * .7, z + 1.8, 1.7, h, [0x4c5e37, 0x596b41, 0x415231][i % 3], { rough: .22, sprays: small ? 0 : 3 }); }
   for (const [x, z, r] of [[-101.6, -176.4, .55], [-101.2, -174.9, .42], [-101.4, -170.2, .3]]) { const g = ground(x, z); K.lump(x, g + r * .4, z, r * 1.2, r * .8, r, 0xb4b5b1); K.post(x, z, r); }
 
