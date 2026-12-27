@@ -107,8 +107,7 @@ export function installRides(T, m, { small = false, loading = () => false } = {}
   P.dispose = () => { group?.parent?.remove(group); if (K) free(); }; P.near = () => near; return P; }
 
 // ---- the whole carnival, put up and packed away: C.setEnabled(on, where you are), then C.frame() does it. It's off to start with, and none of it's made until it's wanted: what stands still is shaped, then
-// painted and added with what stops you, then what turns, each in a frame of its own. Packed away, all of it's let go of. Nothing's made or taken away while `wait` says so (a thumb on a stick, or the
-// graphics changing over).
+// painted and added with what stops you, then what turns, each in a frame of its own. Packed away, all of it's let go of. Nothing's made or taken away while `wait` says so: a thumb on a stick.
 // It won't go up on top of you: setEnabled says false if you're where something goes, and if you've walked there since, it waits until you've moved (`pose`: { x, z, radius }).
 export function installCarnival(THREE, T, m, { grid, shade, small = false, loading = () => false, wait = () => false, pose = () => null } = {}) {
   const C = { enabled: false, button: BUTTON, setEnabled, frame, dispose }, UP = 3; let stage = 0, kit = null, rings = null, still = null, sheets = [], walls = [], rides = null, dead = false;

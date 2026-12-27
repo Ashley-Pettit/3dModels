@@ -21435,11 +21435,12 @@ const handle = async (m, post) => {
         if (reading && m.addParts) reading.then(asset => { if (!asset || BS.town !== T) return; try { T.lands = asset.installLandmarks(T, m, { root: $("bsFly") || box, fly: () => BS.fly, grid: T.invStatic, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Town model: the landmarks could not be added", error); } });
         if (signing && m.addParts) signing.then(asset => { if (!asset || BS.town !== T) return; try { T.prime = asset.installPrimeSigns(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches, tools: { toast, isAsh, playerName, spots: () => startSpots(T) } }); } catch (error) { console.warn("Town model: the Prime signs could not be added", error); } });
         if (inv && m.insides && !T.lifeOff) playing.then(asset => { if (!asset || BS.town !== T) return; try { T.players = asset.installPlayers(T, m); } catch (error) { console.warn("Inverloch: the footy and netball players could not be added", error); } });
-        // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb, or while the graphics are changing over)
+        // the carnival, its button, and how it stays as Ash leaves it. (wait: nothing's put up or packed away under a thumb)
         if (inv && m.insides && m.addParts && !T.lifeOff) riding.then(asset => { if (!asset || BS.town !== T) return; try { const F = () => BS.fly;
           T.carnival = asset.installCarnival(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, loading: () => !!exLoad,
-            wait: () => !!(F()?.joys?.some(j => j.held()) || F()?.touches?.size || T.pair?.sharpening || T.pair?.pendingQuality), pose: () => F()?.pos && { x: F().pos.x, z: F().pos.z, ...(!T.walk || T.car?.in ? { radius: 3 } : {}) } });
-          T.carnivalDay = invCarnivalDay(T); T.carnivalBtn = invCarnivalButton(T, m); T.carnivalDay.early(); } catch (error) { console.warn("Inverloch: the carnival could not be added", error); } });
+            wait: () => !!(F()?.joys?.some(j => j.held()) || F()?.touches?.size), pose: () => F()?.pos && { x: F().pos.x, z: F().pos.z, ...(!T.walk || T.car?.in ? { radius: 3 } : {}) } });
+          T.carnivalDay = invCarnivalDay(T); T.carnivalBtn = invCarnivalButton(T, m); T.carnivalDay.early();
+        } catch (error) { console.warn("Inverloch: the carnival could not be added", error); } });
         // the Glade: its places in Jump to now, the Soundshell itself once you come near it (invGladeLoad)
         if (inv && m.addParts) { mine.push(...INV_GLADE_JUMPS.map(([name, s, t, pitch]) => ({ name, target: t, walk: { x: s[0], z: s[1], yaw: Math.atan2(s[0] - t[0], s[1] - t[1]), pitch } })));
           T.gladeLoad = invGladeLoad(T, m, cfg); T.marketDay = invMarketDay(T, m); }

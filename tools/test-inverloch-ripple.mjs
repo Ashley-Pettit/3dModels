@@ -3,7 +3,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fights } from "./flicker/planes.mjs";
-globalThis.anCarnival = true;   // (the flag's cloth is one of the carnival's, which only draws them while it's up)
 const { place, along, inside, LANDS } = await import("./inverloch/places-stub.mjs"), R = await import("../town3d/inverloch-ripple.mjs?v=2"), M = await import("../town3d/inverloch-prime-menu.mjs");
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), app = text("app.html"), SRC = text("town3d/inverloch-ripple.mjs"), num = v => +v;
 const LEND = { lend: ["gladeBush", "carnival"] }, BOTH = [false, true].map(small => ({ small, ...place(["ripple"], { small, ...LEND }) })), decks = Object.values(R.DECK), onDeck = (x, z) => decks.some(r => inside(r, x, z)), phone = small => small ? " on a phone" : "";
