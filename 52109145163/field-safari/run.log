@@ -40,3 +40,34 @@
 12:52:11.158    fine right over Move: blur and gone one {"h":"field","mode":"safari","where":"field","label":"right over Move: blur and gone","both":false,"seen":"0+move 1829-move:69","cancels":0,"lifted":true,"moves":69,"other":[],"err":null}
 12:52:16.309    fine right over Move: blur and gone both {"h":"field","mode":"safari","where":"field","label":"right over Move: blur and gone","both":true,"seen":"0+move 231+look 233-look:0 330+look 1829-look:48 1829-move:58","cancels":0,"lifted":true,"moves":58,"other":[],"err":null}
 12:52:30.964    right over Move gone chosen: {"on":"f","from":0,"to":3,"top":300,"vv":411,"inner":411,"y":303}
+12:52:51.312    fine right over Move: gone one {"h":"field","mode":"safari","where":"field","label":"right over Move: gone","both":false,"seen":"0+move 1824-move:68","cancels":0,"lifted":true,"moves":68,"other":[],"err":null}
+12:52:57.648    fine right over Move: gone both {"h":"field","mode":"safari","where":"field","label":"right over Move: gone","both":true,"seen":"0+move 200+look 202-look:0 301+look 1817-move:68 1817-look:57","cancels":0,"lifted":true,"moves":68,"other":[],"err":null}
+12:53:01.759    fine right over Move: gone one {"h":"field","mode":"safari","where":"field","label":"right over Move: gone","both":false,"seen":"0+move 1828-move:69","cancels":0,"lifted":true,"moves":69,"other":[],"err":null}
+12:53:06.906    fine right over Move: gone both {"h":"field","mode":"safari","where":"field","label":"right over Move: gone","both":true,"seen":"0+move 224+look 225-look:0 326+look 1842-move:68 1842-look:54","cancels":0,"lifted":true,"moves":68,"other":[],"err":null}
+12:53:22.326    right over Move still there chosen: {"on":"f","from":0,"to":3,"top":300,"vv":411,"inner":411,"y":303}
+12:53:30.489    WRONG right over Move: still there one {"h":"field","mode":"safari","where":"field","label":"right over Move: still there","both":false,"seen":"","cancels":0,"lifted":false,"moves":0,"other":["selectionchange"],"err":null}
+12:53:36.725    WRONG right over Move: still there both {"h":"field","mode":"safari","where":"field","label":"right over Move: still there","both":true,"seen":"","cancels":0,"lifted":false,"moves":0,"other":["selectionchange"],"err":null}
+12:53:41.595    WRONG right over Move: still there one {"h":"field","mode":"safari","where":"field","label":"right over Move: still there","both":false,"seen":"","cancels":0,"lifted":false,"moves":0,"other":["selectionchange"],"err":null}
+12:53:48.983    WRONG right over Move: still there both {"h":"field","mode":"safari","where":"field","label":"right over Move: still there","both":true,"seen":"","cancels":0,"lifted":false,"moves":0,"other":["selectionchange"],"err":null}
+12:53:49.262 - before any text: all 3 fine
+- your name, in the middle: blur and gone: all 4 fine
+- your name, in the middle: gone: all 4 fine
+- your name, in the middle: still there: **4 of 4 went wrong** ()
+- Chat, above the sticks: blur and gone: all 4 fine
+- Chat, above the sticks: gone: all 4 fine
+- Chat, above the sticks: still there: **4 of 4 went wrong** ()
+- right over Move: blur and gone: all 4 fine
+- right over Move: gone: all 4 fine
+- right over Move: still there: **4 of 4 went wrong** ()
+
+field-safari
+- before any text: all 3 fine
+- your name, in the middle: blur and gone: all 4 fine
+- your name, in the middle: gone: all 4 fine
+- your name, in the middle: still there: **4 of 4 went wrong** ()
+- Chat, above the sticks: blur and gone: all 4 fine
+- Chat, above the sticks: gone: all 4 fine
+- Chat, above the sticks: still there: **4 of 4 went wrong** ()
+- right over Move: blur and gone: all 4 fine
+- right over Move: gone: all 4 fine
+- right over Move: still there: **4 of 4 went wrong** ()
