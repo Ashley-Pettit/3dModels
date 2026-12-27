@@ -6616,14 +6616,15 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   - *Not theirs:* the hands and signs are our own drawing. Notices, cameras, locks, number plates and people are left out, and so is what the rooms are like inside. The salmon coloured house over the back fence only shows in part, so its other sides are made up.
   - *Its six parked cars* are in `lots.py`, as at the BP.
 - **The Thirsty Camel, 1A A'Beckett Street** (`inverloch-bottle-shop.mjs`, 25 December 2026, with Ash's two photos of the day before, from across the street): the bottle shop, its drive-through, Barry Plant, the butcher, and the west end of the Esplanade
-  Hotel with its chimney and outside stairs. 26 corners seen in both photos, solved together (2 px), sized by the painted brick's courses. The row and the drive measure 29.7 m where the map has 25.8, so the shop and the drive are drawn a tenth narrower than life
-  and the other two a sixth. Heights and depths are true ones.
+  Hotel with its chimney and outside stairs. 26 corners seen in both photos, solved together (2 px), sized by the painted brick's courses. The row and the drive measure 29.2 m where the map has 25.8, so the shop and the drive are drawn a tenth narrower than life
+  and the other two a seventh. Heights and depths are true ones.
   - **The model has the pub and this row as one building** (9 in `town.json`), which filled the drive in. `outline` gives it a new outline as it's built, without the row and with the drive open: `globalThis.anOutline`, a change to the built model by hand (`anOutline1`, `?v=47`; put
     it back if the model's rebuilt). `town.json` is as it was, and the old outline is still run through first, or every roof after it would change colour. If the file doesn't load you get the old plain building.
   - **In `app.html`:** the flat fronts are out of `townModelExtras`, the pub's roof ends in a wall with a small hip over it, there's no parking bay across the drive (`bayRun`), and the kerb drops there (`shopDrive`).
     Each old front also has a strip half a metre deep that stops you walking right up to the glass (cars go through it). The one here was left across the drive's mouth for a day, a wall you couldn't see (Ash, 26 December 2026: "Fix
     invisible wall stopping me walking into thirsty camel drive thru"); it's only in front of the shop now. The other 25 were checked and each has a front you can see behind it. If you open up a front, cut its strip as well.
-  - **Guesses:** the yard behind (concrete to the slatted fence, how far it goes behind the shops), the backs and roofs, what's on the shelves, and Barry Plant's and the butcher's windows, which one photo shows at an angle.
+  - **Barry Plant's and the butcher's fronts** were off one photo at an angle, and wrong: since 28 December 2026 they're off one Rod took square on. The yard behind has a section of its own ("behind A'Beckett Street's shops").
+  - **Guesses:** the roofs, and what's on the shelves.
   - **Left out or our own:** the camel, the agents' badge, beer brands and prices (the posters are made up), the cameras, number plates and the people.
 - **Beach Box Cafe, 6A Ramsey Boulevard** (`inverloch-beach-box.mjs`, 26 December 2026. Ash: "Redo beach cafe in Inverloch", "Beach box cafe"): the cafe, the art gallery that shares its roof (6B), the older house behind, the lane, and MK Thai's end wall. It was
   a plain grey box with a made-up green verandah, on the gallery's half.
@@ -9273,3 +9274,21 @@ Rod went round the hotel on 14 December. The town had its long front, but a smal
 **Guesses.** The back of it: the wing's end, no windows, and how far back the sports bar's low roof goes. What's inside past the glass. Which plant is where in the islands. The chicken shop past its door.
 **Left out:** everybody in the photos, the brands on the umbrellas, the round sign's own lettering, the pictures on the flags, the cameras, and what somebody's painted on the back of the roof sign.
 **Not done yet:** a parapet and some machinery that show over the sports bar's roof from the south.
+
+## Inverloch: behind A'Beckett Street's shops, from Rod's photos (28 December 2026)
+
+The last of Rod's 14 December walk. Between the bakery, the bottle shop, the hotel and the car park the town had one lawn, with a slatted fence across the end of the drive-through. `inverloch-beckett-back.mjs` (`beckettBack`, on his list) has what's there.
+
+- **What it's from:** two of his photos, the bakery's back from across the car park and the drive-through from behind, with a door for the scale, and the state's aerial photo for the rest. The town's walls are 2 to 6 m further west here than the aerial has them, so what's between them goes by the walls.
+- **The bakery's back** (`BAK`: `u` along it, `o` out to the car park): grey block with the flue, the roller door and the brown one, the shipping container, the pallets, two skips and the paling fence. Beside it, the studio in dark iron, the old gum and the strappy plants. The arcade's plain grey wall is out of
+  `app.html`, and the gallery's board hangs on the fence, not on a post behind it.
+- **The yard:** the drive comes out by the kegs, the gas and the cool room, then it's gravel, where five cars are parked, as far as the car park's garden. You can walk or drive the whole way from the street, at least 2.5 m wide (the test drives it). The concrete runs 20 cm in under the end of the drive: stopped
+  level with it, a line of grass showed.
+- **The pub's garden** is behind brown slats on a mustard kerb, and you can't get in, as the photo has it. The pub's walls round it are a grey green in the model and cream in life, so they're painted 10 cm out from the model's own, clear of its windows (`WING`, `NOOK`, `LONG`), with a lid along the top.
+- **`inverloch-bottle-shop.mjs`:** the store under the canopy with its shelves, the brick at the back, and new fronts for Barry Plant and the butcher (above). Its fence across the yard is gone, with two trees behind it. They took 551 random numbers, 413 on a phone, and every place after it on the list takes its leaves
+  from the same run, so it still uses up that many: without that the whole town's trees change shape, and two of them came out sharing a spot.
+- About 6,800 triangles, 5,500 on a phone, and no new signs. The list is at 680,000 (546,000 on a phone) of its 690,000: its limit was 680,000. No listener, timer or fetch, and it's all built behind the loading screen.
+- Tests: `tools/test-inverloch-beckett-back.mjs`.
+
+**Guesses.** The long white shed (only its roof shows, from the air) and everything south of it, what's in the garden past the first table, the pub's doors and windows, and the walls no photo sees.
+**Left out:** the makers' names on the skips and the forklift, the studio's badge and web address, the picture on the gallery's board, the cameras, number plates, and who was there.
