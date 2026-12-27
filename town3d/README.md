@@ -7560,7 +7560,8 @@ made-up towers, sails and scattered tables. Ash, 26 December 2026: "Have we adde
 - **What it's from.** Eleven of the photos were lined up with each other, scaled by the swing and the photographer's height, and set on the map by the tower and the shelter's roof in Esri's aerial. The playground's
   pieces are right with one another to about half a metre, and where the lot sits to a metre or two. Behind the trees (the tables) it's looser, 2 to 4 m. (The information shelter was 25 m out, and
   isn't in the park at all: see "the information shelter and beach track 27".)
-- **The path past it** is OpenStreetMap's, and runs a little nearer the bark than in the photos. The path that hugged the open side of the shelter is the paving under its pergola.
+- **The path past it** is OpenStreetMap's, and runs a little nearer the bark than in the photos.
+- **Since then:** the shelter and the coloured fence are `inverloch-bbq-shed.mjs`, and the playground, its seats, the barbecue and the tables have moved 3.4 m north (see "Rainbow Park's barbecue shed", 27 December).
 - **Estimated:** heights and rungs on the towers, the net's ropes, the far side of everything, the trees' shapes. The real bush between the path and the beach is much thicker than the row of scrub here.
 - **The model's own** playground and tables are left out by `globalThis.anOwnRainbow` (`apply_own_rainbow` in `tools/lidar/model_lidar.py`). It still draws the same random numbers, so the other playgrounds and
   tables didn't move.
@@ -8598,7 +8599,7 @@ Rod sent a picture of ours in Rainbow Park with "Information shelter is not loca
 - **The animals** that lived where the bush is have moved: a gull to the grass by the table, a wombat past the bend in the path, and the koala's gum is looked at from the west (`inverloch-animals.mjs`).
 - The model's own trees there are taken out by `clearings`, not `town.json`, so nothing else moves.
 - **The stray table** (Rod, later that day, with another picture: "Picnic table & Information Shelter are not located in these positions. Delete them"): the one at (-94.6, -166.6), from 26 December, is gone from
-  `inverloch-rainbow-park.mjs`. His photo of that spot (`rainbow/26`) has bark, rocks and trees there. Its four random numbers are still drawn, so everything after it looks the same: only the table's 156 triangles went.
+  `inverloch-rainbow-park.mjs`. His photo of that spot (`rainbow/26`) has bark, rocks and trees there. Only the table's 156 triangles went.
 
 **Guesses.** Where the track goes once it's in the trees (it comes out where the aerial has a gap at the top of the beach), the bush's west end (it really carries on to the point), how far back the gums stand, and what's on the boards, which is made up.
 **Left out:** the small sign you can see inside the track, and the fallen branches.
@@ -8720,3 +8721,27 @@ each side of it and bush all round. It's `inverloch-ramsey-foreshore.mjs` (`fore
 
 **Guesses.** Which tree is which inside the bush, everything between the path and the sand (that's the aerial alone), and how high the tall ones are. The town's path is 2 to 3 m nearer the sea than the real one along here, and its street 3 m nearer the houses, so there's a bit more grass on both sides.
 **Left out:** the folding sign by the pole, and everybody in the photos.
+
+## Inverloch: Rainbow Park's barbecue shed, its garden and the coloured fence (27 December 2026)
+
+Rod, with 43 photos: "Ramsey Blv, Rainbow Park, BBQ Shed to improve model". The town had a shelter there since the day before, from the few pictures of 14 December that had it in the distance: two small windows on the street, and no way in.
+It's `inverloch-bbq-shed.mjs` now, on Rod's list, and nothing of the old one is left in `inverloch-rainbow-park.mjs`.
+
+- **How it was measured.** 24 of the photos were solved together: where each was taken from, which way it faced, and the shed's own shape, with every point that shows up in two or more of them. The shed comes out 10.02 by 4.04 m, 2.5 m to the eaves, with its roof at 45
+  degrees and 4.77 m to the ridge, each good to about 5 cm. Its garden and paths are good to about 30 cm. Everything's written in the shed's own measure (`at(u, v)`: metres along it and out of its open side), and the state's aerial says where that sits.
+- **The shed**: one gated doorway and one long window on the street, no wall at all on the park's side, two bent steel frames, one long steel barbecue with two hotplates, three tables, a bench along the wall, terracotta tiles with cream diamonds let into them, a
+  little roof over the way in and a pergola of green pipe each side of it, with a rail that has a ring in each cross. In Rod's photos the tall leaf of the gate is shut. Here it's folded back on the wall inside, or nobody could walk in off the street.
+- **The street side**: the footpath runs 3 m further out than the map has it, so the map's was taken up (`clearings` with `roads: true`) and laid again, with the way in, the path round the shed's far end and the short cut to the crossing. The Wyeth-McNamara Park sign, timber
+  bollards, two hoops for bikes, the red brick edge, and the coloured fence down to the south, 19 panels of 2 m in the order the photos have them.
+- **The trees** (`open`) are ones you can see through: stems that fork, bent arms, and a bunch of leaves on each end. There's no dark lump in the middle, so they're fine to walk under. The big banksia by the corner, a smooth one by the path, the little ones in flower along the
+  wall, two bottlebrushes, five taller ones in the garden, and the two old gums out the front (`GUMS`).
+- **The playground moved.** Rod photographed it from beside the shed as well (`rainbow/10`, `11` and `13` to `15`). The gums, the net, the swings, the tower and the bark's corner, each seen from two spots, all come out 0.4 m east and 3.4 m north of where they stood, and the aerial agrees. So the whole lot went:
+  bark, play things, seats, bins, tables and cypresses. The seat by the road went 4.4 m.
+- **Who walks there**: `tools/walkers/own_paths.py` takes three of the map's lines out of `inverloch-walks.json` and puts in six along the paths laid here. Run it after `inverloch_walks.py`, which only knows the map's.
+- **All the places draw on one run of random numbers** (`rnd` in `inverloch-kit.mjs`), so taking the old shelter out moved the trees in every place after Rainbow Park a little, and two bunches of leaves a kilometre away landed in one spot. The last line of `inverloch-rainbow-park.mjs`
+  draws 502 more, which leaves nothing sharing a spot anywhere. The shed's own plants have a run of their own (`SEED`).
+- The whole list is 589,000 triangles, 3,000 of them from this, and its test's limit is 610,000 now. The shed, its garden and the fence are 8,800, 7,600 on a phone. The second signs' picture is full to its limit again (2,432 rows): the next place with signs has to
+  shrink some, or put it up another 128.
+
+**Guesses.** Which plants they are and how many, the back of the coloured bins, what's between the shed and the car park, and the inside of the roof by the far end.
+**Left out:** the concrete power pole by the footpath, the parking bays along the street (it's grass here between the path and the kerb), and the people and cars in the photos.
