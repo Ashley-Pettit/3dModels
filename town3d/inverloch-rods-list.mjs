@@ -12,7 +12,7 @@ import * as scouts from "./inverloch-scouts.mjs?v=11";
 import * as cfa from "./inverloch-cfa.mjs?v=12";
 import * as arcade from "./inverloch-arcade-front.mjs?v=8";
 import * as netball from "./inverloch-netball.mjs?v=8";
-import * as shop from "./inverloch-bottle-shop.mjs?v=8";
+import * as shop from "./inverloch-bottle-shop.mjs?v=9";
 import * as skate from "./inverloch-skate-corner.mjs?v=5";
 import * as ramsey from "./inverloch-ramsey.mjs?v=3";
 import * as childcare from "./inverloch-childcare.mjs?v=6";
@@ -68,12 +68,12 @@ import * as anglingShore from "./inverloch-angling-shore.mjs?v=1";   // (the sho
 import * as oval from "./inverloch-oval.mjs?v=1";   // (the Recreation Reserve's: the fence round it with its boards, the nets behind the goals and the timekeepers' building)
 import * as bolding from "./inverloch-bolding-place.mjs?v=1";   // (the lane beside the reserve: its poles and signs, the corner across from the Men's Shed, and the power line down Sandy Mount Avenue)
 import * as ramseyTracks from "./inverloch-ramsey-tracks.mjs?v=1";   // (Ramsey Boulevard's side of the beach, from the fitness stop to Pensioners Point: the bush, tracks 24, 23 and 22, the old path behind the dunes, the lawn and the gravel)
-import * as beckettSouth from "./inverloch-beckett-south.mjs?v=2";   // (the other side of A'Beckett Street from the arcade: Gigi by Nature to the dentist)
+import * as beckettSouth from "./inverloch-beckett-south.mjs?v=3";   // (the other side of A'Beckett Street from the arcade: Gigi by Nature to the dentist)
 import * as beckettKerb from "./inverloch-beckett-kerb.mjs?v=1";   // (what's along the kerb there, in front of the pie shop, the agency and Benny's: the garden beds, the brick path, the tables, the post box and the phone)
 import * as espy from "./inverloch-espy.mjs?v=1";   // (the Esplanade Hotel, all but its end wall by the drive-through, which is the bottle shop's, and its beer garden, which is app.html's)
-import * as beckettBacks from "./inverloch-beckett-backs.mjs?v=1";   // (the backs of that side of A'Beckett Street, on the car park: the hair studio, the arcade's way in, the bakery's block wall, number 12 and the old gum, and the yard behind the bottle shop)
+import * as beckettBack from "./inverloch-beckett-back.mjs?v=2";   // (behind the south side: the back of the bakery, the yard at the end of the drive-through, the pub's other garden and the gravel)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBacks };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);

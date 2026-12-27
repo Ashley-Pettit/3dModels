@@ -6616,14 +6616,15 @@ Inverloch yet and add them". They were built from those photos, worst first. Non
   - *Not theirs:* the hands and signs are our own drawing. Notices, cameras, locks, number plates and people are left out, and so is what the rooms are like inside. The salmon coloured house over the back fence only shows in part, so its other sides are made up.
   - *Its six parked cars* are in `lots.py`, as at the BP.
 - **The Thirsty Camel, 1A A'Beckett Street** (`inverloch-bottle-shop.mjs`, 25 December 2026, with Ash's two photos of the day before, from across the street): the bottle shop, its drive-through, Barry Plant, the butcher, and the west end of the Esplanade
-  Hotel with its chimney and outside stairs. 26 corners seen in both photos, solved together (2 px), sized by the painted brick's courses. The row and the drive measure 29.7 m where the map has 25.8, so the shop and the drive are drawn a tenth narrower than life
-  and the other two a sixth. Heights and depths are true ones.
+  Hotel with its chimney and outside stairs. 26 corners seen in both photos, solved together (2 px), sized by the painted brick's courses. The row and the drive measure 29.2 m where the map has 25.8, so the shop and the drive are drawn a tenth narrower than life
+  and the other two a seventh. Heights and depths are true ones.
   - **The model has the pub and this row as one building** (9 in `town.json`), which filled the drive in. `outline` gives it a new outline as it's built, without the row and with the drive open: `globalThis.anOutline`, a change to the built model by hand (`anOutline1`, `?v=47`; put
     it back if the model's rebuilt). `town.json` is as it was, and the old outline is still run through first, or every roof after it would change colour. If the file doesn't load you get the old plain building.
   - **In `app.html`:** the flat fronts are out of `townModelExtras`, the pub's roof ends in a wall with a small hip over it, there's no parking bay across the drive (`bayRun`), and the kerb drops there (`shopDrive`).
     Each old front also has a strip half a metre deep that stops you walking right up to the glass (cars go through it). The one here was left across the drive's mouth for a day, a wall you couldn't see (Ash, 26 December 2026: "Fix
     invisible wall stopping me walking into thirsty camel drive thru"); it's only in front of the shop now. The other 25 were checked and each has a front you can see behind it. If you open up a front, cut its strip as well.
-  - **Guesses:** the yard behind (concrete to the slatted fence, how far it goes behind the shops), the backs and roofs, what's on the shelves, and Barry Plant's and the butcher's windows, which one photo shows at an angle.
+  - **Barry Plant's and the butcher's fronts** were off one photo at an angle, and wrong: since 28 December 2026 they're off one Rod took square on. The yard behind has a section of its own ("behind A'Beckett Street's shops").
+  - **Guesses:** the roofs, and what's on the shelves.
   - **Left out or our own:** the camel, the agents' badge, beer brands and prices (the posters are made up), the cameras, number plates and the people.
 - **Beach Box Cafe, 6A Ramsey Boulevard** (`inverloch-beach-box.mjs`, 26 December 2026. Ash: "Redo beach cafe in Inverloch", "Beach box cafe"): the cafe, the art gallery that shares its roof (6B), the older house behind, the lane, and MK Thai's end wall. It was
   a plain grey box with a made-up green verandah, on the gallery's half.
@@ -9274,28 +9275,42 @@ Rod went round the hotel on 14 December. The town had its long front, but a smal
 **Left out:** everybody in the photos, the brands on the umbrellas, the round sign's own lettering, the pictures on the flags, the cameras, and what somebody's painted on the back of the roof sign.
 **Not done yet:** a parapet and some machinery that show over the sports bar's roof from the south.
 
-## Inverloch: the backs of the A'Beckett Street shops and the yard behind the bottle shop, from Rod's photos (28 December 2026)
+## Inverloch: behind A'Beckett Street's shops, from Rod's photos (28 December 2026)
 
-The last three of Rod's photos of 14 December are from behind the street: the back of the arcade from the car park, the bakery's block wall and the art studio's shed from further along, and the yard behind the bottle shop.
-The town had a plain white front for the hair studio, orange brick for the block wall, no shed, no gum and a lawn for the yard. `inverloch-beckett-backs.mjs` (`beckettBacks`, on his list) has them as they are, and the back of `inverloch-bottle-shop.mjs` is redone to match.
+The last three of Rod's photos of 14 December are from behind the street: the back of the arcade from the car park, the bakery's block wall and the art studio's shed from further along, and the yard behind the bottle shop. The town
+had a plain white front for the hair studio, orange brick for the block wall, no shed, no gum, a lawn for the yard and a slatted fence across the end of the drive-through. `inverloch-beckett-back.mjs` (`beckettBack`, on his list) has
+them as they are, with the back of `inverloch-bottle-shop.mjs` to match.
 
-- **Where things are.** The first two photos were lined up with each other and the state's aerial photo (79 measurements, a pixel out in the middle), so the wall's sizes are good to 10 cm or so. The yard's was solved by itself, off the lines of its walls and how high his eye was over the land: the land falls 34 cm from
-  where he stood to the grey door, and that's what the photo says too. It lands on the aerial to a metre or so.
-- **Its own measure:** `at(u, o)` is metres east along the wall from the middle of the arcade, and out from it towards the car park. The yard is in the town's metres. The town has the hotel 3 m west of the aerial's, so the yard is too.
-- **Along the wall:** the hair studio's long sign, its pointed window and its five bins in front of a timber screen; the arcade's way out under a maroon gable, with glass doors, two posts and the agents' red board; the bakery's block wall with its duct, roller door, white container, pallets and two skips; the gallery's
-  board on the paling fence; then number 12, the art studio's dark iron shed.
-- **The gum** leans over the shed. The lane is 1 m nearer the wall here than in life and the gum 2 m, so it's drawn a tenth bigger, to stand against the shed as it does in the photo.
-- **The yard:** the hotel's back wall with its name in iron letters and the striped awning; the garden's slatted fence on its mustard kerb, level along the top; the cool room, crates, kegs three high, the forklift, two bins, six parked cars and a long iron store.
-- **The bottle shop's back** is red brick with a zinc gutter, 3.35 m up, not brown brick 3.7 m up. Its canopy goes right to the back of the drive. From the street it had looked to stop 3 m short. It has a second row of solar panels, up on frames, and the slabs' store is under it. The slatted fence across the drive's far
-  end is gone: it was the garden's, seen slantwise from the street.
-- **You can go right through** now, on foot or driving: in off A'Beckett Street, through the drive, across the yard, round the gum and out into the car park. The car park has no kerb across its corner there, or in front of the roller doors, and two bays that stood in the way are gone (`tools/inverloch/lots.py`: 43 car parks,
-  472 bays, 0 faults).
-- **What came out.** The old backs are in the town centre's block, which is built before his list has loaded, so `app.html` asks `beckettBacks.drops` what to leave out as it lays that block, as it does for The Hub and the south side. The bakery's own back wall and flat roof go too: the map has them 36 cm further out than the
-  real wall. Its roof is laid again as far as the block building.
-- **Where you stand:** your feet were 16 cm down in the arcade's bricks, all the way along. They're on them now (`K.floor`), and on the bricks in front of the studio.
-- About 6,700 triangles, 4,900 on a phone, less what came out, and no more draws. The list is at 680,200 (545,500 on a phone). Its limit goes from 680,000 to 690,000. The signs' second picture is still 3,072 rows. No listener, timer or fetch, and it's all built behind the loading screen.
-- Tests: `tools/test-inverloch-beckett-backs.mjs`.
+Two chats built this at the same time and didn't know. [#1825](https://github.com/Ashley-Pettit/3dModels/pull/1825) went in first, and this is the two put together: from that one, how big the wall is, the fronts of Barry Plant and the
+butcher, the painted walls round the pub's garden, the palings, and the tree in its far corner; the rest from the other.
 
-**Guesses.** The long store and the parked cars, which are only on the aerial. The doors and the window along the bottle shop's back past the cool room. What's inside the garden's fence. The gum above the photo's top.
-**Left out:** phone and web addresses, the cameras, the hair studio's fist and scissors, the art studio's heart, the gallery's portrait (plain colours stand in for it), and the names on the skips, the forklift and the beer.
+- **How big things are.** The wall's concrete blocks are 20 cm a course, and there are 11 to 16 of them in a row to count in both photos of it. With those for a ruler, the two were lined up with each other and the state's aerial photo, a
+  pixel out in the middle: the pallets come out at 1.2 m, the container at 2.9, the doors at 2.4, and the block wall 13.1 m long and 5.3 m high. **Read off the aerial alone it had come out a sixth too big:** the end of the block is under the
+  gum, and the wrong seam in the roof had been taken for it. Count something you know the size of before you trust a solve.
+- **Its own measure:** `at(u, o)` is metres east along the wall from the middle of the arcade, and out from it towards the car park. The map has the bakery's back 40 cm longer, and the hair studio's 1.1 m shorter, and the arcade here is
+  60 cm wider, so the block is stretched to suit, and the studio runs on past the building the map has.
+- **The land falls 1.3 m from the arcade to the gum here,** where the photo has it near enough level. So the top of the wall comes down 60 cm along the block and 50 along the shed, to stay about as high over your head as it is in life.
+- **The yard** is in the town's metres. Its photo was solved by itself, off the lines of the walls and how high his eye was over the land, and the brick in it comes out right, 8.6 cm a course. The town has the hotel 3 m west of the
+  aerial's, so the yard is too.
+- **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, with glass doors, posts, a rail and the
+  agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
+  the shed with strappy grasses round its foot.
+- **The agency's roof** (`inverloch-beckett-south.mjs`) stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign.
+- **The yard behind:** the hotel's back wall with its name in iron letters and the striped awning; the garden's slatted fence on its mustard kerb, level along the top; the cool room, crates, kegs three high, the forklift, a skip and a bin,
+  six parked cars and a long iron store. The pub's two other walls round the garden are a grey green in the model and cream in life, so they're painted 10 and 13 cm out from the model's own, clear of its windows (`NOOK`, `LONG`).
+- **The bottle shop's back** is red brick with a zinc gutter, 3.35 m up. Its canopy goes right to the back of the drive (from the street it had looked to stop 3 m short), with a second row of solar panels up on frames, and the slabs' store
+  is under it.
+- **You can go right through** now, on foot or driving: in off A'Beckett Street, through the drive, across the yard, past the gum and out into the car park (the test drives it, at least 2.1 m wide). The car park has no kerb across its corner
+  there, or in front of the roller doors, and two bays that stood in the way are gone (`tools/inverloch/lots.py`: 43 car parks, 472 bays, 0 faults). Its asphalt is 11 cm higher than the gravel, so there's a slope up to it (`K.bank`).
+- **What came out.** The old backs are in the town centre's block, which is built before his list has loaded, so `app.html` asks `beckettBack.drops` what to leave out as it lays that block, as it does for The Hub and the south side. The
+  bakery's own back wall and flat roof go too: the map has them 36 cm further out than the real wall. Its roof is laid again as far as the block building.
+- **Where you stand:** your feet were 16 cm down in the arcade's bricks, all the way along. They're on them now (`K.floor`), and on the bricks in front of the studio, with a slope between the two.
+- The place is 7,700 triangles, 5,700 on a phone, and no more draws. The list is at 681,100 (546,400 on a phone) of its 690,000. The signs' second picture is still 3,072 rows. No listener, timer or fetch, and it's all built behind the
+  loading screen.
+- Tests: `tools/test-inverloch-beckett-back.mjs`.
+
+**Guesses.** The long store and the parked cars, which are only on the aerial. The doors and the window along the bottle shop's back past the cool room. What's inside the garden's fence, and the walls and windows round the back of it. The gum
+above the photo's top.
+**Left out:** phone and web addresses, the cameras, the hair studio's fist and scissors, the art studio's heart, the gallery's portrait (plain colours stand in for it), the names on the skips, the forklift and the beer, number plates, and
+who was there.
 **Not done yet:** the solar panels on the yard's side of the hotel's roof.
