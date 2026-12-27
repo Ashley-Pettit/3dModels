@@ -8567,7 +8567,9 @@ What there is now:
 - **`robots.txt` and `sitemap.xml`** at the top of the site, and a key for IndexNow (`INDEXNOW`), which is how Bing and DuckDuckGo are told a page is new. Google takes neither that nor a nudge: it wants Search Console, which needs Ash's own Google account.
 - **The picture** on shared links, the page and the poster is the vet's sign with our own words on it, at 8 in the morning when the sun's on it (`tools/moorooka/front_pictures.cjs`). Only the test browser's copy of the sign is changed. Put `share` in `PRIME` up one
   when it changes.
-- **The poster** is one A4 page (`tools/moorooka/front_poster.cjs`). Its code opens the front page with `?from=poster` on the end. **Posters that are up can't be changed, so keep that address working.**
+- **The poster** is one A4 page (`tools/front_poster.cjs moo`). Its code opens the front page with `?from=poster` on the end. **Posters that are up can't be changed, so keep that address working.**
+- **Inverloch's poster** is the same page with its own picture and words (`tools/front_poster.cjs inv`; Ash, 27 December 2026: "do the same poster but for inverloch"), at <https://inverloch.prime3d.au/inverloch-prime/inverloch-prime-poster.pdf>.
+  The picture is the Rotary clock at five in the afternoon, with the kangaroo stood beside it (`tools/inverloch/poster_picture.cjs`). Inverloch has no front page yet, so its code opens the town itself: <https://inverloch.prime3d.au/?via=poster>. Keep that one working too.
 - **How they found it**: a visit's note has one more word in it, such as google, facebook, poster or hey (Hey Moorooka), from the link they used or the site they came from (`usageFrom`). Never which page. Settings, Usage adds them up for the last 7 days, and the
   Privacy words say so. Before this, the 61 or so people who'd opened Moorooka since 2 December were mostly on the 2nd and 3rd.
 - **Hey Moorooka** calls it Moorooka Prime and links to moorooka.prime3d.au. Its chat only knows once the new `worker.js` is pasted into Cloudflare.
@@ -8615,3 +8617,16 @@ github.io. Its share picture came from there as well, so it would have gone from
 - **Links shared from Inverloch always go to inverloch.prime3d.au** (`townShareUrl`), from the copy on GitHub and the iPhone app as well. The other towns' stay on the copy you're on.
 - **Not done:** Google only reads the first 2 MB of a page and this one is 6.9 MB, so it gets the name and the words at the top but none of the town. A front page like Moorooka's would fix that. Google Search Console needs Ash's own Google account.
 - `tools/check-explore-pages.py` looks at all 41 pages in every build: the name, the address, and that the picture's there.
+
+## Inverloch: the carnival's printed banners, and the gravel drive (27 December 2026)
+
+Rod, with four photos: "Inverloch Family Carnival - Some minor signage improvements" (`inverloch-carnival.mjs`, whose own section is above).
+
+- **The banners** (`BANNERS`) are on temporary fence round the corner by the netball courts: one down the drive and round the bend, 21 m, and one behind the courts' seats, 19 m, with plain mesh and the FREE ENTRY sign between (`MESH`). They're one design
+  in two pictures, `fairground` (the fair in black) and `familybanner` (the oval and the name), laid end to end along the fence (`printed`). The two photos from the courts were solved off the seats, whose places are known, and the two from the drive off the
+  big wheel. The north end of the first is 3 m east of where they put it, so the town's people can still walk the drive.
+- **The drive** (`DRIVE`, `DRIVE_EAST`) is off the state's aerial: dark gravel from the oval to the pavilion's front, from the club rooms round to the scout hall. The town had a 3.8 m tan track there (`TRACK`), which `clearings` takes out with `roads: true`. It's
+  there all year.
+- The second signs' picture was full, so it's 128 rows taller (2,432): 1 MB more on a computer, under half that on a phone.
+
+**Left out:** the operator's name and logo (the oval says Inverloch), the trucks behind, and the oval's own fence.
