@@ -1,2 +1,10 @@
 12:42:42.085 session, iOS 27.2 native
 12:43:37.489 == hand {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,874],"move":[18,683,135,135],"look":[249,683,135,135]}
+12:43:46.442   page starts at [ 0, 0 ] screen 402 874
+12:43:53.876    kept {"h":"hand","mode":"native","where":"hand","who":"thumb alone","up":0,"x":0,"name":null,"saw":0,"taken":[],"after":null,"cancels":[],"start":[true,false],"end":[2834,null],"nav":[],"err":null}
+12:44:03.543    kept {"h":"hand","mode":"native","where":"hand","who":"both thumbs alone","up":0,"x":0,"name":null,"saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2846,1],"nav":[],"err":null}
+12:44:10.854    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":4,"x":201,"name":"sideways 14","saw":2,"taken":["move"],"after":573,"cancels":[[1450,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
+12:44:18.763    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":4,"x":201,"name":"up 14","saw":2,"taken":["move"],"after":418,"cancels":[[1267,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
+12:44:26.415    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":4,"x":20,"name":"sideways 14","saw":0,"taken":["move"],"after":363,"cancels":[[1263,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
+12:44:34.035    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":4,"x":20,"name":"up 14","saw":0,"taken":["move"],"after":368,"cancels":[[1268,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
+12:44:41.645    TAKEN {"h":"hand","mode":"native","where":"hand","who":"thumb + hand","up":4,"x":84,"name":"sideways 14","saw":2,"taken":["move"],"after":416,"cancels":[[1263,["move"],0]],"start":[true,false],"end":[null,null],"nav":[],"err":null}
