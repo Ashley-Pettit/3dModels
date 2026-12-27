@@ -1178,8 +1178,6 @@ body.wxreveal .np > * { opacity: 0; transition: opacity 0.6s ease; }
   --bs-jac: #b79cf0; --bs-jac-deep: #7d5fd1; --bs-storm: #ffd166; --bs-display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", Impact, sans-serif; --bs-body: "Atkinson Hyperlegible", "Trebuchet MS", Verdana, sans-serif;
   background: #0a1430; color: var(--bs-ink); font-family: var(--bs-body); overflow: hidden; padding: 0; color-scheme: dark; }
 #bsGl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: pan-y; }
-#bsNoGl { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--bs-dim); }
-#bsNoGl[hidden] { display: none; }
 .bs-hud { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; gap: 10px; overflow-y: auto; pointer-events: none;
   padding: calc(env(safe-area-inset-top, 0px) + 22px) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .bs-hud > * { pointer-events: auto; }
@@ -1833,7 +1831,6 @@ body:has(.bs-ses:not([hidden])) .bs-upchip, body:has(.bs-ses-call:not([hidden]))
 .bs-race div { min-width: 0; }
 .bs-race b { display: block; font: 800 0.95rem/1.2 var(--ui); white-space: nowrap; }
 .bs-race span { display: block; font: 600 0.76rem/1.3 var(--ui); opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.bs-race .arr { flex: none; width: 26px; height: 26px; transition: transform 0.25s; }
 .bs-race button { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; font: 700 1.05rem var(--ui); cursor: pointer; }
 .bs-race-n { pointer-events: none; position: absolute; z-index: 5; left: 50%; top: 36%; transform: translate(-50%, -50%); font: 900 clamp(64px, 18vw, 128px)/1 var(--ui); color: #ffc93c; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55); }
 .bs-race-ask { pointer-events: auto; position: absolute; z-index: 6; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(400px, calc(100% - 32px)); box-sizing: border-box; padding: 16px 16px 0; border-radius: 18px; background: rgb(22, 24, 34); color: #fff; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
@@ -1865,13 +1862,13 @@ body:has(.bs-ses:not([hidden])) .bs-upchip, body:has(.bs-ses-call:not([hidden]))
 /* the race card, smaller and up beside the upgrade chip (Ash, 23 November 2026: "Move the time trial thing to smaller and to the right of
    launch control. It's taking too much of the screen") */
 .bs-race { gap: 6px; padding: 5px 5px 5px 9px; border-left-width: 4px; border-radius: 12px; background: rgba(29, 29, 39, 0.86); }
-.bs-race .arr { display: none; } .bs-race b { font-size: 0.8rem; } .bs-race span { font-size: 0.68rem; line-height: 1.25; }
+.bs-race b { font-size: 0.8rem; } .bs-race span { font-size: 0.68rem; line-height: 1.25; }
 .bs-race span.news { white-space: normal; } .bs-race button { width: 26px; height: 26px; font-size: 0.85rem; }
 body .bs-race { top: calc(98px + env(safe-area-inset-top)); left: auto; right: 16px; transform: none; max-width: 300px; }
 @media (max-width: 999px) { body .bs-race { top: calc(106px + env(safe-area-inset-top)); right: 16px; left: auto; width: max-content; max-width: calc(50% - 22px); } }
 .bs-race-dir { pointer-events: none; position: absolute; z-index: 3; left: 50%; top: 24%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
 .bs-race-dir[hidden] { display: none; } .bs-race-dir .tilt { width: 76px; height: 76px; transform: perspective(300px) rotateX(30deg); }  /* (flat, turning only: no rising or tipping for height, said under it instead) */  /* (less tilt, and a shaft on the arrow: Ash, 23 November 2026, "The arrow is hard to know which way it is facing") */
-.bs-race-dir svg { width: 100%; height: 100%; transition: transform 0.22s linear; opacity: 0.92; }
+.bs-race-dir svg { width: 100%; height: 100%; will-change: transform; opacity: 0.92; }  /* (no easing: it's turned every frame, and easing had it 0.2 s behind and spinning the long way round when the target was behind you) */
 .bs-race-dir small { margin-top: -6px; padding: 1px 8px; border-radius: 999px; background: rgba(27, 24, 48, 0.7); color: #ffe08a; font: 800 0.74rem/1.4 var(--ui); font-variant-numeric: tabular-nums; }
 .bs-race-item { pointer-events: auto; position: absolute; z-index: 4; right: 34px; bottom: calc(330px + env(safe-area-inset-bottom)); width: 72px; height: 72px; border: 3px solid #ffc93c; border-radius: 50%; background: rgba(27, 24, 48, 0.82); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; touch-action: manipulation; padding: 0; }
 .bs-race-item[hidden] { display: none; } .bs-race-item span { font-size: 1.7rem; line-height: 1; } .bs-race-item small { font: 700 0.56rem/1.1 var(--ui); max-width: 64px; text-align: center; }
@@ -1926,7 +1923,7 @@ body.bstown.bsracing .bs-race b { font-size: 1.02rem; } body.bstown.bsracing .bs
 @keyframes bsCd { 0% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(0.92); opacity: 1; } 55% { transform: translate(-50%, -50%) scale(1.05); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bs-race-n.cd { animation: none; } }
 .bs-race-dir .vv { margin-top: 4px; padding: 3px 12px; border-radius: 999px; background: #2f9e4f; color: #fff; font: 800 0.95rem/1.3 var(--ui); white-space: nowrap; }
-.bs-race-dir .vv.dn { background: #e0662b; } .bs-race-dir .vv.tn { background: #ffc93c; color: #1b1830; } .bs-race-dir .vv[hidden] { display: none; }
+.bs-race-dir .vv.dn { background: #e0662b; } .bs-race-dir .vv[hidden] { display: none; }
 body.bsracing .bs-upchip, body.bsracing:not(.bsraceout) #bsCarBtn, body.bsracing #bsFlyJump, body.bsracing #bsTownMode, body.bsracing #bsGpsBtn, body.bsracing .bs-slides, body.bsracing #bsTownFloods, body.bsracing #bsSvcList, body.bsracing #bsSvcCard, body.bsracing .bs-svc-x { display: none !important; }  /* (and the street names and flood: Ash, 23 November 2026, "Hide street signs and flood during race") */
 .bs-race-ask .lab { margin: 6px 0 4px; font-weight: 700; opacity: 0.92; }
 .bs-race-prac { pointer-events: auto; position: absolute; z-index: 4; top: calc(108px + env(safe-area-inset-top)); left: 16px; padding: 8px 14px; border: 2px solid #ffc93c; border-radius: 999px; background: rgba(27, 24, 48, 0.86); color: #fff; font: 700 0.86rem var(--ui); cursor: pointer; }
@@ -3098,6 +3095,7 @@ body.bsfly .toast.p2.show { opacity: 0.94; }
 #townPick .tp-in { width: min(440px, 100%); }
 #townPick h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.5px; }
 #townPick p { margin: 0 0 22px; color: #b9cad6; font-size: 16px; }
+#townPick .tp-note { padding: 12px 14px; border-radius: 14px; background: #ffd36b; color: #12324d; font-weight: 600; }
 #townPick a { display: flex; gap: 14px; align-items: center; padding: 12px; margin-bottom: 12px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: inherit; text-decoration: none; }
 #townPick a:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
 #townPick img { width: 64px; height: 64px; border-radius: 14px; flex: none; }
@@ -3317,7 +3315,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15.5h10.3a4 4 0 0 0 .7-7.94A5.6 5.6 0 0 0 7.2 6.3 4.6 4.6 0 0 0 7 15.5z" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 18l-1 3M12.5 18l-1 3M16.5 18l-1 3"/></g></symbol>
     <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 14.5h10.3a4 4 0 0 0 .7-7.94A5.6 5.6 0 0 0 7.2 5.3 4.6 4.6 0 0 0 7 14.5z" fill="currentColor"/><path d="M13 13l-3.2 5h2.6l-1.2 4.5 4.2-6h-2.7L14.2 13z" fill="#ffd166"/></symbol>
   </defs></svg>
-  <canvas id="bsGl" aria-label="Animated 3D view of the sky over the Brisbane River, matching the time and weather shown" role="img"></canvas>
+  <canvas id="bsGl" aria-label="3D view of the town" role="img"></canvas>
   <div id="bsTown" hidden></div>
   <div class="bs-drive" id="bsDrive"></div>
   <div class="bs-fly" id="bsFly" tabindex="-1" hidden>
@@ -3390,7 +3388,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-joy" data-joy="move" aria-hidden="true"><i></i><span>Move</span></div>
     <div class="bs-joy" data-joy="look" aria-hidden="true"><i></i><span>Look</span></div>
   </div>
-  <div id="bsNoGl" hidden><p>The 3D sky can't draw on this device, but the forecast below still works.</p></div>
   <main class="bs-hud" id="wBody"></main>
   <div class="np-ctl bs-ctl" id="bsCtl">
     <button type="button" class="np-btn xs" id="bsStop2" aria-label="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -7611,17 +7608,26 @@ const handle = async (m, post) => {
         for (const { im, list } of sets) { list.forEach((o, k) => im.setMatrixAt(k, o.parent.visible ? M.multiplyMatrices(inv, o.matrixWorld) : Z)); im.instanceMatrix.needsUpdate = true; } };
     };
     const canvas = $("bsGl");
-    let renderer;
+    let renderer, sky = null;
+    // On this site it's a blank screen: no 3D canvas of its own (the town has one, on top), no sky, river, clouds or rain, and no weather view of any town
+    // (Ash, 27 December 2026, of the "old Awesome News weather screen that sits underneath every town": "Make this a blank screen to avoid loading unnecessary stuff").
+    // What's left is what a town takes from here: three.js, a camera and, for Inverloch, the town centre it copies. The canvas stays, empty, because the view's touches and clicks land on it.
+    // (build.py leaves the parts between BEGIN and END WEATHER_SCENES out of each town's Explore page)
+    if (NO_NEWS) { canvas.width = canvas.height = 1; renderer = { domElement: canvas, setSize() {}, getPixelRatio: () => 1, render() {} }; }
+    else {
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); } catch { return false; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+    }
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.5, 1500);
     const camBase = new THREE.Vector3(0, 7.5, 42), camLook = new THREE.Vector3(0, 11, -60);
     camera.position.copy(camBase);
     scene.fog = new THREE.Fog(0x9fb7d6, 60, 420);
     const skyU = { uZenith: { value: new THREE.Vector3(0.16, 0.43, 0.84) }, uHorizon: { value: new THREE.Vector3(0.72, 0.86, 0.96) }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonDir: { value: new THREE.Vector3(0, -1, 0) },
       uSunCol: { value: new THREE.Vector3(1, .95, .85) }, uSunGlow: { value: 1 }, uStars: { value: 0 }, uMoon: { value: 0 }, uFlash: { value: 0 }, uTime: { value: 0 }, uHaze: { value: 0 } };
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+    if (!NO_NEWS) {
+    // BEGIN WEATHER_SCENES
+    sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
       vertexShader: "varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: ["uniform vec3 uZenith,uHorizon,uSunDir,uMoonDir,uSunCol; uniform float uSunGlow,uStars,uMoon,uFlash,uTime,uHaze; varying vec3 vDir;",
         "float hash(vec3 p){ p=fract(p*0.3183099+vec3(.1,.2,.3)); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }",
@@ -7632,12 +7638,16 @@ const handle = async (m, post) => {
         " float star=smoothstep(0.028,0.0,length(cp))*step(0.982,s); col+=vec3(0.9,0.95,1.0)*star*uStars*(0.55+0.45*sin(uTime*2.0+s*90.0))*smoothstep(0.0,0.2,d.y);",
         " col=mix(col,uHorizon*0.55,smoothstep(0.0,-0.06,d.y)); col+=vec3(uFlash); gl_FragColor=vec4(col,1.0); }"].join("\n") }));
     sky.frustumCulled = false; scene.add(sky);
+    // END WEATHER_SCENES
+    }
     const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x1a2230, 0.9); scene.add(hemi);
     const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.5); scene.add(sunLight);
     const moonLight = new THREE.DirectionalLight(0x9fb6ff, 0.2); scene.add(moonLight);
     const flashLight = new THREE.PointLight(0xdfe8ff, 0, 600); flashLight.position.set(0, 80, -150); scene.add(flashLight);
     BS.B = { THREE, renderer, scene, camera, camBase, camLook, skyU, hemi, sunLight, moonLight, flashLight, sky };
     const W = BS.W, rnd = bsRnd;
+    if (!NO_NEWS) {
+    // BEGIN WEATHER_SCENES
     // river: ripples, Fresnel sky reflection, sun and moon glitter
     const waterU = { uZenith: skyU.uZenith, uHorizon: skyU.uHorizon, uSunDir: skyU.uSunDir, uMoonDir: skyU.uMoonDir, uSunCol: skyU.uSunCol, uSunGlow: skyU.uSunGlow, uMoon: skyU.uMoon, uFlash: skyU.uFlash, uTime: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 } };
     const water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.ShaderMaterial({ uniforms: waterU, transparent: true, depthWrite: false, fog: false,
@@ -7653,15 +7663,16 @@ const handle = async (m, post) => {
         " col+=uSunCol*pow(max(dot(R,uSunDir),0.0),140.0)*uSunGlow*2.2; col+=vec3(0.8,0.86,1.0)*pow(max(dot(R,uMoonDir),0.0),180.0)*uMoon*1.2;",
         " col+=vec3(uFlash*0.7); float dist=length(cameraPosition.xz-vW.xz); col=mix(col,uHorizon,smoothstep(90.0,480.0,dist));",
         " gl_FragColor=vec4(col,0.86); }"].join("\n") }));
-    water.rotation.x = -Math.PI / 2; water.renderOrder = 2; scene.add(water); W.water = water;
-    // On this 3D site with no news, each town's page builds only its own town's weather view: the others were built and then let go
-    // straight away by bsLite (Ash, 13 December 2026: "Fix. Every page spends 0.6 to 1.2 seconds at start-up building weather views for all
-    // three towns"). Listen's drives and Moorooka's bowls club aren't built either (build.py also leaves them out of each town's Explore
-    // page). Brisbane is always built: the others borrow its tree and its month. (BS.exploreOnly is set by townModelOpen before three.js
-    // is in and this runs; without it, as in the app with news, everything is built)
+    water.rotation.x = -Math.PI / 2; water.renderOrder = 2; scene.add(water); W.water = water; W.waterU = waterU;
+    // END WEATHER_SCENES
+    }
+    // (which town: Inverloch's page builds the town centre its model copies, Moorooka's and Logan's nothing. Until 27 December 2026 each page also built its own town's
+    // weather view, and Brisbane, under the town. BS.exploreOnly is set by townModelOpen before three.js is in and this runs; without it everything is built)
     const onlyTown = NO_NEWS && BS.exploreOnly, want = k => !onlyTown || onlyTown === k;
     // ---- Brisbane: the river, the CBD, the Story Bridge, the Wheel ----
-    const bris = new THREE.Group(); scene.add(bris); W.bris = bris;
+    const bris = new THREE.Group(); scene.add(bris); W.bris = bris;  // (empty on this site, for bsPlace)
+    if (!NO_NEWS) {
+    // BEGIN WEATHER_SCENES
     // banks and the Kangaroo Point cliffs
     const bankMat = new THREE.MeshStandardMaterial({ color: 0x27322a, roughness: 1 });
     const near = new THREE.Mesh(new THREE.BoxGeometry(900, 1.2, 120), bankMat); near.position.set(0, 0.6, 112); bris.add(near);  // behind the camera, so the river fills the bottom of the screen
@@ -7712,14 +7723,18 @@ const handle = async (m, post) => {
     W.wheelMat = new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); wheel.add(new THREE.Points(gg, W.wheelMat));
     wheel.position.set(-20, 8.4, -14); wheel.rotation.y = 0.3; bris.add(wheel); W.wheel = wheel;
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.4, 0.6), new THREE.MeshStandardMaterial({ color: 0x9aa3b3 })); post.position.set(-20, 4.2, -14); bris.add(post);
+    // END WEATHER_SCENES
+    }
 
     // ---- Inverloch (shown for Victoria), two views like the real place, taking turns: the town centre (the
     // Rotary clock, the A'Beckett Street shops, the Esplanade Hotel, gum trees; no sea, as the beach is a walk away) and the
     // surf beach seen from the sand (driftwood teepees with people, shade tents, the surf club's flags, dunes and scrub, the Bunurong cliffs), with the green South Gippsland hills behind both.
     const inv = new THREE.Group(); inv.visible = false; scene.add(inv); W.inv = inv;
     const bch = new THREE.Group(), twn = new THREE.Group(); inv.add(bch, twn); W.invBeach = bch; W.invTown = twn;
-    if (want("inv")) {  // (what's in it: only on Inverloch's page, or the app with news. Its groups stay, empty, for bsPlace and bsLite)
-    const beachLights = [], townLights = [];
+    if (want("inv")) {  // (what's in it: only on Inverloch's page, or the app with news. Its groups stay, empty, for bsPlace)
+    const beachLights = [], townLights = [], houseLights = []; W.invFlags = [];  // (the town's flags and the beach's)
+    if (!NO_NEWS) {  // (the surf beach is only ever a weather view)
+    // BEGIN WEATHER_SCENES
     const sand = new THREE.MeshStandardMaterial({ color: 0xd8c7a0, roughness: 1 }), grass = new THREE.MeshStandardMaterial({ color: 0x4c7a3c, roughness: 1 });
     const rock = new THREE.MeshStandardMaterial({ color: 0x9a7650, roughness: 1, flatShading: true }), rockDark = new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 1, flatShading: true });
     const beach = new THREE.Mesh(new THREE.BoxGeometry(260, 0.9, 26), sand); beach.position.set(-30, 0.35, -46); bch.add(beach);
@@ -7730,7 +7745,6 @@ const handle = async (m, post) => {
       h.scale.set(60 + rnd(i * 3 + 1) * 70, 12 + rnd(i * 3 + 2) * 16, 40 + rnd(i * 3 + 3) * 30); h.position.set(-300 + i * 75 + rnd(i * 5) * 20, -2, -190 - rnd(i * 7) * 70); bch.add(h); }
     // the town behind the beach: low houses with dark roofs, lights at night
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xece4d6, roughness: .9 }), roofMat = new THREE.MeshStandardMaterial({ color: 0x3e4650, roughness: .8 });
-    const houseLights = [];
     for (let i = 0; i < 34; i++) { const x = -150 + rnd(i * 11 + 2) * 170, z = -66 - rnd(i * 13 + 3) * 50, w = 4 + rnd(i * 17) * 3, d = 4 + rnd(i * 19) * 3, hh = 2.6 + rnd(i * 23) * 1.6;
       if (x > -92 && x < 44 && z > -104) continue;  // the town centre: the clock, A'Beckett and Reilly Streets, the shops, the hotel and the Hub
       const body = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), wallMat); body.position.set(x, 2.2 + hh / 2, z); bch.add(body);
@@ -7745,7 +7759,6 @@ const handle = async (m, post) => {
     const club = new THREE.Mesh(new THREE.BoxGeometry(12, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: .8 })); club.position.set(12, 3, -57); bch.add(club);
     const clubRoof = new THREE.Mesh(new THREE.BoxGeometry(13, 0.5, 7), roofMat); clubRoof.position.set(12, 5.5, -57); bch.add(clubRoof);
     for (let i = 0; i < 4; i++) beachLights.push(8 + i * 2.6, 3.2, -53.9);
-    W.invFlags = [];
     [[-6, -35], [4.2, -36]].forEach(([x, z]) => { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6, 6), new THREE.MeshStandardMaterial({ color: 0xdddddd })); pole.position.set(x, 3.6, z); bch.add(pole);
       const flag = new THREE.Group(); [[0xd8262b, 0], [0xf3c623, -0.7]].forEach(([c, y]) => { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.7), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide })); f.position.set(0.9, y, 0); flag.add(f); });
       flag.position.set(x, 6.1, z); bch.add(flag); W.invFlags.push(flag); });
@@ -7797,6 +7810,8 @@ const handle = async (m, post) => {
       const towel = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 1.7), new THREE.MeshStandardMaterial({ color: i ? 0xffffff : 0xe2405a, roughness: 1 })); towel.position.set(x + 0.4, 0.82, z + 2.2); bch.add(towel); });
     // flat rock platforms just off the beach
     for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(2 + rnd(i * 3) * 3, 3 + rnd(i * 5) * 3, 0.7, 7), rockDark); r.position.set(4 + rnd(i * 7) * 22, 0.1, -14 - rnd(i * 11) * 14); bch.add(r); }
+    // END WEATHER_SCENES
+    }
     // The Rotary clock from A'Beckett Street, matched to photos: a gold gear-shaped clock (blue band, gold spokes, a white
     // Roman-numeral dial) with a navy gear behind it, on twin teal poles that carry a black gaff-rigged ketch on top. Its
     // plaza sits in the town centre with the four mosaic blocks and grasses. The hands show the scene's time and the
@@ -9906,9 +9921,12 @@ const handle = async (m, post) => {
       lights(D.c[0] - 1.4, 2.7, D.c[1] + 4); lights(D.c[0] + 1.4, 2.7, D.c[1] + 4);  // garden lights at its feet
     }
     W.invLights = new THREE.PointsMaterial({ color: 0xffd9a0, size: 0.7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
-    [[bch, houseLights], [bch, beachLights], [twn, townLights]].forEach(([g, pts]) => { const hl = new THREE.BufferGeometry(); hl.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.Points(hl, W.invLights)); });
+    [[bch, houseLights], [bch, beachLights], [twn, townLights]].forEach(([g, pts]) => { if (!pts.length) return; const hl = new THREE.BufferGeometry(); hl.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.Points(hl, W.invLights)); });
     }  // (end of want("inv"))
 
+    if (!NO_NEWS) {
+    // BEGIN WEATHER_SCENES
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: 1 }), month = new Date().getUTCMonth();
     // ---- Logan (shown for Logan news): the Logan River with gum trees on the bank and a koala in one,
     // the motorway bridge, the council's building at Logan Central, suburbs of tin roofs over the hills,
     // and Tamborine Mountain and the Scenic Rim behind.
@@ -9957,8 +9975,7 @@ const handle = async (m, post) => {
     W.loganLights = new THREE.PointsMaterial({ color: 0xffd9a0, size: 0.7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
     lgn.add(new THREE.Points(llg, W.loganLights));
     }  // (end of want("logan"))
-    if (!onlyTown) {  // (Listen's drives and Moorooka's bowls club: only in the app with news. On this site bsLite let them go as soon as they were built, on every town's page)
-    // BEGIN LISTEN_AND_BOWLS_WEATHER_SCENES
+    if (!onlyTown) {  // (Listen's drives and Moorooka's bowls club)
     // ---- Your drive (shown during the traffic part of Listen): the motorway from just above it, cars as busy
     // as the traffic is, the overhead sign with your time, and any crash or roadworks on the way. Same sky, time and weather. ----
     {
@@ -10365,7 +10382,6 @@ const handle = async (m, post) => {
           r.roll.position.set(r.x0 + Math.sin(e * Math.PI) * r.sway, .52, r.z0 + (r.z1 - r.z0) * e); r.roll.rotation.x -= dt * (1 - t) * 6; });
       };
     }
-    // END LISTEN_AND_BOWLS_WEATHER_SCENES
     }  // (end of !onlyTown)
     // ---- Moorooka, its landmarks in one view (seen from a little higher up): the Beaudesert Road roundabout with cars going
     // round, "Little Africa" shops and Ethiopian restaurants up Beaudesert Road, the Magic Mile of Motors car yards with
@@ -10618,7 +10634,9 @@ const handle = async (m, post) => {
     // lightning
     const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(new Array(16 * 3).fill(0), 3));
     W.boltMat = new THREE.LineBasicMaterial({ color: 0xf4f7ff, transparent: true, opacity: 0, fog: false }); W.bolt = new THREE.Line(bg, W.boltMat); W.bolt.frustumCulled = false; scene.add(W.bolt);
-    W.waterU = waterU; W.strikeAt = 0; bsPlace();
+    // END WEATHER_SCENES
+    }
+    W.strikeAt = 0; bsPlace();
     // Look around: move the pointer, or drag on the sky.
     let last = null;
     // On a computer, hold both mouse buttons and drag to fly round the scene; double-click puts the view back.
@@ -13235,14 +13253,15 @@ const handle = async (m, post) => {
     const inTown = !!(BS.town?.on && BS.fly);
     if (inTown || exLoad) { if (r.domElement.width > 1) r.setSize(1, 1, false); }
     else if (r.domElement.width !== Math.floor(w * r.getPixelRatio()) || r.domElement.height !== Math.floor(h * r.getPixelRatio())) { r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 76 : 60; cam.updateProjectionMatrix(); }
-    if (inTown) {  // the town covers the screen: only what it shows from here is worked out (about a millisecond a frame saved on a phone)
+    if (inTown || NO_NEWS) {  // the town covers the screen: only what it shows from here is worked out (about a millisecond a frame saved on a phone). On this site there's nothing else: before the town's up it's a blank screen
       const ms = BS.exploreOnly === "logan" ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms;  // (Logan: always midday, so its lights never come on)
       const alt = bsSun(ms).alt / bsRad, night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
       const lit = bsClamp(night * 0.95 + dusk * 0.35, 0, 1) * (0.85 + 0.15 * Math.sin(t * 0.7)), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!inTown) st.wind = tg.wind;  // (what the flags hang by)
       bsLights(W, lit, t);
-      bsFlyTick(dt); cam.position.copy(BS.fly.pos); cam.rotation.set(BS.fly.pitch, BS.fly.yaw, 0, "YXZ");
+      if (BS.fly) { bsFlyTick(dt); cam.position.copy(BS.fly.pos); cam.rotation.set(BS.fly.pitch, BS.fly.yaw, 0, "YXZ"); } else cam.position.copy(B.camBase);
       bsGuests(W, t, ms, dt, lit, still, st);
-      townModelFrame(); return;
+      if (inTown) townModelFrame(); return;
     }
     // In Listen's quick run through the day the forecast changes every few frames, so cloud cover and wind follow more
     // gently (clouds drift in and out instead of popping and jumping about).
@@ -13313,11 +13332,11 @@ const handle = async (m, post) => {
     W.wheel.rotation.z += dt * (still ? 0.04 : 0.12);
     bsGuests(W, t, ms, dt, lit, still, st);
     if (B.sky) B.sky.position.copy(cam.position);  // the sky goes where you go (Norman Road is well outside it otherwise)
-    if (BS.town?.on && BS.fly) townModelFrame(); else if (!exLoad && !NO_NEWS) r.render(B.scene, cam);  // the whole-town model is on top, or the loading screen: no need to draw the weather's scene under it (and on this site, never: it has no weather, and its old scenes aren't shown on their own)
+    if (BS.town?.on && BS.fly) townModelFrame(); else if (!exLoad) r.render(B.scene, cam);  // the whole-town model is on top, or the loading screen: no need to draw the weather's scene under it
   }
   // the weather's lights, which come on with the dark (and the faces of Inverloch's clock and the rest a town copies from it)
   function bsLights(W, lit, t) {
-    W.winMat.opacity = lit; W.bridgeMat.opacity = lit; W.wheelMat.opacity = lit; if (W.invLights) W.invLights.opacity = lit; if (W.loganLights) W.loganLights.opacity = lit; if (W.mooLights) W.mooLights.opacity = lit; if (W.mooGlow) for (const m of W.mooGlow) m.emissiveIntensity = lit * 1.6; W.bridgeMat.color.setHSL((t * 0.01) % 1, 0.6, 0.7);
+    if (W.winMat) { W.winMat.opacity = lit; W.bridgeMat.opacity = lit; W.wheelMat.opacity = lit; W.bridgeMat.color.setHSL((t * 0.01) % 1, 0.6, 0.7); } if (W.invLights) W.invLights.opacity = lit; if (W.loganLights) W.loganLights.opacity = lit; if (W.mooLights) W.mooLights.opacity = lit; if (W.mooGlow) for (const m of W.mooGlow) m.emissiveIntensity = lit * 1.6;
   }
   // what moves in the weather's scenes that a town also shows: Inverloch's flags, clock, cars, wombats, joey, magpie, people and koala
   // (the town copies them and follows them every frame: townModelGuests)
@@ -13364,11 +13383,11 @@ const handle = async (m, post) => {
   function renderWeather() {
     const w = state.wx;
     BS.rainDay = null;
-    if (!w) { $("wBody").innerHTML = emptyHTML("No forecast right now", "The weather couldn't load. Check your connection and try again."); return; }
+    if (!w) { if (!NO_NEWS) $("wBody").innerHTML = emptyHTML("No forecast right now", "The weather couldn't load. Check your connection and try again."); return; }
     BS.D = bsData(); bsPlace();
-    bsHUD();
+    if (!NO_NEWS) bsHUD();  // (on this site the screen under a town is blank: no forecast card, whose weather was only ever a made-up fair day. See bsBuild)
     if (!BS.raf) { BS.lastT = performance.now() / 1000; BS.raf = requestAnimationFrame(bsLoop); }
-    if (!BS.B) bsLoadThree().then(T => { if (T && !BS.B && !bsBuild(T)) $("bsNoGl").hidden = false; if (!T) $("bsNoGl").hidden = false; bsLite(); });
+    if (!BS.B) bsLoadThree().then(T => { if (!T) { if (NO_NEWS) townNoStart("The 3D model couldn't load. Check your connection and try again."); return; } if (!BS.B) bsBuild(T); bsLite(); });
   }
   // 8 McGregor Court. The connected pale main roof over the enclosed house.
   function invMcGregorCourt8(T, model, THREE) {
@@ -13417,19 +13436,8 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(originX, 0, originZ).elements, roughness: .91, doubleSide: true }]);
   }
 
-  // The 3D site never shows the weather's own scene, only a town over it: once it's built, the parts no town here needs are let go
-  // (their shapes freed from memory and the graphics card): the motorway drives always, the other towns' weather views, and for
-  // Inverloch its beach (its town centre stays: the whole-town model copies it). Opening another town afterwards loads its own page.
-  // (Ash, 19 November 2026: "It looks like we are rendering two models still ... I think we are wasting ram here")
-  const BS_EMPTY = { g: null };
-  function bsLite() { const W = BS.W, B = BS.B; if (!NO_NEWS || !B || !W || BS.liteFor) return; const keep = BS.exploreOnly; if (!keep) return;
-    const empty = BS_EMPTY.g || (BS_EMPTY.g = new B.THREE.BufferGeometry());
-    const free = o => { if (!o) return; o.traverse(m => { if (m.geometry && m.geometry !== empty) { try { m.geometry.dispose(); } catch {} m.geometry = empty; } }); o.visible = false; };
-    [W.drive, W.driveInv, W.mooTraffic].forEach(free);
-    if (keep !== "moo") free(W.moo); free(W.mooBowls);  // (the bowls club is only ever a weather view)
-    if (keep !== "logan") free(W.logan);
-    if (keep !== "inv") free(W.inv); else free(W.invBeach);
-    BS.liteFor = keep; }
+  // The 3D site builds only what the town being opened needs (bsBuild), so opening another town afterwards loads its own page: this is which one it was.
+  function bsLite() { if (NO_NEWS && BS.B && BS.exploreOnly && !BS.liteFor) BS.liteFor = BS.exploreOnly; }
   // Inverloch: the town and the surf beach take turns; Moorooka: the landmarks and the bowls club. Each time the weather opens, the other one.
   const bsTurn = k => { const v = !store.get(k, false); store.set(k, v); return v; };
   // ---- The whole-town models (Admin > 3D scenes > Inverloch 3D model, Moorooka 3D model, Logan 3D model) ----
@@ -13532,7 +13540,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=129", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=129", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => true, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -13548,7 +13556,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=22", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=86"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=86"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => true, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=34", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 and 2022 floods as mapped by the State and Logan City Council, every flood set to the river gauges' levels, and the design floods worked out from rainfall and gauge records over 10 m LiDAR ground", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -13724,9 +13732,13 @@ const handle = async (m, post) => {
     ]);
   }
 
+  // The town can't start at all: back to the picker, which says why. (It used to leave you on the old weather screen underneath, which said "The 3D sky can't draw
+  // on this device": Ash, 27 December 2026)
+  const NO_3D = "This browser can't draw 3D. Try Chrome or Safari.";
+  function townNoStart(msg) { BS.pickNote = msg; townModelOff(); exLoadDone(); if (BS.fly) bsFlyOff(); else { hideSheet("weather"); townPicker(); } }
   function townModelOpen(viaExplore, which) {
     if (BS.town) return;
-    if (NO_NEWS && BS.liteFor && BS.liteFor !== (TOWNS[which] ? TOWNS[which].place : which)) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (bsLite let this one's weather view go)
+    if (NO_NEWS && BS.liteFor && BS.liteFor !== (TOWNS[which] ? TOWNS[which].place : which)) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (this page only built what its own town needs: bsLite)
     if (PAGE_TOWN && PAGE_TOWN !== (TOWNS[which] || TOWNS.inv).place) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (its code isn't in this page)
     if (exploreMoved) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }
     if (viaExplore) try { sessionStorage.setItem("an-ex-town", TOWNS[which] ? which : "inv"); } catch {}  // (for a reload mid-game: exReload)
@@ -13803,6 +13815,7 @@ const handle = async (m, post) => {
       if ($("weather").hidden) { townModelOff(); return; }
       if (BS.B && cfg.up()) { BS.invBeach = false; BS.mooAlt = false; bsPlace(); if (!BS.fly) bsFlyOn(); townModelOn(T); }
       else if (Date.now() - t0 < 20000) setTimeout(go, 200);
+      else if (NO_NEWS) townNoStart("The 3D model didn't start. Pick a town to try again.");
       else { townModelOff(); toast("The 3D view didn't start. Close it and try again."); }
     };
     go();
@@ -20040,7 +20053,7 @@ const handle = async (m, post) => {
     jump.hidden = true; tip.textContent = "Loading the town model…"; tip.classList.remove("dim"); clearTimeout(F.tipT);
     // (nothing's said while it starts itself again, only if it has to give up: Ash, 24 December 2026, "If the 3d model crashes, don't show crash
     // toast but respawn me at last know location")
-    const fail = msg => { exCrumb.fail(msg); if (T.dead) return;
+    const fail = msg => { exCrumb.fail(msg); if (T.dead) return; if (/webgl/i.test(msg)) msg = NO_3D;
       if (!T.keep) { toast(msg, 6000); bsFlyOff(); return; }
       // This site has no weather to carry on in: the weather's own old scenes (Inverloch's clock and A'Beckett Street, Moorooka's
       // roundabout) aren't shown on their own any more (Ash, 6 December 2026: "it bugged out and went to the old weather thing I could
@@ -20051,7 +20064,7 @@ const handle = async (m, post) => {
         if (again) { T.again = now + 3000; BS.townRestartAt = now; BS.townRestart = "crash"; setTimeout(() => townModelOpen(true, T.which), 60); return; }
         let reload = false; try { reload = BS.townRan && now - (+sessionStorage.getItem("an3d-reload") || 0) > 5 * 60000; if (reload) sessionStorage.setItem("an3d-reload", String(now)); } catch { reload = false; }
         if (reload) { T.again = now + 15000; exLoadShow(exploreName(T.cfg.place)); location.reload(); return; }
-        bsFlyOff(); toast(msg, 6000, true); return; }
+        BS.pickNote = msg; bsFlyOff(); toast(msg, 6000, true); return; }
       toast(msg, 6000); townModelOff(); jump.hidden = old.jump; jump.textContent = old.jumpText; jump.onclick = old.jumpClick; tip.textContent = old.tip; };  // carry on in the weather's own town
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
@@ -21128,7 +21141,7 @@ const handle = async (m, post) => {
     const camping = inv ? import(new URL("inverloch-caravan-park.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the caravan park could not be loaded", error); return null; }) : null;
     // more places for the GPS: courts, memorials, boat ramps, playgrounds, toilets and the rest (Ash, 23 December 2026: "Scan for other missing things in the gps"). A list, nothing drawn
     // (and Moorooka's, 24 December 2026: parks and playgrounds, sport, schools and community, help and services, and getting around)
-    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=14" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
+    const placing = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-gps.mjs?v=15" : "moorooka-gps.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the GPS's extra places could not be loaded", error); return null; }) : null;
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
@@ -27314,6 +27327,8 @@ const handle = async (m, post) => {
     ["Beach track 22 and its steps", "Log rails down both sides, old sleepers for steps, and what's left of a concrete landing with its steel rail. It comes out on the dunes by Pensioners Point.", -279.6, 59.2, -1.815, -0.1],
     ["The old gum beside the path", "On the lawn near Hillside Avenue. It leans over the path with a limb as thick as you are sawn off, and there are five more big ones around it, a bed of bushes and some young trees between stakes.", -255.4, -32.4, -2.321, 0.04],
     ["The dunes below Ramsey Boulevard", "The bush comes right down to the sand here, with the old path's rail along the top, long grass in clumps and grey driftwood.", -222, 17, 0.35, 0.02],
+    ["A second plane and helicopter, west of town", "At Bunurong Field, the real grass airfield off the Bass Highway, 5 km west of the clock. The plane's on the end of the strip by the hangar, pointing down it with 700 m to take off, and the helicopter's on the grass beside the hangar. The first two are where they were: the plane at the old airfield north of town, the helicopter behind The Hub", -5257, -2050, 2.45, -0.04],
+    ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Walk up to Ash with his flag, pick Let's race, then Start the race", -1584.5, 393.0, -0.685, -0.1],
     ["The footy oval's fence, from Rod's photos", "There wasn't one: the grass ran straight into the gravel. Now there's a rail fence all the way round with the boards along it, and tall black nets behind the goals that the ball stops at. Each board has its trade on it, not whose it is. Get in at the gate on the far side, by the car park, or past the club rooms", -333.5, -571.5, 1.099, 0.06],
     ["The timekeepers' building", "The green one between the car park and the oval: a low shed, the box with its cooling units on the end, the room up on top and the red stairs", -351.2, -523.4, -0.33, 0.04],
     ["The Angling Club, from Rod's photos", "The real one now, off 87 of his photos: the grey boards, the hipped roof with its solar panels, the front door under its own gable with the red sign, and the dark posts all round. It was a plain grey box with the wrong roof.", 1003.4, -265.7, -0.267, 0.03],
@@ -27954,6 +27969,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Logan, then Start the race", 5754.2, -13194.7, 0.292, -0.05],
     ["The helicopter has more to look at", "In Civic Centre Park, by the police station. Doors and windows you can see through, to two seats, a bench and the instrument panel. EXPLORE along the tail, the engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", 5851.8, -12979.6, 1.768, -0.03],
     ["The plane has more to look at", "On the big lawn in Civic Centre Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did", 5740.9, -12989.9, 1.672, -0.03],
     ["The Mayor and the postie stand on the lawn", "Out the front of the council. They were 25 cm down in it", 5848, -13199.6, -0.829, -0.06],
@@ -28066,6 +28082,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Moorooka, then Start the race", -168.7, -278.9, 0.265, -0.05],
     ["The helicopter has more to look at", "On the field off School Road. Doors and windows you can see through, to two seats, a bench and the instrument panel. EXPLORE along the tail, the engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", -455.2, -1537.6, 2.052, -0.03],
     ["Copy a link to any place on the sign", "Tap the orange sign beside the vet. Under each of the 20 places, Go takes you there and Copy link copies a link that opens right there, to paste to someone", -235.2, -457.07, 2.186, 0.02],
     ["The plane has more to look at", "In Alexander Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", -246.9, 456.8, 2.237, -0.03],
@@ -63592,7 +63609,12 @@ float anNoise(vec2 p) {
         { x: -2436.4, z: 1027.3, h: -3.06, moto: "t", name: "Motorbike: the yellow trail bike", what: "In the surf beach car park, by the surf club. The sharpest turner, and the one for the sand" }],
       // (the helicopter's on the grass behind The Hub, about 140 m from the clock, clear of the oval, the netball courts and the light towers. It was behind 11 Norman Road, 1.6 km out, until
       // 26 December 2026: Ash, "Move the drone away from 11 Norman Rd, somewhere near city, same for helicopter")
-      more: { planes: [{ x: -261, z: -475.5, h: 1.75, heli: true, name: "The helicopter", at: "behind The Hub", what: "On the grass behind The Hub, by the footy oval. Walk up to it and get in" }], cars: [{ x: -206.731, z: -362.25, h: -1.683, bus: true, hide: [[-202.84, -361.78], [-211.01, -362.72]], name: "The bus", what: "In A'Beckett Street, at the kerb out the front of The Hub" }] },
+      more: { planes: [{ x: -261, z: -475.5, h: 1.75, heli: true, name: "The helicopter", at: "behind The Hub", what: "On the grass behind The Hub, by the footy oval. Walk up to it and get in" },
+        // a second of each (Ash, 27 December 2026: "Add another plane and helicopter to inverloch, on the outskirts of the town. somewhere that makes sense"), at Bunurong Field, the real airfield 5 km west of the clock,
+        // off the Bass Highway. Its two grass strips were on the ground's picture already, and its hangar and driveway stood there. The plane's on the end of the north to south strip by the hangar, pointing down it with
+        // 700 m ahead, and the helicopter's on the grass between that strip and the hangar, which is where visitors park
+        { x: -5269.7, z: -2026, h: -0.12, name: "The plane at Bunurong Field", at: "at Bunurong Field", what: "At Bunurong Field, the grass airfield west of town off the Bass Highway. On the end of the strip by the hangar, pointing down it with 700 m to take off. Walk up to it and get in" },
+        { x: -5291.5, z: -2017, h: -0.12, heli: true, name: "The helicopter at Bunurong Field", at: "at Bunurong Field", what: "At Bunurong Field, the grass airfield west of town off the Bass Highway. On the grass beside the hangar. Walk up to it and get in" }], cars: [{ x: -206.731, z: -362.25, h: -1.683, bus: true, hide: [[-202.84, -361.78], [-211.01, -362.72]], name: "The bus", what: "In A'Beckett Street, at the kerb out the front of The Hub" }] },
       roam: [[-260, -1425], [627, -1086], [-143, -164], [-47, -199.5], [-1585, 1221], [575, 1066]], possum: INV_POSSUM, pigeon: INV_PIGEON, animals: INV_ANIMALS },
     logan: { planes: [{ x: 5732, z: -12989, h: 1.0, name: "The plane", at: "on the big lawn in Civic Centre Park", what: "On the big open lawn in Civic Centre Park, behind the council, with room to take off" }],
       cars: [{ x: 5816.2, z: -13302.9, h: 1.94, spare: true, name: "The red car", what: "On the lawn out the front of the council, by the plane" }, { x: 5788.7, z: -13204.6, h: 3.63, gold: true, name: "The golden car", what: "In the car park behind the council. A fifth faster than the red one" },
@@ -67334,8 +67356,8 @@ float anNoise(vec2 p) {
         MQ.setFromAxisAngle(MY, tm * 1.3 + i); MM.compose(MV.set(q.x, q.y + Math.sin(tm * 2.6 + i) * 0.15, q.z), MQ, MS.setScalar(up ? (q.gold ? 3.1 : 2.5) : 1e-4)); leaves.setMatrix(i, MM.elements.slice()); }); };
     // ---- what's on the screen: the card (place, time, the way, the others, a line of news), the item button, the countdown, the panel
     const card = document.createElement("div"); card.className = "bs-race"; card.hidden = true; card.setAttribute("role", "status");
-    card.innerHTML = `<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 16-7-4-7 4z" fill="#ffc93c"/></svg><div><b></b><span></span><span class="std"></span><span class="news" aria-live="polite"></span></div><button type="button" aria-label="Leave the race">×</button>`;
-    const arr = card.querySelector(".arr"), cb = card.querySelector("b"), cs = card.querySelector("span"), std = card.querySelector(".std"), news = card.querySelector(".news");
+    card.innerHTML = `<div><b></b><span></span><span class="std"></span><span class="news" aria-live="polite"></span></div><button type="button" aria-label="Leave the race">×</button>`;
+    const cb = card.querySelector("b"), cs = card.querySelector("span"), std = card.querySelector(".std"), news = card.querySelector(".news");
     // the way to go: a big arrow tilted back into the view over your ride, with how far under it (Ash, 23 November 2026: "make the arrow
     // towards them a bit more obvious"; "The arrow should feel like it's more part of the screen")
     const dir = document.createElement("div"); dir.className = "bs-race-dir"; dir.hidden = true; dir.setAttribute("aria-hidden", "true");
@@ -67695,24 +67717,12 @@ float anNoise(vec2 p) {
 
       else if (nx.kind === "finish" || nx.kind === "land") tell(CAR ? "Last gate done: now over the line to finish!" : "Last ring done: now land the plane on the finish line!", true); };
     const touch = () => matchMedia("(pointer: coarse)").matches;
-    // where the arrow points while you drive: along the course ahead of where you are on it, further the faster you go (35 m, up to 120 m
-    // at about 130 km/h), so it swings round before the corner does; and the next real corner ahead (over 30 degrees, within 160 m), which
-    // way and how far, for the pill under it (Ash, 24 November 2026: "In the race I feel like the arrow is too late to show I need to turn.
-    // I miss the road before realising I needed to turn"). More than 30 m off the course, it points back to the nearest bit of it
-    // (it looks no further than just round the next corner, so it never points across a block at a street two corners on: Ash, 25 November
-    // 2026, "Sometimes the arrows are a bit confusing while racing. I get lost". Roundabouts need nothing of their own: the course goes
-    // straight across them, see MOO_RACE)
-    const roadAhead = (x, z) => { const t = TG[race.ti], s0 = race.ti ? TG[race.ti - 1].D : 0; let b = s0, bd = Infinity;
-      for (let s = Math.max(0, s0 - 30); s <= t.D + 10; s += 3) { const p = at(s), d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; b = s; } }
-      const off = Math.sqrt(bd) > 30, spd = Math.abs(where()?.speed || 0);
-      let look = off ? 8 : bsClamp(28 + spd * 2.6, 35, 120);
-      // (the words only within 40 m of the corner; further off the arrow leans into it a little, more the nearer it gets: Ash, 25 November
-      // 2026, "During the race only show the turn right if I'm less than 40m from the turn. Try to make the main arrow slightly exaggerate a
-      // turn so I know it's coming from main arrow")
-      let turn = "", lean = 0; if (!off) for (let s = b + 8; s <= b + 160; s += 6) { const a = headAt(s - 10), c = headAt(s + 14), d = Math.atan2(Math.sin(c - a), Math.cos(c - a)); if (Math.abs(d) > 0.55) {
-        const td = s - b; if (td <= 40) turn = `${d > 0 ? "\u21B0 Left" : "\u21B1 Right"} turn \u00b7 ${fmtD(td)}`; lean = Math.sign(d) * 0.6 * bsClamp(1 - (td - 40) / 110, 0, 1);  /* (leans up to about 35 degrees, from 150 m out and fully by 40 m (was 110 m out: Ash, 26 November 2026, "go back to exaggerating the arrow a bit so that i have more warning to know I need to turn"), so the turn shows well before the corner: Ash, 25 November 2026, "Use just the big arrow but try to exaggerate a bit left or right the arrow so I know to turn. Before I'm already in the intersection") */ look = Math.min(look, Math.max(td + 16, 20)); break; } }
-      const p = at(Math.min(b + look, t.kind === "park" ? t.D : Infinity));
-      return { x: p.x, z: p.z, y: null, turn, lean }; };
+    // the big arrow: straight at the next target as the crow flies, from what you're in, turned to the way the view faces. Every frame and
+    // nothing eased, or it's behind in a turn. No lean into the next corner and no looking along the road (Ash, 27 December 2026: "it should
+    // always point directly at the next checkpoint as the crow flies"; 26 November 2026: "stop trying to be cleaver and just point directly to
+    // the next checkpoint". Between the two it leaned up to 35 degrees into the next turn, to show it early: not again unless he asks)
+    const pointAt = (t, x, z) => { if (!t || race?.state !== "go") return; const to = Math.atan2(-(t.x - x), -(t.z - z)) - F.yaw, css = `rotate(${(-Math.atan2(Math.sin(to), Math.cos(to)) * 180 / Math.PI).toFixed(1)}deg)`;
+      if (dirArr.style.transform !== css) dirArr.style.transform = css; };
     const finish = now => { race.fin = Math.max(1000, now - race.t0 + race.pen); race.state = "done"; race.free = false; document.body.classList.remove("bsracing", "bsraceout"); race.m = TOT; itemBtn.hidden = true;
       send(["at", race.id, Math.round(TOT), Math.round(race.fin), race.leg, race.leaves]); race.sentAt = now;
       const pl = standings().findIndex(r => r.you) + 1, key = "an3d-race-best-" + Math.round(TOT); let best = 0; try { best = +localStorage.getItem(key) || 0; } catch {}
@@ -67862,7 +67872,7 @@ float anNoise(vec2 p) {
         if (left <= 0) { race.state = "go"; goAt = now; if (T.car) T.car.wait = false; say("Go!", 1100, "", true); T.car?.upClose?.(); T.snd?.tone?.(988, 988, 0.5, 0.11, "square"); panel.hidden = true; showItem();
           if (!race.seated) toast("Couldn't get you a car: hop in any car close by and follow the yellow line.", 4000); } }
       const [x, z, y] = here(), kind = T.car?.in ? where()?.kind || "ride" : "foot";
-      markAt(race.state === "done" ? null : aim(x, z, now), x, z); boxesAt(x, z); badgeAt(); lineAt(); newsTick(now);
+      const to = race.state === "done" ? null : aim(x, z, now); markAt(to, x, z); boxesAt(x, z); badgeAt(); lineAt(); newsTick(now);
       if (race.state === "go" && !race.free) {
         // a box: within 2.6 m, if your hands are empty (the car, or the possum on its straight)
         if (!race.item && race.leg < 2) for (const r of BOX) if (r.leg === race.leg && r.back < now && r.b.some(b => Math.abs(b.x - x) < 2.6 && Math.abs(b.z - z) < 2.6)) { r.back = now + 6000; race.item = rollItem(); T.snd?.pop?.();
@@ -67872,7 +67882,9 @@ float anNoise(vec2 p) {
         // a gum leaf: within 1.9 m and at its height (jump for the high ones)
         if (race.leg === 1) for (const q of LEAF) if (!q.got && !(q.gone > now) && Math.hypot(q.x - x, q.z - z) < (q.kind === 1 || q.kind === 2 ? 2.6 : 2) && Math.abs(y - (q.y - 1)) < 1.9) { q.got = now; leafGot(q, now); }
       }
-      if (!force && now - hudT < 200) return; hudT = now;
+      // (over the next gate's line since the last look: look now, not up to 0.2 s on, or the arrow swings back at a gate you've just gone through)
+      const g = race.state === "go" && race.pv != null ? TG[race.ti] : null, over = !!g && ((x - g.x) * Math.sin(g.h) + (z - g.z) * Math.cos(g.h) < 0) !== (race.pv < 0);
+      if (!force && !over && now - hudT < 200) return pointAt(to, x, z); hudT = now;
       if (race.state === "go") { const t = TG[race.ti], dh = Math.hypot(t.x - x, t.z - z); let hit = false;
         // the plane parked for you went (someone else took it): another one there
         if (t.kind === "board" && race.free && !(T.car?.raceParkOk?.() ?? true) && now - (race.parkAt || 0) > 1000) { race.parkAt = now; parkPlane(); }
@@ -67923,19 +67935,18 @@ float anNoise(vec2 p) {
           : race.leg === 2 ? `${tm} · ring ${Math.max(1, Math.min(NR, ringNo(race.ti)))} of ${NR}` : race.leg === 1 ? (race.leaves < NEED ? `🍃 ${race.leaves} of ${NEED} leaves · ${tm}` : `🍃 Got them! Run for the plane · ${tm}`) : `${LAPS > 1 ? `Lap ${Math.min(LAPS, Math.floor(race.m / L) + 1)}/${LAPS} · ` : ""}${tm} · ${fmtD(TOT - race.m)} to go`; }
       else { cb.textContent = n > 1 ? `Finished ${ord(pl)} of ${n}` : "Finished!"; cs.textContent = `${fmtT(race.fin)} · tap × to close`; }
       std.textContent = n > 1 ? rows.slice(0, 4).map((r, i) => `${i + 1} ${r.you ? "You" : r.name} ${r.fin ? "🏁" : LEG_ICON[r.leg || 0]}${!r.fin && r.leg === 1 ? ` ${Math.min(NEED, r.you ? race.leaves : r.leaves || 0)}🍃` : ""}`).join("  ·  ") : ""; std.hidden = n < 2;
-      // the arrow: towards the next target, turned to how you're facing; driving, towards a point along the road ahead (roadAhead)
-      const tg = race.state === "go" ? aim(x, z, now) : TG[NT - 1], road = race.state === "go" && race.leg === 0 && !race.free && race.missed !== race.ti && tg?.leg === 0 && tg.y == null ? roadAhead(x, z) : null, t = tg, want = Math.atan2(-(t.x - x), -(t.z - z)), rel = bsClamp(Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw)) + (road?.lean || 0), -Math.PI, Math.PI);  // (at the next checkpoint, leaning a bit into the next turn from 150 m out so it shows early (roadAhead's lean; Ash, 26 November 2026, "go back to exaggerating the arrow a bit so that i have more warning to know I need to turn"). Still no looking along the road ahead. Ash, 26 November 2026: "With the arrow in the race, stop trying to be cleaver and just point directly to the next checkpoint". The road ahead still gives the turn words under it)
-      arr.style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`;
-      dir.hidden = race.state !== "go"; if (!dir.hidden) { dirArr.style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`; const dy = t.y != null && kind === "plane" ? t.y - y : 0, dist = Math.hypot(tg.x - x, tg.z - z) /* (how far to the checkpoint) */, el = Math.atan2(dy, Math.max(8, dist)) * 180 / Math.PI;
+      // the arrow (pointAt), and under it how far
+      const t = race.state === "go" ? aim(x, z, now) : TG[NT - 1]; pointAt(t, x, z);
+      dir.hidden = race.state !== "go"; if (!dir.hidden) { const dy = t.y != null && kind === "plane" ? t.y - y : 0, dist = Math.hypot(t.x - x, t.z - z);  // (how far to the checkpoint)
         // (the arrow shows how far up or down it is too: it stands up and rises on the screen for a ring above you, lies down and drops for one
         // below. Ash, 23 November 2026, "Try to make the arrow show elevation")
         // (as the possum: whether the leaf is up above you, and if it's a golden one, that it takes a jump. Ash, 25 November 2026: "As the
         // possum make the arrow help me know if the leaf is above me")
         // (only once you're within 30 m of the leaf: Ash, 25 November 2026, "With the possum on race, don't show up unless I'm less than 30m
         // away from the object")
-        const ly = tg.kind === "leaf" && tg.top != null && Math.hypot(tg.x - x, tg.z - z) < 30 ? tg.top - y : 0;
-        dirD.textContent = fmtD(dist); const vt = tg.kind === "land" && kind === "plane" && dist < 600 ? (where()?.air ? "\u25BC Land on the finish line" : "Stop on the finish line") : dy > 5 ? `\u25B2 Climb ${Math.round(dy)} m` : dy < -5 ? `\u25BC Dive ${Math.round(-dy)} m` : ly > 1.2 ? (tg.jump && ly < 4.5 ? `\u25B2 Up ${Math.round(ly)} m: jump for it` : `\u25B2 Up ${Math.round(ly)} m: climb`) : ly < -1.5 ? `\u25BC Down ${Math.round(-ly)} m` : "";  // (no turn words under the arrow: the arrow itself shows the turn. Ash, 25 November 2026: "Remove the 2nd turn indicator during a race")
-        if (dirV.textContent !== vt) dirV.textContent = vt; dirV.hidden = !vt; dirV.classList.toggle("dn", dy < -5 || ly < -1.5); dirV.classList.toggle("tn", Math.abs(dy) <= 5 && !!road?.turn); void el; } };
+        const ly = t.kind === "leaf" && t.top != null && dist < 30 ? t.top - y : 0;
+        dirD.textContent = fmtD(dist); const vt = t.kind === "land" && kind === "plane" && dist < 600 ? (where()?.air ? "\u25BC Land on the finish line" : "Stop on the finish line") : dy > 5 ? `\u25B2 Climb ${Math.round(dy)} m` : dy < -5 ? `\u25BC Dive ${Math.round(-dy)} m` : ly > 1.2 ? (t.jump && ly < 4.5 ? `\u25B2 Up ${Math.round(ly)} m: jump for it` : `\u25B2 Up ${Math.round(ly)} m: climb`) : ly < -1.5 ? `\u25BC Down ${Math.round(-ly)} m` : "";  // (no turn words under the arrow. Ash, 25 November 2026: "Remove the 2nd turn indicator during a race")
+        if (dirV.textContent !== vt) dirV.textContent = vt; dirV.hidden = !vt; dirV.classList.toggle("dn", dy < -5 || ly < -1.5); } };
     pracBtn.onclick = e => { R.open(); e.currentTarget.blur(); };
     R.dispose = () => { partyEnd(); leaveRace(); dead = true; pick.remove(); removeEventListener("keydown", pickKeys, true); card.remove(); big.remove(); autoHud(0); autoEl.remove(); panel.remove(); itemBtn.remove(); dir.remove(); legBox.remove(); pracBtn.remove(); hostCard?.remove(); hostTag?.remove(); removeEventListener("keydown", hostKeys, true); try { hostP?.remove(); } catch {} };
     R.partyHold = ms => { if (party) party.hold = ms; };  // (for tests: stop the party's clock)
@@ -83912,7 +83923,7 @@ float anNoise(vec2 p) {
   function townPicker() {
     if (BS.town || $("townPick")) return;
     const d = document.createElement("div"); d.id = "townPick";
-    d.innerHTML = `<div class="tp-in"><h1>3D models</h1><p>Walk, drive and meet the locals. Pick one.</p>${[["moorooka", "moo", "Moorooka", "Brisbane's south side"], ["logan", "logan", "Logan", "Logan Central and the council precinct"], ["inverloch", "inv", "Inverloch", "On the Bass Coast, Victoria"], ["balcony", "", "Balcony concept", "Walk a new deck design, up the stairs and all"]]
+    d.innerHTML = `<div class="tp-in"><h1>3D models</h1><p>Walk, drive and meet the locals. Pick one.</p>${BS.pickNote ? `<p class="tp-note" role="alert">${esc(BS.pickNote)}</p>` : ""}${[["moorooka", "moo", "Moorooka", "Brisbane's south side"], ["logan", "logan", "Logan", "Logan Central and the council precinct"], ["inverloch", "inv", "Inverloch", "On the Bass Coast, Victoria"], ["balcony", "", "Balcony concept", "Walk a new deck design, up the stairs and all"]]
       .map(([path, , name, sub]) => `<a href="${new URL(path + "/explore/", document.baseURI).href}"><img src="${path}/explore/explore-icon-192.png" alt=""><span><b>${name}</b><small>${sub}</small></span></a>`).join("")}</div>`;
     document.body.append(d); }
   async function loadStatic(manual) {

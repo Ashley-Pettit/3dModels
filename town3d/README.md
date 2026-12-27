@@ -3190,6 +3190,12 @@ Moorooka 545 MB to 333 MB; Inverloch's graphics memory 287 MB to 213 MB.
 - **No weather scene behind Moorooka and Logan.** This site has no news or weather, so Inverloch's town centre (the weather's view of
   the Rotary clock) isn't built when another town opens (`NO_NEWS && BS.exploreOnly !== "inv"` round its block in `bsBuild`). bsLite
   used to hide it after, but its lists stayed in memory: about 50 MB.
+  **Since 27 December 2026 the screen under every town is blank** (Ash: "Make this a blank screen to avoid loading unnecessary stuff"): no
+  forecast card, no 3D canvas of its own (each town page had two), and no sky, river, clouds, Brisbane or weather view of any town. Only
+  what a town takes from there is built: three.js, a camera and Inverloch's town centre. The rest sits between `BEGIN` and
+  `END WEATHER_SCENES` in `bsBuild`, which `build.py` leaves out of the Explore pages. If a town uses something from `BS.W`, start it
+  outside those marks (Inverloch's flags were caught by that: `tools/test-inverloch-blank-under.mjs`). A browser that can't draw 3D goes
+  to the picker, which says so.
 - **Moorooka's detailed houses on demand** (`moorooka-model.js?v=93`, patched in the bundle; ai-forge's `Z_` should get the same). Each
   420 m block had its detailed houses built at load, about 180 MB, though only the blocks within 380 m of you are ever drawn (and only
   then let go of by `anFreeCpu`). Now only the plain houses are built at load, plus the detailed ones near where you start; the next
@@ -9031,3 +9037,16 @@ down the lawn, and lawn all the way to the sand. It's two places on his list now
 
 **Guesses.** Which bush stands where, and how high. The bush west of the toilets' car park, and along the beach east of the second track, is off the aerial alone. How high the beach is, by eye. What's in the club's notice cabinet, and the back of the solar panels' frame.
 **Left out:** everybody in the photos and their things on the beach, who runs the classes in the hall, phone numbers, web and email addresses, and the holiday park map's small print.
+
+## Inverloch: a second plane and helicopter, at Bunurong Field (28 December 2026)
+
+Ash: "Add another plane and helicopter to inverloch, one the outskirts of the town. somewhere that makes sense".
+
+- **Where:** [Bunurong Field](https://www.runwaydirectionforecast.com/en/australia/inverloch-au-0650/), a real grass airfield on the south side of the Bass Highway, 5 km west of the clock, still on the airport lists in October 2026 with its two
+  strips. The wider ground (23 December) had it already, from OpenStreetMap: both strips on the ground's picture, the hangar and its driveway. So nothing was built for this, only the two rides (`TOWN_RIDES.inv.more` in `app.html`).
+- **The plane** is on the middle of the north to south strip, 26 m in from the end by the hangar, at (-5269.7, -2026), pointing south down it: a slight dip for the first 200 m, then up about 1 in 40 to the far end, 700 m off. The real one has power lines across the highway
+  end, so south is the way out there too. The lines aren't in the model.
+- **The helicopter** is on the grass between the strip and the hangar, at (-5291.5, -2017), about where visitors are told to park. Its blades are 5 m clear of the hangar and 4 m clear of the strip.
+- **Finding them:** they're in Go to by where they are ("The plane at Bunurong Field"), and so is the field itself. The first plane (the old airfield) and the first helicopter (behind The Hub) haven't moved, and the green sign's list still goes to those.
+- **What it costs:** two more of shapes the town already draws, made behind the loading screen. No file, picture, listener, timer or fetch.
+- **Not there:** anything on the ground to show the strips close up. They're a paler green from the air and hard to see standing on them.
