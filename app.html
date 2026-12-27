@@ -27329,6 +27329,7 @@ const handle = async (m, post) => {
     ["Treat Time, Dot + Lu and the massage shop", "Under the row's second verandah, a step up from the first: lollies in the window, the red phone on the wall, bunting, bears and boards out the front.", -206, -352, 3.05, 0.1],
     ["Teepees", "The white fascia with its name, and the three-sided sign up on the verandah's roof that reads from either way along the street. The red gate is back between it and Tomo.", -222.6, -352.2, 2.98, 0.1],
     ["Number 23, the clinic and the dentist", "Tomo and the solicitors under their sheet awnings, the vet under the big dark one, the clinic up its five steps, and the dentist's dark glass on the corner. You can walk up the steps. Tap any shop and it's that shop's card.", -238, -361.6, 2.95, 0.05],
+    ["Signs and light poles don't stop you", "Walk or drive straight at this one. Signs, street lights, bollards and any other thin post let you through now. Trees, walls and fences still stop you", -2425.6, 1026.6, 2.2, 0],
     ["Drive the surf club's white ute", "In its bay outside the shed, nose in, so back it out. Lights turns on the orange ones on its roof", -2424.6, 1026.2, 0.53, -0.14],
     ["The buggies and the ute turn into a surf rescue boat", "Drive one into the sea and it's the red rubber boat, with a lifesaver at the tiller. Drive back onto the sand and it's itself again. They're in the shed here", -2424.8, 1025.4, 3.1416, -0.08],
     ["A rescue boat on the sand", "By the two yellow umbrellas, with its lifesaver sat in it. Get in and take it down to the water", -2480, 1101.5, 2.485, -0.12],
@@ -45590,7 +45591,11 @@ const handle = async (m, post) => {
     }
     const box = (x,z,h,w,l) => rectangle(x,z,h,w,l,at);
     const worldBox = (x,z,h,w,l) => rectangle(x,z,h,w,l,identity);
+    // Signs, street lights, traffic lights and every other thin post don't stop you, on foot or driving (Ash, 28 December 2026: "Remove collision from any small
+    // signs, walk or drive. Like traffic lights, street lights, speed signs"). Tree trunks, tanks and bollards (which ask for .17) still do
+    const THIN = .165;
     function post(x,z,r,transform = at) {
+      if (r <= THIN) return;
       polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
     }
     // For circles use signed distance to the real boundary (including concave recesses). For a
@@ -77547,9 +77552,9 @@ float anNoise(vec2 p) {
     const C = { in: false, enter() {}, frame() {}, dispose() {} };
     const RIDES = TOWN_RIDES[place]; if (!RIDES || !m.addParts) return C;
     // a model that knows its buildings and hands over its parked cars is asked; one that does not has neither (nothing is solid there)
-    // the possum's street lights (Moorooka: MOO_POSSUM) stand in the way of cars and planes too
+    // the possum's street lights (Moorooka: MOO_POSSUM), to climb. They don't stand in the way of anything (28 December 2026)
     const PS = RIDES.possum, POLE_TOP = 8.24, poles = (PS?.poles || []).map(([x, z]) => ({ x, z, y: m.groundAt(x, z) })), poleAt = (x, z, r = 0.45) => poles.find(q => Math.hypot(q.x - x, q.z - z) < r);
-    const solid = (x, z) => (m.solidAt ? m.solidAt(x, z) : false) || !!T.solid?.(x, z) || !!poleAt(x, z, 0.3), parked = (x, z, r) => m.nearestCar && m.driveCar ? m.nearestCar(x, z, r) : null;
+    const solid = (x, z) => (m.solidAt ? m.solidAt(x, z) : false) || !!T.solid?.(x, z), parked = (x, z, r) => m.nearestCar && m.driveCar ? m.nearestCar(x, z, r) : null;
     const THREE = BS.B.THREE, btn = $("bsCarBtn"), boostBtn = $("bsBoostBtn"), chip = $("bsHeight"), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
     // the upgrade you have on, while you're in the car, the possum or the pigeon (Ash, 19 November 2026: "when in a car, possum ect, show which
     // upgrade i have on")

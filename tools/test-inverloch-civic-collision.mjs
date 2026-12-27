@@ -17,15 +17,24 @@ assert.equal(display.depth(0, 0, 0, 2.1, .8), 0);
 
 // A narrow post between all five original car probes. A fast step crosses two grid cells.
 const fixtures = makeIndex();
-fixtures.post(-16,.8,.06);
+fixtures.post(-16,.8,.17);
 assert.ok(fixtures.depth(-16,0,0,2.1,.8) > 0);
 assert.equal(fixtures.canDrive(-19,0,0,-13,0,0,2.1,.8),false);
 assert.equal(fixtures.canDrive(-19,0,0,-19,5,0,2.1,.8),true);
 assert.equal(fixtures.depth(1000,1000,0,2.1,.8),0);
 
+// Signs, street lights and other thin posts stop nobody, on foot or in a car (Ash, 28 December 2026)
+const thin = makeIndex();
+for (const r of [.03,.08,.11,.16]) thin.post(0,0,r);
+assert.equal(thin.depth(0,0,0,2.1,.8),0);
+assert.equal(thin.depth(0,0,0,0,radius),0);
+assert.equal(thin.canDrive(-6,0,Math.PI/2,6,0,Math.PI/2,2.1,.8),true);
+thin.post(0,0,.2);
+assert.ok(thin.depth(0,0,0,0,radius) > 0, 'a trunk still does');
+
 // Both endpoint rectangles clear the post, but the nose sweeps it during a turn.
 const turn = makeIndex();
-turn.post(1.42,1.42,.05);
+turn.post(1.42,1.42,.17);
 assert.equal(turn.depth(0,0,0,2.1,.8),0);
 assert.equal(turn.depth(0,0,Math.PI/2,2.1,.8),0);
 assert.equal(turn.canDrive(0,0,0,0,0,Math.PI/2,2.1,.8),false);
@@ -98,7 +107,7 @@ for (const town of [{}, { invStatic: make((x,z) => [x+100,z-100], () => false) }
 }
 // Native footprints are in world coordinates even when the guest precinct uses a different origin.
 const town = make((x,z) => [x+900,z-70], () => false), home = [-640,-927];
-town.addTown({polygons:[[-601,-906,-593,-906,-593,-898,-601,-898]],circles:[[11,-182,.16],[24.1,-184.8,.16]]},
+town.addTown({polygons:[[-601,-906,-593,-906,-593,-898,-601,-898]],circles:[[11,-182,.2],[24.1,-184.8,.16]]},
   [{id:home,x:home[0],z:home[1],heading:0,halfWidth:.98,halfLength:2.22}]);
 assert.equal(town.wholeTown,true);
 assert.equal(town.canDrive(-609,-902,Math.PI/2,-590,-902,Math.PI/2,2.22,.98),false);
@@ -145,7 +154,7 @@ assert.equal(differentModel.obstacle(...uteId,uteHeading,0,.35).edges.length,4);
 const bay = source.match(/cars: \[\{ x: ([-.\d]+), z: ([-.\d]+), h: (-1\.683), bus: true, hide:/);
 assert.ok(bay);
 const [busX,busZ,busH]=bay.slice(1).map(Number), busStop=makeIndex();
-busStop.post(-207.422857,-345.533777,.06);
+busStop.post(-207.422857,-345.533777,.17);
 assert.ok(busStop.depth(-207,-346,busH,5.55,1.27)>0);
 assert.equal(busStop.depth(busX,busZ,busH,5.55,1.27),0);
 for (const step of [-2.5,2.5]) assert.ok(busStop.canDrive(busX,busZ,busH,
