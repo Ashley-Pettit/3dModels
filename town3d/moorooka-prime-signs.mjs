@@ -7,7 +7,7 @@
 //
 // They're made up: there are no signs on that grass. It was picked because it's the one piece of public grass by the start that's big enough, and you can stand on the footpath to read them. They turn 45 degrees
 // off the street, towards the corner, so you see all three from there. Not Luxworth Place: that's a memorial.
-import { ARCH, OUTLINE, SIDE, UP, W, faces, hit, installPrimeSigns as put, paint } from "./inverloch-prime-signs.mjs?v=13";  // (the copy Inverloch's own page asks for. Raise this whenever theirs goes up)
+import { ARCH, OUTLINE, SIDE, UP, W, faces, hit, installPrimeSigns as put, paint } from "./inverloch-prime-signs.mjs?v=14";  // (the copy Inverloch's own page asks for. Raise this whenever theirs goes up)
 
 // the vet's own measure, as in moorooka-vet-back.mjs: x from Durack Street north along its front, o out from it to Beaudesert Road. The grass is from x -10.2, the back of the kerb, to -6.75, the footpath
 const V = [-230.4, -460.5], X = [.16897, -.98562], N = [.98562, .16897], on = (x, o) => [V[0] + X[0] * x + N[0] * o, V[1] + X[1] * x + N[1] * o], HALF = Math.SQRT1_2, FACE = [(X[0] + N[0]) * HALF, (X[1] + N[1]) * HALF];
@@ -93,5 +93,5 @@ export function install(T, m, { kit }) { let H = null, at = null; const heights 
   draw(); return { walls: C => { for (const q of SIGNS) { const [a, b] = ends(q), [nx, nz] = q.face, ux = (b[0] - a[0]) / W, uz = (b[1] - a[1]) / W, P = (u, o) => [a[0] + ux * u + nx * o, a[1] + uz * u + nz * o]; C.polygon([P(-.28, .12), P(W + .28, .12), P(W + .28, -.12), P(-.28, -.12)]); } },
     swapped: () => { if (heights().some((y, i) => Math.abs(y - at[i]) > .02)) draw(); }, remove: () => { H?.remove?.(); H = null; } }; }
 // what a tap does, and the card. (menu: how to fetch what they open)
-export const installPrimeSigns = (T, m, o) => put(T, m, { menu: n => import("./moorooka-prime-menu.mjs?v=2" + (n ? "&again=" + n : "")), ...o, signs: SIGNS, here: HERE, town: "Moorooka", off: OFF, drawn: false });
+export const installPrimeSigns = (T, m, o) => put(T, m, { menu: n => import("./moorooka-prime-menu.mjs?v=3" + (n ? "&again=" + n : "")), ...o, signs: SIGNS, here: HERE, town: "Moorooka", off: OFF, drawn: false });
 export { hit };
