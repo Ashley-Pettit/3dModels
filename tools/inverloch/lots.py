@@ -100,11 +100,8 @@ lot("Primary school", [(-212.6, -683.9, 1.5), (-189.3, -681.4, 1.5), (-190.9, -6
 
 # ---- the transfer station (way 1544672703): gravel, as mapped, with logs where the bays would be
 lot("Transfer station", [(-1024.4, -1167.5, 3), (-993.8, -1165.4, 3), (-994.9, -1149, 3), (-951.4, -1145.4, 2), (-952, -1137.6, 1), (-1026.2, -1143, 1)],
-    [row((-1023.6, -1166.6), (-995, -1164.6), (-1010, -1150), 11, fill=.4, lines=False)], tone="gravel", logs=[((-1023, -1166.8), (-995.4, -1164.9))])
-
-# ---- the foreshore by the Angling Club (way 186249850)
-lot("Angling Club", [(1027.8, -291.9, 0, 1), (1033.2, -291.5, 1), (1046.3, -290.6, 1, 1), (1054.6, -290.3, 1), (1060.4, -256, 2), (1026.3, -267.4, 2), (1027.4, -286.9, .5, 1)],
-    [row((1027.4, -286), (1026.6, -269.6), (1040, -276)), row((1054.4, -285.6), (1059.6, -258.4), (1040, -272))], [(pill((1041.4, -284.5), (1043, -270), 2.2, 1.6), 8)])
+    [row((-1023.6, -1166.6), (-995, -1164.6), (-1010, -1150), 11, fill=.4, lines=False)], tone="gravel", logs=[((-1023, -1166.8), (-995.4, -1164.9))], spare=16)
+# (the Angling Club's, which came after it with 16 bays, is at the end now)
 
 # ---- the lane beside The Esplanade by the Environment Centre (way 852240667): bays both sides of it
 O2, U2, V2 = (-6.4, -240.9), (-.8283, -.5603), (.5603, -.8283)
@@ -211,31 +208,24 @@ lot("RACV east", [(-3789.3, 1277.6, 0, 1), (-3789.4, 1270.9, 0), (-3777.6, 1266,
     [([[-3785.2, 1281, 1.5], [-3779, 1278, 1.5], [-3778.2, 1290, 1.5], [-3783.6, 1299, 1.5], [-3785.4, 1297, 1.5]], 14, dict(r=.9, trees=[[-3782, 1284], [-3781.8, 1292]]))], spare=3)
 
 
-# ---- the Glade's, off Ramsey Boulevard opposite St Kilda Street (Ash, 23 December 2026, with a satellite picture: "also add the carpark near the glade"). It isn't on
-# OpenStreetMap. Drawn from his picture, lined up on the mapped streets, the Soundshell's roof and the houses round it, so good to a metre or two. In off Ramsey Boulevard round
-# the point of a grass island: one arm runs east under the trees with bays both sides, the other south-west along the foreshore path, 9 bays by the way in and 9 more
-# further on, where it's bare earth and has no lines. No kerbs, as there. And the bays nose in straight off Ramsey Boulevard on the island's other side, in two lots with
-# the power pole's bit of grass between them.
-# g: along Ramsey Boulevard from St Kilda Street (north-east), and out from its middle line. e: along the east arm, and across it (north)
-g = lambda s, o: (round(-212.8 + .5832 * s + .8123 * o, 2), round(-110.8 - .8123 * s + .5832 * o, 2))
-e = lambda s, o: (round(-178 + .9743 * s - .2254 * o, 2), round(-127 - .2254 * s - .9743 * o, 2))
-lot("The Glade", [(*g(26.6, 4), 0, 1), (*g(37.6, 4), 0, 2), (*g(37, 10.5), 3, 2), (*e(1.2, 3.4), .8, 2), (*e(1.2, 9), .8, 2), (*e(44.4, 9), 2, 2), (*e(44.4, -8), 2, 2), (*e(32.6, -8), .8, 2), (*e(32.6, -2.8), 1.5, 2),
-    (*g(34.6, 23.8), 2.5, 2), (*g(25.2, 24), 1.5, 2), (*g(24.9, 32.7), .8, 2), (*g(.7, 32.7), .5, 2), (*g(-1.8, 31.6), .5, 2), (*g(-28.4, 29.8), 1, 2), (*g(-31, 27.8), 2, 2), (*g(-31, 18.8), 3, 2), (*g(-12, 20), 5, 2),
-    (*g(3, 21), 6, 2), (*g(14, 21.8), 6, 2), (*g(23.6, 20.2), 5, 2), (*g(28.4, 15.6), 4, 2), (*g(28.9, 10.6), 2.5, 2), (*g(26.9, 6.5), 1.5, 2)],
-    [row(e(1.5, 9), e(44.1, 9), e(20, 0), fill=.75), row(e(33, -8), e(44.1, -8), e(40, 0), fill=.75), row(g(24.7, 32.7), g(.9, 32.7), g(12, 25), fill=.75), row(g(-2.2, 31.57), g(-28, 29.83), g(-15, 22), 9, fill=.75, lines=False)],
-    # the trees round it: along the north of the east arm, between it and the path, by the way in, and the big ones on the grass towards the road
-    trees=[[*e(s, o), h] for s, o, h in ((4, 11.4, 5), (9.5, 12.4, 5.8), (15, 11.2, 4.8), (21, 12.8, 6), (27, 11.3, 5.2), (33.5, 12.2, 5.8), (39.5, 11.2, 5), (45, 12, 5.6), (47.4, 4.5, 5.4), (47.2, -2.2, 4.8), (8.5, -6, 4.6), (15, -6.8, 5.2), (21.5, -6, 4.8), (28, -6.8, 5.4))]
-        + [[*g(s, o), h] for s, o, h in ((44, 8.5, 5.2), (50, 12.5, 5.8), (-14, 12, 6), (-20.5, 9.5, 5.6), (-25, 14, 6), (-34, 23, 5))],
-    scrub=[[list(e(6, -6.2)), list(e(29.5, -6.4)), 2.6, 1.5]])
-lot("The Glade, Ramsey Boulevard north", [(*g(14.3, 4), 0, 1), (*g(22.9, 4), 0, 2), (*g(22.9, 10.4), .8, 2), (*g(14.3, 10.4), .8, 2)], [row(g(14.6, 10.4), g(22.6, 10.4), g(18, 0), 3, fill=.75)])
-lot("The Glade, Ramsey Boulevard south", [(*g(-.9, 4), 0, 1), (*g(10.3, 4), 0, 2), (*g(10.3, 10.4), .8, 2), (*g(-.9, 10.4), .8, 2)], [row(g(-.6, 10.4), g(10, 10.4), g(5, 0), 4, fill=.75)])
+# ---- the Glade's, off Ramsey Boulevard opposite St Kilda Street. It isn't on OpenStreetMap. It was drawn from Ash's satellite picture as asphalt with white lines (23 December 2026: "also add
+# the carpark near the glade"), but Rod's photos of 27 December show gravel, and people parked on the grass each side of it. So this is only the cars, about where they were; the gravel and the bush
+# round it are inverloch-ramsey-foreshore.mjs's.
+# g: along Ramsey Boulevard's edge from St Kilda Street (north-east), and out from it
+only = dict(tone="gravel", bare=True)
+g = lambda s, o: (round(-209.6 + .5643 * s + .8255 * o, 2), round(-107.3 - .8255 * s + .5643 * o, 2))
+lot("The Glade, by Ramsey Boulevard", [g(2.4, 5), g(27.6, 5), g(27.6, 10.8), g(2.4, 10.8)], [row(g(2.6, 10.6), g(27.4, 10.6), g(15, 0), 8, depth=5, off=.1, w=3.1, fill=.8, lines=False)], **only)
+# n: along the shared path from the trees by the way in (south-west), in line with the cars' noses, and back from them towards the gravel. There's a tree in the middle of the row
+n = lambda s, o: (round(-171.4 - .7146 * s - .6996 * o, 2), round(-110.8 + .6996 * s - .7146 * o, 2))
+lot("The Glade, along the path", [n(-1.6, -.2), n(17, -.2), n(17, 5.6), n(-1.6, 5.6)], [row(n(-1.4, 0), n(16.8, 0), n(8, 9), 6, depth=5, off=.1, w=3, fill=.85, lines=False)], **only)
+lot("The Glade, past the tree", [n(20, -.2), n(33.4, -.2), n(33.4, 5.6), n(20, 5.6)], [row(n(20.2, 0), n(33.2, 0), n(26, 9), 5, depth=5, off=.1, w=2.6, fill=.8, lines=False)], spare=26, **only)
+# (three more are at the end of these, so everybody else's cars stay where they were)
 
 
 # ---- the cars at the BP (24 December 2026, Rod's photos): two bays by the shop, one along the south kerb, and one each side of the middle pumps. Only the cars: the ground and its
 # yellow lines are inverloch-bp.mjs's. b: metres north along the front of the canopy, and back from it; i: along an island towards the shop from its front post, and to its north side
 b = lambda u, v: (round(-48.5 + .1414 * u - .98995 * v, 2), round(-587.4 - .98995 * u - .1414 * v, 2))
 i = lambda n, t, s: b((3.41, 10.43, 17.47)[n] + .287 * t + .958 * s, 2.88 + .958 * t - .287 * s)
-only = dict(tone="gravel", bare=True)
 lot("BP, by the shop", [b(15.15, 20.7), b(21, 20.7), b(21, 14.2), b(15.15, 14.2)], [row(b(15.4, 20.4), b(20.8, 20.4), b(18, 10), 2, w=2.7, fill=1, lines=False)], **only)
 lot("BP, south side", [b(-.95, -5.2), b(-.95, -11.9), b(2.3, -11.9), b(2.3, -5.2)], [row(b(-.8, -5.5), b(-.8, -11.7), b(5, -8), 1, off=.1, side=True, fill=1, lines=False)], **only)
 for n, t, k in ((0, 3.7, 1.95), (2, 3.3, -1.95)):
@@ -261,6 +251,22 @@ lot("Childcare, by the building", [c(12.3, -3.3), c(17.4, -3.3), c(17.4, -9.2), 
 # The way in from Cuttriss Street to the oval runs along its south side: inverloch-thompson-reserve.mjs lays the rest of that)
 lot("Thompson Reserve", [(888.9, -1150.3, .6, 1), (909.8, -1150.6, .6, 1), (910.4, -1129.9, 0, 1), (910.6, -1123.9, 0, 1), (888.7, -1123.3, 0, 1), (888.8, -1129.3, 0, 1)],
     [row((889, -1144.9), (888.9, -1129.3), (900, -1138), 6, depth=5.2, w=2.56, fill=.34), row((893.6, -1150.4), (903.7, -1150.5), (899, -1138), 4, depth=5.2, w=2.5, fill=.5), row((909.8, -1145.5), (910.2, -1130), (900, -1138), 6, depth=5.2, w=2.56, fill=.34)])
+
+# ---- three more of the Glade's
+# t: under the trees, along the gravel's north side towards Rainbow Park, and back from the noses into the grass
+t = lambda s, o: (round(-156.9 + .8622 * s - .5065 * o, 2), round(-133.5 - .5065 * s - .8622 * o, 2))
+lot("The Glade, under the trees", [t(-.2, -.2), t(17.2, -.2), t(17.2, 5.6), t(-.2, 5.6)], [row(t(0, 0), t(17, 0), t(8, 9), 6, depth=5, off=.1, w=2.8, fill=.7, lines=False)], **only)
+lot("The Glade, on the grass", [(-167.9, -136.9), (-174.6, -140), (-176.8, -135.2), (-170.1, -132.1)], [row((-168.1, -136.9), (-174.3, -139.8), (-172, -130), 2, depth=5, off=.1, w=3.2, fill=1, lines=False)], **only)
+lot("The Glade, by Rainbow Park", [(-138.7, -129.3), (-129.2, -135.7), (-132.5, -140.6), (-142, -134.2)], [row((-138.5, -129.5), (-129.5, -135.6), (-137, -138), 4, depth=5, off=.1, w=2.7, fill=.75, lines=False)], **only)
+
+# ---- the foreshore by the Angling Club (way 186249850). It was here as asphalt with white lines and a garden in the middle. Rod's photos of 27 December 2026 show gravel, with people parked on the grass at its
+# edge: so only the cars, about where they were. The gravel, the posts and the rest are inverloch-angling-shore.mjs's.
+# a: along the posts by the path from the club's end, and back from the noses; e: down the old fence from the street, and back from it
+a = lambda s, o: (round(1030.2 + .966 * s + .2584 * o, 2), round(-261.2 + .2584 * s - .966 * o, 2))
+e = lambda s, o: (round(1065.6 - .0866 * s - .9962 * o, 2), round(-289.5 + .9962 * s - .0866 * o, 2))
+lot("Angling Club, by the path", [a(-.2, -.2), a(24, -.2), a(24, 5.6), a(-.2, 5.6)], [row(a(0, 0), a(23.8, 0), a(12, 9), 8, depth=5, off=.1, w=2.9, fill=.85, lines=False)], **only)
+lot("Angling Club, by the fence", [e(-.2, -.2), e(23.6, -.2), e(23.6, 5.6), e(-.2, 5.6)], [row(e(0, 0), e(23.4, 0), e(12, 9), 7, depth=5, off=.1, w=3.2, fill=.45, lines=False)], **only)
+lot("Angling Club, under the trees", [(1027.6, -291), (1037.4, -291), (1037.4, -285.2), (1027.6, -285.2)], [row((1027.8, -290.8), (1037.2, -290.8), (1032, -280), 3, depth=5, off=.1, w=3.1, fill=.9, lines=False)], **only)
 
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
 LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")

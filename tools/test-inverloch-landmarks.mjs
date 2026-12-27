@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fights } from "./flicker/planes.mjs";
-import { KETCH, aboard, ROCKET, ROCKET_DEEP } from "../town3d/inverloch-ripple.mjs?v=1";
+import { KETCH, aboard, ROCKET, ROCKET_DEEP } from "../town3d/inverloch-ripple.mjs?v=2";
 const read = n => readFileSync(new URL("../" + n, import.meta.url), "utf8"), app = read("app.html"), src = read("town3d/inverloch-landmarks.mjs");
 class El { constructor(tag) { this.tag = tag; this.kids = []; this.hidden = false; this.attrs = {}; this._t = ""; } append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute(k, v) { this.attrs[k] = v; } addEventListener() {} remove() { this.gone = true; } blur() {}
   getContext() { return new Proxy({}, { get: () => () => {}, set: () => true }); } set textContent(t) { this._t = t; } get textContent() { return this._t + this.kids.map(k => k.textContent).join(" "); } all(tag) { return this.kids.flatMap(k => [...(k.tag === tag ? [k] : []), ...k.all(tag)]); } }

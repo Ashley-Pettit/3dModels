@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FRONTS, BAKERY, YARD, ENTRY, BACK, DEPTH, BODIES, THINGS, gone, noPeople, lineOf } from "../town3d/inverloch-williams.mjs";
+import { FRONTS, BAKERY, YARD, ENTRY, BACK, DEPTH, BODIES, THINGS, NEST, gone, noPeople, lineOf, installWilliams } from "../town3d/inverloch-williams.mjs";
 import { SHOPS } from "../town3d/inverloch-shops.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), will = read("town3d/inverloch-williams.mjs"), town = JSON.parse(read("town3d/town.json"));
@@ -46,4 +46,22 @@ test("a shop you can tap has its front where it's drawn", () => {
 test("the app loads it, and has the older ones to fall back on", () => {
   assert.match(app, /inverloch-williams\.mjs\?v=\d+/); assert.match(app, /for \(const own of \[roomsAsset, denAsset(, \w+)*, willAsset(, \w+)*\]\)/); assert.match(app, /!willAsset\) invWilliamsRetailDeck/); assert.match(app, /!willAsset\) invWilliamsHighShops/); assert.match(app, /invWilliamsSouthHigh\(T, m, BS\.B\.THREE, !!willAsset\)/);
   assert.match(app, /globalThis\.anOwnWilliams = !!willAsset/);
+});
+
+// Rod, 27 December 2026: "Building is a rectangle. The front face is at right angles to the side walls, not at an angle as currently modelled"
+test("The Nest's front is square to its sides, with room to walk past it", async () => {
+  const lane = await import("../town3d/inverloch-lane.mjs"), [a, b] = FRONTS.nest, u = lineOf("nest").u; assert.deepEqual(lane.NEST, FRONTS.nest, "the lane's file draws the side walls, to the same corners");
+  for (const [p, q] of [[a, lane.REAR[1]], [b, lane.REAR[0]]]) { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), off = Math.abs(((q[0] - p[0]) * u[0] + (q[1] - p[1]) * u[1]) / l); assert.ok(off < .02, `${(Math.asin(off) * 57.3).toFixed(1)} degrees out of square`); }
+  // the kerb, from app.html, and what stands between it and the wall
+  const [A, C] = app.match(/const A=\[([-\d.,]+)\], C=\[([-\d.,]+)\], N=mix/).slice(1).map(q => q.split(",").map(Number)), l = Math.hypot(C[0] - A[0], C[1] - A[1]), q = lineOf("nest");
+  const kerb = u => { const [x, z] = q.at(u, 0), t = ((x - A[0]) * (C[0] - A[0]) + (z - A[1]) * (C[1] - A[1])) / l / l; return Math.hypot(x - A[0] - (C[0] - A[0]) * t, z - A[1] - (C[1] - A[1]) * t); }; for (let u = 0; u <= q.L; u += .5) assert.ok(kerb(u) > 2.1, `${kerb(u).toFixed(2)} m of footpath, ${u} m along`);
+  assert.ok(NEST.every(([, o]) => o <= 0) && NEST[0][0] === 0 && NEST.at(-1)[0] === 12.9); const at = n => { const s = SHOPS.find(s => s.n === n); return q.from((s.f[0] + s.f[2]) / 2, (s.f[1] + s.f[3]) / 2)[0]; }; assert.ok(at("Sunni Rae") > 9 && at("The Oak Clinic") < at("Bass Coast Therapy") && at("Bass Coast Therapy") < 8, "her shop's the right-hand one, and the offices' doors are in the middle");
+});
+
+test("nothing in The Nest's front shares a plane with anything else, and its floor holds you up", async () => {
+  const { THREE, LANDS } = await import("./inverloch/places-stub.mjs"), { fights } = await import("./flicker/planes.mjs"); THREE.Matrix4 ??= class { constructor() { this.elements = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; } };
+  for (const small of [false, true]) { let parts; const T = {}, land = LANDS[small ? "Medium" : "High"], q = lineOf("nest"), was = globalThis.anOwnInlet; globalThis.anOwnInlet = true;
+    try { installWilliams(THREE, T, { groundAt: land, addParts: p => (parts = p, {}) }, { grid: { polygon() {}, post() {} }, windows: null, small }); } finally { globalThis.anOwnInlet = was; }
+    assert.deepEqual(fights(parts).filter(f => { const [u, o] = q.from(f.at[0], f.at[2]); return u > -.5 && u < q.L + .5 && o > -4 && o < 3; }), []);
+    const stand = (u, o) => { const [x, z] = q.at(u, o), g = land(x, z); return T.pads.reduce((h, p) => p.surfaceAt(x, z, h), g); }, floor = stand(6.4, -.6); assert.ok(floor - land(...q.at(6.4, -.6)) > .1); for (const u of [4.4, 8.4]) assert.ok(Math.abs(stand(u, -.8) - floor) < .001, "level right across"); assert.ok(stand(1.4, -.6) < floor && stand(6.4, .5) < floor); }
 });

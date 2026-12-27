@@ -33,7 +33,7 @@ export function footy() {
   const P = []; for (const team of [0, 1]) SPOTS.forEach(([a, b], i) => { const s = team ? -1 : 1; P.push(player(team, a * s + (team ? 1.3 : -1.3), b * s, { base: [a * s, b * s], mid: i > 7 && i < 12, n: i })); });
   const ball = { a: 0, b: 0, y: .12, by: null, t: 0, wait: 1.5, spin: 0 }, G = { P, ball, goals: 0 }; let run = 0, mark = null, dead = 0;
   const kick = p => { const s = p.team ? -1 : 1, left = Math.hypot(OVAL.a * s - p.a, p.b); p.kick = .45; ball.a = p.a; ball.b = p.b; ball.y = .5; ball.last = p;
-    if (left < 45) { fly(ball, { a: (OVAL.a + 7) * s, b: (Math.random() - .5) * 7 }, 4, .5 + left / 17, 5); mark = null; dead = 1; return; }
+    if (left < 45) { const b = (Math.random() - .5) * 7; fly(ball, { a: (OVAL.a + (s > 0 ? 3.6 - .2 * b - Math.abs(b) * .08 : 5.25 - Math.abs(b) * .13)) * s, b }, 4, .5 + left / 17, 5); mark = null; dead = 1; return; }  // (as far as the net behind the goals: inverloch-oval.mjs)
     const on = P.filter(q => q.team === p.team && q !== p && (q.a - p.a) * s > 8 && Math.hypot(q.a - p.a, q.b - p.b) < 46); mark = on.length ? on[Math.floor(Math.random() * on.length)] : nearest(P, p, q => q.team === p.team && q !== p);
     const d = Math.hypot(mark.a - p.a, mark.b - p.b); fly(ball, inside(mark.a + clamp(mark.va, -3, 3), mark.b + clamp(mark.vb, -3, 3)), 2, .5 + d / 17, 2 + d / 7); };
   // (never to come down over the line, where nobody would get to it)
@@ -125,7 +125,7 @@ export function installPlayers(T, m) {
   const lifeOf = scene => scene.children.find(g => g.name === "life")?.userData.life;
   // whoever the town stood on the oval goes out to the boundary to watch, and a few to the side of the court
   const watch = life => { const w = life.walkers; if (!w) return 0; const who = []; for (let i = 0; i < w.n; i++) { if (w.deck[i] || w.scale[i] < .1) continue; const [a, b] = oval.in(w.home[i * 3], w.home[i * 3 + 2]), [u, v] = court.in(w.home[i * 3], w.home[i * 3 + 2]); if (Math.hypot(a / (OVAL.a + 1.5), b / (OVAL.b + 1.5)) < 1 || Math.abs(u) < 10 && Math.abs(v) < 17) who.push(i); }
-    who.forEach((i, k) => { let x, z, h; const spot = WATCH[k % WATCH.length], more = Math.floor(k / WATCH.length) * 1.1; if (spot.length === 1) { const t = spot[0] + more / 60, a = Math.cos(t) * (OVAL.a + 4), b = Math.sin(t) * (OVAL.b + 4); [x, z] = oval.out(a, b); h = oval.turn(-a, -b); } else { [x, z] = court.out(spot[0], spot[1] + more); h = court.turn(1, 0); }
+    who.forEach((i, k) => { let x, z, h; const spot = WATCH[k % WATCH.length], more = Math.floor(k / WATCH.length) * 1.1; if (spot.length !== 2) { const t = spot[0] + more / 60, off = spot[2] ?? 4, a = Math.cos(t) * (OVAL.a + off), b = Math.sin(t) * (OVAL.b + off); [x, z] = oval.out(a, b); h = oval.turn(-a, -b); } else { [x, z] = court.out(spot[0], spot[1] + more); h = court.turn(1, 0); }
       const y = foot(x, z), s = w.scale[i]; w.home[i * 3] = x; w.home[i * 3 + 1] = y; w.home[i * 3 + 2] = z; w.len[i] = 0; (w.lie ??= [])[i] = new Float32Array(25).fill(y); w.street[i] = false;
       for (const q of [w.bodies, w.heads]) { put(q.instanceMatrix.array, i, h, 0, s, s, s, x, y, z); q.instanceMatrix.needsUpdate = true; } K.m.fromArray(w.bodies.instanceMatrix.array, i * 16); life.anLimbs?.(i, K.m, 0); }); return who.length; };
   const ground = (x, z) => { const g = model.groundAt(x, z), r = model.roadSurfaceAt?.(x, z); return r > g ? r : g; };
@@ -170,5 +170,5 @@ export function installPlayers(T, m) {
       if (near) { F.step(step); N.step(step); const [u, v] = court.in(c.x, c.z); draw(Math.hypot(u, v) < READ); } if (K.board && Math.hypot(c.x - MID[0], c.z - MID[1]) < KID_NEAR) roll(step); if (scouts?.near(c)) scouts.draw(c, step); } };
   return P; }
 const WHITE1 = 0xffffff;
-// round the boundary (the angle round it, from its east end), and beside the court (across it, along it)
-export const WATCH = [[1.35], [1.43], [1.52], [1.72], [1.95], [.62], [.7], [2.45], [-17.4 + 8.9, -4], [-17.4 + 8.9, -2.8], [-17.4 + 8.9, 3.6], [-1.2], [-1.28], [-2.1]];
+// round the boundary (the angle round it, from its east end, and how far out where the fence is further than 4 m: they stand behind it), and beside the court (across it, along it)
+export const WATCH = [[1.35], [1.43], [1.52], [1.72], [1.95], [.62], [.7], [2.17], [-17.4 + 8.9, -4], [-17.4 + 8.9, -2.8], [-17.4 + 8.9, 3.6], [-1.4, 0, 9.1], [-1.46, 0, 8.9], [-2.1, 0, 6.6]];

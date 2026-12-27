@@ -9,6 +9,8 @@ It goes in after bare_model.py. It stops, changing nothing, unless it finds each
 - The bin. It was a square green box with a coloured top. It tapers now, with a lid that's its colour all round and hangs over a little, and a pair of wheels at the back: 28 triangles, where it was 10.
 - Bin night. Each set of bins in yards.bin has its day and, if it goes out, a second row with its place at the kerb (bin_night.py). As a yard is drawn the model asks globalThis.anBinNight(day) which of the
   three are out: [red, yellow, green], or null for none. The ones that are out are drawn at the kerb and not beside the house. With no anBinNight (the test copy in beta/) they all stay in.
+- The lid. A 2 from anBinNight is a bin that's been emptied: its lid hangs down the back. The shape is the app's (draw in town3d/inverloch-bins.mjs, the same for Inverloch's), which the model asks for as
+  globalThis.anBinDraw. Without it, as in beta/, it draws its own, shut.
 """
 import sys
 from pathlib import Path
@@ -16,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "town3d/moorooka/moorooka-model.js"
 MARK = "/*anBinNight1*/"
+MARK2 = "/*anBinLid1*/"
 SWAPS = [
     # one bin, x along the row: its back, with the wheels, is +z
     ("class hv{constructor(", MARK +
@@ -29,10 +32,17 @@ SWAPS = [
 ]
 
 
+# the lid (27 December 2026), on top of those
+LIDS = [
+    ("function anBin(t,x,k){const P=", "function anBin(t,x,k,o){" + MARK2 + "if(globalThis.anBinDraw)return globalThis.anBinDraw(t,x,k,{body:Rl,hex:$,back:o>1});const P="),
+    ("L.forEach((j,k)=>anBin(s,(k-(L.length-1)/2)*.9,anLid[j]));break}", "L.forEach((j,k)=>anBin(s,(k-(L.length-1)/2)*.9,anLid[j],O[j]));break}"),
+]
+
+
 def patched(s):
-    if MARK in s:
+    if MARK in s and MARK2 in s:
         sys.exit("the model has it already")
-    for a, b in SWAPS:
+    for a, b in (() if MARK in s else tuple(SWAPS)) + tuple(LIDS):
         if s.count(a) != 1:
             sys.exit(f"{s.count(a)} matches, not 1: {a[:110]!r}. Nothing's been changed")
         s = s.replace(a, b)
@@ -42,8 +52,11 @@ def patched(s):
 def main():
     s = MODEL.read_text(encoding="utf-8")
     if "--check" in sys.argv:
-        ok = MARK in s and all(s.count(b) == 1 for _, b in SWAPS)
-        print("the bins go out on bin night" if ok else "the model doesn't have it, or not all of it")
+        want = [b for _, b in SWAPS]
+        for a, b in LIDS:
+            want = [w.replace(a, b) for w in want]
+        ok = MARK in s and MARK2 in s and all(s.count(w) == 1 for w in want)
+        print("the bins go out for bin day, and their lids go back" if ok else "the model doesn't have it, or not all of it")
         sys.exit(0 if ok else 1)
     MODEL.write_text(patched(s), encoding="utf-8")
     print("patched: raise moorooka-model.js's ?v= in app.html and beta/app.html")

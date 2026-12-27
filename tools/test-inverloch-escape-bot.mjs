@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOT, clearWay, mem, newBot, search } from "../town3d/escape-bot.mjs";
+import { BOT, COP, JET, PLAIN, clearWay, mem, newBot, search } from "../town3d/escape-bot.mjs";
 import { RULES, gap, newGame, riding } from "../town3d/escape-artist.mjs";
 
 const read = p => readFileSync(new URL(p, import.meta.url), "utf8"), app = read("../app.html"), src = read("../town3d/escape-bot.mjs"), tag = read("../town3d/escape-artist.mjs");
@@ -26,7 +26,11 @@ test("a way that's longer than it looks at in one go still heads the right way",
 test("it walks round a building to get to you, never through it, and as fast as its handicap lets it", () => {
   for (const k of [1, 0.9, 0.6]) { const W = town(walls), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, k, rnd: dice(3) }), you = { k: "walk", x: 0, y: 0, z: 12 }; let top = 0, was = null;
     const s = go(W, B, 40, () => ({ after: { a: you } }), (s, B) => { assert.ok(W.open(B.x, B.z, 0.38), `${B.x}, ${B.z}`); if (was) top = Math.max(top, Math.hypot(B.x - was.x, B.z - was.z) * 30); was = { x: B.x, z: B.z }; return gap(B, { ...you, h: 0 }) <= RULES.reach; });
-    assert.ok(s != null, `never got there at ${k}`); assert.ok(s < 9 / k + 3, `${s} s at ${k}`); assert.ok(top <= BOT.run * k + 0.05, `${top} m/s`); assert.ok(top > BOT.run * k * 0.95); } });
+    assert.ok(s != null, `never got there at ${k}`); assert.ok(s < 9 / k + 3, `${s} s at ${k}`); assert.ok(top <= BOT.run * k * 1.25 + 0.05, `${top} m/s`); assert.ok(top > BOT.run * k * 1.25 * 0.95); } });
+
+test("the police bots do everything a quarter quicker, and half as quick again when they're more than 100 m off. The escape artist's only ever a quarter", () => { assert.deepEqual(BOT.quick, [1.25, 1.5]); assert.equal(BOT.far, 100);
+  const pace = (d, cop, seat = false) => { const W = town(), B = newBot({ W, at: { x: 0, z: -250, h: 0 }, own: "car~1", cop, seat, rnd: dice(3) }), you = { k: seat ? "car" : "walk", x: 0, y: 0, z: 0, h: 0 }; let was = null, top = 0; go(W, B, seat ? 6 : 2.5, () => { you.z = B.z + d; return cop ? { after: { a: you }, cop: true, ride: seat } : { from: { a: { ...you, z: B.z - d } }, cop: false }; }, (s, B) => { if (was != null) top = Math.max(top, Math.hypot(B.x - was[0], B.z - was[1]) * 30); was = [B.x, B.z]; return B.z > 180; }); return top; };
+  const near = (a, b, e) => assert.ok(Math.abs(a - b) <= e, `${a} is about ${b}`); near(pace(60, true), BOT.run * 1.25, 0.3); near(pace(130, true), BOT.run * 1.5, 0.3); near(pace(30, false), BOT.run * BOT.flee * 1.25, 0.3); const slow = pace(60, true, true), quick = pace(130, true, true); assert.ok(quick > slow * 1.15 && slow > 25, `${slow} and ${quick}`); });
 
 test("standing with your back to a wall doesn't save you, or in a corner, or behind a pole", () => {
   for (const [x, z] of [[0, 3.55], [-18.5, 5.5], [18.4, 24.6], [30.6, 0]]) { const W = town([...walls, [31, -0.2, 31.4, 0.2]]), B = newBot({ W, at: { x: -5, z: -30, h: 0 }, k: 0.9, rnd: dice(5) }); assert.ok(go(W, B, 30, () => ({ after: { a: { k: "walk", x, y: 0, z } } }), (s, B) => gap(B, { k: "walk", x, y: 0, z, h: 0 }) <= RULES.reach) != null, `${x}, ${z}`); } });
@@ -34,7 +38,7 @@ test("standing with your back to a wall doesn't save you, or in a corner, or beh
 test("running away: someone slower never gets it, someone quicker does, and it stays about where it started", () => {
   const chase = (speed, seed) => { const W = town([[-60, -60, -40, -30], [30, 20, 55, 30], [-10, 60, 10, 90]]), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, k: 0.9, rnd: dice(seed) }), P = { k: "walk", x: 0, y: 0, z: -40, h: 0 }; let out = 0;
     const s = go(W, B, 120, () => ({ from: { a: P } }), (s, B) => { const d = Math.hypot(B.x - P.x, B.z - P.z) || 1, ox = P.x, oz = P.z; P.x += (B.x - P.x) / d * speed / 30; P.z += (B.z - P.z) / d * speed / 30; W.slide(P, ox, oz); out = Math.max(out, Math.hypot(B.x, B.z)); return gap(B, P) <= RULES.reach; }); return { s, out }; };
-  for (let seed = 1; seed <= 6; seed++) { const slow = chase(6, seed), quick = chase(11, seed); assert.equal(slow.s, null, `caught at ${slow.s} by a walker, seed ${seed}`); assert.ok(slow.out < 230, `${slow.out} m off`); assert.ok(quick.s > 6 && quick.s < 110, `a runner took ${quick.s}, seed ${seed}`); } });
+  for (let seed = 1; seed <= 6; seed++) { const slow = chase(6, seed), quick = chase(14.5, seed); assert.equal(slow.s, null, `caught at ${slow.s} by a walker, seed ${seed}`); assert.ok(slow.out < 230, `${slow.out} m off`); assert.ok(quick.s > 6 && quick.s < 110, `a runner took ${quick.s}, seed ${seed}`); } });
 
 test("held still, it's still, and off again the moment it's let go", () => { const W = town(), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, rnd: dice(1) }), you = { k: "walk", x: 0, y: 0, z: 40 };
   go(W, B, 1, () => ({ after: { a: you } })); const a = [B.x, B.z]; for (let i = 0; i < 60; i++) B.step(1 / 30, 3000 + i * 33, { still: true, hit: true, after: { a: you } }); assert.deepEqual([B.x, B.z], a); for (let i = 0; i < 15; i++) B.step(1 / 30, 5000 + i * 33, { after: { a: you } }); assert.ok(Math.hypot(B.x - a[0], B.z - a[1]) > 2); });
@@ -42,7 +46,7 @@ test("held still, it's still, and off again the moment it's let go", () => { con
 test("you get in something, so it takes the nearest car, and comes after you in it; you get out, so it does", () => {
   const W = town([], [{ x: 20, z: 10, h: 0 }, { x: -60, z: 0, h: 0 }]), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, k: 0.9, car: "car~mu", rnd: dice(2) }), you = { k: "van", x: 0, y: 0, z: 200 }; let took = null, top = 0;
   go(W, B, 25, s => ({ after: { a: you }, ride: true }), (s, B) => { if (riding(B.k) && took == null) { took = s; assert.ok(Math.hypot(B.x - 20, B.z - 10) < 0.5); W.cars[0].taken = true; } top = Math.max(top, B.v); return gap(B, { ...you, h: 0 }) <= RULES.reach; });
-  assert.ok(took > 1.5 && took < 5, `in at ${took}`); assert.ok(top > 20 && top <= BOT.top * 0.9 + 0.1, `${top} m/s`); assert.ok(gap(B, { ...you, h: 0 }) <= RULES.reach, "it rams you");
+  assert.ok(took > 1.5 && took < 5, `in at ${took}`); assert.ok(top > 20 && top <= BOT.top * 0.9 + 0.1 /* (by its own clock) */, `${top} m/s`); assert.ok(gap(B, { ...you, h: 0 }) <= RULES.reach, "it rams you");
   const s = go(W, B, 12, () => ({ from: { a: { ...you, k: "walk" } }, ride: false }), (s, B) => !riding(B.k)); assert.ok(s != null && s < 8, `out at ${s}`); assert.equal(B.k, "walk"); });
 
 test("you're sat still in a car right by it: it just touches you", () => { const W = town([], [{ x: -40, z: 0, h: 0 }]), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, rnd: dice(6) }), you = { k: "car", x: 0, y: 0, z: 12, h: 0 }; assert.ok(go(W, B, 3, () => ({ after: { a: you }, ride: true }), (s, B) => gap(B, you) <= RULES.reach) != null); assert.equal(B.k, "walk"); });
@@ -63,7 +67,7 @@ test("in its car it goes round buildings, not through them, and gets away from s
   const P = { k: "car", x: B.x, y: 0, z: B.z + 30, h: 0 }; const got = go(W, B, 60, () => ({ from: { a: P }, ride: true }), (s, B) => { const d = Math.hypot(B.x - P.x, B.z - P.z) || 1, v = 12 / 30; P.x += (B.x - P.x) / d * v; P.z += (B.z - P.z) / d * v; assert.ok(Math.hypot(B.x, B.z) < 420); return false; }); assert.equal(got, null); });
 
 // a whole game: you (a person of sorts: runs at it with a thumb that's a bit slow to turn, or runs about, a new way every second or three) and n bots, each with its own copy of the game, words a frame late, as escape-artist.mjs plays them
-function whole({ n = 1, seed = 1, speed = 11, first = 0, hc = 2, W = town([[-60, -60, -40, -30], [30, 20, 55, 30], [-10, 60, 10, 90]]) }) { let t = 0; const rnd = dice(seed), ids = ["me", ...Array.from({ length: n }, (_, i) => `me*${i + 1}`)], hcs = ids.map((_, i) => i ? hc : 0), P = { k: "walk", x: 0, y: 0, z: 0, h: 0 }, bots = new Map(), G = {}, log = []; let post = [], turn = 0;
+function whole({ n = 1, seed = 1, speed = 14.5, first = 0, hc = 2, W = town([[-60, -60, -40, -30], [30, 20, 55, 30], [-10, 60, 10, 90]]) }) { let t = 0; const rnd = dice(seed), ids = ["me", ...Array.from({ length: n }, (_, i) => `me*${i + 1}`)], hcs = ids.map((_, i) => i ? hc : 0), P = { k: "walk", x: 0, y: 0, z: 0, h: 0 }, bots = new Map(), G = {}, log = []; let post = [], turn = 0;
   const body = (me, id) => id === "me" ? P : bots.get(id), say = me => d => { for (const id of ids) if (id !== me) post.push([id, d, me]); }, t0 = 7000;
   for (const id of ids) { if (id !== "me") bots.set(id, newBot({ W, at: { x: ids.indexOf(id) * 3, z: 9, h: 0 }, k: 1 - RULES.step * hc, rnd: dice(seed * 31 + ids.indexOf(id)) })); G[id] = newGame({ id: "g", me: id, ids, hc: hcs, first: ids[first], t0, send: say(id), now: () => t, here: () => true, body: q => body(id, q), on: Object.fromEntries(["mine", "lost", "time", "over"].map(k => [k, (...a) => log.push({ s: (t - t0) / 1000, id, k, a })])) }); }
   for (; G.me.state !== "done" && t < 330000; t += 33) { const L = post; post = []; for (const [to, d, from] of L) G[to].got(d, from);
@@ -75,7 +79,7 @@ function whole({ n = 1, seed = 1, speed = 11, first = 0, hc = 2, W = town([[-60,
   return { G, log, ids, bots }; }
 
 test("a whole game against it: it catches you and you catch it, and both of you end on the same list", () => { let gots = 0, losts = 0;
-  for (let seed = 1; seed <= 6; seed++) { const { G, log } = whole({ seed, first: seed % 2 }); assert.equal(G.me.state, "done"); assert.ok(!G.me.alone); assert.deepEqual(G.me.chain, G["me*1"].chain); assert.ok(Math.abs(G.me.table().reduce((n, r) => n + r.secs, 0) - RULES.secs) < 1e-6);
+  for (let seed = 1; seed <= 6; seed++) { const { G, log } = whole({ seed, first: seed % 2 }); assert.equal(G.me.state, "done"); assert.ok(!G.me.alone); assert.deepEqual(G.me.chain, G["me*1"].chain); assert.ok(Math.abs(G.me.table().reduce((n, r) => n + r.secs, 0) + Math.min(RULES.free, G.me.chain[1]?.t ?? G.me.end) - G.me.end) < 1e-6);
     for (let i = 1; i < G.me.chain.length; i++) assert.ok(G.me.chain[i].t >= G.me.chain[i - 1].t + RULES.grace - 0.01); gots += log.filter(e => e.k === "mine" && e.id === "me").length; losts += log.filter(e => e.k === "lost" && e.id === "me").length; assert.ok(!G.me.chain.some(c => c.left), "nobody's given up on"); }
   assert.ok(gots >= 12, `you caught it ${gots} times in six games`); assert.ok(losts >= 12, `it caught you ${losts} times in six games`); });
 
@@ -83,7 +87,7 @@ test("three of them at once: still one escape artist, and one list", () => { con
 
 test("nobody's caught before the five seconds are up, bot or not", () => { for (let seed = 1; seed <= 4; seed++) { const { G } = whole({ seed, first: seed % 2 }); assert.ok(G.me.chain[1].t >= RULES.head, `${G.me.chain[1].t}`); } });
 
-test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=1"')); });
+test("in the town: put in with the players, but not one to invite, count, or slip a potion", () => { for (const want of ['new URL("escape-artist.mjs?v=', "P.put = (id, name, v, at) =>", "if (!s || q.bot ||", "if (!q.b || q.bot) continue;", "q.b && !q.bot)", "if (q.bot) n--;"]) assert.ok(app.includes(want), want); assert.ok(tag.includes('from "./escape-bot.mjs?v=3"')); });
 
 test("in the town: nobody to chat to, so Chat and Emote don't come and go under your thumb as it runs about", () => {
   for (const want of ["const nFolk = folk();", "const can = !!T.walk && !T.car?.in && (nFolk > 0 || isAsh());", "let near = ride && (nFolk > 0 || isAsh());", "if (!near && can && nFolk) for (const q of peers.values())", "if (s2 && !q.bot && Math.hypot("]) assert.ok(app.includes(want), want);
@@ -93,5 +97,45 @@ test("in the town: no getting in with one, by the Drive button or by tapping its
   for (const want of ["bot: !!q.bot,", "mates = alone ? [] : (T.peers?.list?.() || []).filter(q => !q.bot);", "for (const q of T.tag?.active?.() ? [] : T.peers?.list?.() || []) if (!q.bot && RIDE_REACH[q.k]"]) assert.ok(app.includes(want), want); });
 
 test("in the town: twelve others in town already, and a bot's still there to be seen", () => { assert.ok(app.includes('if (peers.size >= (String(id).includes("*") ? 16 : 12)) return;')); assert.ok(tag.includes("`${me()}*${i + 1}`")); });
+
+// ---- the police
+// (room on a road behind them, and beside it: the made-up town's all road)
+const roads = W => Object.assign(W, { near: (x, z, u, w) => { const a = Math.hypot(u, w) > 2 ? Math.atan2(-u, -w) : 1; for (const da of [0, 0.5, -0.5, 1, -1, 2, -2, 3]) { const px = x + Math.sin(a + da) * 80, pz = z + Math.cos(a + da) * 80; if (W.open(px, pz, 2)) return { x: px, z: pz, h: a + da + Math.PI }; } return null; }, beside: (x, z) => W.open(x + 5, z, 2) ? { x: x + 5, z, h: 0 } : null });
+const cop = (W, at, more = {}) => newBot({ W, at: { h: 0, ...at }, k: 0.9, own: "car~12f5d8ag", seat: true, rnd: dice(4), ...more }), GRACE = RULES.reach;
+
+test("the police start in their cars, lights going, and run down someone on foot in the open", () => { const W = roads(town()), B = cop(W, { x: 0, z: -120 }), you = { k: "walk", x: 0, y: 0, z: 0, h: 0 }; assert.equal(B.k, COP); assert.equal(B.mode, "car");
+  const s = go(W, B, 30, () => ({ after: { a: you }, cop: true }), (s, B) => { assert.equal(B.k, COP); return gap(B, you) <= GRACE; }); assert.ok(s != null && s < 12, `${s}`); });
+
+test("someone on foot over a fence: it gets out after them, its car's left where it stopped, and it goes back for it when they're away", () => { const W = roads(town([[-14, -14, 14, -13.8], [-14, 13.8, 14, 14], [-14, -14, -13.8, 14], [13.8, -14, 14, -1], [13.8, 0.4, 14, 14]])), B = cop(W, { x: 0, z: -90 }), you = { k: "walk", x: 0, y: 0, z: 0, h: 0 }; let out = null, lot = null;  // (the gap in the fence is 1.4 m: room for a person, not for a car)
+  assert.ok(go(W, B, 40, () => ({ after: { a: you }, cop: true }), (s, B) => { if (out == null && !riding(B.k)) { out = s; lot = B.lot; } return gap(B, you) <= GRACE; }) != null, "it gets you"); assert.ok(out != null); assert.ok(lot && Math.hypot(lot.x, lot.z) < 45);
+  Object.assign(you, { x: 0, z: 120 }); assert.ok(go(W, B, 20, () => ({ after: { a: you }, cop: true }), (s, B) => B.k === COP) != null, "back in its car"); assert.equal(B.lot, null); });
+
+test("left more than 200 m behind, it's brought back within 100 m, in its car, and never right on top of you", () => {
+  for (const [k, from, u] of [["walk", { x: -250, z: -250 }, 0], ["car", { x: -250, z: 0 }, 30]]) { const W = roads(town()), B = cop(W, from), you = { k, x: 40, y: 0, z: 40, h: 0 }; let back = null, was = 0; go(W, B, 0.2, () => ({ after: { a: { ...you, x: from.x + 150, z: from.z } }, cop: true }));  // (it's been near them)
+    go(W, B, 8, () => ({ after: { a: you }, cop: true, ride: k === "car" }), (s, B) => { you.x += u / 30; const d = Math.hypot(B.x - you.x, B.z - you.z); if (was - d > 40) back ??= { s, d }; was = d; return !!back; }); assert.ok(back, `${k}: never brought back`); assert.ok(back.s > 0.5 && back.s < 1.6, `${back.s} s`); assert.ok(back.d <= 100 && back.d > 55, `${back.d} m`); assert.equal(B.k, COP); assert.ok(B.v > 5); }
+  { const W = roads(town()), B = cop(W, { x: -250, z: 40 }), you = { k: "walk", x: 40, y: 0, z: 40, h: 0 }; let was = { x: B.x, z: B.z }, moved = null; go(W, B, 20, () => { you.x = B.x + (B.x > 0 ? -280 : 280); you.z = 40; return { after: { a: you }, cop: true }; }, (s, B) => { if (moved == null && Math.hypot(B.x - was.x, B.z - was.z) > 15) moved = s; was = { x: B.x, z: B.z }; return moved != null; }); assert.ok(moved > BOT.give && moved < BOT.give + 1.6, `at the start it has ${BOT.give} s to get there by itself: ${moved}`); }
+  const W = roads(town()), B = cop(W, { x: 0, z: -190 }), you = { k: "walk", x: 0, y: 0, z: 0, h: 0 }; let far = 0, was = { x: B.x, z: B.z }; go(W, B, 4, () => ({ after: { a: you }, cop: true }), (s, B) => { far = Math.max(far, Math.hypot(B.x - was.x, B.z - was.z)); was = { x: B.x, z: B.z }; return false; }); assert.ok(far < 3, "190 m isn't left behind");
+  const R = newBot({ W, at: { x: -200, z: 0, h: 0 }, own: "car~1", rnd: dice(2) }), Q = { x: R.x, z: R.z }; go(W, R, 2, () => ({ from: { a: { k: "walk", x: 200, y: 0, z: 0 } }, cop: false })); assert.ok(Math.hypot(R.x - Q.x, R.z - Q.z) < 40, "the escape artist getting away isn't brought back"); });
+
+test("they take off, and so does it a few seconds later, behind them and not on top of them. It can catch a helicopter that's hovering, and one going slower than it", () => {
+  for (const [v, y] of [[0, 40], [0, 9], [30, 60]]) { const W = roads(town()), B = cop(W, { x: 0, z: -100 }), you = { k: "heli", x: 0, y, z: 0, h: 0, up: true }; let up = null, d0 = 0;
+    const s = go(W, B, 60, () => ({ after: { a: you }, cop: true, ride: true }), (s, B) => { you.z += v / 30; if (you.z > 200) you.z -= 400; if (B.mode === "air" && up == null) { up = s; d0 = Math.hypot(B.x - you.x, B.z - you.z); assert.equal(B.k, JET); assert.ok(B.lot, "its car's left on the road"); } return gap(B, you) <= GRACE; });
+    assert.ok(up >= BOT.radio && up < BOT.radio + 0.5, `up at ${up}`); assert.ok(d0 > 120 && d0 < BOT.lost, `${d0} m`); assert.ok(s != null && s < 45, `caught at ${s}, going ${v} at ${y} m`); assert.ok(s > up + 1.5); } });
+
+test("they land, and it's down in its car again near them. Left behind up there, it's back within 100 m", () => { const W = roads(town()), B = cop(W, { x: 0, z: -100 }), you = { k: "plane", x: 0, y: 300, z: 0, h: 0, up: true }; go(W, B, 6, () => ({ after: { a: you }, cop: true, ride: true })); assert.equal(B.mode, "air");
+  you.x = 280; you.z = 280; const s = go(W, B, 3, () => ({ after: { a: you }, cop: true, ride: true }), (s, B) => Math.hypot(B.x - you.x, B.z - you.z) <= 100); assert.ok(s != null && s < 1.2, `${s}`); assert.equal(B.k, JET);
+  Object.assign(you, { x: 0, z: 0, y: 0, up: false }); const down = go(W, B, 6, () => ({ after: { a: you }, cop: true, ride: true }), (s, B) => B.mode === "car"); assert.ok(down != null); assert.equal(B.k, COP); assert.ok(Math.hypot(B.x, B.z) <= 100); });
+
+test("it catches you: its police car's an ordinary one there and then. You catch it: police again. The same up in the air", () => { const W = roads(town()), B = cop(W, { x: 0, z: 0 }), you = { k: "police~g", x: 0, y: 0, z: -40, h: 0 }; go(W, B, 1, () => ({ from: { a: you }, ride: true, cop: false })); assert.equal(B.k, "car~12f5d8ag"); go(W, B, 1, () => ({ after: { a: you }, ride: true, cop: true, still: true, hit: true })); assert.equal(B.k, COP);
+  const up = { k: "heli", x: 0, y: 60, z: 60, h: 0, up: true }; go(W, B, 6, () => ({ after: { a: up }, ride: true, cop: true }), (s, B) => B.mode === "air"); go(W, B, 1, () => ({ from: { a: up }, ride: true, cop: false })); assert.equal(B.k, PLAIN); });
+
+test("the escape artist up in its plane with nobody after it up there comes down and drives off, so it's not up there all game", () => { const W = roads(town()), B = cop(W, { x: 0, z: 0 }), up = { k: "heli", x: 0, y: 60, z: 60, h: 0, up: true }, you = { k: "walk", x: 0, y: 0, z: 0, h: 0 }; go(W, B, 6, () => ({ after: { a: up }, ride: true, cop: true }), (s, B) => B.mode === "air");
+  let low = 1e9; const s = go(W, B, 60, () => ({ from: { a: you }, cop: false, ride: true }), (s, B) => { if (B.mode === "air") low = Math.min(low, B.y); return B.mode === "car"; }); assert.ok(s != null && s > 8 && s < 45, `${s}`); assert.equal(B.k, "car~12f5d8ag"); assert.ok(low >= 5, `${low}`); });
+
+test("caught on foot, there's a police car beside it. Caught in a car it took, that's its police car", () => { const W = roads(town([], [{ x: 12, z: 0, h: 0 }])), B = newBot({ W, at: { x: 0, z: 0, h: 0 }, k: 0.9, own: "car~12f5d8ag", rnd: dice(2) }), you = { k: "police~g", x: 0, y: 0, z: 80, h: 0 }; assert.equal(B.k, "walk"); B.step(1 / 30, 1000, { still: true, hit: true, after: { a: you }, cop: true, ride: true }); assert.ok(B.lot && Math.hypot(B.lot.x - B.x, B.lot.z - B.z) < 14);
+  const C = newBot({ W, at: { x: 9, z: 0, h: 0 }, k: 0.9, own: "car~12f5d8ag", car: "car~mu", rnd: dice(2) }); go(W, C, 6, () => ({ from: { a: you }, cop: false, ride: true }), (s, C) => riding(C.k)); assert.equal(C.k, "car~mu"); C.step(1 / 30, 9000, { still: true, hit: true, after: { a: you }, cop: true, ride: true }); assert.equal(C.k, COP); });
+
+test("in the town: nowhere to put it back isn't a crash, and its plane never goes through the ground", () => { const W = town(); W.y = (x, z) => 20 + 15 * Math.sin(x / 60); const B = cop(W, { x: -250, z: -250 }), you = { k: "walk", x: 200, y: 20, z: 200, h: 0 }; go(W, B, 4, () => ({ after: { a: you }, cop: true })); assert.equal(B.k, COP);
+  roads(W); Object.assign(you, { k: "heli", y: 26, up: true }); go(W, B, 40, () => ({ after: { a: you }, cop: true, ride: true }), (s, B) => { if (B.mode === "air") assert.ok(B.y > W.y(B.x, B.z) + 4.9, `${B.y - W.y(B.x, B.z)}`); you.x -= 0.4; return false; }); });
 
 test("no listener, timer or fetch of its own", () => { assert.ok(!/addEventListener|setInterval|setTimeout|requestAnimationFrame|\bfetch\(|new Image|document\./.test(src)); });

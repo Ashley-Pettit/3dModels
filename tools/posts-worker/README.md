@@ -40,6 +40,7 @@ Whether Inverloch's market is on is kept here too, so it stays how Ash leaves it
 leave it on. For all players to see. And vica versa"). It's a layer of its own in the map edits' store, `inverloch-market`, so the Worker
 didn't change: each time Ash turns it on or off, `POST /edits/inverloch-market` adds `{paint: [[1 or 0, when]], gone: {}}`, and the newest
 `when` counts. No town loads that layer as map edits. To see it: `GET /edits/inverloch-market/all`.
+The Family Carnival's the same since 27 December 2026, in `inverloch-carnival`.
 
 ## Taking posts down (21 December 2026)
 

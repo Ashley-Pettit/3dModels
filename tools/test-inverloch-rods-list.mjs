@@ -18,15 +18,23 @@ const ears = V => { const A = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.
   for (let g = 0; I.length > 3 && g < 999; g++) { const i = I.findIndex((b, i) => { const a = I[(i + I.length - 1) % I.length], c = I[(i + 1) % I.length]; return A(V[a], V[b], V[c]) > 1e-9 && !I.some(q => ![a, b, c].includes(q) && A(V[a], V[b], V[q]) >= -1e-9 && A(V[b], V[c], V[q]) >= -1e-9 && A(V[c], V[a], V[q]) >= -1e-9); }); if (i < 0) break; out.push([I[(i + I.length - 1) % I.length], I[i], I[(i + 1) % I.length]]); I.splice(i, 1); } out.push([...I]); return out; };
 const THREE = { Color: class { setHex(h) { const l = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; this.r = l(h >> 16 & 255); this.g = l(h >> 8 & 255); this.b = l(h & 255); return this; } }, Vector2: class { constructor(x, y) { this.x = x; this.y = y; } }, ShapeUtils: { triangulateShape: ears }, IcosahedronGeometry: class { toNonIndexed() { return { attributes: { position: { array: new Float32Array(180).map((_, i) => Math.sin(i * 7)) } } }; } } };
 const ctx = new Proxy({}, { get: (t, k) => k === "measureText" ? () => ({ width: 10 }) : k === "getImageData" ? () => ({ data: new Uint8ClampedArray(16) }) : /^create/.test(k) ? () => ({ addColorStop() {} }) : t[k] ?? (() => {}), set: (t, k, v) => (t[k] = v, true) }); globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
-const build = (small, on = (x, z) => 15 - z * .01) => { let parts = []; const walls = [], T = {}, warn = console.warn, said = []; console.warn = (...a) => said.push(a.join(" ")); const r = list.installRodsList(THREE, T, { groundAt: on, addParts: p => (parts = p) }, { grid: { polygon: p => walls.push(p), post: (x, z, q) => walls.push([[x - q, z], [x + q, z]]) }, shade: k => () => k, small }); console.warn = warn; return { parts, walls, T, r, said }; }, B = build(false);
+const build = (small, on = (x, z) => 15 - z * .01) => { let parts = []; const walls = [], T = {}, warn = console.warn, said = []; console.warn = (...a) => said.push(a.join(" ")); const r = list.installRodsList(THREE, T, { groundAt: on, addParts: p => { parts.push(...p); } }, { grid: { polygon: p => walls.push(p), post: (x, z, q) => walls.push([[x - q, z], [x + q, z]]) }, shade: k => () => k, small }); console.warn = warn; return { parts, walls, T, r, said }; }, B = build(false);
 
 test("every place builds, whole and light, and they share what they draw with", () => {
   assert.deepEqual(B.said, []); assert.ok(Object.keys(P).length >= 3); for (const p of B.parts) { assert.ok(p.positions.length && p.positions.length % 9 === 0); for (const k of ["positions", "colors", "normals", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); if (p.uvs) assert.equal(p.uvs.length * 3, p.positions.length * 2); if (p.colors) { assert.equal(p.colors.length, p.positions.length); assert.ok(p.colors.every(v => v >= 0 && v <= (p.onGround ? 1.701 : 1))); } assert.ok(p.styled); }
   // (a draw for each pattern, the signs, the plain pieces, the glass, the wire and each kind of ground, however many places there are)
-  assert.ok(B.parts.length <= 23, `${B.parts.length} pieces`); assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 2304, `the second is ${B.r.second[1]} high`);
+  assert.ok(B.parts.length <= 26, `${B.parts.length} pieces`);  // (23 of the kit's; the big signs' boards; and the ground made up round the Men's Shed, grass and bark)
+  assert.ok(B.parts.filter(p => p.map).length <= 9); assert.equal(B.r.picture[0], 2048); assert.ok(B.r.picture[1] <= 1024, `the picture is ${B.r.picture[1]} high`); assert.ok(B.r.second[1] <= 2560, `the second is ${B.r.second[1]} high`);
   // (about 5% of what the town draws, and less on a phone. 42,000 of it is the caravan park on Goroke Street, a kilometre and a half from the rest: it's in 110 m blocks, drawn when you're there)
-  assert.ok(B.r.triangles < 546000, `${B.r.triangles} triangles`); const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
+  assert.ok(B.r.triangles < 645000, `${B.r.triangles} triangles`);  // (556,000 until 27 December 2026: 4 Williams Street and the shops in front of it, the gravel car park near 18A Ramsey Boulevard and a hectare of bush round it, then Rainbow Park's barbecue shed and the Men's Shed. 612,000 that night, with the way in to the reserve and the townhouses on Reilly Street, and 637,000 with the scout hall's corner, Pensioners Point, and the Angling Club with 200 m of the bush by the beach)
+  const S = build(true).r.triangles; assert.ok(S < B.r.triangles * .88, `${S} on a phone`);
 });
+// (a ring with `roads: true` takes out any road in it, so one that runs out past a kerb leaves a hole in the street: the Men's Shed's did for a few hours, on Sandy Mount Avenue. The BP lays its own forecourt over the
+// edge of its two streets, and the Thompson reserve's is the end of its own drive)
+test("nothing a place clears takes a bite out of a street", () => {
+  const t = JSON.parse(read("town3d/town.json")), streets = t.roads.filter(r => r[0] <= 3).map(r => { const q = []; for (let i = 0; i < r[5].length; i += 2) q.push([r[5][i] / 10, r[5][i + 1] / 10]); return { q, w: r[3] / 20, n: t.names[r[4]] }; }), far = (q, x, z) => { let m = 1e9; for (let i = 1; i < q.length; i++) { const [a, b] = [q[i - 1], q[i]], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k)); } return m; };
+  for (const [name, p] of Object.entries(list.PLACES)) if (!["bp", "thompsonReserve"].includes(name)) for (const c of p.clearings || []) { if (!c.roads) continue; const r = c.latLon.map(metres), xs = r.map(v => v[0]), zs = r.map(v => v[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 1) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 1) { if (!inside(r, x, z)) continue; const s = streets.find(s => far(s.q, x, z) < s.w - .6); assert.ok(!s, `${name} takes a piece out of ${s?.n} at ${x.toFixed(1)}, ${z.toFixed(1)}: stop its ring at the kerb`); } } });
+
 test("no two pieces of ground lie in the same space", () => {
   // (two strokes of the same paint that meet are one to look at: which spots are tried changes with every place added, so sooner or later one is hit)
   // (and so are two pieces of the same ground where they join: only one that's still laid twice 1 cm to every side counts)
@@ -48,7 +56,7 @@ test("a photo's colour comes out of the town's light as itself, near enough: lig
   for (const c of [[.35, .26, .17], [.07, .07, .08], [.33, .43, .38]]) { const w = paint(c, 0), g = paint(c, 1); w.forEach((v, i) => assert.ok(v > g[i] && v > c[i] && v <= 2.601, `${w}`)); } assert.ok(paint([.9, .9, .9], 0, 1).every(v => v <= 1));
 });
 test("the model leaves out only what these stand in for, and nothing it needs goes with the trees", () => {
-  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [0, 4, 5, 17, 18, 19, 21, 201, 204, 205, 210, 211, 212, 217, 225, 240, 241, 252, 253, 257, 259, 266, 298, 299, 300, 311, 312]);
+  assert.deepEqual(rings.map((r, i) => list.gone(...mid(r)) ? i : -1).filter(i => i >= 0), [0, 4, 5, 17, 18, 19, 21, 201, 204, 205, 210, 211, 212, 217, 225, 240, 241, 252, 253, 257, 259, 266, 275, 298, 299, 300, 311, 312]);
   const convex = r => { let s = 0; return r.every((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length], k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(k) < 1e-6) return true; if (s && Math.sign(k) !== s) return false; s = Math.sign(k); return true; }); };
   assert.ok(list.clearings.length >= 3); for (const { latLon } of list.clearings) { const r = latLon.map(metres); assert.ok(convex(r), JSON.stringify(r)); rings.forEach((q, i) => assert.ok(i === 222 || !inside(r, ...mid(q)), `building ${i}'s middle is in a clearing`)); }  // (222: Rainbow Park's shelter, taken out whole since rainbow-picnic-shelter.mjs, and the colours after it are used to that)
   const [a, b] = clear([[0, 0], [10, 0], [10, 10], [0, 10]], [5, 5]).map(c => c.latLon.map(metres)); assert.ok(Math.abs(area(a) + area(b) - 92) < .1 && !inside(a, 5, 5) && !inside(b, 5, 5));
@@ -89,9 +97,9 @@ test("you can walk up both ramps to the school's doors", () => {
   for (const r of [WEST, EAST]) for (const p of r) assert.ok(!onStreet(...p, 3), p.join());
 });
 test("there's room to fill up at the BP, and nothing of it stands on the street", () => {
-  const { at, ISLANDS, ALONG, HOUSE, HOME, ICE, STORE, RAIL } = P.bp, lane = u => [-4, 8].map(t => at(u + ALONG[0] * t, ISLANDS[0][1] + ALONG[1] * t));
+  const { at, ISLANDS, ALONG, HOUSE, ICE, STORE, RAIL } = P.bp, lane = u => [-4, 8].map(t => at(u + ALONG[0] * t, ISLANDS[0][1] + ALONG[1] * t));
   for (const [i, u] of [(ISLANDS[0][0] + ISLANDS[1][0]) / 2, (ISLANDS[1][0] + ISLANDS[2][0]) / 2, ISLANDS[2][0] + 3.5].entries()) for (const p of along(lane(u), .5)) assert.ok(room(...p) > 1.4, `lane ${i + 1}: ${room(...p).toFixed(2)} m at ${p.map(v => v.toFixed(1))}`);
-  for (const p of RAIL) assert.ok(inside(P.bp.GARDEN, ...p), `the rail's out of its garden at ${p}`); for (const r of [HOUSE, HOME, ICE, STORE]) for (const p of r) { assert.ok(!onStreet(...p, 1.5), p.join()); rings.forEach((q, i) => assert.ok(P.bp.gone(...mid(q)) || !inside(q, ...p), `${p} is in building ${i}`)); }
+  for (const p of RAIL) assert.ok(inside(P.bp.GARDEN, ...p), `the rail's out of its garden at ${p}`); for (const r of [HOUSE, ICE, STORE]) for (const p of r) { assert.ok(!onStreet(...p, 1.5), p.join()); rings.forEach((q, i) => assert.ok(P.bp.gone(...mid(q)) || !inside(q, ...p), `${p} is in building ${i}`)); }
   assert.match(app, /globalThis\.anOwnServo = [\w. =]*!!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0]; assert.ok(read("town3d/" + file).includes("globalThis.anOwnServo||b3("), "the town still draws the one it made up");
 });
 // the land, off height.png: metres in the town's own heights (it draws the hills half as high again)
@@ -115,7 +123,7 @@ test("you can walk in off the car park, through the yacht club's yard, on to its
   assert.ok(P.yacht.noPeople(100, -155) && P.yacht.noPeople(97, -133) && !P.yacht.noPeople(60, -190));
 });
 test("you can walk up to both of the scout hall's doors, and round to its west side", () => {
-  const { at, DECK, CDS, W, L, E2, V2 } = P.scouts, mid = (DECK[0] + DECK[1]) / 2; clearWay("the glass doors", [[9, 7.7], [.55, 7.7]].map(q => at(...q))); clearWay("the timber ramp", [[4, mid], [E2 + .5, mid]].map(q => at(...q))); clearWay("the drive", [[-9, -25], [-9.6, -16], [-13.2, -9], [-17, 0], [-17, 13]].map(q => at(...q)));
+  const { at, DECK, CDS, W, L, E2, V2 } = P.scouts, mid = (DECK[0] + DECK[1]) / 2; clearWay("the glass doors", [[9, 7.7], [.55, 7.7]].map(q => at(...q))); clearWay("the timber ramp", [[4, mid], [E2 + .5, mid]].map(q => at(...q))); clearWay("the drive, from inside its gate (shut: inverloch-reilly-verge.mjs)", [[-6.4, -15.4], [-6, -11], [-9.5, -7.2], [-14.5, -3.5], [-17, 0], [-17, 13]].map(q => at(...q)));
   const R = build(false, land), y = u => R.T.pads.reduce((g, p) => p.surfaceAt(...at(u, mid), g), land(...at(u, mid))); assert.ok(y(E2 + .3) > y(DECK[2] - .2) + .1, "the ramp climbs to the door"); for (const q of [[0, 0], [-W, 0], [0, L], [E2, V2], [CDS[1], CDS[3]]]) assert.ok(!onStreet(...at(...q), 2), q.join()); assert.ok(P.scouts.noPeople(...at(-5, 5)) && !P.scouts.noPeople(...at(5, 5)));
 });
 test("the brigade's drive runs from the street to its three back doors, over the land all the way", () => {
@@ -214,21 +222,24 @@ test("the police station: up to the door from either street, in off Bayview Aven
   assert.ok(!/oliceForecourt/.test(app)); assert.doesNotMatch(read("town3d/inverloch-police.mjs").replace(/\/\/.*/g, ""), /camera|alarm|antenna|keypad/i); assert.ok(FENCE > 5 && GATE[1] - GATE[0] > 3); });
 
 // Rod's photos, 14 December 2026
-test("Rainbow Park: you can walk into the barbecue shelter and round the playground, nothing's in the same space, and the made-up one is gone", () => {
-  const { at, play, stop, BARK, SWING, NET, BASKET, PODS, RIDE, SPRING, BBQ, TABLES, SEATS, BINS, INFO, FENCE, STOPS, TURF } = P.rainbow;
-  clearWay("into the shelter", [[0, 9.4], [0, 3], [-1.5, 1]].map(q => at(...q)), .3); clearWay("round the bark", [[-100, -204], [-94, -190.6], [-105.5, -181.8], [-113, -177.4]], .4); clearWay("under the bridge's side", [[1.7, 2.6], [4.4, 1.8]].map(q => play(...q)), .2);
+// (its barbecue shed and the coloured fence: tools/test-inverloch-bbq-shed.mjs)
+test("Rainbow Park: you can walk round the playground, nothing's in the same space, and the made-up one is gone", () => {
+  const { play, stop, BARK, SWING, NET, BASKET, PODS, RIDE, SPRING, BBQ, TABLES, SEATS, BINS, STOPS, TURF } = P.rainbow;
+  clearWay("round the bark", [[-99.6, -207.4], [-93.6, -194], [-105.1, -185.2], [-112.6, -180.8]], .4); clearWay("under the bridge's side", [[1.7, 2.6], [4.4, 1.8]].map(q => play(...q)), .2);
   for (const q of [play(0, 0), play(5.5, -3.3), play(-1.4, -3.7), play(2.15, 3.55), ...SWING, NET, BASKET, ...PODS, RIDE, SPRING]) assert.ok(inside(BARK, ...q), `${q} is off the bark`);
-  for (const q of [BBQ, INFO, ...TABLES, ...SEATS, ...BINS]) assert.ok(!inside(BARK, ...q), `${q} is on the bark`);
-  const paths = roads.filter(r => r.kind > 3); for (const q of [...BARK, ...FENCE, ...TABLES, ...SEATS, ...BINS, BBQ, INFO, ...STOPS.flatMap((s, i) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => stop(i, a * s.long, b * s.deep))), ...TURF]) assert.ok(!onStreet(q[0], q[1], .5) && !paths.some(r => toLine(r.line, q[0], q[1]) < r.half), `${q.slice(0, 2)} is on a path`);
+  for (const q of [BBQ, ...TABLES, ...SEATS, ...BINS]) assert.ok(!inside(BARK, ...q), `${q} is on the bark`);
+  const paths = roads.filter(r => r.kind > 3); for (const q of [...BARK, ...TABLES, ...SEATS, ...BINS, BBQ, ...STOPS.flatMap((s, i) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => stop(i, a * s.long, b * s.deep))), ...TURF]) assert.ok(!onStreet(q[0], q[1], .5) && !paths.some(r => toLine(r.line, q[0], q[1]) < r.half), `${q.slice(0, 2)} is on a path`);
   const others = Object.entries(P).filter(([n]) => n !== "rainbow"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.rainbow; delete P.rainbow; Object.assign(P, Object.fromEntries(others), { rainbow: own }); }
   assert.match(app, /globalThis\.anOwnRainbow = !!rodAsset/); const file = app.match(/inverloch-model-v78-[0-9a-f]+\.js/)[0], model = read("town3d/" + file); assert.equal(model.split("globalThis.anOwnRainbow").length - 1, 2);
 });
 
 // Rod's photos, 14 December 2026: the rest of them
-test("Ramsey Boulevard's houses stand on their own blocks, and nothing at Pensioners Point is on a road, a path or in Linda's way", () => {
-  const { at, by, LOTS, HOUSES, TREES, LOGS, POINT, VERGE } = P.point, roomy = (x, z, more = 0) => roads.every(r => toLine(r.line, x, z) > r.half + more);
+test("Ramsey Boulevard's houses stand on their own blocks, and the gums, the log and the lawn keep off the roads", () => {
+  const { at, LOTS, HOUSES, TREES, LOGS, VERGE } = P.point, roomy = (x, z, more = 0) => roads.every(r => toLine(r.line, x, z) > r.half + more);
   for (const [n, [a, b, c, d]] of Object.entries(HOUSES)) { const i = LOTS.findIndex((s, i) => a >= s && a < LOTS[i + 1]); assert.ok(b <= LOTS[i + 1] && c > .5 && d < 21, n); for (const q of [at(a, c), at(b, c), at(b, d), at(a, d)]) assert.ok(roomy(...q, .8), `${n} at ${q}`); }
-  for (const q of [...TREES.map(t => at(t[0], t[1])), ...LOGS.flat(), ...[...POINT.tables, ...POINT.bins, ...POINT.rail, ...POINT.track, ...POINT.bollards, POINT.board, POINT.panel, ...POINT.cypress].map(([d, o]) => by(d, o).slice(0, 2))]) assert.ok(roomy(...q, .15), `${q} is on a road or a path`); for (const q of VERGE) assert.ok(roomy(...at(...q)), `the lawn's on a path at ${at(...q)}`);
-  clearWay("the foreshore path", Array.from({ length: 24 }, (_, i) => by(i * 2.4 + .5).slice(0, 2)), .5);
+  for (const q of [...TREES.map(t => at(t[0], t[1])), ...LOGS.flat()]) assert.ok(roomy(...q, .15), `${q} is on a road or a path`); for (const q of VERGE) assert.ok(roomy(...at(...q)), `the lawn's on a path at ${at(...q)}`);
+  // (the one on the corner of Venus Street is where its roof is on the aerial photo: its two ends along the boulevard)
+  { const [a, b, c] = HOUSES.corner; for (const [q, real] of [[at(a, c), [-355.2, 81]], [at(b, c), [-366.5, 97.7]]]) assert.ok(Math.hypot(q[0] - real[0], q[1] - real[1]) < 1.2, `${q.map(v => v.toFixed(1))}, not ${real}`); }
+  // (Pensioners Point, across the road, has a test of its own: test-inverloch-pensioners.mjs)
   const others = Object.entries(P).filter(([n]) => n !== "point"); for (const [n] of others) delete P[n]; try { for (const small of [false, true]) assert.deepEqual(fights(build(small).parts), []); } finally { const own = P.point; delete P.point; Object.assign(P, Object.fromEntries(others), { point: own }); }
 });

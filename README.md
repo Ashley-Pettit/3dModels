@@ -6,9 +6,9 @@ Walk, fly and drive around 3D versions of real Australian towns, right in your w
 
 There's nothing to install. Pick a town:
 
-- [Inverloch](https://ashley-pettit.github.io/3dModels/inverloch/explore/), Victoria
+- [Inverloch Prime](https://inverloch.prime3d.au/), Inverloch, Victoria
 - [Logan](https://ashley-pettit.github.io/3dModels/logan/explore/), Queensland
-- [Moorooka](https://ashley-pettit.github.io/3dModels/moorooka/explore/), Brisbane
+- [Moorooka Prime](https://moorooka.prime3d.au/), Moorooka, Brisbane ([what it is, and find your street](https://moorooka.prime3d.au/moorooka-prime/))
 
 Or [see them all on one page](https://ashley-pettit.github.io/3dModels/). They're big, so use Wi-Fi and give them a moment to load.
 

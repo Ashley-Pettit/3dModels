@@ -22,8 +22,12 @@ test("and come in without anyone else's", () => {
 test("the website is as it was", () => { const d = ["lob", "f1", "Tom", -1, ["Tom"]]; assert.equal(fight({})(d), d); assert.equal(fight({})(d, "b"), d); });
 
 test("an invite link made in the app opens the website", () => {
-  const src = cut("  function townShareUrl(kind", "\n  // (and a phone's own Share button"), at = (win, href) => { const u = new URL(href); return new Function("window", "BS", "location", src + "\nreturn townShareUrl;")(win, { town: { cfg: { place: "inv" } } }, { pathname: u.pathname || "/", protocol: u.protocol, hostname: u.hostname, origin: u.origin }); };
-  assert.equal(at({ EXPLORE_APP: "ios" }, "capacitor://localhost/")("race", { race: "1", from: "Tom" }), "https://prime3d.au/inverloch/race/?race=1&from=Tom");
-  assert.equal(at({}, "https://ashley-pettit.github.io/3dModels/inverloch/explore/")("race", { race: "1" }), "https://ashley-pettit.github.io/3dModels/inverloch/race/?race=1");
+  const src = cut("  function townShareUrl(kind", "\n  // (and a phone's own Share button"), at = (win, href, place = "inv") => { const u = new URL(href); return new Function("window", "BS", "location", src + "\nreturn townShareUrl;")(win, { town: { cfg: { place } } }, { pathname: u.pathname || "/", protocol: u.protocol, hostname: u.hostname, origin: u.origin }); };
+  // (Inverloch's go to its own address wherever it's opened. The others' stay on the copy you're on, and the app's go to prime3d.au)
+  for (const page of ["https://inverloch.prime3d.au/", "https://prime3d.au/inverloch/explore/", "https://ashley-pettit.github.io/3dModels/inverloch/explore/"]) assert.equal(at({}, page)("race", { race: "1" }), "https://inverloch.prime3d.au/inverloch/race/?race=1", page);
+  assert.equal(at({ EXPLORE_APP: "ios" }, "capacitor://localhost/")("race", { race: "1", from: "Tom" }), "https://inverloch.prime3d.au/inverloch/race/?race=1&from=Tom");
+  assert.equal(at({ EXPLORE_APP: "ios" }, "capacitor://localhost/", "moo")("race", { race: "1" }), "https://prime3d.au/moorooka/race/?race=1");
+  for (const home of ["https://moorooka.prime3d.au/", "https://ashley-pettit.github.io/3dModels/"]) assert.equal(at({}, home + "moorooka/explore/", "moo")("race", { race: "1" }), home + "moorooka/race/?race=1");
+  assert.equal(at({}, "http://localhost:8765/3dModels/inverloch/explore/")("race", { race: "1" }), "http://localhost:8765/3dModels/inverloch/race/?race=1", "a copy on a computer keeps to itself");
   assert.equal(at({}, "http://localhost/")("race"), null);
 });

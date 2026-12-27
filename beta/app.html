@@ -1609,7 +1609,6 @@ body.bsdrive:not(.bsplane) .bs-fly-x.bs-chat { bottom: calc(116px + env(safe-are
 .bs-race div { min-width: 0; }
 .bs-race b { display: block; font: 800 0.95rem/1.2 var(--ui); white-space: nowrap; }
 .bs-race span { display: block; font: 600 0.76rem/1.3 var(--ui); opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.bs-race .arr { flex: none; width: 26px; height: 26px; transition: transform 0.25s; }
 .bs-race button { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; font: 700 1.05rem var(--ui); cursor: pointer; }
 .bs-race-n { pointer-events: none; position: absolute; z-index: 5; left: 50%; top: 36%; transform: translate(-50%, -50%); font: 900 clamp(64px, 18vw, 128px)/1 var(--ui); color: #ffc93c; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55); }
 .bs-race-ask { pointer-events: auto; position: absolute; z-index: 6; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(400px, calc(100% - 32px)); box-sizing: border-box; padding: 16px 16px 0; border-radius: 18px; background: rgb(22, 24, 34); color: #fff; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
@@ -1641,13 +1640,13 @@ body.bsdrive:not(.bsplane) .bs-fly-x.bs-chat { bottom: calc(116px + env(safe-are
 /* the race card, smaller and up beside the upgrade chip (Ash, 23 November 2026: "Move the time trial thing to smaller and to the right of
    launch control. It's taking too much of the screen") */
 .bs-race { gap: 6px; padding: 5px 5px 5px 9px; border-left-width: 4px; border-radius: 12px; background: rgba(29, 29, 39, 0.86); }
-.bs-race .arr { display: none; } .bs-race b { font-size: 0.8rem; } .bs-race span { font-size: 0.68rem; line-height: 1.25; }
+.bs-race b { font-size: 0.8rem; } .bs-race span { font-size: 0.68rem; line-height: 1.25; }
 .bs-race span.news { white-space: normal; } .bs-race button { width: 26px; height: 26px; font-size: 0.85rem; }
 body .bs-race { top: calc(98px + env(safe-area-inset-top)); left: auto; right: 16px; transform: none; max-width: 300px; }
 @media (max-width: 999px) { body .bs-race { top: calc(106px + env(safe-area-inset-top)); right: 16px; left: auto; width: max-content; max-width: calc(50% - 22px); } }
 .bs-race-dir { pointer-events: none; position: absolute; z-index: 3; left: 50%; top: 24%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
 .bs-race-dir[hidden] { display: none; } .bs-race-dir .tilt { width: 76px; height: 76px; transform: perspective(300px) rotateX(30deg); }  /* (flat, turning only: no rising or tipping for height, said under it instead) */  /* (less tilt, and a shaft on the arrow: Ash, 23 November 2026, "The arrow is hard to know which way it is facing") */
-.bs-race-dir svg { width: 100%; height: 100%; transition: transform 0.22s linear; opacity: 0.92; }
+.bs-race-dir svg { width: 100%; height: 100%; will-change: transform; opacity: 0.92; }  /* (no easing: it's turned every frame, and easing had it 0.2 s behind and spinning the long way round when the target was behind you) */
 .bs-race-dir small { margin-top: -6px; padding: 1px 8px; border-radius: 999px; background: rgba(27, 24, 48, 0.7); color: #ffe08a; font: 800 0.74rem/1.4 var(--ui); font-variant-numeric: tabular-nums; }
 .bs-race-item { pointer-events: auto; position: absolute; z-index: 4; right: 34px; bottom: calc(330px + env(safe-area-inset-bottom)); width: 72px; height: 72px; border: 3px solid #ffc93c; border-radius: 50%; background: rgba(27, 24, 48, 0.82); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; touch-action: manipulation; padding: 0; }
 .bs-race-item[hidden] { display: none; } .bs-race-item span { font-size: 1.7rem; line-height: 1; } .bs-race-item small { font: 700 0.56rem/1.1 var(--ui); max-width: 64px; text-align: center; }
@@ -1685,7 +1684,7 @@ body.bstown.bsracing .bs-race b { font-size: 1.02rem; } body.bstown.bsracing .bs
 @keyframes bsCd { 0% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(0.92); opacity: 1; } 55% { transform: translate(-50%, -50%) scale(1.05); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bs-race-n.cd { animation: none; } }
 .bs-race-dir .vv { margin-top: 4px; padding: 3px 12px; border-radius: 999px; background: #2f9e4f; color: #fff; font: 800 0.95rem/1.3 var(--ui); white-space: nowrap; }
-.bs-race-dir .vv.dn { background: #e0662b; } .bs-race-dir .vv.tn { background: #ffc93c; color: #1b1830; } .bs-race-dir .vv[hidden] { display: none; }
+.bs-race-dir .vv.dn { background: #e0662b; } .bs-race-dir .vv[hidden] { display: none; }
 body.bsracing .bs-upchip, body.bsracing:not(.bsraceout) #bsCarBtn, body.bsracing #bsFlyJump, body.bsracing #bsTownMode, body.bsracing #bsGpsBtn, body.bsracing .bs-slides, body.bsracing #bsTownFloods { display: none !important; }  /* (and the street names and flood: Ash, 23 November 2026, "Hide street signs and flood during race") */
 .bs-race-ask .lab { margin: 6px 0 4px; font-weight: 700; opacity: 0.92; }
 .bs-race-prac { pointer-events: auto; position: absolute; z-index: 4; top: calc(108px + env(safe-area-inset-top)); left: 16px; padding: 8px 14px; border: 2px solid #ffc93c; border-radius: 999px; background: rgba(27, 24, 48, 0.86); color: #fff; font: 700 0.86rem var(--ui); cursor: pointer; }
@@ -10632,7 +10631,7 @@ const handle = async (m, post) => {
   // of: "Logan"), floodNote (the line under the list) and floodWarn (show the not-official notice first, and a banner while a flood is on).
   const TOWNS = {
     inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v54-f16f466a.js?v=54", assets: TOWN3D, place: "inv", pre: ["town.json?v=6f475568", "height.png", "ground.webp"], up: () => !!BS.W?.invSpot, air: [300, 620, 2350, 0.04, -0.4] },
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=127", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=129", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json", "height.png", "ground.webp"], up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -17815,7 +17814,7 @@ const handle = async (m, post) => {
       tenants: { lines: ["Ethiopian Village", "Culture Cuts Barber", "Mitchells Solicitors", "Amal Express"], c: ["#f4f1ea", "#2a2a2a"], x: 16.95, o: 0.8, w: 1.5 } },
     { kind: "strip", addr: "201 Beaudesert Road", a: [-97.6, -165.7], b: [-108.0, -182.3], n: [0.8474, -0.5309], kerb: 2.21, across: 13.21, eave: 50.6, wall: "#8f8678", awning: "#3a3a3a", arcadeRoof: 52.6,
       shops: [{ n: "Afro Restaurant", display: "dining", w: 6, c: ["#ffffff", "#1a1a1a"], stripe: ["#1f8a3b", "#f2c230", "#d42a2a"], what: "African restaurant", jump: true },
-        { n: "Rannchhod Arcade", sub: "Made in Africa \u00b7 Arhibu \u00b7 Eliza", w: 7, c: ["#141414", "#ffffff"], arcade: true, checks: true, rearTenant: "Made in Africa", what: "Arcade, with Made in Africa and Arhibu (Ethiopian) and Eliza (Eritrean) restaurants, the barbers K:B and Dufanda, and Anina Dubai", jump: true }, { n: "David Stephensen Optometrist", display: "eyewear", w: 6.6, c: ["#efe9d6", "#2e5d46"], what: "Optometrist", jump: true }],
+        { n: "Ranchhod Arcade", sub: "Made in Africa \u00b7 Arhibu \u00b7 Eliza", w: 7, c: ["#141414", "#ffffff"], arcade: true, checks: true, rearTenant: "Made in Africa", what: "Arcade, with Made in Africa and Arhibu (Ethiopian) and Eliza (Eritrean) restaurants, the barbers K:B and Dufanda, and Anina Dubai", jump: true }, { n: "David Stephensen Optometrist", display: "eyewear", w: 6.6, c: ["#efe9d6", "#2e5d46"], what: "Optometrist", jump: true }],
       tenants: { lines: ["Arhibu", "Eliza Eritrean", "Made in Africa", "Fathia Hair Studio", "Sulafa Beauty", "Seamstress & Tailor", "Juba Express", "Dahabshiil", "K:B Barbershop", "Dufanda Barber"], c: ["#141414", "#ffffff"], x: 7.4, o: 0.75, y: 0.3, lh: 0.195, w: 1.5 } },
     { kind: "strip", addr: "204 Beaudesert Road", shadePanels: true, a: [-73.8, -173.8], b: [-60.9, -151.3], n: [-0.8675, 0.4974], kerb: 1.22, across: 13.42, eave: 51.5, wall: "#e9e7e2", awning: "#2b2b2b",
       // (upstairs from Baba Burger along: cream render, a round bay with three slot windows at its end, white canvas hoods over a row of
@@ -18683,7 +18682,7 @@ const handle = async (m, post) => {
     { at: [-92.6, -243.68], kind: 2, flat: true, wall: [228, 216, 192] },    // 180 (Big Boss Pizzas, Kingz): cream render, two storeys
     { at: [-75.41, -218.78], kind: 2, hip: true, noShop: true, wall: [234, 233, 228] },    // Rooka Acai's corner (Mayfield Road): off-white under a low hipped roof (noShop: its front is drawn in MOO_FRONTS, and the model's own red awning showed through the new one)
     { at: [-131.77, -177.47], kind: 2, flat: true, wall: [238, 236, 230] },  // 193 (Roo Kitchen): white, a curved verandah
-    { at: [-122.05, -162.03], kind: 2, noShop: true, flat: true, wall: [130, 118, 104], eave: 52.6, ridge: 52.8 },  // 201 (Rannchhod Arcade): brown-grey brick, two storeys (eave raised to two storeys, as in Street View)
+    { at: [-122.05, -162.03], kind: 2, noShop: true, flat: true, wall: [130, 118, 104], eave: 52.6, ridge: 52.8 },  // 201 (Ranchhod Arcade): brown-grey brick, two storeys (eave raised to two storeys, as in Street View)
     { at: [-115.58, -143.52], kind: 2, flat: true, wall: [232, 226, 210] },  // 205 (Dinder Giftware): cream
     { at: [-180.8, -489.8], wall: [236, 233, 224] },                         // 102 (Macro Tax): a white Queenslander
     { at: [-235.32, -517.58], wall: [169, 177, 185], roof: [62, 68, 76], noShop: true, shift: [-6.89, 1.24] },
@@ -19464,7 +19463,7 @@ const handle = async (m, post) => {
         : /grocer|supermarket|butcher|store|op shop|tobacco|gift|pharmacy|chemist|market|bottle|biltong/.test(t) || s.post ? "shop"
         : /restaurant|cafe|café|pizza|burger|kebab|takeaway|dim sim|bakery|bakeries|sushi|fish|kitchen|coffee|acai|injera|cakes|food/.test(t) ? "food"
         : /solicitor|lawyer|tax|accountant|bank|optometr|chiro|physio|dental|medical|doctor|office|real estate/.test(t) ? "office" : "plain"; };
-    // Rannchhod Arcade seen from the footpath. Project the passage into its existing shop canvas.
+    // Ranchhod Arcade seen from the footpath. Project the passage into its existing shop canvas.
     // The glazing rhythm, colours and apparent depth are inferred. The atrium and shops are inside the block.
     const arcadePassage = (g, left, right, Y, scale, shop) => {
       g.save();
@@ -19482,7 +19481,7 @@ const handle = async (m, post) => {
       };
       if (shop.mallPassage) {
         // Moorooka Mall, October 2024: white entrance piers, a dark straight passage and a chequered floor.
-        // Keep its back wall enclosed. The circular atrium belongs to Rannchhod Arcade.
+        // Keep its back wall enclosed. The circular atrium belongs to Ranchhod Arcade.
         g.fillStyle = "#332f2d"; g.fillRect(0, 0, 1, 1);
         face("#77766e", [[0,0],[1,0],project(1,0,4),project(0,0,4)]);
         for (let row = 0; row < 12; row++) for (let col = 0; col < 6; col++) {
@@ -19719,7 +19718,7 @@ const handle = async (m, post) => {
           for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? "#e8e6e0" : "#1b1b1b"; g.fillRect((x0 + 0.3 + i * (x1 - x0 - 0.6) / 12) * S, Y(0.28), (x1 - x0 - 0.6) / 12 * S, 0.28 * S); }
           g.fillStyle = "rgba(255,236,200,0.75)"; for (let lx = x0 + 0.8; lx < x1 - 0.5; lx += 1.1) R(lx - 0.15, lx + 0.15, 2.38, 2.44);  // lights down the arcade
           if (s.rearTenant) arcadePassage(g, x0 + 0.3, x1 - 0.3, Y, S, s);
-          if (s.checks) for (const px of [x0, x1 - 0.3]) for (let k = 0, yy = 0.3; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); } }  // (Rannchhod Arcade's black and white pillars)
+          if (s.checks) for (const px of [x0, x1 - 0.3]) for (let k = 0, yy = 0.3; yy < 2.5; yy += 0.15, k++) for (let j = 0; j < 2; j++) { g.fillStyle = (k + j) % 2 ? "#f2f0ea" : "#151515"; R(px + j * 0.15, px + (j + 1) * 0.15, yy, Math.min(2.5, yy + 0.15)); } }  // (Ranchhod Arcade's black and white pillars)
         else { const kind = shopKind(s), dx = x0 + W * (s.post ? 0.5 : 0.62) - 0.5, free = (a, b) => b < dx - 0.08 || a > dx + 1.08;  // the door: 1 m wide
           g.fillStyle = { food: "#3a2e24", hair: "#2c3034", shop: "#2b3034", office: "#2c343b", wash: "#2e3438", plain: "#1f3340" }[kind]; R(x0, x1, 0.45, 2.5); R(dx, dx + 1, 0, 0.45);
           const lt = { food: "255,206,140", hair: "225,232,238", shop: "236,240,244", office: "205,215,225", wash: "220,232,240", plain: "160,200,220" }[kind];
@@ -20518,6 +20517,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Moorooka, then Start the race", -168.7, -278.9, 0.265, -0.05],
     ["Name tags are never cut in half", "A place's name used to be sliced through when it got near the buttons along the top, or the sticks on a phone. Now it goes away whole, and comes back whole. Look slowly up and down here and watch the Moorooka Mosque tag over the road", 176.5, -168, 3.12, 0.05],
     ["People on the footpaths", "They walked on the grass, 40 cm outside the path, nearly everywhere. They're down the middle of the footpath now, and through far fewer trees and poles. Wait a few seconds and somebody will come along here", -234, -649.2, -2.32, -0.12],
     ["Straight footpaths and driveways", "Every footpath, driveway, lawn and road edge in Moorooka had a wobble in it, a step of 10 cm or so every metre or two. They run straight and round smoothly now, all over town, and it's slightly less to download. Here, Durack Street", -359.5, -470.8, -1.765, -0.14],
@@ -45463,8 +45463,8 @@ const handle = async (m, post) => {
         MQ.setFromAxisAngle(MY, tm * 1.3 + i); MM.compose(MV.set(q.x, q.y + Math.sin(tm * 2.6 + i) * 0.15, q.z), MQ, MS.setScalar(up ? (q.gold ? 3.1 : 2.5) : 1e-4)); leaves.setMatrix(i, MM.elements.slice()); }); };
     // ---- what's on the screen: the card (place, time, the way, the others, a line of news), the item button, the countdown, the panel
     const card = document.createElement("div"); card.className = "bs-race"; card.hidden = true; card.setAttribute("role", "status");
-    card.innerHTML = `<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 16-7-4-7 4z" fill="#ffc93c"/></svg><div><b></b><span></span><span class="std"></span><span class="news" aria-live="polite"></span></div><button type="button" aria-label="Leave the race">×</button>`;
-    const arr = card.querySelector(".arr"), cb = card.querySelector("b"), cs = card.querySelector("span"), std = card.querySelector(".std"), news = card.querySelector(".news");
+    card.innerHTML = `<div><b></b><span></span><span class="std"></span><span class="news" aria-live="polite"></span></div><button type="button" aria-label="Leave the race">×</button>`;
+    const cb = card.querySelector("b"), cs = card.querySelector("span"), std = card.querySelector(".std"), news = card.querySelector(".news");
     // the way to go: a big arrow tilted back into the view over your ride, with how far under it (Ash, 23 November 2026: "make the arrow
     // towards them a bit more obvious"; "The arrow should feel like it's more part of the screen")
     const dir = document.createElement("div"); dir.className = "bs-race-dir"; dir.hidden = true; dir.setAttribute("aria-hidden", "true");
@@ -45746,24 +45746,12 @@ const handle = async (m, post) => {
 
       else if (nx.kind === "finish" || nx.kind === "land") tell(CAR ? "Last gate done: now over the line to finish!" : "Last ring done: now land the plane on the finish line!", true); };
     const touch = () => matchMedia("(pointer: coarse)").matches;
-    // where the arrow points while you drive: along the course ahead of where you are on it, further the faster you go (35 m, up to 120 m
-    // at about 130 km/h), so it swings round before the corner does; and the next real corner ahead (over 30 degrees, within 160 m), which
-    // way and how far, for the pill under it (Ash, 24 November 2026: "In the race I feel like the arrow is too late to show I need to turn.
-    // I miss the road before realising I needed to turn"). More than 30 m off the course, it points back to the nearest bit of it
-    // (it looks no further than just round the next corner, so it never points across a block at a street two corners on: Ash, 25 November
-    // 2026, "Sometimes the arrows are a bit confusing while racing. I get lost". Roundabouts need nothing of their own: the course goes
-    // straight across them, see MOO_RACE)
-    const roadAhead = (x, z) => { const t = TG[race.ti], s0 = race.ti ? TG[race.ti - 1].D : 0; let b = s0, bd = Infinity;
-      for (let s = Math.max(0, s0 - 30); s <= t.D + 10; s += 3) { const p = at(s), d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; b = s; } }
-      const off = Math.sqrt(bd) > 30, spd = Math.abs(where()?.speed || 0);
-      let look = off ? 8 : bsClamp(28 + spd * 2.6, 35, 120);
-      // (the words only within 40 m of the corner; further off the arrow leans into it a little, more the nearer it gets: Ash, 25 November
-      // 2026, "During the race only show the turn right if I'm less than 40m from the turn. Try to make the main arrow slightly exaggerate a
-      // turn so I know it's coming from main arrow")
-      let turn = "", lean = 0; if (!off) for (let s = b + 8; s <= b + 160; s += 6) { const a = headAt(s - 10), c = headAt(s + 14), d = Math.atan2(Math.sin(c - a), Math.cos(c - a)); if (Math.abs(d) > 0.55) {
-        const td = s - b; if (td <= 40) turn = `${d > 0 ? "\u21B0 Left" : "\u21B1 Right"} turn \u00b7 ${fmtD(td)}`; lean = Math.sign(d) * 0.6 * bsClamp(1 - (td - 40) / 110, 0, 1);  /* (leans up to about 35 degrees, from 150 m out and fully by 40 m (was 110 m out: Ash, 26 November 2026, "go back to exaggerating the arrow a bit so that i have more warning to know I need to turn"), so the turn shows well before the corner: Ash, 25 November 2026, "Use just the big arrow but try to exaggerate a bit left or right the arrow so I know to turn. Before I'm already in the intersection") */ look = Math.min(look, Math.max(td + 16, 20)); break; } }
-      const p = at(Math.min(b + look, t.kind === "park" ? t.D : Infinity));
-      return { x: p.x, z: p.z, y: null, turn, lean }; };
+    // the big arrow: straight at the next target as the crow flies, from what you're in, turned to the way the view faces. Every frame and
+    // nothing eased, or it's behind in a turn. No lean into the next corner and no looking along the road (Ash, 27 December 2026: "it should
+    // always point directly at the next checkpoint as the crow flies"; 26 November 2026: "stop trying to be cleaver and just point directly to
+    // the next checkpoint". Between the two it leaned up to 35 degrees into the next turn, to show it early: not again unless he asks)
+    const pointAt = (t, x, z) => { if (!t || race?.state !== "go") return; const to = Math.atan2(-(t.x - x), -(t.z - z)) - F.yaw, css = `rotate(${(-Math.atan2(Math.sin(to), Math.cos(to)) * 180 / Math.PI).toFixed(1)}deg)`;
+      if (dirArr.style.transform !== css) dirArr.style.transform = css; };
     const finish = now => { race.fin = Math.max(1000, now - race.t0 + race.pen); race.state = "done"; race.free = false; document.body.classList.remove("bsracing", "bsraceout"); race.m = TOT; itemBtn.hidden = true;
       send(["at", race.id, Math.round(TOT), Math.round(race.fin), race.leg, race.leaves]); race.sentAt = now;
       const pl = standings().findIndex(r => r.you) + 1, key = "an3d-race-best-" + Math.round(TOT); let best = 0; try { best = +localStorage.getItem(key) || 0; } catch {}
@@ -45826,7 +45814,7 @@ const handle = async (m, post) => {
         if (left <= 0) { race.state = "go"; goAt = now; if (T.car) T.car.wait = false; say("Go!", 1100, "", true); T.car?.upClose?.(); T.snd?.tone?.(988, 988, 0.5, 0.11, "square"); panel.hidden = true; showItem();
           if (!race.seated) toast("Couldn't get you a car: hop in any car close by and follow the yellow line.", 4000); } }
       const [x, z, y] = here(), kind = T.car?.in ? where()?.kind || "ride" : "foot";
-      markAt(race.state === "done" ? null : aim(x, z, now), x, z); boxesAt(x, z); badgeAt(); lineAt(); newsTick(now);
+      const to = race.state === "done" ? null : aim(x, z, now); markAt(to, x, z); boxesAt(x, z); badgeAt(); lineAt(); newsTick(now);
       if (race.state === "go" && !race.free) {
         // a box: within 2.6 m, if your hands are empty (the car, or the possum on its straight)
         if (!race.item && race.leg < 2) for (const r of BOX) if (r.leg === race.leg && r.back < now && r.b.some(b => Math.abs(b.x - x) < 2.6 && Math.abs(b.z - z) < 2.6)) { r.back = now + 6000; race.item = rollItem(); T.snd?.pop?.();
@@ -45838,7 +45826,9 @@ const handle = async (m, post) => {
         // a peel: within 1.8 m (not your own for the first 2 s)
         if (race.leg < 2) for (const [key, p] of race.peels) if (Math.abs(p.x - x) < 1.8 && Math.abs(p.z - z) < 1.8 && !(p.mine && now - p.at < 2000)) { race.peels.delete(key); send(["peeloff", race.id, key]);
           const ok = T.car?.raceFx?.("hit", 0); if (ok) { say("🍌", 700); tell(p.mine ? "You slipped on your own peel!" : `${nameOf(p.from)}'s banana peel got you!`, true); if (p.from) send(["hit", race.id, "peel", p.from, 1]); } } }
-      if (!force && now - hudT < 200) return; hudT = now;
+      // (over the next gate's line since the last look: look now, not up to 0.2 s on, or the arrow swings back at a gate you've just gone through)
+      const g = race.state === "go" && race.pv != null ? TG[race.ti] : null, over = !!g && ((x - g.x) * Math.sin(g.h) + (z - g.z) * Math.cos(g.h) < 0) !== (race.pv < 0);
+      if (!force && !over && now - hudT < 200) return pointAt(to, x, z); hudT = now;
       if (race.state === "go") { const t = TG[race.ti], dh = Math.hypot(t.x - x, t.z - z); let hit = false;
         // the plane parked for you went (someone else took it): another one there
         if (t.kind === "board" && race.free && !(T.car?.raceParkOk?.() ?? true) && now - (race.parkAt || 0) > 1000) { race.parkAt = now; parkPlane(); }
@@ -45887,19 +45877,18 @@ const handle = async (m, post) => {
           : race.leg === 2 ? `${tm} · ring ${Math.max(1, Math.min(NR, ringNo(race.ti)))} of ${NR}` : race.leg === 1 ? (race.leaves < NEED ? `🍃 ${race.leaves} of ${NEED} leaves · ${tm}` : `🍃 Got them! Run for the plane · ${tm}`) : `${tm} · ${fmtD(TOT - race.m)} to go`; }
       else { cb.textContent = n > 1 ? `Finished ${ord(pl)} of ${n}` : "Finished!"; cs.textContent = `${fmtT(race.fin)} · tap × to close`; }
       std.textContent = n > 1 ? rows.slice(0, 4).map((r, i) => `${i + 1} ${r.you ? "You" : r.name} ${r.fin ? "🏁" : LEG_ICON[r.leg || 0]}${!r.fin && r.leg === 1 ? ` ${Math.min(NEED, r.you ? race.leaves : r.leaves || 0)}🍃` : ""}`).join("  ·  ") : ""; std.hidden = n < 2;
-      // the arrow: towards the next target, turned to how you're facing; driving, towards a point along the road ahead (roadAhead)
-      const tg = race.state === "go" ? aim(x, z, now) : TG[NT - 1], road = race.state === "go" && race.leg === 0 && !race.free && race.missed !== race.ti && tg?.leg === 0 && tg.y == null ? roadAhead(x, z) : null, t = tg, want = Math.atan2(-(t.x - x), -(t.z - z)), rel = bsClamp(Math.atan2(Math.sin(want - F.yaw), Math.cos(want - F.yaw)) + (road?.lean || 0), -Math.PI, Math.PI);  // (at the next checkpoint, leaning a bit into the next turn from 150 m out so it shows early (roadAhead's lean; Ash, 26 November 2026, "go back to exaggerating the arrow a bit so that i have more warning to know I need to turn"). Still no looking along the road ahead. Ash, 26 November 2026: "With the arrow in the race, stop trying to be cleaver and just point directly to the next checkpoint". The road ahead still gives the turn words under it)
-      arr.style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`;
-      dir.hidden = race.state !== "go"; if (!dir.hidden) { dirArr.style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`; const dy = t.y != null && kind === "plane" ? t.y - y : 0, dist = Math.hypot(tg.x - x, tg.z - z) /* (how far to the checkpoint) */, el = Math.atan2(dy, Math.max(8, dist)) * 180 / Math.PI;
+      // the arrow (pointAt), and under it how far
+      const t = race.state === "go" ? aim(x, z, now) : TG[NT - 1]; pointAt(t, x, z);
+      dir.hidden = race.state !== "go"; if (!dir.hidden) { const dy = t.y != null && kind === "plane" ? t.y - y : 0, dist = Math.hypot(t.x - x, t.z - z);  // (how far to the checkpoint)
         // (the arrow shows how far up or down it is too: it stands up and rises on the screen for a ring above you, lies down and drops for one
         // below. Ash, 23 November 2026, "Try to make the arrow show elevation")
         // (as the possum: whether the leaf is up above you, and if it's a golden one, that it takes a jump. Ash, 25 November 2026: "As the
         // possum make the arrow help me know if the leaf is above me")
         // (only once you're within 30 m of the leaf: Ash, 25 November 2026, "With the possum on race, don't show up unless I'm less than 30m
         // away from the object")
-        const ly = tg.kind === "leaf" && tg.top != null && Math.hypot(tg.x - x, tg.z - z) < 30 ? tg.top - y : 0;
-        dirD.textContent = fmtD(dist); const vt = tg.kind === "land" && kind === "plane" && dist < 600 ? (where()?.air ? "\u25BC Land on the finish line" : "Stop on the finish line") : dy > 5 ? `\u25B2 Climb ${Math.round(dy)} m` : dy < -5 ? `\u25BC Dive ${Math.round(-dy)} m` : ly > 1.2 ? (tg.jump && ly < 4.5 ? `\u25B2 Up ${Math.round(ly)} m: jump for it` : `\u25B2 Up ${Math.round(ly)} m: climb`) : ly < -1.5 ? `\u25BC Down ${Math.round(-ly)} m` : "";  // (no turn words under the arrow: the arrow itself shows the turn. Ash, 25 November 2026: "Remove the 2nd turn indicator during a race")
-        if (dirV.textContent !== vt) dirV.textContent = vt; dirV.hidden = !vt; dirV.classList.toggle("dn", dy < -5 || ly < -1.5); dirV.classList.toggle("tn", Math.abs(dy) <= 5 && !!road?.turn); void el; } };
+        const ly = t.kind === "leaf" && t.top != null && dist < 30 ? t.top - y : 0;
+        dirD.textContent = fmtD(dist); const vt = t.kind === "land" && kind === "plane" && dist < 600 ? (where()?.air ? "\u25BC Land on the finish line" : "Stop on the finish line") : dy > 5 ? `\u25B2 Climb ${Math.round(dy)} m` : dy < -5 ? `\u25BC Dive ${Math.round(-dy)} m` : ly > 1.2 ? (t.jump && ly < 4.5 ? `\u25B2 Up ${Math.round(ly)} m: jump for it` : `\u25B2 Up ${Math.round(ly)} m: climb`) : ly < -1.5 ? `\u25BC Down ${Math.round(-ly)} m` : "";  // (no turn words under the arrow. Ash, 25 November 2026: "Remove the 2nd turn indicator during a race")
+        if (dirV.textContent !== vt) dirV.textContent = vt; dirV.hidden = !vt; dirV.classList.toggle("dn", dy < -5 || ly < -1.5); } };
     pracBtn.onclick = e => { R.open(); e.currentTarget.blur(); };
     R.dispose = () => { partyEnd(); leaveRace(); dead = true; card.remove(); big.remove(); autoHud(0); autoEl.remove(); panel.remove(); itemBtn.remove(); dir.remove(); legBox.remove(); pracBtn.remove(); hostCard?.remove(); hostTag?.remove(); removeEventListener("keydown", hostKeys, true); try { hostP?.remove(); } catch {} };
     R.partyHold = ms => { if (party) party.hold = ms; };  // (for tests: stop the party's clock)

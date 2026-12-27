@@ -1,5 +1,5 @@
 // The three Inverloch Prime signs on the empty block beside Inlet Fish & Chips, A'Beckett Street (Ash, 26 December 2026: "In this vacant block of land I want a three nicely styled signs
-// that I can click on"): what fun things there are to do, learn about the place, and twenty interesting spots round town. Tap one from the footpath and it opens; from further off a tap
+// that I can click on"): what fun things there are to do, learn about the place, and fifty interesting spots round town. Tap one from the footpath and it opens; from further off a tap
 // walks you up to it.
 //
 // Only what's in here comes with the town: the boards, their one picture and an empty card. What a sign opens (its words, pictures, the button tour, the feedback form) is
@@ -121,7 +121,7 @@ const hex = n => "#" + n.toString(16).padStart(6, "0");
 // root: Explore's layer; canvas: what the view is drawn on; fly: gives the view (BS.fly); touch: a finger or a mouse; menu: how to fetch what the signs open. (n: how many times it's failed. Some browsers
 // remember that an address didn't load and never ask again, so each new go has its own)
 // Another town's: its own signs, the middle of them, its name, how far out the front of one you're walked to, and drawn: false if it's put the faces up itself
-export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, signs = SIGNS, here = HERE, town = "Inverloch", off = 4.5, drawn = true, menu = n => import("./inverloch-prime-menu.mjs?v=8" + (n ? "&again=" + n : "")) }) {
+export function installPrimeSigns(T, m, { root, canvas, fly, touch, tools = {}, signs = SIGNS, here = HERE, town = "Inverloch", off = 4.5, drawn = true, menu = n => import("./inverloch-prime-menu.mjs?v=12" + (n ? "&again=" + n : "")) }) {
   let missed = 0; const P = { signs, root, dead: false, sign: null, body: null }, ys = signs.map(q => m.groundAt(...q.at)), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const part = drawn && m.addParts([{ ...faces(ys), map: paint(touch ? "Tap" : "Click", touch ? 576 : 1024), roughness: .85, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], onMesh: M => { const t = M.material; if (t?.emissive) { t.emissive.setRGB(.56, .56, .56); t.emissiveMap = t.map; t.needsUpdate = true; } } }]);
   const style = el("style", "", CSS), wrap = el("div", "bs-prime"), card = el("div", "pr-card"); wrap.hidden = true; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); wrap.append(card); document.head.append(style); root.append(wrap);

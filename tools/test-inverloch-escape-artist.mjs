@@ -1,14 +1,22 @@
 // Escape Artist's rules, played out between several pretend phones whose words to each other come twice, late, in any order, or not at all
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { RULES, boxes, chainOf, fmt, gap, met, newGame, riding, standings } from "../town3d/escape-artist.mjs";
+import { readFileSync, statSync } from "node:fs";
+import { RULES, SEEN, STATION, STREAKS, boxes, chainOf, fmt, gap, met, newGame, points, rank, riding, seenAt, settled, standings, streak } from "../town3d/escape-artist.mjs";
 import * as MOTO from "../town3d/motorbikes.mjs";
+import { KINDS as UNITS } from "../town3d/service-vehicles.mjs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), near = (a, b, e = 0.02) => assert.ok(Math.abs(a - b) <= e, `${a} is about ${b}`);
 const at = (k, x, z = 0, h = 0, y = 0) => ({ k, x, y, z, h });
 
-test("the rules Ash asked for", () => { assert.equal(RULES.secs, 300); assert.equal(RULES.stun, 2); assert.equal(RULES.reach, 1); assert.equal(RULES.steps, 8); assert.equal(RULES.step, 0.05); });
+test("the rules Ash asked for", () => { assert.equal(RULES.secs, 300); assert.equal(RULES.stun, 3); assert.equal(RULES.spin, 2); assert.equal(RULES.reach, 1); assert.equal(RULES.steps, 8); assert.equal(RULES.step, 0.05); assert.equal(RULES.free, 30); assert.equal(RULES.each, 5); });
+// what everyone's times come to: the whole game, or as far as it got, less the first one's opening seconds with it (up to 30), which don't count
+const adds = (g, e = 1e-6) => near(g.table().reduce((n, r) => n + r.secs, 0), g.end - Math.min(RULES.free, g.chain[1]?.t ?? g.end), e);
+
+test("the first escape artist, picked by chance, has nothing for the first 30 seconds. Whoever catches them scores from then on", () => {
+  const ids = ["a", "b"]; assert.deepEqual(standings(ids, chainOf([], "a"), 29).map(r => r.secs), [0, 0]); assert.equal(standings(ids, chainOf([], "a"), 50)[0].secs, 20);
+  const early = chainOf([{ n: 1, by: "b", from: "a", t: 12 }, { n: 2, by: "a", from: "b", t: 20 }], "a"); assert.deepEqual(standings(ids, early, 25).map(r => [r.id, r.secs]), [["b", 8], ["a", 5]]);  // (caught at 12, so nothing. b's 8 count, and so does a's second go, 30 seconds up or not)
+  let t = 0; const g = newGame({ id: "g", me: "a", ids, first: "a", t0: 0, send() {}, now: () => t, here: () => true, body: () => null }); t = 10000; near(g.free(), 20); t = 31000; assert.equal(g.free(), 0); t = 12000; g.got(["catch", "g", 1, "a", 11], "b"); assert.equal(g.free(), 0); });
 
 test("1 m in the attacker's favour, measured edge to edge", () => {
   near(gap(at("walk", 0), at("walk~a1", 1.6)), 1); assert.ok(met(at("walk", 0), at("walk", 0), at("walk", 1.6), at("walk", 1.6))); assert.ok(!met(at("walk", 0), at("walk", 0), at("walk", 1.65), at("walk", 1.65)));
@@ -24,7 +32,7 @@ test("ramming a car or a plane counts, whichever end of it you hit", () => {
 test("the wing's out to the side and the tail's behind: a corner of the box round a plane isn't the plane", () => { assert.ok(gap(at("walk", 4.5, -4), at("plane", 0)) > 1.5); assert.ok(gap(at("walk", 0.5, -4), at("plane", 0)) < 1); });
 
 test("every ride the other players can see has a size, and anyone on foot is a person whatever they're wearing", () => {
-  const kinds = app.match(/const RIDEK = new Set\((\[[^\]]*\])\)/); assert.ok(kinds); for (const k of JSON.parse(kinds[1])) assert.ok(riding(k), k); for (const k of ["walk", "walk~abc", "builder", "chef~x", "sesp", "ghost", ""]) assert.ok(!riding(k), k); assert.notEqual(boxes("ses~bl"), boxes("ses~l")); assert.notEqual(boxes("moto~sw"), boxes("moto~s")); });
+  const kinds = app.match(/const RIDEK = new Set\(\[([^\]]*), \.\.\.Object\.keys\(T\.unitKit\?\.KINDS \|\| \{\}\)\]\)/); assert.ok(kinds); for (const k of [...JSON.parse(`[${kinds[1]}]`), ...Object.keys(UNITS)]) assert.ok(riding(k), k); for (const k of ["walk", "walk~abc", "builder", "chef~x", "sesp", "ghost", ""]) assert.ok(!riding(k), k); assert.notEqual(boxes("ses~bl"), boxes("ses~l")); assert.notEqual(boxes("moto~sw"), boxes("moto~s")); });
 
 test("a motorbike, and the jet ski it turns into, are as big as they're drawn with someone on", () => { for (const k of ["s", "c", "t"]) for (const wet of [false, true]) { const [[w, back, front, , top]] = boxes(`moto~${k}${wet ? "w" : ""}`), L = [...MOTO.riding(k), ...(wet ? MOTO.ski(k) : [])], at = MOTO.pose(k, MOTO.ID, { wet }), big = [0, 0, 0, 0];
   L.forEach((p, i) => { const M = at[i] || MOTO.ID; if (!M[0] && !M[5] && !M[10]) return; for (let j = 0; j < p.positions.length; j += 3) { const [x, y, z] = MOTO.at(M, p.positions.slice(j, j + 3)); big[0] = Math.max(big[0], Math.abs(x)); big[1] = Math.min(big[1], z); big[2] = Math.max(big[2], z); big[3] = Math.max(big[3], y); } });
@@ -39,8 +47,8 @@ test("who has it comes out the same whatever order the catches came in", () => {
   assert.deepEqual(chainOf([{ n: 1, by: "b", from: "a", t: 300 }], "a").length, 1); });  // (after time)
 
 test("the longest time wins, and everyone's times add up to the game", () => {
-  const C = chainOf([{ n: 1, by: "b", from: "a", t: 40 }, { n: 2, by: "a", from: "b", t: 200 }], "a"), R = standings(["a", "b", "c"], C, 300); assert.deepEqual(R, [{ id: "b", secs: 160 }, { id: "a", secs: 140 }, { id: "c", secs: 0 }]);
-  assert.deepEqual(standings(["a", "b"], C, 50).map(r => [r.id, r.secs]), [["a", 40], ["b", 10]]); assert.equal(fmt(160), "2:40"); assert.equal(fmt(0), "0:00"); assert.equal(fmt(59.99), "0:59"); });
+  const C = chainOf([{ n: 1, by: "b", from: "a", t: 40 }, { n: 2, by: "a", from: "b", t: 200 }], "a"), R = standings(["a", "b", "c"], C, 300); assert.deepEqual(R, [{ id: "b", pts: 32, secs: 160 }, { id: "a", pts: 22, secs: 110 }, { id: "c", pts: 0, secs: 0 }]);
+  assert.deepEqual(standings(["a", "b"], C, 50).map(r => [r.id, r.secs]), [["a", 10], ["b", 10]]); assert.equal(fmt(160), "2:40"); assert.equal(fmt(0), "0:00"); assert.equal(fmt(59.99), "0:59"); });
 
 // n phones on one clock. lag: ms, each message comes twice; lose: how often one of the two is lost. off: how far out each phone's start is (ms). move(id, secs): where they are. drop:
 // when someone goes for good (secs). cut: { id: [[from, to], ...] }, when a phone's cut off, hearing nothing and not heard. Someone not heard for 15 s has left town, as in townPeers
@@ -55,18 +63,18 @@ function play({ ids, first = 0, lag = [40, 300], lose = 0, off = () => 0, move, 
   return { G, log, said, live: ids.filter(id => !gone.has(id)) }; }
 const same = ({ G, live }) => { const all = live.map(id => JSON.stringify(G[id].chain)); assert.equal(new Set(all).size, 1, all.join("\n")); for (const id of live) assert.equal(G[id].state, "done"); return G[live[0]]; };
 
-test("two players: caught, stunned for two seconds, then the chase is on the other way", () => {
+test("two players: caught, stunned for three seconds, then the chase is on the other way", () => {
   // b stands still. a walks up to b at 1.4 m a second from 20 m off, b has it first
   const { G, log } = play({ ids: ["a", "b"], first: 1, move: (q, s) => q === "a" ? at("walk", Math.max(1, 20 - s * 1.4)) : at("walk", 0) }), g = same({ G, live: ["a", "b"] });
   assert.equal(g.chain[1].id, "a"); near(g.chain[1].t, 13.3, 0.4); const lost = log.find(e => e.k === "lost"); assert.equal(lost.id, "b"); assert.deepEqual(lost.a, ["a"]);
-  for (let i = 2; i < g.chain.length; i++) assert.ok(g.chain[i].t - g.chain[i - 1].t >= 2, `catch ${i} came ${g.chain[i].t - g.chain[i - 1].t} s after the one before it`);  // (they're still within reach, so it goes back and forth, and never quicker than the stun)
-  near(g.table().reduce((n, r) => n + r.secs, 0), 300, 1e-6); });
+  for (let i = 2; i < g.chain.length; i++) assert.ok(g.chain[i].t - g.chain[i - 1].t >= 3, `catch ${i} came ${g.chain[i].t - g.chain[i - 1].t} s after the one before it`);  // (they're still within reach, so it goes back and forth, and never quicker than the stun)
+  adds(g); });
 
 test("nobody can be caught in the first five seconds", () => { const { G } = play({ ids: ["a", "b"], move: () => at("walk", 0), until: 12 }); assert.ok(G.a.chain[1].t >= 5); near(G.a.chain[1].t, 5, 0.2); });
 
 test("four in a scrum, on bad phone reception, with clocks half a second out: everyone still ends with the same list", () => {
   for (let seed = 1; seed <= 12; seed++) { const ids = ["d", "b", "a", "c"], ph = { a: 0, b: 1.7, c: 3.1, d: 4.9 }, r = play({ ids, first: seed % 4, seed: seed * 7919, lose: 0.35, lag: [60, 700], off: id => ph[id] * 100, move: (q, s) => at(q === "c" ? "car~m" : "walk", 9 * Math.sin(s * 0.31 + ph[q]), 7 * Math.cos(s * 0.23 + ph[q] * 2), s) }), g = same(r);
-    assert.ok(g.chain.length > 5, `${g.chain.length} catches`); near(g.table().reduce((n, q) => n + q.secs, 0), 300, 1e-6); for (let i = 1; i < g.chain.length; i++) assert.ok(g.chain[i].t >= g.chain[i - 1].t && g.chain[i].id !== g.chain[i - 1].id); } });
+    assert.ok(g.chain.length > 5, `${g.chain.length} catches`); adds(g); for (let i = 1; i < g.chain.length; i++) assert.ok(g.chain[i].t >= g.chain[i - 1].t && g.chain[i].id !== g.chain[i - 1].id); } });
 
 test("two touch at once: one has it, and the other's told someone got there first", () => {
   let beaten = 0; for (let seed = 1; seed <= 20; seed++) { const { G, log } = play({ ids: ["a", "b", "c"], seed: seed * 104729, lag: [150, 500], move: (q, s) => q === "a" ? at("walk", 0) : at("walk", (q === "b" ? 1 : -1) * Math.max(1.2, 9 - s)), until: 20 });
@@ -74,7 +82,7 @@ test("two touch at once: one has it, and the other's told someone got there firs
 
 test("the escape artist goes, or their phone's put away: it goes to whoever's had it least, with nobody stunned", () => {
   const { G, log } = play({ ids: ["a", "b", "c"], drop: { a: 60 }, move: (q, s) => at("walk", { a: 0, b: 40, c: -40 }[q]) }), g = same({ G, live: ["b", "c"] });
-  assert.equal(g.chain.length, 2); assert.equal(g.chain[1].id, "b"); assert.equal(g.chain[1].left, true); near(g.chain[1].t, 61, 1.2); assert.ok(!log.some(e => e.k === "lost")); assert.equal(g.table()[0].id, "b"); near(g.table()[0].secs, 239, 1.2); });
+  assert.equal(g.chain.length, 2); assert.equal(g.chain[1].id, "b"); assert.equal(g.chain[1].left, true); near(g.chain[1].t, 61, 1.2); assert.ok(!log.some(e => e.k === "lost")); assert.equal(g.table()[0].id, "b"); near(g.end, 196, 1.2); near(g.table()[0].secs, 135, 1.2); assert.equal(g.early, "b"); });
 
 const spread = { a: 0, b: 40, c: -40, d: 80 };  // (nobody near anybody)
 test("a catch made while cut off, that nobody ever hears about, is taken back, and the game that went on without them stands", () => {
@@ -93,15 +101,15 @@ test("two players and a bad patch: neither's handed it for the other going quiet
 test("bad patches all round, all game: every phone still ends with the same list, and nobody shouts", () => {
   for (let seed = 1; seed <= 15; seed++) { let r = seed * 48271; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, ids = ["a", "b", "c", "d"], ph = { a: 0, b: 1.7, c: 3.1, d: 4.9 }, cut = Object.fromEntries(ids.map(id => [id, [0, 1, 2].map(i => { const a = 20 + i * 85 + rnd() * 60; return [a, a + 3 + rnd() * 10]; })]));
     const g0 = play({ ids, first: seed % 4, seed: seed * 7919, lose: 0.25, lag: [60, 600], cut, off: id => ph[id] * 90, move: (q, s) => at("walk", 14 * Math.sin(s * 0.21 + ph[q]), 11 * Math.cos(s * 0.17 + ph[q] * 2)) }), g = same(g0);
-    near(g.table().reduce((n, q) => n + q.secs, 0), 300, 1e-6); assert.ok(g.chain.length > 3); assert.ok(g0.said < 4 * 306 * 1.2, `${g0.said} words`); } });
+    adds(g); assert.ok(g.chain.length > 3); assert.ok(g0.said < 4 * 306 * 1.2, `${g0.said} words`); } });
 
 test("a phone that only went quiet comes back as one of the chasers", () => {
   let t = 0; const out = [], g = newGame({ id: "g", me: "a", ids: ["a", "b", "c"], first: "a", t0: 0, send: d => out.push(d), now: () => t, here: () => true, body: () => null, on: { passed: to => out.push(["passed", to]), lost: () => out.push(["lost"]) } });
   t = 10000; g.step(); t = 40000; g.got(["at", "g", 40, 0, ["a", "b", "c"], [], [[1, 18.5, 1]]], "b"); assert.equal(g.it(), "b"); assert.deepEqual(out.at(-1), ["passed", "b"]); assert.equal(g.stunTil, 0); });
 
 test("everyone else leaves: the game's over, there and then. If they've only gone quiet, it's given 40 seconds", () => { let t = 0, over = 0; const g = newGame({ id: "g", me: "a", ids: ["a", "b"], first: "a", t0: 0, send() {}, now: () => t, here: () => true, body: () => null, on: { over: () => over++ } });
-  for (; t < 30000; t += 100) g.step(); g.got(["out", "g"], "b"); for (; t < 34000; t += 100) g.step(); assert.equal(g.state, "done"); assert.equal(over, 1); near(g.table()[0].secs, 30, 1.2);
-  const { G } = play({ ids: ["a", "b"], drop: { b: 30 }, move: q => at("walk", q === "a" ? 0 : 50), until: 80 }); assert.equal(G.a.state, "done"); assert.ok(G.a.alone); near(G.a.table()[0].secs, 70, 3); });
+  for (; t < 30000; t += 100) g.step(); g.got(["out", "g"], "b"); for (; t < 34000; t += 100) g.step(); assert.equal(g.state, "done"); assert.equal(over, 1); near(g.end, 30, 1.2); near(g.table()[0].secs, 0, 1.2);
+  const { G } = play({ ids: ["a", "b"], drop: { b: 30 }, move: q => at("walk", q === "a" ? 0 : 50), until: 80 }); assert.equal(G.a.state, "done"); assert.ok(G.a.alone); near(G.a.table()[0].secs, 40, 3); });
 
 test("a phone that was asleep puts its clock right from the list", () => { let t = 0; const g = newGame({ id: "g", me: "a", ids: ["a", "b"], first: "b", t0: 0, send() {}, now: () => t, here: () => true, body: () => null }); t = 20000; g.step(); g.got(["at", "g", 95, 1, ["a", "b"], [], []], "b"); near(g.secs(), 95); g.got(["ok", "g", 94, 7], "b"); near(g.secs(), 95); g.got(["ok", "g", 95.6, 7], "b"); near(g.secs(), 95.6); });
 
@@ -113,4 +121,68 @@ test("in the town: only on foot and in what you drive yourself, held still by wh
   for (const want of ['makeAction("tag")', "T.tag?.frame();", "T.tag?.dispose(); T.tag = null;", "(F.pin || F.numbTil > performance.now()) && F.walk", "const tick = dt0 => F.numbTil > performance.now() ? numb(dt0) : steer(dt0);", "No Sky view in Escape Artist."]) assert.ok(app.includes(want), want);
   assert.ok(app.match(/for \(const q of mates\)/g)?.length === 2, "no riding with another player"); assert.ok(app.includes("remoteMesh && !dr.takenBy && !alone"), "no drone"); assert.ok(app.includes("alone ? null : T.traffic?.bus"), "no bus"); });
 
-test("no listener of its own that could hold up a thumb, and nothing fetched", () => { const src = readFileSync(new URL("../town3d/escape-artist.mjs", import.meta.url), "utf8"); assert.ok(!/addEventListener\("(touch|pointer|mouse|wheel)/.test(src)); assert.ok(!/\bfetch\(|setInterval\(|new Image|FontFace/.test(src)); });
+test("no listener of its own that could hold up a thumb, and nothing fetched", () => { const src = readFileSync(new URL("../town3d/escape-artist.mjs", import.meta.url), "utf8"); // (Request air support goes on the finger landing, as a phone sends no click while the other thumb's down. It's passive, so nothing waits on it)
+  const L = src.match(/addEventListener\("(touch|pointer|mouse|wheel)[^\n]*/g) || []; assert.equal(L.length, 1); assert.match(L[0], /^addEventListener\("pointerdown", e => \{ if \(e\.pointerType !== "mouse"\) airSupport\(\); \}, \{ passive: true \}\)/); assert.ok(!/\bfetch\(|setInterval\(|new Image|FontFace/.test(src)); });
+
+const src = readFileSync(new URL("../town3d/escape-artist.mjs", import.meta.url), "utf8");
+test("the police start at the station, clear of one another", () => { assert.ok(STATION.bays.length >= 6);
+  for (const [i, [x, z, h]] of STATION.bays.entries()) { assert.ok(Math.hypot(x - STATION.x, z - STATION.z) < 32, `${i}`); for (const [a, b, c] of STATION.bays.slice(i + 1)) assert.ok(gap(at("police", x, z, h), at("police", a, b, c)) > 0.4, `${x} and ${a}`); }
+  assert.ok(src.includes("const [x, z, h] = spotFor(g, me()), first = g.first === me();")); });
+
+test("the escape artist sees a light in the sky over each of the police, and nothing else pointing at them: no arrow, no pointers at the edges, no names", () => { assert.ok(src.includes('const mine = g.it() === me() && (g.state === "on" || g.state === "wait")')); assert.ok(src.includes("haloMake(Math.min(15, g.ids.length - 1));")); assert.ok(src.includes("T.car?.copOff?.(); haloOff();")); assert.ok(src.includes('if (g.state === "on" && !mine) to = body(A);')); assert.ok(src.includes('way.classList.toggle("off", !to || !p || ')); assert.ok(src.includes("body.bstagit .bs-peer.bs-player, body.bstagit .bs-peer-edge { visibility: hidden !important; }"));
+  for (const want of ['className = "bs-peer-edge"', "bs-peer bs-player"]) assert.ok(app.includes(want), want); });
+
+test("your police car and the ordinary one it turns into, and the plane: made as the game starts, swapped by which shows, and nobody else's to take", () => {
+  for (const want of ["C.copReady = ", "C.copPut = ", "C.copLook = ", "C.copSwap = ", "C.copAir = ", "C.copOff = ", 'if (taken.has(id) || /g/.test(lc || "")) return;', "if (G.cop) return copShow(G);", 'car.own?.cop ? (car.own.civ ? "car~" + car.own.carKind + car.own.carHex.slice(1) + "g" : "police~g" + (sesLit ? "l" : "") + (sesWail ? "s" : ""))', "const L = planes.filter(P => P.locked && !P.cop"]) assert.ok(app.includes(want), want);
+  const look = app.slice(app.indexOf("C.copLook = "), app.indexOf("const copTick = ")); assert.ok(!/addParts|\.hidden|fetch/.test(look), "a catch makes nothing, and moves nothing on the page");
+  const tick = app.slice(app.indexOf("const copTick = "), app.indexOf("// air support: out of whatever")); assert.ok(tick.includes("!F.joys?.some(j => j.held())"), "Code 1 and Lights wait for the thumbs"); });
+
+test("the shapes the others see it in: the car's colour with a g on the end is still that colour, and R asks for the plane", () => { assert.ok(app.includes('/^([0-2])([0-9a-f]{6})g?$/.exec(lc || "")')); for (const k of ["police~gls", "police~gl", "police~g", "car~12f5d8ag", "plane~g", "plane~rg"]) assert.ok(riding(k), k); assert.notEqual(boxes("plane~g"), boxes("police~g"));
+  assert.ok(app.includes('e.code === "KeyR" && !e.ctrlKey && !e.metaKey && BS.town?.tag?.sky?.()')); });
+
+test("a point for every five seconds you stay the escape artist, and what's left over when you're caught is lost", () => { assert.deepEqual([0, 4.99, 5, 9.9, 10, 59.99, 60].map(points), [0, 0, 1, 1, 2, 11, 12]); assert.equal(points(10.3 - 5.3), 1); const ids = ["a", "b"], P = (C, t) => Object.fromEntries(standings(ids, C, t).map(r => [r.id, r.pts]));
+  assert.deepEqual(P(chainOf([], "a"), 34.9), { a: 0, b: 0 }); assert.deepEqual(P(chainOf([], "a"), 35), { a: 1, b: 0 });  // (the first one: nothing for 30 s, then one at 35)
+  const C = chainOf([{ n: 1, by: "b", from: "a", t: 44.9 }, { n: 2, by: "a", from: "b", t: 54.8 }], "a"); assert.deepEqual(P(C, 59.7), { a: 2, b: 1 }); assert.deepEqual(P(C, 59.8), { a: 3, b: 1 });  // (14.9 s is two, 9.9 s is one, and the 4.9 s over isn't carried on)
+  assert.ok(src.includes("a.pts === b.pts")); assert.ok(!/fmt\((?:a|r)\.secs\)/.test(src), "no times where the points go"); });
+
+test("it's settled the moment nobody else could have as many points by the end, and not a moment before", () => { const ids = ["a", "b", "c"], at = (chain, t) => new Map(standings(ids, chain, t).map(r => [r.id, r.pts])), won = L => settled(ids, chainOf(L, "a"));
+  near(won([]).t, 165.05, 1e-6); assert.equal(won([]).id, "a");  // (27 points, with room for 26)
+  near(won([{ n: 1, by: "b", from: "a", t: 160 }]).t, 295.05, 1e-6); assert.equal(won([{ n: 1, by: "b", from: "a", t: 160 }]).id, "b");  // (b has 27 to a's 26, and nobody has five seconds left)
+  near(won([{ n: 1, by: "b", from: "a", t: 170 }]).t, 165.05, 1e-6); assert.equal(won([{ n: 1, by: "b", from: "a", t: 165 }]), null);  // (27 all, whatever happens now)
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; let early = 0, open = 0;
+  for (let n = 0; n < 600; n++) { let chain = [{ id: "a", t: 0 }]; for (let t = 0; ;) { t = Math.round((t + 3 + rnd() * rnd() * 160) * 100) / 100; if (t >= 300) break; const last = chain.at(-1).id, rest = ids.filter(q => q !== last); chain.push({ id: rest[Math.floor(rnd() * 2)], t }); }
+    // (the long way round: every 0.05 s, whether anyone but the leader could still get there, by having it from then on)
+    const open2 = t => { const T = at(chain, t), L = [...T].sort((p, q) => q[1] - p[1]), has = chain.filter(c => c.t <= t).at(-1).id; return ids.some(y => { if (y === L[0][0]) return false; const best = y === has ? at(chain.filter(c => c.t <= t), 300).get(y) : T.get(y) + points(300 - t); return best >= L[0][1]; }); };
+    const S = settled(ids, chain); if (!S) { open++; for (let t = 1; t < 300; t += 0.5) assert.ok(open2(t), `it was settled at ${t}`); continue; } early++;
+    assert.ok(!open2(S.t), "someone could still have won"); assert.equal([...at(chain, S.t)].sort((p, q) => q[1] - p[1])[0][0], S.id); for (let t = Math.max(1, S.t - 40); t < S.t - 0.06; t += 0.05) assert.ok(open2(t), `it was settled at ${t}, before ${S.t}`);
+    const on = chain.filter(c => c.t <= S.t); assert.deepEqual(settled(ids, [...on, { id: ids.find(q => q !== on.at(-1).id), t: S.t + 0.5 }]), S); }  // (nothing after it changes it)
+  assert.ok(early > 300 && open > 5, `${early} settled early, ${open} open to the end`);
+  const t0 = performance.now(), big = Array.from({ length: 80 }, (_, i) => ({ id: "p" + i % 16, t: i * 3.7 })); for (let i = 0; i < 20; i++) settled(Array.from({ length: 16 }, (_, i) => "p" + i), big); assert.ok((performance.now() - t0) / 20 < 12, "it takes too long"); });
+
+test("nobody can beat the leader, so every phone stops there and then, on the same time and the same winner", () => { const { G, log } = play({ ids: ["a", "b", "c"], lose: 0.2, off: id => ({ a: 0, b: 200, c: 400 })[id], move: q => at("walk", { a: 0, b: 40, c: -40 }[q]) }); const g = same({ G, live: ["a", "b", "c"] }); assert.equal(g.early, "a");
+  for (const id of ["a", "b", "c"]) { near(G[id].end, 165.05, 1e-6); assert.equal(G[id].table()[0].id, "a"); } const T = log.filter(e => e.k === "time"); assert.equal(T.length, 3); for (const e of T) near(e.t, 166.6, 0.7); });
+
+test("a catch that was still on its way opens it up again, and it's played on", () => { let t = 0; const out = [], g = newGame({ id: "g", me: "c", ids: ["a", "b", "c"], first: "a", t0: 0, send() {}, now: () => t, here: () => true, body: () => null, on: { time: () => out.push(["time", t / 1000]), again: () => out.push(["again", t / 1000]), over: () => out.push(["over", t / 1000]) } });
+  const run = to => { for (; t < to * 1000; t += 50) { if (t % 1000 === 0) for (const q of ["a", "b"]) g.got(["ok", "g", t / 1000, g.chain.length > 1 ? -1 : -1], q); g.step(); } }; run(167.5); assert.equal(g.state, "close"); assert.equal(g.early, "a"); g.got(["catch", "g", 1, "a", 163], "b"); run(169); assert.equal(g.state, "on"); assert.equal(g.early, null); assert.equal(g.it(), "b"); assert.deepEqual(out.map(q => q[0]), ["time", "again"]); });
+
+test("someone's caught: they're held for three seconds, the rest of the police for two, and the new escape artist not at all", () => { const { G, log } = play({ ids: ["a", "b", "c", "d"], move: (q, s) => at("walk", { a: 0, b: Math.max(1.2, 22 - s), c: -40, d: 80 }[q]), until: 22 }), when = log.find(e => e.k === "mine"); assert.equal(when.id, "b");
+  const T = id => { const e = log.find(e => e.id === id && (e.k === "lost" || e.k === "news")); return [e.k, (G[id].stunTil - 7000) / 1000 - e.t]; }; const [k, s] = T("a"); assert.equal(k, "lost"); near(s, 3); for (const id of ["c", "d"]) { const [k, s] = T(id); assert.equal(k, "news"); near(s, 2); } assert.equal(G.b.stunTil, 0); assert.ok(log.filter(e => e.k === "news").every(e => e.a[2] === true));
+  // (handed on, as someone's gone: nobody spins. Nor for one that happened a while ago)
+  let t = 60000, spun = null; const g = newGame({ id: "g", me: "c", ids: ["a", "b", "c"], first: "a", t0: 0, send() {}, now: () => t, here: () => true, body: () => null, on: { news: (l, f, s) => { spun = s; } } }); g.step(); g.got(["pass", "g", 1, "a", 59, "b"], "b"); assert.equal(spun, false); assert.equal(g.stunTil, 0); g.got(["at", "g", 60, 0, ["a", "b", "c"], [], [[1, 59, 1]]], "b"); });
+
+test("Dominating and the rest: by how long since they got it, the first one from when their points start", () => { assert.deepEqual(STREAKS.map(q => q[1]), ["Slippery", "Dominating", "Unstoppable", "Untouchable", "Legendary"]); assert.equal(rank(29.9), -1); assert.equal(STREAKS[rank(60)][1], "Dominating"); assert.equal(rank(400), 4);
+  const one = chainOf([], "a"); assert.equal(streak(one, 20), 0); assert.equal(streak(one, 90), 60); assert.equal(streak(chainOf([{ n: 1, by: "b", from: "a", t: 12 }], "a"), 43), 31); });
+
+test("a handicap slows you by all of it, and takes half as much off your steering", () => { assert.equal(RULES.handling, 0.5); assert.ok(src.includes("{ car: perk(), hc: k, handling: RULES.handling }")); assert.ok(src.includes("grip: 1 - (1 - k) * RULES.handling")); assert.ok(app.includes("(Math.abs(v) / (8 * K * (C.gripK || 1))) ** 2"));
+  const f = app.match(/C\.gripK = RR\?\.handling != null \? (.*?) : 1;/)[1], grip = new Function("k", "RR", `return ${f}`); near(0.8 * grip(4, { handling: 0.5 }), 0.9, 1e-9); near(0.6 * grip(8, { handling: 0.5 }), 0.8, 1e-9); near(grip(0, { handling: 0.5 }), 1, 1e-9);
+  const race = app.match(/T\.car\?\.raceRide\?\.\(\{ car: race\.car, hc: myHc[^)]*\)/); assert.ok(race && !race[0].includes("handling"), "the race is as it was"); });
+
+test("the escape artist starts somewhere different each game: a place with a name, 95 to 310 m from the station, that's on the street it says", () => { const T = JSON.parse(readFileSync(new URL("../town3d/town.json", import.meta.url), "utf8")), seg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+  const by = (x, z) => { const D = new Map(); for (const r of T.roads) { const p = r[5]; if (r[0] > 4 || r[3] < 40) continue; for (let i = 0; i + 3 < p.length; i += 2) { const d = seg(x, z, [p[i] / 10, p[i + 1] / 10], [p[i + 2] / 10, p[i + 3] / 10]), n = T.names[r[4]] || ""; if (d < (D.get(n) ?? 1e9)) D.set(n, d); } } return [...D].sort((a, b) => a[1] - b[1]); };
+  assert.ok(new Set(SEEN.map(s => s[0])).size >= 16); for (const [key, name, x, z, on] of SEEN) { const d = Math.hypot(x - STATION.x, z - STATION.z); assert.ok(d > 95 && d < 310, `${name} is ${d} m off`); assert.equal(seenAt([x, z, 0])[1], name); if (on) continue; const [near1, near2] = by(x, z); assert.equal(near1[0], name, `${x}, ${z} is on ${near1[0]}`); assert.ok(near1[1] < 6, `${name} is ${near1[1]} m from the road`); assert.ok(!near2 || near2[1] > 25, `${name} at ${x}, ${z} is only ${near2[1]} m from ${near2[0]}`); }
+  assert.equal(seenAt(null), null); assert.equal(seenAt([900, 900, 0]), null); assert.ok(src.includes("s[0] === seenLast ? 1 : 0")); });
+
+test("the police get a radio call while they wait, there's a recording for every place, and the answer goes as they're let go", () => { for (const key of [...new Set(SEEN.map(s => s[0])), "en-route"]) { const b = statSync(new URL(`../town3d/voice/radio/${key}.mp3`, import.meta.url)).size; assert.ok(b > 5000 && b < 32000, `${key} is ${b} bytes`); }
+  assert.ok(src.includes("Alpha 219, we have a 10-11 in progress. Last seen")); assert.ok(src.includes("Requesting your assistance.")); assert.ok(src.includes("Confirmed, Command. En route.")); assert.ok(src.includes("if (cop && !g.called && s < -0.5 && g.seen)"));
+  // (sirens on from the start, but not over the top of it)
+  assert.ok(src.includes("T.snd?.sirenHold?.(s < RULES.head || t < (g.talk || 0))")); assert.ok(src.includes("T.snd?.sirenHold?.(false)")); assert.ok(app.includes("g.gain.setTargetAtTime(sirHeld ? 0 : 0.045")); assert.ok(app.includes("async line(set, key)")); });

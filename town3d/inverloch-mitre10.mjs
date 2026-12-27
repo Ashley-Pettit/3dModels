@@ -234,9 +234,9 @@ export function build(K, T) {
   // the odd bins and yellow posts out the front, and the two stakes on the grass
   for (const [u, lid] of [[95.25, 0xd9ae2c], [94.6, 0x2f9a63], [93.95, 0x2f9a63]]) K.wheelie(...at(u, -15), Math.atan2(S, C), lid, 0x2c3a36); for (const [u, v] of [[89.2, -15.1], [88.75, -16.3]]) K.bollard(...at(u, v), 1.15, .1, 0xd9b52f); K.bollard(...at(106.9, -30.4), 1, .05, 0xe6e8e6); K.bollard(...at(107.5, -29.9), 1.3, .03, 0xd9622c);
 
-  // ==== power poles: the two at the corner, one by the trade door, one at the yard's gate
+  // ==== power poles: one at the corner, one by the trade door, one at the yard's gate. A second, bare one stands by the corner's in Rod's photos, but the town's kerb runs inside where it was, so it stood on the road (Ash, 27 December 2026: "Remove random pole on road")
   const pole = (u, v, h, r, arms, turn = 0) => { const g = land(u, v), [x, z] = at(u, v); K.pole(x, z, g - .3, g + h, r, 0x8b8072); for (const [y, w] of arms) { const a = Math.atan2(S, C) + turn, c = Math.cos(a) * w, s = Math.sin(a) * w; K.beam([x - c, g + y, z - s], [x + c, g + y, z + s], .05, 0x7c756a); } K.post(x, z, r + .05); };
-  pole(5.2, 4.6, 11, .16, [[10.6, 1.2], [9.6, 1.2]], 1.2); pole(3.6, 1.2, 11.4, .17, []); pole(5.4, 51.5, 8.6, .17, []); pole(78.9, -22.9, 12, .19, [[11.6, 1.3], [10.4, 1.3], [9.2, 1.3]], -.36);
+  pole(5.2, 4.6, 11, .16, [[10.6, 1.2], [9.6, 1.2]], 1.2); pole(5.4, 51.5, 8.6, .17, []); pole(78.9, -22.9, 12, .19, [[11.6, 1.3], [10.4, 1.3], [9.2, 1.3]], -.36);
 
   // ==== the ground. The yard's asphalt, its concrete, straw along the wire; the lawns, the path round the corner and past the bays; the bays; the forecourt and the hire yard
   const LX = K.lay, E = roadEdge;

@@ -27,6 +27,9 @@ test("the walls, the glass, the fences and what's in the yard stop you", () => {
     for (const [n, l] of Object.entries(shut)) for (const p of along(l, .3)) assert.ok(room(...p) < .16, `${n} at ${say(p)}: ${room(...p).toFixed(2)}${phone(small)}`); } });
 function W(s, o) { return at(M.SHED.u0 + o, M.DOOR[0] + s); }
 
+test("nothing stands on the road at the corner of Cashin Street, and the power pole's on the grass", () => {
+  for (const { small, room } of BOTH) { for (const p of [[3.6, 1.2], [0, 2], [2, 0], [0, 12]]) assert.ok(room(...at(...p)) > 1.5, `${p}: ${room(...at(...p)).toFixed(2)}${phone(small)}`); assert.ok(room(...at(5.2, 4.6)) < .05); } });
+
 test("you stand on the porch's floor, with no step along any of those ways higher than a kerb", () => {
   for (const { small, floor, land } of BOTH) { const [x, z] = f(18.4, 5.2); assert.ok(floor(x, z) >= land(x, z)); const p = f(18, 2); assert.ok(floor(...p) > land(...p) + .04 && floor(...p) < land(...p) + .4, `${floor(...p) - land(...p)}`);
     for (const [n, l] of Object.entries(WAYS)) { let was = null; for (const q of along(l, .1)) { const y = floor(...q); if (was != null) assert.ok(Math.abs(y - was) < .2, `${n}: ${(y - was).toFixed(2)} at ${say(q)}${phone(small)}`); was = y; } } } });

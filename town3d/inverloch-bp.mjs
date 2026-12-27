@@ -1,16 +1,17 @@
 // The BP on the corner of Williams Street and Bayview Avenue (Rod's list, 24 December 2026, with eight photos he took there that day). It was a small green canopy turned the wrong way, a plain
 // one behind it, and a house where the shop is. Now: the long striped canopy over three islands of pumps, the plain white one from it back to the shop, the shop with its ice freezer and gas
-// cages, the price sign, the guard rail and its garden bed, the diesel pump by the road, the fence and bins along the south side, and the flats behind.
+// cages, the price sign, the guard rail and its garden bed, the diesel pump by the road, and the fence and bins along the south side. (Two flats were made up behind it from these photos: the
+// real row is inverloch-townhouses.mjs's.)
 //
 // Sizes were worked out from the eight photos lined up with each other (to about 2 px in 1600; the underside comes out at 4.05 m, and the sign on it says 4.1). The two streets' kerbs are where
-// the model has them, up to 4 m further out than they are, so the ways in are longer than in life. The shop's back and the flats' far sides aren't in the photos: they're plain.
+// the model has them, up to 4 m further out than they are, so the ways in are longer than in life. The shop's back isn't in the photos: it's plain.
 import { line, four, inside, clear } from "./inverloch-kit.mjs?v=12";
 
 // u: metres north along the front of the big canopy, from its south end; v: metres back from its front (west)
 const O = [-48.5, -587.4], A = [.1414, -.98995], B = [-.98995, -.1414];
 export const at = (u, v) => [O[0] + A[0] * u + B[0] * v, O[1] + A[1] * u + B[1] * v];
 const P = (...q) => q.map(p => at(...p));
-export const BIG = { l: 21.29, w: 7.51, under: 4.05, top: 4.87 }, SMALL = { u0: 7.01, u1: 11.07, v1: 15.46, under: 3.98, top: 4.72 }, SHOP = { u0: 1.42, u1: 14.93, v0: 15.42, v1: 22.28, head: 2.53, top: 3.42 }, FLATS = { u0: 1.3, u1: 16.65, v0: 27.4, v1: 42 };
+export const BIG = { l: 21.29, w: 7.51, under: 4.05, top: 4.87 }, SMALL = { u0: 7.01, u1: 11.07, v1: 15.46, under: 3.98, top: 4.72 }, SHOP = { u0: 1.42, u1: 14.93, v0: 15.42, v1: 22.28, head: 2.53, top: 3.42 };
 // the islands: each one's front post. They run a sixth of a right angle off square to the canopy: `on`(t, s) is t metres along one towards the shop, s metres to its north side
 export const ISLANDS = [[3.41, 2.88], [10.43, 2.88], [17.47, 2.88]], ALONG = [.287, .958];
 const on = ([u, v], t, s = 0) => at(u + ALONG[0] * t + ALONG[1] * s, v + ALONG[1] * t - ALONG[0] * s), DIR = [A[0] * ALONG[0] + B[0] * ALONG[1], A[1] * ALONG[0] + B[1] * ALONG[1]];
@@ -22,11 +23,11 @@ export const GARDEN = [...BED, [-40.55, -606.75], [-36.55, -606], [-34, -603.15]
 // the streets' edges at the two ways in, north to south and west to east
 const EAST = [[-17.35, -591.05], [-17.1, -589], [-16.95, -586], [-17.05, -585], [-17.05, -581.1]], NORTH = [[-61, -611.93], [-59, -611.77], [-56.4, -611.55], [-49, -610.97], [-45.75, -610.7]];
 const box4 = ({ u0, u1, v0, v1 }) => P([u0, v0], [u1, v0], [u1, v1], [u0, v1]);
-export const HOUSE = box4(SHOP), HOME = box4(FLATS), ICE = P([10.47, 14.33], [12.75, 14.33], [12.75, 15.42], [10.47, 15.42]), STORE = P([-2.35, 17.5], [.5, 17.5], [.5, 22.6], [-2.35, 22.6]);
+export const HOUSE = box4(SHOP), ICE = P([10.47, 14.33], [12.75, 14.33], [12.75, 15.42], [10.47, 15.42]), STORE = P([-2.35, 17.5], [.5, 17.5], [.5, 22.6], [-2.35, 22.6]);
 const OLD = [[-53.48, -598.98], [-65.18, -596.97]];  // (the middles of the town's own outlines, 4 and 5 in town.json: the canopies and the shop)
 export const gone = (x, z) => OLD.some(([a, b]) => Math.hypot(a - x, b - z) < 2);
 const YARD = [[-17.1, -590.7], [-17.1, -580.95], [-27.5, -579.8], [-33, -581.6], ...P([-4.4, 10], [-4.4, 22.4], [21.6, 22.6])], TOP = [[-61.2, -611.95], [-45.6, -610.7], [-44.4, -607.5], [-34, -597.3], [-28.3, -592.4]];
-export const noPeople = (x, z) => [HOUSE, HOME, GARDEN, [...YARD, ...TOP]].some(r => inside(r, x, z));
+export const noPeople = (x, z) => [HOUSE, GARDEN, [...YARD, ...TOP]].some(r => inside(r, x, z));
 // (in three: past the road's edge at each way in, so its kerb goes too, and either side of a slit through both old middles; the slit's east end, where the old lane crossed it, has a ring of its own)
 const HULL = [[-17.1, -590.7], [-17.1, -580.95], [-27.5, -579.8], ...P([-4.6, 6], [-4.6, 22.4], [21.7, 22.6]), [-61.2, -611.95], [-45.6, -610.7]];
 export const clearings = [...clear(HULL, OLD[0], [OLD[1][0] - OLD[0][0], OLD[1][1] - OLD[0][1]].map((d, i, a) => d / Math.hypot(...a))), ...clear([[-52.4, -600.6], [-52.4, -597.8], [-26, -601.4], [-26, -604.4]])].map(c => ({ ...c, roads: true }));
@@ -136,12 +137,8 @@ export function build(K, T, m) {
   // the white iron store between the shop and the fence
   { const y = ground(...at(-1, 18)), [a, b, c, d] = STORE, WHT = 0x95a1ac; for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) { const Q = K.on(p, q, y); Q.skin("rib", WHT, [[0, -.6], [Q.L, -.6], [Q.L, 2.7], [0, 2.7]]); Q.box(-.02, Q.L + .02, -.03, .03, 2.62, 2.74, 0x8a959f); } flatTop(STORE, y + 2.7, 0xa3a9ab); K.on(a, b, y).flat(0x596369, 1.7, 2.1, 1.75, 2.25, .06); K.pole(...at(-1.2, 19), y + 2.7, y + 3.05, .16, 0xb9bfc2); K.pole(...at(-1.2, 19), y + 3.05, y + 3.12, .24, 0xb9bfc2); K.wallIn(STORE); }
 
-  // ==== the flats behind: grey render over pale brick, high narrow windows, and two balconies facing Bayview Avenue
-  { const { u0: a, u1: b, v0: c, v1: d } = FLATS, y = ground(...at(b, c)), Q = K.on(at(a, c), at(b, c), y), GR = 0x687584, PALE = 0xa0a9ae, BR = 0x9a948d, glazed = [[8.2, 9.95], [11.15, 12.85], [3.2, 4.9]]; Q.skin("brick", BR, [[1.9, -1], [Q.L, -1], [Q.L, 3.05], [1.9, 3.05]]); Q.flat(0x858d93, 1.9, Q.L, 3.05, 3.11, .03); Q.flat(GR, 1.9, Q.L, 3.05, 6.2, 0); for (const [s, t] of glazed) Q.glass([[s, 4.68], [t, 4.68], [t, 5.24], [s, 5.24]], { d: -.02, bar: 0x2f353b, w: .07, hex: 0x8a99a5, low: 0x5b6872 }); Q.flat(PALE, 0, 1.9, -1, 6.2, 0); Q.box(-.05, Q.L + .05, -.1, .04, 6.2, 6.3, 0x8e979d); Q.box(13.56, 13.7, .02, .14, 2.2, 5.6, 0x8a959e); Q.box(13.42, 13.84, .02, .3, 5.4, 5.85, 0x8a959e); Q.box(4.9, 13.56, .02, .1, 2.12, 2.2, 0x8a959e);
-    // (the balconies' ends: the near one's stop 3 cm short behind the side wall, and the far one's pale frame goes round the corner 4 cm out from the back wall. Both ended level
-    // with those walls, and flickered. Ash, 25 December 2026, with a picture: "We've had this issue a lot b4 with two things competing")
-    const R = K.on(at(b, c), at(b, d), y); R.flat(BR, 0, R.L, -1, 2.45, -1.3); R.box(.03, 6.5, -1.3, 0, 5.5, 6.2, GR); R.box(.03, 6.5, -1.3, 0, 2.45, 3, GR, .85); R.box(6.5, 7.7, -1.5, .12, 2.6, 6.35, PALE); R.box(7.7, R.L + .04, -1.3, .1, 5.55, 6.2, PALE); R.box(7.7, R.L + .04, -1.3, .1, 2.45, 3.05, PALE, .9); R.box(R.L - .5, R.L + .04, -1.3, .1, 3.05, 5.55, PALE); R.box(-.02, .24, -1.3, 0, 3, 5.5, GR); R.flat(PALE, .24, 6.5, 3, 5.5, -1.3, .8); R.flat(PALE, 7.7, R.L - .5, 3.05, 5.55, -1.3, .8); for (const [s, t] of [[1.2, 4], [8.8, 11.4]]) R.glass([[s, 3.05], [t, 3.05], [t, 5.2], [s, 5.2]], { d: 1.26, bar: 0x2f353b, cols: [.5], hex: 0x6f7f8b, low: 0x2b343b }); for (const [s, t] of [[.26, 6.48], [7.72, 12.3]]) { for (const q of [0, 1]) R.box(s, t, -.06, -.02, 3.05 + q * .92, 3.1 + q * .92, 0x7d868c); const n = 6; for (let i = 0; i <= n; i++) { const u = s + (t - s - .04) * i / n; R.box(u, u + .04, -.06, -.02, 3.05, 4, 0x59636a); } } for (const [s, t] of [[1, 3.6], [8.6, 10.6]]) R.flat(0x23282c, s, t, .1, 2.15, -1.28); R.box(-.05, R.L + .05, -.1, .14, 6.2, 6.3, 0x8e979d);
-    for (const [p, q] of [[at(b, d), at(a, d)], [at(a, d), at(a, c)]]) { const Z = K.on(p, q, y); Z.flat(BR, 0, Z.L, -1.2, 3.05, 0); Z.flat(GR, 0, Z.L, 3.05, 6.2, 0); Z.box(-.05, Z.L + .05, -.1, .04, 6.2, 6.3, 0x8e979d); } flatTop(HOME, y + 6.16, 0x878f94); K.wallIn(HOME); K.fence(P([20.9, 23.4], [14.6, 23.4], [-3.6, 23.4]), { kind: "paling", h: 1.95, hex: 0x837c6f, post: 0x6e675b }); K.fence(P([20.9, 22.75], [15.1, 22.75]), { kind: "iron", h: 1.35, hex: IRON }); for (const [u, v] of [[17.94, 21.5], [17.8, 22.45]]) { const p = at(u, v), g = ground(...p); K.pole(...p, g - .1, g + 4.35, .055, 0xb9c0c3); K.post(...p, .09); } }
+  // ==== at the back of the forecourt: the low iron fence along the lane and the two white poles. (The townhouses past the lane are inverloch-townhouses.mjs's)
+  K.fence(P([19.25, 22.75], [15.1, 22.75]), { kind: "iron", h: 1.35, hex: IRON }); for (const [u, v] of [[17.94, 21.5], [17.8, 22.45]]) { const p = at(u, v), g = ground(...p); K.pole(...p, g - .1, g + 4.35, .055, 0xb9c0c3); K.post(...p, .09); }
 
   // ==== the ground: concrete to both streets, the gardens, the lawns that were painted over as concrete
   const FORE = [[-20.25, -591.1], [-21.6, -591.3], [-26.7, -592.2], ...BED, [-45.7, -608.8], [-49, -609.1], [-58, -609.8], [-61, -610.05], ...P([21.1, 22.6], [-4.1, 22.6], [-4.1, 10], [-3.3, 6.4]), ...SOUTH.slice(0, -1).reverse(), [-25.4, -585.4], [-20.7, -581.2]];
