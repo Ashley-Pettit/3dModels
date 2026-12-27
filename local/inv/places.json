@@ -19,7 +19,7 @@
     { "slug": "bowls-club", "name": "The bowls club", "what": "The greens and the clubhouse by the foreshore. Tap to stand there in 3D.", "at": [213, -184, 3.142, 0.02] },
     { "slug": "jetty", "name": "The jetty", "what": "The fishing jetty beside the boat ramp. Tap to stand at its start in 3D.", "at": [340.4, -149.8, -2.8, -0.08] },
     { "slug": "boat-ramp", "name": "The boat ramp", "what": "At the inlet, with the SES rescue boat tied up at its end. Tap to stand at the top in 3D.", "at": [329.35, -144.08, -2.697, -0.06] },
-    { "slug": "angling-club", "name": "The Angling Club", "what": "Anderson Inlet Angling Club. Tap to stand out the front in 3D.", "at": [1004, -250, 0, 0.02] },
+    { "slug": "angling-club", "name": "The Angling Club", "what": "Anderson Inlet Angling Club. Tap to stand out the front in 3D.", "at": [1003.4, -265.7, -0.267, 0.03] },
     { "slug": "surf-beach", "name": "The surf beach", "what": "On the sand by the water. Tap to stand there in 3D.", "at": [-2424, 1128, 3.05, -0.04] },
     { "slug": "surf-club", "name": "The surf club", "what": "Inverloch Surf Life Saving Club. Tap to stand out the front in 3D.", "at": [-2449.5, 1006.5, -2.65, 0.06] },
     { "slug": "rsl", "name": "The RSL", "what": "Inverloch RSL. Tap to stand beside it in 3D.", "at": [-338.8, -462.5, 2.815, 0.08] },
