@@ -2,3 +2,5 @@
 13:22:11.789 == first {"ready":true,"h":"hand","s":null,"step":0,"alone":false,"claim":false,"hist":2,"scr":[402,874],"inner":[402,874],"move":[18,717,135,135],"look":[249,717,135,135]}
 13:22:24.392   page starts at [ 0, 0 ] screen 402 874
 13:22:33.938    TAKEN {"h":"first","mode":"native","where":"first","x":201,"name":"hand, then Move","move":[0,94],"look":[],"taken":["move"],"at":301,"afterThumb":207,"left":0,"times":1,"hand":1,"gone":false,"err":null}
+13:23:11.003    TAKEN {"h":"first","mode":"native","where":"first","x":201,"name":"hand, then Look","move":[],"look":[0,98],"taken":["look"],"at":299,"afterThumb":201,"left":0,"times":1,"hand":1,"gone":false,"err":null}
+13:24:05.529    TAKEN {"h":"first","mode":"native","where":"first","x":201,"name":"hand, then Move, then Look","move":[0,98],"look":[],"taken":["move"],"at":247,"afterThumb":149,"left":0,"times":1,"hand":1,"gone":false,"err":null}
