@@ -25,7 +25,7 @@ test("nobody driving past sets him talking, and no parked car is in reach while 
 test("he's Moorooka's mechanic by another name: the same upgrades, on foot or in whatever you drive", () => {
   const moo = app.match(/\{ id: "mech", name: "Mechanic",[^}]*\}/)[0]; assert.match(moo, /car: 10/); assert.ok(app.includes(`...(T.invMechanic ? [{ ...MOO_LOCALS.find(q => q.id === "mech"), name: "Andy the mechanic"`));
   assert.match(app, /if \(q\.id === "mech"\) return show\(.*pick\(q, CAR_UPS, "car", "car"\)\);/); assert.equal(Function(`return ${app.match(/const CAR_UPS = (\[\[[\s\S]*?\]\]);/)[1]}`)().length, 5);
-  const drives = new RegExp(app.match(/\/(\^\([a-z|]+\)\$)\/\.test\(String\(me\.k\)\.split\("~"\)\[0\]\) \? \(q\.car/)[1]); for (const k of ["car~m", "car~o", "gold", "bus", "van~l", "ses", "fire~l"]) assert.ok(drives.test(k.split("~")[0]), k);
+  const drives = new RegExp(app.match(/\/(\^\([a-z|]+\)\$)\/\.test\(String\(me\.k\)\.split\("~"\)\[0\]\)(?: \|\| unitIs\(T, me\.k\))? \? \(q\.car/)[1]); for (const k of ["car~m", "car~o", "gold", "bus", "van~l", "ses", "fire~l"]) assert.ok(drives.test(k.split("~")[0]), k);
 });
 
 test("he says who he really is before he offers, with only what the workshop lists", () => {
