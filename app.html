@@ -13530,7 +13530,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=128", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=129", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -21086,7 +21086,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
-    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=11", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
+    const stripping = cfg.place === "moo" ? import(new URL("moorooka-strip.mjs?v=12", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: Beaudesert Road's shops could not be loaded", error); return null; }) : null;
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
@@ -21149,7 +21149,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=66", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=67", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21196,6 +21196,7 @@ const handle = async (m, post) => {
       globalThis.anOwnChurch = globalThis.anOwnInlet = !!rodAsset; globalThis.anOwnRamsey = !!rodAsset?.PLACES?.ramsey; globalThis.anOwnBeachBox = !!rodAsset?.PLACES?.beachBox; globalThis.anOwnTheInlet = !!rodAsset?.PLACES?.theInlet; globalThis.anHub = rodAsset?.PLACES?.hub || null;  // (and the path to where its front door used to be)
       globalThis.anOutline = rodAsset?.outline ? (x, z) => rodAsset.outline(x, z)?.map(v => v * 10) || null : null;  // (in tenths of a metre, as the model has its outlines: in metres the pub came out a tenth of its size and stood in the inlet, with nothing behind Ramsey Boulevard's shops)
        // (the pub's outline without the bottle shop, Barry Plant and the butcher on its end, which inverloch-bottle-shop.mjs draws, and the drive between them left open)
+      globalThis.anFour = rodAsset?.PLACES?.four || null;  // (4 Williams Street and the shops it's on the back of: inverloch-four-williams.mjs)
       globalThis.anOwnRainbow = !!rodAsset?.PLACES?.rainbow;  // (and Rainbow Park's made-up playground and tables: inverloch-rainbow-park.mjs)
       globalThis.anOwnServo = globalThis.anOwnBowls = globalThis.anOwnJetty = globalThis.anOwnCoach = !!rodAsset;  // (and its made-up petrol station on the corner of Bayview Avenue: inverloch-bp.mjs has the real one)
       globalThis.anOwnSkatePark = !!skateAsset;  // (and its own pale ramps)
@@ -21877,7 +21878,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invInletEsplanade(T, m, BS.B.THREE);  // the Inlet Hotel, the vacant land at 16 The Esplanade, the V/Line stop
         if (inv && m.addParts) invCentreFootpaths(T, m, BS.B.THREE);
         if (inv && m.addParts) invWilliamsRow(T, m, BS.B.THREE);  // 2-4 Williams Street: The Local, Inver Convenience, Inver Accessories
-        if (inv && m.addParts) invWilliams4(T, m, BS.B.THREE);  // 4 Williams Street's cottage and its black fence
+        if (inv && m.addParts && !globalThis.anFour) invWilliams4(T, m, BS.B.THREE);  // 4 Williams Street's cottage and its black fence (for when inverloch-four-williams.mjs can't be loaded)
         const places = [...mine.filter(g => !g.group).map(g => ({ name: g.name, walk: g.walk, fly: above(g.target[0], g.target[1], g.walk.yaw) })),
           ...(m.overview ? [{ name: "The whole city", water: true, fly: () => m.overview() }] : []),
           ...m.spots().map(s => { let dx = s.x - s.tx, dz = s.z - s.tz; const d = Math.hypot(dx, dz) || 1, r = Math.min(stand[1], d * stand[0]); dx /= d; dz /= d;
@@ -26463,8 +26464,9 @@ const handle = async (m, post) => {
       return c; };
     const corrug = (w, d, col) => { const c = document.createElement("canvas"); c.width = Math.round(w * 24); c.height = 64; const g = c.getContext("2d"); g.fillStyle = col; g.fillRect(0, 0, c.width, 64);
       for (let x = 0; x < c.width; x += 4) { g.fillStyle = x % 8 ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.14)"; g.fillRect(x, 0, 2, 64); } return c; };
+    const shady = list => list.map(p => ({ shade: 2, ...p }));  // (twice the sky's light, as Beaudesert Road's have: SHADE in moorooka-strip.mjs)
     for (const f of MOO_FRONTS) {
-      if (small < 1 && parts.length > 40) m.addParts(parts.splice(0));  // (on a phone they go a few at a time: each lot's sent to the graphics chip and let go of before the next is painted)
+      if (small < 1 && parts.length > 40) m.addParts(shady(parts.splice(0)));  // (on a phone they go a few at a time: each lot's sent to the graphics chip and let go of before the next is painted)
       f.wall ||= "#e9e6df";  // (a front without a wall colour stopped every shop after it: its glass's plinth shaded an undefined colour)
       // the front's own frame: x along it from the left as you face it, y up from the ground at the wall, o out from the wall
       const len = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), X = [f.n[1], -f.n[0]], left = (f.b[0] - f.a[0]) * X[0] + (f.b[1] - f.a[1]) * X[1] >= 0 ? f.a : f.b;
@@ -27240,7 +27242,7 @@ const handle = async (m, post) => {
     }
     parts.push({ positions: new Float32Array(P), normals: new Float32Array(Nn), colors: new Float32Array(Cc), matrix: I, color: [1, 1, 1], roughness: 0.7, doubleSide: true });
     try { const plates = details?.doorPart(doors, I); if (plates) parts.push(plates); } catch (e) { console.warn("Town model: the shops' hours couldn't go on their doors", e); }
-    m.addParts(parts.splice(0)); P.length = Nn.length = Cc.length = 0;  // (the lists they were gathered in: the vet's joke keeps hold of this function)
+    m.addParts(shady(parts.splice(0))); P.length = Nn.length = Cc.length = 0;  // (the lists they were gathered in: the vet's joke keeps hold of this function)
     return out;
   }
   // ---- 6 Beaudesert Road's street, from Ash's photos (Ash, 15 November 2026: "improve the model near 6 Beaudesert rd for
@@ -27294,6 +27296,9 @@ const handle = async (m, post) => {
     ["Rainbow Park's barbecue shed, from Rod's photos", "Now it's the real one: the gated doorway and one long window on the street, round green posts, the steep iron roof with the little one over the way in, one long barbecue, dark tables, and terracotta tiles with cream diamonds. The gate's open, so walk through", -122.6, -219.4, -2.129, 0.03],
     ["The shed's garden, its sign and the coloured fence", "The Wyeth-McNamara Park sign, the smooth old banksia by the path, the little trees along the wall, round grey shrubs, timber bollards and hoops for bikes. The footpath runs where it really does, 3 metres further from the shed, and so does the fence, in the right order of colours", -119.6, -228.9, -2.731, -0.016],
     ["The barbecue shed from the playground", "The little roof over the way in, a pergola of green pipes each side of it with a table under each, the rails with their rings, the bottlebrushes, and the bins. Turn round for the two old gums, and the playground, which has moved 3.4 metres north to where it stands", -107.2, -205.9, 0.585, 0.036],
+    ["The plane has more to look at", "At the old airfield. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", 661, -2698, -0.905, -0.03],
+    ["4 Williams Street, the house and its fence", "From Rod's six photos. The white weatherboard house with its two gables, the stone-ended verandah (you can walk up onto it), the chimney and the pink hydrangeas. The black steel fence goes all the way round now: up on a low blue wall along Williams Street, round the corner and right along the front to The Inlet, then palings up the side. There's a footpath outside it where there was only grass, and the cream house with the green roof behind", -41.6, -300.6, -0.95, 0.03],
+    ["2 Williams Street's shops, and the ramp on the corner", "The long awning on its twelve posts, Inver Accessories' black windows with the gold stroke, and the stepped wall over them. They stop where the house's boards start. The footpath runs on past the power pole to a ramp with two pale panels, for the crossing", -50.9, -302.4, -0.79, 0.05],
     ["The Nest's front, square and off Rod's photos", "1A Williams Street. Its front runs square to its sides now, where it stood on an angle. There's a balcony at each end upstairs, behind the bands of timber. Downstairs it's set back in the middle, with a glass door across each corner, a step up with a rail, and a rack of clothes by Sunni Rae's, which is the right-hand shop. The other one's for lease", -39.1, -379.7, 1.411, 0.12],
     ["The loading zone by the bakery", "Yellow lines along the kerb from the bakery's tables to the middle of The Nest, then the angle parking, with the kerb's own signs at each end. The kerb comes in a little further along to leave room to walk", -44.4, -386.2, 2.5, -0.22],
     ["The carnival's printed banners, from Rod's photos", "Down the drive by the netball courts and behind the seats: pink and blue rays, the fair in black along the foot, the big yellow oval and FAMILY CARNIVAL in orange, on temporary fence with coloured feet. The operator's own logo is left off, so the oval says Inverloch. Look the other way from the courts for the second one", -207, -505.6, -0.85, 0.05],
@@ -27888,6 +27893,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The plane has more to look at", "On the big lawn in Civic Centre Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did", 5740.9, -12989.9, 1.672, -0.03],
     ["The Mayor and the postie stand on the lawn", "Out the front of the council. They were 25 cm down in it", 5848, -13199.6, -0.829, -0.06],
     ["No more old town after a crash", "If the phone closes the page and brings back an old saved copy, it goes to the latest version by itself while the loading screen is up. The number at the bottom right should be the one Claude gave you. Once you're in the town it never reloads on you", 5754.2, -13194.7, 0.292, -0.05],
     ["No more blank screen with only the sticks", "Reload the page and, while it loads, switch to another app for a minute, then come back: the loading screen is still up until the town is there. If it takes longer than usual, it says so and has a Try again button", 5754.2, -13194.7, 0.292, -0.05],
@@ -27998,6 +28004,8 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The plane has more to look at", "In Alexander Park. A blue spinner and two air intakes on its nose, a propeller with yellow tips that leans over when it's stopped, a wing with a curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side with a door under the front one, covers over the wheels, struts with some thickness, an aerial, and a red beacon on the fin. Walk round it, then get in: it flies as it did. The golden plane has the same, in gold", -246.9, 456.8, 2.237, -0.03],
+    ["Brighter shopfronts in the shade", "The shops under the awnings and on the shady side of Beaudesert Road were nearly as dark as the back of a house. They get twice the light in the shade now, so you can read the signs. What's in the sun looks the same", -115.3, -220.3, -0.976, 0.09],
     ["Yeronga Park's swimming pools", "This was all lawn. The 50 m pool's here now, with its eight lanes, and the 25 m one behind it under its blue shade, the children's pool, the sails, the brollies and the loungers. They're measured off the 2026 satellite view. Walk in: it's a paddle", -312.6, -1553.3, 0.939, -0.08],
     ["Toohey Forest's picnic grounds", "They were grey boxes. This is the notice board at Mayne Estate, as it is in Street View, with the dark roof beside it, then the white one with the barbecue. Over the hill there are three more shelters and the toilets", 1461, 213.5, 0.271, 0.04],
     ["Koala Park's rotunda", "Another grey box gone: the picnic shelter in the trees by the community garden, with its tables and tap. The brush turkey's mound is just over there", 262, -452, 0.862, 0.02],
@@ -32141,6 +32149,7 @@ const handle = async (m, post) => {
     [-41.5,-416.75],[-42.25,-410.5],[-43.25,-404.25],[-31.25,-415.25],
     // Keep the four Williams crossovers north of High clear of the original roadside parking.
     [-31,-491.25],[-18.75,-502.5],[-15.75,-522.75],[-21.25,-557.25],
+    [-41.75,-302.25],  // on the corner's footpath, by the fence at 4 Williams Street
     [-608.499373,76.254422],  // 37 Venus Street driveway mouth
     [9.5,-624.25],[-146.75,-415.25],[-12.5,-638.75],[-7.25,-525.25],  // the four that stood on a footpath (23 December 2026: every car's outline tried against every path)
     // and 88 more (Ash, 15 December 2026: "Fix parked cars, don't park cars in middle of roads or near intersections"): every car on a
@@ -51199,7 +51208,7 @@ const handle = async (m, post) => {
     // a shopfront on the model's own wall: found by stepping in from the sign's spot until the model is solid there (or out, until
     // it isn't), then a verandah with its name on the front edge, glass in a frame and a door. One picture holds every name. FoodWorks and
     // Serious Surf Stuff have their own, above
-    { const OWN = globalThis.anOwnWilliams ? /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL|RAY WHITE INVERLOCH|GATHER & DEVOUR|INVY CAFE)$/ : /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow, and the rest of that street in inverloch-williams.mjs)
+    { const OWN = globalThis.anOwnWilliams ? /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL|RAY WHITE INVERLOCH|GATHER & DEVOUR|INVY CAFE|SUNNI RAE)$/ : /^(FOODWORKS|SERIOUS SURF STUFF|THE LOCAL)$/,  // (The Local has its own front in 2-4 Williams Street's row, invWilliamsRow, and the rest of that street in inverloch-williams.mjs. Sunni Rae's old shop, in the middle of that row, had a verandah of its own under the row's)
        PAL = [["#7a1f1f", "#ffffff"], ["#1f3f2c", "#f6c945"], ["#c7342c", "#ffffff"], ["#2e8b57", "#ffffff"], ["#d8312b", "#ffffff"], ["#1f3f7a", "#ffffff"], ["#15161a", "#ffffff"], ["#f2f2ee", "#1b1830"], ["#6b2d6b", "#ffffff"], ["#f4d21f", "#2b2e31"]];
       const solid = (x, z) => { const [X, Z] = block.at(x, z); return !!m.solidAt?.(X, Z); };
       // Inverloch Palace is listed at 2 A'Beckett: the grey wall between Inlet Fish & Chips (4) and Stockdale & Leggo (2A), which
@@ -61062,6 +61071,17 @@ const handle = async (m, post) => {
       [[-25.9,-341.85,.12],[-31.2,-342.55,.12],[-33.2,-342.8,.12],
         ...spread([-34.8,-343.02,.12],row(.03)),
         row(.055),row(.18),row(.46),row(.73),row(1.05)]);
+    // ...and on from there round the corner, past the low wall at 4 Williams Street, then along The Esplanade between its fence and the kerb (Rod's photos, 14 and 27 December 2026).
+    // It was lawn from the end of the shops
+    if (globalThis.anFour) {
+      // (the kerb is let down for the crossing just past the power pole. It's this one as far as the paving goes: the town's own stops wherever somebody has paved up to it)
+      const ramp = [[-44.2,-305.85,.252,.02],[-41.1,-305.85,.11]], off = [[-44.2,-303.7,.255,.02],[-41.42,-303.5,.11]];
+      front([[-43.92,-310.7,.265],[-44.2,-308.5,.262],[-44.2,-306.35,.254],ramp[0]],[row(1.05),[-40.74,-308.5,.11],[-41.03,-306.35,.11],ramp[1]]);
+      front([ramp[0],off[0]],[ramp[1],off[1]],[0xb7afa0],99);
+      front([off[0],[-44.2,-303.1,.256,.075],[-44.2,-301.1,.258,.075]],[off[1],[-42.05,-303,.12],[-41.52,-302.62,.12]]);
+      under([-43.78,-310.7,.345],row(1.05)); under([-44.06,-301.1,.33],[-41.52,-302.62,.12]);
+      pave([[[-44.06,-301.1,.333],[-41.52,-302.62,.12]],[[-42.3,-300.75,.13],[-40.35,-301.85,.12]],[[-40.64,-300.31,.13],[-39.26,-301.14,.12]],[[-34.45,-296.25,.13],[-33.66,-297.46,.12]],[[-28.6,-292.41,.13],[-27.81,-293.62,.12]],[[-22.75,-288.57,.13],[-21.95,-289.78,.12]],[[-16.9,-284.73,.13],[-16.1,-285.94,.12]],[[-11.04,-280.89,.13],[-10.25,-282.1,.12]],[[-5.19,-277.05,.13],[-4.4,-278.26,.12]],[[-2.35,-275.18,.13],[-1.55,-276.39,.12]],[[2.23,-272.04,.13],[3.09,-273.27,.12]]]);
+    }
     // The far side of High, both fronts of 14 to 16 Williams Street: out from the paving under its verandah (invWilliamsHighShops) to the
     // kerb. A path and a branch of it ran along here on bare ground, over the edge of that paving.
     front([[2.5,-449.8,.22,.06],[-9.5,-451.43,.22,.06],[-16.5,-452.38,.22,.04],
@@ -61220,6 +61240,7 @@ const handle = async (m, post) => {
     panel(-34.4,-359.42,.13);
     panel(-34.4,-347.68,.13);
     panel(-43.63,-413.83,-1.44);
+    if (globalThis.anFour) { panel(-42.3,-304.05,.05); panel(-43.33,-304.55,-.785); }  // (and off 4 Williams Street's corner)
 
     const common={doubleSide:true,roughness:.94,onGround:true,matrix:new THREE.Matrix4().elements};
     // Drawn as the model draws its streets: no shadow of their own on the ground beside them, and the same pull towards the camera
@@ -61252,8 +61273,9 @@ const handle = async (m, post) => {
   // (what OpenStreetMap had, cleared of the model's own building too)
   const INV_WIL_OSM = [[[-42.2, -312.4], [-38.0, -343.4], [-36.02, -343.13], [-40.22, -312.13]]];
   const INV_WIL_CLEAR = [...INV_WIL.tris, ...INV_WIL_OSM].map(t => t.map(([x, z]) => [-38.637 - z / 111008.5, 145.73000000000002 + x / 87072]));
+  // (since 27 December 2026 the shops as far as The Local, and the house on the end of them, are inverloch-four-williams.mjs's: `own`. The Local and the mural are still here)
   function invWilliamsRow(T, m, THREE) {
-    const E = INV_WIL, parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
+    const own = globalThis.anFour, SOUTH = INV_WIL.outline[7], E = own ? { outline: [INV_WIL.outline[0], INV_WIL.outline[1], [-27.03, -333.32], [-37.21, -334.33]] } : INV_WIL, parts = [], v3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), col = new THREE.Color();
     const mesh = spec => { const b = { pos: [], nor: [], col: spec.map ? null : [], uv: spec.map ? [] : null, spec }; parts.push(b); return b; };
     const add = (b, geo, hex, x, y, z, ry = 0) => { const g = geo.index ? geo.toNonIndexed() : geo;
       M4.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0, "YXZ")), new THREE.Vector3(1, 1, 1)); N3.getNormalMatrix(M4); if (b.col) col.setHex(hex);
@@ -61297,9 +61319,9 @@ const handle = async (m, post) => {
       const cap = new THREE.ExtrudeGeometry(shape, { depth: .12, bevelEnabled: false }); cap.rotateX(-Math.PI / 2); add(plain, cap, 0xd9d6cf, 0, H, 0); }
     (T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false)).polygon(E.outline);
     // the Williams Street front, t from its south end (0) to the north (31.3)
-    const W = line(E.outline[7], E.outline[0]);
-    W.put(plain, box(14, .9, .3), WHITE, 17, H + .45, .1); W.put(plain, box(14.2, .1, .36), 0xd9d6cf, 17, H + .92, .1);  // the stepped parapet's raised middle
-    W.put(plain, box(7.2, .62, .06), 0xe6dccb, 17.2, H - .2, .05); W.put(sign, plane(7, .6, 2), 0xffffff, 17.2, H - .2, .09);
+    const W = line(SOUTH, E.outline[0]);
+    if (!own) W.put(plain, box(14, .9, .3), WHITE, 17, H + .45, .1); if (!own) W.put(plain, box(14.2, .1, .36), 0xd9d6cf, 17, H + .92, .1);  // the stepped parapet's raised middle
+    if (!own) { W.put(plain, box(7.2, .62, .06), 0xe6dccb, 17.2, H - .2, .05); W.put(sign, plane(7, .6, 2), 0xffffff, 17.2, H - .2, .09); }
     // The shopfronts, built like the town centre's (Ash, 15 December 2026: "Shop windows for the local, and inver conv, follow normal
     // pattern"): a tiled riser under the glass, the town centre's pictures of what's inside (shelves of small things at Inver Convenience,
     // gifts and things hung up at Inver Accessories, a café's counter and tables at The Local), aluminium framing and mullions, a glazed
@@ -61324,14 +61346,16 @@ const handle = async (m, post) => {
       for (const e of [d0 - .04, d1 + .04]) W.put(plain, box(.08, 2.4, .08), ALU, e, 1.2, .23);  // (their backs 2 cm in front of the windows: they were on the same plane, and flickered)
       const gw = t1 - t0 - .4, gc = (t0 + t1) / 2;
       W.put(plain, box(gw, .08, .08), ALU, gc, 2.43, .23); W.put(plain, box(gw, .42, .05), 0x2b3a44, gc, 2.68, .15); W.put(plain, box(gw, .07, .08), ALU, gc, 2.9, .23); };
-    front(.2, 11.2, 8.9, [512, 0], 0);    // Inver Accessories
-    front(11.2, 22.4, 13.6, [0, 0], 1);   // Inver Convenience
+    if (!own) front(.2, 11.2, 8.9, [512, 0], 0);    // Inver Accessories
+    if (!own) front(11.2, 22.4, 13.6, [0, 0], 1);   // Inver Convenience
     front(23.5, 31.1, 27.6, [0, 256], 0); // The Local
-    for (const t of [.12, 11.2, 22.45, 23.45, 31.18]) W.put(plain, box(.3, 2.95, .2), TRIM, t, 1.47, .1);  // the pilasters
+    for (const t of own ? [23.45, 31.18] : [.12, 11.2, 22.45, 23.45, 31.18]) W.put(plain, box(.3, 2.95, .2), TRIM, t, 1.47, .1);  // the pilasters
     // the awning (south 22 m) on posts, its navy fascia and boards
+    if (!own) {
     W.put(plain, box(22.4, .14, 2.8), 0xdcdad3, 11.2, 3.05, 1.4); W.put(plain, box(22.4, .6, .12), 0x1d2a4a, 11.2, 3.3, 2.8);
     for (let t = .3; t <= 22.3; t += 3.7) W.put(plain, box(.1, 3.0, .1), 0x1d2a4a, t, 1.5, 2.65);
     W.put(sign, plane(5.2, .56, 0), 0xffffff, 16.8, 3.3, 2.87); W.put(sign, plane(5.6, .56, 1), 0xffffff, 5.6, 3.3, 2.87);
+    }
     // The Local, at the north end: its timber-trimmed door and its sign
     for (const e of [27.03, 28.17]) W.put(plain, box(.1, 2.45, .14), 0x6b4a32, e, 1.22, .26);
     W.put(sign, plane(2.6, .7, 3), 0xffffff, 26.6, 3.3, .05);
@@ -69575,7 +69599,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=9c161104").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=daf7b908").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
@@ -73666,22 +73690,64 @@ float anNoise(vec2 p) {
       for (const sx of [-1, 1]) { b.box(sx * 0.6 - 0.14, sx * 0.6 + 0.14, 0.5, 0.58, 2.1, 2.17, lin("#fff6d8")); b.box(sx * 0.6 - 0.14, sx * 0.6 + 0.14, 0.58, 0.68, -2.17, -2.12, lin("#b3202a")); for (const z of [1.32, -1.3]) b.wheel(sx * 0.86, 0.34, z, 0.34, 0.26); }
       return [b.part({ roughness: 0.3 })];
     }
-    // the body, nose to tail: spinner, cowl, firewall, cabin, tail cone
-    const S = [[2.78, 0.07, 1.24, 1.38], [2.5, 0.45, 0.95, 1.6], [1.5, 0.58, 0.85, 1.75], [0.85, 0.6, 0.8, 2.0], [-1.0, 0.58, 0.85, 1.98], [-2.8, 0.3, 1.2, 1.75], [-4.4, 0.08, 1.45, 1.7]];
-    S.slice(0, -1).forEach((s, i) => b.hull(s, S[i + 1], i === 0 ? GREY : WHITE, i === 2 ? GLASS : WHITE, i === 0 || i === S.length - 2));  // the slope from the cowl up to the roof is the windscreen
+    // the body, nose to tail: nose bowl, cowl, firewall, cabin, tail cone
+    // (more to look at since 27 December 2026. Ash: "The plane needs a little more detail in the model". A spinner and air intakes on its nose, a propeller with yellow tips, a wing with a
+    // curved top and rounded tips, a red light on the left tip and a green one on the right, flaps and ailerons marked, two windows a side, a door, covers over the wheels, struts with some
+    // thickness, an aerial and a beacon on the fin. Nothing's moved: the wheels, the span and the hub are where they were. Whatever's laid on a surface stands 1.2 cm off it, so nothing flickers)
+    const RED = lin("#c8322b"), GREEN = lin("#1f9d4d"), LAMP = lin("#fff3c4"), SEAM = lin("#8d9299"), TIPY = lin("#e9b824");
+    const S = [[2.62, 0.36, 1.03, 1.52], [2.5, 0.45, 0.95, 1.6], [1.5, 0.58, 0.85, 1.75], [0.85, 0.6, 0.8, 2.0], [-1.0, 0.58, 0.85, 1.98], [-2.8, 0.3, 1.2, 1.75], [-4.4, 0.08, 1.45, 1.7]];
+    S.slice(0, -1).forEach((s, i) => b.hull(s, S[i + 1], WHITE, i === 2 ? GLASS : WHITE, i === 0 || i === S.length - 2));  // the slope from the cowl up to the roof is the windscreen
+    const side = z => { let i = 0; while (i < S.length - 2 && z < S[i + 1][0]) i++; return S[i][1] + (S[i + 1][1] - S[i][1]) * (S[i][0] - z) / (S[i][0] - S[i + 1][0]); };  // how far out the body's side is at z
+    const band = z => 0.6085 + 0.0065 * (1.45 - z) / 2.45;  // and the stripe along the cabin
+    // a flat piece facing `o`, and a run of pieces end to end (each [z, half width, bottom, top], x of its middle given)
+    const face = (a, c, e, f, col, o) => { const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = e[0] - a[0], vy = e[1] - a[1], vz = e[2] - a[2];
+      if ((uy * vz - uz * vy) * o[0] + (uz * vx - ux * vz) * o[1] + (ux * vy - uy * vx) * o[2] >= 0) b.quad(a, c, e, f, col); else b.quad(f, e, c, a, col); };
+    const run = (L, x, col, top = col) => L.slice(0, -1).forEach((s, i) => b.hull([...s, x], [...L[i + 1], x], col, top, i === 0 || i === L.length - 2));
+    // a bar from a to c across the plane (x, y), from z0 back to z1, t thick
+    const bar = (a, c, z0, z1, t, col) => { const dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * t / 2, ny = dx / l * t / 2, q = (p, s, z) => [p[0] + nx * s, p[1] + ny * s, z];
+      face(q(a, 1, z0), q(c, 1, z0), q(c, 1, z1), q(a, 1, z1), col, [nx, ny, 0]); face(q(a, -1, z0), q(c, -1, z0), q(c, -1, z1), q(a, -1, z1), col, [-nx, -ny, 0]);
+      face(q(a, -1, z0), q(c, -1, z0), q(c, 1, z0), q(a, 1, z0), col, [0, 0, 1]); face(q(a, -1, z1), q(c, -1, z1), q(c, 1, z1), q(a, 1, z1), col, [0, 0, -1]); };
+    const wingTop = z => 2.035 + 0.135 * (z + 0.55) / 0.55 + 0.012, tailTop = z => 1.572 + 0.028 * (z + 4.35) / 0.5 + 0.012;  // just over the wing behind its thickest part, and over the back of the tailplane
     for (const sx of [-1, 1]) {
-      b.quad([sx * 0.612, 1.3, 0.75], [sx * 0.612, 1.3, -0.85], [sx * 0.6, 1.9, -0.85], [sx * 0.612, 1.9, 0.75], GLASS);  // side windows
-      b.quad([sx * 0.47, 1.2, 2.45], [sx * 0.6, 1.22, 1.45], [sx * 0.6, 1.36, 1.45], [sx * 0.47, 1.34, 2.45], BLUE); b.quad([sx * 0.6, 1.0, 1.45], [sx * 0.615, 1.0, -1.0], [sx * 0.615, 1.2, -1.0], [sx * 0.6, 1.2, 1.45], BLUE);  // the stripe
+      const gx = z => sx * (side(z) + 0.012), dx = z => sx * (band(z) + 0.011), out = [sx, 0, 0], up = [0, 1, 0];
+      face([gx(0.75), 1.32, 0.75], [gx(0.06), 1.32, 0.06], [gx(0.06), 1.9, 0.06], [gx(0.75), 1.9, 0.75], GLASS, out);  // the door's window
+      face([gx(-0.06), 1.32, -0.06], [gx(-0.85), 1.38, -0.85], [gx(-0.85), 1.8, -0.85], [gx(-0.06), 1.9, -0.06], GLASS, out);  // the back seat's
+      face([gx(1.4), 1.6, 1.4], [gx(0.9), 1.36, 0.9], [gx(0.9), 1.9, 0.9], [gx(1.4), 1.72, 1.4], GLASS, out);  // and the windscreen comes round the corner
+      for (const [z0, z1, y0, y1] of [[0.77, 0.79, 0.9, 1.93], [0.02, 0.04, 0.9, 1.93], [0.04, 0.77, 0.9, 0.92]]) face([dx(z1), y0, z1], [dx(z0), y0, z0], [dx(z0), y1, z0], [dx(z1), y1, z1], SEAM, out);  // the door, and its handle
+      b.box(Math.min(sx * 0.59, sx * 0.635), Math.max(sx * 0.59, sx * 0.635), 1.245, 1.275, 0.1, 0.2, DARK);
+      b.quad([sx * 0.47, 1.2, 2.45], [sx * 0.6, 1.22, 1.45], [sx * 0.6, 1.36, 1.45], [sx * 0.47, 1.34, 2.45], BLUE); b.quad([sx * 0.6085, 1.0, 1.45], [sx * 0.615, 1.0, -1.0], [sx * 0.615, 1.2, -1.0], [sx * 0.6085, 1.2, 1.45], BLUE);  // the stripe (a full centimetre off the cabin at its widest: it was 4 mm)
       b.quad([sx * 0.6, 1.02, -1.0], [sx * 0.31, 1.36, -2.8], [sx * 0.31, 1.5, -2.8], [sx * 0.6, 1.2, -1.0], BLUE); b.quad([sx * 0.31, 1.36, -2.8], [sx * 0.09, 1.5, -4.38], [sx * 0.09, 1.6, -4.38], [sx * 0.31, 1.5, -2.8], BLUE);
-      b.box(sx * 5.4 - 0.4, sx * 5.4 + 0.4, 1.99, 2.17, -0.56, 0.96, BLUE);  // wing tips
-      b.quad([sx * 0.55, 0.9, 0.42], [sx * 2.4, 2.0, 0.42], [sx * 2.4, 2.0, 0.3], [sx * 0.55, 0.9, 0.3], GREY);  // wing strut
-      b.quad([sx * 0.5, 0.88, -0.05], [sx * 1.15, 0.3, -0.05], [sx * 1.15, 0.3, -0.2], [sx * 0.5, 0.88, -0.2], GREY); b.wheel(sx * 1.2, 0.24, -0.12, 0.24, 0.14);  // main wheels
+      face([sx * 0.17, 1.27, 2.632], [sx * 0.32, 1.27, 2.632], [sx * 0.32, 1.45, 2.632], [sx * 0.17, 1.45, 2.632], DARK, [0, 0, 1]);  // an air intake each side of the spinner
+      // the wing's tip, rounded off, with its light: red on the left (+x), green on the right
+      [[0.965, 0.2, 1.99, 2.072], [0.6, 0.38, 1.99, 2.212], [0.0, 0.41, 1.99, 2.182], [-0.565, 0.33, 1.99, 2.047]].forEach((s, i, L) => { if (i < L.length - 1) { const e = L[i + 1]; b.hull([...s, sx * (4.99 + s[1])], [...e, sx * (4.99 + e[1])], BLUE, BLUE, i === 0 || i === L.length - 2); } });
+      b.box(Math.min(sx * 5.73, sx * 5.79), Math.max(sx * 5.73, sx * 5.79), 2.06, 2.14, 0.42, 0.58, sx > 0 ? RED : GREEN);
+      // flaps inboard and ailerons outboard: the line they hinge on, and where each starts and stops
+      face([sx * 0.62, wingTop(-0.215), -0.215], [sx * 4.97, wingTop(-0.215), -0.215], [sx * 4.97, wingTop(-0.185), -0.185], [sx * 0.62, wingTop(-0.185), -0.185], SEAM, up);
+      for (const x of [0.62, 2.75, 4.955]) face([sx * x, wingTop(-0.2), -0.2], [sx * (x + 0.025), wingTop(-0.2), -0.2], [sx * (x + 0.025), wingTop(-0.54), -0.54], [sx * x, wingTop(-0.54), -0.54], SEAM, up);
+      face([sx * 0.16, tailTop(-4.1), -4.1], [sx * 1.77, tailTop(-4.1), -4.1], [sx * 1.77, tailTop(-4.07), -4.07], [sx * 0.16, tailTop(-4.07), -4.07], SEAM, up);  // the elevator's
+      face([sx * 0.052, 1.76, -4.13], [sx * 0.052, 1.76, -4.16], [sx * 0.052, 2.56, -4.16], [sx * 0.052, 2.56, -4.13], SEAM, out);  // and the rudder's
+      bar([sx * 0.56, 0.92], [sx * 2.4, 2.02], 0.42, 0.3, 0.04, GREY);  // wing strut
+      bar([sx * 0.5, 0.9], [sx * 1.17, 0.46], -0.04, -0.2, 0.05, GREY); b.wheel(sx * 1.2, 0.24, -0.12, 0.24, 0.14);  // main wheels, each under its cover
+      run([[0.34, 0.035, 0.27, 0.37], [0.14, 0.1, 0.17, 0.5], [-0.12, 0.105, 0.15, 0.54], [-0.44, 0.08, 0.2, 0.47], [-0.74, 0.02, 0.31, 0.37]], sx * 1.2, WHITE, BLUE);
     }
-    b.box(-5.0, 5.0, 2.0, 2.16, -0.55, 0.95, WHITE);  // the wing, over the cabin
-    b.box(-1.8, 1.8, 1.52, 1.6, -4.35, -3.5, WHITE);  // tailplane
-    b.hull([-3.3, 0.04, 1.68, 1.7], [-4.42, 0.04, 1.68, 2.95], WHITE); b.hull([-3.98, 0.045, 2.6, 2.62], [-4.44, 0.045, 2.6, 2.97], BLUE);  // fin, with a blue tip
+    run([[0.95, 5.0, 2.0, 2.06], [0.6, 5.0, 2.0, 2.2], [0.0, 5.0, 2.0, 2.17], [-0.55, 5.0, 2.0, 2.035]], 0, WHITE);  // the wing, over the cabin: flat underneath, curved on top
+    run([[-3.45, 1.15, 1.545, 1.575], [-3.85, 1.8, 1.52, 1.6], [-4.1, 1.8, 1.534, 1.586], [-4.35, 1.8, 1.548, 1.572]], 0, WHITE);  // tailplane, swept at the front
+    b.hull([-3.3, 0.04, 1.68, 1.7], [-4.42, 0.04, 1.68, 2.95], WHITE); b.hull([-3.98, 0.05, 2.6, 2.62], [-4.44, 0.05, 2.6, 2.97], BLUE);  // fin, with a blue tip (a centimetre proud of it each side: it was half that)
+    b.box(-0.03, 0.03, 2.9, 3.04, -4.43, -4.35, RED); b.box(-0.03, 0.03, 1.54, 1.62, -4.46, -4.39, LAMP);  // the beacon on top of it, and the white light at the tail
     b.box(-0.04, 0.04, 0.2, 0.95, 1.95, 2.05, GREY); b.wheel(0, 0.2, 2.0, 0.2, 0.12);  // nose wheel
-    const p = mesh(); p.box(-0.95, 0.95, -0.075, 0.075, -0.02, 0.02, DARK); p.box(-0.12, 0.12, -0.12, 0.12, -0.05, 0.12, GREY);
+    run([[2.36, 0.03, 0.23, 0.31], [2.2, 0.085, 0.15, 0.42], [2.0, 0.09, 0.13, 0.46], [1.74, 0.07, 0.18, 0.4], [1.5, 0.02, 0.27, 0.32]], 0, WHITE, BLUE);
+    for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2, a1 = (i + 1) / 8 * Math.PI * 2; b.tri([0, 1.31, 2.93], [Math.cos(a0) * 0.14, 1.31 + Math.sin(a0) * 0.14, 2.6], [Math.cos(a1) * 0.14, 1.31 + Math.sin(a1) * 0.14, 2.6], BLUE); }  // the spinner
+    face([0.13, 1.07, 2.632], [0.27, 1.07, 2.632], [0.27, 1.15, 2.632], [0.13, 1.15, 2.632], LAMP, [0, 0, 1]); b.box(-0.31, -0.23, 0.78, 0.95, 1.82, 1.9, DARK);  // landing light, exhaust
+    face([-0.02, 1.7687, 1.4848], [0.02, 1.7687, 1.4848], [0.02, 2.0037, 0.8738], [-0.02, 2.0037, 0.8738], WHITE, [0, 1, 0.4]);  // the post up the middle of the windscreen
+    face([-0.459, 1.9868, -1.0415], [0.459, 1.9868, -1.0415], [0.402, 1.928, -1.5015], [-0.402, 1.928, -1.5015], GLASS, [0, 1, 0]);  // the back window, behind the wing
+    b.box(-0.012, 0.012, 2.15, 2.4, 0.02, 0.12, WHITE); b.box(-0.008, 0.008, 1.96, 2.42, -0.78, -0.764, DARK);  // aerials
+    b.box(3.0, 3.03, 1.9, 2.01, 0.62, 0.7, GREY); b.box(2.995, 3.035, 1.895, 1.935, 0.62, 0.98, GREY);  // the pitot tube under the left wing
+    // the propeller: two blades, thinner toward their yellow tips (the spinner over its middle is on the body, so a friend's plane has one too)
+    const p = mesh(), K = [[0.03, 0.07, 0.02], [0.5, 0.085, 0.02], [0.82, 0.066, 0.016], [0.95, 0.05, 0.012]];  // (how far out, half its width, half its thickness)
+    const LEAN = 1.2, cl = Math.cos(LEAN), sl = Math.sin(LEAN);  // (stopped, it leans over, clear of the air intakes)
+    for (const sx of [-1, 1]) { const ring = k => [[sx * k[0], -k[1], -k[2]], [sx * k[0], k[1], -k[2]], [sx * k[0], k[1], k[2]], [sx * k[0], -k[1], k[2]]].map(([x, y, z]) => [x * cl - y * sl, x * sl + y * cl, z]), put = (a, c, e, f, col) => sx > 0 ? p.quad(a, c, e, f, col) : p.quad(f, e, c, a, col);
+      K.slice(0, -1).forEach((k, i) => { const A = ring(k), B = ring(K[i + 1]); for (let j = 0; j < 4; j++) put(A[j], A[(j + 1) % 4], B[(j + 1) % 4], B[j], i === K.length - 2 ? TIPY : DARK); });
+      const E = ring(K[K.length - 1]); put(E[0], E[1], E[2], E[3], TIPY); }
     const d = mesh(); for (let i = 0; i < 20; i++) { const a0 = i / 20 * Math.PI * 2, a1 = (i + 1) / 20 * Math.PI * 2; d.tri([0, 0, 0], [Math.cos(a0) * 0.97, Math.sin(a0) * 0.97, 0], [Math.cos(a1) * 0.97, Math.sin(a1) * 0.97, 0], GREY); }
     return [b.part({}), p.part({}), d.part({ opacity: 0.22, unlit: true })];
   }
