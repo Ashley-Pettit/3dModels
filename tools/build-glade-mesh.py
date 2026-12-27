@@ -16,7 +16,6 @@ POSITION_SCALE = 0.002
 GROUPS = {
     "shell": ("Soundshell", 8),
     "stone": ("Stone shelter", 13),
-    "timber": ("Timber shelter", 6),
 }
 COMPONENTS = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}
 

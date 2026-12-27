@@ -20838,7 +20838,7 @@ const handle = async (m, post) => {
     if (inv) clearLatLon.push({ lat: -38.644988127, lon: 145.705017801, r: 0.16 }); // 97–99 Lohr Avenue: remove the generated lawn shell 2650.
     if (inv) clearPolygons.push({ latLon: INV_GLADE_SHELTER });
     if (inv) INV_ABW_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invABeckettWest)
-    if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invEsplanadeHeritage)
+    if (inv) INV_ESP_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (along The Esplanade: see there)
     if (inv) clearPolygons.push({ latLon: INV_STAIRS_CLEAR, roads: true });  // (invGladeStairs)
     if (inv) INV_BUN_CLEAR.forEach(latLon => clearPolygons.push({ latLon }));  // (invBunurongCentre)
     if (inv) clearLatLon.push({ lat: -38.6350227, lon: 145.7293339, r: .16 });  // the shed on the vacant land at 16 The Esplanade, house 6206 (Ash, 20 December 2026: it doesn't exist)
@@ -21102,7 +21102,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-town-sound.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;  // (and the trains, the workshops, the crossings and the birds: Ash, 27 December 2026)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=2f6f0184", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=d512d176", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
     const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=d7b83253", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
@@ -21149,7 +21149,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=61", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=62", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21868,7 +21868,6 @@ const handle = async (m, post) => {
         // (Logan's list starts with the whole city, which is only ever seen from the air, like the water.)
         if (inv && m.addParts) invCashinStreet109Upper(T, m, BS.B.THREE);
         if (inv && m.addParts) invABeckettWest(T, m, BS.B.THREE);  // 23 to 27 A'Beckett: Tomo's row, the medical clinic, the dentist
-        if (inv && m.addParts) invEsplanadeHeritage(T, m, BS.B.THREE);  // the Lions shelter in the Glade
         if (inv && m.addParts) invGladeStairs(T, m, BS.B.THREE);
         if (inv && m.addParts) invBunurongCentre(T, m, BS.B.THREE);  // the Bunurong Environment Centre, from Ash's photos
         if (inv && m.addParts) invBunurongCarPark(T, m, BS.B.THREE);  // its car park, as Street View shows it
@@ -27289,6 +27288,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Lions' barbecue shelter, from Rod's photos", "It had been drawn twice, one on top of the other, with a chimney it doesn't have. This is the real one: the long low iron roof on twelve posts, the boarded bay, the meter box, the light on its tall post, the green barbecue and both tables. The lawn comes up level with it", 71, -197.4, 1.81, 0],
+    ["The yacht club's corner, the hedge and the footpath", "A strip of bark ran round the bush here like a path. Now it's Rod's: the round green hedge right up to the shed, the long log with a stump behind it, two dead trees and the young ones on their stakes. The shed's roof is steeper, with its chimney and the rusty shed behind, and the footpath runs right up to the kerb", 80.6, -196.4, -2.06, 0],
     ["Inside The Hub, from Rod's photos", "The front doors on A'Beckett Street are open. Walk down the timber between two courtyards, past the big lady in the purple skirt, to the hall's foyer. The visitor centre's through the glass on your right as you come in", -198.88, -389.85, -0.148, -0.02],
     ["The dinosaurs in the visitor centre", "The jungle in the corner, the whale's cupboard, the case of fossils, the map of where they were found, and the big hunter behind it, nearly three metres from nose to tail. The brochures, the soft toys and the counter are behind you. The dinosaurs are ones we drew, not copies", -194.04, -388.11, -0.073, -0.03],
     ["The hall's foyer, and the timber from the Amazon", "A big timber from the ship that went ashore here in 1863 stands in its white frame by the hall's doors, with glass shelves of finds beside it. Turn round for the long black seat, the pot plants and the deck in the curved corner. The hall itself is shut", -201.67, -406.04, 0.813, 0.02],
@@ -27802,7 +27803,6 @@ const handle = async (m, post) => {
     ["The Bass Highway's ground, tidied", "Under the divided highway the ground was still the old single 9.5 m road, so asphalt and footpath scraps showed round the two lanes. Now each lane has its own asphalt, the strip between them is a pale median and the leftover bits are grass, from Cashin Street to past the roundabout.", -1030, -1000, 1.11, -0.6],
     ["A'Beckett's south side shops, from your photos", "The sawtooth row is now Mookah, Style Mantra Inverloch, Beachside Bargains, Treat Time, then Dot + Lu and the massage, gifts and interiors shop (Southern Bazaar's gone, and Mookah moved to its real spot). Gigi by Nature has That Eco Place's front, and Salt & Sand's sign is navy. Past Teepees to Alma Street: Tomo Japanese, Bass Coast Legal and Inverloch Animal Doc in the grey row, the A'Beckett Medical Clinic and A'Beckett St Dental on the corner", -200.79, -354.28, 2.898, 0.05],
     ["The Rocket Shed and the Ripple", "From your photos: the Rocket Shed, pale yellow weatherboard with its brown doors and white gable trim, the ketch Ripple on its gravel and tussock bed with both masts and the rigging, the boardwalk with its brown rails and history boards, the flagpole and the bollards, and the yacht club's brick shed with SGYC on its pennant", 113.5, -196, -2.77, 0.05],
-    ["The Lions barbecue shelters", "Both shelters in the Glade: the timber gable with the Lions badge and a chimney, and the long one with the brick barbecue and flue in the middle, with their tables", 47, -204, -2.23, -0.02],
     ["Mouse button and aim, tidied", "On a computer: the mouse button on the right is smaller, with Right click as a dark keycap so it stands out, and the aim in a car is just a small yellow dot", -1612, 371, 0, -0.45],
     ["Desktop controls", "On a computer: the mouse button is on the right side now and says what the mouse does, and a right click swaps it between moving the camera and a pointer for the menus (K is the tide now). In a car with the mouse moving the camera, an aim in the middle shows where a click drives you. The tide slider sits above Full screen, Chat clears Drive me there, You drive, Autodrive and Jump look like buttons, and Autodrive uses Unstick sooner", -1612, 371, 0, -0.45],
     ["The Bass Highway into town, divided", "From west of Cashin Street to past the Powlett Street roundabout it's a divided road: each carriageway is now one lane one way, so the traffic keeps left and Drive me there and the GPS keep to the right side. It was two full-width two-way roads laid over each other, with cars both ways down both. No more cars parked on the highway either. Here, at Cashin Street looking west", -1098, -1031, 1.28, -0.08],
@@ -61440,13 +61440,11 @@ const handle = async (m, post) => {
     if (out.length) m.addParts(out);
   }
 
-  // The Lions barbecue shelter in the Glade (18 The Esplanade), from Ash's photos of 14 December 2026: a timber gable with the Lions badge and a chimney. (The longer one, with a brick barbecue in the
-  // middle, stood where the yacht club's own white shed is: Ash's satellite picture of 23 December 2026. The Glade has a stone barbecue shelter already, glade-soundshell.mjs.)
-  // The Rocket Shed, the ketch Ripple, the deck and the yacht club's old building were made here too. They're in inverloch-ripple.mjs since Rod photographed them (26 December 2026).
-  // Explore metres (east, south) from the model's origin. The OSM-less spots are cleared first (INV_ESP_CLEAR).
+  // What the model leaves out along The Esplanade, for the Lions' barbecue shelter (inverloch-lions-bbq.mjs), and the Rocket Shed, the ketch Ripple and the yacht club's old building (inverloch-ripple.mjs).
+  // They were made here until Rod photographed them (26 and 27 December 2026). These outlines are the old ones, left as they were: what's taken out decides which colour every roof after it gets.
+  // Explore metres (east, south) from the model's origin.
   const INV_ESP = {
-    lionsA: [60.2, -194.4, 0.23, 10.4, 6.4],         // the gable with the badge: x, z, turn (from east), length, width
-    // (only what's cleared for the others now, left as it was: what's taken out decides which colour every roof after it gets)
+    lionsA: [60.2, -194.4, 0.23, 10.4, 6.4],         // x, z, turn (from east), length, width
     shed: [122.6, -173.4, 0.05, 4.6, 6.4], ketch: [120.2, -183.6, -0.07, 13.2, 3.5], sgyc: [102.2, -187.0, -0.06, 11.0, 7.6],
     bed: [[110.6, -187.6], [130.2, -188.9], [130.6, -179.6], [111.0, -179.0]],
   };
@@ -61460,62 +61458,6 @@ const handle = async (m, post) => {
       rect(gx, gz, ...east(ga), gl / 2 + 1, gd / 2 + 1), ...["lionsA"].map(k => { const [x, z, a, l, w] = E[k]; return rect(x, z, ...east(a), l / 2 + 1.2, w / 2 + 1.2); }),
       E.bed.map(([x, z]) => INV_ESP_LL(x, z))];
   })();
-  function invEsplanadeHeritage(T, m, THREE) {
-    const E = INV_ESP, P = [], C = [], col = new THREE.Color(), G = (x, z) => m.groundAt(x, z);
-    const tri = (a, b, c, hex) => { P.push(...a, ...b, ...c); col.set(hex); for (let i = 0; i < 3; i++) C.push(col.r, col.g, col.b); };
-    const quad = (a, b, c, d, hex) => { tri(a, b, c, hex); tri(a, c, d, hex); };
-    // a frame: its middle, the way its u axis runs (unit), and points in it (u along, v across, y up)
-    const frame = (x0, z0, ux, uz) => (u, y, v) => [x0 + ux * u - uz * v, y, z0 + uz * u + ux * v];
-    const box = (F, u0, u1, v0, v1, y0, y1, hex, sides = hex) => {
-      const p = (u, y, v) => F(u, y, v);
-      quad(p(u0, y1, v0), p(u1, y1, v0), p(u1, y1, v1), p(u0, y1, v1), hex);  // top
-      { const y = y0 + 0.004; quad(p(u0, y, v0), p(u1, y, v0), p(u1, y, v1), p(u0, y, v1), sides); }  // and underneath, for the ones you look up at (a hair up: they stand on each other)
-      quad(p(u0, y0, v0), p(u1, y0, v0), p(u1, y1, v0), p(u0, y1, v0), sides);
-      quad(p(u0, y0, v1), p(u1, y0, v1), p(u1, y1, v1), p(u0, y1, v1), sides);
-      quad(p(u0, y0, v0), p(u0, y0, v1), p(u0, y1, v1), p(u0, y1, v0), sides);
-      quad(p(u1, y0, v0), p(u1, y0, v1), p(u1, y1, v1), p(u1, y1, v0), sides);
-    };
-    // a stick from a to b (world points), square, w across
-    const stick = (a, b, w, hex) => {
-      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || 1;
-      let px = -dz, pz = dx, pl = Math.hypot(px, pz); if (pl < 1e-6) { px = 1; pz = 0; pl = 1; } px *= w / 2 / pl; pz *= w / 2 / pl;
-      const qx = (dy * pz) / L, qy = (dz * px - dx * pz) / L, qz = (-dy * px) / L, ql = Math.hypot(qx, qy, qz) || 1, k = w / 2 / ql;
-      const o = [[px + qx * k, qy * k, pz + qz * k], [-px + qx * k, qy * k, -pz + qz * k], [-px - qx * k, -qy * k, -pz - qz * k], [px - qx * k, -qy * k, pz - qz * k]];
-      for (let i = 0; i < 4; i++) { const s = o[i], t = o[(i + 1) % 4]; quad([a[0] + s[0], a[1] + s[1], a[2] + s[2]], [b[0] + s[0], b[1] + s[1], b[2] + s[2]], [b[0] + t[0], b[1] + t[1], b[2] + t[2]], [a[0] + t[0], a[1] + t[1], a[2] + t[2]], hex); }
-    };
-    // a gabled roof over u0..u1, its ridge along u at v = 0: eaves at ±hv, eave height ye, ridge yr, overhanging o at the gables
-    const gableRoof = (F, u0, u1, hv, ye, yr, roof, under, o = 0.35) => {
-      for (const s of [-1, 1]) { quad(F(u0 - o, ye, s * hv), F(u1 + o, ye, s * hv), F(u1 + o, yr, 0), F(u0 - o, yr, 0), roof);
-        quad(F(u0 - o, ye - 0.04, s * hv), F(u1 + o, ye - 0.04, s * hv), F(u1 + o, yr - 0.04, 0), F(u0 - o, yr - 0.04, 0), under); }
-    };
-    const gableEnd = (F, u, hw, ye, yr, hex) => tri(F(u, ye, -hw), F(u, ye, hw), F(u, yr, 0), hex);
-
-    // ---- the Lions barbecue shelter in the Glade
-    const table = (F, u, v, g) => { const T2 = 0x6b4b30; box(F, u - 0.9, u + 0.9, v - 0.38, v + 0.38, g + 0.72, g + 0.77, T2);
-      for (const s of [-1, 1]) { box(F, u - 0.9, u + 0.9, v + s * 0.62 - 0.14, v + s * 0.62 + 0.14, g + 0.42, g + 0.46, T2); for (const e of [-0.7, 0.7]) stick(F(u + e, g, v + s * 0.55), F(u + e, g + 0.75, v - s * 0.05), 0.07, T2); } };
-    // a slab's floor: level with its highest corner (less a little, so the lawn meets it), and how far down its lowest goes
-    const floorOf = (F, hl, hw) => { const h = [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [0, 0]].map(([u, v]) => { const p = F(u, 0, v); return G(p[0], p[2]); }); return [Math.max(...h) - 0.05, Math.min(...h)]; };
-    { // A: a timber gable, the Lions badge on its gable end, a chimney, the power box on a post, one barbecue and a table
-      const [x, z, a, L, W] = E.lionsA, ux = Math.cos(a), uz = Math.sin(a), F = frame(x, z, ux, uz), hl = L / 2 - 0.9, hw = W / 2 - 0.7, [g, low] = floorOf(F, hl + 0.4, hw + 0.4);
-      const TIMBER = 0x7f7468, YE = g + 2.45, YR = YE + 1.5;
-      box(F, -hl - 0.4, hl + 0.4, -hw - 0.4, hw + 0.4, low - 0.25, g + 0.07, 0xb9b5ac);
-      for (const u of [-hl, -hl / 3, hl / 3, hl]) for (const s of [-1, 1]) box(F, u - 0.1, u + 0.1, s * hw - 0.1, s * hw + 0.1, g, YE, TIMBER);
-      for (const s of [-1, 1]) { box(F, -hl - 0.2, hl + 0.2, s * hw - 0.12, s * hw + 0.12, YE - 0.3, YE, TIMBER); gableEnd(F, s * (hl + 0.3), hw + 0.2, YE, YR, 0x8a7e70); }
-      gableRoof(F, -hl, hl, hw + 0.7, YE - 0.25, YR, 0x7c8285, 0x6d625a, 0.5);
-      for (const s of [-1, 1]) for (const v of [-1, 1]) stick(F(s * (hl + 0.8), YE - 0.27, v * (hw + 0.72)), F(s * (hl + 0.8), YR + 0.02, 0), 0.2, 0x6e6254);
-      // the badge: a gold ring on purple with a gold L, on the west gable
-      { const u = -hl - 0.33, cy = YE + 0.62, R = 0.5, n = 20; for (let i = 0; i < n; i++) { const t0 = i / n * Math.PI * 2, t1 = (i + 1) / n * Math.PI * 2;
-          tri(F(u, cy, 0), F(u, cy + Math.sin(t0) * R, Math.cos(t0) * R), F(u, cy + Math.sin(t1) * R, Math.cos(t1) * R), 0xd9b23a);
-          tri(F(u - 0.01, cy, 0), F(u - 0.01, cy + Math.sin(t0) * R * 0.8, Math.cos(t0) * R * 0.8), F(u - 0.01, cy + Math.sin(t1) * R * 0.8, Math.cos(t1) * R * 0.8), 0x4b2f86); }
-        box(F, u - 0.03, u - 0.015, -0.16, -0.06, cy - 0.24, cy + 0.26, 0xd9b23a); box(F, u - 0.03, u - 0.015, -0.16, 0.16, cy - 0.24, cy - 0.14, 0xd9b23a); }
-      // the barbecue and its chimney through the roof at the east end, the power box, one table
-      box(F, hl - 1.3, hl - 0.1, -0.55, 0.55, g, g + 0.92, 0x8e877c); box(F, hl - 1.25, hl - 0.15, -0.5, 0.5, g + 0.92, g + 0.96, 0x2f2f2f);
-      box(F, hl + 0.05, hl + 0.55, -0.35, 0.35, g, YR + 1.2, 0x9a8f84); box(F, hl + 0.02, hl + 0.58, -0.38, 0.38, YR + 1.2, YR + 1.3, 0x5a5550);
-      box(F, hl - 0.5, hl - 0.3, hw + 0.05, hw + 0.4, g, g + 1.6, 0x7f7468); box(F, hl - 0.9, hl - 0.25, hw + 0.4, hw + 0.62, g + 0.7, g + 1.5, 0xd8d3c4);
-      table(F, -0.8, 0, g + 0.07); }
-
-    m.addParts([{ positions: new Float32Array(P), colors: new Float32Array(C), matrix: new THREE.Matrix4().elements, roughness: 0.88, doubleSide: true }]);
-  }
 
   // 7 Dalmont Bay Court. Hipped roof and two-tone court facade in one untextured guest.
   // The single-storey house and driveway at 2–4 Dalmont Bay Court.
