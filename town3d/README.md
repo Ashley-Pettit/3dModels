@@ -7430,8 +7430,8 @@ Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land
 
 - **What's on them:** *What fun things can I do in Inverloch Prime?* (the plane, the helicopter, the drone, the pigeon, the seagull, the three motorbikes and the Qantassaurus, then the silly ones: the possum, the kangaroo, the dolphin, the race and the T-rex, each a button that puts you beside it.
   The seagull, the bikes, the kangaroo and the dolphin went in later the same day, when Ash said yes to them);
-  *Learn about Inverloch Prime* (the video, a tour that flashes each button and says what it does, and a form to tell the team what you think); and *What are some interesting places around Inverloch?* (the start card's six, then fourteen more, to
-  read about or go to). The fourteen aren't on the start card: he asked for that.
+  *Learn about Inverloch Prime* (the video, a tour that flashes each button and says what it does, and a form to tell the team what you think); and *What are some interesting places around Inverloch?* (the start card's six, then forty-four more, to
+  read about, go to or copy a link to: "Inverloch: fifty places on the sign", below). The others aren't on the start card: he asked for that.
 - **Two files.** `inverloch-prime-signs.mjs` comes with the town: the boards, their one picture (576 px wide on a phone, 1024 on a computer), one extra draw, the taps and an empty card with a spinner. `inverloch-prime-menu.mjs` is everything they
   open. It's fetched the first time one's pressed, its pictures (`prime/`) as they come into view, and the card is emptied when it shuts. So nothing new loads or draws as you walk about, and nothing opens while a thumb's on a stick.
 - **The boards** (`build`) are made with the kit the places on Rod's list share, so the posts, the garden, the path and the little plane, "i" and pin on top cost no draws. Only the faces are the module's own.
@@ -7449,6 +7449,22 @@ Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land
 - On a computer, a click that both handed the mouse to the view and opened a card left you unable to click the card (the for sale signs had it too): the mouse is let go again now (`F.on.lockChange`).
 
 Tests: `tools/test-inverloch-prime-signs.mjs`.
+
+## Inverloch: fifty places on the sign, each with its own link (27 December 2026)
+
+Ash, with a picture of the list: "Add in more locations and URLs specific for each. Let me either go to or copy direct url".
+
+- **Thirty more places** in `PLACES` (`inverloch-prime-menu.mjs`): 12 in town, 7 by the inlet, 2 on the coast, 4 round the edge of town, and five handy ones (FoodWorks, the bakery, the post office, the police station, Mitre 10). With that many, the list has a button
+  for each part of it along the top (`.pr-jump`, only in a list of more than 24, so not in Moorooka).
+- **Go and Copy link** are under every picture and on every place's own page, where its address is written out too. A copy that doesn't work tells you the address instead.
+- **Each has an address of its own**, such as <https://inverloch.prime3d.au/skate-park>, which stands you where Go does and shows a picture of the place when it's sent. They're the short links Inverloch has had since 23 December ("Links to a spot"), with 19 more of
+  them: 52 in all. The other two, `clock` and `football-club`, are next to places that are on the list.
+- **To add a place:** a line in `PLACES`, a line in `local/inv/places.json` with the same spot, its pictures (`node tools/inverloch/sign_pictures.cjs <served build> <id>`, then the same with `links <slug>`), and raise the menu's `?v=`. The tests say so if one's missing.
+- **The pictures** for all 52 links were taken again, as a lot of the town has been built since the first ones. They're on High, with no traffic and no What's on calendars, whose date would soon be old.
+- **Moorooka's sign has the two buttons as well.** Ten of its places have their own address (`LINKS` in `moorooka-prime-menu.mjs`). The other ten copy a link to the spot (`/moorooka/view/?at=`).
+- **The words** are off the pages each place lists, checked on 27 December, or say only what's in the town here. Where two pages disagree (the jetty, the bowls club) it says so.
+- **Put right:** the surf club was down as starting in 1956. Its first patrol was in 1998. 1956 is when a jetty was built. Rainbow Park's link stood you behind a tree since the playground was built, the RACV's was from the air, and The Glade's and the Heritage Walk's weren't where the sign puts you. All four have moved.
+- **Cost:** nothing until the sign's pressed. Then it's 8 KB more of words, and the pictures come as you scroll, 8 to 16 KB each. No new listener but the buttons' own clicks.
 
 ## Inverloch: talk to Linda (26 December 2026)
 
