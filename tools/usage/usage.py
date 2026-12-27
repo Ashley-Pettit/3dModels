@@ -3,7 +3,8 @@
 Ash, 2 December 2026: "Add usage stats to settings, who visited, how long". Each visit posts a small note to a public
 ntfy.sh topic straight from the app (no account or key): its player name (or none), town, phone or computer, whether it
 was the installed app, the seconds the page was showing, when it started, a random id for the visit and one for the
-browser, and the app's version. No address, no location. ntfy keeps notes for 12 hours; this runs every hour
+browser, the app's version, and since 27 December 2026 one word for how they found it (google, facebook, poster). No
+address, no location. ntfy keeps notes for 12 hours; this runs every hour
 (.github/workflows/usage.yml) and files them in usage/visits.json on its own branch, `usage`, rewritten as one commit each
 time. A visit sends its note again as it goes on (every five minutes, and when it's hidden or closed), so the same visit
 is kept once, with its longest time. Ash reads the file (raw.githubusercontent.com) plus the last 12 hours live in
@@ -32,7 +33,8 @@ def clean(ev):
     if not (t - 2 * 86400 < s <= t + 60) or not (0 < d <= 24 * 3600): return None
     p = str(b.get("p") or "")
     return {"i": i, "u": u, "n": re.sub(r"[<>]", "", str(b.get("n") or "")).strip()[:16], "p": p if p in TOWNS else "", "s": s, "d": d,
-            "m": 1 if b.get("m") else 0, "a": 1 if b.get("a") else 0, "v": re.sub(r"[^0-9a-f]", "", str(b.get("v") or ""))[:7]}
+            "m": 1 if b.get("m") else 0, "a": 1 if b.get("a") else 0, "v": re.sub(r"[^0-9a-f]", "", str(b.get("v") or ""))[:7],
+            **({"r": r} if (r := re.sub(r"[^a-z]", "", str(b.get("r") or ""))[:12]) else {})}
 
 
 def archive(path):

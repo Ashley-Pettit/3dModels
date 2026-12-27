@@ -56,6 +56,28 @@ def check(site, revision):
                     raise SystemExit(f"Missing {kind} preload or file for {asset} in {channel_route}")
 
 
+def check_moorooka_prime(site):
+    """Moorooka Prime can be found: its name, its own address, a page small enough for Google to read, and the list of what there is (27 December 2026)."""
+    home, town = "https://moorooka.prime3d.au/", (site / "moorooka" / "explore" / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
+    front = (site / "moorooka-prime" / "index.html").read_text(encoding="utf-8")
+    for page, address in ((town, home), (front, f"{home}moorooka-prime/")):
+        if "<title>Moorooka Prime" not in page or f'<link rel="canonical" href="{address}">' not in page or f'property="og:url" content="{address}"' not in page or "noindex" in page or page.count("application/ld+json") != 1:
+            raise SystemExit(f"{address} doesn't say what it's called or where it is")
+        card = re.search(r'property="og:image" content="' + re.escape(home) + r"([^?\"]+)", page)
+        if not card or not (site / card[1]).is_file():
+            raise SystemExit(f"{address} has no picture for a shared link")
+    if len(front.encode()) > 1_500_000 or "__COMMIT__" in front:
+        raise SystemExit("The front page is too big for Google, or has no version")
+    for asset in re.findall(r'(?:src|href)="((?!https?:|#|data:|mailto:)[^"?#]+)', front):
+        found = site / "moorooka-prime" / asset
+        if not (found / "index.html" if asset.endswith("/") else found).is_file():
+            raise SystemExit(f"The front page links to {asset}, which isn't there")
+    listed = re.findall(r"<loc>([^<]+)</loc>", (site / "sitemap.xml").read_text(encoding="utf-8"))
+    if listed != [home, f"{home}moorooka-prime/"] or f"Sitemap: {home}sitemap.xml" not in (site / "robots.txt").read_text(encoding="utf-8") or "Disallow: /" in (site / "robots.txt").read_text(encoding="utf-8"):
+        raise SystemExit("robots.txt or sitemap.xml isn't right")
+    print("Moorooka Prime can be found: its name, address, front page and sitemap verified")
+
+
 def check_weather_scene_routes(site):
     # (every town's Explore page leaves them out since 13 December 2026, not only Inverloch's)
     direct = ("inverloch/explore", "moorooka/explore", "logan/explore", "beta/inverloch")
@@ -71,3 +93,4 @@ if __name__ == "__main__":
     site = Path(sys.argv[1])
     check(site, sys.argv[2])
     check_weather_scene_routes(site)
+    check_moorooka_prime(site)

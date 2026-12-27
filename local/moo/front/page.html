@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moorooka Prime: walk around Moorooka in 3D, free</title>
+<meta name="description" content="Moorooka rebuilt in 3D, in your browser. Walk down Beaudesert Road, find your own street, ride a motorbike or be a bin chicken. Free, nothing to install.">
+<link rel="canonical" href="https://moorooka.prime3d.au/moorooka-prime/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moorooka Prime">
+<meta property="og:locale" content="en_AU">
+<meta property="og:title" content="Moorooka Prime: walk around Moorooka in 3D, free">
+<meta property="og:description" content="Moorooka rebuilt in 3D, in your browser. Walk down Beaudesert Road, find your own street, ride a motorbike or be a bin chicken. Free, nothing to install.">
+<meta property="og:url" content="https://moorooka.prime3d.au/moorooka-prime/">
+<meta property="og:image" content="https://moorooka.prime3d.au/moorooka/explore/explore-share.jpg?v=5b163d22">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A vet's sign beside the road in Moorooka Prime. It says: What do you call Moorooka in 3D? Moorooka Prime.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#5594d6">
+<meta name="an-commit" content="__COMMIT__">
+<link rel="icon" type="image/png" href="../moorooka/explore/explore-icon.png?v=3">
+<link rel="apple-touch-icon" href="../moorooka/explore/explore-icon.png?v=3">
+<link rel="preload" as="font" type="font/woff2" href="bricolage.woff2" crossorigin>
+<link rel="preload" as="image" href="sign.webp?v=7e671899" type="image/webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://moorooka.prime3d.au/#site","name":"Moorooka Prime","url":"https://moorooka.prime3d.au/","inLanguage":"en-AU"},{"@type":["WebApplication","VideoGame"],"@id":"https://moorooka.prime3d.au/#town","name":"Moorooka Prime","url":"https://moorooka.prime3d.au/","description":"Moorooka rebuilt in 3D, in your browser. Walk down Beaudesert Road, find your own street, ride a motorbike or be a bin chicken. Free, nothing to install.","image":"https://moorooka.prime3d.au/moorooka/explore/explore-share.jpg","inLanguage":"en-AU","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"A browser with WebGL","gamePlatform":"Web browser","playMode":["SinglePlayer","MultiPlayer"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"AUD"},"about":{"@type":"Place","name":"Moorooka","address":{"@type":"PostalAddress","addressLocality":"Moorooka","addressRegion":"QLD","postalCode":"4105","addressCountry":"AU"},"geo":{"@type":"GeoCoordinates","latitude":-27.5346,"longitude":153.0258},"sameAs":"https://en.wikipedia.org/wiki/Moorooka,_Queensland"}}]}</script>
+<style>
+@font-face{font-family:Bricolage;src:url(bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--sky:#5594d6;--low:#a9c8ec;--ink:#14202e;--soft:#4b5866;--green:#0e5f3f;--wash:#eaf2fb;--line:#d5e0ec;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.55 Bricolage,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,h4,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}img{display:block;max-width:100%;height:auto}
+a{color:var(--green)}:focus-visible{outline:3px solid #f2a900;outline-offset:3px;border-radius:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.in{width:min(68rem,100%);margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+/* the sign by the road: the words sit in its sky */
+.top{position:relative;background:linear-gradient(var(--sky),var(--low));overflow:hidden}
+.top .sign{width:100%;aspect-ratio:1000/1700;object-fit:cover;object-position:50% 100%}
+.say{position:absolute;inset:0 0 auto;padding-top:calc(26px + env(safe-area-inset-top))}
+h1{font-size:clamp(2.9rem,14.2vw,4.6rem);line-height:.9;font-weight:800;letter-spacing:-.045em}
+.lead{margin-top:14px;font-size:clamp(1.09rem,4.9vw,1.3rem);line-height:1.36;font-weight:500;max-width:27em;text-wrap:pretty}
+.act{display:grid;gap:12px;padding:20px 0 26px;background:#2f343b}
+.act .in{display:grid;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 26px;border:0;border-radius:10px;font:700 1.14rem/1.2 Bricolage,system-ui,sans-serif;text-decoration:none;cursor:pointer;background:var(--green);color:#fff}
+.btn.lit{background:#f7f4e6;color:var(--ink)}.btn.out{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+.act p{color:#dfe5ec;font-size:.98rem;line-height:1.45}
+section{padding:52px 0}section.wash{background:var(--wash)}
+h2{font-size:clamp(2rem,8.4vw,2.9rem);line-height:1;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+h2+p{margin-top:12px;max-width:38em;color:var(--soft)}
+/* find your street */
+.find{margin-top:22px}.find label{display:block;font-weight:700;margin-bottom:8px}
+.find input{width:100%;max-width:30rem;min-height:56px;padding:10px 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:500 1.2rem/1.2 Bricolage,system-ui,sans-serif}
+.blades{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.blade{display:flex;align-items:center;min-height:44px;padding:6px 15px 7px;border-radius:7px;background:var(--green);color:#fff;font-weight:650;letter-spacing:.005em;text-decoration:none;box-shadow:inset 0 0 0 2px var(--green),inset 0 0 0 3.5px rgba(255,255,255,.92)}
+.blade:hover{background:#0b4c32}.none{margin-top:16px;max-width:34em}
+details{margin-top:18px}summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:3px}summary::-webkit-details-marker{display:none}
+details p{margin-top:18px;font-weight:700}
+/* things to do: a shelf on a phone, a grid on anything wider */
+.fun{display:grid;grid-auto-flow:column;grid-auto-columns:min(62vw,250px);gap:16px;margin:24px -20px 0;padding:0 20px 8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 20px;-webkit-overflow-scrolling:touch}
+.fun li{scroll-snap-align:start}.fun img{border-radius:12px;width:100%}.fun b{display:block;margin-top:10px;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.fun span{display:block;margin-top:4px;color:var(--soft);font-size:.98rem;line-height:1.4}
+.after{margin-top:22px}
+/* the places */
+h3{margin:44px 0 0;padding-top:14px;border-top:3px solid var(--ink);font-size:1.35rem;line-height:1.2;font-weight:750;letter-spacing:-.015em}
+article{margin-top:26px;scroll-margin-top:16px}.pic{display:block}.pic img{width:100%;border-radius:12px}
+h4{margin-top:14px;font-size:1.55rem;line-height:1.1;font-weight:750;letter-spacing:-.025em}.k{color:var(--soft);font-weight:600;margin-top:3px}
+article div p+p{margin-top:10px}.go a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:3px}.src{color:var(--soft);font-size:.9rem;line-height:1.4}.src a{color:inherit}
+dl{margin-top:22px;max-width:44em}dt{font-weight:750;font-size:1.16rem;line-height:1.25}dd+dt{margin-top:22px}dd{margin-top:5px}
+.tell{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.tell .btn.two{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+footer{padding:34px 0 calc(40px + env(safe-area-inset-bottom));background:#2f343b;color:#dfe5ec;font-size:.95rem}footer a{color:#fff}footer p+p{margin-top:12px}footer .small{color:#b9c3cf;font-size:.86rem;line-height:1.45}
+@media (min-width:46rem){.in{width:min(70rem,100%);padding-left:32px;padding-right:32px}
+.fun{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-columns:auto;gap:28px 20px;overflow:visible;margin:28px 0 0;padding:0}
+article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start;margin-top:34px}h4{margin-top:0}section{padding:72px 0}
+header{position:relative;display:grid;align-content:center;min-height:min(46rem,92vh);padding:44px calc(44vw + 40px) 44px max(32px,calc((100vw - 70rem)/2 + 32px))}
+.top{position:static;background:none;overflow:visible}.top .sign{position:absolute;inset:0 0 auto auto;width:44vw;height:100%;aspect-ratio:auto;object-position:64% 92%}
+.say{position:static;width:auto;margin:0;padding:0}h1{font-size:clamp(4rem,8vw,7.2rem)}.lead{font-size:clamp(1.25rem,1.8vw,1.55rem);margin-top:22px;max-width:23em}
+.act{background:none;padding:30px 0 0}.act .in{width:auto;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px}.act p{color:var(--soft);max-width:30em}
+.btn.lit{background:var(--green);color:#fff}.btn.out{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.act,.find,.tell{display:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><img class="sign" src="sign.webp?v=7e671899" width="1000" height="1700" alt="A vet's sign beside the road in Moorooka Prime. It says: What do you call Moorooka in 3D? Moorooka Prime." fetchpriority="high">
+<div class="say in"><h1>Moorooka Prime</h1>
+<p class="lead">It's Moorooka, rebuilt in 3D. Walk down Beaudesert Road, find your own street, jump on a motorbike, or be a bin chicken.</p></div></div>
+<div class="act"><div class="in"><a class="btn lit" href="../moorooka/explore/">Walk around Moorooka</a><a class="btn out" href="#street">Find your street</a>
+<p>Free, with nothing to install. It opens in your browser, on a phone or a computer. About 5 MB the first time.</p></div></div>
+</header>
+<main>
+<section id="street" class="wash"><div class="in"><h2>Find your street</h2>
+<p>Type it in, press its sign, and you're standing beside the road.</p>
+<div class="find"><label for="q">Street name</label><input id="q" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Kingwell Street">
+<ul class="blades" id="hits" aria-live="polite" hidden></ul><p class="none" id="none" hidden>That one isn't in here. It has Moorooka's streets, and the closest ones over the border in Annerley, Yeronga, Tarragindi, Salisbury and Rocklea.</p></div>
+<details id="all"><summary>See all 145 Moorooka streets</summary>
+<ul class="blades">
+<li><a class="blade" href="../moorooka/explore/?at=-934.4,651,1.75,0.02">Abel Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-927.1,769.4,-1.38,0.02">Abney Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-870.8,-132.6,2.92,0.02">Amery Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1008.1,661.7,-3.04,0.02">Anson Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-834.7,550.5,-1.39,0.02">Anzac Lane</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-688.7,900.9,1.76,0.02">Avison Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1038.7,-319.3,0.72,0.02">Baldock Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=753,62.6,-1.37,0.02">Barford Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-299.2,152.6,2.98,0.02">Beaudesert Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-654.4,774.2,-1.44,0.02">Beckford Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=379.1,-1145.7,-1.35,0.02">Belair Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-435,654.1,1.72,0.02">Beulah Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=411.3,-730,-2.75,0.02">Beverley Hill Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1004.6,293,-1.44,0.02">Blackburn Lane</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1077.8,289.8,3.12,0.02">Blackburn Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-101.6,408.4,-2.92,0.02">Blomfield Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-215.7,-1018.3,-1.41,0.02">Bohain Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=212.4,81.9,-1.44,0.02">Bracken Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-749.1,336.2,-2.99,0.02">Brier Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-695.5,152.2,0.12,0.02">Carson Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-443.7,299.4,-3.03,0.02">Caskey Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=728,379.7,3.1,0.02">Charmaine Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-719.2,140.5,-1.38,0.02">Chaucer Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=232.5,-628.6,-1.4,0.02">Citrus Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=98.6,-1240.8,-1.43,0.02">Clifton Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-400.2,12.4,0.18,0.02">Clyde Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-787.4,1096.4,-2.95,0.02">Cobden Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-657.4,1266.3,0.96,0.02">Coin Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-369.8,-836.7,-1.35,0.02">Colebrook Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=703.9,-622.7,2.88,0.02">Cornford Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=211.9,-39.1,-3,0.02">Corsica Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-50.3,559.7,-1.36,0.02">Currey Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-323.2,802.6,-1.39,0.02">Cutler Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=389.2,709.1,-1.37,0.02">Davey Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=64.1,-910.3,-1.38,0.02">Delville Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=333.9,319.5,-1.65,0.02">Derrick Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=756.2,486.2,-1.64,0.02">Desanne Place</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-885,-408,1.29,0.02">Dexter Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=96.6,-1039.1,-2.94,0.02">Dickebusch Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-470.7,370.9,1.78,0.02">Dinmore Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-307.5,-40.3,-1.51,0.02">Dora Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=104.4,500.1,-2.92,0.02">Dunstan Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-460.6,-480.3,-1.41,0.02">Durack Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-843.1,-504.1,-1.93,0.02">Ellen Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=224.8,-791.9,-1.41,0.02">Errington Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1089.8,-234.7,-2.35,0.02">Evesham Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-703.5,-101,-2.96,0.02">Fairy Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=408.9,576.5,-0.23,0.02">Fegen Drive</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=563.5,102.4,0.15,0.02">Feldt Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1088.5,-277.5,-1.45,0.02">Fimbriata Track</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=36.7,92.7,-2.95,0.02">Fincastle Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-28.9,-1211.7,-2.9,0.02">Fleurs Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-590.3,-213.7,-1.45,0.02">Forest Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-416.1,-646.2,-1.37,0.02">Gaba Tepe Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-651.4,40.1,1.77,0.02">Gainsborough Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-59.2,-323.2,2.69,0.02">Giardini Lane</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-688.3,1159.9,-3.12,0.02">Gladstone Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-805.9,-105.7,-2.94,0.02">Glen Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=357.8,-1073.1,0.71,0.02">Glendale Grove</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=74,-267.4,-1.41,0.02">Goodwin Terrace</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-554.4,-922.7,1.52,0.02">Gow Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-302.5,699.1,1.58,0.02">Gratwick Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1030.7,-237.2,-2.31,0.02">Grey Gum Track</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-747,439,1.76,0.02">Hamilton Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-417.1,-273.1,-1.46,0.02">Hansen Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=118.4,-625.1,-2.96,0.02">Hare Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=303.1,-14.3,-3,0.02">Harlock Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-648.4,356.1,-2.93,0.02">Hawtree Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=65.6,-1194.4,-2.94,0.02">Heilly Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-432,-566.8,-1.4,0.02">Helles Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=470.5,-1.2,-2.99,0.02">Hermes Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=263,392.4,-1.44,0.02">Herring Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=658,-241.8,2.94,0.02">Hillview Terrace</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-947.6,315.4,-2.95,0.02">Holmes Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=439.1,-464.9,2.68,0.02">Homestead Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-5.1,507.2,-2.98,0.02">Hyslop Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-875.7,-290.6,2.91,0.02">Ipswich Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-886.4,1070.4,-2.95,0.02">John Bright Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-742.5,235.4,-1.38,0.02">Keats Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-718.9,-667,1.6,0.02">Kensal Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1147.7,543.1,-1.42,0.02">Kenway Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=764.6,383.3,-1.57,0.02">Kerrianne Place</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-373.3,911,-1.15,0.02">Kibby Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-208.1,-799.7,0.11,0.02">Kiltie Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=517.1,-411.1,2.86,0.02">Kine Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=391,-25.9,-3,0.02">Kingwell Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=110.4,-59.2,-3,0.02">Kipling Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=242.2,-339.4,-1.38,0.02">Koala Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=644.7,-372.4,-1.43,0.02">La Monte Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=20.6,-1137.4,-1.37,0.02">Longueval Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-761.9,-590,1.43,0.02">Lucy Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-276.1,-170.4,2.97,0.02">Luxworth Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-477,-381.1,-1.38,0.02">Lyon Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-387.4,-797.4,0.18,0.02">Mackie Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-383.8,-700.2,-2.36,0.02">Mackie Street East</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-437.9,-718.2,2.9,0.02">Mackie Street West</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=939.4,-305.8,1.72,0.02">Madang Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=243.3,-1059.4,-2.94,0.02">Mametz Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=59.9,-793.8,-2.98,0.02">Mathilda Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=394.6,-112,-1.4,0.02">Mayfield Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=128,185.2,-2.84,0.02">Medina Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-935.1,-324.4,1.29,0.02">Michlin Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=236.4,-715.4,-1.42,0.02">Millicent Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=338.6,-939.9,-1.66,0.02">Moorland Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-125.2,-210,2.13,0.02">Moorvale Lane</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=795.4,-140.3,-1.42,0.02">Moresby Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=616.4,-718,1.55,0.02">Moriac Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=12.6,-73.5,-2.99,0.02">Morshead Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-958.1,966.4,-1.43,0.02">Muriel Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-252.1,867.5,0.94,0.02">Nettleton Crescent</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1088.8,488.9,-2.94,0.02">Newman Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=301.7,-671.5,-2.98,0.02">Nicholls Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=555.9,-818.4,-2.59,0.02">Northview Outlook</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=949.4,-388.9,-1.42,0.02">O'Neil Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-121,-450.4,-1.04,0.02">Pampas Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=31.4,219.3,-2.94,0.02">Patricia Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-848,318.6,-2.95,0.02">Piers Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-19.7,-816.4,0.18,0.02">Purcell Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=885.3,-224.9,0.14,0.02">Rabaul Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=752.6,174.2,-2.08,0.02">Rachael Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-171.3,-183.9,-2.31,0.02">Radburn Lane</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-814.9,662.5,-2.95,0.02">Robinson Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=11.9,388.3,-1.4,0.02">Rosling Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=338.5,476.6,2.1,0.02">Scherger Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=602.8,689.2,-2.94,0.02">Sharon Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-32.4,141.2,-1.38,0.02">Sherley Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-314.4,28.1,-2.98,0.02">Sinclair Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=7.7,296.3,-1.38,0.02">Southwell Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-592.6,693.5,-1.41,0.02">Timbury Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=709.6,581.8,-1.37,0.02">Timothy Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-702.7,686.6,-2.95,0.02">Tonks Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=396.9,244.4,1.48,0.02">Truscott Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1118.3,-94.5,0.83,0.02">Unwin Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-425.4,-202.2,-0.24,0.02">Vale Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=228.9,196.1,-2.97,0.02">Vasey Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=66.5,-581.1,-1.82,0.02">Vendale Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-105.2,-293.3,-2.26,0.02">Wall Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-602.3,-82.4,-2.96,0.02">Wallace Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=57.8,-1021.5,-1.38,0.02">Waterlot Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=106.7,-391,-2.61,0.02">Weir Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-114.6,-761,-1.22,0.02">Wharton Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=274.4,578.7,0.6,0.02">Whittle Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=296.1,-523.7,-1.88,0.02">Woodlea Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=365.4,-524.4,-0.34,0.02">Woodridge Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=160.8,-1178.3,-2.94,0.02">Zonnebeke Street</a></li>
+</ul>
+<p>Next door to Moorooka</p>
+<ul class="blades">
+<li><a class="blade" href="../moorooka/explore/?at=-1556.8,802.3,-3.12,0.02">Abercrombie Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-421.7,-1234.3,-2.9,0.02">Albemarle Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=410,-1452.1,-1.84,0.02">Albert Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1281.4,1498.9,-2.99,0.02">Allandale Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1550.9,-460.6,-2.92,0.02">Allawah Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1412.1,-699.1,-2.95,0.02">Andrew Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1036.2,1289.8,1.23,0.02">Annie Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1519.4,892.1,-2.98,0.02">Arkindale Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=112.4,1292.8,-2.75,0.02">Assembly Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=179.5,-1381.2,-1.89,0.02">Aubigny Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1011.8,-847.5,1.62,0.02">Autumn Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1054.8,-915.2,-2.94,0.02">Bailey Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1592.2,918.2,-2.97,0.02">Bankside Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=225.5,1368.8,1.72,0.02">Bearing Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1446,-1184.6,1.71,0.02">Bedivere Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=680.7,-895.5,-0.09,0.02">Bellhurst Outlook</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=998.3,-1473,-2.24,0.02">Benbow Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-915,-1199.7,-2.96,0.02">Biarra Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=934.5,1567.3,1.35,0.02">Birchdale Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-331.4,-1155.6,1.81,0.02">Black Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1100.6,1520.4,-2.99,0.02">Boobook Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-414.6,1552,-0.83,0.02">Boundary Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-953,-872.1,0.18,0.02">Bow Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-314.2,-1319.2,-2.93,0.02">Bradley Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1361.9,-617.7,-1.43,0.02">Bramston Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1305.5,1127,-1.35,0.02">Brooke Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1265.3,1229.2,-0.65,0.02">Bye Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=757.7,-1189.1,-2.15,0.02">Cam Lane</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1452.7,903.6,0.17,0.02">Canfield Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-988.2,-1445.5,-2.95,0.02">Cardross Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=745,-1458.7,-1.65,0.02">Cavan Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-465.4,1445.4,1.83,0.02">Central Drive</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1266.5,-221.6,0.55,0.02">Chale Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=798.1,1455.9,-2.97,0.02">Chalfont Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=355.1,987,-0.54,0.02">Chrome Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=331.5,900.9,-1.63,0.02">Commerce Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1206.6,-1526.7,1.79,0.02">Cook Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1190.9,1561,-2.99,0.02">Corella Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=753.3,-1581.5,1.49,0.02">Cosker Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1223.8,-1599.7,-0.67,0.02">Cracknell Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-419.7,1297.7,-1.3,0.02">Creek Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-887.5,-1219.7,-1.41,0.02">Crichton Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=761.8,1421.8,1.75,0.02">Cubitt Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1345,1215.2,-1.39,0.02">Darnley Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1130,1298.9,-2.95,0.02">Dawn Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-889.1,-1450.3,-2.99,0.02">Dawson Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1374.6,1056.9,2.8,0.02">De Hayr Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1040,-1599.8,-0.53,0.02">Downes Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1352.9,1559.7,-0.74,0.02">Dulcie Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1348,1596.1,-3,0.02">Edna Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1375.8,-818.4,-1.38,0.02">Elliot Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1251.7,1350.4,-1.38,0.02">Elmes Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=209.1,1191.2,-1.41,0.02">Engineering Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=397.6,973.1,-2.98,0.02">Enterprise Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=408.5,-1264.2,-1.47,0.02">Eric Crescent</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1329.5,-1529.7,-2.95,0.02">Esther Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1378.9,-764.7,1.66,0.02">Ethel Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=390.3,1126.9,1.7,0.02">Evans Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1352.3,-294.2,0.19,0.02">Fairfield Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1485.1,1069.3,-1.35,0.02">Fairlawn Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-600.7,1545,-1.77,0.02">Fairlie Terrace</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1258.2,-815.7,-0.75,0.02">Fernvale Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1108.6,560.4,2.35,0.02">Fernvale Track</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1271.6,-1127.8,0.17,0.02">Fig Tree Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1176.8,845.2,1.77,0.02">Flanders Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=40.6,-1274.7,2.81,0.02">Franklin Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1026.8,1579.1,-2.98,0.02">Galah Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1122.5,-846.7,-1.52,0.02">Glenaplin Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1150.6,-925.2,-1.54,0.02">Glencoe Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1233.9,1454.9,1.71,0.02">Goburra Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1471.8,-1032.5,-1.35,0.02">Godiva Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-956.3,-1019.8,-1.36,0.02">Green Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-788.8,-1360.8,1.77,0.02">Grosvenor Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=710.3,-1363,-1.65,0.02">Hamlet Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=954.5,1331.6,-1.43,0.02">Hayling Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-753,1598.3,1.76,0.02">Heaton Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1512.6,1500.3,1.8,0.02">Hibbertia Track</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=641.9,-1176.2,-0.28,0.02">Hilltop Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=6.3,965.6,-1.45,0.02">Holborn Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=337.8,-1473.2,-0.3,0.02">Horatio Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=199.5,895,0.18,0.02">Industries Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1173.9,982.3,-2.94,0.02">Jaybel Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-589.2,1391.9,0.27,0.02">John Gaskin Drive</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1116.8,-1437.3,2.78,0.02">Kenneth Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1411.4,-1241.1,1.79,0.02">King Arthur Terrace</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1228.2,-1490.4,-2.95,0.02">Kivas Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-981.4,-1596,0.2,0.02">Lake Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1590.4,-847.6,-1.99,0.02">Lana Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=293.1,1295.4,-2.97,0.02">Lathe Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1332.2,-1429.7,2.45,0.02">Laura Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1484.3,-1039.6,1.65,0.02">Lawrie Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-935.2,1540.3,-2.93,0.02">Leeds Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-967.4,-930.7,-1.35,0.02">Livingstone Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1453.7,469,0.15,0.02">Lophostemon Track</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=655.5,-1428.6,-0.14,0.02">Marjorie Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=894.9,1424.8,-2.98,0.02">Maverton Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1114.1,286.1,2.88,0.02">Mayne Ridge Track</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=717.6,1402.7,0.14,0.02">McCarthy Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1540.9,886.3,1.77,0.02">Medway Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1436,-436.2,-2.95,0.02">Moolabin Crescent</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1347.8,-1295.9,-3.14,0.02">Mooney Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=254.7,1597.4,0.19,0.02">Myra Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-537.1,-1256.7,-2.96,0.02">Nathan Terrace</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1177.6,-1182.3,-1.4,0.02">Newington Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-666.6,-1319.7,-1.41,0.02">O'Loan Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1381,1444,-2.33,0.02">Orange Grove Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1277.8,-1316.7,1.77,0.02">Ortive Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1472.8,-199.9,-1.45,0.02">Pallaranda Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1443.8,-527.7,2.22,0.02">Palomar Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1256.2,-1379.6,1.72,0.02">Paragon Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-860.3,-879.6,1.72,0.02">Park Lane</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-702.9,-1258.7,-2.94,0.02">Park Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-207.6,-1301.6,0.15,0.02">Patrick Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1249.8,1400,-2.94,0.02">Pegg Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=976.5,1460.7,-2.98,0.02">Penrith Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=760.6,996.7,0.2,0.02">Pentex Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=899.3,-1151.7,-3.04,0.02">Percy Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=389.4,-1339.7,-1.9,0.02">Pitt Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1423.3,-100.8,1.73,0.02">Playfair Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1403.2,-725.1,1.77,0.02">Pope Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=336.6,1287.7,-2.96,0.02">Precision Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1292.4,-541.5,1.77,0.02">Pring Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1258.7,-445.2,1.72,0.02">Prior Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=249.3,1139.3,-2.93,0.02">Project Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1411.3,-594.2,-1.51,0.02">Pulle Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1379.4,-1141.5,-2.92,0.02">Queens Way</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-721.1,1465.3,-1.99,0.02">Railway Parade</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-742.6,1312,0.78,0.02">Railway Terrace</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=39.9,796.8,-1.37,0.02">Raynham Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1598.7,275.8,-1.84,0.02">Sandstone Circuit</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=477.3,-1442.1,3.08,0.02">Sarah Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-527.4,-1481.3,1.76,0.02">School Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1577.2,-1443.3,0.2,0.02">Shaftesbury Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1432.8,744.8,1.51,0.02">Sherwood Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1195.1,-1535.4,-2.89,0.02">Simon Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=902,-953.5,-0.06,0.02">Skyline Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-280.8,-1338.8,1.78,0.02">Soden Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-830.7,-1471.9,-2.92,0.02">Somerset Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-341.3,-1246.5,1.78,0.02">South Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1014.1,-1130.6,-1.36,0.02">Stamford Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=68.1,934.1,0.21,0.02">Standish Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1016,-690.8,-1.42,0.02">Station Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1327.1,1016.2,-1.94,0.02">Station Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1300.5,-1551.2,-2.87,0.02">Stevens Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1363.2,-87,-2.99,0.02">Strathfield Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1289.5,-345.8,1.72,0.02">Tamarang Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=687.2,-101.1,2.93,0.02">Tarragindi Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=456.1,-1542.8,-1.85,0.02">Taylor Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1001.1,-1291.7,-2.96,0.02">Tees Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=659.7,-1025.1,-2.17,0.02">Tennessee Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1391.5,-832.7,0.09,0.02">Tennyson Memorial Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=440.7,795.3,-1.44,0.02">Textile Crescent</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1505.5,-293.9,-1.43,0.02">Thornycroft Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=795.6,-1348.9,3.01,0.02">Tiverton Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1268.2,280.7,2.32,0.02">Toohey Mountain Track</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1371.2,778.9,-2.71,0.02">Toohey Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=374,1567.4,-1.4,0.02">Toorak Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1412.4,-717.5,0.19,0.02">Varley Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1590.2,-934,-0.26,0.02">Vinray Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-647.5,-1067.6,-1.4,0.02">Wattle Avenue</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1598.8,-1235.7,-1.46,0.02">Weller Road</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-1133.4,-1084,-3.08,0.02">Wilkie Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1071.7,1434.4,-2.97,0.02">Wincott Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=1599.2,-223.3,0.18,0.02">Windmill Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=-807.3,-1159.7,0.18,0.02">Wingarra Street</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=746.5,-1125.4,-0.93,0.02">Wonderlost Outlook</a></li>
+<li><a class="blade" href="../moorooka/explore/?at=684.8,-1277.5,1.48,0.02">Woodville Place</a></li>
+</ul></details></div></section>
+<section><div class="in"><h2>Things to do in there</h2>
+<p>They're all on the purple sign beside the vet, a few steps from where you start. Press it, pick one, and it takes you there.</p>
+<ul class="fun">
+<li><img src="../town3d/moorooka/prime/plane.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Fly the plane</b><span>On a sports oval, with grass to take off from.</span></li>
+<li><img src="../town3d/moorooka/prime/helicopter.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Fly the helicopter</b><span>On the grass off School Road. No runway needed.</span></li>
+<li><img src="../town3d/moorooka/prime/drone.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Fly the drone</b><span>The remote's on a front path. The drone's up on the roof.</span></li>
+<li><img src="../town3d/moorooka/prime/pigeon.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Fly a pigeon</b><span>At Stimpson Park. Off you go, over the roofs of Moorooka.</span></li>
+<li><img src="../town3d/moorooka/prime/sports-bike.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Ride the red sports bike</b><span>Outside the motorbike showroom on the Magic Mile. It's the quickest.</span></li>
+<li><img src="../town3d/moorooka/prime/cruiser.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Ride the blue cruiser</b><span>In the chemist's car park, just over the road. Low, long and loud.</span></li>
+<li><img src="../town3d/moorooka/prime/trail-bike.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Ride the yellow trail bike</b><span>At the top of the dirt track by the skate park. Good for wheelies.</span></li>
+<li><img src="../town3d/moorooka/prime/vet-joke.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Write a joke on the vet's sign</b><span>Whatever you put up there, everyone in Moorooka sees it.</span></li>
+<li><img src="../town3d/moorooka/prime/ibis.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Be a bin chicken</b><span>An ibis, by the bins at Luxworth Place. It flies, and it honks.</span></li>
+<li><img src="../town3d/moorooka/prime/brush-turkey.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Be a brush turkey</b><span>At Koala Park. Hold Dig and it rakes up the garden.</span></li>
+<li><img src="../town3d/moorooka/prime/possum.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Control a possum</b><span>In Kingwell Street. Climb the street lights and run over the roofs.</span></li>
+<li><img src="../town3d/moorooka/prime/race.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Race around Moorooka with your friends</b><span>One lap of the suburb. Invite people first if you like.</span></li>
+<li><img src="../town3d/moorooka/prime/trex.webp?v=1" width="360" height="240" alt="" loading="lazy" decoding="async"><b>Fight a T-rex</b><span>You're in the potato hotrod behind Woolworths. Start when you're ready.</span></li>
+</ul>
+<p class="after"><a class="btn" style="display:inline-flex" href="../moorooka/explore/">Walk around Moorooka</a></p></div></section>
+<section class="wash"><div class="in"><h2>Twenty places to stop at</h2>
+<p>There's a good bit of history in these streets. Under each one is where the story came from.</p>
+<h3>Start with these</h3>
+<article id="the-vet">
+<a class="pic" href="../moorooka/explore/?at=-223.6,-451.8,0.58,0.03" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/the-vet-l.webp?v=1" width="720" height="480" alt="The vet in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>The vet</h4><p class="k">111 Beaudesert Road, and its joke sign</p>
+<p>This is where you start. The sign out the front always has a joke on it, and in here you can write the next one.</p>
+<p>The house was built in 1941 for a clerk, Robert McDonald, and his wife Elsie. It cost £1,150, which was a lot for a house that size. It's been on Brisbane's list of local heritage places since 2019.</p>
+<p>Greencross says it's looked after Moorooka's pets for more than 35 years.</p>
+<p class="go"><a href="../moorooka/explore/?at=-223.6,-451.8,0.58,0.03">Stand here in 3D<span class="vh">: The vet</span></a></p>
+<p class="src">From <a href="https://heritage.brisbane.qld.gov.au/heritage-places/2436" rel="noopener">Brisbane's heritage register</a> and <a href="https://www.greencrossvets.com.au/vets/moorooka" rel="noopener">Greencross Vets</a>.</p></div>
+</article>
+<article id="the-shops">
+<a class="pic" href="../moorooka/explore/?at=-121.6,-249.2,0.75,0.04" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/the-shops-l.webp?v=1" width="720" height="480" alt="The shops in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>The shops</h4><p class="k">Beaudesert Road, both sides</p>
+<p>The first shops along here went up in 1925. Most of the rest came in the 1950s, when people were calling this part Moorvale.</p>
+<p>Come hungry. There's Ethiopian and Eritrean food, Middle Eastern grocers, and a Chinese restaurant that's been going since 1966.</p>
+<p>Press any shop in there for what it does and when it's open.</p>
+<p class="go"><a href="../moorooka/explore/?at=-121.6,-249.2,0.75,0.04">Stand here in 3D<span class="vh">: The shops</span></a></p>
+<p class="src">From Brisbane's heritage register (<a href="https://heritage.brisbane.qld.gov.au/heritage-places/2436" rel="noopener">page 1</a> and <a href="https://heritage.brisbane.qld.gov.au/heritage-places/2801" rel="noopener">page 2</a>) and <a href="https://www.mustdobrisbane.com/node/61921" rel="noopener">Must Do Brisbane</a>.</p></div>
+</article>
+<article id="woolworths">
+<a class="pic" href="../moorooka/explore/?at=-195.2,-381.3,2.365,0.1" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/woolworths-l.webp?v=1" width="720" height="480" alt="Woolworths in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Woolworths</h4><p class="k">Moorooka Square, on the corner of Durack Street</p>
+<p>Woolworths has a bakery, sushi and a fish shop inside with it. There's a café out the front, and clinics and a dentist round the Durack Street side.</p>
+<p>Walk round to the car park on the far side for the potato hotrod. Get in, and a T-rex comes looking for you.</p>
+<p class="go"><a href="../moorooka/explore/?at=-195.2,-381.3,2.365,0.1">Stand here in 3D<span class="vh">: Woolworths</span></a></p></div>
+</article>
+<article id="skate-park">
+<a class="pic" href="../moorooka/explore/?at=-1076,926,1.676,-0.08" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/skate-park-l.webp?v=1" width="720" height="480" alt="The skate park in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>The skate park</h4><p class="k">Muriel Avenue Park</p>
+<p>Its real name is the Peter Scott Skate Park. Skaters call it a mellow one: ledges, rails and banks, with some shade from the trees.</p>
+<p>There's a half court next to it, and a dirt track for bikes. The yellow trail bike is parked at the top of the track.</p>
+<p class="go"><a href="../moorooka/explore/?at=-1076,926,1.676,-0.08">Stand here in 3D<span class="vh">: The skate park</span></a></p>
+<p class="src">From <a href="https://www.brisbane.qld.gov.au/facilities-recreation/sports-leisure/skate-parks" rel="noopener">Brisbane City Council</a> and <a href="https://skatermaps.com/peter-scott-skate-park/" rel="noopener">Skater Maps</a>.</p></div>
+</article>
+<article id="peggs-park">
+<a class="pic" href="../moorooka/explore/?at=609.6,-251.2,1.481,0.12" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/peggs-park-l.webp?v=1" width="720" height="480" alt="Pegg's Park in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Pegg's Park</h4><p class="k">Vendale Avenue</p>
+<p>There's a playground with shade over it, a half court, barbecues and gear to work out on.</p>
+<p>Every September the Moorooka Block Party takes over the park for an afternoon of music, dancing and food. It's part of Brisbane Festival, it's free, and 2026 was its fifth year.</p>
+<p class="go"><a href="../moorooka/explore/?at=609.6,-251.2,1.481,0.12">Stand here in 3D<span class="vh">: Pegg's Park</span></a></p>
+<p class="src">From <a href="https://www.brisbane.qld.gov.au/things-do-brisbane/council-venues/parks/parks-suburb/moorooka-parks" rel="noopener">Brisbane City Council</a> and <a href="https://www.brisbanefestival.com.au/events/moorooka-block-party-26" rel="noopener">Brisbane Festival</a>.</p></div>
+</article>
+<article id="magic-mile">
+<a class="pic" href="../moorooka/explore/?at=-1013.1,-56.5,-1.2,0.04" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/magic-mile-l.webp?v=1" width="720" height="480" alt="The Magic Mile in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>The Magic Mile</h4><p class="k">Ipswich Road's car yards</p>
+<p>People have come to this stretch of Ipswich Road to buy a car for decades, and all over Brisbane it's known as the Magic Mile of Motors.</p>
+<p>For anyone driving up the Cunningham Highway from the country or interstate, the car yards were the first sign they'd got to Brisbane.</p>
+<p class="go"><a href="../moorooka/explore/?at=-1013.1,-56.5,-1.2,0.04">Stand here in 3D<span class="vh">: The Magic Mile</span></a></p>
+<p class="src">From <a href="https://www.qldpropertyinvestor.com.au/suburban-spotlight-slow-death-magic-mile/" rel="noopener">Queensland Property Investor</a> and <a href="https://moorookanews.com.au/moorooka-magic-mile-feared-disappear/" rel="noopener">Moorooka News</a>.</p></div>
+</article>
+<h3>Round the shops</h3>
+<article id="manmeets-paradise">
+<a class="pic" href="../moorooka/explore/?at=-188.9,-296,2.295,0.03" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/manmeets-paradise-l.webp?v=1" width="720" height="480" alt="Manmeet's Paradise in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Manmeet's Paradise</h4><p class="k">Luxworth Place's other name</p>
+<p>Since 28 October 2017 this park has had a second name, in memory of Manmeet Sharma. He drove a Council bus, and was killed at work near here a year earlier to the day. He was 29.</p>
+<p>Most people knew him as Manmeet Alisher, a singer well known in the Punjabi community. He'd come from India to follow his dreams, and called Australia a paradise. Hundreds of people were here when the memorial stone was unveiled. It's in English and Punjabi, like the sign by the road.</p>
+<p>A taxi driver, Aguek Nyok, kicked in the bus's back door and got the passengers out.</p>
+<p class="go"><a href="../moorooka/explore/?at=-188.9,-296,2.295,0.03">Stand here in 3D<span class="vh">: Manmeet's Paradise</span></a></p>
+<p class="src">From <a href="https://www.sbs.com.au/news/article/manmeets-paradise-brisbane-park-named-after-slain-bus-driver/08n9sw7hs" rel="noopener">SBS News</a> and <a href="https://monumentaustralia.org.au/themes/people/crime/display/111669-manmeet-sharma" rel="noopener">Monument Australia</a>.</p></div>
+</article>
+<article id="ranchhod-arcade">
+<a class="pic" href="../moorooka/explore/?at=-99.2,-178.5,1.984,0.06" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/ranchhod-arcade-l.webp?v=1" width="720" height="480" alt="Ranchhod Arcade in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Ranchhod Arcade</h4><p class="k">201 Beaudesert Road</p>
+<p>It was designed in 1959, to put more shops and a squash court behind a building from the 1940s, and it was up by 1962. Inside there's a spiral staircase under a skylight shaped like a cone. It's on Council's heritage list.</p>
+<p>People from Africa began making their homes in Moorooka in the late 1980s, and opened shops and restaurants along here. Locals call it Little Africa.</p>
+<p class="go"><a href="../moorooka/explore/?at=-99.2,-178.5,1.984,0.06">Stand here in 3D<span class="vh">: Ranchhod Arcade</span></a></p>
+<p class="src">From <a href="https://heritage.brisbane.qld.gov.au/heritage-places/2801" rel="noopener">Council's heritage pages</a> and <a href="https://www.mustdobrisbane.com/node/61921" rel="noopener">Must Do Brisbane</a>.</p></div>
+</article>
+<article id="the-tram">
+<a class="pic" href="../moorooka/explore/?at=-76.4,-195.2,2.155,0.02" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/the-tram-l.webp?v=1" width="720" height="480" alt="The tram to Moorooka in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>The tram to Moorooka</h4><p class="k">Beaudesert Road at Mayfield Road, from 1937</p>
+<p>People here spent years asking for a tram. In May 1937 they got one: the Ipswich Road line was brought down Beaudesert Road as far as this corner.</p>
+<p>In 1941 it was taken on to Evans Road, for people working at the munitions factories. Brisbane's trams stopped for good in 1969.</p>
+<p class="go"><a href="../moorooka/explore/?at=-76.4,-195.2,2.155,0.02">Stand here in 3D<span class="vh">: The tram to Moorooka</span></a></p>
+<p class="src">From <a href="https://heritage.brisbane.qld.gov.au/heritage-places/2796" rel="noopener">Council's page on the old ambulance station</a>, <a href="https://heritage.brisbane.qld.gov.au/heritage-places/126" rel="noopener">its page on the tram substation at Annerley</a> and <a href="https://en.wikipedia.org/wiki/Moorooka,_Queensland" rel="noopener">Wikipedia</a>.</p></div>
+</article>
+<article id="camp-moorooka">
+<a class="pic" href="../moorooka/explore/?at=217.9,-142.6,1.167,0.02" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/camp-moorooka-l.webp?v=1" width="720" height="480" alt="Camp Moorooka in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Camp Moorooka</h4><p class="k">The US Army was here in the Second World War</p>
+<p>In 1942 the US Army built a big camp here. It went from Beaudesert Road across to Tarragindi Road, between Mayfield Road and Bracken Street, and the state school and some people's homes were part of it.</p>
+<p>The soldiers slept in tents, in rows. There was a parade ground in the middle, and huts for meals, offices and washing round the outside. It's mostly houses now.</p>
+<p class="go"><a href="../moorooka/explore/?at=217.9,-142.6,1.167,0.02">Stand here in 3D<span class="vh">: Camp Moorooka</span></a></p>
+<p class="src">From <a href="https://www.ww2places.qld.gov.au/place?id=954" rel="noopener">Queensland's wartime places</a> and <a href="https://en.wikipedia.org/wiki/Moorooka_State_School" rel="noopener">Wikipedia's page on the school</a>.</p></div>
+</article>
+<article id="state-school">
+<a class="pic" href="../moorooka/explore/?at=-140.5,122.4,-2.953,0.06" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/state-school-l.webp?v=1" width="720" height="480" alt="Moorooka State School in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Moorooka State School</h4><p class="k">Open since 1929, and heritage listed</p>
+<p>It opened in January 1929 with 139 children and six teachers, and had 230 children by the end of that year. The first of the red-roofed timber blocks was built in 1928, the next in 1933 and the last in 1946.</p>
+<p>In February 1942 the US Army moved in. Most of the children went to Junction Park State School until July, when they got their own school back. After the war an old army store was made into four classrooms.</p>
+<p>It's been on the Queensland Heritage Register since 2015.</p>
+<p class="go"><a href="../moorooka/explore/?at=-140.5,122.4,-2.953,0.06">Stand here in 3D<span class="vh">: Moorooka State School</span></a></p>
+<p class="src">From <a href="https://en.wikipedia.org/wiki/Moorooka_State_School" rel="noopener">Wikipedia's page on the school</a>.</p></div>
+</article>
+<h3>Up towards Yeronga</h3>
+<article id="ambulance-station">
+<a class="pic" href="../moorooka/explore/?at=-374.6,-837.6,-2.209,0.05" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/ambulance-station-l.webp?v=1" width="720" height="480" alt="The old ambulance station in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>The old ambulance station</h4><p class="k">17 Colebrook Avenue, 1941</p>
+<p>This was an ambulance station from October 1941 until the mid-1990s, with the ambulance downstairs and living quarters above. It was put here mostly because of the new munitions works at Rocklea.</p>
+<p>It's the only ambulance building known to have gone up in Brisbane during the Second World War. Since then it's been a car workshop.</p>
+<p class="go"><a href="../moorooka/explore/?at=-374.6,-837.6,-2.209,0.05">Stand here in 3D<span class="vh">: The old ambulance station</span></a></p>
+<p class="src">From <a href="https://heritage.brisbane.qld.gov.au/heritage-places/2796" rel="noopener">Council's heritage pages</a>.</p></div>
+</article>
+<article id="australia-remembers">
+<a class="pic" href="../moorooka/explore/?at=-378.9,-933.2,-2.337,0" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/australia-remembers-l.webp?v=1" width="720" height="480" alt="Australia Remembers Place in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Australia Remembers Place</h4><p class="k">Stimpson Park's memorial</p>
+<p>Brisbane's Lord Mayor, Jim Soorley, opened it on 16 August 1995, the day after it was 50 years since the war in the Pacific ended.</p>
+<p>It was part of Australia Remembers, a program of events right round the country that year, and it's here for everyone who served.</p>
+<p>Lest we forget.</p>
+<p class="go"><a href="../moorooka/explore/?at=-378.9,-933.2,-2.337,0">Stand here in 3D<span class="vh">: Australia Remembers Place</span></a></p>
+<p class="src">From <a href="https://monumentaustralia.org.au/themes/conflict/ww2/display/110099-australia-remembers-place" rel="noopener">Monument Australia</a> and <a href="https://placesofpride.awm.gov.au/memorials/252686" rel="noopener">the Australian War Memorial's Places of Pride</a>.</p></div>
+</article>
+<article id="clifton-hill">
+<a class="pic" href="../moorooka/explore/?at=100.3,-981.1,-0.485,0.02" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/clifton-hill-l.webp?v=1" width="720" height="480" alt="Clifton Hill's streets in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Clifton Hill's streets</h4><p class="k">Named after the First World War</p>
+<p>This hill was set aside for returned soldiers' homes in the 1920s, and its streets have names from the war they'd been in. Longueval and Delville Wood are on the Somme, in France. Dickebusch is a village near Ypres, in Belgium.</p>
+<p>Dickebusch Street has ten houses along it, and not one of them has it as its address: their front doors are all on other streets.</p>
+<p class="go"><a href="../moorooka/explore/?at=100.3,-981.1,-0.485,0.02">Stand here in 3D<span class="vh">: Clifton Hill's streets</span></a></p>
+<p class="src">From <a href="https://queenslandplaces.com.au/moorooka" rel="noopener">Queensland Places</a>, <a href="https://www.brisbane.qld.gov.au/traffic-transport/roads-infrastructure-bikeways/streets-remembrance" rel="noopener">Council's Streets of Remembrance</a> and <a href="https://annerleystephenshistory.org/?p=1812" rel="noopener">the Annerley-Stephens History Group</a>.</p></div>
+</article>
+<article id="yeronga-memorial-park">
+<a class="pic" href="../moorooka/explore/?at=-305.6,-1443.6,0.659,0.05" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/yeronga-memorial-park-l.webp?v=1" width="720" height="480" alt="Yeronga Memorial Park in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Yeronga Memorial Park</h4><p class="k">96 trees for 96 soldiers</p>
+<p>Between 1917 and 1919, 96 weeping figs and flame trees were planted along a road through this park, one for each local soldier who'd died in the First World War. No older avenue like it is known in Brisbane.</p>
+<p>Beside it is a domed memorial from 1921, with the names in marble inside. The gates on Ipswich Road have a plaque for the shire's women workers, which was a rare thing in Queensland.</p>
+<p>They're all at the far end of the park, just off the edge of this map.</p>
+<p class="go"><a href="../moorooka/explore/?at=-305.6,-1443.6,0.659,0.05">Stand here in 3D<span class="vh">: Yeronga Memorial Park</span></a></p>
+<p class="src">From <a href="https://www.anzacsquare.qld.gov.au/memorials/yeronga-memorial-park-honour-avenue" rel="noopener">the Queensland War Memorial Register</a>, <a href="https://www.slq.qld.gov.au/blog/yeronga-memorial-park-honour-avenue" rel="noopener">the State Library</a> and <a href="https://en.wikipedia.org/wiki/Yeronga_Memorial_Park" rel="noopener">Wikipedia</a>.</p></div>
+</article>
+<h3>Near the railway</h3>
+<article id="moorooka-station">
+<a class="pic" href="../moorooka/explore/?at=-1131.2,100.4,2.075,0.02" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/moorooka-station-l.webp?v=1" width="720" height="480" alt="Moorooka Station in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Moorooka Station</h4><p class="k">Where the suburb got its name</p>
+<p>Before the railway, people called this district Rocky Water Holes, or Rocklea East. The station opened in 1887 as Moorooka, and the name stuck. It's thought to be from an Aboriginal word for the ironbark trees that grew here, though some say it's a word for a nose.</p>
+<p>In the Second World War it was one of the busiest in Brisbane, with soldiers and supplies going through in both directions. People nicknamed it Clapham Junction, after the one in London.</p>
+<p class="go"><a href="../moorooka/explore/?at=-1131.2,100.4,2.075,0.02">Stand here in 3D<span class="vh">: Moorooka Station</span></a></p>
+<p class="src">From <a href="https://queenslandplaces.com.au/moorooka" rel="noopener">Queensland Places</a> and <a href="https://www.ww2places.qld.gov.au/place?id=955" rel="noopener">Queensland's wartime places</a>.</p></div>
+</article>
+<article id="police-station">
+<a class="pic" href="../moorooka/explore/?at=-877.6,414.6,0.733,0.05" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/police-station-l.webp?v=1" width="720" height="480" alt="Moorooka Police Station in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>Moorooka Police Station</h4><p class="k">Hamilton Road, from 1915</p>
+<p>It was planned in 1915 as a police station with a home for the officer. Not many suburban ones that old are left in Brisbane.</p>
+<p>The first officer to live here, Constable Devere, went on patrol on horseback and kept his horse in the stables. There were kerosene lamps for about the first ten years, and officers lived here until 1968.</p>
+<p class="go"><a href="../moorooka/explore/?at=-877.6,414.6,0.733,0.05">Stand here in 3D<span class="vh">: Moorooka Police Station</span></a></p>
+<p class="src">From <a href="https://heritage.brisbane.qld.gov.au/heritage-places/1047" rel="noopener">Council's heritage pages</a>.</p></div>
+</article>
+<article id="st-brendans">
+<a class="pic" href="../moorooka/explore/?at=-651.2,384.3,1.621,0.08" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/st-brendans-l.webp?v=1" width="720" height="480" alt="St Brendan's Church in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>St Brendan's Church</h4><p class="k">Hawtree Street, opened in 1919</p>
+<p>Archbishop Duhig opened it in March 1919. It was timber then, and the bricks were put on in 1968. The church is upstairs, with a hall underneath.</p>
+<p>It was meant to be a school as well. Its verandahs were closed in for classrooms, and lessons began on 28 January 1929, the same day the state school opened.</p>
+<p class="go"><a href="../moorooka/explore/?at=-651.2,384.3,1.621,0.08">Stand here in 3D<span class="vh">: St Brendan's Church</span></a></p>
+<p class="src">From <a href="https://heritage.brisbane.qld.gov.au/heritage-places/2027" rel="noopener">Council's heritage pages</a> and <a href="https://en.wikipedia.org/wiki/Moorooka,_Queensland" rel="noopener">Wikipedia</a>.</p></div>
+</article>
+<h3>South and east</h3>
+<article id="war-workers">
+<a class="pic" href="../moorooka/explore/?at=-264.2,808.2,-1.206,0.02" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/war-workers-l.webp?v=1" width="720" height="480" alt="The war workers' streets in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>The war workers' streets</h4><p class="k">Nettleton Crescent, in the 1940s</p>
+<p>These streets were built in the Second World War, for married men working at the munitions works at Rocklea, and their families. About 100 timber cottages were ready by October 1944, and 200 by the end of the war, with gardens and playgrounds among them.</p>
+<p>The streets are named after men who won the Victoria Cross. John Nettleton was the only one of the six pilots in his group to get home from a daylight raid on Germany in 1942. Roden Cutler lost a leg after he was wounded in Syria in 1941, and was later the Governor of New South Wales.</p>
+<p class="go"><a href="../moorooka/explore/?at=-264.2,808.2,-1.206,0.02">Stand here in 3D<span class="vh">: The war workers' streets</span></a></p>
+<p class="src">From <a href="https://www.ww2places.qld.gov.au/place?id=959" rel="noopener">Queensland's wartime places</a> and <a href="https://www.brisbane.qld.gov.au/traffic-transport/roads-infrastructure-bikeways/streets-remembrance" rel="noopener">Council's Streets of Remembrance</a>.</p></div>
+</article>
+<article id="coastwatchers">
+<a class="pic" href="../moorooka/explore/?at=570.1,55.7,-0.275,0" tabindex="-1" aria-hidden="true"><img src="../town3d/moorooka/prime/coastwatchers-l.webp?v=1" width="720" height="480" alt="The coastwatchers in Moorooka Prime" loading="lazy" decoding="async"></a>
+<div><h4>The coastwatchers</h4><p class="k">Feldt Street Park</p>
+<p>A panel in the park tells the story of Commander Eric Feldt, who ran the coastwatchers in the Second World War: planters, officials and others who stayed on the islands north of Australia, watched the enemy and sent warnings by radio.</p>
+<p>Their code name was Ferdinand, after the bull in the children's book who'd sooner smell the flowers than fight. That was the job: sit quietly and watch.</p>
+<p>He wrote a book about them, The Coast Watchers, and lived out his days at New Farm.</p>
+<p class="go"><a href="../moorooka/explore/?at=570.1,55.7,-0.275,0">Stand here in 3D<span class="vh">: The coastwatchers</span></a></p>
+<p class="src">From <a href="https://placesofpride.awm.gov.au/memorials/271532" rel="noopener">the Australian War Memorial's Places of Pride</a>, <a href="https://seapower.navy.gov.au/media-room/publications/semaphore-04-14" rel="noopener">the Navy's history pages</a> and <a href="https://adb.anu.edu.au/biography/feldt-eric-augustas-10163" rel="noopener">the Australian Dictionary of Biography</a>.</p></div>
+</article>
+</div></section>
+<section><div class="in"><h2>Good to know</h2>
+<dl>
+<dt>Is my house in it?</dt><dd>Probably. The houses are where they really are, and about the right size, from survey and aerial maps. Most are kept plain, so don't go looking for your curtains.</dd>
+<dt>How do I get around?</dt><dd>On a phone, the left stick walks and the right one looks around. On a computer, use the W, A, S and D keys and drag to look, or just click where you want to go.</dd>
+<dt>Can other people see me?</dt><dd>If somebody else is in there, they'll see your character and the name you typed in. Make one up. It doesn't need your real name.</dd>
+<dt>Something's wrong, or missing</dt><dd>Press the green sign beside the vet and choose Tell the team, or put it on <a href="https://github.com/Ashley-Pettit/3dModels/issues" rel="noopener">the project's page</a>.</dd>
+<dt>Whose is it?</dt><dd>It's made by a Moorooka local, and the code is there for anyone to use or add to. It isn't Brisbane City Council's, and it isn't a map to dig, build or plan for floods with.</dd>
+</dl></div></section>
+<section class="wash"><div class="in"><h2>Tell a neighbour</h2>
+<p>Got a shop, a noticeboard or a front fence? The poster has a code on it that people can scan with their phone.</p>
+<div class="tell"><button class="btn" id="share" type="button">Share it</button><a class="btn two" href="moorooka-prime-poster.pdf">Print the poster (A4)</a></div></div></section>
+</main>
+<footer><div class="in"><p><a href="../hey-moorooka/">Hey Moorooka</a> has what's on, local jobs and who does what round here. <a href="https://inverloch.prime3d.au/">Inverloch Prime</a> is a beach town in Victoria, done the same way. The code is <a href="https://github.com/Ashley-Pettit/3dModels" rel="noopener">on GitHub</a>.</p>
+<p class="small">Maps: buildings, streets, railway, terrain and imagery © State of Queensland, CC BY 4.0. Parks © Brisbane City Council, CC BY 4.0. Some newer houses from Microsoft's Global ML Building Footprints, ODbL. Footpaths partly © OpenStreetMap contributors, ODbL. <span id="v" hidden></span></p></div></footer>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, q = $("q"), hits = $("hits"), none = $("none"), all = [].slice.call(document.querySelectorAll("#all .blade"));
+  // what people really type: "kingwell st", "la monte", "oneil"
+  var plain = function (s) { return s.toLowerCase().replace(/['\u2019.]/g, "").replace(/\b(st|street)$/, "street").replace(/\brd$/, "road").replace(/\bave?$/, "avenue").replace(/\btce$/, "terrace").replace(/\bcres$/, "crescent").replace(/\s+/g, " ").trim(); }, names = all.map(function (a) { return plain(a.textContent); });
+  q.addEventListener("input", function () { var v = plain(q.value), got = []; hits.textContent = "";
+    if (v) names.forEach(function (n, i) { var k = n.indexOf(v); if (k === 0 || (k > 0 && n[k - 1] === " ")) got.push([k ? 1 : 0, i]); }); got.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    got.slice(0, 12).forEach(function (g) { var li = document.createElement("li"); li.append(all[g[1]].cloneNode(true)); hits.append(li); }); hits.hidden = !got.length; none.hidden = !v || !!got.length; });
+  q.addEventListener("keydown", function (e) { if (e.key !== "Enter") return; var a = hits.querySelector("a"); if (a) a.click(); });
+  var b = $("share"), url = "https://moorooka.prime3d.au/moorooka-prime/"; b.addEventListener("click", function () { var done = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "Share it"; }, 2500); };
+    if (navigator.share) navigator.share({ title: "Moorooka Prime", text: "Walk around Moorooka in 3D. Your street's probably in it.", url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done("Link copied"); }, function () { done(url); }); else done(url); });
+  // how you got here, in a word, goes on to the town with you, so Ash can see what's working (usageFrom in app.html: the poster's code ends ?from=poster). "front": you came from somewhere that isn't on its list
+  try { var p = new URLSearchParams(location.search), w = (p.get("from") || "").toLowerCase();
+    if (!/^[a-z]{2,12}$/.test(w)) w = p.has("fbclid") ? "facebook" : ((/\/\/(?:[^\/]*\.)?(google|bing|duckduckgo|facebook|messenger|instagram|reddit|chatgpt|perplexity|claude|github)\.[a-z.]+(?:[\/:]|$)/i.exec(document.referrer) || [])[1] || "front").toLowerCase();
+    [].forEach.call(document.querySelectorAll('a[href^="../moorooka/explore/"]'), function (a) { var u = a.getAttribute("href"); a.setAttribute("href", u + (u.indexOf("?") < 0 ? "?" : "&") + "via=" + w); }); } catch (x) {}
+  // (Ash sees which version it is, as he does everywhere else)
+  try { if (/^ash(ley)?$/i.test((localStorage.getItem("an-player") || "").trim())) { var v = $("v"); v.textContent = "Version " + document.querySelector('meta[name="an-commit"]').content + "."; v.hidden = false; } } catch (x) {}
+})();
+</script>
+</body>
+</html>
