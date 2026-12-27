@@ -8583,3 +8583,16 @@ goes up and comes down with the other 64 when the Market Day button's pressed (`
 - **They're nobody in particular.** The photos are of real volunteers and the site's public, so they aren't copies: the club's blue shirts, caps, a hoodie and a hi-vis vest, mixed up, with no faces or names. The badge is a plain one with the club's name.
 
 **Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor, the fruit stall and the truck next door, and the walking frame.
+
+## Inverloch: the carnival's printed banners, and the gravel drive (27 December 2026)
+
+Rod, with four photos: "Inverloch Family Carnival - Some minor signage improvements" (`inverloch-carnival.mjs`, whose own section is above).
+
+- **The banners** (`BANNERS`) are on temporary fence round the corner by the netball courts: one down the drive and round the bend, 21 m, and one behind the courts' seats, 19 m, with plain mesh and the FREE ENTRY sign between (`MESH`). They're one design
+  in two pictures, `fairground` (the fair in black) and `familybanner` (the oval and the name), laid end to end along the fence (`printed`). The two photos from the courts were solved off the seats, whose places are known, and the two from the drive off the
+  big wheel. The north end of the first is 3 m east of where they put it, so the town's people can still walk the drive.
+- **The drive** (`DRIVE`, `DRIVE_EAST`) is off the state's aerial: dark gravel from the oval to the pavilion's front, from the club rooms round to the scout hall. The town had a 3.8 m tan track there (`TRACK`), which `clearings` takes out with `roads: true`. It's
+  there all year.
+- The second signs' picture was full, so it's 128 rows taller (2,432): 1 MB more on a computer, under half that on a phone.
+
+**Left out:** the operator's name and logo (the oval says Inverloch), the trucks behind, and the oval's own fence.
