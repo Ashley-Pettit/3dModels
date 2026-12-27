@@ -25,7 +25,7 @@ import { clearWay, newBot } from "./escape-bot.mjs?v=5";
 
 // each: how long you have to stay the escape artist for a point (s), and free: how long the first one goes without.
 // stun: how long whoever's caught spins. (Nobody else does: Ash, 28 December 2026, "Rather than everyone getting stunned, only stun the player that got caught. But give the new escape artist 3 seconds of
-// invulnerability (looks gold) and 10 seconds of double speed and acceleration.") grace: how long a new escape artist's gold and can't be caught (s); rush: how long they're twice as quick, on top and pulling away (10, till Ash that night: "Make it 8 instead").
+// invulnerability (looks gold) and 10 seconds of double speed and acceleration.") grace: how long a new escape artist's gold and can't be caught (s: 3, till Ash that night: "Golden invul - 2 secs longer"); rush: how long they're twice as quick, on top and pulling away (10, till Ash that night: "Make it 8 instead").
 // top: their top speed the rest of the time, fade: what comes off it for every 5 seconds they stay free, and low: the least it gets to. roll: how long their barrel roll keeps them from being caught, and rollCd: how long till the next (s);
 // dodged: what it's worth if one of the police runs into them in it. gloat: how long they're stuck gloating, gloatCd: how long till the next, and gloatFrom: when it can first be done (s); gloated: what it's worth, and shame: what being
 // caught at it costs. fill: how many a game starts with, bots making up the numbers. band: how much quicker anyone is for each point they're behind the leader, up to most. It isn't said anywhere in the game ("quietly"), and it's gone as they catch up.
@@ -33,7 +33,7 @@ import { clearWay, newBot } from "./escape-bot.mjs?v=5";
 // all in seconds but reach (m), steps (how many a handicap can be) and step (how much slower each one makes you). grace: how long a new escape artist can't be caught for, so three
 // chasers in a bunch don't pass it round in a blink; head: how long the first one gets to run; free: how long into the game it is before the first one, picked by chance, scores (anyone who catches them does
 // from then on); wait: from Start to go; settle: for a last catch still on its way when time's up; handling: how much of that reaches the steering; air: how far off the ground counts as flying (m)
-export const RULES = { secs: 300, stun: 3, sure: 1.5, reach: 1, grace: 3, rush: 8, twice: 2, top: 0.95, fade: 0.01, low: 0.6, roll: 2, rollCd: 20, dodged: 1, gloat: 5, gloatCd: 60, gloatFrom: 120, gloated: 5, shame: 2, fill: 4, band: 0.02, most: 0.2, last: 60, head: 5, reply: 2, free: 30, each: 5, wait: 7, settle: 3, steps: 8, step: 0.05, handling: 0.5, air: 5 };
+export const RULES = { secs: 300, stun: 3, sure: 1.5, reach: 1, grace: 5, rush: 8, twice: 2, top: 0.95, fade: 0.01, low: 0.6, roll: 2, rollCd: 20, dodged: 1, gloat: 5, gloatCd: 60, gloatFrom: 120, gloated: 5, shame: 2, fill: 4, band: 0.02, most: 0.2, last: 60, head: 5, reply: 2, free: 30, each: 5, wait: 7, settle: 3, steps: 8, step: 0.05, handling: 0.5, air: 5 };
 // what you are, by how long you've gone uncaught (s)
 export const STREAKS = [[30, "Slippery"], [60, "Dominating"], [90, "Unstoppable"], [120, "Untouchable"], [150, "Legendary"]];
 // (head: how long a start the escape artist gets (s), and reply: how long before the police are let go their answer on the radio starts)

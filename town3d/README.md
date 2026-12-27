@@ -7756,8 +7756,8 @@ verandah over the road. They're all in now, where they are.
 Ash: "Setup escape artist, one player is the escape artist and must not be touched by another player. Favour attacker 1m. Players can use vehicles but not free mode. Add handicaps. If I touch the escape artist, I am now the escape
 artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person who was the escape artist the longest wins. Ramming a car or plane counts as a catch." `escape-artist.mjs` has it all but what holds you still.
 
-- **On trial.** It's there for Ash and his testers (`isExploreTester`), and for anyone who comes by a link from Invite someone (`?escape=1`). Everyone else has none of it, and doesn't fetch it. It holds you still when you're caught, so it
-  waits for Ash to play it on his iPhone: `ESCAPE_ALL`, by `chasing` in `app.html`, turns it on for everyone.
+- **On for everyone** since 28 December 2026 (Ash: "Yes on"). Until then it was there for him and his testers (`isExploreTester`), and for anyone who came by a link from Invite someone (`?escape=1`). `ESCAPE_ALL = false`, by `chasing` in `app.html`,
+  puts it back like that, and then nobody else fetches it.
 - **Starting one:** Go to, Escape Artist. On your own, add a bot (below). Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
   thumb on a stick, in a race or in a T-rex fight. Where they start is in "The escape artist and the police", below: until the night of 27 December 2026 it was where the host stood, everyone on foot.
 - **A catch** is decided on the screen of whoever does the touching, where the other one is drawn up to 0.75 s behind, and it counts from 1 m away, edge to edge: that's the attacker favoured. `SIZE` is how big everything is, measured off what
@@ -7806,7 +7806,7 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
 - **Later that night** Ash: "Rather than everyone getting stunned, only stun the player that got caught. But give the new escape artist 3 seconds of invulnerability (looks gold) and 10 seconds of double speed and acceleration. During standard times. The escape artist should
   have their top speed decreased by 5% but no change to accel. Add in some rubber band mechanics. Players with low scores should quietly have their speed increased so they can come back. As their score equalises, ensure their bonus is removed. For the final minute - go it's time
   for double points - teleport the escape artist to the chopper. The police as per normal can get their aircraft."
-  - *Gold:* 3 s (`RULES.grace`, in `chainOf`, so every phone turns down the same catches). A glowing coat round whatever they're in on everyone's screen (`coatDraw`), and a gold edge on their own.
+  - *Gold:* 5 s (3 till later that night; `RULES.grace`, in `chainOf`, so every phone turns down the same catches). A glowing coat round whatever they're in on everyone's screen (`coatDraw`), and a gold edge on their own.
   - *Speed* (`speeds`, from the list of catches): twice on top and pulling away for 8 s (10 till later that night), then 5% off the top only. The other way in is `C.tagGo(top, pull)` in `townCar`, and `F.tagK` on foot. Bots have it in `go`.
   - *Catching up:* 2% quicker for each point behind the leader, 20% at most (ours), police or escape artist, bots too. Worked out from the points as they stand, so it goes as they draw level. It's meant to be quiet: nothing in the game says so.
   - *The final minute* (`finale`, `RULES.last`): a point then counts twice (`points`), everyone hears `radio/final.mp3`, and whoever has it is put in a helicopter of their own, 35 m up over where they were (`C.copChop`). So is anyone who catches them without flying. Bots too.
@@ -7821,7 +7821,7 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
   - *Bumping:* police cars don't drive through one another (`solids`, `hits`, and `C.tagWall` into the car's own contact code, so it's the same soft bounce as off a wall). Each phone only stops its own car, at where it sees the others. The escape artist's left out of it: touching them's a catch or a dodge.
   - *On the water* a police car's a police boat (`townRunabout(true)`, `policeboat~g`), yours and the bots'. Bots go in after someone who's out there in something, and not otherwise (`W.sea`).
   - *Four to a game:* `lobby.want`. Someone joining takes a bot's place. Up to seven bots.
-  - *On the sign:* `escape` in `FUN` (`inverloch-prime-menu.mjs`), only for people who have the game (`when`), till `ESCAPE_ALL` is on.
+  - *On the sign:* `escape` in `FUN` (`inverloch-prime-menu.mjs`), only for people who have the game (`when`), which is everyone while `ESCAPE_ALL` is on.
 - **Spins:** held by `F.numbTil` as before, 3 s for whoever's caught, and nobody else. A car spins about once a second, a plane or helicopter rolls, and on foot the view turns (not if the device asks for less motion).
 - **The radio:** everyone hears the call-out while the police wait, with the street in it, and the answer 2 s before they're let go (`RULES.reply`; the police only, till Ash asked for the escape artist to hear it as well). `town3d/voice/radio` has a recording for each place (ElevenLabs, 25 KB each, squashed to sound like a radio); each phone fetches its one and the
   answer as the countdown starts, plays them once and lets go of them (`snd.line`). A new place in `SEEN` needs its own recording. The words are on the screen too.
@@ -9189,6 +9189,23 @@ Rod walked the street on 14 December and took one photo square on to each shop, 
 
 **Guesses.** What's inside each window past the first metre or two, the backs of the row and of number 23, the roofs no photo sees over, and how deep the dentist's is.
 **Left out:** everybody in the photos, prices, phone numbers and web addresses on the glass, the pie shop's chef and Teepees' own tent (plain ones stand in for both), and what the shops' posters say.
+**Not done yet:** in front of the agency and Benny's the kerb comes out about 3 m, with garden beds, a brick path, tables and four flagpoles. The town still has parking there.
+
+## Inverloch: Ramsey Boulevard without the humps (28 December 2026)
+
+Ash, with a picture from the corner of St Kilda Street looking up to the Esplanade Hotel: "This road is a bit hilly. In the real world it isn't this hilly". It went up and down by as much as 12 in 100, a different way every 20 m or so (20.6 m of climbing
+and falling in 508 m), and leant up to 27 in 100 towards the beach.
+
+- **Why.** Three things on top of each other. The survey's out by 20 to 40 cm along here, which is nothing for a hill and a lot for a road. The land's a spot every 10 m (20 on Medium and Low), so a road at the foot of a bank is held up by the bank on one side
+  and the lawn on the other. And the model draws every hill half as high again as life.
+- **What it is now.** The survey smoothed, with its slopes at their true size, on the town's own trend, so it still meets the land and the side streets. It's 5 in 100 at most, where the real one is about 3, and as good as level from side to side.
+  `tools/inverloch/even_roads.py` works it out and sets 402 of `height.png`'s spots, none of them by more than 2.3 m as drawn (the bank's foot, by the houses). Its heights are in `even-roads.json`. Running it again changes nothing.
+- **What stayed.** The road's middle is as high as it was for the first few metres at Pensioners Point and the last 60 m to the hotel's corner, so it meets what's there; only its lean came out. What stands along here goes by the ground, so it came with it: nothing's floating or buried that wasn't
+  (every solid piece within 40 m was measured before and after).
+- **Another road like it?** The same three things are true all over town. Give the script another `MAIN` and `SIDES`. The model has its own way to do this (`i2` in the bundle, six roads: Hillside Avenue is one), but a piece of finer ground can't overlap the Glade's, and here it would have taken the
+  Glade's out. This costs nothing to draw: the same ground, at other heights. Anyone who's been before downloads the height picture again, once (0.7 MB).
+- Test: `tools/test-inverloch-even-roads.mjs`, on High's ground and Medium's.
+
 What's along the kerb in front of it is the next section.
 
 ## Inverloch: the kerb along A'Beckett Street's south side, and what's on it (28 December 2026)
