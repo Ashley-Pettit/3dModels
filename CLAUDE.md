@@ -360,7 +360,9 @@ has broken three times. Before any change that touches Explore's input, loading 
   not in Inverloch, read the stick log, then take this out first.**
 - **27 December 2026: a blank screen under every town** (Ash: "Make this a blank screen to avoid loading unnecessary stuff"), by itself. The old weather screen's 3D canvas, scenes and forecast card aren't made any more (`bsBuild`,
   `renderWeather`), so a phone has one 3D canvas where it had two. It's all behind the loading screen, less is built and nothing new is loaded or let go of once you're playing, and no listener, timer or fetch changed: the view's touches still land on
-  `#bsGl`, now an empty canvas. But it's memory and loading in all three towns, as 14 December's were. **Not confirmed on his iPhone yet: if a stick drops in all three towns, take this out first.**
+  `#bsGl`, now an empty canvas. But it's memory and loading in all three towns, as 14 December's were. Live as [`d71eef1`](https://github.com/Ashley-Pettit/3dModels/commit/d71eef1) ([#1799](https://github.com/Ashley-Pettit/3dModels/pull/1799)).
+  Confirmed on his iPhone, 28 December 2026, 1:12 am: "Stick working". The stick log had three games in Inverloch by then with it in (`d71eef1`, `6b798ad`, `253300b`) and no stick let go; none from Moorooka or Logan, so if one drops in all three towns
+  after all, look here early.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
