@@ -21185,7 +21185,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=9efb4f9e", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -27324,6 +27324,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The police car asks: Escape Artist, or nah?", "Walk up to the police car here and get in. It asks if you want to play Escape Artist. Let's play (Y) opens the game, ready to start with three bots, and asks anyone else in town. Nah (N) and it's just a police car", -219.6, -650.9, 0.435, -0.12],
     ["No more chef, and no hats through the roof", "The pizza chef stays in Moorooka now, where he's from, so you're yourself again here. And whatever's on your head, a tall hat or a big hairdo, you sit low enough to fit under the roof of the car you're in. Your head used to come out of the golden car here, even without a hat", -229.2, -383.6, 2.766, -0.1],
     ["Ramsey Boulevard isn't hilly any more", "It went up and down by as much as 12 in 100 every 20 m, and leant towards the beach. Now it's as gentle as the real one and level from side to side. St Kilda Street's on your left, and the hotel's straight ahead", -235, -83, -0.544, -0.12],
     ["Escape Artist is on for everyone", "Anyone in Inverloch can play it now, not only you and your testers. Press Go to, top right, then Escape Artist, or find it in the fun things on the town sign. Starting one asks whoever else is in town, and only those who say yes are in it", -220.5, -651.36, 0.345, -0.08],
@@ -82047,6 +82048,7 @@ float anNoise(vec2 p) {
         if (car.id) T.invStatic?.take(car.id); else if (car.own) T.invStatic?.own(car.own,true);
         if (pos?.grip) { const r = pos.grip.ref; if (r === c.own || (r && Math.hypot(r.x - car.x, r.z - car.z) < 1.5)) { pos.grip.ref = car; toast("You're holding on to the roof. Off you go!", 2600); } }
         veh = "car"; if (car.own && leftOn(car.own)) vanLights(true); if (car.own?.cop && !car.own.civ) sesSet(true, 1);  /* (Escape Artist: the police have their siren and lights on unless they turn them off. Ash, 27 December 2026: "Cops should default to alarms on") */ camYaw = car.h + Math.PI; document.body.classList.add("bsdrive"); showRing(charge < 0.999); if (car.hotrod && !car.own?.extra) rexArm();  // (your own one, for someone else's fight, doesn't start another)
+        if (car.unit === "police" && !car.own?.cop) T.tag?.police?.();  // (the town's own police car: want to play Escape Artist, or nah? Not the one you have in a game of it)
        
         // the GPS button flashes green three times, to say you can use it now (Ash, 25 November 2026: "If I get into a car flash gps green twice
         // to let the user know they can use it")
@@ -82452,6 +82454,9 @@ float anNoise(vec2 p) {
     // isn't touched. (The golden car, a van, a motorbike and the like stay what they are)
     C.copSwap = () => { if (veh !== "car" || !car?.id || car.bus || car.boat || !C.copReady() || copCar.civ) return false; const G = copCar, id = car.id, bay = moved.get(id.join(","));
       Object.assign(G, { x: car.x, y: car.y, z: car.z, h: car.h, p: car.p, r: car.r, takenBy: null, goHome: false }); Object.assign(car, { own: G, unit: "police", id: undefined, kind: undefined }); selectCabin(null); if (bay) carBack(id, bay.x, bay.z, bay.h); sesSet(true, 1); sit(0); return true; };
+    // the town's own police car goes back to its spot out the front of the station as a game starts, or it could be down the driveway where the first of the police go (you're asked to play as you get in it).
+    // Not while somebody's in it. On every phone in the game, as each has its own copy of it
+    C.copHome = () => { for (const G of owns) if (G.unit === "police" && !G.cop && !G.takenBy && car?.own !== G && !atHome(G)) { returns?.take({ own: G }); ownHome(G); } };
     C.copIn = () => veh === "car" && car?.own?.cop ? "car" : veh === "plane" && plane?.cop ? "jet" : "";
     C.copCar = () => copCar && !copCar.takenBy ? { x: copCar.x, z: copCar.z, h: copCar.h, civ: copCar.civ } : null;
     C.copOff = () => { if (copCar) car?.own === copCar ? copCar.goHome = true : copGone(copCar); for (const P of [copJet, copChop]) if (P) plane === P ? P.goHome = true : copGone(P); };
