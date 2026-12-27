@@ -8996,6 +8996,11 @@ Ash: "I want to be able to drive the vehicles in the surf life saving shed". Bot
 - **"A few more trail bikes around town and some as JetSkis"** (Ash): three on land and three in the shallows. A trail bike in half a metre of water is a jet ski already, so they're all `moto: "t"`. At a very low tide one could be a bike on the sand.
 - **The view behind every car was held down** by the shed's `lid` for an hour: the Hub has a `lid` too, that's something else. `T.lids` names the shed now.
 
+## Thin posts don't stop you (28 December 2026)
+
+Ash: "Remove collision from any small signs, walk or drive. Like traffic lights, street lights, speed signs". `post` in `src/explore/collision.mjs` takes nothing thinner than 16.5 cm (`THIN`), so signs, light poles, bollards and stakes can still be asked for and don't stop anyone.
+Give a trunk or a tank its real size, and a fence its `polygon`. Moorooka's street lights, which the possum climbs, don't stop cars or planes either.
+
 ## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
 
 Rod, with 11 photos: "Reilly Street near scout hall". The town had a footpath 4 m wide all down that side with the power line on it, a broken line up the middle of the street, and bare lawn on the corner. It's `inverloch-reilly-verge.mjs` (`reillyVerge` in Rod's list) now.

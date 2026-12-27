@@ -62,7 +62,7 @@ test('Fence and hedge are solid while the motel driveway and outer road stay ope
   const at = (s, v = 0) => [west[0] + (dx * s - dz * v) / length, west[1] + (dz * s + dx * v) / length];
   assert.ok(hit(at(3)) > 0);
   assert.ok(hit(at(10, 0.5)) > 0);
-  assert.ok(hit(at(15, 1.45)) > 0);
+  assert.ok(!(hit(at(15, 1.45)) > 0), 'a thin post stops nobody (28 December 2026)');
   for (const p of [at(3, -1), [-812.52,-1086.11], [-809.13,-1074.78], [-805.9,-1067.19], [-801,-1055.7], [-741,-1088]]) {
     assert.equal(hit(p), 0, `Unexpected street or driveway blocker at ${p}`);
   }
