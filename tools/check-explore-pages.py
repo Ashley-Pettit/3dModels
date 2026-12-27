@@ -78,6 +78,16 @@ def check_moorooka_prime(site):
     print("Moorooka Prime can be found: its name, address, front page and sitemap verified")
 
 
+def check_version_numbers(site):
+    """Every file a town fetches has a version number in its address, so nobody's browser plays on with its copy of the old one (27 December 2026: see UNNUMBERED in build.py)."""
+    asked = re.compile(r'(?:new URL\(|from |import\()\s*["\'`](\.{0,2}/?[\w./-]+\.(?:mjs|js|json))["\'`]')
+    pages = [site / route / "index.html" for route in ("inverloch/explore", "moorooka/explore", "logan/explore", "beta/inverloch")]
+    bare = {f"{f.relative_to(site)}: {name}" for f in [*pages, *(site / "town3d").glob("*.mjs")] for name in asked.findall(f.read_text(encoding="utf-8")) if name != "version.json"}
+    if bare:
+        raise SystemExit("No version number in the address (give it one, or put it in UNNUMBERED in build.py): " + ", ".join(sorted(bare)))
+    print("Version numbers: every file a town fetches has one")
+
+
 def check_weather_scene_routes(site):
     # (every town's Explore page leaves them out since 13 December 2026, not only Inverloch's)
     direct = ("inverloch/explore", "moorooka/explore", "logan/explore", "beta/inverloch")
@@ -94,3 +104,4 @@ if __name__ == "__main__":
     check(site, sys.argv[2])
     check_weather_scene_routes(site)
     check_moorooka_prime(site)
+    check_version_numbers(site)

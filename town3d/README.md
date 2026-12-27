@@ -8523,6 +8523,9 @@ Rod, with ten photos: "SGYC Shed & Lions BBQ, Fix errors in the bushes & path de
 - **Rod's phone says some photos were taken with its widest lens (13 mm) when they weren't: they fit at 24.** Any photo with a focal length of 2.2 mm is like that. Compared with the town at 13, everything in it looks twice as far off. Its compass was up to
   17 degrees out as well, where its position was good to a metre. So where a photo has three or four things in it whose place is known, solve for the camera (position, heading, tilt and lens together): these came out within 10 cm.
 
+- **The old one, still showing through it.** Rod, an hour after it went live: "Remove the model of the shed that is wrong. Only have the one shed correct shed". It had gone, but his browser had the new page with its own copy of the old `glade-soundshell.mjs`,
+  whose address never changed. The Glade's six files, its mesh and four others had no version number. `build.py` gives them one now (`UNNUMBERED`), out of what's in them, and `tools/check-explore-pages.py` stops a build where anything a town fetches has none.
+
 **Guesses.** The frame under the shelter's roof, the back of the barbecue, the far end of the rusty shed, which twig goes where. **Left out:** the people and cars, the badge (ours is a plain round sign with the club's name) and the notices.
 
 ## Moorooka Prime's front page, and being found (27 December 2026)

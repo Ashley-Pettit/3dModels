@@ -24,6 +24,19 @@ site = sys.argv[1] if len(sys.argv) > 1 else "_site"
 here = os.path.dirname(os.path.abspath(__file__))
 app = open(os.path.join(here, "app.html"), encoding="utf-8").read()
 sync_preview(app, "app.html")
+# What a town fetches has a version number in its address (x.mjs?v=12), raised when the file changes, so a browser never carries on with its copy of the old one. These never had one: on 27 December 2026
+# Rod saw the Lions' old shelter through the new one, because his browser had the new page and its copy of the old Soundshell file. So they're given one here, out of what's in them all together, as they
+# fetch each other: change one and every one of them has a new address. tools/check-explore-pages.py stops a build that has one without
+UNNUMBERED = ["glade-foreshore.mjs", "glade-soundshell.mjs", "glade-soundshell-mesh.json", "glade-walking.mjs", "glade-details.mjs", "glade-market.mjs", "glade-market-data.mjs",
+              "eastern-foreshore.mjs", "pymble-picnic.mjs", "western-venus-stop-pair.mjs", "inverloch-rec-netball.mjs"]
+unnumbered_v = hashlib.sha1(b"".join(open(os.path.join(here, "town3d", f), "rb").read() for f in UNNUMBERED)).hexdigest()[:8]
+
+
+def numbered(text):
+    return re.sub(r'"((?:\./)?(?:' + "|".join(re.escape(f) for f in UNNUMBERED) + r'))"', rf'"\1?v={unnumbered_v}"', text)
+
+
+app = numbered(app)
 
 m = re.search(r"<title>(.*?)</title>", app)
 title = m.group(1) if m else "Awesome News"
@@ -302,6 +315,7 @@ beta_src = os.path.join(here, "beta", "app.html")
 if os.path.exists(beta_src):
     bapp = open(beta_src, encoding="utf-8").read()
     sync_preview(bapp, "beta/app.html")
+    bapp = numbered(bapp)
     bbody = re.sub(r"<title>.*?</title>\s*", "", bapp, count=1)
     bbody = re.sub(r'<meta name="claude:[^"]+"[^>]*>\s*', "", bbody)
     bbody = re.sub(r'<meta name="theme-color"[^>]*>\s*', "", bbody)
@@ -336,6 +350,9 @@ shutil.copy(os.path.join(here, "tools", "sticks", "check", "page.html"), os.path
 # The whole-town 3D models of Inverloch and Moorooka ("Virtually explore"; Admin > 3D scenes): scripts and data, only fetched when one is opened.
 if os.path.isdir(os.path.join(here, "town3d")):
     shutil.copytree(os.path.join(here, "town3d"), os.path.join(site, "town3d"), dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.md"))
+    for f in UNNUMBERED:
+        if f.endswith(".mjs"):
+            Path(site, "town3d", f).write_text(numbered(Path(here, "town3d", f).read_text(encoding="utf-8")), encoding="utf-8")
 # The balcony concept (Ash, 21 November 2026: "I want to be able to walk around the 3d model. Put it into my other 3d models. I want to be
 # able to walk up the stairs"): its own walk-through page at /balcony/explore/, not part of the towns' Explore. balcony/src/main.js is
 # the source; balcony/explore/balcony.js is it bundled with three.js (see balcony/README.md). The page shows the commit it was built from.
