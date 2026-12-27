@@ -20,6 +20,9 @@ jetty's end, kept as far as TOILETS; CLUB is the real one from there, with a way
 
 Ramsey Boulevard's bush (more again; town3d/inverloch-ramsey-tracks.mjs): the shared path stays where it is, cut where tracks 24, 23 and 22 leave it (E24, E23 and E22), and people go down those to the sand and along
 the old path behind the dunes. A stub of a path out to the road by Hillside Avenue, which isn't there, goes.
+
+The Esplanade Hotel (his photos of 14 December; town3d/inverloch-espy.mjs): its wall on Ramsey Boulevard stands up to 1.6 m further out than the map has it, so every loop the map's lines made there ran
+through the wall, the garden bed or a column. PUB goes: one way along between the wall and the bed from the pizza shop (PIZZA), two under the balcony, and on by the front door as it was from PORCH.
 """
 import hashlib
 import json
@@ -79,11 +82,23 @@ TRACKS = [
 ]
 PIES = (-165.5, -338.4)                                                                                                           # between the pie shop and the table by its garden bed
 BECKETT = [[PIES], [PIES, (-163.1, -337.8), (-158.8, -337.3), (-155.7, -337.7), (-153.6, -337.4), (-150.8, -336.8), (-141.6, -336.8)]]
+PIZZA, BALCONY, FRONT, PORCH = (-90.0, -297.2), (-78.4, -315.9), (-80.6, -329.9), (-83.2, -330.2)
+PUB = [(PIZZA, (-88.4, -300.8)), ((-88.4, -300.8), (-85.6, -304.4)), ((-85.6, -304.4), (-83.6, -308.4)), ((-83.6, -308.4), (-80.0, -312.0)), ((-80.0, -312.0), (-78.4, -316.0)), ((-78.4, -316.0), (-75.6, -319.2)),
+       ((-75.6, -319.2), (-72.4, -323.2)), ((-75.6, -319.2), (-74.8, -323.2)), ((-72.4, -323.2), (-74.8, -323.2)), ((-72.4, -323.2), (-71.6, -327.2)), ((-71.6, -327.2), (-73.6, -328.8)), ((-73.6, -328.8), (-76.0, -328.4)),
+       ((-74.8, -323.2), (-76.0, -328.4)), ((-76.0, -328.4), (-79.2, -331.6)), ((-73.6, -328.8), (-79.2, -331.6)), ((-79.2, -331.6), (-82.0, -332.4)), ((-82.0, -332.4), (-138.8, -336.4))]
+ESPY = [
+    [PIZZA, (-89.4, -299.3), (-86.3, -304.0), (-82.6, -309.9), BALCONY],
+    [BALCONY, (-75.5, -320.3), (-73.4, -323.5), (-73.7, -326.4), (-74.5, -328.0), (-76.3, -329.3), FRONT],                 # beside the wall
+    [BALCONY, (-75.4, -318.4), (-72.6, -322.3), (-72.7, -326.7), (-73.7, -329.1), (-75.3, -330.5), (-78.1, -330.9), FRONT],  # and by the columns
+    [FRONT, PORCH],                                                                                                               # (and what comes after it, as it was)
+]
 # (a line that comes from a long way off: what's put starts with the rest of it, from its other end to just before this spot)
 BEFORE = {TOILETS: TOILETS, E24: (-237.8, -41.7), PIES: (-166.0, -338.8)}
+# (and one that goes on a long way: the rest of it, from this spot)
+AFTER = [PORCH]
 SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
         "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0]), "Ramsey Boulevard's tracks": (BOULEVARD, TRACKS, TRACKS[2]),
-        "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1])}
+        "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1]), "the Esplanade Hotel": (PUB, ESPY, ESPY[1])}
 
 
 def points(line):
@@ -108,7 +123,8 @@ def main():
         for l in d["lines"]:
             p = points(l)
             (gone if any(near(p[0], a) and near(p[-1], b) or near(p[0], b) and near(p[-1], a) for a, b in take) else lines).append(l)
-        assert len(gone) == len(take), f"{name}: {len(gone)} of the {len(take)} lines were there"
+        ends = [t for t in take if any(near(points(l)[0], t[0]) and near(points(l)[-1], t[1]) or near(points(l)[0], t[1]) and near(points(l)[-1], t[0]) for l in gone)]  # (the map has two or three lines between some)
+        assert len(ends) == len(take), f"{name}: {len(ends)} of the {len(take)} lines were there"
         if sign is None:      # (the end of a line that goes on past what we've laid: the rest of it, from the last of ours)
             rest, last = points(gone[0]), put[0][-1]
             put = [[*put[0], *rest[next(i for i, q in enumerate(rest) if near(q, last)) + 1:]]]
@@ -117,6 +133,10 @@ def main():
         if put[0][0] in BEFORE:  # (and here it comes from a long way off: as it was, as far as a spot)
             was, spot = points(gone[0]), BEFORE[put[0][0]]
             put = [[*was[:next(i for i, q in enumerate(was) if near(q, spot))], *put[0]], *put[1:]]
+        for i, p in enumerate(put):
+            if p[-1] in AFTER:
+                was = next(points(l) for l in gone if any(near(q, p[-1]) for q in points(l)))
+                put = [*put[:i], [*p, *was[next(j for j, q in enumerate(was) if near(q, p[-1])) + 1:]], *put[i + 1:]]
         at = {}
         for l in lines:
             p = points(l)
