@@ -13110,7 +13110,7 @@ const handle = async (m, post) => {
     const legs = F.walk ? (F.fit ? 1.1 : 1) * ((F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) || F.wheelRun ? 1.5 : 1) * (F.drunk ? 0.8 : 1) * (F.giant ? 2 : 1) * (F.tagK || 1) * (indoors ? 0.33 : 1) : 1;
     const sp = (has("ShiftLeft", "ShiftRight") ? 34 : 11) * (F.speed ? F.speed() : 1) * Math.min(dt, 0.1) * (F.walk && has("ShiftLeft", "ShiftRight") ? 11 / 34 : 1) * legs;  // the whole-town model flies faster the higher you are
     // (F.pin: a ghost in the T-rex fight being brought back stands still, whatever the stick and the keys say: townCar. F.numbTil: so does someone
-    // caught in Escape Artist, for two seconds. The sticks themselves
+    // held still in Escape Artist, for two or three seconds as someone's caught. The sticks themselves
     // aren't touched, so a thumb held on one walks you off the moment you're let go)
     const pin = !!((F.pin || F.numbTil > performance.now()) && F.walk); if (pin) { F.goTo = F.faceTo = null; if (F.wv) F.wv = [0, 0]; }
     const f = pin ? 0 : (has("KeyW", "ArrowUp") ? 1 : 0) - (has("KeyS", "ArrowDown") ? 1 : 0) + F.stick.y + (F.walk && F.mw ? F.mw : 0);
@@ -21172,7 +21172,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=a1b1098a", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still for two seconds when you're caught, so it's only for Ash and his testers, and whoever comes by
     // an invite to it (?escape=1), until he's played it on his iPhone. ESCAPE_ALL turns it on for everyone
-    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = false, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=6", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station"). townCar does the driving
@@ -27317,6 +27317,7 @@ const handle = async (m, post) => {
     ["The island in Reilly Street", "A long concrete island at the top of the street, with keep left signs, white lines round it and a flat bit in the middle to walk across on. There was only a broken line up the middle of the road", -126.4, -609.8, 1.288, -0.14],
     ["The old trees down Reilly Street", "Seven of them, on grass between the kerb and the reserve's fence, where there was a footpath 4 m wide. The power poles are across the street, where the real ones are", -134.2, -553, 2.67, 0.05],
     ["Round the back of the scout hall", "The black water tank stands on its slab with the gutter's pipe running round to it, and there are three little windows up high with hoods over them", -155.3, -563.4, 0.837, 0.1],
+    ["Escape Artist: points, radio, spins and sky lights", "Stay the escape artist and you get a point every 5 seconds. The police hear a radio call saying where they were last seen (somewhere new each game), then answer it and go, sirens on. When anyone's caught, all the police spin for 2 seconds, whoever was caught for 3, and the new escape artist gets clean away. Stay uncaught and everyone's told: Slippery, Dominating, Unstoppable, Untouchable, Legendary. It stops as soon as nobody can beat the leader. The escape artist sees a red and blue light in the sky over each of the police. Bots are 25% quicker, or 50% when they're over 100 m behind, and a handicap takes half as much off your steering", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: the escapee and the police", "Press Go to, top right, then Escape Artist. The police start here, in police cars, and the escape artist starts on foot a street or so away, with no points for the first 30 seconds. Catch them and your police car turns into an ordinary one. If they take off in the plane or the helicopter, Request air support (R) puts you in the police plane behind them. The escape artist has nothing pointing at the police. A bot that's left 200 m behind is brought back within 100 m", -220.5, -651.36, 0.345, -0.08],
     ["A police car you can drive", "Out the front of the police station, nose down its driveway to Bayview Avenue. Walk up and get in. Code 1 (2) is siren and lights, and hold Tab for wah wah. Lights (1) is the red and blue lights only. It's half as quick again as a car, as the SES truck is", -220.5, -651.36, 0.345, -0.08],
     ["Anderson Inlet, lighter on everything but Ultra", "Only the birds near you are drawn now, not all 142 whenever one lot is close. On Low, Medium and High the sand keeps its ripples in a simpler version, and the light moving on the bottom in the shallows and the wind lines on the dry sand are gone. Ultra has the lot, as before.", 700, -205, 2.75, -0.16],
@@ -66260,7 +66261,7 @@ float anNoise(vec2 p) {
     return setCue;
   }
   function townSound(inverloch) {
-    let preparedAudio = null, ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false, sir = null; const vbuf = {}, vdec = {};
+    let preparedAudio = null, ac = null, master = null, hiss = null, eng = null, vol = 1, vsrc = null, hush = false, kick = false, sir = null, sirN = null, sirHeld = false; const vbuf = {}, vdec = {};
     const setMusic = townMusicDirector();
     const ctx = () => { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
         ac = preparedAudio || new AC(); preparedAudio = null; master = ac.createGain(); master.gain.value = 0.9 * vol; master.connect(ac.destination);
@@ -66351,7 +66352,13 @@ float anNoise(vec2 p) {
         if (sir && ac) { const s = sir; s.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); setTimeout(() => s.all.forEach(n => { try { n.stop(); } catch {} }), 400); } sir = null; if (!k) return;
         const a = ctx(); if (!a) return; const t = a.currentTime, o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), lp = a.createBiquadFilter(), g = a.createGain();
         o.type = "sawtooth"; o.frequency.value = k === 2 ? 1050 : 1000; lfo.type = "triangle"; lfo.frequency.value = k === 2 ? 3.2 : 0.22; lg.gain.value = k === 2 ? 380 : 420; lfo.connect(lg); lg.connect(o.frequency);
-        lp.type = "lowpass"; lp.frequency.value = 2400; g.gain.value = 0; g.gain.setTargetAtTime(0.045, t, 0.08); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); lfo.start(t); sir = { g, all: [o, lfo], k }; },
+        lp.type = "lowpass"; lp.frequency.value = 2400; g.gain.value = 0; g.gain.setTargetAtTime(sirHeld ? 0 : 0.045, t, 0.08); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); lfo.start(t); sir = { g, all: [o, lfo], k }; },
+      // held quiet while the radio's talking, or till the police are let go (Escape Artist): the lights stay on, and it's back the moment it's let go of
+      sirenHold(on) { if (sirHeld === !!on) return; sirHeld = !!on; if (sir && ac) sir.g.gain.setTargetAtTime(sirHeld ? 0 : 0.045, ac.currentTime, 0.1); },
+      // someone else's siren (Escape Artist's police): how loud, from 0 to 1, by how near they are. The same wail, a little lower, so it isn't yours. It never starts the sound, and it's let go of once it's been quiet
+      sirenNear(v) { v = vol > 0 && !hush ? Math.max(0, Math.min(1, v || 0)) : 0; if (!ac || ac.state !== "running" || (!v && !sirN)) return; const t = ac.currentTime;
+        if (!sirN) { const o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), lp = ac.createBiquadFilter(), g = ac.createGain(); o.type = "sawtooth"; o.frequency.value = 900; lfo.type = "triangle"; lfo.frequency.value = 0.25; lg.gain.value = 370; lfo.connect(lg); lg.connect(o.frequency); lp.type = "lowpass"; lp.frequency.value = 1900; g.gain.value = 0; o.connect(lp); lp.connect(g); g.connect(master); o.start(t); lfo.start(t); sirN = { g, all: [o, lfo], at: t }; }
+        if (v) sirN.at = t; sirN.g.gain.setTargetAtTime(0.04 * v, t, 0.15); if (!v && t - sirN.at > 2) { const s = sirN; sirN = null; s.all.forEach(n => { try { n.stop(); } catch {} }); s.g.disconnect(); } },
       music(cue) { setMusic?.(cue, vol > 0 && !hush ? ac : null, master); },
       musicAhead(cue) { if (vol > 0) setMusic?.preload?.(cue); },
       // Preload the compressed lines for this fight and decode one at a time for playback.
@@ -66359,6 +66366,10 @@ float anNoise(vec2 p) {
       voice(set, key) { if (!vol) return; const a = ctx(), id = set + "/" + key; if (!a) return; this.voiceLoad(set, [key]);
         (vdec[id] ||= vbuf[id].then(b => b && new Promise((ok, no) => a.decodeAudioData(b.slice(0), ok, no))).catch(() => { delete vdec[id]; return null; })).then(d => { if (!d) return; try { vsrc?.stop(); } catch {}
           const sn = a.createBufferSource(), g = a.createGain(); sn.buffer = d; g.gain.value = 1.3; sn.connect(g); g.connect(master); sn.start(); vsrc = sn; }).catch(() => {}); },
+      // a line over the police radio (Escape Artist's), played once and let go of. Gives how long it runs in seconds, or 0 if it can't be heard. With no line, whatever's being said stops
+      async line(set, key) { if (!key) { try { vsrc?.stop(); } catch {} return 0; } if (!vol || hush) return 0; const a = ctx(), id = set + "/" + key; if (!a) return 0; this.voiceLoad(set, [key]);
+        try { const b = await vbuf[id]; if (!b) { delete vbuf[id]; return 0; } const d = await new Promise((ok, no) => a.decodeAudioData(b.slice(0), ok, no)), sn = a.createBufferSource(), g = a.createGain(); try { vsrc?.stop(); } catch {}
+          sn.buffer = d; g.gain.value = 1.2; sn.connect(g); g.connect(master); sn.onended = () => { if (vsrc === sn) vsrc = null; g.disconnect(); }; sn.start(); vsrc = sn; return d.duration; } catch { return 0; } },
       thunder(strength) {
         if (vol > 0 && ac?.state === "running") hit(1.7 + strength, 145 + 120 * strength, 0.16 * strength, 43);
       },
@@ -66432,7 +66443,7 @@ float anNoise(vec2 p) {
       stop() { if (!eng || !ac) return; const e = eng, t = ac.currentTime; eng = null; for (const g of [e.out, e.wg, e.sg]) g.gain.setTargetAtTime(0, t, 0.06);
         setTimeout(() => e.all.forEach(n => { try { n.stop(); } catch {} }), 500); },
       quiet(on) { hush = !!on; if (!ac) return; if (on) { kick = matchMedia("(pointer: coarse)").matches; ac.suspend().catch(() => {}); } else ac.resume().then(() => { if (ac?.state !== "running") kick = true; }).catch(() => { kick = true; }); },
-      dispose() { gestures?.abort(); this.stop(); this.siren(false); for (const ev of ["touchend", "pointerup", "keydown"]) document.removeEventListener(ev, touched, { capture: true }); window.removeEventListener("pageshow", back); window.removeEventListener("focus", back);
+      dispose() { gestures?.abort(); this.stop(); this.siren(false); if (sirN) { sirN.all.forEach(n => { try { n.stop(); } catch {} }); sirN = null; } for (const ev of ["touchend", "pointerup", "keydown"]) document.removeEventListener(ev, touched, { capture: true }); window.removeEventListener("pageshow", back); window.removeEventListener("focus", back);
         const a = ac || preparedAudio; ac = preparedAudio = null; if (a) setTimeout(() => a.close().catch(() => {}), 700); },
     };
   }
@@ -80434,7 +80445,7 @@ float anNoise(vec2 p) {
         if (v > vmax && !boosting && !teamOn) v = Math.max(vmax, v - 9 * K * dt);  // off the boost, it eases back to its own top speed
         if (v < -VREV && !back) v = Math.min(-VREV, v + 9 * K * dt);  // and from boosting backwards, back to its own reversing speed
         v = bsClamp(v, -vboost, vboost);
-        car.steer += (str * 0.55 / (1 + (Math.abs(v) / (8 * K)) ** 2 * (R.lockFade ?? 1.2)) - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes
+        car.steer += (str * 0.55 / (1 + (Math.abs(v) / (8 * K * (C.gripK || 1))) ** 2 * (R.lockFade ?? 1.2)) - car.steer) * Math.min(1, dt * (R.steerSnap ?? 7));  // less lock the faster it goes
         car.v = v; let bump = 0;
         const trafficTravel = (x, z, h, hit) => T.traffic?.travel?.(car.bus ? "bus" : car.moto ? "moto" : "car", car.x, car.z, car.h, x, z, h, car.y, hit) ?? 1;
         // (Inverloch's own contact model, where a head-on hit stopped the car dead, is off: every town bounces softly off walls as Moorooka
@@ -80747,7 +80758,7 @@ float anNoise(vec2 p) {
         o = P; D = P.air ? 4.5 + Math.min(4, P.v / 6) : 2.6; text = (game ? `\ud83d\udca9 ${game.hits}/${POOP_GOAL} \u00b7 ${Math.floor(Math.max(0, game.t) / 60)}:${String(Math.ceil(Math.max(0, game.t)) % 60).padStart(2, "0")} \u00b7 ` : "") + Math.round(Math.abs(P.v) * 3.6) + " km/h" + (up > 1.5 ? " \u00b7 " + Math.round(up) + " m up" : "");
       } else { const P = plane, K = P.k, jet = boost && canBoost(P), top = ((jet ? JET : CRUISE) + (P.teamTil > performance.now() ? (P.teamK || 1) * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (JET - CRUISE)) : 0)) * K * (C.hcK || 1) * (C.slowTil > performance.now() ? 0.6 : 1) * (C.starTil > performance.now() ? 1.8 : 1);  // (only the golden plane has a boost; a passenger's power-up: 2 km/h and half a boost more)
         if (planeGold(P) && Math.random() < dt * 17) { const sd = Math.random() < 0.5 ? -1 : 1, rl = P.roll || 0; gAdd(P.x + Math.cos(P.h) * 3.5 * sd * Math.cos(rl), P.y + 1 + 3.5 * sd * Math.sin(rl), P.z - Math.sin(P.h) * 3.5 * sd * Math.cos(rl), (Math.random() - 0.5) * 2, Math.random(), (Math.random() - 0.5) * 2, 1.1); }  // golden: glitter off the wingtips
-        if (P.trick) { P.trick.t += dt; const n2 = P.trick.turns || 1, f = Math.min(1, P.trick.t / (1.2 * n2)); P.roll = Math.PI * 2 * n2 * f * f * (3 - 2 * f); if (f >= 1) { P.trick = null; P.roll = 0; } }  // a passenger's spin: a roll right round
+        if (P.trick) { P.trick.t += dt; const n2 = P.trick.rolls || P.trick.turns || 1, f = Math.min(1, P.trick.t / (P.trick.len || 1.2 * n2)); P.roll = Math.PI * 2 * n2 * f * f * (3 - 2 * f); if (f >= 1) { P.trick = null; P.roll = 0; } }  // a passenger's spin: a roll right round
         // the nose: the down arrow lifts it and the up arrow lowers it, as pulling back and pushing on a plane's stick does
         // (Ash, 14 November 2026: "if i press down my plane shifts upwards and vica versa"). Space and C, and Climb and Dive, too.
         const pTouch = touch && !P.heli, ud = pTouch ? F.vert || 0 : 0;
@@ -81923,7 +81934,7 @@ float anNoise(vec2 p) {
         returns?.take(car);
         if (car.id) T.invStatic?.take(car.id); else if (car.own) T.invStatic?.own(car.own,true);
         if (pos?.grip) { const r = pos.grip.ref; if (r === c.own || (r && Math.hypot(r.x - car.x, r.z - car.z) < 1.5)) { pos.grip.ref = car; toast("You're holding on to the roof. Off you go!", 2600); } }
-        veh = "car"; if (car.own && leftOn(car.own)) vanLights(true); camYaw = car.h + Math.PI; document.body.classList.add("bsdrive"); showRing(charge < 0.999); if (car.hotrod && !car.own?.extra) rexArm();  // (your own one, for someone else's fight, doesn't start another)
+        veh = "car"; if (car.own && leftOn(car.own)) vanLights(true); if (car.own?.cop && !car.own.civ) sesSet(true, 1);  /* (Escape Artist: the police have their siren and lights on unless they turn them off. Ash, 27 December 2026: "Cops should default to alarms on") */ camYaw = car.h + Math.PI; document.body.classList.add("bsdrive"); showRing(charge < 0.999); if (car.hotrod && !car.own?.extra) rexArm();  // (your own one, for someone else's fight, doesn't start another)
        
         // the GPS button flashes green three times, to say you can use it now (Ash, 25 November 2026: "If I get into a car flash gps green twice
         // to let the user know they can use it")
@@ -82267,16 +82278,18 @@ float anNoise(vec2 p) {
     // (where what you're driving is, for everyone else. A motorbike on its back wheel is tipped about that wheel, and a jet ski's sunk to its waterline)
     const motoAt = () => { if (car.moto && car.boat) return { x: car.x, y: car.y - (car.own.sinks || 0), z: car.z, p: bsClamp(car.v / 90, -0.04, 0.13) }; if (!car.moto || !(car.up > 0.01)) return { x: car.x, y: car.y, z: car.z, p: car.p };
       const [dy, dz] = T.motoKit.tip(car.moto, car.up); return { x: car.x + Math.sin(car.h) * dz, y: car.y + dy, z: car.z + Math.cos(car.h) * dz, p: car.p + car.up }; };
-    C.pose = () => veh === "ride" ? null : veh === "animal" ? an.pose(worldOf(an)) : veh === "possum" ? { k: "possum", x: pos.x, y: pos.y, z: pos.z, h: pos.h, p: pos.p, r: 0 } : veh === "drone" ? { k: "drone", x: dr.x, y: dr.y, z: dr.z, h: dr.h, p: dr.p, r: dr.r } : veh === "pigeon" ? { k: pg.gold ? "goldpigeon" : "pigeon", x: pg.x, y: pg.y, z: pg.z, h: pg.h, p: pg.p, r: pg.r } : veh === "car" ? { k: car.bus ? "bus" : car.ses ? ((car.boat || sesLit || car.own?.ladUp) ? "ses~" + (car.boat ? "b" : "") + (sesLit ? "l" : "") + (car.own?.ladUp && !car.boat ? "d" : "") : "ses") : car.fire ? (sesLit ? "fire~l" : "fire") : car.van ? (vanLit ? "van~l" : "van") : car.own?.cop ? (car.own.civ ? "car~" + car.own.carKind + car.own.carHex.slice(1) + "g" : "police~g" + (sesLit ? "l" : "")) : car.unit ? car.unit + (sesLit ? "~l" : "") : car.gold ? "gold" : car.hotrod ? "hotrod" : car.moto ? "moto~" + car.moto + (car.boat ? "w" : "") : car.own?.carHex ? "car~" + (car.own.carKind | 0) + car.own.carHex.slice(1) : car.own ? "car~o" : "car~m" + (T.cfg?.place === "inv" && !m.roadSurfaceAt ? "u" : ""), ...motoAt(), h: car.h + (car.spinY || 0), r: car.r + (car.roll || 0) + (car.lean || 0) }
+    C.pose = () => veh === "ride" ? null : veh === "animal" ? an.pose(worldOf(an)) : veh === "possum" ? { k: "possum", x: pos.x, y: pos.y, z: pos.z, h: pos.h, p: pos.p, r: 0 } : veh === "drone" ? { k: "drone", x: dr.x, y: dr.y, z: dr.z, h: dr.h, p: dr.p, r: dr.r } : veh === "pigeon" ? { k: pg.gold ? "goldpigeon" : "pigeon", x: pg.x, y: pg.y, z: pg.z, h: pg.h, p: pg.p, r: pg.r } : veh === "car" ? { k: car.bus ? "bus" : car.ses ? ((car.boat || sesLit || car.own?.ladUp) ? "ses~" + (car.boat ? "b" : "") + (sesLit ? "l" : "") + (car.own?.ladUp && !car.boat ? "d" : "") : "ses") : car.fire ? (sesLit ? "fire~l" : "fire") : car.van ? (vanLit ? "van~l" : "van") : car.own?.cop ? (car.own.civ ? "car~" + car.own.carKind + car.own.carHex.slice(1) + "g" : "police~g" + (sesLit ? "l" : "") + (sesWail ? "s" : "")) : car.unit ? car.unit + (sesLit ? "~l" : "") : car.gold ? "gold" : car.hotrod ? "hotrod" : car.moto ? "moto~" + car.moto + (car.boat ? "w" : "") : car.own?.carHex ? "car~" + (car.own.carKind | 0) + car.own.carHex.slice(1) : car.own ? "car~o" : "car~m" + (T.cfg?.place === "inv" && !m.roadSurfaceAt ? "u" : ""), ...motoAt(), h: car.h + (car.spinY || 0), r: car.r + (car.roll || 0) + (car.lean || 0) }
       : veh ? { k: plane.heli ? (plane.gold ? "goldheli" : "heli") : plane.gold ? "goldplane" : plane.cop ? (plane.civ ? "plane~rg" : "plane~g") : "plane", x: plane.x, y: plane.y, z: plane.z, h: plane.h, p: plane.p, r: plane.r + (plane.roll || 0) } : null;
     C.where = () => veh === "ride" ? { kind: "ride", with: ride.name } : veh === "animal" ? { kind: "animal", animal: an.k, x: an.x, y: an.y, z: an.z, heading: an.h, speed: an.v } : veh === "pigeon" ? { kind: "pigeon", x: pg.x, y: pg.y, z: pg.z, heading: pg.h, speed: pg.v } /* (it fell through to the plane's, and threw) */ : veh === "drone" ? { kind: "drone", x: dr.x, y: dr.y, z: dr.z, heading: dr.h, speed: dr.v } /* (so did the drone) */ : veh === "possum" ? { kind: "possum", x: pos.x, y: pos.y, z: pos.z, heading: pos.h, speed: pos.v, mode: pos.mode, up: pos.y - ground(pos.x, pos.z) } : veh === "car" ? { kind: "car", gold: !!car.gold, bus: !!car.bus, hotrod: !!car.hotrod, ses: !!car.ses, boat: !!car.boat, moto: car.moto || "", unit: car.unit || "", lean: car.lean || 0, up: car.up || 0, x: car.x, z: car.z, heading: car.h, dir: car.dir, speed: car.v, charge } : veh ? { kind: "plane", heli: !!plane.heli, x: plane.x, y: plane.y, z: plane.z, heading: plane.h, pitch: plane.p, speed: plane.v, air: plane.air } : null;  // for checking
     C.reread = () => { Object.assign(R, townPerkRide(rideSettings())); if (BS.raceRide && C.spdK) R.carAccel /= C.spdK; };
     // ---- for the race (townRace): its car and handicap, the power-ups, and changing to the plane and the possum on the way round
     C.raceRide = RR => { BS.raceRide = RR || null; const k = RR ? bsClamp(+RR.hc || 0, 0, 8) : 0;
-      C.spdK = RR ? 1 - 0.05 * k : 1; C.hcK = 1 - 0.05 * k; C.starTil = C.turboTil = C.slowTil = C.autoTil = C.megaTil = C.wildTil = C.accTil = 0; C.rSpin = null;
+      C.spdK = RR ? 1 - 0.05 * k : 1; C.hcK = 1 - 0.05 * k; C.gripK = RR?.handling != null ? (1 - 0.05 * k * RR.handling) / (1 - 0.05 * k) : 1; /* (how much of a handicap reaches the steering: all of it in a race, half in Escape Artist) */ C.starTil = C.turboTil = C.slowTil = C.autoTil = C.megaTil = C.wildTil = C.accTil = 0; C.rSpin = null;
       if (veh === "car" && car && !car.trick && !car.flip) { car.spinY = 0; car.hop = 0; } C.reread(); };
-    // (Escape Artist: caught in something. A car spins to a stop, and a plane that's up rolls right over and flies on)
-    C.knock = ms => { const n = performance.now(); if (veh === "car" && car) { if (auto) autoEnd(); C.rSpin = { t0: n, til: n + ms, turns: 2, lift: 0, after: 0 }; fxBurst(car, false); } else if (veh === "plane" && plane) { plane.ap = null; if (plane.air && !plane.heli) plane.trick = { t: 0, turns: 1 }; } snd.thud(1.4); snd.crunch?.(); };
+    // (Escape Artist: someone's caught. Whatever you're in spins once a second for as long as you're held: a car on the spot, a plane or a helicopter that's up rolling right over as it flies on. hard: it was you, with a
+    // bang. No time at all: you've got it after all, so stop)
+    C.knock = (ms, hard = true) => { const n = performance.now(), turns = Math.max(1, Math.round(ms / 1000)); if (!ms) { if (C.rSpin) { C.rSpin = null; if (car) car.spinY = 0; } if (plane?.trick?.len) { plane.trick = null; plane.roll = 0; } return; }
+      if (veh === "car" && car) { if (auto) autoEnd(); C.rSpin = { t0: n, til: n + ms, turns, lift: 0, after: 0 }; if (hard) fxBurst(car, false); } else if (veh === "plane" && plane) { plane.ap = null; if (plane.air && !plane.flip) plane.trick = { t: 0, rolls: turns, len: ms / 1000 }; } if (hard) { snd.thud(1.4); snd.crunch?.(); } else snd.whoosh?.(); };
     // ---- Escape Artist's police (Ash, 27 December 2026: "there should be the escapee and the police, start in cars ... If I become the escape artist, my police vehicle turns into a normal vehicle", and
     // "Request air support -> Takes the officer to a newly spawned plane"). A car of your own and a plane, for the one game. Both are made as it starts, out of sight and each in both its looks, police and
     // ordinary, so a catch only changes which look shows, and nothing's made while you play. Nobody else can get in them, and they go once the game's over and you're out of them. (takenBy "-": put away)
@@ -82293,7 +82306,7 @@ float anNoise(vec2 p) {
     C.copPut = (x, z, h, inIt = false) => { if (!C.copReady() || car?.own === copCar) return false; const G = copCar, held = F.numbTil; Object.assign(G, { x, z, h, takenBy: null, goHome: false }); const [y, p, r] = lie(G, 1.3, 0.8); G.y = y; G.p = p; G.r = r; showOwn(G); if (!inIt) return true;
       F.numbTil = 0; copQuiet = true; try { C.getIn({ own: G, gold: false, distance: 0 }); } finally { copQuiet = false; F.numbTil = held; } if (veh !== "car" || car?.own !== G) return false; C.camReset(); return true; };
     // which look: the escape artist's (ordinary), or the police's. Its lights and siren go off with the paint
-    C.copLook = civ => { if (copCar && copCar.civ !== civ) { if (car?.own === copCar && (sesLit || sesWail)) sesSet(false, false); copCar.civ = civ; if (!copCar.takenBy) showOwn(copCar); }
+    C.copLook = civ => { if (copCar && copCar.civ !== civ) { if (car?.own === copCar && (sesLit || sesWail)) sesSet(false, false); copCar.civ = civ; if (!copCar.takenBy) showOwn(copCar); if (!civ && car?.own === copCar) sesSet(true, 1); }
       if (copJet && copJet.civ !== civ) { hideAll(copJet.parts, 3); copJet.civ = civ; copJet.parts = copJet.looks[civ ? 1 : 0]; showPlane(copJet); } };
     // (Code 1 and Lights come and go with it, but not under a held thumb: the sticks)
     const copTick = () => { if (!copCar || car?.own !== copCar) return; const off = !sirens(); if (sesLtBtn.hidden !== off && !F.joys?.some(j => j.held())) sesLtBtn.hidden = sesSnBtn.hidden = off; };
@@ -82305,7 +82318,7 @@ float anNoise(vec2 p) {
     // caught in one of the town's parked cars: you're in your police car instead, right there, and the parked one's back in its bay. It's swapped under you, with nothing on the page changing, so a held thumb
     // isn't touched. (The golden car, a van, a motorbike and the like stay what they are)
     C.copSwap = () => { if (veh !== "car" || !car?.id || car.bus || car.boat || !C.copReady() || copCar.civ) return false; const G = copCar, id = car.id, bay = moved.get(id.join(","));
-      Object.assign(G, { x: car.x, y: car.y, z: car.z, h: car.h, p: car.p, r: car.r, takenBy: null, goHome: false }); Object.assign(car, { own: G, unit: "police", id: undefined, kind: undefined }); selectCabin(null); if (bay) carBack(id, bay.x, bay.z, bay.h); sit(0); return true; };
+      Object.assign(G, { x: car.x, y: car.y, z: car.z, h: car.h, p: car.p, r: car.r, takenBy: null, goHome: false }); Object.assign(car, { own: G, unit: "police", id: undefined, kind: undefined }); selectCabin(null); if (bay) carBack(id, bay.x, bay.z, bay.h); sesSet(true, 1); sit(0); return true; };
     C.copIn = () => veh === "car" && car?.own?.cop ? "car" : veh === "plane" && plane?.cop ? "jet" : "";
     C.copCar = () => copCar && !copCar.takenBy ? { x: copCar.x, z: copCar.z, h: copCar.h, civ: copCar.civ } : null;
     C.copOff = () => { if (copCar) car?.own === copCar ? copCar.goHome = true : copGone(copCar); if (copJet) plane === copJet ? copJet.goHome = true : copGone(copJet); };
