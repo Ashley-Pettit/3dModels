@@ -52,3 +52,9 @@
 12:47:29.827    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":201,"name":"still","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2837,1],"nav":[],"err":null}
 12:47:40.103    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":201,"name":"sideways 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2827,1],"nav":[],"err":null}
 12:47:49.309    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":201,"name":"up 14","saw":2,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2867,1],"nav":[],"err":null}
+12:47:58.410    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":20,"name":"still","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2867,1],"nav":[],"err":null}
+12:48:08.338    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":20,"name":"sideways 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2850,1],"nav":[],"err":null}
+12:48:18.779    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":20,"name":"up 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2853,1],"nav":[],"err":null}
+12:48:28.632    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":382,"name":"still","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2849,1],"nav":[],"err":null}
+12:48:38.769    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":382,"name":"sideways 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2848,1],"nav":[],"err":null}
+12:48:49.130    kept {"h":"hand","mode":"native","where":"hand","who":"both + hand","up":4,"x":382,"name":"up 14","saw":0,"taken":[],"after":null,"cancels":[],"start":[true,true],"end":[2845,1],"nav":[],"err":null}
