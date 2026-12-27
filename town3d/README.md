@@ -7704,7 +7704,7 @@ they stand is made up.
 - **How fast** (Ash, later that day: "The motorbikes are a bit fast"): about a quarter slower than they were at any moment, as `go` and `pull` both came down by it. Flat out, and on Boost: red 120 and 210 km/h (it was 156 and 273), blue 102 and 179 (132 and 231),
   yellow 92 and 162 (120 and 210). A car does 120 and 210. The jet skis go by the same numbers.
 - **To the rest of the app a motorbike's a car** with `moto` set to `s`, `c` or `t`, so walls, traffic, Boost, the handbrake, Go to and getting off all come from `townCar`. What's its own: it's 0.84 by 2.16 m (`townTrafficBodies.moto`), it leans into a bend by how hard
-  the bend pushes, and Boost from slow lifts its front wheel. Boost it off the beach and it's a jet ski, as the cars are boats.
+  the bend pushes, and holding Boost lifts its front wheel, at any speed. Boost it off the beach and it's a jet ski, as the cars are boats.
 - **To stand one in Moorooka or Logan,** add a line with `moto` to that town's `cars` in `TOWN_RIDES`. Nothing else is needed, and a town with none doesn't load the file.
 - **Moorooka has all three too** (27 December 2026, Ash: "Add anything missing to moorooka prime"): the red one on the paving outside the motorbike showroom at 1019 Ipswich Road, the blue one in a free bay of the chemist's car park across from the vet, and the yellow one
   at the top of the dirt track in Muriel Avenue Park.
@@ -7760,6 +7760,9 @@ artist. The other player is stunned for 2 seconds. Game lasts 5 mins. The person
   puts it back like that, and then nobody else fetches it.
 - **Starting one:** Go to, Escape Artist. On your own, add a bot (below). Everyone else in town who has it is asked, and only those who say yes are in it (the race puts everyone in town on its grid; five minutes is a lot to be put in without asking). Nobody's asked with a
   thumb on a stick, in a race or in a T-rex fight. Where they start is in "The escape artist and the police", below: until the night of 27 December 2026 it was where the host stood, everyone on foot.
+- **The police car asks** (Ash, 28 December 2026: "If I get in the police car ask me, want to play escape artist or nah?"). Get in the town's own one out the front of the station and there's a card: Let's play is the same as Go to, Escape Artist, and Nah puts it away.
+  It asks every time you get in, once no thumb's down, and goes by itself after 20 seconds or when you get out (`copAsk`). On a computer it's Y and N, as 1 and 2 are the car's Lights and Code 1. Somebody else's invite comes first. As a game starts the car goes back to its
+  spot (`C.copHome`): you may have rolled it down the drive, where the first of the police start. Test: `tools/test-inverloch-escape-police-car.mjs`, with a pretend page.
 - **A catch** is decided on the screen of whoever does the touching, where the other one is drawn up to 0.75 s behind, and it counts from 1 m away, edge to edge: that's the attacker favoured. `SIZE` is how big everything is, measured off what
   townPeers draws, a plane's wings and body on their own, and a motorbike and its jet ski. (Something new to ride needs its size there: a test says so if it's missing.) It looks at every 40 cm of the way between frames, so nobody's gone through on a slow phone. Players' cars don't bump each other in Explore: they go through, and this is what makes it count.
 - **Stunned** is `F.numbTil`, a time: until it, the stick and the keys don't reach your legs (`bsFlyTick`) or what you're in (`numb` in `townCar`), and there's no getting in or out. **The sticks themselves aren't touched**, so a thumb held right
@@ -9007,6 +9010,9 @@ Ash: "I want to be able to drive the vehicles in the surf life saving shed". Bot
 
 Ash: "When I'm in a car, show me in the car, doesn't need to be perfect. Keep low mem". It's the figure of you that third person has always had (`townMe`), sat down at the wheel with its legs put away, so there's nothing new to keep. `C.seat` in `townCar` says where.
 In every town, in cars with see-through windows. Not in the vans, the trucks, the bus or the hotrod, nor where somebody's drawn driving already. Other players don't see you in it.
+
+**Your hat fits.** Ash, that night, in Inverloch: "For some reason my character is a chef! I think it brought my moorooka character. So my chefs hat is through car roof!" You're made as tall as there's room for under that car's roof, hat and hair and all (`room`, from
+`C.seat`: 1.49 to 1.63 m by the car's shape), so a mohawk or an Afro fits too. The golden car and the red one have solid windows and a roof at chin height, so you aren't drawn in those. And **the pizza chef's only the chef in Moorooka** (`townChef`): what you've picked up is kept for every town.
 
 ## Thin posts don't stop you (28 December 2026)
 
