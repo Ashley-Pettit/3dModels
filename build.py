@@ -280,17 +280,14 @@ def library_preload(page_body):
 
 
 def direct_explore_body(page_body):
-    # bsLite drops these weather/Listen scenes for every town on the direct Explore entry,
-    # including a different town restored on reload. Keep them on full app and preview pages.
-    # (On every town's Explore page, not only Inverloch's: Ash, 13 December 2026, "Fix. Every page spends 0.6 to 1.2 seconds at
-    # start-up building weather views for all three towns")
-    start = "    // BEGIN LISTEN_AND_BOWLS_WEATHER_SCENES\n"
-    end = "    // END LISTEN_AND_BOWLS_WEATHER_SCENES\n"
-    if page_body.count(start) != 1 or page_body.count(end) != 1:
-        raise ValueError("Expected one marked group of weather-only scenes")
-    before, scenes = page_body.split(start)
-    _, after = scenes.split(end)
-    return before + after
+    # The old weather and Listen scenes (bsBuild, BEGIN and END WEATHER_SCENES) are never built on this site, so every town's Explore page goes without them.
+    # Keep them on full app and preview pages. (Ash, 13 December 2026: "Fix. Every page spends 0.6 to 1.2 seconds at start-up building weather views for all three
+    # towns", and 27 December 2026: "Make this a blank screen to avoid loading unnecessary stuff")
+    # (The beta still has just the one group, marked LISTEN_AND_BOWLS_WEATHER_SCENES)
+    marks = re.findall(r"^    // (BEGIN|END) (?:LISTEN_AND_BOWLS_)?WEATHER_SCENES$", page_body, re.M)
+    if not marks or marks != ["BEGIN", "END"] * (len(marks) // 2):
+        raise ValueError("Expected matching BEGIN and END WEATHER_SCENES marks")
+    return re.sub(r"^    // BEGIN ((?:LISTEN_AND_BOWLS_)?)WEATHER_SCENES\n.*?^    // END \1WEATHER_SCENES\n", "", page_body, flags=re.M | re.S)
 
 
 # A build stamp: the app checks version.json against it and reloads itself when the site has a newer app

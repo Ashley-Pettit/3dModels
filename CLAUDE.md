@@ -345,6 +345,9 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **27 December 2026: Moorooka's loading screen goes sooner** ([#1746](https://github.com/Ashley-Pettit/3dModels/pull/1746), Ash: "Yes"): 1.5 to 8 s after the town's ready, not 5 to 15, as Inverloch's has been since 24 December (`QUICK` in
   `townModelOpen`). Same work in the same order, and no listener, timer or fetch, but a phone that needs more than 8 s has the rest come in while you play. **Not confirmed on his iPhone yet: if a stick drops in Moorooka in the first half minute and
   not in Inverloch, read the stick log, then take this out first.**
+- **27 December 2026: a blank screen under every town** (Ash: "Make this a blank screen to avoid loading unnecessary stuff"), by itself. The old weather screen's 3D canvas, scenes and forecast card aren't made any more (`bsBuild`,
+  `renderWeather`), so a phone has one 3D canvas where it had two. It's all behind the loading screen, less is built and nothing new is loaded or let go of once you're playing, and no listener, timer or fetch changed: the view's touches still land on
+  `#bsGl`, now an empty canvas. But it's memory and loading in all three towns, as 14 December's were. **Not confirmed on his iPhone yet: if a stick drops in all three towns, take this out first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

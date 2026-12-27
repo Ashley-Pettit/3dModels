@@ -3190,6 +3190,12 @@ Moorooka 545 MB to 333 MB; Inverloch's graphics memory 287 MB to 213 MB.
 - **No weather scene behind Moorooka and Logan.** This site has no news or weather, so Inverloch's town centre (the weather's view of
   the Rotary clock) isn't built when another town opens (`NO_NEWS && BS.exploreOnly !== "inv"` round its block in `bsBuild`). bsLite
   used to hide it after, but its lists stayed in memory: about 50 MB.
+  **Since 27 December 2026 the screen under every town is blank** (Ash: "Make this a blank screen to avoid loading unnecessary stuff"): no
+  forecast card, no 3D canvas of its own (each town page had two), and no sky, river, clouds, Brisbane or weather view of any town. Only
+  what a town takes from there is built: three.js, a camera and Inverloch's town centre. The rest sits between `BEGIN` and
+  `END WEATHER_SCENES` in `bsBuild`, which `build.py` leaves out of the Explore pages. If a town uses something from `BS.W`, start it
+  outside those marks (Inverloch's flags were caught by that: `tools/test-inverloch-blank-under.mjs`). A browser that can't draw 3D goes
+  to the picker, which says so.
 - **Moorooka's detailed houses on demand** (`moorooka-model.js?v=93`, patched in the bundle; ai-forge's `Z_` should get the same). Each
   420 m block had its detailed houses built at load, about 180 MB, though only the blocks within 380 m of you are ever drawn (and only
   then let go of by `anFreeCpu`). Now only the plain houses are built at load, plus the detailed ones near where you start; the next

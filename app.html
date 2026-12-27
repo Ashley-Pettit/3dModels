@@ -1178,8 +1178,6 @@ body.wxreveal .np > * { opacity: 0; transition: opacity 0.6s ease; }
   --bs-jac: #b79cf0; --bs-jac-deep: #7d5fd1; --bs-storm: #ffd166; --bs-display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", Impact, sans-serif; --bs-body: "Atkinson Hyperlegible", "Trebuchet MS", Verdana, sans-serif;
   background: #0a1430; color: var(--bs-ink); font-family: var(--bs-body); overflow: hidden; padding: 0; color-scheme: dark; }
 #bsGl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: pan-y; }
-#bsNoGl { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--bs-dim); }
-#bsNoGl[hidden] { display: none; }
 .bs-hud { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; gap: 10px; overflow-y: auto; pointer-events: none;
   padding: calc(env(safe-area-inset-top, 0px) + 22px) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .bs-hud > * { pointer-events: auto; }
@@ -3098,6 +3096,7 @@ body.bsfly .toast.p2.show { opacity: 0.94; }
 #townPick .tp-in { width: min(440px, 100%); }
 #townPick h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.5px; }
 #townPick p { margin: 0 0 22px; color: #b9cad6; font-size: 16px; }
+#townPick .tp-note { padding: 12px 14px; border-radius: 14px; background: #ffd36b; color: #12324d; font-weight: 600; }
 #townPick a { display: flex; gap: 14px; align-items: center; padding: 12px; margin-bottom: 12px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: inherit; text-decoration: none; }
 #townPick a:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
 #townPick img { width: 64px; height: 64px; border-radius: 14px; flex: none; }
@@ -3317,7 +3316,7 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15.5h10.3a4 4 0 0 0 .7-7.94A5.6 5.6 0 0 0 7.2 6.3 4.6 4.6 0 0 0 7 15.5z" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 18l-1 3M12.5 18l-1 3M16.5 18l-1 3"/></g></symbol>
     <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 14.5h10.3a4 4 0 0 0 .7-7.94A5.6 5.6 0 0 0 7.2 5.3 4.6 4.6 0 0 0 7 14.5z" fill="currentColor"/><path d="M13 13l-3.2 5h2.6l-1.2 4.5 4.2-6h-2.7L14.2 13z" fill="#ffd166"/></symbol>
   </defs></svg>
-  <canvas id="bsGl" aria-label="Animated 3D view of the sky over the Brisbane River, matching the time and weather shown" role="img"></canvas>
+  <canvas id="bsGl" aria-label="3D view of the town" role="img"></canvas>
   <div id="bsTown" hidden></div>
   <div class="bs-drive" id="bsDrive"></div>
   <div class="bs-fly" id="bsFly" tabindex="-1" hidden>
@@ -3390,7 +3389,6 @@ html.inapp .bs-joy[data-joy="move"] { left: max(64px, calc(env(safe-area-inset-l
     <div class="bs-joy" data-joy="move" aria-hidden="true"><i></i><span>Move</span></div>
     <div class="bs-joy" data-joy="look" aria-hidden="true"><i></i><span>Look</span></div>
   </div>
-  <div id="bsNoGl" hidden><p>The 3D sky can't draw on this device, but the forecast below still works.</p></div>
   <main class="bs-hud" id="wBody"></main>
   <div class="np-ctl bs-ctl" id="bsCtl">
     <button type="button" class="np-btn xs" id="bsStop2" aria-label="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -7611,17 +7609,26 @@ const handle = async (m, post) => {
         for (const { im, list } of sets) { list.forEach((o, k) => im.setMatrixAt(k, o.parent.visible ? M.multiplyMatrices(inv, o.matrixWorld) : Z)); im.instanceMatrix.needsUpdate = true; } };
     };
     const canvas = $("bsGl");
-    let renderer;
+    let renderer, sky = null;
+    // On this site it's a blank screen: no 3D canvas of its own (the town has one, on top), no sky, river, clouds or rain, and no weather view of any town
+    // (Ash, 27 December 2026, of the "old Awesome News weather screen that sits underneath every town": "Make this a blank screen to avoid loading unnecessary stuff").
+    // What's left is what a town takes from here: three.js, a camera and, for Inverloch, the town centre it copies. The canvas stays, empty, because the view's touches and clicks land on it.
+    // (build.py leaves the parts between BEGIN and END WEATHER_SCENES out of each town's Explore page)
+    if (NO_NEWS) { canvas.width = canvas.height = 1; renderer = { domElement: canvas, setSize() {}, getPixelRatio: () => 1, render() {} }; }
+    else {
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); } catch { return false; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+    }
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.5, 1500);
     const camBase = new THREE.Vector3(0, 7.5, 42), camLook = new THREE.Vector3(0, 11, -60);
     camera.position.copy(camBase);
     scene.fog = new THREE.Fog(0x9fb7d6, 60, 420);
     const skyU = { uZenith: { value: new THREE.Vector3(0.16, 0.43, 0.84) }, uHorizon: { value: new THREE.Vector3(0.72, 0.86, 0.96) }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonDir: { value: new THREE.Vector3(0, -1, 0) },
       uSunCol: { value: new THREE.Vector3(1, .95, .85) }, uSunGlow: { value: 1 }, uStars: { value: 0 }, uMoon: { value: 0 }, uFlash: { value: 0 }, uTime: { value: 0 }, uHaze: { value: 0 } };
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+    if (!NO_NEWS) {
+    // BEGIN WEATHER_SCENES
+    sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
       vertexShader: "varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: ["uniform vec3 uZenith,uHorizon,uSunDir,uMoonDir,uSunCol; uniform float uSunGlow,uStars,uMoon,uFlash,uTime,uHaze; varying vec3 vDir;",
         "float hash(vec3 p){ p=fract(p*0.3183099+vec3(.1,.2,.3)); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }",
@@ -7632,12 +7639,16 @@ const handle = async (m, post) => {
         " float star=smoothstep(0.028,0.0,length(cp))*step(0.982,s); col+=vec3(0.9,0.95,1.0)*star*uStars*(0.55+0.45*sin(uTime*2.0+s*90.0))*smoothstep(0.0,0.2,d.y);",
         " col=mix(col,uHorizon*0.55,smoothstep(0.0,-0.06,d.y)); col+=vec3(uFlash); gl_FragColor=vec4(col,1.0); }"].join("\n") }));
     sky.frustumCulled = false; scene.add(sky);
+    // END WEATHER_SCENES
+    }
     const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x1a2230, 0.9); scene.add(hemi);
     const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.5); scene.add(sunLight);
     const moonLight = new THREE.DirectionalLight(0x9fb6ff, 0.2); scene.add(moonLight);
     const flashLight = new THREE.PointLight(0xdfe8ff, 0, 600); flashLight.position.set(0, 80, -150); scene.add(flashLight);
     BS.B = { THREE, renderer, scene, camera, camBase, camLook, skyU, hemi, sunLight, moonLight, flashLight, sky };
     const W = BS.W, rnd = bsRnd;
+    if (!NO_NEWS) {
+    // BEGIN WEATHER_SCENES
     // river: ripples, Fresnel sky reflection, sun and moon glitter
     const waterU = { uZenith: skyU.uZenith, uHorizon: skyU.uHorizon, uSunDir: skyU.uSunDir, uMoonDir: skyU.uMoonDir, uSunCol: skyU.uSunCol, uSunGlow: skyU.uSunGlow, uMoon: skyU.uMoon, uFlash: skyU.uFlash, uTime: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 } };
     const water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.ShaderMaterial({ uniforms: waterU, transparent: true, depthWrite: false, fog: false,
@@ -7653,15 +7664,16 @@ const handle = async (m, post) => {
         " col+=uSunCol*pow(max(dot(R,uSunDir),0.0),140.0)*uSunGlow*2.2; col+=vec3(0.8,0.86,1.0)*pow(max(dot(R,uMoonDir),0.0),180.0)*uMoon*1.2;",
         " col+=vec3(uFlash*0.7); float dist=length(cameraPosition.xz-vW.xz); col=mix(col,uHorizon,smoothstep(90.0,480.0,dist));",
         " gl_FragColor=vec4(col,0.86); }"].join("\n") }));
-    water.rotation.x = -Math.PI / 2; water.renderOrder = 2; scene.add(water); W.water = water;
-    // On this 3D site with no news, each town's page builds only its own town's weather view: the others were built and then let go
-    // straight away by bsLite (Ash, 13 December 2026: "Fix. Every page spends 0.6 to 1.2 seconds at start-up building weather views for all
-    // three towns"). Listen's drives and Moorooka's bowls club aren't built either (build.py also leaves them out of each town's Explore
-    // page). Brisbane is always built: the others borrow its tree and its month. (BS.exploreOnly is set by townModelOpen before three.js
-    // is in and this runs; without it, as in the app with news, everything is built)
+    water.rotation.x = -Math.PI / 2; water.renderOrder = 2; scene.add(water); W.water = water; W.waterU = waterU;
+    // END WEATHER_SCENES
+    }
+    // (which town: Inverloch's page builds the town centre its model copies, Moorooka's and Logan's nothing. Until 27 December 2026 each page also built its own town's
+    // weather view, and Brisbane, under the town. BS.exploreOnly is set by townModelOpen before three.js is in and this runs; without it everything is built)
     const onlyTown = NO_NEWS && BS.exploreOnly, want = k => !onlyTown || onlyTown === k;
     // ---- Brisbane: the river, the CBD, the Story Bridge, the Wheel ----
-    const bris = new THREE.Group(); scene.add(bris); W.bris = bris;
+    const bris = new THREE.Group(); scene.add(bris); W.bris = bris;  // (empty on this site, for bsPlace)
+    if (!NO_NEWS) {
+    // BEGIN WEATHER_SCENES
     // banks and the Kangaroo Point cliffs
     const bankMat = new THREE.MeshStandardMaterial({ color: 0x27322a, roughness: 1 });
     const near = new THREE.Mesh(new THREE.BoxGeometry(900, 1.2, 120), bankMat); near.position.set(0, 0.6, 112); bris.add(near);  // behind the camera, so the river fills the bottom of the screen
@@ -7712,14 +7724,18 @@ const handle = async (m, post) => {
     W.wheelMat = new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); wheel.add(new THREE.Points(gg, W.wheelMat));
     wheel.position.set(-20, 8.4, -14); wheel.rotation.y = 0.3; bris.add(wheel); W.wheel = wheel;
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.4, 0.6), new THREE.MeshStandardMaterial({ color: 0x9aa3b3 })); post.position.set(-20, 4.2, -14); bris.add(post);
+    // END WEATHER_SCENES
+    }
 
     // ---- Inverloch (shown for Victoria), two views like the real place, taking turns: the town centre (the
     // Rotary clock, the A'Beckett Street shops, the Esplanade Hotel, gum trees; no sea, as the beach is a walk away) and the
     // surf beach seen from the sand (driftwood teepees with people, shade tents, the surf club's flags, dunes and scrub, the Bunurong cliffs), with the green South Gippsland hills behind both.
     const inv = new THREE.Group(); inv.visible = false; scene.add(inv); W.inv = inv;
     const bch = new THREE.Group(), twn = new THREE.Group(); inv.add(bch, twn); W.invBeach = bch; W.invTown = twn;
-    if (want("inv")) {  // (what's in it: only on Inverloch's page, or the app with news. Its groups stay, empty, for bsPlace and bsLite)
-    const beachLights = [], townLights = [];
+    if (want("inv")) {  // (what's in it: only on Inverloch's page, or the app with news. Its groups stay, empty, for bsPlace)
+    const beachLights = [], townLights = [], houseLights = []; W.invFlags = [];  // (the town's flags and the beach's)
+    if (!NO_NEWS) {  // (the surf beach is only ever a weather view)
+    // BEGIN WEATHER_SCENES
     const sand = new THREE.MeshStandardMaterial({ color: 0xd8c7a0, roughness: 1 }), grass = new THREE.MeshStandardMaterial({ color: 0x4c7a3c, roughness: 1 });
     const rock = new THREE.MeshStandardMaterial({ color: 0x9a7650, roughness: 1, flatShading: true }), rockDark = new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 1, flatShading: true });
     const beach = new THREE.Mesh(new THREE.BoxGeometry(260, 0.9, 26), sand); beach.position.set(-30, 0.35, -46); bch.add(beach);
@@ -7730,7 +7746,6 @@ const handle = async (m, post) => {
       h.scale.set(60 + rnd(i * 3 + 1) * 70, 12 + rnd(i * 3 + 2) * 16, 40 + rnd(i * 3 + 3) * 30); h.position.set(-300 + i * 75 + rnd(i * 5) * 20, -2, -190 - rnd(i * 7) * 70); bch.add(h); }
     // the town behind the beach: low houses with dark roofs, lights at night
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xece4d6, roughness: .9 }), roofMat = new THREE.MeshStandardMaterial({ color: 0x3e4650, roughness: .8 });
-    const houseLights = [];
     for (let i = 0; i < 34; i++) { const x = -150 + rnd(i * 11 + 2) * 170, z = -66 - rnd(i * 13 + 3) * 50, w = 4 + rnd(i * 17) * 3, d = 4 + rnd(i * 19) * 3, hh = 2.6 + rnd(i * 23) * 1.6;
       if (x > -92 && x < 44 && z > -104) continue;  // the town centre: the clock, A'Beckett and Reilly Streets, the shops, the hotel and the Hub
       const body = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), wallMat); body.position.set(x, 2.2 + hh / 2, z); bch.add(body);
@@ -7745,7 +7760,6 @@ const handle = async (m, post) => {
     const club = new THREE.Mesh(new THREE.BoxGeometry(12, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: .8 })); club.position.set(12, 3, -57); bch.add(club);
     const clubRoof = new THREE.Mesh(new THREE.BoxGeometry(13, 0.5, 7), roofMat); clubRoof.position.set(12, 5.5, -57); bch.add(clubRoof);
     for (let i = 0; i < 4; i++) beachLights.push(8 + i * 2.6, 3.2, -53.9);
-    W.invFlags = [];
     [[-6, -35], [4.2, -36]].forEach(([x, z]) => { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6, 6), new THREE.MeshStandardMaterial({ color: 0xdddddd })); pole.position.set(x, 3.6, z); bch.add(pole);
       const flag = new THREE.Group(); [[0xd8262b, 0], [0xf3c623, -0.7]].forEach(([c, y]) => { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.7), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide })); f.position.set(0.9, y, 0); flag.add(f); });
       flag.position.set(x, 6.1, z); bch.add(flag); W.invFlags.push(flag); });
@@ -7797,6 +7811,8 @@ const handle = async (m, post) => {
       const towel = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 1.7), new THREE.MeshStandardMaterial({ color: i ? 0xffffff : 0xe2405a, roughness: 1 })); towel.position.set(x + 0.4, 0.82, z + 2.2); bch.add(towel); });
     // flat rock platforms just off the beach
     for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(2 + rnd(i * 3) * 3, 3 + rnd(i * 5) * 3, 0.7, 7), rockDark); r.position.set(4 + rnd(i * 7) * 22, 0.1, -14 - rnd(i * 11) * 14); bch.add(r); }
+    // END WEATHER_SCENES
+    }
     // The Rotary clock from A'Beckett Street, matched to photos: a gold gear-shaped clock (blue band, gold spokes, a white
     // Roman-numeral dial) with a navy gear behind it, on twin teal poles that carry a black gaff-rigged ketch on top. Its
     // plaza sits in the town centre with the four mosaic blocks and grasses. The hands show the scene's time and the
@@ -9906,9 +9922,12 @@ const handle = async (m, post) => {
       lights(D.c[0] - 1.4, 2.7, D.c[1] + 4); lights(D.c[0] + 1.4, 2.7, D.c[1] + 4);  // garden lights at its feet
     }
     W.invLights = new THREE.PointsMaterial({ color: 0xffd9a0, size: 0.7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
-    [[bch, houseLights], [bch, beachLights], [twn, townLights]].forEach(([g, pts]) => { const hl = new THREE.BufferGeometry(); hl.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.Points(hl, W.invLights)); });
+    [[bch, houseLights], [bch, beachLights], [twn, townLights]].forEach(([g, pts]) => { if (!pts.length) return; const hl = new THREE.BufferGeometry(); hl.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.Points(hl, W.invLights)); });
     }  // (end of want("inv"))
 
+    if (!NO_NEWS) {
+    // BEGIN WEATHER_SCENES
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: 1 }), month = new Date().getUTCMonth();
     // ---- Logan (shown for Logan news): the Logan River with gum trees on the bank and a koala in one,
     // the motorway bridge, the council's building at Logan Central, suburbs of tin roofs over the hills,
     // and Tamborine Mountain and the Scenic Rim behind.
@@ -9957,8 +9976,7 @@ const handle = async (m, post) => {
     W.loganLights = new THREE.PointsMaterial({ color: 0xffd9a0, size: 0.7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
     lgn.add(new THREE.Points(llg, W.loganLights));
     }  // (end of want("logan"))
-    if (!onlyTown) {  // (Listen's drives and Moorooka's bowls club: only in the app with news. On this site bsLite let them go as soon as they were built, on every town's page)
-    // BEGIN LISTEN_AND_BOWLS_WEATHER_SCENES
+    if (!onlyTown) {  // (Listen's drives and Moorooka's bowls club)
     // ---- Your drive (shown during the traffic part of Listen): the motorway from just above it, cars as busy
     // as the traffic is, the overhead sign with your time, and any crash or roadworks on the way. Same sky, time and weather. ----
     {
@@ -10365,7 +10383,6 @@ const handle = async (m, post) => {
           r.roll.position.set(r.x0 + Math.sin(e * Math.PI) * r.sway, .52, r.z0 + (r.z1 - r.z0) * e); r.roll.rotation.x -= dt * (1 - t) * 6; });
       };
     }
-    // END LISTEN_AND_BOWLS_WEATHER_SCENES
     }  // (end of !onlyTown)
     // ---- Moorooka, its landmarks in one view (seen from a little higher up): the Beaudesert Road roundabout with cars going
     // round, "Little Africa" shops and Ethiopian restaurants up Beaudesert Road, the Magic Mile of Motors car yards with
@@ -10618,7 +10635,9 @@ const handle = async (m, post) => {
     // lightning
     const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(new Array(16 * 3).fill(0), 3));
     W.boltMat = new THREE.LineBasicMaterial({ color: 0xf4f7ff, transparent: true, opacity: 0, fog: false }); W.bolt = new THREE.Line(bg, W.boltMat); W.bolt.frustumCulled = false; scene.add(W.bolt);
-    W.waterU = waterU; W.strikeAt = 0; bsPlace();
+    // END WEATHER_SCENES
+    }
+    W.strikeAt = 0; bsPlace();
     // Look around: move the pointer, or drag on the sky.
     let last = null;
     // On a computer, hold both mouse buttons and drag to fly round the scene; double-click puts the view back.
@@ -13235,14 +13254,15 @@ const handle = async (m, post) => {
     const inTown = !!(BS.town?.on && BS.fly);
     if (inTown || exLoad) { if (r.domElement.width > 1) r.setSize(1, 1, false); }
     else if (r.domElement.width !== Math.floor(w * r.getPixelRatio()) || r.domElement.height !== Math.floor(h * r.getPixelRatio())) { r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 76 : 60; cam.updateProjectionMatrix(); }
-    if (inTown) {  // the town covers the screen: only what it shows from here is worked out (about a millisecond a frame saved on a phone)
+    if (inTown || NO_NEWS) {  // the town covers the screen: only what it shows from here is worked out (about a millisecond a frame saved on a phone). On this site there's nothing else: before the town's up it's a blank screen
       const ms = BS.exploreOnly === "logan" ? bsMidnight(v.day || bsKey(v.ms)) + 432e5 : v.ms;  // (Logan: always midday, so its lights never come on)
       const alt = bsSun(ms).alt / bsRad, night = 1 - bsSmooth(-13, -1, alt), dusk = Math.exp(-Math.pow((alt - 1.5) / 6.5, 2));
       const lit = bsClamp(night * 0.95 + dusk * 0.35, 0, 1) * (0.85 + 0.15 * Math.sin(t * 0.7)), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!inTown) st.wind = tg.wind;  // (what the flags hang by)
       bsLights(W, lit, t);
-      bsFlyTick(dt); cam.position.copy(BS.fly.pos); cam.rotation.set(BS.fly.pitch, BS.fly.yaw, 0, "YXZ");
+      if (BS.fly) { bsFlyTick(dt); cam.position.copy(BS.fly.pos); cam.rotation.set(BS.fly.pitch, BS.fly.yaw, 0, "YXZ"); } else cam.position.copy(B.camBase);
       bsGuests(W, t, ms, dt, lit, still, st);
-      townModelFrame(); return;
+      if (inTown) townModelFrame(); return;
     }
     // In Listen's quick run through the day the forecast changes every few frames, so cloud cover and wind follow more
     // gently (clouds drift in and out instead of popping and jumping about).
@@ -13313,11 +13333,11 @@ const handle = async (m, post) => {
     W.wheel.rotation.z += dt * (still ? 0.04 : 0.12);
     bsGuests(W, t, ms, dt, lit, still, st);
     if (B.sky) B.sky.position.copy(cam.position);  // the sky goes where you go (Norman Road is well outside it otherwise)
-    if (BS.town?.on && BS.fly) townModelFrame(); else if (!exLoad && !NO_NEWS) r.render(B.scene, cam);  // the whole-town model is on top, or the loading screen: no need to draw the weather's scene under it (and on this site, never: it has no weather, and its old scenes aren't shown on their own)
+    if (BS.town?.on && BS.fly) townModelFrame(); else if (!exLoad) r.render(B.scene, cam);  // the whole-town model is on top, or the loading screen: no need to draw the weather's scene under it
   }
   // the weather's lights, which come on with the dark (and the faces of Inverloch's clock and the rest a town copies from it)
   function bsLights(W, lit, t) {
-    W.winMat.opacity = lit; W.bridgeMat.opacity = lit; W.wheelMat.opacity = lit; if (W.invLights) W.invLights.opacity = lit; if (W.loganLights) W.loganLights.opacity = lit; if (W.mooLights) W.mooLights.opacity = lit; if (W.mooGlow) for (const m of W.mooGlow) m.emissiveIntensity = lit * 1.6; W.bridgeMat.color.setHSL((t * 0.01) % 1, 0.6, 0.7);
+    if (W.winMat) { W.winMat.opacity = lit; W.bridgeMat.opacity = lit; W.wheelMat.opacity = lit; W.bridgeMat.color.setHSL((t * 0.01) % 1, 0.6, 0.7); } if (W.invLights) W.invLights.opacity = lit; if (W.loganLights) W.loganLights.opacity = lit; if (W.mooLights) W.mooLights.opacity = lit; if (W.mooGlow) for (const m of W.mooGlow) m.emissiveIntensity = lit * 1.6;
   }
   // what moves in the weather's scenes that a town also shows: Inverloch's flags, clock, cars, wombats, joey, magpie, people and koala
   // (the town copies them and follows them every frame: townModelGuests)
@@ -13364,11 +13384,11 @@ const handle = async (m, post) => {
   function renderWeather() {
     const w = state.wx;
     BS.rainDay = null;
-    if (!w) { $("wBody").innerHTML = emptyHTML("No forecast right now", "The weather couldn't load. Check your connection and try again."); return; }
+    if (!w) { if (!NO_NEWS) $("wBody").innerHTML = emptyHTML("No forecast right now", "The weather couldn't load. Check your connection and try again."); return; }
     BS.D = bsData(); bsPlace();
-    bsHUD();
+    if (!NO_NEWS) bsHUD();  // (on this site the screen under a town is blank: no forecast card, whose weather was only ever a made-up fair day. See bsBuild)
     if (!BS.raf) { BS.lastT = performance.now() / 1000; BS.raf = requestAnimationFrame(bsLoop); }
-    if (!BS.B) bsLoadThree().then(T => { if (T && !BS.B && !bsBuild(T)) $("bsNoGl").hidden = false; if (!T) $("bsNoGl").hidden = false; bsLite(); });
+    if (!BS.B) bsLoadThree().then(T => { if (!T) { if (NO_NEWS) townNoStart("The 3D model couldn't load. Check your connection and try again."); return; } if (!BS.B) bsBuild(T); bsLite(); });
   }
   // 8 McGregor Court. The connected pale main roof over the enclosed house.
   function invMcGregorCourt8(T, model, THREE) {
@@ -13417,19 +13437,8 @@ const handle = async (m, post) => {
       matrix: new THREE.Matrix4().makeTranslation(originX, 0, originZ).elements, roughness: .91, doubleSide: true }]);
   }
 
-  // The 3D site never shows the weather's own scene, only a town over it: once it's built, the parts no town here needs are let go
-  // (their shapes freed from memory and the graphics card): the motorway drives always, the other towns' weather views, and for
-  // Inverloch its beach (its town centre stays: the whole-town model copies it). Opening another town afterwards loads its own page.
-  // (Ash, 19 November 2026: "It looks like we are rendering two models still ... I think we are wasting ram here")
-  const BS_EMPTY = { g: null };
-  function bsLite() { const W = BS.W, B = BS.B; if (!NO_NEWS || !B || !W || BS.liteFor) return; const keep = BS.exploreOnly; if (!keep) return;
-    const empty = BS_EMPTY.g || (BS_EMPTY.g = new B.THREE.BufferGeometry());
-    const free = o => { if (!o) return; o.traverse(m => { if (m.geometry && m.geometry !== empty) { try { m.geometry.dispose(); } catch {} m.geometry = empty; } }); o.visible = false; };
-    [W.drive, W.driveInv, W.mooTraffic].forEach(free);
-    if (keep !== "moo") free(W.moo); free(W.mooBowls);  // (the bowls club is only ever a weather view)
-    if (keep !== "logan") free(W.logan);
-    if (keep !== "inv") free(W.inv); else free(W.invBeach);
-    BS.liteFor = keep; }
+  // The 3D site builds only what the town being opened needs (bsBuild), so opening another town afterwards loads its own page: this is which one it was.
+  function bsLite() { if (NO_NEWS && BS.B && BS.exploreOnly && !BS.liteFor) BS.liteFor = BS.exploreOnly; }
   // Inverloch: the town and the surf beach take turns; Moorooka: the landmarks and the bowls club. Each time the weather opens, the other one.
   const bsTurn = k => { const v = !store.get(k, false); store.set(k, v); return v; };
   // ---- The whole-town models (Admin > 3D scenes > Inverloch 3D model, Moorooka 3D model, Logan 3D model) ----
@@ -13532,7 +13541,7 @@ const handle = async (m, post) => {
       eo: true, air: [300, 620, 2350, 0.04, -0.4] },
       // (no LiDAR button: Ash, 13 December 2026, "Lidar in Inverloch is no good, remove. Only from Inverloch". It was Geoscience Australia's
       // 5 m LiDAR ground (its lidar key), through the Satellite module, which no longer loads it: WITH_LIDAR in its eo.mjs)
-    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=129", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => !!BS.W?.moo, air: [-150, 620, 1350, 0, -0.5],
+    moo: { lib: "MoorookaModel", src: TOWN3D + "moorooka/moorooka-model.js?v=129", assets: TOWN3D + "moorooka/", place: "moo", pre: ["town.json?v=c3881bb9", "height.png?v=368a72ad", "ground.webp?v=a57dc8ed"], ground1k: "ground-1k.webp?v=6a034d58", up: () => true, air: [-150, 620, 1350, 0, -0.5],
       // where Moorooka starts (Ash, 3 December 2026: "When people first join, join in free view near moorooka shops zoomed in a bit so it's
       // recognisable, if they go to explore spawn the person near the shops facing the vet sign with the sign in full view"): Free view over
       // Beaudesert Road from the north, looking south down it to the corner by Moorooka Square, your player on the road below (Ash, 3 December
@@ -13548,7 +13557,7 @@ const handle = async (m, post) => {
       services: "council/", svcMod: "council.mjs?v=22", lidar: "1 m LiDAR ground", svcAll: true, floodLayers: FLOOD_LAYERS_BCC, floodLayersHead: "Brisbane City Plan flood overlay",
       floodWarn: { council: "Brisbane City Council", short: "BCC", how: "our own computer simulation of rain running over the ground and the creeks rising (and, in big river floods, Oxley Creek backing up), on a 5 m model of the terrain", map: "Brisbane City Council's Flood Awareness Map and FloodWise Property Report" },
       floodNote: "A guide only: our own simulation, from the terrain, the buildings and the Bureau's design rainfall for Moorooka. It includes water running over the ground to the creeks. No council flood mapping is used. For property, insurance or planning decisions, use Brisbane City Council's Flood Awareness Map and FloodWise Property Report." },
-    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=86"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => !!BS.W?.logan, air: [5680, 218, -13486, -2.618, -0.559],
+    logan: { lib: "LoganModel", src: TOWN3D + (LG_OLD ? "logan/logan-model-old.js?v=60" : "logan/logan-model.js?v=86"), assets: TOWN3D + "logan/", place: "logan", proto: true, lift: [5320, -13743.6, 6320, -12743.6, 0.25], pre: ["map.json", "height.png", "roads.bin", "buildings.bin", "ground.webp", "relief.webp", "lights.webp", "cover.png"], up: () => true, air: [5680, 218, -13486, -2.618, -0.559],
       start: "council", onFoot: true, noFloodSlider: true, services: "services/", svcMod: "services.mjs?v=34", eo: true, flyTo: { id: "brownsplains", label: "Fly to Browns Plains" }, wait: 90000, ceil: 110000, fast: 600, far: 150000, out: 130000, stride: 0.02, pad: 80000, stand: [0.45, 400], floodLook: [-27.69, 153.17, 12000, 55, -35],
       // the same not-official notice and banner as Moorooka's (Ash, 12 November 2026)
       floodWarn: { council: "Logan City Council", short: "LCC", how: "the 2017 and 2022 floods as mapped by the State and Logan City Council, every flood set to the river gauges' levels, and the design floods worked out from rainfall and gauge records over 10 m LiDAR ground", map: "Logan City Council's flood maps" } },  // shown small in the bottom right corner the whole time the model is open
@@ -13724,9 +13733,13 @@ const handle = async (m, post) => {
     ]);
   }
 
+  // The town can't start at all: back to the picker, which says why. (It used to leave you on the old weather screen underneath, which said "The 3D sky can't draw
+  // on this device": Ash, 27 December 2026)
+  const NO_3D = "This browser can't draw 3D. Try Chrome or Safari.";
+  function townNoStart(msg) { BS.pickNote = msg; townModelOff(); exLoadDone(); if (BS.fly) bsFlyOff(); else { hideSheet("weather"); townPicker(); } }
   function townModelOpen(viaExplore, which) {
     if (BS.town) return;
-    if (NO_NEWS && BS.liteFor && BS.liteFor !== (TOWNS[which] ? TOWNS[which].place : which)) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (bsLite let this one's weather view go)
+    if (NO_NEWS && BS.liteFor && BS.liteFor !== (TOWNS[which] ? TOWNS[which].place : which)) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (this page only built what its own town needs: bsLite)
     if (PAGE_TOWN && PAGE_TOWN !== (TOWNS[which] || TOWNS.inv).place) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }  // (its code isn't in this page)
     if (exploreMoved) { location.href = exploreSite(TOWNS[which] ? which : "inv"); return; }
     if (viaExplore) try { sessionStorage.setItem("an-ex-town", TOWNS[which] ? which : "inv"); } catch {}  // (for a reload mid-game: exReload)
@@ -13803,6 +13816,7 @@ const handle = async (m, post) => {
       if ($("weather").hidden) { townModelOff(); return; }
       if (BS.B && cfg.up()) { BS.invBeach = false; BS.mooAlt = false; bsPlace(); if (!BS.fly) bsFlyOn(); townModelOn(T); }
       else if (Date.now() - t0 < 20000) setTimeout(go, 200);
+      else if (NO_NEWS) townNoStart("The 3D model didn't start. Pick a town to try again.");
       else { townModelOff(); toast("The 3D view didn't start. Close it and try again."); }
     };
     go();
@@ -20040,7 +20054,7 @@ const handle = async (m, post) => {
     jump.hidden = true; tip.textContent = "Loading the town model…"; tip.classList.remove("dim"); clearTimeout(F.tipT);
     // (nothing's said while it starts itself again, only if it has to give up: Ash, 24 December 2026, "If the 3d model crashes, don't show crash
     // toast but respawn me at last know location")
-    const fail = msg => { exCrumb.fail(msg); if (T.dead) return;
+    const fail = msg => { exCrumb.fail(msg); if (T.dead) return; if (/webgl/i.test(msg)) msg = NO_3D;
       if (!T.keep) { toast(msg, 6000); bsFlyOff(); return; }
       // This site has no weather to carry on in: the weather's own old scenes (Inverloch's clock and A'Beckett Street, Moorooka's
       // roundabout) aren't shown on their own any more (Ash, 6 December 2026: "it bugged out and went to the old weather thing I could
@@ -20051,7 +20065,7 @@ const handle = async (m, post) => {
         if (again) { T.again = now + 3000; BS.townRestartAt = now; BS.townRestart = "crash"; setTimeout(() => townModelOpen(true, T.which), 60); return; }
         let reload = false; try { reload = BS.townRan && now - (+sessionStorage.getItem("an3d-reload") || 0) > 5 * 60000; if (reload) sessionStorage.setItem("an3d-reload", String(now)); } catch { reload = false; }
         if (reload) { T.again = now + 15000; exLoadShow(exploreName(T.cfg.place)); location.reload(); return; }
-        bsFlyOff(); toast(msg, 6000, true); return; }
+        BS.pickNote = msg; bsFlyOff(); toast(msg, 6000, true); return; }
       toast(msg, 6000); townModelOff(); jump.hidden = old.jump; jump.textContent = old.jumpText; jump.onclick = old.jumpClick; tip.textContent = old.tip; };  // carry on in the weather's own town
     // Inverloch: the town centre and number 11 come across from the weather's Inverloch (below): keep the ground clear where
     // they'll stand (and round both, the model draws its small things: cars with proper shapes, letterboxes, bins, power lines)
@@ -83895,7 +83909,7 @@ float anNoise(vec2 p) {
   function townPicker() {
     if (BS.town || $("townPick")) return;
     const d = document.createElement("div"); d.id = "townPick";
-    d.innerHTML = `<div class="tp-in"><h1>3D models</h1><p>Walk, drive and meet the locals. Pick one.</p>${[["moorooka", "moo", "Moorooka", "Brisbane's south side"], ["logan", "logan", "Logan", "Logan Central and the council precinct"], ["inverloch", "inv", "Inverloch", "On the Bass Coast, Victoria"], ["balcony", "", "Balcony concept", "Walk a new deck design, up the stairs and all"]]
+    d.innerHTML = `<div class="tp-in"><h1>3D models</h1><p>Walk, drive and meet the locals. Pick one.</p>${BS.pickNote ? `<p class="tp-note" role="alert">${esc(BS.pickNote)}</p>` : ""}${[["moorooka", "moo", "Moorooka", "Brisbane's south side"], ["logan", "logan", "Logan", "Logan Central and the council precinct"], ["inverloch", "inv", "Inverloch", "On the Bass Coast, Victoria"], ["balcony", "", "Balcony concept", "Walk a new deck design, up the stairs and all"]]
       .map(([path, , name, sub]) => `<a href="${new URL(path + "/explore/", document.baseURI).href}"><img src="${path}/explore/explore-icon-192.png" alt=""><span><b>${name}</b><small>${sub}</small></span></a>`).join("")}</div>`;
     document.body.append(d); }
   async function loadStatic(manual) {
