@@ -21149,9 +21149,9 @@ const handle = async (m, post) => {
     const reading = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-landmarks.mjs?v=8" : "../moorooka-landmarks.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Town model: the landmarks could not be loaded", error); return null; }) : null;
     // the three Inverloch Prime signs on the empty block in A'Beckett Street (Ash, 26 December 2026). What they open is fetched when one's pressed. The town doesn't wait for it
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
-    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=13", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
-      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=2", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=81", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=14", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
+      : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=82", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -23924,7 +23924,7 @@ const handle = async (m, post) => {
     "moorooka-skate.mjs?v=1",  // the skate park, two half courts, the dog park and Stimpson Park
     "moorooka-vet-back.mjs?v=1",  // the back of the vet from Durack Street, and the car park under the childcare centre beside it
     "moorooka-lots.mjs?v=3",  // the car parks people use: bays, kerbs, gardens and ways in (tools/moorooka/lots.py lays them out)
-    "moorooka-prime-signs.mjs?v=2",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
+    "moorooka-prime-signs.mjs?v=3",  // the three Moorooka Prime signs on the grass beside the vet. (What a tap on one does is `signing`, in townModelPair)
     "moorooka-luxworth.mjs?v=1",  // Luxworth Place, the square behind the shops: the stage, the toilets, the garden bed, lamps, seats and trees
     "moorooka-boxes.mjs?v=1",  // five painted boxes, four at traffic lights and one outside the post office, and who painted each
     "moorooka-tidy.mjs?v=2",  // the clean-up: what was built twice, fences across ovals, and paving the ground came up through (its settle, below, lays the street fronts' drives)
@@ -27307,6 +27307,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The new video on the green sign", "Tap the green sign, then Watch the video. It's the new one from 27 December: two and a half minutes, with Emma and Stuart, and nothing about the drone or the carnival.", -97.6, -353.2, -0.074, 0.02],
     ["The helicopter has more to look at", "On the grass behind The Hub, by the footy oval. Doors and windows you can see through, to two seats, a bench and the instrument panel. EXPLORE along the tail, the engine's housing on top with its air intakes and exhausts, four blades with yellow tips, a tail rotor that turns, curved skids with a step each side, a light under the nose, and a red light on the left of the tail and a green one on the right. Walk round it, then get in: it flies as it did. The golden helicopter has the same, in gold", -253, -480.6, 2.138, -0.03],
     ["Fifty places on the sign, each with its own link", "Tap the blue sign beside the fish and chip shop. There were 20 places, and there are 50 now: The Hub, the Espy, the arcade, Rainbow Park, the Men's Shed, the scouts, the carnival, the jetty, the yacht club, the surf club, the mini golf, the BMX track and more, with a button along the top for each part of the list. Under each picture, Go takes you there and Copy link copies that place's own address, such as inverloch.prime3d.au/skate-park. Paste it to someone and it opens right there", -95.2, -357, -0.462, 0.02],
     ["Pensioners Point, from Rod's photos", "Three dark picnic tables on slabs, the brown seat, the bins, the emergency marker with its yellow DANGEROUS CURRENT sign, and sand right up to the path. It was green lawn with things about where they should be; now they're where they are. Linda's van stands in a real parking bay, and the green Cape Paterson sign is behind it.", -310.2, 118.5, 2.343, 0.0],
