@@ -5,6 +5,9 @@
 
 Rainbow Park, by the barbecue shed (Rod's photos, 27 December 2026; the paths are in town3d/inverloch-bbq-shed.mjs). The map's footpath ran past the shed's corner, 3 m from where it is,
 and its path along the shed's open side went through the pergola. TAKE says which of the map's lines go, by their ends; PUT is what's walked instead. An end within 15 cm of a join joins it.
+
+Reilly Street and Bayview Avenue, round the townhouses (more of his photos from that day; town3d/inverloch-townhouses.mjs): the map's path ran up the kerb, where there's grass now, and there was none
+along Bayview Avenue. WAY is that place's, taken and put the same way.
 """
 import hashlib
 import json
@@ -26,6 +29,10 @@ PUT = [
     [(-112.6, -207.3), (-110.0, -209.0), (-107.9, -209.9), (-105.8, -211.3), (-104.2, -213.0), (-103.9, -215.2), (-105.1, -216.9), (-105.8, -218.3), BEND],  # past the bins and round the shed's end
     [BEND, (-104.4, -221.2), PARK],
 ]
+REILLY = [(-121.6, -618.8), (-140.4, -477.6)]
+WAY = [[(-71.3, -610.9), (-84.2, -612.5), (-96.1, -614.1), (-108.0, -615.6), (-120.5, -617.2), (-121.5, -616.9), (-121.9, -616.1), (-123.1, -606.6), (-124.0, -599.7), (-124.8, -593.3), (-126.4, -589.2),
+        (-128.5, -579.2), (-128.9, -576.0), (-129.5, -572.0), (-131.7, -554.0)]]     # (and on down Reilly Street as it was)
+SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None)}
 
 
 def points(line):
@@ -40,43 +47,47 @@ def points(line):
 def main():
     d = json.loads(FILE.read_text())
     near = lambda a, b, r=.15: math.hypot(a[0] - b[0], a[1] - b[1]) < r  # noqa: E731
-    lines, gone = [], 0
-    for l in d["lines"]:
-        p = points(l)
-        if any(near(p[0], a) and near(p[-1], b) or near(p[0], b) and near(p[-1], a) for a, b in TAKE):
-            gone += 1
-        else:
-            lines.append(l)
-    have = [points(l) for l in lines]
-    if any(near(p[0], PUT[1][0]) and near(p[-1], PUT[1][-1]) for p in have):
-        print("already done")
-        return
-    assert gone == len(TAKE), f"{gone} of the {len(TAKE)} lines were there"
-    at = {}
-    for l, p in zip(lines, have):
-        at[l[0]], at[l[1]] = p[0], p[-1]
+    for name, (take, put, sign) in SETS.items():
+        lines, gone = [], []
+        have = [points(l) for l in d["lines"]]
+        done = sign or put[0]
+        if any(near(p[0], done[0]) and (sign is None or near(p[-1], done[-1])) for p in have):
+            print(name + ": already done")
+            continue
+        for l in d["lines"]:
+            p = points(l)
+            (gone if any(near(p[0], a) and near(p[-1], b) or near(p[0], b) and near(p[-1], a) for a, b in take) else lines).append(l)
+        assert len(gone) == len(take), f"{name}: {len(gone)} of the {len(take)} lines were there"
+        if sign is None:      # (the end of a line that goes on past what we've laid: the rest of it, from the last of ours)
+            rest, last = points(gone[0]), put[0][-1]
+            put = [[*put[0], *rest[next(i for i, q in enumerate(rest) if near(q, last)) + 1:]]]
+        at = {}
+        for l in lines:
+            p = points(l)
+            at[l[0]], at[l[1]] = p[0], p[-1]
 
-    def node(q):
-        for n, p in at.items():
-            if near(p, q):
-                return n
-        at[max(at) + 1] = q
-        return max(at)
-    for p in PUT:
-        a, b = node(p[0]), node(p[-1])
-        q = [(round(x * 10), round(z * 10)) for x, z in [at[a], *p[1:-1], at[b]]]
-        flat = [a, b, *q[0]]
-        for (px, pz), (x, z) in zip(q, q[1:]):
-            flat += [x - px, z - pz]
-        lines.append(flat)
-    d["lines"] = lines
+        def node(q):
+            for n, p in at.items():
+                if near(p, q):
+                    return n
+            at[max(at) + 1] = q
+            return max(at)
+        for p in put:
+            a, b = node(p[0]), node(p[-1])
+            q = [(round(x * 10), round(z * 10)) for x, z in [at[a], *p[1:-1], at[b]]]
+            flat = [a, b, *q[0]]
+            for (px, pz), (x, z) in zip(q, q[1:]):
+                flat += [x - px, z - pz]
+            lines.append(flat)
+        d["lines"] = lines
+        print(name + ":", len(gone), "lines out,", len(put), "in")
     text = json.dumps(d, separators=(",", ":"))
     FILE.write_text(text)
     v, app = hashlib.sha256(text.encode()).hexdigest()[:8], APP.read_text(encoding="utf8")
     app, n = re.subn(r"inverloch-walks\.json\?v=[0-9a-f]{8}", f"inverloch-walks.json?v={v}", app)
     assert n == 1
     APP.write_text(app, encoding="utf8")
-    print(gone, "lines out,", len(PUT), "in;", len(lines), "lines, ?v=" + v)
+    print(len(d["lines"]), "lines, ?v=" + v)
 
 
 if __name__ == "__main__":
