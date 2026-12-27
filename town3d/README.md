@@ -8721,7 +8721,11 @@ shade, and this front's in it nearly all day. It's in this module now, in the ki
 - **The wave** is still `invWilliamsRow`'s, on this wall and as high up it as `WAVE` says. It fills the wall, as the real one does, and it's lit up about three times to match the white round it.
 - **The end of the shops' awning** facing The Local is white, as it is in the photo.
 
-**Left out of The Local:** the takeaway window in the wave wall with its little roof and its blackboard, the two pipes out of the ground there, the sandwich board, and the Christmas pictures on the glass.
+**The takeaway window** (Ash, that evening, asked "Want me to add the takeaway window next?": "Yes"). It's in the wave wall, `HATCH`, measured off the photo from the corner with the camera the front was worked out with: 1.05 m wide and a metre high, two metres back from the street, with its sill about 80 cm
+off the footpath. A white sliding window with a ledge, the timber shutters folded back each side of it, a little black iron roof on two brackets, and the blackboard by the corner. What's on the blackboard isn't theirs: a cup and a few lines. It all stands in front of the wave, which is one flat picture.
+Tap it and The Local's card comes up: the window's a second front of its own in `inverloch-shops.mjs`, and the wave's artist (`artworks.mjs`) has the rest of the wall.
+
+**Left out of The Local:** the two white marker posts by the corner, the mat under the takeaway window, the sandwich board, and the Christmas pictures on the glass.
 
 **Guesses.** The back of it all, the shops' roofs, and what's in the windows. The kerb on the corner bulges out further than it does in real life, and the cars along The Esplanade are nose to tail where the aerial has them on an angle.
 **Left out:** what one window sells, phone numbers, the small notices, and the mould on the boards.

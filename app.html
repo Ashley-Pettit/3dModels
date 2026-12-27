@@ -21083,7 +21083,7 @@ const handle = async (m, post) => {
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     // the shops you can tap for their hours, phone number and the way there (Ash, 22 December 2026, number 7 on the ideas list)
     // (and Moorooka's, which has the same card: Ash, 23 December 2026, "Add slightly more detail to business around moorooka. Real detail not invented")
-    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=29" : "moorooka-shops.mjs?v=25", new URL(TOWN3D, document.baseURI)))
+    const shopping = inv || cfg.place === "moo" ? import(new URL(inv ? "inverloch-shops.mjs?v=30" : "moorooka-shops.mjs?v=25", new URL(TOWN3D, document.baseURI)))
       .catch(error => { console.warn("Town model: the shops' details could not be loaded", error); return null; }) : null;
     // Beaudesert Road's shops, both sides, up close, in place of the model's own boxes (Ash, 24 December 2026: "Keep going up the road, do what you just
     // did but for another 400m up the road on both sides"). If it doesn't come, the model keeps its boxes and townShops draws their fronts, as before
@@ -21096,7 +21096,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=18", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
-    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
+    const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
     const beaching = inv ? import(new URL("inverloch-beach-sound.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
     const sounding = inv ? import(new URL("inverloch-town-sound.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null)  // (the games, the skaters, the scouts' fire: heard near each)
@@ -21150,7 +21150,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=12", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=76", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=77", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27300,6 +27300,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The Local's takeaway window, from Rod's photo", "Round the corner in the wave wall: the white sliding window, its timber shutters folded back, a little black iron roof over it and the blackboard. Tap it for The Local's hours", -36.2, -349.2, -2.78, 0.06],
     ["The way in to the reserve, from Rod's photos", "The ticket booth stands on its strip of concrete between the two lanes, cream iron with the club's sign on it, with keep left signs and yellow posts. Black wire both sides, a big gum on the right, and yellow flowers on the corner. The light tower that stood in the middle of the car park is by the oval, where it really is.", -403, -534, -1.837, -0.02],
     ["The corner of Sandy Mount and Bayview Avenues", "It was bare road with stripes painted on it. Now it has its real island with the stop sign, the raised crossing with its white teeth, and the green bike lane. The footy club's sign is on the fence behind you.", -387.3, -646.6, 0.538, -0.04],
     ["The trees along Sandy Mount Avenue", "The footpath runs from the way in right round to the bus shelter on Bayview Avenue. Beside it are the black fence, a bank of bark, 28 trees with white flowers, and bushes under them. This was open grass.", -394.2, -594, -0.114, 0.06],
