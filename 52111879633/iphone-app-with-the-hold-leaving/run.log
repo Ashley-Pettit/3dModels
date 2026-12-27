@@ -101,3 +101,83 @@
 13:21:47.523    kept {"h":"map","mode":"native","where":"map","up":32,"x":394,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
 13:21:55.692    kept {"h":"map","mode":"native","where":"map","up":45,"x":8,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
 13:22:03.673    kept {"h":"map","mode":"native","where":"map","up":45,"x":60,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:22:10.868    kept {"h":"map","mode":"native","where":"map","up":45,"x":201,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:22:18.282    kept {"h":"map","mode":"native","where":"map","up":45,"x":342,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:22:26.592    kept {"h":"map","mode":"native","where":"map","up":45,"x":394,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:22:34.548    kept {"h":"map","mode":"native","where":"map","up":60,"x":8,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:22:42.432    kept {"h":"map","mode":"native","where":"map","up":60,"x":60,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:22:50.040    kept {"h":"map","mode":"native","where":"map","up":60,"x":201,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:22:56.997    kept {"h":"map","mode":"native","where":"map","up":60,"x":342,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:23:04.151    kept {"h":"map","mode":"native","where":"map","up":60,"x":394,"move":14,"start":[true,true],"taken":[],"at":[],"left":null,"err":null}
+13:23:04.162 
+iphone-app-with-the-hold-leaving
+- 1 long swipe: still in the app
+- 2 long swipes, 300 ms apart: left the app
+- 2 long swipes, 700 ms apart: left the app
+- 2 long swipes, 1500 ms apart: left the app
+- 2 long swipes, 3000 ms apart: left the app
+- 3 long swipes, 500 ms apart: left the app
+
+iphone-app-with-the-hold-leaving: both thumbs held, and a hand resting (ms after it landed that both thumbs were taken; . kept)
+| up from the bottom | x 8 | x 60 | x 201 | x 342 | x 394 |
+|---|---|---|---|---|---|
+| 2 | . | . | . | . | . |
+| 5 | . | . | . | . | . |
+| 8 | . | . | . | . | . |
+| 11 | . | . | . | . | . |
+| 14 | . | . | . | . | . |
+| 18 | . | . | . | . | . |
+| 24 | . | . | . | . | . |
+| 32 | . | . | . | . | . |
+| 45 | . | . | . | . | . |
+| 60 | . | . | . | . | . |
+
+iphone-app-with-the-hold-leaving: both thumbs held, and a hand sliding 14 points (ms after it landed that both thumbs were taken; . kept)
+| up from the bottom | x 8 | x 60 | x 201 | x 342 | x 394 |
+|---|---|---|---|---|---|
+| 2 | . | . | . | . | . |
+| 5 | . | . | . | . | . |
+| 8 | . | . | . | . | . |
+| 11 | . | . | . | . | . |
+| 14 | . | . | . | . | . |
+| 18 | . | . | . | . | . |
+| 24 | . | . | . | . | . |
+| 32 | . | . | . | . | . |
+| 45 | . | . | . | . | . |
+| 60 | . | . | . | . | . |
+
+iphone-app-with-the-hold-leaving
+- 1 long swipe: still in the app
+- 2 long swipes, 300 ms apart: left the app
+- 2 long swipes, 700 ms apart: left the app
+- 2 long swipes, 1500 ms apart: left the app
+- 2 long swipes, 3000 ms apart: left the app
+- 3 long swipes, 500 ms apart: left the app
+
+iphone-app-with-the-hold-leaving: both thumbs held, and a hand resting (ms after it landed that both thumbs were taken; . kept)
+| up from the bottom | x 8 | x 60 | x 201 | x 342 | x 394 |
+|---|---|---|---|---|---|
+| 2 | . | . | . | . | . |
+| 5 | . | . | . | . | . |
+| 8 | . | . | . | . | . |
+| 11 | . | . | . | . | . |
+| 14 | . | . | . | . | . |
+| 18 | . | . | . | . | . |
+| 24 | . | . | . | . | . |
+| 32 | . | . | . | . | . |
+| 45 | . | . | . | . | . |
+| 60 | . | . | . | . | . |
+
+iphone-app-with-the-hold-leaving: both thumbs held, and a hand sliding 14 points (ms after it landed that both thumbs were taken; . kept)
+| up from the bottom | x 8 | x 60 | x 201 | x 342 | x 394 |
+|---|---|---|---|---|---|
+| 2 | . | . | . | . | . |
+| 5 | . | . | . | . | . |
+| 8 | . | . | . | . | . |
+| 11 | . | . | . | . | . |
+| 14 | . | . | . | . | . |
+| 18 | . | . | . | . | . |
+| 24 | . | . | . | . | . |
+| 32 | . | . | . | . | . |
+| 45 | . | . | . | . | . |
+| 60 | . | . | . | . | . |
