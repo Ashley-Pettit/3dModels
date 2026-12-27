@@ -13518,7 +13518,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=62", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=81d946cd", "ground.webp?v=bcfaf862"], ground2k: "ground-2k.webp?v=f5b0f85c",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21119,7 +21119,7 @@ const handle = async (m, post) => {
     // little bit past it"): the rock stack, the caves, the stairs and the lookout, on the model's wider ground (town3d/wider)
     const coasting = inv && cfg.wider ? import(new URL("inverloch-coast.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Eagles Nest could not be loaded", error); return null; }) : null;
     // the inlet: its buoys, its birds and the grass on its dunes (Ash, 26 December 2026: "More detail to the inlet in Inverloch plz")
-    const wading = inv ? import(new URL("inverloch-estuary.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
+    const wading = inv ? import(new URL("inverloch-estuary.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the inlet's birds and buoys could not be loaded", error); return null; }) : null;
     // Eagles Nest's lookout as it was rebuilt in 2026 and the park behind it, and the RACV resort (Ash, 23 December 2026: "Polish the lookout to eagles nest, the carpark near it and
     // the RACV club"); and the caravan park on the foreshore ("Add the caravan park to Inverloch"). Each takes out what the model had there, and draws its own once
     const looking = inv && cfg.wider ? import(new URL("inverloch-lookout.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the lookout could not be loaded", error); return null; }) : null;
@@ -27301,6 +27301,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Anderson Inlet, lighter on everything but Ultra", "Only the birds near you are drawn now, not all 142 whenever one lot is close. On Low, Medium and High the sand keeps its ripples in a simpler version, and the light moving on the bottom in the shallows and the wind lines on the dry sand are gone. Ultra has the lot, as before.", 700, -205, 2.75, -0.16],
     ["The Local's takeaway window, from Rod's photo", "Round the corner in the wave wall: the white sliding window, its timber shutters folded back, a little black iron roof over it and the blackboard. Tap it for The Local's hours", -36.2, -349.2, -2.78, 0.06],
     ["The townhouses on Reilly Street, from Rod's photos", "Six of them, stepping down the hill along Bayview Avenue, where there was a made-up house with a red roof. The corner one has its grey frame wrapped round brown boards and a glass balcony. The black fence is steel slats: you see through it from in front, and it's solid from along the footpath", -122.1, -618.6, -2.52, 0.12],
     ["The townhouses' driveway and garages", "The gate's open, so you can walk up past the garages, with the brown box and the white one hanging out overhead. The driveway climbs from the footpath as the real one does", -126.5, -595.4, -1.63, 0.1],
