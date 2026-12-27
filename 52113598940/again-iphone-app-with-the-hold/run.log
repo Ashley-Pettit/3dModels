@@ -5,3 +5,5 @@
 13:22:26.754    kept {"h":"again","mode":"native","where":"again","x":201,"name":"sliding sideways","start":[true,true],"taken":[],"at":null,"touch":null,"saw":16,"end":[9644,228],"gone":false,"err":null}
 13:23:05.976    kept {"h":"again","mode":"native","where":"again","x":201,"name":"sliding up","start":[true,true],"taken":[],"at":null,"touch":null,"saw":16,"end":[9635,219],"gone":false,"err":null}
 13:23:43.406    kept {"h":"again","mode":"native","where":"again","x":201,"name":"swiping up 60","start":[true,true],"taken":[],"at":null,"touch":null,"saw":16,"end":[9643,213],"gone":false,"err":null}
+13:24:18.429    kept {"h":"again","mode":"native","where":"again","x":382,"name":"resting","start":[true,true],"taken":[],"at":null,"touch":null,"saw":0,"end":[9656,223],"gone":false,"err":null}
+13:24:53.514    kept {"h":"again","mode":"native","where":"again","x":382,"name":"sliding sideways","start":[true,true],"taken":[],"at":null,"touch":null,"saw":0,"end":[9640,211],"gone":false,"err":null}
