@@ -28,11 +28,14 @@ ROOT = Path(__file__).resolve().parents[3]
 # (heights as the town draws its hills, 1.5 times what they are)
 # The third is The Inlet: under the cafe's porch, then the patio and the way in. The fourth is the bowls club: under the paths, out past the fences; under the club and its shed; then the two greens,
 # which are a step down. (What's laid there is at heights of its own, 4.56 and 4.29: this is what's underneath)
+# The fifth is the Men's Shed (Rod's photos, 27 December 2026), which is dug in: the land climbs 1.9 m along it, and its floor is level, at 23.3. Under the carport; under the slab out the front, as far as the
+# sleeper wall; three small ones in the corner where that wall runs on an angle; then the shed itself.
 SITES = [
     [-3796, -3700, 1214, 1311, .9537, -.3007, .45, [[-3747.75, 1262.45, -20, 20, -19.4, 18.8, 25.6]]],
     [450, 552, -1122, -1007, .9907, .136, .35, [[493.35, -1041.95, -34.8, 34.8, -20, 20.6, 25.75], [493.35, -1041.95, -9, 17, -27, -19, 25.75], [516.8, -1091.2, -20, 20, -19.3, 20, 23.7]]],
     [4, 31, -284, -264.5, 1, 0, .35, [[9.5, -273.8, -2.8, 3.6, -2.6, 2.4, 9.86], [17, -268.6, -4.5, 6, -1.6, 2, 9.72]]],
     [165, 303, -210, -121, .9588, -.284, .3, [[212.9, -171.3, -44.1, 44.1, -22.9, 24.6, 4.5], [212.9, -171.3, -11.3, 41.5, 18.6, 30.6, 4.5], [212.9, -171.3, -41.7, 41.7, -20.8, 20.4, 4.2], [288.44, -167.05, -8.2, 8.2, -6.4, 6.4, 5.42]]],
+    [-411, -354, -521, -476, .9937, .112, .5, [[-364.44, -493.46, -5.45, 5.45, -5.3, 5.3, 22.68], [-366.09, -507.38, -4.65, 4.65, -10.15, 10.15, 22.72], [-371.43, -501.09, -1.95, 1.95, -3.3, 3.3, 22.72], [-372.72, -499.93, -3.1, 3.1, -1.8, 1.8, 22.72], [-369.37, -496.53, -1.9, 1.9, -2, 2, 22.72], [-388.22, -490.05, -15.5, 15.5, -8.25, 8.25, 23.2]]],
 ]
 CODE = """
 function anCourtLevel(i,L){
