@@ -8,3 +8,10 @@
 13:47:38.320    kept {"h":"steer","mode":"native","where":"steer","up":4,"x":20,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
 13:47:48.776    kept {"h":"steer","mode":"native","where":"steer","up":4,"x":20,"name":"held still","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
 13:47:58.949    kept {"h":"steer","mode":"native","where":"steer","up":8,"x":201,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:48:09.367    kept {"h":"steer","mode":"native","where":"steer","up":8,"x":382,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:48:19.404    kept {"h":"steer","mode":"native","where":"steer","up":8,"x":20,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:48:30.589    kept {"h":"steer","mode":"native","where":"steer","up":14,"x":201,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:48:40.826    kept {"h":"steer","mode":"native","where":"steer","up":14,"x":382,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:48:51.161    kept {"h":"steer","mode":"native","where":"steer","up":14,"x":20,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:49:01.676    kept {"h":"steer","mode":"native","where":"steer","up":24,"x":201,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
+13:49:11.841    kept {"h":"steer","mode":"native","where":"steer","up":24,"x":382,"name":"steering","start":true,"taken":false,"afterHand":null,"left":null,"gone":false,"err":null}
