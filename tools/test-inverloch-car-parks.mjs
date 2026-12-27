@@ -19,7 +19,7 @@ test("every bay in every car park is on its asphalt, off the gardens, off the st
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(!insideRing(all[i].p, ...all[j].mid) && !insideRing(all[j].p, ...all[i].mid), `${l.name}: bays ${i} and ${j}`);
     for (const b of all) assert.ok(b.length > 4.5 && b.length < 6.5, `${l.name}: a bay ${b.length.toFixed(1)} m long`);
   }
-  assert.equal(LOTS.length, 35); assert.ok(n > 380);
+  assert.equal(LOTS.length, 38); assert.ok(n > 380);
 });
 
 test("what the model has there is cut out only inside each car park, by convex rings", () => {
@@ -45,15 +45,12 @@ test("the surf beach's, off Street View, the aerial photo and Rod's photos: 37 b
   const { open } = roundRing(l.ring); assert.ok(open.includes(true) && open.includes(2) && open.includes(false));
 });
 
-test("the Glade's, from Ash's satellite picture: 38 bays off the road's bays, clear of the foreshore path, the lawn's path and the power pole", () => {
-  const all = LOTS.filter(l => l.name.startsWith("The Glade")); assert.equal(all.length, 3);
-  assert.deepEqual(all.map(l => l.rows.flatMap(r => bays(r)).length), [38, 3, 4]);
-  const paths = roads.filter(r => r[0] >= 6).map(r => ({ half: r[3] / 20, p: r[5].map(v => v / 10) })), POLE = [-202.1, -118.4];
-  for (const l of all) { const { pts } = roundRing(l.ring); assert.ok(!insideRing(pts, ...POLE) && toEdge(pts, POLE) > .8, l.name + ": the pole");
-    // (its sandy shoulder is 75 cm)
-    for (const s of paths) for (let k = 0; k + 3 < s.p.length; k += 2) { const [ax, az, bx, bz] = s.p.slice(k, k + 4), n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az))); for (let i = 0; i <= n; i++) { const q = [ax + (bx - ax) * i / n, az + (bz - az) * i / n];
-      if (Math.hypot(q[0] + 170, q[1] + 105) < 90) assert.ok(!insideRing(pts, ...q) && toEdge(pts, q) - s.half > .75, `${l.name}: a path at ${q.map(v => v.toFixed(1))}`); } }
-    for (const [x, z] of l.trees || []) assert.ok(!insideRing(pts, x, z) && toEdge(pts, [x, z]) > .9, `${l.name}: a tree at ${x}, ${z}`); }
+test("the Glade's, off Rod's photos: only the cars, parked on the grass by the gravel, clear of the shared path, the trees, the logs and each other", async () => {
+  const all = LOTS.filter(l => l.name.startsWith("The Glade")), F = await import("../town3d/inverloch-ramsey-foreshore.mjs"); assert.equal(all.length, 6);
+  assert.deepEqual(all.map(l => l.rows.flatMap(r => bays(r)).length), [8, 6, 5, 6, 2, 4]); for (const l of all) assert.ok(l.bare && l.tone === "gravel" && l.rows.every(r => r.plain), l.name + ": nothing laid, no lines");
+  for (const b of all.flatMap(l => l.rows.flatMap(r => bays(r)))) for (const p of [...b.p, b.mid]) {
+    for (let i = 0; i + 1 < F.PATH.length; i++) { const [[ax, az], [bx, bz]] = [F.PATH[i], F.PATH[i + 1]], ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((p[0] - ax) * ux + (p[1] - az) * uz) / (ux * ux + uz * uz))); assert.ok(Math.hypot(p[0] - ax - ux * t, p[1] - az - uz * t) > 1.3 + .8, `on the path at ${p.map(v => v.toFixed(1))}`); }
+    for (const T of [F.TRUNK, F.GUM, F.BANKSIA, F.POLE, ...F.POSTS]) assert.ok(Math.hypot(p[0] - T[0], p[1] - T[1]) > .8, `${T} is in a bay`); assert.ok(!Object.values(F.BUSH).some(r => insideRing(r, ...p)), `in the bush at ${p.map(v => v.toFixed(1))}`); }
   // one path across the lawn, from the wooden stairs to the side of the Soundshell
   const lawn = roads.filter(r => r[0] === 7 && r[5].some((v, i) => i % 2 === 0 && v > -300 && v < 100 && r[5][i + 1] > -1900 && r[5][i + 1] < -1700)); assert.equal(lawn.length, 1); assert.equal(lawn[0][3], 28);
 });
