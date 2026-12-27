@@ -67,3 +67,11 @@
 [8972d759][HTTP] <-- POST /session/8972d759-147d-4830-ae9f-135afec40f1c/element/00010000-0000-0000-980D-000000000000/click 200 1205 ms - 14
 [8972d759][HTTP] --> GET /session/8972d759-147d-4830-ae9f-135afec40f1c/source 
 [HTTP] <-- GET /session/8972d759-147d-4830-ae9f-135afec40f1c/source 200 4444 ms - 24010
+[8972d759][HTTP] --> GET /session/8972d759-147d-4830-ae9f-135afec40f1c/source 
+[HTTP] <-- GET /session/8972d759-147d-4830-ae9f-135afec40f1c/source 200 2291 ms - 24010
+[8972d759][HTTP] --> DELETE /session/8972d759-147d-4830-ae9f-135afec40f1c 
+[8972d759][BaseDriver] Unsubscribing 281d85e2-8ece-4a0e-9eec-06edfa94a027 from topic 'xcuitest:sessionUdidClaimed'
+[8972d759][XCUITestDriver@281d] Releasing connections for F852F897-E237-4900-A00E-504F5C61EED1 device on any port number
+[8972d759][XCUITestDriver@281d] Found cached connections to release: ["F852F897-E237-4900-A00E-504F5C61EED1:8100","F852F897-E237-4900-A00E-504F5C61EED1:9100"]
+[8972d759][AppiumDriver@f08b] Removing session 8972d759-147d-4830-ae9f-135afec40f1c from our master session list
+[8972d759][HTTP] <-- DELETE /session/8972d759-147d-4830-ae9f-135afec40f1c 200 85 ms - 14
