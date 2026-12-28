@@ -8,8 +8,12 @@ const plain = l => l.ring.map(([x, z]) => [x, z]);
 const toEdge = (ring, [x, z]) => Math.min(...ring.map(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length], ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz)));
   return Math.hypot(x - ax - ux * t, z - az - uz * t); }));
 const { roads } = JSON.parse(readFileSync(new URL("../town3d/town.json", import.meta.url), "utf8"));
-const streets = roads.filter(r => r[0] <= 3).map(r => ({ half: r[3] / 20, p: r[5].map(v => v / 10) }));
-const inStreet = (x, z) => streets.some(s => { for (let k = 0; k + 3 < s.p.length; k += 2) { const [ax, az, bx, bz] = s.p.slice(k, k + 4), ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); if (Math.hypot(x - ax - ux * t, z - az - uz * t) < s.half - .3) return true; } return false; });
+const streets = roads.filter(r => r[0] <= 3).map(r => ({ half: r[3] / 20, name: r[4], p: r[5].map(v => v / 10) })), ends = s => [s.p.slice(0, 2), s.p.slice(-2)];
+// (a street that gets narrower does it over 25 m: tools/inverloch/asphalt.py)
+for (const s of streets) s.thin = ends(s).flatMap(([x, z]) => streets.filter(o => o !== s && o.name === s.name && o.half < s.half && ends(o).some(e => Math.hypot(e[0] - x, e[1] - z) < .2)).map(o => [x, z, o.half]));
+const halfAt = (s, x, z) => s.thin.reduce((h, [a, b, t]) => Math.min(h, t + (s.half - t) * Math.min(1, Math.hypot(x - a, z - b) / 25)), s.half);
+// (not past either end of one: what's there is the next street's, and they can be different widths)
+const inStreet = (x, z) => streets.some(s => { for (let k = 0; k + 3 < s.p.length; k += 2) { const [ax, az, bx, bz] = s.p.slice(k, k + 4), ux = bx - ax, uz = bz - az, on = ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), t = Math.max(0, Math.min(1, on)); if (on < 0 && !k || on > 1 && k + 5 > s.p.length) continue; if (Math.hypot(x - ax - ux * t, z - az - uz * t) < halfAt(s, x, z) - .3) return true; } return false; });
 
 test("every bay in every car park is on its asphalt, off the gardens, off the streets and off its neighbours", () => {
   let n = 0; for (const l of LOTS) {
@@ -19,7 +23,7 @@ test("every bay in every car park is on its asphalt, off the gardens, off the st
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(!insideRing(all[i].p, ...all[j].mid) && !insideRing(all[j].p, ...all[i].mid), `${l.name}: bays ${i} and ${j}`);
     for (const b of all) assert.ok(b.length > 4.5 && b.length < 6.5, `${l.name}: a bay ${b.length.toFixed(1)} m long`);
   }
-  assert.equal(LOTS.length, 43); assert.ok(n > 380);
+  assert.equal(LOTS.length, 44); assert.ok(n > 380);
 });
 
 test("what the model has there is cut out only inside each car park, by convex rings", () => {

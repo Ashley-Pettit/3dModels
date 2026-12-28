@@ -1,6 +1,6 @@
 """Make the iPhone app's web folder (app-ios/www) from the built site.
 
-Inverloch 3D for the App Store: the Inverloch Explore page and only the files it needs, bundled in the app so it opens
+Inverloch Prime for the App Store: the Inverloch Explore page and only the files it needs, bundled in the app so it opens
 like an app and not a web page (App Store guideline 4.2). Run after build.py:
 
     python3 build.py _site
@@ -13,11 +13,13 @@ What it does:
   the old versioned Inverloch models the page doesn't load. About 40 MB, not 180.
 - window.EXPLORE_APP = "ios" goes in before the page's own scripts. app.html reads it to leave out what can't go in the
   App Store build: free-text chat, pinning notes to the noticeboard, names other players typed, map edits other players
-  sent, the Construction worker role, and your player name in anything sent. A little CSS hides the chat button, links to
-  the other towns (not in the app) and the "Make it an app" steps.
+  sent, the Construction worker role, letters to other players, the signs' "Tell the team" form, and your player name in
+  anything sent. A little CSS hides the chat button, links to the other towns (not in the app) and the "Make it an app" steps.
+- three.js, the 3D engine, goes in as lib/three.min.js. The website gets it from cdnjs each time, so without this the app
+  would show nothing at all with no internet. It has to be the very same file (THREE_SHA).
 - window.EXPLORE_APP_BUILD is shown after the version in Settings ("Version 5a8d1d6 · iPhone app 1.0 (12)").
 """
-import json, os, re, shutil, sys
+import hashlib, json, os, re, shutil, sys, urllib.request
 
 site, out = sys.argv[1], sys.argv[2]
 label = sys.argv[3] if len(sys.argv) > 3 else "dev"
@@ -38,6 +40,24 @@ APP_HEAD = (
 )
 page = page.replace("<head>\n", "<head>\n" + APP_HEAD, 1)
 assert APP_HEAD in page
+
+# the 3D engine, in the app rather than fetched each time it opens
+THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js"
+THREE_SHA = "218b9f9420af1ee2b773fa066cee0eeb52f7ac76ca2fa11b11b732c1ba0a6e39"
+assert THREE_URL in page, f"the page loads three.js from somewhere other than {THREE_URL}: change THREE_URL, and THREE_SHA to that file's"
+three = None
+for url in (THREE_URL, "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"):
+    try:
+        got = urllib.request.urlopen(url, timeout=60).read()
+        if hashlib.sha256(got).hexdigest() == THREE_SHA:
+            three = got; break
+        print(f"not the three.js expected: {url}")
+    except OSError as e:
+        print(f"couldn't fetch {url}: {e}")
+assert three, "three.js could not be fetched for the app"
+os.makedirs(os.path.join(out, "lib"))
+open(os.path.join(out, "lib", "three.min.js"), "wb").write(three)
+page = page.replace(THREE_URL, "lib/three.min.js")
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
 
 # the page's own pictures (share card, icons) next to it, as on the site

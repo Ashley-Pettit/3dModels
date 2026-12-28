@@ -1,7 +1,10 @@
-# Inverloch 3D for iPhone
+# Inverloch Prime for iPhone
 
 The Inverloch town from Explore, wrapped as an iPhone app with [Capacitor](https://capacitorjs.com/) 8.
-The whole town is bundled inside the app, so it opens and plays without loading a web page.
+The whole town is bundled inside the app, the 3D engine (three.js) as well, so it opens and plays without loading a web page.
+
+It was called Inverloch 3D until 28 December 2026, when Ash chose Prime. The bundle ID, the SKU and the two web addresses below
+still say `inverloch3d` or `inverloch-3d`: Apple doesn't let the first two change, and nobody sees them.
 
 ## What's different in the app
 
@@ -12,6 +15,10 @@ reject without filtering, reporting and blocking:
 - No free-text chat (preset emotes still work).
 - Other players show as "Player ABC", never the name they typed, in races and the T-rex fight too.
 - Inverloch's noticeboard can be read, and a note reported, but nothing can be pinned to it.
+- No letters: they carry the name you typed and whatever you write to another player. The postie just says hello.
+- No "Tell the team" form on the green sign, which sends the same two things. Settings, About has **Help and contact** and the
+  privacy page instead (Apple wants both to be easy to find in the app: guidelines 1.5 and 5.1.1).
+- No Other towns in Settings, as they aren't in the app.
 - No Construction worker role, and other players' unapproved map changes aren't shown.
 - The player's own name is never sent, to other players or in usage notes.
 - Settings shows `Version <commit> · iPhone app 1.0 (build)`.
@@ -42,7 +49,7 @@ off (`ExploreViewController` in `ios/App/App/SceneDelegate.swift`).
 1. **Apple Developer Program:** check the membership is active at https://developer.apple.com/account (the yearly fee is paid there).
 2. **Agreements:** in App Store Connect, open https://appstoreconnect.apple.com/business and accept the latest Apple Developer Program License Agreement. The free app needs no paid apps agreement.
 3. **Bundle ID:** at https://developer.apple.com/account/resources/identifiers/list press +, pick App IDs, then App, and enter `io.github.ashleypettit.inverloch3d` with the description "Inverloch 3D". No extra capabilities are needed.
-4. **App record:** at https://appstoreconnect.apple.com/apps press +, New App. Platform iOS, name "Inverloch 3D", primary language English (Australia), the bundle ID from step 3, any SKU such as `inverloch3d`, full access.
+4. **App record:** at https://appstoreconnect.apple.com/apps press +, New App. Platform iOS, name "Inverloch Prime", primary language English (Australia), the bundle ID from step 3, any SKU such as `inverloch3d`, full access.
 5. **API key:** at https://appstoreconnect.apple.com/access/integrations/api press Generate API Key, name it "GitHub builds", role Admin (needed so the build can make its own signing certificate). Download the `.p8` file (it can only be downloaded once) and note the Key ID and Issuer ID.
 6. **Team ID:** copy it from https://developer.apple.com/account under Membership details.
 7. **GitHub secrets:** at https://github.com/Ashley-Pettit/3dModels/settings/secrets/actions add four repository secrets:

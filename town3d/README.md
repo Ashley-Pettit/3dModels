@@ -5354,8 +5354,12 @@ most of them were. Averaged over 12 views in the shops at 1280 x 720:
 The sizes come from the page (`anHighShadow`, `anUltraShadow`), and `anFineShadow` isn't set by anything now. **A phone's are as they were**, High's 2048 included.
 
 **Shadows weren't what made it lag, though.** On Ash's own PC (an RTX 2060, 1920 x 898) the shadows' picture took 0.3 ms of a frame at High and 0.8 at Ultra with high quality shadows. The town itself takes about 8.7 ms at every level from Medium up,
-and the page's own code 12 ms of the 16.7 there are at 60 a second. What he'd notice is the start: on Auto the town's on screen at 29.7 s, then stops for 4.8 to 5.3 s and again for 1 to 1.6 while High is built beside Low, on every visit, as the build
-takes 7 s and only one under 5 opens straight on High (`direct`, in `townModelPair`). Fixed on High it's in at 23.4 s and doesn't stop. The loading screen gives up waiting for it at 8 s (`LOAD_MAX`). Not changed here.
+and the page's own code 12 ms of the 16.7 there are at 60 a second. What he'd notice was the start: on Auto the town's on screen at 29.7 s, then stops for 4.8 to 5.3 s and again for 1 to 1.6 while High is built beside Low, on every visit, as the build
+takes 7 s and only one under 5 opens straight on High (`direct`, in `townModelPair`). Fixed on High it's in at 23.4 s, with no second build. The loading screen gives up waiting for it at 8 s (`LOAD_MAX`). 
+
+**So a computer opens straight on it** (28 December 2026, the next pull request; Ash: "YES"). `settledHere` in `townModelPair`: in Inverloch, on a computer, the level Auto settled on last time here (`aq`) is the one it opens on, whatever it took to build.
+`aq` is only High once High's kept up, and Auto still brings it down if it can't. **A first visit still builds Low and then High**, as nobody knows yet whether that computer can hold it. A phone, Moorooka and Logan open as they did.
+Test: `tools/test-inverloch-opens-settled.mjs`.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
@@ -9522,3 +9526,18 @@ About 9,300 triangles, 6,800 on a phone. Test: `tools/test-inverloch-rainbow-sou
 
 **Guesses:** which way the limbs go round the back, how high the tallest trees are (the photos cut them off), the trees at the back of the bed (the aerial alone), and what the two signs at the car park say, which Rod only had
 side on. **Left out:** the grass's dry patches but for a few by the track, and the leaf litter.
+
+## Inverloch: the parking beside Rainbow Park (28 December 2026)
+
+Three of Rod's photos of 27 December look along Ramsey Boulevard past the park's coloured fence. The town had grass from the road to a narrow path, and the model's own power pole at the edge of the road.
+
+- **The bays** are "Rainbow Park bays" in `tools/inverloch/lots.py`: eleven of them, 62 degrees to the kerb, nose in. The lines, the kerb and the path are off the state's aerial photo, about a quarter of a metre out.
+- **`rise`** is new for a car park: how far its kerb stands over its asphalt. This one's 5 cm, as high as the street's own, because the footpath runs right along the back of it.
+- **`inverloch-rainbow-bays.mjs`** (`rainbowBays`, last on Rod's list) has the footpath, two posts, the clump of tea-tree with the tall gum in it, and the power pole. A street's asphalt lies about 11 cm higher over the land
+  than a path does here, so the path falls from the kerb to the grass, 15 cm in its 2.9 m, and has a floor of its own for your feet. The path past the shed stops where this one starts (`NORTH`).
+- **The pole:** the bays' cut-out takes the model's own one out, so the one past the last bay carries its line on down the hill, with the cable that goes up the street.
+- **People** walk along it (`BESIDE` in `tools/walkers/own_paths.py`), and one parked car that stood where the bays come out is gone (`INV_CAR_TIDY`).
+
+About 2,300 triangles, 1,600 on a phone, and six cars. Test: `tools/test-inverloch-rainbow-bays.mjs`.
+
+**Guesses:** which tree stands where, how high each is but the gum, and where the cable goes at its far end. **Left out:** the 40 signs, and the fence and houses across the road, which are the town's own.

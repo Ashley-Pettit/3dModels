@@ -3103,6 +3103,7 @@ body.bsfly .toast.p2.show { opacity: 0.94; }
 .bs-me-priv { margin: 10px 0 4px; font-size: 13px; line-height: 1.45; opacity: .9; }
 .bs-me-priv summary { cursor: pointer; font-weight: 600; }
 .bs-me-priv p { margin: 6px 0 0; }
+.bs-me-priv a { color: #8fb4ff; text-decoration: underline; text-underline-offset: 2px; }
 /* Opened from a Facebook or Instagram post (Ash, 28 November 2026: "When I share on Facebook it does this. How can I stop it": a thumb
    on the Move stick, near the left edge, set off Facebook's swipe that closes its own browser, and the game slid off the screen).
    The Move stick sits further in there, and a bar offers to open the game in the phone's own browser, where nothing swipes it away */
@@ -14023,7 +14024,10 @@ const handle = async (m, post) => {
     // Low, then Medium beside it, and every visit after that sat at 1.5 GB, where Safari starts closing pages. So it's one town from the start, and it turns itself up once you're playing (turnUp, below). README, "Moorooka opens light on a phone"
     const mooPhone = cfg.place === "moo" && touch;
     const target = manual ? lock : known || (loganPhone ? "low" : best);
-    const direct = manual || target === "low" || loganPhone || mooPhone || (seen.q === target && seen.ms < 5000);
+    // (Inverloch on a computer opens straight on the level Auto settled on here last time, however long it takes to build. High takes about 7 s there now, so it was never under the 5: every visit built Low, showed it, then stopped
+    // for 5 s with the town on the screen while High was built beside it (Ash's PC, 28 December 2026). If it's too slow after all, Auto brings it down as it always has)
+    const settledHere = !!graphics && !touch && known === target;
+    const direct = manual || target === "low" || loganPhone || mooPhone || settledHere || (seen.q === target && seen.ms < 5000);
     const first = direct ? target : "low";
     // Inverloch's ground is measured every 10 m on High and every 20 m on Low and Medium. A computer opens on Low and swaps High in a few seconds later, and
     // what the app had laid by then (kerbs, driveways, asphalt, everything with a height of its own) stayed at Low's heights: the ground came up over the
@@ -21030,7 +21034,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=35", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=36", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -21103,7 +21107,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=19", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=101", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=102", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -23639,7 +23643,9 @@ const handle = async (m, post) => {
         // opened from a T-rex fight invite (?rex=1&from=Ash, Inverloch): into the fight when there's word of it (townCar)
         try { const qs = new URLSearchParams(location.search); if (qs.has("rex")) { const from = (qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16); qs.delete("rex"); qs.delete("from");
           history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); if (T.car?.rexArrive) setTimeout(() => T.car?.rexArrive?.(from), 3500); } } catch {}
-        if (!OFF.has("mail")) try { T.mail = townMail(T); } catch (e) { console.warn("Town model: the post couldn't start", e); }
+        // (not in the iPhone app: a letter carries your typed name and whatever you write to another player, with nobody checking it. Its privacy page says the app sends neither, and App Store guideline 1.2 wants
+        // words between players filtered and reportable)
+        if (!OFF.has("mail") && !window.EXPLORE_APP) try { T.mail = townMail(T); } catch (e) { console.warn("Town model: the post couldn't start", e); }
         if (!OFF.has("animal")) try { T.critter = townCritter(T, m, ground, cfg.place); } catch (e) { console.warn("Town model: the animal couldn't start", e); }
         F.hot = { f: () => toMode(!T.walk),
           enter: () => T.car?.enter(), keys: () => !!T.car?.keys?.(), undo: () => !!T.admin?.undo?.(), emotes: () => !!T.peers?.menu?.(), chat: () => !!T.peers?.chat?.(), emote: i => !!T.peers?.emote?.(i), gold: () => isAsh() && !T.tag?.active?.() && !!T.car?.toGold?.(),
@@ -27267,6 +27273,8 @@ const handle = async (m, post) => {
     ["Escape Artist: if it crashes, you're put back in", "The game's kept as you play. If the town restarts, the tab crashes or the page reloads, you're back in the same game with the same points. And a computer no longer builds the town a second time in the middle of one, which is the likeliest cause of the crash on your PC", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: fences, trees and grass", "Small fences, seats, bins and bollards don't stop a car in a game now: you go straight through. Off the road you're 10% slower. Stuck? Unstick shows after a second, and does itself a second later", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: V to roll, and no names in the way", "V rolls on a keyboard (2 still does). Street and place names are hidden till the game's over. If you're behind on points you're quicker than before: 4% for each point, up to 40%. The bots are 2% slower", -220.5, -651.36, 0.345, -0.08],
+    ["A computer opens straight on High", "On Auto it built the town on Low, showed it, then stopped for about 5 seconds while it built High. Now it remembers the level it settled on last time and opens on that, about 6 seconds sooner. The first visit in a browser still does it the old way", -160, -338, -1.13, -.06],
+    ["The parking beside Rainbow Park", "From Rod's photos and the aerial: eleven bays on a slant along Ramsey Boulevard, nose to the footpath, with the coloured fence behind. The path runs right along the kerb, as it does there. It was grass. Past the last bay are two posts, a clump of tea-tree, the tall gum and the power pole, with its cable up the street.", -122.8, -215.6, 2.653, 0.03],
     ["Lighter shadows on a computer", "Every level's gone down one: Auto, High and Ultra standard have Medium's shadows now, and Ultra with high quality shadows has a quarter of the points it had. Edges are a little softer, and shadows stop about 95 m ahead of you, not 130. A phone's are as they were. Settings > Graphics > Detail preset says which you're on", -160, -338, -1.13, -.06],
     ["Rainbow Park's path goes round the old cypress", "From Rod's photos: the concrete swings round the foot of a huge fluted cypress, with one that splits in three and a tall straight one behind it. There's a pebbly path to the playground with a seat, two hoops for bikes, and a bed of bark with boulders and a brick edge. It was two straight paths and three rocks on a lawn.", -105.9, -179.4, 3.03, -0.08],
     ["The gravel track down to the car park, and its gate", "Dark gravel for the mowers, from the path down past the cypress that's nearly four metres across at its foot, with the gate, the timber posts and a sign each side. The tables and the barbecue have moved up to 8 m, to where they are in the photos. It was all grass.", -119, -140.7, 0.919, -0.03],
@@ -32281,6 +32289,7 @@ const handle = async (m, post) => {
     [-495.84,79.0],[-338.86,-19.15],[267.87,-1299.32],[482.91,-944.8],[603.05,-925.19],[688.74,-920.07],[1252.41,-2411.22],[942.69,-930.67],
     [1390.37,-1102.5],[-273,-237],[-69.5,-341.5],[330.31,-408.18],[-155.6,-388.11],[-163.96,-395.29],[-154.72,-394.07],
     [-134.75,-440.75],  // (on the footpath at FoodWorks' front doors)
+    [-154.08,-186.3],  // (at the kerb where the bays beside Rainbow Park come out)
     // on the lawn by the Bunurong Environment Centre, beside Ramsey Boulevard (Ash, 19 December 2026: "Remove these 3-4 parked cars")
     [-86.75,-276.25],[-82.25,-281.75],[-77.75,-287.25],
   ];  // (Inverloch's parked cars in the street: taken out, T.tidyCars)
@@ -36183,7 +36192,6 @@ const handle = async (m, post) => {
       // (not through Rainbow Park and past the shelter, or along The Esplanade beside it: those paths are inverloch-rainbow-south.mjs's and inverloch-bbq-shed.mjs's, with joints of their own)
       [2.42, 0.15, [-76.2,-196.86, -70.95,-199.37, -67.99,-200.17, -59.45,-203.12, -9.75,-223.56, -1.47,-223.85, 4.33,-224.61, 14.18,-223.82,
         32.19,-229.8, 40.04,-227.73, 61.58,-213.58, 84,-199.14, 99.97,-193.17, 114.09,-191.21]],
-      [1.64, 0.13, [-145.85,-176.67, -143.1,-180.8]],
       [1.64, 0.13, [-110.9,-236.1, -109.48,-238.21, -99.72,-252.48]],
       [1.64, 0.13, [-6.41,-240.9, -1.6,-232.12, -1.47,-223.85]],
       [1.64, 0.13, [-172.94,-175.27, -145.03,-214.79]],
@@ -65694,7 +65702,10 @@ float anNoise(vec2 p) {
         wv.onclick = () => { meClose(); bsFlyOff(); setTimeout(() => { try { bsFlyOn(); } catch {} }, 400); }; }
       const ver = el("p", "bs-me-ver", `Version ${document.querySelector('meta[name="an-commit"]')?.content || "dev"}${window.EXPLORE_APP_BUILD ? ` · iPhone app ${window.EXPLORE_APP_BUILD}` : ""}`);
       // (Ash, 16 November 2026: a note in settings about privacy)
-      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p><p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location.</p>`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      // (the iPhone app's own words: it never sends your name. App Store guidelines 5.1.1 and 1.5 want its privacy page, and a way to reach us, in the app itself)
+      const APP_PAGES = "https://ashley-pettit.github.io/3dModels/inverloch-3d/", APP_PRIVACY = `<p>To see how the app is used, each visit sends a short note with the town, phone or computer, how long it was open and a random number. The note never holds your name, your location or anything you type.</p><p><a href="${APP_PAGES}privacy/" target="_blank" rel="noopener">Read the full privacy page</a></p>`;
+      const priv = el("details", "bs-me-priv"); priv.innerHTML = `<summary>Privacy</summary><p>These towns are mapped from the outside only, mainly from satellite photos. Photos of the outsides of buildings were used only to improve the streets and outdoor areas.</p><p>For privacy, no photos of the inside of any building have been used. The insides of businesses are made up.</p>${window.EXPLORE_APP ? APP_PRIVACY : "<p>To see how the app is used, each visit sends its player name, the town, phone or computer, how long it was open, and a word for how you found it, such as Google. No address or location.</p>"}`;  // (Ash, 15 November 2026: "Add the v number into settings")
+      const help = window.EXPLORE_APP ? el("p", "bs-me-priv") : null; if (help) help.innerHTML = `<a href="${APP_PAGES}support/" target="_blank" rel="noopener">Help and contact</a>`;
       // suggested map changes from construction workers, one at a time on the map (Ash only)
       let sug = null; if (isAsh() && T.admin?.plans) { const n = T.admin.plans.count(); sug = el("div", "bs-me-sec"); sug.append(el("span", "bs-me-lbl", "Suggested map changes (just you)"));
         const b = el("button", "bs-me-go", n ? `Review ${n} suggestion${n === 1 ? "" : "s"}` : "Check for suggestions"); b.type = "button"; b.onclick = () => { meClose(); T.admin.plans.open(); };
@@ -65788,10 +65799,10 @@ float anNoise(vec2 p) {
         const ic = el("span", "bs-me-gi"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GI[id] || ""}</svg>`; h.append(ic, el("span", "", title));
         body.append(...kids); d.append(h, body); return d; };
       // (Your character first: what you play as, your name and colour, and your height. Ash, 23 December 2026: "Move adjust character to top of settings")
-      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, !!T.tag?.active?.()); })]), grp("towns", "Other towns", [towns]),
+      meBox.append(head, ...[grp("you", "Your character", [as, you, ht]), isExploreTester() && T.adminJumps ? flat("new", "New to check (just you)", [newsSec()]) : null, flat("ctl", "Controls", [st, cam, tut, matchMedia("(pointer: coarse)").matches ? t2 : null]), grp("spots", "Go to a place", [spotTiles(T, undefined, s => { meClose(); if (T.startAt?.(s[2]) === false) toast(T.tag?.active?.() ? "Finish Escape Artist first." : "Finish the race first.", 2600, !!T.tag?.active?.()); })]), grp("towns", "Other towns", [window.EXPLORE_APP ? null : towns]),
         grp("look", "Time and graphics", [tm, sg, place === "inv" ? graphicsSection() : null, T.beach || T.heard ? soundSection() : null, life, T.glade?.market || T.gladeLoad ? gladeMarketSection() : null, T.carnival ? carnivalSection() : null]),
         grp("ash", "Just you", [sug, isAsh() && T.adminJumps ? adminSec() : null, isAsh() ? usageSec() : null, ...(isAsh() ? exAshSecs(meDraw) : []), wv]),
-        grp("about", "About", [patchNotes(), app, priv])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
+        grp("about", "About", [patchNotes(), app, priv, help])].filter(Boolean), ver); };  // no Exit explore (Ash, 15 November 2026: "Remove exit explore"); Esc, or the browser's back, still leaves
     // closes with its \u00d7, the gear again, or a tap anywhere else
     const meOut = e => { if (!meBox.hidden && !meBox.contains(e.target) && !meBtn.contains(e.target)) meClose(); }; document.addEventListener("pointerdown", meOut, { capture: true, passive: true });
     // ---- Invite someone to join you (Ash, 13 December 2026: "Add a button where in the app I can invite someone to join me. If they accept
@@ -69766,7 +69777,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=80d91a38").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=43e9251d").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
@@ -70774,7 +70785,7 @@ float anNoise(vec2 p) {
         [["The best chips ever", () => { townPerkSet("chef", true); toast("🍟 Best chips ever! You're a pizza chef now: whites, the hat and a big moustache. Everyone can see.", 4500); }, "ok"], ...(k.chef ? [["Take off the chef's whites", () => { townPerkSet("chef", null); toast("Back to your old self.", 2000); }]] : []), ["Just looking", () => {}]]);
       if (q.id === "gym") return k.fit ? show(q, "Looking strong! You're already 10% quicker on your feet.", [["Thanks!", () => {}]])
         : show(q, "Fancy a quick workout? You'll walk 10% faster after.", [["Let's go", () => { workout(q); return "keep"; }, "ok"], ["Not today", () => {}]]);
-      if (q.id === "post") return T.mail ? T.mail.card(q, show, shut) : null;
+      if (q.id === "post") return T.mail ? T.mail.card(q, show, shut) : window.EXPLORE_APP ? show(q, "G'day! I've got a big round today. Enjoy your walk around town.", [["See you", () => {}]]) : null;  // (no letters in the iPhone app)
       if (q.id === "doc") return BS.fly.drunk ? show(q, "Had a few at the Willow, have we? Here, this'll sort you out.", [["Sober me up", () => { sober(); toast("\ud83e\ude7a All better. You're right to drive again.", 3200); }, "ok"], ["Not yet", () => {}]])
         : show(q, "Healthy as a horse! Come and see me if you've had a few at the Willow: you can't drive till I've checked you.", [["Thanks, doc", () => {}]]);
       if (q.id === "cloth") { const L = k.look || {}, opts = document.createElement("div"); opts.className = "bs-opts";
