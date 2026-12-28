@@ -21,7 +21,7 @@
 //
 // No one about? Add a bot (Ash, 27 December 2026: "Add in a bot into Inverloch 3d that I can test the tag game with"). It's one more player, with a game of its own (newGame) on the
 // phone of whoever added it: what it does is in escape-bot.mjs.
-import { BOT, clearWay, newBot } from "./escape-bot.mjs?v=8";
+import { BOT, clearWay, newBot } from "./escape-bot.mjs?v=9";
 
 // each: how long you have to stay the escape artist for a point (s), and free: how long the first one goes without.
 // stun: how long whoever's caught spins. (Nobody else does: Ash, 28 December 2026, "Rather than everyone getting stunned, only stun the player that got caught. But give the new escape artist 3 seconds of

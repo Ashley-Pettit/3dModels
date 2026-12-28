@@ -12671,10 +12671,8 @@ const handle = async (m, post) => {
       const cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
       const nx = (sx - r0.left - w / 2) / (h / 2) / f, ny = -(sy - r0.top - h / 2) / (h / 2) / f, dx = fx + rx * nx + ux * ny, dy = fy + uy * ny, dz = fz + rz * nx + uz * ny, dl = Math.hypot(dx, dy, dz);
       const gain = goGain(Math.abs(sx - r0.left - w / 2) / (w / 2), mouse);  // (how much the view turns on the way)
-      let hit = null, px = cam.x, pz = cam.z;
-      for (let t = 0.5; t < 260; t += Math.max(0.4, t * 0.02)) { const x = cam.x + dx / dl * t, y = cam.y + dy / dl * t, z = cam.z + dz / dl * t;
-        if (m.solidAt?.(x, z) && y < (m.groundAt?.(x, z) ?? 0) + 8) { hit = { x: px, z: pz }; break; }  // a building: just in front of it
-        if (y <= (m.groundAt?.(x, z) ?? 0)) { hit = { x, z }; break; } px = x; pz = z; }
+      const bare = (x, z) => m.groundAt?.(x, z) ?? 0, { ground, wall } = goSpot({ x: cam.x, y: cam.y, z: cam.z, dx: dx / dl, dy: dy / dl, dz: dz / dl }, F.pos, { bare, stand: T.footY ? (x, z) => T.footY(x, z) : bare, solid: m.solidAt && ((x, z) => m.solidAt(x, z)), grid: T.invStatic?.wholeTown ? T.invStatic : null });
+      let hit = ground;
       // 1 Albatross Drive, inside or out: the wall, the furniture or the floor you tapped, not the ground somewhere behind it
       const house = T.openHouse?.tap(cam, [dx / dl, dy / dl, dz / dl]); if (house && (!hit || house.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) + 0.5)) hit = house;
       // number 6's yellow balcony button under the click (further off than its own round button shows): pressed, and you walk up to it.
@@ -12710,6 +12708,7 @@ const handle = async (m, post) => {
       // a shop under the click: its card comes up if you're close to it, or you walk up to it if you're not (inverloch-shops.mjs). Any other click puts the card away
       else { const way = [dx / dl, dy / dl, dz / dl], stop = hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, sale = T.sales?.tap(cam, way, stop), land = sale ? (T.lands?.close(), T.claims?.close(), null) : T.claims?.tap(cam, way, stop) || T.prime?.tap(cam, way, stop) || T.lands?.tap(cam, way, stop), bin = sale || land ? (T.bins?.close(), null) : T.bins?.tap(cam, way, stop); if (sale || land || bin) T.shops?.close();  // (a for sale sign, a landmark and a wheelie bin, the same)
         const sh = sale || land || bin || T.shops?.tap(cam, way, stop); if (sh) { if (!sh.go) return; hit = sh.go; } }
+      if (wall && hit === ground) hit = wall;  // (nothing with a card or a door of its own under the click, only a wall, a fence or a parked car: up to it, not to the ground behind it)
       if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
       if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(end[0], end[1]); return; }
       // (up against a wall already: nowhere to walk, but the view still turns the way you tapped. Ash, 24 December 2026: "If I run into a wall, still pivot the camera")
@@ -13015,6 +13014,24 @@ const handle = async (m, post) => {
   // a click far off, 30 m or more, and you sprint there: half as fast again as the walk, as Pandy's cordial is, easing back to the walk from 10 m out so you stop where you always
   // have (Ash, 28 December 2026: "Regarding auto walking. If I click far into the distance, plz auto sprint"). A mouse's only: he'd just asked for no changes on a phone
   const GO_FAR = 30, goDash = gd => 1 + 0.5 * bsClamp((gd - 3) / 7, 0, 1);
+  // Where a click on foot lands (Ash, 28 December 2026: "there is a bug with click to walk, it's not walking exactly where i click, feels like maybe is trying to drive like a car"). `ray`: from the eye, { x, y, z } and
+  // which way, a metre long, { dx, dy, dz }. `from`: where you're standing. Two answers, each with how far along the ray it is (t):
+  // - ground: the spot you can see and stand on (`stand`: the paving, decks and floors laid over the town's own ground as well), to the centimetre. It was the bare ground, up to 30 cm down under the paving, looked at every
+  //   40 cm or more: you went about a tenth too far, 1.3 m past a spot 11 m off and 6 m past one 37 m off.
+  // - wall: the house, shop, parked car or fence under the click, if there's one in front of that. Inverloch only: its houses aren't in the model's own solidAt, so a click on one went through it to the ground behind, and you
+  //   walked to its wall and slid along it. `grid` (T.invStatic) has their outlines, not how high they are. So anything 2.2 m or more across is a building, a car is 1.5 m tall, and whatever's thinner is a fence: clicked on if
+  //   the ray's within a metre of the ground there, and up to 1.7 m if there's no way past it 70 cm to either side. (Of the town centre's 279 wide ones, 271 are over 2.6 m tall. Three fences in four are over 1.1)
+  const goAcross = B => { if (B.across == null) { B.across = Infinity; for (const e of B.edges) { let a = Infinity, b = -Infinity; for (const p of B.edges) { const q = p.x * e.nx + p.z * e.nz; a = Math.min(a, q); b = Math.max(b, q); } B.across = Math.min(B.across, b - a); } } return B.across; };
+  const goSpot = (ray, from, { stand, bare = stand, solid = null, grid = null }) => { const { x: ex, y: ey, z: ez, dx, dy, dz } = ray, flat = Math.hypot(dx, dz), at = t => ({ x: ex + dx * t, z: ez + dz * t, t }), up = (t, of) => ey + dy * t - of(ex + dx * t, ez + dz * t);
+    let ground = null, was = 0, wall = null;
+    for (let t = 0.5; t < 260; t += Math.max(0.4, t * 0.02)) { if (solid?.(ex + dx * t, ez + dz * t) && up(t, bare) < 8) { ground = at(was); break; }  // (Moorooka's and Logan's buildings: just in front of it)
+      if (up(t, stand) <= 0) { let a = was, b = t; for (let i = 0; i < 8; i++) { const c = (a + b) / 2; if (up(c, stand) <= 0) b = c; else a = c; } ground = at(b); break; } was = t; }
+    // (from beside you, not from the eye: zoomed out, it's behind you, and so may a house be)
+    const t0 = flat > 0.02 ? Math.hypot(from.x - ex, from.z - ez) / flat : Infinity, t1 = ground ? ground.t : 120;
+    if (grid && t0 < t1) { const ux = dx / flat, uz = dz / flat, a = at(t0), b = at(t1), line = (side, low) => grid.trace(a.x - uz * side, a.z + ux * side, b.x - uz * side, b.z + ux * side, (B, s) => { const h = up(t0 + (t1 - t0) * s, bare); return B.car ? h < 1.5 : B.post || B.tree ? false : h < (goAcross(B) >= 2.2 ? 8 : low); });
+      let q = line(0, 1); if (!q) { q = line(0, 1.7); if (q && !(line(0.7, 1.7) && line(-0.7, 1.7))) q = null; }
+      if (q) { const t = t0 + (t1 - t0) * q.t; wall = { ...at(Math.max(t0, t - 0.45 / flat)), t }; } }
+    return { ground, wall }; };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -27327,6 +27344,7 @@ const handle = async (m, post) => {
   const INV_NEW = [
     ["Escape Artist: easy, medium or hard bots", "On the card that starts a game, each bot has Easy, Medium and Hard. Hard is how they've been. Medium is 5% slower and dodges 3 times in 10, easy is 10% slower and dodges once in 10. A slowed bot used to get it all back by falling behind on points: only hard ones catch up now", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: a quicker getaway", "When you take over as the escape artist you're two and a half times as quick for 6 seconds. It was twice as quick for 8. You're still gold for the first 5, so nobody can catch you. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
+    ["Click to walk goes where you click", "Click or tap somewhere and that's where you end up now, within 15 cm. It worked out where you'd clicked on the bare ground under the paving, so you went too far: 1.3 m past a spot 11 m off, 6 m past one 37 m off. Click on a house, a parked car or a fence and you walk up to it: before, you were sent to the ground behind it, and slid along the wall trying to get there", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: restart it", "Only for whoever started the game: the round arrow under the × on the card at the top. Press it twice and everyone's in a new one, points back to 0. Press Go to, then Escape Artist, to start one", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: join one that's on", "Come into town while a game's going and it asks if you want to join it, with how long is left. Say Not now and there's a pink Join Escape Artist button at the top till it's over", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: who's been asked", "The card that starts a game lists everyone else in town: asked and no answer yet, said no, has games switched off, or flying and driving and so asked once they let go. If somebody's hands are full, a line at the top tells them a game's waiting. During a game, whoever started it hears if someone says no", -221.2, -649.4, -0.13, -0.05],
@@ -28086,6 +28104,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Click to walk goes where you click", "Click or tap somewhere and that's where you end up now, within 15 cm. It worked out where you'd clicked on the bare ground under the paving, so you went too far: 1.3 m past a spot 11 m off, 6 m past one 37 m off", 5754.2, -13194.7, 0.292, -0.05],
     ["The view doesn't jump with the mouse", "On a computer, the view could swing right round by itself while you looked about, worst after walking with W, A, S, D or closing a card. It asked Windows for the mouse in the way that does that. It always asks the steady way now, and in a browser that can't, a jump out of nowhere isn't counted", 5754.2, -13194.7, 0.292, -0.05],
     ["Click a player and you just walk", "Clicking on somebody used to bring up Join them, or Come to me. Now that's only for their name, or their arrow at the edge of the screen", 5754.2, -13194.7, 0.292, -0.05],
     ["The town moves, whatever your computer's set to", "If your computer asks for less motion (on Windows, Animation effects switched off), a flood was just there all at once. It rises now, as it does for everyone else: Layers, then Flood", 5754.2, -13194.7, 0.292, -0.05],
@@ -28206,6 +28225,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click to walk goes where you click", "Click or tap somewhere and that's where you end up now, within 15 cm. It worked out where you'd clicked on the bare ground under the paving, so you went too far: 1.3 m past a spot 11 m off, 6 m past one 37 m off", -168.7, -278.9, 0.265, -0.05],
     ["The view doesn't jump with the mouse", "On a computer, the view could swing right round by itself while you looked about, worst after walking with W, A, S, D or closing a card. It asked Windows for the mouse in the way that does that. It always asks the steady way now, and in a browser that can't, a jump out of nowhere isn't counted", -168.7, -278.9, 0.265, -0.05],
     ["Click a player and you just walk", "Clicking on somebody used to bring up Join them, or Come to me. Now that's only for their name, or their arrow at the edge of the screen", -168.7, -278.9, 0.265, -0.05],
     ["The town moves, whatever your computer's set to", "If your computer asks for less motion (on Windows, Animation effects switched off), nobody was out walking here and the water stood still. They're all out and about now, as they are for everyone else", -168.7, -278.9, 0.265, -0.05],
@@ -45793,6 +45813,32 @@ const handle = async (m, post) => {
       const hit = {};
       return contact(x,z,h,hl,hw,hit) > 0 ? hit.shape : null;
     };
+    // The first thing a straight line meets on its way from a to b: { t, shape }, t how far along (0 to 1), or null. `meets(shape, t)` has the say on each. Whatever it starts inside of doesn't count, nor do the
+    // small things you walk through. For a click on foot (goSpot)
+    function trace(ax,az,bx,bz,meets) {
+      const dx = bx-ax, dz = bz-az, parts = Math.max(1, Math.ceil(Math.hypot(dx,dz)/16)), id = ++stamp;
+      let best = null;
+      for (let i = 0; i < parts && !(best && best.t < i/parts); i++) {
+        const x0 = ax+dx*i/parts, z0 = az+dz*i/parts, x1 = ax+dx*(i+1)/parts, z1 = az+dz*(i+1)/parts;
+        eachCell(Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1),k => {
+          for (const B of cells.get(k) || []) {
+            if (B.stamp === id || B.hidden || soft(B,0)) continue;
+            B.stamp = id;
+            let first = Infinity, crossings = 0;
+            for (const e of B.edges) {
+              const q = dx*e.dz - dz*e.dx;
+              if (Math.abs(q) < 1e-9) continue;
+              const ox = e.x-ax, oz = e.z-az, t = (ox*e.dz - oz*e.dx)/q, u = (ox*dz - oz*dx)/q;
+              if (u < 0 || u >= 1 || t < 0) continue;
+              crossings++; first = Math.min(first,t);
+            }
+            if (crossings % 2 || first > 1 || (best && best.t <= first) || !meets(B,first)) continue;
+            best = { t: first, shape: B };
+          }
+        });
+      }
+      return best;
+    }
     // A box translating alongside a wall can stay exactly tangent for many frames.
     // Sweep the box against the individual boundary segments, including concave corners.
     function straightDrive(x,z,h,dx,dz,hl,hw,hit) {
@@ -45978,7 +46024,7 @@ const handle = async (m, post) => {
     // A quality swap reconstructs the renderer (including the cars in their original bays).
     const restoreCars = model => { for (const pose of moved.values()) model.driveCar?.(...pose); };
     // (remove: a shape taken away again, such as the Glade's stand-in picnic shelter once the Soundshell goes in)
-    return { remove: removeShape, polygon, box, worldBox, post, plant, depth, taken, obstacle, ease, brushes, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
+    return { remove: removeShape, polygon, box, worldBox, post, plant, depth, taken, obstacle, ease, brushes, slide, canDrive, trace, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
   }
 
   // Native wall rings are already in model metres. Register individual masses so open
