@@ -13460,7 +13460,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=10c70a59", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=64", assets: TOWN3D, place: "inv", pre: ["town.json?v=10c70a59", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13773,7 +13773,7 @@ const handle = async (m, post) => {
       preset: !fresh && [...invGraphicsPresets, "ultra-standard", "ultra"].includes(saved?.preset) ? saved.preset : "auto",
       frameTarget: saved?.frameTarget === 30 ? 30 : 60,
     };
-    // (a phone can't have Ultra with high quality shadows, whose shadows alone are 128 MB: one that was on Ultra is on Ultra standard now. Ash, 25 December 2026)
+    // (a phone can't have Ultra with high quality shadows, whose shadows alone were 128 MB (32 now): one that was on Ultra is on Ultra standard now. Ash, 25 December 2026)
     const moved = g.preset === "ultra" && matchMedia("(pointer: coarse)").matches; if (moved) g.preset = "ultra-standard";
     if (fresh || moved) try { localStorage.setItem(invGraphicsKey, JSON.stringify(g)); } catch {}
     return g;
@@ -13996,7 +13996,9 @@ const handle = async (m, post) => {
     const graphics = cfg.place === "inv" ? invGraphics : null;
     // Two Ultras (Ash, 25 December 2026: "I want a new graphics setting. Ultra with high quality shadows. This should be what it is today ... A mobile should not be
     // able to select this. Then create ultra standard. On ultra standard, I want the shadows to use the lighter shadows from medium/high"). To the model both are its
-    // "ultra": Ultra standard only has a smaller picture for the sun's shadows, High's on a computer (32 MB, not 128) and Medium's on a phone (8 MB): anUltraShadow
+    // "ultra": Ultra standard only has a smaller picture for the sun's shadows, Medium's (8 MB): anUltraShadow
+    // (On a computer every level went down one on 28 December 2026: "i want to dial down even high quality shadows". Ultra with high quality shadows has 2048 points across, 32 MB, where it had 4096 and
+    // 128, and the small things throw none in it either. High, which is where Auto goes, and Ultra standard have Medium's: 1024, over 110 m round you. A phone's are as they were)
     const presets = lib.qualityPresets ? ["auto", ...lib.qualityPresets].flatMap(p => p !== "ultra" ? [p] : touch ? ["ultra-standard"] : ["ultra-standard", "ultra"]) : invGraphicsPresets;
     const initialPreset = graphics ? (presets.includes(graphics.preset) ? graphics.preset : "auto") : LV.includes(seen.lock) ? seen.lock : "auto";
     let lock = initialPreset === "ultra-standard" ? "ultra" : initialPreset !== "auto" ? initialPreset : null;
@@ -14087,9 +14089,8 @@ const handle = async (m, post) => {
       // 0.3 m of a street's pavement, not 0.7, so they still stand there. Ash, 13 December 2026: "Move power poles out of footpaths".
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
-      globalThis.anUltraShadow = initialPreset === "ultra-standard" ? touch ? 1024 : 2048 : 0;  // (tools/town/shadows.py)
-      globalThis.anHighShadow = light() ? 1024 : 0;  // (and Moorooka's High standard)
-      globalThis.anFineShadow = lock === "ultra" && !globalThis.anUltraShadow;  // (Ultra with high quality shadows: the small things throw theirs too. apply_cast in tools/lidar/model_lidar.py)
+      globalThis.anUltraShadow = lock !== "ultra" ? 0 : initialPreset === "ultra-standard" ? 1024 : 2048;  // (tools/town/shadows.py)
+      globalThis.anHighShadow = light() || graphics && !touch ? 1024 : 0;  // (Moorooka's High standard, and Inverloch's High on a computer)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
         ...(graphics ? { onThunder: strength => { if (mm === cur && T.on && !T.dead && !document.hidden) T.snd?.thunder(strength); } } : {}),
@@ -21102,7 +21103,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=19", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=100", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=101", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27266,6 +27267,11 @@ const handle = async (m, post) => {
     ["Escape Artist: if it crashes, you're put back in", "The game's kept as you play. If the town restarts, the tab crashes or the page reloads, you're back in the same game with the same points. And a computer no longer builds the town a second time in the middle of one, which is the likeliest cause of the crash on your PC", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: fences, trees and grass", "Small fences, seats, bins and bollards don't stop a car in a game now: you go straight through. Off the road you're 10% slower. Stuck? Unstick shows after a second, and does itself a second later", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: V to roll, and no names in the way", "V rolls on a keyboard (2 still does). Street and place names are hidden till the game's over. If you're behind on points you're quicker than before: 4% for each point, up to 40%. The bots are 2% slower", -220.5, -651.36, 0.345, -0.08],
+    ["Lighter shadows on a computer", "Every level's gone down one: Auto, High and Ultra standard have Medium's shadows now, and Ultra with high quality shadows has a quarter of the points it had. Edges are a little softer, and shadows stop about 95 m ahead of you, not 130. A phone's are as they were. Settings > Graphics > Detail preset says which you're on", -160, -338, -1.13, -.06],
+    ["Rainbow Park's path goes round the old cypress", "From Rod's photos: the concrete swings round the foot of a huge fluted cypress, with one that splits in three and a tall straight one behind it. There's a pebbly path to the playground with a seat, two hoops for bikes, and a bed of bark with boulders and a brick edge. It was two straight paths and three rocks on a lawn.", -105.9, -179.4, 3.03, -0.08],
+    ["The gravel track down to the car park, and its gate", "Dark gravel for the mowers, from the path down past the cypress that's nearly four metres across at its foot, with the gate, the timber posts and a sign each side. The tables and the barbecue have moved up to 8 m, to where they are in the photos. It was all grass.", -119, -140.7, 0.919, -0.03],
+    ["The gravel comes right up to the Soundshell's ramp", "On the line it has on the aerial, narrowing past the green mat. It ran in under the roof, and people walked through the ramp's rails: they stop at its foot now.", -3, -187.5, -2.27, -0.05],
+    ["The information shelter's gravel floor", "Sandy gravel inside a thin edge of old timber, as it is there (it was a concrete slab). The shared path past it is grey concrete, with its sign beside it instead of on it.", -112.6, -139.6, -2.113, -0.12],
     ["The new video on the green sign", "Tap the green sign, then Watch the video. It's the new one from 28 December: two minutes, filmed in the town as it is now, with longer shots, bigger labels, and Emma and Stuart telling it.", -97.6, -353.2, -0.074, 0.02],
     ["The roundabout on Ullathornes Road", "From Rod's photos: the brick ring with its garden, the arrow boards and Headland Way's name on a pole, concrete islands you can wait on, and the long ones down the middle of Headland Way. Cars keep to a lane each side of them now. Across the road it's bush, with the row of bollards and a gravel drive through it, where the town had nine made-up houses. Which bush stands where is a guess.", -1886.5, -583.6, -2.42, -0.05],
     ["The brown-brick townhouses across The Esplanade", "Four along the street behind their paling fence, with the balconies, the brown tiles and the brick end walls standing up past the roofs, from Rod's photos off The Glade's lawn. Behind them, off the aerial, are five more, a pool and a carport. It was one navy box.", 46, -222.2, 0, 0.08],
@@ -27567,7 +27573,7 @@ const handle = async (m, post) => {
     ["Nobody's buried by the oval", "The people watching the footy in front of the Sand Bar stand on the grass bank. They were in it up to their chests", -284, -507, 2.2, .02],
     ["FoodWorks' crossings stay whole", "The white stripes in the car park, and the ones by the doors, are painted on the asphalt itself. From a few metres off, on Ultra on a phone, the asphalt came up through them", -121.9, -407.6, .12, -.12],
     ["Noticeboard: come closer to post", "The Noticeboard button shows within 3.5 m of the board. It was 7", -156.3, -370.15, -1.717, -.02],
-    ["Two Ultras: standard, and high quality shadows", "Settings > Graphics > Detail preset. Ultra standard is Ultra with the lighter shadows, and it's what a phone gets: a phone that was on Ultra has moved to it. On a computer, Ultra with high quality shadows is the Ultra you had", -160, -338, -1.13, -.06],
+    ["Two Ultras: standard, and high quality shadows", "Settings > Graphics > Detail preset. Ultra standard is Ultra with the lighter shadows, and it's what a phone gets: a phone that was on Ultra has moved to it. Ultra with high quality shadows is for computers only", -160, -338, -1.13, -.06],
     ["The skate park's letters, clear of the fence", "Reilly Street: INVERLOCH SKATE PARK stands on the street side of its fence, so the black posts only show in the gaps between the letters. They stood in front of them", -159.3, -431.3, 0.64, 0.03],
     ["The netball courts, level, from Rod's photos", "Recreation reserve: both courts are dead level, with 3.7 m between them and pale worn paint round them. They ran 1.3 m downhill and stood too close together", -198.4, -504.0, -2.271, -0.06],
     ["The courts' raised seats", "On the oval side: a ramp up to a long blue step with four white seats along it. Walk up", -203.6, -504.2, -1.329, -0.04],
@@ -36174,10 +36180,11 @@ const handle = async (m, post) => {
     // Explore metres measured east/south from the town.json origin. These runs follow the
     // native pavements. Add surface detail within their widths and leave the original joins.
     const concrete = [
-      [2.42, 0.15, [-133.2,-126, -120.92,-134.4, -104.82,-148.37, -106.33,-176.26, -92.17,-189.23, -70.95,-199.37,
-        -67.99,-200.17, -59.45,-203.12, -9.75,-223.56, -1.47,-223.85, 4.33,-224.61, 14.18,-223.82,
+      // (not through Rainbow Park and past the shelter, or along The Esplanade beside it: those paths are inverloch-rainbow-south.mjs's and inverloch-bbq-shed.mjs's, with joints of their own)
+      [2.42, 0.15, [-76.2,-196.86, -70.95,-199.37, -67.99,-200.17, -59.45,-203.12, -9.75,-223.56, -1.47,-223.85, 4.33,-224.61, 14.18,-223.82,
         32.19,-229.8, 40.04,-227.73, 61.58,-213.58, 84,-199.14, 99.97,-193.17, 114.09,-191.21]],
-      [1.64, 0.13, [-145.85,-176.67, -121.8,-212.95, -116.89,-227.37, -109.48,-238.21, -99.72,-252.48]],
+      [1.64, 0.13, [-145.85,-176.67, -143.1,-180.8]],
+      [1.64, 0.13, [-110.9,-236.1, -109.48,-238.21, -99.72,-252.48]],
       [1.64, 0.13, [-6.41,-240.9, -1.6,-232.12, -1.47,-223.85]],
       [1.64, 0.13, [-172.94,-175.27, -145.03,-214.79]],
       [1.64, 0.13, [-136.8,-227.8, -125.07,-244.12]],
@@ -69759,7 +69766,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=feed098f").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=80d91a38").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
@@ -80474,7 +80481,7 @@ float anNoise(vec2 p) {
         const MB = car.moto ? T.motoKit.KINDS[car.moto] : null;  // (a motorbike: how it goes)
         // (Escape Artist: 10% slower off the road. Ash, 28 December 2026: "If not on a road on escape artist drive 10% slower". Looked at seven times a second, and it comes and goes over a third of a second)
         if (C.tagRoad) { const n = performance.now(); if (n > (C.roadAt || 0)) { C.roadAt = n + 150; C.roadK = car.boat || car.lift > 0.5 || C.tagRoad(car.x, car.z) ? 1 : 0.9; } C.landK = (C.landK || 1) + ((C.roadK || 1) - (C.landK || 1)) * Math.min(1, dt * 6); } else C.landK = 1;
-        const K = C.landK * (car.gold ? GOLD : car.bus ? 0.7 : MB ? MB.go : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.fire ? 1.3 : car.striped ? 1.2 : car.own?.cop ? 1 /* (Escape Artist's: no quicker than the car it turns into) */ : (car.boat && car.U?.wet?.go) || car.U?.go || 1) * (C.spdK || 1) * (C.tagPull || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1) * (pm ? (pm.gold ? POSSUM_GO_GOLD : POSSUM_GO) : 1) * (car.ses && sesJob ? sesJob.legs[sesJob.i]?.tow || 1 : 1) /* (an SES job's tow: sesTick) */, tagV = (C.tagTop || 1) / (C.tagPull || 1), vTop = R.carTop / 3.6 * tagV, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K * tagV, SHAPE = car.bus ? BUS : car.ses || car.fire ? TRUCK : MB ? MOTO : car.pts || CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
+        const K = (car.gold ? GOLD : car.bus ? 0.7 : MB ? MB.go : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.fire ? 1.3 : car.striped ? 1.2 : car.own?.cop ? 1 /* (Escape Artist's: no quicker than the car it turns into) */ : (car.boat && car.U?.wet?.go) || car.U?.go || 1) * (C.spdK || 1) * (C.landK || 1) * (C.tagPull || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1) * (pm ? (pm.gold ? POSSUM_GO_GOLD : POSSUM_GO) : 1) * (car.ses && sesJob ? sesJob.legs[sesJob.i]?.tow || 1 : 1) /* (an SES job's tow: sesTick) */, tagV = (C.tagTop || 1) / (C.tagPull || 1), vTop = R.carTop / 3.6 * tagV, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K * tagV, SHAPE = car.bus ? BUS : car.ses || car.fire ? TRUCK : MB ? MOTO : car.pts || CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
         if (C.starTil > performance.now() && Math.random() < dt * 18) fxSpray(car, true);  // a golden star: sparkling
         // a passenger's power-up: 2 km/h more, and half a boost's worth on top, for 3 seconds (Ash, 16 November 2026)
         const tk = car.teamK || 1, vteam = vTop * K + tk * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (vboost - vTop * K)), vmax = teamOn ? vteam : vTop * K;

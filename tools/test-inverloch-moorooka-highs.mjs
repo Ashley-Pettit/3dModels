@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html"), between = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); };
 const LV = ["low", "medium", "high"], NAMES = { low: "Low", medium: "Medium", high: "High" }, code = between("    const twoHighs = ", "    const manual = !!lock;");
 const town = (place, touch, lock = null, std) => new Function("cfg", "touch", "lock", "seen", "LV", "NAMES", code + "return { light, nameOf, choices, set: v => { lock = v; } };")({ place }, touch, lock, { std }, LV, NAMES);
-const shadow = (place, touch, lock, std, q) => { const T = town(place, touch, lock, std); return new Function("q", "light", between("      globalThis.anHighShadow = ", ";").replace("globalThis.anHighShadow =", "return ") + ";")(q, T.light); };
+const shadow = (place, touch, lock, std, q) => { const T = town(place, touch, lock, std); return new Function("q", "light", "graphics", "touch", between("      globalThis.anHighShadow = ", ";").replace("globalThis.anHighShadow =", "return ") + ";")(q, T.light, place === "inv" ? {} : null, touch); };
 
 test("the list: both Highs on a computer, only High standard on a phone, and Logan's as it was", () => {
   assert.deepEqual(town("moo", false).choices.map(c => c[1]), ["Auto", "Low", "Medium", "High standard", "High with high quality shadows"]); assert.deepEqual(town("moo", true).choices.map(c => c[0]), ["auto", "low", "medium", "high-standard"]);
@@ -15,6 +15,7 @@ test("the list: both Highs on a computer, only High standard on a phone, and Log
 
 test("a phone fixed on High has the lighter shadows, whatever it had saved; a computer has what was picked, and Auto's High is as it was", () => {
   assert.deepEqual([shadow("moo", true, "high"), shadow("moo", true, "high", true), shadow("moo", false, "high", true), shadow("moo", false, "high"), shadow("moo", false, null, true), shadow("logan", true, "high", true)], [1024, 1024, 1024, 0, 0, 0]);
+  assert.deepEqual([shadow("inv", false, "high"), shadow("inv", false, null), shadow("inv", true, "high")], [1024, 1024, 0], "Inverloch's High on a computer has Medium's shadows, Auto's too (28 December 2026); a phone's is as it was");
   assert.deepEqual([town("moo", false, "high", true).nameOf("high"), town("moo", false, "high").nameOf("high"), town("moo", false).nameOf("high"), town("moo", false, "high", true).nameOf("medium")], ["High standard", "High with high quality shadows", "High", "Medium"]); });
 
 test("the model makes its shadows the size it's told, on High only, and draws them over Medium's shorter reach", () => { const M = read("town3d/moorooka/moorooka-model.js"), i = M.indexOf('n=e==="high"&&globalThis.anHighShadow'), line = M.slice(i, M.indexOf(";", i)); assert.ok(i > 0, "run python3 tools/town/shadows.py");

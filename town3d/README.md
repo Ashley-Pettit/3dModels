@@ -5340,8 +5340,22 @@ standard. On ultra standard, I want the shadows to use the lighter shadows from 
 (2048 over 180 m, 32 MB), for computers only, and *High standard* has Medium's shadows (1024 over 110 m, 8 MB). Both are the model's `high` (`anHighShadow`), and `T.pair.lock` is `"high"` for both; `T.pair.chosen` says which, and it's kept
 as `std` in `an3d-moo`. A phone fixed on High is on High standard. Auto on a computer keeps High as it was. From one to the other nothing's built again (`sunSize`). Tests: `tools/test-inverloch-moorooka-highs.mjs`.
 
-Ultra with high quality shadows is as it was. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
+Ultra with high quality shadows was as it had been. At Medium a point is 10.7 cm, where it was 8.8, so an edge looks about the same; shadows end about 95 m ahead of you, not 130. Set when the level is, never in the
 middle of a game.
+
+**Inverloch on a computer, down one more** (28 December 2026). Ash: "one potential issue is pc's seem to load on high quality shadows", then "i want to dial down even high quality shadows". A computer on Auto goes to High, so that's where
+most of them were. Averaged over 12 views in the shops at 1280 x 720:
+
+| On a computer | before | now |
+|---|---|---|
+| High (Auto's), Ultra standard | 2048 points over 180 m, 32 MB; 155 pieces and 495,000 triangles drawn for shadows | 1024 over 110 m (Medium's), 8 MB; 112 and 428,000 |
+| Ultra with high quality shadows | 4096 over 180 m, 128 MB, small things too; 167 and 686,000 | 2048 over 180 m, 32 MB, no small things; 154 and 509,000 |
+
+The sizes come from the page (`anHighShadow`, `anUltraShadow`), and `anFineShadow` isn't set by anything now. **A phone's are as they were**, High's 2048 included.
+
+**Shadows weren't what made it lag, though.** On Ash's own PC (an RTX 2060, 1920 x 898) the shadows' picture took 0.3 ms of a frame at High and 0.8 at Ultra with high quality shadows. The town itself takes about 8.7 ms at every level from Medium up,
+and the page's own code 12 ms of the 16.7 there are at 60 a second. What he'd notice is the start: on Auto the town's on screen at 29.7 s, then stops for 4.8 to 5.3 s and again for 1 to 1.6 while High is built beside Low, on every visit, as the build
+takes 7 s and only one under 5 opens straight on High (`direct`, in `townModelPair`). Fixed on High it's in at 23.4 s and doesn't stop. The loading screen gives up waiting for it at 8 s (`LOAD_MAX`). Not changed here.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
@@ -5406,7 +5420,7 @@ Ash asked what's heavy in Inverloch, then "Do 1 3 4", 1 being "Stop small hand-b
 - **`apply_cast`** in `tools/lidar/model_lidar.py` (model `?v=47`): in each block, a run of joined up triangles under 70 cm across, a bar under about 10 cm wide (a flat strip under 20) and whatever lies within 40 cm of the bare ground
   (paving, paths, kerbs) go to the end, once, as it's made. The sun's pass stops short of them (`drawRange`, in `onBeforeShadow`). A point of the shadows' picture is 10.7 cm at Medium, so they left specks at most.
 - No more pieces to draw, no more memory, no new shader, and nothing happens mid-game. The things themselves look the same.
-- **Left alone:** anything with an `onMesh`, and *Ultra with high quality shadows* (`anFineShadow`).
+- **Left alone:** anything with an `onMesh`, and, until 28 December 2026, *Ultra with high quality shadows* (`anFineShadow`).
 
 | Medium, phone size, average of 9 views in the shops | before | now |
 |---|---|---|
@@ -9488,3 +9502,23 @@ Rod took eight photos there on 28 December ("Update the model using the attached
 **Left out:** the phone number on the light pole, small print on the signs and lids, and everybody's cars.
 **Not done yet:** the curved island at the Oceanic Drive end of Headland Way, which is only on the aerial (the street there is still one line, so cars would go over it). The made-up houses along the street north of the bush, where the aerial has
 more bush.
+
+## Inverloch: Rainbow Park's south end, the gravel to The Glade and the shared path (28 December 2026)
+
+From 15 of Rod's photos of 27 December, off his own walk through it. The town had the map's two straight paths with a corner in them, two made-up cypresses, three rocks and a lawn.
+
+- **`inverloch-rainbow-south.mjs`** (`rainbowSouth` on Rod's list, last, so nothing after it moves): the concrete path round the foot of the fluted cypress and on past the information shelter, the pebbly path to the
+  playground, the gravel to The Glade, the way off it to the timber stairs, the narrow sandy one along the bush, the dark track down to the car park with its gate, posts and signs, four old cypresses' trunks, the bed of bark
+  with its boulders and brick edge, the two hoops and the two seats.
+- **How it was measured:** 25 things in 12 photos were solved together, with where he stood for each, to about 10 pixels in 1,600. The shelter's roof, which is on the aerial, says where the lot sits. The edges of the paths come from
+  the same photos put down on the land, and the shared path's off the aerial, where you can see it past the trees.
+- **The map's paths come up** (`clearings` with `roads`), and `townGlade`'s joints (`concrete`, in `app.html`) no longer run through the park. People walk the real ones (`ROUND_IT` in `tools/walkers/own_paths.py`).
+- **Moved in `inverloch-rainbow-park.mjs`:** the barbecue, the tap, the three tables and one lot of bins, by up to 8 m. Its made-up cypresses, scrub and rocks are out. It draws on the places' one run of random numbers, so
+  its last line burns what those used: nothing later moves.
+- **The gravel's end at the Soundshell** ran under its roof and through the ramp. It's off the aerial now, and stops at the ramp's foot.
+- **The information shelter:** a sandy gravel floor inside a timber edge, where it had a slab, and the shared path's sign half a metre over, beside the path and not on it.
+
+About 9,300 triangles, 6,800 on a phone. Test: `tools/test-inverloch-rainbow-south.mjs`.
+
+**Guesses:** which way the limbs go round the back, how high the tallest trees are (the photos cut them off), the trees at the back of the bed (the aerial alone), and what the two signs at the car park say, which Rod only had
+side on. **Left out:** the grass's dry patches but for a few by the track, and the leaf litter.
