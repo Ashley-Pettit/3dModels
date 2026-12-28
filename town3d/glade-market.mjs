@@ -1,8 +1,7 @@
 import { gladeWorld, planar, shelterWalk, stone as stoneShelter } from "./glade-soundshell.mjs";
 import { marketSites, siteDepth } from "./glade-market-data.mjs";
-import * as lions from "./inverloch-lions-stall.mjs?v=4";  // (site 43 is their own, from Rod's photos)
-import * as beside from "./inverloch-market-stalls.mjs?v=2";  // (and so are the fruit, coffee and bread stalls beside it, on sites 1 to 3 and 44)
-import { installIan } from "./inverloch-ian.mjs?v=3";  // (Ian, of the Lions, on his rounds)
+import * as lions from "./inverloch-lions-stall.mjs?v=5";  // (site 43 is their own, from Rod's photos)
+import { installIan } from "./inverloch-ian.mjs?v=4";  // (Ian, of the Lions, on his rounds)
 
 const MATRIX = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const CANOPIES = [0xe9e4d4, 0xf1ede2, 0x3a5973, 0x597d79, 0x81905e, 0xb56552, 0x9c829d, 0xbaa370];
@@ -208,11 +207,9 @@ function makeStalls(THREE, model, stalls) {
 
 export function createGladeMarket(THREE, collision, route, { small = false } = {}) {
   const stalls = chooseSites(collision, route);
-  const occupied = stalls.filter(stall => stall.occupied), up = id => occupied.some(stall => stall.id === id), theirs = up(lions.SITE), next = beside.SITES.every(up);
-  // the sites with a stall from Rod's photos on them, and the ones with a made-up one
-  const own = [...(theirs ? [lions.SITE] : []), ...(next ? beside.SITES : [])], plain = occupied.filter(stall => !own.includes(stall.id));
-  // (you can walk in under theirs: what stops you there is the trailer, the tables, the posts, the bins, the truck, the van and whoever's standing about)
-  const inside = [...(theirs ? lions.SOLID.map(([a, b, width, depth]) => [...lions.at(a, b), -lions.TURN, width, depth]) : []), ...(next ? beside.SOLID.map(([at, a, b, width, depth]) => [...at(a, b), -at.turn, width, depth]) : [])];
+  const occupied = stalls.filter(stall => stall.occupied), theirs = occupied.some(stall => stall.id === lions.SITE), plain = occupied.filter(stall => stall.id !== lions.SITE);
+  // (you can walk in under the Lions': what stops you there is the trailer, the tables, the posts, the bins and whoever's standing about)
+  const inside = theirs ? lions.SOLID.map(([a, b, width, depth]) => [...lions.at(a, b), -lions.TURN, width, depth]) : [];
   const solid = [...plain.map(({ x, z, yaw, width, depth }) => [x, z, yaw, width + ROOF_OVERHANG * 2, depth + ROOF_OVERHANG * 2]), ...inside];
   const blockers = solid.map(q => { const shape = collision.worldBox(...q); shape.hidden = true; return shape; });
   const standing = [...plain, ...inside.map(([x, z, yaw, width, depth]) => ({ x, z, yaw, width: width - ROOF_OVERHANG * 2, depth: depth - ROOF_OVERHANG * 2 }))];
@@ -240,12 +237,10 @@ export function createGladeMarket(THREE, collision, route, { small = false } = {
 
   function show(model) {
     if (models.get(model)) return;
-    // (one that can't be made has the made-up stall put up on its site instead)
-    const make = (what, build) => { try { return build((x, z) => model.groundAt(x, z)); } catch (error) { console.warn(`Inverloch: ${what} could not be made`, error); return null; } };
-    const own = theirs ? make("the Lions' stall", ground => lions.lionsStall(THREE, ground, { small })) : null, others = next ? make("the stalls beside the Lions'", ground => beside.marketStalls(THREE, ground, { small })) : null;
-    const rest = occupied.filter(({ id }) => !(own && id === lions.SITE) && !(others && beside.SITES.includes(id)));
+    let own = null;  // (if theirs can't be made, a made-up one goes up on its site instead)
+    if (theirs) try { own = lions.lionsStall(THREE, (x, z) => model.groundAt(x, z), { small }); } catch (error) { console.warn("Inverloch: the Lions' stall could not be made", error); }
     let ian = null; if (own) try { ian = installIan(THREE, model, { small }); } catch (error) { console.warn("Inverloch: Ian could not be added to the market", error); }
-    models.set(model, { ian, still: model.addParts([makeStalls(THREE, model, rest), ...(own?.parts || []), ...(others?.parts || [])]), arms: own ? model.addParts(own.arms) : null, own });
+    models.set(model, { ian, still: model.addParts([makeStalls(THREE, model, own ? plain : occupied), ...(own?.parts || [])]), arms: own ? model.addParts(own.arms) : null, own });
   }
   // the volunteers' arms: asked every frame, moved 30 times a second, and only with you within 60 m. The one out the front waves when you come up
   let moved = 0, hello = 0;
