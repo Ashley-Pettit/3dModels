@@ -159,4 +159,16 @@ assert.ok(busStop.depth(-207,-346,busH,5.55,1.27)>0);
 assert.equal(busStop.depth(busX,busZ,busH,5.55,1.27),0);
 for (const step of [-2.5,2.5]) assert.ok(busStop.canDrive(busX,busZ,busH,
   busX+step*Math.sin(busH),busZ+step*Math.cos(busH),busH,5.55,1.27));
+
+// While a game of Escape Artist's on (ease), a car goes through a fence, a seat and a bollard, but not a wall, a parked car, or a thin wall of somewhere it's told about. On foot they all stop you.
+const paddock = makeIndex(), fence = paddock.worldBox(0,10,0,12,.1), seat = paddock.worldBox(30,10,0,1.6,.6), house = paddock.worldBox(60,10,0,8,6), indoors = paddock.worldBox(90,10,0,5,.16);
+paddock.post(120,10,.17,(x,z) => [x,z]); paddock.post(150,10,.4,(x,z) => [x,z]);
+const across = x => paddock.canDrive(x,4,0,x,16,0,2.25,.95), spots = [0,30,60,90,120,150];
+assert.deepEqual(spots.map(across), [false,false,false,false,false,false]); assert.equal(paddock.brushes(0,10,0,2.25,.95),false);
+paddock.ease([[90,10,3]]);
+assert.deepEqual(spots.map(across), [true,true,false,false,true,false]);
+assert.ok(paddock.brushes(0,10,0,2.25,.95)); assert.ok(!paddock.brushes(0,2,0,2.25,.95)); assert.ok(!paddock.brushes(60,10,0,2.25,.95));
+for (const x of spots) assert.ok(paddock.depth(x,10,0,0,.35) > 0, `on foot at ${x}`);
+paddock.ease(null); assert.deepEqual(spots.map(across), [false,false,false,false,false,false]);
+void [fence,seat,house,indoors];
 console.log('A\'Beckett static collision fixtures passed');

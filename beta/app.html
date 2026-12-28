@@ -33660,9 +33660,26 @@ const handle = async (m, post) => {
       if (r <= THIN) return;
       polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
     }
+    // While a game of Escape Artist's on, small fences and the like don't stop anything on wheels (Ash, 28 December 2026: "Make it so small fences and such I can drive
+    // through"): up to 20 cm thick however long, a seat, a bin or a table, and a bollard. Not another car, and not a thin wall of somewhere with a roof on it, which are the
+    // ones in the circles it's given ([x, z, radius], metres). On foot they stop you as ever. ease(null): back to how it was
+    let homes = null;
+    const slight = B => {
+      if (B.edges.length === 12) return B.x1-B.x0 < .36;
+      let wide = Infinity, long = 0;
+      for (const e of B.edges) {
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (const p of B.edges) { const a = p.x*e.nx + p.z*e.nz, b = p.x*e.nz - p.z*e.nx; a0 = Math.min(a0,a); a1 = Math.max(a1,a); b0 = Math.min(b0,b); b1 = Math.max(b1,b); }
+        if (a1-a0 < wide) { wide = a1-a0; long = b1-b0; }
+      }
+      return wide <= .205 || (wide <= 1.1 && long <= 2.2);
+    };
+    const easy = B => B.easy ??= !B.car && slight(B) && !homes.some(([x,z,r]) => Math.hypot((B.x0+B.x1)/2-x, (B.z0+B.z1)/2-z) < r);
+    const ease = list => { homes = list || null; };
     // For circles use signed distance to the real boundary (including concave recesses). For a
     // rectangle, test every boundary segment against both body axes and the segment normal.
-    function contact(x,z,h,hl,hw,normal,ignore) {
+    // (brush: only what's being driven through)
+    function contact(x,z,h,hl,hw,normal,ignore,brush = false) {
       if (!nearby(x,z,hl+hw)) return 0;
       const c = Math.cos(h), s = Math.sin(h), ex = hl ? Math.abs(c)*hw + Math.abs(s)*hl : hw, ez = hl ? Math.abs(s)*hw + Math.abs(c)*hl : hw;
       let deepest = 0;
@@ -33671,7 +33688,7 @@ const handle = async (m, post) => {
         const bucket = cells.get(k);
         if (!bucket) return;
         for (const B of bucket) {
-          if (B.stamp === id || B.hidden || (hl > 0 && B.walkClearance) || B === ignore || x+ex < B.x0 || x-ex > B.x1 || z+ez < B.z0 || z-ez > B.z1) continue;
+          if (B.stamp === id || B.hidden || (hl > 0 && B.walkClearance) || B === ignore || x+ex < B.x0 || x-ex > B.x1 || z+ez < B.z0 || z-ez > B.z1 || (homes && hl > 0 && easy(B) !== brush)) continue;
           B.stamp = id;
           let inside = false, distance2 = Infinity, vx = 0, vz = 0, rim = 0, rimX = 0, rimZ = 0;
           for (const e of B.edges) {
@@ -33705,6 +33722,8 @@ const handle = async (m, post) => {
       return deepest;
     }
     const depth = (x,z,h,hl,hw) => contact(x,z,h,hl,hw);
+    // whether something on wheels is going through one of those just now
+    const brushes = (x,z,h,hl,hw) => !!homes && contact(x,z,h,hl,hw,null,null,true) > 0;
     const obstacle = (x,z,h,hl,hw) => {
       const hit = {};
       return contact(x,z,h,hl,hw,hit) > 0 ? hit.shape : null;
@@ -33728,7 +33747,7 @@ const handle = async (m, post) => {
       const id = ++stamp;
       eachCell(x0,z0,x1,z1,k => {
         for (const shape of cells.get(k) || []) {
-          if (shape.stamp === id || shape.hidden || shape.walkClearance || shape.x1 < x0 || shape.x0 > x1 || shape.z1 < z0 || shape.z0 > z1) continue;
+          if (shape.stamp === id || shape.hidden || shape.walkClearance || shape.x1 < x0 || shape.x0 > x1 || shape.z1 < z0 || shape.z0 > z1 || (homes && easy(shape))) continue;
           shape.stamp = id;
           for (const e of shape.edges) {
             const ox = x-e.x, oz = z-e.z;
@@ -33850,7 +33869,7 @@ const handle = async (m, post) => {
         [-150.4249,-504.7217], [-150.2069,-505.0467], [-148.6942,-504.8529], [-148.5688,-504.4941],
         [-149.0669,-500.6058], [-149.2725,-500.2995], [-150.7703,-500.4913], [-150.9141,-500.9029],
       ]) : worldBox(x,z,h,w,l);
-      shape.hidden = hiddenCars.has(k); shape.key = k; parked.set(k,shape);
+      shape.hidden = hiddenCars.has(k); shape.key = k; shape.car = true; parked.set(k,shape);
     }
     function addCars(cars) {
       for (const {x,z,heading} of cars) { const id=[x,z]; take(id); parked.set(carKey(x,z),null); park(id,x,z,heading); }
@@ -33875,7 +33894,7 @@ const handle = async (m, post) => {
       if (prev) { removeShape(prev.shape); owned.delete(actor); }
       if (!occupied) {
         const {x,z,h,body} = actor;  // (body: half its width and half its length, for one that says: the surf club's vehicles)
-        owned.set(actor,{x,z,h,shape:worldBox(x,z,h,body ? body[0]*2 : actor.bus ? 2.54 : actor.fire ? 2.44 : actor.van ? 1.98 : actor.moto ? .84 : 1.96,body ? body[1]*2 : actor.bus ? 11.1 : actor.fire ? 7.6 : actor.van ? 5.1 : actor.moto ? 2.16 : 4.44)});
+        owned.set(actor,{x,z,h,shape:worldBox(x,z,h,body ? body[0]*2 : actor.bus ? 2.54 : actor.fire ? 2.44 : actor.van ? 1.98 : actor.moto ? .84 : 1.96,body ? body[1]*2 : actor.bus ? 11.1 : actor.fire ? 7.6 : actor.van ? 5.1 : actor.moto ? 2.16 : 4.44)}); owned.get(actor).shape.car = true;
       }
     }
     function hideCars(ids) {
@@ -33893,7 +33912,7 @@ const handle = async (m, post) => {
     // A quality swap reconstructs the renderer (including the cars in their original bays).
     const restoreCars = model => { for (const pose of moved.values()) model.driveCar?.(...pose); };
     // (remove: a shape taken away again, such as the Glade's stand-in picnic shelter once the Soundshell goes in)
-    return { remove: removeShape, polygon, box, worldBox, post, depth, obstacle, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
+    return { remove: removeShape, polygon, box, worldBox, post, depth, obstacle, ease, brushes, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
   }
 
   // Native wall rings are already in model metres. Register individual masses so open

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
-import { RULES, SEEN, botName, isBot, throwDice, STATION, STREAKS, boxes, chainOf, fmt, gap, met, gold, newGame, placed, points, rank, story, extras, riding, seenAt, settled, speeds, standings, streak } from "../town3d/escape-artist.mjs";
+import { RULES, RUNWAYS, HOMES, runwayFor, SEEN, botName, isBot, throwDice, STATION, STREAKS, boxes, chainOf, fmt, gap, met, gold, newGame, placed, points, rank, story, extras, riding, seenAt, settled, speeds, standings, streak } from "../town3d/escape-artist.mjs";
 import * as MOTO from "../town3d/motorbikes.mjs";
 import { KINDS as UNITS } from "../town3d/service-vehicles.mjs";
 
@@ -190,11 +190,13 @@ test("a new escape artist's gold for five seconds and can't be caught, and it's 
 
 test("speeds: twice as quick for eight seconds, 5% off the top after that and nothing off the pull, and quicker the further behind", () => { const C = chainOf([{ n: 1, by: "b", from: "a", t: 50 }], "a"), R = (a, b, c = 0) => [["a", a], ["b", b], ["c", c]].map(([id, pts]) => ({ id, pts })).sort((p, q) => q.pts - p.pts), V = (id, t, r) => { const v = speeds(id, C, t, r); return [v.top, v.pull].map(n => Math.round(n * 1000) / 1000); };
   assert.deepEqual(V("b", 55, R(4, 4, 4)), [2, 2]); assert.deepEqual(V("b", 58, R(4, 4, 4)), [0.95, 1]); assert.deepEqual(V("a", 55, R(4, 4, 4)), [1, 1]); const s = speeds("a", chainOf([], "a"), 5, R(0, 0)); near(s.top, 0.95); assert.equal(s.pull, 1);  // (the first one has their head start, not the rush)
-  assert.deepEqual(V("a", 70, R(3, 8)), [1.1, 1.1]); assert.deepEqual(V("a", 70, R(7, 8)), [1.02, 1.02]); assert.deepEqual(V("a", 70, R(8, 8)), [1, 1]); assert.deepEqual(V("a", 70, R(9, 8)), [1, 1]); assert.deepEqual(V("a", 70, R(0, 40)), [1.2, 1.2]);
+  assert.deepEqual(V("a", 70, R(3, 8)), [1.2, 1.2]); assert.deepEqual(V("a", 70, R(7, 8)), [1.04, 1.04]); assert.deepEqual(V("a", 70, R(8, 8)), [1, 1]); assert.deepEqual(V("a", 70, R(9, 8)), [1, 1]); assert.deepEqual(V("a", 70, R(0, 40)), [1.4, 1.4]);
+  // (a bot's help is half that: they were being slowed down in the same breath)
+  { const L = [{ id: "b", pts: 40 }, { id: "a*1", pts: 35 }], v = p => Math.round(speeds("a*1", chainOf([], "b"), 70, [L[0], { id: "a*1", pts: p }]).top * 1000) / 1000; assert.equal(v(35), 1.1); assert.equal(v(0), 1.2); }
   // (it's quiet: nothing on the screen mentions it)
   assert.ok(!/say\([^\n]*(catch.?up|bonus|behind the leader)/i.test(src)); for (const want of ["* (C.tagPull || 1) *", "tagV = (C.tagTop || 1) / (C.tagPull || 1)", "C.tagGo = (top = 1, pull = top) =>"]) assert.ok(app.includes(want), want); assert.ok(src.includes("pacing(v.top, v.pull)")); assert.ok(src.includes("G.hk = k; pacing(1, 1);")); });
 
-test("the final minute: double points, a radio call, and the escape artist's put in a helicopter that the police can go up after", () => { assert.ok(src.includes("T.car?.copChop?.()")); assert.ok(src.includes('"Double points!"')); assert.ok(app.includes("C.copChop = (up = 35) =>")); assert.ok(app.includes('plane.tag ? "heli~g"')); assert.ok(app.includes('if (base === "heli" || kind === "goldheli")')); assert.ok(app.includes("if (P.cop || P.tag) { P.takenBy")); assert.ok(statSync(new URL("../town3d/voice/radio/final.mp3", import.meta.url)).size < 32000); assert.equal(boxes("heli~g"), boxes("heli")); });
+test("the final minute: double points, a radio call, and a helicopter for whoever catches them in it without flying", () => { assert.ok(src.includes("T.car?.copChop?.()")); assert.ok(src.includes('"Double points!"')); assert.ok(app.includes("C.copChop = (up = 35) =>")); assert.ok(app.includes('plane.tag ? "heli~g"')); assert.ok(app.includes('if (base === "heli" || kind === "goldheli")')); assert.ok(app.includes("if (P.cop || P.tag) { P.takenBy")); assert.ok(statSync(new URL("../town3d/voice/radio/take-off.mp3", import.meta.url)).size < 32000); assert.equal(boxes("heli~g"), boxes("heli")); });
 
 test("a barrel roll: a catch in those two seconds isn't one, whichever word came first, and it's a point to whoever rolled", () => { const C = [{ n: 1, by: "b", from: "a", t: 51 }], roll = { k: "roll", id: "a", t: 50, side: 1 }, S = (claims, moves) => story(claims, "a", moves);
   assert.equal(S(C, []).chain.length, 2); const d = S(C, [roll]); assert.equal(d.chain.length, 1); assert.equal(d.rolls[0].hit, true); assert.equal(d.rolls[0].by, "b"); assert.equal(standings(["a", "b"], d.chain, 60, 300, d)[0].pts, 6 + 1);
@@ -241,3 +243,23 @@ test("a bot throws the dice once each time somebody comes at it, and dodges abou
 test("caught in anything on wheels, you're back in your police car: from the traffic, afloat, or in a van. Its lights work, and aren't left on", () => { const swap = app.slice(app.indexOf("C.copSwap = "), app.indexOf("C.copIn = ")); for (const want of ["T.traffic?.rejoin?.(old)", 'Object.defineProperty(car, "U"', "C.copPut(x, z, h, true)", "ownHome(old)", "carBack(id, bay.x, bay.z, bay.h)"]) assert.ok(swap.includes(want), want); assert.ok(!/car\.boat/.test(swap), "afloat too");
   assert.ok(app.includes("if (car?.own !== copCar) { if (copCar.lamps) showOwn(copCar); return; }")); assert.ok(src.includes("if (g.cop === false) g.swap = true;"));
   const wing = app.slice(app.indexOf("C.copWing = "), app.indexOf("C.copIn = ")); for (const want of ["plane.cop", "copJet.civ", "O.air = true;", "C.copPut(q.x, q.z, q.h, true)", "P.air = true;", "F.numbTil = held;"]) assert.ok(wing.includes(want), want); assert.ok(src.includes("if (g.swap && flew && t >= g.stunTil)"), "once they've stopped spinning"); });
+
+test("the final minute: everyone's on a runway of their own, the same on every phone, and none of the police is right by the escape artist", () => {
+  assert.ok(RUNWAYS.length >= 20); for (const r of RUNWAYS) { assert.ok(r.length === 3 && r.every(Number.isFinite)); for (const q of RUNWAYS) if (q !== r) assert.ok(Math.hypot(q[0] - r[0], q[1] - r[1]) > 120, `${r} and ${q}`); }
+  let all = new Set(); for (let g = 0; g < 200; g++) { const ids = ["a", "a*1", "a*2", "b", "c"], it = ids[g % 5], got = ids.map(id => runwayFor("game" + g, ids, it, id)); assert.equal(new Set(got.map(String)).size, 5); const A = got[g % 5]; got.forEach((r, i) => { all.add(String(r)); if (i !== g % 5) { const d = Math.hypot(r[0] - A[0], r[1] - A[1]); assert.ok(d > 350, `${d} m off`); } }); }
+  assert.ok(all.size > RUNWAYS.length * 0.8, `${all.size} of them used`);
+  // (something's parked on yours: another one, and nobody at all if there's none)
+  const mine = runwayFor("g", ["a", "b"], "a", "b"), other = runwayFor("g", ["a", "b"], "a", "b", r => r !== mine); assert.ok(other && other !== mine); assert.equal(runwayFor("g", ["a", "b"], "a", "b", () => false), null);
+  for (const want of ["C.copRun = (x, z, h) =>", "P.kick = 3;", "(kick ? 1.5 : 1)", "|| !!C.tagOn || !!P.cop)", "CRUISE * 1.5"]) assert.ok(app.includes(want), want); });
+
+test("back in the same game after the page has gone: who has it, the points, and nobody told twice", () => { let t = 0; const ids = ["a", "b", "a*1"], said = [], make = (me, on = {}) => newGame({ id: "g", me, ids, first: "b", t0: 0, send: d => said.push(d), now: () => t, here: () => true, body: () => null, on });
+  const g = make("a"); t = 1; g.step(); t = 50000; g.step(); g.got(["catch", "g", 1, "b", 40], "a"); g.got(["catch", "g", 2, "a", 48], "a*1"); g.got(["roll", "g", 49, 1], "a*1"); assert.equal(g.it(), "a*1"); const raw = JSON.parse(JSON.stringify(g.raw()));
+  t = 52000; const told = [], back = make("a", { mine: () => told.push("mine"), lost: () => told.push("lost"), news: () => told.push("news") }); back.load(raw); assert.equal(back.it(), "a*1"); assert.deepEqual(back.chain, g.chain); assert.equal(back.rolls.length, 1); t = 52050; back.step(); assert.deepEqual(told, []); assert.deepEqual(back.table().map(r => r.pts), g.table().map(r => r.pts));
+  // (and the others, who'd been told they'd left)
+  const heard = [], b = make("b", { back: id => heard.push(id) }); b.got(["out", "g"], "a"); assert.ok(b.gone.has("a")); b.got(["back", "g"], "a"); assert.ok(!b.gone.has("a")); assert.deepEqual(heard, ["a"]);
+  for (const want of ["T.tag?.hold?.();", "tagKept()?.me", "late: (msg, x) => exCrumb.late(msg, x)"]) assert.ok(app.includes(want), want); assert.ok(src.includes('if (!kept) { for (const o of bots.values()) o.g.leave(); game.leave(); }')); });
+
+test("just back, nobody's counted as gone for 12 seconds, as they haven't been heard from yet", () => { let t = 60000; const said = [], g = newGame({ id: "g", me: "a", ids: ["a", "b", "a*1"], first: "b", t0: 0, send: d => said.push(d), now: () => t, here: id => id !== "b", body: () => null }); g.load(["at", "g", 60, 1, ["a", "b", "a*1"], [], [], null, [], []]); for (; t < 70000; t += 100) g.step(); assert.equal(g.it(), "b"); assert.ok(!said.some(d => d[0] === "pass")); });
+
+test("in the town: no names of streets or places over it in a game, V rolls, and the town isn't built again in the middle of one", () => {
+  assert.ok(src.includes("body.bstag .bs-streets, body.bstag .bs-tags, body.bstag .inv-label { visibility: hidden !important; }")); assert.ok(src.includes("|^Key(V)$/")); assert.ok(app.includes("const midGame = () => !!(T.tag?.active?.()")); assert.ok(app.includes("if (waits(to)) return;")); assert.equal(RULES.rough, 0.9); assert.ok(app.includes("C.tagRoad(car.x, car.z) ? 1 : 0.9")); });
