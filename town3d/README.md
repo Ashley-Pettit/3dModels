@@ -9602,7 +9602,7 @@ Tests: the last two in `tools/test-inverloch-abeckett-top.mjs`.
 ## Inverloch: the fruit, coffee and bread stalls beside the Lions' (28 December 2026)
 
 `town3d/inverloch-market-stalls.mjs`. Rod's ten photos of the Lions' stall (27 December 2026, "Create a market model") have three more stalls in them, and they go up with the rest on market day, on sites 1 to 3 and 44, in place of the
-made-up ones there. Nobody was on site 2: the coffee van was parked across it. So 62 stalls go up, not 65.
+made-up ones there. Nobody was on site 2: the coffee van was parked across it. So 64 stalls go up, not 65.
 
 - **Where they are.** Nine of the photos were solved together from the Lions' marquee, which was already in its place: each camera, the four other marquees and the truck. The stalls come out within about 30 cm of where the photos have them,
   the coffee van within half a metre. The long blue marquee is 40 cm shorter than in life and the truck is 15 cm further west, so they're clear of the made-up stall on site 45.
