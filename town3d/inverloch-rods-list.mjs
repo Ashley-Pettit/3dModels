@@ -79,18 +79,25 @@ import * as scottArcade from "./inverloch-scott-arcade.mjs?v=2";   // (the arcad
 import * as soundshell from "./inverloch-soundshell.mjs?v=1";   // (at The Glade: the iron, its arches, the stage and its ramp, and the room behind)
 import * as gladeLawn from "./inverloch-glade-lawn.mjs?v=1";   // (the lawn beside it: its trees, the tables by the path, the big gums by the car park, and the trees round the timber stairs)
 import * as espUnits from "./inverloch-esplanade-units.mjs?v=1";   // (the brown-brick townhouses across The Esplanade from The Glade: four along the street, five behind, the pool and the carport)
+import * as ullathornes from "./inverloch-ullathornes.mjs?v=1";   // (the roundabout on Ullathornes Road and Headland Way, with the concrete down the middle of Headland Way and the bush across the road)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes };
 const all = Object.values(PLACES);
-// the model's own buildings these stand in for, where nobody made up stands, and what the model scatters that has to go
-export const gone = (x, z) => all.some(p => p.gone?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
+// the model's own buildings these stand in for, the roundabouts a place draws the islands of (asked with the middle of the ring), where nobody made up stands, and what the model scatters that has to go
+export const gone = (x, z) => all.some(p => p.gone?.(x, z)), ownIslands = (x, z) => all.some(p => p.ownIslands?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
 // what's parked there, for the town's own cars you can drive
 export const cars = all.flatMap(p => p.cars || []);
 // a building of the model's that a place draws part of: the outline it should have instead (x1, z1, x2, z2 ...), or nothing
 export const outline = (x, z) => all.map(p => p.outline?.(x, z)).find(Boolean) || null;
 
+// The ones out at the edges of the town, each with the other places' pictures it draws with. They've a kit of their own with only those in it, so they're pieces of their own: none of it's drawn unless you're
+// looking that way, and it doesn't add to what's drawn in the middle of town
+export const OUT = { ullathornes: ["ripple.bushy", "ripple.clump", "gladeBush.top", "surfside.keep"] };
+
 export function installRodsList(THREE, T, m, o = {}) {
-  const kit = placesKit(THREE, T, m, { ...o, art: Object.fromEntries(Object.entries(PLACES).flatMap(([name, p]) => Object.entries(p.art || {}).map(([n, a]) => [name + "." + n, a]))) });
-  Object.entries(PLACES).forEach(([name, p], i) => { try { p.build(kit.place(311 + i * 97, name), T, m, o); } catch (e) { console.warn("Inverloch: " + name + " could not be added", e); } });  // (one that fails leaves the others standing)
-  return kit.finish();
+  const names = Object.keys(PLACES), art = Object.fromEntries(names.flatMap(name => Object.entries(PLACES[name].art || {}).map(([n, a]) => [name + "." + n, a])));
+  const set = (mine, pictures) => { const kit = placesKit(THREE, T, m, { ...o, art: Object.fromEntries(Object.entries(art).filter(([n]) => pictures.some(v => n === v || n.startsWith(v + ".")))) });
+    for (const name of mine) try { PLACES[name].build(kit.place(311 + names.indexOf(name) * 97, name), T, m, o); } catch (e) { console.warn("Inverloch: " + name + " could not be added", e); }  // (one that fails leaves the others standing)
+    return kit.finish(); };
+  const far = names.filter(n => OUT[n]), near = names.filter(n => !OUT[n]); return { ...set(near, near), out: set(far, [...far, ...far.flatMap(n => OUT[n])]) };
 }

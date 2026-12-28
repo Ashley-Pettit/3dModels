@@ -34,6 +34,8 @@ HOUSES_SIDE = {"The Esplanade", "Surf Parade", "Ramsey Boulevard", "Toorak Road"
 # the ... path details"). There's a kerb all along these, whatever the houses say, and the module lays concrete from it to the path. LEAST_WALK: how wide that is where the path's closer than it should be
 WALKS = [[(131.5, -194.1), (122.9, -192.7), (113.4, -193.3), (94.4, -197.6), (78.4, -204.8), (60.3, -215.5), (40.5, -228.4)]]    # The Esplanade, along The Glade: from the Ripple's garden to the pines
 LEAST_WALK = 85                            # cm
+# where there isn't one, whatever the houses say: rings round it. Ullathornes Road's bush side, from number 44's drive up to the next corner, where the grass comes to the road (Rod's photo up it, 28 December 2026)
+NOT_HERE = shapely.MultiPolygon([Polygon([(-1869, -588.6), (-1860, -588.6), (-1846, -697), (-1856.5, -697)])])
 
 town = json.load(open(os.path.join(TOWN3D, "town.json"))); names = town["names"]
 pts = lambda r: np.array(r[5], float).reshape(-1, 2) / 10
@@ -63,9 +65,14 @@ def at_street(c):
 ROUND = 14  # straight pieces to a quarter turn (it was 8: Ash, 23 December 2026, with a picture of the corner of Cashin Street, "Looks blocky")
 
 
+# corners that are rounder than that: [x, z, metres round there it goes for, how round]. Headland Way into Ullathornes Road, by their roundabout (off the state's aerial photo)
+WIDER = [(-1881.5, -563.5, 15, 11)]
+
+
 def corners():
-    out = []
-    for g in shapely.get_parts(bare.buffer(CORNER, quad_segs=ROUND).buffer(-CORNER, quad_segs=ROUND).difference(bare.buffer(.01))):
+    out = []; cut = bare.buffer(CORNER, quad_segs=ROUND).buffer(-CORNER, quad_segs=ROUND).difference(bare.buffer(.01))
+    for x, z, within, r in WIDER: at = Point(x, z).buffer(within); cut = shapely.union_all([cut, *[g for g in shapely.get_parts(bare.intersection(at.buffer(40)).buffer(r, quad_segs=ROUND).buffer(-r, quad_segs=ROUND).difference(bare.buffer(.01))) if g.within(at) and Point(x, z).distance(g) < 1]])
+    for g in shapely.get_parts(cut):
         if not .8 < g.area < 45 or g.geom_type != "Polygon": continue
         c = np.array([g.centroid.coords[0]]); two = {int(k) for k in laid_tree.query(g, predicate="dwithin", distance=.3)}
         if two & OWN or any(street[k][0] == 0 or name(street[k]) in NONE for k in two): continue
@@ -156,13 +163,13 @@ def plan(ring, turned=False):
     c, out = stations(ring, n)
     if shapely.contains_xy(edge_of, *(c + out * .3).T).mean() > .5: ring = ring.reverse(); c, out = stations(ring, n)  # (the other way round, so the verge is on that side)
     who = at_street(c); cls = np.array([street[k][0] if k >= 0 else 9 for k in who]); nm = [name(street[k]) if k >= 0 else "" for k in who]
-    ok = (cls >= 1) & (cls <= 3) & np.array([m not in NONE for m in nm])
+    ok = (cls >= 1) & (cls <= 3) & np.array([m not in NONE for m in nm]) & ~shapely.contains_xy(NOT_HERE, *c.T)
     if not ok.any(): return
     front = houses_ahead(c, out); behind = houses_ahead(c, -out, 60); one_side = np.array([m in HOUSES_SIDE for m in nm]) | (cls == 1); along = ok & (shapely.distance(shapely.points(c), walk_line) < 1.2); want = along | ok & np.where(one_side, front > 0, (front > 0) | (behind > 0))
     # a park or an empty block between houses doesn't stop it, and a few metres on its own isn't worth having
-    keep = np.zeros(n, bool)
-    for a, b in spans(want, d, 0, 45):
-        if b - a >= 14: keep[int(a / d):int(round(b / d))] = True
+    keep = np.zeros(n, bool)  # (an island's edge has no beginning, so it's gone round twice: the gap may be where its line happens to start)
+    for a, b in spans(np.tile(want, 2 if L < 100 else 1), d, 0, 45):
+        if b - a >= 14: keep[np.arange(int(a / d), int(round(b / d))) % n] = True
     # and it goes right round a corner, or not at all
     for a, b in spans(shapely.distance(shapely.points(c), bare) > .04, d, 0, .5):
         i0, i1 = max(0, int((a - 1) / d)), int(round((b + 1) / d)); keep[i0:i1] |= keep[i0:i1].any()
