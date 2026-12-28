@@ -265,6 +265,10 @@ has broken three times. Before any change that touches Explore's input, loading 
   on the sides it should turn more. If I run into a wall, still pivot the camera". `goGain`: nothing in the middle 30%, about the old turn half way out, half as much again at the edge (a quarter
   with a mouse). A walk stopped by a wall hands its turn to `F.faceTo`, as one that gets there does, so a thumb on either stick still ends it. No listener, timing or DOM change.
   **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
+- **28 December 2026: the pivot on a computer only** ([#1538](https://github.com/Ashley-Pettit/3dModels/pull/1538)). Ash: "Pivot appears to be oversteering in Inverloch, particularly on desktop, particularly potentially on widescreen. In middle 40% no
+  pivot up from 30. Dial down the autopilot, no mobile changes". For a mouse: nothing in the middle 40% (`GO_MID_MOUSE`), about a third less from there out (`GO_PAST_MOUSE`, 0.6 to 0.04), and never more than 10 degrees past what you clicked (`GO_OVER_MOUSE`,
+  `goTurn`). A click at the edge of his 21:9 screen went 54 degrees past it, 45 on a 16:9 one: the wider the screen, the further round its edge is (and since 24 December the app knows the view is 60 degrees tall, not 50, `m.fov`, which took it a bit further again). A finger's turn is the same to the last decimal
+  (`tools/test-inverloch-click-walk.mjs`), so it can't be why a stick drops.
 - **24 December 2026: Moorooka's taps, by itself.** Ash: "Apply the same pivot rules from Inverloch to moorooka". The rules were the same already, but Moorooka's model never said how wide its view is, so taps were worked out for 50 degrees
   when it's 60: off the middle of the screen you walked to a spot about a quarter too near it, and the view turned about a quarter less than in Inverloch, where the same thing was put right earlier that day (`m.fov`, in `app.html`). So a tap
   at the side turns Moorooka's view further than before. No listener, timing or DOM change. Asked whether the sticks hold in Moorooka with it, Ash

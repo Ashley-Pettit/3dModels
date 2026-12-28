@@ -12700,7 +12700,7 @@ const handle = async (m, post) => {
       if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
       if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(end[0], end[1]); return; }
       // (up against a wall already: nowhere to walk, but the view still turns the way you tapped. Ash, 24 December 2026: "If I run into a wall, still pivot the camera")
-      if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; if (gain) F.faceTo = { y0: F.yaw, turn: bsClamp(Math.atan2(Math.sin(t), Math.cos(t)) * gain, -Math.PI, Math.PI), p: 0 }; return; }
+      if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; if (gain) F.faceTo = { y0: F.yaw, turn: goTurn(Math.atan2(Math.sin(t), Math.cos(t)), gain, mouse), p: 0 }; return; }
       F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
     // (now W and S themselves, for a moment each notch, so it's the same walking, driving and flying; Explore mode keeps it for zooming)
@@ -12985,14 +12985,18 @@ const handle = async (m, post) => {
   // the view's turn on a click or tap to walk: how long it takes (seconds), how far past the way you clicked it ends (a share of the turn: 1 is
   // as far again, 2 twice as far again, and never more than half way round in all), and how it goes: away quickly, easing to a stop
   // A finger's whole turn is 1.95 times the way you tapped. It was 3 (Ash, 23 December 2026, that night: "The pivot is oversteering on mobile. Dial it back
-  // about 35%"). With a mouse it's smaller again, 1.6: on a wide screen you click further out to the side
+  // about 35%"). With a mouse it's 1.04, as on a computer you click much further out to the side
   // (Ash, 23 December 2026: "the pivot works great on mobile but on desktop it's too strong. Dial down ~30% on desktop", which made it 2.1, then that
-  // evening "a bit too strong now on desktop but leave as is for mobile")
-  const GO_TURN = 1.2, GO_PAST = 0.95, GO_PAST_MOUSE = 0.6, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
+  // evening "a bit too strong now on desktop but leave as is for mobile", which made it 1.6, then on 28 December "oversteering in Inverloch, particularly on desktop,
+  // particularly potentially on widescreen. In middle 40% no pivot up from 30. Dial down the autopilot, no mobile changes")
+  const GO_TURN = 1.2, GO_PAST = 0.95, GO_PAST_MOUSE = 0.04, goEase = p => { const q = p ** 0.6; return q * q * (3 - 2 * q); };
   // and by where on the screen you tapped (Ash, 24 December 2026: "if I click near the centre of the screen it shouldn't turn at all middle 30%. If I click hard on the
-  // sides it should turn more"): side is 0 in the middle, 1 at either edge. None in the middle 30%, up quickly from there, about what it was half way out, and at the very
+  // sides it should turn more"): side is 0 in the middle, 1 at either edge. None in the middle 30% (40% with a mouse), up quickly from there, about what it was half way out, and at the very
   // edge half as much again (a quarter with a mouse, where the edge is much further round)
-  const GO_MID = 0.3, goGain = (side, mouse) => side <= GO_MID ? 0 : (1 + (mouse ? GO_PAST_MOUSE : GO_PAST)) * (mouse ? 1.25 : 1.5) * Math.sqrt((Math.min(side, 1) - GO_MID) / (1 - GO_MID));
+  const GO_MID = 0.3, GO_MID_MOUSE = 0.4, goGain = (side, mouse) => { const mid = mouse ? GO_MID_MOUSE : GO_MID; return side <= mid ? 0 : (1 + (mouse ? GO_PAST_MOUSE : GO_PAST)) * (mouse ? 1.25 : 1.5) * Math.sqrt((Math.min(side, 1) - mid) / (1 - mid)); };
+  // the whole turn, for a spot t round from the way you face (radians). A mouse's never ends more than 10 degrees past what you clicked, however wide the screen or far down
+  // you're looking: the edge of a 21:9 screen is 54 degrees round, and a click there turned you 108. A finger's stops only at half way round, as it always has
+  const GO_OVER_MOUSE = 10 * Math.PI / 180, goTurn = (t, gain, mouse) => { const most = mouse ? Math.min(Math.abs(t) + GO_OVER_MOUSE, Math.PI) : Math.PI; return bsClamp(t * gain, -most, most); };
   // on foot where a town makes its walls solid (Logan's council precinct): a step into one slides along it instead
   // Walls in Inverloch. The view starts 40 to 73 cm in front of your eyes (73 looking level), and its corners are further out than that, more so on a
   // wide screen: a wall nearer than the corners is cut open, and you see into the building. So within 1.6 m of a wall, on foot, the view starts at 30 cm
@@ -13077,7 +13081,7 @@ const handle = async (m, post) => {
     let go = null; if (F.goTo?.via) { if (F.drag || looking) F.goTo.keep = true; if (!F.walk || kb || moving) F.goTo = null; else { F.faceTo = null; go = bsGoVia(F, F.goTo, lk); } }  // (round the walls of 1 Albatross Drive)
     else if (F.goTo) { const G = F.goTo, gx = G.x - F.pos.x, gz = G.z - F.pos.z, gd = Math.hypot(gx, gz);
       // the camera on a click or tap to walk: one turn over 1.2 s (or the walk, if that's shorter), from the way you faced to the way you clicked and
-      // about as far again past it (0.95; less with a mouse: GO_PAST). It was twice as far again until the night of 23 December 2026 (Ash: "oversteering on mobile. Dial it
+      // about as far again past it (0.95; a mouse's, 10 degrees past at the very most: goTurn). It was twice as far again until the night of 23 December 2026 (Ash: "oversteering on mobile. Dial it
       // back about 35%"; that morning, "increase the pivot by another x2 and sooner still"; before that it was as far again, half way round in 0.6 s: "Pivot
       // even Stronger: ends 100% past where you tapped", and 75% that morning). It gets under way quickly and eases to a stop: half way round in about 0.4 s. It was 50% further, over
       // 2.5 s, half way in 1.25 (Ash, 23 December 2026: "Increase the pivot to 150%, and make it turn earlier"; 21 December, "Dial up the pivot so it's
@@ -13087,7 +13091,7 @@ const handle = async (m, post) => {
       // It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
       // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = bsClamp(t * (G.gain ?? 1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST)), -Math.PI, Math.PI); G.face = F.yaw + G.turn; }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = goTurn(t, G.gain ?? 1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST), G.mouse); G.face = F.yaw + G.turn; }
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
       // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
       const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
@@ -27280,6 +27284,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", 39.2, 19.9, -1.72, 0.0],
     ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -229.5, -384, 2.527, -0.08],
     ["The vacant land's fence stops you", "16 The Esplanade, across from The Inlet: the black pickets out the front and the mesh round the back were only drawn, and you drove or walked straight through them", -40, -190, -0.11, -0.08],
     ["Escape Artist: softer walls", "In a game, cars come off walls, fences and other cars a bit more: you bounce back with 30% of your speed, not 20%, and glance off at up to 50 degrees, not 45, so you're stuck less. Out of a game it's as it was. Try the fences here", -221.2, -649.4, -0.13, -0.05],
@@ -28010,6 +28015,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", 5754.2, -13194.7, 0.292, -0.05],
     ["The race, the T-rex and the golden rides, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show extras off and they go, straight away, with this hotrod. Nobody's asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", 5789.2, -13196.9, 0.489, -0.08],
     ["No heads through the car's roof", "Your head came out through the roof of the golden car, behind the council. And a tall hat or a big hairdo stays under the roof of any other car now. The pizza chef's outfit stays in Moorooka, where it's from", 5791.9, -13199.0, 0.524, -0.1],
     ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Logan, then Start the race", 5754.2, -13194.7, 0.292, -0.05],
@@ -28125,6 +28131,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", -168.7, -278.9, 0.265, -0.05],
     ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and the race, the T-rex with this hotrod, the golden rides and the gold rings go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -300.2, -405.8, -3.053, -0.08],
     ["For sale has its own button", "It's in the top row, where Pipes was. One press takes you up to Sky view with a pin on every home for sale, and another turns them off. Pipes is in Layers now: the water, sewer and stormwater, and seeing them through your camera.", -359.5, -470.8, -0.013, -0.04],
     ["Motorbikes wheelie on Boost", "Get on any motorbike, get rolling and hold Boost: the front wheel comes up and stays up until you let go or it runs out. It used to be only as you set off. The yellow trail bike's goes the highest, and this red one's next", -822, -396.5, -0.352, -0.16],
