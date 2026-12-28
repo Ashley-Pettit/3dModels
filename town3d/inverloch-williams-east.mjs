@@ -12,6 +12,7 @@ import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch
 
 // 24's walls: its front, back, south and north, and the wing behind; its floor. 28's: the same, where the tall part meets the low one, and its garage's floor
 export const H24 = { u0: 5.1, u1: 12.8, v0: 34.9, v1: 48.3, wing: [12.8, 18.0, 42.3, 48.3], y: 24.72, step: 38.83 }, H28 = { u0: 5, u1: 12.8, v0: 76.1, v1: 91.3, mid: 82.7, y: 25.62 };
+export const HOMES = [[H24.u0, H24.u1, H24.v0, H24.v1], H24.wing, [H28.u0, H28.u1, H28.v0, H28.v1]].map(r => box4(...r));   // (whose walls you can press on to claim it)
 export const FRONT24 = -5.72, GUMS = [[-2.7, 60.6], [-2.3, 68.4]], WALL26 = -5.15;
 export const PICKETS = [[[-1.7, 83], [-1.7, 85.7], [-.7, 88.75], [1.3, 90.6], [4.7, 92.3], [7.3, 92.8], [29.3, 92.8]], [[-3.35, 76.5], [-3.95, 74.55]]];
 const has = (r, u, v) => u > r[0] && u < r[1] && v > r[2] && v < r[3];

@@ -12,7 +12,7 @@
 // Claims go to Ash's Worker with the noticeboard's posts (tools/posts-worker: it holds them a day), and tools/board/homes.py keeps them in board/homes.json on the `board` branch,
 // every hour. Two kinds of post: {k:"h", g: town, n: name, x, z, y: which way the sign looks} and {k:"hx", h: the claim's id}, which takes it off.
 // Asking for a house to be updated writes an email to Ash in your own email app, as "make this house high res" does on a for sale sign: nothing you type there is kept in the game.
-import { read, press, cleared } from "./front-doors.mjs?v=1";
+import { read, press, cleared, within } from "./front-doors.mjs?v=2";
 
 export const POSTS = "https://explore-posts.ashley-98e.workers.dev/explore-inverloch-board-v7k3q", KEPT = "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/board/board/homes.json";
 export const TO = "Ashley@digital380.com.au", LONGEST = 14, MOST = 140;  // (MOST: signs drawn in a town, the newest ones)
@@ -116,13 +116,13 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   P.mine = () => { const c = mine(); return c && P.list.find(q => q.id === c.id) || null; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, off = c => { const F = fly(); return F ? Math.hypot(F.pos.x - c.x, F.pos.z - c.z) : Infinity; };
-  const wall = (x, z) => { const S = T.invStatic; return S?.wholeTown ? S.depth(x, z, 0, 0, .1) > 1.1 : !!m.solidAt?.(x, z); };  // (Inverloch's map has the parked cars, posts and fences in it too: a building's what you can get more than a metre into)
+  const own = drawn.map(r => r.flat()), wall = (x, z) => { const S = T.invStatic; return S?.wholeTown ? S.depth(x, z, 0, 0, .1) > 1.1 || within(own, x, z) : !!m.solidAt?.(x, z); };  // (Inverloch's map has the parked cars, posts and fences in it too: a building's what you can get more than a metre into. A porch isn't, so a home that's drawn by hand goes by its outline as well)
 
   // ---- front doors
   // The town's own list of buildings is kept as the traffic reads it (P.know, so nothing more is fetched) and only taken in the first time you press a wall. left: which plain houses Inverloch's model was told to
   // leave out, [spots, polygons]. drawn: homes drawn by hand where the town had a shop or nothing at all, as rings of [x, z]
   let raw = T.streetData?.town || null, homes = null; P.know = data => { if (!homes) raw = data || null; };
-  const gone = left && m.fromLatLon ? cleared(...left, (a, b) => m.fromLatLon(a, b)) : undefined, known = () => { if (raw) { try { homes = read(town, raw); if (drawn.length && homes.rings) homes.rings = [...homes.rings, ...drawn.map(r => r.flat())]; } catch (e) { console.warn("Claiming a house: the front doors aren't known", e); } raw = null; } return homes; };
+  const gone = left && m.fromLatLon ? cleared(...left, (a, b) => m.fromLatLon(a, b)) : undefined, known = () => { if (raw) { try { homes = read(town, raw); if (drawn.length && homes.rings) homes.rings = [...homes.rings, ...own]; } catch (e) { console.warn("Claiming a house: the front doors aren't known", e); } raw = null; } return homes; };
   const full = (x, z) => { const S = T.invStatic; return S?.wholeTown ? S.depth(x, z, 0, 0, .02) > 0 : !!m.solidAt?.(x, z); }, room = (x, z) => { const S = T.invStatic; return S?.wholeTown ? !S.depth(x, z, 0, 0, .5) : [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => !m.solidAt?.(x + a, z + b)); };
   P.door = (eye, way) => { const F = fly(); return P.dead || !F || !foot() || held() || playing() || P.open?.typing ? null : press(town, known, eye, way, F.pos, { full, wall, gone, shop, others, ground: (x, z) => m.groundAt(x, z), rings: () => m.wallRings?.() || [], roads: () => T.roadsAll || [], set: globalThis.anSet, style: globalThis.anStyle }); };
   // whose house that is, if it's claimed: a sign close by, or one that has its back to the same wall

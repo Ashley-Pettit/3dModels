@@ -21,6 +21,9 @@ const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 2; i
 // how far x, z is from the nearest side of a ring [x, z, x, z...], which side that is and how far along it
 const side = (p, x, z) => { let best = { far: Infinity }; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length, dx = p[j] - p[i], dz = p[j + 1] - p[i + 1], L = Math.hypot(dx, dz) || 1e-6, u = Math.max(0, Math.min(L, ((x - p[i]) * dx + (z - p[i + 1]) * dz) / L)), far = Math.hypot(p[i] + dx / L * u - x, p[i + 1] + dz / L * u - z); if (far < best.far) best = { far, i }; } return best; };
 
+// whether x, z is more than a metre inside one of these outlines
+export const within = (rings, x, z) => rings.some(p => Math.abs(p[0] - x) < 60 && Math.abs(p[1] - z) < 60 && inside(p, x, z) && side(p, x, z).far > 1);
+
 // what's kept of a town's own list (town.json), once: Inverloch's houses as they come, and the outlines that are homes; for Moorooka, the first corner of each building that's a house, and how high its eaves are
 export const read = (town, data) => { if (town === "inv") return { list: ints(data.houses), rings: data.buildings.filter(b => HOMES.has(b.k)).map(b => b.p.map(v => v / 10)) };
   const B = ints(data.buildings), own = []; for (let i = 0; i < B.length; i += 7 + 2 * B[i]) if (!(B[i + 6] & 3)) own.push(B[i + 7], B[i + 8], B[i + 1]); return { first: Int16Array.from(own) }; };
