@@ -9428,7 +9428,9 @@ Two of Rod's photos from The Glade's lawn have them along the skyline. The town 
   ridge along the front comes out at one level.
 - **The brick end walls** go up past the roof, over the ridge and step down beside the balcony (`OUT`). That's what you notice about them from the lawn.
 - **The pool's level**: dug into the bank at its top corner, walled at the bottom one.
+- **The footpath and the drive** are off the aerial too: 2.1 m of concrete hard up against the fence, and a drive about 7 m wide, where the map's lane was one car wide. The map's lane and the kerb across the drive's
+  mouth come out (`clearings`, `T.kerbs.leave`).
 
-About 4,600 triangles. Test: `tools/test-inverloch-esplanade-units.mjs`.
+About 5,000 triangles. Test: `tools/test-inverloch-esplanade-units.mjs`.
 
 **Guesses:** everything behind the front row but where it stands and the shape of its roofs, what's under the balconies, and the garage doors.
