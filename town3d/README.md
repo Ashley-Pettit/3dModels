@@ -9435,6 +9435,37 @@ About 5,000 triangles. Test: `tools/test-inverloch-esplanade-units.mjs`.
 
 **Guesses:** everything behind the front row but where it stands and the shape of its roofs, what's under the balconies, and the garage doors.
 
+## Inverloch: the roundabout on Ullathornes Road and Headland Way, from Rod's photos (28 December 2026)
+
+Rod took eight photos there on 28 December ("Update the model using the attached photos"). The town had a ring of garden half as big again as the real one, a grey wedge in each street, and nine made-up houses across the road where it's bush.
+`inverloch-ullathornes.mjs` (`ullathornes`, on his list) has what's there, and `tools/inverloch/ullathornes.py` puts the streets, the trees and the ground under it right.
+
+- **Where things are.** The islands, the lines and the kerbs are off the state's aerial photo, to about a quarter of a metre. The bollards, lights and signs are where the lines of sight from two photos or more cross. The town was then
+  held up beside all eight photos from where he stood.
+- **The ring** is brick with a rolled kerb, a garden of strappy grasses gone to seed, two boards of white arrows and Headland Way's name on a pole. It's 1.2 m north of the map's and 2 m smaller across. You can walk up onto it and the
+  islands, as you can there.
+- **The islands** are concrete with a rolled kerb, dark and old on Ullathornes Road and paler on Headland Way: two on the south side with a gap between them to walk through, one on the north, one on the west, and three long ones down the middle of
+  Headland Way.
+- **Cars keep to a lane each side.** The map has one line for each street right up to the ring, so a car would have gone over the islands. Each way in is two one-way lanes now, as the other big roundabouts have, and Headland Way is two all the way
+  to Oceanic Drive. The asphalt between the lanes is laid here, in the streets' own colour (`GAPS`).
+- **The paint is laid here too,** so the town's painter leaves this ring alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`), and the page draws no islands or signs of its own on it (`ownIslands`, asked with the middle of a ring:
+  any place on the list can have one).
+- **Across the road:** the front of the bush, 18 timber bollards, the lights, two she-oaks by the start of the track to Ayr Creek, the timber fence on the corner, and the gravel drive with number 44's letterbox. Behind that the bush is the town's own
+  low-poly trees, 64 of them. The brick house behind the hedge stays, one storey under a pale roof, as the aerial has it. The nine made-up houses are still in the list, so nothing after them changes, and the module leaves them out.
+- **It's a kilometre and a half from the shops,** and everything on the list is drawn in one go, wherever it is. So a place far out goes in a second set, which isn't drawn unless you're looking that way: name it in `OUT` in
+  `inverloch-rods-list.mjs`, with every picture it borrows from another place. This one is 18,600 triangles there (11,000 on a phone), and adds nothing to what's drawn in the middle of town.
+- **The kerbs** (`tools/inverloch/kerbs.py`): Ullathornes Road has none on its bush side north of the ring (`NOT_HERE`), and the south-west corner is rounder (`WIDER`). A small island's edge is gone round twice now, because where its outline
+  happened to start could leave a piece too short to keep: an island by the hotel lost its kerb that way, and one near (-70, -306) has 5 m more of it.
+- **Three drives** built from garages on Headland Way ran past the kerbs as they are now, and stop at them (`DRIVES`); the lines people walk along stop at them as well (`WALKS`).
+- To do it all again from the map: `python3 tools/inverloch/ullathornes.py --write`, `node tools/inverloch/road-lines.mjs`, `python3 tools/inverloch/kerbs.py`, then `ullathornes.py --ground --write` and
+  `tools/ground/inverloch/under_streets.py --write`. Running it twice changes nothing.
+- No listener, timer or fetch, and it's all built behind the loading screen. Tests: `tools/test-inverloch-ullathornes.mjs`.
+
+**Guesses.** Which bush stands where and how high each is, what's behind the front of it, the grasses in the garden one by one, and the fence and bushes on the corner past the timber fence.
+**Left out:** the phone number on the light pole, small print on the signs and lids, and everybody's cars.
+**Not done yet:** the curved island at the Oceanic Drive end of Headland Way, which is only on the aerial (the street there is still one line, so cars would go over it). The made-up houses along the street north of the bush, where the aerial has
+more bush.
+
 ## Inverloch: Rainbow Park's south end, the gravel to The Glade and the shared path (28 December 2026)
 
 From 15 of Rod's photos of 27 December, off his own walk through it. The town had the map's two straight paths with a corner in them, two made-up cypresses, three rocks and a lawn.
