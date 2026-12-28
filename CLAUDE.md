@@ -271,7 +271,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   (`tools/test-inverloch-click-walk.mjs`), so it can't be why a stick drops. That night: "In the middle 40%, do an immediate rotate then walk or sprint there", so a mouse's click there turns you to face the spot first, and then
   you're off (`goFace`, `G.wait`). It took a tenth of a second at one speed until "maybe the word immediately was wrong, do a very fast rotate, check that it feels nice": now up to three tenths, easing in and out (`goSwing`), you build up to speed
   as it settles, and a click part way round carries on from the speed it was turning at (`F.goV`). On the move already, you don't stop for it. Then, asked if clicks outside the middle should
-  at least face the spot too: "Yes", so they do, by the slower turn as you go, and still never more than 10 degrees past it. Still nothing for a finger.
+  at least face the spot too: "Yes", so they do, by the slower turn as you go, and still never more than 10 degrees past it. On the 29th, 4:09 am: "Dial back the purposely oversteer on move pivot to what a game would usually
+  have", so a mouse's turn now ends facing the spot wherever you click, never past it (`goGain`; `GO_PAST_MOUSE` and `GO_OVER_MOUSE` are gone). Still nothing for a finger.
 - **24 December 2026: Moorooka's taps, by itself.** Ash: "Apply the same pivot rules from Inverloch to moorooka". The rules were the same already, but Moorooka's model never said how wide its view is, so taps were worked out for 50 degrees
   when it's 60: off the middle of the screen you walked to a spot about a quarter too near it, and the view turned about a quarter less than in Inverloch, where the same thing was put right earlier that day (`m.fov`, in `app.html`). So a tap
   at the side turns Moorooka's view further than before. No listener, timing or DOM change. Asked whether the sticks hold in Moorooka with it, Ash
