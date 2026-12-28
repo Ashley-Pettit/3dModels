@@ -9,14 +9,13 @@ import { line, four, inside, clear } from "./inverloch-kit.mjs?v=13";
 // a: metres west along the building from the porch's corner by the street; b: metres south of the porch's front
 const O = [-44.64, -477.86], A = [-.9927, -.1206], B = [-.1206, .9927];
 export const at = (a, b) => [O[0] + A[0] * a + B[0] * b, O[1] + A[1] * a + B[1] * b];
-const P = (...q) => q.map(p => at(...p)), MIDDLE = [-65.33, -475.3], HOUSE = [-52.67, -506.6];   // (and the salmon-pink house over the north fence, which was another grey box)
+const P = (...q) => q.map(p => at(...p)), MIDDLE = [-65.33, -475.3];
 // the walls you can't walk through; the asphalt; the gardens; the play area's fence
 export const ROOM = P([.32, 6.75], [.32, 10.68], [40.4, 10.68], [40.4, -.9], [22.57, -.9], [22.57, -1.06], [18.67, -1.06], [18.67, .2], [8.54, .2], [8.54, -1.5], [8.25, -1.5], [8.25, 1.65], [7.1, 1.65], [7.1, 6.75]);
 export const PARK = [[-6.95, -6], [-1.15, -5.95], [-1.15, -3.05], [19.4, -3.1], [21.4, -3.9], [24.35, -7.1], [25.3, -8.7], [27.6, -13.6], [22.6, -14.5], [22.1, -19.7], [-1.5, -19.7], [-1.5, -15.75], [-6.95, -15.75]];
 export const PLAY = [[22.62, -1.1], [24.3, -6.75], [25.25, -8.6], [28, -14.2], [28.6, -20.2]];
 const YARD = P([-7, -.6], [8, -.6], [8, 11.6], [-7, 11.6]);
-export const HOUSE_WALLS = [[-61.7, -502.4], [-45.3, -500], [-43.7, -510.8], [-60, -513.2]];
-export const gone = (x, z) => [MIDDLE, HOUSE].some(([a, b]) => Math.hypot(x - a, z - b) < 2);
+export const gone = (x, z) => Math.hypot(x - MIDDLE[0], z - MIDDLE[1]) < 2;
 export const noPeople = (x, z) => [YARD, ROOM, P(...PARK), P([22, -20.4], [43, -20.4], [43, 11], [22, 11])].some(r => inside(r, x, z));
 export const clearings = [...clear(P([-6.9, -3], [-6.9, 11.8], [43, 11.8], [43, -3]), MIDDLE, B), ...clear(P([-6.9, -20.4], [43, -20.4], [43, -3], [-6.9, -3])).map(c => ({ ...c, roads: true }))];
 
@@ -114,11 +113,6 @@ export function build(K, T, m) {
   frame(30.6, -11, 1.3, .9, 0xd9a82e); frame(32.6, -12.6, .8, 1.35, 0x3f62ad); frame(34.6, -9.5, 1.6, 1.6, 0x3f7a55); frame(29, -9.2, 1, .8, 0x3558a8);
   { const [x, z] = at(33.4, -5), y = ground(x, z), F = K.on(at(32.2, -5), at(34.6, -5), y); for (const s of [-1, 1]) { K.quad(solid, F.X(0, s * .3, .12), F.X(2.4, s * .12, .12), F.X(2.55, s * .2, .55), F.X(-.1, s * .55, .5), rgb(0x2f9a5e, s < 0 ? .85 : 1)); } K.quad(solid, F.X(0, -.3, .12), F.X(0, .3, .12), F.X(2.4, .12, .12), F.X(2.4, -.12, .12), rgb(0x247a4a)); K.quad(solid, F.X(0, -.3, .12), F.X(0, .3, .12), F.X(-.1, .55, .5), F.X(-.1, -.55, .5), rgb(0x2f9a5e)); K.wallIn(four(F, 0, 2.4, -.5, .5)); }
   K.box(at(36.5, -14), A, 1.8, .5, .9, ground(...at(36.5, -14)), 0x4f93c4); K.edge(P([25.7, -5.5], [31, -5.4]), .16, .16, 0x84796a);
-  // ==== the salmon-pink house next door: low along the fence, two storeys towards the street (from two photos over the fence; its other sides are plain)
-  { const [sw, se, ne, nw] = HOUSE_WALLS, y = Math.max(ground(...sw), ground(...se)) + .05, PINK = 0xb58a76, TRIM = 0x6b635e, on2 = (p, q) => K.on(p, q, y), mid = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], w = (a, b, c, d) => ({ at: [a, b, c, d], d: .08, jamb: 0x4a4644, glass: { ...glass(0x4a4c50), hex: 0x5b6f7a } });
-    const block = (R, h0, h1, wins) => { R.forEach((p, i) => { const F = on2(p, R[(i + 1) % 4]); F.wall("plain", PINK, [[0, h0], [F.L, h0], [F.L, h1], [0, h1]], (wins[i] || []).map(q => w(...q)), { k: i % 2 ? .93 : 1 }); F.box(-.04, F.L + .04, .003, .06, h1 - .1, h1 + .03, TRIM); }); for (const [a, b, c] of K.cut(R)) K.tri(solid, [a[0], y + h1 - .02, a[1]], [c[0], y + h1 - .02, c[1]], [b[0], y + h1 - .02, b[1]], rgb(0x9a958f)); };
-    block([sw, se, ne, nw], -1.2, 3.7, { 0: [[1.6, 4.1, .9, 2.3], [6.6, 8.5, .9, 2.2], [9.4, 10, 1.4, 2.1], [10.6, 11.9, 1.1, 2.1]], 1: [[1.5, 3.6, .9, 2.2], [5.4, 8, .3, 2.3]] });
-    const u = (k, j) => mid(mid(sw, se, k), mid(nw, ne, k), j), R = [u(.34, .22), u(.8, .22), u(.8, .9), u(.34, .9)]; block(R, 3.7, 6.5, { 0: [[3.4, 4.1, .9 + 3.7, 2.35 + 3.7], [5.1, 5.8, 4.6, 6.05]], 1: [[1, 3.8, 4.4, 6]], 3: [[2.4, 3.6, 5.2, 5.9]] }); K.wallIn(HOUSE_WALLS); }
   // what you can't walk through
   K.wallIn(ROOM);
 }

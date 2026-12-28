@@ -9872,3 +9872,16 @@ Two faults, both in where a click lands (`F.on.clickGo`; now `goSpot`, beside th
   8% still out are garden beds and kerbs that are only drawn, which you walk through as well.
 - **Not tried on an iPhone.** A tap goes by it too.
 - `node --test tools/test-inverloch-click-walk.mjs`
+
+## 15 Williams Street, the pink house behind the hedge (29 December 2026)
+
+Ash, with a picture of it from the game: "render this house". It was a plain salmon box with a smaller one on top (`inverloch-childcare.mjs` drew it, from two photos over the fence). It's in a file of its own now, `inverloch-fifteen.mjs`. Its hedge, drive, fence and letterbox are where they were, in `inverloch-williams-west.mjs`.
+
+- **What it is:** a grey rendered front on four piers, with a porch behind them and a terrace on top; the pale pink rooms upstairs, set back, all to one height with a metal cap; the grey iron roof just showing over that; a low pink wing down the south fence; the garage at the end of the drive. In the yard, a pergola and a pale shed. The big gum
+  over the back lane is there as well: it's behind the house in every picture.
+- **How it was measured:** Google Street View of October 2025, from three spots along the street (none of its pictures are in here). Each corner that shows in two of them was worked out from the way it lies from each. They agree to about 20 cm, and `tools/test-inverloch-fifteen.mjs` keeps those angles. From the street the upstairs looks like three
+  heights: it's one, and further back in places. The back wing, the pergola and the shed are off the satellite picture, set on the street picture's corners. Then the town was drawn from the same three spots and put beside the pictures.
+- **Guesses:** every window on the north and west sides, the shed's walls, the garden behind the hedge, and the front door, which is in the shade of the porch in the one picture that looks that way.
+- **The front garden's about 4 m shorter than it is,** as the town's footpath is that far inside the real boundary along here (17 to 21 are the same). So you see more of the house over the hedge than you would.
+- You can walk up the drive and along the porch to the front door, and press it to claim the house. The rail in front of the door is there in the picture, so you come in at either end.
+- `node --test tools/test-inverloch-fifteen.mjs`
