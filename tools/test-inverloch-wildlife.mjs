@@ -49,6 +49,11 @@ test("both hands hold what they hold, her feet stay on the ground, and nothing j
     const q = [x - VAN.x, z - VAN.z], [c, a] = [Math.cos(VAN.h), Math.sin(VAN.h)]; assert.ok(Math.abs(q[0] * c - q[1] * a) > .99 + .2 || Math.abs(q[0] * a + q[1] * c) > 2.66 + .15, `in the van, ${say}`); }
   assert.ok(walked / 120 > 45 && beach > 500); });
 
+test("she walks tall with the crate, not stooped: hips up, back straight, head over her shoulders", () => {
+  let hips = 0, n = 0; for (let t = 0; t < R.T; t += .05) { const r = R.root(t), M = pose(R, t), y = R.level(t), f = [Math.sin(r.yaw), 0, Math.cos(r.yaw)], say = `${r.p.what} at ${r.s.toFixed(2)} s`; if (r.p.what !== "walk" || r.v < 1) continue;
+    const up = way(M[0], 1), lean = Math.atan2(dot(up, f), up[1]) * 180 / Math.PI; assert.ok(Math.abs(lean) < 4, `leaning ${lean.toFixed(1)} degrees, ${say}`); assert.ok(pos(M[2])[1] - y > .79, `hips ${(pos(M[2])[1] - y).toFixed(3)} m up, ${say}`); hips += pos(M[2])[1] - y; n++; }
+  assert.ok(n > 800 && hips / n > .845, `hips ${(hips / n).toFixed(3)} m up on the whole`); });
+
 test("stopped for a chat, wherever she'd got to: both feet down, and the net and the crate still in her hands", () => {
   for (let t = 0; t < R.T; t += 2.3) for (const yaw of [-2.4, -.7, .9, 2.6]) for (const step of [0, 1.1]) { const r = R.root(t), M = pose(W.standing(R, r.x, r.z, yaw, step), t), say = `at ${t.toFixed(1)} s, facing ${yaw}`; assert.ok(M.every(m => m.every(Number.isFinite)), say); assert.ok(!gone(M[6]) && gone(M[16]), say);
     const butt = pos(M[13]), d = way(M[13], 1), v = sub(hand(M[4]), butt); assert.ok(far(sub(v, d.map(c => c * dot(v, d)))) < .004, `the net, ${say}`); assert.ok(far(sub(hand(M[6]), put(M[15], [0, CRATE, 0]))) < .004, `the crate, ${say}`); const f = way(M[0], 2); assert.ok(f[0] * Math.sin(yaw) + f[2] * Math.cos(yaw) > .97, `she faces the way she's told, ${say}`);
