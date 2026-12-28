@@ -9248,7 +9248,7 @@ Rod walked the street on 14 December and took one photo square on to each shop, 
   They stand where the map has them, as the street in front does. Each is its own length but three, to meet what's beside it: 3A is a seventh longer, the pie shop a twelfth shorter and the dentist's a sixteenth shorter.
 - **A front's own measure** is `F`: `u` along it from its left end as you face it, `o` out from it to the street, and heights over the sea. `A3`, `PIE`, `AGENT`, `BENNY`, `ROW` (11 to 19) and `WEST` (23 to 27) are the lines.
 - **What came out.** The town centre's own shops here (`OLD`, four of `INV_TOWN`'s buildings), and what it stood on the footpath under its verandahs (`front`, `drops`): the app asks `globalThis.anSouth`. `invABeckettWest` is only for when this can't load. What it lays flat stays, and so
-  do the lamps, the garden beds, the arcade, and Alex Scott and Staff's red fascia, posts and roof sign.
+  do the lamps, the garden beds, the arcade, and Alex Scott and Staff's red fascia, posts and roof sign (the roof and red boards went by mistake: "Alex Scott and Staff's verandah", below).
 - **Signs.** One that's the colour of the board it's on is painted 2 px past its edges (`box(hex, -2, -2, w + 4, h + 4)`), or a thin line shows round it. In capitals, a sign's size is about 1.3 times the picture's height to fill it.
 - **Shop cards:** each front in `inverloch-shops.mjs` is where that shop's window is now. The row's were out by up to 5 m.
 - **People** walk past the pie shop's table, not through it (`tools/walkers/own_paths.py`).
@@ -9680,6 +9680,22 @@ Rod: "Suggest some features such as Market, Carnival & Christmas tree can be ena
 - Tests: `tools/test-inverloch-always-up.mjs` (the switches, and what the town says), `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-buttons.mjs` (the stand going and coming back) and
   `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
   switch these off before taking any code out.**
+
+## Inverloch: Alex Scott and Staff's verandah, under their roof sign (28 December 2026)
+
+Ash, with a picture from the footpath of the V sign up in the sky on three legs, and nothing under them: "Connect this properly based on the structure being updated".
+
+- **Why.** The south side's new shops leave out what the town centre stood there, and the agency's verandah was meant to stay. But `townModelBlock` takes everything that touches as one shape, and leaves all of it out when its
+  middle is among the new shops. The old verandahs shared their corners, so the agency's roof and red boards went with the pie shop's. The pictures on the boards, the posts and the sign are pieces of their own, so they stayed, in the air.
+- **What it is now.** In `app.html` (`awningBays`) the agency's roof and boards, over the arcade's way in as well, touch neither neighbour: 3 cm clear of the pie shop's, 15 of Benny's, and the boards 2 cm longer than the roof, so their ends
+  aren't in one plane. A post holds the end by Benny's, which used to rest on Benny's own. `inverloch-beckett-south.mjs` lays iron over that roof and a lining under it, as the shops beside it have (facing down, the old sheet took the light off the grass
+  and was nearly black). The sheet follows the land, which bends here, so the iron and the lining are 2 and 4 cm off it to clear it on Medium and Low as well. The sign's legs come down onto a plate each and run up the back of its boards, where they caught only the bottom 5 cm.
+- **Keeping something of the town centre's beside something that goes?** Leave a gap between them, a centimetre at least, and look at it from underneath.
+- **On Ultra** the old verandahs' beams, rafters, window frames and glass were still drawn, over both sides of the street (`detail-abeckett-ultra-v1.json`, which the model reads by itself): bare frames in front of Benny's, and out over the road
+  past TerryWhite's lace. All fourteen fronts it had have their own verandahs and windows now, so its list is empty. The beta reads the same file, so its old fronts on Ultra are as plain as they are on High.
+- About 180 triangles, no more draws, listeners, timers or fetches, and it's all built behind the loading screen. Tests: two in `tools/test-inverloch-beckett-south.mjs`, off the app's own code: neither the roof nor the boards touch what goes, and there's iron under each leg.
+
+**Guesses:** the post by Benny's, and what the lining's made of.
 
 ## Claim this as my house, in Layers (28 December 2026)
 

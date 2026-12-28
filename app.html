@@ -8895,7 +8895,12 @@ const handle = async (m, post) => {
         return [x+(b.nx+other.nx)*scale, z+(b.nz+other.nz)*scale];
       }
       for (const b of awningBays) {
-        const {x1,z1,x2,z2,shop} = b, p = eaveEnd(b,x1,z1), q = eaveEnd(b,x2,z2);
+        // (Alex Scott and Staff's roof and red boards, which carry on over the arcade's mouth, are a piece of their own: clear of the pie shop's, and 13 cm short of Benny's.
+        // townModelBlock takes whatever touches as one shape, and leaves all of it out when its middle is among the shops inverloch-beckett-south.mjs has. Joined to the pie
+        // shop's, these went with it, and the signs and the posts were left in the air. Ash, 28 December 2026: "Connect this properly based on the structure being updated".
+        // The boards go 2 cm past the roof at each end, or the two would end in one plane and flicker)
+        const {shop} = b, run = Math.hypot(b.x2-b.x1,b.z2-b.z1), ux = (b.x2-b.x1)/run, uz = (b.z2-b.z1)/run, in0 = shop === arcadeMouth ? .03 : 0, in1 = shop === agent ? .15 : 0, slide = ([x,z],d) => [x+ux*d,z+uz*d];
+        const [x1,z1] = slide([b.x1,b.z1],in0), [x2,z2] = slide([b.x2,b.z2],-in1); let p = slide(eaveEnd(b,b.x1,b.z1),in0), q = slide(eaveEnd(b,b.x2,b.z2),-in1);
         // (from just inside the wall's face, not the line behind it: their ends were in the same plane there, and flickered)
         const inn = shop === bake || shop === agent || shop === arcadeMouth ? 0 : .2, roof = new THREE.Shape([[x1+b.nx*inn,z1+b.nz*inn],[x2+b.nx*inn,z2+b.nz*inn],q,p].map(([x,z])=>new THREE.Vector2(x,-z)));
         const slab = new THREE.ExtrudeGeometry(roof,{depth:.11,bevelEnabled:false}); slab.applyMatrix4(flatDown);
@@ -8909,6 +8914,7 @@ const handle = async (m, post) => {
           slab.computeVertexNormals();
         }
         put(vb,slab,0xb6b4a6,mtx(0,G0+3.15,0,0),0xc6c5b8);
+        if (in0) p = slide(p,-.02); if (in1) q = slide(q,.02);
         const dx=q[0]-p[0], dz=q[1]-p[1], w=Math.hypot(dx,dz), yaw=Math.atan2(dx,dz), nx=-dz/w, nz=dx/w;
         const mx=(p[0]+q[0])/2, mz=(p[1]+q[1])/2, h=shop.face || .36, y=3.12+h/2;
         put(vb,new THREE.BoxGeometry(.15,h,w),shop.trim,mtx(mx,G0+y,mz,yaw));
@@ -8916,6 +8922,7 @@ const handle = async (m, post) => {
         const px = p[0]+.14*dx/w, pz = p[1]+.14*dz/w;
         civicPosts.push([px,pz,.06]);
         put(vb,new THREE.BoxGeometry(.105,3.14,.105),post,mtx(px,G0+1.58,pz,yaw));
+        if (shop === agent) { const ex = q[0]-.14*dx/w, ez = q[1]-.14*dz/w; civicPosts.push([ex,ez,.06]); put(vb,new THREE.BoxGeometry(.105,3.14,.105),post,mtx(ex,G0+1.58,ez,yaw)); }  // (and one at its far end, which used to rest on Benny's)
         if (shop.label) printedFronts.push({pos:[mx+nx*.09,mz+nz*.09], nx,nz,y,w:w-.12,h:h-.02,text:shop.label,bg:shop.sign || shop.trim,ink:shop.ink || "#fbf5e7"});
         b.fascia = {p,nx,nz,ux:dx/w,uz:dz/w,w,h,y};
       }
@@ -8962,22 +8969,24 @@ const handle = async (m, post) => {
           const quad = (cx, cz, y, nx, nz, ux, uz, w, h, [x0, y0, x1, y1]) => {
             const c = [[-w / 2, -h / 2, x0, y1], [w / 2, -h / 2, x1, y1], [w / 2, h / 2, x1, y0], [-w / 2, h / 2, x0, y0]];
             for (const i of [0, 1, 2, 0, 2, 3]) { const [a, b, px, py] = c[i]; P3.push(cx + a * ux, G0 + y + b, cz + a * uz); N3.push(nx, 0, nz); UV.push(px / 512, 1 - py / 512); } };
-          // the fascia pictures, a hair proud of the red fascias: Real Estate; the logo; the phone number a centimetre further out (where
+          // the fascia pictures, 1.5 cm proud of the red fascias: Real Estate; the logo; the phone number a centimetre further out (where
           // the two overlap it's red on red)
           { const f = mouthBay.fascia, w = f.w - 0.1, h = f.h - 0.08, d = f.w / 2;
-            quad(f.p[0] + f.ux * d + f.nx * 0.08, f.p[1] + f.uz * d + f.nz * 0.08, f.y, f.nx, f.nz, f.ux, f.uz, w, h, [0, 0, 512, 200]); }
+            quad(f.p[0] + f.ux * d + f.nx * 0.09, f.p[1] + f.uz * d + f.nz * 0.09, f.y, f.nx, f.nz, f.ux, f.uz, w, h, [0, 0, 512, 200]); }
           { const f = agentBay.fascia, h = f.h - 0.08, w = h * 2.56, d = 0.06 + w / 2;
-            quad(f.p[0] + f.ux * d + f.nx * 0.08, f.p[1] + f.uz * d + f.nz * 0.08, f.y, f.nx, f.nz, f.ux, f.uz, w, h, [0, 200, 512, 400]);
+            quad(f.p[0] + f.ux * d + f.nx * 0.09, f.p[1] + f.uz * d + f.nz * 0.09, f.y, f.nx, f.nz, f.ux, f.uz, w, h, [0, 200, 512, 400]);
             const w2 = h * 256 / 112, d2 = 3.25 + w2 / 2;
-            if (d2 + w2 / 2 < f.w - 0.1) quad(f.p[0] + f.ux * d2 + f.nx * 0.09, f.p[1] + f.uz * d2 + f.nz * 0.09, f.y, f.nx, f.nz, f.ux, f.uz, w2, h, [256, 400, 512, 512]); }
+            if (d2 + w2 / 2 < f.w - 0.1) quad(f.p[0] + f.ux * d2 + f.nx * 0.1, f.p[1] + f.uz * d2 + f.nz * 0.1, f.y, f.nx, f.nz, f.ux, f.uz, w2, h, [256, 400, 512, 512]); }
           // the V sign on the verandah roof: two boards 2.4 m by 1.05 meeting at a point 0.9 m in from the fascia, each turned 32 degrees
           // off the street so one faces people coming from the east and the other from the west, over the logo's end of the agency.
-          // Steel legs down to the roof at the point and at each back end
+          // Steel legs from the roof up the back of the boards, at the point and at each back end, each on a plate (its top's 6 cm over this
+          // roof's sheet: the iron laid on it, in inverloch-beckett-south.mjs, is 2 to 5)
           { const b = agentBay, L = Math.hypot(b.x2 - b.x1, b.z2 - b.z1), ux = (b.x2 - b.x1) / L, uz = (b.z2 - b.z1) / L, nx = b.nx, nz = b.nz;
             const Wf = 2.4, H = 1.05, th = 32 * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th), outA = 2.3, s0 = 2.3, y = 4.72 + H / 2;
             const ax = b.x1 + ux * s0 + nx * outA, az = b.z1 + uz * s0 + nz * outA;
             const roofY = out => 3.15 + 0.24 * (1 - out / 3.2) + 0.11;
-            const leg = (x, z, out) => { const h = y - H / 2 - roofY(out) + 0.05; put(vb, new THREE.BoxGeometry(0.07, h, 0.07), 0x3c3d3f, mtx(x, G0 + roofY(out) + h / 2, z, Math.atan2(ux, uz))); };
+            const leg = (x, z, out) => { const h = y + H / 2 - 0.1 - roofY(out), turn = Math.atan2(ux, uz); put(vb, new THREE.BoxGeometry(0.07, h, 0.07), 0x3c3d3f, mtx(x, G0 + roofY(out) + h / 2, z, turn));
+              put(vb, new THREE.BoxGeometry(0.24, 0.08, 0.24), 0x6b6e70, mtx(x, G0 + roofY(out) + 0.02, z, turn)); };
             for (const side of [1, -1]) {  // (1: the face turned west, down the street towards Benny's; -1: the one turned east)
               const dx = side * ux * cs - nx * sn, dz = side * uz * cs - nz * sn;       // from the point back along the board
               const Nx = nx * cs + side * ux * sn, Nz = nz * cs + side * uz * sn;       // the way it faces
@@ -8986,7 +8995,7 @@ const handle = async (m, post) => {
               put(vb, new THREE.BoxGeometry(Wf, H, 0.06), agent.trim, mtx(cx - Nx * 0.035, G0 + y, cz - Nz * 0.035, Math.atan2(Nx, Nz)));
               leg(ax + dx * (Wf - 0.3) - Nx * 0.1, az + dz * (Wf - 0.3) - Nz * 0.1, outA - (Wf - 0.3) * sn); }
             put(vb, new THREE.BoxGeometry(0.09, H, 0.09), agent.trim, mtx(ax - nx * 0.03, G0 + y, az - nz * 0.03, Math.atan2(ux, uz)));  // (the edge where they meet)
-            leg(ax - nx * 0.15, az - nz * 0.15, outA - 0.15); }
+            leg(ax - nx * 0.13, az - nz * 0.13, outA - 0.13); }
           const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P3, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(N3, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2));
           TG.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: .6, metalness: 0 }))); } }
       done(vb, { roughness: .6, metalness: .25 });
@@ -21114,7 +21123,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=109", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=110", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27289,6 +27298,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Alex Scott's roof sign stands on its verandah again", "The new shops had left the agency's verandah out, so its signs and red posts were hanging in the air. Its roof is back, iron like the shops beside it, from the pie shop's to Benny's and over the arcade's way in, with a lining over your head and the red boards closed at the ends. The sign's legs stand on it, each on a plate, and run up the back of the boards. The post by Benny's is a guess. On Ultra, the old verandahs' bare frames are gone from both sides of the street too: they hung in the air in front of the new shops", -179.35, -348.21, -2.5, 0.16],
     ["Ian, of the Lions, at the market", "He said yes to being in it. Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). He's in the club's shirt and cap with a name badge, and does a lap of the stalls every two and a half minutes, with a spell at the front of the barbecue each time, right here. Walk up and he waves", -9.3, -184.9, -0.07, -0.05],
     ["The V/Line bus, at the coach stop", "The bus is a V/Line coach now: white with purple ends, INVERLOCH in lights over the windscreen and the name in plain letters. It's parked at the stop on The Esplanade by the Environment Centre, its door where you'd wait. Get in and it drives as it did, and everyone else sees the same coach. The stop's yellow lines are on the road from end to end as well: their middles were under it", -20.91, -281.01, -2.878, -0.04],
     ["Claim this as my house", "Stand out the front of a house, open Layers and press Claim this as my house. Type a first name, and a little sign goes in there that everyone sees: \"Sam's house\". The same card has Why doesn't my house look like the real one?, and a way to ask for it to be updated, which writes you an email to send to Ash. Tap a sign to take the name off", -14, -531, 4.55, -0.05],
