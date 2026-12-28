@@ -6,7 +6,7 @@
 // so there's one place to change them. What's only about the town in here, and not the real one, has no page to list. No phone numbers.
 //
 // Moorooka's signs open this too, with its own lists (moorooka-prime-menu.mjs): HERE, further down, is what a town has to say for itself.
-import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=8";
+import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=9";
 
 export const CHECKED = "26 December 2026";
 // the video about the town (17 MB). Nothing of it's fetched until Watch the video is pressed, and then it plays as it comes. (null: its button isn't there)
@@ -186,7 +186,7 @@ const CSS = `
 .pt-ring.go::before { animation: ptFlash 0.9s ease-in-out infinite; } .pt-ring.go::after { animation: ptPulse 0.9s ease-in-out infinite; } @keyframes ptFlash { 50% { opacity: 0.5; } } @keyframes ptPulse { 50% { inset: -12px; opacity: 0.35; } } @media (prefers-reduced-motion: reduce) { .pt-ring.go::before { animation: none; opacity: 0.25; } .pt-ring.go::after { animation: none; } }
 .pt-card { position: absolute; left: 50%; width: min(400px, calc(100% - 28px)); box-sizing: border-box; display: grid; gap: 6px; padding: 14px 16px; border-radius: 18px; background: #fffdf8; color: #17212b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); } .pt-card b { font: 800 1.08rem/1.25 "Bricolage Grotesque", var(--ui, system-ui, sans-serif); } .pt-card kbd { padding: 2px 7px 3px; border-radius: 6px; background: #17212b; color: #fff; font: 700 0.76rem/1 var(--ui, system-ui, sans-serif); vertical-align: 2px; }
 .pt-card div { display: flex; gap: 8px; margin-top: 6px; } .pt-card button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: #ece6d8; color: #17212b; font: 700 0.95rem var(--ui, system-ui, sans-serif); cursor: pointer; } .pt-card button.yes { flex: 1.6; background: #ffd257; color: #1b1830; font-weight: 800; } .pt-card button[hidden] { display: none; } .pt-card button:focus-visible { outline: 3px solid #1b6fd0; outline-offset: 2px; }`;
-const ICON = { video: "M8 5.5v13l11-6.5z", tour: "M9 11V5.5a1.8 1.8 0 0 1 3.6 0V11m0-.8a1.7 1.7 0 0 1 3.4 0V12m0-.6a1.6 1.6 0 0 1 3.2 0v3.9c0 3.4-2.3 5.7-5.6 5.7-2.6 0-4-1-5.2-3l-2.7-4.4c-.9-1.6 1-2.9 2.2-1.6L9 13.6V11", say: "M4 5.5h16v10.5h-8.5L7 20v-4H4zM8 9h8M8 12.4h5", link: "M9.4 14.6l5.2-5.2M11.2 6.9l1.7-1.7a4.2 4.2 0 0 1 5.9 5.9l-1.7 1.7M12.8 17.1l-1.7 1.7a4.2 4.2 0 0 1-5.9-5.9l1.7-1.7", tick: "M5 12.6l4.6 4.6L19 7.4" };
+const ICON = { home: "M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20", video: "M8 5.5v13l11-6.5z", tour: "M9 11V5.5a1.8 1.8 0 0 1 3.6 0V11m0-.8a1.7 1.7 0 0 1 3.4 0V12m0-.6a1.6 1.6 0 0 1 3.2 0v3.9c0 3.4-2.3 5.7-5.6 5.7-2.6 0-4-1-5.2-3l-2.7-4.4c-.9-1.6 1-2.9 2.2-1.6L9 13.6V11", say: "M4 5.5h16v10.5h-8.5L7 20v-4H4zM8 9h8M8 12.4h5", link: "M9.4 14.6l5.2-5.2M11.2 6.9l1.7-1.7a4.2 4.2 0 0 1 5.9 5.9l-1.7 1.7M12.8 17.1l-1.7 1.7a4.2 4.2 0 0 1-5.9-5.9l1.7-1.7", tick: "M5 12.6l4.6 4.6L19 7.4" };
 let styled = false;
 
 // what's this town's: its name, what sort of place it's a copy of, where it is on the web, its lists, whose words the landmarks' are and when they were checked, the folder its pictures are in, and the button tour
@@ -221,7 +221,9 @@ export function fill(q, page, ctx, town = HERE) {
   const learn = () => { const body = P.frame(q, q.title), opts = el("div", "pr-opts"), opt = (icon, n, t, on) => { const b = btn("pr-opt", "", on), w = el("span"); w.append(el("b", "", n), el("small", "", t)); b.append(svg(icon), w); opts.append(b); };
     if (VIDEO) opt("video", "Watch the video", `A look around the town, with sound. About ${VIDEO.long}.`, video); opt("tour", "Show me the buttons", "Flashes each button and says what it does, like Go to and its Autodrive.", start);
     if (!globalThis.EXPLORE_APP) opt("say", "Tell the team", "Send the people who built it a compliment, a complaint or a request.", feedback);  // (not in the iPhone app: it sends your name and what you type, and the app's privacy page says it never does. Settings, About has Help and contact there)
+    const lions = globalThis.EXPLORE_APP ? null : town.LANDMARKS.find(a => a.web); if (lions) opt("home", lions.n, "Your home or business, for a donation to the Inverloch Lions Club.", () => offer(lions));  // (the board beside these three says the same: inverloch-landmarks.mjs)
     body.append(el("p", "", `${town.name} is a 3D copy of the real ${town.real}. You can walk it, drive it and fly over it.`), opts); top(body); };
+  const offer = a => { const body = P.frame(q, a.n, learn), l = el("a", "pr-go", a.go[0]); l.href = a.go[1]; l.target = "_blank"; l.rel = "noopener"; body.append(...a.t.map(t => el("p", "", t)), l); };
   const start = () => { if (!T.walk) T.toMode?.(true); tour({ ...ctx, root, all: town.steps }); P.close(); };
   // (played by the same press that asked for it, or an iPhone won't. The town goes quiet while it's on; P.leave is what the card does before it shows something else or shuts, so the rest of it isn't fetched)
   const video = () => { const body = P.frame(q, "Watch the video", learn), w = el("div", "pr-vid"), v = document.createElement("video"), s = spin(), busy = on => { s.style.display = on ? "" : "none"; }, hush = () => { try { T.snd?.quiet?.(document.hidden || (v.isConnected && !v.paused && !v.ended)); } catch {} };
