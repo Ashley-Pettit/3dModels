@@ -29,7 +29,7 @@ export const art = {};
 
 export function build(K) {
   const { ground, small, solid, quad, rgb } = K, G = scrub(K, { seed: 43 }), { rnd, span } = G, circle = (x, z, r, n = 9) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, k = r * span(.9, 1.1); return [x + Math.cos(a) * k, z + Math.sin(a) * k]; });
-  const H = { ...HUES, gum: [.45, .5, .36], old: [.38, .44, .31], pale: [.53, .58, .43], light: [.48, .6, .33], flower: [.66, .74, .4] }, dim = (hue, k) => H[hue].reduce((n, v, i) => n | Math.round(Math.min(1, v * [.34, .4, .3][i] * k) * 255) << 16 - i * 8, 0);
+  const H = { ...HUES, gum: [.45, .5, .36], old: [.38, .44, .31], pale: [.53, .58, .43], light: [.48, .6, .33], flower: [.66, .74, .4] }, dim = (hue, k) => H[hue].reduce((n, v, i) => n | Math.round(Math.min(1, v * [.62, .68, .56][i] * k) * 255) << 16 - i * 8, 0);
 
   // ==== how the trees are made. A clump: a dark lump, with cut-outs of leaves all round it. `y` is how high it is on the map
   const clump = (x, y, z, R, hue, crest = true) => { K.leaves(x, y, z, R * .6, R * .44, dim(hue, span(.9, 1.15)), { rough: .28, n: 6 }); const n = small ? 3 : 4, a0 = rnd() * 3; for (let j = 0; j < n; j++) { const a = a0 + j * 6.2832 / n + span(-.35, .35), m = [Math.cos(a), Math.sin(a)], q = R * span(.5, .82), p = [x + m[0] * q, z + m[1] * q]; G.card(p, m, R * span(1.6, 2.5), R * span(1.15, 1.7), y - R * span(.55, .88) - ground(...p), "clump", H[hue], span(.8, 1.08), -R * span(.04, .28), span(-.35, .35)); } if (crest) G.crest(x, z, R * .95, y + R * .12 - ground(x, z), span(.5, .68)); };
