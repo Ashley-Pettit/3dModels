@@ -29,7 +29,7 @@ const back = p => [...p].reverse();
 export const BUSH = { road: [...EDGE.south, ...EDGE.up.slice(1), ...EDGE.street.slice(0, -1)], track: [...EDGE.logs, ...EDGE.far.slice(1), ...EDGE.down.slice(1, -1)], belt: [...EDGE.path, ...EDGE.tip.slice(1, -1)], sea: [...EDGE.way, ...EDGE.west.slice(1, -1), ...EDGE.sand, [-121.4, -98.2], [-121.8, -112]] };
 const inBush = (x, z) => Object.values(BUSH).some(r => inside(r, x, z));
 // ---- what stands about: the old cypress's trunk, the living ones, the big gum by the logs, the tree with the cars either side of it, the power pole, the four posts across the track, the logs
-export const TRUNK = [-201, -102.4], CYPRESS = [[-210.8, -91.4], [-125.6, -148.6]], GUM = [-156.4, -144.4], BANKSIA = [-185.6, -98.7], POLE = [-187.7, -128], POSTS = [[-165.9, -142.9], [-165.05, -143.05], [-164.3, -143.1], [-163.05, -143.1]], LOGS = [[-162, -142], [-159.4, -139.9], [-155.7, -142.1]];
+export const TRUNK = [-201, -102.4], CYPRESS = [[-210.8, -91.4], [-127.4, -146.6]], GUM = [-156.4, -144.4], BANKSIA = [-185.6, -98.7], POLE = [-187.7, -128], POSTS = [[-165.9, -142.9], [-165.05, -143.05], [-164.3, -143.1], [-163.05, -143.1]], LOGS = [[-162, -142], [-159.4, -139.9], [-155.7, -142.1]];
 const OLD = [-202.1, -118.4];   // (a made-up power pole of the town's, in the middle of the cars)
 export const gone = () => false;
 export const noPeople = (x, z) => x > -226 && x < -113 && z > -180 && z < -36 && (inBush(x, z) || [TRUNK, ...CYPRESS, GUM, BANKSIA].some(p => Math.hypot(x - p[0], z - p[1]) < 2));
