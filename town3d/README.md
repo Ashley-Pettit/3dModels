@@ -9906,3 +9906,18 @@ Ash, 28 December 2026: "Investigate recent crashes in Inverloch: they were on pc
 - **The crash notes:** there was one between all the tabs of a browser, so a town opened in one tab took the note of another that was still opening for a crash. Each tab has its own now. On a computer, one written less than 15 seconds ago is looked at again 20 seconds later, and if it's moved on, that tab's alive.
 - **Not tried on a real PC,** only in Chrome without a graphics card.
 - `node --test tools/test-inverloch-one-town.mjs`
+
+## Explore: the view doesn't hop (all three towns, 29 December 2026)
+
+Ash, 28 December 2026: "there are issues with the camera viewport jumping around". The mouse was the first cause put right (above, 28 December). Then the view was recorded frame by frame, on foot, in a car on 2 km of roads and in a plane, looking for anything it does in one frame that you'd see. Three things were left:
+
+- **Pushing against a hedge or a fence.** You're helped along by half a metre sideways, about three times a second (`bsUnstick`: Ash, 29 November 2026, "I struggle to get around objects"). It went in one frame, 51 cm, and everything on the screen with it. You still go just as far and as often, but what's drawn glides there (`bsGlide`): the most
+  it moves in a frame is an ordinary step's, 11 cm.
+- **Zoomed out on foot.** You and the view went by the ground itself, not by your eyes' smoothed height (`bsSteady`). So it went up a whole kerb in a frame, and outside 15 Williams Street, over a gap 6 cm wide between two pieces of the ground, 29 cm down and 39 up in two frames. `bsFeet` puts both where your eyes say your feet are: 1 cm at most.
+  When something behind you brings the view in, it goes back out three times slower than it came.
+- **A car's view, left alone, going back behind it** (planes, boats and the rest too). It went at full speed from the first frame, up to 425 degrees a second if you'd got in facing the bonnet, and only in the frames you were over 1 m/s, so it went in jerks at a crawl. `bsSettle` eases into it, and turns at 110 degrees a second at most. When it does it
+  hasn't changed: 1.2 s after you last looked round, and never if you've set the view yourself.
+
+What moves you, what stops you, and how the sticks, the keys and the mouse work are as they were. Ordinary driving, flying and walking over kerbs close in were smooth already. A passenger's view wasn't touched: it has its own smoothing (`townGlide`). **Not tried on an iPhone, or on a PC with a real mouse.**
+
+- `node --test tools/test-inverloch-steady-view.mjs`
