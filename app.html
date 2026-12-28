@@ -21075,7 +21075,7 @@ const handle = async (m, post) => {
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the houses people have claimed (Ash, 28 December 2026: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house"): a little sign out the front of each with a first
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
-    const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=3", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
+    const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=4", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
@@ -21114,7 +21114,7 @@ const handle = async (m, post) => {
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
     const housing = inv ? import(new URL("inverloch-open-house.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
     // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
-    const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
+    const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
@@ -21133,7 +21133,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=112", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=113", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -27312,6 +27312,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Williams Street's front doors", "Press this one to claim the townhouse, from 2 m or closer. Most of the new front doors along here did nothing before. The gaps between The Reefs' garages, where you could see through to the grass, are closed up too", 6.815, -508.115, -0.035, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, half as fast again as the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
     ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: ten minutes", "Games go for ten minutes now, not five. Points count double from 7 to 9 minutes in, with a call on the radio, and everyone's still put in a plane with a minute to go. Nobody can fly higher than 200 m, bots are 5% slower, and whoever's in front goes a little slower, the further in front the more. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
