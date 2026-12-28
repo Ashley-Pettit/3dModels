@@ -3499,6 +3499,9 @@ yellow path only show the path to the next checkpoint."
   - On a computer: hold the left button and you walk, the mouse left or right of the middle turning you (as it steers the car). Hold the
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
   - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
+  - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 16.5 m/s, where the walk's 11, easing back to
+    11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
+    it'd have outrun everyone. A 79 m click takes 5 s, from 7.25.
 - **Number 6's stairs** (Ash: "Fix the stairs, I can walk up them and got stuck"):
   - Your eyes follow the ground eased, so climbing, your feet worked out from them were most of a metre under the stair you were on.
     A stair more than 0.8 m over them didn't count as something to stand on. Up the stairs, a step onto "nothing" is taken back, so
@@ -8787,7 +8790,7 @@ goes up and comes down with the other 64 when the Market Day button's pressed (`
   30 times a second and only within 60 m. Nothing listens or fetches.
 - **They're nobody in particular.** The photos are of real volunteers and the site's public, so they aren't copies: the club's blue shirts, caps, a hoodie and a hi-vis vest, mixed up, with no faces or names. The badge is a plain one with the club's name.
 
-**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor and the walking frame. (The fruit stall and the truck next door went in the next day: "the fruit, coffee and bread stalls beside the Lions'".)
+**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor, the fruit stall and the truck next door, and the walking frame.
 
 ## Inverloch Prime goes by its own name and address (27 December 2026)
 
@@ -9617,27 +9620,11 @@ round the corner, and so does the aerial.
 
 Tests: the last two in `tools/test-inverloch-abeckett-top.mjs`.
 
-## Inverloch: the fruit, coffee and bread stalls beside the Lions' (28 December 2026)
+## Inverloch: market day's stalls, back as they were (28 December 2026)
 
-`town3d/inverloch-market-stalls.mjs`. Rod's ten photos of the Lions' stall (27 December 2026, "Create a market model") have three more stalls in them, and they go up with the rest on market day, on sites 1 to 3 and 44, in place of the
-made-up ones there. Nobody was on site 2: the coffee van was parked across it. So 64 stalls go up, not 65.
-
-- **Where they are.** Nine of the photos were solved together from the Lions' marquee, which was already in its place: each camera, the four other marquees and the truck. The stalls come out within about 30 cm of where the photos have them,
-  the coffee van within half a metre. The long blue marquee is 40 cm shorter than in life and the truck is 15 cm further west, so they're clear of the made-up stall on site 45.
-- **Fruit:** two blue marquees, tables under black cloths, a stack of apricots, a heap of oranges, garlic in nets and in a basket, greens, crates, and a white truck behind with its side door open on the stall.
-- **Coffee:** a maroon marquee, a counter with palings across it, the menu and four small blackboards, two cool boxes, a table of cups to keep, and a white van backed up to it with its tail up and its side door slid back.
-- **Bread:** a white marquee, a banner, crates of loaves on two tables.
-- **Its own kit,** made when the market goes up and let go of when it's packed away, as the Lions' is: about 7,800 triangles (5,500 on a phone) and one picture, 25 to 50 ms here. If they can't be made, the made-up stalls go up on those
-  sites instead (`show` in `glade-market.mjs`).
-- **You can walk in under them.** What stops you is each table, leg, truck and van (`SOLID`). One test floods the lawn from the path and fails if there's a spot you couldn't walk out of. Two of the Lions' volunteers moved for that and for
-  the fruit stall's corner post, and Ian's lap goes by with more than a metre to spare.
-- **Faces look outwards** (`put`). A flat piece that faces in is streaked by its own shadow: the truck's cab was, until they were turned round.
-- **No names:** the stallholders', the marquees' and the truck's makers', and the prices, are left off. Nobody in the photos is here.
-
-**Guesses:** the far ends of the tables, what's inside the truck and the van, and the words on the blackboards. **Left out:** the bread stall's van (the bank's steeper there in the town than in the photo, so it would lean), and the food
-trailer across the path, which only shows its corner.
-
-Tests: `tools/test-inverloch-market-stalls.mjs`.
+The fruit, coffee and bread stalls beside the Lions' were drawn from Rod's photos and went live that evening ([#1858](https://github.com/Ashley-Pettit/3dModels/pull/1858)). Ash, the same night: "restore the market day stalls back to their
+original other than the lions stall". So sites 1 to 3 and 44 have the made-up stalls they had before, 65 stalls go up again, and two of the Lions' volunteers are back where they stood. The Lions' own stall and Ian are as they were. **Don't
+bring the three back** without asking him.
 
 ## Inverloch: across the road from Mitre 10 (28 December 2026)
 
@@ -9814,9 +9801,24 @@ Four of the buildings there were drawn as shops, and the rest were plain boxes.
 - About 28,000 triangles in five draws and one small picture (the sign). The rooms show within 75 m, and past that their windows are plain dark glass. Working out the ways round takes about 45 ms while the town loads.
 - **When one's sold,** take it off the list (`tools/inverloch/sales.csv`): the test fails until it's out of `HOMES` too, or its card says so.
 - **Their for sale signs** stood on the footpath. 22's is against its front fence and 4/20's is on the grass by the kerb now (`STANDS` in `tools/inverloch/sales.py`). Run with `--homes`, that script turfs two ground pictures elsewhere in town again: put those back.
-- These homes can be claimed by pressing on them, though there was no house there for `front-doors.mjs` to find: a place that draws one says where its walls are (`HOMES` in its file, `drawn` in `home-claims.mjs`). Not 22 or 4/20.
+- These homes can be claimed by pressing on them, though there was no house there for `front-doors.mjs` to find: a place that draws one says where its walls are (`HOMES` in its file, `drawn` in `home-claims.mjs`), one outline to a home, porch and all. Not 22 or 4/20.
+  A wall is what has more than a metre of something solid behind it, and most porches don't: the front doors at The Reefs, 24 and 21B did nothing when you pressed them until that outline counted as well (`within`, later the same day).
+- **Put right later the same day:** you could see through to the grass between two pairs of The Reefs' garages (their walls were 7 cm and 1 cm apart), and into the taller ones' roofs. A pot plant's leaves came out through 4/20's front wall, and the lining of 22's kitchen wall through its back corner.
 - **Not tried on an iPhone.** Looked at in a browser at phone and computer sizes, and walked through by tapping, in and out of both.
 - Tests: `tools/test-inverloch-open-homes.mjs` (every room can be walked to, no way into a wall, taps go round things, the land's under the floors, nothing flickers, the sign's words), and `tools/test-inverloch-rods-list.mjs`.
+
+## The town moves, whatever the computer asks for, and fewer people in Inverloch (28 December 2026)
+
+Ash, with five pictures from his computer: "dude stuck in footpath here", "another dude stuck", "another", "stuck in car", "people stuck". Then: "decrease the amount of people around town by about 30%".
+
+- **Why they were stuck.** Each town's model stops everything of its own when the browser says `prefers-reduced-motion: reduce`: Windows with Animation effects switched off, a remote desktop, an iPhone on Reduce Motion. Inverloch's 307 people are put out before its footpaths go down, and it's walking that lifts them onto
+  the paving and sends them along it (`townWalkers`, `anPeople`). So on a computer like that they stayed as first put: 50 of the 173 on the streets 10 to 36 cm down in the paving, two in parked cars. Opened in a browser set that way, the man at the Invy Cafe's window was exactly as in Ash's picture.
+- **What else had stopped:** the water, boats and gulls, the people out walking in Moorooka, a flood rising in Logan, and the sharpness that drops when a computer's slow, in Inverloch and Moorooka. So Auto never stepped down there either, as it waits for the sharpness to be at its lowest.
+- **Now** `make`, in `townModelPair`, says `setAnimating(true)` to every model once it's ready, a sharper one built later too. The app's own cars, players and walkers never stopped for that setting, so a still town round them wasn't what anyone had asked for. The page's own animations (spinners, cards sliding in, the
+  T-rex shaking the view) still do as they're told.
+- **30% fewer in Inverloch** (`invFewer`): three in ten are left out by where they stand, the same ones for everybody, from the streets, the parks and the beach alike: 273 down to 187. Nobody's walked who isn't there. The ones who walk near you are 7 on a computer (10 before) and 4 on a phone (6). Moorooka and Logan are as they were.
+- **Checked** at computer size with reduced motion on: 45 seconds of everyone walking, nobody through a parked car, nobody visible more than 7 cm from what they're standing on. **Not tried on an iPhone.** On one with Reduce Motion off nothing changes but there being fewer people.
+- `node --test tools/test-inverloch-town-moves.mjs`
 
 ## Escape Artist: restart, join late, who's been asked, and planes (28 December 2026, night)
 

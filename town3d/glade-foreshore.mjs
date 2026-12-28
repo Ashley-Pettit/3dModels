@@ -2,7 +2,7 @@ export { loadGlade } from "./glade-soundshell.mjs";
 import { clearings as shellClearings, installGlade as installSoundshell, soundshellJumps } from "./glade-soundshell.mjs";
 import { gladeWalkingRoute, installGladeWalking } from "./glade-walking.mjs";
 import { gladeDetails } from "./glade-details.mjs";
-import { createGladeMarket } from "./glade-market.mjs?v=2";
+import { createGladeMarket } from "./glade-market.mjs";
 
 // V52's packed house 5921 is centred inside the handoff's stone shelter.
 // (Explore fetches this file only once you're near the Glade, but clears these spots and lists the Glade's places in Jump to from the

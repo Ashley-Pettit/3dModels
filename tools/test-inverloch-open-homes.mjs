@@ -5,6 +5,8 @@ import { COTTAGE, HOMES, SIGN, SMALL, TOWNHOUSE, floorAt, home, inside, installO
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { at, from } from "../town3d/inverloch-home-parts.mjs?v=1";
 import { fights } from "./flicker/planes.mjs";
+import { place } from "./inverloch/places-stub.mjs";
+import { press, within } from "../town3d/front-doors.mjs";
 import { inflateSync } from "node:zlib";
 const text = f => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), app = text("app.html"), src = text("town3d/inverloch-open-homes.mjs"), P = list.PLACES;
 const deep = (S, a, b, r) => S.reduce((m, [a0, a1, b0, b1]) => { const x = Math.max(a0 - a, 0, a - a1), y = Math.max(b0 - b, 0, b - b1), d = x || y ? -Math.hypot(x, y) : Math.min(a - a0, a1 - a, b - b0, b1 - b); return Math.max(m, r + d); }, 0);
@@ -53,6 +55,24 @@ test("the insides aren't the real ones, and a sign as you come in says so", () =
 test("they're light enough, all numbers, and nothing in them fights for the same space", () => {
   const { parts, H } = build(); for (const p of parts) for (const k of ["positions", "colors", "uvs"]) if (p[k]) assert.ok(p[k].every(Number.isFinite), k); const n = H.triangles.reduce((a, b) => a + b, 0); assert.ok(n < 30000, `${n} triangles`); assert.ok(parts.length <= 5); assert.ok(src.length < 84000, `${src.length} characters`);
   const [ox, oz] = at(17, 16.5); assert.deepEqual(fights([0, 2].map(i => loose(parts[i])), { reach: 1 }).map(f => { const [u, v] = from(f.at[0] + ox, f.at[2] + oz); return `${f.area} m2 at ${u.toFixed(2)}, ${v.toFixed(2)}, ${f.at[1]} up: ${f.of.join(" and ")}`; }), []); });
+
+test("nothing in the rooms comes out through the walls", () => {
+  const { parts } = build(), [ox, oz] = at(17, 16.5), out = [], rooms = [[COTTAGE, [[-1.9, 12.9, 22.6, 28.3], [12.9, 17.3, 22.6, 24.95], [12.9, 19.95, 24.95, 28.9]]], [TOWNHOUSE, [[0, 4.9, 2.4, 12.8], [4.9, 6.24, 4.6, 6.4], [4.9, 8.4, 6.4, 12.8]]]];
+  for (const { positions: q } of parts) for (let i = 0; i < q.length; i += 3) { const x = q[i] + ox, z = q[i + 2] + oz; if (!rooms.some(([h, R]) => { const [a, b] = home(h, x, z); return R.some(([a0, a1, b0, b1]) => a > a0 - .004 && a < a1 + .004 && b > b0 - .004 && b < b1 + .004); })) out.push(from(x, z).map(v => v.toFixed(2)).join()); }
+  assert.deepEqual(out, []); });
+
+test("a press on any of the street's new front doors is a press on that home, and not the one next door", () => {
+  const S = place(["reefs", "williamsEast", "williamsWest"], { lend: ["ripple", "gladeBush"] }), rings = list.homes.map(r => r.flat()), full = (x, z) => S.room(x, z) === 0, boxes = S.walls.map(r => r.flat()), wall = (x, z) => within(boxes, x, z) || within(rings, x, z), mid = P.reefs.PAIRS.map(q => q[0]);
+  // [across, up the street, the way it faces]: 17's three, 21A, 21B, 24, and the six at The Reefs that are shut
+  const doors = [[-42.9, 13.7, 0, 1], [-63.2, 16.25, 1, 0], [-51.25, 10.9, 0, 1], [-62.4, 45.4, 1, 0], [-36.9, 44.5, 1, 0], [6.35, 42.66, -1, 0], ...[mid[0] + 5.44, mid[1] - 5.44, mid[2] - 5.44, mid[2] + 5.44, mid[3] - 5.44, mid[3] + 5.44].map(u => [u, 4.6, 0, -1])];
+  for (const [u, v, a, b] of doors) for (const far of [.9, 1.4, 1.9]) for (const s of [-.3, 0, .3]) { const you = at(u + a * far, v + b * far), [x, z] = at(u + b * s, v + a * s), eye = { x: you[0], y: S.land(...you) + 1.7, z: you[1] };
+    assert.ok(press("inv", () => ({ list: new Int16Array(0), rings }), eye, [x - you[0], -.3 * far, z - you[1]], { x: you[0], z: you[1] }, { full, wall, gone: () => false, ground: S.land }), `the door at ${u.toFixed(1)}, ${v}, from ${far} m`); }
+  assert.match(text("town3d/home-claims.mjs"), /S\.depth\(x, z, 0, 0, \.1\) > 1\.1 \|\| within\(own, x, z\)/); for (const u of [mid[0], mid[2], mid[3], (mid[0] + mid[1]) / 2, (mid[2] + mid[3]) / 2]) assert.ok(!wall(...at(u, 9)), "what's between two of them is the end of both"); assert.ok(!list.homes.some(r => within([r.flat()], ...at(mid[1] + 2.5, 8))), "number 4's for walking into");
+  // (and the pairs' garages meet, so you can't see through to the grass behind)
+  const T = S.parts.filter(p => !p.onGround).map(p => p.positions), way = [.1284, -.99172]; for (let i = 0; i < 3; i++) { const c = (mid[i] + mid[i + 1]) / 2, y = Math.max(P.reefs.PAIRS[i][1], P.reefs.PAIRS[i + 1][1]) + 1.2; for (let d = -.2; d <= .2; d += .02) { const [x, z] = at(c + d, 3); let first = 1e9;
+    for (const q of T) for (let k = 0; k < q.length; k += 9) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = q.subarray(k, k + 9); if (Math.min(ay, by, cy) > y || Math.max(ay, by, cy) < y || Math.abs(ax - x) > 12 || Math.abs(az - z) > 12) continue; const e = [bx - ax, by - ay, bz - az], f = [cx - ax, cy - ay, cz - az], h = [-way[1] * f[1], way[1] * f[0] - way[0] * f[2], way[0] * f[1]], D = e[0] * h[0] + e[1] * h[1] + e[2] * h[2]; if (Math.abs(D) < 1e-9) continue;
+      const s = [x - ax, y - ay, z - az], g = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / D, r = [s[1] * e[2] - s[2] * e[1], s[2] * e[0] - s[0] * e[2], s[0] * e[1] - s[1] * e[0]], t = (way[0] * r[0] + way[1] * r[2]) / D, l = (f[0] * r[0] + f[1] * r[1] + f[2] * r[2]) / D; if (g >= 0 && t >= 0 && g + t <= 1 && l > 0) first = Math.min(first, l); }
+    assert.ok(first > 2.5 && first < 4, `a gap between two garages at ${(c + d).toFixed(2)}: the nearest thing's ${first.toFixed(1)} m off`); } } });
 
 test("the game asks one thing about all three houses", () => {
   const said = [], first = { address: "1 Albatross Drive", triangles: [1], bytes: 9, holds: x => x < -2000, tap: () => ({ t: 5, x: -2060, z: -525 }), way: (...q) => (said.push(q), null), wide: x => x < -2000 ? 1 : 0, frame: () => said.push("frame"), dispose: () => said.push("gone") }, { H } = build(first), [x, z] = at(4.6, 24);
