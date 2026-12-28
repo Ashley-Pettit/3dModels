@@ -108,6 +108,8 @@ export function newBot({ W, at, k = 1, grip = k, car = "car~m", own = "", seat =
   const into = (s, v = 0) => { Object.assign(B, { x: s.x, z: s.z, h: s.h, v, mode: "car", lot: null }); mine = true; sea = !!W.wet?.(s.x, s.z); vx = vz = vy = 0; back = backs = slow = inAt = 0; best = 1e9; farAway = downAt = 0; dodge = want = pad = null; saw.clear(); forget(); sit(); paint(); };
   if (seat) into(at);
 
+  B.start = into;  // (in a car of its own from the off, at that speed: a decoy)
+
   // ---- in its plane: it banks round towards x, y, z about as quickly as yours does, and never lower than the roofs unless low says so. Too close and off to one side, it goes on by and comes round again
   const fly = quick((dt, x, y, z, most, low = 9) => { const d = Math.hypot(x - B.x, z - B.z), a = wrap(Math.atan2(x - B.x, z - B.z) - B.h); if (d > 170 || Math.abs(a) < 0.5) wide = false; else if (d < 110 && Math.abs(a) > 1) wide = true;
     const turn = wide ? 0 : clamp(a * 1.9, -0.95, 0.95) * grip; B.h = wrap(B.h + turn * dt); B.r += (-turn * 0.9 - B.r) * Math.min(1, dt * 3.4); B.v += clamp(most - B.v, -10 * dt, 9 * dt); vy += (clamp((y - B.y) * 0.9, -24, 17) - vy) * Math.min(1, dt * 2.4);
