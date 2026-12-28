@@ -46,11 +46,12 @@ const KEEP_OUT_AREAS = [
 ];
 // The native trunks and the visible extents of the small park props.
 const FIXTURES = [
-  { at: [-5.75, -211], radius: .55 }, { at: [-41.75, -193.5], radius: .55 },
-  { at: [39.93, -186.43], radius: 1.35 }, { at: [-13.10, -215.63], radius: 1.35 },
+  // (the old trunk, the saplings, the leaning tree and the lone one up the slope, and the two tables by the path: inverloch-glade-lawn.mjs)
+  { at: [-8.4, -209.3], radius: .6 }, { at: [-4.3, -209], radius: .2 }, { at: [-15.7, -212.5], radius: .6 }, { at: [-26.5, -212.9], radius: .6 }, { at: [-41.8, -194.5], radius: .8 }, { at: [-46.7, -203], radius: .3 },
+  { at: [-8.95, -219.55], radius: 1.35 }, { at: [-18.35, -216.2], radius: 1.35 }, { at: [39.93, -186.43], radius: 1.35 },
   { at: [-23.55, -199.07], radius: .7 }, { at: [59.23, -184.43], radius: .7 },
   { at: [14.4, -219.4], radius: .55 },
-  { at: [-47, -199.5], radius: 6 }, // Roaming aircraft and room around it.
+  { at: [-36, -205], radius: 6 }, // Roaming aircraft and room around it.
   // (the pine, the old tree, the leaning gum, the tables and the four posts: inverloch-glade-bush.mjs)
   { at: [-27, -178], radius: .6 }, { at: [-20.9, -157], radius: .7 }, { at: [54.7, -184.6], radius: .35 }, { at: [50.6, -181.6], radius: 1.4 }, { at: [61.4, -185.7], radius: 1.4 }, { at: [44.9, -181.4], radius: .55 },
 ];

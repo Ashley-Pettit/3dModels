@@ -3,12 +3,10 @@ import { gladeWorld } from "./glade-soundshell.mjs";
 const MATRIX = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const SHADE = [[.224, .164, .124], [.269, .197, .147], [.193, .142, .108], [.290, .216, .169]];
 const CAP = [.366, .346, .296], MORTAR = [.355, .310, .246];
-const clamp = x => Math.max(0, Math.min(1, x));
-const smooth = x => { const t = clamp(x); return t * t * (3 - 2 * t); };
 
 // The furniture positions and silhouettes follow the editable Glade handoff.
 const world = (px, pz) => gladeWorld((px - 1080) * .057, (pz - 478) * .057);
-const picnic = [[1654, 651, .09], [833, -82, .28]];
+const picnic = [[1654, 651, .09]];  // (the two by the upper path are inverloch-glade-lawn.mjs's)
 const bins = [[580, 169], [1988, 765]];  // (the first pair by the stone shelter's north-east corner, as in the Lions' drone photo)
 const timber = 0x765b48, metal = 0x414c47;
 
@@ -19,22 +17,6 @@ function batch() {
   const part = () => ({ positions: Float32Array.from(positions), colors: Float32Array.from(colors),
     roughness: .94, doubleSide: true, matrix: MATRIX });
   return { write, quad, part };
-}
-
-function apronMask() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const ctx = canvas.getContext("2d");
-  const mask = ctx.createImageData(64, 64);
-  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-    const i = (y * 64 + x) * 4, t = 1 - y / 63, u = x / 63;
-    const lateral = Math.min(u, 1 - u);
-    const drift = .026 * Math.sin(u * 32) * (1 - t);
-    const alpha = smooth((lateral + drift) / .18) * smooth((t + drift) / .54);
-    mask.data.set([255, 255, 255, Math.round(255 * alpha)], i);
-  }
-  ctx.putImageData(mask, 0, 0);
-  return canvas;
 }
 
 function stoneFacing(model, outline, top) {
@@ -103,5 +85,5 @@ function installFurniture(THREE, model) {
 export function gladeDetails(THREE, collision) {
   for (const [px,pz,yaw] of picnic) collision.worldBox(...world(px,pz), yaw + .22557, 1.98, 1.56);
   for (const [px,pz] of bins) collision.worldBox(...world(px,pz), .22557, 1.16, .56);
-  return { apronMask: apronMask(), stoneFacing, install: model => installFurniture(THREE, model) };
+  return { stoneFacing, install: model => installFurniture(THREE, model) };
 }

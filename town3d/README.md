@@ -9390,3 +9390,30 @@ heading in Layers.
 - Inverloch Prime's tour of the buttons (`steps` in `inverloch-prime-menu.mjs`) says For sale where it said Pipes.
 
 Test: `tools/test-inverloch-for-sale-button.mjs`.
+
+## Inverloch: the Soundshell, and the lawn at The Glade, from Rod's photos (28 December 2026)
+
+The fourth lot of going back through Rod's photos: his walk through The Glade on 14 December and the photos behind the shell on the 26th.
+
+**The Soundshell** (`inverloch-soundshell.mjs`, `soundshell` on Rod's list) takes the place of the one in The Glade's handoff, a closed half barrel with a hole in its top. From straight in front they look alike. From the
+side the real one's a sheet of iron like a sail, open down both sides.
+
+- **How it was measured.** Eight photos solved together: where Rod was and which way he faced in each, and the iron as one leaning cylinder cut by two planes (`IRON`). The outlines come within three or four pixels in 1,600 in
+  all eight. Its size hangs on where the state's aerial has the four feet. `at(u, v)` is across the stage and towards the lawn; heights go over the stage's top.
+- **His phone's photos marked 13 mm are about 23 mm.** Their real focal length is about 1,110 px for a photo 1,600 wide. Work anything out from the 13 and it's wrong by nearly half.
+- **What came out with it:** the old shell and its apron in `glade-soundshell.mjs` and its mesh (125 kB; the stone shelter, the stairs and the paths stay), the picnic shelter that stood in for it while it loaded
+  (`app.html`), and the older green mat in `inverloch-rainbow-park.mjs`. The model's own grey roof is cleared by the shell's own `clearings` now.
+
+**The lawn** (`inverloch-glade-lawn.mjs`, `gladeLawn`): the sawn-off trunk with one live limb, the trees with four posts round them, the caged one, the staked ones, the two brown tables on their pads, the drain, the leaning
+tree over the stone shelter, the big gums along the top, and at the west end the old white gum by the timber stairs with the trees behind it.
+
+- **Where they stand** is off two or more photos, with the shell, the stone shelter, the board and the stairs to fix where he was: about half a metre on the lawn, two along the top and at the west end.
+- **The timber stairs stay as they are** (`invGladeStairs` in `app.html`). In life they're 10 m long with a landing half way, down a 1.7 m drop. The town's hill drops 3 m there, over 17 m.
+- **Leaves** are The Ripple's and the bush's own cut-outs (`inverloch-scrub.mjs`), in darker greens. If you move something and the test says two share a spot, try the next `seed`.
+- **A golden plane can turn up on this lawn.** Its spot moved 12 m, off the lone tree on the slope: `roam` in `app.html` and `FIXTURES` in `glade-market.mjs` have to agree. All 65 market stalls still go up.
+- **A clearing on Rod's list has to be a ring** (`{ latLon: [...] }`). The model takes round ones (`{ lat, lon, r }`) elsewhere, but one of those in here stops the whole town opening, with nothing in the console.
+
+About 17,700 triangles, 13,200 on a phone; 7,700 went with the old shell. Tests: `tools/test-inverloch-soundshell.mjs` and `tools/test-inverloch-glade-lawn.mjs`.
+
+**Guesses:** the panel over the stage where no photo sees it, the far side of the ramp's landing, which way each limb goes, and the trees at the west end that only the aerial shows. **Left out:** the badge on the back wall
+(a plain one hangs there), what the notices say, and the paint on the back of the room.
