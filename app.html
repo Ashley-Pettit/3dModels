@@ -13419,7 +13419,10 @@ const handle = async (m, post) => {
   // curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h"
   // (the sticks' log comes the same way, k: "stick": stickSend)
   const CRASH_NTFY = "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t";
-  const exCrumb = (() => { let c = null, tick = 0; const put = () => { try { localStorage.setItem("an3d-crumb", JSON.stringify(c)); } catch {} };
+  // (Each tab has a note of its own, an3d-crumb-…, since 29 December 2026. There was one between them all, so a town opened in one tab read the note of another that was still opening, and said it had crashed: two of the
+  // three "crashes" on Ash's PC the day before. On a computer, where two can be on the screen at once, one that was written less than 15 s ago is looked at again 20 s later: if it's moved on, that tab's alive)
+  const exCrumb = (() => { let c = null, tick = 0; const KEY = "an3d-crumb", mine = KEY + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), forget = k => { try { localStorage.removeItem(k); } catch {} };
+    const put = () => { try { if (c.clean) forget(mine); else localStorage.setItem(mine, JSON.stringify(c)); } catch {} };
     const err = m => { if (c && !c.clean && Date.now() - c.t0 < 60000 && c.err.length < 4) { c.err.push(String(m).slice(0, 160)); put(); } };
     addEventListener("error", e => err(e.message || e.error || "error"));
     addEventListener("unhandledrejection", e => err("rejection: " + (e.reason?.message || e.reason)));
@@ -13432,10 +13435,12 @@ const handle = async (m, post) => {
     // is more likely someone who put the app away while the town was being built: the page is too busy just then to hear that it's gone, so there's no away mark. 27 December 2026: four notes of Moorooka's
     // read as crashes for that)
     addEventListener("visibilitychange", () => { if (!c || c.clean) return; if (document.hidden) c.away = 1; else delete c.away; put(); });
-    try { const o = JSON.parse(localStorage.getItem("an3d-crumb") || "null"); localStorage.removeItem("an3d-crumb");
-      if (o && !o.clean && !o.away && o.t - o.t0 < 57000 && Date.now() - o.t < 30 * 60000) {
-        const body = JSON.stringify({ k: "crash", ...o, secs: Math.round((o.t - o.t0) / 100) / 10, gap: Math.round((Date.now() - o.t) / 1000), nav: performance.getEntriesByType?.("navigation")[0]?.type || "", ua: navigator.userAgent.slice(0, 160), dm: navigator.deviceMemory || 0, sw: screen.width, sh: screen.height, dpr: devicePixelRatio });
-        setTimeout(() => { fetch(CRASH_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); }, 4000); BS.lastCrash = o; } } catch {}
+    const look = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+    try { for (const k of Object.keys(localStorage).filter(k => k.startsWith(KEY))) { const o = look(k), old = o ? Date.now() - o.t : Infinity; if (!o || o.clean || !(old < 30 * 60000)) { forget(k); continue; }
+      if (o.away || o.t - o.t0 >= 57000) { if (old > 90000) forget(k); continue; }  // (put away, or past its first minute: not a crash, and its tab may still be there)
+      const say = () => { const n = look(k); if (!n || n.t !== o.t || n.away) return; forget(k); fetch(CRASH_NTFY, { method: "POST", body, keepalive: true }).catch(() => {}); };
+      const body = JSON.stringify({ k: "crash", ...o, secs: Math.round((o.t - o.t0) / 100) / 10, gap: Math.round(old / 1000), nav: performance.getEntriesByType?.("navigation")[0]?.type || "", ua: navigator.userAgent.slice(0, 160), dm: navigator.deviceMemory || 0, sw: screen.width, sh: screen.height, dpr: devicePixelRatio });
+      setTimeout(say, old > 15000 || matchMedia("(pointer: coarse)").matches ? 4000 : 20000); } } catch {}
     const f = stage => { const now = Date.now();
       if (stage === "open") { c = { p: BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", t0: now, t: now, s: "open", err: [], m: matchMedia("(pointer: coarse)").matches ? 1 : 0, ...(window.anPhone?.kind ? { ph: window.anPhone.kind } : {}) };
         let n = 0; clearInterval(tick); tick = setInterval(() => { if (!c || c.clean || Date.now() - c.t0 > 60000) { clearInterval(tick); if (c && !c.clean) { c.clean = 1; put(); } return; } c.t = Date.now(); n++;
@@ -13497,7 +13502,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=64", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=65", assets: TOWN3D, place: "inv", pre: ["town.json?v=547b64ec", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -13760,7 +13765,7 @@ const handle = async (m, post) => {
       const done = () => { cancelAnimationFrame(raf); T.lookOff = 0; exLoadDone(); stage.style.visibility = ""; exCrumb("playing");
         // (no toast about the last visit closing by itself any more, Ash, 20 December 2026: "The crash note shows all the time, remove it".
         // The note itself still goes quietly to ntfy, CRASH_NTFY)
-        if (BS.lastCrash?.p === cfg.place) BS.lastCrash = null; };
+      };
       const watch = () => {
         // (this town's gone. If it's starting itself again (T.again, from townModelOn's fail) or another has opened, the loading screen is theirs now: this
         // one used to take it down, and left you on the bare sticks. Ash, 24 December 2026: "Bug, Inverloch opened like this")
@@ -14076,7 +14081,11 @@ const handle = async (m, post) => {
     // Inverloch at a fixed level, or on a phone (where Low and Medium change in place), is one town for the whole visit: nothing's ever laid again in a second one. So what's been
     // handed to the model isn't kept here as well. It was, in case: 76 MB of shapes, and 120 MB of pictures drawn for the signs and already on the graphics chip. Ash's iPhone closed
     // while Inverloch opened on Ultra standard, four times in half an hour (crash notes, 25 December 2026)
-    const single = () => !!graphics && (manual || touch && !!cur?.setQualityInPlace);
+    // (And on a computer on Auto, since 29 December 2026. The model goes to High and back in place now as well: tools/town/inverloch_high_in_place.py. Before, a computer that was slow for 12 seconds had the whole of a second
+    // Inverloch built beside the first to step it down: 595 MB, then 909, and 809 kept. Ash, 28 December 2026: "Investigate recent crashes in Inverloch: they were on pc". So nothing in Inverloch ever makes a second one)
+    // (a model from before that could only go between Low and Medium, and only if it was made at one of them)
+    const inModel = to => !!(graphics && cur?.setQualityInPlace) && LV.includes(to) && (!!lib.highInPlace || to !== "high" && built !== "high");
+    const single = () => !!graphics && (manual || !!cur?.setQualityInPlace && (touch || !!lib.highInPlace));
     // And everything goes to the graphics chip as it's added, while the loading screen's up, not when you first look its way: shapes in one quick pass that paints nothing you'd see, each time
     // there are 8 MB of them waiting (the model's own go with the first), and the signs' pictures. Then it's let go of here: the model drops a shape's lists once it's been drawn, and of a
     // picture only its size is kept. In WebKit, which is Safari's engine and every other iPhone browser's, the page got to 2.2 GB while the town was built (tools/memory/README.md). It also
@@ -14131,6 +14140,7 @@ const handle = async (m, post) => {
       // The model reads both as it's made: tools/lidar/model_lidar.py's poles patch)
       globalThis.anGroundStep = groundStep;  // (Inverloch's: the one ground for the whole visit, above)
       globalThis.anUltraShadow = lock !== "ultra" ? 0 : initialPreset === "ultra-standard" ? 1024 : 2048;  // (tools/town/shadows.py)
+      globalThis.anPlant = () => exLoad && !touch ? 12 : 3;  // (how much of a frame goes to replanting Inverloch's trees as it changes level, in ms: more behind a computer's loading screen, where there's nothing to see. tools/town/inverloch_high_in_place.py)
       globalThis.anHighShadow = light() || graphics && !touch ? 1024 : 0;  // (Moorooka's High standard, and Inverloch's High on a computer)
       globalThis.anPoleOut = cfg.place === "inv" ? 0.6 : undefined; globalThis.anPoleM = cfg.place === "inv" ? 0.3 : undefined;
       mm = lib.create(box, { ...opts, quality: q, ...(graphics ? { frameTarget: graphics.frameTarget, beforeQualityCommit: waitForControls } : {}), onProgress: own ? cb.onProgress : undefined,
@@ -14321,7 +14331,7 @@ const handle = async (m, post) => {
       if (!keeping) return false;  // (a phone, which has no list to lay again: it stays as it is, rather than change to a town without its shops)
       pendingQuality = target;
       try {
-        if (graphics && (target === "medium" || target === "low") && cur.setQualityInPlace) {
+        if (inModel(target)) {
           const start = performance.now();
           let applied = false;
           try { applied = await cur.setQualityInPlace(target); }
@@ -14371,7 +14381,7 @@ const handle = async (m, post) => {
       await new Promise(ok => setTimeout(ok, 1500));
       if (dead || BS.town !== T) return;
       // Older embeds and full terrain replacements have no yield point inside the model.
-      const needsHostGate = graphics && !(target === "medium" && lib.canYieldQualityCommit && cur.setQualityInPlace);
+      const needsHostGate = graphics && !(inModel(target) && lib.canYieldQualityCommit);
       if (needsHostGate) {
         await waitForControls();
         if (dead || BS.town !== T) return;
@@ -14406,11 +14416,11 @@ const handle = async (m, post) => {
       return w ? { now: c.width / w, max: d?.pixelRatioMax || null } : null; } catch { return null; } };
     // a fixed level is drawn at its full sharpness, and held there (window.anResLock, read in the model: tools/town/sharpness.py)
     const fullSharp = () => { try { const d = cur?.lgDebug?.(); if (d?.renderer && d.pixelRatioMax && d.pixelRatio < d.pixelRatioMax) { d.pixelRatio = d.pixelRatioMax; d.upAfter = 0; d.renderer.setPixelRatio(d.pixelRatio); d.resize?.(); } } catch {} };
-    // whether a step to `to` can happen now, or only from the next visit: Inverloch's Low and Medium change in place; elsewhere a step builds a
+    // whether a step to `to` can happen now, or only from the next visit: Inverloch's levels change in place; elsewhere a step builds a
     // second model beside the first, as the opening step up does, which a phone does up or down (not in Logan, where two at once has closed it)
-    const stepNow = to => (graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) || (mooPhone ? inPlace(to) : !loganPhone);
+    const stepNow = to => inModel(to) || (mooPhone ? inPlace(to) : !loganPhone);
     const midGame = () => !!(T.tag?.active?.() || T.race?.active?.() || T.car?.rexInfo?.()?.live);
-    const waits = to => midGame() && !(graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) && !inPlace(to);
+    const waits = to => midGame() && !inModel(to) && !inPlace(to);
     const autoStep = async to => {
       // (never a second town built beside the first in the middle of a game. A computer that had been slow for a moment had Auto go back up to High two minutes later, wherever you were: about as much again
       // in memory, all at once, with everyone playing. It's the likeliest cause of Ash's PC dropping out of Escape Artist on 28 December 2026, 3 minutes 20 into his visit. It waits for the end of the game)
@@ -27339,6 +27349,7 @@ const handle = async (m, post) => {
     ["Escape Artist: Autodrive for the police", "More than 200 m from the escape artist in a car, now and then there's a yellow box ahead of you with Autodrive in it. It takes you there at up to triple speed and gives you the wheel back 20 m short", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: get to a landmark for +2", "Now and then the escape artist's told somewhere to get to, like the jetty, the skate park or Mitre 10. Follow the green arrow to the green light", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: clearer scores", "Everyone's points are in boxes of their own along the card at the top, yours in white, with the runner by whoever's the escape artist", -221.2, -649.4, -0.13, -0.05],
+    ["On a computer: about half the memory", "If your computer slowed down for 12 seconds or so, the page built a whole second Inverloch beside the first to turn the graphics down, which is the likeliest reason it was closing on PCs. It changes the town you're in now: the sharpness and how far you see drop at once, and the far trees thin out over a few seconds. Once it's open it holds about half what it did. Nothing's different on a phone. Settings, Graphics says what it's on", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: gloat from your car", "Gloat works in a car now, going round on the spot, as well as on foot, but not in a plane. It's 4 seconds, not 5, and worth 4 points, not 5. From two minutes in, press Gloat with nobody near you. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: no planes for the final minute", "Everyone stays where they are for the last minute now. If the escape artist takes a plane or a helicopter, the police can still call in air support", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: easy bots stay easy", "The card remembers how good you had each bot. They all went back to Hard, without saying, each time the page loaded. Easy ones don't get quicker any more when you're over 100 m away, and medium ones only half as much. And a bot on foot only dodges a car when its dice say so. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],

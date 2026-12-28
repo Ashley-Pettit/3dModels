@@ -9900,3 +9900,18 @@ Ash, with a picture of it from the game: "render this house". It was a plain sal
 - **The front garden's about 4 m shorter than it is,** as the town's footpath is that far inside the real boundary along here (17 to 21 are the same). So you see more of the house over the hedge than you would.
 - You can walk up the drive and along the porch to the front door, and press it to claim the house. The rail in front of the door is there in the picture, so you come in at either end.
 - `node --test tools/test-inverloch-fifteen.mjs`
+
+## Inverloch is one town for the whole visit, on a computer too (29 December 2026)
+
+Ash, 28 December 2026: "Investigate recent crashes in Inverloch: they were on pc". The log had three notes from PCs that day. Two were false alarms (below). The third, at 4:39 pm, was a laptop with 8 GB on High: "The browser reclaimed the graphics memory this model was using".
+
+- **What was happening:** a town made at High couldn't change to anything. So on a computer on Auto, which opens on High, 12 seconds under 27 frames a second had the page build a whole second Inverloch beside the first, to show it at Medium. Seen in Chrome at 1280 x 720: 595 MB of JavaScript, 909 while both were there, 809 kept after. The page's
+  process got to 1.8 GB. So the more a computer struggled, the more it was asked to hold. A first visit did it on the way up, from Low to High. **That it's what closed his PC is likely, not proven.** It didn't run out of memory here.
+- **Now** the model goes to High and back in place, as it has between Low and Medium (`tools/town/inverloch_high_in_place.py`; run it again after a rebuild). High is Medium with all of the trees, drawn sharper and further off: once the trees are planted again there's no telling them apart (63,422 trees either way, and the same picture to the pixel but for
+  the clouds and whoever's walking by). So nothing in Inverloch ever makes a second town (`single`, `inModel` in `townModelPair`), and what the app hands the model isn't kept here in case.
+- **Measured,** same page, once it's open: 304 MB of JavaScript, not 595, and 741 MB in the page's process, not 1,403. A first visit: about 300, not 830. The moment of most memory while it opens is about what it was.
+- **A step down on a computer** cuts the sharpness, the shadows and how far things are drawn at once, and thins the trees out after, 3 ms a frame (about 210 frames). Going up it's all at the end, as before. Behind a computer's loading screen the trees get 12 ms a frame.
+- **A phone's the same as it was,** and so are Moorooka and Logan, where a computer on Auto still builds a second town to change level.
+- **The crash notes:** there was one between all the tabs of a browser, so a town opened in one tab took the note of another that was still opening for a crash. Each tab has its own now. On a computer, one written less than 15 seconds ago is looked at again 20 seconds later, and if it's moved on, that tab's alive.
+- **Not tried on a real PC,** only in Chrome without a graphics card.
+- `node --test tools/test-inverloch-one-town.mjs`
