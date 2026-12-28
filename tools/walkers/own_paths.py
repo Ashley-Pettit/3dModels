@@ -23,6 +23,9 @@ the old path behind the dunes. A stub of a path out to the road by Hillside Aven
 
 The Esplanade Hotel (his photos of 14 December; town3d/inverloch-espy.mjs): its wall on Ramsey Boulevard stands up to 1.6 m further out than the map has it, so every loop the map's lines made there ran
 through the wall, the garden bed or a column. PUB goes: one way along between the wall and the bed from the fried chicken shop (CHICKEN), two under the balcony, and on by the front door as it was from PORCH.
+
+Rainbow Park's south end (his photos of 27 December; town3d/inverloch-rainbow-south.mjs): the map's path went down it in two straight lines with a corner. ROUND_IT is the real one, round the foot of the old cypress,
+to where the gravel from The Glade comes in (MEET), and on along the shared path as it was from SHORE. The gravel's other end ran through the Soundshell's ramp (town3d/inverloch-soundshell.mjs): it stops at its foot.
 """
 import hashlib
 import json
@@ -92,13 +95,23 @@ ESPY = [
     [BALCONY, (-75.4, -318.4), (-72.6, -322.3), (-72.7, -326.7), (-73.7, -329.1), (-75.3, -330.5), (-78.1, -330.9), FRONT],  # and by the columns
     [FRONT, PORCH],                                                                                                               # (and what comes after it, as it was)
 ]
+GLADE, MEET, SHORE, BEACH = (-70.4, -200.0), (-99.7, -154.6), (-145.0, -119.9), (-47.6, -183.6)
+STRAIGHT = [[GLADE, (-98.4, -183.6)], [(-98.4, -183.6), (-104.9, -149.8)], [(-104.9, -149.8), (-52.0, -182.3)], [(-104.9, -149.8), (-228.0, -48.1)], [(8.0, -182.0), BEACH], [(8.0, -182.0), (11.2, -172.7)]]
+ROUND_IT = [
+    [GLADE, (-72.0, -198.9), (-74.4, -197.7), (-77.5, -196.3), (-82.0, -195.1), (-87.0, -193.5), (-92.0, -190.9), (-96.5, -188.0), (-100.4, -185.1), (-103.4, -182.1), (-105.3, -179.1), (-106.3, -176.5),
+     (-106.4, -174.6), (-106.0, -172.6), (-105.2, -170.3), (-104.2, -167.9), (-103.2, -165.3), (-102.0, -162.4), (-100.8, -159.7), (-100.0, -157.1), MEET],
+    [MEET, (-98.4, -155.3), (-90.0, -160.2), (-80.0, -166.3), (-70.0, -172.2), (-57.2, -180.0), (-52.0, -182.3)],             # the gravel
+    [MEET, (-100.0, -152.4), (-101.0, -150.2), (-102.7, -148.3), (-104.9, -146.9), (-107.6, -145.2), (-111.5, -142.1), (-114.4, -139.5), (-117.4, -136.8), (-121.2, -133.7), (-127.0, -129.9), (-131.0, -127.9),
+     (-134.0, -126.0), (-136.9, -123.6), (-140.0, -121.8), SHORE],
+    [BEACH, (-46.0, -184.3), (-39.6, -185.1), (-26.0, -185.5), (-12.0, -185.8), (0.0, -185.7), (2.8, -184.9), (4.8, -183.1), (6.6, -180.9), (8.2, -178.5)],
+]
 # (a line that comes from a long way off: what's put starts with the rest of it, from its other end to just before this spot)
 BEFORE = {TOILETS: TOILETS, E24: (-237.8, -41.7), PIES: (-166.0, -338.8)}
 # (and one that goes on a long way: the rest of it, from this spot)
-AFTER = [PORCH]
+AFTER = [PORCH, SHORE]
 SETS = {"Rainbow Park": (TAKE, PUT, PUT[1]), "the townhouses": ([REILLY], WAY, None), "the scout hall's corner": ([DOWN], [CUT, [LEFT]], CUT),
         "the Angling Club": ([SHARED], CLUB, CLUB[1]), "the oval": (ROUND, OVAL, OVAL[0]), "Ramsey Boulevard's tracks": (BOULEVARD, TRACKS, TRACKS[2]),
-        "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1]), "the Esplanade Hotel": (PUB, ESPY, ESPY[1])}
+        "the pie shop's table": ([[(-269.6, -339.6), (-141.6, -336.8)]], BECKETT, BECKETT[1]), "the Esplanade Hotel": (PUB, ESPY, ESPY[1]), "Rainbow Park's south end": (STRAIGHT, ROUND_IT, ROUND_IT[0])}
 
 
 def points(line):

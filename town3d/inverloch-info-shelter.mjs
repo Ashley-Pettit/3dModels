@@ -10,7 +10,7 @@ import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=1";
 const AT = [-105.3, -135.2], TURN = -.302, C = Math.cos(TURN), S = Math.sin(TURN), HALF = 1.6, ROOF = 1.82;
 export const spot = (a, b) => [AT[0] + C * a - S * b, AT[1] + S * a + C * b];
 const square = h => [spot(-h, -h), spot(h, -h), spot(h, h), spot(-h, h)];
-export const FLOOR = square(1.78), SEAT = [-101.5, -140.75, 2.09], TABLE = [-114.9, -132.45, 2.237], SIGN = [-108, -146.1];
+export const FLOOR = square(1.78), SEAT = [-101.5, -140.75, 2.09], TABLE = [-114.9, -132.45, 2.237], SIGN = [-108.5, -146.6];
 // the track, from the shared path to the sand, and how wide each side of its middle the bush keeps off
 export const TRACK = [[-104.5, -147], [-104.1, -142.4], [-103.3, -138.8], [-101.5, -136], [-98.9, -134], [-96.9, -130.8], [-97.1, -126.2], [-99.1, -120.6], [-100.7, -114.2], [-101.6, -108.2], [-102.3, -102.6]];
 const back = p => [...p].reverse(), SIDE = 1.75, WESTWARD = beside(TRACK, SIDE).slice(4), EASTWARD = beside(TRACK, -SIDE).slice(4);
@@ -42,7 +42,9 @@ export function build(K, T) {
   K.lay("bark", grow(BUSH.west, .85), 0); K.lay("bark", grow(BUSH.east, .85), 0);
   { const A = beside(TRACK, .95), D = beside(TRACK, -.95);  // (one piece: round the shelter, down the track, and over the grass to where the town's sand starts)
     K.lay("sand", [A[0], A[1], spot(1.5, -3.3), spot(-1.9, -2.1), spot(-2.4, -.4), spot(-1.9, 2), spot(1.7, 1.9), [-101.6, -133.5], ...A.slice(4), [-103.7, -97.4], [-103.4, -93.6], [-102.5, -91.4], [-101.7, -92.2], [-101.8, -96.6], ...back(D)], .02); }
-  K.lay("dry", Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283, u = Math.cos(a) * 1.75, v = Math.sin(a) * 1.35, c = Math.cos(TABLE[2]), s = Math.sin(TABLE[2]); return [TABLE[0] + u * c - v * s, TABLE[1] + u * s + v * c]; }), .008); K.lay("concrete", FLOOR, .04);
+  K.lay("dry", Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283, u = Math.cos(a) * 1.75, v = Math.sin(a) * 1.35, c = Math.cos(TABLE[2]), s = Math.sin(TABLE[2]); return [TABLE[0] + u * c - v * s, TABLE[1] + u * s + v * c]; }), .008); K.lay("sand", FLOOR, .04);
+  // (its floor is the track's own sandy gravel, inside a thin edge of old timber)
+  FLOOR.forEach((a, i) => { const Q = line(a, FLOOR[(i + 1) % 4]), t = i % 2 ? .05 : 0, m = Q.at(Q.L / 2, -.024); K.box(m, Q.u, Q.L - t * 2, .175, .045, ground(...m) - .06, 0x7d7265, .94 + i * .03); });
 
   // ==== the shelter: four round posts, a pyramid of pale green iron with its deep green edge, and the rafters under it
   { const g = Math.max(...FLOOR.map(p => ground(...p))) + .06, EAVE = 2.28, TOP = 3.14, IRON = 0xa9bab3, GREEN = 0x86a094, WOOD = 0x8a5f4c, P = (a, b, h) => { const p = spot(a, b); return [p[0], g + h, p[1]]; }, R = [[-ROOF, -ROOF], [ROOF, -ROOF], [ROOF, ROOF], [-ROOF, ROOF]], H = HALF, post = [[-H, -H], [H, -H], [H, H], [-H, H]];
