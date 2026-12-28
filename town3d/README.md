@@ -9611,7 +9611,10 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
   mission, number 6's pool, the sky rings). Out of Go to, Jump to and the Prime signs' lists too, and nobody else's game asks you in. **What stays:** everything you can drive, fly, ride or be, other players, chat, emotes, the
   mechanic, and the big buttons at The Glade and the reserve.
 - **It's done there and then**, with no loading: `T.setGames(on)` in `app.html`. The race and Escape Artist are taken out by their own `dispose` and made again, and `C.games` in `townCar` takes the hotrod and the golden rides out of
-  `owns` and `planes`, the two lists everything there goes by (what's near, what a tap finds, what's solid), and puts them back. They're still in memory, just not drawn. It won't turn off in the middle of a game.
+  `owns` and `planes`, the two lists everything there goes by (what's near, what a tap finds, what's solid), and puts them back. They're still in memory, just not drawn.
+- **Turned off in the middle of one, you're out of it.** Anyone's T-rex fight puts you in it where you stand, and anyone's race puts you on its grid, neither of them asking, and at first the switch said to finish it first. Now you leave it, as you would with the
+  cross on its card. If it's a T-rex fight of your own it's over for everyone, as when you leave town. Only rings you've started yourself, and Dino Land, are seen through first (`C.inGame`).
+- **Nobody's left waiting for you:** whoever has a T-rex lobby open is told once that you're not coming (`lobno`; their card said you'd been asked), and so is whoever starts a race (`out`, as when you're busy with something else).
 - **Came by an invite to a game** (`?race`, `?rex` or `?escape`): they're on for that visit, whatever the switch says.
 - No listener, timer or fetch, and nothing happens except as the switch is pressed. Tried at phone size in each town, as Tom: the page has the same things on it after off and on again. Not tried on an iPhone.
 - `tools/test-inverloch-games-switch.mjs`.
