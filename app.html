@@ -14020,7 +14020,10 @@ const handle = async (m, post) => {
     // Low, then Medium beside it, and every visit after that sat at 1.5 GB, where Safari starts closing pages. So it's one town from the start, and it turns itself up once you're playing (turnUp, below). README, "Moorooka opens light on a phone"
     const mooPhone = cfg.place === "moo" && touch;
     const target = manual ? lock : known || (loganPhone ? "low" : best);
-    const direct = manual || target === "low" || loganPhone || mooPhone || (seen.q === target && seen.ms < 5000);
+    // (Inverloch on a computer opens straight on the level Auto settled on here last time, however long it takes to build. High takes about 7 s there now, so it was never under the 5: every visit built Low, showed it, then stopped
+    // for 5 s with the town on the screen while High was built beside it (Ash's PC, 28 December 2026). If it's too slow after all, Auto brings it down as it always has)
+    const settledHere = !!graphics && !touch && known === target;
+    const direct = manual || target === "low" || loganPhone || mooPhone || settledHere || (seen.q === target && seen.ms < 5000);
     const first = direct ? target : "low";
     // Inverloch's ground is measured every 10 m on High and every 20 m on Low and Medium. A computer opens on Low and swaps High in a few seconds later, and
     // what the app had laid by then (kerbs, driveways, asphalt, everything with a height of its own) stayed at Low's heights: the ground came up over the
@@ -27256,6 +27259,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["A computer opens straight on High", "On Auto it built the town on Low, showed it, then stopped for about 5 seconds while it built High. Now it remembers the level it settled on last time and opens on that, about 6 seconds sooner. The first visit in a browser still does it the old way", -160, -338, -1.13, -.06],
     ["The parking beside Rainbow Park", "From Rod's photos and the aerial: eleven bays on a slant along Ramsey Boulevard, nose to the footpath, with the coloured fence behind. The path runs right along the kerb, as it does there. It was grass. Past the last bay are two posts, a clump of tea-tree, the tall gum and the power pole, with its cable up the street.", -122.8, -215.6, 2.653, 0.03],
     ["Lighter shadows on a computer", "Every level's gone down one: Auto, High and Ultra standard have Medium's shadows now, and Ultra with high quality shadows has a quarter of the points it had. Edges are a little softer, and shadows stop about 95 m ahead of you, not 130. A phone's are as they were. Settings > Graphics > Detail preset says which you're on", -160, -338, -1.13, -.06],
     ["Rainbow Park's path goes round the old cypress", "From Rod's photos: the concrete swings round the foot of a huge fluted cypress, with one that splits in three and a tall straight one behind it. There's a pebbly path to the playground with a seat, two hoops for bikes, and a bed of bark with boulders and a brick edge. It was two straight paths and three rocks on a lawn.", -105.9, -179.4, 3.03, -0.08],
