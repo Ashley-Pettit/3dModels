@@ -21,6 +21,10 @@ test("with a mouse, more the nearer the edge, and never more than 10 degrees pas
   for (const wide of [4 / 3, 16 / 9, 21 / 9, 32 / 9]) { let last = 0; for (const s of sides) { const { spot, turned } = click(s, wide, true); assert.ok(turned >= last && turned <= spot + 10.001, `${s} on ${wide}: ${turned} for ${spot}`); last = turned; }
     const edge = click(1, wide, true); assert.ok(edge.turned > edge.spot + 5, "at the edge, a bit past it"); }
 });
+// (Ash, that night, asked if a click outside the middle should face the spot at least, as one in the middle does: "Yes")
+test("outside the middle, a mouse's click always ends facing the spot, or a bit past it", () => {
+  for (const wide of [4 / 3, 16 / 9, 21 / 9, 32 / 9]) for (const s of sides.filter(s => s > 0.4)) { const { spot, turned } = click(s, wide, true); assert.ok(turned > spot - 1e-9 && turned <= spot + 10.001, `${s} on ${wide}: ${turned} for ${spot}`); }
+});
 test("left is as right, and a spot behind you is never more than half way round", () => {
   for (const mouse of [true, false]) for (const t of [0.4, 1.2, 3.1]) { assert.equal(goTurn(-t, 1.3, mouse), -goTurn(t, 1.3, mouse)); assert.ok(goTurn(t, 2.9, mouse) <= Math.PI); }
 });
