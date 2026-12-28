@@ -1,0 +1,64 @@
+name: Open the iPhone app on a simulated iPhone (lab)
+
+# Builds the app as it is and opens it on a simulated iPhone, with pictures and what the page said. Lab branch only: never merged.
+on:
+  push:
+    branches: ["claude/ios-open-lab"]
+
+permissions:
+  contents: write   # (only to put the results on the ios-open-results branches)
+
+jobs:
+  open:
+    name: ${{ matrix.phone.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        phone:
+          - { name: newest-pro, want: "^iPhone.*Pro$" }
+          - { name: small, want: "^iPhone (SE|[0-9]+e|16|17)( |$)" }
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the app's web folder
+        run: |
+          python3 build.py _site | tail -1
+          python3 app-ios/prepare_www.py _site app-ios/www "1.0 (lab)"
+          python3 app-ios/lab/inject.py app-ios/www/index.html
+      - name: Build the app for the simulator
+        working-directory: app-ios
+        run: |
+          npm ci >/dev/null 2>&1; npx cap sync ios | tail -4
+          cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=1 build | tail -n 8
+          echo "APP=$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name 'App.app' | head -1)" | tee -a "$GITHUB_ENV"
+      - name: Open it
+        run: |
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"; sw_vers; xcodebuild -version; du -sh "$APP" | tee "$OUT/size.txt"
+          UDID=$(xcrun simctl list devices available -j | jq -r --arg w '${{ matrix.phone.want }}' '[.devices | to_entries[] | select(.key | test("iOS")) | .key as $k | .value[] | select(.name | test($w)) | . + {rt: ($k | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | (.a | tonumber) * 100 + (.b | tonumber))}] | sort_by(.rt) | last | .udid')
+          xcrun simctl list devices | grep "$UDID" | tee "$OUT/phone.txt"; xcrun simctl list runtimes | grep iOS | tee -a "$OUT/phone.txt"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -1; sleep 25
+          xcrun simctl install "$UDID" "$APP"; ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist"); echo "$ID $(/usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$APP/Info.plist")" | tee -a "$OUT/phone.txt"
+          sleep 5; xcrun simctl io "$UDID" screenshot "$OUT/00-home.png" >/dev/null 2>&1
+          (xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$ID" > "$OUT/console.log" 2>&1 &)
+          for i in $(seq 1 26); do
+            sleep 10; n=$(printf '%03d' $((i * 10))); xcrun simctl io "$UDID" screenshot "$OUT/$n.png" >/dev/null 2>&1
+            ps axo rss,command | grep -E "WebContent|WebKit.GPU|App.app/App" | grep -v grep | awk -v n="$n" '{split($2,a,"/"); printf "%s s  %d MB  %s\n", n, $1/1024, a[length(a)]}' >> "$OUT/memory.txt"
+            if grep -q "LAB .* DONE" "$OUT/console.log"; then break; fi
+          done
+          xcrun simctl terminate "$UDID" "$ID" || true; sleep 4; xcrun simctl io "$UDID" screenshot "$OUT/zz-home.png" >/dev/null 2>&1
+          grep -c LAB "$OUT/console.log" || true; grep -E "LAB .*(ERROR|FAILED|REJECTED|TOWN UP|DONE|socket)" "$OUT/console.log" | head -60 || true; tail -5 "$OUT/memory.txt"
+      - name: Put the results on a results branch
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/out" && for f in *.png; do sips -Z 1100 "$f" >/dev/null 2>&1; done
+          git init -q -b results && git add -A && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Opened on ${{ matrix.phone.name }}, run $GITHUB_RUN_ID"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/ios-open-results-${{ matrix.phone.name }}-$GITHUB_RUN_ID"
