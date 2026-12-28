@@ -8,8 +8,8 @@
 //
 // Guesses: the roof over the kitchen, what's behind the brick fins on the north side, the garage's far corners, and which boat or board is exactly where on its rack.
 // Not here: number plates, boat numbers, the makers' and sponsors' names, the club's and the council's badges, prices, phone numbers, cameras, and people.
-import { clear, inside, line, four } from "./inverloch-kit.mjs?v=12";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
+import { clear, inside, line, four } from "./inverloch-kit.mjs?v=13";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
 
 HUES.sea = [.31, .37, .25];   // (the darkest of its greens: old tea-tree in the salt wind)
 
@@ -310,8 +310,8 @@ export function build(K) {
   // the ones the wind has stripped: a stem that leans and forks, and forks again, ending in bare twigs (a sliver each)
   const bare = (x, z, h, a, hex = 0x6b6259) => { const y = G(x, z), P = (d, t, e = 0) => [x + Math.cos(a) * d - Math.sin(a) * e, y + t, z + Math.sin(a) * d + Math.cos(a) * e], k = P(h * .15, h * .32), mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
     const twigs = (from, to, n) => { const v = to.map((c, i) => c - from[i]), l = Math.hypot(...v); for (let i = 0; i < n; i++) { const b = mix(from, to, .35 + .65 * (i + 1) / n), g = h * S.span(.1, .19), d = v.map((c, j) => c / l * .75 + S.span(-.75, .75) + (j === 1 ? .32 : 0)), m = Math.hypot(...d), w = .017 + h * .0014; tri([b[0] - w, b[1], b[2] + w], [b[0] + w, b[1], b[2] - w], b.map((c, j) => c + d[j] / m * g), hex, S.span(.8, 1.05)); } };
-    K.limb(P(0, -.3), k, .15, .11, hex); for (const [d, e, t] of [[.46, .17, .8], [.06, -.25, .88], [.3, -.02, 1]]) { const m = P(h * d * .6, h * (.32 + (t - .32) * .5), h * e * .55), q = P(h * d, h * t, h * e); K.limb(k, m, .1, .06, hex); K.limb(m, q, .06, .02, hex, .95); twigs(m, q, small ? 7 : 12); for (const s of [-1, 1]) { const f = mix(m, q, .3), o = [f[0] + s * h * S.span(.1, .17), f[1] + h * S.span(.1, .2), f[2] - s * h * S.span(.06, .14)]; K.limb(f, o, .04, .014, hex, .92); twigs(f, o, small ? 5 : 9); } } K.post(x, z, .2); };
-  const tall = (x, z, h, wide, o) => { S.tree(x, z, h, wide, o); K.post(x, z, .3); };
+    K.limb(P(0, -.3), k, .15, .11, hex); for (const [d, e, t] of [[.46, .17, .8], [.06, -.25, .88], [.3, -.02, 1]]) { const m = P(h * d * .6, h * (.32 + (t - .32) * .5), h * e * .55), q = P(h * d, h * t, h * e); K.limb(k, m, .1, .06, hex); K.limb(m, q, .06, .02, hex, .95); twigs(m, q, small ? 7 : 12); for (const s of [-1, 1]) { const f = mix(m, q, .3), o = [f[0] + s * h * S.span(.1, .17), f[1] + h * S.span(.1, .2), f[2] - s * h * S.span(.06, .14)]; K.limb(f, o, .04, .014, hex, .92); twigs(f, o, small ? 5 : 9); } } K.plant(x, z, .2); };
+  const tall = (x, z, h, wide, o) => { S.tree(x, z, h, wide, o); K.plant(x, z, .3); };
   tall(-2459.6, 1027.2, 7.4, 4.3, { trunks: 3, from: .42, r: .2, hue: "sea" }); tall(-2462, 1034.4, 5.6, 3.4, { hue: "sea" }); bare(-2466.8, 1040.6, 5.4, .5); bare(-2460.8, 1049.6, 5.6, 2.6); bare(-2476, 1042.8, 4.6, -.4); bare(-2492.6, 1045.6, 5, .9);
   // behind the building: shrubs on the dune's landward side, marram grass and a few creepers on the sand
   for (const [x, z, r, h, hue] of [[-2452.4, 1053, 1.5, 1.7, "salt"], [-2447.4, 1053.6, 1.4, 1.3, "tea"], [-2443.8, 1052.8, 1.2, 1.2, "tea"], [-2439.4, 1052.2, 1.5, 1.5, "tea"], [-2436.2, 1052, 1.2, 1.1, "salt"], [-2430.4, 1051.4, 1.4, 1.2, "fresh"], [-2426, 1050.9, 1.5, 1.5, "salt"], [-2422, 1050.2, 1.8, 1.9, "salt"], [-2417.8, 1049.8, 1.7, 1.8, "olive"], [-2411.6, 1048.8, 1.6, 1.5, "tea"], [-2439.4, 1057.1, 1.1, 1.1, "gold"], [-2428.6, 1055.4, 1, .8, "gold"]]) S.alone(x, z, r, h, hue);
@@ -324,7 +324,7 @@ export function build(K) {
   for (const [x, z] of [[-2446.6, 1060.2], [-2445, 1058.8], [-2447.6, 1058.4], [-2443.2, 1060.4], [-2434.2, 1056.4]]) tuft(x, z, .75, 1.05, small ? 10 : 18, [0x77854a, 0x8a9157, 0x687a44, 0xa39d5e]);   // (tall strappy ones)
   // the twisted old tea-tree by the tables: up out of the sand, along, and up again
   { const x = -2397.4, z = 1038.6, y = ground(x, z), B = 0x564b42, stem = (L, r0, r1) => { const Q = L.map(([a, h, c]) => [x + a, y + h, z + c]), n = Q.length - 1; for (let i = 0; i < n; i++) K.limb(Q[i], Q[i + 1], r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n, B, .92 + (i % 2) * .12); };
-    stem([[0, -.3, 0], [.3, .42, .2], [.8, .56, .75], [1.35, .46, 1.3], [1.85, .72, 1.65], [2.1, 1.4, 1.75], [1.95, 2.3, 2], [2.3, 3.2, 2.1]], .27, .09); stem([[1.85, .72, 1.65], [2.5, 1.35, 2.3], [3.1, 2.3, 2.4], [3.2, 3.2, 2.8]], .17, .06); stem([[.3, .42, .2], [.12, 1.15, -.05], [-.25, 1.9, -.3], [-.2, 2.7, -.75], [-.7, 3.4, -.9]], .2, .06); stem([[.12, 1.15, -.05], [.6, 1.9, -.45], [.75, 2.8, -.35], [1.2, 3.5, .1]], .12, .05); K.post(x, z, .3); K.post(x + 1.3, z + 1.2, .45);
+    stem([[0, -.3, 0], [.3, .42, .2], [.8, .56, .75], [1.35, .46, 1.3], [1.85, .72, 1.65], [2.1, 1.4, 1.75], [1.95, 2.3, 2], [2.3, 3.2, 2.1]], .27, .09); stem([[1.85, .72, 1.65], [2.5, 1.35, 2.3], [3.1, 2.3, 2.4], [3.2, 3.2, 2.8]], .17, .06); stem([[.3, .42, .2], [.12, 1.15, -.05], [-.25, 1.9, -.3], [-.2, 2.7, -.75], [-.7, 3.4, -.9]], .2, .06); stem([[.12, 1.15, -.05], [.6, 1.9, -.45], [.75, 2.8, -.35], [1.2, 3.5, .1]], .12, .05); K.plant(x, z, .3); K.plant(x + 1.3, z + 1.2, .45);
     for (const [a, h, c, r] of [[2.9, 3.5, 2.2, 1.5], [1.6, 3.7, .9, 1.4], [-1.1, 3.4, -.9, 1.5], [.3, 4, -.4, 1.3]]) { S.crest(x + a, z + c, r, h - .6); for (let j = 0; j < 3; j++) { const t = j * 2.1 + a, n = [Math.cos(t), Math.sin(t)]; S.card([x + a + n[0] * r * .5, z + c + n[1] * r * .5], n, r * 1.9, r * 1.1, h - .5, "clump", [.44, .5, .36], S.span(.8, 1), -.3, 0); } } }
   // the trees between the yard and Surf Parade, behind the hoops
   belt([[-2393.2, 1023.8], [-2388.4, 1024.6], [-2383.2, 1025.5], [-2380.3, 1029.8]], { h: 3 }); belt([[-2384.6, 1010.8], [-2390.8, 1014.4], [-2392.8, 1019], [-2393.4, 1023.4]], { h: 2.9 }); S.fill([[-2391.4, 1022.4], [-2391, 1018.8], [-2389.4, 1015.6], [-2384, 1012.6], [-2375, 1012], [-2373.6, 1024], [-2378.4, 1028.6], [-2382, 1023.8], [-2388, 1022.8]], (x, z) => 3.5 + Math.sin(x * .5) * .5);

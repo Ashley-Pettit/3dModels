@@ -7,7 +7,7 @@
 // What doesn't show from the street isn't here: the back of the building is plain. The clubs' badges are plain discs and words of our own, the sign has no phone number, and its emblem is left out.
 //
 // Two measures, both from the bend in the fence. E: a metres along the fence to the east; W: the same line's other leg, a negative to the west. b: metres out from the fence towards the road.
-import { clear, inside, four, line, smooth } from "./inverloch-kit.mjs?v=12";
+import { clear, inside, four, line, smooth } from "./inverloch-kit.mjs?v=13";
 
 const O = [-766.6, -1071.23], turn = deg => { const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180); return (a, b) => [O[0] + a * c + b * s, O[1] + a * s - b * c]; };
 export const E = turn(19.6), W = turn(-13.6);
@@ -102,7 +102,7 @@ export function build(K) {
     K.wallIn(rect(E, 0, 41.7, -.12, .06)); K.wallIn(rect(W, -26.4, 0, -.12, .06)); }
 
   // ==== the palms: a trunk, and leaves that go up, out and over
-  { const N = small ? 7 : 11; for (const [F, list] of PALMS) for (const [a, b] of list) { const [x, z] = F(a, b), g = ground(x, z), h = 5.3 + rnd() * 1.3; K.pole(x, z, g - .1, g + h, .17, 0x8f8779); if (!small) K.pole(x, z, g + h - 1.1, g + h + .15, .22, 0x7b8060); K.post(x, z, .2); const a0 = rnd() * 6.28;
+  { const N = small ? 7 : 11; for (const [F, list] of PALMS) for (const [a, b] of list) { const [x, z] = F(a, b), g = ground(x, z), h = 5.3 + rnd() * 1.3; K.pole(x, z, g - .1, g + h, .17, 0x8f8779); if (!small) K.pole(x, z, g + h - 1.1, g + h + .15, .22, 0x7b8060); K.plant(x, z, .2); const a0 = rnd() * 6.28;
       for (let i = 0; i < N; i++) { const t = a0 + i / N * 6.283 + rnd() * .3, up = i % 3 === 0 ? 1.45 : i % 3 === 1 ? .9 : .4, c = Math.cos(t), s = Math.sin(t), out = 2 + rnd() * .5, w = .44, side = i % 2 ? 1 : -1, P = (d, y, e) => [x + c * d - s * w * .55 * e, g + h + .02 * i + y + e * side * w * (.55 + i * .03), z + s * d + c * w * .55 * e], k = .5 + rnd() * .18, m = [out * .5, up], q = [out, up - 1.05 + (i % 3 === 2 ? -.5 : 0)];
         K.piece("frond", [P(.05, 0, -1), P(m[0], m[1], -1), P(m[0], m[1], 1), P(.05, 0, 1)], 0, .48, 0, 1, k); K.piece("frond", [P(m[0], m[1], -1), P(q[0], q[1], -1), P(q[0], q[1], 1), P(m[0], m[1], 1)], .48, 1, 0, 1, k * .9); } } }
 
@@ -118,7 +118,7 @@ export function build(K) {
     const [cx, cz, R] = ROSES, ring = r => Array.from({ length: small ? 12 : 18 }, (_, i) => { const t = i / (small ? 12 : 18) * 6.2832; return [cx + Math.cos(t) * r, cz + Math.sin(t) * r]; }), round = ring(R); K.lay("bark", round, .03); K.edge([...round, round[0]], .11, .11, kerb);
     for (const [r, n] of [[0, 1], [.95, 5], [1.75, 9]]) for (let i = 0; i < n; i++) { const t = i / n * 6.283 + r, x = cx + Math.cos(t) * r, z = cz + Math.sin(t) * r, h = 1.15 - r * .1 + rnd() * .15; K.bush(x, z, .74, h, [0x4f6639, 0x5a7040, 0x486034][i % 3], 3); flower(x, z, .62, h, small ? 6 : 15, .82); } K.wallIn(ring(2.2));
     const L = smooth(BED, 4), side = s => L.map((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = .45 + .55 * Math.sin(Math.PI * (i + 1.2) / (L.length + 1.4)); return [p[0] - (b[1] - a[1]) / l * w * s, p[1] + (b[0] - a[0]) / l * w * s]; }), rim = [...side(1), ...side(-1).reverse()]; for (let i = 0; i + 1 < L.length; i++) K.lay("bark", [side(1)[i], side(1)[i + 1], side(-1)[i + 1], side(-1)[i]], .03); K.edge([...rim, rim[0]], .11, .11, kerb);
-    for (let i = 1; i < L.length; i += 2) { const [x, z] = L[i], h = .85 + rnd() * .35; K.bush(x, z, .55, h, [0x4f6639, 0x5a7040][i % 2], 3); flower(x, z, .55, h, small ? 7 : 16, .6); K.post(x, z, .45); }
+    for (let i = 1; i < L.length; i += 2) { const [x, z] = L[i], h = .85 + rnd() * .35; K.bush(x, z, .55, h, [0x4f6639, 0x5a7040][i % 2], 3); flower(x, z, .55, h, small ? 7 : 16, .6); K.plant(x, z, .45); }
     // the garden's sign, over the roses to the street
     const u = [.571, .821], c = [cx - 1.95, cz + 1.36], S = K.on([c[0] + u[0] * .55, c[1] + u[1] * .55], [c[0] - u[0] * .55, c[1] - u[1] * .55], ground(...c)); S.box(0, 1.1, -.03, .03, .62, 1.24, 0x37475a); S.pic("garden", 0, 1.1, .62, 1.24, .045); for (const v of [-.06, 1.1]) S.box(v, v + .06, -.045, .045, -.2, 1.34, 0x2e3c4d);
     // the frame: two galvanised posts, the town's board over the clubs' badges

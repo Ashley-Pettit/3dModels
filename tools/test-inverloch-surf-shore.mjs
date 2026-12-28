@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-surf-shore.mjs?v=1";
+import * as S from "../town3d/inverloch-surf-shore.mjs?v=2";
 import { plants } from "../town3d/inverloch-surf-beach.mjs?v=2";
 import { fights } from "./flicker/planes.mjs";
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), lend = ["ripple", "gladeBush"], BOTH = [false, true].map(small => ({ small, ...place(["surfClub", "surfShore"], { small, lend }) })), say = p => p.map(v => v.toFixed(1)).join(", "), land = LANDS.High;

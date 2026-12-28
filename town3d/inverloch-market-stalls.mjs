@@ -5,7 +5,7 @@
 // Nine of the photos were solved together from the Lions' marquee, which was already in its place: where each was taken, and where the other four marquees and the truck stood. That puts them within about
 // 30 cm, and the coffee van within half a metre. What's on the tables was read off the photos in each stall's own measure.
 // None of it has the stallholders' names on it, or the makers' of the marquees and the truck: the words are COFFEE and FRESH BREAD, there are no prices, and nobody in the photos is here.
-import { placesKit } from "./inverloch-kit.mjs?v=12";
+import { placesKit } from "./inverloch-kit.mjs?v=13";
 
 export const SITES = [1, 2, 3, 44];  // (nobody was on site 2: the coffee van's parked across it)
 // a stall's own measure. a: metres along its front, from the west; b: metres towards the path. For what's on wheels, a: metres back from its nose

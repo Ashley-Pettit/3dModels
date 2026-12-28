@@ -7870,7 +7870,7 @@ Increase accel for 3 secs by 50% at the start so people can take off quickly. Ma
 - **The final minute** (`finale`, `C.copRun`): everyone's in their plane on the ground at one of `RUNWAYS`, and takes off. `runwayFor` picks them, the same on every phone: the escape artist's, then everyone else's 350 m to a kilometre off it. Bots take off as well (`B.runway`). Three seconds of half as much
   push again, counted while you're on the power (`P.kick`), has you up in about two seconds and 50 m. No air support while you're sat in your plane on the ground, or nobody'd need to. The radio's words changed with it (`radio/take-off.mp3`). The helicopter's still there for anyone who catches them in that minute
   without being in something that flies.
-- **Runways** were looked for all over the real town (every tree and building in its data, the walls, the lie of the land and what's past the end), then each was looked at. Thin tree trunks haven't stopped anything since that morning (`THIN`), so **the walls alone don't say where the trees are**: go by `buildingBlockers().circles`.
+- **Runways** were looked for all over the real town (every tree and building in its data, the walls, the lie of the land and what's past the end), then each was looked at. The town's own trees have never stopped anything, so **the walls alone don't say where the trees are**: go by `buildingBlockers().circles`.
 - **Boost in a plane:** half as fast again, on the car's own charge (`short`, by `canBoost`). The golden plane's is as it was.
 - **Why it dropped out on his PC.** Likely, not proven. The visit log has his PC's page going 3 minutes 20 into a visit and opening again 8 seconds later. A computer on Auto that was slow for a moment goes down a level, and two minutes later goes back up by building **a whole second town beside the first**, wherever
   you are. Made to happen in a test browser in the middle of a game, that was about 400 MB more and freezes of 2.8, 1.7 and 4.9 s; the game itself, started twelve times over, left nothing behind. So it isn't done in the middle of a game, a race or a T-rex fight any more (`waits`, in `townModelPair`).
@@ -9074,10 +9074,17 @@ In every town, in cars with see-through windows. Not in the vans, the trucks, th
 **Your hat fits.** Ash, that night, in Inverloch: "For some reason my character is a chef! I think it brought my moorooka character. So my chefs hat is through car roof!" You're made as tall as there's room for under that car's roof, hat and hair and all (`room`, from
 `C.seat`: 1.49 to 1.63 m by the car's shape), so a mohawk or an Afro fits too. The golden car and the red one have solid windows and a roof at chin height, so you aren't drawn in those. And **the pizza chef's only the chef in Moorooka** (`townChef`): what you've picked up is kept for every town.
 
-## Thin posts don't stop you (28 December 2026)
+## Small things don't stop you, trees do (28 December 2026)
 
-Ash: "Remove collision from any small signs, walk or drive. Like traffic lights, street lights, speed signs". `post` in `src/explore/collision.mjs` takes nothing thinner than 16.5 cm (`THIN`), so signs, light poles, bollards and stakes can still be asked for and don't stop anyone.
-Give a trunk or a tank its real size, and a fence its `polygon`. Moorooka's street lights, which the possum climbs, don't stop cars or planes either.
+Ash: "Remove collision from all small objects like bins, poles, tables. Not trees", and that morning "from any small signs, walk or drive. Like traffic lights, street lights, speed signs". It's worked out from the size of what's asked for, in one place (`loose` in `src/explore/collision.mjs`), on foot and driving alike, so a new bin or table needs nothing said: ask for it as you always would.
+
+- **Lets you through:** a `post` up to 80 cm in radius (one of 16.5 cm or less, `THIN`, isn't even kept), and four corners up to 2.05 by 2.65 m, the biggest picnic table, that stand by themselves.
+- **Stops you:** anything bigger; four corners that join on to more, which are a panel of a fence or a piece of a wall, however short; a car; what the town's own model built (`firm`); and a tree or a bush, however thin.
+- **A trunk or a bush asks for `plant(x, z, r)`, not `post`**: `K.plant` in Inverloch's kit, `grid.plant` without it, or `tree: true` on the corners in Moorooka's places. Asked for as a `post` it lets you through.
+- **Joining on:** a panel, a rail or a board (up to 25 cm thick) joins on to whatever's less than 40 cm from it, as you can't get between them; anything else only to what it touches. So a fence with gaps at its posts is one fence, and a bin by a wall is still a bin. Something small that does touch a wall stays part of it, unless it says it's a thing: `K.thing` in Inverloch's kit in place of `K.wallIn`, or `thing: true` on its corners (the kit's seats and picnic tables say so themselves).
+- **`taken` is `depth` with the small things in it**, for finding somewhere to stand or to put something: market stalls, getting out of a car, Jump to, the animals.
+- Escape Artist's small fences (`ease`) are the same as they were, for anything on wheels, and going through a bin or a table there still makes its crunch. Trees stop you in it now, thin ones too.
+- The trees the town's own model plants, by the thousand, have never been in the grid, so they've never stopped anyone. Moorooka's street lights, which the possum climbs, don't stop cars or planes either, and nothing but buildings is solid in Logan.
 
 ## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
 

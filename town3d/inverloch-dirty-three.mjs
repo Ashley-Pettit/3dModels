@@ -6,7 +6,7 @@
 // The signs say what the real ones say in plain lettering, not the winery's own. No phone number, and nobody's car. The gates were shut that day; they stand open here so you can walk in.
 //
 // The estate's grid turned round: a, metres east of the middle of Cashin Street; b, metres north of a line 250 m down from Wonthaggi Road.
-import { clear, inside } from "./inverloch-kit.mjs?v=12";
+import { clear, inside } from "./inverloch-kit.mjs?v=13";
 
 export const P = (a, b) => [-1114.9 + .99138 * a - .13105 * (250 - b), -999.6 + .13105 * a + .99138 * (250 - b)];
 export const FENCE = 6.9, SHED = [14.6, 40.2, -11.45, -4.95], GATE = [-2.55, 1.65], NORTH = 3.25, SOUTH = -15.95, BACK = 46, POSTS = [17.3, 20.7, 23.9, 26.75, 30.95, 35.4, 40];
@@ -59,7 +59,7 @@ export function build(K) {
     for (let i = 0; i < n; i++) { const f = k * (.88 + rnd() * .2); for (let j = 0; j + 1 < s.length; j++) K.quad(solid, X(i, s[j]), X(i + 1, s[j]), X(i + 1, s[j + 1]), X(i, s[j + 1]), (far ? j !== 1 : j % 2) ? rgb(hoop, k * .95) : rgb(hex, f)); } for (const d of [-.47, .47]) for (let i = 1; i + 1 < n; i++) K.tri(solid, X(0, [d, .82]), X(i, [d, .82]), X(i + 1, [d, .82]), rgb(hex, k * 1.08)); };
   const stand = (a, b, o = {}) => { const [x, , z] = at(a, b, 0); cask([x, land(a, b) + (o.l ?? .94) / 2, z], null, o); K.post(x, z, .3); };
   // steel cradles with casks lying in them, their heads to the drive
-  const rack = (a, b, rows, base = .2) => { const g = land(a, b), wide = Math.max(...rows.map(r => r.length)); rows.forEach((R, j) => { for (const da of R) cask(at(a + da, b, g + base + .35 + j * .66), BX); }); for (const s of [-.32, .32]) { K.beam(at(a - wide * .38, b + s, g + base - .02), at(a + wide * .38, b + s, g + base - .02), .03, STEEL); for (const q of [-1, 1]) K.beam(at(a + q * wide * .36, b + s, g - .05), at(a + q * wide * .36, b + s, g + base), .03, STEEL); } K.wallIn(rect(a - wide * .38, a + wide * .38, b - .47, b + .47)); };
+  const rack = (a, b, rows, base = .2) => { const g = land(a, b), wide = Math.max(...rows.map(r => r.length)); rows.forEach((R, j) => { for (const da of R) cask(at(a + da, b, g + base + .35 + j * .66), BX); }); for (const s of [-.32, .32]) { K.beam(at(a - wide * .38, b + s, g + base - .02), at(a + wide * .38, b + s, g + base - .02), .03, STEEL); for (const q of [-1, 1]) K.beam(at(a + q * wide * .36, b + s, g - .05), at(a + q * wide * .36, b + s, g + base), .03, STEEL); } K.thing(rect(a - wide * .38, a + wide * .38, b - .47, b + .47)); };
   rack(9.95, 2.72, [[-.37, .37], [0]]); rack(20.75, 2.72, [[-.36, .36], [-.36, .36]], .16); rack(27, 2.72, [[0]], .1); stand(11.8, 2.75); stand(18.3, 2.72, { k: .9 }); stand(23.75, 2.72);
   { const [x, z] = P(8.8, 2.45); rock(x, land(8.8, 2.45) + .07, z, .19, .12, 0x9c9184); }
 
@@ -68,7 +68,7 @@ export function build(K) {
   const LEAF = [0x5f7a45, 0x6d8150, 0x7c9052, 0x55703f]; for (const [i, [a, h, r]] of [[12.85, .95, .55], [15.75, .8, .42], [17.1, .95, .5], [19.35, .85, .48], [22.6, .85, .5], [24.9, .8, .48], [28.4, .7, .45], [29.7, .75, .45], [31.4, .85, .5], [33.2, .8, .48], [35.4, .95, .55], [38, .9, .5]].entries()) tub(a, 2.68, h, r, i === 2 ? 0x9aa644 : LEAF[i % 4], i < 6 ? 2 : 0);
 
   // fruit crates, three high, the top one newer
-  { const g = land(14.45, 2.8); for (let j = 0; j < 3; j++) { const h0 = g + .1 + j * .72, d = [0, .03, -.03][j], c = P(14.45 + d, 2.82), hex = j < 2 ? 0x857d73 : 0xa8967e; for (let k = 0; k < 3; k++) K.box(c, AX, .98 - (k % 2) * .012, .2, 1.36 - (k % 2) * .012, h0 + k * .207, hex, .92 + ((k * 5 + j) % 3) * .06); K.box(c, AX, .9, .1, 1.26, h0 - .1, 0x4b4640); K.quad(solid, ...[[-.42, -.6], [.42, -.6], [.42, .6], [-.42, .6]].map(([p, q]) => at(14.45 + d + p, 2.82 + q, h0 + .617)), rgb(0x3f3a34)); } K.wallIn(rect(13.95, 14.97, 2.13, 3.51)); }
+  { const g = land(14.45, 2.8); for (let j = 0; j < 3; j++) { const h0 = g + .1 + j * .72, d = [0, .03, -.03][j], c = P(14.45 + d, 2.82), hex = j < 2 ? 0x857d73 : 0xa8967e; for (let k = 0; k < 3; k++) K.box(c, AX, .98 - (k % 2) * .012, .2, 1.36 - (k % 2) * .012, h0 + k * .207, hex, .92 + ((k * 5 + j) % 3) * .06); K.box(c, AX, .9, .1, 1.26, h0 - .1, 0x4b4640); K.quad(solid, ...[[-.42, -.6], [.42, -.6], [.42, .6], [-.42, .6]].map(([p, q]) => at(14.45 + d + p, 2.82 + q, h0 + .617)), rgb(0x3f3a34)); } K.thing(rect(13.95, 14.97, 2.13, 3.51)); }
 
   // ==== the terrace: cask tables with black tops, stools, the pots, the folding board, and the big burl by the door
   for (const [a, b] of [[18.2, -4.15], [19.7, -4.35], [21.7, -4.35], [23.3, -4.25], [27.4, -4.3], [32.6, -4.3]]) { stand(a, b, { k: .85, far: small || a > 24 }); if (a !== 19.7) { const [x, z] = P(a, b), g = ground(x, z) + .95, D = i => [x + Math.cos(i * .7854) * .46, g + .045, z + Math.sin(i * .7854) * .46]; for (let i = 0; i < 8; i++) { const p = D(i), q = D(i + 1); K.tri(solid, [x, g + .045, z], p, q, rgb(0x2b2a29)); K.quad(solid, p, q, [q[0], g, q[2]], [p[0], g, p[2]], rgb(0x1f1f1f)); } } }
@@ -80,7 +80,7 @@ export function build(K) {
 
   // ==== grasses: four big ones along the black wall, and the bed inside the front fence, golden ones and grey-green shrubs in turn
   const GOLD = [0xb39a45, 0x9c9a48, 0xc2a552, 0x7f8c43]; for (const b of [-5.75, -6.75, -7.7, -8.6]) { const [x, z] = P(13.6, b), g = ground(x, z); spikes(x, g + .05, z, .85, small ? 20 : 36, [0x8b9448, 0x75853f, 0xa39c4c, 0x66743a], .017, 1.15); spikes(x, g + .05, z, .5, small ? 10 : 18, [0x66743a, 0x75853f], .018, 1.7); K.post(x, z, .4); }
-  for (const [i, b] of [-3.35, -4.35, -5.3, -6.25, -7.1, -8.4, -9.8, -10.8, -11.8, -12.9, -14, -15].entries()) { const a = 7.55 + (i % 3) * .1, [x, z] = P(a, b), g = ground(x, z); if (i % 2) { spikes(x, g + .05, z, .78, small ? 16 : 28, GOLD, .016, 1.3); spikes(x, g + .05, z, .5, small ? 8 : 14, GOLD, .015, 2); } else K.leaves(x, g + .5, z, .6, .62, i ? 0x7b8a68 : 0x86a045, { rough: .24, sprays: small ? 0 : 3 }); K.post(x, z, .4); }
+  for (const [i, b] of [-3.35, -4.35, -5.3, -6.25, -7.1, -8.4, -9.8, -10.8, -11.8, -12.9, -14, -15].entries()) { const a = 7.55 + (i % 3) * .1, [x, z] = P(a, b), g = ground(x, z); if (i % 2) { spikes(x, g + .05, z, .78, small ? 16 : 28, GOLD, .016, 1.3); spikes(x, g + .05, z, .5, small ? 8 : 14, GOLD, .015, 2); } else K.leaves(x, g + .5, z, .6, .62, i ? 0x7b8a68 : 0x86a045, { rough: .24, sprays: small ? 0 : 3 }); K.plant(x, z, .4); }
   K.tree(...P(8.9, -15.05), 4, 1.5, { bark: 0x7d7466, leaf: [0x6f8560, 0x7d9068, 0x5f7654], trunks: 3, clumps: small ? 5 : 8, from: .2, r: .06, sprays: small ? 0 : 1 });
 
   // ==== the chain-wire fences and the gates, which open inwards

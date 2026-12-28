@@ -4,8 +4,8 @@
 //
 // Its roof is on the state's aerial photo. Three of Rod's photos were solved for where they were taken from, which puts the shelter, the seat, the table, the sign and the paths' edges within about 40 cm.
 // Guesses: the track once it's in the trees (you come out where the aerial has a gap at the top of the beach), and what's on the boards, which are ours.
-import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=12";
-import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=1";
+import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=13";
+import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=2";
 
 const AT = [-105.3, -135.2], TURN = -.302, C = Math.cos(TURN), S = Math.sin(TURN), HALF = 1.6, ROOF = 1.82;
 export const spot = (a, b) => [AT[0] + C * a - S * b, AT[1] + S * a + C * b];
