@@ -2,6 +2,7 @@
 // house", and "they should also have a button or information about it that indicates something like, why does my house not look like my real house? And it should explain that building
 // houses takes time and effort, and if they'd like, they can put in a request for them to update their house").
 // You stand out the front of it, press it and type a first name, and a little house-shaped sign goes in there: "Sam's house". Everyone who plays sees it. Inverloch and Moorooka.
+// Or you walk up and press its front door, from 2 m or closer (Ash, the same day: "I also want to be able to claim by pressing on the front door from within 2m"): front-doors.mjs knows where those are.
 //
 // It puts a first name on a real home, where anyone can see it, and nobody checks who's who. So:
 //   - a first name is all it takes. One word, letters only: anything more typed is dropped, and a claim that comes in with more isn't shown.
@@ -11,6 +12,8 @@
 // Claims go to Ash's Worker with the noticeboard's posts (tools/posts-worker: it holds them a day), and tools/board/homes.py keeps them in board/homes.json on the `board` branch,
 // every hour. Two kinds of post: {k:"h", g: town, n: name, x, z, y: which way the sign looks} and {k:"hx", h: the claim's id}, which takes it off.
 // Asking for a house to be updated writes an email to Ash in your own email app, as "make this house high res" does on a for sale sign: nothing you type there is kept in the game.
+import { read, press, cleared } from "./front-doors.mjs?v=1";
+
 export const POSTS = "https://explore-posts.ashley-98e.workers.dev/explore-inverloch-board-v7k3q", KEPT = "https://raw.githubusercontent.com/Ashley-Pettit/3dModels/board/board/homes.json";
 export const TO = "Ashley@digital380.com.au", LONGEST = 14, MOST = 140;  // (MOST: signs drawn in a town, the newest ones)
 export const APART = 6;    // two signs are never closer than this (m): nearer, it's the same house
@@ -45,6 +48,11 @@ export const kerb = (roads, x, z) => { let best = Infinity; for (const r of road
 export const place = ({ x, z, yaw }, wall, roads) => { const go = a => { const ux = -Math.sin(a), uz = -Math.cos(a); for (let d = .4; d <= SIGHT; d += .4) if (wall(x + ux * d, z + uz * d)) return { ux, uz, d }; return null; };
   let f = null; for (const o of [0, .14, -.14, .3, -.3, .5, -.5]) { const q = go(yaw + o); if (q && (!f || q.d < f.d - 4)) f = q; if (f && !o) break; } if (!f) return { why: "house" }; if (f.d < 1.8) return { why: "close" };
   let s = Math.min(2.2, f.d - .9); while (s < f.d - 1.3 && kerb(roads, x + f.ux * s, z + f.uz * s) < 1.4) s += .4; return { x: x + f.ux * s, z: z + f.uz * s, y: Math.atan2(-f.ux, -f.uz) }; };
+
+// and for someone who's pressed the front door: a few steps out from it and to one side of the way in, looking the same way as the door. clear(x, z): whether there's room for it there. you: where you are, so it doesn't
+// come up under you
+export const beside = ([x, z], [ox, oz], clear, roads, you) => { let far = null; for (const f of [3, 2.4, 3.6, 1.8, 1.3]) for (const k of [1.5, -1.5, 2.3, -2.3, .9, -.9]) { const q = { x: x + ox * f + oz * k, z: z + oz * f - ox * k, y: Math.atan2(ox, oz) }; if (!clear(q.x, q.z) || kerb(roads, q.x, q.z) < 1.2) continue; if (Math.hypot(q.x - you.x, q.z - you.z) > .9) return q; far ||= q; }
+  return far || { x: x + ox * 1.3, z: z + oz * 1.3, y: Math.atan2(ox, oz) }; };
 
 // which sign a line from the eye lands on: { c, i, t: how far along it }. way: a unit vector
 export const hit = (list, y0, eye, [dx, dy, dz], stop = Infinity) => { let best = null; list.forEach((c, i) => { const vx = c.x - eye.x, vz = c.z - eye.z, flat = dx * dx + dz * dz; if (Math.hypot(vx, vz) > REACH || !flat) return; const t = (vx * dx + vz * dz) / flat; if (!(t > .1) || t > stop + 1 || (best && t >= best.t)) return;
@@ -102,13 +110,24 @@ export const ask = async (get = fetch) => { const o = () => ({ cache: "no-store"
   if (live.status === "fulfilled") for (const l of live.value.split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") out.push(ev); } catch {} } out.whole = kept.status === "fulfilled" && live.status === "fulfilled"; return out; };
 
 // town: its short name (inv, moo) and what it's called. posts: what ask() found, or a promise of it. ok: whether a name can be shown. link(at): the address that opens the town at a spot. dry: nothing is sent (a scripted browser). bright: a town whose model can't give the signs a light of their own (Moorooka's)
-export function installClaims(T, m, { town, called, root, canvas, fly, toast, posts, ok = () => true, link = () => null, playing = () => false, shut = () => {}, goTo, bright = false, dry = false, get = fetch }) {
+export function installClaims(T, m, { town, called, root, canvas, fly, toast, posts, ok = () => true, link = () => null, playing = () => false, shut = () => {}, goTo, others = () => [], shop = () => false, left = null, bright = false, dry = false, get = fetch }) {
   const P = { dead: false, list: [], open: null, due: false }, KEY = `an-house-${town}`, seen = []; let y0 = [], part = null, asked = performance.now(), from = null;
   const mine = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } }, keep = c => { try { c ? localStorage.setItem(KEY, JSON.stringify(c)) : localStorage.removeItem(KEY); } catch {} };
   P.mine = () => { const c = mine(); return c && P.list.find(q => q.id === c.id) || null; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const held = () => !!fly()?.joys?.some(j => j.held()), foot = () => !!T.walk && !T.car?.in && !fly()?.drive, off = c => { const F = fly(); return F ? Math.hypot(F.pos.x - c.x, F.pos.z - c.z) : Infinity; };
   const wall = (x, z) => { const S = T.invStatic; return S?.wholeTown ? S.depth(x, z, 0, 0, .1) > 1.1 : !!m.solidAt?.(x, z); };  // (Inverloch's map has the parked cars, posts and fences in it too: a building's what you can get more than a metre into)
+
+  // ---- front doors
+  // The town's own list of buildings is kept as the traffic reads it (P.know, so nothing more is fetched) and only taken in the first time you press a wall. left: which plain houses Inverloch's model was told to
+  // leave out, [spots, polygons]
+  let raw = T.streetData?.town || null, homes = null; P.know = data => { if (!homes) raw = data || null; };
+  const gone = left && m.fromLatLon ? cleared(...left, (a, b) => m.fromLatLon(a, b)) : undefined, known = () => { if (raw) { try { homes = read(town, raw); } catch (e) { console.warn("Claiming a house: the front doors aren't known", e); } raw = null; } return homes; };
+  const full = (x, z) => { const S = T.invStatic; return S?.wholeTown ? S.depth(x, z, 0, 0, .02) > 0 : !!m.solidAt?.(x, z); }, room = (x, z) => { const S = T.invStatic; return S?.wholeTown ? !S.depth(x, z, 0, 0, .5) : [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => !m.solidAt?.(x + a, z + b)); };
+  P.door = (eye, way) => { const F = fly(); return P.dead || !F || !foot() || held() || playing() || P.open?.typing ? null : press(town, known, eye, way, F.pos, { full, wall, gone, shop, others, ground: (x, z) => m.groundAt(x, z), rings: () => m.wallRings?.() || [], roads: () => T.roadsAll || [], set: globalThis.anSet, style: globalThis.anStyle }); };
+  // whose house that is, if it's claimed: a sign close by, or one that has its back to the same wall
+  const back = c => { const ux = -Math.sin(c.y), uz = -Math.cos(c.y); for (let d = .4; d <= SIGHT; d += .4) if (wall(c.x + ux * d, c.z + uz * d)) return [c.x + ux * d, c.z + uz * d]; return null; };
+  const taken = ({ at: [x, z], out }) => P.list.find(c => { if (Math.hypot(c.x - x, c.z - z) > SIGHT) return false; const b = back(c), ix = x - out[0] * 1.3, iz = z - out[1] * 1.3; return !!b && Math.hypot(b[0] - ix, b[1] - iz) < 8 && [0, .2, .4, .6, .8, 1].every(k => wall(b[0] + (ix - b[0]) * k, b[1] + (iz - b[1]) * k)); });
 
   // ---- the signs
   const paint = list => { const c = document.createElement("canvas"); [c.width, c.height] = sheet(list.length); const g = c.getContext("2d"), [w, h] = CELL; g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height); g.textAlign = "center"; g.textBaseline = "middle"; { const [x, y] = cell(list.length); PLAIN.forEach((hex, i) => { const [a, b] = square(i); g.fillStyle = hex; g.fillRect(x + a - 3, y + b - 3, SQUARE + 6, SQUARE + 6); }); }
@@ -139,16 +158,16 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   const line = (text, tag, o) => { const l = el("label", "line", text), i = el(tag); Object.assign(i, o); l.append(i); return [l, i]; }, bad = () => { const p = el("p", "bad"); p.setAttribute("role", "alert"); return p; }, WHY = "Why doesn't my house look like the real one?";
   const mouse = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  // claiming the house in front of you
-  P.start = () => { const F = fly(); if (P.dead || !F) return; if (playing()) { toast("Finish the game you're in first."); return; } if (!T.walk) { toast("Go On foot, stand out the front of your house, then press it again.", 5200); return; } if (!foot()) { toast("Get out first. Then stand out the front of your house and press it again.", 5200); return; }
-    const at = place({ x: F.pos.x, z: F.pos.z, yaw: F.yaw }, wall, T.roadsAll); if (at.why) { toast(at.why === "close" ? "Take a few steps back from the house, then press it again." : "Stand out the front of your house, facing it, then press it again.", 5200); return; }
-    const there = P.list.find(c => same(c, at)); if (there) { P.sign(there); return; }
+  // claiming the house in front of you, or the one whose front door you've pressed (door: from P.door)
+  P.start = door => { const F = fly(); if (P.dead || !F) return; if (playing()) { toast("Finish the game you're in first."); return; } if (!T.walk) { toast("Go On foot, stand out the front of your house, then press it again.", 5200); return; } if (!foot()) { toast("Get out first. Then stand out the front of your house and press it again.", 5200); return; }
+    const at = door ? beside(door.at, door.out, room, T.roadsAll, F.pos) : place({ x: F.pos.x, z: F.pos.z, yaw: F.yaw }, wall, T.roadsAll); if (at.why) { toast(at.why === "close" ? "Take a few steps back from the house, then press it again. Or press its front door." : "Stand out the front of your house, facing it, then press it again.", 5200); return; }
+    const there = P.list.find(c => same(c, at)) || door && taken(door); if (there) { P.sign(there); return; }
     const [l, i] = line("Your first name", "input", { type: "text", maxLength: 40, autocomplete: "given-name", placeholder: "First name only" }), sure = el("p", "", ""), no = bad(); if (mouse()) i.dataset.first = "1"; try { i.value = firstName(localStorage.getItem("an-player") || ""); } catch {}
     const tell = () => { const n = firstName(i.value); sure.textContent = n ? `Your sign will say \u201c${says(n)}\u201d.` : ""; no.textContent = ""; }; i.addEventListener("input", tell); tell();
     const go = button("go", P.mine() ? "Move my name to this house" : "Claim this as my house", async () => { const n = firstName(i.value); if (!n) { no.textContent = "Type a first name, letters only."; i.focus(); return; } if (!ok(n)) { no.textContent = "Try another name."; i.focus(); return; } go.disabled = true; go.textContent = "Putting your sign in\u2026";
       try { const c = await P.claim(n, at); if (P.dead) return; P.mineCard(c, true); } catch { go.disabled = false; go.textContent = "Claim this as my house"; no.textContent = "That didn't save. Check your connection and try again."; } });
     i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go.click(); } });
-    show("Claim this as my house", { at, typing: true }, l, sure, no, el("p", "ck", "A little sign goes in out the front, where you're facing. Everyone who plays will see it, so only claim the house you live in. Kids, ask a parent first. You can take it off any time."), go, button("go two", WHY, () => P.why(() => P.start()))); };
+    show("Claim this as my house", { at, typing: true }, l, sure, no, el("p", "ck", `A little sign goes in out the front, ${door ? "by the door" : "where you're facing"}. Everyone who plays will see it, so only claim the house you live in. Kids, ask a parent first. You can take it off any time.`), go, button("go two", WHY, () => P.why(() => P.start(door)))); };
 
   // yours: go to it, take it off, ask for it to be updated
   P.mineCard = (c, just = false) => { if (!c) return P.start(); const no = bad(), rm = button("go two", "Take my name off", async () => { rm.disabled = true; rm.textContent = "Taking it off\u2026"; try { await P.remove(c); P.close(true); toast("Done. Your name's off it."); } catch { rm.disabled = false; rm.textContent = "Take my name off"; no.textContent = "That didn't save. Check your connection and try again."; } });
@@ -157,7 +176,7 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   // someone else's. Nobody checks who claims a house, so nobody's asked who they are to take a name off one either
   P.sign = c => { if (mine()?.id === c.id) return P.mineCard(c); const no = bad(), rm = button("go two", "Not right? Take this name off", async () => { if (rm.dataset.sure !== "1") { rm.dataset.sure = "1"; rm.textContent = "Tap again to take it off for everyone"; return; }
       rm.disabled = true; rm.textContent = "Taking it off\u2026"; try { await P.remove(c); P.close(true); toast("Done. The name's off that house, for everyone."); } catch { rm.disabled = false; rm.dataset.sure = ""; rm.textContent = "Not right? Take this name off"; no.textContent = "That didn't save. Check your connection and try again."; } });
-    show(says(c.n), { c }, el("p", "", "Someone playing has claimed this house as theirs. Nobody checks, so if it's your house and that's not you, take it off."), rm, no, el("p", "ck", "To claim your own, stand out the front of it, open Layers and press Claim this as my house.")); };
+    show(says(c.n), { c }, el("p", "", "Someone playing has claimed this house as theirs. Nobody checks, so if it's your house and that's not you, take it off."), rm, no, el("p", "ck", "To claim your own, walk up to it and press its front door.")); };
 
   // why it doesn't look like the real one, and asking for it to be updated
   P.why = back => show(WHY, { why: true }, el("p", "", "Most houses here start as a simple shape, worked out from maps and photos taken from the air. Making one look like the real place is done one house at a time, from photos of its front, so it takes time and effort."),
@@ -172,13 +191,16 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   // ---- a click or a tap on a sign. With Simple controls (F.on.clickGo): close by it opens the card, further off it says where to walk to. null: it missed them
   P.tap = (eye, way, stop) => { if (P.dead || held() || !P.shown.length) return null; const q = hit(P.shown, y0, eye, way, stop); if (!q) { P.close(); return null; } if (off(q.c) > CLOSE) { P.close(); return { claim: q.c, go: { x: q.c.x + Math.sin(q.c.y) * 2.2, z: q.c.z + Math.cos(q.c.y) * 2.2 } }; } P.sign(q.c); return { claim: q.c, go: null }; };
   // and with any controls, at a spot on the screen: only one you're close to
-  P.tapAt = (sx, sy) => { if (P.dead || !foot() || held() || !m.getCamera || !P.shown.some(c => off(c) < CLOSE)) { P.close(); return false; }
-    const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
-    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d), q = hit(P.shown, y0, c, d.map(v => v / l)); if (!q || off(q.c) > CLOSE) { P.close(); return false; } P.sign(q.c); return true; };
+  const sight = (sx, sy) => { const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
+    const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d); return [c, d.map(v => v / l)]; };
+  let away = false;  // (this press has just put a card away, so it doesn't bring one up as well)
+  P.tapAt = (sx, sy) => { away = false; const q = !P.dead && foot() && !held() && m.getCamera && P.shown.some(c => off(c) < CLOSE) ? hit(P.shown, y0, ...sight(sx, sy)) : null; if (!q || off(q.c) > CLOSE) { away = P.close(); return false; } P.sign(q.c); return true; };
+  // a front door, there: app.html asks this last, once it's nobody's sign, picture or van you've pressed
+  P.pressAt = (sx, sy) => { const door = !P.dead && !away && m.getCamera ? P.door(...sight(sx, sy)) : null; if (door) P.start(door); return !!door; };
 
   // its line in Layers (services.mjs and council.mjs, ctx.more). once: it opens a card, it isn't something that's on or off
   P.layer = { id: "house", head: "Homes", colour: "#ffd257", once: true, on: () => false, toggle: () => { const c = P.mine(); c ? P.mineCard(c) : P.start(); }, get name() { const c = P.mine(); return c ? `My house: ${says(c.n)}` : "Claim this as my house"; },
-    get what() { return P.mine() ? "Go to it, take your name off, or ask for it to be updated" : "Stand out the front of your house, then press this. Your first name goes on a little sign there"; } };
+    get what() { return P.mine() ? "Go to it, take your name off, or ask for it to be updated" : "Walk up to your house and press its front door, or stand out the front and press this. Your first name goes on a little sign there"; } };
 
   let last = 0;  // (four times a second, and never under a thumb)
   P.frame = () => { const t = performance.now(); if (P.dead || t - last < 250 || held()) return; last = t; if (P.due) draw(); if (P.open && from) { const F = fly(); if (F && (Math.hypot(F.pos.x - from[0], F.pos.z - from[1]) > (P.open.typing ? 14 : 9) || (P.open.at && !foot()))) P.close(true); } };

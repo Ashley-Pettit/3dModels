@@ -7,7 +7,7 @@
 // the locks, the meters' insides or the small notices. The lettering's plain, drawn for this.
 //
 // The town's own places: metres, x to the east and z to the south. h: over the ground at the shop's corner.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
 
 // the corners round the front, from the north: under the balcony, the west front, the steep gable that faces the corner (P1 to P2), the brick pier, the Esplanade wall
 const N1 = [936.54, -327.76], L1 = [933.29, -325.82], L2 = [933.15, -322.5], D1 = [935.15, -321.6], D2 = [937, -313.1], P1 = [934.9, -314.75], P2 = [938.17, -311.71], S1 = [940.96, -311.34], S2 = [944.19, -311.34], SE = [957.9, -311.34], E1 = [940.96, -312.2], POST = [933.41, -328.27];
@@ -68,7 +68,7 @@ export function build(K) {
   // ==== the ground floor, set back under the front: brick below the balcony, then white folding doors with the green strip over them
   { const wall = (a, b, opens) => { const F = on(a, b); F.wall("brick", BRICK, full(F, 2.56), opens); return F; }; wall(N1, L1, [{ at: [1.35, 3.1, 1.08, 1.95], d: .08, jamb: FRAME, glass: { bar: FRAME, w: .08, cols: [.5], hex: 0x4a545b, low: 0x23282c } }]); wall(L1, L2); wall(L2, D1);
     const F = on(D1, D2), dr = (p, q, n) => ({ at: [p, q, .05, 2.02], d: .07, jamb: 0xd5d8d8, glass: { bar: 0xd5d8d8, w: .07, cols: Array.from({ length: n - 1 }, (_, i) => (i + 1) / n), hex: 0x55616a, low: 0x2b3238 } }); F.wall("plain", 0xd0d3d2, full(F, 2.56), [dr(.12, 2.75, 4), dr(2.9, 5.5, 4), dr(5.68, F.L - .1, 4)]); F.flat(0x2c7f80, .05, F.L - .05, 2.1, 2.5, .02);
-    const B = on(D2, E1); B.wall("plain", 0xd0d3d2, full(B, 2.56), [dr(.1, 1.7, 2)]); B.box(2.15, 3.05, .04, .74, .02, 1.86, 0xc6cbce); B.pic("box", 2.3, 2.9, 1.48, 1.78, .76); K.wallIn(four(B, 2.15, 3.05, 0, .74));
+    const B = on(D2, E1); B.wall("plain", 0xd0d3d2, full(B, 2.56), [dr(.1, 1.7, 2)]); B.box(2.15, 3.05, .04, .74, .02, 1.86, 0xc6cbce); B.pic("box", 2.3, 2.9, 1.48, 1.78, .76); K.thing(four(B, 2.15, 3.05, 0, .74));
     K.ceil([L2, P1, P2, S1, E1, D2, D1], G + 2.5, 0xb5b1a4); }
 
   // ==== upstairs: the cream board with the name on it, the black windows, the fascia; round the west front, the gable end and the short bit to the pier

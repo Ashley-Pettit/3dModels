@@ -7870,7 +7870,7 @@ Increase accel for 3 secs by 50% at the start so people can take off quickly. Ma
 - **The final minute** (`finale`, `C.copRun`): everyone's in their plane on the ground at one of `RUNWAYS`, and takes off. `runwayFor` picks them, the same on every phone: the escape artist's, then everyone else's 350 m to a kilometre off it. Bots take off as well (`B.runway`). Three seconds of half as much
   push again, counted while you're on the power (`P.kick`), has you up in about two seconds and 50 m. No air support while you're sat in your plane on the ground, or nobody'd need to. The radio's words changed with it (`radio/take-off.mp3`). The helicopter's still there for anyone who catches them in that minute
   without being in something that flies.
-- **Runways** were looked for all over the real town (every tree and building in its data, the walls, the lie of the land and what's past the end), then each was looked at. Thin tree trunks haven't stopped anything since that morning (`THIN`), so **the walls alone don't say where the trees are**: go by `buildingBlockers().circles`.
+- **Runways** were looked for all over the real town (every tree and building in its data, the walls, the lie of the land and what's past the end), then each was looked at. The town's own trees have never stopped anything, so **the walls alone don't say where the trees are**: go by `buildingBlockers().circles`.
 - **Boost in a plane:** half as fast again, on the car's own charge (`short`, by `canBoost`). The golden plane's is as it was.
 - **Why it dropped out on his PC.** Likely, not proven. The visit log has his PC's page going 3 minutes 20 into a visit and opening again 8 seconds later. A computer on Auto that was slow for a moment goes down a level, and two minutes later goes back up by building **a whole second town beside the first**, wherever
   you are. Made to happen in a test browser in the middle of a game, that was about 400 MB more and freezes of 2.8, 1.7 and 4.9 s; the game itself, started twelve times over, left nothing behind. So it isn't done in the middle of a game, a race or a T-rex fight any more (`waits`, in `townModelPair`).
@@ -8776,7 +8776,7 @@ goes up and comes down with the other 64 when the Market Day button's pressed (`
   30 times a second and only within 60 m. Nothing listens or fetches.
 - **They're nobody in particular.** The photos are of real volunteers and the site's public, so they aren't copies: the club's blue shirts, caps, a hoodie and a hi-vis vest, mixed up, with no faces or names. The badge is a plain one with the club's name.
 
-**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor, the fruit stall and the truck next door, and the walking frame.
+**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor and the walking frame. (The fruit stall and the truck next door went in the next day: "the fruit, coffee and bread stalls beside the Lions'".)
 
 ## Inverloch Prime goes by its own name and address (27 December 2026)
 
@@ -9074,10 +9074,17 @@ In every town, in cars with see-through windows. Not in the vans, the trucks, th
 **Your hat fits.** Ash, that night, in Inverloch: "For some reason my character is a chef! I think it brought my moorooka character. So my chefs hat is through car roof!" You're made as tall as there's room for under that car's roof, hat and hair and all (`room`, from
 `C.seat`: 1.49 to 1.63 m by the car's shape), so a mohawk or an Afro fits too. The golden car and the red one have solid windows and a roof at chin height, so you aren't drawn in those. And **the pizza chef's only the chef in Moorooka** (`townChef`): what you've picked up is kept for every town.
 
-## Thin posts don't stop you (28 December 2026)
+## Small things don't stop you, trees do (28 December 2026)
 
-Ash: "Remove collision from any small signs, walk or drive. Like traffic lights, street lights, speed signs". `post` in `src/explore/collision.mjs` takes nothing thinner than 16.5 cm (`THIN`), so signs, light poles, bollards and stakes can still be asked for and don't stop anyone.
-Give a trunk or a tank its real size, and a fence its `polygon`. Moorooka's street lights, which the possum climbs, don't stop cars or planes either.
+Ash: "Remove collision from all small objects like bins, poles, tables. Not trees", and that morning "from any small signs, walk or drive. Like traffic lights, street lights, speed signs". It's worked out from the size of what's asked for, in one place (`loose` in `src/explore/collision.mjs`), on foot and driving alike, so a new bin or table needs nothing said: ask for it as you always would.
+
+- **Lets you through:** a `post` up to 80 cm in radius (one of 16.5 cm or less, `THIN`, isn't even kept), and four corners up to 2.05 by 2.65 m, the biggest picnic table, that stand by themselves.
+- **Stops you:** anything bigger; four corners that join on to more, which are a panel of a fence or a piece of a wall, however short; a car; what the town's own model built (`firm`); and a tree or a bush, however thin.
+- **A trunk or a bush asks for `plant(x, z, r)`, not `post`**: `K.plant` in Inverloch's kit, `grid.plant` without it, or `tree: true` on the corners in Moorooka's places. Asked for as a `post` it lets you through.
+- **Joining on:** a panel, a rail or a board (up to 25 cm thick) joins on to whatever's less than 40 cm from it, as you can't get between them; anything else only to what it touches. So a fence with gaps at its posts is one fence, and a bin by a wall is still a bin. Something small that does touch a wall stays part of it, unless it says it's a thing: `K.thing` in Inverloch's kit in place of `K.wallIn`, or `thing: true` on its corners (the kit's seats and picnic tables say so themselves).
+- **`taken` is `depth` with the small things in it**, for finding somewhere to stand or to put something: market stalls, getting out of a car, Jump to, the animals.
+- Escape Artist's small fences (`ease`) are the same as they were, for anything on wheels, and going through a bin or a table there still makes its crunch. Trees stop you in it now, thin ones too.
+- The trees the town's own model plants, by the thousand, have never been in the grid, so they've never stopped anyone. Moorooka's street lights, which the possum climbs, don't stop cars or planes either, and nothing but buildings is solid in Logan.
 
 ## Inverloch: the scout hall's corner, and the reserve's side of Reilly Street (27 December 2026)
 
@@ -9599,6 +9606,28 @@ round the corner, and so does the aerial.
 
 Tests: the last two in `tools/test-inverloch-abeckett-top.mjs`.
 
+## Inverloch: the fruit, coffee and bread stalls beside the Lions' (28 December 2026)
+
+`town3d/inverloch-market-stalls.mjs`. Rod's ten photos of the Lions' stall (27 December 2026, "Create a market model") have three more stalls in them, and they go up with the rest on market day, on sites 1 to 3 and 44, in place of the
+made-up ones there. Nobody was on site 2: the coffee van was parked across it. So 64 stalls go up, not 65.
+
+- **Where they are.** Nine of the photos were solved together from the Lions' marquee, which was already in its place: each camera, the four other marquees and the truck. The stalls come out within about 30 cm of where the photos have them,
+  the coffee van within half a metre. The long blue marquee is 40 cm shorter than in life and the truck is 15 cm further west, so they're clear of the made-up stall on site 45.
+- **Fruit:** two blue marquees, tables under black cloths, a stack of apricots, a heap of oranges, garlic in nets and in a basket, greens, crates, and a white truck behind with its side door open on the stall.
+- **Coffee:** a maroon marquee, a counter with palings across it, the menu and four small blackboards, two cool boxes, a table of cups to keep, and a white van backed up to it with its tail up and its side door slid back.
+- **Bread:** a white marquee, a banner, crates of loaves on two tables.
+- **Its own kit,** made when the market goes up and let go of when it's packed away, as the Lions' is: about 7,800 triangles (5,500 on a phone) and one picture, 25 to 50 ms here. If they can't be made, the made-up stalls go up on those
+  sites instead (`show` in `glade-market.mjs`).
+- **You can walk in under them.** What stops you is each table, leg, truck and van (`SOLID`). One test floods the lawn from the path and fails if there's a spot you couldn't walk out of. Two of the Lions' volunteers moved for that and for
+  the fruit stall's corner post, and Ian's lap goes by with more than a metre to spare.
+- **Faces look outwards** (`put`). A flat piece that faces in is streaked by its own shadow: the truck's cab was, until they were turned round.
+- **No names:** the stallholders', the marquees' and the truck's makers', and the prices, are left off. Nobody in the photos is here.
+
+**Guesses:** the far ends of the tables, what's inside the truck and the van, and the words on the blackboards. **Left out:** the bread stall's van (the bank's steeper there in the town than in the photo, so it would lean), and the food
+trailer across the path, which only shows its corner.
+
+Tests: `tools/test-inverloch-market-stalls.mjs`.
+
 ## Inverloch: across the road from Mitre 10 (28 December 2026)
 
 `town3d/inverloch-mitre-verge.mjs`, from photos 6 to 9 of the 35 Rod took round Mitre 10 on 26 December 2026. The grass there had one made-up tree on it, and the highway's far side had a row of round ones.
@@ -9704,6 +9733,16 @@ can put in a request for them to update their house". Inverloch and Moorooka (`h
 
 - **How it goes.** On foot, out the front of a house and facing it, open Layers and press it. Type a first name and a sign the shape of a house goes in a couple of steps in front of you, on the house's side of the kerb: "Sam's house". One house a person: claiming another moves
   your name there. After that the line in Layers is "My house", which takes you there, takes your name off, or asks for the house to be updated.
+- **Or press its front door** (Ash, the same day: "I also want to be able to claim by pressing on the front door from within 2m"). On foot, standing 2 m from it or closer, a click or a tap on a house's front door opens the same card (`P.pressAt`), and the sign goes in beside the door: a step or three out from it
+  and to one side, where there's room, off the road and not under you (`beside`). Pressing the door of a house that's been claimed opens that sign's card (`taken`). From further off nothing's changed: with click to walk, a click on the door walks you up to it, and the next one opens the card.
+  - **Which door.** Nothing drawn says it's a door, so `front-doors.mjs` works out where the model put it, for the one house you pressed. In Inverloch a plain house's is on its front, in the place of a window the model picks with the house's own dice. In Moorooka it's on the wall that most faces the nearest street,
+    in the place of its middle window. Both match the models' own code, which `node --test tools/test-inverloch-front-doors.mjs` runs beside them, so a model that changes how it does it fails that test.
+  - **Houses with no door to press.** On those any wall does it, up to the height of a door: the ones drawn by hand in Inverloch (most have no door drawn, and nothing says where the others' are) and Moorooka's up on stumps, which its model leaves the door off. A hand-drawn one is known by the plain house it's in
+    place of, from the list app.html gives the model of which to leave out (`cleared`), and can be up to 8 m bigger than that or off to one side of it. That 8 m is a guess that takes in nearly all of them.
+  - **Not offered as your house:** sheds and garages, a shop's front (it has its own card), a wall within 16 m of a shop, a landmark, a club or the public toilets, and 1 Albatross Drive, which you walk into.
+  - **The sticks.** It's asked last, after players, signs, artworks and Linda's van (`onWho` in app.html), on foot, never with a thumb on a stick or in the middle of a game. No new listener, timer or fetch: the list of houses is the one the traffic has read already, and it's taken in the first time you press a wall (about 4 ms).
+  - **Tried in a browser,** as Tom, at phone and computer sizes. Inverloch: all 4,344 plain doors with a clear way up to them answered from 1.9 m, none from 2.4 m, and none on the wall 1.3 m to the side; 481 of 518 hand-drawn houses did from a side picked at random. Of 200 shops and public places, five answered, each
+    of them a building next door to it. Moorooka: 862 of the 877 doors tried did (the rest are below the ground out the front, where it's steep), and 450 of 454 houses on stumps; no shops did. Not on an iPhone.
 - **It puts a first name on a real home, for anyone to see, and nobody checks.** So it's one word, letters only, and a claim that comes in with anything more is never shown (`firstName`, `settle`). The swear words are the noticeboard's. The card says everyone will see it and to
   ask a parent first. There's no street address with it. And anyone can take a name off, for everyone, with two taps on the sign: whoever lives there might not be who put it there.
 - **Where it's kept.** With the noticeboard's posts on Ash's Worker (`explore-inverloch-board-v7k3q`, kinds `h` and `hx`), which didn't need changing: it holds them a day. Every hour `tools/board/homes.py` files them in `board/homes.json` on the `board` branch, by the same rules, and

@@ -4,7 +4,7 @@
 //
 // The one measure for the whole stretch: u metres east, v metres north, along the blocks' own boundaries, from the south-west corner of number 1 at 20 (Vicmap Property, State of Victoria, CC BY 4.0).
 // So 20 is v 0 to 15.5, 22 is 15.5 to 30.74, 24 is up to 51.13, 26 up to 74.26 and 28 past that. The street's west side goes by it too: it's a fifth of a degree out over there.
-import { line, four } from "./inverloch-kit.mjs?v=12";
+import { line, four } from "./inverloch-kit.mjs?v=13";
 
 const O = [-4.07, -506.6], U = [.99172, .1284], N = [.1284, -.99172];
 export const at = (u, v) => [O[0] + U[0] * u + N[0] * v, O[1] + U[1] * u + N[1] * v], to = (...q) => q.map(p => at(...p));
@@ -91,5 +91,5 @@ export const gums = (K, G, HUES) => { const { ground, small, solid, quad, rgb } 
   const wood = (pts, hex) => { for (let i = 0; i + 1 < pts.length; i++) K.limb(pts[i], pts[i + 1], pts[i][3], pts[i + 1][3], hex, .97 + (i % 2) * .06); };
   const gum = ([x, z], { h, r, w, n = 9, arms = 4, fork = .3, from = .45, lean = [0, 0], R = [.36, .46], hue = "gum", bark = 0x7d7066, skin = 0xa89a8a, turn = rnd() * 6.28, hard = true, thin = false } = {}) => { if (small) n = Math.ceil(n * .72); const g = ground(x, z), over = y => Math.max(0, y / h) ** 1.3, spot = (a, d, y) => [x + lean[0] * over(y) + Math.cos(a) * d, g + y, z + lean[1] * over(y) + Math.sin(a) * d], up = y => spot(0, 0, y), F = h * fork;
     (r > .24 ? trunk : wood)([[...up(-.3), r * 1.5], [...up(.25), r * 1.18], [...up(.8), r], [...up(F * .6), r * .88], [...up(F), r * .84], ...(r > .24 ? [[...up(F + r * .7), r * .4]] : [])], bark); const elbows = Array.from({ length: arms }, (_, i) => { const a = turn + i * 6.2832 / arms + span(-.3, .3), y = h * (fork + span(.17, .26)), e = [...spot(a, w * span(.26, .4), y), r * .36]; wood([[...spot(a, r * .3, F - r * .3), r * .6], e], skin); return [a, e, y]; });
-    for (let i = 0; i < n; i++) { const f = (i + .5) / n, [a0, e, ye] = elbows[i % arms], a = a0 + span(-.55, .55), y = Math.max(ye + .3, h * (from + (.95 - from) * f ** .85)), d = w * Math.sqrt(Math.max(.05, 1 - ((f - .22) / .84) ** 2)) * (i % 3 === 2 ? .45 : .8), s = w * span(...R) * (1 - f * .2), t = spot(a, d, y - s * .35); wood([e, [...t, r * .1]], skin); clump(t[0], t[1] + s * .35, t[2], s, hue, f > .35, !thin); } if (hard) K.post(x, z, r * 1.15); };
+    for (let i = 0; i < n; i++) { const f = (i + .5) / n, [a0, e, ye] = elbows[i % arms], a = a0 + span(-.55, .55), y = Math.max(ye + .3, h * (from + (.95 - from) * f ** .85)), d = w * Math.sqrt(Math.max(.05, 1 - ((f - .22) / .84) ** 2)) * (i % 3 === 2 ? .45 : .8), s = w * span(...R) * (1 - f * .2), t = spot(a, d, y - s * .35); wood([e, [...t, r * .1]], skin); clump(t[0], t[1] + s * .35, t[2], s, hue, f > .35, !thin); } if (hard) K.plant(x, z, r * 1.15); };
   return { gum, clump, trunk, wood, hues: H }; };

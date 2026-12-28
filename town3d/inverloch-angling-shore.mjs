@@ -10,8 +10,8 @@
 // Left out: the crews' and visitors' things on the beach, the map's small print, web addresses, and everybody in the photos.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=12";
-import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=1";
+import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=13";
+import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=2";
 // (the bush here is darker and greener than The Glade's: boobialla and wattle, not tea-tree. Colours of its own, under names nobody else has)
 Object.assign(HUES, { boobialla: [.32, .43, .22], wattle: [.4, .52, .23], shiny: [.5, .64, .27] }); KINDS.shore = ["boobialla", "boobialla", "wattle", "tea"]; KINDS.shoreGreen = ["wattle", "wattle", "boobialla", "shiny"];
 
@@ -111,15 +111,15 @@ export function build(K, _, model) {
   for (const [n, h] of [["b1", 3.9], ["b2", 4.6], ["w1", 3.8], ["w2", 3.6], ["e2", 3.9], ["s1", 3.8]]) { const R = BUSH[n], S = small ? 5.6 : 4.5, xs = R.map(p => p[0]), zs = R.map(p => p[1]); let j = 0; for (let z = Math.min(...zs) + 1; z < Math.max(...zs); z += S * .87, j++) for (let x = Math.min(...xs) + (j % 2) * S / 2; x < Math.max(...xs); x += S) { const X = x + span(-.7, .7), Z = z + span(-.7, .7), r = S * span(.52, .64); if (inside(R, X, Z) && toLine([...R, R[0]], X, Z) > r + .5 && !G.lumps.some(l => Math.hypot(l[0] - X, l[1] - Z) < (l[2] + r) * .5)) G.lump(X, Z, r, h * .5, h * span(.36, .5), pick([0x35442a, 0x3f5230, 0x2e3b25, 0x4a5c33]), 6); } }
   for (const p of [...CLUMP, ...BY_TRACK]) G.alone(p[0], p[1], p[2], p[3], pick(["wattle", "shiny", "tea", "olive"]), span(.85, 1.05));
   // (you can't walk into it)
-  for (const e of Object.values(EDGE)) for (let i = 0; i + 1 < e.length; i++) { const Q = line(e[i], e[i + 1]); K.wallIn(four(Q, 0, Q.L, -.75, -.4)); } for (const [x, z, r] of [...CLUMP, ...BY_TRACK]) K.post(x, z, r * .72);
+  for (const e of Object.values(EDGE)) for (let i = 0; i + 1 < e.length; i++) { const Q = line(e[i], e[i + 1]); K.wallIn(four(Q, 0, Q.L, -.75, -.4)); } for (const [x, z, r] of [...CLUMP, ...BY_TRACK]) K.plant(x, z, r * .72);
 
   // ==== the trees: tall dark banksias by the street, the round one behind the club, the old one in the middle of the lawn's bush, and hedges over the road in front of the holiday park's cabins
-  const T = TREES, tree = ([x, z], h, w, o) => { G.tree(x, z, h, w, o); K.post(x, z, .35); }, bark = 0x4f463e;
+  const T = TREES, tree = ([x, z], h, w, o) => { G.tree(x, z, h, w, o); K.plant(x, z, .35); }, bark = 0x4f463e;
   tree(T.street, 13.5, 3.4, { hue: "dark", bark, n: small ? 6 : 9, r: .24, from: .4 }); tree(T.twin, 8.6, 2.9, { hue: "dark", bark, n: small ? 5 : 7, r: .18, from: .34 }); tree(T.big, 11.6, 4.3, { hue: "dark", bark, trunks: 3, n: small ? 7 : 10, r: .26, from: .3 }); tree(T.island, 6.8, 3.4, { hue: "olive", bark, n: small ? 5 : 7, r: .17, from: .26 }); tree(T.round, 8, 3.8, { hue: "boobialla", bark, n: small ? 7 : 10, r: .18, from: .16 }); tree(T.banksia, 9.4, 4.2, { hue: "dark", bark, trunks: 3, n: small ? 7 : 10, r: .25, from: .34 });
   tree(T.path, 8.4, 4.1, { hue: "olive", bark: 0x8a7a68, trunks: 3, n: small ? 6 : 9, r: .2, from: .42 }); tree(T.toilets, 6, 2.7, { hue: "boobialla", bark, n: small ? 5 : 7, r: .15, from: .24 });
   for (const [i, p] of T.gums.entries()) tree(p, 14 - i, 4.9, { hue: "olive", bark: 0x9a8f80, trunks: 3, n: small ? 6 : 9, r: .27, from: .42 });
-  for (const [x, z, r, h, hue] of [[1047.2, -291.4, 1.5, 1.6, "tea"], [1043.8, -291.2, 1.3, 1.4, "olive"], [1012.6, -290, 1.7, 1.7, "olive"], [1017.4, -290.6, 1.6, 1.5, "tea"], [1031, -296, 1.2, 1.3, "tea"], [1079.6, -292.6, 1.9, 1.9, "salt"], [1080.4, -290.4, 1.7, 1.7, "salt"]]) G.alone(x, z, r, h, hue); for (const [x, z] of [[1079.6, -292.6], [1080.4, -290.4]]) K.post(x, z, 1.3);
-  thin([[987, -305.4, 1.7, 2.6], [992, -305.8, 1.6, 2.2], [1003, -306.4, 1.9, 2.9], [1009.6, -306.6, 1.8, 2.7], [1021, -307.2, 1.7, 2.8], [1028.4, -307, 1.8, 2.5], [1040.6, -307.4, 1.7, 2.9], [1050.6, -307.4, 1.6, 2.7], [1056.4, -307.2, 1.8, 3.1], [1063.6, -307, 1.7, 2.9], [1070, -306.9, 1.9, 3.4], [1083, -306.4, 2, 3], [1088.4, -306.2, 1.9, 3.2]], 4).forEach(([x, z, r, h], i) => { G.alone(x, z, r, h, i % 3 ? "leaf" : "lime", i % 3 ? 1 : .8); K.post(x, z, r * .6); });
+  for (const [x, z, r, h, hue] of [[1047.2, -291.4, 1.5, 1.6, "tea"], [1043.8, -291.2, 1.3, 1.4, "olive"], [1012.6, -290, 1.7, 1.7, "olive"], [1017.4, -290.6, 1.6, 1.5, "tea"], [1031, -296, 1.2, 1.3, "tea"], [1079.6, -292.6, 1.9, 1.9, "salt"], [1080.4, -290.4, 1.7, 1.7, "salt"]]) G.alone(x, z, r, h, hue); for (const [x, z] of [[1079.6, -292.6], [1080.4, -290.4]]) K.plant(x, z, 1.3);
+  thin([[987, -305.4, 1.7, 2.6], [992, -305.8, 1.6, 2.2], [1003, -306.4, 1.9, 2.9], [1009.6, -306.6, 1.8, 2.7], [1021, -307.2, 1.7, 2.8], [1028.4, -307, 1.8, 2.5], [1040.6, -307.4, 1.7, 2.9], [1050.6, -307.4, 1.6, 2.7], [1056.4, -307.2, 1.8, 3.1], [1063.6, -307, 1.7, 2.9], [1070, -306.9, 1.9, 3.4], [1083, -306.4, 2, 3], [1088.4, -306.2, 1.9, 3.2]], 4).forEach(([x, z, r, h], i) => { G.alone(x, z, r, h, i % 3 ? "leaf" : "lime", i % 3 ? 1 : .8); K.plant(x, z, r * .6); });
 
   // ==== grass standing up. `stand`: a strip of it, leaning a little; `tuft`: two short ones through one another; `clump`: two or three, for the big mounds
   // (straw in full sun comes out orange: a little less red in it)

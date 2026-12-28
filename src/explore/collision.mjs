@@ -4,7 +4,7 @@ function invCivicCollision(at, inPilot) {
   let hiddenCars = new Set();
   let wholeTown = false;
   const cells = new Map(), parked = new Map(), moved = new Map(), cell = v => Math.floor(v / 16), key = (a, b) => a * 65536 + b;
-  let stamp = 0, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  let stamp = 0, made = 0, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   const nearby = (x,z,r) => x+r >= minX && x-r <= maxX && z+r >= minZ && z-r <= maxZ
     && (cell(x-r) !== cell(x+r) || cell(z-r) !== cell(z+r) || cells.has(key(cell(x), cell(z))));
   const eachCell = (x0, z0, x1, z1, fn) => {
@@ -14,6 +14,9 @@ function invCivicCollision(at, inPilot) {
   function polygon(points) {
     const edges = [], xs = points.map(p => p[0]), zs = points.map(p => p[1]);
     const shape = { edges, x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), stamp: 0 };
+    if (points.tree) shape.tree = true;
+    if (points.thing) shape.thing = true;
+    made++;
     minX = Math.min(minX,shape.x0); maxX = Math.max(maxX,shape.x1);
     minZ = Math.min(minZ,shape.z0); maxZ = Math.max(maxZ,shape.z1);
     for (let i = 0; i < points.length; i++) {
@@ -34,32 +37,89 @@ function invCivicCollision(at, inPilot) {
   }
   const box = (x,z,h,w,l) => rectangle(x,z,h,w,l,at);
   const worldBox = (x,z,h,w,l) => rectangle(x,z,h,w,l,identity);
-  // Signs, street lights, traffic lights and every other thin post don't stop you, on foot or driving (Ash, 28 December 2026: "Remove collision from any small
-  // signs, walk or drive. Like traffic lights, street lights, speed signs"). Tree trunks, tanks and bollards (which ask for .17) still do
-  const THIN = .165;
+  // Small things don't stop you, on foot or driving: bins, poles, tables, seats, bollards, signs, pots (Ash, 28 December 2026: "Remove collision from all small objects like
+  // bins, poles, tables. Not trees", and that morning "from any small signs, walk or drive. Like traffic lights, street lights, speed signs"). It goes by size, so a new one
+  // needs nothing said: a post up to 80 cm in radius, or four corners up to 2.05 by 2.65 m (the biggest picnic table) that stand by themselves. Four that join on to more are a
+  // piece of a fence or a wall, and stop you (unless their corners say `thing`: a table or a bin hard up against a wall). So do a car, somewhere the town's own model built (`firm`), and a tree or a bush, however thin: ask for `plant`, or put `tree` on its corners
+  const THIN = .165, SMALL = .8, WIDE = 2.05, LONG = 2.65;
+  const ring = (x,z,r,transform) => polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
   function post(x,z,r,transform = at) {
-    if (r <= THIN) return null;
-    return polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
+    if (r <= THIN) return null;  // (a sign, a light or a stake isn't even kept)
+    const B = ring(x,z,r,transform);
+    B.post = true; B.small = r <= SMALL;
+    return B;
   }
-  // While a game of Escape Artist's on, small fences and the like don't stop anything on wheels (Ash, 28 December 2026: "Make it so small fences and such I can drive
-  // through"): up to 20 cm thick however long, a seat, a bin or a table, and a bollard. Not another car, and not a thin wall of somewhere with a roof on it, which are the
-  // ones in the circles it's given ([x, z, radius], metres). On foot they stop you as ever. ease(null): back to how it was
-  let homes = null;
-  const slight = B => {
-    if (B.edges.length === 12) return B.x1-B.x0 < .36;
+  function plant(x,z,r,transform = at) {
+    const B = ring(x,z,r,transform);
+    B.post = B.tree = true;
+    return B;
+  }
+  // The narrowest box round some edges: how wide, how long
+  const boxed = edges => {
     let wide = Infinity, long = 0;
-    for (const e of B.edges) {
+    for (const e of edges) {
       let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-      for (const p of B.edges) { const a = p.x*e.nx + p.z*e.nz, b = p.x*e.nz - p.z*e.nx; a0 = Math.min(a0,a); a1 = Math.max(a1,a); b0 = Math.min(b0,b); b1 = Math.max(b1,b); }
+      for (const p of edges) { const a = p.x*e.nx + p.z*e.nz, b = p.x*e.nz - p.z*e.nx; a0 = Math.min(a0,a); a1 = Math.max(a1,a); b0 = Math.min(b0,b); b1 = Math.max(b1,b); }
       if (a1-a0 < wide) { wide = a1-a0; long = b1-b0; }
     }
-    return wide <= .205 || (wide <= 1.1 && long <= 2.2);
+    return [wide,long];
   };
-  const easy = B => B.easy ??= !B.car && slight(B) && !homes.some(([x,z,r]) => Math.hypot((B.x0+B.x1)/2-x, (B.z0+B.z1)/2-z) < r);
+  const size = B => B.size ??= boxed(B.edges);
+  // What's within `gap` of something, posts, trees and cars aside
+  function beside(A,gap) {
+    const found = new Set();
+    const inside = (B,x,z) => { let odd = false; for (const e of B.edges) if ((e.z > z) !== (e.bz > z) && x-e.x < e.dx*(z-e.z)/e.dz) odd = !odd; return odd; };
+    const off = (e,x,z) => { const t = Math.max(0, Math.min(1, ((x-e.x)*e.dx + (z-e.z)*e.dz)*e.inv2)); return Math.hypot(x-e.x-t*e.dx, z-e.z-t*e.dz); };
+    const side = (e,x,z) => e.dx*(z-e.z) - e.dz*(x-e.x);
+    const cross = (e,f) => side(e,f.x,f.z)*side(e,f.bx,f.bz) < 0 && side(f,e.x,e.z)*side(f,e.bx,e.bz) < 0;
+    eachCell(A.x0-gap,A.z0-gap,A.x1+gap,A.z1+gap,k => {
+      for (const C of cells.get(k) || []) {
+        if (C === A || C.post || C.car || C.hidden || C.x0 > A.x1+gap || C.x1 < A.x0-gap || C.z0 > A.z1+gap || C.z1 < A.z0-gap || found.has(C)) continue;
+        if (inside(C,A.edges[0].x,A.edges[0].z) || inside(A,C.edges[0].x,C.edges[0].z)
+          || A.edges.some(e => C.edges.some(f => cross(e,f) || off(e,f.x,f.z) <= gap || off(f,e.x,e.z) <= gap))) found.add(C);
+      }
+    });
+    return found;
+  }
+  // Whether something small stands by itself: it and all it joins on to are still that small. A panel, a rail or a board (up to 25 cm thick) joins on to whatever's too near it
+  // to get between, 40 cm, so a fence with gaps at its posts is one fence. Anything else joins on only to what it touches, so a bin by a wall is still a bin
+  function alone(B) {
+    const group = [B];
+    let edges = B.edges;
+    for (const A of group) {
+      const [wide,long] = size(A);
+      for (const C of beside(A, wide <= .25 && long > .6 ? .4 : .02)) {
+        if (group.includes(C)) continue;
+        if (C.firm || C.edges.length !== 4) return false;
+        edges = edges.concat(C.edges);
+        const [w,l] = boxed(edges);
+        if (w > WIDE || l > LONG) return false;
+        group.push(C);
+      }
+    }
+    return true;
+  }
+  // (worked out the first time you get to it, once everything's there, and again only if something has come or gone since)
+  const loose = B => {
+    if (B.car || B.tree || B.firm) return false;
+    if (B.post) return B.small;
+    if (B.edges.length !== 4 || size(B)[0] > WIDE || size(B)[1] > LONG) return false;
+    if (B.thing) return true;
+    if (B.asked !== made) { B.asked = made; B.alone = alone(B); }
+    return B.alone;
+  };
+  // While a game of Escape Artist's on, small fences don't stop anything on wheels either (Ash, 28 December 2026: "Make it so small fences and such I can drive through"): up to
+  // 20 cm thick however long, or a piece the size of a seat. Not another car, not a tree, and not a thin wall of somewhere with a roof on it, which are the ones in the circles
+  // it's given ([x, z, radius], metres). On foot they stop you as ever. ease(null): back to how it was
+  let homes = null;
+  const slight = B => { const [wide,long] = size(B); return wide <= .205 || (wide <= 1.1 && long <= 2.2); };
+  const easy = B => B.easy ??= !B.car && !B.tree && slight(B) && !homes.some(([x,z,r]) => Math.hypot((B.x0+B.x1)/2-x, (B.z0+B.z1)/2-z) < r);
   const ease = list => { homes = list || null; };
+  // what you go through: `hl` is 0 on foot
+  const soft = (B,hl) => loose(B) || (!!homes && hl > 0 && easy(B));
   // For circles use signed distance to the real boundary (including concave recesses). For a
   // rectangle, test every boundary segment against both body axes and the segment normal.
-  // (brush: only what's being driven through)
+  // (brush: false, what stops you; true, only what's being gone through; null, everything)
   function contact(x,z,h,hl,hw,normal,ignore,brush = false) {
     if (!nearby(x,z,hl+hw)) return 0;
     const c = Math.cos(h), s = Math.sin(h), ex = hl ? Math.abs(c)*hw + Math.abs(s)*hl : hw, ez = hl ? Math.abs(s)*hw + Math.abs(c)*hl : hw;
@@ -69,7 +129,7 @@ function invCivicCollision(at, inPilot) {
       const bucket = cells.get(k);
       if (!bucket) return;
       for (const B of bucket) {
-        if (B.stamp === id || B.hidden || (hl > 0 && B.walkClearance) || B === ignore || x+ex < B.x0 || x-ex > B.x1 || z+ez < B.z0 || z-ez > B.z1 || (homes && hl > 0 && easy(B) !== brush)) continue;
+        if (B.stamp === id || B.hidden || (hl > 0 && B.walkClearance) || B === ignore || x+ex < B.x0 || x-ex > B.x1 || z+ez < B.z0 || z-ez > B.z1 || (brush !== null && soft(B,hl) !== brush)) continue;
         B.stamp = id;
         let inside = false, distance2 = Infinity, vx = 0, vz = 0, rim = 0, rimX = 0, rimZ = 0;
         for (const e of B.edges) {
@@ -103,7 +163,9 @@ function invCivicCollision(at, inPilot) {
     return deepest;
   }
   const depth = (x,z,h,hl,hw) => contact(x,z,h,hl,hw);
-  // whether something on wheels is going through one of those just now
+  // as depth, with the small things you go through in it: for somewhere to stand, or to put something
+  const taken = (x,z,h,hl,hw) => contact(x,z,h,hl,hw,null,null,null);
+  // whether something on wheels is going through one of those just now, in a game
   const brushes = (x,z,h,hl,hw) => !!homes && contact(x,z,h,hl,hw,null,null,true) > 0;
   const obstacle = (x,z,h,hl,hw) => {
     const hit = {};
@@ -128,7 +190,7 @@ function invCivicCollision(at, inPilot) {
     const id = ++stamp;
     eachCell(x0,z0,x1,z1,k => {
       for (const shape of cells.get(k) || []) {
-        if (shape.stamp === id || shape.hidden || shape.walkClearance || shape.x1 < x0 || shape.x0 > x1 || shape.z1 < z0 || shape.z0 > z1 || (homes && easy(shape))) continue;
+        if (shape.stamp === id || shape.hidden || shape.walkClearance || shape.x1 < x0 || shape.x0 > x1 || shape.z1 < z0 || shape.z0 > z1 || soft(shape,hl)) continue;
         shape.stamp = id;
         for (const e of shape.edges) {
           const ox = x-e.x, oz = z-e.z;
@@ -225,6 +287,7 @@ function invCivicCollision(at, inPilot) {
   }
   const carKey = (x,z) => Math.round(x*4) + ',' + Math.round(z*4);
   function removeShape(B) {
+    if (B) made++;
     if (B) eachCell(B.x0,B.z0,B.x1,B.z1,k => {
       const bucket = cells.get(k); bucket.delete(B); if (!bucket.size) cells.delete(k);
     });
@@ -260,7 +323,7 @@ function invCivicCollision(at, inPilot) {
     for (const ring of buildings.polygons) {
       const points = [];
       for (let i=0; i<ring.length; i+=2) points.push([ring[i],ring[i+1]]);
-      polygon(points);
+      polygon(points).firm = true;
     }
     for (const [x,z,r] of buildings.circles) post(x,z,r,identity);
     for (const {id,x,z,heading,halfWidth,halfLength} of cars) {
@@ -293,7 +356,7 @@ function invCivicCollision(at, inPilot) {
   // A quality swap reconstructs the renderer (including the cars in their original bays).
   const restoreCars = model => { for (const pose of moved.values()) model.driveCar?.(...pose); };
   // (remove: a shape taken away again, such as the Glade's stand-in picnic shelter once the Soundshell goes in)
-  return { remove: removeShape, polygon, box, worldBox, post, depth, obstacle, ease, brushes, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
+  return { remove: removeShape, polygon, box, worldBox, post, plant, depth, taken, obstacle, ease, brushes, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
 }
 
 // Native wall rings are already in model metres. Register individual masses so open
@@ -304,7 +367,7 @@ function invAddDesignedWalls(town, rings) {
   for (const ring of rings) {
     const points = [];
     for (let i = 0; i < ring.length; i += 2) points.push([ring[i], ring[i + 1]]);
-    grid.polygon(points);
+    grid.polygon(points).firm = true;
   }
 }
 

@@ -6,8 +6,8 @@
 // (October 2025), looked at and drawn by hand: none of them is in here, and nothing from the floor plan is either.
 // Guesses: the north side, which only shows from above; how high the floor is (the land climbs twice as fast here as it does in life, so the street end stands further off the ground than the real one);
 // just where each tree is. The footpath here is 2.6 m inside the real boundary, so the front garden's that much shorter.
-import { clear, four, line, smooth } from "./inverloch-kit.mjs?v=12";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
+import { clear, four, line, smooth } from "./inverloch-kit.mjs?v=13";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
 import { at, to, box4, from, rect, dim, mix, homeParts, gums } from "./inverloch-home-parts.mjs?v=1";
 
 // the plan, in the street's own measure (u east, v north). FLOOR: over the sea. The main part, the wing, and the little yard at the back door, open to the south
@@ -85,11 +85,11 @@ export function build(K, T, m, { homes } = {}) {
   // ==== the front: four white boards on posts, the old green letterbox at the end of them, and the garden behind
   { const v0 = 22.1, v1 = 30.35, n = 4, F = west(v0, v1, FENCE, 0); for (let i = 0; i <= n; i++) { const p = at(FENCE, v0 + (v1 - v0) * i / n), g = ground(...p); K.box(p, [.1284, -.99172], .1, 1.12, .1, g - .1, 0xe3e5e1); if (i < n) { const q = at(FENCE, v0 + (v1 - v0) * (i + 1) / n), gq = ground(...q); for (let j = 0; j < 4; j++) { const h = .2 + j * .25, o = -.06; K.beam([p[0] + .99172 * o, g + h, p[1] + .1284 * o], [q[0] + .99172 * o, gq + h, q[1] + .1284 * o], .014, 0xe9ebe7, .96 + (j % 2) * .05, .075); } } } K.wallIn(box4(FENCE - .1, FENCE + .06, v0, v1));
     const p = at(FENCE + .02, v0), g = ground(...p); K.box([p[0], p[1]], [.99172, .1284], .42, .24, .26, g + 1.04, 0x2f6d6c); const L = K.on(at(FENCE - .075, v0 + .16), at(FENCE - .075, v0 - .06), g); L.pic("number", 0, .2, .84, .97, .01); }
-  const tea = (u, v, h, w, hue, more) => { const p = at(u, v); G.tree(...p, h, w, { hue, trunks: 2, ...more }); K.post(...p, .22); };
+  const tea = (u, v, h, w, hue, more) => { const p = at(u, v); G.tree(...p, h, w, { hue, trunks: 2, ...more }); K.plant(...p, .22); };
   tea(-4.9, 29.0, 4.9, 2.3, "tea", { r: .17 }); tea(-4.6, 26.5, 5.3, 2.5, "olive", { r: .19 }); tea(-4.5, 23.6, 4.3, 2.1, "tea", { r: .16 }); if (!small) tea(-3.2, 28.0, 4.2, 1.7, "salt", { r: .1, trunks: 1 });
   for (const [u, v, r, h, hue] of [[-3.6, 22.4, .7, 1.0, "fresh"], [-5.4, 25, .7, .9, "fresh"], [-3.1, 25.4, .6, .8, "green"], [-5.6, 27.7, .6, .8, "fresh"]]) G.alone(...at(u, v), r, h, HUES[hue] ? hue : "leaf", .95);
   // the camellia at the corner of the porch, on its bare stems
-  { const p = at(.05, 21.35), g = ground(...p); for (let i = 0; i < 5; i++) { const a = i * 1.26 + .3; K.limb([p[0] + Math.cos(a) * .12, g - .1, p[1] + Math.sin(a) * .12], [p[0] + Math.cos(a) * .75, g + 1.5, p[1] + Math.sin(a) * .75], .055, .025, 0x9a7355); } for (const [a, b, c, s] of [[-.7, 1.75, .1, .85], [.6, 1.7, -.45, .85], [.1, 1.8, .7, .8], [-.2, 2.6, -.2, .95], [.35, 2.55, .35, .8], [0, 3.3, 0, .7]]) W.clump(p[0] + a, g + b, p[1] + c, s, "leaf", b > 2.4); K.post(...p, .5); }
+  { const p = at(.05, 21.35), g = ground(...p); for (let i = 0; i < 5; i++) { const a = i * 1.26 + .3; K.limb([p[0] + Math.cos(a) * .12, g - .1, p[1] + Math.sin(a) * .12], [p[0] + Math.cos(a) * .75, g + 1.5, p[1] + Math.sin(a) * .75], .055, .025, 0x9a7355); } for (const [a, b, c, s] of [[-.7, 1.75, .1, .85], [.6, 1.7, -.45, .85], [.1, 1.8, .7, .8], [-.2, 2.6, -.2, .95], [.35, 2.55, .35, .8], [0, 3.3, 0, .7]]) W.clump(p[0] + a, g + b, p[1] + c, s, "leaf", b > 2.4); K.plant(...p, .5); }
   // the strappy clump on the corner by the footpath, the gold bottlebrush, and the old tea-trees leaning out over the drive from the south fence
   { const y = [0x9db13a, 0x86a033, 0xb4c14a, 0x6f8c2c]; for (const [u, v, r, h] of [[-5.75, 16.3, .75, .95], [-5.2, 17.0, .6, .8], [-5.9, 17.2, .5, .7]]) K.tussock(...at(u, v), r, h, y, small ? 24 : 58); G.alone(...at(-3.6, 16.55), 1.05, 2.7, "gold", 1.05); G.alone(...at(-1.9, 16.35), .95, 2.3, "gold", .95); }
   W.gum(at(6.4, 16.6), { h: 5.2, r: .2, w: 3.1, n: 11, arms: 4, fork: .26, from: .5, lean: [-1.1, -1.5], hue: "brown", bark: 0x5d4a3c, skin: 0x7b6654, R: [.3, .4], thin: true }); W.gum(at(12.4, 16.5), { h: 5.4, r: .19, w: 2.9, n: 10, arms: 4, fork: .28, from: .48, lean: [-.2, -1.2], hue: "brown", bark: 0x5d4a3c, skin: 0x7b6654, R: [.32, .42], thin: true });

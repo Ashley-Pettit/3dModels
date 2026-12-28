@@ -4,7 +4,7 @@
 //
 // Sizes were worked out from eleven of the photos lined up with each other (to about 2 px in 1600), on the outline the town already had. A family carnival was set up on the reserve that week:
 // its trucks, temporary fence and ferris wheel aren't here. They hid most of the west side, so that's from one photo over the top of them, and plain.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=12";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=13";
 
 // u: metres east along the hall's north wall from its north-east corner (so into the hall is minus); v: metres south
 const O = [-147.51, -597.84], A = [.98405, .1779], B = [-.1779, .98405];
@@ -87,7 +87,7 @@ export function build(K, T, m) {
     const t = g + H + .1 - G; pipe([[1.62, 14.42, 2.62], [1.5, 14.75, 2.42], [.1, 15.03, 2.36], [-.6, 15.03, 2.34], [-.6, 15.03, 1.5], [-.6, 15.2, t]]); pipe([[E2 + .42, 15.03, 1.85], [-.8, 15.03, 1.62], [-.8, 15.2, t]]); pipe([[-.12, 15.5, t - .06], [.03, 15.6, t - .1], [.03, 15.62, g - G]]); }
 
   // ==== the container deposit machine on its castors, and a red bin
-  { const [u0, u1, v0, v1] = CDS, c = at((u0 + u1) / 2, (v0 + v1) / 2), y = ground(...at(.6, v0)) + .1, H = 1.72; K.box(c, B, v1 - v0, H, u1 - u0, y, 0x23489a); K.on(at(u1, v1), at(u1, v0), y).pic("front", 0, v1 - v0, 0, H, .015); K.on(at(u0, v1), at(u1, v1), y).pic("side", 0, u1 - u0, 0, H, .015); K.on(at(u1, v0), at(u0, v0), y).pic("side", 0, u1 - u0, 0, H, .015); for (const [u, v] of [[u0 + .1, v0 + .1], [u1 - .1, v0 + .1], [u0 + .1, v1 - .1], [u1 - .1, v1 - .1]]) { const p = at(u, v), g = ground(...p); K.box(p, A, .06, y - g + .02, .1, g - .02, 0x4a4d52); } K.wallIn(P([0, v0], [u1, v0], [u1, v1], [0, v1]));
+  { const [u0, u1, v0, v1] = CDS, c = at((u0 + u1) / 2, (v0 + v1) / 2), y = ground(...at(.6, v0)) + .1, H = 1.72; K.box(c, B, v1 - v0, H, u1 - u0, y, 0x23489a); K.on(at(u1, v1), at(u1, v0), y).pic("front", 0, v1 - v0, 0, H, .015); K.on(at(u0, v1), at(u1, v1), y).pic("side", 0, u1 - u0, 0, H, .015); K.on(at(u1, v0), at(u0, v0), y).pic("side", 0, u1 - u0, 0, H, .015); for (const [u, v] of [[u0 + .1, v0 + .1], [u1 - .1, v0 + .1], [u0 + .1, v1 - .1], [u1 - .1, v1 - .1]]) { const p = at(u, v), g = ground(...p); K.box(p, A, .06, y - g + .02, .1, g - .02, 0x4a4d52); } K.thing(P([0, v0], [u1, v0], [u1, v1], [0, v1]));
     const b = at(.36, 11.9), g = ground(...b); K.box(b, A, .34, .56, .36, g + .04, 0xc42a52); K.box(b, A, .4, .07, .42, g + .6, 0xd83560); K.box(at(.32, 12.45), A, .34, .3, .42, ground(...at(.32, 12.45)), 0x9fa9b4); }
 
   // ==== the ground by the doors: bricks, pavers, the concrete up to the step with its yellow dots

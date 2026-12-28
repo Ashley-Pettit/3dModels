@@ -165,8 +165,8 @@ function kit(THREE, m, grid, seed = 20261222) {
     const roomy = (x, z, r) => { for (let k = 0; k < 8; k++) if (!inside(pts, x + Math.cos(k * .7854) * r, z + Math.sin(k * .7854) * r)) return false; return true; };
     for (let tries = 0; put.length < g.bushes && tries < 900; tries++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0), r = size * (.7 + rnd() * .5);
       if (!roomy(x, z, r * .75) || put.some(q => Math.hypot(q[0] - x, q[1] - z) < (q[2] + r) * .72) || g.trees?.some(q => Math.hypot(q[0] - x, q[1] - z) < .9)) continue;
-      put.push([x, z, r]); blob([x, z], surface(x, z) + RISE + r * .38, r, r * .75, r, GREENS[Math.floor(rnd() * GREENS.length)]); grid?.post(x, z, r * .6, (a, b) => [a, b]); }
-    for (const p of g.trees || []) { const y = surface(...p) + RISE; stick(p, y - .1, y + 2.4, .13, 0x6d5a48); blob(p, y + 3.3, 1.7, 1.25, 1.7, 0x5d7f3a); blob([p[0] + .8, p[1] - .5], y + 2.7, 1.1, .8, 1.1, 0x4f7038); grid?.post(...p, .2, (a, b) => [a, b]); } };
+      put.push([x, z, r]); blob([x, z], surface(x, z) + RISE + r * .38, r, r * .75, r, GREENS[Math.floor(rnd() * GREENS.length)]); grid?.plant(x, z, r * .6, (a, b) => [a, b]); }
+    for (const p of g.trees || []) { const y = surface(...p) + RISE; stick(p, y - .1, y + 2.4, .13, 0x6d5a48); blob(p, y + 3.3, 1.7, 1.25, 1.7, 0x5d7f3a); blob([p[0] + .8, p[1] - .5], y + 2.7, 1.1, .8, 1.1, 0x4f7038); grid?.plant(...p, .2, (a, b) => [a, b]); } };
 
   // ---- the paint
   const stroke = (p, q, w = .1) => { const l = len(p, q), nx = -(q[1] - p[1]) / l * w / 2, nz = (q[0] - p[0]) / l * w / 2, c = [[p[0] + nx, p[1] + nz], [q[0] + nx, q[1] + nz], [q[0] - nx, q[1] - nz], [p[0] - nx, p[1] - nz]];
@@ -195,7 +195,7 @@ function kit(THREE, m, grid, seed = 20261222) {
     for (let i = 0; i < n; i++) { const a = a0 + i * 6.28 / n + rnd() * .6, r = h * (.2 + rnd() * .08), top = [x + Math.cos(a) * r, z + Math.sin(a) * r], ty = y + h * (.6 + rnd() * .12), t = rgb(0x5e5348, .85 + rnd() * .3), w = .11;
       for (let k = 0; k < 4; k++) { const c = (p, j, s) => [p[0] + Math.cos(j * 1.5708) * w * s, p[1] + Math.sin(j * 1.5708) * w * s]; quad(solid, V(c([x, z], k, 1.5), y - .1), V(c([x, z], k + 1, 1.5), y - .1), V(c(top, k + 1, .7), ty), V(c(top, k, .7), ty), t); }
       blob(top, ty + h * .1, h * .27, h * .15, h * .27, TEA[Math.floor(rnd() * 4)], .24); }
-    blob([x, z], y + h * .84, h * .3, h * .16, h * .3, TEA[Math.floor(rnd() * 4)], .24); grid?.post(x, z, .2, (a, b) => [a, b]); };
+    blob([x, z], y + h * .84, h * .3, h * .16, h * .3, TEA[Math.floor(rnd() * 4)], .24); grid?.plant(x, z, .2, (a, b) => [a, b]); };
   const THINGS = {
     // the surf club's trailer: a yellow box, silver round the bottom, on two wheels, its drawbar on a jockey wheel
     trailer(at, dir) { const y = surface(...at), Y = 0xe3b92c; crate(at, dir, y, -1.9, 1.9, -1, 1, .55, .95, 0xb9bdbf); crate(at, dir, y, -1.9, 1.9, -1, 1, .95, 2.45, Y); crate(at, dir, y, -1.94, 1.94, -1.04, 1.04, 2.45, 2.52, 0xe9e9e4);
@@ -217,7 +217,7 @@ function kit(THREE, m, grid, seed = 20261222) {
     for (const [x, z, h, kind] of L.posts || []) { const y = m.groundAt(x, z), t = kind ? 0xe0bd2d : 0x85765f, lift = (L.aprons || []).some(a => inside(a, x, z)) || inside(L.ring, x, z) ? .25 : 0; stick([x, z], y - .1, y + lift + h, kind ? .06 : .085, t); const c = k => V([x + Math.cos(k * 1.2566) * (kind ? .06 : .085), z + Math.sin(k * 1.2566) * (kind ? .06 : .085)], y + lift + h); for (let k = 1; k < 4; k++) tri(solid, c(0), c(k), c(k + 1), rgb(t, 1.1)); grid?.post(x, z, .1, (a, b) => [a, b]); }
     for (const p of L.trees || []) teaTree(p);
     for (const [p, q, wide, tall] of L.scrub || []) { const l = len(p, q), n = Math.round(l / .95), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; for (let i = 0; i <= n; i++) { const o = (rnd() - .5) * wide * .7, c = mix(p, q, i / n), at = [c[0] - u[1] * o, c[1] + u[0] * o], r = wide * (.42 + rnd() * .16), h = tall * (.75 + rnd() * .45); blob(at, m.groundAt(...at) + h * .42, r * 1.15, h * .58, r, TEA[Math.floor(rnd() * 4)], .24); }
-      for (let i = 0; i * 1.5 < l; i++) grid?.post(...mix(p, q, Math.min(1, i * 1.5 / l)), wide * .4, (a, b) => [a, b]); }
+      for (let i = 0; i * 1.5 < l; i++) grid?.plant(...mix(p, q, Math.min(1, i * 1.5 / l)), wide * .4, (a, b) => [a, b]); }
     // an accessible bay: a blue square with the wheelchair in white, each a centimetre and a half over what's under it. [x, z, and the way its top points]
     for (const [x, z, dx, dz] of L.accessible || []) { const at = (u, v, y) => [x + dx * u - dz * v, y, z + dz * u + dx * v], B = rgb(0x2f6fb4), W = rgb(LINE), y = TOP + .03; flat(base, at(-.8, -.8, TOP + .015), at(.8, -.8, TOP + .015), at(.8, .8, TOP + .015), at(-.8, .8, TOP + .015), B);
       const bar = (a, b, w) => { const l = len(a, b), n = [-(b[1] - a[1]) / l * w / 2, (b[0] - a[0]) / l * w / 2]; flat(base, at(a[0] + n[0], a[1] + n[1], y), at(b[0] + n[0], b[1] + n[1], y), at(b[0] - n[0], b[1] - n[1], y), at(a[0] - n[0], a[1] - n[1], y), W); };

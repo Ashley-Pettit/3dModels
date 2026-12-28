@@ -4,8 +4,8 @@
 //
 // The island, its lines, the sign and the pole are where the state's aerial photo has them, to about a quarter of a metre. The house stands on the town's outline of it: from the street it's
 // a white wall and a window over the bushes, so the rest of it is a guess, and it's plain.
-import { clear, inside, line } from "./inverloch-kit.mjs?v=12";
-import { outline, inset } from "./inverloch-junction.mjs?v=2";
+import { clear, inside, line } from "./inverloch-kit.mjs?v=13";
+import { outline, inset } from "./inverloch-junction.mjs?v=3";
 
 // the island's kerb at the road, north part and south part ([x, z, how round the corner is]), and the flat bit between them where you cross
 export const NORTH = [[-12.88, -594.85, .45], [-9.22, -593.42, .5], [-9.82, -591.55, .12], [-12.52, -591.55, .12]], SOUTH = [[-12.5, -590.05, .12], [-10.42, -590.05, .12], [-11.4, -587.55, .3], [-12.24, -587.55, .3]];

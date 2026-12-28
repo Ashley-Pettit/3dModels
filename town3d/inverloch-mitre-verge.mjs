@@ -8,8 +8,8 @@
 // The real corner opens out wider than the town's, with a concrete island in it. That isn't here, as the town's cars would drive through it, and the kerb follows the town's road.
 // Guesses: which tree stands where behind the front of the bush, and the tables and the seat in the shelter (seen only from above, and side on).
 // Left out: the winery's name on the brown sign, and the other signs along the highway.
-import { inside, line, clear } from "./inverloch-kit.mjs?v=12";
-import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=1";
+import { inside, line, clear } from "./inverloch-kit.mjs?v=13";
+import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=2";
 
 // ---- the edge of the town's roads round the grass, walked with the grass on your right: from the parking bays round the corner and up Cashin Street, then along the service road back to the bays from the east
 export const CORNER = [[-1097.6, -1006.55], [-1100.3, -1005.93], [-1102.95, -1005.35], [-1104.41, -1005.35], [-1105.83, -1005.67], [-1107.15, -1006.3], [-1108.29, -1007.21], [-1109.2, -1008.35], [-1109.83, -1009.66], [-1110.16, -1011.09], [-1110.17, -1012.38], [-1110.01, -1013.86], [-1109.29, -1020.1], [-1108.45, -1027.5], [-1107.75, -1033.7]];
@@ -55,7 +55,7 @@ export const art = {
 };
 
 export function build(K, T, m) {
-  const { ground, small, solid, quad, rgb, box, limb, post, lay } = K, G = scrub(K, { seed: 41 }), { span } = G, STEEL = 0xa7b0b5, up = ([x, z], y) => [x, ground(x, z) + y, z];
+  const { ground, small, solid, quad, rgb, box, limb, post, plant, lay } = K, G = scrub(K, { seed: 41 }), { span } = G, STEEL = 0xa7b0b5, up = ([x, z], y) => [x, ground(x, z) + y, z];
   const over = (x, z) => { const y = m?.roadSurfaceAt?.(x, z); return y == null ? null : Math.max(.12, Math.min(.36, y - ground(x, z))); };
 
   // ==== the kerb, as the town's own are (inverloch-kerbs.mjs): a strip of concrete on the road, 7 cm up, and the grass coming up to the back of it. The road's 16 to 24 cm over the land here
@@ -97,8 +97,8 @@ export function build(K, T, m) {
     if (staked) for (const s of [-1, 1]) box([x + s * .42, z + s * .12], [1, 0], .05, 1.45, .05, g - .2, 0x9b8d76); post(x, z, .1); }
   { const [[ax, az, ah], [bx, bz, bh]] = OLD, L = (x, z, r, k = 0) => lay("bark", Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * .6283) * r * span(.82, 1.12), z + Math.sin(i * .6283) * r * span(.82, 1.12)]), k); L(ax, az, 1.7); L(bx, bz, 3);
     // (the light one forks low, and its leaves are open enough to see the limbs. The big one's a dome on a short thick trunk)
-    gum(ax, az, ah, 4.9, { hue: "pale", from: .34, r: .19, bark: 0xa39583, n: small ? 6 : 9 }); limb(up([bx, bz], -.3), up([bx + .1, bz], 2.1), .52, .42, 0x7c6856); gum(bx, bz, bh, 7.8, { hue: "tea", from: .26, trunks: 3, r: .27, bark: 0x7c6856, n: small ? 8 : 13 }); post(ax, az, .3); post(bx, bz, .6); }
-  for (const [x, z, h] of MORE) { gum(x, z, h, h * .42, { hue: "olive", from: .3, trunks: 1, n: small ? 4 : 5 }); post(x, z, .2); }
+    gum(ax, az, ah, 4.9, { hue: "pale", from: .34, r: .19, bark: 0xa39583, n: small ? 6 : 9 }); limb(up([bx, bz], -.3), up([bx + .1, bz], 2.1), .52, .42, 0x7c6856); gum(bx, bz, bh, 7.8, { hue: "tea", from: .26, trunks: 3, r: .27, bark: 0x7c6856, n: small ? 8 : 13 }); plant(ax, az, .3); plant(bx, bz, .6); }
+  for (const [x, z, h] of MORE) { gum(x, z, h, h * .42, { hue: "olive", from: .3, trunks: 1, n: small ? 4 : 5 }); plant(x, z, .2); }
 
   // ==== the picnic tables on their slabs, and the bus shelter: sheets of iron, straight up the back and curved over to the front, a seat, and the footpath along the kerb
   for (const R of SLABS) { const c = R.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]); lay("concrete", R, .012); K.picnic(...c, 1.33, 0x8a8f8d, 1.8); K.wallIn([[-.95, -.85], [.95, -.85], [.95, .85], [-.95, .85]].map(([a, b]) => [c[0] + .238 * a - .971 * b, c[1] + .971 * a + .238 * b])); }
@@ -106,7 +106,7 @@ export function build(K, T, m) {
     lay("concrete", [F.at(-.4, 1.9), F.at(L + .4, 1.9), F.at(L + .4, -.15), F.at(-.4, -.15)].reverse(), .02);
     F.skin("rib", IN, [[0, -.05], [L, -.05], [L, 1.5], [0, 1.5]], [], { o: .015 }); B.skin("rib", IRON, [[0, -.05], [L, -.05], [L, 1.5], [0, 1.5]], [], { o: .015 }); for (const u of [0, L]) F.flat(0x757d80, u - .02, u + .02, -.05, 1.5, .03);
     for (let i = 0; i < 3; i++) { const [o0, h0] = C[i], [o1, h1] = C[i + 1]; K.plate([F.X(0, o0, h0), F.X(L, o0, h0), F.X(L, o1, h1), F.X(0, o1, h1)], IRON, { t: .05, under: IN, edge: 0x7d8588, skip: i === 2 ? [0] : [0, 2] }); }
-    K.seat(...F.at(L / 2, .42), Math.atan2(F.u[1], F.u[0]), { back: false, l: 2.4, hex: 0x8b8f8c }); K.wallIn([F.at(-.05, .1), F.at(L + .05, .1), F.at(L + .05, -.1), F.at(-.05, -.1)]); K.wallIn([F.at(.4, .66), F.at(L - .4, .66), F.at(L - .4, .1), F.at(.4, .1)]); }
+    K.seat(...F.at(L / 2, .42), Math.atan2(F.u[1], F.u[0]), { back: false, l: 2.4, hex: 0x8b8f8c }); K.wallIn([F.at(-.05, .1), F.at(L + .05, .1), F.at(L + .05, -.1), F.at(-.05, -.1)]); K.thing([F.at(.4, .66), F.at(L - .4, .66), F.at(L - .4, .1), F.at(.4, .1)]); }
 
   // ==== the signs: the fire danger rating (set at moderate), facing who's coming into town, and across the highway where this road goes, with the arrows under it and a brown one for the winery
   { const [a, b] = FIRE; K.board("fire", a, b, 1.5, 2.77, { post: STEEL, r: .035, back: 0x8a9190, inset: .2 }); for (const p of FIRE) post(...p, .08); }
@@ -117,7 +117,7 @@ export function build(K, T, m) {
   // ==== over the highway: dry grass and litter, the bushes, and the gums over them (the ones behind have fewer leaves, as you only see the tops of them)
   lay("dry", DRY); lay(0x5a4c39, LITTER, .012);
   SCRUB.forEach((R, i) => { G.face(R, { h: [3.6, 3.4, 3, 3.4][i], step: 1.7, ends: [.5, .5] }); R.slice(1).forEach((b, j) => { const Q = line(R[j], b); K.wallIn([Q.at(0, -.6), Q.at(Q.L, -.6), Q.at(Q.L, -.3), Q.at(0, -.3)]); }); });
-  for (const [x, z, h, w, hue, from = .36] of FRONT) { gum(x, z, h, w, { hue, from, trunks: w < 3 ? 1 : 2, n: w < 3 ? 5 : small ? 5 : 8, roof: x < -1040 ? 1 : 0 }); post(x, z, h * .03); }
+  for (const [x, z, h, w, hue, from = .36] of FRONT) { gum(x, z, h, w, { hue, from, trunks: w < 3 ? 1 : 2, n: w < 3 ? 5 : small ? 5 : 8, roof: x < -1040 ? 1 : 0 }); plant(x, z, h * .03); }
   for (const [x, z, h, w, hue] of BEHIND) gum(x, z, h, w, { hue, from: .4, trunks: 1, n: 4, bark: 0x6f6456, fine: false, roof: 2 });
 
   // ==== the paddock's fence: timber posts and three wires

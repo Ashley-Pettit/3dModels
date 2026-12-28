@@ -10,9 +10,9 @@
 //
 // The hotel's own measure: u metres east along its wall on A'Beckett Street from that wall's true west corner, o out from it to the street; round the corner, t metres down Ramsey Boulevard's wall from the
 // corner, q out from it. Heights are over the solve's zero, 18 cm over the walkway at the front door.
-import { line, four } from "./inverloch-kit.mjs?v=12";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
-import { ISLANDS, outline, inset, inside } from "./inverloch-junction.mjs?v=2";
+import { line, four } from "./inverloch-kit.mjs?v=13";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
+import { ISLANDS, outline, inset, inside } from "./inverloch-junction.mjs?v=3";
 
 const A = [-114.473, -332.287], E = [.99202, .12607], N = [.12607, -.99202], S0 = 5.64, FACE = .405, D = [-.4326, -.9016], Q = [.9016, -.4326];
 export const at = (u, o = 0) => { const s = u + S0, p = o + FACE; return [A[0] + E[0] * s + N[0] * p, A[1] + E[1] * s + N[1] * p]; };
@@ -56,7 +56,7 @@ const PEAK = [29.25, -4.4, 9.88], HIP = [32.35, -2.4, 8.46], JOIN = [29.77, -5.3
 const T3 = (t, q, h) => [...along(t, q), h], G3 = (f, w, h) => [...gab(f, w), h];
 
 export function build(K, T, m) {
-  const { quad, tri, solid, rgb, small, box, beam, post, ground, wallIn } = K, B = ground(...at(DOOR, .8)) + .52, P = ([u, o, h]) => { const [x, z] = at(u, o); return [x, B + h, z]; }, V = (t, q, h) => P(T3(t, q, h));
+  const { quad, tri, solid, rgb, small, box, beam, post, plant, ground, wallIn } = K, B = ground(...at(DOOR, .8)) + .52, P = ([u, o, h]) => { const [x, z] = at(u, o); return [x, B + h, z]; }, V = (t, q, h) => P(T3(t, q, h));
   // a roof through these spots: its ribs run down from the ridge, along `eave`
   const roof = (pts, eave, more = {}) => { const q = pts.map(P); let a = 0; q.forEach((p, i) => { const r = q[(i + 1) % q.length]; a += p[0] * r[2] - r[0] * p[2]; }); K.plate(a < 0 ? [q[0], ...q.slice(1).reverse()] : q, ZINC, { t: .1, edge: TRIM, under: SOFFIT, eave, ...more }); };
   const F = K.on(at(CORNER), at(WEST), B), S = K.on(side(END), side(0), B), C = K.on(at(...SPLAY), at(CORNER), B), fu = u => CORNER - u, su = t => END - t;
@@ -161,7 +161,7 @@ export function build(K, T, m) {
     const q0 = 2.15, q1 = t => 4.5 - (t - 10.2) * .092, [a, b] = BED, n = 4, up = (t, q) => { const [x, z] = side(t, q); return [x, ground(x, z), z]; };
     K.lay("bark", [...Array.from({ length: n + 1 }, (_, i) => side(a + (b - a) * i / n, q1(a + (b - a) * i / n))), side(b, q0), side(a, q0)], .29);
     // (the two clipped round ones are thicker: five cut-outs through the middle, five more round it)
-    for (const [t, q, r, h, hue, thick] of SHRUBS) { const [x, z] = side(t, q); if (t > b) post(x, z, .75); if (!thick) { W.alone(x, z, r, h + .27, hue, 1.05); continue; } const e = W.span(0, 3), c = small ? 4 : 5; for (let i = 0; i < c; i++) { const a1 = e + i * Math.PI / c, a2 = e + .3 + i * 6.2832 / c, d = [Math.cos(a2), Math.sin(a2)]; W.card([x, z], [Math.cos(a1), Math.sin(a1)], r * 2.3, (h + .27) * 1.08, -.1, "bushy", HUES[hue], W.span(.85, 1), 0, 0); W.card([x + d[0] * r * .6, z + d[1] * r * .6], d, r * 1.6, (h + .27) * .8, -.1, "bushy", HUES[hue], W.span(.95, 1.15), 0, 0); } }
+    for (const [t, q, r, h, hue, thick] of SHRUBS) { const [x, z] = side(t, q); if (t > b) plant(x, z, .75); if (!thick) { W.alone(x, z, r, h + .27, hue, 1.05); continue; } const e = W.span(0, 3), c = small ? 4 : 5; for (let i = 0; i < c; i++) { const a1 = e + i * Math.PI / c, a2 = e + .3 + i * 6.2832 / c, d = [Math.cos(a2), Math.sin(a2)]; W.card([x, z], [Math.cos(a1), Math.sin(a1)], r * 2.3, (h + .27) * 1.08, -.1, "bushy", HUES[hue], W.span(.85, 1), 0, 0); W.card([x + d[0] * r * .6, z + d[1] * r * .6], d, r * 1.6, (h + .27) * .8, -.1, "bushy", HUES[hue], W.span(.95, 1.15), 0, 0); } }
     for (const [t, q, w, h, k] of [[LAMP[0], LAMP[1], 1.5, .85, STRAW], [16.95, 3.2, 1, .7, STRAP], [11.95, 3.6, .7, .45, LIME], [20.6, 3.1, .8, .6, STRAP]]) { const [x, y, z] = up(t, q); tuft(x, y + .26, z, w, h, k); }
     const POST = [a + .1, 13.9, 17.4, b - .1]; POST.forEach((t, i) => { const [x, y, z] = up(t, q0 + .12); K.pole(x, z, y, y + 1.05, .075, 0x8f979c); post(x, z, .1); if (i) { const p = up(POST[i - 1], q0 + .12), L = small ? 3 : 6; let was = [p[0], p[1] + .92, p[2]]; for (let j = 1; j <= L; j++) { const k = j / L, c = [p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k + .92 - Math.sin(Math.PI * k) * .2, p[2] + (z - p[2]) * k]; beam(was, c, .011, 0x6f767a); was = c; } } }); wallIn([side(a, q0 + .1), side(b, q0 + .1), side(b, 3.3), side(a, 3.6)]);
     // the street lamp in it: an old timber pole with its light a long way out over the road on two arms, and the road's name on it

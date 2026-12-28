@@ -2,8 +2,8 @@
 // L.A. Auto Service's sign (the same day). Both had the town's plain made-up trees, with a branch across the front of the signs.
 //
 // The edge of the jetty's bush is off the state's aerial photo; how high it is, and where the wattle's outside leaves come to, are by eye. The signs are inverloch-jetty.mjs's and inverloch-post-office.mjs's.
-import { inside, line } from "./inverloch-kit.mjs?v=12";
-import { scrub } from "./inverloch-scrub.mjs?v=1";
+import { inside, line } from "./inverloch-kit.mjs?v=13";
+import { scrub } from "./inverloch-scrub.mjs?v=2";
 import { at as estate } from "./inverloch-la-auto.mjs?v=1";
 
 // ---- the jetty's: behind the boards, round the end of it, and along the top of the rocks to the next gap in them. Walked with the bush on your left
@@ -25,6 +25,6 @@ export function build(K) {
     G.face(JETTY.slice(0, 4), { h: 5, ends: [.9, .2] }); G.face(JETTY.slice(3, 6), { h: 3.8, ends: [.2, .3] }); G.face(JETTY.slice(5, 10), { h: 2.7, ends: [.3, .4] }); G.face(JETTY.slice(9, 17), { h: 3.9, step: 1.8, ends: [.4, .9] }); G.face([...JETTY.slice(16), JETTY[0]], { h: 4.2, step: 1.8, ends: [.9, .9] }); G.fill(JETTY, high); wall(JETTY); }
 
   // ==== the wattle: leaves nearly to the ground all round, over dry grass and what it's dropped
-  { const G = scrub(K, { seed: 7 }), [u, v, h, w] = WATTLE, [x, z] = estate(u, v); K.lay("dry", DRY, .075); K.lay("bark", LITTER, .075); G.tree(x, z, h, w, { hue: "fresh", trunks: 3, from: .3, r: .13 }); K.post(x, z, .35);
-    for (const [a, b, r, t, hue] of ROUND) { const p = estate(a, b); G.alone(p[0], p[1], r, t, hue); K.wallIn([[-.6, 0], [0, -.6], [.6, 0], [0, .6]].map(([e, f]) => [p[0] + e * r, p[1] + f * r])); } }
+  { const G = scrub(K, { seed: 7 }), [u, v, h, w] = WATTLE, [x, z] = estate(u, v); K.lay("dry", DRY, .075); K.lay("bark", LITTER, .075); G.tree(x, z, h, w, { hue: "fresh", trunks: 3, from: .3, r: .13 }); K.plant(x, z, .35);
+    for (const [a, b, r, t, hue] of ROUND) { const p = estate(a, b); G.alone(p[0], p[1], r, t, hue); K.plant(p[0], p[1], r * .55); } }
 }

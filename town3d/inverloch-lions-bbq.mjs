@@ -4,7 +4,7 @@
 //
 // The roof's corners are off the state's aerial photo; the posts, heights and what's under it are off Rod's photos, two of which were solved for where they were taken from: ten points on it come out within
 // 10 cm. The phone says those were taken with its widest lens (13 mm), and they weren't: they fit at 24. Guesses: the frame up under the roof, and the far sides of the barbecue. The round signs are plain ones of our own with the club's name on, not its badge.
-import { bits } from "./inverloch-bits.mjs?v=3";
+import { bits } from "./inverloch-bits.mjs?v=4";
 
 const AT = [59.29, -194.28], TURN = .208, C = Math.cos(TURN), S = Math.sin(TURN), LONG = 4.22, OUT = 2.95;
 // u: along it from the middle, east; v: across it, towards the beach
@@ -72,5 +72,5 @@ export function build(K, T, m, { shade } = {}) {
     if (kind === 2) for (let j = 0; j < 5; j++) { const a = a0 + j * 1.257; stem(Math.cos(a) * r * .5, Math.sin(a) * r * .5, h * .6, .04); } else stem(.04, -.03, h * .74, .024 + h * .008);
     if (kind === 1) { K.lay("bark", ring10(x, z, .78), .012); for (let j = 0; j < 3; j++) { const a = a0 + j * 2.094, p = [x + Math.cos(a) * .38, z + Math.sin(a) * .38], q = [x + Math.cos(a + 2.094) * .38, z + Math.sin(a + 2.094) * .38]; K.pole(p[0], p[1], y - .1, y + 1.5, .026, 0x9c835c); K.beam([p[0], y + 1.16, p[1]], [q[0], y + 1.16, q[1]], .006, 0xa8957a, 1, .024); } }
     const bunch = kind === 2 ? [[.55, .8], [.66, 1], [.72, .9], [.8, .75], [.9, .6]] : h > 3.5 ? [[.36, .55], [.45, .75], [.54, .8], [.62, .85], [.7, .8], [.78, .75], [.87, .6], [.96, .42]] : [[.24, .55], [.44, .62], [.62, .8], [.78, .7], [.94, .45]];
-    bunch.forEach(([k, w], j) => { const a = a0 + j * 2.4, big = kind === 2 || h > 3.5, o = r * (big ? .55 : .22), R = r * w * (big ? .62 : .85); K.leaves(x + Math.cos(a) * o, y + h * k, z + Math.sin(a) * o, R, R * .78, LEAF[(i + j) % 3], { n: big ? 6 : 5, rough: .3, sprays: big ? 9 : 5 }); }); K.post(x, z, kind === 2 ? .5 : .2); }
+    bunch.forEach(([k, w], j) => { const a = a0 + j * 2.4, big = kind === 2 || h > 3.5, o = r * (big ? .55 : .22), R = r * w * (big ? .62 : .85); K.leaves(x + Math.cos(a) * o, y + h * k, z + Math.sin(a) * o, R, R * .78, LEAF[(i + j) % 3], { n: big ? 6 : 5, rough: .3, sprays: big ? 9 : 5 }); }); K.plant(x, z, kind === 2 ? .5 : .2); }
 }
