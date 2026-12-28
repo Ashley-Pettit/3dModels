@@ -24,7 +24,7 @@ export function gladeWorld(x, z) {
 const START = [13.9, -198.8];
 // (No paths across the lawn: the one along it, the one from the steps to the Soundshell and the links to both shelters came with the handoff, and
 // aren't there. Ash, 23 December 2026: "fix the footpaths at the glade, most of these don't exist". The steps come down onto the grass)
-const shellShape = { anchor: SOURCE_SHELL, yaw: -.015, floor: .207 };
+// (The Soundshell itself is inverloch-soundshell.mjs, on Rod's list, since 28 December 2026. The one that came with the handoff stood here)
 // The stone picnic shelter is where that photo has its roof. The lawn is level with its floor there, so a short lip does for the way in: the
 // handoff's 4.8 m ramp was for the slope it stood on before, and isn't in the photo. (The timber one, the Lions', is inverloch-lions-bbq.mjs)
 export const stone = { anchor: [-31.698, -12.593], yaw: -.1051, floor: .08, mesh: { anchor: [-27.816, -13.566], yaw: -.15 } };  // (mesh: where the handoff's shape of it is)
@@ -34,12 +34,6 @@ export function planar({ anchor, yaw }, x, z) {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   return gladeWorld(anchor[0] + x * c + z * s, anchor[1] - x * s + z * c);
 }
-
-const frontEdge = s => [7.06 * s, -3.13 - 2.04 * Math.sqrt(1 - s * s)];
-const shellOutline = [
-  ...Array.from({ length: 25 }, (_, i) => frontEdge(Math.cos(i / 24 * Math.PI))),
-  [-6.45, 5.2], [6.45, 5.2],
-].map(([x, z]) => planar(shellShape, x, z));
 
 function rectangle(shape, x, z, w, d) {
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]]
@@ -87,7 +81,7 @@ export async function loadGlade(assets) {
     normals: unitBytes(normals, true, 127),
     ...(colors ? { colors: unitBytes(colors, false, 255) } : {}),
   }));
-  return { shell: decode("shell"), stone: decode("stone") };
+  return { stone: decode("stone") };
 }
 
 function polygonContains(points, x, z) {
@@ -186,27 +180,6 @@ function rigidParts(kit, shape, floor) {
   const m = [c * SCALE, 0, s * SCALE, 0, 0, SCALE, 0, 0,
     -s * SCALE, 0, c * SCALE, 0, ox, floor - sourceFloor * SCALE, oz, 1];
   return kit.map(pr => ({ ...pr, matrix: m }));
-}
-
-function apron(model, top, heights, feather) {
-  const vertices = [], uvs = [], quad = panels(vertices, heights), rows = 12, cols = 24;
-  const edge = (i, j) => {
-    const t = i / rows, s = j * 2 / cols - 1, [x, z] = frontEdge(s);
-    const p = planar(shellShape, s * 8.4 * (1 - t) + x * t, -9.355 * (1 - t) + z * t);
-    const y = groundHeight(model, p) + .045;
-    const blend = t * t * (3 - 2 * t);
-    return [p[0], y + (top - .012 - y) * blend, p[1]];
-  };
-  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
-    quad(edge(i, j), edge(i + 1, j), edge(i + 1, j + 1), edge(i, j + 1));
-    if (feather) {
-      const u = n => (n * 63 + .5) / 64;
-      const a = u(j / cols), b = u((j + 1) / cols), c = u(i / rows), d = u((i + 1) / rows);
-      uvs.push(a, c, a, d, b, d, a, c, b, d, b, c);
-    }
-  }
-  return { ...part(vertices, [.134, .236, .070]), opacity: .65,
-    ...(feather ? { map: feather, uvs: Float32Array.from(uvs) } : {}) };
 }
 
 function pathParts(model, points, width, heights, color) {
@@ -310,10 +283,7 @@ export const soundshellJumps = [
 export function installGlade(THREE, kit, collision, details) {
   const levels = new WeakMap();
   const solid = (shape, x, z, w, d) => collision.polygon(rectangle(shape, x, z, w, d));
-  solid(shellShape, 0, 4.68, 9.05, .34);
   for (const side of [-1, 1]) {
-    solid(shellShape, 6.58 * side, .3, .24, 9);
-    for (const z of [-3.85, 3.8]) solid(shellShape, 6.56 * side, z, .59, .66);
     for (const z of [-4.09, -1.37, 1.37, 4.09]) solid(stone, 2.632 * side, z, .50, .52);
   }
   for (const z of [-4.09, 4.09]) solid(stone, 0, z, 5.324, .35);
@@ -340,11 +310,7 @@ export function installGlade(THREE, kit, collision, details) {
   function install(model) {
     if (levels.has(model)) return;
     const heights = supportIndex(), bases = [], solids = [];
-    const deck = highestGround(model, shellOutline, WORLD_SHELL) + .10;
-    skirt(model, shellOutline, deck - .012, bases);
-    solids.push({ outline: shellOutline, y: deck });
-    const parts = [...rigidParts(kit.shell, shellShape, deck), apron(model, deck, heights, details?.apronMask),
-      ...stairs(model, heights, THREE), pathParts(model, UPPER_PATH, 1.55, heights, [.391, .363, .292]),
+    const parts = [...stairs(model, heights, THREE), pathParts(model, UPPER_PATH, 1.55, heights, [.391, .363, .292]),
       pathParts(model, FOOT_SLAB, 1.5, heights, [.386, .402, .356])];
     for (const { shape, geometry, w, d, edgeSide, entryZ } of shelters) {
       const outline = rectangle(shape, 0, 0, w, d);
