@@ -3,10 +3,10 @@
 //
 // From 24 of the photos he took that morning (none of them is in here). Where each was taken from was solved with the shed's own shape, so sizes are good to about 5 cm, and what stands round it to
 // about 30. The state's aerial photo says where the lot sits, to about half a metre. Guesses: which plants, and how many; the back of the bins; what's between the shed and the car park.
-import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=12";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
-import { trees } from "./inverloch-trees.mjs?v=1";
-import { NORTH, PATH as ON, at as bay } from "./inverloch-rainbow-bays.mjs?v=1";
+import { clear, inside, four, line, toLine } from "./inverloch-kit.mjs?v=13";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
+import { trees } from "./inverloch-trees.mjs?v=2";
+import { NORTH, PATH as ON, at as bay } from "./inverloch-rainbow-bays.mjs?v=2";
 
 // ---- the shed's own measure: u metres along it from its middle to the north-east, v metres across it to the south-east (the open side, towards the playground)
 const C = [-114.26, -216.27], U = [.8341, -.5515], V = [.5515, .8341];
@@ -139,7 +139,7 @@ export function build(K) {
   for (const [u, v, h, a] of [[.72, -2.95, 4.6, -2.6], [-.25, -3.05, 4.3, -1.75], [1.65, -3.1, 4.5, -2.1]]) open([u, v], h, { stems: [[a, .4], [a + .75, .3]], r: .07, bark: 0x5a4538, hue: "tea", head: 1, bloom: 1, low: .48 });
   // the two old gums out the front: one great trunk each, forking overhead, with their leaves hanging in bunches
   GUMS.forEach(([x, z], j) => { const g = ground(x, z), h = [13.5, 12.6][j], bark = [0x6b5344, 0x453229][j], a0 = [.4, 2.1][j], P = (d, y, t) => [x + Math.cos(t) * d, g + y, z + Math.sin(t) * d], fork = P(.35, h * .3, a0), hang = (p, s, k) => { const y = p[1] - ground(p[0], p[2]) - s * .55; G.crest(p[0], p[2], s, y + s * .1, span(.85, 1) * k); for (const e of small ? [0] : [0, 1.6]) G.card([p[0], p[2]], [Math.cos(e + s * 9), Math.sin(e + s * 9)], s * 2.1, s * 1.5, y - s * .15, "clump", HUES.leaf, span(.8, 1) * k); };
-    K.limb(P(0, -.3, 0), P(.12, h * .06, a0), .74, .5, bark); K.limb(P(.12, h * .06, a0), fork, .5, .36, bark, .96); K.post(x, z, .6);
+    K.limb(P(0, -.3, 0), P(.12, h * .06, a0), .74, .5, bark); K.limb(P(.12, h * .06, a0), fork, .5, .36, bark, .96); K.plant(x, z, .6);
     for (let i = 0; i < 4; i++) { const t = a0 + i * 1.571 + span(-.25, .25), m = P(h * span(.1, .14), h * span(.46, .54), t), e = P(h * span(.17, .23), h * span(.7, .86), t + span(-.3, .3)); K.limb(fork, m, .24, .15, bark, .94); K.limb(m, e, .15, .06, bark, .9); hang(e, 2.1, 1); for (const o of [-.75, .7]) { const q = P(h * span(.24, .3), h * span(.5, .66), t + o); K.limb(m, q, .09, .03, bark, .88); hang(q, span(1.5, 1.8), .94); } } hang(P(.3, h * .93, a0), 1.9, 1.04); });
   // the bottlebrushes with their twisted trunks, each side of the way in
   open([-1.75, 6.75], 3.7, { stems: [[1.9, .62], [.2, .5]], r: .14, bark: 0x8a7763, hue: "leaf", head: .95, low: .42 }); open([3.05, 6.6], 3.6, { stems: [[2.2, .55], [.6, .62]], r: .14, bark: 0x8a7763, hue: "leaf", head: .95, low: .42 });

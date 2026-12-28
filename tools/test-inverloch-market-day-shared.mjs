@@ -88,3 +88,23 @@ test("left on, it's asked for behind the loading screen and goes up there if the
   const tom = player(W, 'Tom', ...CARNIVAL); tom.app.exLoad = {}; tom.day.early(); await settle(); assert.equal(tom.market.enabled, true); assert.equal(W.gets, 1);
   const late = player(W, 'Rod', ...CARNIVAL); late.app.exLoad = {}; late.day.early(); late.app.exLoad = null; await settle(); assert.equal(late.sets.length, 0, "the screen's gone: it waits for a quiet moment, like any other change"); await late.tick(); assert.equal(late.market.enabled, true);
   const n = W.gets, off = player(W, 'Ben', ...CARNIVAL); off.day.early(); await settle(); assert.equal(W.gets, n, 'only behind the loading screen'); });
+
+// Rod, 28 December 2026: "Suggest some features such as Market,  Carnival & Christmas tree can be enabled by Admin to permanently display seasonal features. If enabled, then the user selection Big on/off  buttons disappear", and Ash: "yes both"
+test("always up: there for everyone, with its big button gone, till Ash turns it off again", async () => {
+  for (const [layer, make, x, z] of [['inverloch-market', 'invMarketDay', 0, -190], ['inverloch-carnival', ...CARNIVAL]]) {
+    const W = worker(layer), away = p => { p.stand = []; p.T[make === 'invMarketDay' ? 'gladeBtn' : 'carnivalBtn'] = { gone: false, away(off) { if (off !== this.gone) p.stand.push(this.gone = off); } }; return p; }, one = (name, X = x, Z = z) => away(player(W, name, make, X, Z)), ash = one('Ash'), tom = one('Tom');
+    await tom.tick(); await tom.tick(); assert.equal(tom.day.keep(true), false, "it's only Ash's to say"); assert.deepEqual([W.rows.length, tom.day.kept, tom.stand.length], [0, false, 0]);
+    assert.equal(ash.day.keep(true), true); await settle(); assert.deepEqual(W.rows.map(q => q[0]), [2]); assert.ok(ash.market.enabled && ash.day.kept); assert.deepEqual(ash.stand, [true], 'there and then, if he is right there');
+    await tom.tick(31000); await tom.tick(); assert.ok(tom.market.enabled && tom.day.kept); assert.deepEqual(tom.stand, [true]); for (let i = 0; i < 4; i++) await tom.tick(31000); assert.deepEqual([tom.stand.length, tom.sets.length], [1, 1], 'nothing over again');
+    const late = one('Ben'); await late.tick(); await late.tick(); assert.deepEqual([late.market.enabled, late.stand], [true, [true]], 'someone who comes later');
+    // (a page from before this reads anything but 0 as on)
+    assert.equal(!!W.rows.at(-1)[0], true);
+    // where it can't go up on top of you, its button waits as well
+    const stuck = one('Rod'); stuck.blocked = true; await stuck.tick(); await stuck.tick(); assert.deepEqual([stuck.market.enabled, stuck.stand], [false, []]); stuck.blocked = false; await stuck.tick(); assert.deepEqual([stuck.market.enabled, stuck.stand], [true, [true]]);
+    assert.equal(ash.day.keep(false), true); await settle(); assert.deepEqual(W.rows.map(q => q[0]), [2, 0]); for (const p of [ash, tom, late]) { await p.tick(31000); await p.tick(); assert.deepEqual([p.market.enabled, p.day.kept, p.stand], [false, false, [true, false]], 'packed away, and the button is back'); }
+    // and his own press after that's only a press, as it was
+    ash.press(true); await settle(); assert.equal(W.rows.at(-1)[0], 1); await tom.tick(31000); await tom.tick(); assert.deepEqual([tom.market.enabled, tom.day.kept, tom.stand.length], [true, false, 2]); } });
+test("always up, from the other end of town: it goes up on Ash's screen once he's near, and never under a held thumb", async () => {
+  const W = worker(), ash = player(W, 'Ash'); ash.stand = []; ash.T.gladeBtn = { away: off => ash.stand.push(off) }; const glade = ash.T.glade; ash.T.glade = null; ash.BS.fly.pos.x = 2000; ash.day.keep(true); await settle(); assert.equal(W.rows.length, 1); assert.deepEqual([ash.sets.length, ash.stand.length], [0, 0]);
+  ash.T.glade = glade; await ash.tick(); assert.equal(ash.sets.length, 0); ash.BS.fly.pos.x = 0; ash.held = true; await ash.tick(); assert.equal(ash.sets.length, 0); ash.held = false; await ash.tick(); assert.deepEqual([ash.market.enabled, ash.stand.at(-1)], [true, true]);
+  ash.held = true; ash.day.keep(false); await settle(); assert.deepEqual([ash.market.enabled, W.rows.at(-1)[0]], [true, 0], 'saved, and waiting for the thumb'); ash.held = false; await ash.tick(); assert.deepEqual([ash.market.enabled, ash.stand.at(-1)], [false, false]); });

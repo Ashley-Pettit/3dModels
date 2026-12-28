@@ -10,7 +10,7 @@
 // Nothing older. None of those pictures are in here, nor the park's badge. Estimated: every height, the walls' colours but for the front row and the ones for sale, windows and doors, what the
 // children climb on, how high the trees are. The boom gates are drawn up, so you can drive in.
 // The lanes, the parking and the path along the street are town.json's (tools/inverloch/surfside_lanes.py). Built with the same kit as the places on Rod's list (inverloch-rods-list.mjs).
-import { inside, rect, toLine, latLon } from "./inverloch-kit.mjs?v=12";
+import { inside, rect, toLine, latLon } from "./inverloch-kit.mjs?v=13";
 
 const rad = a => a * Math.PI / 180, box4 = ([x, z, a, l, w]) => rect(x, z, rad(a), l, w);
 // ---- the sites: the number on the park's map; the middle of its roof; the way its front looks (degrees, east towards south); how long and how wide the roof is; what it is (g: a cabin with a
@@ -235,7 +235,7 @@ export function build(K) {
 
   // ==== trees. The old gums along the street: a stout trunk, long pale limbs, and their leaves in handfuls at the ends
   const GUM = [0x59683f, 0x667446, 0x4d5b38], LEAF = [0x4f6238, 0x5d7040, 0x44562f, 0x687a48];
-  TREES.forEach(([x, z, r, h, gum], i) => { const g = ground(x, z), a0 = rnd() * 6.28, n = r < 2.5 ? 3 : gum ? 6 : r > 4 ? 6 : 5, bark = gum ? 0xb3a590 : [0x6d6155, 0x7a6c5c, 0x5f564c][i % 3], fork = h * (gum ? .3 : .34), t = Math.min(.42, .07 + r * .05); K.limb([x, g - .3, z], [x + Math.cos(a0) * .2, g + fork, z + Math.sin(a0) * .2], t, t * .74, gum ? 0x8a7a68 : bark); K.post(x, z, t + .05);
+  TREES.forEach(([x, z, r, h, gum], i) => { const g = ground(x, z), a0 = rnd() * 6.28, n = r < 2.5 ? 3 : gum ? 6 : r > 4 ? 6 : 5, bark = gum ? 0xb3a590 : [0x6d6155, 0x7a6c5c, 0x5f564c][i % 3], fork = h * (gum ? .3 : .34), t = Math.min(.42, .07 + r * .05); K.limb([x, g - .3, z], [x + Math.cos(a0) * .2, g + fork, z + Math.sin(a0) * .2], t, t * .74, gum ? 0x8a7a68 : bark); K.plant(x, z, t + .05);
     for (let j = 0; j < (gum ? 4 : r < 2.5 ? 1 : 3); j++) { const a = a0 + j * (gum ? 1.57 : 2.09) + rnd() * .5, d = r * (.45 + rnd() * .2); K.limb([x + Math.cos(a0) * .2, g + fork - .05, z + Math.sin(a0) * .2], [x + Math.cos(a) * d, g + h * (.62 + rnd() * .12), z + Math.sin(a) * d], t * .55, t * .2, bark); }
     for (let j = 0; j < n; j++) { const mid = j === n - 1, a = a0 + j * 6.28 / (n - 1) + rnd() * .5, d = mid ? r * .1 : r * (.5 + rnd() * .12), s = r * (mid ? .56 : .46 + rnd() * .1), y = h * (mid ? .84 : .64 + rnd() * .1); K.leaves(x + Math.cos(a) * d, g + y, z + Math.sin(a) * d, s, Math.min(s * .72, h - y + .2), (gum ? GUM : LEAF)[(i + j) % 3], { n: 6, rough: .2 }); } });
   for (const [x, z, r, h] of BUSHES) { const g = ground(x, z); K.leaves(x, g + h * .42, z, r, h * .58, LEAF[Math.floor(rnd() * 4)], { n: 6, rough: .2 }); }

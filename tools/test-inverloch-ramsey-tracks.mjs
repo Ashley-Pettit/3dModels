@@ -3,8 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-ramsey-tracks.mjs?v=1";
-import { beside } from "../town3d/inverloch-scrub.mjs?v=1";
+import * as S from "../town3d/inverloch-ramsey-tracks.mjs?v=2";
+import { beside } from "../town3d/inverloch-scrub.mjs?v=2";
 import { LOTS } from "../town3d/inverloch-lots.mjs";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-ramsey-tracks.mjs"), town = JSON.parse(text("town3d/town.json")), say = p => (p || []).map(v => v.toFixed(1)).join(", ");
@@ -38,7 +38,7 @@ test("the trees and the made-up path that stood here are gone, and the street is
 
 test("what somebody else had growing in the way is left out while this is here", async () => {
   assert.match(app, /globalThis\.anOwnScrub = !!rodAsset\?\.PLACES\?\.ramseyTracks/); assert.match(app, /"anOwnSeat", "anOwnScrub"/); assert.equal(text("town3d/hillside-public.mjs").match(/globalThis\.anOwnScrub/g).length, 4);
-  const { SPOTS } = await import("../town3d/inverloch-animals.mjs?v=6").catch(() => ({})); for (const L of Object.values(SPOTS || {})) for (const q of [].concat(L)) if (Array.isArray(q) && Number.isFinite(q[0])) for (const R of Object.values(BUSH)) assert.ok(!inside(R, q[0], q[1]), `an animal's in the bush at ${say(q)}`); });
+  const { SPOTS } = await import("../town3d/inverloch-animals.mjs?v=7").catch(() => ({})); for (const L of Object.values(SPOTS || {})) for (const q of [].concat(L)) if (Array.isArray(q) && Number.isFinite(q[0])) for (const R of Object.values(BUSH)) assert.ok(!inside(R, q[0], q[1]), `an animal's in the bush at ${say(q)}`); });
 
 test("people park on the gravel and the grass between it, nose to the path, clear of the posts, the hedge and the road", () => {
   const lots = LOTS.filter(L => /^Ramsey Boulevard,/.test(L.name)); assert.equal(lots.length, 3); assert.equal(LOTS.indexOf(lots[0]), 40, "after what was there, so nobody else's cars change"); assert.ok(lots.every(L => L.bare && L.rows.every(r => r.plain))); let cars = 0;

@@ -439,7 +439,7 @@ export async function create(ctx) {
   const spotItem = () => `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"${info && pending("here") ? ' class="busy" aria-busy="true"' : ""}><i class="q">?</i>This spot<small>The lot where you stand or look: address, lot and plan, zone, ward, neighbourhood plan, every City Plan overlay, and the nearest stormwater pipe. The whole of it, to copy, shows here</small></button><div data-svc-report></div>`;
   // (ctx.more: lines the town draws itself, only turned on and off from here, as in Logan's services.mjs: the homes for sale, inverloch-sales.mjs)
   // Ones with a head of their own, such as what's on, are under that, not Property
-  const moreItems = head => (ctx.more || []).filter(q => q.head === head).map(q => `<button type="button" role="menuitemcheckbox" aria-checked="${!!q.on()}" data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join(""), moreHeads = () => [...new Set((ctx.more || []).map(q => q.head).filter(Boolean))].map(h => sec(h) + moreItems(h)).join("");
+  const moreItems = head => (ctx.more || []).filter(q => q.head === head).map(q => `<button type="button" role="${q.once ? "menuitem" : "menuitemcheckbox"}"${q.once ? "" : ` aria-checked="${!!q.on()}"`} data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join(""), moreHeads = () => [...new Set((ctx.more || []).map(q => q.head).filter(Boolean))].map(h => sec(h) + moreItems(h)).join("");
   const draw = () => { const fl = flood?.state?.() || "";
     if (LAYERED) { list.innerHTML = only === "layers"
         ? (flood ? floodItem(fl) : "") + moreHeads() + (PIPES_IN ? sec("Pipes") + shown.filter(L => PIPED.has(L.id)).map(item).join("") + arItem : "") + sec("Property") + moreItems() + shown.filter(L => PROPERTY.has(L.id)).map(item).join("") + spotItem()
@@ -466,7 +466,7 @@ export async function create(ctx) {
     if (LAYERED && ctx.eoBtn) ctx.eoBtn.setAttribute("aria-pressed", String([...on].some(id => PIPES_IN || !PIPED.has(id)) || info || !!flood?.state?.() || !!ctx.more?.some(q => q.on()))); };
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; }
     // (on a phone, turning one on closes the list so its pins can be seen)
-    const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { mq.toggle(); draw(); showCard(); if (ctx.touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
+    const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { if (mq.once) { ctx.closeList?.(); mq.toggle(); return; } mq.toggle(); draw(); showCard(); if (ctx.touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
     const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "flood") { flood?.open?.(); return; }
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;

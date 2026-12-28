@@ -111,7 +111,7 @@ export function installJunction(THREE, T, m, { grid } = {}) {
     limb([x, y - .1, z], [x + .12, y + 1.1, z - .05], .19, .15); limb([x + .12, y + 1.05, z - .05], [x - .95, y + 2.7, z + .35], .13, .07); limb([x + .12, y + 1.05, z - .05], [x + .95, y + 2.8, z + .3], .12, .07); limb([x + .12, y + 1.05, z - .05], [x + .1, y + 3.1, z - .85], .12, .06);
     for (const [a, h, b, r] of [[-1.25, 3, .45, 1.3], [1.2, 3.1, .35, 1.35], [.1, 3.3, -1.05, 1.35], [0, 4.1, .1, 1.5], [-.75, 3.8, -.6, 1.15], [.8, 3.9, -.55, 1.15], [.1, 3, 1.05, 1.15]]) blob(x + a, y + h, z + b, r, r * .74, r, [0x59683a, 0x66733f, 0x4c5c33][Math.floor(rnd() * 3)], .16);
     for (let i = 0; i < 16; i++) { const a = rnd() * 6.28, r = 1.7 + rnd() * .5; blob(x + Math.cos(a) * r, y + 2.7 + rnd() * 1.3, z + Math.sin(a) * r, .07, .13, .07, 0xa9713c, .05); }
-    grid?.post(x, z, .24, (a, b) => [a, b]); }
+    grid?.plant(x, z, .24, (a, b) => [a, b]); }
 
   // ---- the signs. A frame facing (dx, dz): u to its right as you look at it, h up, o out
   const face = ([x, z], [dx, dz], y) => { const l = Math.hypot(dx, dz), f = [dx / l, dz / l]; return (u, h, o = 0) => [x + f[1] * u + f[0] * o, y + h, z - f[0] * u + f[1] * o]; };

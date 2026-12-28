@@ -87,7 +87,7 @@ function drive(hz, { intrusion = DEEP, centres = [40], seconds = 16, gap = false
   T.invStatic.addTown({ polygons: [], circles: [] }, centres.map(z => ({
     id: [parkedX, z], x: parkedX, z, heading: 0, halfWidth: PARKED_WIDTH, halfLength: PARKED_LENGTH
   })));
-  if (smallBarrier) T.invStatic.box(-1.8, 40, 0, .2, 2);
+  if (smallBarrier) T.invStatic.box(-1.8, 40, 0, .2, 3);  // (any shorter by itself and you'd go through it)
   if (wall) T.invStatic.box(...wall);
   if (gap) T.invStatic.box(-3.1, 50, 0, .2, 180);
   if (closed) T.invStatic.box(0, 40, 0, 100, 2);

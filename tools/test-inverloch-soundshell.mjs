@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-soundshell.mjs?v=1";
+import * as S from "../town3d/inverloch-soundshell.mjs?v=2";
 import { fights } from "./flicker/planes.mjs";
 const text = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), BOTH = [false, true].map(small => ({ small, ...place(["soundshell"], { small }) })), say = p => p.map(v => v.toFixed(1)).join(", ");
 

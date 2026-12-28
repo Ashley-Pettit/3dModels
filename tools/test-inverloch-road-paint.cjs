@@ -201,5 +201,16 @@ test("no unbroken line runs into a dash, and the farm's roundabout is left to pa
   const mid = l => [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2]; const lines = plan.lines.filter(l => l[4] === .16);
   for (const d of plan.dashes) { const [x, z] = mid(d); for (const l of lines) { const L = Math.hypot(l[2] - l[0], l[3] - l[1]) || 1, t = Math.max(0, Math.min(1, ((x - l[0]) * (l[2] - l[0]) + (z - l[1]) * (l[3] - l[1])) / L / L)); assert.ok(Math.hypot(l[0] + (l[2] - l[0]) * t - x, l[1] + (l[3] - l[1]) * t - z) > .5, `a dash at ${x.toFixed(1)}, ${z.toFixed(1)}`); } }
   assert.equal(plan.bars.filter(b => Math.hypot(b[0] - 259, b[1] + 1330.5) < 22).length, 0);
-  assert.ok(plan.skip.length > 20 && plan.skip.length < 60, `${plan.skip.length} of the model's dashes left out`);
+  assert.ok(plan.skip.length > 80 && plan.skip.length < 130, `${plan.skip.length} of the model's dashes left out`);
 });
+
+// Rod's photos of 26 and 27 December 2026, and the state's aerial
+test("The Esplanade's line down the middle is unbroken round the bend by The Ripple, and there's none past the Angling Club", () => {
+  const off = (l, x, z) => { const L = Math.hypot(l[2] - l[0], l[3] - l[1]) || 1, t = Math.max(0, Math.min(1, ((x - l[0]) * (l[2] - l[0]) + (z - l[1]) * (l[3] - l[1])) / L / L)); return Math.hypot(l[0] + (l[2] - l[0]) * t - x, l[1] + (l[3] - l[1]) * t - z); };
+  const row = (x, z) => roads.find(q => names[q[4]] === "The Esplanade" && Array.from({ length: q[5].length / 2 - 1 }, (_, k) => q[5].slice(k * 2, k * 2 + 4).map(v => v / 10)).some(l => off(l, x, z) < .5))[5].map(v => v / 10), bend = row(114.3, -199.1), beach = row(1200, -294);
+  const down = (p, x0, x1, step) => { const out = []; for (let k = 0; k + 3 < p.length; k += 2) { const [ax, az, bx, bz] = p.slice(k, k + 4), n = Math.ceil(Math.hypot(bx - ax, bz - az) / step); for (let i = 0; i < n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (x > x0 && x < x1) out.push([x, z]); } } return out; };
+  const on = down(bend, 63, 160, .5), none = down(beach, 975, 1776, 2); assert.ok(on.length > 190 && none.length > 380); for (const [x, z] of on) assert.ok(plan.lines.some(l => off(l, x, z) < .12), `a gap at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  for (const [x, z] of none) assert.ok(![...plan.lines, ...plan.dashes].some(l => off(l, x, z) < .3), `paint down the middle at ${x.toFixed(1)}, ${z.toFixed(1)}`); assert.ok(plan.skip.filter(([x, z]) => x > 973 && z > -302 && x < 1777 && z < -240).length > 55, "the model's own are left out"); });
+test("Bayview Avenue has a bike lane's line in from each kerb between Reilly Street and the BP, and dashes over its drive", () => { const c = x => -627.1 + (x + 130.6) * 9.4 / 72.7;
+  for (const side of [-1, 1]) for (let x = -118; x < -64; x += 2) assert.ok(plan.lines.some(l => { const t = (x - Math.min(l[0], l[2])) / Math.abs(l[2] - l[0]); if (!(t >= 0 && t <= 1) || l[4] !== .16) return false; const a = l[0] < l[2] ? l : [l[2], l[3], l[0], l[1]], z = a[1] + (a[3] - a[1]) * t; return Math.abs(z - (c(x) + side * 4.25 * 1.0083)) < .06; }), `${side < 0 ? "north" : "south"} at ${x}`);
+  assert.equal(plan.lines.filter(l => l[0] >= -58.1 && l[2] < -45 && l[1] > -614 && l[1] < -613).length, 4); });

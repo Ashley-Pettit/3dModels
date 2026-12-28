@@ -7,8 +7,8 @@
 //
 // Guesses: the pavilion's back (only its high windows show), how far north its low wing goes, the backs of the huts, what's behind the nets, how high the bush is, by eye, and the start gate at the BMX track.
 // Not here: company names and phone numbers on the huts and signs, the graffiti on the shed, the clubs' badges, the maker's name on the blue wrap, and the man practising.
-import { clear, inside, line, four } from "./inverloch-kit.mjs?v=12";
-import { scrub, beside } from "./inverloch-scrub.mjs?v=1";
+import { clear, inside, line, four } from "./inverloch-kit.mjs?v=13";
+import { scrub, beside } from "./inverloch-scrub.mjs?v=2";
 
 // ---- the pavilion: `at(u, d)` is u metres along its front from the corner by the tower, and d back from it
 const PS = [733.03, -1170.67], E = [.872, -.4895], BACK = [-.4895, -.872];

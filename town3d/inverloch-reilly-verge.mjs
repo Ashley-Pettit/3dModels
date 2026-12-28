@@ -8,8 +8,8 @@
 //
 // Guesses: which plants, and how many; what the signs that face away from the photos say (the yellow one, and the two by the kerb); which posts the wires go to down the street.
 // Left out: number plates, the carnival's trucks, and what's on the blue plate under the street's name.
-import { clear, four, inside, line } from "./inverloch-kit.mjs?v=12";
-import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=1";
+import { clear, four, inside, line } from "./inverloch-kit.mjs?v=13";
+import { scrub, beside, HUES } from "./inverloch-scrub.mjs?v=2";
 
 // ---- Reilly Street's own measure: metres south down it from where it meets Bayview Avenue, and metres east of its middle
 const S = [-.12617, .99201], E = [.99201, .12617];
@@ -121,7 +121,7 @@ export function build(K, T, m) {
   const G = scrub(K, { seed: SEED }), { span, card, crest } = G;
   // the old trees: a thick bent trunk or two, and a dark, close head of leaves that hangs down at the edge
   const LEAF = [.3, .4, .23], SHADE = [.24, .32, .19], BARK = 0x51473c;
-  for (const [x, z, high, wide] of TREES) { const g = ground(x, z), a0 = span(0, 6.28), fork = [x + span(-.15, .15), g + span(.9, 1.3), z + span(-.15, .15)]; K.limb([x, g - .3, z], fork, .42, .34, BARK); K.post(x, z, .45);
+  for (const [x, z, high, wide] of TREES) { const g = ground(x, z), a0 = span(0, 6.28), fork = [x + span(-.15, .15), g + span(.9, 1.3), z + span(-.15, .15)]; K.limb([x, g - .3, z], fork, .42, .34, BARK); K.plant(x, z, .45);
     for (let i = 0; i < 3; i++) { const a = a0 + i * 2.1 + span(-.3, .3), P = (d, y) => [x + Math.cos(a) * wide * d, g + high * y, z + Math.sin(a) * wide * d], k = P(span(.14, .22), span(.26, .32)), t = P(span(.36, .5), span(.5, .6)); K.limb([fork[0] + Math.cos(a) * .12, fork[1] - .15, fork[2] + Math.sin(a) * .12], k, .23, .18, BARK, span(.92, 1.05)); K.limb(k, t, .18, .09, BARK, .95); }
     // (its head: lumps in two rings and one on top, each with leaves all round it, and more hanging down at the edge)
     for (const [n, d, y, r] of small ? [[4, .6, .5, .5], [3, .32, .74, .5]] : [[6, .64, .47, .46], [4, .36, .7, .5], [1, 0, .84, .46]]) for (let i = 0; i < n; i++) { const a = a0 + i * 6.283 / n + y * 5 + span(-.2, .2), X = x + Math.cos(a) * wide * d, Z = z + Math.sin(a) * wide * d, Y = high * y * span(.94, 1.06), q = wide * r * span(.9, 1.1); K.leaves(X, g + Y, Z, q * .8, q * .62, 0x2b3722, { rough: .2, n: 6 });
@@ -130,13 +130,13 @@ export function build(K, T, m) {
   // behind the wire along the avenue: big glossy bushes, some of them grey. [x, z, half as wide, how high, what colour]
   const TINT = { gloss: [.43, .55, .24], pale: [.42, .48, .35], tea: [.28, .37, .22], low: [.4, .54, .3], rose: [.34, .41, .29] };
   const round = (x, z, r, high, hue, k = 1) => { const a = span(0, 3), H = TINT[hue]; for (let i = 0; i < 3; i++) card([x, z], [Math.cos(a + i * 1.05), Math.sin(a + i * 1.05)], r * span(2.2, 2.6), high * span(1.05, 1.2), -.12, "bushy", H, k * span(.8, .98), 0, 0); for (let i = 0; i < 4; i++) { const t = a + .5 + i * 1.57, c = [Math.cos(t), Math.sin(t)]; card([x + c[0] * r * .55, z + c[1] * r * .55], c, r * span(1.5, 1.9), high * span(.65, .9), -.12, "bushy", H, k * span(.9, 1.1), 0, span(-.3, .3)); } };
-  const big = (x, z, r, high, hue) => { K.leaves(x, ground(x, z) + high * .4, z, r * .56, high * .33, 0x20281a, { rough: .22, n: 6 }); round(x, z, r, high * .72, hue, .98); const a = span(0, 3); for (let i = 0; i < (small ? 3 : 5); i++) { const t = a + i * 6.283 / (small ? 3 : 5), c = [Math.cos(t), Math.sin(t)]; card([x + c[0] * r * .5, z + c[1] * r * .5], c, r * span(1.4, 1.8), high * span(.5, .6), high * .42, "clump", TINT[hue], span(.88, 1.06), -r * .3); } crest(x, z, r * .8, high * .74, .8); K.post(x, z, r * .5); };
+  const big = (x, z, r, high, hue) => { K.leaves(x, ground(x, z) + high * .4, z, r * .56, high * .33, 0x20281a, { rough: .22, n: 6 }); round(x, z, r, high * .72, hue, .98); const a = span(0, 3); for (let i = 0; i < (small ? 3 : 5); i++) { const t = a + i * 6.283 / (small ? 3 : 5), c = [Math.cos(t), Math.sin(t)]; card([x + c[0] * r * .5, z + c[1] * r * .5], c, r * span(1.4, 1.8), high * span(.5, .6), high * .42, "clump", TINT[hue], span(.88, 1.06), -r * .3); } crest(x, z, r * .8, high * .74, .8); K.plant(x, z, r * .5); };
   for (const q of [[-157.3, -617.6, 1.5, 2.7, "gloss"], [-160.1, -619.4, 1.7, 3, "gloss"], [-162.9, -619.9, 1.6, 2.8, "gloss"], [-165.9, -620, 1.4, 2.6, "pale"], [-168.7, -620.2, 1.5, 2.8, "gloss"], [-172.4, -620.9, 1.6, 2.7, "pale"], [-175.8, -621.6, 1.4, 2.5, "gloss"], [-155.2, -612, 1.1, 2.8, "pale"]]) big(...q);
-  { const p = [-158.6, -613.6]; G.tree(...p, 4.4, 2, { bark: 0x6d6255, hue: "leaf", trunks: 2, n: small ? 4 : 6, r: .08, from: .3 }); K.post(...p, .16); }
+  { const p = [-158.6, -613.6]; G.tree(...p, 4.4, 2, { bark: 0x6d6255, hue: "leaf", trunks: 2, n: small ? 4 : 6, r: .08, from: .3 }); K.plant(...p, .16); }
   // rosemary along the foot of the wire in front of the hall
   for (const [t, r] of [[.05, .28], [.14, .3], [.25, .26], [.33, .28], [.43, .42], [.52, .24], [.64, .5], [.77, .42]]) { const p = mix(FENCE.front[0], FENCE.front[2], t); round(p[0] - .55, p[1] + .1, r, r * 1.75, "rose"); }
   // by the hall: tall tea-tree through the wire, low round bushes in front of it, and brown grass falling over the edge of its bed of sleepers
-  for (const q of [[-150.6, -565.5, 1.15, 3.4, "tea"], [-150.5, -563.2, 1.1, 3.1, "tea"], [-150.7, -561.1, 1, 2.7, "tea"], [-150.6, -559.3, .85, 2.2, "tea"], [-152.6, -566.5, 1, 2.7, "tea"]]) big(...q); for (const [x, z, r, high, hue] of [[-148.9, -565.9, .95, 1.2, "low"], [-149.3, -567.5, 1.1, 1.4, "low"], [-151.2, -568.2, 1, 1.35, "low"]]) { round(x, z, r, high, hue); K.post(x, z, r * .5); }
+  for (const q of [[-150.6, -565.5, 1.15, 3.4, "tea"], [-150.5, -563.2, 1.1, 3.1, "tea"], [-150.7, -561.1, 1, 2.7, "tea"], [-150.6, -559.3, .85, 2.2, "tea"], [-152.6, -566.5, 1, 2.7, "tea"]]) big(...q); for (const [x, z, r, high, hue] of [[-148.9, -565.9, .95, 1.2, "low"], [-149.3, -567.5, 1.1, 1.4, "low"], [-151.2, -568.2, 1, 1.35, "low"]]) { round(x, z, r, high, hue); K.plant(x, z, r * .5); }
   K.lay("bed", PLANTER, .05); K.edge([...PLANTER, PLANTER[0]], .09, .22, 0x7d7265); K.wallIn(PLANTER);
   for (const [x, z, r, high] of [[-147.5, -569.4, .8, 1.15], [-147.55, -570.9, .9, 1.3], [-147.5, -572.5, .8, 1.1]]) { const a = span(0, 3); for (let i = 0; i < (small ? 3 : 4); i++) card([x, z], [Math.cos(a + i * .8), Math.sin(a + i * .8)], r * 2.5, high * 1.15, 0, "tuss", [.84, .73, .62], span(.88, 1.05), 0, 0); } round(-147.6, -574.3, .7, 1.1, "low");
   // the bark they grow in, and the log that keeps the cars off it

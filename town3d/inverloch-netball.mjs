@@ -9,7 +9,7 @@
 // Estimated: the back wall's windows south of the drainpipe, the two poles on the Reilly Street side, the shelter's inside. The way through the gate is 30 cm wider than the real one.
 // Signs say what they say, in plain letters: no logos, phone numbers or web addresses. Built with the kit the rest of Rod's list is (inverloch-rods-list.mjs adds it).
 // Metres: x east, z south; u, v are the courts' own directions (u across the two courts, away from the pavilion; v along them, towards the skate park).
-import { line, four, latLon } from "./inverloch-kit.mjs?v=12";
+import { line, four, latLon } from "./inverloch-kit.mjs?v=13";
 
 const X = -182.62, Z = -481.56, A = .177, C = Math.cos(A), S = Math.sin(A);
 export const at = (u, v) => [X + C * u - S * v, Z + S * u + C * v], uv = (x, z) => [C * (x - X) + S * (z - Z), -S * (x - X) + C * (z - Z)];
@@ -157,5 +157,5 @@ export function build(K) {
     for (const u of [B.u0, B.u1 - .1]) { const s = f([u, B.v0], [u + .1, B.v0]); s.box(-.015, .115, -.1, .03, -.1, B.h0 - .02, GREEN); } { const s = f([B.u1, B.v1], [B.u0, B.v1]); s.box(.06, s.L - .06, .05, .34, 1.15, 1.19, 0x8a7c69); }
     const t = (u, v) => { const [x, z] = at(u, v); return [x, base + y(v) + .06, z]; }; K.plate([t(B.u0 - .1, B.v0 - .32), t(B.u1 + .22, B.v0 - .32), t(B.u1 + .22, B.v1 + .12), t(B.u0 - .1, B.v1 + .12)], 0x86968a, { t: .09, edge: GREEN, under: 0x8f9698, eave: alongU });
     for (const [a, b] of [[[B.u0, B.v0], [B.u0, B.v1]], [[B.u1, B.v0], [B.u1, B.v1]], [[B.u0, B.v1], [B.u1, B.v1]]]) { const Q = line(at(...a), at(...b)); K.wallIn(four(Q, 0, Q.L, -.05, .05)); }
-    K.tree(...at(-25, 26.7), 6.6, 3.5, { bark: 0x5d5147, leaf: [0x5f8146, 0x6d8f4e, 0x54753f], trunks: 3, clumps: 17, r: .2, from: .24, fat: 1.12, sprays: small ? 2 : 5 }); { const [x, z] = at(-20.6, 26.5), g = ground(x, z), [a, b] = at(-21.9, 26.9); const [c, e] = at(-21.05, 26.75); K.limb([x, g - .1, z], [c, g + 1.7, e], .16, .13, 0x9c8c78); K.limb([c, g + 1.7, e], [a, g + 3.9, b], .13, .08, 0x9c8c78); K.leaves(a, g + 4.1, b, 1.5, 1.05, 0x5f8146, { sprays: small ? 4 : 10, rough: .26 }); K.post(x, z, .2); } }
+    K.tree(...at(-25, 26.7), 6.6, 3.5, { bark: 0x5d5147, leaf: [0x5f8146, 0x6d8f4e, 0x54753f], trunks: 3, clumps: 17, r: .2, from: .24, fat: 1.12, sprays: small ? 2 : 5 }); { const [x, z] = at(-20.6, 26.5), g = ground(x, z), [a, b] = at(-21.9, 26.9); const [c, e] = at(-21.05, 26.75); K.limb([x, g - .1, z], [c, g + 1.7, e], .16, .13, 0x9c8c78); K.limb([c, g + 1.7, e], [a, g + 3.9, b], .13, .08, 0x9c8c78); K.leaves(a, g + 4.1, b, 1.5, 1.05, 0x5f8146, { sprays: small ? 4 : 10, rough: .26 }); K.plant(x, z, .2); } }
 }

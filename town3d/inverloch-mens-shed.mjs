@@ -5,9 +5,9 @@
 // to about 5 cm and what stands round it to about 30. The state's aerial photo says where it all sits. Its floor's cut into the hill, so the town's land is levelled under it (SITES in
 // tools/ground/inverloch/court_level.py). Guesses: the shed's back wall, behind its trees; which plants, and how many; the yard's heights.
 // Left out: cameras, alarms, locks and keypads; phone numbers and web addresses; the makers' and clubs' names on the bins, the dust extractor and what's stored there.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
-import { trees } from "./inverloch-trees.mjs?v=1";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
+import { trees } from "./inverloch-trees.mjs?v=2";
 
 // ---- the shed's own measure: u metres along its front from the north-east corner, to the west; v metres back from the front, to the south
 const O = [-370.58, -495.66], U = [-.99371, -.11199], V = [-.11199, .99371];
@@ -120,7 +120,7 @@ export function build(K, T, m, o = {}) {
   { const y = .05; K.pave(box4(LI, L, -.4, D + .4), base + y, 0xb3b5ae); K.floor(box4(LI, L, -.4, D + .4), base + y); const strip = (u0, u1, v0, v1, hex, h = y + .014) => K.quad(solid, X(u0, v0, h), X(u1, v0, h), X(u1, v1, h), X(u0, v1, h), rgb(hex)); strip(30.22, 30.36, -.3, D + .3, 0x45484a); if (!small) for (const v of [1.9, 4.4, 6.9, 9.4, 11.9]) strip(LI + .03, 30.2, v, v + .02, 0x7c7e7a);
     for (const v of [.1, D - .1]) for (const u of [LI + .16, L - .2]) { K.box(at(u, v), U, .27, LINT + .4 - y, .13, base + y, STEEL); K.box(at(u, v), U, .3, .3, .16, base + LINT - .22, 0xb4bbbe); K.wallIn(box4(u - .16, u + .16, v - .1, v + .1)); } for (const F of [N, S]) { const [a, b] = F === N ? [LI - .06, L + .02] : [-.02, L - LI + .06]; F.box(a, b, 0, .05, LINT - .03, LINT + .1, TRIM); }
     const legs = (u0, u1, v0, v1, h, hex) => { for (const u of [u0 + .05, u1 - .05]) for (const v of [v0 + .06, v1 - .06]) K.box(at(u, v), U, .07, h, .07, base + y, hex); }, table = (u0, u1, v0, v1, h, hex) => { K.box(at((u0 + u1) / 2, (v0 + v1) / 2), U, u1 - u0, .05, v1 - v0, base + y + h, hex); legs(u0, u1, v0, v1, h, hex); };
-    const bench = (u, v, way, hex) => { const c = q => at(u + way * q, v); for (const q of [-.2, 0, .2]) K.box(c(q), V, 1.26, .03, .17, base + y + .4, hex); for (const h of [.52, .66, .8]) K.box(c(.28 + (h - .5) * .2), V, 1.26, .1, .03, base + y + h, hex); for (const e of [-.6, .6]) { const p = at(u, v + e); K.box(p, U, .5, .4, .05, base + y, DARK); K.box(at(u + way * .3, v + e), U, .05, .85, .05, base + y, DARK); } K.wallIn(box4(u - .36, u + .36, v - .66, v + .66)); };
+    const bench = (u, v, way, hex) => { const c = q => at(u + way * q, v); for (const q of [-.2, 0, .2]) K.box(c(q), V, 1.26, .03, .17, base + y + .4, hex); for (const h of [.52, .66, .8]) K.box(c(.28 + (h - .5) * .2), V, 1.26, .1, .03, base + y + h, hex); for (const e of [-.6, .6]) { const p = at(u, v + e); K.box(p, U, .5, .4, .05, base + y, DARK); K.box(at(u + way * .3, v + e), U, .05, .85, .05, base + y, DARK); } K.thing(box4(u - .36, u + .36, v - .66, v + .66)); };
     bench(28.4, 4.55, -1, 0x363b3a); bench(28.4, 5.92, -1, 0x363b3a); table(28.06, 28.8, 8, 9.35, .68, 0x6b4a33); table(28.06, 29, 9.62, 11.5, .72, 0x7a4f31); K.box(at(28.4, 8.6), U, .5, .1, .7, base + y + .73, 0x8a623f); for (const [u, v, l] of [[28.2, 9.75, .7], [28.85, 9.8, .62], [28.25, 11.35, .75], [28.85, 11.3, .6]]) K.box(at(u, v), U, .06, l, .06, base + y + .77, 0x7a4f31); K.box(at(28.45, 12.75), U, .78, .95, 1.6, base + y + .06, 0xa4aaad); K.box(at(28.45, 12.75), U, .82, .03, 1.64, base + y + 1.01, 0x2b2e30); K.wallIn(box4(28, 29.02, 7.95, 13.6));
     bench(30.6, 11.9, 1, 0x7a5140); bench(30.6, 10.2, 1, 0x7a5140); bench(30.6, 5.2, 1, 0x6a6f6c); if (!small) { K.box(at(30.55, 8.3), U, .5, .07, .5, base + y + .4, 0x2a3b38); for (const h of [.47, .56, .65, .74]) K.box(at(30.55, 8.3), U, .52, .05, .52, base + y + h, 0x2a3b38); }
     // the wall of sleepers down its west side; the low one across its north end, with the steps up beside that and their white rail; and the two gas bottles outside at the south

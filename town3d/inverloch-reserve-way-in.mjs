@@ -6,9 +6,9 @@
 // photos. The town's roads aren't quite the real ones, so the corner's island is 2.7 m further north than in life, to sit in the middle of the town's two lanes.
 // Guesses: which plants, and how many; the booth's inside; how high the bank is where the photos don't look.
 // Left out: the football club's eagle and its prices, a phone tower's makers, the numbers painted on the road, and the street lights and power poles the town already has.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
-import { scrub, beside } from "./inverloch-scrub.mjs?v=1";
-import { trees } from "./inverloch-trees.mjs?v=1";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
+import { scrub, beside } from "./inverloch-scrub.mjs?v=2";
+import { trees } from "./inverloch-trees.mjs?v=2";
 
 // ---- the footpath's middle: north from the drive, round the corner, and along Bayview Avenue to the bus shelter. The fence runs 1.2 m inside it as far as the Lions' Den's own
 export const PATH = [[-401.35, -538.3], [-399.8, -550], [-398.4, -560], [-397.1, -570], [-395.9, -580], [-393.45, -600], [-391, -620], [-389.7, -630], [-388.65, -640], [-388.25, -644.6], [-387.1, -647.9], [-381.3, -651.6], [-370, -650.5], [-360, -649.5], [-350, -648.25], [-340, -647], [-330, -645.7], [-320, -644.35], [-300, -641.6], [-280, -638.9], [-260, -636.3], [-246, -634.95], [-229, -633.35], [-214.9, -631.2]];
@@ -146,7 +146,7 @@ export function build(K, T, m, o = {}) {
   const K2 = { ...K, ground: land }, G = scrub(K2, { seed: SEED }), { span } = G, TREE = trees(K2, G);
   const leafy = ([x, z], n, w, h, y, k, lean, a = 0) => { const q = [n[0] * Math.cos(a) - n[1] * Math.sin(a), n[0] * Math.sin(a) + n[1] * Math.cos(a)], u = [q[1], -q[0]], e = span(0, 1) < .5 ? -1 : 1, X = (s, t) => [x + u[0] * w / 2 * s * e + q[0] * lean * t, y + h * t, z + u[1] * w / 2 * s * e + q[1] * lean * t]; K.pic("snow", X(-1, 0), X(1, 0), X(1, 1), X(-1, 1), [k, k, k]); };
   // (a crown in three lumps, a big one over two lower ones, each a few rows of cut-outs like slates round a dark middle)
-  const snowy = ([x, z, h, r]) => { const g = land(x, z), a0 = span(0, 6.28), knee = [x + span(-.15, .15), g + h * .26, z + span(-.15, .15)]; K.post(x, z, .16); K.limb([x, g - .3, z], knee, .1, .075, 0x4d443a);
+  const snowy = ([x, z, h, r]) => { const g = land(x, z), a0 = span(0, 6.28), knee = [x + span(-.15, .15), g + h * .26, z + span(-.15, .15)]; K.plant(x, z, .16); K.limb([x, g - .3, z], knee, .1, .075, 0x4d443a);
     for (const [i, [off, y, w, t]] of [[.12, .65, .72, .36], [.6, .42, .64, .28], [.58, .35, .6, .25]].entries()) { const a = a0 + i * 2.3 + span(-.3, .3), cx = x + Math.cos(a) * r * off, cz = z + Math.sin(a) * r * off, cy = g + h * y * span(.95, 1.05), R = r * w * span(1.1, 1.3), up = h * t; K.limb(knee, [cx, cy, cz], .065, .03, 0x4d443a, .92); K.leaves(cx, cy - up * .08, cz, R * .56, up * .52, 0x36452c, { rough: .24, n: 5 });
       for (const [n, e, wide, tall] of i ? [[4, -.35, 1.45, 1.1], [3, .5, 1.5, 1]] : [[4, -.5, 1.4, 1], [4, .15, 1.45, 1.05], [2, 1, 1.5, .85]]) for (let j = 0; j < n - (small && i ? 1 : 0); j++) { const q = a + (j + e) * 6.283 / n + span(-.25, .25), d = [Math.cos(q), Math.sin(q)], o = R * .7 * Math.cos(e) * span(.85, 1.12), T = up * tall * span(1, 1.25); leafy([cx + d[0] * o, cz + d[1] * o], d, R * wide * span(.9, 1.15), T, cy + Math.sin(e) * up * .7 - T * .5, span(.8, 1.1), -R * (.12 + Math.max(0, e) * .3), span(-.3, .3)); } } };
   TREES.forEach(snowy); for (const q of BUSHES) G.alone(...q); for (const [x, z, r, h] of MOUNDS) { G.alone(x, z, r, h, "leaf", 1.05); if (!small) for (let i = 0; i < 2; i++) { const a = span(0, 6.28); G.card([x + Math.cos(a) * r * .5, z + Math.sin(a) * r * .5], [Math.cos(a), Math.sin(a)], .9, .35, h * .62, "top", [1, .95, .3], 1.4, 0, 0); } }
@@ -154,5 +154,5 @@ export function build(K, T, m, o = {}) {
   const put = [...TREES.map(t => [t[0], t[1], .5]), ...BUSHES, ...MOUNDS], row = (pts, in0, in1, step, miss, tall, hues) => G.walk(pts, step, (p, n) => { const d = span(in0, in1), x = p[0] + n[0] * d, z = p[1] + n[1] * d, r = span(1.1, 1.6), h = span(...tall); if (span(0, 1) < miss || !inside(BEDS[0], x, z) || put.some(q => Math.hypot(q[0] - x, q[1] - z) < (q[2] + r) * .56)) return; put.push([x, z, r]); G.alone(x, z, r, h, G.pick(hues), span(.92, 1.06)); });
   const inner = FENCE.slice(0, FENCE.findIndex(p => p[0] > -321)), back = BANK.map(b => b[1]); row(inner, 1.15, 1.6, small ? 2.5 : 2, .12, [.95, 1.65], ["salt", "hedge", "hedge", "salt", "fresh", "tea"]); row([...back].reverse(), 1.1, 1.6, small ? 4 : 3, .35, [.7, 1.3], ["tea", "salt", "fresh"]);
   // the big gum, with its long leaves hanging, and the bare-stemmed bush beside it
-  G.tree(...GUM, 8.2, 3.3, { bark: 0xa39a8b, hue: "dark", trunks: small ? 3 : 4, n: small ? 7 : 9, r: .14, from: .3 }); K.post(...GUM, .3); TREE.open([-399.4, -512.7], 3.4, { stems: [[.8, .35], [3.4, .35]], r: .06, bark: 0x6d6255, hue: "tea", head: .95, arms: 2, low: .4 });
+  G.tree(...GUM, 8.2, 3.3, { bark: 0xa39a8b, hue: "dark", trunks: small ? 3 : 4, n: small ? 7 : 9, r: .14, from: .3 }); K.plant(...GUM, .3); TREE.open([-399.4, -512.7], 3.4, { stems: [[.8, .35], [3.4, .35]], r: .06, bark: 0x6d6255, hue: "tea", head: .95, arms: 2, low: .4 });
 }
