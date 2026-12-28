@@ -13415,6 +13415,10 @@ const handle = async (m, post) => {
             const F = BS.fly; if (F?.pos) c.at = [Math.round(F.pos.x), Math.round(F.pos.y), Math.round(F.pos.z), BS.town?.walk ? "walk" : "free"]; c.q = BS.town?.pair?.pendingQuality || BS.town?.pair?.quality; } catch {}
           put(); }, 1000); put(); }
       else if (c && !c.clean) { c.s = stage; c.t = now; c[stage] = Math.round((now - c.t0) / 100) / 10; put(); } };
+    // (and once the first minute's over, when the note above has stopped: the town failing in the middle of a game was never written down, so there was no telling why (Ash, 28 December 2026: "Try to work out why the
+    // game crashed on pc"). x: what was going on)
+    f.late = (msg, x = {}) => { try { fetch(CRASH_NTFY, { method: "POST", keepalive: true, body: JSON.stringify({ k: "crash", p: BS.town?.cfg?.place || "", v: document.querySelector('meta[name="an-commit"]')?.content || "", s: "later", fail: String(msg).slice(0, 160), ...x, up: Math.round(performance.now() / 1000),
+      ...(performance.memory ? { h: Math.round(performance.memory.usedJSHeapSize / 1e6) } : {}), q: BS.town?.pair?.quality, pq: BS.town?.pair?.pendingQuality || undefined, ua: navigator.userAgent.slice(0, 160), dm: navigator.deviceMemory || 0, sw: screen.width, sh: screen.height, dpr: devicePixelRatio }) }).catch(() => {}); } catch {} };
     // (and what the town model itself said went wrong, such as the phone taking back the graphics memory, which starts the town again)
     f.fail = msg => { if (c && !c.clean) { c.fail = String(msg).slice(0, 120); c.failAt = Math.round((Date.now() - c.t0) / 100) / 10; c.t = Date.now(); put(); } };
     return f; })();
@@ -14296,6 +14300,7 @@ const handle = async (m, post) => {
         } catch { if (next === n) drop(); return false; }
         if (next !== n || !currentTown()) return false;
         // (an Auto step mid-game swaps in once no stick or key is held, so the view doesn't change under a thumb)
+        if (calm && T.tag?.active?.()) { if (next === n) drop(); return false; }  // (a game started while it was being built: the one town, then, and another go later)
         if (calm) { await waitForControls(); if (next !== n || !currentTown()) { if (next === n) drop(); return false; } }
         try { T.fitMuseumFrontage?.(n); } catch { drop(); return false; }
         const loadMs = Math.round(performance.now() - n.t0);
@@ -14361,9 +14366,14 @@ const handle = async (m, post) => {
     // whether a step to `to` can happen now, or only from the next visit: Inverloch's Low and Medium change in place; elsewhere a step builds a
     // second model beside the first, as the opening step up does, which a phone does up or down (not in Logan, where two at once has closed it)
     const stepNow = to => (graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) || (mooPhone ? inPlace(to) : !loganPhone);
+    const midGame = () => !!(T.tag?.active?.() || T.race?.active?.() || T.car?.rexInfo?.()?.live);
+    const waits = to => midGame() && !(graphics && cur?.setQualityInPlace && (to === "low" || to === "medium")) && !inPlace(to);
     const autoStep = async to => {
+      // (never a second town built beside the first in the middle of a game. A computer that had been slow for a moment had Auto go back up to High two minutes later, wherever you were: about as much again
+      // in memory, all at once, with everyone playing. It's the likeliest cause of Ash's PC dropping out of Escape Artist on 28 December 2026, 3 minutes 20 into his visit. It waits for the end of the game)
+      if (waits(to)) return;
       if (stepNow(to)) {
-        await waitForControls(); if (!currentTown() || lock || pendingQuality || next || activeQuality === to) return;
+        await waitForControls(); if (!currentTown() || lock || pendingQuality || next || activeQuality === to || waits(to)) return;
         hiBox.hidden = false; await changeQuality(to, 0, true); settledAt = performance.now();
       }
     };
@@ -19987,7 +19997,7 @@ const handle = async (m, post) => {
     jump.hidden = true; tip.textContent = "Loading the town model…"; tip.classList.remove("dim"); clearTimeout(F.tipT);
     // (nothing's said while it starts itself again, only if it has to give up: Ash, 24 December 2026, "If the 3d model crashes, don't show crash
     // toast but respawn me at last know location")
-    const fail = msg => { exCrumb.fail(msg); if (T.dead) return; if (/webgl/i.test(msg)) msg = NO_3D;
+    const fail = msg => { exCrumb.fail(msg); if (T.dead) return; if (T.on && performance.now() > 60000) exCrumb.late(msg, { game: T.tag?.active?.() ? "escape" : T.race?.active?.() ? "race" : T.car?.rexInfo?.()?.live ? "rex" : "", in: T.car?.in ? T.car.pose?.()?.k : "foot" }); T.tag?.hold?.(); if (/webgl/i.test(msg)) msg = NO_3D;
       if (!T.keep) { toast(msg, 6000); bsFlyOff(); return; }
       // This site has no weather to carry on in: the weather's own old scenes (Inverloch's clock and A'Beckett Street, Moorooka's
       // roundabout) aren't shown on their own any more (Ash, 6 December 2026: "it bugged out and went to the old weather thing I could
@@ -21118,7 +21128,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=9efb4f9e", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=13", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=14", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -23624,7 +23634,7 @@ const handle = async (m, post) => {
         T.raceLap = (i, fresh = true) => { if (cfg.place !== "moo" || T.race?.locked?.()) return false; const lap = i >= 0 ? RACE_MOO_LAPS[i] : MOO_RACE; if (!lap) return false;
           try { T.race?.dispose?.(); } catch {} T.race = townRace(T, m, F, ground, box, { ...RACE_MOO, lap, lapNo: i, fresh }); return true; };
         if ((cfg.place === "moo" || cfg.place === "inv" || cfg.place === "logan") && !OFF.has("race")) try { if (cfg.place === "moo") T.raceLap(Math.floor(Math.random() * RACE_MOO_LAPS.length)); else T.race = townRace(T, m, F, ground, box, cfg.place === "logan" ? RACE_LOGAN : RACE_INV); } catch (e) { console.warn("Town model: the race couldn't start", e); }
-        if (chaseAsset && T.peers) try { T.tag = chaseAsset.installEscapeArtist(T, m, { root: $("bsFly") || box, view: $("bsTown") || box, fly: () => BS.fly, toast, myName: playerName, word: exSay, ground, share: townShareUrl, perk: () => townPerks().car, app: !!window.EXPLORE_APP, desk: matchMedia("(hover: hover) and (pointer: fine)").matches }); } catch (e) { T.tag = null; console.warn("Inverloch: Escape Artist could not be added", e); }
+        if (chaseAsset && T.peers) try { T.tag = chaseAsset.installEscapeArtist(T, m, { root: $("bsFly") || box, view: $("bsTown") || box, fly: () => BS.fly, toast, myName: playerName, word: exSay, ground, share: townShareUrl, perk: () => townPerks().car, app: !!window.EXPLORE_APP, late: (msg, x) => exCrumb.late(msg, x), desk: matchMedia("(hover: hover) and (pointer: fine)").matches }); } catch (e) { T.tag = null; console.warn("Inverloch: Escape Artist could not be added", e); }
         // opened from a race invite (?race=1&from=Ash): to the start line, ready (once: the link's bits are taken off the address)
         try { const qs = new URLSearchParams(location.search); if (qs.has("race")) { const from = (qs.get("from") || "").replace(/[<>]/g, "").slice(0, 16); qs.delete("race"); qs.delete("from");
           history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash);
@@ -27263,6 +27273,10 @@ const handle = async (m, post) => {
     ["L.A. Auto's sign, with its wattle behind it", "The big wattle's leaves come nearly to the ground, over dry grass and litter, as in Rod's photo. It was seven green balls, and they covered the end of the sign.", -1120.9, -599.9, 0.36, 0.05],
     ["The police sign isn't behind a tree", "A big made-up one stood between the sign and the flagpoles, where Rod's photos have a thin gum. A dark conifer went from beside the builders' containers at Thompson Reserve, too.", -237, -634.2, 0.3, 0.03],
     ["A low hedge under the yacht club building's window", "On The Esplanade beside The Ripple: dark, neat and against the wall, as it is there. It was three straggly bushes out over the path.", 110.6, -197.4, 2.45, -0.1],
+    ["Escape Artist: everyone takes off for the final minute", "At 1:00 left you're all in planes on clear runways round town, with half as much push again for the first 3 seconds. Hold W (push up on a phone), then the down arrow to lift off. Every plane has a Boost now: Shift, or the button", -220.5, -651.36, 0.345, -0.08],
+    ["Escape Artist: if it crashes, you're put back in", "The game's kept as you play. If the town restarts, the tab crashes or the page reloads, you're back in the same game with the same points. And a computer no longer builds the town a second time in the middle of one, which is the likeliest cause of the crash on your PC", -220.5, -651.36, 0.345, -0.08],
+    ["Escape Artist: fences, trees and grass", "Small fences, seats, bins and bollards don't stop a car in a game now: you go straight through. Off the road you're 10% slower. Stuck? Unstick shows after a second, and does itself a second later", -220.5, -651.36, 0.345, -0.08],
+    ["Escape Artist: V to roll, and no names in the way", "V rolls on a keyboard (2 still does). Street and place names are hidden till the game's over. If you're behind on points you're quicker than before: 4% for each point, up to 40%. The bots are 2% slower", -220.5, -651.36, 0.345, -0.08],
     ["The bush track to Ayr Creek Reserve", "From Rod's photos: gravel through the bush from the roundabout on Ullathornes Road, past the old gums where it bends and along the back fences of Julia Street, with a path up from the bend in that street. It was a straight tan path over a lawn. The whole block behind it is bush now too, as it is from the air. Which bush stands where, and how high, is a guess.", -1779.4, -541.6, -1.72, -0.08],
     ["A computer opens straight on High", "On Auto it built the town on Low, showed it, then stopped for about 5 seconds while it built High. Now it remembers the level it settled on last time and opens on that, about 6 seconds sooner. The first visit in a browser still does it the old way", -160, -338, -1.13, -.06],
     ["The parking beside Rainbow Park", "From Rod's photos and the aerial: eleven bays on a slant along Ramsey Boulevard, nose to the footpath, with the coloured fence behind. The path runs right along the kerb, as it does there. It was grass. Past the last bay are two posts, a clump of tea-tree, the tall gum and the power pole, with its cable up the street.", -122.8, -215.6, 2.653, 0.03],
@@ -27354,7 +27368,7 @@ const handle = async (m, post) => {
     ["Round the back of the scout hall", "The black water tank stands on its slab with the gutter's pipe running round to it, and there are three little windows up high with hoods over them", -155.3, -563.4, 0.837, 0.1],
     ["Escape Artist: Stuart tells you how you placed", "Finish a game with someone, or with bots: as the results come up he says where you came, over the radio. In front by 12 points or more and you dominated it, by 4 or less and it was a close one. The bots are 5% slower too, and a new escape artist's double speed lasts 8 seconds, not 10", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: police boats and bumping", "Get into something on the water and the police bots come after you: their cars turn into police boats, and so does yours if you're the police. Police cars bump into each other now, and don't drive through", -220.5, -651.36, 0.345, -0.08],
-    ["Escape Artist: roll, gloat and four players", "The escape artist can barrel roll left or right (Roll, or 2): for 2 seconds nobody can catch you, and if one of the police runs into you, that's a bonus point. Every 20 seconds. On foot, from 2 minutes in, they can Gloat (or 1): stuck to the spot for 5 seconds for 5 points, but caught doing it and you lose 2. Their top speed drops 1% for every 5 seconds they stay free. Games start with four, bots making up the numbers, and you can add more. It's on the Inverloch Prime sign's fun things now too", -220.5, -651.36, 0.345, -0.08],
+    ["Escape Artist: roll, gloat and four players", "The escape artist can barrel roll left or right (Roll, or V): for 2 seconds nobody can catch you, and if one of the police runs into you, that's a bonus point. Every 20 seconds. On foot, from 2 minutes in, they can Gloat (or 1): stuck to the spot for 5 seconds for 5 points, but caught doing it and you lose 2. Their top speed drops 1% for every 5 seconds they stay free. Games start with four, bots making up the numbers, and you can add more. It's on the Inverloch Prime sign's fun things now too", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: gold, double speed and a final minute", "Only whoever's caught spins now, for 3 seconds. The new escape artist is gold for 5 seconds, when they can't be caught, and has double speed for 8. After that their top speed is 5% less than the police's. The final minute is double points, and the escape artist's put in a helicopter: the police can call in their plane", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: points, radio, spins and sky lights", "Stay the escape artist and you get a point every 5 seconds. The police hear a radio call saying where they were last seen (somewhere new each game), then answer it and go, sirens on. Stay uncaught and everyone's told: Slippery, Dominating, Unstoppable, Untouchable, Legendary. It stops as soon as nobody can beat the leader. The escape artist sees a red and blue light in the sky over each of the police. Bots are 25% quicker, or 50% when they're over 100 m behind, and a handicap takes half as much off your steering", -220.5, -651.36, 0.345, -0.08],
     ["Escape Artist: the escapee and the police", "Press Go to, top right, then Escape Artist. The police start here, in police cars, and the escape artist starts on foot a street or so away, with no points for the first 30 seconds. Catch them and your police car turns into an ordinary one. If they take off in the plane or the helicopter, Request air support (R) puts you in the police plane behind them. The escape artist has nothing pointing at the police. A bot that's left 200 m behind is brought back within 100 m", -220.5, -651.36, 0.345, -0.08],
@@ -45516,9 +45530,26 @@ const handle = async (m, post) => {
       if (r <= THIN) return;
       polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
     }
+    // While a game of Escape Artist's on, small fences and the like don't stop anything on wheels (Ash, 28 December 2026: "Make it so small fences and such I can drive
+    // through"): up to 20 cm thick however long, a seat, a bin or a table, and a bollard. Not another car, and not a thin wall of somewhere with a roof on it, which are the
+    // ones in the circles it's given ([x, z, radius], metres). On foot they stop you as ever. ease(null): back to how it was
+    let homes = null;
+    const slight = B => {
+      if (B.edges.length === 12) return B.x1-B.x0 < .36;
+      let wide = Infinity, long = 0;
+      for (const e of B.edges) {
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (const p of B.edges) { const a = p.x*e.nx + p.z*e.nz, b = p.x*e.nz - p.z*e.nx; a0 = Math.min(a0,a); a1 = Math.max(a1,a); b0 = Math.min(b0,b); b1 = Math.max(b1,b); }
+        if (a1-a0 < wide) { wide = a1-a0; long = b1-b0; }
+      }
+      return wide <= .205 || (wide <= 1.1 && long <= 2.2);
+    };
+    const easy = B => B.easy ??= !B.car && slight(B) && !homes.some(([x,z,r]) => Math.hypot((B.x0+B.x1)/2-x, (B.z0+B.z1)/2-z) < r);
+    const ease = list => { homes = list || null; };
     // For circles use signed distance to the real boundary (including concave recesses). For a
     // rectangle, test every boundary segment against both body axes and the segment normal.
-    function contact(x,z,h,hl,hw,normal,ignore) {
+    // (brush: only what's being driven through)
+    function contact(x,z,h,hl,hw,normal,ignore,brush = false) {
       if (!nearby(x,z,hl+hw)) return 0;
       const c = Math.cos(h), s = Math.sin(h), ex = hl ? Math.abs(c)*hw + Math.abs(s)*hl : hw, ez = hl ? Math.abs(s)*hw + Math.abs(c)*hl : hw;
       let deepest = 0;
@@ -45527,7 +45558,7 @@ const handle = async (m, post) => {
         const bucket = cells.get(k);
         if (!bucket) return;
         for (const B of bucket) {
-          if (B.stamp === id || B.hidden || (hl > 0 && B.walkClearance) || B === ignore || x+ex < B.x0 || x-ex > B.x1 || z+ez < B.z0 || z-ez > B.z1) continue;
+          if (B.stamp === id || B.hidden || (hl > 0 && B.walkClearance) || B === ignore || x+ex < B.x0 || x-ex > B.x1 || z+ez < B.z0 || z-ez > B.z1 || (homes && hl > 0 && easy(B) !== brush)) continue;
           B.stamp = id;
           let inside = false, distance2 = Infinity, vx = 0, vz = 0, rim = 0, rimX = 0, rimZ = 0;
           for (const e of B.edges) {
@@ -45561,6 +45592,8 @@ const handle = async (m, post) => {
       return deepest;
     }
     const depth = (x,z,h,hl,hw) => contact(x,z,h,hl,hw);
+    // whether something on wheels is going through one of those just now
+    const brushes = (x,z,h,hl,hw) => !!homes && contact(x,z,h,hl,hw,null,null,true) > 0;
     const obstacle = (x,z,h,hl,hw) => {
       const hit = {};
       return contact(x,z,h,hl,hw,hit) > 0 ? hit.shape : null;
@@ -45584,7 +45617,7 @@ const handle = async (m, post) => {
       const id = ++stamp;
       eachCell(x0,z0,x1,z1,k => {
         for (const shape of cells.get(k) || []) {
-          if (shape.stamp === id || shape.hidden || shape.walkClearance || shape.x1 < x0 || shape.x0 > x1 || shape.z1 < z0 || shape.z0 > z1) continue;
+          if (shape.stamp === id || shape.hidden || shape.walkClearance || shape.x1 < x0 || shape.x0 > x1 || shape.z1 < z0 || shape.z0 > z1 || (homes && easy(shape))) continue;
           shape.stamp = id;
           for (const e of shape.edges) {
             const ox = x-e.x, oz = z-e.z;
@@ -45706,7 +45739,7 @@ const handle = async (m, post) => {
         [-150.4249,-504.7217], [-150.2069,-505.0467], [-148.6942,-504.8529], [-148.5688,-504.4941],
         [-149.0669,-500.6058], [-149.2725,-500.2995], [-150.7703,-500.4913], [-150.9141,-500.9029],
       ]) : worldBox(x,z,h,w,l);
-      shape.hidden = hiddenCars.has(k); shape.key = k; parked.set(k,shape);
+      shape.hidden = hiddenCars.has(k); shape.key = k; shape.car = true; parked.set(k,shape);
     }
     function addCars(cars) {
       for (const {x,z,heading} of cars) { const id=[x,z]; take(id); parked.set(carKey(x,z),null); park(id,x,z,heading); }
@@ -45731,7 +45764,7 @@ const handle = async (m, post) => {
       if (prev) { removeShape(prev.shape); owned.delete(actor); }
       if (!occupied) {
         const {x,z,h,body} = actor;  // (body: half its width and half its length, for one that says: the surf club's vehicles)
-        owned.set(actor,{x,z,h,shape:worldBox(x,z,h,body ? body[0]*2 : actor.bus ? 2.54 : actor.fire ? 2.44 : actor.van ? 1.98 : actor.moto ? .84 : 1.96,body ? body[1]*2 : actor.bus ? 11.1 : actor.fire ? 7.6 : actor.van ? 5.1 : actor.moto ? 2.16 : 4.44)});
+        owned.set(actor,{x,z,h,shape:worldBox(x,z,h,body ? body[0]*2 : actor.bus ? 2.54 : actor.fire ? 2.44 : actor.van ? 1.98 : actor.moto ? .84 : 1.96,body ? body[1]*2 : actor.bus ? 11.1 : actor.fire ? 7.6 : actor.van ? 5.1 : actor.moto ? 2.16 : 4.44)}); owned.get(actor).shape.car = true;
       }
     }
     function hideCars(ids) {
@@ -45749,7 +45782,7 @@ const handle = async (m, post) => {
     // A quality swap reconstructs the renderer (including the cars in their original bays).
     const restoreCars = model => { for (const pose of moved.values()) model.driveCar?.(...pose); };
     // (remove: a shape taken away again, such as the Glade's stand-in picnic shelter once the Soundshell goes in)
-    return { remove: removeShape, polygon, box, worldBox, post, depth, obstacle, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
+    return { remove: removeShape, polygon, box, worldBox, post, depth, obstacle, ease, brushes, slide, canDrive, take, park, addCars, addTown, own, originalBay, bayFree, hideCars, restoreCars, get wholeTown() { return wholeTown; } };
   }
 
   // Native wall rings are already in model metres. Register individual masses so open
@@ -64317,8 +64350,10 @@ float anNoise(vec2 p) {
       if (!G.on || now - G.on > 1) { G.back = want; G.e = null; } else G.back += Math.max(-0.05 * dt, Math.min(0.2 * dt, want - G.back));  // (a little quicker or slower than life while it settles)
       G.on = now; const o = townGlide.read(G, now); if (G.e) { const k = Math.exp(-dt * 4); G.e = G.e.map(v => v * k); o.x += G.e[0]; o.y += G.e[1]; o.z += G.e[2]; o.h += G.e[3]; } return o; } };
   const TOWN_BROKERS = [["wss://public.cloud.shiftr.io/", "public", "public"], ["wss://broker.emqx.io:8084/mqtt", "", ""]];
-  function townRelay(base) {
-    const me = Math.random().toString(36).slice(2, 10), enc = new TextEncoder(), dec = new TextDecoder(), acts = {}, seen = new Map(), socks = [];
+  // keep: the id you had, if you were in a game of Escape Artist when the page went (tagKept): the others still have you by it
+  const tagKept = () => { try { const s = JSON.parse(sessionStorage.getItem("an3d-tag") || "null"); return s && Date.now() - s.t < 180000 && /^[a-z0-9]{6,10}$/.test(s.me) ? s : null; } catch { return null; } };
+  function townRelay(base, keep) {
+    const me = keep || Math.random().toString(36).slice(2, 10), enc = new TextEncoder(), dec = new TextDecoder(), acts = {}, seen = new Map(), socks = [];
     let onJoin = () => {}, onLeave = () => {}, dead = false;
     const str = t => { const b = enc.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
     const pkt = (type, body) => { const out = [type]; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; out.push(d); } while (n); return new Uint8Array([...out, ...body]); };
@@ -65888,7 +65923,7 @@ float anNoise(vec2 p) {
     const join = wait => { joining = setTimeout(async () => { try { if (dead) return;
         // through public message brokers, not phone to phone (Ash, 15 November 2026: "Still can't see another player": phones on
         // mobile data or behind some routers can't reach each other directly, and there was no relay for them)
-        room = townRelay("awesome-news-explore-1/town-" + place);
+        room = townRelay("awesome-news-explore-1/town-" + place, tagKept()?.me);
         const [sp, gp] = room.makeAction("pose"), [sn, gn] = room.makeAction("name"), [se, ge] = room.makeAction("emote"); sendPose = sp; sendName = sn; sendEmote = se; gp(got); gn(named); ge(emoted);
         const [sc, gc] = room.makeAction("chat"); sendChat = sc; gc(chatted);
         const [si, gi] = room.makeAction("invite"); sendInvite = si; gi(invited);  // (an invite to join someone, and the answer)
@@ -77553,7 +77588,7 @@ float anNoise(vec2 p) {
           const mb = document.createElement("b"); mb.className = "bs-upmob"; mb.textContent = `${ic} ${UP_MOB[u[0]] || u[1]}`;
           upChip.append(b, sh, mb); } }
       if (upChip.hidden === !!u) upChip.hidden = !u; };
-    const R = townPerkRide(rideSettings()), GOLD = 1 + R.gold / 100, VREV = 6.05, LIFT = R.planeLift / 3.6, CRUISE = Math.max(R.planeTop, R.planeLift * 1.4) / 3.6, JET = Math.max(R.planeBoostTop, R.planeTop) / 3.6, canBoost = P => !P.heli && (P.gold || !!R.planeBoost), touch = matchMedia("(pointer: coarse)").matches, snd = townSound(T.cfg?.place === "inv" || T.cfg?.place === "moo"); T.snd = snd;
+    const R = townPerkRide(rideSettings()), GOLD = 1 + R.gold / 100, VREV = 6.05, LIFT = R.planeLift / 3.6, CRUISE = Math.max(R.planeTop, R.planeLift * 1.4) / 3.6, JET = Math.max(R.planeBoostTop, R.planeTop) / 3.6, canBoost = P => !P.heli && (P.gold || !!R.planeBoost || !!C.tagOn || !!P.cop), touch = matchMedia("(pointer: coarse)").matches, snd = townSound(T.cfg?.place === "inv" || T.cfg?.place === "moo"); T.snd = snd;
     snd.level(R.volume / 100); if (touch) snd.prepare();
     let veh = null, car = null, last = null, off = null, camYaw = 0, idle = 0, camSet = 0, at = 0, charge = 1, spent = false, auto = null, autoMark = null, want = null;  // (auto: the car driving itself; want: the car a click on the map picked)
     // whether something fits there: points along and across it (metres from its middle) clear of buildings, and out of deep water
@@ -80460,7 +80495,9 @@ float anNoise(vec2 p) {
         const gc = car.gold, bSecs = gc ? R.goldBoostSecs : R.boostSecs, bBack = (gc ? R.goldBoostBack : R.boostBack) / (mega ? 3 : 1), sTurn = gc ? R.goldSlideTurn : R.slideTurn, sSlow = gc ? R.goldSlideSlow : R.slideSlow;
         if (boosting) { charge = Math.max(0, charge - dt / bSecs); if (!charge) spent = true; } else { charge = Math.min(1, charge + dt / bBack); if (charge >= 0.2) spent = false; }
         const MB = car.moto ? T.motoKit.KINDS[car.moto] : null;  // (a motorbike: how it goes)
-        const K = (car.gold ? GOLD : car.bus ? 0.7 : MB ? MB.go : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.fire ? 1.3 : car.striped ? 1.2 : car.own?.cop ? 1 /* (Escape Artist's: no quicker than the car it turns into) */ : (car.boat && car.U?.wet?.go) || car.U?.go || 1) * (C.spdK || 1) * (C.tagPull || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1) * (pm ? (pm.gold ? POSSUM_GO_GOLD : POSSUM_GO) : 1) * (car.ses && sesJob ? sesJob.legs[sesJob.i]?.tow || 1 : 1) /* (an SES job's tow: sesTick) */, tagV = (C.tagTop || 1) / (C.tagPull || 1), vTop = R.carTop / 3.6 * tagV, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K * tagV, SHAPE = car.bus ? BUS : car.ses || car.fire ? TRUCK : MB ? MOTO : car.pts || CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
+        // (Escape Artist: 10% slower off the road. Ash, 28 December 2026: "If not on a road on escape artist drive 10% slower". Looked at seven times a second, and it comes and goes over a third of a second)
+        if (C.tagRoad) { const n = performance.now(); if (n > (C.roadAt || 0)) { C.roadAt = n + 150; C.roadK = car.boat || car.lift > 0.5 || C.tagRoad(car.x, car.z) ? 1 : 0.9; } C.landK = (C.landK || 1) + ((C.roadK || 1) - (C.landK || 1)) * Math.min(1, dt * 6); } else C.landK = 1;
+        const K = (car.gold ? GOLD : car.bus ? 0.7 : MB ? MB.go : car.hotrod ? 1.1 : car.ses ? (car.boat ? 1.2 : 1.5) : car.fire ? 1.3 : car.striped ? 1.2 : car.own?.cop ? 1 /* (Escape Artist's: no quicker than the car it turns into) */ : (car.boat && car.U?.wet?.go) || car.U?.go || 1) * (C.spdK || 1) * (C.landK || 1) * (C.tagPull || 1) * (C.slowTil > performance.now() ? 0.55 : 1) * (C.starTil > performance.now() ? 1.8 : 1) * (C.autoTil > performance.now() && auto ? 2.4 : auto?.hoon ? AUTO_HOON_K : 1) * (C.wildTil > performance.now() ? 2.2 : 1) * (pm ? (pm.gold ? POSSUM_GO_GOLD : POSSUM_GO) : 1) * (car.ses && sesJob ? sesJob.legs[sesJob.i]?.tow || 1 : 1) /* (an SES job's tow: sesTick) */, tagV = (C.tagTop || 1) / (C.tagPull || 1), vTop = R.carTop / 3.6 * tagV, vboost = Math.max(R.carBoostTop, R.carTop) / 3.6 * K * tagV, SHAPE = car.bus ? BUS : car.ses || car.fire ? TRUCK : MB ? MOTO : car.pts || CAR;  // (spdK, slowTil: the race's car, handicap and storm cloud)
         if (C.starTil > performance.now() && Math.random() < dt * 18) fxSpray(car, true);  // a golden star: sparkling
         // a passenger's power-up: 2 km/h more, and half a boost's worth on top, for 3 seconds (Ash, 16 November 2026)
         const tk = car.teamK || 1, vteam = vTop * K + tk * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (vboost - vTop * K)), vmax = teamOn ? vteam : vTop * K;
@@ -80580,6 +80617,8 @@ float anNoise(vec2 p) {
           bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
         if (bump > 1.5) snd.thud(Math.min(1.6, 0.4 + bump / 14));
         const now = performance.now();
+        // (Escape Artist: a small fence or the like you've gone through, T.invStatic.ease. A crunch and some bits flying, once for each)
+        if (C.tagOn && Math.abs(car.v) > 2.5 && T.invStatic?.brushes?.(car.x, car.z, car.h, length, width)) { if (now > (C.brushAt || 0)) { snd.crunch?.(); fxSpray(car, false); } C.brushAt = now + 350; }
         let signal = 0;
         if (!car.bus && !car.gold && !MB) {  // (every town: Ash, 25 November 2026, "Merge the indicators into the other maps")
           const side = C.wait || car.face || car.flip || car.trick || car.v < -0.2 ? 0
@@ -80797,7 +80836,10 @@ float anNoise(vec2 p) {
         if ((gripLook -= dt) <= 0) { gripLook = 0.25; const pw = !game && P.gold && P.air && GOLD_POWERS[P.power], pp = game && P.air, sh = P.mode === "ground" || !!pw || pp, tx = pp ? "\ud83d\udca9 Poop" : pw ? `\u2728 ${pw[0]}` : "Make a nest"; if (gripBtn.hidden === sh) gripBtn.hidden = !sh; if (gripBtn.textContent !== tx) gripBtn.textContent = tx; gripBtn.classList.toggle("on", !!pw || pp); }
         const up = P.y - ground(P.x, P.z);
         o = P; D = P.air ? 4.5 + Math.min(4, P.v / 6) : 2.6; text = (game ? `\ud83d\udca9 ${game.hits}/${POOP_GOAL} \u00b7 ${Math.floor(Math.max(0, game.t) / 60)}:${String(Math.ceil(Math.max(0, game.t)) % 60).padStart(2, "0")} \u00b7 ` : "") + Math.round(Math.abs(P.v) * 3.6) + " km/h" + (up > 1.5 ? " \u00b7 " + Math.round(up) + " m up" : "");
-      } else { const P = plane, K = P.k, jet = boost && canBoost(P), top = ((jet ? JET : CRUISE) + (P.teamTil > performance.now() ? (P.teamK || 1) * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (JET - CRUISE)) : 0)) * K * (C.hcK || 1) * (C.slowTil > performance.now() ? 0.6 : 1) * (C.starTil > performance.now() ? 1.8 : 1);  // (only the golden plane has a boost; a passenger's power-up: 2 km/h and half a boost more)
+      } else { const P = plane, K = P.k, short = !P.gold && !R.planeBoost, jet = boost && canBoost(P) && (!short || (charge > 0 && !spent));
+        // (every plane has a Boost in Escape Artist: half as fast again, on the car's own charge. Ash, 28 December 2026: "planes add boost in escape artist". The golden one's is as it was)
+        if (short && canBoost(P)) { if (jet) { charge = Math.max(0, charge - dt / R.boostSecs); if (!charge) spent = true; } else { charge = Math.min(1, charge + dt / R.boostBack); if (charge >= 0.2) spent = false; } const pc = Math.round(charge * 100) + "%"; if (boostBtn.style.getPropertyValue("--charge") !== pc) boostBtn.style.setProperty("--charge", pc); }
+        const top = ((jet ? short ? CRUISE * 1.5 : JET : CRUISE) + (P.teamTil > performance.now() ? (P.teamK || 1) * (R.teamBoostExtra / 3.6 + R.teamBoostShare / 100 * (JET - CRUISE)) : 0)) * K * (C.hcK || 1) * (C.slowTil > performance.now() ? 0.6 : 1) * (C.starTil > performance.now() ? 1.8 : 1);  // (only the golden plane has a boost; a passenger's power-up: 2 km/h and half a boost more)
         if (planeGold(P) && Math.random() < dt * 17) { const sd = Math.random() < 0.5 ? -1 : 1, rl = P.roll || 0; gAdd(P.x + Math.cos(P.h) * 3.5 * sd * Math.cos(rl), P.y + 1 + 3.5 * sd * Math.sin(rl), P.z - Math.sin(P.h) * 3.5 * sd * Math.cos(rl), (Math.random() - 0.5) * 2, Math.random(), (Math.random() - 0.5) * 2, 1.1); }  // golden: glitter off the wingtips
         if (P.trick) { P.trick.t += dt; const n2 = P.trick.rolls || P.trick.turns || 1, f = Math.min(1, P.trick.t / (P.trick.len || 1.2 * n2)); P.roll = Math.PI * 2 * n2 * f * f * (3 - 2 * f); if (f >= 1) { P.trick = null; P.roll = 0; } }  // a passenger's spin: a roll right round
         // the nose: the down arrow lifts it and the up arrow lowers it, as pulling back and pushing on a plane's stick does
@@ -80862,7 +80904,8 @@ float anNoise(vec2 p) {
         } else {
         // on the ground S brakes and then backs it up, slowly, so a plane nosed into a wall can get out again (Ash, 14 November
         // 2026: "the plane needs reverse when on the ground. Sometimes ive been stuck before and unable to fly again")
-        if (thr > 0.05) P.v += (P.v < -0.2 ? 12 : (jet ? R.planeAccel * 3.8 : R.planeAccel) * K * (C.tagPull || 1) * Math.max(0, 1 - P.v / top)) * thr * dt;
+        const kick = P.kick > 0 && thr > 0.05; if (kick) P.kick -= dt;  // (Escape Artist's final minute: half as hard again for the first three seconds of its take-off, C.copRun)
+        if (thr > 0.05) P.v += (P.v < -0.2 ? 12 : (jet ? R.planeAccel * 3.8 : R.planeAccel) * K * (C.tagPull || 1) * (kick ? 1.5 : 1) * Math.max(0, 1 - P.v / top)) * thr * dt;
         else if (thr < -0.05) P.v += thr * (P.air ? 9 : P.v > 0.2 ? 16 : 3.5) * dt;
         else P.v -= P.air ? P.v * 0.02 * dt : Math.sign(P.v) * Math.min(Math.abs(P.v), 1.2 * dt);
         if (P.v > top) P.v = Math.max(top, P.v - 25 * dt); P.v = Math.max(P.air ? 16 : -6, P.v);  // in the air it keeps some way on, and glides down
@@ -80885,7 +80928,7 @@ float anNoise(vec2 p) {
           const trying = Math.abs(thr) > 0.3 || Math.abs(str) > 0.3, A = P.stuckAt;
           if (!trying || !A || Math.hypot(P.x - A.x, P.z - A.z) > 1 || Math.abs(wrap(P.h - A.h)) > 0.35) P.stuckAt = trying ? { x: P.x, z: P.z, h: P.h, t: 0 } : null;
           else A.t += dt;
-          if (P.stuckAt?.t > 1.5) { P.stuckAt = null;
+          if (P.stuckAt?.t > (C.tagOn ? 0.7 : 1.5)) { P.stuckAt = null;
             find: for (const r of [2, 3.5, 5, 7, 9.5, 12, 16]) for (let k = 0; k < 16; k++) { const a = P.h + Math.PI + k / 16 * Math.PI * 2, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r;
               // (facing somewhere it can go: clear 8 m ahead too, so it isn't straight back into the same wall)
               for (const dh of [0, 0.5, -0.5, 1.1, -1.1, 1.6, -1.6, Math.PI]) { const h = P.h + dh; if (ok(x, z, h) && ok(x + Math.sin(h) * 8, z + Math.cos(h) * 8, h)) { P.x = x; P.z = z; P.h = h; P.v = 0; break find; } } } }
@@ -82177,7 +82220,7 @@ float anNoise(vec2 p) {
       // seems to be showing too much")
       const now = performance.now(), S = walkStall;
       if (!S || now - S.last > 2000 || Math.hypot(x - S.x, z - S.z) > 1.5) { walkStall = { t: now, last: now, x, z }; return false; }
-      S.last = now; if (now - S.t < 4000) return false;
+      S.last = now; if (now - S.t < (C.tagOn ? 900 : 4000)) return false;
       return showWalkPrompt(x, z);
     };
     // (above Spuds in a T-rex fight: Spuds is the one above Boost then, and Unstick sat right over it. Ash, 27 November 2026, "Move
@@ -82188,7 +82231,14 @@ float anNoise(vec2 p) {
     // time, however it wriggled. It was forward and back both pushed in the last 8 s while staying within 6 m: too late against a wall
     // (pushing only forward never showed it), and too early in a fight or a tight turn. Ash, 27 November 2026: "Unstick often shows too
     // early or too late". Not while Drive for me is driving, or the car's flying or a boat)
-    const unTick = (now, thr, hit) => { if (thr > 0.4) un.f = now; else if (thr < -0.4) un.b = now;
+    // In a game of Escape Artist it's there after a second and a bit of getting nowhere, however you wriggle, and does itself a second after that (Ash, 28 December 2026: "I got stuck once in the
+    // game in the trees and had to wait ages for unstick")
+    const tagUnTick = (now, thr) => { const L = un.trail; if (!L.length || now - L[L.length - 1][0] > 100) { L.push([now, car.x, car.z, Math.abs(thr) > 0.4 && !auto ? 1 : 0]); while (now - L[0][0] > 1300) L.shift(); }
+      const held = F.numbTil > now, stuck = !held && now - L[0][0] > 1050 && L.reduce((n, q) => n + q[3], 0) >= L.length * 0.7 && L.every(q => Math.hypot(q[1] - car.x, q[2] - car.z) < 1.3) && !car.boat && !car.trick && !car.flip && !car.dodge && !!T.roadsAll;
+      if (stuck && !un.at) un.at = [car.x, car.z, now]; else if (un.at && (held || Math.hypot(car.x - un.at[0], car.z - un.at[1]) > 4 || now - un.at[2] > 6000)) un.at = null;
+      if (un.at && stuck && now - un.at[2] > 1000) { recover(); return; }
+      const show = !!un.at; if (unBtn.hidden === show) { unBtn.hidden = !show; if (show) { un.placed = now; unPlace(); } } };
+    const unTick = (now, thr, hit) => { if (C.tagOn) return tagUnTick(now, thr); if (thr > 0.4) un.f = now; else if (thr < -0.4) un.b = now;
       if (!un.trail.length || now - un.trail[un.trail.length - 1][0] > 100) { un.trail.push([now, car.x, car.z, Math.abs(thr) > 0.4 && !auto ? 1 : 0]); while (now - un.trail[0][0] > UN_WIN + 150) un.trail.shift(); }
       let path = 0, push = 0; for (let i = 1; i < un.trail.length; i++) { const a = un.trail[i - 1], b = un.trail[i]; path += Math.hypot(b[1] - a[1], b[2] - a[2]); push += b[3]; }
       const still = now - un.trail[0][0] > UN_WIN - 150 && push >= (un.trail.length - 1) * 0.85 && path < 2.5 && !car.boat && !car.trick && !car.flip;
@@ -82196,7 +82246,7 @@ float anNoise(vec2 p) {
       if (show && !un.at) un.at = [car.x, car.z, now]; else if (!show) un.at = null;
       if (unBtn.hidden === show) { unBtn.hidden = !show; if (show) { un.placed = now; unPlace(); } } else if (show && now - un.placed > 500) { un.placed = now; unPlace(); } };
     const recover = () => { if (C.canUnstickWalk()) { recoverWalk(); return; } if (veh !== "car" || !car || !T.roadsAll) return;
-      if (toRoad(car.x, car.z)) toast("Back on the road.", 2000); else toast("Couldn't find a clear bit of road near here.", 2500); };
+      if (toRoad(car.x, car.z, C.tagOn ? 8 : 1)) toast("Back on the road.", 2000); else toast("Couldn't find a clear bit of road near here.", 2500); };
     // the car you're in onto the road nearest cx, cz, in its lane: true if there was room (Unstick's, and a Go to jump's)
     const toRoad = (cx, cz, tries = 1) => { const roads = T.roadsAll; if (!roads) return false;
       const near = [];  // (the nearest point on each road; a jump tries the next few as well)
@@ -82385,6 +82435,17 @@ float anNoise(vec2 p) {
     C.copChop = (up = 35) => { C.copReady(); const P = copChop, q = C.pose() || { x: F.pos.x, z: F.pos.z, h: F.yaw + Math.PI }; if (!P || plane === P) return false; if (veh) leave(false); if (veh || !T.walk || T.tween) return false;
       Object.assign(P, { x: q.x, z: q.z, h: q.h, takenBy: null, goHome: false, trick: null, roll: 0, ap: null }); want = { plane: P, distance: 0 }; copQuiet = true; try { C.enter(); } finally { want = null; copQuiet = false; } if (veh !== "plane") { P.takenBy = "-"; showPlane(P); return false; }
       P.air = true; P.y = ground(q.x, q.z) + up; P.v = 15; P.vy = P.p = P.r = P.turn = 0; P.spin = 1; showPlane(P); return true; };
+    // (what's only so while there's a game on: a Boost for planes, small fences you can drive through, Unstick straight away. road(x, z): whether that's road, or null)
+    C.tagRules = (on, road = null) => { C.tagOn = !!on; C.tagRoad = on ? road : null; };
+    // the final minute: you're in your plane at the end of a clear run, x, z, facing h, on the ground, and it's yours to take off (Ash, 28 December 2026: "At 1 min spawn the players at random locations
+    // around inverloch that have clear runways and need to take off. Increase accel for 3 secs by 50% at the start so people can take off quickly"). It's the police's plane, or the escape artist's
+    // ordinary one, by who you are (copLook)
+    C.copRun = (x, z, h) => { C.copReady(); const P = copJet, held = F.numbTil; if (!P) return false; if (plane !== P) { if (veh) leave(false); if (veh || !T.walk || T.tween) return false; }
+      Object.assign(P, { x, z, h, takenBy: null, goHome: false, pow: null, powHeld: false, trick: null, roll: 0, ap: null, stuckAt: null });
+      if (plane !== P) { want = { plane: P, distance: 0 }; copQuiet = true; F.numbTil = 0; try { C.enter(); } finally { want = null; copQuiet = false; F.numbTil = held; } if (veh !== "plane" || plane !== P) { P.takenBy = "-"; showPlane(P); return false; } }
+      charge = 1; spent = false; P.air = false; P.v = P.turn = 0; P.spin = 1; P.kick = 3; const [y, p, r] = lie(P, 2, 1.2); P.y = y; P.p = p; P.r = r; camYaw = h + Math.PI; off = [0, 0.05]; idle = 0; showPlane(P); C.camReset?.(); return true; };
+    // (whether a plane has room there, facing that way: for picking the run)
+    C.planeFits = (x, z, h) => inside(x, z) && fits(PLANE, x, z, h);
     // you're the police, in a car that isn't your police car: caught in it, or you've just got into one. It's your police car instead, right there, and that one goes back where it came from: a parked one to its bay, one out of
     // the traffic to the traffic. It's swapped under you, with nothing on the page changing, so a held thumb isn't touched. (Ash, 28 December 2026: "Sometimes people's cars fail to turn back to cop cars". It was only done as you
     // were caught, and only for a parked car on dry land: not one taken out of the traffic, or afloat. And it didn't know it had a light bar, so its lights stayed on with no button to turn them off.)

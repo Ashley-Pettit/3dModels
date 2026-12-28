@@ -7830,15 +7830,15 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
   for double points - teleport the escape artist to the chopper. The police as per normal can get their aircraft."
   - *Gold:* 5 s (3 till later that night; `RULES.grace`, in `chainOf`, so every phone turns down the same catches). A glowing coat round whatever they're in on everyone's screen (`coatDraw`), and a gold edge on their own.
   - *Speed* (`speeds`, from the list of catches): twice on top and pulling away for 8 s (10 till later that night), then 5% off the top only. The other way in is `C.tagGo(top, pull)` in `townCar`, and `F.tagK` on foot. Bots have it in `go`.
-  - *Catching up:* 2% quicker for each point behind the leader, 20% at most (ours), police or escape artist, bots too. Worked out from the points as they stand, so it goes as they draw level. It's meant to be quiet: nothing in the game says so.
-  - *The final minute* (`finale`, `RULES.last`): a point then counts twice (`points`), everyone hears `radio/final.mp3`, and whoever has it is put in a helicopter of their own, 35 m up over where they were (`C.copChop`). So is anyone who catches them without flying. Bots too.
+  - *Catching up:* 2% quicker for each point behind the leader, 20% at most (ours; twice that since, below), police or escape artist, bots too. Worked out from the points as they stand, so it goes as they draw level. It's meant to be quiet: nothing in the game says so.
+  - *The final minute* (`finale`, `RULES.last`): a point then counts twice (`points`), everyone hears the radio, and whoever had it was put in a helicopter of their own, 35 m up over where they were (`C.copChop`). Since that afternoon everyone takes off in a plane (below).
 - **Later still** Ash: "I want the escape artists max speed to degrade slowly the longer they remain on the run reset once caught. Maybe 1% top speed every 5 secs. Give the escape artist a barrel roll. 2 secs of invul. Favour defender. Dodges left or right no collision occurs.
   20 sec cd. A cop hitting you gets the message, wtf he dodged us! Successfully dodging a cop gives a bonus point. On foot the escape artist should be able to gloat, replace spot for lights. Whilst gloating the escape artist cannot move for 5 seconds locked, cannot dodge, and gets
   +5 bonus points unless captured during this time. Cd 1 min. Unlocks after min 2. 2 points lost if captured while gloating. Gloating notifies the cops on radio, that guy is just gloating over there, get them. Add this into fun things in Inverloch on the sign. Default to 4 players
   bots fill space. But more could be added."
   - *Slowing down* (`RULES.fade`, in `speeds`): 1% off the top for every 5 s, from when their double speed's done, and never under 60% (ours).
   - *Rolls and gloats* go out as `roll` and `gloat`, and in the list with the catches. `story` works out from the three together what counted, so every phone agrees whichever word came first: a catch inside a roll (0.15 s before it to 0.25 s after) isn't one, and it's a point to the
-    roller, one a roll however many hit them. A phone that already took it as a catch takes it back (`undone`). In a car it's the potato hotrod's dodge (`C.tagRoll`), and everyone sees it (`C.sawRoll`). 2 and 1 on a keyboard. Bots roll too, half the times somebody comes at them, and gloat now and then. Their names are from `CREW`, by who brought them (`botName`), and the lobby and results still say "bot".
+    roller, one a roll however many hit them. A phone that already took it as a catch takes it back (`undone`). In a car it's the potato hotrod's dodge (`C.tagRoll`), and everyone sees it (`C.sawRoll`). V (2 as well) and 1 on a keyboard. Bots roll too, half the times somebody comes at them, and gloat now and then. Their names are from `CREW`, by who brought them (`botName`), and the lobby and results still say "bot".
   - *Settled* leaves room for every dodge and gloat anyone could still get, so it's called later than it was (about 3:51 for someone who's never caught).
   - *Bumping:* police cars don't drive through one another (`solids`, `hits`, and `C.tagWall` into the car's own contact code, so it's the same soft bounce as off a wall). Each phone only stops its own car, at where it sees the others. The escape artist's left out of it: touching them's a catch or a dodge.
   - *On the water* a police car's a police boat (`townRunabout(true)`, `policeboat~g`), yours and the bots'. Bots go in after someone who's out there in something, and not otherwise (`W.sea`).
@@ -7855,6 +7855,29 @@ starts, confirmed command, on route." "Rather than time I want points. Get +1 ev
 - **Sirens** are on from the start (2 on a keyboard, or Code 1, turns yours off), but held quiet till the radio's done (`snd.sirenHold`). Others' are heard within 160 m (`snd.sirenNear`).
 - **Lights in the sky:** for the escape artist, a beam 260 m tall over each of the police, red then blue, wider the further off (`haloMake`). Two see-through shapes each, made as the game starts and only moved after that.
 - **A handicap** still takes 5% a step off your speed, but half that off your steering (`RULES.handling`, `C.gripK`). The race is as it was.
+
+### Taking off, crashing and fences (28 December 2026, that afternoon)
+
+Ash: "in escape artist it occasionally crashes, if it does spawn back in game, planes add boost in escape artist. I got stuck once in the game in the trees and had to wait ages for unstick. Hide names of streets and places during escape artist. Try to work out why the game crashed on pc.
+Increase comeback mechanics so lower scores are even faster. Decrease bot speed by 2%. Look for a better hotkey for roll, that is near std gaming controls that isn't already in use. ... At 1 min spawn the players at random locations around inverloch that have clear runways and need to take off.
+Increase accel for 3 secs by 50% at the start so people can take off quickly. Make it so small fences and such I can drive through. If not on a road on escape artist drive 10% slower." (There was a line in it that stopped half way: "If a game is already in play". Not done: he was asked.)
+
+- **The final minute** (`finale`, `C.copRun`): everyone's in their plane on the ground at one of `RUNWAYS`, and takes off. `runwayFor` picks them, the same on every phone: the escape artist's, then everyone else's 350 m to a kilometre off it. Bots take off as well (`B.runway`). Three seconds of half as much
+  push again, counted while you're on the power (`P.kick`), has you up in about two seconds and 50 m. No air support while you're sat in your plane on the ground, or nobody'd need to. The radio's words changed with it (`radio/take-off.mp3`). The helicopter's still there for anyone who catches them in that minute
+  without being in something that flies.
+- **Runways** were looked for all over the real town (every tree and building in its data, the walls, the lie of the land and what's past the end), then each was looked at. Thin tree trunks haven't stopped anything since that morning (`THIN`), so **the walls alone don't say where the trees are**: go by `buildingBlockers().circles`.
+- **Boost in a plane:** half as fast again, on the car's own charge (`short`, by `canBoost`). The golden plane's is as it was.
+- **Why it dropped out on his PC.** Likely, not proven. The visit log has his PC's page going 3 minutes 20 into a visit and opening again 8 seconds later. A computer on Auto that was slow for a moment goes down a level, and two minutes later goes back up by building **a whole second town beside the first**, wherever
+  you are. Made to happen in a test browser in the middle of a game, that was about 400 MB more and freezes of 2.8, 1.7 and 4.9 s; the game itself, started twelve times over, left nothing behind. So it isn't done in the middle of a game, a race or a T-rex fight any more (`waits`, in `townModelPair`).
+  And the town failing after its first minute was never written down: now it is (`exCrumb.late`, `s: "later"` in the crash log, with whether you were in a game), and so is a tab that went by itself in the middle of one.
+- **Back in the game** (`store`, `resume`, `G.hold`): the whole game's kept for the tab once a second (`an3d-tag`). If the town starts itself again, the tab crashes or the page loads again within three minutes, you're in it again: the same id (`tagKept`), points, bots and escape artist, where you were, the police in their
+  car on the nearest road. With only bots it carries on from where it stopped. Leaving with the cross forgets it. The others are told with `back`, which undoes `out`.
+- **Small fences** (`ease`, in `src/explore/collision.mjs`): up to 20 cm thick, or no more than 1.1 by 2.2 m, or a bollard, and only for something on wheels. `HOMES` has the thin walls that belong to buildings, found by looking for a roof over them. **A new building with thin walls near where people play needs a line there.**
+  The fence stays standing: there's a crunch and some bits.
+- **Off the road** a car's 10% slower (`onTar`, `C.landK`; bots too): off anything drawn as road, which takes in driveways and car parks, and the streets on the town's map.
+- **Unstick** in a game shows after 1.1 s of getting nowhere, however you wriggle, and does itself a second later (`tagUnTick`). On foot, after 0.9 s.
+- **Behind on points:** 4% a point, 40% at most (2% and 20% before). A bot's is as it was, as he had them slowed down in the same breath.
+- **V rolls** (2 still does). Q, Z, X, C, B, R and Tab all do something already, and V's under your thumb with a finger still on A or D.
 
 ### Its bots (27 December 2026)
 
