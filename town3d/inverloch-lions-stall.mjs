@@ -23,8 +23,8 @@ export const CREW = [
   { a: -1.2, b: 2.1, face: [.05, 1], tall: 1.71, skin: 3, hair: "short", tint: WHITE, legs: 0x1f2024, arms: "table" },
   { a: -2.35, b: 3.7, face: [.55, .85], tall: 1.76, skin: 0, cap: true, tint: WHITE, legs: 0x3f5f8c, arms: "down", move: "wave" },
   { a: -3.15, b: 3.95, face: [.95, .3], tall: 1.64, skin: 1, hair: "bob", tint: WHITE, legs: 0x7f9dbd, long: true, arms: "hold" },
-  { a: 2.35, b: 3.35, face: [-.45, .9], tall: 1.7, skin: 2, cap: true, tint: SILVER, legs: 0x5c5a62, shorts: true, arms: "hold", holds: "roll" },
-  { a: 2.2, b: -1.9, face: [.2, 1], tall: 1.73, skin: 3, cap: true, tint: GREY, legs: 0x8a7f68, vest: true, arms: "down" } ];
+  { a: 1.32, b: 1.98, face: [-.15, 1], tall: 1.7, skin: 2, cap: true, tint: SILVER, legs: 0x5c5a62, shorts: true, arms: "hold", holds: "roll" },
+  { a: 3, b: -4.3, face: [-.6, .75], tall: 1.73, skin: 3, cap: true, tint: GREY, legs: 0x8a7f68, vest: true, arms: "down" } ];
 export const SOLID = [[.25, -.6, 1.98, 2.76], [.2, -2.6, .5, 1.1], [-1.28, 2.9, .64, 1.02], [.28, 2.7, 2.38, .78], ...LEGS.map(([a, b]) => [a, b, .08, .08]), ...BINS.map(([a, b]) => [a, b, .58, .66]), ...CREW.map(p => [p.a, p.b, .34, .34])];
 
 // ---- the signs, all drawn here
@@ -46,12 +46,12 @@ export const art = {
     for (let i = 0; i < 90; i++) { g.fillStyle = rnd() < .5 ? "#cfa564" : "#8f6231"; g.fillRect(w * (.53 + rnd() * .17), h * (.2 + rnd() * .55), w * .013, h * .025); } for (let i = 0; i < 6; i++) { g.fillStyle = "#6d3a22"; g.beginPath(); g.arc(w * (.77 + (i % 3) * .085), h * (.3 + (i > 2) * .4), h * .13, 0, 6.3); g.fill(); } }],
 };
 
-// ---- a person. `Q(l, y, f)`: a spot on them, metres to their left, up from the ground and ahead
+// ---- a person. `Q(l, y, f)`: a spot on them, metres to their left, up from the ground and ahead. (p.rig: only the body and the head, with a name badge: the arms and legs are pieces of their own, `figure`)
 const person = (K, p, small) => { const d = Math.hypot(...p.face), F = p.face.map(v => v / d), L = [F[1], -F[0]], k = p.tall / 1.74, w = p.wide || 1, y0 = K.ground(...at(p.a, p.b)), n = small ? 6 : 8, skin = SKIN[p.skin], shirt = p.long ? 0x1f52b8 : POLO;
   const Q = (l, y, f) => { const q = at(p.a + (L[0] * l + F[0] * f) * k, p.b + (L[1] * l + F[1] * f) * k); return [q[0], y0 + y * k, q[1]]; };
   const tube = (rings, hex, s = 1) => { const R = rings.map(([y, a, b, f = 0, l = 0]) => Array.from({ length: n }, (_, i) => { const t = (i + .5) / n * 6.2832; return Q(l + Math.sin(t) * a, y, f + Math.cos(t) * b); })); for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i < n; i++) { const e = (i + 1) % n; K.quad(K.solid, R[j][i], R[j][e], R[j + 1][e], R[j + 1][i], K.rgb(typeof hex === "function" ? hex(j) : hex, s)); } };
   // legs, and what's on their feet
-  for (const e of [-1, 1]) { const hip = Q(.085 * e, .9, 0), knee = Q(.1 * e, .5, .02), foot = Q(.105 * e, .1, -.01), r = [.088, .066, .056].map(v => v * k * (p.shorts ? 1.05 : 1)); if (p.shorts) { K.limb(hip, Q(.103 * e, .47, .02), r[0], .092 * k, p.legs); K.limb(knee, foot, .05 * k, .036 * k, skin); K.limb(Q(.105 * e, .19, -.01), Q(.105 * e, .07, -.01), .041 * k, .04 * k, 0xe9e8e4); } else { K.limb(hip, knee, r[0], r[1], p.legs); K.limb(knee, Q(.105 * e, .06, -.01), r[1], r[2], p.legs, .94); }
+  if (!p.rig) for (const e of [-1, 1]) { const hip = Q(.085 * e, .9, 0), knee = Q(.1 * e, .5, .02), foot = Q(.105 * e, .1, -.01), r = [.088, .066, .056].map(v => v * k * (p.shorts ? 1.05 : 1)); if (p.shorts) { K.limb(hip, Q(.103 * e, .47, .02), r[0], .092 * k, p.legs); K.limb(knee, foot, .05 * k, .036 * k, skin); K.limb(Q(.105 * e, .19, -.01), Q(.105 * e, .07, -.01), .041 * k, .04 * k, 0xe9e8e4); } else { K.limb(hip, knee, r[0], r[1], p.legs); K.limb(knee, Q(.105 * e, .06, -.01), r[1], r[2], p.legs, .94); }
     const s = Q(.105 * e, 0, .045); K.box([s[0], s[2]], (() => { const q = at(p.a + F[0], p.b + F[1]), o = at(p.a, p.b); return [q[0] - o[0], q[1] - o[1]]; })(), .27 * k, .085 * k, .092 * k, y0, p.long ? 0xcfc3b4 : 0x2a2626); }
   // the shirt, hanging out; the vest over it; neck and head
   tube([[.8, .176 * w, .13 * w, .004], [.97, .172 * w, .128 * w, .008], [1.14, .176 * w, .132 * w, .012], [1.3, .186, .124, .004], [1.4, .172, .1], [1.455, .07, .062]], shirt); tube([[.8, .12, .09], [.801, .176 * w, .13 * w, .004]], shirt, .6);
@@ -69,7 +69,8 @@ const person = (K, p, small) => { const d = Math.hypot(...p.face), F = p.face.ma
   // arms: `side` 1 is the left. A moving one is a piece of its own (see `limbs`)
   const arm = (side, E, H) => { const A = [.186 * side, 1.385, 0], s = A.map((v, i) => v + (E[i] - v) * .62); K.limb(Q(...A), Q(...s), .062 * k, .06 * k, shirt); if (p.long) { K.limb(Q(...s), Q(...E), .058 * k, .048 * k, shirt); K.limb(Q(...E), Q(...H), .048 * k, .04 * k, shirt, .96); } else { K.limb(Q(...s), Q(...E), .043 * k, .037 * k, skin); K.limb(Q(...E), Q(...H), .038 * k, .027 * k, skin); } const u = H.map((v, i) => v - E[i]), l = Math.hypot(...u); K.limb(Q(...H), Q(...H.map((v, i) => v + u[i] / l * .1)), .034 * k, .024 * k, skin, 1.02); };
   const POSE = { down: [[.235, 1.12, -.02], [.24, .88, .05]], table: [[.25, 1.13, .1], [.19, .93, .27]], grill: [[.24, 1.14, .06], [.2, .97, .26]], hold: [[.235, 1.13, .02], [.085, 1.1, .25]] }[p.arms];
-  for (const side of [1, -1]) if (!(p.move && side < 0)) arm(side, ...POSE.map(([l, y, f]) => [l * side, y, f]));
+  if (p.badge) K.pic(p.badge, Q(-.03, 1.268, .1405), Q(-.125, 1.268, .1335), Q(-.125, 1.302, .1285), Q(-.03, 1.302, .1355), 1);
+  if (!p.rig) for (const side of [1, -1]) if (!(p.move && side < 0)) arm(side, ...POSE.map(([l, y, f]) => [l * side, y, f]));
   if (p.holds === "roll") { K.limb(Q(-.09, 1.13, .3), Q(.09, 1.13, .3), .035, .035, 0xe6c493); K.limb(Q(-.11, 1.15, .3), Q(.11, 1.15, .3), .016, .016, 0x9c5530); } else if (p.arms === "hold") { const c = Q(0, 1.07, .33); K.box([c[0], c[2]], (() => { const q = at(p.a + L[0], p.b + L[1]), o = at(p.a, p.b); return [q[0] - o[0], q[1] - o[1]]; })(), .16, .05, .11, c[1], 0xe9e4da); }
   return { shoulder: Q(-.186, 1.385, 0), L, F, k, skin, shirt }; };
 
@@ -128,9 +129,20 @@ const matrix = (who, [ax, ay, az]) => { const { shoulder: O, L, F } = who, X = [
   // (round z, then x, then y)
   const R = [[cy * cz + sy * sx * sz, cx * sz, -sy * cz + cy * sx * sz], [-cy * sz + sy * sx * cz, cx * cz, sy * sz + cy * sx * cz], [sy * cx, -sx, cy * cx]]; return [...R.flatMap(([x, y, z]) => [X[0] * x + Z[0] * z, y, X[1] * x + Z[1] * z, 0]), ...O, 1]; };
 
+const kitchen = (THREE, groundAt, small, grid = { polygon() {}, post() {} }) => (more, f) => { let out = []; const kit = placesKit(THREE, {}, { groundAt: more.at || groundAt, addParts: p => (out = p) }, { grid, small, art: more.art }), r = f(kit.place(4311, "lions")); kit.finish(); return [out, r]; };
+// one of them to walk about (inverloch-ian.mjs): the same figure in pieces, each about its own joint, y up and z the way it faces. `body` stands on the ground at 0, 0; the rest hang down from their joints. LIMB: how long they are, for
+// someone 1.74 m tall. badge: a picture for their name badge
+export const LIMB = { hip: [.085, .9], thigh: .4, shin: .4, ankle: .1, shoulder: [.186, 1.385], upper: .27, fore: .25 };
+export function figure(THREE, p, { small = false, badge } = {}) { const made = kitchen(THREE, () => 0, small), k = p.tall / 1.74, q = (...v) => v.map(n => n * k), one = f => made({}, f)[0][0], skin = SKIN[p.skin], [body] = made({ art: { "lions.shirt": art.shirt, "lions.emblem": art.emblem, "lions.badge": badge } }, K => person(K, { ...p, a: 0, b: 0, face: [0, 1], rig: true, badge: "badge" }, small));
+  // (it's drawn in the marquee's own metres, so it's brought back to the middle and turned to face along z)
+  for (const part of body) { const v = part.positions; for (let i = 0; i < v.length; i += 3) { const x = v[i] - AT[0], z = v[i + 2] - AT[1]; v[i] = C * x + S * z; v[i + 2] = C * z - S * x; } }
+  return { k, body, thigh: one(K => K.limb(q(0, .02, 0), q(0, -LIMB.thigh, 0), .088 * k, .067 * k, p.legs)), shin: one(K => K.limb(q(0, .03, 0), q(0, -LIMB.shin + .02, 0), .068 * k, .056 * k, p.legs, .94)),
+    foot: one(K => { K.box([0, .045 * k], [0, 1], .27 * k, .085 * k, .092 * k, -LIMB.ankle * k, 0x2a2626); K.limb(q(0, .05, 0), q(0, -.05, 0), .045 * k, .045 * k, 0x2a2626); }),
+    upper: one(K => { K.limb(q(0, .02, 0), q(0, -.17, 0), .063 * k, .06 * k, POLO); K.limb(q(0, -.15, 0), q(0, -LIMB.upper, 0), .043 * k, .037 * k, skin); }), fore: one(K => { K.limb(q(0, .012, 0), q(0, -LIMB.fore, 0), .038 * k, .027 * k, skin); K.limb(q(0, -LIMB.fore + .01, 0), q(0, -LIMB.fore - .1, .008), .034 * k, .024 * k, skin, 1.02); }) }; }
+
 // everything the market adds for it: `parts` stand still, `arms` move. `frame(t, hello)` says where the arms go
 export function lionsStall(THREE, groundAt, { small = false } = {}) {
-  const grid = { polygon() {}, post() {} }, made = (more, f) => { let out = []; const kit = placesKit(THREE, {}, { groundAt: more.at || groundAt, addParts: p => (out = p) }, { grid, small, art: more.art }), r = f(kit.place(4311, "lions")); kit.finish(); return [out, r]; };
+  const made = kitchen(THREE, groundAt, small);
   const [parts, crew] = made({ art: Object.fromEntries(Object.entries(art).map(([k, a]) => ["lions." + k, a])) }, K => build(K, { small })), arms = MOVES.flatMap(i => { const [q] = made({ at: () => 0 }, K => limbs(K, CREW[i], crew[i])); return q.slice(0, 1); });
   const frame = (t, hello = 0) => MOVES.map(i => matrix(crew[i], turn(CREW[i].move, t, hello))); frame(0).forEach((m, i) => { arms[i].matrix = m; });
   return { parts, arms, frame }; }

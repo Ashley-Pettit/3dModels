@@ -8776,7 +8776,7 @@ goes up and comes down with the other 64 when the Market Day button's pressed (`
   30 times a second and only within 60 m. Nothing listens or fetches.
 - **They're nobody in particular.** The photos are of real volunteers and the site's public, so they aren't copies: the club's blue shirts, caps, a hoodie and a hi-vis vest, mixed up, with no faces or names. The badge is a plain one with the club's name.
 
-**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor, the fruit stall and the truck next door, and the walking frame.
+**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor and the walking frame. (The fruit stall and the truck next door went in the next day: "the fruit, coffee and bread stalls beside the Lions'".)
 
 ## Inverloch Prime goes by its own name and address (27 December 2026)
 
@@ -9248,7 +9248,7 @@ Rod walked the street on 14 December and took one photo square on to each shop, 
   They stand where the map has them, as the street in front does. Each is its own length but three, to meet what's beside it: 3A is a seventh longer, the pie shop a twelfth shorter and the dentist's a sixteenth shorter.
 - **A front's own measure** is `F`: `u` along it from its left end as you face it, `o` out from it to the street, and heights over the sea. `A3`, `PIE`, `AGENT`, `BENNY`, `ROW` (11 to 19) and `WEST` (23 to 27) are the lines.
 - **What came out.** The town centre's own shops here (`OLD`, four of `INV_TOWN`'s buildings), and what it stood on the footpath under its verandahs (`front`, `drops`): the app asks `globalThis.anSouth`. `invABeckettWest` is only for when this can't load. What it lays flat stays, and so
-  do the lamps, the garden beds, the arcade, and Alex Scott and Staff's red fascia, posts and roof sign.
+  do the lamps, the garden beds, the arcade, and Alex Scott and Staff's red fascia, posts and roof sign (the roof and red boards went by mistake: "Alex Scott and Staff's verandah", below).
 - **Signs.** One that's the colour of the board it's on is painted 2 px past its edges (`box(hex, -2, -2, w + 4, h + 4)`), or a thin line shows round it. In capitals, a sign's size is about 1.3 times the picture's height to fill it.
 - **Shop cards:** each front in `inverloch-shops.mjs` is where that shop's window is now. The row's were out by up to 5 m.
 - **People** walk past the pie shop's table, not through it (`tools/walkers/own_paths.py`).
@@ -9599,6 +9599,28 @@ round the corner, and so does the aerial.
 
 Tests: the last two in `tools/test-inverloch-abeckett-top.mjs`.
 
+## Inverloch: the fruit, coffee and bread stalls beside the Lions' (28 December 2026)
+
+`town3d/inverloch-market-stalls.mjs`. Rod's ten photos of the Lions' stall (27 December 2026, "Create a market model") have three more stalls in them, and they go up with the rest on market day, on sites 1 to 3 and 44, in place of the
+made-up ones there. Nobody was on site 2: the coffee van was parked across it. So 64 stalls go up, not 65.
+
+- **Where they are.** Nine of the photos were solved together from the Lions' marquee, which was already in its place: each camera, the four other marquees and the truck. The stalls come out within about 30 cm of where the photos have them,
+  the coffee van within half a metre. The long blue marquee is 40 cm shorter than in life and the truck is 15 cm further west, so they're clear of the made-up stall on site 45.
+- **Fruit:** two blue marquees, tables under black cloths, a stack of apricots, a heap of oranges, garlic in nets and in a basket, greens, crates, and a white truck behind with its side door open on the stall.
+- **Coffee:** a maroon marquee, a counter with palings across it, the menu and four small blackboards, two cool boxes, a table of cups to keep, and a white van backed up to it with its tail up and its side door slid back.
+- **Bread:** a white marquee, a banner, crates of loaves on two tables.
+- **Its own kit,** made when the market goes up and let go of when it's packed away, as the Lions' is: about 7,800 triangles (5,500 on a phone) and one picture, 25 to 50 ms here. If they can't be made, the made-up stalls go up on those
+  sites instead (`show` in `glade-market.mjs`).
+- **You can walk in under them.** What stops you is each table, leg, truck and van (`SOLID`). One test floods the lawn from the path and fails if there's a spot you couldn't walk out of. Two of the Lions' volunteers moved for that and for
+  the fruit stall's corner post, and Ian's lap goes by with more than a metre to spare.
+- **Faces look outwards** (`put`). A flat piece that faces in is streaked by its own shadow: the truck's cab was, until they were turned round.
+- **No names:** the stallholders', the marquees' and the truck's makers', and the prices, are left off. Nobody in the photos is here.
+
+**Guesses:** the far ends of the tables, what's inside the truck and the van, and the words on the blackboards. **Left out:** the bread stall's van (the bank's steeper there in the town than in the photo, so it would lean), and the food
+trailer across the path, which only shows its corner.
+
+Tests: `tools/test-inverloch-market-stalls.mjs`.
+
 ## Inverloch: across the road from Mitre 10 (28 December 2026)
 
 `town3d/inverloch-mitre-verge.mjs`, from photos 6 to 9 of the 35 Rod took round Mitre 10 on 26 December 2026. The grass there had one made-up tree on it, and the highway's far side had a row of round ones.
@@ -9681,6 +9703,22 @@ Rod: "Suggest some features such as Market, Carnival & Christmas tree can be ena
   `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
   switch these off before taking any code out.**
 
+## Inverloch: Alex Scott and Staff's verandah, under their roof sign (28 December 2026)
+
+Ash, with a picture from the footpath of the V sign up in the sky on three legs, and nothing under them: "Connect this properly based on the structure being updated".
+
+- **Why.** The south side's new shops leave out what the town centre stood there, and the agency's verandah was meant to stay. But `townModelBlock` takes everything that touches as one shape, and leaves all of it out when its
+  middle is among the new shops. The old verandahs shared their corners, so the agency's roof and red boards went with the pie shop's. The pictures on the boards, the posts and the sign are pieces of their own, so they stayed, in the air.
+- **What it is now.** In `app.html` (`awningBays`) the agency's roof and boards, over the arcade's way in as well, touch neither neighbour: 3 cm clear of the pie shop's, 15 of Benny's, and the boards 2 cm longer than the roof, so their ends
+  aren't in one plane. A post holds the end by Benny's, which used to rest on Benny's own. `inverloch-beckett-south.mjs` lays iron over that roof and a lining under it, as the shops beside it have (facing down, the old sheet took the light off the grass
+  and was nearly black). The sheet follows the land, which bends here, so the iron and the lining are 2 and 4 cm off it to clear it on Medium and Low as well. The sign's legs come down onto a plate each and run up the back of its boards, where they caught only the bottom 5 cm.
+- **Keeping something of the town centre's beside something that goes?** Leave a gap between them, a centimetre at least, and look at it from underneath.
+- **On Ultra** the old verandahs' beams, rafters, window frames and glass were still drawn, over both sides of the street (`detail-abeckett-ultra-v1.json`, which the model reads by itself): bare frames in front of Benny's, and out over the road
+  past TerryWhite's lace. All fourteen fronts it had have their own verandahs and windows now, so its list is empty. The beta reads the same file, so its old fronts on Ultra are as plain as they are on High.
+- About 180 triangles, no more draws, listeners, timers or fetches, and it's all built behind the loading screen. Tests: two in `tools/test-inverloch-beckett-south.mjs`, off the app's own code: neither the roof nor the boards touch what goes, and there's iron under each leg.
+
+**Guesses:** the post by Benny's, and what the lining's made of.
+
 ## Claim this as my house, in Layers (28 December 2026)
 
 Ash: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house", then that the card should say why a house doesn't look like the real one, "that building houses takes time and effort, and if they'd like, they
@@ -9722,3 +9760,14 @@ Ash: "Park the bus at the bus stop near envo centre. Make it a vline bus".
 - The GPS's coach stop is on the footpath, where you wait, rather than where the coach stands.
 - **Guessed:** INVERLOCH as where it's going, and the two hatches in the roof. No interior: the glass is black, as the bus's was.
 - Tests: `tools/test-inverloch-foreshore.mjs` (it's at the stop, off the kerb, clear of the lane) and `tools/test-inverloch-no-flicker.mjs`.
+
+## Inverloch: Ian, of the Lions, on market day (28 December 2026)
+
+Ash: "at the market stall, put the people who are most active at the front of the barbecue", then "Ian from lions is keen" and "Make Ian walk around the market in his lions gear" (`inverloch-ian.mjs`, put up by `glade-market.mjs` with the stalls).
+
+- **The one volunteer with a name, because he said yes**, through Ash. His first name and the club's, and nothing else. He isn't a likeness: the same plain figure as the other eight, who are still nobody in particular, in the club's blue shirt and cap, with a name badge.
+  Anybody else goes in the same way: once they've said yes themselves.
+- **His lap** is 125 m and two and a half minutes: 18 s at the front of the barbecue, looking out at the path, along the front of stalls 45 to 56 with a word at 48, round the end, back up the aisle with a word at 13, and round by the bins. It clears every stall by 1.4 m and the Lions' own
+  things by 48 cm (`WAYS`, `STOPS`). It's worked out from the clock, so everyone sees him in the same spot. He waves when you're within 8.5 m. He isn't solid: you can walk through him.
+- **Eleven pieces that bend** (`figure` in `inverloch-lions-stall.mjs`, `pose`): each foot that's down stays put while he goes over it. 12 things to draw, only while the market's up and you're within 75 m, 30 times a second.
+- `node --test tools/test-inverloch-ian.mjs`
