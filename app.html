@@ -13456,7 +13456,7 @@ const handle = async (m, post) => {
   // before that day's memory changes, f818b41's town3d/logan/logan-model.js, kept as logan-model-old.js. Take out once it's settled)
   const LG_OLD = /[?&]lgold(=|&|$)/.test(location.search);
   const TOWNS = {
-    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=9ba0a462", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
+    inv: { lib: "InverlochModel", src: TOWN3D + "inverloch-model-v78-13cee243.js?v=63", assets: TOWN3D, place: "inv", pre: ["town.json?v=10c70a59", "height.png?v=d33811ef", "ground.webp?v=5ffc42fb"], ground2k: "ground-2k.webp?v=945c3f48",
       // the ground past the RACV resort, The Caves and Eagles Nest, to Shack Bay (Ash, 23 December 2026: "it should cover a bit past eagles
       // nest, rscv, and the caves and a little bit past it"): its own lists and pictures, joined to the town's as they load (tools/inverloch/wider)
       wider: { height: "wider/height.png?v=e80a72e6", town: "wider/town.json?v=33df19a7", west: "wider/west.webp?v=12de5da9", west2k: "wider/west-2k.webp?v=e47272cc", south: "wider/south.webp?v=aeed4b89" }, up: () => !!BS.W?.invSpot,
@@ -21019,7 +21019,7 @@ const handle = async (m, post) => {
     const pymble = inv ? import(new URL("pymble-picnic.mjs", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: Pymble picnic shelter could not be loaded", error); return null; }) : null;
     // the boat ramp and the car parks (Ash, 22 December 2026: "Fix up the boat ramp", "fix car parks"): waited for, as the model's own lanes there are cut out first
-    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=34", new URL(cfg.assets, document.baseURI)))
+    const streetsDetail = inv ? import(new URL("inverloch-streets.mjs?v=35", new URL(cfg.assets, document.baseURI)))
       .catch(error => { console.warn("Inverloch: the boat ramp and car parks could not be loaded", error); return null; }) : null;
     // what joins up the pieces the app adds, so there are fewer to draw (Ash, 22 December 2026: less lag in the main street). Without it they're drawn one by one, as before
     const joining = inv ? import(new URL("join-parts.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;
@@ -21045,10 +21045,10 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-town-sound.mjs?v=1", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;  // (and the trains, the workshops, the crossings and the birds: Ash, 27 December 2026)
     // kerbs, rounded corners and the grass up to them, through the rest of town (Ash, 22 December 2026, number 5 on the ideas list): what lays them, and
     // where they go, worked out beforehand by tools/inverloch/kerbs.py
-    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=5d6c9f6e", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const kerbing = inv ? Promise.all([import(new URL("inverloch-kerbs.mjs?v=9", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-kerbs-plan.json?v=9d0bf98a", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the kerbs could not be loaded", error); return null; }) : null;
     // the driveways where they cross the footpaths, laid on top, worked out by tools/ground/inverloch/straight_drives.py
-    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=d7b83253", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
+    const driving = inv ? Promise.all([import(new URL("inverloch-driveways.mjs?v=8", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-driveways.json?v=80566dc1", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the plan: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the driveways over the footpaths could not be loaded", error); return null; }) : null;
     const duning = inv ? import(new URL("inverloch-surf-beach.mjs?v=2", new URL(cfg.assets, document.baseURI))).catch(() => null) : null;  // (the rebuilt dune's grass and fence)
     // the wreck of the Amazon, between the tide marks off the surf beach (Ash, 27 December 2026: "Research the sunken ship near Inverloch surf beach. Add it. Add an info button"). Her info button is with the landmarks
@@ -21092,7 +21092,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=19", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=8", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=99", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=100", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21157,7 +21157,7 @@ const handle = async (m, post) => {
       if (houseAsset) clearLatLon.push(...houseAsset.clearings);
       if (streetsAsset) { clearPolygons.push(...streetsAsset.clearings); const strays = [[-170.9, -236], [-242.1, -229.3], [-99.1, -253.8], [-15.9, -282.7], [-75.5, -346], [-81.3, -346.7], [-86.9, -348], [-92.6, -348.5]];  /* (eight of the model's people who stood on asphalt now the footpaths have moved, four of them in A'Beckett Street's bays) */
         globalThis.anNoPeople = (x, z) => strays.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6) || streetsAsset.noPeople?.(x, z); const bare = Object.values(rodAsset?.PLACES || {}).flatMap(p => p.noDash || []); globalThis.anNoDash = (x, z) => !!streetsAsset.noDash?.(x, z) || bare.some(f => f(x, z)); globalThis.anOwnIslands = streetsAsset.ownIslands; }  // (the model asks as it places its people, and as it paints its centre lines)
-      if (crossAsset) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || crossAsset.ownIslands(x, z); }  // (the hotel junction's, which it draws itself)  // (the model asks as it places its people, and as it paints its centre lines)
+      for (const own of [crossAsset, rodAsset]) if (own?.ownIslands) { const was = globalThis.anOwnIslands; globalThis.anOwnIslands = (x, z) => !!was?.(x, z) || own.ownIslands(x, z); }  // (the hotel junction's, which it draws itself, and the roundabouts on Rod's list)  // (the model asks as it places its people, and as it paints its centre lines)
       for (const own of [racvAsset, campAsset]) if (own) clearLatLon.push(...own.pins);
       for (const own of [roomsAsset, denAsset, yachtAsset, willAsset, topAsset, skateAsset, lookAsset, racvAsset, campAsset, estateAsset, postAsset, rodAsset]) if (own) { const was = window.anGoneKeepColours, folk = globalThis.anNoPeople; window.anGoneKeepColours = (x, z) => !!was?.(x, z) || own.gone(x, z); globalThis.anNoPeople = (x, z) => !!folk?.(x, z) || own.noPeople(x, z); clearPolygons.push(...own.clearings); }
       if (inv) clearLatLon.push({ lat: -38.634216429, lon: 145.710065348, r: 0.16 }); // 8 The Mews: seeded trunk 37964 inside the walls.
@@ -21235,7 +21235,7 @@ const handle = async (m, post) => {
         ground: cfg.assets + (window.anSmallGround ? cfg.ground2k : cfg.pre[2]), ...(cfg.wider ? { wider: cfg.assets + cfg.wider.town, widerHeight: cfg.assets + cfg.wider.height, wings: [window.anSmallGround ? cfg.wider.west2k : cfg.wider.west, cfg.wider.south].map(f => cfg.assets + f) } : {}), detail: cfg.assets + "detail.json?v=6f6b37e7",
         // the designed ground round the town centre (Ash, 9 December 2026: "Up close I prefer the look of the terrain in moorooka", then
         // "Do 2 not in the town centre but the areas just around it"): tools/ground/inverloch/inv_ground.py
-        surface: cfg.assets + "inverloch-surface/index.json?v=e00fc1f0" }
+        surface: cfg.assets + "inverloch-surface/index.json?v=2e9c4121" }
         // Moorooka's map, heights and ground picture with their versions too, so a phone never puts a new model with an old map (tools/moorooka/versions.py)
         : cfg.place === "moo" ? { base: cfg.assets, town: cfg.assets + cfg.pre[0], height: cfg.assets + cfg.pre[1], ground: cfg.assets + (window.anSmallGround ? cfg.ground1k : cfg.pre[2]) } : cfg.assets;
       if (inv) clearLatLon.push({ lat: -38.63251836, lon: 145.70661418, r: 0.16 }); // 11 Headland Way: superseded house slot 1666.
@@ -21692,7 +21692,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) try { invBassHighway(m, BS.B.THREE); } catch (e) { console.warn("Could not draw the Bass Highway approach", e); }
         if (inv && m.addParts) try { invRoundabout259(m, BS.B.THREE); } catch (e) { console.warn("Could not tidy the roundabout at (259, -1330)", e); }
         if (inv && m.addParts) try { invRoadPaint(T, m, cfg, streetsAsset); } catch (e) { console.warn("Inverloch: the road lines couldn't be started", e); }
-        if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m), INV_OWN_SIGNS); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
+        if (inv && m.addParts && m.roundabouts) try { townRoundabouts(T, m, invRings(m).filter(([x, z]) => !rodAsset?.ownIslands?.(x, z)), INV_OWN_SIGNS); } catch (e) { console.warn("Town model: Inverloch's roundabouts couldn't be drawn", e); }
         if (inv && m.addParts) invGlendaleCourt8To12(T, m, BS.B.THREE);
         if (inv && m.addParts) invGlendaleCourt22(T, m, BS.B.THREE);
         if (inv && m.addParts) invBeachcomberDrive32(T, m, BS.B.THREE);
@@ -27253,6 +27253,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["The new video on the green sign", "Tap the green sign, then Watch the video. It's the new one from 28 December: two minutes, filmed in the town as it is now, with longer shots, bigger labels, and Emma and Stuart telling it.", -97.6, -353.2, -0.074, 0.02],
+    ["The roundabout on Ullathornes Road", "From Rod's photos: the brick ring with its garden, the arrow boards and Headland Way's name on a pole, concrete islands you can wait on, and the long ones down the middle of Headland Way. Cars keep to a lane each side of them now. Across the road it's bush, with the row of bollards and a gravel drive through it, where the town had nine made-up houses. Which bush stands where is a guess.", -1886.5, -583.6, -2.42, -0.05],
     ["The brown-brick townhouses across The Esplanade", "Four along the street behind their paling fence, with the balconies, the brown tiles and the brick end walls standing up past the roofs, from Rod's photos off The Glade's lawn. Behind them, off the aerial, are five more, a pool and a carport. It was one navy box.", 46, -222.2, 0, 0.08],
     ["The Soundshell, as it really is", "From Rod's photos: a sheet of curved iron like a sail, leaning out over the lawn on white arches and open down both sides, with the stage under it, the charcoal room at the back, the ramp with its steel rails, and the green mat. It was a closed half barrel. Walk up the ramp and stand on the stage.", 33.1, -188.8, 2.096, 0.05],
     ["The Glade's old trees and tables", "The sawn-off trunk with one live limb, two trees with four posts round them, one in a cage, the saplings on their stakes, and the two brown tables on the path. There were two made-up trees and a table. Look round from here.", -13.2, -215.3, -2.517, 0.02],
@@ -69723,7 +69724,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=011d7961").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=feed098f").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }

@@ -25,7 +25,7 @@ test("the lines are short strokes on the road, clear of the islands", () => {
 
 test("the model leaves its own islands out there, and only there", () => {
   assert.ok(model.includes("/*anOwnGardens1*/"), "run tools/lidar/model_lidar.py"); const kerbs = [...model.matchAll(/\{planted:![01],kerb:\[(-?[\d.]+),(-?[\d.]+)/g)].map(m => [+m[1], +m[2]]); assert.equal(kerbs.length, 5); for (const k of kerbs) assert.ok(ownIslands(...k), k.join());
-  assert.ok(!ownIslands(-8, -608) && !ownIslands(-723, -1108)); assert.match(app, /inverloch-junction\.mjs\?v=\d+/); assert.match(app, /anOwnIslands = \(x, z\) => !!was\?\.\(x, z\) \|\| crossAsset\.ownIslands\(x, z\)/);
+  assert.ok(!ownIslands(-8, -608) && !ownIslands(-723, -1108)); assert.match(app, /inverloch-junction\.mjs\?v=\d+/); assert.match(app, /for \(const own of \[crossAsset, rodAsset\]\) if \(own\?\.ownIslands\) \{ const was = globalThis\.anOwnIslands; globalThis\.anOwnIslands = \(x, z\) => !!was\?\.\(x, z\) \|\| own\.ownIslands\(x, z\)/);
 });
 
 test("it's all finite, and you can stand on an island", () => {
