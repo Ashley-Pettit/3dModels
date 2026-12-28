@@ -9618,3 +9618,14 @@ Rod: "suggest a Games enable/disable in settings that hides some of the more gam
 - **Came by an invite to a game** (`?race`, `?rex` or `?escape`): they're on for that visit, whatever the switch says.
 - No listener, timer or fetch, and nothing happens except as the switch is pressed. Tried at phone size in each town, as Tom: the page has the same things on it after off and on again. Not tried on an iPhone.
 - `tools/test-inverloch-games-switch.mjs`.
+
+## Inverloch: the Lions' offer to put your property on the map (28 December 2026)
+
+Rod wrote the words and Ash said "Do these two": this, and a post for social media. For a donation to the Inverloch Lions Club, $50 for a standard home or shopfront and $100 for a larger building, a home or business is updated to look as it does.
+
+- **A board beside the three signs** in A'Beckett Street, by the newsagent's wall: "Put your property ON THE MAP". It's one of the landmarks' own boards (`inverloch-landmarks.mjs`), as the "Want to join?" ones are. Tap it for Rod's words and a button to the club's page.
+- **The green sign's menu** has the same words, under Tell the team. They're only written down once, in `LANDMARKS`.
+- **`web: true`** keeps both out of the iPhone app. Apple has its own rules about asking for donations and paying for things that are in an app, so ask Ash before putting it in there.
+- The amounts and the address are in the one entry, so there's one place to change them.
+
+One more board in the picture the boards share (512 x 1280 now), no more draws, and no listener, timer or fetch. Test: `tools/test-inverloch-landmarks.mjs`.
