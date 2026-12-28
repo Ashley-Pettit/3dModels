@@ -11,7 +11,7 @@
 // 40 cm along its front, and the shops beside it are drawn a bit short, so what's over the door is squeezed and what's between the windows is stretched. The door and the windows are the height they are.
 //
 // Guesses: the back of it all, the shops' roofs, and what's in the windows. Left out: what one window sells (it's for smokers: it only has the gold stroke), the phone numbers and the small notices.
-import { four, inside, clear, line } from "./inverloch-kit.mjs?v=12";
+import { four, inside, clear, line } from "./inverloch-kit.mjs?v=13";
 
 // the house's own measure: a metres along it to the east from the shops' front wall, b metres out from its wall onto the lawn, to the south
 const U = [.9908, .1351], V = [-.1351, .9908], O = [-40.17, -312.51];
@@ -114,7 +114,7 @@ export function build(K, T, m) {
   { const F = south(0, 5.1, -.1, ROW), M = south(5.1, 7.47, -.38, ROW), foot = -.35; boards(F, rect(0, 5.1, foot, 3.66)); F.box(0, .07, -.02, .03, foot, 3.66, WHITE); boards(M, [[0, foot], [M.L, foot], [M.L, 3.6], [0, 3.88]]); K.on(at(5.1, -.1), at(5.1, -.38), ROW).flat(WHITE, 0, .28, foot, 3.7, 0, .9);
     F.box(-.2, 5.16, .02, .16, 3.62, 3.74, 0x9fb0b2); F.box(4.84, 4.94, .02, .12, 1.1, 3.62, 0xdfe3e1); K.beam(F.X(4.89, .07, 1.12), F.X(5.42, .07, .3), .045, 0xdfe3e1);
     // the meter box, the air conditioner and two gas bottles
-    F.box(1.17, 1.66, .005, .2, 1.42, 2.27, 0xd5bb72); F.box(2.06, 2.68, .005, .16, 2.42, 2.8, 0xd3d6d2); F.box(2.12, 2.5, .16, .172, 2.47, 2.75, 0x4e5458); for (const u of [2.06, 2.5]) { const [x, z] = F.at(u, .3), y = ground(x, z); K.pole(x, z, y, y + 1.12, .185, 0x8a9896); K.pole(x, z, y + 1.12, y + 1.24, .1, 0x7b8987); } K.wallIn(four(F, 1.8, 2.75, 0, .55));
+    F.box(1.17, 1.66, .005, .2, 1.42, 2.27, 0xd5bb72); F.box(2.06, 2.68, .005, .16, 2.42, 2.8, 0xd3d6d2); F.box(2.12, 2.5, .16, .172, 2.47, 2.75, 0x4e5458); for (const u of [2.06, 2.5]) { const [x, z] = F.at(u, .3), y = ground(x, z); K.pole(x, z, y, y + 1.12, .185, 0x8a9896); K.pole(x, z, y + 1.12, y + 1.24, .1, 0x7b8987); } K.thing(four(F, 1.8, 2.75, 0, .55));
     // the gap up to the house, with a rainwater head at the end of it
     K.plate([P(5.1, -.3, ROW + 3.92), P(7.5, -.3, ROW + 3.64), P(7.5, -6.2, ROW + 3.74), P(5.1, -6.2, ROW + 4.02)], 0xd0d1cb, { t: .05, edge: 0xd9dad4 }); M.box(2.03, 2.33, .02, .26, 3.3, 3.62, 0x9fb0b2); M.box(2.13, 2.23, .03, .13, foot, 3.3, 0xdfe3e1);
     // the lean-to's roof, its open side, the back of the shops' tall front beside it, and the shops' end wall over the top

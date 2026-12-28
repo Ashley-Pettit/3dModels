@@ -7,7 +7,7 @@
 // goes with them, and half a metre back, as the footpath's narrower here. No people, number plates, cameras or locks, and what's behind the doors isn't modelled.
 //
 // Not from it: no sign with the cafe's name shows from the street, so its name is on a plain board by the way in. The gallery's own name can't be read past the tree, so its board only says ART.
-import { clear, inside, line, paint } from "./inverloch-kit.mjs?v=12";
+import { clear, inside, line, paint } from "./inverloch-kit.mjs?v=13";
 
 // s: metres along the front from the corner by the lane, going south; o: metres out from it over the footpath
 const A = [-117.26, -263.31], U = [-.5512, .8344], N = [.8344, .5512];
@@ -134,7 +134,7 @@ export function build(K, T, m) {
     const tops = Array.from({ length: n }, (_, i) => { const a = i * 2.4 + .6, q = Math.sqrt((i + .4) / n), d = wide * .8 * q; return [P(.55 + Math.cos(a) * d, tall * (.9 - .36 * q * q) + (K.rnd() - .5) * .5, Math.sin(a) * d), wide * (.33 - .07 * q), q]; });
     for (let i = 0; i < 5; i++) { const [t] = tops[n - 1 - i * 2] || tops[i], mid = fork.map((v, j) => v + (t[j] - v) * .5 + (j === 1 ? tall * .055 : 0)); tube([fork, mid, [t[0], t[1] - .2, t[2]]], [r * .62, r * .36, r * .12], BARK, small ? 5 : 6); }
     for (const [[X0, Y, Z], R0, q] of tops) { K.leaves(X0, Y + R0 * .12, Z, R0 * .6, R0 * .36, [0x5b663a, 0x66703f, 0x535d35][Math.floor(K.rnd() * 3)], { rough: .3, n: small ? 5 : 6 });
-      for (let i = 0, N = small ? 5 : 9; i < N; i++) { const a = i * 2.4 + K.rnd(), d = R0 * (.25 + .75 * ((i + .5) / N)), x = X0 + Math.cos(a) * d, z = Z + Math.sin(a) * d, t = a + 1.57 + (K.rnd() - .5) * 1.1, w = .62 + K.rnd() * .34, h = 1.15 + K.rnd() * .75, top = Y + R0 * (.55 - .5 * (d / R0) ** 2) + K.rnd() * .2, ux = Math.cos(t) * w, uz = Math.sin(t) * w, lean = .16 * h; K.piece("drape", [[x - ux + Math.cos(a) * lean, top - h, z - uz + Math.sin(a) * lean], [x + ux + Math.cos(a) * lean, top - h, z + uz + Math.sin(a) * lean], [x + ux, top, z + uz], [x - ux, top, z - uz]], 0, 1, 0, 1, .5 + K.rnd() * .24); } } K.post(x, z, r * 1.25); };
+      for (let i = 0, N = small ? 5 : 9; i < N; i++) { const a = i * 2.4 + K.rnd(), d = R0 * (.25 + .75 * ((i + .5) / N)), x = X0 + Math.cos(a) * d, z = Z + Math.sin(a) * d, t = a + 1.57 + (K.rnd() - .5) * 1.1, w = .62 + K.rnd() * .34, h = 1.15 + K.rnd() * .75, top = Y + R0 * (.55 - .5 * (d / R0) ** 2) + K.rnd() * .2, ux = Math.cos(t) * w, uz = Math.sin(t) * w, lean = .16 * h; K.piece("drape", [[x - ux + Math.cos(a) * lean, top - h, z - uz + Math.sin(a) * lean], [x + ux + Math.cos(a) * lean, top - h, z + uz + Math.sin(a) * lean], [x + ux, top, z + uz], [x - ux, top, z - uz]], 0, 1, 0, 1, .5 + K.rnd() * .24); } } K.plant(x, z, r * 1.25); };
   gum(...TREES[0], 8.4, 5.6, 2.3, .32, small ? 13 : 20); gum(...TREES[1], 9.2, 5, .6, .3, small ? 11 : 17);
 
   // ==== the clay pavers, out to the kerb. The town's footpath goes down after this, so it asks for them then (invCentreFootpaths in app.html) and says how high its paving is at a place

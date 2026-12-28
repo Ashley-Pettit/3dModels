@@ -5,7 +5,7 @@
 // Sizes were worked out from nineteen of the photos lined up with each other (to about 2 px in 1600). Set out as they came, both greens and both ends of the club were 3.5% short of where the
 // map and the phone's GPS have them, so lengths on the ground are made that much longer (S). The land there is levelled to suit (tools/inverloch/club_land.py). The back of the club, and what's
 // inside the shed, are guessed.
-import { line, four, inside, clear, toLine } from "./inverloch-kit.mjs?v=12";
+import { line, four, inside, clear, toLine } from "./inverloch-kit.mjs?v=13";
 
 // u: metres east along the south edge of the west green from its south-west corner; v: metres north. h: metres over the paths, which are all one level (G, in the town's heights)
 const O = [179.8, -142.1], S = 1.035, A = [.9588, -.2840], B = [-.2840, -.9588];
@@ -65,7 +65,7 @@ export function build(K, T, m) {
   { const [a, b] = [[-2.45, -.95], [-1.85, -.32]]; flat(box4(...a, ...b), .012, 0x4e565c); for (let i = 1; i < 9; i++) { const u = a[0] + .6 * i / 9; flat(box4(u - .012, a[1] + .03, u + .012, b[1] - .03), .024, 0x23282b); } }  // (the grate inside the west gate)
 
   // ==== benches, bins, umbrellas and chairs
-  const bench = (u, v, l, n, h = .45) => { const ax = n ? B : A, c = at(u, v), k = l / 2; K.box(c, ax, l, .045, .29, G + h - .045, ALU); for (const s of l > 2 ? [-.8, 0, .8] : [-.7, .7]) { const p = [c[0] + ax[0] * s * k, c[1] + ax[1] * s * k]; K.box(p, ax, .05, h - .045, .05, G, 0x8f979a); } K.wallIn(four(line([c[0] - ax[0] * k, c[1] - ax[1] * k], [c[0] + ax[0] * k, c[1] + ax[1] * k]), 0, l, -.15, .15)); };
+  const bench = (u, v, l, n, h = .45) => { const ax = n ? B : A, c = at(u, v), k = l / 2; K.box(c, ax, l, .045, .29, G + h - .045, ALU); for (const s of l > 2 ? [-.8, 0, .8] : [-.7, .7]) { const p = [c[0] + ax[0] * s * k, c[1] + ax[1] * s * k]; K.box(p, ax, .05, h - .045, .05, G, 0x8f979a); } K.thing(four(line([c[0] - ax[0] * k, c[1] - ax[1] * k], [c[0] + ax[0] * k, c[1] + ax[1] * k]), 0, l, -.15, .15)); };
   for (const [a, b] of [[7.8, 10.9], [12.2, 15.3], [21, 24.1], [25.4, 28.5], [30, 32.8]]) bench(38.72, (a + b) / 2, (b - a) * S, true); for (const v of [5.2, 12.5, 26.2, 33]) bench(-1.75, v, 2.4, true); for (const v of [6, 14, 24.5, 31]) bench(79.4, v, 2.4, true);
   for (const v of [13.5, 22.3, 31]) { const [x, z] = at(38.72, v); K.box([x, z], A, .5, .09, .5, G + .012, 0x24272c); K.pole(x, z, G, G + 2.5, .022, 0x6b7074); K.limb([x, G + .95, z], [x, G + 2.44, z], .13, .05, 0x353740); K.post(x, z, .2); }
   const bin = (u, v, n = 0) => { const [x, z] = at(u, v); K.wheelie(x, z, Math.atan2(A[1], A[0]) + n, 0xd4d8da, 0x2c3a5f); K.post(x, z, .34); }, chair = (u, v, t) => { const c = at(u, v), ax = [Math.cos(t), Math.sin(t)], n = [-ax[1], ax[0]], q = (a, b) => [c[0] + ax[0] * a + n[0] * b, c[1] + ax[1] * a + n[1] * b]; K.box(c, ax, .42, .04, .42, G + .42, 0xc9a37c); K.box(q(0, -.2), ax, .4, .4, .03, G + .46, 0xc9a37c); for (const a of [-.18, .18]) for (const b of [-.17, .17]) K.box(q(a, b), ax, .035, .42, .035, G, 0xb8946f); };

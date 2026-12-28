@@ -9,7 +9,7 @@
 //
 // Every height is over Y, which is how high the camera in the street was. The land the front stands on is levelled to suit (tools/inverloch/inlet_land.py), and the parking bays and
 // their kerb are inverloch-lots.mjs's.
-import { line, four, inside, clear } from "./inverloch-kit.mjs?v=12";
+import { line, four, inside, clear } from "./inverloch-kit.mjs?v=13";
 
 export const Y = 12.4;
 // the plan, x east and z south: the cafe's porch, the wall with the long window, the entry, the right wing, the back
@@ -161,7 +161,7 @@ export function build(K, T, m) {
     const lift = SLEEPERS.map((p, i) => i < 3 ? slope(...p) + .1 : y1 + .1); for (let i = 0; i < 6; i++) sleepers(SLEEPERS[i], SLEEPERS[i + 1], lift[i], lift[i + 1]); sleepers(SLEEPERS[6], F.at(.9, .26), y1 + .1, y1 + .1);
     const rail = SLEEPERS.slice(0, 5).map(([x, z], i) => [x, lift[i] + .84, z]); rail.forEach((p, i) => { upright(p, .9); if (i) K.beam(rail[i - 1], p, .024, BLACK); });
     // (a pencil pine: a few tall narrow lumps, one in another)
-    { const [x, z] = [17.66, -267.84], g = y1 - .1; K.limb([x, g, z], [x, g + .5, z], .1, .09, 0x5b4a3a); for (const [dx, dz, r, y, h, k] of [[0, 0, .55, 2.95, 2.95, 0], [.06, .05, .56, 1.45, 1.6, 1], [-.07, .03, .55, 2.5, 1.6, 2], [.04, -.06, .52, 3.6, 1.6, 0], [-.04, .04, .46, 4.6, 1.45, 1], [.02, -.02, .34, 5.35, 1.2, 2]]) K.leaves(x + dx, g + .2 + y, z + dz, r, h, [0x2c3f29, 0x263723, 0x33472d][k], { n: 9, rough: .1, sprays: small ? 0 : 7 }); K.post(x, z, .3); }
+    { const [x, z] = [17.66, -267.84], g = y1 - .1; K.limb([x, g, z], [x, g + .5, z], .1, .09, 0x5b4a3a); for (const [dx, dz, r, y, h, k] of [[0, 0, .55, 2.95, 2.95, 0], [.06, .05, .56, 1.45, 1.6, 1], [-.07, .03, .55, 2.5, 1.6, 2], [.04, -.06, .52, 3.6, 1.6, 0], [-.04, .04, .46, 4.6, 1.45, 1], [.02, -.02, .34, 5.35, 1.2, 2]]) K.leaves(x + dx, g + .2 + y, z + dz, r, h, [0x2c3f29, 0x263723, 0x33472d][k], { n: 9, rough: .1, sprays: small ? 0 : 7 }); K.plant(x, z, .3); }
     { const [x, z] = [17.3, -267.42], S = on([x - .2, z - .045], [x + .2, z + .045], y1); S.box(0, S.L, -.02, .02, .22, .82, 0x9aa0a4); S.pic("dogs", 0, S.L, .22, .82, .035); K.box([17.02, -267.82], F.u, .4, .62, .4, y1 - .02, 0x8c969d); }
     // the steps down from the porch to the forecourt, with a rail each side
     const run = .3, o0 = .25, drop = (y1 - ground(...F.at(2, o0 + run * STEPS)) - .035) / STEPS; F.box(.92, 3.1, -.3, o0, lo, fl - .012, STEP, .95); F.box(3.1, L - .03, -.3, 0, lo, fl - .012, STEP, .9); for (let i = 1; i < STEPS; i++) F.box(.95, 3.1, o0 + run * (i - 1), o0 + run * i, lo, fl - drop * i, STEP, 1 - (i % 2) * .05); K.floor(four(line(...ENTRY), .95, 3.1, o0, o0 + run * (STEPS - 1)), (x, z) => { const o = line(...ENTRY).from(x, z)[1]; return y1 - drop * Math.min(STEPS - 1, Math.floor((o - o0) / run) + 1); });

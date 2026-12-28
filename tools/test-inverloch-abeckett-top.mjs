@@ -17,7 +17,7 @@ const off = (q, line) => Math.min(...line.slice(1).map((b, i) => { const a = lin
 class Color { setHex(h) { this.r = (h >> 16 & 255) / 255; this.g = (h >> 8 & 255) / 255; this.b = (h & 255) / 255; return this; } }
 const g2 = new Proxy({}, { get: (o, k) => k === "measureText" ? t => ({ width: t.length * 4 }) : k === "createLinearGradient" ? () => ({ addColorStop() {} }) : o[k] ?? (() => {}), set: (o, k, v) => { o[k] = v; return true; } });
 globalThis.document = { createElement: () => ({ getContext: () => g2 }) };
-const slope = (x, z) => 60 + x * .09 - z * .02, land = slope, build = (land = slope) => { const T = {}, parts = [], solid = [], posts = []; const out = A.installABeckettTop({ Color }, T, { groundAt: land, addParts: p => parts.push(...p) }, { grid: { polygon: p => solid.push(p), post: (x, z) => posts.push([x, z]) }, shade: () => () => {} }); return { T, parts, solid, posts, out }; };
+const slope = (x, z) => 60 + x * .09 - z * .02, land = slope, build = (land = slope) => { const T = {}, parts = [], solid = [], posts = []; const out = A.installABeckettTop({ Color }, T, { groundAt: land, addParts: p => parts.push(...p) }, { grid: { polygon: p => solid.push(p), post: (x, z) => posts.push([x, z]), plant: (x, z) => posts.push([x, z]) }, shade: () => () => {} }); return { T, parts, solid, posts, out }; };
 
 test("only the model's own boxes on these lots are left out", () => {
   const own = town.buildings.map(ring).filter(r => A.gone(...mid(r))); assert.equal(own.length, A.OWN.length); assert.ok(own.some((_, i) => town.buildings.filter(b => A.gone(...mid(ring(b))))[i].n === "Warrawee")); assert.ok(!A.gone(-263, -342.2), "not the dentist");

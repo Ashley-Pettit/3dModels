@@ -8,7 +8,7 @@
 // ones of ours, not copies. Not here: people, cameras, locks, phone numbers, the opening hours (lines stand for them), the bushfire sign and the defibrillator, which nobody should go looking for in a game.
 //
 // u: metres east along the fronts, v: south (towards A'Beckett Street), both from the visitor centre's south-west corner post; heights are over its floor.
-import { inside, clear } from "./inverloch-kit.mjs?v=12";
+import { inside, clear } from "./inverloch-kit.mjs?v=13";
 
 const TURN = 8.5 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [-195.93, -384.25];
 export const at = (u, v) => [O[0] + u * C - v * S, O[1] + u * S + v * C], uv = (x, z) => { const a = x - O[0], b = z - O[1]; return [a * C + b * S, b * C - a * S]; };
@@ -102,7 +102,7 @@ export function build(K) {
 
   // a gum: three pale trunks leaning out into a wide crown
   const GOLD = [0xb09a68, 0x9c8656, 0xc0ab7a, 0x8f8a52], LEEK = [0x8f9a48, 0x7d8a3c, 0xa9ab5c, 0x6d7a36];
-  const gum = (u, v) => { const [x, z] = at(u, v), g = ground(x, z), bark = 0xc0ad98, hues = [0x5c7040, 0x6c7f48, 0x4f6538, 0x768850]; for (let i = 0; i < 3; i++) { const a = .5 + i * 2.1, k = [x + Math.cos(a) * .9, g + 4.4, z + Math.sin(a) * .9]; K.limb([x + Math.cos(a) * .12, g - .2, z + Math.sin(a) * .12], k, .24, .17, bark); for (const b of [-.55, .5]) { const t = [x + Math.cos(a + b) * 3.1, g + 7.6 + i * .5, z + Math.sin(a + b) * 3.1]; K.limb(k, t, .16, .07, bark); } } const n = small ? 17 : 27; for (let i = 0; i < n; i++) { const low = i % 3 === 2, f = (i + .5) / n, a = i * 2.4, d = (low ? 4.9 : 4.6) * Math.sqrt(low ? .5 + f / 2 : f), up = low ? 7.1 + (i % 4) * .35 : 11.2 - 3 * f * f + (i % 2) * .35; K.leaves(x + Math.cos(a) * d, g + up, z + Math.sin(a) * d, low ? 1.5 : 1.95 - f * .35, low ? .95 : 1.3, hues[i % 4], { n: 7, rough: .3, sprays: small ? 3 : 6 }); } K.post(x, z, .4); };
+  const gum = (u, v) => { const [x, z] = at(u, v), g = ground(x, z), bark = 0xc0ad98, hues = [0x5c7040, 0x6c7f48, 0x4f6538, 0x768850]; for (let i = 0; i < 3; i++) { const a = .5 + i * 2.1, k = [x + Math.cos(a) * .9, g + 4.4, z + Math.sin(a) * .9]; K.limb([x + Math.cos(a) * .12, g - .2, z + Math.sin(a) * .12], k, .24, .17, bark); for (const b of [-.55, .5]) { const t = [x + Math.cos(a + b) * 3.1, g + 7.6 + i * .5, z + Math.sin(a + b) * 3.1]; K.limb(k, t, .16, .07, bark); } } const n = small ? 17 : 27; for (let i = 0; i < n; i++) { const low = i % 3 === 2, f = (i + .5) / n, a = i * 2.4, d = (low ? 4.9 : 4.6) * Math.sqrt(low ? .5 + f / 2 : f), up = low ? 7.1 + (i % 4) * .35 : 11.2 - 3 * f * f + (i % 2) * .35; K.leaves(x + Math.cos(a) * d, g + up, z + Math.sin(a) * d, low ? 1.5 : 1.95 - f * .35, low ? .95 : 1.3, hues[i % 4], { n: 7, rough: .3, sprays: small ? 3 : 6 }); } K.plant(x, z, .4); };
 
   // ==== the visitor centre: tall glass at the corner by the doors, blue wall with three posters, the yellow window with the i on it
   { const F = thru([0, 0], [12.7, 0], BLUE, topV, [{ see: [.12, 1.62, .03, u => topV(u) - .06, { rows: [HEAD] }] }, { see: [1.72, 3.2, .03, u => topV(u) - .06, { rows: [SILL, HEAD], cols: [.5] }] }, pane(10.84, 12.45, .03, u => topV(u) - .05, [], [2.2])]), P = F.X;

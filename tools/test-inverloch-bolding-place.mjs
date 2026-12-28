@@ -4,10 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, along, inside, toLine, LANDS } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-bolding-place.mjs?v=1";
-import { PARK } from "../town3d/inverloch-mens-shed.mjs?v=4";
-import { HEDGE } from "../town3d/inverloch-reserve-toilets.mjs?v=1";
-import { RING, TIP } from "../town3d/inverloch-reserve-way-in.mjs?v=3";
+import * as S from "../town3d/inverloch-bolding-place.mjs?v=2";
+import { PARK } from "../town3d/inverloch-mens-shed.mjs?v=5";
+import { HEDGE } from "../town3d/inverloch-reserve-toilets.mjs?v=2";
+import { RING, TIP } from "../town3d/inverloch-reserve-way-in.mjs?v=4";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-bolding-place.mjs"), say = p => (p || []).map(v => v.toFixed(1)).join(", "), L = (u, o) => S.LANE.at(u, o), loop = r => [...r, r[0]];
 const BOTH = [false, true].map(small => ({ small, ...place(["bolding"], { small }) })), POLES = [...S.AVENUE, ...S.UP].map(q => q.p);
@@ -47,6 +47,6 @@ test("the yellow post and the bent pole are on the tip of grass where the gravel
   const { room } = place(["reserveWayIn"], { lend: ["surfside", "ripple", "gladeBush"] }); for (const p of [TIP.post, TIP.bent]) { for (const r of [PARK, RING]) { assert.ok(!inside(r, ...p), `${say(p)} is on the gravel`); } assert.ok(Math.min(toLine(loop(PARK), ...p), toLine(loop(RING), ...p)) < 2.4); assert.ok(room(...p) < .02, say(p)); } });
 
 test("the app has it, and New to check looks at each of them from somewhere you can stand", () => {
-  assert.match(text("town3d/inverloch-rods-list.mjs"), /import \* as bolding from "\.\/inverloch-bolding-place\.mjs\?v=1"/); assert.match(app, /inverloch-rods-list\.mjs\?v=8[5-9]|inverloch-rods-list\.mjs\?v=9\d|inverloch-rods-list\.mjs\?v=[1-9]\d{2}/);
+  assert.match(text("town3d/inverloch-rods-list.mjs"), /import \* as bolding from "\.\/inverloch-bolding-place\.mjs\?v=2"/); assert.match(app, /inverloch-rods-list\.mjs\?v=8[5-9]|inverloch-rods-list\.mjs\?v=9\d|inverloch-rods-list\.mjs\?v=[1-9]\d{2}/);
   const NEW = app.slice(app.indexOf("const INV_NEW = [")), at = n => { const e = NEW.match(new RegExp(`\\["${n}", "[^"]*", (-?[\\d.]+), (-?[\\d.]+), (-?[\\d.]+), (-?[\\d.]+)\\]`)); assert.ok(e, n); return e.slice(1).map(Number); };
   for (const [n, target, far] of [["Bolding Place, from Rod's photos", S.UP[0].p, 22], ["The power line down Sandy Mount Avenue", S.AVENUE[3].p, 60], ["The bent pole by the footy oval", TIP.bent, 14]]) { const [x, z, yaw] = at(n), d = [target[0] - x, target[1] - z], l = Math.hypot(...d), off = Math.acos(Math.min(1, (d[0] * -Math.sin(yaw) + d[1] * -Math.cos(yaw)) / l)); assert.ok(l < far && off < .6, `${n}: ${l.toFixed(0)} m off, ${off.toFixed(2)} to one side`); assert.ok(BOTH.every(q => q.room(x, z) > .8), n); } });

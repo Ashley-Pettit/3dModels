@@ -8,7 +8,7 @@
 // Guessed: the ceilings' exact heights, what's under the visitor centre's tables, and the far end of the little passage by the offices. The pictures on the walls, the posters, the brochures, the
 // jungle and the dinosaurs are plain ones of ours, not copies. Not here: people, staff, cameras, alarms, the fire gear, phone numbers and opening hours (lines stand for them). The library, the
 // offices, the toilets, the hall itself and the Community House are shut.
-import { at, uv, floorLevel, topV, HEAD, LINK, DECK, DOORS, plants } from "./inverloch-hub.mjs?v=4";
+import { at, uv, floorLevel, topV, HEAD, LINK, DECK, DOORS, plants } from "./inverloch-hub.mjs?v=5";
 
 const WHITE = 0xdcd9d1, CREAM = 0xdccfb8, TEAL = 0x2e6072, NAVY = 0x1f3f55, COAL = 0x2f2d2c, STONE = 0x8d897f, CARPET = 0x524c47, JARRAH = 0x774836, DECKING = 0x85634f, PALE = 0xb4bdc3, SAGE = 0xa8b5a7, SLAT = 0xd8ccbd, TRIM = 0xe2e4e3, SKIRT = 0x8f9493, BLACK = 0x282726, PINE = 0xc79a63, PLY = 0xd6b98a, ORANGE = 0xcf4a2c, SILVER = 0xb9bec1, PLUM = 0x453d52;
 const W0 = LINK[0], E0 = LINK[1], LOB = 2.81;   // (the lobby's ceiling, just under where the visitor centre's eave comes through it)
@@ -234,7 +234,7 @@ export function build(K) {
     for (const [u, v, a, b, h] of [[-7.4, -14.75, .42, .34, .3], [-9.5, -13.35, .36, .5, .3]]) { const [x, z] = at(u, v); lump(x, ground(x, z) + h * .5, z, a, h, b, 0xb3a896, .2); } { const [x, z] = at(-11.6, -13.15), g = ground(x, z); K.pole(x, z, g, g + .75, .07, 0x5a4a40); lump(x, g + 1.1, z, .4, .4, .4, 0xc3a79c, 0); } }
 
   // ==== what stops you
-  for (const [a, b] of WALLS) { const [p, q] = [at(...a), at(...b)], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * .07, (q[0] - p[0]) / l * .07]; K.wallIn([[p[0] + n[0], p[1] + n[1]], [q[0] + n[0], q[1] + n[1]], [q[0] - n[0], q[1] - n[1]], [p[0] - n[0], p[1] - n[1]]]); } for (const [a, b, c, d] of Object.values(THINGS)) K.wallIn([at(a, c), at(b, c), at(b, d), at(a, d)]);
+  for (const [a, b] of WALLS) { const [p, q] = [at(...a), at(...b)], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * .07, (q[0] - p[0]) / l * .07]; K.wallIn([[p[0] + n[0], p[1] + n[1]], [q[0] + n[0], q[1] + n[1]], [q[0] - n[0], q[1] - n[1]], [p[0] - n[0], p[1] - n[1]]]); } for (const [a, b, c, d] of Object.values(THINGS)) K.thing([at(a, c), at(b, c), at(b, d), at(a, d)]);
   // the floor, and the deck a step up from it
   K.floor([at(-15.2, .1), at(8.7, .1), at(11.5, -25), at(11.5, -33), at(-15.2, -33)], (x, z) => { const [u, v] = uv(x, z); return OPEN.some(([a, b, c, d]) => u >= a && u <= b && v >= c && v <= d) ? FL + (onDeck(u, v) ? .12 : 0) : null; });
 }

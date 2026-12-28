@@ -3,12 +3,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { THREE, inside, toLine } from "./inverloch/places-stub.mjs";
-import * as S from "../town3d/inverloch-market-stalls.mjs?v=1";
-import * as L from "../town3d/inverloch-lions-stall.mjs?v=3";
+import * as S from "../town3d/inverloch-market-stalls.mjs?v=2";
+import * as L from "../town3d/inverloch-lions-stall.mjs?v=4";
 import { createGladeMarket, LIONS_ROOF } from "../town3d/glade-market.mjs";
 import { marketSites, siteDepth } from "../town3d/glade-market-data.mjs";
 import { gladeWalkingRoute } from "../town3d/glade-walking.mjs";
-import { STOPS, WAYS, line } from "../town3d/inverloch-ian.mjs?v=2";
+import { STOPS, WAYS, line } from "../town3d/inverloch-ian.mjs?v=3";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app = text("app.html"), SRC = text("town3d/inverloch-market-stalls.mjs"), GLADE = text("town3d/glade-market.mjs");
 // (the lawn as the town has it there: flat by the path, then up the bank under the bread stall, higher to the west)
@@ -51,4 +51,4 @@ test("market day puts them up and packs them away with the rest, and puts a made
 test("nobody's name is on them, and New to check says how to see them", () => {
   const says = [...SRC.matchAll(/(["'`])((?:(?!\1).)*)\1/g)].map(q => q[2]).join(" "); assert.match(says, /COFFEE/); assert.match(says, /FRESH BREAD/); assert.doesNotMatch(says + app.slice(app.indexOf("const INV_NEW = ["), app.indexOf("const INV_NEW = [") + 6000), /revive|ferg|altegra|isuzu|wonthaggi|www|\.com|\d{4} ?\d{3}/i); assert.doesNotMatch(says, /\$\d/);
   const got = [...app.slice(app.indexOf("const INV_NEW = [")).matchAll(/\["(The market's fruit stall and its truck|The market's coffee van and bread stall)", "([^"]*)", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/g)]; assert.equal(got.length, 2); for (const q of got) { assert.match(q[2], /Market Day button/); const [x, z, yaw] = q.slice(3).map(Number), see = /fruit/.test(q[1]) ? [S.FRUIT(-1.5, 1.9), S.TRUCK(3, 0)] : [S.COFFEE(0, 1.2), S.VAN(4, 0), S.BREAD(0, 1)]; for (const p of see) { const off = Math.atan2(x - p[0], z - p[1]) - yaw; assert.ok(Math.abs(off) < .33 && Math.hypot(p[0] - x, p[1] - z) < 24, `${q[1]}: ${off.toFixed(2)} off to the side`); } assert.ok([...SOLID, ...LIONS].every(r => !inside(r, x, z) && toLine([...r, r[0]], x, z) > .6), q[1]); }
-  assert.ok(GLADE.includes('from "./inverloch-market-stalls.mjs?v=1"') && GLADE.includes('from "./inverloch-lions-stall.mjs?v=3"')); });
+  assert.ok(GLADE.includes('from "./inverloch-market-stalls.mjs?v=2"') && GLADE.includes('from "./inverloch-lions-stall.mjs?v=4"')); });

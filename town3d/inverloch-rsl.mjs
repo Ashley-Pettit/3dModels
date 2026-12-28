@@ -7,8 +7,8 @@
 // The RSL's badge is theirs, so the plaques here are a plain shield and a poppy of our own. The camera, the lock boxes and the number plates aren't drawn.
 //
 // u: metres east and v: metres north, as in inverloch-cfa.mjs. h: over the ground at the hall's street corner by the arch.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
-import { at } from "./inverloch-cfa.mjs?v=13";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
+import { at } from "./inverloch-cfa.mjs?v=14";
 export { at };
 
 const P = (...q) => q.map(p => at(...p)), rect = (a, b, c, d) => P([a, c], [b, c], [b, d], [a, d]);
@@ -141,7 +141,7 @@ export function build(K, T, m) {
     const E = on([FENCE - .1, 78.6], [FENCE - .1, 75], land(FENCE, 77)); E.pic("members", .93, 2.05, .55, 1.67, .03); E.pic("entry", .22, .55, 1.2, 1.6, .03); E.pic("here", .22, .55, .62, 1.02, .03); }  // (from the street in, as you face it from the drive: the other way round they read back to front)
   for (const [u, v, r, up] of [[51.2, 57.5, 1.4, 2.5], [51.3, 54.6, 1.6, 2.9], [51.2, 51.4, 1.3, 2.4], [51.3, 47, 1.5, 2.9], [51.2, 43.6, 1.4, 2.6], [51.2, 61.5, 1, 2]]) { const [x, z] = at(u, v), g = ground(x, z); K.limb([x, g, z], [x, g + up, z], .1, .06, 0x5b5145); K.leaves(x, g + up, z, r, r * .75, 0x4f6a37, { sprays: small ? 4 : 12, rough: .22 }); K.leaves(x - .5, g + up + .5, z + .6, r * .7, r * .6, 0x5a7540, { sprays: small ? 3 : 8, rough: .24 }); }
   // the pine on the lawn: one trunk, and candles of needles standing up all round it
-  { const [x, z] = at(44.1, 37.6), g = ground(x, z); K.limb([x, g - .1, z], [x + .1, g + 1.5, z], .16, .12, 0x5d4c3b); K.post(x, z, .2); for (const [dx, y, dz, r, h] of [[0, 2.3, 0, 1.75, 1.1], [.25, 3.6, .1, 1.5, 1.15], [-.1, 4.8, 0, .95, .95]]) K.leaves(x + dx, g + y, z + dz, r, h, 0x44643a, { sprays: small ? 6 : 18, rough: .2 }); for (let i = 0; i < (small ? 14 : 34); i++) { const a = i * 2.4, k = i / (small ? 14 : 34), r = 1.75 * Math.sqrt(1 - k * k * .75), b = [x + Math.cos(a) * r, g + 2.1 + k * 3.2, z + Math.sin(a) * r]; K.beam(b, [b[0] + Math.cos(a) * .12, b[1] + .55, b[2] + Math.sin(a) * .12], .05, 0x5f7f4c); } }
+  { const [x, z] = at(44.1, 37.6), g = ground(x, z); K.limb([x, g - .1, z], [x + .1, g + 1.5, z], .16, .12, 0x5d4c3b); K.plant(x, z, .2); for (const [dx, y, dz, r, h] of [[0, 2.3, 0, 1.75, 1.1], [.25, 3.6, .1, 1.5, 1.15], [-.1, 4.8, 0, .95, .95]]) K.leaves(x + dx, g + y, z + dz, r, h, 0x44643a, { sprays: small ? 6 : 18, rough: .2 }); for (let i = 0; i < (small ? 14 : 34); i++) { const a = i * 2.4, k = i / (small ? 14 : 34), r = 1.75 * Math.sqrt(1 - k * k * .75), b = [x + Math.cos(a) * r, g + 2.1 + k * 3.2, z + Math.sin(a) * r]; K.beam(b, [b[0] + Math.cos(a) * .12, b[1] + .55, b[2] + Math.sin(a) * .12], .05, 0x5f7f4c); } }
   { const [x, z] = at(35.4, 39.9), g = ground(x, z); K.pole(x, z, g - .1, g + 4.2, .045, 0x9aa0a2); K.pole(x, z, g - .02, g + .05, .2, 0x9d9a90); K.box([x, z], N, .14, .1, .34, g + 4.18, 0x3a4144); K.post(x, z, .1); const [a, b] = at(41.7, 37.7), h = ground(a, b); K.pole(a, b, h - .1, h + 1.6, .03, 0xa7abac); }
 
   // ==== the shed: cream iron, a roller door in its end, two vents over it
