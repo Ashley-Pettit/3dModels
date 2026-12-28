@@ -21101,7 +21101,7 @@ const handle = async (m, post) => {
     // Williams Street's shops, the bakery and The Nest with them, the same way (Ash, 23 December 2026: "Look for shops on william street and draw them more accurately")
     const williams = inv ? import(new URL("inverloch-williams.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Williams Street's shops could not be loaded", error); return null; }) : null;
     // the industrial estate, between Cashin and Bear Streets, the same way (Ash, 24 December 2026: "Add a bit more detail to this area of Inverloch ... Look for businesses")
-    const working = inv ? import(new URL("inverloch-estate.mjs?v=10", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
+    const working = inv ? import(new URL("inverloch-estate.mjs?v=11", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the industrial estate could not be loaded", error); return null; }) : null;
     const posting = inv ? import(new URL("inverloch-post-office.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Post Office corner could not be loaded", error); return null; }) : null;
     // what Rod found wrong or missing on his walk round town, from his photos (Ash, 24 December 2026: "Look for things that aren't rendered properly in Inverloch yet and add them")
     // the landmarks you can read about, and the "Want to join?" signs (Ash, 25 December 2026). The town doesn't wait for it
@@ -21110,7 +21110,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=106", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=108", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -25758,7 +25758,7 @@ const handle = async (m, post) => {
           [-910,-1081,-848,-1097,13,2.8], [-833,-1103,-795,-1112,9,2.9],
           [-746,-1155,-745,-1210,11,3], [-685,-1138,-636,-1145,10,2.9],
         ]) for (let k=0; k<count; k++) {
-          const t = k/(count-1), x = ax+(bx-ax)*t+rnd()*2-1, z = az+(bz-az)*t+rnd()*2-1;
+          const t = k/(count-1), x = ax+(bx-ax)*t+rnd()*2-1, z = az+(bz-az)*t+rnd()*2-1, was = [P.length, C.length];
           const h = m.groundAt(x,z), size = r*(.8+rnd()*.5), tint = foliage[k%foliage.length];
           if (r < 4) shrub(x,z,h-.15,size,size*(1+rnd()*.65),tint);
           else {
@@ -25766,6 +25766,8 @@ const handle = async (m, post) => {
             blob(x,h+size*1.5,z,size,size*1.55,tint);
             blob(x+size*.53,h+size*1.22,z-size*.35,size*.65,size,foliage[(k+1)%foliage.length]);
           }
+          // (across from Mitre 10 the real ones are inverloch-mitre-verge.mjs's. These are still made, then thrown away, so the dice come out the same for all the rest)
+          if (x > -1120 && x < -1010 && z > -1069) { P.length = was[0]; C.length = was[1]; }
         }
       } else {
         // the terracotta apron, for a truck's back wheels, then the second kerb and the garden on its mound
@@ -27282,6 +27284,7 @@ const handle = async (m, post) => {
     draw(); return box; };
   const INV_NEW = [
     ["Games, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show games off and Escape Artist, the race, the T-rex with this hotrod and the golden rides go, straight away. Nobody's game asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", -229.5, -384, 2.527, -0.08],
+    ["Across the road from Mitre 10", "From Rod's photos: the street lights, the young trees, two old gums, the picnic tables and the bus shelter on the grass, and over the highway the green sign with the big gums behind it. It was a row of round made-up trees", -1098.5, -999.3, 0.03, 0.04],
     ["Always up: the market, the carnival and a Christmas tree", "Rod's idea. Only Ash can do it: in Settings, open Just you, and under Always up switch one on. It's there for everyone, all the time, and its big on and off button goes. Switch it off and it's packed away, with the button back. The Christmas tree goes here on the lawn, and it's only there while that's on. It's made up, as nobody's sent a photo of one", 27, -204, -1.816, 0.08],
     ["The vacant land's fence stops you", "16 The Esplanade, across from The Inlet: the black pickets out the front and the mesh round the back were only drawn, and you drove or walked straight through them", -40, -190, -0.11, -0.08],
     ["The Esplanade's line round the bend", "From Rod's photos: one white line with no gaps, round past The Ripple and the yacht club, where it was dashes", 70, -209, -1.78, -0.12],
