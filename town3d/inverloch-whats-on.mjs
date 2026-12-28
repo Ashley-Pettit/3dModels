@@ -4,7 +4,7 @@
 // see and tap them (Ash, later that day: "The what's on boxes are a bit big. In sky view they should be a layer"). Go to has the same list, soonest first.
 //
 // TO ADD ONE: a line in EVENTS, and its place in PLACES if that's new. Nothing else: its calendar goes up SOON days before, moves on to the next date by itself, and comes down when it's over.
-//   at   its place, in PLACES      n  its name      say  anything else worth knowing, in a sentence      also  other words someone might look for it by, in Go to
+//   at   its place, in PLACES      n  its name      say  anything else worth knowing, in a sentence      here  what to do to see it here, if anything      also  other words someone might look for it by, in Go to
 //   on   when: a list of [dates, times, its page]. Dates are "2026-12-30 2027-01-06" (just those), "2026-12-27..2027-01-08" (every day from one to the other) or "Sat" (every week).
 //        Times are by the clock in Inverloch: "15:00-20:00", two with a space between, "08:00" (only the start is known), "09:00-" (from), "-16:00" (till) or "" (not given).
 //   not  days in the middle that it isn't on       u  its page, where all its dates have the one
@@ -26,7 +26,7 @@ export const PLACES = {  // x and z are where its calendar stands, in the town's
   yacht: { n: "South Gippsland Yacht Club", a: "22 The Esplanade", x: 88.3, z: -153.5, look: [92, -145, .41] },
 };
 export const EVENTS = [
-  { at: "reserve", n: "Inverloch Family Carnival", also: "rides show fairground fun fair ferris dodgems", on: [["2026-12-26..2027-01-26", "18:00-22:00"]], say: "Rides, games, fairy floss and donuts. Free to get in, then you pay by the ride. Cash only, with an ATM there. To see it here, press the yellow button inside the gate.", u: V + "inverloch-family-carnival-sadxw" },
+  { at: "reserve", n: "Inverloch Family Carnival", also: "rides show fairground fun fair ferris dodgems", on: [["2026-12-26..2027-01-26", "18:00-22:00"]], say: "Rides, games, fairy floss and donuts. Free to get in, then you pay by the ride. Cash only, with an ATM there.", here: T => T.carnivalDay?.kept ? "" : " To see it here, press the yellow button inside the gate.", u: V + "inverloch-family-carnival-sadxw" },
   { at: "reserve", n: "New Year's Eve fireworks", also: "nye new years countdown", on: [["2026-12-31", "21:15-22:00"]], say: "They start at 9:30 pm. There are none at midnight.", u: V + "inverloch-new-years-eve-fireworks" },
   { at: "glade", n: "Farmers' market", also: "lions community sunday stalls produce", on: [["2026-12-27", "08:00-13:00"]], say: "The Inverloch Lions' market: local produce, food stalls and music.", u: V + "inverloch-lions-community-farmers-market-the-glade-lm3ct-n8ycx-h7kcp-dwhgm-wgrh8" },
   { at: "glade", n: "Twilight market and music", also: "lions farmers stalls produce band night", on: [["2026-12-30 2027-01-06 2027-01-13 2027-01-20", "15:00-20:00"]], say: "The Inverloch Lions' market: local stalls, food and live music.", u: V + "inverloch-lions-twilight-community-farmers-market" },
@@ -144,7 +144,7 @@ export function installWhatsOn(T, m, { root, canvas, fly, shut, free, loading, n
   P.close = () => { if (card.hidden) return false; card.hidden = true; P.place = P.from = null; return true; };
   P.open = q => { shut?.(); const t = time(), L = on(q.id, t), hd = el("div", "hd"), who = el("div"), x = el("button", "x", "\u00d7"), go = el("div", "go"); P.place = q; { const c = cam(), p = fly()?.pos; P.from = T.walk && p ? [p.x, p.y, p.z] : c ? [c.x, c.y, c.z] : null; P.far = P.from && !T.walk ? Math.max(40, Math.hypot(P.from[0] - q.x, P.from[1] - q.y, P.from[2] - q.z) * .6) : 25; }
     x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", e => { e.stopPropagation(); P.close(); }); who.append(el("h2", "", `What's on: ${q.n}`), el("p", "", q.a)); hd.append(who, x); card.setAttribute("aria-label", `What's on: ${q.n}`);
-    const rows = L.map(({ e, next }) => { const a = link(el("a", "ev"), page0(next)); const top = el("div", "t"); top.append(el("b", "", e.n), el("i", "", "Details")); a.append(top, ...e.on.map(r => when(e, r, t)).filter(Boolean).map(w => el("span", "w", w)), ...(e.say ? [el("span", "", e.say)] : [])); return a; });
+    const rows = L.map(({ e, next }) => { const a = link(el("a", "ev"), page0(next)); const top = el("div", "t"); top.append(el("b", "", e.n), el("i", "", "Details")); a.append(top, ...e.on.map(r => when(e, r, t)).filter(Boolean).map(w => el("span", "w", w)), ...(e.say ? [el("span", "", e.say + (e.here?.(T) || ""))] : [])); return a; });
     go.append(link(el("a", "", "Directions"), "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${q.n}, ${q.a}, ${q.post || G.post}`)), link(el("a", "", G.all[0]), G.all[1]));
     card.replaceChildren(hd, el("p", "now" + (L[0] && L[0].next.from <= t ? " yes" : ""), L[0] ? soon(L[0].next, t) : "Nothing more on here that we know of."), ...rows, go, el("p", "ck", `${G.from} Plans change, so check the details before you go.`)); card.scrollTop = 0; card.hidden = false; };
   // which calendar is at a spot on the screen: the nearest whose block is within a fingertip of it, and on foot one that's not far off, nor behind a building

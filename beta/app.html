@@ -33657,8 +33657,8 @@ const handle = async (m, post) => {
     // signs, walk or drive. Like traffic lights, street lights, speed signs"). Tree trunks, tanks and bollards (which ask for .17) still do
     const THIN = .165;
     function post(x,z,r,transform = at) {
-      if (r <= THIN) return;
-      polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
+      if (r <= THIN) return null;
+      return polygon(Array.from({ length: 12 }, (_,i) => { const a = i * Math.PI / 6; return transform(x + r * Math.cos(a), z + r * Math.sin(a)); }));
     }
     // While a game of Escape Artist's on, small fences and the like don't stop anything on wheels (Ash, 28 December 2026: "Make it so small fences and such I can drive
     // through"): up to 20 cm thick however long, a seat, a bin or a table, and a bollard. Not another car, and not a thin wall of somewhere with a roof on it, which are the
