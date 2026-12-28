@@ -27252,6 +27252,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Rainbow Park's path goes round the old cypress", "From Rod's photos: the concrete swings round the foot of a huge fluted cypress, with one that splits in three and a tall straight one behind it. There's a pebbly path to the playground with a seat, two hoops for bikes, and a bed of bark with boulders and a brick edge. It was two straight paths and three rocks on a lawn.", -105.9, -179.4, 3.03, -0.08],
+    ["The gravel track down to the car park, and its gate", "Dark gravel for the mowers, from the path down past the cypress that's nearly four metres across at its foot, with the gate, the timber posts and a sign each side. The tables and the barbecue have moved up to 8 m, to where they are in the photos. It was all grass.", -119, -140.7, 0.919, -0.03],
+    ["The gravel comes right up to the Soundshell's ramp", "On the line it has on the aerial, narrowing past the green mat. It ran in under the roof, and people walked through the ramp's rails: they stop at its foot now.", -3, -187.5, -2.27, -0.05],
+    ["The information shelter's gravel floor", "Sandy gravel inside a thin edge of old timber, as it is there (it was a concrete slab). The shared path past it is grey concrete, with its sign beside it instead of on it.", -112.6, -139.6, -2.113, -0.12],
     ["The brown-brick townhouses across The Esplanade", "Four along the street behind their paling fence, with the balconies, the brown tiles and the brick end walls standing up past the roofs, from Rod's photos off The Glade's lawn. Behind them, off the aerial, are five more, a pool and a carport. It was one navy box.", 46, -222.2, 0, 0.08],
     ["The Soundshell, as it really is", "From Rod's photos: a sheet of curved iron like a sail, leaning out over the lawn on white arches and open down both sides, with the stage under it, the charcoal room at the back, the ramp with its steel rails, and the green mat. It was a closed half barrel. Walk up the ramp and stand on the stage.", 33.1, -188.8, 2.096, 0.05],
     ["The Glade's old trees and tables", "The sawn-off trunk with one live limb, two trees with four posts round them, one in a cage, the saplings on their stakes, and the two brown tables on the path. There were two made-up trees and a table. Look round from here.", -13.2, -215.3, -2.517, 0.02],
@@ -36159,8 +36163,7 @@ const handle = async (m, post) => {
     // Explore metres measured east/south from the town.json origin. These runs follow the
     // native pavements. Add surface detail within their widths and leave the original joins.
     const concrete = [
-      // (not through Rainbow Park, or along The Esplanade beside it: those paths are inverloch-rainbow-south.mjs's and inverloch-bbq-shed.mjs's, with joints of their own)
-      [2.42, 0.15, [-133.2,-126, -120.92,-134.4, -108.3,-145.3]],
+      // (not through Rainbow Park and past the shelter, or along The Esplanade beside it: those paths are inverloch-rainbow-south.mjs's and inverloch-bbq-shed.mjs's, with joints of their own)
       [2.42, 0.15, [-76.2,-196.86, -70.95,-199.37, -67.99,-200.17, -59.45,-203.12, -9.75,-223.56, -1.47,-223.85, 4.33,-224.61, 14.18,-223.82,
         32.19,-229.8, 40.04,-227.73, 61.58,-213.58, 84,-199.14, 99.97,-193.17, 114.09,-191.21]],
       [1.64, 0.13, [-145.85,-176.67, -143.1,-180.8]],
@@ -69725,7 +69728,7 @@ float anNoise(vec2 p) {
     // shop's slab or the path in front of it was often only drawn, and they were up to 30 cm down in it. Ash, 24 December 2026: "person stuck and in concrete,
     // inverloch near supermarket")
     const up = new Map(), stand = (x, z) => { const y = T.footY ? T.footY(x, z) : m.groundAt(x, z), h = up.size && up.get((Math.floor(x * 2) + 32768) * 65536 + Math.floor(z * 2) + 32768); return h ? Math.max(y, m.groundAt(x, z) + h / 100) : y; };
-    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=011d7961").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
+    let own = null; if (cfg.place === "inv") fetch(cfg.assets + "inverloch-walks.json?v=81627212").then(r => { if (!r.ok) throw new Error("walks"); return r.json(); }).then(j => { if (dead) return;
       for (let i = 0, x = 32768, z = 32768, U = j.up || []; i < U.length; i += 3) up.set((x += U[i]) * 65536 + (z += U[i + 1]), U[i + 2]);
       const nodes = [], ways = j.lines.map(l => { const n = (l.length - 2) / 2, pts = new Float32Array(n * 2), at = new Float32Array(n); let x = 0, z = 0;
         for (let k = 0; k < n; k++) { x += l[2 + k * 2]; z += l[3 + k * 2]; pts[k * 2] = x / 10; pts[k * 2 + 1] = z / 10; if (k) at[k] = at[k - 1] + Math.hypot(pts[k * 2] - pts[k * 2 - 2], pts[k * 2 + 1] - pts[k * 2 - 1]); }
