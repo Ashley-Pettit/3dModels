@@ -3499,10 +3499,10 @@ yellow path only show the path to the next checkpoint."
   - On a computer: hold the left button and you walk, the mouse left or right of the middle turning you (as it steers the car). Hold the
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
   - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
-  - A click in the middle 40% of the screen swings you round to face the spot first, then you're off (Ash, 28 December 2026: "In the middle 40%, do an immediate rotate then walk or
-    sprint there", then "do a very fast rotate, check that it feels nice"): up to three tenths of a second on a 21:9 screen, easing in and out, and you build up to speed as it settles
-    (`goFace`, `goSwing`). At a tenth of a second and one speed the picture jumped 109 pixels a frame at 3440 wide, and stopped dead: now it's 51 at most. Outside it the view turns more slowly as you go, always
-    as far as the spot and up to 10 degrees past it at the edge (`goGain`, `goTurn`). A mouse's click only.
+  - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
+    intuitive and nice"). Three tenths of a second for a spot 30 degrees round and four for 54, easing in and out; you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
+    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
+    past at the edge of a phone held upright, 99 on its side, and 10 on a computer.
   - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
     11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
     it'd have outrun everyone. A 79 m click takes 5 s, from 7.25.
@@ -9840,6 +9840,10 @@ escape artist", and "escape artist doesn't seem to be always invite everyone. ma
 - **The getaway** (`RULES.rush`, `twice`): twice as quick for 6 seconds after taking over, where it was twice for 8. Ash, later that night: "Give the escape artist more speed for 2 seconds fewer." We made that two and a half times, a guess at how much more, till he said, early on the 29th, "Escape artist not 2.5 just 2". Gold is still 5 seconds.
 - **Easy, medium and hard bots** (`LEVELS`), on the card that starts a game. Ash: "Check handicap is working for bots, perhaps instead make it easy medium or hard bots with hard the current setting. Medium 5% slower, easy 10% slower. With dodge dice rolls 50%, 30%, 10%." The handicap did work, on foot, in a car and in the air. But a bot
   also gets 2% quicker for every point it's behind, up to 20%, so within three to five points a slowed one had it all back. A medium or an easy one gets none of that now. A level is still a handicap of 0, 1 or 2 steps to the game, so an older copy of the town plays along.
+- **Easy bots that weren't** (Ash, 29 December 2026: "Is difficultly on escape artist working? Easy bots seem quite fast and are dodging very often"). In whole games in the real town an easy bot dodged 8% of the time somebody came at it and a hard one 49%, so the dice were right. Three things weren't. **The levels were
+  forgotten:** every bot went back to hard, without a word, each time the page loaded. They're kept on the phone now (`an3d-tag-bots`). **Speed:** an easy one was 10% slower, but every bot was 20% quicker from over 100 m back, which more than made up for it. That's all of it for a hard one, half for a medium one and none for
+  an easy one now (the last number in `LEVELS`, `spurt`). **Dodging on foot:** the dice were thrown four times a second, and a bot that hadn't thrown yet turned sharply anyway, so one on foot nearly always did when a car came at it. They're thrown every frame now, a bot only turns on a yes, and once for each.
+- **No slower on grass** (Ash, the same morning: "Remove slower on grass during escape artist"). It was 10%, for you and the bots, and all of it's gone: `RULES.rough`, `onTar` and `C.tagRoad`.
 - **Planes in the last minute** (`RULES.wing`, `wingLow`, `rollLast`): the escape artist's plane is at 0.85 of its speed, on top of what already slows them the longer they're free and the further ahead they are, and never under half. The roll is called Dodge everywhere, and is back in 10 seconds in the last minute (20 before it). In a plane its button is over Boost on a phone, and beside it on
   a computer. **The Boost nobody could see:** planes had one all along. The helicopter given to whoever makes a catch in the last minute didn't. It goes from 50 to 75 m/s now. How much slower, and how often, are guesses of ours: they're the first lines of the file.
 - **Not tried** between two real phones, or on an iPhone.
@@ -9872,6 +9876,19 @@ Two faults, both in where a click lands (`F.on.clickGo`; now `goSpot`, beside th
   8% still out are garden beds and kerbs that are only drawn, which you walk through as well.
 - **Not tried on an iPhone.** A tap goes by it too.
 - `node --test tools/test-inverloch-click-walk.mjs`
+
+## 15 Williams Street, the pink house behind the hedge (29 December 2026)
+
+Ash, with a picture of it from the game: "render this house". It was a plain salmon box with a smaller one on top (`inverloch-childcare.mjs` drew it, from two photos over the fence). It's in a file of its own now, `inverloch-fifteen.mjs`. Its hedge, drive, fence and letterbox are where they were, in `inverloch-williams-west.mjs`.
+
+- **What it is:** a grey rendered front on four piers, with a porch behind them and a terrace on top; the pale pink rooms upstairs, set back, all to one height with a metal cap; the grey iron roof just showing over that; a low pink wing down the south fence; the garage at the end of the drive. In the yard, a pergola and a pale shed. The big gum
+  over the back lane is there as well: it's behind the house in every picture.
+- **How it was measured:** Google Street View of October 2025, from three spots along the street (none of its pictures are in here). Each corner that shows in two of them was worked out from the way it lies from each. They agree to about 20 cm, and `tools/test-inverloch-fifteen.mjs` keeps those angles. From the street the upstairs looks like three
+  heights: it's one, and further back in places. The back wing, the pergola and the shed are off the satellite picture, set on the street picture's corners. Then the town was drawn from the same three spots and put beside the pictures.
+- **Guesses:** every window on the north and west sides, the shed's walls, the garden behind the hedge, and the front door, which is in the shade of the porch in the one picture that looks that way.
+- **The front garden's about 4 m shorter than it is,** as the town's footpath is that far inside the real boundary along here (17 to 21 are the same). So you see more of the house over the hedge than you would.
+- You can walk up the drive and along the porch to the front door, and press it to claim the house. The rail in front of the door is there in the picture, so you come in at either end.
+- `node --test tools/test-inverloch-fifteen.mjs`
 
 ## Inverloch is one town for the whole visit, on a computer too (29 December 2026)
 
