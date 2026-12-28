@@ -9585,6 +9585,22 @@ About 2,300 triangles, 1,600 on a phone, and six cars. Test: `tools/test-inverlo
 
 **Guesses:** which tree stands where, how high each is but the gum, and where the cable goes at its far end. **Left out:** the 40 signs, and the fence and houses across the road, which are the town's own.
 
+## Inverloch: across the road from Mitre 10 (28 December 2026)
+
+`town3d/inverloch-mitre-verge.mjs`, from photos 6 to 9 of the 35 Rod took round Mitre 10 on 26 December 2026. The grass there had one made-up tree on it, and the highway's far side had a row of round ones.
+
+- **On the grass:** two street lights, the street's name, eleven young trees (some still staked), two old gums and three middling ones, two picnic tables on slabs, the fire danger sign, the bus shelter with its footpath, and the kerb round
+  the corner and along the service road.
+- **Over the highway:** the green sign to Wonthaggi and Morwell with the arrows under it, a brown one for the winery, two more lights, the paddock's fence, and the big gums with the bushes at their feet.
+- **Where things are** is off the aerial, which shows each one's shadow. In the test, each is the same way round from where Rod stood as it is in his photo, to 2.5 degrees. His phone's compass was 23 to 32 degrees out here, so don't
+  go by the bearing in those photos.
+- **It's a piece by itself** (`APART` in `inverloch-rods-list.mjs`), so none of it's drawn unless you're looking that way. About 13,800 triangles, 9,300 on a phone. The crowns have a layer or two of leaves laid flat inside them, so the bush is solid from the air too.
+- **What went:** twelve of the round trees in `app.html` (still made, then thrown away, so the dice come out the same for the rest), and the estate's own tree on the grass.
+- **Not as in life:** the real corner opens out wider and has a concrete island in it. The town's cars would drive through that, so the kerb goes by the town's road.
+- **Guesses:** which tree stands where behind the front of the bush, and the tables and the seat in the shelter. **Left out:** the winery's name, and the other signs along the highway.
+
+Test: `tools/test-inverloch-mitre-verge.mjs`.
+
 ## Inverloch: trees in front of signs (28 December 2026)
 
 Going back through Rod's photos one by one left a few places where a tree nobody planted stood in front of a sign.
@@ -9600,6 +9616,19 @@ Everything on Rod's list draws on one run of the kit's dice, so taking the jetty
 `inverloch-ripple.mjs` does the same with its own. (A check that all the other places came out as they were: `node` a script that asks `K.rnd()` for its next few numbers after the place, before and after.)
 
 About 3,000 triangles, 2,300 on a phone, for 66 trees fewer. Test: `tools/test-inverloch-verges.mjs`.
+
+## Inverloch: lines on The Esplanade and Bayview Avenue, and the caravan park's cabins (28 December 2026)
+
+Three small things left over from going back through Rod's photos, checked against the state's aerial.
+
+- **The Esplanade round the bend** past The Ripple and the yacht club has one unbroken line down the middle, from x 62 to 161 (`UNBROKEN` in `tools/inverloch/road-lines.mjs`), and a short one past the raised crossing by the Angling Club.
+- **Past the Angling Club** there's no line at all, all the way along by the caravan park (`BARE`). The model's own dashes there are left out (`SKIP` in `inverloch-lines.mjs`).
+- **Bayview Avenue between Reilly Street and the BP** has a bike lane each side: a line 2.1 m in from each kerb (`SIDES`), and on past the end of that piece of the avenue, with dashes over the BP's drive (`BIKES`). The avenue's 1.4 m
+  wider here than in life, so it's the distance to the kerb that's right.
+- **The ten cabins across the road from the Angling Club's end** (`invCuttrissDeluxeCabins` in `app.html`) are cream with nearly white roofs. Their colours are worked back from the town's light, as `inverloch-kit.mjs` does.
+- **Left out:** the bikes painted in the lanes, the parking bay at the top by Reilly Street, and the second line past the raised crossing. **A guess:** where the avenue's north line starts, as a tree hides it from the air.
+
+Test: `tools/test-inverloch-road-paint.cjs`.
 
 ## Games, on or off (all three towns, 28 December 2026)
 
