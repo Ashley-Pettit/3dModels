@@ -282,8 +282,15 @@ lot("Ramsey Boulevard, on the grass", [(-277.4, 18.6), (-278.8, 28.4), (-289.8, 
     [slant(row((-278, 19.6), (-279.05, 27.7), (-290, 22), 3, depth=4.7, off=.1, w=2.7, fill=.9, lines=False), 1.4), slant(row((-280.4, 30.2), (-289, 48.6), (-300, 40), 7, depth=4.3, off=.1, w=2.9, fill=.7, lines=False), 2.1)], **only)
 lot("Ramsey Boulevard, by the tussocks", [(-296.7, 67.4), (-304.4, 85.4), (-306.4, 87.6), (-311.6, 88.4), (-309.4, 83), (-302, 66.4)], [slant(row((-297.9, 68.8), (-304.8, 84.4), (-316, 76), 6, depth=4.3, off=.1, w=2.8, fill=.7, lines=False), 2.1)], **only)
 
+# ---- Ramsey Boulevard, beside Rainbow Park (Rod's photos of 27 December 2026: eleven bays on a slant, nose to the footpath, where the town had grass). The lines, the kerb and the path are off the state's
+# aerial photo, to about a quarter of a metre. The path runs right along the kerb, so that's only as high as the street's own (`rise`: how far over the asphalt). The path is inverloch-rainbow-bays.mjs's.
+# r: along the road from the corner of Scarborough Street, and out from its middle line towards the park
+r = lambda s, o: (round(-132.9 - .5837 * s + .812 * o, 2), round(-222.1 + .812 * s + .5837 * o, 2))
+lot("Rainbow Park bays", [(*r(-3.7, 4), 0, 3), (*r(-3.7, 5.2), .15), (*r(-2, 6.6), 1.5), (*r(.1, 10.65), .8), (*r(41.3, 10.65), 1.2), (*r(40.9, 8), 1.5), (*r(40, 4), 0, 3)],
+    [dict(slant(row(r(3.09, 10.65), r(38.02, 10.65), r(20, 0), 11, depth=5, w=3.17), -2.65), full=[0, 2, 4, 5, 7, 9])], rise=.05, own=(1, 3))
+
 # ---------------------------------------------------------------- checks, the cut-outs, the cars
-LAID = ("bare", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
+LAID = ("bare", "rise", "gone", "lines", "aprons", "posts", "trees", "scrub", "accessible", "things")
 def rounded(ring):
     return Polygon([p[:2] for p in ring])
 

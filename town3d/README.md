@@ -9485,3 +9485,18 @@ About 9,300 triangles, 6,800 on a phone. Test: `tools/test-inverloch-rainbow-sou
 
 **Guesses:** which way the limbs go round the back, how high the tallest trees are (the photos cut them off), the trees at the back of the bed (the aerial alone), and what the two signs at the car park say, which Rod only had
 side on. **Left out:** the grass's dry patches but for a few by the track, and the leaf litter.
+
+## Inverloch: the parking beside Rainbow Park (28 December 2026)
+
+Three of Rod's photos of 27 December look along Ramsey Boulevard past the park's coloured fence. The town had grass from the road to a narrow path, and the model's own power pole at the edge of the road.
+
+- **The bays** are "Rainbow Park bays" in `tools/inverloch/lots.py`: eleven of them, 62 degrees to the kerb, nose in. The lines, the kerb and the path are off the state's aerial photo, about a quarter of a metre out.
+- **`rise`** is new for a car park: how far its kerb stands over its asphalt. This one's 5 cm, as high as the street's own, because the footpath runs right along the back of it.
+- **`inverloch-rainbow-bays.mjs`** (`rainbowBays`, last on Rod's list) has the footpath, two posts, the clump of tea-tree with the tall gum in it, and the power pole. A street's asphalt lies about 11 cm higher over the land
+  than a path does here, so the path falls from the kerb to the grass, 15 cm in its 2.9 m, and has a floor of its own for your feet. The path past the shed stops where this one starts (`NORTH`).
+- **The pole:** the bays' cut-out takes the model's own one out, so the one past the last bay carries its line on down the hill, with the cable that goes up the street.
+- **People** walk along it (`BESIDE` in `tools/walkers/own_paths.py`), and one parked car that stood where the bays come out is gone (`INV_CAR_TIDY`).
+
+About 2,300 triangles, 1,600 on a phone, and six cars. Test: `tools/test-inverloch-rainbow-bays.mjs`.
+
+**Guesses:** which tree stands where, how high each is but the gum, and where the cable goes at its far end. **Left out:** the 40 signs, and the fence and houses across the road, which are the town's own.
