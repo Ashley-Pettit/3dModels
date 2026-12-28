@@ -8776,7 +8776,7 @@ goes up and comes down with the other 64 when the Market Day button's pressed (`
   30 times a second and only within 60 m. Nothing listens or fetches.
 - **They're nobody in particular.** The photos are of real volunteers and the site's public, so they aren't copies: the club's blue shirts, caps, a hoodie and a hi-vis vest, mixed up, with no faces or names. The badge is a plain one with the club's name.
 
-**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor, the fruit stall and the truck next door, and the walking frame.
+**Guesses.** How the lids fold, what's in the boxes, the marquee's inside. **Left out:** the marquee's sponsor and the walking frame. (The fruit stall and the truck next door went in the next day: "the fruit, coffee and bread stalls beside the Lions'".)
 
 ## Inverloch Prime goes by its own name and address (27 December 2026)
 
@@ -9598,6 +9598,28 @@ round the corner, and so does the aerial.
 - **Guesses:** the two rooms on the verandah side, and how many windows there are along the middle of the back, as the fence and the angle hide them.
 
 Tests: the last two in `tools/test-inverloch-abeckett-top.mjs`.
+
+## Inverloch: the fruit, coffee and bread stalls beside the Lions' (28 December 2026)
+
+`town3d/inverloch-market-stalls.mjs`. Rod's ten photos of the Lions' stall (27 December 2026, "Create a market model") have three more stalls in them, and they go up with the rest on market day, on sites 1 to 3 and 44, in place of the
+made-up ones there. Nobody was on site 2: the coffee van was parked across it. So 62 stalls go up, not 65.
+
+- **Where they are.** Nine of the photos were solved together from the Lions' marquee, which was already in its place: each camera, the four other marquees and the truck. The stalls come out within about 30 cm of where the photos have them,
+  the coffee van within half a metre. The long blue marquee is 40 cm shorter than in life and the truck is 15 cm further west, so they're clear of the made-up stall on site 45.
+- **Fruit:** two blue marquees, tables under black cloths, a stack of apricots, a heap of oranges, garlic in nets and in a basket, greens, crates, and a white truck behind with its side door open on the stall.
+- **Coffee:** a maroon marquee, a counter with palings across it, the menu and four small blackboards, two cool boxes, a table of cups to keep, and a white van backed up to it with its tail up and its side door slid back.
+- **Bread:** a white marquee, a banner, crates of loaves on two tables.
+- **Its own kit,** made when the market goes up and let go of when it's packed away, as the Lions' is: about 7,800 triangles (5,400 on a phone) and one picture, less than 50 ms here. If they can't be made, the made-up stalls go up on those
+  sites instead (`show` in `glade-market.mjs`).
+- **You can walk in under them.** What stops you is each table, leg, truck and van (`SOLID`). One test floods the lawn from the path and fails if there's a spot you couldn't walk out of. Two of the Lions' volunteers moved for that and for
+  the fruit stall's corner post.
+- **Faces look outwards** (`put`). A flat piece that faces in is streaked by its own shadow: the truck's cab was, until they were turned round.
+- **No names:** the stallholders', the marquees' and the truck's makers', and the prices, are left off. Nobody in the photos is here.
+
+**Guesses:** the far ends of the tables, what's inside the truck and the van, and the words on the blackboards. **Left out:** the bread stall's van (the bank's steeper there in the town than in the photo, so it would lean), and the food
+trailer across the path, which only shows its corner.
+
+Tests: `tools/test-inverloch-market-stalls.mjs`.
 
 ## Inverloch: across the road from Mitre 10 (28 December 2026)
 

@@ -3,8 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { THREE, LANDS, along, inside, toLine } from "./inverloch/places-stub.mjs";
-import * as L from "../town3d/inverloch-lions-stall.mjs?v=1";
+import * as L from "../town3d/inverloch-lions-stall.mjs?v=2";
 import { createGladeMarket, LIONS_ROOF } from "../town3d/glade-market.mjs";
+import { SITES as BESIDE, SOLID as THEIRS } from "../town3d/inverloch-market-stalls.mjs?v=1";
 import { marketSites, siteDepth } from "../town3d/glade-market-data.mjs";
 import { gladeWalkingRoute } from "../town3d/glade-walking.mjs";
 import { fights } from "./flicker/planes.mjs";
@@ -29,7 +30,7 @@ test("you can walk up to the tables, and in under it from the side to the barbec
 test("market day puts it up and packs it away with the rest, and won't while you're standing in it", () => {
   const shapes = [], handles = [], collision = { depth: () => 0, worldBox: (...q) => { const s = { q }; shapes.push(s); return s; } }, model = { groundAt: LANDS.High, addParts: parts => { const h = { parts, gone: false, moved: 0, remove() { this.gone = true; }, setMatrix(i, m) { assert.ok(i < parts.length && m.length === 16 && m.every(Number.isFinite)); this.moved++; } }; handles.push(h); return h; } };
   class Color { constructor(h) { this.h = h; } setHex(h) { this.r = (h >> 16 & 255) / 255; this.g = (h >> 8 & 255) / 255; this.b = (h & 255) / 255; return this; } toArray() { this.setHex(this.h); return [this.r, this.g, this.b]; } } class BoxGeometry { constructor() { const v = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map(p => p.map(n => n / 2)); this.attributes = { position: { getX: i => v[i][0], getY: i => v[i][1], getZ: i => v[i][2] } }; this.index = { array: [0, 1, 2, 0, 2, 3] }; } dispose() {} }
-  const M = createGladeMarket({ ...THREE, Color, BoxGeometry }, collision, gladeWalkingRoute); M.install(model); assert.equal(shapes.length, 64 + L.SOLID.length); assert.ok(shapes.every(s => s.hidden));
+  const M = createGladeMarket({ ...THREE, Color, BoxGeometry }, collision, gladeWalkingRoute); M.install(model); assert.equal(shapes.length, 64 - BESIDE.length + L.SOLID.length + THEIRS.length); assert.ok(shapes.every(s => s.hidden));
   const where = (a, b) => { const [x, z] = L.at(a, b); return { x, z }; }; for (const [a, b] of [[.25, 0], [0, 2.7], [-2.35, 3.7]]) assert.equal(M.setEnabled(model, true, where(a, b)), false, `${a}, ${b}`); assert.equal(handles.length, 0);
   assert.equal(M.setEnabled(model, true, where(0, 5.2)), true); assert.equal(handles.length, 2); assert.ok(handles[0].parts.length >= 3 && handles[1].parts.length === L.MOVES.length); assert.ok(shapes.every(s => !s.hidden));
   M.frame(1000, where(0, 200)); assert.equal(handles[1].moved, 0, "nothing's worked out from far off"); M.frame(1040, where(0, 6)); M.frame(1050, where(0, 6)); assert.equal(handles[1].moved, L.MOVES.length, "30 times a second at most"); M.frame(1080, null);
