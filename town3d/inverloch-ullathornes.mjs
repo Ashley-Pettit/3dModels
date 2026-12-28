@@ -8,9 +8,9 @@
 // Left out: the phone numbers and small print on things, and everybody's cars.
 //
 // The town's own places: metres, x to the east and z to the south.
-import { inside, line, four, clear, paint } from "./inverloch-kit.mjs?v=12";
-import { outline, inset } from "./inverloch-junction.mjs?v=2";
-import { scrub, beside } from "./inverloch-scrub.mjs?v=1";
+import { inside, line, four, clear, paint } from "./inverloch-kit.mjs?v=13";
+import { outline, inset } from "./inverloch-junction.mjs?v=3";
+import { scrub, beside } from "./inverloch-scrub.mjs?v=2";
 
 export const MID = [-1874, -570.4], RIM = 4.45, APRON = 4.1, KERB = 2.42, BED = 2.12;
 export const ownIslands = (x, z) => Math.hypot(x - MID[0], z - MID[1]) < 3;      // (the model and the page draw nothing of their own on this ring)
@@ -154,7 +154,7 @@ export function build(K, T, m) {
   for (const [i, R] of FLOOR.entries()) { const e = i ? [...EDGE.ring, ...EDGE.track.slice(1)] : EDGE.road, far = (x, z) => { let d = 1e9; for (let k = 0; k + 1 < e.length; k++) { const Q = line(e[k], e[k + 1]), u = Math.max(0, Math.min(Q.L, (x - e[k][0]) * Q.u[0] + (z - e[k][1]) * Q.u[1])), q = Q.at(u); d = Math.min(d, Math.hypot(x - q[0], z - q[1])); } return d; }; G.fill(R, (x, z) => 3.4 + Math.min(1, far(x, z) / 6) * 2.8, { step: small ? 5 : 4.1, not: (x, z) => TREES.some(t => Math.hypot(t[0] - x, t[1] - z) < 1.7) }); }
   for (const [x, z, h, w, hue, bark, r] of TREES) G.tree(x, z, h, w, { hue, bark, r, trunks: h > 11 ? 2 : 1, from: .36, n: small ? 4 : 6 });
   // the she-oaks: a leaning trunk that forks low, and long thin leaves that hang like hair, brown-green
-  for (const [i, [x, z, h, w, r]] of OAKS.entries()) { const g = ground(x, z), lean = i ? [-.4, .2] : [-.75, -.15], P = (a, d, y) => [x + lean[0] * y / 4 + Math.cos(a) * d, g + y, z + lean[1] * y / 4 + Math.sin(a) * d], hex = i ? 0x6f6459 : 0x5b5047, top = P(0, 0, 3); K.limb([x, g - .3, z], P(0, .02, 1.5), r, r * .85, hex); K.limb(P(0, .02, 1.5), top, r * .85, r * .72, hex); K.post(x, z, r);
+  for (const [i, [x, z, h, w, r]] of OAKS.entries()) { const g = ground(x, z), lean = i ? [-.4, .2] : [-.75, -.15], P = (a, d, y) => [x + lean[0] * y / 4 + Math.cos(a) * d, g + y, z + lean[1] * y / 4 + Math.sin(a) * d], hex = i ? 0x6f6459 : 0x5b5047, top = P(0, 0, 3); K.limb([x, g - .3, z], P(0, .02, 1.5), r, r * .85, hex); K.limb(P(0, .02, 1.5), top, r * .85, r * .72, hex); K.plant(x, z, r);
     for (const [a, d, y, k] of [[3.5, 1.7, 5.6, .56], [5.2, 1.2, 6.4, .5], [1.1, 1.4, 6, .5], [2.4, 2, 5.4, .42]].slice(0, small ? 3 : 4)) { K.limb(top, P(a, d, y), r * k, r * k * .6, hex, .94); K.limb(P(a, d, y), P(a + .2, d * 1.7, y * 1.3), r * k * .6, r * .1, hex, .9); }
     for (let k = 0, n = small ? 6 : 10; k < n; k++) { const a = k * 2.4 + i, d = w * (.25 + .5 * Math.sqrt((k + .5) / n)), y = h * (.86 - .4 * (k / n)), R = w * span(.3, .4), c = P(a, d, y); K.leaves(...c, R * .66, R * .5, pick([0x3a3f2a, 0x42452f, 0x343a27]), { rough: .2, n: 6 }); for (let j = 0; j < (small ? 3 : 5); j++) { const t = a + j * 6.283 / (small ? 3 : 5) + span(-.3, .3), v = [Math.cos(t), Math.sin(t)], q = [c[0] + v[0] * R * .7, c[2] + v[1] * R * .7]; G.card(q, v, R * span(1.6, 2.1), R * span(1.9, 2.4), c[1] - R * 1.25 - ground(...q), "clump", [.39, .39, .28], span(.8, 1.05), -R * .15, 0); } } }
   // the gums on the grass across the road, and the power pole by the first

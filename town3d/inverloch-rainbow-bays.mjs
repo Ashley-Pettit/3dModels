@@ -6,9 +6,9 @@
 //
 // In this town a street's asphalt lies about 11 cm higher over the land than a path does. So this one falls from the kerb to the grass, 15 cm in its 2.9 m, and you can't see that it does.
 // Guesses: which tree stands where in the clump, and how high each is but the gum; how far the bare earth goes round the posts where the path stops; and where the cable goes at its far end (to the town's next pole here).
-import { clear, line } from "./inverloch-kit.mjs?v=12";
-import { scrub } from "./inverloch-scrub.mjs?v=1";
-import { trees } from "./inverloch-trees.mjs?v=1";
+import { clear, line } from "./inverloch-kit.mjs?v=13";
+import { scrub } from "./inverloch-scrub.mjs?v=2";
+import { trees } from "./inverloch-trees.mjs?v=2";
 
 // ---- the road's own measure: metres along it from the corner of Scarborough Street, and out from its middle towards the park (tools/inverloch/lots.py has the same)
 export const at = (s, o) => [-132.9 - .5837 * s + .812 * o, -222.1 + .812 * s + .5837 * o];

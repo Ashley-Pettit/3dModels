@@ -39,7 +39,9 @@ one in Settings. A site or browser without the password is asked for it by Save 
 Whether Inverloch's market is on is kept here too, so it stays how Ash leaves it for every player ("If I turn the market on in Inverloch,
 leave it on. For all players to see. And vica versa"). It's a layer of its own in the map edits' store, `inverloch-market`, so the Worker
 didn't change: each time Ash turns it on or off, `POST /edits/inverloch-market` adds `{paint: [[1 or 0, when]], gone: {}}`, and the newest
-`when` counts. No town loads that layer as map edits. To see it: `GET /edits/inverloch-market/all`.
+`when` counts. No town loads that layer as map edits. To see it: `GET /edits/inverloch-market/all`. Since 28 December 2026 it can
+be a 2 as well: always up, with its big button gone (Settings, Just you). The carnival (`inverloch-carnival`) and the Christmas tree
+(`inverloch-xmas`, only ever a 2 or a 0) are kept the same way.
 The Family Carnival's the same since 27 December 2026, in `inverloch-carnival`.
 
 ## Taking posts down (21 December 2026)

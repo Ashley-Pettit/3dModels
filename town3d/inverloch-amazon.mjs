@@ -11,7 +11,7 @@
 //
 // Metres: x east, z south, y up. On her: s along from her middle (to the east, the surf club's way), v across (out to sea).
 // One piece and one small picture, made as the town opens. In play, `frame` only picks whether you're near enough to draw it. It listens for nothing and fetches nothing.
-import { paint } from "./inverloch-kit.mjs?v=12";
+import { paint } from "./inverloch-kit.mjs?v=13";
 
 export const WRECK = { x: -2914.3, z: 1303.2, turn: -.419, long: 28.5, wide: 7.2 }, SEEN = 800;   // (SEEN: how far off she's drawn)
 const C = Math.cos(WRECK.turn), S = Math.sin(WRECK.turn), HALF = WRECK.long / 2;

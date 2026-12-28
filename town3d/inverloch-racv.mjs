@@ -6,7 +6,7 @@
 // glass two storeys high to the sea, orange boards on the side you arrive at, the cabins' brown boards and red timber decks. Heights are by eye.
 // The rooms' windows on the inland side, and the insides, aren't known from any photo: plain. The car parks are inverloch-lots.mjs's.
 import { westKit, inside, rect, latLon } from "./west-kit.mjs?v=2";
-import * as sites from "./inverloch-racv-vans.mjs?v=2";  // (the caravan sites along its loop road)
+import * as sites from "./inverloch-racv-vans.mjs?v=3";  // (the caravan sites along its loop road)
 
 // u: metres along the front from its south corner, v: metres inland from the front
 const O = [-3791, 1363], U = [.81, -.587], N = [-.587, -.81];
@@ -96,7 +96,7 @@ export function installRacv(THREE, m, { grid, small } = {}) {
   for (let i = 0; i < 190; i++) { const u = -44 + rnd() * 158, v = (u < 0 ? -1 : -13) - rnd() * (u < 0 ? 9 : 10), p = at(u, v); if (m.roadSurfaceAt?.(...p) != null || u > 48 && u < 64 && v > -14) continue; const g = ground(...p), r = .45 + rnd() * .75; K.lump(p[0], g + r * .4, p[1], r, r * .85, r, [0x8b8a4c, 0x6d7c45, 0x9a9158, 0x5b6f3d][Math.floor(rnd() * 4)], .3); }
   // trees round the villas: tea-tree and banksia, never on a lane, a path or a roof
   const TEA = [0x6b8049, 0x5d7240, 0x7a8c4f, 0x586d3d]; let trees = 0; for (let i = 0; i < 700 && trees < 130; i++) { const x = -4155 + rnd() * 330, z = 1185 + rnd() * 235; if (PLACES.some(q => Math.hypot(q.x - x, q.z - z) < (q.kind === "big" ? 14 : 8.5)) || !PLACES.some(q => Math.hypot(q.x - x, q.z - z) < 24) || inside(K.grow(PLAY, 3), x, z) || Math.hypot(x - PILLOW[0], z - PILLOW[1]) < 8) continue; if ([[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => m.roadSurfaceAt?.(x + a, z + b) != null)) continue;
-    const g = ground(x, z), h = 3 + rnd() * 2.6; for (const s of [-.35, .3]) beam([x, g - .2, z], [x + s * h * .5, g + h * .7, z + (rnd() - .5) * h * .4], .09, 0x5e5348); K.lump(x, g + h * .82, z, h * .46, h * .3, h * .42, TEA[Math.floor(rnd() * 4)]); K.lump(x + h * .26, g + h * .66, z - h * .16, h * .3, h * .2, h * .28, TEA[Math.floor(rnd() * 4)]); grid?.post(x, z, .22, (a, b) => [a, b]); trees++; }
+    const g = ground(x, z), h = 3 + rnd() * 2.6; for (const s of [-.35, .3]) beam([x, g - .2, z], [x + s * h * .5, g + h * .7, z + (rnd() - .5) * h * .4], .09, 0x5e5348); K.lump(x, g + h * .82, z, h * .46, h * .3, h * .42, TEA[Math.floor(rnd() * 4)]); K.lump(x + h * .26, g + h * .66, z - h * .16, h * .3, h * .2, h * .28, TEA[Math.floor(rnd() * 4)]); grid?.plant(x, z, .22, (a, b) => [a, b]); trees++; }
 
   // the planted bed below the rooms at the north end (its bark is laid with the courts): tussocks and saltbush between their decks and the path
   for (const { ring } of [WINGS[4], WINGS[5]]) { const [a, b] = ring, c = mid(ring), l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], s = Math.sign((a[0] - c[0]) * -t[1] + (a[1] - c[1]) * t[0]), n = [-t[1] * s, t[0] * s], p = (d, o) => [a[0] + t[0] * d + n[0] * o, a[1] + t[1] * d + n[1] * o];

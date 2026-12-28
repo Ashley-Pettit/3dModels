@@ -9,8 +9,8 @@
 //
 // Guesses: the rigging past what the photos show, the small print and pictures on the boards (plain ones of our own), the sheds' backs, and the bush behind. Not here: the locks and cabinets' labels,
 // phone numbers, the plastic chairs, and the emblems on the signs.
-import { inside, line, four } from "./inverloch-kit.mjs?v=12";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
+import { inside, line, four } from "./inverloch-kit.mjs?v=13";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
 
 export const HIGH = { ketch: 6.1, deck: 6.3, work: 6.5, club: 5.9 };
 

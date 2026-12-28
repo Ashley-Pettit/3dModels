@@ -6,7 +6,7 @@
 // aerial photo, and agree within about 10 cm, but for heights: the street here climbs twice as fast in the model as it does in life, so what's at the south end stands a bit higher off the lawn.
 // The town's footpath runs 1.6 m nearer the buildings than the real one, so the lawn is that much narrower and the sign and the parking come in with it. The four cabins down the back are
 // app.html's (invWilliamsCabins, which leaves out its own front when this loads). Not here: the parked cars, who's staying, and anything through the windows.
-import { inside } from "./inverloch-kit.mjs?v=12";
+import { inside } from "./inverloch-kit.mjs?v=13";
 
 // u: metres along the front from its north end, going south; o: metres out from it to the street (less than nothing going back along the drive)
 const A = [-8.1, -497.1], U = [-.124, .9923], N = [-.9923, -.124];
@@ -96,5 +96,5 @@ export function build(K) {
     tops.forEach(([e, s, h], j) => { const [X0, Y, Z] = Q(e, s, h), R = 1 + (j * 5 % 4) * .06; K.leaves(X0, Y + .1, Z, R * .66, R * .42, [0x56632f, 0x64713a, 0x49572b][j % 3], { rough: .3, n: 6 });
       for (let i = 0, n = small ? 4 : 7; i < n; i++) { const a = i * 2.4 + K.rnd(), d = R * (.3 + .7 * (i + .5) / n), c = Math.cos(a), q = Math.sin(a), t = a + 1.57 + (K.rnd() - .5) * 1.1, w = .48 + K.rnd() * .26, l = .95 + K.rnd() * .6, top = Y + R * (.62 - .5 * (d / R) ** 2) + K.rnd() * .16, u = Math.cos(t) * w, v = Math.sin(t) * w, px = X0 + c * d, pz = Z + q * d, o = .14 * l; K.piece("beachBox.drape", [[px - u + c * o, top - l, pz - v + q * o], [px + u + c * o, top - l, pz + v + q * o], [px + u, top, pz + v], [px - u, top, pz - v]], 0, 1, 0, 1, .42 + K.rnd() * .2); }
       if (!small || j % 2) for (let i = 0; i < 2; i++) { const a = j * 1.9 + i * 2.6, d = R * .86; K.twigs(X0 + Math.cos(a) * d, Y - .15 + K.rnd() * .3, Z + Math.sin(a) * d, .1, .1, 0xb4392b, 2, .26); } });
-    K.post(x, z, .4); }
+    K.plant(x, z, .4); }
 }

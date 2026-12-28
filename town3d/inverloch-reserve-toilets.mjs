@@ -4,10 +4,10 @@
 // From six of the photos he took that morning (none of them is in here), solved together with the block's own shape. The courses of brick say how high it is: 27 and a half at its west end, 30 at its
 // east, where the land's lower. The state's aerial photo says where it sits. The gates are shut in his photos, so they are here, and there's nothing made behind them.
 // Guesses: which trees are in the hedge, and how it looks from the lane; the round sign's words, too small to read; the far side of the switchboard.
-import { clear, inside, four, line } from "./inverloch-kit.mjs?v=12";
-import { scrub } from "./inverloch-scrub.mjs?v=1";
-import { trees } from "./inverloch-trees.mjs?v=1";
-import { hedges } from "./inverloch-hedge.mjs?v=1";
+import { clear, inside, four, line } from "./inverloch-kit.mjs?v=13";
+import { scrub } from "./inverloch-scrub.mjs?v=2";
+import { trees } from "./inverloch-trees.mjs?v=2";
+import { hedges } from "./inverloch-hedge.mjs?v=2";
 
 // ---- the block's own measure: a metres along its north wall from the west end, b metres back from it, to the south
 const O = [-342.1, -483.5], A = [.99523, .09758], B = [-.09758, .99523];
@@ -69,5 +69,5 @@ export function build(K) {
   // ==== the hedge along the lane: tea-tree and wattle, with two bare-topped ones standing over it, and the bigger trees at its far end
   hedges(K, G).hedge(HEDGE.mid, { h: 4.4, wide: HEDGE.wide, kind: "mixed" }); K.lay("bed", STRIP); for (let i = 0; i + 1 < HEDGE.mid.length; i++) { const Q = line(HEDGE.mid[i], HEDGE.mid[i + 1]); K.wallIn(four(Q, 0, Q.L, -.8, .8)); }
   const { open } = trees(K, G); open([-343, -473.3], 9.4, { stems: [[1.2, .18], [3.2, .2], [5.2, .22]], r: .2, bark: 0x6f675c, hue: "tea", head: 1.7, arms: 4, low: .5 }); open([-347.3, -473.6], 8.8, { stems: [[.4, .16], [2.6, .22], [4.7, .2]], r: .18, bark: 0x756c60, hue: "dark", head: 1.55, arms: 4, low: .52 });
-  for (const [x, z, h, w] of [[-301, -470.4, 8, 4.6], [-283, -472.4, 8.4, 4.8], [-272, -467.4, 7.6, 4.4]]) { G.tree(x, z, h, w, { hue: "tea", trunks: 2, r: .2, from: .24 }); K.post(x, z, .4); }
+  for (const [x, z, h, w] of [[-301, -470.4, 8, 4.6], [-283, -472.4, 8.4, 4.8], [-272, -467.4, 7.6, 4.4]]) { G.tree(x, z, h, w, { hue: "tea", trunks: 2, r: .2, from: .24 }); K.plant(x, z, .4); }
 }

@@ -80,7 +80,7 @@ export const PLACES = [
 
   p(ROUND, "Inverloch Airfield", "The grass airstrip north of town, by the hangar", 662, -2622, "airport runway plane airstrip"),
   p(ROUND, "Bunurong Field", "The grass airfield west of town, off the Bass Highway", -5295, -2046, "airport airfield runway plane helicopter airstrip"),
-  p(ROUND, "The coach stop", "Ramsey Boulevard and The Esplanade", -16, -266, "bus stop v/line vline"),
+  p(ROUND, "The coach stop", "Ramsey Boulevard and The Esplanade", -15.4, -263.5, "bus stop v/line vline"),  // (where you wait: the V/Line bus stands at the kerb)
   p(ROUND, "The BP", "Williams Street and Bayview Avenue, by the roundabout", -41, -594, "petrol station servo service station fuel unleaded diesel gas lpg autogas bottle swap ice bait garage"),
   p(ROUND, "Car charging, Ramsey Boulevard", "Beside the Environment Centre", -88, -257, "ev charger electric charging station chargefox"),
   p(ROUND, "Car charging, RACV resort", "In the resort's car park", -3840, 1330, "ev charger electric charging station chargefox", { quiet: true }),

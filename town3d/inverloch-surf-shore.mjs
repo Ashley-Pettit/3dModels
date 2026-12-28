@@ -3,8 +3,8 @@
 // before the beach was rebuilt. The land itself, and where the scrub stops, are tools/inverloch/surf_club_shore.py's (its EDGE is this one), and the rows of young grass are inverloch-surf-beach.mjs's.
 //
 // Where each stick, creeper and star picket is, and the bank past the first 30 m, are by eye. Not here: the council's and the state's badges, the QR code, and the small print.
-import { inside, line, four } from "./inverloch-kit.mjs?v=12";
-import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
+import { inside, line, four } from "./inverloch-kit.mjs?v=13";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=2";
 
 // the scrub's edge along the top of the bank, going east
 export const EDGE = [[-2410, 1043], [-2398, 1043], [-2391, 1040.5], [-2386, 1037.5], [-2381, 1034], [-2375, 1032], [-2365, 1030.5], [-2355, 1029.5], [-2345, 1028.5], [-2335, 1027.5], [-2325, 1026.5], [-2315, 1026], [-2300, 1026], [-2285, 1027.5], [-2270, 1030], [-2255, 1034], [-2240, 1038], [-2230, 1040], [-2200, 1041], [-2180, 1041.5], [-2150, 1041], [-2130, 1041.5], [-2110, 1043.5]];
@@ -29,7 +29,7 @@ export function build(K) {
   K.lay("bark", [...CORNER, [-2502.4, 1040.4], [-2519.6, 1042.6]]); S.face(CORNER, { h: 2.3, kind: "green", ends: [.4, .3] }); hold(CORNER);
   for (const [x, z, r, h] of [[-2516.6, 1045.2, 1.9, 2.8], [-2512.2, 1043.8, 2, 3.1], [-2507.4, 1043.4, 1.9, 2.9], [-2503.8, 1044.6, 1.6, 2.6]]) { S.lump(x, z, r * .8, h * .48, h * .36, 0x42502f); S.front(x, z, r, h * .3, h, 1.57); S.crest(x, z, r, h * .66); }
   // the tea-trees behind the rail with the banner on it: bare dark trunks, with what leaves they have left up top
-  const T = { bark: 0x3f372f, hue: "sea", from: .5 }; HUES.sea ??= [.31, .37, .25]; for (const [x, z, h, w, trunks] of [[-2377.6, 1026.4, 6.4, 2.9, 3], [-2372.8, 1027.6, 5.6, 2.5, 2], [-2366.6, 1025.8, 6, 2.8, 3]]) { S.tree(x, z, h, w, { ...T, trunks, n: small ? 4 : 6 }); K.post(x, z, .25); }
+  const T = { bark: 0x3f372f, hue: "sea", from: .5 }; HUES.sea ??= [.31, .37, .25]; for (const [x, z, h, w, trunks] of [[-2377.6, 1026.4, 6.4, 2.9, 3], [-2372.8, 1027.6, 5.6, 2.5, 2], [-2366.6, 1025.8, 6, 2.8, 3]]) { S.tree(x, z, h, w, { ...T, trunks, n: small ? 4 : 6 }); K.plant(x, z, .25); }
   // dead ones on the edge, and sticks lying where the bank went
   const stick = (x, z, a, l, h, r = .035, hex = WOOD) => { const c = Math.cos(a), s = Math.sin(a), P = (d, y, e = 0) => [x + c * d - s * e, ground(x + c * d, z + s * d) + y, z + s * d + c * e], k = P(l * .5, h * .55 + .05); K.limb(P(0, -.06), k, r, r * .7, hex, 1); K.limb(k, P(l, h), r * .7, r * .3, hex, .93); if (!small || l > 1.6) K.limb(k, P(l * .82, h + l * .16, l * .22), r * .5, r * .2, hex, .9); };
   for (const [x, z, a, l, h] of [[-2369.4, 1031.6, .4, 2.6, 1.5], [-2362, 1031, 2.5, 2.2, 1.2], [-2352.6, 1029.8, .9, 2.4, 1.6], [-2341.4, 1029.2, 2.8, 2, .9]]) stick(x, z, a, l, h, .06);

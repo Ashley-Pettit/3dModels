@@ -6,7 +6,7 @@
 // The land's the town's own, and it climbs to the north-west: the row behind steps up with it, and the west end of the front row is dug in.
 //
 // Each row has a frame of its own: u metres along it from the west end, n metres towards the front from the back wall.
-import { line, inside, clear } from "./inverloch-kit.mjs?v=12";
+import { line, inside, clear } from "./inverloch-kit.mjs?v=13";
 
 const frame = ([x, z], [a, b]) => { const l = Math.hypot(a, b), D = [a / l, b / l], N = [-D[1], D[0]]; return { D, N, P: (u, n) => [x + D[0] * u + N[0] * n, z + D[1] * u + N[1] * n], of: (X, Z) => [(X - x) * D[0] + (Z - z) * D[1], (X - x) * N[0] + (Z - z) * N[1]] }; };
 export const FRONT = { ...frame([36.7, -269.4], [.846, .533]), y: 8.05, units: [[0, 8], [8, 16.25], [18.95, 27.5], [33.4, 41.8]], doors: [[[.9, 3.2], [4.8, 7]], [[2.3, 4.2], [5.4, 7.1]], [[1.1, 3.55], [4.95, 6.95]], [[.95, 3.4], [4.5, 7.3]]] };
@@ -62,7 +62,7 @@ export function build(K, town) {
     for (const [kind, u0, u1, n0 = DEEP] of [["concrete", .75, 2.9], ["lawn", 2.9, 8.35], ["bed", 8.45, 16.4], [0x7d6a5f, 16.4, 19.45, 6.3], ["lawn", 19.55, 30.75, 6.7], ["lawn", 30.85, 33.4, 6.7], ["concrete", 33.4, 34.5], ["lawn", 34.5, 43.3]]) { const m = Math.min(u0 + .001, 43); K.lay(kind, to(f, [u0, n0], [u1, n0], [u1, FENCE(u1) - .06], [m, FENCE(m) - .06])); }
     for (const [u, r, h, hex] of [[5.6, 1.15, 2, 0x43513a], [7, 1.05, 1.8, 0x4c5a3f], [9.8, 1, 1.75, 0x43513a], [11.4, 1.2, 1.95, 0x3f4c35], [13.2, 1, 1.8, 0x4c5a3f], [40.6, 1.1, 2.1, 0x4d6340]]) K.bush(...f.P(u, FENCE(u) - 1.15), r, h, hex, small ? 3 : 5);
     // (and the dark cypress and the shrub across the drive from the end one)
-    for (const [x, z, h, r, hex] of [[78.7, -239.4, 9.6, 1.25, 0x263a24], [78.9, -235, 4.2, 1.7, 0x41552f]]) { const g = ground(x, z), k = small ? 3 : 4; for (let i = 0; i < k; i++) { const t = i / k; K.leaves(x + Math.sin(i * 2.1) * .12, g + h * (.2 + t * .62), z + Math.cos(i * 2.1) * .12, r * (1 - t * .62), h * .24, hex, { rough: .14, sprays: small ? 0 : 2 }); } K.post(x, z, r * .5); }
+    for (const [x, z, h, r, hex] of [[78.7, -239.4, 9.6, 1.25, 0x263a24], [78.9, -235, 4.2, 1.7, 0x41552f]]) { const g = ground(x, z), k = small ? 3 : 4; for (let i = 0; i < k; i++) { const t = i / k; K.leaves(x + Math.sin(i * 2.1) * .12, g + h * (.2 + t * .62), z + Math.cos(i * 2.1) * .12, r * (1 - t * .62), h * .24, hex, { rough: .14, sprays: small ? 0 : 2 }); } K.plant(x, z, r * .5); }
     PATH.slice(1).forEach(([u1, a1, b1], i) => { const [u0, a0, b0] = PATH[i]; K.lay("concrete", to(f, [u0, a0], [u1, a1], [u1, b1], [u0, b0])); }); { const [u, a, b] = PATH.at(-1); K.lay("concrete", [f.P(u, a), [69.497, -230.65], [69.463, -228.1], f.P(u, b)]); } for (let u = 4.8; u < 43; u += 1.6) K.mark(to(f, [u, FENCE(u) + .08], [u, FENCE(u) + 2.14]), .022, 0x8e897d, .012);
     // (the solar panels on the backs of the two in the middle)
     for (const [u0, u1] of [[9, 15.4], [19.8, 26.6]]) { const p = (u, n) => { const [x, z] = f.P(u, n); return [x, Y + 4.38 + (n + .35) * .376 + .1, z]; }; K.plate([p(u1, 1.4), p(u0, 1.4), p(u0, 3), p(u1, 3)], 0x222b3d, { eave: f.N, t: .05, edge: 0x8d9294, under: 0x44484c }); } }
