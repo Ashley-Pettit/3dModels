@@ -7450,7 +7450,7 @@ Ash, of the empty block beside Inlet Fish & Chips: "In this vacant block of land
 - **The pictures** are taken in the town by `node tools/inverloch/sign_pictures.cjs`. Take one again when its place changes, and raise the `?v=` on it. The T-rex's and the dolphin's were taken by hand.
 - **The tour** flashes the real buttons (`steps`). If a button's renamed or moved it follows it; one that isn't on the screen is left out. It opens Go to for You drive, Autodrive and Jump, without bringing a phone's keyboard up.
 - **Feedback** goes to Ash as a letter in the town's mail, starting "Compliment:", "Complaint:" or "Request:". He sees what's come in under the form. It isn't private, and the form says so.
-- **The video** (`prime/inverloch-prime.mp4`, 17 MB: Ash's "Inverloch Prime v9" at 720p) isn't fetched until Watch the video is pressed. Its index is at the front of the file, so it plays as it comes, with a
+- **The video** (`prime/inverloch-prime.mp4`, 17 MB: Ash's "Inverloch Prime v10" at 720p) isn't fetched until Watch the video is pressed. Its index is at the front of the file, so it plays as it comes, with a
   spinner while it's waiting. The town's own sounds stop while it's on (`T.snd.quiet`) and the rest of it isn't fetched once you leave it (`P.leave`). For a new one: `ffmpeg -i new.mp4 -r 30 -c:v libx264 -crf 27 -g 90 -c:a copy -movflags +faststart`, a
   picture of its first frame beside it, and raise both `?v=` in `VIDEO`.
 - On a computer, a click that both handed the mouse to the view and opened a card left you unable to click the card (the for sale signs had it too): the mouse is let go again now (`F.on.lockChange`).
