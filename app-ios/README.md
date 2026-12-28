@@ -55,7 +55,7 @@ off (`ExploreViewController` in `ios/App/App/SceneDelegate.swift`).
 7. **GitHub secrets:** at https://github.com/Ashley-Pettit/3dModels/settings/secrets/actions add four repository secrets:
    - `ASC_KEY_ID`: the Key ID
    - `ASC_ISSUER_ID`: the Issuer ID
-   - `ASC_KEY_P8`: the whole text of the `.p8` file, including the BEGIN and END lines
+   - `ASC_KEY_P8`: the whole text of the `.p8` file (`apple_key.py` puts its lines back if they were lost in the pasting)
    - `APPLE_TEAM_ID`: the Team ID
 8. **First build:** at https://github.com/Ashley-Pettit/3dModels/actions/workflows/ios-app.yml press Run workflow (upload ticked). About 15 minutes later the build shows in App Store Connect under TestFlight.
 9. **Try it:** add yourself as an internal tester in TestFlight and install it from the TestFlight app.

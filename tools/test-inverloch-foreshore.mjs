@@ -29,7 +29,7 @@ test("the toilets are on level ground, clear of the paths, and you can walk thro
   const path = roads.filter(r => r.kind === 7); for (const p of BLOCK) assert.ok(path.every(r => toLine(r.line, ...p) > r.half + .3), "the path runs into the block"); const b = town.buildings[204].p; assert.ok(gone([0, 2, 4, 6].reduce((s, i) => s + b[i], 0) / 40, [1, 3, 5, 7].reduce((s, i) => s + b[i], 0) / 40), "the box it replaces");
 });
 test("the scrub is in the town's own list, off the paths, the car park and the bowls club", () => {
-  const raw = Buffer.from(town.trees, "base64"), have = new Set(); for (let i = 0; i + 5 < raw.length; i += 6) have.add([raw.readInt16LE(i) / 4, raw.readInt16LE(i + 2) / 4, raw[i + 4], raw[i + 5]].join()); assert.equal(town.counts.trees, raw.length / 6); const T = [...toilets.SCRUB, ...jetty.SCRUB]; assert.ok(T.length > 200);
+  const raw = Buffer.from(town.trees, "base64"), have = new Set(); for (let i = 0; i + 5 < raw.length; i += 6) have.add([raw.readInt16LE(i) / 4, raw.readInt16LE(i + 2) / 4, raw[i + 4], raw[i + 5]].join()); assert.equal(town.counts.trees, raw.length / 6); const T = toilets.SCRUB; assert.ok(T.length > 160);  // (the jetty's own is built now: inverloch-verges.mjs)
   const lot = RAMP_LOT.ring.map(p => [p[0], p[1]]); for (const t of T) { assert.ok(have.has(t.join()), `${t}: run tools/inverloch/rods_trees.py`); assert.ok(!inside(lot, t[0], t[1]) && toLine([...lot, lot[0]], t[0], t[1]) > .4, `${t} is in the car park`); assert.ok(!roads.some(r => toLine(r.line, t[0], t[1]) < r.half + .4), `${t} is on a path`); }
 });
 test("the coach stop is off the road, and there's room to wait in front of its seats", () => {

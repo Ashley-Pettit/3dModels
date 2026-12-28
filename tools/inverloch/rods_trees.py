@@ -3,7 +3,7 @@
 
     python3 tools/inverloch/rods_trees.py
 
-- Trees: every place on Rod's list (town3d/inverloch-rods-list.mjs) can export SCRUB, a list of [x, z, tenths of a metre high, kind]. They go on the end of the town's own list, which is six bytes
+- Trees: every place on Rod's list (town3d/inverloch-rods-list.mjs) can export SCRUB, a list of [x, z, tenths of a metre high, kind]. They go on the end of the town's own list (or where they were last time), which is six bytes
   a tree (x and z in quarter metres, how tall, what kind), so they're drawn in batches with the rest. TAKEN is rings to take the town's own trees out of first, for a place that has other ones there.
 - Lines: the town's paths and its jetty, moved on to where they are on the state's aerial photo. Each is looked for by its old line, so it doesn't matter if its number changes.
 
@@ -13,8 +13,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]; TOWN = ROOT / "town3d/town.json"; KERBS = ROOT / "town3d/inverloch-kerbs-plan.json"; APP = ROOT / "app.html"; KEPT = Path(__file__).with_suffix(".json")
 # what: (roads or piers, how it was, how it is). Tenths of a metre: x, z, x, z ...
-# the town's own trees that stood somewhere no tree could: two up through a roof (1115, -612 and 624, -665), two in the middle of Albert Ruttle Drive (27 December 2026)
-STRAY = [(1115.25, -612), (624.5, -665.5), (-3713.75, 1204), (-3860, 1218.75)]
+# the town's own trees that stood somewhere no tree could: two up through a roof (1115, -612 and 624, -665), two in the middle of Albert Ruttle Drive (27 December 2026), a dark conifer against the
+# builders' containers at Thompson Reserve and a big one in front of the police station's sign, neither in Rod's photos (28 December 2026)
+STRAY = [(1115.25, -612), (624.5, -665.5), (-3713.75, 1204), (-3860, 1218.75), (739, -1218.25), (-240, -654.25)]
 LINES = [
     # the park by the jetty: the path from the car park round to the bowls club, and the one down the car park's edge (the two meet on the straight, or there's a notch where they join)
     ("roads", [2954, -1685, 2932, -1718, 2931, -1778, 2895, -1868, 2864, -1883, 2759, -1901, 2661, -1930, 2589, -1980, 2471, -2079],
@@ -30,7 +31,9 @@ def main():
     text = TOWN.read_text(encoding="utf8"); town = json.loads(text); same = json.dumps(town, separators=(",", ":"), ensure_ascii=False)
     assert same == text or same + "\n" == text, "town.json isn't written the way this writes it"
     raw = base64.b64decode(town["trees"]); trees = [raw[i:i + 6] for i in range(0, len(raw), 6)]; kept = json.loads(KEPT.read_text()) if KEPT.exists() else {"in": "", "out": []}
-    was = base64.b64decode(kept["in"]); mine = {was[i:i + 6] for i in range(0, len(was), 6)}; trees = [t for t in trees if t not in mine]
+    was = base64.b64decode(kept["in"]); mine = {was[i:i + 6] for i in range(0, len(was), 6)}
+    # (they go back where they were in the list: what another tool put on after them stays after them)
+    last = max((i for i, t in enumerate(trees) if t in mine), default=None); after = None if last is None else next((t for t in trees[last + 1:] if t not in mine), None); trees = [t for t in trees if t not in mine]
     # (what it took out goes back where it was, first)
     for i, t in sorted(kept["out"]): trees.insert(i, base64.b64decode(t))
     rings = [r for _, _, taken in places for r in taken] + [[(x + a, z + b) for a, b in ((-.6, -.6), (.6, -.6), (.6, .6), (-.6, .6))] for x, z in STRAY]; out = []
@@ -48,7 +51,7 @@ def main():
         for x, z, h, k in scrub:
             t = struct.pack("<hhBB", round(x * 4), round(z * 4), h, k)
             if t not in there: there.add(t); new.append(t)
-    town["trees"] = base64.b64encode(b"".join(trees + new)).decode(); town["counts"]["trees"] = len(trees) + len(new)
+    at = trees.index(after) if after in there and after not in new else len(trees); town["trees"] = base64.b64encode(b"".join(trees[:at] + new + trees[at:])).decode(); town["counts"]["trees"] = len(trees) + len(new)
     for what, a, b in LINES:
         L = [r[5] if what == "roads" else r for r in town[what]]; at = [i for i, l in enumerate(L) if l == a or l == b]; assert len(at) == 1, f"{what} {a[:4]}: found {len(at)}"
         if what == "roads": town[what][at[0]][5] = b

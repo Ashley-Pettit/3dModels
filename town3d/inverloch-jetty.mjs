@@ -5,7 +5,7 @@
 // Where the posts on the north side stand is from their shadows there; the south side's, the heights of the posts and what's under the deck are by eye from the photos. The deck is as high as the town's
 // old one was, and the grey jetty across the ramp is where it was. What it says on the small notices is a few grey lines. Not here: cameras, the people, and what they'd caught.
 import { inside, line } from "./inverloch-kit.mjs?v=12";
-import { bits, patch } from "./inverloch-bits.mjs?v=3";
+import { bits } from "./inverloch-bits.mjs?v=3";
 
 const Y = 3.075;   // (the deck, once it's level: the town's hills are drawn half as high again, and this goes with them)
 // across the walk, from the car park out to the bend: its ramp side, its beach side, how high it is there
@@ -23,8 +23,9 @@ export const SIDES = [[...WALK.map(w => w[0]), WIDE[0], WIDE[4], BEND[4], ARM[0]
 export const LANDING = [[343.5, -158.6], [345.95, -158.52], [345.92, -156.62], [343.92, -157.02]], LAND_Y = 4.36;
 export const STAIRS = [[345.95, -158.45], [349.7, -157.95], [349.55, -156.85], [345.9, -157.3]], SHELTER = [342.85, -152, -1.45];
 const KERB = z => 335.3 + (z + 195.6) / 39.6 * 8.1;   // (the car park's edge there)
-export const SCRUB = patch([[339.6, -184.5], [341.8, -189.6], [352, -191.4], [365, -193], [378, -194.4], [391, -196], [391, -188.4], [380, -186.8], [370, -185], [358, -182.6], [350.5, -178.8], [346.4, -174.5], [344.8, -170.4], [343.2, -172.4], [342.2, -177.8]], { every: 2.9, high: [38, 55], seed: 6 });
-export const noPeople = (x, z) => x > 336 && x < 392 && z > -197 && z < -111 && (DECK.some(r => inside(r, x, z)) || inside(STAIRS, x, z) || inside(LANDING, x, z) || SCRUB.some(t => Math.hypot(t[0] - x, t[1] - z) < 1.8));
+// the boards along it: which, where, the way it faces, how wide, its foot and its top, and its posts. (They stood nearly a metre nearer the kerb until 28 December 2026)
+export const BOARDS = [["boating", [KERB(-176.7) + 2.2, -176.7], 3.9, 1.12, .42, 2.28, 0xa98358, .06], ["small", [KERB(-175.1) + 2.5, -175.1], 4.1, .56, .75, 1.67, 0x7f8684, .045], ["right", [KERB(-173.6) + 2.6, -173.6], 4.3, 1.24, .85, 1.69, 0x9aa09f, .045], ["green", [KERB(-179.4) + 1.5, -179.4], 3.8, 1.24, .75, 1.59, 0x2a4a42, .045]];
+export const noPeople = (x, z) => x > 336 && x < 392 && z > -197 && z < -111 && (DECK.some(r => inside(r, x, z)) || inside(STAIRS, x, z) || inside(LANDING, x, z));
 
 const lines = (g, x, y, w, n, step, hex = "#8b9094") => { g.fillStyle = hex; for (let i = 0; i < n; i++) g.fillRect(x, y + i * step, w * (i % 3 === 2 ? .7 : 1), step * .42); };
 const ART = {
@@ -40,6 +41,7 @@ const ART = {
     box("#8fb3ad", w * .04, h * .27, w * .92, h * .26); g.fillStyle = "#4f7a57"; g.beginPath(); g.moveTo(w * .04, h * .27); g.lineTo(w * .96, h * .27); g.lineTo(w * .96, h * .33); g.bezierCurveTo(w * .7, h * .37, w * .45, h * .3, w * .3, h * .38); g.bezierCurveTo(w * .22, h * .42, w * .1, h * .36, w * .04, h * .41); g.fill(); g.strokeStyle = "#d8cfa0"; g.lineWidth = h * .014; g.beginPath(); g.moveTo(w * .04, h * .47); g.bezierCurveTo(w * .35, h * .39, w * .55, h * .52, w * .96, h * .4); g.stroke(); for (const x of [.05, .53]) lines(g, w * x, h * .56, w * .41, 7, h * .024); lines(g, w * .05, h * .76, w * .9, 6, h * .024); box("#6fb3d0", 0, h * .92, w, h * .08); }],
   right: [1.24, .84, 64, (g, w, h, { box, text }) => { box("#2f79b9", 0, 0, w, h); text("DO THE RIGHT THING", w * .45, h * .11, h * .14, w * .82, "#fff", { weight: 800 }); box("#d9a23c", w * .03, h * .22, w * .44, h * .6); box("#c9b27c", w * .47, h * .22, w * .5, h * .6); box("#7fb0cf", w * .47, h * .22, w * .5, h * .24); g.fillStyle = "#1f2a33"; for (const [x, s] of [[.13, 1], [.27, .9], [.38, .7]]) { g.beginPath(); g.ellipse(w * x, h * .64, w * .035 * s, h * .17 * s, 0, 0, 6.3); g.fill(); } g.fillStyle = "#b8553d"; g.beginPath(); g.ellipse(w * .72, h * .66, w * .12, h * .07, 0, 0, 6.3); g.fill(); text("Keep Bass Coast Beautiful", w * .4, h * .9, h * .085, w * .7, "#fff"); }],
   small: [.56, .92, 60, (g, w, h, { box }) => { box("#d9dedd", 0, 0, w, h); box("#c23c6a", 0, 0, w, h * .14); lines(g, w * .12, h * .2, w * .76, 5, h * .05); box("#2c3f78", 0, h * .5, w, h * .22); box("#79b7bd", 0, h * .74, w, h * .26); }],
+  danger: [1, 1.25, 52, (g, w, h, { box, text }) => { box("#f1f1ec", 0, 0, w, h); g.fillStyle = "#3f7fae"; g.beginPath(); g.arc(w / 2, h * .09, w * .05, 0, 6.3); g.fill(); text("DANGER", w / 2, h * .24, h * .15, w * .86, "#c2352f", { weight: 800 }); lines(g, w * .12, h * .38, w * .76, 7, h * .076, "#6c7276"); }],
   green: [1.24, .84, 60, (g, w, h, { box }) => { box("#25453f", 0, 0, w, h); lines(g, w * .3, h * .1, w * .6, 1, h * .09, "#d9e2d8"); box("#5c7f9e", w * .06, h * .24, w * .4, h * .5); box("#c8a67e", w * .14, h * .4, w * .16, h * .34); lines(g, w * .52, h * .26, w * .4, 8, h * .062, "#b9c8be"); }],
   board: [1.86, 1.2, 60, (g, w, h, { box, text }) => { box("#17181a", 0, 0, w, h); [["IF IN DOUBT", "#f0a522", .17], ["DON'T", "#ee3b34", .5], ["GO OUT!", "#f0a522", .83]].forEach(([t, c, y], i) => text(t, w / 2, h * y, h * (i === 1 ? .36 : .27), w * .92, c, { weight: 800, face: "'Courier New', monospace" })); g.fillStyle = "rgba(23,24,26,.55)"; for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1, h); for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1); }],
 };
@@ -104,16 +106,21 @@ export function build(K, T) {
     K.floor([a, b, c, d], (x, z) => { const u = dirTo(a, b), t = ((x - a[0]) * u[0] + (z - a[1]) * u[1]) / 3.75; return y0 + (y1 - y0) * Math.max(0, Math.min(1, t)); }); for (const [p, q] of [[[345.85, -158.45], [344.6, -158.5]], [[344.6, -158.5], [343.62, -158.52]]]) for (const h of [.45, .9]) beam(V(p, 4.38 + h), V(q, 4.38 + h), .035, grey, 1, .06); for (const x of [344.6, 343.62]) box([x, -158.5], [1, 0], .13, 1.7, .13, 3.6, grey); K.wallIn([[343.5, -158.58], [345.95, -158.5], [345.95, -158.4], [343.5, -158.48]]); }
 
   // ==== along the car park's edge: dry grass, the bins under their light, and the boards about boating
-  K.lay("dry", [[KERB(-181) + .3, -181], [342.2, -181], [343.2, -173.5], [345.1, -168.4], [345.3, -158.7], [KERB(-158.7) + .35, -158.7], [KERB(-168) + .3, -168]]); K.lay("dry", [[345.1, -168.4], [349.7, -167.2], [348.3, -159.2], [347.6, -156.6], [345.95, -156.5], [345.95, -158.6], [345.3, -158.7]]);
+  K.lay("dry", [[KERB(-190.6) + .3, -190.6], [340.4, -190.6], [341.6, -181.4], [344.6, -176], [346.2, -170.4], [345.1, -168.4], [345.3, -158.7], [KERB(-158.7) + .35, -158.7], [KERB(-168) + .3, -168], [KERB(-181) + .3, -181]]); K.lay("dry", [[345.1, -168.4], [349.7, -167.2], [348.3, -159.2], [347.6, -156.6], [345.95, -156.5], [345.95, -158.6], [345.3, -158.7]]);
   B.solar(KERB(-165.8) + 1.4, -165.8, 0, { h: 6 }); for (const [z, t] of [[-167.5, 2.9], [-168.25, 3]]) K.wheelie(KERB(z) + 1.25, z, t, 0xb3322c, 0x33463a);
   const board = (name, x, z, face, w, y0, y1, hex, r = .045) => { const u = [-Math.cos(face), -Math.sin(face)]; K.board(name, [x - u[0] * w / 2, z - u[1] * w / 2], [x + u[0] * w / 2, z + u[1] * w / 2], y0, y1, { post: hex, r, inset: r === .045 ? .02 : .06, back: 0x8f9492 }); K.wallIn([[x - u[0] * w / 2, z - u[1] * w / 2 - .06], [x + u[0] * w / 2, z + u[1] * w / 2 - .06], [x + u[0] * w / 2, z + u[1] * w / 2 + .06], [x - u[0] * w / 2, z - u[1] * w / 2 + .06]]); };
-  board("boating", KERB(-176.7) + 1.35, -176.7, 3.9, 1.12, .42, 2.28, 0xa98358, .06); board("small", KERB(-175.1) + 1.7, -175.1, 4.1, .56, .75, 1.67, 0x7f8684); board("right", KERB(-173.6) + 1.7, -173.6, 4.3, 1.24, .85, 1.69, 0x9aa09f); board("green", KERB(-179.4) + 1.5, -179.4, 3.8, 1.24, .75, 1.59, 0x2a4a42);
+  for (const [name, [x, z], ...more] of BOARDS) board(name, x, z, ...more);
+  // DANGER, about crossing the bar: a tall white sign on two white posts, further along
+  { const x = KERB(-182.8) + 1, z = -182.8, t = 3.75, u = [-Math.cos(t), -Math.sin(t)], F = K.board("danger", [x - u[0] * .5, z - u[1] * .5], [x + u[0] * .5, z + u[1] * .5], 2.05, 3.3, { post: null, back: 0xd9dad5 }); for (const a of [-.03, 1.03]) F.box(a - .045, a + .045, -.05, .04, -.3, 3.42, WHITE); K.wallIn([[x - u[0] * .5, z - u[1] * .5 - .06], [x + u[0] * .5, z + u[1] * .5 - .06], [x + u[0] * .5, z + u[1] * .5 + .06], [x - u[0] * .5, z - u[1] * .5 + .06]]); }
   // the trailer with the lit-up board, there for the holidays: IF IN DOUBT DON'T GO OUT!
   { const x = KERB(-177) - 1.25, z = -177, t = 3.55, u = [-Math.cos(t), -Math.sin(t)], n = [-u[1], u[0]], g = ground(x, z) + .2, p = (a, b) => [x + u[0] * a + n[0] * b, z + u[1] * a + n[1] * b], F = K.on(p(-1, .12), p(1, .12), g); F.box(0, 2, -.16, 0, .82, 2.16, 0xd58a24); F.box(.05, 1.95, 0, .02, .87, 2.11, 0x17181a); F.pic("board", .07, 1.93, .89, 2.09, .034); K.plate([[-1.05, .35, 2.24], [1.05, .35, 2.24], [1.05, -.45, 2.42], [-1.05, -.45, 2.42]].map(([a, b, h]) => [p(a, b)[0], g + h, p(a, b)[1]]), 0x2b3440, { t: .04, edge: 0xb5babb, under: 0x9aa09f, eave: u });
     box(p(0, 0), u, 1.6, .16, .9, g + .5, 0x9da3a4); box(p(0, 0), u, .14, .34, .14, g + .62, 0x9da3a4); for (const s of [-1, 1]) { box(p(0, s * .62), u, .95, .1, .24, g + .56, 0xd58a24); K.pole(...p(0, s * .62), g + .02, g + .58, .27, 0x1f2022); } for (const a of [-1.05, 1.05]) for (const b of [-.4, .4]) box(p(a, b), u, .07, .62, .07, g, 0x9da3a4); beam([p(-1.05, .4)[0], g + .58, p(-1.05, .4)[1]], [p(1.05, .4)[0], g + .58, p(1.05, .4)[1]], .035, 0x9da3a4); beam([p(-1.05, -.4)[0], g + .58, p(-1.05, -.4)[1]], [p(1.05, -.4)[0], g + .58, p(1.05, -.4)[1]], .035, 0x9da3a4); K.wallIn([p(-1.1, -.75), p(1.1, -.75), p(1.1, .75), p(-1.1, .75)]); }
 
-  // low bushes in front of the scrub, behind the boards and along the top of the rocks
-  for (const [x, z, r] of [[KERB(-184) + 2.6, -184, 1.2], [KERB(-181.4) + 3.4, -181.4, 1.3], [KERB(-178.4) + 3.5, -178.4, 1.2], [KERB(-175.9) + 3.5, -175.9, 1.3], [KERB(-173.2) + 3.3, -173.2, 1.1], [345, -171, 1], [347.2, -174.6, 1.2], [350.4, -178, 1.2], [354.4, -180.8, 1.3], [359.4, -183, 1.2], [365, -184.6, 1.3], [371.4, -185.8, 1.2], [378, -187.4, 1.3], [384.6, -188.8, 1.2]]) K.bush(x, z, r, 2 + K.rnd() * .7, [0x4b5b36, 0x57693d, 0x3f4f2f][Math.floor(K.rnd() * 3)], 3);
+  // old timber posts in the grass by the boards. (The bush behind them is in inverloch-verges.mjs)
+  for (const [x, z, h, t] of [[341.9, -174.4, .62, .2], [343.6, -171.3, 1.05, .5], [341, -180.1, 1, .1]]) { box([x, z], B.dir(t), .15, h + .3, .13, ground(x, z) - .3, 0x857a69); K.post(x, z, .1); }
+
+
+  for (let i = K.small ? 882 : 1062; i--;) K.rnd();  // (as many throws of the kit's dice as the low bushes that were here took, so the places after this one come out as they were)
 
   // ==== you walk on it, and its sides stop you
   if (T) { const before = T.deckAt; T.deckAt = (x, z) => { const a = before?.(x, z) ?? null, b = deckAt(x, z); return b == null ? a : a == null ? b : Math.max(a, b); }; }
