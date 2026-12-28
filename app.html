@@ -21061,13 +21061,13 @@ const handle = async (m, post) => {
     // Moorooka's other pieces (MOO_PIECES), each in a file of its own and all in before the town opens. One that doesn't come is left out and the rest go on
     const piecing = cfg.place === "moo" ? Promise.all(MOO_PIECES.map(f => import(new URL(f, new URL(TOWN3D, document.baseURI))).catch(error => { console.warn(`Town model: ${f} could not be loaded`, error); return null; }))) : null;
     // the properties for sale: a board out the front of each and, from Layers, pins from above (Ash, 23 December 2026), each in its agency's colour (25 December). The list is fetched here, with the town: nothing is fetched later
-    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=18", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=30f450ab", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
+    const selling = inv ? Promise.all([import(new URL("inverloch-sales.mjs?v=19", new URL(cfg.assets, document.baseURI))), fetch(new URL("inverloch-sales.json?v=4ed04dc0", new URL(cfg.assets, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])
       .catch(error => { console.warn("Inverloch: the properties for sale could not be loaded", error); return null; })
-      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=18", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
+      : cfg.place === "moo" ? Promise.all([import(new URL("inverloch-sales.mjs?v=19", new URL(TOWN3D, document.baseURI))), fetch(new URL("moorooka-sales.json?v=c824df14", new URL(TOWN3D, document.baseURI))).then(r => { if (!r.ok) throw new Error(`the list: ${r.status}`); return r.json(); })])  // (Moorooka's, the same signs with its own list: tools/moorooka/sales.py)
       .catch(error => { console.warn("Moorooka: the homes for sale could not be loaded", error); return null; }) : null;
     // the houses people have claimed (Ash, 28 December 2026: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house"): a little sign out the front of each with a first
     // name on it. What's claimed is asked for here, with the town, and again as Layers opens. Not in the iPhone app, which sends nothing you type to other players and shows nothing they've typed
-    const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=2", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
+    const claiming = (inv || cfg.place === "moo") && !window.EXPLORE_APP ? import(new URL("home-claims.mjs?v=3", new URL(TOWN3D, document.baseURI))).then(M => ({ M, posts: M.ask() })).catch(error => { console.warn("Town model: claiming a house could not be loaded", error); return null; }) : null;
     // who made the artworks: a card when you click or tap one from within 4 m (Ash, 25 December 2026; it was 2 m until the next day)
     const crediting = inv || cfg.place === "moo" ? import(new URL("artworks.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the artists' names could not be loaded", error); return null; }) : null;
     // the sound of the beach: waves and gulls, made as they play (Ash, 22 December 2026, number 10 on the ideas list)
@@ -21104,7 +21104,9 @@ const handle = async (m, post) => {
     // the second boat ramp and the yacht club round it, in place of the model's own slab out to sea (Ash, 23 December 2026: "Fix the 2nd boat ramp and the area there")
     const sailing = inv ? import(new URL("inverloch-yacht-club.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the yacht club could not be loaded", error); return null; }) : null;
     // 1 Albatross Drive, one of the houses for sale, the example you can walk into. Its inside is made up, for privacy (Ash, 25 December 2026)
-    const housing = inv ? import(new URL("inverloch-open-house.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
+    const housing = inv ? import(new URL("inverloch-open-house.mjs?v=5", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: 1 Albatross Drive could not be loaded", error); return null; }) : null;
+    // the made-up rooms of the two homes for sale in Williams Street, 22 and 4/20 (Ash, 28 December 2026: "The houses for sale I want fake interiors for")
+    const homing = inv ? import(new URL("inverloch-open-homes.mjs?v=1", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the homes for sale in Williams Street could not be loaded", error); return null; }) : null;
     // inside the arcade at 10 A'Beckett Street (Ash, 23 December 2026: "try to render inside this arcade, look for photos online")
     const arcading = inv ? import(new URL("inverloch-arcade.mjs?v=4", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the arcade could not be loaded", error); return null; }) : null;
     // the skate park, the hall beside it and the toilets on its corner, the same way (Ash, 23 December 2026)
@@ -21123,7 +21125,7 @@ const handle = async (m, post) => {
     // (and Moorooka's, beside the vet, 27 December 2026: its boards are one of MOO_PIECES, so this is the same file again, for the taps and the card)
     const signing = inv ? import(new URL("inverloch-prime-signs.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the Inverloch Prime signs could not be loaded", error); return null; })
       : cfg.place === "moo" ? import(new URL("moorooka-prime-signs.mjs?v=10", new URL(TOWN3D, document.baseURI))).catch(() => null) : null;
-    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=111", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
+    const rounding = inv ? import(new URL("inverloch-rods-list.mjs?v=112", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Rod's list could not be loaded", error); return null; }) : null;
     // Linda and the wildlife van at Pensioners Point, with Bunurong Wildlife Care's logo (Ash, 25 December 2026). Its one picture comes with it: nothing's fetched later
     const rescuing = inv ? import(new URL("inverloch-wildlife.mjs?v=5", new URL(cfg.assets, document.baseURI))).then(async asset => { await asset.load(); return asset; }).catch(error => { console.warn("Inverloch: Linda and the wildlife van could not be loaded", error); return null; }) : null;
     // and talking to her (Ash, 26 December 2026). What she says is fetched when you first do. The town doesn't wait for it
@@ -21152,7 +21154,7 @@ const handle = async (m, post) => {
     const serving = TOWN_RIDES[cfg.place]?.cars?.some(q => q.unit) ? import(new URL("service-vehicles.mjs?v=5", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the police car and the surf club's vehicles could not be loaded", error); return null; }) : null;
     // the junction outside the bakery: its islands, its lines and the planting on the corner (Ash, 23 December 2026: "Fix this road")
     const crossing = inv ? import(new URL("inverloch-junction.mjs?v=3", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: the junction outside the bakery could not be loaded", error); return null; }) : null;
-    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
+    Promise.all([townModelLoad(cfg), easternForeshore, pymble, ayr, outriggerPathDetail, streetsDetail, joining, shopping, beaching, kerbing, driving, duning, rooming, denning, sailing, skating, selling, coasting, placing, williams, arcading, topping, housing, looking, resorting, camping, crossing, working, stripping, posting, piecing, rounding, rescuing, crediting, wading, binning, roaming, eventing, biking, chasing, wrecking, serving, claiming, homing]).then(([lib, foreshoreAsset, pymbleAsset, ayrAsset, outriggerPathAsset, streetsAsset, joinAsset, shopsAsset, beachAsset, kerbAsset, driveAsset, duneAsset, roomsAsset, denAsset, yachtAsset, skateAsset, salesAsset, coastAsset, placesAsset, willAsset, arcadeAsset, topAsset, houseAsset, lookAsset, racvAsset, campAsset, crossAsset, estateAsset, stripAsset, postAsset, pieceAssets, rodAsset, wildAsset, artsAsset, estuaryAsset, binsAsset, animalAsset, eventsAsset, motoAsset, chaseAsset, wreckAsset, serveAsset, claimAsset, homesAsset]) => {  // (not the Glade: that's fetched once you're near it, invGladeLoad)
       T.animalKit = animalAsset;  // (townCar, for the ones you can be, and townPeers, for the ones the others are)
       T.motoKit = motoAsset;  // (the same two)
       T.lids = [rodAsset?.PLACES?.surfClub].filter(p => p?.lid);  // (rooms you can drive in, for the view from behind a car: the surf club's shed. By name: the Hub has a `lid` of its own that means something else, and taking every one held the view down behind every car in town)
@@ -21591,7 +21593,7 @@ const handle = async (m, post) => {
         if (inv && !globalThis.anOwnJetty) try { invTimberPier(T); } catch (e) { console.warn("Inverloch: the timber pier's deck could not be added", e); }
         if (estateAsset && m.addParts) try { T.estate = estateAsset.installEstate(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: the industrial estate could not be added", e); }  // (its yards before the cars parked in them)
         if (postAsset && m.addParts) try { const P = T.postCorner = postAsset.installPostOffice(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }), deck = T.deckAt; T.deckAt = (x, z) => P.floorAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the Post Office corner could not be added", e); }
-        if (rodAsset && m.addParts) try { T.rodsList = rodAsset.installRodsList(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE }); } catch (e) { console.warn("Inverloch: Rod's list could not be added", e); }
+        if (rodAsset && m.addParts) try { T.rodsList = rodAsset.installRodsList(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), shade: townGroundShade, small: BS_PASSIVE, homes: !!homesAsset }); } catch (e) { console.warn("Inverloch: Rod's list could not be added", e); }
         if (wildAsset && m.addParts) try { T.wildlife = wildAsset.install(T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); /* (her van is one to drive: TOWN_RIDES, `beacon`) */ } catch (e) { console.warn("Inverloch: Linda and the wildlife van could not be added", e); }
         if (inv && T.wildlife) chatting.then(asset => { if (!asset || BS.town !== T || !T.wildlife) return; try { T.linda = asset.installLinda(T, m, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, touch: matchMedia("(pointer: coarse)").matches }); } catch (error) { console.warn("Inverloch: Linda's chat could not be added", error); } });
         if (animalAsset && m.addParts && !T.lifeOff) try { T.herd = animalAsset.install(T, m); } catch (e) { console.warn("Town model: the animals about town could not be added", e); }
@@ -21714,7 +21716,7 @@ const handle = async (m, post) => {
         if (inv && m.addParts) invBeaconCourt3(T, m, BS.B.THREE);
         if (inv && m.addParts) invTamaraCrescent107To115(T, m, BS.B.THREE);
         if (inv && m.addParts) invCashinStreet47(T, m, BS.B.THREE);
-        if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE);
+        if (inv && m.addParts) invWilliamsStreet26(T, m, BS.B.THREE, !!rodAsset?.PLACES?.williamsEast);
         if (stripAsset) try { T.strip = stripAsset.install(T, m); } catch (e) { console.warn("Town model: Beaudesert Road's shops couldn't be drawn", e); }
         T.pieces = []; for (const [i, a] of (pieceAssets || []).entries()) if (a?.install && m.addParts) try { const q = a.install(T, m, { THREE: BS.B.THREE, kit: stripAsset?.KIT || null }); if (q) { T.pieces.push(q); if (q.floor) (T.pads ??= []).push({ x: 0, z: 0, c: 1, s: 0, surfaceAt: q.floor }); } } catch (e) { console.warn(`Town model: ${MOO_PIECES[i]} couldn't be drawn`, e); }
         if (cfg.place === "moo") try { mine = mine.concat(townShops(T, m, shopsAsset)); } catch (e) { console.warn("Town model: Moorooka's shops couldn't be added", e); }
@@ -23603,9 +23605,11 @@ const handle = async (m, post) => {
         if (claimAsset && m.addParts) try { T.claims = claimAsset.M.installClaims(T, m, { town: cfg.place, called: inv ? "Inverloch" : "Moorooka", root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly, toast, posts: claimAsset.posts, ok: n => invBoardClean(n) === n, link: at => townShareUrl("explore", { at }, cfg.place),
           playing: () => !!(T.race?.active?.() || T.tag?.active?.()), shut: () => { T.shops?.close(); T.sales?.close(); T.lands?.close(); T.bins?.close(); T.art?.close(); }, goTo: at => T.startAt?.(at), bright: !inv, dry: navigator.webdriver === true,
           // (what isn't offered as your house when you press it: a shop's front, which has its own card, and any wall close to a shop, a landmark or the like, [x, z, how near is too near]. And 1 Albatross Drive, which you walk into)
-          shop: (eye, way, stop) => !!T.shops?.find?.(eye, way, stop), others: () => [...(T.shops?.places?.() || []), ...(T.lands?.places?.() || []), ...(T.gpsMore?.PLACES || []).filter(p => !p.quiet || /^toilets|\bclub$/i.test(p.text))].map(p => [p.x, p.z]).concat(houseAsset ? [[houseAsset.FRONT[0] - 9, houseAsset.FRONT[1] - 2, 24]] : []), left: inv ? [clearLatLon, clearPolygons] : null }); } catch (e) { T.claims = null; console.warn("Town model: claiming a house could not be added", e); }  // (dry: a scripted browser's claims stay on its own screen)
+          shop: (eye, way, stop) => !!T.shops?.find?.(eye, way, stop), others: () => [...(T.shops?.places?.() || []), ...(T.lands?.places?.() || []), ...(T.gpsMore?.PLACES || []).filter(p => !p.quiet || /^toilets|\bclub$/i.test(p.text))].map(p => [p.x, p.z]).concat(houseAsset ? [[houseAsset.FRONT[0] - 9, houseAsset.FRONT[1] - 2, 24]] : []), left: inv ? [clearLatLon, clearPolygons] : null, drawn: rodAsset?.homes || [] }); } catch (e) { T.claims = null; console.warn("Town model: claiming a house could not be added", e); }  // (dry: a scripted browser's claims stay on its own screen)
         if (artsAsset) try { T.art = artsAsset.install(T, m, cfg.place, { root: $("bsFly") || box, canvas: $("bsGl"), fly: () => BS.fly }); } catch (e) { T.art = null; console.warn("Town model: the artists' names can't be shown", e); }
         if (houseAsset && m.addParts) try { T.openHouse = houseAsset.installOpenHouse(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { T.openHouse = null; console.warn("Inverloch: 1 Albatross Drive could not be added", e); }
+        // (and the rooms at 22 and 4/20 Williams Street: from here T.openHouse answers for all three)
+        if (homesAsset && m.addParts) try { T.openHouse = homesAsset.installOpenHomes(T, m, BS.B.THREE, { fly: () => BS.fly, grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), first: T.openHouse }); } catch (e) { console.warn("Inverloch: the homes for sale in Williams Street could not be added", e); }
         if (roomsAsset && m.addParts) try { T.clubRooms = roomsAsset.installClubRooms(BS.B.THREE, T, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false), lawn: townGroundShade(1), gravel: townGroundShade(6) }); } catch (e) { console.warn("Inverloch: the club rooms could not be added", e); }
         if (coastAsset && m.addParts) try { T.coast = coastAsset.installCoast(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }); } catch (e) { console.warn("Inverloch: Eagles Nest could not be added", e); }
         if (lookAsset && m.addParts) try { const L = T.lookout = lookAsset.installLookout(BS.B.THREE, m, { grid: T.invStatic ??= invCivicCollision((x, z) => [x, z], () => false) }), deck = T.deckAt; T.deckAt = (x, z) => L.deckAt(x, z) ?? deck?.(x, z) ?? null; } catch (e) { console.warn("Inverloch: the lookout could not be added", e); }
@@ -27300,6 +27304,9 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["22 Williams Street, for sale: go inside", "The weatherboard cottage behind the tea-trees, drawn off its listing's photos of the outside. Go up the steps and in either front door: a living room with a wood heater, the kitchen, a bedroom, a bunk room, a bathroom, a music room and a boot room with a yellow back door. The rooms are all made up, and a sign on the wall says so. A tap or a click takes you through the doorways", 5.5, -523.4, 0.274, 0],
+    ["4/20 Williams Street, for sale: go inside", "Number 4 of The Reefs, up the drive. In its front door there's a living room, three steps up to the kitchen, then the dining table and the back door. The rooms are made up, and there's a sign just inside. The stairs are behind a shut door: upstairs isn't open", 24, -501, 0.098, 0.03],
+    ["Williams Street, up to the roundabout", "Drawn off Street View of October 2025, where there were made-up shops and plain boxes: The Reefs' eight townhouses with their pool at number 20, then 24 and 28 on this side, and 17, 19, 21A and 21B across the road, with number 15's big hedge, the silver birch and 26's gums. Look round: they're both sides of you", -20.3, -528.9, 1.703, 0.05],
     ["Bins, tables and poles don't stop you", "Walk or drive straight through this picnic table, and the bins by it. Every small thing is the same now: bins, tables, seats, bollards, pots, signs and poles. The trees and bushes behind still stop you, and so do fences, walls and other cars", 57, -189.2, -2.214, -0.12],
     ["Claim a house by pressing its front door", "Ash's idea. Walk up to a house and press its front door from 2 m or closer: the card to claim it comes up, the one that's in Layers too, and your sign goes in beside the door. Press the door again later for your own card, or for whoever's claimed it. The houses built from photos often have no door drawn, so any wall of those does it", -1.72, -534.28, -1.68, -0.05],
     ["Alex Scott's roof sign stands on its verandah again", "The new shops had left the agency's verandah out, so its signs and red posts were hanging in the air. Its roof is back, iron like the shops beside it, from the pie shop's to Benny's and over the arcade's way in, with a lining over your head and the red boards closed at the ends. The sign's legs stand on it, each on a plate, and run up the back of the boards. The post by Benny's is a guess. On Ultra, the old verandahs' bare frames are gone from both sides of the street too: they hung in the air in front of the new shops", -179.35, -348.21, -2.5, 0.16],
@@ -34971,7 +34978,8 @@ const handle = async (m, post) => {
   // Bunurong Environment Centre. Two mapped landmarks at the Ramsey foreshore approach.
   // 6 Banksia Place. Low hips, a cream garage and the open timber porch face the court.
   // 26 Williams Street. Fit the two main roofs and keep the northern occupied roof fragment.
-  function invWilliamsStreet26(T, model, THREE) {
+  // (next: true while the real 28 is there, inverloch-williams-east.mjs, which that fragment would stand in)
+  function invWilliamsStreet26(T, model, THREE, next = false) {
     const homes = [{"origin":[9.389,-571.465],"walls":[[13.587,-574.285],[11.873,-567.071],[5.19,-568.645],[6.904,-575.859]],"eaves":[[14.105,-574.605],[12.192,-566.554],[4.673,-568.325],[6.585,-576.376]],"roof":[[0,[[12.192,-566.554,0],[14.105,-574.605,0],[10.345,-575.49,1.24]]],[0,[[10.345,-575.49,1.24],[8.432,-567.439,1.24],[12.192,-566.554,0]]],[0,[[6.585,-576.376,0],[8.432,-567.439,1.24],[10.345,-575.49,1.24]]],[0,[[8.432,-567.439,1.24],[6.585,-576.376,0],[4.673,-568.325,0]]]],"height":2.67,"colors":["e4d6a3","905345","7e473e","dfd9c6","54666b"],"openings":[[[5.464,-569.876],[5.91,-571.751],0.83,1.89,3],[[5.464,-569.967],[5.869,-571.669],0.88,1.8399999999999999,4],[[6.133,-572.689],[6.595,-574.637],0.84,1.89,3],[[6.133,-572.78],[6.554,-574.555],0.89,1.8399999999999999,4]],"ends":[[[4.673,-568.325],[12.192,-566.554],[8.432,-567.439,1.24]],[[14.105,-574.605],[6.585,-576.376],[10.345,-575.49,1.24]]]},{"origin":[18.929,-568.483],"walls":[[22.872,-574.223],[23.226,-563.0],[14.986,-562.742],[14.632,-573.965]],"eaves":[[23.288,-574.667],[23.669,-562.584],[14.57,-562.299],[14.189,-574.382]],"roof":[[1,[[23.669,-562.584,0],[18.976,-566.991,0.98],[14.57,-562.299,0]]],[1,[[14.189,-574.382,0],[18.882,-569.975,0.98],[23.288,-574.667,0]]],[0,[[23.288,-574.667,0],[18.976,-566.991,0.98],[23.669,-562.584,0]]],[0,[[18.976,-566.991,0.98],[23.288,-574.667,0],[18.882,-569.975,0.98]]],[0,[[14.57,-562.299,0],[18.976,-566.991,0.98],[18.882,-569.975,0.98]]],[0,[[18.882,-569.975,0.98],[14.189,-574.382,0],[14.57,-562.299,0]]]],"height":2.65,"colors":["c2b8a5","817971","72695e","d8d1c0","4c5b5d"],"openings":[[[14.908,-564.65],[14.816,-567.568],0.83,1.89,3],[[14.883,-564.784],[14.799,-567.432],0.88,1.8399999999999999,4],[[14.77,-569.027],[14.674,-572.057],0.84,1.89,3],[[14.745,-569.161],[14.658,-571.922],0.89,1.8399999999999999,4]],"ends":[]},{"origin":[18.791,-558.272],"walls":[[22.4,-560.638],[22.278,-555.368],[14.986,-556.313],[15.09,-560.806]],"eaves":[[22.84,-561.058],[22.697,-554.88],[14.547,-555.937],[14.67,-561.246]],"roof":[[0,[[22.764,-557.803,0.72],[14.595,-557.991,0.72],[14.547,-555.937,0.265]]],[0,[[14.547,-555.937,0.265],[22.697,-554.88,0.073],[22.764,-557.803,0.72]]],[0,[[14.67,-561.246,0],[14.595,-557.991,0.72],[22.764,-557.803,0.72]]],[0,[[22.764,-557.803,0.72],[22.84,-561.058,0],[14.67,-561.246,0]]]],"height":2.35,"colors":["ccbfaa","aca08e","8b7864","d7c7ab","595651"],"openings":[[[14.986,-557.077],[15.052,-559.953],0.08,2.05,3],[[14.966,-557.132],[15.03,-559.899],0.13,1.9999999999999998,4]],"ends":[[[22.697,-554.88],[22.84,-561.058],[22.764,-557.803,0.72]],[[14.67,-561.246],[14.547,-555.937],[14.595,-557.991,0.72]]]}];
     const kept = {"basePoints":[[17.77865798927097,-582.2276123652941],[13.440811382817213,-569.3379619891637],[4.721342010729027,-572.2723876347059],[9.059188617182787,-585.1620380108363],[11.25,-577.25]],"walls":[[8.133,-582.411],[9.059,-585.162],[15.865,-582.872],[15.847,-582.206]],"eaves":[[7.534,-582.197],[8.745,-585.795],[16.107,-583.318],[16.07,-581.97]],"roof":[[1,[[16.1066,-583.3179,0],[10.5712,-582.1162,1.278],[16.0703,-581.9697,0.5673]]],[1,[[10.5712,-582.1162,1.278],[16.1066,-583.3179,0],[8.7448,-585.7954,0]]],[0,[[7.5338,-582.197,0],[10.5712,-582.1162,1.278],[8.7448,-585.7954,0.0]]]]};
     const grid = T.invStatic ??= invCivicCollision((x,z)=>[x,z],()=>false);
@@ -35003,18 +35011,20 @@ const handle = async (m, post) => {
       grid.polygon(walls);
     }
     // Rebuild only the clipped part of the existing northern house. Its native hip elevation is retained.
-    const historicGrade=Math.max(...kept.basePoints.map(yAt))+.18;
-    const historicBottom=Math.min(...kept.basePoints.map(yAt))-.30;
-    const historicEave=historicGrade+2.85;
-    const oldWall=new THREE.Color(0xf2efe6);
-    const oldColors=[new THREE.Color(0xb1ada3),new THREE.Color(0xb1ada3).multiplyScalar(.9)];
-    edges(kept.walls,(a,b)=>panel(a,b,historicBottom,historicBottom,historicEave,historicEave,oldWall));
-    edges(kept.eaves,(a,b)=>panel(a,b,historicEave-.07,historicEave-.07,historicEave,historicEave,oldColors[0]));
-    for(const [shade,[a,b,c]] of kept.roof) {
-      tri(point(a,historicEave+a[2]),point(b,historicEave+b[2]),point(c,historicEave+c[2]),oldColors[shade]);
-      tri(point(c,historicEave-.06),point(b,historicEave-.06),point(a,historicEave-.06),oldWall);
+    if(!next) {
+      const historicGrade=Math.max(...kept.basePoints.map(yAt))+.18;
+      const historicBottom=Math.min(...kept.basePoints.map(yAt))-.30;
+      const historicEave=historicGrade+2.85;
+      const oldWall=new THREE.Color(0xf2efe6);
+      const oldColors=[new THREE.Color(0xb1ada3),new THREE.Color(0xb1ada3).multiplyScalar(.9)];
+      edges(kept.walls,(a,b)=>panel(a,b,historicBottom,historicBottom,historicEave,historicEave,oldWall));
+      edges(kept.eaves,(a,b)=>panel(a,b,historicEave-.07,historicEave-.07,historicEave,historicEave,oldColors[0]));
+      for(const [shade,[a,b,c]] of kept.roof) {
+        tri(point(a,historicEave+a[2]),point(b,historicEave+b[2]),point(c,historicEave+c[2]),oldColors[shade]);
+        tri(point(c,historicEave-.06),point(b,historicEave-.06),point(a,historicEave-.06),oldWall);
+      }
+      grid.polygon(kept.walls);
     }
-    grid.polygon(kept.walls);
     model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),
       matrix:new THREE.Matrix4().makeTranslation(x0,0,z0).elements,roughness:.94}]);
     const apron=[[8.61,-559.93],[-0.24,-559.72],[-0.304,-557.851],[14.986,-556.313],[15.185,-555.844],[15.189,-556.287],[14.986,-556.313],[15.05,-559.101],[8.61,-559.93],[8.61,-559.93],[15.185,-555.844],[14.986,-556.313],[15.185,-555.844],[8.61,-559.93],[-0.304,-557.851]];
@@ -61361,21 +61371,15 @@ const handle = async (m, post) => {
         pave([[-1,1].map(k=>point(k*w/2,side*.72,.126)),[l,r]],0,apron,8);
       }
     };
+    // (the crossings are where the drives of 15, 17 with 19, 21A, 21B and 23 really are. They were made up, with a verandah and two front paths for the made-up shops that stood there: Ash, 28 December 2026)
     run([[-34.85,-492.1,.124],[-35.6,-503],[-36.37,-510],[-31.72,-541],[-27.23,-570.5],[-26.7,-575],[-26.3,-585.92,.19]],
-        [[514,1,4],[542,1],[557,1,5],[575,1,6]]);
-    // Widen the walking surface to the recessed frontage under the verandah. Its two
-    // posts would otherwise sit in the middle of a narrow path with grass behind them.
-    pave([[[-36.30,-515.65,.109],[-37.78,-515.85,.095]],
-          [[-34.92,-524.95,.109],[-36.72,-525.10,.095]]]);
-    // Short paths to the two set-back entries leave grass between the front doors and street.
-    path([[-32.14,-542,.115],[-39.1,-542.82,.065]],1.45);
-    path([[-29.8,-557,.115],[-35.08,-557.74,.065]],1.45);
+        [[511.9,1,3],[530.7,1,10],[548,1,3.4],[560.1,1,4.2],[575,1,6]]);
     // Off-street parking beside the shops. The through path crosses the concrete entrance.
     // (the childcare centre's car park behind it is inverloch-childcare.mjs's)
     pave([[[-35.73,-492.69,.115],[-36.92,-482.97,.115]],
           [[-31.86,-492.2,.31],[-33.05,-482.5,.31]]],0,apron,6);
     run([[-14.5,-490.42,.12],[-11.58,-510],[-6.96,-541],[-2.5,-570.5],[2.1,-586.5],[4,-592],[5.4,-595],[8,-597.2],[11.9,-598.7],[14.8,-603.02,.245]],
-        [[500,-1,4.6],[521,-1],[542,-1],[561,-1],[579,-1]]);
+        [[500,-1,4.6],[506.4,-1,3.1],[540.4,-1,3.2],[561,-1],[585.6,-1,4.6]]);  // (18, 20, 24, 26 and 28: 22 has a grass drive, and no crossing)
     // Paths turn outside the roundabout. Finish each ramp at its own kerb, never across a lane.
     // (this one goes round the garden in front of the BP, and on past its other way in, where Rod's photos have it: 24 December 2026)
     path([[-26.95,-592.45,.05],[-28.15,-594.6],[-29.2,-596.6],[-30.5,-598.8],[-31.9,-600.9],[-33.6,-603.2],[-36.2,-606.2],[-39.1,-609.32,.25]],1.4);

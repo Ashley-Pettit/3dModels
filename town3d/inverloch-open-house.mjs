@@ -1,4 +1,4 @@
-// 1 Albatross Drive, for sale: the example of a house in high detail, the one house in Inverloch you can walk into.
+// 1 Albatross Drive, for sale: the example of a house in high detail, which you can walk into. (So can 22 and 4/20 Williams Street be: inverloch-open-homes.mjs)
 //
 // THE INSIDE ISN'T THE REAL ONE (Ash, 25 December 2026: "move rooms around, make it a nicely styled house but not the real thing. Put up a sign on a wall
 // stating for privacy reasons this is not the real inside of this house"). Which room is where, their sizes, the walls between them, the doorways and all that's in

@@ -110,7 +110,7 @@ export const ask = async (get = fetch) => { const o = () => ({ cache: "no-store"
   if (live.status === "fulfilled") for (const l of live.value.split("\n")) { if (!l.trim()) continue; try { const ev = JSON.parse(l); if (ev.event === "message") out.push(ev); } catch {} } out.whole = kept.status === "fulfilled" && live.status === "fulfilled"; return out; };
 
 // town: its short name (inv, moo) and what it's called. posts: what ask() found, or a promise of it. ok: whether a name can be shown. link(at): the address that opens the town at a spot. dry: nothing is sent (a scripted browser). bright: a town whose model can't give the signs a light of their own (Moorooka's)
-export function installClaims(T, m, { town, called, root, canvas, fly, toast, posts, ok = () => true, link = () => null, playing = () => false, shut = () => {}, goTo, others = () => [], shop = () => false, left = null, bright = false, dry = false, get = fetch }) {
+export function installClaims(T, m, { town, called, root, canvas, fly, toast, posts, ok = () => true, link = () => null, playing = () => false, shut = () => {}, goTo, others = () => [], shop = () => false, left = null, drawn = [], bright = false, dry = false, get = fetch }) {
   const P = { dead: false, list: [], open: null, due: false }, KEY = `an-house-${town}`, seen = []; let y0 = [], part = null, asked = performance.now(), from = null;
   const mine = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } }, keep = c => { try { c ? localStorage.setItem(KEY, JSON.stringify(c)) : localStorage.removeItem(KEY); } catch {} };
   P.mine = () => { const c = mine(); return c && P.list.find(q => q.id === c.id) || null; };
@@ -120,9 +120,9 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
 
   // ---- front doors
   // The town's own list of buildings is kept as the traffic reads it (P.know, so nothing more is fetched) and only taken in the first time you press a wall. left: which plain houses Inverloch's model was told to
-  // leave out, [spots, polygons]
+  // leave out, [spots, polygons]. drawn: homes drawn by hand where the town had a shop or nothing at all, as rings of [x, z]
   let raw = T.streetData?.town || null, homes = null; P.know = data => { if (!homes) raw = data || null; };
-  const gone = left && m.fromLatLon ? cleared(...left, (a, b) => m.fromLatLon(a, b)) : undefined, known = () => { if (raw) { try { homes = read(town, raw); } catch (e) { console.warn("Claiming a house: the front doors aren't known", e); } raw = null; } return homes; };
+  const gone = left && m.fromLatLon ? cleared(...left, (a, b) => m.fromLatLon(a, b)) : undefined, known = () => { if (raw) { try { homes = read(town, raw); if (drawn.length && homes.rings) homes.rings = [...homes.rings, ...drawn.map(r => r.flat())]; } catch (e) { console.warn("Claiming a house: the front doors aren't known", e); } raw = null; } return homes; };
   const full = (x, z) => { const S = T.invStatic; return S?.wholeTown ? S.depth(x, z, 0, 0, .02) > 0 : !!m.solidAt?.(x, z); }, room = (x, z) => { const S = T.invStatic; return S?.wholeTown ? !S.depth(x, z, 0, 0, .5) : [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => !m.solidAt?.(x + a, z + b)); };
   P.door = (eye, way) => { const F = fly(); return P.dead || !F || !foot() || held() || playing() || P.open?.typing ? null : press(town, known, eye, way, F.pos, { full, wall, gone, shop, others, ground: (x, z) => m.groundAt(x, z), rings: () => m.wallRings?.() || [], roads: () => T.roadsAll || [], set: globalThis.anSet, style: globalThis.anStyle }); };
   // whose house that is, if it's claimed: a sign close by, or one that has its back to the same wall
