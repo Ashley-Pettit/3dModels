@@ -12670,7 +12670,7 @@ const handle = async (m, post) => {
       const cam = m.getCamera?.() || { x: F.pos.x, y: F.pos.y, z: F.pos.z, yaw: F.yaw, pitch: F.pitch }, r0 = canvas.getBoundingClientRect(), w = r0.width, h = r0.height, f = 1 / Math.tan(((m.fov ? m.fov() : 50) * Math.PI) / 360);
       const cp = Math.cos(cam.pitch), fx = -Math.sin(cam.yaw) * cp, fy = Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * cp, rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), ux = -fy * rz, uy = rz * fx - rx * fz, uz = fy * rx;
       const nx = (sx - r0.left - w / 2) / (h / 2) / f, ny = -(sy - r0.top - h / 2) / (h / 2) / f, dx = fx + rx * nx + ux * ny, dy = fy + uy * ny, dz = fz + rz * nx + uz * ny, dl = Math.hypot(dx, dy, dz);
-      const gain = goGain(Math.abs(sx - r0.left - w / 2) / (w / 2), mouse);  // (how much the view turns on the way)
+      const side = Math.abs(sx - r0.left - w / 2) / (w / 2), gain = goGain(side, mouse), mid = mouse && side <= GO_MID_MOUSE;  // (how much the view turns on the way, or in the middle, with a mouse, round to face it before you go)
       let hit = null, px = cam.x, pz = cam.z;
       for (let t = 0.5; t < 260; t += Math.max(0.4, t * 0.02)) { const x = cam.x + dx / dl * t, y = cam.y + dy / dl * t, z = cam.z + dz / dl * t;
         if (m.solidAt?.(x, z) && y < (m.groundAt?.(x, z) ?? 0) + 8) { hit = { x: px, z: pz }; break; }  // a building: just in front of it
@@ -12684,7 +12684,7 @@ const handle = async (m, post) => {
       let bb = null; const pressed = [T.gladeBtn, T.carnivalBtn, T.bal6].find(q => bb = q?.clickAt?.(sx, sy) || null);
       if (bb) { pressed.press?.();
         const ox = bb.x - F.pos.x, oz = bb.z - F.pos.z, od = Math.hypot(ox, oz);
-        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
+        if (od > 2.5) { F.goTo = { x: bb.x - ox / od * 1.6, z: bb.z - oz / od * 1.6, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain, mid }; F.on.goMark?.(F.goTo.x, F.goTo.z); }
         return; }
       // a parked car or a person under the click: walk up beside it, rather than to the ground behind it (Ash, 2 December 2026, "if I
       // click on a car or person move to the object rather than just the ground"). Only when it's nearer than the ground or wall the
@@ -12695,13 +12695,13 @@ const handle = async (m, post) => {
       if (T.signs?.tap(sx, sy, vh?.t)) return;  // the vet's sign: write a new joke on it
       // Linda, ahead of her van, as she's often at its back doors (unless the van's in front of her): you walk up to her, and talk when you're there
       const her = T.linda?.tap(cam, [dx / dl, dy / dl, dz / dl], Math.min(hit ? Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.05, Math.hypot(dx, dz) / dl) : Infinity, vh ? vh.t + 1.2 : Infinity));
-      if (her) { for (const q of [T.shops, T.sales, T.lands, T.bins]) q?.close(); F.goTo = { x: her.go.x, z: her.go.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(her.go.x, her.go.z); return; }
+      if (her) { for (const q of [T.shops, T.sales, T.lands, T.bins]) q?.close(); F.goTo = { x: her.go.x, z: her.go.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain, mid }; F.on.goMark?.(her.go.x, her.go.z); return; }
       // (with a mouse, a car you're near enough to get into counts only when the click is on it, not just beside or above it: else you walk)
       const off = (c, x, z) => mouse && Math.hypot(x - F.pos.x, z - F.pos.z) < 5.6 && T.car?.clickOn?.(c, x, z, sx, sy) === false;
       if (vh && !(vh.want?.own && off(vh.want, vh.x, vh.z)) && (!hit || vh.t < Math.hypot(hit.x - cam.x, hit.z - cam.z) / Math.max(0.2, Math.hypot(dx, dz) / dl) + 2)) {
         const ox = vh.x - F.pos.x, oz = vh.z - F.pos.z, od = Math.hypot(ox, oz) || 1;
         if (od < vh.reach - 0.4) { if (vh.want?.own) T.car.clickCar?.(vh.want, null, null, !mouse); else T.car.getIn?.(vh.want); return; }  // (a car: click or tap it twice, or Drive)
-        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(hit.x, hit.z); return; }
+        hit = { x: vh.x - ox / od * vh.stop, z: vh.z - oz / od * vh.stop }; F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain, mid }; F.on.goMark?.(hit.x, hit.z); return; }
       const th = m.pickThing?.(sx, sy);
       if (th && (th.type === "car" || th.type === "person") && !(th.type === "car" && off(null, th.x, th.z)) && (!hit || Math.hypot(th.x - cam.x, th.z - cam.z) < Math.hypot(hit.x - cam.x, hit.z - cam.z) + 1.5)) {
         const ox = th.x - F.pos.x, oz = th.z - F.pos.z, od = Math.hypot(ox, oz), stop = th.type === "car" ? 2.6 : 1.3;
@@ -12713,8 +12713,8 @@ const handle = async (m, post) => {
       if (!hit) return; const via = T.openHouse?.way(F.pos.x, F.pos.z, hit.x, hit.z), end = via?.at(-1);  // (in or round 1 Albatross Drive: the corners to go by)
       if (via) { hit.look ||= [hit.x, hit.z]; F.faceTo = null; F.goTo = { x: end[0], z: end[1], via, look: hit.look, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(end[0], end[1]); return; }
       // (up against a wall already: nowhere to walk, but the view still turns the way you tapped. Ash, 24 December 2026: "If I run into a wall, still pivot the camera")
-      if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; if (gain) F.faceTo = { y0: F.yaw, turn: goTurn(Math.atan2(Math.sin(t), Math.cos(t)), gain, mouse), p: 0 }; return; }
-      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain }; F.on.goMark?.(hit.x, hit.z); };
+      if (Math.hypot(hit.x - F.pos.x, hit.z - F.pos.z) < 0.6) { const t = Math.atan2(-dx, -dz) - F.yaw; F.goTo = null; if (gain || mid) F.faceTo = { y0: F.yaw, p: 0, ...goFace(Math.atan2(Math.sin(t), Math.cos(t)), gain, mouse, mid) }; return; }
+      F.goTo = { x: hit.x, z: hit.z, last: [F.pos.x, F.pos.z], stuck: 0, mouse, gain, mid }; F.on.goMark?.(hit.x, hit.z); };
     // the scroll wheel: a few steps forwards or back
     // (now W and S themselves, for a moment each notch, so it's the same walking, driving and flying; Explore mode keeps it for zooming)
     F.held = new Set(); F.wheelN = 0;
@@ -13012,6 +13012,10 @@ const handle = async (m, post) => {
   // the whole turn, for a spot t round from the way you face (radians). A mouse's never ends more than 10 degrees past what you clicked, however wide the screen or far down
   // you're looking: the edge of a 21:9 screen is 54 degrees round, and a click there turned you 108. A finger's stops only at half way round, as it always has
   const GO_OVER_MOUSE = 10 * Math.PI / 180, goTurn = (t, gain, mouse) => { const most = mouse ? Math.min(Math.abs(t) + GO_OVER_MOUSE, Math.PI) : Math.PI; return bsClamp(t * gain, -most, most); };
+  // a click in the middle 40%, with a mouse: the view swings straight round to face the spot, and then you're off (Ash, 28 December 2026: "In the middle 40%, do an immediate rotate then
+  // walk or sprint there"; for a few hours there'd been no turn there at all). 300 degrees a second, so a tenth of a second from the edge of the middle on a 21:9 screen: at once, but
+  // not a jump cut. goFace: how far round and, there, how long it takes. goYaw: the way you face, p of the way through
+  const GO_SPIN = 300 * Math.PI / 180, goFace = (t, gain, mouse, mid) => mid ? { turn: t, secs: Math.max(0.001, Math.abs(t) / GO_SPIN) } : { turn: goTurn(t, gain, mouse) }, goYaw = (Q, p) => Q.y0 + Q.turn * (Q.secs ? p : goEase(p));
   // a click far off, 30 m or more, and you sprint there: half as fast again as the walk, as Pandy's cordial is, easing back to the walk from 10 m out so you stop where you always
   // have (Ash, 28 December 2026: "Regarding auto walking. If I click far into the distance, plz auto sprint"). A mouse's only: he'd just asked for no changes on a phone
   const GO_FAR = 30, goDash = gd => 1 + 0.5 * bsClamp((gd - 3) / 7, 0, 1);
@@ -13109,20 +13113,21 @@ const handle = async (m, post) => {
       // It never argues with a thumb: one on the Move stick ends the walk and the turn, and one on the Look stick has the view from then on. (The turn
       // used to go on over the top of the Look stick, which did nothing until it was done)
       if (G.face == null) { const b = Math.atan2(-gx, -gz), t = Math.atan2(Math.sin(b - F.yaw), Math.cos(b - F.yaw));
-        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; G.turn = goTurn(t, G.gain ?? 1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST), G.mouse); G.face = F.yaw + G.turn; G.far = !!G.mouse && gd >= GO_FAR; }
+        G.y0 = F.yaw; G.d0 = Math.max(gd, 0.01); G.t = 0; Object.assign(G, goFace(t, G.gain ?? 1 + (G.mouse ? GO_PAST_MOUSE : GO_PAST), G.mouse, G.mid)); G.face = F.yaw + G.turn; G.far = !!G.mouse && gd >= GO_FAR;
+        G.wait = !!G.mid && Math.hypot(...(F.wv || [0, 0])) < 2; }  // (clicked in the middle, standing still: round to face it first, then off. On the move already, you swing round without stopping)
       if (F.drag || looking) G.keep = true;  // (look round yourself while walking and the camera's yours from then on)
       // (a spot a few steps off, there in under half a second: the turn never goes faster than one that takes 0.7 s, so it's no more of a spin than it was before the x2)
-      const turnP = () => G.p = bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
-      if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP() }; F.goTo = null; }
+      const turnP = () => G.p = G.secs ? Math.min(1, G.t / G.secs) : bsClamp(Math.max(1 - gd / G.d0, G.t / GO_TURN), 0, Math.min(1, (G.p || 0) + lk / 0.7));
+      if (!F.walk || kb || moving || gd < 0.5) { if (F.walk && !kb && !moving && !G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: turnP(), secs: G.secs }; F.goTo = null; }
       // (far off: a sprint, unless you're on the cordial's already, and never in Escape Artist, where everyone on foot runs at the one speed)
       else { const dash = G.far && !(F.cordial && (F.sprint || has("ShiftLeft", "ShiftRight"))) && !BS.town?.tag?.active?.() ? goDash(gd) : 1; go = [gx / gd, gz / gd, Math.min(1, gd / 1.5) * dash];
-        if (!G.keep) { G.t += lk; F.yaw = G.y0 + G.turn * goEase(turnP()); }
-        const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) { if (!G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: G.p || 0 }; F.goTo = null; } } }  // (stopped by a wall: the turn goes on to its end)
+        if (!G.keep) { G.t += lk; F.yaw = goYaw(G, turnP()); }
+        if (G.wait && !G.keep && G.p < 1) go = null; else { const moved = Math.hypot(F.pos.x - G.last[0], F.pos.z - G.last[1]); G.stuck = moved < 0.3 * 5.5 * lk ? G.stuck + lk : 0; G.last = [F.pos.x, F.pos.z]; if (G.stuck > 0.5) { if (!G.keep) F.faceTo = { y0: G.y0, turn: G.turn, p: G.p || 0, secs: G.secs }; F.goTo = null; } } } }  // (stopped by a wall: the turn goes on to its end)
     // (there before the turn's done: it carries on to the end of the same slow turn, from where it had got to; a key, the stick, a drag or a new
     // click stops it)
     if (F.faceTo && !F.goTo) { const Q = F.faceTo;
       if (!F.walk || kb || moving || looking || F.drag) F.faceTo = null;
-      else { Q.p = Math.min(1, Q.p + lk / GO_TURN); F.yaw = Q.y0 + Q.turn * goEase(Q.p); if (Q.p >= 1) F.faceTo = null; } }
+      else { Q.p = Math.min(1, Q.p + lk / (Q.secs || GO_TURN)); F.yaw = goYaw(Q, Q.p); if (Q.p >= 1) F.faceTo = null; } }
     else if (F.goTo) F.faceTo = null;
     const traffic = F.walk && BS.town?.traffic, beforeX = F.pos.x, beforeZ = F.pos.z;
     // (a tap or click to walk there goes a quarter faster than a walk, and Shift or the Sprint button takes it up to a run, as when you
@@ -27325,6 +27330,7 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Click the middle: face it, then go", "On a computer, click anywhere in the middle 40% of the screen and you swing straight round to face the spot, then walk there, or sprint if it's 30 m or more off. If you're on the move already you don't stop for it. Outside the middle it's the slower turn as you go, and on a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: restart it", "Only for whoever started the game: the round arrow under the × on the card at the top. Press it twice and everyone's in a new one, points back to 0. Press Go to, then Escape Artist, to start one", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: join one that's on", "Come into town while a game's going and it asks if you want to join it, with how long is left. Say Not now and there's a pink Join Escape Artist button at the top till it's over", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: who's been asked", "The card that starts a game lists everyone else in town: asked and no answer yet, said no, has games switched off, or flying and driving and so asked once they let go. If somebody's hands are full, a line at the top tells them a game's waiting. During a game, whoever started it hears if someone says no", -221.2, -649.4, -0.13, -0.05],
@@ -27339,7 +27345,7 @@ const handle = async (m, post) => {
     ["Market day's stalls are back as they were", "Press the Market Day button at the foot of the steps first (or Settings, Time and graphics, The Glade). The fruit, coffee and bread stalls drawn from photos are gone, and the four that were on those sites before are back. The Lions' stall, its volunteers and Ian are as they were", -4.2, -185.2, -0.073, 0.02],
     ["Williams Street's front doors", "Press this one to claim the townhouse, from 2 m or closer. Most of the new front doors along here did nothing before. The gaps between The Reefs' garages, where you could see through to the grass, are closed up too", 6.815, -508.115, -0.035, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, half as fast again as the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
-    ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
+    ["Click to walk: no more oversteer on a computer", "On a computer, click outside the middle 40% of the screen and the view turns towards what you clicked as you go, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: ten minutes", "Games go for ten minutes now, not five. Points count double from 7 to 9 minutes in, with a call on the radio, and everyone's still put in a plane with a minute to go. Nobody can fly higher than 200 m, bots are 5% slower, and whoever's in front goes a little slower, the further in front the more. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
     ["22 Williams Street, for sale: go inside", "The weatherboard cottage behind the tea-trees, drawn off its listing's photos of the outside. Go up the steps and in either front door: a living room with a wood heater, the kitchen, a bedroom, a bunk room, a bathroom, a music room and a boot room with a yellow back door. The rooms are all made up, and a sign on the wall says so. A tap or a click takes you through the doorways", 5.5, -523.4, 0.274, 0],
     ["4/20 Williams Street, for sale: go inside", "Number 4 of The Reefs, up the drive. In its front door there's a living room, three steps up to the kitchen, then the dining table and the back door. The rooms are made up, and there's a sign just inside. The stairs are behind a shut door: upstairs isn't open", 24, -501, 0.098, 0.03],
@@ -28084,11 +28090,12 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["Click the middle: face it, then go", "On a computer, click anywhere in the middle 40% of the screen and you swing straight round to face the spot, then walk there, or sprint if it's 30 m or more off. If you're on the move already you don't stop for it. Outside the middle it's the slower turn as you go, and on a phone it's as it was", 5754.2, -13194.7, 0.292, -0.05],
     ["The view doesn't jump with the mouse", "On a computer, the view could swing right round by itself while you looked about, worst after walking with W, A, S, D or closing a card. It asked Windows for the mouse in the way that does that. It always asks the steady way now, and in a browser that can't, a jump out of nowhere isn't counted", 5754.2, -13194.7, 0.292, -0.05],
     ["Click a player and you just walk", "Clicking on somebody used to bring up Join them, or Come to me. Now that's only for their name, or their arrow at the edge of the screen", 5754.2, -13194.7, 0.292, -0.05],
     ["The town moves, whatever your computer's set to", "If your computer asks for less motion (on Windows, Animation effects switched off), a flood was just there all at once. It rises now, as it does for everyone else: Layers, then Flood", 5754.2, -13194.7, 0.292, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, half as fast again as the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", 5754.2, -13194.7, 0.292, -0.05],
-    ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", 5754.2, -13194.7, 0.292, -0.05],
+    ["Click to walk: no more oversteer on a computer", "On a computer, click outside the middle 40% of the screen and the view turns towards what you clicked as you go, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", 5754.2, -13194.7, 0.292, -0.05],
     ["The race, the T-rex and the golden rides, on or off", "Rod's idea, for anyone. In Settings, just under Controls: turn Show extras off and they go, straight away, with this hotrod. Nobody's asks you in either, and if you're in the middle of one you're out of it. It's only on your own device, and turning it on brings them all back", 5789.2, -13196.9, 0.489, -0.08],
     ["No heads through the car's roof", "Your head came out through the roof of the golden car, behind the council. And a tall hat or a big hairdo stays under the roof of any other car now. The pizza chef's outfit stays in Moorooka, where it's from", 5791.9, -13199.0, 0.524, -0.1],
     ["The race arrow points straight at the next checkpoint", "As the crow flies, all the way there. It used to lean up to 35 degrees into the next corner, lag behind you in a turn, and spin right round when the checkpoint was behind you. Open GPS, pick Race around Logan, then Start the race", 5754.2, -13194.7, 0.292, -0.05],
@@ -28204,11 +28211,12 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["Click the middle: face it, then go", "On a computer, click anywhere in the middle 40% of the screen and you swing straight round to face the spot, then walk there, or sprint if it's 30 m or more off. If you're on the move already you don't stop for it. Outside the middle it's the slower turn as you go, and on a phone it's as it was", -168.7, -278.9, 0.265, -0.05],
     ["The view doesn't jump with the mouse", "On a computer, the view could swing right round by itself while you looked about, worst after walking with W, A, S, D or closing a card. It asked Windows for the mouse in the way that does that. It always asks the steady way now, and in a browser that can't, a jump out of nowhere isn't counted", -168.7, -278.9, 0.265, -0.05],
     ["Click a player and you just walk", "Clicking on somebody used to bring up Join them, or Come to me. Now that's only for their name, or their arrow at the edge of the screen", -168.7, -278.9, 0.265, -0.05],
     ["The town moves, whatever your computer's set to", "If your computer asks for less motion (on Windows, Animation effects switched off), nobody was out walking here and the water stood still. They're all out and about now, as they are for everyone else", -168.7, -278.9, 0.265, -0.05],
     ["Click far off and you sprint there", "On a computer, click 30 m or more off and you sprint there, half as fast again as the walk, easing back to a walk for the last few metres. Click up near the end of the street to try it. Closer clicks walk you as they did, a key still takes over, and on a phone it's as it was", -168.7, -278.9, 0.265, -0.05],
-    ["Click to walk: no more oversteer on a computer", "On a computer, click in the middle 40% of the screen (it was 30%) and you walk straight there with no turn. Click further out and the view turns towards what you clicked, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", -168.7, -278.9, 0.265, -0.05],
+    ["Click to walk: no more oversteer on a computer", "On a computer, click outside the middle 40% of the screen and the view turns towards what you clicked as you go, more the nearer the edge, and never ends more than 10 degrees past it, however wide your screen. It used to go up to 54 past. On a phone it's as it was", -168.7, -278.9, 0.265, -0.05],
     ["Bins, tables and poles don't stop you", "Walk or drive straight through this picnic table, and the bins by it. Every small thing is the same now: bins, tables, seats, bollards, signs and poles. The trees still stop you, and so do fences, walls and other cars", -1101.5, 911.5, 2.012, -0.12],
     ["Claim a house by pressing its front door", "Ash's idea. Walk up to a house and press its front door from 2 m or closer: the card to claim it comes up, the one that's in Layers too, and your sign goes in beside the door. Press the door again later for your own card, or for whoever's claimed it. The houses up on stumps have no door drawn, so any wall of those does it", -25.67, -948.76, -0.12, -0.05],
     ["Claim this as my house", "Stand out the front of a house, open Layers and press Claim this as my house. Type a first name, and a little sign goes in there that everyone sees: \"Sam's house\". The same card has Why doesn't my house look like the real one?, and a way to ask for it to be updated, which writes you an email to send to Ash. Tap a sign to take the name off", -5.6, -923.3, 2.963, -0.06],
