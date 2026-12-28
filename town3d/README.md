@@ -5354,8 +5354,12 @@ most of them were. Averaged over 12 views in the shops at 1280 x 720:
 The sizes come from the page (`anHighShadow`, `anUltraShadow`), and `anFineShadow` isn't set by anything now. **A phone's are as they were**, High's 2048 included.
 
 **Shadows weren't what made it lag, though.** On Ash's own PC (an RTX 2060, 1920 x 898) the shadows' picture took 0.3 ms of a frame at High and 0.8 at Ultra with high quality shadows. The town itself takes about 8.7 ms at every level from Medium up,
-and the page's own code 12 ms of the 16.7 there are at 60 a second. What he'd notice is the start: on Auto the town's on screen at 29.7 s, then stops for 4.8 to 5.3 s and again for 1 to 1.6 while High is built beside Low, on every visit, as the build
-takes 7 s and only one under 5 opens straight on High (`direct`, in `townModelPair`). Fixed on High it's in at 23.4 s and doesn't stop. The loading screen gives up waiting for it at 8 s (`LOAD_MAX`). Not changed here.
+and the page's own code 12 ms of the 16.7 there are at 60 a second. What he'd notice was the start: on Auto the town's on screen at 29.7 s, then stops for 4.8 to 5.3 s and again for 1 to 1.6 while High is built beside Low, on every visit, as the build
+takes 7 s and only one under 5 opens straight on High (`direct`, in `townModelPair`). Fixed on High it's in at 23.4 s, with no second build. The loading screen gives up waiting for it at 8 s (`LOAD_MAX`). 
+
+**So a computer opens straight on it** (28 December 2026, the next pull request; Ash: "YES"). `settledHere` in `townModelPair`: in Inverloch, on a computer, the level Auto settled on last time here (`aq`) is the one it opens on, whatever it took to build.
+`aq` is only High once High's kept up, and Auto still brings it down if it can't. **A first visit still builds Low and then High**, as nobody knows yet whether that computer can hold it. A phone, Moorooka and Logan open as they did.
+Test: `tools/test-inverloch-opens-settled.mjs`.
 
 **Next, if it still lags:** Moorooka's pictures (351 of them, 248 MB even at Low: its ground alone is three of 21 MB and a run of 1024s). The updates that cut those came out on 14 December 2026 when the
 stick dropped, so one at a time, each tried on Ash's iPhone.
