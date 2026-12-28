@@ -3499,6 +3499,9 @@ yellow path only show the path to the next checkpoint."
   - On a computer: hold the left button and you walk, the mouse left or right of the middle turning you (as it steers the car). Hold the
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
   - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
+  - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 16.5 m/s, where the walk's 11, easing back to
+    11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
+    it'd have outrun everyone. A 79 m click takes 5 s, from 7.25.
 - **Number 6's stairs** (Ash: "Fix the stairs, I can walk up them and got stuck"):
   - Your eyes follow the ground eased, so climbing, your feet worked out from them were most of a metre under the stair you were on.
     A stair more than 0.8 m over them didn't count as something to stand on. Up the stairs, a step onto "nothing" is taken back, so
