@@ -45,7 +45,7 @@ export function build(K) {
 
   // ==== the ground: bare sandy earth round the back, and the green mat in front (it's artificial, and a different green from the lawn)
   K.lay("sand", ring([[7.9, 1.2], [8.7, -1.5], [9, -6], [6.6, -9.3], [-5.4, -9.6], [-10, -8], [-9.8, -4.6], [-8.65, -2.4]]), 0);
-  K.lay(0x4d8759, ring(TURF), .02);
+  K.lay(0x5d9650, ring(TURF), .02);
 
   // ==== the stage and the ramp up to its landing
   K.pave(DECK, top, CONC); K.walls(DECK, top, 0x86857f); K.floor(DECK, top);

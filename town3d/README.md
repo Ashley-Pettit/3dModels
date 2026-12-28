@@ -9277,21 +9277,45 @@ Rod went round the hotel on 14 December. The town had its long front, but a smal
 
 ## Inverloch: behind A'Beckett Street's shops, from Rod's photos (28 December 2026)
 
-The last of Rod's 14 December walk. Between the bakery, the bottle shop, the hotel and the car park the town had one lawn, with a slatted fence across the end of the drive-through. `inverloch-beckett-back.mjs` (`beckettBack`, on his list) has what's there.
+The last three of Rod's photos of 14 December are from behind the street: the back of the arcade from the car park, the bakery's block wall and the art studio's shed from further along, and the yard behind the bottle shop. The town
+had a plain white front for the hair studio, orange brick for the block wall, no shed, no gum, a lawn for the yard and a slatted fence across the end of the drive-through. `inverloch-beckett-back.mjs` (`beckettBack`, on his list) has
+them as they are, with the back of `inverloch-bottle-shop.mjs` to match.
 
-- **What it's from:** two of his photos, the bakery's back from across the car park and the drive-through from behind, with a door for the scale, and the state's aerial photo for the rest. The town's walls are 2 to 6 m further west here than the aerial has them, so what's between them goes by the walls.
-- **The bakery's back** (`BAK`: `u` along it, `o` out to the car park): grey block with the flue, the roller door and the brown one, the shipping container, the pallets, two skips and the paling fence. Beside it, the studio in dark iron, the old gum and the strappy plants. The arcade's plain grey wall is out of
-  `app.html`, and the gallery's board hangs on the fence, not on a post behind it.
-- **The yard:** the drive comes out by the kegs, the gas and the cool room, then it's gravel, where five cars are parked, as far as the car park's garden. You can walk or drive the whole way from the street, at least 2.5 m wide (the test drives it). The concrete runs 20 cm in under the end of the drive: stopped
-  level with it, a line of grass showed.
-- **The pub's garden** is behind brown slats on a mustard kerb, and you can't get in, as the photo has it. The pub's walls round it are a grey green in the model and cream in life, so they're painted 10 cm out from the model's own, clear of its windows (`WING`, `NOOK`, `LONG`), with a lid along the top.
-- **`inverloch-bottle-shop.mjs`:** the store under the canopy with its shelves, the brick at the back, and new fronts for Barry Plant and the butcher (above). Its fence across the yard is gone, with two trees behind it. They took 551 random numbers, 413 on a phone, and every place after it on the list takes its leaves
-  from the same run, so it still uses up that many: without that the whole town's trees change shape, and two of them came out sharing a spot.
-- About 6,800 triangles, 5,500 on a phone, and no new signs. The list is at 680,000 (546,000 on a phone) of its 690,000: its limit was 680,000. No listener, timer or fetch, and it's all built behind the loading screen.
+Two chats built this at the same time and didn't know. [#1825](https://github.com/Ashley-Pettit/3dModels/pull/1825) went in first, and this is the two put together: from that one, how big the wall is, the fronts of Barry Plant and the
+butcher, the painted walls round the pub's garden, the palings, and the tree in its far corner; the rest from the other.
+
+- **How big things are.** The wall's concrete blocks are 20 cm a course, and there are 11 to 16 of them in a row to count in both photos of it. With those for a ruler, the two were lined up with each other and the state's aerial photo, a
+  pixel out in the middle: the pallets come out at 1.2 m, the container at 2.9, the doors at 2.4, and the block wall 13.1 m long and 5.3 m high. **Read off the aerial alone it had come out a sixth too big:** the end of the block is under the
+  gum, and the wrong seam in the roof had been taken for it. Count something you know the size of before you trust a solve.
+- **Its own measure:** `at(u, o)` is metres east along the wall from the middle of the arcade, and out from it towards the car park. The map has the bakery's back 40 cm longer, and the hair studio's 1.1 m shorter, and the arcade here is
+  60 cm wider, so the block is stretched to suit, and the studio runs on past the building the map has.
+- **The land falls 1.3 m from the arcade to the gum here,** where the photo has it near enough level. So the top of the wall comes down 60 cm along the block and 50 along the shed, to stay about as high over your head as it is in life.
+- **The yard** is in the town's metres. Its photo was solved by itself, off the lines of the walls and how high his eye was over the land, and the brick in it comes out right, 8.6 cm a course. The town has the hotel 3 m west of the
+  aerial's, so the yard is too.
+- **Along the wall:** the hair studio's long sign, its pointed window with five bins in front behind a timber screen, and its corner window slanting in; the arcade's way out under a maroon gable, past a glass screen, with posts, a rail and
+  the agents' red board; the bakery's block wall with its duct, air conditioner, roller door, white container, pallets and two skips; the gallery's board on the paling fence; then number 12, the art studio's dark iron shed. The gum leans over
+  the shed with strappy grasses round its foot.
+- **Where it joins the arcade:** the arcade has its own file and its own section below. That stops at the glass, 3 m in from the back of the building, and this starts there. Its pavers and the wall that steps in on the right run on out to
+  here, so the two have to be moved together (`GLASS` and `WALL` here, `END` and `IN` there).
+- **The agency's side** (`inverloch-beckett-south.mjs`): its roof stops at the studio, which is lower. It went right to the back wall, and stood up behind the studio's sign. Its side along the arcade is 50 cm off square to its front by the
+  back, and what comes out for it (`HAD`) goes by that now (`lean`).
+- **The yard behind:** the hotel's back wall with its name in iron letters and the striped awning; the garden's slatted fence on its mustard kerb, level along the top; the cool room, crates, kegs three high, the forklift, a skip and a bin,
+  six parked cars and a long iron store. The pub's two other walls round the garden are a grey green in the model and cream in life, so they're painted 10 and 13 cm out from the model's own, clear of its windows (`NOOK`, `LONG`).
+- **The bottle shop's back** is red brick with a zinc gutter, 3.35 m up. Its canopy goes right to the back of the drive (from the street it had looked to stop 3 m short), with a second row of solar panels up on frames, and the slabs' store
+  is under it.
+- **You can go right through** now, on foot or driving: in off A'Beckett Street, through the drive, across the yard, past the gum and out into the car park (the test drives it, at least 2.1 m wide). The car park has no kerb across its corner
+  there, or in front of the roller doors, and two bays that stood in the way are gone (`tools/inverloch/lots.py`: 43 car parks, 472 bays, 0 faults). Its asphalt is 11 cm higher than the gravel, so there's a slope up to it (`K.bank`).
+- **What came out.** The old backs are in the town centre's block, which is built before his list has loaded, so `app.html` asks `beckettBack.drops` what to leave out as it lays that block, as it does for The Hub and the south side: the
+  agency's plain back wall, which stood in front of the studio's window, and the bakery's back, side and flat roof, which the map has 36 cm further out than the real wall. Its roof is laid again as far as the block building.
+- The place is 7,700 triangles, 5,700 on a phone, and no more draws. The list is at 696,700 (556,000 on a phone) of its 700,000. The signs' second picture is still 3,072 rows. No listener, timer or fetch, and it's all built behind the
+  loading screen.
 - Tests: `tools/test-inverloch-beckett-back.mjs`.
 
-**Guesses.** The long white shed (only its roof shows, from the air) and everything south of it, what's in the garden past the first table, the pub's doors and windows, and the walls no photo sees.
-**Left out:** the makers' names on the skips and the forklift, the studio's badge and web address, the picture on the gallery's board, the cameras, number plates, and who was there.
+**Guesses.** The long store and the parked cars, which are only on the aerial. The doors and the window along the bottle shop's back past the cool room. What's inside the garden's fence, and the walls and windows round the back of it. The gum
+above the photo's top.
+**Left out:** phone and web addresses, the cameras, the hair studio's fist and scissors, the art studio's heart, the gallery's portrait (plain colours stand in for it), the names on the skips, the forklift and the beer, number plates, and
+who was there.
+**Not done yet:** the solar panels on the yard's side of the hotel's roof.
 
 ## Inverloch: going back through Rod's photos one by one (28 December 2026)
 
@@ -9340,14 +9364,56 @@ The third lot of going back through Rod's photos. He took thirteen in the arcade
 `app.html`) had a solid roof and one bare wall; `inverloch-scott-arcade.mjs` (`scottArcade` on Rod's list) takes its place, and only its night lights are left in `app.html`.
 
 - **What's in it:** eight bays of roof, every second one glass; the pie shop's cream block wall hung with listings, stepping in for the last few metres; the agency's red posts, windows and doors down the other
-  side; two tables, two folding boards, the hair studio's hanging sign; red pavers from the footpath out to the car park's kerb. Behind it, the studio's white front, its bins, the rail, the pots and the open red
-  truss.
+  side; two tables, two folding boards, the hair studio's hanging sign; red pavers from the footpath out to the car park's kerb.
+- **It stops at the glass** (`END`), 3 m in from the back of the building. What's past that, the gable, the studio's front, the bins and the posts, is `inverloch-beckett-back.mjs`, off the photo Rod took from out there. Two
+  chats had each built that end; when they were put together the studio's door and windows, and the step in the wall opposite, moved 2 to 3 m towards the street, to end at the glass as they do in life. That photo has three
+  listings in the last bay but two as well, where there was one.
 - **It's a metre narrower than life.** The town's two buildings are 3.64 m apart there, so things are where they are along it, but not across it, and shopfronts that step in and out are flat on their wall.
-- **`at(u, w)`** is across and in from A'Beckett Street; heights go over the paving, which climbs 80 cm to the car park. `inverloch-beckett-back.mjs` has the yard next door, and the gallery's board is on its fence.
+- **`at(u, w)`** is across and in from A'Beckett Street; heights go over the paving, which climbs 80 cm to the car park. Its `w` is 33.3 more than `inverloch-beckett-back.mjs`'s `o`.
 - **The big hall** (`inverloch-skate-park.mjs`) had no wall along its south side: from the car park you looked into a hollow building. It has brown brick under its sheeting there now, and the community hall in front
   (`inverloch-hub.mjs`) is closed in at its north end. Neither end is in a photo close up, so the bricks are off the walls round the corner.
 - **One tree** by the netball courts' wine shed is gone (`clearings` in `inverloch-netball.mjs`): there isn't one in the photos.
 
-About 2,700 triangles, 2,470 on a phone. Test: `tools/test-inverloch-scott-arcade.mjs`.
+About 1,900 triangles, 1,800 on a phone. Test: `tools/test-inverloch-scott-arcade.mjs`.
 
-**Left out:** the artist's painting on the gallery's board (it has a few flowers of our own), phone numbers, web addresses, badges, and any house that's really for sale: the listings are made up.
+**Left out:** phone numbers, web addresses, badges, and any house that's really for sale: the listings are made up.
+
+## Pipes in Layers, and For sale on its own button (Inverloch and Moorooka, 28 December 2026)
+
+Ash: "Put the pipes menu into layers, then take out for sale and put that where pipes was". So the top row's `#bsSvcBtn` (key 9) is **For sale** in a town with homes for sale, and what Pipes had is under its own
+heading in Layers.
+
+- **For sale is a switch, not a menu.** One press takes you up to Sky view with the pins on, the next turns them off. Back on foot with them still on, a press takes you up to them. It's `T.sales.layer`, as the line in
+  Layers was, so nothing's fetched for it. The word shows on a computer and the sign alone on a phone, as Pipes' did. In `townServices` (`app.html`): `sale`, `SALE_ICON`, `saleUi`; the words are `SVC_WORDS`' `sale`.
+- **Layers** gets `pipesIn`, and no `btn`: `pipesHtml` in `logan/services/services.mjs` for Inverloch, `PIPES_IN` in `moorooka/council/council.mjs` for Moorooka. Its button lights for the pipes too.
+- **Logan keeps Pipes**: it has nothing for sale. So does a town whose list of homes couldn't be fetched.
+- Inverloch Prime's tour of the buttons (`steps` in `inverloch-prime-menu.mjs`) says For sale where it said Pipes.
+
+Test: `tools/test-inverloch-for-sale-button.mjs`.
+
+## Inverloch: the Soundshell, and the lawn at The Glade, from Rod's photos (28 December 2026)
+
+The fourth lot of going back through Rod's photos: his walk through The Glade on 14 December and the photos behind the shell on the 26th.
+
+**The Soundshell** (`inverloch-soundshell.mjs`, `soundshell` on Rod's list) takes the place of the one in The Glade's handoff, a closed half barrel with a hole in its top. From straight in front they look alike. From the
+side the real one's a sheet of iron like a sail, open down both sides.
+
+- **How it was measured.** Eight photos solved together: where Rod was and which way he faced in each, and the iron as one leaning cylinder cut by two planes (`IRON`). The outlines come within three or four pixels in 1,600 in
+  all eight. Its size hangs on where the state's aerial has the four feet. `at(u, v)` is across the stage and towards the lawn; heights go over the stage's top.
+- **His phone's photos marked 13 mm are about 23 mm.** Their real focal length is about 1,110 px for a photo 1,600 wide. Work anything out from the 13 and it's wrong by nearly half.
+- **What came out with it:** the old shell and its apron in `glade-soundshell.mjs` and its mesh (125 kB; the stone shelter, the stairs and the paths stay), the picnic shelter that stood in for it while it loaded
+  (`app.html`), and the older green mat in `inverloch-rainbow-park.mjs`. The model's own grey roof is cleared by the shell's own `clearings` now.
+
+**The lawn** (`inverloch-glade-lawn.mjs`, `gladeLawn`): the sawn-off trunk with one live limb, the trees with four posts round them, the caged one, the staked ones, the two brown tables on their pads, the drain, the leaning
+tree over the stone shelter, the big gums along the top, and at the west end the old white gum by the timber stairs with the trees behind it.
+
+- **Where they stand** is off two or more photos, with the shell, the stone shelter, the board and the stairs to fix where he was: about half a metre on the lawn, two along the top and at the west end.
+- **The timber stairs stay as they are** (`invGladeStairs` in `app.html`). In life they're 10 m long with a landing half way, down a 1.7 m drop. The town's hill drops 3 m there, over 17 m.
+- **Leaves** are The Ripple's and the bush's own cut-outs (`inverloch-scrub.mjs`), in darker greens. If you move something and the test says two share a spot, try the next `seed`.
+- **A golden plane can turn up on this lawn.** Its spot moved 12 m, off the lone tree on the slope: `roam` in `app.html` and `FIXTURES` in `glade-market.mjs` have to agree. All 65 market stalls still go up.
+- **A clearing on Rod's list has to be a ring** (`{ latLon: [...] }`). The model takes round ones (`{ lat, lon, r }`) elsewhere, but one of those in here stops the whole town opening, with nothing in the console.
+
+About 17,700 triangles, 13,200 on a phone; 7,700 went with the old shell. Tests: `tools/test-inverloch-soundshell.mjs` and `tools/test-inverloch-glade-lawn.mjs`.
+
+**Guesses:** the panel over the stage where no photo sees it, the far side of the ramp's landing, which way each limb goes, and the trees at the west end that only the aerial shows. **Left out:** the badge on the back wall
+(a plain one hangs there), what the notices say, and the paint on the back of the room.
