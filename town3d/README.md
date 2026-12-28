@@ -9566,3 +9566,19 @@ Three of Rod's photos of 27 December look along Ramsey Boulevard past the park's
 About 2,300 triangles, 1,600 on a phone, and six cars. Test: `tools/test-inverloch-rainbow-bays.mjs`.
 
 **Guesses:** which tree stands where, how high each is but the gum, and where the cable goes at its far end. **Left out:** the 40 signs, and the fence and houses across the road, which are the town's own.
+
+## Inverloch: trees in front of signs (28 December 2026)
+
+Going back through Rod's photos one by one left a few places where a tree nobody planted stood in front of a sign.
+
+- **The jetty's boating signs.** Behind them, round the end and along the top of the rocks was a patch of 66 of the town's plain made-up trees, one with its branch across Boating Safety Information.
+  `inverloch-verges.mjs` (`verges`, last on Rod's list) has the tea-tree that's there instead, built with `inverloch-scrub.mjs`: its edge is off the state's aerial photo, and how high it is by eye. The signs
+  themselves are still `inverloch-jetty.mjs`'s (`BOARDS`), nearly a metre further from the kerb, by where their feet are in Rod's photo, with the tall white DANGER sign and three old timber posts.
+- **L.A. Auto Service's sign.** The wattle behind it is there too, with the dry grass and litter under it. The seven balls of leaves in `inverloch-post-office.mjs` are out, and so is the estate's plain tree on the same spot.
+- **Two single trees** are out of the town's own list (`STRAY` in `tools/inverloch/rods_trees.py`): one in front of the police station's sign, and a dark conifer by the builders' containers at Thompson Reserve.
+- **The yacht club's old building** by The Ripple has a low dark hedge under its window, not three bushes out over the path.
+
+Everything on Rod's list draws on one run of the kit's dice, so taking the jetty's old bushes out would have changed every place built after them. `inverloch-jetty.mjs` throws the same number away, and
+`inverloch-ripple.mjs` does the same with its own. (A check that all the other places came out as they were: `node` a script that asks `K.rnd()` for its next few numbers after the place, before and after.)
+
+About 3,000 triangles, 2,300 on a phone, for 66 trees fewer. Test: `tools/test-inverloch-verges.mjs`.

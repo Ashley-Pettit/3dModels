@@ -10,7 +10,7 @@
 // Guesses: the rigging past what the photos show, the small print and pictures on the boards (plain ones of our own), the sheds' backs, and the bush behind. Not here: the locks and cabinets' labels,
 // phone numbers, the plastic chairs, and the emblems on the signs.
 import { inside, line, four } from "./inverloch-kit.mjs?v=12";
-import { scrub } from "./inverloch-scrub.mjs?v=1";
+import { scrub, HUES } from "./inverloch-scrub.mjs?v=1";
 
 export const HIGH = { ketch: 6.1, deck: 6.3, work: 6.5, club: 5.9 };
 
@@ -244,7 +244,11 @@ export function build(K) {
   for (const [i, [x, z, r]] of TUSS.entries()) tussock(x, z, r, [6, 28, 31, 42].includes(i) ? "green" : "tuss", i % 5 === 3 ? .88 : 1);
   // the grey-green hedges by the path, low cushions of the same by the kerb, the yellow-green bush at the yacht club's corner, a green one by the flagpole, and what grows under the club's window
   for (const [x, z, r, h] of [[118.95, -188.75, .75, .82], [120, -188.6, .8, .86], [122.3, -188.6, .8, .86], [123.3, -188.45, .75, .84]]) S.alone(x, z, r, h, "hedge"); for (const [x, z, r] of [[137.4, -192.9, .55], [138.8, -193.2, .55], [140.4, -193.3, .6]]) S.alone(x, z, r, .36, "hedge", .95);
-  S.alone(108.5, -188.5, .75, 1.6, "lime"); S.alone(109.25, -188.15, .6, 2.05, "lime"); S.alone(108.95, -189.15, .5, 1.15, "lime", 1.05); S.alone(125.5, -187, .95, 1.75, "leaf"); S.alone(126, -186.6, .7, 1.3, "leaf", .9); S.alone(136.9, -188, .3, .32, "leaf"); for (const u of [3.9, 2.9, 1.9]) { const [x, z] = club(u, -3.72); S.alone(x, z, .62, .72, "salt", .82); }
+  S.alone(108.5, -188.5, .75, 1.6, "lime"); S.alone(109.25, -188.15, .6, 2.05, "lime"); S.alone(108.95, -189.15, .5, 1.15, "lime", 1.05); S.alone(125.5, -187, .95, 1.75, "leaf"); S.alone(126, -186.6, .7, 1.3, "leaf", .9); S.alone(136.9, -188, .3, .32, "leaf");
+  // (that's a low dark hedge against the wall, from the corner to the porch, as in Rod's photo of 26 December 2026. It has its own dice, and three bushes' worth of the others' is thrown away)
+  { for (let i = 141; i--;) rnd(); const H = scrub(K, { seed: 13 }), n = [CU[1], -CU[0]], row = (v, step, f) => { for (let u = 1.4; u < 4.4; u += small ? step * 1.35 : step) f(club(u + H.span(-.08, .08), v)); }, hue = () => HUES[H.pick(["dark", "tea", "dark"])], a = club(4.4, -3.5), b = club(1.2, -3.5), q = (p, h) => [p[0], ground(...p) + h, p[1]];
+    K.quad(K.solid, q(a, -.1), q(b, -.1), q(b, .46), q(a, .46), rgb(0x1b2314)); row(-3.86, .46, p => H.card(p, n, H.span(.85, 1.05), H.span(.56, .66), -.1, "bushy", hue(), H.span(.56, .7), -.14, H.span(-.2, .2))); row(-3.6, .5, p => H.card(p, n, H.span(.9, 1.1), H.span(.36, .44), .26, "bushy", hue(), H.span(.58, .72), -.16, H.span(-.2, .2))); row(-3.8, .55, p => H.card(p, n, H.span(.9, 1.1), H.span(.12, .18), .5, "bushy", hue(), H.span(.6, .74), -.42, 0));
+    for (const [u, e] of [[4.55, 1], [1.08, -1]]) H.card(club(u, -3.6), [CU[0] * e, CU[1] * e], .8, .6, -.1, "bushy", hue(), .62, -.12, 0); }
   // rocks, the one with a plaque on it, and an old anchor by the platform
   const ROCK = [0x8a7256, 0x7b6750, 0x97805f], rock = (x, z, a, b, h, hex) => { const t = rnd() * 6.28; K.lump(x, ground(x, z) + h * .16, z, a, h * .84, b, hex, .3); K.lump(x + Math.cos(t) * a * .5, ground(x, z) + h * .06, z + Math.sin(t) * b * .5, a * .72, h * .62, b * .8, hex, .3, .94); K.post(x, z, Math.min(a, b) * .8); }; rock(118.2, -187.75, .52, .38, .5, ROCK[0]); rock(115.4, -187.3, .7, .46, .52, ROCK[1]); rock(125.1, -187.9, .4, .35, .45, ROCK[1]); rock(136, -181.95, .4, .3, .4, ROCK[2]); rock(113.7, -188.05, .56, .46, .74, 0x7f745f);
   { const g = ground(113.7, -187.95), a = [113.5, -188.42], b = [113.92, -188.4]; K.quad(K.solid, [a[0], g + .5, a[1]], [b[0], g + .5, b[1]], [b[0], g + .72, b[1] + .2], [a[0], g + .72, a[1] + .2], rgb(0x4c5257)); }
