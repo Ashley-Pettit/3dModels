@@ -1,0 +1,182 @@
+2026-12-28 03:22:02.548 App[21031:62972] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Data/Application/D1395FFA-328F-4413-878D-8C4A01FC9429/Library/Cookies/io.github.ashleypettit.inverloch3d.binarycookies
+⚡️  Loading app at capacitor://localhost...
+⚡️  [log] - LAB 0.0s page capacitor://localhost Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 402x874 dpr 3
+⚡️  [warn] - Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+⚡️  [warn] - THREE.WARNING: Multiple instances of Three.js being imported.
+⚡️  WebView loaded
+⚡️  [log] - LAB 5.3s tick {"up":false,"card":false,"step":0,"fps":3.6,"walk":false,"three":true,"load":"Inverloch Prime Loading. This takes a few seconds Good things take time Winding ","gfx":"Auto has it on Low.","others":-1}
+⚡️  [log] - LAB 11.1s tick {"up":false,"card":false,"step":0,"fps":0.6,"walk":false,"three":true,"load":"Inverloch Prime Loading. This takes a few seconds Good things take time Winding ","gfx":"Auto has it on Low.","others":-1}
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [log] - LAB 50.2s tick {"up":false,"card":false,"step":0,"fps":0.2,"walk":true,"three":true,"load":"Inverloch Prime Still going, not long now Nearly there: getting the streets read","gfx":"Auto has it on Low, at 1.0× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 50.2s socket to wss://public.cloud.shiftr.io/
+⚡️  [log] - LAB 50.2s socket to wss://broker.emqx.io:8084/mqtt
+⚡️  [log] - LAB 84.1s tick {"up":false,"card":true,"step":0,"fps":0.4,"walk":true,"three":true,"load":"Inverloch Prime Still going, not long now Nearly there: getting the streets read","gfx":"Auto has it on Low, at 1.0× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 84.4s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch/all
+⚡️  [log] - LAB 84.5s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 84.5s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 84.5s fetch 200 https://explore-posts.ashley-98e.workers.dev/awesome-news-town-plans-r8k3/json?poll=1&since=3h
+⚡️  [log] - LAB 84.5s socket open wss://broker.emqx.io:8084/mqtt
+⚡️  [log] - LAB 84.5s fetch 200 https://raw.githubusercontent.com/Ashley-Pettit/3dModels/board/board/inv.json?t=29973803
+⚡️  [log] - LAB 84.6s socket open wss://public.cloud.shiftr.io/
+⚡️  [log] - LAB 84.6s socket closed wss://public.cloud.shiftr.io/ 1006
+⚡️  [log] - LAB 84.6s socket closed wss://broker.emqx.io:8084/mqtt 1000
+⚡️  [log] - LAB 84.9s fetch 200 https://explore-posts.ashley-98e.workers.dev/explore-inverloch-board-v7k3q/json?poll=1&since=12h
+⚡️  [log] - LAB 85.2s fetch 200 https://explore-posts.ashley-98e.workers.dev/hide/explore-inverloch-board-v7k3q
+⚡️  [log] - LAB 86.1s socket to wss://public.cloud.shiftr.io/
+⚡️  [log] - LAB 86.1s socket to wss://broker.emqx.io:8084/mqtt
+⚡️  [log] - LAB 89.1s tick {"up":true,"card":true,"step":0,"fps":0,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 1.0× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 89.1s TOWN UP
+⚡️  [log] - LAB 94.1s tick {"up":true,"card":true,"step":0,"fps":0,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 1.0× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 99.1s tick {"up":true,"card":true,"step":0,"fps":0,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 1.0× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 103.8s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 104.0s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 104.2s tick {"up":true,"card":true,"step":0,"fps":0.4,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 1.0× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 104.2s socket open wss://broker.emqx.io:8084/mqtt
+⚡️  [log] - LAB 104.3s socket open wss://public.cloud.shiftr.io/
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [warn] - THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+⚡️  [log] - LAB 109.2s tick {"up":true,"card":true,"step":0,"fps":11.8,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.7× sharpness. Signs are drawn a little softer on this iPhone, so ","others":2}
+⚡️  [log] - LAB 109.2s pressing Start
+⚡️  [log] - LAB 114.2s tick {"up":true,"card":false,"step":1,"fps":9.6,"walk":false,"three":true,"load":"","gfx":"Auto has it on Low, at 0.7× sharpness. Signs are drawn a little softer on this iPhone, so ","others":2}
+⚡️  [log] - LAB 119.2s tick {"up":true,"card":false,"step":1,"fps":35.6,"walk":false,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":1}
+⚡️  [log] - LAB 124.2s tick {"up":true,"card":false,"step":1,"fps":30.8,"walk":false,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 129.2s tick {"up":true,"card":false,"step":1,"fps":33.6,"walk":false,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 129.2s to the clock
+⚡️  [log] - LAB 133.3s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 133.3s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 134.2s tick {"up":true,"card":false,"step":2,"fps":37,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 139.2s tick {"up":true,"card":false,"step":2,"fps":42.8,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 144.7s tick {"up":true,"card":false,"step":2,"fps":37.2,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 149.7s tick {"up":true,"card":false,"step":2,"fps":41.6,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 149.7s into a car
+⚡️  [log] - LAB 154.7s tick {"up":true,"card":false,"step":3,"fps":24,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 160.2s tick {"up":true,"card":false,"step":3,"fps":30.2,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 163.8s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 163.8s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 165.2s tick {"up":true,"card":false,"step":3,"fps":36,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 170.3s tick {"up":true,"card":false,"step":3,"fps":40.8,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 175.3s tick {"up":true,"card":false,"step":3,"fps":23.2,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 180.3s tick {"up":true,"card":false,"step":3,"fps":42.2,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 180.3s the green sign
+⚡️  [log] - LAB 185.3s tick {"up":true,"card":false,"step":4,"fps":36.8,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 190.3s tick {"up":true,"card":false,"step":4,"fps":38.4,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 194.3s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 194.3s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 195.3s tick {"up":true,"card":false,"step":4,"fps":41,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 200.3s tick {"up":true,"card":false,"step":4,"fps":37.6,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 200.3s DONE
+⚡️  [log] - LAB 205.4s tick {"up":true,"card":false,"step":5,"fps":43.8,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 210.4s tick {"up":true,"card":false,"step":5,"fps":38.8,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 215.4s tick {"up":true,"card":false,"step":5,"fps":40.6,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 220.4s tick {"up":true,"card":false,"step":5,"fps":42,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 224.9s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-market/all
+⚡️  [log] - LAB 224.9s fetch 200 https://explore-posts.ashley-98e.workers.dev/edits/inverloch-carnival/all
+⚡️  [log] - LAB 225.4s tick {"up":true,"card":false,"step":5,"fps":40,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+⚡️  [log] - LAB 230.4s tick {"up":true,"card":false,"step":5,"fps":44.6,"walk":true,"three":true,"load":"","gfx":"Auto has it on Low, at 0.6× sharpness. Signs are drawn a little softer on this iPhone, so ","others":0}
+io.github.ashleypettit.inverloch3d: 21031
