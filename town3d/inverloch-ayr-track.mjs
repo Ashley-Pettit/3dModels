@@ -10,9 +10,9 @@
 import { inside, line, toLine, clear, four } from "./inverloch-kit.mjs?v=12";
 import { scrub, beside, HUES, KINDS } from "./inverloch-scrub.mjs?v=1";
 
-// down the middle of it, from the kerb by the light to the bend past the last photo. Then the map's own line, on to the reserve: gravel and dead grass, with nothing of ours beside it
+// down the middle of it, from the kerb by the light to the bend past the last photo. Then the map's own line as far as the kerb on Surrey Place (it's gravel there on the aerial too), with nothing of ours beside it. Past that it's the map's own path
 export const PATH = [[-1869.9, -554.3], [-1866, -553.6], [-1856, -553.6], [-1851, -553.4], [-1846, -552.6], [-1840, -551], [-1834, -549.4], [-1828, -548.1], [-1820, -547.9], [-1809, -548.6], [-1800, -549.6], [-1794.5, -550.2], [-1790.5, -549.8], [-1787, -547.8], [-1782, -545], [-1777.5, -541.9], [-1772.5, -539.5], [-1767.5, -538.3], [-1762, -538], [-1755.5, -538.7], [-1750, -539.1], [-1745, -538.4], [-1740, -537.6], [-1733, -536.9], [-1724, -536.2], [-1717, -535.2], [-1711, -533.9], [-1704, -532.2], [-1697.5, -531], [-1690, -529.4], [-1684, -528.5], [-1680, -528], [-1674, -527.3], [-1665, -527], [-1656, -527.9], [-1650, -527.8], [-1643, -526.8], [-1636, -525], [-1628, -521.9], [-1624.4, -520.9], [-1613.2, -518.6]];
-export const REST = [[-1613.2, -518.6], [-1596.9, -516.9], [-1584.7, -517.9], [-1572.4, -516.2], [-1561.4, -514.3], [-1557.4, -511.8], [-1544.3, -509], [-1516.5, -509], [-1502.3, -508.1], [-1488.7, -504.8], [-1474.3, -504.8], [-1433.4, -500.6], [-1412.2, -495.8], [-1390, -497.9], [-1376.7, -502.2]];
+export const REST = [[-1613.2, -518.6], [-1596.9, -516.9], [-1584.7, -517.9], [-1572.4, -516.2], [-1566.4, -515.16]];
 const long = P => P.slice(1).reduce((s, p, i) => s + line(P[i], p).L, 0), back = P => [...P].reverse();
 const part = (P, a, b) => { const out = []; let l = 0; for (let i = 0; i + 1 < P.length; i++) { const Q = line(P[i], P[i + 1]), u = Math.max(0, a - l), v = Math.min(Q.L, b - l); if (v - u > .05) { if (!out.length) out.push(Q.at(u)); out.push(Q.at(v)); } l += Q.L; } return out; };
 // ---- the back fences: straight, along the ends of the yards. The first two yards' is plain; from the gate east it has the woven strip on top
@@ -86,7 +86,7 @@ export function build(K) {
     for (let i = 0; i < n; i++) K.lay("dry", [M1[i], M1[i + 1], R1[i + 1], R1[i]], .008);
     // (and in patches past that, so it doesn't end in a line)
     for (let i = 1; i < n; i++) for (const k of small ? [i % 2 ? 1 : -1] : [-1, 1]) { const c = at(S.slice(i - 1, i + 2), [0, k * span(1.6, 2.6), 0])[1], a = span(.5, 1.6), b = span(.3, .8), t = rnd() * 3.14; K.lay("dry", Array.from({ length: 7 }, (_, j) => { const e = j * .898, q = span(.8, 1.15), X = Math.cos(e) * a * q, Z = Math.sin(e) * b * q; return [c[0] + X * Math.cos(t) - Z * Math.sin(t), c[1] + X * Math.sin(t) + Z * Math.cos(t)]; }), .008); }
-    { const E = [1.7, .84].map(w => [beside(REST, -w), beside(REST, w)]); E[1][0][0] = M[n]; E[1][1][0] = R[n]; for (const [k, [A, B]] of E.entries()) for (let i = 0; i + 1 < REST.length; i++) K.lay(k ? 0x9e968b : "dry", [A[i], A[i + 1], B[i + 1], B[i]], .008); }
+    { const E = [1.2, .84].map(w => [beside(REST, -w), beside(REST, w)]); E[1][0][0] = M[n]; E[1][1][0] = R[n]; for (const [k, [A, B]] of E.entries()) for (let i = 0; i + 1 < REST.length; i++) K.lay(k ? 0x9e968b : "dry", [A[i], A[i + 1], B[i + 1], B[i]], .008); }
     // (level with the grass beside it: what's under a layer is cut away, so a higher one shows the lawn under its edge)
     for (let i = 0; i < n; i++) K.lay(0x9e968b, [M[i], M[i + 1], R[i + 1], R[i]], .008);
     if (!small) for (let i = 0; i < n; i++) { const A = up(M[i], .062), B = up(M[i + 1], .062), C = up(R[i + 1], .062), D = up(R[i], .062), k = [.31, .3, .29].map(v => v * span(.9, 1.1)); K.pic("grit", ...(i % 2 ? [D, C, B, A] : [A, B, C, D]), k); }

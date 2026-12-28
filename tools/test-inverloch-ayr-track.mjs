@@ -9,7 +9,7 @@ import * as list from "../town3d/inverloch-rods-list.mjs";
 import { fights } from "./flicker/planes.mjs";
 const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), town = JSON.parse(text("town3d/town.json")), say = p => p.map(v => v.toFixed(1)).join(", "), lend = ["ripple", "gladeBush", "surfside"];
 const BOTH = [false, true].map(small => ({ small, ...place(["ayrTrack"], { small, lend }) })), rows = (k, n) => { const b = Buffer.from(town[k], "base64"); return Array.from({ length: b.length / 2 / n }, (_, i) => Array.from({ length: n }, (_, j) => b.readInt16LE((i * n + j) * 2))); };
-const ways = town.roads.map(r => ({ kind: r[0], half: r[3] / 20, name: town.names[r[4]], line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })), same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < .08, WHOLE = [...A.PATH, ...A.REST.slice(1)];
+const ways = town.roads.map(r => ({ kind: r[0], half: r[2] === 4 ? Math.min(r[3] / 20, 2.25) : r[3] / 20, name: town.names[r[4]], line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })), same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < .08, WHOLE = [...A.PATH, ...A.REST.slice(1)];
 const metres = ([lat, lon]) => [(lon - 145.73) * 87072, -(lat + 38.637) * 111008.5], houses = rows("houses", 10).map(h => ({ x: h[0] / 4, z: h[1] / 4, w: h[2] / 10, d: h[3] / 10, a: h[4] / 10 * Math.PI / 180, h })).filter(h => h.x > -1880 && h.x < -1580 && h.z > -715 && h.z < -490);
 const takes = (x, z) => A.clearings.some(c => inside(c.latLon.map(metres), x, z)), into = (h, x, z, more = 0) => { const X = (x - h.x) * Math.cos(h.a) - (z - h.z) * Math.sin(h.a), Z = (x - h.x) * Math.sin(h.a) + (z - h.z) * Math.cos(h.a); return Math.abs(X) < h.w / 2 + more && Math.abs(Z) < h.d / 2 + more; };
 
@@ -22,11 +22,14 @@ test("it's in the set that's only drawn when you look that way, with every pictu
   for (const n of list.OUT.ayrTrack) { const [p, k] = n.split("."); assert.ok(list.PLACES[p].art[k], n); } for (const [, n] of text("town3d/inverloch-ayr-track.mjs").matchAll(/"((?:ripple|gladeBush|surfside)\.\w+)"/g)) assert.ok(list.OUT.ayrTrack.includes(n), n);
 });
 
-test("the map's path is this one, all the way, and so is the line people walk along", () => {
-  const way = ways.find(r => r.kind === 7 && same(r.line[0], A.REST.at(-1))); assert.equal(way.line.length, WHOLE.length); for (const [i, p] of [...WHOLE].reverse().entries()) assert.ok(same(way.line[i], p), `${say(way.line[i])}, not ${say(p)}`);
+test("the map's path is this one, and so is the line people walk along", () => {
+  const way = ways.find(r => r.kind === 7 && same(r.line.at(-1), A.PATH[0])), back = [...way.line].reverse(); for (const [i, p] of WHOLE.slice(0, -1).entries()) assert.ok(same(back[i], p), `${say(back[i])}, not ${say(p)}`); assert.ok(toLine(way.line, ...WHOLE.at(-1)) < .05, "the end of the gravel's on the map's line as well");
   const walk = JSON.parse(text("town3d/inverloch-walks.json")).lines.find(l => l[0] === 619 && l[1] === 620), P = [[walk[2] / 10, walk[3] / 10]]; for (let i = 4; i < walk.length; i += 2) P.push([P.at(-1)[0] + walk[i] / 10, P.at(-1)[1] + walk[i + 1] / 10]);
-  for (const p of along(P, 1)) assert.ok(toLine(WHOLE, ...p) < .12, `somebody walks ${toLine(WHOLE, ...p).toFixed(2)} m off it at ${say(p)}`); assert.ok(P.at(-1)[0] > -1868.5, "they stop at the kerb");
+  for (const p of along(P, 1)) if (p[0] < WHOLE.at(-1)[0]) assert.ok(toLine(WHOLE, ...p) < .12, `somebody walks ${toLine(WHOLE, ...p).toFixed(2)} m off it at ${say(p)}`); assert.ok(P.at(-1)[0] > -1868.5, "they stop at the kerb");
 });
+
+// (a lane into a roundabout is drawn 4.5 m wide at most: tools/inverloch/asphalt.py)
+test("the gravel stops at the kerb, at both ends", () => { for (const p of along(WHOLE, .25)) if (p[0] > -1868) for (const r of ways) if (r.kind < 7) assert.ok(toLine(r.line, ...p) > r.half + .9, `it goes out on ${r.name} at ${say(p)}`); });
 
 test("you can walk the whole of it, and the path up from Julia Street, with nothing in the way", () => {
   const link = ways.find(r => r.kind === 7 && same(r.line[0], [-1690.8, -509.3])), street = ways.find(r => r.name === "Julia Street"); assert.ok(toLine(A.PATH, ...link.line.at(-1)) < .9, "it comes out on the track"); assert.ok(toLine(street.line, ...link.line[0]) < street.half + .1 && toLine(street.line, ...link.line[1]) > street.half + 1);

@@ -9473,8 +9473,8 @@ Rod walked the track from the roundabout on Ullathornes Road on 28 December and 
 - **Where it goes.** The state's aerial photo shows it at each end and in a few gaps between the trees. The map's line was up to 5 m out in the middle: the track swings north behind number 44's house, comes back down between two old gums to the
   back fences, and follows those. Each photo was lined up by the fence: its posts are 2.4 m apart and 1.8 m high, and the aerial has the line it's on. The gums are where the lines of sight from two photos cross. It's good to about a metre.
 - **The phone's compass was 10 to 35 degrees out** in there, one way looking east and the other looking west, so go by the fence and the gums, not by which way a photo says it faces.
-- **The track** is pale gravel, 1.5 to 1.9 m wide, with dead grass and gum leaves down both sides. The map's own path is taken up under it (`roads: true`), as on top of that it showed through from a few metres off. It's gravel all the way to the
-  reserve, though Rod's photos stop at the bend near (-1630, -522).
+- **The track** is pale gravel, 1.5 to 1.9 m wide, with dead grass and gum leaves down both sides. The map's own path is taken up under it (`roads: true`), as on top of that it showed through from a few metres off. Rod's photos stop at the bend near (-1630, -522), and on
+  the aerial the gravel goes on as far as Surrey Place, so it does here. Past that it's the map's own path.
 - **On the north:** thick bush with a low front and round bushes behind, no two the same height, then thin pale tea-trees and eleven old gums, each where it is: the twin one at the bend, the one with a sawn limb, the one with a heap of dead branches
   beside it, and the one with a burl. A post and rail at the west end, green pickets behind number 44's, and grey palings with fruit trees in front at the other end, one of them under a white net.
 - **On the south:** garden bushes and mulch behind the long house, a log on the grass, then the back fences of Julia Street: lapped boards with posts proud of them, a gate, and from there on a woven strip along the top. Two purple cordylines, flax, and
@@ -9489,7 +9489,7 @@ Rod walked the track from the roundabout on Ullathornes Road on 28 December and 
 
 **Guesses.** Which bush stands where, how high the trees are, and what's behind the front of the bush. How the track runs between two photos.
 **Left out:** what's in people's back yards.
-**Not done yet:** what's beside the track east of the bend.
+**Not done yet:** what's beside the track from the bend to Surrey Place, where the aerial has a fence down each side, and the track past there.
 
 ## Inverloch: Rainbow Park's south end, the gravel to The Glade and the shared path (28 December 2026)
 
