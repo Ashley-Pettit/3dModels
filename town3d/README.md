@@ -3499,10 +3499,10 @@ yellow path only show the path to the next checkpoint."
   - On a computer: hold the left button and you walk, the mouse left or right of the middle turning you (as it steers the car). Hold the
     right button and you walk backwards. A quick click walks you to the spot (`F.mouseWalk`, `mwGo`, `mwSteer`, `F.mw`).
   - On a phone: a tap on the view walks you to the spot. The stick and a finger on the view's left half walk you as before.
-  - A click in the middle 40% of the screen swings you round to face the spot first, then you're off (Ash, 28 December 2026: "In the middle 40%, do an immediate rotate then walk or
-    sprint there", then "do a very fast rotate, check that it feels nice"): up to three tenths of a second on a 21:9 screen, easing in and out, and you build up to speed as it settles
-    (`goFace`, `goSwing`). At a tenth of a second and one speed the picture jumped 109 pixels a frame at 3440 wide, and stopped dead: now it's 51 at most. Outside it the view turns more slowly as you go, and
-    either way it ends facing the spot (`goGain`, `goTurn`). Near the edge it went up to 10 degrees past, on purpose, till "Dial back the purposely oversteer on move pivot to what a game would usually have" (29 December). A mouse's click only.
+  - A tap or a click turns you to face the spot first, then you're off, on a phone and a computer alike (Ash, 29 December 2026: "Let's make the pivot instead the person faces the direction and then walks. Make it feel
+    intuitive and nice"). Three tenths of a second for a spot 30 degrees round and four for 54, easing in and out; you set off with the last 10 degrees to go and build up to speed as it settles (`goFace`, `goSwing`,
+    `GO_NEAR`, `GO_EASE`). On the move already you don't stop, and only slow for a sharp turn (`goPace`). It never goes past the spot. Before that it did, on purpose, by a slower turn as you went: up to 29 degrees
+    past at the edge of a phone held upright, 99 on its side, and 10 on a computer.
   - A click 30 m or more off sprints you there (Ash, 28 December 2026: "If I click far into the distance, plz auto sprint"): 14.3 m/s, where the walk's 11 (16.5 until "sprint is a little bit too fast", that night), easing back to
     11 from 10 m out so you stop where you always have (`GO_FAR`, `goDash`). A mouse's click only, as he'd asked for no changes on a phone, and not in Escape Artist, where
     it'd have outrun everyone. A 79 m click takes 5 s, from 7.25.
