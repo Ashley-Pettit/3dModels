@@ -1,7 +1,7 @@
-name: Inverloch 3D iPhone app
+name: Inverloch Prime iPhone app
 
 # On a pull request that touches the app: builds it for the iPhone simulator (no Apple account needed)
-# and takes App Store screenshots. Run by hand (Actions > Inverloch 3D iPhone app > Run workflow) with
+# and takes App Store screenshots. Run by hand (Actions > Inverloch Prime iPhone app > Run workflow) with
 # "upload" ticked to sign it and send it to TestFlight, once the Apple secrets in app-ios/README.md exist.
 
 on:
@@ -82,7 +82,7 @@ jobs:
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
           rm -f "$KEY"
-          echo "Uploaded Inverloch 3D $APP_VERSION build $GITHUB_RUN_NUMBER. It shows in App Store Connect > TestFlight once Apple finishes processing." >> "$GITHUB_STEP_SUMMARY"
+          echo "Uploaded Inverloch Prime $APP_VERSION build $GITHUB_RUN_NUMBER. It shows in App Store Connect > TestFlight once Apple finishes processing." >> "$GITHUB_STEP_SUMMARY"
 
   screenshots:
     if: github.event_name == 'pull_request' || inputs.upload != true

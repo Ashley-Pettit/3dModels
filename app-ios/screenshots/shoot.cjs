@@ -1,4 +1,4 @@
-// App Store screenshots and a bundle check for Inverloch 3D (app-ios/README.md).
+// App Store screenshots and a bundle check for Inverloch Prime (app-ios/README.md).
 // Serves nothing itself: point it at the iPhone app's web folder served as the site root, with BS exposed:
 //   cp -r app-ios/www /tmp/shots && sed -i 's/  const BS = { B: null/  const BS = window.BS = { B: null/' /tmp/shots/index.html
 //   (cd /tmp/shots && python3 -m http.server 8765 --bind 127.0.0.1) & node app-ios/screenshots/shoot.cjs http://127.0.0.1:8765/ app-ios/screenshots/out
