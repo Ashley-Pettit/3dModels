@@ -15,7 +15,7 @@ import * as netball from "./inverloch-netball.mjs?v=10";
 import * as shop from "./inverloch-bottle-shop.mjs?v=10";
 import * as skate from "./inverloch-skate-corner.mjs?v=6";
 import * as ramsey from "./inverloch-ramsey.mjs?v=3";
-import * as childcare from "./inverloch-childcare.mjs?v=7";
+import * as childcare from "./inverloch-childcare.mjs?v=8";
 import * as almare from "./inverloch-almare.mjs?v=7";
 import * as rsl from "./inverloch-rsl.mjs?v=11";
 import * as warrawee from "./inverloch-warrawee.mjs?v=8";
@@ -88,9 +88,10 @@ import * as mitreVerge from "./inverloch-mitre-verge.mjs?v=2";   // (across the 
 import * as reefs from "./inverloch-reefs.mjs?v=2";   // (20 Williams Street: the eight townhouses side on to the street, their drive, the wall out the front and the pool)
 import * as twentyTwo from "./inverloch-twenty-two.mjs?v=1";   // (22 Williams Street: the weatherboard cottage for sale behind the tea-trees)
 import * as williamsEast from "./inverloch-williams-east.mjs?v=2";   // (24 and 28 Williams Street, and the gums, wall and gate in front of 26)
-import * as williamsWest from "./inverloch-williams-west.mjs?v=1";   // (17, 19, 21A and 21B Williams Street, the hedge and drive of 15, and the birch and signs by the kerb)
+import * as williamsWest from "./inverloch-williams-west.mjs?v=2";   // (17, 19, 21A and 21B Williams Street, the hedge and drive of 15, and the birch and signs by the kerb)
+import * as fifteen from "./inverloch-fifteen.mjs?v=1";   // (15 Williams Street: the pink house behind that hedge, over the fence from the childcare centre)
 
-export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, ayrTrack, verges, mitreVerge, reefs, twentyTwo, williamsEast, williamsWest };
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, ayrTrack, verges, mitreVerge, reefs, twentyTwo, williamsEast, williamsWest, fifteen };
 const all = Object.values(PLACES);
 // the model's own buildings these stand in for, the roundabouts a place draws the islands of (asked with the middle of the ring), where nobody made up stands, and what the model scatters that has to go
 export const gone = (x, z) => all.some(p => p.gone?.(x, z)), ownIslands = (x, z) => all.some(p => p.ownIslands?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
