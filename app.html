@@ -21166,7 +21166,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=876b83b4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=17", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=18", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -27325,6 +27325,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Escape Artist: easy, medium or hard bots", "On the card that starts a game, each bot has Easy, Medium and Hard. Hard is how they've been. Medium is 5% slower and dodges 3 times in 10, easy is 10% slower and dodges once in 10. A slowed bot used to get it all back by falling behind on points: only hard ones catch up now", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: a quicker getaway", "When you take over as the escape artist you're two and a half times as quick for 6 seconds. It was twice as quick for 8. You're still gold for the first 5, so nobody can catch you. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: restart it", "Only for whoever started the game: the round arrow under the × on the card at the top. Press it twice and everyone's in a new one, points back to 0. Press Go to, then Escape Artist, to start one", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: join one that's on", "Come into town while a game's going and it asks if you want to join it, with how long is left. Say Not now and there's a pink Join Escape Artist button at the top till it's over", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: who's been asked", "The card that starts a game lists everyone else in town: asked and no answer yet, said no, has games switched off, or flying and driving and so asked once they let go. If somebody's hands are full, a line at the top tells them a game's waiting. During a game, whoever started it hears if someone says no", -221.2, -649.4, -0.13, -0.05],
