@@ -1,7 +1,8 @@
 import { gladeWorld, planar, shelterWalk, stone as stoneShelter } from "./glade-soundshell.mjs";
 import { marketSites, siteDepth } from "./glade-market-data.mjs";
-import * as lions from "./inverloch-lions-stall.mjs?v=2";  // (site 43 is their own, from Rod's photos)
+import * as lions from "./inverloch-lions-stall.mjs?v=3";  // (site 43 is their own, from Rod's photos)
 import * as beside from "./inverloch-market-stalls.mjs?v=1";  // (and so are the fruit, coffee and bread stalls beside it, on sites 1 to 3 and 44)
+import { installIan } from "./inverloch-ian.mjs?v=2";  // (Ian, of the Lions, on his rounds)
 
 const MATRIX = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const CANOPIES = [0xe9e4d4, 0xf1ede2, 0x3a5973, 0x597d79, 0x81905e, 0xb56552, 0x9c829d, 0xbaa370];
@@ -224,7 +225,7 @@ export function createGladeMarket(THREE, collision, route, { small = false } = {
     const handle = models.get(model);
     if (!handle) return;
     models.set(model, null);
-    for (const part of [handle.still, handle.arms]) part?.remove();
+    for (const part of [handle.still, handle.arms, handle.ian]) part?.remove();
   }
 
   function remember(model) {
@@ -243,12 +244,15 @@ export function createGladeMarket(THREE, collision, route, { small = false } = {
     const make = (what, build) => { try { return build((x, z) => model.groundAt(x, z)); } catch (error) { console.warn(`Inverloch: ${what} could not be made`, error); return null; } };
     const own = theirs ? make("the Lions' stall", ground => lions.lionsStall(THREE, ground, { small })) : null, others = next ? make("the stalls beside the Lions'", ground => beside.marketStalls(THREE, ground, { small })) : null;
     const rest = occupied.filter(({ id }) => !(own && id === lions.SITE) && !(others && beside.SITES.includes(id)));
-    models.set(model, { still: model.addParts([makeStalls(THREE, model, rest), ...(own?.parts || []), ...(others?.parts || [])]), arms: own ? model.addParts(own.arms) : null, own });
+    let ian = null; if (own) try { ian = installIan(THREE, model, { small }); } catch (error) { console.warn("Inverloch: Ian could not be added to the market", error); }
+    models.set(model, { ian, still: model.addParts([makeStalls(THREE, model, rest), ...(own?.parts || []), ...(others?.parts || [])]), arms: own ? model.addParts(own.arms) : null, own });
   }
   // the volunteers' arms: asked every frame, moved 30 times a second, and only with you within 60 m. The one out the front waves when you come up
   let moved = 0, hello = 0;
   function frame(now, pos) {
-    if (!enabled || !pos || now - moved < 33) return;
+    if (!enabled || !pos) return;
+    for (const handle of models.values()) if (handle?.ian) try { handle.ian.frame(now, pos); } catch (error) { console.warn("Inverloch: Ian stopped", error); handle.ian.remove(); handle.ian = null; }
+    if (now - moved < 33) return;
     const far = Math.hypot(pos.x - lions.AT[0], pos.z - lions.AT[1]), dt = Math.min(.1, (now - moved) / 1000);
     moved = now;
     if (far > 60) return;
