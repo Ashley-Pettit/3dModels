@@ -1,6 +1,6 @@
 // The west side of Williams Street from the childcare centre up to 23 (Ash, 28 December 2026: "Render the rest of William street up to the roundabout", "Render them a little sharper"). It had four made-up
 // shopfronts along it: they're homes.
-//   15: only its front: the tall clipped hedge, the drive, the grey steel fence and its letterbox. The house behind is inverloch-childcare.mjs's (Ash: "Don't change anything that is already decently rendered").
+//   15: only its front: the tall clipped hedge, the drive, the grey steel fence and its letterbox. The house behind is in inverloch-fifteen.mjs.
 //   17: two cream brick units under terracotta tiles, end to end along the side fence with their garages between, behind a brushwood fence with brick piers; the black drive, and the silver birch out the front.
 //   19: a garage of honey-coloured split block with a mauve box and a glass-railed balcony on top, and a pale yellow room and a deck beside it, behind walls of the same block.
 //   21B: white render over brown brick under a navy roof, its balcony out over the front, behind white piers and black slats. 21A, down the drive behind it, is the same kind of house.
