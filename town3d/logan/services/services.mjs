@@ -505,8 +505,8 @@ export async function create(ctx) {
   const powerNote = () => index.notes ? index.notes.map(t => `<p>${esc(t)}</p>`).join("") : `<p>Street power lines, and phone and nbn cables, aren't open data. For power lines, see the <a href="https://www.lookupandlive.com.au/" target="_blank" rel="noopener">Look up and Live</a> map.</p>`;
   const siteNote = () => !site ? "" : `<p>Lots, zones and overlays are council's published property report data for the Logan Planning Scheme 2015 (version 9.2). A guide only: check with council before relying on any of it.</p>`;
   // Logan's Layers: the flood (Ash's alone there, as before), the property, the street and the rest of what isn't a pipe, then the satellite part
-  // (ctx.more: a town's own lines, drawn by its own module and only turned on and off from here. Inverloch's properties for sale, and its what's on. usual: on to start with, so its being on doesn't light the button)
-  const moreHtml = () => (ctx.more || []).map(q => sec(q.head) + `<button type="button" role="menuitemcheckbox" aria-checked="${!!q.on()}" data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join("");
+  // (ctx.more: a town's own lines, drawn by its own module and only turned on and off from here. Inverloch's properties for sale, and its what's on. usual: on to start with, so its being on doesn't light the button. once: it opens a card, such as claiming a house: nothing's on or off)
+  const moreHtml = () => (ctx.more || []).map(q => sec(q.head) + `<button type="button" role="${q.once ? "menuitem" : "menuitemcheckbox"}"${q.once ? "" : ` aria-checked="${!!q.on()}"`} data-more="${esc(q.id)}"><i style="background:${esc(q.colour)}"></i>${esc(q.name)}<small>${esc(q.what)}</small></button>`).join("");
   // the pipes, with what's under you and the warning: Pipes' own list, or a part of Layers
   const pipesHtml = () => sec("Pipes") + themes(t => PIPES.includes(t))
     + `<button type="button" role="menuitemcheckbox" aria-checked="${info}" data-svc="here"><i class="q">?</i>What's here<small>The nearest pipes to where you stand or look: size, material, age and levels</small></button>`
@@ -537,7 +537,7 @@ export async function create(ctx) {
     ctx.btn?.setAttribute("aria-pressed", String(LAYERS ? PIPES.some(t => on.has(t)) : on.size > 0));
     if (LAYERS && ctx.eoBtn) { const es = eo?.state?.(); ctx.eoBtn.setAttribute("aria-pressed", String(!!(es?.on || es?.pick) || [...on].some(t => PIPES_IN || !PIPES.includes(t)) || !!flood?.state?.() || !!ctx.more?.some(q => q.on() && !q.usual))); } };  // (the Satellite and evidence part shows on its own button, ctx.eoBtn)
   list.onclick = e => { if (e.target.closest("[data-svc-copy]")) { copy(); return; }
-    const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { mq.toggle(); draw(); showCard(); if (touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
+    const mb = e.target.closest("[data-more]"), mq = mb && ctx.more?.find(q => q.id === mb.dataset.more); if (mq) { if (mq.once) { ctx.closeList?.(); mq.toggle(); return; } mq.toggle(); draw(); showCard(); if (touch && mq.on()) ctx.closeList?.(); else list.querySelector(`[data-more="${mq.id}"]`)?.focus({ preventScroll: true }); return; }
     // (on a phone, turning something on closes the list so it can be seen: its controls are on the screen)
     const eb = e.target.closest("[data-eo]"); if (eb && eo) { const id = eb.dataset.eo; if (eo.click(id)) { draw(); showCard(); if (touch && eo.isOn?.(id)) ctx.closeList?.(); else list.querySelector(`[data-eo="${id}"]`)?.focus({ preventScroll: true }); } return; } const b = e.target.closest("[data-svc]"); if (!b) return; const id = b.dataset.svc;
     if (id === "ar") { const V = view(), c = m.getCamera(), h = ((-c.yaw * 180 / Math.PI) % 360 + 360) % 360;
