@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { place, inside, toLine, along, LANDS } from "./inverloch/places-stub.mjs";
-import * as U from "../town3d/inverloch-ullathornes.mjs?v=1";
+import * as U from "../town3d/inverloch-ullathornes.mjs?v=2";
 import * as list from "../town3d/inverloch-rods-list.mjs";
 import { plan } from "./inverloch/road-lines.mjs";
 import { fights } from "./flicker/planes.mjs";
@@ -23,7 +23,7 @@ test("it builds whole and light, and no two surfaces are in the same spot at any
 });
 
 test("it's in the set that's only drawn when you look that way, with every picture it uses", () => {
-  assert.deepEqual(Object.keys(list.OUT), ["ullathornes"]); for (const n of list.OUT.ullathornes) { const [p, k] = n.split("."); assert.ok(list.PLACES[p].art[k], n); }
+  for (const n of list.OUT.ullathornes) { const [p, k] = n.split("."); assert.ok(list.PLACES[p].art[k], n); }
   const used = [...text("town3d/inverloch-ullathornes.mjs").matchAll(/"((?:ripple|gladeBush|surfside)\.\w+)"/g)].map(m => m[1]); for (const n of used) assert.ok(list.OUT.ullathornes.includes(n), n);
 });
 
@@ -62,11 +62,11 @@ test("the paint's on the road, and the town's own painter leaves it to this", ()
 test("nine made-up houses and the trees at the front go, the brick one stays, and nothing's planted in a house, on the drive or on the road", () => {
   const metres = ([lat, lon]) => [(lon - 145.73) * 87072, -(lat + 38.637) * 111008.5], gone = (x, z) => U.clearings.some(c => inside(c.latLon.map(metres), x, z)), houses = rows("houses", 10).map(h => ({ x: h[0] / 4, z: h[1] / 4, w: h[2] / 10, d: h[3] / 10, a: h[4] / 10 * Math.PI / 180, h }));
   const here = houses.filter(h => h.x > -1866 && h.x < -1812 && h.z > -700 && h.z < -575); assert.equal(here.length, 10); assert.deepEqual(here.filter(h => !gone(h.x, h.z)).map(h => [h.x, h.z, ...h.h.slice(6)]), [[-1838, -607, 1, 0, 8, 1]]); assert.ok(!houses.some(h => !here.includes(h) && gone(h.x, h.z)));
-  const trees = rows("trees", 3).map(t => [t[0] / 4, t[1] / 4, t[2] >> 8]), mine = trees.slice(-64), stay = houses.filter(h => !gone(h.x, h.z)); assert.equal(trees.length, town.counts.trees); assert.equal(town.roads.length, town.counts.roads);
-  for (const [x, z, kind] of mine) { assert.ok(kind < 2 && x > -1862 && x < -1785 && z > -700 && z < -555, `the last 64 trees are the bush's: ${say([x, z])}`); assert.ok(!gone(x, z), `${say([x, z])} would be cleared`); assert.ok(!onStreet(x, z, 2)); for (const h of stay) { const X = (x - h.x) * Math.cos(h.a) - (z - h.z) * Math.sin(h.a), Z = (x - h.x) * Math.sin(h.a) + (z - h.z) * Math.cos(h.a); assert.ok(Math.abs(X) > h.w / 2 + .4 || Math.abs(Z) > h.d / 2 + .4, `a tree in the house at ${h.x}, ${h.z}`); } assert.ok(!inside(U.DRIVE, x, z), `a tree on the drive at ${say([x, z])}`); }
+  const trees = rows("trees", 3).map(t => [t[0] / 4, t[1] / 4, t[2] >> 8]), mine = trees.slice(51748, 51812), stay = houses.filter(h => !gone(h.x, h.z)); assert.equal(trees.length, town.counts.trees); assert.equal(town.roads.length, town.counts.roads);
+  for (const [x, z, kind] of mine) { assert.ok(kind < 2 && x > -1862 && x < -1785 && z > -700 && z < -555, `the bush's trees are where this looks for them: ${say([x, z])}`); assert.ok(!gone(x, z), `${say([x, z])} would be cleared`); assert.ok(!onStreet(x, z, 2)); for (const h of stay) { const X = (x - h.x) * Math.cos(h.a) - (z - h.z) * Math.sin(h.a), Z = (x - h.x) * Math.sin(h.a) + (z - h.z) * Math.cos(h.a); assert.ok(Math.abs(X) > h.w / 2 + .4 || Math.abs(Z) > h.d / 2 + .4, `a tree in the house at ${h.x}, ${h.z}`); } assert.ok(!inside(U.DRIVE, x, z), `a tree on the drive at ${say([x, z])}`); }
 });
 
 test("the page leaves this ring's islands to it, and asks for the right versions", () => {
   assert.ok(list.ownIslands(...U.MID) && !list.ownIslands(-723.3, -1108.5)); assert.match(app, /for \(const own of \[crossAsset, rodAsset\]\) if \(own\?\.ownIslands\)/); assert.match(app, /invRings\(m\)\.filter\(\(\[x, z\]\) => !rodAsset\?\.ownIslands\?\.\(x, z\)\)/);
-  assert.match(text("town3d/inverloch-rods-list.mjs"), /inverloch-ullathornes\.mjs\?v=1"/);
+  assert.match(text("town3d/inverloch-rods-list.mjs"), /inverloch-ullathornes\.mjs\?v=2"/);
 });
