@@ -193,9 +193,10 @@ export function installClaims(T, m, { town, called, root, canvas, fly, toast, po
   // and with any controls, at a spot on the screen: only one you're close to
   const sight = (sx, sy) => { const c = m.getCamera(), r = canvas.getBoundingClientRect(), f = 1 / Math.tan((m.fov ? m.fov() : 60) * Math.PI / 360), cp = Math.cos(c.pitch), fx = -Math.sin(c.yaw) * cp, fy = Math.sin(c.pitch), fz = -Math.cos(c.yaw) * cp, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw), h = r.height / 2;
     const nx = (sx - r.left - r.width / 2) / h / f, ny = -(sy - r.top - h) / h / f, d = [fx + rx * nx - fy * rz * ny, fy + (rz * fx - rx * fz) * ny, fz + rz * nx + fy * rx * ny], l = Math.hypot(...d); return [c, d.map(v => v / l)]; };
-  P.tapAt = (sx, sy) => { if (P.dead || !foot() || held() || !m.getCamera || !P.shown.some(c => off(c) < CLOSE)) { P.close(); return false; } const q = hit(P.shown, y0, ...sight(sx, sy)); if (!q || off(q.c) > CLOSE) { P.close(); return false; } P.sign(q.c); return true; };
+  let away = false;  // (this press has just put a card away, so it doesn't bring one up as well)
+  P.tapAt = (sx, sy) => { away = false; const q = !P.dead && foot() && !held() && m.getCamera && P.shown.some(c => off(c) < CLOSE) ? hit(P.shown, y0, ...sight(sx, sy)) : null; if (!q || off(q.c) > CLOSE) { away = P.close(); return false; } P.sign(q.c); return true; };
   // a front door, there: app.html asks this last, once it's nobody's sign, picture or van you've pressed
-  P.pressAt = (sx, sy) => { const door = !P.dead && m.getCamera ? P.door(...sight(sx, sy)) : null; if (door) P.start(door); return !!door; };
+  P.pressAt = (sx, sy) => { const door = !P.dead && !away && m.getCamera ? P.door(...sight(sx, sy)) : null; if (door) P.start(door); return !!door; };
 
   // its line in Layers (services.mjs and council.mjs, ctx.more). once: it opens a card, it isn't something that's on or off
   P.layer = { id: "house", head: "Homes", colour: "#ffd257", once: true, on: () => false, toggle: () => { const c = P.mine(); c ? P.mineCard(c) : P.start(); }, get name() { const c = P.mine(); return c ? `My house: ${says(c.n)}` : "Claim this as my house"; },
