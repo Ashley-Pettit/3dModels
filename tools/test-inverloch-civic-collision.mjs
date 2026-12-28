@@ -150,12 +150,12 @@ const differentModel = makeIndex();
 differentModel.addTown({polygons:[],circles:[]},[{...ute,halfLength:2.1}]);
 assert.equal(differentModel.obstacle(...uteId,uteHeading,0,.35).edges.length,4);
 
-// The kerbside bus must clear the retained awning post in both directions on leaving its bay.
-const bay = source.match(/cars: \[\{ x: ([-.\d]+), z: ([-.\d]+), h: (-1\.683), bus: true, hide:/);
+// The V/Line bus must clear the coach stop's tall sign in both directions on leaving the kerb (it was in A'Beckett Street, by an awning's post, until 28 December 2026).
+const bay = source.match(/cars: \[\{ x: ([-.\d]+), z: ([-.\d]+), h: (-2\.1475), bus: true, name: "The V\/Line bus"/);
 assert.ok(bay);
 const [busX,busZ,busH]=bay.slice(1).map(Number), busStop=makeIndex();
-busStop.post(-207.422857,-345.533777,.17);
-assert.ok(busStop.depth(-207,-346,busH,5.55,1.27)>0);
+busStop.post(-22.104,-267.532,.3);
+assert.ok(busStop.depth(-21.5,-268,busH,5.55,1.27)>0);
 assert.equal(busStop.depth(busX,busZ,busH,5.55,1.27),0);
 for (const step of [-2.5,2.5]) assert.ok(busStop.canDrive(busX,busZ,busH,
   busX+step*Math.sin(busH),busZ+step*Math.cos(busH),busH,5.55,1.27));

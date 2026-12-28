@@ -1626,7 +1626,7 @@ Ash: "Look through Inverloch for buses or cars placed inappropriately". From abo
 the red and golden cars and the helicopter behind 11 Norman Road were all where they should be. Two were not:
 
 - **The bus** straddled A'Beckett Street's centre line out the front of The Hub. It now sits in the lane on The Hub's side
-  (2.6 m north).
+  (2.6 m north). (Since 28 December 2026 it's at the coach stop: "the bus is a V/Line coach", below.)
 - **The golden helicopter** could land in A'Beckett Street: one of its random spots was the grass 18 m beside the plane, which
   there is the road. Towns with open spots of their own (Inverloch and Logan) now pick only from those; Moorooka, which has
   none, still uses the grass beside its planes, all in parks.
@@ -9637,3 +9637,19 @@ Rod: "Suggest some features such as Market, Carnival & Christmas tree can be ena
 - Tests: `tools/test-inverloch-always-up.mjs` (the switches, and what the town says), `tools/test-inverloch-xmas-tree.mjs`, `tools/test-inverloch-buttons.mjs` (the stand going and coming back) and
   `tools/test-inverloch-market-day-shared.mjs` (how it's kept). Tried at phone and computer size with a stand-in for the Worker. **Not tried on his iPhone yet: if a stick drops only near The Glade or the reserve in Inverloch, have him
   switch these off before taking any code out.**
+
+## Inverloch: the bus is a V/Line coach, at the coach stop (28 December 2026)
+
+Ash: "Park the bus at the bus stop near envo centre. Make it a vline bus".
+
+- **Where:** at the kerb in front of the two shelters (`inverloch-coach-stop.mjs`), in the yellow box, its nose up the hill as the traffic goes on that side. The door's at the yellow strip that leads across from the shelter. It was in
+  A'Beckett Street out the front of The Hub, and the two parked cars it stood in place of there are back.
+- **What it is:** `townPlaneParts(undefined, "coach")` in `app.html`, by itself: about 1,450 triangles in one draw and no picture. `townBusParts` picks it for Inverloch, for your own bus and for another player's. Moorooka's and Logan's are as they were.
+  It's the size the bus was (`townTrafficBodies.bus`), so how it drives, what it bumps into and who can stand on it haven't changed. (The real ones are longer and taller.)
+- **The colours** are off photos of V/Line's coaches taken from October 2025 to December 2026 (railgallery.wongm.com): white, purple at both ends and along the top, a dark skirt with a yellow line over it, black glass, a silver bull bar. **Its name is in plain letters.** V/Line's own logo isn't here, nor the pattern in
+  its purple, nor whoever runs the coach.
+- **Traffic:** the lane up the hill goes past with 33 cm to spare. It's 1.45 m out from the kerb to the coach's middle for that: at 1.9 m cars went by 5 cm off it. The town's road is 3 m wider here than the real one.
+- **The yellow lines** were laid at one height over the land. The road's own top is 25 to 50 cm over the land there, so the middle of each line was under it. The town lays them on the road now, as it does the white ones (`roadOverlay`).
+- The GPS's coach stop is on the footpath, where you wait, rather than where the coach stands.
+- **Guessed:** INVERLOCH as where it's going, and the two hatches in the roof. No interior: the glass is black, as the bus's was.
+- Tests: `tools/test-inverloch-foreshore.mjs` (it's at the stop, off the kerb, clear of the lane) and `tools/test-inverloch-no-flicker.mjs`.

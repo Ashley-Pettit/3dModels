@@ -50,7 +50,7 @@ export function build(K, _, model) {
   // does the white ones (roadOverlay): put down at one height over the land, their middles were under the road
   { const F = [], l = (p, q, w = .13) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], [a, b, c, d] = [[p, -1], [q, -1], [q, 1], [p, 1]].map(([k, s]) => { const [x, z] = at(k[0] - u[1] * s * w / 2, k[1] + u[0] * s * w / 2); return [x, 0, z]; }); F.push(...a, ...b, ...c, ...a, ...c, ...d); };
     l([1, .55], [LONG - 1, .55]); l([1, 3.25], [LONG - 1, 3.25]); l([1, .62], [1, 3.18]); l([LONG - 1, .62], [LONG - 1, 3.18]); l([1.1, .7], [LONG - 1.1, 3.1]); l([1.1, 3.1], [LONG - 1.1, .7]);
-    model?.addParts?.([{ positions: Float32Array.from(F), color: K.rgb(0xc79a35), roughness: .9, roadOverlay: true, doubleSide: true, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }]); }
+    model?.addParts?.([{ positions: Float32Array.from(F), color: K.rgb(0xc79a35), roughness: .9, roadOverlay: true, styled: true, doubleSide: true, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }]); }
 
   // ==== the garden up the hill from it: bark, with grasses and low bushes under a banksia
   { K.lay("bark", P([-8.2, -.35], [-3.2, -.35], [-3.2, -4.5], [-6.8, -4.6])); K.bank("bark", at(-.01, -.3), at(-.01, -4.34), 3.19, .4); for (const [t, o, r, h] of [[-1, -3.4, .6, .75], [-2.1, -1.5, .55, .7], [-3.4, -3.3, .7, .85], [-4.6, -1.7, .6, .8], [-5.6, -3.5, .65, .75], [-6.9, -1.5, .5, .65]]) K.tussock(...at(t, o), r, h, [0x8b8a4c, 0x9c8f56, 0x6f7a3f], K.small ? 14 : 26); for (const [t, o, r] of [[-2.9, -4, .7], [-4.4, -4.2, .8], [-6.3, -2.6, .75]]) K.bush(...at(t, o), r, r * 1.3, 0x53633d, 2);
