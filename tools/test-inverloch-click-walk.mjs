@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../app.html", import.meta.url), "utf8"), between = (a, b) => { const i = app.indexOf(a), j = app.indexOf(b, i); assert.ok(i > 0 && j > i, a); return app.slice(i, j); };
-const { goGain, goTurn, goDash, GO_FAR, goFace, goYaw, goEase } = new Function(`const bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)); ${between("  const GO_TURN = 1.2", "  // on foot where a town makes its walls solid")} return { goGain, goTurn, goDash, GO_FAR, goFace, goYaw, goEase };`)();
+const { goGain, goTurn, goDash, GO_FAR, goFace, goYaw, goEase, goSwing } = new Function(`const bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)); ${between("  const GO_TURN = 1.2", "  // on foot where a town makes its walls solid")} return { goGain, goTurn, goDash, GO_FAR, goFace, goYaw, goEase, goSwing };`)();
 const D = 180 / Math.PI, FOV = 60, sides = Array.from({ length: 101 }, (_, i) => i / 100);
 // a click this far out to the side (0 the middle, 1 the edge) of a screen this wide for its height: how far round that spot is, and how far the view turns
 const click = (side, wide, mouse) => { const t = Math.atan(side * Math.tan(FOV / 2 / D) * wide); return { spot: t * D, turned: goTurn(t, goGain(side, mouse), mouse) * D }; };
@@ -29,16 +29,26 @@ test("left is as right, and a spot behind you is never more than half way round"
   for (const mouse of [true, false]) for (const t of [0.4, 1.2, 3.1]) { assert.equal(goTurn(-t, 1.3, mouse), -goTurn(t, 1.3, mouse)); assert.ok(goTurn(t, 2.9, mouse) <= Math.PI); }
 });
 // (Ash, the same day: "Regarding auto walking. If I click far into the distance, plz auto sprint")
-test("a click a long way off is half as fast again, and back to the walk before you get there", () => {
-  assert.equal(GO_FAR, 30); for (const d of [10, 30, 200]) assert.equal(goDash(d), 1.5); for (const d of [0, 0.5, 1.5, 3]) assert.equal(goDash(d), 1); let last = 1; for (let d = 3; d <= 10; d += 0.25) { assert.ok(goDash(d) >= last); last = goDash(d); }
+// (and "sprint is a little bit too fast": it was half as fast again)
+test("a click a long way off is 30% faster, and back to the walk before you get there", () => {
+  assert.equal(GO_FAR, 30); for (const d of [10, 30, 200]) assert.equal(goDash(d), 1.3); for (const d of [0, 0.5, 1.5, 3]) assert.equal(goDash(d), 1); let last = 1; for (let d = 3; d <= 10; d += 0.25) { assert.ok(goDash(d) >= last); last = goDash(d); }
   assert.ok(app.includes("G.far = !!G.mouse && gd >= GO_FAR;"), "a mouse's click only"); assert.ok(/const dash = G\.far && [^;]*!BS\.town\?\.tag\?\.active\?\.\(\) \? goDash\(gd\) : 1;/.test(app), "and not in Escape Artist");
 });
 // (and that night: "In the middle 40%, do an immediate rotate then walk or sprint there")
-test("a mouse's click in the middle faces the spot itself, at once; anything else turns as it did", () => {
+// (then: "maybe the word immediately was wrong, do a very fast rotate, check that it feels nice, make changes accordingly")
+test("a mouse's click in the middle: a very fast turn to face the spot itself, that starts and stops gently; anything else turns as it did", () => {
   for (const wide of [4 / 3, 16 / 9, 21 / 9, 32 / 9]) for (const s of sides.filter(s => s <= 0.4)) for (const k of [1, -1]) { const t = k * Math.atan(s * Math.tan(FOV / 2 / D) * wide), Q = { y0: 1, ...goFace(t, goGain(s, true), true, true) };
-    assert.equal(Q.turn, t); assert.ok(Q.secs > 0 && Q.secs < 0.15, `${s} on ${wide}: ${Q.secs} s`); assert.equal(goYaw(Q, 1), 1 + t); assert.ok(Math.abs(goYaw(Q, 0.5) - (1 + t / 2)) < 1e-12); }
+    assert.equal(Q.turn, t); assert.ok(Q.secs >= 0.18 && Q.secs < 0.36, `${s} on ${wide}: ${Q.secs} s`); assert.equal(goYaw(Q, 0), 1); assert.ok(Math.abs(goYaw(Q, 1) - 1 - t) < 1e-12);
+    // (60 frames a second: how far the view turns in each, in degrees)
+    const at = i => k * goYaw(Q, Math.min(1, i / 60 / Q.secs)) * D, step = Array.from({ length: Math.ceil(Q.secs * 60) }, (_, i) => at(i + 1) - at(i)), most = Math.max(...step);
+    assert.ok(step.every(d => d >= -1e-9) && most < 3, `${s} on ${wide}: ${most}`); if (s > 0.1) assert.ok(step[0] < most * 0.65 && step.at(-1) < most * 0.35, "gently in, and gently out"); }
   for (const mouse of [true, false]) { const Q = { y0: 1, ...goFace(0.5, 1.2, mouse, false) }; assert.equal(Q.secs, undefined); assert.equal(Q.turn, goTurn(0.5, 1.2, mouse)); for (const p of [0, 0.2, 0.7, 1]) assert.equal(goYaw(Q, p), 1 + Q.turn * goEase(p)); }
   assert.ok(app.includes("mid = mouse && side <= GO_MID_MOUSE;"), "never a finger's tap"); assert.ok(/via, look: hit\.look, [^}]*mouse, gain \}/.test(app), "nor a walk round a house's corners, which turns the view its own way");
+});
+test("clicked again part way round, the turn carries on from the speed it was going, and never past the spot", () => {
+  assert.ok(app.includes("G.m = bsClamp((F.goV || 0) * G.secs / (G.turn || 1e-6), -1, 1.6);")); const ps = Array.from({ length: 201 }, (_, i) => i / 200);
+  for (const m of [0, 0.5, 1, 1.6]) { let last = 0; for (const p of ps) { const y = goSwing(p, m); assert.ok(y >= last - 1e-9 && y <= 1 + 1e-9, `${m} at ${p}: ${y}`); last = y; } assert.ok(Math.abs(goSwing(1e-6, m) / 1e-6 - m) < 0.01, "from the speed it had"); }
+  for (const p of ps) assert.ok(goSwing(p, -1) > -0.02, "turning the other way, it's hardly carried on the wrong way at all"); assert.equal(goSwing(1, -1), 1);
 });
 // (Ash, the same night: "there is a bug with click to walk, it's not walking exactly where i click, feels like maybe is trying to drive like a car")
 const { goSpot } = new Function(`const bsClamp = (v, a, b) => Math.min(b, Math.max(a, v)); ${between("  const GO_TURN = 1.2", "  // on foot where a town makes its walls solid")} return { goSpot };`)(), { invCivicCollision } = await import("../src/explore/collision.mjs");
