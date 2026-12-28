@@ -10,7 +10,7 @@ import { LANDMARKS, CHECKED as READ } from "./inverloch-landmarks.mjs?v=8";
 
 export const CHECKED = "26 December 2026";
 // the video about the town (17 MB). Nothing of it's fetched until Watch the video is pressed, and then it plays as it comes. (null: its button isn't there)
-export const VIDEO = { src: "prime/inverloch-prime.mp4?v=2", poster: "prime/inverloch-prime.webp?v=2", long: "2 and a half minutes" };
+export const VIDEO = { src: "prime/inverloch-prime.mp4?v=3", poster: "prime/inverloch-prime.webp?v=3", long: "2 minutes" };
 
 // ---- the first sign. at: where it waits if nobody's moved it, [x, z, the way it faces]; ride: what it's called among the town's rides, which say where it is now;
 // from: which way off it you stand (radians, from the way it faces, or from north if `fixed`), and how far. wild: an animal you can be (INV_ANIMALS in app.html), which says where to stand itself;
