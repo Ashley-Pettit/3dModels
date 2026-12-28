@@ -21186,7 +21186,7 @@ const handle = async (m, post) => {
       : cfg.place === "moo" ? import(new URL("moorooka-whats-on.mjs?v=876b83b4", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Moorooka: what's on could not be loaded", error); return null; }) : null;
     // Escape Artist, chasey for two or more (Ash, 26 December 2026). It holds you still when you're caught, so until 28 December 2026 it was only for Ash and his testers,
     // and whoever came by an invite to it (?escape=1). It's on for everyone since (Ash: "Yes on"): ESCAPE_ALL = false puts it back as it was
-    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=21", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
+    const ESCAPE_ALL = true, chasing = inv && (ESCAPE_ALL || isExploreTester() || /[?&]escape=/.test(location.search)) ? import(new URL("escape-artist.mjs?v=22", new URL(cfg.assets, document.baseURI))).catch(error => { console.warn("Inverloch: Escape Artist could not be loaded", error); return null; }) : null;
     // the motorbikes you can ride, where a town has some (Ash, 26 December 2026: "Add motorbikes that I can ride"). townCar does the riding
     const biking = TOWN_RIDES[cfg.place]?.cars?.some(q => q.moto) ? import(new URL("motorbikes.mjs?v=3", new URL(TOWN3D, document.baseURI))).catch(error => { console.warn("Town model: the motorbikes could not be loaded", error); return null; }) : null;
     // the vehicles with a job to do, where a town has some: Inverloch's police car (Ash, 27 December 2026: "Add a cop car I can drive at police station") and what's in the surf club's shed (the same evening:
@@ -27345,6 +27345,10 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["Escape Artist: power-ups", "As the escape artist, go through a yellow box with a question mark on it. Decoy: three more of you for 5 seconds, and a point for every cop who catches one. Magnet: drags the best cop off for 2 seconds, and the nearest. Rocket jump: 50 m up, at double speed. Fast gloat: the next takes 2 seconds. Bonus point: +1. You hold one at a time (3, or its button), the fewer your points the more you find, and it's gone when you change sides", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: Autodrive for the police", "More than 200 m from the escape artist in a car, now and then there's a yellow box ahead of you with Autodrive in it. It takes you there at up to triple speed and gives you the wheel back 20 m short", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: get to a landmark for +2", "Now and then the escape artist's told somewhere to get to, like the jetty, the skate park or Mitre 10. Follow the green arrow to the green light", -221.2, -649.4, -0.13, -0.05],
+    ["Escape Artist: clearer scores", "Everyone's points are in boxes of their own along the card at the top, yours in white, with the runner by whoever's the escape artist", -221.2, -649.4, -0.13, -0.05],
     ["On a computer: about half the memory", "If your computer slowed down for 12 seconds or so, the page built a whole second Inverloch beside the first to turn the graphics down, which is the likeliest reason it was closing on PCs. It changes the town you're in now: the sharpness and how far you see drop at once, and the far trees thin out over a few seconds. Once it's open it holds about half what it did. Nothing's different on a phone. Settings, Graphics says what it's on", -164.1, -357.8, -0.127, -0.05],
     ["Escape Artist: gloat from your car", "Gloat works in a car now, going round on the spot, as well as on foot, but not in a plane. It's 4 seconds, not 5, and worth 4 points, not 5. From two minutes in, press Gloat with nobody near you. Press Go to, then Escape Artist", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: no planes for the final minute", "Everyone stays where they are for the last minute now. If the escape artist takes a plane or a helicopter, the police can still call in air support", -221.2, -649.4, -0.13, -0.05],
@@ -66210,6 +66214,7 @@ float anNoise(vec2 p) {
     join(2500);
     // what I am doing now, as seven small numbers
     let lastWalk = null;  // (where you last stood in Explore: mine, below)
+    P.myKind = () => String(mine()[4]);  // (how others see you, on foot or in something: Escape Artist's decoys look the same)
     const mine = () => { if (T.car?.riding?.()) return [0, 0, 0, 0, "none", 0, 0];  // riding with someone: they're what shows
       const v = T.car?.in ? T.car.pose?.() : null; if (v) return [v.x, v.y, v.z, v.h, v.k, v.p, v.r, T.car.fxFlags?.() || 0];
       // (a ghost, wrecked in the T-rex fight, shows as one: townCar)
@@ -80827,11 +80832,11 @@ float anNoise(vec2 p) {
         // (a possum's: high up into the air, a 360 round at the top, landing facing the same way with a boost and sparks flying off it.
         // Ash, 16 November 2026: "jump the car high into the air and then do a 360 to land the same direction with a speed boost and
         // some low res special effects coming off the car")
-        if (car.trick) { const Tk = car.trick; Tk.t += dt; const f = Math.min(1, Tk.t / (Tk.len || 0.9)); car.hop = (Tk.high || 2.2) * Math.sin(Math.PI * f); car.roll = 0;
+        if (car.trick) { const Tk = car.trick; Tk.t += dt; const f = Math.min(1, Tk.t / (Tk.len || 0.9)); car.hop = Tk.jump ? 4 * Tk.high * f * (1 - f) : (Tk.high || 2.2) * Math.sin(Math.PI * f); car.roll = 0;  /* (jump: Escape Artist's rocket jump, up and down as anything falls) */
           if (Tk.spin) { const g = bsClamp((f - 0.12) / 0.76, 0, 1); car.spinY = Math.PI * 2 * (Tk.gold ? 2 : 1) * g * g * (3 - 2 * g); if (Math.random() < dt * 26) fxSpray(car, Tk.gold); }  // (the golden possum's: twice round)
           if (Tk.gold) { if (Math.random() < dt * 20) gAdd(car.x + (Math.random() - 0.5) * 3, car.y + 0.4, car.z + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 4, -1 - Math.random() * 2, (Math.random() - 0.5) * 4, 1.2);
             if (f >= 0.5 && !Tk.pop) { Tk.pop = true; gPop(car.x, car.y + 1.5, car.z); snd.whoosh(); } }  // a firework at the top
-          if (f >= 1) { car.trick = null; car.hop = 0; car.roll = 0; car.spinY = 0; snd.thud(0.8);
+          if (f >= 1) { if (Tk.jump && !fits(CAR, car.x, car.z, car.h)) toRoad(car.x, car.z, 8);  /* (down on a house) */ car.trick = null; car.hop = 0; car.roll = 0; car.spinY = 0; snd.thud(0.8);
             if (Tk.spin && !Tk.hit) { car.teamTil = performance.now() + (Tk.gold ? 3000 : 1600); car.teamK = Tk.gold ? 2 : 1; fxBurst(car, Tk.gold); if (Tk.gold) gBurst(car, 3, 14, 0.2); snd.whoosh(); } } }  // (a bus: seven tenths of a car's speed and push, and a long way between its axles)  // the golden car: a fifth more top speed, push and boost
         // the handbrake is not much of a brake (Ash, 14 November 2026: "unrealistic where it only slightly slows the car but
         // drastically increases turning for burnouts"): it swings the car round fast while it carries on the way it was going
@@ -80885,6 +80890,7 @@ float anNoise(vec2 p) {
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
           // (flying, with the golden possum on: over anything lower than it, and stopped by anything higher, not the road's walls and cars)
           if (car.lift > 0.5) { if (inside(x, z) && liftClear(x, z, car.lift)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; } bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * give : 0; car.dir = car.h; break; }
+          if (car.trick?.jump && car.hop > 5) { if (inside(x, z)) { car.x = x; car.z = z; } car.h = h; car.dir = d; continue; }  // (up over the roofs)
           // (a car in the way is pushed, before anything is worked out about what stops you: shoveHit, above)
           if (!auto && !car.boat) { if (shoveHit(x, z, h, d)) { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * give : 0; car.dir = car.h; break; } if (knock.on) { d = knock.d; x += knock.x; z += knock.z; } }
           const t = trafficTravel(x, z, h, trafficFace);
@@ -82726,6 +82732,13 @@ float anNoise(vec2 p) {
     C.sawRoll = (id, side) => { dodges.set(id, { t0: rexMs(), side: side < 0 ? -1 : 1 }); };
     C.tagRoll = side => { side = side < 0 ? -1 : 1; if (veh === "car" && car && !car.dodge) { let d = 0; if (!car.trick && !car.flip) for (let q = 0.5; q <= DODGE_M; q += 0.5) { const x = car.x - Math.cos(car.h) * side * q, z = car.z + Math.sin(car.h) * side * q; if (!inside(x, z) || !fits(CAR, x, z, car.h)) break; d = q; }
         if (auto) autoEnd(); car.dodge = { side, dist: d, sm: 0, t0: rexMs() }; dodges.set("", { t0: rexMs(), side }); } else if (veh === "plane" && plane && plane.air && !plane.flip) { plane.ap = null; plane.trick = { t: 0, rolls: 1, len: 0.9 }; } snd.whoosh(); snd.boing?.(); return true; };
+    // Escape Artist's power-ups (escape-powers.mjs). tagJump: straight up, so high (m), and down again. tagUp: still in the air. tagDrag: carried to x, z by a magnet, so far up off the ground (m). tagRail: the way there by road, as a list of
+    // points. tagPut, tagLand: Autodrive carries you along it, through whatever's in the way, and then it's yours again, going v
+    C.tagJump = high => { if (veh !== "car" || !car || car.trick || car.flip || C.rSpin) return false; if (auto) autoEnd(); car.trick = { t: 0, len: 2 * Math.sqrt(2 * high / 22), high, jump: true }; return true; }; C.tagUp = () => !!car?.trick?.jump;
+    C.tagDrag = (x, z, up = 0) => { if (!inside(x, z)) return; if (veh === "car" && car) { car.x = x; car.z = z; car.v = 0; car.hop = up; if (!up && !fits(CAR, x, z, car.h)) toRoad(x, z, 8); } else if (veh === "plane" && plane) { plane.x = x; plane.z = z; } };
+    C.tagRail = (x, z) => { if (veh !== "car" || !car || car.boat) return null; let R = null; try { R = autoRoute(car.x, car.z, car.h, x, z); } catch {} return [[car.x, car.z], ...(R ? R.cx.map((v, i) => [v, R.cz[i]]) : [])]; };
+    C.tagPut = (x, z, h, up = 0) => { if (veh !== "car" || !car || !inside(x, z)) return false; if (auto) autoEnd(); car.trick = car.flip = null; car.x = x; car.z = z; car.h = car.dir = h; car.v = 0; car.hop = up; return true; };
+    C.tagLand = v => { if (veh !== "car" || !car) return; car.hop = 0; if (!fits(CAR, car.x, car.z, car.h)) toRoad(car.x, car.z, 8); car.v = v; };
     C.nudge = (dx, dz) => { if (veh === "plane" && plane) { plane.x = bsClamp(plane.x + dx, F.lim[0], F.lim[1]); plane.z = bsClamp(plane.z + dz, F.lim[2], F.lim[3]); } };
     // (Escape Artist: someone's caught. Whatever you're in spins once a second for as long as you're held: a car on the spot, a plane or a helicopter that's up rolling right over as it flies on. hard: it was you, with a
     // bang. No time at all: you've got it after all, so stop)
