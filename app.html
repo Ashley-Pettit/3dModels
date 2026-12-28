@@ -1922,12 +1922,12 @@ body.bstown.bsracing .bs-race b { font-size: 1.02rem; } body.bstown.bsracing .bs
 @keyframes bsAutoGlow { from { opacity: 0.55; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bs-race-auto { animation: none; } }
 .bs-race-n.cd { top: 34%; font-size: clamp(120px, 38vw, 230px); -webkit-text-stroke: 5px #1b1830; paint-order: stroke fill; text-shadow: 0 8px 28px rgba(0, 0, 0, 0.55); animation: bsCd 0.9s cubic-bezier(.2, 1.6, .4, 1) both; }
-.bs-race-n.cd.go { color: #7be36b; }
+.bs-race-n.cd.go { color: #7be36b; font-size: clamp(84px, 24vw, 140px); top: 26%; }  /* (smaller and higher than the numbers: you're off, and it was over the road) */
 @keyframes bsCd { 0% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(0.92); opacity: 1; } 55% { transform: translate(-50%, -50%) scale(1.05); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bs-race-n.cd { animation: none; } }
 .bs-race-dir .vv { margin-top: 4px; padding: 3px 12px; border-radius: 999px; background: #2f9e4f; color: #fff; font: 800 0.95rem/1.3 var(--ui); white-space: nowrap; }
 .bs-race-dir .vv.dn { background: #e0662b; } .bs-race-dir .vv[hidden] { display: none; }
-body.bsracing .bs-upchip, body.bsracing:not(.bsraceout) #bsCarBtn, body.bsracing #bsFlyJump, body.bsracing #bsTownMode, body.bsracing #bsGpsBtn, body.bsracing .bs-slides, body.bsracing #bsTownFloods, body.bsracing #bsSvcList, body.bsracing #bsSvcCard, body.bsracing .bs-svc-x { display: none !important; }  /* (and the street names and flood: Ash, 23 November 2026, "Hide street signs and flood during race") */
+body.bsracing .bs-upchip, body.bsracing:not(.bsraceout) #bsCarBtn, body.bsracing #bsFlyJump, body.bsracing #bsTownMode, body.bsracing #bsGpsBtn, body.bsracing .bs-slides, body.bsracing #bsTownFloods, body.bsracing #bsSvcList, body.bsracing #bsSvcCard, body.bsracing .bs-svc-x, body.bstown.bsracing .bs-fly-x.bs-ez { display: none !important; }  /* (and the street names and flood: Ash, 23 November 2026, "Hide street signs and flood during race") */
 .bs-race-ask .lab { margin: 6px 0 4px; font-weight: 700; opacity: 0.92; }
 .bs-race-prac { pointer-events: auto; position: absolute; z-index: 4; top: calc(108px + env(safe-area-inset-top)); left: 16px; padding: 8px 14px; border: 2px solid #ffc93c; border-radius: 999px; background: rgba(27, 24, 48, 0.86); color: #fff; font: 700 0.86rem var(--ui); cursor: pointer; }
 .bs-race-prac[hidden], body.bsheld .bs-race-prac { display: none; }
@@ -27355,6 +27355,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The race: somebody to race", "On your own you've three bots to race now (pick 0 to 5 as you start), close to you however you drive, and your power-ups work on them. Ash is right here: say Let's race", -1581.9, 390.8, -0.47, 0.02],
+    ["The race: no turning back", "Miss a gate and it's 3 seconds on your time, and on you go. Get stuck and you're back on the course in a couple of seconds. Clip a parked car and you barely slow down. The results come up after the banner, and Race again puts you straight back on the grid", -1581.9, 390.8, -0.47, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", -35.2, -499.2, 1.25, -0.05],
     ["Escape Artist: the winners fly in", "When a game's over everyone flies in over town by car, 35 m up, the winner first in gold, with their names, their points and what they made gloating. Tap or click to go straight to Play again", -221.2, -649.4, -0.13, -0.05],
     ["Escape Artist: power-ups", "As the escape artist, go through a yellow box with a question mark on it. Decoy: three more of you for 5 seconds, and a point for every cop who catches one. Magnet: drags the best cop off for 2 seconds, and the nearest. Rocket jump: 50 m up, at double speed. Fast gloat: the next takes 2 seconds. Bonus point: +1. You hold one at a time (3, or its button), the fewer your points the more you find, and it's gone when you change sides", -221.2, -649.4, -0.13, -0.05],
@@ -28128,6 +28130,7 @@ const handle = async (m, post) => {
     ["SES headquarters, 23 Bear Street", "Inverloch SES's cream shed, gable end to Bear Street, from Street View and the satellite view, with the unit's truck parked out the front", -992.9, -876.5, 1.571, 0.1],
   ];
   const LOGAN_NEW = [
+    ["The race: bots to race, and no turning back", "On your own you've three bots to race now (pick 0 to 5 as you start). Miss a gate and it's 3 seconds on your time, get stuck and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Logan, then Start the race", 5754.5, -13207.2, 0.477, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", 5754.2, -13194.7, 0.292, -0.05],
     ["Tap to walk: you face it, then go", "Tap or click anywhere and you turn to face that spot, quickly and smoothly, then walk there. The view never swings past it now: with a phone on its side it went up to 99 degrees past. Already on the move, you keep going, and only slow down for a sharp turn. It's the same on a phone and a computer", 5754.2, -13194.7, 0.292, -0.05],
     ["Click to walk goes where you click", "Click or tap somewhere and that's where you end up now, within 15 cm. It worked out where you'd clicked on the bare ground under the paving, so you went too far: 1.3 m past a spot 11 m off, 6 m past one 37 m off", 5754.2, -13194.7, 0.292, -0.05],
@@ -28250,6 +28253,7 @@ const handle = async (m, post) => {
   // top with each change worth a look, and take off what Ash has seen (Ash, 19 November 2026: "I want you to have a btn for the player with
   // name ash that jumps to new features so I can quickly review")
   const MOO_NEW = [
+    ["The race: no turning back", "Miss a gate or a ring and it's 3 seconds on your time, and on you go. Get stuck in the car and you're back on the course in a couple of seconds, and a parked car barely slows you. Open GPS, pick Race around Moorooka, then Start the race", -169, -292, 0.46, 0.02],
     ["The view doesn't jump about", "Push along a hedge or a fence and the view slides past. It hopped half a metre sideways about three times a second. Zoom out (press -) and walk over a kerb: no bump. And in a car, leave the view alone and it swings round behind you gently, where it used to whip round", -168.7, -278.9, 0.265, -0.05],
     ["Tap to walk: you face it, then go", "Tap or click anywhere and you turn to face that spot, quickly and smoothly, then walk there. The view never swings past it now: with a phone on its side it went up to 99 degrees past. Already on the move, you keep going, and only slow down for a sharp turn. It's the same on a phone and a computer", -168.7, -278.9, 0.265, -0.05],
     ["Click to walk goes where you click", "Click or tap somewhere and that's where you end up now, within 15 cm. It worked out where you'd clicked on the bare ground under the paving, so you went too far: 1.3 m past a spot 11 m off, 6 m past one 37 m off", -168.7, -278.9, 0.265, -0.05],
@@ -67700,7 +67704,19 @@ float anNoise(vec2 p) {
     const where = () => T.car?.in ? T.car.where?.() : null;
     const here = () => { const w = where(); return w && w.x != null ? [w.x, w.z, w.y ?? F.pos.y] : [F.pos.x, F.pos.z, F.pos.y]; };
     const me = () => T.peers?.myId?.() || "me";
-    const send = d => T.peers?.raceSend?.(d);
+    const send = d => { if (race?.riv && d[0] === "fx" && race.others.get(d[3])?.bot) return rivalHit(d[2], d[3]); T.peers?.raceSend?.(d); };
+    // ---- on your own, somebody to race: bots (race-rivals.mjs, asked for as the panel opens), as many as you've picked. Only where it's cars all the way, and only when nobody else is in town
+    let RIV = null, rivWait = null; const rivalsLoad = () => rivWait ||= !CAR ? Promise.resolve() : import(new URL(TOWN3D + "race-rivals.mjs?v=1", document.baseURI)).then(M => { RIV = M; }, e => { console.warn("The race's bots couldn't be loaded", e); });
+    const alone = () => !(T.peers?.ids?.() || []).some(id => !String(id).includes("*")), botsPick = () => { try { const v = localStorage.getItem("an3d-race-bots"); return v == null ? 3 : bsClamp(Math.round(+v || 0), 0, 5); } catch { return 3; } };
+    const rivalHit = (kind, id) => { const rid = race.id; setTimeout(() => { if (race?.id !== rid || !race.others.get(id)) return; R.got(["hit", rid, kind, me(), race.riv.strike(id, kind, performance.now()) ? 1 : 0], id); }, kind === "storm" ? 300 : kind === "joke" ? 500 : /^mag(help|hind)$/.test(kind) ? 450 : 1100); };
+    const rivalsOff = () => { for (const [id, o] of race?.others || []) if (o.bot) T.peers?.put?.(id, o.name, null); };
+    // each frame: where they are, how far they've come (told the way yours is: straight from the next gate), and who's finished. Now and then, if you're out in front, one uses something on you
+    const rivalsAt = (now, x, z) => { const dt = Math.min(0.1, (now - (race.rt || now)) / 1000); race.rt = now; if (dt <= 0) return;
+      for (const q of race.riv.step(dt, now, { go: race.state !== "grid", m: race.m, x, z, v: Math.abs(where()?.speed || 0) }, T.traffic?.cars || [])) { const o = race.others.get(q.id); if (!o) continue; o.last = now; const fx = Math.sin(q.h) * 1.4, fz = Math.cos(q.h) * 1.4;
+        T.peers?.put?.(q.id, o.name, { x: q.x, y: ground(q.x, q.z) + RL + q.up, z: q.z, h: q.h, p: Math.atan2(ground(q.x + fx, q.z + fz) - ground(q.x - fx, q.z - fz), 2.8), r: q.r, k: q.k }); if (o.fin) continue;
+        while (o.ti < NT - 1 && TG[o.ti].D <= q.s) o.ti++; const t = TG[o.ti], from = o.ti ? TG[o.ti - 1].D : 0; o.m = race.state === "grid" ? q.s : Math.max(from, Math.min(t.D, t.D - Math.hypot(t.x - q.x, t.z - q.z)));
+        if (q.s >= TOT) { o.m = TOT; o.fin = Math.max(1000, now - race.t0); tell(`${o.name} finished ${ord(standings().findIndex(r => r.id === q.id) + 1)} in ${fmtT(o.fin)}`, true); if (race.state === "done" && !panel.hidden) results(); } }
+      if (race.state === "go" && now > race.nextHit) { race.nextHit = now + 28000 + Math.random() * 20000; const L2 = standings(), b = L2[0].you && L2[1]; if (b && !b.fin && race.m - b.m < 160 && TOT - race.m > 250) struck(["magpie", "storm", "joke"][Math.floor(Math.random() * 3)], b.id); } };
     // (the name that goes with a race you host, and the host's as it's shown. The iPhone app never sends the name you typed, or shows one
     // someone else did: its privacy page says so, app-ios/pages)
     const myName = () => window.EXPLORE_APP ? "" : String(playerName() || "").slice(0, 16), theirName = (n, id, or) => esc((!window.EXPLORE_APP && n) || T.peers?.nameOf?.(id) || or);
@@ -67714,7 +67730,7 @@ float anNoise(vec2 p) {
     const tell = (t, hi) => { if (!race) return; NEWS.push({ t, hi }); while (NEWS.length > 3) { const i = NEWS.findIndex(q => !q.hi); NEWS.splice(i < 0 ? 0 : i, 1); } };
     const newsTick = now => { if (now < newsT) return; const q = NEWS.shift(); news.textContent = q ? q.t : ""; news.classList.toggle("hi", !!q?.hi); newsT = now + (q ? 3200 : 400); };
     let prac = false; const pracEnd = () => { if (!prac) return; prac = false; pracBtn.hidden = true; if (!race) clear(); };
-    const end = () => { pracEnd(); pickShut(); fxEnd(); if (T.car) T.car.wait = false; if (race) { T.car?.raceRide?.(null); if (race.names) T.streets?.set?.(true); } document.body.classList.remove("bsracing", "bsraceout"); race = null; clear(); card.hidden = true; big.hidden = true; panel.hidden = true; itemBtn.hidden = true; dir.hidden = true; autoHud(0); NEWS.length = 0; };
+    const end = () => { pracEnd(); pickShut(); fxEnd(); if (T.car) T.car.wait = false; if (race) { rivalsOff(); T.car?.raceRide?.(null); if (race.names) T.streets?.set?.(true); } document.body.classList.remove("bsracing", "bsraceout"); race = null; clear(); card.hidden = true; big.hidden = true; panel.hidden = true; itemBtn.hidden = true; dir.hidden = true; autoHud(0); NEWS.length = 0; };
     const leaveRace = () => { if (race && race.state !== "done") send(["out", race.id]); end(); };
     card.querySelector("button").onclick = e => { leaveRace(); e.currentTarget.blur(); };
     // everyone in it, in order: finished first (by time), then the furthest round
@@ -67727,7 +67743,7 @@ float anNoise(vec2 p) {
       let pbEl = null; if (race?.fin) { const pb = pbEl = document.createElement("p"); pb.className = "small"; pb.textContent = race.pb ? (race.best ? `A new personal best! (It was ${fmtT(race.best)})` : "Your first time on this course: that's your best to beat.") : `Your best on this course: ${fmtT(race.best)}`; }
       let lfEl = null; if (race?.fin && !CAR) { lfEl = document.createElement("p"); lfEl.className = "small"; lfEl.textContent = `🍃 You grabbed ${race.leaves} gum leaves (${NEED} needed)`; }
       const row = document.createElement("div"); row.className = "row"; const x = document.createElement("button"); x.type = "button"; x.textContent = "Close"; x.onclick = end;
-      if (rows.every(r => r.fin)) { const again = document.createElement("button"); again.type = "button"; again.className = "go"; again.textContent = "Race again"; again.onclick = () => { end(); R.open(); }; row.append(again); }
+      if (rows.every(r => r.fin) || race?.riv) { const again = document.createElement("button"); again.type = "button"; again.className = "go"; again.textContent = "Race again"; again.onclick = () => { end(); if (CAR && alone() && !waiting()) start(); else R.open(); }; row.append(again); }  // (on your own, straight back on the grid)
       row.append(x); panel.replaceChildren(...[h, pbEl, lfEl, ol, row].filter(Boolean)); panel.hidden = false; };
     // ---- picking a car: four buttons, the pick kept on this device; mid-countdown it changes the car you're sitting in
     const picker = () => { const wrap = document.createElement("div"), lab = document.createElement("p"), row = document.createElement("div"), info = document.createElement("p");
@@ -67756,7 +67772,7 @@ float anNoise(vec2 p) {
       h.textContent = `Race around ${K.name}`; p1.textContent = `${who} is hosting. Pick your car: you'll be put on the grid when they start the race.`;
       row.className = "row"; x.type = "button"; x.textContent = "Close"; x.onclick = () => { panel.hidden = true; }; row.append(x);
       panel.replaceChildren(h, p1, picker(), row); panel.hidden = false; };
-    R.open = () => { if (dead) return; if (race) { if (race.state === "done") results(); return; }
+    R.open = () => { if (dead) return; if (race) { if (race.state === "done") results(); return; } rivalsLoad();
       if (T.tag?.active?.()) return toast("You're playing Escape Artist: leave it with \u00d7 on its card first.", 3000, true);
       const w = waiting(); if (w) return waitPanel(w);
       // a new way round for this race, unless this one has only just been picked
@@ -67780,9 +67796,11 @@ float anNoise(vec2 p) {
       const inv = document.createElement("div"), ib = document.createElement("button"), it = document.createElement("span"); inv.className = "inv"; ib.type = "button"; ib.textContent = "Invite someone";
       it.textContent = "They get a link to the start line"; inv.append(ib, it);
       ib.onclick = () => { invite(); ib.blur(); };
+      const botsBox = document.createElement("div"), botsLab = document.createElement("span"), botsMi = document.createElement("button"), botsN = document.createElement("b"), botsPl = document.createElement("button"); botsBox.className = "laps"; botsLab.textContent = "Bots"; botsMi.type = botsPl.type = "button"; botsMi.textContent = "\u2212"; botsPl.textContent = "+"; botsMi.setAttribute("aria-label", "One bot fewer"); botsPl.setAttribute("aria-label", "One more bot"); botsN.setAttribute("aria-live", "polite");
+      const botsSet = n => { if (n != null) try { localStorage.setItem("an3d-race-bots", String(bsClamp(n, 0, 5))); } catch {} const v = botsPick(); botsN.textContent = String(v); botsMi.disabled = v <= 0; botsPl.disabled = v >= 5; }; botsMi.onclick = () => botsSet(botsPick() - 1); botsPl.onclick = () => botsSet(botsPick() + 1); botsBox.append(botsLab, botsMi, botsN, botsPl); botsSet();
       const hcBox = document.createElement("div"); let shownIds = "";
       const others = () => { const ids = [me(), ...(T.peers?.ids?.() || [])].filter((v, i, a) => a.indexOf(v) === i), k = ids.length - 1;
-        p2.textContent = k ? "" : "No one else is here yet: invite someone, or practise till they come."; p2.hidden = !!k;
+        p2.textContent = k ? "" : CAR ? "Nobody else is here, so it's you and the bots. Or invite someone." : "No one else is here yet: invite someone, or practise till they come."; p2.hidden = !!k; botsBox.hidden = !CAR || !!k; hcBox.hidden = !k;
         pracBtn.textContent = `🏁 Start the race · ${k ? `${k + 1} here` : "just you"}`;
         const key = ids.join(","); if (key !== shownIds) { shownIds = key; hcBox.replaceChildren(hcRows(ids)); } };
       const host = () => send(["host", "", myName()]); host();
@@ -67792,11 +67810,13 @@ float anNoise(vec2 p) {
       // practise: in a car on the line, the course drawn, the panel away; the button on screen brings it back
       const pr = document.createElement("button"); pr.type = "button"; pr.textContent = prac ? "Keep practising" : "Practise first";
       pr.onclick = () => { panel.hidden = true; if (!prac) { prac = true; const g = slot(0); T.toStart?.(g.x, g.z, g.h); draw(); lineAt(); boxesAt(1e9, 1e9); if (mark?.setMatrix) mark.setMatrix(0, MM.makeScale(1e-4, 1e-4, 1e-4).elements.slice()); toast("Practise run: follow the yellow line. Tap Start the race at the top when everyone's here.", 4500); } pracBtn.hidden = false; };
-      go.onclick = () => { panel.hidden = true; pracEnd(); const ids = [me(), ...(T.peers?.ids?.() || [])].filter((v, i, a) => a.indexOf(v) === i).sort(), rid = Math.random().toString(36).slice(2, 8), wait = ids.length > 1 ? 10000 : 6000;
-        const hc = {}; for (const id of ids) if (HC.get(id)) hc[id] = HC.get(id);
-        send(["go", rid, wait, ids, myName(), hc, K.lapNo ?? -1, LAPS]); begin(rid, ids, wait, null, hc, LAPS); };
+      go.onclick = () => start();
       const foot = document.createElement("div"), sub = document.createElement("div"); foot.className = "foot"; sub.className = "row"; row.append(go); sub.append(pr, x); foot.append(row, sub);
-      panel.replaceChildren(h, legs, lapsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
+      panel.replaceChildren(h, legs, lapsBox, botsBox, p1, picker(), hcBox, p2, inv, foot); panel.hidden = false; setTimeout(() => go.focus(), 30); };
+    const start = late => { panel.hidden = true; if (late !== true && CAR && alone() && botsPick() && !RIV) { let went = false; const go = () => { if (!went && !dead && !race) start(true); went = true; }; rivalsLoad().then(go); setTimeout(go, 2500); return; }  // (the bots are still on their way)
+      pracEnd(); const ids = [me(), ...(T.peers?.ids?.() || [])].filter((v, i, a) => a.indexOf(v) === i).sort(), rid = Math.random().toString(36).slice(2, 8), wait = ids.length > 1 ? 10000 : 4500;
+      const hc = {}; for (const id of ids) if (HC.get(id)) hc[id] = HC.get(id);
+      send(["go", rid, wait, ids, myName(), hc, K.lapNo ?? -1, LAPS]); begin(rid, ids, wait, null, hc, LAPS); };
     // the invite: shared (a phone's share sheet) or copied
     const invite = async () => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("race", "1"); const nm = String(playerName() || "").trim().slice(0, 16); if (nm) u.searchParams.set("from", nm);
       const url = townShareUrl("race", { race: "1", from: nm }) || u.href, text = `${nm || "I"} ${nm ? "wants" : "want"} to race you around ${K.name}! Open this and you'll be at the start line in a car, ready to go.`;
@@ -67813,6 +67833,8 @@ float anNoise(vec2 p) {
       race = { id: rid, i, t0: now + wait, state: "grid", ti: 0, leg: 0, m: 0, fin: 0, pen: 0, others: new Map, seated: false, tries: 0, tryAt: 0, sentAt: 0, car: raceCarPick(), hc: myHc, item: null, place: 0, placeAt: 0, gapAt: now + 25000, rolled: 0, ups: [], noPlane: false, noPossum: false, free: false, bonus: 0, leaves: 0, streak: 0, leafAt: 0 };
       for (const q of LEAF) { q.got = 0; q.gone = 0; } for (const r of BOX) r.back = 0;
       ids.forEach(id => { if (id !== me()) race.others.set(id, { name: T.peers?.nameOf?.(id) || exSay("A player", "A visitor"), m: 0, fin: 0, last: 0, leg: 0, hc: Math.max(0, Math.min(8, Math.round(+(hc && hc[id]) || 0))) }); });
+      if (!from && ids.length === 1 && CAR && RIV?.newRivals && botsPick()) { const still = [], had = new Set(); for (let d = 0; d < L; d += 5) { const p = at(d), c = m.nearestCar(p.x, p.z, 4.6), k = c && String(c.id); if (c && !had.has(k)) { had.add(k); still.push({ x: c.x, z: c.z }); } }  // (what's parked along the way: they go round it)
+        race.riv = RIV.newRivals({ L, at, headAt, tot: TOT, n: botsPick(), still }); race.nextHit = now + wait + 30000; for (const B of race.riv.list) race.others.set(B.id, { name: B.name, m: B.s, fin: 0, last: now, leg: 0, hc: 0, bot: true, ti: 0 }); race.i = race.riv.list.length; }  // (they're in front of you on the grid)
       race.names = $("bsNamesBtn")?.getAttribute("aria-pressed") === "true"; if (race.names) T.streets?.set?.(false);  // (street names off mid-race, back after)
       draw(); badgeMake(race.car); card.hidden = false; document.body.classList.add("bsracing"); if (T.car) T.car.wait = true; seat(); T.car?.raceRide?.({ car: race.car, hc: myHc }); T.car?.racePrep?.();
       const hcT = myHc ? ` You've a handicap of ${myHc}.` : "";
@@ -67825,7 +67847,7 @@ float anNoise(vec2 p) {
     // (on your own, nothing that needs someone to aim at; no mechanic's upgrade once you've every one)
     const upsLeft = () => Object.keys(RACE_UPS).filter(u => u !== race.car && !race.ups.includes(u));
     const rollItem = () => { const rows = standings(), n = rows.length, pl = rows.findIndex(r => r.you), f = n < 2 ? 0.5 : pl / (n - 1), rivals = rows.some(r => !r.you && !r.fin);
-      const tab = RACE_ODDS[f < 0.34 ? 0 : f < 0.67 ? 1 : 2].filter(([k]) => (rivals || RACE_ITEMS[k][3] !== "player") && (k !== "upgrade" || upsLeft().length));
+      const tab = RACE_ODDS[f < 0.34 ? 0 : f < 0.67 ? 1 : 2].filter(([k]) => (rivals || (RACE_ITEMS[k][3] !== "player" && !/^(magpie|ibis|storm)$/.test(k))) && (k !== "upgrade" || upsLeft().length));
       let tot = 0; for (const [, w] of tab) tot += w; let r = Math.random() * tot; for (const [k, w] of tab) { r -= w; if (r <= 0) return k; } return tab[0][0]; };
     const showItem = () => { const k = race?.item; itemBtn.hidden = !k || race.state !== "go"; if (!k || itemBtn.hidden) pickShut(); if (!k) return; const [em, nm] = RACE_ITEMS[k];
       itemBtn.innerHTML = `<span aria-hidden="true">${em}</span><small>${nm}</small><kbd>X</kbd>`; itemBtn.setAttribute("aria-label", `Use ${nm} (X)`); };
@@ -67836,7 +67858,7 @@ float anNoise(vec2 p) {
       starTimer = setInterval(() => { if (dead || !race || race.state !== "go" || performance.now() > end) { clearInterval(starTimer); return; } const f = STAR_NOTES[i++ % STAR_NOTES.length]; T.snd?.tone?.(f, f, 0.09, 0.05, "square"); if (i % 4 === 1) T.snd?.tone?.(f / 2, f / 2, 0.12, 0.04, "triangle"); }, 115); };
     R.useItem = () => { if (!race || race.state !== "go" || !race.item) return false; const k = race.item, nm = RACE_ITEMS[k][1];
       if (!pick.hidden) { pickShut(); return true; }  // (X again, or a tap on it: put it away for now)
-      if (RACE_ITEMS[k][3]) { pickOpen(k); return true; }  // (the EMP, the joke and the magnet: who at first)
+      if (RACE_ITEMS[k][3]) { const L2 = standings().filter(r => !r.you && !r.fin); if (k === "magnet" ? !L2.length : L2.length === 1) fire(k, k === "magnet" ? me() : L2[0].id, "help"); else pickOpen(k); return true; }  // (the EMP, the joke and the magnet: who at first, unless there's only one it could be)
       race.item = null; showItem();
       const rows = standings(), [x, z] = here();
       // (the pink Boost: stronger and shorter, 3 times the push and refill for 10 s, from twice for 20: Ash, 25 November 2026, "Make the pink
@@ -68009,6 +68031,10 @@ float anNoise(vec2 p) {
       if (r && d < r && !race && panel.hidden && !T.tag?.active?.()) { if (!hostNear && !hostDone && hostCard.hidden) { hostNear = true; hostTalk(); } }
       else if (d > (r || 4) + 1.5) { hostNear = false; hostDone = false; if (!hostCard.hidden && d > (r || 4) + 6) hostShut(); }
       if (race && !hostCard.hidden) hostShut(); };
+    // stuck: back on the course, facing the way it goes and rolling. Unstick's, and it does itself, as in Escape Artist: a couple of seconds of getting nowhere (townCar)
+    R.quick = () => !!race && race.state === "go" && race.leg === 0 && !race.free && !!T.car?.in;
+    R.rescue = () => { if (!R.quick()) return false; const [x, z] = here(), a = (race.ti ? TG[race.ti - 1].D : 0) + 2, b = Math.max(a, TG[race.ti].D - 6); let s = a, bd = Infinity; for (let d = a; d <= b; d += 3) { const p = at(d), e = Math.hypot(p.x - x, p.z - z); if (e < bd) { bd = e; s = d; } }
+      const p = at(s), h = headAt(s); if (!T.car?.tagPut?.(p.x, p.z, h)) return false; T.car.tagLand?.(12); T.car.camReset?.(); race.pv = null; say("\u21a9", 700, "Back on the course"); return true; };
     R.locked = () => !!race && race.state !== "done" && !race.free;  /* (between legs you're on foot: out of the car, into the plane) */
     // ---- each frame: the countdown, the marker and boxes turning, the power-ups' pictures; five times a second, the rest
     // ---- each target reached: a ding, and at the end of a leg a banner right across the screen and a fanfare (Ash, 23 November 2026: "Make
@@ -68038,12 +68064,13 @@ float anNoise(vec2 p) {
     // the next checkpoint". Between the two it leaned up to 35 degrees into the next turn, to show it early: not again unless he asks)
     const pointAt = (t, x, z) => { if (!t || race?.state !== "go") return; const to = Math.atan2(-(t.x - x), -(t.z - z)) - F.yaw, css = `rotate(${(-Math.atan2(Math.sin(to), Math.cos(to)) * 180 / Math.PI).toFixed(1)}deg)`;
       if (dirArr.style.transform !== css) dirArr.style.transform = css; };
-    const finish = now => { race.fin = Math.max(1000, now - race.t0 + race.pen); race.state = "done"; race.free = false; document.body.classList.remove("bsracing", "bsraceout"); race.m = TOT; itemBtn.hidden = true;
+    const late = (secs, why) => { race.buzz = true; race.pen += secs * 1000; race.over = (race.over || 0) + secs; say(`+${secs} s`, 900, why); T.snd?.tone?.(196, 147, 0.4, 0.1, "sawtooth"); };
+    const finish = now => { pickShut(); autoHud(0); big.hidden = true; race.item = null; race.fin = Math.max(1000, now - race.t0 + race.pen); race.state = "done"; race.free = false; document.body.classList.remove("bsracing", "bsraceout"); race.m = TOT; itemBtn.hidden = true;
       send(["at", race.id, Math.round(TOT), Math.round(race.fin), race.leg, race.leaves]); race.sentAt = now;
       const pl = standings().findIndex(r => r.you) + 1, key = "an3d-race-best-" + Math.round(TOT); let best = 0; try { best = +localStorage.getItem(key) || 0; } catch {}
       race.best = best; race.pb = !best || race.fin < best; if (race.pb) try { localStorage.setItem(key, String(Math.round(race.fin))); } catch {}
-      banner(race.others.size ? `🏁 ${ord(pl)} place!` : "🏁 Finished!", `${fmtT(race.fin)}${race.pb ? (best ? " · a new personal best!" : " · your first time on this course") : ` · your best is ${fmtT(best)}`}`, 3600); fanfare(true);
-      if (K.party) setTimeout(() => { if (!dead && race?.state === "done") results(); }, 9000); else results();  // (the party first, then the results)
+      banner(race.others.size ? `🏁 ${ord(pl)} place!` : "🏁 Finished!", `${fmtT(race.fin)}${race.over ? ` (${race.over} s of it for gates)` : ""}${race.pb ? (best ? " · a new personal best!" : " · your first time on this course") : ` · your best is ${fmtT(best)}`}`, 3600); fanfare(true);
+      if (K.party) setTimeout(() => { if (!dead && race?.state === "done") results(); }, 9000); else { const rid = race.id; setTimeout(() => { if (!dead && race?.id === rid && race.state === "done") results(); }, 3300); }  // (the party first, or the banner, then the results: they were under it)
       // (out of the plane and back on your feet at the start line, by the side of the road: Ash, 25 November 2026, "End the race out of the
       // plane back at the starting point")
       if (!CAR) setTimeout(() => { if (dead || !race || race.state !== "done") return; const p = at(0), h = headAt(0); T.standAt?.(p.x + Math.cos(h) * 6, p.z - Math.sin(h) * 6, h + Math.PI); }, 1800);
@@ -68186,7 +68213,7 @@ float anNoise(vec2 p) {
         const n = left <= 3000 && left > 0 ? String(Math.ceil(left / 1000)) : ""; if (n && n !== lastN) { say(n, 1100, "", true); T.snd?.tone?.(660, 660, 0.16, 0.1, "square"); if (n === "3") { panel.hidden = true; T.car?.camReset?.(); T.car?.upClose?.(); } } lastN = n;  // (the car picker goes at 3, a beep each: Ash, 23 November 2026, "When the race starts and I see 3 2 1 hide the car options on 3 and play sounds")
         if (left <= 0) { race.state = "go"; goAt = now; if (T.car) T.car.wait = false; say("Go!", 1100, "", true); T.car?.upClose?.(); T.snd?.tone?.(988, 988, 0.5, 0.11, "square"); panel.hidden = true; showItem();
           if (!race.seated) toast("Couldn't get you a car: hop in any car close by and follow the yellow line.", 4000); } }
-      const [x, z, y] = here(), kind = T.car?.in ? where()?.kind || "ride" : "foot";
+      const [x, z, y] = here(), kind = T.car?.in ? where()?.kind || "ride" : "foot"; if (race.riv) rivalsAt(now, x, z);
       const to = race.state === "done" ? null : aim(x, z, now); markAt(to, x, z); boxesAt(x, z); badgeAt(); lineAt(); newsTick(now);
       if (race.state === "go" && !race.free) {
         // a box: within 2.6 m, if your hands are empty (the car, or the possum on its straight)
@@ -68200,6 +68227,8 @@ float anNoise(vec2 p) {
       // (over the next gate's line since the last look: look now, not up to 0.2 s on, or the arrow swings back at a gate you've just gone through)
       const g = race.state === "go" && race.pv != null ? TG[race.ti] : null, over = !!g && ((x - g.x) * Math.sin(g.h) + (z - g.z) * Math.cos(g.h) < 0) !== (race.pv < 0);
       if (!force && !over && now - hudT < 200) return pointAt(to, x, z); hudT = now;
+      // (going, and getting nowhere, for 3.5 s, however it's bouncing about: back on the course)
+      if (R.quick()) { const q = race.spot; if (!q || Math.hypot(x - q[0], z - q[1]) > 8 || !(F.stick.y > 0.3 || F.boost || F.keys.has("KeyW") || F.keys.has("ArrowUp"))) race.spot = [x, z, now]; else if (now - q[2] > 3500) { race.spot = null; R.rescue(); } }
       if (race.state === "go") { const t = TG[race.ti], dh = Math.hypot(t.x - x, t.z - z); let hit = false;
         // the plane parked for you went (someone else took it): another one there
         if (t.kind === "board" && race.free && !(T.car?.raceParkOk?.() ?? true) && now - (race.parkAt || 0) > 1000) { race.parkAt = now; parkPlane(); }
@@ -68218,12 +68247,17 @@ float anNoise(vec2 p) {
           const crossed = pv != null && (pv < 0) !== (v < 0), side = air ? Math.hypot(u, y - t.y) : Math.abs(u);
           hit = !race.free && (Math.abs(v) < 3 || crossed) && side < (air ? t.r + 3.5 : t.w || 8);
           if (hit && t.kind === "pend" && race.leaves < NEED) { hit = false; race.short = true; if (now - (race.missAt || 0) > 2500) { race.missAt = now; T.snd?.tone?.(196, 147, 0.4, 0.1, "sawtooth"); say("🍃", 1300, `${NEED - race.leaves} more gum leaves first`); tell(`You need ${NEED} gum leaves to fly: ${NEED - race.leaves} more. The arrow shows the nearest`, true); } }
-          // missed: across its line outside it. It doesn't count: turn back and go through it (said once, with a low buzz)
+          // missed, by up to 40 m (a ring, 60): 3 seconds on your time, and on you go. It was turn back and go through it, which could cost a minute or more at a time (Ash, 29 December 2026: "Improve the race, it's pretty clunky"). The line
+          // itself is a line: 20 m to a side of it's over it. And a gate you never got near is 5 seconds, once you're at one of the next two
+          const soft = t.kind === "gate" || t.kind === "ring" || (t.kind === "finish" && CAR);
+          if (soft && !hit && pv != null && pv < 0 && v >= 0 && !race.free && side < (air ? 60 : 40)) { hit = true; if (!(t.lap || t.kind === "finish") || side > 20) late(3, t.y != null ? `Missed ring ${ringNo(race.ti)}` : "Missed a gate"); }
+          if (soft && !hit && !air && !race.free && t.kind === "gate" && !t.lap) for (const j of [1, 2]) { const q = TG[race.ti + j]; if (!q || q.kind !== "gate" || q.lap) break; if (Math.hypot(q.x - x, q.z - z) < 12) { race.ti += j; late(5 * j, j > 1 ? "Skipped two gates" : "Skipped a gate"); hit = true; break; } }
           if (!hit && crossed && !race.short && dh < (air ? 150 : 40) && now - (race.missAt || 0) > 1500) { race.missAt = now; race.missed = race.ti; T.snd?.tone?.(196, 147, 0.4, 0.1, "sawtooth");
             const nm = t.kind === "finish" ? (CAR ? "the finish line" : "the finish ring") : t.lap ? "the line" : t.y != null ? `ring ${ringNo(race.ti)}` : "the gate"; say("✗", 1100, `Missed ${nm}: turn back`); tell(`Missed ${nm}: turn back and go through it`, true); } }
-        if (hit) { const i0 = race.ti; race.ti++; race.pv = null; race.missed = -1; race.short = false;
-          if (t.kind === "ring" || (t.kind === "finish" && CAR)) { T.car?.raceFx?.("turbo", 900); ding(); if (t.kind === "ring") say("✓", 700, `Ring ${ringNo(i0)} of ${NR}`); }
-          else if (t.kind === "gate") ding();
+        if (hit) { const i0 = race.ti, t = TG[i0]; race.ti++; race.pv = null; race.missed = -1; race.short = false;
+          const buzz = race.buzz; race.buzz = false;
+          if (t.kind === "ring" || (t.kind === "finish" && CAR)) { if (!buzz) { T.car?.raceFx?.("turbo", 900); ding(); } if (t.kind === "ring" && !buzz) say("✓", 700, `Ring ${ringNo(i0)} of ${NR}`); }
+          else if (t.kind === "gate" && !buzz) ding();
           // (over the line between laps: which lap it is now, and the last one called out)
           if (t.lap) { const last = t.lap === LAPS; say(last ? "🏁" : "🔁", 1400, last ? "Final lap!" : `Lap ${t.lap} of ${LAPS}`); if (last) fanfare(); tell(last ? "Final lap!" : `Lap ${t.lap} of ${LAPS}`, last); }
           if (race.ti >= NT) finish(now); else stage(t, now); }
@@ -68249,7 +68283,7 @@ float anNoise(vec2 p) {
           : off ? (race.leg === 2 ? "Back to the rings: follow the diamond" : race.leg === 1 ? "Missed a gate: back to the green line" : "Missed a checkpoint: back to the yellow line")
           : race.leg === 2 ? `${tm} · ring ${Math.max(1, Math.min(NR, ringNo(race.ti)))} of ${NR}` : race.leg === 1 ? (race.leaves < NEED ? `🍃 ${race.leaves} of ${NEED} leaves · ${tm}` : `🍃 Got them! Run for the plane · ${tm}`) : `${LAPS > 1 ? `Lap ${Math.min(LAPS, Math.floor(race.m / L) + 1)}/${LAPS} · ` : ""}${tm} · ${fmtD(TOT - race.m)} to go`; }
       else { cb.textContent = n > 1 ? `Finished ${ord(pl)} of ${n}` : "Finished!"; cs.textContent = `${fmtT(race.fin)} · tap × to close`; }
-      std.textContent = n > 1 ? rows.slice(0, 4).map((r, i) => `${i + 1} ${r.you ? "You" : r.name} ${r.fin ? "🏁" : LEG_ICON[r.leg || 0]}${!r.fin && r.leg === 1 ? ` ${Math.min(NEED, r.you ? race.leaves : r.leaves || 0)}🍃` : ""}`).join("  ·  ") : ""; std.hidden = n < 2;
+      std.textContent = n > 1 ? rows.slice(0, 4).map((r, i) => `${i + 1} ${r.you ? "You" : r.name} ${r.fin ? "🏁" : CAR ? "" : LEG_ICON[r.leg || 0]}${!r.fin && r.leg === 1 ? ` ${Math.min(NEED, r.you ? race.leaves : r.leaves || 0)}🍃` : ""}`).join("  ·  ") : ""; std.hidden = n < 2;
       // the arrow (pointAt), and under it how far
       const t = race.state === "go" ? aim(x, z, now) : TG[NT - 1]; pointAt(t, x, z);
       dir.hidden = race.state !== "go"; if (!dir.hidden) { const dy = t.y != null && kind === "plane" ? t.y - y : 0, dist = Math.hypot(t.x - x, t.z - z);  // (how far to the checkpoint)
@@ -80586,13 +80620,14 @@ float anNoise(vec2 p) {
     // your car about to be at x, z, h, going the way d: hits what's there. Returns true if one of them won't budge (against a wall), so it's a wall to
     // you too. What it did to you is left in knock: which way you're going now, and how far back you are from where you were about to be
     const knock = { on: false, d: 0, x: 0, z: 0 };
-    const shoveHit = (x, z, h, d) => { const [w, l] = bodyOf(car.own || (car.bus ? { bus: true } : null)), me = { x, z, h, w, l, bus: !!car.bus, vx: 0, vz: 0, spin: 0 }; let wall = false; knock.on = false; knock.x = knock.z = 0;
+    const shoveHit = (x, z, h, d) => { const [w, l] = bodyOf(car.own || (car.bus ? { bus: true } : null)), me = { x, z, h, w, l, bus: !!car.bus, vx: 0, vz: 0, spin: 0 }, racing = !!T.race?.quick?.(); let wall = false; knock.on = false;  // (in a race it's out of your way with barely a bump: a third of your speed went on every parked car you clipped, and there are some on every street of it. Ash, 29 December 2026: "Improve the race, it's pretty clunky")
+      knock.x = knock.z = 0;
       for (const near of carsNear(x, z)) { if (Math.abs((near.y ?? 0) - car.y) > 2.5) continue; if (near.gone) continue; const n = boxHit(me, near); if (!n) continue;
         const vx = me.vx = Math.sin(d) * car.v, vz = me.vz = Math.cos(d) * car.v; me.spin = 0; const o0 = (vx - near.vx) * n.x + (vz - near.vz) * n.z; if (o0 <= 0 && n.d < 0.05) continue;
         const o = shoveStart(near); if (!o) { if (o0 > 0 && !near.gone && (near.traffic || T.invStatic)) wall = true; continue; }
-        const close = crash(me, o, n, o0 > 1.5 ? SHOVE.me : 1, o0 > 1.5 ? SHOVE.out : 1); o.rest = 0;
+        const close = crash(me, o, n, o0 > 1.5 ? (racing ? 0.12 : SHOVE.me) : 1, o0 > 1.5 ? SHOVE.out : 1); o.rest = 0;
         if (close > 0) { const sp = Math.hypot(me.vx, me.vz), way = Math.sign(car.v) * (me.vx * vx + me.vz * vz < 0 ? -1 : 1) || 1; car.v = sp * way; if (sp > 0.3) { d = car.h + bsClamp(wrap(Math.atan2(me.vx * way, me.vz * way) - car.h), -0.7, 0.7); knock.on = true; knock.d = d; }
-          car.knocked = bsClamp((car.knocked || 0) + me.spin, -1.2, 1.2); if (close > 2) car.winded = Math.max(car.winded || 0, performance.now() + Math.min(700, close * 45));  // (turned by it, and its engine takes a moment to pull again)
+          car.knocked = bsClamp((car.knocked || 0) + me.spin * (racing ? 0.25 : 1), -1.2, 1.2); if (close > 2 && !racing) car.winded = Math.max(car.winded || 0, performance.now() + Math.min(700, close * 45));  // (turned by it, and its engine takes a moment to pull again)
           if (close > 1.5 && (o.thudAt || 0) < performance.now()) { o.thudAt = performance.now() + 250; snd.thud(Math.min(1.5, 0.35 + close / 16)); } }
         // (a real hit stops you where you touch; leaning on it moves it out of your way, unless there's something behind it)
         if (close > 1.5 && n.d < 1.6) { const bx = n.x * (n.d + 0.02), bz = n.z * (n.d + 0.02); me.x -= bx; me.z -= bz; knock.x -= bx; knock.z -= bz; continue; }
@@ -80887,7 +80922,7 @@ float anNoise(vec2 p) {
         // (how softly you come off a wall, a fence or another car: `give` is the share of your speed you bounce back with, and `wide` how much further round you can glance off than 45 degrees. A bit more of both in a game of
         // Escape Artist, which is when tagWall's there. Ash, 28 December 2026: "when playing escape, increase the bounce by around 10% so players get stuck less". A tenth more of the bounce alone (0.22) freed nobody; this
         // took cars still stuck 4 s after a hit, with the driver steering away, from about 15 in 100 to 5. A fence is a wall to all of this. README, "Escape Artist: softer walls")
-        const give = C.tagWall ? 0.3 : 0.2, wide = C.tagWall ? 1.1 : 1;
+        const give = C.tagWall || C.softWall ? 0.3 : 0.2, wide = C.tagWall || C.softWall ? 1.1 : 1;
         for (let n = Math.max(1, Math.ceil(Math.abs(v) * dt / 1.2)), i = 0, st = dt / n; i < n && !bump; i++) {  // in steps of a metre or so, so it cannot skip through a wall
           // (how fast it turns: Settings > Cars and planes > Car turning, and Golden car turning: Ash, 15 November 2026)
           // the golden car's 180 (Ash, 15 November 2026: "Add a 180 spin to the golden car that quickly jumps up and heads perfectly in
@@ -82586,14 +82621,14 @@ float anNoise(vec2 p) {
       if (stuck && !un.at) un.at = [car.x, car.z, now]; else if (un.at && (held || Math.hypot(car.x - un.at[0], car.z - un.at[1]) > 4 || now - un.at[2] > 6000)) un.at = null;
       if (un.at && stuck && now - un.at[2] > 1000) { recover(); return; }
       const show = !!un.at; if (unBtn.hidden === show) { unBtn.hidden = !show; if (show) { un.placed = now; unPlace(); } } };
-    const unTick = (now, thr, hit) => { if (C.tagOn) return tagUnTick(now, thr); if (thr > 0.4) un.f = now; else if (thr < -0.4) un.b = now;
+    const unTick = (now, thr, hit) => { C.softWall = !!T.race?.quick?.();  /* (a race's walls are Escape Artist's softer ones) */ if (C.tagOn || C.softWall) return tagUnTick(now, thr); if (thr > 0.4) un.f = now; else if (thr < -0.4) un.b = now;
       if (!un.trail.length || now - un.trail[un.trail.length - 1][0] > 100) { un.trail.push([now, car.x, car.z, Math.abs(thr) > 0.4 && !auto ? 1 : 0]); while (now - un.trail[0][0] > UN_WIN + 150) un.trail.shift(); }
       let path = 0, push = 0; for (let i = 1; i < un.trail.length; i++) { const a = un.trail[i - 1], b = un.trail[i]; path += Math.hypot(b[1] - a[1], b[2] - a[2]); push += b[3]; }
       const still = now - un.trail[0][0] > UN_WIN - 150 && push >= (un.trail.length - 1) * 0.85 && path < 2.5 && !car.boat && !car.trick && !car.flip;
       const show = un.at ? Math.hypot(car.x - un.at[0], car.z - un.at[1]) < 12 && now - un.at[2] < 20000 : still && !!T.roadsAll;
       if (show && !un.at) un.at = [car.x, car.z, now]; else if (!show) un.at = null;
       if (unBtn.hidden === show) { unBtn.hidden = !show; if (show) { un.placed = now; unPlace(); } } else if (show && now - un.placed > 500) { un.placed = now; unPlace(); } };
-    const recover = () => { if (C.canUnstickWalk()) { recoverWalk(); return; } if (veh !== "car" || !car || !T.roadsAll) return;
+    const recover = () => { if (T.race?.rescue?.()) return; if (C.canUnstickWalk()) { recoverWalk(); return; } if (veh !== "car" || !car || !T.roadsAll) return;
       if (toRoad(car.x, car.z, C.tagOn ? 8 : 1)) toast("Back on the road.", 2000); else toast("Couldn't find a clear bit of road near here.", 2500); };
     // the car you're in onto the road nearest cx, cz, in its lane: true if there was room (Unstick's, and a Go to jump's)
     const toRoad = (cx, cz, tries = 1) => { const roads = T.roadsAll; if (!roads) return false;

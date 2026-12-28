@@ -2887,6 +2887,19 @@ Ash: "Add a race around moorooka, all players are teleported into a starting pos
 - **Code:** `townRace` in `app.html` (`T.race`); `C.wait`, `C.out` and `C.grid` in `townCar`; `T.toStart` in the town's setup;
   `id` on `townRelay`; `myId`, `ids`, `nameOf` and `raceSend` on `townPeers`. Turn off with `OFF` key `race`.
 
+### The race, less clunky (29 December 2026)
+
+Ash: "Improve the race, it's pretty clunky". It was driven round by a script the way a person might, using the stick, looking ahead, a bit late and a bit wobbly, and this is what was wrong. An ordinary driver took 96 s in Inverloch. A clumsy one took 2 min 40 s to 4 min 30 s, up to 2 min 30 s of it going back for gates.
+
+- **A missed gate is 3 s, not a trip back** (`late`, in `townRace`), if you went over its line the right way within 40 m of it (a ring, 60 m). One you never got near is 5 s, once you're through one of the next two. The finish line counts up to 20 m to a side for nothing. The possum's house, the plane and the landing still have to be got to.
+- **Stuck** (`R.rescue`): back on the course, facing the right way and rolling, after about 2 s, or 3.5 s of bouncing about in one spot. It's Escape Artist's quick Unstick (`tagUnTick`), on in the car part.
+- **A parked car's a bump** (`shoveHit`, `racing`): clipping one took a third of your speed, and there's one every few streets sticking out into the lane.
+- **Bots, on your own** (`race-rivals.mjs`; Inverloch and Logan, which are cars only). None in Moorooka: they don't climb or fly. 0 to 5, three to start with, remembered (`an3d-race-bots`). Only with nobody else in town, as they're worked out on your phone and nobody else would see them. They brake for bends, go round parked cars, traffic and each other, ease off by up to 36% if they're
+  well ahead of you and hurry by up to 14% if they're behind. They drive through you, not into you. Against someone going at 15, 20, 25, 28 and 31 m/s (171 to 83 s a lap) the first of them is home 38 s ahead, 10 s ahead, 3 s ahead, level and 5 s behind. Now and then one uses a magpie, a storm cloud or a joke on whoever's in front.
+- **Smaller things:** on your own no birds or storm clouds with nobody to send them at; no "who?" menu when there's only one it could be; the results wait for the banner, which was over them; Race again goes straight back to the grid; 4.5 s on the grid on your own, not 6; Go! is smaller and out of the way; no Drive for me or Turn left and right buttons in a race.
+
+After: the ordinary driver 93.5 s, second by 0.4 s, and the clumsy one 1 min 51 s to 2 min 11 s, 6 to 9 s of it penalties.
+
 ## Evans Road and Fairfield Road: the painted middle (22 November 2026)
 
 Ash: "polish up other streets but avoid using much memory or adding load time. Low res". The map has both roads as two carriageways,
