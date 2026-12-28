@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { installEscapeArtist, RULES, rollGap, settled, speeds, story, wing } from "../town3d/escape-artist.mjs";
+import { installEscapeArtist, RULES, settled, speeds, story, wing } from "../town3d/escape-artist.mjs";
 
 class El { constructor(tag) { const has = new Set(); Object.assign(this, { tag, kids: [], style: {}, dataset: {}, hidden: false, className: "", at: {} }); this.classList = { toggle(c, on = !has.has(c)) { on ? has.add(c) : has.delete(c); }, add: c => has.add(c), remove: (...L) => L.forEach(c => has.delete(c)), contains: c => has.has(c) }; }
   get textContent() { return this.kids.map(k => typeof k === "string" ? k : k.textContent).join(""); } set textContent(t) { this.kids = [String(t)]; } get children() { return this.kids.filter(k => k instanceof El); } get firstChild() { return this.kids[0] ??= new El("svg"); }
@@ -41,8 +41,4 @@ test("asked in late and said no: whoever started the game's told, and nobody els
 // ---- the plane (Ash, the same night: "Slow the plane of the escape artist but give it dodge")
 test("the escape artist's plane is 15% slower than one of the police's, and never too slow to take off", () => { assert.equal(wing("plane~rg", 1), 0.85); assert.equal(wing("goldplane", 1), 0.85); for (const k of ["heli~g", "car~o", "walk", "", undefined]) assert.equal(wing(k, 1), 1); const chain = [{ id: "a", t: 0 }], rows = [{ id: "a", pts: 60 }, { id: "b", pts: 0 }], v = speeds("a", chain, 590, rows).top; assert.ok(v < 0.6); const top = 223 * wing("plane~rg", v); assert.ok(top > 94 * 1.15, `${top} km/h, and it leaves the ground at 94`); assert.ok(wing("plane~rg", 0.4) <= 0.4, "a handicap on top of that isn't undone"); });
 
-test("a dodge is back in 10 seconds in the final minute, and in 20 before it, on every phone", () => { assert.equal(rollGap(100), 20); assert.equal(rollGap(539), 20); assert.equal(rollGap(540), 10); const at = L => story([], "a", L.map(t => ({ k: "roll", id: "a", t }))).rolls.map(r => r.t); assert.deepEqual(at([100, 111, 121]), [100, 121]); assert.deepEqual(at([535, 546, 552, 557, 568]), [535, 546, 557, 568]); });
-
-test("and it's in what it takes to have won early: with six dodges still to be had in the final minute and not three, it isn't called too soon", () => {
-  // (b and c pass it back and forth too quickly for a point, and a's 22 ahead. From 9:00, b keeping it to the end is 12 points, a gloat's 5, and six dodges make it 23)
-  const chain = Array.from({ length: 136 }, (_, i) => ({ id: i % 2 ? "c" : "b", t: i * 4 })), rolls = Array.from({ length: 22 }, (_, i) => ({ id: "a", t: 530 + i / 10, hit: true })), w = settled(["a", "b", "c"], chain, RULES.secs, { rolls, gloats: [] }); assert.equal(w.id, "a"); assert.ok(w.t > 550, `called at ${w.t}`); });
+test("a dodge is back in 20 seconds, right to the end, on every phone", () => { const at = L => story([], "a", L.map(t => ({ k: "roll", id: "a", t }))).rolls.map(r => r.t); assert.deepEqual(at([100, 111, 121]), [100, 121]); assert.deepEqual(at([535, 546, 556, 568]), [535, 556]); });
