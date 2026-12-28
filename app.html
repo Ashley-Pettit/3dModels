@@ -27269,6 +27269,8 @@ const handle = async (m, post) => {
       b.append(im, nm); b.onclick = () => { if (radio) now = s; draw(); pick(s); }; box.append(b); }
     draw(); return box; };
   const INV_NEW = [
+    ["The vacant land's fence stops you", "16 The Esplanade, across from The Inlet: the black pickets out the front and the mesh round the back were only drawn, and you drove or walked straight through them", -40, -190, -0.11, -0.08],
+    ["Escape Artist: softer walls", "In a game, cars come off walls, fences and other cars a bit more: you bounce back with 30% of your speed, not 20%, and glance off at up to 50 degrees, not 45, so you're stuck less. Out of a game it's as it was. Try the fences here", -221.2, -649.4, -0.13, -0.05],
     ["The boating signs at the jetty stand clear", "From Rod's photos: dark tea-tree behind them and along the top of the rocks, five metres high, with dry grass in front. A made-up tree hung its branch across Boating Safety Information, and the bush was plain green lumps. They're a metre further from the kerb now, and the tall white DANGER sign is there too.", 334.7, -170.7, -1.0, -0.02],
     ["L.A. Auto's sign, with its wattle behind it", "The big wattle's leaves come nearly to the ground, over dry grass and litter, as in Rod's photo. It was seven green balls, and they covered the end of the sign.", -1120.9, -599.9, 0.36, 0.05],
     ["The police sign isn't behind a tree", "A big made-up one stood between the sign and the flagpoles, where Rod's photos have a thin gum. A dark conifer went from beside the builders' containers at Thompson Reserve, too.", -237, -634.2, 0.3, 0.03],
@@ -60770,6 +60772,8 @@ const handle = async (m, post) => {
       for (let i = 0; i + 1 < E.mesh.length; i++) { const q = line(E.mesh[i], E.mesh[i + 1]);
         q.put(plain, box(q.L, 1.5, .02), 0x6f7377, q.L / 2, .8, 0); q.put(plain, box(q.L, .04, .05), 0x8c9094, q.L / 2, 1.56, 0);
         for (let t = 0; t <= q.L; t += 3) q.put(plain, box(.05, 1.65, .05), 0x8c9094, t, .82, 0); }
+      // (and they stop you, as every other fence does: until 28 December 2026 you drove straight through the lot)
+      for (const [a, b] of [E.front, ...E.mesh.slice(1).map((p, i) => [E.mesh[i], p])]) { const q = line(a, b); grid.polygon([q.at(0, -.05), q.at(q.L, -.05), q.at(q.L, .05), q.at(0, .05)]); }
       // long dry grass, in tussocks over the block
       const poly = [E.front[0], E.front[1], E.mesh[2], E.mesh[1]], inside = (x, z) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j];
         if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
@@ -80543,6 +80547,10 @@ float anNoise(vec2 p) {
           const turn = st * trafficTravel(car.x, car.z, car.h + st);
           if (civicStep(car.x, car.z, car.h + turn)) car.h = wrap(car.h + turn); else car.face = null;
           car.dir = car.h; car.steer = 0; if (Math.abs(d) < 0.03) car.face = null; } }
+        // (how softly you come off a wall, a fence or another car: `give` is the share of your speed you bounce back with, and `wide` how much further round you can glance off than 45 degrees. A bit more of both in a game of
+        // Escape Artist, which is when tagWall's there. Ash, 28 December 2026: "when playing escape, increase the bounce by around 10% so players get stuck less". A tenth more of the bounce alone (0.22) freed nobody; this
+        // took cars still stuck 4 s after a hit, with the driver steering away, from about 15 in 100 to 5. A fence is a wall to all of this. README, "Escape Artist: softer walls")
+        const give = C.tagWall ? 0.3 : 0.2, wide = C.tagWall ? 1.1 : 1;
         for (let n = Math.max(1, Math.ceil(Math.abs(v) * dt / 1.2)), i = 0, st = dt / n; i < n && !bump; i++) {  // in steps of a metre or so, so it cannot skip through a wall
           // (how fast it turns: Settings > Cars and planes > Car turning, and Golden car turning: Ash, 15 November 2026)
           // the golden car's 180 (Ash, 15 November 2026: "Add a 180 spin to the golden car that quickly jumps up and heads perfectly in
@@ -80559,9 +80567,9 @@ float anNoise(vec2 p) {
           let d = car.dir + wrap(h - car.dir) * Math.min(1, st * (slide ? 1.5 : 10));  // the way it travels comes round to the way it points: slowly while it slides
           let x = car.x + Math.sin(d) * car.v * st, z = car.z + Math.cos(d) * car.v * st;
           // (flying, with the golden possum on: over anything lower than it, and stopped by anything higher, not the road's walls and cars)
-          if (car.lift > 0.5) { if (inside(x, z) && liftClear(x, z, car.lift)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; } bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
+          if (car.lift > 0.5) { if (inside(x, z) && liftClear(x, z, car.lift)) { car.x = x; car.z = z; car.h = h; car.dir = d; continue; } bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * give : 0; car.dir = car.h; break; }
           // (a car in the way is pushed, before anything is worked out about what stops you: shoveHit, above)
-          if (!auto && !car.boat) { if (shoveHit(x, z, h, d)) { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; } if (knock.on) { d = knock.d; x += knock.x; z += knock.z; } }
+          if (!auto && !car.boat) { if (shoveHit(x, z, h, d)) { bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * give : 0; car.dir = car.h; break; } if (knock.on) { d = knock.d; x += knock.x; z += knock.z; } }
           const t = trafficTravel(x, z, h, trafficFace);
           if (manualContact) {
             const staticClear = civicStep(x,z,h,staticFace);
@@ -80604,7 +80612,7 @@ float anNoise(vec2 p) {
           // (Ash, 29 November 2026: "Look into collision, I keep getting stuck in places, I struggle to get around objects";
           // then "The new bouncing off walls is nice but can you dial it down a fair bit": was up to 60 degrees, nose 0.35, speed kept up to 97% a step.)
           const L = Math.hypot(x - car.x, z - car.z); let went = false;
-          if (L > 1e-4 && !car.flip) for (const a of [0.26, -0.26, 0.52, -0.52, 0.79, -0.79]) {
+          if (L > 1e-4 && !car.flip) for (const q of [0.26, -0.26, 0.52, -0.52, 0.79, -0.79]) { const a = q * wide;
             const dd = d + (car.v >= 0 ? a : -a), k = Math.cos(a), x2 = car.x + Math.sin(dd) * car.v * st * k, z2 = car.z + Math.cos(dd) * car.v * st * k;
             const h2 = car.h + wrap(dd - d) * 0.1 + wrap(h - car.h);  // (just a touch of nosing round)
             if (trafficTravel(x2, z2, h2) < 1) continue;
@@ -80612,9 +80620,9 @@ float anNoise(vec2 p) {
             car.x = x2; car.z = z2; car.h = hh; car.dir = dd; car.v *= 0.95 * k + 0.04; if (Math.abs(a) > 0.4) bump = Math.max(bump, Math.abs(car.v) * 0.3); went = true; break; }
           if (went) continue;
           // Too steep to glance off: against another car, up to where they touch; then, as off a wall, a soft bounce back (a fifth of
-          // the speed, the other way), not a dead stop
+          // the speed, the other way: `give`), not a dead stop
           if (t < 1) { const cx = car.x + (x - car.x) * t, cz = car.z + (z - car.z) * t, ch = car.h + wrap(h - car.h) * t; if (free(cx, cz, ch)) { car.x = cx; car.z = cz; car.h = ch; } }
-          bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * 0.2 : 0; car.dir = car.h; break; }
+          bump = Math.abs(car.v); car.v = bump > 2 ? -car.v * give : 0; car.dir = car.h; break; }
         if (bump > 1.5) snd.thud(Math.min(1.6, 0.4 + bump / 14));
         const now = performance.now();
         // (Escape Artist: a small fence or the like you've gone through, T.invStatic.ease. A crunch and some bits flying, once for each)
