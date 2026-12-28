@@ -9390,3 +9390,78 @@ heading in Layers.
 - Inverloch Prime's tour of the buttons (`steps` in `inverloch-prime-menu.mjs`) says For sale where it said Pipes.
 
 Test: `tools/test-inverloch-for-sale-button.mjs`.
+
+## Inverloch: the Soundshell, and the lawn at The Glade, from Rod's photos (28 December 2026)
+
+The fourth lot of going back through Rod's photos: his walk through The Glade on 14 December and the photos behind the shell on the 26th.
+
+**The Soundshell** (`inverloch-soundshell.mjs`, `soundshell` on Rod's list) takes the place of the one in The Glade's handoff, a closed half barrel with a hole in its top. From straight in front they look alike. From the
+side the real one's a sheet of iron like a sail, open down both sides.
+
+- **How it was measured.** Eight photos solved together: where Rod was and which way he faced in each, and the iron as one leaning cylinder cut by two planes (`IRON`). The outlines come within three or four pixels in 1,600 in
+  all eight. Its size hangs on where the state's aerial has the four feet. `at(u, v)` is across the stage and towards the lawn; heights go over the stage's top.
+- **His phone's photos marked 13 mm are about 23 mm.** Their real focal length is about 1,110 px for a photo 1,600 wide. Work anything out from the 13 and it's wrong by nearly half.
+- **What came out with it:** the old shell and its apron in `glade-soundshell.mjs` and its mesh (125 kB; the stone shelter, the stairs and the paths stay), the picnic shelter that stood in for it while it loaded
+  (`app.html`), and the older green mat in `inverloch-rainbow-park.mjs`. The model's own grey roof is cleared by the shell's own `clearings` now.
+
+**The lawn** (`inverloch-glade-lawn.mjs`, `gladeLawn`): the sawn-off trunk with one live limb, the trees with four posts round them, the caged one, the staked ones, the two brown tables on their pads, the drain, the leaning
+tree over the stone shelter, the big gums along the top, and at the west end the old white gum by the timber stairs with the trees behind it.
+
+- **Where they stand** is off two or more photos, with the shell, the stone shelter, the board and the stairs to fix where he was: about half a metre on the lawn, two along the top and at the west end.
+- **The timber stairs stay as they are** (`invGladeStairs` in `app.html`). In life they're 10 m long with a landing half way, down a 1.7 m drop. The town's hill drops 3 m there, over 17 m.
+- **Leaves** are The Ripple's and the bush's own cut-outs (`inverloch-scrub.mjs`), in darker greens. If you move something and the test says two share a spot, try the next `seed`.
+- **A golden plane can turn up on this lawn.** Its spot moved 12 m, off the lone tree on the slope: `roam` in `app.html` and `FIXTURES` in `glade-market.mjs` have to agree. All 65 market stalls still go up.
+- **A clearing on Rod's list has to be a ring** (`{ latLon: [...] }`). The model takes round ones (`{ lat, lon, r }`) elsewhere, but one of those in here stops the whole town opening, with nothing in the console.
+
+About 17,700 triangles, 13,200 on a phone; 7,700 went with the old shell. Tests: `tools/test-inverloch-soundshell.mjs` and `tools/test-inverloch-glade-lawn.mjs`.
+
+**Guesses:** the panel over the stage where no photo sees it, the far side of the ramp's landing, which way each limb goes, and the trees at the west end that only the aerial shows. **Left out:** the badge on the back wall
+(a plain one hangs there), what the notices say, and the paint on the back of the room.
+
+## Inverloch: the townhouses across The Esplanade from The Glade (28 December 2026)
+
+Two of Rod's photos from The Glade's lawn have them along the skyline. The town had one navy box, off a single outline on the map that goes right round the pool (building 230).
+
+- **`inverloch-esplanade-units.mjs`** (`espUnits` on Rod's list): four along the street with garages between them, five more behind that step up the hill, the unit in the corner, the pool, the court and the carport. Each
+  row has its own frame, `P(u, n)`: along it from the west end, and out from the back wall.
+- **The plan is off the state's aerial**, about 30 cm out. Its lamp posts stand upright on it, so nothing leans there. Heights are off the photos, with a small tree on the lawn to say where the horizon is: every eave and
+  ridge along the front comes out at one level.
+- **The brick end walls** go up past the roof, over the ridge and step down beside the balcony (`OUT`). That's what you notice about them from the lawn.
+- **The pool's level**: dug into the bank at its top corner, walled at the bottom one.
+- **The footpath and the drive** are off the aerial too: 2.1 m of concrete hard up against the fence, and a drive about 7 m wide, where the map's lane was one car wide. The map's lane and the kerb across the drive's
+  mouth come out (`clearings`, `T.kerbs.leave`).
+
+About 5,000 triangles. Test: `tools/test-inverloch-esplanade-units.mjs`.
+
+**Guesses:** everything behind the front row but where it stands and the shape of its roofs, what's under the balconies, and the garage doors.
+
+## Inverloch: the roundabout on Ullathornes Road and Headland Way, from Rod's photos (28 December 2026)
+
+Rod took eight photos there on 28 December ("Update the model using the attached photos"). The town had a ring of garden half as big again as the real one, a grey wedge in each street, and nine made-up houses across the road where it's bush.
+`inverloch-ullathornes.mjs` (`ullathornes`, on his list) has what's there, and `tools/inverloch/ullathornes.py` puts the streets, the trees and the ground under it right.
+
+- **Where things are.** The islands, the lines and the kerbs are off the state's aerial photo, to about a quarter of a metre. The bollards, lights and signs are where the lines of sight from two photos or more cross. The town was then
+  held up beside all eight photos from where he stood.
+- **The ring** is brick with a rolled kerb, a garden of strappy grasses gone to seed, two boards of white arrows and Headland Way's name on a pole. It's 1.2 m north of the map's and 2 m smaller across. You can walk up onto it and the
+  islands, as you can there.
+- **The islands** are concrete with a rolled kerb, dark and old on Ullathornes Road and paler on Headland Way: two on the south side with a gap between them to walk through, one on the north, one on the west, and three long ones down the middle of
+  Headland Way.
+- **Cars keep to a lane each side.** The map has one line for each street right up to the ring, so a car would have gone over the islands. Each way in is two one-way lanes now, as the other big roundabouts have, and Headland Way is two all the way
+  to Oceanic Drive. The asphalt between the lanes is laid here, in the streets' own colour (`GAPS`).
+- **The paint is laid here too,** so the town's painter leaves this ring alone (`OWN` and `SHORT` in `tools/inverloch/road-lines.mjs`), and the page draws no islands or signs of its own on it (`ownIslands`, asked with the middle of a ring:
+  any place on the list can have one).
+- **Across the road:** the front of the bush, 18 timber bollards, the lights, two she-oaks by the start of the track to Ayr Creek, the timber fence on the corner, and the gravel drive with number 44's letterbox. Behind that the bush is the town's own
+  low-poly trees, 64 of them. The brick house behind the hedge stays, one storey under a pale roof, as the aerial has it. The nine made-up houses are still in the list, so nothing after them changes, and the module leaves them out.
+- **It's a kilometre and a half from the shops,** and everything on the list is drawn in one go, wherever it is. So a place far out goes in a second set, which isn't drawn unless you're looking that way: name it in `OUT` in
+  `inverloch-rods-list.mjs`, with every picture it borrows from another place. This one is 18,600 triangles there (11,000 on a phone), and adds nothing to what's drawn in the middle of town.
+- **The kerbs** (`tools/inverloch/kerbs.py`): Ullathornes Road has none on its bush side north of the ring (`NOT_HERE`), and the south-west corner is rounder (`WIDER`). A small island's edge is gone round twice now, because where its outline
+  happened to start could leave a piece too short to keep: an island by the hotel lost its kerb that way, and one near (-70, -306) has 5 m more of it.
+- **Three drives** built from garages on Headland Way ran past the kerbs as they are now, and stop at them (`DRIVES`); the lines people walk along stop at them as well (`WALKS`).
+- To do it all again from the map: `python3 tools/inverloch/ullathornes.py --write`, `node tools/inverloch/road-lines.mjs`, `python3 tools/inverloch/kerbs.py`, then `ullathornes.py --ground --write` and
+  `tools/ground/inverloch/under_streets.py --write`. Running it twice changes nothing.
+- No listener, timer or fetch, and it's all built behind the loading screen. Tests: `tools/test-inverloch-ullathornes.mjs`.
+
+**Guesses.** Which bush stands where and how high each is, what's behind the front of it, the grasses in the garden one by one, and the fence and bushes on the corner past the timber fence.
+**Left out:** the phone number on the light pole, small print on the signs and lids, and everybody's cars.
+**Not done yet:** the curved island at the Oceanic Drive end of Headland Way, which is only on the aerial (the street there is still one line, so cars would go over it). The made-up houses along the street north of the bush, where the aerial has
+more bush.

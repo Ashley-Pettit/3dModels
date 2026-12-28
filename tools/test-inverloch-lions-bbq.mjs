@@ -28,7 +28,7 @@ test("market day's stalls keep off its roof, and the plaque by the lawn, the pat
   const roads = town.roads.map(r => ({ half: r[3] / 20, line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })); for (const [x, z] of B.YOUNG) for (const r of roads) assert.ok(toLine(r.line, x, z) > r.half + .4, `the tree at ${x}, ${z}`); });
 
 test("there's one of it: the page's and the Glade's own are gone, and nothing here's anybody's badge, number or address", () => {
-  assert.doesNotMatch(app, /invEsplanadeHeritage/); assert.deepEqual(Object.keys(JSON.parse(text("town3d/glade-soundshell-mesh.json"))), ["shell", "stone"]); assert.doesNotMatch(text("town3d/glade-soundshell.mjs"), /kit\.timber/);
+  assert.doesNotMatch(app, /invEsplanadeHeritage/); assert.deepEqual(Object.keys(JSON.parse(text("town3d/glade-soundshell-mesh.json"))), ["stone"]); assert.doesNotMatch(text("town3d/glade-soundshell.mjs"), /kit\.timber/);
   const says = [...SRC.matchAll(/text\((["'`])(.*?)\1/g)].map(q => q[2]).join(" "); assert.match(says, /LIONS/); assert.doesNotMatch(says, /\d{4}|www|\.com|@|\$/);
   const [x, z, yaw] = app.slice(app.indexOf("const INV_NEW = [")).match(/\["The Lions' barbecue shelter.*?", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]/).slice(1).map(num), d = [-Math.sin(yaw), -Math.cos(yaw)];
   assert.ok(along([[x, z], [x + d[0] * 26, z + d[1] * 26]], .1).some(p => inside(B.SLAB, ...p)), "New to check looks at it"); for (const { room } of BOTH) assert.ok(room(x, z) > 1); });

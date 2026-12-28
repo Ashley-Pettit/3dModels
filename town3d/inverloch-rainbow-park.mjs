@@ -21,8 +21,7 @@ export const PINES = [[-112.2, -174.9, 13, 4.6], [-109.4, -170.6, 11, 5.4], [-11
 export const STOPS = [{ mid: [-38.4, -180.7], u: [.999, -.037], long: 3.1, deep: 2.1 }, { mid: [-213.4, -65.8], u: [.745, -.667], long: 2.7, deep: 2.6 }];
 export const stop = (i, p, q) => { const { mid, u } = STOPS[i]; return [mid[0] + u[0] * p - u[1] * q, mid[1] + u[1] * p + u[0] * q]; };
 const ring = (i, l = STOPS[i].long, d = STOPS[i].deep) => [stop(i, -l, -d), stop(i, l, -d), stop(i, l, d), stop(i, -l, d)];
-// ---- in the Glade: the green turf in front of the Soundshell's stage (its inner edge follows the stage's, from glade-soundshell.mjs), and the sign, posts and bins where the steps start
-export const TURF = [[24.62, -182.97], [23.96, -183.59], [22.38, -183.91], [20.13, -183.86], [17.55, -183.47], [15.03, -182.77], [12.96, -181.9], [11.65, -180.96], [11.3, -180.12], [9.54, -185.39], [24.07, -188.5]];
+// ---- in the Glade: the sign, posts and bins where the steps start. (The green mat in front of the stage is the Soundshell's own now: inverloch-soundshell.mjs)
 export const STEPS = { sign: [[17, -221.1], [15.75, -221]], posts: [[11.55, -220.9], [14.25, -220.9]], bins: [7.4, -221], caution: [-69.6, -196.9] };
 
 export const gone = () => false;
@@ -95,8 +94,8 @@ export function build(K) {
   for (let i = 0; i < (small ? 8 : 14); i++) { const t = i / (small ? 7 : 13), x = -95.4 + Math.sin(i * 2.3) * 1.3 + t * 1.6, z = -181.5 + t * 13.5, g = ground(x, z), h = 1.2 + (i * .618 % 1) * 1.1; K.leaves(x + 4.4, g + h * .7, z + 1.8, 1.7, h, [0x4c5e37, 0x596b41, 0x415231][i % 3], { rough: .22, sprays: small ? 0 : 3 }); }
   for (const [x, z, r] of [[-101.6, -176.4, .55], [-101.2, -174.9, .42], [-101.4, -170.2, .3]]) { const g = ground(x, z); K.lump(x, g + r * .4, z, r * 1.2, r * .8, r, 0xb4b5b1); K.post(x, z, r); }
 
-  // ==== the Glade: the turf, and the top of the steps
-  K.lay(0x35784c, TURF); { const [a, b] = STEPS.sign, g = Math.max(ground(...a), ground(...b)), F = K.on(a, b, g), R = K.on(b, a, g); for (const p of [a, b]) { K.box(p, F.u, .07, 2.35, .07, ground(...p) - .15, 0x7d868a); K.post(...p, .07); } F.box(.04, F.L - .04, -.02, .02, .75, 2.12, 0xc3c7c5); F.pic("glade", .05, F.L - .05, .76, 2.11, .035); R.flat(0xb9bebd, .05, F.L - .05, .76, 2.11, .035); }
+  // ==== the Glade: the top of the steps
+  { const [a, b] = STEPS.sign, g = Math.max(ground(...a), ground(...b)), F = K.on(a, b, g), R = K.on(b, a, g); for (const p of [a, b]) { K.box(p, F.u, .07, 2.35, .07, ground(...p) - .15, 0x7d868a); K.post(...p, .07); } F.box(.04, F.L - .04, -.02, .02, .75, 2.12, 0xc3c7c5); F.pic("glade", .05, F.L - .05, .76, 2.11, .035); R.flat(0xb9bebd, .05, F.L - .05, .76, 2.11, .035); }
   for (const p of STEPS.posts) { K.box(p, [1, 0], .19, 1.1, .19, ground(...p) - .15, 0x8b8374); K.post(...p, .12); } { const [x, z] = STEPS.bins; slab(x, z, 0, .95, .5); K.wheelie(x - .42, z, Math.PI, 0xb23a35, 0x2b4034); K.wheelie(x + .42, z, Math.PI, 0xd9b429, 0x2b4034); K.pole(x, z, ground(x, z) - .1, ground(x, z) + 1.15, .035, STEEL); K.post(x, z, .7); }
   { const [x, z] = STEPS.caution, g = ground(x, z), u = [.52, -.855], F = K.on([x - u[0] * .31, z - u[1] * .31], [x + u[0] * .31, z + u[1] * .31], g), R = K.on([x + u[0] * .31, z + u[1] * .31], [x - u[0] * .31, z - u[1] * .31], g); K.pole(x, z, g - .2, g + 2.35, .03, STEEL); for (const Q of [F, R]) Q.pic("slip", 0, .62, 1.72, 2.34, .045); K.post(x, z, .07); }
 

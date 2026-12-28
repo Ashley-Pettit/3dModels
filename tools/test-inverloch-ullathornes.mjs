@@ -12,6 +12,7 @@ const text = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), app
 const lend = ["ripple", "gladeBush", "surfside"], BOTH = [false, true].map(small => ({ small, ...place(["ullathornes"], { small, lend }) }));
 const roads = town.roads.map(r => ({ kind: r[0], flags: r[2], half: r[3] / 20, name: town.names[r[4]], line: Array.from({ length: r[5].length / 2 }, (_, i) => [r[5][i * 2] / 10, r[5][i * 2 + 1] / 10]) })), near = roads.filter(r => r.kind <= 5 && r.line.some(([x, z]) => Math.hypot(x + 1900, z + 575) < 75));
 const rows = (k, n) => { const b = Buffer.from(town[k], "base64"); return Array.from({ length: b.length / 2 / n }, (_, i) => Array.from({ length: n }, (_, j) => b.readInt16LE((i * n + j) * 2))); };
+const kerbs = JSON.parse(text("town3d/inverloch-kerbs-plan.json")).runs.map(r => { let x = 0, z = 0; return Array.from({ length: r.p.length / 2 }, (_, i) => [(x += r.p[i * 2]) / 100, (z += r.p[i * 2 + 1]) / 100]); }).filter(k => k.some(([x, z]) => Math.hypot(x - U.MID[0], z - U.MID[1]) < 40));
 const onStreet = (x, z, more = 0) => near.some(r => toLine(r.line, x, z) < r.half + more);
 // (the model lays each lane into a roundabout 4.5 m wide at most, and opens it out to its street's width at the far end: tools/inverloch/asphalt.py)
 const onLane = (x, z, more = 0) => near.some(r => toLine(r.line, x, z) < (r.flags === 4 ? Math.min(r.half, 2.25) : r.half) + more);
@@ -54,7 +55,7 @@ test("everything beside the road is off it, and off the footpaths", () => {
 });
 
 test("the paint's on the road, and the town's own painter leaves it to this", () => {
-  for (const [pts] of U.PAINT) for (const p of along(pts, .3)) assert.ok(onStreet(...p) || U.GAPS.some(([, R]) => inside(R, ...p)), `paint off the road at ${say(p)}`); for (const { at } of U.BARS) for (const p of at) assert.ok(onStreet(...p, 1.4), say(p)); assert.deepEqual(U.BARS.map(b => b.at.length), [6, 6, 5]);
+  for (const [pts] of U.PAINT) for (const p of along(pts, .3)) assert.ok(onStreet(...p) || U.GAPS.some(([, R]) => inside(R, ...p)), `paint off the road at ${say(p)}`); for (const { way: [a, b], at } of U.BARS) for (const [x, z] of at) for (const [u, v] of [[.31, .21], [.31, -.21], [-.31, .21], [-.31, -.21]]) { const p = [x + a * u - b * v, z + b * u + a * v]; assert.ok(kerbs.every(k => toLine(k, ...p) > .3), `a bar's on the kerb at ${say(p)}`); assert.ok(onStreet(...p, 1.4), say(p)); } assert.deepEqual(U.BARS.map(b => b.at.length), [5, 5, 5]);
   const P = plan(town.roads, town.names); for (const k of ["bars", "lines", "edges", "dashes"]) for (const [x, z, u, v] of P[k]) for (const p of [[x, z], [u, v]]) assert.ok(Math.hypot(p[0] - U.MID[0], p[1] - U.MID[1]) > 26 || p[0] > -1866 && k === "edges", `${k} of the painter's at ${say(p)}`);
 });
 
