@@ -9585,6 +9585,20 @@ About 2,300 triangles, 1,600 on a phone, and six cars. Test: `tools/test-inverlo
 
 **Guesses:** which tree stands where, how high each is but the gum, and where the cable goes at its far end. **Left out:** the 40 signs, and the fence and houses across the road, which are the town's own.
 
+## Inverloch: the motel's back wing (28 December 2026)
+
+The Motel on A'Beckett (`MOTEL` in `town3d/inverloch-abeckett-top.mjs`) stopped with a hipped end two thirds of the way down its lot, and the rest was lawn. Rod's photos 1, 2 and 4 of its back, taken over the fence on Bolding Place, show it goes
+round the corner, and so does the aerial.
+
+- **The wing** (`MOTEL.back`) goes across the end of the drive, 18.8 m by 7.1, in cream blocks. The rooms down the drive run straight into it, on the last one's floor, under one tiled roof with blue gutters.
+- **On the drive:** two more doors and windows under a verandah that joins the other one, a narrow bed with a low palm in it, and the blue gate and railing across to the fence. The drive stops at the bed (it ran on 6 m past it).
+- **Behind it:** a window and a small one to each room, hot water boxes, air conditioners, paths, and the gas cylinders down the west side.
+- **The ceilings of the verandahs** were dark green, the light off the grass. They have the green taken back out of them, down the drive as well.
+- **Where it is:** the aerial's roof, less 30 cm for every metre it's off the ground (the picture leans that much to the north), and it fits between the fences as `inverloch-warrawee.mjs` has them.
+- **Guesses:** the two rooms on the verandah side, and how many windows there are along the middle of the back, as the fence and the angle hide them.
+
+Tests: the last two in `tools/test-inverloch-abeckett-top.mjs`.
+
 ## Inverloch: across the road from Mitre 10 (28 December 2026)
 
 `town3d/inverloch-mitre-verge.mjs`, from photos 6 to 9 of the 35 Rod took round Mitre 10 on 26 December 2026. The grass there had one made-up tree on it, and the highway's far side had a row of round ones.
