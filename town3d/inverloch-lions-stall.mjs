@@ -24,7 +24,7 @@ export const CREW = [
   { a: -2.35, b: 3.7, face: [.55, .85], tall: 1.76, skin: 0, cap: true, tint: WHITE, legs: 0x3f5f8c, arms: "down", move: "wave" },
   { a: -3.15, b: 3.95, face: [.95, .3], tall: 1.64, skin: 1, hair: "bob", tint: WHITE, legs: 0x7f9dbd, long: true, arms: "hold" },
   { a: 2.35, b: 3.35, face: [-.45, .9], tall: 1.7, skin: 2, cap: true, tint: SILVER, legs: 0x5c5a62, shorts: true, arms: "hold", holds: "roll" },
-  { a: 2.2, b: -1.9, face: [.2, 1], tall: 1.73, skin: 3, cap: true, tint: GREY, legs: 0x8a7f68, vest: true, arms: "down" } ];
+  { a: 2.2, b: -1.9, face: [.2, 1], tall: 1.73, skin: 3, cap: true, tint: GREY, legs: 0x8a7f68, arms: "down" } ];  // (he had the hi-vis vest. It's Ian's: Ash, 28 December 2026, "Ian should have the high vis vest, not the other guy". inverloch-ian.mjs)
 export const SOLID = [[.25, -.6, 1.98, 2.76], [.2, -2.6, .5, 1.1], [-1.28, 2.9, .64, 1.02], [.28, 2.7, 2.38, .78], ...LEGS.map(([a, b]) => [a, b, .08, .08]), ...BINS.map(([a, b]) => [a, b, .58, .66]), ...CREW.map(p => [p.a, p.b, .34, .34])];
 
 // ---- the signs, all drawn here
@@ -55,7 +55,7 @@ const person = (K, p, small) => { const d = Math.hypot(...p.face), F = p.face.ma
     const s = Q(.105 * e, 0, .045); K.box([s[0], s[2]], (() => { const q = at(p.a + F[0], p.b + F[1]), o = at(p.a, p.b); return [q[0] - o[0], q[1] - o[1]]; })(), .27 * k, .085 * k, .092 * k, y0, p.long ? 0xcfc3b4 : 0x2a2626); }
   // the shirt, hanging out; the vest over it; neck and head
   tube([[.8, .176 * w, .13 * w, .004], [.97, .172 * w, .128 * w, .008], [1.14, .176 * w, .132 * w, .012], [1.3, .186, .124, .004], [1.4, .172, .1], [1.455, .07, .062]], shirt); tube([[.8, .12, .09], [.801, .176 * w, .13 * w, .004]], shirt, .6);
-  if (p.vest) tube([[.86, .192, .146, .006], [.98, .188, .143, .008], [1.03, .188, .143, .009], [1.16, .19, .146, .012], [1.21, .192, .145, .01], [1.34, .197, .134, .002], [1.42, .15, .1]], j => j === 1 || j === 3 ? 0xd3d8d6 : 0xd3f04a);
+  if (p.vest) tube([[.86, .212, .168, .006], [.98, .203, .16, .008], [1.03, .196, .151, .009], [1.16, .19, .146, .012], [1.21, .192, .145, .01], [1.34, .197, .134, .002], [1.42, .15, .1]], j => j === 1 || j === 3 ? 0xd3d8d6 : 0xd3f04a);
   tube([[1.44, .078, .072], [1.49, .07, .066, .004]], shirt, .85); tube([[1.44, .052, .052], [1.55, .05, .052, .004]], skin, .94); tube([[1.525, .03, .04, .02], [1.55, .062, .078, .014], [1.6, .076, .094, .008], [1.665, .078, .096, .002], [1.715, .056, .068, -.004], [1.735, .006, .006, -.004]], skin);
   tube([[1.605, .012, .012, .1], [1.64, .007, .008, .096]], skin, .97);
   if (p.cap) { tube([[1.58, .07, .044, -.056], [1.655, .081, .066, -.038]], p.tint); tube([[1.65, .086, .103, -.002], [1.7, .08, .095, -.004], [1.745, .046, .056, -.006], [1.755, .006, .006, -.006]], 0x1c47a8); K.quad(K.solid, Q(-.066, 1.66, .085), Q(.066, 1.66, .085), Q(.05, 1.642, .172), Q(-.05, 1.642, .172), K.rgb(0x1a3f98)); K.quad(K.solid, Q(-.05, 1.641, .172), Q(.05, 1.641, .172), Q(.05, 1.649, .176), Q(-.05, 1.649, .176), K.rgb(0xe6b63c)); }
@@ -69,7 +69,7 @@ const person = (K, p, small) => { const d = Math.hypot(...p.face), F = p.face.ma
   // arms: `side` 1 is the left. A moving one is a piece of its own (see `limbs`)
   const arm = (side, E, H) => { const A = [.186 * side, 1.385, 0], s = A.map((v, i) => v + (E[i] - v) * .62); K.limb(Q(...A), Q(...s), .062 * k, .06 * k, shirt); if (p.long) { K.limb(Q(...s), Q(...E), .058 * k, .048 * k, shirt); K.limb(Q(...E), Q(...H), .048 * k, .04 * k, shirt, .96); } else { K.limb(Q(...s), Q(...E), .043 * k, .037 * k, skin); K.limb(Q(...E), Q(...H), .038 * k, .027 * k, skin); } const u = H.map((v, i) => v - E[i]), l = Math.hypot(...u); K.limb(Q(...H), Q(...H.map((v, i) => v + u[i] / l * .1)), .034 * k, .024 * k, skin, 1.02); };
   const POSE = { down: [[.235, 1.12, -.02], [.24, .88, .05]], table: [[.25, 1.13, .1], [.19, .93, .27]], grill: [[.24, 1.14, .06], [.2, .97, .26]], hold: [[.235, 1.13, .02], [.085, 1.1, .25]] }[p.arms];
-  if (p.badge) K.pic(p.badge, Q(-.03, 1.268, .1405), Q(-.125, 1.268, .1335), Q(-.125, 1.302, .1285), Q(-.03, 1.302, .1355), 1);
+  const on = p.vest ? .016 : 0; if (p.badge) K.pic(p.badge, Q(-.03, 1.268, .1405 + on), Q(-.125, 1.268, .1335 + on), Q(-.125, 1.302, .1285 + on), Q(-.03, 1.302, .1355 + on), 1);  // (on the vest, if there's one over the shirt)
   if (!p.rig) for (const side of [1, -1]) if (!(p.move && side < 0)) arm(side, ...POSE.map(([l, y, f]) => [l * side, y, f]));
   if (p.holds === "roll") { K.limb(Q(-.09, 1.13, .3), Q(.09, 1.13, .3), .035, .035, 0xe6c493); K.limb(Q(-.11, 1.15, .3), Q(.11, 1.15, .3), .016, .016, 0x9c5530); } else if (p.arms === "hold") { const c = Q(0, 1.07, .33); K.box([c[0], c[2]], (() => { const q = at(p.a + L[0], p.b + L[1]), o = at(p.a, p.b); return [q[0] - o[0], q[1] - o[1]]; })(), .16, .05, .11, c[1], 0xe9e4da); }
   return { shoulder: Q(-.186, 1.385, 0), L, F, k, skin, shirt }; };

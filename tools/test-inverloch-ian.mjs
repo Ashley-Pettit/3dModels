@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { THREE, inside, toLine } from "./inverloch/places-stub.mjs";
 import * as I from "../town3d/inverloch-ian.mjs";
-import * as L from "../town3d/inverloch-lions-stall.mjs?v=5";
+import * as L from "../town3d/inverloch-lions-stall.mjs?v=6";
 import { createGladeMarket } from "../town3d/glade-market.mjs";
 import { gladeWalkingRoute } from "../town3d/glade-walking.mjs";
 
@@ -32,7 +32,7 @@ test("his arms and legs stay the length they are, and join up, whatever he's doi
 
 test("he goes up and comes down with the market, and he's light", () => {
   const handles = [], model = { groundAt: () => 4.6, addParts: parts => { const h = { parts, gone: false, moved: 0, last: [], remove() { this.gone = true; }, setMatrix(i, m) { assert.ok(i < parts.length && m.length === 16); this.moved++; this.last[i] = m; } }; handles.push(h); return h; } }, P = I.installIan(THREE, model, { small: true });
-  const [h] = handles; assert.equal(h.parts.length, P.parts); assert.ok(P.parts <= 12, `${P.parts} pieces`); assert.ok(h.parts.reduce((n, p) => n + p.positions.length / 9, 0) < 420); for (const p of h.parts) for (const key of ["positions", "colors", "uvs"]) if (p[key]) assert.ok(p[key].every(Number.isFinite)); { const y = h.parts.slice(0, 2).flatMap(p => [...p.positions].filter((_, i) => i % 3 !== 1)); assert.ok(y.every(v => Math.abs(v) < .4), "his body's in the middle, not out at the stall"); }
+  const [h] = handles; assert.equal(h.parts.length, P.parts); assert.ok(P.parts <= 12, `${P.parts} pieces`); assert.ok(h.parts.reduce((n, p) => n + p.positions.length / 9, 0) < 500); for (const p of h.parts) for (const key of ["positions", "colors", "uvs"]) if (p[key]) assert.ok(p[key].every(Number.isFinite)); { const y = h.parts.slice(0, 2).flatMap(p => [...p.positions].filter((_, i) => i % 3 !== 1)); assert.ok(y.every(v => Math.abs(v) < .4), "his body's in the middle, not out at the stall"); }
   const r = P.at(); P.frame(1000, { x: r.x + 200, z: r.z }); assert.equal(h.moved, 0, "nothing's worked out from far off"); P.frame(1040, { x: r.x + 5, z: r.z }); assert.equal(h.moved, P.parts); P.frame(1050, { x: r.x + 5, z: r.z }); assert.equal(h.moved, P.parts, "30 times a second at most"); P.frame(1100, { x: r.x + 200, z: r.z }); assert.ok(h.last.every(m => m[13] < -1000), "and he's put away as you go"); P.remove(); assert.ok(h.gone); });
 
 test("a first name and the club, and nothing else about him", () => {

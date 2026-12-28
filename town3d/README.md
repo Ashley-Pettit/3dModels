@@ -9823,6 +9823,31 @@ Ash, with five pictures from his computer: "dude stuck in footpath here", "anoth
 - **Checked** at computer size with reduced motion on: 45 seconds of everyone walking, nobody through a parked car, nobody visible more than 7 cm from what they're standing on. **Not tried on an iPhone.** On one with Reduce Motion off nothing changes but there being fewer people.
 - `node --test tools/test-inverloch-town-moves.mjs`
 
+## Escape Artist: restart, join late, who's been asked, and planes (28 December 2026, night)
+
+Ash: "I want to be able to restart a game of escape artist if I was the one who initiated it. I want a way a person can join a game in progress. If they join Inverloch ask, want to join the game of escape artist in progress?", "Slow the plane of the escape artist but give it dodge. I can't see the btn to boost in a plane in
+escape artist", and "escape artist doesn't seem to be always invite everyone. maybe if they are flying or maybe they said no. Let me know if it invited and they said no. Or if they have fun features off show said no".
+
+- **Restart** (`againB`, `anew`, `restart` in `escape-artist.mjs`): a round arrow under the × on the card, only for whoever started the game (`started`, kept with the game, so a reload doesn't lose it). It takes two presses within 3 seconds. A restart is an ordinary new game with the old one's id at the end of its "go"
+  (`of`), and that's carried in "at" and "ok" too: a phone that missed the "go" hops across on the next word it hears, within 2 seconds.
+- **Joining one that's on:** the question says who's playing and how long is left. Not now leaves a **Join Escape Artist** button at the top (`joinB`) until the game's over, 110 px down on a phone, clear of the icons. It comes, goes and changes only with no thumb down.
+- **Who's been asked** (`answers`, `why`, `nudge`): two new words between phones, `["asked", id]` and `["no", id]`, and `["wait", id, why]` for somebody who can't be asked just now (flying, driving, walking with a thumb down, in a race, with a menu open). They're told once, on a line at the top, that a game's waiting. A phone with
+  games switched off has no Escape Artist to answer with, so `townPeers` says no for it. Somebody reading the last game's results used to never be asked: they are now, after 4 seconds.
+- **Planes in the last minute** (`RULES.wing`, `wingLow`, `rollLast`): the escape artist's plane is at 0.85 of its speed, on top of what already slows them the longer they're free and the further ahead they are, and never under half. The roll is called Dodge everywhere, and is back in 10 seconds in the last minute (20 before it). In a plane its button is over Boost on a phone, and beside it on
+  a computer. **The Boost nobody could see:** planes had one all along. The helicopter given to whoever makes a catch in the last minute didn't. It goes from 50 to 75 m/s now. How much slower, and how often, are guesses of ours: they're the first lines of the file.
+- **Not tried** between two real phones, or on an iPhone.
+- `node --test tools/test-inverloch-escape-restart.mjs tools/test-inverloch-escape-asked.mjs tools/test-inverloch-escape-late.mjs tools/test-inverloch-escape-artist.mjs`
+
+## Explore: the mouse, clicking on people, a black van, and Ian's vest (28 December 2026, night)
+
+- **The view jumping about** (all three towns, computers only). Ash: "there are issues with the camera viewport jumping around". A page can ask Chrome for the mouse two ways. The plain way goes through Windows' own pointer, which is put back in the middle as it nears the edge of the window, and now and then a move is measured from
+  there: half a window sideways, and back. Explore asked for the steady way (`unadjustedMovement`) when you clicked, but the plain way each time you walked off with the keys or shut a card. `takeMouse` is the one way in now. Where a browser only has the plain one, `leapt` leaves out a move that's over 30% of the window and six
+  times the last one. **This is from reading the code and what Chrome's known to do: it hasn't been seen to happen here, or tried with a real mouse on Windows.**
+- **Clicking a player** (all three towns). Ash: "if i click a player dont show that come to me thing, thats meant just for the icon". `P.tapAt` only looks at their name and their arrow at the edge. A click on the person is a click like any other, and walks you.
+- **The black van.** Ash, with a picture: "bug when sharing vehicle, driver may have press i". The wildlife van's logo is one picture shared by every one of them. After it's sent to the graphics chip, what's left here is thrown away (`letGo`), but it was marked as wanted again (`kept`). Putting the Lights on (1) makes a new van for
+  everyone watching, the old one's picture went with it, and there was nothing to send again. Now a kept picture is kept.
+- **Ian's vest.** Ash: "Ian should have the high vis vest, not the other guy". `LOOK` in `inverloch-ian.mjs` has it, his badge sits on top of it, and the volunteer at the barbecue who had it is in the club's shirt.
+
 ## Click to walk goes where you click (all three towns, 28 December 2026)
 
 Ash: "there is a bug with click to walk, it's not walking exactly where i click, feels like maybe is trying to drive like a car".

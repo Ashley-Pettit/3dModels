@@ -2,14 +2,14 @@
 // barbecue", then "Ian from lions is keen" and "Make Ian walk around the market in his lions gear").
 //
 // He's the one volunteer with a name, because he said yes, through Ash. It's his first name and nothing else, and it isn't a likeness: he's the same plain figure as the others at the stall
-// (inverloch-lions-stall.mjs), in the club's blue shirt and cap, with a name badge. Anybody else goes in the same way: once they've said yes themselves.
+// (inverloch-lions-stall.mjs), in the club's blue shirt and cap with a hi-vis vest over it, and a name badge. Anybody else goes in the same way: once they've said yes themselves.
 //
 // He does a lap of the stalls, stops for a word at two of them, and has a spell at the front of the barbecue each time round. He waves when you come up. Worked out from the clock, so everyone sees
 // him in the same spot; only while the market's up and you're near. Nothing listens or fetches.
-import { LIMB, at, figure } from "./inverloch-lions-stall.mjs?v=5";
+import { LIMB, at, figure } from "./inverloch-lions-stall.mjs?v=6";
 
 export const NAME = "Ian", CLUB = "Inverloch Lions", PACE = 1.05, NEAR = 75, HELLO = 8.5, LABEL = 45;
-export const LOOK = { tall: 1.78, skin: 0, cap: true, tint: 0x8f8c88, legs: 0x2c3448 };
+export const LOOK = { tall: 1.78, skin: 0, cap: true, tint: 0x8f8c88, legs: 0x2c3448, vest: true };  // (vest: Ash, that night, "Ian should have the high vis vest, not the other guy")
 const badge = [.095, .034, 520, (g, w, h, { box, text }) => { box("#e8b13a", 0, 0, w, h); box("#fbfaf6", w * .03, h * .09, w * .94, h * .82); text(NAME, w / 2, h * .54, h * .7, w * .8, "#1c3c96", { weight: 800 }); }];
 const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
