@@ -8,8 +8,10 @@ Inverloch and Logan (4096 x 4096 points, 4 bytes of colour and 4 of depth each) 
 - High: 2048 x 2048 in every town (32 MB). Moorooka's was already that;
 - Medium: 1024 x 1024 (8 MB), over 110 m round you, not 180. That's 10.7 cm a point where it was 8.8, so an edge is about as sharp as it was, and shadows end
   about 95 m ahead, not 130. Fewer things stand inside it, so fewer are drawn twice;
-- Low has none, as before. Ultra (Inverloch only) keeps 4096 over 180 m as "Ultra with high quality shadows", which a phone can't pick. "Ultra standard" (25 December
-  2026) is the same Ultra with High's shadows on a computer and Medium's on a phone: the page says which (`anUltraShadow`: 2048 or 1024).
+- Low has none, as before. Ultra (Inverloch only) is two: "Ultra with high quality shadows", which a phone can't pick, and "Ultra standard" (25 December 2026). The page says how
+  big each one's picture is (`anUltraShadow`).
+- Inverloch on a computer went down one more on 28 December 2026 (Ash: "i want to dial down even high quality shadows"): Ultra with high quality shadows is 2048 over 180 m (it was
+  4096, 128 MB), and High, which is where Auto goes, and Ultra standard have Medium's 1024 over 110 m (they were 2048). High's comes from the page too (`anHighShadow`). A phone's are as they were.
 - Moorooka has no Ultra, so its High is two the same way (25 December 2026): "High with high quality shadows" is High as it was, for computers only, and "High standard" has Medium's
   shadows (`anHighShadow`: 1024).
 
@@ -28,8 +30,10 @@ BUNDLES = {
     "inverloch-model-v78-13cee243.js": ("ie", [
         ("high:{step:1,trees:1,shadow:4096,pixelRatio:2},medium:{step:2,trees:.6,shadow:2048,pixelRatio:1.3}",
          "high:{step:1,trees:1,shadow:2048,pixelRatio:2},medium:{step:2,trees:.6,shadow:1024,pixelRatio:1.3}"),
-        ("{...o0[this.quality],step:globalThis.anGroundStep}:o0[this.quality];const n=",
-         "{...o0[this.quality],step:globalThis.anGroundStep}:o0[this.quality];this.quality===\"ultra\"&&globalThis.anUltraShadow&&(e={...e,shadow:globalThis.anUltraShadow});const n=")]),
+        ("{...o0[this.quality],step:globalThis.anGroundStep}:o0[this.quality];",
+         "{...o0[this.quality],step:globalThis.anGroundStep}:o0[this.quality];this.quality===\"ultra\"&&globalThis.anUltraShadow&&(e={...e,shadow:globalThis.anUltraShadow});"),
+        ("shadow:globalThis.anUltraShadow});const n=",
+         "shadow:globalThis.anUltraShadow});this.quality===\"high\"&&globalThis.anHighShadow&&(e={...e,shadow:globalThis.anHighShadow});const n=")]),
     "moorooka/moorooka-model.js": ("_e", [
         ("medium:{step:2,trees:.6,shadow:2048,pixelRatio:1.15}", "medium:{step:2,trees:.6,shadow:1024,pixelRatio:1.15}"),
         ("n=c_[e];this.pixelRatio=", "n=e===\"high\"&&globalThis.anHighShadow?{...c_[e],shadow:globalThis.anHighShadow}:c_[e];this.pixelRatio=")]),

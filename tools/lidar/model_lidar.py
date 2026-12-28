@@ -1002,7 +1002,7 @@ def apply_cast(b):
     own, only specks, and its triangles went to the graphics chip a second time to do it. A small thing is a run of joined up triangles under 70 cm from corner to
     corner, a bar under about 10 cm wide (a flat strip under 20), or whatever lies within 40 cm of the bare ground: paving, paths and kerbs, which had nothing to shade. They're moved to the end of their block once, as it's made, and the sun's pass stops short of them
     (drawRange), so there are no more pieces to draw, no more memory and no new shader. What you see of the things themselves is the same. Left as they were: whatever
-    has an onMesh, and Ultra with high quality shadows, whose points are half the size (`anFineShadow`)."""
+    has an onMesh, and everything if the page sets `anFineShadow` (Ultra with high quality shadows did, until 28 December 2026)."""
     if CAST_MARK in b:
         return b
     old = "(d.anBits||[d]).forEach(q=>anPack(q.geometry)),d})"
