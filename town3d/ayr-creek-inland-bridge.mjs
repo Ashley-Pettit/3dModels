@@ -46,8 +46,9 @@ export function installAyrBridge(THREE,collision) {
     const wood=[0x8b8070,0x9e9583,0x928875,0xa69d8a,0x817c6c];
     for(let i=0;i<count;i++) {
       const s=i?stations[i][0]:-.008,e=i===count-1?LENGTH+.008:stations[i+1][0];
-      prism(s,e,-HALF,HALF,-.15,-.003,0x696553);
-      prism(s,e-.003,-HALF,HALF,-.003,0,wood[(i*7)%wood.length]);
+      // (2 cm of board over the frame: at 3 mm the frame came through)
+      prism(s,e,-HALF,HALF,-.15,-.02,0x696553);
+      prism(s,e-.003,-HALF,HALF,-.02,0,wood[(i*7)%wood.length]);
     }
     for(const side of [-1,1]) {
       const v=side*.85;

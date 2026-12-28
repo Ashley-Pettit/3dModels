@@ -2,7 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOLLARDS, EDGE, HALL, POLES, ROOF, SHEDS, at, installNetball, uv } from "../town3d/inverloch-netball.mjs";
+import { APRON, BOLLARDS, EDGE, FENCE, GATES, HALL, POLES, RAMP, ROOF, SEATS, SHEDS, SHELTER, TERRACE, WAY, at, noPeople, uv } from "../town3d/inverloch-netball.mjs";
+import { PLACES } from "../town3d/inverloch-rods-list.mjs";
+import { COURTS } from "../town3d/inverloch-rec-netball.mjs";
 
 const text = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"), app = text("app.html"), src = text("town3d/inverloch-netball.mjs");
 test("it's the size the photos make it, beside the courts and off them", () => {
@@ -14,10 +16,12 @@ test("nothing of the town's stood there: no mapped building or house", () => {
   const town = JSON.parse(text("town3d/town.json")), h = new Int16Array(Uint8Array.from(Buffer.from(town.houses, "base64")).buffer), on = (x, z) => { const [u, v] = uv(x, z); return u > -34 && u < -20 && v > -15 && v < 15; };
   for (let i = 0; i < h.length; i += 10) assert.ok(!on(h[i] / 4, h[i + 1] / 4)); for (const b of town.buildings) for (let i = 0; i < b.p.length; i += 2) assert.ok(!on(b.p[i] / 10, b.p[i + 1] / 10));
 });
-test("it makes whole, light pieces, on ground that slopes", () => {
-  const ctx = new Proxy({}, { get: (_, k) => k === "measureText" ? t => ({ width: t.length * 10 }) : k === "createLinearGradient" ? () => ({ addColorStop() {} }) : () => {}, set: () => true }), was = globalThis.document; globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
-  try { const made = [], solids = [], m = { groundAt: (x, z) => 18 + (x + z) * .02, addParts: p => made.push(...p) }, out = installNetball({}, {}, m, { grid: { polygon: p => solids.push(p), post: () => {} } });
-    assert.ok(out.triangles > 2000 && out.triangles < 9000, out.triangles); assert.ok(made.length <= 7); for (const p of made) { assert.equal(p.positions.length % 9, 0); assert.equal(p.positions.length, p.colors.length); if (p.uvs) assert.equal(p.uvs.length / 2, p.positions.length / 3); assert.ok(p.positions.every(Number.isFinite)); } assert.ok(solids.length > 10);
-  } finally { globalThis.document = was; }
+test("the courts are as far apart as they are, with the seats, the fence and the gates round them and nothing on them", () => {
+  const W = 7.625, L = 15.25; assert.ok(Math.abs(COURTS[1] - COURTS[0] - 2 * W - 3.7) < .1, "3.7 m between them, not 2.55"); assert.ok(COURTS[0] - W > EDGE + 2 && COURTS[1] + W < FENCE.u1 - 2, "room to run off at both sides");
+  assert.ok(TERRACE.front < -L - 3 && TERRACE.back < TERRACE.front && FENCE.at(0) > L + 3); for (const [a, b] of SEATS) assert.ok(b - a > 3.9 && a > RAMP[2][0] && b < TERRACE.u1); const R = RAMP.map(p => at(...p)), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); assert.ok(TERRACE.up / len(R[0], R[3]) < .3, "the ramp's no steeper than it is"); for (const [u, v] of RAMP) assert.ok(!(Math.abs(u) < 19 && Math.abs(v) < 18.6));
+  assert.ok(GATES[3] - GATES[2] > 1.32, "a phone held sideways fits through the gate"); for (let k = 1; k < GATES.length; k++) assert.ok(GATES[k] > GATES[k - 1]); assert.ok(SHELTER.u1 < WAY - .3 && SHELTER.v0 > GATES[2], "the shelter's on the pavilion's side of it"); assert.ok(APRON.length > 8);
 });
-test("the signs have no phone numbers or web addresses, and the page puts it in", () => { assert.doesNotMatch(src, /\d{4} \d{3,4}|www\.|\.com/i); assert.match(app, /inverloch-netball\.mjs\?v=\d+/); assert.match(app, /asset\.installNetball\(/); });
+test("it's put in with the rest of Rod's list, and nobody made up stands on what's solid", () => {
+  assert.deepEqual(PLACES.netball.HALL, HALL); for (const p of [[-28, 0], [-23, -13.6], [0, -20.5], [0, 19], [-21, 24]]) assert.ok(noPeople(...at(...p)), p.join()); for (const p of [[-8.9, 0], [10, 3], [-21.5, 3], [-28, 22]]) assert.ok(!noPeople(...at(...p)), p.join());
+});
+test("the signs have no phone numbers or web addresses, and the page puts it in", () => { assert.doesNotMatch(src, /\d{4} \d{3,4}|www\.|\.com/i); assert.match(text("town3d/inverloch-rods-list.mjs"), /inverloch-netball\.mjs\?v=\d+/); assert.doesNotMatch(app, /installNetball/, "one of them, not two"); assert.match(src, /ACKNOWLEDGEMENT/); });

@@ -1,7 +1,7 @@
 // Photographs the street behind Hey Moorooka's home page out of Moorooka 3D: Beaudesert Road at Moorooka Square, from beside the vet's sign.
 //   python3 build.py /tmp/site/3dModels && (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1)
 //   node moorooka-ai/scene/shoot.cjs <folder for the pictures> && python3 moorooka-ai/scene/assets.py <that folder>
-// About five minutes without a graphics chip. The sky is left out (see-through), the shop names on the pylon are painted over with MOOROOKA, the vet's sign
+// About ten minutes without a graphics chip. The sky is left out (see-through), the shop names on the pylon are painted over with MOOROOKA, the vet's sign
 // is a bigger one with a blank board (the page writes the jokes), and the low wall in front of it is taken out (Ash, 23 December 2026: "remove that
 // fence infront of the vet sign").
 const fs = require('fs'), base = process.env.BASE || 'http://localhost:8765/3dModels', OUT = process.argv[2] || 'scene-out';
@@ -25,9 +25,9 @@ await p.evaluate(setup);
 const save=(n,u)=>fs.writeFileSync(OUT+'/'+n,Buffer.from(u.split(',')[1],'base64'));
 await p.evaluate(()=>{const S=__S,C=__C,R=__R,T=THREE;window.sunL=S.children.find(o=>o.type==='DirectionalLight');window.hemi=S.children.find(o=>o.type==='HemisphereLight');window.skyM=S.children.find(o=>o.renderOrder===-10);
 window.LOOKS={dawn:{t:720,sun:[.75,.34,-.5],c:'#ffc58c',i:3.4,sky:'#b7b6e6',gr:'#6b5a66',h:1.15},day:{t:720,sun:[.45,.8,-.5],c:'#fff1d8',i:3.3,sky:'#cfe4ff',gr:'#7d8068',h:1.2},dusk:{t:720,sun:[-.8,.3,-.35],c:'#ff8f4d',i:3.3,sky:'#8a74d8',gr:'#5a3a5e',h:.95},night:{t:1260}};
-window.shotA=(v,f,W,H,look,o={})=>{const L=LOOKS[look];setTime(L.t);aim(v,f,W,H);if(o.after)o.after();const keep=[sunL.color.clone(),sunL.intensity,sunL.position.clone(),hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];
+window.shotA=(v,f,W,H,look,o={})=>{const L={...LOOKS[look],...(o.sun&&LOOKS[look].sun?{sun:o.sun}:{})};setTime(L.t);aim(v,f,W,H);if(o.after)o.after();const keep=[sunL.color.clone(),sunL.intensity,sunL.position.clone(),hemi.color.clone(),hemi.groundColor.clone(),hemi.intensity];
  S.traverse(q=>{if(q.isMesh&&!q.material.isMeshBasicMaterial&&!q.userData.shd){q.userData.shd=1;if(!/terrain|ground/.test(q.name))q.castShadow=true;q.receiveShadow=true}});
- if(L.sun){sunL.color.set(L.c);sunL.intensity=L.i;hemi.color.set(L.sky);hemi.groundColor.set(L.gr);hemi.intensity=L.h;const cx=-214,cz=-440,d=new __C.position.constructor(...L.sun).normalize();sunL.target.position.set(cx,37,cz);sunL.target.updateMatrixWorld();sunL.position.set(cx+d.x*160,37+d.y*160,cz+d.z*160);sunL.castShadow=true;const s=sunL.shadow;s.mapSize.set(4096,4096);if(s.map){s.map.dispose();s.map=null}Object.assign(s.camera,{left:-75,right:75,top:75,bottom:-75,near:10,far:330});s.camera.updateProjectionMatrix();s.bias=-.0006;s.normalBias=.04;s.radius=2}else sunL.castShadow=false;
+ if(L.sun){sunL.color.set(L.c);sunL.intensity=L.i;hemi.color.set(L.sky);hemi.groundColor.set(L.gr);hemi.intensity=L.h;const[cx,cz]=o.at||[-214,-440],d=new __C.position.constructor(...L.sun).normalize();sunL.target.position.set(cx,37,cz);sunL.target.updateMatrixWorld();sunL.position.set(cx+d.x*160,37+d.y*160,cz+d.z*160);sunL.castShadow=true;const s=sunL.shadow;s.mapSize.set(4096,4096);if(s.map){s.map.dispose();s.map=null}Object.assign(s.camera,{left:-75,right:75,top:75,bottom:-75,near:10,far:330});s.camera.updateProjectionMatrix();s.bias=-.0006;s.normalBias=.04;s.radius=2}else sunL.castShadow=false;
  sunL.updateMatrixWorld();const was=skyM.visible;skyM.visible=!o.alpha;const hid=[];if(o.hide)S.traverse(q=>{if(o.hide(q)&&q.visible){q.visible=false;hid.push(q)}});R.setClearColor(0,0);R.clear();R.render(S,C);const u=R.domElement.toDataURL(o.alpha?'image/png':'image/jpeg',.9);skyM.visible=was;hid.forEach(q=>q.visible=true);
  sunL.color.copy(keep[0]);sunL.intensity=keep[1];sunL.position.copy(keep[2]);hemi.color.copy(keep[3]);hemi.groundColor.copy(keep[4]);hemi.intensity=keep[5];return u};
 window.V0=look(-209,38.7,-476,-214.4,41.6,-440)});
@@ -75,6 +75,7 @@ console.log(JSON.stringify(await p.evaluate(()=>{const S=__S;aim(V0,48,1300,560)
  const box=[-224.6,36.3,-464.6,-222.2,43.2,-459.2];S.children.forEach(g=>{if(g===__sign||g.name!=='guest')return;g.traverse(q=>{if(!q.isMesh||q.isInstancedMesh)return;const A=q.geometry.attributes.position,I=q.geometry.index,N=I?I.count:A.count;if(!A||!A.array)return;const e=q.matrixWorld.elements;if(Math.abs(e[12])+Math.abs(e[14])>.01)return;const kill=new Set();for(let t=0;t<N;t+=3){let all=true;const v=[];for(let k=0;k<3;k++){const i=I?I.getX(t+k):t+k;v.push(i);const x=A.getX(i),y=A.getY(i),z=A.getZ(i);if(x<box[0]||x>box[3]||y<box[1]-1||y>box[4]||z<box[2]||z>box[5]){all=false;break}}if(all)v.forEach(i=>kill.add(i))}if(kill.size){kill.forEach(i=>A.setXYZ(i,0,-900,0));A.needsUpdate=true;out.push([A.count,kill.size])}})});
  const i=window.shotA;window.shotD=(v,f,W,H,l,o)=>{__pyl.material.emissiveIntensity=.35;__signM.emissive.set('#ffdcb8');__signM.emissiveIntensity=.52;return i(v,f,W,H,l,{...o,hide:q=>__hideAlways.has(q)})};return out})));
 
+if(process.env.ONLY!=='menu'){
 // the cars and the bus first: after a while the game swaps to a lighter town, and they go with the old one
 const meta={};for(const[n,pick]of[['c0','0'],['c1','1'],['c2','2'],['bus','bus']])for(const[w,x,y,z,h]of n==='bus'?[['a',-214.2,36.56,-455,-3.06],['d',-202.2,36.75,-455,.19]]:[['a',-214.2,36.56,-457,-3.06],['d',-202.4,36.7,-457,.19]]){
  const r=await p.evaluate(([pick,x,y,z,h])=>{const S=__S,tr=BS.town.traffic,c=pick==='bus'?tr.bus:tr.cars.filter(q=>!q.bus)[+pick],put=m=>{c.parts.setMatrix(0,m);c.spin?.at?.(m,0)};away();const was=new Map();S.traverse(q=>was.set(q,q.matrix.elements.join()));put(mat(-216,37,-452,3.2));const g=new Set();S.traverse(q=>{if(was.get(q)!==q.matrix.elements.join())g.add(q)});
@@ -86,4 +87,11 @@ const inf=await p.evaluate(()=>{aim(V0,48,2600,1120);const pr=(x,y,z)=>{const v=
  return{board:__board.map(v=>project(v,1,1).map(q=>+q.toFixed(5))),app,dep,}});
 fs.writeFileSync(OUT+'/info.json',JSON.stringify({...inf,cars:meta}));
 for(const k of ['night','day','dawn','dusk']){save('s-'+k+'.png',await p.evaluate(k=>(k==='dusk'?shotD:shotB)(V0,48,5200,2240,k,{alpha:true,after:()=>away()}),k));console.log(k)}
+}
+// Moorooka in 3D, from the footpath with your eyes 1.75 m up (Ash, 24 December 2026: "use a better img, 1st person ground view"): m is the menu's, across from
+// Moorooka Square's corner; r is the home page's, walking up the shops on Beaudesert Road
+// (the shops are dark at night, so the page shows the one at dusk). ONLY=menu takes just these
+const VIEWS=process.env.VIEWS?JSON.parse(process.env.VIEWS):[{n:'m',x:-206,z:-440,tx:-221,tz:-425,pitch:.13,fov:66,W:1440,H:848},{n:'r',x:-130.6,z:-259.2,tx:-98,tz:-194,pitch:.03,fov:60,W:2000,H:1200,at:[-112,-224],sun:[-.75,.5,-.15],skies:['day','dawn','dusk']}];
+for(const q of VIEWS)for(const k of process.env.SKIES?process.env.SKIES.split(','):q.skies||['day','dawn','dusk','night']){
+ save(`${q.n}-${k}.png`,await p.evaluate(([q,k])=>{const v=[q.x,BS.town.model.groundAt(q.x,q.z)+1.75,q.z,Math.atan2(q.x-q.tx,q.z-q.tz),q.pitch];return(k==='dusk'?shotD:shotB)(v,q.fov,q.W,q.H,k,{alpha:true,at:q.at,sun:q.sun,after:()=>away(),hide:o=>o===__sign||__sign.children.includes(o)})},[q,k]));console.log(q.n,k)}
 await b.close()})().catch(e=>{console.error(e);process.exit(1)});

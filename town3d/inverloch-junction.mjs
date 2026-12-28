@@ -8,7 +8,7 @@
 //
 // Explore metres: x east, z south. Heights are over the road as it lies.
 
-const CONCRETE = 0xc9c4b8, SIDE = 0xa9a498, MULCH = 0x8e6c50, STONE = 0x55585c, LINE = 0xf2f0e6;
+const CONCRETE = 0xc9c4b8, SIDE = 0xa9a498, MULCH = 0x8e6c50, GRAVEL = 0x958a7d, STONE = 0x55585c, LINE = 0xf2f0e6;
 const UP = .15;                                        // a kerb over the road
 
 // the islands. ring: the kerb's foot, [x, z, how round the corner is]. beds: the planting, raised a little in the concrete; without any, the whole of it's a garden
@@ -101,7 +101,7 @@ export function installJunction(THREE, T, m, { grid } = {}) {
   let plants = 0;
   for (const I of ISLANDS) { const R = outline(I); T.kerbs?.leave?.(inset(R, -1.3));  // (the town's own kerbs keep off: they ran along the lanes each side of one)
     const B = rim(R, road, -.12, UP, I.beds ? .2 : I.rim, CONCRETE, SIDE);
-    if (!I.beds) { drop(B, road, UP, UP - .05, SIDE); fill(B, road, UP - .05, MULCH, 1.5, true); plants += plant(B, (x, z) => road(x, z) + UP - .06, I); continue; }
+    if (!I.beds) { drop(B, road, UP, UP - .05, SIDE); fill(B, road, UP - .05, GRAVEL, 1.5, true); if (!globalThis.anOwnEspy) plants += plant(B, (x, z) => road(x, z) + UP - .06, I); /* (inverloch-espy.mjs plants these three, off Rod's photos of the hotel across the road) */ continue; }
     fill(B, road, UP, CONCRETE, 2.4); for (const b of I.beds) { const r = outline(b), h = b.edge ? .13 : .06, w = b.edge ? .15 : 0, q = rim(r, road, UP - .01, UP + h, w, b.edge || MULCH, b.edge || SIDE); fill(q, road, UP + h - (b.edge ? .05 : 0), MULCH, .9, true); if (b.edge) drop(q, road, UP + h, UP + h - .05, b.edge); plants += plant(q, (x, z) => road(x, z) + UP + h - .05, b); } }
 
   // ---- the bakery's corner: the bed on the point, edged in concrete, with the banksia in it; and what grows in the long bed

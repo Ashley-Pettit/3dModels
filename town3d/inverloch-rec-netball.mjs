@@ -3,10 +3,13 @@ const X=-182.62,Z=-481.56,A=0.177;
 // Original procedural geometry; reference photographs are not shipped.
 const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const C=Math.cos(A),S=Math.sin(A),world=(u,v)=>[X+C*u-S*v,Z+S*u+C*v];
+// The middles of the two courts, across: 18.95 m apart, so 3.7 m between them, as they are in Rod's photos (Ash, 25 December 2026). They were 2.55 m apart.
+// The fences, the raised seats and the pavilion are inverloch-netball.mjs.
+export const COURTS=[-8.9,10.05];
 export function installReserve(THREE,collision){
  const fitted=new WeakMap();
  const collider=(a,b,t=.08)=>{const q=world((a[0]+b[0])/2,(a[1]+b[1])/2),p=world(...a),r=world(...b);collision.worldBox(...q,-Math.atan2(r[1]-p[1],r[0]-p[0]),Math.hypot(r[0]-p[0],r[1]-p[1]),t);};
- for(const u of [-8.9,8.9])for(const v of [-15.25,15.25])collision.worldBox(...world(u,v),-A,.12,.12);collider([20,-18.6],[20,18.6]);
+ for(const u of COURTS)for(const v of [-15.25,15.25])collision.worldBox(...world(u,v),-A,.12,.12);
  function install(model){
   if(fitted.has(model))return;
   const positions=[],colors=[],cache=new Map(),floor=(u,v)=>{const p=world(u,v);return model.roadSurfaceAt?.(...p)??model.groundAt(...p);};
@@ -29,8 +32,8 @@ export function installReserve(THREE,collision){
   function pole(u,v,height,r=.04,h=0x9b9f99){const base=floor(u,v)-.025;for(let k=0;k<8;k++){const a=k*Math.PI/4,b=(k+1)*Math.PI/4;quad(at(u+Math.cos(a)*r,base,v+Math.sin(a)*r),at(u+Math.cos(a)*r,base+height,v+Math.sin(a)*r),at(u+Math.cos(b)*r,base+height,v+Math.sin(b)*r),at(u+Math.cos(b)*r,base,v+Math.sin(b)*r),h);}}
   const wire=(a,b,y,h=0x35393b,w=.012)=>{const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=-dz/len*w/2,nz=dx/len*w/2;quad(at(a[0]+nx,y,a[1]+nz),at(b[0]+nx,y,b[1]+nz),at(b[0]-nx,y,b[1]-nz),at(a[0]-nx,y,a[1]-nz),h);};
   function fence(a,b,height,spacing=2.5){const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/spacing);for(let i=0;i<=n;i++)pole(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,height,.035,0x2f3234);const len=Math.hypot(a[0]-b[0],a[1]-b[1]),num=Math.ceil(len/.28);for(let i=0;i<=num;i++){const u=a[0]+(b[0]-a[0])*i/num,v=a[1]+(b[1]-a[1])*i/num,base=floor(u,v);const dx=(b[0]-a[0])/len*.006,dz=(b[1]-a[1])/len*.006;quad(at(u-dx,base,v-dz),at(u-dx,base+height,v-dz),at(u+dx,base+height,v+dz),at(u+dx,base,v+dz),0x35393b);}for(let y=.28;y<height;y+=.28){const n=Math.ceil(len/.65);for(let i=0;i<n;i++){const u=a[0]+(b[0]-a[0])*i/n,v=a[1]+(b[1]-a[1])*i/n,x=a[0]+(b[0]-a[0])*(i+1)/n,z=a[1]+(b[1]-a[1])*(i+1)/n;quad(at(u,floor(u,v)+y-.006,v),at(x,floor(x,z)+y-.006,z),at(x,floor(x,z)+y+.006,z),at(u,floor(u,v)+y+.006,v),0x35393b);}}}
-  rect(-19.2,-18.6,20,18.6,0x5f9cc4);  // (the blues, where it stops and the fence are from Rod's photos: Ash, 23 December 2026, "And netball courts")
- for(const u of [-8.9,8.9]){
+  rect(-19.25,-18.65,20.05,18.65,0x5f9cc4);  // (5 cm under the concrete round it, which lies 2 cm higher; the blues, where it stops and the fence are from Rod's photos: Ash, 23 December 2026, "And netball courts")
+ for(const u of COURTS){
   rect(u-7.625,-15.25,u+7.625,15.25,0x3f7bab,.017);
   for(const [a,b]of [[[u-7.625,-15.25],[u+7.625,-15.25]],[[u-7.625,15.25],[u+7.625,15.25]],[[u-7.625,-15.25],[u-7.625,15.25]],[[u+7.625,-15.25],[u+7.625,15.25]],[[u-7.625,-30.5/6],[u+7.625,-30.5/6]],[[u-7.625,30.5/6],[u+7.625,30.5/6]]])paint(a,b);
   for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;paint([u+.45*Math.cos(a),.45*Math.sin(a)],[u+.45*Math.cos(b),.45*Math.sin(b)]);}
@@ -40,11 +43,9 @@ export function installReserve(THREE,collision){
    for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;wire([u+.19*Math.cos(a),cy+.19*Math.sin(a)],[u+.19*Math.cos(b),cy+.19*Math.sin(b)],y,0xe1e2d9,.025);}
   }
  }
- // Only the Reilly-side fence is supported here; other gates and perimeter details remain unmodelled.
- fence([20,-18.6],[20,18.95],3.6);
 
   model.addParts([{positions:new Float32Array(positions),colors:new Float32Array(colors),roughness:.95,doubleSide:true,matrix:I}]);
-  fitted.set(model,{triangles:positions.length/9,scope:"Two netball surfaces, four goals and Reilly-side fence only; native oval/buildings/trees/cars retained",estimates:"2022 placement \u00b15m; surface colours, fence height and small details estimated; pavilion/gates/seating not reconstructed"});
+  fitted.set(model,{triangles:positions.length/9,scope:"Two netball surfaces and four goals; native oval/buildings/trees/cars retained",estimates:"2022 placement \u00b15m; surface colours and small details estimated; the fences, gates, seats and pavilion are inverloch-netball.mjs"});
  }
  const route=[[27, -29], [13, -27], [-6, -27], [-18, -27]].map(p=>world(...p));
  return{install,profile:m=>fitted.get(m),route,jumps:[{name:"Recreation Reserve \u00b7 netball courts",target:world(0,0),walk:{x:route[0][0],z:route[0][1],yaw:Math.atan2(route[0][0]-route[1][0],route[0][1]-route[1][1]),pitch:-.03}}]};

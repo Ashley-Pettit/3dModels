@@ -32,14 +32,16 @@ test('every stroke is a finite, short mark on a sealed street', () => {
 });
 
 test('every way into the six roundabouts has a holding line', () => {
-  const rings = [[-8, -608, 4, 'Williams Street and Bayview Avenue'], [-724, -1109, 4, 'Powlett Street'],
-    [-1875, -569, 3, 'Ullathornes Road'], [1199, -833, 3, 'Meanderri Drive and Bursaria Grove'], [1119, -583, 3, 'Meanderri Drive and Lindsey Close']];
+  // (three of Williams Street and Bayview Avenue's: the fourth, by the BP, runs from its island to the kerb as Rod's photo has it, in town3d/inverloch-bp-corner.mjs. And Ullathornes Road's three, off his photos too, are in town3d/inverloch-ullathornes.mjs)
+  const rings = [[-8, -608, 3, 'Williams Street and Bayview Avenue'], [-724, -1109, 4, 'Powlett Street'],
+    [1199, -833, 3, 'Meanderri Drive and Bursaria Grove'], [1119, -583, 3, 'Meanderri Drive and Lindsey Close']];
   for (const [x, z, ways, name] of rings) assert.equal(near(spots('ring'), x, z, 40).length, ways, name);
-  assert.equal(spots('ring').length, 17);
+  assert.equal(spots('ring').length, 13);
   // (the sixth, by the farm on the Bass Highway, has its own from invRoundabout259 in the app, one to each way in)
   const app = readFileSync(join(__dirname, '../app.html'), 'utf8'), own = app.slice(app.indexOf('function invRoundabout259('), app.indexOf('function townRoundabouts(')); assert.ok(own.includes('// Give Way: short dashes across the lane coming in'));
   // Williams Street and Bayview Avenue: in the lane that comes in, which is the one on the left of its splitter island
-  for (const [x, z] of [[-15.3, -594.6], [0.2, -621.9], [-21.7, -616.1], [6.8, -603.4]]) assert.equal(near(spots('ring'), x, z, 1).length, 1, `the line at ${x}, ${z}`);
+  const near4 = plan.lines.filter(([a, b, c, d, w]) => w === .3 && Math.hypot((a + c) / 2 + 16.7, (b + d) / 2 + 597.8) < 3.6); assert.ok(near4.length >= 5, `${near4.length} dashes by the BP`);
+  for (const [x, z] of [[0.2, -621.9], [-21.7, -616.1], [6.8, -603.4]]) assert.equal(near(spots('ring'), x, z, 1).length, 1, `the line at ${x}, ${z}`);
 });
 
 test('side streets give way to the main roads, on the left of the street', () => {
@@ -51,8 +53,9 @@ test('side streets give way to the main roads, on the left of the street', () =>
   for (const [x0, , x1] of bars) assert.ok(x0 < alma[0] && x1 < alma[0] && x0 > alma[0] - 6, 'west of the middle: the left, heading north');
   assert.equal(near(spots('signed'), -139.5, -223.5, 1.5)[0]?.[2], 'Scarborough Street');
   assert.equal(near(spots('signed'), -37.7, -354, 1.5)[0]?.[2], 'Hopetoun Street');
-  assert.equal(near(spots('stop'), -130.8, -620.4, 1.5)[0]?.[2], 'Reilly Street');
-  assert.equal(spots('stop').length, 1);
+  // Reilly Street's stop at Bayview Avenue is by hand since 27 December 2026, with the lines round its island (town3d/inverloch-reilly-verge.mjs): one wide line across the lane coming out, west of the island
+  assert.equal(spots('stop').length, 0); assert.equal(near(spots('by hand'), -131, -612, 1.5)[0]?.[2], 'Reilly Street');
+  const stop = plan.lines.filter(l => l[4] === .3 && Math.hypot((l[0] + l[2]) / 2 + 139, (l[1] + l[3]) / 2 + 624) < 8); assert.ok(stop.length && stop.every(l => l[0] < -131 && l[2] < -131), 'left of the island, heading north');
 });
 
 test('the Esplanade Hotel junction and the clock keep the paint they have', () => {
@@ -62,10 +65,11 @@ test('the Esplanade Hotel junction and the clock keep the paint they have', () =
 });
 
 test('forks round an island that is not raised get a painted median', () => {
-  assert.deepEqual(spots('median').map(s => s[2]).sort(), ['Ramsey Boulevard', 'Sandy Mount Avenue', 'Sandy Mount Avenue']);
+  // (Sandy Mount Avenue's other one, south of Powlett Street, has its real island since 27 December 2026: town3d/inverloch-reserve-way-in.mjs)
+  assert.deepEqual(spots('median').map(s => s[2]).sort(), ['Ramsey Boulevard', 'Sandy Mount Avenue']); assert.ok(spots('median').every(s => s[2] !== 'Sandy Mount Avenue' || s[1] < -675));
   for (const s of spots('median')) assert.ok(s[4] > 3.7, 'the lanes part far enough for two lines');
   const hatches = plan.lines.filter(l => l[4] === .42);
-  assert.ok(hatches.length >= 6 && hatches.every(([x, z]) => Math.hypot(x + 393, z + 668) < 60), 'hatching on Sandy Mount Avenue only');
+  assert.ok(hatches.length >= 4 && hatches.every(([x, z]) => Math.hypot(x + 393, z + 668) < 60), 'hatching on Sandy Mount Avenue only');
 });
 
 test('the lanes each side of an island are one-way and keep left', () => {

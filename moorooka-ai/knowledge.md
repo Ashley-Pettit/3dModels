@@ -54,7 +54,7 @@ Community, groups and connecting
 - Libraries (no library in Moorooka itself): Coopers Plains Library, 107 Orange Grove Rd, 07 3403 1530 (Tue, Thu, Fri 10am-5pm; Wed 10am-8pm; Sat 9am-4pm; closed Sun, Mon, public holidays). Annerley Library, 450 Ipswich Rd, 07 3403 1735 (it closed for repairs after ex-Cyclone Alfred in 2025, so check it's open).
 
 Haircuts and beauty (Beaudesert Rd unless noted)
-- Kingz Barbershop: Shop 3, Ranchhod Arcade, 197-201 Beaudesert Rd. Open 7 days 9am-6pm, walk-ins welcome, very well reviewed; book on Fresha. Men's cuts from about $50, kids from about $35.
+- Kingz Barbershop: 180 Beaudesert Rd, next to Big Boss Pizzas (it used to be in Ranchhod Arcade). Open 7 days 9am-6pm, walk-ins welcome, very well reviewed; book on Fresha. Men's cuts from about $50, kids from about $35.
 - Moorooka Barber Shop (also listed as The Moon Barber): 125 Beaudesert Rd. Phone 0431 572 380.
 - Cutting Master Barbershop & Hair Salon: 3/147 Beaudesert Rd. Phone 0470 055 216.
 - Dufanda: barber, 147 Beaudesert Rd (book on Fresha).
@@ -90,8 +90,8 @@ Nearby suburbs (all south side)
 - Nathan (east): Griffith University Nathan campus, Toohey Forest.
 - Tennyson, Holland Park West, Acacia Ridge, Archerfield are also close by.
 
-Moorooka in 3D
-- There's an interactive 3D model of Moorooka (and nearby Salisbury and Rocklea) you can walk, drive and fly around in a web browser, with the real shops signed: EXPLORE_3D_URL
+Moorooka Prime (Moorooka in 3D)
+- Moorooka Prime is a free 3D copy of Moorooka (and the edges of Annerley, Yeronga, Tarragindi, Salisbury and Rocklea) you can walk, drive and fly around in a web browser, with the real shops signed. This page has a find your street, things to do and twenty places with their history: EXPLORE_3D_URL
 
 Meeting other locals
 - The app has a Meet locals noticeboard: neighbours put up a first name, their suburb, a line about what they're up for, what they're into, and which public places they'd be happy to meet at. You can filter it by suburb and by interest. It's on the home page and in the menu under Meet locals. Point people to it when they ask about meeting people, making friends, feeling lonely or new to the area, and mention the groups above too.

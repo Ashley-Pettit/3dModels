@@ -60,8 +60,8 @@ function covers({positions,colors},x,z,colour) {
 
 test('the kerb and paving follow the shop corner and continue behind the Williams parking', () => {
   const route = [[-98,-352.3],[-84,-350.5],[-70,-348.4],[-64,-347.5],[-60,-349],
-    [-55.2,-354],[-53.8,-360],[-52.9,-374],[-53.3,-390],[-53.5,-394],[-52.1,-403],
-    [-50.6,-412],[-48,-430],[-45,-452],[-42,-477],[-39.6,-488.5],[-36.37,-510]];
+    [-55.2,-354],[-53.8,-360],[-52.9,-374],[-52.6,-380],[-51.8,-388],[-52.4,-391],[-53.5,-394],[-52.1,-403],
+    [-50.6,-412],[-48,-430],[-41,-441.15],[-39.8,-451.2],[-36.7,-476.9],[-36,-482.85],[-34.78,-492.68],[-35.6,-503],[-36.37,-510]];
   for(let i=1;i<route.length;i++) {
     const [x,z]=route[i-1], [u,v]=route[i];
     for(let j=0;j<100;j++) {
@@ -89,7 +89,7 @@ test('the existing civic slab and the new shop path meet without a step by the t
 
 test('deck, High Street and medical centre entries meet paths, with the side streets left open', () => {
   for (const [x,z] of [[-32,-391],[-26.6,-398.2],[-22,-438],[-19.9,-454],[-256,-349],[-268.5,-345],
-    [-26.35,-585],[-26,-590],[-12,-632.5],[7,-630],[.55,-697],[21.5,-697],[41.75,-804.5]]) {
+    [-26.35,-585],[-27.5,-593.5],[-12,-632.5],[7,-630],[.55,-697],[21.5,-697],[41.75,-804.5]]) {
     assert.ok(height(x,z)>.06, `missing landing at ${x}, ${z}`);
   }
   for (const [x,z] of [[-34,-353],[-21,-448],[-275,-349],[-26,-588],[-38,-614],[14,-607],
@@ -111,11 +111,11 @@ test('driveways cross grass at intervals, without swallowing the through route',
 test('only the parking and the rounded corners add road, with each parked car inside a bay', () => {
   assert.equal(parts.length,3);
   assert.ok(!parts[0].wetAsphalt && parts[1].wetAsphalt && parts[2].wetAsphalt);
-  // (A'Beckett Street's row is asphalt like the street's, in with the corners' since 23 December 2026: the aprons left are Williams Street's, six bays in front of
-  // The Nest and six from the surf shop on)
-  assert.equal(parts[1].positions.length,(6+6)*2*9);
+  // (A'Beckett Street's row is asphalt like the street's, in with the corners' since 23 December 2026: the aprons left are Williams Street's, a loading zone in three
+  // panels and four bays in front of The Nest, and six bays from the surf shop on)
+  assert.equal(parts[1].positions.length,(3+4+6)*2*9);
   const own = row.n-row.block-row.empty.filter(i => i>=row.block).length;
-  assert.equal(cars.length,own+4+4);
+  assert.equal(cars.length,own+3+4);
   for (const {x,z,heading} of cars) {
     // (west of the empty lot's end a car can stand on the town centre's own street, which isn't laid here)
     assert.ok(Number.isFinite(heading) && (covers(parts[1],x,z) || covers(parts[2],x,z) || x<-99.8 && x>-114), `no bay under ${x}, ${z}`);

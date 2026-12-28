@@ -204,7 +204,7 @@ export async function create(ctx, host) {
     card.innerHTML = `<div class="bs-eo-evtop"><h2>Evidence for ${esc(what)}</h2><button type="button" class="bs-eo-x" data-ev-close aria-label="Close the evidence" title="Close">×</button></div>`
       + `<p class="bs-eo-sub">${esc(ll)} (latitude, longitude). Model ground ${ground(x, z).toFixed(1)} m.</p>`
       + sec("lidar", "Ground height from LiDAR", "<p>Asking Queensland's elevation service…</p>")
-      + (LIDAR ? `<p><button type="button" class="bs-eo-link" data-ev-lidar>See it in LiDAR</button> <span class="bs-eo-sub">Queensland's 1 m LiDAR ground round this spot, in 3D, in place of the model (Free view)</span></p>` : "")
+      + (LIDAR ? `<p><button type="button" class="bs-eo-link" data-ev-lidar>See it in LiDAR</button> <span class="bs-eo-sub">Queensland's 1 m LiDAR ground round this spot, in 3D, in place of the model (Sky view)</span></p>` : "")
       + sec("aerial", "Aerial photos of this spot", "<p>Asking the Queensland Government for its aerial photos here…</p>")
       + sec("space", "From space", inside ? "<p>Reading the satellite layers…</p>" : "<p>Outside the satellite layers' box.</p>")
       + sec("flood", "Floods", "<p>Reading the flood layers…</p>")

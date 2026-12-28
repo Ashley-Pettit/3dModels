@@ -31,7 +31,10 @@ LAWNS = {
     'behind the shops': [(-172, -326), (-104, -326), (-104, -254), (-172, -254)],
 }
 c, r = (-8, -608), 80; LAWNS['roundabout'] = [(c[0] + r * np.cos(a), c[1] + r * np.sin(a)) for a in np.arange(0, 2 * np.pi, .1)]
-YARD = [(-58.7, -611.3), (-39.2, -608.8), (-36.5, -602.8), (-30.5, -596.8), (-26.8, -592.3), (-26.6, -585.5), (-32, -582.2), (-57.5, -582.2), (-62, -589.2)]  # (that corner's concrete, up to the footpath)
+# that corner's concrete: the BP's forecourt out to both streets, as town3d/inverloch-bp.mjs lays it (24 December 2026, from Rod's photos). WAS: what it was the day before, up to the footpath
+YARD = [(-61.2, -612.7), (-45.6, -611.2), (-45.5, -608.4), (-44.4, -607.5), (-41.6, -604.9), (-38, -604.6), (-36.8, -602), (-31.4, -595), (-28.2, -592.1), (-21.6, -591.4), (-16.7, -590.9), (-17.2, -580.8), (-20.9, -581.3), (-25.4, -585.4), (-27.2, -585.2),
+        (-30.3, -585.2), (-33.1, -583.9), (-36.5, -584.2), (-51.6, -586.6), (-59, -584.7), (-71.5, -586.4), (-67.9, -611.5), (-61.2, -610.6)]
+WAS = [(-58.7, -611.3), (-39.2, -608.8), (-36.5, -602.8), (-30.5, -596.8), (-26.8, -592.3), (-26.6, -585.5), (-32, -582.2), (-57.5, -582.2), (-62, -589.2)]
 # the corner of the Glade's square past the path down to the track: back to the picture, like the rest of the foreshore round it
 CLEAR = [(-66, -174.2), (-57.2, -180), (-48.4, -183.7), (-47.2, -181.7), (-45.9, -178.6), (-43.4, -177.1), (-42.1, -176.2), (-33.1, -162.1), (-25, -158), (-19, -152), (-15, -149), (-66, -149)]
 
@@ -47,7 +50,20 @@ def away(p, r, c):  # how far inside an outline each pixel's middle is (m; outsi
     return np.where(inside, d, -d)
 
 
+def concrete(a, w, sd):  # (concrete and the lawn round it: how far each is from the edge between them, so it's drawn sharp)
+    up = np.clip(128 + 80 * sd, 0, 255).astype(np.uint8); dn = np.clip(128 - 80 * sd, 0, 255).astype(np.uint8); e = w & (sd > -2); a[e, 0] = dn[e] | 1; a[e, 1] = 1; a[e, 2] = up[e] & 0xFE
+
+
 changed = 0
+# the corner with the BP: what this laid there before is laid again to the new outline (by the streets too, where green says how near the asphalt is)
+for name in index['tiles']:
+    r, c = map(int, name.split('_')); near = [q for q in WAS + YARD if 0 < q[0] - c * BS < BS and 0 < q[1] - r * BS < BS]
+    if not near:
+        continue
+    f = SURF / f'{name}.webp'; a = np.array(Image.open(f).convert('RGB')); sd = away(YARD, r, c); old = away(WAS, r, c); by = ((a[..., 0] & 1) == 1) & (np.maximum(sd, old) > -2); w = by & (a[..., 1] == 1); t = a.copy(); t[w] = (255, 1, 0); concrete(t, w, sd)
+    up, was = (np.clip(128 + 80 * d, 0, 255).astype(int) & 0xFE for d in (sd, old)); g = a[..., 1].astype(int); e = by & (g > 1) & (np.abs(a[..., 2].astype(int) - was) < 4); t[e, 2] = up[e]; t[e, 0] = np.minimum(np.minimum(256 - g, 255), np.clip(128 - 80 * sd, 0, 255).astype(int))[e] | 1; n = int((t != a).any(-1).sum())
+    if n:
+        Image.fromarray(t, 'RGB').save(f, lossless=True, method=6); changed += n; print(name, f'{n * (BS / RES) ** 2:.0f} m2 of the corner laid again')
 for name in index['tiles']:
     r, c = map(int, name.split('_')); m = Image.new('L', (RES, RES)); d = ImageDraw.Draw(m); hit = False
     for k, p in [*LAWNS.items(), ('', CLEAR), ('yard paving', YARD)]:
@@ -66,9 +82,8 @@ for name in index['tiles']:
     a[back] = 0
     a[off, 1] &= 0xFE
     a[w] = (255, 1, 0); y = np.asarray(m) == 3
-    if (y & w).any():  # (concrete and the lawn round it: how far each is from the edge between them, so it's drawn sharp)
-        sd = away(YARD, r, c); up = np.clip(128 + 80 * sd, 0, 255).astype(np.uint8); dn = np.clip(128 - 80 * sd, 0, 255).astype(np.uint8)
-        e = w & (sd > -2); a[e, 0] = dn[e] | 1; a[e, 1] = 1; a[e, 2] = up[e] & 0xFE
+    if (y & w).any():
+        concrete(a, w, away(YARD, r, c))
     Image.fromarray(a, 'RGB').save(f, lossless=True, method=6); changed += int(w.sum() + off.sum() + back.sum()); print(name, f'{w.sum() * (BS / RES) ** 2:.0f} m2 of lawn, {back.sum() * (BS / RES) ** 2:.0f} m2 back to the picture')
 if changed:
     # (the list's version is its own text's; the blocks go by it, so a note of what changed goes in the list)

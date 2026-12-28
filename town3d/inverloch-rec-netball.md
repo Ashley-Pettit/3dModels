@@ -1,5 +1,7 @@
 # Recreation Reserve: two netball courts
 
+(25 December 2026: from Rod's photos, the courts are level and 3.7 m apart now, and the fences, gates, raised seats and pavilion are `inverloch-netball.mjs`. See "the netball pavilion, and the courts" in `README.md`. What follows is the first version's note.)
+
 Original two-court acrylic surface, regulation-style lines and four netball goals, plus the Reilly-facing fence segment. The mapped oval and all existing buildings/cars remain. The only retired stock is generated tree 42939 at world (-200, -489.75), whose trunk/runoff overlap and canopy through the playing area conflict with the independently dated paved-court source. Exact 0.16 m seed clearing preserves neighboring vegetation. No real tree removal is implied.
 
 ## Dated evidence and scope

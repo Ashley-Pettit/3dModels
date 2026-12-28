@@ -1,5 +1,8 @@
 # Inverloch Surfside entrance, 19–41 Goroke Street
 
+**Replaced on 26 December 2026.** The whole park is built now, entrance and all, in `inverloch-surfside.mjs`, off the satellite picture of 2026, Street View of October 2025 and the park's own map of 2025 (see `README.md`, "the caravan park on Goroke Street"). The signs came out 4 to 6 m from where the
+satellite picture has them, and `invSurfsideArrival`, which this describes, is out of `app.html`. The rest of this page is kept as the record of that first pass.
+
 This pass covers the public street sightline, concrete pedestrian edges, the two timber entry screens, low cream walls and the short twin-lane arrival at the annual holiday park. Open gate arms retain Explore vehicle passage. The registration ends within the entrance. Internal cabins, operator office, trees, adjoining houses, the Goroke carriageway and public foreshore work retain their existing models.
 
 - [Vicmap Property](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-property) and the open road line register the park title against Goroke Street. The [operator's 2025 park map](https://inverlochsurfside.com/wp-content/uploads/2016/05/Park-Map-2025-1.pdf) confirms the entrance arrangement and identifies the office farther inside. The [catalogue and current park information](https://inverlochsurfside.com/park-information) confirm the active boom-controlled annual park. The plan was used for factual layout corroboration. No map sheet is distributed.

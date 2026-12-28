@@ -40,7 +40,7 @@ test("it stays light, and every corner is a number", () => {
 });
 
 test("each place has its card, on its own front, and the signs carry no phone number, email or web address", () => {
-  const fronts = { "Inverloch Fire Station": [A.STATION.office, A.STATION.bays], "Motel on A'Beckett": [A.MOTEL.main], "Warrawee Club": [A.CLUB.front], "Inverloch Central Motor Inn": [A.INN.main], "Invy Kebabs": [A.VANS.kebab], "Coffee at Bev's": [A.VANS.bevs], "Saltwater House": [A.SALT.main] };
+  const fronts = { "Inverloch Fire Station": [A.STATION.office, A.STATION.bays], "Motel on A'Beckett": [A.MOTEL.main], "Warrawee Club": [A.CLUB.front], "Inverloch Central Motor Inn": [A.INN.main], "Saltwater House": [A.SALT.main] };
   for (const [n, R] of Object.entries(fronts)) { const s = SHOPS.find(q => q.n === n); assert.ok(s, n); const F = Array.isArray(s.f[0]) ? s.f : [s.f]; assert.equal(F.length, R.length); F.forEach((f, i) => { const [u0, u1, v0, v1] = R[i], south = n === "Saltwater House", a = A.uv(f[0], f[1]), b = A.uv(f[2], f[3]), want = south ? [[u0, v1], [u1, v1]] : [[u1, v0], [u0, v0]]; [a, b].forEach((p, k) => assert.ok(Math.hypot(p[0] - want[k][0], p[1] - want[k][1]) < .15, `${n}: ${p}`)); }); }
   for (const w of Object.values(A.WORDS).flat()) assert.doesNotMatch(w, /\d{4}|\.com|\.au|@/); const app = read("app.html"); assert.match(app, /inverloch-abeckett-top\.mjs\?v=\d+/); assert.match(app, /installABeckettTop\(BS\.B\.THREE, T, m, \{ grid: T\.invStatic/);
 });

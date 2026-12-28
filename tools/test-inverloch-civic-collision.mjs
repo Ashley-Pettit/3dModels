@@ -17,15 +17,24 @@ assert.equal(display.depth(0, 0, 0, 2.1, .8), 0);
 
 // A narrow post between all five original car probes. A fast step crosses two grid cells.
 const fixtures = makeIndex();
-fixtures.post(-16,.8,.06);
+fixtures.post(-16,.8,.17);
 assert.ok(fixtures.depth(-16,0,0,2.1,.8) > 0);
 assert.equal(fixtures.canDrive(-19,0,0,-13,0,0,2.1,.8),false);
 assert.equal(fixtures.canDrive(-19,0,0,-19,5,0,2.1,.8),true);
 assert.equal(fixtures.depth(1000,1000,0,2.1,.8),0);
 
+// Signs, street lights and other thin posts stop nobody, on foot or in a car (Ash, 28 December 2026)
+const thin = makeIndex();
+for (const r of [.03,.08,.11,.16]) thin.post(0,0,r);
+assert.equal(thin.depth(0,0,0,2.1,.8),0);
+assert.equal(thin.depth(0,0,0,0,radius),0);
+assert.equal(thin.canDrive(-6,0,Math.PI/2,6,0,Math.PI/2,2.1,.8),true);
+thin.post(0,0,.2);
+assert.ok(thin.depth(0,0,0,0,radius) > 0, 'a trunk still does');
+
 // Both endpoint rectangles clear the post, but the nose sweeps it during a turn.
 const turn = makeIndex();
-turn.post(1.42,1.42,.05);
+turn.post(1.42,1.42,.17);
 assert.equal(turn.depth(0,0,0,2.1,.8),0);
 assert.equal(turn.depth(0,0,Math.PI/2,2.1,.8),0);
 assert.equal(turn.canDrive(0,0,0,0,0,Math.PI/2,2.1,.8),false);
@@ -98,7 +107,7 @@ for (const town of [{}, { invStatic: make((x,z) => [x+100,z-100], () => false) }
 }
 // Native footprints are in world coordinates even when the guest precinct uses a different origin.
 const town = make((x,z) => [x+900,z-70], () => false), home = [-640,-927];
-town.addTown({polygons:[[-601,-906,-593,-906,-593,-898,-601,-898]],circles:[[11,-182,.16],[24.1,-184.8,.16]]},
+town.addTown({polygons:[[-601,-906,-593,-906,-593,-898,-601,-898]],circles:[[11,-182,.2],[24.1,-184.8,.16]]},
   [{id:home,x:home[0],z:home[1],heading:0,halfWidth:.98,halfLength:2.22}]);
 assert.equal(town.wholeTown,true);
 assert.equal(town.canDrive(-609,-902,Math.PI/2,-590,-902,Math.PI/2,2.22,.98),false);
@@ -145,9 +154,21 @@ assert.equal(differentModel.obstacle(...uteId,uteHeading,0,.35).edges.length,4);
 const bay = source.match(/cars: \[\{ x: ([-.\d]+), z: ([-.\d]+), h: (-1\.683), bus: true, hide:/);
 assert.ok(bay);
 const [busX,busZ,busH]=bay.slice(1).map(Number), busStop=makeIndex();
-busStop.post(-207.422857,-345.533777,.06);
+busStop.post(-207.422857,-345.533777,.17);
 assert.ok(busStop.depth(-207,-346,busH,5.55,1.27)>0);
 assert.equal(busStop.depth(busX,busZ,busH,5.55,1.27),0);
 for (const step of [-2.5,2.5]) assert.ok(busStop.canDrive(busX,busZ,busH,
   busX+step*Math.sin(busH),busZ+step*Math.cos(busH),busH,5.55,1.27));
+
+// While a game of Escape Artist's on (ease), a car goes through a fence, a seat and a bollard, but not a wall, a parked car, or a thin wall of somewhere it's told about. On foot they all stop you.
+const paddock = makeIndex(), fence = paddock.worldBox(0,10,0,12,.1), seat = paddock.worldBox(30,10,0,1.6,.6), house = paddock.worldBox(60,10,0,8,6), indoors = paddock.worldBox(90,10,0,5,.16);
+paddock.post(120,10,.17,(x,z) => [x,z]); paddock.post(150,10,.4,(x,z) => [x,z]);
+const across = x => paddock.canDrive(x,4,0,x,16,0,2.25,.95), spots = [0,30,60,90,120,150];
+assert.deepEqual(spots.map(across), [false,false,false,false,false,false]); assert.equal(paddock.brushes(0,10,0,2.25,.95),false);
+paddock.ease([[90,10,3]]);
+assert.deepEqual(spots.map(across), [true,true,false,false,true,false]);
+assert.ok(paddock.brushes(0,10,0,2.25,.95)); assert.ok(!paddock.brushes(0,2,0,2.25,.95)); assert.ok(!paddock.brushes(60,10,0,2.25,.95));
+for (const x of spots) assert.ok(paddock.depth(x,10,0,0,.35) > 0, `on foot at ${x}`);
+paddock.ease(null); assert.deepEqual(spots.map(across), [false,false,false,false,false,false]);
+void [fence,seat,house,indoors];
 console.log('A\'Beckett static collision fixtures passed');

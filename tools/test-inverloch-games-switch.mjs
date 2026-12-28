@@ -1,0 +1,82 @@
+// Settings > Games (Rod, 28 December 2026: "suggest a Games enable/disable in settings that hides some of the more gamey features"): off, and Escape Artist, the race, the T-rex with its hotrod and the golden rides
+// are gone from the town and from every list that offers them; on, and they're back where they were. The page's own code, with a small stand-in town round it
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as inv from "../town3d/inverloch-prime-menu.mjs";
+import * as moo from "../town3d/moorooka-prime-menu.mjs";
+
+const app = readFileSync(new URL("../app.html", import.meta.url), "utf8");
+const cut = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a); assert.ok(a > 0 && b > a, `the page still has: ${from}`); assert.equal(app.indexOf(from, a + 1), -1, `only once: ${from}`); return app.slice(a, b); };
+
+// ---- the rides (townCar's C.games)
+{
+  const src = cut("    const shelf = []; C.inGame = ", "    C.planes = planes; C.owns = owns; C.gold = gold;");
+  const make = new Function("S", `let { owns, planes, veh, car, plane, mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex } = S, gamesOff = false; const C = S.C, showOwn = S.showOwn, showPlane = S.showPlane, leave = () => { S.left = veh; veh = null; }, rexOfferHide = () => S.out.push("card"), lobLeave = () => { S.out.push("lobby"); lobMine = null; }, rexEnd = () => { S.out.push("fight"); rex = null; rexRole = ""; rexArmed = 0; rexGhost = false; };
+    ${src} C.off = () => gamesOff; C.now = q => { ({ mission, sky, rexRole, rexArmed, rexGhost, lobMine, epi, rex, veh, car, plane } = { ...{ mission: null, sky: null, rexRole: "", rexArmed: 0, rexGhost: false, lobMine: null, epi: null, rex: null, veh: null, car: null, plane: null }, ...q }); }; return C;`);
+  const van = { n: "van" }, rod = { n: "hotrod", hotrod: true }, gold = { n: "gold car", gold: true }, bike = { n: "bike", moto: "s" }, heli = { n: "heli", heli: true }, gPlane = { n: "gold plane", gold: true, locked: true }, gHeli = { n: "gold heli", gold: true, heli: true, takenBy: "them" };
+  const owns = [gold, rod, van, bike], planes = [heli, gPlane, gHeli], drawn = [], S = { C: {}, out: [], owns, planes, showOwn: q => drawn.push(["car", q.n, !!q.shut]), showPlane: q => drawn.push(["plane", q.n, !!q.shut]) }, C = make(S);
+  C.now({}); assert.equal(C.inGame(), false);
+  for (const q of [{ mission: {} }, { sky: {} }, { epi: {} }]) { C.now(q); assert.equal(C.inGame(), true, `your own, with an end to get to: ${Object.keys(q)[0]}`); }
+  // the T-rex: out of it, wherever it's up to (anyone's fight puts you in it where you stand). A card asking you in goes too
+  for (const [q, out] of [[{ rexRole: "guest", rex: { live: true } }, ["card", "fight"]], [{ rexRole: "host", rex: { live: true } }, ["card", "fight"]], [{ rexArmed: 5 }, ["card", "fight"]], [{ lobMine: {} }, ["card", "lobby"]], [{}, ["card"]]]) { C.now(q); S.out = []; assert.equal(C.inGame(), false); C.games(false); assert.deepEqual(S.out, out); S.out = []; C.games(true); assert.deepEqual(S.out, []); }
+  drawn.length = 0;
+  C.now({}); C.games(false); assert.equal(C.off(), true);
+  // out of the lists everything goes by (what's near, what you can press, what's solid), the same lists, and drawn as put away
+  assert.deepEqual([S.owns.map(q => q.n), S.planes.map(q => q.n)], [["van", "bike"], ["heli"]]);
+  assert.deepEqual(drawn, [["car", "gold car", true], ["car", "hotrod", true], ["plane", "gold plane", true], ["plane", "gold heli", true]]);
+  C.games(false); assert.equal(owns.length, 2, "twice does no more");
+  drawn.length = 0; C.games(true); assert.equal(C.off(), false);
+  assert.deepEqual([owns.map(q => q.n).sort(), planes.map(q => q.n).sort()], [["bike", "gold car", "hotrod", "van"], ["gold heli", "gold plane", "heli"]]);
+  assert.ok(drawn.length === 4 && drawn.every(q => !q[2]) && [...owns, ...planes].every(q => !q.shut)); assert.equal(gPlane.locked, true, "still for whoever does the possum's mission");
+  C.games(true); assert.equal(owns.length + planes.length, 7, "and none twice over");
+  // in one of them as it goes: out you get
+  S.left = ""; C.now({ veh: "car", car: { own: rod } }); C.games(false); assert.equal(S.left, "car"); C.games(true); S.left = ""; C.now({ veh: "car", car: { own: van } }); C.games(false); assert.equal(S.left, "", "not out of the van"); C.games(true);
+  // put away, a ride's out of sight and not in the way
+  assert.match(app, /const showPlane = P => \{ if \(P\.takenBy \|\| P\.locked \|\| P\.shut\) return hideAll\(/); assert.match(app, /T\.invStatic\?\.own\(G, [^;]*\|\| !!G\.shut\);[^\n]*if \(G\.takenBy \|\| G\.shut\) return hideAll\(/);
+  // nor does a friend's T-rex come through, a fight start, or the possum's, the pool's or the sky's rings
+  for (const s of ["const rexArm = () => { if (!REX_TOWN || gamesOff || ", "const startMission = () => { if (gamesOff) return;", "if (pos.gold || mission || gamesOff) {", "|| gamesOff || P.heli || ("]) assert.equal(app.split(s).length, 2, s);
+  // (and whoever has a lobby open is told, once, so their card doesn't say you've been asked)
+  { const line = cut("      if (gamesOff) { if (k === \"lob\"", "\n"), told = [], got = new Function("S", `let { gamesOff, lobFid, lobK } = S; const { lobTold, lobNo, lobIn, rexSend } = S; return (k, fid, id) => { ${line}\n return "on it goes"; };`), S = { gamesOff: true, lobFid: "", lobK: "", lobTold: new Set(), lobNo: new Set(), lobIn: new Map(), rexSend: (d, to) => told.push([...d, to]) }, off = got(S);
+    for (const k of ["lob", "lob", "s", "end"]) assert.equal(off(k, "f1", "ash"), undefined); off("lob", "f2", "rod"); assert.deepEqual(told, [["lobno", "f1", "ash"], ["lobno", "f2", "rod"]]);
+    const host = got({ ...S, gamesOff: false, lobFid: "f1", lobIn: new Map([["ben", "Ben"]]) }); for (const [fid, id] of [["f1", "tom"], ["f1", "ben"], ["f9", "rod"]]) host("lobno", fid, id); assert.deepEqual([...S.lobNo], ["tom"], "not one who's in it, nor for somebody else's lobby"); assert.equal(host("s", "f1", "tom"), "on it goes");
+    assert.ok(app.indexOf(line) < app.indexOf('rexJoin(fid, "here"); rexOffer(')); for (const s of ["!lobIn.has(id) && !lobNo.has(id)", "lobIn.clear(); lobNo.clear();"]) assert.equal(app.split(s).length, 2, s); }
+}
+
+// ---- the race and Escape Artist (T.setGames), for each town, as it opens and after
+{
+  const src = cut("        const raceOn = () => { if (!T.race && ", "        // opened from a race invite (?race=1&from=Ash)");
+  const open = ({ place = "inv", off = false, search = "", away = [] } = {}) => { const log = [], T = { peers: {}, car: { games: on => log.push(`rides ${on}`), inGame: () => T.inGame } , raceLap: () => { log.push("lap"); T.race = race(); return true; } };
+    const race = () => ({ active: () => !!T.racing, dispose: () => log.push("race gone") }), tag = () => ({ busy: () => !!T.tagging, dispose: () => log.push("tag gone") });
+    new Function("T", "cfg", "OFF", "m", "F", "ground", "box", "RACE_LOGAN", "RACE_INV", "RACE_MOO_LAPS", "townRace", "chaseAsset", "$", "BS", "toast", "playerName", "exSay", "townShareUrl", "townPerks", "exCrumb", "window", "matchMedia", "exGamesOff", "location", "console", src)(
+      T, { place }, new Set(away), {}, {}, 0, 0, "logan's", "inverloch's", [1, 2], (a, b, c, d, e, K) => { log.push(`race ${K}`); return race(); }, place === "inv" ? { installEscapeArtist: () => { log.push("tag"); return tag(); } } : null, () => null, {}, 0, 0, 0, 0, () => ({}), {}, {}, () => ({ matches: true }), () => off, { search }, { warn: (...a) => assert.fail(a.join(" ")) });
+    return { T, log }; };
+  { const { T, log } = open(); assert.deepEqual(log, ["race inverloch's", "tag"]); assert.ok(T.race && T.tag && T.gamesOn);
+    log.length = 0; assert.equal(T.setGames(false), true); assert.deepEqual(log, ["rides false", "race gone", "tag gone"]); assert.ok(!T.race && !T.tag && T.gamesOn === false);
+    log.length = 0; assert.equal(T.setGames(true), true); assert.deepEqual(log, ["rides true", "race inverloch's", "tag"]); assert.ok(T.race && T.tag && T.gamesOn);
+    // in the middle of one, you're out of it: anyone's race puts you on its grid. (Their own dispose is what leaves: the others are told, and you're where you were)
+    for (const k of ["racing", "tagging"]) { T[k] = true; log.length = 0; assert.equal(T.setGames(false), true, k); assert.deepEqual(log, ["rides false", "race gone", "tag gone"]); T[k] = false; assert.equal(T.setGames(true), true); }
+    // but not rings you've started yourself
+    log.length = 0; T.inGame = true; assert.equal(T.setGames(false), false); T.inGame = false; assert.deepEqual([log, T.gamesOn], [[], true]);
+    // you'd said yes to a game of Escape Artist that hasn't started: they're told no
+    const sent = []; T.peers.tagSend = d => sent.push(d); T.tag.state = () => ({ said: { id: "abc" } }); assert.equal(T.setGames(false), true); assert.deepEqual(sent, [["no", "abc"]]); }
+  // and anyone who starts a race is told you're not on its grid
+  { const src = cut("gx((raw, id) => { try { if (T.race)", "});") + "})", out = [], T = { gamesOn: false, race: null }; let got; new Function("T", "gx", "sendRace", "console", src)(T, f => { got = f; }, d => out.push(d), {}); got(["host", "", "Ben"], "ben"); got(["go", "r1", 8000, ["me", "ben"]], "ben"); assert.deepEqual(out, [["out", "r1"]]); T.gamesOn = true; got(["go", "r2"], "ben"); assert.equal(out.length, 1, "(a town whose race couldn't be made)"); const heard = []; T.race = { got: (...a) => heard.push(a) }; got(["go", "r3"], "ben"); assert.equal(heard.length, 1); assert.equal(out.length, 1); }
+  { const { T, log } = open({ off: true }); assert.deepEqual(log, ["rides false"]); assert.ok(!T.race && !T.tag && !T.gamesOn); assert.equal(T.setGames(true), true); assert.ok(T.race && T.tag); }
+  // by an invite to one, they're on for that visit
+  for (const search of ["?race=1&from=Ash", "?rex=1", "?join=x&escape=1"]) assert.ok(open({ off: true, search }).T.gamesOn, search); assert.ok(!open({ off: true, search: "?join=x&embrace=1" }).T.gamesOn);
+  assert.deepEqual(open({ place: "logan" }).log, ["race logan's"]); assert.deepEqual(open({ place: "moo" }).log, ["lap"]); assert.deepEqual(open({ away: ["race"] }).log, ["tag"]);
+}
+
+// ---- what offers them: Go to, Jump to and the Prime signs. (Everything else silly's still there)
+for (const s of ['if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) top.push(', 'if (T.gamesOn && T.car?.bossGo && ["inv", "logan", "moo"].includes(T.cfg?.place)) out.push(', "if (!C || !T.gamesOn) return out;"]) assert.equal(app.split(s).length, 2, s);
+for (const [town, M] of [["Inverloch", inv], ["Moorooka", moo]]) { const L = T => M.FUN.filter(f => !f.when || f.when(T)).map(f => f.id), all = M.FUN.map(f => f.id), games = all.filter(id => ["race", "escape", "trex"].includes(id));
+  assert.deepEqual(L({ race: {}, tag: {}, gamesOn: true, car: { bossGo() {} } }), all, `${town}: all of it with games on`); assert.deepEqual(L({ race: null, tag: null, gamesOn: false, car: { bossGo() {} } }), all.filter(id => !games.includes(id)), `${town}: none of them with games off`); assert.ok(games.length >= 2 && all.length > games.length + 8); }
+
+// ---- the switch: everybody's, kept on the device, on unless it's been turned off, and nothing says game in Logan
+{ const src = cut("    const gamesSection = () => { if (!T.setGames) return null;", "    const soundSection = () => {"); assert.ok(!/isAsh|isExploreTester|addEventListener/.test(src)); assert.match(src, /exSay\("Show games", "Show extras"\)/);
+  assert.match(app, /const exGamesOff = \(\) => \{ try \{ return localStorage\.getItem\("an3d-games"\) === "off"; \} catch \{ return false; \} \};/); assert.match(app, /flat\("games", exSay\("Games", "Extras"\), \[gamesSection\(\)\]\)/);
+  const el = (tag, cls, text) => ({ tag, cls, text, kids: [], at: {}, setAttribute(k, v) { this.at[k] = v; }, append(...q) { this.kids.push(...q); } }), store = new Map(), said = [], T = { gamesOn: true, setGames: on => T.stuck ? false : (T.gamesOn = on, true) };
+  const sec = new Function("T", "el", "exSay", "place", "toast", "localStorage", src + "\nreturn gamesSection();")(T, el, a => a, "inv", t => said.push(t), { setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) }), sw = sec.kids[0];
+  assert.deepEqual([sw.at.role, sw.at["aria-checked"]], ["switch", "true"]); sw.onclick(); assert.deepEqual([sw.at["aria-checked"], store.get("an3d-games"), T.gamesOn], ["false", "off", false]); sw.onclick(); assert.deepEqual([sw.at["aria-checked"], store.has("an3d-games"), T.gamesOn], ["true", false, true]);
+  T.stuck = true; sw.onclick(); assert.deepEqual([sw.at["aria-checked"], store.has("an3d-games")], ["true", false], "in the middle of a game: nothing changes"); assert.deepEqual(said, ["Games are off on this device.", "Games are back on.", "You're in the middle of a game. Finish it first."]); }
+console.log("Settings > Games: ok");

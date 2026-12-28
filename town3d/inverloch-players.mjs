@@ -5,10 +5,13 @@
 // The uniforms are the pictures' colours in plain shapes: no club emblem, league badge, sponsor or the dress's artwork, and nobody's likeness.
 // Low memory: every player is copies of a few small shapes in the townspeople's own material (so no new shader and no pictures), worked out 30 times a
 // second and only with you near. No listeners, nothing fetched, nothing solid. A model swapped in later gets its own (frame looks for a new scene).
+// The two kids at the skate park next door go in the same way (inverloch-skaters.mjs), and so do the scouts round their fire across the road (inverloch-campfire.mjs) and the people at the bowls club (inverloch-bowlers.mjs).
+import { KIDS, MID, NEAR as KID_NEAR, SHORTS, SKIN as KID_SKIN, at as kidSpot, kidShapes, lane, pose, skater } from "./inverloch-skaters.mjs?v=2";
+import { FIRE, at as campSpot, camp, campShapes } from "./inverloch-campfire.mjs?v=1";
+import * as bowls from "./inverloch-bowlers.mjs?v=1";
 
 // ---- where: the oval's middle, its long way and its half sizes to the white line (the model works them out of town.json the same way), and Bangerz's court
 export const OVAL = { x: -275.204, z: -559.304, turn: 0.30419, a: 81.1, b: 58.59 }, COURT = { x: -182.62, z: -481.56, turn: 0.177, u: -8.9, a: 7.625, b: 15.25 };
-export const PLANE = { x: -223.5, z: -538.9, r: 9 };  // (parked on the oval: they go round it)
 const frameOf = o => { const c = Math.cos(o.turn), s = Math.sin(o.turn), x0 = o.x + (o.u || 0) * c, z0 = o.z + (o.u || 0) * s; return { out: (a, b) => [x0 + a * c - b * s, z0 + a * s + b * c], in: (x, z) => [(x - x0) * c + (z - z0) * s, -(x - x0) * s + (z - z0) * c], turn: (a, b) => Math.atan2(a * c - b * s, a * s + b * c) }; };
 export const oval = frameOf(OVAL), court = frameOf(COURT);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -28,13 +31,13 @@ function flying(ball, dt) { ball.t += dt; const k = Math.min(1, ball.t / ball.ti
 const SPOTS = [[-66, 0], [-58, -22], [-58, 22], [-36, 0], [-32, -30], [-32, 30], [0, -40], [0, 40], [6, 5], [-3, 1], [4, -8], [-8, 9], [32, -28], [34, 4], [32, 28], [57, -20], [66, 0], [57, 20]];
 export function footy() {
   const P = []; for (const team of [0, 1]) SPOTS.forEach(([a, b], i) => { const s = team ? -1 : 1; P.push(player(team, a * s + (team ? 1.3 : -1.3), b * s, { base: [a * s, b * s], mid: i > 7 && i < 12, n: i })); });
-  const ball = { a: 0, b: 0, y: .12, by: null, t: 0, wait: 1.5, spin: 0 }, plane = oval.in(PLANE.x, PLANE.z), G = { P, ball, goals: 0 }; let run = 0, mark = null, dead = 0;
+  const ball = { a: 0, b: 0, y: .12, by: null, t: 0, wait: 1.5, spin: 0 }, G = { P, ball, goals: 0 }; let run = 0, mark = null, dead = 0;
   const kick = p => { const s = p.team ? -1 : 1, left = Math.hypot(OVAL.a * s - p.a, p.b); p.kick = .45; ball.a = p.a; ball.b = p.b; ball.y = .5; ball.last = p;
-    if (left < 45) { fly(ball, { a: (OVAL.a + 7) * s, b: (Math.random() - .5) * 7 }, 4, .5 + left / 17, 5); mark = null; dead = 1; return; }
+    if (left < 45) { const b = (Math.random() - .5) * 7; fly(ball, { a: (OVAL.a + (s > 0 ? 3.6 - .2 * b - Math.abs(b) * .08 : 5.25 - Math.abs(b) * .13)) * s, b }, 4, .5 + left / 17, 5); mark = null; dead = 1; return; }  // (as far as the net behind the goals: inverloch-oval.mjs)
     const on = P.filter(q => q.team === p.team && q !== p && (q.a - p.a) * s > 8 && Math.hypot(q.a - p.a, q.b - p.b) < 46); mark = on.length ? on[Math.floor(Math.random() * on.length)] : nearest(P, p, q => q.team === p.team && q !== p);
     const d = Math.hypot(mark.a - p.a, mark.b - p.b); fly(ball, inside(mark.a + clamp(mark.va, -3, 3), mark.b + clamp(mark.vb, -3, 3)), 2, .5 + d / 17, 2 + d / 7); };
-  // (never to come down over the line, or by the plane, where nobody would get to it)
-  const inside = (a, b) => { const r = Math.hypot(a / (OVAL.a - 5), b / (OVAL.b - 5)); if (r > 1) { a /= r; b /= r; } const x = a - plane[0], y = b - plane[1], d = Math.hypot(x, y), R = PLANE.r + 2; return d < R ? { a: plane[0] + (d ? x / d : 1) * R, b: plane[1] + (d ? y / d : 0) * R } : { a, b }; };
+  // (never to come down over the line, where nobody would get to it)
+  const inside = (a, b) => { const r = Math.hypot(a / (OVAL.a - 5), b / (OVAL.b - 5)); if (r > 1) { a /= r; b /= r; } return { a, b }; };
   G.step = dt => {
     const by = ball.by; if (by) { ball.a = by.a; ball.b = by.b; run -= dt; const near = nearest(P, by, q => q.team !== by.team); if (Math.hypot(near.a - by.a, near.b - by.b) < 1.5) run -= dt * 2; if (run <= 0) kick(by); }
     else if (ball.time) { if (flying(ball, dt)) { ball.time = 0; if (dead) { dead = 0; G.goals++; ball.wait = 2; ball.back = true; } else { const p = nearest(P, ball); if (Math.hypot(p.a - ball.a, p.b - ball.b) < 2.6) { ball.by = p; run = 1.2 + Math.random() * 2.6; } mark = null; } } }
@@ -46,7 +49,6 @@ export function footy() {
       else if ((p === c1 || p === c2) && !(ball.by && ball.by.team === p.team)) { ta = ball.a; tb = ball.b; top = 5.9; }
       else { const d = Math.hypot(over.a - p.base[0], over.b - p.base[1]), k = p.mid ? .8 : .5 * Math.exp(-d / 50) + .12, w = p.n * 2.4 + (p.team ? .5 : 0); ta = p.base[0] + (over.a - p.base[0]) * k + Math.sin(w) * (p.mid ? 7 : 1.5) + (p.team ? .9 : -.9); tb = p.base[1] + (over.b - p.base[1]) * k + Math.cos(w) * (p.mid ? 7 : 1.5); top = p.mid ? 5 : 4.2; }
       const r = Math.hypot(ta / (OVAL.a - 3), tb / (OVAL.b - 3)); if (r > 1) { ta /= r; tb /= r; } move(p, ta, tb, top, dt, ball);
-      const da = p.a - plane[0], db = p.b - plane[1], d = Math.hypot(da, db); if (d < PLANE.r) { p.a = plane[0] + (d ? da / d : 1) * PLANE.r; p.b = plane[1] + (d ? db / d : 0) * PLANE.r; }
       p.arms = p === ball.by ? 2 : ball.time && !dead && ball.time - ball.t < .55 && Math.hypot(ball.to[0] - p.a, ball.to[1] - p.b) < 2.4 ? 1 : 0; }
     apart(P, 1.05); };
   return G; }
@@ -99,6 +101,7 @@ export const SHAPES = {
   short: () => shape(8).tube([[1.6, .106, .1, -.022], [1.68, .114, .12, -.012], [1.745, .085, .092, -.005], [1.77, .001, .001, 0]], () => WHITE),
   long: () => shape(8).tube([[1.57, .104, .098, -.026], [1.67, .113, .118, -.014], [1.745, .085, .092, -.005], [1.77, .001, .001, 0]], () => WHITE).tube([[1.32, .012, .012, -.175], [1.45, .032, .028, -.17], [1.66, .036, .03, -.145], [1.7, .012, .012, -.12]], () => WHITE),
   ball: () => shape(10).tube(...ball8(0, 1, 1, WHITE, 0, 0, 6)), stroke: () => { const S = shape(); S.pos.push(-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0); for (let i = 0; i < 4; i++) { S.nor.push(0, 0, 1); S.col.push(WHITE); } S.idx.push(0, 1, 2, 0, 2, 3); return S; } };
+const KID = { ...kidShapes(shape, ball8), ...campShapes(shape, ball8) }, BOWLER = bowls.bowlerShapes(shape, ball8);
 function dress([top, mid, hem], trim, bib) { const S = shape().tube([[.68, .245, .235], [.695, .243, .232], [.98, .15, .108]], (a, i) => i ? [hem, mid] : trim).tube([[.98, .15, .108], [1.16, .17, .118], [1.3, .176, .114], [1.4, .15, .095], [1.45, .072, .062]], (a, i) => Math.abs(Math.abs(a) - 90) < 10 && i < 3 ? trim : i ? top : [mid, top]).tube([[1.435, .08, .07], [1.455, .068, .06]], () => trim);
   return S.box(-.105, 1.13, .1, .105, 1.29, .135, bib).box(-.105, 1.13, -.135, .105, 1.29, -.1, bib); }
 function leg(shorts, sock, cuff, shoe, bare) { return shape(8).tube([[-.8, .042, .048], [-.6, .056, .062], [-.42, .052, .056]].slice(0, bare ? 2 : 3).map(r => bare ? [r[0] === -.6 ? -.74 : r[0], .044, .05] : r), () => sock).tube(bare ? [[-.74, .042, .048], [-.56, .056, .06], [-.4, .052, .056]] : [[-.45, .056, .061], [-.4, .055, .059]], () => bare ? SKIN : cuff).tube([[-.4, .05, .054], [-.2, .068, .07], [-.14, .074, .078]], () => SKIN).tube([[-.24, .086, .092], [.02, .084, .094]].map(r => bare && r[0] < 0 ? [-.1, .078, .084] : r), () => shorts).box(-.046, -.86, -.07, .046, -.785, .15, shoe); }
@@ -110,28 +113,43 @@ export const strokes = job => { const out = [], w = .068, h = .105, n = job.leng
 // ---- a player's place, turned to `h`, leaning `f`, `sx` wide, `sy` high, written straight into the copies' numbers
 function put(M, i, h, f, sx, sy, sz, x, y, z) { const o = i * 16, c = Math.cos(h), s = Math.sin(h), cf = Math.cos(f), sf = Math.sin(f); M[o] = c * sx; M[o + 1] = 0; M[o + 2] = -s * sx; M[o + 4] = s * sf * sy; M[o + 5] = cf * sy; M[o + 6] = c * sf * sy; M[o + 8] = s * cf * sz; M[o + 9] = -sf * sz; M[o + 10] = c * cf * sz; M[o + 12] = x; M[o + 13] = y; M[o + 14] = z; M[o + 15] = 1; }
 
-export const NEAR = 260, READ = 60;  // (from how far the games are drawn, and the letters)
+// (from how far the games are played and drawn, and the letters. 180 m, not 260, and counting how high you are: Ash, 25 December 2026, "so they stop running at the shops". All of A'Beckett Street is past it)
+// The kids at the skate park and the scouts are in the same group and have ranges of their own, so the group is still there to 260
+export const NEAR = 180, AROUND = 260, READ = 60;
 const HAIR = [0x2b1d14, 0x5a3a22, 0xc79a55, 0x171313, 0x8a5a30, 0xe0bf80, 0x3d2718], TINT = [0xffffff, 0xf3e2d4, 0xffffff, 0xd9b797, 0xf7ece4, 0xa9805f];
 
 export function installPlayers(T, m) {
   const F = footy(), N = netball(), all = [...F.P, ...N.P], games = [[F, oval, 0], [N, court, 36]]; for (let i = 0; i < 600; i++) { F.step(1 / 30); N.step(1 / 30); }  // (twenty seconds in when you get there)
-  let room = null, group = null, K = null, meshes = [], last = 0, model = null, letters = [], on = false;
+  let room = null, group = null, K = null, meshes = [], last = 0, model = null, letters = [], on = false, riders = null, scouts = null, rinks = null, green = null;
   N.P.forEach((p, i) => { for (const s of strokes(p.job)) letters.push([36 + i, ...s]); });
   const lifeOf = scene => scene.children.find(g => g.name === "life")?.userData.life;
   // whoever the town stood on the oval goes out to the boundary to watch, and a few to the side of the court
   const watch = life => { const w = life.walkers; if (!w) return 0; const who = []; for (let i = 0; i < w.n; i++) { if (w.deck[i] || w.scale[i] < .1) continue; const [a, b] = oval.in(w.home[i * 3], w.home[i * 3 + 2]), [u, v] = court.in(w.home[i * 3], w.home[i * 3 + 2]); if (Math.hypot(a / (OVAL.a + 1.5), b / (OVAL.b + 1.5)) < 1 || Math.abs(u) < 10 && Math.abs(v) < 17) who.push(i); }
-    who.forEach((i, k) => { let x, z, h; const spot = WATCH[k % WATCH.length], more = Math.floor(k / WATCH.length) * 1.1; if (spot.length === 1) { const t = spot[0] + more / 60, a = Math.cos(t) * (OVAL.a + 4), b = Math.sin(t) * (OVAL.b + 4); [x, z] = oval.out(a, b); h = oval.turn(-a, -b); } else { [x, z] = court.out(spot[0], spot[1] + more); h = court.turn(1, 0); }
-      const y = ground(x, z), s = w.scale[i]; w.home[i * 3] = x; w.home[i * 3 + 1] = y; w.home[i * 3 + 2] = z; w.len[i] = 0; (w.lie ??= [])[i] = new Float32Array(25).fill(y); w.street[i] = false;
+    who.forEach((i, k) => { let x, z, h; const spot = WATCH[k % WATCH.length], more = Math.floor(k / WATCH.length) * 1.1; if (spot.length !== 2) { const t = spot[0] + more / 60, off = spot[2] ?? 4, a = Math.cos(t) * (OVAL.a + off), b = Math.sin(t) * (OVAL.b + off); [x, z] = oval.out(a, b); h = oval.turn(-a, -b); } else { [x, z] = court.out(spot[0], spot[1] + more); h = court.turn(1, 0); }
+      const y = foot(x, z), s = w.scale[i]; w.home[i * 3] = x; w.home[i * 3 + 1] = y; w.home[i * 3 + 2] = z; w.len[i] = 0; (w.lie ??= [])[i] = new Float32Array(25).fill(y); w.street[i] = false;
       for (const q of [w.bodies, w.heads]) { put(q.instanceMatrix.array, i, h, 0, s, s, s, x, y, z); q.instanceMatrix.needsUpdate = true; } K.m.fromArray(w.bodies.instanceMatrix.array, i * 16); life.anLimbs?.(i, K.m, 0); }); return who.length; };
   const ground = (x, z) => { const g = model.groundAt(x, z), r = model.roadSurfaceAt?.(x, z); return r > g ? r : g; };
-  const build = scene => { const life = lifeOf(scene), like = life?.walkers?.bodies; if (!like) return false; model = T.pair?.cur || m; last = 0; const Inst = like.constructor, Geo = like.geometry.constructor, IAtt = like.instanceMatrix.constructor, Att = Object.getPrototypeOf(IAtt), Color = like.material.color.constructor, tint = new Color(), Group = life.group.constructor; K = { m: like.matrix.clone() }; meshes = []; group = new Group(); group.name = "sport"; group.visible = false; on = false;
-    const make = (name, n, colour, where) => { const S = SHAPES[name](), g = new Geo(), rgb = new Float32Array(S.pos.length); S.col.forEach((c, i) => tint.set(c).toArray(rgb, i * 3)); g.setAttribute("position", new Att(new Float32Array(S.pos), 3)); g.setAttribute("normal", new Att(new Float32Array(S.nor), 3)); g.setAttribute("color", new Att(rgb, 3)); g.setIndex(new Att(new Uint16Array(S.idx), 1));
-      const q = new Inst(g, like.material, n); q.name = `sport-${name}`; for (let i = 0; i < n; i++) q.setColorAt(i, tint.set(colour ? colour(i) : WHITE1)); q.instanceMatrix.setUsage(35048); q.computeBoundingSphere(); const [x, z, r] = where, s = q.boundingSphere; s.center.set(x, ground(x, z) + 1, z); s.radius = r; group.add(q); meshes.push(q); return q; };
+  // (whoever watches stands on what's been laid there since: two of them were up to their chests in the bank in front of the football club's rooms. Ash, 25 December 2026: "a few ppl are inside dirt")
+  const foot = (x, z) => { const g = ground(x, z), y = T.footY?.(x, z); return y > g && y < g + 2 ? y : g; };
+  const build = scene => { const life = lifeOf(scene), like = life?.walkers?.bodies; if (!like) return false; model = T.pair?.cur || m; last = 0; const Inst = like.constructor, Geo = like.geometry.constructor, IAtt = like.instanceMatrix.constructor, Att = Object.getPrototypeOf(IAtt), Color = like.material.color.constructor, tint = new Color(), Group = life.group.constructor; K = { m: like.matrix.clone() }; meshes = []; group = new Group(); group.name = "sport"; group.visible = false; on = false; green = null; const shapes = {};
+    const cut = name => { const S = (SHAPES[name] || KID[name] || BOWLER[name])(), g = new Geo(), rgb = new Float32Array(S.pos.length); S.col.forEach((c, i) => tint.set(c).toArray(rgb, i * 3)); g.setAttribute("position", new Att(new Float32Array(S.pos), 3)); g.setAttribute("normal", new Att(new Float32Array(S.nor), 3)); g.setAttribute("color", new Att(rgb, 3)); g.setIndex(new Att(new Uint16Array(S.idx), 1)); return g; };
+    const make = (name, n, colour, where, into = group) => { const g = shapes[name] ??= cut(name);
+      const q = new Inst(g, like.material, n); q.name = `sport-${name}`; for (let i = 0; i < n; i++) q.setColorAt(i, tint.set(colour ? colour(i) : WHITE1)); q.instanceMatrix.setUsage(35048); q.computeBoundingSphere(); const [x, z, r] = where, s = q.boundingSphere; s.center.set(x, ground(x, z) + 1, z); s.radius = r; into.add(q); if (into === group) meshes.push(q); return q; };
     const O = [OVAL.x, OVAL.z, 100], C = [...court.out(0, 0), 24], B = [-240, -530, 150];  // (who's in each, so it's skipped when it's all behind you)
     K.home = make("home", 18, null, O); K.away = make("away", 18, null, O); K.homeLegs = make("homeLegs", 36, null, O); K.awayLegs = make("awayLegs", 36, null, O); K.short = make("short", 36, i => HAIR[i * 5 % 7], O);
     K.homeDress = make("homeDress", 7, null, C); K.awayDress = make("awayDress", 7, null, C); K.bareLegs = make("bareLegs", 28, i => TINT[(36 + (i >> 1)) % 6], C); K.long = make("long", 14, i => HAIR[(i * 3 + 2) % 7], C); K.stroke = make("stroke", letters.length, i => letters[i][0] < 43 ? GOLD : BLACK, C);
-    K.arm = make("arm", 100, i => TINT[(i >> 1) % 6], B); K.head = make("head", 50, i => TINT[i % 6], B); K.ball = make("ball", 2, i => i ? 0xf3efd2 : 0xc8261c, B);
+    K.arm = make("arm", 100, i => TINT[(i >> 1) % 6], B); K.head = make("head", 50, i => TINT[i % 6], B); K.ball = make("ball", 2, i => i ? 0xf3efd2 : 0xc8261c, B); K.play = meshes.slice(); on = true;
+    if (T.footY && T.skateBase != null) { riders ??= KIDS.map(k => skater(k, lane(k, T.footY, T.skateBase))); const Q = [...MID, 24]; K.kid = KIDS.map((k, i) => make("kid" + i, 1, null, Q)); K.thigh = make("thigh", 4, i => SHORTS[i >> 1], Q); K.shin = make("shin", 4, i => KID_SKIN[i >> 1], Q); K.kidArm = make("kidArm", 4, i => KID_SKIN[i >> 1], Q); K.board = make("board", 2, null, Q); for (const q of [...K.kid, K.board]) q.castShadow = true; roll(0); }
+    scouts = T.footY ? camp(make, T.footY) : null;
+    // (the bowls club: a group of its own, as it's across town, drawn from the shapes above where they fit)
+    if (T.footY) { const c = bowls.COLOURS, Q = [...bowls.MIDDLE, 24], put = (name, n, colour) => make(name, n, colour, Q, green); green = new Group(); green.name = "bowlers"; green.visible = false; rinks ??= [0, 1].map(r => { const g = bowls.rink(r); for (let i = 0; i < 600 + r * 1000; i++) g.step(1 / 30); return g; });
+      K.green = { shirt: put("shirt", 8, c.shirt), head: put("head", 8, c.skin), hat: put("hat", 8, c.hat), arm: put("arm", 16, c.arm), thigh: put("bowlThigh", 16, c.trousers), shin: put("bowlShin", 16, c.trousers), shoe: put("shoe", 16, c.shoe), ball: put("ball", 10, c.ball) }; K.mat = put("stroke", 4, c.mat);
+      K.turf = T.footY(...bowls.MIDDLE); bowls.lay(K.mat.instanceMatrix.array, K.turf); life.group.add(green); bowl(0, true); }
     life.group.add(group); P.watching = watch(life); draw(true); return true; };
+  // (the kids: a step on, then where every piece of them goes)
+  const roll = dt => { const [board, thigh, shin, arm] = [K.board, K.thigh, K.shin, K.kidArm].map(q => q.instanceMatrix.array); riders.forEach((s, i) => { if (dt) s.step(dt); pose(s, i, T.skateBase, { board, thigh, shin, arm, body: K.kid[i].instanceMatrix.array }); }); for (const q of [K.board, K.thigh, K.shin, K.kidArm, ...K.kid]) q.instanceMatrix.needsUpdate = true; };
+  // (the bowlers: a step on, then where every piece of them goes. The small things only when you're near enough to see them)
+  const bowl = (dt, close) => { const { shoe, ball } = K.green, all = Object.values(K.green); if (dt) for (const g of rinks) g.step(dt); shoe.visible = ball.visible = K.mat.visible = close; bowls.pose(rinks, K.turf, Object.fromEntries(Object.entries(K.green).map(([k, q]) => [k, q.instanceMatrix.array])), close); for (const q of all) if (close || q.visible) q.instanceMatrix.needsUpdate = true; };
   const draw = read => { let n = 0; for (const [g, land, from] of games) { const net = from > 0, b = g.ball; g.P.forEach((p, i) => { const id = from + i, [x, z] = land.out(p.a, p.b), h = land.turn(Math.sin(p.h), Math.cos(p.h)), s = (net ? .96 : 1.04) + (id * 7 % 5) * .015, run = net ? Math.min(.42, p.sp * .16) : Math.min(.9, p.sp * .2), sw = Math.sin(p.st) * run, f = Math.min(.16, p.sp * .028), y = ground(x, z) + (net ? .025 : .045) + Math.abs(Math.cos(p.st)) * Math.min(.07, p.sp * .014) + (p.arms === 1 && !net ? .22 : 0);
         const [body, legs, hair, k] = net ? [i < 7 ? K.homeDress : K.awayDress, K.bareLegs, K.long, i % 7] : [i < 18 ? K.home : K.away, i < 18 ? K.homeLegs : K.awayLegs, K.short, i % 18], sh = Math.sin(h), ch = Math.cos(h), sf = Math.sin(f), cf = Math.cos(f);
         put(body.instanceMatrix.array, k, h, f, s, s, s, x, y, z); put(K.head.instanceMatrix.array, id, h, f, s, s, s, x, y, z); put(hair.instanceMatrix.array, i, h, f, s, s, s, x, y, z);
@@ -143,11 +161,14 @@ export function installPlayers(T, m) {
     // the letters ride on the dress: across it, up it, and out from the bib, each stroke turned its own way
     K.stroke.visible = read; if (read) { const S = K.stroke.instanceMatrix.array; for (const [id, x, y, len, turn, back] of letters) { const i = id - 36, B = (i < 7 ? K.homeDress : K.awayDress).instanceMatrix.array, o = i % 7 * 16, t = n++ * 16, c = Math.cos(turn), s = Math.sin(turn), e = back ? -1 : 1, z = e * .1395; for (let k = 0; k < 3; k++) { const X = B[o + k] * e, Y = B[o + 4 + k], Z = B[o + 8 + k]; S[t + k] = (X * c + Y * s) * len; S[t + 4 + k] = (Y * c - X * s) * .017; S[t + 8 + k] = Z * e; S[t + 12 + k] = B[o + 12 + k] + X * x + Y * y + Z * z; } S[t + 15] = 1; } }
     for (const q of meshes) if (q !== K.stroke || read) q.instanceMatrix.needsUpdate = true; };
-  const P = { watching: 0, footy: F, netball: N, get group() { return group; }, get meshes() { return meshes; }, letters: letters.length,
+  // (what inverloch-town-sound.mjs listens to: the games, the kids and where each is, and the fire)
+  const P = { oval, court, kidAt: r => kidSpot(r.u, r.k.v), fire: campSpot(...FIRE), get riders() { return riders; }, get rinks() { return rinks; }, get green() { return green; },
+    watching: 0, footy: F, netball: N, get group() { return group; }, get meshes() { return meshes; }, letters: letters.length,
     frame() { const scene = m.insides?.()?.scene; if (!scene) return; if (scene !== room || !group?.parent) { if (!build(scene)) return; room = scene; }
-      const now = performance.now(), dt = (now - last) / 1000; if (dt < 1 / 31) return; last = now; const c = m.getCamera?.(); if (!c) return; const near = Math.min(Math.hypot(c.x + 240, c.z + 530), Math.hypot(c.x - OVAL.x, c.z - OVAL.z)) < NEAR; if (near !== on) { on = near; group.visible = near; } if (!near) return;
-      const step = Math.min(dt, .1); F.step(step); N.step(step); const [u, v] = court.in(c.x, c.z); draw(Math.hypot(u, v) < READ); } };
+      const now = performance.now(), dt = (now - last) / 1000; if (dt < 1 / 31) return; last = now; const c = m.getCamera?.(); if (!c) return; const step = Math.min(dt, .1); if (green) { const d = Math.hypot(c.x - bowls.MIDDLE[0], c.z - bowls.MIDDLE[1]); green.visible = d < bowls.NEAR; if (green.visible) bowl(step, d < bowls.CLOSE); }
+      const up = c.y - 18, off = Math.min(Math.hypot(c.x + 240, up, c.z + 530), Math.hypot(c.x - OVAL.x, up, c.z - OVAL.z)), about = off < AROUND, near = off < NEAR; if (about !== group.visible) group.visible = about; if (near !== on) { on = near; for (const q of K.play) q.visible = near; } if (!about) return;
+      if (near) { F.step(step); N.step(step); const [u, v] = court.in(c.x, c.z); draw(Math.hypot(u, v) < READ); } if (K.board && Math.hypot(c.x - MID[0], c.z - MID[1]) < KID_NEAR) roll(step); if (scouts?.near(c)) scouts.draw(c, step); } };
   return P; }
 const WHITE1 = 0xffffff;
-// round the boundary (the angle round it, from the plane's end), and beside the court (across it, along it)
-export const WATCH = [[1.35], [1.43], [1.52], [1.72], [1.95], [.62], [.7], [2.45], [-17.4 + 8.9, -4], [-17.4 + 8.9, -2.8], [-17.4 + 8.9, 3.6], [-1.2], [-1.28], [-2.1]];
+// round the boundary (the angle round it, from its east end, and how far out where the fence is further than 4 m: they stand behind it), and beside the court (across it, along it)
+export const WATCH = [[1.35], [1.43], [1.52], [1.72], [1.95], [.62], [.7], [2.17], [-17.4 + 8.9, -4], [-17.4 + 8.9, -2.8], [-17.4 + 8.9, 3.6], [-1.4, 0, 9.1], [-1.46, 0, 8.9], [-2.1, 0, 6.6]];

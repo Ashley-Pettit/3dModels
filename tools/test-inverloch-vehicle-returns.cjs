@@ -40,7 +40,9 @@ test("a preset swap restores every borrowed car and mirrors returns while swappi
     invGraphicsPresets:["auto","low","medium","high"],performance:{now:()=>0},$:()=>({}),bsNote(){},BS,
     requestAnimationFrame:f=>frames.push(f)};
   const src=between("  function townModelPair(", "    return m;\n  }") + "    return m;\n  }";
-  const pair=vm.runInNewContext(src.replace("T.pair = { initialPreset","T.pair = { changeQuality:changeQuality, initialPreset")+";townModelPair",ctx);
+  // (a fixed level keeps nothing for a second town, so none's ever built: this one's made as if it could be, as Auto on a computer does)
+  assert.ok(src.includes("const single = () =>"));
+  const pair=vm.runInNewContext(src.replace("const single = () =>","const single = () => false &&").replace("T.pair = { initialPreset","T.pair = { changeQuality:changeQuality, initialPreset")+";townModelPair",ctx);
   const m=pair(T,{create() { const created=model(); models.push(created); return created; }},{children:[]},{place:"inv"},{},{});
   await m.ready;
   m.driveCar(1,1,8,0,12); m.driveCar(2,2,11,0,9); m.driveCar(3,3,-1,1,16);

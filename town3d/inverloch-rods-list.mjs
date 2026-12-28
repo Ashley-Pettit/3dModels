@@ -1,0 +1,107 @@
+// The places on Rod's list (24 December 2026: "Covers things I noticed were wrong in the current model for central Inverloch features"), each in a file of its own, drawn
+// from the photos he took that day. They share one set of pictures and patterns (inverloch-kit.mjs), so they're added together. Raise a place's ?v= when its file changes.
+import { placesKit } from "./inverloch-kit.mjs?v=12";
+import * as church from "./inverloch-church.mjs?v=12";
+import * as lane from "./inverloch-lane.mjs?v=14";
+import * as inlet from "./inverloch-inlet.mjs?v=13";
+import * as school from "./inverloch-school.mjs?v=14";
+import * as bp from "./inverloch-bp.mjs?v=12";
+import * as bowls from "./inverloch-bowls.mjs?v=11";
+import * as yacht from "./inverloch-yacht.mjs?v=11";
+import * as scouts from "./inverloch-scouts.mjs?v=11";
+import * as cfa from "./inverloch-cfa.mjs?v=12";
+import * as arcade from "./inverloch-arcade-front.mjs?v=8";
+import * as netball from "./inverloch-netball.mjs?v=9";
+import * as shop from "./inverloch-bottle-shop.mjs?v=9";
+import * as skate from "./inverloch-skate-corner.mjs?v=6";
+import * as ramsey from "./inverloch-ramsey.mjs?v=3";
+import * as childcare from "./inverloch-childcare.mjs?v=6";
+import * as almare from "./inverloch-almare.mjs?v=6";
+import * as rsl from "./inverloch-rsl.mjs?v=9";
+import * as warrawee from "./inverloch-warrawee.mjs?v=6";
+import * as bear from "./inverloch-bear-street.mjs?v=10";
+import * as beach from "./inverloch-beach-park.mjs?v=5";
+import * as thompson from "./inverloch-thompson.mjs?v=2";
+import * as airfield from "./inverloch-airfield.mjs?v=6";
+import * as police from "./inverloch-police.mjs?v=5";
+import * as beachBox from "./inverloch-beach-box.mjs?v=5";
+import * as tennis from "./inverloch-tennis.mjs?v=6";
+import * as rainbow from "./inverloch-rainbow-park.mjs?v=9";
+import * as point from "./inverloch-point.mjs?v=6";
+import * as cabins from "./inverloch-cabins.mjs?v=4";
+import * as theInlet from "./inverloch-the-inlet.mjs?v=5";
+import * as surfside from "./inverloch-surfside.mjs?v=4";
+import * as kinder from "./inverloch-kinder.mjs?v=3";
+import * as toilets from "./inverloch-jetty-toilets.mjs?v=3";
+import * as jetty from "./inverloch-jetty.mjs?v=4";
+import * as coach from "./inverloch-coach-stop.mjs?v=1";
+import * as prime from "./inverloch-prime-signs.mjs?v=20";   // (the boards of the three signs on the empty block; not one of Rod's, but built with the same kit)
+import * as corner from "./inverloch-corner-store.mjs?v=2";
+import * as angling from "./inverloch-angling-club.mjs?v=3";
+import * as lucky from "./inverloch-lucky13.mjs?v=3";
+import * as hub from "./inverloch-hub.mjs?v=4";
+import * as hubInside from "./inverloch-hub-inside.mjs?v=2";
+import * as motel from "./inverloch-motel.mjs?v=2";
+import * as reilly from "./inverloch-reilly.mjs?v=3";
+import * as laAuto from "./inverloch-la-auto.mjs?v=1";
+import * as dirtyThree from "./inverloch-dirty-three.mjs?v=2";
+import * as carnival from "./inverloch-carnival.mjs?v=5";   // (only what's there all year: its button puts the rest up, inverloch-carnival-rides.mjs)
+import * as gladeBush from "./inverloch-glade-bush.mjs?v=4";
+import * as ripple from "./inverloch-ripple.mjs?v=3";
+import * as thompsonReserve from "./inverloch-thompson-reserve.mjs?v=1";   // (what stands round the oval: thompson, above, is the cricket pitch in the middle of it)
+import * as four from "./inverloch-four-williams.mjs?v=4";
+import * as foreshore from "./inverloch-ramsey-foreshore.mjs?v=2";
+import * as surfClub from "./inverloch-surf-club.mjs?v=4";
+import * as mitre from "./inverloch-mitre10.mjs?v=2";   // (Mitre 10, and Gas & Hire next door)
+import * as yards from "./inverloch-wonthaggi-yards.mjs?v=1";   // (the panel beater's, the firewood and the truck, past the mini golf)
+import * as cashinBush from "./inverloch-cashin-bush.mjs?v=1";   // (the big gum, the care home's sign and the belt of trees across from Mitre 10)
+import * as lionsBbq from "./inverloch-lions-bbq.mjs?v=1";   // (the shelter in The Glade, and the young trees along the path)
+import * as infoShelter from "./inverloch-info-shelter.mjs?v=2";   // (by beach track 27, with the bush round it)
+import * as bbqShed from "./inverloch-bbq-shed.mjs?v=5";   // (in Rainbow Park, with its garden and the coloured fence)
+import * as mensShed from "./inverloch-mens-shed.mjs?v=4";   // (in the Recreation Reserve's corner, with its garage and yard)
+import * as reserveToilets from "./inverloch-reserve-toilets.mjs?v=1";   // (behind the footy club rooms, with the hedge along Bolding Place)
+import * as reserveWayIn from "./inverloch-reserve-way-in.mjs?v=3";   // (the ticket booth, and the reserve's edge up Sandy Mount Avenue and round the corner)
+import * as townhouses from "./inverloch-townhouses.mjs?v=1";   // (the six on the corner of Reilly Street and Bayview Avenue, with the footpaths round them)
+import * as reillyVerge from "./inverloch-reilly-verge.mjs?v=1";   // (the scout hall's corner across from them: the traffic island, the footpath and fence round it, and the grass and old trees down that side)
+import * as pensioners from "./inverloch-pensioners.mjs?v=1";   // (Pensioners Point: the cypresses, tables, bins and boards, the bays and the scrub. point, above, is the houses across the road)
+import * as anglingShore from "./inverloch-angling-shore.mjs?v=1";   // (the shore by the Angling Club: the path, the gravel car park, the bush, the two tracks and the beach)
+import * as oval from "./inverloch-oval.mjs?v=1";   // (the Recreation Reserve's: the fence round it with its boards, the nets behind the goals and the timekeepers' building)
+import * as bolding from "./inverloch-bolding-place.mjs?v=1";   // (the lane beside the reserve: its poles and signs, the corner across from the Men's Shed, and the power line down Sandy Mount Avenue)
+import * as ramseyTracks from "./inverloch-ramsey-tracks.mjs?v=1";   // (Ramsey Boulevard's side of the beach, from the fitness stop to Pensioners Point: the bush, tracks 24, 23 and 22, the old path behind the dunes, the lawn and the gravel)
+import * as beckettSouth from "./inverloch-beckett-south.mjs?v=3";   // (the other side of A'Beckett Street from the arcade: Gigi by Nature to the dentist)
+import * as beckettKerb from "./inverloch-beckett-kerb.mjs?v=1";   // (what's along the kerb there, in front of the pie shop, the agency and Benny's: the garden beds, the brick path, the tables, the post box and the phone)
+import * as espy from "./inverloch-espy.mjs?v=1";   // (the Esplanade Hotel, all but its end wall by the drive-through, which is the bottle shop's, and its beer garden, which is app.html's)
+import * as beckettBack from "./inverloch-beckett-back.mjs?v=2";   // (behind the south side: the hair studio, the arcade's gable, the back of the bakery, the art studio's shed and the gum, then the yard at the end of the drive-through, the pub's other garden and the gravel)
+import * as shoreTrack from "./inverloch-shore-track.mjs?v=1";   // (the track along the water behind the Bowls Club: the bush and the sand beside it)
+import * as bpCorner from "./inverloch-bp-corner.mjs?v=1";   // (in front of the BP: the traffic island and its signs, the green sign and the light on the corner, and the white house next door)
+import * as surfShore from "./inverloch-surf-shore.mjs?v=1";   // (the beach past the wire fence by the surf club's tables: the scrub along the old bank, what's on the sand, and the marker by the rescue trailer)
+import * as scottArcade from "./inverloch-scott-arcade.mjs?v=2";   // (the arcade at 7 A'Beckett Street, between the pie shop and Alex Scott and Staff, as far as the glass at the back)
+import * as soundshell from "./inverloch-soundshell.mjs?v=1";   // (at The Glade: the iron, its arches, the stage and its ramp, and the room behind)
+import * as gladeLawn from "./inverloch-glade-lawn.mjs?v=1";   // (the lawn beside it: its trees, the tables by the path, the big gums by the car park, and the trees round the timber stairs)
+import * as espUnits from "./inverloch-esplanade-units.mjs?v=1";   // (the brown-brick townhouses across The Esplanade from The Glade: four along the street, five behind, the pool and the carport)
+import * as ullathornes from "./inverloch-ullathornes.mjs?v=2";   // (the roundabout on Ullathornes Road and Headland Way, with the concrete down the middle of Headland Way and the bush across the road)
+import * as rainbowBays from "./inverloch-rainbow-bays.mjs?v=1";   // (Ramsey Boulevard beside the park: the footpath along the parking bays, and the trees past them)
+import * as verges from "./inverloch-verges.mjs?v=1";   // (bush and trees beside places that were here before them: behind the jetty's boating signs, and behind L.A. Auto Service's)
+import * as rainbowSouth from "./inverloch-rainbow-south.mjs?v=1";   // (Rainbow Park from the playground down: the path round the old cypresses, the bed with the boulders, the gravel to The Glade and to the car park, and the gate)
+import * as ayrTrack from "./inverloch-ayr-track.mjs?v=1";   // (the bush track from there to Ayr Creek Reserve: gravel, the bush and old gums along its north side, and the back fences of Julia Street)
+
+export const PLACES = { church, lane, inlet, school, bp, bowls, yacht, scouts, cfa, arcade, netball, skate, shop, childcare, almare, ramsey, rsl, warrawee, bear, beach, thompson, airfield, police, beachBox, tennis, rainbow, point, cabins, theInlet, surfside, toilets, jetty, coach, prime, kinder, corner, angling, lucky, hub, motel, reilly, laAuto, dirtyThree, carnival, gladeBush, ripple, thompsonReserve, surfClub, mitre, yards, cashinBush, hubInside, lionsBbq, infoShelter, four, foreshore, bbqShed, mensShed, reserveToilets, reserveWayIn, townhouses, reillyVerge, pensioners, anglingShore, oval, bolding, ramseyTracks, beckettSouth, beckettKerb, espy, beckettBack, shoreTrack, bpCorner, surfShore, scottArcade, soundshell, gladeLawn, espUnits, ullathornes, rainbowSouth, rainbowBays, ayrTrack, verges };
+const all = Object.values(PLACES);
+// the model's own buildings these stand in for, the roundabouts a place draws the islands of (asked with the middle of the ring), where nobody made up stands, and what the model scatters that has to go
+export const gone = (x, z) => all.some(p => p.gone?.(x, z)), ownIslands = (x, z) => all.some(p => p.ownIslands?.(x, z)), noPeople = (x, z) => all.some(p => p.noPeople?.(x, z)), clearings = all.flatMap(p => p.clearings || []);
+// what's parked there, for the town's own cars you can drive
+export const cars = all.flatMap(p => p.cars || []);
+// a building of the model's that a place draws part of: the outline it should have instead (x1, z1, x2, z2 ...), or nothing
+export const outline = (x, z) => all.map(p => p.outline?.(x, z)).find(Boolean) || null;
+
+// The ones out at the edges of the town, each with the other places' pictures it draws with. They've a kit of their own with only those in it, so they're pieces of their own: none of it's drawn unless you're
+// looking that way, and it doesn't add to what's drawn in the middle of town
+export const OUT = { ullathornes: ["ripple.bushy", "ripple.clump", "gladeBush.top", "surfside.keep"], ayrTrack: ["ripple.clump", "ripple.bushy", "gladeBush.top"] };
+
+export function installRodsList(THREE, T, m, o = {}) {
+  const names = Object.keys(PLACES), art = Object.fromEntries(names.flatMap(name => Object.entries(PLACES[name].art || {}).map(([n, a]) => [name + "." + n, a])));
+  const set = (mine, pictures) => { const kit = placesKit(THREE, T, m, { ...o, art: Object.fromEntries(Object.entries(art).filter(([n]) => pictures.some(v => n === v || n.startsWith(v + ".")))) });
+    for (const name of mine) try { PLACES[name].build(kit.place(311 + names.indexOf(name) * 97, name), T, m, o); } catch (e) { console.warn("Inverloch: " + name + " could not be added", e); }  // (one that fails leaves the others standing)
+    return kit.finish(); };
+  const far = names.filter(n => OUT[n]), near = names.filter(n => !OUT[n]); return { ...set(near, near), out: set(far, [...far, ...far.flatMap(n => OUT[n])]) };
+}

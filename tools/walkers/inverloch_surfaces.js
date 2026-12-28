@@ -2,10 +2,20 @@
 // inverloch_walks.py, which works out where people walk from it. Printed as one line of JSON.
 //   python3 build.py /tmp/site/3dModels && (cd /tmp/site && python3 -m http.server 8765 --bind 127.0.0.1)
 //   node tools/walkers/inverloch_surfaces.js [http://localhost:8765/3dModels] > /tmp/surfaces.json
-const { chromium } = require('playwright'), base = process.argv[2] || 'http://localhost:8765/3dModels';
+// The people walking about are taken out first: one standing on the church's drive as it was read left a gap in the footpath there (25 December 2026).
+const { chromium } = require('playwright'), path = require('path'), base = process.argv[2] || 'http://localhost:8765/3dModels';
+// Paved, but not for strolling on: they count as inside a building. The BP's forecourt, but for the strip across its drive that the footpath follows; the school's garden beds either side of
+// its ramps (their bark is much the colour of pavers); the island of the roundabout on Williams Street;
+// the row of low plants along the kerb behind the arcade (they're under knee height, so they don't count as something standing there)
+const LEAVE = async () => { const load = f => import(path.join(__dirname, '../../town3d', f)), [S, B] = await Promise.all([load('inverloch-school.mjs'), load('inverloch-bp.mjs')]), P = (at, ...q) => q.map(p => at(...p));
+  const inside = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[i], [d, e] = R[j]; if (b > z !== e > z && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+  const top = S.PATH[1] + .1, beds = [P(S.at, [-37, top], [-13.3, top], [-12.3, -9.4], [-10.9, -8.5], [-5.4, -1.8], [-.9, -.3], [-.9, 1.5], [-37, 1.5]), P(S.at, [-9, top], [-9.3, -10.2], [-.42, -1.6], [-.3, -2.6], [2.5, -3.5], [7.1, -6.8], [12.2, -9], [12.1, top]), P(S.at, [17.7, top], [15.6, -7.2], [13.5, -6], [4.3, -.8], [4.5, 1.5], [73.5, 1.5], [73.5, top])];
+  const fore = [[-17.1, -590.7], [-17.1, -580.95], [-27.5, -579.8], [-33, -581.6], ...P(B.at, [-4.6, 10], [-4.6, 22.8], [21.8, 22.8]), [-61.2, -612.4], [-45.6, -611.2], [-44.4, -607.5], [-34, -597.3], [-28.3, -592.4]];
+  beds.push([[-116.5, -396.6], [-116.5, -394.1], [-110, -392.7], [-104.9, -392.05], [-100.6, -391], [-100, -393.8]]);
+  return (x, z) => beds.some(r => inside(r, x, z)) || (x < -30.5 || x > -23.5) && inside(fore, x, z) || Math.hypot(x + 5, z + 608) < 9; };
 // in the page. rgb: the colour on top (sRGB); kind: 1 the ground itself, 2 something laid on it; block: something stands there between 0.6 and 1.9 m
 // up; inside: in a building. Rows run north to south from Z0, columns west to east from X0
-const READ = String.raw`(() => { const process_skip = (o, p) => { const mt = [].concat(o.material)[0]; return mt.transparent && !/guest/.test(p); }; const S = window.__inv.scene, m = BS.town.model, T3 = BS.B.THREE, X0 = -340, Z0 = -530, ST = .4, W = 975, H = 875; S.updateMatrixWorld(true);
+const READ = String.raw`(() => { const process_skip = (o, p) => { const mt = [].concat(o.material)[0]; return mt.transparent && !/guest/.test(p); }; const S = window.__inv.scene, m = BS.town.model, T3 = BS.B.THREE, X0 = -340, Z0 = -690, ST = .4, W = 975, H = 1275; S.updateMatrixWorld(true);
   const g = new Float32Array(W * H); for (let j = 0; j < H; j += 5) for (let i = 0; i < W; i += 5) { const v = m.groundAt(X0 + i * ST, Z0 + j * ST); for (let b = 0; b < 5 && j + b < H; b++) for (let a = 0; a < 5 && i + a < W; a++) g[(j + b) * W + i + a] = v; }
   const top = new Float32Array(W * H).fill(-1e9), rgb = new Uint8Array(W * H * 3), kind = new Uint8Array(W * H), block = new Uint8Array(W * H), v = new T3.Vector3();
   const enc = c => Math.max(0, Math.min(255, Math.round((c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055) * 255)));
@@ -27,4 +37,6 @@ const model = [['this.raf=requestAnimationFrame(this.frame);', 'this.raf=request
   await c.addInitScript(() => { window.WebSocket = class { constructor() { throw new Error('no sockets'); } }; try { for (const [k, v] of [['an-player', 'Tom'], ['an3d-ctl', 'gmaps'], ['an-tut', 'offered']]) localStorage.setItem(k, v); } catch {} });
   const p = await c.newPage(); p.setDefaultTimeout(600000); await p.goto(`${base}/inverloch/explore/`, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.BS && BS.town?.model && BS.fly && !document.querySelector('.ex-load'), null, { polling: 1000 }); await p.waitForTimeout(6000);
-  console.log(JSON.stringify(await p.evaluate(READ))); await b.close(); })().catch(e => { console.error(e); process.exit(1); });
+  await p.evaluate(() => BS.town.walkers?.dispose?.()); await p.waitForTimeout(1500); const out = await p.evaluate(READ), roofs = Buffer.from(out.inside, 'base64'), leave = await LEAVE();
+  for (let j = 0; j < out.H; j++) for (let i = 0; i < out.W; i++) if (leave(out.X0 + i * out.ST, out.Z0 + j * out.ST)) roofs[j * out.W + i] = 1; out.inside = roofs.toString('base64');
+  console.log(JSON.stringify(out)); await b.close(); })().catch(e => { console.error(e); process.exit(1); });

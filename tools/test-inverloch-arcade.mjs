@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { at, back, front, WEST, EAST, SOLID, WALK, COURT, SKY, inside, light } from "../town3d/inverloch-arcade.mjs";
+import { at, back, front, installArcade, WEST, EAST, SOLID, WALK, COURT, SKY, inside, light } from "../town3d/inverloch-arcade.mjs";
+import { fights } from "./flicker/planes.mjs";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8"), app = read("app.html");
 const line = app.slice(app.indexOf("const INV_TOWN = ") + 17).split("\n")[0], town = JSON.parse(line.replace(/;\s*$/, ""));
@@ -39,3 +40,9 @@ test("it's lit by its doors and skylights, and the skylights are over it", () =>
 });
 
 test("the app loads it, and stands on its floor", () => { assert.match(app, /inverloch-arcade\.mjs\?v=\d+/); assert.match(app, /arcadeAsset\.installArcade\(/); assert.match(app, /A\.floorAt\(x, z\) \?\? deck/); });
+test("no two surfaces of it share a spot, and flicker", () => {
+  const ctx = new Proxy({}, { get: (o, k) => k === "measureText" ? () => ({ width: 10 }) : k === "getImageData" ? () => ({ data: new Uint8ClampedArray(16) }) : /^create/.test(k) ? () => ({ addColorStop() {} }) : o[k] ?? (() => {}), set: (o, k, v) => (o[k] = v, true) }); globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
+  const Color = class { setHex(h) { const l = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; this.r = l(h >> 16 & 255); this.g = l(h >> 8 & 255); this.b = l(h & 255); return this; } }; let parts = [];
+  installArcade({ Color }, { groundAt: () => 14, addParts: p => (parts = parts.concat(p)) }, { to: (x, z) => [x, z], grid: { polygon() {}, post() {}, box() {}, worldBox() {} } }); assert.ok(parts.length > 2 && parts.every(p => p.positions.length));
+  assert.deepEqual(fights(parts).map(f => `${f.area} square metres at ${f.at}: ${f.of.join(" and ")}`), []);
+});

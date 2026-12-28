@@ -107,6 +107,11 @@ check round what you built (it takes a minute or two and must say "nothing flick
 `node tools/flicker/check.js <moorooka|inverloch> http://localhost:8765/3dModels <x> <z> <radius>`. More in `town3d/README.md`, "two things in
 the same space flicker".
 
+**A box's ends count too.** Most of what was still flickering on 25 December 2026 was a box ending level with the wall beside it, or its back on the
+wall it's fixed to: stop it 3 cm short, or take it 1 cm or more past. Make the radius reach every corner of what you built, the back as well. If your
+piece has a test that builds it, add `assert.deepEqual(fights(parts), [])` from `tools/flicker/planes.mjs`: it takes a second and runs on every pull
+request (`tools/test-inverloch-rods-list.mjs` has one).
+
 Where this comes from: on 23 December 2026 Ash said of Moorooka's Med Hub "It happens when two things compete for same space. Can you look around
 for all occurrences of this and try not to do in future". This section is Claude's reading of that; if Ash words it differently, his wording wins.
 
@@ -184,8 +189,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   fixed until he says so. There's no stick test to run first any more: the two-finger test held in a desktop browser while the stick dropped on
   his phone (Ash, 24 November 2026: "It hasn't been picking up the bug anyway"; 22 December 2026: "Drop the stick test from your rules as it
   doesn't work anyway"). Older notes that ask for it are out of date.
-- **If Ash reports the stick dropping again,** revert the most recent change to Explore loading or input first, then investigate.
-  Don't stack fixes on top.
+- **If Ash reports the stick dropping again,** first ask if the phone's on the charger, and to try it unplugged: that was the cause on 28 December 2026 (below). If it still drops unplugged, read the stick log and ask him to run Stick check (below) while it's still dropping, before touching any code (26 December 2026: "Don't revert, look for the cause
+  and fix"). Revert the most recent change to Explore loading or input only if the log shows the page doing something just before the drops: a stall, a scroll, a resize. Don't stack fixes on top.
 - **Resolved 29 November 2026: the stick dropped because the page changed under a held thumb.** Ash's iPhone (Safari and Edge) said
   "Move stick let go: the phone cancelled the touch (0 other fingers down)": not a second finger, not Explore restarting. Fixed in
   #560 (live as 9458c0c; Ash: "Issue resolved, mark this as a resolve for the future"). Keep all of these:
@@ -198,10 +203,7 @@ has broken three times. Before any change that touches Explore's input, loading 
     and the news render all skip while `BS.fly` is set.
   - *Don't move or rescale the game sheet while a finger is down.* #434's zoom fit did, and came out with #557; it came back in #561
     fitting only once every finger is up (without it an iPhone that zooms in anyway stays zoomed: "Regression? Zoom issue").
-  - *The Move stick says why it let go* (#558): `BS.stickLog` for everyone, and a toast for Ash only when Settings > Admin > Joystick
-    notes is on (off from 13 December 2026: "Hide the joystick dropped error note, bring it back if we get the joystick error. Sometimes
-    it shows when there is no problem"; it's `localStorage` "an-stick-notes"). When Ash reports a drop, ask him to turn it on, then ask what
-    it says: "the phone cancelled the touch" means the browser took the touch (look for page scrolling, viewport or layout
+  - *The Move stick says why it let go* (#558): `BS.stickLog` for everyone, posted to the log since 23 December 2026 (below). The toast and its switch are gone. In the log: "the phone cancelled the touch" means the browser took the touch (look for page scrolling, viewport or layout
     changes under the thumb); "Explore closed or restarted" means `bsFlyOff` ran mid-game.
   - Music that decodes in the middle of a fight (#446) is still a suspect for lag; decode it before the fight starts.
 - **7 December 2026: an iPhone can cancel a thumb that's still down and give it straight back as a new touch.** Ash, with nothing
@@ -262,13 +264,120 @@ has broken three times. Before any change that touches Explore's input, loading 
 - **24 December 2026: the pivot goes by where on the screen you tap, by itself.** Ash: "if I click near the centre of the screen it shouldn't turn at all middle 30%. If I click hard
   on the sides it should turn more. If I run into a wall, still pivot the camera". `goGain`: nothing in the middle 30%, about the old turn half way out, half as much again at the edge (a quarter
   with a mouse). A walk stopped by a wall hands its turn to `F.faceTo`, as one that gets there does, so a thumb on either stick still ends it. No listener, timing or DOM change.
-  **Not confirmed on his iPhone yet: if the stick drops, take this out first.** Later that day: "pivot is just slightly oversteering on pc, leave mobile", 20% less, so
-  `GO_PAST_MOUSE` went from 0.6 to 0.28 (a mouse's turn is 1.28 times the click's, was 1.6); nothing touched for a finger.
+  **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
+- **24 December 2026: Moorooka's taps, by itself.** Ash: "Apply the same pivot rules from Inverloch to moorooka". The rules were the same already, but Moorooka's model never said how wide its view is, so taps were worked out for 50 degrees
+  when it's 60: off the middle of the screen you walked to a spot about a quarter too near it, and the view turned about a quarter less than in Inverloch, where the same thing was put right earlier that day (`m.fov`, in `app.html`). So a tap
+  at the side turns Moorooka's view further than before. No listener, timing or DOM change. Asked whether the sticks hold in Moorooka with it, Ash
+  said on 25 December 2026, 8:01 am: "Stick working atm" (live then: `15c40b0` or `6afee36`, with the night's driveways, kerbs, car parks and places in too). If one drops there after all, this is the first to take out.
 - **23 December 2026: two more moving cars in each town, by itself** (`MORE` in `townTraffic`; the ones that drive off come back too). More cars on
   21 November were followed by "Joystick bug is back". These are made one at a time and never under a held thumb. **Not confirmed on his iPhone yet:
   if the stick drops, take this out first.**
+- **23 December 2026, night: the sticks go by the fingers really on the glass, and drops go to a log, not the screen.** Ash asked why all three
+  towns break at once (they're one app: the stick code is the same in every page, so a change to one town's own model can't be the whole cause when all
+  three drop), then, given three gaps found in the code: "Do this. 1-3 but don't notify me. Just backend logs". Keep these:
+  - *Each touch event's own list (`e.touches`) has the say.* A thumb the phone says has lifted, or cancels, is kept if another touch is already
+    where it was, or lands there within 0.15 s of a lift (1.5 s of a cancel). One missing from the list with no message is waited for, then let go.
+  - *A second finger beside a held thumb doesn't take the stick.* It did: when that finger lifted, the stick let go under the thumb, with nothing in the log.
+  - *The 0.4 s wait counts a frozen page as 60 ms*, so the touch waiting behind the freeze is read before the stick gives up.
+  - *No toast, and no Joystick notes switch.* `BS.stickLog` has both sticks' drops and catches. They're posted beside the crash notes as `k: "stick"`,
+    only when the app is put away or Explore closes, never mid-game, and kept 24 hours. When Ash reports a drop, read them first (don't ask him to):
+    `curl -s "https://explore-posts.ashley-98e.workers.dev/explore-3dmodels-crash-k8w3t/json?poll=1&since=24h" | grep stick`
+  - `node tools/sticks/real-fingers.js` plays each of these to the code (no build needed). It doesn't show that an iPhone holds the stick.
+  **Not confirmed on his iPhone yet: if the stick drops, take this out first.**
 - **24 December 2026: getting round 1 Albatross Drive, by itself** (Inverloch only: `bsGoVia`, `bsToDoor`, `bsHouseLens`, and `T.openHouse.tap` in `clickGo`). It touches how a tap walks you and
   how walls stop you, but only in and round that house, and adds no listener, fetch or DOM change. **Not confirmed on his iPhone yet: if the stick drops in Inverloch, take this out first.**
+- **25 December 2026: "Inverloch joystick bug near footy oval and scout campfire"** (live then: `7fc3f01`). Looked at in Chrome and Safari's engine at phone size, walking through both with
+  the stick held: it never let go, so the cause isn't known. What only those two places share is that morning's players and scouts (#1526, #1619) and their sounds (#1628), all light (about 0.5 ms and
+  0.1 ms a frame). Settings, Time and graphics, Town sounds switches the sounds off on the phone, so try that before taking code out. Not it: the parked car you pass being swapped for a close-up
+  one (`selectCabin`) builds a shader under a held thumb, but the main street does it ten times in 40 m and the oval not once.
+- **25 December 2026: a phone doesn't keep a second copy of what the app adds to Moorooka and Logan** ([#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647), live as
+  [`1ab74cc`](https://github.com/Ashley-Pettit/3dModels/commit/1ab74cc)). It goes behind the loading screen, and nothing's loaded, drawn or let go of once you're playing. But it's about memory on a phone, as 14 December's were.
+  **Not confirmed on his iPhone yet: the list two entries down says which to take out first.**
+- **25 December 2026: Inverloch opens with less memory** ([#1652](https://github.com/Ashley-Pettit/3dModels/pull/1652)), for the crashes while it loads. Shapes and sign pictures go to the graphics chip behind the loading
+  screen and are let go of there, where they used to go as you first looked their way, in the middle of a game. Nothing's sent early or let go of once you're playing, and no listener or timer changed. It went live minutes after the
+  sticks' own change (#1502), so: **not confirmed on his iPhone yet. If a stick drops in Inverloch and not in Moorooka, take this out first; if it drops in both, #1502.**
+- **25 December 2026: which to take out first.** Four changes that were held for Ash went live between 3:21 and 3:39 pm, so a drop after that could be any of them. Go by where it drops:
+  - *All three towns:* [#1502](https://github.com/Ashley-Pettit/3dModels/pull/1502), the sticks' own code.
+  - *Moorooka only:* [#1654](https://github.com/Ashley-Pettit/3dModels/pull/1654), about 40% less drawn in each frame (only Moorooka has it; no listener, timer or fetch), then #1647.
+  - *Moorooka and Logan:* [#1647](https://github.com/Ashley-Pettit/3dModels/pull/1647).
+  - *Inverloch only:* [#1652](https://github.com/Ashley-Pettit/3dModels/pull/1652).
+
+  **None of the four is confirmed on his iPhone yet.** The live version with all of them in is [`1fa99d4`](https://github.com/Ashley-Pettit/3dModels/commit/1fa99d4) or later.
+- **26 December 2026: "Joystick bugged in Inverloch near mechanic ... Don't revert, look for the cause and fix"** (Moorooka too). **The phone was taking the thumbs away, and nothing we'd changed switched it on
+  or off.** The stick log has at least 125 cancels between 2:55 and 4:16 am, in both towns' Home Screen apps and in Edge, and a fresh start didn't stop it. The sticks' code was the same to the letter in the
+  version that worked the evening before (`6f03702`), the four that dropped (`a2824eb`, `8eaf4d1`, `02c4dae`, `bedea93`) and the one that worked again at 4:49 am (`ad72ed8`; Ash: "Sticks are now working in
+  game and in the stick check"). So a good spell after a fix goes out doesn't show the fix did it.
+  - *How an iPhone can do it*, on a simulated one (iOS 27.2; branch `claude/stick-ios-swipe-lab`, `tools/sticks/ios/lab`), with two sticks and no game: hold Move, and put a second touch within 8 points of the
+    bottom of the screen. When it moved 14 points, iOS took the thumb away 60 times out of 60, about 0.4 s after it landed. When it kept still, or was 14 points up, never. iOS's own log calls it the app
+    switcher's edge swipe, "began & stealing touches": the heel of a hand on the bar at the bottom. `touch-action: none` doesn't stop it, and a page can't ask iOS to hold that swipe off. (A native app can,
+    with `preferredScreenEdgesDeferringSystemGestures`, and the iPhone app does: 27 December, next.) **Likely on Ash's phone, not proven there:** Stick check was only run once it had come good.
+  - *Turned down:* walking on for a moment after a dropped thumb ([#1677](https://github.com/Ashley-Pettit/3dModels/pull/1677), closed). Ash: "That doesn't sound useful". Don't bring it back.
+- **27 December 2026: "Inverloch has the joystick bug back". A hand resting on the bar at the bottom is enough, and the iPhone app now holds that swipe off** ([#1794](https://github.com/Ashley-Pettit/3dModels/pull/1794)). His Home Screen app dropped a stick eight times in 108 s (`0bb902c`, 8:50 to 8:53 pm), then
+  not once in the next 210 s on the same version. All eight were the phone cancelling the touch, four of them within 0.3 s of a thumb landing. With both thumbs down, both went in the same millisecond.
+  - *How, on a simulated iPhone* (iOS 27.2, branch `claude/stick-ios-app-hold`): a hand resting 4 points up from the bottom and not moving, then a thumb put on either stick. iOS took the thumb every time, about a quarter of a second after it landed: 15 of 15 in a Home Screen app, 15 of 15 in the iPhone app without
+    the hold. Never with no hand there. It also takes both thumbs when they're already down and a hand lands on the bar (21 of 21), and one that's already down when the hand slides (36 of 36, within 8 points of the bottom), but not when that hand only rests (0 of 9, the thumb steering or still). So it comes and
+    goes with how he's holding the phone, and nothing in the game starts or stops it. Near the corners the page isn't told about the hand at all, so the stick log can't show it.
+  - *The iPhone app asks iOS to hold that swipe off* (`ExploreViewController` in `app-ios/ios/App/App/SceneDelegate.swift`): the same touches, and a hand coming back to the bar eight times in nine seconds, never took a thumb. One swipe up stays in the game and two leave the app. A web page can't ask for it, in
+    Safari, in Edge or on the Home Screen, so there it can still happen. The app waits on Apple approving Ash's developer account. **Not proven on his iPhone: if a stick drops in the iPhone app as well, the bar isn't the cause.**
+  - *Until then:* keep hands off the bar at the bottom, or play with Guided Access on (Settings, Accessibility), which turns the iPhone's own swipes off. Neither has been tried on his iPhone.
+  - *Looked at, and not it:* that evening's changes (#1782 to #1785: the same version both dropped and held); iOS 27 losing touches once a text box has gone (27 holds in Safari, none lost); a swipe back from the side (WebKit needs a page you tapped your way from, and doesn't take touches already down).
+  - *Turned down:* a Stick check button in Settings, and a stick log that says more. Ash: "no these have been tried b4. not useful". Don't offer them again. (He'd run Stick check in Edge while the game that dropped was the Home Screen app, so its clean result said nothing.)
+- **A crash note isn't always a crash** (27 December 2026). Ash's iPhone sent four for Moorooka between 6 pm and 2:43 am, all `s: "open"`, 4.2 to 4.3 s in, with nothing drawn yet. His next visit was 8 to 17 minutes after each, and three
+  times he was playing Inverloch in between. A page the phone closes is opened again within seconds (the ones at 11:08 am the same day, from another iPhone, were). It looks like he'd put the app away while the town was still being built, when the page is too busy to
+  note it. Moorooka fixed on High was weighed on a simulated iPhone to be sure: 830 to 905 MB at most, and it never closed. So read `gap` in the note first (seconds from the end to the next visit): under about 20 is a crash, minutes probably isn't.
+- **Is it the phone or the game? Stick check says** (26 December 2026, Ash: "Please consider Seperately the case for device issue"): <https://ashley-pettit.github.io/3dModels/stick-check/> is Explore's
+  two sticks with no game behind them (`tools/sticks/check/page.html`). When a stick is dropping, ask Ash to hold both there for a minute, in the browser or the Home Screen app, whichever is dropping.
+  Its four goes, 12 seconds each: just the sticks; with a page to go back to, as Explore has; the sticks 70 px higher and 14 px further in; the page claiming the touch. The result is in the stick log
+  with `"p": "check"`, `goes` being `[seconds, drops, flickers, lifts]` for each. Drops there mean the phone or iOS, not Explore, and which go has fewest says what would help. In each drop's line `xy` is
+  `[down x, down y, x and y when it went, width, most fingers down in the second before]` and `o` is anything else on the glass, `[x, y, width, ms it had been there]`: a hand on the bar at the bottom.
+- **26 December 2026: Escape Artist holds you still on purpose** (Inverloch, `town3d/escape-artist.mjs`): two seconds when you're caught, five at the start, by `F.numbTil`. The sticks' code isn't touched. It was only on for Ash, his testers and
+  whoever came by an invite to it until 28 December 2026, when he had it turned on for everyone ("Yes on"). That doesn't confirm the sticks on his iPhone. To put it back, set `ESCAPE_ALL` to false in `app.html`. If a stick "drops" in the middle of a game of it, check the stick log for a cancel first: he may only have been caught.
+- **27 December 2026: Escape Artist has bots** (Inverloch, `town3d/escape-bot.mjs`), so he can play it by himself. Only in a game with one in. No listener, timer or fetch, the sticks' and walking code aren't touched, and with a thumb held right through a game nothing on the page comes or goes as a bot
+  gets in and out of cars. Chat and Emote don't count bots (`folk` in `townPeers`): Chat would have come and gone each time one ran past 200 m. The one new thing in play is its car's shape, sent to the graphics chip when it gets in, as when another player does. **Not confirmed on his iPhone yet: if a stick drops only in a game with a bot, have it stay on foot first** (`ride: false` in `botsPlay`).
+- **27 December 2026, night: Escape Artist has the police** (Inverloch, `C.copReady` to `C.copOff` in `townCar`). Only in a game of it. The sticks' code isn't touched. New in play: being caught changes which of your car's two looks shows (both are
+  made at the start, and with a thumb held right through nothing on the page comes or goes: Code 1 and Lights wait for it to lift), and Request air support, a button that's always laid out and only shown or not, its one touch listener passive. Pressing it puts you in a plane, as Get in does. **Not confirmed on his iPhone
+  yet: if a stick drops only in Escape Artist, read the stick log, then ask whether it was at a catch or on air support.** At a catch, take out the `C.copSwap` line in `role` (`escape-artist.mjs`) first.
+- **28 December 2026: Escape Artist's spins, radio and lights in the sky** (Inverloch, only in a game of it). The sticks' code isn't touched, and with a thumb held right through a catch the stick stayed held. New in play: whoever's caught is held for 3 seconds and spun
+  (`spinMe`), so **a car that won't go just after a catch isn't a dropped stick**; on foot the view turns by itself for that long; and the lights over the police are moved each frame (made as the game starts). The radio's two recordings are fetched as the countdown starts and decoded then and as the police
+  are let go. **Not confirmed on his iPhone yet: if a stick drops only in Escape Artist, read the stick log, then take out `haloMake` in `place`, then `radio(g, t)` in the frame.**
+  Later that night only whoever's caught is held (3 s). New in play: gold round the new escape artist (made as the game starts, moved each frame), their speed doubled for 10 s, and at the final minute the escape artist's put in a helicopter by itself, thumbs down or not, as Request air support does: its
+  buttons (Up, Down, Get out) come up then. **Not confirmed on his iPhone yet: if a stick drops right as the final minute starts, that's the first to look at** (`finale` in `escape-artist.mjs`).
+  At 3 am: caught in any car, or getting into an ordinary one as the police, it's swapped for your police car under you, with nothing on the page changing. Caught in a van, a motorbike or the like, the buttons do change, so that waits for no thumb on a stick, or for the 3 seconds to be up (`copSwap` in `role`). Caught flying, you're put in the police plane as the 3 seconds end, thumbs down or not, as Request air support does (`copWing`).
+- **28 December 2026, 2:15 am: "Joystick bugged"** (in Escape Artist, minutes after its roll, gloat, bumping and boats went live). The stick log has 28 drops between 2:15 and 2:30 am, in Edge (`6f2cfc4`) and then the Home Screen app (`3cad0c9`), all of them the phone cancelling the touch with no stall, scroll or
+  resize before it. Several times running it took the thumb again 0.1 to 0.2 s after it came back, as a simulated iPhone does with a hand resting on the bar at the bottom (27 December, above). But he'd had 40 minutes of the game that night with none (`140b378` in Edge, `4a0607b` in the Home Screen app), so what went live between is a suspect as well:
+  [#1809](https://github.com/Ashley-Pettit/3dModels/pull/1809), [#1810](https://github.com/Ashley-Pettit/3dModels/pull/1810), [#1811](https://github.com/Ashley-Pettit/3dModels/pull/1811), [#1812](https://github.com/Ashley-Pettit/3dModels/pull/1812), [#1813](https://github.com/Ashley-Pettit/3dModels/pull/1813).
+  Looked at so far, in Chrome at phone size: with a thumb held through the start of two games the page stays exactly the screen, nothing scrolls and the stick holds; every touch listener's passive; `real-fingers.js` passes. **It wasn't the game: Stick check,
+  with no game in it, did the same on his iPhone at 2:39 am** (Edge, iOS 27.2.1). Six cancels in 4 seconds, 0.72 to 0.85 s apart, both thumbs at the same instant when both were down, and as soon as 0.01 s after landing. That's too soon and too regular to be how a thumb was held, and it doesn't quite fit the hand on the bar either (about 0.25 s after a
+  thumb lands, on the simulated one). So don't revert any of the five for this. **It's his charger** (Ash, 2:41 am, asked to try
+  it unplugged: "It's the charger"; "absolutely certain joystick issue is related to charger"). A noisy charger upsets a touch screen while you're touching it, and iOS takes the touch before the page hears of it, so no change to the page can stop it.
+- **28 December 2026, afternoon: Escape Artist's take-off, and back in it after a crash** (Inverloch, only in a game of it). The sticks' code isn't touched, and there's no new listener, timer or fetch while you play. New in play: at 1:00 left everyone's put in a plane on the ground, thumbs down or not, as the helicopter was before it
+  (its buttons come up then); Boost shows in a plane; Unstick can come up after a second and goes by itself; and the game's written to the tab's storage once a second (1 to 2 KB). **Not confirmed on his iPhone yet: if a stick drops right as the final minute starts, look at `C.copRun` in `finale` first, and if it's any time in a game,
+  `store` in the frame.**
+- **28 December 2026, later that afternoon: joining Escape Artist late, and a pink light over the escape artist** (Inverloch). The sticks' code isn't touched, and there's no touch or pointer listener (one for keys, on a computer). New in play: anyone in town while there's a game on is asked once if they want in, never under a held
+  thumb; the light's made with the town and only moved; and names go pink, or small, as it changes hands. If enough people join late the lights over the police are made again, which waits for no thumb. **Not confirmed on his iPhone yet: if a stick drops as someone joins, that's `haloMake(lights(g))` in the frame.**
+- **26 December 2026: Inverloch opens lighter on an iPhone.** Ash: "Moorooka and Inverloch are crashing on iPhones. We may need to detect the device on load and load the appropriate graphics setting". `window.anPhone` works out which iPhone it is as the page opens,
+  4 GB ones stay on Low, and the smaller ones have Inverloch's signs painted smaller. And each picture painted for the town is emptied once it's been sent to the graphics chip, as Moorooka's are. All of it is behind the loading screen: no listener, timer or fetch,
+  and nothing's sent, loaded or let go of once you're playing. **Not confirmed on his iPhone yet: if a stick drops in Inverloch and not in Moorooka, take `spent` out of `letGo` (in `townModelPair`) first.**
+- **26 December 2026: Moorooka opens light on a phone** ([#1707](https://github.com/Ashley-Pettit/3dModels/pull/1707)), because Safari was closing it as it opened. No listener, touch or page layout changed, and less goes on while you play: the
+  signs' pictures used to go to the graphics chip one a frame as you walked, and now they're all there before you start. That does bring back part of #1194 (signs let go of once they're sent, and packed normals), but all behind the loading screen. The one new thing
+  in play is `turnUp`: the shadows come on by themselves a few seconds in, only with nothing touching the screen, by the same switch Auto has used since 24 December. **Not confirmed on his iPhone yet: if a stick drops in Moorooka and not in Inverloch, take
+  `turnUp` out first.**
+- **26 December 2026: the carnival's rides turn** (Inverloch, `T.carnival`, `town3d/inverloch-carnival-rides.mjs`). No listener, timer, fetch, picture or page change: about 0.1 ms, 30 times a second at most, only within 170 m of the reserve (the wheel 620 m), and all of it's sent behind
+  the loading screen. **Not confirmed on his iPhone yet: if a stick drops by the reserve and not elsewhere in Inverloch, see if the carnival's up** (it's off since 27 December, below, unless its button's been pressed). If it is, have him pack it away and try again before taking any code out.
+- **27 December 2026: the carnival's off until its button's pressed** (Inverloch, `T.carnival`, `T.carnivalBtn`, `T.carnivalDay`), so there's less in town than there was. New in play: a question to Ash's Worker every 30 s within 400 m of the reserve, as Market day has, and the stand's round
+  button, which is only ever moved by `transform` (Market day's is the same now: it was shown, hidden and resized as you walked). Pressed, it goes up over three frames, about a quarter of a second in all on a slow machine and never under a thumb. No listener on a stick or the view. **Not confirmed on
+  his iPhone yet: if a stick drops on Reilly Street and not elsewhere in Inverloch, take out the `T.carnivalDay = ` line in `app.html` first.**
+- **27 December 2026: Moorooka's animals and its sounds, each by itself.** The animals ([#1739](https://github.com/Ashley-Pettit/3dModels/pull/1739), `T.herd` and `T.car.zoo`, as Inverloch has had since the 26th) are bent and moved a few times a second near you. The sounds (`T.heard`) are worked out 20 times a
+  second, and the game's sound now starts on your first tap on foot there, never under a thumb, by the code Inverloch has used for weeks. No listener, fetch or page change in either. **Not confirmed on his iPhone yet: if a stick drops in Moorooka and not in Inverloch,** have him turn off Town sounds
+  (Settings, Time and graphics) and then the animals (Settings, Explore's parts) before taking any code out.
+- **27 December 2026: Moorooka's loading screen goes sooner** ([#1746](https://github.com/Ashley-Pettit/3dModels/pull/1746), Ash: "Yes"): 1.5 to 8 s after the town's ready, not 5 to 15, as Inverloch's has been since 24 December (`QUICK` in
+  `townModelOpen`). Same work in the same order, and no listener, timer or fetch, but a phone that needs more than 8 s has the rest come in while you play. **Not confirmed on his iPhone yet: if a stick drops in Moorooka in the first half minute and
+  not in Inverloch, read the stick log, then take this out first.**
+- **27 December 2026: a blank screen under every town** (Ash: "Make this a blank screen to avoid loading unnecessary stuff"), by itself. The old weather screen's 3D canvas, scenes and forecast card aren't made any more (`bsBuild`,
+  `renderWeather`), so a phone has one 3D canvas where it had two. It's all behind the loading screen, less is built and nothing new is loaded or let go of once you're playing, and no listener, timer or fetch changed: the view's touches still land on
+  `#bsGl`, now an empty canvas. But it's memory and loading in all three towns, as 14 December's were. Live as [`d71eef1`](https://github.com/Ashley-Pettit/3dModels/commit/d71eef1) ([#1799](https://github.com/Ashley-Pettit/3dModels/pull/1799)).
+  Confirmed on his iPhone, 28 December 2026, 1:12 am: "Stick working". The stick log had three games in Inverloch by then with it in (`d71eef1`, `6b798ad`, `253300b`) and no stick let go; none from Moorooka or Logan, so if one drops in all three towns
+  after all, look here early.
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.

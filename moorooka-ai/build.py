@@ -15,7 +15,8 @@ from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_APP = os.path.join(HERE, "..", "app.html")
-EXPLORE_3D = "https://ashley-pettit.github.io/3dModels/moorooka/explore/"
+EXPLORE_3D = "https://moorooka.prime3d.au/?via=hey"  # Moorooka Prime (via: Usage in its Settings can say who came from here)
+EXPLORE_3D_PAGE = "https://moorooka.prime3d.au/moorooka-prime/"  # what it is, for the chat to send people to
 
 # Meet locals: the only suburbs, interests and meeting places a profile may use. One list, shared by the page and the
 # Cloudflare Worker, so a profile can never carry a place or an interest somebody typed in themselves. Every meeting
@@ -83,7 +84,7 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and"))
 
 
-ACRONYMS = {"BP", "BWS", "AMW", "BCM", "RJ", "MCA", "FF", "GJ", "AFG", "SJK", "HRG", "JAX", "JB", "KD", "JSK", "H&R", "C&K",
+ACRONYMS = {"BP", "BWS", "AMW", "BCM", "RJ", "MCA", "FF", "GJ", "AFG", "TLC", "SJK", "HRG", "JAX", "JB", "KD", "JSK", "H&R", "C&K",
             "RE/MAX", "4WD", "BBQ", "YG", "RSPCA", "KTM", "B", "C", "M", "N"}
 SMALL = {"OF", "AND", "THE", "A"}
 
@@ -272,10 +273,11 @@ def build_biz(app, data_js):
 
 
 def png_icons(out):
-    """Home-screen icons, the vet's sign mark the app shows (icons/make.cjs draws them)."""
+    """Home-screen icons: the cow in its yellow square (icons/make.cjs draws them from icons/cow.svg)."""
     src = os.path.join(HERE, "icons")
     if os.path.isdir(src):
-        for f in os.listdir(src): shutil.copy(os.path.join(src, f), out)
+        for f in os.listdir(src):
+            if f.endswith(".png"): shutil.copy(os.path.join(src, f), out)
 
 
 def main():
@@ -301,7 +303,7 @@ def main():
         if b["s"] not in (b["a"] or ""): t += f" ({b['s']})"
         return t
     directory = "\n".join(line(b) for b in sorted(biz, key=lambda x: (x["c"], x["n"].lower())))
-    knowledge = knowledge.replace("EXPLORE_3D_URL", EXPLORE_3D).replace("{{DIRECTORY}}", directory or "(not available)")
+    knowledge = knowledge.replace("EXPLORE_3D_URL", EXPLORE_3D_PAGE).replace("{{DIRECTORY}}", directory or "(not available)")
     knowledge = knowledge.replace("{{JOB_CATS}}", ", ".join(JOBS["cats"])).replace("{{JOB_SUBURBS}}", ", ".join(MEET["suburbs"]))
     events = read_events(data)
     knowledge = knowledge.replace("{{EVENTS}}", event_lines(events))
@@ -312,31 +314,37 @@ def main():
     html = (html.replace("/*DATA*/", data).replace("/*BIZ*/", "const BIZ = " + json.dumps(biz, ensure_ascii=False, separators=(",", ":")) + ";")
                 .replace("/*KNOWLEDGE*/", kjson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("/*ENDPOINT*/", a.endpoint).replace("BUILD_ID", build)
                 .replace("EXPLORE_3D_URL", EXPLORE_3D).replace("APP_URL", APP_URL))
-    import base64
+    import base64, urllib.parse
+    cow = re.sub(r">\s+<", "><", re.search(r"<svg[^>]*>(.*)</svg>", read("icons/cow.svg"), re.S)[1].strip())
+    tiny = re.sub(r'<path class="num".*?/>|<g class="stalk">.*?</g>', "", cow)   # the browser tab's: too small for the postcode and the grass
+    html = html.replace("/*COW*/", cow).replace("FAVICON", "data:image/svg+xml," + urllib.parse.quote(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#FFC72E'/><g transform='translate(32 32.5) translate(-32 -32.7)'>{tiny}</g></svg>".replace('"', "'"), safe=" ='/:.,()-"), 1)
     uri = lambda p, mime: f"data:{mime};base64," + base64.b64encode(open(os.path.join(HERE, p), "rb").read()).decode()
     for k in ("day", "dawn", "dusk", "night"):   # the street on the home page, for each sky
-        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-")): html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp")
+        for tag, n in (("IMG_SCENE_", "scene-"), ("IMG_CARS_", "cars-"), ("IMG_TOWN_", "town-"), ("IMG_SHOPS_", "shops-")):
+            if f"{tag}{k}" not in html: continue
+            pic = open(os.path.join(HERE, "assets", f"{n}{k}.webp"), "rb").read()   # (a retaken picture gets a new address, so nobody sees an old saved copy)
+            html = html.replace(f"{tag}{k}", uri(f"assets/{n}{k}.webp", "image/webp") if a.artifact else f"{n}{k}.webp?v={hashlib.md5(pic).hexdigest()[:6]}")
     if a.artifact:   # one self-contained page: fonts and pictures inline
         html = re.sub(r"<!--PWA-->.*?<!--/PWA-->", "", html, flags=re.S)
-        html = (html.replace("FONT_GEIST", uri("assets/geist.woff2", "font/woff2")).replace("FONT_DISPLAY", uri("assets/bricolage.woff2", "font/woff2")).replace("IMG_3D", uri("assets/moorooka-3d.jpg", "image/jpeg")).replace("IMG_HERO", uri("assets/moorooka-hero.jpg", "image/jpeg"))
+        html = (html.replace("FONT_GEIST", uri("assets/geist.woff2", "font/woff2")).replace("FONT_DISPLAY", uri("assets/bricolage.woff2", "font/woff2"))
                     .replace("IMG_ICON", uri("icons/icon-180.png", "image/png")))
     else:            # the site: separate files the browser can cache
-        html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_3D", "moorooka-3d.jpg").replace("IMG_HERO", "moorooka-hero.jpg").replace("IMG_ICON", "icon-180.png")
+        html = html.replace("FONT_GEIST", "geist.woff2").replace("FONT_DISPLAY", "bricolage.woff2").replace("IMG_ICON", "icon-180.png")
     worker = worker.replace("/*KNOWLEDGE*/", kjson).replace("/*EVENTS*/", ejson).replace("/*MEET*/", mjson).replace("/*JOBS*/", jjson).replace("APP_URL", APP_URL).replace("SHARE_IMG", re.search(r'og:image" content="([^"]+)', html)[1]).replace("BUILD_ID", build)
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(html)
     open(os.path.join(a.out, "worker.js"), "w", encoding="utf-8").write(worker)
     if not a.artifact:
         shutil.copy(os.path.join(HERE, "sw.js"), a.out)
-        for f in ("geist.woff2", "bricolage.woff2", "moorooka-3d.jpg", "share.jpg", *(f"{n}-{k}.webp" for n in ("scene", "cars", "town") for k in ("day", "dawn", "dusk", "night"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
+        for f in ("geist.woff2", "bricolage.woff2", "share.jpg", *sorted(f for f in os.listdir(os.path.join(HERE, "assets")) if f.endswith(".webp"))): shutil.copy(os.path.join(HERE, "assets", f), a.out)
         png_icons(a.out)
         json.dump({"id": "./", "name": "Hey Moorooka", "short_name": "Hey Moorooka",
                    "description": "Ask anything about Moorooka: events, local businesses, your councillor and things to do.",
                    "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
                    "background_color": "#FFFFFF", "theme_color": "#FFFFFF", "categories": ["lifestyle", "travel"],
-                   "icons": [{"src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-                             {"src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-                             {"src": "maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
+                   "icons": [{"src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                             {"src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                             {"src": "maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
                   open(os.path.join(a.out, "manifest.webmanifest"), "w"), indent=1)
     if a.old:        # shared links and home-screen apps from before the address changed
         shutil.rmtree(a.old, ignore_errors=True); shutil.copytree(a.out, a.old)

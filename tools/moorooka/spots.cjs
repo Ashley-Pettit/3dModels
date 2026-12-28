@@ -1,0 +1,11 @@
+// Stands on every spot in Moorooka's Go to list (town3d/moorooka-gps.mjs) and its short links (local/moo/places.json), and says if you're not on the ground there, you're in a wall, or
+// something solid is within 40 cm. Run it after building anything near one, as somewhere new may be in the way. (Streets, private yards and the rest are checked without a browser, by
+// tools/test-inverloch-moorooka-gps.mjs.) How to serve a build is at the top of open_town.cjs.
+//   node tools/moorooka/spots.cjs [http://localhost:8765/3dModels]
+const fs = require("fs"), path = require("path"), { open, near, ROOT } = require("./open_town.cjs");
+(async () => { const { PLACES } = await import(path.join(ROOT, "town3d/moorooka-gps.mjs")), file = path.join(ROOT, "local/moo/places.json"), links = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).places : [];
+  const list = [...PLACES.map(p => [p.text + (p.quiet ? `, ${p.sub}` : ""), ...p.look]), ...links.filter(p => !p.at[4]).map(p => [`/${p.slug}/`, ...p.at])], T = await open(process.argv[2]);
+  const stood = await T.page.evaluate(L => { const F = BS.fly, T = BS.town, W = T.footWalls; return L.map(([, x, z, yaw]) => { T.standAt(x, z, yaw); const g = T.model.groundAt(x, z); return [+(F.pos.x - x).toFixed(2), +(F.pos.z - z).toFixed(2), +(F.pos.y - F.eye - g).toFixed(2), +(W?.depth(x, z, 0, 0, .4) || 0).toFixed(2), !!(T.model.solidAt?.(x, z) || T.solid?.(x, z))]; }); }, list);
+  const drawn = await T.page.evaluate(near, list.map(q => [q[1], q[2]])); await T.close(); let bad = 0;
+  list.forEach(([n, x, z], i) => { const [dx, dz, up, wall, solid] = stood[i], [d, what] = drawn[i], why = [Math.hypot(dx, dz) > .1 && `you end up ${Math.hypot(dx, dz).toFixed(1)} m away`, (up > .6 || up < -.1) && `you stand ${up} m over the ground`, (solid || wall > 0) && "in a wall, or within 40 cm of one", d < .4 && `${d} m from something solid (${what})`].filter(Boolean); if (why.length) { bad++; console.log(`FAIL ${n} (${x}, ${z}): ${why.join("; ")}`); } });
+  console.log(bad ? `${bad} of ${list.length} spots need moving` : `ok: ${list.length} spots, all clear`); process.exit(bad ? 1 : 0); })().catch(e => { console.error(e); process.exit(2); });
