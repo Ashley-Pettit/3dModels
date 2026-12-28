@@ -1626,7 +1626,7 @@ Ash: "Look through Inverloch for buses or cars placed inappropriately". From abo
 the red and golden cars and the helicopter behind 11 Norman Road were all where they should be. Two were not:
 
 - **The bus** straddled A'Beckett Street's centre line out the front of The Hub. It now sits in the lane on The Hub's side
-  (2.6 m north).
+  (2.6 m north). (Since 28 December 2026 it's at the coach stop: "the bus is a V/Line coach", below.)
 - **The golden helicopter** could land in A'Beckett Street: one of its random spots was the grass 18 m beside the plane, which
   there is the road. Towns with open spots of their own (Inverloch and Logan) now pick only from those; Moorooka, which has
   none, still uses the grass beside its planes, all in parks.
@@ -9585,6 +9585,36 @@ About 2,300 triangles, 1,600 on a phone, and six cars. Test: `tools/test-inverlo
 
 **Guesses:** which tree stands where, how high each is but the gum, and where the cable goes at its far end. **Left out:** the 40 signs, and the fence and houses across the road, which are the town's own.
 
+## Inverloch: the motel's back wing (28 December 2026)
+
+The Motel on A'Beckett (`MOTEL` in `town3d/inverloch-abeckett-top.mjs`) stopped with a hipped end two thirds of the way down its lot, and the rest was lawn. Rod's photos 1, 2 and 4 of its back, taken over the fence on Bolding Place, show it goes
+round the corner, and so does the aerial.
+
+- **The wing** (`MOTEL.back`) goes across the end of the drive, 18.8 m by 7.1, in cream blocks. The rooms down the drive run straight into it, on the last one's floor, under one tiled roof with blue gutters.
+- **On the drive:** two more doors and windows under a verandah that joins the other one, a narrow bed with a low palm in it, and the blue gate and railing across to the fence. The drive stops at the bed (it ran on 6 m past it).
+- **Behind it:** a window and a small one to each room, hot water boxes, air conditioners, paths, and the gas cylinders down the west side.
+- **The ceilings of the verandahs** were dark green, the light off the grass. They have the green taken back out of them, down the drive as well.
+- **Where it is:** the aerial's roof, less 30 cm for every metre it's off the ground (the picture leans that much to the north), and it fits between the fences as `inverloch-warrawee.mjs` has them.
+- **Guesses:** the two rooms on the verandah side, and how many windows there are along the middle of the back, as the fence and the angle hide them.
+
+Tests: the last two in `tools/test-inverloch-abeckett-top.mjs`.
+
+## Inverloch: across the road from Mitre 10 (28 December 2026)
+
+`town3d/inverloch-mitre-verge.mjs`, from photos 6 to 9 of the 35 Rod took round Mitre 10 on 26 December 2026. The grass there had one made-up tree on it, and the highway's far side had a row of round ones.
+
+- **On the grass:** two street lights, the street's name, eleven young trees (some still staked), two old gums and three middling ones, two picnic tables on slabs, the fire danger sign, the bus shelter with its footpath, and the kerb round
+  the corner and along the service road.
+- **Over the highway:** the green sign to Wonthaggi and Morwell with the arrows under it, a brown one for the winery, two more lights, the paddock's fence, and the big gums with the bushes at their feet.
+- **Where things are** is off the aerial, which shows each one's shadow. In the test, each is the same way round from where Rod stood as it is in his photo, to 2.5 degrees. His phone's compass was 23 to 32 degrees out here, so don't
+  go by the bearing in those photos.
+- **It's a piece by itself** (`APART` in `inverloch-rods-list.mjs`), so none of it's drawn unless you're looking that way. About 13,800 triangles, 9,300 on a phone. The crowns have a layer or two of leaves laid flat inside them, so the bush is solid from the air too.
+- **What went:** twelve of the round trees in `app.html` (still made, then thrown away, so the dice come out the same for the rest), and the estate's own tree on the grass.
+- **Not as in life:** the real corner opens out wider and has a concrete island in it. The town's cars would drive through that, so the kerb goes by the town's road.
+- **Guesses:** which tree stands where behind the front of the bush, and the tables and the seat in the shelter. **Left out:** the winery's name, and the other signs along the highway.
+
+Test: `tools/test-inverloch-mitre-verge.mjs`.
+
 ## Inverloch: trees in front of signs (28 December 2026)
 
 Going back through Rod's photos one by one left a few places where a tree nobody planted stood in front of a sign.
@@ -9600,6 +9630,19 @@ Everything on Rod's list draws on one run of the kit's dice, so taking the jetty
 `inverloch-ripple.mjs` does the same with its own. (A check that all the other places came out as they were: `node` a script that asks `K.rnd()` for its next few numbers after the place, before and after.)
 
 About 3,000 triangles, 2,300 on a phone, for 66 trees fewer. Test: `tools/test-inverloch-verges.mjs`.
+
+## Inverloch: lines on The Esplanade and Bayview Avenue, and the caravan park's cabins (28 December 2026)
+
+Three small things left over from going back through Rod's photos, checked against the state's aerial.
+
+- **The Esplanade round the bend** past The Ripple and the yacht club has one unbroken line down the middle, from x 62 to 161 (`UNBROKEN` in `tools/inverloch/road-lines.mjs`), and a short one past the raised crossing by the Angling Club.
+- **Past the Angling Club** there's no line at all, all the way along by the caravan park (`BARE`). The model's own dashes there are left out (`SKIP` in `inverloch-lines.mjs`).
+- **Bayview Avenue between Reilly Street and the BP** has a bike lane each side: a line 2.1 m in from each kerb (`SIDES`), and on past the end of that piece of the avenue, with dashes over the BP's drive (`BIKES`). The avenue's 1.4 m
+  wider here than in life, so it's the distance to the kerb that's right.
+- **The ten cabins across the road from the Angling Club's end** (`invCuttrissDeluxeCabins` in `app.html`) are cream with nearly white roofs. Their colours are worked back from the town's light, as `inverloch-kit.mjs` does.
+- **Left out:** the bikes painted in the lanes, the parking bay at the top by Reilly Street, and the second line past the raised crossing. **A guess:** where the avenue's north line starts, as a tree hides it from the air.
+
+Test: `tools/test-inverloch-road-paint.cjs`.
 
 ## Games, on or off (all three towns, 28 December 2026)
 
@@ -9653,3 +9696,46 @@ Ash, with a picture from the footpath of the V sign up in the sky on three legs,
 - About 180 triangles, no more draws, listeners, timers or fetches, and it's all built behind the loading screen. Tests: two in `tools/test-inverloch-beckett-south.mjs`, off the app's own code: neither the roof nor the boards touch what goes, and there's iron under each leg.
 
 **Guesses:** the post by Benny's, and what the lining's made of.
+
+## Claim this as my house, in Layers (28 December 2026)
+
+Ash: "Allow a person to claim a house as their. First name only, no verification for now. In layers, claim this as my house", then that the card should say why a house doesn't look like the real one, "that building houses takes time and effort, and if they'd like, they
+can put in a request for them to update their house". Inverloch and Moorooka (`home-claims.mjs`, `T.claims`). Not Logan, which is the council's, and not the iPhone app, which sends nothing you type to other players.
+
+- **How it goes.** On foot, out the front of a house and facing it, open Layers and press it. Type a first name and a sign the shape of a house goes in a couple of steps in front of you, on the house's side of the kerb: "Sam's house". One house a person: claiming another moves
+  your name there. After that the line in Layers is "My house", which takes you there, takes your name off, or asks for the house to be updated.
+- **It puts a first name on a real home, for anyone to see, and nobody checks.** So it's one word, letters only, and a claim that comes in with anything more is never shown (`firstName`, `settle`). The swear words are the noticeboard's. The card says everyone will see it and to
+  ask a parent first. There's no street address with it. And anyone can take a name off, for everyone, with two taps on the sign: whoever lives there might not be who put it there.
+- **Where it's kept.** With the noticeboard's posts on Ash's Worker (`explore-inverloch-board-v7k3q`, kinds `h` and `hx`), which didn't need changing: it holds them a day. Every hour `tools/board/homes.py` files them in `board/homes.json` on the `board` branch, by the same rules, and
+  drops the ones that have been taken off, name and all. To take one off by hand: the Noticeboard workflow, `house`, with its id.
+- **Nothing in the middle of a game.** What's claimed is asked for as the town loads, and again as Layers opens (once in 45 s at most). The signs are made again only if that changed, and never under a thumb. No touch or pointer listener. All the signs are one shape and one picture.
+- **Asking for an update** writes an email to Ash in your own email app, as a for sale sign's high res offer does: your first name, what it looks like now, a link that opens the town at the house, and that it's your home or you have its owner's OK. None of that's kept in the game.
+- A scripted browser's claims stay on its own screen (`dry`), so testers don't put signs in the real town. `node --test tools/test-inverloch-home-claims.mjs`.
+- **When the Lions' page is up** ([#1849](https://github.com/Ashley-Pettit/3dModels/pull/1849)), the update request could point there instead.
+
+## Inverloch: the bus is a V/Line coach, at the coach stop (28 December 2026)
+
+Ash: "Park the bus at the bus stop near envo centre. Make it a vline bus".
+
+- **Where:** at the kerb in front of the two shelters (`inverloch-coach-stop.mjs`), in the yellow box, its nose up the hill as the traffic goes on that side. The door's at the yellow strip that leads across from the shelter. It was in
+  A'Beckett Street out the front of The Hub, and the two parked cars it stood in place of there are back.
+- **What it is:** `townPlaneParts(undefined, "coach")` in `app.html`, by itself: about 1,450 triangles in one draw and no picture. `townBusParts` picks it for Inverloch, for your own bus and for another player's. Moorooka's and Logan's are as they were.
+  It's the size the bus was (`townTrafficBodies.bus`), so how it drives, what it bumps into and who can stand on it haven't changed. (The real ones are longer and taller.)
+- **The colours** are off photos of V/Line's coaches taken from October 2025 to December 2026 (railgallery.wongm.com): white, purple at both ends and along the top, a dark skirt with a yellow line over it, black glass, a silver bull bar. **Its name is in plain letters.** V/Line's own logo isn't here, nor the pattern in
+  its purple, nor whoever runs the coach.
+- **Traffic:** the lane up the hill goes past with 33 cm to spare. It's 1.45 m out from the kerb to the coach's middle for that: at 1.9 m cars went by 5 cm off it. The town's road is 3 m wider here than the real one.
+- **The yellow lines** were laid at one height over the land. The road's own top is 25 to 50 cm over the land there, so the middle of each line was under it. The town lays them on the road now, as it does the white ones (`roadOverlay`).
+- The GPS's coach stop is on the footpath, where you wait, rather than where the coach stands.
+- **Guessed:** INVERLOCH as where it's going, and the two hatches in the roof. No interior: the glass is black, as the bus's was.
+- Tests: `tools/test-inverloch-foreshore.mjs` (it's at the stop, off the kerb, clear of the lane) and `tools/test-inverloch-no-flicker.mjs`.
+
+## Inverloch: Ian, of the Lions, on market day (28 December 2026)
+
+Ash: "at the market stall, put the people who are most active at the front of the barbecue", then "Ian from lions is keen" and "Make Ian walk around the market in his lions gear" (`inverloch-ian.mjs`, put up by `glade-market.mjs` with the stalls).
+
+- **The one volunteer with a name, because he said yes**, through Ash. His first name and the club's, and nothing else. He isn't a likeness: the same plain figure as the other eight, who are still nobody in particular, in the club's blue shirt and cap, with a name badge.
+  Anybody else goes in the same way: once they've said yes themselves.
+- **His lap** is 125 m and two and a half minutes: 18 s at the front of the barbecue, looking out at the path, along the front of stalls 45 to 56 with a word at 48, round the end, back up the aisle with a word at 13, and round by the bins. It clears every stall by 1.4 m and the Lions' own
+  things by 48 cm (`WAYS`, `STOPS`). It's worked out from the clock, so everyone sees him in the same spot. He waves when you're within 8.5 m. He isn't solid: you can walk through him.
+- **Eleven pieces that bend** (`figure` in `inverloch-lions-stall.mjs`, `pose`): each foot that's down stays put while he goes over it. 12 things to draw, only while the market's up and you're within 75 m, 30 times a second.
+- `node --test tools/test-inverloch-ian.mjs`
