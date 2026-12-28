@@ -17,9 +17,9 @@
 // road: the most it drives at with nothing ahead, less its handicap (m/s). It was how far it could see to stop in, which came to this whatever its handicap, so the first three steps of one did nothing in a car till 28 December 2026 (Ash: "Does handicap on bots work?")
 // quick: how many times as fast it does everything, and how much when it's the police and further off than far (m): Ash, that night, "Bots need to be about 25% faster. Or 50% faster if more than 100m away". Then 5% off both, 28 December 2026: "Decrease bot speed by 5%", and another 5% an hour later: "Decrease their standard speed by 5% default to 0 handicap", and 2% that afternoon: "Decrease bot speed by 2%". And 5% that night: "Make bots 5% slower".
 // high: how far off the ground it flies at most (m), as everyone does in a game (RULES.high).
-// dodge: the chance it dodges at all when somebody comes at it, one throw of the dice each time (the same night: "Bots dodge a bit too well. Do a dice roll 50%"). (quick, dodge and its handicap are what a difficulty would set: Ash, "In the future we may set their difficulty")
+// (How often it dodges when somebody comes at it, and how much slower an easy or a medium one is, are LEVELS in escape-artist.mjs)
 // balk: how long it'll sit in its car getting no nearer to someone on foot before it gets out after them (s)
-export const BOT = { run: 11, flee: 0.92, see: 0.25, roam: [110, 260], car: 90, top: 120 / 3.6, road: 28.1, fly: 223 / 3.6, lost: 200, call: 170, back: 95, radio: 4, give: 15, balk: 3, quick: [1.052, 1.266], dodge: 0.5, far: 100, high: 200 };
+export const BOT = { run: 11, flee: 0.92, see: 0.25, roam: [110, 260], car: 90, top: 120 / 3.6, road: 28.1, fly: 223 / 3.6, lost: 200, call: 170, back: 95, radio: 4, give: 15, balk: 3, quick: [1.052, 1.266], far: 100, high: 200 };
 // what the others see it in: its police car (lights and siren going) and the police's plane, which is a red one once it's the escape artist's. The g's for the game: it isn't one of the town's (townPeers)
 export const COP = "police~gls", JET = "plane~g", PLAIN = "plane~rg", CHOP = "heli~g", SEA = "policeboat~gls", BOAT = "runabout~g";  // (and the helicopter the escape artist has for the final minute; and what its car is on the water, the police's or not)
 
