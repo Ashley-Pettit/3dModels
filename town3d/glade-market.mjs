@@ -1,8 +1,8 @@
 import { gladeWorld, planar, shelterWalk, stone as stoneShelter } from "./glade-soundshell.mjs";
 import { marketSites, siteDepth } from "./glade-market-data.mjs";
-import * as lions from "./inverloch-lions-stall.mjs?v=4";  // (site 43 is their own, from Rod's photos)
+import * as lions from "./inverloch-lions-stall.mjs?v=5";  // (site 43 is their own, from Rod's photos)
 import * as beside from "./inverloch-market-stalls.mjs?v=2";  // (and so are the fruit, coffee and bread stalls beside it, on sites 1 to 3 and 44)
-import { installIan } from "./inverloch-ian.mjs?v=3";  // (Ian, of the Lions, on his rounds)
+import { installIan } from "./inverloch-ian.mjs?v=4";  // (Ian, of the Lions, on his rounds)
 
 const MATRIX = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const CANOPIES = [0xe9e4d4, 0xf1ede2, 0x3a5973, 0x597d79, 0x81905e, 0xb56552, 0x9c829d, 0xbaa370];

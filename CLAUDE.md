@@ -380,6 +380,8 @@ has broken three times. Before any change that touches Explore's input, loading 
   `#bsGl`, now an empty canvas. But it's memory and loading in all three towns, as 14 December's were. Live as [`d71eef1`](https://github.com/Ashley-Pettit/3dModels/commit/d71eef1) ([#1799](https://github.com/Ashley-Pettit/3dModels/pull/1799)).
   Confirmed on his iPhone, 28 December 2026, 1:12 am: "Stick working". The stick log had three games in Inverloch by then with it in (`d71eef1`, `6b798ad`, `253300b`) and no stick let go; none from Moorooka or Logan, so if one drops in all three towns
   after all, look here early.
+- **28 December 2026, night: Escape Artist's Restart, its Join button and who's been asked** (Inverloch only). The sticks' code isn't touched. New on the page: Restart on the game's card, and Join Escape Artist at the top while someone else's game is on, which comes, goes and changes only with no thumb down. Two more words between
+  phones, a few bytes each. The helicopter's Boost and Dodge are the buttons planes already had. A tap on a player's body now walks you there, where it brought up a card. No listener, timer or fetch is new. **Not confirmed on his iPhone yet: if a stick drops only while someone else has a game on, take out `joinShow` first.**
 - **Buttons that come and go as you walk hold still while a thumb is on a stick** (`F.joys?.some(j => j.held())`), and any
   loading they start waits too: "Get in the car" (7 December), the Inverloch Noticeboard (#1253, 14 December). Check with a
   recording of page changes during a held stick, walking past the thing.
