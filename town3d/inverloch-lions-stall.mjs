@@ -23,8 +23,8 @@ export const CREW = [
   { a: -1.2, b: 2.1, face: [.05, 1], tall: 1.71, skin: 3, hair: "short", tint: WHITE, legs: 0x1f2024, arms: "table" },
   { a: -2.35, b: 3.7, face: [.55, .85], tall: 1.76, skin: 0, cap: true, tint: WHITE, legs: 0x3f5f8c, arms: "down", move: "wave" },
   { a: -3.15, b: 3.95, face: [.95, .3], tall: 1.64, skin: 1, hair: "bob", tint: WHITE, legs: 0x7f9dbd, long: true, arms: "hold" },
-  { a: 1.32, b: 1.98, face: [-.15, 1], tall: 1.7, skin: 2, cap: true, tint: SILVER, legs: 0x5c5a62, shorts: true, arms: "hold", holds: "roll" },
-  { a: 3, b: -4.3, face: [-.6, .75], tall: 1.73, skin: 3, cap: true, tint: GREY, legs: 0x8a7f68, vest: true, arms: "down" } ];
+  { a: 2.35, b: 3.35, face: [-.45, .9], tall: 1.7, skin: 2, cap: true, tint: SILVER, legs: 0x5c5a62, shorts: true, arms: "hold", holds: "roll" },
+  { a: 2.2, b: -1.9, face: [.2, 1], tall: 1.73, skin: 3, cap: true, tint: GREY, legs: 0x8a7f68, vest: true, arms: "down" } ];
 export const SOLID = [[.25, -.6, 1.98, 2.76], [.2, -2.6, .5, 1.1], [-1.28, 2.9, .64, 1.02], [.28, 2.7, 2.38, .78], ...LEGS.map(([a, b]) => [a, b, .08, .08]), ...BINS.map(([a, b]) => [a, b, .58, .66]), ...CREW.map(p => [p.a, p.b, .34, .34])];
 
 // ---- the signs, all drawn here

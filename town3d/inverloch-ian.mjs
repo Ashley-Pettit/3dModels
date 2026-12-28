@@ -6,7 +6,7 @@
 //
 // He does a lap of the stalls, stops for a word at two of them, and has a spell at the front of the barbecue each time round. He waves when you come up. Worked out from the clock, so everyone sees
 // him in the same spot; only while the market's up and you're near. Nothing listens or fetches.
-import { LIMB, at, figure } from "./inverloch-lions-stall.mjs?v=4";
+import { LIMB, at, figure } from "./inverloch-lions-stall.mjs?v=5";
 
 export const NAME = "Ian", CLUB = "Inverloch Lions", PACE = 1.05, NEAR = 75, HELLO = 8.5, LABEL = 45;
 export const LOOK = { tall: 1.78, skin: 0, cap: true, tint: 0x8f8c88, legs: 0x2c3448 };
