@@ -19,7 +19,7 @@ const ART = {
 };
 export const art = Object.fromEntries(Object.entries(ART).map(([n, a]) => [n, [a[0], a[1], a[2], a[3], false, 1]]));
 
-export function build(K) {
+export function build(K, _, model) {
   const { ground, box, beam } = K, FRAME = 0x474d52, MESH = 0x353a3e, YEL = 0xdcae1e, X = (t, o, y) => { const [x, z] = at(t, o); return [x, y, z]; }, quad = (hex, k, ...q) => K.quad(K.solid, ...q, K.rgb(hex, k));
   // ==== the pad and its kerb, falling with the street
   const n = 8; for (let i = 0; i < n; i++) { const a = LONG * i / n, b = LONG * (i + 1) / n; K.pave(P([a, -.16], [b, -.16], [b, -DEEP], [a, -DEEP]), (x, z) => top(...from(x, z)), 0xb4b3ad); }
@@ -46,8 +46,11 @@ export function build(K) {
   { const [t, o] = SIGN, y = top(t, o), h = 3, w = .56; box(at(t, o), U, .15, h + .02, w, y, 0xb3bbbf); for (const s of [1, -1]) { const F = K.on(at(t + .076 * s, o - w / 2 * s), at(t + .076 * s, o + w / 2 * s), y); F.pic("tall", .01, w - .01, .01, h - .01, .012); } K.wallIn(P([t - .1, o - .3], [t + .1, o - .3], [t + .1, o + .3], [t - .1, o + .3])); }
   for (const [t, o] of [[.55, -4.05], [11.4, -4.05]]) { const [x, z] = at(t, o), y = top(t, o); K.pole(x, z, y, y + .98, .055, 0xdba41f); K.pole(x, z, y + .82, y + 1, .057, 0xc2372b); K.post(x, z, .09); }
 
-  // ==== the yellow lines on the road: a box as long as the pad with a cross through it
-  { const h = .26 + .018 - .035, l = (p, q, w = .13) => K.mark([at(...p), at(...q)], w, 0xc79a35, h); l([1, .55], [LONG - 1, .55]); l([1, 3.25], [LONG - 1, 3.25]); l([1, .55], [1, 3.25]); l([LONG - 1, .55], [LONG - 1, 3.25]); l([1.1, .7], [LONG - 1.1, 3.1]); l([1.1, 3.1], [LONG - 1.1, .7]); }
+  // ==== the yellow lines on the road: a box as long as the pad with a cross through it. The road's own top is up to half a metre over the land here, and rises and dips, so the town lays them on it itself, as it
+  // does the white ones (roadOverlay): put down at one height over the land, their middles were under the road
+  { const F = [], l = (p, q, w = .13) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], [a, b, c, d] = [[p, -1], [q, -1], [q, 1], [p, 1]].map(([k, s]) => { const [x, z] = at(k[0] - u[1] * s * w / 2, k[1] + u[0] * s * w / 2); return [x, 0, z]; }); F.push(...a, ...b, ...c, ...a, ...c, ...d); };
+    l([1, .55], [LONG - 1, .55]); l([1, 3.25], [LONG - 1, 3.25]); l([1, .62], [1, 3.18]); l([LONG - 1, .62], [LONG - 1, 3.18]); l([1.1, .7], [LONG - 1.1, 3.1]); l([1.1, 3.1], [LONG - 1.1, .7]);
+    model?.addParts?.([{ positions: Float32Array.from(F), color: K.rgb(0xc79a35), roughness: .9, roadOverlay: true, styled: true, doubleSide: true, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }]); }
 
   // ==== the garden up the hill from it: bark, with grasses and low bushes under a banksia
   { K.lay("bark", P([-8.2, -.35], [-3.2, -.35], [-3.2, -4.5], [-6.8, -4.6])); K.bank("bark", at(-.01, -.3), at(-.01, -4.34), 3.19, .4); for (const [t, o, r, h] of [[-1, -3.4, .6, .75], [-2.1, -1.5, .55, .7], [-3.4, -3.3, .7, .85], [-4.6, -1.7, .6, .8], [-5.6, -3.5, .65, .75], [-6.9, -1.5, .5, .65]]) K.tussock(...at(t, o), r, h, [0x8b8a4c, 0x9c8f56, 0x6f7a3f], K.small ? 14 : 26); for (const [t, o, r] of [[-2.9, -4, .7], [-4.4, -4.2, .8], [-6.3, -2.6, .75]]) K.bush(...at(t, o), r, r * 1.3, 0x53633d, 2);
